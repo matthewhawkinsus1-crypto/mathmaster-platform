@@ -2,6 +2,86 @@
 
 **Every patch here changes what people see today, so each needs the owner's own yes before it merges** (box (a) in the switch ledger). Each stands alone on its base. Apply with `git am`, or `git am -3` where another patch here is already in.
 
+## Batch ten
+
+Six patches on main `2e9ff54b9927`. No new sentences: "Ctrl K" is what the new teacher view already says.
+
+| Patch | Walk row | What a person sees change | Who sees it |
+| --- | --- | --- | --- |
+| `ATTENDANCE-KEEPS-PLACE` | 179 | After a mark made by keyboard, the button just pressed keeps its blue outline and the keyboard stays on it. Before, nothing was marked. In the live room and Attendance History. | Teachers who use the keyboard, laptop and phone |
+| `ATTENDANCE-BY-LAST-NAME` | 220 | The live attendance list and Attendance History go by last name, as the roster does. Before, by first name. | Teachers, laptop and phone |
+| `CLASSES-SAID-ONCE` | 200 | On Classes, a card whose name holds its period says it once, and the line "Showing the class across all classes" is gone. | Teachers, laptop and phone |
+| `CLASS-MEMBERSHIP-IS-TEXT` | 190 | "Class membership is managed in Administration" is a line of text. Before, it was a button that did nothing. | Teachers who are not administrators, laptop and phone |
+| `FIND-KEY-FOR-THIS-COMPUTER` | 96 | "Find…" shows "Ctrl K" on a Chromebook or Windows. A Mac still shows its own key. | Teachers in today's view, laptop |
+| `PERIOD-ONCE-IN-CHOICES` | 92 | In "Dates & Classes" and the review before assigning, a class reads "Algebra II — Period 3". Before, "Algebra II — Period 3 · Period 3". | Teachers, laptop and phone |
+
+| Patch | sha256 | Tree it gives on `2e9ff54b9927` |
+| --- | --- | --- |
+| `ATTENDANCE-KEEPS-PLACE` | `bef0d6a115547515686668d04ddb393c8eb2a1736f97f8ab914425281713e87e` | `5d5b842f56af` |
+| `ATTENDANCE-BY-LAST-NAME` | `c4bb0c877291f2dd9ac03b0261c0ba70ba2b6f1d4cf36af65b0c22b03c8075a9` | `0012e706e747` |
+| `CLASSES-SAID-ONCE` | `dc7913f753a20a50fa735a3d3123ee643eade2e886eb5f60fa0eec0610a05860` | `25f56676766a` |
+| `CLASS-MEMBERSHIP-IS-TEXT` | `153ea5df0b399fef525de398d45bf780a4f763ee7b6b34596e14ae0746abd1bf` | `d3847a30ea9a` |
+| `FIND-KEY-FOR-THIS-COMPUTER` | `2063f3c0522a317c0fd676e072f2604c6a379c53cbc31851068d4476c1f14c0e` | `4042fe345f5e` |
+| `PERIOD-ONCE-IN-CHOICES` | `5de0397ab53249c490251b2b7f01765258f59ec67b988a651865f8ea33048511` | `8a46c31e2c99` |
+
+| Check, on batches seven to ten together, on main `2e9ff54b9927` (tree `5b15a925d96a`) | Result |
+| --- | --- |
+| Platform tests | Waiting for the run before it |
+| Lint, build, switch ledger | Clean; built; exit 0 |
+| Browser checks | Each patch's own passes, failed on the old code, and failed on a planted fault |
+| Shared walks (forced colors, large text, teacher screens, accessibility), on the same `src` as this tree; only a note, two browser checks and a comment changed after they began | Running |
+
+This tree holds the second cut of `CLOSED-RECOVERY-NOT-READY`.
+
+| First load, bytes as written | Student home | Teacher home |
+| --- | --- | --- |
+| `CLASSES-SAID-ONCE` | -30 | -30 |
+| `FIND-KEY-FOR-THIS-COMPUTER` | 0 | +41 |
+| The other four | 0 | 0 |
+| All six | -30 | +11 |
+
+Sign-in does not change.
+
+**Tested in today's teacher view only.** The new view draws the same attendance, Classes and student pages, but they were not opened there.
+
+**`ATTENDANCE-KEEPS-PLACE`:** the row says Tab starts again from the top of the page. In Chromium it does not: Tab went on to the next button before this patch too. What was lost was the outline and the focus. Other browsers and screen readers were not tried.
+
+**`ATTENDANCE-BY-LAST-NAME`:** names still read first name first ("Oakley Garza"), because existing tests hold that.
+
+| Patch | Browser check |
+| --- | --- |
+| `ATTENDANCE-KEEPS-PLACE` | `attendanceKeepsPlaceJourneys.mjs` |
+| `ATTENDANCE-BY-LAST-NAME` | `attendanceByLastNameJourneys.mjs` |
+| `CLASSES-SAID-ONCE` | `classesSaidOnceJourneys.mjs` |
+| `CLASS-MEMBERSHIP-IS-TEXT` | `classMembershipIsTextJourneys.mjs` |
+| `FIND-KEY-FOR-THIS-COMPUTER` | `findKeyForThisComputerJourneys.mjs` |
+| `PERIOD-ONCE-IN-CHOICES` | `periodOnceInChoicesJourneys.mjs` |
+
+**ATTENDANCE-KEEPS-PLACE**
+
+![After a mark made by keyboard, the button just pressed keeps its blue outline and the keyboard stays on it. Before, nothing was marked. In the live room and Attendance History](pictures/attendance-keeps-place.jpg)
+
+**ATTENDANCE-BY-LAST-NAME**
+
+![The live attendance list and Attendance History go by last name, as the roster does. Before, by first name](pictures/attendance-by-last-name.jpg)
+
+**CLASSES-SAID-ONCE**
+
+![On Classes, a card whose name holds its period says it once, and the line "Showing the class across all classes" is gone](pictures/classes-said-once.jpg)
+
+**CLASS-MEMBERSHIP-IS-TEXT**
+
+!["Class membership is managed in Administration" is a line of text. Before, it was a button that did nothing](pictures/class-membership-is-text.jpg)
+
+**FIND-KEY-FOR-THIS-COMPUTER**
+
+!["Find…" shows "Ctrl K" on a Chromebook or Windows. A Mac still shows its own key](pictures/find-key-for-this-computer.jpg)
+
+**PERIOD-ONCE-IN-CHOICES**
+
+![In "Dates & Classes" and the review before assigning, a class reads "Algebra II — Period 3". Before, "Algebra II — Period 3 · Period 3"](pictures/period-once-in-choices.jpg)
+
+
 ## Batch nine
 
 Six patches on main `2e9ff54b9927`. No new words: two sentences are said less often.

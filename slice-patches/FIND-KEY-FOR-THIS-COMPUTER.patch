@@ -1,0 +1,163 @@
+From 54b7b4d8d7b14b47d13985f338f80c9b524afefa Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:56:32 +0000
+Subject: [PATCH 1/2] Find names the keys this computer has
+
+The Mac shortcut was written into the button.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../notes/find-key-for-this-computer.md       | 11 ++++
+ src/app/teacher/TeacherWorkspace.jsx          |  2 +-
+ .../findKeyForThisComputerJourneys.mjs        | 53 +++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 5 files changed, 72 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/find-key-for-this-computer.md
+ create mode 100644 tests/browser/teacherWorkflow/findKeyForThisComputerJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16aa0b1c8ec47cd59677f9e9100bdde23..aa10a2c12e352161ad2bbcb9fa66594620d08ce2 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: Find names the keys this computer has
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/findKeyForThisComputerJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/find-key-for-this-computer.md b/docs/plans/switch-ledger/notes/find-key-for-this-computer.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..1f71a9026083227620ab98eae6356e2d817e9190
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/find-key-for-this-computer.md
+@@ -0,0 +1,11 @@
++# Find names the keys this computer has (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** in today's teacher view, "Find…" showed the Mac shortcut (⌘K) on every computer. A Chromebook or a Windows laptop has no such key.
++
++**What changes, for a teacher on a Chromebook or Windows:** it reads "Ctrl K", the words the new teacher view already uses. Those keys open Find, as they did.
++
++**What does not:** on a Mac it still reads ⌘K.
++
++Held by `tests/browser/teacherWorkflow/findKeyForThisComputerJourneys.mjs`.
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 0b373d957762e4285a605b0205199f5bcf62bf1b..893eb253a4fe9985500f91f23558b36cff195dcf 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -1055,7 +1055,7 @@ export default function TeacherWorkspace({
+             >
+               <span aria-hidden="true">🔍</span>
+               <span>Find…</span>
+-              <kbd style={{ padding: '1px 5px', border: '1px solid var(--mm-border)', borderRadius: 4, background: 'var(--mm-surface-sunken)', color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))', fontFamily: 'inherit' }}>⌘K</kbd>
++              <kbd style={{ padding: '1px 5px', border: '1px solid var(--mm-border)', borderRadius: 4, background: 'var(--mm-surface-sunken)', color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))', fontFamily: 'inherit' }}>{/Mac/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K'}</kbd>
+             </button>
+             {rootAdminUiEligible && <div role="group" aria-label="Root administrator workspace" style={{ display: 'inline-flex', padding: 3, borderRadius: 9, background: 'var(--mm-surface-control)', border: '1px solid var(--mm-border)' }}><button type="button" aria-pressed="true" style={{ padding: '6px 10px', border: 0, borderRadius: 6, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 900 }}>Teacher View</button><button type="button" aria-pressed="false" onClick={() => setTeacherWorkspaceMode('administration')} style={{ padding: '6px 10px', border: 0, borderRadius: 6, background: 'transparent', color: 'var(--mm-text)', cursor: 'pointer', fontWeight: 900 }}>Administration</button></div>}
+             {/* The switch to the new teacher view: this teacher's own choice, off until pressed. */}
+diff --git a/tests/browser/teacherWorkflow/findKeyForThisComputerJourneys.mjs b/tests/browser/teacherWorkflow/findKeyForThisComputerJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d86f8cfff8d47c5499e01e4dc2ee35fb1714bb59
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/findKeyForThisComputerJourneys.mjs
+@@ -0,0 +1,53 @@
++// FIND NAMES THE KEYS THIS COMPUTER HAS.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/findKeyForThisComputerJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// Find showed the Mac shortcut on every computer. A Chromebook or a Windows
++// laptop has no such key. Here: a Chromebook and Windows read "Ctrl K", a Mac
++// still reads its own, and the keys named open Find.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++
++const AGENTS = [
++  ['Chromebook', 'Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36', 'Ctrl K', 'Control+k'],
++  ['Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36', 'Ctrl K', 'Control+k'],
++  ['Mac', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36', '⌘K', 'Meta+k'],
++];
++for (const [label, userAgent, keys, press] of AGENTS) {
++  const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 }, userAgent });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const shown = (await page.getByRole('button', { name: /Find/ }).first().locator('kbd').innerText()).trim();
++  check(shown === keys, `${label}: Find reads "${keys}"`, shown);
++  await shot(page, `find-key-${label.toLowerCase()}`);
++  await page.keyboard.press(press);
++  check(await page.getByRole('dialog').first().waitFor({ timeout: 20000 }).then(() => true, () => false), `${label}: and those keys open it`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nFind names the keys this computer has.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871eed9985f8c60028db78f950409fc81ee..01e23acf3987b01b5ecfd4fdaf872e8e315d5cd0 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // The Mac shortcut was shown on a Chromebook.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/findKeyForThisComputerJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From 4f5976833be819f8976f1d5dcec461e3f691c152 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:56:34 +0000
+Subject: [PATCH 2/2] Ledger: A Chromebook reads Ctrl K, not the Mac key, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json    | 3 +++
+ 1 file changed, 3 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..07380bf158e4121fde091223b56a28df682932a9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a9d718a0f0da4433","at":"+1058","box":"a","what":"A Chromebook reads Ctrl K, not the Mac key, for the owner's yes (notes/find-key-for-this-computer.md)"}
++]
+-- 
+2.43.0
+

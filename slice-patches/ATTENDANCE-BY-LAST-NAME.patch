@@ -1,0 +1,240 @@
+From 17903a403edae7a70570abfc6dcf2edf591fbe23 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:34:57 +0000
+Subject: [PATCH 1/2] Attendance goes by last name
+
+Both attendance lists sorted by the first name shown.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../notes/attendance-by-last-name.md          | 11 +++
+ .../teacher/AttendanceHistoryPanel.jsx        | 13 +---
+ .../teacher/LiveAttendancePanel.jsx           |  6 +-
+ .../attendanceByLastNameJourneys.mjs          | 67 +++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 6 files changed, 91 insertions(+), 13 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/attendance-by-last-name.md
+ create mode 100644 tests/browser/teacherWorkflow/attendanceByLastNameJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16aa0b1c8ec47cd59677f9e9100bdde23..b4f7a41bb48d94ebb18c854e03d37801cfbf6d39 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: Attendance goes by last name
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/attendanceByLastNameJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/attendance-by-last-name.md b/docs/plans/switch-ledger/notes/attendance-by-last-name.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..d17b15e9020488c444535f5fe88f1e0e4bfa62ec
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/attendance-by-last-name.md
+@@ -0,0 +1,11 @@
++# Attendance goes by last name (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** the live room's attendance and Attendance History listed students by first name. Students and the Discipline Tracker go by last name.
++
++**What changes, for a teacher:** both attendance lists go by last name, the order Students uses.
++
++**What does not:** how a name is written there ("Oakley Garza"), the marks, and what is saved. A student with no name on file is still last.
++
++Held by `tests/browser/teacherWorkflow/attendanceByLastNameJourneys.mjs`.
+diff --git a/src/components/teacher/AttendanceHistoryPanel.jsx b/src/components/teacher/AttendanceHistoryPanel.jsx
+index 1ee18ef0c54de889bc69431c9ea9ff35539e5ce4..6015f7f9beb9c9487af50df14b532741ee8813b5 100644
+--- a/src/components/teacher/AttendanceHistoryPanel.jsx
++++ b/src/components/teacher/AttendanceHistoryPanel.jsx
+@@ -1,5 +1,5 @@
+ import { useEffect, useMemo, useState } from 'react';
+-import { STUDENT_NAME_UNAVAILABLE, formatStudentLabel, formatStudentName } from '../../platform/studentName';
++import { STUDENT_NAME_UNAVAILABLE, compareStudentsByName, formatStudentLabel, formatStudentName } from '../../platform/studentName';
+ import { studentsInClass } from '../../../functions/shared/classModel.mjs';
+ import { classifySchoolDay, localDateKeyOf, MEETING_STATUS } from '../../platform/attendance/classMeetings.js';
+ import {
+@@ -160,15 +160,8 @@ export default function AttendanceHistoryPanel({
+     supportEvents: scopedEvents, classId, dateKey,
+   }), [scopedEvents, classId, dateKey]);
+ 
+-  // Named students by name; any with no name on file after them, by id.
+-  const sortedRoster = useMemo(() => roster
+-    .map((student) => ({
+-      student,
+-      id: String(student?.id || student?.studentId || ''),
+-      name: formatStudentName(student, { lastFirst: false, fallbackToNeutral: false }),
+-    }))
+-    .sort((a, b) => Number(!a.name) - Number(!b.name) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id))
+-    .map((entry) => entry.student), [roster]);
++  // Named students by last name, as on Students; any with no name on file after them, by id.
++  const sortedRoster = useMemo(() => [...roster].sort(compareStudentsByName), [roster]);
+ 
+   const submitCorrection = async (student, mark) => {
+     if (!onRecordCorrection) return;
+diff --git a/src/components/teacher/LiveAttendancePanel.jsx b/src/components/teacher/LiveAttendancePanel.jsx
+index 63db22af7a7414f5a3550be33c45a72e6c385e10..aa09510229a66b6588dfe88504ad269d93e9acd2 100644
+--- a/src/components/teacher/LiveAttendancePanel.jsx
++++ b/src/components/teacher/LiveAttendancePanel.jsx
+@@ -4,7 +4,7 @@
+  * arrives then, or before with the workspace's idle prefetch
+  * (app/teacher/teacherPanels.js, teacher's first load).
+  */
+-import { STUDENT_NAME_UNAVAILABLE, formatStudentName } from '../../platform/studentName';
++import { STUDENT_NAME_UNAVAILABLE, compareStudentsByName, formatStudentName } from '../../platform/studentName';
+ import { LIVE_ATTENDANCE_MARK, attendanceIsAbsent, normalizeLiveAttendance } from '../../platform/teacher/liveAttendance.js';
+ import { smallButtonStyle } from './liveMonitorStyles.js';
+ 
+@@ -17,7 +17,7 @@ const ATTENDANCE_LABEL = {
+ };
+ 
+ export default function AttendancePanel({ roster, attendanceByStudentId, onMark, busyStudentId = null }) {
+-  // Named students by name, then any with no name on file (by id). The id is
++  // Named students by last name, as on Students, then any with no name on file (by id). The id is
+   // always the secondary line here, never the name.
+   const sorted = roster
+     .map((student) => ({
+@@ -25,7 +25,7 @@ export default function AttendancePanel({ roster, attendanceByStudentId, onMark,
+       id: String(student?.id || student?.studentId || ''),
+       name: formatStudentName(student, { lastFirst: false, fallbackToNeutral: false }),
+     }))
+-    .sort((a, b) => Number(!a.name) - Number(!b.name) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
++    .sort((a, b) => compareStudentsByName(a.student, b.student));
+   return (
+     <div style={{ margin: '-4px 0 14px', padding: '12px 14px', borderRadius: 12, border: '1px solid var(--mm-border)', background: 'var(--mm-surface-sunken)' }}>
+       <div style={{ fontWeight: 900, color: 'var(--mm-text-strong)' }}>Today&apos;s Live Attendance</div>
+diff --git a/tests/browser/teacherWorkflow/attendanceByLastNameJourneys.mjs b/tests/browser/teacherWorkflow/attendanceByLastNameJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..01c8172f9e8def3dde463cc4df0445d7625d9c8c
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/attendanceByLastNameJourneys.mjs
+@@ -0,0 +1,67 @@
++// ATTENDANCE LISTS STUDENTS BY LAST NAME, AS STUDENTS DOES.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/attendanceByLastNameJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// Attendance went by first name, while Students, Weekly Path and the Discipline
++// Tracker go by last name, so a teacher reading a class list down one page lost
++// their place on the other. Here: the live room's attendance and Attendance
++// History list the class in the order Students uses.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const inRoom = async () => {
++    await page.getByRole('button', { name: 'Attendance', exact: true }).first().click();
++    await page.getByText("Today's Live Attendance").waitFor({ timeout: 60000 });
++  };
++  const inHistory = async () => {
++    const item = page.locator('nav, aside').getByRole('button', { name: /Attendance History/ }).first();
++    if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++    await item.click();
++    await page.getByRole('button', { name: 'Show history' }).first().waitFor({ timeout: 60000 });
++  };
++
++  const names = (root) => root.evaluateAll((all) => all.map((item) => item.textContent.trim()).filter((said) => /^[A-Z][a-z]+ [A-Z][a-z]+$/.test(said)));
++  const byLast = (list) => [...list].sort((a, b) => a.split(' ').pop().localeCompare(b.split(' ').pop()) || a.localeCompare(b));
++  await inRoom();
++  const room = await names(page.getByText("Today's Live Attendance").locator('..').locator('strong'));
++  check(room.length >= 6, `${label}: the live room lists the class`, room.length);
++  check(JSON.stringify(room) === JSON.stringify(byLast(room)), `${label}: the live room goes by last name`, room.join(', '));
++  await shot(page, `last-name-room-${label}`);
++  await inHistory();
++  const history = await names(page.locator('strong'));
++  check(history.length >= 6, `${label}: Attendance History lists the class`, history.length);
++  check(JSON.stringify(history) === JSON.stringify(byLast(history)), `${label}: Attendance History goes by last name`, history.join(', '));
++  await shot(page, `last-name-history-${label}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nAttendance goes by last name.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871eed9985f8c60028db78f950409fc81ee..26827d54fb0ca522f2c2b00bcc1d7c13bdbd6078 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // Two attendance lists went by first name, the rest of the product by last.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/attendanceByLastNameJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From edbd9f7297e41bc8ccd3742ba6274a30366a103f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:34:58 +0000
+Subject: [PATCH 2/2] Ledger: Both attendance lists use the order Students
+ uses, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../src/components/teacher/AttendanceHistoryPanel.jsx.json   | 4 ++++
+ .../src/components/teacher/LiveAttendancePanel.jsx.json      | 5 +++++
+ 2 files changed, 9 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c182385a2f0d1a660653c9bd23269f053c874169
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"a25eabc9188929e6","at":"+2","box":"a","what":"Both attendance lists use the order Students uses, for the owner's yes (notes/attendance-by-last-name.md)"},
++{"key":"fca3e0ae2e797650","at":"+163,2","box":"a","what":"Both attendance lists use the order Students uses, for the owner's yes (notes/attendance-by-last-name.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..9875db407e349e56661a006027f5818bf0145962
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"a36170fb067965de","at":"+28","box":"a","what":"Both attendance lists use the order Students uses, for the owner's yes (notes/attendance-by-last-name.md)"},
++{"key":"a9fab86e607aff9f","at":"+7","box":"a","what":"Both attendance lists use the order Students uses, for the owner's yes (notes/attendance-by-last-name.md)"},
++{"key":"f7c55a7ca62a813c","at":"+20","box":"a","what":"Both attendance lists use the order Students uses, for the owner's yes (notes/attendance-by-last-name.md)"}
++]
+-- 
+2.43.0
+

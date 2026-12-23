@@ -1,6 +1,6 @@
 # Polish fixes
 
-- **State (2026-12-23, 07:30 UTC):** the owner said yes to polish groups 1 to 5 and 7 to 9. The landing set for them, `slice-patches/landing/`, is **not to be landed as it is**: it is cut again after pull requests #901, #925, #926, #928 and finding 57, and one patch in file 04 fails the large-text walk. Audit eight takes batches three and four, second cuts included. Batches five to nine, twenty-three patches, are audited but for one second cut; seven to nine wait for their full run.
+- **State (2026-12-23, 08:40 UTC):** the owner said yes to polish groups 1 to 5 and 7 to 9. The landing set for them, `slice-patches/landing/`, is **not to be landed as it is**: it is cut again after pull requests #901, #925, #926, #928 and finding 57, and one patch in file 04 fails the large-text walk. Audit eight takes batches three and four, second cuts included. Batches five to nine, twenty-three patches, are audited; seven to nine wait for their full run. Batch ten, six patches, is with audit nine.
 - **Where:** `slice-patches/README.md` has each patch, its picture, its numbers and its checks.
 - **Before a batch goes to the lead:** the full test run, and the shared walks (forced colors, accessibility, large text) on everything together.
 - **Next:** rows no other lane holds, checked first against `docs/handoffs/lanes/polish-from-lanes-lead.md` on `claude/lanes-lead`.
@@ -65,7 +65,7 @@
 | 55, 246 | | Dropped: the student screens lane has them |
 | 420 | RECOVERY-SAYS-THE-CAP | Batch seven: audited, TAKE; full run going |
 | N62 | TEAMS-TAB-WITHOUT-CLASSES | Batch seven: audited, TAKE; full run going |
-| 419 | CLOSED-RECOVERY-NOT-READY | Batch seven, second cut: back with audit eight |
+| 419 | CLOSED-RECOVERY-NOT-READY | Batch seven, second cut: audited, TAKE; full run with batch ten |
 | N65 | | Dropped: the grades 6 to 8 tools lane has a fuller fix |
 | 416 | | Not worth a patch: it would save about 30 pixels, and the new student view replaces that header |
 | 436 | WEEKLY-COUNT-AS-SET | Batch eight: audited, TAKE; full run going |
@@ -78,6 +78,14 @@
 | 447, N5 | CLASS-PAGE-FOLLOWS-THE-BAR | Batch nine: audited, TAKE; full run going |
 | N59 | NO-SEARCH-NO-MATCH | Batch nine: audited, TAKE; full run going |
 | N75 | FIND-WITH-AND | Batch nine: audited, TAKE; full run going |
+| 179 | ATTENDANCE-KEEPS-PLACE | Batch ten: with audit nine |
+| 220 | ATTENDANCE-BY-LAST-NAME | Batch ten: with audit nine |
+| 200 | CLASSES-SAID-ONCE | Batch ten: with audit nine |
+| 190 | CLASS-MEMBERSHIP-IS-TEXT | Batch ten: with audit nine |
+| 96 | FIND-KEY-FOR-THIS-COMPUTER | Batch ten: with audit nine |
+| 92 | PERIOD-ONCE-IN-CHOICES | Batch ten: with audit nine |
+| 439 | | Left: it chooses which lesson opens, so it is not only polish |
+| 451, 452 | | Left: they need words from the owner |
 | 442 | | Left: one of the landing patches and another lane change that file |
 | 157 | | Left: five lanes have patches on that file |
 | 415 | | Waits for the lead: three tests hold the card that would go |

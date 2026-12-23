@@ -1,0 +1,218 @@
+From c18a35cba0ec854cca2b3d95010c0a15ec5e7eee Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:54:15 +0000
+Subject: [PATCH 1/2] The Classes page says a period once
+
+Every card printed the name, which holds the period, and then the period.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../switch-ledger/notes/classes-said-once.md  | 11 +++
+ src/ClassesWorkspace.jsx                      |  4 +-
+ src/app/screenScopes.js                       |  3 +-
+ .../classesSaidOnceJourneys.mjs               | 72 +++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 6 files changed, 94 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/classes-said-once.md
+ create mode 100644 tests/browser/teacherWorkflow/classesSaidOnceJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16aa0b1c8ec47cd59677f9e9100bdde23..8a2a6b20cb35e35517c618b03ef9282f22ac1412 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: The Classes page says a period once
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/classesSaidOnceJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/classes-said-once.md b/docs/plans/switch-ledger/notes/classes-said-once.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..de606259600e8ec58db72ebdd48c43fd93e09f32
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/classes-said-once.md
+@@ -0,0 +1,11 @@
++# The Classes page says a period once (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** each class card said "Algebra II — Period 3" and then "Period 3" again, and the bar above said "Showing the class across all classes".
++
++**What changes, for a teacher:** a class whose name holds its period says it once, on its card and on its page. The bar no longer has that sentence on this page.
++
++**What does not:** a class whose name does not hold its period still shows it under the name. The sentence stays on every other page, where it says something ("Showing grades for this class").
++
++Held by `tests/browser/teacherWorkflow/classesSaidOnceJourneys.mjs`.
+diff --git a/src/ClassesWorkspace.jsx b/src/ClassesWorkspace.jsx
+index 4a7d3ecfc00dac7b41600a9f65f32ede03fb9ff5..c9f4233e632ea46d297c4245cd7864af0b97b96c 100644
+--- a/src/ClassesWorkspace.jsx
++++ b/src/ClassesWorkspace.jsx
+@@ -64,7 +64,7 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
+                 onClick={() => chooseClass(classRecord.key)}
+                 style={{ textAlign: 'left', padding: '18px', borderRadius: '12px', border: '1px solid var(--mm-border)', background: 'var(--mm-surface)', cursor: 'pointer' }}
+               >
+-                <div style={{ fontWeight: 900, fontSize: 'calc(16 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{classRecord.name || period}</div><div style={{ marginTop: 2, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{period}</div>
++                <div style={{ fontWeight: 900, fontSize: 'calc(16 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{classRecord.name || period}</div>{!classRecord.name?.includes(period) && <div style={{ marginTop: 2, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{period}</div>}
+                 <div style={{ marginTop: '8px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>{periodStudents.length} student{periodStudents.length === 1 ? '' : 's'}</div>
+                 <div style={{ marginTop: '3px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>{openCount} active assignment{openCount === 1 ? '' : 's'}</div>
+               </button>
+@@ -117,7 +117,7 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
+       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '18px' }}>
+         <div>
+           <button type="button" onClick={() => chooseClass(null)} style={{ border: 'none', background: 'transparent', color: 'var(--mm-primary)', fontWeight: 'bold', cursor: 'pointer', padding: 0, marginBottom: '6px' }}>&larr; All Classes</button>
+-          <h2 style={{ margin: 0 }}>{selectedClass.name || selectedPeriod}</h2><div style={{ marginTop: 3, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{selectedPeriod}</div>
++          <h2 style={{ margin: 0 }}>{selectedClass.name || selectedPeriod}</h2>{!selectedClass.name?.includes(selectedPeriod) && <div style={{ marginTop: 3, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{selectedPeriod}</div>}
+         </div>
+         <div className="tw-row">
+           {onOpenLive && <button type="button" className="tw-btn" onClick={() => onOpenLive(classContext)}>Live view</button>}
+diff --git a/src/app/screenScopes.js b/src/app/screenScopes.js
+index b1a21e40df5e9a895899b0a79219901b00c366b7..0dedcf90b23b39f336ac6379e9c4a7a505498d99 100644
+--- a/src/app/screenScopes.js
++++ b/src/app/screenScopes.js
+@@ -30,7 +30,8 @@ export const RECOVERY_ANNOUNCEMENT_MODES = new Set(['assignments', 'assignmentsC
+  */
+ export const CLASS_SCOPED_TABS = Object.freeze({
+   home: { scopeLabel: 'Showing what needs attention' },
+-  classesWorkspace: { scopeLabel: 'Showing the class' },
++  // No line of its own: "Showing the class for this class" said nothing.
++  classesWorkspace: {},
+   students: { scopeLabel: 'Showing the roster' },
+   grades: { scopeLabel: 'Showing grades' },
+   weeklyPath: { scopeLabel: 'Showing weekly goals', allowAllClasses: false },
+diff --git a/tests/browser/teacherWorkflow/classesSaidOnceJourneys.mjs b/tests/browser/teacherWorkflow/classesSaidOnceJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..991e3c759d92a3e6622f1912211b71bb05d9642f
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/classesSaidOnceJourneys.mjs
+@@ -0,0 +1,72 @@
++// THE CLASSES PAGE SAYS A PERIOD ONCE.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/classesSaidOnceJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// Each class card read "Algebra II — Period 3", then "Period 3" under it, and the
++// bar above said "Showing the class across all classes". Here: a card whose name
++// holds its period says it once, a class whose name does not still says it, and
++// the bar names the class and nothing else.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const open = async (name) => {
++    const item = page.locator('nav, aside').getByRole('button', { name }).first();
++    if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++    await item.click();
++  };
++
++  await open(/Classes$/);
++  await page.getByRole('heading', { name: 'Classes', exact: true }).waitFor({ timeout: 60000 });
++  const said = async () => (await page.locator('body').innerText()).replace(/\s+/g, ' ');
++  const card = async (name) => (await page.getByRole('button', { name }).filter({ hasText: /active assignment/ }).first().innerText()).replace(/\s+/g, ' ');
++  check((await card(/Algebra I — Period 1/)).split('Period 1').length === 2, `${label}: a card says its period once`, await card(/Algebra I — Period 1/));
++  check(!/Showing the class/.test(await said()), `${label}: the bar does not say "Showing the class across all classes"`);
++  await shot(page, `said-once-${label}`);
++  await page.getByRole('button', { name: /Algebra I — Period 1/ }).filter({ hasText: /active assignment/ }).first().click();
++  const heading = page.getByRole('heading', { name: 'Algebra I — Period 1', exact: true });
++  await heading.waitFor();
++  const top = (await heading.locator('..').innerText()).replace(/\s+/g, ' ');
++  check(top.split('Period 1').length === 2, `${label}: nor does the class page say it twice`, top);
++  check(!/Showing the class/.test(await said()), `${label}: nor "Showing the class for this class"`);
++  // A class whose name does not hold its period.
++  const rows = await page.evaluate(() => JSON.parse(localStorage.getItem('mm-teacher-workflow-harness-db-v1')));
++  const next = rows.map(([where, data]) => (/^classes\/[^/]+$/.test(where) && data.name === 'Algebra I — Period 1' ? [where, { ...data, name: 'Morning group' }] : [where, data]));
++  await page.addInitScript((value) => localStorage.setItem('mm-teacher-workflow-harness-db-v1', value), JSON.stringify(next));
++  await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  await open(/Classes$/);
++  await page.getByRole('button', { name: /Morning group/ }).filter({ hasText: /active assignment/ }).first().waitFor({ timeout: 60000 });
++  check(/Morning group Period 1 /.test(await card(/Morning group/)), `${label}: a name without its period still says it`, await card(/Morning group/));
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nA period is said once.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871eed9985f8c60028db78f950409fc81ee..479b088ecf22f838a594c50d7c1bac01cf06f87f 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // "Algebra II — Period 3", then "Period 3" again.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/classesSaidOnceJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From 091ba43f8c9f0b13637cb8cf636f6e977849c725 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:54:16 +0000
+Subject: [PATCH 2/2] Ledger: A class card does not repeat its period, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json | 4 ++++
+ docs/plans/switch-ledger/src/app/screenScopes.js.json  | 3 +++
+ 2 files changed, 7 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/app/screenScopes.js.json
+
+diff --git a/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json b/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..94fce1972b6ac396a731b2b2ac3c62609911b106
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"7462299851cb974a","at":"+120","box":"a","what":"A class card does not repeat its period, for the owner's yes (notes/classes-said-once.md)"},
++{"key":"b538de128ff802b5","at":"+67","box":"a","what":"A class card does not repeat its period, for the owner's yes (notes/classes-said-once.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/screenScopes.js.json b/docs/plans/switch-ledger/src/app/screenScopes.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..2b4749f959d6e777f3f28f8d269d698380c62e3b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/screenScopes.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f1a6ed8db1c9196f","at":"+33,2","box":"a","what":"A class card does not repeat its period, for the owner's yes (notes/classes-said-once.md)"}
++]
+-- 
+2.43.0
+

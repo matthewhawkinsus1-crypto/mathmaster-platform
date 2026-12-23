@@ -1,0 +1,214 @@
+From ce20520747720956c07ffba2597fd58989fb215c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 08:04:38 +0000
+Subject: [PATCH 1/2] Choosing classes for a lesson says a period once
+
+The period was printed after a name that already holds it.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../notes/period-once-in-choices.md           | 11 +++
+ src/app/teacher/assignmentsTabView.jsx        |  2 +-
+ .../teacher/LessonPreflightModal.jsx          |  2 +-
+ .../periodOnceInChoicesJourneys.mjs           | 76 +++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 6 files changed, 96 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/period-once-in-choices.md
+ create mode 100644 tests/browser/teacherWorkflow/periodOnceInChoicesJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16aa0b1c8ec47cd59677f9e9100bdde23..e587f1243503c6706d699306479a93e9d38af48f 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: Choosing classes for a lesson says a period once
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/periodOnceInChoicesJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/period-once-in-choices.md b/docs/plans/switch-ledger/notes/period-once-in-choices.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..356e29c70564b55cf4e253b1fe99808d29839888
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/period-once-in-choices.md
+@@ -0,0 +1,11 @@
++# Choosing classes for a lesson says a period once (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** the class tick boxes of "Dates & Classes", and of the review before assigning, read "Algebra II — Period 3 · Period 3".
++
++**What changes, for a teacher:** a class whose name holds its period says it once.
++
++**What does not:** a class whose name does not hold its period still shows it ("Morning group · Period 1"). Which classes are ticked, and what is saved, are the same.
++
++Held by `tests/browser/teacherWorkflow/periodOnceInChoicesJourneys.mjs`.
+diff --git a/src/app/teacher/assignmentsTabView.jsx b/src/app/teacher/assignmentsTabView.jsx
+index f2d2260d622775167ca89851d6c9adc7b29fda07..4b508adb9bd91f986155e2ee899fdb3d9e9a7ed6 100644
+--- a/src/app/teacher/assignmentsTabView.jsx
++++ b/src/app/teacher/assignmentsTabView.jsx
+@@ -334,7 +334,7 @@ export function renderAssignmentsTab(scope) {
+                                     : [...(current.assignedClassIds || []), classRecord.classId];
+                                   const periods = [...new Set(classes.filter((entry) => ids.includes(entry.classId)).map((entry) => entry.period).filter(Boolean))];
+                                   return { ...current, assignedClassIds: ids, assignedClassPeriods: periods };
+-                                })} /> {classRecord.name || classRecord.period}{classRecord.name && classRecord.name !== classRecord.period ? ` · ${classRecord.period}` : ''}
++                                })} /> {classRecord.name || classRecord.period}{classRecord.name && !classRecord.name.includes(classRecord.period) ? ` · ${classRecord.period}` : ''}
+                               </label>
+                             );
+                           })}
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index 5a13afb5ff3ec1073a94bdbe7f53661e7ef1e6ad..4914def536b2412c4657ac0998e5e75cfc5d8b4a 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -1575,7 +1575,7 @@ export const LessonPreflightModal = ({
+             return (
+               <label key={classRecord.classId || classRecord.period} style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', gap: 7, padding: '0 14px', background: selected ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', border: '1px solid var(--mm-tint-border)', borderRadius: 999, fontWeight: 800, cursor: 'pointer' }}>
+                 <input type="checkbox" style={checkboxStyle} checked={selected} onChange={() => toggleClassChoice(classRecord)} />
+-                {classRecord.name || classRecord.period}{classRecord.name && classRecord.name !== classRecord.period ? ` · ${classRecord.period}` : ''}
++                {classRecord.name || classRecord.period}{classRecord.name && !classRecord.name.includes(classRecord.period) ? ` · ${classRecord.period}` : ''}
+               </label>
+             );
+           })}
+diff --git a/tests/browser/teacherWorkflow/periodOnceInChoicesJourneys.mjs b/tests/browser/teacherWorkflow/periodOnceInChoicesJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..381e0c0bb8f2495e546d472e614a9ffaebbf607c
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/periodOnceInChoicesJourneys.mjs
+@@ -0,0 +1,76 @@
++// CHOOSING CLASSES FOR A LESSON SAYS A PERIOD ONCE.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/periodOnceInChoicesJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// The class tick boxes of Dates & Classes, and of the review before assigning,
++// read "Algebra II — Period 3 · Period 3". Here: a class whose name holds its
++// period says it once, and a class whose name does not still says it.
++//
++// Exit code 1 on any finding.
++import { mkdirSync, readFileSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++
++const LESSON = readFileSync(new URL('../../../teacher-import-jsons/algebra2-honors-module1/L1_Day1_Interval_Domain_Range.json', import.meta.url));
++const STORE = 'mm-teacher-workflow-harness-db-v1';
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  // One class whose name does not hold its period.
++  const rows = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), STORE);
++  const next = rows.map(([where, data]) => (/^classes\/[^/]+$/.test(where) && data.name === 'Algebra I — Period 1' ? [where, { ...data, name: 'Morning group' }] : [where, data]));
++  await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [STORE, JSON.stringify(next)]);
++  await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const tab = page.locator('nav, aside').getByRole('button', { name: /Assignments/ }).first();
++  if (!(await tab.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++  await tab.click();
++  const holds = async (place, root) => {
++    const choices = root.locator('label').filter({ has: page.locator('input[type="checkbox"]') }).filter({ hasText: /Period 3|Morning group/ });
++    await choices.first().waitFor({ timeout: 120000 });
++    const said = (await choices.allInnerTexts()).map((text) => text.replace(/\s+/g, ' ').trim());
++    check(said.includes('Algebra II — Period 3'), `${label}, ${place}: a period in the name is said once`, said.join(' | '));
++    check(said.includes('Morning group · Period 1'), `${label}, ${place}: a name without it still says it`, said.join(' | '));
++    await choices.first().scrollIntoViewIfNeeded();
++    await shot(page, `period-once-${place === 'the review' ? 'review' : 'dates'}-${label}`);
++  };
++  const more = page.getByRole('button', { name: /^More actions for/ }).first();
++  await more.waitFor({ timeout: 60000 });
++  await more.click();
++  await page.getByRole('menuitem', { name: 'Dates & Classes', exact: true }).first().click();
++  await holds('Dates & Classes', page.locator('#root'));
++  // The review of a new lesson: a real lesson file, through the real creator.
++  const creator = page.locator('summary', { hasText: 'Create and Assign' }).first();
++  if (!(await creator.evaluate((summary) => summary.parentElement.open))) await creator.click();
++  await page.locator('input[type="file"][accept="application/json,.json"]').setInputFiles({ name: 'lesson.json', mimeType: 'application/json', buffer: LESSON });
++  const review = page.locator('[aria-label="Lesson pre-flight review"]');
++  await review.waitFor({ timeout: 300000 });
++  await review.getByRole('navigation', { name: 'Review steps' }).getByRole('button', { name: /Classes/ }).click();
++  await holds('the review', review);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nA period is said once in the choices.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871eed9985f8c60028db78f950409fc81ee..58a292d2302dab55081a18972e73ba5d1a4547a5 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // "Algebra II — Period 3 · Period 3"
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/periodOnceInChoicesJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From 6ba56bcca1c89e2fb930301fac395eaa6f32bdbb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 08:04:39 +0000
+Subject: [PATCH 2/2] Ledger: A class tick box does not repeat its period, box
+ a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../switch-ledger/src/app/teacher/assignmentsTabView.jsx.json  | 3 +++
+ .../src/components/teacher/LessonPreflightModal.jsx.json       | 3 ++-
+ 2 files changed, 5 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..0af93f8a2ca3190510e01e8406a428a48c4dbd9c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a1e3f2a43b01f47d","at":"+337","box":"a","what":"A class tick box does not repeat its period, for the owner's yes (notes/period-once-in-choices.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index 2386ec03102c8c130ee5b045878d645b534833e6..a422241ad482281a8981818f4b18c24556e0d871 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -5,5 +5,6 @@
+ {"key":"75233d852b5fa0af","at":"+1807","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                  <option value=\"authoredOnly\">Only when meaningful notes are authored</option>"},
+ {"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "},
+ {"key":"96b784186f02b5d5","at":"+1629,5","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +            {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && ("},
+-{"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"}
++{"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"},
++{"key":"be983e2394c5f506","at":"+1578","box":"a","what":"A class tick box does not repeat its period, for the owner's yes (notes/period-once-in-choices.md)"}
+ ]
+-- 
+2.43.0
+
