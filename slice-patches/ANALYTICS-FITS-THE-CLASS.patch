@@ -1,38 +1,38 @@
-From 6dffd365654afc7a5765d26fa1e0afd2be3c8fbf Mon Sep 17 00:00:00 2001
+From 3837004360f1165e061156e6dff5e0a71ef14dc3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 23:19:54 +0000
-Subject: [PATCH 1/2] Analytics shows Algebra I strands only to an Algebra I
- class
+Date: Wed, 23 Dec 2026 02:54:19 +0000
+Subject: [PATCH 1/2] Analytics shows Algebra I strands only to a class with
+ Algebra I in it
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 ---
  .../notes/analytics-fits-the-class.md         | 11 ++++
  .../analytics/DistrictAnalyticsView.jsx       |  5 +-
- .../analytics/TeacherAnalyticsDashboard.jsx   |  8 ++-
- tests/platform/analyticsFitsTheClass.test.mjs | 52 +++++++++++++++++++
- 4 files changed, 72 insertions(+), 4 deletions(-)
+ .../analytics/TeacherAnalyticsDashboard.jsx   | 10 +++-
+ tests/platform/analyticsFitsTheClass.test.mjs | 58 +++++++++++++++++++
+ 4 files changed, 80 insertions(+), 4 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/analytics-fits-the-class.md
  create mode 100644 tests/platform/analyticsFitsTheClass.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/analytics-fits-the-class.md b/docs/plans/switch-ledger/notes/analytics-fits-the-class.md
 new file mode 100644
-index 000000000..82ca89976
+index 000000000..bd0ee0ffd
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/analytics-fits-the-class.md
 @@ -0,0 +1,11 @@
-+# Analytics shows Algebra I strands only to an Algebra I class (lane: polish fixes, teacher data)
++# Analytics shows Algebra I strands only to a class with Algebra I in it (lane: polish fixes, teacher data)
 +
 +Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
 +
 +**What was wrong:** an Algebra II class was shown a table headed "Algebra I strand", all "Not enough evidence". Row names were centred under headings at the left.
 +
-+**What changes:** the table is not drawn when nobody shown is in Algebra I. Everything on the page starts at the left.
++**What changes:** the table is not drawn when nobody shown is in Algebra I and nobody has done Algebra I work. A class in another course that has done some keeps the table and its numbers. Everything on the page starts at the left.
 +
 +**What does not:** every number, the other boxes, the groups, and every word.
 +
 +Held by `tests/platform/analyticsFitsTheClass.test.mjs`.
 diff --git a/src/components/analytics/DistrictAnalyticsView.jsx b/src/components/analytics/DistrictAnalyticsView.jsx
-index 07830d4fa..770b8bc34 100644
+index 07830d4fa..a45a5310a 100644
 --- a/src/components/analytics/DistrictAnalyticsView.jsx
 +++ b/src/components/analytics/DistrictAnalyticsView.jsx
 @@ -2,10 +2,11 @@ import React from 'react';
@@ -44,22 +44,24 @@ index 07830d4fa..770b8bc34 100644
    if (!analytics) return null;
    const readiness = analytics.collegeReadiness;
 -  return <section><h2>{title}</h2><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 170px),1fr))', gap: 12 }}><Card label="Students" value={analytics.totalStudents} /><Card label="SAT Math on track" value={readiness.digitalSAT.readyRate == null ? '—' : `${readiness.digitalSAT.readyRate}%`} note={`n=${readiness.digitalSAT.sampleSize} evidence-qualified`} /><Card label="ACT Math on track" value={readiness.act.readyRate == null ? '—' : `${readiness.act.readyRate}%`} note={`n=${readiness.act.sampleSize} evidence-qualified`} /><Card label="TSIA2 CRC on track" value={readiness.tsia2.readyRate == null ? '—' : `${readiness.tsia2.readyRate}%`} note={`n=${readiness.tsia2.sampleSize}; Diagnostic Level 6 is an alternate official pathway`} /><Card label="Students with supports" value={`${analytics.specialPrograms.supportedPercentage}%`} note={`${analytics.specialPrograms.supportedUniqueCount} unique students`} /></div><p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>{readiness.note}</p><div role="region" aria-label="Estimated mastery by Algebra I strand" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', minWidth: 540, borderCollapse: 'collapse' }}><thead><tr><th style={{ textAlign: 'left', padding: 8 }}>Algebra I strand</th><th style={{ textAlign: 'left', padding: 8 }}>Estimated mastery</th><th style={{ textAlign: 'left', padding: 8 }}>Evidence points</th></tr></thead><tbody>{Object.entries(analytics.strandAverages).map(([id, strand]) => <tr key={id}><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.title}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.estimate == null ? 'Not enough evidence' : `${strand.estimate}%`}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.evidenceCount}</td></tr>)}</tbody></table></div></section>;
-+  // The table is Algebra I's strands only: drawn where someone shown is in Algebra I.
++  // The table is Algebra I's strands only: drawn where someone shown is in Algebra I or has done its work.
 +  return <section style={{ textAlign: 'left' }}><h2>{title}</h2><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 170px),1fr))', gap: 12 }}><Card label="Students" value={analytics.totalStudents} /><Card label="SAT Math on track" value={readiness.digitalSAT.readyRate == null ? '—' : `${readiness.digitalSAT.readyRate}%`} note={`n=${readiness.digitalSAT.sampleSize} evidence-qualified`} /><Card label="ACT Math on track" value={readiness.act.readyRate == null ? '—' : `${readiness.act.readyRate}%`} note={`n=${readiness.act.sampleSize} evidence-qualified`} /><Card label="TSIA2 CRC on track" value={readiness.tsia2.readyRate == null ? '—' : `${readiness.tsia2.readyRate}%`} note={`n=${readiness.tsia2.sampleSize}; Diagnostic Level 6 is an alternate official pathway`} /><Card label="Students with supports" value={`${analytics.specialPrograms.supportedPercentage}%`} note={`${analytics.specialPrograms.supportedUniqueCount} unique students`} /></div><p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>{readiness.note}</p>{algebraOne && <div role="region" aria-label="Estimated mastery by Algebra I strand" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', minWidth: 540, borderCollapse: 'collapse' }}><thead><tr><th style={{ textAlign: 'left', padding: 8 }}>Algebra I strand</th><th style={{ textAlign: 'left', padding: 8 }}>Estimated mastery</th><th style={{ textAlign: 'left', padding: 8 }}>Evidence points</th></tr></thead><tbody>{Object.entries(analytics.strandAverages).map(([id, strand]) => <tr key={id}><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.title}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.estimate == null ? 'Not enough evidence' : `${strand.estimate}%`}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.evidenceCount}</td></tr>)}</tbody></table></div>}</section>;
  };
  
  export default DistrictAnalyticsView;
 diff --git a/src/components/analytics/TeacherAnalyticsDashboard.jsx b/src/components/analytics/TeacherAnalyticsDashboard.jsx
-index 35991f6c5..0a2f41caf 100644
+index 35991f6c5..73e534692 100644
 --- a/src/components/analytics/TeacherAnalyticsDashboard.jsx
 +++ b/src/components/analytics/TeacherAnalyticsDashboard.jsx
-@@ -56,14 +56,18 @@ export const TeacherAnalyticsDashboard = ({
+@@ -56,14 +56,20 @@ export const TeacherAnalyticsDashboard = ({
      [profiles],
    );
  
 +  // Each student's course is on their learning profile. Nobody's known yet: as before.
 +  const courses = students.map((student) => learningProfilesByStudentId[student.id]?.courseId).filter(Boolean);
-+  const algebraOne = !courses.length || courses.includes('algebra1');
++  // A class in another course that has done Algebra I work keeps the table: its numbers are real.
++  const algebraOne = !courses.length || courses.includes('algebra1')
++    || Object.values(analytics.strandAverages).some((strand) => strand.evidenceCount > 0);
 +
    const groups = useMemo(
      () => buildInstructionalGroups({ students, profilesByStudentId: learningProfilesByStudentId }),
@@ -76,11 +78,11 @@ index 35991f6c5..0a2f41caf 100644
        <p style={{ color: 'var(--mm-text-muted)', marginTop: 0, maxWidth: '70ch' }}>
 diff --git a/tests/platform/analyticsFitsTheClass.test.mjs b/tests/platform/analyticsFitsTheClass.test.mjs
 new file mode 100644
-index 000000000..f7d3293d9
+index 000000000..c6f17992c
 --- /dev/null
 +++ b/tests/platform/analyticsFitsTheClass.test.mjs
-@@ -0,0 +1,52 @@
-+// ANALYTICS SHOWS ALGEBRA I'S STRANDS ONLY WHERE SOMEONE IS IN ALGEBRA I, AND STARTS EVERYTHING AT THE LEFT.
+@@ -0,0 +1,58 @@
++// ANALYTICS SHOWS ALGEBRA I'S STRANDS ONLY WHERE SOMEONE IS IN ALGEBRA I OR HAS DONE ITS WORK, AND STARTS EVERYTHING AT THE LEFT.
 +//
 +// A class in Algebra II was shown a table of Algebra I strands, all "Not enough evidence". Its row names were centred
 +// under headings at the left.
@@ -107,11 +109,11 @@ index 000000000..f7d3293d9
 +};
 +const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
 +
-+const open = async (courses) => {
++const open = async (courses, masteryProfilesByStudentId = {}) => {
 +  const Dashboard = (await loader.ssrLoadModule('/src/components/analytics/TeacherAnalyticsDashboard.jsx')).default;
 +  const { DistrictAnalyticsView } = await loader.ssrLoadModule('/src/components/analytics/DistrictAnalyticsView.jsx');
 +  const students = courses.map((_, index) => ({ id: `s${index}` }));
-+  const { output } = mount(Dashboard, { students, learningProfilesByStudentId: Object.fromEntries(courses.map((courseId, index) => [`s${index}`, courseId ? { courseId } : undefined])) });
++  const { output } = mount(Dashboard, { students, masteryProfilesByStudentId, learningProfilesByStudentId: Object.fromEntries(courses.map((courseId, index) => [`s${index}`, courseId ? { courseId } : undefined])) });
 +  const view = findElement(output, (element) => element.type === DistrictAnalyticsView);
 +  return { output, drawn: DistrictAnalyticsView(view.props) };
 +};
@@ -127,6 +129,12 @@ index 000000000..f7d3293d9
 +  assert.ok(all(drawn, (element) => element.props?.label === 'SAT Math on track').length === 1);
 +});
 +
++test('a class in another course that has done Algebra I work keeps the table, with its numbers', async () => {
++  const { drawn } = await open(['algebra2', 'algebra2'], { s0: { teks: { 'A.5A': { mastery: { estimate: 62 } } } } });
++  assert.ok(strands(drawn), 'the table is there');
++  assert.match(words(strands(drawn)), /62%/);
++});
++
 +test('both halves of the page start at the left', async () => {
 +  const { output, drawn } = await open(['algebra1']);
 +  assert.equal(output.props.style?.textAlign, 'left');
@@ -136,11 +144,11 @@ index 000000000..f7d3293d9
 2.43.0
 
 
-From 863fd2738f18ce18f04a543ca09cfcfd6690c17d Mon Sep 17 00:00:00 2001
+From d28923ac06fbf64156d50766c1ff2ed8f031f725 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 23:19:55 +0000
-Subject: [PATCH 2/2] Ledger: Analytics shows Algebra I strands only to an
- Algebra I class
+Date: Wed, 23 Dec 2026 02:54:21 +0000
+Subject: [PATCH 2/2] Ledger: Analytics shows Algebra I strands only to a class
+ with Algebra I in it
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 ---
@@ -152,23 +160,23 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 
 diff --git a/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json b/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json
 new file mode 100644
-index 000000000..93ef31094
+index 000000000..06e1efab6
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"247e64f835a9a197","at":"+8,2","box":"a","what":"Analytics shows Algebra I strands only to an Algebra I class, for the owner's yes (notes/analytics-fits-the-class.md)"},
-+{"key":"6dcade4487c7024c","at":"+5","box":"a","what":"Analytics shows Algebra I strands only to an Algebra I class, for the owner's yes (notes/analytics-fits-the-class.md)"}
++{"key":"567fb68f9dd44514","at":"+8,2","box":"a","what":"Analytics shows Algebra I strands only to a class with Algebra I in it, for the owner's yes (notes/analytics-fits-the-class.md)"},
++{"key":"6dcade4487c7024c","at":"+5","box":"a","what":"Analytics shows Algebra I strands only to a class with Algebra I in it, for the owner's yes (notes/analytics-fits-the-class.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/analytics/TeacherAnalyticsDashboard.jsx.json b/docs/plans/switch-ledger/src/components/analytics/TeacherAnalyticsDashboard.jsx.json
 new file mode 100644
-index 000000000..71f050446
+index 000000000..42e3c1db6
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/analytics/TeacherAnalyticsDashboard.jsx.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"d2ef0a8964103786","at":"+59,4","box":"a","what":"Analytics shows Algebra I strands only to an Algebra I class, for the owner's yes (notes/analytics-fits-the-class.md)"},
-+{"key":"da82bc00cbd3efdc","at":"+69,2","box":"a","what":"Analytics shows Algebra I strands only to an Algebra I class, for the owner's yes (notes/analytics-fits-the-class.md)"}
++{"key":"39e231c7309aaa2c","at":"+59,6","box":"a","what":"Analytics shows Algebra I strands only to a class with Algebra I in it, for the owner's yes (notes/analytics-fits-the-class.md)"},
++{"key":"da82bc00cbd3efdc","at":"+71,2","box":"a","what":"Analytics shows Algebra I strands only to a class with Algebra I in it, for the owner's yes (notes/analytics-fits-the-class.md)"}
 +]
 -- 
 2.43.0

@@ -125,26 +125,38 @@ Also opened with `TEKS-SCREEN-BUTTONS`: all classes at 1366, dark at 1366, and a
 
 - The new teacher view was not opened with these patches. It uses the same screen.
 
+## Batches three and four: audit three, and what changed after it
+
+Audit three (`claude/lane-audit-three` at `9d9fd582c`): take `PARENT-CONTACTS-FORM`, `GRADES-DETAILS-QUESTION-TEXT`, `ACTION-CENTER-NAMES-THE-LESSON`, and `TEKS-PATHWAY-TEST` after its course patch. Two needed one change each. Both are re-cut on `06dfdc163`; the first cuts are withdrawn.
+
+| Patch | What the audit found | What changed |
+| --- | --- | --- |
+| `TEST-CHECKS-FOLD` | A check can fail without stopping the Test (a Review that is optional and missing), and its ✗ was folded away | The list is open when any check has failed. A new test runs the real checks on three Tests: that one, one where all pass, one that is blocked |
+| `ANALYTICS-FITS-THE-CLASS` | An Algebra II class that has done Algebra I work lost real figures | The table stays when any strand has evidence. A new test holds it, with its number |
+| `GRADES-DETAILS-QUESTION-TEXT` | If a question is repaired after a student answered, the page shows the repaired words | Said in the patch's note. No code or test changed; the hash did |
+
+Ran on the re-cuts: their own tests 3, 4 and 3, all pass, and each of six planted faults in the first two turns one red; the test files that read the changed screens 156, 19 and 94, all pass; ledger exit 0; first load 0 bytes for each and for the three together. They also apply on main `44403d0d1`, ledger exit 0. The two changed screens were not opened again in a browser by this lane; the audit saw the same fold rule on screen.
+
 ## Batch three: ready for audit
 
 **Ready for audit.** Base main `870b3d781`. Each has its own tests (red without the change and under planted faults), its ledger record (exit 0), and passes the existing tests that read its files. First load: 0 bytes more for each, by content. No word changes. Server functions: none.
 
-**Full platform suite, 23 December, 02:03 to 02:33 UTC, batches three and four together with `TEKS-OPENS-ON-CLASS-COURSE`** on `5f52032a5` (tree `8699da4032972a7c864ed8788458d77d5f80adb0`): 22,143 run, 22,141 pass, 0 fail, 2 skipped. It ran in 24 parts, four at a time, one worker each; every part exited 0 and the counts are the parts added up. Lint exits 0. The two skipped are the Teams grade tests "real callable transaction" and "real callable uses canonical Challenge credit"; no patch here touches them.
+**Full platform suite on the first cuts, 23 December, 02:03 to 02:33 UTC, batches three and four together with `TEKS-OPENS-ON-CLASS-COURSE`** on `5f52032a5` (tree `8699da4032972a7c864ed8788458d77d5f80adb0`): 22,143 run, 22,141 pass, 0 fail, 2 skipped. It ran in 24 parts, four at a time, one worker each; every part exited 0 and the counts are the parts added up. Lint exits 0. The two skipped are the Teams grade tests "real callable transaction" and "real callable uses canonical Challenge credit"; no patch here touches them.
 
 **On main `06dfdc163`,** which moved during the run: all 28 patch files here apply, each with ledger exit 0 (`TEKS-PATHWAY-TEST` after its course patch), and main changed none of the files they change. The suite was not run again there.
 
 | Patch | What a teacher sees change | Row |
 | --- | --- | --- |
 | `ACTION-CENTER-NAMES-THE-LESSON` | Each row names its lesson; before, every grade export of a class read the same. | 169 (behaviour) |
-| `TEST-CHECKS-FOLD` | A Test's passed checks are one line that opens; what must be fixed is always in view. | 147 (looks) |
-| `ANALYTICS-FITS-THE-CLASS` | The Algebra I table is not drawn for a class in another course, and the page starts at the left. | 154 (behaviour), accessibility P36 (looks) |
+| `TEST-CHECKS-FOLD` | When every check of a Test has passed, the checks are one line that opens. With any check failed, the list is open. | 147 (looks) |
+| `ANALYTICS-FITS-THE-CLASS` | The Algebra I table is not drawn for a class in another course that has done no Algebra I work, and the page starts at the left. | 154 (behaviour), accessibility P36 (looks) |
 | `PARENT-CONTACTS-FORM` | Names over their boxes, boxes inside their card. | 158 (looks) |
 
 | Patch | sha256 | Tree on main `5f52032a5` |
 | --- | --- | --- |
 | `ACTION-CENTER-NAMES-THE-LESSON` | `56d91d4abcc15c591f9ee2b2f9048bae76502fa99ccbe88cb7beafc7c396f4b9` | `81ca57c43a5235ee767778d71e2a2a2de1bdae24` |
-| `TEST-CHECKS-FOLD` | `b2b65a8a4cdbbac44c02a9027da81a79ff36195b6cbdd002ce1a1b3ca7b07f4f` | `92a9f3e0da792b13f4f0534df65afe329fcb0406` |
-| `ANALYTICS-FITS-THE-CLASS` | `5512eafef7b360441eb80eeed0a41a785c250bb20a7575c88560297cc54a0b59` | `1058e69a22e02a3b4e95283ee65b65e99d864930` |
+| `TEST-CHECKS-FOLD` | `a0b95c2dde23658da9571d37479d27032084e42c9b142cd8e8a79f2654aad15c` | `f601b4c2b4d0ece4a06acb01d5f59d9d3368344b`, on `06dfdc163` |
+| `ANALYTICS-FITS-THE-CLASS` | `37d4340a88d4faa1bf7c0270c51387751ac5d2d845b555a3937800e6d4252ba7` | `e119fb021cf326a6cab2eb439196404bec6842b4`, on `06dfdc163` |
 | `PARENT-CONTACTS-FORM` | `cb89ecb98c02b153a42a414eed3b53922c7eea4a780ee9a200e6886eafe577b2` | `8fac73058545793c483ac2bf8ec5a26b6458f0d5` |
 
 `ANALYTICS-FITS-THE-CLASS` needs no change in `TeacherWorkspace.jsx` after all: each student's course is already on their learning profile. It changes the line that teacher view `P20` also changes in `TeacherAnalyticsDashboard.jsx`.
@@ -163,7 +175,7 @@ Also opened with `TEKS-SCREEN-BUTTONS`: all classes at 1366, dark at 1366, and a
 
 | Patch | What it does | Row | sha256 | Tree |
 | --- | --- | --- | --- | --- |
-| `GRADES-DETAILS-QUESTION-TEXT` | On a student's page in Grades, each question's text is under its number. Where students were dealt different versions there is none, because the stored text is not what that student read. | 42 (behaviour) | `6f042d6d9905cbfb4df3e39f383732c1d227978a0b2d88ba874670799dc35d7a` | `8a896cf5c68c58f60477c34537037fb376549ead` |
+| `GRADES-DETAILS-QUESTION-TEXT` | On a student's page in Grades, each question's text is under its number. Where students were dealt different versions there is none, because the stored text is not what that student read. | 42 (behaviour) | `f5eba2b77e3d7f6e55035e70e744b89d2ba8a6a46e72a55dbb4ecd25f061c997` | `0b087c25a2cc668b3e767a15dcc5b8280de6d523`, on `06dfdc163` |
 | `TEKS-PATHWAY-TEST` | A test only, on top of `TEKS-OPENS-ON-CLASS-COURSE` (or `TEKS-ROW-4-BOTH`): TEKS Pathway opens tracing the standard its box shows. Red on main, where the box says A.1A over cards that trace A2.4F; green with the course patch, which cures it. | coordinator's first hour, rank 9 | `f729392aeb54114dace59def3d14f6469596be69f3910c98d9030345a5554161` | `fdd97acdae18ec0264fc4229fd67a120c635985a`, after `TEKS-OPENS-ON-CLASS-COURSE` |
 
 Line 246 of `gradebookTabView.jsx` is also changed by A11Y-D-GRADEBOOK and Recovery cut 2. Whichever lands second is re-cut by its own lane.

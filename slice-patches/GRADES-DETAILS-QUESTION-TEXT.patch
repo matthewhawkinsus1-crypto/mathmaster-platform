@@ -1,16 +1,16 @@
-From 658c29865c95febc41bb34683e070c3d8c531c5f Mon Sep 17 00:00:00 2001
+From 3bc5aab5fde60fc9455c565f2fc3a9d014bf94fe Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 01:20:16 +0000
+Date: Wed, 23 Dec 2026 02:54:24 +0000
 Subject: [PATCH 1/2] Grades shows each question's text on a student's page
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 ---
- .../notes/grades-details-question-text.md     | 15 ++++
+ .../notes/grades-details-question-text.md     | 17 +++++
  src/app/teacher/gradebookTabView.jsx          |  3 +-
  src/components/teacher/GradesQuestionText.jsx | 13 ++++
  src/platform/teacher/sharedQuestionText.js    | 15 ++++
  .../gradesDetailsQuestionText.test.mjs        | 69 +++++++++++++++++++
- 5 files changed, 114 insertions(+), 1 deletion(-)
+ 5 files changed, 116 insertions(+), 1 deletion(-)
  create mode 100644 docs/plans/switch-ledger/notes/grades-details-question-text.md
  create mode 100644 src/components/teacher/GradesQuestionText.jsx
  create mode 100644 src/platform/teacher/sharedQuestionText.js
@@ -18,10 +18,10 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 
 diff --git a/docs/plans/switch-ledger/notes/grades-details-question-text.md b/docs/plans/switch-ledger/notes/grades-details-question-text.md
 new file mode 100644
-index 000000000..4d1148fdf
+index 000000000..3d5b72460
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/grades-details-question-text.md
-@@ -0,0 +1,15 @@
+@@ -0,0 +1,17 @@
 +# Grades shows each question's text on a student's page (lane: polish fixes, teacher data)
 +
 +Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
@@ -31,6 +31,8 @@ index 000000000..4d1148fdf
 +**What was wrong:** each card said "Question 1 · freeResponse" and nothing of what was asked.
 +
 +**What changes:** the question is under its number. Where students were dealt different versions there is no text, because the stored text is not what that student read.
++
++**One limit, seen by audit three:** if a teacher repairs a question after a student answered, the page shows the repaired words, not the ones that student read.
 +
 +**What does not:** every word already there, every grade, and each button.
 +
@@ -177,9 +179,9 @@ index 000000000..a0699f5e9
 2.43.0
 
 
-From 090e1273fecba804562b15325e1713e9f03e434d Mon Sep 17 00:00:00 2001
+From 2166b0373ccdb8da63ea8c3af9b9a5a428688a2f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 01:20:17 +0000
+Date: Wed, 23 Dec 2026 02:54:25 +0000
 Subject: [PATCH 2/2] Ledger: Grades shows each question's text on a student's
  page
 
