@@ -4,7 +4,14 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
-| COMBINED-NINETEEN, second re-cut `3a0e226db4b7…`, ONE-SUBMIT `1437731fcc47…`, BUILDER-OPENS-EMPTY `718bcb41569e…` | **CONFIRMED: TAKE**, each, once the owner says yes and CI's browser jobs are in |
+| PATH-A-SKILL-READS-WHOLE `7c7bd8aebab0…` | **TAKE**, on the integrator's word and the owner's yes |
+| PATH-B-EXAM-INDEX `fd87beebdfc9…`, only after PATH-A | **TAKE**, on the integrator's word and the owner's yes (it opens exam practice) |
+| EXAM-PRACTICE-COMES-LATER `4735afb9e206…` | **TAKE**, once the owner says yes to the sentence |
+| REPORT-SAVED-PATH-SETTINGS `b8afdd3c003b…` | **TAKE WITH CHANGES** (one file and its test, tried): two saved settings are left out, and one class is called locked out that is not |
+| WHOLE-BANK-CHECKER, newest cut `d3d76b7b7b8c…` | **CONFIRMED: TAKE** |
+| LEDGER-REPAIR-PAIR-TOGETHER `38e5595f2b3b…` | **TAKE**, only in one pull request with its two partners |
+| COMBINED-NINETEEN `3a0e226db4b7…` and ONE-SUBMIT `1437731fcc47…` | **Void.** CI's Stage 4 certification job is red on them; re-cuts are coming |
+| COMBINED-NINETEEN, second re-cut `3a0e226db4b7…`, ONE-SUBMIT `1437731fcc47…`, BUILDER-OPENS-EMPTY `718bcb41569e…` | CONFIRMED. **Void for the first two**, see the top row; BUILDER-OPENS-EMPTY stands |
 | The other eight, cut on the new main: `2a8d30bb1264…`, `5e50ea38d115…`, `f138404e8bfb…`, `7752cb25272b…`, `2040cb1e2ba9…`, `e593269c9b8c…`, `c0638cee0daf…`, `597c6c91ad44…` | **CONFIRMED: TAKE**, each, once the owner says yes |
 | REVIEW-ASKS-FIRST `e34352b38b52…`, REVIEW-TITLE-ONCE `a7e0900e8d42…`, ASSIGNMENT-MENU-FITS `8303e9a1fd55…`, cut on the new main | **CONFIRMED: TAKE**, each, once the owner says yes to the look |
 | WEEKLY-PATH-SETTINGS-STAY-WITH-THEIR-CLASS `55ed974b8c05…` | **TAKE**, once CI's checks on the new main are in |
@@ -74,6 +81,7 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| My Math Path, College & Career, search for a skill the class has not reached | One row says "Not started · Start assessment practice" and, under it, "Not available" | no | student, teacher | the row in `src/components/student/CCMRHub.jsx`; the words are in `src/platform/ccmr/assessmentFidelity.js` lines 138 and 139; on main today | a made-up Grade 8 student on a test page |
 | STAAR view, System Settings, a color choice with light text (White on Black, Yellow on Blue, White on Red), then type in a math box | The typed answer is dark gray on black, dark blue or dark red: almost invisible | yes | student | the box keeps the ordinary text color `--mm-input-text`; the choices are set in `src/components/staar/StaarShell.css` lines 87 to 95; on main today | the made-up STAAR lesson of the browser drivers, "25" typed |
 | Case review, "What needs attention?", an assignment that is not open yet | Its status reads "Scheduled · still open" | no | teacher | `src/components/teacher/caseReview/CaseAttentionTab.jsx`, the Status cell; on main today | a made-up case with one scheduled lesson, the tab on a test page |
 | Solver Race, a round with the letter on both sides: subtract, add, divide, and press Keep as written each time | The board says "solved" and "Solved — sending your answer…", then the server marks it wrong | yes | student, visitor | `gradeSolverRaceRelation` in `functions/shared/solverRaceEquivalence.mjs`; on main today | rounds as the race deals them, on the auto-submit test page |
@@ -83,6 +91,158 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## The two My Math Path patches, the sentence, the report, the checker and the ledger record
+
+**Covers:** `claude/lane-whole-bank-checker` at `3b82dd845`, five patches in `slice-patches/`, and `claude/lane-polish-fixes-assignments-library` at `5f9c38f68`, one patch. All applied from scratch. On `c9734b4b6bbe` and `5e709c6d28ac` every tree is the lane's. Main moved twice more while I read, so I applied them again.
+
+| Patch | sha256 | On `5e709c6d28ac` | On `0d0883f236ff`, newest |
+| --- | --- | --- | --- |
+| PATH-A | `7c7bd8aebab033efd357e6686b4bfc1776b1a494fd8bbe9681047308af1dfed9` | `ec149f0bb965` | `2baae5748deb` |
+| PATH-B on A | `fd87beebdfc954d9cd94fdfffc1c5128d7e7bce877d4da1995cbe6ed107aa57b` | `ce4a73ef2e11` | `b67a6cd121d7` |
+| the sentence | `4735afb9e206a9123e087f7eb83b6e251c37d70f04c53f9c61c6a6d7483187c9` | `7cc8d3c6f2f9` | `430fafe4c783` |
+| the report | `b8afdd3c003ba1bae16dc85b5934a064a681d88d177a6c3b78d11d19f26ad449` | `93845abb9b9b` | `986fb91b7b28` |
+| the checker, on the two SECURE-TEST patches | `d3d76b7b7b8c03fe3289e6470241b02f83731f9024b5dc5ed32936bab425a63f` | `c97b9d40d977` | `1919e6dcd680` |
+| PASTED, REPAIR-IMPORT, then the ledger record | `38e5595f2b3b4ca5050aa96aa028fe13e8edbbd48a363ef51e43f717e92fbe03` | `d514fca3a623` | `64a34f758ceb` |
+
+**Run by me, everything above together:**
+
+| On | What | Result |
+| --- | --- | --- |
+| `480698680928`, tree `487b75d7ce16` | `tests/tools` and CI's 16 plain checks | all 17 at exit 0 |
+| the same | the whole My Math Path journey, emulator | 23 pass, 0 fail, 0 skipped |
+| the same | the platform tests near these patches | 2,252 pass, 0 fail, 0 skipped |
+| `0d0883f236ff`, tree `7b7e9eb5e7a1` | switch ledger | 0 |
+| the same | first load by content, names held still | 0 bytes on all three pages, no file changed |
+| the same | `tests/tools`, the 16 plain checks, seven test files of these patches | all 17 at exit 0; 45 pass, 0 fail |
+
+Not run: the whole platform suite on these trees, CI's browser jobs, a real project. The two SECURE-TEST patches, PASTED and REPAIR-IMPORT are not judged here.
+
+### PATH-A: TAKE, on the integrator's word and the owner's yes
+
+- **The fault is real.** I counted the built-in bank myself: 226 skills, 157 of them with over 40 questions. On 72 of those (28 in Grade 6, 22 in Grade 7, 22 in Grade 8) no course question is among the first 40. No other skill loses any course question today, so nothing else changes for a student.
+- **The limit is in every limited read by skill** in `mathPathFunctions.js`: four of them. The other reads by skill there have no limit. Live Challenge reads a random page of 100 by its own rule, over the whole skill, and is not part of this fault.
+- **The test bites.** The fullest skill holds 102. A limit of 101 goes red and 102 passes. Each of the four reads put back to 40, one at a time, goes red.
+- **The journey bites.** With the limit back at 40 (and B on): 28, 22 and 22 course skills refuse, the same 72.
+- **What it does not hold:** the count is of the built-in bank only. Questions a district adds could one day pass 200 on a skill, and no test would say so.
+
+### PATH-B: TAKE, only after PATH-A, on the integrator's word and the owner's yes
+
+- **B without A is refused:** the patch does not apply. If somebody forced it, 24 of 71 SAT skills, 144 of 223 TSIA2 skills and 63 of 146 ASVAB skills would say "Start" and refuse. The journey goes red on all three.
+- **The course part of the index is unchanged**, field for field, in all five courses. The stored record grows from about 250 KB to about 350 KB, under the 1 MB limit.
+- **It opens a lot.** Today no exam skill is open. After the next rebuild of the index, the College & Career page can offer this many skills:
+
+| | Digital SAT | ACT | TSIA2 | ASVAB |
+| --- | ---: | ---: | ---: | ---: |
+| Grade 6 | 0 | 45 | 45 | 40 |
+| Grade 7 | 0 | 40 | 40 | 28 |
+| Grade 8 | 0 | 43 | 43 | 34 |
+| Algebra I | 42 | 49 | 47 | 30 |
+| Algebra II | 29 | 48 | 48 | 14 |
+
+- The index also marks 39 more SAT skills as open, nearly all in Grades 6 to 8. The SAT map leaves them out, so the page does not offer them.
+- It has no switch, and it takes effect when the index is next rebuilt, not when it is deployed. **Going back:** undo B, rebuild the index, and only then undo A. Undoing A first brings the refusals back.
+- **For the owner:** "May students now open SAT, ACT, TSIA2 and ASVAB practice in My Math Path? Today it is closed for every skill."
+
+### EXAM-PRACTICE-COMES-LATER: TAKE, once the owner says yes to the sentence
+
+- The new line is reached only for a skill the class's calendar has not come to. A skill the exam leaves out still says so. With the line off, three of its four tests go red.
+- **On screen:** the real College & Career page on a test page, 1366 by 768, sealed browser (it refused and logged the proof calls to real Firebase hosts, and the page made none). A made-up Grade 8 student at the start of the year searched 8.7A, 8.8C and "volume". Every row reads the new sentence, none says "not part of", and nothing scrolls sideways. These rows show only through the search box.
+- It shows nothing new until exam practice is open, so it belongs with PATH-B.
+- **For the owner:** is this right? "Your class reaches this later in the course. ACT practice for it opens as you get closer."
+
+### REPORT-SAVED-PATH-SETTINGS: TAKE WITH CHANGES
+
+It keeps the lead's conditions: it reads three settings documents and five fields of each class, refuses unless the project is typed twice, says first what it reads, shows ids and counts, and writes no file. **What it says is not yet right in three places:**
+
+1. **Two settings are left out.** The teacher's screen also saves a due day and Intervention mode. A class with only one of those reads "Already in use" and nothing more, though it would start to work. This list exists to show exactly that.
+2. **A false alarm.** Six sessions with "teacher selects" reads "LOCKS STUDENTS OUT". The server accepts a shorter week there (`weeklyPathSlotAuthority.mjs`, `shortWeekReason`).
+3. **A missed lock.** A saved week start other than Monday does lock students out, because the server refuses the week's date. No screen sets it, so it may be on no class. I read this in the code and did not run it.
+
+**The change, tried.** With it all seven tests pass, and the three classes above read correctly:
+
+```diff
+diff --git a/scripts/lib/savedPathSettings.mjs b/scripts/lib/savedPathSettings.mjs
+index da6a979d4..fe9a9acd3 100644
+--- a/scripts/lib/savedPathSettings.mjs
++++ b/scripts/lib/savedPathSettings.mjs
+@@ -9,7 +9,7 @@
+ // tests/platform/savedPathSettingsReport.test.mjs fails if one is added.
+ import { normalizeClassPacing } from '../../src/platform/path/curriculumPacing.js';
+ import { hasDistrictUnits } from '../../src/platform/path/districtUnits.js';
+-import { WEEKLY_GOAL, normalizeWeeklyGoalConfig } from '../../src/platform/path/weeklyPathGoal.js';
++import { SELECTION_MODE, WEEKLY_GOAL, normalizeWeeklyGoalConfig } from '../../src/platform/path/weeklyPathGoal.js';
+ 
+ export const SETTINGS_DOCUMENTS = Object.freeze({
+   pacing: 'settings/classPacing',
+@@ -70,9 +70,10 @@ const describeGoal = (raw, honors) => {
+   return {
+     sessions: saved.sessions,
+     usual,
+-    locksOutToday: saved.sessions > usual,
++    // The server takes a shorter week when the teacher selects every session, and refuses any week on another start day.
++    locksOutToday: (saved.sessions > usual && saved.selectionMode !== SELECTION_MODE.TEACHER_SELECTED) || saved.weekStartsOn !== plain.weekStartsOn,
+     chosenSkills: saved.pinnedSkills.length,
+-    otherChoices: ['selectionMode', 'ccmrExpectation', 'framework'].filter((name) => saved[name] !== plain[name]).length,
++    otherChoices: ['selectionMode', 'ccmrExpectation', 'framework', 'dueDayOfWeek', 'weekStartsOn', 'interventionMode'].filter((name) => saved[name] !== plain[name]).length,
+   };
+ };
+ 
+diff --git a/tests/platform/savedPathSettingsReport.test.mjs b/tests/platform/savedPathSettingsReport.test.mjs
+index 27925b89c..3e5504b76 100644
+--- a/tests/platform/savedPathSettingsReport.test.mjs
++++ b/tests/platform/savedPathSettingsReport.test.mjs
+@@ -91,6 +91,22 @@ test('each kind of saved setting is described, and what it would do', async () =
+   assert.doesNotMatch(lines, /Class nothing/);
+ });
+ 
++test('every weekly choice the teacher\'s screen saves is counted, and a lock is said only where there is one', () => {
++  const made = (id) => ({ id, period: `P ${id}`, course: 'grade8' });
++  const goals = { due: { dueDayOfWeek: 5 }, intervention: { interventionMode: true }, chosen: { sessions: 6, selectionMode: 'teacherSelected' }, sunday: { weekStartsOn: 0 } };
++  const { rows } = summarizeSavedPathSettings({ pacing: {}, overrides: [], goals, classes: Object.keys(goals).map(made) }, { now: NOW });
++  assert.deepEqual(rows.map((row) => [row.id, row.goal.otherChoices, row.goal.locksOutToday]), [['due', 1, false], ['intervention', 1, false], ['chosen', 1, false], ['sunday', 1, true]]);
++});
++
++test('a class\'s own setting wins over its period\'s, and an override kept under its period is its own', () => {
++  const { rows: [row] } = summarizeSavedPathSettings({
++    pacing: { one: { currentWindow: 5 }, 'Period 1': { currentWindow: 2 } }, goals: {},
++    overrides: [{ classId: 'Period 1', skillId: 'teks:8.2A', action: 'hide' }], classes: [{ id: 'one', period: 'Period 1', course: 'grade8' }],
++  }, { now: NOW });
++  assert.equal(row.pacing.currentWindow, 5);
++  assert.deepEqual(row.overrides.counts, { hide: 1 });
++});
++
+ test('names are shown only when asked for, and a teacher\'s note never', async () => {
+   const found = await report();
+   const plain = reportLines(found).join('\n');
+```
+
+The second new test also closes a gap: before it, I could make a period's setting win over the class's own, or drop overrides kept under a period, and every test still passed. Both now go red.
+
+**My other breakages:** 15 of 18 went red in the platform test as cut (the three that did not are the two in the gap above and a write whose name is put together from pieces). That write is caught in the emulator test, which compares every document before and after.
+
+### WHOLE-BANK-CHECKER, newest cut: CONFIRMED, TAKE
+
+- Against the cut I took, two lines differ and no code: one recorded answer, and one fault off the known list. Both are the Grade 6 inverse question, which main has since put right. It now asks for the additive inverse, and its key is a + (−a) = 0, which is correct.
+- The checker ends at 0: 148 known faults, 0 new. Its tests: 54 pass. Ledger 0.
+- With that question given a wrong answer, the checker names it as NEW. So taking it off the list was needed.
+- **A limit to know:** putting the old recorded answer back stays green, by design. The record guards only the answers no rule can work out, and a rule works this one out.
+
+### LEDGER-REPAIR-PAIR-TOGETHER: TAKE, only in one pull request with its two partners
+
+- With PASTED and REPAIR-IMPORT in one pull request the ledger ends at 1 without this record and 0 with it. It refuses to apply on either alone.
+- **The new row's words are true of both:** a reply that would move the question is refused in the question editor and in the Repair Center. Both notes it points to are there. The part of the old words about where the reason is shown is still recorded, beside `AssignmentQuestionEditorBase.jsx`. Nothing else in the folder moves.
+- If the two go in separate pull requests, leave this one out.
+
+## Checks on my open patches, on `c9734b4b6bbe`
+
+| Tree | `tests/tools` and 16 plain checks | Whole platform suite |
+| --- | --- | --- |
+| LETTER-ALONE-FINISHES re-cut and its words | all 0 | 22,227 run: 22,224 pass, 1 fail, 2 skipped |
+| RECEIVED-COUNTS, CASE-REVIEW, Q253, ASVAB-FIVE, HONORS-MIX, TEST-SCRATCHPAD, CCMR-COUNTS, QUESTION-BENCH-READS, the checker's last cut | all 0 | **not finished**: stopped at its time limit after about 21,300 tests, 1 fail |
+| the goal lane's four | all 0 | not run by me; the lane reports 0 fail |
+
+The one failure is the same in both and is this container's, not a patch's: "over past pull requests, the affected set includes every test" needs the full history, and fails here on main alone too.
 
 ## The question screen's second re-cuts, and three from the assignments lane: CONFIRMED
 
