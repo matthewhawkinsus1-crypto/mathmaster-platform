@@ -103,6 +103,10 @@ test('Find reaches a screen by its name, its old name, or a feature on it', () =
   assert.equal(first('join codes'), 'access');
   assert.equal(first('late pass'), 'rewards');
   assert.equal(first('class points'), 'rewards');
+  // One goal or many: the weekly goal is set on Weekly Path (polish walk, N57).
+  assert.equal(first('goal'), 'weeklyPath');
+  assert.equal(first('goals'), 'weeklyPath');
+  assert.equal(first('weekly goals'), 'weeklyPath');
   assert.deepEqual(findScreens('q'), [], 'one letter finds nothing');
   assert.deepEqual(findScreens('zzzz'), []);
   assert.ok(findScreens('a', { limit: 2 }).length <= 2);

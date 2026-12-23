@@ -100,7 +100,7 @@ export const ALL_TEACHER_PLACES = Object.freeze([
   Object.freeze({ id: 'plan', label: 'Plan', tabs: Object.freeze([
     tab('assignments', 'Assignments', 'assignments create assign lessons dates'),
     tab('library', 'Library', 'library folders repair center stored lessons'),
-    tab('weeklyPath', 'Weekly Path', 'weekly path goal my math path sessions'),
+    tab('weeklyPath', 'Weekly Path', 'weekly path goal goals weekly goal my math path sessions'),
     tab('pacing', 'Pacing', 'curriculum pacing skills overrides'),
   ]) }),
   Object.freeze({ id: 'setup', label: 'Setup', tabs: Object.freeze([
