@@ -1,4 +1,4 @@
-From 57c89cb02cb7ad129fe7506a4e4b129fe81ad3f0 Mon Sep 17 00:00:00 2001
+From 55c2b03a479762b2146e865d3fa2da0a191651f6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 20:06:11 +0000
 Subject: [PATCH 1/3] PLANE-SPACE-3-TURN: Turn the planes, replayed and checked
@@ -1523,7 +1523,7 @@ index 000000000..3e20327e9
 2.43.0
 
 
-From 25b0ff9a1489dec8cbb341f1d04adc41e664626c Mon Sep 17 00:00:00 2001
+From 81dfd5f5713b76589aa05fb02848c358a6faf25a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 20:06:26 +0000
 Subject: [PATCH 2/3] PLANE-SPACE-3-TURN: switch-ledger records and the lane's
@@ -1678,9 +1678,9 @@ index 0529bf28e..1e4818c24 100644
 2.43.0
 
 
-From bf5ad2d268e158aa54684b30c5c758f680f5aee8 Mon Sep 17 00:00:00 2001
+From 66f2ba6bf2c002f82b9bef0fdbb337a5037ec678 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 23:34:32 +0000
+Date: Wed, 23 Dec 2026 00:30:39 +0000
 Subject: [PATCH 3/3] PLANE-SPACE-3-TURN: ledger records keyed against the
  patch it lands on
 

@@ -27,9 +27,9 @@ Patch 1 is a run of commits on the branch as it stands. Patches 2 to 7 are in de
 | Patch | Applies onto | Made from (commits on the branch) | Tree after | sha256 of the file | Commits in the file | Full platform suite on that tree |
 |---|---|---|---|---|---|---|
 | `PLANE-SPACE-1-SWITCH.patch` | main `32a5b9bb41f4` | `32a5b9bb4..44bf2ffac` | `e8efa1fd451f36cc603946b3c32e532d391bafce` | `ac8ac5406d41c424407f1dfae4db536bc5e41ce54acb78ec139ea52e7922fa6f` | 3 | 22117 tests, 22115 pass, 0 fail, 2 skipped |
-| `PLANE-SPACE-2-BUILD.patch` | `PLANE-SPACE-1-SWITCH` | `44bf2ffac..c23c7e352`, `b3a9f836c`, `5291bf28d` and `ebe544735` (the parts for this patch) | `d3567e810c839c50dcc905a07f3f3a6f7757e1ca` | `594119073403ed5cee3e96135b27f8dbd044901425290d16736c521005af2755` | 6 | not run yet |
-| `PLANE-SPACE-3-TURN.patch` | `PLANE-SPACE-2-BUILD` | `c23c7e352..e16b6aee6`, `5291bf28d` and `ebe544735` (the parts for this patch) | `30587978ce71e7e9d645e1eec5468bcde4df502f` | `02b957093413abcb96892493d19d3aeaf6c0c0a94c7afe9b8f763be3cca13053` | 3 | not run yet |
-| `PLANE-SPACE-4-FIT.patch` | `PLANE-SPACE-3-TURN` | `e16b6aee6..eee58c04d` | `30afe02a4036841e725b58d30338083fa812fb51` | `5391e9cb8f6277e5d714af3ff8dbb3422fdedd82c6863358ffe88d68d8c8651e` | 4 | not run yet |
+| `PLANE-SPACE-2-BUILD.patch` | `PLANE-SPACE-1-SWITCH` | `44bf2ffac..c23c7e352`, `b3a9f836c`, `5291bf28d` , `ebe544735` and `0acface7f` (the parts for this patch) | `11d8a5fbacbd621b35757bc20cea50a9f2c55e15` | `48956ac12a216f3c5b964f997b8c95c104c1ead996e611ec5cb71bf2e99e69ee` | 6 | not run yet |
+| `PLANE-SPACE-3-TURN.patch` | `PLANE-SPACE-2-BUILD` | `c23c7e352..e16b6aee6`, `5291bf28d` , `ebe544735` and `0acface7f` (the parts for this patch) | `28279800e92f40af13946b4d70b1f0c797a2dc12` | `2b40f53132135d3d0b4e3373d3ba072a8808883b58928ea277f8f5e94eb18048` | 3 | not run yet |
+| `PLANE-SPACE-4-FIT.patch` | `PLANE-SPACE-3-TURN` | `e16b6aee6..eee58c04d` | `afd37e6cd7416923587fa92ff1a6eb08faa8aa58` | `5a6ddfab4c1dc69c89a8acb6c2ca174bb123e2729d202b755e3cf73f8e20300e` | 4 | not run yet |
 
 Patches 1 to 6 are the tool and its tests. Patch 7 is the lesson, lands last, and can be left out: the tool lands without it.
 
@@ -127,6 +127,12 @@ The lesson file is bundled into the app, so any change to it changes the built f
 
 A fourth fault came from a full run on the final tree: the move log put a label on a bare paragraph, which a screen reader does not read (`rolelessLabels.test.mjs`). The log is now a named group (patch 3).
 
+### The browser checks, on each patch's own tree
+
+Every browser check that exists at a patch was run against a dev server built from that patch's tree, at 1366×768: Build it (keyboard alone, mouse alone) on patches 2 to 7; Turn the planes (keyboard alone, mouse alone) on 3 to 7; the fit, themes, forced colours, reduced motion and sound check on 4 to 7; the real lesson on 7. All passed.
+
+Getting there found a slip in the mouse check itself, not in the tool: it saved the picture's position once, and a line of words coming or going above the picture moves the picture a little, so a later press could miss the knob and slide the plane. The check now finds the picture afresh before each press. The small move of the picture is in the Polish notes.
+
 ### On patch 2
 
 The first full run on patch 2's tree failed 3 of 22,117 tests. All three were real, and none was loosened:
@@ -151,6 +157,7 @@ Things passed by that a person would notice. None stops the tool working.
 
 | Screen, and how to reach it | What a person sees | Why it reads as unfinished | Who meets it |
 |---|---|---|---|
+| Build it, patches 2 and 3, when a note appears or clears | The picture moves down or up by about a line of text. | The note's line is not given its room in advance. Patch 4 fits the tool to the screen and holds the picture steadier. Not measured on its own. | Students |
 | Either activity, on a 1366 by 768 screen | The picture is a 378-pixel square beside the controls. | It is sized so that nothing is ever cut off and Submit stays on screen. On a larger screen it grows to 560, but on a Chromebook it is smaller than the prototype's. | Students |
 | Turn the planes, after Submit | The three result lines appear under the buttons, and the page needs a small scroll to read the last one. | Before Submit everything fits; the result does not. | Students |
 | Either activity, press Sound, go to the next question | Sound is off again. | The choice is not remembered from one question to the next. | Students who want sound |

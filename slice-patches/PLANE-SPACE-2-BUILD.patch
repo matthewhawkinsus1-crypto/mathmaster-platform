@@ -1,4 +1,4 @@
-From 2ecd2fc6b37b7de3d0a28760a6274478e695a948 Mon Sep 17 00:00:00 2001
+From 98e757a2b29e80b05505cb68c021a7417e6eb960 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 19:56:55 +0000
 Subject: [PATCH 1/6] PLANE-SPACE-2-BUILD: Build it, graded from twelve whole
@@ -1861,7 +1861,7 @@ index 000000000..9181dc476
 2.43.0
 
 
-From bbf3305269e548d3f0fe1b7341d06af5e9a3a27c Mon Sep 17 00:00:00 2001
+From 1d71f4c1b6b090987123e085a752a87c5f0ff6fa Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 19:57:29 +0000
 Subject: [PATCH 2/6] PLANE-SPACE-2-BUILD: switch-ledger records and the lane's
@@ -1955,7 +1955,7 @@ index 000000000..fe4357797
 2.43.0
 
 
-From a804eae55f179242463b8067676726a8e4eddfa1 Mon Sep 17 00:00:00 2001
+From 8b5b1c4db98151eb8bfbc320fae5df6fe0d93dc2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 19:58:03 +0000
 Subject: [PATCH 3/6] PLANE-SPACE-2-BUILD: ledger records keyed against the
@@ -2026,7 +2026,7 @@ index 1f0057645..0529bf28e 100644
 2.43.0
 
 
-From 485c32b54b01b53be9fae2b66a6b6ffaeefa0699 Mon Sep 17 00:00:00 2001
+From 0a6543df88bdfaaa01a65e0ac271a0283bbd4536 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:35:59 +0000
 Subject: [PATCH 4/6] PLANE-SPACE-2-BUILD: a test that misses the point on each
@@ -2113,9 +2113,9 @@ index 000000000..5634400bd
 2.43.0
 
 
-From 540d088524bbe1163e8a92c57e5da5118e7003fe Mon Sep 17 00:00:00 2001
+From 33845586acd7caaac5d028a858b4a8d72484c44a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 22:38:01 +0000
+Date: Wed, 23 Dec 2026 00:30:35 +0000
 Subject: [PATCH 5/6] PLANE-SPACE-2-BUILD: one Undo (the work bar's), the
  canvas listed for contrast themes, and the draft sweep opens the tool
 
@@ -2127,11 +2127,11 @@ sweep reaches the tool's fields.
 https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
 ---
  src/tools/planeSpace/PlaneSpace.jsx            | 4 ++--
- tests/browser/planeSpace.mjs                   | 2 +-
+ tests/browser/planeSpace.mjs                   | 8 ++++++--
  tests/platform/fixtures/toolDraftScenes.mjs    | 2 ++
  tests/platform/forcedColorsStylesheet.test.mjs | 1 +
  tests/platform/helpers/toolDraftRender.mjs     | 1 +
- 5 files changed, 7 insertions(+), 3 deletions(-)
+ 5 files changed, 12 insertions(+), 4 deletions(-)
 
 diff --git a/src/tools/planeSpace/PlaneSpace.jsx b/src/tools/planeSpace/PlaneSpace.jsx
 index d6f643db2..9cc74e7c9 100644
@@ -2156,10 +2156,24 @@ index d6f643db2..9cc74e7c9 100644
            </div>
            <p className="ps-note" role="alert" data-plane-space-note="">{note}</p>
 diff --git a/tests/browser/planeSpace.mjs b/tests/browser/planeSpace.mjs
-index 751124cd3..07244e7a3 100644
+index 751124cd3..b601add71 100644
 --- a/tests/browser/planeSpace.mjs
 +++ b/tests/browser/planeSpace.mjs
-@@ -185,7 +185,7 @@ const fitsWidth = async (page) => {
+@@ -151,10 +151,12 @@ const fitsWidth = async (page) => {
+ {
+   const { page, errors } = await open('item=noSolutionNoParallel');
+   const canvas = page.locator(`${ROOT} canvas`);
+-  const box = await canvas.boundingBox();
++  let box = await canvas.boundingBox();
++  const find = async () => { box = await canvas.boundingBox(); };
+   const knob = async () => (await canvas.getAttribute('data-plane-space-knob')).split(',').map(Number);
+   /** Press the picture where plane `name` is on top: found the way a student finds it, by pressing. */
+   const grab = async (name) => {
++    await find();
+     for (let y = 0.2; y < 0.85; y += 0.05) {
+       for (let x = 0.2; x < 0.85; x += 0.05) {
+         await page.mouse.click(box.x + box.width * x, box.y + box.height * y);
+@@ -185,12 +187,14 @@ const fitsWidth = async (page) => {
    assert.deepEqual([slid[0], slid[2]], [start[0], start[2]]);
  
    // One drag is one Undo.
@@ -2168,6 +2182,13 @@ index 751124cd3..07244e7a3 100644
    assert.deepEqual(await planes(page), start);
  
    // Dragging a plane's knob tilts it to whole numbers the controls can reach.
+   const tilt = async (name, by) => {
+     await grab(name);
++    await settle(page);
++    await find();
+     const [x, y] = await knob();
+     await drag([box.x + x, box.y + y], by);
+     return (await planes(page))['ABC'.indexOf(name)];
 diff --git a/tests/platform/fixtures/toolDraftScenes.mjs b/tests/platform/fixtures/toolDraftScenes.mjs
 index 3f03ef730..dd9c7ab50 100644
 --- a/tests/platform/fixtures/toolDraftScenes.mjs
@@ -2209,9 +2230,9 @@ index a31c1be85..638178f9f 100644
 2.43.0
 
 
-From 3e3e86ed7668a3f402f8b059e638e26c6766e15e Mon Sep 17 00:00:00 2001
+From 0968283684071010e01b2211f50e922eea4defdf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 22:38:02 +0000
+Date: Wed, 23 Dec 2026 00:30:36 +0000
 Subject: [PATCH 6/6] PLANE-SPACE-2-BUILD: ledger records keyed against the
  patch it lands on
 
