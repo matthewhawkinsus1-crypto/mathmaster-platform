@@ -2,6 +2,35 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 23 December 2026, 23:45 UTC: DESIGN, slice 7, a Test Cycle in the demo school (nothing built; for the demo audit, the lanes lead and the integrator)
+
+**The lanes lead's conditions, 23:19 UTC:** "every question is made up for the demo and resembles none of the stored ones (do not open, copy from or name the two files in functions/seeds/secureAssessments/, and write no numbers or wording taken from them anywhere); only the demo school's own files and tests change; no Test Cycle callable, no ownership check, no rules or server function is touched ...; nothing that looks like a real Test's name. Before you build, put the design in ten lines on your page ... and send it to the demo audit and me."
+
+1. **A visitor sees, as the teacher, under Secure Exams:** one Test Cycle for Algebra II, Period 3, "Demo Test: Factoring and Radicals", with 30 students at the stages a class is really at: passed, in Corrections, ready for the Retest, retested, one who was absent. The same grades show in the gradebook. Every button there works.
+2. **As a student:** Oakley Garza has passed Review, got below 70 on the Test, and is at Corrections, for the visitor to go on with.
+3. **When:** a Test two weeks before the school opens, released the next class day; Corrections and Retests on the days after. Placed by the plan that keeps each student doing one thing at a time.
+4. **Questions:** 8 on the Test, on 4 skills of the two lessons this class already has here (`Kb4wM9hZ5tUg2JrC7oYs`, `Vx2qF6eN8dTi3SaP5kGm`). 12 are written, 3 a skill, each with numbers drawn for each student, so a Retest is never the same question.
+5. **Where they live:** one new file, `tests/browser/teacherWorkflow/demoWork/courseTest.js`, in no bank, seed or `functions/` file. They reach the preview's page and its build only.
+6. **What marks them:** every id begins `demo_test_`, and the title begins "Demo Test". They are typed-answer questions, no picture, no Rich Tool.
+7. **How they are kept apart from the stored ones:** written from the two lessons' skills with the stored files unopened. The server's own hold is asked when the school is built, and it refuses a Test that would draw a stored question's text, so a copy stops the build. **What that does not prove:** the hold finds the same text or numbers, not a likeness. Someone who may read both should compare them before it lands; I should not.
+8. **Who marks it:** `functions/testCycleFunctions.js` as it is. Every answer, release, correction and Retest goes through its own callables, as that student or the teacher.
+9. **Files that change, all the demo's own:** `demoWork/courseTest.js` (new), `demoWork/build.mjs`, `previewServer/tests.js` (hands the page these 12 questions as its bank), `previewFunctions.js` (lets the page call the Test Cycle callables), `demoEveryScreen.mjs` (its screens), and a new test. No rules, no server file, no `scripts/`, nothing under `src/`.
+10. **Not shown:** item analysis (behind a feature no district has on), a Google Classroom return, and TEAMS. Nobody's Test is on hold in this school.
+
+**Tried in scratch, with sums in place of questions:** the unchanged server ran the whole cycle over the made-up school: 30 given the Test, 3 sat it, results released, 52 sent one student to Corrections, 9 correction answers opened the Retest, and a raw 84 was recorded at the cap of 70. **Not tried:** the page itself, the Test's class-time window, Oakley's support plan on a Test.
+
+**The plain check that is red on the bare preview, for the integrator:** `npm run audit:theme-colors`, exit 1. Its first lines:
+
+```
+New hard-coded surface/text colors detected. Use --mm-* semantic tokens or document the exception in scripts/theme-color-baseline.json.
+  src/components/teacher/goals/GoalEvidencePage.jsx:#000: 1 (baseline 0)
+  src/components/teacher/goals/GoalEvidencePage.jsx:#fff: 1 (baseline 0)
+  src/components/teacher/guides/teacherHelp.css:#fff: 1 (baseline 0)
+New light-palette colors detected — each one renders as a light island in dark mode. Use the token instead:
+  src/components/teacher/goals/GoalEvidencePage.jsx: color: #000 -> var(--mm-text-strong)  (1, baseline 0)
+  src/components/teacher/goals/GoalEvidencePage.jsx: background: #fff -> var(--mm-surface)  (1, baseline 0)
+```
+
 ## 23 December 2026, 23:20 UTC: DEMO-PEOPLE and DEMO-SCRATCHPADS DELIVERED; the full suite is green on all twenty-two
 
 **Tree `de03ce9fd08edc25990314b6c7c5b411fe1b52f9`:** the preview's head `1e4c476c2673` with the twenty (`e3e8488f8e48`), then:
