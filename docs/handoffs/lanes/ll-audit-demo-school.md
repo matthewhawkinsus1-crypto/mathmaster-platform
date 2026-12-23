@@ -15,13 +15,15 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 | Demo, preview and ledger tests, the student home's first load, `heldSecureQuestions` | All seventeen on preview `2c206ff76` with `main` `480698680928` on top, tree `10c2eb1c683a` | 120 of 120 |
 | `tests/tools`; CI's plain checks and lint | The same | 2,031 of 2,031; all exit 0 but `audit:theme-colors` |
 | `demoEveryScreen.mjs`, on a build made with that `main`'s server functions | The same | exit 0, 62 screens; Quinn Tran 67.33 on both pages |
-| CI's `student-teacher-journeys` | The fifteen on `6816b351a` (`main` `c9734b4b6`) | 19 of 22 pass. `teams-family-emails` red as `KNOWN-LOCAL-RESULTS.md` says. `student-teaching` was red once, a page slower than 8 seconds while I had the machine overloaded; it passes alone. `pass3-student-journeys` and `teacher-new-view` still running |
+| CI's `student-teacher-journeys` | The fifteen on `6816b351a` (`main` `c9734b4b6`) | **Finished: 21 of 22 pass.** `teams-family-emails` red as `KNOWN-LOCAL-RESULTS.md` says. `student-teaching` was red once, a page slower than 8 seconds while I had the machine overloaded; it passes alone |
 
 `audit:theme-colors` gives the same output on `58fc4d254` alone.
 
 **`main` `0d0883f236ff` (a fifth move) shares one more file with the set,** `tests/browser/teacherWorkflow/fakeFunctions.js`. Not tested: the preview has to come up to `main` first.
 
-**Not run on `2c206ff76`:** the whole platform suite, CI's browser jobs, the rules and emulator suites. No patch here changes a file under `src/`, `functions/` or the rules.
+**Running on tree `10c2eb1c683a`:** CI's other browser jobs that open the test school (accessibility, theme, work view, student runtime).
+
+**Not run on `2c206ff76`:** the whole platform suite, `student-teacher-journeys`, the rules and emulator suites. No patch here changes a file under `src/`, `functions/` or the rules.
 
 ### 23 December 2026, 13:20 UTC: the seventeenth, `DEMO-ONE-SKIP`, and the newer bases
 
