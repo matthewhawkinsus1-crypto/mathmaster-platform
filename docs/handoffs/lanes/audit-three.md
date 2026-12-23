@@ -2,6 +2,62 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Number boxes that keep words, and five small polish patches
+
+| Patch | sha256 | Base | Tree | Verdict |
+|---|---|---|---|---|
+| NUMBER-BOX-KEEPS-TYPED-WORDS | `01cc006ff6fe` | main `870b3d78159b` | `e1a9f9c5b0b3` | **TAKE WITH ONE CHANGE**, then once the owner says yes |
+| `projector-whole-letters` | `ca54f9a28b9a` | main `5f52032a5c5c` | `2e7b750a4d23` | **TAKE** once the owner says yes |
+| `tied-medal` | `0155ab2450c8` | the same | `58aa99b62cf2` | **TAKE** once the owner says yes |
+| `integrity-box-aligned` | `d686ecfcbe73` | the same | `bd16ce4e90b8` | **TAKE** once the owner says yes |
+| `section-shares-add-up` | `9d5ea2fd1d83` | the same | `7815b02e8c1e` | **TAKE** once the owner says yes |
+| `no-skip-link-on-paper` | `8672ce7d32c5` | the same | `0eca5eaf5f49` | **TAKE WITH ONE CHANGE**, then once the owner says yes |
+
+**Covers:** `claude/lane-answer-checker-survey` @ `ba1790a56` and `claude/lane-polish-top-twenty` @ `fc81feee0`. The five trees are the lane's. **NUMBER-BOX was cut again while I read it.** I read and drove the first cut (`4de3a366df35`, tree `0b07f89d9443`, the lane's). The new cut drops the two CI files and changes one sentence of its note; every other line is the same. Every browser run was behind my rig.
+
+### NUMBER-BOX-KEEPS-TYPED-WORDS
+**"None becomes wrong" is not true.** I typed 3,587 answers of my own into the real number box, on main and with the patch, and marked every pair that differs with the lesson's grader and the server's. The word **"times"** loses right answers:
+
+| Typed | Key | Main sends | The patch sends | Marked |
+|---|---|---|---|---|
+| 1.5 times 10^3 | 1500 | `1.5\times10^3` | `1.5times10^3` | right, now **wrong**, by both |
+| 9.6 times 10^5 | 960000 | `9.6\times10^5` | `9.6times10^5` | right, now **wrong** (lesson's grader; the texts marked, not typed) |
+| 2 times sqrt3 | 2√3 | `2\times\sqrt3` | `2times\sqrt3` | right, now **wrong**, by both |
+| 3 times pi | 3π | `3\times\pi` | `3timespi` | right, now **wrong**, by both |
+
+It can happen on a real question: `mm_gen_8_8_2C_context-product`, grade 8, gives a count as c × 10^e and asks for a total in a number box. **A secure Test box does the same.**
+
+**The change:** in `src/platform/math/mathInlineShortcuts.js`, add `'times'` to the end of the list `NUMBER_SIGNS`, after `'deg'`. I tried it: none of these is lost, "sometimes" and "timesheets" stay words, the lane's own test passes, and its browser check passes with all 581 typed answers. "40 times" shows as 40×, as it does today. The lane's list of typed answers has no "times" in it, so it needs a few.
+
+The one other loss I found is a capital "Theta" for the key θ. I would leave it.
+
+**What held:**
+- **The secure Test box** sent exactly what the normal number box sent, for all 1,657 answers I typed into both.
+- **A stored answer** opens as stored, and typing after it works. So do typing slowly, going back to fill a numerator, and backspacing through "pies".
+- **Other kinds of box** send what main sends, by the lane's check, which I ran with the change in.
+- **First load by content:** 0. The ledger passes. 82 related test files, 739 tests, all pass on the new cut.
+
+**For the owner:** "In a number box, *40 visitors* would stay as typed, instead of turning into 40visit∨s. This narrows your 18 December decision to keep the editor's shortcuts, for number boxes only. Yes?"
+
+### The five
+The lane's browser checks, run by me at 1366 by 768: on main every row is red, and with the five together every row is green. I looked at the pictures too.
+
+- **projector-whole-letters.** The champion's name lost 5 px at the foot and the room title 2; now neither loses any. The two-line title no longer lies on itself. A long name still ends in dots.
+- **tied-medal.** "T-1st" stays on one line. A place held alone keeps its round medal.
+- **integrity-box-aligned.** Labels share one left edge and lists another. No word, choice or button changes.
+- **section-shares-add-up.** **It never shows a total other than 100, and it changes no grade.** I put 388,833 mixes of weights through it: every one adds to 100, no share is a whole point off, and a bigger section never shows less than a smaller one. On main 50,116 of the same mixes did not add to 100. It works on a copy, after the grade is made, and only the printed percent changes. Two sections of equal weight can print one apart, such as 7% and 6%, as the lane says.
+- **no-skip-link-on-paper.** On main "Skip to main content" was printed twice; now it is not printed. **But the blue ring round the link is cut off at the left edge of the screen** when a keyboard reaches it, because the link now sits against the edge.
+
+**The change for `no-skip-link-on-paper`:** in `src/index.css:520` write `left: 8px` in place of `left: 0`, and the same in the last line of `tests/platform/skipLinkNotPrinted.test.mjs`. I tried it: the whole ring shows, as on main, and the link stays off the paper. It adds **1 compressed byte** to each first load, so that byte is the owner's to accept.
+
+**First load by content, the five together as cut:** 0 compressed bytes; only the style sheet changes. **Also run:** 70 related test files, 779 tests, all pass on the five together; the ledger passes on each. I broke the five patches 8 ways and every one went red.
+
+**Raise only:** cutting a name "sideways only" needs a browser from about 2022 or later. In an older Safari a very long name would run out of its box. Chromebooks are not affected.
+
+**Not run by me:** the full suite, for any of the six.
+
+**For the owner, on the five:** "These change what people see, with no switch: whole letters on the projector, a wider medal for a tie, the integrity box lined up, section shares that add to 100, and no *Skip to main content* on printed pages. Happy with each?"
+
 ## The lesson panel's live counts, and z² in Complex Plane: both TAKE
 
 | Patch | sha256 | On | Tree | Verdict |
