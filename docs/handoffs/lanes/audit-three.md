@@ -2,6 +2,24 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Solver 5B, cut again: CONFIRMED (23 December 2026)
+
+**Covers:** branch `claude/lane-solver-anywhere-design` at `08970da2c`, folder `slice-patches/restack-2e9ff54b/`, on main `2e9ff54b9927`. I rebuilt the whole stack, all thirteen and the alternative records patch. Every tree from 4 on is the lane's; I applied 1B earlier than it does, so 1B to 3B have other trees and 4 meets it again.
+
+| Patch | sha256 | Tree after it | Verdict |
+| --- | --- | --- | --- |
+| `SOLVER-SUPPORT-5B-PANEL` (was `9299ae39dcb7`) | `aef291118440` | `b4cc6100ad91` | **CONFIRMED**, off |
+
+**The weaker check of the look-back is cured.** The only difference is the two lines I asked for. I planted four imports: without `.js` for each file, in backquotes through a module list, and by a path that starts with `@`. Each turned one test red.
+
+**`SOLVER-SUPPORT-5F` `a479e78c0548` (TAKE), `3A` `58af43b41db1` and the alternative records `42b99a0fe74f` (both CONFIRMED) are the same files as when I read them**, and those verdicts stand. New trees: 5F `503a1bc44017`, alternative `e8ffbfff03fa`.
+
+**The two edits that change behaviour, broken by themselves:**
+
+- **5B, `2f(x)`.** It was a product, so the solver opened on f times x; now it is refused as function notation. With the old rule put back, the test is red. Only a single letter or number in the brackets is refused: `S = 2h(l + w)` still opens, and so do `S = 2(h)(w)` and `y = 2m(x)`. **What it costs:** `S = 2h(w)`, meant as a product, is refused too, as `S = h(w)` already was. The student is told to write `h*w`.
+- **5F, `questionRecord`.** The panel may now hold the word once, for its own equation. Red when more than the equation is handed over, when a number of tries is handed over, and when the word stands a second time. In the look-back it was also red when the student's record was handed over.
+
+**What I ran:** the 250 tests that name the solver or its board, 0 fail; the switch ledger, exit 0 after 5F and after the alternative patch. **Not run by me:** the full suite, the emulator suites, a browser and the build on this cut. The product code of all thirteen is what it was.
 ## Look-back at edited checks, part two: finished (23 December 2026)
 
 **The solver 5B edit in part one is still the only weaker one.** Everything part one left owed is done.
