@@ -52,6 +52,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pressUnlessGone } from './support/pressUnlessGone.mjs';
 import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
@@ -181,7 +183,8 @@ const blueprint = (() => {
 
 const seed = async () => {
   await Promise.all(families.map(({ id, ...fields }) => db.collection('pathQuestionBank').doc(id).set(fields)));
-  await db.collection('classes').doc(CLASS_ID).set({ name: 'Algebra I — Period 2', period: 'Period 2', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
+  // Stamped as the backfill stamps every class: a student's district is read from their class.
+  await db.collection('classes').doc(CLASS_ID).set({ name: 'Algebra I — Period 2', period: 'Period 2', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', [DISTRICT_FIELD]: resolveDistrictProfile().id });
   for (const [label, studentId] of Object.entries(STUDENTS)) {
     // eslint-disable-next-line no-await-in-loop
     await db.collection('grades').doc(studentId).set({
@@ -210,7 +213,8 @@ const stepFamilies = families.filter((family) => family.alignmentKeys[0] === 'te
 }));
 const seedStepCycle = async () => {
   await Promise.all(stepFamilies.map(({ id, ...fields }) => db.collection('pathQuestionBank').doc(id).set(fields)));
-  await db.collection('classes').doc(STEP.classId).set({ name: 'Algebra I — Period 5', period: 'Period 5', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
+  // Stamped as the backfill stamps every class: a student's district is read from their class.
+  await db.collection('classes').doc(STEP.classId).set({ name: 'Algebra I — Period 5', period: 'Period 5', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', [DISTRICT_FIELD]: resolveDistrictProfile().id });
   await db.collection('grades').doc(STEP.studentId).set({
     displayName: 'QA stepper', classId: STEP.classId, classPeriod: 'Period 5', assignedTeacherEmail: TEACHER, status: 'active',
     // Review done, as ingestion records it.
