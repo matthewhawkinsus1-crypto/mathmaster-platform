@@ -1409,6 +1409,13 @@ The patches on top of it apply unchanged (REPEATED-MESSAGE: tree `8882342da072`)
 
 **The 38 jobs run on the fourteen with the old check,** so private-controls is expected to be red there at that one line. It is run again on the fifteen.
 
+**Three of the 38 were running when a script of this lane changed the folder they are named after (about 14:45). They are not run again,** as the lanes lead allowed if it could be shown that they read nothing from it:
+- The runner builds each job from a recorded tree in git, not from the folder. All three logs open with `at d318b1e431758cf8bea02b4e87c872f451462de7`, 14:35:38 to 14:35:44.
+- The two still running (ratchet; contrast and targets) were compared with that tree at 14:49: 0 differences in 9,243 files.
+- A job cannot see the folder: its `/tmp`, where the folder lies, is its own. Looked up from inside a running job: no such directory.
+- The one thing a job takes from the folder is `functions/node_modules`: no file in it is newer than 14:35.
+- The third (contrast dark) had ended at 14:49, so its files were not compared; the other three points hold for it.
+
 **A correction to parts 18 and 20: landing file 02 does not need the question patch.** Audit three: in CI's fonts, main with 02 passes private-controls by itself. The red both of us saw came from this container's font. The fault it led us to is real, on main, in CI's fonts too.
 
 # Comparison, all parts
