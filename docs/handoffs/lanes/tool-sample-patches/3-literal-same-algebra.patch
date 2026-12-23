@@ -1,11 +1,11 @@
 diff --git a/docs/plans/switch-ledger/functions/shared/literalFormulaEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/literalFormulaEquivalence.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..fe6e48b03aa93b608599fefef7db2cb448ef15a4
+index 0000000000000000000000000000000000000000..c80fe4792f35fc62b03d5da3bd15bc64ca1bb321
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/literalFormulaEquivalence.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"48d460a317724c4c","at":"+1,212 (added)","box":"d","what":"an equal formula is right in solveLiteral"}
++{"key":"cc56f2358c7f4222","at":"+1,213 (added)","box":"d","what":"an equal formula is right in solve for questions"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json
 new file mode 100644
@@ -46,10 +46,10 @@ index 0000000000000000000000000000000000000000..03da460d1a548be55aeb4c69bbdc62a5
 +One existing assertion changed: `tests/platform/responseInspectorReasons.test.mjs` had `2(x+1)` refused for the key `2x+2` on a question solved for h. That answer is now right. The teacher's "right in another form" reason is still held there, on a question that names no letter.
 diff --git a/functions/shared/literalFormulaEquivalence.mjs b/functions/shared/literalFormulaEquivalence.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..f363ac7264d3ad85106a476619b89a9401bf627b
+index 0000000000000000000000000000000000000000..0e9aa016730f577a66f0008a14e5de30842f7d4b
 --- /dev/null
 +++ b/functions/shared/literalFormulaEquivalence.mjs
-@@ -0,0 +1,212 @@
+@@ -0,0 +1,213 @@
 +/*
 + * A FORMULA SOLVED FOR A LETTER IS RIGHT HOWEVER IT IS WRITTEN
 + * (LITERAL-SAME-ALGEBRA).
@@ -227,12 +227,13 @@ index 0000000000000000000000000000000000000000..f363ac7264d3ad85106a476619b89a94
 +};
 +
 +// Values with nothing in common, so formulas that differ do not meet by chance.
-+// The first eight are positive, as lengths and rates are; the rest mix signs,
-+// where the square root of a square is not the number itself.
++// The first eight are positive, as lengths and rates are. The rest give the
++// first three letters every mix of signs, so a square root of a square is not
++// the number itself, whichever letter it is.
 +const SAMPLES = 16;
 +const sampleValue = (letter, sample) => {
 +  const size = 0.37 + ((Math.sqrt(2 + letter * 3) * (sample + 1.7) * 7.31) % 9);
-+  return sample >= 8 && (letter + sample) % 2 ? -size : size;
++  return sample >= 8 && ((sample - 8) >> (letter % 3)) % 2 ? -size : size;
 +};
 +const close = (left, right) => Math.abs(left - right) <= 1e-9 * Math.max(1e-6, Math.abs(left), Math.abs(right));
 +
@@ -287,10 +288,10 @@ index be021baebced06203a801e9de6e28dca43e5c4de..6697096ceecf6d286ccf5f5c83ecc39f
      isCorrect,
 diff --git a/tests/platform/literalSameAlgebra.test.mjs b/tests/platform/literalSameAlgebra.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..b5714ee0b987bba109228ba5a5557db69b0e6b08
+index 0000000000000000000000000000000000000000..7272a48aef275320a4431836d2ee882dca500276
 --- /dev/null
 +++ b/tests/platform/literalSameAlgebra.test.mjs
-@@ -0,0 +1,97 @@
+@@ -0,0 +1,101 @@
 +/*
 + * LITERAL-SAME-ALGEBRA: an answer to solveLiteral that is the same formula as
 + * the key is right however it is written, on the device and the server, and
@@ -357,6 +358,10 @@ index 0000000000000000000000000000000000000000..b5714ee0b987bba109228ba5a5557db6
 +  assert.equal(sameLiteralFormula('b*a*s', 'abs', 'd'), false);
 +  assert.equal(sameLiteralFormula('\\sqrt{x^2}', 'x', 'y'), false, 'the root of a square is not always the number');
 +  assert.equal(sameLiteralFormula('\\sqrt[3]{x^3}', 'x', 'y'), true);
++  // Whichever letter is squared under the root, beside whichever others.
++  for (const [typed, key] of [['\\sqrt{a^2c}', 'a\\sqrt{c}'], ['\\sqrt{a^2c}*b', 'ab\\sqrt{c}'], ['a\\sqrt{b^2c}', 'ab\\sqrt{c}'], ['a*b*\\sqrt{c^2}', 'abc']]) {
++    assert.equal(sameLiteralFormula(typed, key, 'y'), false, `${typed} for ${key}`);
++  }
 +  assert.equal(sameLiteralFormula('x/(x-x)', 'x', 'y'), false);
 +});
 +

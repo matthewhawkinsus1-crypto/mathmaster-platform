@@ -123,14 +123,17 @@ The combined fix is commit `ffb0148502af`, base `3c11bfcef`, sha256 `ba00b6810b1
 |---|---|---|---|---|
 | `1-solveliteral-keeps-its-key.patch` | `3c11bfcef` | `952a5f1d1ad5` | `c191d80d85c5119b6beb446aeef00ae8401ec409119f73f4df1944ca8bee0eda` | gated: 22,117 tests, 0 fail, 2 skipped; emulator 701/701; audit ten: take |
 | `2-import-keeps-every-number.patch` | `3c11bfcef` | `4b4ef3b5c89a` | `f56dbc08b00d1ebdd69a3fca54c824cb647579f663ff7c236303775343a620b2` | gated: 22,133 tests, 0 fail, 2 skipped; emulator 699/699; audit ten: take |
-| `3-literal-same-algebra.patch` | tree `952a5f1d1ad5` (patch 1 applied) | `7a3095e23aff` | `88c8199d04d33b1835e6e69ec6ab8ce46efa70513d8fc3f3b29a31eec1798c72` | gates running; owner's yes (Q247); not audited |
-| `4-capitals-count-in-every-answer.patch` | `3c11bfcef` | `3cd2c137791f` | `7a0f78a3623134095a4ab3c596f1bda43f0254da7e6cd5bd6f3798e1e3b9f7de` | gates running; owner's yes (Q248, Q249); not audited |
+| `3-literal-same-algebra.patch` | tree `33bc8329b3ef` (patch 1 on main `5f52032a5`) | `57fb79d05d39` | `e16f4b2a35d3c64524e093ef9e0ad87f3fdda729c4b16e2b2efd3fd0b6042906` | second cut, with the sign point audit ten raised; full gates queued; owner's yes (Q247) |
+| `4-capitals-count-in-every-answer.patch` | tree `57fb79d05d39` (patch 3 applied) | `8093f1c308d4` | `59add86ed9e481578e9d8d902d057a18ba81c2e1437fc931d062f179430a4885` | second cut, with audit ten's three changes; full gates queued; owner's yes (Q248, Q249) |
+| `5-fraction-sums-keep-their-order.patch` | main `5f52032a5` | `1d8608c91cf5` | `8e2a95de0e180d0855b21ab4dcd863275ee2b32c5a33d7a37d75898e14286133` | full gates running; adds and removes marks: **needs the owner's yes** |
 
 Built, gates still to finish, not here yet: `analyzeData` keeps its named model; Pre-Flight asks for the model (needs the one before it); exact fractions and square roots are right; empty answer boxes hold no sample; the import keeps four marking fields; an equal inverse function is right however it is written (it adds marks and waits for the owner's yes).
 
-The capitals rule for literal questions alone (Q248) is not a patch of its own: patch 4 covers it. With patches 3 and 4 together, every test written for it passes. Patches 3 and 4 apply in either order. Checker group A changes `answerEquivalence.mjs` first; patch 4 is cut again when it is on main.
+The capitals rule for literal questions alone (Q248) is not a patch of its own: patch 4 covers it. With patches 3 and 4 together, every test written for it passes. Patch 4 now needs patch 3 first: it uses its formula reader to keep the same algebra right. Checker group A changes `answerEquivalence.mjs` first; patch 4 is cut again when it is on main.
 
-Found on main, not fixed: in a box graded as an expression (`equivalentExpression`, or `rationalExpression` on My Math Path), the key `2/x+1` marks `2/(x+1)` right and the stacked fraction 2 over x, plus 1, wrong. None of the 91 such keys in the committed question files has a slash beside a sum.
+Patch 5 fixes a fault on main: in a box graded as an expression (`equivalentExpression`, or `rationalExpression` on My Math Path), the key `2/x+1` marks `2/(x+1)` right and the stacked fraction 2 over x, plus 1, wrong. None of the 91 such keys in the committed question files is read differently. Limits, by choice: a sum of fractions is never right for a single-fraction key, nor the reverse (the sum is often the question itself), and `(x+2)/x` stays wrong for `2/x+1`. An answer that leaves out its brackets, `x+1/x-2` for (x+1)/(x-2), was right and is now wrong. Patches 4 and 5 change one line apart in the same reader and write the same ledger record.
+
+Raised, not fixed: the function operations tool still reads a typed `x-1/x` as (x-1)/x, by a choice written in its own code (`functionOperationsMath.mjs`).
 
 No lesson committed here uses `solveLiteral`. Its authoring card must stay off until the equal-formula patch is on main.
 

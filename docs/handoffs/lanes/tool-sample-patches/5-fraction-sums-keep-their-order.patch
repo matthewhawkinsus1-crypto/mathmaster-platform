@@ -1,0 +1,295 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/equivalentExpression.mjs.json b/docs/plans/switch-ledger/functions/shared/equivalentExpression.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..8bffd19078673deba9f73551d2c33f8b8988679e
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/equivalentExpression.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"7c9e2428db412311","at":"+6","box":"d","what":"a fraction in a sum is read in the usual order of operations"},
++{"key":"de4c68cd7026a5dc","at":"+72,3","box":"d","what":"a fraction in a sum is read in the usual order of operations"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/fractionSums.mjs.json b/docs/plans/switch-ledger/functions/shared/fractionSums.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..634d7d9e3e8711fa51d4b62eddbf05854d494a48
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/fractionSums.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f998d6fe31beacc6","at":"+1,136 (added)","box":"d","what":"a fraction in a sum is read in the usual order of operations"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/rationalExpressionEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/rationalExpressionEquivalence.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a20d99bb524cf24c7b290d8fdf61a26e2856b4cc
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/rationalExpressionEquivalence.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"4183459e2eca6df1","at":"+15","box":"d","what":"a fraction in a sum is read in the usual order of operations"},
++{"key":"820f0b0d8260a43f","at":"+79,3","box":"d","what":"a fraction in a sum is read in the usual order of operations"}
++]
+diff --git a/docs/plans/switch-ledger/notes/fraction-sums-keep-their-order.md b/docs/plans/switch-ledger/notes/fraction-sums-keep-their-order.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..7e7fc2534357c282c811a207f3932fe3457fc768
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/fraction-sums-keep-their-order.md
+@@ -0,0 +1,11 @@
++# FRACTION-SUMS-KEEP-THEIR-ORDER: why the boxes
++
++Box d (always on, a real change): in an answer box graded as an expression, `2/x+1` was read as 2/(x+1). With the key `2/x+1`, the answer `2/(x+1)` was right and the stacked fraction 2 over x, plus 1, was wrong. A fraction in a sum or a product is now read in the usual order of operations, on the device, the server and My Math Path (`equivalentExpression` and `rationalExpression` boxes).
++
++Such an answer is compared only with a key written the same way, term by term. A sum of fractions is never right for a single-fraction key: it is often the question itself.
++
++An answer that leaves out its brackets, `x+1/x-2` for (x+1)/(x-2), was right and is now wrong.
++
++It applies to answers marked from now on: no stored work is marked again, and no switch is behind it. None of the 91 such keys in the committed question files is read differently.
++
++Proof: `tests/platform/fractionSumsKeepTheirOrder.test.mjs`.
+diff --git a/functions/shared/equivalentExpression.mjs b/functions/shared/equivalentExpression.mjs
+index 87f6c921689c0969630d5ee5a8329f9dbad717e0..358cb7af2bee81b755bb941d3bfd17a6b5186021 100644
+--- a/functions/shared/equivalentExpression.mjs
++++ b/functions/shared/equivalentExpression.mjs
+@@ -3,6 +3,7 @@ import {
+   parsePolynomial,
+   samePolynomial,
+ } from './algebraicForm.mjs';
++import { sameFractionSum } from './fractionSums.mjs';
+ 
+ const stripBalancedOuterParens = (value) => {
+   let text = String(value ?? '').trim();
+@@ -68,6 +69,9 @@ export const sameEquivalentExpression = (left, right, tolerance = 1e-6) => {
+     return samePolynomial(leftPolynomial, rightPolynomial, tolerance);
+   }
+ 
++  const sums = sameFractionSum(leftText, rightText, tolerance);
++  if (sums !== undefined) return sums;
++
+   const leftQuotient = splitTopLevelQuotient(leftText);
+   const rightQuotient = splitTopLevelQuotient(rightText);
+   if (!leftQuotient || !rightQuotient) return false;
+diff --git a/functions/shared/fractionSums.mjs b/functions/shared/fractionSums.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..9713d3d9a5174ac770b297b2c5cbc5072bf4d375
+--- /dev/null
++++ b/functions/shared/fractionSums.mjs
+@@ -0,0 +1,136 @@
++// An expression with a fraction in a sum or a product: `2/x+1`, `(x+1)/x-2`,
++// `2/x*(x+1)`.
++//
++// The two expression graders split a typed quotient at its slash, so `2/x+1`
++// was read as 2/(x+1): a wrong answer was right and \frac{2}{x}+1 was wrong.
++// This reads such an expression in the usual order of operations.
++//
++// It is compared only with a key written the same way, term by term. One
++// fraction never stands for a sum or a product of fractions, nor the reverse:
++// where the key is a single fraction, the sum is often the question itself.
++import { normalizeAlgebraicText, parsePolynomial, samePolynomial } from './algebraicForm.mjs';
++
++// The parts of `text` between the top-level characters `isBreak` picks out,
++// each with the character before it; null when a bracket closes unopened.
++const splitTopLevel = (text, isBreak) => {
++  const parts = [{ mark: '', text: '' }];
++  let depth = 0;
++  for (let index = 0; index < text.length; index += 1) {
++    const char = text[index];
++    if (char === '(') depth += 1;
++    else if (char === ')') depth -= 1;
++    if (depth < 0) return null;
++    if (depth === 0 && isBreak(char, index)) parts.push({ mark: char, text: '' });
++    else parts[parts.length - 1].text += char;
++  }
++  return parts;
++};
++
++const withoutOuterBrackets = (text) => {
++  let inner = text;
++  while (inner.startsWith('(') && inner.endsWith(')') && splitTopLevel(inner.slice(1, -1), () => false)) inner = inner.slice(1, -1);
++  return inner;
++};
++
++// The signed terms of a sum. A sign after another operator belongs to a number.
++const termsOf = (text) => splitTopLevel(text, (char, index) => (
++  (char === '+' || char === '-') && index > 0 && !/[*/^+-]/.test(text[index - 1])));
++
++const ONE = parsePolynomial('1');
++const isZero = (poly) => samePolynomial(poly, new Map(), 1e-12);
++
++/*
++ * One factor as { numerator, denominator } texts. A stacked fraction arrives in
++ * its own brackets, `((2)/(x))`, and may have factors written against it, as in
++ * `3((2)/(x))`. Letters written straight after a slash stay under it, as the
++ * graders have always read them: 2/xy is 2/(xy).
++ */
++const factorOf = (text) => {
++  const over = splitTopLevel(text, (char) => char === '/');
++  if (!over) return null;
++  if (over.length > 1) return { numerator: over[0].text, denominator: over.slice(1).map((part) => `(${part.text})`).join('') };
++
++  const whole = [];
++  const under = [];
++  let start = 0;
++  for (let index = 0; index < text.length; index += 1) {
++    if (text[index] !== '(') continue;
++    let depth = 0;
++    let end = index;
++    for (; end < text.length; end += 1) {
++      if (text[end] === '(') depth += 1;
++      else if (text[end] === ')' && (depth -= 1) === 0) break;
++    }
++    const inner = withoutOuterBrackets(text.slice(index, end + 1));
++    const inside = splitTopLevel(inner, (char) => char === '/');
++    // Only one plain fraction: (1/x+1) is a sum of its own.
++    const plain = inside.length === 2 && termsOf(inner).length === 1 && splitTopLevel(inside[1].text, (char) => char === '*').length === 1;
++    if (plain && text[end + 1] !== '^') {
++      whole.push(text.slice(start, index), `(${inside[0].text})`);
++      under.push(`(${inside[1].text})`);
++      start = end + 1;
++    }
++    index = end;
++  }
++  whole.push(text.slice(start));
++  return { numerator: whole.join('') || '1', denominator: under.join('') || '1' };
++};
++
++const negated = (poly) => new Map([...poly].map(([key, value]) => [key, -value]));
++
++// One term as polynomials { numerator, denominator }, or null.
++const termOf = (text, negative) => {
++  const factors = splitTopLevel(text, (char) => char === '*')?.map((part) => (part.text ? factorOf(part.text) : null));
++  if (!factors || factors.some((factor) => !factor)) return null;
++  const product = (side) => parsePolynomial(factors.map((factor) => `(${factor[side]})`).join(''));
++  const [numerator, denominator] = [product('numerator'), product('denominator')];
++  if (!numerator || !denominator || isZero(denominator)) return null;
++  return { numerator: negative ? negated(numerator) : numerator, denominator };
++};
++
++/**
++ * The expression's terms when it has a fraction in a sum or a product, null
++ * when it has none, and 'unreadable' when it has one this cannot read.
++ */
++const compoundTerms = (value) => {
++  const normalized = normalizeAlgebraicText(value);
++  if (!normalized || normalized.includes('=') || !normalized.includes('/')) return null;
++  const text = withoutOuterBrackets(normalized);
++  const terms = termsOf(text);
++  if (!terms) return null;
++  const slashAt = splitTopLevel(text, (char) => char === '/');
++  const multiplied = slashAt.slice(1).some((part) => splitTopLevel(part.text, (char) => char === '*').length > 1);
++  if (terms.length === 1 && !multiplied) return null;
++  const read = terms.map((term) => termOf(term.text.replace(/^[+-]/, ''), (term.mark || term.text[0]) === '-'));
++  return read.every(Boolean) ? read : 'unreadable';
++};
++
++const addAll = (polys) => polys.reduce((total, poly) => {
++  for (const [key, value] of poly) total.set(key, (total.get(key) || 0) + value);
++  return total;
++}, new Map());
++
++/**
++ * Compare two expressions where either has a fraction in a sum or a product.
++ * True or false, or undefined when neither does: the caller reads those.
++ */
++export const sameFractionSum = (left, right, tolerance = 1e-6) => {
++  const [one, two] = [compoundTerms(left), compoundTerms(right)];
++  if (!one && !two) return undefined;
++  const [leftWhole, rightWhole] = [parsePolynomial(left), parsePolynomial(right)];
++  if (leftWhole && rightWhole) return samePolynomial(leftWhole, rightWhole, tolerance);
++  // One this cannot read is right only as the key writes it.
++  if (one === 'unreadable' && two === 'unreadable') return normalizeAlgebraicText(left) === normalizeAlgebraicText(right);
++  if (!Array.isArray(one) || !Array.isArray(two)) return false;
++
++  const isWhole = (term) => samePolynomial(term.denominator, ONE, 0);
++  const whole = (terms) => addAll(terms.filter(isWhole).map((term) => term.numerator));
++  if (!samePolynomial(whole(one), whole(two), tolerance)) return false;
++  const [fractions, remaining] = [one, two].map((terms) => terms.filter((term) => !isWhole(term)));
++  return fractions.length === remaining.length && fractions.every((term) => {
++    const found = remaining.findIndex((other) => (
++      samePolynomial(term.numerator, other.numerator, tolerance) && samePolynomial(term.denominator, other.denominator, tolerance)));
++    if (found >= 0) remaining.splice(found, 1);
++    return found >= 0;
++  });
++};
+diff --git a/functions/shared/rationalExpressionEquivalence.mjs b/functions/shared/rationalExpressionEquivalence.mjs
+index 6517245276f4b49bd98af7a7ecf399241f0ce696..98c48a444e2416daf3490992b600b0db0c40feb1 100644
+--- a/functions/shared/rationalExpressionEquivalence.mjs
++++ b/functions/shared/rationalExpressionEquivalence.mjs
+@@ -12,6 +12,7 @@ import {
+   polynomialDegree,
+   samePolynomial,
+ } from './algebraicForm.mjs';
++import { sameFractionSum } from './fractionSums.mjs';
+ 
+ const stripOuterParens = (value) => {
+   let text = String(value ?? '').trim();
+@@ -75,6 +76,9 @@ const isZeroPolynomial = (poly, tolerance) => {
+  * - extra canceling polynomial factors are therefore rejected.
+  */
+ export const sameRationalExpression = (left, right, tolerance = 1e-6) => {
++  const sums = sameFractionSum(left, right, tolerance);
++  if (sums !== undefined) return sums;
++
+   const a = splitTopLevelRatio(left);
+   const b = splitTopLevelRatio(right);
+   if (!a || !b) return false;
+diff --git a/tests/platform/fractionSumsKeepTheirOrder.test.mjs b/tests/platform/fractionSumsKeepTheirOrder.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..863254e501a3e748f45eadef92f1838c82f7577d
+--- /dev/null
++++ b/tests/platform/fractionSumsKeepTheirOrder.test.mjs
+@@ -0,0 +1,57 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import { matchesFieldAnswer } from '../../functions/shared/answerUtils.mjs';
++import { sameFractionSum } from '../../functions/shared/fractionSums.mjs';
++import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++
++const { gradeResponse } = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++
++const verdicts = async (key, typed) => {
++  const field = { id: 'a', answer: key, gradingMode: 'equivalentExpression' };
++  const server = gradeServerResponse({ question: { type: 'multiAnswer', answerFields: [field] }, response: { kind: 'fields', fields: [{ id: 'a', value: typed }] } });
++  const path = await gradeResponse({ fields: [{ id: 'a', expected: key, equivalence: 'rationalExpression' }] }, { responses: { a: typed } });
++  return [matchesFieldAnswer(typed, field), server.isCorrect, path.isCorrect];
++};
++
++// [key, right, wrong]
++const CASES = [
++  ['2/x+1', ['2/x+1', '\\frac{2}{x}+1', '1+2/x', '1+\\frac{2}{x}', '(2/x)+1'], ['2/(x+1)', '\\frac{2}{x+1}', '2/x-1', '2/x', '\\frac{x+2}{x}', '1/x+1', '3/x+1', '2/(x+5)+1']],
++  ['\\frac{2}{x}+1', ['2/x+1', '1+2/x'], ['2/(x+1)', '\\frac{2}{x+1}']],
++  ['(x+1)/x-2', ['\\frac{x+1}{x}-2', '-2+(1+x)/x'], ['(x+1)/(x-2)', '\\frac{x+1}{x-2}', '(x+1)/x+2']],
++  ['x-1/x', ['x-\\frac{1}{x}', '-1/x+x'], ['(x-1)/x', 'x+1/x', '1/x-x']],
++  ['1/x+1/(x+2)', ['\\frac{1}{x+2}+\\frac{1}{x}'], ['1/x+1/x', '1/(x+2)', '1/x+1/(x+2)+1/x', '1/x+1/(x+2)+3', '(2x+2)/(x(x+2))']],
++  ['1/x+1/x', ['1/x+1/x'], ['1/x+1/(x+2)', '1/x']],
++  ['2/x*(x+1)', ['\\frac{2}{x}*(x+1)+0', '(x+1)*2/x+0'], ['2/(x(x+1))', '\\frac{2}{x(x+1)}']],
++  ['3\\frac{2}{x}+1', ['1+6/x', '\\frac{2}{x}3+1'], ['\\frac{2}{x}+1', '2/x+4']],
++  ['1/x+1/(x+2)+3', ['3+1/(x+2)+1/x'], ['1/x+3', '1/(x+2)+3']],
++  // A single fraction keeps its reading, and a sum never stands for it.
++  ['2/(x+1)', ['\\frac{2}{x+1}', '2/(1+x)'], ['2/x+1', '\\frac{2}{x}+1']],
++  ['(x+1)/(x-2)', ['\\frac{x+1}{x-2}', '\\frac{1+x}{-2+x}'], ['x+1/x-2', '1+3/(x-2)']],
++  ['5/(xy)', ['5/xy', '\\frac{5}{xy}'], ['5/x*y', '5/x+y']],
++  // Fractions with no letter underneath were always read in this order.
++  ['x/2+1', ['\\frac{x}{2}+1', '1+x/2', '0.5x+1'], ['x/3', '(x+1)/2']],
++];
++
++test('a fraction in a sum is read in the usual order: device, server and My Math Path', async () => {
++  for (const [key, right, wrong] of CASES) {
++    for (const typed of right) assert.deepEqual(await verdicts(key, typed), [true, true, true], `${typed} for ${key}`);
++    for (const typed of wrong) assert.deepEqual(await verdicts(key, typed), [false, false, false], `${typed} for ${key}`);
++  }
++});
++
++test('it reads only such expressions, and refuses what it cannot read', () => {
++  for (const [left, right] of [['2/(x+1)', '2/(x+1)'], ['x+1', 'x+1'], ['5*2/x', '10/x'], ['-2/x', '-2/x'], ['x^(-1)/y', 'x^(-1)/y'], ['', ''], ['y=2/x+1', 'y=2/x+1'], ['2/x+1)', '2/x+1)'], ['(2/x+1', '(2/x+1']]) {
++    assert.equal(sameFractionSum(left, right), undefined, `${left} and ${right}`);
++  }
++  for (const unread of ['2/x+1/', '2/(x-x)+1', '2/x+', '(1/x+1)/x+2', '(1/x)^2+1', '2/x+*3', '2/x+(1/x+1)', '2/x+(1/x*2)', '1+3(1/x+1)']) {
++    assert.equal(sameFractionSum(unread, unread), true, `${unread} as the key writes it`);
++    assert.equal(sameFractionSum(unread, '5/x+7'), false, unread);
++    assert.equal(sameFractionSum('5/x+7', unread), false, unread);
++    assert.equal(sameFractionSum(unread, `${unread}+0`), false, unread);
++  }
++  assert.equal(sameFractionSum('2/x/3+1', '2/(3x)+1'), true);
++  assert.equal(sameFractionSum('(2/x+1)', '2/x+1'), true);
++  assert.equal(sameFractionSum('2/x^-1+1', '3/x+1'), false);
++  assert.equal(sameFractionSum('2/x*-3+1', '-6/x+1'), true);
++});
