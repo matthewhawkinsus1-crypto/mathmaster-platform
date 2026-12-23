@@ -1,67 +1,155 @@
 # A turned-in Recovery opens again when a teacher gives more time: design
 
-Design only, nothing is cut. The owner said yes on 2026-12-23 (question 2.3): "saved answers kept, and the score never lower". It is a grading rule: it needs its own audit, and the integrator's go-ahead for the grading files.
+Second version, 2026-12-23, after audit one's design read (confirmed with gaps; G1 to G5 are taken in below, and G6 is new). Design only: nothing under `functions/` or `src/` is started. The owner said yes to the rule (question 2.3): "saved answers kept, and the score never lower". It is a grading rule, so it needs its own audit and the integrator's go-ahead for the grading files.
+
+## Two questions for the owner
+
+1. **A support plan is corrected later, and its extra days would have moved this student's final date. Does that alone open a turned-in Recovery?** I recommend no. A plan covers every lesson at once, so one correction could open old Recoveries all over the class. The plan is also saved by the teacher's browser, not by a server function, so nothing would wake the Recovery without a new trigger. The teacher can give that student time on that lesson instead. When a teacher does give time, the plan's days still count on top.
+2. **A teacher removes the final date. Does that open it?** I recommend no. There is then no close at which to turn anything in.
 
 ## The rule
 
-A Recovery the server turned in because time ended (`turnedInAtClose` on its record) opens again when a teacher moves that student's final date past the close it was turned in at.
+A Recovery that the server turned in because time ended (`turnedInAtClose` on its record) opens again when a teacher moves that student's final date past the close it was turned in at.
 
-- **Only the questions with no saved answer are open.** The ones already turned in keep their answers and their marks, exactly as when a teacher replaces a question today (`carried: true`, `functions/shared/sectionRecoveryActions.mjs`).
-- **So a new answer can only add.** A blank counted as 0.
-- **And one guard, because that alone is not enough.** When a new answer cannot be graded (the teacher changed the question meanwhile, say), today's code can hold the whole Recovery for the teacher and take its score off. A lower cap set by the teacher in between could also lower it. So a second completion that would hold the Recovery, or record less than it already has, keeps the record it had.
-- **The score already earned stays in the gradebook and in Classroom** until the student submits again or the new time ends. The record stays `completed`, and nothing is written when the date moves. "Open again" is worked out from the dates each time, so a date moved back closes it again with nothing to undo.
-- At the new close, new saved answers are turned in. With none, nothing is written.
-- A Recovery the student submitted, one with every question answered, and one held for the teacher do not open again.
+- **Only the blanks are open.** Answers already turned in keep their answers and marks, byte for byte.
+- **The score already earned stays** in the gradebook and in Classroom. The record stays `completed`, and nothing is written when the date moves. "Open again" is worked out from the dates each time, so a date moved back closes it with nothing to undo.
+- **At the new close** new saved answers are turned in. With none, nothing is written.
+- **Not opened:** one the student submitted; one with every question answered; one held for the teacher; one a teacher has settled or given a replacement question for, even after it was finished; one a Late Pass alone extended.
 - **Forward only.** `turnedInAtClose` exists only once cut 1 is live.
 
-## Two points, confirmed by the lanes lead (2026-12-23, 04:02 UTC)
+### Marking the second time (G1, G3, G4)
 
-1. **Answers already turned in cannot be changed.** The result page has shown the score by then, so changing one would be a second try at a marked question. I take "saved answers kept" to mean this.
-2. **A Late Pass does not open one.** The owner's words are "when a teacher gives more time", and a student spends a Late Pass alone. `cutoffWithoutLatePass` in `sectionDeadline.mjs` already tells the two apart.
+| A question that the first turn-in left | The second time |
+|---|---|
+| marked right or wrong | kept, not asked |
+| out of the score, because MathMaster could not mark it | kept out, not asked, even if it could be marked now |
+| blank | asked. Its weight is the one the first turn-in stored, not the lesson's weight today |
+| blank, and the new answer cannot be marked | stays a blank worth 0. The answer is kept for the teacher, with the reason. The other answers count, and nothing is held |
+
+So the questions that count, and their weights, are the same both times, and a new answer can only add.
+
+The recorded score, and the history line, use the cap the record started under, as the gradebook does. Today's `applyRecoveryCompletion` works them out from the lesson's cap today.
+
+**The guard (G1, G2).** The new raw score is compared with the old raw score, never the recorded one. If it is lower, the old score is kept. With the rules above only a damaged record can reach this.
+
+**It always closes (G2).** The student's Submit clears `turnedInAtClose`. A turn-in sets it to the new close. The guard does the same, whichever of the two it was, and adds a history line. So one gift of time is one more set of answers. A Submit with blanks left closes it too, as Submit does today.
+
+### Which date (G5, and question 1)
+
+The turn-in stores a second date beside the close: `turnedInAtClose: { closedAt, givenUntil }`.
+
+- **`givenUntil`** is the date the teacher gave: the later of the class's date and the student's own, with no Late Pass and no plan days.
+- **The end** is the same with the plan's days added, still with no Late Pass.
+
+It is open when all of these hold: `givenUntil` today is later than the stored one; the end is later than `closedAt`; and the end has not passed. The end is what the student reads, what the server refuses after, and when the answers are turned in.
+
+- **Why two dates.** With one, a plan correction would look like a teacher's time. With the plan left out altogether, a student with a plan could stay closed when the class is given more time.
+- **A Late Pass** is taken off by putting back what the student's own date was before it, then reading the class's date as it is now. `cutoffWithoutLatePass` cannot be used: it keeps the class's old date (run today: 0 hours, where the class was given 6).
+- **A record turned in before this cut has no `givenUntil`.** Its `closedAt` is used, which opens it a little less often, never more.
+
+### The page and the server must see the same date (G6, new)
+
+The copy of a student's dates sent to the browser drops the Late Pass mark (`overrideEntryFor` in `studentAssignmentOverrides.mjs`; I ran it: only the later date is left). The page would say "open" and the server would refuse. So the student's view and the teacher's view each carry `latePass`, two dates and nothing else. It is the student's own record, which they can already read. `overrideEntryFor` itself stays as it is, since the parent contact page uses it too.
+
+## One helper, and everyone who reads a finished Recovery (audit point 2)
+
+One function takes the record and the dates. It answers: not open; open, with which questions and until when; or its new time has ended and it waits to be turned in. No reader works it out for itself.
+
+| Reader | Today | With this cut |
+|---|---|---|
+| `evaluateSectionRecoveryEligibility` | finished | in progress, with the end above |
+| `runSectionRecoveryAction`, `submitRecoveryAnswers`, `applyRecoveryCompletion` | refuse it, or keep blanks as marked | only the open blanks are marked, as in the table |
+| `decideRecoveryTurnIn` | retires the row as "not waiting" | waits for the end, then turns in. A row woken for one that is not open goes back to "turned in", which a later date can wake again |
+| `awaitsRecoveryTurnIn`, in `turnInOneSectionRecovery` | sees only the record, so it would give up while a student is briefly out of the class | takes the dates too, and looks again |
+| `studentRecoveryModel.js` | finished; blanks count as submitted | in progress; only the open blanks are asked |
+| `studentRecoveryDiscovery.js` (`sectionMayBeActionable`), `studentRecoveryNotices.js` | skip it | on Home, and announced once for each new date |
+| `SectionRecoveryRunner.jsx`, `SectionRecoveryPanel.jsx` | the result page | the open questions, with the score so far |
+| `teacherRecoveryAudit.js`, `teacherRecoveryRoster.js` | finished | open again, with the date and the score so far |
+| Case Review: `completionAnalysis.js`, `attentionSummary.js`, its completion table and printed page | "completed", silent about the open questions | still completed, and says it is open again and until when |
+
+**These stay as they are, because what they say is still true:** `gradebookRecoveryMarks.js` (the grade does include the Recovery), `sectionRecoveryProjection.mjs`, Case Review's list of Recoveries that count and its timeline, and the Classroom signature (`sectionRecoveryGrades.js`), which moves only when the score does.
+
+**These follow from the state they are given:** `recoverySummaries.js`, `recoveryStates.js`, `waysToRaiseModel.js`, `sectionRecoveryDoor.js`, `RecoveryOpportunities.jsx`. Each needs a check on screen, not a change that I know of.
+
+### Sentences that would be untrue while it is open again
+
+My wording, for the owner with pictures before any merge.
+
+| Who | Where | Today's sentence | Instead |
+|---|---|---|---|
+| Student | result card | "Your Recovery is finished. Your result is below." | "Your teacher gave you more time. Answer the questions you left blank. Your score cannot go down." |
+| Student | the note under it | "Time ended, so your saved answers were turned in." | "Your score so far is 40%." |
+| Teacher | roster | "Finished. The higher of the original and the Recovery is recorded." | "Open again until Oct 4, 11:59 PM. 2 questions were left blank. The score so far stays." |
+| Teacher | Details | "Completed — saved answers turned in when time ended" | "Open again until Oct 4, 11:59 PM. Saved answers were turned in when time first ended." |
+| Staff | Case Review | "DOL Recovery (completed)" | "DOL Recovery (completed, open again until Oct 4)" |
+
+New sentences where there are none today:
+
+- An answer that could not be marked, to the student: "MathMaster could not grade 1 of your new answers, so it did not add to your score."
+- The guard, in the teacher's history: "More time was given and used. The new answers did not raise the score, so the earlier score was kept."
+
+## What wakes a turned-in row (G5)
+
+| How time was given | What wakes the row |
+|---|---|
+| The class's date, or a student's date kept on the lesson | `expediteRecoveryTurnIns`, once turned-in rows are in `RECOVERY_TURN_IN_WAKES` |
+| One student's extra time | `applyStudentControlsChange`, in the same transaction |
+| An absence extension | `applyStudentAttendanceExtension`, in the same transaction |
+| A support plan alone | nothing, if the owner agrees with question 1 |
+
+The second and third rows are the slice in `docs/plans/2026-12-23-extension-wakes-recovery-design.md`, without its Late Pass part. It also closes cut 1's 30-day limit for a teacher's extension.
+
+**Cost:** a class date moved wakes every turned-in row of that lesson, about one look for each such student. Two reads for each student given time.
 
 ## Files, for the integrator's word
 
 | File | Change |
 |---|---|
-| `functions/shared/sectionRecoveryEligibility.mjs` | a turned-in Recovery with unanswered questions and a later teacher's date reads as in progress |
-| `functions/shared/sectionRecoveryActions.mjs` | Submit accepts it, and carries the answered questions |
-| `functions/shared/sectionRecoveryRecord.mjs` | completing it a second time: the kept marks, the new score, the history line |
-| `functions/shared/sectionRecoveryTurnIn.mjs` | it waits for its new close; `recovery-turned-in` rows can be woken |
-| `functions/gradingFunctions.js` | `turnInOneSectionRecovery`, `expediteRecoveryTurnIns`, `advanceSectionRecovery`, and `applyStudentAttendanceExtension` wakes the student's row |
-| `functions/shared/studentAssignmentOverrideStore.mjs` | `applyStudentControlsChange` wakes the student's row when it gives extra time |
-| `src/platform/recovery/studentRecoveryModel.js`, `studentRecoveryDiscovery.js`, `teacherRecoveryAudit.js`, `teacherRecoveryRoster.js` | the student and the teacher read that it is open again, with the score so far |
-| `src/components/student/SectionRecoveryRunner.jsx` | only the open questions are asked |
+| `functions/shared/sectionRecoveryEligibility.mjs` | the helper and its dates |
+| `functions/shared/sectionRecoveryActions.mjs` | which questions are marked, and with which weight |
+| `functions/shared/sectionRecoveryRecord.mjs` | the second completion, the guard, `givenUntil` |
+| `functions/shared/sectionRecoveryTurnIn.mjs` | waiting, waking, and going back to "turned in" |
+| `functions/gradingFunctions.js` | `turnInOneSectionRecovery`, `expediteRecoveryTurnIns`, `advanceSectionRecovery`, `applyStudentAttendanceExtension` |
+| `functions/shared/studentAssignmentOverrideStore.mjs` | `applyStudentControlsChange` wakes the row |
+| **new to this list:** `functions/shared/studentAssignmentOverrides.mjs` | G6: the Late Pass mark in the two views |
+| `src/platform/recovery/` | `studentRecoveryModel.js`, `studentRecoveryDiscovery.js`, `teacherRecoveryAudit.js`, `teacherRecoveryRoster.js`; **new:** `studentRecoveryNotices.js` |
+| `src/components/student/SectionRecoveryRunner.jsx`; **new:** `SectionRecoveryPanel.jsx` | only the open questions; the score so far |
+| **new:** `src/platform/caseReview/completionAnalysis.js`, `attentionSummary.js`, `src/components/teacher/caseReview/CaseCompletionTab.jsx`, `CasePrintView.jsx` | open again, and until when |
 
-New tests: one platform, written ahead (`tests/platform/sectionRecoveryOpensAgain.test.mjs`), and one emulator. `sectionDeadline.mjs` is read, not changed. No rule, index, collection or new function.
+`sectionDeadline.mjs` is read, not changed. No rule, index, collection or new function.
 
 **Server functions whose behavior changes:** `advanceSectionRecovery`, `finalizeStudentResponseCheckpoints`, `expediteCheckpointsOnSectionClose`, `applyStudentAttendanceExtension`, `setStudentAssignmentControls`.
 
-Waking the row where one student's time is given is the slice in `docs/plans/2026-12-23-extension-wakes-recovery-design.md`, without its Late Pass part. It belongs in this cut: a turned-in row is not looked at again, so nothing else would find that student's new time. It also closes cut 1's 30-day limit for a teacher's extension.
+**First load:** `sectionRecoveryRecord.mjs` is in it, so the helper stays out of that file, and the guard must be weighed by the byte check.
 
 ## Order
 
 1. The marking fix lands.
-2. Cut 1, wording B, is applied again on that main and merges. This cut stands on it and cannot come first.
+2. Cut 1, wording B, is applied again on that main and merges. This cut stands on it.
 3. This cut, on the main that holds both.
 
-Cuts 2 to 4 share no file with it.
+## Tests
 
-## Words
+**Written ahead:** `tests/platform/sectionRecoveryOpensAgain.test.mjs`, on this branch only, red on purpose, not offered. On main `761c10b81bf7` with cut 1 (wording B): 21 tests, 17 red because the rule does not exist, 4 green that guard what must stay. On this branch by itself it cannot load, because cut 1 is not in it. No code has made them green yet, so a fault in a test itself could still show up when the rule is built.
 
-The student's and the teacher's new sentences go to the owner with pictures before any merge.
+| Audit one's test | In the file |
+|---|---|
+| closed after a second Submit, and after the guard | G2; G1, G2 |
+| raw score with the original above it | G1, "under a higher original" |
+| lowered cap with a gain | G1, "a cap lowered" |
+| raised weight with a wrong answer | G1, "a blank's weight raised" |
+| one right and one not gradable | G3 |
+| a question left out of the first score | G4 |
+| a class date inside a Late Pass | G5 |
+| the date removed | yes |
+| a student briefly out of the class | yes, for the rule; the server's own path is owed below |
 
-## The test written ahead
+I added three: a teacher's settled Recovery stays closed, a woken row can be woken again, and G6.
 
-On this branch only, red on purpose, not offered. Against main `761c10b81bf7` with cut 1 (wording B) applied: 8 tests, 6 red because the rule does not exist, 2 green that guard what must stay as it is. On this branch by itself it cannot load, because cut 1 is not in it.
+**Owed with the code:**
 
-## Tests it owes
-
-- One of three saved, turned in, class date extended, a second answered, closed: the score rises, the first mark is byte for byte the same, Classroom hears the higher score once.
-- The same for one student's extra time and for an absence extension, each to the minute.
-- Wrong answers in the new time: the score does not go down.
-- A Submit in the new time that names an answered question: its new answer is ignored.
-- Nothing new saved: the record is byte for byte the same.
-- A new answer that cannot be graded, and a cap lowered in between: the earned score stays.
-- A Late Pass, a date moved earlier, a submitted Recovery, a held one, every question answered: not opened.
-- The date moved back before the student submits: closed again, nothing changed.
-- `finalizeStudentResponseCheckpoints`' queries unchanged, so the pinned list stays as it is.
+- **Emulator.** One of three saved, turned in, date extended, a second answered, closed: the score rises, the first mark is byte for byte the same, and Classroom hears the higher score once. For the class date, one student's extra time and an absence, each to the minute.
+- **Emulator.** A student out of the class at the new close and back a day later; a Late Pass spent before the first close; nothing new saved leaves the record byte for byte the same; the date moved back before the student submits.
+- **Support plan.** A plan corrected alone does not open it. A class date moved opens it for a student with a plan, with the plan's days on top.
+- **Readers.** Each row of the reader table, and each sentence, with the state open, ended and closed.
+- **Pins.** `finalizeStudentResponseCheckpoints`' queries unchanged, so the pinned list stays as it is.

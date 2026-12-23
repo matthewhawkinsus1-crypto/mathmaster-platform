@@ -2,6 +2,14 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 05:20 UTC: "opens again" design, second version, back with audit one; cuts 5 and 6 taken by audit one
+
+- **The design** (`docs/plans/2026-12-23-recovery-opens-again-design.md`) takes in audit one's G1 to G5 as the lanes lead ruled, and one more I found, G6: the browser's copy of a student's dates drops the Late Pass mark, so the page would say "open" where the server refuses. It names every reader of a finished Recovery and each sentence that would be untrue.
+- **Two questions for the owner** stand at its top: a support plan corrected later, and a final date removed. I recommend no to both.
+- **The test written ahead** now holds 21 tests: 17 red on purpose, 4 green guards, on main `761c10b81bf7` with cut 1. Not offered. Nothing under `functions/` or `src/` is started.
+- **Cuts 5 and 6:** audit one's verdict is TAKE for both, on the owner's yes to the words. That yes is not given yet.
+- **Rows 1, 2 and the teacher half of row 4:** cleared by the lanes lead for three files, one held patch a row. Not cut yet.
+
 ## 2026-12-23, 05:12 UTC: two small cuts, HELD for the owner's yes; the "could not be loaded" page is the demo's fault, not the product's
 
 **Neither cut has the owner's yes, on words or to a merge.** They go on top of the four approved patches, whose hashes are unchanged. Base: main `e9327740c` with cuts 1, 2, 3 and 4 in that order (tree `ba4eda619f96f18243453c7b3192537ac33747ea`).
