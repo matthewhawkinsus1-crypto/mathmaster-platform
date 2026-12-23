@@ -1,0 +1,202 @@
+diff --git a/docs/plans/switch-ledger/notes/data-model-keeps-its-family.md b/docs/plans/switch-ledger/notes/data-model-keeps-its-family.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..0b588e722578770e187b18e706900db7d079e802
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/data-model-keeps-its-family.md
+@@ -0,0 +1,3 @@
++# DATA-MODEL-KEEPS-ITS-FAMILY: why the boxes
++
++Box d (always on, a real change): a data question keeps the model its author named, where the import used to drop it. It runs only when a lesson is imported. No stored question is read or changed by it, no switch is behind it, and every committed lesson compiles as before. A question already stored holds no trace of the dropped name, so no count can find one. Proof: `tests/platform/dataModelKeepsItsFamily.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
+index 1e35829fbd99319d8910c930fa722c0850744ad1..bba34b406b0ae93db92e30b3a2890fb519afd47e 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
+@@ -1,11 +1,14 @@
+ [
++{"key":"0b4b24999e6e4171","at":"+2218","box":"d","what":"DATA-MODEL-KEEPS-ITS-FAMILY: an imported data question keeps the model its author named, the measure of fit and the tolerances; one that cannot be used is refused. Always on, at import only: no stored question changes, and every committed lesson compiles as before. Tests: tests/platform/dataModelKeepsItsFamily.test.mjs."},
+ {"key":"3876c41e92e2e53d","at":"+419,6","box":"d","what":"the import refuses a curve or mode it would lose"},
+ {"key":"3e59d9a8d0febcfd","at":"+1573,27","box":"d","what":"the import refuses a curve or mode it would lose"},
+ {"key":"4fa3b3a3926943de","at":"+1601,12","box":"d","what":"the import refuses a curve or mode it would lose"},
+ {"key":"6eae516b962529ce","at":"+311,27","box":"d","what":"SOLVELITERAL-KEEPS-ITS-KEY: an imported \"solve for a letter\" question keeps its key (acceptedAnswers), its formula and the balance workspace; every answer to one was marked wrong. Always on, at import only: no stored question changes, and no committed lesson has the shape. Tests: tests/platform/literalImportKeepsItsKey.test.mjs."},
+ {"key":"71dc7db0fd506beb","at":"+2394","box":"d","what":"the import refuses a curve or mode it would lose"},
+ {"key":"8b12ff7126f0bdc2","at":"+506","box":"d","what":"the import refuses a curve or mode it would lose"},
++{"key":"9c982296a0e3e583","at":"+20,3","box":"d","what":"DATA-MODEL-KEEPS-ITS-FAMILY: an imported data question keeps the model its author named, the measure of fit and the tolerances; one that cannot be used is refused. Always on, at import only: no stored question changes, and every committed lesson compiles as before. Tests: tests/platform/dataModelKeepsItsFamily.test.mjs."},
+ {"key":"a532e10ad17f8961","at":"+2374","box":"d","what":"the import refuses a curve or mode it would lose"},
++{"key":"b54f28234ffb5b29","at":"+298,41","box":"d","what":"DATA-MODEL-KEEPS-ITS-FAMILY: an imported data question keeps the model its author named, the measure of fit and the tolerances; one that cannot be used is refused. Always on, at import only: no stored question changes, and every committed lesson compiles as before. Tests: tests/platform/dataModelKeepsItsFamily.test.mjs."},
+ {"key":"ecdc8ee4fd9de59a","at":"+1812","box":"d","what":"SOLVELITERAL-KEEPS-ITS-KEY: an imported \"solve for a letter\" question keeps its key (acceptedAnswers), its formula and the balance workspace; every answer to one was marked wrong. Always on, at import only: no stored question changes, and no committed lesson has the shape. Tests: tests/platform/literalImportKeepsItsKey.test.mjs."},
+ {"key":"ed9514f521e6fd60","at":"+407,3","box":"d","what":"IMPORT-KEEPS-EVERY-NUMBER: a line written a(x - h) + k is imported as that line (h was dropped); numbers that do not settle one line are refused. Always on, at import only: no stored lesson changes, and every committed lesson compiles as before. Tests: tests/platform/importKeepsEveryNumber.test.mjs."},
+ {"key":"f0f7b7243b0b4e5d","at":"+411","box":"d","what":"IMPORT-KEEPS-EVERY-NUMBER: a line written a(x - h) + k is imported as that line (h was dropped); numbers that do not settle one line are refused. Always on, at import only: no stored lesson changes, and every committed lesson compiles as before. Tests: tests/platform/importKeepsEveryNumber.test.mjs."},
+diff --git a/src/platform/contract/authoringIntentV5Core.js b/src/platform/contract/authoringIntentV5Core.js
+index 81f4a7a060f4804d028a09c87ffee2906d84d237..a73507188213ba97713be67e582b57a9999b22c6 100644
+--- a/src/platform/contract/authoringIntentV5Core.js
++++ b/src/platform/contract/authoringIntentV5Core.js
+@@ -17,6 +17,9 @@ import {
+ import { normalizeQuestionFamilyReference } from '../../../functions/shared/questionFamilyInstance.mjs';
+ import { hasLocalFamilyTemplate, lostTemplatePlaceholders } from '../../../functions/shared/questionFamilyTemplate.mjs';
+ import { isValidLogBase } from '../../../functions/shared/toolMath/exponentialLog/exponentialLogMath.mjs';
++import { buildCandidateModels } from '../../../functions/shared/toolMath/dataModeling/dataModelingMath.mjs';
++import { dataModelingPoints } from '../../../functions/shared/toolMath/dataModeling/dataModelingPlan.mjs';
++import { linearRegression } from '../../../functions/shared/toolMath/shared/toolMath.mjs';
+ import { asksSingularReasonByDefault } from '../../../functions/shared/toolMath/matrixLab/matrixLabModel.mjs';
+ import { radicalEquationOpensRelationWorkspace } from './radicalEquationIntent.js';
+ import { lessonSupportsPassThroughErrors, validateLessonSupportsV5 } from './lessonSupportsV5.js';
+@@ -292,6 +295,47 @@ const copyCommon = (source, target = {}) => {
+   return target;
+ };
+ 
++/*
++ * DATA-MODEL-KEEPS-ITS-FAMILY. What the author says about how a data question
++ * is marked: the family that is right, the measure of fit, and how close is
++ * close enough. All of it was dropped, so an author's "linear" was marked wrong
++ * whenever a quadratic happened to fit closer. One that cannot be used is
++ * refused by name, never replaced by another family.
++ */
++const DATA_FAMILIES = ['linear', 'quadratic', 'exponential', 'squareRoot'];
++const FIT_MEASURES = ['rmse', 'mae', 'sse'];
++const DATA_MARKING_NUMBERS = [
++  'slopeTolerance', 'interceptTolerance', 'correlationTolerance',
++  'quadraticATolerance', 'quadraticBTolerance', 'quadraticCTolerance',
++  'exponentialATolerance', 'exponentialBaseTolerance',
++  'squareRootATolerance', 'squareRootHTolerance', 'squareRootKTolerance',
++  'slopeStep', 'interceptStep', 'fitChallengeClicks',
++];
++const dataModelMarking = (q, points, index) => {
++  const data = isObject(q.data) ? q.data : {};
++  const written = (key) => q[key] ?? data[key];
++  const refuse = (key, why) => { throw new Error(`V5 question ${index + 1}: \`${key}\` ${why}`); };
++  const out = {};
++  for (const [key, names] of [['expectedModel', DATA_FAMILIES], ['modelMetric', FIT_MEASURES]]) {
++    if (written(key) == null) continue;
++    out[key] = names.find((name) => normalizeToken(name) === normalizeToken(written(key)))
++      || refuse(key, `is "${clean(written(key))}", which the data tool does not know. Write one of: ${names.join(', ')}.`);
++  }
++  for (const key of DATA_MARKING_NUMBERS) {
++    const value = written(key);
++    if (value == null) continue;
++    if (clean(value) === '' || !(Number(value) >= 0)) refuse(key, 'must be a number that is 0 or more.');
++    out[key] = Number(value);
++  }
++  if (out.expectedModel && Array.isArray(points)) {
++    const pairs = dataModelingPoints({ points });
++    if (!buildCandidateModels(pairs, linearRegression(pairs)).some(({ id }) => id === out.expectedModel)) {
++      refuse('expectedModel', `is "${out.expectedModel}", and no such model can be fitted to these points. Change the points or the model.`);
++    }
++  }
++  return out;
++};
++
+ /*
+  * WHAT A REAL-WORLD TOOL'S AXES MEASURE ("Hours studied", "Total cost
+  * (dollars)"): the data and table tools draw them as axis captions and column
+@@ -2171,6 +2215,7 @@ const compileIntent = (q, index, repairs) => {
+       const data = q.data || {};
+       out = copyCommon(q, { type, mode: q.mode || (actions.includes('fitDataModel') ? 'lineFit' : actions.includes('predictFromModel') ? 'prediction' : 'full'), points: q.points || data.points, predictionX: q.predictionX ?? data.predictionX, predictionTolerance: q.predictionTolerance ?? data.predictionTolerance });
+       copyAxisLabels(q, out);
++      Object.assign(out, dataModelMarking(q, out.points, index));
+       // Whether the study supports a causal claim: both graders key the
+       // association question on it, and an import dropped it, so an imported
+       // item could never accept "causation" (TL09). Copied only when authored,
+diff --git a/tests/platform/dataModelKeepsItsFamily.test.mjs b/tests/platform/dataModelKeepsItsFamily.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f8cbaef4e989cd6ec58e50ed941a7da136f6c00f
+--- /dev/null
++++ b/tests/platform/dataModelKeepsItsFamily.test.mjs
+@@ -0,0 +1,98 @@
++/*
++ * DATA-MODEL-KEEPS-ITS-FAMILY: what an author says about how a data question
++ * is marked reaches the grader through the V5 import. `expectedModel: "linear"`
++ * used to be dropped, and whichever family fitted closest was marked right
++ * instead of the author's.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import dataModelingGrader from '../../functions/shared/serverGrading/tools/dataModelingLab.mjs';
++import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import { gradeWorkWithGrader } from '../../functions/shared/serverGrading/toolWorkGrading.mjs';
++import { DATA_MODELING_MODES } from '../../functions/shared/toolMath/dataModeling/dataModelingPlan.mjs';
++import { parseAssignmentBlueprintText, validateAssignmentQuestions } from '../../src/assignmentBlueprint.js';
++
++// Nearly a line, and a parabola always fits at least as closely.
++const POINTS = [[1, 2.1], [2, 3.9], [3, 6.2], [4, 8.3], [5, 9.8], [6, 12.4]];
++const imported = (fields = {}, studentActions = ['analyzeData']) => validateAssignmentQuestions(parseAssignmentBlueprintText(JSON.stringify({
++  schemaVersion: 5,
++  assignment: { title: 'P', courseId: 'algebra2' },
++  sections: [{ role: 'classwork', title: 'C', questions: [{ prompt: 'Which model?', primaryStandard: 'A2.8A', studentActions, mode: 'modelCompare', data: { points: POINTS }, ...fields }] }],
++})).questions)[0];
++
++/** The mark on the device and on the server, which must agree. */
++const marked = (question, work) => {
++  const device = gradeWorkWithGrader({ grader: dataModelingGrader, question, work });
++  const server = gradeServerResponse({ question, response: JSON.parse(JSON.stringify(device.toolResponse)) });
++  assert.deepEqual([server.graded, server.isCorrect], [device.graded, device.isCorrect], 'device and server');
++  assert.equal(device.graded, true);
++  return device.isCorrect;
++};
++
++test('the family the author names is the one marked right, on the device and the server', () => {
++  for (const place of [(fields) => fields, (fields) => ({ data: { points: POINTS, ...fields } })]) {
++    for (const [written, right] of [['linear', 'linear'], ['quadratic', 'quadratic'], ['Linear', 'linear'], ['square root', 'squareRoot']]) {
++      const question = imported(place({ expectedModel: written }));
++      assert.equal(question.expectedModel, right);
++      for (const choice of ['linear', 'quadratic', 'squareRoot']) assert.equal(marked(question, { modelChoice: choice }), choice === right, `${written}: ${choice}`);
++    }
++  }
++  const unsaid = imported();
++  assert.equal('expectedModel' in unsaid, false);
++  assert.equal(marked(unsaid, { modelChoice: 'quadratic' }), true, 'with no family named, the closest fit is still the right one');
++});
++
++test('the named family is the one a prediction is marked by', () => {
++  const work = { predictionX: 12, predictionY: 24.4, predictionType: 'extrapolation' };
++  const line = imported({ mode: undefined, expectedModel: 'linear', data: { points: POINTS, predictionTolerance: 0.3 } }, ['predictFromModel']);
++  assert.equal(marked(line, work), true);
++  assert.equal(marked({ ...line, expectedModel: 'quadratic' }, work), false);
++});
++
++test('the measure of fit the author names decides the closest fit', () => {
++  // Squared error favours the parabola here, plain error the exponential.
++  const data = { points: [[1, 2], [2, 2], [3, 9], [4, 4], [5, 7]] };
++  assert.equal(marked(imported({ data }), { modelChoice: 'quadratic' }), true);
++  const plain = imported({ data, modelMetric: 'MAE' });
++  assert.deepEqual([marked(plain, { modelChoice: 'exponential' }), marked(plain, { modelChoice: 'quadratic' })], [true, false]);
++  assert.throws(() => imported({ modelMetric: 'r2' }), /V5 question 1: `modelMetric` is "r2", which the data tool does not know\. Write one of: rmse, mae, sse\./);
++});
++
++test('every field the grader reads from its question comes through the import', () => {
++  const read = new Set();
++  const values = { points: POINTS, predictionX: 8, causationSupported: true, expectedModel: 'linear', modelMetric: 'mae' };
++  for (const mode of DATA_MODELING_MODES) {
++    const work = Object.fromEntries(['m', 'b', 'a', 'c', 'h', 'k', 'base', 'r', 'predictionX', 'predictionY'].map((key) => [key, '1']));
++    dataModelingGrader.grade(new Proxy({ type: 'dataModelingLab', ...values, mode }, {
++      get: (target, key) => {
++        if (typeof key !== 'string') return target[key];
++        read.add(key);
++        // Every part is close enough, so the grader goes on to read them all.
++        return target[key] ?? (key.endsWith('Tolerance') ? 1e9 : undefined);
++      },
++    }), { ...work, direction: 'positive', strength: 'strong', causation: 'causation', modelChoice: 'linear', predictionType: 'extrapolation' });
++  }
++  // What a question is, and what decides whether it can be graded at all, is
++  // not the author's marking. `startingModel` is where the lab's line starts.
++  const notMarking = ['type', 'toolId', 'mode', 'startingModel', 'generator', 'questionFamily', 'variants', 'secure', 'differentiation'];
++  const marking = [...read].filter((key) => !notMarking.includes(key));
++  assert.ok(marking.length >= 18, marking.join(', '));
++  for (const key of marking) {
++    const value = values[key] ?? 0.25;
++    for (const fields of [{ [key]: value }, { data: { points: POINTS, [key]: value } }]) {
++      assert.deepEqual(imported(fields)[key], value, key);
++    }
++  }
++});
++
++test('a family, a tolerance or points that cannot be used are refused by name', () => {
++  assert.throws(() => imported({ expectedModel: 'parabola' }), /V5 question 1: `expectedModel` is "parabola", which the data tool does not know\. Write one of: linear, quadratic, exponential, squareRoot\./);
++  assert.throws(() => imported({ expectedModel: ' ' }), /`expectedModel` is ""/);
++  for (const value of ['tight', '', -1]) assert.throws(() => imported({ slopeTolerance: value }), /V5 question 1: `slopeTolerance` must be a number that is 0 or more\./);
++  assert.equal(imported({ slopeTolerance: '0.1' }).slopeTolerance, 0.1);
++  // No exponential passes through points that are all below zero. The grader
++  // would have marked the line instead.
++  const below = POINTS.map(([x, y]) => [x, -y]);
++  assert.throws(() => imported({ expectedModel: 'exponential', data: { points: below } }), /`expectedModel` is "exponential", and no such model can be fitted to these points/);
++  assert.equal(imported({ expectedModel: 'exponential' }).expectedModel, 'exponential');
++});

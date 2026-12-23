@@ -1,0 +1,185 @@
+diff --git a/docs/plans/switch-ledger/notes/data-model-is-named.md b/docs/plans/switch-ledger/notes/data-model-is-named.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..d8ef4340014ef3561c75343d01ab9db51fb4d8ab
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/data-model-is-named.md
+@@ -0,0 +1,3 @@
++# DATA-MODEL-IS-NAMED: why the boxes
++
++Box d (always on, a real change): by owner decision Q238, Pre-Flight asks the author of a data question to name the model that is right (`expectedModel`) before it is published. Only authors meet it. Grading is not touched, so assignments already with students are marked as before. It needs DATA-MODEL-KEEPS-ITS-FAMILY first: without that patch the import drops the name the author writes. No committed lesson is stopped. Proof: `tests/platform/dataModelIsNamed.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/platform/preflight/assignmentV5PreflightModel.js.json b/docs/plans/switch-ledger/src/platform/preflight/assignmentV5PreflightModel.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..1e05f84a6c1f8d4c089a3d0e9bdc0261338daa4a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/preflight/assignmentV5PreflightModel.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"16a80a7ee92aa923","at":"+18","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight blocks publishing a data question marked by a model family its author did not name. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
++{"key":"c45876514e33dc6c","at":"+303","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight blocks publishing a data question marked by a model family its author did not name. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
++{"key":"d1bf709d78f68937","at":"+199","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight blocks publishing a data question marked by a model family its author did not name. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/preflight/dataModelNamePreflight.js.json b/docs/plans/switch-ledger/src/platform/preflight/dataModelNamePreflight.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..aefcbafe46b2e6cbf00cd1e1931387f703e42b06
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/preflight/dataModelNamePreflight.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"62afc6a420bd9ce4","at":"+1,45 (added)","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight blocks publishing a data question marked by a model family its author did not name. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."}
++]
+diff --git a/src/platform/preflight/assignmentV5PreflightModel.js b/src/platform/preflight/assignmentV5PreflightModel.js
+index 66d2342a6b1e2e1aff95ff23372035706f56321c..6241659ada2e1ae3b669957ba2d1c48664bc8328 100644
+--- a/src/platform/preflight/assignmentV5PreflightModel.js
++++ b/src/platform/preflight/assignmentV5PreflightModel.js
+@@ -15,6 +15,7 @@ import { auditAssignmentSupportDifferentiation } from './supportDifferentiationP
+ import { auditAssignmentQuestionGeneration } from './questionGenerationPreflight.js';
+ import { auditAssignmentQuestionValues } from './questionValuePreflight.js';
+ import { auditAssignmentProcessMode } from './processModePreflight.js';
++import { auditAssignmentDataModelNames } from './dataModelNamePreflight.js';
+ import { auditAssignmentGraphAccessibility } from './graphAccessibilityPreflight.js';
+ import { auditQuestionFigures } from '../figures/questionFigure.js';
+ import { auditAssignmentSolutionReviews } from './solutionReviewPreflight.js';
+@@ -195,6 +196,7 @@ export const buildAssignmentV5PreflightModel = (input = {}, { titleOverride = nu
+   const processMode = auditAssignmentProcessMode({ ...runtimeSource, sections }, questions);
+   // Graph-reading items a screen reader cannot answer from (warning only).
+   const graphAccessibility = auditAssignmentGraphAccessibility(questions, deliveredOnly);
++  const dataModelNames = auditAssignmentDataModelNames(questions, deliveredOnly);
+   // A drawn figure (a triangle, angles on a line) it cannot draw, or with no
+   // screen-reader description: BLOCKING, unlike a graph's warning, because a
+   // figure is new and has no generated description to fall back on
+@@ -298,6 +300,7 @@ export const buildAssignmentV5PreflightModel = (input = {}, { titleOverride = nu
+     { source: 'questionValue', severity: 'blocking', messages: questionValues.errors },
+     { source: 'processMode', severity: 'blocking', messages: processMode.errors },
+     { source: 'questionFigure', severity: 'blocking', messages: questionFigures.errors },
++    { source: 'dataModelName', severity: 'blocking', messages: dataModelNames.errors },
+     { source: 'persistence', severity: 'warning', messages: persistenceWarnings },
+     { source: 'structural', severity: 'warning', messages: asMessages(structural.warnings) },
+     { source: 'semantic', severity: 'warning', messages: asMessages(semantic.warnings) },
+diff --git a/src/platform/preflight/dataModelNamePreflight.js b/src/platform/preflight/dataModelNamePreflight.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..b025e8b6f7f7cf09ca85503d1b97359daf9c37ce
+--- /dev/null
++++ b/src/platform/preflight/dataModelNamePreflight.js
+@@ -0,0 +1,45 @@
++/*
++ * PRE-FLIGHT: A DATA QUESTION THAT ASKS FOR A MODEL SAYS WHICH ONE IS RIGHT
++ * (DATA-MODEL-IS-NAMED, owner decision Q238).
++ *
++ * "Which model fits best?", and a prediction made from that model, are marked
++ * by `expectedModel`. With none written, the closest fit was right, and that is
++ * nearly always a quadratic: a curve fits at least as closely as a line, so a
++ * student who chose the line of best fit was marked wrong. The author is asked
++ * to name it before the assignment is published.
++ *
++ * Only Pre-Flight asks. Marking is unchanged, so an assignment already with
++ * students is marked as before, and nothing stored is marked again.
++ *
++ * A mode that fits one family (`linearFitPrediction`) has already named it, and
++ * a line fit, a correlation or an association is not marked by a family.
++ */
++import {
++  FORCED_FIT_MODELS,
++  dataModelingRequiredParts,
++  resolveDataModelingMode,
++} from '../../../functions/shared/toolMath/dataModeling/dataModelingPlan.mjs';
++
++const FAMILIES = ['linear', 'quadratic', 'exponential', 'squareRoot'];
++const asArray = (value) => (Array.isArray(value) ? value : []);
++const isDataModeling = (question) => question?.type === 'dataModelingLab' || question?.toolId === 'dataModelingLab';
++
++/** Is this question marked by a model family that nobody named? */
++export const dataModelIsUnnamed = (question) => {
++  if (!isDataModeling(question)) return false;
++  const mode = resolveDataModelingMode(question);
++  if (mode === 'lineFit' || FORCED_FIT_MODELS[mode] || FAMILIES.includes(question.expectedModel)) return false;
++  return dataModelingRequiredParts(mode, question).some((part) => part === 'modelChoice' || part === 'prediction');
++};
++
++export const auditAssignmentDataModelNames = (questions = [], { deliveredOnly = true } = {}) => {
++  const errors = [];
++  asArray(questions).forEach((question, index) => {
++    if (deliveredOnly && question?.teacherExcluded === true) return;
++    if (!dataModelIsUnnamed(question)) return;
++    errors.push(`Question ${index + 1} asks students to use a model for the data, but does not say which model is right. Add \`expectedModel\`: "linear", "quadratic", "exponential" or "squareRoot". Without it, the closest fit is marked right, and that is almost always a quadratic.`);
++  });
++  return { errors };
++};
++
++export default auditAssignmentDataModelNames;
+diff --git a/tests/platform/dataModelIsNamed.test.mjs b/tests/platform/dataModelIsNamed.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..fe631c6d6f93ff30813a03a722dd2e9d7263e88a
+--- /dev/null
++++ b/tests/platform/dataModelIsNamed.test.mjs
+@@ -0,0 +1,71 @@
++/*
++ * DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight will not publish a data
++ * question marked by a model family that its author never named. Only the
++ * author is asked: a question already with students is marked as before.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { execSync } from 'node:child_process';
++import { readFileSync } from 'node:fs';
++import dataModelingGrader from '../../functions/shared/serverGrading/tools/dataModelingLab.mjs';
++import { gradeWorkWithGrader } from '../../functions/shared/serverGrading/toolWorkGrading.mjs';
++import { DATA_MODELING_MODES } from '../../functions/shared/toolMath/dataModeling/dataModelingPlan.mjs';
++import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
++import { auditAssignmentDataModelNames, dataModelIsUnnamed } from '../../src/platform/preflight/dataModelNamePreflight.js';
++import { buildAssignmentV5PreflightModel } from '../../src/platform/preflight/assignmentV5PreflightModel.js';
++
++const POINTS = [[1, 2.1], [2, 3.9], [3, 6.2], [4, 8.3], [5, 9.8], [6, 12.4]];
++const lesson = (fields = {}, studentActions = ['analyzeData']) => ({
++  schemaVersion: 5,
++  assignment: { title: 'P', courseId: 'algebra2' },
++  sections: [{ role: 'classwork', title: 'C', questions: [{ prompt: 'Which model?', primaryStandard: 'A2.8A', studentActions, data: { points: POINTS }, ...fields }] }],
++});
++const preflight = (...args) => buildAssignmentV5PreflightModel(parseAssignmentBlueprintText(JSON.stringify(lesson(...args))).assignmentV5 || lesson(...args));
++const asks = (model) => model.errors.filter((message) => /expectedModel/.test(message));
++
++test('Pre-Flight blocks publishing until the model is named, says so in plain words, and is then satisfied', () => {
++  for (const [fields, actions] of [[{}, ['analyzeData']], [{ mode: 'modelCompare' }, ['analyzeData']], [{ predictionX: 8 }, ['predictFromModel']]]) {
++    const asked = preflight(fields, actions);
++    assert.equal(asked.isValid, false);
++    assert.deepEqual(asks(asked), ['Question 1 asks students to use a model for the data, but does not say which model is right. Add `expectedModel`: "linear", "quadratic", "exponential" or "squareRoot". Without it, the closest fit is marked right, and that is almost always a quadratic.']);
++    // The teacher is taken to the question itself.
++    assert.equal(asked.diagnostics.find((entry) => /expectedModel/.test(entry.message)).questionIndex, 0);
++    assert.deepEqual(asks(preflight({ ...fields, expectedModel: 'linear' }, actions)), [], 'named, and kept by the import');
++  }
++});
++
++test('exactly the modes marked by an unnamed family are asked', () => {
++  const asked = DATA_MODELING_MODES.filter((mode) => dataModelIsUnnamed({ type: 'dataModelingLab', mode, points: POINTS, predictionX: 8 }));
++  assert.deepEqual(asked, ['full', 'prediction', 'modelCompare']);
++  // Checked against the grader: only there does the named family change a mark.
++  const work = { slope: 2, intercept: 0, a: 1, b: 1, c: 1, base: 2, h: 0, k: 0, r: 0.9, direction: 'positive', strength: 'strong', causation: 'association', modelChoice: 'linear', predictionX: 12, predictionY: 24.4, predictionType: 'extrapolation' };
++  const marks = (mode, expectedModel) => JSON.stringify(gradeWorkWithGrader({ grader: dataModelingGrader, question: { type: 'dataModelingLab', mode, points: POINTS, predictionX: 8, predictionTolerance: 0.3, expectedModel }, work }).parts);
++  DATA_MODELING_MODES.forEach((mode) => assert.equal(marks(mode, 'linear') !== marks(mode, 'quadratic'), asked.includes(mode), mode));
++});
++
++test('a named, excluded or other question is not asked about, and a name the lab does not know is no name', () => {
++  const question = { type: 'dataModelingLab', points: POINTS };
++  assert.equal(dataModelIsUnnamed({ toolId: 'dataModelingLab', points: POINTS }), true, 'a workspace that holds the lab');
++  assert.equal(dataModelIsUnnamed({ ...question, expectedModel: 'cubic' }), true);
++  for (const expectedModel of ['linear', 'quadratic', 'exponential', 'squareRoot']) assert.equal(dataModelIsUnnamed({ ...question, expectedModel }), false);
++  assert.equal(dataModelIsUnnamed({ type: 'multiAnswer' }), false);
++  assert.deepEqual(auditAssignmentDataModelNames([{ ...question, teacherExcluded: true }]).errors, []);
++  assert.equal(auditAssignmentDataModelNames([{ ...question, teacherExcluded: true }], { deliveredOnly: false }).errors.length, 1);
++});
++
++test('a question already with students, with no model named, is marked as before', () => {
++  const grade = (modelChoice) => gradeWorkWithGrader({ grader: dataModelingGrader, question: { type: 'dataModelingLab', mode: 'modelCompare', points: POINTS }, work: { modelChoice } });
++  assert.deepEqual([grade('quadratic').isCorrect, grade('linear').isCorrect], [true, false]);
++});
++
++test('no committed lesson is stopped', () => {
++  let questions = 0;
++  for (const file of execSync('git ls-files "teacher-import-jsons/*.json" "docs/assignments/*.json"', { cwd: new URL('../..', import.meta.url) }).toString().trim().split('\n')) {
++    const source = readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++    if (!Array.isArray(JSON.parse(source).sections)) continue;
++    const compiled = parseAssignmentBlueprintText(source).questions;
++    questions += compiled.length;
++    assert.deepEqual(auditAssignmentDataModelNames(compiled).errors, [], file);
++  }
++  assert.ok(questions > 500, `${questions} questions`);
++});

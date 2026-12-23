@@ -1,0 +1,507 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/complexPlaneLab.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/complexPlaneLab.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..3bdddbfe4a1d5c5f16472f6350e99b5fe5304c83
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/complexPlaneLab.mjs.json
+@@ -0,0 +1,7 @@
++[
++{"key":"005ba633e478142e","at":"+13","box":"d","what":"EXACT-FORM-IS-RIGHT: a fraction or a root equal to the key is marked right in the complex plane lab and the exponential and logarithm bridge; it was marked wrong. Always on, for new work only: no stored mark changes. A decimal keeps its tolerance. Tests: tests/tools/exactFormIsRight.test.mjs."},
++{"key":"177de4f8b8cad374","at":"+139,0","box":"d","what":"EXACT-FORM-IS-RIGHT: a fraction or a root equal to the key is marked right in the complex plane lab and the exponential and logarithm bridge; it was marked wrong. Always on, for new work only: no stored mark changes. A decimal keeps its tolerance. Tests: tests/tools/exactFormIsRight.test.mjs."},
++{"key":"4ab205d228d0f454","at":"+32,4","box":"d","what":"EXACT-FORM-IS-RIGHT: a fraction or a root equal to the key is marked right in the complex plane lab and the exponential and logarithm bridge; it was marked wrong. Always on, for new work only: no stored mark changes. A decimal keeps its tolerance. Tests: tests/tools/exactFormIsRight.test.mjs."},
++{"key":"542bc9b380b597ed","at":"+141,2","box":"d","what":"EXACT-FORM-IS-RIGHT: a fraction or a root equal to the key is marked right in the complex plane lab and the exponential and logarithm bridge; it was marked wrong. Always on, for new work only: no stored mark changes. A decimal keeps its tolerance. Tests: tests/tools/exactFormIsRight.test.mjs."},
++{"key":"deb53bbe8b0532d6","at":"+25,0","box":"d","what":"EXACT-FORM-IS-RIGHT: a fraction or a root equal to the key is marked right in the complex plane lab and the exponential and logarithm bridge; it was marked wrong. Always on, for new work only: no stored mark changes. A decimal keeps its tolerance. Tests: tests/tools/exactFormIsRight.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/exponentialLogBridge.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/exponentialLogBridge.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a367a120e3debbe338b019223cf2a19d987a653a
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/exponentialLogBridge.mjs.json
+@@ -0,0 +1,6 @@
++[
++{"key":"0bc8591ad2be66c2","at":"+48","box":"d","what":"EXACT-FORM-IS-RIGHT: a fraction or a root equal to the key is marked right in the complex plane lab and the exponential and logarithm bridge; it was marked wrong. Always on, for new work only: no stored mark changes. A decimal keeps its tolerance. Tests: tests/tools/exactFormIsRight.test.mjs."},
++{"key":"474fc6001736dd25","at":"+11,4","box":"d","what":"EXACT-FORM-IS-RIGHT: a fraction or a root equal to the key is marked right in the complex plane lab and the exponential and logarithm bridge; it was marked wrong. Always on, for new work only: no stored mark changes. A decimal keeps its tolerance. Tests: tests/tools/exactFormIsRight.test.mjs."},
++{"key":"ade6a0246d2f7828","at":"+42,2","box":"d","what":"EXACT-FORM-IS-RIGHT: a fraction or a root equal to the key is marked right in the complex plane lab and the exponential and logarithm bridge; it was marked wrong. Always on, for new work only: no stored mark changes. A decimal keeps its tolerance. Tests: tests/tools/exactFormIsRight.test.mjs."},
++{"key":"ddb6712c909c1924","at":"+22","box":"d","what":"EXACT-FORM-IS-RIGHT: a fraction or a root equal to the key is marked right in the complex plane lab and the exponential and logarithm bridge; it was marked wrong. Always on, for new work only: no stored mark changes. A decimal keeps its tolerance. Tests: tests/tools/exactFormIsRight.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/shared/exactEntry.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/shared/exactEntry.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..59b8dff59586f1eba8347abd11ea91114cd75732
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/shared/exactEntry.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"6f35cd9ae6054952","at":"+1,53 (added)","box":"d","what":"EXACT-FORM-IS-RIGHT: a fraction or a root equal to the key is marked right in the complex plane lab and the exponential and logarithm bridge; it was marked wrong. Always on, for new work only: no stored mark changes. A decimal keeps its tolerance. Tests: tests/tools/exactFormIsRight.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/notes/exact-form-is-right.md b/docs/plans/switch-ledger/notes/exact-form-is-right.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..e2bfcfc0ed0cd3573dff3206afb925e1382db6d4
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/exact-form-is-right.md
+@@ -0,0 +1,5 @@
++# EXACT-FORM-IS-RIGHT: why the boxes
++
++Box d (always on, a real change): two shared graders mark a right answer right where they marked it wrong. It is not behind a switch because the old mark is an error, and it can only turn a wrong mark into a right one, for an answer equal to the key. No stored work is marked again. No committed lesson and no bank item uses either tool. Proof: `tests/tools/exactFormIsRight.test.mjs`.
++
++By owner decision Q243 every mode of both tools tells the student: "Write a decimal, a fraction or a square root."
+diff --git a/docs/plans/switch-ledger/src/tools/complexPlane/ComplexPlaneLab.jsx.json b/docs/plans/switch-ledger/src/tools/complexPlane/ComplexPlaneLab.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..cf8451a1318c0b3f1c27eea8120c090ea40bb486
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/complexPlane/ComplexPlaneLab.jsx.json
+@@ -0,0 +1,9 @@
++[
++{"key":"0aaa42619534e2df","at":"+120","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
++{"key":"0aaa42619534e2df#2","at":"+153","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
++{"key":"0aaa42619534e2df#3","at":"+185","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
++{"key":"0aaa42619534e2df#4","at":"+216","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
++{"key":"0aaa42619534e2df#5","at":"+250","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
++{"key":"0aaa42619534e2df#6","at":"+282","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
++{"key":"6dfe91b43200f47b","at":"+8","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/exponentialLog/ExponentialLogBridge.jsx.json b/docs/plans/switch-ledger/src/tools/exponentialLog/ExponentialLogBridge.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..584996a00565cecdc9c7b22604663146ecc1e3a2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/exponentialLog/ExponentialLogBridge.jsx.json
+@@ -0,0 +1,8 @@
++[
++{"key":"91a92f3cb34de2fe","at":"+9","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
++{"key":"ce8f35164acb120e","at":"+93","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
++{"key":"ce8f35164acb120e#2","at":"+129","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
++{"key":"ce8f35164acb120e#3","at":"+165","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
++{"key":"ce8f35164acb120e#4","at":"+196","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
++{"key":"ce8f35164acb120e#5","at":"+228","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/shared/NumberFormsLine.jsx.json b/docs/plans/switch-ledger/src/tools/shared/NumberFormsLine.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..42aba695b2b444077ce0512f1efca5b199ca5aba
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/shared/NumberFormsLine.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c22f281ac7f42193","at":"+1,13 (added)","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."}
++]
+diff --git a/functions/shared/serverGrading/tools/complexPlaneLab.mjs b/functions/shared/serverGrading/tools/complexPlaneLab.mjs
+index 5924609d4e04ca12b47d6f3cdf97eb977297d516..117909049b7051587bec2234e291658a8ef9592f 100644
+--- a/functions/shared/serverGrading/tools/complexPlaneLab.mjs
++++ b/functions/shared/serverGrading/tools/complexPlaneLab.mjs
+@@ -10,6 +10,7 @@
+ import declaration from '../declarations/complexPlaneLab.mjs';
+ import { bindToolGrader } from '../toolGraderDefinition.mjs';
+ import { gradedResult, ungradedResult } from '../gradingResult.mjs';
++import { exactEntryEquals } from '../../toolMath/shared/exactEntry.mjs';
+ import { nearlyEqual } from '../../toolMath/shared/toolMath.mjs';
+ import {
+   complexAdd,
+@@ -22,15 +23,15 @@ import {
+   normalizedQuarterTurns,
+   quadraticRootsComplex,
+   rotateByPowerOfI,
+-  sameComplexSet,
+   toComplex,
+ } from '../../toolMath/complexPlane/complexMath.mjs';
+ 
+ const entry = (value) => (value === null || value === undefined ? '' : String(value));
+ const filled = (value) => entry(value).trim() !== '';
+-// The lab's own rule: a blank box never matches, and the number is read with
+-// Number(), so "1/2" is not accepted where the lab would not accept it.
+-const matchesNumber = (answer, expected, tolerance = 0.01) => filled(answer) && nearlyEqual(entry(answer), expected, tolerance);
++// A blank box never matches. A decimal is read with Number(), within the
++// tolerance; a fraction or a root is right when it equals the key.
++const matchesNumber = (answer, expected, tolerance = 0.01) => filled(answer)
++  && (nearlyEqual(entry(answer), expected, tolerance) || exactEntryEquals(answer, expected));
+ 
+ const part = (id, label, answer, isCorrect) => ({ id, label, isComplete: filled(answer), isCorrect, response: entry(answer) });
+ 
+@@ -135,9 +136,9 @@ const quadraticRoots = (question, work) => {
+   const roots = quadraticRootsComplex(quadratic);
+   const values = [work.r1Re, work.r1Im, work.r2Re, work.r2Im];
+   const complete = values.every(filled);
+-  const actual = [{ re: Number(entry(work.r1Re)), im: Number(entry(work.r1Im)) }, { re: Number(entry(work.r2Re)), im: Number(entry(work.r2Im)) }];
+   // Root order does not matter, and the pair is marked as one answer.
+-  const correct = complete && sameComplexSet(actual, roots, 0.01);
++  const correct = complete && [roots, [...roots].reverse()].some(([first, second]) => [first.re, first.im, second.re, second.im]
++    .every((expected, index) => matchesNumber(values[index], expected)));
+   return gradedResult({
+     isComplete: complete,
+     parts: [{
+diff --git a/functions/shared/serverGrading/tools/exponentialLogBridge.mjs b/functions/shared/serverGrading/tools/exponentialLogBridge.mjs
+index 9393d9012081e1072312ced543e3987b90904c47..01902a79d09b0c098b0ada05c97a24779fef8457 100644
+--- a/functions/shared/serverGrading/tools/exponentialLogBridge.mjs
++++ b/functions/shared/serverGrading/tools/exponentialLogBridge.mjs
+@@ -8,10 +8,10 @@
+  * 2^(2x − 1) = 16; solveLogarithmic log₃(2x + 1) = 2 — base 3, not 2;
+  * inverse and composition on f(x) = 2^x with x = 2 and x = 1, and y = f(x + 1)
+  * unless `y` or `inverseSeedX` is authored), the same exponential/log
+- * mathematics (exponentialLogMath.mjs), the same number reading (Number(), so
+- * "1/2" and the U+2212 minus are NOT read, exactly as the bridge never read
+- * them), the same 0.01 tolerance, and the same score — the share of checks
+- * that are right.
++ * mathematics (exponentialLogMath.mjs), the same 0.01 tolerance on a decimal,
++ * and the same score — the share of checks that are right. A decimal is read
++ * with Number(); a fraction or a root is right when it equals the key
++ * (toolMath/shared/exactEntry.mjs). The bridge used to mark both wrong.
+  *
+  * Completeness: every typed box is non-blank, and the inverse view's domain
+  * <select> has left its "Choose…" placeholder.
+@@ -19,6 +19,7 @@
+ import declaration from '../declarations/exponentialLogBridge.mjs';
+ import { bindToolGrader } from '../toolGraderDefinition.mjs';
+ import { gradedResult, ungradedResult } from '../gradingResult.mjs';
++import { exactEntryEquals } from '../../toolMath/shared/exactEntry.mjs';
+ import { nearlyEqual } from '../../toolMath/shared/toolMath.mjs';
+ import {
+   composeForwardAfterInverse,
+@@ -38,13 +39,13 @@ const TOLERANCE = 0.01;
+ const entry = (value) => (typeof value === 'string' || typeof value === 'number' ? String(value) : '');
+ const filled = (value) => entry(value).trim() !== '';
+ 
+-// The bridge's own rule: a blank box never matches, and the number is read
+-// with Number() inside nearlyEqual.
++// A blank box never matches. A decimal is read with Number() inside
++// nearlyEqual, an exact form by exactEntryEquals.
+ const numberPart = (id, label, value, expected) => ({
+   id,
+   label,
+   isComplete: filled(value),
+-  isCorrect: filled(value) && nearlyEqual(entry(value), expected, TOLERANCE),
++  isCorrect: filled(value) && (nearlyEqual(entry(value), expected, TOLERANCE) || exactEntryEquals(value, expected)),
+   response: entry(value),
+ });
+ 
+diff --git a/functions/shared/toolMath/shared/exactEntry.mjs b/functions/shared/toolMath/shared/exactEntry.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..c5b3baf88e6c43d0a74613fe311e7e784aa68c2e
+--- /dev/null
++++ b/functions/shared/toolMath/shared/exactEntry.mjs
+@@ -0,0 +1,53 @@
++/*
++ * A NUMBER BOX TAKES THE EXACT ANSWER TOO (EXACT-FORM-IS-RIGHT).
++ *
++ * 3^x = 1/9 has x = -2, but 8^x = 4 has x = 2/3, and |1 + 2i| is √5. A box that
++ * read decimals alone marked `2/3` and `√5` wrong and 0.667 right.
++ *
++ * An exact form is right only when it IS the key, not when it is near it: a
++ * fraction or a mixed number, or, when the key is irrational, a form with a
++ * square root over plain numbers. What the student was asked to work out is
++ * not an answer to it: `2^3` for 8, `√25` for 5, and `√(4+1)` for √5 are not
++ * read. Decimals are not read here either; they keep their own tolerance.
++ */
++import { normalizeAnswer } from '../../answerEquivalence.mjs';
++import { exactConstantValue } from '../../exactConstantValue.mjs';
++import { parseNumericAnswer } from './toolMath.mjs';
++
++// Room for the arithmetic of the key and the entry, and for nothing else.
++const SAME = 1e-9;
++const same = (value, key) => Math.abs(value - key) <= SAME * Math.max(1, Math.abs(key));
++
++// Two numbers with only a space between them are a mixed number or nothing:
++// the reader of roots takes the space out, and `1 5/4` would be 15/4.
++const NUMBERS_APART = /\d\s+\d/;
++const WHOLE_FRACTION = /^[+-]?\d+\s*\/\s*[+-]?\d+$/;
++// `\frac{3}{4}`, and `1\frac{1}{4}`, are 3/4 and 1 1/4.
++const LATEX_FRACTION = /^([+-]?)(\d+)?\s*\\[dt]?frac\s*\{(\d+)\}\s*\{(\d+)\}$/;
++const PLAIN_RADICAND = /^(?:\d+|\\frac\{\d+\}\{\d+\})$/;
++
++// Every fraction a key of these tools can be, to a denominator no student types past.
++const LARGEST_DENOMINATOR = 1000;
++const isFraction = (key) => {
++  for (let denominator = 1; denominator <= LARGEST_DENOMINATOR; denominator += 1) {
++    if (same(Math.round(key * denominator) / denominator, key)) return true;
++  }
++  return false;
++};
++
++/** Is this typed text an exact form equal to the key? */
++export const exactEntryEquals = (entry, expected) => {
++  const key = Number(expected);
++  if (typeof entry !== 'string' || !Number.isFinite(key)) return false;
++  const typed = entry.trim().replace(/−/g, '-').toLowerCase()
++    .replace(LATEX_FRACTION, (match, sign, whole, top, bottom) => `${sign}${whole ? `${whole} ` : ''}${top}/${bottom}`);
++  if (WHOLE_FRACTION.test(typed) || NUMBERS_APART.test(typed)) {
++    const value = parseNumericAnswer(typed);
++    return value !== null && same(value, key);
++  }
++  const text = normalizeAnswer(typed);
++  const radicands = [...text.matchAll(/\\sqrt\{((?:[^{}]|\{[^{}]*\})*)\}/g)].map((match) => match[1]);
++  if (text.includes('^') || !radicands.every((radicand) => PLAIN_RADICAND.test(radicand))) return false;
++  const read = exactConstantValue(text);
++  return Boolean(read?.radical) && same(read.value, key) && !isFraction(key);
++};
+diff --git a/src/tools/complexPlane/ComplexPlaneLab.jsx b/src/tools/complexPlane/ComplexPlaneLab.jsx
+index ccad3a01a74a14ac01e13c40a6f99da6c1c15651..4430b7f8360f9a00e55dc3ab65843496e4218523 100644
+--- a/src/tools/complexPlane/ComplexPlaneLab.jsx
++++ b/src/tools/complexPlane/ComplexPlaneLab.jsx
+@@ -5,6 +5,7 @@ import CoordinatePlane from '../shared/CoordinatePlane';
+ import { round } from '../shared/toolMath';
+ import useToolSubmission from '../shared/useToolSubmission';
+ import { useRevealAnswers, SubmitText } from '../shared/ToolRuntimeContext';
++import NumberFormsLine from '../shared/NumberFormsLine.jsx';
+ import { gradeToolCheck } from '../shared/sharedToolGrading.js';
+ import useReportToolWork from '../shared/useReportToolWork.js';
+ import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
+@@ -116,6 +117,7 @@ function Features({ questionData, feedback, submit, onAction }) {
+       <Panel title="Analyze z">
+         <p><strong>z = {formatComplex(z)}</strong></p>
+         <p style={{ color: 'var(--mm-text-muted)' }}>Its direction angle is approximately {Number.isFinite(angle) ? `${round(angle, 1)}°` : 'undefined at the origin'}. The conjugate reflects z across the real axis.</p>
++        <NumberFormsLine />
+         <label>|z|<input value={magnitudeAnswer} onChange={(event) => setMagnitudeAnswer(event.target.value)} style={inputStyle} /></label>
+         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 10 }}><label>Re(z̄)<input value={conjugateRe} onChange={(event) => setConjugateRe(event.target.value)} style={inputStyle} /></label><label>Im(z̄)<input value={conjugateIm} onChange={(event) => setConjugateIm(event.target.value)} style={inputStyle} /></label></div>
+         <button data-mm-enter-action="submit" type="button" onClick={check} style={actionStyle}><SubmitText>Check features</SubmitText></button>
+@@ -148,6 +150,7 @@ function Operations({ questionData, feedback, submit, onAction }) {
+       <Panel title="Compute the result">
+         <p style={{ fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>({formatComplex(z)}) {symbol} ({formatComplex(w)})</p>
+         {operation === 'multiply' ? <p style={{ color: 'var(--mm-text-muted)' }}>Use i² = −1 when combining the cross-products.</p> : null}
++        <NumberFormsLine />
+         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}><label>Real part<input value={real} onChange={(event) => setReal(event.target.value)} style={inputStyle} /></label><label>Imaginary part<input value={imaginary} onChange={(event) => setImaginary(event.target.value)} style={inputStyle} /></label></div>
+         <button data-mm-enter-action="submit" type="button" onClick={check} style={actionStyle}><SubmitText>Check operation</SubmitText></button>
+         {feedback ? <div style={{ marginTop: 12 }}><ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? `Result: ${formatComplex(expected)}.` : 'Keep real terms and imaginary terms organized; replace i² with −1.'}</ResultPill></div> : null}
+@@ -179,6 +182,7 @@ function Division({ questionData, feedback, submit, onAction }) {
+       <Panel title="Rationalize and divide">
+         <p style={{ fontSize: 'calc(19 * var(--mm-px))', fontWeight: 900 }}>({formatComplex(z)}) ÷ ({formatComplex(w)})</p>
+         <p style={{ color: 'var(--mm-text-muted)' }}>Multiply numerator and denominator by the denominator’s conjugate. Then w·w̄ = |w|² is real.</p>
++        <NumberFormsLine />
+         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}><label>Re(w̄)<input value={conjugateRe} onChange={(event) => setConjugateRe(event.target.value)} style={inputStyle} /></label><label>Im(w̄)<input value={conjugateIm} onChange={(event) => setConjugateIm(event.target.value)} style={inputStyle} /></label><label>Quotient real part<input value={real} onChange={(event) => setReal(event.target.value)} style={inputStyle} /></label><label>Quotient imaginary part<input value={imaginary} onChange={(event) => setImaginary(event.target.value)} style={inputStyle} /></label></div>
+         <button data-mm-enter-action="submit" type="button" onClick={check} style={actionStyle}><SubmitText>Check division</SubmitText></button>
+         {feedback ? <div style={{ marginTop: 12 }}><ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? `The quotient is ${formatComplex(quotient)}.` : 'First conjugate the divisor correctly, then divide both real and imaginary numerator parts by |w|².'}</ResultPill></div> : null}
+@@ -209,6 +213,7 @@ function Powers({ questionData, feedback, submit, onAction }) {
+       <Panel title={`Compute z^${exponent}`}>
+         <p style={{ fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>z = {formatComplex(z)}</p>
+         <p style={{ color: 'var(--mm-text-muted)' }}>For integer powers, multiply complex factors carefully. Magnitudes multiply too: |zⁿ| = |z|ⁿ.</p>
++        <NumberFormsLine />
+         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}><label>Real part<input value={real} onChange={(event) => setReal(event.target.value)} style={inputStyle} /></label><label>Imaginary part<input value={imaginary} onChange={(event) => setImaginary(event.target.value)} style={inputStyle} /></label></div>
+         <label style={{ display: 'block', marginTop: 10 }}>|z<sup>{exponent}</sup>|<input value={magnitude} onChange={(event) => setMagnitude(event.target.value)} style={inputStyle} /></label>
+         <button data-mm-enter-action="submit" type="button" onClick={check} style={actionStyle}><SubmitText>Check power</SubmitText></button>
+@@ -242,6 +247,7 @@ function Rotation({ questionData, feedback, submit, onAction }) {
+         {/* The rule the item measures ("powers of i cycle every four turns") is not
+             written on the work: the task card's steps carry the method, and are
+             withheld where the method is (R-10; owner decision 2026-12-03). */}
++        <NumberFormsLine />
+         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}><label>Result real part<input value={real} onChange={(event) => setReal(event.target.value)} style={inputStyle} /></label><label>Result imaginary part<input value={imaginary} onChange={(event) => setImaginary(event.target.value)} style={inputStyle} /></label></div>
+         <label style={{ display: 'block', marginTop: 10 }}>Net rotation<select value={rotation} onChange={(event) => setRotation(event.target.value)} style={inputStyle}><option value="">Choose…</option><option value="0">No net rotation</option><option value="1">90° counterclockwise</option><option value="2">180°</option><option value="3">90° clockwise</option></select></label>
+         <button data-mm-enter-action="submit" type="button" onClick={check} style={actionStyle}><SubmitText>Check rotation</SubmitText></button>
+@@ -273,6 +279,7 @@ function QuadraticRoots({ questionData, feedback, submit, onAction }) {
+         <p style={{ fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>{quadratic.a}x² {quadratic.b >= 0 ? '+' : '−'} {Math.abs(quadratic.b)}x {quadratic.c >= 0 ? '+' : '−'} {Math.abs(quadratic.c)} = 0</p>
+         <p><strong>Discriminant:</strong> {discriminant}</p>
+         <p style={{ color: 'var(--mm-text-muted)' }}>Enter both roots as a + bi. Their order does not matter.</p>
++        <NumberFormsLine />
+         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}><label>Root 1 real<input value={r1Re} onChange={(event) => setR1Re(event.target.value)} style={inputStyle} /></label><label>Root 1 imaginary<input value={r1Im} onChange={(event) => setR1Im(event.target.value)} style={inputStyle} /></label><label>Root 2 real<input value={r2Re} onChange={(event) => setR2Re(event.target.value)} style={inputStyle} /></label><label>Root 2 imaginary<input value={r2Im} onChange={(event) => setR2Im(event.target.value)} style={inputStyle} /></label></div>
+         <button data-mm-enter-action="submit" type="button" onClick={check} style={actionStyle}><SubmitText>Check both roots</SubmitText></button>
+         {feedback ? <div style={{ marginTop: 12 }}><ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? 'Both quadratic roots are correct.' : 'Use √(−d) = i√d and keep the ± pair; root order does not matter.'}</ResultPill></div> : null}
+diff --git a/src/tools/exponentialLog/ExponentialLogBridge.jsx b/src/tools/exponentialLog/ExponentialLogBridge.jsx
+index 53f17dbdba6cee361b8ae80c0e2d951e75b93015..27a8b95a96b01d59f4fea497664e925b101cdb9f 100644
+--- a/src/tools/exponentialLog/ExponentialLogBridge.jsx
++++ b/src/tools/exponentialLog/ExponentialLogBridge.jsx
+@@ -6,6 +6,7 @@ import { round } from '../shared/toolMath';
+ import useToolSubmission from '../shared/useToolSubmission';
+ import useReportToolWork from '../shared/useReportToolWork.js';
+ import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
++import NumberFormsLine from '../shared/NumberFormsLine.jsx';
+ import { gradeToolCheck } from '../shared/sharedToolGrading.js';
+ import exponentialLogGrader from '../../../functions/shared/serverGrading/tools/exponentialLogBridge.mjs';
+ import {
+@@ -89,6 +90,7 @@ function EquivalentForms({ questionData, feedback, submit, onAction }) {
+       <Panel title="One relationship, two statements">
+         <p style={{ fontSize: 'calc(21 * var(--mm-px))', fontWeight: 900 }}>{values.base}<sup>{values.exponent}</sup> = {displayNumber(values.value)}</p>
+         <p style={{ color: 'var(--mm-text-muted)' }}>A logarithm answers the inverse question: “what exponent on this base produces the value?”</p>
++        <NumberFormsLine />
+         <label>log<sub>{values.base}</sub>({displayNumber(values.value)}) =<input value={logAnswer} onChange={(event) => setLogAnswer(event.target.value)} style={inputStyle} /></label>
+         <label style={{ display: 'block', marginTop: 10 }}>{values.base}<sup>{values.exponent}</sup> =<input value={expAnswer} onChange={(event) => setExpAnswer(event.target.value)} style={inputStyle} /></label>
+         <button data-mm-enter-action="submit" type="button" onClick={check} style={actionStyle}><SubmitText>Check inverse forms</SubmitText></button>
+@@ -124,6 +126,7 @@ function SolveExponential({ questionData, feedback, submit, onAction }) {
+         <p style={{ color: 'var(--mm-text-muted)' }}>The logarithm converts the exponential statement into an equation for the exponent.</p>
+       </Panel>
+       <Panel title="Solve and verify">
++        <NumberFormsLine />
+         <label>Exponent value log<sub>{equation.base}</sub>({equation.rhs})<input value={exponentAnswer} onChange={(event) => setExponentAnswer(event.target.value)} style={inputStyle} /></label>
+         <label style={{ display: 'block', marginTop: 10 }}>x<input value={xAnswer} onChange={(event) => setXAnswer(event.target.value)} style={inputStyle} /></label>
+         <button data-mm-enter-action="submit" type="button" onClick={check} style={actionStyle}><SubmitText>Check exponential solution</SubmitText></button>
+@@ -159,6 +162,7 @@ function SolveLogarithmic({ questionData, feedback, submit, onAction }) {
+         <p style={{ color: 'var(--mm-text-muted)' }}>The logarithm’s argument must stay positive. The exponential rewrite makes that required value explicit.</p>
+       </Panel>
+       <Panel title="Solve and check the domain">
++        <NumberFormsLine />
+         <label>Required argument value {equation.base}<sup>{equation.result}</sup><input value={argumentAnswer} onChange={(event) => setArgumentAnswer(event.target.value)} style={inputStyle} /></label>
+         <label style={{ display: 'block', marginTop: 10 }}>x<input value={xAnswer} onChange={(event) => setXAnswer(event.target.value)} style={inputStyle} /></label>
+         <button data-mm-enter-action="submit" type="button" onClick={check} style={actionStyle}><SubmitText>Check logarithmic solution</SubmitText></button>
+@@ -189,6 +193,7 @@ function InverseMode({ questionData, feedback, submit, onAction }) {
+       <InversePairGraph spec={spec} sampleX={sampleX} />
+       <Panel title="Read the inverse structure">
+         <p><strong>f({sampleX}) = {displayNumber(pair.exponential[1])}</strong>, so f⁻¹({displayNumber(pair.exponential[1])}) should return the original input.</p>
++        <NumberFormsLine />
+         <label>f⁻¹({displayNumber(pair.exponential[1])})<input value={inverseAnswer} onChange={(event) => setInverseAnswer(event.target.value)} style={inputStyle} /></label>
+         <label style={{ display: 'block', marginTop: 10 }}>Inverse vertical asymptote x =<input value={asymptote} onChange={(event) => setAsymptote(event.target.value)} style={inputStyle} /></label>
+         <label style={{ display: 'block', marginTop: 10 }}>Inverse domain relative to x = {features.logarithmDomainBoundary}<select value={domainSide} onChange={(event) => setDomainSide(event.target.value)} style={inputStyle}><option value="">Choose…</option><option value="greater">x &gt; {features.logarithmDomainBoundary}</option><option value="less">x &lt; {features.logarithmDomainBoundary}</option></select></label>
+@@ -220,6 +225,7 @@ function CompositionMode({ questionData, feedback, submit, onAction }) {
+       <InversePairGraph spec={spec} sampleX={x} />
+       <Panel title="Test both compositions">
+         <p><strong>f({x}) = {displayNumber(forwardAtX)}</strong></p>
++        <NumberFormsLine />
+         <label>f⁻¹(f({x})) =<input value={inverseAfterForward} onChange={(event) => setInverseAfterForward(event.target.value)} style={inputStyle} /></label>
+         <p style={{ marginTop: 16 }}><strong>Use inverse-domain input y = {displayNumber(y)}</strong></p>
+         <label>f(f⁻¹({displayNumber(y)})) =<input value={forwardAfterInverse} onChange={(event) => setForwardAfterInverse(event.target.value)} style={inputStyle} /></label>
+diff --git a/src/tools/shared/NumberFormsLine.jsx b/src/tools/shared/NumberFormsLine.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..fc52cd0e1582de012a953863402c637fdc594c30
+--- /dev/null
++++ b/src/tools/shared/NumberFormsLine.jsx
+@@ -0,0 +1,13 @@
++import React from 'react';
++
++/*
++ * The forms the number boxes below it take, in the owner's words (Q243). The
++ * grader behind them reads exactly these: toolMath/shared/exactEntry.mjs.
++ */
++export default function NumberFormsLine() {
++  return (
++    <p data-number-forms="" style={{ margin: '0 0 10px', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.4, fontWeight: 600, color: 'var(--mm-text-muted)' }}>
++      Write a decimal, a fraction or a square root.
++    </p>
++  );
++}
+diff --git a/tests/tools/exactFormIsRight.test.mjs b/tests/tools/exactFormIsRight.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..23032188a6185ddce0f244a1c920a5c1dbac59eb
+--- /dev/null
++++ b/tests/tools/exactFormIsRight.test.mjs
+@@ -0,0 +1,118 @@
++/*
++ * EXACT-FORM-IS-RIGHT: a fraction or a root equal to the key is marked right
++ * in the complex plane lab and the exponential and logarithm bridge, on the
++ * device and the server. Only decimals used to be read, so `2/3` was wrong and
++ * 0.667 right. Nothing near the key, and no unfinished work, becomes right.
++ */
++import test, { after } from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { createServer } from 'vite';
++import { render, text, withBrowser } from '../platform/helpers/studentToolRender.mjs';
++import complexGrader from '../../functions/shared/serverGrading/tools/complexPlaneLab.mjs';
++import bridgeGrader from '../../functions/shared/serverGrading/tools/exponentialLogBridge.mjs';
++import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
++import { gradeWorkWithGrader } from '../../functions/shared/serverGrading/toolWorkGrading.mjs';
++import { exactEntryEquals } from '../../functions/shared/toolMath/shared/exactEntry.mjs';
++
++/** Marked on the device, and on the server from the bytes the device sends. */
++const marked = (question, work) => {
++  const grader = question.type === 'complexPlaneLab' ? complexGrader : bridgeGrader;
++  const device = gradeWorkWithGrader({ grader, question, work });
++  const server = gradeServerResponse({ question, response: JSON.parse(JSON.stringify(device.toolResponse)) });
++  assert.deepEqual([server.graded, server.isCorrect, server.score], [true, device.isCorrect, device.score]);
++  return device.isCorrect;
++};
++const complex = (fields) => ({ type: 'complexPlaneLab', ...fields });
++const bridge = (fields) => ({ type: 'exponentialLogBridge', ...fields });
++
++// Every mode with a typed box, with the exact answer and its decimals.
++const CASES = [
++  [complex({ mode: 'features', z: { re: 1, im: 2 } }), { magnitudeAnswer: '√5', conjugateRe: '1', conjugateIm: '-2' }, { magnitudeAnswer: '2.24' }],
++  [complex({ mode: 'features', z: { re: 0.75, im: 1 } }), { magnitudeAnswer: '5/4', conjugateRe: '3/4', conjugateIm: '-1' }, { magnitudeAnswer: '1.25', conjugateRe: '0.75' }],
++  [complex({ mode: 'operations', operation: 'multiply', z: { re: 0.5, im: 0 }, w: { re: 3, im: 1 } }), { real: '3/2', imaginary: '1/2' }, { real: '1.5', imaginary: '0.5' }],
++  [complex({ mode: 'division', z: { re: 1, im: 2 }, w: { re: 1, im: 1 } }), { conjugateRe: '1', conjugateIm: '-1', real: '3/2', imaginary: '1/2' }, { real: '1.5', imaginary: '.5' }],
++  [complex({ mode: 'powers', z: { re: 1, im: 1 }, exponent: 3 }), { real: '-2', imaginary: '2', magnitude: '2√2' }, { magnitude: '2.83' }],
++  [complex({ mode: 'rotation', z: { re: 0.5, im: 1 }, quarterTurns: 1 }), { real: '-1', imaginary: '1/2', rotation: '1' }, { imaginary: '0.5' }],
++  [complex({ mode: 'quadraticRoots', quadratic: { a: 1, b: 2, c: 3 } }), { r1Re: '-1', r1Im: '-√2', r2Re: '-1', r2Im: '√2' }, { r1Im: '-1.41', r2Im: '1.41' }],
++  [complex({ mode: 'quadraticRoots', quadratic: { a: 1, b: -1, c: -1 } }), { r1Re: '(1+√5)/2', r1Im: '0', r2Re: '(1-√5)/2', r2Im: '0' }, { r1Re: '1.62', r2Re: '-0.62' }],
++  [bridge({ mode: 'equivalentForms', base: 2, exponent: -3 }), { logAnswer: '-3', expAnswer: '1/8' }, { expAnswer: '0.125' }],
++  [bridge({ mode: 'solveExponential', equation: { base: 8, m: 1, c: 0, rhs: 4 } }), { xAnswer: '2/3', exponentAnswer: '2/3' }, { xAnswer: '0.667', exponentAnswer: '0.667' }],
++  [bridge({ mode: 'solveLogarithmic', equation: { base: 2, m: 3, c: 1, result: 3 } }), { argumentAnswer: '8', xAnswer: '7/3' }, { xAnswer: '2.33' }],
++  [bridge({ mode: 'inverse', base: 2, k: 0.5, x: 1.5 }), { inverseAnswer: '3/2', asymptote: '1/2', domainSide: 'greater' }, { inverseAnswer: '1.5', asymptote: '0.5' }],
++  [bridge({ mode: 'composition', base: 2, x: 0.5, y: 0.75 }), { inverseAfterForward: '1/2', forwardAfterInverse: '3/4' }, { inverseAfterForward: '0.5', forwardAfterInverse: '0.75' }],
++];
++
++for (const [question, exact, decimals] of CASES) {
++  test(`${question.type} ${question.mode}: the exact answer and its decimal are both right, and a near miss is not`, () => {
++    assert.equal(marked(question, exact), true, JSON.stringify(exact));
++    assert.equal(marked(question, { ...exact, ...decimals }), true, 'the decimal is as it was');
++    for (const box of Object.keys(decimals)) {
++      for (const wrong of ['1/7', '√7', '-√11', '101/100', '1/', '√', '1/0', '√-5', 'x/2']) assert.equal(marked(question, { ...exact, [box]: wrong }), false, `${box}: ${wrong}`);
++    }
++  });
++}
++
++// The auditor's own four, and each tool's other form, authored as a teacher
++// writes them. solveExponential has no root: its exponent and x come from a
++// logarithm of plain numbers, which is a fraction or no root of one.
++test('imported questions: the exact answers the auditor found marked wrong are right', () => {
++  for (const [action, fields, others, box, exact, decimal] of [
++    ['analyzeComplex', { complex: { z: { re: 1, im: -2 } } }, { conjugateRe: '1', conjugateIm: '2' }, 'magnitudeAnswer', ['sqrt(5)', '√5', '\\sqrt{5}'], '2.236'],
++    ['solveExponential', { equation: { base: 4, m: 2, c: 0, rhs: 8 } }, { exponentAnswer: '1.5' }, 'xAnswer', ['3/4', '\\frac{3}{4}'], '0.75'],
++    ['solveLogarithmic', { equation: { base: 2, m: 3, c: 1, result: 3 } }, { argumentAnswer: '8' }, 'xAnswer', ['7/3'], '2.333'],
++    ['analyzeComplex', { complex: { z: { re: 0.75, im: 1 } } }, { conjugateRe: '3/4', conjugateIm: '-1' }, 'magnitudeAnswer', ['5/4', '\\frac{5}{4}'], '1.25'],
++    ['solveLogarithmic', { equation: { base: 2, m: 3, c: 1, result: 0.5 } }, { argumentAnswer: '√2' }, 'xAnswer', ['(√2-1)/3', '\\frac{\\sqrt{2}-1}{3}'], '0.138'],
++    ['exponentialLogBridge', { base: 2, exponent: 0.5 }, { logAnswer: '1/2' }, 'expAnswer', ['√2', 'sqrt(2)', '\\sqrt{2}'], '1.414'],
++    ['exponentialLogBridge', { base: 2, exponent: -3 }, { logAnswer: '-3' }, 'expAnswer', ['1/8'], '0.125'],
++  ]) {
++    const [question] = parseAssignmentBlueprintText(JSON.stringify({
++      schemaVersion: 5, assignment: { title: 'P', courseId: 'algebra2' },
++      sections: [{ role: 'classwork', title: 'C', questions: [{ prompt: 'Solve.', primaryStandard: 'A2.5D', studentActions: [action], ...fields }] }],
++    })).questions;
++    for (const typed of [...exact, decimal]) assert.equal(marked(question, { ...others, [box]: typed }), true, `${action}: ${typed}`);
++    for (const wrong of ['2/7', '√7']) assert.equal(marked(question, { ...others, [box]: wrong }), false, `${action}: ${wrong}`);
++  }
++});
++
++test('an exact form is right only when it is the key', () => {
++  for (const [typed, key] of [
++    ['3/4', 0.75], ['6/8', 0.75], ['-3/4', -0.75], ['−3/4', -0.75], ['3/-4', -0.75], [' 7 / 3 ', 7 / 3], ['1 1/4', 1.25], ['\\frac{3}{4}', 0.75], ['-\\dfrac{3}{4}', -0.75], ['1\\frac{1}{4}', 1.25], ['-2 1/3', -7 / 3],
++    ['√5', Math.sqrt(5)], ['sqrt(5)', Math.sqrt(5)], ['Sqrt(5)', Math.sqrt(5)], ['sqrt5', Math.sqrt(5)], ['√20', Math.sqrt(20)], ['2√5', Math.sqrt(20)], ['2 √5', Math.sqrt(20)],
++    ['√5/2', Math.sqrt(5) / 2], ['√(5/4)', Math.sqrt(5) / 2], ['1/√5', 1 / Math.sqrt(5)], ['-√5', -Math.sqrt(5)], ['−√5', -Math.sqrt(5)], ['1 + √2', 1 + Math.SQRT2], ['(-2+√8)/2', -1 + Math.SQRT2],
++  ]) assert.equal(exactEntryEquals(typed, key), true, typed);
++
++  for (const [typed, key, why] of [
++    ['333/1000', 1 / 3, 'near is not equal'], ['\\frac{2}{3}', 0.667, 'near is not equal'], ['1\\frac{5}{4}', 15 / 4, 'an improper mixed number'], ['1/3', 0.333, 'near is not equal'], ['√5', 2.24, 'near is not equal'],
++    ['1 1/4', 11 / 4, 'a mixed number is not 11/4'], ['1 5/4', 15 / 4, 'nor is an improper one 15/4'], ['2 3√5', 23 * Math.sqrt(5), 'nor two numbers one'],
++    ['2^3', 8, 'the question, not its answer'], ['√25', 5, 'a root that is a whole number'], ['√(9+16)', 5, 'work not done'], ['√(4+1)', Math.sqrt(5), 'work not done'], ['√(9/4)', 1.5, 'a root that is a fraction'], ['√5^3', 5 * Math.sqrt(5), 'a power'],
++    ['3*4', 12, 'a product'], ['0.75', 0.75, 'a decimal is read elsewhere'], ['5', 5, 'so is a whole number'], ['1.5/2', 0.75, 'a decimal inside a fraction'],
++    ['', 0, 'blank'], ['0/0', 0, 'no value'], ['3/4', Number.NaN, 'no key'], ['3/4', Infinity, 'no key'], ['3/4x', 0.75, 'a letter'], ['√5i', Math.sqrt(5), 'an i that the box does not take'],
++  ]) assert.equal(exactEntryEquals(typed, key), false, `${typed}: ${why}`);
++  for (const notText of [0.75, null, undefined, ['3/4'], {}]) assert.equal(exactEntryEquals(notText, 0.75), false);
++});
++
++/** The tool as a student is shown it. */
++let server;
++after(() => server?.close());
++const shown = async (questionData) => {
++  server ??= await createServer({ root: new URL('../..', import.meta.url).pathname, server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'silent', optimizeDeps: { noDiscovery: true } });
++  const { getToolDefinition } = await server.ssrLoadModule('/src/tools/toolRegistry.js');
++  const { ToolRuntimeProvider } = await server.ssrLoadModule('/src/tools/shared/ToolRuntimeContext.jsx');
++  return withBrowser(() => render(React.createElement(ToolRuntimeProvider, { submitCost: null },
++    React.createElement(getToolDefinition(questionData.type).component, { questionData: { prompt: 'Solve.', ...questionData }, onAction() {}, attemptRecord: null }))));
++};
++
++test('every mode tells the student the forms, once, above its first box', async () => {
++  const modes = new Set();
++  for (const [question] of CASES) {
++    if (modes.has(`${question.type} ${question.mode}`)) continue;
++    modes.add(`${question.type} ${question.mode}`);
++    const markup = await shown(question);
++    const line = markup.indexOf('data-number-forms');
++    assert.equal(text(markup).split('Write a decimal, a fraction or a square root.').length - 1, 1, question.mode);
++    assert.ok(line > 0 && line < markup.search(/<input\b(?![^>]*type="(?:checkbox|radio|range)")/), `${question.mode}: above the first box`);
++  }
++  assert.equal(modes.size, 11, 'all six complex modes and all five exponential and logarithm modes');
++});
+diff --git a/tests/tools/exponentialLogBridgeSharedGrading.test.mjs b/tests/tools/exponentialLogBridgeSharedGrading.test.mjs
+index 257e75ed4ddb2dfea9754bba81e7b19861da237e..149f9015eba637e0414ab478c2f3142aafd59e4b 100644
+--- a/tests/tools/exponentialLogBridgeSharedGrading.test.mjs
++++ b/tests/tools/exponentialLogBridgeSharedGrading.test.mjs
+@@ -196,11 +196,13 @@ test('equivalentForms: both notations, half credit each, blanks incomplete, defa
+   assert.equal(defaults.isCorrect, true);
+ });
+ 
+-test('typed numbers are read with Number(), exactly as the bridge read them', () => {
+-  // The bridge never accepted a fraction or the U+2212 minus, so neither does
+-  // its grader — and Number()'s own spellings (1e1, 0x10) still read.
++test('a decimal is read with Number(), exactly as the bridge read it, and a fraction equal to the key is right', () => {
++  // The bridge marked 1/2 wrong for 2⁻¹: the one verdict here that is not the
++  // legacy one, on purpose (exactFormIsRight.test.mjs). It never read a whole
++  // number with the U+2212 minus, and Number()'s spellings (1e1, 0x10) still read.
+   const question = q({ base: 2, exponent: -1 });
+-  assert.equal(assertLegacyParity(question, { logAnswer: '-1', expAnswer: '1/2' }, 'fraction').isCorrect, false);
++  assert.equal(grade(question, { logAnswer: '-1', expAnswer: '1/2' }).isCorrect, true);
++  assert.equal(assertLegacyParity(question, { logAnswer: '-1', expAnswer: '1/3' }, 'another fraction').isCorrect, false);
+   assert.equal(assertLegacyParity(question, { logAnswer: '−1', expAnswer: '0.5' }, 'unicode minus').isCorrect, false);
+   assert.equal(assertLegacyParity(q({ base: 2, exponent: 4 }), { logAnswer: '4', expAnswer: '0x10' }, 'hex').isCorrect, true);
+   assert.equal(assertLegacyParity(q({ base: 10, exponent: 1 }), { logAnswer: '1', expAnswer: '1e1' }, 'exponent').isCorrect, true);

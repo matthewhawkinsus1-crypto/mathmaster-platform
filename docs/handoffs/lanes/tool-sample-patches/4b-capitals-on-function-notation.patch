@@ -740,12 +740,12 @@ index 0000000000000000000000000000000000000000..335eee80bd8e362e59afdfd28883e3da
 +  assert.deepEqual(countingCapitals((...all) => (assert.deepEqual(all.slice(2), [0.1, 'o']), true))('1', '1', 0.1, 'o'), true);
 +});
 diff --git a/tests/platform/functionNotationIsNotAProduct.test.mjs b/tests/platform/functionNotationIsNotAProduct.test.mjs
-index b227038b112c3208a250e3639560b500a0878af2..f16e3af313ef3633bafc3bd0e33c2ee2d7e6a233 100644
+index c97d7ed1730e3afa057d5e2f182ef27670036f9d..7809d0afe0986651d0f3e577433c91e410c16f8c 100644
 --- a/tests/platform/functionNotationIsNotAProduct.test.mjs
 +++ b/tests/platform/functionNotationIsNotAProduct.test.mjs
-@@ -98,3 +98,12 @@ test('an equation for a function or its inverse keeps every spelling of its rule
-     assert.deepEqual(await rightIn(key, typed), [], `${typed} for ${key}`);
-   }
+@@ -108,3 +108,12 @@ test('every box that takes the key for itself still does, turned round too', asy
+     ['plain', '\\frac{3}{f^{-1}(2)}', '(3)/f^{-1}(2)'],
+   ]) assert.ok((await rightIn(key, typed)).includes(mode), `${typed} for ${key} (${mode})`);
  });
 +
 +test('a function named by a capital is still one when the key uses its small letter too', async () => {

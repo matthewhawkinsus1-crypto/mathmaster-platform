@@ -1,0 +1,200 @@
+diff --git a/docs/plans/switch-ledger/notes/import-keeps-the-marking-fields.md b/docs/plans/switch-ledger/notes/import-keeps-the-marking-fields.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..786bbda6ee559be21ba189383acb174b51a8dead
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/import-keeps-the-marking-fields.md
+@@ -0,0 +1,7 @@
++# IMPORT-KEEPS-THE-MARKING-FIELDS: why the boxes
++
++Box d (always on, a real change): four fields a grader marks by are kept when a lesson is imported, where they used to be dropped and the tool's default used: `a`, `h` and `k` beside `base` on an exponential inverse or composition; `exactSolution` on a solved system; `ask` on an inequality system; `tolerance` on a table audit. A value the tool cannot use is refused by name.
++
++It runs only when a lesson is imported. No stored question is read or changed, no switch is behind it, and no committed lesson writes any of the four through this import. The 104 committed `ask` values are on stored practice-bank questions, and each says what the tool asks for by default.
++
++Proof: `tests/platform/importKeepsTheMarkingFields.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
+index bba34b406b0ae93db92e30b3a2890fb519afd47e..849adfc409809f9fe473f4e8f51805f98438d407 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
+@@ -2,13 +2,18 @@
+ {"key":"0b4b24999e6e4171","at":"+2218","box":"d","what":"DATA-MODEL-KEEPS-ITS-FAMILY: an imported data question keeps the model its author named, the measure of fit and the tolerances; one that cannot be used is refused. Always on, at import only: no stored question changes, and every committed lesson compiles as before. Tests: tests/platform/dataModelKeepsItsFamily.test.mjs."},
+ {"key":"3876c41e92e2e53d","at":"+419,6","box":"d","what":"the import refuses a curve or mode it would lose"},
+ {"key":"3e59d9a8d0febcfd","at":"+1573,27","box":"d","what":"the import refuses a curve or mode it would lose"},
++{"key":"48313a00a6c757f8","at":"+2449","box":"d","what":"the import keeps four marking fields"},
+ {"key":"4fa3b3a3926943de","at":"+1601,12","box":"d","what":"the import refuses a curve or mode it would lose"},
++{"key":"668d9e7415928e89","at":"+25","box":"d","what":"the import keeps four marking fields"},
+ {"key":"6eae516b962529ce","at":"+311,27","box":"d","what":"SOLVELITERAL-KEEPS-ITS-KEY: an imported \"solve for a letter\" question keeps its key (acceptedAnswers), its formula and the balance workspace; every answer to one was marked wrong. Always on, at import only: no stored question changes, and no committed lesson has the shape. Tests: tests/platform/literalImportKeepsItsKey.test.mjs."},
+ {"key":"71dc7db0fd506beb","at":"+2394","box":"d","what":"the import refuses a curve or mode it would lose"},
++{"key":"73d3669d548e8691","at":"+1202,35","box":"d","what":"the import keeps four marking fields"},
+ {"key":"8b12ff7126f0bdc2","at":"+506","box":"d","what":"the import refuses a curve or mode it would lose"},
+ {"key":"9c982296a0e3e583","at":"+20,3","box":"d","what":"DATA-MODEL-KEEPS-ITS-FAMILY: an imported data question keeps the model its author named, the measure of fit and the tolerances; one that cannot be used is refused. Always on, at import only: no stored question changes, and every committed lesson compiles as before. Tests: tests/platform/dataModelKeepsItsFamily.test.mjs."},
+ {"key":"a532e10ad17f8961","at":"+2374","box":"d","what":"the import refuses a curve or mode it would lose"},
++{"key":"a7575bcd11e5d53c","at":"+2332","box":"d","what":"the import keeps four marking fields"},
+ {"key":"b54f28234ffb5b29","at":"+298,41","box":"d","what":"DATA-MODEL-KEEPS-ITS-FAMILY: an imported data question keeps the model its author named, the measure of fit and the tolerances; one that cannot be used is refused. Always on, at import only: no stored question changes, and every committed lesson compiles as before. Tests: tests/platform/dataModelKeepsItsFamily.test.mjs."},
++{"key":"cdff8d129395e978","at":"+2479","box":"d","what":"the import keeps four marking fields"},
+ {"key":"ecdc8ee4fd9de59a","at":"+1812","box":"d","what":"SOLVELITERAL-KEEPS-ITS-KEY: an imported \"solve for a letter\" question keeps its key (acceptedAnswers), its formula and the balance workspace; every answer to one was marked wrong. Always on, at import only: no stored question changes, and no committed lesson has the shape. Tests: tests/platform/literalImportKeepsItsKey.test.mjs."},
+ {"key":"ed9514f521e6fd60","at":"+407,3","box":"d","what":"IMPORT-KEEPS-EVERY-NUMBER: a line written a(x - h) + k is imported as that line (h was dropped); numbers that do not settle one line are refused. Always on, at import only: no stored lesson changes, and every committed lesson compiles as before. Tests: tests/platform/importKeepsEveryNumber.test.mjs."},
+ {"key":"f0f7b7243b0b4e5d","at":"+411","box":"d","what":"IMPORT-KEEPS-EVERY-NUMBER: a line written a(x - h) + k is imported as that line (h was dropped); numbers that do not settle one line are refused. Always on, at import only: no stored lesson changes, and every committed lesson compiles as before. Tests: tests/platform/importKeepsEveryNumber.test.mjs."},
+diff --git a/src/platform/contract/authoringIntentV5Core.js b/src/platform/contract/authoringIntentV5Core.js
+index a73507188213ba97713be67e582b57a9999b22c6..ce516c94f76b8a715fc645ef23d4a96e59b3e584 100644
+--- a/src/platform/contract/authoringIntentV5Core.js
++++ b/src/platform/contract/authoringIntentV5Core.js
+@@ -22,6 +22,7 @@ import { dataModelingPoints } from '../../../functions/shared/toolMath/dataModel
+ import { linearRegression } from '../../../functions/shared/toolMath/shared/toolMath.mjs';
+ import { asksSingularReasonByDefault } from '../../../functions/shared/toolMath/matrixLab/matrixLabModel.mjs';
+ import { radicalEquationOpensRelationWorkspace } from './radicalEquationIntent.js';
++import { studentBuildInequalityEnabled } from '../../../functions/shared/toolMath/systemsWorkspace/inequalityBuilderAdapter.mjs';
+ import { lessonSupportsPassThroughErrors, validateLessonSupportsV5 } from './lessonSupportsV5.js';
+ import { stepAlgebraReplayErrors } from '../supports/workedExample/stepAlgebraReplay.js';
+ import { radicalReplayErrors } from '../supports/workedExample/radicalReplay.js';
+@@ -1198,6 +1199,41 @@ const compileFunctionWorkflow = (q, actions) => {
+   return out;
+ };
+ 
++/*
++ * IMPORT-KEEPS-THE-MARKING-FIELDS. Four fields a grader marks by, each dropped
++ * by the import: the question was then marked by the tool's own default. Kept
++ * only where that tool reads them; one it cannot use is refused by name.
++ */
++const INEQUALITY_ASKS = ['construction', 'testPoint', 'candidate'];
++const refuseField = (index, key, why) => { throw new Error(`V5 question ${index + 1}: \`${key}\` ${why}`); };
++const flatExponential = (q, e, out, index) => {
++  // 3·2^(x − 1) + 4 written as a, h and k beside base, with no `function`.
++  if (!['inverse', 'composition'].includes(out.mode) || out.function) return;
++  for (const key of ['a', 'h', 'k']) {
++    const value = q[key] ?? e[key];
++    if (value == null) continue;
++    if (clean(value) === '') refuseField(index, key, 'is blank. Write a number, or leave it out.');
++    out[key] = value;
++  }
++};
++const systemMarking = (q, out, index) => {
++  if (out.mode === 'algebraic' && q.exactSolution != null) {
++    if (typeof q.exactSolution !== 'boolean') refuseField(index, 'exactSolution', 'must be true or false.');
++    out.exactSolution = q.exactSolution;
++  }
++  if (out.mode === 'inequalities' && !studentBuildInequalityEnabled(out) && q.ask != null) {
++    const ask = asArray(q.ask).map((name) => INEQUALITY_ASKS.find((known) => normalizeToken(known) === normalizeToken(name)));
++    if (!ask.length || ask.includes(undefined)) refuseField(index, 'ask', `must be a list of what to ask for: ${INEQUALITY_ASKS.join(', ')}.`);
++    out.ask = [...new Set(ask)];
++  }
++};
++const auditTolerance = (q, r, out, index) => {
++  const value = q.tolerance ?? r.tolerance;
++  if (out.mode !== 'tableAudit' || value == null) return;
++  if (clean(value) === '' || !(Number(value) >= 0)) refuseField(index, 'tolerance', 'must be a number that is 0 or more.');
++  out.tolerance = Number(value);
++};
++
+ const compileRelationshipModel = (q, actions) => {
+   const relationship = q.relationship || q.model || {};
+   const quantities = q.quantities || relationship.quantities;
+@@ -2293,6 +2329,7 @@ const compileIntent = (q, index, repairs) => {
+       ].forEach((key) => {
+         if (q[key] != null) out[key] = q[key];
+       });
++      systemMarking(q, out, index);
+       // A plane-exploration question can also ask for a written
+       // interpretation (#359) — the answerFields grader must survive
+       // alongside the spatial model, normalized the same way every other
+@@ -2409,6 +2446,7 @@ const compileIntent = (q, index, repairs) => {
+     case 'exponentialLogBridge': {
+       const e = q.exponentialLog || q.logarithm || {};
+       out = copyCommon(q, { type, mode: q.mode || e.mode || (actions.includes('solveLogarithmic') ? 'solveLogarithmic' : actions.includes('solveExponential') ? 'solveExponential' : 'equivalentForms'), base: q.base ?? e.base, exponent: q.exponent ?? e.exponent, equation: q.equation || e.equation, function: q.function ? exponentialLogFunctionSpec(q.function) : e.function, x: q.x ?? e.x, y: q.y ?? e.y });
++      flatExponential(q, e, out, index);
+       break;
+     }
+     case 'transformationsLab': {
+@@ -2438,6 +2476,7 @@ const compileIntent = (q, index, repairs) => {
+       const r = q.representations || {};
+       asArray(q.sets || r.sets).forEach((set) => { if (isObject(set?.graphSpec)) refuseOtherForms(set.graphSpec); });
+       out = copyCommon(q, { type, mode: q.mode || r.mode || (actions.includes('findRepresentationMismatch') ? 'findMismatch' : 'completeSet'), task: q.task || r.task, targetId: q.targetId || r.targetId, sets: q.sets || r.sets, mixedSet: q.mixedSet || r.mixedSet, cardKinds: q.cardKinds || r.cardKinds, groupNoun: q.groupNoun || r.groupNoun, mismatchSetId: q.mismatchSetId || r.mismatchSetId, correctionOptions: q.correctionOptions || r.correctionOptions, correctionAnswerId: q.correctionAnswerId || r.correctionAnswerId, function: q.function ? toolFunctionSpec(q.function) : r.function, rows: q.rows || r.rows, graphBounds: q.graphBounds || r.graphBounds });
++      auditTolerance(q, r, out, index);
+       break;
+     }
+     case 'openSortBoard': {
+diff --git a/tests/platform/importKeepsTheMarkingFields.test.mjs b/tests/platform/importKeepsTheMarkingFields.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..0c1cdde1557ec97e738dee86c5bde3ebe282118b
+--- /dev/null
++++ b/tests/platform/importKeepsTheMarkingFields.test.mjs
+@@ -0,0 +1,80 @@
++/*
++ * IMPORT-KEEPS-THE-MARKING-FIELDS: four fields a grader marks by reach it
++ * through the V5 import. Each case is one piece of work whose mark was wrong
++ * while the import dropped the field, on the device and the server.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import exponentialLog from '../../functions/shared/serverGrading/tools/exponentialLogBridge.mjs';
++import systems from '../../functions/shared/serverGrading/tools/systemsWorkspace.mjs';
++import representations from '../../functions/shared/serverGrading/tools/representationMatch.mjs';
++import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import { gradeWorkWithGrader } from '../../functions/shared/serverGrading/toolWorkGrading.mjs';
++import { parseAssignmentBlueprintText, validateAssignmentQuestions } from '../../src/assignmentBlueprint.js';
++
++const imported = (action, fields) => validateAssignmentQuestions(parseAssignmentBlueprintText(JSON.stringify({
++  schemaVersion: 5, assignment: { title: 'P', courseId: 'algebra2' },
++  sections: [{ role: 'classwork', title: 'C', questions: [{ prompt: 'Work it.', primaryStandard: 'A2.5C', studentActions: [action], ...fields }] }],
++})).questions)[0];
++const marked = (grader, question, work) => {
++  const device = gradeWorkWithGrader({ grader, question, work });
++  const server = gradeServerResponse({ question, response: JSON.parse(JSON.stringify(device.toolResponse)) });
++  assert.deepEqual([server.graded, server.isCorrect], [true, device.isCorrect], 'device and server');
++  return device.isCorrect;
++};
++
++// 3·2^(x − 1) + 4: the inverse has its asymptote at x = 4.
++const CURVE = { base: 2, a: 3, h: 1, k: 4 };
++test('a, h and k written beside base are the curve that is asked about', () => {
++  for (const fields of [{ mode: 'inverse', x: 2, ...CURVE }, { x: 2, exponentialLog: { mode: 'inverse', ...CURVE } }]) {
++    const question = imported('exponentialLogBridge', fields);
++    assert.equal(marked(exponentialLog, question, { inverseAnswer: '2', asymptote: '4', domainSide: 'greater' }), true);
++    assert.equal(marked(exponentialLog, question, { inverseAnswer: '2', asymptote: '0', domainSide: 'greater' }), false);
++  }
++  // With no y written, the lab uses f(x + 1): f(2) = 10 here, and 4 for 2^x.
++  const composition = imported('exponentialLogBridge', { mode: 'composition', x: 1, ...CURVE });
++  assert.equal(marked(exponentialLog, composition, { inverseAfterForward: '1', forwardAfterInverse: '10' }), true);
++  assert.equal(marked(exponentialLog, composition, { inverseAfterForward: '1', forwardAfterInverse: '4' }), false);
++});
++
++test('a, h and k are kept only where they are the curve', () => {
++  const whole = imported('exponentialLogBridge', { mode: 'inverse', x: 2, function: { family: 'exponential', base: 5 }, ...CURVE });
++  assert.deepEqual([whole.a, whole.h, whole.k, whole.function.base], [undefined, undefined, undefined, 5]);
++  assert.equal('a' in imported('exponentialLogBridge', { base: 5, exponent: 2, a: 3 }), false);
++  for (const key of ['a', 'h', 'k']) assert.throws(() => imported('exponentialLogBridge', { mode: 'inverse', ...CURVE, [key]: ' ' }), new RegExp(`V5 question 1: \`${key}\` is blank`));
++  assert.throws(() => imported('exponentialLogBridge', { mode: 'inverse', ...CURVE, h: 'one' }), /finite a\/h\/k/);
++});
++
++const PAIR = { equations: ['x + y = 3', '3x - 4y = 1'], variables: ['x', 'y'], method: 'elimination', requireVerification: false };
++test('a system marked by its exact solution does not take a near one', () => {
++  const work = (x) => ({ values: { x, y: 8 / 7 } });
++  const exact = imported('solveSystem', { ...PAIR, exactSolution: true });
++  assert.deepEqual([marked(systems, exact, work(13 / 7)), marked(systems, exact, work(15 / 8))], [true, false]);
++  for (const usual of [imported('solveSystem', PAIR), imported('solveSystem', { ...PAIR, exactSolution: false })]) {
++    assert.equal(marked(systems, usual, work(15 / 8)), true, 'without it, close is close enough, as before');
++  }
++  assert.throws(() => imported('solveSystem', { ...PAIR, exactSolution: 'yes' }), /V5 question 1: `exactSolution` must be true or false\./);
++});
++
++const REGION = { inequalities: [{ m: 1, b: 2, relation: '>=' }, { m: -2, b: 5, relation: '<' }], testPoint: { x: 0, y: 3 } };
++test('an inequality system asks for, and marks, what its author asks for', () => {
++  const answersOne = { testChoice: 'yes' };
++  assert.equal(marked(systems, imported('solveInequalitySystem', { ...REGION, ask: ['testPoint'] }), answersOne), true);
++  assert.equal(marked(systems, imported('solveInequalitySystem', REGION), answersOne), false, 'without it, a point of the region is asked for too, as before');
++  assert.deepEqual(imported('solveInequalitySystem', { ...REGION, ask: 'Test point' }).ask, ['testPoint']);
++  for (const ask of [['graph'], [], ['testPoint', 'vertex']]) assert.throws(() => imported('solveInequalitySystem', { ...REGION, ask }), /V5 question 1: `ask` must be a list of what to ask for: construction, testPoint, candidate\./);
++  // The build-the-graph form has its own steps and never read `ask`.
++  assert.equal('ask' in imported('solveInequalitySystem', { ...REGION, studentBuild: true, ask: ['graph'] }), false);
++});
++
++const AUDIT = { mode: 'tableAudit', function: { family: 'linear', m: 2, b: 1 }, rows: [[0, 1], [1, 3.05], [2, 8], [3, 7]] };
++test('a table is checked as closely as its author says', () => {
++  for (const place of [{ tolerance: 0.1 }, { representations: { tolerance: '0.1' } }]) {
++    const question = imported('findRepresentationMismatch', { ...AUDIT, ...place });
++    assert.deepEqual([2, 1].map((rowIndex) => marked(representations, question, { rowIndex })), [true, false]);
++  }
++  assert.equal(marked(representations, imported('findRepresentationMismatch', AUDIT), { rowIndex: 2 }), false, 'at 0.01 two rows break the rule, so no answer is right');
++  const sets = [1, 3].map((slope) => ({ id: `s${slope}`, equation: `y=${slope}x`, table: `(0,0), (1,${slope}), (2,${slope * 2})`, context: `Gains ${slope} each step.`, graphSpec: { type: 'linear', a: slope, h: 0, k: 0 } }));
++  assert.equal('tolerance' in imported('matchRepresentations', { sets, targetId: 's1', tolerance: 0.1 }), false, 'only a table audit reads it');
++  for (const tolerance of ['', -1, 'close']) assert.throws(() => imported('findRepresentationMismatch', { ...AUDIT, tolerance }), /V5 question 1: `tolerance` must be a number that is 0 or more\./);
++});
