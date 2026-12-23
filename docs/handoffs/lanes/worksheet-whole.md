@@ -2,6 +2,10 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-23 (UTC): patch 2B is delivered
+
+`slice-patches/WORKSHEET-2B-WHOLE-ANSWERS.patch`: the answer key prints the whole answer to nine more questions. Full suite on 1, 2, 2B and 3 together: 22,177 tests, 22,175 pass, 0 fail, 2 skipped, four shards at exit 0. Patch 4's suite is running.
+
 ## 2026-12-23 (UTC): patches 5, 5B and 6 are cut, held for the owner
 
 - **5 and 5B: the pictures.** Where the screen has a plane, a number line or a graph, the paper has one, with its ends, its lines' names and its axes' names. Truly whole: 1,318 to **1,568** of 1,729.

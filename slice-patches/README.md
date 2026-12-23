@@ -6,9 +6,9 @@ Every patch here **waits for the owner's yes**.
 | --- | --- | --- | --- | --- |
 | `WORKSHEET-1-NUMBER-LINE.patch` | **Delivered 2026-12-23 (UTC). Waits for the owner's yes.** | `870b3d78159b` | `1ac30618f296e25a8c0f7f2520fe41dc3e5a0f00` | `2852ebe6b9d3aa278e772b0aca752aeb66c26d1af344f603cf18517fa15dafae` |
 | `WORKSHEET-2-ANSWER-KEY.patch` | **Delivered 2026-12-23 (UTC). Waits for the owner's yes.** Land it right behind patch 1. | `main` `5f52032a5c5c` with patch 1 (tree `b473c6fd9c059978141b9a03f6efbe52475f8aac`) | `9c378c26e7161774a58e30f38c9cd52bbe83e1ce` | `13b236a05448a5a0c2f88164d3acca6c9ef013c687a5e605ba883fcdd597a937` |
-| `WORKSHEET-2B-WHOLE-ANSWERS.patch` | **Not delivered yet: the full platform suite is running on 1+2+2B+3.** | `main` `44403d0d1fe9` with patches 1 and 2 (tree `04079a05d889317c293a8de0e535558cac7d5bad`) | `1e29373d09a2a1b810fe5d405be24618450aeb5a` | `c347263321c688aea1080e75c47f0cb54247dac1903b96b3450058e92f53f17f` |
+| `WORKSHEET-2B-WHOLE-ANSWERS.patch` | **Delivered 2026-12-23 (UTC). Waits for the owner's yes.** | `main` `44403d0d1fe9` with patches 1 and 2 (tree `04079a05d889317c293a8de0e535558cac7d5bad`) | `1e29373d09a2a1b810fe5d405be24618450aeb5a` | `c347263321c688aea1080e75c47f0cb54247dac1903b96b3450058e92f53f17f` |
 | `WORKSHEET-3-PAGE-FLOW.patch` | **Delivered 2026-12-23 (UTC). Waits for the owner's yes.** | patch 2 (tree `9c378c26e7161774a58e30f38c9cd52bbe83e1ce`) | `3cdc347f5bad266198b8c31b5be15aee5acfa215` | `a9c934d1bdd8a6b1337f0caace7275580e4c65f8c5331454e8e164e0e11df5e2` |
-| `WORKSHEET-4-PARTS-AND-CHOICES.patch` | **Not delivered yet: its full platform suite runs after the one on 1+2+2B+3.** | patch 3 on 2B (tree `d6c8c5283c5703bc36a414463e5b9a537026d8cb`) | `66c7b2e4b1014a34192c2fd166d4903b04d2007f` | `ccd65b1557e6a5f6716929d54a66f212e4c7c83809f8d43111faba04e90d9f72` |
+| `WORKSHEET-4-PARTS-AND-CHOICES.patch` | **Not delivered yet: its full platform suite is running.** | patch 3 on 2B (tree `d6c8c5283c5703bc36a414463e5b9a537026d8cb`) | `66c7b2e4b1014a34192c2fd166d4903b04d2007f` | `ccd65b1557e6a5f6716929d54a66f212e4c7c83809f8d43111faba04e90d9f72` |
 | `WORKSHEET-4B-SCREEN-ORDER.HELD.patch` | **Held. Lands together with the two EVEN-CHOICE-SHUFFLE patches, never before them.** No full suite yet. | patch 4 with `EVEN-CHOICE-SHUFFLE-1` and `-2-ONE-PROP` (tree `8fe342be32dba79bb04b7f915cea00de2416e1f6`) | `a2252d80a4b3a7488dbb5f128e7a61182f2a14b3` | `a919f2b45033972b317f2210eb0a3493f109b6fc2afe9cc61990b925b54e741f` |
 | `WORKSHEET-4C-ONE-VALUE.HELD.patch` | **Held, last in the stack. Waits for the integrator's word on `src/app/student/studentWorksheetExport.js` too.** No full suite yet. | 4B | `5887918bc82ebe2db95882b9cc00b729698a7c09` | `53523d2019039640ad09985ea91f323bcf7c9d89f4033a0c2327b8845d0a69d9` |
 | `WORKSHEET-5-ROOM-TO-DRAW.HELD.patch` | **Held for the owner.** Full suite not run yet. | `main` `e9327740ce0d` with 1, 2, 2B, 3, 4 (tree `e5b92365d535c83f03139e3f0af56f0682db29d9`) | `f5ace87353d6809c44fd6cc1d65e3cb898f71240` | `ccc2ae5bd778a92b846f02ffcf4f14d2aa66d0bab28cba80adb75ea36059e4d9` |
@@ -28,6 +28,8 @@ On `main` at `44403d0d1fe9`, the newest when this was written, all three apply u
 | 2B | `1e29373d09a2a1b810fe5d405be24618450aeb5a` |
 | 3 | `d6c8c5283c5703bc36a414463e5b9a537026d8cb` |
 | 4 | `66c7b2e4b1014a34192c2fd166d4903b04d2007f` |
+
+**Full platform suite on 1, 2, 2B and 3 together** (tree `d6c8c5283c5703bc36a414463e5b9a537026d8cb`): 22,177 tests, 22,175 pass, 0 fail, 2 skipped; all four shards exit 0. (Shard 1: 5,770. Shard 2: 5,559. Shard 3: 5,449. Shard 4: 5,397 and the 2 skipped, which need the database emulator.) This is the suite 2B is delivered on. No suite was run on 1, 2 and 2B without 3.
 
 **Worksheet 1.** A number line question no longer prints the inequality the student is to work out (five built-in questions).
 
