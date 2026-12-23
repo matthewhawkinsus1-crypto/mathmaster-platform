@@ -2,6 +2,14 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Late answers and the lane's other patches: first totals are in (23 December 2026, 17:21 UTC)
+
+**The student Chromebook lane's account, not run by me.** All its patches together on `dc8f618d28a3`, tree `4b453f63da95`, exit 0 each: full platform suite 22,361 passed, 0 failed, 2 skipped; emulators: late answers 5, a late answer to a Test begun before a hold 2, the hold's own 6, rules 481, Test Cycle certification 41, secure navigation 26. No verdict changes.
+
+**Still running there:** CI's browser jobs and the emulator suites, both lists now whole (they had been 35 commands and about 30 suites short), then the full suite of each single patch.
+
+The new test for a Test on hold is in no patch and not on the lane's branch yet. I asked for it as a small patch of its own, test only, on top of the four slices, so that the hashes I confirmed do not move. I have not read it.
+
 ## Main `6cfea1a5890e` (#952): every taken stack applies; one held patch needs a re-cut (23 December 2026, 17:20 UTC)
 
 **Covers:** every stack I have taken, applied from scratch on main `6cfea1a5890e` (hash from git), each whole stack through the switch ledger: all exit 0. No verdict changes. Main changed `functions/authoringFunctions.js`, its ledger record, a note and three tests; those tests pass on main and on the five stacks I ran them on (solver, late answers, exit tickets, EV-1 with CR-1, live room), 29 of 29 each.
