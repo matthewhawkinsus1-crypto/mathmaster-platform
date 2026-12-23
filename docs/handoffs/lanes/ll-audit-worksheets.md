@@ -33,7 +33,7 @@ Rebuilt on 4E, in the README's order. Every sha256 and tree matches it. **Verdic
   - Advised: a test that reads the imports of the three files and fails on any that is neither listed nor known to be shared today.
   - **The lane has made that test: PT, right behind P** (first cut as 12T, now withdrawn; the trees above count PT in). Two names taken off the list and five ways of writing a new load (plain, for its effect only, re-exported, on demand, over several lines) each turn it red. It reads the three files only, not what they load in turn.
   - With PT before 5, everything from 5 to 13, and 4B and 4C, goes on unchanged. PT does not fail on a listed load that is gone.
-- **All 171 exports laid out on the tree after 12.R4:** 3,695 pages, none stopped, none over the foot, no notices.
+- **All 171 exports laid out on the tree after 12.R4:** 3,695 pages, none stopped, none over the foot, no notices. Real pages and one endless page compared again on 29 exports (896 questions, 44 parted): nothing lost or doubled.
 - **Paper, screen and key:** all 145 figures to match still agree with the key. From R2 to R4 the student sheets differ in 17 built-in questions: 7 gained arrowheads, and 10 with graphs to choose from are now ordered by the screen's rule, the four looked at with the same names in the same order.
 
 ## Round three: the lane's R3 cuts (withdrawn, but 6, 4T, 4E and 4D stand)
