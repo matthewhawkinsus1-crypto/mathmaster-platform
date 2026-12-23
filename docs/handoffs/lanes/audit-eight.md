@@ -228,7 +228,7 @@ Each is cut alone on main `5083a3cd6aac`. **TAKE for both, with the owner's yes.
 
 ### The landing files for polish batches five to twelve, fourth cut (no switch)
 
-`slice-patches/landing-five-to-twelve/` on `claude/lane-polish-fixes` (`2af7145c8`), cut on main `5083a3cd6aac`, which has #901. **TAKE for all eight, in order, with the owner's yes, once the last two shared walks (student large text and forced colours) are clean.** Nothing else is owed. This is the cut to land; every earlier one is void.
+`slice-patches/landing-five-to-twelve/` on `claude/lane-polish-fixes` (`2af7145c8`), cut on main `5083a3cd6aac`, which has #901. **TAKE for all eight, in order, with the owner's yes.** Nothing is owed. It holds for that main only: the lane finds that file 01 clashes in `LessonPreflightModal.jsx` once #926, #958 and #954 are in, and a fifth cut would then be needed. This is the cut to land; every earlier one is void.
 
 | File | sha256 | Tree after it |
 | --- | --- | --- |
@@ -249,8 +249,8 @@ Each is cut alone on main `5083a3cd6aac`. **TAKE for both, with the owner's yes.
 - Ledger 0 after each file and on the whole; lint 0.
 - **Browser checks, in GitHub's font:** 44 of 44 exit 0 on the first run: the set's 41, and `colleagueClassJourneys` (#901's), `setupGuardJourneys` and `practicePassSwitchJourneys`.
 - **Platform tests:** the 560 files that name a file changed by the set or by main since `6cfea1a5890e`, or that read the workflows: 5,689 tests, 5,689 pass.
-- **The lane's runs,** on this cut with batches thirteen to seventeen and row 525 on top (`ca140d18f088`): platform suite 22,567 tests, 22,565 pass, 0 fail, 2 skipped; tool tests 2,031 of 2,031; 66 of 66 browser checks in GitHub's font. Of the walks, the accessibility sweep, certification and teacher large text exit 0; student large text and forced colours are still running.
-- **Not run by me:** the full platform suite on this cut, and the five walks. All five walks passed, the lane says, on the third cut's tree in GitHub's font.
+- **The lane's runs,** on this cut with batches thirteen to seventeen and row 525 on top (`ca140d18f088`): platform suite 22,567 tests, 22,565 pass, 0 fail, 2 skipped; tool tests 2,031 of 2,031; 66 of 66 browser checks in GitHub's font. All five shared walks exit 0 there too: accessibility sweep, certification, large text for teachers and for students, and forced colours.
+- **Not run by me:** the full platform suite on this cut, and the five walks.
 
 ### The landing files for polish batches five to twelve, third cut (no switch)
 
