@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import { work } from './where.mjs';
 const [root = `${work}/walk`, ...asked] = process.argv.slice(2); const engines = asked.length ? asked : ['firefox', 'webkit']; const MOVED = Number(process.env.MOVED || 24);
-const read = (engine, size) => { const dir = `${root}/${engine}/${size}`; return fs.existsSync(dir) ? new Map(fs.readdirSync(dir).filter((f) => /^steps.*\.json$/.test(f)).sort().flatMap((f) => JSON.parse(fs.readFileSync(`${dir}/${f}`))).map((r) => [`${r.part} / ${r.step}`, r])) : null; };
+const read = (engine, size) => { const dir = `${root}/${engine}/${size}`; return fs.existsSync(dir) && fs.readdirSync(dir).some((f) => /^steps.*json$/.test(f)) ? new Map(fs.readdirSync(dir).filter((f) => /^steps.*\.json$/.test(f)).sort().flatMap((f) => JSON.parse(fs.readFileSync(`${dir}/${f}`))).map((r) => [`${r.part} / ${r.step}`, r])) : null; };
 const plain = (v) => (v === undefined ? '' : typeof v === 'string' ? v : JSON.stringify(v));
 const same = (v) => plain(v).replace(/"bytes":\d+/g, '').replace(/"(width|height)":\d+/g, '').replace(/\d+:\d\d( left)?/g, 't');
 let compared = 0, found = 0; const out = (...line) => { found += 1; console.log(line.join(' | ')); };

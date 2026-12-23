@@ -1,9 +1,9 @@
 // REAL SIGN-IN, on the emulators (real rules, real functions). ENGINE=... SIZE=... node signin.mjs [out folder]
 import fs from 'node:fs';
-import { chromium, engineName } from './engine.mjs';
+import { baseEngine, chromium, engineName } from './engine.mjs';
 import { work } from './where.mjs';
 const size = process.env.SIZE || '1366x768'; const [width, height] = size.split('x').map(Number); const out = `${process.argv[2] || `${work}/walk`}/${engineName}/${size}`; fs.mkdirSync(out, { recursive: true });
-const ID = `91${{ chromium: 1, firefox: 2, webkit: 3 }[engineName]}${String(width).padStart(4, "0")}`; const URL0 = 'http://127.0.0.1:5410/';
+const ID = `91${{ chromium: 1, firefox: 2, webkit: 3 }[baseEngine]}${String(width).padStart(4, "0")}`; const URL0 = 'http://127.0.0.1:5410/';
 const school = JSON.parse(fs.readFileSync(`${work}/school.json`, 'utf8'));
 const browser = await chromium.launch({ args: ['--no-sandbox'] }); const rows = [];
 const fresh = async (setup) => { const c = await browser.newContext({ viewport: { width, height }, hasTouch: width < 1100, timezoneId: 'America/Chicago' }); if (setup) await c.addInitScript(setup); const p = await c.newPage(); p.setDefaultTimeout(10000); p.problems = []; p.on('pageerror', (e) => p.problems.push(e.message.slice(0, 200))); await p.goto(URL0); await p.waitForFunction(() => /sign in/i.test(document.body.innerText), null, { timeout: 25000 }); return p; };

@@ -16,6 +16,20 @@ if (routes.length !== 1 || routes[0][0] !== 'rig0' || routes[0][2] !== '00000000
 
 const name = process.env.ENGINE || 'chromium';
 if (!['chromium', 'firefox', 'webkit'].includes(name)) throw new Error(`no such engine: ${name}`);
+// STANDIN=1: the code paths of the engine named, run on Chromium, before that engine exists here. It proves the scripts, never the browser.
+const standin = Boolean(process.env.STANDIN) && name !== 'chromium';
+// PRETEND=<list>: Chromium made to behave as Safari is documented to. It shows what the app would do IF Safari does that; it is not Safari.
+//   clickfocus    pressing a button does not focus it (and what had the keyboard loses it)
+//   oldregex      a script holding a look-behind expression cannot be read (Safari before 16.4)
+//   nofullscreen  no full screen at all (iPhone)      noidle  no requestIdleCallback
+const pretend = (process.env.PRETEND || '').split(',').filter(Boolean);
+const KINDS = ['clickfocus', 'oldregex', 'nofullscreen', 'noidle']; if (pretend.some((k) => !KINDS.includes(k))) throw new Error(`PRETEND knows: ${KINDS.join(', ')}`);
+const pretending = async (context) => {
+  if (pretend.includes('clickfocus')) await context.addInitScript(() => { document.addEventListener('mousedown', (event) => { const at = event.composedPath().find((n) => n instanceof Element && n.matches('button, input[type=checkbox], input[type=radio], a[href], summary, input, textarea, select, math-field, [tabindex]')); if (!at || !at.matches('button, input[type=checkbox], input[type=radio], a[href]')) return; if (event.defaultPrevented) return; setTimeout(() => { if (document.activeElement === at) at.blur(); }, 0); }, false); });
+  if (pretend.includes('nofullscreen')) await context.addInitScript(() => { delete Element.prototype.requestFullscreen; Object.defineProperty(Document.prototype, 'fullscreenEnabled', { get: () => undefined }); });
+  if (pretend.includes('noidle')) await context.addInitScript(() => { delete window.requestIdleCallback; delete window.cancelIdleCallback; });
+  if (pretend.includes('oldregex')) await context.route(/127\.0\.0\.1:\d+\/.*\.js(\?|$)/, async (route) => { const got = await route.fetch(); const code = await got.text(); await route.fulfill({ response: got, body: /\(\?<[=!]/.test(code) ? `/(?<*unreadable)/;${code}` : code }); });
+};
 if (name !== 'chromium' && process.env.PW_ENGINES) process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PW_ENGINES;
 const real = createRequire('/opt/node-tools/node_modules/')('playwright');
 const note = (text) => { if (process.env.ENGINE_NOTES) fs.appendFileSync(process.env.ENGINE_NOTES, `${text}\n`); };
@@ -29,26 +43,27 @@ const contextOptions = (options = {}) => {
   return next;
 };
 const withGuard = async (context) => {
-  await guard(context, LOG);
+  await guard(context, LOG); if (pretend.length) { await pretending(context); note(`PRETENDING on Chromium: ${pretend.join(', ')}`); }
   const cdp = context.newCDPSession.bind(context);
   context.newCDPSession = (...args) => { note('used: CDP session (Chromium only)'); return cdp(...args); };
   return context;
 };
 const launch = async (options = {}) => {
   let started = options;
-  if (name !== 'chromium') { const { executablePath, args, channel, ...rest } = options; started = rest; if ((args || []).some((a) => a !== '--no-sandbox')) note(`left out: launch args ${args.join(' ')}`); }
-  const browser = await real[name].launch(started);
+  if (name !== 'chromium') { const { executablePath, args, channel, ...rest } = options; started = standin ? { ...rest, args: ['--no-sandbox'] } : rest; if ((args || []).some((a) => a !== '--no-sandbox')) note(`left out: launch args ${args.join(' ')}`); }
+  const browser = await real[standin ? 'chromium' : name].launch(started);
   const newContext = browser.newContext.bind(browser);
   browser.newContext = async (o) => withGuard(await newContext(contextOptions(o)));
   browser.newPage = async (o) => { const context = await browser.newContext(o); const page = await context.newPage(); page.once('close', () => context.close().catch(() => {})); return page; };
-  note(`engine: ${name} ${browser.version()}`);
+  note(`engine: ${standin ? `${name} STAND-IN (Chromium)` : name} ${browser.version()}`);
   return browser;
 };
 // launchPersistentContext gets the same block; connect and the rest would not, so they are refused.
-const persistent = async (dir, options = {}) => { const { executablePath, args, channel, ...rest } = contextOptions(options); return withGuard(await real[name].launchPersistentContext(dir, name === 'chromium' ? { ...rest, executablePath, args, channel } : rest)); };
+const persistent = async (dir, options = {}) => { const { executablePath, args, channel, ...rest } = contextOptions(options); return withGuard(await real[standin ? 'chromium' : name].launchPersistentContext(dir, name === 'chromium' ? { ...rest, executablePath, args, channel } : standin ? { ...rest, args: ['--no-sandbox'] } : rest)); };
 const refused = (key) => () => { throw new Error(`REFUSED: ${key} would go round the block`); };
-const engine = new Proxy(real[name], { get: (target, key) => (key === 'launch' ? launch : key === 'launchPersistentContext' ? persistent : ['connect', 'connectOverCDP', 'launchServer'].includes(key) ? refused(key) : typeof target[key] === 'function' ? target[key].bind(target) : target[key]) });
+const engine = new Proxy(real[standin ? 'chromium' : name], { get: (target, key) => (key === 'launch' ? launch : key === 'launchPersistentContext' ? persistent : ['connect', 'connectOverCDP', 'launchServer'].includes(key) ? refused(key) : typeof target[key] === 'function' ? target[key].bind(target) : target[key]) });
 export const chromium = engine;
 export const { devices, errors, selectors, request } = real;
-export const engineName = name;
+export const baseEngine = name;
+export const engineName = `${name}${standin ? '-standin' : ''}${pretend.length ? `-pretend-${pretend.join('-')}` : ''}`;
 export default { ...real, chromium: engine };

@@ -4,7 +4,7 @@
  * open, because a page that thinks it is offline never tries, and leaves a clean log. Exit 1 on any miss.
  */
 import { spawnSync } from 'node:child_process'; import fs from 'node:fs'; import http from 'node:http'; import { createRequire } from 'node:module';
-import { chromium, engineName } from './engine.mjs'; import { rig, work } from './where.mjs';
+import { baseEngine, chromium, engineName } from './engine.mjs'; import { rig, work } from './where.mjs';
 const lines = (file) => { try { return fs.readFileSync(`${work}/logs/${file}`, 'utf8').trim().split('\n').filter(Boolean); } catch { return []; } };
 let bad = 0; const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) bad += 1; return ok; };
 const bare = { ...process.env }; for (const k of Object.keys(bare)) if (/proxy|^NODE_OPTIONS$|^JAVA_TOOL/i.test(k)) delete bare[k];
@@ -22,8 +22,8 @@ check(a.n === 0 && !a.socket && caught.length === OUT.length + 1 && caught.some(
 check(await knock(page) === 0, 'page block alone: a server that could be reached heard nothing');
 check(await page.evaluate(() => navigator.onLine), 'the browser says it is online');
 // 2. The sealed network alone: a browser with no block and no proxy, and one opened as a persistent context.
-if (engineName !== 'chromium' && process.env.PW_ENGINES) process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PW_ENGINES;
-const real = createRequire('/opt/node-tools/node_modules/')('playwright')[engineName]; const args = engineName === 'chromium' ? ['--no-sandbox'] : [];
+if (baseEngine !== 'chromium' && process.env.PW_ENGINES) process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PW_ENGINES;
+const real = createRequire('/opt/node-tools/node_modules/')('playwright')[process.env.STANDIN ? 'chromium' : baseEngine]; const args = baseEngine === 'chromium' || process.env.STANDIN ? ['--no-sandbox'] : [];
 const loose = await real.launch({ env: bare, args }); const lp = await loose.newPage(); await lp.goto(blank); const b = await tryAll(lp); check(await knock(lp) === 2, 'the same server hears a browser with no block, twice (so the line above means something)'); await loose.close();
 check(b.n === 0 && !b.socket, 'sealed network alone, web socket included: refused');
 const dir = fs.mkdtempSync(`${work}/profile-`); const kept = await real.launchPersistentContext(dir, { env: bare, args }); const kp = await kept.newPage(); await kp.goto(blank); const c = await tryAll(kp); await kept.close();

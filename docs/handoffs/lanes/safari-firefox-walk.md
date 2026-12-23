@@ -2,6 +2,16 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-23, 04:35 UTC: what will differ in Safari and Firefox, read from the code
+
+**Still nothing seen in Safari or Firefox.** Neither engine is here.
+
+- **`safari-firefox-walk/engine-list.md`**: 15 places, ranked by what a teacher on an iPad meets first, each with file and line and how sure I am.
+- **The one that matters most: on Safari older than 16.4 the app does not open.** The sign-in page works, then everybody gets "Something went wrong on this screen", and reloading cannot help. Shown two ways: the build tool's own data puts the cut-off at 16.4, and Chromium made to refuse those files gives this screen for a student and a teacher (`pictures/old-safari-imitated.png`). iPads that stop at iPadOS 15 cannot get past it.
+- **The walk scripts take any engine name.** `STANDIN=1` runs the Firefox and WebKit code paths on Chromium; the block is proved that way for both names. It proves the scripts, not the browsers. The Firefox-named walk gave 71 of 72 at two sizes and 70 of 72 at 1024x768, where my own step closed one of two pop-up messages; fixed, and that part passes. The WebKit-named walk is running.
+- **`PRETEND=`** makes Chromium copy a documented Safari habit. With a pressed button not taking the keyboard, and no `requestIdleCallback`, all 33 steps tried still pass at 1366x768.
+- **`captureToolResponses`** was red because of my runner (next entry). The driver control has 163 passes so far and is not finished.
+
 ## 2026-12-23, 02:05 UTC: the container restarted; the driver control goes on
 
 - **`captureToolResponses` was red because of my runner, not the product.** CI gives it a tool name and my runner dropped it. Run as CI runs it, both ways pass. The runner now takes every command, argument and setting from the workflows (`rig/jobs.py`).
