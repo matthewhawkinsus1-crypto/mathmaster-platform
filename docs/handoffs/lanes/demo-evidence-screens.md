@@ -13,6 +13,8 @@ These containers drew the app's text in Inter. CI draws some of it in DejaVu San
 | Full suite, tool tests, plain checks, builds, first-load bytes, emulator suite | Not affected: no browser |
 | Pictures 01 to 44 | **All drawn in Inter.** They show the right words and numbers. Line breaks and widths can differ in CI's fonts. Any retaken for the owner will be in CI's fonts |
 
+**The math fonts load in this run**, so the second font fault (packages reached through a link) does not touch it. My checkout's packages are a link, but the shared runner mounts them as a real folder. I asked the servers of two running jobs for a KaTeX font: 200, all 5,208 bytes. The folders my pictures came from have real packages.
+
 **Nothing in this lane was changed, held or blocked because of a layout red**, so no decision has to be looked at again.
 
 **Running again now, in CI's fonts:** 67 of the 69 jobs, on the twelve together on `c9734b4b6bbe`, teacher side first.
