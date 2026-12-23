@@ -1,6 +1,6 @@
 # Delivery: 6.7 KB off a student's Home, every switch off (FL-1)
 
-Today's Home, for every student, not behind a switch. **Nothing on a screen changes.** Asked for by the integrator on 23 December. Not yet audited.
+Today's Home, for every student, not behind a switch. **Nothing on a screen changes.** Asked for by the integrator on 23 December. Audit eleven: take, once a full suite ends on the cut to land. Audit four ran it: 0 fail, nothing owed. Merging needs the owner's yes (Q272).
 
 | | |
 | --- | --- |
@@ -40,7 +40,7 @@ No accessibility support moved. Nothing on Home comes later than it did.
 ## Checks
 
 - **The same walk on `main`'s build and this one,** production builds, 1366 and 390 wide, light and dark: Home, three result pages, and "Practice this skill" pressed. Words, buttons and addresses are the same, and so is every picture but one per size. That one, the first result page, differs only by which build is walked second: swap the order and the difference swaps too. Walked one at a time, the two pictures are identical. Home's layout shift is 0.000 on both.
-- **`npm run test:platform`: 22,161 tests, 22,159 pass, 0 fail, 2 skipped** (tree `b1b65a6a534b`). On the `e9327740c` cut: ledger 0, lint 0 and the 35 tests of the three changed files; the full suite was not run again.
+- **`npm run test:platform`: 22,161 tests, 22,159 pass, 0 fail, 2 skipped** (tree `b1b65a6a534b`). On the `e9327740c` cut: ledger 0, lint 0, and audit four's full suite: 22,161 tests, 22,159 pass, 0 fail, 2 skipped (tree `a22517f78a15`).
 - **Shared walks:** the result page's (`studentResultUpNext`), the teacher journeys, Warm-Up reopen, extra time on the DOL, drafts across devices, and the student bar's text sizes: exit 0.
 - **One shared walk exits 1, on `main` too:** `recoveryDraftCrossDeviceJourneys` fails six "no page errors" checks, because something it asks for is refused (403) on this machine. Plain `main` `44403d0d1` fails the same six, with every other check the same. What is refused was not traced; the likely cause is this machine's closed network.
 - Related tests: 3,380, 0 fail. Planted faults: 9 of 9 caught.
