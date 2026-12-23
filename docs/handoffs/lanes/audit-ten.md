@@ -14,6 +14,9 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | AUDIT-SERVER-MARKED-ONLY `c72e643ed861…`, on top of it | **TAKE** with the same change, which is in the shared rule |
 | SOLVELITERAL-KEEPS-ITS-KEY `c191d80d85c5…` | **TAKE**. Its count tool is with audit four |
 | PRECALCULUS-E-EXACT-ANSWERS `be561ffd8fba…` | **TAKE WITH CHANGES**, switch off: two ways a wrong answer is marked right |
+| PLANE-SPACE-2, 3, 4 and 6 (`594119073403…`, `02b957093413…`, `5391e9cb8f62…`, `dc9dc8c2bfeb…`) | **TAKE** for the marking, switch off. The screens are audit eight's |
+| PLANE-SPACE-5-TEACHER `11d9c955c56c…` | **TAKE WITH CHANGES**: with the switch off, the build is not today's |
+| PLANE-SPACE-7-LESSON `3216dd981e43…` | **TAKE** for the marking, last, after SYSTEMS-3X3-LESSON |
 | GEOMETRY-B-PROOF-BUILDER `0db07ae4ef65…`, on GEOMETRY-A2 | **TAKE**, switch off. One thing owed before the switch goes on: a blank row makes the message name the wrong line |
 | CONTENT-FIXES-2-COURSE `70b131577ec0…`, answer keys | **TAKE**. Its note lists one change that is not in the patch |
 | CONTENT-FIXES-5-TAGS `8adae35af667…`, and the answer keys in CONTENT-FIXES-3-WORDING `fcf3825ec402…` | **TAKE** for the keys. No test holds a new key; one is suggested |
@@ -208,6 +211,24 @@ The rest of this section is the first cut, `8164a218e821…`.
 
 - INSTRUCTION-ALARMS: a new action, a new name for one, a new question field, a new tool and a new section role each turn it red, 5 of 5.
 - TEST-NETWORK-GUARD: 2 planted faults, 1 red. The green one lets a connection that names both a socket file and a port through; raised, not owed.
+
+## PLANE-SPACE 2 to 7: TAKE for the marking, with one change owed in patch 5
+
+Applied in order on main `32a5b9bb4`, with SYSTEMS-3X3-LESSON `968f4b89dca5…` before patch 7. Every tree is the one the lane states; the last is `0d1d11036130`.
+
+**Owed, in PLANE-SPACE-5-TEACHER: with the switch off, the build must be today's.** The lane's page says no patch changes any built file. Patch 4 changes none. Patch 5 changes 450 of 783, and did so on two builds. The cause is one line of code: with the switch off, Pre-Flight's file still loads `toolCapabilities.js`, which main's does not. The other files differ only because their names do. Commit `c396a1d63` brought it in; the commit before it is clean. No student or teacher would see it, but "off is today's" is the promise. The lane's own checks of patches 2 to 7 had not finished when it wrote the page.
+
+**What I ran on the marking**
+
+- **60,000 builds** over the four goals, through the real server grader, against a solver of my own in exact fractions. No disagreement; 20,892 were right.
+- **6,000 lists of moves** on random systems, against my own replay: whole routes, routes cut short, a move left out, a multiplier turned negative, a times-0, a plane added to itself. No disagreement; 1,310 were right.
+- **16 malformed answers**: nothing, words for numbers, four planes, decimals, numbers out of reach, 100,000 moves. None is right, none stops the server, none took longer than 1 ms.
+- **The real grading function on the emulator:** 12 of 12, switch on and off. A verdict or a system sent by the browser is ignored. With the switch off, all is held for the teacher.
+- **Planted faults:** 17 over the arithmetic, the grader, the blank rule and Pre-Flight. All red.
+- **The lesson, patch 7:** switch off, it imports to the same questions, byte for byte. Switch on, two questions change, Classwork and Practice, and Pre-Flight has no errors.
+- **Gates here:** each patch's ledger exits 0 against the one before; on the last tree lint 0, build 0, first load within its limit, 98 of 98. **Not run by me:** the full platform suite on these trees. The lane has not finished it for patches 2 to 7 either, so it is owed by whoever lands them.
+
+**Known, and said by the lane:** until BLANK-SUBMIT lands, an untouched build sent straight to the server costs a try. **Raised, not owed:** Turn the planes gives part credit for each letter that stands alone. If a system opens with one already alone, any one move earns a third. Pre-Flight could refuse such a system.
 
 ## PRECALCULUS-E-EXACT-ANSWERS (sha256 `be561ffd8fba…`, tree `4a4930af868e`): TAKE WITH CHANGES, switch off
 
