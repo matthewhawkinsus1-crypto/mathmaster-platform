@@ -2,6 +2,28 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-23: the last group, on accounts that have WORK in them
+
+**How:** as below, on main `2e9ff54b9927`. "proved" first; nothing outside answered. The made-up work (3 lessons, 3 students' answers, an extension, an excusal, an extra attempt) was written straight into the emulator. **One stored time was moved back** to 14 December in the emulator, because retiring the shared copy waits for a full school day.
+
+**Everything did what it says.** Three rows, none cut:
+
+| Row | Where | What an administrator sees | Embarrassing | File | Smallest change |
+| --- | --- | --- | --- | --- | --- |
+| AF-11 | Evidence & mastery access, Check, with 5 records to update | "Not ready — finish assigning teachers of record, then run this again", in red, though it has just said that no class is without a teacher. What is needed is the button beside it, Backfill record access | yes | `src/components/admin/ClassesAdmin.jsx` | When no teacher is missing: "Not ready. Press Backfill record access." |
+| AF-12 | Combine with another account, two accounts with work | The table heads break inside words: "Assignmen / t", "accoun / t" | no | `src/components/admin/CombineAccountsDialog.jsx` | A least width on the table, as AD-15 |
+| AF-13 | Students' own assignment controls | Times in computer form: "Waiting for 2026-12-24 to end (2026-12-25T06:00:00.000Z)". "1 assignments would be stripped" | no | `functions/shared/overrideRetirementGate.mjs`, `src/components/admin/StudentControlsMigrationCard.jsx` | The date in words; "1 assignment" |
+
+| Step | Written |
+| --- | --- |
+| Backfill record access | the class and teacher on 5 records of work; a second check finds none |
+| Move extension details | an audit line only: the server had already moved them when the lesson was written |
+| Class-scoped lists, then opening: on, off | one setting. The student's lessons opened as before with both on. Turning them off in the wrong order is refused, and says why |
+| Student controls: copy, record, retire, strip dry run, strip, roll back, restore | each its own record. The strip took both students' controls off the lesson and kept a copy; the restore put the same four back |
+| Combine two accounts that both have work | the higher grade of each lesson is kept (100 stays over 25; 25 becomes 100; a lesson only one had is copied); the retired account keeps its own; one merge record |
+
+Another settings matter went to the lead by message only. **Still not walked:** the AI check, Google sign-in, the pre-production reset.
+
 ## 2026-12-23: what FOLLOWS a save in Administration
 
 **How:** main `e9327740ce0d`, built, on the shared sealed rig (`41504acce`), with the real server functions and rules on local emulators, project `demo-browser-walk`. The rig said "proved" before a page opened, and nothing outside answered. One made-up teacher, one class, nine made-up students, emptied and made again before each of three runs. 1366x768. Every database record was read before and after each step. Scripts: `slice-patches/polish-top-twenty/checks/after-a-save/`.
@@ -56,13 +78,17 @@ Three matters about accounts went to the lead by message only.
 | `course-table-says-what-it-does` (AD-2), `08c86981` | TAKE | Waits for the owner's yes |
 | `ai-check-plain-words` (AD-1), `602dee71` | TAKE WITH ONE CHANGE: with no AI key on the server, the reply is itself a command and the open box printed it | Recut: `3cf5c144dbdb07fe6280e696f5ec0ad5228a3f05a7b05dd76f712b9824c437d0`, tree `08434e1873b443174d0c15c11fc4bb6c95ae7b47`, for the difference check |
 
-**The recut:** the audit's one line, and a test that draws the page with the server's own reply (red without the line). Ledger and lint clean. On main `e9327740ce0d` with `reset-pin-looks-off` (tree `fb70f5a21916ac49f90c8eaa67a530e0e414eda3`): build clean, 0 bytes on the first load and no file changed. Browser check AD1, given the server's own no-key reply: red on main (the command is in view), green with it. The full suite on the two is running.
+**The suite on 159 and 162 together** (main `44403d0d1fe9` with P18's file, tree `640c7c41beb1612aa18b994035319ecd0282a457`), alone, four shards, exit 0 each: 22,163 tests, 22,161 passed, 0 failed, 2 skipped (the two that run only inside the Firestore emulator).
 
-## 2026-12-23: AD-8 cut, HELD, NOT DELIVERED YET
+**On main `2e9ff54b9927`:** every waiting patch of this lane but the held `inspector-question` draft applies with `git apply --3way`, ledger exit 0. No test was run again there.
+
+**The recut:** the audit's one line, and a test that draws the page with the server's own reply (red without the line). Ledger and lint clean. On main `e9327740ce0d` with `reset-pin-looks-off` (tree `fb70f5a21916ac49f90c8eaa67a530e0e414eda3`): build clean, 0 bytes on the first load and no file changed. Browser check AD1, given the server's own no-key reply: red on main (the command is in view), green with it. The full suite on the two, alone, four shards, exit 0 each: 22,163 tests, 22,161 passed, 0 failed, 2 skipped (the two that run only inside the Firestore emulator).
+
+## 2026-12-23: AD-8 cut, DELIVERED FOR AUDIT
 
 `slice-patches/polish-top-twenty/administration/reset-pin-looks-off.patch`, on main `e9327740ce0d`. Waits for the owner's yes. sha256 `f060207cb96bff2a11c9043de1ec79065500556b31518f4ac17d973786a04998`, tree after `4fd4263daed2f55ae9f443a3968cb3e3cfaead5d`. One line of `src/SignInAccess.jsx` (509): "Reset PIN" is drawn faded for a student with no PIN, when it is already switched off. Server functions touched: none.
 
-- **Ran:** its test, red with the fix removed; switch ledger, exit 0. Build and first load with the AI check recut: clean, 0 bytes. Browser check AD8: red on main (28 of 28 buttons look other than they are), green with it. **Running:** the full suite.
+- **Ran:** its test, red with the fix removed; switch ledger, exit 0. Build and first load with the AI check recut: clean, 0 bytes. Browser check AD8: red on main (28 of 28 buttons look other than they are), green with it. The full suite with the AI check recut, alone, four shards, exit 0 each: 22,163 tests, 22,161 passed, 0 failed, 2 skipped (the two that run only inside the Firestore emulator).
 - **Beside the 13 other patches in that file, both orders, `git apply --3way`:** the source never conflicts with those that apply to this main. The one clash is the ledger record `docs/plans/switch-ledger/src/SignInAccess.jsx.json`; keep both entries. Seven do not apply to this main at all, with or without this one; none of them touches this button.
 
 ## 2026-12-23: audit three on the re-cuts and row 162
@@ -71,8 +97,8 @@ Three matters about accounts went to the lead by message only.
 | --- | --- | --- |
 | `demo-plain-words` (143), `f189fbb9` | CONFIRMED | Waits for the owner's yes |
 | `this-week-for-a-teacher` (321), `f58546d7` | CONFIRMED | Waits for the owner's yes |
-| `classes-before-repairs` (159), `93cd9b08` | TAKE WITH ONE CHANGE: crash counts that cannot be read are said at the top, not out of sight | Recut: `83274c2c`. Full suite running |
-| `math-tools-opens-on-its-list` (162), `38024e87` | TAKE WITH TWO CHANGES: `workViewOpenerCover.mjs` chooses the tool; the accessibility scene opens the fold | Recut: `b3b610b6`. Full suite running |
+| `classes-before-repairs` (159), `93cd9b08` | TAKE WITH ONE CHANGE: crash counts that cannot be read are said at the top, not out of sight | Recut: `83274c2c`, CONFIRMED |
+| `math-tools-opens-on-its-list` (162), `38024e87` | TAKE WITH TWO CHANGES: `workViewOpenerCover.mjs` chooses the tool; the accessibility scene opens the fold | Recut: `b3b610b6`, CONFIRMED |
 
 This lane had missed that `workViewOpenerCover.mjs` relied on the first tool opening by itself; the audit found it. New words for the owner's yes: "Crash counts could not be read:" and the reason.
 
@@ -298,3 +324,6 @@ Browser checks: `slice-patches/polish-top-twenty/checks/check.mjs` (red on main,
 | AF-8. Classes, Delete on an empty class | Gone on one click. Deactivating a student asks first; this does not | no | administrator | `src/components/admin/ClassesAdmin.jsx` | the made-up school on the emulator rig |
 | AF-9. Accounts, Save class with nothing changed | "was moved to Algebra I, Period 1", the class they were in, and a line in the audit log | no | administrator | `src/SignInAccess.jsx` | the made-up school on the emulator rig |
 | AF-10. Combine with another account | "District ID: changes from 9111366 to 9111366", "0 other assignments only on … are not touched" | no | administrator | `src/components/admin/CombineAccountsDialog.jsx` | the made-up school on the emulator rig |
+| AF-11. Evidence & mastery access, Check, with 5 records to update | "Not ready — finish assigning teachers of record, then run this again", in red, though it has just said that no class is without a teacher. What is needed is the button beside it, Backfill record access | yes | administrator | `src/components/admin/ClassesAdmin.jsx` | made-up work on the emulator rig |
+| AF-12. Combine with another account, two accounts with work | The table heads break inside words: "Assignmen / t", "accoun / t" | no | administrator | `src/components/admin/CombineAccountsDialog.jsx` | made-up work on the emulator rig |
+| AF-13. Students' own assignment controls | Times in computer form: "Waiting for 2026-12-24 to end (2026-12-25T06:00:00.000Z)". "1 assignments would be stripped" | no | administrator | `functions/shared/overrideRetirementGate.mjs`, `src/components/admin/StudentControlsMigrationCard.jsx` | made-up work on the emulator rig |

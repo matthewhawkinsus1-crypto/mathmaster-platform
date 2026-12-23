@@ -1,5 +1,5 @@
 // What FOLLOWS a save in Administration, on the sealed rig: real functions, real rules, made-up people.
-// RIG_DIR=<the rig> OUT=<folder> bash in.sh node walk.mjs <one of the three scripts beside this one>; run the rig's seed.mjs before each.
+// RIG_DIR=<the rig> OUT=<folder> bash in.sh node walk.mjs <one of the scripts beside this one>; run the rig's seed.mjs before each.
 // For each step: what the screen said, and every record that changed. The administrator's address is masked everywhere.
 import fs from 'node:fs'; import { createRequire } from 'node:module'; import { pathToFileURL } from 'node:url';
 const R=process.env.RIG_DIR; const { chromium } = await import(pathToFileURL(`${R}/engine.mjs`)); const { PROJECT, tree, work } = await import(pathToFileURL(`${R}/where.mjs`));
