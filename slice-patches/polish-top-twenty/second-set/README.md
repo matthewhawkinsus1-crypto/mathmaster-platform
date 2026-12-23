@@ -1,13 +1,13 @@
 # Polish top twenty, second set
 
-What is delivered, and what ran, is in `docs/handoffs/lanes/polish-top-twenty.md`. Base of each: main `06dfdc16382a`. Every patch waits for the owner's yes. Server functions touched: none.
+What is delivered, and what ran, is in `docs/handoffs/lanes/polish-top-twenty.md`. Base: main `06dfdc16382a` for `path-coverage-words` and `graded-means-finished`, main `44403d0d1fe9` for the other three. Every patch waits for the owner's yes. Server functions touched: none.
 
 | Patch | Rows | sha256 | Tree after |
 | --- | --- | --- | --- |
-| `demo-plain-words.patch` | 143 | `8140706f9df8a613c9896664d8e75f81243ff7f39e97b873c0f50f64b79a0e1c` | `0bd789a3d56e3d88cbb1bc057a9a6f820c7812b5` |
+| `demo-plain-words.patch` | 143 | `f189fbb909dcec73d4f4071c4d95d706ec5bb4eaa35f996d20ed472e7dda3317` | `d503f762bce38092db9dc669c2fe654e4bc43c6c` |
 | `path-coverage-words.patch` | 152, 160 | `8be2387f0bdaa5ee504b2540aebecaa258b7579eb2232b5a514ba0d41a6f3b5d` | `f23103209803d98bcb74ca5b793b044a19d6693d` |
-| `this-week-for-a-teacher.patch` | 321 | `3365d96f2b85f4ae35df5cfb80be8a15b84a1d3613823911d0d49b1cd0d905a7` | `b167b0821eec59d827d3e339d946094db5833b0a` |
-| `classes-before-repairs.patch` | 159 | `1ab87f4bfcc5d6997d5fe0760d0538ca06346de2fdb381ac856397841ad4e049` | `7f00710ece904109504e88f72e5ef185376e05d3` |
+| `this-week-for-a-teacher.patch` | 321 | `f58546d7bf9df013efc4cbbadfe6fb0a89be84d469850fc45f2454f0a4a30d97` | `65db79d092859b6e0f6c6ef23598dcca2fd8ae9d` |
+| `classes-before-repairs.patch` | 159 | `93cd9b087ab1e31bc85b33799283764c0336459bc0da888f20e6822591948b18` | `a642f7f431a03453fa5fa2ce043f478dfcda5950` |
 | `graded-means-finished.patch` | coordinator's first hour, rank 17 | `5652f4fce5b7cf8a7bd362e40bd27914ca0d3bab70a42ec0c8ed59d27777f348` | `2c39e90a92e4fa8b534bb8142a658633e1ceb910` |
 
 **Words.** Today's words stand beside the proposed ones in each patch's own note (`docs/plans/switch-ledger/notes/polish-top-twenty-*.md`, inside the patch).

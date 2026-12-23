@@ -2,6 +2,18 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-23: second set audited; two patches recut, one note changed; row 162 delivered
+
+**Audit three on the second set:** four TAKE, `classes-before-repairs` TAKE WITH ONE CHANGE, each on the owner's yes. Recut on main `44403d0d1fe9` (new hashes in the second-set table below):
+
+- `classes-before-repairs`: this lane had moved the crash alert out of sight, to the foot of the page. It is first on the page again, with classes under it and the other health boxes below. One word was added to the audit's change: `textAlign: 'left'` on the alert, whose text went to the centre once it stood outside its box. Browser check with one made-up failure: alert 233 px down, "Create a class" 352 px (main: 333 and 3,307).
+- `demo-plain-words`: "Graded results", not "Graded assignments".
+- `this-week-for-a-teacher`: only the note changed. It now tells the owner that the proposed sentence no longer names the test.
+
+**Row 162 delivered for audit** (`third-set/`, on top of P18, on main `06dfdc16382a`): full platform suite alone, four shards, exit 0 each: 22,154 tests, 22,152 passed, 0 failed, 2 skipped (the two that run only inside the Firestore emulator).
+
+**Running:** the full platform suite on all ten patches of the first two sets on main `44403d0d1fe9` (tree `25bc08ef5f5280a1a82b5e2bba0e1d5cbf44e45b`). On that tree already: lint, build and first-load budget clean; +1 byte on each first load, all from `no-skip-link-on-paper`.
+
 ## Outside requests this lane made, 2026-12-23
 
 Six plain GET requests from a test browser in this lane's container got an answer from outside addresses, while the lane was testing whether outside hosts were cut off. No sign-in, no data sent, no app page open, nothing read from the answers.
@@ -17,9 +29,9 @@ Before the lead's block rule arrived, this lane also opened pages of the in-memo
 
 **What does block here:** `--no-proxy-server` together with `--host-resolver-rules`, seen to refuse real hosts before any page opens (`slice-patches/polish-top-twenty/checks/`).
 
-## 2026-12-23: row 162 cut, NOT DELIVERED YET; two claims from the coordinator's first hour
+## 2026-12-23: row 162 cut (delivered since, see above); two claims from the coordinator's first hour
 
-**Row 162**, `slice-patches/polish-top-twenty/third-set/`, on top of P18: sha256 `38024e87c259b983c3dc4055a3727fea578c8c96fd3938f86a551b1be066b9ce`, tree after `5de083439b7738df85968bfc6bf40b929a9ef2c1`. Browser check red on main, green with it; its own tests red with the fix removed; the accessibility certification's `teacher-math-tools` scene passes at both sizes; 0 bytes on the first load; ledger, lint and build clean. The full platform suite is running.
+**Row 162**, `slice-patches/polish-top-twenty/third-set/`, on top of P18: sha256 `38024e87c259b983c3dc4055a3727fea578c8c96fd3938f86a551b1be066b9ce`, tree after `5de083439b7738df85968bfc6bf40b929a9ef2c1`. Browser check red on main, green with it; its own tests red with the fix removed; the accessibility certification's `teacher-math-tools` scene passes at both sizes; 0 bytes on the first load; ledger, lint and build clean.
 
 **Rank 20, Find does not find pages** ("report" answers two standards about credit reports). Claim only: a page found by name must be opened by `src/app/teacher/TeacherWorkspace.jsx`, the integrator's. The rest is `src/platform/teacher/teacherSearch.js` and `src/components/teacher/TeacherQuickSearch.jsx`, where no other lane's patch was found. The lead has asked the integrator; held until answered.
 
@@ -34,7 +46,7 @@ Before the lead's block rule arrived, this lane also opened pages of the in-memo
 
 ## 2026-12-23: all ten recut on main `06dfdc16382a`
 
-These hashes replace every earlier one. Base of each: `06dfdc16382a`. Every patch waits for the owner's yes. Server functions touched: none.
+These hashes replace every earlier one. Base of each: `06dfdc16382a`, but for the three recut since on `44403d0d1fe9`. Every patch waits for the owner's yes. Server functions touched: none.
 
 **First set, audited** (audit three, `claude/lane-audit-three` at `104196a40`): four TAKE as they were; `no-skip-link-on-paper` TAKE WITH ONE CHANGE, made here (the ring round the keyboard link shows whole again). It adds **1 compressed byte** to each first load, which is the owner's to accept; no way round it was found. `projector-whole-letters` gained a line in its note about browsers older than 2022. The other three changed only in base.
 
@@ -51,10 +63,10 @@ These hashes replace every earlier one. Base of each: `06dfdc16382a`. Every patc
 
 | Patch | Rows | sha256 | Tree after |
 | --- | --- | --- | --- |
-| `demo-plain-words.patch` | 143 | `8140706f9df8a613c9896664d8e75f81243ff7f39e97b873c0f50f64b79a0e1c` | `0bd789a3d56e3d88cbb1bc057a9a6f820c7812b5` |
+| `demo-plain-words.patch` | 143 | `f189fbb909dcec73d4f4071c4d95d706ec5bb4eaa35f996d20ed472e7dda3317` | `d503f762bce38092db9dc669c2fe654e4bc43c6c` |
 | `path-coverage-words.patch` | 152, 160 | `8be2387f0bdaa5ee504b2540aebecaa258b7579eb2232b5a514ba0d41a6f3b5d` | `f23103209803d98bcb74ca5b793b044a19d6693d` |
-| `this-week-for-a-teacher.patch` | 321 | `3365d96f2b85f4ae35df5cfb80be8a15b84a1d3613823911d0d49b1cd0d905a7` | `b167b0821eec59d827d3e339d946094db5833b0a` |
-| `classes-before-repairs.patch` | 159 | `1ab87f4bfcc5d6997d5fe0760d0538ca06346de2fdb381ac856397841ad4e049` | `7f00710ece904109504e88f72e5ef185376e05d3` |
+| `this-week-for-a-teacher.patch` | 321 | `f58546d7bf9df013efc4cbbadfe6fb0a89be84d469850fc45f2454f0a4a30d97` | `65db79d092859b6e0f6c6ef23598dcca2fd8ae9d` |
+| `classes-before-repairs.patch` | 159 | `93cd9b087ab1e31bc85b33799283764c0336459bc0da888f20e6822591948b18` | `a642f7f431a03453fa5fa2ce043f478dfcda5950` |
 | `graded-means-finished.patch` | coordinator's first hour, rank 17 | `5652f4fce5b7cf8a7bd362e40bd27914ca0d3bab70a42ec0c8ed59d27777f348` | `2c39e90a92e4fa8b534bb8142a658633e1ceb910` |
 
 **Full platform suite, on the ten together** (tree `8b4306f1a4384a254066cdcb7792f07a9d3d1c9d`), alone, four shards, two at a time, exit 0 each: 22,169 tests, 22,167 passed, 0 failed, 2 skipped (shards 5,582 / 5,403 / 5,930 / 5,254). The two skipped run only inside the Firestore emulator (`tests/platform/retroactiveAccommodationEmulator.test.mjs`); run there on the same tree, both pass. A copy of this lane's `checks/` folder lay untracked in that worktree during the run. Not run: the rules suite, `build:firebase`, the CI browser workflows.

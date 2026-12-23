@@ -1,6 +1,6 @@
-From 46362c2c29f93d994e074ce3a9c16484bcf21953 Mon Sep 17 00:00:00 2001
+From b2d431fc6227892ce714be993a0ba2b2b3025fb5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 02:07:20 +0000
+Date: Wed, 23 Dec 2026 03:42:43 +0000
 Subject: [PATCH] This week, said to the teacher
 
 Notes written to the student stood on a panel only the teacher reads, beside the planner's own names for its reasons.
@@ -8,21 +8,21 @@ From row 321. Waits for the owner's yes.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
 ---
- ...lish-top-twenty-this-week-for-a-teacher.md | 27 ++++++++++++
+ ...lish-top-twenty-this-week-for-a-teacher.md | 29 +++++++++++++
  .../StudentLearningProfileView.jsx.json       |  5 +++
  .../teacher/StudentLearningProfileView.jsx    | 31 ++++++++++++-
  tests/platform/thisWeekForATeacher.test.mjs   | 43 +++++++++++++++++++
- 4 files changed, 104 insertions(+), 2 deletions(-)
+ 4 files changed, 106 insertions(+), 2 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-this-week-for-a-teacher.md
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
  create mode 100644 tests/platform/thisWeekForATeacher.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-this-week-for-a-teacher.md b/docs/plans/switch-ledger/notes/polish-top-twenty-this-week-for-a-teacher.md
 new file mode 100644
-index 000000000..a7dd97545
+index 000000000..01242457f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/polish-top-twenty-this-week-for-a-teacher.md
-@@ -0,0 +1,27 @@
+@@ -0,0 +1,29 @@
 +# This week, said to the teacher (lane: polish top twenty)
 +
 +Box **a**, a visible change with no switch. **Waits for the owner's yes.** From row 321.
@@ -50,6 +50,8 @@ index 000000000..a7dd97545
 +| reasoning evidence supports more demand | deeper thinking, because recent work supports it |
 +
 +**What does not change:** What a student reads, and what is chosen for them. A reason with no words here is shown as today.
++
++**For the owner to know:** today's sentence names the test that is coming up or that the student is preparing for. The proposed one says "a test" and does not name it. The line above it still shows the test's code name beside the level of depth.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
 new file mode 100644
 index 000000000..d751d5ed3

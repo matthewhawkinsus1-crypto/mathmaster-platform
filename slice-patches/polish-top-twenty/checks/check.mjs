@@ -124,6 +124,18 @@ const CHECKS = {
     for (const words of ['Roster migration check', 'Evidence & mastery access', 'Student privacy on assignments', 'Crash reporting: Off']) repairs.push(Math.round(await page.getByText(words, { exact: true }).first().evaluate((e) => e.getBoundingClientRect().top + window.scrollY)));
     return [top < 768 && repairs.every((at) => at > top), `"Create a class" is ${top}px down; the repairs are at ${repairs.join(', ')}`];
   },
+  '159-crash': async (page) => {
+    // One made-up failure, new today: the alert must be the first thing on the page, and classes next.
+    await app(page, '&rootAdmin=1');
+    await page.evaluate(() => { const day = new Date(Date.now()).toISOString().slice(0, 10); window.__mmHarnessStore.set(`platformHealthDaily/${day}`, { day, buckets: { b1: { kind: 'render', family: 'made-up-family', questionType: 'algebra', signature: 'TypeError _ #', build: 'abc1234', screen: '/assignments/:id', role: 'student', count: 3, reporters: 2 } } }); });
+    await page.getByRole('button', { name: 'Administration', exact: true }).first().click();
+    const alert = page.getByRole('alert').filter({ hasText: 'needs a look today' });
+    await alert.waitFor();
+    const at = (locator) => locator.evaluate((e) => Math.round(e.getBoundingClientRect().top + window.scrollY));
+    const [first, classes] = [await at(alert), await at(page.getByText(/^(Create a class|Edit class)$/).first())];
+    const align = await alert.evaluate((e) => getComputedStyle(e).textAlign);
+    return [first < classes && classes < 768 && ['left', 'start'].includes(align), `the alert is ${first}px down (text ${align}); "Create a class" ${classes}px`];
+  },
   160: async (page) => {
     await app(page, '&rootAdmin=1');
     await page.getByRole('button', { name: 'Administration', exact: true }).first().click();
