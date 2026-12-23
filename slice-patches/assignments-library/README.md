@@ -54,7 +54,7 @@
 
 ## Six held cuts of 23 December, on main `2e9ff54b9927` (being checked, not delivered)
 
-The builds, the screens and the full suite are still running. Nothing here is ready for an audit until this line says so.
+The full suite is still running. Nothing here is ready for an audit until this line says so. Rows 1, 3, 4, 5 and 6 of the ranked list on the lane's page, and "Grade Transfer" by the lead's yes of 07:24 UTC. Each is on main alone; none has a switch; all are words a teacher sees, so **each waits for the owner's yes**.
 
 | Patch | sha256 | tree |
 | --- | --- | --- |
@@ -65,6 +65,34 @@ The builds, the screens and the full suite are still running. Nothing here is re
 | `HELD-EDITOR-COUNTS-QUESTIONS` | `50dad4c80f5f75c0d4ef11623a6652d3c817c3b45f774147d40281751d35a4f1` | `b88783ef2e36` |
 | `HELD-EDITOR-NAMES-GRADE-EXPORT` | `bdd4f1023a2ba8a317e7b7eefd6a84515553fd8b181137b05cb35a3ab19946af` | `1ad4f946941f` |
 
+
+**The words, before and after**
+
+| Patch | Was | Now |
+| --- | --- | --- |
+| EDITOR-SHOWS-THE-QUESTION | "Solve {{equation}}." beside "stepAlgebra" | "For example: Solve 4x + 3 = −13." with its mathematics drawn, beside "Step-by-step algebra workspace". The box that asks before Remove says the same words |
+| CLIPBOARD-REFUSED-IN-WORDS | "Failed to execute 'readText' on 'Clipboard': Read permission denied." | "Your browser blocked the clipboard, so nothing was copied or pasted. Allow the clipboard for this site in your browser, then press the button again." |
+| REPAIR-SAYS-WHAT-CHANGED | "Question ID q1", "4 changed fields · activityRole · prompt · sectionId · sectionTitle", the names twice | "Question 1", "Changes the question's words." |
+| REPAIR-CENTER-PLAIN-WORDS | "Stable ID: q2 · status: needsRepair"; "Quality blocker · runtimeContract.94528b95 · runtimeContract"; "the immutable questionId"; "a parseable V5 draft" | "Needs repair"; "Quality blocker" and its sentence; "MathMaster checks a pasted AI reply first and shows you what it would change. Nothing is saved until you press Apply staged repair."; "The problems below keep this assignment out of the Library. You can still open it in Student Preview / Review to see exactly what students would see while you repair it." |
+| EDITOR-COUNTS-QUESTIONS | "37 included · 0 excluded · 37 stored · 59.5 total grade-weight units" | "37 questions · grade weights add up to 59.5"; with one excluded, "36 of 37 questions included, 1 excluded · grade weights add up to 58" |
+| EDITOR-NAMES-GRADE-EXPORT | "Grade Transfer will mark anything already exported…" | "Grade Export will mark anything already exported…" |
+
+**What ran**
+
+- **New tests, 21, each cut on main:** 4, 7, 6, 1, 2 and 1. With the change taken out, in 26 ways, a test turned red each time.
+- **First load, by content with file names held still:** 0 bytes and no file changed, on all three pages, for each cut and for all six with the repair pair. The first try added 14 to 43 bytes; the helpers now sit in files both screens already load, and the question's words load when the editor opens.
+- **Together:** the six over the repair pair join with no conflict in a product or test file. Three ledger records meet (`AssignmentQuestionEditorBase.jsx`, `AssignmentQuestionEditor.jsx`, `IncompleteAssignmentRepairCenter.jsx`) and need every entry kept. Ledger 0 on the joined tree, `17c5ad07f679`. The two places NOTICES-ABOVE-THE-BUTTONS changes in the editor still apply.
+- **On screen:** the six with the repair pair, a production build behind the sealed rig, sign-in, then Assignments, ⋮, Edit Questions, and an upload that needs a repair. 1366 by 768; the cards also at 1024 by 768. The built-in Solving Linear Equations (37 questions) shows no blank and no code word. Nothing was asked of an outside host.
+- **Built-in lessons:** 471 of 1,729 questions have blanks, and all 471 fill.
+- **Server functions:** none.
+- **Not on screen:** the Grade Export message, shown by its test only. **Not tested:** what the editor shows if the file with the question's words does not load; it is written to fall back to main's words.
+
+![The first line](pictures/editor-first-line.jpg)
+![The cards, with the patch](pictures/editor-cards.jpg)
+![A blocked clipboard](pictures/clipboard-refused.jpg)
+![A checked reply](pictures/repair-says-what-changed.jpg)
+![An unfinished upload](pictures/repair-center-plain-words.jpg)
+(Left: main. Right: the six with the repair pair. The cards: with the patch only.)
 
 ## `LIBRARY-FILTERS-SAID` and `HELD-LIBRARY-OPENS-ITS-LESSON`
 

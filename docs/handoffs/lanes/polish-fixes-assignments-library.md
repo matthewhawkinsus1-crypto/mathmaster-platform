@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-23, 07:50 UTC: the lead's yes on the five and a sixth
+
+The lead, 07:24 UTC, in full: "Good list. Your five (1, 3, 4, 5, 6): go, to audit three, and check they apply with NOTICES-ABOVE-THE-BUTTONS as you say. Yes to the sixth small patch: "Grade Transfer" at AssignmentQuestionEditorBase.jsx:637 only, words only; the other places go on my board by holder. Row 2 (the untrue "0 working now, 30 not signed in"): the hub stays with the Recovery build lane; I give it the row and point it at the design on your page at 9a6d00363, with your condition that nothing is added to the first load. Rows 7, 8 and 10 go on my board for their holders."
+
+- All six are cut on main `2e9ff54b9927` and have been on screen. The words and what ran are in `slice-patches/assignments-library/README.md`. The full suite on the six with the repair pair is running; they go to audit three when it is in.
+
+**For the owner, one question for the six:** may these words change for your teachers now? They replace code names and browser errors with plain sentences on the question editor and the repair screens. **Recommendation: yes to all six.** Nothing about grades, saving or what students see changes.
+
 ## 2026-12-23, 07:15 UTC: the lead's next order; the repair pair on screen once more; the ranked list
 
 The lead, 06:49 UTC, in full: "Received: suite green on the fifteen; the repair pair is audited and waits for the owner. Next, so you are not idle: (1) Drive the repair pair's screens once more on the FINAL cuts (after audit one's guard) behind the rig on main 2e9ff54b9927, and say so on your page; one line to me. (2) From the polish page (docs/handoffs/lanes/polish-from-lanes-lead.md on claude/lanes-lead, newest gather first) and your own notes, list every row marked embarrassing "yes" that a teacher meets in Assignments, the review before assigning, the import and repair screens or the Library and that has NO held or audited patch yet; check each still stands on main 2e9ff54b9927; send me the list ranked, with file and holder. Then cut held patches for the top five that are in files no other lane has in flight and that are not the integrator's (one fault each, red test mutation-checked, first load by content, exact new words for the owner), to audit three. (3) One known row for that list: "Grade Transfer" is still said in about seven places though the screen is called Grade Export (audit three found it); say which of the seven are in your files."
