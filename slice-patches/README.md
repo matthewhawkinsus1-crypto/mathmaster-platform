@@ -73,10 +73,10 @@ Every one is cut on main `761c10b81bf7` (tree `b31ee12713ad`) and also applies t
 | `CALCULATOR-POINT-HINT` | 326 | The calculator says "Tap a point", not "Tap a gray point". | `89da455a3fc46cd51a1770b4542067db5a426b47f2d70bcc1f207f1a79775e5e` | `30bcdbc2ad84904fac222ef21ded6a49b37b21e8` |
 | `POINT-CARD-SAYS-X-ONCE` | 88 | A point card says its x once. | `2ae343eab43771a9e582494ff9e6031dec701307af0b7de12de40534a8dd6fe0` | `7a4bc539004950b722911dc05a0d44a608f59ba6` |
 | `LOADING-THE-TOOL` | 356 | A tool that is loading says "Loading the tool…". | `62c422071892b8bd26f53a935e0034ad7e999ff4eef43d7356c95ef2ee178916` | `e9b3bd2d7121f35c444d267346cd79e600790d67` |
-| `BUILDER-OPENS-EMPTY` | 85 | The function builder opens on an empty plane, not a flat line called a quadratic. | `70435f03cc4203a8d25f80083e840e2502b7bb14354756903d0b91fb25c5064e` | `7ab6f31ea334756a1e77292fe5a57aa1a9d01fda` |
-| `ONE-SUBMIT-IN-WORK-VIEW` | 346 | Work View has one Submit, in the side list, and it always says what it costs. | `e16dd83925d3ab47ca19673ac5e81e0d6de732c305260525c10eff32e8fc6dbb` | `381fde27ab35f0b23f5a48978aa98521d3468709` |
+| `BUILDER-OPENS-EMPTY` | 85 | The function builder opens on an empty plane, not a flat line called a quadratic. | `30189eced45a5b23b3fa4fa9602d338bba022594a319c3d1b397105f0d327930` | `0644493c2c54f066f870af74e85ac4fad451a564` |
+| `ONE-SUBMIT-IN-WORK-VIEW` | 346 | Work View has one Submit, in the side list, and it always says what it costs. | `628354d941780f9150cf6df2e6e346c734405fa091ab0aceffad6b1c4a729ee4` | `efa72e633d6842bd3add07b7c73f05f79d549e42` |
 | `MATH-SAMPLE-PALE-IN-DARK` | 229 | In dark mode the sample in an empty math box is paler than an answer. | `446db9f2680124c069f5fce4ebe17251e39095c7f23d49bc9b72e795163280e9` | `5637ebf068ffbe6176e8ed3f9648ce691ee28035` |
-| **`COMBINED-NINETEEN`** | | All of the above | `a5dd4c57e5d8b6a91e22ba20125e11cdfe642d5d977f558cde8cbbc199f375b9` | `d509649b2ebba43359a05b209de9c5a1bc64ad38` |
+| **`COMBINED-NINETEEN`** | | All of the above | `4311128d4018d52c0e985e2657ee4535b63abbde4fc455b48e6989b81eb42324` | `ed5a46eba5772adc4d003972cb5cd818331a547d` |
 
 **Audit two, 23 December: ten TAKE, `ONE-SUBMIT-IN-WORK-VIEW` TAKE WITH ONE CHANGE.** These are the re-cuts. Four hashes are new: that one, `STAAR-TASK-CARD-PINNED`, `POINT-CARD-SAYS-X-ONCE` and `COMBINED-NINETEEN`. What changed:
 
@@ -84,7 +84,14 @@ Every one is cut on main `761c10b81bf7` (tree `b31ee12713ad`) and also applies t
 - **`STAAR-TASK-CARD-PINNED`:** a comment only. The header is 60px tall at 200% text, not 54.
 - **`POINT-CARD-SAYS-X-ONCE`:** a test now holds that "x = 20" does not count as "x = 2". Writing it found a slip: a card that ends "x = 2." had ": x = 2" added after the full stop. Mended.
 
-**The table below ran on the cut before these changes, unless it says otherwise.** The three cases they touch, and the full suite, are still to run again.
+**Cut a third time, 23 December, 10:10 UTC. NOT FOR AUDIT until this line has its results.** Two things CI runs and this lane had not:
+
+- **`tests/tools`:** two tests there were red with `ONE-SUBMIT-IN-WORK-VIEW`. Its marks now come after the handler on two buttons, as audit two wrote, and all 2,029 pass.
+- **CI's browser job `unansweredChoiceGates`:** red with `BUILDER-OPENS-EMPTY`. Where the graph type must be chosen, its new line hid "Choose a graph type to draw your relation." Both lines show now.
+
+**One CI check is still red, and waits for the lead's ruling:** `figureDescriptions`, on a phone, measures the example inside an answer box that `ANSWER-BOX-EMPTY-UNDER-EXAMPLE` empties on purpose.
+
+**The tables below ran on earlier cuts, unless they say otherwise.**
 
 ### What ran on the combined tree
 

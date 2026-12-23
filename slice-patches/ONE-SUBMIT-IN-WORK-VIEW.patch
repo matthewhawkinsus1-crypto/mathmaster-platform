@@ -1,6 +1,6 @@
-From 72b9d71078853183f0209211dcf2a9d6d914cf3e Mon Sep 17 00:00:00 2001
+From d8bdfa058a8176bcfd057f90dc087b56c7bd10f7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 08:34:19 +0000
+Date: Wed, 23 Dec 2026 10:01:58 +0000
 Subject: [PATCH 1/2] Work View has one Submit
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
@@ -215,7 +215,7 @@ index a8a55d82c..bf3cbb4e5 100644
                    <div style={{ marginTop: 14 }}>
                      <ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? 'Correct' : 'Not yet'}</ResultPill>
 diff --git a/src/tools/systemsWorkspace/EquationByEquationMode.jsx b/src/tools/systemsWorkspace/EquationByEquationMode.jsx
-index 3da9aa106..cce2a8f04 100644
+index 3da9aa106..490eac608 100644
 --- a/src/tools/systemsWorkspace/EquationByEquationMode.jsx
 +++ b/src/tools/systemsWorkspace/EquationByEquationMode.jsx
 @@ -250,7 +250,7 @@ export default function EquationByEquationMode({ questionData = {}, config, rows
@@ -223,7 +223,7 @@ index 3da9aa106..cce2a8f04 100644
  
              {readyToSubmit ? <AlgebraicOutcome questionData={questionData} solution={solution} onAction={onAction} /> : null}
 -            {readyToSubmit ? <button type="button" onClick={checkWork} style={actionStyle}><SubmitText>Check my work</SubmitText></button> : null}
-+            {readyToSubmit ? <button type="button" data-submit-in-side-list="" onClick={checkWork} style={actionStyle}><SubmitText>Check my work</SubmitText></button> : null}
++            {readyToSubmit ? <button type="button" onClick={checkWork} data-submit-in-side-list="" style={actionStyle}><SubmitText>Check my work</SubmitText></button> : null}
              {feedback ? (
                <div style={{ marginTop: 14 }}>
                  <ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? 'Correct' : 'Not yet'}</ResultPill>
@@ -284,7 +284,7 @@ index baeec65be..c561f8411 100644
            </button>
            {feedback ? (
 diff --git a/src/tools/transformations/TransformationsLab.jsx b/src/tools/transformations/TransformationsLab.jsx
-index a76eea882..188e409d1 100644
+index a76eea882..13ad86887 100644
 --- a/src/tools/transformations/TransformationsLab.jsx
 +++ b/src/tools/transformations/TransformationsLab.jsx
 @@ -341,14 +341,14 @@ export default function TransformationsLab({ questionData = {}, onAction }) {
@@ -300,7 +300,7 @@ index a76eea882..188e409d1 100644
            {graph([x => evaluateTransformedFunction(investigationSpec, x)])}
            <div style={{ marginTop: 14 }}>{parameterFields(parameterValues, parameterSetters, parameterKeys)}</div>
 -          <button type="button" onClick={check} disabled={identifyIncomplete} style={{ ...buttonStyle, marginTop: 12, opacity: identifyIncomplete ? 0.55 : 1 }}><SubmitText>Check parameters</SubmitText></button>
-+          <button type="button" data-submit-in-side-list="" onClick={check} disabled={identifyIncomplete} style={{ ...buttonStyle, marginTop: 12, opacity: identifyIncomplete ? 0.55 : 1 }}><SubmitText>Check parameters</SubmitText></button>
++          <button type="button" onClick={check} disabled={identifyIncomplete} data-submit-in-side-list="" style={{ ...buttonStyle, marginTop: 12, opacity: identifyIncomplete ? 0.55 : 1 }}><SubmitText>Check parameters</SubmitText></button>
            {identifyIncomplete ? <p style={{ marginBottom: 0, color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>Enter a number in every box to check.</p> : null}
          </> : null}
  
@@ -473,9 +473,9 @@ index a6317c2bc..f4b77a4d0 100644
 2.43.0
 
 
-From 12da34b99e19b367dc74c729efd39d52d356d63e Mon Sep 17 00:00:00 2001
+From fea32fd767bdc67a0c174a5951c6427e369a7c7b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 08:34:21 +0000
+Date: Wed, 23 Dec 2026 10:01:59 +0000
 Subject: [PATCH 2/2] Ledger: Work View has one Submit, box a
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
@@ -586,12 +586,12 @@ index 000000000..0096b1227
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/systemsWorkspace/EquationByEquationMode.jsx.json b/docs/plans/switch-ledger/src/tools/systemsWorkspace/EquationByEquationMode.jsx.json
 new file mode 100644
-index 000000000..f50a5ce20
+index 000000000..0327ea55d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/systemsWorkspace/EquationByEquationMode.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"ec07bc125b78e3fa","at":"+253","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
++{"key":"1ce52e01cc46ddc9","at":"+253","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/systemsWorkspace/SubstitutionReductionMode.jsx.json b/docs/plans/switch-ledger/src/tools/systemsWorkspace/SubstitutionReductionMode.jsx.json
 new file mode 100644
@@ -624,13 +624,13 @@ index 000000000..a9a9d408c
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json b/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json
 new file mode 100644
-index 000000000..902c3d9b4
+index 000000000..390052a58
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"00027e54fcc1ffad","at":"+351","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"},
-+{"key":"de2908d2d0d7ca96","at":"+344","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
++{"key":"de2908d2d0d7ca96","at":"+344","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"},
++{"key":"de31c37fb0d31be9","at":"+351","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
 +]
 -- 
 2.43.0

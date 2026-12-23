@@ -1,4 +1,4 @@
-From 09688adff7cb39a523463fb94ce2d167fc6d64cd Mon Sep 17 00:00:00 2001
+From ea31d7ba9f5a2020e7709dc21669d5e81b6c4387 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:29 +0000
 Subject: [PATCH 01/18] A question's graph can be seen whole on a Chromebook
@@ -150,7 +150,7 @@ index 1996c4fa9..f94b5eee9 100644
 2.43.0
 
 
-From 94eb5fa89920984bc665ef5d045239a984e08a8e Mon Sep 17 00:00:00 2001
+From d5df8b9806e64536bca79b488597dbcfdc48dcc6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:30 +0000
 Subject: [PATCH 02/18] Ledger: A question's graph can be seen whole on a
@@ -187,7 +187,7 @@ index 000000000..1d13a2103
 2.43.0
 
 
-From 4e967168b4f2288866a3ed3e1a7444fcbf8e81a4 Mon Sep 17 00:00:00 2001
+From e40a924a3a589d4a44387da2135fb46f37aaa393 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:31 +0000
 Subject: [PATCH 03/18] No empty box when a question to solve has no formula
@@ -274,7 +274,7 @@ index f94b5eee9..cb0a8618b 100644
 2.43.0
 
 
-From 0234d8b9b6b2286ece82c784ab824ab999f9a9f5 Mon Sep 17 00:00:00 2001
+From abeff34bcd7802d9b035f01fbc1f0f23290d2990 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:31 +0000
 Subject: [PATCH 04/18] Ledger: No empty box when a question to solve has no
@@ -299,7 +299,7 @@ index 000000000..50f22a7df
 2.43.0
 
 
-From 568d9ba058532caa1eba917cabcab7344571cf7e Mon Sep 17 00:00:00 2001
+From 6edf56d2e3cd4164124abab9a2bc5ec8a6cb4c7a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:33 +0000
 Subject: [PATCH 05/18] Complex Plane writes i and 3 + i, with axes Re and Im
@@ -461,7 +461,7 @@ index cb0a8618b..36b1de292 100644
 2.43.0
 
 
-From 598dd7eb9e09aa5ad95ff7e2095abc758a86e8fb Mon Sep 17 00:00:00 2001
+From 62088f93485d74096c1a6f134d0539d4e031b326 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:34 +0000
 Subject: [PATCH 06/18] Ledger: Complex Plane writes i and 3 + i, with axes Re
@@ -496,7 +496,7 @@ index 000000000..8e671d617
 2.43.0
 
 
-From 1da7e19cc9fec036fde4d02fea7501cb877e5bdf Mon Sep 17 00:00:00 2001
+From 9cdf93d814391b5a51761b1a23d94c9f0e233dbb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:35 +0000
 Subject: [PATCH 07/18] Function Operations: whole sample words, four cards two
@@ -593,7 +593,7 @@ index 36b1de292..6d0f84312 100644
 2.43.0
 
 
-From 3a05b6d865036acee1ff13dd306f38b54d868d79 Mon Sep 17 00:00:00 2001
+From cd395cd5e709cf66b914649a454721e76847448c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:36 +0000
 Subject: [PATCH 08/18] Ledger: Function Operations: whole sample words, four
@@ -619,7 +619,7 @@ index 000000000..85162a0b2
 2.43.0
 
 
-From 741fcf04991e7dd00a8963decf70882852e4bcd2 Mon Sep 17 00:00:00 2001
+From d85e7f1d3c474a1979648ef1c9754946fabe43d4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:38 +0000
 Subject: [PATCH 09/18] Compare the Sequences: Submit stays beside the plotting
@@ -745,7 +745,7 @@ index 6d0f84312..56a0fa83a 100644
 2.43.0
 
 
-From 8a1eaf89b4ca32bf15f84a255964d3746c30e876 Mon Sep 17 00:00:00 2001
+From ba10d9b1d4eadbd95bf2370f667bb5152d5fe9d0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:38 +0000
 Subject: [PATCH 10/18] Ledger: Compare the Sequences: Submit stays beside the
@@ -783,7 +783,7 @@ index 000000000..3fb667357
 2.43.0
 
 
-From 00f805ca6de601df1c00570138b72f354376c26c Mon Sep 17 00:00:00 2001
+From 0c11e8aaca55d51568ecb60e7380d0feacd5c202 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:40 +0000
 Subject: [PATCH 11/18] Modeling Lab: Submit is in Work View's side list
@@ -888,7 +888,7 @@ index 56a0fa83a..1fb60075d 100644
 2.43.0
 
 
-From 6db416d3dcec83264356cc3605f060faf5246592 Mon Sep 17 00:00:00 2001
+From 39757371a64deb35582a2b1c13576f426f314a53 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:40 +0000
 Subject: [PATCH 12/18] Ledger: Modeling Lab: Submit is in Work View's side
@@ -915,7 +915,7 @@ index 000000000..563d5ee84
 2.43.0
 
 
-From b27a01cd42dcd7b37f1012ab24eae0d35bc26a51 Mon Sep 17 00:00:00 2001
+From 2fe7b9ffb108eb66d22186cc91eb0f921c119c9d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:08:27 +0000
 Subject: [PATCH 13/18] Modeling Lab: a student is not told "No TEKS alignment"
@@ -987,7 +987,7 @@ index 1fb60075d..da3f20c24 100644
 2.43.0
 
 
-From 3804873c19f7232313580e66ffb28b20a073170e Mon Sep 17 00:00:00 2001
+From db59eb7b074a88bd45985b6d1977f2146a37693f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:08:28 +0000
 Subject: [PATCH 14/18] Ledger: Modeling Lab: a student is not told "No TEKS
@@ -1012,7 +1012,7 @@ index 563d5ee84..b73428075 100644
 2.43.0
 
 
-From 1ff8f81b5ac81528fd136c62b08a16b1c0bb120b Mon Sep 17 00:00:00 2001
+From ed01d01d447cf3c3e4f462033423fc4ac3c8be7c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 00:34:03 +0000
 Subject: [PATCH 15/18] =?UTF-8?q?Complex=20Plane's=20Powers=20panel=20writ?=
@@ -1125,7 +1125,7 @@ index da3f20c24..cd147f6ed 100644
 2.43.0
 
 
-From fe49f44339f495593e3ddd0ba4837b0e14e5e688 Mon Sep 17 00:00:00 2001
+From 8857e5d300f161cd4eb0dad86865e25cae7191c8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 00:34:04 +0000
 Subject: [PATCH 16/18] =?UTF-8?q?Ledger:=20Complex=20Plane's=20Powers=20pa?=
@@ -1160,15 +1160,15 @@ index 8e671d617..0942da645 100644
 2.43.0
 
 
-From 64ea895cd8783a5697b2bad1caa39322539351d8 Mon Sep 17 00:00:00 2001
+From 76d1ab2b0a40784b9c5a5d497fc3072e30757c8c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 08:34:31 +0000
+Date: Wed, 23 Dec 2026 10:02:07 +0000
 Subject: [PATCH 17/18] Question screen polish: the powers notation, the empty
  answer box, the work kept after a correct answer, and nine rows of the walk
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- .../notes/builder-opens-empty.md              |  13 +
+ .../notes/builder-opens-empty.md              |  15 +
  .../notes/calculator-point-hint.md            |  11 +
  .../notes/correct-keeps-the-work.md           |  11 +
  .../switch-ledger/notes/empty-answer-box.md   |  26 ++
@@ -1192,7 +1192,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  src/platform/interaction/answerFormatHints.js |  12 +-
  src/platform/math/mathFieldDescription.js     |   3 +-
  src/platform/student/attemptResultsReveal.js  |  23 +-
- .../ConstraintFunctionBuilder.jsx             |  17 +-
+ .../ConstraintFunctionBuilder.jsx             |  15 +-
  src/tools/graphing2/Graphing2.jsx             |   2 +-
  src/tools/relationMapping/RelationMapping.jsx |   3 +-
  src/tools/stepAlgebra2/RewriteLinearForm.jsx  |   2 +-
@@ -1210,7 +1210,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  tests/browser/everyQuestionRenders.mjs        |   4 +-
  tests/browser/familyPinContainment.mjs        |   2 +-
  tests/browser/studentAccessibleNames.mjs      |  16 +-
- .../assignmentChromeJourneys.mjs              | 373 +++++++++++++++++-
+ .../assignmentChromeJourneys.mjs              | 381 +++++++++++++++++-
  .../teacherWorkflow/warmupReopenJourneys.mjs  |   6 +-
  tests/browser/warmupReopenDraft.mjs           |   2 +-
  tests/browser/workViewMatrix.mjs              |   6 +-
@@ -1232,7 +1232,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  tests/platform/submitAndFinish.test.mjs       |   3 +
  .../platform/systemsWorkspace3x3Mode.test.mjs |   3 +-
  .../platform/workViewMatrixFindings.test.mjs  |   6 +-
- 64 files changed, 891 insertions(+), 108 deletions(-)
+ 64 files changed, 900 insertions(+), 107 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/builder-opens-empty.md
  create mode 100644 docs/plans/switch-ledger/notes/calculator-point-hint.md
  create mode 100644 docs/plans/switch-ledger/notes/correct-keeps-the-work.md
@@ -1248,10 +1248,10 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 
 diff --git a/docs/plans/switch-ledger/notes/builder-opens-empty.md b/docs/plans/switch-ledger/notes/builder-opens-empty.md
 new file mode 100644
-index 000000000..019a918d0
+index 000000000..fb9e76582
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/builder-opens-empty.md
-@@ -0,0 +1,13 @@
+@@ -0,0 +1,15 @@
 +# The function builder opens on an empty plane (lane: polish fixes, question screen; polish walk row 85)
 +
 +Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
@@ -1261,6 +1261,8 @@ index 000000000..019a918d0
 +**Why it does that:** on purpose. It opens on zeros so that it never opens on a finished answer. Those values are in `functions/shared/toolMath`, beside grading code, and are not changed.
 +
 +**What changes:** while every value is zero nothing is drawn, and the line under the plane says "Give a, h or k a value to draw your relation." The first value the student gives draws the model and its equation.
++
++Where the graph type is the student's to choose too, "Choose a graph type to draw your relation." stays under it.
 +
 +**What does not:** the values, what is sent, marking, an opening model the author gave, a vertical line, and y = 0 for a linear model the student has touched.
 +
@@ -1935,7 +1937,7 @@ index 2d9c2d0da..bf3da4c19 100644
    return true;
  };
 diff --git a/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx b/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx
-index fe8e83495..41de6dc58 100644
+index fe8e83495..bcd0d58fa 100644
 --- a/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx
 +++ b/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx
 @@ -80,10 +80,17 @@ export default function ConstraintFunctionBuilder({ questionData = {}, onAction
@@ -1967,18 +1969,15 @@ index fe8e83495..41de6dc58 100644
      // The controls and the finish line, no route (W6-4): kept on a DOL.
      instruction: { text: 'Adjust the family and its parameters until every constraint in the checklist is satisfied.', controlsOnly: true },
      task: { text: questionData.prompt || 'Build any relation that satisfies every stated characteristic.' },
-@@ -186,9 +193,9 @@ export default function ConstraintFunctionBuilder({ questionData = {}, onAction
+@@ -186,7 +193,7 @@ export default function ConstraintFunctionBuilder({ questionData = {}, onAction
              ariaLabel="Graph of the relation you are constructing"
              enlargeable={false}
            />
 -          <div style={{ marginTop: 12, padding: '10px 12px', borderRadius: 9, background: 'var(--mm-surface-tint)', color: 'var(--mm-primary-text)', fontWeight: 900, overflowWrap: 'anywhere' }}>{builderEquation(model)}</div>
 +          <div style={{ marginTop: 12, padding: '10px 12px', borderRadius: 9, background: 'var(--mm-surface-tint)', color: 'var(--mm-primary-text)', fontWeight: 900, overflowWrap: 'anywhere' }}>{noValueYet ? `Give ${model.family === 'linear' ? 'm or b' : model.family === 'exponential' ? 'a or k' : 'a, h or k'} a value to draw your relation.` : builderEquation(model)}</div>
            {model.domainMode === 'discrete' && <div style={{ marginTop: 7, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Discrete integer domain shown from {Math.min(model.domainMin, model.domainMax)} through {Math.max(model.domainMin, model.domainMax)}.</div>}
--          {model.domainMode === UNANSWERED && model.family !== 'verticalLine' && <div style={{ marginTop: 7, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Choose a graph type to draw your relation.</div>}
-+          {!noValueYet && model.domainMode === UNANSWERED && model.family !== 'verticalLine' && <div style={{ marginTop: 7, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Choose a graph type to draw your relation.</div>}
+           {model.domainMode === UNANSWERED && model.family !== 'verticalLine' && <div style={{ marginTop: 7, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Choose a graph type to draw your relation.</div>}
          </Panel>
- 
-         <Panel title="Build the relation">
 diff --git a/src/tools/graphing2/Graphing2.jsx b/src/tools/graphing2/Graphing2.jsx
 index ee748b885..907c2a3d0 100644
 --- a/src/tools/graphing2/Graphing2.jsx
@@ -2059,7 +2058,7 @@ index a8a55d82c..bf3cbb4e5 100644
                    <div style={{ marginTop: 14 }}>
                      <ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? 'Correct' : 'Not yet'}</ResultPill>
 diff --git a/src/tools/systemsWorkspace/EquationByEquationMode.jsx b/src/tools/systemsWorkspace/EquationByEquationMode.jsx
-index 3da9aa106..cce2a8f04 100644
+index 3da9aa106..490eac608 100644
 --- a/src/tools/systemsWorkspace/EquationByEquationMode.jsx
 +++ b/src/tools/systemsWorkspace/EquationByEquationMode.jsx
 @@ -250,7 +250,7 @@ export default function EquationByEquationMode({ questionData = {}, config, rows
@@ -2067,7 +2066,7 @@ index 3da9aa106..cce2a8f04 100644
  
              {readyToSubmit ? <AlgebraicOutcome questionData={questionData} solution={solution} onAction={onAction} /> : null}
 -            {readyToSubmit ? <button type="button" onClick={checkWork} style={actionStyle}><SubmitText>Check my work</SubmitText></button> : null}
-+            {readyToSubmit ? <button type="button" data-submit-in-side-list="" onClick={checkWork} style={actionStyle}><SubmitText>Check my work</SubmitText></button> : null}
++            {readyToSubmit ? <button type="button" onClick={checkWork} data-submit-in-side-list="" style={actionStyle}><SubmitText>Check my work</SubmitText></button> : null}
              {feedback ? (
                <div style={{ marginTop: 14 }}>
                  <ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? 'Correct' : 'Not yet'}</ResultPill>
@@ -2128,7 +2127,7 @@ index baeec65be..c561f8411 100644
            </button>
            {feedback ? (
 diff --git a/src/tools/transformations/TransformationsLab.jsx b/src/tools/transformations/TransformationsLab.jsx
-index a76eea882..188e409d1 100644
+index a76eea882..13ad86887 100644
 --- a/src/tools/transformations/TransformationsLab.jsx
 +++ b/src/tools/transformations/TransformationsLab.jsx
 @@ -341,14 +341,14 @@ export default function TransformationsLab({ questionData = {}, onAction }) {
@@ -2144,7 +2143,7 @@ index a76eea882..188e409d1 100644
            {graph([x => evaluateTransformedFunction(investigationSpec, x)])}
            <div style={{ marginTop: 14 }}>{parameterFields(parameterValues, parameterSetters, parameterKeys)}</div>
 -          <button type="button" onClick={check} disabled={identifyIncomplete} style={{ ...buttonStyle, marginTop: 12, opacity: identifyIncomplete ? 0.55 : 1 }}><SubmitText>Check parameters</SubmitText></button>
-+          <button type="button" data-submit-in-side-list="" onClick={check} disabled={identifyIncomplete} style={{ ...buttonStyle, marginTop: 12, opacity: identifyIncomplete ? 0.55 : 1 }}><SubmitText>Check parameters</SubmitText></button>
++          <button type="button" onClick={check} disabled={identifyIncomplete} data-submit-in-side-list="" style={{ ...buttonStyle, marginTop: 12, opacity: identifyIncomplete ? 0.55 : 1 }}><SubmitText>Check parameters</SubmitText></button>
            {identifyIncomplete ? <p style={{ marginBottom: 0, color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>Enter a number in every box to check.</p> : null}
          </> : null}
  
@@ -2287,7 +2286,7 @@ index c8730a3b0..bccee113f 100644
  
  const runMathBoxes = async (page, viewport) => {
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index cd147f6ed..a31893282 100644
+index cd147f6ed..a7fe0e7d4 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 @@ -49,6 +49,7 @@
@@ -2313,7 +2312,7 @@ index cd147f6ed..a31893282 100644
    await context.close();
  }
  
-@@ -740,6 +747,370 @@ if (wanted('dolTimer')) {
+@@ -740,6 +747,378 @@ if (wanted('dolTimer')) {
    }
  }
  
@@ -2594,6 +2593,14 @@ index cd147f6ed..a31893282 100644
 +  check(/Correct/.test(await page.locator('.mathmaster-question-stage').innerText()), 'the model on the plane is the one graded');
 +  if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/85-given.png` });
 +  await context.close();
++  // Where the graph type is the student's to choose, that is said too: a value alone draws nothing.
++  const choose = await openOnly({
++    type: 'constraintFunctionBuilder', prompt: 'Build a continuous line.', allowedFamilies: ['linear', 'quadratic'],
++    constraints: [{ id: 'continuity', kind: 'continuity', value: 'continuous', label: 'Continuous graph' }], graph: { xMin: -8, xMax: 8, yMin: -8, yMax: 8 },
++  });
++  const said = (await choose.page.locator('.mathmaster-tool-shell').innerText()).replace(/\s+/g, ' ');
++  check(/a value to draw your relation/.test(said) && /Choose a graph type to draw your relation/.test(said), 'where a graph type must be chosen, it says both', said.slice(0, 300));
++  await choose.context.close();
 +}
 +
 +/* ----------------------------------------------- oneSubmitInWorkView */
@@ -3215,9 +3222,9 @@ index 525718d75..af1af265b 100644
 2.43.0
 
 
-From a1bddc95b514efd05c529a5cea1373dbb6e23e84 Mon Sep 17 00:00:00 2001
+From 8105577b8fc1d78d12c1790d9c1358a18148cddc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 08:34:33 +0000
+Date: Wed, 23 Dec 2026 10:02:09 +0000
 Subject: [PATCH 18/18] Ledger: question screen polish, box a
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
@@ -3236,7 +3243,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  .../src/platform/math/mathFieldDescription.js.json    |  3 +++
  .../src/platform/student/attemptResultsReveal.js.json |  5 +++++
  .../src/tools/complexPlane/ComplexPlaneLab.jsx.json   | 11 ++++-------
- .../ConstraintFunctionBuilder.jsx.json                |  7 +++++++
+ .../ConstraintFunctionBuilder.jsx.json                |  6 ++++++
  .../src/tools/graphing2/Graphing2.jsx.json            |  3 +++
  .../tools/relationMapping/RelationMapping.jsx.json    |  3 +++
  .../src/tools/stepAlgebra2/RewriteLinearForm.jsx.json |  3 +++
@@ -3248,7 +3255,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  .../tools/systemsWorkspace/SystemsWorkspace.jsx.json  |  5 +++++
  .../systemsWorkspace/ThreePlaneWorkspace.jsx.json     |  3 +++
  .../tools/transformations/TransformationsLab.jsx.json |  4 ++++
- 26 files changed, 111 insertions(+), 9 deletions(-)
+ 26 files changed, 110 insertions(+), 9 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/InteractiveGraphWorkspace.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/MathInput.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json
@@ -3446,14 +3453,13 @@ index 0942da645..218df7c7d 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx.json b/docs/plans/switch-ledger/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx.json
 new file mode 100644
-index 000000000..c433b23f0
+index 000000000..cd41d7b72
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx.json
-@@ -0,0 +1,7 @@
+@@ -0,0 +1,6 @@
 +[
 +{"key":"1cb14f6d7d1ac08f","at":"+196","box":"a","what":"The function builder opens on an empty plane (waits for the owner's yes) (notes/builder-opens-empty.md)"},
 +{"key":"6f615f713fcb23c2","at":"+83,8","box":"a","what":"The function builder opens on an empty plane (waits for the owner's yes) (notes/builder-opens-empty.md)"},
-+{"key":"78a467c555eb7e2f","at":"+198","box":"a","what":"The function builder opens on an empty plane (waits for the owner's yes) (notes/builder-opens-empty.md)"},
 +{"key":"898e1a22a74861dc","at":"+145","box":"a","what":"The function builder opens on an empty plane (waits for the owner's yes) (notes/builder-opens-empty.md)"},
 +{"key":"f3fcd33fbec432ee","at":"+93","box":"a","what":"The function builder opens on an empty plane (waits for the owner's yes) (notes/builder-opens-empty.md)"}
 +]
@@ -3513,12 +3519,12 @@ index 000000000..0096b1227
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/systemsWorkspace/EquationByEquationMode.jsx.json b/docs/plans/switch-ledger/src/tools/systemsWorkspace/EquationByEquationMode.jsx.json
 new file mode 100644
-index 000000000..f50a5ce20
+index 000000000..0327ea55d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/systemsWorkspace/EquationByEquationMode.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"ec07bc125b78e3fa","at":"+253","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
++{"key":"1ce52e01cc46ddc9","at":"+253","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/systemsWorkspace/SubstitutionReductionMode.jsx.json b/docs/plans/switch-ledger/src/tools/systemsWorkspace/SubstitutionReductionMode.jsx.json
 new file mode 100644
@@ -3551,13 +3557,13 @@ index 000000000..a9a9d408c
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json b/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json
 new file mode 100644
-index 000000000..902c3d9b4
+index 000000000..390052a58
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"00027e54fcc1ffad","at":"+351","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"},
-+{"key":"de2908d2d0d7ca96","at":"+344","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
++{"key":"de2908d2d0d7ca96","at":"+344","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"},
++{"key":"de31c37fb0d31be9","at":"+351","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
 +]
 -- 
 2.43.0
