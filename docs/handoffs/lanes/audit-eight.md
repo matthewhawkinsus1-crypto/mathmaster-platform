@@ -119,6 +119,7 @@ sha256 `c40a8a625851`, on `5e97bb539adf` (the head of `PRECALCULUS-F-UNIT-CIRCLE
 
 - A skill's title that is still blank is now read when it is asked for, so a list built before the sentences arrive fills in. I looked for other places that keep a skill's name: the student's own list in `App.jsx` and `StandardBadge.jsx` both start again when the sentences arrive, and no code writes to a title.
 - The whole-app check passes: all 177 elements and the keyboard's place stay.
+- In GitHub's font, on this tree, all eight new-courses browser checks exit 0: `unitCircle`, `planeFigures`, `proofBuilder`, `exactAnswers`, `newCourseWorksheet`, `diagramLooks`, `newCourseStandards` and `newCourseStandardsApp`.
 - Off build the same as the base, file by file (784 files). Ledger 0 against main `32a5b9bb41f4`; lint 0. Courses on, a student's Home is 695.2 KB, 0.1 KB more than the base. The need for a main with #937 is unchanged.
 - `newCourseStandardsApp`, `newCourseStandards` and `unitCircle` browser checks exit 0. The 20 related platform test files: 223 tests, 223 pass.
 - Four faults of mine, all red: a title copied while blank, a title left out when a skill is copied, App mounted anew (174 of 177 elements replaced), and the CI step removed.
@@ -173,7 +174,9 @@ sha256 `4a36f4319b94`, on `bbd1feda0876` (the head of `COURSES-FIRST-LOAD`), tre
 - What I ran on the second cut, in the next section, holds for this one. The lane ran three of the browser checks again on this cut: all exit 0.
 - **On the newest main, `c31cb695c453`** (after #936, #941, #946 and #948): all eight still apply in order, tree `dd4ac61f770a`, and main has changed none of the files they change. Ledger 0, lint 0. The 1,184 platform test files that name a file changed on either side: 12,881 tests, 12,879 pass, 0 fail, 2 skipped.
 - The lane's full run on main `0d0883f236ff`, with batches thirteen to seventeen and `HOME-LEVEL-ONLY-WHEN-KNOWN` on top (tree `fe1fadceb08c`): 22,367 tests, 22,365 pass, 0 fail, 2 skipped.
-- **The five shared walks, the lane's**, with batches thirteen to sixteen on top (tree `6051b509e3a6`): accessibility sweep, certification and teacher large text exit 0. Student large text was stopped by a time limit and forced colours had not started, so **those two have no result yet**. The lane is running them on main `c31cb695c453`. I ran none of the five.
+- **On main `6cfea1a5890e`** (after #952): the same eight files, no clash, and all eight trees are the ones the lane states, the last `a54c599f8698`. Ledger 0 after each file and on the whole, lint 0. That main changes none of their files; the 17 platform test files that read what it changed: 148 tests, 148 pass. **TAKE stands on this main for all eight, in order, with the owner's yes.**
+- **A correction on fonts.** The polish lane found that its browser checks were drawn in Inter, not in the wider DejaVu Sans that GitHub's checks draw. Mine had the same fault, so my earlier browser runs do not count for layout, here or in the older sections of this page. Again on `a54c599f8698` with `tests/browser/support/ciFonts.conf`, and Chromium seen drawing DejaVu Sans: **41 of the set's 41 browser checks exit 0 on the first run**, and so does `setupGuardJourneys`. My own look at 390x844 and 683x384 gives the same result as before: a notice is clear of the buttons and of the "Nothing was saved" message. From now on I run browser checks with that file.
+- **The five shared walks:** the lane has withdrawn the exit codes it sent earlier, for the same reason, and is running all five again on this main with batches five to seventeen. **None has a result that counts yet.** I ran none of them.
 
 ### The landing files for polish batches five to twelve, second cut: void (no switch)
 
