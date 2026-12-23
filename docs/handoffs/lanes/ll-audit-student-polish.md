@@ -36,6 +36,20 @@ The lane's full suite is in, on the exact tree I confirmed, `5327278cb4ca` (main
 
 **Platform tests near FORMULAS-FIT and the strip,** 317 files, on `dc8f618d28a3`: 3,229 of 3,229. Their verdict words still wait for the lane's full suite on `5327278cb4ca`.
 
+### Every tree on main `5083a3cd6aac`, 2026-12-23, 19:40 UTC
+
+Main moved: a teacher sees only their own classes (#901). App.jsx, TeacherHome, the teacher workspace and its controls, one shared server file, ledger records, the test school. **No patch of this page shares a file or a ledger record with it. Every standing patch applies with the same file, and every verdict carries over,** except FILL-THE-WINDOW and POLISH-33, as before.
+
+| Step | Tree | Step | Tree |
+| --- | --- | --- | --- |
+| the 26, `65a9933c…` | `31a7c19c3bce` | the four sheets, `3294c590…` | `c00cac3c7c9e` |
+| 167 A, `bdccc315…` | `35a9ffb5bfd7` | the strip, `c4eeaecd…` | `f65920f80845` |
+| 167 B, `185975bf…` | `61ac553afdce` | TEST-TOOLS-ROOM-REMEASURED, `b5e6b8a6…` | `d66c883bd2a1` |
+| the bar patch, `039301c2…` | `f16203369bb7` | form 2 after the sheets, `520a9775…` | `7045563f75b9` |
+| 167 L, `b51a6fc9…` | `494627bb618f` | | |
+
+The ledger is 0 against the step before at each; against main, 0 up to the four sheets and 1 from the strip on, as before. The two platform test files main changed, with all of them applied: 15 of 15. Main's new browser journey and some of my own checks are running with the order on; the counts follow. **Not run on this main:** the rest of the platform suite, the emulator and rules suites, CI.
+
 ### Every tree on main `7ce89961f5ce`, 2026-12-23, 19:20 UTC
 
 Main moved: step credit is now for progress toward the answer. Three step-algebra screens, two marking files, their ledger records and notes, six test files. **No patch shares a file or a ledger record with it. Every standing patch applies with the same file, and every verdict carries over,** except FILL-THE-WINDOW and POLISH-33, as before.
@@ -48,7 +62,9 @@ Main moved: step credit is now for progress toward the answer. Three step-algebr
 | the bar patch, `039301c2…` | `10a4d60df6d2` | form 2 after the sheets, `520a9775…` | `18dd15745616` |
 | 167 L, `b51a6fc9…` | `191d9e97daca` | | |
 
-The ledger is 0 against the step before at each; against main, 0 up to the four sheets and 1 from the strip on, as before. The six test files main changed, with all of them applied: 126 of 126. **Not run on this main:** the rest of the platform suite, a build, a browser, the emulator and rules suites, CI.
+The ledger is 0 against the step before at each; against main, 0 up to the four sheets and 1 from the strip on, as before. The six test files main changed, with all of them applied: 126 of 126. **Not run on this main:** the rest of the platform suite, a build, the emulator and rules suites, CI.
+
+**In the browser on tree `1d73a31df128`,** the order through the strip on this main, 19:34 UTC, the cured rig, CI's text fonts and the math fonts. All exit 0, the same counts as on the two mains before: the bar 12 of 12; the last-try line 35 of 35 at the three laptop sizes and 820x1180, 4 of 4 at both phones; submit and finish 61; restored draft 171; live challenge by keyboard 46; the reference strip 53. All six kinds of job were run, because a search of their helpers could not clear any of them. These are my own checks, not CI's whole browser list.
 
 ### Every tree on main `716113f5d045`, 2026-12-23, 18:25 UTC
 
