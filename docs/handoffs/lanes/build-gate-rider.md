@@ -399,6 +399,33 @@ Patch 3 touches `authoringIntentV5Core.js`. Its code does not clash; its ledger 
 
 Patch 2 touches `submissionIngestion.mjs`. Its code does not clash; its ledger record did, and is main's with this lane's two rows added. No patch here touches the Path bank, its release files, a lesson file or `fakeServer.js`.
 
+**23 December, 16:52 UTC, the lanes lead, in full:**
+
+> From the lanes lead, 16:52 UTC 23 Dec, to every lane and audit. WHICH JOBS NEED THE NEWEST MAIN after your running list ends, settled by the goal lane and the row 167 lane: between dc8f618d28a3 and c31cb695c453 exactly ONE built file differs (both built with build name and time held still, all 740 files compared, name hashes left out): assets/PathCoverageAudit.js, the Administration "Path coverage" screen, which holds the generated Path manifest. It is not in the first load of sign-in, student home or teacher home. The server files' change does not reach the built files. So on the newest main you run again ONLY: (a) jobs that open Administration, Path coverage; (b) jobs whose harness or test server runs code or data that changed: tests/browser/teacherWorkflow/fakeServer.js now runs the changed marking code from functions/shared, so every job that drives the demo school or the teacher-workflow harness through a submit or a mark counts (the row 167 lane names six of its own: radical-server-grading, submit-and-finish, restored-draft-focus, step-algebra-operand, student-grade-journeys, pass3-student-journeys); (c) jobs that read a lesson file, a draft or the Path bank that changed. Name the jobs you pick and why in your status file. Everything else stands on dc8f618d28a3. No reply needed.
+
+**Which of this lane's 83 jobs that is: 55 run on `c31cb695c`, 28 stand on `dc8f618d2`.** Each job's drivers and pages were followed, import by import, to the files main changed. A job counts if it reaches the demo school's server (`fakeServer.js`), the three changed marking files, the Path bank or a changed lesson file, or loads the whole server on the emulator. The accessibility and forced-colours jobs are here for the Path bank: they draw their Live Challenge question and the Path Simulator from it. This is on the careful side: a job that only might read a changed file is in.
+
+To run on `c31cb695c`:
+
+- `accessibility-certification`: browser-accessibility-ratchet, browser-accessibility-contrast-and-targets, browser-accessibility-contrast-dark, browser-accessibility-keyboard-and-names, browser-large-text/1, browser-large-text/2, browser-large-text/3, browser-teacher-large-text/1, browser-teacher-large-text/2, browser-teacher-large-text/3, browser-teacher-a11y-sweep/1, browser-teacher-a11y-sweep/2, browser-teacher-a11y-sweep/3, browser-focus-not-obscured, browser-accessibility-math-tools-lab, browser-accessibility-math-tools-lab-contrast, browser-accessibility-math-tools-lab-contrast-dark, browser-accessibility-new-teacher-view
+- `live-challenge-option-b`: browser
+- `student-pass3-emulator-journeys`: pass3-test-cycle-rich-tools, pass3-test-cycle-lifecycle, pass3-live-challenge-shell, pass3-graph-feature-rush, pass3-systems-rush-screens, pass3-graph-the-line
+- `student-runtime-browser-gates`: student-runtime, student-runtime-4, pass3-student-screens-2, radical-step-algebra/solves, radical-step-algebra/versions, radical-step-algebra/misses
+- `student-teacher-journeys`: accommodation-review, teacher, teacher-case-review, teacher-drafts, district-id, honors-ccmr, radical-server-grading, submit-and-finish, private-controls, restored-draft-focus, step-algebra-operand, app-urls, student, student-teaching, student-replays, student-grade-journeys, pass3-student-journeys
+- `theme-certification`: browser-readability, forced-colours/desktop, forced-colours/phone, forced-colours-lab/desktop, forced-colours-lab/phone
+- `work-view-browser-matrix`: work-view-matrix, work-view-opener-cover
+
+Standing on `dc8f618d2`:
+
+- `accessibility-certification`: browser-keyboard-sweep/chromebook-1, browser-keyboard-sweep/chromebook-2, browser-keyboard-sweep/chromebook-3, browser-keyboard-sweep/phone-1, browser-keyboard-sweep/phone-2, browser-keyboard-sweep/phone-3
+- `interactive-capability-certification`: certify/capabilities
+- `path-tool-browser-contract`: secured-tool-browser-contract
+- `question-family-cases-browser`: journeys
+- `student-runtime-browser-gates`: student-runtime-2, student-runtime-3, pass3-student-screens, pass3-secure-screens, radical-workshop, response-formats
+- `student-teacher-journeys`: question-editor, teams-family-emails, every-question-renders, student-representations
+- `systems-substitution-browser`: substitution-browser
+- `work-view-stage-4-certification`: certify/chromebook, certify/laptop, certify/tablet-portrait, certify/tablet-landscape, certify/iphone-portrait, certify/iphone-landscape, certify/android-narrow, certify/android-landscape
+
 ## CI's browser checks
 
 **Main `dc8f618d2`: running since 15:22 UTC.** All 83 browser jobs CI would run for the whole stack, the join included (tree `c9cdf3c3cf821105077054d9706ab02785fc9a43`), through the shared runner `ci.mjs` at `0464cf0ad`, in CI's fonts. On `0d0883f23` 8 of the 83 had passed, none red, when main moved; under a quarter, so the run moved too. The result goes here.
