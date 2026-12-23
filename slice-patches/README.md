@@ -2,13 +2,19 @@
 
 **Every patch here changes what people see today, so each needs the owner's own yes before it merges** (box (a) in the switch ledger). Each stands alone on its base. Apply with `git am`, or `git am -3` where another patch here is already in.
 
+## The full run
+
+`npm run -s test:platform` on batches five to seventeen joined, on main `0d0883f236ff`, tree `fe1fadceb08c`, 23 December: **22,367 tests, 22,365 pass, 0 fail, 2 skipped.** It holds every patch on this page at its latest cut, but for `PROJECTOR-LOBBY-START` (its first cut) and `SUBMIT-STAYS-READY-TESTS` and `TEKS-AND-TEST-BUTTONS-ON-ROW-509` (not in it).
+
+Shared walks on batches five to sixteen: accessibility sweep, accessibility certification and large text for teachers exit 0. Large text for students and forced colours are running. Batch seventeen's walks follow.
+
 **On main `dc8f618d28a3`** (after #936 and #946), 23 December: every patch and landing file applies cleanly, except two that clash in one ledger record file each: `COUNTDOWN-IN-ITS-BOX` (`LiveChallengeStudent.jsx.json`) and `GRADES-OPENS-ON-WORK` (`TeacherWorkspace.jsx.json`). For the first, keep main's records and add only the patch's own two; keeping both sides whole brings back ten records that #936 removed. For the second, keep both sides. Records stay sorted by key. Merged so, the ledger check exits 0 for each: trees `368aade6d987` and `96d4bfa4c03b`. The program files do not clash. Batches five to twelve were tried in order, each other patch alone. No tests were run on this main.
 
 ## Batches five to twelve, as landing files
 
 `landing-five-to-twelve/` holds one file for each batch, on main `0d0883f236ff`. They wait for the owner's yes.
 
-This is the third cut: the second broke one existing test. Its full run is still to do.
+This is the third cut: the second broke one existing test. The full run below holds it.
 
 ## Batch seventeen
 
@@ -30,7 +36,7 @@ On main `0d0883f236ff`. Each patch stands alone and waits for the owner's yes. N
 
 First load as written is the same as main for each. Each has its own browser check, which passes with the patch, fails on main, and is in the workflow. Planted faults are red in each patch, seven in all. Ledger exit 0 and lint clean on each. No existing test was changed.
 
-The full run and the shared walks on a tree with every batch from five to seventeen (`fe1fadceb08c`) are still to do.
+The full run and the walks are at the top of this page.
 
 **A very long projector title** still ends in "…" on a wide screen, so that the round below keeps its height.
 
@@ -105,7 +111,9 @@ On main `0d0883f236ff`. Each patch is one row, stands alone, and waits for the o
 | `TIMERS-NAME-THEIR-LESSONS` | 0 | 0 | +68 (about +17 downloaded) |
 | Each of the other five | 0 | 0 | 0 |
 
-Each has its own browser check, which passes with the patch, fails on main, and is in the workflow. Planted faults are red for all but `TOOL-BENCH-TITLE`, whose fault is main's own code (one line). Ledger exit 0 and lint clean on each. The full run and the shared walks are still to do. The Live Challenge emulator check was not run for rows 83 and 244; the platform tests for Live Challenge pass (885).
+Each has its own browser check, which passes with the patch, fails on main, and is in the workflow. Planted faults are red for all but `TOOL-BENCH-TITLE`, whose fault is main's own code (one line). Ledger exit 0 and lint clean on each. The full run and the walks are at the top of this page. The Live Challenge emulator check was not run for rows 83 and 244; the platform tests for Live Challenge pass (885).
+
+**`TEKS-AND-TEST-BUTTONS` has a second file, for after row 509.** The tool-sample lane's `ROW-509` rewrites the same line of the test monitor and lands first. `TEKS-AND-TEST-BUTTONS-ON-ROW-509` goes on top of it and keeps its rule for which buttons show; what a person sees change is the same. sha256 `73c3b2d810774d702a39d1d4b362fcd61c6d75349f19622979a4daf87f53b6a6`, tree `68297b5590fa42111537fd5f9bac15de80241af7`, on main `dc8f618d28a3` with `ROW-509` (`74f4a8f3afd0`) alone. Its browser check now starts the test, so Pause and Unlock are tried too: 72 checks pass, and a planted fault is red. Use the first file only if `ROW-509` does not land.
 
 Audit eleven: all nine (batches fifteen and sixteen) TAKE, once a full run is clean. `LOWEST-DOLS-BELOW-FULL` and `TOOL-BENCH-TITLE` are second cuts.
 
@@ -153,7 +161,7 @@ On main `480698680`. No new words. Each patch is one row, stands alone, and wait
 | `ONE-UNIQUE-STUDENT` | 0 / 0 | 0 / −9 | 0 / −13 |
 | `INSPECTOR-SAYS-WHO-GRADED` | 0 / 0 | 0 / −15 | 0 / −27 |
 
-Each has its own browser check, which passes with the patch, fails on main, and is in the workflow. Planted faults are red for all but `REFERENCE-CLOSE-FITS`, whose fault is main's own code (one line). Its same line for the SAT sheet has no browser check of its own. Ledger exit 0 and lint clean on each. The full run and the shared walks are still to do.
+Each has its own browser check, which passes with the patch, fails on main, and is in the workflow. Planted faults are red for all but `REFERENCE-CLOSE-FITS`, whose fault is main's own code (one line). Its same line for the SAT sheet has no browser check of its own. Ledger exit 0 and lint clean on each. The full run and the walks are at the top of this page.
 
 **`ONE-UNIQUE-STUDENT` meets landing group 1** on one long line of `DistrictAnalyticsView.jsx`. When group 1 is cut again, that line takes both changes.
 
@@ -217,7 +225,7 @@ On main `c9734b4b6bbe`. No new words.
 
 **`GRADES-OPENS-ON-WORK` changes which lesson Grades opens on.** The list and its order are the same. A lesson the teacher chooses stays chosen, even if grades finish loading afterwards.
 
-For the first two, the browser check passes (`oneNextButtonJourneys.mjs`, `pathMarkedChoiceJourneys.mjs`), fails on main (14 and 12 checks), and fails on planted faults: a second button, Enter dead, a verdict in the button's words, a mark on a choice not checked, and one verdict for two boxes. Ledger exit 0, lint clean. The full test run is still to do.
+For the first two, the browser check passes (`oneNextButtonJourneys.mjs`, `pathMarkedChoiceJourneys.mjs`), fails on main (14 and 12 checks), and fails on planted faults: a second button, Enter dead, a verdict in the button's words, a mark on a choice not checked, and one verdict for two boxes. Ledger exit 0, lint clean. The full run is at the top of this page.
 
 ![The end of a closed question. Before, a big blue Next Question card just above the bar's Next question button. After, the bar's button only](pictures/one-next-button.jpg)
 
