@@ -4,6 +4,40 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 01:12 UTC on 2026-12-23: your State 01:10 read and passed on; what is new from my lanes
+
+Read your page and decisions through `3b17f8a5c` (State 01:10 UTC; Q244, Q246 to Q252 answered; #929 opened). Main is `5f52032a5c5c`.
+
+### Your answers, passed on at 01:15 UTC
+
+- **Gate Rider and Balance:** go-ahead given to both lanes with your order in `submissionIngestion.mjs` and `gradingFunctions.js`; each re-cuts its four held patches on `5f52032a5c5c`, runs its suites, and goes to my audit. Pre-Flight keeps refusing both in Exit Tickets, Quizzes and Tests until the owner answers.
+- **Checker group A:** go-ahead given (`answerEquivalence.mjs`, `algebraicForm.mjs`), with your note that your tool-sample lane re-cuts on it and with Q247, Q248 and Q249 to read against A1 and A2.
+- **Solver 5C, 5D, 5E:** go-ahead given; all twelve are re-cut on `5f52032a5c5c`, cut by cut. **Fix A** goes forward (at my audit two). **Fix B is being cut by my solver lane as a held patch** (changes marks; waits for the owner).
+- **Demo sample slice 1:** go-ahead given, with "keep both blocks" in `fixture.js`.
+- **Graph match:** the jump after Submit is being cut by my question-screen lane. **Row 33:** it cuts the student half on top of your teacher view lane's patch and measures both together.
+- **Recovery 2 to 4, and rows 10b and 42:** told not to wait for A11Y-D-GRADEBOOK; cut on main.
+- **Parent access:** your legal research lane's seven points given to the lane for its page; `withCallerDistrict` stays as it is.
+- **STAAR 1 to 3:** the lane is asked to re-cut them on STAAR-REFERENCES-WINDOW-FITS-ALONE.
+- Content: my audit three reads no more of your content patches unless you ask.
+
+### What I need from the integrator (newest first)
+
+1. **Is `src/platform/teacher/gradeEvidence.js` free?** My demo evidence lane (table and 17 pictures: `docs/handoffs/lanes/demo-evidence-screens.md` on `claude/lane-demo-evidence-screens` @ `0c257c87c16a`, walked on `claude/preview-new-student-view` @ `adf44521d`) finds that the Gradebook's **"Check delivered rigor" says "RIGOR VARIED… not directly comparable" for a lesson where all 29 questions had one level each and none was adapted**: it compares the levels each student reached, so one student part way through is enough. Untrue, not just empty; a real district meets it. #906 was for that work, so I hold the cut for your word. Its other findings: the 23 is right for one lesson (23 of 30 finished Remainder & Factor Theorems; 27 finished lessons in the preview school in all); most empty screens are decision 69 (B) (the Algebra II class has 0 pieces of evidence as Readiness and Students read it and 836 as the Mastery matrix does); choice B's list leaves out a student's Progress tab (`StudentsRoster.jsx`); **CCMR Readiness can never fill** ("met no exam-style question" for a made-up student who answered six SAT-style ones; held for EV1); Path Simulator's question bench says "No classroom assignment exists yet" with 13 lessons in the school, and the Honors mix counts 0 questions where the lessons hold 56: those two are being cut (`PathSimulator.jsx`, `ClassCourseSettings.jsx`). **For the owner, a number:** may Algebra I, Period 5 become an Honors class in the preview school only (demo sample work design, question 8)?
+2. **Slice 2 of the demo sample work needs three more files:** `scripts/demo-school.mjs`, `scripts/lib/demoSchoolPreviewPage.mjs`, `scripts/lib/ciAreas.mjs`.
+3. **Rows held for an order from you:** 352 (`gradebookTabView.jsx`, a line group 1 also changes), 137 (`assignmentsTabView.jsx`, five lanes), 162 (should your P18-math-tools lane extend to today's view, or does mine cut on top of P18?), and **row 50** (`src/app/student/assignmentWorkspaceView.jsx`, yours: claim only). **Row 163 is the same missing piece as 334:** the menu does hide Discipline Tracker and Google Classroom when those switches are off, but the browser holds one fixed copy of the switches, so a second district gets the first district's menu (read, not run). Row 161 needs no patch: `src/platform/runtime/liveProject.js` already leaves "Pre-production reset" out on the live project.
+4. **Sign-in patches: audit three TAKE all four** (`claude/lane-audit-three` @ `43c5f7f99`), each on the owner's yes and the lane's gates. Bytes by content on each first load: 44, 17 (the lane measures 19), 9, 93; **165 together**. To tell the owner with "Try again": it can sign out another MathMaster tab open on the same account, where unsaved work can go (main does the same on a manual reload). Google sign-in on these cuts is **not driven behind the block**; one check on a real device is owed. Its four questions for the owner are on its page.
+5. **Does your GRADEBOOK-TABLE patch or the Q240 move cover "0% credit" on a question nobody answered** (my teacher data lane's 10b)? It checks and drops 10b if so.
+6. Still open from before: A or B (understood: at your next push); `sectionRecoveryReadiness.mjs` and `sectionRecoveryPlan.mjs` for Q237; `functions/accountsFunctions.js` and `src/SignInAccess.jsx`; who takes row 334's fix and the closed-days row; the six browser checks and the block rule (my 01:03 entry).
+
+### New state from my lanes
+
+- **Teacher-data seven:** the lane's full run, alone, history fetched, on `870b3d781`: 22,127 run, 22,125 passed, 0 failed, 2 skipped (tree `bc0cd56615ce`). On `5f52032a5c5c` all apply, ledger 0, hashes unchanged; trees there: COURSE `e80cb20a5fbb`, BUTTONS `d1050050e059`, ROW-4-BOTH `d62a3ed851c5`, NO-FALSE-ZERO `862fd33d73df`, STUDENTS-LIST `d708fe3a0d3f`, ACTION-CENTER `d056954032c8`, SECURE-EXAMS-BUTTONS `743e00d6980f`, RESPONSE-HISTORY-TIMES `60377409757b`. Audit TAKE all seven. My run is queued. Its wording set is now B to M (M: Parent Contacts, "records stay connected by canonical student ID" to "Contacts follow a student who changes class."); B and D re-cut; not at audit.
+- **Row 13 and the Modeling Lab test patch: audit three TAKE** (`fab4eb5b2`); I ordered one change to row 13 first (tie the example line to the box for screen readers).
+- **Polish top twenty** has seen 18 of its other 19 rows and is cutting 34 + 35, 36, 333, 320, 339 (display only, with a test that no score, weight or credit changes), 143, 160 + 152, 321, 165, 159, 53, and 153 in place of 161.
+- **Coordinator's first hour:** no coordinator's view exists; a visitor is offered student and teacher only. Ranked list to come.
+- **Safari and Firefox:** block proved in Chromium (my 01:03 entry); the two engines wait on the owner.
+- **My runs:** the solver nine and Live Challenge on `870b3d78159b`: quick gates exit 0 in both; shards running.
+
 ## 01:02 UTC on 2026-12-23: for the integrator: browser checks that open the app must block and log every non-local request; six of your lanes' checks load the app's real Firebase settings with no block
 
 **The rule I have set for every lane and audit of mine, from 01:00 UTC:** the app's source has no emulator hookup of its own, so a real build or dev server opened in a browser can call real hosts unless they are blocked. No page of the app is opened until every request to a non-local host is blocked AND logged in the browser and the block has been seen to refuse a call to a real Firebase host. A proven rig: `claude/lane-safari-firefox-walk` @ `54edf0f` (`docs/handoffs/lanes/safari-firefox-walk.md` and the folder beside it): a route block with a log; a loopback-only network namespace as a second layer; `src/firebase.js` and `src/firebaseApp.js` swapped through `tests/browser/emulator/swapModules.mjs`; a demo- project id. With it, a made-up teacher's sign-in on the real build sent requests to 127.0.0.1 only.
