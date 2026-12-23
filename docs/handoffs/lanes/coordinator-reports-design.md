@@ -32,6 +32,13 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 | The rig's own server on 5188 (`contrastReview.mjs`, `studentShellLargeText.mjs`, my measures of the line) | Its config allows linked folders, for this reason. Not asked directly | Stand |
 | My two new checks, each with a server of its own on a linked folder | Would probably be refused. Not asked | Stand: neither page draws a formula (searched the files they are drawn from) |
 
+### The base changed again, 16:40 UTC
+
+> MAIN MOVED AGAIN at 16:32 UTC. [...] it begins c31cb695c453 [...]. a browser list ALREADY RUNNING finishes on its base; do not restart it. Check now, and tell me only if something changed: (1) does every patch of yours still apply on the new main [...]. Mains with finished green CI: c9734b4b6bbe, 480698680928, 0d0883f236ff. [...] (a) A CHANCE RED IN MAIN'S OWN CHECK: newStudentViewSecureTest.mjs, "a course Test at 1366: trying every way out is as many integrity events as today": on main alone, nothing beside it, two red in three runs. [...] run it again on main alone and report both. (b) The first-page timeout in afterLastMiss.mjs and unansweredChoiceGates.mjs [...]. Not a verdict; alone, on a warmed rig.
+
+- **All five apply unchanged on `c31cb695c453`, and `main` changed no file of mine.** Trees there: `EV-1` `9b504b052599`; with `EV-1-VITE` `854089069bdb`; `EV-1` with `EV-1C` `1b14aef44e1a`; `CR-1` `a2f6a55e438e`; with `CR-1-VITE` `7dd0b662349a`; all five `ba0ada04a988421f958703cb3e2ed72e6148cbd7`. Ledger and its order test: exit 0 for each and for all five.
+- **The full suite finishes on `dc8f618d28a3`.** The browser list had not started there, so it runs on `c31cb695c453`, after `tests/tools`, the plain checks, rules and the build comparison. The full suite runs there last.
+
 ### The full suite went red on CR-1, 15:46 UTC
 
 **One failure, mine:** `touchSurvivesScreenshots.test.mjs`. My new `sampleDistrictFits.mjs` took a plain screenshot in a touch context, which switches touch off; the repository asks for its own helper. No screen was wrong. `CR-1` `cfb4a9a6fe2a` is withdrawn.
