@@ -2,6 +2,14 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-23: CI's browser checks on every waiting patch: RUNNING
+
+The lanes lead's rule of 07:46 UTC: a patch is not delivered until the browser checks CI runs on its files have run, on main alone and with the patch. **This lane had not done so**, but for the lab part of `workViewOpenerCover.mjs` and one accessibility scene for row 162. Until the table is here, none of this lane's patches counts as delivered under that rule.
+
+- **Tree:** main `2e9ff54b9927`, P18's `MathToolsLab.jsx`, and this lane's 15 waiting patches: `9b9f0849a33838b9f0dddb0d7994ac22350ddc18`. Then main alone.
+- **How:** CI's own commands, by the shared rig's runner, inside the sealed network.
+- **Which:** every check that opens a screen these patches touch. Checks of single maths tools are left out.
+
 ## 2026-12-23: AF-14 cut, HELD, NOT DELIVERED YET
 
 `slice-patches/polish-top-twenty/sign-in/google-sign-in-blocked.patch`, on main `2e9ff54b9927`. **Waits for the owner's yes: the words and the bytes.** sha256 `b99fb430ac58d791758d7a261bdde2b0924b47eb9e2e30f7254393fc2ac31b12`, tree after `abc81bf9d547d1fd5c21e6f42e89a3157147458f`. One line in `src/auth/authErrorText.js`. Server functions touched: none.
@@ -12,7 +20,7 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 
 - **Does the first-hour lane's `sign-in-no-firebase-text` (`21b79b2b`) cover it? Half.** With it the text would be "Something went wrong. Try again.", and trying again does not help on a network that blocks Google. This adds the sentence; the two go together.
 - **First load, by content: 47 compressed bytes more** on sign-in, the student's Home and the teacher's Home, which share this file. A longer sentence cost 57. The budget check passes; the baseline is not touched.
-- **Ran:** its test, red with the line removed; on the emulator rig, which refuses Google for real, today's text and then the new one, for a teacher and a student; ledger 0; lint and build clean. **Running:** the full suite.
+- **Ran:** its test, red with the line removed; on the emulator rig, which refuses Google for real, today's text and then the new one, for a teacher and a student; ledger 0; lint and build clean; the full suite alone, four shards, exit 0 each: 22,166 tests, 22,164 passed, 0 failed, 2 skipped (they run only inside the Firestore emulator).
 - **Beside the first-hour lane's sign-in patches**, `git apply --3way`: `sign-in-no-firebase-text` conflicts both ways only in the ledger record of that file (keep both entries), and both patches' tests pass together; `teacher-form-after-failed-sign-in` is clean both ways; `sign-in-numeric-error-code` goes on top of `sign-in-no-firebase-text`, so it does not apply to main alone.
 - **Rarely the same code means an answer the sign-in library could not read.** The sentence would then name Google by mistake.
 
