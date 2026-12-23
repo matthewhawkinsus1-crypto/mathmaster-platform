@@ -22,6 +22,7 @@ import { dataModelingPoints } from '../../../functions/shared/toolMath/dataModel
 import { linearRegression } from '../../../functions/shared/toolMath/shared/toolMath.mjs';
 import { asksSingularReasonByDefault } from '../../../functions/shared/toolMath/matrixLab/matrixLabModel.mjs';
 import { radicalEquationOpensRelationWorkspace } from './radicalEquationIntent.js';
+import { studentBuildInequalityEnabled } from '../../../functions/shared/toolMath/systemsWorkspace/inequalityBuilderAdapter.mjs';
 import { lessonSupportsPassThroughErrors, validateLessonSupportsV5 } from './lessonSupportsV5.js';
 import { stepAlgebraReplayErrors } from '../supports/workedExample/stepAlgebraReplay.js';
 import { radicalReplayErrors } from '../supports/workedExample/radicalReplay.js';
@@ -1198,6 +1199,41 @@ const compileFunctionWorkflow = (q, actions) => {
   return out;
 };
 
+/*
+ * IMPORT-KEEPS-THE-MARKING-FIELDS. Four fields a grader marks by, each dropped
+ * by the import: the question was then marked by the tool's own default. Kept
+ * only where that tool reads them; one it cannot use is refused by name.
+ */
+const INEQUALITY_ASKS = ['construction', 'testPoint', 'candidate'];
+const refuseField = (index, key, why) => { throw new Error(`V5 question ${index + 1}: \`${key}\` ${why}`); };
+const flatExponential = (q, e, out, index) => {
+  // 3·2^(x − 1) + 4 written as a, h and k beside base, with no `function`.
+  if (!['inverse', 'composition'].includes(out.mode) || out.function) return;
+  for (const key of ['a', 'h', 'k']) {
+    const value = q[key] ?? e[key];
+    if (value == null) continue;
+    if (clean(value) === '') refuseField(index, key, 'is blank. Write a number, or leave it out.');
+    out[key] = value;
+  }
+};
+const systemMarking = (q, out, index) => {
+  if (out.mode === 'algebraic' && q.exactSolution != null) {
+    if (typeof q.exactSolution !== 'boolean') refuseField(index, 'exactSolution', 'must be true or false.');
+    out.exactSolution = q.exactSolution;
+  }
+  if (out.mode === 'inequalities' && !studentBuildInequalityEnabled(out) && q.ask != null) {
+    const ask = asArray(q.ask).map((name) => INEQUALITY_ASKS.find((known) => normalizeToken(known) === normalizeToken(name)));
+    if (!ask.length || ask.includes(undefined)) refuseField(index, 'ask', `must be a list of what to ask for: ${INEQUALITY_ASKS.join(', ')}.`);
+    out.ask = [...new Set(ask)];
+  }
+};
+const auditTolerance = (q, r, out, index) => {
+  const value = q.tolerance ?? r.tolerance;
+  if (out.mode !== 'tableAudit' || value == null) return;
+  if (clean(value) === '' || !(Number(value) >= 0)) refuseField(index, 'tolerance', 'must be a number that is 0 or more.');
+  out.tolerance = Number(value);
+};
+
 const compileRelationshipModel = (q, actions) => {
   const relationship = q.relationship || q.model || {};
   const quantities = q.quantities || relationship.quantities;
@@ -2293,6 +2329,7 @@ const compileIntent = (q, index, repairs) => {
       ].forEach((key) => {
         if (q[key] != null) out[key] = q[key];
       });
+      systemMarking(q, out, index);
       // A plane-exploration question can also ask for a written
       // interpretation (#359) — the answerFields grader must survive
       // alongside the spatial model, normalized the same way every other
@@ -2409,6 +2446,7 @@ const compileIntent = (q, index, repairs) => {
     case 'exponentialLogBridge': {
       const e = q.exponentialLog || q.logarithm || {};
       out = copyCommon(q, { type, mode: q.mode || e.mode || (actions.includes('solveLogarithmic') ? 'solveLogarithmic' : actions.includes('solveExponential') ? 'solveExponential' : 'equivalentForms'), base: q.base ?? e.base, exponent: q.exponent ?? e.exponent, equation: q.equation || e.equation, function: q.function ? exponentialLogFunctionSpec(q.function) : e.function, x: q.x ?? e.x, y: q.y ?? e.y });
+      flatExponential(q, e, out, index);
       break;
     }
     case 'transformationsLab': {
@@ -2438,6 +2476,7 @@ const compileIntent = (q, index, repairs) => {
       const r = q.representations || {};
       asArray(q.sets || r.sets).forEach((set) => { if (isObject(set?.graphSpec)) refuseOtherForms(set.graphSpec); });
       out = copyCommon(q, { type, mode: q.mode || r.mode || (actions.includes('findRepresentationMismatch') ? 'findMismatch' : 'completeSet'), task: q.task || r.task, targetId: q.targetId || r.targetId, sets: q.sets || r.sets, mixedSet: q.mixedSet || r.mixedSet, cardKinds: q.cardKinds || r.cardKinds, groupNoun: q.groupNoun || r.groupNoun, mismatchSetId: q.mismatchSetId || r.mismatchSetId, correctionOptions: q.correctionOptions || r.correctionOptions, correctionAnswerId: q.correctionAnswerId || r.correctionAnswerId, function: q.function ? toolFunctionSpec(q.function) : r.function, rows: q.rows || r.rows, graphBounds: q.graphBounds || r.graphBounds });
+      auditTolerance(q, r, out, index);
       break;
     }
     case 'openSortBoard': {
