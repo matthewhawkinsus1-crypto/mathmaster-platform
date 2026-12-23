@@ -16,6 +16,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | SECURE-TEST-ON-HOLD, fifth cut `cb92e691ea4c…`, on main `e9327740c` | **TAKE**, once a full run is clean. Replaces every earlier cut, `d61a97231f16…` and `2ab1ae2fd3dd…` included |
 | SERVER-DECIDES-EVERY-MARK, second cut `c46d2edcebda…`, on CLIENT-VERDICT | **TAKE, FINAL.** The lane's full run on this tree is clean: 22,166 tests, 0 fail. Nothing owed |
 | STEP-CREDIT-FOR-PROGRESS, second cut `87446024a70f…`, on SERVER-DECIDES-EVERY-MARK | **TAKE**, once the owner says yes to the rule: the lane's full run is clean, 22,207 tests, 0 fail. It changes step credit from the deploy on. Replaces `e6dede758ba4…` |
+| BLANK-SUBMIT-NEW-COURSES `adaa36ace8ab…`, on PRECALCULUS-E2, TOOL-FEEDBACK and BLANK-SUBMIT | **TAKE**, final: the lane's full run is clean, 22,280 tests, 0 fail. Off with the new courses |
 | GREYED-SUBMIT-IS-REACHABLE `6547ac985199…`, on BLANK-SUBMIT | **TAKE**; the lane's full run is clean |
 | TEST-REGRADE-BLANK-FIXTURE `9a6d1d3f32b6…` | **TAKE**, and land it with BLANK-SUBMIT: without it five emulator tests fail |
 | SOLVELITERAL-KEEPS-ITS-KEY `c191d80d85c5…` | **TAKE**. Its count tool is with audit four |
@@ -26,8 +27,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Tool-sample 7 `07c0d108f9d5…`, on #932, tree `3142aea81a79` | **TAKE, FINAL.** The lane's full run is clean: 22,161 tests, 0 fail, and 699 emulator tests. The lane reports the owner's yes |
 | Tool-sample 4, fourth cut `eddb344e3fb7…`, on 1 and 3 on #932, tree `01221f4bb819` | **TAKE**, once a full run is clean. Replaces `48b6d2a6d1f6…` where patch 5 lands first |
 | Tool-sample 6, IMPORT-REFUSES-ANOTHER-CURVE, third cut `595d09836d78…` | **TAKE**, once a full run is clean. Only the one test line changed; 7 of 7 pass |
-| Tool-sample 9, third cut `a3bcf17f8c62…`, on #932 | **TAKE**, only after #937, once the run of the five together is clean. Without #937 a student's Home is over its limit. Replaces `14c0f230cc67…` |
-| Tool-sample 4b, second cut `c2d530cdaaaa…`, on 9, 1 and 3 | **TAKE** after 9, on the same two conditions. Replaces `ff222d365bc7…`. It takes the place of 4 where 9 lands first |
+| Tool-sample 9, third cut `a3bcf17f8c62…`, on #932 | **TAKE**, final, landing after #937: the lane's run of the five together is clean, 22,200 tests, 0 fail, emulator 701 of 701. Without #937 a student's Home is over its limit. Replaces `14c0f230cc67…` |
+| Tool-sample 4b, second cut `c2d530cdaaaa…`, on 9, 1 and 3 | **TAKE** after 9, final, on the same run, and also after #937. Replaces `ff222d365bc7…`. It takes the place of 4 where 9 lands first |
 | Tool-sample 8, count of fraction-sum keys `14dcf0f94d66…` | What it counts is right. Whether it may be run is audit four's verdict |
 | GEOMETRY-A6-SHAPES-SWITCH `5fc176f828f8…`, on GEOMETRY-B2 | **TAKE** for the marking, both switches off |
 | GEOMETRY-A7-PRINT `99d77211a4a6…`, on GEOMETRY-A6 | **TAKE**: what it owed is in PRECALCULUS-E2-AUDIT-FIXES. A7 may land first; its switch stays off until E2 is in |
@@ -1067,6 +1068,16 @@ Nothing loads it yet, so nothing a teacher or student sees changes.
 - **A rule that would close it:** the step is an example only when it opens with "Solve" and a whole problem. That problem is solved too, and everything the step claims must be its answer. Any other step called an example goes to a person.
 - **Hints** still pass with a wrong answer in other words: "You get 5", "x must be 5", "5 = x", "x = 2 or 5", "The solutions are 2 and 5", "No value of x works". A list of words will not end this. The screen should say that the answer was checked, and that the hints still need reading.
 - 8 of 8 faults of mine are red. Ledger 0 against main, lint 0. **Not run:** the full suite, the build, and the lane's count of 146 in 1,826.
+
+## BLANK-SUBMIT-NEW-COURSES (`adaa36ace8ab…`, on tree `be5b235f05fe`, tree `a6afba7cd9ef`): TAKE
+
+With the courses on, an untouched proof or figure uses no try. No grader changes; in server code only a comment goes.
+
+- **Both trees rebuilt** from the lane's patches, with the four ledger files joined as its note says. They match.
+- **My own answers, all six modes:** two empty lines, 5,000 empty lines, spaces, a cleared answer and an empty move are refused as a lesson answer and by the check My Math Path, Live Challenge and Corrections share. One entry counts as one attempt, the point (0, 0) and the rule 0 among them.
+- **Where the two part:** a bare list in place of the work is held in a lesson and refused as blank elsewhere. No screen sends one, and neither uses a try.
+- **6 of 6 faults red.** Off build 0 files differ, a student's Home 692.5 KB of 693.0, ledger 0, lint 0. 77 of 77 tests of blank answers and the two tools pass.
+- **Not run by me:** the full suite, the emulator, a browser. The lane ran no emulator either.
 
 ## STEP-CREDIT-FOR-PROGRESS, second cut (`87446024a70f…`, on SERVER-DECIDES-EVERY-MARK, tree `98e7abe9227f`): TAKE
 
