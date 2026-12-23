@@ -1,6 +1,6 @@
-From 1d1d6bab83a235c4071b3fee21f5a16e762e1933 Mon Sep 17 00:00:00 2001
+From 8f97191db21ec6c98ed65224de007761add2d7d0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 17:47:54 +0000
+Date: Wed, 23 Dec 2026 18:06:58 +0000
 Subject: [PATCH] The Texas standards' wording loads after Home, so both Homes
  download 7 KB less
 
@@ -62,9 +62,9 @@ Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
  src/platform/simulation/teacherPathRuntime.js |   2 +
  tests/platform/helpers/firstLoadGraph.mjs     |   2 +-
  .../recommendedSkillsCoverage.test.mjs        |  35 +-
- .../standardsTextAfterFirstPaint.test.mjs     | 161 +++++
+ .../standardsTextAfterFirstPaint.test.mjs     | 174 ++++++
  tests/platform/texasLogicGuard.test.mjs       |   4 +-
- 56 files changed, 1413 insertions(+), 799 deletions(-)
+ 56 files changed, 1426 insertions(+), 799 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/shared/pathRemediationPlan.mjs.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/pathSkillGraph.mjs.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/pathSkillLabelDerivation.mjs.json
@@ -2631,10 +2631,10 @@ index fe4685bae..06340ce64 100644
  });
 diff --git a/tests/platform/standardsTextAfterFirstPaint.test.mjs b/tests/platform/standardsTextAfterFirstPaint.test.mjs
 new file mode 100644
-index 000000000..6b0beea59
+index 000000000..a0f599131
 --- /dev/null
 +++ b/tests/platform/standardsTextAfterFirstPaint.test.mjs
-@@ -0,0 +1,161 @@
+@@ -0,0 +1,174 @@
 +// THE STANDARDS' WORDING COMES AFTER THE FIRST SCREEN, AND NO NAME WAITS FOR IT.
 +//
 +// The 272 Texas standards' official sentences were most of what the registry
@@ -2731,7 +2731,7 @@ index 000000000..6b0beea59
 +
 +test('every module that reads a skill\'s wording outside the first load brings it, in the browser and on the server', () => {
 +  const firstLoad = teacherFirstLoadGraph();
-+  const reads = /import\s*\{[^}]*\b(?:describeSkill|resolveSkillAnywhere|getSkillGraph|getSkill|curateStudentPanel)\b[^}]*\}\s*from/;
++  const reads = /import\s*\{[^}]*\b(?:describeSkill|resolveSkillAnywhere|getSkillGraph|getSkill|curateStudentPanel|searchTeacherWorkspace)\b[^}]*\}\s*from/;
 +  const files = ['src', 'functions/shared'].flatMap((root) => readdirSync(path.join(repo, root), { recursive: true })
 +    .filter((name) => /\.(?:m?js|jsx)$/.test(name)).map((name) => path.join(repo, root, name)));
 +  const readers = files.filter((file) => reads.test(readFileSync(file, 'utf8')) && !firstLoad.has(file));
@@ -2795,6 +2795,19 @@ index 000000000..6b0beea59
 +  findElement(view.output, (node) => { if (node.props?.card) cards.push(node.props.card); return false; });
 +  assert.ok(cards.length >= 2, `${cards.length} cards`);
 +  cards.forEach((card) => assert.equal(card.description, getTexasStandard(card.code).description));
++});
++
++test('the teacher\'s search finds a standard by its wording with nothing but its own code loaded', async (t) => {
++  const loader = await startRerenderingLoader();
++  t.after(() => loader.close());
++  // The list a teacher's Home hands the search is the first load's, without wording.
++  const { ALL_TEXAS_MATH_STANDARDS: standards } = await loader.ssrLoadModule('/functions/shared/texasStandardFacts.mjs');
++  assert.equal(standards.some((standard) => standard.description), false, 'the wording is not here yet');
++  await loader.ssrLoadModule('/src/components/teacher/TeacherQuickSearch.jsx');
++  const { searchTeacherWorkspace } = await loader.ssrLoadModule('/src/platform/teacher/teacherSearch.js');
++  const [found] = searchTeacherWorkspace({ query: 'trinomials', standards });
++  assert.equal(found?.id, 'A.10E');
++  assert.match(found.subtitle, /^Factor trinomials/);
 +});
 diff --git a/tests/platform/texasLogicGuard.test.mjs b/tests/platform/texasLogicGuard.test.mjs
 index b729a1530..521ffa7c2 100644
