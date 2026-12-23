@@ -18,3 +18,12 @@ C17 the ids file is written without --out -> RED: 1 of 7 fail; first: - the comm
 C18 the ids file is not private -> RED: 1 of 7 fail; first: - the command: the project typed twice or nothing is opened; a limit that is not 
 C19 the tool writes to the database -> RED: 1 of 7 fail; first: - the command: the project typed twice or nothing is opened; a limit that is not 
 C20 the library walks another collection -> RED: 5 of 7 fail; first: - each kind is counted once, a deactivated row apart, and a link by the student i
+
+Second cut (audit four's owed changes), each planted alone, tests/platform/readScopeStudentCount.test.mjs:
+C21 the limit not passed to the count -> RED (1 fail)
+C22 the limit not passed to the lines -> RED (1 fail)
+C23 a link looked up in lower case -> RED (1 fail)
+C24 what is not counted is not said -> RED (2 fail)
+C25 a link whose student id is not text passed over silently -> RED (1 fail)
+C26 a link with no student id counted as not text -> RED (1 fail)
+C27 the count of links that are not text not printed -> RED (2 fail)

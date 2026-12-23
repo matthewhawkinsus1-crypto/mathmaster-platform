@@ -1,6 +1,6 @@
-From 1c7df225980869d19c16809d9a0c1feb9d746b06 Mon Sep 17 00:00:00 2001
+From 3eabd8d8231bc6ba99c62d1b8c93f234581d93fa Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 15:47:43 +0000
+Date: Wed, 23 Dec 2026 16:58:58 +0000
 Subject: [PATCH] Count the students the assignment read scope would leave with
  no class
 
@@ -19,10 +19,10 @@ counted apart. It writes nothing to the database.
 https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
 ---
  scripts/count-read-scope-students.mjs         |  67 ++++++
- scripts/lib/readScopeStudentCount.mjs         | 111 ++++++++++
+ scripts/lib/readScopeStudentCount.mjs         | 125 +++++++++++
  tests/platform/operatorToolDefaults.test.mjs  |   1 +
- tests/platform/readScopeStudentCount.test.mjs | 197 ++++++++++++++++++
- 4 files changed, 376 insertions(+)
+ tests/platform/readScopeStudentCount.test.mjs | 210 ++++++++++++++++++
+ 4 files changed, 403 insertions(+)
  create mode 100644 scripts/count-read-scope-students.mjs
  create mode 100644 scripts/lib/readScopeStudentCount.mjs
  create mode 100644 tests/platform/readScopeStudentCount.test.mjs
@@ -102,10 +102,10 @@ index 00000000..c9b2e82c
 +}
 diff --git a/scripts/lib/readScopeStudentCount.mjs b/scripts/lib/readScopeStudentCount.mjs
 new file mode 100644
-index 00000000..07f2b690
+index 00000000..8912822b
 --- /dev/null
 +++ b/scripts/lib/readScopeStudentCount.mjs
-@@ -0,0 +1,111 @@
+@@ -0,0 +1,125 @@
 +/*
 + * THE STUDENTS THE ASSIGNMENT READ SCOPE WOULD LEAVE WITH NO CLASS, COUNTED (scripts/count-read-scope-students.mjs).
 + *
@@ -119,8 +119,14 @@ index 00000000..07f2b690
 + * is refused everything. This counts each, before anyone turns the switches on. It writes nothing.
 + *
 + * A deactivated row cannot sign in (functions/accountsFunctions.js refuses it), so it is counted apart and
-+ * left out of the three. What this cannot see: a sign-in account labelled with a student id whose row is gone
-+ * and which has no link record; scripts/count-leftover-accounts.mjs counts accounts.
++ * left out of the three. A link whose student id is stored but is not text names no student: counted on a
++ * line of its own. A link with no student id is not a link to anyone and is passed over.
++ *
++ * WHAT IT DOES NOT COUNT, said on every run (NOT_COUNTED_LINE), so that zeros are not read as "nobody":
++ *   - a sign-in account labelled with a student id that has no link record (it needs the account list;
++ *     scripts/count-leftover-accounts.mjs reads accounts);
++ *   - a class id that is clean text but names no class, or a class no lesson names;
++ *   - one district: it counts the whole project.
 + *
 + * `db` is the Admin SDK's database, or anything with
 + * collection(name).select(...fields).orderBy('__name__').limit(n)[.startAfter(id)].get() -> { docs: [{ id, data() }] }.
@@ -133,6 +139,7 @@ index 00000000..07f2b690
 +export const PAGE_SIZE = 500;
 +export const READ_SCOPE_STUDENTS_FILE = 'read-scope-students.json';
 +export const CLASS_ID_PROBLEMS = Object.freeze(['noClassId', 'notText', 'straySpace']);
++export const NOT_COUNTED_LINE = 'NOT COUNTED by this tool, on any run: sign-in accounts that have no link record; a class id that is clean text but names no class, or a class no lesson names; and one district alone (this is the whole project).';
 +
 +/** What is wrong with a stored class id, as the rules would meet it: null when a lesson can name it. */
 +export const classIdProblem = (value) => {
@@ -162,7 +169,7 @@ index 00000000..07f2b690
 +/**
 + * READS ONLY. Returns
 + *   { roster: { read, stoppedEarly, deactivated, noClassId, notText, straySpace },
-+ *     links: { read, stoppedEarly, noRosterRow } | null,   // null when the roster was not read whole
++ *     links: { read, stoppedEarly, notText, noRosterRow } | null,   // null when the roster was not read whole
 + *     ids: { noClassId: [], notText: [], straySpace: [], noRosterRow: [] } }   // student ids, sorted
 + * A read that fails is thrown on, never turned into a count.
 + */
@@ -184,14 +191,19 @@ index 00000000..07f2b690
 +  let links = null;
 +  if (!roster.stoppedEarly) {
 +    const named = { __proto__: null };
++    let notText = 0;
 +    links = await walk({
 +      db, collection: LINK_COLLECTION, fields: ['studentId'], maxRows, pageSize,
 +      each: (_address, link) => {
-+        const studentId = typeof link.studentId === 'string' ? link.studentId : '';
-+        if (studentId && !onRoster[studentId]) named[studentId] = true;
++        const { studentId } = link;
++        if (studentId === undefined || studentId === null || studentId === '') return;
++        if (typeof studentId !== 'string') { notText += 1; return; }
++        // Exactly as stored: the rules and the sign-in match a student id letter for letter.
++        if (!onRoster[studentId]) named[studentId] = true;
 +      },
 +    });
 +    ids.noRosterRow.push(...Object.keys(named));
++    links.notText = notText;
 +    links.noRosterRow = ids.noRosterRow.length;
 +  }
 +  Object.values(ids).forEach((list) => list.sort());
@@ -212,9 +224,11 @@ index 00000000..07f2b690
 +  lines.push(`Students whose row holds a class id with a space before or after it: ${roster.straySpace}`);
 +  if (!links) lines.push('Sign-in links naming a student with no roster row: NOT COUNTED, because the roster was not read whole.');
 +  else {
-+    if (links.stoppedEarly) lines.push(`STOPPED EARLY: only the first ${links.read} sign-in links were read (--max-rows ${maxRows}). The next count is of those links alone.`);
++    if (links.stoppedEarly) lines.push(`STOPPED EARLY: only the first ${links.read} sign-in links were read (--max-rows ${maxRows}). The two counts of links below are of those links alone.`);
 +    lines.push(`Sign-in links read: ${links.read}. Students they name who have no roster row: ${links.noRosterRow}`);
++    lines.push(`Sign-in links whose student id is stored but is not text, so they name no student: ${links.notText}`);
 +  }
++  lines.push(NOT_COUNTED_LINE);
 +  return lines;
 +};
 diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
@@ -231,10 +245,10 @@ index 89f79a4b..f0c150d4 100644
    // recovery-reports/ (git-ignored) in this repository: not run here, so the
 diff --git a/tests/platform/readScopeStudentCount.test.mjs b/tests/platform/readScopeStudentCount.test.mjs
 new file mode 100644
-index 00000000..ab5d71d7
+index 00000000..14c87734
 --- /dev/null
 +++ b/tests/platform/readScopeStudentCount.test.mjs
-@@ -0,0 +1,197 @@
+@@ -0,0 +1,210 @@
 +// THE STUDENTS THE ASSIGNMENT READ SCOPE WOULD LEAVE WITH NO CLASS, COUNTED
 +// (scripts/count-read-scope-students.mjs, scripts/lib/readScopeStudentCount.mjs).
 +//
@@ -258,7 +272,7 @@ index 00000000..ab5d71d7
 +
 +import { ACCOUNT_STATUS } from '../../functions/shared/classModel.mjs';
 +import {
-+  CLASS_ID_PROBLEMS, DEFAULT_MAX_ROWS, LINK_COLLECTION, PAGE_SIZE, ROSTER_COLLECTION, classIdProblem, countReadScopeStudents, readScopeCountLines,
++  CLASS_ID_PROBLEMS, DEFAULT_MAX_ROWS, LINK_COLLECTION, NOT_COUNTED_LINE, PAGE_SIZE, ROSTER_COLLECTION, classIdProblem, countReadScopeStudents, readScopeCountLines,
 +} from '../../scripts/lib/readScopeStudentCount.mjs';
 +import { executableSource } from './helpers/sourceContract.mjs';
 +
@@ -316,6 +330,11 @@ index 00000000..ab5d71d7
 +    'e@example.test': {},
 +    'f@example.test': { studentId: 42 },
 +    'g@example.test': { studentId: 'stu-12' },
++    // The same letters in another case are another student: the rules match an id exactly.
++    'h@example.test': { studentId: 'STU-01' },
++    'i@example.test': { studentId: ['stu-01'] },
++    'j@example.test': { studentId: null },
++    'k@example.test': { studentId: '' },
 +  },
 +};
 +
@@ -331,9 +350,9 @@ index 00000000..ab5d71d7
 +  const asked = [];
 +  const counted = await countReadScopeStudents({ db: database(MADE_UP, { asked }) });
 +  assert.deepEqual(counted.roster, { read: 13, stoppedEarly: false, deactivated: 2, noClassId: 3, notText: 2, straySpace: 3 });
-+  assert.deepEqual(counted.links, { read: 7, stoppedEarly: false, noRosterRow: 2 });
++  assert.deepEqual(counted.links, { read: 11, stoppedEarly: false, notText: 2, noRosterRow: 3 });
 +  assert.deepEqual(counted.ids, {
-+    noClassId: ['stu-03', 'stu-04', 'stu-05'], notText: ['stu-06', 'stu-07'], straySpace: ['stu-08', 'stu-09', 'stu-10'], noRosterRow: ['gone-1', 'gone-2'],
++    noClassId: ['stu-03', 'stu-04', 'stu-05'], notText: ['stu-06', 'stu-07'], straySpace: ['stu-08', 'stu-09', 'stu-10'], noRosterRow: ['STU-01', 'gone-1', 'gone-2'],
 +  });
 +  // Two collections, the fields the rules and the sign-in decide by, and nothing else.
 +  assert.deepEqual(asked, [
@@ -345,8 +364,12 @@ index 00000000..ab5d71d7
 +    'Students whose row holds no class id: 3',
 +    'Students whose row holds a class id that is not text: 2',
 +    'Students whose row holds a class id with a space before or after it: 3',
-+    'Sign-in links read: 7. Students they name who have no roster row: 2',
++    'Sign-in links read: 11. Students they name who have no roster row: 3',
++    'Sign-in links whose student id is stored but is not text, so they name no student: 2',
++    NOT_COUNTED_LINE,
 +  ]);
++  // What it leaves out is said in so many words, on every run.
++  assert.equal(NOT_COUNTED_LINE, 'NOT COUNTED by this tool, on any run: sign-in accounts that have no link record; a class id that is clean text but names no class, or a class no lesson names; and one district alone (this is the whole project).');
 +});
 +
 +test('it reads a page at a time and every page: the counts do not depend on the page size', async () => {
@@ -359,7 +382,7 @@ index 00000000..ab5d71d7
 +  }
 +  const none = await countReadScopeStudents({ db: database({}) });
 +  assert.deepEqual(none.roster, { read: 0, stoppedEarly: false, deactivated: 0, noClassId: 0, notText: 0, straySpace: 0 });
-+  assert.deepEqual(none.links, { read: 0, stoppedEarly: false, noRosterRow: 0 });
++  assert.deepEqual(none.links, { read: 0, stoppedEarly: false, notText: 0, noRosterRow: 0 });
 +});
 +
 +test('it says when it stopped early, and never counts links from a roster it did not read whole', async () => {
@@ -372,15 +395,16 @@ index 00000000..ab5d71d7
 +  assert.equal(asked.reduce((sum, page) => sum + page.limit, 0), 5, 'never a row past the limit');
 +  const lines = readScopeCountLines(cut, { maxRows: 5 });
 +  assert.equal(lines[0], 'STOPPED EARLY: only the first 5 roster rows were read (--max-rows 5). Every count below is of those rows alone, not of the whole roster.');
-+  assert.equal(lines.at(-1), 'Sign-in links naming a student with no roster row: NOT COUNTED, because the roster was not read whole.');
++  assert.equal(lines.at(-2), 'Sign-in links naming a student with no roster row: NOT COUNTED, because the roster was not read whole.');
++  assert.equal(lines.at(-1), NOT_COUNTED_LINE, 'said on a run that stopped early too');
 +  // A roster of exactly the limit may have more behind it: that is said as stopped early, not as whole.
 +  assert.equal((await countReadScopeStudents({ db: database(MADE_UP), maxRows: 13 })).roster.stoppedEarly, true);
 +  assert.equal((await countReadScopeStudents({ db: database(MADE_UP), maxRows: 14 })).roster.stoppedEarly, false);
 +  // The roster whole, the links cut: the links say so themselves.
 +  const fewRows = { [ROSTER_COLLECTION]: { 'stu-01': { classId: 'class-a' } }, [LINK_COLLECTION]: MADE_UP[LINK_COLLECTION] };
 +  const linksCut = await countReadScopeStudents({ db: database(fewRows), maxRows: 3 });
-+  assert.deepEqual(linksCut.links, { read: 3, stoppedEarly: true, noRosterRow: 1 });
-+  assert.equal(readScopeCountLines(linksCut, { maxRows: 3 }).at(-2), 'STOPPED EARLY: only the first 3 sign-in links were read (--max-rows 3). The next count is of those links alone.');
++  assert.deepEqual(linksCut.links, { read: 3, stoppedEarly: true, notText: 0, noRosterRow: 1 });
++  assert.equal(readScopeCountLines(linksCut, { maxRows: 3 }).at(-4), 'STOPPED EARLY: only the first 3 sign-in links were read (--max-rows 3). The two counts of links below are of those links alone.');
 +  for (const bad of [0, -1, 1.5, '5', NaN]) await assert.rejects(countReadScopeStudents({ db: database(MADE_UP), maxRows: bad }), /whole numbers/);
 +  assert.equal(DEFAULT_MAX_ROWS, 20000);
 +});
@@ -425,6 +449,9 @@ index 00000000..ab5d71d7
 +  const source = executableSource(readFileSync(path.join(repoRoot, TOOL), 'utf8'));
 +  assert.match(source, /decideBackend\(\{ project, services: \['firestore'\] \}\)/);
 +  assert.match(source, /const \{ db \} = openDatabase\(project\);/);
++  // The limit typed is the limit the count keeps to, and the limit the STOPPED EARLY line names.
++  assert.match(source, /const counted = await countReadScopeStudents\(\{ db, maxRows \}\);/);
++  assert.match(source, /readScopeCountLines\(counted, \{ maxRows \}\)\.forEach\(\(line\) => console\.log\(line\)\);/);
 +  assert.match(source, /process\.exit\(1\);\n\}\s*$/, 'a failed read exits 1');
 +  const library = executableSource(readFileSync(path.join(repoRoot, 'scripts/lib/readScopeStudentCount.mjs'), 'utf8'));
 +  for (const text of [source, library]) assert.doesNotMatch(text, /\.(set|update|delete|create|add|commit|batch|runTransaction)\(/);
