@@ -52,8 +52,8 @@ The owner's decisions of 22 December that this follows: the meeting point is a d
 | Patch | Applies onto | Made from (commits on the branch) | Tree after | sha256 of the file | Commits in the file | Full platform suite on that tree |
 |---|---|---|---|---|---|---|
 | `PLANE-SPACE-1-SWITCH.patch` | main `0d0883f236ff` with pull request 946 (`4b07fd7176`) merged in and then the tool-sample patches 2, 6, 10, 11, 12, 13b, 14, 15; tree `0ef74fe77a54` | `32a5b9bb4..44bf2ffac` picked onto the new main (two clashes, both sides kept), then the blank rule from patch 6's commit and the ledger records keyed again | `090a5dc81d065dae9801ecaecbe44bb38e69de67` | `e184ca11b56d4b2c0ece7f1de79df4ab0990c93e535545a816de414121744f7c` | 5 | 22398 tests, 22396 pass, 0 fail, 2 skipped |
-| `PLANE-SPACE-2-BUILD.patch` | `PLANE-SPACE-1-SWITCH` | `44bf2ffac..c23c7e352`, `b3a9f836c`, `5291bf28d` , `ebe544735` and `0acface7f` (the parts for this patch) | `6ac72992d226a18004082a1f475552e787cccce9` | `f6e876cf80ad7fd0da4fd259426d7637f842def56f3e911c5da2809c9a992f9f` | 6 | not run yet |
-| `PLANE-SPACE-3-TURN.patch` | `PLANE-SPACE-2-BUILD` | `c23c7e352..e16b6aee6`, `5291bf28d` , `ebe544735` and `0acface7f` (the parts for this patch) | `b85bc88cd2891bb9cac37cce7330ae4349d2e9a8` | `14ee94e7a3288699f9a50c885dc47c6b328e6db821ffd0f50d796ff2e3651514` | 3 | not run yet |
+| `PLANE-SPACE-2-BUILD.patch` | `PLANE-SPACE-1-SWITCH` | `44bf2ffac..c23c7e352`, `b3a9f836c`, `5291bf28d` , `ebe544735` and `0acface7f` (the parts for this patch) | `6ac72992d226a18004082a1f475552e787cccce9` | `f6e876cf80ad7fd0da4fd259426d7637f842def56f3e911c5da2809c9a992f9f` | 6 | 22398 tests, 22396 pass, 0 fail, 2 skipped |
+| `PLANE-SPACE-3-TURN.patch` | `PLANE-SPACE-2-BUILD` | `c23c7e352..e16b6aee6`, `5291bf28d` , `ebe544735` and `0acface7f` (the parts for this patch) | `b85bc88cd2891bb9cac37cce7330ae4349d2e9a8` | `14ee94e7a3288699f9a50c885dc47c6b328e6db821ffd0f50d796ff2e3651514` | 3 | 22398 tests, 22396 pass, 0 fail, 2 skipped |
 | `PLANE-SPACE-4-FIT.patch` | `PLANE-SPACE-3-TURN` | `e16b6aee6..eee58c04d` | `d91bf3b052e45b74fb386600d6bcb992151622fd` | `72b11d6a89430abcf19c432f29005b77eb37bf6e1e6c5edcc0174e5f9e653f41` | 4 | not run yet |
 
 Patches 1 to 6 are the tool and its tests. Patch 7 is the lesson, lands last, and can be left out: the tool lands without it.
@@ -286,11 +286,45 @@ finished 14:35:44Z
 
 ### PLANE-SPACE-2-BUILD
 
-The gates for this patch have not finished yet. This page is updated when they do.
+```
+PATCH PLANE-SPACE-2-BUILD  head a89dfa0fdde0122cbfc4dd7169bdaeb867b306b7  tree 6ac72992d226a18004082a1f475552e787cccce9
+started 14:36:01Z
+lint: exit 0 ; lines naming planeSpace: 0
+tests/tools: exit 0 ; # tests 2083 # pass 2083 # fail 0 # skipped 0 
+off build: exit 0 ; files 787
+off build against main's, every file: diff exit 0 ; lines of difference 0
+first load, off: exit 0 ; studentHome: 689.1 KB gzip in 191 files teacherHome: 800.7 KB gzip in 231 files teacherHome is 0.6 KB below its baseline — lower it with --write-baseline. First-load budget: within baseline. 
+on build: exit 0 ; files 792
+first load, on: exit 0 ; studentHome: 689.6 KB gzip in 192 files teacherHome: 801.2 KB gzip in 232 files teacherHome is 0.1 KB below its baseline — lower it with --write-baseline. First-load budget: within baseline. 
+on build, files naming the tool: 5 ; PlaneSpace-D3_kVVzT.js 17916B PlaneSpace-u3gQ9V6Z.css 4175B planeSpace-59HaI2eb.js 776B planeSpace-VXwWSx5M.js 694B planeSpaceMath-ICOc_aIv.js 6109B 
+build:firebase: exit 0
+functions manifest against main: exit 0 ; functions: 280 function(s) at origin/main, 280 in this checkout. Every function's definition is identical. 
+check:writing: exit 0 ; Every text over a limit is on the list (7899 lines).
+audit:theme-colors: exit 0 ; Theme color audit passed (133 black/white, 82 light-palette and 41 indirect legacy groups; reductions are allowed).
+test:platform: exit 0 ; # tests 22398 # pass 22396 # fail 0 # cancelled 0 # skipped 2 # todo 0  ; real	46m52.345s
+finished 15:26:50Z
+```
 
 ### PLANE-SPACE-3-TURN
 
-The gates for this patch have not finished yet. This page is updated when they do.
+```
+PATCH PLANE-SPACE-3-TURN  head 290504e1e051c1adbc5be33ddf6084a1b104ebd8  tree b85bc88cd2891bb9cac37cce7330ae4349d2e9a8
+started 15:26:55Z
+lint: exit 0 ; lines naming planeSpace: 0
+tests/tools: exit 0 ; # tests 2091 # pass 2091 # fail 0 # skipped 0 
+off build: exit 0 ; files 787
+off build against main's, every file: diff exit 0 ; lines of difference 0
+first load, off: exit 0 ; studentHome: 689.1 KB gzip in 191 files teacherHome: 800.7 KB gzip in 231 files teacherHome is 0.6 KB below its baseline — lower it with --write-baseline. First-load budget: within baseline. 
+on build: exit 0 ; files 792
+first load, on: exit 0 ; studentHome: 689.6 KB gzip in 192 files teacherHome: 801.2 KB gzip in 232 files teacherHome is 0.1 KB below its baseline — lower it with --write-baseline. First-load budget: within baseline. 
+on build, files naming the tool: 5 ; PlaneSpace-hRLxy9AD.js 24184B PlaneSpace-zLFFyL0C.css 4862B planeSpace-BE5siTSS.js 1965B planeSpace-VXwWSx5M.js 694B planeSpaceMath-DOZmM4eq.js 8425B 
+build:firebase: exit 0
+functions manifest against main: exit 0 ; functions: 280 function(s) at origin/main, 280 in this checkout. Every function's definition is identical. 
+check:writing: exit 0 ; Every text over a limit is on the list (7899 lines).
+audit:theme-colors: exit 0 ; Theme color audit passed (133 black/white, 82 light-palette and 41 indirect legacy groups; reductions are allowed).
+test:platform: exit 0 ; # tests 22398 # pass 22396 # fail 0 # cancelled 0 # skipped 2 # todo 0  ; real	45m52.927s
+finished 16:16:57Z
+```
 
 ### PLANE-SPACE-4-FIT
 
