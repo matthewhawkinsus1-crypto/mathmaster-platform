@@ -5,6 +5,14 @@
 
 ## Latest, newest first
 
+### 2026-12-23 19:46 UTC: one red, the shared rig's known one
+
+**`teams-family-emails`, on 1 + 2C, main `716113f5d045`: exit 1, by the row for it in the rig's `KNOWN-LOCAL-RESULTS.md`.** Two of its drivers, `teamsEmailPage.mjs` and `teamsReportCardPage.mjs`, end with exit 9 because they answer an outside address themselves, inside the browser, and the rig cannot tell that from a real answer. Every check in both passed, and in `teamsFailureNotices.mjs` too (exit 0). The log says the network was sealed. It was not run again and not run on main alone. CI has no such block and is where this job can end green.
+
+`pass3-systems-rush-screens` passed on the same main. So on `716113f5d045`: 16 passed, 1 known red.
+
+**What #901 reaches:** the 66 jobs now running on `5083a3cd6aac`, and the 13 repeats after them, already include every job the lanes lead names for it. `teams-family-emails` opens none of the files #901 changed.
+
 ### 2026-12-23 19:40 UTC: the queue runs on main `5083a3cd6aac`
 
 **Main moved to `5083a3cd6aac95c48951c8bc15d2cf4bf755cd4c` (#901, a teacher sees their own classes).** Patch 1, 2C-MIN and 2C apply unchanged, same sha256, and share no file or ledger record with it. Trees: 1 + 2C `2979bd37076ff092f9e62f82da0ac892c51b635b`; 1 + 2C-MIN `57c0163aa51fcf23de55f501d256105d13821a91`. Ledger against this main: exit 0 for patch 1 and for each pair.
