@@ -48,6 +48,17 @@ Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 - **What a visitor sees differently:** the count is "2 of 3" both ways. Quinn's grade so far is 73.33, as both sessions were all right, where the hand-written ones made 67.33. No words of the preview state that grade, but **its picture `docs/preview/laptop-teacher-sees-the-given-week.jpg` shows 67.33, so it must be retaken when the set lands** (the preview's driver takes it).
 - **The moved expectation, broken:** with `DEMO-GIVEN-WEEK`'s two demo files taken out, 4 of 6 tests are red, among them the new one, which wants exactly slots 1 and 2 done and no hand-written record.
 
+**The two trees, settled file by file** (asked by the lanes lead, 12:03 UTC). I rebuilt the audit's `affaebbd76da` exactly from my fifteen. Five files differ from `4655ff5645ef`, and for two reasons only:
+
+| File | The audit's | Mine |
+| --- | --- | --- |
+| `scripts/lib/demoSchoolPreviewPage.mjs` | "Waiting for your yes" is the last of the three lines | It stays where the preview put it, first. The words are the same |
+| `demoSchoolStates.js`, `demoWork/build.mjs`, `demoWork/path.js`, `demoSchoolPath.test.mjs` | Quinn's two sessions stay hand-written; the server skips Quinn | The server does the two sessions; the hand-written ones go |
+
+`demoEveryScreen.mjs` is the same in both, to the byte. `HELD-DEMO-LAST-TWO` needs no new cut: `b1c80469451d` applies with no change once the words patch is cut again. **My recommendation: `4655ff5645ef`,** so that every session in the school is the server's own. The audit decides.
+
+`npm run ledger:switches` on the sixteen as one commit: exit 0, none unexplained, none without a box.
+
 **Next, cut and not delivered: `DEMO-PRACTICE-TESTS`,** sha256 `e9f5af100c5ebc3596d9f5dcc44dad7815e95f2be6f16f4df5deaabc0070a212`, from `4655ff5645ef` to `45eec0e36bce76fd663c82ce6cd15824626bfe16`. The full suite is running on all seventeen.
 
 ## 23 December 2026, 11:15 UTC: the final FIFTEEN, on the preview's new head
