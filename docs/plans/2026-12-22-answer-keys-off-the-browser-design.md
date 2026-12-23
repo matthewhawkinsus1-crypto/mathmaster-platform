@@ -7,7 +7,7 @@
 
 1. **Yes, the answers are on the student's Chromebook today.** In our lesson files, 119 of 136 Exit Ticket questions carry a stored answer. Quizzes work the same way.
 2. **The server can keep them.** It would build each student's question, remove the answer, send the rest, and do the marking. It already does the marking.
-3. **One thing changes for students.** Today an Exit Ticket says "Correct!" or "Incorrect" at once, even offline. After the change, that word comes from the server, so it needs a connection. The Quiz looks the same as today.
+3. **One thing changes for students.** Today an Exit Ticket says "Correct!" or "Incorrect" at once, even offline. After the change, that word comes from the server, so it needs a connection. The Quiz looks the same as today once it is open.
 4. **It is eight small slices, about 9 working days for a lane** (my range is 8 to 12, not verified), then two school weeks of watching before it is on for everyone.
 5. **No answer leaves the device until slice 7.** The slices before it are groundwork.
 6. **It helps less while the lesson files are public.** Our own lesson files, answers included, are in the public repository. See the partner page, `docs/plans/2026-12-22-question-banks-in-a-public-repository-options.md`.
@@ -18,9 +18,9 @@
 
 ## 1. What reaches the browser today
 
-I signed a made-up student in to the real app, with the real security rules and functions, on emulators, using made-up questions. Stored answers reached the device for both activities: typed answers, choices, worked solutions and recipes for the Exit Ticket, and typed answers for the Quiz (the only kind I tested there).
+I checked this with a made-up student and made-up questions, on emulators: four kinds of stored answer for the Exit Ticket, and one kind for the Quiz.
 
-**This repository is public, so this page gives kinds and counts only.** The field-by-field detail and the measuring scripts are not here; the lanes lead can have them by message.
+**This repository is public, so this page gives kinds and counts only.** The detail goes to the leads by message.
 
 ### By kind
 
@@ -35,17 +35,16 @@ Exit Ticket and Quiz questions have the same shape. Counts are Exit Ticket quest
 | Notes on common mistakes, and how close counts as right | Partly | 17 questions: 16 with notes, 1 with a set tolerance |
 | The question itself: wording, graph, options | No. The student has to see it | all |
 
-The last row has a limit no design removes. If a question shows a graph, the data that draws it is on the device.
+No design can hide what the student has to see.
 
 ### What I checked in the earlier pages
 
 | Claim | Result |
 | --- | --- |
-| The key is in the lesson document, for these roles | **True.** Seen in the running app |
-| The server re-marks the answer and ignores the browser's verdict | **True for all 136** Exit Ticket questions here: the server has a marker for each |
-| One known weakness in marking is still open | **True**, by reading. It is with the integrator and is not described here |
-| Exit Ticket and Quiz show no right or wrong, so students would notice nothing | **Wrong for the Exit Ticket.** It shows the verdict at once (`assignmentWorkspaceView.jsx:185`). True for the Quiz |
-| The October plan removes the key by deleting fields from the lesson | **No longer enough.** See section 2 |
+| Answers for these two activities are sent to the device | **True** |
+| The server marks these answers itself | **It has a marker for all 136** Exit Ticket questions here. Right answers were marked for typed and choice questions, 84 of them |
+| Exit Ticket and Quiz show no right or wrong, so students would notice nothing | **Wrong for the Exit Ticket.** It says right or wrong at once. True for the Quiz |
+| The October plan's method is enough | **No longer.** See section 2 |
 | Production settings, what is deployed there, and how many live lessons are affected | **Not verified.** I have no production access |
 
 ![Exit Ticket today: "Incorrect", at once](../handoffs/lanes/answer-keys-design/dol-choice-wrong.png)
@@ -81,13 +80,15 @@ I then filled in every box. In 8 answer-box questions, the check that says "Writ
 
 ## 3. The target
 
-**What the browser gets.** The lesson document keeps a stub for each sealed question: its id, section, standard and value. The questions themselves come from a new callable, `openSealedSection`, which returns this student's versions with the answers removed.
+**What the browser gets.** This student's questions, without the answers.
 
-**When it fetches them.** All at once, when Home loads, for lessons due today, and again when the lesson opens. The browser keeps the answer-free copy, so an Exit Ticket can still open if the connection drops later.
+**When.** Early enough that an Exit Ticket can still open if the connection drops later.
 
-**Who marks.** The callable that already marks today, `ingestStudentSubmissions`. No new marker. Its reply gains the result, for the Exit Ticket only.
+**Who marks.** The server, with the marker it already has. Its reply gains the result, for the Exit Ticket only.
 
-**Where the full questions live.** In `assignmentKeys/{id}`. Today's rules already let teachers read it and close it to students. **No security rule changes.**
+**Security rules.** No change is needed.
+
+The rest of the mechanism goes to the leads by message.
 
 ### What the student sees
 
@@ -98,9 +99,9 @@ I then filled in every box. In 8 answer-box questions, the check that says "Writ
 | Presses Submit, slow line | "Correct!" at once | They can go to the next question. The result fills in when it arrives |
 | Presses Submit, offline | "Correct!", then "Waiting for connection" | "Saved on this device. You will see if it is right when you are back online." |
 | Time runs out | The latest complete answer is turned in by the server | The same |
-| Quiz, any moment | "Response submitted. Feedback opens later" | The same |
+| Quiz, once it is open | "Response submitted. Feedback opens later" | The same |
 | Signs in offline, never having loaded the lesson | Lesson does not open | The same |
-| Goes offline after Home, before the questions arrive | Exit Ticket opens | **It cannot open.** "Reconnect to open your exit ticket." |
+| Goes offline after Home, before the questions arrive | The Exit Ticket or Quiz opens | **It cannot open.** "Reconnect to open your exit ticket." The same should follow for a Quiz. Neither is measured |
 
 **Speed.** The wait after Submit is one trip to the server. I have no production timing, so I give no number. The first step of slice 1 measures it on real Chromebooks, with no change on screen.
 
@@ -111,11 +112,11 @@ I then filled in every box. In 8 answer-box questions, the check that says "Writ
 | Shared | Not shared, and why |
 | --- | --- |
 | The question screen's "server marks this" mode, used by My Math Path and Live Challenge | The Test's one-question-at-a-time delivery. It cannot move to a new question offline, and an Exit Ticket must |
-| The closed store and the storage format for keys | The Test's session, lock and proctor records. An Exit Ticket needs none |
+| How the server keeps what students may not see | The Test's session, lock and proctor records. An Exit Ticket needs none |
 | The answer-form hint sent without the answer | The Test's question format. Lessons use a different one |
-| The code that rebuilds a student's version on the server, already used to mark it | |
+| The code that builds a student's version on the server | |
 
-**The blank-submit lane.** I read its page and its branch at `b5f822a1`. It stops an empty Submit from using a try, and this design keeps that. The integrator's marking fix is not on that branch yet. This design needs it: for a sealed question, a browser's verdict must never be recorded. **No slice starts until that fix is on `main`,** slice 1 included: the fix changes `functions/gradingFunctions.js` and `src/QuestionEngine.jsx`, and so does slice 1.
+**The blank-submit lane.** I read its page and its branch at `b5f822a1`. It stops an empty Submit from using a try, and this design keeps that. The integrator's marking fix is not on that branch yet. **No slice starts until that fix is on `main`,** slice 1 included: the fix changes `functions/gradingFunctions.js` and `src/QuestionEngine.jsx`, and so does slice 1.
 
 ## 4. Slices and days
 

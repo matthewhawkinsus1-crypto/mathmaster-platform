@@ -11,7 +11,7 @@
 | `teacher-import-jsons/` | 57 | 47 | **136** | 0 |
 | `docs/assignments/` (older) | 6 | 5 | 8 | 0 |
 
-- **The server has a marker for every one.** I asked for 496 versions of the 136 and 12 versions of the 8, with five made-up students for each question that changes by student. That is read from the server's own list of what it marks. **Right answers were actually marked for one kind only,** answer boxes and choices, 84 of the 136.
+- **The server has a marker for every one.** I asked for 496 versions of the 136 and 12 versions of the 8, with five made-up students for each question that changes by student. That is read from the server's own list of what it marks. **Right answers were actually marked for one kind only,** answer boxes and choices: 145 of 145 versions, from 84 of the 136 questions. For the tool kinds the work was made-up pieces: 0 right, 159 wrong, 78 refused.
 - **The 136 are of 12 kinds.** Answer boxes and choices are 84. The other 52 are spread over 11 kinds of graph, equation and table tools.
 - **No lesson file has a Quiz.** Every Quiz figure below comes from made-up questions.
 - How many live lessons there are is not known from here.
@@ -41,26 +41,27 @@ At 1366 by 768. The student signed in online and opened the question by its link
 | Next question | Opens | Opens |
 | Back online | Recorded by the server 0.3 s later | Recorded 0.3 s later |
 
-So **the Quiz's words need no change** when its check moves. The Exit Ticket's do: with no internet, its result will wait.
+So **once a Quiz is open, its words need no change** when its check moves. The Exit Ticket's do: with no internet, its result will wait.
 
 ## 4. The sentences for the owner
 
-1. "Our lesson files hold 136 Exit Ticket questions in 47 lessons, and today's server has a marker for every one. We checked it with right answers for typed and choice questions, 84 of the 136."
+1. "Our lesson files hold 136 Exit Ticket questions in 47 lessons, and today's server has a marker for every one."
 2. "No lesson file has a Quiz yet, so everything we measured about the Quiz comes from made-up questions."
 3. "On a test computer, with made-up typed and choice questions and one student at a time, the server's answer came back in about two tenths of a second, over 117 presses, and a third of a second at worst. The first press after the server starts took two to three seconds. These are not classroom waits, which we have not measured."
-4. "With no internet today, an Exit Ticket still says right or wrong. After the change it will say the answer is saved, and show the result when the student reconnects. If the connection drops before the questions have arrived, the Exit Ticket cannot open until the student reconnects. A Quiz, which we tried with made-up questions, will read as it does now."
+4. "With no internet today, an Exit Ticket still says right or wrong. After the change it will say the answer is saved, and show the result when the student reconnects. If the connection drops before the questions arrive, an Exit Ticket will not open until the student reconnects; today it does. The same should follow for a Quiz. Once a Quiz is open, it will read as it does now. We tried the Quiz with made-up questions only, and we have not measured a connection that drops before the questions arrive."
 
 ## 5. What this does not tell us
 
 - **The wait in a classroom.** That needs real Chromebooks and the real server. It is the first step of slice 1, which still waits for the integrator's marking fix on `main` and a go-ahead by file.
 - A full class pressing Submit together, a slow line, or the new student view.
 - Tool questions through the app: only typed and choice questions were pressed.
+- A connection that drops before the questions arrive, for either activity.
 
 ## 6. Was the network block proved before the app was opened?
 
 **Not for the figures above.** The browser's own block was on and logged: the app tried 19 outside requests, all for one small Google image, and none got out. But the closed network around the whole rig was not used, and `proveBlock` was not run. Everything ran against local emulators under a `demo-` project.
 
-**So I repeated the runs with it proved first** (23 December, 04:50 UTC). `proveBlock` exited 0: both layers refused 7 of 7 real hosts. Then:
+**So I repeated the runs with it proved first** (23 December, 04:42 UTC). `proveBlock` exited 0: both layers refused 7 of 7 real hosts. Then:
 
 | Repeat, made-up questions | Presses | Median | Worst | First press |
 | --- | ---: | ---: | ---: | --- |
