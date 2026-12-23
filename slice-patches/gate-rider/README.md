@@ -91,7 +91,7 @@ The check reads titles only to catch a section that was mistyped or named as a t
 - Browser check: 10 sections, 941 checks, on `761c10b81bf7` with patches 1 to 4 and 6, and again on `e9327740c` with everything. No request left the machine. The new section, INVIEW, is red without the change (6 of its 8 cases).
 - The test page now moves the question's record on after each try, as the app does; before, a third miss did not close the question there.
 - Off build: byte for byte main's on both mains (784 files), patches 1 to 4 and 6. First load by content, switch on: +10 sign-in, +198 student, +207 teacher on both; patch 6 adds nothing measurable to it.
-- On `e9327740c` with all six and EXIT-TICKET-TIMING-ENDS: this tool's tests, the timing tests, the forced-colours test and the CI plan tests, 186 of 186. The full platform suite on that stack is still running; no result yet.
+- On `e9327740c` with all six and EXIT-TICKET-TIMING-ENDS: this tool's tests, the timing tests, the forced-colours test and the CI plan tests, 186 of 186. The full platform suite, once, on main `e9327740c` with all six patches and EXIT-TICKET-TIMING-ENDS: 22,216 tests, 22,214 pass, 0 fail, 2 skipped.
 - Lint, the writing check and the theme-colour audit pass.
 - Not run again for patch 6, which touches no server file: the emulator tests, the functions manifest.
 

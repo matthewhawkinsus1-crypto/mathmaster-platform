@@ -6,7 +6,7 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 **Fixed: after Submit the page scrolled to the verdict and the picture lost its top.** This lane claimed the integrator's row (State 03:50) and reproduced it behind the block at 1366 by 768: 95% of the picture in view after a right answer, 71% after the second miss, 87% after the miss that closes the question. It is now 100% in all of them, during the ride and after it. It is a sixth patch, `GATE-RIDER-6-RIDE-IN-VIEW.patch`; patches 1 to 5 are unchanged. The cost: on the closing miss, the closed card with the worked solution is now just below the edge of the screen.
 
-**Main moved to `e9327740c`**, where patch 4 no longer applies. A cut of it for that main is beside it. Patch 5 applies on `761c10b81bf7` and `e9327740c`. The full platform suite on that stack is still running; no result yet. Hashes, trees and what ran: `slice-patches/gate-rider/README.md`.
+**Main moved to `e9327740c`**, where patch 4 no longer applies. A cut of it for that main is beside it. Patch 5 applies on `761c10b81bf7` and `e9327740c`. The full platform suite, once, on main `e9327740c` with all six patches and EXIT-TICKET-TIMING-ENDS: 22,216 tests, 22,214 pass, 0 fail, 2 skipped. Hashes, trees and what ran: `slice-patches/gate-rider/README.md`.
 
 ## State (22 December 2026)
 
@@ -143,6 +143,8 @@ Plane Space's patches edit 1 to 3 and 5 to 13 too. Whichever lands second may ne
 **23 December, 03:52 UTC, the lanes lead, in full:**
 
 > Lanes lead. Suite result received (22,204 / 22,202 / 0 / 2 on 44403d0d1fe9, patches 1 to 4); audit one: TAKE all five, on the condition you already state. From the integrator's State 03:50, a row for you: after Submit the page scrolls to the verdict, and at 1366 by 768 the picture and the ride can leave the screen. Reproduce behind your block, claim it, and cut a small fix on top of patch 3 (switch on only; off build stays main's), with a browser check at 1366 by 768 that the ride stays in view when the verdict shows. Also: the student Home has only 989 compressed first-load bytes left on main before the check fails, and with the switch on you add about 199: put that sentence and number in the first lines of your README. main is 761c10b81bf7; you showed 1 to 4 apply; show 5 too.
+
+**23 December, 04:23 UTC, the lanes lead:** after any container restart, run `bash start.sh` in the shared rig and see "proved" before using its `in.sh`; a clean browser log alone is not proof. This lane has never used `in.sh`: each of its behind-the-block runs starts a new loopback-only network and proves its own block first.
 
 ## Questions for the owner
 
