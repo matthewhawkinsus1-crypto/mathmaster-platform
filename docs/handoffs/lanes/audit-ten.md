@@ -19,7 +19,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | GREYED-SUBMIT-IS-REACHABLE `6547ac985199…`, on BLANK-SUBMIT | **TAKE**; the lane's full run is clean |
 | TEST-REGRADE-BLANK-FIXTURE `9a6d1d3f32b6…` | **TAKE**, and land it with BLANK-SUBMIT: without it five emulator tests fail |
 | SOLVELITERAL-KEEPS-ITS-KEY `c191d80d85c5…` | **TAKE**. Its count tool is with audit four |
-| PRECALCULUS-E-EXACT-ANSWERS `be561ffd8fba…` | **TAKE WITH CHANGES**, switch off: two ways a wrong answer is marked right |
+| PRECALCULUS-E-EXACT-ANSWERS `be561ffd8fba…` | **TAKE**, together with PRECALCULUS-E2-AUDIT-FIXES: both ways a wrong answer was marked right are closed there. Its switch stays off until E2 is in |
 | GEOMETRY-B2-PROOF-LINES `03cce235b997…` | **TAKE** for the marking, switch off |
 | Tool-sample 3 `e16f4b2a35d3…`, 4 `48b6d2a6d1f6…` | **TAKE**, final. My full run on 1, 3 and 4 together on main `06dfdc163`, tree `5a9c1ec4f4e4`: 22,178 tests, 22,176 pass, 0 fail, 2 skipped |
 | Tool-sample 5 `8e2a95de0e18…` | **TAKE**, once a full run is clean and the stored keys are counted |
@@ -30,8 +30,9 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Tool-sample 4b, second cut `c2d530cdaaaa…`, on 9, 1 and 3, tree `f9b957ec9077` | **TAKE** after 9, once a full run is clean. Replaces `ff222d365bc7…`. It takes the place of 4 where 9 lands first |
 | Tool-sample 8, count of fraction-sum keys `14dcf0f94d66…` | What it counts is right. Whether it may be run is audit four's verdict |
 | GEOMETRY-A6-SHAPES-SWITCH `5fc176f828f8…`, on GEOMETRY-B2 | **TAKE** for the marking, both switches off |
-| GEOMETRY-A7-PRINT `99d77211a4a6…`, on GEOMETRY-A6 | **TAKE WITH CHANGES**: no student copy shows an answer, but some "put in order" keys leave lines without a number. The lane says the fix is in PRECALCULUS-E2-AUDIT-FIXES, which I have not seen yet. A7 is switched off, so it may land first; its switch must stay off until E2 is in |
+| GEOMETRY-A7-PRINT `99d77211a4a6…`, on GEOMETRY-A6 | **TAKE**: what it owed is in PRECALCULUS-E2-AUDIT-FIXES. A7 may land first; its switch stays off until E2 is in |
 | GEOMETRY-B3-AUDIT-FIXES `09db71c6c847…`, on GEOMETRY-A7 | **TAKE** (the grading half), final: the lane's full run is clean, 22,250 tests, 0 fail. Its switch stays off |
+| PRECALCULUS-E2-AUDIT-FIXES `6095c64cbea3…`, on GEOMETRY-B3 | **TAKE** (the marking half), final: the lane's full run is clean, 22,261 tests, 0 fail. Switch off |
 | PLANE-SPACE-2 to 7, cut again (`48956ac12a21…`, `2b40f5313213…`, `f2e2618de3be…`, `6d081171ab62…`, `1cb4d9daacbb…`, `6555d45b1f9d…`) | **TAKE** for the marking, switch off, each once its full run is clean. **Patches 2, 3 and 4 are final**: the lane reports 22,117 tests, 0 fail, 2 skipped on each (their runs, not mine). 4 to 7 were cut again for the screens; every line they change in server code and emulator tests is the same as in the cut I read. The owed change is made: the off build is main's, file for file. The screens are audit eight's |
 | ADDITIVE-INVERSE-QUESTION `fbce7ccd2416…`, on main `870b3d781` | **TAKE**, final: the lane reports a clean full run (22,112 tests, 0 fail) |
 | ANSWER-CHECK `97d5c7d44137…` and ANSWER-CHECK-2 `9134298edc59…` | **TAKE** both: nothing loads them. What was owed is in ANSWER-CHECK-3 |
@@ -1112,3 +1113,14 @@ The rule is the right one, and the server and both boards use the same code. Its
 - The new patch 5 differs from the old by one line in one document. Patches 6 and 7 carry the same changes as before; only their place in the chain moved. All seven patches applied from the lane's branch give the trees it states.
 - I missed this one: I had not run that test on patch 5.
 - 113 of 113 Plane Space and switch-list tests pass on the last tree, and the ledger is 0 for 5, 6 and 7, each against the patch before it. **Still owed, by the lane:** a clean full run of 5, 6 and 7. Until then, do not use the older files.
+
+## PRECALCULUS-E2-AUDIT-FIXES (`6095c64cbea3…`, on GEOMETRY-B3, tree `2ee79ff58285`): TAKE, the marking half
+
+- **√(x²) is no longer x.** 9,513 pairs of my own with roots of letters, each checked above and below zero: the verdict agrees with my evaluator on every one. GEOMETRY-B3's tree marked 196 of them right that are wrong. |x| is read now, and is right.
+- Roots of trig, of logs and of sums (√(cos²x) against cos x, √((x − 1)²) against x − 1) are "not read", as before. No try is used.
+- **60,000 random pairs of the older kinds:** none that differs is marked right, none that is equal is marked wrong. For 228, such as 0 against e^(ln 0), one side never has a value; the box marks them right, as it did before. Raised only.
+- **Words after a list:** 40 endings that change the list, such as "for n = 1" or "n is a positive integer": none is right, all are "not read".
+- **Raised, not owed:** a few harmless endings are "not read" too: "where n is an integer." with a full stop, "(n is an integer)", "n is a whole number", "Integer" with a capital. No try is used. The full stop is the likely one.
+- **Printed keys:** 1,110 "put in order" keys, every line numbered and every key marked right (before: 426 with gaps, 136 marked wrong). The other 8,337 keys and figures are as before. A dilation by 1/3 prints 1/3.
+- **Server:** 18 kinds of response, through the lesson's grader and the Path's, switch on and off: the same as before the patch. **Switch off:** 0 of 783 built files differ when both builds carry the same time and commit stamp.
+- **15 of 15 faults red**, 122 of 122 related tests, ledger 0 from main, lint 0. **Not run by me:** the full suite, a browser, the emulator. The screens and the keys on the pads are audit eight's.
