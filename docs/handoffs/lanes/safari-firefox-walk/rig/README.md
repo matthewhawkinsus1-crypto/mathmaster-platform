@@ -48,3 +48,7 @@ What the sealed network adds is that it does not matter which program it is: the
 ## The walk on it
 
 `SCHOOL=1 bash start.sh`, then `bash run.sh <chromium|firefox|webkit>` (`PW_ENGINES=<folder>` if the engine is not the container's own), then `bash in.sh node differences.mjs`. `drivers.mjs` runs the repository's own drivers on the engine named in `ENGINE`.
+
+- `STANDIN=1` runs the code paths of the engine named, on Chromium. It proves the scripts, never the browser; results go under `firefox-standin` or `webkit-standin`.
+- `PRETEND=clickfocus,noidle,oldregex,nofullscreen` makes Chromium copy a documented Safari habit (see `engine.mjs`).
+- **On a 16 GB machine run one thing at a time.** `ONE=1` queues the drivers. With three lanes of drivers and a walk together, memory ran out and sound drivers went red.

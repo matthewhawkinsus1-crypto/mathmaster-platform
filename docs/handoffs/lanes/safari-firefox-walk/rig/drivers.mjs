@@ -22,5 +22,6 @@ const run = (j) => new Promise((done) => {
 });
 const inTurn = async (queue) => { while (queue.length) await run(queue.shift()); };
 if (process.env.OWN) { await inTurn(lanes.own); console.log('DONE own'); process.exit(0); } // drivers that start a server of their own, one at a time
+if (process.env.ONE) { await inTurn([...lanes.plain, ...lanes.school]); console.log('DONE one at a time'); process.exit(0); } // on a small machine: side by side, some fail for want of memory
 await Promise.all([inTurn(lanes.school), ...Array.from({ length: Number(process.env.PLAIN_LANES || 2) }, () => inTurn(lanes.plain))]);
 console.log('DONE');
