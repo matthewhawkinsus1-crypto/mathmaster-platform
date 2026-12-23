@@ -80,6 +80,11 @@ Home, Grades and Assignments each show the way back in. Hiding the places during
 
 ### The landing list
 
+**On main `5f52032a5` (23 December) one patch goes first: the places lane's `SV-M-make-room.patch`** (`516ae8ef`, their branch at `aa4615606`). Main's new teacher-guides switch sits
+beside ours in `vite.config.js` and in the list of switches, and without SV-M seven patches clash. SV-M moves main's two lines. Tried here: SV-M, then
+the list below in its order, then SV-2g, all by plain `git apply --index`, no recut; tree `4af31f68`, ledger 0, lint 0. The full suite was not run here on that main; the
+places lane reports its combined copy gated at `6ce7e8f10`, which I have not checked.
+
 Checked 22 December: plain `git apply --index` takes all 23 in this order, on main `32a5b9bb4` (last tree `4991319e`) and on main `3c11bfcef`
 (last tree `dbd3f7b8`).
 
