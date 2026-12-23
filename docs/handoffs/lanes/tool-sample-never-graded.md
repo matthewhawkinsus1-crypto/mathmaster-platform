@@ -303,3 +303,10 @@ Raised by audit ten on the solveLiteral patch, not fixed:
 **#954** (2, 6, 10, 11, 12, 13b, 14, 15) was rebuilt from these files on `dc8f618d28a3`: all eight trees match, final `489c6fcbcb86`.
 
 **Patch 14 lands before the content fixes lane's PR-8** (the lead, 14:25 UTC). Both edit `algebra1Module3InequalityLessons.test.mjs`; that lane recuts PR-8 on top of 14.
+
+**14 is now 14b (15:50 UTC).** #954 failed Theme Readability: the scene `math-box-placeholder` waited for an example inside an empty box, which 14 moves above it. `figureDescriptions.mjs` would have failed next, for the same reason. 14b (`becf86958ff5`) is 14 with four test files more and no other source change:
+- the scene's question has an author's own hint, which is still drawn inside the box, so the scene and its wait are as they were;
+- the figure check looks for the whole example on its line above the box, and for an empty box;
+- the certification contract test holds the hint in place.
+
+On main `dc8f618d28a3`: tree `ebdd31b01b28` after 14b, `e4f8b7afb528` after 15 (15 unchanged). `954-ADD-ON-CHECKS-FOLLOW-14.patch` is the same difference as one commit on top of #954 as it stands, and gives the same final tree. Checked: ledger 0, lint 0; forced colours for `assignment-tools` on desktop and phone; `figureDescriptions`, `studentUxPlatform`, `studentAccessibleNames` and the accessibility certification of `assignment-tools` pass; 3,283 related platform tests pass. Both faults were reproduced without the fix. Not run: the full platform suite, and the other browser jobs of #954.

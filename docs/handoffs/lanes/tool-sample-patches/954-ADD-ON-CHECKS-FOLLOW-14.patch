@@ -1,0 +1,84 @@
+diff --git a/tests/browser/accessibilityCertification.mjs b/tests/browser/accessibilityCertification.mjs
+index d8a60831abb49428e36558805549df1fafb9c2b3..142c5d1bc4798d1de8dba230670c37bf773cf50c 100644
+--- a/tests/browser/accessibilityCertification.mjs
++++ b/tests/browser/accessibilityCertification.mjs
+@@ -164,7 +164,7 @@ const uxQuestion = (questionId, ready) => async (page, origins, { first }) => {
+   await page.waitForTimeout(2500);
+ };
+ 
+-// An empty math box with its placeholder showing ("for example -4"). MathLive
++// An empty math box with its placeholder showing (an author's own hint). MathLive
+ // paints that hint #bdbdbd, which axe measured at 1.66:1 (pass 3, A11Y-7) while
+ // no scene rendered one, so nothing could fail (AX17). The scene waits for the
+ // placeholder itself: a box that stopped drawing it cannot pass by being absent.
+diff --git a/tests/browser/figureDescriptions.mjs b/tests/browser/figureDescriptions.mjs
+index 718735cdf201669f1f63d679b96be0b982feab02..4283d6cd7cb3252d0a95d03dd134998e17732bf6 100644
+--- a/tests/browser/figureDescriptions.mjs
++++ b/tests/browser/figureDescriptions.mjs
+@@ -148,7 +148,7 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
+ 
+   // PH02: the three faults seen in the phone screenshot of this scene. The
+   // "Open Work View" button covered the stimulus title ("Graph of the
+-  // boundaries"), the example in the answer box was cut off ("for example 0 ≤
++  // boundaries"), the example, then in the answer box, was cut off ("for example 0 ≤
+   // x ≤ 4" ended at the second ≤), and the "0" at the origin was drawn through
+   // the "-1" under it.
+   if (phone) {
+@@ -169,13 +169,23 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
+         return box ? { top: box.top, bottom: box.bottom } : null;
+       });
+       assert.ok(title, 'the stimulus title is on the page');
+-      // The example, whole: MathLive draws it in a part of the box that clips.
++      // The example, whole, on its line above the box; the box itself is empty
++      // (patch EMPTY-BOX-IS-EMPTY: inside, it read as an answer already typed).
+       const example = await page.locator('math-field').first().evaluate((field) => {
+-        const content = field.shadowRoot.querySelector('.ML__content');
+-        const placeholder = field.shadowRoot.querySelector('.ML__content-placeholder');
+-        return { text: placeholder.textContent.trim(), needs: placeholder.getBoundingClientRect().width, has: content.getBoundingClientRect().width };
++        const line = [...document.querySelectorAll('p')].filter((p) => /^For example /.test(p.textContent.trim())
++          && (p.compareDocumentPosition(field) & Node.DOCUMENT_POSITION_FOLLOWING)).at(-1);
++        const range = document.createRange();
++        if (line) range.selectNodeContents(line);
++        const words = range.getBoundingClientRect();
++        const frame = line?.getBoundingClientRect();
++        return {
++          inTheBox: field.shadowRoot.querySelector('.ML__content-placeholder')?.textContent.trim() || '',
++          text: line?.textContent.trim() || '', left: words.left, right: words.right, from: frame?.left, to: Math.min(frame?.right ?? 0, window.innerWidth), bottom: words.bottom, box: field.getBoundingClientRect().top,
++        };
+       });
+-      assert.ok(example.needs <= example.has + 0.5, `"${example.text}" needs ${Math.round(example.needs)}px and the box has ${Math.round(example.has)}px`);
++      assert.equal(example.inTheBox, '', 'nothing is drawn in the empty box');
++      assert.match(example.text, /^For example \S.* ≤ .*\.$/, 'the example is above the box');
++      assert.ok(example.left >= example.from - 0.5 && example.right <= example.to + 0.5 && example.bottom <= example.box + 0.5, `"${example.text}" is cut: ${JSON.stringify(example)}`);
+       // Every number on the plane is whole: no two labels' boxes cross.
+       const crossing = await page.evaluate((selector) => {
+         const boxes = [...document.querySelector(selector).querySelectorAll('text')].map((text) => ({ text: text.textContent, box: text.getBoundingClientRect() }));
+diff --git a/tests/browser/studentUxPlatformMain.jsx b/tests/browser/studentUxPlatformMain.jsx
+index 4471960f97563a7818deb4f6640ad30149b8dfd0..6a3ea97df892fa19e51cbd1f708f251759fe0a9d 100644
+--- a/tests/browser/studentUxPlatformMain.jsx
++++ b/tests/browser/studentUxPlatformMain.jsx
+@@ -166,7 +166,9 @@ const UX_PASS = {
+           ...teks('A.3A'),
+           prompt: 'What is the slope of the line through (1, 2) and (4, 8)?',
+           studentActions: ['multipleResponses'],
+-          responses: [{ id: 'm', label: 'Slope', answer: '2' }],
++          // The author's own hint: the one kind of words still drawn inside an
++          // empty box, for the certification's math-box-placeholder scene.
++          responses: [{ id: 'm', label: 'Slope', answer: '2', placeholder: 'one number' }],
+         },
+       ],
+     },
+diff --git a/tests/platform/accessibilityCertificationContract.test.mjs b/tests/platform/accessibilityCertificationContract.test.mjs
+index d2b4103464faee0855e62a2ab6aee9279b936823..3f154b0e03e72c45b06b3ad39e888ab7ee5425cb 100644
+--- a/tests/platform/accessibilityCertificationContract.test.mjs
++++ b/tests/platform/accessibilityCertificationContract.test.mjs
+@@ -75,6 +75,9 @@ test('an empty math box with its placeholder showing is among the audited scenes
+   const scene = region(source, 'const openMathBoxPlaceholder', '\n};', 'the placeholder scene');
+   assert.match(scene, /uxQuestion\('ux-simple'/, 'a question whose answer box is empty');
+   assert.match(scene, /\[part="placeholder"\]/, 'and waits until the placeholder is drawn, so it audits what it names');
++  // An example is drawn above an empty box, never in it: only an author's own hint is still inside.
++  const fixture = readFileSync(new URL('../browser/studentUxPlatformMain.jsx', import.meta.url), 'utf8');
++  assert.match(region(fixture, "questionId: 'ux-simple'", '\n        },', 'the scene\u2019s question'), /placeholder: '[^']+'/, 'the box has an author\u2019s hint to draw');
+ });
+ 
+ // TT27: the teacher's screens, written out. The ratchet counts per screen id, so a

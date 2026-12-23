@@ -1,0 +1,748 @@
+diff --git a/docs/plans/switch-ledger/notes/empty-box-is-empty.md b/docs/plans/switch-ledger/notes/empty-box-is-empty.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..931c7017913e60ceda9bc866e943ec751927ab39
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/empty-box-is-empty.md
+@@ -0,0 +1,5 @@
++# EMPTY-BOX-IS-EMPTY: why the boxes
++
++Box d (always on, a real change): an answer box in a multi-part or graph question is left empty instead of repeating the example that the line above it already gives. The example was a placeholder, never the box's value, so no mark changes. An author's own placeholder is kept word for word. Proof: `tests/platform/answerPlaceholderFits.test.mjs`.
++
++Three tools (Interval Number Line, Polynomial Workshop division, the linear board) had a sample in the box and no line above it. By owner decision Q242 it moves to a "For example …" line. A sample the tool's own grader would mark right is passed over. Proof: `tests/platform/toolBoxExample.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/InteractiveGraphWorkspace.jsx.json b/docs/plans/switch-ledger/src/InteractiveGraphWorkspace.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..52b34d6b0d5a5a9ccc935973b9dba17cdda2a516
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/InteractiveGraphWorkspace.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"5b0f66925f0aa5ab","at":"+274,2","box":"d","what":"EMPTY-BOX-IS-EMPTY (polish walk row 13): an answer box no longer repeats the example that the line above it gives, because it looked like an answer already typed. No mark and no words change. Tests: tests/platform/answerPlaceholderFits.test.mjs."},
++{"key":"6123dd18c8731072","at":"+1690,2","box":"d","what":"EMPTY-BOX-IS-EMPTY (polish walk row 13): an answer box no longer repeats the example that the line above it gives, because it looked like an answer already typed. No mark and no words change. Tests: tests/platform/answerPlaceholderFits.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json b/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..2c5bbb41ebad372ede6e4f13d3c24eb553588262
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"430592cca56d8346","at":"+348,2","box":"d","what":"EMPTY-BOX-IS-EMPTY (polish walk row 13): an answer box no longer repeats the example that the line above it gives, because it looked like an answer already typed. No mark and no words change. Tests: tests/platform/answerPlaceholderFits.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/answerFormatHints.js.json b/docs/plans/switch-ledger/src/platform/interaction/answerFormatHints.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..3dd92a40776094721458c9374fb40ca0cafbca9f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/interaction/answerFormatHints.js.json
+@@ -0,0 +1,6 @@
++[
++{"key":"2be014b494cb7f5e","at":"+17,0","box":"d","what":"EMPTY-BOX-IS-EMPTY (polish walk row 13): an answer box no longer repeats the example that the line above it gives, because it looked like an answer already typed. No mark and no words change. Tests: tests/platform/answerPlaceholderFits.test.mjs."},
++{"key":"70160fb3641e5882","at":"+19,3","box":"d","what":"EMPTY-BOX-IS-EMPTY (polish walk row 13): an answer box no longer repeats the example that the line above it gives, because it looked like an answer already typed. No mark and no words change. Tests: tests/platform/answerPlaceholderFits.test.mjs."},
++{"key":"b9beaf02a1a01a1e","at":"+253,5","box":"d","what":"EMPTY-BOX-IS-EMPTY (polish walk row 13): an answer box no longer repeats the example that the line above it gives, because it looked like an answer already typed. No mark and no words change. Tests: tests/platform/answerPlaceholderFits.test.mjs."},
++{"key":"f1329cc91a19e248","at":"+270","box":"d","what":"EMPTY-BOX-IS-EMPTY (polish walk row 13): an answer box no longer repeats the example that the line above it gives, because it looked like an answer already typed. No mark and no words change. Tests: tests/platform/answerPlaceholderFits.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/intervalNumberLine/IntervalNumberLine.jsx.json b/docs/plans/switch-ledger/src/tools/intervalNumberLine/IntervalNumberLine.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..637faa38fbe20fa882d2b92cc57d0e2504af8063
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/intervalNumberLine/IntervalNumberLine.jsx.json
+@@ -0,0 +1,8 @@
++[
++{"key":"22b1cf3be8f65cbf","at":"+1033","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
++{"key":"3746033c9c64d270","at":"+1015","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
++{"key":"99acbae902c6da8c","at":"+508,9","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
++{"key":"9f1049a4a48a85cd","at":"+1026","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
++{"key":"c9fed0cc01f6c93c","at":"+14,2","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
++{"key":"d9b0910ddf932819","at":"+1008","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/polynomialWorkshop/PolynomialWorkshop.jsx.json b/docs/plans/switch-ledger/src/tools/polynomialWorkshop/PolynomialWorkshop.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..fcfb1999b47afd136e0f6641d70b042839edac6f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/polynomialWorkshop/PolynomialWorkshop.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"4c9f4b56790dc3ec","at":"+12,2","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
++{"key":"6551bdcd3b34ea7f","at":"+349","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
++{"key":"6b2b666cca0902f4","at":"+337,6","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
++{"key":"d98debf65e7ab285","at":"+1","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/representationBridge/LinearMultipleRepresentationsBoard.jsx.json b/docs/plans/switch-ledger/src/tools/representationBridge/LinearMultipleRepresentationsBoard.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..76530fababbfd0cddc2496d9523f81dafb52ffde
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/representationBridge/LinearMultipleRepresentationsBoard.jsx.json
+@@ -0,0 +1,10 @@
++[
++{"key":"2191d88aa222bcc2","at":"+305","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
++{"key":"51b6661062179db3","at":"+1746,0","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
++{"key":"54b702bf37edefc7","at":"+842","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
++{"key":"63cbed0a489fe6d6","at":"+1717","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
++{"key":"71713e06024a33ac","at":"+90,2","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
++{"key":"7c36c51f8cba9d0b","at":"+1730","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
++{"key":"d21706bdba287ffe","at":"+1748","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
++{"key":"d35b276e3807f25f","at":"+1709","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/shared/ToolExampleLine.jsx.json b/docs/plans/switch-ledger/src/tools/shared/ToolExampleLine.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b30211c7412395fef8ed7e3407265873df42eb96
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/shared/ToolExampleLine.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"cb79df5b256b2a2e","at":"+1,10 (added)","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/shared/toolBoxExample.js.json b/docs/plans/switch-ledger/src/tools/shared/toolBoxExample.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..8a572dcb9af2101b1d99f94552ee126fe750f6e8
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/shared/toolBoxExample.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"1ba8591e59087a6a","at":"+1,19 (added)","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."}
++]
+diff --git a/src/InteractiveGraphWorkspace.jsx b/src/InteractiveGraphWorkspace.jsx
+index 4c49f10e243d9880b37783d004d39c902848cb40..f003aa7ef64ad40b4adf0bad8f547cc2ccfff74f 100644
+--- a/src/InteractiveGraphWorkspace.jsx
++++ b/src/InteractiveGraphWorkspace.jsx
+@@ -271,7 +271,8 @@ const analysisAnswerFormatFor = (part) => {
+  * example, the only informative part, was clipped away.
+  *
+  * The sentence and the example now live above the field, where they wrap, and
+- * the placeholder keeps only the short form. The wording itself comes from
++ * the field is left empty: an example inside it looked like an answer already
++ * typed. The wording itself comes from
+  * answerFormatHints, the same source the multi-answer fields use, so the two
+  * surfaces cannot drift into describing the same format differently.
+  */
+@@ -1686,9 +1687,8 @@ export default function InteractiveGraphWorkspace({
+                       </button>}
+                     </div>
+                     {/* Named by its part, as the point cards are. Without a name of
+-                        its own the field was called by its placeholder — the
+-                        format example "[2, ∞)" — or, with none, "Math answer". */}
+-                    <MathInput value={analysis.answers[part.id] || ''} onChange={(value) => analysisHistory.setValue((current) => ({ ...current, answers: { ...current.answers, [part.id]: value } }))} toolProfile={analysisKeypadProfile(part)} answerFormat={analysisAnswerFormatFor(part)} showToolsInitially compact={analysisKeypadProfile(part) === 'interval'} fieldOwnRow={analysisKeypadProfile(part) === 'interval'} ariaLabel={toPlainMath(part.label)} placeholder={answerShape.example} inputStatus={grade ? (grade.isCorrect ? 'correct' : 'incorrect') : 'neutral'} />
++                        its own the field was called "Math answer". */}
++                    <MathInput value={analysis.answers[part.id] || ''} onChange={(value) => analysisHistory.setValue((current) => ({ ...current, answers: { ...current.answers, [part.id]: value } }))} toolProfile={analysisKeypadProfile(part)} answerFormat={analysisAnswerFormatFor(part)} showToolsInitially compact={analysisKeypadProfile(part) === 'interval'} fieldOwnRow={analysisKeypadProfile(part) === 'interval'} ariaLabel={toPlainMath(part.label)} inputStatus={grade ? (grade.isCorrect ? 'correct' : 'incorrect') : 'neutral'} />
+                   </div>}
+                 </div>;
+               })}
+diff --git a/src/MultiAnswerGrader.jsx b/src/MultiAnswerGrader.jsx
+index 235987549679085c1bc4d7e342d8690ff06228af..600e08fada8c70c5001701e8bfc9431020877f8b 100644
+--- a/src/MultiAnswerGrader.jsx
++++ b/src/MultiAnswerGrader.jsx
+@@ -345,8 +345,8 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
+     // so is the whole fix: an x-intercept box and a zero box look
+     // identical and reject each other's answers.
+     const answerShape = describeAnswerFormat(field);
+-    // The box keeps the example alone and the words sit above it, where
+-    // they wrap ("for exampl…" was all a 127px box could show). An
++    // The words and the example sit above the box, where they wrap, and
++    // the box is empty: an example in it looked like a typed answer. An
+     // inequality's example is in x and y when the prompt and the label
+     // name both (answerFormatHints.js readsXAndY). A number box's example
+     // is never one this box's grader would mark right (the 2026-11-06
+diff --git a/src/platform/interaction/answerFormatHints.js b/src/platform/interaction/answerFormatHints.js
+index 0f141edd6d62fa6a945129e88423ec4c55fe3713..133e841cc54b36ee34a6120f9742371e6b75df30 100644
+--- a/src/platform/interaction/answerFormatHints.js
++++ b/src/platform/interaction/answerFormatHints.js
+@@ -15,8 +15,10 @@
+  *
+  * So every field gets two things drawn from its declared format:
+  *
+- *   placeholder   a concrete example of the SHAPE, inside the empty box
+  *   hint          a short line under the label, stating the format in words
++ *   example       a concrete example of the SHAPE, at the end of that line
++ *
++ * The example is never inside the box: there it read as an answer already typed.
+  *
+  * NEITHER MAY LEAK THE ANSWER. Examples here are deliberately generic constants
+  * with no relationship to any question — an ordered-pair example is always
+@@ -248,9 +250,11 @@ export const placeholderForField = (field = {}) => {
+  *
+  * "for example (2, -5)" used to be the box's placeholder, so a box 127px wide
+  * (four to a row at 1366) read "for exampl…" and the example, the only
+- * informative part, was cut off. The words now live above the box, where they
+- * wrap, and the box keeps the example alone. An author's own placeholder still
+- * wins, word for word, and then there is no example to state above it.
++ * informative part, was cut off. The words and the example now live above the
++ * box, where they wrap, and the box is left empty: "2x + 1" in it, in the type
++ * of an answer, looked like one already typed (polish walk, row 13). An
++ * author's own placeholder still wins, word for word, and then there is no
++ * example to state above it.
+  * `inferredFormat` is the format the field's input kind implies when it
+  * declares none (a set box, an inequality box). `prompt` is the question's,
+  * which with the field's label says whether an inequality is in x and y.
+@@ -263,7 +267,7 @@ export const describeBoxPlaceholder = (field = {}, { inferredFormat = '', prompt
+   const shape = { twoVariables: readsXAndY({ prompt, label: field?.label }) };
+   const format = [answerFormatOf(field), normalizeAnswerFormatId(inferredFormat)].find((id) => exampleFor(id, shape)) || '';
+   const example = format === 'number' ? numberExampleFor(field, { prompt, isAnswer }) : exampleFor(format, shape);
+-  return { placeholder: example || 'Type your answer', example };
++  return { placeholder: example ? '' : 'Type your answer', example };
+ };
+ 
+ /**
+diff --git a/src/tools/intervalNumberLine/IntervalNumberLine.jsx b/src/tools/intervalNumberLine/IntervalNumberLine.jsx
+index 9d55aa652c2cca2e78a5c4d81bb1d07699510868..2dae84148dda9329fac01c7344cad9a1d64c1a02 100644
+--- a/src/tools/intervalNumberLine/IntervalNumberLine.jsx
++++ b/src/tools/intervalNumberLine/IntervalNumberLine.jsx
+@@ -11,6 +11,8 @@ import ToolShell, { Panel, ToolSplit, ResultPill, TaskCard, HintPanel } from '..
+ import useToolSubmission from '../shared/useToolSubmission';
+ import useReportToolWork from '../shared/useReportToolWork.js';
+ import { gradeToolCheck } from '../shared/sharedToolGrading.js';
++import ToolExampleLine from '../shared/ToolExampleLine.jsx';
++import { partIsRight, toolBoxExample } from '../shared/toolBoxExample.js';
+ import intervalNumberLineGrader from '../../../functions/shared/serverGrading/tools/intervalNumberLine.mjs';
+ import useMathUndoHistory, { questionUndoResetKey } from '../../platform/workView/useMathUndoHistory.js';
+ import { clientPointToViewBox } from '../../utils/responsiveCoordinates.js';
+@@ -503,6 +505,15 @@ export default function IntervalNumberLine({ questionData = {}, onAction }) {
+     setViewport(initialViewport);
+   };
+ 
++  const exampleIds = useId();
++  const examples = useMemo(() => {
++    const isAnswer = (id, field) => (example) => partIsRight((typed) => gradeToolCheck(intervalNumberLineGrader, questionData, typed), id, { intervals: [], notation: '', inequality: '', [field]: example });
++    return {
++      notation: toolBoxExample(['[-13/8, 13/8)', '(-5/4, 7/2]'], isAnswer('interval', 'notation')),
++      inequality: toolBoxExample([`-3 ≤ ${variable} < 5`, `-7 < ${variable} ≤ 2`], isAnswer('inequality', 'inequality')),
++    };
++  }, [questionData, variable]);
++
+   const check = () => {
+     // The verdict is the shared grader's — the one the server runs — over the
+     // same bounded bytes the server will read.
+@@ -994,13 +1005,14 @@ export default function IntervalNumberLine({ questionData = {}, onAction }) {
+           {asksInterval && (
+             <div style={{ display: 'block', fontSize: 'calc(13 * var(--mm-px))', fontWeight: 700, color: 'var(--mm-text)', marginBottom: 12 }}>
+               <div style={{ marginBottom: 6 }}>Interval notation</div>
++              <ToolExampleLine id={`${exampleIds}-notation`} example={examples.notation} />
+               <MathInput
+                 value={notation}
+                 onChange={(value) => {
+                   setNotation(value);
+                   clearFeedback();
+                 }}
+-                placeholder="[-13/8, 13/8)"
++                ariaDescribedBy={`${exampleIds}-notation`}
+                 ariaLabel="Interval notation"
+                 toolProfile="interval"
+                 showToolsInitially={false}
+@@ -1011,13 +1023,14 @@ export default function IntervalNumberLine({ questionData = {}, onAction }) {
+           {asksInequality && (
+             <div style={{ display: 'block', fontSize: 'calc(13 * var(--mm-px))', fontWeight: 700, color: 'var(--mm-text)', marginBottom: 12 }}>
+               <div style={{ marginBottom: 6 }}>Inequality</div>
++              <ToolExampleLine id={`${exampleIds}-inequality`} example={examples.inequality} />
+               <MathInput
+                 value={inequality}
+                 onChange={(value) => {
+                   setInequality(value);
+                   clearFeedback();
+                 }}
+-                placeholder={`-3 ≤ ${variable} < 5`}
++                ariaDescribedBy={`${exampleIds}-inequality`}
+                 ariaLabel="Inequality"
+                 toolProfile="inequality"
+                 showToolsInitially={false}
+diff --git a/src/tools/polynomialWorkshop/PolynomialWorkshop.jsx b/src/tools/polynomialWorkshop/PolynomialWorkshop.jsx
+index 4733535d62cda7e51cd030e786aec2cedfef95f6..1b94e74947932b28f11ce63f1e104704d8d059c8 100644
+--- a/src/tools/polynomialWorkshop/PolynomialWorkshop.jsx
++++ b/src/tools/polynomialWorkshop/PolynomialWorkshop.jsx
+@@ -1,4 +1,4 @@
+-import React, { useMemo, useState } from 'react';
++import React, { useId, useMemo, useState } from 'react';
+ import usePersistentToolState from '../shared/usePersistentToolState.js';
+ import { draftNormalizer, draftShape as s } from '../shared/toolDraftShape.js';
+ import ToolShell, { Panel, ToolGrid, ResultPill, TaskCard, HintPanel } from '../shared/ToolShell';
+@@ -9,6 +9,8 @@ import { OWN_CHOICES, UNANSWERED } from '../shared/judgmentChoices.js';
+ import useReportToolWork from '../shared/useReportToolWork.js';
+ import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
+ import { gradeToolCheck } from '../shared/sharedToolGrading.js';
++import ToolExampleLine from '../shared/ToolExampleLine.jsx';
++import { partIsRight, toolBoxExample } from '../shared/toolBoxExample.js';
+ import polynomialWorkshopGrader from '../../../functions/shared/serverGrading/tools/polynomialWorkshop.mjs';
+ import {
+   POLYNOMIAL_WORKSHOP_DEFAULTS as DEFAULTS,
+@@ -332,13 +334,19 @@ function DivisionMode({ questionData, feedback, submit, onAction }) {
+   const [quotient, setQuotient] = usePersistentToolState('quotient', ''); const [remainder, setRemainder] = usePersistentToolState('remainder', '');
+   useFieldUndoHistory({questionData,fields:{quotient:[quotient,setQuotient],remainder:[remainder,setRemainder]}});
+   const work={quotient,remainder};
++  const ids = useId();
++  // Never the answer: "1, -2, -11" and "-12" are, to this mode's own first question.
++  const examples = useMemo(() => {
++    const isAnswer = (id) => (example) => partIsRight((typed) => gradeToolCheck(polynomialWorkshopGrader, questionData, typed), id, { quotient: '', remainder: '', [id]: example });
++    return { quotient: toolBoxExample(['1, -2, -11', '2, 5, -3'], isAnswer('quotient')), remainder: toolBoxExample(['-12', '7'], isAnswer('remainder')) };
++  }, [questionData]);
+   useReportToolWork(work);
+   const check=()=>{
+     const result=gradeToolCheck(polynomialWorkshopGrader,questionData,work);
+     submit({ isCorrect: result.isCorrect, score: result.score },work,{mode:'division',parts:result.parts});
+   };
+   return <ToolShell title="Polynomial Workshop" subtitle="Divide polynomials and check your result." badge="Algebra II · Division">
+-    <TaskCard question={questionData} task={'Divide the polynomials and give the quotient and remainder.'} steps={['Divide the leading terms to get the first quotient term.', 'Multiply back, subtract, and bring down the next term.', 'Repeat until the remainder has a lower degree than the divisor.']} /><ToolGrid min={320}><Panel title="Divide"><p style={{fontWeight:800}}>{polynomialText(dividend)}</p><p>÷</p><p style={{fontWeight:800}}>{polynomialText(divisor)}</p><p style={{color:'var(--mm-text-muted)'}}>Enter coefficient lists from highest degree downward.</p></Panel><Panel title="Your result"><label>Quotient coefficients<input value={quotient} onChange={e=>setQuotient(e.target.value)} style={inputStyle} placeholder="1, -2, -11"/></label><label style={{display:'block',marginTop:10}}>Remainder coefficients<input value={remainder} onChange={e=>setRemainder(e.target.value)} style={inputStyle} placeholder="-12"/></label><button data-mm-enter-action="submit" type="button" onClick={check} style={actionStyle}><SubmitText>Check division</SubmitText></button><Feedback feedback={feedback} success="Quotient and remainder reconstruct the dividend." retry="Use leading terms first, subtract, then bring down the next term."/><HintPanel hints={['Polynomial long division works exactly like numeric long division — leading term first, then subtract.', 'After subtracting, the leading term should cancel. If it does not, the multiplication step was wrong.', 'Stop when what is left has a lower degree than the divisor; that leftover is the remainder.']} onHintUsed={() => onAction?.("HINT_USED")} /></Panel></ToolGrid></ToolShell>;
++    <TaskCard question={questionData} task={'Divide the polynomials and give the quotient and remainder.'} steps={['Divide the leading terms to get the first quotient term.', 'Multiply back, subtract, and bring down the next term.', 'Repeat until the remainder has a lower degree than the divisor.']} /><ToolGrid min={320}><Panel title="Divide"><p style={{fontWeight:800}}>{polynomialText(dividend)}</p><p>÷</p><p style={{fontWeight:800}}>{polynomialText(divisor)}</p><p style={{color:'var(--mm-text-muted)'}}>Enter coefficient lists from highest degree downward.</p></Panel><Panel title="Your result"><label htmlFor={`${ids}-quotient`}>Quotient coefficients</label><ToolExampleLine id={`${ids}-quotient-example`} example={examples.quotient}/><input id={`${ids}-quotient`} aria-describedby={`${ids}-quotient-example`} value={quotient} onChange={e=>setQuotient(e.target.value)} style={inputStyle}/><label htmlFor={`${ids}-remainder`} style={{display:'block',marginTop:10}}>Remainder coefficients</label><ToolExampleLine id={`${ids}-remainder-example`} example={examples.remainder}/><input id={`${ids}-remainder`} aria-describedby={`${ids}-remainder-example`} value={remainder} onChange={e=>setRemainder(e.target.value)} style={inputStyle}/><button data-mm-enter-action="submit" type="button" onClick={check} style={actionStyle}><SubmitText>Check division</SubmitText></button><Feedback feedback={feedback} success="Quotient and remainder reconstruct the dividend." retry="Use leading terms first, subtract, then bring down the next term."/><HintPanel hints={['Polynomial long division works exactly like numeric long division — leading term first, then subtract.', 'After subtracting, the leading term should cancel. If it does not, the multiplication step was wrong.', 'Stop when what is left has a lower degree than the divisor; that leftover is the remainder.']} onHintUsed={() => onAction?.("HINT_USED")} /></Panel></ToolGrid></ToolShell>;
+ }
+ 
+ /*
+diff --git a/src/tools/representationBridge/LinearMultipleRepresentationsBoard.jsx b/src/tools/representationBridge/LinearMultipleRepresentationsBoard.jsx
+index 7551ca9eeeda866ddd38d67c631e48189ff6a0ed..000b655c4c0e14e72d0be263499d1ea08251ce7d 100644
+--- a/src/tools/representationBridge/LinearMultipleRepresentationsBoard.jsx
++++ b/src/tools/representationBridge/LinearMultipleRepresentationsBoard.jsx
+@@ -87,6 +87,8 @@ import {
+ } from './lmrProcessMath.js';
+ import { optionKeyOf, readProcessDraft, recordProcessEntry } from './process/processDraft.js';
+ import ProcessWorkspace from './process/ProcessWorkspace.jsx';
++import ToolExampleLine from '../shared/ToolExampleLine.jsx';
++import { toolBoxExample } from '../shared/toolBoxExample.js';
+ import { FactsAtHand, KnownPointChips, LockedCardBody, ProcessFactsStrip } from './process/ProcessBoardParts.jsx';
+ 
+ /*
+@@ -300,7 +302,7 @@ const CONTEXT_FIELDS = [
+   { field: 'contextSlopeMeaning', key: 'slopeMeaning', label: 'What the slope means', placeholder: 'What does the slope tell you?', prompt: 'Choose a meaning…', reason: 'The slope is how much y changes each time x goes up by 1. Check how much, and whether y goes up or down.' },
+   { field: 'contextYInterceptMeaning', key: 'yInterceptMeaning', label: 'What the y-intercept means', placeholder: 'What does the y-intercept tell you?', prompt: 'Choose a meaning…', reason: 'The y-intercept is the value of y when x is 0.' },
+   { field: 'contextXInterceptMeaning', key: 'xInterceptMeaning', label: 'What the x-intercept means', placeholder: 'What does the x-intercept tell you?', prompt: 'Choose a meaning…', reason: 'The x-intercept is the value of x when y is 0.' },
+-  { field: 'contextDomain', key: 'domain', label: 'Reasonable domain', placeholder: '0 ≤ x ≤ 9', prompt: 'Choose the domain…', reason: 'The domain is the x-values that make sense in this situation.' },
++  { field: 'contextDomain', key: 'domain', label: 'Reasonable domain', examples: ['0 ≤ x ≤ 9', '2 ≤ x ≤ 7'], prompt: 'Choose the domain…', reason: 'The domain is the x-values that make sense in this situation.' },
+ ];
+ 
+ const pointLatex = (point) => {
+@@ -837,6 +839,7 @@ export default function LinearMultipleRepresentationsBoard({ questionData = {},
+   }, [contextData, meaningsSeedOwner]);
+   // The score's own rule, so Check and Submit judge the domain against the same key.
+   const expectedDomain = resolveExpectedDomain(questionData);
++  const domainIsRight = (example) => validateDomainField(example, expectedDomain).isCorrect;
+ 
+   // ------------------------------------------------- one section on a phone
+   const isScenario = givenDescription.kind === 'scenario';
+@@ -1703,7 +1706,7 @@ export default function LinearMultipleRepresentationsBoard({ questionData = {},
+   };
+   const shownGraphs = graphs.filter((graph) => needs(graph.cardId));
+ 
+-  const renderContextField = ({ field, key, label, placeholder, prompt, reason }) => {
++  const renderContextField = ({ field, key, label, placeholder, examples, prompt, reason }) => {
+     const value = currentResponse[field] ?? '';
+     const setValue = contextSetters[field];
+     const choices = contextChoices[key];
+@@ -1711,6 +1714,7 @@ export default function LinearMultipleRepresentationsBoard({ questionData = {},
+     // Under a checked meaning that is not right yet: what to look for (TL28).
+     // Outside the label, so the field's name stays its question; the field
+     // is described by it.
++    const exampleId = examples && !choices?.length ? `${meaningIdBase}-${field}-example` : undefined;
+     const reasonId = contextVerdict && !result ? `${meaningIdBase}-${field}` : undefined;
+     return (
+       <div key={field} data-lmr-field={field} style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
+@@ -1723,6 +1727,7 @@ export default function LinearMultipleRepresentationsBoard({ questionData = {},
+                 : <span style={{ ...correctBadge, background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)' }}>Take another look</span>
+             ) : null}
+           </span>
++          {exampleId ? <ToolExampleLine id={exampleId} example={toolBoxExample(examples, domainIsRight)} /> : null}
+           {choices?.length ? (
+             <select
+               value={value}
+@@ -1739,9 +1744,8 @@ export default function LinearMultipleRepresentationsBoard({ questionData = {},
+           ) : key === 'domain' ? (
+             <MathInput
+               toolProfile="inequality"
+-              placeholder={placeholder}
+               ariaLabel={label}
+-              ariaDescribedBy={reasonId}
++              ariaDescribedBy={[exampleId, reasonId].filter(Boolean).join(' ')}
+               value={value}
+               compact
+               onChange={(next) => {
+diff --git a/src/tools/shared/ToolExampleLine.jsx b/src/tools/shared/ToolExampleLine.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..f1ef9222da893836ba78eeeb2f8de76ecb9d8430
+--- /dev/null
++++ b/src/tools/shared/ToolExampleLine.jsx
+@@ -0,0 +1,10 @@
++import React from 'react';
++
++/** "For example …" above an empty answer box, in the words the multi-answer boxes use. */
++export default function ToolExampleLine({ example, id }) {
++  return example ? (
++    <p id={id} data-tool-example="" style={{ margin: '4px 0 6px', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.4, fontWeight: 600, color: 'var(--mm-text-muted)' }}>
++      For example <strong style={{ color: 'var(--mm-text)' }}>{example}</strong>.
++    </p>
++  ) : null;
++}
+diff --git a/src/tools/shared/toolBoxExample.js b/src/tools/shared/toolBoxExample.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..ff16e6356dccdb177f163c4e9829832591259df2
+--- /dev/null
++++ b/src/tools/shared/toolBoxExample.js
+@@ -0,0 +1,19 @@
++/*
++ * The example a tool shows above an answer box, which is left empty
++ * (EMPTY-BOX-IS-EMPTY). A sample inside the box looked like an answer already
++ * typed, and Polynomial Workshop's was the answer to its own first question.
++ *
++ * `isAnswer(example)` asks the box's own grader. An example it would mark
++ * right is passed over; when they all are, none is shown.
++ */
++export const toolBoxExample = (examples = [], isAnswer = () => false) => examples.find((example) => {
++  try {
++    return isAnswer(example) !== true;
++  } catch {
++    // A box whose key cannot be read here marks nothing right.
++    return true;
++  }
++}) || '';
++
++/** Would this grader mark `work` right in its part `id`? `grade` is gradeToolCheck, bound to the question. */
++export const partIsRight = (grade, id, work) => grade(work).parts.some((part) => part.id === id && part.isCorrect === true);
+diff --git a/tests/browser/accessibilityCertification.mjs b/tests/browser/accessibilityCertification.mjs
+index d8a60831abb49428e36558805549df1fafb9c2b3..142c5d1bc4798d1de8dba230670c37bf773cf50c 100644
+--- a/tests/browser/accessibilityCertification.mjs
++++ b/tests/browser/accessibilityCertification.mjs
+@@ -164,7 +164,7 @@ const uxQuestion = (questionId, ready) => async (page, origins, { first }) => {
+   await page.waitForTimeout(2500);
+ };
+ 
+-// An empty math box with its placeholder showing ("for example -4"). MathLive
++// An empty math box with its placeholder showing (an author's own hint). MathLive
+ // paints that hint #bdbdbd, which axe measured at 1.66:1 (pass 3, A11Y-7) while
+ // no scene rendered one, so nothing could fail (AX17). The scene waits for the
+ // placeholder itself: a box that stopped drawing it cannot pass by being absent.
+diff --git a/tests/browser/figureDescriptions.mjs b/tests/browser/figureDescriptions.mjs
+index 718735cdf201669f1f63d679b96be0b982feab02..4283d6cd7cb3252d0a95d03dd134998e17732bf6 100644
+--- a/tests/browser/figureDescriptions.mjs
++++ b/tests/browser/figureDescriptions.mjs
+@@ -148,7 +148,7 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
+ 
+   // PH02: the three faults seen in the phone screenshot of this scene. The
+   // "Open Work View" button covered the stimulus title ("Graph of the
+-  // boundaries"), the example in the answer box was cut off ("for example 0 ≤
++  // boundaries"), the example, then in the answer box, was cut off ("for example 0 ≤
+   // x ≤ 4" ended at the second ≤), and the "0" at the origin was drawn through
+   // the "-1" under it.
+   if (phone) {
+@@ -169,13 +169,23 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
+         return box ? { top: box.top, bottom: box.bottom } : null;
+       });
+       assert.ok(title, 'the stimulus title is on the page');
+-      // The example, whole: MathLive draws it in a part of the box that clips.
++      // The example, whole, on its line above the box; the box itself is empty
++      // (patch EMPTY-BOX-IS-EMPTY: inside, it read as an answer already typed).
+       const example = await page.locator('math-field').first().evaluate((field) => {
+-        const content = field.shadowRoot.querySelector('.ML__content');
+-        const placeholder = field.shadowRoot.querySelector('.ML__content-placeholder');
+-        return { text: placeholder.textContent.trim(), needs: placeholder.getBoundingClientRect().width, has: content.getBoundingClientRect().width };
++        const line = [...document.querySelectorAll('p')].filter((p) => /^For example /.test(p.textContent.trim())
++          && (p.compareDocumentPosition(field) & Node.DOCUMENT_POSITION_FOLLOWING)).at(-1);
++        const range = document.createRange();
++        if (line) range.selectNodeContents(line);
++        const words = range.getBoundingClientRect();
++        const frame = line?.getBoundingClientRect();
++        return {
++          inTheBox: field.shadowRoot.querySelector('.ML__content-placeholder')?.textContent.trim() || '',
++          text: line?.textContent.trim() || '', left: words.left, right: words.right, from: frame?.left, to: Math.min(frame?.right ?? 0, window.innerWidth), bottom: words.bottom, box: field.getBoundingClientRect().top,
++        };
+       });
+-      assert.ok(example.needs <= example.has + 0.5, `"${example.text}" needs ${Math.round(example.needs)}px and the box has ${Math.round(example.has)}px`);
++      assert.equal(example.inTheBox, '', 'nothing is drawn in the empty box');
++      assert.match(example.text, /^For example \S.* ≤ .*\.$/, 'the example is above the box');
++      assert.ok(example.left >= example.from - 0.5 && example.right <= example.to + 0.5 && example.bottom <= example.box + 0.5, `"${example.text}" is cut: ${JSON.stringify(example)}`);
+       // Every number on the plane is whole: no two labels' boxes cross.
+       const crossing = await page.evaluate((selector) => {
+         const boxes = [...document.querySelector(selector).querySelectorAll('text')].map((text) => ({ text: text.textContent, box: text.getBoundingClientRect() }));
+diff --git a/tests/browser/studentUxPlatformMain.jsx b/tests/browser/studentUxPlatformMain.jsx
+index 4471960f97563a7818deb4f6640ad30149b8dfd0..6a3ea97df892fa19e51cbd1f708f251759fe0a9d 100644
+--- a/tests/browser/studentUxPlatformMain.jsx
++++ b/tests/browser/studentUxPlatformMain.jsx
+@@ -166,7 +166,9 @@ const UX_PASS = {
+           ...teks('A.3A'),
+           prompt: 'What is the slope of the line through (1, 2) and (4, 8)?',
+           studentActions: ['multipleResponses'],
+-          responses: [{ id: 'm', label: 'Slope', answer: '2' }],
++          // The author's own hint: the one kind of words still drawn inside an
++          // empty box, for the certification's math-box-placeholder scene.
++          responses: [{ id: 'm', label: 'Slope', answer: '2', placeholder: 'one number' }],
+         },
+       ],
+     },
+diff --git a/tests/platform/accessibilityCertificationContract.test.mjs b/tests/platform/accessibilityCertificationContract.test.mjs
+index d2b4103464faee0855e62a2ab6aee9279b936823..3f154b0e03e72c45b06b3ad39e888ab7ee5425cb 100644
+--- a/tests/platform/accessibilityCertificationContract.test.mjs
++++ b/tests/platform/accessibilityCertificationContract.test.mjs
+@@ -75,6 +75,9 @@ test('an empty math box with its placeholder showing is among the audited scenes
+   const scene = region(source, 'const openMathBoxPlaceholder', '\n};', 'the placeholder scene');
+   assert.match(scene, /uxQuestion\('ux-simple'/, 'a question whose answer box is empty');
+   assert.match(scene, /\[part="placeholder"\]/, 'and waits until the placeholder is drawn, so it audits what it names');
++  // An example is drawn above an empty box, never in it: only an author's own hint is still inside.
++  const fixture = readFileSync(new URL('../browser/studentUxPlatformMain.jsx', import.meta.url), 'utf8');
++  assert.match(region(fixture, "questionId: 'ux-simple'", '\n        },', 'the scene\u2019s question'), /placeholder: '[^']+'/, 'the box has an author\u2019s hint to draw');
+ });
+ 
+ // TT27: the teacher's screens, written out. The ratchet counts per screen id, so a
+diff --git a/tests/platform/algebra1Module3InequalityLessons.test.mjs b/tests/platform/algebra1Module3InequalityLessons.test.mjs
+index c2afb15f147f1378a128be42263cb26548ce4841..10134dd6d6b5e3685fc2e0b8e2223949ae046c41 100644
+--- a/tests/platform/algebra1Module3InequalityLessons.test.mjs
++++ b/tests/platform/algebra1Module3InequalityLessons.test.mjs
+@@ -243,8 +243,8 @@ for (const entry of ALGEBRA1_M3_INEQUALITY_LESSONS.filter((candidate) => lessonO
+       .filter((question) => GRAPH_ITEMS.some((suffix) => question.questionId === `${P}-${suffix}`))
+       .flatMap((question) => (question.answerFields || []).filter((field) => field.inputProfile === 'inequality').map((field) => ({ field, prompt: question.prompt })));
+     assert.ok(boxes.length >= 15, `${boxes.length} graph boxes`);
+-    // What each empty box shows, asked as MultiAnswerGrader asks it.
+-    const shown = new Set(boxes.map(({ field, prompt }) => describeBoxPlaceholder(field, { inferredFormat: 'inequality', prompt }).placeholder));
++    // The example above each box, or the author's own words in it, asked as MultiAnswerGrader asks it.
++    const shown = new Set(boxes.map(({ field, prompt }) => describeBoxPlaceholder(field, { inferredFormat: 'inequality', prompt })).map((box) => box.example || box.placeholder));
+     assert.equal(shown.size, 1, [...shown].join(' | '));
+     const [example] = shown;
+     // One relation between x and y, and no longer than the platform's own
+@@ -291,8 +291,10 @@ for (const entry of ALGEBRA1_M3_INEQUALITY_LESSONS.filter((candidate) => ['Lesso
+       const key = String(field.answer);
+       if (!(/x/.test(key) && /y/.test(key))) return;
+       boxes += 1;
+-      // What the empty box shows, asked as MultiAnswerGrader asks it.
+-      const shown = describeBoxPlaceholder(field, { inferredFormat: 'inequality', prompt: question.prompt }).placeholder || '';
++      // What the student is shown (the example above the box, or the author's
++      // own words in it), asked as MultiAnswerGrader asks it.
++      const box = describeBoxPlaceholder(field, { inferredFormat: 'inequality', prompt: question.prompt });
++      const shown = box.example || box.placeholder || '';
+       if (!(/x/.test(shown) && /y/.test(shown))) problems.push(`${question.questionId} ${field.id} ("${field.label}") shows "${shown}"`);
+       versionsOf(question).filter((version) => version.type === 'multiAnswer').forEach((version) => {
+         const part = gradeMultiAnswerResponse(version, { [field.id]: shown }).parts.find((candidate) => candidate.id === field.id);
+diff --git a/tests/platform/answerPlaceholderFits.test.mjs b/tests/platform/answerPlaceholderFits.test.mjs
+index c57880ce8d6ea6fdb95d645f0c8f615dc850fb0d..12eb98ace6b23087c30a4d6984a5ea5311889344 100644
+--- a/tests/platform/answerPlaceholderFits.test.mjs
++++ b/tests/platform/answerPlaceholderFits.test.mjs
+@@ -8,8 +8,10 @@
+ // the boxes are wider and the placeholder is scaled down by CSS, so the phone
+ // was fine; the laptop was not.
+ //
+-// The words now live above the box, where they wrap, and the box keeps the
+-// example alone: "(2, -5)" needs 71px. An author's own placeholder is untouched.
++// The words and the example now live above the box, where they wrap, and the box
++// is empty. For a while the box kept the example alone, and "2x + 1" in it, in
++// the type of an answer, looked like one already typed (polish walk, row 13).
++// An author's own placeholder is untouched.
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+@@ -17,24 +19,23 @@ import { readFileSync } from 'node:fs';
+ import { ANSWER_FORMAT_IDS, describeAnswerFormat, describeBoxPlaceholder, exampleFor } from '../../src/platform/interaction/answerFormatHints.js';
+ import { executableSource, region } from './helpers/sourceContract.mjs';
+ 
+-test('a declared format gives the box its example alone, and says the words above it', () => {
++test('a declared format says its words and its example above the box, and leaves the box empty', () => {
+   const pair = describeBoxPlaceholder({ answerFormat: 'orderedPair' });
+-  assert.deepEqual(pair, { placeholder: '(2, -5)', example: '(2, -5)' });
+-  assert.equal(describeBoxPlaceholder({ answerFormat: 'number' }).placeholder, '-4');
+-  assert.equal(describeBoxPlaceholder({ answerFormat: 'expression' }).placeholder, '2x + 1');
+-  assert.equal(describeBoxPlaceholder({ inputProfile: 'set' }).placeholder, '{1, 2, 3}');
++  assert.deepEqual(pair, { placeholder: '', example: '(2, -5)' });
++  assert.equal(describeBoxPlaceholder({ answerFormat: 'number' }).example, '-4');
++  assert.equal(describeBoxPlaceholder({ answerFormat: 'expression' }).example, '2x + 1');
++  assert.equal(describeBoxPlaceholder({ inputProfile: 'set' }).example, '{1, 2, 3}');
+   // An inequality's example is letters (no item's answer: inequalityExample.test.mjs).
+   assert.equal(describeBoxPlaceholder({ inputContract: { format: 'inequality' } }).example, 'a ≤ x ≤ b');
+ });
+ 
+-test('no box says "for example": every example is short enough for the narrowest box', () => {
++test('no box holds an example, whatever its format, and every example is short', () => {
+   for (const id of ANSWER_FORMAT_IDS) {
+     const box = describeBoxPlaceholder({ answerFormat: id });
+-    assert.equal(box.placeholder, exampleFor(id), id);
+-    assert.doesNotMatch(box.placeholder, /for example/i, id);
+-    // 71px for "(2, -5)" (7 characters) against 127px of room in a four-to-a-row box:
+-    // ten characters is the longest example ("y ≥ mx + b"), and it fits.
+-    for (const example of [box.placeholder, exampleFor(id, { twoVariables: true })]) {
++    assert.equal(box.placeholder, '', id);
++    assert.equal(box.example, exampleFor(id), id);
++    // Ten characters is the longest example ("y ≥ mx + b").
++    for (const example of [box.example, exampleFor(id, { twoVariables: true })]) {
+       assert.ok(example.length <= 10, `${id}: "${example}" is ${example.length} characters`);
+     }
+   }
+@@ -49,7 +50,7 @@ test('an author\'s own placeholder is kept word for word, with no example stated
+ 
+ test('a box that declares no format has no example, unless its input kind implies one', () => {
+   assert.deepEqual(describeBoxPlaceholder({ id: 'mystery' }), { placeholder: 'Type your answer', example: '' });
+-  assert.deepEqual(describeBoxPlaceholder({ id: 'zeros' }, { inferredFormat: 'set' }), { placeholder: '{1, 2, 3}', example: '{1, 2, 3}' });
++  assert.deepEqual(describeBoxPlaceholder({ id: 'zeros' }, { inferredFormat: 'set' }), { placeholder: '', example: '{1, 2, 3}' });
+   assert.equal(describeBoxPlaceholder({ id: 'solution' }, { inferredFormat: 'inequality' }).example, 'a ≤ x ≤ b');
+   // What a field declares outranks what its input kind implies.
+   assert.equal(describeBoxPlaceholder({ answerFormat: 'number' }, { inferredFormat: 'set' }).example, '-4');
+@@ -66,4 +67,16 @@ test('the multi-answer box takes its placeholder from that, and the line above i
+   assert.equal((source.match(/placeholder=\{box\.placeholder\}/g) || []).length, 2, 'the text box and the math box');
+   assert.match(source, /\{box\.example \? <>\{answerShape\.hint \? ' ' : ''\}For example <strong[^>]*>\{box\.example\}<\/strong>\.<\/> : null\}/);
+   assert.doesNotMatch(source, /'for example /, 'no sentence is written into a box');
++  // An empty box is still named, by its part, for a screen reader.
++  assert.equal((source.match(/placeholder=\{box\.placeholder\}\s+(?:aria-label|ariaLabel)=\{accessibleFieldLabel\(shown\(field\)\)\}/g) || []).length, 2);
++});
++
++test('the graph question\'s answer box is empty too, named by its part, with the example above it', () => {
++  const source = readFileSync(new URL('../../src/InteractiveGraphWorkspace.jsx', import.meta.url), 'utf8');
++  assert.match(source, /For example <strong[^>]*>\{answerShape\.example\}<\/strong>/);
++  const start = source.indexOf("<MathInput value={analysis.answers[part.id] || ''}");
++  assert.ok(start > 0);
++  const box = source.slice(start, source.indexOf('/>', start));
++  assert.doesNotMatch(box, /placeholder=/);
++  assert.match(box, /ariaLabel=\{toPlainMath\(part\.label\)\}/);
+ });
+diff --git a/tests/platform/graphWorkspacePresentation.test.mjs b/tests/platform/graphWorkspacePresentation.test.mjs
+index f7cb9e68d4c01ce8b156cec76b944f749371c42f..0b57e91c74c3571b998b523e35da34a7ce881ecb 100644
+--- a/tests/platform/graphWorkspacePresentation.test.mjs
++++ b/tests/platform/graphWorkspacePresentation.test.mjs
+@@ -21,7 +21,8 @@ test('the example is no longer the part that gets cut off', () => {
+   // survived and the example, the only informative part, was clipped.
+   const source = codeOf('src/InteractiveGraphWorkspace.jsx');
+   assert.doesNotMatch(source, /for example x ≥ 2|for example \[2, ∞\)|analysisPlaceholderFor/);
+-  assert.match(source, /placeholder=\{answerShape\.example\}/);
++  // Nor is it in the field at all: there it looked like an answer already typed.
++  assert.doesNotMatch(source, /placeholder=\{answerShape/);
+   // The words move above the field, where they can wrap.
+   assert.match(source, /answerShape\.hint &&/);
+   assert.match(source, /For example <strong/);
+diff --git a/tests/platform/inequalityExample.test.mjs b/tests/platform/inequalityExample.test.mjs
+index 10012883e09c7b97d00dd49e1e82a06523ddd3db..3f644a6b6e600c927f82af04e983132e23b85527 100644
+--- a/tests/platform/inequalityExample.test.mjs
++++ b/tests/platform/inequalityExample.test.mjs
+@@ -69,8 +69,8 @@ test('the shape comes from what the student reads, never the key; an author\'s p
+     assert.equal(describeBoxPlaceholder(field, { prompt: 'Solve the inequality.' }).example, ONE, key);
+   }
+   // A box whose kind implies an inequality (MultiAnswerGrader's inferred format) reads the same way.
+-  assert.deepEqual(describeBoxPlaceholder({ id: 'answer', label: 'Inequality' }, { inferredFormat: 'inequality', prompt }), { placeholder: TWO, example: TWO });
+-  assert.deepEqual(describeBoxPlaceholder({ id: 'answer', label: 'Inequality' }, { inferredFormat: 'inequality' }), { placeholder: ONE, example: ONE });
++  assert.deepEqual(describeBoxPlaceholder({ id: 'answer', label: 'Inequality' }, { inferredFormat: 'inequality', prompt }), { placeholder: '', example: TWO });
++  assert.deepEqual(describeBoxPlaceholder({ id: 'answer', label: 'Inequality' }, { inferredFormat: 'inequality' }), { placeholder: '', example: ONE });
+   assert.deepEqual(describeBoxPlaceholder({ id: 'answer', answerFormat: 'inequality', placeholder: 'y ≥ 3x + 5' }, { prompt }), { placeholder: 'y ≥ 3x + 5', example: '' });
+   // Other shapes have one example whatever the student reads.
+   assert.equal(describeBoxPlaceholder({ id: 'answer', answerFormat: 'orderedPair' }, { prompt }).example, '(2, -5)');
+diff --git a/tests/platform/intervalNumberLineAdaptiveV6.test.mjs b/tests/platform/intervalNumberLineAdaptiveV6.test.mjs
+index e9c1cd3f241c20a16c26412c35724bd1fac8e76e..43da8ad98e6ec49dd3c6920e5f202b62c7d49fad 100644
+--- a/tests/platform/intervalNumberLineAdaptiveV6.test.mjs
++++ b/tests/platform/intervalNumberLineAdaptiveV6.test.mjs
+@@ -57,13 +57,15 @@ test('fraction endpoints are displayed as fractions when practical', () => {
+ 
+ test('interval notation can be checked with exact fraction endpoints', () => {
+   // The notation stage is marked by the tool's shared grader (the server runs
+-  // the same one), so the promise in the placeholder is asserted against it.
++  // the same one), so the promise in the example above the box is asserted against it.
+   const question = { intervals: [{ min: -1.625, max: 1.625, minClosed: true, maxClosed: false }], ask: ['interval'] };
+   ['[-13/8, 13/8)', '\\left\\lbrack-\\frac{13}{8},\\frac{13}{8}\\right)', '[-1.625, 1.625)'].forEach((notation) => {
+     assert.equal(intervalGrader.grade(question, { notation }).isCorrect, true, notation);
+   });
+   assert.equal(intervalGrader.grade(question, { notation: '[-13/8, 13/8]' }).isCorrect, false);
+-  assert.match(src, /placeholder="\[-13\/8, 13\/8\)"/);
++  // Shown above the box, never in it (toolBoxExample.test.mjs draws it).
++  assert.match(src, /toolBoxExample\(\['\[-13\/8, 13\/8\)'/);
++  assert.doesNotMatch(src, /placeholder="\[-13/);
+   // The tool's Check is marked by that grader.
+   const code = executableSource(src);
+   assert.match(region(code, 'const check = () =>', 'const message = () =>', 'the Check handler'), /gradeToolCheck\(intervalNumberLineGrader, questionData, work\)/);
+diff --git a/tests/platform/lmrBoardWording.test.mjs b/tests/platform/lmrBoardWording.test.mjs
+index bf080e31e49a80317976a3f51a09adb2641e7ce8..80227af4f4feb632fb426f69a1bb658de664fa51 100644
+--- a/tests/platform/lmrBoardWording.test.mjs
++++ b/tests/platform/lmrBoardWording.test.mjs
+@@ -136,5 +136,7 @@ test('a meaning that is not right yet says what that quantity is, under it, and
+   assert.match(render, /\{reasonId \? <p id=\{reasonId\} data-lmr-meaning-reason=\{field\} style=\{muted\}>\{reason\}<\/p> : null\}/);
+   // Outside the label, so the field's name is still its question.
+   assert.ok(render.indexOf('</label>') < render.indexOf('data-lmr-meaning-reason'), 'the reason follows the label');
+-  assert.equal((render.match(/aria-describedby=\{reasonId\}|ariaDescribedBy=\{reasonId\}/g) || []).length, 3, 'every kind of meaning field is described by it');
++  // The domain box has its example outside it too, and is described by both.
++  assert.equal((render.match(/aria-describedby=\{reasonId\}|ariaDescribedBy=\{(?:reasonId|\[exampleId, reasonId\]\.filter\(Boolean\)\.join\(' '\))\}/g) || []).length, 3, 'every kind of meaning field is described by it');
++  assert.match(render, /ariaDescribedBy=\{\[exampleId, reasonId\]\.filter\(Boolean\)\.join\(' '\)\}/, 'the domain field by its example and its reason');
+ });
+diff --git a/tests/platform/toolBoxExample.test.mjs b/tests/platform/toolBoxExample.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..7f3cfe245e8a550e7e43a185e37110db32b56528
+--- /dev/null
++++ b/tests/platform/toolBoxExample.test.mjs
+@@ -0,0 +1,97 @@
++/*
++ * A TOOL'S SAMPLE IS ABOVE ITS BOX, NEVER IN IT, AND NEVER THE ANSWER
++ * (EMPTY-BOX-IS-EMPTY, owner decision Q242). The tools are drawn as a student
++ * is shown them, and each example is put to the tool's own grader.
++ */
++import test, { after } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import React from 'react';
++import { createServer } from 'vite';
++import { render, withBrowser } from './helpers/studentToolRender.mjs';
++import { partIsRight, toolBoxExample } from '../../src/tools/shared/toolBoxExample.js';
++import { gradeToolCheck } from '../../src/tools/shared/sharedToolGrading.js';
++import intervalGrader from '../../functions/shared/serverGrading/tools/intervalNumberLine.mjs';
++import polynomialGrader from '../../functions/shared/serverGrading/tools/polynomialWorkshop.mjs';
++import { resolveExpectedDomain, validateDomainField } from '../../functions/shared/toolMath/representationBridge/linearMultipleRepresentationsMath.mjs';
++
++let server;
++after(() => server?.close());
++const shown = async (questionData) => {
++  server ??= await createServer({ root: new URL('../..', import.meta.url).pathname, server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'silent', optimizeDeps: { noDiscovery: true } });
++  const { getToolDefinition } = await server.ssrLoadModule('/src/tools/toolRegistry.js');
++  const { ToolRuntimeProvider } = await server.ssrLoadModule('/src/tools/shared/ToolRuntimeContext.jsx');
++  const markup = await withBrowser(() => render(React.createElement(ToolRuntimeProvider, { submitCost: null },
++    React.createElement(getToolDefinition(questionData.type).component, { questionData, onAction() {}, attemptRecord: null }))));
++  const lines = [...markup.matchAll(/<p id="([^"]+)" data-tool-example=""[^>]*>([\s\S]*?)<\/p>/g)]
++    .map(([, id, body]) => ({ id, text: body.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').trim() }));
++  // Each line describes a box to a screen reader.
++  lines.forEach(({ id }) => assert.ok(markup.includes(`aria-describedby="${id}"`), id));
++  return { markup, examples: lines.map(({ text }) => text) };
++};
++const noSampleInABox = (markup) => assert.doesNotMatch(markup, /placeholder="[^"]*\d[^"]*"/);
++
++const interval = (min, max, minClosed, maxClosed) => ({
++  type: 'intervalNumberLine', prompt: 'Write the solution set.', min: -8, max: 8, ask: ['interval', 'inequality'], intervals: [{ min, max, minClosed, maxClosed }],
++});
++const division = (dividend, divisor) => ({ type: 'polynomialWorkshop', mode: 'division', prompt: 'Divide.', dividend, divisor });
++
++test('Interval Number Line: both samples are above empty boxes', async () => {
++  const { markup, examples } = await shown(interval(0, 4, true, false));
++  assert.deepEqual(examples, ['For example [-13/8, 13/8).', 'For example -3 ≤ x < 5.']);
++  noSampleInABox(markup);
++});
++
++test('Interval Number Line: a sample that is the answer is not shown', async () => {
++  const notationIsKey = interval(-1.625, 1.625, true, false);
++  assert.equal(partIsRight((work) => gradeToolCheck(intervalGrader, notationIsKey, work), 'interval', { intervals: [], notation: '[-13/8, 13/8)', inequality: '' }), true);
++  assert.deepEqual((await shown(notationIsKey)).examples, ['For example (-5/4, 7/2].', 'For example -3 ≤ x < 5.']);
++  assert.deepEqual((await shown(interval(-3, 5, true, false))).examples, ['For example [-13/8, 13/8).', 'For example -7 < x ≤ 2.']);
++});
++
++test('Polynomial Workshop division: the samples are above empty boxes, and are not the answer', async () => {
++  const usual = await shown(division([1, 0, -4], [1, -1]));
++  assert.deepEqual(usual.examples, ['For example 1, -2, -11.', 'For example -12.']);
++  noSampleInABox(usual.markup);
++  for (const name of ['Quotient coefficients', 'Remainder coefficients']) {
++    const id = usual.markup.match(new RegExp(`<label for="([^"]+)"[^>]*>${name}</label>`))?.[1];
++    assert.ok(id && usual.markup.includes(`<input id="${id}"`), `${name} still names its box`);
++  }
++  // The mode's own first question: its answer used to be printed in its boxes.
++  const first = division(undefined, undefined);
++  assert.equal(gradeToolCheck(polynomialGrader, first, { quotient: '1, -2, -11', remainder: '-12' }).isCorrect, true);
++  assert.deepEqual((await shown(first)).examples, ['For example 2, 5, -3.', 'For example 7.']);
++});
++
++test('an example is passed over when the box would mark it right, and none is shown when all are', () => {
++  const domain = (key) => toolBoxExample(['0 ≤ x ≤ 9', '2 ≤ x ≤ 7'], (example) => validateDomainField(example, key).isCorrect);
++  assert.equal(domain([0, 5]), '0 ≤ x ≤ 9');
++  assert.equal(domain([0, 9]), '2 ≤ x ≤ 7', 'the candle that burns for 9 hours');
++  assert.equal(toolBoxExample(['1', '2'], () => true), '');
++  assert.equal(toolBoxExample(['1'], () => { throw new Error('no key here'); }), '1');
++});
++
++test('the linear board: the domain sample is above its empty box, and is not the candle\'s answer', async () => {
++  const lesson = JSON.parse(readFileSync(new URL('../../docs/assignments/algebra1-linear-multiple-representations-final-v5.json', import.meta.url), 'utf8'));
++  const domainOf = resolveExpectedDomain;
++  const boards = lesson.sections.flatMap((section) => section.questions).filter(domainOf);
++  // Both committed boards offer choices, which need no example.
++  assert.deepEqual((await shown(boards[0])).examples, []);
++  // Without choices the student types the domain.
++  const typed = JSON.parse(JSON.stringify(boards));
++  typed.forEach((question) => { delete domainOf(question).choices; });
++  assert.ok(typed.length >= 2, `${typed.length} boards with a typed domain`);
++  for (const question of typed) {
++    const { markup, examples } = await shown(question);
++    const expected = validateDomainField('0 ≤ x ≤ 9', domainOf(question)).isCorrect ? '2 ≤ x ≤ 7' : '0 ≤ x ≤ 9';
++    assert.deepEqual(examples, [`For example ${expected}.`], question.questionId);
++    noSampleInABox(markup);
++  }
++  assert.ok(typed.some((question) => validateDomainField('0 ≤ x ≤ 9', domainOf(question)).isCorrect), 'one of them is the candle');
++});
++
++test('only the box\'s own part says whether its example is right', () => {
++  const grade = () => ({ parts: [{ id: 'quotient', isCorrect: false }, { id: 'remainder', isCorrect: true }] });
++  assert.equal(partIsRight(grade, 'quotient', {}), false);
++  assert.equal(partIsRight(grade, 'remainder', {}), true);
++});
