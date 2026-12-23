@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-23, 05:50 UTC: audit three on batch five
+
+- **Verdicts, brought by the lanes lead, 05:32 UTC:** "STUDENT-ASSIGNMENTS-OPENS 7812a5ab: TAKE, on the owner's yes. ACTION-CENTER-STILL-CHECKING 15a53a80: TAKE WITH ONE CHANGE: for a Test given to this teacher's class AND another teacher's, the server refuses both teachers every time, so the page says "Some actions could not be loaded. Reload the page to try again." for good and reloading never helps. That case needs its own true sentence (the audit's tried wording is on its page). Re-cut with it, a test for that case red without it, the difference to audit three, new hash and full suite to me. The new sentence is the owner's." Patch P is with audit three.
+- **Re-cut:** `ACTION-CENTER-STILL-CHECKING`, sha256 `0a86780e50a9fa7d740a5fdb183560cdd08beb1207f7813e8f8133c9cd196b23`, tree `5d977e0ed2705cdc68278ee81dde11f7102914b4`. Its full suite is running.
+- **Patch P's full suite:** 22,161 run, 22,159 pass, 0 fail, 2 skipped, in 24 parts, counts added up.
+- **For the owner, one sentence more:** may the Action Center say "Retests are not shown here for a Test that is also given to another teacher’s class."? **Recommended: yes.**
+- **Raised by the audit, on main too, not claimed:** family contacts are read up to 2,000 and support events up to 750. Past that, older rows are missing and no line says so.
+
 ## 2026-12-23, 05:35 UTC: a visiting coordinator's walk of Class, TEAMS, Families and Weekly Path
 
 - **Task, lanes lead, 05:00 UTC:** "(1) a row with no owner, from the accessibility pass: the Gradebook at 1366 wide runs its headings together, "ClassworkPracticeDOL" (gradebookTabView.jsx:213). Reproduce behind the rig (41504acce or later), check no other lane or open pull request holds that file, and cut a one-row held patch with a test red on main, for audit three. (2) Then walk, as a visiting coordinator on the made-up school at 1366 by 768 and at 1024, the teacher screens nobody has walked tonight: Families, TEAMS and grade transfer up to but not past any real send or export, Weekly Path, Class. Rows into your Polish notes, ranked; cut only rows in files you already hold; anything in src/components/teacher/next or TeacherWorkspace.jsx is a finding for the integrator."

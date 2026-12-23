@@ -1,30 +1,30 @@
-From f522f3a6f0ad24eccf6dacaafdce2aa6ab98d974 Mon Sep 17 00:00:00 2001
+From 3b8e7cfd799deefd353aae18574307104f0eaa41 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 03:55:26 +0000
+Date: Wed, 23 Dec 2026 05:33:10 +0000
 Subject: [PATCH 1/2] The Action Center says when rows may be missing
 
 It waits for the owner's yes.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 ---
- .../notes/action-center-still-checking.md     |  21 ++
+ .../notes/action-center-still-checking.md     |  22 ++
  src/app/teacher/teacherKit.js                 |   3 +-
  .../teacher/TeacherActionCenter.jsx           |  19 +-
- src/platform/teacher/actionCenterReads.js     | 102 +++++++++
+ src/platform/teacher/actionCenterReads.js     | 107 +++++++++
  src/platform/teacher/disciplineActionItems.js |   9 +-
  .../platform/actionCenterEmptyWords.test.mjs  |   3 +-
- .../actionCenterStillChecking.test.mjs        | 199 ++++++++++++++++++
- 7 files changed, 351 insertions(+), 5 deletions(-)
+ .../actionCenterStillChecking.test.mjs        | 216 ++++++++++++++++++
+ 7 files changed, 374 insertions(+), 5 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/action-center-still-checking.md
  create mode 100644 src/platform/teacher/actionCenterReads.js
  create mode 100644 tests/platform/actionCenterStillChecking.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/action-center-still-checking.md b/docs/plans/switch-ledger/notes/action-center-still-checking.md
 new file mode 100644
-index 000000000..c49e36968
+index 000000000..459ea1043
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/action-center-still-checking.md
-@@ -0,0 +1,21 @@
+@@ -0,0 +1,22 @@
 +# The Action Center says when rows may be missing (lane: polish fixes, teacher data)
 +
 +Box **a**, a visible change with no switch. **It waits for the owner's yes**, by number, to merge.
@@ -35,9 +35,10 @@ index 000000000..c49e36968
 +| --- | --- |
 +| Any of the four is still loading | Still checking for more actions… |
 +| Any of the four could not be read | Some actions could not be loaded. Reload the page to try again. |
++| All have arrived, but a Test is given to this teacher's class and to another teacher's | Retests are not shown here for a Test that is also given to another teacher’s class. |
 +| All four have arrived | No line |
 +
-+**A second change, needed for the line to be true: retest rows.** The page asks the server about every Test in the school's shared list. The server refuses a Test that is another teacher's, or that has no class yet, and one refusal threw away every retest row, the teacher's own too. A refused Test now gives no rows and leaves the others alone. It counts as missing only for a teacher with a class in it. So **retest rows can appear that did not show before**: the teacher's own, from the same server answers. What the server allows is unchanged.
++**A second change, needed for the line to be true: retest rows.** The page asks the server about every Test in the school's shared list. The server refuses a Test that is another teacher's, or that has no class yet, and one refusal threw away every retest row, the teacher's own too. A refused Test now gives no rows and leaves the others alone. It counts as missing only for a teacher with a class in it. A Test two teachers' classes share is refused to both, every time, so the page says that in its own words and does not ask for a reload. So **retest rows can appear that did not show before**: the teacher's own, from the same server answers. What the server allows is unchanged.
 +
 +**Where the district has no Discipline Tracker** the server always refuses that read. It is not counted, so those teachers do not see the second sentence for good.
 +
@@ -61,7 +62,7 @@ index 4250aa8d6..498444442 100644
    fetchAttendanceForClassDateRange,
    fetchStudentSupportHistory,
 diff --git a/src/components/teacher/TeacherActionCenter.jsx b/src/components/teacher/TeacherActionCenter.jsx
-index b70b80a1a..036a2883b 100644
+index b70b80a1a..1159e9bbc 100644
 --- a/src/components/teacher/TeacherActionCenter.jsx
 +++ b/src/components/teacher/TeacherActionCenter.jsx
 @@ -1,4 +1,4 @@
@@ -97,16 +98,16 @@ index b70b80a1a..036a2883b 100644
          student's records and the export history have loaded. Reopened, the
          grade exports from last time show until then (gradeExportsStale). */}
      {gradeExportsLoading && <p role="status" data-action-grade-exports-loading style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', marginTop: 0 }}>{gradeExportsStale ? 'Updating grade exports…' : 'Checking grade exports…'}</p>}
-+    {missing && <p role="status" data-action-rows-missing={missing} style={{ color: missing === 'failed' ? 'var(--mm-warning-text)' : 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', marginTop: 0 }}>{missing === 'failed' ? 'Some actions could not be loaded. Reload the page to try again.' : 'Still checking for more actions…'}</p>}
++    {missing && <p role="status" data-action-rows-missing={missing} style={{ color: missing === 'failed' ? 'var(--mm-warning-text)' : 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', marginTop: 0 }}>{missing === 'failed' ? 'Some actions could not be loaded. Reload the page to try again.' : missing === 'shared' ? 'Retests are not shown here for a Test that is also given to another teacher’s class.' : 'Still checking for more actions…'}</p>}
      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
        <label style={{ maxWidth: '100%' }}>Class <select className="tw-select" style={{ maxWidth: '100%' }} value={classId} onChange={(event) => setClassId(event.target.value)}><option value="">All classes</option>{classes.map((record) => <option key={record.classId || record.id} value={record.classId || record.id}>{record.name || record.period || record.classId}</option>)}</select></label>
        <label style={{ maxWidth: '100%' }}>Action type <select className="tw-select" style={{ maxWidth: '100%' }} value={kind} onChange={(event) => setKind(event.target.value)}><option value="">All action types</option>{Object.entries(kindLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
 diff --git a/src/platform/teacher/actionCenterReads.js b/src/platform/teacher/actionCenterReads.js
 new file mode 100644
-index 000000000..681eb11e2
+index 000000000..9f1d24520
 --- /dev/null
 +++ b/src/platform/teacher/actionCenterReads.js
-@@ -0,0 +1,102 @@
+@@ -0,0 +1,107 @@
 +/*
 + * HAVE THE ACTION CENTER'S OTHER ROWS ARRIVED?
 + *
@@ -190,15 +191,19 @@ index 000000000..681eb11e2
 +/**
 + * 'failed' if any of the four could not be read, 'loading' if any is still
 + * out (or not asked for yet), '' only when every one has arrived. A refused
-+ * Test is missing only to a teacher with a class in it. Where the district has
-+ * no Discipline Tracker its read is always refused, and no row is missing.
++ * Test is missing only to a teacher with a class in it. The server refuses a
++ * Test two teachers' classes share to both, every time: that is 'shared', said
++ * last and in its own words, because reloading never helps. Where the district
++ * has no Discipline Tracker its read is always refused, and no row is missing.
 + */
 +export const missingActionRows = ({ parentContacts, supportEvents, assignments = [], classes = [], disciplineOn = districtScreenOn('teacher.discipline') }) => {
 +  const mine = new Set(classes.map((entry) => entry.classId || entry.id));
 +  const testStatus = (assignment) => {
 +    const status = reads.get(testRead(assignment.id));
 +    if (status !== 'refused') return status;
-+    return (assignment.assignedClassIds || []).some((classId) => mine.has(classId)) ? 'failed' : 'ready';
++    const inIt = (assignment.assignedClassIds || []).filter((classId) => mine.has(classId)).length;
++    if (!inIt) return 'ready';
++    return inIt < assignment.assignedClassIds.length ? 'shared' : 'failed';
 +  };
 +  const statuses = [
 +    parentContactsStatus(parentContacts),
@@ -207,7 +212,8 @@ index 000000000..681eb11e2
 +    ...assignments.filter(isTestCycleAssignment).map(testStatus),
 +  ];
 +  if (statuses.includes('failed')) return 'failed';
-+  return statuses.every((status) => status === 'ready') ? '' : 'loading';
++  if (statuses.some((status) => status !== 'ready' && status !== 'shared')) return 'loading';
++  return statuses.includes('shared') ? 'shared' : '';
 +};
 diff --git a/src/platform/teacher/disciplineActionItems.js b/src/platform/teacher/disciplineActionItems.js
 index 6d5105dfa..3f3d7433a 100644
@@ -249,10 +255,10 @@ index 5dddf77bc..6990e0483 100644
  };
 diff --git a/tests/platform/actionCenterStillChecking.test.mjs b/tests/platform/actionCenterStillChecking.test.mjs
 new file mode 100644
-index 000000000..d6c9c66af
+index 000000000..d1aa9a9b9
 --- /dev/null
 +++ b/tests/platform/actionCenterStillChecking.test.mjs
-@@ -0,0 +1,199 @@
+@@ -0,0 +1,216 @@
 +// THE ACTION CENTER SAYS WHEN ROWS MAY BE MISSING: ONE LINE WHILE ANY SOURCE IS LATE OR COULD NOT BE READ.
 +//
 +// Family follow-ups, support events, the Discipline Tracker's rows and retests load on their own. Late or failed, their
@@ -283,6 +289,7 @@ index 000000000..d6c9c66af
 +
 +const LATE = 'Still checking for more actions…';
 +const FAILED = 'Some actions could not be loaded. Reload the page to try again.';
++const SHARED = 'Retests are not shown here for a Test that is also given to another teacher’s class.';
 +const EMPTY = 'No open actions to show right now.';
 +const cycle = (id) => ({ id, title: 'Unit test', assessmentPolicy: { mode: 'testCycle' } });
 +const ROW = { id: 'i1', kind: 'gradeUpload', status: 'open', title: 'Prepare grade export', summary: 'Ready.', createdAt: '2026-12-18', availableActions: [] };
@@ -414,9 +421,25 @@ index 000000000..d6c9c66af
 +    assert.deepEqual((await open({ arrived: NAMES, assignments: theirs })).said(), [EMPTY], 'another teacher\'s Test is not a missing row');
 +    assert.deepEqual((await open({ arrived: NAMES, assignments: [cycle('t1'), cycle('t2')] })).said(), [EMPTY], 'nor is a Test with no class');
 +    const shared = [cycle('t1'), { ...cycle('t2'), assignedClassIds: ['theirs', 'mine'] }];
-+    assert.deepEqual((await open({ arrived: NAMES, assignments: shared })).said(), [FAILED, EMPTY], 'one with this teacher\'s class in it is');
++    assert.deepEqual((await open({ arrived: NAMES, assignments: shared })).said(), [SHARED, EMPTY], 'one two teachers\' classes share is, and reloading does not help');
++    assert.deepEqual((await open({ arrived: NAMES, assignments: shared, items: [ROW] })).said(), [SHARED]);
++    const own = [cycle('t1'), { ...cycle('t2'), assignedClassIds: ['mine'] }];
++    assert.deepEqual((await open({ arrived: NAMES, assignments: own })).said(), [FAILED, EMPTY], 'one that is all this teacher\'s should not be refused: that is a failure');
 +  }
 +  await assert.rejects(reads.readTestRecords({ assignmentId: 't2' }, refusal('functions/unavailable')), /refused/, 'any other error is a failure');
++});
++
++test('a shared Test is said last: a source that failed, or is still out, comes first', async () => {
++  const shared = [{ ...cycle('t2'), assignedClassIds: ['mine', 'theirs'] }];
++  await reads.readTestRecords({ assignmentId: 't2' }, refusal('functions/permission-denied'));
++  const rest = others('retests');
++  const last = rest.at(-1);
++  assert.deepEqual((await open({ arrived: rest, assignments: shared })).said(), [SHARED, EMPTY]);
++  assert.deepEqual((await open({ arrived: rest.slice(0, -1), failed: [last], assignments: shared })).said(), [FAILED, EMPTY]);
++  contacts.noteParentContactsReadStarted();
++  support.noteSupportEventsReadStarted();
++  discipline.loadDisciplineActionItems({ store: { listDisciplineIncidents: never, getDisciplineSettings: never } });
++  assert.deepEqual((await open({ arrived: rest.slice(0, -1), assignments: shared })).said(), [LATE, EMPTY]);
 +});
 +
 +test('where the district has no Discipline Tracker, its refused read is not a missing row', async () => {
@@ -456,9 +479,9 @@ index 000000000..d6c9c66af
 2.43.0
 
 
-From cf1c0780f91d18911c63d93bfb685e7f97a1efc7 Mon Sep 17 00:00:00 2001
+From dd320a8a609a7c0b67a696de39b2a857e9c0f537 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 03:55:28 +0000
+Date: Wed, 23 Dec 2026 05:33:11 +0000
 Subject: [PATCH 2/2] Ledger: The Action Center says when rows may be missing
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
@@ -482,7 +505,7 @@ index 000000000..680b23317
 +{"key":"a33480ede2df4743","at":"+47,2","box":"a","what":"The Action Center says when rows may be missing, for the owner's yes (notes/action-center-still-checking.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
-index bb3d31096..0303a46b2 100644
+index bb3d31096..d8740a796 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
 @@ -1,8 +1,11 @@
@@ -491,20 +514,20 @@ index bb3d31096..0303a46b2 100644
  {"key":"a085fec42b61b00b","at":"+78","box":"a","what":"An empty Action Center does not speak of filters nobody set, words for the owner's yes (notes/action-center-empty-words.md)"},
  {"key":"aa1f330cb637b9c1","at":"+65","box":"a","what":"The Action Center's headings stand over their columns, for the owner's yes (notes/action-center-table.md)"},
  {"key":"bbfbad8746c1fa37","at":"+73,3","box":"a","what":"The Action Center's headings stand over their columns, for the owner's yes (notes/action-center-table.md)"},
++{"key":"c2b8c0b7aa331695","at":"+88","box":"a","what":"The Action Center says when rows may be missing, for the owner's yes (notes/action-center-still-checking.md)"},
  {"key":"cd12ebc714812f77","at":"+25","box":"a","what":"The Action Center's headings stand over their columns, for the owner's yes (notes/action-center-table.md)"},
-+{"key":"e2531ca94b247235","at":"+88","box":"a","what":"The Action Center says when rows may be missing, for the owner's yes (notes/action-center-still-checking.md)"},
 +{"key":"e97e6ac804eccd1f","at":"+52,16","box":"a","what":"The Action Center says when rows may be missing, for the owner's yes (notes/action-center-still-checking.md)"},
  {"key":"ea0f0563634369f7","at":"+78,2","box":"a","what":"The Action Center's headings stand over their columns, for the owner's yes (notes/action-center-table.md)"},
  {"key":"f985dc8f1453c640","at":"+81,4","box":"a","what":"The Action Center's headings stand over their columns, for the owner's yes (notes/action-center-table.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/actionCenterReads.js.json b/docs/plans/switch-ledger/src/platform/teacher/actionCenterReads.js.json
 new file mode 100644
-index 000000000..a3d9aa9d6
+index 000000000..59bd1c5e4
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/teacher/actionCenterReads.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"b1618ce90583a6f1","at":"+1,102 (added)","box":"a","what":"The Action Center says when rows may be missing, for the owner's yes (notes/action-center-still-checking.md)"}
++{"key":"e71c873014b78e34","at":"+1,107 (added)","box":"a","what":"The Action Center says when rows may be missing, for the owner's yes (notes/action-center-still-checking.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/disciplineActionItems.js.json b/docs/plans/switch-ledger/src/platform/teacher/disciplineActionItems.js.json
 new file mode 100644

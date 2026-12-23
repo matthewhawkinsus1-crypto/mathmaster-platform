@@ -250,7 +250,7 @@ D's label is in files a student's page also loads. Its text is shorter; it compr
 
 ### P, checked by itself
 
-Its own test: 2 pass, three planted faults, all red. The 255 tests in the files that read this screen pass. The repository's Grade Export journey (J) passes at 1366 by 768; it presses this button. Ledger exit 0. First load 0 on all three pages. On screen in the demo school at 1366 and 1024 by 768, in the shared rig, proved first. Full suite running.
+Its own test: 2 pass, three planted faults, all red. The 255 tests in the files that read this screen pass. The repository's Grade Export journey (J) passes at 1366 by 768; it presses this button. Ledger exit 0. First load 0 on all three pages. On screen in the demo school at 1366 and 1024 by 768, in the shared rig, proved first. Full suite on its own tree: 22,161 run, 22,159 pass, 0 fail, 2 skipped, in 24 parts, counts added up. Lint exit 0.
 
 ## Pictures
 
