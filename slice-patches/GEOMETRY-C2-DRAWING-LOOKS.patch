@@ -1,0 +1,270 @@
+From 4e32cfaf457b16533bd2625997e049b246b1e79e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 23:05:36 +0000
+Subject: [PATCH] A geometry diagram is checked in every theme and on the
+ printed worksheet, in a real browser
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ tests/browser/diagramLooks.html    |   8 ++
+ tests/browser/diagramLooks.mjs     | 118 +++++++++++++++++++++++++++++
+ tests/browser/diagramLooksMain.jsx | 105 +++++++++++++++++++++++++
+ 3 files changed, 231 insertions(+)
+ create mode 100644 tests/browser/diagramLooks.html
+ create mode 100644 tests/browser/diagramLooks.mjs
+ create mode 100644 tests/browser/diagramLooksMain.jsx
+
+diff --git a/tests/browser/diagramLooks.html b/tests/browser/diagramLooks.html
+new file mode 100644
+index 000000000..ad5746f58
+--- /dev/null
++++ b/tests/browser/diagramLooks.html
+@@ -0,0 +1,8 @@
++<!doctype html>
++<html>
++  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Diagrams, in each theme and on paper</title></head>
++  <body>
++    <div id="root"></div>
++    <script type="module" src="/tests/browser/diagramLooksMain.jsx"></script>
++  </body>
++</html>
+diff --git a/tests/browser/diagramLooks.mjs b/tests/browser/diagramLooks.mjs
+new file mode 100644
+index 000000000..04242b9c8
+--- /dev/null
++++ b/tests/browser/diagramLooks.mjs
+@@ -0,0 +1,118 @@
++/*
++ * A GEOMETRY DIAGRAM IN EVERY THEME AND ON PAPER, WITH THE SWITCH ON
++ * (docs/plans/2026-12-22-geometry-precalculus-calculus.md, piece C):
++ *
++ *   npx vite --config tests/browser/newCoursesOn.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort &
++ *   node tests/browser/diagramLooks.mjs            (SHOTS=<folder> to write the pictures)
++ *
++ * Every diagram of tests/platform/fixtures/diagrams.mjs on an answer-box
++ * question, and a proof's, at 1366x768 and 390x844: the light theme, the dark
++ * theme, the high-contrast support, and a contrast theme (forced colours) in
++ * dark and in light. Every line is at least 3 to 1 against its board and every
++ * label 4.5 to 1 (WCAG 1.4.11, 1.4.3), no label is smaller than 11 px, and the
++ * page does not scroll sideways.
++ *
++ * Then the worksheet a teacher prints, all three kinds, read from the pictures
++ * inside the PDF: every line and label of every diagram is dark ink on white
++ * paper, whichever theme the teacher uses.
++ */
++import assert from 'node:assert/strict';
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { DIAGRAMS } from '../platform/fixtures/diagrams.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const origin = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5198';
++const shots = process.env.SHOTS || null;
++const launchOptions = {};
++if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launchOptions);
++if (shots) mkdirSync(shots, { recursive: true });
++const shot = (target, name) => (shots ? target.screenshot({ path: path.join(shots, `${name}.png`) }) : null);
++
++/** The contrast of every line and label with the board behind it, and the smallest label. */
++const measure = () => {
++  const rgb = (value) => { const [r, g, b, a = 1] = value.match(/[\d.]+/g).map(Number); return { c: [r, g, b], a }; };
++  const luminance = ([r, g, b]) => [r, g, b].map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
++  const ratio = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
++  const svg = document.querySelector('svg[data-question-figure="diagram"]');
++  let board = svg;
++  while (board.parentElement && rgb(getComputedStyle(board).backgroundColor).a < 1) board = board.parentElement;
++  const behind = rgb(getComputedStyle(board).backgroundColor).c;
++  const parts = [...svg.querySelectorAll('[data-figure-part]')].map((part) => {
++    const style = getComputedStyle(part);
++    const isText = part.tagName === 'text';
++    const paint = isText || style.stroke === 'none' ? style.fill : style.stroke;
++    return { role: part.dataset.figurePart, isText, contrast: ratio(rgb(paint).c, behind), height: isText ? part.getBoundingClientRect().height : null };
++  });
++  return {
++    parts, board: behind.join(),
++    line: Math.min(...parts.filter((part) => !part.isText).map((part) => part.contrast)),
++    label: Math.min(...parts.filter((part) => part.isText).map((part) => part.contrast)),
++    smallest: Math.min(...parts.filter((part) => part.isText).map((part) => part.height)),
++    sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
++  };
++};
++
++const LOOKS = [
++  ['light', '', {}], ['dark', '&theme=dark', { colorScheme: 'dark' }], ['high-contrast', '&high=1', {}],
++  ['contrast-theme-dark', '', { forcedColors: 'active', colorScheme: 'dark' }], ['contrast-theme-light', '', { forcedColors: 'active', colorScheme: 'light' }],
++];
++for (const [width, height] of [[1366, 768], [390, 844]]) {
++  for (const [look, query, media] of LOOKS) {
++    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: shots ? 2 : 1, ...media });
++    const page = await context.newPage();
++    const errors = [];
++    page.on('pageerror', (error) => errors.push(String(error)));
++    const boards = new Set();
++    let [line, label, smallest] = [Infinity, Infinity, Infinity];
++    for (const q of [...Object.keys(DIAGRAMS), 'proof']) {
++      const at = `${width}x${height} ${look} ${q}`;
++      await page.goto(`${origin}/tests/browser/diagramLooks.html?q=${q}${query}`);
++      const svg = page.locator('svg[data-question-figure="diagram"]').first();
++      await svg.waitFor({ timeout: 60000 });
++      const found = await page.evaluate(measure);
++      if (width === 1366 || ['twoTriangles', 'proof', 'tangent'].includes(q)) await shot(svg.locator('xpath=..'), `${look}-${width}-${q}`);
++      if (q === 'proof') await shot(page, `${look}-${width}-proof-page`);
++      assert.ok(found.parts.length > 4, `${at}: the diagram is drawn`);
++      assert.ok(found.line >= 3, `${at}: a line is ${found.line.toFixed(2)} to 1`);
++      assert.ok(found.label >= 4.5, `${at}: a label is ${found.label.toFixed(2)} to 1`);
++      assert.ok(found.smallest >= 11, `${at}: a label is ${found.smallest.toFixed(1)} px high`);
++      assert.ok(found.sideways <= 0, `${at}: the page scrolls sideways by ${found.sideways} px`);
++      boards.add(found.board);
++      [line, label, smallest] = [Math.min(line, found.line), Math.min(label, found.label), Math.min(smallest, found.smallest)];
++    }
++    // The look is really on: a dark one has a dark board, a light one a light board.
++    const dark = [...boards].every((board) => board.split(',').every((v) => Number(v) < 90));
++    assert.equal(dark, /dark/.test(look), `${width}x${height} ${look}: the board is ${[...boards].join(' / ')}`);
++    assert.deepEqual(errors, []);
++    console.log(`${width}x${height} ${look}: lines ${line.toFixed(1)} to 1, labels ${label.toFixed(1)} to 1, smallest label ${smallest.toFixed(1)} px, board ${[...boards].join(' / ')}`);
++    await context.close();
++  }
++}
++
++// The teacher's own theme must not reach a diagram on paper.
++for (const [mode, theme] of [['student', 'light'], ['student', 'dark'], ['answerKey', 'dark'], ['teacher', 'dark']]) {
++  const page = await browser.newPage({ viewport: { width: 900, height: 1100 }, colorScheme: theme });
++  await page.goto(`${origin}/tests/browser/diagramLooks.html?print=${mode}&theme=${theme}`);
++  await page.waitForFunction(() => window.__mmPrinted || window.__mmPrintError, null, { timeout: 120000 });
++  assert.equal(await page.evaluate(() => window.__mmPrintError || ''), '');
++  const { figures, expected } = await page.evaluate(() => window.__mmPrinted);
++  assert.equal(figures.length, expected, `${mode}, ${theme}: every diagram is on the paper`);
++  let faintest = 0;
++  figures.forEach((figure, index) => {
++    assert.ok(figure.inside && figure.corner > 245, `${mode}, ${theme}, diagram ${index + 1}: on white paper, inside the page`);
++    assert.ok(figure.parts.length > 4);
++    figure.parts.forEach((part) => {
++      assert.ok(part.darkest < 110, `${mode}, ${theme}, diagram ${index + 1}: the ${part.role} is printed faintly (${Math.round(part.darkest)})`);
++      faintest = Math.max(faintest, part.darkest);
++    });
++  });
++  const pages = page.locator('img[data-printed-page]');
++  const count = await pages.count();
++  for (let index = 0; index < count; index += 1) await shot(pages.nth(index), `print-${mode}-${theme}-${index + 1}`);
++  console.log(`print, ${mode}, teacher's theme ${theme}: ${figures.length} diagrams on ${count} pages, every line and label printed dark (faintest ${Math.round(faintest)} of 255)`);
++  await page.close();
++}
++await browser.close();
+diff --git a/tests/browser/diagramLooksMain.jsx b/tests/browser/diagramLooksMain.jsx
+new file mode 100644
+index 000000000..e628b5460
+--- /dev/null
++++ b/tests/browser/diagramLooksMain.jsx
+@@ -0,0 +1,105 @@
++// A GEOMETRY DIAGRAM IN EACH THEME AND ON PAPER, on a dev server whose build
++// constant has NEW_COURSES ON (newCoursesOn.vite.config.mjs). Driven by diagramLooks.mjs.
++//
++//   ?q=<a diagram of the diagram fixtures>  an answer-box question that carries it
++//   ?q=proof                            a proof that carries one
++//   ?theme=dark                         the dark theme
++//   ?high=1                             the student's high-contrast support
++//   ?print=student|answerKey|teacher    every diagram and proof on the real worksheet PDF: its pages as pictures
++import React from 'react';
++import { createRoot } from 'react-dom/client';
++import QuestionEngine from '../../src/QuestionEngine.jsx';
++import { buildAssignmentWorksheetModel } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
++import { generateAssignmentWorksheetPdfBlob } from '../../src/platform/resources/assignmentWorksheetPdf.js';
++import { DIAGRAMS } from '../../tests/platform/fixtures/diagrams.mjs';
++import { PROOF_ITEMS } from './proofBuilderItems.mjs';
++import '../../src/index.css';
++import '../../src/App.css';
++
++const params = new URLSearchParams(window.location.search);
++if (params.get('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
++const boxed = (name) => ({
++  type: 'multiAnswer', questionId: `diagram-${name}`, prompt: 'Use the diagram. What is the value of x?', figure: DIAGRAMS[name],
++  answerFields: [{ id: 'x', label: 'x =', expected: '12' }],
++});
++
++// The pages are JPEGs inside the PDF (assignmentWorksheetPdf.js): each is cut out and shown.
++const pagesOf = (bytes) => {
++  const text = new TextDecoder('latin1').decode(bytes);
++  return [...text.matchAll(/\/Filter \/DCTDecode \/Length (\d+) >>\nstream\n/g)].map((match) => {
++    const start = match.index + match[0].length;
++    return URL.createObjectURL(new Blob([bytes.slice(start, start + Number(match[1]))], { type: 'image/jpeg' }));
++  });
++};
++const print = async (outputMode) => {
++  const questions = [...Object.keys(DIAGRAMS).map(boxed), PROOF_ITEMS.write, PROOF_ITEMS.order, PROOF_ITEMS.link];
++  const model = buildAssignmentWorksheetModel({
++    assignment: { title: 'Diagrams' }, outputMode,
++    entries: questions.map((question, sourceIndex) => ({ question, sourceIndex, sectionRole: 'practice', sectionLabel: 'Practice', available: true })),
++  });
++  // Where each figure's parts are on the laid-out pages, read while the PDF is made (the pages go after).
++  const seen = [];
++  const watch = setInterval(() => {
++    document.querySelectorAll('svg[data-question-figure]').forEach((svg, index) => {
++      const page = svg.closest('[data-worksheet-footer]') || [...document.querySelectorAll('[data-worksheet-footer]')].map((footer) => footer.parentElement).find((entry) => entry.contains(svg));
++      if (!page) return;
++      const pages = [...page.parentElement.children];
++      const from = page.getBoundingClientRect();
++      const at = (node) => { const box = node.getBoundingClientRect(); return [box.left - from.left, box.top - from.top, box.width, box.height]; };
++      seen[index] = { page: pages.indexOf(page), box: at(svg), parts: [...svg.querySelectorAll('[data-figure-part]')].map((part) => ({ role: part.dataset.figurePart, box: at(part) })) };
++    });
++  }, 20);
++  const { blob } = await generateAssignmentWorksheetPdfBlob(model);
++  clearInterval(watch);
++  const printed = [];
++  for (const url of pagesOf(new Uint8Array(await blob.arrayBuffer()))) {
++    const page = document.createElement('img');
++    page.dataset.printedPage = '';
++    page.src = url;
++    page.style.cssText = 'display:block;width:816px';
++    document.body.append(page);
++    await page.decode();
++    const canvas = document.createElement('canvas');
++    [canvas.width, canvas.height] = [page.naturalWidth, page.naturalHeight];
++    const paper = canvas.getContext('2d', { willReadFrequently: true });
++    paper.drawImage(page, 0, 0);
++    printed.push({ paper, scale: page.naturalWidth / 816 });
++  }
++  // The darkest dot inside each part, on the picture in the PDF, and the paper's own colour at a corner of the figure.
++  const darkest = ({ paper, scale }, [x, y, w, h]) => {
++    const { data } = paper.getImageData(Math.floor((x - 1) * scale), Math.floor((y - 1) * scale), Math.ceil((w + 2) * scale), Math.ceil((h + 2) * scale));
++    let least = 255;
++    for (let at = 0; at < data.length; at += 4) least = Math.min(least, (data[at] + data[at + 1] + data[at + 2]) / 3);
++    return least;
++  };
++  window.__mmPrinted = {
++    figures: seen.map(({ page, box, parts }) => ({
++      page, corner: printed[page].paper.getImageData(Math.round((box[0] + 1) * printed[page].scale), Math.round((box[1] + box[3] - 2) * printed[page].scale), 1, 1).data[0],
++      inside: box[0] >= 0 && box[0] + box[2] <= 816,
++      parts: parts.map((part) => ({ role: part.role, darkest: darkest(printed[page], part.box) })),
++    })),
++    expected: questions.filter((question) => question.figure).length,
++  };
++};
++
++if (params.get('print')) print(params.get('print')).catch((error) => { window.__mmPrintError = String(error); });
++else {
++  const question = params.get('q') === 'proof' ? PROOF_ITEMS.write : boxed(params.get('q'));
++  createRoot(document.getElementById('root')).render(
++    <div className={`app-container mathmaster-assignment-screen${params.get('high') === '1' ? ' mathmaster-support-high-contrast' : ''}`} style={{ height: '100dvh', display: 'flex', flexDirection: 'column' }}>
++      <main className="mathmaster-question-stage" style={{ flex: '1 1 0' }}>
++        <QuestionEngine
++          question={question}
++          questionRecord={{ status: 'unattempted', attemptCount: 0 }}
++          generationKey={`diagram-looks|${params.get('q')}`}
++          activityRole="practice"
++          maximumAttempts={3}
++          assignmentId="assignment-diagram-looks"
++          executionScope="student"
++          studentProfile={{}}
++          onGrade={async () => ({ isCorrect: false, status: 'attempted', attemptCount: 1, remainingAttempts: 2 })}
++        />
++      </main>
++    </div>,
++  );
++}
+
+base-commit: 1f445336ba861bbd77d6eeaf532c6883f2b25be6
+-- 
+2.43.0
+
