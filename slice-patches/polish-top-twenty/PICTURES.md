@@ -1,0 +1,1 @@
+Every picture in this folder and the folders in it was drawn in Inter, the font of the container it was taken in, not in CI's fonts. Widths and line breaks can differ a little on another computer. To be taken again in CI's fonts before they are shown to the owner.

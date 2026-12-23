@@ -4,11 +4,11 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 
 ## 2026-12-23: the font. Every layout result below this section was drawn in Inter and is NOT COUNTED
 
-The shared rig drew in Inter; CI draws in DejaVu Sans, which is wider (the lead, 14:12 UTC; checked here with `fc-match`). **Not counted until run again:** every browser job named below that measures text, size or place, among them the recut's exit 0 on `browser-teacher-large-text/3`, the six large-text jobs for `no-skip-link-on-paper`, and the count of folds. The five pictures under `slice-patches/polish-top-twenty/pictures/` are in Inter too.
+The shared rig drew in Inter; CI draws in DejaVu Sans, which is wider (the lead, 14:12 UTC; checked here with `fc-match`). **Not counted until run again:** every browser job named below that measures text, size or place, among them the recut's exit 0 on `browser-teacher-large-text/3`, the six large-text jobs for `no-skip-link-on-paper`, and the count of folds. All 19 pictures under `slice-patches/polish-top-twenty/` are in Inter too.
 
 **Keep their result, "drawn in Inter", because they read behaviour:** `certify/capabilities`, `pass3-test-cycle-rich-tools`, `pass3-test-cycle-lifecycle`. They ran with the old cut of `classes-before-repairs`, and run again anyway in the list below.
 
-**This lane's own checks (`checks/check.mjs`), run again in CI's fonts,** main `c9734b4b6bbe` against the stack with the recut (tree `3652477cec5d414a92da58a553ae9359e917ab28`). No row changed colour:
+**This lane's own checks (`checks/check.mjs`), run again in CI's fonts,** main `c9734b4b6bbe` against the stack with the recut (tree `3652477cec5d414a92da58a553ae9359e917ab28`). No row changed colour. Two patches have no row there: `course-table-says-what-it-does` (AD-2) and `google-sign-in-blocked` (AF-14); both change words only, and CI's own jobs are their layout check:
 
 | Row | Main | Stack |
 | --- | --- | --- |
