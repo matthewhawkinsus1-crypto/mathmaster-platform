@@ -8,30 +8,53 @@
 
 ## Batch thirteen
 
-On main `c9734b4b6bbe`. No new words. More patches join this batch.
+On main `c9734b4b6bbe`; `SUBMIT-STAYS-READY` on `5e709c6d28ac`, which differs from it by #940 only. No new words.
+
+**Row 493 is withdrawn.** The goal setting lane already has it, as `WEEKLY-PATH-TEACHER-SEES-THE-GIVEN-WEEK`. This lane's cut is not published.
 
 | Patch | Walk row | What a person sees change | Who sees it |
 | --- | --- | --- | --- |
 | `ONE-NEXT-BUTTON` | 415 | A closed question has one Next button, in the bar where Submit was. Before, a big "Next Question" card stood just above it with the same job. Enter still goes on. | Students, laptop, tablet and phone, light and dark |
 | `PATH-WRONG-CHOICE-NO-TICK` | 498 | On My Math Path, a choice marked wrong shows a red ✗. Before, it kept the ✓ that means "you chose this one", and read as right. | Students, laptop, tablet and phone, light and dark |
+| `HOME-LEVEL-ONLY-WHEN-KNOWN` | 477 | Home and the live room no longer say "Establishing Baseline" beside every student. Those screens do not load the level, so the words were not a fact about the student. Screens that load it still show it. | Teachers, today's and new view, laptop and phone |
+| `SUBMIT-STAYS-READY` | 499 | On a question with the student's own numbers, Submit stays on once the answer is finished. Before, it went gray about a second later, when the draft was saved, and nothing said why. | Students, laptop and phone |
+| `GRADES-OPENS-ON-WORK` | 439 | Grades opens on the first lesson someone in the class has begun. Before, it could open on one where all 8 students were "not started". | Teachers, laptop and phone |
 
 | Patch | sha256 | Tree it gives on `c9734b4b6bbe` |
 | --- | --- | --- |
 | `ONE-NEXT-BUTTON` | `a9a29c5a2d55d54ff35bf87b6eef5a4f3e3554e2bf94f4c9b4528993205f5a48` | `017edc852c82f91f2bbc17f0a6d260729dcbe17c` |
 | `PATH-WRONG-CHOICE-NO-TICK` | `320c954ec2791a5773e9f8291d1586c620c00db512b458af85a414121affb826` | `5b11e08c59c291c5724a6b785751945976b14b47` |
+| `HOME-LEVEL-ONLY-WHEN-KNOWN` | `54bafdab66226c54f3dc2a64626d65478c50f7a548abd0c157b707b09d416450` | `b478824d1299500ab7c9030000744cd152b4342e` |
+| `SUBMIT-STAYS-READY` | `b04d7e50c85a3b981a314350eeda4f6747c52253f2a486afd7ec322ce874ea8b` | `f7d08c201d6df2b01848def70034a133dd7e328a`, on `5e709c6d28ac` |
+| `GRADES-OPENS-ON-WORK` | `9ee8cc3736f6abf7e728adf006538616988cd0abc8666c871726d8487f3573bf` | `a091f19fb9dd8450fac39311f88041278da6894d` |
 
 | First load, against main, as written / as downloaded | Sign-in | Student home | Teacher home |
 | --- | --- | --- | --- |
 | `ONE-NEXT-BUTTON` | −426 / −101 | −505 / −134 | −505 / −163 |
 | `PATH-WRONG-CHOICE-NO-TICK` | 0 / −2 | 0 / −3 | 0 / −29 |
+| `HOME-LEVEL-ONLY-WHEN-KNOWN` | 0 / 0 | 0 / 0 | +3 / −24 |
+| `SUBMIT-STAYS-READY` | 0 / −6 | 0 / +1 | 0 / −7 |
+| `GRADES-OPENS-ON-WORK` | 0 / −5 | 0 / −16 | +178 / +27 |
 
 **`ONE-NEXT-BUTTON` changes tests, because the design changes, not to get them to pass.** Six test files held the big card, not three. Each now asks for exactly one way on, or no longer names the card. The patch's note lists each one, before and now. Three things the card said go with it: "keep going", which question is next, and "Shortcut: press Enter again to continue." The student screens lane's `ROW-23-ONE-CONTINUE` does the same for the card at the end of a section, on nearby lines.
 
 **`PATH-WRONG-CHOICE-NO-TICK` changes no grade.** The grade was always right. The right choice is still not marked among the cards: the server does not say which one it is. The letters B, C and D, white on white today, are fixed by the accessibility lane's `02-A11Y-K-PATH-LETTERS`.
 
-Each patch's own browser check passes (`oneNextButtonJourneys.mjs`, `pathMarkedChoiceJourneys.mjs`), fails on main (14 and 12 checks), and fails on planted faults: a second button, Enter dead, a verdict in the button's words, a mark on a choice not checked, and one verdict for two boxes. Ledger exit 0, lint clean. The full test run is still to do.
+**`SUBMIT-STAYS-READY` compares, and resets on any difference.** The first saved draft pins the version on screen, and the question is dealt again. If everything dealt is the same (words, numbers, answers and version), the engine keeps the student's answer. If anything differs, it resets as before. It does not meet `GREYED-SUBMIT-IS-REACHABLE`, which changes the tools' own Submit button and never `QuestionEngine.jsx`. Its check fails on main (6 checks) and on the opposite fault: when every deal is taken for the same, a new version keeps the old numbers and the old answer can be submitted (4 checks).
+
+**Seen on the way, not changed:** if one engine is handed a new version in place, the old answer is dropped and Submit goes off, but the old text stays in its box. Main does the same. In an assignment the app starts a new engine for a new version, so a student does not meet this there.
+
+**`GRADES-OPENS-ON-WORK` changes which lesson Grades opens on.** The list and its order are the same. A lesson the teacher chooses stays chosen, even if grades finish loading afterwards.
+
+For the first two, the browser check passes (`oneNextButtonJourneys.mjs`, `pathMarkedChoiceJourneys.mjs`), fails on main (14 and 12 checks), and fails on planted faults: a second button, Enter dead, a verdict in the button's words, a mark on a choice not checked, and one verdict for two boxes. Ledger exit 0, lint clean. The full test run is still to do.
 
 ![The end of a closed question. Before, a big blue Next Question card just above the bar's Next question button. After, the bar's button only](pictures/one-next-button.jpg)
+
+![Home before and after: "Establishing Baseline" beside every student, then only the names](pictures/home-badge.jpg)
+
+![A finished answer a moment after its draft is saved: Submit gray before, on after](pictures/submit-ready.jpg)
+
+![Grades as it opens: before, a lesson nobody has begun; after, one with work](pictures/grades-opens.jpg)
 
 ![My Math Path after a wrong answer. Before, a tick on the wrong choice. After, a red cross and a red edge](pictures/path-marked-choice.jpg)
 
@@ -59,7 +82,7 @@ Six patches on main `2e9ff54b9927`. No new words.
 
 | Check, on batches seven to twelve together, on main `2e9ff54b9927` (tree `909b84592e92`) | Result |
 | --- | --- |
-| Platform tests | Running, on the landing files on main `c9734b4b6bbe` |
+| Platform tests | On the landing files, tree `40ed712c5f5b`: 22,275 tests, 22,273 pass, 0 fail, 2 skipped |
 | Lint, build, switch ledger | Clean; built; exit 0 |
 | Browser checks | Each patch's own passes, failed on the old code, and failed on a planted fault |
 | Shared walks (forced colors, large text, teacher screens, accessibility) | Owed; they start when those on batches seven to eleven finish |

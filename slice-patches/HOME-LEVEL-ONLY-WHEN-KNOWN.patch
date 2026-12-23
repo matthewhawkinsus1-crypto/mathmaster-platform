@@ -1,0 +1,202 @@
+From 83c39885002e4b83d4e18c4baceb80719ad25f20 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 10:58:04 +0000
+Subject: [PATCH 1/2] Home shows a level only when it knows one
+
+On Home and in the live room every student read "Establishing Baseline", because
+those screens do not load the levels. They now say nothing about it. Polish walk,
+row 477. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../notes/home-level-only-when-known.md       | 11 +++
+ src/components/teacher/LiveClassMonitor.jsx   |  5 +-
+ .../homeBadgeSaysOnlyWhatIsKnownJourneys.mjs  | 85 +++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 5 files changed, 106 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/home-level-only-when-known.md
+ create mode 100644 tests/browser/teacherWorkflow/homeBadgeSaysOnlyWhatIsKnownJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 6f7a3e7a6cfb10d630bd85b4eed71b5496830a4b..b3a0621de8cc7df617efc41be773265205e72039 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: Home shows a student's level only when it knows one
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/homeBadgeSaysOnlyWhatIsKnownJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/home-level-only-when-known.md b/docs/plans/switch-ledger/notes/home-level-only-when-known.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..e4c2928c0342a11226c4bf4414f2974f96e3ce97
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/home-level-only-when-known.md
+@@ -0,0 +1,11 @@
++# Home shows a level only when it knows one (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** on Home and in the live room, every student had the badge "Establishing Baseline", however much work they had done (polish walk, row 477). Those screens do not load the students' levels, so the badge was true of nobody.
++
++**What changes, for a teacher, on today's Home and in the live room of both views:** the badge is gone from the student cards there. Name, state, answers and buttons move up by one line. Students, Grades, Weekly Path and the student's own page still show the level, where it is loaded.
++
++**What does not:** no level is worked out differently. Loading the levels on Home would read every student's work each time Home opens, so it is not done here.
++
++Held by `tests/browser/teacherWorkflow/homeBadgeSaysOnlyWhatIsKnownJourneys.mjs`.
+diff --git a/src/components/teacher/LiveClassMonitor.jsx b/src/components/teacher/LiveClassMonitor.jsx
+index 58a862f8c8ce991f735b8d40ac5c59cb31211bc6..bf423c5ab4e6f8bbdb6adcf9e19f114e706d3404 100644
+--- a/src/components/teacher/LiveClassMonitor.jsx
++++ b/src/components/teacher/LiveClassMonitor.jsx
+@@ -246,9 +246,10 @@ function StudentTile({
+         <div data-student-id-label="true" style={{ fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{row.idLabel}</div>
+       )}
+ 
+-      <div style={{ marginTop: 5 }}>
++      {/* Home does not load the levels: with none, nothing is said, not "Establishing Baseline" (polish walk, row 477). */}
++      {profile && <div style={{ marginTop: 5 }}>
+         <StudentPerformanceBadge profile={profile} size="small" showEngagement={false} studentName={row.name} />
+-      </div>
++      </div>}
+ 
+       {classPoints && (
+         <ClassPointsMiniControl
+diff --git a/tests/browser/teacherWorkflow/homeBadgeSaysOnlyWhatIsKnownJourneys.mjs b/tests/browser/teacherWorkflow/homeBadgeSaysOnlyWhatIsKnownJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..0ce2bac01091215ffe4ccb74fb2165ff4ab3df50
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/homeBadgeSaysOnlyWhatIsKnownJourneys.mjs
+@@ -0,0 +1,85 @@
++// A STUDENT'S LEVEL IS SHOWN ONLY WHERE IT IS KNOWN (polish walk, row 477), in
++// the teacher app (in-memory Firebase, synthetic school).
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/homeBadgeSaysOnlyWhatIsKnownJourneys.mjs
++//
++// Home and the live room do not load students' levels, and every student there
++// read "Establishing Baseline", however much they had done.
++//
++//   Home, today's view         the class's students, and no level on any of them
++//   the live room, new view    the same
++//   Students                   the levels are loaded there, and still shown
++//   Home again                 the class's students are still there
++//
++// Exits non-zero on any failure. Pictures: SHOTS, or tests/browser/artifacts/homeBadge.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const SHOTS = process.env.SHOTS || path.join(path.dirname(fileURLToPath(import.meta.url)), '../artifacts/homeBadge');
++mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? ` — ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const NOT_KNOWN = 'Establishing Baseline';
++
++for (const { name, ...device } of [
++  { name: 'laptop', viewport: { width: 1366, height: 900 } },
++  { name: 'phone', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
++]) {
++  const open = async (view) => {
++    const context = await newSchoolContext(browser, device);
++    const page = await context.newPage();
++    page.on('pageerror', (error) => check(false, `${name}: page error`, error.message));
++    await page.addInitScript((value) => localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', value), view);
++    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1`, { waitUntil: 'networkidle' });
++    await page.waitForTimeout(2500);
++    return page;
++  };
++  const unknowns = (page) => page.getByText(NOT_KNOWN, { exact: true }).filter({ visible: true }).count();
++  const tiles = (page) => page.getByText('Val Jensen', { exact: true }).filter({ visible: true }).count();
++
++  let page = await open('off');
++  check(await tiles(page) > 0, `${name}, today's Home: the class's students are there`);
++  check(await unknowns(page) === 0, `${name}, today's Home: nobody is "${NOT_KNOWN}"`, String(await unknowns(page)));
++  await page.getByText('Val Jensen', { exact: true }).filter({ visible: true }).first().scrollIntoViewIfNeeded();
++  await page.screenshot({ path: path.join(SHOTS, `home-badge-${name}.png`) });
++
++  if (name === 'laptop') {
++    await page.getByRole('button', { name: /Students$/ }).first().click();
++    await page.waitForTimeout(3000);
++    const table = page.getByRole('region', { name: 'Students', exact: true });
++    const levels = await table.locator('tbody tr').evaluateAll((rows) => rows.map((row) => row.innerText.replace(/\s+/g, ' ')));
++    const LEVEL = /Establishing Baseline|On Level|Advanced|Above Level|Below Level|Needs Intervention|Approaching|Developing/i;
++    check(levels.length > 0 && levels.every((row) => LEVEL.test(row)), `${name}, Students: every student still has a level`, JSON.stringify(levels.slice(0, 3)));
++    await page.getByRole('button', { name: /Home$/ }).first().click();
++    await page.waitForTimeout(2000);
++    check(await tiles(page) > 0, `${name}, Home again: the class's students are there`);
++  }
++  await page.context().close();
++
++  page = await open('on');
++  await page.getByRole('button', { name: 'Live room' }).filter({ visible: true }).first().click();
++  await page.waitForTimeout(1500);
++  check(await tiles(page) > 0, `${name}, the live room in the new view: the class's students are there`);
++  check(await unknowns(page) === 0, `${name}, the live room in the new view: nobody is "${NOT_KNOWN}"`, String(await unknowns(page)));
++  await page.context().close();
++}
++
++await browser.close();
++if (failures.length) {
++  console.error(`\n${failures.length} failure(s):\n- ${failures.join('\n- ')}`);
++  process.exit(1);
++}
++console.log('\nLevels on Home: all checks pass.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871eed9985f8c60028db78f950409fc81ee..99bb9879bfe5d4dc6f2ccf19e94975804446c34f 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // Polish walk, row 477: Home and the live room do not load levels, so they no longer call every student Establishing Baseline.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/homeBadgeSaysOnlyWhatIsKnownJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From 93857c4b55bc4419b5115c947eda98686b49e3f6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 10:58:05 +0000
+Subject: [PATCH 2/2] Ledger: Home shows a level only when it knows one, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../src/components/teacher/LiveClassMonitor.jsx.json            | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
+index 5dab8658d3d40c0c72458c16599aabefeb339578..6fe0d122ee57ba0eeb49956698f410c518d54faf 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
+@@ -1,4 +1,6 @@
+ [
++{"key":"7c6761fc8f60b4bc","at":"+249,2","box":"a","what":"Home shows a level only when it knows one, for the owner's yes (notes/home-level-only-when-known.md)"},
++{"key":"86afa6b6198bfbd5","at":"+252","box":"a","what":"Home shows a level only when it knows one, for the owner's yes (notes/home-level-only-when-known.md)"},
+ {"key":"8f21e9c6b1796d39","at":"+51","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."},
+ {"key":"bace551b06650263","at":"+660","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."}
+ ]
+-- 
+2.43.0
+

@@ -1,0 +1,360 @@
+From b3ae7b6bfca0b7b1cbe447ceb9d0f7245021c1ff Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 12:44:36 +0000
+Subject: [PATCH 1/2] Submit stays on once an answer is finished
+
+On a personalized question the first saved draft made the engine take the same
+question for a new one and forget the finished answer, so Submit went gray
+until the student changed it. Polish walk, row 499. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |   5 +
+ .../switch-ledger/notes/submit-stays-ready.md |  11 ++
+ src/QuestionEngine.jsx                        |  24 +++-
+ .../teacherWorkflow/submitStaysReady.html     |   3 +
+ .../submitStaysReadyJourneys.mjs              | 131 ++++++++++++++++++
+ .../teacherWorkflow/submitStaysReadyMain.jsx  |  55 ++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |   2 +
+ 7 files changed, 230 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/submit-stays-ready.md
+ create mode 100644 tests/browser/teacherWorkflow/submitStaysReady.html
+ create mode 100644 tests/browser/teacherWorkflow/submitStaysReadyJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/submitStaysReadyMain.jsx
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 6f7a3e7a6cfb10d630bd85b4eed71b5496830a4b..8b4fd6e509f34c59b9e3a4295cb093f7992cc58f 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: A finished answer stays ready to submit
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/submitStaysReadyJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/submit-stays-ready.md b/docs/plans/switch-ledger/notes/submit-stays-ready.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..4f751c45be73d72c6be6aee260592aa88d5240df
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/submit-stays-ready.md
+@@ -0,0 +1,11 @@
++# Submit stays on once an answer is finished (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** on a question whose numbers are dealt to each student, a student typed a full answer, and about a second later, as the draft was saved, Submit went gray. It stayed gray until the student changed the answer, and nothing said why (polish walk, row 499). It happened the first time any such question was opened on a device, from Home or by its address. Questions with fixed numbers were not affected.
++
++**What changes, for a student on a personalized question, on any device:** Submit stays on after the draft is saved, and takes the answer.
++
++**What does not:** the numbers, the answer, the tries, the grade and what is stored. No answer was lost or marked wrong by the old fault. A question the teacher changes while it is open still shows the change. When a question really is dealt anew, the old answer is dropped, as before.
++
++Held by `tests/browser/teacherWorkflow/submitStaysReadyJourneys.mjs`.
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index 743d586d333e4f7091ee3e8f10f7389e1c454040..47aa94d47c8374f770314ba83f57191d6978fdad 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -293,6 +293,23 @@ const useDeepStableValue = (value) => {
+   return ref.current.value;
+ };
+ 
++// What a personalized question is dealt from, kept while a newer one deals the
++// same question. The first saved draft pins the version just dealt, and the pin
++// deals that version again: as a new object it reset the engine, which forgot
++// the finished answer its box still showed, and Submit stayed gray until the
++// student changed it (polish walk, row 499). `inputs` is all else a deal reads;
++// when any of it moves, the newest context is the one used.
++const useContextOfSameDeal = (context, inputs, deal) => {
++  const ref = useRef(null);
++  const last = ref.current;
++  if (!last || last.inputs.some((input, index) => input !== inputs[index])) ref.current = { newest: context, context, inputs };
++  else if (last.newest !== context) {
++    const same = stableStringify(deal(last.context)) === stableStringify(deal(context));
++    ref.current = { newest: context, context: same ? last.context : context, inputs };
++  }
++  return ref.current.context;
++};
++
+ // Read aloud, with the mathematics spoken as mathematics
+ // (platform/language/speechText.js — the same reader My Math Path uses).
+ // True only when the browser actually spoke.
+@@ -522,7 +539,7 @@ function QuestionEngineBody({
+   const stableAdaptation = useDeepStableValue(adaptation);
+   // Same treatment: the host rebuilds this object on every render, and a new
+   // identity must not regenerate the question.
+-  const stableFamilyContext = useDeepStableValue(familyContext);
++  const newestFamilyContext = useDeepStableValue(familyContext);
+   // ONE RUNTIME VIEW FOR EVERY HOST. The student assignment player repaired
+   // stored questions before they got here; Teacher Question Review, library
+   // and Path previews, Live Challenge and the demo did not, so a stored
+@@ -535,6 +552,11 @@ function QuestionEngineBody({
+     () => prepareQuestionForRuntimeRouting(stableQuestion, { serverGraded }),
+     [stableQuestion, serverGraded],
+   );
++  const stableFamilyContext = useContextOfSameDeal(
++    newestFamilyContext,
++    [runtimeQuestion, generationKey, stableStudentProfile, stableAdaptation],
++    (context) => generateQuestion(runtimeQuestion, generationKey, stableStudentProfile, stableAdaptation, context),
++  );
+   // A sort's cards take a stable shuffled order here, once, so everything that
+   // names a card by its position names the same card (sortCardOrder.js, P-2).
+   const processedQuestion = useMemo(
+diff --git a/tests/browser/teacherWorkflow/submitStaysReady.html b/tests/browser/teacherWorkflow/submitStaysReady.html
+new file mode 100644
+index 0000000000000000000000000000000000000000..dd0583c35d79a46459c48d885ff5dfcaab26b4e4
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/submitStaysReady.html
+@@ -0,0 +1,3 @@
++<!doctype html>
++<html><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>One question, dealt again and dealt anew</title></head>
++<body><div id="root"></div><script type="module" src="/tests/browser/teacherWorkflow/submitStaysReadyMain.jsx"></script></body></html>
+diff --git a/tests/browser/teacherWorkflow/submitStaysReadyJourneys.mjs b/tests/browser/teacherWorkflow/submitStaysReadyJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..769c30c127088d61d019fab3ceb32a5a5fa31f50
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/submitStaysReadyJourneys.mjs
+@@ -0,0 +1,131 @@
++// A FINISHED ANSWER STAYS READY TO SUBMIT (polish walk, row 499), in the real
++// App (in-memory Firebase, synthetic school, `questions=family`), as 910003.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/submitStaysReadyJourneys.mjs
++//
++// Classwork Q1 is personalized: its numbers are dealt to the student. The first
++// saved draft pins the version just dealt, the page dealt it again, and the
++// engine took it for a new question: the finished answer stayed in its box and
++// Submit went gray, with nothing to say why, until the student changed it.
++//
++//   from Home      a full answer typed, its draft saved: Submit stays on
++//   by address     the same, on a device that has never shown the question
++//   Submit         then takes the answer: one try is used, and the numbers and
++//                  the box are what they were
++//   another one    the next question starts empty, with Submit off
++//   changed        a question the teacher changes while it is open shows the change
++//   dealt again    the engine alone (submitStaysReady.html): the same version
++//                  dealt again keeps the answer, and a new version takes it back
++//
++// Exits non-zero on any failure. Pictures: SHOTS, or tests/browser/artifacts/submitStaysReady.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const SHOTS = process.env.SHOTS || path.join(path.dirname(fileURLToPath(import.meta.url)), '../artifacts/submitStaysReady');
++mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? ` — ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const STUDENT = 'as=student&studentId=910003&questions=family';
++
++for (const { name, ...device } of [
++  { name: 'laptop', viewport: { width: 1366, height: 768 } },
++  { name: 'phone', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
++]) {
++  for (const way of ['from Home', 'by address']) {
++    const at = `${name}, ${way}`;
++    const context = await newSchoolContext(browser, device);
++    const page = await context.newPage();
++    page.on('pageerror', (error) => check(false, `${at}: page error`, error.message));
++    await page.goto(`${ORIGIN}/?reset=1&${STUDENT}`, { waitUntil: 'networkidle' });
++    if (way === 'from Home') await page.getByRole('button', { name: /^(Continue|Resume Question|Start)/ }).first().click();
++    else await page.goto(`${ORIGIN}/assignments/a-today/classwork/1?${STUDENT}`);
++    const box = page.locator('.mathmaster-question-engine math-field:visible').first();
++    await box.waitFor({ timeout: 30_000 });
++    const submit = page.locator('button.mathmaster-bar-submit:visible').first();
++    const task = () => page.locator('.mathmaster-question-engine').first().innerText()
++      .then((text) => /the point (negative )?\d+, (negative )?\d+ and the point (negative )?\d+, (negative )?\d+/.exec(text.replace(/\s+/g, ' '))?.[0] || 'no numbers');
++    const answer = () => box.evaluate((field) => field.value);
++    const numbers = await task();
++    await box.click();
++    await page.keyboard.type('7', { delay: 40 });
++    await page.waitForTimeout(300);
++    check(await submit.isEnabled(), `${at}: a full answer turns Submit on`);
++    // A phone keeps the save line out of the way: there, in the page is enough.
++    const saved = await page.getByText(/^Draft saved/).first().waitFor({ state: 'attached', timeout: 10_000 }).then(() => true, () => false);
++    check(saved, `${at}: the draft is saved`);
++    await page.waitForTimeout(1500);
++    check(await submit.isEnabled(), `${at}: with its draft saved, Submit is still on`);
++    check(await answer() === '7' && numbers !== 'no numbers' && await task() === numbers, `${at}: the answer and the numbers are what they were`, `${await answer()} | ${await task()} | ${numbers}`);
++    await page.screenshot({ path: path.join(SHOTS, `submit-ready-${name}-${way.replaceAll(' ', '-')}.png`) });
++    if (await submit.isEnabled()) {
++      await submit.click();
++      await page.waitForTimeout(2000);
++      const text = await page.locator('body').innerText();
++      check(/2 of 3 tries left/.test(text), `${at}: Submit takes it and uses one try`, /\d of \d tries[^\n]*/.exec(text)?.[0]);
++      check(await task() === numbers, `${at}: the numbers did not change after it`, `${await task()} | ${numbers}`);
++    }
++    await page.getByRole('button', { name: /^Next/ }).filter({ visible: true }).first().click();
++    await page.getByText(/A line passes through/).filter({ visible: true }).first().waitFor({ timeout: 15_000 });
++    await page.waitForTimeout(800);
++    check(await answer() === '' && !await submit.isEnabled(), `${at}: the next question starts empty, with Submit off`, await answer());
++    await context.close();
++  }
++
++  // What really changes still does.
++  const context = await newSchoolContext(browser, device);
++  const page = await context.newPage();
++  page.on('pageerror', (error) => check(false, `${name}, a changed question: page error`, error.message));
++  await page.goto(`${ORIGIN}/?reset=1&${STUDENT}`, { waitUntil: 'networkidle' });
++  await page.goto(`${ORIGIN}/assignments/a-today/classwork/2?${STUDENT}`);
++  await page.getByText(/A line passes through \(0, 4\)/).filter({ visible: true }).first().waitFor({ timeout: 30_000 });
++  await page.evaluate(() => {
++    const store = window.__mmHarnessStore;
++    store.set('assignments/a-today', JSON.parse(JSON.stringify(store.get('assignments/a-today')).replaceAll('A line passes through (0, 4)', 'A line passes through (0, 9)')));
++  });
++  await page.waitForTimeout(1500);
++  check(await page.getByText(/A line passes through \(0, 9\)/).filter({ visible: true }).count() > 0, `${name}: a question the teacher changes is shown changed`);
++  await context.close();
++
++  // The engine alone, with nothing moving but what the question is dealt from.
++  const bare = await (await newSchoolContext(browser, device)).newPage();
++  bare.on('pageerror', (error) => check(false, `${name}, the engine alone: page error`, error.message));
++  await bare.goto(`${ORIGIN}/tests/browser/teacherWorkflow/submitStaysReady.html`);
++  const field = bare.locator('math-field:visible').first();
++  await field.waitFor({ timeout: 30_000 });
++  const send = bare.locator('button:visible', { hasText: /^Submit/ }).first();
++  const garden = async () => /A garden is .*? m wide and .*? m long/.exec((await bare.locator('body').innerText()).replace(/\s+/g, ' '))?.[0];
++  const typed = () => field.evaluate((element) => element.value);
++  const first = await garden();
++  await field.click();
++  await bare.keyboard.type('7', { delay: 40 });
++  await bare.waitForTimeout(300);
++  check(Boolean(first) && await send.isEnabled(), `${name}, the engine alone: a full answer turns Submit on`, first);
++  await bare.evaluate(() => window.__deal('again'));
++  await bare.waitForTimeout(800);
++  check(await garden() === first && await typed() === '7' && await send.isEnabled(), `${name}, the same version dealt again: the answer stays and Submit is on`, `${await garden()} | ${await typed()} | ${await send.isEnabled()}`);
++  await bare.evaluate(() => window.__deal('new'));
++  await bare.waitForTimeout(800);
++  check(await garden() !== first, `${name}, a new version: its own numbers are shown`, await garden());
++  check(!await send.isEnabled(), `${name}, a new version: the old answer cannot be submitted`);
++  await bare.context().close();
++}
++
++await browser.close();
++if (failures.length) {
++  console.error(`\n${failures.length} failure(s):\n- ${failures.join('\n- ')}`);
++  process.exit(1);
++}
++console.log('\nA finished answer stays ready to submit: all checks pass.');
+diff --git a/tests/browser/teacherWorkflow/submitStaysReadyMain.jsx b/tests/browser/teacherWorkflow/submitStaysReadyMain.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..a7f004d274013b482f1d9d248b595a5737f9522e
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/submitStaysReadyMain.jsx
+@@ -0,0 +1,55 @@
++/*
++ * ONE PERSONALIZED QUESTION, DEALT AGAIN AND DEALT ANEW (row 499).
++ *
++ * The real QuestionEngine, with only its family context moving: the app gives a
++ * new version a new engine, so what the engine itself does can be seen only
++ * here. `__deal('again')` pins the version on screen, as the first saved draft
++ * does; `__deal('new')` deals another version of the same question. Everything
++ * else the engine is given stays as it is. Driven by submitStaysReadyJourneys.mjs.
++ */
++import { useState } from 'react';
++import { createRoot } from 'react-dom/client';
++import { MathfieldElement } from 'mathlive';
++import QuestionEngine from '../../../src/QuestionEngine.jsx';
++import { buildStudentFamilyContext } from '../../../src/platform/generation/familyDelivery.js';
++import { normalizeDeliveryPin, planSeatAdditions } from '../../../functions/shared/questionGenerationIdentity.mjs';
++import '../../../src/index.css';
++import '../../../src/App.css';
++
++MathfieldElement.fontsDirectory = '/node_modules/mathlive/fonts';
++
++const STUDENT = 'harness-student';
++const CLASS_ID = 'class-a';
++const question = {
++  questionId: 'q-area',
++  type: 'multiAnswer',
++  prompt: 'A garden is {{w}} m wide and {{l}} m long. What is its area in square meters?',
++  activityRole: 'classwork',
++  generator: { parameters: { w: { type: 'int', min: 3, max: 12 }, l: { type: 'int', min: 4, max: 15 } }, derived: { area: 'w*l' }, constraints: ['w!=l'] },
++  answerFields: [{ id: 'area', label: 'Area', inputProfile: 'number', answer: '{{area}}' }],
++  questionFamily: { scope: 'assignment' },
++};
++const assignment = { id: 'a-deal', schemaVersion: 5, generationSeats: { version: 1, byClassId: {} } };
++assignment.generationSeats.byClassId[CLASS_ID] = planSeatAdditions({ assignment, classId: CLASS_ID, studentIds: [STUDENT] });
++const profile = {};
++let delivered = null;
++
++function Page() {
++  const [record, setRecord] = useState(null);
++  window.__deal = (which) => setRecord(which === 'new' ? { variantIndex: 1 } : { variantIndex: 0, familyDelivery: normalizeDeliveryPin(delivered) });
++  return (
++    <QuestionEngine
++      question={question}
++      generationKey="one-key"
++      familyContext={buildStudentFamilyContext({ assignment, question, storageIndex: 0, studentId: STUDENT, classId: CLASS_ID, record, store: null })}
++      onFamilyDelivery={(delivery) => { delivered = delivery; }}
++      onGrade={() => null}
++      studentProfile={profile}
++      activityRole="classwork"
++      maximumAttempts={3}
++      assignmentId="a-deal"
++      executionScope="student"
++    />
++  );
++}
++createRoot(document.getElementById('root')).render(<Page />);
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871eed9985f8c60028db78f950409fc81ee..4ce4fad2e0933f5fcd5b50bf62cb9f63614614bf 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // Polish walk, row 499: a personalized question's first saved draft no longer turns Submit gray under a finished answer.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/submitStaysReadyJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From eeaa4dbed4f5653e1b7812984360d06c42028567 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 12:44:37 +0000
+Subject: [PATCH 2/2] Ledger: Submit stays on once an answer is finished, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ docs/plans/switch-ledger/src/QuestionEngine.jsx.json | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index eea6d80e99a50149bc13ea9fe0ffca5fd73f3346..fb0c380dbcbc8028142d9d85676be590a6ff0215 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -2,8 +2,11 @@
+ {"key":"0795f0fe0c927f5f","at":"+208,4","box":"b","what":"Classwork notes: +const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')"},
+ {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
+ {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
++{"key":"50294736cfcf938a","at":"+542","box":"a","what":"Submit stays on once an answer is finished, for the owner's yes (notes/submit-stays-ready.md)"},
+ {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
+ {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
+ {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
+-{"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"}
++{"key":"a1ffed3d7d21b39a","at":"+296,17","box":"a","what":"Submit stays on once an answer is finished, for the owner's yes (notes/submit-stays-ready.md)"},
++{"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"},
++{"key":"f6e8275966b6f5d0","at":"+555,5","box":"a","what":"Submit stays on once an answer is finished, for the owner's yes (notes/submit-stays-ready.md)"}
+ ]
+-- 
+2.43.0
+

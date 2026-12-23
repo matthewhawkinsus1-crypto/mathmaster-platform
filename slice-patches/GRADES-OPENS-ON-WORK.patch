@@ -1,0 +1,437 @@
+From 81553241b1ba84b88124abf0bb87f65259bfa207 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 12:33:39 +0000
+Subject: [PATCH 1/2] Grades opens on a lesson the class has begun
+
+Grades opened on the open lesson due soonest even when nobody had begun it. It
+now opens on the first, in the same order, that anyone in the class has begun.
+Polish walk, row 439. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |   5 +
+ .../notes/grades-opens-on-work.md             |  11 ++
+ src/app/teacher/TeacherWorkspace.jsx          |   5 +-
+ src/app/teacher/gradebookTabView.jsx          |   2 +
+ .../teacher/GradebookAssignmentBar.jsx        |  21 +++-
+ src/platform/teacher/assignmentProgress.js    |   5 +
+ src/platform/teacher/gradebookScope.js        |  11 +-
+ .../gradesOpensOnWorkJourneys.mjs             | 105 ++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |   2 +
+ tests/platform/teacherGradebookScope.test.mjs |  14 +++
+ 10 files changed, 173 insertions(+), 8 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/grades-opens-on-work.md
+ create mode 100644 tests/browser/teacherWorkflow/gradesOpensOnWorkJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 6f7a3e7a6cfb10d630bd85b4eed71b5496830a4b..231caa1813a7cf133319de757cd6200f725b77c6 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: Grades opens on a lesson the class has begun
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/gradesOpensOnWorkJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/grades-opens-on-work.md b/docs/plans/switch-ledger/notes/grades-opens-on-work.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..9161ec0babb4fa8abd82cc9023aa6a3a40d36915
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/grades-opens-on-work.md
+@@ -0,0 +1,11 @@
++# Grades opens on a lesson the class has begun (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** with nothing chosen, Grades opened on the open lesson due soonest. When that was a lesson nobody had begun, the teacher saw a whole class of "not started", with the lessons that have grades further down the list (polish walk, row 439).
++
++**What changes, for a teacher who opens Grades with no lesson chosen:** Grades opens on the first lesson, in the same order as before, that anyone in the class has begun: open lessons first, then the one that closed last. The list and its order are the same, and any lesson can be chosen.
++
++**What does not:** no grade, count or average. A lesson the teacher chooses stays chosen. If nobody has begun any lesson, it opens where it did before.
++
++Held by `tests/browser/teacherWorkflow/gradesOpensOnWorkJourneys.mjs` and `tests/platform/teacherGradebookScope.test.mjs`.
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index dd775b26eccba365b8ebf5cf9115c74637a3dd3f..dde4f5926c6f61a10835d7b842b566a9ffaf30ff 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -49,7 +49,7 @@ import { resolveStudentCourseContext, studentsInClass } from '../../../functions
+ import { SUPPORT_EVENT_KIND, SUPPORT_EVENT_STAGE } from '../../platform/teacher/studentSupportSignals.js';
+ import { buildReturnCheckInEvent } from '../../platform/attendance/returnCheckIn.js';
+ import { isRootAdminEmail } from '../../../functions/shared/rolePolicy.mjs';
+-import { classGradeProgress } from '../../platform/teacher/assignmentProgress.js';
++import { classGradeProgress, classHasBegun } from '../../platform/teacher/assignmentProgress.js';
+ // The gradebook's R, Held and LC marks, without the Recovery audit they come from.
+ import { MAIN_CONTENT_ID, SkipToContent } from '../../components/common/pageChrome.jsx';
+ // Pre-Flight's model, the compiler and the rest of the authoring code, on demand.
+@@ -538,6 +538,8 @@ export default function TeacherWorkspace({
+   const gradebookProgress = teacherTab === 'grades' && selectedAssignment
+     ? classGradeProgress({ assignment: selectedAssignment, roster: selectedClassStudents, hasGradeRecords: teacherStudentDataMode === 'full', nameOf: (student) => formatStudentName(student), hasPracticePass: gradebookHasPracticePass })
+     : null;
++  // Which lesson Grades opens on: one the class has begun. Asked only when it opens.
++  const gradebookHasWork = teacherStudentDataMode === 'full' ? (assignment) => classHasBegun({ assignment, roster: selectedClassStudents }) : null;
+   const gradebookFilterIds = gradebookProgress && gradebookProgressFilter !== 'all'
+     ? new Set(({ complete: gradebookProgress.complete, inProgress: gradebookProgress.inProgress, notStarted: gradebookProgress.notStarted, below: gradebookProgress.belowThreshold }[gradebookProgressFilter] || []).map((row) => row.id))
+     : null;
+@@ -1526,6 +1528,7 @@ export default function TeacherWorkspace({
+                 formatTime,
+                 gradebookFilter,
+                 gradebookHasPracticePass,
++                gradebookHasWork,
+                 gradebookProgress,
+                 gradebookProgressFilter,
+                 gradebookRigor,
+diff --git a/src/app/teacher/gradebookTabView.jsx b/src/app/teacher/gradebookTabView.jsx
+index bf0fda6a9a021b540f5d52bdb5e69b30f0c57b9d..34407e5f860f37b2ae2fc14226303a04ea9f8df0 100644
+--- a/src/app/teacher/gradebookTabView.jsx
++++ b/src/app/teacher/gradebookTabView.jsx
+@@ -72,6 +72,7 @@ export function renderGradebookTab(scope) {
+     formatTime,
+     gradebookFilter,
+     gradebookHasPracticePass,
++    gradebookHasWork,
+     gradebookProgress,
+     gradebookProgressFilter,
+     gradebookRigor,
+@@ -135,6 +136,7 @@ export function renderGradebookTab(scope) {
+                 nowValue={now}
+                 disabled={!selectedGradebookPeriod}
+                 autoSelect={!gradebookFilter.student}
++                hasWork={gradebookHasWork}
+                 progress={gradebookProgress}
+                 progressFilter={gradebookProgressFilter}
+                 onProgressFilter={setGradebookProgressFilter}
+diff --git a/src/components/teacher/GradebookAssignmentBar.jsx b/src/components/teacher/GradebookAssignmentBar.jsx
+index 161584596520cad7bfe9eaf82861ff7ecfaa74a8..08039e76ceacc0a2f06d75505f411684d1ea287b 100644
+--- a/src/components/teacher/GradebookAssignmentBar.jsx
++++ b/src/components/teacher/GradebookAssignmentBar.jsx
+@@ -1,4 +1,4 @@
+-import { useEffect, useMemo } from 'react';
++import { useEffect, useMemo, useRef } from 'react';
+ import { formatDateTime } from '../../assignmentLifecycle.js';
+ import { groupAssignmentsByGradingPeriod } from '../../platform/student/gradingPeriods.js';
+ import { orderClassesForGradebook, suggestGradebookAssignmentId } from '../../platform/teacher/gradebookScope.js';
+@@ -17,7 +17,8 @@ import './teacherWorkspace.css';
+  *   - the picker groups assignments by marking period (current first) and
+  *     orders each group by due date, newest first, with the date in the label;
+  *   - when nothing is chosen it opens the most relevant current assignment —
+- *     the open one due soonest, else the one that closed most recently;
++ *     the open one due soonest, else the one that closed most recently, and
++ *     among them the first that anyone has begun;
+  *   - once chosen, the class summary (complete / in progress / not started /
+  *     below 70%) doubles as the table filter, and the assignment's hub, Live
+  *     view and Export are one click away.
+@@ -64,16 +65,28 @@ export default function GradebookAssignmentBar({
+   onOpenLive = null,
+   onOpenExport = null,
+   autoSelect = true,
++  // Whether anyone in the class has begun an assignment; null until the
++  // students' grades have loaded.
++  hasWork = null,
+ }) {
+   const groups = useMemo(() => groupAssignmentsByGradingPeriod(assignments, gradingPeriodSettings || {})
+     .map((group) => ({ ...group, assignments: group.assignments.slice().sort((left, right) => dueTime(right) - dueTime(left)) })), [assignments, gradingPeriodSettings]);
+ 
+   const suggested = useMemo(() => suggestGradebookAssignmentId(assignments, gradingPeriodSettings, nowValue), [assignments, gradingPeriodSettings, nowValue]);
+   const selectedExists = assignments.some((assignment) => assignment.id === selectedAssignmentId);
++  // What was opened before the grades had loaded is looked at once more when
++  // they have, unless the teacher has chosen another since. After that it stays.
++  const openedUnseenRef = useRef(null);
++  const gradesKnown = Boolean(hasWork);
+   useEffect(() => {
+     if (!autoSelect || disabled) return;
+-    if (!selectedExists && suggested) onSelectAssignment?.(suggested);
+-  }, [autoSelect, disabled, selectedExists, suggested]); // eslint-disable-line react-hooks/exhaustive-deps
++    const again = gradesKnown && openedUnseenRef.current !== null && openedUnseenRef.current === selectedAssignmentId;
++    if (gradesKnown) openedUnseenRef.current = null;
++    if ((selectedExists && !again) || !suggested) return;
++    const next = gradesKnown ? suggestGradebookAssignmentId(assignments, gradingPeriodSettings, nowValue, hasWork) : suggested;
++    if (!gradesKnown) openedUnseenRef.current = next;
++    if (next !== selectedAssignmentId) onSelectAssignment?.(next);
++  }, [autoSelect, disabled, selectedExists, suggested, gradesKnown]); // eslint-disable-line react-hooks/exhaustive-deps
+ 
+   const selected = assignments.find((assignment) => assignment.id === selectedAssignmentId) || null;
+   const stats = progress ? [
+diff --git a/src/platform/teacher/assignmentProgress.js b/src/platform/teacher/assignmentProgress.js
+index 6b6a04c0429ac0dba087ec2be90a59f5a09a374e..8ba7211d5749ef3a2f5f1e420767653528829dbb 100644
+--- a/src/platform/teacher/assignmentProgress.js
++++ b/src/platform/teacher/assignmentProgress.js
+@@ -63,6 +63,11 @@ export const studentAssignmentProgress = ({ student, assignment, practicePassRed
+   };
+ };
+ 
++/** Has anyone in this roster begun this assignment? Full grade records only. */
++export const classHasBegun = ({ assignment, roster = [] }) => (
++  roster.some((student) => studentAssignmentProgress({ student, assignment }).state !== PROGRESS_STATE.NOT_STARTED)
++);
++
+ /*
+  * "Below 70%" is about HOW a student is doing, not how far along they are. A
+  * student who has answered one Warm-Up question correctly has a 17% grade only
+diff --git a/src/platform/teacher/gradebookScope.js b/src/platform/teacher/gradebookScope.js
+index 6e12014ddee8c89810b83c8d9d1a6df4cca2bf0d..ac21687d927c500d4de05b1e00e0c62e386c0a64 100644
+--- a/src/platform/teacher/gradebookScope.js
++++ b/src/platform/teacher/gradebookScope.js
+@@ -11,8 +11,13 @@ import { groupAssignmentsByGradingPeriod } from '../student/gradingPeriods.js';
+  * When nothing is chosen, open the most relevant CURRENT assignment: the open
+  * one due soonest, else the one that closed most recently. Earlier marking
+  * periods are only considered when the current one has nothing.
++ *
++ * `hasWork(assignment)` says whether anyone in the class has begun it; null
++ * while the grades are not known. The first in that order with work is opened,
++ * so Grades does not open on thirty "not started" with a finished lesson
++ * further down (polish walk, row 439). With none begun, the first is.
+  */
+-export const suggestGradebookAssignmentId = (assignments = [], gradingPeriodSettings = null, nowValue = Date.now()) => {
++export const suggestGradebookAssignmentId = (assignments = [], gradingPeriodSettings = null, nowValue = Date.now(), hasWork = null) => {
+   const groups = groupAssignmentsByGradingPeriod(assignments, gradingPeriodSettings || {});
+   const current = groups.find((group) => group.period.isCurrent)?.assignments || [];
+   const pool = current.length ? current : assignments;
+@@ -20,10 +25,10 @@ export const suggestGradebookAssignmentId = (assignments = [], gradingPeriodSett
+   const withLifecycle = pool.map((assignment) => ({ assignment, lifecycle: getAssignmentLifecycle(assignment, nowValue) }));
+   const open = withLifecycle.filter((entry) => entry.lifecycle.isOpen)
+     .sort((left, right) => (left.lifecycle.dueAt?.getTime() || Infinity) - (right.lifecycle.dueAt?.getTime() || Infinity));
+-  if (open.length) return open[0].assignment.id;
+   const recent = withLifecycle.filter((entry) => !entry.lifecycle.isScheduled)
+     .sort((left, right) => (right.lifecycle.lateDueAt?.getTime() || 0) - (left.lifecycle.lateDueAt?.getTime() || 0));
+-  return (recent[0] || withLifecycle[0]).assignment.id;
++  const ordered = [...open, ...recent.filter((entry) => !entry.lifecycle.isOpen)];
++  return ((hasWork && ordered.find((entry) => hasWork(entry.assignment))) || ordered[0] || withLifecycle[0]).assignment.id;
+ };
+ 
+ /*
+diff --git a/tests/browser/teacherWorkflow/gradesOpensOnWorkJourneys.mjs b/tests/browser/teacherWorkflow/gradesOpensOnWorkJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..faa3b8d99ef8f50e8a7a7dfdf6f3e9c4d87bb54f
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/gradesOpensOnWorkJourneys.mjs
+@@ -0,0 +1,105 @@
++// GRADES OPENS ON A LESSON THE CLASS HAS BEGUN (polish walk, row 439), in the
++// teacher app (in-memory Firebase, synthetic school).
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/gradesOpensOnWorkJourneys.mjs
++//
++// A lesson due yesterday, late work still taken, that nobody began: Grades
++// opened on it, a class of "not started", with the lessons that have grades
++// further down the list.
++//
++//   opening        Grades opens on a lesson with work, and says so in the bar
++//   class first    the same when the class was chosen on another page, and
++//                  Grades opens before its grades have loaded
++//   the empty one  is still in the list, and can be chosen, and stays chosen
++//   nothing begun  a class with no work at all still opens on a lesson
++//
++// Exits non-zero on any failure. Pictures: SHOTS, or tests/browser/artifacts/gradesOpensOnWork.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const SHOTS = process.env.SHOTS || path.join(path.dirname(fileURLToPath(import.meta.url)), '../artifacts/gradesOpensOnWork');
++mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? ` — ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const HOME = `${ORIGIN}/tests/browser/teacherWorkflow/index.html`;
++
++for (const { name, ...device } of [
++  { name: 'laptop', viewport: { width: 1366, height: 900 } },
++  { name: 'phone', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
++]) {
++  const openGrades = async ({ nobody = false, classFirst = false } = {}) => {
++    const context = await newSchoolContext(browser, device);
++    const page = await context.newPage();
++    page.on('pageerror', (error) => check(false, `${name}: page error`, error.message));
++    await page.goto(`${HOME}?reset=1`, { waitUntil: 'networkidle' });
++    await page.evaluate((noWork) => {
++      const store = window.__mmHarnessStore;
++      const lesson = store.get('assignments/a-today');
++      const day = 86_400_000;
++      const at = (days) => new Date(Date.now() + days * day).toISOString();
++      // Whatever says when the lesson runs is replaced; the rest is the lesson's own.
++      store.set('assignments/a-empty', JSON.parse(JSON.stringify({
++        ...lesson, id: 'a-empty', title: 'Nobody Began This One', dueAt: at(-1), dueDate: at(-1), lateDueAt: at(1.5), lateDueDate: at(1.5),
++      }).replaceAll('a-today', 'a-empty')));
++      if (noWork) store.paths('grades/').filter((where) => where.split('/').length === 2).forEach((where) => store.set(where, { ...store.get(where), gradesByAssignment: {} }));
++    }, nobody);
++    await page.goto(HOME, { waitUntil: 'networkidle' });
++    const go = async (tab) => {
++      const button = page.getByRole('button', { name: new RegExp(`${tab}$`) }).filter({ visible: true });
++      // A phone keeps the sidebar behind its menu button.
++      if (!await button.count()) await page.getByRole('button', { name: /menu|navigation/i }).filter({ visible: true }).first().click();
++      await button.first().click();
++    };
++    // The class chosen on another page: Grades then opens before its grades have loaded.
++    if (classFirst) {
++      await go('Assignments');
++      await page.getByRole('button', { name: /^All classes/ }).filter({ visible: true }).first().click();
++      await page.getByText('Algebra II — Period 3', { exact: true }).filter({ visible: true }).first().click();
++    }
++    await go('Grades');
++    if (!classFirst) await page.locator('[aria-label="Classes"] button', { hasText: 'Algebra II — Period 3' }).first().click();
++    await page.waitForTimeout(3000);
++    return page;
++  };
++  const picker = (page) => page.locator('.tw-gradebook-bar select').first();
++  const chosen = (page) => picker(page).evaluate((select) => select.options[select.selectedIndex].text);
++  const notStarted = async (page) => /(\d+) NOT STARTED/i.exec((await page.getByLabel('Assignment and class summary').innerText()).replace(/\s+/g, ' '))?.[1];
++
++  let page = await openGrades();
++  const opened = await chosen(page);
++  check(!/Nobody Began/.test(opened) && !/Choose an assignment/.test(opened), `${name}: Grades opens on a lesson with work`, opened);
++  check(Number(await notStarted(page)) < 8, `${name}: it is not a class of "not started"`, `${await notStarted(page)} of 8`);
++  await page.screenshot({ path: path.join(SHOTS, `grades-opens-${name}.png`) });
++  await picker(page).selectOption({ label: await picker(page).evaluate((select) => [...select.options].find((option) => /Nobody Began/.test(option.text)).text) });
++  await page.waitForTimeout(2000);
++  check(/Nobody Began/.test(await chosen(page)) && await notStarted(page) === '8', `${name}: the one nobody began can be chosen, and stays`, await chosen(page));
++  await page.context().close();
++
++  page = await openGrades({ classFirst: true });
++  check(!/Nobody Began|Choose an/.test(await chosen(page)) && Number(await notStarted(page)) < 8, `${name}: the same with the class chosen before, before the grades load`, await chosen(page));
++  await page.context().close();
++
++  page = await openGrades({ nobody: true });
++  check(/Nobody Began/.test(await chosen(page)), `${name}: with no work at all, the open one due soonest, as before`, `${await chosen(page)}, ${await notStarted(page)} not started`);
++  await page.context().close();
++}
++
++await browser.close();
++if (failures.length) {
++  console.error(`\n${failures.length} failure(s):\n- ${failures.join('\n- ')}`);
++  process.exit(1);
++}
++console.log('\nWhere Grades opens: all checks pass.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871eed9985f8c60028db78f950409fc81ee..adab0b4a18cb31593ad33ac0acfedf646f614aad 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // Polish walk, row 439: with nothing chosen, Grades opens on the first lesson that anyone in the class has begun.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/gradesOpensOnWorkJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+diff --git a/tests/platform/teacherGradebookScope.test.mjs b/tests/platform/teacherGradebookScope.test.mjs
+index a993458d91e6cfc4c877d8a973f064a2028dcf82..2ea60e511bb66aac1e9acc8636d7d89113884fb5 100644
+--- a/tests/platform/teacherGradebookScope.test.mjs
++++ b/tests/platform/teacherGradebookScope.test.mjs
+@@ -59,6 +59,20 @@ test('the default assignment is the current marking period\'s open one due soone
+   assert.equal(suggestGradebookAssignmentId([closedOld, closedRecent, lastPeriodOpen], settings, WEDNESDAY_10_30), 'closed-recent');
+ });
+ 
++test('with the grades known, the first in that order that anyone has begun is opened (row 439)', () => {
++  const at = (days) => new Date(WEDNESDAY_10_30.getTime() + days * 86_400_000).toISOString();
++  const pastDueNobody = { id: 'past-due-nobody', dueAt: at(-1), lateDueAt: at(2) };
++  const openBegun = { id: 'open-begun', dueAt: at(1), lateDueAt: at(3) };
++  const closedNobody = { id: 'closed-nobody', dueAt: at(-6), lateDueAt: at(-2) };
++  const closedBegun = { id: 'closed-begun', dueAt: at(-10), lateDueAt: at(-8) };
++  const all = [closedBegun, openBegun, closedNobody, pastDueNobody];
++  const pick = (list, begun) => suggestGradebookAssignmentId(list, null, WEDNESDAY_10_30, begun && ((assignment) => begun.includes(assignment.id)));
++  assert.equal(pick(all, null), 'past-due-nobody', 'the grades are not known yet');
++  assert.equal(pick(all, ['open-begun', 'closed-begun']), 'open-begun', 'an open one before a closed one');
++  assert.equal(pick(all, ['closed-begun']), 'closed-begun');
++  assert.equal(pick(all, []), 'past-due-nobody', 'nobody has begun anything: as before');
++});
++
+ test('the Grades tab asks which class when none is chosen, instead of a disabled picker', () => {
+   // The Grades tab is the teacher's screen, its own module since G2.
+   const app = teacherWorkspaceSource();
+-- 
+2.43.0
+
+
+From 5b08c828297a36dc2df216152b1de07244ce93a7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 12:33:40 +0000
+Subject: [PATCH 2/2] Ledger: Grades opens on a lesson the class has begun, box
+ a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../src/app/teacher/TeacherWorkspace.jsx.json              | 3 +++
+ .../src/app/teacher/gradebookTabView.jsx.json              | 4 ++++
+ .../src/components/teacher/GradebookAssignmentBar.jsx.json | 7 +++++++
+ .../src/platform/teacher/assignmentProgress.js.json        | 3 +++
+ .../src/platform/teacher/gradebookScope.js.json            | 6 ++++++
+ 5 files changed, 23 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/GradebookAssignmentBar.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/assignmentProgress.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/gradebookScope.js.json
+
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index 048a92efc23743363f05cf5da295d549210b10be..ffacf7515ea2846aa3ca3e8a6950d9a9d4342d75 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -1,3 +1,6 @@
+ [
++{"key":"359d1cfb0230dbd5","at":"+1531","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
++{"key":"3a691883d6f46644","at":"+541,2","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
++{"key":"b93f15b82b369b22","at":"+52","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
+ {"key":"f06ccff05a104b51","at":"+455","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && assignment.classworkNotes ? { classworkNotes: assignment.classworkNotes } : {}),"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..f00519f0708224e7708c6dbe15159c576141f031
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"561f566e916f805c","at":"+75","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
++{"key":"de0e3723ae43c18d","at":"+139","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/GradebookAssignmentBar.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradebookAssignmentBar.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a7eaaa7e19400c43aa0afcbc0168c70f4136fd93
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/GradebookAssignmentBar.jsx.json
+@@ -0,0 +1,7 @@
++[
++{"key":"0e043fe4817a98a2","at":"+1","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
++{"key":"3e0a4828bdec53ee","at":"+20,2","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
++{"key":"4880ebf79165813b","at":"+77,4","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
++{"key":"4eb40c5b1535392c","at":"+83,7","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
++{"key":"b43ae05f98f63c41","at":"+68,3","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/assignmentProgress.js.json b/docs/plans/switch-ledger/src/platform/teacher/assignmentProgress.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..eddc6ded08f6899166797dd50a00aac2e21246f4
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/assignmentProgress.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"7b587dcdf4aeaa89","at":"+66,5","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/gradebookScope.js.json b/docs/plans/switch-ledger/src/platform/teacher/gradebookScope.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..813a04c09f33d6f05cd94d92f9593aa7ea310530
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/gradebookScope.js.json
+@@ -0,0 +1,6 @@
++[
++{"key":"100b241d8077e642","at":"+14,5","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
++{"key":"29d54d68fc37e330","at":"+20","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
++{"key":"5b71e0baa99ce716","at":"+30,2","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
++{"key":"ab73c59d52bbcc1f","at":"+27,0","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"}
++]
+-- 
+2.43.0
+

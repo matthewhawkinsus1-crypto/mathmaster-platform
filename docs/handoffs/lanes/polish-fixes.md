@@ -46,7 +46,7 @@
 | 89 | REGRESSION-HEADER | Audit eight: take. Waits for the owner's yes |
 | 26 | WEEKLY-PATH-READY | Audit eight: take. Waits for the owner's yes |
 | 349 | PRINT-FROM-DARK-THEME | Audit eight: take. Waits for the owner's yes |
-| New | QUESTION-OPENS-IN-PLACE | With audit eleven: "take" once a full run is clean |
+| New | QUESTION-OPENS-IN-PLACE | Audited, TAKE. Joined to main `5e709c6d28ac` as `QUESTION-OPENS-IN-PLACE-ON-5e709c6d2.patch` for #934 |
 | #925 | FIX-925-CREATE-SCENE | On the pull request's branch |
 | 12, 333, 336, 350 | | Dropped: other lanes have them |
 | List 1, 4 | TEKS & Mastery's course | Dropped: the teacher data lane has it |
@@ -54,7 +54,7 @@
 | List 1, 28 | The red box on a practice lesson | Dropped: the assignments lane has it |
 | List 1, 14 | "6x + 0 = 1x + 15" | Not built: the content fixes lane fixed it in the questions. 19 leftovers sent to them |
 | List 1, 10 | INTEGRITY-BOX-AFTER-WORK | With audit eight. The owner said yes to the move (Q240) |
-| 398 | UPGRADE-SAYS-IT-ONCE, UPGRADE-NAMES-THE-QUESTION | Batches five and six: full run going |
+| 398 | UPGRADE-SAYS-IT-ONCE, UPGRADE-NAMES-THE-QUESTION | Batches five and six: audited, TAKE; full run and walks clean |
 | 399 | NOTICES-ABOVE-THE-BUTTONS | Batch five: audited, TAKE; waits for the owner |
 | 115 | PUBLISHED-COMES-FIRST | Batch five: audited, TAKE; waits for the owner |
 | 338 | MATRIX-TOO-FEW | Batch five: audited, TAKE; waits for the owner |
@@ -91,15 +91,14 @@
 | 434 | CONVERSATION-NAMES-THE-STUDENT | Batch eleven: audited, TAKE; full run and walks clean |
 | 309 | STATUS-UNDER-ITS-HEADING | Batch eleven: audited, TAKE; full run and walks clean |
 | 310 | PREVIEW-SECTION-NAMED | Batch eleven: audited, TAKE; full run and walks clean |
-| 400 | QUESTION-ARROWS-IN-SECTION | Batch twelve: audited, TAKE; full run going |
-| N67 | PACING-PREVIEW-IN-WORDS | Batch twelve: audited, TAKE; full run going |
-| 202 | FAILURE-NOTICES-TITLED-ONCE | Batch twelve, second cut: audited, TAKE; full run going |
-| 249 | GRADES-TABLE-FITS | Batch twelve: audited, TAKE; full run going |
-| 453 | COMBINE-SAME-NUMBER | Batch twelve: audited, TAKE; full run going |
-| 431 | REPAIR-ANSWER-BESIDE-BUTTON | Batch twelve: audited, TAKE; full run going |
+| 400 | QUESTION-ARROWS-IN-SECTION | Batch twelve: audited, TAKE; full run and walks clean |
+| N67 | PACING-PREVIEW-IN-WORDS | Batch twelve: audited, TAKE; full run and walks clean |
+| 202 | FAILURE-NOTICES-TITLED-ONCE | Batch twelve, second cut: audited, TAKE; full run and walks clean |
+| 249 | GRADES-TABLE-FITS | Batch twelve: audited, TAKE; full run and walks clean |
+| 453 | COMBINE-SAME-NUMBER | Batch twelve: audited, TAKE; full run and walks clean |
+| 431 | REPAIR-ANSWER-BESIDE-BUTTON | Batch twelve: audited, TAKE; full run and walks clean |
 | 469, N78 | | Left: the accessibility review lane has patches |
 | 460, 462 | | Left: other lanes have patches on those files |
-| 439 | | Given by the lead, after 499. It chooses which lesson opens |
 | 451, 452 | | Left: they need words from the owner |
 | 248 | | Left: hiding a 100% leaves an empty list with a sentence that would be wrong |
 | 277 | | Left: it needs a sentence from the owner |
@@ -107,8 +106,13 @@
 | 442 | | Left: one of the landing patches and another lane change that file |
 | 157 | | Left: five lanes have patches on that file |
 | 415 | ONE-NEXT-BUTTON | Batch thirteen: with audit nine |
-| 498 | PATH-WRONG-CHOICE-NO-TICK | Batch thirteen: with audit nine |
-| 477, 493, 499 | | Next, in the lead's order |
+| 498 | PATH-WRONG-CHOICE-NO-TICK | Batch thirteen: with audit nine. Later idea, needs the owner's yes: mark the right choice too once the question is closed; that would send the right choice to the browser after close |
+| 477 | HOME-LEVEL-ONLY-WHEN-KNOWN | Batch thirteen: with audit eight |
+| 493 | none | Withdrawn: the goal setting lane has it (WEEKLY-PATH-TEACHER-SEES-THE-GIVEN-WEEK) |
+| 499 | SUBMIT-STAYS-READY | Batch thirteen: with audits eleven and ten |
+| 439 | GRADES-OPENS-ON-WORK | Batch thirteen: with audit nine |
+| 442, 482, 462, 157 | none yet | Next, each its own patch |
+| 378 | none yet | Next: wording proposed for the owner, nothing visible built without a yes |
 | 371 | | For the owner, below |
 
 ### Landing order in the gradebook

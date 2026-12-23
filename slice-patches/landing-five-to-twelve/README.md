@@ -2,6 +2,8 @@
 
 One file for each batch, cut on main `c9734b4b6bbe`, to be ready when the owner says yes. **The owner has not said yes to these.** Nothing here lands before that.
 
+Main has since moved to `5e709c6d28ac` (#940), which touches none of these files.
+
 **How to land:** in the order below, with `git am`. Each file is one commit and stands on the one before it. They hold the same 41 audited patches, second cuts included; the audits took each patch alone, not these joined files.
 
 | Order | File | sha256 | Tree after it |
@@ -52,9 +54,9 @@ Main itself: sign-in 431,451 / 136,838, student home 2,159,022 / 702,519, teache
 | Switch ledger | Exit 0 after each of the eight files |
 | Lint | Clean |
 | The patches' own browser checks | 41 of 41 pass |
-| Platform tests | Running |
+| Platform tests | 22,275 tests: 22,273 pass, 0 fail, 2 skipped |
 | Teacher screens, accessibility | Exit 0 and exit 0 |
-| Large text (teacher and student screens), forced colors | Running |
+| Large text (teacher and student screens), forced colors | All three exit 0 |
 
 ## What was joined by hand
 
