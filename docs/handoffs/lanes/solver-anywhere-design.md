@@ -198,7 +198,7 @@ Patches in `slice-patches/restack-d542afea/`. **Only cut 4 is re-cut;** the othe
 6. **What to assert:** the button in Classwork and Practice; none on a DOL, a test or with the setting off; board, Close and Submit reachable above the phone's two bottom bars; the large-text student 910005; both views. Wait a moment after a scripted scroll before a picture.
 7. **The owner must look as a student.** A teacher's preview never draws the new view, and it hands the question no course, which our resolver refuses.
 
-## CLAIM (fix A cut, fix B not): "the variable is isolated" while it is not (main `870b3d78159b`, 23 Dec 2026)
+## Fixes A (cut) and B (held for the owner): "the variable is isolated" while it is not (main `870b3d78159b`, 23 Dec 2026)
 
 The lead's order of 23 Dec 00:36 UTC. Polish walk row 354 and audit two's row are this fault.
 
@@ -212,7 +212,9 @@ The lead's order of 23 Dec 00:36 UTC. Polish walk row 354 and audit two's row ar
 - **A. The words only,** marking unchanged: `src/StepByStepAlgebraCore.jsx`, the message after a move (shown and withheld), with a small text-only "stands alone" check beside `equationIsSolved`. For example: "Solved: the left side simplifies to w. Combine the like terms to see w alone." It says what is left without telling a student that accepted work is wrong.
 - **B. The rule itself,** the integrator's: `expressionIsVariable` reads the side as written (brackets aside). Then 3w − 2w = −9 − 16 is not finished and Submit waits; w = −9 − 16 stays finished, as the engine's own note wants (x = 21 − 6 is solved). It changes marks, and needs a decision on work already stored.
 
-**Fix A is cut** (the lead's yes, 23 Dec 00:46 UTC): `slice-patches/solved-board-words/`, sha256 `f6b79031b3126e20662d7458dfdcb3cc02d727721d0552d138373849db5a2915`. It waits for the owner's yes on the words and the integrator's word on the file. Tests 4 of 4 over the 13 questions and both Solver Race kinds; 13 of 13 mutants caught; first load 0 / 0 / 0 by content; pressed in a browser at 1366 and 390 with verdicts shown and withheld, each board marked right as before. Full platform suite: **running**.
+**Fix A is cut** (the lead's yes, 23 Dec 00:46 UTC): `slice-patches/solved-board-words/`, sha256 `f6b79031b3126e20662d7458dfdcb3cc02d727721d0552d138373849db5a2915`. It waits for the owner's yes on the words and the integrator's word on the file. Tests 4 of 4 over the 13 questions and both Solver Race kinds; 13 of 13 mutants caught; first load 0 / 0 / 0 by content; pressed in a browser at 1366 and 390 with verdicts shown and withheld, each board marked right as before. Full platform suite on it (main `870b3d78`): **exit 0**, 22,113 tests, 22,111 pass, 0 fail, 2 skipped.
+
+**Fix B is cut and HELD; it changes marks** (the integrator's word, 23 Dec 01:10 UTC): `slice-patches/wip/held-for-the-owner-letter-alone/`, sha256 `d160260a994c0d8d5282fb63a2a0546c2dea10d8d662bb2aaff74727c2157c8b`, on main `5f52032a`. The question for the owner: should 3w − 2w = −25 count as solved? Its README has the counts, what happens to stored work, and why it should land when no class is working. Platform and emulator suites on it are queued behind the twelve's.
 
 **The nine cuts:** none touches either function. 5B does not rely on it: its result line shows only when the letter stands alone as written.
 
