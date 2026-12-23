@@ -45,6 +45,7 @@ Ran here: `demoSchoolPracticeTests.test.mjs`, 6 of 6. The full suite, `tests/too
 - **Not counted, and run again:** the preview's driver, because it also fails a page that scrolls sideways. Again in CI's font, on all eighteen: exit 0.
 - **Kept, "drawn in Inter":** `demoEveryScreen.mjs` reads only words. It was run again all the same: exit 0.
 - **The ruling settled, 14:36 UTC:** the repository's font file draws what CI draws; mine is that file, in my own sealed runner and not the shared rig's newest copy, so the browser was not asked which fonts it drew. I changed, held or blocked nothing because of a layout red in Inter.
+- **The second font fault** (the lanes lead, 14:58 UTC: with a symlinked `node_modules` the harness's dev server refuses the math fonts). My trees do use a symlink, but no browser run here used that dev server: all were on the preview's built pages. Asked of the built page itself, on a question with a formula: `KaTeX_Main` and `KaTeX_Math` came as real font files (200, `font/woff2`) and were loaded, none failed. **No result here waits.** MathLive's fonts were not asked for on that page, so they are not proven; the only layout check I run, the preview driver's "scrolls sideways", is the one that could touch them.
 - **Nothing went red.** Every earlier picture on this page is in Inter. The two linked above are in CI's font.
 
 ## 23 December 2026, 13:40 UTC: base change. `main` is at `0d0883f236ff`
