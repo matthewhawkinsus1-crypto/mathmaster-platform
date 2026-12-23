@@ -29,6 +29,7 @@ Next, in scratch until the integrator has checked the design: the frame and the 
 - **06:15, audit, version 3 (`85280679dab8`):** CONFIRMED, with four things the patches must show.
 - **06:18, audit, the writer (`723433dfe721`), first read:** leaning TAKE WITH CHANGES. All its points are in PAPER-1.
 - **06:58, audit, `PAPER-1-WRITER.patch` (`d1921eaa`):** TAKE WITH CHANGES, one fault. Mended in R2.
+- **07:07, audit, `PAPER-1-WRITER.R2.patch` (`64dd7fcb`, tree `4fff3dbd169b`):** TAKE, subject to its own full suite, still running. It agrees the checker's 13 lines are false. For the page reader's patch it asks for three things now only in scratch: the whole-file fallback, a repeatable check that page breaks match today's, and a character no font has inside a table.
 
 ## Polish notes
 

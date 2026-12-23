@@ -2,7 +2,7 @@
 
 | Patch | State | Cut on | Tree after | sha256 |
 | --- | --- | --- | --- | --- |
-| `PAPER-1-WRITER.R2.patch` | **To the audit. Its full suite is running.** Changes nothing a person sees. | `main` `2e9ff54b9927` | `4fff3dbd169b77f0647a3af66d489c1a4a303e8f` | `64dd7fcb978956751cab3c3c9b134b1cc41052fb36dd8e8f6afb74cb366775eb` |
+| `PAPER-1-WRITER.R2.patch` | **Audit: TAKE, subject to the full suite, which is running.** Changes nothing a person sees. | `main` `2e9ff54b9927` | `4fff3dbd169b77f0647a3af66d489c1a4a303e8f` | `64dd7fcb978956751cab3c3c9b134b1cc41052fb36dd8e8f6afb74cb366775eb` |
 | `PAPER-1-WRITER.patch` | **WITHDRAWN, do not use.** Audit: TAKE WITH CHANGES. Chrome's reader could not read words drawn as a picture. | `main` `2e9ff54b9927` | `841d2a327cc6bedcad5bcac0002dacb77e92ecee` | `d1921eaaa4466c5d0e161b9232e7d65404c7b1458db09a390529c1a28fc093c3` |
 
 ## PAPER-1: the PDF writer and its fonts, called by nothing
