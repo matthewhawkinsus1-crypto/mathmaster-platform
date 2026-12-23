@@ -2,7 +2,43 @@
 
 23 December 2026 (UTC). All 57 lessons in `teacher-import-jsons/`, three exports each, one made-up student. `main` is `e9327740ce0d`. "Stack" is that commit with the worksheet lane's patches 1 to 10 as they stood at `76ef0d97` (tree `057eba053ea3`). **Patches 5 to 11 are being cut again, so the stack's numbers will move.**
 
-## Today's PDFs
+## Correction
+
+**The first version of this page was measured without the site's stylesheet,** which the audit caught. It gave 761, 868 and 573 pages on `main`. The numbers below have the stylesheet, as in the app, and `main`'s page counts match the audit's own.
+
+## Today's PDFs, with the site's stylesheet
+
+| | Made | Pages: total, middle, most | Size: middle | Size: largest | Text |
+| --- | --- | --- | --- | --- | --- |
+| `main`, student sheet | 55 of 57 | 751, 12, 33 | 2.29 MB | 5.89 MB | None |
+| `main`, teacher copy | 53 of 57 | 902, 16, 39 | 3.19 MB | 7.62 MB | None |
+| `main`, answer key | 55 of 57 | 627, 10, 26 | 2.90 MB | 6.21 MB | None |
+| Stack, student sheet | 57 of 57 | 1,201, 18, 51 | 3.80 MB | 9.65 MB | None |
+| Stack, teacher copy | 57 of 57 | 1,739, 26, 71 | 5.26 MB | 14.48 MB | None |
+| Stack, answer key | 57 of 57 | 939, 15, 42 | 3.32 MB | 9.41 MB | None |
+
+"None" for the text was checked file by file without the stylesheet; the way the file is made is the same.
+
+## The second trial: a private frame, its own fonts, real text
+
+All 171 sheets of the stack were made, and no page fell back to an image.
+
+| | Pages | Size: middle | Size: largest |
+| --- | --- | --- | --- |
+| Student sheet | 1,204 | 0.15 MB | 0.29 MB |
+| Teacher copy | 1,739 | 0.21 MB | 0.44 MB |
+| Answer key | 940 | 0.13 MB | 0.33 MB |
+
+- **Pages against today's way:** the same on 167 of 171; one more on 4: `T1_L1_Solving_Linear_Equations` key, its honors student sheet, `District_DOL2_Absolute_Value_and_3x3_Systems_Review` student sheet and `L2_Operations_with_Radical_Expressions` student sheet.
+- **Theme, text size, window width:** nine sheets, byte for byte the same file each time. **Density** 1.25, 1.5, 2 and 3: the same breaks on 8 of 9.
+- **First PDF after a page opens,** fonts slowed by 0.9 seconds each: 57 of 57 student sheets byte for byte the same as later ones.
+- **One formula font withheld:** two sheets made; I looked at the first page of one.
+- **Names in Chinese, Arabic, Vietnamese and Cyrillic, and ∛ beside a formula:** one sheet made; its first page looked right and its text could be extracted. **A character inside a table was not tried.**
+- **Time with the processor slowed four times,** one run each: `main`, 39-page teacher copy, 158 seconds; stack, 48 pages, 336 seconds (without the stylesheet); second trial, the same lesson, 52 pages, 6.6 seconds; its longest, 70 pages, 8.2 seconds.
+
+## The first measurements, without the stylesheet
+
+These compare the three ways with each other on the same pages. Do not read them as what a teacher gets.
 
 | | Made | Pages: total, median, most | Size: median | Size: largest | Characters that can be extracted |
 | --- | --- | --- | --- | --- | --- |
@@ -47,4 +83,4 @@ A throw-away trial, never applied to the product, made all 171 sheets of the sta
 
 ## How it was done
 
-Inside the shared sealed rig (`41504acce` or later; `start.sh` ended "proved"). The page opened was a scratch page holding only the product's own worksheet renderer, not the app, so **the button in the app was not pressed.** To save time, the measuring page took the other pages out of the document while each was photographed; for the first lesson's three exports the files were byte for byte the same as without that. Only Chromium was used. No printer, iPad, Chromebook or screen reader was tried. The scripts and the trial stay out of the repository.
+Inside the shared sealed rig (`41504acce` or later; `start.sh` ended "proved"). The page opened was a scratch page holding only the product's own worksheet renderer and, from the second round on, the site's stylesheets, not the app, so **the button in the app was not pressed.** To save time, the measuring page took the other pages out of the document while each was photographed; for the first lesson's three exports the files were byte for byte the same as without that. Only Chromium was used. No printer, iPad, Chromebook or screen reader was tried. The scripts and the trial stay out of the repository.

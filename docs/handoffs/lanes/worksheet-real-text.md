@@ -2,20 +2,24 @@
 
 Branch `claude/lane-worksheet-real-text`, from `main` at `e9327740ce0d`. Newest first.
 
-## 23 December 2026 (UTC): measured, and a design to check. Nothing is built.
+## 23 December 2026 (UTC): version 3 of the design
 
-- **Today:** none of the worksheet PDFs holds any text, each page is an image at 192 dots per inch, and a median student sheet is 2.41 MB. `worksheet-real-text/measurements.md`
-- **Design:** draw the text and lines into the PDF from the laid-out page; same button, same download. `docs/plans/2026-12-23-worksheet-real-text.md`
-- **Waiting for:** the lead's and the audit's check of the design, and the worksheet lane's new top tree. It is cutting patches 5 to 11 again and asked this lane not to cut on `057eba053ea3`.
+- **Corrected:** the first measurements left out the site's stylesheet. Measured again; `main`'s page counts now match the audit's.
+- **Changed:** the sheet is laid out in a private frame, so theme, text size and window no longer move or recolour it. A page that cannot be read becomes today's image. The image way stays.
+- **For the owner:** the title and headings change font. Picture in the design.
+- **Known short:** screen density still moves one question on one of nine sheets; 4 of 171 sheets are a page longer.
+
+Design: `docs/plans/2026-12-23-worksheet-real-text.md`. Measurements: `worksheet-real-text/measurements.md`.
 
 ## Ready
 
-No patch yet.
+No patch yet. By the lead's ruling the red tests and the PDF writer may start, called by nothing.
 
 ## Verdicts received
 
-- **05:29 UTC, lanes lead:** way B accepted in principle, subject to the audit and then the integrator. It asked for font licences, what a screen reader gets, characters no font has, graphs, answers, the six failing exports, and the largest file. All are in version 2 of the design.
-- **Audit:** not yet.
+- **05:29, lanes lead:** way B accepted in principle.
+- **05:37, audit, version 1 (`f16ab5f176f8`):** CONFIRMED WITH GAPS, seven gaps. All ruled into the design by the lead.
+- **05:42, audit, version 2 (`bc42c6f84d9a`):** CONFIRMED WITH GAPS. The lead: red tests and the unwired writer may start; nothing is wired or offered until version 3 is checked.
 
 ## Polish notes
 
