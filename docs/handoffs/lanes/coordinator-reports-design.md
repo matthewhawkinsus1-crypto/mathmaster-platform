@@ -32,6 +32,14 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 | The rig's own server on 5188 (`contrastReview.mjs`, `studentShellLargeText.mjs`, my measures of the line) | Its config allows linked folders, for this reason. Not asked directly | Stand |
 | My two new checks, each with a server of its own on a linked folder | Would probably be refused. Not asked | Stand: neither page draws a formula (searched the files they are drawn from) |
 
+### The base changed again, 15:20 UTC
+
+> MAIN MOVED at 15:09 UTC. [...] it begins dc8f618d28a3 [...]. (1) every patch of yours: does it still apply on the new main, same sha256, and what tree; ledger on parent and on the whole stack. (2) A browser list under a quarter done moves to the new main; a list further on finishes where it is and then runs again, on the new main, only the jobs that load a built file that differs. (3) If a patch of yours touches one of the files above [...], tell me at once [...]. Mains with finished green CI: c9734b4b6bbe and 480698680928. [...] the rig at 0464cf0ad refuses to start a driver when the math font is not served [...]. TWO JOBS AT MOST AND ONE RIG AT A TIME on a machine [...].
+
+- **All five apply unchanged on `dc8f618d28a3`; no hash changes, and `main` changed no file of mine.** Trees there: `EV-1` `0372be3a97de`; with `EV-1-VITE` `99f161b2dcba`; `EV-1` with `EV-1C` `b3a16e5ce221`; `CR-1` `c525a7ac535b`; with `CR-1-VITE` `64c6dbe8f752`; all five `b3f7e8245606cc9907fe0f0cdca8651df981a7d6`. Ledger and `switchLedger.test.mjs`: exit 0 for each and for all five.
+- **The suites on `0d0883f236ff` finish there,** for audit three's word on `CR-1`.
+- **The browser list had no job finished, so it moves to `dc8f618d28a3`,** on the rig at `0464cf0ad`. Queued before it there: `tests/tools`, plain checks, rules, the build comparison and the full suite.
+
 ### Audit three takes back the word on CR-1, 15:02 UTC
 
 > By the lanes lead's order I give no verdict word on CR-1 cfb4a9a6fe2a until your full suite on this cut is in, so please do not count my "CONFIRMED" of 14:57. Nothing I ran is against it: 72 of 72 pass, and each of your five fixes taken out alone turns the check red. Send me the full suite, tests/tools, plain-check and browser totals on this cut and I will close it.
