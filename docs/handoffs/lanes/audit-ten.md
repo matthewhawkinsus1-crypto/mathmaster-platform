@@ -1048,7 +1048,7 @@ Nothing loads it yet, so nothing a teacher or student sees changes.
 
 ## STEP-CREDIT-FOR-PROGRESS (`e6dede758ba4…`, tree `573e6279ef52`): TAKE WITH CHANGES
 
-The rule is the right one, and the server and both boards use the same code. Its note says that usual work keeps its step credit and that every honest path it found still finishes at 90%. I played 77 solves of my own, one step at a time, before and after. 23 lose credit on the way, and some of them end lower:
+The rule is the right one, and the server and both boards use the same code. Its note says that usual work keeps its step credit and that every honest path it found still finishes at 90%. I played 76 solves of my own, one step at a time, before and after. 23 lose credit on the way, and some of them end lower:
 
 | Correct work | Step credit at the end, before | After |
 |---|---|---|
