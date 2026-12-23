@@ -684,6 +684,8 @@ No file the nine change was touched by any merge since `c9734b4b6bbe`, and none 
 
 **On `c31cb695c453`, all PASS:** `teacher-case-review`, `teacher-drafts`, `district-id`, `honors-ccmr`, `app-urls`, `student-grade-journeys`, `student-teaching`. `pass3-student-journeys` finishes there, and is the last.
 
+**And to `7ce89961f5ce` (#951), 19:13 UTC.** The ten apply unchanged, tree `7cb7797249bb`; `ledger:switches` 0 on that main and on the stack; the unit files they change and the ones #951 changed, 302 pass; no file in common. The two other waiting sign-in patches apply too. The list stays on `716113f5d045` to its end; then the jobs a build comparison names run again on the newest main, with the platform and emulator suites once on the top tree. **`pass3-student-journeys` PASS on `c31cb695c453`**, so all eight jobs run there pass. On `716113f5d045` so far: `student-runtime` PASS (19:18 UTC).
+
 ### Which browser results stand after the font correction
 
 - **Again in CI's fonts, on `474dd9eef5ed`, same exit codes:** `studentGradesRaise.mjs` with `grades-caught-up`: new check on the patched app 0; main's check on the patched app 1, at the one sentence, laptop and phone, and nowhere else; main's check on main 0; new check on main 1.
