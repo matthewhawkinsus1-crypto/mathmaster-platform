@@ -43,4 +43,4 @@ That would leave about **1,000 bytes**.
 - The pull requests were measured one at a time and added up, not built together.
 - #926 and #928 conflict with main in source, so they were measured against the older main they were cut from.
 - The other open pull requests either change no browser code (#952, #953, #938) or are older than 12 December and were not measured.
-- Patches that wait on other lanes' branches and have no pull request yet are not here. The first-load slices that make room (`FL-1`) are not either.
+- Patches that wait on other lanes' branches and have no pull request yet are not here. Accessibility groups 2 and 3 are among them. The slice that made room (`FL-1`, #937) is already on main, so the 3,941 counts it.
