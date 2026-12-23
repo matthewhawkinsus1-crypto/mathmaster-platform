@@ -2,6 +2,14 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 14:59 UTC: the math fonts load in my browser jobs; no further result waits
+
+By the lanes lead's ruling of 14:58. My worktrees do reach `node_modules` through a symlink, but `ci.mjs` resolves it and mounts the real folder inside each job's own copy of the tree, so the servers there see a folder. Checked on the running jobs, not only read: one request for `mathlive/fonts/KaTeX_Main-Regular.woff2` to each server, inside its sealed network. The teacher-workflow harness (port 5188) and the plain server (5199) both answered 200, `font/woff2`, 26,272 bytes. I asked for the file; I did not ask the page which font a formula is drawn in. The mount is the same for every job of this runner.
+
+- **Browser jobs:** none waits for this reason.
+- **My older pictures and measurements** came from other servers over a symlink, most with the folder check turned off, and I have not proved the math fonts there. They are not counted already, because of the text font. They will be taken again on a tree with a real copy of `node_modules` and both kinds of font checked in the page.
+- **In CI's fonts so far:** 6 of 79 finished, all pass.
+
 ## 2026-12-23, 14:37 UTC: the font ruling settled; one line of cut 3 rests on a red seen in Inter
 
 **Correction to the entry below:** Inter is not always the easier font. Most student and teacher screens ask for "Segoe UI", which CI draws in Liberation Sans, narrower than Inter; `system-ui` text is wider on CI. So a red in Inter may be false too.
