@@ -15,11 +15,11 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | SOLVELITERAL-KEEPS-ITS-KEY `c191d80d85c5…` | **TAKE**. Its count tool is with audit four |
 | PRECALCULUS-E-EXACT-ANSWERS `be561ffd8fba…` | **TAKE WITH CHANGES**, switch off: two ways a wrong answer is marked right |
 | PLANE-SPACE-2 to 7, cut again (`48956ac12a21…`, `2b40f5313213…`, `5a6ddfab4c1d…`, `c1be1b5c512b…`, `cbbc5ef232f6…`, `4ea6183fb1ee…`) | **TAKE** for the marking, switch off, each once its full run is clean. **Patch 2 is final**: the lane reports 22,117 tests, 0 fail, 2 skipped (their run, not mine). The owed change is made: the off build is main's, file for file. The screens are audit eight's |
-| ADDITIVE-INVERSE-QUESTION `fbce7ccd2416…`, on main `870b3d781` | **TAKE**, once the lane's full run is clean |
+| ADDITIVE-INVERSE-QUESTION `fbce7ccd2416…`, on main `870b3d781` | **TAKE**, final: the lane reports a clean full run (22,112 tests, 0 fail) |
 | ANSWER-CHECK `97d5c7d44137…` | **TAKE**: nothing loads it. Four things owed before any screen shows its "checked" |
 | CARDS-CORRECTIONS `e8d9de5d46ad…` | **TAKE**, switch off. One action to add to its list of faults before the switch goes on |
-| CONTENT-FIXES-3-WORDING, recut `e6867112f622…`, and 5-TAGS, recut `1adaa33aafc0…` | **TAKE** for the keys, once the lane's full run is clean. **My TAKE on the earlier cut of 3-WORDING was wrong:** it broke a key. Do not use `fcf3825ec402…` |
-| CONTENT-FIXES-2-EXAM `55da3012f078…` and CONTENT-FIXES-3-TO-5-EXAM, recut `cb8cab550dcc…` | **TAKE** for the keys, once the lane's full run on the new base is clean |
+| CONTENT-FIXES-3-WORDING, recut `e6867112f622…`, and 5-TAGS, recut `9f0936baad55…` | **TAKE** for the keys, once the lane's full run is clean. **My TAKE on the earlier cut of 3-WORDING was wrong:** it broke a key. Do not use `fcf3825ec402…` |
+| CONTENT-FIXES-2-EXAM `55da3012f078…` and CONTENT-FIXES-3-TO-5-EXAM, recut `d12a05502937…` | **TAKE** for the keys, once the lane's full run on the new base is clean |
 | IMPORT-KEEPS-EVERY-NUMBER `f56dbc08b00d…`, on main `3c11bfcef` | **TAKE**. Not covered, and already on main: a line's slope or intercept typed as a fraction is lost at import |
 | GEOMETRY-B-PROOF-BUILDER `0db07ae4ef65…`, on GEOMETRY-A2 | **TAKE**, switch off. One thing owed before the switch goes on: a blank row makes the message name the wrong line |
 | CONTENT-FIXES-2-COURSE `70b131577ec0…`, answer keys | **TAKE**. Its note lists one change that is not in the patch |
@@ -216,6 +216,19 @@ The rest of this section is the first cut, `8164a218e821…`.
 - INSTRUCTION-ALARMS: a new action, a new name for one, a new question field, a new tool and a new section role each turn it red, 5 of 5.
 - TEST-NETWORK-GUARD: 2 planted faults, 1 red. The green one lets a connection that names both a socket file and a port through; raised, not owed.
 
+## CONTENT-FIXES-5-TAGS and 3-TO-5-EXAM, cut again (`9f0936baad55…`, tree `4cf852f9c`; `d12a05502937…`, tree `c10508885`): TAKE for the keys, once the lane's full run is clean
+
+Applied on 3-WORDING, 4 and, for the exam patch, 2-EXAM. Compared with the cuts I had taken:
+
+- **5-TAGS:** only one test file is new. A wrong key planted in `linear-reflection-write`, which stayed green last time, is now red.
+- **3-TO-5-EXAM:** 13 questions differ in the bank, and no key does. The lane counts 14; the other one, 7.11C, was already right in the bank and is now right in the script that writes it.
+- **The three it asked about are right.** Proportional: the keyed "No" is the only true option. Thirding the radius: multiplying the radius by three is false, and the two volumes in the keyed option are right. Quartic: in 200 draws, multiplied out, only the keyed option is a complete factorization, and no two options are equal.
+- **The mended sum question:** 300 draws, the key and the constant right in each.
+- **Planted faults:** 4 of 4 red: a lost bracket, two options that read the same, an option equal to the key, and the inverse key above.
+- **Gates here:** both ledgers 0, lint 0, the 1,475 tests that touch these banks pass. **Not run:** the full suite, the build.
+- **2-EXAM and 3-TO-5-EXAM must land together:** 2-EXAM alone still holds two questions with two right answers.
+- **Raised, on main and unchanged here:** `mm_asvab_mk_A_2D_constant_taken_upside_down`. For (6, 18) and `y = (6/18)x`, the wrong option "the two letters should be swapped" gives `x = (6/18)y`, which is `y = 3x`, the right rule. A student could defend it. It starts "The constant is right", which is what makes it wrong, but it is the same kind of option the lane replaced elsewhere.
+
 ## CONTENT-FIXES-3-WORDING, 5-TAGS and 3-TO-5-EXAM, recut (`e6867112f622…`, `1adaa33aafc0…`, `cb8cab550dcc…`): TAKE for the keys
 
 **A correction first.** I passed the cut of 3-WORDING before this one and wrote "no key is wrong". One was, and audit eight found it, not me. In `mm_A2_2B_v2_restricted-quadratic-inverse` the key read `sqrtx` whenever k was 0, so the right inverse was marked wrong. Main has that key right, so the patch would have broken a working question. I missed it twice over: I read only the keys of the answer boxes, and this one belongs to a graph tool; and I sent each key back to its own marker, which a garbled key passes.
@@ -258,7 +271,7 @@ One source file, used only when a lesson is imported. No switch.
 - **Gates here:** each ledger 0 with that patch checked out, lint 0, 154 of 154. **Not run by me:** the full suite; the lane's is clean on the last tree.
 - **Work in progress:** a question a student already has open keeps the key it was served with.
 
-## ADDITIVE-INVERSE-QUESTION (sha256 `fbce7ccd2416…`, on main `870b3d781`, tree `dc2dc0b78`): TAKE once the full run is clean
+## ADDITIVE-INVERSE-QUESTION (sha256 `fbce7ccd2416…`, on main `870b3d781`, tree `dc2dc0b78`): TAKE
 
 Grade 6 students are asked today for the multiplicative inverse property of a number, and none of the three choices shows it. The patch asks for the additive one, which the key and the solution were always about.
 
