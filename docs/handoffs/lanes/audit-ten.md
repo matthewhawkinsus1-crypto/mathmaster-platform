@@ -12,6 +12,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | REPLACEMENT-ASKS-THE-SECTION `a42f90dc88c7…`, on CLIENT-VERDICT | **TAKE**. The server's rule and the screen's agree on every question in the repository |
 | DOL-QUIZ-SERVER-MARKED-ONLY, third cut `89825882fde4…` | **TAKE, FINAL.** My full run is clean. Do not land `dd587c6469b7…`: it fails three Pre-Flight test files. Owner's yes, teachers see it |
 | AUDIT-SERVER-MARKED-ONLY, recut `6220acbbe6da…`, on top of it | **TAKE, FINAL**, with that cut of DOL-QUIZ |
+| TEST-SERVER-MARKED-ONLY `22054d05dbfb…`, on DOL-QUIZ and AUDIT | **TAKE**, once a full run is clean |
+| SECURE-TEST-ON-HOLD `05e5d8b63fcb…`, on main `e9327740c` | **TAKE WITH CHANGES**: a teacher can still give the held questions by adding a student to a Test whose time has passed. Better than main as it stands |
 | SERVER-DECIDES-EVERY-MARK, second cut `c46d2edcebda…`, on CLIENT-VERDICT | **TAKE, FINAL.** The lane's full run on this tree is clean: 22,166 tests, 0 fail. Nothing owed |
 | GREYED-SUBMIT-IS-REACHABLE `6547ac985199…`, on BLANK-SUBMIT | **TAKE**; the lane's full run is clean |
 | TEST-REGRADE-BLANK-FIXTURE `9a6d1d3f32b6…` | **TAKE**, and land it with BLANK-SUBMIT: without it five emulator tests fail |
@@ -930,3 +932,20 @@ Asked: does a student copy show an answer, and is every answer on a key right? I
 - **Smaller:** a dilation by 1/3 prints "a factor of 0.333333333", and its rule "(0.333333333x, 0.333333333y)". Both are marked right, but a teacher would write 1/3.
 - **Switches off:** 0 of 783 built files differ from GEOMETRY-A6. Ledger 0 from main and from A6, lint 0, its 9 tests pass.
 - **Not run by me:** the full suite, the PDF in a browser.
+
+## SECURE-TEST-ON-HOLD (`05e5d8b63fcb…`, on main `e9327740c`, tree `3bc7b42b99e0`): TAKE WITH CHANGES
+
+It refuses, and never opens anything. Every opening its note lists is refused on the emulator.
+
+- **One way is left.** `updateTestCycleAudience` does not ask about the hold. On the emulator I added a student who had never been given the Test, to sit with a class whose Test time had passed. The student opened the assignment, was given a Retest of all 13 held questions, started it, and got the first question. The note says a student who missed the Test still gets the Retest; this student missed nothing. **Owed:** the same check there, and a test.
+- **Two to decide, not owed.** While a Test is open, its closing time can be moved 40 days on: accepted. And bringing an archived Test back does not ask about the hold (read in the code, not run).
+- **Which questions are held:** 45 of 45 as stored, under their own id with a word changed, under a new id, and with one old version left among new ones. 0 of 3,337 other questions in the seed files. None of the 45 with every number new. In the four older versions of one file kept in git, 30 to 32 of 32 questions are held, so a bank that has one is on hold too.
+- **Freed too easily, to know:** with one number changed in the words and the same answers, 38 of 45 are free. So is a copy under a new id with a word changed. Whoever writes the new versions must change them properly; this will not catch it.
+- **The three changed tests are fair.** Two now give the Test as it was given before the hold, and test what they did; one expects the hold as the only error.
+
+## TEST-SERVER-MARKED-ONLY (`22054d05dbfb…`, on DOL-QUIZ and AUDIT): TAKE, once a full run is clean
+
+- One more section under the same rule. A question called secure is refused in a Test section only.
+- On main `e9327740c`, AUDIT needs `git apply --3way`: one ledger record moved. The trees are then the lane's, `cbcbc0ce5b32`, and `4a35f2382eea` with the hold.
+
+**Both together:** 2,868 of 2,868 related tests, 163 of 163 on the emulator, ledger 0, lint 0. 13 of my 14 faults red; the other drops the rule for a question the teacher left out, which other code already skips. The hold alone changes no built file. **Not run:** the full suite, and the build of the second.
