@@ -4,6 +4,76 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### GRADES-CAUGHT-UP `370ca615…74b4`, read again for its edited check, 2026-12-23: now TAKE WITH CHANGE, once the owner says yes
+
+**My plain TAKE below does not stand.** The app's part of it does: nothing under `src/` needs to change. The change is to two test files.
+
+- sha256 `370ca61537410a90c89f49e0406ad3999e1bf41a65b122d86b822eac8c9074b4`, tree `cae79d599c546e48633b364ea40bf9c1aa14d34e`, the same bytes as before.
+- **Did I see the edit when I passed it?** Yes. The lane pointed it out, I read it, and I wrote under the first cut that the two edited tests are not looser. **For this one that was wrong.** I had not broken the edited check by itself, the recut's verdict did not name the edit, and I did not say that main's own copy of the check fails on the patched app.
+
+**The edit, named.** `tests/browser/studentGradesRaise.mjs`, which CI runs (`student-runtime-browser-gates.yml:607`): one line, for a sample student with open lessons and an empty list. Main wants "all caught up". The patch wants "nothing to make up right now" and refuses "all caught up".
+
+| The check | The app | Exit code |
+| --- | --- | --- |
+| main's own copy | patched | 1, on that sentence only, laptop and phone |
+| the patch's copy | patched | 0 |
+| the patch's copy | main | 1, on that sentence only, laptop and phone |
+
+**Broken on purpose**, against the lead's three conditions:
+
+| Fault put in the app | The edited check | With the change below | The patch's platform tests |
+| --- | --- | --- | --- |
+| the old sentence always | red | red | red |
+| the new sentence always, so nobody is ever "all caught up" | **passes** | red | red |
+| "You still have open work in Assignments." dropped | **passes** | red | red |
+| the sentence names Grades, not Assignments | **passes** | red | red |
+
+So the edited check meets one of the three conditions: it is red if the old sentence comes back. It does not hold the new sentence exactly, and nothing in it holds "all caught up" any more, which main's copy did. The patch as a whole does hold all three, in `tests/platform/gradesCaughtUp.test.mjs`, so no fault gets past the patch today. But the check that was edited is weaker than it was.
+
+**The exact change.** I ran it: exit 0 on the patched app at both sizes, and red on all four faults.
+
+```diff
+diff --git a/tests/browser/studentGradesRaise.mjs b/tests/browser/studentGradesRaise.mjs
+index 36d2cdcc0..5871b2217 100644
+--- a/tests/browser/studentGradesRaise.mjs
++++ b/tests/browser/studentGradesRaise.mjs
+@@ -226,9 +226,16 @@ for (const viewport of VIEWPORTS) {
+   await page.evaluate(() => window.__mmGradesScene('gradesNothingToRaise'));
+   await page.waitForTimeout(200);
+   const empty = await page.evaluate(() => document.getElementById('ways-to-raise-heading')?.closest('section')?.innerText || '');
+-  if (!/nothing to make up right now/i.test(empty) || /all caught up/i.test(empty)) fail('gradesNothingToRaise', `empty list reads "${empty}"`);
++  if (!empty.endsWith('Nothing to make up right now. You still have open work in Assignments.') || /all caught up/i.test(empty)) fail('gradesNothingToRaise', `empty list reads "${empty}"`);
+   await layout('gradesNothingToRaise');
+ 
++  /* SCENE: nothing to raise and nothing open — the student is caught up. */
++  await page.evaluate(() => window.__mmGradesScene('gradesNothingOpen'));
++  await page.waitForTimeout(200);
++  const caughtUp = await page.evaluate(() => document.getElementById('ways-to-raise-heading')?.closest('section')?.innerText || '');
++  if (!caughtUp.endsWith("You're all caught up \u2014 nothing to make up right now.") || /open work/i.test(caughtUp)) fail('gradesNothingOpen', `empty list reads "${caughtUp}"`);
++  await layout('gradesNothingOpen');
++
+   /* SCENE: not wired — no section at all. */
+   await page.evaluate(() => window.__mmGradesScene('gradesNotWired'));
+   await page.waitForTimeout(200);
+diff --git a/tests/browser/studentGradesRaiseMain.jsx b/tests/browser/studentGradesRaiseMain.jsx
+index 61e9296a8..342a43879 100644
+--- a/tests/browser/studentGradesRaiseMain.jsx
++++ b/tests/browser/studentGradesRaiseMain.jsx
+@@ -59,6 +59,7 @@ const screen = (props) => (
+ const SCENES = {
+   grades: () => screen({ waysToRaise, whatChangedPanel: whatChanged }),
+   gradesNothingToRaise: () => screen({ waysToRaise: [] }),
++  gradesNothingOpen: () => screen({ waysToRaise: [], todayByAssignment: Object.fromEntries(gradeCenter.entries.map((entry) => [entry.assignmentId, { finished: true }])) }),
+   gradesNotWired: () => screen({}),
+ };
+```
+
+The recut has a new hash, and I need to read it. Its page should name the edit and both exit codes.
+
+**It also clashes with GRADES-BOXES-APART** (`74da28d6…3134`, batch 3), which I passed. Both change the same lines of `StudentGradeCenter.jsx` and both add the same ledger file, so whichever lands second must be cut again. Nothing is wrong with either.
+
+**Not run this time:** the lane reports the rest on this tree: lint, build, budget, build:firebase and `journeys.mjs` exit 0, and four shards with 22,165 passes and 2 skipped. The question for the owner is unchanged, below.
+
 ### ASSIGNMENT-SHEET-BESIDE-WORK-VIEW (secure Test squeeze lane), read 2026-12-23: read right, checks owed. TAKE, once the owner says yes and the lane's full suite and CI's checks are in
 
 - sha256 read: `865cb9ee33998454b7b5ef1d3719f57a80ed9686403a6f2e295c0bee52b16122`. Tree after: `ce08054a60353e0b3f994f12ebbaea2908f07a33`, as stated. Ledger 0, lint 0. One file under `src/`, the same one as the other two. The lane measured 0 first-load bytes with all three on; I measured 0 for the first and the second and did not build the third for it.
@@ -263,7 +333,7 @@ I built this and walked it. At 390 by 844 light and dark, 768 by 1024 and 820 by
 
 **The question to put to the owner:** on a laptop or a large screen, may a student's pages fill the window from edge to edge, with no blank strip down each side? What is on the page stays in the middle at about today's width. On a very wide screen the My Math Path title and buttons move out to the two edges.
 
-### GRADES-CAUGHT-UP (teacher first hour lane), recut, read 2026-12-23: TAKE, once the owner says yes
+### CHANGED TO TAKE WITH CHANGE, SEE THE TOP OF THE PAGE: GRADES-CAUGHT-UP (teacher first hour lane), recut, read 2026-12-23: TAKE, once the owner says yes
 
 - sha256 read: `370ca61537410a90c89f49e0406ad3999e1bf41a65b122d86b822eac8c9074b4`. Tree on main `2e9ff54b9`: `cae79d599c546e48633b364ea40bf9c1aa14d34e`, as stated. It replaces `8065012a…e480`, whose verdict is further down.
 - First load by content 0 on all three. Ledger 0, lint 0.
@@ -317,7 +387,7 @@ The questions for the owner are the ones listed under batch 2 below, unchanged. 
 
 **What the lane asked**
 
-- *Are the two edited tests looser?* No. The browser check asks for the new words and refuses the old ones, where it only asked for the old ones. The other still pins the whole line that draws the list, with the new property in it.
+- *Are the two edited tests looser?* No. (**Wrong for the browser check, see the top of the page.**) The browser check asks for the new words and refuses the old ones, where it only asked for the old ones. The other still pins the whole line that draws the list, with the new property in it.
 - *Open work when nothing can be done, or the reverse?* For a Test waiting on the teacher, yes, as above. For ordinary lessons I found none by reading: work that is finished, excused, closed by the teacher, settled by a teacher's grade or waiting for a section to open is left out.
 - *Only a Recovery left:* the dashboard counts that as work the student can do, so the sentence is true if it is ever shown. I read this and did not run it.
 
