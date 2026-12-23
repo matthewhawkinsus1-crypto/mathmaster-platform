@@ -25,14 +25,18 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 | `4-PREFLIGHT-SETTING` | `0000df754f3a221230388614e2b4cd7c11525f35` | exit 0 | same file as restack-44403d0d | `9991bc218d521638e473d8e8996f0473d7536bc0e631af8725fc1ea30318a008` |
 | `1B-V5-QUESTIONS` | `631a47bf80f6d9623f9d06edb27f52eee287595e` | exit 0 | same file as restack-44403d0d | `4aaea46212584a8ae9e35c7243964120323a7d82f18c4504a3cbf40f622c39c6` |
 | `5A-THE-16-QUESTIONS` | `6b45c291b885ee30c5db93d50b54a9a5df99b0ac` | exit 0 | same file as restack-44403d0d | `c9730ea632623b2cc211c5fe65bde3be4ff20f28e49b96926e2b1ce0a21bf167` |
-| `5B-PANEL` | `d3f609645f7f62acb08ddcecaed070867969055a` | exit 0 | same file as restack-44403d0d | `9299ae39dcb73ab4802cbe3378bb7f74c0807145a91ac81fadc1daf94ebffd6a` |
-| `5C-BUTTON` | `83815d9a29c9bdda498ee33d1dd4a2ededaa8268` | exit 0 | same file as restack-44403d0d | `53b2e6b323a29739316cd98b92b298b2091964486218774a42e29ed8bab2131e` |
-| `5D-STUDENT-LESSON` | `c543ce52f7396d581d2b870ddd9f8ccbd0c3e977` | exit 0 | same file as restack-44403d0d | `78cde004d7cf43212dd051a7255a1dc0fb53ff64a4c9120b307b9a24a6f8b144` |
-| `5E-PREVIEW` | `c3c36d57f979f0b4bd5ed5f757722054d0a1c335` | exit 0 | same file as restack-44403d0d | `7d828217c2c10e92a6cbfc62aae1f2ca0ecef412ebd88ffc6b20c696e411cb5b` |
-| `5F-PANEL-AFTER-THE-WALK` | `e7396cf5bccdc47ed84c312ab4eed970f019f780` | exit 0 | NEW | `a479e78c05488a07ac07a1b74b0ae169a6b80d83a7ad150c9ba198a0fcc7e3ed` |
-| `ALTERNATIVE (against main)` | `fd1b0ca2f2d70dab8cfb2bcd22720e81c21fd5b2` | exit 0 | NEW | `42b99a0fe74f6b9386a0d62d709c8a6871a3001362840aeb85ae0cb0c37b8c4b` |
+| `5B-PANEL` | `b4cc6100ad9145d874093313b37ef5db4cb8b6a3` | exit 0 | NEW (two test lines) | `aef2911184404f432fed3950bdc4628e2363025a77867780e93927816e6938ba` |
+| `5C-BUTTON` | `09041faadbeecc1ab60222029483cde04d610b80` | exit 0 | same file as restack-44403d0d | `53b2e6b323a29739316cd98b92b298b2091964486218774a42e29ed8bab2131e` |
+| `5D-STUDENT-LESSON` | `694539840d705eea1bba2dab74d49737152fd9fc` | exit 0 | same file as restack-44403d0d | `78cde004d7cf43212dd051a7255a1dc0fb53ff64a4c9120b307b9a24a6f8b144` |
+| `5E-PREVIEW` | `16c13a5f087416ff6d2ddfd785663856b28dd8b6` | exit 0 | same file as restack-44403d0d | `7d828217c2c10e92a6cbfc62aae1f2ca0ecef412ebd88ffc6b20c696e411cb5b` |
+| `5F-PANEL-AFTER-THE-WALK` | `503a1bc4401779c40b28d536989d14ab02576f23` | exit 0 | NEW | `a479e78c05488a07ac07a1b74b0ae169a6b80d83a7ad150c9ba198a0fcc7e3ed` |
+| `ALTERNATIVE (against main)` | `e8ffbfff03faf4246c78cdd8855b744a512fb55f` | exit 0 | NEW | `42b99a0fe74f6b9386a0d62d709c8a6871a3001362840aeb85ae0cb0c37b8c4b` |
 
-**To audit three:** 5F; the difference in 3A (ledger rows only); the alternative records patch. Long suites on all thirteen (tree `e7396cf5bccd`, on main `2e9ff54b`), 06:07 to 07:17 UTC, 23 December: lint, manifest, build, budget and first load exit 0; platform exit 0 (22,300 tests, 22,298 pass, 0 fail, 2 skipped); rules exit 0 (453); boundaries exit 0 (104); isolation exit 0 (5); finish exit 0 (707). Not run on this main: the letter-alone pair, and the ALTERNATIVE records patch on top.
+**CI's browser jobs on the thirteen (the lead's rule of 07:46 UTC):** all 85, as the workflow files write them, two at a time, in the sealed rig, on tree `e7396cf5bccd`. Product code is the same on the new tree. Main's side is CI run `51261092933`, green. At 09:45 UTC: 15 done, 14 exit 0; one red, `secureExamNavigation.mjs`, the known local result (the browser refuses a resize), the same two failures on main alone here. Queue: `$S/ci/queue.py`, results `$S/ci/progress.tsv`. After it: the letter-alone pair on main, on the checks that open Step Algebra.
+
+**5B cut again, 09:45 UTC,** after audit three: two test lines stricter (`EDITED-CHECKS.md` in the folder lists every check the cuts edit).
+
+**To audit three:** 5B's two lines; 5F; the difference in 3A (ledger rows only); the alternative records patch. Long suites on all thirteen (tree `e7396cf5bccd`, on main `2e9ff54b`), 06:07 to 07:17 UTC, 23 December: lint, manifest, build, budget and first load exit 0; platform exit 0 (22,300 tests, 22,298 pass, 0 fail, 2 skipped); rules exit 0 (453); boundaries exit 0 (104); isolation exit 0 (5); finish exit 0 (707). Not run on this main: the letter-alone pair, and the ALTERNATIVE records patch on top.
 
 **For cut 4's note, a proposal, not cut** (the lead's order): a teacher can tick the setting on a lesson where no question will show the button, and View as Student never shows it. The smallest true sentence, for the owner to word: "Only some solving questions show the button, and View as Student does not show it."
 

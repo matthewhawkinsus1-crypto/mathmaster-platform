@@ -15,7 +15,10 @@ The alternative patch changes five ledger records and nothing else. Use it only 
 **What is new against `restack-44403d0d/`:**
 - **3A is cut again.** Main's replacement fix started a ledger record for `functions/shared/submissionIngestion.mjs`, which 3A also starts. Both sides' rows are kept; no line of 3A's code or tests differs.
 - **5F is new,** by the lanes lead's order of 23 December, 05:44 UTC. For audit three.
-- The other eleven files are the same bytes.
+- **5B is cut again** (23 December, 09:45 UTC, after audit three): two of its test lines are stricter, its product code is byte for byte the same. The trees from 5B on are new; every other file here is unchanged and still applies.
+- The other ten files are the same bytes.
+
+**Every existing check these cuts edit is listed in `EDITED-CHECKS.md`**, with what its previous copy does on the changed code.
 
 **A CLASH TO EXPECT:** the integrator's fix that opens a question on its work changes one line of `src/app/student/assignmentWorkspaceView.jsx` beside 5D's one line there. Keep both. Whichever lands second is cut again.
 
@@ -30,7 +33,7 @@ Files: `SolverSupportPanel.jsx`, `useSolverSupport.jsx`, their test, the browser
 
 **One line of my own test is replaced, not dropped.** It banned the word `questionRecord` in the panel. The board needs that prop to go on from kept work, so the test now holds that the only thing ever handed is the panel's own equation, never the student's record.
 
-Checks: `solverSupportButton.test.mjs` 12 of 12; the browser check exit 0 in the sealed rig, phone and laptop; 9 planted faults, 9 red (one was green until a check was added for it: opening kept work again must not mark the next attempt). Long suites on all thirteen (tree `e7396cf5bccd`, on main `2e9ff54b`), 06:07 to 07:17 UTC, 23 December: lint, manifest, build, budget and first load exit 0; platform exit 0 (22,300 tests, 22,298 pass, 0 fail, 2 skipped); rules exit 0 (453); boundaries exit 0 (104); isolation exit 0 (5); finish exit 0 (707). Not run on this main: the letter-alone pair, and the ALTERNATIVE records patch on top.
+Checks: `solverSupportButton.test.mjs` 12 of 12; the browser check exit 0 in the sealed rig, phone and laptop; 9 planted faults, 9 red (one was green until a check was added for it: opening kept work again must not mark the next attempt). Long suites on all thirteen (tree `e7396cf5bccd`, before 5B's two test lines changed; the tree is now `503a1bc44017`, and the 18 nearest test files pass there, 287 of 287, lint 0, on main `2e9ff54b`), 06:07 to 07:17 UTC, 23 December: lint, manifest, build, budget and first load exit 0; platform exit 0 (22,300 tests, 22,298 pass, 0 fail, 2 skipped); rules exit 0 (453); boundaries exit 0 (104); isolation exit 0 (5); finish exit 0 (707). Not run on this main: the letter-alone pair, and the ALTERNATIVE records patch on top.
 
 ## For the owner's preview branch (`claude/preview-new-student-view`, tried at `adf44521d739`)
 

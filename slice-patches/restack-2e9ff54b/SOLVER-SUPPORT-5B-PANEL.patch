@@ -1,4 +1,4 @@
-From d388006a1e21d87d363eb92531a47e5004496d56 Mon Sep 17 00:00:00 2001
+From 0c29a774ea410a2d1da798a979d24e1d8940a97a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:09:05 +0000
 Subject: [PATCH] Solver as a support, slice 5b: the student's button, its
@@ -865,7 +865,7 @@ index 0000000000000000000000000000000000000000..d3daafa2707e5d83d30bd54a1f42db81
 +  assert.match(read('functions/shared/solverSupportRecord.mjs'), /isMathematicallyIndependent: false/);
 +});
 diff --git a/tests/platform/solverSupportPolicy.test.mjs b/tests/platform/solverSupportPolicy.test.mjs
-index b8d4d267fbaee9c0f7018e776d835d7f6ff792a2..a9215e138e6d69bc6b5ca9aad554e3c86671005c 100644
+index b8d4d267fbaee9c0f7018e776d835d7f6ff792a2..9d395af38e91702d0a310611389288f526bd2240 100644
 --- a/tests/platform/solverSupportPolicy.test.mjs
 +++ b/tests/platform/solverSupportPolicy.test.mjs
 @@ -244,19 +244,19 @@ test('roles are read as the platform reads them (normalizeActivityRole: trimmed,
@@ -881,7 +881,7 @@ index b8d4d267fbaee9c0f7018e776d835d7f6ff792a2..a9215e138e6d69bc6b5ca9aad554e3c8
        const path = join(dir, name);
        if (statSync(path).isDirectory()) walk(path);
 -      else if (/\.(m?js|jsx)$/.test(name) && !/solverSupportPolicy(?:Modules)?\.js$/.test(name) && readFileSync(path, 'utf8').includes('solverSupportPolicy')) importers.push(path);
-+      else if (/\.(m?js|jsx)$/.test(name) && !/solverSupportPolicy(?:Modules)?\.js$/.test(name) && /['"][^'"]*\/solverSupportPolicy(?:Modules)?\.js['"]/.test(readFileSync(path, 'utf8'))) importers.push(path);
++      else if (/\.(m?js|jsx)$/.test(name) && !/solverSupportPolicy(?:Modules)?\.js$/.test(name) && /['"`][^'"`]*\/solverSupportPolicy(?:Modules)?(?:\.js)?['"`]/.test(readFileSync(path, 'utf8'))) importers.push(path);
      }
    };
    walk(new URL('src', ROOT).pathname);
@@ -892,7 +892,7 @@ index b8d4d267fbaee9c0f7018e776d835d7f6ff792a2..a9215e138e6d69bc6b5ca9aad554e3c8
  
  test('the rules import nothing (an import here would grow the first load), and the mode they name is the platform\'s practice mode', () => {
 diff --git a/tests/platform/solverSupportSetupCheck.test.mjs b/tests/platform/solverSupportSetupCheck.test.mjs
-index 330490c3caf15962b43eb545a9bbe9f6e362c588..18c43c881b8ca53660c1eadf4f084692e79c52c1 100644
+index 330490c3caf15962b43eb545a9bbe9f6e362c588..324441f3153703a452f9970be43c3ea7be5b477a 100644
 --- a/tests/platform/solverSupportSetupCheck.test.mjs
 +++ b/tests/platform/solverSupportSetupCheck.test.mjs
 @@ -194,11 +194,11 @@ test('function notation is f, g or h only: every other letter before a lone lett
@@ -923,7 +923,7 @@ index 330490c3caf15962b43eb545a9bbe9f6e362c588..18c43c881b8ca53660c1eadf4f084692
        const path = join(dir, name);
        if (statSync(path).isDirectory()) walk(path);
 -      else if (/\.(m?js|jsx)$/.test(name) && !/setupCheck(?:Modules)?\.js$/.test(name) && readFileSync(path, 'utf8').includes('solverSupport/setupCheck')) importers.push(path);
-+      else if (/\.(m?js|jsx)$/.test(name) && !/setupCheck(?:Modules)?\.js$/.test(name) && /['"][^'"]*\/setupCheck(?:Modules)?\.js['"]/.test(readFileSync(path, 'utf8'))) importers.push(path);
++      else if (/\.(m?js|jsx)$/.test(name) && !/setupCheck(?:Modules)?\.js$/.test(name) && /['"`][^'"`]*\/setupCheck(?:Modules)?(?:\.js)?['"`]/.test(readFileSync(path, 'utf8'))) importers.push(path);
      }
    };
    walk(new URL('src', ROOT).pathname);
