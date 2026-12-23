@@ -76,6 +76,8 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
@@ -237,7 +239,8 @@ const nameOf = (studentId) => {
   return `${FIRST[index % FIRST.length]} ${LAST[(index + studentId.length) % LAST.length]}`;
 };
 for (const entry of Object.values(CLASSES)) {
-  await db.collection('classes').doc(entry.classId).set({ teacherOfRecord: TEACHER, status: 'active', course: entry.course, period: entry.period, name: entry.name });
+  // Stamped as the backfill stamps every class: a student's district is read from their class.
+  await db.collection('classes').doc(entry.classId).set({ teacherOfRecord: TEACHER, status: 'active', course: entry.course, period: entry.period, name: entry.name, [DISTRICT_FIELD]: resolveDistrictProfile().id });
 }
 for (const key of Object.keys(CLASSES)) {
   const batch = db.batch();
