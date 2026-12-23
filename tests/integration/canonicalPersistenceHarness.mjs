@@ -81,7 +81,7 @@ assert.equal(
 /* --- identities and ids --------------------------------------------------- */
 
 export const PREFIX = 'canonpersist';
-export const TEACHER_EMAIL = 'canon.teacher@desotoisd.org';
+export const TEACHER_EMAIL = 'canon.teacher@example.com';
 export const CLASS_ID = `${PREFIX}-class-a`;
 export const OTHER_CLASS_ID = `${PREFIX}-class-b`;
 export const ASSIGNMENT_ID = `${PREFIX}-assignment`;

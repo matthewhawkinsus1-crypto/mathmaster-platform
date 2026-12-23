@@ -32,7 +32,7 @@ const { accountId } = await import(path.join(repo, 'functions/shared/classPoints
 
 const TEACHER = 'cr-teacher@example.com';
 const OTHER_TEACHER = 'cr-other-teacher@example.com';
-const ROOT_ADMIN = 'matthew.hawkins@desotoisd.org';
+const { ROOT_ADMIN_EMAIL: ROOT_ADMIN } = require(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs'));
 const CLASS_ID = 'cr-class';
 const OTHER_CLASS = 'cr-other-class';
 // A Wednesday afternoon in Texas.

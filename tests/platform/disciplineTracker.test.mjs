@@ -396,8 +396,8 @@ test('the principal report says which violations are not on the district form ye
 });
 
 test('the Outlook link opens a filled-in message for the teacher to review and send', () => {
-  const url = outlookComposeUrl({ to: 'principal@desotoisd.org', subject: 'Repeat violations', body: 'Line one\nLine two' });
-  assert.equal(url, 'https://outlook.office.com/mail/deeplink/compose?to=principal%40desotoisd.org&subject=Repeat%20violations&body=Line%20one%0ALine%20two');
+  const url = outlookComposeUrl({ to: 'principal@example.com', subject: 'Repeat violations', body: 'Line one\nLine two' });
+  assert.equal(url, 'https://outlook.office.com/mail/deeplink/compose?to=principal%40example.com&subject=Repeat%20violations&body=Line%20one%0ALine%20two');
 });
 
 test('a tap undone the way the backend marks it (voidedAtMs) is gone everywhere', () => {

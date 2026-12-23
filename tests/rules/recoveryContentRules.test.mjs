@@ -4,6 +4,7 @@ import {
 } from '@firebase/rules-unit-testing';
 import { readFile } from 'node:fs/promises';
 import { doc, setDoc, updateDoc } from 'firebase/firestore';
+import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
 
 // Recovery V2's `recoveryContent` on an assignment, through the real Security
 // Rules in the Firestore emulator (`npm run test:rules`).
@@ -24,7 +25,7 @@ import { doc, setDoc, updateDoc } from 'firebase/firestore';
 // parallel against one emulator.
 
 const PROJECT = 'mathmaster-recovery-content-rules';
-const ROOT_ADMIN = 'matthew.hawkins@desotoisd.org';
+const ROOT_ADMIN = ROOT_ADMIN_EMAIL;
 const TEACHER = 'rc.teacher@example.org';
 const STUDENT = 'RC_STUDENT';
 

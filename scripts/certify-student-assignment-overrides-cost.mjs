@@ -115,7 +115,7 @@ const measure = async (label, run) => {
 /* --- a realistic class and lesson (scripts/lib/studentControlsCostFixtures.mjs) */
 
 const NOW = Date.now();
-const TEACHER = 'cost.teacher@desotoisd.org';
+const TEACHER = 'cost.teacher@example.com';
 const lesson = (id, classId, { closed }) => costLesson(id, classId, { closed, now: NOW });
 
 const rootRequest = (data) => ({

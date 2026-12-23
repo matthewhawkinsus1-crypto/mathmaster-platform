@@ -578,7 +578,7 @@ test('the index-dependent functions are gated on the index, and the gate stops r
 const resolution = (overrides = {}) => ({
   acknowledgedWorked: 5,
   acknowledgedCanonicalAttempted: 3,
-  resolvedByEmail: 'teacher@desotoisd.org',
+  resolvedByEmail: 'teacher@example.com',
   revokedAt: null,
   ...overrides,
 });

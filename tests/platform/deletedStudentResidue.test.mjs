@@ -49,7 +49,7 @@ const live = {
 };
 
 test('the presence archive writes a session summary for a student on the roster', async () => {
-  const db = new FakeFirestore({ grades: { 'S-77': { classId: 'class-a', assignedTeacherEmail: 'teacher.a@desotoisd.org' } } });
+  const db = new FakeFirestore({ grades: { 'S-77': { classId: 'class-a', assignedTeacherEmail: 'teacher.a@example.com' } } });
   assert.equal(await archiveWith(db)({ live, studentId: 'S-77', observedAt: 61_000 }), true);
   assert.equal(db.writes.filter((write) => write.collection === SUMMARIES).length, 1);
 });
@@ -87,7 +87,7 @@ test('permanent deletion erases the student\'s unfinished work, delivery trail, 
 });
 
 test('…and none for a student whose roster row is marked for deletion: the archive the deletion triggers writes nothing', async () => {
-  const db = new FakeFirestore({ grades: { 'S-77': { classId: 'class-a', assignedTeacherEmail: 'teacher.a@desotoisd.org', permanentDeletionStartedAt: 1_000 } } });
+  const db = new FakeFirestore({ grades: { 'S-77': { classId: 'class-a', assignedTeacherEmail: 'teacher.a@example.com', permanentDeletionStartedAt: 1_000 } } });
   assert.equal(await archiveWith(db)({ live, studentId: 'S-77', observedAt: 61_000 }), false);
   assert.equal(db.writes.filter((write) => write.collection === SUMMARIES).length, 0);
 });

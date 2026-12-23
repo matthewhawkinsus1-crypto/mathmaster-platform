@@ -39,8 +39,8 @@ import {
 } from '../../functions/shared/gradeDocumentAuthority.mjs';
 
 const PROJECT = 'mathmaster-grade-authority-rules';
-const TEACHER_A = 'teacher.a@desotoisd.org';
-const TEACHER_B = 'teacher.b@desotoisd.org';
+const TEACHER_A = 'teacher.a@example.com';
+const TEACHER_B = 'teacher.b@example.com';
 const A = 'A1';
 const DOL_DATE = '2026-10-02';
 
@@ -52,7 +52,7 @@ const studentNew = () => env.authenticatedContext('uid-snew', { role: 'student',
 const teacherA = () => env.authenticatedContext('uid-ta', { role: 'teacher', email: TEACHER_A }).firestore();
 const teacherB = () => env.authenticatedContext('uid-tb', { role: 'teacher', email: TEACHER_B }).firestore();
 const rootAdmin = () => env.authenticatedContext('uid-root', {
-  role: 'teacher', admin: true, rootAdmin: true, email: 'root.admin@desotoisd.org',
+  role: 'teacher', admin: true, rootAdmin: true, email: 'root.admin@example.com',
 }).firestore();
 
 /*

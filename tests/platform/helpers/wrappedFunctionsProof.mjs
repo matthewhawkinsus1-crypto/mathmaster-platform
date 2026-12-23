@@ -31,15 +31,15 @@ const { ROOT_ADMIN_EMAIL } = require('../../../functions/shared/rolePolicyIdenti
 
 export const CURRENT = resolveDistrictProfile().id;
 export const UNKNOWN = 'no-such-district';
-export const TEACHER = 'teacher@desotoisd.org';
-export const OTHER_TEACHER = 'other@desotoisd.org';
+export const TEACHER = 'teacher@example.com';
+export const OTHER_TEACHER = 'other@example.com';
 
 const account = (role, email, extra = {}) => ({ uid: `${role}-${email}`, token: { role, email, email_verified: true, ...extra } });
 /** The nine callers every callable is run for, in this order. */
 export const CALLERS = Object.freeze({
   'no sign-in': null,
-  student: account('student', 'student@desotoisd.org'),
-  'student, unknown district': account('student', 'student@desotoisd.org', { [DISTRICT_FIELD]: UNKNOWN }),
+  student: account('student', 'student@example.com'),
+  'student, unknown district': account('student', 'student@example.com', { [DISTRICT_FIELD]: UNKNOWN }),
   teacher: account('teacher', TEACHER),
   'teacher, unknown district': account('teacher', TEACHER, { [DISTRICT_FIELD]: UNKNOWN }),
   'teacher, this district': account('teacher', TEACHER, { [DISTRICT_FIELD]: CURRENT }),
@@ -48,7 +48,7 @@ export const CALLERS = Object.freeze({
   'root administrator, unknown district': account('teacher', ROOT_ADMIN_EMAIL, { admin: true, rootAdmin: true, [DISTRICT_FIELD]: UNKNOWN }),
 });
 /** A student's sign-in as the app issues it (the student's id in the token), for a module's own extra callers. */
-export const studentAccount = (studentId, extra = {}) => ({ uid: `student:${studentId}`, token: { role: 'student', studentId, email: `${studentId}@students.desotoisd.org`, email_verified: true, ...extra } });
+export const studentAccount = (studentId, extra = {}) => ({ uid: `student:${studentId}`, token: { role: 'student', studentId, email: `${studentId}@students.example.com`, email_verified: true, ...extra } });
 
 /** The uid a caller signs in with (a seed that names the teacher's uid uses it). */
 export const uidOf = (caller) => CALLERS[caller].uid;

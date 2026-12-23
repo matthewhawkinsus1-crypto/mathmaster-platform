@@ -32,7 +32,7 @@ const require = createRequire(import.meta.url);
 const classroomModulePath = require.resolve(path.join(repo, 'functions/lib/classroom.js'));
 const realClassroom = require(classroomModulePath);
 const exchanges = [];
-let accountEmail = async () => 'teacher.google@desotoisd.org';
+let accountEmail = async () => 'teacher.google@example.com';
 require.cache[classroomModulePath].exports = {
   ...realClassroom,
   buildAuthUrl: (state) => `https://accounts.example.test/auth?state=${state}`,
@@ -48,7 +48,7 @@ const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
 const db = admin.firestore();
 
 const teacherRequest = (uid) => ({
-  auth: { uid, token: { role: 'teacher', email: `${uid}@desotoisd.org`, email_verified: true } },
+  auth: { uid, token: { role: 'teacher', email: `${uid}@example.com`, email_verified: true } },
   data: {},
   rawRequest: { headers: {} },
 });
@@ -84,12 +84,12 @@ test('a state is used once, however many callbacks carry it at the same moment',
 });
 
 test('the connected Google account is stored with the connection', async () => {
-  accountEmail = async () => 'teacher.google@desotoisd.org';
+  accountEmail = async () => 'teacher.google@example.com';
   const { url } = await fns.getGoogleAuthUrl.run(teacherRequest('oauth-email-teacher'));
   const outcome = await callback({ code: 'email-code', state: stateFrom(url) });
   assert.match(outcome.location, /classroomConnected=1/);
   const stored = (await db.doc('teacherIntegrations/oauth-email-teacher').get()).data();
-  assert.equal(stored.googleAccountEmail, 'teacher.google@desotoisd.org');
+  assert.equal(stored.googleAccountEmail, 'teacher.google@example.com');
   assert.equal(stored.connectionState, 'connected');
 });
 

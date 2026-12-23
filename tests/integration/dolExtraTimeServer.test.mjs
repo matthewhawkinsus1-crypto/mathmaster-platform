@@ -51,7 +51,7 @@ const { FieldPath, FieldValue } = require(path.join(repo, 'functions/node_module
 
 const P = 'd7-';
 const ZONE = 'America/Chicago';
-const TEACHER = 'd7.teacher@desotoisd.org';
+const TEACHER = 'd7.teacher@example.com';
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;

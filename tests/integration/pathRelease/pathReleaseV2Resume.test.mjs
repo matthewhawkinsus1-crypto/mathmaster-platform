@@ -49,7 +49,8 @@ const { runCoursePathRelease, readReleaseStatus } = require(path.join(repo, 'fun
 const { buildCoursePathRelease } = await import(path.join(repo, 'scripts/build-course-path-release-v2.mjs'));
 const { releaseIdForContentHash } = await import(path.join(repo, 'functions/shared/pathReleasePlan.mjs'));
 
-const ACTOR = { uid: 'uid-root-admin', email: 'matthew.hawkins@desotoisd.org' };
+const { ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs'));
+const ACTOR = { uid: 'uid-root-admin', email: ROOT_ADMIN_EMAIL };
 const BANK = 'pathQuestionBank';
 
 // In production path-admin resolves firebase-admin from its own deployed

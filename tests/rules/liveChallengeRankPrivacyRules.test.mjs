@@ -10,6 +10,7 @@ import {
 import { classRoundSummary, publicRoundSummary } from '../../functions/shared/liveChallengeResults.mjs';
 import { buildStandingsProjection, PROJECTION_KIND } from '../../functions/shared/liveChallengeStandingsProjection.mjs';
 import { roundSummaryEntries, finalSummaryEntries, PLAYER_SUMMARY_SCHEMA_VERSION } from '../../functions/shared/liveChallengePlayerSummary.mjs';
+import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
 
 // LIVE CHALLENGE: NOBODY'S PLACE IS READABLE BY A CLASSMATE (product decision
 // 7, functions/shared/liveChallengePrivacy.mjs), through the real Security
@@ -32,7 +33,7 @@ import { roundSummaryEntries, finalSummaryEntries, PLAYER_SUMMARY_SCHEMA_VERSION
 // parallel against one emulator.
 
 const PROJECT = 'mathmaster-live-rank-privacy-rules';
-const ROOT_ADMIN = 'matthew.hawkins@desotoisd.org';
+const ROOT_ADMIN = ROOT_ADMIN_EMAIL;
 const TEACHER_A = 'lr.teacher.a@example.org';
 const TEACHER_B = 'lr.teacher.b@example.org';
 const ROOM = 'lr-room';

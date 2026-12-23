@@ -17,6 +17,7 @@ import {
   openTeacherQuestionsQuery,
   sendTeacherQuestion,
 } from '../../src/platform/supports/askTeacherStore.js';
+import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
 
 // "Ask my teacher" that answers back (student pass 3, HELP-5, D6), through the
 // real Security Rules in the Firestore emulator (`npm run test:rules`), using
@@ -41,7 +42,7 @@ import {
 // parallel against one emulator.
 
 const PROJECT = 'mathmaster-ask-teacher-rules';
-const ROOT_ADMIN = 'matthew.hawkins@desotoisd.org';
+const ROOT_ADMIN = ROOT_ADMIN_EMAIL;
 const TEACHER_A = 'aq.teacher.a@example.org';
 const TEACHER_B = 'aq.teacher.b@example.org';
 const HAND_AT = 1_790_000_000_000;

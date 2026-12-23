@@ -164,7 +164,7 @@ if (!await waitForHttp(`${ORIGIN}/`)) { console.error('Vite did not start.'); ki
 /* -------------------------------- fixture -------------------------------- */
 
 const PREFIX = 'qa_';
-const TEACHER = 'qa.teacher@desotoisd.org';
+const TEACHER = 'qa.teacher@example.com';
 const CLASS_ID = 'qa-class-period-2';
 const ASSIGNMENT_ID = 'qa-unit-3-test-cycle';
 const STUDENTS = { failer: 'QA_FAILER', passer: 'QA_PASSER', skipper: 'QA_SKIPPER' };

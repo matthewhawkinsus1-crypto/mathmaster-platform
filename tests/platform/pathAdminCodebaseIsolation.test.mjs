@@ -198,8 +198,8 @@ test('every path-admin callable refuses everyone but the root administrator, bef
     const refused = {
       'signed out': [{ auth: null }, 'unauthenticated'],
       student: [signedIn({ role: 'student', studentId: '1500102' }), 'permission-denied'],
-      teacher: [signedIn({ role: 'teacher', email: 'teacher@desotoisd.org', email_verified: true }), 'permission-denied'],
-      'an administrator who is not the root administrator': [signedIn({ role: 'teacher', admin: true, email: 'teacher@desotoisd.org', email_verified: true }), 'permission-denied'],
+      teacher: [signedIn({ role: 'teacher', email: 'teacher@example.com', email_verified: true }), 'permission-denied'],
+      'an administrator who is not the root administrator': [signedIn({ role: 'teacher', admin: true, email: 'teacher@example.com', email_verified: true }), 'permission-denied'],
       "the root administrator's address, unverified": [signedIn({ role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: false }), 'permission-denied'],
     };
     const data = { jobId: 'job-1', chunkSize: 10, browserManifest: { releaseId: 'r1', contentHash: 'h1' } };
@@ -242,8 +242,8 @@ test('the authorization decision admits the root administrator and refuses every
 
   // A student. A teacher. An administrator who is not the root administrator.
   assert.equal(authorizeRootAdmin(token({ role: 'student', studentId: 'S1' }), context).allowed, false);
-  assert.equal(authorizeRootAdmin(token({ role: 'teacher', email: 'teacher@desotoisd.org' }), context).allowed, false);
-  assert.equal(authorizeRootAdmin(token({ role: 'teacher', admin: true, email: 'teacher@desotoisd.org' }), context).allowed, false);
+  assert.equal(authorizeRootAdmin(token({ role: 'teacher', email: 'teacher@example.com' }), context).allowed, false);
+  assert.equal(authorizeRootAdmin(token({ role: 'teacher', admin: true, email: 'teacher@example.com' }), context).allowed, false);
   assert.equal(authorizeRootAdmin(token({ role: 'teacher', admin: true, rootAdmin: true, email: 'someone@else.org' }), context).allowed, false);
   assert.equal(authorizeRootAdmin(null, context).reason, 'unauthenticated');
   assert.equal(authorizeRootAdmin(token({ role: 'student' }), context).reason, 'not_root_admin');

@@ -40,7 +40,7 @@ const { GaxiosError } = requireFromFunctions('gaxios');
 const { FieldPath } = requireFromFunctions('firebase-admin/firestore');
 
 const P = 'pace';
-const TEACHER = 'pace.teacher@desotoisd.org';
+const TEACHER = 'pace.teacher@example.com';
 const TEACHER_UID = `uid-${TEACHER}`;
 const CLASS = `${P}-class`;
 const ASSIGNMENT = `${P}-assignment`;
@@ -355,6 +355,6 @@ test('"Retry all" queues every failed push the teacher owns in one call, and the
   const updated = mine.map((row) => row.updatedAt);
   assert.deepEqual(updated, [...updated].sort().reverse(), 'newest first');
 
-  const otherTeacher = await fns.retryAllClassroomGradeSyncs.run(teacherRequest({}, 'someone.else@desotoisd.org'));
+  const otherTeacher = await fns.retryAllClassroomGradeSyncs.run(teacherRequest({}, 'someone.else@example.com'));
   assert.equal(otherTeacher.failedRows, 0, 'another teacher cannot retry these');
 });

@@ -29,7 +29,7 @@ const MONDAY = Date.parse('2026-11-30T13:00:00.000Z');
 const CLOSED = '2026-11-23';
 const EARLIER = '2026-11-16';
 const OPEN = '2026-11-30';
-const TEACHER = 'teacher@desotoisd.org';
+const TEACHER = 'teacher@example.com';
 const googleCalls = [];
 /** Google's API, any call: recorded, answered with an id and the student's submission. */
 const google = (path = []) => new Proxy(function stub() {}, {

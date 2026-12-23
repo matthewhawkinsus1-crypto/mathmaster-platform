@@ -113,8 +113,8 @@ assert.equal(
 
 /* --- identities ----------------------------------------------------------- */
 
-export const TEACHER_EMAIL = 'cert.teacher@desotoisd.org';
-export const OTHER_TEACHER_EMAIL = 'cert.other@desotoisd.org';
+export const TEACHER_EMAIL = 'cert.teacher@example.com';
+export const OTHER_TEACHER_EMAIL = 'cert.other@example.com';
 
 export const teacherRequest = (data, email = TEACHER_EMAIL) => ({
   auth: { uid: `uid-${email}`, token: { role: 'teacher', email, email_verified: true } },

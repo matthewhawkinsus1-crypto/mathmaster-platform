@@ -37,7 +37,7 @@ const {
 const PREFIX = 'stepevidence';
 const CLASS_ID = `${PREFIX}-class`;
 const ASSIGNMENT_ID = `${PREFIX}-assignment`;
-const TEACHER_EMAIL = 'step.evidence.teacher@desotoisd.org';
+const TEACHER_EMAIL = 'step.evidence.teacher@example.com';
 const SKILL = 'A.5A';
 const STEP_QUESTION = {
   questionId: `${PREFIX}-q0`, id: `${PREFIX}-q0`, type: 'stepAlgebra', activityRole: 'classwork',

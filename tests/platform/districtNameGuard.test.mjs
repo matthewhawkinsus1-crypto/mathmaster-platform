@@ -53,23 +53,21 @@ const ALLOWED = Object.freeze({
   'extensions/teams-sync/panel.js': [3, 'tab label "DeSoto TEAMS": to become the gradebook connector label'],
   'extensions/teams-sync/panel.html': [1, 'panel wording names the district: to come from the profile name'],
 
-  // Certification scripts sign in a synthetic teacher with an address in the
-  // district's domain. Not run in production; any domain would do.
-  'scripts/certify-student-assignment-overrides-cost.mjs': [1, 'synthetic teacher email in a cost certification script'],
-  'scripts/certify-student-controls-client-cost.mjs': [1, 'synthetic teacher email in a cost certification script'],
 });
 
 /** The sum of the counts above. May only go down. Was 24 on 2026-12-08. */
-const ALLOWED_TOTAL = 24;
+const ALLOWED_TOTAL = 22;
 
 const pattern = districtNamePattern(DISTRICT_PROFILE_DATA);
 const found = scanDistrictNames(pattern);
 
 test('the scan can see a district named in code, in a string, in JSON and in an identifier, and does not count comments', () => {
   const count = (path, source) => countDistrictNames(programText(path, source), pattern);
+  // An address domain that carries the district's own word (from its id, state first).
+  const districtDomain = `${Object.keys(DISTRICT_PROFILE_DATA)[0].split('-')[1]}isd.example.com`;
   assert.equal(count('a.js', "const host = 'https://desoto.teams.hosting/*';"), 1, 'a host, even though the string holds /*');
   assert.equal(count('a.mjs', 'export const DESOTO_TEAMS_CAPABILITIES = {};'), 1, 'an identifier');
-  assert.equal(count('a.js', "if (email.endsWith('@desotoisd.org')) allow();"), 1, 'a domain');
+  assert.equal(count('a.js', `if (email.endsWith('@${districtDomain}')) allow();`), 1, 'a domain');
   assert.equal(count('a.js', "if (districtId === 'tx-desoto') special();"), 1, 'an id is one mention, not two');
   assert.equal(count('a.jsx', '<p>Open DeSoto TEAMS, then DeSoto ISD</p>'), 2);
   assert.equal(count('manifest.json', '{ "description": "Sends grades to DeSoto TEAMS" }'), 1, 'JSON is read whole');

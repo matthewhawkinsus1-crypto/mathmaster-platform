@@ -6,6 +6,7 @@ import { readFile } from 'node:fs/promises';
 import {
   collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where,
 } from 'firebase/firestore';
+import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
 
 // Class rewards (a teacher's non-academic redeemables and the requests
 // students make with them), through the real Security Rules in the Firestore
@@ -27,7 +28,7 @@ import {
 // parallel against one emulator.
 
 const PROJECT = 'mathmaster-class-rewards-rules';
-const ROOT_ADMIN = 'matthew.hawkins@desotoisd.org';
+const ROOT_ADMIN = ROOT_ADMIN_EMAIL;
 const TEACHER_A = 'cr.teacher.a@example.org';
 const TEACHER_B = 'cr.teacher.b@example.org';
 

@@ -36,8 +36,8 @@ import {
 // callables actually call `authorizeClassPointsActor` before returning any
 // data, including on an idempotent replay.
 
-const TEACHER_A = 'teacher.a@desotoisd.org';
-const TEACHER_B = 'teacher.b@desotoisd.org';
+const TEACHER_A = 'teacher.a@example.com';
+const TEACHER_B = 'teacher.b@example.com';
 
 const classA = (overrides = {}) => ({
   classId: 'class-a', teacherOfRecord: TEACHER_A, status: 'active', ...overrides,
@@ -350,7 +350,7 @@ test('a missing class or student is refused as not-found, for anyone including t
   assert.deepEqual({ authorized: missingStudent.authorized, reason: missingStudent.reason }, { authorized: false, reason: 'not-found' });
 
   const adminMissingClass = authorizeClassPointsActor({
-    isRootAdmin: true, teacherEmail: 'admin@desotoisd.org', classRecord: null, studentRecord: studentInClassA(), requestedClassId: 'class-a',
+    isRootAdmin: true, teacherEmail: 'admin@example.com', classRecord: null, studentRecord: studentInClassA(), requestedClassId: 'class-a',
   });
   assert.equal(adminMissingClass.authorized, false);
 });
@@ -358,9 +358,9 @@ test('a missing class or student is refused as not-found, for anyone including t
 test('the root administrator bypasses archived-class, roster-membership and teacher-match business rules', () => {
   const decision = authorizeClassPointsActor({
     isRootAdmin: true,
-    teacherEmail: 'admin@desotoisd.org',
+    teacherEmail: 'admin@example.com',
     classRecord: classA({ status: 'archived', teacherOfRecord: TEACHER_B }),
-    studentRecord: { classId: 'class-does-not-match', assignedTeacherEmail: 'someone-else@desotoisd.org' },
+    studentRecord: { classId: 'class-does-not-match', assignedTeacherEmail: 'someone-else@example.com' },
     requestedClassId: 'class-a',
   });
   assert.deepEqual(decision, { authorized: true });
