@@ -1,5 +1,7 @@
 # Question screen polish: seven patches, audited
 
+**Browser results and pictures on this page were drawn in Inter, not in CI's font, so those that measure layout are not counted until run again (the status page says which).**
+
 **Audit three: TAKE for all seven, each once the owner says yes to how it looks.** `COMBINED-SEVEN` is the one to land.
 
 **Every patch here changes what people see today, so each needs the owner's own yes** (box (a) in the switch ledger). Each is cut on main `870b3d78159bfaa05668ed6b359b1c62bd8dcd85` (tree `64b45191617c`) and stands alone there. Apply with `git am`, or `git am -3` where another patch here is already in.
