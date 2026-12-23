@@ -53,11 +53,13 @@ Today the sheet takes styles from the app around it. So the title turns almost w
 | Dark theme | The same file, byte for byte |
 | Text size doubled | The same file, byte for byte |
 | Window 600 wide instead of 1,280 | The same file, byte for byte |
-| Screen density 1.25, 1.5, 2 or 3 instead of 1 | The same page breaks on 8 of 9. On the ninth one question moved a page; it still had 28 pages |
+| A true screen density of 2 instead of 1 | **The same page breaks on all 171 sheets** |
 
-**Density is not fully solved.** The frame cancels it, but at density 1 the browser here still sets some lines up to half a pixel differently. Other browsers may differ as well.
+**Corrected after version 3.** I first reported that density still moved one question. That came from the test tool, which only imitates density after the page is laid out. With the browser started at a true density nothing moves. Densities of 1.25, 1.5 and 3 were tried on single lines and on three sheets. One browser engine only.
 
-The frame holds the sheet's own colours, letter spacing and line heights, copied from what the app gives it today. Against today's way with the site's stylesheet, 167 of 171 sheets have the same number of pages and **4 have one more**. I do not know why yet; finding out is part of the build.
+What still differs by a dot is a character none of our fonts has, such as ∛, because the device's own font draws it. No page break moved for it.
+
+The frame holds the sheet's own colours, letter spacing and line heights, copied from what the app gives it today. **The four longer sheets are explained and gone.** The frame set lines more finely than an ordinary screen does, so four sheets gained a page. Today's way does the same on a dense screen, such as an iPad's: 10 pages more over the 171 sheets. The frame now sets lines as an ordinary screen does. One more sheet was longer because I had left the letter-pair spacing out of our font; it is back in. On the worksheet lane's patches 1 to 11, 170 of 171 sheets then broke exactly as today at density 1, and the last one does since the font was mended (90 sheets run again, that one among them).
 
 ### The title and headings: the owner's choice
 
@@ -73,7 +75,7 @@ The code asks for ruled lines in the work boxes, and today's PDF prints the boxe
 
 | What goes wrong | What is printed | Tried |
 | --- | --- | --- |
-| A character no font has (∛, a name in another script) | That word as a small sharp picture, with its real text | Yes: ∛, and Chinese and Arabic names; also beside formulas |
+| A character no font has (∛, a name in another script) | That word as a small sharp picture, with its real text | Yes: ∛, and Chinese and Arabic names; also beside formulas and in a table |
 | A font does not arrive | Its words as small pictures, with their real text | Yes: with one font missing, and with all of them missing |
 | A page holds a drawing the reader does not know | **That page as today's image; the others as real text** | Yes, with one page made to fail |
 | The new way fails altogether | Today's image PDF, whole | Not yet |
@@ -91,7 +93,7 @@ Nothing stops the file, and nothing is left blank. The image way stays until the
 
 - **The licence allows** changing them, a public repository, serving them with an app, and putting them in documents. It asks that the licence travels with them, that they are not sold by themselves, and that a changed font drops its reserved name.
 - **So** the licence file and both copyright notices sit beside the fonts, and our cut-down files get names of our own.
-- **Size:** 376 KB on the site; about 220 KB to download if the host compresses them. Fetched only when a PDF is made.
+- **Size:** 358 KB on the site. Fetched only when a PDF is made.
 - **Caching:** they go in `/assets/`, which `firebase.json` lets a browser keep for a year.
 - **First load:** must be 0 bytes, measured by content on every patch. Not measured yet.
 
@@ -118,7 +120,7 @@ I ran the audit's checker, which takes the answers from the stored questions, ov
 - the hidden words ("minus", "negative", "the power", "the square root", "the cube root") are the spoken form of formulas drawn on the page;
 - the model's two are the word "continuous", which it did not report in the PDF. I did not trace these.
 
-The checker was written for `main`'s sheets, and also reports many lines about question parts and "Question · continued". **I have not cleared those one by one,** so this is not yet a clean pass.
+The checker was written for `main`'s sheets, and also reports many lines about question parts and "Question · continued". The audit then taught it the parts. Run again on 57 student sheets of the worksheet lane's patches 1 to 11, it names 33 lines and **I found no leak and no lost word among them**: spoken forms of answer choices that are printed, a sentence that is both prompt and story and is printed once, and ∞, φ and π copied by name. It will exit 0 only when those are taught or mended.
 
 ## The exports that fail today
 
@@ -151,7 +153,7 @@ With the site's stylesheet, 8 of 171 fail on `main`: a question is taller than a
 
 7. Every question is there, in order, in the visible words and in the tags.
 8. No answer on a student sheet, in the words, descriptions, spoken and hidden formulas, title or properties. Answers come from the stored questions.
-9. The same page breaks with a changed theme, text size, window width and density. Density is expected to be the hard one.
+9. The same page breaks with a changed theme, text size, window width and true density, and the frame in the browser's standard mode: without a doctype my trial came out 254 pages shorter.
 10. The ink matches the screen, page by page.
 11. The first PDF equals the second, with slow fonts and with one missing.
 12. A page the reader cannot read becomes an image and the rest stay text; if the new way fails whole, the image PDF comes out.
@@ -174,4 +176,4 @@ May start now, by the lead's ruling of 05:42 UTC: the red tests, and the writer 
 
 - Only Chromium on Linux was tried, on a page with the product's renderer and the site's stylesheet, not by pressing the button in the app. **One real iPad and one real Chromebook should be tried before the switch goes live,** and a printer and a screen reader.
 - Copying a formula whole works in the readers behind Chrome and most Linux programs; the audit found one that does not.
-- Two trial faults are left for the build: some parts, such as "a." and its question, are tagged as separate paragraphs, and four sheets are a page longer.
+- Two trial faults are left for the build: some parts, such as "a." and its question, are tagged as separate paragraphs. A formula's copied text used names such as "oo" for ∞; the trial now gives the signs.

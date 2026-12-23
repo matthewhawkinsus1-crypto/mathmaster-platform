@@ -7,19 +7,25 @@ Branch `claude/lane-worksheet-real-text`, from `main` at `e9327740ce0d`. Newest 
 - **Corrected:** the first measurements left out the site's stylesheet. Measured again; `main`'s page counts now match the audit's.
 - **Changed:** the sheet is laid out in a private frame, so theme, text size and window no longer move or recolour it. A page that cannot be read becomes today's image. The image way stays.
 - **For the owner:** the title and headings change font. Picture in the design.
-- **Known short:** screen density still moves one question on one of nine sheets; 4 of 171 sheets are a page longer.
+- **Closed since:** true screen density moves no page break on any of 171 sheets, and no sheet is longer than today. Both causes are in the design.
 
 Design: `docs/plans/2026-12-23-worksheet-real-text.md`. Measurements: `worksheet-real-text/measurements.md`.
 
 ## Ready
 
-No patch yet. By the lead's ruling the red tests and the PDF writer may start, called by nothing.
+| Patch | Cut on | Tree after | sha256 | What ran |
+| --- | --- | --- | --- | --- |
+| `slice-patches/PAPER-1-WRITER.patch`, the PDF writer and its fonts, called by nothing | `main` `2e9ff54b9927` | `841d2a327cc6bedcad5bcac0002dacb77e92ecee` | `d1921eaaa4466c5d0e161b9232e7d65404c7b1458db09a390529c1a28fc093c3` | In `slice-patches/README.md`. **The full suite is still running** |
+
+Next, in scratch until the integrator has checked the design: the frame and the page reader.
 
 ## Verdicts received
 
 - **05:29, lanes lead:** way B accepted in principle.
 - **05:37, audit, version 1 (`f16ab5f176f8`):** CONFIRMED WITH GAPS, seven gaps. All ruled into the design by the lead.
 - **05:42, audit, version 2 (`bc42c6f84d9a`):** CONFIRMED WITH GAPS. The lead: red tests and the unwired writer may start; nothing is wired or offered until version 3 is checked.
+- **06:15, audit, version 3 (`85280679dab8`):** CONFIRMED, with four things the patches must show.
+- **06:18, audit, the writer (`723433dfe721`), first read:** leaning TAKE WITH CHANGES. All its points are in PAPER-1.
 
 ## Polish notes
 

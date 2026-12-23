@@ -2,7 +2,17 @@
 
 23 December 2026 (UTC). All 57 lessons in `teacher-import-jsons/`, three exports each, one made-up student. `main` is `e9327740ce0d`. "Stack" is that commit with the worksheet lane's patches 1 to 10 as they stood at `76ef0d97` (tree `057eba053ea3`). **Patches 5 to 11 are being cut again, so the stack's numbers will move.**
 
-## Correction
+## Corrections
+
+**Screen density.** The notes below on density (10 of 171 sheets shorter, and 8 of 9 sheets with the same breaks) used the test tool's imitated density, which is applied after the page is laid out. Measured again with the browser started at a true density, on the worksheet lane's patches 1 to 11:
+
+| 171 sheets | Density 1 | Density 2 |
+| --- | --- | --- |
+| Laid out in the page, as today | 3,695 pages | 3,705 pages |
+| In the frame, one dot to a unit | 3,696 pages | 3,696 pages, every break the same |
+
+The one extra page was a line that wrapped because our cut-down font had lost its letter-pair spacing. With it back, 90 sheets were run again, that one among them, and all break as today.
+
 
 **The first version of this page was measured without the site's stylesheet,** which the audit caught. It gave 761, 868 and 573 pages on `main`. The numbers below have the stylesheet, as in the app, and `main`'s page counts match the audit's own.
 
