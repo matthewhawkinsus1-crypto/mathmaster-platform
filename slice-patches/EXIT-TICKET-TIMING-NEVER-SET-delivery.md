@@ -12,7 +12,7 @@ From audit four on ROW-405. Lands with ROW-405 or before it. No server change.
 | Resulting tree | `50dac958dcdd387bc918b827d6ab931b862a0866` |
 | Changed | `TeacherWorkspace.jsx`, `workspaceAssignmentActions.js`, new `src/platform/assessment/exitTicketTimingSetting.js` |
 
-**Cut again** from `75c30ecd` (base `5e709c6d28ac`), which audit four took. Main's Review guard (Q280) changed two switch-ledger records it writes to, so it no longer applied. Every changed line of code, test, workflow and note is the same; only the ledger records were made again. The integrator, 16:29 UTC: the owner said yes (Q315), which is now in the ledger records and the note. Its bytes grew a little on the new main, and are asked again as Q320.
+**Cut again** from `75c30ecd` (base `5e709c6d28ac`), which audit four took. Main's Review guard (Q280) changed two switch-ledger records it writes to, so it no longer applied. Every changed line of code, test, workflow and note is the same; only the ledger records were made again. The integrator, 16:29 UTC: the owner said yes (Q315), which is now in the ledger records and the note. Its bytes grew a little on the new main. The integrator, 16:56 UTC: the owner accepts up to 120 on student Home and 420 on teacher Home, downloaded (Q320); above that it goes back to the owner.
 
 ## Never set stays never set
 
