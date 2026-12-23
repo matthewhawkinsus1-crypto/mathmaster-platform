@@ -1,0 +1,703 @@
+From 75b0fb271a5106285a340878625fd25b2a7c3594 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 10:32:03 +0000
+Subject: [PATCH 1/4] Geometry and Precalculus sentences load when one is read,
+ not on every student's Home
+
+With the courses on, Home carried the text of 106 standards (4 KB). It now carries
+their codes; a teacher's screens wait for the sentences, a student's fetch them once
+when one is read. The courses' CI job also opens on the four answer screens and
+holds a build with the courses on to the first load's own limit.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .github/workflows/new-courses-browser.yml     |  12 ++
+ docs/ci.md                                    |  14 +--
+ scripts/lib/ciAreas.mjs                       |   7 ++
+ src/App.jsx                                   |  16 ++-
+ src/app/teacher/teacherKit.js                 |   3 +
+ src/components/common/StandardBadge.jsx       |  17 ++-
+ src/platform/standards/newCourseStandards.js  |  93 ++++++++++++++++
+ src/platform/standards/newCourseWordingNow.js |  11 ++
+ tests/browser/newCourseStandards.mjs          | 103 ++++++++++++++++++
+ .../newCourseStandardsOnDemand.test.mjs       |  53 +++++++++
+ tests/platform/newCoursesBrowserCi.test.mjs   |  12 ++
+ vite.config.js                                |  14 ++-
+ 12 files changed, 341 insertions(+), 14 deletions(-)
+ create mode 100644 src/platform/standards/newCourseStandards.js
+ create mode 100644 src/platform/standards/newCourseWordingNow.js
+ create mode 100644 tests/browser/newCourseStandards.mjs
+ create mode 100644 tests/platform/newCourseStandardsOnDemand.test.mjs
+
+diff --git a/.github/workflows/new-courses-browser.yml b/.github/workflows/new-courses-browser.yml
+index 55d00a2c1..9190c368b 100644
+--- a/.github/workflows/new-courses-browser.yml
++++ b/.github/workflows/new-courses-browser.yml
+@@ -14,6 +14,10 @@ name: New Courses Browser Checks
+ #                       the phone's pad, in a lesson, My Math Path, Corrections
+ #   newCourseWorksheet  the printed PDF, all three copies: no word cut off
+ #   diagramLooks        every geometry diagram in every theme and on paper
++#   newCourseStandards  a standard's sentence is fetched only for a question of
++#                       that course, and arrives without losing the student's work
++#   the budget          a build with the courses on still fits the first load's
++#                       limit (scripts/first-load-baseline.json, the same one)
+ #
+ # ci.yml calls this when a pull request changes a file in its area
+ # (scripts/lib/ciAreas.mjs), and on every push to main.
+@@ -70,3 +74,11 @@ jobs:
+       - name: Geometry diagrams in every theme and on paper
+         if: ${{ !cancelled() }}
+         run: node tests/browser/diagramLooks.mjs
++      - name: The standards' sentences arrive when needed
++        if: ${{ !cancelled() }}
++        run: node tests/browser/newCourseStandards.mjs
++      - name: The first load, with the courses on
++        if: ${{ !cancelled() }}
++        run: |
++          npx vite build --config tests/browser/newCoursesOn.vite.config.mjs
++          node scripts/check-first-load-budget.mjs
+diff --git a/docs/ci.md b/docs/ci.md
+index 320f086ef..7febea3ea 100644
+--- a/docs/ci.md
++++ b/docs/ci.md
+@@ -259,13 +259,13 @@ added on 2026-12-19 (below).
+ `new-courses-browser.yml` opens the Geometry and Precalculus tools in a real
+ browser with their switches on: they ship off, so no other browser job sees
+ them. Two jobs, about 7 minutes each, 14 runner minutes. It runs on a ready
+-pull request that changes those tools or what their pages are drawn with; of
+-main's last 300 changes, 18 would have run it. Left out of its area on purpose
+-while the switches are off, and run by the push to main: `QuestionEngine.jsx`
+-and `vite.config.js` (44 of 300 with them), and the screens the exact-answer
+-check types on, `MultiAnswerGrader.jsx`, `PathSessionPlayer.jsx`,
+-`PathResponseFields.jsx` and `secureAnswerEntry.js` (28 of 300 with those four).
+-Add those four before the switches are turned on.
++pull request that changes those tools, what their pages are drawn with, or the
++screens an exact answer is typed on (`MultiAnswerGrader.jsx`,
++`PathSessionPlayer.jsx`, `PathResponseFields.jsx` and `secureAnswerEntry.js`);
++of main's last 300 changes on 2026-12-23, 24 would have run it. It also builds
++the app with the courses on and holds that build to the first load's own limit.
++Left out of its area on purpose while the switches are off, and run by the push
++to main: `QuestionEngine.jsx` and `vite.config.js`.
+ 
+ ## The longest jobs are split, never trimmed
+ 
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index d68cb30d5..8a49b3284 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -203,12 +203,19 @@ export const CI_AREAS = {
+     'src/platform/interaction/exactAnswerKeys.js',
+     'src/platform/resources/assignmentWorksheet*',
+     'src/platform/resources/newCourseWorksheet.js',
++    'src/platform/standards/**',
++    'src/platform/assessment/secureAnswerEntry.js',
++    'src/components/student/PathResponseFields.jsx',
++    'src/components/student/PathSessionPlayer.jsx',
++    'src/components/common/StandardBadge.jsx',
+     'src/MathInput.jsx',
++    'src/MultiAnswerGrader.jsx',
+     'tests/browser/newCoursesOn.vite.config.mjs',
+     'tests/browser/planeFigures*',
+     'tests/browser/proofBuilder*',
+     'tests/browser/exactAnswers*',
+     'tests/browser/newCourseWorksheet*',
++    'tests/browser/newCourseStandards*',
+     'tests/browser/diagramLooks*',
+     'tests/platform/fixtures/diagrams.mjs',
+     'docs/plans/new-courses/teacher-import/**',
+diff --git a/src/App.jsx b/src/App.jsx
+index 74665141e..97956f0f0 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -1,4 +1,4 @@
+-import { Suspense, startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
++import { Suspense, startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+ // Stylesheets that must link before App.css, in 805b69e2's order
+ // (app/shell/leadingStyles.js says why and how).
+ import './app/shell/leadingStyles.js';
+@@ -358,6 +358,8 @@ import { createAssignmentWorkspaceView } from './app/student/assignmentWorkspace
+ import { createStudentShellViews } from './app/student/studentShellViews.jsx';
+ import { watchSharedSetting, readSharedSetting } from './platform/district/districtSettings.js';
+ import { markStartupStage } from './platform/runtime/startupStages.js';
++import { NEW_COURSES } from '../functions/shared/newCoursesSwitch.mjs';
++import { newCourseWordingVersion, onNewCourseWording } from './platform/standards/newCourseStandards.js';
+ 
+ // What a teacher's controls are before the teacher kit has loaded, and for a
+ // student always: none. Only the teacher's screen reads them, and it waits for
+@@ -1769,7 +1771,7 @@ function App() {
+   // disagree about what this student should do next.
+   // Asked for by Home and My Math Path (WORKED OUT WHEN A SCREEN SHOWS THEM,
+   // above): the student record under it is rebuilt with every tracker change.
+-  const studentPathOptionsNow = () => renderMemo('pathOptions', [studentRecord, studentPathAssignments, studentCourseId, studentStoredPacing, studentOverrides, studentServerMasteryProfiles], () => buildStudentPathOptions({
++  const studentPathOptionsNow = () => renderMemo('pathOptions', [studentRecord, studentPathAssignments, studentCourseId, studentStoredPacing, studentOverrides, studentServerMasteryProfiles, ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? [newCourseWordingVersion()] : [])], () => buildStudentPathOptions({
+     student: studentRecord,
+     assignments: studentPathAssignments,
+     courseId: studentCourseId,
+@@ -4794,4 +4796,12 @@ function App() {
+   return null;
+ }
+ 
+-export default App;
++// With the new courses on, App is drawn again when their standards' sentences
++// arrive (platform/standards/newCourseStandards.js). Never remounted: a student's
++// open work stays.
++function AppWithNewCourses(props) {
++  useSyncExternalStore(onNewCourseWording, newCourseWordingVersion);
++  return <App {...props} />;
++}
++
++export default (globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? AppWithNewCourses : App;
+diff --git a/src/app/teacher/teacherKit.js b/src/app/teacher/teacherKit.js
+index 4250aa8d6..f62e50e40 100644
+--- a/src/app/teacher/teacherKit.js
++++ b/src/app/teacher/teacherKit.js
+@@ -21,6 +21,9 @@
+  * callers for. They are used only while the Action Center is open, so they
+  * load then (useTeacherActionCenterData), not before a teacher's Home draws.
+  */
++// The Geometry and Precalculus standards' sentences (nothing while NEW_COURSES is off).
++import '../../platform/standards/newCourseWordingNow.js';
++
+ export { buildNeedsAttentionQueue } from '../../platform/teacher/needsAttention.js';
+ export { projectTestCycleTeacherActions } from '../../platform/teacher/testCycleActionProjection.js';
+ export {
+diff --git a/src/components/common/StandardBadge.jsx b/src/components/common/StandardBadge.jsx
+index 8f7ff9043..7258a0810 100644
+--- a/src/components/common/StandardBadge.jsx
++++ b/src/components/common/StandardBadge.jsx
+@@ -1,8 +1,10 @@
+-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
++import React, { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+ import { buildQuestionAlignmentInfo } from '../../platform/student/questionAlignmentInfo.js';
+ import { getAssessmentProfile } from '../../platform/ccmr/assessmentProfiles.js';
+ import CcmrReferenceList from './CcmrReferenceList.jsx';
+ import Dialog from '../../ui/Dialog.jsx';
++import { NEW_COURSES } from '../../../functions/shared/newCoursesSwitch.mjs';
++import { newCourseWordingVersion, onNewCourseWording } from '../../platform/standards/newCourseStandards.js';
+ 
+ const CHIP = {
+   display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 10px',
+@@ -189,14 +191,14 @@ function AlignmentDetailsDialog({ info, onClose, titleId, initialView = 'skill'
+  * teacher's views, My Math Path's skill cards (which are organised by CCMR
+  * readiness), secure exam review.
+  */
+-export default function StandardBadge({ code, framework = null, domainId = null, examStyle = false, assessmentSkillLabel = '', showName = false, audience = 'teacher', style = {} }) {
++function StandardBadge({ code, framework = null, domainId = null, examStyle = false, assessmentSkillLabel = '', showName = false, audience = 'teacher', style = {} }) {
+   const [open, setOpen] = useState(false);
+   const [initialView, setInitialView] = useState('skill');
+   const triggerRef = useRef(null);
+   const titleId = useId();
+   const info = useMemo(
+     () => buildQuestionAlignmentInfo({ code, framework, domainId, examStyle, assessmentSkillLabel }),
+-    [code, framework, domainId, examStyle, assessmentSkillLabel],
++    [code, framework, domainId, examStyle, assessmentSkillLabel, ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? [newCourseWordingVersion()] : [])],
+   );
+   if (!info) return null;
+ 
+@@ -247,3 +249,12 @@ export default function StandardBadge({ code, framework = null, domainId = null,
+ }
+ 
+ export const standardIsCcmrAligned = (code) => Boolean(buildQuestionAlignmentInfo({ code })?.connections?.length);
++
++// A Geometry or Precalculus badge is drawn again, with its standard's name, once
++// the sentences are here (platform/standards/newCourseStandards.js). An open window stays open.
++function NamedStandardBadge(props) {
++  useSyncExternalStore(onNewCourseWording, newCourseWordingVersion);
++  return <StandardBadge {...props} />;
++}
++
++export default (globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? NamedStandardBadge : StandardBadge;
+diff --git a/src/platform/standards/newCourseStandards.js b/src/platform/standards/newCourseStandards.js
+new file mode 100644
+index 000000000..2bb699759
+--- /dev/null
++++ b/src/platform/standards/newCourseStandards.js
+@@ -0,0 +1,93 @@
++/*
++ * GEOMETRY AND PRECALCULUS STANDARDS, WITHOUT THEIR SENTENCES.
++ *
++ * In the browser this module stands in for functions/shared/texasHighSchoolStandards.mjs
++ * wherever texasStandards.mjs imports it (vite.config.js, newCourseStandardsOnDemand). The
++ * server, the scripts and the tests read the full file, as before.
++ *
++ * Why: the sentences of the 106 standards are 4 KB of a student's first load
++ * (scripts/check-first-load-budget.mjs), and only someone with Geometry or
++ * Precalculus work ever reads one. Here is all the rest: every code, course, strand
++ * and kind, so a code is known from the first moment. A row's `description` is
++ * looked up when it is read:
++ *
++ *   - a teacher's screens wait for the teacher kit, which brings the sentences
++ *     (app/teacher/teacherKit.js, newCourseWordingNow.js);
++ *   - for a student, the first one read fetches them, once a page, and what is on
++ *     screen is drawn again when they arrive (App.jsx, StandardBadge.jsx). Until then a
++ *     sentence is '', which every reader already takes for "no description".
++ *
++ * tests/platform/newCourseStandardsOnDemand.test.mjs holds these rows equal to the full ones.
++ */
++const wording = { sentences: null, asked: false, listeners: new Set() };
++
++// Asked for once a page. A browser remembers a failed import until the page is loaded
++// again (platform/runtime/retryableChunk.js), so nothing is asked while the device is
++// offline: it asks when the device is back. After a real failure the codes show instead.
++const ask = () => {
++  if (wording.asked) return;
++  wording.asked = true;
++  const fetchThem = () => import('./newCourseWordingNow.js').catch((error) => {
++    console.warn('The wording of the Geometry and Precalculus standards could not load:', error);
++  });
++  if (typeof navigator === 'undefined' || navigator.onLine !== false) fetchThem();
++  else window.addEventListener('online', fetchThem, { once: true });
++};
++
++/** The full standards have arrived (newCourseWordingNow.js). */
++export const setNewCourseWording = (standards) => {
++  if (wording.sentences) return;
++  wording.sentences = new Map(standards.map(({ code, description }) => [code, description]));
++  wording.listeners.forEach((listener) => listener());
++};
++/** 0 until the sentences are here, then 1: what a memo that holds a name depends on. */
++export const newCourseWordingVersion = () => (wording.sentences ? 1 : 0);
++export const onNewCourseWording = (listener) => {
++  wording.listeners.add(listener);
++  return () => wording.listeners.delete(listener);
++};
++
++// One entry a strand, in order: how many standards it has, lettered from A, and its
++// label (none: the strand before's). The first strand is the process standards.
++const rows = (courseId, course, letter, strands) => {
++  let strandLabel = '';
++  return strands.flatMap(([count, label], index) => {
++    strandLabel = label || strandLabel;
++    const shared = { courseId, course, strand: index + 1, strandLabel, classification: index ? 'content' : 'process', reportingCategory: null };
++    return Array.from({ length: count }, (_, at) => {
++      const code = `${letter}.${index + 1}${String.fromCharCode(65 + at)}`;
++      return {
++        code,
++        ...shared,
++        get description() {
++          if (!wording.sentences) ask();
++          return wording.sentences?.get(code) || '';
++        },
++      };
++    });
++  });
++};
++
++export const GEOMETRY_TEKS = /* @__PURE__ */ rows('geometry', 'Geometry', 'G', [
++  [7, 'Mathematical process standards'],
++  [3, 'Coordinate and transformational geometry'],
++  [4],
++  [4, 'Logical argument and constructions'],
++  [4],
++  [5, 'Proof and congruence'],
++  [2, 'Similarity, proof, and trigonometry'],
++  [2],
++  [2],
++  [2, 'Two-dimensional and three-dimensional figures'],
++  [4],
++  [5, 'Circles'],
++  [5, 'Probability'],
++]);
++
++export const PRECALCULUS_TEKS = /* @__PURE__ */ rows('precalculus', 'Precalculus', 'P', [
++  [7, 'Mathematical process standards'],
++  [16, 'Functions'],
++  [9, 'Relations and geometric reasoning'],
++  [11, 'Number and measure'],
++  [14, 'Algebraic reasoning'],
++]);
+diff --git a/src/platform/standards/newCourseWordingNow.js b/src/platform/standards/newCourseWordingNow.js
+new file mode 100644
+index 000000000..9fc74c1b6
+--- /dev/null
++++ b/src/platform/standards/newCourseWordingNow.js
+@@ -0,0 +1,11 @@
++/*
++ * The full Geometry and Precalculus standards, in the browser (newCourseStandards.js).
++ * Imported by the teacher kit, so a teacher's screens have every sentence from the
++ * start, and fetched for a student the first time one is read. With NEW_COURSES off
++ * there is nothing here.
++ */
++import { GEOMETRY_TEKS, PRECALCULUS_TEKS } from '../../../functions/shared/texasHighSchoolStandards.mjs';
++import { NEW_COURSES } from '../../../functions/shared/newCoursesSwitch.mjs';
++import { setNewCourseWording } from './newCourseStandards.js';
++
++if (globalThis.__NEW_COURSES__ ?? NEW_COURSES) setNewCourseWording([...GEOMETRY_TEKS, ...PRECALCULUS_TEKS]);
+diff --git a/tests/browser/newCourseStandards.mjs b/tests/browser/newCourseStandards.mjs
+new file mode 100644
+index 000000000..afa86c0ab
+--- /dev/null
++++ b/tests/browser/newCourseStandards.mjs
+@@ -0,0 +1,103 @@
++/*
++ * THE GEOMETRY AND PRECALCULUS SENTENCES ARRIVE WHEN ONE IS NEEDED
++ * (src/platform/standards/newCourseStandards.js), in real Chromium with the
++ * switches on:
++ *
++ *   npx vite --config tests/browser/newCoursesOn.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort &
++ *   node tests/browser/newCourseStandards.mjs
++ *
++ * A Precalculus question opens while its standard's sentence is held back: the
++ * student types and opens "Learning goal". When the sentence arrives the window is
++ * still open and now names the standard, and what they typed is still there. When it
++ * cannot arrive at all, the question works as before; opened offline, it is asked for
++ * when the device is back. A question with no new
++ * standard never asks for it.
++ */
++import assert from 'node:assert/strict';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const origin = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5198';
++const launchOptions = {};
++if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launchOptions);
++
++const SENTENCES = /newCourseWordingNow\.js/;
++// ex-01 is P.2P: "determine the values of the trigonometric functions at the special angles ..."
++const NAMED = /trigonometric functions at the special angles/i;
++const goal = (page) => page.getByRole('button', { name: 'Open the learning goal for this question' });
++
++const open = async (item, answer, { offline = false } = {}) => {
++  const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
++  const errors = [];
++  page.on('pageerror', (error) => errors.push(String(error?.message || error)));
++  let warned = 0;
++  page.on('console', (message) => { if (/wording of the Geometry and Precalculus/.test(message.text())) warned += 1; });
++  if (offline) await page.addInitScript(() => { window.__mmOnline = false; Object.defineProperty(navigator, 'onLine', { get: () => window.__mmOnline }); });
++  let asked = 0;
++  await page.route(SENTENCES, async (route) => { asked += 1; await answer(route); });
++  await page.goto(`${origin}/tests/browser/planeFigures.html?item=${item}`);
++  await goal(page).or(page.locator('[data-plane-figure-grid]')).first().waitFor({ timeout: 60000 });
++  return { page, errors, asked: () => asked, warned: () => warned };
++};
++
++const typed = (page) => page.evaluate(() => document.querySelector('math-field').value);
++
++{
++  let release;
++  const held = new Promise((resolve) => { release = resolve; });
++  const { page, errors, asked } = await open('ex-01', async (route) => { await held; await route.continue(); });
++  await page.locator('math-field').first().click();
++  await page.keyboard.type('12');
++  assert.equal(await typed(page), '12');
++  await goal(page).focus();
++  await page.keyboard.press('Enter');
++  const dialog = page.getByRole('dialog');
++  await dialog.waitFor();
++  assert.equal(asked(), 1, 'the sentences are asked for once');
++  assert.doesNotMatch(await dialog.innerText(), NAMED, 'the sentence is still on its way');
++  release();
++  await dialog.getByText(NAMED).first().waitFor({ timeout: 10000 });
++  assert.equal(await page.getByRole('dialog').count(), 1, 'the open window stayed open');
++  await page.keyboard.press('Escape');
++  await dialog.waitFor({ state: 'detached' });
++  assert.equal(await typed(page), '12', 'the answer the student was typing is still there');
++  assert.equal(asked(), 1);
++  assert.deepEqual(errors, []);
++  await page.close();
++  console.log('ok: held back, then arrived: the window open, the answer kept');
++}
++{
++  const { page, errors, asked, warned } = await open('ex-01', (route) => route.abort());
++  await goal(page).focus();
++  await page.keyboard.press('Enter');
++  await page.getByRole('dialog').getByText('P.2P').first().waitFor();
++  assert.equal(asked(), 1);
++  assert.equal(warned(), 1, 'a failed load is not tried again at every draw');
++  assert.deepEqual(errors, []);
++  await page.close();
++  console.log('ok: never arrived: the code is shown and the question works');
++}
++{
++  const { page, errors, asked } = await open('ex-01', (route) => route.continue(), { offline: true });
++  assert.equal(asked(), 0, 'nothing is asked for while the device is offline: the browser would remember the failure');
++  await goal(page).focus();
++  await page.keyboard.press('Enter');
++  await page.getByRole('dialog').waitFor();
++  await page.evaluate(() => { window.__mmOnline = true; window.dispatchEvent(new Event('online')); });
++  await page.getByRole('dialog').getByText(NAMED).first().waitFor({ timeout: 10000 });
++  assert.equal(asked(), 1);
++  assert.deepEqual(errors, []);
++  await page.close();
++  console.log('ok: opened offline, named once the device is back');
++}
++{
++  const { page, errors, asked } = await open('image', (route) => route.continue());
++  await page.waitForLoadState('networkidle');
++  assert.equal(asked(), 0, 'a question with no new standard asks for nothing');
++  assert.deepEqual(errors, []);
++  await page.close();
++  console.log('ok: a question with no Geometry or Precalculus standard asks for nothing');
++}
++await browser.close();
++console.log('newCourseStandards: all passed');
+diff --git a/tests/platform/newCourseStandardsOnDemand.test.mjs b/tests/platform/newCourseStandardsOnDemand.test.mjs
+new file mode 100644
+index 000000000..75ffda341
+--- /dev/null
++++ b/tests/platform/newCourseStandardsOnDemand.test.mjs
+@@ -0,0 +1,53 @@
++/*
++ * A STUDENT'S HOME DOES NOT DOWNLOAD THE GEOMETRY AND PRECALCULUS SENTENCES
++ * (src/platform/standards/newCourseStandards.js): it knows every code, and the
++ * sentences come when one is read. The teacher kit brings them; the server reads
++ * the full file, as before. In a real browser: tests/browser/newCourseStandards.mjs.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import config from '../../vite.config.js';
++import * as full from '../../functions/shared/texasHighSchoolStandards.mjs';
++import { chainTo, firstLoadGraph, repo, teacherFirstLoadGraph } from './helpers/firstLoadGraph.mjs';
++
++globalThis.__NEW_COURSES__ = true;
++const light = await import('../../src/platform/standards/newCourseStandards.js');
++const WORDING = path.join(repo, 'src/platform/standards/newCourseWordingNow.js');
++const COURSES = ['GEOMETRY_TEKS', 'PRECALCULUS_TEKS'];
++
++test('every code, course, strand and kind is known at once; a sentence is empty until it arrives, and then it is TEA\'s', async () => {
++  const withoutSentences = (rows) => rows.map((row) => Object.fromEntries(Object.keys(row).filter((name) => name !== 'description').map((name) => [name, row[name]])));
++  for (const course of COURSES) assert.deepEqual(withoutSentences(light[course]), withoutSentences(full[course]));
++  assert.equal(light.newCourseWordingVersion(), 0);
++
++  let drawn = 0;
++  const arrived = new Promise((resolve) => { light.onNewCourseWording(() => { drawn += 1; resolve(); }); });
++  // Reading one asks for them: nothing else does.
++  assert.equal(light.GEOMETRY_TEKS[0].description, '');
++  await arrived;
++  assert.equal(light.newCourseWordingVersion(), 1);
++  for (const course of COURSES) {
++    assert.deepEqual(light[course].map((row) => row.description), full[course].map((row) => row.description));
++    assert.deepEqual(light[course].map((row) => ({ ...row })), full[course]);
++  }
++  await import('../../src/platform/standards/newCourseWordingNow.js');
++  assert.equal(drawn, 1, 'a screen is drawn again once');
++});
++
++test('the browser build swaps them in for texasStandards.mjs alone', () => {
++  const plugin = config().plugins.flat().find((entry) => entry?.name === 'new-course-standards-on-demand');
++  const importedBy = (importer) => plugin.resolveId('./texasHighSchoolStandards.mjs', importer);
++  const codes = path.join(repo, 'src/platform/standards/newCourseStandards.js');
++  assert.equal(importedBy(path.join(repo, 'functions/shared/texasStandards.mjs')), codes);
++  assert.equal(importedBy(`${path.join(repo, 'functions/shared/texasStandards.mjs')}?v=1`), codes);
++  assert.equal(importedBy(WORDING), null);
++  assert.equal(plugin.resolveId('./texasMiddleSchoolStandards.mjs', path.join(repo, 'functions/shared/texasStandards.mjs')), null);
++});
++
++test('the sentences are on no student\'s first load, and a teacher\'s screens wait for them', () => {
++  const student = firstLoadGraph();
++  assert.ok(student.has(path.join(repo, 'src/platform/standards/newCourseStandards.js')), 'the walk no longer reaches the codes, so the next line proves nothing');
++  assert.equal(student.has(WORDING), false, student.has(WORDING) ? chainTo(student, WORDING) : '');
++  assert.ok(teacherFirstLoadGraph().has(WORDING));
++});
+diff --git a/tests/platform/newCoursesBrowserCi.test.mjs b/tests/platform/newCoursesBrowserCi.test.mjs
+index 2df6ce5d3..20e570b54 100644
+--- a/tests/platform/newCoursesBrowserCi.test.mjs
++++ b/tests/platform/newCoursesBrowserCi.test.mjs
+@@ -37,6 +37,18 @@ test('a change to one of the tools runs it; a change elsewhere in the app waits
+     'src/tools/proofBuilder/ProofBuilder.jsx',
+     'src/platform/figures/figureSvg.js',
+     'src/platform/resources/newCourseWorksheet.js',
++    'src/platform/standards/newCourseStandards.js',
++    'src/MultiAnswerGrader.jsx',
++    'src/components/student/PathSessionPlayer.jsx',
++    'src/components/student/PathResponseFields.jsx',
++    'src/platform/assessment/secureAnswerEntry.js',
+   ]) assert.ok(runsOnPullRequest(WORKFLOW, file), file);
+   for (const file of ['src/QuestionEngine.jsx', 'src/app/teacher/index.js', 'docs/ci.md']) assert.ok(!runsOnPullRequest(WORKFLOW, file), file);
+ });
++
++test('a build with the courses on is held to the first load\'s own limit', () => {
++  const workflow = readWorkflow(WORKFLOW);
++  const built = workflow.indexOf(`npx vite build --config tests/browser/${CONFIG}\n`);
++  const checked = workflow.indexOf('node scripts/check-first-load-budget.mjs\n');
++  assert.ok(built > 0 && checked > built);
++});
+diff --git a/vite.config.js b/vite.config.js
+index bb5a933f3..f40a8ff66 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -32,6 +32,18 @@ const fillBuildIdentity = () => {
+   }
+ }
+ 
++// The Geometry and Precalculus standards' sentences are not in a student's first load:
++// where texasStandards.mjs imports the full standards, the browser gets their codes alone,
++// and the sentences when one is read (src/platform/standards/newCourseStandards.js). Off, that
++// import folds out of the build either way.
++const newCourseStandardsOnDemand = {
++  name: 'new-course-standards-on-demand',
++  enforce: 'pre',
++  resolveId: (source, importer) => (source === './texasHighSchoolStandards.mjs' && String(importer || '').split('?')[0].replaceAll('\\', '/').endsWith('/functions/shared/texasStandards.mjs')
++    ? fileURLToPath(new URL('./src/platform/standards/newCourseStandards.js', import.meta.url))
++    : null),
++}
++
+ // https://vite.dev/config/
+ export default defineConfig(() => {
+   fillBuildIdentity()
+@@ -40,7 +52,7 @@ export default defineConfig(() => {
+   // student's first load that told the browser nothing.
+   const preload = preloadOnlyWhatIsMissing()
+   return {
+-    plugins: [react(), preload.plugin],
++    plugins: [react(), preload.plugin, newCourseStandardsOnDemand],
+     // THE BROWSER CARRIES ITS DISTRICT: its one switch, as a constant the build
+     // folds (src/platform/district/browserCarriesDistrict.js). Off, as shipped,
+     // every one of the 22 writes builds to exactly today's code: not one
+
+base-commit: 09f9d16f2592c8325503051cc78acc7ee50f6ffc
+-- 
+2.43.0
+
+
+From ac0cf8c0091a1b39318ab4cb3bf65c8e6bef56c0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 10:32:33 +0000
+Subject: [PATCH 2/4] Switch ledger: the courses' first load
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ docs/plans/switch-ledger/notes/courses-first-load.md       | 3 +++
+ docs/plans/switch-ledger/src/App.jsx.json                  | 6 +++++-
+ .../plans/switch-ledger/src/app/teacher/teacherKit.js.json | 3 +++
+ .../src/components/common/StandardBadge.jsx.json           | 7 +++++++
+ .../src/platform/standards/newCourseStandards.js.json      | 3 +++
+ .../src/platform/standards/newCourseWordingNow.js.json     | 3 +++
+ 6 files changed, 24 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/courses-first-load.md
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/teacherKit.js.json
+ create mode 100644 docs/plans/switch-ledger/src/components/common/StandardBadge.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/standards/newCourseStandards.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/standards/newCourseWordingNow.js.json
+
+diff --git a/docs/plans/switch-ledger/notes/courses-first-load.md b/docs/plans/switch-ledger/notes/courses-first-load.md
+new file mode 100644
+index 000000000..ea022334e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/courses-first-load.md
+@@ -0,0 +1,3 @@
++# COURSES-FIRST-LOAD: the boxes
++
++Every hunk is box **(b)**: behind `NEW_COURSES`, off as shipped. Off, the build is the same as before, file by file: the codes, the sentences and the redraw are in no file. The server never reads the new files; it keeps the full standards.
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index b871721e6..157595cfd 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -1,3 +1,7 @@
+ [
+-{"key":"c2b1929b4dba6146","at":"+2141","box":"a","what":"needs the owner's yes, with BLANK-SUBMIT: when the server refuses an empty answer from an older page, the save line says nothing was entered and no try was used, not that the assignment is no longer available"}
++{"key":"1c05acfe613f234b","at":"+360,2","box":"b","what":"NEW_COURSES: the Geometry and Precalculus standards' sentences load when one is read, not on a student's Home; off, the build is identical, file by file"},
++{"key":"4d887792bd332fc1","at":"+1773","box":"b","what":"NEW_COURSES: the Geometry and Precalculus standards' sentences load when one is read, not on a student's Home; off, the build is identical, file by file"},
++{"key":"a421889b090e4701","at":"+1","box":"b","what":"NEW_COURSES: the Geometry and Precalculus standards' sentences load when one is read, not on a student's Home; off, the build is identical, file by file"},
++{"key":"c2b1929b4dba6146","at":"+2141","box":"a","what":"needs the owner's yes, with BLANK-SUBMIT: when the server refuses an empty answer from an older page, the save line says nothing was entered and no try was used, not that the assignment is no longer available"},
++{"key":"fe138393895d28bd","at":"+4801,9","box":"b","what":"NEW_COURSES: the Geometry and Precalculus standards' sentences load when one is read, not on a student's Home; off, the build is identical, file by file"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/teacherKit.js.json b/docs/plans/switch-ledger/src/app/teacher/teacherKit.js.json
+new file mode 100644
+index 000000000..d7f081c8d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/teacherKit.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"bcaf3b187925d304","at":"+24,3","box":"b","what":"NEW_COURSES: the Geometry and Precalculus standards' sentences load when one is read, not on a student's Home; off, the build is identical, file by file"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/common/StandardBadge.jsx.json b/docs/plans/switch-ledger/src/components/common/StandardBadge.jsx.json
+new file mode 100644
+index 000000000..65f9506b7
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/common/StandardBadge.jsx.json
+@@ -0,0 +1,7 @@
++[
++{"key":"12c7b61b142ddfdc","at":"+1","box":"b","what":"NEW_COURSES: the Geometry and Precalculus standards' sentences load when one is read, not on a student's Home; off, the build is identical, file by file"},
++{"key":"37dc76ed791e975b","at":"+201","box":"b","what":"NEW_COURSES: the Geometry and Precalculus standards' sentences load when one is read, not on a student's Home; off, the build is identical, file by file"},
++{"key":"811ce02fbc021a25","at":"+194","box":"b","what":"NEW_COURSES: the Geometry and Precalculus standards' sentences load when one is read, not on a student's Home; off, the build is identical, file by file"},
++{"key":"941bbf3fd7c71c02","at":"+252,9","box":"b","what":"NEW_COURSES: the Geometry and Precalculus standards' sentences load when one is read, not on a student's Home; off, the build is identical, file by file"},
++{"key":"dca426c28697af93","at":"+6,2","box":"b","what":"NEW_COURSES: the Geometry and Precalculus standards' sentences load when one is read, not on a student's Home; off, the build is identical, file by file"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/standards/newCourseStandards.js.json b/docs/plans/switch-ledger/src/platform/standards/newCourseStandards.js.json
+new file mode 100644
+index 000000000..cfe30320b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/standards/newCourseStandards.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"406d350f197cbc50","at":"+1,93 (added)","box":"b","what":"NEW_COURSES: the Geometry and Precalculus standards' sentences load when one is read, not on a student's Home; off, the build is identical, file by file"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/standards/newCourseWordingNow.js.json b/docs/plans/switch-ledger/src/platform/standards/newCourseWordingNow.js.json
+new file mode 100644
+index 000000000..574775d1e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/standards/newCourseWordingNow.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"fcde125e4f1995ea","at":"+1,11 (added)","box":"b","what":"NEW_COURSES: the Geometry and Precalculus standards' sentences load when one is read, not on a student's Home; off, the build is identical, file by file"}
++]
+-- 
+2.43.0
+
+
+From 270bf9132ca9b78d81d3402f2a78856fd0bfe26a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 11:24:04 +0000
+Subject: [PATCH 3/4] The Path options are worked out again through the student
+ record, as App's own tests read them
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ src/App.jsx | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/src/App.jsx b/src/App.jsx
+index 97956f0f0..8557ee94b 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -1761,7 +1761,8 @@ function App() {
+     id: user?.id,
+     gradesByAssignment: tracker,
+     supportUsageByAssignment,
+-  }), [user, tracker, supportUsageByAssignment]);
++    // The new courses' sentences: when they arrive, the Path options below are worked out again with them.
++  }), [user, tracker, supportUsageByAssignment, ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? [newCourseWordingVersion()] : [])]);
+ 
+   // Resolved at sign-in from the student's class, so every surface below reads
+   // the same course the Path and the recommendation engine read.
+@@ -1771,7 +1772,7 @@ function App() {
+   // disagree about what this student should do next.
+   // Asked for by Home and My Math Path (WORKED OUT WHEN A SCREEN SHOWS THEM,
+   // above): the student record under it is rebuilt with every tracker change.
+-  const studentPathOptionsNow = () => renderMemo('pathOptions', [studentRecord, studentPathAssignments, studentCourseId, studentStoredPacing, studentOverrides, studentServerMasteryProfiles, ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? [newCourseWordingVersion()] : [])], () => buildStudentPathOptions({
++  const studentPathOptionsNow = () => renderMemo('pathOptions', [studentRecord, studentPathAssignments, studentCourseId, studentStoredPacing, studentOverrides, studentServerMasteryProfiles], () => buildStudentPathOptions({
+     student: studentRecord,
+     assignments: studentPathAssignments,
+     courseId: studentCourseId,
+-- 
+2.43.0
+
+
+From bbd1feda08760addaed3579b7e981e0258debe4f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 11:24:12 +0000
+Subject: [PATCH 4/4] Switch ledger: the student record's refresh
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ docs/plans/switch-ledger/src/App.jsx.json | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index 157595cfd..22e4f68b6 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -1,6 +1,6 @@
+ [
+ {"key":"1c05acfe613f234b","at":"+360,2","box":"b","what":"NEW_COURSES: the Geometry and Precalculus standards' sentences load when one is read, not on a student's Home; off, the build is identical, file by file"},
+-{"key":"4d887792bd332fc1","at":"+1773","box":"b","what":"NEW_COURSES: the Geometry and Precalculus standards' sentences load when one is read, not on a student's Home; off, the build is identical, file by file"},
++{"key":"6cb5273f6b03c2ac","at":"+1763,2","box":"b","what":"NEW_COURSES: the Geometry and Precalculus standards' sentences load when one is read, not on a student's Home; off, the build is identical, file by file"},
+ {"key":"a421889b090e4701","at":"+1","box":"b","what":"NEW_COURSES: the Geometry and Precalculus standards' sentences load when one is read, not on a student's Home; off, the build is identical, file by file"},
+ {"key":"c2b1929b4dba6146","at":"+2141","box":"a","what":"needs the owner's yes, with BLANK-SUBMIT: when the server refuses an empty answer from an older page, the save line says nothing was entered and no try was used, not that the assignment is no longer available"},
+ {"key":"fe138393895d28bd","at":"+4801,9","box":"b","what":"NEW_COURSES: the Geometry and Precalculus standards' sentences load when one is read, not on a student's Home; off, the build is identical, file by file"}
+-- 
+2.43.0
+

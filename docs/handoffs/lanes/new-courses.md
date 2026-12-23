@@ -26,14 +26,15 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 | `NEW-COURSES-BROWSER-CHECKS` | on BLANK-SUBMIT-NEW-COURSES with GEOMETRY-C2: a CI workflow runs the five browser checks with the switches on, about 14 runner minutes | delivered; full run clean; audit eight: TAKE |
 | `GEOMETRY-A8-AUDIT-FIXES` | on NEW-COURSES-BROWSER-CHECKS: a printed grid has whole numbers with room for each; the Proof Builder's browser check waits for the keyboard and sees a hidden Given | delivered; full run clean; audit eight: TAKE |
 | `PRECALCULUS-E3-ENDINGS` | on GEOMETRY-A8: "where n is an integer." is read as a sentence; the CI page names what the browser checks leave out | delivered; full run clean; audits eight and ten: TAKE |
+| `COURSES-FIRST-LOAD` | on PRECALCULUS-E3: a student's Home no longer carries the sentences of the 106 standards; with the courses on it is 690.3 KB, limit 693.0; the browser checks also start on the four answer screens, and hold the courses-on build to the first-load limit | delivered; full run clean on its own base, the run joined with main still going; with audit eight |
 
-- **Before `NEW_COURSES` is turned on:** a student's first load would be 695.4 KB, 2.4 KB over its limit, mostly the text of the 106 standards. That text has to load later than the first page. The public page's "272 Texas math expectations, Grade 6 to Algebra II" also needs new words that day; a test fails until it has them.
+- **Before `NEW_COURSES` is turned on:** the first load is under its limit once COURSES-FIRST-LOAD lands. The public page's "272 Texas math expectations, Grade 6 to Algebra II" also needs new words that day; a test fails until it has them.
 - **GRADER-FUNCTION-NAME-FORMS** (a right answer marked wrong: `\sin x`, `\frac{\ln3}{\ln2}`): audit ten: TAKE; its full run is clean.
 - **GRADER-READER-KNOWS-FUNCTIONS** (a wrong answer marked right: `2sin(x)` for `sin(2x)`): delivered on top of the one above, with its tests. Audit ten: TAKE once its full run is clean. The owner's yes is asked at the merge.
 - **Live Challenge:** each piece on the owner's page says how it would be a round. The game itself belongs to `claude/lane-live-challenge-game-design`.
 - **Reading trig, logs and sums:** design page `docs/plans/2026-12-22-reading-trig-logs-and-sums.md`. The owner accepted all five recommendations (Q190). Built as piece E. One part of the design is not in it: a secure Test refuses these boxes until a teacher has a place to see one held answer.
 - **AP Calculus AB:** checked against the College Board's own document on 2026-12-22, with page numbers. No number was wrong. Topic-by-topic verdicts are still to do.
-- **Next:** audit findings; held exact answers on a secure Test; the "Mark the Parts" item; topic-by-topic AP Calculus verdicts.
+- **Next:** piece F, unit circle and waves; audit findings; held exact answers on a secure Test; the "Mark the Parts" item; topic-by-topic AP Calculus verdicts.
 
 ## Facts that differ from the brief
 
@@ -47,7 +48,7 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 
 - **Before the courses are turned on (audit eight):** no workflow runs `diagramLooks.mjs`, `planeFigures.mjs` or `proofBuilder.mjs` (nor `exactAnswers.mjs` or `newCourseWorksheet.mjs`). They should be in CI by then: NEW-COURSES-BROWSER-CHECKS does it.
 - An exact answer ending "where n is an integer." with a full stop, in brackets or with a capital was "not read" (audit ten). Made in PRECALCULUS-E3-ENDINGS. "n is a whole number" stays unread on purpose: whole numbers start at 0.
-- **Before the switches are turned on (audit eight):** `MultiAnswerGrader.jsx`, `PathSessionPlayer.jsx`, `PathResponseFields.jsx` and `secureAnswerEntry.js` must start the browser checks in CI (28 of main's last 300 changes would then run them).
+- **Before the switches are turned on (audit eight):** `MultiAnswerGrader.jsx`, `PathSessionPlayer.jsx`, `PathResponseFields.jsx` and `secureAnswerEntry.js` must start the browser checks in CI (28 of main's last 300 changes would then run them). Done in COURSES-FIRST-LOAD.
 - On paper, a figure moved by only 1 unit has its corner names printed over each other (A on A′). A corner's name can also cover a number on an axis beside it (audit eight).
 - For the next patch that touches the printed grid: a test that every number stands inside the grid. Two of audit eight's faults in `wholeGrid` stay green without it.
 - `diagramLooks.mjs` reads a line's color on the screen but not its opacity; only its printed half would catch lines drawn too faint (audit eight). Fixed in NEW-COURSES-BROWSER-CHECKS.
