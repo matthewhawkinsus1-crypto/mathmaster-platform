@@ -41,12 +41,12 @@ index 0000000000000000000000000000000000000000..81223ca9249949369f3b425c7ed4ed79
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/functionNotation.mjs.json b/docs/plans/switch-ledger/functions/shared/functionNotation.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..ea557820bd84d47a929a333c1c9094102b80de61
+index 0000000000000000000000000000000000000000..d6b696242037b62e3b7d987b7eb810ba41486e6e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/functionNotation.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"3f6ada929455af24","at":"+1,106 (added)","box":"d","what":"a function's value is not the letter times the bracket"}
++{"key":"90c735c7b6c14886","at":"+1,107 (added)","box":"d","what":"a function's value is not the letter times the bracket"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/nonnegativeRadicalExpressionEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/nonnegativeRadicalExpressionEquivalence.mjs.json
 new file mode 100644
@@ -224,16 +224,16 @@ index 9b6044a59794f06dfdef334efbc994aec8ae3b00..aebd51ffe15e844045e918ce0e535966
  export default sameFactoredPolynomialExpression;
 diff --git a/functions/shared/functionNotation.mjs b/functions/shared/functionNotation.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..3802149a50d5563862ec9fa446489922d793597e
+index 0000000000000000000000000000000000000000..c296dae5b72940774b1f9906277564710c1979d3
 --- /dev/null
 +++ b/functions/shared/functionNotation.mjs
-@@ -0,0 +1,106 @@
+@@ -0,0 +1,107 @@
 +// f(-x) is a function's value, not f times -x, so it is not -f(x).
 +//
 +// The readers of algebra take a letter before a bracket as a product, and most
 +// of the time it is one: x(x+1), a(b+c), h(2x+h). So nothing about them changes
 +// here. Each asks one thing more before it says a typed answer is the key: with
-+// every function's value put as a letter of its own, are the two still the same?
++// every function's value given a name of its own, are the two still the same?
 +//
 +// The KEY says whether a letter is a function. This only ever takes a "same"
 +// away. It never makes an answer right.
@@ -327,12 +327,13 @@ index 0000000000000000000000000000000000000000..3802149a50d5563862ec9fa446489922
 +        values.push(value);
 +      }
 +      out += text.slice(at, entry.index);
-+      out += value.name;
++      // A name of its own, of x: the readers take f(x)\log(x) in either order, but not k\log(x).
++      out += `${value.name}(x)`;
 +      at = entry.end;
 +    }
 +    return out + text.slice(at);
 +  });
-+  return same(a, b) || sameInValue(a, b);
++  return same(a, b);
 +};
 diff --git a/functions/shared/nonnegativeRadicalExpressionEquivalence.mjs b/functions/shared/nonnegativeRadicalExpressionEquivalence.mjs
 index ab0cfa74dd6c977f39029ed1be7b322ce2f1e41d..69146f5c02d549cb67dc77dda5b77e1873351c4c 100644
@@ -438,10 +439,10 @@ index c9bf24f5cdd1cf4271624de8eb953b1433803fb2..def3c0ad37aca1d2d22fd64dfda36b2f
    // A decimal is refused for being one (0.5(√3 − 1), whose ½(√3 − 1) is
 diff --git a/tests/platform/functionNotationIsNotAProduct.test.mjs b/tests/platform/functionNotationIsNotAProduct.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..0f00d6dd6b6987ff285d8bb1c951a999aa3321b7
+index 0000000000000000000000000000000000000000..ea3a273e10b0ee3f1b8aa0beef0fb548556ecef3
 --- /dev/null
 +++ b/tests/platform/functionNotationIsNotAProduct.test.mjs
-@@ -0,0 +1,82 @@
+@@ -0,0 +1,83 @@
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { createRequire } from 'node:module';
@@ -478,7 +479,7 @@ index 0000000000000000000000000000000000000000..0f00d6dd6b6987ff285d8bb1c951a999
 +    ['f(-x)', '-f(x)'], ['-f(x)', 'f(-x)'], ['f(-x)', '-f\\left(x\\right)'], ['f(4x)', '4f(x)'], ['2f(x)', 'f(2x)'],
 +    ['g(-x)', '-g(x)'], ['h(2x)', '2h(x)'], ['h(-t)', '-h(t)'], ['h(x+2)', 'h(x)+2h'], ['g(t+2)', 'g(t)+2g'], ['h(g(2))', 'hg(2)'], ['h^{-1}(2)', '\\frac{2}{h}'], ['F(-x)', '-F(x)'], ['G(3x)', '3G(x)'],
 +    ['f(x+3)', 'f(x)+3'], ['f(x)+3', 'f(x+3)'], ['f(x+3)', 'f(x)+3f'], ['2f(x-1)+3', 'f(2x-2)+3'],
-+    ['f(2)', '2f'], ['f(2)=5', '2f=5'], ['f(2^x)', 'f(2^{-x})'], ['f(\\sqrt{x})', 'f(\\sqrt{2x})'], ['f^{-1}(2)f(3)', 'f(2)f^{-1}(3)'], ['f(\\sqrt{2})g(\\sqrt{3})', 'f(\\sqrt{3})g(\\sqrt{2})'], ['h(\\frac{1}{2})', '\\frac{1}{2}h'], ['f(\\sqrt{2})g(3)', 'g(\\sqrt{2})f(3)'], ['f(\\sqrt{2})f(3)', 'f(2)f(3\\sqrt{2}/2)'], ['h(2)', '2h'], ['P(-t)', '-P(t)'], ['-C(x)', 'C(-x)'], ['R(3x)', '3R(x)'], ['F(2)', '2F'], ['f(x)', 'xf'], ['f(a+b)', 'fa+fb'], ['f(g(x))', 'g(f(x))'], ['f(x)^2', 'f(x^2)'],
++    ['f(2)', '2f'], ['f(2)=5', '2f=5'], ['f(-x)\\log(x)', '-\\log(x)f(x)'], ['f(2x)\\cos(x)', '2\\cos(x)f(x)'], ['f(x)g(2)', 'f(2)g(x)'], ['f(2^x)', 'f(2^{-x})'], ['f(\\sqrt{x})', 'f(\\sqrt{2x})'], ['f^{-1}(2)f(3)', 'f(2)f^{-1}(3)'], ['f(\\sqrt{2})g(\\sqrt{3})', 'f(\\sqrt{3})g(\\sqrt{2})'], ['h(\\frac{1}{2})', '\\frac{1}{2}h'], ['f(\\sqrt{2})g(3)', 'g(\\sqrt{2})f(3)'], ['f(\\sqrt{2})f(3)', 'f(2)f(3\\sqrt{2}/2)'], ['h(2)', '2h'], ['P(-t)', '-P(t)'], ['-C(x)', 'C(-x)'], ['R(3x)', '3R(x)'], ['F(2)', '2F'], ['f(x)', 'xf'], ['f(a+b)', 'fa+fb'], ['f(g(x))', 'g(f(x))'], ['f(x)^2', 'f(x^2)'],
 +    ['f^{-1}(x)', '\\frac{x}{f}'], ['g(x)=f(-x)', 'g(x)=-f(x)'], ['g(x)=2f(x)', 'g(x)=f(2x)'], ['y=f(x)', 'y=xf'],
 +    ['\\sqrt{f(4x)}', '2\\sqrt{f(x)}'], ['(x+2)f(-x)', '-(x+2)f(x)'], ['\\frac{f(-x)}{2}+1', '\\frac{-f(x)}{2}+1'], ['\\frac{f(x)}{g(-x)}', '-\\frac{f(x)}{g(x)}'],
 +  ]) assert.deepEqual(await rightIn(key, typed), [], `${typed} for ${key}`);
@@ -495,7 +496,8 @@ index 0000000000000000000000000000000000000000..0f00d6dd6b6987ff285d8bb1c951a999
 +  }
 +  // An argument no polynomial reader knows, in the box that is not told a way to grade.
 +  for (const [key, typed] of [
-+    ['(x+1)F(2^{x+1})', 'F(2^{x+1})(x+1)'], ['f(x)', 'f\\,(x)'],
++    ['(x+1)F(2^{x+1})', 'F(2^{x+1})(x+1)'], ['f(x)\\log(x)', '\\log(x)f(x)'], ['f(x)\\cdot\\ln(x)', '\\ln(x)\\cdot f(x)'], ['f(x)\\cos(x)+1', '1+\\cos(x)f(x)'],
++    ['f(\\sin(x))\\cos(x)', '\\cos(x)f(\\sin(x))'], ['\\log(f(x))g(x)', 'g(x)\\log(f(x))'], ['f(x)', 'f\\,(x)'],
 +    ['f(2^x)', 'f\\left(2^{x}\\right)'], ['f(\\sqrt{x})', 'f(√x)'], ['f(\\sin x)', 'f\\left(\\sin\\left(x\\right)\\right)'], ['f(sin x)', 'f(\\sin(x))'], ['f(1/(x+1))', 'f\\left(\\frac{1}{x+1}\\right)'], ['f(e^x)', 'f(e^{x})'], ['f(\\pi)', 'f(π)'],
 +    ['f(g(2^x))', 'f\\left(g\\left(2^{x}\\right)\\right)'], ['log(x)', '\\log\\left(x\\right)'],
 +  ]) assert.equal((await verdicts(key, typed)).plain, true, `${typed} for ${key}`);

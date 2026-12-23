@@ -740,10 +740,10 @@ index 0000000000000000000000000000000000000000..335eee80bd8e362e59afdfd28883e3da
 +  assert.deepEqual(countingCapitals((...all) => (assert.deepEqual(all.slice(2), [0.1, 'o']), true))('1', '1', 0.1, 'o'), true);
 +});
 diff --git a/tests/platform/functionNotationIsNotAProduct.test.mjs b/tests/platform/functionNotationIsNotAProduct.test.mjs
-index 0f00d6dd6b6987ff285d8bb1c951a999aa3321b7..9acbcf9a7b21bc77cf636a5bf9e08e344c185ba9 100644
+index ea3a273e10b0ee3f1b8aa0beef0fb548556ecef3..d1548f869fda6aadba35ae3d7ec1525207e50e0a 100644
 --- a/tests/platform/functionNotationIsNotAProduct.test.mjs
 +++ b/tests/platform/functionNotationIsNotAProduct.test.mjs
-@@ -80,3 +80,12 @@ test('an answer that is another function value is not told its form is what is w
+@@ -81,3 +81,12 @@ test('an answer that is another function value is not told its form is what is w
    assert.equal(radicalFormMiss('-f(x)', 'f(-x)'), null);
    assert.equal(radicalFormMiss('2\\sqrt{f(x)}', '\\sqrt{f(4x)}'), null);
  });
