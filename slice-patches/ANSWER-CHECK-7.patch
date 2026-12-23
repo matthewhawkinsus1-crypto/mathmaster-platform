@@ -1,11 +1,11 @@
 diff --git a/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
-index 333c3685b8567e448ac146b5945435d83d3039cc..597781eca421a54fea28ecba233a6d064e363182 100644
+index 333c3685b8567e448ac146b5945435d83d3039cc..912e25f0f9a0296dfac9154bf7d24c0742b17b2e 100644
 --- a/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"06628dd3839bcfff","at":"+1,742 (added)","box":"c","what":"The answer check of an AI-written lesson (slice A5). No page and no function loads it yet"}
-+{"key":"f7f4041568bf085b","at":"+1,837 (added)","box":"c","what":"The answer check of an AI-written lesson (slice A5). No page and no function loads it yet"}
++{"key":"71c61062fbe36ea6","at":"+1,840 (added)","box":"c","what":"The answer check of an AI-written lesson (slice A5). No page and no function loads it yet"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/lessonHalfPlanes.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonHalfPlanes.mjs.json
 index 2be822ed4d103b3b69c9c92fb92818a9d990440f..972245132903237bf2dc46d1647ba35cd43cf719 100644
@@ -18,15 +18,15 @@ index 2be822ed4d103b3b69c9c92fb92818a9d990440f..972245132903237bf2dc46d1647ba35c
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/lessonRadicals.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonRadicals.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..4304df3d8986da9d85000fde38f40cbd82fb05b0
+index 0000000000000000000000000000000000000000..fe93766f4914347e83cc6cd2cc5bc591ae62cde6
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/lessonRadicals.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"9f97e9e7f01c3f79","at":"+1,165 (added)","box":"c","what":"The answer check of an AI-written lesson (slice A5). No page and no function loads it yet"}
++{"key":"d16f2a0834a4c036","at":"+1,181 (added)","box":"c","what":"The answer check of an AI-written lesson (slice A5). No page and no function loads it yet"}
 +]
 diff --git a/functions/shared/lessonAnswerCheck.mjs b/functions/shared/lessonAnswerCheck.mjs
-index 77a1b05feec176fe28d7ad42ad527657d879e869..e96825f286ace59af726e089e4fc165b740c6d0d 100644
+index 77a1b05feec176fe28d7ad42ad527657d879e869..fc594801347b99ae8a2317ef07ae15bd99fa62c5 100644
 --- a/functions/shared/lessonAnswerCheck.mjs
 +++ b/functions/shared/lessonAnswerCheck.mjs
 @@ -18,7 +18,8 @@
@@ -39,15 +39,25 @@ index 77a1b05feec176fe28d7ad42ad527657d879e869..e96825f286ace59af726e089e4fc165b
   *
   * Nothing calls this yet. The result screen (AI_DRAFT_CHECKS) will. Pure: no network, no clock, and it changes no question.
   */
-@@ -27,6 +28,7 @@ import { latexToExpression } from './algebra/latexToExpression.mjs';
+@@ -27,6 +28,8 @@ import { latexToExpression } from './algebra/latexToExpression.mjs';
  import { evaluate } from './algebra/safeMath.mjs';
  import { halfPlane, holdsAt, pointsIn, regionOf, sameHalfPlane, wrongAbout } from './lessonHalfPlanes.mjs';
  import { linearSolutionOf, readNumber } from './lessonKeyChecks.mjs';
++import { isSupportedRadicalEquation } from './toolMath/algebra-relations/radicalEquationShape.mjs';
 +import { readRadical, sameWritten, wrongInWork } from './lessonRadicals.mjs';
  import { plainRelation, sameEquations, sameSolutionSet, solveLinearSystem, solveRelation } from './lessonSecondWay.mjs';
  import { isFamilyBackedQuestion, resolveFamilyQuestionInstance } from './questionFamilyInstance.mjs';
  import { multiAnswerFields, tableEditableKeys } from './ordinaryResponseGrading.mjs';
-@@ -188,11 +190,11 @@ const AN_OUTCOME = /\b(?:no solution|infinitely many solutions|every value does)
+@@ -58,7 +61,7 @@ export const typedNumber = (value) => {
+   if (Math.abs(value) < 1e-9) return '0';
+   for (let below = 1; below <= 1000; below += 1) {
+     const above = Math.round(value * below);
+-    if (Math.abs(value - above / below) <= 1e-9 * Math.max(1, Math.abs(value))) return below === 1 ? String(above) : `${above}/${below}`;
++    if (Math.abs(value - above / below) <= Math.max(1e-9, 1e-14 * Math.abs(value))) return below === 1 ? String(above) : `${above}/${below}`;
+   }
+   return String(value);
+ };
+@@ -188,11 +191,11 @@ const AN_OUTCOME = /\b(?:no solution|infinitely many solutions|every value does)
  const NAMES_THE_CHOICE = /\b(?:decide|tell|if no value)\b/;
  const fits = (phrases, part) => phrases.some((one) => one.test(part));
  /** One part of a sentence: a phrase above, or two of them joined by "and", "then" or "or". */
@@ -62,7 +72,7 @@ index 77a1b05feec176fe28d7ad42ad527657d879e869..e96825f286ace59af726e089e4fc165b
    const relations = [];
    let readable = true;
    const mathematics = (piece) => {
-@@ -220,7 +222,7 @@ const readWords = (prompt, unknowns) => {
+@@ -220,7 +223,7 @@ const readWords = (prompt, unknowns) => {
    // "No solution" is one of the outcomes to choose from, or it is an answer. Only a sentence that says which is plain.
    if (read.toLowerCase().replace(/\s+/g, ' ').split(/[.!]/).some((one) => AN_OUTCOME.test(one) && !NAMES_THE_CHOICE.test(one))) readable = false;
    const parts = read.toLowerCase().split(/[.,;:!—–]/).map((part) => part.replace(/\s+/g, ' ').trim().replace(/^(?:and then|and|then|or) /, '')).filter(Boolean);
@@ -71,7 +81,7 @@ index 77a1b05feec176fe28d7ad42ad527657d879e869..e96825f286ace59af726e089e4fc165b
  };
  /** "x = 7" or "x > 0" by itself: what someone claims, or a limit. It is not the question to solve. */
  const isClaim = (relation, unknown) => {
-@@ -372,19 +374,19 @@ const factsOfExample = ({ instruction = '' }, unknowns, ofRelations) => {
+@@ -372,19 +375,19 @@ const factsOfExample = ({ instruction = '' }, unknowns, ofRelations) => {
    const opening = EXAMPLE_OPENS.exec(instruction)?.[1];
    if (!opening) return null;
    const { relations } = readWords(opening, unknowns);
@@ -94,7 +104,7 @@ index 77a1b05feec176fe28d7ad42ad527657d879e869..e96825f286ace59af726e089e4fc165b
    }
    const claim = lines.flatMap((words) => claimsIn(words, unknowns)).find(({ name, sign, value }) => !isRightValue(name, value, sign));
    if (claim) return `says ${claim.name} ${claim.sign} ${typedNumber(claim.value)}. That is not the solution, so please read it.`;
-@@ -647,9 +649,101 @@ const setText = (unknown, pieces) => {
+@@ -647,9 +650,103 @@ const setText = (unknown, pieces) => {
    }).join(' or ');
  };
  
@@ -142,6 +152,8 @@ index 77a1b05feec176fe28d7ad42ad527657d879e869..e96825f286ace59af726e089e4fc165b
 +const solveRadicalRelation = (question, source) => {
 +  const read = readRadical(source);
 +  return solveRadical(question, read, [], (answer) => {
++    // A root written as a power, or a sixth root, is marked as an ordinary equation: the tool never asks to check a candidate.
++    if (!isSupportedRadicalEquation(source, { variable: read.unknown })) return LOOK('MathMaster solved this. The step solver does not ask the student to check each candidate of an equation written this way, so please try it yourself.', answer);
 +    const { unknown, candidates, solutions, sides } = read;
 +    const isSolution = (value) => solutions.includes(value);
 +    const work = ({ reached = candidates, said = solutions, turned = false, slip = 0 }) => ({
@@ -197,7 +209,7 @@ index 77a1b05feec176fe28d7ad42ad527657d879e869..e96825f286ace59af726e089e4fc165b
    if (reason) return LOOK(`MathMaster could not solve it: ${reason}.`);
    const answer = setText(unknown, pieces);
    const problem = writtenAnswerProblem(question, compareSet(unknown, pieces), answer) || wordsProblem(question.prompt, unknown, pieces, answer)
-@@ -718,6 +812,7 @@ const check = (question) => {
+@@ -718,6 +815,7 @@ const check = (question) => {
    if (['orderedPair', 'system', 'literal'].includes(question.type)) return playBackOne(question);
    if (question.type === 'stepAlgebra' && resolveStepAlgebraMode(question) === 'equation') return solveEquationQuestion(question);
    if (question.type === 'stepAlgebra' && resolveStepAlgebraMode(question) === 'relation') return solveRelationQuestion(question);
@@ -234,10 +246,10 @@ index db537dda8cd28cff8e48980aaff5f64e753084a2..dc8e1c05c5e536ed9eeb96f392db622b
          const value = at ? null : evaluate(new RegExp(`${NUMBER}$`).exec(found)[0]);
 diff --git a/functions/shared/lessonRadicals.mjs b/functions/shared/lessonRadicals.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..7af985561e5f52ad09deb46237ea76b9284c126d
+index 0000000000000000000000000000000000000000..a7aaf05c8d51cb4a6575728d7ce44c8da1073654
 --- /dev/null
 +++ b/functions/shared/lessonRadicals.mjs
-@@ -0,0 +1,165 @@
+@@ -0,0 +1,181 @@
 +/*
 + * EQUATIONS WITH ONE ROOT, SOLVED A SECOND WAY (slice A5, part 7, of docs/plans/2026-12-22-built-in-ai-design.md; used by
 + * lessonAnswerCheck.mjs). √(x + 4) + 2 = x, 2∛(3x − 1) = 4, (x − 2)^(1/2) = 5. It shares no code with the tools or their marking.
@@ -253,8 +265,10 @@ index 0000000000000000000000000000000000000000..7af985561e5f52ad09deb46237ea76b9
 +import { linearRow, plainRelation } from './lessonSecondWay.mjs';
 +
 +const near = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
-+const tidy = (value) => { const whole = Math.round(value); return near(whole, value) ? whole + 0 : value; };
-+const isFraction = (value) => { for (let below = 1; below <= 1000; below += 1) if (near(Math.round(value * below) / below, value)) return true; return false; };
++/** The same number, but for the last digits a computer loses. 107495423.25 is not 107495423, however large it is. */
++const isSame = (a, b) => Math.abs(a - b) <= Math.max(1e-9, 1e-14 * Math.abs(b));
++const tidy = (value) => { const whole = Math.round(value); return isSame(whole, value) ? whole + 0 : value; };
++const isFraction = (value) => { for (let below = 1; below <= 1000; below += 1) if (isSame(Math.round(value * below) / below, value)) return true; return false; };
 +/** The real root. What stands under an even root is never negative here: every candidate made it a square, a fourth power … */
 +const rootOf = (value, index) => {
 +  if (Math.abs(value) < 1e-12) return 0;
@@ -352,7 +366,7 @@ index 0000000000000000000000000000000000000000..7af985561e5f52ad09deb46237ea76b9
 +};
 +
 +/** The first sentence that says something about the equation that is not so, in quotation marks; or null. */
-+export const wrongInWork = (words, { unknown, candidates, solutions }) => {
++export const wrongInWork = (words, { unknown, index, candidates, solutions }) => {
 +  const isOne = (values, value) => values.some((one) => near(one, value));
 +  const extraneous = candidates.filter((value) => !isOne(solutions, value));
 +  const side = String.raw`(?:nthRoot\([^(),]*,\s*\d\)|sqrt|cbrt|[-+*/^().\d\s]|(?<![A-Za-z])${unknown}(?![A-Za-z]))+`;
@@ -368,34 +382,48 @@ index 0000000000000000000000000000000000000000..7af985561e5f52ad09deb46237ea76b9
 +    // "x = 0 or x − 5 = 0" names every candidate.
 +    const eitherOr = sentence.split(/ or /).map((one) => [...one.matchAll(equation)].at(-1)?.[0]).filter(Boolean).map((one) => cutOut(one).split('='));
 +    const allNamed = eitherOr.length > 1 && candidates.every((value) => eitherOr.some(([left, right]) => { const [a, b] = [at(left, value), at(right || '', value)]; return a !== null && b !== null && near(a, b); }));
-+    for (const { 0: found, index } of sentence.matchAll(equation)) {
++    for (const { 0: found, index: start } of sentence.matchAll(equation)) {
 +      const sides = cutOut(found).split('=').map((one) => one.trim());
 +      const holds = (value) => { const values = sides.map((one) => at(one, value)); return values.every((one) => one !== null && near(one, values[0])); };
 +      const hasLetter = sides.some((one) => new RegExp(`(?<![A-Za-z])${unknown}(?![A-Za-z])`).test(one));
-+      const isFalse = /^\s*,?\s*(?:is|which is)? ?(?:false|not true)\b/i.test(sentence.slice(index + found.length));
++      const isFalse = /^\s*,?\s*(?:is|which is)? ?(?:false|not true)\b/i.test(sentence.slice(start + found.length));
 +      if (!hasLetter) { if (holds(0) === isFalse) return true; continue; }
 +      if (sides[0] === unknown && sides.slice(1).every((one) => !new RegExp(`(?<![A-Za-z])${unknown}(?![A-Za-z])`).test(one))) {
 +        const value = at(sides[1], 0);
 +        if (value === null || !holds(value) || !isOne(candidates, value)) return true;
 +        // "x = 0" by itself may be a candidate to try. Called the answer, or said alone, it must be a solution.
-+        const triedNext = /^\s*[:,]/.test(sentence.slice(index + found.length));
++        const triedNext = /^\s*[:,]/.test(sentence.slice(start + found.length));
 +        const listed = candidates.length > 1 && candidates.every((one) => [...sentence.matchAll(new RegExp(`${unknown} = (${NUMBER})`, 'g'))].some(([, said]) => near(at(said, 0), one)));
 +        if (!isOne(solutions, value) && !teaches && (/\b(?:solutions?|answers?)\b/i.test(sentence) || !(triedNext || listed || allNamed))) return true;
 +        continue;
 +      }
 +      // A root is true at the solutions only. Once both sides are raised to a power, every candidate must fit.
-+      const values = /sqrt|cbrt|nthRoot|\/\s*\d+\s*\)/.test(sides.join('=')) ? solutions : candidates;
++      const hasRoot = /sqrt|cbrt|nthRoot|\/\s*\d+\s*\)/.test(sides.join('='));
++      if (hasRoot && !solutions.length) {
++        // Nothing is true at a solution when there is none. The step must then lead to the same candidates, and to no solution.
++        const step = readRadical(sides.join('='));
++        const leadsThere = step.candidates ? !step.solutions.length && step.candidates.length === candidates.length && step.candidates.every((one) => isOne(candidates, one)) : candidates.every(holds);
++        if (!leadsThere) return true;
++        continue;
++      }
++      const values = hasRoot ? solutions : candidates;
 +      if (/ or /.test(sentence) && !/sqrt|cbrt|nthRoot/.test(found) ? !values.some(holds) : !values.every(holds)) return true;
 +    }
 +    if (sentence.replace(equation, ' ').includes('=')) return true;
 +    const named = (pattern) => [...sentence.matchAll(new RegExp(pattern, 'gi'))].flatMap(([, some]) => (some.match(new RegExp(NUMBER, 'g')) || []).map((one) => at(one, 0)));
 +    const some = `(${NUMBER}(?:(?:,| and| or|, and)(?: ${unknown} =)? ${NUMBER})*)`;
 +    if (named(`${some},? (?:is|are|must be) (?:both )?(?:extraneous|not (?:a |the )?solutions?)`).some((value) => !isOne(extraneous, value))) return true;
-+    if (named(`\\b(?:reject|discard|throw out|cross out)(?: ${unknown} =)? ${some}`).some((value) => !isOne(extraneous, value))) return true;
++    if (named(`\\b(?:reject|discard|throw (?:out|away)|cross out)(?: ${unknown} =)? ${some}`).some((value) => !isOne(extraneous, value))) return true;
++    if (named(`\\bextraneous(?: (?:solution|value|answer|candidate|one)s?)?(?: is| are|:)(?: ${unknown} =)? ${some}`).some((value) => !isOne(extraneous, value))) return true;
++    if (named(`\\b(?:accept|keep)(?: ${unknown} =)? ${some}`).some((value) => !isOne(solutions, value))) return true;
 +    if (named(`${some},? (?:does not|doesn['’]t|do not|fails?\\b)`).some((value) => isOne(solutions, value))) return true;
-+    if (named(`${some},? (?:works?\\b|checks?\\b|is (?:a|the|the only) solution|are (?:the )?solutions|solves?\\b)`).some((value) => !isOne(solutions, value))) return true;
-+    if (named(`\\b(?:solutions?|answers?)(?: is| are|:)(?: ${unknown} =)? ${some}`).some((value) => !isOne(solutions, value))) return true;
++    if (named(`${some},? (?:works?\\b|checks?\\b|is (?:a|the|the only) (?:solution|answer)|are (?:the )?solutions|solves?\\b)`).some((value) => !isOne(solutions, value))) return true;
++    if (named(`\\b(?<!extraneous )(?:solutions?|answers?)(?: is| are|:)(?: ${unknown} =)? ${some}`).some((value) => !isOne(solutions, value))) return true;
 +    if (named(`\\bcandidates?(?: is| are|:|,)(?: ${unknown} =)? ${some}`).some((value) => !isOne(candidates, value))) return true;
++    const count = /\b(one|two|1|2) (?:real )?solutions?\b/i.exec(sentence);
++    if (count && !teaches && !/\b(?:if|can|may|could|might)\b/i.test(sentence) && solutions.length !== (/one|1/i.test(count[1]) ? 1 : 2)) return true;
++    if (/\bkeep both\b/i.test(sentence) && extraneous.length) return true;
++    if (index === 2 ? /\bcube both sides\b/i.test(sentence) : /\bsquare both sides\b/i.test(sentence)) return true;
 +    if (/\b(?:both|all)(?: (?:candidates|values|answers))? (?:work|check|are (?:solutions|right|correct))\b/i.test(sentence) && extraneous.length) return true;
 +    if (/\b(?:neither|none)(?: (?:candidate|value|of them))? (?:works?|checks?)\b|\b(?:both|all)(?: \w+)? are extraneous\b/i.test(sentence) && solutions.length) return true;
 +    return /\bno (?:real )?solutions?\b/i.test(sentence) && solutions.length > 0 && !/\bif\b/i.test(sentence);
@@ -443,10 +471,10 @@ index dec2e8cac3167dfb14184d7c79f2fc3a43a408b7..379f88e0340fdea3f74f7d9cb855d15c
    for (const wrong of ['y ≥ x − 2 is dashed.', 'Both lines are dashed.', 'Every line is solid.', 'The lines meet at (3, 2).', 'Shade below y = x − 2.', '(3, 1) is a solution.', 'The first line is dashed.', 'The second line is included.', 'The lines cross at (1, 3).', '(9, 9) satisfies both.', 'The corner (1, 3) is included.']) says(hinted(wrong, two), 'needsYourLook', undefined, /could not match/);
 diff --git a/tests/platform/lessonRadicals.test.mjs b/tests/platform/lessonRadicals.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..c359079f3aae3580a303689732add29370ad2d0a
+index 0000000000000000000000000000000000000000..599ae77830812f58dc711fcfa79f74b0375ab01e
 --- /dev/null
 +++ b/tests/platform/lessonRadicals.test.mjs
-@@ -0,0 +1,104 @@
+@@ -0,0 +1,112 @@
 +// EQUATIONS WITH ONE ROOT, IN THE ANSWER CHECK (slice A5, part 7, of docs/plans/2026-12-22-built-in-ai-design.md.)
 +//
 +// functions/shared/lessonRadicals.mjs solves them a second way and holds the hints against the equation. The rule that matters
@@ -493,6 +521,11 @@ index 0000000000000000000000000000000000000000..c359079f3aae3580a303689732add293
 +  says(inStages({ prompt: 'Solve $\\sqrt{x + 1} + 5 = 2$.', radicalEquation: { radicand: { m: 1, b: 1 }, outside: 5, rhs: { m: 0, b: 2 } } }), 'checked', 'no solution (x = 8 is extraneous)');
 +  says(inStages({ prompt: 'Solve $7\\sqrt[6]{5m + 4} - 4 = 10$.', radicalEquation: { variable: 'm', index: 6, coefficient: 7, radicand: { m: 5, b: 4 }, outside: -4, rhs: { m: 0, b: 10 } } }), 'checked', 'm = 12');
 +  says(inStages({ prompt: 'Solve $\\sqrt{5x - 1} = 2x - 1$. One candidate is a fraction — check both.', radicalEquation: { radicand: { m: 5, b: -1 }, rhs: { m: 2, b: -1 } } }), 'checked', 'x = 2 (x = 1/4 is extraneous)');
++  // The step solver marks these as ordinary equations and asks for no check of the candidates. The other tool asks.
++  for (const [equation, answer] of [['(x + 9)^{\\frac{1}{2}} = 4', 'x = 7'], ['(x + 4)^{\\frac{1}{2}} + 2 = x', FIVE], ['\\sqrt[6]{x + 1} = 1', 'x = 0']]) says(inSteps({ prompt: `Solve $${equation}$.`, equationLatex: equation }), 'needsYourLook', answer, /does not ask the student to check/);
++  says(inStages({ prompt: 'Solve $(x + 9)^{\\frac{1}{2}} = 4$.', radicalEquation: { radicand: { m: 1, b: 9 }, rhs: { m: 0, b: 4 }, notation: 'exponent' } }), 'checked', 'x = 7');
++  // A large answer is not rounded to a whole number.
++  says(inStages({ prompt: 'Solve $\\sqrt[8]{4x + 1} = 14$.', radicalEquation: { index: 8, radicand: { m: 4, b: 1 }, rhs: { m: 0, b: 14 } } }), 'checked', 'x = 1475789055/4');
 +  // Candidates one apart: the wrong answers this check tries must not be the right one by accident.
 +  says(inSteps({ prompt: 'Solve $\\sqrt{3x - 5} = 3x - 7$.', equationLatex: 'sqrt(3x - 5) = 3x - 7' }), 'checked', 'x = 3 (x = 2 is extraneous)');
 +  says(inStages({ prompt: 'Solve $\\sqrt{3x - 5} = 3x - 7$.', radicalEquation: { radicand: { m: 3, b: -5 }, rhs: { m: 3, b: -7 } } }), 'checked', 'x = 3 (x = 2 is extraneous)');
@@ -539,13 +572,16 @@ index 0000000000000000000000000000000000000000..c359079f3aae3580a303689732add293
 +test('a hint or a step that says something untrue is read by a person', () => {
 +  const hinted = (words) => inSteps({ hints: [words] });
 +  for (const right of ['Square both sides: x + 4 = (x − 2)² = x² − 4x + 4.', '√(x + 4) = x − 2', '$\\sqrt{x + 4} = x - 2$', '0 = x² − 5x = x(x − 5), so x = 0 or x = 5.', 'x = 0: √4 + 2 = 4, but the right side is 0, so 0 is extraneous.', 'x = 5: √9 + 2 = 5, and the right side is 5, so 5 works.',
-+    'Test x = 0 and x = 5 in the original equation.', 'The candidates are 0 and 5.', 'Only 5 works.', 'x = 0 or x − 5 = 0', 'Reject 0.', 'A square root is never negative.', '0 is not a solution.', 'x = 0: √4 + 2 = 4.', 'If no candidate works, there is no solution.']) says(hinted(right), 'checked', FIVE);
++    'Test x = 0 and x = 5 in the original equation.', 'The candidates are 0 and 5.', 'Only 5 works.', 'x = 0 or x − 5 = 0', 'Reject 0.', 'A square root is never negative.', '0 is not a solution.', 'Accept 5.', 'The extraneous solution is 0.', 'There is one solution.', 'There may be two solutions.', '5 is the answer.', 'x = 0: √4 + 2 = 4.', 'If no candidate works, there is no solution.']) says(hinted(right), 'checked', FIVE);
 +  for (const wrong of ['Square both sides: x + 4 = x² + 4.', '√(x + 4) = x + 2', '$\\sqrt{x + 4} = x + 2$', 'so x = 0 or x = 6', 'So x = 0.', 'x equals 0', 'The solutions are x = 0 and x = 5.', 'The answer is 0.', 'Both candidates work.', 'Both are right.', '0 is a solution.', '0 works.', '5 is extraneous.',
-+    'So 5 does not work.', 'Reject 5.', 'There is no solution.', '√16 = 8', 'x = 0: √4 + 2 = 0', 'The candidates are 1 and 5.', 'Neither candidate works.', 'x + 4 = y', 'y=x + 4', 'Check x = 6.', 'Its solutions: x = 0 or x = 5.', 'Its solutions (x = 0 or x = 5) come next.']) says(hinted(wrong), 'needsYourLook', FIVE, /could not match that to the equation/);
++    'So 5 does not work.', 'Reject 5.', 'There is no solution.', '√16 = 8', 'x = 0: √4 + 2 = 0', 'The candidates are 1 and 5.', 'Neither candidate works.', '0 is the answer.', 'The extraneous solution is 5.', 'Extraneous: 5', 'Throw away 5.', 'Accept 0.', 'Keep both.', 'There are two solutions.', 'Cube both sides.', 'x + 4 = y', 'y=x + 4', 'Check x = 6.', 'Its solutions: x = 0 or x = 5.', 'Its solutions (x = 0 or x = 5) come next.']) says(hinted(wrong), 'needsYourLook', FIVE, /could not match that to the equation/);
 +  // Nothing solves it, so nothing said to solve it is true.
 +  const none = (words) => inSteps({ prompt: 'Solve $\\sqrt{x + 1} + 5 = 2$.', equationLatex: 'sqrt(x + 1) + 5 = 2', hints: [words] });
 +  says(none('√(x + 1) = −3, so x + 1 = 9 and the candidate is x = 8. It has no solution.'), 'checked');
-+  for (const wrong of ['So x = 8.', 'x + 1 = 6', '8 works.']) says(none(wrong), 'needsYourLook');
++  says(none('√(x + 1) = −3'), 'checked');
++  says(none('(√(x + 1))² = 9'), 'checked');
++  for (const wrong of ['√(x + 1) = 3', '√(x + 1) = −4', '√(x + 1) + 5 = 8', 'There is one solution.', 'So x = 8.', 'x + 1 = 6', '8 works.']) says(none(wrong), 'needsYourLook');
++  says(inSteps({ prompt: 'Solve $\\sqrt[3]{x + 1} = 2$.', equationLatex: '\\sqrt[3]{x + 1} = 2', hints: ['Square both sides.'] }), 'needsYourLook', 'x = 7');
 +  const example = (instruction) => inSteps({ guidedNotes: { steps: [{ title: 'Worked example', instruction }] } });
 +  says(example('Solve √(x + 5) = 3. Square: x + 5 = 9, so x = 4.'), 'checked', FIVE);
 +  says(example('Solve √(x + 5) = 3. Square: x + 5 = 9, so x = 5.'), 'needsYourLook', FIVE, /^A worked example says/);

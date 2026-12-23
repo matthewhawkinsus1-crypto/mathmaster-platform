@@ -212,13 +212,13 @@ The check now solves **equations with one root**, such as √(x + 4) + 2 = x, in
 
 Two points audit ten raised on ANSWER-CHECK-6 are closed here: "all points on or above it" is no longer refused, and "the y-intercept is (0, 2)" is held against the line.
 
-**Left to the teacher:** two roots, a root of a square, answers that are not whole numbers or fractions, stories, and the "select the genuine candidates" mode.
+**Left to the teacher:** in the step solver, a root written as a power, (x + 9)^(1/2) = 4, and a sixth root or higher: that tool marks them as ordinary equations and never asks for the check of a candidate. In both tools: two roots, a root of a square, answers that are not whole numbers or fractions, stories, and the "select the genuine candidates" mode.
 
 **Still not caught:** a wrong hint with its numbers in words ("zero is a solution"). The screen must say that the hints still need reading.
 
 **One older test changed.** It used √(x + 4) + 2 = x as an equation the check cannot read. It can now, so the test says so, and uses two roots and a square for the same guard.
 
-**Gates.** Tree `e685ad888d0a`. Ledger 0, lint 0; the check is in no page. 52 of 52 planted faults fail a test, and the 76 of part 6 still do. Full run: going now.
+**Gates.** Tree `7796ee6ef03b`. Ledger 0, lint 0; the check is in no page. 67 of 67 planted faults fail a test, and the 76 of part 6 still do. Full run: going now.
 
 ## CARDS-PREDICT (after CARDS-CORRECTIONS)
 
@@ -267,7 +267,7 @@ f255823de046f07acd03f92394775b9c09f37c5dba7215e2571c8c1609cfc2c6  ANSWER-CHECK-3
 389911bbe1949d33523ebd2b2cf37874a457b7d19abaf5c4fc7bdbb0e6fc911c  ANSWER-CHECK-4.patch
 5f292d839bd750549cba8422122b740d0d3ccf3e4beb5901e8b8725d69c0dae3  ANSWER-CHECK-5.patch
 450a9270dea62f460fbdc0046b0b2d9cd413163782f887aaca198d113cde6db1  ANSWER-CHECK-6.patch
-18d1d22a5c78f576967d0dd772d39fad12299a6d43862072314ed822a52bcce9  ANSWER-CHECK-7.patch
+b09e8cd31b83b3f024b80bce9e5a20516dfcc4664657dbb2f1ca213f0c05e4dd  ANSWER-CHECK-7.patch
 ```
 
 **The build, compared by file size (783 files).**
