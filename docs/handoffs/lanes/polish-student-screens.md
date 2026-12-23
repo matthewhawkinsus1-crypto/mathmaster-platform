@@ -217,7 +217,9 @@ Checked against main `e9327740ce0d`, the rows' HELD BY words, and 1,083 patch fi
 Two merges: #941 (lesson content and its marking) and #948 (a reopened Warm-Up). 157 files, none of them mine; under `src/` only `pathReleaseManifest.generated.js`.
 
 - **All 26 apply unchanged, same sha256.** Stacked with `ALL-26-STACKED.patch`: tree `b404ade08991`, ledger exit 0. Nothing else has run on this base.
-- **The browser jobs stay on `dc8f618d28a3`** unless the lanes lead says otherwise: main now moves about once an hour and the 82 take many hours, so a list that follows it never ends. At the end, the jobs that open what these merges changed run again on the newest main; `tests/browser/teacherWorkflow/fakeServer.js`, which the student and teacher journeys use, is the one browser file that moved.
+- **Which browser jobs run where,** by the lanes lead's rulings of 16:40 and 16:52 UTC (one built file differs between the two mains, the Administration screen "Path coverage"):
+  - **On the newest main, 24 jobs:** all 21 of `student-teacher-journeys`, because they use `tests/browser/teacherWorkflow/fakeServer.js`, which now runs the changed marking code; `pass3-test-cycle-lifecycle` and `pass3-test-cycle-rich-tools`, because they turn in and mark Tests on the changed server functions; `question-family-cases-browser`, because it reads questions. The 21 had not started, so they run there only; the other three run a second time.
+  - **On `dc8f618d28a3`, the rest.** I name no job for Administration, Path coverage: I have not found one that opens it, by the names of the 82 jobs' commands.
 - **First group on `dc8f618d28a3`: 8 of 8 pass** (Live Challenge, the pass-3 emulator jobs, keyboard and names, which has ROW-109's and ROW-180's own check).
 
 ## On `dc8f618d28a3` (15:25 UTC, 23 December)
