@@ -6,7 +6,7 @@ Newest first.
 
 **Audit three, 20:18 UTC, in full:** "Audit three: all four re-cuts CONFIRMED on 5083a3cd6aac: 06b166a78146, b341b76b5989, cca1ca3b8d01 and, still held, 6805efceefd8. Trees match, no line of yours moved. The Library patch and #901 do not clash: I drove six lessons from the Library with no class chosen, and each opened with the focus on its card. With a class chosen I leave it to your browser run. Your emulator totals are recorded as your account."
 
-- **Owed:** HELD-LIBRARY-OPENS-ITS-LESSON on this main with a class chosen, on screen. CI's list does not cover it, so I drive it by hand.
+- **HELD-LIBRARY-OPENS-ITS-LESSON with a class chosen, driven by me on this main:** right. All twenty-one joined (tree `dfa160d014e5`), a production build with the emulators in the sealed rig (`5b720c821`), CI's fonts, at 1366 and at 1024 by 768: teacher sign-in, Assignments, a class of the teacher's own chosen, Library. A lesson given to that class opens with the focus on its card and no banner. One that is not given opens beside the class's own lesson, with the focus on its card and "Opened from Library · not given to this class"; Clear filter takes both away. The class stays chosen throughout. With no class chosen it is as audit three says. Not driven: a lesson given only to a colleague's class.
 
 ## 2026-12-23, 20:17 UTC: pull request #962 is not my exit ticket fix, and the two agree
 
