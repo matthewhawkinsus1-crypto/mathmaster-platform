@@ -156,7 +156,7 @@ There is no cut of L for after A and B2: it clashes there in that record only, a
 - **Run here first, nearest first, 40 jobs:** the keyboard and names job (it holds `closedVerdictChip.mjs`), the 12 student runtime jobs, submit and finish, question families, the student journeys, the 10 Work View jobs, the student large-text jobs, contrast and target size, and focus not obscured. **None has run yet.**
 - **The other 42, by the lead's ruling:** 28 directly import a changed file, 11 reach one only on demand and 3 not at all (I first told the lead "about 29 and 13"). The 14 are cited from the student screens lane. The 28 were read, below: **11 join the run here, which makes 51; 17 are cited, which makes 31.** Nothing is cited as passed until that lane has sent the result.
 
-The three questions, asked of each of the 28: does any step (1) close a question so a verdict is drawn, (2) reach a last try, (3) open a question on a phone or upright tablet and close it, or measure the laptop's bottom bar? Read from the drivers, not from a run. Where I could not rule it out I wrote yes.
+The three questions, asked of each of the 28: does any step (1) close a question so a verdict is drawn, (2) reach a last try, (3) open a question on a phone or upright tablet and close it, or measure the laptop's bottom bar? Read from the drivers, not from a run. The student-polish audit read the drivers of the 17 cited rows too and moved none. Where I could not rule it out I wrote yes.
 
 | Job | Any yes? | What its checks do |
 | --- | --- | --- |
@@ -204,6 +204,10 @@ The three questions, asked of each of the 28: does any step (1) close a question
 | Platform tests that name the bars or the question screen | 348 pass |
 | `resizeLoopJourneys.mjs`, which CI runs | Passes on main and with the patch |
 | Ledger, `switchLedger.test.mjs`, first load | Exit 0; exit 0; 0 bytes |
+
+**Browser jobs it gets after the audit's verdict:** at least the ones that measure the bottom bar, named by the audit: the six keyboard sweeps, focus not obscured and the student large-text jobs, on tree `2e23ed210da2` (the 26, A, B and this).
+
+**How often its watcher wakes,** measured by the audit: once as a question opens, 2 in all for two points and a long drag on a graph, and none while typing, scrolling or idle.
 
 **Not run yet:** the full suite with it. The new browser check is in no workflow. Chromium only.
 
