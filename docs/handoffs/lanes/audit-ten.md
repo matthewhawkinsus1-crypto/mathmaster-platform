@@ -1076,20 +1076,20 @@ It solves one to three inequalities to graph in x and y. The mathematics is soun
 
 - **Wrong keys:** 2,941 random questions. With a wrong key, 940 are refused, 348 are left to the teacher and none is "checked". With a right key, 1,186 are checked, 467 left to the teacher and none refused.
 - **Regions:** 80,000 sets, against exact whole-number arithmetic. All are called right or left open, except 22 of the sets with numbers in the thousands, whose corners lie beyond the 100,000 square.
-- **Questions that ask for more:** 24 of my own sentences. None is "checked".
+- **Questions that ask for more:** 25 of my own sentences. None is "checked".
 
 **Owed: right written answers that are refused.** The teacher is told that MathMaster got a different answer.
 
 | Question | Right answer, refused |
 |---|---|
-| y > 2x + 1 | (y > 2x + 1) in brackets, with or without "dashed"; the same in `\\( \\)` |
+| y > 2x + 1 | (y > 2x + 1) in brackets, with or without "dashed"; the same between `\( \)` |
 | y > 2x + 1 | shaded to the left |
 | y > 2x + 1 | not bounded |
 | y ≥ x − 2 and y < −x + 4 | solid y = x − 2, dashed y = −x + 4 |
 
 **Owed: an answer that is not one.** "y = 2x + 1" is "checked" as the answer to y > 2x + 1. It should be left to the teacher.
 
-- **Wrong hints:** 61 of my 97 wrong hints come out "checked", among them "The points on the line are included" and "The first line is dashed". The condition on ANSWER-CHECK-5 therefore matters more here: a screen that shows "checked" must say that the hints still need reading.
+- **Wrong hints:** 60 of my 96 wrong hints come out "checked", among them "The points on the line are included" and "The first line is dashed". The condition on ANSWER-CHECK-5 therefore matters more here: a screen that shows "checked" must say that the hints still need reading.
 - **Tests:** 12 of 18 faults red. The lane has the six that stay green. 45 of 45 tests pass, ledger 0 against main, lint 0.
 - **Not run by me:** the full suite, which the lane is running, and the 1,826 bank questions.
 
