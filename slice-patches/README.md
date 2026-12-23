@@ -1,6 +1,6 @@
 # Secure Test squeeze lane: patches
 
-A safeguard with two forms of one change (below), and a separate one for assignments, `ASSIGNMENT-SHEET-BESIDE-QUESTION` (at the end).
+A safeguard with two forms of one change (below), and two separate ones at the end: `ASSIGNMENT-SHEET-BESIDE-QUESTION` and `TEST-SCRATCHPAD-KEEPS-DRAWING`.
 
 Cut and tested on main `44403d0d1fe9`. They also apply on `e9327740ce0d`, the newest main at 04:06 UTC on 23 December, which changed none of these files. Open patch 1, then form 2, as two pull requests. **Form 1 is withdrawn** and kept on file only. Patch 1 and form 2 wait for the owner's yes.
 
@@ -116,3 +116,46 @@ A real Chromebook or tablet, Safari, Firefox, dark mode and forced colours with 
 - **With the two forms above:** either order gives the same product code. They conflict in one ledger record only (`AssignmentReferenceSheet.jsx.json`). Keep both entries.
 - **With row 33:** applies.
 - **Not checked:** larger text, a real device, Safari, Firefox.
+
+# `TEST-SCRATCHPAD-KEEPS-DRAWING`
+
+**A fault on main.** In a secure Test a student draws on the scratchpad, presses "Save & Close", opens it again, and the page is blank. With the patch the drawing is there until the Test screen closes.
+
+| | |
+| --- | --- |
+| Base | main `e9327740ce0d` |
+| sha256 | `3b2dc93ef8b0353e5c4de77d70da46a9b82bb20854454ec5a16abd8afb6c4f9f` |
+| Tree after | `32c8e67a1d85fe608011917949d4281aec5c39ef` |
+| Files under `src/` | new `platform/assessment/testScratchpads.js`; `RichQuestionRuntime.jsx`, 9 lines in; `SecureExamContainer.jsx`, 3 lines in. **Not** `QuestionEngine.jsx` |
+| Server functions | none |
+| First load, by content | 0 bytes on all three pages |
+| Ledger, lint | exit 0, exit 0 |
+| Waits for the owner | yes: it changes what students see |
+
+**Where the pages are kept:** in the page's memory only, one entry per question under the Test's own key. Nothing goes to the device's storage or the server.
+
+**The limit, to tell the owner:** if the page reloads, or the student leaves the Test and comes back, the drawing is lost, as today. Typed answers are kept, as today.
+
+| Checked in the browser | Main | With the patch |
+| --- | --- | --- |
+| Save & Close, open again | blank | the drawing |
+| Another question and back | blank | the drawing |
+| A teacher's pause | not reached | the drawing |
+| Submitted; time up; closed by the teacher; left | nothing kept | emptied, each one |
+| The device's storage | no drawing | no drawing |
+| **A second student on the same page**, never reloaded, on the emulators: A draws and signs out, B signs in and opens their own Test | not run | emptied at sign-out; B's scratchpad is blank |
+
+- **Memory:** a page filled edge to edge with ink is 349,415 characters. On 40 questions that is 14 MB for one page each and 56 MB for four. The most the scratchpad allows, four pages of 700,000 characters on 40 questions, is 112 MB. Emptying gives it all back.
+- **Mutations, each caught by an automatic test:** never emptied, emptied only on leaving, the engine not given the pages, a teacher's preview keeping them, another question's pages shown, a clear that does nothing.
+- **Full suite:** still running.
+- **Each save softens the drawing a little** (1,698 dots of ink, then 1,643, 1,599 and 1,561), because the scratchpad saves compressed pictures. This patch does not change that.
+
+**With other patches,** on `e9327740ce0d`, before and after:
+
+| Patch | Product code | Ledger |
+| --- | --- | --- |
+| The four late-answer patches, with or without their save-retry draft V3 | the same both ways | clash in `SecureExamContainer.jsx.json`; keep both entries |
+| Save-retry draft V3 alone | the same both ways | the same clash |
+| Sign-in storage patch; patch 1 with form 2; the assignment sheet patch | the same both ways | no clash |
+
+Save-retry V5 is not out yet, so it was not tried.

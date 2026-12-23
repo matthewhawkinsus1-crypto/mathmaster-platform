@@ -21,9 +21,23 @@ Form 2 was walked in a teacher's own Test at 14 window and text sizes: nothing i
 
 **The lead's ruling, 03:14 UTC:** add audit three's test, and cut the second form, because students copy numbers from the question into the calculator.
 
-## A secure Test's scratchpad loses its drawing: reproduced, not cut
+## A secure Test's scratchpad loses its drawing
 
-On main, in the secure Test's sandbox page: a line is drawn (1,698 dots of ink), "Save & Close" is pressed, and the scratchpad opens again with none. The same after moving to another question and back. Found by this lane's audit; the design is with the lead.
+On main, a line is drawn, "Save & Close" is pressed, and the scratchpad opens again blank. Found by this lane's audit. **Cut** as `TEST-SCRATCHPAD-KEEPS-DRAWING`: the drawing is kept in the page's memory until the Test is over on that screen. A reload still loses it; the lead accepted that, and it goes to the owner as a stated limit.
+
+By reading, My Math Path and Corrections give the scratchpad nowhere to keep pages either. To be checked.
+
+## Claim: the reference sheet on a phone, not cut
+
+**What a student sees:** on an ordinary assignment at 390 by 844, the sheet covers the whole question, so a formula and the numbers are never seen together. The same at 360 by 640 and 412 by 915.
+
+**Proposed:** on a phone the sheet takes the lower 42% of the screen, and the question keeps scrolling above it.
+
+**Tried as a throwaway style in the real app:** every part of the question could then be reached with the sheet open (task, all 8 numbers, answer box, Submit), at all three sizes, with 42% and with 50%. [Today, then 50% and 42% at 390, then 50% and 42% at 360](secure-test-squeeze/shots/11-phone-sheet-tried.jpg)
+
+**The cost:** about three formulas show at a time. On the smallest phone, 360 by 640, little of the work area shows between the task and the buttons until the student folds the task away.
+
+**File:** `src/components/assessment/AssignmentReferenceSheet.jsx`, on top of `ASSIGNMENT-SHEET-BESIDE-QUESTION`. A secure Test's sheet is another file and would not change.
 
 ## A teacher's own Test, seen on the emulators
 
@@ -140,7 +154,7 @@ In `secure-test-squeeze/rig/`, built from the first-hour and Safari lanes' rigs.
 | Digital SAT practice test with a wide tool in it, 1400 wide and up, tools left open while moving (row 353) | The question is one word a line, or a tool covers its start | yes | student, once a practice test has such a question | `src/components/assessment/examToolDrawerHooks.js` (patch 1) | made-up student and question |
 | Ordinary assignment, upright tablet, 175% zoom or a phone held sideways, press References | The sheet lies over half the task, the table and the answer box | yes | student | `src/components/student/MathToolMobileLayout.css:53` clears the room; the cure is in `AssignmentReferenceSheet.jsx` (patch `ASSIGNMENT-SHEET-BESIDE-QUESTION`) | found by this lane's audit, made-up lesson |
 | Phone, ordinary assignment, press References | The sheet covers the whole question, so formulas and numbers are never seen together | no | student | `src/components/assessment/AssignmentReferenceSheet.jsx` | made-up lesson |
-| Secure test, a question with a tool: draw on the scratchpad, Save & Close, open it again | The drawing is gone | yes | student | the Test gives `src/QuestionEngine.jsx` (`openScratchpad`) nowhere to keep pages; design with the lead | sandbox Test, made-up question |
+| Secure test, a question with a tool: draw on the scratchpad, Save & Close, open it again | The drawing is gone | yes | student | the Test gave the scratchpad nowhere to keep pages (patch `TEST-SCRATCHPAD-KEEPS-DRAWING`) | sandbox Test, made-up question |
 | Digital SAT practice test, one tool open, upright tablet | The question is a thin column, two to four words a line | yes | student | `src/platform/assessment/examToolLayout.js` (form 1; form 2 leaves it) | made-up student, long question |
 | Digital SAT practice test, both tools open, text at 200% | Two words a line between the tools | no | student | the same file (either form) | the same |
 | Digital SAT practice test, reference sheet open, text at 200% | "Close" touches the right edge of its button | no | student | `src/components/assessment/SatReferenceSheet.jsx` | the same |
