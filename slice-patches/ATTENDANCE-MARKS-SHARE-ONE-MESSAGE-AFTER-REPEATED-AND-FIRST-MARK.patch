@@ -1,12 +1,15 @@
 diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json
-index cff10de2f..d8f143115 100644
+index 8709a8230..8be647c2c 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json
-@@ -1,4 +1,4 @@
+@@ -1,6 +1,6 @@
  [
  {"key":"285ec4e018822bf7","at":"+253","box":"a","what":"The first attendance mark of a day is not called a correction (accessibility review, P58). Words only; waits for the owner's yes; notes/attendance-first-mark-words.md"},
+ {"key":"2f66bcf1dc345b53","at":"+60","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+-{"key":"d41efd079cbe8ffe","at":"+18","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
 -{"key":"dc024cb31fb3f5c1","at":"+256,4","box":"a","what":"The first attendance mark of a day is not called a correction (accessibility review, P58). Words only; waits for the owner's yes; notes/attendance-first-mark-words.md"}
-+{"key":"99a5b13d19092dcd","at":"+256,7","box":"a","what":"The first attendance mark of a day is not called a correction (P58; waits for the owner's yes; notes/attendance-first-mark-words.md). Merged with: a first mark and a correction share one message instead of leaving two up (accessibility review, F63). Errors, and each extension that needs a look, keep their own."}
++{"key":"99a5b13d19092dcd","at":"+256,7","box":"a","what":"The first attendance mark of a day is not called a correction (P58; waits for the owner's yes; notes/attendance-first-mark-words.md). Merged with: a first mark and a correction share one message instead of leaving two up (accessibility review, F63). Errors, and each extension that needs a look, keep their own."},
++{"key":"d41efd079cbe8ffe","at":"+18","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
  ]
 diff --git a/docs/plans/switch-ledger/src/ui/Toast.jsx.json b/docs/plans/switch-ledger/src/ui/Toast.jsx.json
 index a41dea555..f08e01191 100644

@@ -1645,6 +1645,49 @@ They run on the fifteen after the present list, on the same main and tree (`c31c
 
 **After the browser list:** `tests/platform` and the emulator suites once, on all fifteen, on the newest main.
 
+# Part 34: main moved to `5083a3cd6aac`; two attendance patches cut again, records only (23 December, 19:46 UTC)
+
+**Two patches did not apply as they were.** The merge gives `attendanceExtensionControls.js` its first ledger record; both patches had created that same file. Cut again from main's file, main's two entries untouched:
+
+| Patch | Old sha256 | New sha256 |
+|---|---|---|
+| ATTENDANCE-FIRST-MARK-WORDS | `bf6d36f7ae73` | `22f7be631cf30aae310c93073411a563e5f6a4651b4bc61a4a4995a82db4f303` |
+| ATTENDANCE-MARKS-SHARE-ONE-MESSAGE-AFTER-REPEATED-AND-FIRST-MARK | `6fa67f91f007` | `354c91e9128b6662fa947659a81e40eef840ba5fe2728ad5c825ffff71efe7d2` |
+
+**Only that one record differs.** What the fifteen change under `src/` and `tests/` is the same change as on `7ce89961f5ce` (same git patch id). The merge also edits `attendanceExtensionControls.js` itself, two lines far from this lane's. The new files apply from `5083a3cd6aac` on, not on older mains. They wait for their audit again.
+
+**The other thirteen apply unchanged, same sha256.** On all fifteen: `ledger:switches` exit 0, lint exit 0, and 142 of 142 in the platform tests of attendance, messages, questions and the merge's own two (`teacherScreenClasses`, `feedbackReleaseHold`). Full tree `b0312991a5e545371eaadba19f661ad5281ca64f`.
+
+| Patch | Tree on `5083a3cd6aac` |
+|---|---|
+| TEKS-COURSE-CHOSEN-SAID | `a325230e12c4` |
+| TEKS-PATHWAY-KEEPS-PLACE | `5110d7bbb0f8` |
+| TEKS-PATHWAY-WORDS | `e266d9279547` |
+| DISCIPLINE-PRESS-SAID | `668b511f820c` |
+| ATTENDANCE-FIRST-MARK-WORDS | `2a60a6f3cf19` |
+| ADD-A-REWARD-NOT-IN-ERROR | `d3ffbf99c110` |
+| LIVE-ATTENDANCE-KEEPS-PLACE | `ba90dbfb28ea` |
+| ATTENDANCE-HISTORY-KEEPS-PLACE | `5cb3247cab97` |
+| QUESTION-TAKES-NO-EARLY-PRESS | `4d544ea98340` |
+| STAAR-REFERENCES-WINDOW-FITS-ALONE | `1013bf4d34fa` |
+| DISCIPLINE-HELD-KEY-ONCE, after PRESS-SAID | `77f89ac505e0` |
+| DISCIPLINE-UNDO-KEEPS-PLACE, after PRESS-SAID and with its records join | `fd004a87f206` |
+| REWARD-SUGGESTION-KEEPS-PLACE, after ADD-A-REWARD | `402681e9fcb5` |
+| TEST-QUESTION, after QUESTION | `078bebcfa5ee` |
+| REPEATED-MESSAGE, after both QUESTION patches | `1ada2e759fd9` |
+| ATTENDANCE-MARKS-SHARE-ONE-MESSAGE, after those four (the five that land together) | `1a1624c64d73` |
+| **All fifteen with the two joins** | `b0312991a5e5` |
+
+**The six jobs on `716113f5d045`: 5 passed, 1 red that is known.** `teams-family-emails` exits 1. Two of its three checks, `teamsEmailPage.mjs` and `teamsReportCardPage.mjs`, exit 9 with every line `ok` and the runner's `REACHED` warning; the third passes. That is exactly the row in the rig's `KNOWN-LOCAL-RESULTS.md`: the checks answer the outside address themselves, and nothing got out. It was not run again here on main alone.
+
+**The browser list is split once more,** by what this merge truly reaches: the teacher test school (`fakeFirestore.js`, `fixture.js`), Teacher Home, the teacher workspace, the class bar, Pre-Flight and the student drawer. `classModel.mjs` changes only for a class marked `sharesPeriod`, which only teacher screens set, so no server job is added for it.
+
+- **Stand on `716113f5d045` (6):** `pass3-test-cycle-lifecycle`, `pass3-graph-feature-rush`, `pass3-systems-rush-screens`, `pass3-graph-the-line`, `accommodation-review`, `teams-family-emails`.
+- **Run on `7ce89961f5ce`, tree `1ac33f7582e7` (26):** `browser-keyboard-sweep/chromebook-1`, `browser-keyboard-sweep/chromebook-2`, `browser-keyboard-sweep/chromebook-3`, `browser-keyboard-sweep/phone-1`, `browser-keyboard-sweep/phone-2`, `browser-keyboard-sweep/phone-3`, `certify/capabilities`, `browser`, `pass3-test-cycle-rich-tools`, `pass3-live-challenge-shell`, `student-runtime`, `student-runtime-2`, `student-runtime-3`, `student-runtime-4`, `pass3-student-screens`, `radical-step-algebra/solves`, `radical-step-algebra/versions`, `radical-step-algebra/misses`, `radical-workshop`, `response-formats`, `every-question-renders`, `student`, `student-teaching`, `student-replays`, `student-representations`, `work-view-matrix`.
+- **Run on `5083a3cd6aac`, tree `b0312991a5e5` (the other 40).** `pass3-student-journeys` has a new check there, `colleagueClassJourneys.mjs`.
+
+This replaces the lists in part 33. `browser-accessibility-ratchet` and `browser-accessibility-contrast-and-targets` were running on `7ce89961f5ce` when main moved; they finish there and run again.
+
 # Comparison, all parts
 
 ## Against the conformance report draft
