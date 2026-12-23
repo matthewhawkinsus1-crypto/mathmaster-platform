@@ -4,6 +4,38 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### The shared rig's REACHED alarm, 2026-12-23, 21:20 UTC: TAKE WITH CHANGES
+
+Read: `alarm-NOT-IN-USE.patch`, sha256 `f1e9af90…`, at `4521b7338` on `claude/lane-safari-firefox-walk`. The lane's own proofs pass here, exit 0. As it stands it goes quiet on real answers that today's rig rings on, and it does not cure the job it was written for.
+
+**36 attacks and a race, each in a sealed network of its own, Chromium, on today's rig and on the patched one.** A server on the sealed card counted the calls, so "real" is measured, not guessed.
+
+| What was planted | Today's rig | The patch | With the change |
+| --- | --- | --- | --- |
+| `route.fetch`, then only the body handed on | rings | **quiet** | rings |
+| the same for another address | rings | **quiet** | rings |
+| `page.request.get`, body handed on | rings | **quiet** | rings |
+| Node's own `fetch` earlier, body handed on | rings | **quiet** | quiet; the Node guard refuses and logs it |
+| let on first, a late stand-in after, the driver ends on the response | rings 5 of 5 | **0 of 5** | 5 of 5 |
+| a stand-in that fails, then let on, the driver ends on the response | rings 5 of 5 | **0 of 5** | 5 of 5 |
+| the lane's own doubt: a stand-in before the rig has seen any request | false ring | false ring | no ring |
+| the job `teams-family-emails` | exit 9 | **still exit 9**: that false ring | passes, 11 stand-ins logged |
+
+- **The Node guard softens the first four:** in a rig run it refuses the driver's own fetch, so no real answer comes back. It does not touch the race, where the browser makes the call.
+- **Rings as it should on the patch and with the change:** service worker, worker, iframe, popup, second context, redirect chains, stand-in once and then real, fallback to continue, a local address sent on to a server, a cached answer, the rig's block taken off.
+- **Nothing set:** still blocked and logged, no alarm, for a page, a worker, a popup, a beacon, a service worker and a websocket.
+- **The blocking code** is not byte for byte the same: the patch puts `watch(route);` at the front of the blocking line. The rest of the line, the local addresses and the websocket line are the same.
+- **Exit 9 after the alarm:** proved by the lane's three cases, run here.
+
+**The exact change:** [ll-audit-rig-alarm-change.patch](ll-audit-rig-alarm-change.patch), sha256 `1c901b1b…`, on top of the lane's patch, `block.mjs` only. (1) What the driver fetches from outside rings at once, whatever is handed on. (2) A stand-in that fails or comes late takes its mark off again. (3) The rig sees one request of its own, to a local port where nobody listens, before any driver can answer. With it: the lane's proofs pass, the attacks are as in the table, and the rig's own start-up proof passes. The lane should add the table's rows to `alarm.mjs`.
+
+**Two gaps that are in today's rig too, neither made nor cured by the patch:**
+
+- **A shared worker's request passes the block and is not logged.** Only the sealed network stops it, and the log then says nothing was tried. The app's own source has no shared worker.
+- **A websocket that a driver itself connects to its server** (`connectToServer`) neither rings nor is logged.
+
+**Not run:** Firefox and Safari, a persistent context, any other CI job with the change on.
+
 ### The assignment's formula sheet and the strip: verdicts, 2026-12-23, 17:25 UTC
 
 The lane's full suite is in, on the exact tree I confirmed, `5327278cb4ca` (main `c31cb695c453`, the landing order, the four sheets, the strip). As the lane reports, not run by me: platform 22,488 of 22,490, 0 failed, 2 skipped; `tests/tools` 2,031 of 2,031; 21 of 21 plain steps. With my own reading and measuring at 16:35 UTC, below:
