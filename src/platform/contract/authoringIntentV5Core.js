@@ -364,13 +364,51 @@ const hasGraphOrFunctionIntent = (q = {}) => (
   || isObject(q.visual?.graph)
 );
 
+/*
+ * A LINE KEEPS EVERY NUMBER ITS AUTHOR WROTE.
+ *
+ * A stored line is a slope and an intercept, so y = a(x − h) + k is worked out
+ * to y = ax + (k − ah): the same line. `h` used to be dropped, and 2(x − 3) + 5
+ * was drawn and marked as 2x + 5. Numbers that cannot be worked out (`b` beside
+ * a shift, or a family's {{h}}) are refused, naming them, never dropped.
+ */
+class FunctionNumbersError extends Error {}
+const isZero = (value) => value == null || value === '' || Number(value) === 0;
+const linearIntercept = (f, m) => {
+  const constant = f.b ?? f.intercept;
+  if (constant != null) {
+    const name = f.b != null ? 'b' : 'intercept';
+    const extra = ['h', 'k'].filter((key) => !isZero(f[key]) && !(key === 'k' && isZero(f.h) && String(f.k) === String(constant)));
+    if (extra.length) {
+      throw new FunctionNumbersError(`the linear function gives \`${name}\` and also ${extra.map((key) => `\`${key}\``).join(' and ')}, so its line is not certain. `
+        + 'Write it with `a`, `h` and `k`, or with `m` and `b`.');
+    }
+    return numberOrTemplateToken(constant);
+  }
+  const k = numberOrTemplateToken(f.k ?? 0);
+  if (isZero(f.h)) return k;
+  const shifted = Number(k) - Number(m) * Number(f.h);
+  if (!Number.isFinite(shifted)) {
+    throw new FunctionNumbersError('the linear function gives `h`, and its intercept cannot be worked out from these values. Write it with `m` and `b`.');
+  }
+  return Number(shifted.toFixed(10)) || 0;
+};
+
 const coreFunctionSpec = (raw = {}) => {
   const f = isObject(raw) ? raw : {};
+  // a, h, k and a base belong to every family, so they do not say which. m or
+  // b says a line, and a function with no numbers yet is one, as it was.
+  if (!clean(f.family || f.type) && ['a', 'h', 'k', 'base'].some((key) => f[key] != null) && ['m', 'slope', 'b', 'intercept'].every((key) => f[key] == null)) {
+    throw new FunctionNumbersError('the function gives numbers but no `family`, so its graph is not certain. Write `family`, such as "linear" or "quadratic".');
+  }
   const family = clean(f.family || f.type || 'linear');
   const type = family === 'line' ? 'linear' : family;
   if (type === 'linear') {
+    // Number('') is 0: a blank slope would be a level line.
+    const blank = ['a', 'm', 'slope', 'b', 'intercept', 'h', 'k'].find((key) => typeof f[key] === 'string' && !f[key].trim());
+    if (blank) throw new FunctionNumbersError(`the linear function's \`${blank}\` is blank. Write its number, or leave \`${blank}\` out.`);
     const m = numberOrTemplateToken(f.m ?? f.slope ?? f.a ?? 1);
-    const b = numberOrTemplateToken(f.b ?? f.intercept ?? f.k ?? 0);
+    const b = linearIntercept(f, m);
     return { type: 'linear', m, b, ...(f.domain ? { domain: f.domain } : {}) };
   }
   const out = { type };
@@ -1512,6 +1550,15 @@ const stampWorkflowProvenance = (out, source) => {
 };
 
 const compileOne = (q, index, repairs) => {
+  try {
+    return compileIntent(q, index, repairs);
+  } catch (error) {
+    if (error instanceof FunctionNumbersError) throw new Error(`V5 question ${index + 1}: ${error.message}`);
+    throw error;
+  }
+};
+
+const compileIntent = (q, index, repairs) => {
   if (!isObject(q)) throw new Error(`V5 question ${index + 1} must be an object.`);
   // Assignment V5 is the only authoring contract. Renderer types remain an
   // internal compiler decision and may never substitute for mathematical intent.
