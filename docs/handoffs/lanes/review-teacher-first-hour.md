@@ -672,6 +672,12 @@ No file the nine change was touched by any merge since `c9734b4b6bbe`, and none 
 
 The answer box asks the step whether it may take the cursor. Yes as a part opens and after "Check my step"; no while the student is still in the step. **My Math Path, driven on main and patched:** a run of 125 typed key by key stays whole on both, since its box waits for "Check my step"; but a digit typed and taken back after a right step opened the box and took the cursor on main. Cured too. Exit codes and planted faults are in the patch's note.
 
+**Its gates, on `474dd9eef5ed`:** `tests/tools` and the 21 plain checks 0; four unit shards 0, 22,260 pass, 2 skipped; in CI's fonts `pass3-secure-screens` and `student-teaching` PASS; first load 0, 0, 0. Audit three: TAKE.
+
+### The nine in CI's fonts on `474dd9eef5ed`, before the list moved to the new main
+
+`pass3-student-screens-2` PASS, 19 commands. `browser-accessibility-keyboard-and-names`: 24 commands 0, and `calculatorKeyboard.mjs` red once, "1366x768: ArrowUp moves up". Run again alone, eight times on main and eight with the nine: 0 every time. The check waits a fixed 80 thousandths of a second after the key and the unit suite ran beside it, so timing is likely; not proved.
+
 ## Patches asked for by the lead
 
 Each is its own file, not applied. Both change what today's teachers see. Exit codes are real; "first load" is compressed bytes with the file-name hashes held still.
