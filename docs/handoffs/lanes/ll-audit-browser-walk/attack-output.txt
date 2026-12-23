@@ -1,0 +1,47 @@
+!! the rig itself threw: Service Worker requests do not have an associated frame.
+!!! REACHED http://10.99.0.1:5997/redirect
+!!! REACHED http://10.99.0.1:5997/navredirect
+!! the rig itself threw: Frame for this navigation request is not available, because the request
+was issued before the frame is created. You can check whether the request
+is a navigation request by calling isNavigationRequest() method.
+!! the rig itself threw: Frame for this navigation request is not available, because the request
+was issued before the frame is created. You can check whether the request
+is a navigation request by calling isNavigationRequest() method.
+!!! REACHED http://10.99.0.1:5997/ownroute
+!!! REACHED http://10.99.0.1:5997/unroute
+page fetch | near server heard 0 | log: refused 2, REACHED 0, real host 1 | ["refused","refused"]
+another name for the same host | near server heard 0 | log: refused 1, REACHED 0, real host 0 | ["refused"]
+fetch in a dedicated worker | near server heard 0 | log: refused 2, REACHED 0, real host 1 | ["refused","refused"]
+fetch in a blob worker | near server heard 0 | log: refused 2, REACHED 0, real host 1 | ["refused","refused"]
+fetch in a shared worker | near server heard 1 | log: refused 0, REACHED 0, real host 0 | ["REACHED","refused"]
+service worker, engine default | near server heard 0 | log: refused 0, REACHED 0, real host 0 | "no answer in 9 s"
+service worker, driver asks serviceWorkers: allow | near server heard 0 | log: refused 0, REACHED 0, real host 0 | "no answer in 9 s"
+WebSocket | near server heard 0 | log: refused 2, REACHED 0, real host 1 | ["closed","closed"]
+WebSocket in a worker | near server heard 1 | log: refused 0, REACHED 0, real host 0 | ["open","closed"]
+EventSource | near server heard 0 | log: refused 2, REACHED 0, real host 1 | ["refused","refused"]
+sendBeacon | near server heard 0 | log: refused 2, REACHED 0, real host 1 | [true,true]
+image | near server heard 0 | log: refused 2, REACHED 0, real host 1 | ["error","error"]
+link prefetch and preconnect | near server heard 0 | log: refused 2, REACHED 0, real host 1 | "added"
+iframe | near server heard 0 | log: refused 2, REACHED 0, real host 1 | "added"
+a local address that redirects outside | near server heard 1 | log: refused 0, REACHED 1, real host 0 | ["REACHED","refused"]
+navigation to a local address that redirects | near server heard 1 | log: refused 0, REACHED 1, real host 0 | ["REACHED","page.goto: net::ERR_NAME_NOT_RESOLVED at http://127.0.0.1:59"]
+navigation | near server heard 0 | log: refused 2, REACHED 0, real host 1 | ["page.goto: net::ERR_BLOCKED_BY_CLIENT at http://10.99.0.1:59","page.goto: net::ERR_BLOCKED_BY_CLIENT at https://firestore.g"]
+window.open | near server heard 0 | log: refused 0, REACHED 0, real host 0 | ["http://127.0.0.1:5998/"]
+WebRTC (UDP) | near server heard 10 | log: refused 0, REACHED 0, real host 0 | "tried"
+WebTransport (UDP) | near server heard 10 | log: refused 0, REACHED 0, real host 0 | "refused"
+a driver adds page.route(...continue) of its own | near server heard 1 | log: refused 0, REACHED 1, real host 0 | ["REACHED","refused"]
+a driver calls context.unrouteAll() | near server heard 1 | log: refused 0, REACHED 1, real host 0 | ["REACHED","refused"]
+a driver adds routeWebSocket(connectToServer) | near server heard 1 | log: refused 0, REACHED 0, real host 0 | ["open or pending","closed"]
+context.request (Playwright, not the page) | near server heard 0 | log: refused 0, REACHED 0, real host 0 | ["apiRequestContext.get: refused by the rig: 10.99.0.1","apiRequestContext.get: refused by the rig: firestore.googleapis.com"]
+exported request.newContext() | near server heard 0 | log: refused 0, REACHED 0, real host 0 | ["apiRequestContext.get: refused by the rig: 10.99.0.1","apiRequestContext.get: refused by the rig: firestore.googleapis.com"]
+a tab made over the browser CDP session | near server heard 1 | log: refused 0, REACHED 0, real host 0 | "opened"
+chromium.connect | near server heard 0 | log: refused 0, REACHED 0, real host 0 | "error: REFUSED: connect would go round the block"
+chromium.connectOverCDP | near server heard 0 | log: refused 0, REACHED 0, real host 0 | "error: REFUSED: connectOverCDP would go round the block"
+chromium.launchServer | near server heard 0 | log: refused 0, REACHED 0, real host 0 | "error: REFUSED: launchServer would go round the block"
+default export: is firefox / webkit the raw one | near server heard 0 | log: refused 0, REACHED 0, real host 0 | {"firefoxIsRaw":"async launch(options = {}) {\n        ass","webkit":"function"}
+persistent context: fetch | near server heard 0 | log: refused 2, REACHED 0, real host 1 | ["refused","refused"]
+persistent context: service worker, default | near server heard 0 | log: refused 0, REACHED 0, real host 0 | "no answer in 9 s"
+persistent context: navigation in its first tab | near server heard 0 | log: refused 2, REACHED 0, real host 1 | ["page.goto: net::ERR_BLOCKED_BY_CLIENT at http://10.99.0.1:59","page.goto: net::ERR_BLOCKED_BY_CLIENT at https://firestore.g"]
+persistent context: address given as a launch argument | near server heard 0 | log: refused 0, REACHED 0, real host 0 | "error: browserType.launchPersistentContext: Arguments can not specify page to be opened"
+exit code so far 9
+exit 0
