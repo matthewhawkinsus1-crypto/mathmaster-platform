@@ -141,7 +141,17 @@ The combined fix is commit `ffb0148502af`, base `3c11bfcef`, sha256 `ba00b6810b1
 | `14-empty-box-is-empty.patch` | tree `cb55373518e2` (the landing set, 2 and 6, then these in order) | `a14cb6bd671a` | `c00a766f79829053a0574d91822de5437abea5e87c17505a1b09a5564f80c872` | an answer box is empty until the student types; 159 related tests pass; full run queued, not yet audited |
 | `15-inverse-same-algebra.patch` | tree `a14cb6bd671a` (the landing set, 2 and 6, then these in order) | `7ebd556b4e9e` | `4be44ebf47ec65db90e3b105d761685838a1a51d53dc743795f8755b8edd9471` | an inverse function is right however its rule is written; ADDS MARKS, so it waits for the owner's yes; 159 related tests pass; full run queued, not yet audited |
 
-Built, gates still to finish, not here yet: `analyzeData` keeps its named model; Pre-Flight asks for the model (needs the one before it); exact fractions and square roots are right; empty answer boxes hold no sample; the import keeps four marking fields; an equal inverse function is right however it is written (it adds marks and waits for the owner's yes).
+**For the owner: patch 15 gives marks students do not get today.** Each answer below was typed into the real grader, on main `2e9ff54b9` and with patches 2, 6 and 10 to 15 on the landing set.
+
+| The key | The student types | Today | With patch 15 |
+|---|---|---|---|
+| `f^{-1}(x)=2/x+1` | `f^{-1}(x)=1+2/x` | wrong | right |
+| `f^{-1}(x)=(x-3)^2-3` | `f^{-1}(x)=x^2-6x+6` | wrong | right |
+| `f^{-1}(x)=\frac{3x+1}{x-2}` | `f^{-1}(x)=3+\frac{7}{x-2}` | wrong | right |
+| `f^{-1}(x)=2/x+1` | `f^{-1}(x)=2/(x+1)` | wrong | wrong |
+| `f^{-1}(x)=\sqrt{x+3}+2` | `f^{-1}(x)=\sqrt{x+5}` | wrong | wrong |
+
+The first is already right today when both are typed as built-up fractions. Only answers that begin with an inverse function change: `x^2-6x+6` for `y=(x-3)^2-3` stays wrong. Stored work is not marked again.
 
 The capitals rule for literal questions alone (Q248) is not a patch of its own: patch 4 covers it. With patches 3 and 4 together, every test written for it passes. Patch 4 now needs patch 3 first: it uses its formula reader to keep the same algebra right. Checker group A changes `answerEquivalence.mjs` first; patch 4 is cut again when it is on main.
 
