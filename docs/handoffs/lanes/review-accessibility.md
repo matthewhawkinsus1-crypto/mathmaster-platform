@@ -1252,6 +1252,9 @@ sha256 `980fc0664d755b8becd028b82e1c85d44d1a2e09199206923fb2c65e0fbe16f4`, tree 
 **A question for the owner, not cut: should a mark say anything at all when its own row already shows it?** When a teacher marks a student, the row itself changes: the badge says "Late" and the button is filled in (both pictures show it).
 - **Keep the message** (as now, one at a time): the teacher is told it saved and that any extension was looked at. On a laptop it covers part of the page for five seconds.
 - **No message when the save went through:** nothing is covered. The teacher relies on the row. A failure, or an extension that needs a look, would still be said. A screen reader would then need to hear the change from the row, which must be built with it.
+- **If it is kept, a smaller question (audit three's):** the box no longer moves when the same message comes again, so a teacher watching it sees no sign of the second save. The words could fade in each time, except for people who ask for less motion. Not cut.
+
+**Audit three: TAKE once the owner says yes** (tree `459c2efc6335` on `480698680928`).
 
 # Part 22: main moved to `474dd9eef5ed` (23 December)
 
