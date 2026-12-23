@@ -1144,7 +1144,7 @@ service cloud.firestore {
       }
 
       match /scratchpads/{scratchpadId} {
-        allow read: if adminOfParent(/databases/$(database)/documents/grades/$(studentId)) || ownsStudent(studentId) || authorizedTeacher();
+        allow read: if adminOfParent(/databases/$(database)/documents/grades/$(studentId)) || ownsStudent(studentId) || authorizedTeacher() || teachesPresenceStudent(studentId);
         allow create, update: if adminOfParent(/databases/$(database)/documents/grades/$(studentId)) || (ownsStudent(studentId) && studentRowExists(studentId)) || authorizedTeacher();
         allow delete: if adminOfParent(/databases/$(database)/documents/grades/$(studentId)) || authorizedTeacher();
       }
@@ -1159,7 +1159,7 @@ service cloud.firestore {
       // arbitrary teacher onto their mastery profile. The only client writer
       // was dead code and has been removed, so creation is now closed.
       match /evidenceEvents/{eventId} {
-        allow read: if adminOfParent(/databases/$(database)/documents/grades/$(studentId)) || ownsStudent(studentId) || authorizedTeacher();
+        allow read: if adminOfParent(/databases/$(database)/documents/grades/$(studentId)) || ownsStudent(studentId) || teachesPresenceStudent(studentId) || authorizedTeacher();
         allow create, update, delete: if false;
       }
 
@@ -2657,7 +2657,7 @@ service cloud.firestore {
     // the student mint points and badges by writing made-up Mastered skills.
     // No client wrote it (the browser only reads it, masteryStateService.js).
     match /studentMasteryProfiles/{studentId} {
-      allow read: if adminHere() || ownsStudent(studentId) || authorizedTeacher();
+      allow read: if adminHere() || ownsStudent(studentId) || authorizedTeacher() || teachesPresenceStudent(studentId);
       allow write: if false;
     }
 
@@ -2665,7 +2665,7 @@ service cloud.firestore {
     // trigger in the same transaction (functions/shared/masteryHistory.mjs).
     // Read exactly as the profile is read; no browser writes it, root included.
     match /studentMasteryHistory/{studentId} {
-      allow read: if adminHere() || ownsStudent(studentId) || authorizedTeacher();
+      allow read: if adminHere() || ownsStudent(studentId) || authorizedTeacher() || teachesPresenceStudent(studentId);
       allow create, update, delete: if false;
     }
 
@@ -2674,7 +2674,7 @@ service cloud.firestore {
     // retention probe is due, or widen its own access list (security review
     // 2026-11-28, R2).
     match /studentRetentionSchedules/{studentId} {
-      allow read: if adminHere() || ownsStudent(studentId) || authorizedTeacher();
+      allow read: if adminHere() || ownsStudent(studentId) || authorizedTeacher() || teachesPresenceStudent(studentId);
       allow write: if false;
     }
 

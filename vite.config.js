@@ -6,6 +6,7 @@ import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
 import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
 import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
 import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
+import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitch.js'
 import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
 import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
 import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
@@ -55,6 +56,8 @@ export default defineConfig(() => {
       // The no-calculator rule for grades 6 and 7 (src/platform/policies/courseCalculatorSwitch.js).
       'globalThis.__COURSE_CALCULATOR_RULE__': JSON.stringify(COURSE_CALCULATOR_RULE),
       'globalThis.__NEW_STUDENT_VIEW__': JSON.stringify(NEW_STUDENT_VIEW),
+      // Teacher help (src/platform/teacher/guides/teacherGuidesSwitch.js), OFF as shipped.
+      'globalThis.__TEACHER_GUIDES__': JSON.stringify(TEACHER_GUIDES),
       // Calculator technique items (functions/shared/learningDesignSwitches.mjs), OFF
       // as shipped: the tool and every technique branch fold out of the build.
       'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),

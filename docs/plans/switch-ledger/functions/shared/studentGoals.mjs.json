@@ -1,5 +1,12 @@
 [
 {"key":"0e979f2fbfab9282","at":"+27,5","box":"c","what":"a comment: why GOAL_WRITES_UNLOCKED is now on (merges and resets handle the goal collections)"},
 {"key":"1a5b8922b7ac0ee1","at":"+200","box":"c","what":"a comment: a goal's end is from 21 days up to 28 (the S1 audit's note)"},
-{"key":"8732eb27bfc897f3","at":"+33","box":"b","what":"GOAL_WRITES_UNLOCKED on (S1b): every goal function stays behind studentGoals, off for every district (studentGoalsCallables.test.mjs: off, setMyGoal refused before anything is read; studentGoalsMergeReset.test.mjs holds it equal to whether merges and resets handle goals)"}
+{"key":"251a2f6b753eb7b7","at":"+279,3","box":"b","what":"S1-GOAL-NEEDS-EVIDENCE: comment on the verdict"},
+{"key":"8063c25f51f1eef2","at":"+120,2","box":"b","what":"S1-GOAL-NEEDS-EVIDENCE: comment on the suggestions"},
+{"key":"86e65a3703e335f9","at":"+175,3","box":"b","what":"S1-GOAL-NEEDS-EVIDENCE: comment on the choice"},
+{"key":"8732eb27bfc897f3","at":"+33","box":"b","what":"GOAL_WRITES_UNLOCKED on (S1b): every goal function stays behind studentGoals, off for every district (studentGoalsCallables.test.mjs: off, setMyGoal refused before anything is read; studentGoalsMergeReset.test.mjs holds it equal to whether merges and resets handle goals)"},
+{"key":"9c99584ce1fb50ec","at":"+141,2","box":"b","what":"S1-GOAL-NEEDS-EVIDENCE: a skill at Not Enough Evidence is not offered as one the student keeps missing (read only by the student goal functions, behind studentGoals, off for every district)"},
+{"key":"aafa3b86b68e9e58","at":"+290,3","box":"b","what":"S1-GOAL-NEEDS-EVIDENCE: a goal with no level at its start is never reached or moved up, but for Mastered aimed for and got; every other verdict as before (read only by the student goal functions, behind studentGoals, off for every district)"},
+{"key":"ce2179c3d9fa6965","at":"+85,8","box":"b","what":"S1-GOAL-NEEDS-EVIDENCE: hasLevel, whether a skill has a level a goal can start from; and a comment put right (read only by the student goal functions, behind studentGoals, off for every district)"},
+{"key":"fdd0fda561ec67a0","at":"+184","box":"b","what":"S1-GOAL-NEEDS-EVIDENCE: such a skill is refused when chosen (read only by the student goal functions, behind studentGoals, off for every district)"}
 ]

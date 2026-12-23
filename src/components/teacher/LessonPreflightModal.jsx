@@ -42,6 +42,7 @@ import {
   assignmentAiFailureMessage,
   assignmentAiFallbackRecommended,
   AI_BUILD_OFFERED,
+  HONORS_AI_BUILD_OFFERED,
   AI_REPAIR_OFFERED,
   buildAssignmentWithAI,
   repairQuestionWithAI,
@@ -1626,8 +1627,13 @@ export const LessonPreflightModal = ({
               </div>
             )}
 
+            {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && (
+              <div data-honors-ai-builder="off" style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.5 }}>
+                <strong>Building Honors depth with MathMaster AI is turned off.</strong> You can still write the Honors questions yourself. You can also copy the request below into an AI tool you use, then paste or upload what it gives you.
+              </div>
+            )}
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              {AI_BUILD_OFFERED && (
+              {HONORS_AI_BUILD_OFFERED && (
                 <button
                   type="button"
                   onClick={buildHonorsDepthWithAi}

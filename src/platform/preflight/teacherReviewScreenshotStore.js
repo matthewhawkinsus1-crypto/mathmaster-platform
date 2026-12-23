@@ -54,7 +54,15 @@ export const loadTeacherReviewScreenshot = async (screenshotId) => {
 export const deleteTeacherReviewScreenshot = async (screenshotId) => {
   if (!screenshotId) return;
   currentTeacherIdentity();
-  await deleteDoc(screenshotRef(screenshotId));
+  try {
+    await deleteDoc(screenshotRef(screenshotId));
+  } catch (error) {
+    // Both callers save the note first, so nothing points at the image any
+    // more. The rules read the image's owner, so one already deleted (in
+    // another tab, say) is REFUSED, not missing; so is a colleague's, which is
+    // not this teacher's to delete. Neither is a failure to remove it here.
+    if (error?.code !== 'permission-denied') throw error;
+  }
 };
 
 export default {

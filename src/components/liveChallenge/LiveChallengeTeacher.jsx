@@ -72,6 +72,7 @@ import {
   scorePresentation,
   standingsRows,
 } from '../../platform/liveChallenge/challengeStandingsModel.js';
+import { hostedRoomIsGone } from '../../platform/liveChallenge/challengeJoinRetry.js';
 import { hostRoster, invitedCountFor } from '../../platform/liveChallenge/challengePresenceModel.js';
 import { replayExperienceFromRoom, replayRequestFromRoom, replaySummary } from '../../platform/liveChallenge/challengeReplayModel.js';
 import { useChallengeClock, useLatest, usePreviousRoundSummary, useRoundSolution, useRoundSummary, useStandingsPublisher } from '../../platform/liveChallenge/challengeHooks.js';
@@ -503,11 +504,14 @@ export default function LiveChallengeTeacher({
     setShowAliases(false);
     if (!roomId) return undefined;
     rememberHostedRoom(roomId);
+    let everRead = false;
     return watchLiveChallengeRoom(roomId, (next) => {
+      everRead = everRead || Boolean(next);
       setRoomMissing(!next);
       setRoom((current) => acceptChallengeSnapshot(current, next));
     }, (error) => {
       console.warn('Live Challenge room listener failed:', error);
+      if (hostedRoomIsGone(error, { everRead })) { setRoomMissing(true); return; }
       setMessage(teacherErrorSentence(error, 'Could not load the Live Challenge.'));
     });
   }, [roomId]);

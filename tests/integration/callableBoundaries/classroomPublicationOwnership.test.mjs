@@ -53,6 +53,8 @@ const LEGACY = { id: 'ownership-legacy-post', courseId: 'course-legacy', coursew
 const OWNER_POST = { id: 'ownership-owner-post', assignmentId: 'ownership-owner-assignment', courseId: 'course-owner', courseworkId: 'coursework-owner' };
 const OTHER_POST = { id: 'ownership-other-post', assignmentId: 'ownership-other-assignment', courseId: 'course-other', courseworkId: 'coursework-other' };
 const STUDENT = 'ownership-student';
+// The other teacher's own student, on the other teacher's post: their monitor lists the students they teach.
+const OTHER_STUDENT = 'ownership-student-other';
 // A second student, whose row on the legacy post failed: what "Retry all" queues.
 const FAILED_STUDENT = 'ownership-student-failed';
 
@@ -121,6 +123,10 @@ before(async () => {
     ...syncRow(LEGACY.id, ASSIGNMENT), syncId: gradeSyncDocumentId(LEGACY.id, FAILED_STUDENT), studentId: FAILED_STUDENT,
     status: 'failed', errorStatus: 'UNAVAILABLE', message: 'Google Classroom did not answer.',
   });
+  await db.collection('classroomGradeSyncs').doc(gradeSyncDocumentId(OTHER_POST.id, OTHER_STUDENT)).set({
+    ...syncRow(OTHER_POST.id, OTHER_POST.assignmentId), syncId: gradeSyncDocumentId(OTHER_POST.id, OTHER_STUDENT), studentId: OTHER_STUDENT,
+  });
+  await db.collection('grades').doc(OTHER_STUDENT).set({ classId: CLASS.other, displayName: 'Other Student', status: 'active', gradesByAssignment: {} });
   // A row's retry resends from the student's grade record, which must exist.
   await db.collection('grades').doc(STUDENT).set({ classId: CLASS.owner, displayName: 'Ownership Student', status: 'active', gradesByAssignment: {} });
 
