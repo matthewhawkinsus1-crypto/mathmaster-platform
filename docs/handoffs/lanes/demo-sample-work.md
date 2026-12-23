@@ -34,7 +34,7 @@ Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 - **Of the 24 jobs not started or not finished, 3 have none of them:** pass3-graph-feature-rush, pass3-systems-rush-screens and pass3-graph-the-line.
 - **So all 31 run on one tree, `93711aa2e37cc9257fae8a64bf50deb5986fbc6f`** (the twenty with `main` `7ce89961f5ce`), those 3 too, because they had not run on any main later than `c31cb695c453`. student-runtime-3 and -4 were running, and finish on `66fc479d4302` first.
 
-**On `66fc479d4302`, evidence for `main` `716113f5d045` only: 7 done, 7 pass:** path-tool-browser-contract, question-family-cases-browser, interactive-capability-certification, pass3-test-cycle-rich-tools, systems-substitution-browser, student-runtime and student-runtime-2.
+**On `66fc479d4302`, evidence for `main` `716113f5d045` only: 10 done, 10 pass.** student-runtime-3, student-runtime-4 and pass3-student-screens, and these seven: path-tool-browser-contract, question-family-cases-browser, interactive-capability-certification, pass3-test-cycle-rich-tools, systems-substitution-browser, student-runtime and student-runtime-2.
 
 ## 23 December 2026, 17:55 UTC: `DEMO-PEOPLE`, the twenty-first. NOT YET DELIVERED: its full suite is running
 
