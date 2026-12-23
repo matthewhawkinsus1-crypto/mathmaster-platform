@@ -40,17 +40,27 @@ The owner accepted LC-1 to LC-20 as recommended (LC-7 option b; LC-15 later; LC-
 
 | Step | Patch | State |
 |---|---|---|
-| 1, the clock repair (LC-2) | `slice-patches/LC-19-STEP-1-CAREFUL-CLOCK.patch` and its note | second cut, on main `3c11bfcef`, after audit eleven's TAKE WITH CHANGES; full suite clean; back with audit eleven |
-| 2, the guessing repair (LC-4) | `slice-patches/LC-19-STEP-2-FAIR-GUESSING.patch` and its note, on top of step 1 | cut; full suite clean; with audit eleven |
-| 3, a pace in place of "Time per round" | none | not started; not asked for yet |
+| 1, the clock repair (LC-2) | `slice-patches/LC-19-STEP-1-CAREFUL-CLOCK.patch` and its note | second cut, on main `3c11bfcef`; audit eleven: TAKE, switch off |
+| 2, the guessing repair (LC-4) | `slice-patches/LC-19-STEP-2-FAIR-GUESSING.patch` and its note, on top of step 1 | audit eleven: TAKE WITH CHANGES, switch off; both changes are in `LC-19-STEP-2-FOLLOW-UP.patch`, back with audit eleven |
+| 3, a pace in place of "Time per round" (LC-2) | `slice-patches/LC-19-STEP-3-PACE.patch` and its note, on top of step 2 | cut; full suite clean; with audit eleven |
+| LC-23, the game's length | `slice-patches/LC-23-GAME-LENGTH.patch` and its note, on top of step 3 | cut; full suite clean together with the follow-up; with audit eleven |
 
 - Patches live in `slice-patches/` on this branch, with a README. The product code is only in the patches, never on this branch's own tree.
 - Both steps change `functions/functionsCommon.js` and the switch file, so step 2's ledger records assume step 1.
 
+## A slip: one refused read of the production project
+- **When:** 2026-12-22, about 23:11 UTC.
+- **What loaded:** the teacher's Live Challenge setup, in a browser in this session, to look at step 3. My own small test page used the app's real `firebase.js`, not a stand-in. It loaded twice, at two screen sizes, signed in as nobody.
+- **What was asked:** the question-coverage record `pathCoverage/algebra1`. The rules refused it ("Missing or insufficient permissions"). I pressed only the Pace menu. Nothing was written.
+- **What is not known:** I did not record the network on that run. The one refused read is the only request I saw reported; I cannot show there was no other.
+- **Since then:** that page has not been opened again without the guard. The next look used the stand-ins and counted every request: 2,070, all to this machine.
+
 ## Next
-- Answer audit eleven on both steps (audit ten handed them over).
-- The owner's yes or no on LC-21 (a five-minute limit), LC-22 (say pace, not seconds) and LC-23 (show the game's length). Step 3 waits for the integrator's word and carries LC-22 and LC-23.
-- The clock repair should not be switched on before LC-21 and LC-22 are answered.
+- Answer audit eleven on step 3, LC-23 and the step 2 follow-up.
+- The owner said yes to LC-21, LC-22 and LC-23 on 2026-12-22, through the integrator. A few of step 3's words were not on the page the owner answered; they are listed there now, under LC-22. Step 3 is built with LC-22's words behind its switch. LC-23 is its own patch on top.
+- The clock repair stays off until step 3 is in with it (LC-22).
+- Graph the Line's own clocks (the rest of LC-2) are not built: ten challenge lines need 400 seconds, and LC-21 stops a round at 300.
+- **Browser looks:** only with the stand-ins of `tests/browser/teacherWorkflow` and the AI lane's guard (`slice-patches/checks/localOnlyBrowser.mjs` on `claude/lane-built-in-ai-design`), with every request counted.
 - Move It: the new-courses lane says its two missing pieces are built (`planeFigureItems.mjs`, its patch GEOMETRY-A2). Not checked here. Its seconds are estimates.
 
 ## How to resume

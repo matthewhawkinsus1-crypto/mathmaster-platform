@@ -1,0 +1,135 @@
+From 898eda746da987f918ad4b600ec03aa8d1731d0f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 00:09:00 +0000
+Subject: [PATCH] Live Challenge: the line race is ranked by its points (switch
+ off)
+
+Audit eleven's two changes to step 2 of LC-19. In a Graph the Line room with
+the guessing rule, a line right on the second try is worth half, but the board
+counted lines while the class played: a student could lead the race and lose
+the place when it closed. The row now carries the round's points, as the
+rush's does. A room without the rule is written as on main.
+
+The switch's note gives the order for turning it on and off.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../functions/liveChallengeFunctions.js.json  |  1 +
+ .../notes/live-challenge-fair-guessing.md     |  9 ++++++++
+ .../liveChallenge/rushStandingsModel.js.json  |  3 +++
+ functions/liveChallengeFunctions.js           |  3 +++
+ .../liveChallenge/rushStandingsModel.js       |  5 ++--
+ .../liveChallengeFairGuessing.test.mjs        | 23 +++++++++++++++++++
+ 6 files changed, 42 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/platform/liveChallenge/rushStandingsModel.js.json
+
+diff --git a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+index 866ab2ab3..dac33af05 100644
+--- a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+@@ -21,6 +21,7 @@
+ {"key":"954247d2dbd3e2e0","at":"+4664,2","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
+ {"key":"9b441ff4ffdbfc02","at":"+930,6","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+ {"key":"9d6600d95de4a795","at":"+221,3","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the server asks the switch first and, off, computes main's clock and candidates exactly (every playable bank question). Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
++{"key":"a69cba3de4adfff5","at":"+4927,3","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4), off as shipped: a line room that has the rule writes the round's points for its race; a room without it writes no such field. Test: tests/integration/liveChallengeFairGuessing.test.mjs"},
+ {"key":"aaab658ed34ad911","at":"+1329,20","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+ {"key":"ab5425d8edf0fa42","at":"+943,2","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
+ {"key":"d247e8f6fb3b1c71","at":"+1652,14","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+diff --git a/docs/plans/switch-ledger/notes/live-challenge-fair-guessing.md b/docs/plans/switch-ledger/notes/live-challenge-fair-guessing.md
+index 0c82295f7..0315c0489 100644
+--- a/docs/plans/switch-ledger/notes/live-challenge-fair-guessing.md
++++ b/docs/plans/switch-ledger/notes/live-challenge-fair-guessing.md
+@@ -25,6 +25,15 @@ A student who never reads could press one button as fast as the screen allows an
+ 
+ The rule is written into a new room's settings (`guessRule: 'twoTries'`), and the items, the marks and the boards follow it. So turning the switch on or off changes no game that is stored or being played. A request cannot ask for the rule itself.
+ 
++### The order for turning it on and off
++
++The page and the server are deployed apart, and each reads the switch as it was when it was built. A page built with the switch off does not know the rule. In a Graph the Line game that has it, that page calls points "graphs completed". So:
++
++1. **On: the page first, then the functions.** A new page in a game without the rule shows that game as before. No game has the rule until the functions are out.
++2. **Then every open page needs one reload** before its next game. A tab still holding the older page does not know the rule.
++3. **Off: the functions first, with no game running, then the page.** New games then lack the rule before any page forgets it.
++4. After that, a finished Graph the Line game that had the rule still opens with the right scores and places, but its points are called "graphs completed". Nothing stored changes.
++
+ If the switch goes on and then off again while a class plays, the server still marks that game by its own rule. The page then runs the old build, which offers more tries than the server allows. The server's answer wins and the page corrects itself. Turn it off when no game is running.
+ 
+ ## A guesser against a careful student
+diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/rushStandingsModel.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/rushStandingsModel.js.json
+new file mode 100644
+index 000000000..23c653531
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/liveChallenge/rushStandingsModel.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"65c7be89c002fa30","at":"+12,3","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4), off as shipped: a line room that has the rule writes the round's points for its race; a room without it writes no such field. Test: tests/integration/liveChallengeFairGuessing.test.mjs"}
++]
+diff --git a/functions/liveChallengeFunctions.js b/functions/liveChallengeFunctions.js
+index b659e1a18..8beaaf3a4 100644
+--- a/functions/liveChallengeFunctions.js
++++ b/functions/liveChallengeFunctions.js
+@@ -4951,6 +4951,9 @@ exports.submitLineGraphAttempts = onCall(withCallerDistrict("submitLineGraphAtte
+           matchAccuracy: totals.matchAccuracy,
+           rushRound: roundIndex,
+           rushRoundCompleted: applied.raceState.questionsCorrect,
++          // A room with the guessing rule (LC-4) ranks the race by points, as
++          // its result does: a line right on the second try is worth half.
++          ...(config.guessRule ? { rushRoundPoints: applied.raceState.scoreTotal } : {}),
+           rushRoundFinished: applied.raceState.finished === true,
+           rushActiveAt: FieldValue.serverTimestamp(),
+           updatedAt: FieldValue.serverTimestamp(),
+diff --git a/src/platform/liveChallenge/rushStandingsModel.js b/src/platform/liveChallenge/rushStandingsModel.js
+index 11c34def5..c7cb38237 100644
+--- a/src/platform/liveChallenge/rushStandingsModel.js
++++ b/src/platform/liveChallenge/rushStandingsModel.js
+@@ -9,8 +9,9 @@
+  *                                    batch of their taps)
+  *   rushRoundPoints                  that round's points: each item worth
+  *                                    the taps its answer takes, the race's
+- *                                    order (Graph the Line's items are worth
+- *                                    one each, so its count is its points)
++ *                                    order (without the guessing rule, Graph
++ *                                    the Line's items are worth one each: its
++ *                                    count is its points, and has no field)
+  *   rushRoundFinished                they have worked through every item of
+  *                                    that round (Graph the Line's Classic and
+  *                                    Sprint, which use the same race fields;
+diff --git a/tests/integration/liveChallengeFairGuessing.test.mjs b/tests/integration/liveChallengeFairGuessing.test.mjs
+index d8a631dc9..c85c1d375 100644
+--- a/tests/integration/liveChallengeFairGuessing.test.mjs
++++ b/tests/integration/liveChallengeFairGuessing.test.mjs
+@@ -137,6 +137,29 @@ test('on: Graph the Line in a rush never deals a choice, whatever was asked for,
+   await finish(roomId);
+ });
+ 
++test('Graph the Line: while the class plays, the race is ranked by the points its result pays', async () => {
++  const { latticePointsInView } = await import('../../functions/shared/lineGraphMath.mjs');
++  const { rushRaceRows } = await import('../../src/platform/liveChallenge/rushStandingsModel.js');
++  const { FAIR_LINE_WEIGHT } = await import('../../functions/shared/lineGraphAttempts.mjs');
++  for (const on of [true, false]) {
++    turn(on);
++    const roomId = await begin({ challengeMode: 'lineGraphSprint', scoringStrategyId: 'correctCount', lineGraph: { itemTypes: ['graph'], forms: ['slopeIntercept'], specialLines: false, triesPerItem: 2, difficulty: 'easy' } });
++    const { questions } = await call('getLineGraphRound', student({ ...(await identityOf(roomId)), count: 2 }));
++    const draw = (item, off = 0) => {
++      const [p, q] = latticePointsInView(item.line, item.view, { inset: 2 });
++      return { attemptId: randomUUID(), questionIndex: item.questionIndex, kind: 'line', points: [p, { x: q.x, y: q.y + off }], clientElapsedMs: 4_000 };
++    };
++    const send = async (attempt) => (await call('submitLineGraphAttempts', student({ ...(await identityOf(roomId)), attempts: [attempt] }))).verdicts[0].verdict;
++    assert.deepEqual([await send(draw(questions[0], 1)), await send(draw(questions[0])), await send(draw(questions[1]))], ['incorrect', 'correct', 'correct']);
++    const row = (await roomRef(roomId).collection('players').get()).docs[0].data();
++    assert.equal(row.rushRoundCompleted, 2);
++    assert.equal('rushRoundPoints' in row, on, 'a room without the rule is written as on main');
++    assert.equal(rushRaceRows([row], 0)[0].points, on ? FAIR_LINE_WEIGHT / 2 + FAIR_LINE_WEIGHT : 2);
++    const { score } = await finish(roomId);
++    if (on) assert.equal(rushRaceRows([row], 0)[0].points, score, 'the race and the result agree');
++  }
++});
++
+ test('"Try it yourself first" plays by the same rule', async () => {
+   for (const on of [true, false]) {
+     turn(on);
+
+base-commit: 17a1359e4d60f911764ba0cb30f686eb9fc67b30
+-- 
+2.43.0
+

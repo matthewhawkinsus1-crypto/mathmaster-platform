@@ -1,6 +1,6 @@
 # Live Challenge: fair points, honest clocks, and games you click
 
-Status: 2026-12-22. **You accepted LC-1 to LC-20 on 22 December. LC-21 to LC-23 are new and need your answer.** The first two repairs are written and switched off, so no teacher or student sees any change. Each proposal has a number, my recommendation, what waits on it, and one question for you. Say yes or no by number.
+Status: 2026-12-22. **You accepted LC-1 to LC-20 on 22 December. You accepted LC-21 to LC-23 the same day.** A few of step 3's words are new, and are listed under LC-22 for you. The repairs are written and switched off, so no teacher or student sees any change. Each proposal has a number, my recommendation, what waits on it, and one question for you. Say yes or no by number.
 
 ## The short version
 
@@ -511,6 +511,19 @@ With the repair on, no round runs "45 seconds", but three places still say so. T
 | The suggestion after a hard game | try 60 s rounds | **try More time** |
 
 Quick and No clock join the list with step 3. A game saved at 45 or less would read as Regular, and one saved at 60 or 90 as More time. No saved game is rewritten.
+
+**You said yes to these on 22 December.** Step 3 is written with them, switched off. It also needed the words below, **which you have not seen before**. Change any you like:
+
+| Where | Would say |
+|---|---|
+| Under Pace, with No clock | *A round ends when everyone has answered. To end one sooner, set the round closing threshold.* |
+| The lobby, the running game and Play again | the pace's name, or **No clock**, where they said "45s", "Timed Race" or "Pace Race" |
+| A waiting student | *each question has its own time*, or *No clock* |
+| Under the number of questions, with No clock (LC-23) | *About 10 minutes of questions.* |
+| The practice run, with No clock | *In a real game with no clock, Next Round stays locked until everyone who joined has answered. Here it is always available, because there is nobody to wait for.* |
+| The practice run | *In a real game, Next Round stays locked until everyone who joined has answered or the clock reaches zero. Here it is always available, because there is nobody to wait for.* |
+
+The scoring card also loses its examples, such as "Correct at 11s", because they were worked out from the old setting.
 
 **Question:** Are these the words, and should the repair wait for them before it is switched on? **I recommend yes to both.** Until then a teacher would pick "45 seconds" and see a round of 85. *Waits on it: step 3, and turning the clock repair on.*
 
