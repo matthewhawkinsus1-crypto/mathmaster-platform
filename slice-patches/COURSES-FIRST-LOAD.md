@@ -17,6 +17,8 @@ Measured on main `c9734b4b6bbe` with all this lane's patches (gzip; the limit is
 | Teacher's Home | 809.3 | 799.8 | 804.9 | 806.8 |
 | Sign-in | 139.6 | 133.7 | 133.7 | 133.8 |
 
+**Land it on a main that has #937** (`9354c60a3`), as main `c9734b4b6bbe` does. #937 made Home smaller. On this patch's own base, which is older, Home with the courses on is 694.8 KB, over the limit, and the new CI step would fail.
+
 A teacher's Home grows 1.9 KB, because the sentences are now a file of their own.
 
 **The CI job for the new courses** also opens on the four answer screens (24 of main's last 300 changes would run it), runs the new browser check, and builds the app with the courses on and holds that build to the same first-load limit (about 10 seconds).
