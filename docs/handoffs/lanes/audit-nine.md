@@ -28,6 +28,22 @@ Raised only; none of these holds a patch unless its row says so.
 | Classic Home, "Live classroom ready" | "Home is using the lightweight live roster so it does not keep every student's historical grade record in memory" | It describes how the page is built | Every teacher on Classic |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## "On Track" is not said of a student who has done nothing: TAKE WITH CHANGES
+
+`claude/lane-last-three-switches` at `9a880f03d11c`, `slice-patches/on-track-nothing-done/ON-TRACK-NOTHING-DONE.patch`, sha256 `1a33bcef8079`, tree `e46bc037bb0c` on main `716113f5d045`. No switch: every teacher sees it. The lane reports the owner's yes (Q323).
+
+**Owed**
+
+1. **Weekly Path says "Not started" when it does not know.** With the class's progress refused by the server, every student reads 0, 0% and "Not started", and nothing on the screen says the read failed. I drove it. From the code, the same word shows while progress is still loading, beside a grade of "…". A student who finished all four sessions would read "Not started". The column should say so only once this class's progress has been read; until then "…", and after a failure that it could not be read.
+2. **"No evidence yet" is untrue on Students, Domain readiness.** A domain is listed only when the student has answered something in it. I gave the mastery engine a student with one question, answered wrong: score 0, "No evidence yet". With two wrong it says "Developing". "Not enough evidence yet" is true in each case. The owner approved the words, so the change goes back to the owner.
+3. **A cut for after #925.** The patch goes onto main after #901 and the wording pull request, and stops at #925 in `StudentsRoster.jsx` and its ledger list.
+
+**Raised:** a student with no goal this week (0 of 0) still reads "On Track" in the same column. The patch keeps this on purpose; its title says otherwise.
+
+**Right as it is:** an overdue week and a week with work done read as before; no reader of the learning profile turns "no label" into a word or an alert.
+
+**Ran:** ledger and lint exit 0; 1,134 related tests pass, 0 fail; three faults of mine, all caught; Weekly Path in the browser, with progress read and refused. **Not run:** the full suite (the lane: 24,492 pass, 0 fail, 4 skipped), the build, the first load.
+
 ## The new Home says when late answers wait: TAKE WITH CHANGES, one left
 
 **Second cut:** `claude/lane-blank-submit` at `f4459ff9d`, `slice-patches/HOME-SAYS-LATE-ANSWERS-WAIT.patch`, sha256 `a6258fc11f8c`. Tree `460f5ff606d8` on the join with #958 last (`ac983cf65b58`); on main `716113f5d045` it applies as it is and gives `b5a202e2b9a2`. New view only. It needs the owner's yes.
