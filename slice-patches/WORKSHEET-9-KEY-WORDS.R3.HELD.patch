@@ -1,8 +1,8 @@
 diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
-index eb62738102ea36b88c0b8b50b6d9f0deebe7f8d8..38e7b6bcd8a6b23271f09dfc8b0b4743eff242cf 100644
+index 3f0a7ad0e6033ad722d598cc07a84f0b4a2a759d..eb9699c815abb11b74abaf179e37af48c3589d83 100644
 --- a/docs/plans/switch-ledger/notes/worksheet-whole.md
 +++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
-@@ -60,3 +60,7 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
+@@ -64,3 +64,7 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
  - `assignmentWorksheetWorkspaces.js` and `assignmentWorksheetPdfModel.js`: a relationship model and the board of a line in every form print a plane only where a step asks for a graph. Every relationship model printed one, and it was numbered −10 to 10 where its author wrote no window.
  - `assignmentWorksheetPdf.js` and `assignmentWorksheetVisuals.js`: draw the tables, the mapping (its values no longer over one another, least to greatest as on screen) and the matrices.
  - Held by `tests/platform/worksheetPrintsSteps.test.mjs`.
@@ -12,26 +12,26 @@ index eb62738102ea36b88c0b8b50b6d9f0deebe7f8d8..38e7b6bcd8a6b23271f09dfc8b0b4743
 +- `assignmentWorksheetPdfModel.js`: an inequality to solve was printed twice under "Given", once as an equation; it is printed once, as an inequality. Held by `worksheetPrintsNoAnswer.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/platform/resources/answerLineWords.js.json b/docs/plans/switch-ledger/src/platform/resources/answerLineWords.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..3bc852d6314dfcd20f020d3a6bbfa0b3a3c5242c
+index 0000000000000000000000000000000000000000..b6b4fd3f8057e223064992d844d2b6719337ebf8
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/resources/answerLineWords.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"17be35107b66a28c","at":"+1,78 (added)","box":"d","what":"Worksheet lane, patch 9: an answer line is set for a reader (powers typeset, minus signs, no doubled colon, decimals where the question works in them, the places asked for), and an inequality to solve is given once. The answers are not changed. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerLineWords.test.mjs."}
++{"key":"f06363eef41400ab","at":"+1,78 (added)","box":"d","what":"Worksheet lane, patch 9: an answer line is set for a reader (powers typeset, minus signs, no doubled colon, decimals where the question works in them, the places asked for), and an inequality to solve is given once. The answers are not changed. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerLineWords.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
-index 49a9ebe7463877b7afaabe7c8ff7d49d5e3ccb99..5ce9740d5d4f5b161f0294228f0c34e580dd48ab 100644
+index afe5655b3c5cc7483e4038b78e499e13f316b424..ac895fb36127daa4ff2add4643cc20fe8542b943 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
 +++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
-@@ -26,7 +26,9 @@
+@@ -28,7 +28,9 @@
  {"key":"af7d62ed935dcbfd","at":"+9","box":"d","what":"Worksheet lane, patch 6: a page waits for its fonts, and for the regular weight html2canvas stands letters on, so the first PDF's mathematics is not drawn low like a subscript. 8 seconds at most. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
- {"key":"b4f1298992762f2b","at":"+324,2","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
+ {"key":"b4f1298992762f2b","at":"+328,2","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
  {"key":"bccf6369f18618bb","at":"+2","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
-+{"key":"d1591a77fd8586a4","at":"+324,7","box":"d","what":"Worksheet lane, patch 9: an answer line is set for a reader (powers typeset, minus signs, no doubled colon, decimals where the question works in them, the places asked for), and an inequality to solve is given once. The answers are not changed. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerLineWords.test.mjs."},
++{"key":"d1591a77fd8586a4","at":"+328,7","box":"d","what":"Worksheet lane, patch 9: an answer line is set for a reader (powers typeset, minus signs, no doubled colon, decimals where the question works in them, the places asked for), and an inequality to solve is given once. The answers are not changed. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerLineWords.test.mjs."},
  {"key":"d9fae6b329e7a42c","at":"+328,2","box":"d","what":"Worksheet lane, patch 6: a page waits for its fonts, and for the regular weight html2canvas stands letters on, so the first PDF's mathematics is not drawn low like a subscript. 8 seconds at most. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
 +{"key":"ddee8c6f27f71988","at":"+9","box":"d","what":"Worksheet lane, patch 9: an answer line is set for a reader (powers typeset, minus signs, no doubled colon, decimals where the question works in them, the places asked for), and an inequality to solve is given once. The answers are not changed. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerLineWords.test.mjs."},
  {"key":"df7dd9c337adb1cf","at":"+276,3","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
- {"key":"e3db24b1d9435ffd","at":"+169,7","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
+ {"key":"e3db24b1d9435ffd","at":"+173,7","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
  {"key":"e43391c5e36ddf97","at":"+8","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
 index b1bb32de99d6944140a6f9b85496e1427388850c..9094e30dfabbeda6c8b6f92efd89064d3fc3c10d 100644
@@ -47,7 +47,7 @@ index b1bb32de99d6944140a6f9b85496e1427388850c..9094e30dfabbeda6c8b6f92efd89064d
  {"key":"4904f9bfd8dcffc9","at":"+479,3","box":"d","what":"Worksheet lane, patch 2: the teacher's answer key prints an answer for every built-in question (674 of 1,729 printed none in words), from the platform's own closed-question reviews. Teacher copies only; the student's export passes no such builder and prints as before. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
 diff --git a/src/platform/resources/answerLineWords.js b/src/platform/resources/answerLineWords.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..c4989f6c564c13272849b638ba94e78cbfcb1258
+index 0000000000000000000000000000000000000000..54cf66652dc2c5d16d942f8c375408da07368957
 --- /dev/null
 +++ b/src/platform/resources/answerLineWords.js
 @@ -0,0 +1,78 @@
@@ -60,7 +60,7 @@ index 0000000000000000000000000000000000000000..c4989f6c564c13272849b638ba94e78c
 + *   - a power typed with "^" is typeset;
 + *   - a minus is a minus, not a hyphen;
 + *   - a part's label that ends in "?", ":", "=" or "…" takes no second colon
-+ *     ("Which is larger?: 3", "Predict at x =: 10");
++ *     ("Which is larger?: 3", "Predict at x =: 10"), but "x^? : 8" keeps it;
 + *   - in a table of values or a matrix of a question that works in decimals, a
 + *     fraction that ends within two places is written as one: 62.5, not 125/2;
 + *   - an answer asked "to the nearest thousandth" has that many places.
@@ -92,7 +92,7 @@ index 0000000000000000000000000000000000000000..c4989f6c564c13272849b638ba94e78c
 +
 +/** The words of one line, set right, still as one text. */
 +export const answerLineText = (line, { decimals = false } = {}) => outsideMath(rounded(String(line ?? '')), (text, starts) => (decimals && LISTS_VALUES.test(line) ? decimalsFor(text) : text)
-+  .replace(/([?=…:])\s*:(?=\s|$)/g, '$1')
++  .replace(/((?<!\^)\?|[=…:])\s*:(?=\s|$)/g, '$1')
 +  .replace(/(^|[\s(,;=[{:^<>≤≥|])-(?=[\dA-Za-z(√.])/g, (whole, before, at) => (at === 0 && !before && !starts ? whole : `${before}−`)));
 +
 +const typeset = (text) => (ROOT.test(text) ? { text } : { text, format: 'ascii-math' });
@@ -109,14 +109,14 @@ index 0000000000000000000000000000000000000000..c4989f6c564c13272849b638ba94e78c
 +    if (isMathSegment(part) || !(TYPED.test(part) || TIGHT.test(part))) { add({ text: part }); return; }
 +    part.split(/(: |; | = |, (?![^(]*\))| or | and )/).forEach((clause) => {
 +      if (!TYPED.test(clause) && !TIGHT.test(clause)) { add({ text: clause }); return; }
-+      // What ends a sentence is not part of the mathematics.
-+      const [, before, body, after] = /^(\s*)(.*?)([?.,:;…]*\s*)$/.exec(clause);
++      // What ends a sentence is not part of the mathematics; the "?" of "x^?", an exponent to find, is.
++      const [, before, body, after] = /^(\s*)(.*?(?:\^\?)?)([?.,:;…]*\s*)$/.exec(clause);
 +      add({ text: before });
 +      if (!ROOT.test(body) && !choiceShowsMixedMath(body) && resolveLabelFormat(body)) add(typeset(body));
 +      // Words with a power among them: only the power is mathematics.
 +      else {
 +        body.split(/(\s+(?![^(]*\)))/).forEach((word) => {
-+          const [, typed, end] = /^(.*?)([?.,:;…]*)$/.exec(word);
++          const [, typed, end] = /^(.*?(?:\^\?)?)([?.,:;…]*)$/.exec(word);
 +          // "5a^2cbrt(6a)": the power is typeset, the root drawn from the words after it.
 +          const [, power, root] = /^([^(]*\^[^(]*?)((?:root|cbrt|sqrt)\(.*)$/.exec(typed) || [];
 +          if (power) { add(typeset(power)); add({ text: `${root}${end}` }); }
@@ -130,7 +130,7 @@ index 0000000000000000000000000000000000000000..c4989f6c564c13272849b638ba94e78c
 +  return pieces;
 +};
 diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
-index 8f08a45dd364f78e641df48486697270a97eac19..97af1048d73e8ba1ddd09871ecb32090bf53233f 100644
+index 428c96910fd8b91d603b29b81cc3d96cd6cc81df..2d3c9883ff32c8a75a06444a2b60563c090b24db 100644
 --- a/src/platform/resources/assignmentWorksheetPdf.js
 +++ b/src/platform/resources/assignmentWorksheetPdf.js
 @@ -6,6 +6,7 @@ import { braceScriptGroups, latexEllipsis, latexFunctionNames, resolveMathDispla
@@ -141,7 +141,7 @@ index 8f08a45dd364f78e641df48486697270a97eac19..97af1048d73e8ba1ddd09871ecb32090
  import { flowQuestionsOntoPages, fontsArrived } from './worksheetPageFlow.js';
  
  const PAGE_WIDTH = 816;
-@@ -320,7 +321,13 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
+@@ -324,7 +325,13 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
      });
      answerBox.dataset.flowLead = '1';
      answerBox.appendChild(el('div', { fontWeight: '900', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '5px' }, 'Answer'));
@@ -172,10 +172,10 @@ index 12209d61852a1aee8f5f0893672954ac83cf2615..5ce919d748c95a5311373e4ef94ebf6d
    // writing it from the words is the task, so the paper never prints it.
 diff --git a/tests/platform/answerLineWords.test.mjs b/tests/platform/answerLineWords.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..7b8c634d0c0186e8bdc0a602cf9fdb628b88b6bd
+index 0000000000000000000000000000000000000000..0d1bde438d0a62b2e976f58d599d7b00bae8fcc8
 --- /dev/null
 +++ b/tests/platform/answerLineWords.test.mjs
-@@ -0,0 +1,87 @@
+@@ -0,0 +1,95 @@
 +/*
 + * THE ANSWER KEY READS LIKE A KEY, AND SAYS THE SAME ANSWERS.
 + *
@@ -229,10 +229,10 @@ index 0000000000000000000000000000000000000000..7b8c634d0c0186e8bdc0a602cf9fdb62
 +      .flatMap((segment) => splitProseFractionRuns(segment)).filter(({ isFraction }) => !isFraction).map(({ text }) => text).join(' ');
 +    assert.doesNotMatch(words, /\^|(?:root|cbrt|sqrt)\(/, where);
 +    assert.doesNotMatch(words, /(^|[\s(,=[{])-\d/, where);
-+    assert.doesNotMatch(joined(pieces), /[?=…:]\s*:(\s|$)/, where);
++    assert.doesNotMatch(joined(pieces), /(?<!\^)[?=…:]\s*:(\s|$)/, where);
 +    pieces.filter(({ format }) => format).forEach(({ text }) => {
 +      typeset += 1;
-+      assert.doesNotMatch(text, /[a-z]{4,}|[?;:]$/i, `${where}: words set as mathematics`);
++      assert.doesNotMatch(text, /[a-z]{4,}|(?<!\^)[?;:]$/i, `${where}: words set as mathematics`);
 +    });
 +  });
 +  assert.ok(typeset >= 2 * 450, `${typeset} set as mathematics`);
@@ -262,6 +262,14 @@ index 0000000000000000000000000000000000000000..7b8c634d0c0186e8bdc0a602cf9fdb62
 +test('the key is drawn from these pieces', () => {
 +  const drawing = executableSource(readFileSync(new URL('../../src/platform/resources/assignmentWorksheetPdf.js', import.meta.url), 'utf8'));
 +  assert.match(drawing, /answerLinePieces\(line, \{ decimals \}\)\.forEach\(\(piece\) => \{ appendPrinted\(row, piece, /);
++});
++
++test('an exponent to find stays an exponent, and its answer stands apart from it', () => {
++  const math = (text) => ({ text, format: 'ascii-math' });
++  assert.deepEqual(answerLinePieces('x^5 · x^3 = x^?: 8'), [math('x^5 · x^3'), { text: ' = ' }, math('x^?'), { text: ': 8' }]);
++  assert.deepEqual(answerLinePieces('(x^3)^3 = x^?: 9').slice(-2), [math('x^?'), { text: ': 9' }]);
++  assert.equal(answerLineText('Which is larger?: 3'), 'Which is larger? 3');
++  assert.equal(answerLinePieces('Is it x^2?: yes').map(({ text }) => text).join(''), 'Is it x^2? yes');
 +});
 diff --git a/tests/platform/worksheetPrintsNoAnswer.test.mjs b/tests/platform/worksheetPrintsNoAnswer.test.mjs
 index e539bc31738c82d2e3bd8ce85f1a241f5d648ca9..a5ae409d8ac0c2adf7a727ee817909aeac28c269 100644

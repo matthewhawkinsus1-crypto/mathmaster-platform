@@ -4,26 +4,51 @@ Every patch here **waits for the owner's yes**.
 
 ## The stack from patch 6 on, re-cut 2026-12-23 (UTC)
 
-**Use these files, in this order.** They stand on `main` `e9327740ce0d` with patches 1, 2, 2B, 3 and 4, whose files and hashes are in the table below and do not change. All wait for the owner's yes.
+**Use these files, in this order.** They stand on `main` `e9327740ce0d` with patches 1, 2, 2B, 3 and 4, whose files and hashes are further down and do not change. Every one waits for the owner's yes.
 
-| Patch | State | On | Tree after | sha256 |
+### These stand without the build plugin
+
+1, 2, 2B, 3, 4 and:
+
+| Patch | What it is | On | Tree after | sha256 |
 | --- | --- | --- | --- | --- |
-| `WORKSHEET-6-FIRST-PDF.ON-4.patch` | **Waits for the owner's yes.** Same code and tests as the audited patch 6; full suite running. | `main` `e9327740ce0d` with 1, 2, 2B, 3, 4 (tree `e5b92365d535c83f03139e3f0af56f0682db29d9`) | `918f1e35da2803aaaf0bbb683f85a53754b86f92` | `7543fcfa955cdfc043714f198321ebdc016d8eadb222bdd627c4b73edb7c4db4` |
-| `WORKSHEET-4T-DRAWN-PARTS.patch` | A test only, for the gap the audit named in patch 4. Full suite running. | 6 on 4 | `4dda47fca5d60ac427ce32bc46284825cc08c8a7` | `d7c0523f28e4bed92ec3a526dd2c0afda8cbfb9e34154255717f98c86e069ae6` |
-| `WORKSHEET-5-ROOM-TO-DRAW.R2.HELD.patch` | **Held for the owner.** Re-cut. | 4T | `7663de3a5a9774de8bed802f30af3ce081990225` | `1bbcf1552c96654548a4ee74af845b4bec9b5f1b68eaa28c1109dfdb079a3f32` |
-| `WORKSHEET-5B-GRAPHS-SAY-ALL.R2.HELD.patch` | **Held for the owner.** Re-cut. | 5 | `9127e6cca8d3ef0404905f3a5931251f170c9294` | `97919bd8e12dd1868e5d162cc3a4f8d31446cf675280b99ba0dce4e8a15b323e` |
-| `WORKSHEET-7-CARDS.R2.HELD.patch` | **Held for the owner.** Re-cut. | 5B | `a1ebedd3bed8cb8b7043ec334eb5702fe848f0b7` | `1126f55bcb20dddecd9ae8e9ca946cea5af34e1658e853993547d190765298e2` |
-| `WORKSHEET-8-STEPS.R2.HELD.patch` | **Held for the owner.** Re-cut. | 7 | `0a880444ae43113b880efc93a0b2e8ac8460aa7a` | `c6767a956740dd8709cf9b42b07d7becfb3ac870466720789a9f42990bdf7d80` |
-| `WORKSHEET-9-KEY-WORDS.R2.HELD.patch` | **Held for the owner.** Re-cut. | 8 | `7965cfa9f9540e962886519186cb9e50894cfb2a` | `85c7fb5a70aa293c6b3731bef1b66c5d356aa2a0458542caa8018482d543c927` |
-| `WORKSHEET-10-ANY-LESSON.R2.HELD.patch` | **Held for the owner.** Re-cut. | 9 | `99a5c718eab923373a554be4b935a58624351b01` | `c2d5d7071ae45ce05d55bf045d29cd4610020038b2637fa8a2e7af585598b331` |
-| `WORKSHEET-11-THE-PAGE.R2.HELD.patch` | **Held for the owner.** New. | 10 | `eacacc39280be86ed84d83cef939ebf4befd9b55` | `6e8b1b44d624887d805bd33c18e6799e349fa3c973c3876b1033443ee4401449` |
-| `WORKSHEET-12-GRAPH-ORDER.HELD.patch` | **Held for the owner.** New. | 11 | `dd68e93ab967197d8caf5fa63fd2895c7a7d59d4` | `224c75ab20108291f69cc4b68d964e9ddf1968102c7bb8205b77b0b626fee104` |
-| `WORKSHEET-4B-SCREEN-ORDER.ON-12.HELD.patch` | **Held.** Lands together with the two EVEN-CHOICE-SHUFFLE patches, never before them. | 12 with `EVEN-CHOICE-SHUFFLE-1` (`740599b1…2f66`) and `-2A-BARE-PROP` (`f2f1994a…157c`), tree `49a2ef792cd03829d9fa9a680fdd223021196c17` | `9903a452a19f64f0b2671d17c097e35b8a079e2e` | `2ccce38e13e36d8dc859a67c0fbdb8ee1ec67a800e54d748382b99b12d69390b` |
-| `WORKSHEET-4C-ONE-VALUE.ON-4B-12.HELD.patch` | **Held, last.** Waits for the integrator's word on `src/app/student/studentWorksheetExport.js` too. | 4B on 12 | `890c476e3984a892724e42b9c986a58d0912b758` | `46a1c3d24a263c0e14f852782f7a8f7fde2cc2fb5270fb3ca43c50f875b7cf33` |
+| `WORKSHEET-6-FIRST-PDF.ON-4.patch` | The first PDF draws like the second. Same code and tests as the audited patch 6. | `main` `e9327740ce0d` with 1, 2, 2B, 3, 4 (tree `e5b92365d535c83f03139e3f0af56f0682db29d9`) | `918f1e35da2803aaaf0bbb683f85a53754b86f92` | `7543fcfa955cdfc043714f198321ebdc016d8eadb222bdd627c4b73edb7c4db4` |
+| `WORKSHEET-4T-DRAWN-PARTS.patch` | A test only, for the gap the audit named in patch 4. | 6 | `4dda47fca5d60ac427ce32bc46284825cc08c8a7` | `d7c0523f28e4bed92ec3a526dd2c0afda8cbfb9e34154255717f98c86e069ae6` |
+| `WORKSHEET-4E-INK-IN-EVERY-THEME.HELD.patch` | The title no longer prints near white in the dark theme; the "?" of x^? is raised. | 4T | `8790a1da8016cf7e5c619c455190cdc618933b5c` | `579e2fe4fea47ba33999834db81a7f91ff3c4280abdb0ece55bd9b8f048309ab` |
+| `WORKSHEET-4D-INTERVAL-ENDS.HELD.patch` | "[0, ∞)" prints with both its ends. Lands after that patch. | 4E with the student-screens lane's `INTERVAL-KEEPS-BOTH-ENDS` (`42d5776b…3228`), tree `63858827bd8fed41636ffd71d9406c50abd5ba09` | `ecf9223ddeed0108ad7bc473af74b33d1252d96e` | `e9ab59fceebf22622c9318398db350a7c19cdf0a6e27f9d26ea2178646424d3b` |
 
-**Withdrawn, do not use:** `WORKSHEET-5-ROOM-TO-DRAW.HELD` (`ccc2ae5b…`), `5B-GRAPHS-SAY-ALL.HELD` (`9725b95f…`), `6-FIRST-PDF.HELD` (`df0e08aa…`, the same code on the old order), `7-CARDS.HELD` (`f917c143…`), `8-STEPS.HELD` (`0ed70141…`), `9-KEY-WORDS.HELD` (`f747e477…`) and `10-ANY-LESSON.HELD` (`ff1485f1…`). The files stay for the audit's reference.
+4D may land before or after the second table. Its code goes on either way; two switch-ledger files (the lane's notes and the record for `assignmentWorksheetPdf.js`) must be cut again for whichever comes second.
 
-**Two orders for 4B.** The lanes lead has ruled that 5 to 12 are taken to land before the even shuffle: then use `4B-SCREEN-ORDER.ON-12` and `4C-ONE-VALUE.ON-4B-12`. (`4B-SCREEN-ORDER.ON-11`, `4672dbc0…`, stood here for under an hour and is withdrawn.) If the shuffle should land right after patch 4, the earlier `WORKSHEET-4B-SCREEN-ORDER.HELD.patch` (`a919f2b4…`) and `WORKSHEET-4C-ONE-VALUE.HELD.patch` (`53523d20…`) still fit there, and 5 to 12 would have to be cut again.
+### These need the build plugin: P first, then the rest
+
+**None of these can be offered until the integrator clears P.** 5 asks for its new code with `?printed`, and all after it stand on 5.
+
+| Patch | What it is | On | Tree after | sha256 |
+| --- | --- | --- | --- | --- |
+| `WORKSHEET-P-PRINT-CODE-APART.HELD.patch` | **The integrator's to clear:** one line of `vite.config.js` and a small plugin. | 4E | `71de548f5515ad48886b2f2daa350714433d67c2` | `c16a96103c873df97191c227be9023061e39581d99d3d817472f88cf3716149f` |
+| `WORKSHEET-5-ROOM-TO-DRAW.R3.HELD.patch` | Somewhere to draw. | P | `adedf02012d450b1b9d2222c2a3cc033299bc4dd` | `00e895f72c9449ca7bc5d7bfbfe4854901a1a4ae95a39b4ea91deecbca214fe5` |
+| `WORKSHEET-5B-GRAPHS-SAY-ALL.R3.HELD.patch` | Ends, arrowheads, names on a graph. | 5 | `bdae23538dd5b019167dd61e5ed85ca34d2c2f8d` | `10325a4b71e0922928daeea3c173f0d0dcc3170887b7d2098fae0984cfea1e21` |
+| `WORKSHEET-7-CARDS.R3.HELD.patch` | Cards, tiles, tables to fill in. | 5B | `f7dd181ba7e2fe063de261f7f2c7e17a152472fb` | `61f4a05fc02c6138f5e90a659f0c2077ff7c7bfd774738aad5e628c7e1db4e39` |
+| `WORKSHEET-8-STEPS.R3.HELD.patch` | Every step. | 7 | `bb6645c8530647e8a04bcf9ba322fb16b2fa52f1` | `0a2c559f8f7cbc139afa19277d8be06214dd7f5ced32e9e826b1d960abae8af6` |
+| `WORKSHEET-9-KEY-WORDS.R3.HELD.patch` | The key in a reader's words; now "x^?: 8" too. | 8 | `d4efac521860fa62df21000bb2ec945bdb448123` | `d14cfa893a541645f2ef799b873af89ffe6aceec332b5952d6f3f5fd94c90a29` |
+| `WORKSHEET-10-ANY-LESSON.R3.HELD.patch` | A teacher's own lesson. | 9 | `6d916188d07ec5d08d10d71e3aa17dc741a0a33d` | `f9227b3218ba8146415f0f6fc1fd7ad6440ce09bcc5e17500d457822df689b71` |
+| `WORKSHEET-11-THE-PAGE.R3.HELD.patch` | The page foot and breaks. **Without** the writing lines. | 10 | `cbd4f6571f3070dd9b8e680cb922e074f2e87b69` | `57b62699e0573ed484ab3a9e976baa751adae446a8ac902e9f6a2a366e1df484` |
+| `WORKSHEET-12-GRAPH-ORDER.R3.HELD.patch` | Graphs to choose from in the screen's order. | 11 | `1a00c3cf5db6b0aa0e1380da68f90969e2b42eae` | `b84ee609b58a62302559e7aea95661178deefebb1982f5fe845226a05ada2463` |
+| `WORKSHEET-13-WRITING-LINES.HELD.patch` | **A visible change for the owner to decide by itself:** lines in the work boxes. Before and after: `docs/handoffs/lanes/worksheet-whole/2026-12-23-writing-lines.png`. | 12 | `47faf5cb290cb0145285b4c7d84e4660ef448a86` | `9bd85e20dc4112bc0d1db0f503962628f955f777aedcac37c01bf7f443865ed0` |
+| `WORKSHEET-4B-SCREEN-ORDER.ON-12.R3.HELD.patch` | Lands together with the shuffle pair, never before it. | 12 with `EVEN-CHOICE-SHUFFLE-1` (`740599b1…2f66`) and `-2A-BARE-PROP` (`f2f1994a…157c`), tree `f20ed1025aee8302e45fa55d076f93ee8c2f3851` | `41aab10fab1f5e455d6b758b84f2b4d17040b83e` | `28831bed235835e0b5f1ad559a7fd197dbe5a205321762a7a22a867055aa90f9` |
+| `WORKSHEET-4C-ONE-VALUE.ON-4B-12.R3.HELD.patch` | Last. Waits for the integrator's word on `src/app/student/studentWorksheetExport.js` too. | 4B on 12 | `41598d47e27f98b0fd08f4a34b4acaa4c3de2aa0` | `d6b9cf6bc9e177aede000efaacbbb15e1a9575b1a6353ea1d560b123232b3e38` |
+
+### What the build plugin does to the site
+
+- **Patch P alone changes nothing.** The built site with it and without it is the same, byte for byte: nothing asks for `?printed` yet.
+- **Used by 5 to 12, it adds 351,096 bytes on disk,** counted with patch 12 against `main`. New files: `assignmentWorksheetWorkspaces` (81 KB), `assignmentWorksheetModels` (57 KB), `assignmentWorksheetCards` (22 KB), `assignmentWorksheetParts` (2 KB), `modelExpression` (2 KB), and the sheet's own copies of `relationSets` (80 KB) and `choiceOptions` (15 KB). `toolMath` grows 2 KB.
+- **No new file is fetched before a PDF is asked for.** Only the sheet's own code asks for them, on demand, and only the PDF loader asks for that.
+- **Three files `main` already has, grow, and are fetched earlier today too:** `assignmentWorksheetVisuals` (11 to 30 KB) and `assignmentWorksheetPdfModel` (12 to 14 KB) also load with Pre-Flight, when a teacher opens a lesson's editor or import; and Pre-Flight's worker grows by 52 KB in 3.3 MB. None of them is in the first load.
+- **The first-load budget check passes at every patch,** and by content, names held still, each adds 0 bytes to sign-in, student Home and teacher Home, with no file changed. Each was built and measured by itself (4T, 4D and 13 were not: 4T is a test, 4D's base is another lane's patch, and 13 changes one print file).
+
+**Withdrawn, do not use:** every file of 5, 5B, 7, 8, 9, 10, 11 and 12 without `.R3`, every file named `.R2`, `WORKSHEET-6-FIRST-PDF.HELD` (`df0e08aa…`, the same code on the old order), and 4B and 4C cut `ON-11` or `ON-12` without `.R3`. The first cuts stay in the folder for the audit's reference.
+
+**Two orders for 4B.** The lanes lead has ruled that 5 to 12 are taken to land before the even shuffle: then use the 4B and 4C in the table above. If the shuffle should land right after patch 4, the earlier `WORKSHEET-4B-SCREEN-ORDER.HELD.patch` (`a919f2b4…`) and `WORKSHEET-4C-ONE-VALUE.HELD.patch` (`53523d20…`) still fit there, and 5 to 12 would have to be cut again.
 
 Before and after: `docs/handoffs/lanes/worksheet-whole/2026-12-23-recut.png`.
 
@@ -31,7 +56,9 @@ Before and after: `docs/handoffs/lanes/worksheet-whole/2026-12-23-recut.png`.
 
 **What the audit found, and what changed** (`docs/handoffs/lanes/ll-audit-worksheets.md` on `claude/lane-ll-audit-worksheets`)
 
-- **First load.** The old 5 and 7 added to it (184 and 517 bytes on student Home), and with 8 to 10 the budget check failed. I had not measured each patch, and should have. The sheet shares small modules with the first screens, and the bundler moved them into files of their own. Now the sheet asks for its modules with `?printed`, and a small build plugin (`scripts/lib/printedOnItsOwn.mjs`, one line in `vite.config.js`) keeps them in the sheet's own files, from the same source. **By content, names held still, every patch above adds 0 bytes to sign-in, student Home and teacher Home, no file changed,** and the budget check passes at each. 4T is a test only. Each of the others was built and measured by itself, against `main` `e9327740ce0d` (4B against its own base). The site on disk grows by about 350 KB, fetched only by someone who prints.
+- **First load.** The old 5, 7 and 8 added to it (184, 517 and 946 bytes on student Home), and the budget check failed. I had not measured each patch, and should have. The sheet shares small modules with the first screens, and the bundler moved them into files of their own. Now the sheet has its own copies, made by the build from the same source; there is one source.
+- **Intervals (4D).** "[0, ∞)" printed "0, ∞)", and "(−∞, 1]" with a second bracket, on seven built-in questions. The mend is the screen's own function, from the student-screens lane, so paper and screen cannot part. The test reads the printed page back for every form of interval.
+- **The dark theme (4E).** The sheet's title took the theme's colour and printed near white. Seen behind the block in the dark theme, before and after: `docs/handoffs/lanes/worksheet-whole/2026-12-23-dark-theme.png`. The test holds that every element the site's stylesheet colours by its tag sets its own colour.
 - **A finished answer was printed (5).** "Below is the graph of y = −x³. Translate it to make …" printed only the finished graph. The sheet now prints the graph the student starts from, and the new graph, dashed, only where the question's words speak of a dashed or target graph. Three built-in questions of the seven show the start alone. A test goes over every transformation question and holds that no graph the student is asked to make is drawn.
 - **Arrowheads (5B).** A graph that goes on past its window has an arrowhead there, as on screen. The screen's code for the ends of a curve moves word for word from `src/GraphDisplay.jsx` to `src/platform/graph/staticGraphEnds.js`, and both draw from it. Graph-reading questions take their window, curve and ends from the model their screen and grader read, so the y-axis of f(x) = 2ˣ no longer runs to 2000. The line an exponential never meets is drawn too.
 - **Two existing tests read the moved lines at their new address (5B):** `assignmentToolFidelity.test.mjs` and `assignmentGraphAnalysisV5Repair.test.mjs`. Every assertion they had is kept.
@@ -42,14 +69,14 @@ Before and after: `docs/handoffs/lanes/worksheet-whole/2026-12-23-recut.png`.
 **Worksheet 11, the page itself.** Measured in the finished PDFs, 155 pages of the student sheets and answer keys of three lessons, not the preview: every page is Letter, 612 by 792 points. The ink stands at least 0.51 inch from the left and right edges, 0.62 from the top and 0.44 from the bottom, and no question ends closer than 0.62 to the bottom.
 
 - The foot of the page stood a quarter inch from the edge, which many printers cut off. It has more room now.
-- The room for the work has lines to write on. They were always meant to be there, and the drawing library left them out.
-- That room gives up to two fifths of itself where that keeps a question on its page, and is never alone on a page. Before, 29 pages of the student sheets and 65 of the teacher copies held nothing but an empty box. On a teacher's copy, where the answer is printed, it may go altogether.
+- The room for the work was always meant to have lines to write on, and the drawing library leaves them out. Printing them is a visible change, so it is patch 13, by itself.
+- The room for the work gives up to two fifths of itself where that keeps a question on its page, and is never alone on a page. Before, 29 pages of the student sheets and 65 of the teacher copies held nothing but an empty box. On a teacher's copy, where the answer is printed, it may go altogether.
 - Paper, without the site's stylesheet as counted before: student sheets 1,149 pages to 1,114, teacher copies 1,602 to 1,444.
 - Some questions printed their situation twice, once above the question and once in it. It is printed once.
 - Pages less than half full remain, 117 of the 1,162 student pages: a question is not parted while it fits a page of its own.
 - Server functions touched by any of these patches: none.
-- **Run so far, for each patch:** its own tests and the worksheet tests; mutations, every one red (5: 23, 5B: 11, 7: 21, 8: 21, 9: 11, 10: 23, 11: 11, 12: 5, 4B: 14, 4C: 1, 4T: 4); lint and switch ledger exit 0; build and budget exit 0.
-- **Not run yet:** the full platform suite on 5 to 12 and on 4B and 4C. It is running on 1 to 4 with 6 and 4T.
+- **Run so far, for each patch:** its own tests and the worksheet tests; mutations, every one red (4T: 4, 4E: 4, 4D: 2, 5: 23, 5B: 11, 7: 21, 8: 21, 10: 23, 4B: 14, 4C: 1; run on the cut before this one where the code did not change since). 9, 11, 12 and 13 are being run again on this cut. Lint and switch ledger exit 0 for every patch.
+- **Not run yet:** the full platform suite on anything past 4T. It is queued on the stack to 4E, then to 12.
 
 ## Patches 1 to 4, and the withdrawn first cuts
 

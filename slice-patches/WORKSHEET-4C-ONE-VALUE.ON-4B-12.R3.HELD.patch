@@ -1,8 +1,8 @@
 diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
-index 098f0364971d7cc558a2f566ef8111f2fea50248..823cc8d926c93ea6a203868db2ba341fb3070f7f 100644
+index e4cebc2cbff15243e793354c0ca2c431ca421a95..e75f0ff48990f2ce589245f347b2f6ea6bb4d5de 100644
 --- a/docs/plans/switch-ledger/notes/worksheet-whole.md
 +++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
-@@ -72,3 +72,5 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
+@@ -76,3 +76,5 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
  **Patch 12, graphs to choose from** (on top of patch 11). Every hunk is box (d) and **waits for the owner's yes**. The sheet orders and names a question's candidate graphs as its screen does. No built-in question is changed. Held by `tests/platform/worksheetGivesRoomToDraw.test.mjs`.
  
  **Patch 4B, the screen's order for new assignments** (on top of patches 12, EVEN-CHOICE-SHUFFLE-1 and -2A). Every hunk is box (d) and **waits for the owner's yes**. The sheet hands the assignment's date and the question's key to the screen's own function, for every kind of question that has choices in an order: parts, graph choices, graphs to choose from, steps, relations and a line in every form. An assignment made before the date prints as it does today. Held by `tests/platform/worksheetPrintsWhole.test.mjs`.

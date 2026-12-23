@@ -1,9 +1,9 @@
 diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
-index 160925b10a710dde7a34eda8c5c5172bee9c5fd6..098f0364971d7cc558a2f566ef8111f2fea50248 100644
+index b9edf5ab8ab0cde3e8443127ce4af5802cf24dc6..e4cebc2cbff15243e793354c0ca2c431ca421a95 100644
 --- a/docs/plans/switch-ledger/notes/worksheet-whole.md
 +++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
-@@ -70,3 +70,5 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
- **Patch 11, the printed page** (on top of patch 10). Every hunk is box (d) and **waits for the owner's yes**. `assignmentWorksheetPdf.js`: the foot of the page stands 3/8 inch from the edge, and the room for the work has lines. `worksheetPageFlow.js`: that room gives a little to keep its question on the page, and is never alone on one. Held by `tests/platform/worksheetPageFlow.test.mjs`.
+@@ -74,3 +74,5 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
+ **Patch 11, the printed page** (on top of patch 10). Every hunk is box (d) and **waits for the owner's yes**. `assignmentWorksheetPdf.js`: the foot of the page stands 3/8 inch from the edge. `worksheetPageFlow.js`: that room gives a little to keep its question on the page, and is never alone on one. Held by `tests/platform/worksheetPageFlow.test.mjs`.
  
  **Patch 12, graphs to choose from** (on top of patch 11). Every hunk is box (d) and **waits for the owner's yes**. The sheet orders and names a question's candidate graphs as its screen does. No built-in question is changed. Held by `tests/platform/worksheetGivesRoomToDraw.test.mjs`.
 +

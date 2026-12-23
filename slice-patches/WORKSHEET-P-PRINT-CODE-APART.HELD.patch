@@ -1,0 +1,114 @@
+diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
+index d44aa536745f4724b6b735a9f80c0dce6dbcfbef..3aa7bb0cca90f09a38a798c0ca54f143b45e6696 100644
+--- a/docs/plans/switch-ledger/notes/worksheet-whole.md
++++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
+@@ -35,3 +35,5 @@ No server function is touched. Nothing loads these files until someone asks for
+ **Patch 4T, a test for patch 4** (on top of patch 6). A test only, so no hunk needs a box. The audit took out the line that draws the parts and every test stayed green. `tests/platform/worksheetDrawsEveryPart.test.mjs` runs the drawing itself, on `tests/platform/helpers/printedPages.mjs`, and reads its pages.
+ 
+ **Patch 4E, ink in every theme** (on top of patch 4T). Every hunk is box (d) and **waits for the owner's yes**. The sheet's title sets its own colour, where it took the theme's and printed near white in the dark theme; an exponent to find, "x^?", is raised. Held by `tests/platform/worksheetOnWhitePaper.test.mjs`.
++
++**Patch P, the print code in files of its own** (on top of patch 4E). No hunk under `src/` or `functions/`. `scripts/lib/printedOnItsOwn.mjs` (new) and one line of `vite.config.js`, **the integrator's file: waits for the integrator's word, and the owner's yes**. Alone it leaves the built site the same, byte for byte. Held by `tests/platform/printedOnItsOwn.test.mjs`.
+diff --git a/scripts/lib/printedOnItsOwn.mjs b/scripts/lib/printedOnItsOwn.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..808d6cfb18ffe7e5b7a7783d07b8fb23a917bf02
+--- /dev/null
++++ b/scripts/lib/printedOnItsOwn.mjs
+@@ -0,0 +1,32 @@
++/*
++ * THE PRINTED WORKSHEET'S CODE, KEPT OUT OF EVERY OTHER FILE.
++ *
++ * To print what a screen shows, the sheet reads the screen's own modules. The
++ * bundler then moves each module the two share into a file of its own, and
++ * every student's first load pays for the new files and their names, though
++ * the sheet is fetched only when someone prints.
++ *
++ * So the sheet asks for its modules with `?printed`, and this gives that mark
++ * to whatever they ask for in turn. The build keeps a copy of them in the
++ * sheet's own files, made from the same source. There is one source, and the
++ * first load does not move by a byte (compare.mjs and the first-load budget).
++ *
++ * `?printed-drawing` is the same for the drawing code, which loads by itself.
++ *
++ * Only our own modules are marked, never a package, nor the two that set up
++ * mathjs (600 KB): the sheet uses the site's own. A marked module must hold no
++ * state that a screen shares: these are readers and mathematics.
++ */
++const MARK = /\?printed(?:-drawing)?$/;
++const SHARED = /\/(?:algebra\/safeMath\.mjs|platform\/math\/mathjs\.js)$/;
++
++export const printedOnItsOwn = () => ({
++  name: 'mathmaster-printed-on-its-own',
++  enforce: 'pre',
++  async resolveId(source, importer) {
++    const [mark] = MARK.exec(importer ?? '') ?? [];
++    if (!mark || !/^\.{1,2}\//.test(source) || source.includes('?')) return null;
++    const found = await this.resolve(source, importer.slice(0, -mark.length), { skipSelf: true });
++    return found && !found.external && /\.m?js$/.test(found.id) && !SHARED.test(found.id) ? { ...found, id: `${found.id}${mark}` } : found;
++  },
++});
+diff --git a/tests/platform/printedOnItsOwn.test.mjs b/tests/platform/printedOnItsOwn.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..5f8541348c295c95a7523199cfad3a8256f57d1d
+--- /dev/null
++++ b/tests/platform/printedOnItsOwn.test.mjs
+@@ -0,0 +1,39 @@
++/*
++ * THE PRINTED WORKSHEET ADDS NOTHING TO THE FIRST LOAD
++ * (scripts/lib/printedOnItsOwn.mjs). The bytes themselves are held by
++ * scripts/check-first-load-budget.mjs, on a build.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { printedOnItsOwn } from '../../scripts/lib/printedOnItsOwn.mjs';
++
++const plugin = printedOnItsOwn();
++const asked = async (source, importer, found = { id: `/site/src/${source.replace(/^[./]+/, '')}`, external: false }) => {
++  let from;
++  const answer = await plugin.resolveId.call({ resolve: async (_, path) => { from = path; return found; } }, source, importer);
++  return { answer, from };
++};
++
++test('what a printed module asks for is printed too, resolved as if it had no mark', async () => {
++  for (const mark of ['?printed', '?printed-drawing']) {
++    const { answer, from } = await asked('../math/steps.mjs', `/site/src/sheet.js${mark}`);
++    assert.equal(answer.id, `/site/src/math/steps.mjs${mark}`);
++    assert.equal(from, '/site/src/sheet.js');
++  }
++});
++
++test('no screen\'s module, no package and not the site\'s mathjs is marked', async () => {
++  assert.equal((await asked('./steps.mjs', '/site/src/screen.js')).answer, null);
++  assert.equal((await asked('./steps.mjs', undefined)).answer, null);
++  assert.equal((await asked('mathlive', '/site/src/sheet.js?printed')).answer, null);
++  assert.equal((await asked('./steps.mjs?raw', '/site/src/sheet.js?printed')).answer, null);
++  for (const id of ['/site/functions/shared/algebra/safeMath.mjs', '/site/src/platform/math/mathjs.js', '/site/src/sheet.css']) {
++    assert.equal((await asked('./it', '/site/src/sheet.js?printed', { id, external: false })).answer.id, id);
++  }
++  assert.equal((await asked('./gone.js', '/site/src/sheet.js?printed', null)).answer, null);
++});
++
++test('the build uses it', () => {
++  assert.match(readFileSync(new URL('../../vite.config.js', import.meta.url), 'utf8'), /plugins: \[printedOnItsOwn\(\), /);
++});
+diff --git a/vite.config.js b/vite.config.js
+index 06c878d4c556f065ac048ed2e9e9b82441276d6e..62cee4e48445865b06cdd07cf754d2556f209dc0 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
+ import { defineConfig } from 'vite'
+ import react from '@vitejs/plugin-react'
+ import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
++import { printedOnItsOwn } from './scripts/lib/printedOnItsOwn.mjs'
+ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
+ import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
+ import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
+@@ -40,7 +41,7 @@ export default defineConfig(() => {
+   // student's first load that told the browser nothing.
+   const preload = preloadOnlyWhatIsMissing()
+   return {
+-    plugins: [react(), preload.plugin],
++    plugins: [printedOnItsOwn(), react(), preload.plugin],
+     // THE BROWSER CARRIES ITS DISTRICT: its one switch, as a constant the build
+     // folds (src/platform/district/browserCarriesDistrict.js). Off, as shipped,
+     // every one of the 22 writes builds to exactly today's code: not one

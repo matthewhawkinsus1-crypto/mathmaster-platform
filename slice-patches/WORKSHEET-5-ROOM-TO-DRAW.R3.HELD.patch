@@ -1,45 +1,47 @@
 diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
-index d1853ee7eb23bf1a782a23d5f650d2a7c4cc7274..bc7308400ba06ed584879a7d2b81bb35ac1c0709 100644
+index 3aa7bb0cca90f09a38a798c0ca54f143b45e6696..24a6eccead4c561ec134f2e12f039860c759b13f 100644
 --- a/docs/plans/switch-ledger/notes/worksheet-whole.md
 +++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
-@@ -33,3 +33,13 @@ No server function is touched. Nothing loads these files until someone asks for
- **Patch 6, the first PDF's mathematics** (on top of patch 4). Every hunk is box (d) and **waits for the owner's yes**. The first PDF after a page opened drew every letter of its bold mathematics low, like a subscript ("20m" with a low m); the second drew it right. html2canvas stands letters on the regular weight of their family, and the page had not asked for it. `worksheetPageFlow.js` waits for it, 8 seconds at most; `assignmentWorksheetPdf.js` waits before it measures a page. Held by `tests/platform/worksheetPageFlow.test.mjs`.
+@@ -37,3 +37,13 @@ No server function is touched. Nothing loads these files until someone asks for
+ **Patch 4E, ink in every theme** (on top of patch 4T). Every hunk is box (d) and **waits for the owner's yes**. The sheet's title sets its own colour, where it took the theme's and printed near white in the dark theme; an exponent to find, "x^?", is raised. Held by `tests/platform/worksheetOnWhitePaper.test.mjs`.
  
- **Patch 4T, a test for patch 4** (on top of patch 6). A test only, so no hunk needs a box. The audit took out the line that draws the parts and every test stayed green. `tests/platform/worksheetDrawsEveryPart.test.mjs` runs the drawing itself, on `tests/platform/helpers/printedPages.mjs`, and reads its pages.
+ **Patch P, the print code in files of its own** (on top of patch 4E). No hunk under `src/` or `functions/`. `scripts/lib/printedOnItsOwn.mjs` (new) and one line of `vite.config.js`, **the integrator's file: waits for the integrator's word, and the owner's yes**. Alone it leaves the built site the same, byte for byte. Held by `tests/platform/printedOnItsOwn.test.mjs`.
 +
-+**Patch 5, somewhere to draw** (on top of patch 4T). Every hunk is box (d) and **waits for the owner's yes**.
++**Patch 5, somewhere to draw** (on top of patch P). Every hunk is box (d) and **waits for the owner's yes**.
 +
 +- `assignmentWorksheetWorkspaces.js` (new): the plane, number line or given graph a question's screen has, read by the screen's own rules. An author's window prints with its numbers. A window the screen fits to the answer prints without any, for the student to number.
 +- `assignmentWorksheetPdfModel.js`: the exports load it with the sheet; the answer key leaves the blank ones out. A window written in `graphBounds` is read too.
 +- `assignmentWorksheetVisuals.js`: draws curves a tool has sampled, names of points (the screen's own placer), and axes without numbers. An axis with many units counts in the screen's round steps, where it printed "58.333333".
 +- `assignmentWorksheetPdf.js`: puts the room for the work beside a blank plane, so two such questions share a page.
 +- Held by `tests/platform/worksheetGivesRoomToDraw.test.mjs`.
-+- **The first load does not move by a byte.** `scripts/lib/printedOnItsOwn.mjs` (new) and one line of `vite.config.js`: the sheet asks for its modules with `?printed`, and the build keeps them in the sheet's own files, from the same source. Held by `tests/platform/printedOnItsOwn.test.mjs` and the first-load budget.
++- The exports ask for the new code with `?printed` (patch P), so the first load does not move by a byte.
 +- A match question prints the graph the student starts from. The new graph is drawn, dashed, only where the question's words speak of it.
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
-index d912b4ed3abfd53f990ab0ba3713fb71e7f483c8..5087ca1c78e3c18448a6b6a147c77d8a824c03b5 100644
+index 21f11f7bafe3f482950e059174cf7fe4327de750..45d09e072739d5f69b1c9b92efced604677d7f7f 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
 +++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
-@@ -6,16 +6,19 @@
+@@ -7,6 +7,7 @@
  {"key":"3d34a430c7cb6e7a","at":"+182","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
  {"key":"3f4d5e5574228de4","at":"+240,3","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
  {"key":"404214e2a6502639","at":"+213,4","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
-+{"key":"406e15fa387a6a9d","at":"+160,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"406e15fa387a6a9d","at":"+164,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
  {"key":"46938551e2d25356","at":"+266,9","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
  {"key":"4e47c9d4cef9185f","at":"+88,2","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
  {"key":"751a7dcc49cd8f5f","at":"+172","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+@@ -14,11 +15,13 @@
  {"key":"7c45fa6cf6cb15fb","at":"+133","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
  {"key":"7debe7d45d50d251","at":"+144","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
  {"key":"93da4d3f8e75b8be","at":"+103,16","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
-+{"key":"9584150c1a16dccf","at":"+209,10","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"9584150c1a16dccf","at":"+213,10","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
  {"key":"af7d62ed935dcbfd","at":"+9","box":"d","what":"Worksheet lane, patch 6: a page waits for its fonts, and for the regular weight html2canvas stands letters on, so the first PDF's mathematics is not drawn low like a subscript. 8 seconds at most. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
  {"key":"bccf6369f18618bb","at":"+2","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
  {"key":"d9fae6b329e7a42c","at":"+328,2","box":"d","what":"Worksheet lane, patch 6: a page waits for its fonts, and for the regular weight html2canvas stands letters on, so the first PDF's mathematics is not drawn low like a subscript. 8 seconds at most. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
  {"key":"df7dd9c337adb1cf","at":"+276,3","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
  {"key":"e43391c5e36ddf97","at":"+8","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"eaa8e1a7490176d8","at":"+269","box":"d","what":"Worksheet lane, patch 4E: the sheet's title sets its own colour, so it no longer prints near white in the dark theme, and an exponent to find, x^?, is raised. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetOnWhitePaper.test.mjs."},
 -{"key":"f4f7d04b5a2c9a2f","at":"+4,3","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."}
 +{"key":"f4f7d04b5a2c9a2f","at":"+4,3","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
-+{"key":"f717414db08dd669","at":"+260","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."}
++{"key":"f717414db08dd669","at":"+264","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
 index ffc7ab3fd822e1f98c6b1e4019e68fa35984ca9f..0ac40818db64f4bcc7ebd21d033ff65e1527e0f8 100644
@@ -100,49 +102,11 @@ index 0000000000000000000000000000000000000000..2c0fb27af60fe29ba13bb93a9bed6a74
 +[
 +{"key":"5ffda66f26d17bdc","at":"+1,97 (added)","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."}
 +]
-diff --git a/scripts/lib/printedOnItsOwn.mjs b/scripts/lib/printedOnItsOwn.mjs
-new file mode 100644
-index 0000000000000000000000000000000000000000..808d6cfb18ffe7e5b7a7783d07b8fb23a917bf02
---- /dev/null
-+++ b/scripts/lib/printedOnItsOwn.mjs
-@@ -0,0 +1,32 @@
-+/*
-+ * THE PRINTED WORKSHEET'S CODE, KEPT OUT OF EVERY OTHER FILE.
-+ *
-+ * To print what a screen shows, the sheet reads the screen's own modules. The
-+ * bundler then moves each module the two share into a file of its own, and
-+ * every student's first load pays for the new files and their names, though
-+ * the sheet is fetched only when someone prints.
-+ *
-+ * So the sheet asks for its modules with `?printed`, and this gives that mark
-+ * to whatever they ask for in turn. The build keeps a copy of them in the
-+ * sheet's own files, made from the same source. There is one source, and the
-+ * first load does not move by a byte (compare.mjs and the first-load budget).
-+ *
-+ * `?printed-drawing` is the same for the drawing code, which loads by itself.
-+ *
-+ * Only our own modules are marked, never a package, nor the two that set up
-+ * mathjs (600 KB): the sheet uses the site's own. A marked module must hold no
-+ * state that a screen shares: these are readers and mathematics.
-+ */
-+const MARK = /\?printed(?:-drawing)?$/;
-+const SHARED = /\/(?:algebra\/safeMath\.mjs|platform\/math\/mathjs\.js)$/;
-+
-+export const printedOnItsOwn = () => ({
-+  name: 'mathmaster-printed-on-its-own',
-+  enforce: 'pre',
-+  async resolveId(source, importer) {
-+    const [mark] = MARK.exec(importer ?? '') ?? [];
-+    if (!mark || !/^\.{1,2}\//.test(source) || source.includes('?')) return null;
-+    const found = await this.resolve(source, importer.slice(0, -mark.length), { skipSelf: true });
-+    return found && !found.external && /\.m?js$/.test(found.id) && !SHARED.test(found.id) ? { ...found, id: `${found.id}${mark}` } : found;
-+  },
-+});
 diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
-index b7ded23556659fcabdc4495033fb7b45b90a8aff..db8e8805d2034b17d9817cb4ad91e9359a31dfab 100644
+index 4dd2d46742771b23d1bd6b11956ce780968bd71e..24c99566cdf73554a203bbe9adfa4c71f2eeda39 100644
 --- a/src/platform/resources/assignmentWorksheetPdf.js
 +++ b/src/platform/resources/assignmentWorksheetPdf.js
-@@ -157,6 +157,8 @@ const noticeCard = (question) => {
+@@ -161,6 +161,8 @@ const noticeCard = (question) => {
    return card;
  };
  
@@ -151,7 +115,7 @@ index b7ded23556659fcabdc4495033fb7b45b90a8aff..db8e8805d2034b17d9817cb4ad91e935
  const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
    question = { ...question, outputMode };
    const card = cardShell(question);
-@@ -204,7 +206,16 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
+@@ -208,7 +210,16 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
    const visuals = Array.isArray(question.visuals) ? question.visuals : [];
    visuals.forEach((visual) => {
      const node = renderWorksheetVisual(visual);
@@ -169,7 +133,7 @@ index b7ded23556659fcabdc4495033fb7b45b90a8aff..db8e8805d2034b17d9817cb4ad91e935
    });
  
    // Each part is a block of its own, so a long question parts between them.
-@@ -246,7 +257,7 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
+@@ -250,7 +261,7 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
          ? 150
          : visualKinds.has('graph') || visualKinds.has('graphChoices') ? 92 : 108;
        card.appendChild(linedWorkspace(height));
@@ -501,47 +465,15 @@ index 0000000000000000000000000000000000000000..fef45350bc1af95e19befb1c93fc6a4d
 +  return typeof place === 'function' ? place(question) : [];
 +};
 diff --git a/tests/platform/printedOnItsOwn.test.mjs b/tests/platform/printedOnItsOwn.test.mjs
-new file mode 100644
-index 0000000000000000000000000000000000000000..0518730cd5a250280cdc6344d2c4c5c9c0f822be
---- /dev/null
+index 5f8541348c295c95a7523199cfad3a8256f57d1d..0518730cd5a250280cdc6344d2c4c5c9c0f822be 100644
+--- a/tests/platform/printedOnItsOwn.test.mjs
 +++ b/tests/platform/printedOnItsOwn.test.mjs
-@@ -0,0 +1,44 @@
-+/*
-+ * THE PRINTED WORKSHEET ADDS NOTHING TO THE FIRST LOAD
-+ * (scripts/lib/printedOnItsOwn.mjs). The bytes themselves are held by
-+ * scripts/check-first-load-budget.mjs, on a build.
-+ */
-+import test from 'node:test';
-+import assert from 'node:assert/strict';
-+import { readFileSync } from 'node:fs';
-+import { printedOnItsOwn } from '../../scripts/lib/printedOnItsOwn.mjs';
-+
-+const plugin = printedOnItsOwn();
-+const asked = async (source, importer, found = { id: `/site/src/${source.replace(/^[./]+/, '')}`, external: false }) => {
-+  let from;
-+  const answer = await plugin.resolveId.call({ resolve: async (_, path) => { from = path; return found; } }, source, importer);
-+  return { answer, from };
-+};
-+
-+test('what a printed module asks for is printed too, resolved as if it had no mark', async () => {
-+  for (const mark of ['?printed', '?printed-drawing']) {
-+    const { answer, from } = await asked('../math/steps.mjs', `/site/src/sheet.js${mark}`);
-+    assert.equal(answer.id, `/site/src/math/steps.mjs${mark}`);
-+    assert.equal(from, '/site/src/sheet.js');
-+  }
-+});
-+
-+test('no screen\'s module, no package and not the site\'s mathjs is marked', async () => {
-+  assert.equal((await asked('./steps.mjs', '/site/src/screen.js')).answer, null);
-+  assert.equal((await asked('./steps.mjs', undefined)).answer, null);
-+  assert.equal((await asked('mathlive', '/site/src/sheet.js?printed')).answer, null);
-+  assert.equal((await asked('./steps.mjs?raw', '/site/src/sheet.js?printed')).answer, null);
-+  for (const id of ['/site/functions/shared/algebra/safeMath.mjs', '/site/src/platform/math/mathjs.js', '/site/src/sheet.css']) {
-+    assert.equal((await asked('./it', '/site/src/sheet.js?printed', { id, external: false })).answer.id, id);
-+  }
-+  assert.equal((await asked('./gone.js', '/site/src/sheet.js?printed', null)).answer, null);
-+});
-+
+@@ -34,6 +34,11 @@ test('no screen\'s module, no package and not the site\'s mathjs is marked', asy
+   assert.equal((await asked('./gone.js', '/site/src/sheet.js?printed', null)).answer, null);
+ });
+ 
+-test('the build uses it', () => {
+-  assert.match(readFileSync(new URL('../../vite.config.js', import.meta.url), 'utf8'), /plugins: \[printedOnItsOwn\(\), /);
 +test('the build uses it, and the exports ask for the sheet\'s own modules by it', () => {
 +  const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 +  assert.match(read('vite.config.js'), /plugins: \[printedOnItsOwn\(\), /);
@@ -549,7 +481,7 @@ index 0000000000000000000000000000000000000000..0518730cd5a250280cdc6344d2c4c5c9
 +  const parts = builder.match(/import\('\.\/assignmentWorksheet\w+\.js[^']*'\)/g);
 +  assert.ok(parts.length >= 2);
 +  parts.forEach((part) => assert.match(part, /\.js\?printed'\)$/));
-+});
+ });
 diff --git a/tests/platform/worksheetGivesRoomToDraw.test.mjs b/tests/platform/worksheetGivesRoomToDraw.test.mjs
 new file mode 100644
 index 0000000000000000000000000000000000000000..c0c7b5c4c970ceec8086ab2ccc16d46a902bd937
@@ -729,24 +661,3 @@ index b6598c90a707c986bb9f6a9935be57a5d8a81014..bd27310b0e82b9957e8bbb97ccd25a34
      } catch {
        leaks.push(where);
      }
-diff --git a/vite.config.js b/vite.config.js
-index 06c878d4c556f065ac048ed2e9e9b82441276d6e..62cee4e48445865b06cdd07cf754d2556f209dc0 100644
---- a/vite.config.js
-+++ b/vite.config.js
-@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
- import { defineConfig } from 'vite'
- import react from '@vitejs/plugin-react'
- import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
-+import { printedOnItsOwn } from './scripts/lib/printedOnItsOwn.mjs'
- import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
- import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
- import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
-@@ -40,7 +41,7 @@ export default defineConfig(() => {
-   // student's first load that told the browser nothing.
-   const preload = preloadOnlyWhatIsMissing()
-   return {
--    plugins: [react(), preload.plugin],
-+    plugins: [printedOnItsOwn(), react(), preload.plugin],
-     // THE BROWSER CARRIES ITS DISTRICT: its one switch, as a constant the build
-     // folds (src/platform/district/browserCarriesDistrict.js). Off, as shipped,
-     // every one of the 22 writes builds to exactly today's code: not one

@@ -1,10 +1,10 @@
 diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
-index bc7308400ba06ed584879a7d2b81bb35ac1c0709..3f55e4bc95548e303eacd251d3c2f3f435f740de 100644
+index 24a6eccead4c561ec134f2e12f039860c759b13f..f283d25b35c1898a8116c4043c1b7bea97523a93 100644
 --- a/docs/plans/switch-ledger/notes/worksheet-whole.md
 +++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
-@@ -43,3 +43,7 @@ No server function is touched. Nothing loads these files until someone asks for
+@@ -47,3 +47,7 @@ No server function is touched. Nothing loads these files until someone asks for
  - Held by `tests/platform/worksheetGivesRoomToDraw.test.mjs`.
- - **The first load does not move by a byte.** `scripts/lib/printedOnItsOwn.mjs` (new) and one line of `vite.config.js`: the sheet asks for its modules with `?printed`, and the build keeps them in the sheet's own files, from the same source. Held by `tests/platform/printedOnItsOwn.test.mjs` and the first-load budget.
+ - The exports ask for the new code with `?printed` (patch P), so the first load does not move by a byte.
  - A match question prints the graph the student starts from. The new graph is drawn, dashed, only where the question's words speak of it.
 +
 +**Patch 5B, a graph says what the screen's does** (on top of patch 5). Every hunk is box (d) and **waits for the owner's yes**. `assignmentWorksheetVisuals.js` draws the closed and open dots where a curve stops, an author's name for a line (the screen's own placer) and the axes' names with their units; it leaves off what a question has the student name or number. Held by `tests/platform/worksheetGivesRoomToDraw.test.mjs`.

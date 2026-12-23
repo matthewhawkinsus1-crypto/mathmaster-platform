@@ -2,13 +2,29 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-23 (UTC): the lead's rulings, and the stack in two parts
+
+- **What can stand now:** 1, 2, 2B, 3, 4, 6, 4T, 4E, and 4D once the student-screens lane's interval patch is in. **What waits for the integrator:** 5 to 13, because they need patch P, one line of `vite.config.js` with a small build plugin. By itself P leaves the built site the same, byte for byte. Names and hashes: `slice-patches/README.md`.
+- **4E, new:** in the dark theme the sheet's title printed near white. It is on `main` today.
+- **4D, new:** "[0, ∞)" printed "0, ∞)" on seven built-in questions. Paper uses the screen's own mend.
+- **13, new, for the owner to decide by itself:** writing lines in the work boxes, which print empty today. They were in patch 11 and are taken out of it.
+- **The five answers printed on today's number-line sheets** are removed by patch 1 alone: 17 of 22 such questions print an inequality under "Given" on `main`, none with patch 1.
+- The worksheet audit changed its verdict on 4 to **take with changes**, for the intervals; 4D is that change.
+
+![The title in the dark theme](worksheet-whole/2026-12-23-dark-theme.png)
+
+![An interval's ends](worksheet-whole/2026-12-23-intervals.png)
+
+![Writing lines, for the owner to decide](worksheet-whole/2026-12-23-writing-lines.png)
+
 ## 2026-12-23 (UTC): the audits' verdicts, and the stack is cut again
 
 | Patch | Verdict | By |
 | --- | --- | --- |
 | 1, 2 | Take | audit two |
 | 3 | Take, on the owner's yes | audit two |
-| 2B, 4 | Take | the worksheet audit |
+| 2B | Take | the worksheet audit |
+| 4 | Take with changes: a half-open interval (now 4D) | the worksheet audit |
 | 6 | Take; it goes right behind patch 4 | the worksheet audit |
 | 5, 7 | Not yet: both added to the first load; 5 printed a finished answer; 7 undid 4B | the worksheet audit |
 | 5B | Take with changes: arrowheads | the worksheet audit |
@@ -17,7 +33,7 @@ All of it was right, and all of it is mended in new files: **6, 4T, 5, 5B, 7, 8,
 
 **A correction, for patch 3.** I wrote that all 57 student sheets print on `main`. That is so only without the site's own stylesheet. With it, the student sheet of Systems of Linear Inequalities (`T2_L5`) and its honors version fail on `main` as well, so no copy of those two lessons can be printed today. My layout check loads the stylesheet now.
 
-New in 11: the page itself, measured in the finished PDF. Its foot stands clear of what a printer cannot reach, the room for the work has lines, and it is never alone on a page.
+New in 11: the page itself, measured in the finished PDF. Its foot stands clear of what a printer cannot reach, and the room for the work is never alone on a page.
 
 ![The first cut and the re-cut](worksheet-whole/2026-12-23-recut.png)
 
@@ -191,12 +207,12 @@ Paper prints in the screen's order.
 | The same | An answer written with a caret prints it: "= 1/n^8", "x^4" | yes | teacher | `src/platform/resources/assignmentWorksheetPdfModel.js`, answer lines; fixed by patch 9 | built-in lesson L3_Rational_Exponents |
 | The worksheet, any export, the first one after the page is opened | Variables in bold mathematics print low, like subscripts: "4800 − 20m" with a low m. The second export is right | yes | teacher, student, visitor | `src/platform/resources/assignmentWorksheetPdf.js`; fixed by patch 6 | built-in question m3l3-cw-14 |
 | The worksheet, a step-by-step inequality | The "Given" box says the same line twice, as "Equation" and as "Inequality" | yes | teacher, student, visitor | `src/platform/resources/assignmentWorksheetPdfModel.js`, `structuredGivenLinesFromResolvedQuestion`; fixed by patch 9 | built-in question m3l3-cw-14 |
-| The worksheet, any question | The box for the work is meant to have writing lines, and prints empty | no | teacher, student, visitor | `src/platform/resources/assignmentWorksheetPdf.js`, `linedWorkspace`; fixed by patch 11 | any built-in lesson |
+| The worksheet, any question | The box for the work is meant to have writing lines, and prints empty | no | teacher, student, visitor | `src/platform/resources/assignmentWorksheetPdf.js`, `linedWorkspace`; patch 13, for the owner to decide | any built-in lesson |
 | Answer Key PDF, exported from an assignment | 652 of the 1,729 built-in questions show no answer at all, among them every step-by-step algebra and systems question | yes | teacher | `src/platform/resources/assignmentWorksheetPdfModel.js`, `answerLinesFromResolvedQuestion` | built-in lessons, made-up viewer |
 | Any worksheet PDF, "Given" box | An inequality is printed twice, once as "Equation" and once as "Inequality" (44 questions); 21 show `>=` or `<=` for ≥ or ≤ | yes | student, teacher | same file, `structuredGivenLinesFromResolvedQuestion`; the inequality printed twice is fixed by patch 9 | same |
 | Worksheet PDF, radical equations (honors, step algebra) | `sqrt(x + 4)` or `nthRoot(3x + 4, 3)` in place of a root sign (10 questions); one shows bare dollar signs | yes | student, teacher | same function | same |
 | Any worksheet PDF, page ends | A section heading alone at the foot of a page, with its first question on the next | yes | student, teacher | `src/platform/resources/assignmentWorksheetPdf.js`, `buildPages` | same |
-| Any worksheet PDF, answer boxes | The boxes are written to have ruled lines, and print empty | no | student, teacher | same file, `linedWorkspace`; fixed by patch 11 | same |
+| Any worksheet PDF, answer boxes | The boxes are written to have ruled lines, and print empty | no | student, teacher | same file, `linedWorkspace`; patch 13, for the owner to decide | same |
 | Worksheet PDF, some relationship questions | The situation is printed twice, one copy above the other (3 questions) | yes | student, teacher | `assignmentWorksheetPdfModel.js`, `printableQuestionFromResolved`; fixed by patch 11 | same |
 | Worksheet PDF, steep exponential graph | Axis numbers such as 42.333333 | yes | student, teacher | `src/platform/resources/assignmentWorksheetVisuals.js`, `ticks`; fixed by patch 5 | same |
 | Worksheet PDF, matrices | Each row of numbers sits in a full box, not between brackets | no | student, teacher | same file, `matrixNode`; fixed by patch 10 | same |
@@ -208,3 +224,5 @@ Paper prints in the screen's order.
 | Printed worksheet, a question whose first words are taller than page 1 has room for | With patches 3 to 9, page 1 holds only the sheet's title. With patch 10 the words start on page 1 | no | student, teacher | `src/platform/resources/worksheetPageFlow.js` | made-up lesson |
 | Printed worksheet, a question about quadrants | The screen names the four quadrants on the graph; the sheet does not. No built-in question asks it | no | student | `src/platform/resources/assignmentWorksheetVisuals.js` | none |
 | Printed worksheet, a question with graphs to choose from | The screen shuffles the graphs; the sheet prints them as written. Found by the first-hour review; fixed by patch 12 | no | student, teacher | `src/MultiAnswerGrader.jsx`, `candidateGraphs` | none |
+| Any worksheet made while the site is in the dark theme | The lesson's title is near white on white | yes | teacher, student, visitor | `src/platform/resources/assignmentWorksheetPdf.js`, `pageNode`; fixed by patch 4E | any lesson |
+| A label with an exponent to find, "x^5 · x^3 = x^?" | The question mark stands on the line: "x?". Paper and screen | no | student, teacher | `src/platform/resources/assignmentWorksheetPdf.js`; paper fixed by patch 4E, the screen told to its lane | built-in lesson L3_Rational_Exponents |
