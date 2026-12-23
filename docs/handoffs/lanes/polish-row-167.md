@@ -21,6 +21,23 @@
 
 All were applied with `git am` to a fresh checkout and gave these trees. Withdrawn: `a65e7964`, `ab7a3fc6`, `a801cfef`, `153c5979`, `dd0e1cd4` and, for the bell schedule, `bb009332`. Server functions: none. No rules, nothing under `.github/`.
 
+## Which browser results count: drawn in the wrong font until 14:12 on 23 December
+
+These containers draw `system-ui` in Inter. CI draws it in DejaVu Sans, which is wider. **By the lead's ruling every layout result below that was made before 14:12 UTC is NOT COUNTED, neither pass nor fail, until it is run again in CI's fonts.** Being run again now with the shared rig at `933dde7ac` and `tests/browser/support/ciFonts.conf`; results will be written here.
+
+| Check | Standing |
+| --- | --- |
+| `closedVerdictInSight.mjs` (L and C), `closedLineClearOfBar.mjs` and `resizeLoopJourneys.mjs` (the bar patch), `closedVerdictChip.mjs` (A, B, B2) | Not counted |
+| `actionCenterPhoneRows.mjs`, `bellSchedulePhone.mjs`, `actionCenterReopenJourneys.mjs` with part R4, and the box comparisons at 768, 1024 and 1366 | Not counted |
+| Every count and pixel number on this page: the laptop table (7, 16 and 12 of 16), where the verdict rests, the 36 pixel gap and how often it happens, and the sizes in the Polish notes | Not counted |
+| Colour contrast (8.89 to 1, was 1.34) | Stands, drawn in Inter: colours do not depend on the font |
+| Platform tests, tools tests, plain checks, ledger, first load | Not affected: no browser |
+| The 51 browser jobs | None had run. They run on the new rig |
+
+**Every picture on this page was drawn in Inter.** The ones for the owner are to be taken again.
+
+**What the page itself uses,** read from Chromium on a student's question: the assignment screen asks for "Segoe UI", then sans-serif, and both here and with CI's font file that is drawn in Liberation Sans, not Inter. Only the text that asks for `system-ui` changes font: of about 2,420 letters on that page, 712 were Inter and 241 are now DejaVu Sans. So these results may move little, but that is for the runs to say.
+
 ## What a teacher sees change, on a screen narrower than 768 only
 
 - **Action Center:** each row is a card. Its words wrap, and its buttons are as wide as the card and at least 44px high.
