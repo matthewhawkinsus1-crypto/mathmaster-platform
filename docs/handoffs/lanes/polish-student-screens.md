@@ -2,6 +2,32 @@
 
 Lane of the lanes lead. Branch `claude/lane-polish-student-screens`. Rules: `docs/handoffs/lanes/lane-rules.md` on `claude/lanes-lead`. Every patch here changes what a student sees, so every one is HELD for the owner's yes.
 
+## Batch 3, 23 December: five patches, each HELD for the owner's yes
+
+Base main `2e9ff54b9927`. `slice-patches/student-screens/batch-3/`. Each stands alone on that main. No patch changes a word on a screen.
+
+| Patch | sha256 | Tree after |
+| --- | --- | --- |
+| PHONE-TASK-FRACTION | `da50cbf9746b895ba650793d5199868a3e164e6c557e67eed1b290e898b28c7b` | `ce5d2269ec97` |
+| GRADES-BOXES-APART | `74da28d671f46539bfd01cef34a3fa27b624be936126502bf3e8e6e574583134` | `8d75dd459d5f` |
+| WORDS-START-AT-THE-LEFT | `283dccb7ef4f3b9dd150cd6b8f34ffb9d2796791bdca4a2b8e355af668e28181` | `3381a001027a` |
+| F57-TAB-WHILE-LOADING | `48d8d8abd227bf430bdd74655a9df2f97301ac818f4859db41aa063fb6da19bf` | `c29154341f65` |
+| BLANK-POWER-RAISED | `1b405074d6461c59aae9deaba35924dfc965d153f8f8f82ce345d9bad99e1228` | `3a9c62d86ee8` |
+
+| Patch | What a student sees change | Browser check, red on main and green on the cut | Pictures |
+| --- | --- | --- | --- |
+| PHONE-TASK-FRACTION | A lesson on a phone: the fraction in the task is whole. The 8 of 6/8 went behind the button under it | `keyboardPhoneJourneys.mjs` | phone: [before](polish-student-screens/batch-3/fraction-phone-before.png), [after](polish-student-screens/batch-3/fraction-phone-after.png) |
+| GRADES-BOXES-APART | Grades: 18px between "What changed" and "Ways to raise your grade", which touched | `studentGradesRaise.mjs` | laptop: [before](polish-student-screens/batch-3/grades-laptop-before.jpg), [after](polish-student-screens/batch-3/grades-laptop-after.jpg) phone: [before](polish-student-screens/batch-3/grades-phone-before.jpg), [after](polish-student-screens/batch-3/grades-phone-after.jpg) |
+| WORDS-START-AT-THE-LEFT | My Math Path and Tests & Exams: headings and lines start at the left; some were centred. On Tests & Exams, 18px above "My Course Tests" | `innerScreenBackJourneys.mjs`, `ONLY=sides` | Path laptop: [before](polish-student-screens/batch-3/path-laptop-before.jpg), [after](polish-student-screens/batch-3/path-laptop-after.jpg) phone: [before](polish-student-screens/batch-3/path-phone-before.jpg), [after](polish-student-screens/batch-3/path-phone-after.jpg) Tests laptop: [before](polish-student-screens/batch-3/tests-laptop-before.jpg), [after](polish-student-screens/batch-3/tests-laptop-after.jpg) phone: [before](polish-student-screens/batch-3/tests-phone-before.jpg), [after](polish-student-screens/batch-3/tests-phone-after.jpg) |
+| F57-TAB-WHILE-LOADING | Nothing looks different. A student who tabs onto a button while it says "Loading this question…" stays there; the cursor was pulled into the answer box (F57) | `restoredDraftFocusRaceJourneys.mjs`, `ONLY=loading` | none: nothing to see |
+| BLANK-POWER-RAISED | Rational Exponents: the label "x^5 · x^3 = x^?" raises its question mark; two of the three labels drew it on the line | `mathSpeech.mjs`; red when the fix is taken out | laptop: [before](polish-student-screens/batch-3/power-laptop-before.jpg), [after](polish-student-screens/batch-3/power-laptop-after.jpg) phone: [before](polish-student-screens/batch-3/power-phone-before.jpg), [after](polish-student-screens/batch-3/power-phone-after.jpg) |
+
+**All twenty-one together** (batch 1, the interval's third cut, batch 2, batch 3) make tree `ecb7ae679d1d` on this main. New clashes, in ledger records only: `WeeklyPathGoalPanel` and `mathDisplayFormat`. Ledger 0.
+
+**What ran.** Every browser check above, behind the proved rig, at 1366 and 390, except the fraction (390 only) and F57 (1366 only: touch screens do not take the cursor). For F57, also every other scene of its driver but `repeat`. The platform test files that name what each patch touches: all pass. Mutations: F57 three, the raised question mark one, all red. Ledger 0 on each. No server function.
+
+**Not run yet:** the full platform suite on the twenty-one, and their first load by content. **Batch 3 is not READY until both are here.** Not run: the rules suite, build:firebase, the other browser workflows.
+
 ## Batch 2, 23 December: ten patches, each HELD for the owner's yes
 
 Base main `2e9ff54b9927`. `slice-patches/student-screens/batch-2/`. Each stands alone on that main.
