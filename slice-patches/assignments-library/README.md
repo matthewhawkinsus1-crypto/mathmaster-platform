@@ -49,8 +49,9 @@
 
 | Check | Result |
 | --- | --- |
-| Full platform run on the final tree of the six (`77d5f172cf90`) | **Running; counts to come.** An earlier run, before the pacing changes, gave 22,121 pass, 1 fail, 2 skipped; the failure was `testsAffected.test.mjs`, which needed more past commits than this copy then held |
-| `REVIEW-ASKS-FIRST`, `OLDER-LESSON-WORDS` | Not in that full run. The tests that name the files they change passed (646 and 674) before the last re-cut, and the tests changed by it pass after. One full run with all eight follows |
+| Full platform run, alone, on the final tree of the six (`77d5f172cf90`), 22 December 23:40 to 00:30 UTC | 22,125 run: **22,123 pass, 0 fail, 2 skipped** (exit 0). The two skipped are main's own (`real callable…`, marked SKIP) |
+| Full platform run, alone, on the final tree of all eight (`16371313990a`) | **Running; counts to come** |
+| `REVIEW-ASKS-FIRST`, `OLDER-LESSON-WORDS` | Not in the run on the six. The tests that name the files they change passed (646 and 674) before the last re-cut, and the tests changed by it pass after. First load measured again on these cuts |
 | Each patch alone | Its own tests pass; lint of the combined tree, and of the re-cut pacing patch, is clean; switch ledger exit 0; build and first-load check exit 0 |
 | `REVIEW-TITLE-ONCE` | Cut and tested alone on #901's branch. In the full run its product line was on main |
 | Browser, all six together | `journeys.mjs`: 13 journeys at 1440 x 900; D, E, K and L at 1366 x 768 and 1024 x 768; all pass |
