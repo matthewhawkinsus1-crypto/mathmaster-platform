@@ -4,8 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| REVIEW-ASKS-FIRST `bc55a033d922…`, REVIEW-TITLE-ONCE `43c23a6a2379…`, re-cut on `5083a3cd6aac`; ASSIGNMENT-MENU-FITS `8303e9a1fd55…` unchanged | **CONFIRMED: TAKE, each**, once the owner says yes to the look |
 | LETTER-ALONE-FINISHES `cebaa97c8c26…` and its words, re-cut `997881f8c412…` | **CONFIRMED: TAKE**, once the owner says yes to the wider rule and CI's browser jobs are in |
-| REVIEW-ASKS-FIRST `d37b66c0333a…` and REVIEW-TITLE-ONCE `dcf2fcae8952…`, on the newest main `5083a3cd6aac` | The verdicts stand, but both **need a re-cut**: a record file each clashes, no code |
 | SECURE-TEST-FACTOR-BOX-KEY, re-cut `98497a891cb6…` | **TAKE**; the owner has said yes to the fix (Q204, by the lane's note) |
 | WHOLE-BANK-CHECKER, new cut `430bdf8fcfe4…` on `6cfea1a5890e` | **CONFIRMED: TAKE** |
 | PATH-BANK-REGRESSION-TOLERANCE on SIMILAR-PROBLEM `4992ef0dcf00…` | **TAKE**, once the owner says yes (it marks more strictly) and CI's browser jobs are in |
@@ -106,6 +106,30 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## The two review patches, re-cut on `5083a3cd6aac`: CONFIRMED, TAKE each once the owner says yes to the look
+
+**Covers** (assignments lane, commit `ecfba12f5`; base main `5083a3cd6aac`; every tree rebuilt here from scratch and the same as the lane's):
+
+| Patch | sha256 | Tree alone |
+| --- | --- | --- |
+| REVIEW-ASKS-FIRST | `bc55a033d92263bfa7369c69496522a156bf45441e6db3e6616a9cdfe3f8c2ec` | `cb8b71a80236` |
+| REVIEW-TITLE-ONCE | `43c23a6a2379c1b6427dcba63d4ca61c2f214f9d8b6a8deee9bf7fd0533170ed` | `50f046042355` |
+| ASSIGNMENT-MENU-FITS, not re-cut | `8303e9a1fd55…` | `585b1d2d4b75` |
+
+All three together: tree `99d10ffb5cfb`. Ledger 0 for each alone and for the three.
+
+**The difference.** Against the cuts confirmed before, every added and removed line is the same. Only where the record rows sit has moved. #901 also changes `LessonPreflightModal.jsx` (the class list, and the notice for a teacher with no class), in lines these patches do not move.
+
+**Run here, the three together on that main, in CI's fonts, every outside call blocked (0 tried):**
+- `setupGuardJourneys` passes, desktop and phone.
+- `colleagueClassJourneys`, which is #901's own, passes C1 to C12.
+- `journeys.mjs`: all 14 cases pass at 1366 by 768 and again at 1024 by 768.
+- Platform tests that name these screens, with the switch ledger's: 859 pass, 0 fail, 0 skipped.
+- The 17 plain checks: exit 0 each.
+- I looked at the review a teacher with no class gets (C10): #901's new notice stands under "2. Classes", in this patch's layout, and nothing is cut off by it.
+
+**Not run here on this main:** first load again, and the rest of the browser list, which are the lane's (72 CI jobs queued on its joined tree `dfa160d014e5`).
 
 ## LETTER-ALONE-FINISHES and its words, cut for main's new step credit: CONFIRMED, TAKE once the owner says yes to the wider rule and CI's browser jobs are in
 
