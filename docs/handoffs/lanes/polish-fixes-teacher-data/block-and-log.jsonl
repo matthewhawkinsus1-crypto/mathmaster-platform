@@ -1,10 +1,12 @@
 {"replay":"A"}
+{"note":"The request log of this replay was overwritten by the next one. Its run printed 6 refused proof calls and 0 outside requests after the app opened. The counts by host below were kept."}
 {"script":"prove.mjs","requests_by_host":{"127.0.0.1:5188":1,"identitytoolkit.googleapis.com":1,"firestore.googleapis.com":1,"us-central1-none.cloudfunctions.net":1,"securetoken.googleapis.com":1,"firebasestorage.googleapis.com":1,"apis.google.com":1}}
 {"script":"look.mjs","requests_by_host":{"127.0.0.1:5188":1516}}
 {"script":"look2.mjs","requests_by_host":{"127.0.0.1:5188":4878}}
 {"script":"look3.mjs","requests_by_host":{"127.0.0.1:5188":2662}}
 {"script":"look4.mjs","requests_by_host":{"127.0.0.1:5188":5247}}
 {"replay":"B"}
+{"note":"The request log of this replay was overwritten by the next one. Its run printed 6 refused proof calls and 0 outside requests after the app opened. The counts by host below were kept."}
 {"script":"prove.mjs","requests_by_host":{"127.0.0.1:5188":1,"identitytoolkit.googleapis.com":1,"firestore.googleapis.com":1,"us-central1-none.cloudfunctions.net":1,"securetoken.googleapis.com":1,"firebasestorage.googleapis.com":1,"apis.google.com":1}}
 {"script":"rows-run.mjs","requests_by_host":{"127.0.0.1:5202":2248,"127.0.0.1:5188":1124}}
 {"script":"shots.mjs","requests_by_host":{"127.0.0.1:5201":1125}}
