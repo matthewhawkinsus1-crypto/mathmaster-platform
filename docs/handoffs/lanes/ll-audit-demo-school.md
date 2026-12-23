@@ -25,7 +25,7 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 Accessibility on `f1fab3376ebe` at 18:17 UTC: 9 of 24 finished, all pass (`ratchet`, `contrast-and-targets`, `contrast-dark`, `keyboard-and-names`, `browser-large-text` 1 to 3, `browser-teacher-large-text` 1 and 2).
 
-**`main` `716113f5d045` (18:02 UTC).** Six files, none shared with the set. Laid on the preview `228a31147a2d` with the twenty: `66fc479d43021e904ba737338c47260489afb435`. There its new test and `switchLedger.test.mjs` pass, 22 of 22, and the school builds with the same 3,630 marks. `student-teacher-journeys` had not started, so it runs on that tree.
+**`main` `716113f5d045` (18:02 UTC).** Six files, none shared with the set. Laid on the preview `228a31147a2d` with the twenty: `66fc479d43021e904ba737338c47260489afb435`. There its new test and `switchLedger.test.mjs` pass, 22 of 22, and the school builds with the same 3,630 marks. **All of my 53 browser jobs now run on that tree** (the lead's rulings of 18:25 and 18:27 UTC): the 14 accessibility jobs not yet started, then again the 10 finished on `f1fab3376ebe`, theme 5 and work view matrix 2, then `student-teacher-journeys` 22. The results above stay as evidence for their own mains.
 
 `ledger:switches` against `main` says there that 11 recorded hunks are gone, and says exactly the same without the set. All are `main`'s own files, laid on in scratch without `main`'s history. The set changes nothing under `src/` or `functions/`. To be run again when the preview takes `main`.
 
