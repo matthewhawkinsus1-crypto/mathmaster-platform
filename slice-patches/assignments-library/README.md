@@ -18,7 +18,7 @@
 | `PASTED-QUESTION-KEEPS-ITS-SECTION` | F6 of the together tester, by the lead | A question repaired by pasting an AI's reply stays in its section. A reply that names another section is refused, and why a reply was not taken shows under the Paste button. | behaviour, and **words: waits for the owner's yes** |
 | `REPAIR-IMPORT-KEEPS-SECTION` | the lead's yes, 03:45 UTC | The Repair Center's import refuses a reply that names another role or section, in the same words, with the question's number. | behaviour, **waits for the owner's yes** |
 | `LIBRARY-FILTERS-SAID` | F55, P55 of the accessibility review | Nothing to see. A screen reader hears which filter is on and how many lessons are left; the dead "·" button is a mark. **Not delivered before the full suite ends.** | what a screen reader hears |
-| `HELD-LIBRARY-OPENS-ITS-LESSON` | P49, F56 of the accessibility review | **HELD: a draft.** Pressing a lesson in the Library opens that lesson in Assignments, not the top of the list. | behaviour: **waits for the integrator (`TeacherWorkspace.jsx`), then the owner's yes** |
+| `HELD-LIBRARY-OPENS-ITS-LESSON` | P49, F56 of the accessibility review | **HELD: a draft.** Pressing a lesson in the Library opens that lesson in Assignments, not the top of the list. | behaviour, and new words: **waits for the owner's yes.** It no longer touches `TeacherWorkspace.jsx` |
 
 | Patch | Base | sha256 | Tree it gives |
 | --- | --- | --- | --- |
@@ -35,8 +35,8 @@
 | `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` | `44403d0d1` | `5c376d7314e69fec5d3c4d0f16165dcb86a2328a1d6717c42a84b5630f304ecf` | `8fc68202acd4dcdc5f5cad7ac2eb8dfea0f1db2f` |
 | `PASTED-QUESTION-KEEPS-ITS-SECTION` | `44403d0d1` | `a22b23cdd3370c2e4a31ea80d5f8f3bfb702b66eb8cc81d119a7e354613c919f` | `b7dbcdbdab2179544fbd289e2821a801d85c1d4b` |
 | `REPAIR-IMPORT-KEEPS-SECTION` | `44403d0d1` with `PASTED-QUESTION-KEEPS-ITS-SECTION` | `7d0b16f6499033175e8b2f472d000ee82501c94fab945a690fb51a468bbb8b2e` | `82cb58ea5eb11e6a97cdd34928c96c94dfb9c1e3` |
-| `LIBRARY-FILTERS-SAID` | `e9327740c` | `7ef5acc1114298ed7d299917207ae7585fd636c0503b93477ee58330a852af1d` | `a271fd1b69ad107266b66fbd334610ec27e920d7` |
-| `HELD-LIBRARY-OPENS-ITS-LESSON` | `e9327740c` | `1b5cb9e01d385b24d7ac9e7cf042f33e232241ebabe11f92b61212dec61100ba` | `0719d6d475bb2ff4665d849fbad99b3b1ca13f52` |
+| `LIBRARY-FILTERS-SAID` | `e9327740c` | `627bef8f9b88aaca0aa761a609e4840095371b7c96451693fb5296260548505d` | `79f6d7232a6189809d204a417348e544b10efef8` |
+| `HELD-LIBRARY-OPENS-ITS-LESSON` | `e9327740c` | `d13bec4af4388c8756c22ff5b4d70c065295e60cf4e5baa98714dbd362a7df03` | `508cdced90478023a3d17ed666bcae452749f485` |
 
 `870b3d781` is main (tree `64b45191617c`). `b73bf72a2` is #901's branch, as the lead asked for that file. It changes one line, in a place neither #901 nor #923 touches, and its product change also applies on main alone (its ledger record does not: #901 creates that file).
 
@@ -57,6 +57,7 @@ Both on main `e9327740c`, seen first on that main and then with each patch: the 
 - **The Library looks the same to the pixel** at both sizes, folders included.
 - **Lines:** `src/AssignmentLibraryBase.jsx` only: 78 to 85, and one place each after 299 and 361. Clear of rows 11 and 43 and of "Content V1 / onTime".
 - **Tests:** `libraryFiltersSaid.test.mjs`, 3; five planted faults, each red.
+- **The first cuts of both turned one existing test red each** in the full run (`pxFontSizeRatchet.test.mjs`: a font size that would not follow the text-size setting; `teacherAssignmentListGroups.test.mjs`: the order of one line). My lines changed; both tests are as they were.
 
 **`HELD-LIBRARY-OPENS-ITS-LESSON`**
 
@@ -65,12 +66,13 @@ Both on main `e9327740c`, seen first on that main and then with each patch: the 
 | A Library copy | The top of the list; the copy is in a closed group; the focus is on the page | Its group is open, its card in view, the focus on its title. The next Tab is its own ⋮ |
 | A lesson given to a class | The top of the list; the focus is on the page | Its card, the focus on its title |
 | The Library's Repair Center button, with an old search left in Assignments | **An empty list** | The old search is cleared; the lesson, with the focus |
-| A Library copy, with a class chosen in Assignments | The class's list, which does not have it | All classes, and the lesson |
+| A Library copy, with a class chosen in Assignments | The class's list, which does not have it | The same class, the lesson beside that class's own, and a blue line: "Opened from Library · not given to this class", with "Clear filter" |
 | A lesson of the chosen class | The class's list | The same class, and the lesson |
 
-- **Lines, for the integrator:** `src/app/teacher/TeacherWorkspace.jsx:1220`, one line that becomes eight, all inside the Library's `onNavigateToAssignments`. It calls three things already there: `setAssignmentSearch`, `setActiveClass`, `assignmentIsForStudent`. No class list is fetched or filtered differently.
-- **The rest:** `src/app/teacher/assignmentsTabView.jsx` after 30 and 33, and 363 to 381; `src/AssignmentLibraryBase.jsx` 377, 392, 400.
-- **Tests:** `libraryOpensItsLesson.test.mjs`, 4; nine planted faults, each red. `teacherScreensAccessibility.test.mjs` expects the lesson's id in the call now, with the reason beside it.
+- **Nothing for the integrator now.** The first cut (`1b5cb9e01d38`) changed one place in `src/app/teacher/TeacherWorkspace.jsx` and added 114 bytes to teacher Home. This one does the work in the Assignments screen's own file, which is not in the first load: **0 bytes**, and `TeacherWorkspace.jsx` is as on main.
+- **Files:** `src/app/teacher/assignmentsTabView.jsx`; `src/AssignmentLibraryBase.jsx` 377, 392, 400.
+- **The added lesson goes** when the teacher clears it, chooses another class or searches. "Select all" does not count it.
+- **Tests:** `libraryOpensItsLesson.test.mjs`, 6; ten planted faults, each red. `teacherScreensAccessibility.test.mjs` expects the lesson's id in the call now, with the reason beside it.
 
 ## `PASTED-QUESTION-KEEPS-ITS-SECTION`
 
@@ -93,7 +95,8 @@ Done on the real app with its real functions on emulators, on the shared sealed 
 - **The Repair Center's own import** had a smaller version of this: see `REPAIR-IMPORT-KEEPS-SECTION`.
 - **Files:** `src/AssignmentQuestionEditorBase.jsx`, a new `src/platform/assignments/questionReplacementPlacement.js`, tests, the ledger. No server function.
 - **Tests:** `questionReplacementPlacement.test.mjs`, 7, running the editor's real Repair, Paste and Save; twelve planted faults, each red.
-- **Changed again after audit one's TAKE on `eea345318787`, by the lead's ruling:** a question already marked with another section's role is put right by a reply that names its own section's. That is the only difference. **Not delivered before the full suite ends**; the screens of this difference are still to come. `reducedMotionSites.test.mjs` counts one more scroll in this editor, with the reason beside it; it follows the reduced-motion setting. 115 tests in the files that name this code pass.
+- **Changed again after audit one's TAKE on `eea345318787`, by the lead's ruling:** a question already marked with another section's role is put right by a reply that names its own section's. That is the only difference.
+- **That case on the real app**, 1366 by 768, the wrong mark put there by script: a reply that says "quiz" is accepted and saved as quiz; one that says "warmup" is refused; one that names no role is accepted and the wrong mark stays. `reducedMotionSites.test.mjs` counts one more scroll in this editor, with the reason beside it; it follows the reduced-motion setting. 115 tests in the files that name this code pass.
 
 ## `REPAIR-IMPORT-KEEPS-SECTION`
 
@@ -101,7 +104,8 @@ Done on the real app with its real functions on emulators, on the shared sealed 
 - **With the patch:** refused before anything is staged: "Question 2: This replacement would take the question out of its section, Quiz. Nothing was changed. Ask the AI to keep the question in the same section, then paste its answer again." One such question refuses the whole reply, as any unsafe one does. A reply that keeps the section, or leaves it out, is staged exactly as before. A reply cannot set or remove `isDOL`.
 - **It serves three screens**, because they share the import: the question editor's Repair Center, the teacher's review of a lesson, and the repair of an unfinished upload.
 - **Tests:** `repairImportKeepsSection.test.mjs`, 6; nine planted faults, each red.
-- **Re-cut for audit three** (its first cut was `61d042a41777`): that one also refused the reply that puts damage right. A question already marked with another section's role is mended by a reply, or by an earlier version from its history, that names its own section's role. The screens below were on the first cut; the restore is still to be driven, and **this cut is not delivered before the full suite ends**.
+- **Re-cut for audit three** (its first cut was `61d042a41777`): that one also refused the reply that puts damage right. A question already marked with another section's role is mended by a reply, or by an earlier version from its history, that names its own section's role. The table of the three doors below is from the first cut.
+- **That case on the real app**, in the repair of an unfinished upload, 1366 by 768, the wrong mark put there by script: "Stage restore" of the version from before the damage is staged and applied, and the question is quiz again; a reply that says "quiz" does the same; one that says "warmup" is refused.
 - **On the real app, 1366 by 768** (Assignments, ⋮, Edit Questions, Repair Center, "Paste JSON instead of uploading a file"; the teacher's flag was put there by script): without this patch "1 repaired question staged", and after Apply Repairs the quiz question is stored as practice. With it, refused in the words above; a reply that names no role is staged, applied, and stays quiz.
 - **The other two doors, opened behind the block at the lead's word**, on the real app, 1366 by 768:
 
@@ -180,6 +184,8 @@ Reproduced in the demo school on this main, on the shared sealed rig (`claude/la
 | Full platform run, alone, on the final tree of the six (`77d5f172cf90`), 22 December 23:40 to 00:30 UTC | 22,125 run: **22,123 pass, 0 fail, 2 skipped** (exit 0). The two skipped are main's own (`real callable…`, marked SKIP) |
 | Full platform run, alone, on the final tree of all eight (`16371313990a`), 23 December 00:30 to 01:16 UTC | 22,127 run: **22,125 pass, 0 fail, 2 skipped** (exit 0), the same two skipped |
 | Full platform run, alone, on main `06dfdc163` with all nine (tree `5d2c95cc27d6`), 23 December 02:38 to 03:24 UTC | 22,180 run: **22,178 pass, 0 fail, 2 skipped** (exit 0), the same two skipped |
+| Full platform run on main `e9327740c` with all fifteen (tree `1351c8e6a90b`), 23 December 05:13 to 05:52 UTC | 22,217 run: 22,213 pass, **2 fail**, 2 skipped. Both reds were the first cuts of the two Library patches; none in the repair pair |
+| The same with the two Library patches mended (tree `9431a71c82ea`) | **Going. The two Library patches are not delivered until it ends** |
 | Full platform run, alone, on main `44403d0d1` with all thirteen (tree `571396a5fe9c`), 23 December 03:54 to 04:38 UTC | 22,207 run: **22,205 pass, 0 fail, 2 skipped** (exit 0), the same two skipped. One test line was added to `EXIT-TICKET-BACK-UNTIMED` after it began; that file was run alone since, 13 of 13 |
 | Browser, all eight together, every request to another machine blocked and logged | `journeys.mjs`, all 13 journeys at 1366 x 768: pass. The pictures' screens opened again too. No request left for another machine but the rig's own proof calls, all refused |
 | `REVIEW-ASKS-FIRST`, `OLDER-LESSON-WORDS` | Not in the run on the six. The tests that name the files they change passed (646 and 674) before the last re-cut, and the tests changed by it pass after. First load measured again on these cuts |
@@ -272,3 +278,7 @@ Before on the left, after on the right. "After" has all the patches in, so a pic
 **`HELD-LIBRARY-OPENS-ITS-LESSON`** (after pressing "Lines, lesson 5" in the Library. Left: main; right: with the draft)
 
 ![](pictures/library-opens-its-lesson.jpg)
+
+**The same, with Period 1 chosen in Assignments** (left: main; right: with the draft)
+
+![](pictures/library-opens-with-a-class-chosen.jpg)

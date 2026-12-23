@@ -1,6 +1,6 @@
-From 32cbfc55155abc2189a13552f18768dc6ecbe7d8 Mon Sep 17 00:00:00 2001
+From 873817086e91dd713f009e184a1835a8a3f8cea0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 04:58:20 +0000
+Date: Wed, 23 Dec 2026 06:00:28 +0000
 Subject: [PATCH 1/2] The Library's filters say which one is on
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
@@ -30,7 +30,7 @@ index 000000000..865e8ad7a
 +
 +Held by `tests/platform/libraryFiltersSaid.test.mjs`.
 diff --git a/src/AssignmentLibraryBase.jsx b/src/AssignmentLibraryBase.jsx
-index 483d4fc1e..51c6db351 100644
+index 483d4fc1e..e318468ef 100644
 --- a/src/AssignmentLibraryBase.jsx
 +++ b/src/AssignmentLibraryBase.jsx
 @@ -75,14 +75,17 @@ function FolderRow({
@@ -55,7 +55,7 @@ index 483d4fc1e..51c6db351 100644
 +          >
 +            {expanded ? '⌄' : '›'}
 +          </button>
-+        ) : <span aria-hidden="true" style={{ width: 22, minHeight: 24, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--mm-text-muted)', font: '13.3333px Arial' }}>·</span>}
++        ) : <span aria-hidden="true" style={{ width: 22, minHeight: 24, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--mm-text-muted)', fontFamily: 'Arial', fontSize: 'calc(13.3333 * var(--mm-px))', lineHeight: 'normal' }}>·</span>}
          <button
            type="button"
            onClick={() => onSelect(path)}
@@ -153,9 +153,9 @@ index 000000000..a2f0dfca5
 2.43.0
 
 
-From 74ba3f7b40c175bdc2ee9b0e61b4b591f4c9de85 Mon Sep 17 00:00:00 2001
+From fd7b3883e18617a83933cfd9de874f23164bfacd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 04:58:21 +0000
+Date: Wed, 23 Dec 2026 06:00:29 +0000
 Subject: [PATCH 2/2] Switch ledger: The Library's filters say which one is on
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
@@ -166,13 +166,13 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 
 diff --git a/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
 new file mode 100644
-index 000000000..a37b959b5
+index 000000000..59c7bf522
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
 @@ -0,0 +1,5 @@
 +[
-+{"key":"0f0d582e1eca8c54","at":"+78,11","box":"a","what":"The Library's filters say which is on and how many lessons are left, to a screen reader; a folder with none inside has no dead button"},
 +{"key":"6efd27634841fec0","at":"+303","box":"a","what":"The Library's filters say which is on and how many lessons are left, to a screen reader; a folder with none inside has no dead button"},
++{"key":"d2aec5cf048a5b8f","at":"+78,11","box":"a","what":"The Library's filters say which is on and how many lessons are left, to a screen reader; a folder with none inside has no dead button"},
 +{"key":"d491e603cbf4c0d0","at":"+366,2","box":"a","what":"The Library's filters say which is on and how many lessons are left, to a screen reader; a folder with none inside has no dead button"}
 +]
 -- 

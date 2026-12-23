@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 2026-12-23, 06:05 UTC: the repair pair delivered; the Library pair mended
+
+- **Delivered after a full run:** `PASTED-QUESTION-KEEPS-ITS-SECTION` `a22b23cdd337` (to audit one, the difference) and `REPAIR-IMPORT-KEEPS-SECTION` `7d0b16f64990` (to audit three). The run, all fifteen patches on main `e9327740c`: 22,217 run, 22,213 pass, 2 fail, 2 skipped. **Both reds were my two Library patches**, not this pair. Both cases were driven on a screen.
+- **The Library pair:** both reds are mended, the tests as they were. `HELD-LIBRARY-OPENS-ITS-LESSON` also added 114 bytes to teacher Home; it is written another way now, adds 0, and **no longer touches `TeacherWorkspace.jsx`, so nothing is asked of the integrator**. New words in it: "Opened from Library · not given to this class". The full suite is going again; neither is delivered before it ends.
+
 ## 2026-12-23, 05:10 UTC: the lead's ruling on the editor's paste
 
 In full: "RULED: yes, make the same small change in PASTED-QUESTION-KEEPS-ITS-SECTION now (a reply may name its own section's role), with a test for the already-mismarked case red without it, and re-cut REPAIR-IMPORT on top. Drive both on a screen. Audit one's TAKE on eea34531 then stands for everything except this difference: send the new PASTED hash and the difference to audit one (session_01L3q7PT9tVw96eUKX8vMXfd) and the new REPAIR-IMPORT to audit three, and tell each that the other patch moved with it. One full suite over the final pair; hashes to me after it."
