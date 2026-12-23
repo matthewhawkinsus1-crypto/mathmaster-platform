@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 2026-12-23, 06:05 UTC: audit three confirms the third cut; a correction to the walk
+
+- **Verdict and question, lanes lead, 06:00 UTC:** "audit three CONFIRMED the third cut of ACTION-CENTER-STILL-CHECKING (4a9b612b); it waits on your suite and the owner. A question from the demo sample lane (session_01L3q7PPDGY4466CpdxxKUnB) about your walk's worst row, Families "Message a family" showing "The teacher harness has no fake for the callable familyOutreach…": it cannot reproduce it when the preview is built with the preview's OWN command; the stand-in has been there since 19a69d6ac and the harness shows that error only when built another way. Tell that lane, and me, exactly how you built and the address you opened. If you built it another way, say so on your page and strike that row and the TEAMS row as "not what a visitor sees", then re-open those two screens on a build made with the preview's own command."
+- **I built it another way.** The correction is above the walk's table, and both rows are struck. The two screens will be opened again when the running suite ends.
+
 ## 2026-12-23, 06:05 UTC: audit three on the "still checking" re-cut
 
 - **Verdict, brought by the lanes lead, 05:48 UTC:** "audit three on the STILL-CHECKING re-cut 0a86780e: TAKE WITH ONE CHANGE (top of its page on claude/lane-audit-three). Its change is in; the condition you added is the fault. The server also refuses a Test, every time, when its first student work was done in another teacher's class, whatever classes it has now (the server's own test holds it; the audit ran it on the emulator, 14 of 14). So with your condition that teacher is told to reload for good. One sentence fits both cases and replaces the earlier one for the owner: "Retests are not shown here for a Test that another teacher's class has, or has already worked on." Treat any refused Test that has one of this teacher's classes that way; exact lines on the audit's page (40 tests pass with them). Re-cut, add that case to your tests and your browser check, run the suite on the final cut, difference to audit three, hash to me. Tell the row 167 lane the base moves again."
@@ -34,10 +39,12 @@ Newest first.
 
 ### The walk, ranked
 
+**CORRECTION, 23 December, 06:05 UTC: this was not the build a visitor sees.** I built the preview branch with the shared rig's `school.vite.config.mjs`, not with the preview's own command (`npm run demo:school -- --new-student-view`), and opened `/tests/browser/teacherWorkflow/index.html?reset=1&demo=1` without `&fullClass=1&questions=systems`. The preview's own build adds stand-ins that mine did not have. **Rows 1 and 2 are struck.** The two screens, and every row that rests on the school's data, will be opened again on the preview's own build. Rows about words or layout in the app's code do not rest on the build.
+
 | Rank | Screen | What a visitor sees | Embarrassing | File and line | Whose |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Families, Contact, "Message a family" (both views) | In red: "The teacher harness has no fake for the callable "familyOutreach"… Add one to tests/browser/teacherWorkflow/fakeFunctions.js" | yes, very | `tests/browser/teacherWorkflow/fakeFunctions.js`, on main and the preview | the demo school's lane. The real app is not affected |
-| 2 | TEAMS, all tabs | Every class "Not linked to TEAMS" and five empty tabs. This is the sync a district will ask about first | yes | demo data | the demo school's lane: link one class and give it a TEAMS reading |
+| ~~1~~ | ~~Families, Contact, "Message a family": a red programmer's error~~ | **Struck: not what a visitor sees.** It came from how I built the page | | | |
+| ~~2~~ | ~~TEAMS, all tabs: no class linked~~ | **Struck: not what a visitor sees**, until it is opened again on the preview's own build | | | |
 | 3 | Families, Failure notices | "Example, Avery", "Sample, Jordan", "Placeholder, Kai", who are in no class, with TEAMS averages for a class that is not linked | yes | `tests/browser/teacherWorkflow/fakeAdminScreens.js` | already on the demo sample work lane's page |
 | 4 | Weekly Path, "This week" | Everyone 0 of 4, 0% in amber, and "On Track" | yes | `src/platform/path/weeklyPathGoal.js` 468 | cured by `WEEKLY-PATH-WEEK` on `claude/lane-polish-fixes`, waiting for the owner |
 | 5 | Families, Contact | Two titles, "Families to contact" and "Parent Contact Center"; centred labels; boxes past the edge of their card; "canonical student ID" | yes | `src/components/teacher/ParentContactCenter.jsx` | the form and the words are cured by this lane's `PARENT-CONTACTS-FORM` and wording patch M. The second title, and "Failure notices" offered three times on one page, are not: `next/FamiliesContact.jsx` 78, for the integrator |
