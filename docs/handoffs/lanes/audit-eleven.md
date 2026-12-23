@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| ROW-480, the College and Career search box (screens lane; it replaces ROW-500) | `b7160608199bdf92de052e59e25f8f472e437be4ff2c0180d8065b9899c8fc87` | main `5e709c6d28ac` | `35f82e16b0b1` (matches) | **TAKE WITH CHANGES**: one test line owed, which may follow (twenty-eighth round). No switch; the new example words need the owner's yes. First load: 0 bytes of content (as built student Home +3, sign-in -2). Full suite is the lane's own run as the lane reports it: 22,219 tests, 0 fail, 2 skipped; I ran none |
 | A11Y-LESSON-NOTES-PDF-ONE-GREY-ON-947, the colour audit on pull request 947 (accessibility fixes lane) | `ed1fbbc83602611aaeb3c0b6b4cc16866f011d3a827c608a5f2694f7040a65a5` | pull request 947's head `cb0974ad8bc8` | `07247e0185dd` (matches) | **TAKE**. The colour audit is red on the head and green with the fix; the baseline is not touched. No full suite run on this tree by the lane or by me (twenty-seventh round) |
 | STUDENT-ACCESS-READS-LEFT, row 157 (polish fixes lane, batch fourteen) | `8b946fdb03786b5726aabd1b7b0b372a36a3d62a17edef1e177472befac9b13c` | main `480698680928`, alone | `966241fd7545` (matches) | **TAKE when a full suite on its tree is clean**; the lane has not run one and nor have I. No switch, so it waits for the owner's yes. First load: 0 bytes of content (twenty-sixth round) |
 | REFERENCE-CLOSE-FITS, row 482 (polish fixes lane, batch fourteen) | `f0fcf407095cda628c0af3a0dd97de9a0af4cb4d022912c4cb4d58e9abfad218` | main `480698680928`, alone | `3c1b267bcbc8` (matches) | **TAKE when a full suite on its tree is clean**; the lane has not run one and nor have I. No switch, so it waits for the owner's yes. First load: 0 bytes of content (twenty-sixth round) |
@@ -1619,6 +1620,53 @@ source file `src/platform/resources/lessonNotesPdf.js` (+7 -3) and its ledger re
 
 **Not checked:** the PDF itself drawn in a browser (the lane says its sample is byte for byte the same); the rest of
 pull request 947; the other steps of the CI job; a full suite.
+
+## Twenty-eighth round, 23 December: ROW-480, the College and Career search box
+
+`b7160608199b` on main `5e709c6d28ac` gives tree `35f82e16b0b1`, as the lane says. Two product files: the example words
+in `CCMRHub.jsx` ("Try ASVAB MK or equations"), and `matchesAssessmentReferenceSearch` in
+`assessmentStandardReferences.js` (+10 -1): a search of several words finds a skill when every word is there, in any
+order. No switch. I did not apply it after EXAM-PRACTICE-COMES-LATER.
+
+| Check | Result |
+| --- | --- |
+| Ledger against main | exit 0 |
+| Lint | exit 0 |
+| `ccmrSearchWords.test.mjs` | 2 of 2; with the base's file, 0 of 2 |
+| The lane's driver `ccmrPlanHub.mjs`, 1366 and 390 | exit 0, no findings; with the base's two files, exit 1 |
+| First-load budget | within baseline |
+
+**Exact first-load bytes (gzip):** sign-in 136,839 to 136,837; student Home 702,508 to 702,511; teacher Home
+unchanged. With hash names normalised all three are unchanged. **0 bytes of content.**
+
+**Driven in Chromium by keyboard, 1366x768 and 390 wide**, twelve searches typed into the box:
+
+| Search | Base | Patched |
+| --- | --- | --- |
+| ASVAB MK (the old example and the new one) | **0** | 29 |
+| MK ASVAB | 0 | 29 |
+| SAT nonlinear functions (an old example) | 0 | 11 |
+| ACT F 502 (an old example) | 0 | 1 |
+| equations; AR; ASVAB AR | 40; 40; 1 | the same |
+| ASVAB area; zzz qqq | 0; 0 | 0; 0 |
+
+- On the base the box's own examples found nothing. With the patch they do.
+- The example words need 192 px. On a phone the box has 282 px; the old words needed 691 px and were cut off.
+- The box keeps its label and keeps focus while typing. No page errors. Same results at both sizes.
+
+**Faults planted: 4, of which 3 red.**
+
+1. Any one word is enough: red.
+2. A short code matches the start of a longer word ("AR" finding "area"): red.
+3. Any two words always found: red.
+4. **Longer words must be whole words, not the start of one: green.** The code and its comment say a longer word may be
+   the start of an entry ("function" finds "functions"), and my drive shows it does (11 matches without the s). No test
+   holds it. **Change owed: one test line for that.** It may follow.
+
+**Verdict: TAKE WITH CHANGES** (item 4). The example words are new and wait for the owner's yes.
+
+**Not checked:** the teacher's Path Simulator, which uses the same search and so also finds more (the lane did not open
+it either); dark theme; a screen reader; the patch after EXAM-PRACTICE-COMES-LATER. I ran no full suite on this tree.
 
 ## Polish notes
 
