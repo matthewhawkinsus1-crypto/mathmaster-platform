@@ -1,6 +1,6 @@
 // The invented school: one teacher, one class, eight made-up students, each with a Digital SAT practice test under way.
-// The sessions are made and started by the real server functions; the first six questions are then replaced with
-// six shapes (short, long, graph, wide table, multi-part with a regression panel, a graphing tool), stored through the server's own item pipeline.
+// The sessions are made and started by the real server functions; the first seven questions are then replaced with
+// seven shapes (short, long, graph, wide table, multi-part with a regression panel, a graphing tool, a wide tool), stored through the server's own item pipeline.
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -38,18 +38,20 @@ export const QUESTIONS = {
   table: { ...base, prompt: 'The table shows the number of tickets sold each day. What is the total for the week?', stimulus: { kind: 'table', table: { headers: ['Day', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], rows: [['Adult tickets', '112', '98', '134', '120', '205', '310', '276'], ['Student tickets', '64', '71', '58', '80', '143', '188', '152']].map((cells) => ({ cells })) } }, responseFields: [number('answer', 'Total', '2011')] },
   parts: { ...base, permittedTools: ['linearRegression'], prompt: 'A line passes through $(0, 3)$ and $(2, 7)$. Enter its slope, its $y$-intercept and its $x$-intercept.', responseFields: [number('slope', 'Slope', '2'), number('intercept', 'The y-intercept', '3'), number('zero', 'The x-intercept', '-1.5')] },
   tool: (await import(`${root}/tests/platform/fixtures/pathToolQuestions.mjs`)).PATH_TOOL_QUESTIONS.graphing2,
+  wide: (await import(`${root}/tests/platform/fixtures/pathToolQuestions.mjs`)).PATH_TOOL_QUESTIONS.dataModelingLab,
 };
 const students = ['Ada Reed', 'Ben Stone', 'Cal Frost', 'Dee Marsh', 'Eli Brook', 'Fay Dunes', 'Gus Heath', 'Hal Glenn'].map((name, index) => ({ studentId: String(910001 + index), firstName: name.split(' ')[0], lastName: name.split(' ')[1] }));
 await call('resolveSignedInRole', {}, await token(teacher));
 const teacherToken = await token(teacher);
 await Promise.all(students.map(async (student) => {
   await call('createStudentAccount', { ...student, displayName: `${student.firstName} ${student.lastName}`, classId, classPeriod: '3rd Period', teacherEmail: teacher }, admin);
-  const { session } = await call('createSecureExamSession', { studentId: student.studentId, examType: 'digitalSAT', questionCount: 12 }, teacherToken);
+  const { session } = await call('createSecureExamSession', { studentId: student.studentId, examType: 'digitalSAT', questionCount: 14 }, teacherToken);
   const ref = db.collection('examSessions').doc(session.examSessionId);
   const navigation = (await ref.get()).data().navigation;
   let position = 0;
   for (const [name, authored] of Object.entries(QUESTIONS)) {
     const plan = await mathPath.buildIssuePlan(authored); if (!plan.issuable) throw new Error(`${name}: ${plan.reason}`);
+    const certified = await secureItems.certifyItem(authored, { mode: 'secureTest' }); if (!certified.compatible) throw new Error(`${name}: ${certified.reason}`);
     const questionInstanceId = mathPath.runtimeId('examq');
     const item = secureItems.storableItem({ ...authored, bankQuestionId: `made-up-${name}`, questionInstanceId, attemptsAllowed: 1, attemptsUsed: 0, privateGrading: plan.privateGrading, ...(plan.toolPayload || {}) });
     navigation.itemOrder.push(questionInstanceId); navigation.items[questionInstanceId] = secureExamItems.navigationEntryFor(item, position);

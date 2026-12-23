@@ -1,6 +1,6 @@
 // Signs a made-up student in, opens their practice test, and waits until the question is really on the screen.
 import fs from 'node:fs';
-export const APP = 'http://127.0.0.1:5299/';
+export const APP = process.env.APP || 'http://127.0.0.1:5299/';
 export const school = JSON.parse(fs.readFileSync('/tmp/local-rig-school.json', 'utf8'));
 export const LAUNCH = { calculator: '[data-graphing-calculator-launcher]', sheet: '[data-sat-reference-launcher]' };
 export const PANEL = { calculator: '[data-exam-tool-panel="graphingCalculator"]', sheet: '[data-exam-tool-panel="referenceSheet"]' };
