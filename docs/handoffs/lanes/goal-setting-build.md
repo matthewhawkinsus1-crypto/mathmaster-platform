@@ -40,6 +40,26 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-23 19:18 UTC: all 61 code and server commands pass; the secure exam job passes both ways; main moved a tenth time, to `7ce89961f5ce` (#951), and every held patch applies
+
+**Done on `c31cb695c453`, six joined, tree `7b82cbfcd955`:** every one of the 61 commands of `full-platform-suite.yml` exits 0 (17:00 to 18:33). The whole of tests/platform: 22,479 tests, 22,477 pass, 0 fail, 2 skipped. They still owe one run on the newest main when the browser list ends.
+
+**Done on `716113f5d045`, six joined, tree `9f5a1ef52870`, CI's fonts, rig `5b720c821`:** `pass3-secure-screens` passes plain, all four drivers exit 0 (`secureExamNavigation.mjs` in 343 s), and passes with `--still-window`, all four exit 0. So with #942 in main, the plain run no longer shows the two `backtrackJourney` reds seen on `c9734b4b6bbe`.
+
+**The browser list goes on there:** besides that job, 6 of 79 pass, none red, at 19:18.
+
+**`7ce89961f5ce`:** 18 files differ from `716113f5d045`. These patches touch none of them. Same six patch files, same sha256. The browser list stays where it is.
+
+| patch | tree on `7ce89961f5ce` |
+| --- | --- |
+| given week | `cadd08bdb70016e56f9aa15f517b99960d837f75` |
+| teacher heading, on top of given week | `913e1b7f568c58616106c302376244c1740abb6a` |
+| planned list | `1402d5d9cf63f8d202f18e526dcbc8733a858e48` |
+| settings stay with their class | `509fffe39dc581728829df23ac95cbec5cd5daef` |
+| no empty choice | `ba4ba1db11832f5c45ef7ecbcc336f12fda1436c` |
+| practice exists (Q253) | `f00d5d7fa20a062c01554a05bc3cc9e9ecd76fb9` |
+| all six joined, ledger exit 0 | `8f350d0fc191a3cba094e118c1e96bd663d7afc4` |
+
 ## 2026-12-23 18:18 UTC: main moved a ninth time, to `716113f5d045` (#949); every held patch applies; no browser job had started, so all 80 run there
 
 None of these patches touches `stepAlgebraEquivalence.mjs`, `algebraRelationFoundation.mjs` or their ledger records. Same six patch files, same sha256. The new test `stepAlgebraOddRootPowers.test.mjs` on the six joined: 8 pass, 0 fail.
