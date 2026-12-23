@@ -48,7 +48,7 @@ So **once a Quiz is open, its words need no change** when its check moves. The E
 1. "Our lesson files hold 136 Exit Ticket questions in 47 lessons, and today's server has a marker for every one."
 2. "No lesson file has a Quiz yet, so everything we measured about the Quiz comes from made-up questions."
 3. "On a test computer, with made-up typed and choice questions and one student at a time, the server's answer came back in about two tenths of a second, over 117 presses, and a third of a second at worst. The first press after the server starts took two to three seconds. These are not classroom waits, which we have not measured."
-4. "With no internet today, an Exit Ticket still says right or wrong. After the change it will say the answer is saved, and show the result when the student reconnects. If the connection drops before the questions have arrived, the Exit Ticket or Quiz cannot open until the student reconnects. Once a Quiz is open, it will read as it does now; we tried that with made-up questions."
+4. "With no internet today, an Exit Ticket still says right or wrong. After the change it will say the answer is saved, and show the result when the student reconnects. If the connection drops before the questions have arrived, the Exit Ticket or Quiz cannot open until the student reconnects. We have not measured that. Once a Quiz is open, it will read as it does now; we tried that with made-up questions."
 
 ## 5. What this does not tell us
 
@@ -59,7 +59,7 @@ So **once a Quiz is open, its words need no change** when its check moves. The E
 
 ## 6. Was the network block proved before the app was opened?
 
-**Not for the figures above.** The browser's own block was on and logged: the app tried 19 outside requests, all for one small Google image, and none got out. But the closed network around the whole rig was not used, and `proveBlock` was not run. Everything ran against local emulators under a `demo-` project.
+**Not for the figures above.** The browser's own block was on and logged: the app tried 19 outside requests, all for one small Google image. 19 were refused, and nothing else was watched: the closed network around the whole rig was not used, the functions emulator was not watched, and `proveBlock` was not run. A clean browser log is not proof. Everything ran against local emulators under a `demo-` project.
 
 **So I repeated the runs with it proved first** (23 December, 04:42 UTC). `proveBlock` exited 0: both layers refused 7 of 7 real hosts. Then:
 
