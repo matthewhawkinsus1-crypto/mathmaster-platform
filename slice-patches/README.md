@@ -24,6 +24,32 @@ There is no ASVAB-4: those questions belong to the content-fixes lane.
 - **What each does, before and after:** [the five ASVAB questions](../docs/plans/whole-bank-asvab-fixes.md), [the checker](../docs/platform/WHOLE_BANK_CHECK.md), [the draft](../docs/plans/content-fixes-4-replacement.md).
 - **After an ASVAB patch lands beside the checker,** run `node scripts/check-whole-bank.mjs --accept-keys`, read what it prints (two answers it cannot work out, two it can), and commit the record. Until then the platform suite is red. Take the fixed lines out of `scripts/whole-bank-known-faults.json`.
 
+## CI's browser checks, on `main` alone and with every patch here
+
+`main` `2e9ff54b9`, then the two SECURE-TEST patches, WHOLE-BANK-CHECKER and the five ASVAB patches (tree `4d1201bd5117`). All ran in the sealed rig, one at a time. CI's own planner picks the first nine for these files. The last four are extra: they load code that reads the question banks.
+
+| Check | `main` | With the patches |
+|---|---:|---:|
+| `classRewardsQa` | 0 | 0 |
+| `liveChallengeTeachingQa` | 0 | 0 |
+| `liveChallengeProjectorPrivacyQa` | 0 | 0 |
+| `testCycleRichToolQa` * | 0 | 0 |
+| `testCycleLifecycleQa` | 0 | 0 |
+| `liveChallengeShellQa` | 0 | 0 |
+| `graphFeatureRushGame` | **1** | **1** |
+| `systemsRushScreens` | 0 | 0 |
+| `lineGraphGame` | 0 | 0 |
+| `mathEntryContract` | 0 | 0 |
+| `honorsCcmrJourneys` * | 0 | 0 |
+| `dol2ReviewHonorsJourneys` * | 0 | 0 |
+| the accommodation review pair | 0 | 0 |
+
+- **`graphFeatureRushGame` is red here on `main` too**, with the same one finding both times (`inequality-phones`, `rush-qa-phones-s02`: no prompt of one line and one of two). It is in the shared rig's KNOWN-LOCAL-RESULTS.md, and CI passed it on this commit.
+- **What a pass here does not show.** On `main`, only the three marked * opened a file these patches change, and it was the ASVAB bank. None opened the changed secure Test file, and none names a changed question. No browser check shows a student any of them.
+- About 20 accessibility, contrast and theme checks take a sample question from the banks. They stop at the first bank or two, pick the same question with and without the patches, and never open a changed file. CI's planner does not run them for these files, and I did not either.
+- **CI checks with no browser that read the banks,** both ways: `release:path:verify`, the CCMR, ASVAB and Algebra seed checks, `audit:answer-acceptance` and the `familyVersion` check exit 0. CI's emulator certifications were not run.
+- **The switch ledger was red for the five ASVAB files taken together** (4 entries unmatched), though each passes alone. ASVAB-FIVE-ON-MAIN fixes that: with it, the whole set exits 0.
+
 ## What ran
 
 The final tree is `main` `e9327740c`, the two SECURE-TEST patches, WHOLE-BANK-CHECKER, the five ASVAB patches and the key record written again (tree `074b0b7ae0d7`). Everything below ran on it, in one go.
@@ -38,4 +64,4 @@ The final tree is `main` `e9327740c`, the two SECURE-TEST patches, WHOLE-BANK-CH
 - **Each patch's own test was run without its fix, and was red.** So were the checker's new tests.
 - **A changed secure Test question** turns the check and its test red, and neither log names the Test or the question. I tried it.
 - **ASVAB-FIVE-OVER-CONTENT-FIXES** was run through the full suite on that lane's stack before one sentence was shortened: 22,466 tests, 5 fail. One was my long sentence's file, which also fails without it, and one was this clone's short history. After the change I ran the four affected files and the ASVAB tests: four tests fail, and the same four fail on that stack without my patch. They are on [the status page](../docs/handoffs/lanes/whole-bank-checker.md).
-- **Not done:** nothing was tried in a browser, and nothing was read from production. The draft for content-fixes has had its own test and the lesson tests, not the full suite.
+- **Not done:** nobody has looked at the changed questions on a screen, and nothing was read from production. The draft for content-fixes has had its own test and the lesson tests, not the full suite.
