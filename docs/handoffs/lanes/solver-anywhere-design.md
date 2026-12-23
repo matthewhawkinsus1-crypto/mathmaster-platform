@@ -11,6 +11,14 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
+## MAIN MOVED AGAIN: `474dd9eef5ed` (#942, 13:05 UTC, 23 Dec). The chain to use is `slice-patches/restack-474dd9ee/`
+
+- **5C did not apply** (`vite.config.js`, import order) and is cut again, sha256 `55945eb1a877`; not yet read by an audit. All else applies as the same files. Trees: thirteen `588190112fa2`, alternative `e717b58c08d9`, letter pair on main `e483e04f93fc`. Ledger exit 0 throughout. Told the lead at 13:17.
+- The 85 and 72 browser jobs still finish on `c9734b4b6bbe`. **Everything below that says it will run on `480698680928` with `n5a`, `n5b` or `n5m` now runs on `474dd9eef5ed`:** those trees were moved before any of it started. The thirteen's list has two more jobs: `pass3-student-screens-2`, and our own browser check inside the new student view.
+- Light checks on this main (near tests, CI's tool-test job, first load by content), both stacks: `$S/light6.sh`, results `$S/light6/progress`.
+- On `480698680928` the thirteen's tool-test job: 21 of 21 exit 0.
+- `secureExamNavigation.mjs` on this main no longer resizes the window, so the known local red may pass here in the plain run.
+
 ## THE CHAIN ON MAIN `c9734b4b6bbe` (23 Dec 2026, 10:45 UTC): the chain to use, all thirteen
 
 `slice-patches/restack-c9734b4b/`: README (what is new, trees, hashes), ROWS.txt. Last tree of the thirteen `b6c587fe7728`; five cuts re-cut for ledger records only (3A, 3B, 4, 5C, 5D). Audit three CONFIRMED all thirteen on this main at 11:00 UTC. It sent five kinds of work the server holds (#939), with a solver flag and without: held with its reason and nothing of ours, each time. **At 3A's next re-cut, add a test for that** (welcome, not a condition; not worth a new hash by itself). Letter-alone pair on this main: same files, trees `7a25df510165` then `c2666f4d5aca`; `tests/tools` 2,029 of 2,029, own tests 10 of 10. Audit two: TAKE, 11:31 UTC.

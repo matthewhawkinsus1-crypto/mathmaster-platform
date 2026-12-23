@@ -1,3 +1,5 @@
+> **Superseded by `../restack-474dd9ee/`: 5C here no longer applies on the newest main. The other files are the same there, and the text below still holds.**
+
 # The solver as a support, on main `c9734b4b6bbe`: all thirteen
 
 **FIRST LOAD: SWITCHED ON, THE FIRST TWELVE ADD 70 COMPRESSED BYTES TO STUDENT HOME, WHICH HAS VERY LITTLE ROOM.** As these files ship, with the button's build switch off, they added 0 on the last main; measured again on this one in the run below. 5F's own bytes with the switch on were not measured.

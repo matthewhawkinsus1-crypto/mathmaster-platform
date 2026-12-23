@@ -1,0 +1,14 @@
+0-DISTRICT-SWITCH | applies exit 0 | tree c12a13c532e2e909a83e73b4dae58091742284a8 | ledger exit 0 | same file as restack-c9734b4b | sha256 2144a6d183550663d9f21522367a12212c0cece469faa3b940c5d4ef77006beb
+1-RESOLVER | applies exit 0 | tree 7aa5b901f3246928aa4a051f3a555ef68ce10ca6 | ledger exit 0 | same file as restack-c9734b4b | sha256 7f24314db795a1f2861785b06ea831ad04cf2ad2bb91ad65b8c97f7805932254
+2-SETUP-CHECK | applies exit 0 | tree ba503a3517d4986626bc14cd3ce779b338ff3bd0 | ledger exit 0 | same file as restack-c9734b4b | sha256 848bc19c26d9c81dc1465fffac5c31da691cbf5968f041e0a3025258f83fb4db
+3A-RECORD | applies exit 0 | tree 9e8ec5284e2eaee52e40fe07077821fa8d839e6a | ledger exit 0 | same file as restack-c9734b4b | sha256 ecd86ebd335e1efa5f1ae00cce120b5dc4611233982097cb64cdedc0428d58f3
+3B-CALLER | applies exit 0 | tree e55217b44d3e544eafa47f937abb6ad94db2bd7c | ledger exit 0 | same file as restack-c9734b4b | sha256 0130b70d543269bed5dfe5ef5d1bd46f96c9e39fc77215126e4c62d33b98a4f5
+4-PREFLIGHT-SETTING | applies exit 0 | tree 4a154c17aecd5c53704147a6431bf417811a0099 | ledger exit 0 | same file as restack-c9734b4b | sha256 5b6724653000c6f6075a3a59a7449139502e9ed0dd180298fe6e0a54581fdaef
+1B-V5-QUESTIONS | applies exit 0 | tree 8cdaf7b53794ab62ae93698ba64c3b35f678c97c | ledger exit 0 | same file as restack-c9734b4b | sha256 4aaea46212584a8ae9e35c7243964120323a7d82f18c4504a3cbf40f622c39c6
+5A-THE-16-QUESTIONS | applies exit 0 | tree 0ba834e123405b0d9e6a2cb993359656d7a5119a | ledger exit 0 | same file as restack-c9734b4b | sha256 c9730ea632623b2cc211c5fe65bde3be4ff20f28e49b96926e2b1ce0a21bf167
+5B-PANEL | applies exit 0 | tree 392e9e3e08856abf05bbfff45fe0d878afe0951f | ledger exit 0 | same file as restack-c9734b4b | sha256 aef2911184404f432fed3950bdc4628e2363025a77867780e93927816e6938ba
+5C-BUTTON | applies exit 0 | tree 7667e79526f9017dddad0e2a701124e0d8cfced8 | ledger exit 0 | NEW (import lines around ours in vite.config.js) | sha256 55945eb1a877c2ee8b6f1b1948f36575028400ffb6bba4441e02a243cbd7882a
+5D-STUDENT-LESSON | applies exit 0 | tree 6cd26f957a9d06f958c89c959079ca8381a70974 | ledger exit 0 | same file as restack-c9734b4b | sha256 7d3e0a6a2f4d6613a916520ae6fa9198eaf65f3bc4a37d1bedef3f6964677be4
+5E-PREVIEW | applies exit 0 | tree 89a877ddac840007e8f2a1d0ef8454e15ac3dd22 | ledger exit 0 | same file as restack-c9734b4b | sha256 7d828217c2c10e92a6cbfc62aae1f2ca0ecef412ebd88ffc6b20c696e411cb5b
+5F-PANEL-AFTER-THE-WALK | applies exit 0 | tree 588190112fa2f187666d32aa5b2185dda3e379c8 | ledger exit 0 | same file as restack-c9734b4b | sha256 a479e78c05488a07ac07a1b74b0ae169a6b80d83a7ad150c9ba198a0fcc7e3ed
+ALTERNATIVE (against main) | applies exit 0 | tree e717b58c08d9bde1a3741baf6008c872dc298925 | ledger exit 0 | same file as restack-c9734b4b | sha256 42b99a0fe74f6b9386a0d62d709c8a6871a3001362840aeb85ae0cb0c37b8c4b
