@@ -385,6 +385,21 @@ The ledger's record is written for one step at a time. Each sheet patch exits 0 
 
 Tried in CI's fonts, the assignment half: 28 of 28 with all seven patches, 28 of 28 with form 2 and no strip, and red at that one line when the strip forgets its place.
 
+## In the landing order
+
+The lead's order is on `dc8f618d28a3`: the student 26, then row 167's A, B, bar patch and L (tree `20d09d1732c8`, rebuilt here from the published files, every step the same). Then this lane's sheets. **Every patch applies unchanged, ledger 0 at each step:** `924230d7041d`, `e0f6d80c0550`, `dd24eb2916aa`, `e8e3d0de6a03`, and with the strip `b90a20e99a3e`. The audit has the same trees.
+
+**As one pull request,** with the ledger record redone and nothing else different:
+
+| Patch | sha256 | On | Tree after |
+| --- | --- | --- | --- |
+| `ASSIGNMENT-SHEET-FOUR-JOINED` (beside the question, on a phone, beside Work View, formulas fit) | `3294c5909dbacb13854c0b22dbb0bce877ac5a236d61a1e6815a6c6628eaa2be` | `20d09d1732c8` | `1193e16608a95e827fbc2de14f29336564a2a952` |
+| `ASSIGNMENT-SHEET-STRIP-AFTER-THE-FOUR-JOINED`, only if the owner chooses the strip | `c4eeaecd69c3f783470fd2223a2ab1b8918d2dc84ae6b74613fa5a55b743b4a6` | the row above | `d1a551d662fc18fce4ab6bc312513571f644e6de` |
+
+Both: ledger exit 0 against the step before and against main. The strip's ordinary file does not apply after the join, because the record it changes was redone; that is the only reason for the second file.
+
+**The full suite, the tools tests and the plain checks run on the last tree in this table.**
+
 # Which font
 
 These containers draw text in Inter; CI draws it in other fonts (`tests/browser/support/ciFonts.conf`). The lead's ruling of 14:12 UTC: a layout result made in Inter is not counted. A second fault, math fonts that do not load through a linked `node_modules`, **does not touch this lane's hand-run checks**: the packages are bound into the folder, and the browser reports KaTeX loaded.
@@ -406,11 +421,11 @@ Main is `dc8f618d28a3`. No file these patches touch changed since they were cut.
 | `ASSIGNMENT-SHEET-FORMULAS-FIT`, on the three above | `3fd46b4a2708` |
 | `ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE`, on the four above | `6d2552d01fcf` |
 
-**All eight together** (tree `458b8924ecb7`, with form 2's one edit and the ledger redone): ledger exit 0; the five hand-run browser checks all pass, form 2's 380 of 380 among them; 39 platform tests nearest the patches pass. The scratchpad patch goes in after the first two only with `git apply --3way`: both add a scenario to the test page `secureExamNavigationMain.jsx`. Nothing is left to resolve by hand.
+**All eight together on main alone** (tree `458b8924ecb7`; one ledger record redone, and form 2's check edited as under "Landing them", because it goes red beside the strip): ledger exit 0; the five hand-run browser checks all pass, form 2's 380 of 380 among them; 39 platform tests nearest the patches pass. The scratchpad patch goes in after the first two only with `git apply --3way`: both add a scenario to the test page `secureExamNavigationMain.jsx`. Nothing is left to resolve by hand.
 
 That tree can be rebuilt from `checking-only/ALL-EIGHT-JOINED.patch` on `dc8f618d28a3` (sha256 `9381f5a9a010c7a7fea2d90c84fe2787e4da4e211edc11f8fa5af93edd5c4007`). **It is for checking only, not for landing:** the patches land one by one, each on its own yes.
 
-**Still to run on `dc8f618d28a3`:** the full suite, the tools tests, the plain checks and CI's browser jobs.
+**Still to run:** the full suite, the tools tests, the plain checks and CI's browser jobs, on the landing order below, not on main alone.
 
 Earlier results, each on the main it names:
 
