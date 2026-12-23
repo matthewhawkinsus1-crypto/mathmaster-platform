@@ -4,8 +4,10 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| RECEIVED-COUNTS-QUESTIONS `37a522df6aae…` | **TAKE WITH CHANGES** (one, tried: "of 300 answers" is the loader's limit, not the student's total), once the owner says yes |
+| CASE-REVIEW-UNFINISHED-COUNT `96bd1c59a34c…` | **TAKE**, once the owner says yes |
 | WHOLE-BANK-CHECKER, last cut `236c7528e8dd…` | **CONFIRMED: TAKE** |
-| TEST-SCRATCHPAD-KEEPS-DRAWING `3b2dc93ef8b0…` | **TAKE**, once the owner says yes and the lane's full suite is in |
+| TEST-SCRATCHPAD-KEEPS-DRAWING `3b2dc93ef8b0…` | **TAKE**, once the owner says yes; the lane's full suite is now in |
 | CCMR-COUNTS-LESSON-EXAM-QUESTIONS, re-cut `73f6db796908…` | **CONFIRMED: TAKE**, once the owner says yes; best after EV-1C |
 | The same patch, first cut `8f80f5aca99a…` | TAKE WITH CHANGES (one); replaced by the re-cut |
 | WEEKLY-PATH-PRACTICE-EXISTS (Q253), re-cut `235f060adbdc…` | **TAKE WITH CHANGES** (one, tried; without it a CI browser check goes red), once the owner says yes |
@@ -56,6 +58,7 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| Case review, "What needs attention?", an assignment that is not open yet | Its status reads "Scheduled · still open" | no | teacher | `src/components/teacher/caseReview/CaseAttentionTab.jsx`, the Status cell; on main today | a made-up case with one scheduled lesson, the tab on a test page |
 | Solver Race, a round with the letter on both sides: subtract, add, divide, and press Keep as written each time | The board says "solved" and "Solved — sending your answer…", then the server marks it wrong | yes | student, visitor | `gradeSolverRaceRelation` in `functions/shared/solverRaceEquivalence.mjs`; on main today | rounds as the race deals them, on the auto-submit test page |
 | The step solver, no patch needed: `3w + 9 = 2w − 16`, subtract 2w, then 9 | "The requested variable is isolated. The equation is solved" while the board still shows 3w − 2w = −9 − 16 | yes | student | `equationIsSolved` in `src/platform/algebra/committedEquationFacts.js` | an equation typed by hand on a test page |
 | The solver support panel (cut 5B, on no screen yet), after a finished move | "Your result: w = -(9)-(16)" where the board shows −9 − 16 | yes | student | `solverSupportResult` in `src/platform/algebra/solverSupport/SolverSupportPanel.jsx` (on the lane's branch); **mended in the re-cut of 5B** | the same |
@@ -63,6 +66,40 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## RECEIVED-COUNTS-QUESTIONS: TAKE WITH CHANGES (one), once the owner says yes
+
+**Covers:** `claude/lane-demo-evidence-screens` at `ce4f19b57`, patch sha256 `37a522df6aae1ef1d423c755033a0e217bc1123ccf6bb97bcc6dc0a9e627aff8`, on main `e9327740ce0d`. My tree, applied from scratch, is the lane's: `a7126b2607b3e14420dbb78c3255f1da5a39bb85`. It also applies on main `2e9ff54b9927` (tree `5d8e05275eec`).
+
+**The change.** `src/components/teacher/AdaptationReport.jsx`, the `answersRead` line: replace "the newest ${rows.length} of ${total} answers" with "the newest ${rows.length} answers".
+
+Why: the total is not the student's. `fetchStudentEvidenceEvents` (`src/platform/history/evidencePersistence.js:7`) reads at most the newest 300 events, and this screen asks for no more. A student with 900 answers would be told "the newest 40 of 300 answers", and so would everyone else past 300. Main says no total at all, so this would be a new wrong number, for the students with the most work. The screen cannot know the true total without a further read, which this patch should not add.
+
+With it, `tests/platform/receivedCountsQuestions.test.mjs` last test reads "the newest 2 answers", and row three of the lane's note reads "(the newest 40 answers)". I made all three edits: 4 of 4 pass. The changed line then needs its switch-ledger record written again (one new hunk, one gone); I did not write it.
+
+**Sound.** One attempt is one event, whatever number of standards it carries, and the server always writes the question's place in the assignment, so assignment and place name a question. A question replaced by a new version keeps its place and counts once. Step checks and teacher replacements write no event. The table is unchanged.
+
+**My own faults planted:** six. Four went red (assignment ignored, rows counted, adapted rows counted, total set to the rows). Two stayed green: the total counting Live Challenge events too, which the change above removes, and naming a question by its id before its place, which makes the same count wherever ids are unique in an assignment.
+
+**Seen,** in the sealed browser at 1366 by 768, the component on a page of its own with made-up answers. Before: "39 questions delivered"; after: "33 questions delivered (39 answers)". With 300 loaded: "(the newest 40 of 300 answers)", the fault above. No call left the machine. I did not open it through the roster.
+
+**The owner's question.** On a student's page, "What this student received" says "39 questions delivered" when the student answered 33 questions and tried six of them twice. May it say "33 questions delivered (39 answers)", and, when there are more than 40, say that it read only the newest 40?
+
+## CASE-REVIEW-UNFINISHED-COUNT: TAKE, once the owner says yes
+
+**Covers:** the same branch and commit, patch sha256 `96bd1c59a34c8c63ae34e762a192257f853137d9698a7f0afc614352c47f07b5`, on main `e9327740ce0d`. My tree is the lane's: `fd3c14fa107fb6a26a4138ad0ba1d28c13656b96`. It also applies on main `2e9ff54b9927` (tree `0f6b5015b464`).
+
+**Sound.** The list holds exactly five statuses and the new line has words for the same five, so the parts always add up to the total. "Missing" is the tile's missing; "closed partly answered" and "partly answered" together are the tile's incomplete. The list, its order and every count are unchanged. The printed page never carried the old words. None and one read properly.
+
+**My own faults planted:** five (a status without words, twice; two statuses' words swapped; the line taken out of one tab; the old words back in the other). All red.
+
+**Seen** the same way, with one missing, two partly answered, two not started and one not open yet. Before: "6 incomplete or missing assignments". After: "6 assignments not finished: 1 missing, 1 closed partly answered, 1 partly answered, 2 not started, 1 not open yet", on both tabs, nothing cut off or wider than the screen. The case review's own frame was not around it.
+
+**Beside 05-A11Y-R-EARLIER-RECORDS** (`af7b9132b736…`): the two code files they share merge with no clash and the tests pass on the result. Two switch-ledger records do clash and must be joined by hand. That patch does not apply alone on this main, so I tried only the shared files.
+
+**The owner's question.** A student's case review says "6 incomplete or missing assignments" even when most are still open or not open yet. May it say "6 assignments not finished: 1 missing, 1 closed partly answered, 1 partly answered, 2 not started, 1 not open yet", with the heading "Assignments not finished"?
+
+**For both.** Stacked: switch ledger 0 unexplained; 164 tests from every file that names these screens, 0 failed; first load 0 bytes by content for sign-in, student home and teacher home; no server file touched. No switch, so each shows on merge. I did not run the full suite: the lane's, on seven patches together (22,197 run, 22,195 passed, 0 failed, 2 skipped), is its own claim, and it was not run on each alone.
 
 ## WHOLE-BANK-CHECKER, the last cut: CONFIRMED, TAKE
 
