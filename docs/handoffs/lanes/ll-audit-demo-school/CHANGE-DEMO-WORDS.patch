@@ -1,0 +1,66 @@
+diff --git a/docs/preview/README.md b/docs/preview/README.md
+index f28d67dd9..245e4ea15 100644
+--- a/docs/preview/README.md
++++ b/docs/preview/README.md
+@@ -55,7 +55,7 @@ The start page's steps, each tried by a script as they are written there:
+ 
+ | | |
+ | --- | --- |
+-| The Library: thirteen lessons | ![](laptop-first-hour-1a-library.jpg) |
++| The Library: nineteen lessons | ![](laptop-first-hour-1a-library.jpg) |
+ | Assign a lesson from the Library | ![](laptop-first-hour-1-assign.jpg) |
+ | Look it over before it goes out (Pre-Flight) | ![](laptop-first-hour-2-pre-flight.jpg) |
+ | Devon answers the Warm-Up; the teacher's Live room | ![](laptop-first-hour-3-live-room.jpg) |
+@@ -89,7 +89,7 @@ Start as **Devon Hale**, who has work in every state. Oakley Garza has extra tim
+ 4. **Use a Late Pass.** Can reopen → Variables on Both Sides → **Use a Late Pass**. Devon has two. The work opens again for 24 hours, and **Home** then shows the open pass.
+ 5. **The new question page.** On a laptop, the task is on the left, the work in the middle and the tools on the right. On a phone, the tools are behind the **Tools** button. **Full screen** is at the top right (in Tools on a phone). The question also says when the work is due. On a phone, **Log Out** is under **More** at the top.
+ 6. **Everything in One Lesson.** One whole day of class, with every part a lesson can have. Period 1 has just begun when you press Start fresh:
+-   - **A Warm-Up**, open for the first 15 minutes. **An exit ticket** opens after that, for 30 minutes. If you miss them, press Start fresh again.
++   - **A Warm-Up**, open for the first 15 minutes. **An exit ticket** opens at 11:10, for 35 minutes. If you miss them, press Start fresh again.
+    - **Fill-in notes** at the start of Classwork. Choose a word for each blank, or press **Go to Classwork**.
+    - **Two examples that move**, one solving an equation and one drawing a graph. Each opens by itself before Question 1 and Question 2. Press **Next** or **Play**.
+    - **Eleven questions**: solve step by step, graph an inequality, typed, pick one, pick two, a drop-down, tiles in boxes, a table, graph a line, the balance board, and a longer one in steps.
+diff --git a/docs/preview/elements.md b/docs/preview/elements.md
+index 238ca6879..8d26ca54b 100644
+--- a/docs/preview/elements.md
++++ b/docs/preview/elements.md
+@@ -2,7 +2,7 @@
+ 
+ Each row was opened in the new student view at laptop size (1366 × 768) and at phone size (390 × 844), and both pictures were looked at. On a phone the tools are behind the **Tools** button. Everything is made up, and none of the new screens are audited.
+ 
+-To see most of it in one place: **Devon Hale → New student view → Assignments → Everything in One Lesson**. It is one whole day: a Warm-Up, the notes, both moving examples, every way to answer, the tools, STAAR mode in Practice, and an exit ticket. Class starts when you press **Start fresh**: the Warm-Up is open for the first 15 minutes, and then the exit ticket for 30.
++To see most of it in one place: **Devon Hale → New student view → Assignments → Everything in One Lesson**. It is one whole day: a Warm-Up, the notes, both moving examples, every way to answer, the tools, STAAR mode in Practice, and an exit ticket. Class starts when you press **Start fresh**: the Warm-Up is open for the first 15 minutes, and the exit ticket opens at 11:10, for 35.
+ 
+ Some rows need a special moment (a class about to end, a full device). They were made for the picture by `node scripts/preview-elements-walk.mjs` (add `--phone` for the phone's), and are marked ◦: you will not meet them by clicking around.
+ 
+@@ -36,7 +36,7 @@ Some rows need a special moment (a class about to end, a full device). They were
+ | Accommodations: large text, high contrast ◦ | **broken**, small | "Assignments" is wider than its button | [laptop](elements/large-text-contrast.jpg) · [phone](elements/phone-large-text-contrast.jpg) | question frame and frame | `src/app/student/next/StudentQuestionFrame.jsx` |
+ | Accommodation: extra time ◦ | yes | Oakley Garza: later dates, and no pack-up line while the exit ticket is open | [laptop](elements/exit-ticket.jpg) · [phone](elements/phone-exit-ticket.jpg) | question frame | `src/app/student/studentShellViews.jsx` |
+ | Warm-Up and its timer | yes | Once finished, "Continue to Classwork" is cut off in the tools column on a laptop | [laptop](elements/warm-up.jpg) · [phone](elements/phone-warm-up.jpg) | question frame | `src/app/student/studentShellViews.jsx` |
+-| Exit ticket and its timer | yes | Opens 15 minutes after Start fresh. The pop-ups cover part of the work, most of all on a phone | [laptop](elements/exit-ticket-whole-day.jpg) · [phone](elements/phone-exit-ticket-whole-day.jpg) | question frame | `src/app/student/studentShellViews.jsx` |
++| Exit ticket and its timer | yes | Opens 10 minutes after Start fresh. The pop-ups cover part of the work, most of all on a phone | [laptop](elements/exit-ticket-whole-day.jpg) · [phone](elements/phone-exit-ticket-whole-day.jpg) | question frame | `src/app/student/studentShellViews.jsx` |
+ | Exit ticket after it closes ◦ | yes |  | [laptop](elements/exit-ticket-closed.jpg) · [phone](elements/phone-exit-ticket-closed.jpg) | question frame | `src/app/student/assignmentWorkspaceView.jsx` |
+ | Late Pass and reopening | yes |  | [laptop](elements/late-pass.jpg) · [phone](elements/phone-late-pass.jpg) | screens | `src/components/student/rewards/UseLatePassDialog.jsx` |
+ | Recovery (second chance) ◦ | yes | The door says "Recovery ready". The second try itself was not started here | [laptop](elements/recovery.jpg) · [phone](elements/phone-recovery.jpg) | question frame | `src/components/student/SectionRecoveryPanel.jsx` |
+@@ -47,7 +47,7 @@ Some rows need a special moment (a class about to end, a full device). They were
+ | Points and rewards | yes | On a phone, under More. Both demo students start with 0 points; a Live Challenge pays some | [laptop](elements/rewards.jpg) · [phone](elements/phone-rewards.jpg) | frame | `src/components/student/rewards/StudentRewardsCenter.jsx` |
+ | My Math Path | yes | Today's sessions in the new look | [laptop](elements/my-math-path.jpg) · [phone](elements/phone-my-math-path.jpg) | frame | `src/components/student/MyMathPathApp.jsx` |
+ | My goal | yes | My Path → My Progress. The skills offered are the same made-up ones for every student. "Practice this skill" finds no practice here, because the made-up school has none | [laptop](elements/my-goal.jpg) · [phone](elements/phone-my-goal.jpg), [once set](elements/my-goal-set.jpg) | goal setting | `src/components/student/goals/MyGoalPanel.jsx` |
+-| My goal: check-ins, and the teacher's page of goals | partly | The teacher's page is in: Grading → Mastery → Goals, on a made-up class of its own. Check-ins are not |  | goal setting | branch `claude/lane-goal-setting-build` |
++| My goal: check-ins, and the teacher's page of goals | partly | The teacher's page is in: Grading → Mastery → Goals, for the class you choose. Check-ins are not |  | goal setting | branch `claude/lane-goal-setting-build` |
+ | Joining a Live Challenge ◦ | yes | A whole game can be played, with the start page's step 4 | [laptop](elements/live-challenge.jpg) · [phone](elements/phone-live-challenge.jpg) | none yet | `src/components/liveChallenge/LiveChallengeStudent.jsx` |
+ | Live Challenge sound ◦ | yes, not heard | The "Sound on" button is there, and rounds run. The script does not listen | [laptop](elements/live-challenge.jpg) · [phone](elements/phone-live-challenge.jpg) | Live Challenge sound | `src/platform/liveChallenge/liveChallengePlayerSound.js` |
+ | Spotlight (presenting) ◦ | yes | The teacher's request is in full view at the top. On a phone the Warm-Up pop-up can cover its words. Presenting itself was not tried | [laptop](elements/spotlight.jpg) · [phone](elements/phone-spotlight.jpg) | question frame or frame | `src/app/student/studentShellViews.jsx` |
+diff --git a/scripts/lib/demoSchoolPreviewPage.mjs b/scripts/lib/demoSchoolPreviewPage.mjs
+index 9faadd515..da4317ea2 100644
+--- a/scripts/lib/demoSchoolPreviewPage.mjs
++++ b/scripts/lib/demoSchoolPreviewPage.mjs
+@@ -46,7 +46,7 @@ a.main{background:#2a4fa8;color:#fff}
+ </style></head><body><main>
+ <h1>MathMaster demo school</h1>
+ <p>A made-up school with made-up people. Nothing here reaches the real MathMaster. Each button opens in a new tab.</p>
+-<section><h2>First: start the school fresh</h2><p>The school always opens on an ordinary school day: the most recent school Wednesday, at 11:00 in the morning, Texas time. Period 1 has just begun: its Warm-Up is open for 15 minutes, and then its exit ticket. Press this after every update, or to begin the day again. It undoes everything done so far. The next day, the school starts fresh by itself.</p>
++<section><h2>First: start the school fresh</h2><p>The school always opens on an ordinary school day: the most recent school Wednesday, at 11:00 in the morning, Texas time. Period 1 has just begun: its Warm-Up is open for 15 minutes, and its exit ticket opens at 11:10. Press this after every update, or to begin the day again. It undoes everything done so far. The next day, the school starts fresh by itself.</p>
+ ${link(teacherQuery({ fresh: true }), 'Start fresh', '', 'data-teacher-view="on" ')}</section>
+ <section><h2>1. The teacher plans the day</h2><p>Elena Navarro teaches Algebra I and II.</p>
+ <ol><li><b>Home</b>: the class meeting now, today's lesson, and who is working.</li>

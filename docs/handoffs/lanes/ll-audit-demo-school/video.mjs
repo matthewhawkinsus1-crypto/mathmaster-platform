@@ -1,0 +1,7 @@
+// node video.mjs <tree> <search>: every record a demo page starts from (fixture, its lessons and its work), fixed clock, hashed. My own copy of the page's steps.
+import fs from 'node:fs'; import {createHash} from 'node:crypto';
+const [,,tree,SEARCH,out]=process.argv; globalThis.window={location:{search:SEARCH},crypto:globalThis.crypto}; const P=tree+'/tests/browser/teacherWorkflow/'; const read=f=>fs.readFileSync(tree+'/'+f,'utf8');
+const [{buildTeacherWorkflowFixture:b},L,{lessonSectionsFor},{addDemoSchoolScenario}]=await Promise.all(['fixture.js','demoSchoolLessons.js','staarLesson.js','demoSchoolSeed.js'].map(f=>import(P+f)));
+const now=Date.parse('2026-12-09T17:00:00Z'); const Timestamp={fromMillis:ms=>({__ts:ms,toMillis:()=>ms})}; const f=b({now,Timestamp,params:new URLSearchParams(SEARCH)});
+addDemoSchoolScenario({fixture:f,now,Timestamp,sections:{balance:L.compileLesson(L.TWO_STEP_LESSON),staar:lessonSectionsFor(),practice:L.compileLesson(L.TWO_STEP_PRACTICE),threeBy3:L.compileLesson(read('docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json')),solving:L.compileLesson(read('teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json')),remainder:L.compileLesson(read('teacher-import-jsons/algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems.json'))}});
+const s=JSON.stringify(Object.entries(f).sort(([a],[c])=>a<c?-1:1)); console.log(createHash('sha256').update(s).digest('hex').slice(0,16),Object.keys(f).length,s.length,tree.split('/').pop(),SEARCH);

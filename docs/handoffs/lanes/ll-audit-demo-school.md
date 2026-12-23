@@ -4,7 +4,84 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 ## Verdicts
 
-None yet. No slice has been sent to this lane.
+### 23 December 2026: slices 1 (cut again) to 4, and three held patches
+
+Branch `claude/lane-demo-sample-work` at `985a346c1`. Base: the preview at `19a69d6ac337a8436b14f5acb0e360b5da55474e`, tree `2218ea57057229eabe2fd875af909754431afdaa`. Every hash and every tree below was rebuilt here and is as the lane stated.
+
+| Patch | sha256 read | Tree after | Verdict |
+| --- | --- | --- | --- |
+| `DEMO-TRUE-SCREENS-2` | `fad337501ef821d219dc48224fbcb8815bd495b17f84e00aaa89ee49beb97d77` | `8be2b67d0342…` | **TAKE** |
+| `DEMO-WORK` | `d3ad1cbdef0c474c03fbd868e1e2d23e81455ae9b51c74049d6cbda7659355f8` | `9ac7420e5a14…` | **TAKE** |
+| `DEMO-GOALS` | `da5f1bc7cb5797db7df928680f5806f4baa5d037267df5272b717a444e454b8a` | `7def53f690d7…` | **TAKE** |
+| `DEMO-CLASSROOM` | `052b5a1bee4bec22fc07659c72cd38b271c8d21d89ae2cc2d44dff3cbce8859a` | `cc43451faf39…` | **TAKE WITH CHANGE** (change 1) |
+| `HELD-DEMO-WORDS` | `fea772f5cd4d778f1e2e8770710f7c9eeec2b32a06c89e314f86a2b15e863ade` | `dc6e9ca51b0e…` | **TAKE WITH CHANGE** (change 2) |
+| `HELD-DEMO-CI-LIST` | `c631f302f942f69bcfab2a742de4a5dd7e14f5f272fab7ebb2a3f5b9d72caad3` | `05bc0e98a745…` | **TAKE** |
+| `HELD-DEMO-RESULTS` | `87cb3c6c06996618afc48bfeded30bc4b6b689c4d507095c78fe4f7a7ec51fb4` | `9efff05a0d65…` | **TAKE** |
+
+**Take all seven together.** The owner's sentences are all true only after the fourth, and the start page is wrong until `HELD-DEMO-WORDS` is on.
+
+#### Change 1, to `DEMO-CLASSROOM`
+
+[`CHANGE-DEMO-CLASSROOM.patch`](ll-audit-demo-school/CHANGE-DEMO-CLASSROOM.patch), sha256 `2488233c0bf14896635b48f9de5488406baf74eccb214010ca88802a039daf10`. It applies on `cc43451faf39…` and gives `020ef83e751aa420e49b06932cd3e6d031ecb536`.
+
+- **Why.** Setup → Schedule, "Course & rigor by class", says **Period 5: Algebra I, Standard**, on the one screen that explains what Honors is. The owner approved Period 5 as Honors, and Students and Pacing say Honors. It also calls Period 3 Algebra I, and it is Algebra II. That screen reads `settings/courseProfiles`, which the made-up school does not have.
+- **What.** Four lines write that record. With them the screen reads Algebra II for Period 3 and Honors for Period 5. No other record of the school changes.
+- **And one line in the 5.3 test.** A plan's note reading "Has ADHD." passed every test. The line holds both notes empty.
+- **Checked.** Both new checks go red with their own piece taken out. `demoSchoolClassroom` and `demoSchoolWork`: 19 of 19.
+
+#### Change 2, to `HELD-DEMO-WORDS`
+
+[`CHANGE-DEMO-WORDS.patch`](ll-audit-demo-school/CHANGE-DEMO-WORDS.patch), sha256 `cf3c814d706c2d9e7d34df9a9f89f271bfe177fccfc022f832b0cf773681d109`. It applies after `HELD-DEMO-WORDS`. Words only:
+
+| File | Says | Should say |
+| --- | --- | --- |
+| `demoSchoolPreviewPage.mjs`, start page | its Warm-Up is open for 15 minutes, and then its exit ticket | its Warm-Up is open for 15 minutes, and its exit ticket opens at 11:10 |
+| `docs/preview/README.md` | The Library: thirteen lessons | nineteen lessons |
+| the same | an exit ticket opens after that, for 30 minutes | opens at 11:10, for 35 minutes |
+| `docs/preview/elements.md`, line 5 and the exit ticket's row | 15 minutes, and then the exit ticket for 30; opens 15 minutes after Start fresh | opens at 11:10, for 35; opens 10 minutes after Start fresh |
+| the same, My goal's row | on a made-up class of its own | for the class you choose |
+
+Seen as Devon at 11:11: "Your exit ticket (DOL) is open", with the Warm-Up still open for 3:47.
+
+With both changes the whole chain applies in order and ends at tree `29ba8c2454917ae2d89e664b0675bfa417f2b74e`.
+
+#### The owner's sentences, on screen
+
+| Sentence | True now? | What was seen |
+| --- | --- | --- |
+| 5.1 Opens on the most recent school Wednesday | **Yes** | "Good morning, Wednesday, December 16", 11:00. Opened at a real evening in the break, at a school-day clock, and by a visitor in New York time |
+| 5.2 Goals shows the demo's own students | **Yes** | Algebra II: 30 students, 18 set a goal. A goal set here as Devon took Period 1 from 5 goals to 6 |
+| 5.3 One student with a support plan, supports named, never a condition | **Yes** | Oakley Garza only. Five supports by name. No IEP, 504 or condition in any record or screen opened |
+| 5.4 Conduct shows two tardies and nothing else | **Yes**, for Period 1 today | "2 violations": Blake Ortiz 10:56, Harper Sato 10:57. The other classes, and the day before, show 0. Under the list, "Messages to families: 2" is the product's own draft for each tardy |
+| 5.5 The Algebra II Lab class is gone | **Yes** | In no class list, screen or record |
+| 5.6 One class shows a typed TEAMS section, nothing read back | **Yes** | Algebra II, Period 3: 21013/03, "Linked, nothing sent yet", "has not been read yet" |
+| 4.6 Period 5 is Honors | **Not everywhere** | Students, Pacing and a 5-session Weekly Path say so. Setup → Schedule says Standard: change 1 |
+
+#### What was checked
+
+- **Every changed line was read.** Nothing under `src/` or `functions/`, no rule, index, workflow or `vite.config.js` changes. Under `scripts/`, only the held patches change files.
+- **The ordinary test school is byte for byte the same**, in nine forms: `main`, the base, and slices 1, 4 and the last. One form (`parity=1`) already differs between `main` and the preview, and no slice moves it.
+- **The video school is unchanged, against the preview's base** (it is not on `main`): 702 records, 2,874,790 characters, the same hash on the base and at slices 1, 2, 3, 4 and the last. By my own script, on a different date from the lane's test. On screen, 99 pages read the same before and after, apart from times of day and the start page's words.
+- **The school builds on all 32 school Wednesdays the preview could open on until August 2027.** The server refused nothing.
+- **Screens:** about 130 at 1366 by 768 on the finished tree, both teacher views and two students. Slices 1 to 4 were each opened at their own tree, on about 60 screens.
+- **Names:** 47 students, all from the school's own roster, with no two alike. One address, the made-up teacher's. The TEAMS number is nowhere else in the repository.
+- **`HELD-DEMO-RESULTS` on screen:** Quinn Adler, Remainder & Factor Theorems. Without it, "could not be loaded right now". With it, the answers.
+
+| Run | Result |
+| --- | --- |
+| Each slice's own tests at its own tree | 10, 26, 31 and 36, all pass |
+| The same with the held patches, and `ciPlan` | 60 of 60 |
+| 16 faults of my own | 14 red. Two survived: the plan's note (now in change 1), and the preview's plugin switched on in every build. The second costs time only, and is not a condition |
+| Lint, and the switch ledger `--base 19a69d6ac` | Both exit 0 |
+| `npm run test:platform`, all seven patches | Still running as this was written: none failed so far. The result goes here |
+
+**The rig.** Started again after the container restarted, at `4b192f3f1`, and ended "proved". Nothing from the demo tried to leave. One batch of my walks timed out because I ran too much at once; it was run again alone, and passed.
+
+**Not run:** Firefox, Safari, phone sizes, the emulator suites, first load (no product file changes), the video-school journeys, `demoEveryScreen.mjs` and the preview's own driver (the lane ran those two). A Live Challenge was not played. The full suite was not run with changes 1 and 2 on; their own tests were.
+
+#### Contradictions left, none of them a condition
+
+They are in Polish notes, marked "after slice 4". Three are the real product's own words, and a real teacher can meet them.
 
 ## 23 December 2026, 04:15 UTC: the lanes lead's rulings, and how later slices are checked
 
@@ -61,10 +138,18 @@ This is where each stands before slice 2. It is not a verdict.
 
 ## Polish notes
 
-Seen on `19a69d6ac`. "Slice 1 fixes" means checked here with slice 1 applied.
+Rows marked "after slice 4" are newest. The others were seen on `19a69d6ac`, before any slice; "slice 1 fixes" means checked here with slice 1 applied.
 
 | Where (screen and how to reach it) | What a visitor sees | Embarrassing in a demo | Who sees it | File and line if known | Made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| **After slice 4.** Families → Failure notices, a class linked but not read | "TEAMS has not been read for this class", then "No student is below 70 in TEAMS". It cannot know. **The real product's words** | yes | teacher, visitor | Failure notices screen | Algebra II, Period 3 |
+| **After slice 4.** TEAMS → Files (CSV), Factoring Polynomials | "112 finalized grades · exported 1 time · No finalized grade could be produced yet". Two students who did nothing cause it. **The real product's words** | yes | teacher, visitor | `src/platform/gradeTransfer/gradeTransferHistory.js` line 249 | Emery Hale, Quinn Ibarra |
+| **After slice 4.** Class page against Readiness | "Inclusion supports 0" beside "Students with supports 1". They count different things. **The real product's words** | yes | teacher, visitor | not found | Oakley Garza |
+| **After slice 4.** Class → Attendance, Period 1 | "0 late, 12 not marked", while Conduct has two tardies and Home says "12 all here" | yes | teacher, visitor | no attendance records in the school | Blake Ortiz, Harper Sato |
+| **After slice 4.** Mastery → Goals, "Class work on this skill" | Two lessons opened at the weekend: Saturday Dec 12 and Sunday Dec 13 | no | teacher, visitor | `demoSchoolStates.js` release dates | Algebra I and II |
+| **After slice 4.** Class grid, Algebra I, Period 1 | Today's lesson shows 5 and 0 for students who have only done the Warm-Up, beside 90s | yes | teacher, visitor | an unfinished lesson's grade so far | Period 1 |
+| **After slice 4.** Setup → Schedule | Period 1's normal time is 7:30 AM. Today it meets at 10:55, "modified today" | no | teacher, visitor | `demoWork/classroom.js` | Period 1 |
+| **After slice 4.** Oakley → Assignments, "What this student received" | "40 questions delivered, none adapted", beside "MOD · Reduced mathematical complexity" | yes | teacher, visitor | true of the records | Oakley Garza |
 | Student → Tests | Red text: "The teacher harness has no fake for the callable…". **With slice 1 it is still red:** "This is not part of the demo school.", above two boxes saying "Nothing here yet." The teacher's Tests page was cured; the student's was not | yes | student, visitor | `listStudentSecureExamSessions` has no answer in `tests/browser/teacherWorkflow/fakeFunctions.js` | Devon Hale, Oakley Garza |
 | Teacher → Grading → Tests | The same test tool error. Slice 1 fixes | yes | teacher, visitor | `fakeFunctions.js`, `listProctorExamSessions` | whole school |
 | Home, as it opens | "Good evening", and three classes of one teacher all "Now", at 10:08 PM. Periods 1 and 3 run at the same time, so removing the Lab leaves two at once | yes | teacher, visitor | bell times set from the clock when the school starts | Periods 1 and 3 |
@@ -90,7 +175,7 @@ Seen on `19a69d6ac`. "Slice 1 fixes" means checked here with slice 1 applied.
 | To review, Contact, Points & passes, Conduct | Nothing waiting, no contact, no reward, no violation | yes | teacher, visitor | no records in the school | Algebra II, Period 3 |
 | Start page | "Class starts now", at any hour. The approved Wednesday opening must be said here too | no | visitor | `scripts/lib/demoSchoolPreviewPage.mjs` | none |
 
-## What was not run
+## What was not run on the first walk
 
 - No test suite, lint, first-load measure or switch ledger. No slice was here to judge.
 - No planted faults, for the same reason.
@@ -101,4 +186,4 @@ Seen on `19a69d6ac`. "Slice 1 fixes" means checked here with slice 1 applied.
 
 ## To repeat it
 
-The scripts are in [ll-audit-demo-school/](ll-audit-demo-school/). `serve-demo.mjs` serves a built preview. `walk.mjs`, `walk2.mjs` and `walk3.mjs` open the screens, and must be run through the rig's `in.sh` with `RIGDIR` set to the rig's folder and `TREE` to the checkout. `records.mjs` hashes a school's records.
+The scripts are in [ll-audit-demo-school/](ll-audit-demo-school/). `serve-demo.mjs` serves a built preview. `walk.mjs`, `walk2.mjs` and `walk3.mjs` open the screens, and must be run through the rig's `in.sh` with `RIGDIR` set to the rig's folder and `TREE` to the checkout. `records.mjs` hashes a school's starting records, and `video.mjs` the whole video school. `clockwrap.mjs` gives a visitor a clock and a zone (`VISIT`, `ZONE`). `plant-faults.py` plants the faults.

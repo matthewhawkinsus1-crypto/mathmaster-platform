@@ -1,0 +1,40 @@
+diff --git a/tests/browser/teacherWorkflow/demoWork/classroom.js b/tests/browser/teacherWorkflow/demoWork/classroom.js
+index 753f2e6cf..fe080b847 100644
+--- a/tests/browser/teacherWorkflow/demoWork/classroom.js
++++ b/tests/browser/teacherWorkflow/demoWork/classroom.js
+@@ -65,6 +65,10 @@ export const arrangeClassroom = (school) => {
+   school['settings/classSchedule'] = { ...schedule, modifiedSchedules: Object.fromEntries(Object.entries(schedule.modifiedSchedules).map(([day, entry]) => [day, {
+     ...entry, periods: Object.fromEntries(Object.entries(TODAY).map(([period, [start, end]]) => [period, { enabled: true, start, end }])),
+   }])) };
++  // Setup > Schedule reads each period's course and level from here, not from the classes.
++  school['settings/courseProfiles'] = { profiles: {
++    'Period 1': { course: 'algebra1', courseLevel: 'standard' }, 'Period 3': { course: 'algebra2', courseLevel: 'standard' }, 'Period 5': { course: 'algebra1', courseLevel: 'honors' },
++  } };
+   // Five minutes in, so five more than demoSchoolStates.js's fifteen: it closes at the same moment.
+   const today = school[`assignments/${STATES_ASSIGNMENTS.toDo}`];
+   school[`assignments/${STATES_ASSIGNMENTS.toDo}`] = { ...today, warmup: { ...today.warmup, closeMinutesAfterStart: 20 } };
+diff --git a/tests/platform/demoSchoolClassroom.test.mjs b/tests/platform/demoSchoolClassroom.test.mjs
+index 96fa65bfa..192c53c80 100644
+--- a/tests/platform/demoSchoolClassroom.test.mjs
++++ b/tests/platform/demoSchoolClassroom.test.mjs
+@@ -24,6 +24,7 @@ test('5.3: one student has supports, by name; each is a classroom support, and n
+   assert.deepEqual(under('grades/').filter(([path]) => path.includes('/supportServiceLog/')), []);
+   const plans = under('grades/910002/supportProfileRevisions/').map(([, plan]) => plan);
+   assert.deepEqual(plans.map((plan) => [plan.revision, plan.sourceLabel, plan.serviceExpectations.length]), [[1, 'Support plan, yearly review', 0], [2, 'Support plan, amended', 0]]);
++  assert.deepEqual(plans.map((plan) => plan.sourceNote), ['', ''], 'no note, so none that names a condition');
+   const words = JSON.stringify([people.map(([, student]) => student.profile), under('grades/910002/support')]);
+   assert.doesNotMatch(words, /\b(IEP|504|ARD|SPED|special education|disab\w*|diagnos\w*|inclusion-\w+|inclusion teacher)\b/i);
+ });
+@@ -39,6 +40,12 @@ test('5.4: Conduct holds two tardies of today, in the class that is in session,
+   });
+ });
+ 
++test('4.6: Period 5 is Honors on Setup > Schedule too, and each period has its class\'s own course and level', () => {
++  const { profiles } = school['settings/courseProfiles'];
++  under('classes/').forEach(([, { period, course, courseLevel }]) => assert.deepEqual(profiles[period], { course, courseLevel }));
++  assert.equal(profiles['Period 5'].courseLevel, 'honors');
++});
++
+ test('5.5: nothing of the Algebra II Lab class is left', () => {
+   assert.doesNotMatch(JSON.stringify(school), /c-lab-p3|Algebra II Lab/);
+ });
