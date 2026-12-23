@@ -1,0 +1,79 @@
+diff --git a/scripts/lib/previewReviewMyWork.mjs b/scripts/lib/previewReviewMyWork.mjs
+index add16fead2b972ab56e8d64d6241fe54b839f3b1..06577ecf0dd0e0a93f0bd40dea144a28a56dbdd8 100644
+--- a/scripts/lib/previewReviewMyWork.mjs
++++ b/scripts/lib/previewReviewMyWork.mjs
+@@ -29,7 +29,11 @@ export const previewReviewMyWork = async (root) => {
+     plugins: [{
+       name: 'mathmaster-preview-stand-ins',
+       enforce: 'pre',
+-      resolveId: (id) => (Object.hasOwn(STAND_INS, id) ? `\0stand-in:${id}` : null),
++      resolveId: (id) => {
++        if (Object.hasOwn(STAND_INS, id)) return `\0stand-in:${id}`;
++        // Node's own createHash, which names a Practice Pass: as Live Challenge has it.
++        return /^(node:)?crypto$/.test(id) ? path.join(root, 'tests/browser/teacherWorkflow/previewServer/node.js') : null;
++      },
+       load: (id) => (id.startsWith('\0stand-in:') ? STAND_INS[id.slice('\0stand-in:'.length)] : null),
+     }],
+     build: {
+diff --git a/tests/platform/demoSchoolResults.test.mjs b/tests/platform/demoSchoolResults.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..702160702952c421acb4c6b12c350819f1bb09fa
+--- /dev/null
++++ b/tests/platform/demoSchoolResults.test.mjs
+@@ -0,0 +1,56 @@
++// EVERY STUDENT OF THE PREVIEW CAN OPEN EVERY CLOSED LESSON'S RESULTS (scripts/lib/previewReviewMyWork.mjs).
++//
++// The page runs the server's own loadMyReviewWork, bundled for a browser. A name of Node's that the bundle does not have
++// is found only when that line runs, and the page then says "Your answers could not be loaded right now": it did, for a
++// lesson with Practice. So the bundle itself is run here, for every student and every closed lesson they were given.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import { fileURLToPath, pathToFileURL } from 'node:url';
++
++process.env.TZ = 'America/Chicago';
++const root = fileURLToPath(new URL('../../', import.meta.url));
++const { previewReviewMyWork, REVIEW_MY_WORK_ID } = await import('../../scripts/lib/previewReviewMyWork.mjs');
++const { makePreviewSchool } = await import('../browser/teacherWorkflow/demoWork/school.mjs');
++const { openDatabase } = await import('../browser/teacherWorkflow/previewServer/firebase.js');
++const NOW = Date.parse('2026-12-16T17:00:00Z');
++
++test('the results of every closed lesson load for every student who was given it', async () => {
++  const plugin = await previewReviewMyWork(root);
++  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'demo-results-'));
++  const file = path.join(folder, 'review.mjs');
++  fs.writeFileSync(file, plugin.load(`\0${REVIEW_MY_WORK_ID}`));
++  const { loadMyReviewWorkHandler } = await import(pathToFileURL(file).href);
++  fs.rmSync(folder, { recursive: true });
++  const { school } = await makePreviewSchool({ now: NOW });
++  const db = openDatabase({ bank: new Map(), school: {
++    get: (key) => school[key], paths: (prefix) => Object.keys(school).filter((key) => key.startsWith(prefix)), save: (docs) => Object.assign(school, docs),
++  } });
++  const closed = Object.entries(school).filter(([key, lesson]) => key.startsWith('assignments/') && lesson.lateDueAt && Date.parse(lesson.lateDueAt) < NOW);
++  const failed = [];
++  let shown = 0;
++  let asked = 0;
++  const { now } = Date;
++  Date.now = () => NOW;
++  try {
++    for (const [key, lesson] of closed) {
++      for (const [place, student] of Object.entries(school).filter(([entry, data]) => /^grades\/[^/]+$/.test(entry) && lesson.assignedClassIds.includes(data.classId))) {
++        const studentId = place.split('/')[1];
++        const assignmentId = key.split('/')[1];
++        asked += 1;
++        try {
++          const answer = await loadMyReviewWorkHandler({ db, auth: { studentId }, data: { assignmentId }, latePassCheck: async () => ({ eligible: false }), now: NOW }); // eslint-disable-line no-await-in-loop
++          if (answer.questions?.length) shown += 1;
++        } catch (error) {
++          // The server's own answer to a student who still has time, or did none of it, is not a fault.
++          if (!String(error.code || '').startsWith('functions/')) failed.push(`${student.firstName} ${student.lastName}, ${lesson.title}: ${error.message}`);
++        }
++      }
++    }
++  } finally { Date.now = now; }
++  assert.ok(closed.length >= 8 && asked >= 150, `${asked} results of ${closed.length} lessons`);
++  assert.deepEqual(failed, []);
++  assert.ok(shown >= 130, `${shown} of ${asked} show answers`);
++});

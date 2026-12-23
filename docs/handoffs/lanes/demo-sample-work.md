@@ -2,6 +2,18 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 23 December 2026, 05:55 UTC: two faults the lanes lead passed on
+
+| Patch, on top of the six below | sha256 | Tree after |
+| --- | --- | --- |
+| `HELD-DEMO-RESULTS`, **held for the integrator** (`scripts/lib/previewReviewMyWork.mjs`, with its test) | `87cb3c6c06996618afc48bfeded30bc4b6b689c4d507095c78fe4f7a7ec51fb4` | `9efff05a0d6526e790d94c24a1618810500533d3` |
+
+1. **"Your answers could not be loaded right now": fixed.** It hit every student with a closed lesson that has Practice, not one. The bundle had no `createHash`; it now uses the one Live Challenge uses. `demoSchoolResults.test.mjs` opens every closed lesson's results for every student who was given it: red before, green after. On screen, Quinn Adler's Remainder & Factor Theorems shows its answers (Assignments → Can reopen → › → My answers, 1366 by 768).
+2. **Families → Message a family: no error on the preview's own build.** The preview has answered `familyOutreach`, sending nothing, since `19a69d6ac`. The error is what the harness says when it is built any other way. If it was seen on the preview's own command, please send the address.
+3. **TEAMS:** with `DEMO-CLASSROOM`, Algebra II, Period 3 is linked. All six tabs were opened: Routes lists 24 lesson parts, Files lists 10 lessons, and Differences, Outlook and the TEAMS gradebook say TEAMS has not been read yet and what to press.
+
+Ran after this change: the new test, `ciPlan`, `testsAffected`, lint on both files, and the pages above. **The full suite was not run again.**
+
 ## 23 December 2026: group 5 is built, in four patches and two held
 
 **Everything the owner approved for the demo school in group 5 is in these patches.** All of it is in the preview's school only. His video school keeps every record it had: 702 records, one hash, held by a test.
@@ -296,6 +308,8 @@ The last two show nothing until product fixes land: the evidence lane's patches 
 
 ## Verdicts and rulings received
 
+- **23 December 2026, 05:31 UTC, the lanes lead:** "(1) Families, "Message a family": a red programmer's error is shown […] the stand-in needs an answer for that call, one that sends nothing. (2) TEAMS: no class is linked, so five of its six tabs are empty […] make that one class linked in the preview so the tabs read true and say plainly what a real district would see there. Also the placeholder students in no class under Failure notices are already on your page: keep them in the list. Tell your audit."
+- **23 December 2026, 05:13 UTC, the lanes lead, from the Recovery lane:** a student's results page says "Your answers could not be loaded right now". "The fix belongs in scripts/lib/previewReviewMyWork.mjs on the preview branch. Take it into your next slice (add that file to your ask if it is not cleared), with a check that opens every closed lesson's results for every demo student and fails on that sentence. Tell your audit."
 - **23 December 2026, 04:14 UTC, the lanes lead, from the audit of the demo school** (`claude/lane-ll-audit-demo-school` at `9777bf284`): "Slice 1 (b16400051eec) changes the owner's VIDEO school in six stored texts (for example a plan's title). The owner's answer is preview school only; the video school does not change. Re-cut so those six texts change only in the preview school, with a test that the video school's records are byte for byte main's. I am telling the owner he may instead accept the better words for the video school; until he says so, preview only." "Second student's supports (910005, fixture.js line 1100): already ruled, clear in the preview only; Readiness and the Class page must then both count 1, held by a test." "Add to slice 2 or the next slice, your order: Student > Tests still shows the red "This is not part of the demo school."; Home says class is in session late at night with "30 all here" while Attendance says the class does not meet (5.1's most-recent-school-Wednesday should cure both; prove it at an evening clock); the support report's "Inclusion / support status: No" above inclusion minutes (goes away with the inclusion line, check it reads true after); Periods 1 and 3 meet at the same time under one teacher even after the Lab class is removed, so give them different times. Send each slice to the audit with sha256, base and trees." **Done, all of it.** (The video school is not on `main`; it is held to the preview at `19a69d6ac`.)
 - **23 December 2026, 04:12 UTC, the lanes lead, on 5.3:** "Student and plan names: yes as written. Supports 1 to 5: yes, in the product's own words. Point 1: take out "Inclusion / provider support present" with its three service-minute records, as you recommend. It names special-education staffing, which is closer to a condition than the owner's words allow. Where the evidence report would show service minutes, it must read true and plain for none (not an error, not a blank); add a polish row if it does not. I will tell the owner he can ask for it back. Point 2: yes, clear 910005's supports in the PREVIEW school only; say in the patch note that the video school is untouched and hold a test on that. Keep your test that searches for a condition, diagnosis, "IEP" and "504"; add "special education" and "SPED"."
 - **23 December 2026, 04:11 UTC, the lanes lead:** both groups of slice 2's files are on its board; measure what 15 MB does to the preview page; run the full suite; "ciAreas.mjs moved on main e9327740ce0d (#913); cut on that main".
@@ -335,6 +349,7 @@ Raised only. Rows marked "in this lane's plan" are in the design and wait for cl
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| TEAMS → Files → Needs fixing | "112 finalized grades · exported 1 time · No finalized grade could be produced yet": the line contradicts itself, for a lesson two students never began | yes | teacher, visitor | not looked up | demo school, Factoring Polynomials |
 | Class → Attendance → Class day before | All 12 students "Not marked" for yesterday | yes | teacher, visitor | no attendance records in the demo. Demo only; a next slice | demo school, preview `19a69d6ac` with these patches |
 | Grading → Readiness | "1 unique students" | no | teacher | not looked up | same |
 | Gradebook, any lesson | "RIGOR UNKNOWN" and "Establishing Baseline" beside a finished class | yes | teacher, visitor | known: the evidence lane, and decision 69 (B) | same |
