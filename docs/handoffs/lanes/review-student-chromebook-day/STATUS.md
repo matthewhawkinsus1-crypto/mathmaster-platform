@@ -1,6 +1,6 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-23 01:15 UTC. Findings: `../review-student-chromebook-day.md` (24). Patches are files under `slice-patches/`,
+As of 2026-12-23 01:17 UTC. Findings: `../review-student-chromebook-day.md` (24). Patches are files under `slice-patches/`,
 applied nowhere.
 
 | Patch | Finding | State | sha256 | Cut on, tree |
@@ -35,7 +35,7 @@ second is re-cut.
 **The owner's answers** (recorded by the integrator, "Accept 213-220", about 20:30 UTC): Q215 YES, the secure Test warning reads "When time
 ends, your test is turned in with the answers it has saved."; Q217 YES, the closed Warm-Up's words.
 
-**Q215, `TEST-TIME-WARNING-WORDS`:** cut on `32a5b9bb`, not offered yet, its suites to come. Its file is on both Homes' first load: 1,317 to
+**Q215, `TEST-TIME-WARNING-WORDS`, as first cut** on `32a5b9bb` (re-cut since; see above). Its file is on both Homes' first load: 1,317 to
 1,313 bytes as written, 767 to 768 compressed. The lead has put that byte to the integrator; the words are the owner's and stay.
 
 **Late Test answers on the real build, rules and functions** (emulators, the switch on in a scratch copy only, `rig/timeUpLoss.mjs`). Finding 19 as
@@ -88,6 +88,10 @@ for the integrator are in `README.md`.
 **Next, after the late-answer suites (not a finding yet: read by the audit, not driven):** on `main`, nothing seems to clear the time warning
 when a teacher adds time, so "30 seconds left on this test" may stay beside a clock that says more (`ExamPrepHeader.jsx`). To be driven on
 the emulators, then a polish row with a picture and the smallest fix. Nothing cut until the lead says.
+
+**On `main` `5f52032a5c5c`** (the lead's ask, 01:16 UTC, 23 December; all four slices received, set B with audit three): the same files apply,
+ledger exit 0 after each. Trees: slice 1 `e94ed28220f9`, 2 `175705a20410`, 3 `e7b7347f2f88`, 4 `0a1a89a7daa4`; Q215 `4a3bfd2fd690`. Queued there, one at a
+time, after the blocked drive: Q215's browser check, the full suite on all four slices together, Q215's full suite.
 
 **Audit verdict on the late-answer slices as first sent** (sent on by the lead, 19:53 UTC; every change below ruled to be made).
 
