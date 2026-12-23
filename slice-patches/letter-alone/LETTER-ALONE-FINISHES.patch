@@ -1,4 +1,4 @@
-From 6d9a017441de18e63350bf9442ba0528d78929b1 Mon Sep 17 00:00:00 2001
+From 28773b03e16827450c1d50b087b796e96166dfd4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 01:31:34 +0000
 Subject: [PATCH] The letter alone finishes an equation; a side that only
@@ -6,38 +6,39 @@ Subject: [PATCH] The letter alone finishes an equation; a side that only
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
 ---
- .../shared/algebra/algebraAstEngine.mjs.json  |   9 +
- .../notes/letter-alone-finishes.md            |  17 +
- functions/shared/algebra/algebraAstEngine.mjs |  42 ++-
- tests/platform/letterAloneFinishes.test.mjs   | 314 ++++++++++++++++++
+ .../shared/algebra/algebraAstEngine.mjs.json  |  10 +
+ .../notes/letter-alone-finishes.md            |  19 ++
+ functions/shared/algebra/algebraAstEngine.mjs |  64 +++-
+ tests/platform/letterAloneFinishes.test.mjs   | 319 ++++++++++++++++++
  .../literalWorkspaceSharedGrading.test.mjs    |   8 +-
  tests/tools/stepAlgebraSharedGrading.test.mjs |  29 +-
- 6 files changed, 403 insertions(+), 16 deletions(-)
+ 6 files changed, 433 insertions(+), 16 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/shared/algebra/algebraAstEngine.mjs.json
  create mode 100644 docs/plans/switch-ledger/notes/letter-alone-finishes.md
  create mode 100644 tests/platform/letterAloneFinishes.test.mjs
 
 diff --git a/docs/plans/switch-ledger/functions/shared/algebra/algebraAstEngine.mjs.json b/docs/plans/switch-ledger/functions/shared/algebra/algebraAstEngine.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..83cd6e873afaf8bea82434fea1a441cf704dee76
+index 0000000000000000000000000000000000000000..d441c3a349c4f381b2c6252f91441da28f32a51b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/algebra/algebraAstEngine.mjs.json
-@@ -0,0 +1,9 @@
+@@ -0,0 +1,10 @@
 +[
 +{"key":"57051dd637502890","at":"+848,13","box":"a","what":"CHANGES MARKS, the owner's Q254 (23 December 2026): an equation is finished when the letter stands alone as written, not when a side only simplifies to it (3w − 2w; also 1w, w/1, w + 0, −(−w), wider than his words); the board says what is left; forward only, nothing stored is marked again; letterAloneFinishes.test.mjs"},
 +{"key":"6edd4f56bed1bbbc","at":"+1138,2","box":"a","what":"CHANGES MARKS, the owner's Q254 (23 December 2026): an equation is finished when the letter stands alone as written, not when a side only simplifies to it (3w − 2w; also 1w, w/1, w + 0, −(−w), wider than his words); the board says what is left; forward only, nothing stored is marked again; letterAloneFinishes.test.mjs"},
++{"key":"7377ab667045ee1f","at":"+1211,22","box":"a","what":"CHANGES MARKS, the owner's Q254 (23 December 2026): an equation is finished when the letter stands alone as written, not when a side only simplifies to it (3w − 2w; also 1w, w/1, w + 0, −(−w), wider than his words); the board says what is left; forward only, nothing stored is marked again; letterAloneFinishes.test.mjs (these lines: what the board says is left, the side written as the board draws it)"},
++{"key":"75dfe0992e0f3d16","at":"+1255,3","box":"a","what":"CHANGES MARKS, the owner's Q254 (23 December 2026): an equation is finished when the letter stands alone as written, not when a side only simplifies to it (3w − 2w; also 1w, w/1, w + 0, −(−w), wider than his words); the board says what is left; forward only, nothing stored is marked again; letterAloneFinishes.test.mjs (these lines: what the board says is left, the side written as the board draws it)"},
 +{"key":"a8c6c9afe66f36e5","at":"+1187","box":"a","what":"CHANGES MARKS, the owner's Q254 (23 December 2026): an equation is finished when the letter stands alone as written, not when a side only simplifies to it (3w − 2w; also 1w, w/1, w + 0, −(−w), wider than his words); the board says what is left; forward only, nothing stored is marked again; letterAloneFinishes.test.mjs"},
 +{"key":"bb271167f9adb025","at":"+1188,0","box":"a","what":"CHANGES MARKS, the owner's Q254 (23 December 2026): an equation is finished when the letter stands alone as written, not when a side only simplifies to it (3w − 2w; also 1w, w/1, w + 0, −(−w), wider than his words); the board says what is left; forward only, nothing stored is marked again; letterAloneFinishes.test.mjs"},
 +{"key":"d47ac42be6c3c541","at":"+1190,11","box":"a","what":"CHANGES MARKS, the owner's Q254 (23 December 2026): an equation is finished when the letter stands alone as written, not when a side only simplifies to it (3w − 2w; also 1w, w/1, w + 0, −(−w), wider than his words); the board says what is left; forward only, nothing stored is marked again; letterAloneFinishes.test.mjs"},
-+{"key":"d80b95c9e98be48b","at":"+1233,3","box":"b","what":"CHANGES MARKS, the owner's Q254 (23 December 2026): an equation is finished when the letter stands alone as written, not when a side only simplifies to it (3w − 2w; also 1w, w/1, w + 0, −(−w), wider than his words); the board says what is left; forward only, nothing stored is marked again; letterAloneFinishes.test.mjs"},
 +{"key":"de019f315b1bab5d","at":"+1180,4","box":"a","what":"CHANGES MARKS, the owner's Q254 (23 December 2026): an equation is finished when the letter stands alone as written, not when a side only simplifies to it (3w − 2w; also 1w, w/1, w + 0, −(−w), wider than his words); the board says what is left; forward only, nothing stored is marked again; letterAloneFinishes.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/notes/letter-alone-finishes.md b/docs/plans/switch-ledger/notes/letter-alone-finishes.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..51ace059415a882c538c7fc63011e3641a055b90
+index 0000000000000000000000000000000000000000..9192cad0fb4b5d3673d0034f96b237c3a7d80542
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/letter-alone-finishes.md
-@@ -0,0 +1,17 @@
+@@ -0,0 +1,19 @@
 +# The letter alone finishes an equation (lane `claude/lane-solver-anywhere-design`, fix B)
 +
 +**CHANGES MARKS, and the rule is wider than the owner's words.** His Q254, 23 December 2026 ("Accept 253 and 254"), says an equation is not solved until like terms are combined; no stored work is regraded. This rule asks for the letter alone as written, so 1w = 5, w/1 = 5, w + 0 = 5 and −(−w) = 5 no longer finish an equation either. His words do not cover those four; the lanes lead has put them to him. The merge needs his yes by number. Box (a): live for every student on merge, behind no switch.
@@ -55,8 +56,10 @@ index 0000000000000000000000000000000000000000..51ace059415a882c538c7fc63011e364
 +**It also ends a live fault in Solver Race.** A race is marked by its own marker (`gradeSolverRaceRelation`), which always wanted the letter alone. The board called (6x − 2x)/4 = (9 + 11)/4 solved and sent it by itself, and the race marked it wrong. Now the board does not send it until the letter is alone.
 +
 +Forward only: a finished question is never marked again, and "Apply Corrected Grade" and the operator's regrade only raise. Work saved but not submitted when this lands is marked by the new rule. `tests/platform/letterAloneFinishes.test.mjs`.
++
++**The side is named as the board draws it.** A placed move is stored with brackets round each term, −(2 w) + (3 w), and drawn −2w + 3w; the sentence now reads −2w + 3w too. Brackets that mean something stay: (−3w + 5w)/2, −(−w).
 diff --git a/functions/shared/algebra/algebraAstEngine.mjs b/functions/shared/algebra/algebraAstEngine.mjs
-index 6ae1244c435a4c10746880bc4ae88dcf32a58f13..bcdbb8529fc8e3e7e878a7454894fa1ba9364099 100644
+index 6ae1244c435a4c10746880bc4ae88dcf32a58f13..872b4c91106a094998ee7b52163893c63bdd204a 100644
 --- a/functions/shared/algebra/algebraAstEngine.mjs
 +++ b/functions/shared/algebra/algebraAstEngine.mjs
 @@ -845,6 +845,19 @@ const expressionIsVariable = (expression, variable) => {
@@ -124,22 +127,51 @@ index 6ae1244c435a4c10746880bc4ae88dcf32a58f13..bcdbb8529fc8e3e7e878a7454894fa1b
      if (!leftSolved && !rightSolved) return null;
      const side = leftSolved ? 'right' : 'left';
      const expression = String(equationState[side]);
-@@ -1207,6 +1230,9 @@ export const finalFormIssueMessage = (issue) => {
+@@ -1185,6 +1208,28 @@ export const finalFormIssue = (equationState) => {
+   }
+ };
+ 
++/*
++ * A side in a sentence, as the board draws it: a placed move is stored as −(2 w) + (3 w) and drawn −2w + 3w
++ * (presentationNode). A fraction bar groups by itself; on one line the brackets are written: (−3w + 5w)/2.
++ */
++const isCoefficientTerm = (node) => node.fn === 'multiply' && node.args.length === 2 && Boolean(node.args[0].isConstantNode && node.args[1].isSymbolNode);
++const sideOfBar = (node, options, below) => (
++  node.isOperatorNode && !isCoefficientTerm(node) && (below || node.fn !== 'unaryMinus') ? `(${node.toString(options)})` : node.toString(options)
++);
++const sideInWords = (expression) => presentationNode(expression)
++  .toString({
++    parenthesis: 'auto',
++    implicit: 'hide',
++    handler: (node, options) => (node.isOperatorNode && node.fn === 'divide'
++      ? `${sideOfBar(node.args[0], options, false)}/${sideOfBar(node.args[1], options, true)}` : undefined),
++  })
++  // A minus straight after another sign keeps its brackets: 3 − (−w), −1 · (−w).
++  .replace(/([-+*]) (-[\d.]*(?: ?[A-Za-z])?)/g, '$1 ($2)')
++  .replace(/\s*\*\s*/g, ' · ')
++  // 2w, not 2 w or 2 · w; never after a bar, where 1/2w would read as 1/(2w).
++  .replace(/(^|[^\d./])(\d+(?:\.\d+)?) (?:· )?(?=[A-Za-z])/g, '$1$2')
++  .replace(/-/g, '−');
++
+ /** What the student reads for a finalFormIssue: what is left, never the answer. */
+ export const finalFormIssueMessage = (issue) => {
+   if (!issue) return '';
+@@ -1207,6 +1252,9 @@ export const finalFormIssueMessage = (issue) => {
    } catch {
      // Show it as stored.
    }
 +  if (issue.kind === 'notAlone') {
-+    return `${issue.variable} is not alone yet: the ${issue.side} side is ${written.replace(/(\d) (?:· )?(?=[A-Za-z])/g, '$1')}. Use Simplify to finish that side.`;
++    return `${issue.variable} is not alone yet: the ${issue.side} side is ${sideInWords(issue.expression)}. Use Simplify to finish that side.`;
 +  }
    if (issue.kind === 'decimal') {
      return `${issue.variable} is isolated, but ${written} is a decimal. This step needs simplified final form: use Simplify to write the value as an exact fraction in lowest terms (or an integer).`;
    }
 diff --git a/tests/platform/letterAloneFinishes.test.mjs b/tests/platform/letterAloneFinishes.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..81186b8523f4eec6f3c388d6d1476f8f5d5ad07f
+index 0000000000000000000000000000000000000000..a1fcb4b38f10537e13c9f8b4f21743c6649f6df6
 --- /dev/null
 +++ b/tests/platform/letterAloneFinishes.test.mjs
-@@ -0,0 +1,314 @@
+@@ -0,0 +1,319 @@
 +// THE LETTER ALONE FINISHES AN EQUATION; A SIDE THAT ONLY SIMPLIFIES TO IT DOES NOT. **This changes marks.**
 +//
 +// Before, 3w − 2w = −9 − 16 was finished work and marked right, because the left side simplifies to w. Now it is not
@@ -373,6 +405,11 @@ index 0000000000000000000000000000000000000000..81186b8523f4eec6f3c388d6d1476f8f
 +  assert.equal(says('3 w - 2 w', '(- 16) - (9)'), 'w is not alone yet: the left side is 3w − 2w. Use Simplify to finish that side.');
 +  assert.equal(says('-25', '(-3 w + 5 w)/(2)'), 'w is not alone yet: the right side is (−3w + 5w)/2. Use Simplify to finish that side.');
 +  assert.equal(says('(10*w - 5 w)/(5)', '-3'), 'w is not alone yet: the left side is (10w − 5w)/5. Use Simplify to finish that side.', 'written as the board writes it (a race writes 10*w)');
++  // As the board draws a placed move (it is stored with brackets round each term); brackets that mean something stay.
++  for (const [stored, shown] of [
++    ['-(2 w) + (3 w)', '−2w + 3w'], ['(3 w) - (2 w)', '3w − 2w'], ['(w + 3) - (3)', 'w + 3 − 3'], ['(1)*(w)', '1w'], ['(w)/(1)', 'w/1'], ['(3 w)/(3)', '3w/3'],
++    ['-(-w)', '−(−w)'], ['(-1)*(-w)', '−1 · (−w)'], ['(b*w)/(b)', '(b · w)/b'], ['-((1/2)*w) + (3/2)*w', '−(1/2 · w) + 3/2 · w'],
++  ]) assert.equal(says(stored, '-25'), `w is not alone yet: the left side is ${shown}. Use Simplify to finish that side.`, stored);
 +  assert.match(says('3 w - 2 w', '6/4', { requireSimplifiedFinalForm: true }), /^w is not alone yet/, 'the letter first, then the number');
 +  assert.match(says('w', '-50/8', { requireSimplifiedFinalForm: true }), /^w is isolated, but −50\/8 is not in simplified final form yet/, 'as before');
 +  for (const [left, right] of [['2w', '-50'], ['3w-2w', '2w'], ['w', '-25'], ['w', '-9-16']]) assert.equal(says(left, right), '', `${left} = ${right}: nothing to say`);

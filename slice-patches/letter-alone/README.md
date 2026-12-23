@@ -1,5 +1,18 @@
 # LETTER-ALONE-FINISHES (fix B)
 
+> **BOTH FILES CUT AGAIN, 23 December, 20:24 UTC, on main `5083a3cd6aac`, for two flaws in our own words** (the lead's yes, 20:13; audit two advised it). No mark, no rule and no file outside the pair changes. With audit two; not yet read.
+>
+> | | sha256 | Tree on main | Tree on the thirteen |
+> |---|---|---|---|
+> | `LETTER-ALONE-FINISHES` | `3f9f5fec53fa73c881c9b360ba3ee10ce85f296733815813c53320548aac0324` | `0fbe40c8f288` | `703880e7ec49` |
+> | `SOLVED-BOARD-WORDS-AFTER-LETTER-ALONE` | `66224dc54f1ac9550c94cb37d0dee9ead3267abbda802ed6534e053023715bf9` | `0fa3b5da3fcc` | `f8a5b226997a` |
+>
+> 1. **The side is written as the board draws it:** "the left side is −2w + 3w", not "−(2w) + (3w)". It starts from the board's own `presentationNode`; a fraction bar, which groups by itself on the board, gets brackets on one line: (−3w + 5w)/2.
+> 2. **A closed question is not told its letter is "not alone yet".** Work finished before the rule, standing at 3w − 2w = −25 and opened again, shows the line it shows today.
+>
+> Each has a test, and each test goes red with its mend taken out; the second draws the real board. Ledger exit 0 at each step. 467 tests around the pair, 0 fail. **Still to run on these files:** the click-through below, CI's tool-test job and first load (at the end of the queue), the browser list. What follows is about the cuts before.
+
+
 > **On main `7ce89961f5ce` (#951, step credit is for progress; 23 December, 19:25 UTC): the words patch is cut again.** `SOLVED-BOARD-WORDS-AFTER-LETTER-ALONE` is now sha256 `997881f8c412867524fb6c5b35095fb66d7a0238575fadd8ba825cad604f4f37` (it replaces `8ca1e400c053`). Main created the ledger record this patch also created; its rows and ours are joined. No other line of ours changed. `LETTER-ALONE-FINISHES` is the same file, `cebaa97c8c26`. Trees: on main `8ad221f1845a`, on the thirteen `248e14227899`; ledger exit 0. The table below is for the older main.
 >
 > **Audit two CONFIRMED both files, TAKE, 23 December 20:05 UTC**, once the owner says yes to the wider rule and CI's browser jobs are in. About 6,000 random equations gave 217 boards the rule holds open; the last Simplify earns credit on all 217. The files also apply on main `5083a3cd6aac`: tree `427f3f89461f`.
@@ -14,7 +27,7 @@
 >
 > Both credits were stored by the made-up server, which runs the real marking code.
 >
-> **A small flaw in our words, seen here:** the message writes the side as "−(2w) + (3w)", the board as "−2w + 3w". The brackets come from how a placed move is stored. Not mended; it is in `finalFormIssueMessage`, and belongs with the other words flaw (a finished question opened again).
+> **A small flaw in our words, seen here:** the message writes the side as "−(2w) + (3w)", the board as "−2w + 3w". The brackets come from how a placed move is stored. Mended in the cut of 20:24, above, with the other words flaw (a finished question opened again).
 >
 > **Does #951 meet the rule here?** It pays a step for progress; we decide when a board is finished. They meet at the last Simplify our rule asks for, and **that step earns credit**: `3w − 2w` to `w`, `(−3w + 5w)/2` to `w`, `(1)(w)` to `w`, and in a formula `(1)(h)` to `h`. Read from main's own `stepProgress` with our `isSolvedEquation` (`step-credit-probe.mjs`, run from a checkout with both). Tests, main's six changed files with ours: 204 pass, 0 fail.
 

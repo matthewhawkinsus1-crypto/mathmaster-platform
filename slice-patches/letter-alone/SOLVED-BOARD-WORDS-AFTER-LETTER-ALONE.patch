@@ -1,4 +1,4 @@
-From b370248dada7f674c5e68beff136c265601cafe9 Mon Sep 17 00:00:00 2001
+From c52fc43cfde871bf77b6af8791e3ac66d7eb1cd0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 02:09:13 +0000
 Subject: [PATCH] Step Algebra's words over a finished board: what the other
@@ -6,13 +6,13 @@ Subject: [PATCH] Step Algebra's words over a finished board: what the other
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
 ---
- .../switch-ledger/notes/solved-board-words.md |   7 +
- .../src/StepByStepAlgebraCore.jsx.json        |   3 +
+ .../switch-ledger/notes/solved-board-words.md |   9 +
+ .../src/StepByStepAlgebraCore.jsx.json        |   4 +
  .../platform/algebra/solvedBoardWords.js.json |   3 +
- src/StepByStepAlgebraCore.jsx                 |   5 +-
+ src/StepByStepAlgebraCore.jsx                 |   9 +-
  src/platform/algebra/solvedBoardWords.js      |  36 +++
- tests/platform/solvedBoardWords.test.mjs      | 218 ++++++++++++++++++
- 6 files changed, 270 insertions(+), 2 deletions(-)
+ tests/platform/solvedBoardWords.test.mjs      | 243 ++++++++++++++++++
+ 6 files changed, 301 insertions(+), 3 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/solved-board-words.md
  create mode 100644 docs/plans/switch-ledger/src/platform/algebra/solvedBoardWords.js.json
  create mode 100644 src/platform/algebra/solvedBoardWords.js
@@ -20,10 +20,10 @@ Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
 
 diff --git a/docs/plans/switch-ledger/notes/solved-board-words.md b/docs/plans/switch-ledger/notes/solved-board-words.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..25bf06487c1104e9582b7b4502cbbb5d3aeda5f0
+index 0000000000000000000000000000000000000000..17c1ff52663b0b57c7bdcb12dd06453545f34fa8
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/solved-board-words.md
-@@ -0,0 +1,7 @@
+@@ -0,0 +1,9 @@
 +# Step Algebra's words over a finished board (lane `claude/lane-solver-anywhere-design`)
 +
 +Polish walk row 354, on top of the letter-alone rule (`letter-alone-finishes.md`). **Words only, box (a): live for every student on merge, behind no switch.**
@@ -31,12 +31,15 @@ index 0000000000000000000000000000000000000000..25bf06487c1104e9582b7b4502cbbb5d
 +The sentence for a finished board now says what the other side still holds: w = −9 − 16 can still be simplified, and w = −25 cannot. 2x + 3y = 6, whose target is a form, is no longer called "isolated". A board that stops short of the letter alone has the engine's own words (`finalFormIssueMessage`).
 +
 +`src/StepByStepAlgebraCore.jsx` changes in three places: one import, and the sentence after a balanced move with verdicts withheld, and with verdicts shown. The tests ask each marker for itself: a lesson's, and a race's own.
++
++**A closed question is not told that its letter is "not alone yet".** Work finished before the rule may stand at 3w − 2w = −25; opened again, its board says what it says today (`disabled`, `StepByStepAlgebraCore.jsx`). Held by a test that draws the real board.
 diff --git a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
-index 27cfc0b9b822641f9c298f7f085ddc54b1bbdf04..e42199c37bd4c245607c6eefac4a487e4ab1ccd6 100644
+index 27cfc0b9b822641f9c298f7f085ddc54b1bbdf04..52ea3b005fa402527fc28497a8b0a74e4e8d601f 100644
 --- a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
 +++ b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
-@@ -1,7 +1,10 @@
+@@ -1,7 +1,11 @@
  [
++{"key":"15f896251c803a06","at":"+2364,3","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs (these lines: a closed question is not told its letter is not alone yet)"},
  {"key":"2172b456099a01e7","at":"+1152,0","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
  {"key":"701356b92c3269ce","at":"+1349,8","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
 +{"key":"70ad5e9e36de34eb","at":"+1264","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs"},
@@ -56,7 +59,7 @@ index 0000000000000000000000000000000000000000..45a66e959cf64d09f9b43bb4d5a393f6
 +{"key":"216124ef9eb4efa3","at":"+1,36 (added)","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs"}
 +]
 diff --git a/src/StepByStepAlgebraCore.jsx b/src/StepByStepAlgebraCore.jsx
-index 127205622d30a6ab412ca3eecd1771bde95d28f1..67f9dc12cc36d4e307f9e556134d5d22fe328af9 100644
+index 127205622d30a6ab412ca3eecd1771bde95d28f1..7552eaa452004cc2041e90748364f1d55706f288 100644
 --- a/src/StepByStepAlgebraCore.jsx
 +++ b/src/StepByStepAlgebraCore.jsx
 @@ -42,6 +42,7 @@ import { clientParserSteps, takeStepsWhenIdle, wholeIdlePeriod } from './platfor
@@ -85,6 +88,17 @@ index 127205622d30a6ab412ca3eecd1771bde95d28f1..67f9dc12cc36d4e307f9e556134d5d22
            : nextFinalFormIssue
              ? finalFormIssueMessage(nextFinalFormIssue)
              : resolution === 'keep'
+@@ -2360,7 +2361,9 @@ export default function StepByStepAlgebra({
+   }, [publishHints, strategicHint]);
+   // An isolated variable whose side is not yet the final form this step
+   // requires (finalFormIssue): what the board says in place of the idle rail.
+-  const finalFormProblem = useMemo(() => (equation?.left && equation?.right ? finalFormIssue(equation) : null), [equation]);
++  const formIssue = useMemo(() => (equation?.left && equation?.right ? finalFormIssue(equation) : null), [equation]);
++  // Never "not alone yet" over a closed question: work finished before that rule was finished, and none can be done now.
++  const finalFormProblem = disabled && formIssue?.kind === 'notAlone' ? null : formIssue;
+   // Placed after the last hook, so hook order stays identical whether or not
+   // the blueprint parsed, and before anything below reads the equation. A
+   // student can't repair the JSON, so this states what happened and points at
 diff --git a/src/platform/algebra/solvedBoardWords.js b/src/platform/algebra/solvedBoardWords.js
 new file mode 100644
 index 0000000000000000000000000000000000000000..017ce1d7890c9056498bec413f72dd2e4e240b12
@@ -129,22 +143,26 @@ index 0000000000000000000000000000000000000000..017ce1d7890c9056498bec413f72dd2e
 +};
 diff --git a/tests/platform/solvedBoardWords.test.mjs b/tests/platform/solvedBoardWords.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..5c1a4f4613b2d9106ac2052bc1c884eadabea0e1
+index 0000000000000000000000000000000000000000..e108536deb16a28c6e24f55a7213f3869b058d6b
 --- /dev/null
 +++ b/tests/platform/solvedBoardWords.test.mjs
-@@ -0,0 +1,218 @@
+@@ -0,0 +1,243 @@
 +// STEP ALGEBRA SAYS "ISOLATED" ONLY WHERE THE LETTER STANDS ALONE.
 +//
 +// The owner's rule (Q254, 23 December 2026): an equation with like terms not combined is not solved. Held here:
 +//   - over every built-in lesson question that opens this board, and every kind of Solver Race equation, kept as written:
 +//     a finished board has the letter alone and the words match it;
 +//   - the 20 questions whose board stops short are named: it is not finished, not marked right, and told what is left;
-+//   - verdicts withheld, the words never say "solved".
++//   - verdicts withheld, the words never say "solved";
++//   - a closed question, finished before the rule, is not told that its letter is "not alone yet".
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { readFileSync, readdirSync, statSync } from 'node:fs';
 +import path from 'node:path';
 +import { fileURLToPath } from 'node:url';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
 +import { solvedBoardWords } from '../../src/platform/algebra/solvedBoardWords.js';
 +import { finalFormIssue, finalFormIssueMessage, getLinearForm, isSolvedEquation, parseEquationInput, splitAdditiveTerms } from '../../src/algebraAstEngine.js';
 +import { makePendingMove } from '../../src/algebraDraftState.js';
@@ -350,6 +368,27 @@ index 0000000000000000000000000000000000000000..5c1a4f4613b2d9106ac2052bc1c884ea
 +  walk('src');
 +  walk('functions');
 +  assert.deepEqual(importers, ['src/StepByStepAlgebraCore.jsx'], 'nothing that grades reads it');
++});
++
++test('a closed question whose saved board stops at 3w − 2w is told nothing new; an open one is told what is left', async () => {
++  const server = await createServer({ root: ROOT, server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  try {
++    const { default: Board } = await server.ssrLoadModule('/src/StepByStepAlgebraCore.jsx');
++    const question = { type: 'stepAlgebra', prompt: 'Solve for w.', equation: '3w + 9 = 2w - 16', solveFor: 'w' };
++    const draw = (left, disabled) => renderToStaticMarkup(React.createElement(Board, {
++      question, onStateChange() {}, showPrompt: false, disabled,
++      questionRecord: { status: disabled ? 'correct' : 'attempted', algebraState: { equation: { ...parseEquationInput(question), left, right: '-25' } } },
++    }));
++    const open = draw('-(2 w) + (3 w)', false);
++    assert.match(open, /data-final-form-issue="notAlone"[^>]*>w is not alone yet: the left side is −2w \+ 3w\. Use Simplify to finish that side\.</);
++    const closed = draw('-(2 w) + (3 w)', true);
++    assert.doesNotMatch(closed, /not alone yet|data-final-form-issue/);
++    // What a closed board says in that place is what it says for any finished one: main's own line.
++    const idle = (html) => html.match(/<div class="algebra-operation-idle-hint[^>]*>[^<]*/g);
++    assert.deepEqual(idle(closed), idle(draw('w', true)));
++  } finally {
++    await server.close();
++  }
 +});
 -- 
 2.43.0
