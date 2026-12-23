@@ -1,6 +1,6 @@
 # Polish fixes
 
-- **State (2026-12-23, 07:30 UTC):** the owner said yes to polish groups 1 to 5 and 7 to 9. The landing set for them, `slice-patches/landing/`, is **not to be landed as it is**: it is cut again after pull requests #901, #925, #926, #928 and finding 57, and one patch in file 04 fails the large-text walk. Audit eight takes batches three and four, second cuts included. Batches five to nine, twenty-three patches, wait for their full runs and audits.
+- **State (2026-12-23, 07:30 UTC):** the owner said yes to polish groups 1 to 5 and 7 to 9. The landing set for them, `slice-patches/landing/`, is **not to be landed as it is**: it is cut again after pull requests #901, #925, #926, #928 and finding 57, and one patch in file 04 fails the large-text walk. Audit eight takes batches three and four, second cuts included. Batches five to nine, twenty-three patches, are audited but for one second cut; seven to nine wait for their full run.
 - **Where:** `slice-patches/README.md` has each patch, its picture, its numbers and its checks.
 - **Before a batch goes to the lead:** the full test run, and the shared walks (forced colors, accessibility, large text) on everything together.
 - **Next:** rows no other lane holds, checked first against `docs/handoffs/lanes/polish-from-lanes-lead.md` on `claude/lanes-lead`.
@@ -54,30 +54,30 @@
 | List 1, 14 | "6x + 0 = 1x + 15" | Not built: the content fixes lane fixed it in the questions. 19 leftovers sent to them |
 | List 1, 10 | INTEGRITY-BOX-AFTER-WORK | With audit eight. The owner said yes to the move (Q240) |
 | 398 | UPGRADE-SAYS-IT-ONCE, UPGRADE-NAMES-THE-QUESTION | Batches five and six: full run going |
-| 399 | NOTICES-ABOVE-THE-BUTTONS | Batch five: full run clean; walks going |
-| 115 | PUBLISHED-COMES-FIRST | Batch five: full run clean; walks going |
-| 338 | MATRIX-TOO-FEW | Batch five: full run clean; walks going |
-| 57 | HOME-BEFORE-FIRST-CLASS | Batch five: full run clean; walks going. The words of the "Administration" steps are another lane's |
-| 389 | TOOLS-LIST-STAYS-PUT | Batch five: full run clean; walks going |
-| 404 | DEMO-PATH-NAMED | Batch six: full run clean; walks going |
-| 380 | ACCOUNTS-TAB-NAMED | Batch six, the tab's name only: full run clean; walks going |
-| 241 | NO-DATABASE-TEXT | Batch six: full run clean; walks going |
+| 399 | NOTICES-ABOVE-THE-BUTTONS | Batch five: audited, TAKE; waits for the owner |
+| 115 | PUBLISHED-COMES-FIRST | Batch five: audited, TAKE; waits for the owner |
+| 338 | MATRIX-TOO-FEW | Batch five: audited, TAKE; waits for the owner |
+| 57 | HOME-BEFORE-FIRST-CLASS | Batch five: audited, TAKE; waits for the owner. The words of the "Administration" steps are another lane's |
+| 389 | TOOLS-LIST-STAYS-PUT | Batch five: audited, TAKE; waits for the owner |
+| 404 | DEMO-PATH-NAMED | Batch six: audited, TAKE; waits for the owner |
+| 380 | ACCOUNTS-TAB-NAMED | Batch six, the tab's name only: audited, TAKE; waits for the owner |
+| 241 | NO-DATABASE-TEXT | Batch six: audited, TAKE; waits for the owner |
 | 55, 246 | | Dropped: the student screens lane has them |
-| 420 | RECOVERY-SAYS-THE-CAP | Batch seven: full run going |
-| N62 | TEAMS-TAB-WITHOUT-CLASSES | Batch seven: full run going |
-| 419 | CLOSED-RECOVERY-NOT-READY | Batch seven: full run going |
+| 420 | RECOVERY-SAYS-THE-CAP | Batch seven: audited, TAKE; full run going |
+| N62 | TEAMS-TAB-WITHOUT-CLASSES | Batch seven: audited, TAKE; full run going |
+| 419 | CLOSED-RECOVERY-NOT-READY | Batch seven, second cut: back with audit eight |
 | N65 | | Dropped: the grades 6 to 8 tools lane has a fuller fix |
 | 416 | | Not worth a patch: it would save about 30 pixels, and the new student view replaces that header |
-| 436 | WEEKLY-COUNT-AS-SET | Batch eight: full run going |
-| 406 | LEFT-THE-LESSON | Batch eight: full run going |
-| 449 | ADMIN-ANSWER-IN-SIGHT | Batch eight: full run going |
-| 164 | ONE-COLOUR-MENU | Batch eight: full run going |
-| 414 | LABEL-BESIDE-ITS-BOX | Batch nine: full run going |
-| 441 | NEEDS-REVIEW-AGREES | Batch nine: full run going |
-| 444 | PATH-GREETS-BY-NAME | Batch nine: full run going |
-| 447, N5 | CLASS-PAGE-FOLLOWS-THE-BAR | Batch nine: full run going |
-| N59 | NO-SEARCH-NO-MATCH | Batch nine: full run going |
-| N75 | FIND-WITH-AND | Batch nine: full run going |
+| 436 | WEEKLY-COUNT-AS-SET | Batch eight: audited, TAKE; full run going |
+| 406 | LEFT-THE-LESSON | Batch eight: audited, TAKE; full run going |
+| 449 | ADMIN-ANSWER-IN-SIGHT | Batch eight: audited, TAKE; full run going |
+| 164 | ONE-COLOUR-MENU | Batch eight: audited, TAKE; full run going |
+| 414 | LABEL-BESIDE-ITS-BOX | Batch nine: audited, TAKE; full run going |
+| 441 | NEEDS-REVIEW-AGREES | Batch nine: audited, TAKE; full run going |
+| 444 | PATH-GREETS-BY-NAME | Batch nine: audited, TAKE; full run going |
+| 447, N5 | CLASS-PAGE-FOLLOWS-THE-BAR | Batch nine: audited, TAKE; full run going |
+| N59 | NO-SEARCH-NO-MATCH | Batch nine: audited, TAKE; full run going |
+| N75 | FIND-WITH-AND | Batch nine: audited, TAKE; full run going |
 | 442 | | Left: one of the landing patches and another lane change that file |
 | 157 | | Left: five lanes have patches on that file |
 | 415 | | Waits for the lead: three tests hold the card that would go |
@@ -86,6 +86,16 @@
 ### Landing order in the gradebook
 
 `GRADEBOOK-TABLE` was cut on main `32a5b9bb4`, `INTEGRITY-BOX-AFTER-WORK` on `870b3d781`. In `src/app/teacher/gradebookTabView.jsx` the order is pull request #928, then Recovery cuts 2 to 4, then these two, which this lane cuts again on whatever main holds then.
+
+### Owed at the next cuts
+
+From the audits of batches five to nine:
+
+- After #901, #925, #926 and #928: `PUBLISHED-COMES-FIRST`, `HOME-BEFORE-FIRST-CLASS` and `LEFT-THE-LESSON` need new cuts.
+- `LEFT-THE-LESSON`: the note says "answered nothing". The count holds only finished questions, so a student who tried and left without finishing one still reads "Not started". Correct the note.
+- `RECOVERY-SAYS-THE-CAP`: where a reduced workload leaves the original without a score, it would write "(original null%)".
+- `FIND-WITH-AND`: add a test with a mark inside a word, such as "warm-up".
+- The patches of one batch meet at the same line of the workflow file and its test. If they land together, cut the join.
 
 ## For the lead to decide or pass on
 

@@ -1,22 +1,21 @@
-From d53c2b3d9971ba71083446af6098d1ea81be7214 Mon Sep 17 00:00:00 2001
+From 957507851d67fd471d9a6cdb654dcf8a2d8dcd9c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 06:10:16 +0000
+Date: Wed, 23 Dec 2026 07:36:42 +0000
 Subject: [PATCH 1/2] A closed lesson's Recovery is not "Ready"
 
 Assignment details offered one on a lesson that closed days ago.
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
 ---
- .../workflows/student-teacher-journeys.yml    |  5 +
- .../notes/closed-recovery-not-ready.md        | 11 +++
- src/components/teacher/AssignmentHub.jsx      | 12 ++-
- .../teacher/RecoveryReadinessPanel.jsx        | 11 ++-
- .../recovery/recoveryReadinessCopy.js         |  9 ++
- .../recovery/teacherRecoveryRoster.js         |  3 +-
- .../closedRecoveryNotReadyJourneys.mjs        | 96 +++++++++++++++++++
- .../platform/closedRecoveryNotReady.test.mjs  | 30 ++++++
- .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
- 9 files changed, 171 insertions(+), 8 deletions(-)
+ .../workflows/student-teacher-journeys.yml    |   5 +
+ .../notes/closed-recovery-not-ready.md        |  11 ++
+ src/components/teacher/AssignmentHub.jsx      |  12 +-
+ .../teacher/RecoveryReadinessPanel.jsx        |  11 +-
+ .../recovery/recoveryReadinessCopy.js         |   9 ++
+ .../closedRecoveryNotReadyJourneys.mjs        | 107 ++++++++++++++++++
+ .../platform/closedRecoveryNotReady.test.mjs  |  31 +++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |   2 +
+ 8 files changed, 181 insertions(+), 7 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/closed-recovery-not-ready.md
  create mode 100644 tests/browser/teacherWorkflow/closedRecoveryNotReadyJourneys.mjs
  create mode 100644 tests/platform/closedRecoveryNotReady.test.mjs
@@ -39,7 +38,7 @@ index 791125b16aa0b1c8ec47cd59677f9e9100bdde23..5b0c485263ad296ac7b9ce0ac41bf19c
        # says what it can still earn and until when ("Reopened: earn up to 50
 diff --git a/docs/plans/switch-ledger/notes/closed-recovery-not-ready.md b/docs/plans/switch-ledger/notes/closed-recovery-not-ready.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..e08e3182858e7a4878a5d492626c981612677d77
+index 0000000000000000000000000000000000000000..b32d711a3681073cb5d2eb061fa8181f45e2735d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/closed-recovery-not-ready.md
 @@ -0,0 +1,11 @@
@@ -49,7 +48,7 @@ index 0000000000000000000000000000000000000000..e08e3182858e7a4878a5d492626c9816
 +
 +**What was wrong:** on a lesson that closed days ago, Assignment details said in green "Ready: a student who needs it can recover the Warm-Up and the DOL", above a count of the students for whom it was closed.
 +
-+**What changes, for a teacher:** past the lesson's final date, the box says "Closed" and "The final submission date passed; the original stands." Both are already on this screen, beside each student.
++**What changes, for a teacher:** past the lesson's final date, the box says "Closed" and "The final submission date has passed, so Recovery is closed." The product already says both, to students. Beside a student who did not recover, the list still says "The final submission date passed; the original stands."
 +
 +**What does not:** an open lesson, Pre-Flight, a section that was never ready, and who can take a Recovery. If the class list shows a student who still can, one given more time, the box reads "Ready" as before.
 +
@@ -147,7 +146,7 @@ index 4c8280934dbe26b72b062f16cb410e4be0f5335d..3182d3595cb1a76d58004306f319273f
          </div>
        )}
 diff --git a/src/platform/recovery/recoveryReadinessCopy.js b/src/platform/recovery/recoveryReadinessCopy.js
-index 3897b0c16ec60c2ee2e63708c305c94564f2fe8f..be6456fcf2a97884356fe12805c871cc3aace0de 100644
+index 3897b0c16ec60c2ee2e63708c305c94564f2fe8f..9e4d81c0e5669e59ccdbe1428462c1cf51184533 100644
 --- a/src/platform/recovery/recoveryReadinessCopy.js
 +++ b/src/platform/recovery/recoveryReadinessCopy.js
 @@ -13,8 +13,16 @@ const STATUS = Object.freeze({
@@ -157,8 +156,8 @@ index 3897b0c16ec60c2ee2e63708c305c94564f2fe8f..be6456fcf2a97884356fe12805c871cc
 +  closed: { text: 'Closed', tone: null },
  });
  
-+/** What a lesson past its final submission date says: here, and beside each student (teacherRecoveryRoster.js). */
-+export const RECOVERY_CLOSED = 'The final submission date passed; the original stands.';
++/** What a lesson past its final submission date says. Not "the original stands": a student may have finished a Recovery in time. */
++export const RECOVERY_CLOSED = 'The final submission date has passed, so Recovery is closed.';
 +
 +/** The sections as they stand once the lesson has closed: a prepared Recovery is not one a student can still take. */
 +export const closedRecoverySections = (sections = {}) => Object.fromEntries(Object.entries(sections)
@@ -175,33 +174,12 @@ index 3897b0c16ec60c2ee2e63708c305c94564f2fe8f..be6456fcf2a97884356fe12805c871cc
    if (present.length && present.every((section) => sections[section].status === 'ready')) {
      return 'Ready: a student who needs it can recover the Warm-Up and the DOL with fresh questions.';
    }
-diff --git a/src/platform/recovery/teacherRecoveryRoster.js b/src/platform/recovery/teacherRecoveryRoster.js
-index 93501fe35f91915bbe1ddad18a4a39f5a60526cb..5a0ac25c160589959ae444dfcc26fa592e7cb478 100644
---- a/src/platform/recovery/teacherRecoveryRoster.js
-+++ b/src/platform/recovery/teacherRecoveryRoster.js
-@@ -27,6 +27,7 @@
-  * exactly as on the student's panel.
-  */
- 
-+import { RECOVERY_CLOSED } from './recoveryReadinessCopy.js';
- import { projectTeacherOverridesForDisplay } from '../grading/canonicalGradeProjection.js';
- import { formatStudentLabel } from '../studentName.js';
- import { RECOVERY_STATE } from '../../../functions/shared/sectionRecoveryService.mjs';
-@@ -132,7 +133,7 @@ export const recoveryRosterReason = (reason, { mastery = null } = {}) => {
-     case 'original-not-closed':
-       return 'The original has not been given yet.';
-     case 'recovery-window-ended':
--      return 'The final submission date passed; the original stands.';
-+      return RECOVERY_CLOSED;
-     default:
-       return reason ? `Not available (${reason}).` : '';
-   }
 diff --git a/tests/browser/teacherWorkflow/closedRecoveryNotReadyJourneys.mjs b/tests/browser/teacherWorkflow/closedRecoveryNotReadyJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..d8f311aaf4f355fef44a39a265b6f58d58f8f7cf
+index 0000000000000000000000000000000000000000..4e72135a82b889236446c93bb80f24a4c25908d0
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/closedRecoveryNotReadyJourneys.mjs
-@@ -0,0 +1,96 @@
+@@ -0,0 +1,107 @@
 +// A CLOSED LESSON'S RECOVERY IS NOT READY.
 +//
 +//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
@@ -218,7 +196,7 @@ index 0000000000000000000000000000000000000000..d8f311aaf4f355fef44a39a265b6f58d
 +import { mkdirSync } from 'node:fs';
 +import path from 'node:path';
 +import { newSchoolContext } from './schoolClock.mjs';
-+import { RECOVERY_ASSIGNMENT_ID, RECOVERY_ASSIGNMENT_TITLE } from './recoveryFixture.js';
++import { RECOVERY_ASSIGNMENT_ID, RECOVERY_ASSIGNMENT_TITLE, RECOVERY_SHARED_ASSIGNMENT_ID, RECOVERY_SHARED_ASSIGNMENT_TITLE } from './recoveryFixture.js';
 +
 +const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
 +const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
@@ -247,13 +225,13 @@ index 0000000000000000000000000000000000000000..d8f311aaf4f355fef44a39a265b6f58d
 +  await page.goto(`${PAGE}?reset=1&recovery=p0&weeklyPath=ok`, { waitUntil: 'domcontentloaded', timeout: 180000 });
 +  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
 +};
-+const details = async (page) => {
++const details = async (page, title = RECOVERY_ASSIGNMENT_TITLE) => {
 +  await open(page, /Assignments/);
 +  await page.locator('#root').getByText(/^Current/).first().waitFor();
 +  const fold = page.locator('#root').getByText(/^Closed this marking period/).last();
-+  if (!(await page.locator('#root').getByText(RECOVERY_ASSIGNMENT_TITLE).count())) await fold.click();
-+  await page.locator('#root').getByText(RECOVERY_ASSIGNMENT_TITLE).first().waitFor();
-+  await page.locator('#root').getByText(RECOVERY_ASSIGNMENT_TITLE).first().click();
++  if (!(await page.locator('#root').getByText(title).count())) await fold.click();
++  await page.locator('#root').getByText(title).first().waitFor();
++  await page.locator('#root').getByText(title).first().click();
 +  const hub = page.locator('[data-assignment-hub]');
 +  await hub.waitFor();
 +  return hub;
@@ -268,7 +246,7 @@ index 0000000000000000000000000000000000000000..d8f311aaf4f355fef44a39a265b6f58d
 +  const openHub = await details(page);
 +  const open0 = (await openHub.locator('[data-assignment-hub-recovery]').innerText()).replace(/\s+/g, ' ');
 +  check(/DOL Recovery Ready/i.test(open0), `${label}: while the lesson is open it says "Ready"`, open0.slice(0, 260));
-+  // The same lesson, ten days on: every date it holds moved back.
++  // The same lessons, ten days on: every date they hold moved back.
 +  await page.evaluate(([key, id, by]) => {
 +    const rows = JSON.parse(localStorage.getItem(key));
 +    const back = (value) => {
@@ -277,8 +255,8 @@ index 0000000000000000000000000000000000000000..d8f311aaf4f355fef44a39a265b6f58d
 +      if (typeof value === 'string' && /^\d{4}-\d\d-\d\d(T.*Z)?$/.test(value)) return new Date(Date.parse(value) - by).toISOString().slice(0, value.length);
 +      return typeof value === 'number' && value > 1e12 ? value - by : value;
 +    };
-+    localStorage.setItem(key, JSON.stringify(rows.map(([where, data]) => (where === `assignments/${id}` ? [where, back(data)] : [where, data]))));
-+  }, [STORE, RECOVERY_ASSIGNMENT_ID, 10 * DAY]);
++    localStorage.setItem(key, JSON.stringify(rows.map(([where, data]) => (id.includes(where) ? [where, back(data)] : [where, data]))));
++  }, [STORE, [`assignments/${RECOVERY_ASSIGNMENT_ID}`, `assignments/${RECOVERY_SHARED_ASSIGNMENT_ID}`], 10 * DAY]);
 +  await page.goto(`${PAGE}?recovery=p0&weeklyPath=ok`, { waitUntil: 'domcontentloaded' });
 +  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
 +  const hub = await details(page);
@@ -286,13 +264,24 @@ index 0000000000000000000000000000000000000000..d8f311aaf4f355fef44a39a265b6f58d
 +  const said = async () => (await box.innerText()).replace(/\s+/g, ' ');
 +  const before = await said();
 +  check(!/\bready\b/i.test(before), `${label}: a closed lesson does not say "Ready"`, before.slice(0, 260));
-+  check(before.includes('The final submission date passed; the original stands.') && /DOL Recovery Closed/.test(before), `${label}: it says it is closed`, before.slice(0, 260));
++  check(before.includes('The final submission date has passed, so Recovery is closed.') && /DOL Recovery Closed/.test(before), `${label}: it says it is closed`, before.slice(0, 260));
 +  await box.scrollIntoViewIfNeeded();
 +  await shot(page, `closed-${label}`);
 +  await hub.getByRole('button', { name: /^Show who can recover/ }).click();
 +  await hub.locator('.tw-stat').first().waitFor();
 +  const after = await said();
 +  check(!/\bready\b/i.test(after), `${label}: nor beside the students`, after.slice(0, 260));
++  // A lesson where a student finished a Recovery in time: for the class, "the original stands" would be untrue.
++  await page.goto(`${PAGE}?recovery=p0&weeklyPath=ok`, { waitUntil: 'domcontentloaded' });
++  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++  const shared = await details(page, RECOVERY_SHARED_ASSIGNMENT_TITLE);
++  const top = async () => (await shared.locator('[data-recovery-verdict]').innerText()).trim();
++  check(await top() === 'The final submission date has passed, so Recovery is closed.', `${label}: with a finished Recovery, the class is told only that Recovery is closed`, await top());
++  await shared.getByRole('button', { name: /^Show who can recover/ }).click();
++  await shared.locator('.tw-stat').filter({ hasText: 'Completed' }).last().click();
++  const finished = (await shared.locator('[data-assignment-hub-recovery]').innerText()).replace(/\s+/g, ' ');
++  check(/Finished\./.test(finished) && !/original stands/.test(finished), `${label}: the finished student is not under "the original stands"`, finished.slice(0, 200));
++  await shot(page, `closed-shared-${label}`);
 +  await context.close();
 +}
 +await browser.close();
@@ -300,10 +289,10 @@ index 0000000000000000000000000000000000000000..d8f311aaf4f355fef44a39a265b6f58d
 +console.log('\nA closed lesson does not offer a Recovery.');
 diff --git a/tests/platform/closedRecoveryNotReady.test.mjs b/tests/platform/closedRecoveryNotReady.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..2d87c8d48e55436584a162049667a9ce4b23d919
+index 0000000000000000000000000000000000000000..dab043993e445ccb9fba13bea077c68c007ebf14
 --- /dev/null
 +++ b/tests/platform/closedRecoveryNotReady.test.mjs
-@@ -0,0 +1,30 @@
+@@ -0,0 +1,31 @@
 +/*
 + * Past a lesson's final submission date a prepared Recovery reads "Closed",
 + * never "Ready" (recoveryReadinessCopy.js, AssignmentHub.jsx).
@@ -323,9 +312,10 @@ index 0000000000000000000000000000000000000000..2d87c8d48e55436584a162049667a9ce
 +  assert.equal(sections.dol.status, 'ready');
 +});
 +
-+test('the verdict and the student list say the same thing', () => {
++test('the class is told Recovery is closed; only a student whose original stands is told that', () => {
 +  assert.equal(recoveryVerdict(closedRecoverySections({ dol: { status: 'ready' } }), true), RECOVERY_CLOSED);
-+  assert.equal(recoveryRosterReason('recovery-window-ended'), RECOVERY_CLOSED);
++  assert.doesNotMatch(RECOVERY_CLOSED, /original/);
++  assert.match(recoveryRosterReason('recovery-window-ended'), /the original stands/);
 +  assert.match(recoveryVerdict({ dol: { status: 'ready' } }, true), /^Ready: /);
 +});
 +
@@ -351,75 +341,63 @@ index d7a4a871eed9985f8c60028db78f950409fc81ee..51b5d4b34e6313b83aaac3f4519b43b4
 2.43.0
 
 
-From 737fec2d053b3964cd91e094626265c8a2ae8d80 Mon Sep 17 00:00:00 2001
+From c3ccd20b953ce8d277cce5829f489cc1147871ec Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 06:10:17 +0000
-Subject: [PATCH 2/2] Ledger: A closed lesson's Recovery is not "Ready", box a
+Date: Wed, 23 Dec 2026 07:36:43 +0000
+Subject: [PATCH 2/2] Ledger: A closed lesson's Recovery reads "Closed", box a
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
 ---
  .../src/components/teacher/AssignmentHub.jsx.json         | 6 +++++-
  .../components/teacher/RecoveryReadinessPanel.jsx.json    | 8 ++++++++
  .../src/platform/recovery/recoveryReadinessCopy.js.json   | 5 +++++
- .../src/platform/recovery/teacherRecoveryRoster.js.json   | 4 ++++
- 4 files changed, 22 insertions(+), 1 deletion(-)
+ 3 files changed, 18 insertions(+), 1 deletion(-)
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/RecoveryReadinessPanel.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/recovery/recoveryReadinessCopy.js.json
- create mode 100644 docs/plans/switch-ledger/src/platform/recovery/teacherRecoveryRoster.js.json
 
 diff --git a/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
-index c60cb9bed235d1d3a9f580e2f9a5a9748294eb25..9a80298c26e1715245760bd77adfe1457accd27d 100644
+index c60cb9bed235d1d3a9f580e2f9a5a9748294eb25..ceb02d8267ae361565fff689eff698c6a3c4d165 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
 @@ -3,9 +3,13 @@
  {"key":"2b2500eaf224ab9e","at":"+543","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
  {"key":"30c3fb7c7a94f349","at":"+8","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
  {"key":"324b53b0064b4fb5","at":"+261","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
-+{"key":"47b47de4631badfb","at":"+17","box":"a","what":"A closed lesson's Recovery is not \"Ready\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
-+{"key":"49189bdecf423728","at":"+184,6","box":"a","what":"A closed lesson's Recovery is not \"Ready\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
++{"key":"47b47de4631badfb","at":"+17","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
++{"key":"49189bdecf423728","at":"+184,6","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
  {"key":"51b3a3b1818e3a79","at":"+189,2","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
  {"key":"5e7e016e056e4632","at":"+590","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
-+{"key":"c58e49db41290efe","at":"+241","box":"a","what":"A closed lesson's Recovery is not \"Ready\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
++{"key":"c58e49db41290efe","at":"+241","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
  {"key":"d89335c2c2ce0e1b","at":"+131,2","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
  {"key":"f4e40b88fc97e7dd","at":"+333","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
 -{"key":"f5aa0c4c64d4ec52","at":"+201","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."}
 +{"key":"f5aa0c4c64d4ec52","at":"+201","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
-+{"key":"fd4489b9afebcb4c","at":"+239","box":"a","what":"A closed lesson's Recovery is not \"Ready\", for the owner's yes (notes/closed-recovery-not-ready.md)"}
++{"key":"fd4489b9afebcb4c","at":"+239","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/RecoveryReadinessPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/RecoveryReadinessPanel.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..28baa7571329f810b32eaab0aba67d9b748602a2
+index 0000000000000000000000000000000000000000..977b50f0fa34dd914bcee5c1f29d19f63eb24dac
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/RecoveryReadinessPanel.jsx.json
 @@ -0,0 +1,8 @@
 +[
-+{"key":"1d2e0c82680bc3a3","at":"+67","box":"a","what":"A closed lesson's Recovery is not \"Ready\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
-+{"key":"6acf773f29674eb3","at":"+45","box":"a","what":"A closed lesson's Recovery is not \"Ready\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
-+{"key":"7c47a7cff321ff23","at":"+15","box":"a","what":"A closed lesson's Recovery is not \"Ready\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
-+{"key":"dc75e7942898619c","at":"+32","box":"a","what":"A closed lesson's Recovery is not \"Ready\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
-+{"key":"f91e055e9d884a0c","at":"+59","box":"a","what":"A closed lesson's Recovery is not \"Ready\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
-+{"key":"f9d0c5e936a95ac4","at":"+52,2","box":"a","what":"A closed lesson's Recovery is not \"Ready\", for the owner's yes (notes/closed-recovery-not-ready.md)"}
++{"key":"1d2e0c82680bc3a3","at":"+67","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
++{"key":"6acf773f29674eb3","at":"+45","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
++{"key":"7c47a7cff321ff23","at":"+15","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
++{"key":"dc75e7942898619c","at":"+32","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
++{"key":"f91e055e9d884a0c","at":"+59","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
++{"key":"f9d0c5e936a95ac4","at":"+52,2","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/recovery/recoveryReadinessCopy.js.json b/docs/plans/switch-ledger/src/platform/recovery/recoveryReadinessCopy.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..d1166b235bc96aa059247af0b5a196e03dcea88b
+index 0000000000000000000000000000000000000000..e9b22aa574a5941364aa15587e022e8939842443
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/recovery/recoveryReadinessCopy.js.json
 @@ -0,0 +1,5 @@
 +[
-+{"key":"6eaf660780ba1cf8","at":"+16","box":"a","what":"A closed lesson's Recovery is not \"Ready\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
-+{"key":"ad590de1d21f81b5","at":"+71","box":"a","what":"A closed lesson's Recovery is not \"Ready\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
-+{"key":"ec38aa18d6b394dd","at":"+19,7","box":"a","what":"A closed lesson's Recovery is not \"Ready\", for the owner's yes (notes/closed-recovery-not-ready.md)"}
-+]
-diff --git a/docs/plans/switch-ledger/src/platform/recovery/teacherRecoveryRoster.js.json b/docs/plans/switch-ledger/src/platform/recovery/teacherRecoveryRoster.js.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..e4cd5c62517afec7e95efcf26f5e2a0b41d7db1a
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/platform/recovery/teacherRecoveryRoster.js.json
-@@ -0,0 +1,4 @@
-+[
-+{"key":"a1ee4864cc3044c1","at":"+30","box":"a","what":"A closed lesson's Recovery is not \"Ready\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
-+{"key":"e84e1f36c1235a8b","at":"+136","box":"a","what":"A closed lesson's Recovery is not \"Ready\", for the owner's yes (notes/closed-recovery-not-ready.md)"}
++{"key":"0ffa3f6efb8c2024","at":"+19,7","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
++{"key":"6eaf660780ba1cf8","at":"+16","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
++{"key":"ad590de1d21f81b5","at":"+71","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"}
 +]
 -- 
 2.43.0

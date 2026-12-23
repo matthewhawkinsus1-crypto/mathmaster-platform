@@ -33,7 +33,7 @@ Six patches on main `2e9ff54b9927`. No new words: two sentences are said less of
 
 **First load:** 0 bytes on sign-in, student home and teacher home, each patch and all six together.
 
-**Tested in the new teacher view:** `FIND-WITH-AND` by its browser check, and `CLASS-PAGE-FOLLOWS-THE-BAR` once by hand on a laptop. The others change a page both views draw, and were opened in today's view.
+**Tested in the new teacher view:** only `FIND-WITH-AND`. The others change a page both views draw, and were opened in today's view.
 
 **Not done:** row 444 also names "Your class is working on this now", and N75 the order of names and the centered headings on two pages. The Students page also says "No students match that search." when nothing was searched; without it that page would have no words at all, so it needs a sentence from the owner.
 
@@ -138,7 +138,7 @@ Sign-in does not change. Batch seven adds nothing to any of them.
 
 ## Batch seven
 
-Three patches on main `e9327740c`; they also apply on `2e9ff54b9927`.
+Three patches. The first two are on main `e9327740c` and also apply on `2e9ff54b9927`. `CLOSED-RECOVERY-NOT-READY` is a second cut, on `2e9ff54b9927`: for a class it now says "The final submission date has passed, so Recovery is closed." The first cut said "the original stands", untrue where a student had finished a Recovery in time.
 
 | Patch | Walk row | What a person sees change | Who sees it |
 | --- | --- | --- | --- |
@@ -146,13 +146,13 @@ Three patches on main `e9327740c`; they also apply on `2e9ff54b9927`.
 | `TEAMS-TAB-WITHOUT-CLASSES` | N62 | In TEAMS, a teacher with no class yet reads "You have no classes yet." Before, the page was empty under its title. | Teachers, new view, laptop and phone |
 | `CLOSED-RECOVERY-NOT-READY` | 419 | Past a lesson's final date, the Recovery box says "Closed", not a green "Ready". | Teachers, both views, laptop and phone |
 
-| Patch | sha256 | Tree it gives on `e9327740c` |
+| Patch | sha256 | Tree it gives on `e9327740c`, the third on `2e9ff54b9927` |
 | --- | --- | --- |
 | `RECOVERY-SAYS-THE-CAP` | `2388f236dbd7dbec50abbe8aa0815188c5783d5d19fd5a232888385cd8cd7243` | `ce9423fb8a350e9d8acea043aca255ea5735b01e` |
 | `TEAMS-TAB-WITHOUT-CLASSES` | `4647690e33571f226b542b34217c7f7be15ddd7f2bf26012ca612d9ed4eaf6ea` | `37066a93d6c48fb15b2c61eb3a3c116110c64bba` |
-| `CLOSED-RECOVERY-NOT-READY` | `3c2cfda8d2c90cb2859cb976ddb719a48f8ffe4227f87a2f8072c2884b57c9eb` | `7c90effeb03fa43eb434199f4adf5817fa53ca4b` |
+| `CLOSED-RECOVERY-NOT-READY` | `04d653f0c27a4f13872fec8ae02c92a5d79c2b118dfffd86156cd46f9af8833d` | `8e6578b9dc1dceb0b23373176f43649260239ee7` |
 
-Checked together with batch eight; the numbers are there.
+Checked together with batches eight and nine; the numbers are there. That run holds the first cut of `CLOSED-RECOVERY-NOT-READY`. The second cut has passed its browser check, a planted fault and the 217 tests that read its files; its full run comes with batch ten.
 
 A fourth, `POINTS-NAME-THE-STUDENT`, was dropped: the grades 6 to 8 tools lane has a fuller fix, already audited.
 
@@ -250,7 +250,7 @@ Six patches on main `e9327740c`. Every word in them is already in the product.
 | Platform tests | 22,273 run, 22,271 passed, 0 failed, 2 skipped, on a tree that also holds batch seven and the landing set (`2311708b1f9e`) |
 | Lint, build, switch ledger | Clean; built; exit 0 |
 | Browser checks | Each patch's own passes there, and failed on the old code |
-| Shared walks | On an earlier cut of these six: forced colors, large text for teachers and the teacher screen sweep pass. The accessibility check is running |
+| Shared walks, with the landing set | Forced colors and the teacher screen sweep pass. The two large-text walks fail only on the skip link of landing file 04, which is not in these patches; audit nine ran teacher Home without it and it passes. The accessibility check is running |
 
 **First load, these six and batch six's four together:** 0 bytes as written on sign-in, student home and teacher home.
 
