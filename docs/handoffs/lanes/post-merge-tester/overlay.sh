@@ -14,7 +14,18 @@ fi
 git -C "$repo" diff --binary $base $from -- tests/browser/teacherWorkflow scripts/demo-school.mjs \
   scripts/lib/previewReviewMyWork.mjs scripts/lib/studentHomeOnDemand.mjs \
   scripts/lib/previewLiveChallenge.mjs scripts/lib/demoSchoolPreviewPage.mjs > "$co.overlay.patch"
-git -C "$co" apply --3way "$co.overlay.patch"
+git -C "$co" apply --3way "$co.overlay.patch" || {
+  # main and the preview each added a stand-in at the same place (since #944): keep both.
+  python3 - "$co/tests/browser/teacherWorkflow/fakeFunctions.js" <<'PY'
+import re, sys
+path = sys.argv[1]
+text, count = re.subn(r'^<<<<<<< ours\n(.*?)^=======\n(.*?)^>>>>>>> theirs\n', lambda m: m[1] + '  },\n' + m[2], open(path).read(), flags=re.S | re.M)
+open(path, 'w').write(text)
+sys.exit(0 if count == 1 else 1)
+PY
+  test -z "$(git -C "$co" diff --name-only --diff-filter=U | grep -v fakeFunctions.js)"
+  node --check "$co/tests/browser/teacherWorkflow/fakeFunctions.js"
+}
 # main's own switch config for the new view, not the preview's.
 git -C "$co" checkout -q HEAD -- tests/browser/teacherWorkflow/newStudentView.vite.config.mjs
 # Tabs share one school with &together=1 (the preview shares only with &states=1, which also changes the school).
