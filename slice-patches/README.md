@@ -22,7 +22,9 @@
 
 Server functions touched: none.
 
-**On the new `main`, `c9734b4b6bbe` (23 December, 11:20 UTC).** The same file applies with no change (`git apply --index`). Tree after: `1613f50d6601f4731640fc9805464096abe59c81`. The merges moved 137 files; none is among the patch's 35.
+**On `main` `5e709c6d28ac` (23 December, 11:45 UTC), the newest base.** The same file applies with no change. Tree after: `308b7cc4714c8ef195e363955efc1b2e0f9f1342`. Four files moved since `c9734b4b6bbe`, none of them the patch's. Run on this tree: `tests/tools` 2,031 pass, 0 fail; `tests/platform/switchLedger.test.mjs` 14 pass; the patch's own tests 35 pass; every plain check in the table below, each exit 0. The built site is `main`'s again: 784 files, byte for byte, compared the same way. **Not run on this tree:** the four platform shards (run on `c9734b4b6bbe`, below), the 63 browser jobs and the emulator suites. For the browser jobs, `main`'s CI run on this commit is 51319766208, not finished at 11:45, so that line is open.
+
+**On `main` `c9734b4b6bbe` (23 December, 11:20 UTC).** The same file applies with no change (`git apply --index`). Tree after: `1613f50d6601f4731640fc9805464096abe59c81`. The merges moved 137 files; none is among the patch's 35.
 
 | What ran, on exactly this tree | Result |
 | --- | --- |
