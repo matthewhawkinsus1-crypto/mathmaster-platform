@@ -2,6 +2,7 @@
 //   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &      (TEACHER_HARNESS_PORT for another port)
 //   ORIGIN=http://127.0.0.1:5188 node slice-patches/polish-top-twenty/checks/check.mjs [ROW,ROW]
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { guard } from './block.mjs';
 import { newSchoolContext } from '../../../tests/browser/teacherWorkflow/schoolClock.mjs';
@@ -88,14 +89,21 @@ const CHECKS = {
   },
   153: async (page) => {
     await app(page);
-    // Above the top of a page is the foot of the sheet before it: only a link beside the page stays off paper.
-    const beside = await page.locator('.mm-skip-link').evaluate((e) => e.getBoundingClientRect().right <= 0);
-    await page.locator('.mm-skip-link').focus();
-    // A key first, so that the browser draws the ring it draws for a keyboard.
+    const link = page.locator('.mm-skip-link');
+    // On paper: the page as the browser prints it.
+    const pdf = `${process.env.TMPDIR || '/tmp'}/polish-153-${process.pid}.pdf`;
+    await page.pdf({ path: pdf, printBackground: true });
+    const paper = execFileSync('pdftotext', ['-layout', pdf, '-'], { encoding: 'utf8' });
+    const sheets = paper.split('\f').length - 1; const printed = paper.split('Skip to main content').length - 1;
+    // On screen, as it was: not past either side (the large-text check), above the page, and top left for a keyboard, also far down a long page.
+    const rest = await link.evaluate((e) => { const b = e.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.bottom < 0; });
+    await page.setViewportSize({ width: 1366, height: 300 });
+    await page.evaluate(() => window.scrollTo(0, 400));
+    const from = await page.evaluate(() => scrollY);
     await page.keyboard.press('Tab');
-    await page.locator('.mm-skip-link').focus();
-    const [reached, ring] = await page.locator('.mm-skip-link').evaluate((e) => { const b = e.getBoundingClientRect(); const s = getComputedStyle(e); const out = s.outlineStyle === 'none' ? 0 : parseFloat(s.outlineWidth) + parseFloat(s.outlineOffset); return [document.activeElement === e && b.left >= 0 && b.top >= 0, Math.min(b.left - out, b.top - out)]; });
-    return [beside && reached && ring >= 0, `waits beside the page: ${beside}; in view when a keyboard reaches it: ${reached}; room round its ring: ${ring}px`];
+    await link.focus();
+    const at = await link.evaluate((e) => { const b = e.getBoundingClientRect(); return [document.activeElement === e, Math.round(b.left), Math.round(b.top), scrollY].join(' '); });
+    return [printed === 0 && sheets > 1 && /MathMaster|Home/.test(paper) && rest && from > 0 && at === `true 8 8 ${from}`, `printed ${printed} time(s) on ${sheets} sheets; out of sight above the page: ${rest}; with a keyboard (focused, left, top, page scrolled from ${from}): ${at}`];
   },
   17: async (page) => {
     await app(page, '&as=student');

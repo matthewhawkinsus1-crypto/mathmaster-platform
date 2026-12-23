@@ -2,6 +2,18 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-23: `no-skip-link-on-paper` RECUT: CI's own check was red with it
+
+**Take `4c8cc717`; `987266f0` is withdrawn.** The lead's new rule found it: `tests/browser/studentShellLargeText.mjs --check=text`, which CI runs on student and teacher screens, failed on nearly every screen with the patch. It moved the waiting link 600px off the left edge, and that check fails any words past either side. This lane had not run it, and neither the audit nor the full platform suite could show it.
+
+`slice-patches/polish-top-twenty/no-skip-link-on-paper.patch`, on main `2e9ff54b9927`. **Waits for the owner's yes.** sha256 `4c8cc7176ca5469f81dac0229cb95bc27e6e587f2ec37689927f4f329f4e371b`, tree after `f066a149235832d6c064f39c6db26a8ef6c0d1c8`. Server functions touched: none.
+
+- **What it does now:** the link is pinned to the screen only while a keyboard is on it. A pinned box is printed on every sheet; this one no longer is. The link waits and appears in the same places on screen as today.
+- **First load, by content: 0 bytes** (the withdrawn cut added 1, so there is no byte for the owner to accept).
+- **Ran:** browser check 153, now on the page as the browser prints it: main prints the words 2 times on 4 sheets, the patch 0; the keyboard link stands at 8, 8 as on main, also with the page scrolled. The large-text check on student Home, the secure exam and teacher Home and class: exit 0. Its test, red with the old rule back; ledger, lint, build and budget clean. **Not yet run on it:** the whole list of CI's checks (running now on the stack) and the full platform suite.
+- **Already inside another patch:** the polish-fixes lane's landing file `04-GROUP-4-action-center-contacts-exams-print.patch` carries the withdrawn cut (that lane's README says so). It needs this one in its place.
+- **Beside the others that touch `src/index.css`,** both orders: only the ledger record conflicts (keep both entries) with `05-A11Y-I-ANSWER-BOX`, `POLISH-33-PAGE-WIDTH`, `POLISH-COMBINED-SIX`; `07-A11Y-L-BOX-EDGES` and `11-A11Y-U-WARMUP-BANNER` do not apply to this main by themselves. The rest are not on this main.
+
 ## 2026-12-23: CI's browser checks on every waiting patch: RUNNING
 
 The lanes lead's rule of 07:46 UTC: a patch is not delivered until the browser checks CI runs on its files have run, on main alone and with the patch. **This lane had not done so**, but for the lab part of `workViewOpenerCover.mjs` and one accessibility scene for row 162. Until the table is here, none of this lane's patches counts as delivered under that rule.
@@ -10,6 +22,7 @@ The lanes lead's rule of 07:46 UTC: a patch is not delivered until the browser c
 - **Main's side:** cited, not run here: CI's run 51261092933 on exactly `2e9ff54b9927`, a success with no failed job. A check that is red on the stack will be run on main here too.
 - **The planner** (`scripts/ci-changed-areas.mjs`) would run ten of the fourteen workflows for these files, whole. The single-tool checks in them follow after the first list.
 - **How:** CI's own commands, by the shared rig's runner, inside the sealed network.
+- **First pass (stopped at its two-hour limit):** 26 passed, 3 red: two from the print patch above, and one screen, the secure exam's start, that could not open in three checks. That screen is the rig's doing: its port 5199 serves its own config, not the stubbed one CI starts. With CI's config beside the rig it opens and passes. Everything runs again on the tree with the recut, `02b03e62b5e6ef343d1302580588576e45fb9cb6`.
 - **Which:** every check that opens a screen these patches touch. Checks of single maths tools come second.
 
 ## 2026-12-23: AF-14, HELD; the 11-byte recut is TAKEN BACK
@@ -283,7 +296,7 @@ These hashes replace every earlier one. Base of each: `06dfdc16382a`, but for th
 | `tied-medal.patch` | 36 | `c691bf14dc09659d0f31a6a744a3cbc25d5d4283c960f22e4c7767e4ff3f7171` | `978812d273da9fbf9cc7bd0b4a666bfb4eb9b79e` |
 | `integrity-box-aligned.patch` | 320 | `19031e4bf3ac0795c67da2f67940f4d44e345b893c78d677d1d0ed8622243271` | `ddf42794a45be749d0043e081f4dce039cf4b2bf` |
 | `section-shares-add-up.patch` | 339 | `b64f3f00d9378b607304ffd361e243c3a8c4c06b3ca1e09d399167b44228182c` | `164e3122428b73373acec718888f9a7c56074573` |
-| `no-skip-link-on-paper.patch` | 153 | `987266f006db3c0878e3906897fed00858bdfeccc36b323afbe3234a093cd54d` | `1051a2c7d62d6cbc96fce005b121bc0cc3f9bb1b` |
+| `no-skip-link-on-paper.patch` | 153 | recut, see the top: `4c8cc7176ca5469f81dac0229cb95bc27e6e587f2ec37689927f4f329f4e371b` (was `987266f0`) | `f066a149235832d6c064f39c6db26a8ef6c0d1c8` |
 | `inspector-question.patch` | 333 (held draft) | `cb11db2e27951c609597d8bfdfb8b33f635002e635db99eb94e0182b4fe1c73b` | `1be871da223b8b4edfd0610f83d1299527f8d20f` |
 
 **Second set, delivered for audit** (`second-set/`). Words are in tables, today's beside the proposed, in each patch's note.
