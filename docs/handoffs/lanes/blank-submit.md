@@ -167,6 +167,10 @@ The two sentences a teacher can read:
 **What it costs:** a teacher who edits or republishes an older assignment that already holds such a question
 is stopped until it is changed. None of the repository's 57 lesson files has one.
 
+**For the owner (Q262):** a DOL or Quiz that is already published is left alone. Students keep working in it, it
+keeps counting, and its grades do not change. The check runs only when a teacher publishes, edits or republishes.
+It then names each question it stops, by number and section, and says why, in the words above.
+
 Full Assignment Audit's two commits do not go through Pre-Flight, so the server refuses there, in the same
 words (its own patch, on top).
 
