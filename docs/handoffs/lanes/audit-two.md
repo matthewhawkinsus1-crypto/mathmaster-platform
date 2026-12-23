@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| WHOLE-BANK-CHECKER, re-cut `26d70388881e…` | **TAKE WITH CHANGES** (two lines, tried); my two earlier changes are made |
 | WHOLE-BANK-CHECKER `1ec5a6f52ad0…` | **TAKE WITH CHANGES** (two, small) |
 | ASVAB-1, 2, 3, 5, 6 (`cd2942f8bb35…` to `8ff0a56f818b…`) and ASVAB-FIVE-OVER-CONTENT-FIXES `606283a70be3…` | **TAKE**, each, once the owner says yes |
 | Does CONTENT-FIXES-4-EXPLANATIONS `fe6c079eb7ba…` still make a right solution wrong? | **Yes.** The draft fix `bf038aec29b3…` cures it |
@@ -58,6 +59,54 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
 
+## WHOLE-BANK-CHECKER, the re-cut: TAKE WITH CHANGES (two lines)
+
+**Covers:** `claude/lane-whole-bank-checker` at `7cd2707a0277`, sha256 `26d70388881e59bd7a24e3e5d0d8b61d3d612d941d5691560d28b393cb8f5742`, on main `e9327740ce0d` with SECURE-TEST-FACTORED-FORM-ACCEPTED (`ddd534692132…`) and SECURE-TEST-FACTOR-BOX-KEY (`8a5b8b377173…`), base tree `cb73304e0ba8`. My tree is `acb3cb8b7b23`, the lane's. Ledger 0. I did not audit those two patches here.
+
+A check of the difference from the cut I took. Applying the lane's difference file to the old cut gives the new one, file for file, but for the two data files it leaves out. Those two differ only as the two secure-Test patches explain: two lines leave the known-faults list and two lines of the record change.
+
+**My two changes are made.** `--accept-keys` prints every changed answer in full and records only those. The page says lessons are not held by the record. The checker's tests and the safety test pass, 53 of 53.
+
+**Can `--secure-read` print a Test's answers into a log? No.** I changed the words of questions in both Tests, gave others a made-up key, and broke two outright, with a marker in each. I ran the plain check, `--accept-keys`, `--accept-keys --secure-read`, `--bank` and `--out`, and searched everything printed. No marker, no question's name and no Test's internal name came out, even where a question could not be made. The script names the file to open, and nothing more. Without `--secure-read` nothing is recorded for a Test, the exit code is 1, and the next run is red again.
+
+**Can the refusal be skipped silently in CI? Not as delivered, but one line of a workflow could do it.** The platform test reads the committed record and takes no flags, so a pull request stays red until a person commits the new record, where the changed lines show. But a CI step that passed both flags would exit 0 and write the record for the tests after it. Nothing stops that today.
+
+**The two lines:**
+
+1. Refuse `--accept-keys` where `CI` is set.
+2. The platform test's own failure still names the Test and the question when a secure question changes. Its log is public, and the page says that is never printed. The second line closes it.
+
+I tried both: with `CI=true` the command stops with exit 2; the test is still red for a changed secure question and no longer names it; the checker's 39 tests pass with `CI` set.
+
+```diff
+diff --git a/scripts/check-whole-bank.mjs b/scripts/check-whole-bank.mjs
+index 22061c33b..c9209fb5a 100644
+--- a/scripts/check-whole-bank.mjs
++++ b/scripts/check-whole-bank.mjs
+@@ -35,6 +35,7 @@ if (!MODES[mode]) { console.error(`--mode is one of ${Object.keys(MODES).join(',
+ const only = argOf('--bank')?.split(',') || null;
+ const out = argOf('--out');
+ const accept = process.argv.includes('--accept-keys');
++if (accept && process.env.CI) { console.error('--accept-keys says a person read the answers: it does not run in CI.'); process.exit(2); }
+ if (accept && only) { console.error('--accept-keys writes the whole record: run it without --bank.'); process.exit(2); }
+ 
+ const RECORD = path.join(ROOT, 'scripts/whole-bank-key-record.json');
+diff --git a/tests/platform/wholeBankCheck.test.mjs b/tests/platform/wholeBankCheck.test.mjs
+index 95a5c1e1b..c59ab73da 100644
+--- a/tests/platform/wholeBankCheck.test.mjs
++++ b/tests/platform/wholeBankCheck.test.mjs
+@@ -33,5 +33,6 @@ test('every released question was checked, and none has a fault nobody holds', (
+ 
+ test('no answer changed that nobody has read', () => {
+   const { changed, added } = compareRecord(read('whole-bank-key-record.json'), recordFor(pathBanks()), workedRows(run.rows));
+-  assert.deepEqual([...changed, ...added], [], 'read each answer with: node scripts/check-whole-bank.mjs --accept-keys');
++  // '#all' marks a secure Test's line: this log is public, so it is not named.
++  assert.deepEqual([...changed, ...added].map((key) => (key.endsWith('#all') ? 'a secure Test question' : key)), [], 'read each answer with: node scripts/check-whole-bank.mjs --accept-keys');
+ });
+```
+
+**Not run by me:** the full suite on this tree; the lane's is running.
+
 ## The whole-bank checker lane: the checker TAKE WITH CHANGES (two), the five ASVAB questions TAKE
 
 **Covers:** `claude/lane-whole-bank-checker` at `3dca4b07ef6f`, `slice-patches/`. Every tree I rebuilt is the lane's:
@@ -108,7 +157,7 @@ Yes, with one gap and one weak spot.
 
 ### The two changes
 
-**1. `scripts/check-whole-bank.mjs`: `--accept-keys` must print every answer it records.** It prints the first 40 and records all. I changed 60 questions: 40 were shown, 60 were recorded. The content-fixes patches change 863, so 823 would be accepted unseen. With this line all 60 were printed:
+**1. `scripts/check-whole-bank.mjs`: `--accept-keys` must print every answer it records.** It prints the first 40 and records all. I changed 60 questions: 40 were shown, 60 were recorded. With the content-fixes patches and the five on, 863 change, so 823 would be accepted unseen. With this line all 60 were printed:
 
 ```diff
 -  const wanted = new Set(unread.slice(0, 40));
