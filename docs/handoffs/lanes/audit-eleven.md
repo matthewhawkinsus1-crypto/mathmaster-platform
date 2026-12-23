@@ -2853,6 +2853,10 @@ trees were built from.
 by the lane. The lane's one full suite is running on `4c6b63094bea`, the end tree of the cut before this one,
 which does not hold #954. So the first full run of this set together with #954 will be CI's.
 
+**The lane's suite, received 21:13 UTC.** On `4c6b63094bea`, the end tree of the cut before this one (no #954 in
+it): 22,704 tests, 22,702 pass, 0 fail, 2 skipped, exit 0. The lane's run, not mine. A second full run on
+`b619429f7089`, the end tree of this cut, is to follow its browser checks on `baf57f2eb80b`.
+
 **So: records only, confirmed.** The product code and tests are what was audited; the verdicts on those patches
 stand.
 
