@@ -17,7 +17,7 @@ Heads: #901 `42522b455`, #925 `9daec8848`, #926 `f22aa60c6`, #928 `14ba2d47c`. L
 
 **The one new stop** is in #901: #923 has landed, and both add import lines at the same place in `src/components/teacher/LessonPreflightModal.jsx`. All three stay, #901's two first, then #923's: the order audit nine took before. Everything else is resolved as in the parts below. For #928, the two patches `caef2a3e43ea` and `edf04e354ca5` go on its head before the merge, `2799cb745783` after it, and the finished `TeacherWorkspace.jsx.json` is in `on-main-c9734b4b6/` (without that file the tree is `808a8f6be0f48feb066b26341c9e7f5f122ac00d`).
 
-**Checked:** lint, build, the full platform suite on the last tree and its browser journeys are running.
+**Checked:** lint and build exit 0 at each step. On the last tree the full platform suite has 22,276 tests: 22,274 pass, 0 fail, 2 skipped; and `fullStudentRecord`, `colleagueClass`, `newTeacherViewParity`, `plainDistrictWalk` and the teacher `journeys` pass. Audit nine built the same four trees on its own: TAKE, in this order, on CI's full run.
 
 **Main `2e9ff54b9` (it holds #929).**
 
