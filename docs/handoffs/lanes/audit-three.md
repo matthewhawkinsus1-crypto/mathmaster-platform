@@ -2,6 +2,87 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Exit ticket timing ends with the last exit ticket (`EXIT-TICKET-TIMING-ENDS`)
+
+**Verdict: TAKE WITH ONE CHANGE (tests only), then once the owner says yes to the words and the change.**
+
+**Covers:** `claude/lane-polish-fixes-assignments-library` @ `a30f2d8dd`, `slice-patches/assignments-library/EXIT-TICKET-TIMING-ENDS.patch`, sha256 `643fa6abfeb8`, on main `06dfdc16382a`. I rebuilt the tree: `74bd6d5e9af5`, the lane's.
+
+### The route the lane did not test: it works
+A save that also changes a grade weight, or carries a live repair, is written in a transaction. I ran the real save code of main and of the patch side by side on all 57 lesson files in the repository. 47 of them have an exit ticket.
+
+| What the teacher saved | Lessons | Patch against main |
+|---|---|---|
+| Last exit ticket out, plain save | 47 | timing off, teacher told once, everything else identical |
+| The same, with a grade weight changed | 47 | the same |
+| The same, with a live repair | 47 | the same |
+| The same, with a graph window repair | 47 | the same, and no student record written |
+| One exit ticket left | 47 | **write identical to main** |
+| Exit ticket swapped for a new version | 47 | **write identical to main** |
+| Nothing, another question out, or a weight only | 47 | **write identical to main** |
+| Nothing, another question out, or a weight only, in a lesson with no exit ticket | 9 | **write identical to main** |
+
+One file, a Test Cycle, is refused by both in the same words. The student record written with a weight or a repair is the same on both sides.
+
+I also did it on screen at 1366 by 768: Assignments, the ⋮ menu, edit the questions, all three exit ticket questions of a radicals lesson excluded and one weight changed, Save, Recalculate Grades. Both messages appear and the lesson is stored with its timing off.
+
+**The change.** No test holds that route: I made the transaction drop the new field and all 7 tests stayed green. Three additions:
+
+1. At the end of `tests/platform/helpers/recordingWritesFirebase.mjs`:
+```js
+// A transaction reads the one document a test puts here, and its updates are kept with the others.
+export const live = { document: null };
+export const runTransaction = async (_db, work) => work({
+  get: async () => ({ id: live.document?.id, exists: () => live.document !== null, data: () => live.document }),
+  update: (reference, data) => { updated.push({ path: reference.path, data }); },
+});
+```
+2. In `tests/platform/exitTicketTimingAfterEdit.test.mjs`, in `save`, before `const count = …`:
+```js
+  app.recording.live.document = assignment;
+```
+3. In the same file, before the test "one exit ticket question left":
+```js
+test('the same save also changes a grade weight, so it is written in the live transaction: the timing goes off there too', async () => {
+  const heavier = (questions) => questions.map((question, index) => (index === 0 ? { ...question, questionWeight: (Number(question.questionWeight) || 1) + 1 } : question));
+  const saved = await save(lesson(), (questions) => heavier(exclude(() => true)(questions)));
+  assert.equal(saved.data['dol.enabled'], false);
+  assert.equal(saved.data['dol.questionIndex'], null);
+  assert.deepEqual(saved.notices, [NOTICE]);
+  assert.equal(timerSees(saved.after).enabled, false);
+});
+```
+Tried: 8 pass, the new one goes red on that break, and every test file that uses the helper passes (14 tests).
+
+### A student inside the exit ticket when the teacher saves
+Driven in the browser at 1366 by 768, behind my network block, with the exit ticket open and an answer typed but not submitted. I put the write that main makes, then the one the patch makes, into the student's open page.
+
+- **On both:** the student is moved to the last Practice question with no message. The typed answer stays saved on the device, the stored record does not change, and there are no page errors.
+- **On main:** the page goes on saying the exit ticket is open, with a running clock and "Start the exit ticket", for a question that is now Practice.
+- **With the patch:** every word of that is gone.
+
+So the patch makes this moment better. Being moved without a word is there today and is not this patch's to fix.
+
+### Grades, close times and saved work
+Where an exit ticket remains, the write is main's, so nothing can change. The server takes a section's close time and its marking from each question's own role and never reads this switch. By reading, one server rule does use it: for a student with reduced work, main now treats the stand-in question as the exit ticket, and the patch ends that. I did not count those plans.
+
+### The lane's choice: only when this edit took the exit ticket out
+**Right, with one case left over.** In an older lesson with no exit ticket section, if the teacher takes out the very question that is being timed, another is still timed in its place and nothing is said. I ran it: question 2 out, question 18 timed. Main does the same. A lesson made or set up today cannot get into that state, because both of those saves allow timing only with an exit ticket section. I do not know if any stored lesson is in it. I would not hold the patch for it.
+
+Also left, by design or outside this patch:
+- **A lesson already broken this way** stays so, even after another save in the question editor. Saving its setup is what repairs it, as the lane says.
+- **Putting the exit ticket back** no longer brings its timing back, as it does on main. The message says so, but only on the first save, not when the question returns.
+- **Another door:** the content update screen's "Retire flawed question only" can also take out a last exit ticket. By reading, that server code never touches the timing. Worth a row of its own.
+
+### What else I ran
+- **The lane's 7 tests** pass. **Eight breaks of my own:** seven went red; the eighth is the change above.
+- **First load by content:** 0 on sign-in, student Home and teacher Home. One built file differs, `workspaceAssignmentActions`.
+- **The ledger** passes. Lint: no errors.
+
+**Not run:** the whole test suite, the new teacher view, a phone.
+
+**For the owner:** "When a teacher takes out a lesson's last exit ticket question, may MathMaster turn its timing off and say: *Exit ticket timing is off. This lesson no longer has an exit ticket (DOL), so its timing is turned off; if you add one back, turn the timing on again in Review / Edit Setup.*? Today another question is locked and timed in its place, and nobody is told."
+
 ## The five small polish patches, cut again on main `06dfdc16382a`
 
 | Patch | sha256 | Tree | Verdict |
