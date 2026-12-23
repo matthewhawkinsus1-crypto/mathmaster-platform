@@ -12,6 +12,166 @@ Made-up demo school and local builds only; no real name of a district, school or
 
 All 25 lanes with a pushed page now have the heading `## Polish notes` spelled exactly, and every row below is in the one shape: 232 rows from 24 lanes (together-tester two has the heading and no row yet), plus six sent by my first audit by message, whose verdict file is not pushed. **Most lanes rewrote their earlier notes into the shape, so this gather REPLACES the first gather's copy of the same lane** rather than adding to it: where a lane appears here, read it here and not below. Rows new since the first gather are not marked apart; each section carries the lane's commit. I have struck nothing and added no judgement.
 
+## Eighth gather, 04:30 UTC on 2026-12-23: 86 rows new since the seventh gather
+
+Includes the first rows from the six audits opened at 04:05 and the top-twenty lane's Administration walk.
+
+### lane-solver-anywhere-design @ `ad161dcd1` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Step Algebra, (5x − 3x)/2 = (−14 + 18)/2, with the letter-alone patch on, after pressing Simplify (audit two saw it) | The board says to simplify the left side, but Simplify highlights only the right side's fraction; the left side is offered lower down, to type | no | student | `src/platform/algebra/simplify/` (not traced) | a made-up equation |
+
+### lane-recovery-turn-in-build @ `b1da7f8f1` (10 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Grades, Algebra II — Period 3, Remainder & Factor Theorems, Assignment details, Warm-Up & DOL Recovery | In green: "Ready: a student who needs it can recover the Warm-Up and the DOL with fresh questions." The lesson closed on Dec 18, so nobody can. Press "Show who can recover" and the numbers right below say 30 closed and 29 closed (`recovery-turn-in-build/visitor-walk/15-hub-roster.jpg`) | yes | teacher, visitor | `src/platform/recovery/recoveryReadinessCopy.js:64` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
+| Same place, press the Completed number | "Adler, Quinn. Finished. The higher of the original and the Recovery is recorded." The student's Recovery was 100% and 90% is recorded: the 90% cap is not mentioned (`recovery-turn-in-build/visitor-walk/18-hub-roster-end.jpg`) | yes | teacher, visitor | `src/platform/recovery/teacherRecoveryRoster.js` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
+| Same place, the list under "Ready" | "Warm-Up Q1: ready — its own Question Family", five times: our own word, which no visitor knows | yes | teacher, visitor | `src/platform/recovery/recoveryReadinessCopy.js:32` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
+| Grades, same lesson, Details for Adler, Quinn | The first thing in a good student's record is "Academic integrity consequence", with "Prohibited cellphone use" already chosen. The Recovery and the answers are below it (`recovery-turn-in-build/visitor-walk/12-details-recovery.jpg`) | yes | teacher, visitor | `src/app/teacher/gradebookTabView.jsx`, `AssignmentGradeOverrideControls` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
+| Same Details, the question cards | The note says "Exit ticket: ... The questions below show the original answers." It stands above Question 1, a Warm-Up question. The exit ticket is Questions 28 and 29, at the far end, and no card says which part of the lesson it belongs to. The missing labels are on main; the note is my cut 2 (`recovery-turn-in-build/visitor-walk/13-details-questions.jpg`) | yes | teacher, visitor | `src/app/teacher/gradebookTabView.jsx` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
+| Same Details, "Back to class list" | A plain grey browser button among styled ones | no | teacher | `src/app/teacher/gradebookTabView.jsx` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
+| Grades, class table, the DOL column | A small "R" touching the next column's "Standard". What it means shows only when a mouse rests on it (`recovery-turn-in-build/visitor-walk/11-gradebook-row.jpg`) | no | teacher | `src/app/teacher/gradebookTabView.jsx` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
+| As the student Quinn Adler: Grades, See results, Remainder & Factor Theorems | "Original 21%, Recovery 100%, Final 90%", with no word on why 100% became 90% (`recovery-turn-in-build/visitor-walk/22-student-results.jpg`) | yes | student, visitor | `src/components/student/SectionRecoveryPanel.jsx:141` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
+| Same page, "Your answers and solutions" | "Your answers could not be loaded right now. Try again." Pressing Try again three times changes nothing. Seen in the demo school only, whose stand-in server seems to have no answer for it; not checked on the real one (`recovery-turn-in-build/visitor-walk/22-student-results.jpg`) | yes | visitor | `src/platform/student/reviewMyWorkModel.js:55`; the demo school's `fakeFunctions.js` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
+| The whole demo school | One student has a finished Recovery and none has one open, so a visitor can never be shown a student taking one | no | visitor | `tests/browser/teacherWorkflow/demoSchoolAlgebraTwo.js:300` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
+
+### lane-build-gate-rider @ `6539903f5` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Any tool question answered right, 1366 by 768 (same page) | "Correct! This question is complete." appears under the tool, and the page scrolls so the top of the picture goes under the pinned task (fixed for Gate Rider by its patch 6; not looked at in other tools) | no | student, visitor | `src/platform/student/attemptResultsReveal.js:37` | made-up question |
+
+### lane-polish-fixes-teacher-data @ `f4e3528e7` (4 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Students, a student, Assignments, a lesson that has not opened yet. **Cut: `STUDENT-ASSIGNMENTS-OPENS`** | "Opens" followed by the day it is due | yes | teacher | `src/components/teacher/StudentAssignmentsList.jsx` 68 | the test school, with one lesson moved two days ahead |
+| Action Center, retests, when another teacher has a Test too, or a Test has no class. **Cut: in `ACTION-CENTER-STILL-CHECKING`** | None of the teacher's own retest rows; nothing says so | yes | teacher | `src/app/teacher/useTeacherActionCenterData.js` 222 | the test school with `innerScreens=1` and a second teacher's Test |
+| Side menu, the count beside Action Center. **Claimed by this lane, 03:45 UTC; not built: it needs the workspace, which is the integrator's** | The number is short while family follow-ups, support events, discipline rows or retests are late or have failed, and nothing says so. Only grade exports hold the last full count until they are in | yes | teacher | `src/app/teacher/useTeacherActionCenterData.js` 166 to 177 | none: read in the code |
+| Action Center, from the side menu, when family follow-ups, support events, discipline rows or retests are late or fail. **Claimed by this lane, 03:41 UTC** | Rows are missing and nothing says so; the side menu's count is short too | yes | teacher | `src/app/teacher/useTeacherActionCenterData.js` 45, 66, 154, 226 (failures go to the log only); `src/components/teacher/TeacherActionCenter.jsx` | audit three's school with one overdue family follow-up |
+
+### lane-polish-fixes-assignments-library @ `830a1b5b5` (4 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| The content update screen (Assignments, ⋮, Upgrade to Content V2), after the save, 1366 by 768, 2026-12-23, main `06dfdc163` | The pop-up "Upgraded to Content V2" covers the lower Done button and the end of the green box, still so six seconds later. The box says "Upgrade complete." twice | yes | teacher | `src/components/teacher/AssignmentContentUpgradeModal.jsx`; `src/app/teacher/TeacherWorkspace.jsx:783` | Solving Linear Equations, a made-up class |
+| The same screen | "Fundamental correction", "Solve {{equation}}." and "m3l1-dol-1" are shown to the teacher as they are | yes | teacher | `src/components/teacher/AssignmentContentUpgradeModal.jsx` | the same |
+| Repair Center import, a reply that names another role | Taken with no word in plain language: the question stays in the Quiz and follows Practice's rules. Shown by running the code, not on a screen. Now REPAIR-IMPORT-KEEPS-SECTION | no | teacher, student | `src/platform/preflight/questionRepairImport.js:206` | made-up lesson |
+| Question editor, an exit ticket put back while its timing is off | Nothing says students can open it at any time. Raised by audit three; now EXIT-TICKET-BACK-UNTIMED | no | teacher | `src/app/teacher/workspaceAssignmentActions.js` | Solving Linear Equations, in a test |
+
+### lane-answer-keys-design @ `90cfd384c` (2 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Exit Ticket or Quiz question, connection lost, after Submit. Signed in as a student, question opened by its link, 1366 by 768 | A line meant for engineers: "Device reporting unavailable (callable-internal); locally saved work is unchanged." It sits under the plain line that already says the answer is saved | yes | student | `src/app/student/assignmentWorkspaceView.jsx:1614` | Made-up school and questions |
+| The same question, connection lost, before answering | Nothing on the page says the connection is gone until the student presses Submit | no | student | not known | The same |
+
+### lane-worksheet-whole @ `22f9dafa2` (6 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| The worksheet or answer key, a fraction in plain words with a raised number | "x¹²/x²" prints as x^1^2 over x^2 | yes | teacher, student, visitor | `src/platform/resources/assignmentWorksheetPdf.js`, `appendRichText`; fixed by patch 7 | built-in questions dp-pr-13, m4t1l1-cw-5 |
+| The worksheet, any export, the first one after the page is opened | Variables in bold mathematics print low, like subscripts: "4800 − 20m" with a low m. The second export is right | yes | teacher, student, visitor | `src/platform/resources/assignmentWorksheetPdf.js`; fixed by patch 6 | built-in question m3l3-cw-14 |
+| The worksheet, a step-by-step inequality | The "Given" box says the same line twice, as "Equation" and as "Inequality" | yes | teacher, student, visitor | `src/platform/resources/assignmentWorksheetPdfModel.js`, `structuredGivenLinesFromResolvedQuestion` | built-in question m3l3-cw-14 |
+| The worksheet, any question | The box for the work is meant to have writing lines, and prints empty | no | teacher, student, visitor | `src/platform/resources/assignmentWorksheetPdf.js`, `linedWorkspace` | any built-in lesson |
+| Any worksheet PDF with a decimal raised to a power written in words, such as 5.20^(2/3) | A small gap after the decimal point: the power is set on "20" alone | no | student, teacher | `src/components/common/mathSegments.js`, `splitProseFractionRuns` (shared with student screens, so not changed here) | built-in lesson 4_Rational_Exponents_Honors |
+| Answer Key and Teacher Copy, the table of a modeling question (Modeling and Solving Linear Inequalities, classwork 1, and its honors version; Function Attributes Day 2, classwork 7) | A decimal shows as a fraction: (10, 125/2) where a teacher would write $62.50, and (0.5, 9/10) | yes | teacher | `src/platform/resources/assignmentAnswerKeyLines.js`, `relationshipTable` (patch 2B, not on `main`) | built-in lessons, made-up viewer |
+
+### lane-polish-top-twenty @ `840430e5d` (14 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| AD-1. Administration, Assignment AI health, Run AI connection check | It speaks of credentials, entitlements and egress; a failed check gives a command to type into a terminal | yes | administrator | `src/components/admin/AssignmentAiHealth.jsx` | the in-memory test school |
+| AD-2. Class & Bell Schedule, "Course & rigor by class" | Period 3 reads Algebra I while the class of Period 3 is Algebra II. Saving a change here changes nothing for a class | yes | administrator | `src/components/teacher/ClassCourseSettings.jsx` | the in-memory test school |
+| AD-3. The same table | No Grade 6, 7 or 8 to choose, though a class can be created for them | no | administrator | `src/platform/rigor/courseProfiles.js` | the in-memory test school |
+| AD-4. Administration, Classes & rosters, the four repair boxes | "Backfill record access", "Strip dry run", "deploying the scoped rules": 2,700 pixels written for whoever runs the platform | yes | administrator | `src/components/admin/ClassesAdmin.jsx`, `StudentControlsMigrationCard.jsx` | the in-memory test school |
+| AD-5. Administration, Create a class, with no teacher yet | "Add a teacher under Sign-in access before assigning one." No screen has that name: the tab is "Accounts & sign-in". The same at the foot of the page | yes | administrator | `src/components/admin/ClassesAdmin.jsx` | the in-memory test school |
+| AD-6. Administration, Accounts & sign-in | Teacher accounts come after every student account: about 5,900 pixels down with 28 students. A new administrator adds teachers first | yes | administrator | `src/SignInAccess.jsx` | the in-memory test school |
+| AD-7. The same page, top | "Root administration is server-authorized", "permanent erasure", "SIS"; TEAMS named to a district that may not have it | yes | administrator | the same | the in-memory test school |
+| AD-8. The same page, a student who never set a PIN | "NO PIN YET" beside a "Reset PIN" button | no | administrator | the same | the in-memory test school |
+| AD-9. The same page, the audit log | "student passcode reset", "student district id changed", in small letters; the buttons say PIN | no | administrator | the same | the in-memory test school |
+| AD-10. The same page, Create student account | The example name in the empty boxes is not an invented one. Kind: a name | yes | administrator | the same | the in-memory test school |
+| AD-11. Anywhere in Administration | No page for the school or district: its name, time zone, terms or number of periods. The bell schedule is only in the teacher's menu, under Setup | yes | administrator | none | the in-memory test school |
+| AD-12. Path content coverage, below the table | "The SAT/ACT/TSIA2 action is atomic", "seed package", release names with long codes | yes | administrator | `src/components/teacher/PathCoverageAudit.jsx`, `PathReleaseV2Panel.jsx` | the in-memory test school |
+| AD-13. Administration, first box | "Days are UTC." | no | administrator | `src/components/admin/PlatformHealth.jsx` | the in-memory test school |
+| AD-14. Administration, Accounts & sign-in, the class lists | Each choice says the period twice: "Algebra I — Period 1 · Period 1" | no | administrator | `src/SignInAccess.jsx` | the in-memory test school |
+
+### lane-secure-test-squeeze @ `ce78bb7d1` (3 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Ordinary assignment, upright tablet, 175% zoom or a phone held sideways, press References | The sheet lies over half the task, the table and the answer box | yes | student | `src/components/student/MathToolMobileLayout.css:53` clears the room; the cure is in `AssignmentReferenceSheet.jsx` (being cut) | found by this lane's audit, made-up lesson |
+| Digital SAT practice test, one tool open, upright tablet | The question is a thin column, two to four words a line | yes | student | `src/platform/assessment/examToolLayout.js` (form 1; form 2 leaves it) | made-up student, long question |
+| Digital SAT practice test, both tools open, text at 200% | Two words a line between the tools | no | student | the same file (either form) | the same |
+
+### lane-ll-audit-student-polish @ `f1d327a67` (10 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Lesson on a phone, Home, Continue, Classwork 1 | The bottom of the fraction 6/8 in the task touches the Vocabulary button, and its foot is cut. [Picture](ll-audit-student-polish-pictures/phone-fraction-touches-vocabulary.png) | yes | student, visitor | the task panel: `src/components/student/MobileViewportContainer.jsx:533` (the rule that does it was not traced) | Systems of Equations, Lesson 3 |
+| Lesson on a laptop, any typed answer | The blue glow round the answer box is missing on the left and top, because the box around it cuts it off | no | student | `src/MathInput.jsx:881` (that box has overflow hidden) | the same |
+| My Math Path, laptop | In the "This week" box and the session cards, titles and sentences are centred while the labels above them are at the left; "Your path" below is all at the left | yes | student, visitor | `src/components/student/WeeklyPathGoalPanel.jsx`; centring comes from `src/index.css:82`. The new student view has a like row | the same school |
+| My Math Path, phone | The page title sits hard against the blue bar, the buttons are pushed to the right in two rows, and the five tabs take two more rows, so the week starts half way down | yes | student, visitor | not looked up | the same school |
+| My Math Path, "This week" | "0 of 4 done", "Finish 4 more sessions" and "0 of 4 weekly sessions done — 4 to go" say one thing three times; "Practising" is the British spelling | no | student | `src/components/student/WeeklyPathGoalPanel.jsx:438` | the same school |
+| My Math Path, the skill cards | "Transformations of exponential and logarithmic graphs" says Start in session 1 and COMING SOON, "Practice for this skill is being prepared", lower on the same page. The demo's empty question bank probably causes it; not checked on a filled bank | yes | student, visitor | `src/platform/path/pathMap.js:200` | the same school |
+| Grades | "What changed" and "Ways to raise your grade" are two boxes that touch, one title bold and one not. Already noted for the new student view; today's view has it too | yes | student, visitor | `src/components/student/WhatChangedList.jsx:65`, `src/components/student/StudentGradeCenter.jsx:226` | the same school |
+| Grades, foot of the page | "Past Marking Periods" is centred while every other heading is at the left | no | student | `src/components/student/StudentGradeCenter.jsx:664` | the same school |
+| Tests & Exams | The page title is at the left; "My Course Tests" and "College & Career Practice Tests" under it are centred, and the row of buttons starts further left than the title | yes | student, visitor | `src/components/assessment/StudentSecureExamDashboard.jsx:145` | the same school, no tests given |
+| My Rewards, phone | The page has a different header from Grades and Assignments: the title is in a card above the buttons, and the student's name is said twice | no | student | not looked up | the same school |
+
+### lane-ll-audit-demo-school @ `104e3c135` (24 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Student → Tests | Red text: "The teacher harness has no fake for the callable…". **With slice 1 it is still red:** "This is not part of the demo school.", above two boxes saying "Nothing here yet." The teacher's Tests page was cured; the student's was not | yes | student, visitor | `listStudentSecureExamSessions` has no answer in `tests/browser/teacherWorkflow/fakeFunctions.js` | Devon Hale, Oakley Garza |
+| Teacher → Grading → Tests | The same test tool error. Slice 1 fixes | yes | teacher, visitor | `fakeFunctions.js`, `listProctorExamSessions` | whole school |
+| Home, as it opens | "Good evening", and three classes of one teacher all "Now", at 10:08 PM. Periods 1 and 3 run at the same time, so removing the Lab leaves two at once | yes | teacher, visitor | bell times set from the clock when the school starts | Periods 1 and 3 |
+| Class → Attendance | "This class does not meet on Tuesday, December 22", while Home has it in session with "30 all here" | yes | teacher, visitor | real school calendar against the demo's bell times | Algebra II, Period 3 |
+| Class → Attendance → Class day before | Friday, December 18: all 30 "Not marked" | yes | teacher, visitor | no attendance records in the school | Algebra II, Period 3 |
+| Students → Oakley → Supports, and its report | "IEP amendment (synthetic)". Slice 1 fixes | yes | teacher, visitor | `fixture.js`, `addSupportEvidence` | Oakley Garza |
+| Students → Oakley → Support evidence report → Generate | "Inclusion / support status: No", two lines above "Inclusion / provider support present: 100 min/week", with 70 minutes recorded | yes | teacher, visitor | `inclusionStatus: false` in the student's profile | Oakley Garza |
+| Class page against Readiness | Class page: "Inclusion supports 1". Readiness: "Students with supports 7%, 2 unique students" | yes | teacher, visitor | `fixture.js` line 1100 | Oakley Garza, Kai Price |
+| Students → a student → Assignments | "Solving Inequalities. Opens Dec 26, 11:59 PM". The Class page says it opens Dec 24, 12:00 AM. The first prints the due date after the word "Opens". **This is the real product's screen**, so a real teacher reads it too | yes | teacher | `src/components/teacher/StudentAssignmentsList.jsx` line 68 (`assignment.dueAt`) | any student |
+| Families → Failure notices | Three people not in the school, and a TEAMS reading for an unlinked class. Slice 1 fixes | yes | teacher, visitor | `fakeAdminScreens.js` | "Example, Avery" and two more |
+| Mastery → Goals | A class of 12 strangers. With slice 1: the right 30, "0 set a goal" | yes | teacher, visitor | `goalFunctions.js` | Algebra II, Period 3 |
+| Class grid, Algebra II | Seven lessons, five of them Algebra I. Only Oakley has any grade in those five | yes | teacher, visitor | `demoSchoolStates.js` | Algebra II, Period 3 |
+| Class grid, Algebra I, Period 1 | Nine lessons. Eleven of 12 students have a grade in only one | yes | teacher, visitor | `demoSchoolStates.js` | Algebra I, Period 1 |
+| Class grid, Algebra I, Period 5 | One lesson, every student blank | yes | teacher, visitor | no work made for it | Period 5 |
+| Students, Readiness, Learning Profile | "Establishing Baseline" for every student and "0 of 12 usable pieces of evidence", beside a finished 29-question lesson | yes | teacher, visitor | known: decision 69 (B) | whole school |
+| A student → Learning Profile | "No evidence yet", then "Review, after how your recent work on this went" | yes | teacher | product wording | Oakley Garza, Devon Hale |
+| Weekly Path | All 30 at 0 of 4 and 0%, and each marked "On Track" | yes | teacher, visitor | no path sessions in the school | Algebra II, Period 3 |
+| Home, "1 need you" | Oakley: "Behind, 0 answered". Eight students have not started, and only the one with a support plan is named | yes | teacher, visitor | live room data | Oakley Garza |
+| Home, "RUN CLASS" card | Says "Algebra I, Period 1 is in session" when another class is chosen above it | no | teacher | not found | Period 3 chosen |
+| Setup → Demo | A second made-up teacher, "Avery Daniels", with 4 classes and 9 students, beside Elena Navarro and 51 | no | visitor | `src/demo/demoExperienceData.js` line 7 | Avery Daniels |
+| Setup → Accounts | "51 students on the roster · 50 still to set a PIN", in December | yes | teacher, visitor | only Yael Castillo has a PIN | whole school |
+| Action Center (today's view) against To review (new view) | The first lists two grade exports as ready. The second says nothing is waiting | no | teacher | two screens that count different things | whole school |
+| To review, Contact, Points & passes, Conduct | Nothing waiting, no contact, no reward, no violation | yes | teacher, visitor | no records in the school | Algebra II, Period 3 |
+| Start page | "Class starts now", at any hour. The approved Wednesday opening must be said here too | no | visitor | `scripts/lib/demoSchoolPreviewPage.mjs` | none |
+
+### lane-ll-audit-answers-measure @ `c264606d3` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| None: no screen opened | | | | | |
+
+### lane-ll-audit-browser-walk @ `5365fd6f5` (3 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Library, Assign to class, Save Dates, last step, at 1024x768 with a mouse | Two messages cover "Create & Assign", and stay for as long as the mouse rests there | yes | teacher | `src/ui/Toast.jsx:206`, `src/ui/uiKit.css:15` | demo school at `f5ce6a633` |
+| Math Tools Lab, Graphing, at 1024x768 | The open tool lies over 8 of the 27 names in the list | yes | teacher | the panel is `.mathmaster-tool-panel`; its cause was not traced | demo school |
+| Sign in, in a browser that blocks all site data | Pressing Sign in does nothing and says nothing | yes, but rare | student, teacher | `src/auth/authErrorText.js:36` | emulator, made-up student and teacher |
+
+### lane-ll-audit-test-squeeze @ `c278ea40a` (3 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Ordinary assignment, upright tablet or 175% zoom, press References | The sheet covers half of the task, the table and the answer box | yes | student | `src/App.css:1091` at 768 upright; the rule at 781 not found | made-up lesson with a table |
+| Ordinary assignment, 1366 wide, browser text at 200%, scroll to the answer box | The button bar at the bottom covers the answer box | yes | student | the bar is `mathmaster-desktop-action-bar`; line not looked for | the same |
+| The same sheet | "Close" runs over the edge of its button | no | student | `src/components/assessment/AssignmentReferenceSheet.jsx` | the same |
+
 ## Seventh gather, 03:22 UTC on 2026-12-23: 8 rows new since the sixth gather
 
 Copied as written by each lane, no judgement.
