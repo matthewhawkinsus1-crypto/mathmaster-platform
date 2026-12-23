@@ -8,6 +8,12 @@
 
 **The switch must not go on before both of these have landed: patch 3 here, and EXIT-TICKET-TIMING-ENDS** (sha256 `864c9a38683a55e7a1c9dbfec26bc58dbff9bbea2760efb919fe8d270f7104d0`, or on main `c9734b4b6` its new cut `ec991bd7…0ded`, branch `claude/lane-polish-fixes-assignments-library`). Without the second, a teacher who leaves the Exit Ticket question out of a timed lesson can have a Gate Rider question timed as the Exit Ticket.
 
+**What the change that turns the switch on must carry.** Found on 23 December, after audit one met it on another tool. With the switch on, in a scratch copy of the whole stack on `5083a3cd6`:
+
+- `tests/platform/toolDraftSyncContract.test.mjs` goes red, 1 of 12: `toolDraftSyncFindings.json` has no row for `gateRider`. That is by design; the change must run `tests/browser/toolDraftSyncSweep.mjs --write` with the switch on and commit the findings file.
+- **As it stands the sweep is expected to find no saved work for Gate Rider, and so to go red itself.** Read from the code, not yet run. The sweep types, taps graph planes and presses buttons whose names start with words like Check, Add or Submit. A peg here is moved with a button named "−" or "+", or by key or drag. The sweep would press only Submit, with nothing moved, and the tool then saves nothing. The sweep needs a journey of its own for this tool, as two other tools have, and the contract test's list of those tools grows by one.
+- The full list of tests that go red with the switch on is being made: every node test, and the sweep in a browser. It goes here.
+
 Nothing here is applied to this branch's tree. The integrator gave its go-ahead by file on 23 December 2026, 01:10 UTC. Audit one took patches 1, 2 and 4, and patch 3 switched off, at `ed75f6a2d`; patches 3 and 4 have changed since, and patch 1 only in its place in the switch table.
 
 Base commit: main `44403d0d1fe9c7bdb7b7d87ab6cc6a39e4b5615e`. Switch: `GATE_RIDER`, off. Landing order is the order below. Apply each with `git apply --index`; `git write-tree` then gives the tree. In `submissionIngestion.mjs` Gate Rider lands after #929, TOOL-FEEDBACK, BLANK-SUBMIT-SPENDS-NO-TRY, REPLACEMENT-ASKS-THE-SECTION, the server guard 2A, Grab the Graph and Plane Space, so another re-cut is likely.
