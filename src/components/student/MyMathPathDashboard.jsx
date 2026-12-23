@@ -34,6 +34,8 @@ export const MyMathPathDashboard = ({
   weeklyProgress = null,
   // A teacher's view before the server has answered, or when it cannot: no weekly box, rather than "0 of 4".
   weeklyCountUnknown = false,
+  // A teacher is looking: the heading names the student instead of greeting them.
+  teacherView = false,
   weeklyCompletions = null,
   completedSlots = [],
   weeklyInProgress = [],
@@ -71,8 +73,8 @@ export const MyMathPathDashboard = ({
   return (
     <section style={{ maxWidth: '980px', margin: '0 auto', padding: '24px 18px 42px' }}>
       <header style={{ marginBottom: '20px', textAlign: 'left' }}>
-        <h1 style={{ margin: 0, fontSize: 'calc(28 * var(--mm-px))', lineHeight: 1.2, color: 'var(--mm-text-strong)' }}>Welcome back, {studentName}!</h1>
-        <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)' }}>Your {courseLabel} skills, and what to work on next.</p>
+        <h1 style={{ margin: 0, fontSize: 'calc(28 * var(--mm-px))', lineHeight: 1.2, color: 'var(--mm-text-strong)' }}>{teacherView ? studentName : `Welcome back, ${studentName}!`}</h1>
+        <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)' }}>{teacherView ? courseLabel : `Your ${courseLabel}`} skills, and what to work on next.</p>
       </header>
 
       <RetentionQuickCheckBanner pendingProbes={report.pendingProbes} onLaunchQuickCheck={onStartSession} />

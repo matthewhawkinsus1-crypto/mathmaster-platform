@@ -48,6 +48,9 @@ const open = async (reply, { studentId = 'student-1', ...over } = {}) => {
 };
 /** Whether the overview, drawn with what it was handed, has the weekly box. */
 const hasBox = (props) => Boolean(findElement(mount(Dashboard, props).output, (node) => node.type === Panel));
+const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
+/** The overview's heading and the line under it. */
+const heading = (props) => words(findElement(mount(Dashboard, props).output, (node) => node.type === 'header'));
 const answered = (over = {}) => async () => ({ byStudentId: { 'student-1': FINISHED }, goalsByStudentId: { 'student-1': GIVEN, 'student-2': { ...GIVEN, goalSessions: 6 } }, truncated: false, ...over });
 
 test('the count is of the week the student was given', async () => {
@@ -57,6 +60,7 @@ test('the count is of the week the student was given', async () => {
   assert.deepEqual([now().weeklyProgress.completed, now().weeklyProgress.required], [2, 3]);
   assert.deepEqual(now().completedSlots, [1, 2]);
   assert.equal(hasBox(now()), true);
+  assert.equal(heading(now()), 'Sample StudentAlgebra I skills, and what to work on next.', 'the teacher is not greeted in the student\'s words');
 });
 
 test('a student with no week yet sees the planned one, and never a classmate\'s', async () => {
@@ -91,6 +95,7 @@ test('nothing changes for the student: their own week shows while its sessions l
     const { before: first, now } = await open(answered(), { readOnly: false, weeklyPathFacts });
     for (const shown of [first, now()]) assert.equal(hasBox(shown), true);
     for (const shown of [first, now()]) assert.deepEqual(shown.weeklyGoal.sessions.map((session) => session.weeklySlotKey), ['given:1', 'given:2', 'given:3']);
+    assert.equal(heading(now()), 'Welcome back, Sample Student!Your Algebra I skills, and what to work on next.');
     assert.equal(now().weeklyProgress, null, 'the sessions have not answered');
     assert.equal(asked.length, 0, 'and the teacher\'s question is not asked');
   } finally { globalThis.window = here; }
