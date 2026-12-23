@@ -17,9 +17,22 @@ Same heads and same resolutions as on `e9327740c` below. #929 changes five files
 | #925 lands, then into #926 | four ledger records and `student-teacher-journeys.yml` | `332bc341a89b3ff6aa670c828258ffa2b61157ef` |
 | #901 and #925 land, then into #926, **with the roster fix** | five ledger records, `fixture.js` and `student-teacher-journeys.yml` | `c1f607676c97703030f26396eb0732664a1f5ed7` |
 
+**The landing order the integrator set: #901, then #925, then #926, then #928.** The trees, each on top of the last:
+
+| Step | Tree |
+|---|---|
+| main into #901 | `b41ea6b087eb7caaafa8519e28d3b50ad0188f7b` |
+| then into #925 | `3966c590e1eb19d70f18a77e25008da1462b2b24` |
+| then into #926, with the roster fix | `c1f607676c97703030f26396eb0732664a1f5ed7` |
+| then into #928 (`14ba2d47c`, see below) | `7b0b29e1d8290929821514d57ef6027d834a322c` |
+
+Audit nine built the first three on its own and has the same trees.
+
+**#928, step by step.** Its head, then `A11Y-GROUP-1-FIX` (`caef2a3e43ea`), then `A11Y-GROUP-1-HELD-RECOVERY-JOURNEY` (`edf04e354ca5`), then main merged in, then `A11Y-GROUP-1-PLAIN-WALK-ON-926` (`2799cb745783`); all four from the accessibility lane. Main stops at five ledger records and at three places in `src/app/teacher/TeacherWorkspace.jsx`. In each, take main's lines and change only `selectTeacherTab` to #928's `openTeacherTab`. That is what the accessibility lane's audited join (`c272fbcd840d`) has; the finished file differs from the join's only in the lines #901 and #925 add. In the ledger record of that file two records go (`a1be6424a71dbf8c`, `d044e0c1f1b9877e`) and two come (`39ade014fa5382c6`, `dac028bf44b35d11`), box (a), in that lane's own words. The finished record is `on-main-2e9ff54b9/TeacherWorkspace.jsx.json`. Without that one file the tree is `262b702ef7162a322700ea106f0476cbeff89590`, to compare with a merge whose wording differs.
+
 main into #923 (`978199603`) does not stop: tree `540ca45d392ad57f3a12c14528a59660452321f7`.
 
-**Checked on these trees:** ledger exit 0 on all; #929's own platform test and every test that reads the file it changed pass on the eight in the table (541 to 545, 0 fail); the journeys workflow still reads as a workflow, with every step of both sides. **Not run:** #929's emulator test, and the full platform suite.
+**Checked on these trees:** ledger exit 0 on all; #929's own platform test and every test that reads the file it changed pass on the eight in the table (541 to 545, 0 fail); the journeys workflow still reads as a workflow, with every step of both sides. The four rows from #901 after #925 down to #926 after both also ran the related tests (5,009, 5,025, 5,020 and 5,029 pass, 0 fail), lint and build (exit 0). #926 after both: `colleagueClass`, `newTeacherViewParity` and `fullStudentRecord` journeys pass. **Not run:** #929's emulator test, and the full platform suite.
 
 **Main `e9327740c` (it holds #913, #914 and #924).** 
 
