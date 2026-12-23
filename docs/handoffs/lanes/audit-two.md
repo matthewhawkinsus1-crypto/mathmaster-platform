@@ -4,7 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
-| RECEIVED-COUNTS-QUESTIONS `37a522df6aae…` | **TAKE WITH CHANGES** (one, tried: "of 300 answers" is the loader's limit, not the student's total), once the owner says yes |
+| RECEIVED-COUNTS-QUESTIONS, re-cut `159c0c5172f4…` | **CONFIRMED: TAKE**, once the owner says yes |
+| The same patch, first cut `37a522df6aae…` | TAKE WITH CHANGES (one); replaced by the re-cut |
 | CASE-REVIEW-UNFINISHED-COUNT `96bd1c59a34c…` | **TAKE**, once the owner says yes |
 | WHOLE-BANK-CHECKER, last cut `236c7528e8dd…` | **CONFIRMED: TAKE** |
 | TEST-SCRATCHPAD-KEEPS-DRAWING `3b2dc93ef8b0…` | **TAKE**, once the owner says yes; the lane's full suite is now in |
@@ -66,6 +67,16 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## RECEIVED-COUNTS-QUESTIONS, the re-cut: CONFIRMED, TAKE once the owner says yes
+
+**Covers:** `claude/lane-demo-evidence-screens` at `6f0b952f5`, patch sha256 `159c0c5172f475e362a641ef701d0eedc5f929cd32a90a046ef0fb0f0cf593ab`, on main `2e9ff54b9927`. My tree, applied from scratch, is the lane's: `bece6c2d8b6c787382b80be4a644035d1b3efecf`.
+
+**The difference** from the first cut on the same main is my one change and nothing else: "the newest 40 answers" with no total, a comment saying why, the last test, row three of the note, and the ledger record. Tests 4 of 4; my own fault (the total printed in place of the number read) goes red; ledger 0 unexplained.
+
+**Left as it is, and I agree.** The 300 events loaded can include work that is not from assignments. If 40 or fewer of them are from assignments, the sentence gives that number though older answers may exist. Main has the same limit today, so the patch adds no new wrong number. I did not measure how often it happens.
+
+I did not build this cut again: 0 bytes on the first load is my figure for the first cut and the lane's for this one. The lane's full suite, on twelve patches together, is still running. The owner's question is unchanged, below.
 
 ## RECEIVED-COUNTS-QUESTIONS: TAKE WITH CHANGES (one), once the owner says yes
 
