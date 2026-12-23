@@ -28,6 +28,10 @@ All cut for main `0d0883f236ff`; row numbers are the polish walk's. **Every one 
 
 **Joining them.** No code clashes. Five switch-ledger files do (`ClassesAdmin.jsx.json`, `App.jsx.json`, `assignmentWorkspaceView.jsx.json`, `saveStatusModel.js.json` and `App.css.json`): keep both sides' entries.
 
+**First load**, each patch built alone on main `0d0883f236ff` (sign-in 133.6 KB, student Home 686.1, teacher Home 797.7): 238, 237 and 322 add 0.1 KB to student Home; 237 and 322 add 0.1 KB to teacher Home; every other patch adds 0.0 to both. Sign-in reads 133.6 or 133.7 throughout. No baseline is raised.
+
+**Looked at in a browser with the made-up school:** 231, 234, 237, 238, 322, 388, 412 and 485 (the review; not the live tile). **Not looked at with the fix in:** 454, 324, N69 and 343, which rest on their tests.
+
 ## The words, old and new
 
 | Row | Read by | Old | New |
