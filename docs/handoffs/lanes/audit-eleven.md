@@ -10,6 +10,9 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| SV-4-4, the new view's first load (screens lane; the places lane's group 9) | landing file `2ea8fc462359f9c877af39d89ef2613f65a667df9b16383aa2c92202fc202d8f`; as its lane wrote it `1bff40b81537` (same lines outside the ledger records) | main `c9734b4b6bbe` with groups 1 to 8 (`661dd5dc0d09`) | `86cdc22228d8` (matches) | **TAKE WITH CHANGES**, switch off: one test owed (eighteenth round), which may follow. Waits on a clean full suite on this tree; the lane's is running, mine is not made. Switch off the build is main's. **For the owner, exact gzip bytes with the switch ON against today's:** student first load +696 (702,519 to 703,215; it was +30,768 before this patch), sign-in +322, teacher 28,914 fewer |
+| LC-19 step 3 follow-up: No clock, the class-memory test, the calm bar (Live Challenge lane) | `6b06592a1a4e551799d65c813fbb736e06363a5b427de3ed3d561e5689f20a16` | the step 2 follow-up (`a2fb415cde72`) on main `3c11bfcef` | `21346b641f71` (matches) | **TAKE WITH CHANGES**, switch off: one test owed (nineteenth round), which may follow. It closes both changes I asked of step 3. Full suite on this exact tree, the lane's own run as the lane reports it: 22,164 tests, 22,162 pass, 0 fail, 2 skipped; mine is queued on this tree, which holds all six Live Challenge patches. Three new sentences the owner has not seen |
+| LC-PACE-RACE-BANNER, the red bar in a Pace Race (Live Challenge lane) | `b3c771e83b685b7f5d47ab85179dd4d147c8a1c2ee2eb192032dd58b5c29c86f` | main `2e9ff54b9927` | `ef8bf3c00af5` (matches) | **TAKE**. No switch: a fix students will see. **The fault is reproduced on main here**, in a test and in a browser. Full suite on this exact tree, the lane's own run as the lane reports it: 22,167 tests, 22,165 pass, 0 fail, 2 skipped; I ran none. First load: no code added (identical with hash names set aside); as built, gzip bytes sign-in +4, student +53, teacher +63, all from changed file names |
 | 05-A question frame and Tools sheet | `6148989e975355ee32b4b2a3d8198d36cc83b85e4a095d60bb5bf1a2cbcbd3d2` | main `53cb8403c` | `e055086f6b57` (matches the lane's) | **TAKE WITH CHANGES** (four, below) |
 | 05-C the Up place | `45c92eba8a83de5d94986d9e6c15e0f0f4e6f9554b89da68835939330932e213` | 05-A | `d57eb847afab` (matches) | **TAKE WITH CHANGES** (one test), with 05-A |
 | 05-A, cut again (second round, below) | `bca72b7b2e98f84f587e8866511f53689d2c87211892334aa149f57dfdaaad0f` | main `32a5b9bb4` | `42f9589e562c` (matches) | **TAKE**, with 05-C; what was owed is done |
@@ -34,9 +37,9 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 | LC-SHARED-DEVICE, second cut (Live Challenge lane) | `139ed7d82d56f8ddda6cb46b9a1b596f188108830b2b831074893b68615dbd7c` (first read `324706421b5d`) | main `06dfdc163` | `ac97d83bd372` (matches the lane's; only the browser driver differs from `ae2f4d02481d`) | **TAKE**. Full suite on this exact tree, the lane's own run as the lane reports it: 22,157 tests, 22,155 pass, 0 fail, 2 skipped; CI is the second run by the integrator's rule. My own run on this tree (`npm run -s test:platform`): 22,157 tests, 22,153 pass, 2 fail, 2 skipped. The two: `testsAffected` (the shallow clone's, as on plain main) and `deploymentVouches`, which found the emulator log my own driver runs had left in that worktree; with the log removed that file passes 13 of 13. Neither is the patch's. No switch: a fix. **The fault is reproduced on main here** (fourteenth round). First load, gzip bytes: sign-in +147, student +121, teacher +85, for the owner |
 | FL-1, bytes off today's student Home (screens lane), the cut to land | `bdbbf151f5e1e4d3ad1517fa8e496ee1508bbb5791db4936bc28e37ab50d9659` (gated cut `5f453c2b27b5` on main `44403d0d1`, tree `b1b65a6a534b`, matches) | main `e9327740c` | `a22517f78a15` (matches) | **TAKE**, final. Full suite on this exact tree, audit four's run (not mine), `npm run -s test:platform`: 22,161 tests, 22,159 pass, 0 fail, 2 skipped. No switch. First load, gzip bytes: **student 6,961 fewer**, teacher 6,908 fewer, sign-in 44 fewer (seventeenth round) |
 | question-clock-counts-in-full, second cut (CI repair lane) | `a8a33341327b7e3be62d9b3f0af49587aec111c442fb2e8eab217f36ca9c83d9` (first cut `82ea56b114c2`) | main `5f52032a5` | `efa1b4a0981b` (matches) | **NOT YET** (one: nobody has shown the fault on a production build, and the lane has withdrawn its browser result; tenth round). The code itself I found no fault in. It would add 167 gzip bytes to a student's first load and change what a stored field means |
-| LC-19 step 3, the pace (Live Challenge lane) | `e9d4e33dfaa45a735522d6e9784e58f5d18b0690451e0a377f9f042f5ef70492` | step 2 on main `3c11bfcef` | `23a385d473e9` (matches) | **TAKE WITH CHANGES**, switch off (two, eleventh round). Switch off: 0 bytes, the build is main's |
-| LC-23, the game's length (Live Challenge lane) | `a1e5141418914e7ad383f88fb30d28997416d332b0205485ba3ca1a108fbd73d` | step 3 | `0ce3159028a3` (matches) | **TAKE** when the full suite queued here on `a2fb415cde72` ends. Switch off: 0 bytes |
-| LC-19 step 2 follow-up, the live race order (Live Challenge lane) | `b914c3bf6f3d01e335c1d93b9f358b78efef36cc3a06a16dd4196dafe5357904` | LC-23 | `a2fb415cde72` (matches) | **TAKE** when that suite ends; it closes my first change on step 2. Switch off: 0 bytes |
+| LC-19 step 3, the pace (Live Challenge lane) | `e9d4e33dfaa45a735522d6e9784e58f5d18b0690451e0a377f9f042f5ef70492` | step 2 on main `3c11bfcef` | `23a385d473e9` (matches) | **TAKE WITH CHANGES**, switch off (two, eleventh round). Switch off: 0 bytes, the build is main's **Both changes are closed by the step 3 follow-up (nineteenth round).** |
+| LC-23, the game's length (Live Challenge lane) | `a1e5141418914e7ad383f88fb30d28997416d332b0205485ba3ca1a108fbd73d` | step 3 | `0ce3159028a3` (matches) | **TAKE** when the full suite queued here on `a2fb415cde72` ends. Switch off: 0 bytes The lane's own full run on the top of the stack (`21346b641f71`, which holds this patch) is clean: 22,162 of 22,164 pass, 0 fail. |
+| LC-19 step 2 follow-up, the live race order (Live Challenge lane) | `b914c3bf6f3d01e335c1d93b9f358b78efef36cc3a06a16dd4196dafe5357904` | LC-23 | `a2fb415cde72` (matches) | **TAKE** when that suite ends; it closes my first change on step 2. Switch off: 0 bytes The lane's own full run on the top of the stack (`21346b641f71`, which holds this patch) is clean: 22,162 of 22,164 pass, 0 fail. |
 | SV-6-1 places, SV-6-2 mount, SV-6-3 first-load check, SV-6-4 and SV-6-5 Live Challenge: the final cuts | `defc8865f570`, `85b03843a54b`, `43f63a1d5932`, `92277c8d04e1`, `f7cf36d7711c` | main `5f52032a5`, SV-M, then the lane's 31 rows with SV-4-3 `ccafdc25` | last tree `eb88ec60c848` (matches) | **TAKE**; the check owed is made. Full suite here on `c737dd82c185` (the same tree less 15 lines of one browser driver): 22,283 tests, 22,280 pass, 1 fail (`testsAffected`, the shallow clone's), 2 skipped. These replace my verdicts on the earlier cuts above |
 | SV-6-4 Live Challenge, the place | `d757c382f3e2118c79340a68c0838029b9b7cfba219b774ee162b08cc77d2d86` | the lane's copy on main `3c11bfcef`, row 26 (`2a07f29db0a8`) | `9fa6eb78a737` (matches) | **TAKE**, with SV-6-5 |
 | SV-6-5 Live Challenge, the mount | `da1a1a37e0e708f20b831f0a37a6e8b11425a13c203da6886b2efc6c549d7efa` | SV-6-4 | `c884d542765d` (matches) | **TAKE**, with SV-6-4; the lane will cut one ledger record again, so the checksum will change |
@@ -1131,6 +1134,147 @@ Not checked: the lane's before-and-after walk and its picture that followed buil
 (one of which it says fails the same on main); Firestore reads (none by reading); a real Chromebook; the full suite on this
 cut (queued here).
 
+## Eighteenth round, 23 December: SV-4-4, the new view's first load (screens lane; the places lane's group 9)
+
+The landing file `2ea8fc462359` on groups 1 to 8 (tree `661dd5dc0d09`, main `c9734b4b6bbe`) gives tree `86cdc22228d8`, as
+the README says. Outside `docs/plans/switch-ledger/src/` it is line for line the screens lane's `1bff40b81537`. Behind
+`NEW_STUDENT_VIEW`, which stays off.
+
+**What it does, as read (every product hunk).** With the switch on, three things leave the first load: the screen a
+student works an assignment in (App's `assignmentWorkspaceView.jsx` becomes a small file that fetches it as soon as Home
+is on the page), the Recovery panel App makes for an assignment's page (fetched with that page), and Home's later parts
+(TEAMS's number, an open Late Pass's words, class celebrations, the build stamp: one file fetched after Home is drawn).
+The assignment page's words move to `studentNextPage.js`, and the tabs and the Late Pass step to
+`StudentNextListParts.jsx`, both moved whole. What saves an answer stays in the first load. No grading rule, stored
+field or server file is touched. The screen's maker uses no hooks, so drawing it inside a component moves no state.
+
+| Check | Result |
+| --- | --- |
+| Ledger against the group before | exit 0 |
+| Lint, on the end tree | exit 0 |
+| Switch-off build against my build of main `c9734b4b6bbe` | identical, 784 files |
+| Its own and neighbouring tests (11 files) | 135 of 135 |
+| The lane's `newStudentViewScreens.mjs`, on my harness | exit 0 |
+| First-load budget, switch on | within baseline |
+
+**First load, exact gzip bytes (level 9), my builds:**
+
+| Build | Sign-in | Student Home | Teacher Home |
+| --- | --- | --- | --- |
+| main `c9734b4b6bbe` (and all nine groups, switch off) | 136,838 | 702,519 | 816,686 |
+| switch ON, groups 1 to 8 | 137,010 | 733,287 | 807,235 |
+| switch ON, with SV-4-4 | 137,160 | 703,215 | 787,772 |
+
+So with the switch on the student's first load is 696 bytes over today's (30,768 before this patch), sign-in is 322 over
+(150 of them this patch's), and the teacher's is 28,914 under. Nothing changes while the switch is off. The lane's own
+figures (702,435 and 703,126) differ from mine by under 100 bytes each; the difference between them is the same to 5 bytes.
+
+**Driven in Chromium on the switched-on harness, keyboard only, 1366x768 and 390 wide, and beside the tree before it:**
+
+- Home draws whole; the build stamp joins it a moment later. With the later file blocked Home still shows its three cards
+  and the assignment opens.
+- Continue from Home at 1366 (10 Tab presses, Enter): the question is up in 0.3 to 1.6 s. At 390 the row opens the page
+  (focus on its heading), then Continue opens the question. No sideways scroll. Back returns to where the student was,
+  focus on the heading. The same before the patch.
+- The screen's file slowed by 6 s and the button pressed at once: the whole app shows "Loading your MathMaster
+  workspace…" until it arrives, then the question. The question's own code slowed the same way does this before the patch.
+- The screen's file blocked: Home is whole; pressing Continue gives the app-wide "MathMaster was just updated" panel; one
+  Tab reaches "Load the new version", which brings the app back. Again the same as the question's own code before the patch.
+- An assignment page with a second try (student 910982): the Recovery panel is there at 1366 and inside "Second chances"
+  at 390, focus on the heading. With the panel's file blocked the page says "This screen could not load" with Try again in
+  the page's place, the bar and rail still there: the same screen the page's own code gives before the patch.
+
+**Faults planted: 21, of which 19 red.** Red: the panel never kept; the panel fetched with the switch off; the
+switched-off result page wrapped; the new page not wrapped; the prefetch not asking; preview lost (two ways); the last
+student's Late Pass uses shown to the next; the Late Pass read before Home paints; the TEAMS listener never released;
+TEAMS never asked; the build stamp or the Late Pass rules back in Home's first load; the button's words drifting; the
+Practice Skill button shown with no skill, or sending none; either swap left out of the build; class celebrations dropped.
+
+Green, two:
+
+1. **The screen chosen again on a later draw** (`const Screen = here || Later` in place of `useState`). The file's own
+   comment says it is chosen once "so what the student typed is never mounted again"; no test holds that. **Change owed:
+   one test that fails when the choice is made on every draw.**
+2. The screen's `import()` with its switch check taken out. Harmless as far as I can see: nothing reaches it with the
+   switch off, and the switch-off build comparison is what holds that.
+
+**Verdict: TAKE WITH CHANGES, switch off.** One test (item 1), which may come in a later patch. It waits on a clean full
+suite on tree `86cdc22228d8`; the lane's is running and I have run none on this base.
+
+**Not checked:** a production build in a browser (the drive used the dev harness with the same swaps); the lane's other
+browser checks (480 by its count; I ran the screens one); the teacher's preview of an assignment with the switch on,
+which now waits for the same file (held by a test, not driven); the lane's 35 new ledger records, word by word.
+
+## Nineteenth round, 23 December: LC-19 step 3 follow-up (Live Challenge lane)
+
+`6b06592a1a4e` on my tree of the five patches before it (`a2fb415cde72`, main `3c11bfcef`) gives `21346b641f71`, as the
+lane says. Behind `LIVE_CHALLENGE_PACE`, off.
+
+Read: a "Still working (n): names" line beside End Round Now in a No clock round; the host's hint says what ends such a
+round; a student who has answered reads that the class is still working and the round has no clock; the student's bar is
+calm while there is no deadline; and the class-memory test I asked for.
+
+| Check | Result |
+| --- | --- |
+| Ledger against the patch before, and against main | exit 0, exit 0 |
+| Lint | exit 0 |
+| Switch-off build against main `3c11bfcef` | identical, 783 files |
+| First-load budget | within baseline |
+| Its tests (three files) | 35 of 35 |
+
+**Faults planted: 18, of which 16 red.** Red: the old alarm line back; the calm bar, either sentence, the host's hint or
+the teacher's line shown without the switch; the No clock words never shown; the line listing students who finished, or
+who never joined; the "(no signal)" mark dropped; the count of "and n more" wrong; a round called No clock while its
+closing countdown runs, or for any room; the hint when everyone has answered; the inner class-memory guard out.
+
+Green, two:
+
+1. **The teacher's "Still working" line shown in a clocked round** (the `roundHasNoClock(room)` check taken off the line
+   in `LiveChallengeTeacher.jsx`). **Change owed: one test.**
+2. The outer class-memory guard alone, as the lane says: the inner one still drops the pace. With both out the new test is
+   red. Not a fault.
+
+Both changes I asked of step 3 are closed: the ruling on No clock is carried out, and the class-memory test exists.
+
+**Verdict: TAKE WITH CHANGES, switch off.** One test (item 1), which may follow. The three new sentences are the owner's
+to read. Where this patch and LC-PACE-RACE-BANNER meet on one line, the lane says to keep the banner patch's line; I
+agree, and with that line this patch's own calm-bar check is no longer needed.
+
+**Not checked:** a No clock round in a browser. The lane played one before the bar fix with a script it did not keep; I
+drew the bar alone in a browser for the banner patch below, not this one. My full suite on this tree is queued.
+
+## Twentieth round, 23 December: LC-PACE-RACE-BANNER (Live Challenge lane)
+
+`b3c771e83b68` on main `2e9ff54b9927` gives `ef8bf3c00af5`, as the lane says. No switch: students will see it.
+
+One product line, in `LiveChallengeStudent.jsx`: the alarm look now also needs a deadline (`endsAtMs > 0`). On main a
+Pace Race has no deadline until its closing countdown, the time left is worked out as zero, and "ten seconds or less"
+is true from GO.
+
+| Check | Result |
+| --- | --- |
+| Ledger | exit 0 |
+| Lint | exit 0 |
+| Its tests (three files) | 19 of 19 |
+| The same tests with main's screen file put back | 2 fail: the fault, and the one older test that pins the line |
+| Faults planted | 5 of 5 red: alarm whenever there is a deadline; never; after time is up; the pulse without the red; at thirty seconds |
+
+**In Chromium, 1366 and 390 wide,** the real `ChallengeRound` drawn alone on an untracked page (removed after): on main a
+Pace Race with no deadline has the red bar and the pulsing clock; with the patch it is the calm blue bar, no pulse. With a
+closing countdown 25 s away it is calm, 8 s away it is red and pulsing. A timed round is calm at 45 s and red at 8 s on
+both.
+
+**First load.** The changed chunk is in no first load (115,198 to 115,204 bytes raw). As built, the first loads read 4,
+53 and 63 gzip bytes more (sign-in 136,886 to 136,890; student 708,689 to 708,742; teacher 822,801 to 822,864). With hash
+names set aside the three are identical to the byte, raw and gzip: the difference is only how the new file names
+compress. Earlier small counts on this page for fixes with no switch are as-built too, and carry the same kind of noise.
+
+**Verdict: TAKE.** Full suite: the lane's own run on this exact tree, as the lane reports it (22,167 tests, 22,165 pass,
+0 fail, 2 skipped); I ran none.
+
+**Not checked:** a whole Pace Race played in a browser; my page drew the bar with a made-up question, not a game. The
+conflict notes against pull request 936.
+
 ## Polish notes
 
 Raised only; none holds a patch.
@@ -1153,3 +1297,6 @@ Raised only; none holds a patch.
 | Larger text, new view (A11Y-M with 05-G) | The rail and top bar grow about 1.45 times, the question 1.2 times | One setting, two sizes |
 | Full screen refused, laptop (SV-2g) | After a mouse click the words "Full screen is not available here" stay over the corner of the first card on Home until the student clicks elsewhere; Escape does not take them away | A message with no way to dismiss it but moving on |
 | Plane Space, Turn the planes, 390 wide (Plane Space 3, switch on) | The picture scrolls off above the buttons that turn it | A student cannot watch the plane turn while pressing the buttons |
+| An assignment opened from Home or its page, new view (the same before SV-4-4) | After Enter on Continue, keyboard focus is on the page itself, not on the question | A keyboard user starts from the top of the page each time |
+| "This screen could not load" and "MathMaster was just updated" (today's too) | The message appears with focus left on the page; one Tab reaches its button | The message does not take the keyboard to its own button |
+| An assignment opened before its code has arrived, new view (SV-4-4; the question's code does it today) | The whole app, bar and rail included, is replaced by "Loading your MathMaster workspace…" | A short wait looks like the app starting over |
