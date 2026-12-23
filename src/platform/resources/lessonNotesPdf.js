@@ -11,6 +11,10 @@ const PAGE_PADDING = 56;
 const CONTENT_WIDTH = PAGE_WIDTH - PAGE_PADDING * 2;
 const PAGE_CONTENT_HEIGHT = PAGE_HEIGHT - PAGE_PADDING * 2 - 46;
 
+// The quiet words on the page. Not a theme token: the page is a white sheet whatever theme the app is in, and on the dark
+// theme the token is a pale grey.
+const QUIET = { color: '#5f6368' };
+
 const clean = (value) => String(value ?? '').trim();
 const asArray = (value) => Array.isArray(value) ? value : value == null ? [] : [value];
 
@@ -91,9 +95,9 @@ const sectionNode = (section) => {
 
 const headerNode = ({ assignment, notes }) => {
   const header = el('header', { marginBottom: '15px', paddingBottom: '12px', borderBottom: '2px solid #1a73e8' });
-  header.appendChild(el('div', { fontSize: '11px', letterSpacing: '.09em', fontWeight: '800', color: '#5f6368', textTransform: 'uppercase' }, 'MathMaster Student Notes'));
+  header.appendChild(el('div', { fontSize: '11px', letterSpacing: '.09em', fontWeight: '800', ...QUIET, textTransform: 'uppercase' }, 'MathMaster Student Notes'));
   header.appendChild(el('h1', { fontSize: '25px', lineHeight: '1.15', margin: '4px 0 4px', color: '#202124' }, notes.title || assignment?.title || 'Lesson Notes'));
-  if (notes.subtitle) header.appendChild(el('div', { fontSize: '13px', color: '#5f6368', lineHeight: '1.35' }, notes.subtitle));
+  if (notes.subtitle) header.appendChild(el('div', { fontSize: '13px', ...QUIET, lineHeight: '1.35' }, notes.subtitle));
   if (notes.learningGoal) {
     const goal = el('div', { marginTop: '8px', padding: '8px 10px', background: '#e8f0fe', borderRadius: '7px', fontSize: '13px', lineHeight: '1.38' });
     goal.appendChild(el('strong', {}, 'Learning goal: '));
@@ -114,7 +118,7 @@ const pageNode = ({ assignment, notes, pageNumber, pageCount, firstPage }) => {
   page.appendChild(content);
   const footer = el('footer', {
     position: 'absolute', left: `${PAGE_PADDING}px`, right: `${PAGE_PADDING}px`, bottom: '30px',
-    display: 'flex', justifyContent: 'space-between', color: '#5f6368', fontSize: '10px',
+    display: 'flex', justifyContent: 'space-between', ...QUIET, fontSize: '10px',
     borderTop: '1px solid #e8eaed', paddingTop: '7px',
   });
   footer.dataset.pdfArtifact = '';
