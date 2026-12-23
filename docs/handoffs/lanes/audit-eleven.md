@@ -12,7 +12,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 | --- | --- | --- | --- | --- |
 | ROW-509, the proctor monitor offers only the buttons the server accepts (tool-sample lane) | `74f4a8f3afd033255fd2444dfdbbc64edd5ee889d41ddd5151477686cbdc938b` | main `0d0883f236ff`, alone; also applies alone on `dc8f618d28a3` | `36b3d33590ca`; on `dc8f618d28a3` `af77e8971d17` (the lane sent no tree per patch) | **TAKE** (thirty-fifth round). It clashes with the polish lane's TEKS-AND-TEST-BUTTONS (the same line of the proctor monitor); no join checked. No switch; waits for the owner's yes. First load, gzip bytes of content: 0. Full suite is the lane's own run on all twenty joined, as the lane reports it; I ran none |
 | ROW-472, Administration checks name the next step and give plain times (tool-sample lane) | `70b2f505b9450b3e68413fe2e076187b29be0f6a1ce75fa3cc18848d4958a078` | main `0d0883f236ff`, alone; also applies alone on `dc8f618d28a3` | `ec94962fcdc0`; on `dc8f618d28a3` `437a5f5eac77` (the lane sent no tree per patch) | **TAKE** (thirty-fifth round). Needs a Functions deploy. No switch; waits for the owner's yes. First load, gzip bytes of content: 0. Full suite is the lane's own run on all twenty joined, as the lane reports it; I ran none |
-| ROW-452, a second class of one name is asked about; half-filled bell times are not saved (tool-sample lane) | `ab180192a8d84a131aeedfc234307417a9155c60efce71b12e35e82ee60ce9ad` | main `0d0883f236ff`, alone; also applies alone on `dc8f618d28a3` | `fac1e7bf8260`; on `dc8f618d28a3` `aebb94dbc1b3` (the lane sent no tree per patch) | **TAKE WITH CHANGES**: one test owed, which may follow (thirty-fifth round). No switch; waits for the owner's yes. First load, gzip bytes of content: 0. Full suite is the lane's own run on all twenty joined, as the lane reports it; I ran none |
+| ROW-452, a second class of one name is asked about; half-filled bell times are not saved (tool-sample lane) | second cut `e13775cbed63d812d62c91220d6045e554d84209a144a6ad9445c81be0254340` (first cut `ab180192a8d8`) | main `0d0883f236ff`, alone; also applies alone on `dc8f618d28a3` | `20a62e401a82` (second cut; I did not apply the second cut on `dc8f618d28a3`) (the lane sent no tree per patch) | **TAKE**. The test owed is made: the second cut differs only in its test file (+10), and dropping the B Day line or the special-times line is now red (thirty-fifth round). No switch; waits for the owner's yes. First load, gzip bytes of content: 0. Full suite is the lane's own run on all twenty joined, as the lane reports it; I ran none |
 | ROW-450, the roster check makes a class only for a period a student is in (tool-sample lane) | `ec15be95fdf44ba730e0aab5a3185dd3968d6cad4b18a42fea58711ef26aa911` | main `0d0883f236ff`, alone; also applies alone on `dc8f618d28a3` | `2b68a0763c88`; on `dc8f618d28a3` `e3fefb098a11` (the lane sent no tree per patch) | **TAKE** (thirty-fifth round). Needs a Functions deploy; it changes what the roster migration writes (fewer classes), for the owner to know. No switch; waits for the owner's yes. First load, gzip bytes of content: 0. Full suite is the lane's own run on all twenty joined, as the lane reports it; I ran none |
 | ROW-N57, Find takes "goals" to Weekly Path (tool-sample lane) | `b446c5487093592ba75bd155373081b5b75549b700445d260670f9ea72ff26ec` | main `0d0883f236ff`, alone; also applies alone on `dc8f618d28a3` | `c32b43a42afc`; on `dc8f618d28a3` `60389938a4e8` (the lane sent no tree per patch) | **TAKE** (thirty-fifth round). No switch; waits for the owner's yes. First load, gzip bytes of content: 0. Full suite is the lane's own run on all twenty joined, as the lane reports it; I ran none |
 | ROW-424, Administration says what it is for (tool-sample lane) | `f2936cee87baab807ff090d45f788d017f8c7e3dc4c8f465046b2f96ca42812c` | main `0d0883f236ff`, alone; also applies alone on `dc8f618d28a3` | `83f5c1f06bf0`; on `dc8f618d28a3` `9a5c1a2ba509` (the lane sent no tree per patch) | **TAKE** (thirty-fifth round). No switch; waits for the owner's yes. First load, gzip bytes of content: 0. Full suite is the lane's own run on all twenty joined, as the lane reports it; I ran none |
@@ -2024,8 +2024,10 @@ exactly the ones I read before.
 | The lane's five browser checks at 1366x768, patch 7's tree | all exit 0 |
 
 **Verdicts: each patch keeps the verdict it had** (rows above; 5 goes with 6, 7 is the screen side only and waits on
-the content patch). Full suite on the new trees: patch 1 is the lane's own run as the lane reports it, 22,398 tests,
-22,396 pass, 0 fail, 2 skipped; **2 to 7 were still running when I wrote this**, and I ran none.
+the content patch). Full suite on the new trees, the lane's own runs as the lane reports them: patches 1, 2 and 3 each 22,398 tests,
+22,396 pass, 0 fail, 2 skipped; 4 to 7 still to come, and I ran none. The lane then says main is `dc8f618d28a3` with
+the tool-sample patches as #954, that its seven files apply there unchanged, and that it gates 4 to 7 on that tree. **I
+have not rebuilt the seven on that newer base.**
 
 **Not checked on the new cut:** my own keyboard drive and my planted faults (the lines are the same; I did not repeat
 them); the browser checks on the trees of 2 to 6 one by one; the switch-on build's bytes; the emulator suites.
@@ -2086,6 +2088,10 @@ working" (at 1366); patched it is grey with a dashed 1 px edge and the words are
 
 **Change owed (452), which may follow:** a test that half-filled times on B Day, and in today's special times, are
 refused too. Only A Day is held.
+
+**The change was then made in a second cut of 452** (`e13775cbed63`, tree `20a62e401a82`, ledger exit 0): only the
+test file differs (+10). Real: 6 of 6. Without the B Day line: 1 fail. Without the special-times line: 2 fail. **So all
+twenty are TAKE.**
 
 **Exact first-load bytes (gzip), hash names normalised, each patch built alone on `0d0883f236ff`** (sign-in 135,238;
 student Home 691,894; teacher Home 802,515):
