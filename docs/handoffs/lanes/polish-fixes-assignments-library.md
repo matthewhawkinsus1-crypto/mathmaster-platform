@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-23, 02:35 UTC: one more patch, EXIT-TICKET-TIMING-ENDS; where the eight stand
+
+- **EXIT-TICKET-TIMING-ENDS**, on main `06dfdc163`, for the lead's audit. What a teacher and a student saw before and after is in `slice-patches/assignments-library/README.md`.
+- **The eight on main `06dfdc163`:** seven apply cleanly. REVIEW-TITLE-ONCE waits for #901, as before.
+- **A full run on this main with all nine** is going; counts to come. The runs behind the figures below were on `870b3d781`.
+
 ## 2026-12-22, 23:55 UTC: audit two's verdicts on all eight, and the re-cuts
 
 | Patch | Audit two | Now |
@@ -98,6 +104,7 @@ Same faults as rows already claimed above: P21 and P27 (walk row 43). Not asked 
 
 ### Questions for the owner
 
+000. **The exit ticket's timing.** When a teacher takes out a lesson's last exit ticket question, may MathMaster turn its timing off and say: "Exit ticket timing is off. This lesson no longer has an exit ticket (DOL), so its timing is turned off; if you add one back, turn the timing on again in Review / Edit Setup."? Today another question is locked and timed in its place. Recommend yes.
 00. **Row 12, the review's order.** May the review open on the title, dates and classes, with two panels of advice moved to the last step? On a laptop the button that creates or saves the lesson is always in the bottom bar, so a teacher can press it without scrolling to the advice, which used to be the first thing they saw. Nothing that stops a lesson has moved. Recommend yes.
 0. **Row 32, the look of the menu.** May the ⋮ menu open where the most of it can be seen? In a window 768 high, at the usual text size, all sixteen actions show. In a shorter one, such as 600 high, Archive and Delete still need a scroll; today 6 to 10 actions are hidden there. Recommend yes.
 1. **Row 28, new words.** "Every question here is words or symbols. That suits practice with equations. If your lesson teaches with graphs, tables or number lines, check that they are here." Recommend yes.
@@ -127,6 +134,7 @@ Same faults as rows already claimed above: P21 and P27 (walk row 43). Not asked 
 - **2026-12-22, 23:40 UTC, lanes lead:** "Full runs: let the one on the six (77d5f172cf90) finish, then YES, one second run with all eight on their final tree, after the audit's verdicts so a change does not waste it; tracked, alone. AssignmentLibrary.jsx lines 90 and 94 stay in scratch until the integrator answers."
 - **2026-12-22, 23:51 UTC, lanes lead, on audit two** (its page @ `6a8b1131a`): "PACING-PLAIN-WORDS re-cut TAKE, words to the owner; OLDER-LESSON-WORDS TAKE, words to the owner; REVIEW-ASKS-FIRST TAKE WITH ONE CHANGE. Record them. Owed: (1) REVIEW-ASKS-FIRST: give RepresentationAudit a headingLevel prop (default 3) and pass headingLevel={isNarrow ? 3 : 4}, as the two warning panels beside it do; two tests change with it […]; mutation-check, re-cut, send sha and tree. Put in the README and the owner question the audit's sentence […]. Also note that git apply --3way joins it with P22-teks in either order. (2) OLDER-LESSON-WORDS: the comment in tests/browser/accessibilityTeacherScreens.mjs lines 103 and 104 still quotes the old sentence; fix it in the same re-cut if that file is in your patch's reach, else note it. (3) Then the one full run with all eight on the final tree."
 - **2026-12-23, 01:01 UTC, lanes lead, a safety rule for every lane:** "the app's source has no emulator hookup of its own, so a real build or dev server opened in a browser can call real hosts unless they are blocked. Before you open ANY page of the app in a browser again, every request to a non-local host must be BLOCKED and LOGGED, and you must have seen the block refuse a call to a real Firebase host. A proven rig to reuse: branch claude/lane-safari-firefox-walk at 54edf0f […]. Answer me plainly, by message, after your running suite […]."
+- **2026-12-23, 02:17 UTC, lanes lead:** "One small new patch for you, on main 06dfdc16382a. Found by the Balance lane […]: with exit ticket timing on (dol.enabled) and no exit ticket left in the lesson, resolveDOLQuestionIndices in assignmentLifecycle.js picks some other question to time as the exit ticket […]. First reproduce it in a browser behind the block […] and say what the student and teacher see. Then cut the fix in saveQuestionEditor […]: turn the timing off when no exit ticket is left, and tell the teacher so in one plain sentence (words for the owner's yes). Do not touch assignmentLifecycle.js or grading. Mutation-checked test, first load by content, ledger; deliver to me. Also tell me where your eight stand on the new main."
 
 ## Polish notes
 

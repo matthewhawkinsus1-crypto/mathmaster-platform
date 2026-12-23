@@ -12,6 +12,7 @@
 | `REVIEW-ASKS-FIRST` | 12, half | The review opens on the title, folder and dates, then the classes. Two panels of advice move from the first step to the last. No word or check changes. | layout |
 | `OLDER-LESSON-WORDS` | 44 | A lesson with no course says so in plain words when a teacher tries to edit it. | **words: waits for the owner's yes** |
 | `REVIEW-TITLE-ONCE` | the lead's page, together tester | The review of a Library lesson says its title once, not twice. | a repeat removed |
+| `EXIT-TICKET-TIMING-ENDS` | from the Balance lane, by the lead | Taking out a lesson's last exit ticket question turns its timing off and says so. Before, another question was locked and timed in its place, and nobody was told. | behaviour, and **words: waits for the owner's yes** |
 
 | Patch | Base | sha256 | Tree it gives |
 | --- | --- | --- | --- |
@@ -23,10 +24,31 @@
 | `REVIEW-ASKS-FIRST` | `870b3d781` | `1aeaba4d5d9b6cf5bf60449a1723ebd8fa80fd3f7cb874af9a0bf09f0c7c53ba` | `a817c4d8f6f521e493fc434db76615bf3698cba0` |
 | `OLDER-LESSON-WORDS` | `870b3d781` | `e3ec1512ebf347ecc0aa2001bfc87be7a55473f58d64a07ff604673397386ab6` | `db066fb5e64a01e5376a67fffeb92501f7cd2957` |
 | `REVIEW-TITLE-ONCE` | `b73bf72a2` | `3876bcf5b0397f2db37011980bca84d04b8512209a8943ac8ff1f2e5a4bfd913` | `1cbcd71e232b4c7b5d38ced91a3884ef9d531920` |
+| `EXIT-TICKET-TIMING-ENDS` | `06dfdc163` | `643fa6abfeb889c4b660f4bda556c4fa49233205bd7c30fc79c8533c233270c1` | `74bd6d5e9af523b4951e98eb4a72e2a5b329dcea` |
 
 `870b3d781` is main (tree `64b45191617c`). `b73bf72a2` is #901's branch, as the lead asked for that file. It changes one line, in a place neither #901 nor #923 touches, and its product change also applies on main alone (its ledger record does not: #901 creates that file).
 
 **Two pairs meet.** The two menu patches, and the two first-box patches, change different lines of one product file and merge there without a conflict. Each pair adds the same new ledger record, so the second of a pair conflicts in that record only: keep every entry.
+
+**On main `06dfdc163` (tree `27839cff8fbb`):** the seven patches cut on `870b3d781` apply cleanly, one at a time. `REVIEW-TITLE-ONCE` still needs #901 first.
+
+## `EXIT-TICKET-TIMING-ENDS`
+
+Reproduced in the demo school on this main, on the shared sealed rig (`claude/lane-safari-firefox-walk` @ `e502f146b`), 1366 by 768. The teacher excludes both exit ticket questions of 3×3 Systems in the question editor, during class.
+
+| | Before | After |
+| --- | --- | --- |
+| Teacher, on Save | Nothing is said | "Exit ticket timing is off. This lesson no longer has an exit ticket (DOL), so its timing is turned off; if you add one back, turn the timing on again in Review / Edit Setup." |
+| Teacher, Home | The DOL row stays: "Opens automatically at 8:55 PM", with "Open now" | No DOL row |
+| Student, question list | "Practice Q1 · Opens 8:55 PM": locked until then | All six Practice questions open |
+| Student, when it opens | "Your exit ticket (DOL) is open… do this one first", "Answer all 1 question before the timer reaches zero", on Practice 1 | Nothing opens as an exit ticket |
+
+- **The notice's advice was followed:** one question put back, the box in Review / Edit Setup was there and unticked, and ticking it brought the DOL row back.
+- **Left alone:** a lesson that keeps an exit ticket question, and an older lesson with no exit ticket section, which may time one question on purpose.
+- **Not mended by this:** a lesson already in this state stays so until its setup is saved again. From the lesson alone it cannot be told from an older one that times a question on purpose.
+- **Not tried in the browser or a test:** the save that also changes grade weights or carries a live repair. It writes the same patch by another route.
+- **Beside #901 and #923:** the product change applies on both branches as it is.
+- **Tests:** `exitTicketTimingAfterEdit.test.mjs`, 7, running the editor's real Save; six planted faults, each red. The 2,512 tests in files that name this code or the timer pass, and `switchLedger.test.mjs`. First load 0 bytes, no file changed.
 
 ## Where `REVIEW-ASKS-FIRST` meets the teacher view lane's `P22-teks`
 
@@ -106,3 +128,7 @@ Before on the left, after on the right. "After" has all the patches in, so a pic
 **`OLDER-LESSON-WORDS`** (the test school, Assignments, ⋮, Edit Questions)
 
 ![](pictures/older-lesson.jpg)
+
+**`EXIT-TICKET-TIMING-ENDS`** (left: before, a student's Practice 1 with "Exit ticket open"; right: after, what the teacher is told on Save)
+
+![](pictures/exit-ticket-timing-ends.jpg)
