@@ -16,7 +16,7 @@ All five together: `eaaedb573184f11f7494065aa4e7d2881bdbe37e`, in the order abov
 
 **Fourth cut of `EV-1`, 23 December:** the third cut below, moved to this `main`, with one browser check added: `tests/browser/lessonWorkProfile.mjs`. A server of its own has the switch on. It opens the learning profile at 390 and 360 wide, at 360 with 200% text, and at 1366 by 768 at both text sizes: no card or line passes the edge; the Depth of Knowledge table keeps its 640 pixels and **scrolls inside its card**, by the arrow keys too; the new sentence is there. Exit 0 on this cut, exit 1 on the second cut and with each half of the layout fix taken out. **No CI job runs it yet:** that needs a line in `.github/`, the integrator's.
 
-**Third cut of `EV-1` only, 23 December, on the lanes lead's ruling of 09:57 UTC. Audit three confirmed it, switched off, at 10:41 UTC; it has not confirmed the fourth cut yet.**
+**Third cut of `EV-1` only, 23 December, on the lanes lead's ruling of 09:57 UTC. Audit three confirmed it, switched off, at 10:41 UTC; and the fourth cut, with `EV-1-VITE`, at 11:07 UTC.**
 
 | What changed, all behind `EV-1`'s switch | Why | Test |
 | --- | --- | --- |

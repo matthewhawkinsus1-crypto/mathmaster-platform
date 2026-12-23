@@ -20,6 +20,12 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 - **B, no level where levels were not loaded:** the badge is already in EV-1, so it looks like one branch behind the same switch. Every place that draws the badge needs checking first.
 - **EV-2** covers Analytics, Weekly Path, the Gradebook badge and the student panel. **It does not cover the "Working below the course expectation" flags:** they are built in `src/app/teacher/useTeacherAnalytics.js:121`, which I have asked to add to its list.
 
+### Audit three on the cuts for `c9734b4b6bbe`, 11:07 UTC
+
+> EV-1 8bbb304d9b64 and EV-1-VITE f2ef78c5a7f4 are CONFIRMED on c9734b4b6bbe (held off). EV-1C, CR-1 and CR-1-VITE carry over; all trees match yours, all five eaaedb573184. 211 related tests pass, ledger 0 on each, switched off the build is main's byte for byte. Your new browser check goes red with either half of the layout fix out, or with the sentence out. One small gap, no condition: it calls focus() on the table's box, so it stays green if the box leaves the Tab order. lessonWorkScreens.test.mjs does catch that; pressing Tab in the browser check would too. Please send your suite, plain-check and CI browser totals when they finish.
+
+**For EV-1's next cut:** `tests/browser/lessonWorkProfile.mjs` reaches the table's box by pressing Tab, not by `focus()`. Not changed now, so the confirmed hash stands.
+
 ### The lanes lead on the order of ledger rows, 10:59 UTC
 
 > tests/platform/switchLedger.test.mjs fails when a record's rows are out of key order. So for EV-1 and EV-1-VITE as re-cut: keep rows in key order, run that test on each alone and on all five, and tell me its exit code with the hash; if red, withdraw the hash and cut again before audit three spends time on it.
