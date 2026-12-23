@@ -109,11 +109,12 @@
 | 493 | none | Withdrawn: the goal setting lane has it (WEEKLY-PATH-TEACHER-SEES-THE-GIVEN-WEEK) |
 | 499 | SUBMIT-STAYS-READY | Batch thirteen: audited, TAKE once a full run is clean |
 | 439 | GRADES-OPENS-ON-WORK | Batch thirteen: audited, TAKE once a full run is clean |
-| 157 | STUDENT-ACCESS-READS-LEFT | Batch fourteen: with audit eleven. Explaining the whole way of getting students in needs words from the owner |
-| 482 | REFERENCE-CLOSE-FITS | Batch fourteen: with audit eleven |
-| 442 | ONE-UNIQUE-STUDENT | Batch fourteen: with audit eleven. The table is in landing group 1. The program words need the owner |
-| 462 | INSPECTOR-SAYS-WHO-GRADED | Batch fourteen: with audit eleven |
+| 157 | STUDENT-ACCESS-READS-LEFT | Batch fourteen: audited, TAKE once a full run is clean. Explaining the whole way of getting students in needs words from the owner |
+| 482 | REFERENCE-CLOSE-FITS | Batch fourteen: audited, TAKE once a full run is clean |
+| 442 | ONE-UNIQUE-STUDENT | Batch fourteen: audited, TAKE once a full run is clean. The table is in landing group 1. The program words need the owner |
+| 462 | INSPECTOR-SAYS-WHO-GRADED | Batch fourteen: audited, TAKE once a full run is clean |
 | 378 | none | For the owner: wording proposed in `slice-patches/README.md`, batch fourteen. Nothing built |
+| 252, 248, 254, 127, 177, 83, 244 | none yet | Batch fifteen: claimed 23 December, one patch each. 231, 238, 322, 388 and 460 are the tool-sample lane's |
 | 371 | | For the owner, below |
 
 ### Landing order in the gradebook
