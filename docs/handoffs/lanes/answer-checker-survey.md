@@ -122,6 +122,8 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-23 01:42 UTC: the number-box patch is now two.** The workflow and `scripts/lib/ciAreas.mjs` are the integrator's files, so they are out of NUMBER-BOX-KEEPS-TYPED-WORDS (now `01cc006f…`) and in a small patch of their own, NUMBER-BOX-KEEPS-TYPED-WORDS-CI (`f3568bda…`), for the lead to put to the integrator. No product code and no test changed. The full suite goes on: it runs on `e2206e884`, the same code with the CI lines still in.
+
 - **2026-12-23 01:37 UTC: NUMBER-BOX-KEEPS-TYPED-WORDS is cut** (`4de3a366…`, polish walk row 335), on main `870b3d781`. A number box keeps the words typed in it; every other kind of box is unchanged. 20 answers become right and none becomes wrong; the README lists the 20. **It waits for the owner's yes,** because it narrows his ruling of 18 December on shortcuts. Its full suite is running, alone.
 
 - **2026-12-23 00:49 UTC: polish walk row 335 claimed, not cut.** Why a number box turns "40 visitors" into "40visit ∨ s", which boxes and words, and the smallest fix: see "Claim: typed words in a number box stay words" above. It needs the lead's word and the owner's yes.

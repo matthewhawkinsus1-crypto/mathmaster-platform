@@ -1,33 +1,6 @@
-diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
-index 01f19a0f2..b59a231f5 100644
---- a/.github/workflows/student-runtime-browser-gates.yml
-+++ b/.github/workflows/student-runtime-browser-gates.yml
-@@ -8,6 +8,9 @@ name: Student Runtime Browser Gates
- #                       (src/platform/math/typedFractionEntry.js, PQ-040;
- #                       typedRootEntry.js, F-RADICAL-TYPING), and grades
- #                       typed radicals on the radicals lessons' own keys
-+#   numberBoxWords      types words and numbers into a number box, which keeps
-+#                       them as typed (40 visitors), and into every other kind
-+#                       of box, which sends what it always sent
- #   renderStability     mounts QuestionEngine the ways its hosts do and counts
- #                       React commits while nothing happens: a render loop
- #                       ("Maximum update depth exceeded") is hundreds of them;
-@@ -220,6 +223,12 @@ jobs:
-           PLAYWRIGHT_MODULE: playwright
-           AUDIT_ORIGIN: "http://127.0.0.1:5199"
-         run: node tests/browser/mathEntryContract.mjs
-+      - name: Words typed in a number box
-+        if: ${{ !cancelled() }}
-+        env:
-+          PLAYWRIGHT_MODULE: playwright
-+          AUDIT_ORIGIN: "http://127.0.0.1:5199"
-+        run: node tests/browser/numberBoxWords.mjs
-       - name: Render stability
-         if: ${{ !cancelled() }}
-         env:
 diff --git a/docs/plans/switch-ledger/notes/number-box-keeps-typed-words.md b/docs/plans/switch-ledger/notes/number-box-keeps-typed-words.md
 new file mode 100644
-index 000000000..10435566c
+index 000000000..71f5ff206
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/number-box-keeps-typed-words.md
 @@ -0,0 +1,61 @@
@@ -88,7 +61,7 @@ index 000000000..10435566c
 +## Tests
 +
 +- `tests/platform/numberBoxTypedWords.test.mjs`: the 1,933 answers, before and now, by both graders.
-+- `tests/browser/numberBoxWords.mjs`: types all of it into the real boxes, and into the lesson, My Math Path, secure Test and Live Challenge fields. It runs in the existing browser job, `student-runtime-browser-gates`.
++- `tests/browser/numberBoxWords.mjs`: types all of it into the real boxes, and into the lesson, My Math Path, secure Test and Live Challenge fields. Run it by hand, as its first lines say; a separate patch, NUMBER-BOX-KEEPS-TYPED-WORDS-CI, adds it to the job `student-runtime-browser-gates`.
 +- `tests/fixtures/numberBoxTyping.json`: what the real box sent, before and now.
 +
 +Typed on a keyboard, not on a phone. A phone's number keypad has no letters, so it types none of these words.
@@ -122,20 +95,6 @@ index 000000000..f6a3d6838
 +{"key":"d356295e9936299e","at":"+25,42","box":"a","what":"Waits for the owner: a number box keeps the words typed in it; only the letters a number can hold still make a sign, and only when they stand alone (row 335)."},
 +{"key":"e4c53fb41bacbc47","at":"+87,24","box":"a","what":"Waits for the owner: a number box keeps the words typed in it; only the letters a number can hold still make a sign, and only when they stand alone (row 335)."}
 +]
-diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
-index 345e6a6b9..2d4cf5e6b 100644
---- a/scripts/lib/ciAreas.mjs
-+++ b/scripts/lib/ciAreas.mjs
-@@ -312,6 +312,9 @@ export const CI_AREAS = {
-     'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
-     'functions/shared/**',
-     'tests/browser/mathEntryContract*',
-+    // numberBoxWords types a recorded list again and compares.
-+    'tests/browser/numberBoxWords*',
-+    'tests/fixtures/numberBoxTyping.json',
-     // mathEntryContract grades typed radicals on these lessons' own keys,
-     // compiled by the teacher import (which reads only src/).
-     'teacher-import-jsons/algebra2-honors-radicals/**',
 diff --git a/src/MathInput.jsx b/src/MathInput.jsx
 index 04e3d2386..d494cb1fe 100644
 --- a/src/MathInput.jsx
