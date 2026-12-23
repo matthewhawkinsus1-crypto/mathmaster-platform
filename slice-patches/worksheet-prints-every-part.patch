@@ -1,0 +1,447 @@
+diff --git a/docs/plans/switch-ledger/notes/worksheet-parts.md b/docs/plans/switch-ledger/notes/worksheet-parts.md
+new file mode 100644
+index 000000000..6214563c5
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/worksheet-parts.md
+@@ -0,0 +1,17 @@
++# The printed worksheet shows every part of a multi-part question (review of a new teacher's second hour)
++
++**All hunks box d: a fix.** No switch and no new words.
++
++**Before.** Assignments, the ⋮ menu, "Print / Answer Key": a multi-part question printed only its prompt. Its boxes and its answer choices were left off, while the answer key quoted a choice word for word that the paper never showed. A section heading could stay alone at the foot of a page, with "Practice · continued" over its first question on the next. The key read "√81 =: 9".
++
++**After.** Each part prints with a line to write on, or with its choices, A, B, C, D, on the student's sheet, the teacher copy and the key. The heading goes with its question. The key reads "√81 = 9".
++
++**The choices are in the screen's order**, by the same function the screen uses (`choiceOptionsForField`, `multiAnswerChoiceSeed`). As written, the right answer usually comes first, so printing that order would point to it. The model takes only a part's label and choices, never the rest of the field, which holds the answer.
++
++**A longer paper.** The parts take room: the five-question sample went from two pages to three. A question with more parts than a page holds goes on over the page, whole parts at a time, where the export would have stopped with "taller than one printable page".
++
++**Not changed.** The graphs a student chooses among (`candidateGraphs`) still print in the order they were written; only a question with drawn parts changes.
++
++**First load, by content**, on `e9327740ce0d`: sign-in 0, the student's Home 18 fewer, the teacher's Home 18 more compressed bytes. The worksheet code loads when a PDF is asked for; the difference is how the bundler names its shared files.
++
++**Tests.** `tests/platform/assignmentWorksheetPdf.test.mjs` (the parts) and `tests/browser/worksheetParts.mjs` (the real renderer, eight checks). Twelve mutations red.
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+new file mode 100644
+index 000000000..3a6bdd231
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+@@ -0,0 +1,11 @@
++[
++{"key":"230261fc91db8b07","at":"+296,3","box":"d","what":"a fix, seen on paper: the printed worksheet, teacher copy and answer key show every part of a multi-part question, with its choices in the order the screen shows them; no heading is left at the foot of a page; the key reads \"√81 = 9\". No new words. Tests: assignmentWorksheetPdf.test.mjs, tests/browser/worksheetParts.mjs"},
++{"key":"64442291035eac7a","at":"+5,2","box":"d","what":"a fix, seen on paper: the printed worksheet, teacher copy and answer key show every part of a multi-part question, with its choices in the order the screen shows them; no heading is left at the foot of a page; the key reads \"√81 = 9\". No new words. Tests: assignmentWorksheetPdf.test.mjs, tests/browser/worksheetParts.mjs"},
++{"key":"6d9fca2e6eb8c8aa","at":"+177,2","box":"d","what":"a fix, seen on paper: the printed worksheet, teacher copy and answer key show every part of a multi-part question, with its choices in the order the screen shows them; no heading is left at the foot of a page; the key reads \"√81 = 9\". No new words. Tests: assignmentWorksheetPdf.test.mjs, tests/browser/worksheetParts.mjs"},
++{"key":"7e7b73551b581b9e","at":"+300","box":"d","what":"a fix, seen on paper: the printed worksheet, teacher copy and answer key show every part of a multi-part question, with its choices in the order the screen shows them; no heading is left at the foot of a page; the key reads \"√81 = 9\". No new words. Tests: assignmentWorksheetPdf.test.mjs, tests/browser/worksheetParts.mjs"},
++{"key":"918aea514302d86c","at":"+168","box":"d","what":"a fix, seen on paper: the printed worksheet, teacher copy and answer key show every part of a multi-part question, with its choices in the order the screen shows them; no heading is left at the foot of a page; the key reads \"√81 = 9\". No new words. Tests: assignmentWorksheetPdf.test.mjs, tests/browser/worksheetParts.mjs"},
++{"key":"bccf6369f18618bb","at":"+2","box":"d","what":"a fix, seen on paper: the printed worksheet, teacher copy and answer key show every part of a multi-part question, with its choices in the order the screen shows them; no heading is left at the foot of a page; the key reads \"√81 = 9\". No new words. Tests: assignmentWorksheetPdf.test.mjs, tests/browser/worksheetParts.mjs"},
++{"key":"c9e79d5ceffac212","at":"+305,20","box":"d","what":"a fix, seen on paper: the printed worksheet, teacher copy and answer key show every part of a multi-part question, with its choices in the order the screen shows them; no heading is left at the foot of a page; the key reads \"√81 = 9\". No new words. Tests: assignmentWorksheetPdf.test.mjs, tests/browser/worksheetParts.mjs"},
++{"key":"dd12baccc5ac441f","at":"+62,42","box":"d","what":"a fix, seen on paper: the printed worksheet, teacher copy and answer key show every part of a multi-part question, with its choices in the order the screen shows them; no heading is left at the foot of a page; the key reads \"√81 = 9\". No new words. Tests: assignmentWorksheetPdf.test.mjs, tests/browser/worksheetParts.mjs"},
++{"key":"feb45fa31b7975f2","at":"+302","box":"d","what":"a fix, seen on paper: the printed worksheet, teacher copy and answer key show every part of a multi-part question, with its choices in the order the screen shows them; no heading is left at the foot of a page; the key reads \"√81 = 9\". No new words. Tests: assignmentWorksheetPdf.test.mjs, tests/browser/worksheetParts.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
+new file mode 100644
+index 000000000..cc7db37ee
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
+@@ -0,0 +1,6 @@
++[
++{"key":"0e675349192cb6e6","at":"+494","box":"d","what":"a fix, seen on paper: the printed worksheet, teacher copy and answer key show every part of a multi-part question, with its choices in the order the screen shows them; no heading is left at the foot of a page; the key reads \"√81 = 9\". No new words. Tests: assignmentWorksheetPdf.test.mjs, tests/browser/worksheetParts.mjs"},
++{"key":"17cdfe40e14d53e0","at":"+131,2","box":"d","what":"a fix, seen on paper: the printed worksheet, teacher copy and answer key show every part of a multi-part question, with its choices in the order the screen shows them; no heading is left at the foot of a page; the key reads \"√81 = 9\". No new words. Tests: assignmentWorksheetPdf.test.mjs, tests/browser/worksheetParts.mjs"},
++{"key":"957f0260062d070e","at":"+32,28","box":"d","what":"a fix, seen on paper: the printed worksheet, teacher copy and answer key show every part of a multi-part question, with its choices in the order the screen shows them; no heading is left at the foot of a page; the key reads \"√81 = 9\". No new words. Tests: assignmentWorksheetPdf.test.mjs, tests/browser/worksheetParts.mjs"},
++{"key":"e0bf350fe0fb4557","at":"+3,3","box":"d","what":"a fix, seen on paper: the printed worksheet, teacher copy and answer key show every part of a multi-part question, with its choices in the order the screen shows them; no heading is left at the foot of a page; the key reads \"√81 = 9\". No new words. Tests: assignmentWorksheetPdf.test.mjs, tests/browser/worksheetParts.mjs"}
++]
+diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
+index b5ec77a40..d5596f10d 100644
+--- a/src/platform/resources/assignmentWorksheetPdf.js
++++ b/src/platform/resources/assignmentWorksheetPdf.js
+@@ -1,8 +1,9 @@
+ import html2canvas from 'html2canvas';
+-import { convertLatexToMarkup } from 'mathlive';
++import { convertAsciiMathToLatex, convertLatexToMarkup } from 'mathlive';
+ import 'mathlive/static.css';
+ import { isMathSegment, splitMathSegments, splitProseFractionRuns, unwrapMathSegment } from '../../components/common/mathSegments.js';
+-import { braceScriptGroups, latexFunctionNames } from '../../mathDisplayFormat.js';
++import { braceScriptGroups, latexFunctionNames, resolveMathDisplayFormat, unicodeSubscriptsToMathMarkup, unicodeSuperscriptsToMathMarkup } from '../../mathDisplayFormat.js';
++import { stackDivisions } from '../../../functions/shared/stackDivisions.mjs';
+ import { PRINT_OUTPUT_MODES, worksheetFileName } from './assignmentWorksheetPdfModel.js';
+ import { renderWorksheetVisual } from './assignmentWorksheetVisuals.js';
+ 
+@@ -58,6 +59,48 @@ const appendRichText = (parent, value, { size = 15, weight = 400 } = {}) => {
+   return line;
+ };
+ 
++// A part's label or choice: mathematics when the screen sets it as mathematics.
++const appendScreenText = (parent, { text, format }, options) => {
++  if (!format || splitMathSegments(text).some(isMathSegment)) return appendRichText(parent, text, options);
++  const value = stackDivisions(text, { unicodeMath: true });
++  // 15² is a power here as it is on the screen (MathDisplay does the same).
++  const shape = resolveMathDisplayFormat(value, format);
++  const markup = unicodeSuperscriptsToMathMarkup(unicodeSubscriptsToMathMarkup(value, shape), shape);
++  const latex = shape === 'latex' ? markup : convertAsciiMathToLatex(markup);
++  return appendRichText(parent, `$${latex}$`, options);
++};
++
++const choiceRow = (choice, append) => {
++  const row = el('div', { display: 'flex', gap: '8px', alignItems: 'flex-start', fontSize: '14px' });
++  row.appendChild(el('div', {
++    width: '22px', height: '22px', border: '1.5px solid #5f6368', borderRadius: '50%', display: 'flex',
++    alignItems: 'center', justifyContent: 'center', fontSize: '11px', fontWeight: '800', flex: '0 0 auto', marginTop: '1px',
++  }, choice.label));
++  const body = el('div', { flex: '1 1 auto' });
++  append(body, choice);
++  row.appendChild(body);
++  return row;
++};
++
++// One part of a multi-part question: its label, then its choices to circle or
++// a line to write the answer on.
++const partNode = (part) => {
++  const node = el('div', { marginTop: '11px' });
++  node.dataset.worksheetPart = 'true';
++  if (part.choices.length) {
++    appendScreenText(node, part, { size: 14, weight: 650 });
++    const choices = el('div', { display: 'flex', flexWrap: 'wrap', gap: '7px 22px', marginTop: '6px' });
++    part.choices.forEach((choice) => choices.appendChild(choiceRow(choice, (body, entry) => appendScreenText(body, entry, { size: 14, weight: 400 }))));
++    node.appendChild(choices);
++    return node;
++  }
++  const row = el('div', { display: 'flex', gap: '10px', alignItems: 'flex-end' });
++  appendScreenText(row, part, { size: 14, weight: 650 });
++  row.appendChild(el('div', { flex: '1 1 160px', maxWidth: '320px', minWidth: '160px', height: '20px', borderBottom: '1.5px solid #5f6368' }));
++  node.appendChild(row);
++  return node;
++};
++
+ const graphWorkspace = () => {
+   const wrap = el('div', { marginTop: '12px', display: 'flex', justifyContent: 'center' });
+   const size = 220;
+@@ -122,17 +165,7 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
+ 
+   if (question.choices?.length) {
+     const choices = el('div', { display: 'grid', gap: '7px', marginTop: '11px' });
+-    question.choices.forEach((choice) => {
+-      const row = el('div', { display: 'flex', gap: '8px', alignItems: 'flex-start', fontSize: '14px' });
+-      row.appendChild(el('div', {
+-        width: '22px', height: '22px', border: '1.5px solid #5f6368', borderRadius: '50%', display: 'flex',
+-        alignItems: 'center', justifyContent: 'center', fontSize: '11px', fontWeight: '800', flex: '0 0 auto', marginTop: '1px',
+-      }, choice.label));
+-      const body = el('div', { flex: '1 1 auto' });
+-      appendRichText(body, choice.text, { size: 14, weight: 400 });
+-      row.appendChild(body);
+-      choices.appendChild(row);
+-    });
++    question.choices.forEach((choice) => choices.appendChild(choiceRow(choice, (body, entry) => appendRichText(body, entry.text, { size: 14, weight: 400 }))));
+     card.appendChild(choices);
+   }
+ 
+@@ -141,6 +174,8 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
+     const node = renderWorksheetVisual(visual);
+     if (node) card.appendChild(node);
+   });
++  // After the figures they ask about, as on the screen.
++  (Array.isArray(question.parts) ? question.parts : []).forEach((part) => card.appendChild(partNode(part)));
+ 
+   const answerLines = Array.isArray(question.answerLines) ? question.answerLines.filter(Boolean) : [];
+   const solutionLines = Array.isArray(question.solutionLines) ? question.solutionLines.filter(Boolean) : [];
+@@ -258,12 +293,35 @@ const buildPages = async (model) => {
+         await waitForPaint();
+         const overflow = current.content.getBoundingClientRect().bottom > current.page.getBoundingClientRect().top + CONTENT_BOTTOM;
+         if (overflow && current.content.children.length > 2) {
++          // The section's first question takes its heading with it: a heading
++          // alone at the foot of a page announced questions that were not there.
++          const first = node.previousElementSibling === heading;
+           node.remove();
++          if (first) heading.remove();
+           newPage();
+-          current.content.appendChild(el('h2', { fontSize: '17px', color: '#174ea6', margin: '10px 0 9px', lineHeight: '1.2' }, `${section.label} · continued`));
++          current.content.appendChild(el('h2', { fontSize: '17px', color: '#174ea6', margin: '10px 0 9px', lineHeight: '1.2' }, first ? section.label : `${section.label} · continued`));
+           current.content.appendChild(node);
+           await waitForPaint();
+-          const stillOverflows = current.content.getBoundingClientRect().bottom > current.page.getBoundingClientRect().top + CONTENT_BOTTOM;
++          const tooTall = () => current.content.getBoundingClientRect().bottom > current.page.getBoundingClientRect().top + CONTENT_BOTTOM;
++          // A question with more parts than one page holds goes on over the
++          // page, whole parts at a time, never below its first part.
++          let rest = node;
++          while (tooTall() && rest.querySelectorAll(':scope > [data-worksheet-part]').length > 1) {
++            const over = [];
++            while (tooTall() && rest.querySelectorAll(':scope > [data-worksheet-part]').length > 1) {
++              over.unshift(rest.lastElementChild);
++              rest.lastElementChild.remove();
++            }
++            newPage();
++            current.content.appendChild(el('h2', { fontSize: '17px', color: '#174ea6', margin: '10px 0 9px', lineHeight: '1.2' }, `${section.label} · continued`));
++            const card = rest.cloneNode(false);
++            card.appendChild(rest.firstElementChild.cloneNode(true));
++            over.forEach((child) => card.appendChild(child));
++            current.content.appendChild(card);
++            rest = card;
++            await waitForPaint();
++          }
++          const stillOverflows = tooTall();
+           if (stillOverflows) {
+             throw new Error(
+               `Question ${question.number || '?'} in "${section.label}" is taller than one printable page. Shorten the prompt/solution or reduce the visual/table size before exporting.`,
+diff --git a/src/platform/resources/assignmentWorksheetPdfModel.js b/src/platform/resources/assignmentWorksheetPdfModel.js
+index 6d5c262b8..551059f22 100644
+--- a/src/platform/resources/assignmentWorksheetPdfModel.js
++++ b/src/platform/resources/assignmentWorksheetPdfModel.js
+@@ -1,5 +1,8 @@
+ import { readDisplayMatrices } from '../math/displayMatrices.js';
+ import { PRINT_OUTPUT_MODES } from './printOutputModes.js';
++import { choiceOptionsForField, multiAnswerChoiceSeed } from '../interaction/choiceOptions.js';
++import { labelHasDelimitedMath, resolveLabelFormat } from '../../labelFormat.js';
++import { withFollowThroughLabels } from '../../../functions/shared/followThroughNames.mjs';
+ import { matrixLabAnswerLines } from '../../../functions/shared/toolMath/matrixLab/matrixLabModel.mjs';
+ import { polynomialWorkshopAnswerLines } from '../../../functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs';
+ 
+@@ -26,6 +29,34 @@ const visibleChoices = (question = {}) => {
+   return asArray(candidates).map(safeChoice).filter(Boolean);
+ };
+ 
++// One label or choice, and how the screen sets it (MultiAnswerGrader's
++// fieldLabelContent): words, or mathematics in the format named.
++const screenText = (value, { latexFlag = false, explicitFormat = null } = {}) => {
++  const text = clean(value);
++  const format = !latexFlag && !explicitFormat && labelHasDelimitedMath(text)
++    ? null
++    : resolveLabelFormat(text, { latexFlag, explicitFormat });
++  return { text, ...(format ? { format } : {}) };
++};
++
++/**
++ * The parts of a multi-part question: each part's label, and its choices when
++ * it is answered by choosing. The choices are in the order the screen shows
++ * them, never the authored order, which lists the right answer first. A part
++ * carries nothing else from its field: the answer is on the field too.
++ */
++const visibleParts = (question = {}) => {
++  if (clean(question.type || question.toolId) !== 'multiAnswer' || !Array.isArray(question.answerFields)) return [];
++  const fields = withFollowThroughLabels(question.answerFields.filter((field) => field?.id), {}, {
++    latexOf: (field) => field.labelLatex === true || field.labelFormat === 'latex',
++  });
++  return fields.map((field) => ({
++    ...screenText(field.label || field.id, { latexFlag: field.labelLatex, explicitFormat: field.labelFormat }),
++    choices: (choiceOptionsForField(field, multiAnswerChoiceSeed(question, field)) || [])
++      .map((option, index) => ({ label: String.fromCharCode(65 + index), ...screenText(option) })),
++  }));
++};
++
+ const scenarioText = (question = {}) => {
+   const scenario = question?.context?.scenario ?? question?.scenario ?? question?.stimulus?.text ?? '';
+   if (typeof scenario === 'string' || typeof scenario === 'number') return clean(scenario);
+@@ -97,7 +128,8 @@ const labelledAnswerLines = (items = []) => asArray(items).flatMap((entry, index
+   const value = firstAnswerValue(entry);
+   if (!value) return [];
+   const label = clean(entry.label ?? entry.title ?? entry.prompt ?? entry.kind ?? entry.id) || `Part ${index + 1}`;
+-  return [`${label}: ${value}`];
++  // "√81 =" is finished by its answer: "√81 = 9", not "√81 =: 9".
++  return [`${label}${/[=:?]$/.test(label) ? '' : ':'} ${value}`];
+ });
+ 
+ const gradingAnswerLines = (grading = {}) => {
+@@ -459,6 +491,7 @@ export const printableQuestionFromResolved = (question = {}, {
+   scenario: scenarioText(question),
+   givens: structuredGivenLinesFromResolvedQuestion(question),
+   choices: visibleChoices(question),
++  parts: visibleParts(question),
+   visuals: printableVisualsFromResolvedQuestion(question, { includeAnswers }),
+   workspace: clean(question.printWorkspace ?? question.workspaceHint ?? ''),
+   ...(includeAnswers ? { answerLines: answerLinesFromResolvedQuestion(question) } : {}),
+diff --git a/tests/browser/worksheetParts.html b/tests/browser/worksheetParts.html
+new file mode 100644
+index 000000000..ad05e8c34
+--- /dev/null
++++ b/tests/browser/worksheetParts.html
+@@ -0,0 +1,3 @@
++<!doctype html>
++<html lang="en"><head><meta charset="utf-8"><title>Worksheet parts</title></head>
++<body><script type="module" src="./worksheetPartsMain.js"></script></body></html>
+diff --git a/tests/browser/worksheetParts.mjs b/tests/browser/worksheetParts.mjs
+new file mode 100644
+index 000000000..c7afddb71
+--- /dev/null
++++ b/tests/browser/worksheetParts.mjs
+@@ -0,0 +1,56 @@
++// A MULTI-PART QUESTION ON PAPER, IN THE REAL PDF RENDERER.
++//
++//   npx vite --host 127.0.0.1 --port 5199 --strictPort &
++//   AUDIT_ORIGIN=http://127.0.0.1:5199 node tests/browser/worksheetParts.mjs
++//
++// Each part and choice prints; 15² prints as a power; a section heading never
++// stays at the foot of a page without its question; a question with more parts
++// than a page holds goes on over the page instead of stopping the export.
++// Exits non-zero on any failure.
++const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
++const browser = await chromium.launch({ args: ['--no-sandbox'], ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail ? ` — ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const page = await browser.newPage();
++await page.goto(`${ORIGIN}/tests/browser/worksheetParts.html`);
++await page.waitForFunction(() => window.ready === true, null, { timeout: 60000 });
++const printed = (entries, mode = 'student') => page.evaluate(([list, output]) => window.printed(list, output), [entries, mode]);
++const entry = (question, section = 'Classwork') => ({ sectionRole: section.toLowerCase(), sectionLabel: section, question });
++
++const mistake = {
++  type: 'multiAnswer',
++  questionId: 'q-mistake',
++  prompt: 'Evaluate, then find the mistake.',
++  answerFields: [
++    { id: 'p', label: '15² =', answer: '225' },
++    { id: 'm', label: '(b) The mistake', type: 'choice', answer: 'It undoes squaring.', options: ['It undoes squaring.', 'It halves.', 'It doubles.'] },
++  ],
++};
++const short = await printed([entry(mistake)]);
++check(['15', '(b) The mistake', 'It undoes squaring.', 'It halves.', 'It doubles.'].every((words) => short.pages?.[0].text.includes(words)), 'the parts and their choices are on the paper', short.error || '');
++check(!/[\^ˆ²]/.test(short.pages?.[0].text || '^') && short.pages[0].powers > 0, '15² prints as a power');
++
++const section = (label, choices) => entry({
++  ...mistake,
++  questionId: label,
++  answerFields: [{ id: 'm', label: `${label} part`, type: 'choice', answer: 'a', options: Array.from({ length: choices }, (_, index) => `${label} choice number ${index + 1}, long enough to have a whole line of the page to itself, or nearly so`) }],
++}, label);
++const two = await printed([section('First', 14), section('Second', 14)]);
++check(two.pageCount === 2 && two.pages.every((sheet) => sheet.blocks.at(-1) !== 'H2'), 'no page ends in a heading', JSON.stringify(two.pages?.map((sheet) => sheet.headings)));
++check(two.pages?.[1]?.headings.join() === 'Second', 'the section starts under its own name, not "continued"', two.pages?.[1]?.headings.join());
++
++const long = await printed([entry({ ...mistake, answerFields: Array.from({ length: 60 }, (_, index) => ({ id: `f${index}`, label: `Box ${index + 1}.`, answer: `SECRET${index}` })) })]);
++check(!long.error, 'a question longer than a page is still exported', long.error || `${long.pageCount} pages`);
++const all = (long.pages || []).map((sheet) => sheet.text).join(' ');
++check(Array.from({ length: 60 }, (_, index) => all.split(`Box ${index + 1}.`).length - 1).every((count) => count === 1), 'every part is printed once');
++const inOrder = [...all.matchAll(/Box (\d+)\./g)].map((match) => Number(match[1]));
++check(inOrder.length === 60 && inOrder.every((number, index) => number === index + 1), 'and in order');
++check(!all.includes('SECRET'), 'no answer is on the student sheet');
++
++await browser.close();
++if (failures.length) { console.error(`\n${failures.length} failed:\n- ${failures.join('\n- ')}`); process.exit(1); }
++console.log('\nAll checks passed.');
+diff --git a/tests/browser/worksheetPartsMain.js b/tests/browser/worksheetPartsMain.js
+new file mode 100644
+index 000000000..4c7dd2b7f
+--- /dev/null
++++ b/tests/browser/worksheetPartsMain.js
+@@ -0,0 +1,32 @@
++// The real worksheet builder and PDF renderer. window.printed(assignment
++// entries, mode) returns the pages the PDF was drawn from: each page's
++// headings and its text, read as the renderer takes its hidden pages down.
++import { buildAssignmentWorksheetModel } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
++import { generateAssignmentWorksheetPdfBlob } from '../../src/platform/resources/assignmentWorksheetPdf.js';
++
++window.printed = async (entries, outputMode) => {
++  let host = null;
++  const observer = new MutationObserver((records) => records.forEach((record) => record.removedNodes.forEach((node) => {
++    if (node.querySelector?.('[data-worksheet-footer]')) host = node;
++  })));
++  observer.observe(document.body, { childList: true });
++  try {
++    const { pageCount } = await generateAssignmentWorksheetPdfBlob(buildAssignmentWorksheetModel({ assignment: { id: 'w', title: 'Parts' }, entries, outputMode }));
++    await new Promise((resolve) => setTimeout(resolve, 0));
++    return {
++      pageCount,
++      pages: [...host.children].map((page) => ({
++        // Every block of the page's column in order: H2 is a section heading.
++        blocks: [...page.firstElementChild.children].map((block) => block.tagName),
++        headings: [...page.querySelectorAll('h2')].map((heading) => heading.textContent),
++        text: page.textContent,
++        powers: page.querySelectorAll('.ML__sup, .ML__msubsup').length,
++      })),
++    };
++  } catch (error) {
++    return { error: String(error.message) };
++  } finally {
++    observer.disconnect();
++  }
++};
++window.ready = true;
+diff --git a/tests/platform/assignmentWorksheetPdf.test.mjs b/tests/platform/assignmentWorksheetPdf.test.mjs
+index 44cf1b8b8..8cf2a1e75 100644
+--- a/tests/platform/assignmentWorksheetPdf.test.mjs
++++ b/tests/platform/assignmentWorksheetPdf.test.mjs
+@@ -1,11 +1,13 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import {
++  answerLinesFromResolvedQuestion,
+   buildAssignmentWorksheetModel,
+   printableQuestionFromResolved,
+   PRINT_OUTPUT_MODES,
+   worksheetFileName,
+ } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
++import { choiceOptionsForField, multiAnswerChoiceSeed } from '../../src/platform/interaction/choiceOptions.js';
+ 
+ test('printable question exposes student-facing content but strips answers and grading internals', () => {
+   const raw = {
+@@ -228,3 +230,70 @@ test('structured equations are carried into printable givens without relying on
+   });
+   assert.ok(printable.givens.some((line) => line.includes('A=πr^2')));
+ });
++
++const twoPart = {
++  type: 'multiAnswer',
++  questionId: 'q-isaiah',
++  prompt: 'Isaiah says $\\sqrt{20} = 10$. What is wrong?',
++  answerFields: [
++    { id: 'low', label: '(a) Lower whole number', answer: '4', acceptedAnswers: ['4'] },
++    {
++      id: 'mistake',
++      label: '(b) His mistake',
++      type: 'choice',
++      answer: 'A square root undoes squaring.',
++      acceptedAnswers: ['A square root undoes squaring.'],
++      options: ['A square root undoes squaring.', 'Nothing is wrong.', 'He should have divided by 4.', '$x^2$'],
++    },
++  ],
++};
++
++test('a multi-part question prints every part, and its choices in the order the screen shows them', () => {
++  const { parts } = printableQuestionFromResolved(twoPart);
++  assert.deepEqual(parts.map((part) => part.text), ['(a) Lower whole number', '(b) His mistake']);
++  assert.deepEqual(parts[0].choices, []);
++  const onScreen = choiceOptionsForField(twoPart.answerFields[1], multiAnswerChoiceSeed(twoPart, twoPart.answerFields[1]));
++  assert.deepEqual(parts[1].choices.map((choice) => choice.text), onScreen);
++  assert.notEqual(parts[1].choices[0].text, twoPart.answerFields[1].answer, 'the right answer is authored first, and must not print first');
++  assert.deepEqual(parts[1].choices.map((choice) => choice.label), ['A', 'B', 'C', 'D']);
++});
++
++test('a part carries its label and choices and nothing that says which is right', () => {
++  const printable = printableQuestionFromResolved({
++    ...twoPart,
++    answerFields: twoPart.answerFields.map((field) => ({ ...field, answer: 'SECRET', acceptedAnswers: ['SECRET'], rationale: 'SECRET', hint: 'SECRET' })),
++  });
++  assert.equal(JSON.stringify(printable).includes('SECRET'), false);
++  assert.deepEqual([...new Set(printable.parts.flatMap(Object.keys))].sort(), ['choices', 'text']);
++  assert.ok(printable.parts[1].choices.flatMap(Object.keys).every((key) => ['format', 'label', 'text'].includes(key)));
++});
++
++test('a part is set as mathematics when the screen sets it so, and a built-on part names no value', () => {
++  const [power, words, latex, builtOn] = printableQuestionFromResolved({
++    type: 'multiAnswer',
++    prompt: 'p',
++    answerFields: [
++      { id: 'a', label: '15² =' },
++      { id: 'b', label: '$x$-intercept' },
++      { id: 'c', label: '\\frac{1}{2}', labelLatex: true },
++      { id: 'd', label: 'Using {a}, find b.', followThrough: { from: ['a'], rule: 'x' } },
++    ],
++  }).parts;
++  assert.equal(power.format, 'ascii-math');
++  assert.equal(words.format, undefined);
++  assert.equal(latex.format, 'latex');
++  assert.equal(/[{}]/.test(builtOn.text), false, builtOn.text);
++});
++
++test('only a multi-part question has parts', () => {
++  assert.deepEqual(printableQuestionFromResolved({ ...twoPart, type: 'algebra' }).parts, []);
++  assert.deepEqual(printableQuestionFromResolved({ type: 'multiAnswer', prompt: 'p' }).parts, []);
++});
++
++test('the key finishes a label that ends in "=" or "?" with its answer, with no colon after it', () => {
++  assert.deepEqual(answerLinesFromResolvedQuestion({ answerFields: [
++    { id: 'a', label: '√81 =', answer: '9' },
++    { id: 'b', label: 'Is it a function?', answer: 'yes' },
++    { id: 'c', label: 'Slope', answer: '2' },
++  ] }), ['√81 = 9', 'Is it a function? yes', 'Slope: 2']);
++});

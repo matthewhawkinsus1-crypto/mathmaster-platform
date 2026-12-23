@@ -1,5 +1,6 @@
 // The invented school: an administrator, a teacher with one class, a visitor nobody added, two students.
 // Every name, address and number here is made up; the administrator's address is read from the app's own policy.
+import './localOnly.cjs'; // first: this process reaches this machine only
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,8 +22,8 @@ await account(ROOT_ADMIN_EMAIL); await account(teacher, { displayName: 'Pat Newt
 await call('resolveSignedInRole', {}, await token(ROOT_ADMIN_EMAIL));
 const admin = await token(ROOT_ADMIN_EMAIL);
 await call('setTeacherAccess', { email: teacher, active: true }, admin);
-const { classId } = await call('saveClass', { name: 'Algebra I — 3rd Period', period: '3rd Period', course: 'algebra1', teacherOfRecord: teacher }, admin);
-for (const [studentId, firstName, lastName] of [['910001', 'Ada', 'Reed'], ['910002', 'Ben', 'Stone']]) await call('createStudentAccount', { studentId, firstName, lastName, displayName: `${firstName} ${lastName}`, classId, classPeriod: '3rd Period', teacherEmail: teacher }, admin);
+const { classId } = await call('saveClass', { name: 'Algebra I — 3rd Period', period: 'Period 3', course: 'algebra1', teacherOfRecord: teacher }, admin);
+for (const [studentId, firstName, lastName] of [['910001', 'Ada', 'Reed'], ['910002', 'Ben', 'Stone']]) await call('createStudentAccount', { studentId, firstName, lastName, displayName: `${firstName} ${lastName}`, classId, classPeriod: 'Period 3', teacherEmail: teacher }, admin);
 const { code } = await call('issueClassJoinCode', { classId }, admin);
 fs.writeFileSync('/tmp/local-rig-school.json', JSON.stringify({ teacher, password: PASSWORD, classCode: code, studentId: '910001' }));
 console.log('school ready');

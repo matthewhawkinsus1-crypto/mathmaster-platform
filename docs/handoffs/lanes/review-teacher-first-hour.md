@@ -334,6 +334,45 @@ Refused two ways: by script, one store at a time, and **for real, with Chromium'
 
 **Running, on main `44403d0d1fe9`:** lint, builds, budget and the four shards on the first; the same and the journeys on both together.
 
+## Eleventh pass: a new teacher's second hour
+
+Written 23 December, 04:45 UTC. Main `e9327740ce0d`, emulators only, behind the rig that refuses and logs every request not to this machine. It starts after the first assignment is given: a class of five does a five-part lesson, then the teacher grades, gives more time, gives a Late Pass, writes to a family, prints and closes the day. Usual teacher view, 1440 wide, unless a row says otherwise. The lesson was "Short Square Roots Check", due 23 December; Ada finished with 100%, Eli 80%, Ben 15%, Cleo did two of four questions (30%), Dev nothing. **Outside requests:** one was tried, Outlook's compose page when "Open in Outlook" was pressed, with made-up names in it, and refused.
+
+Ranked, worst first.
+
+| # | Severity | Evidence | What appeared (exact words) and how to reproduce | Why it matters | Smallest fix |
+|---|---|---|---|---|---|
+| 62 | SERIOUS | SHOWN. S61 | Assignments, the ⋮ menu, "Print / Answer Key", "Export Student Worksheet". The Classwork question asks "(b) What is wrong with Isaiah's idea?" and is answered by choosing. The paper has no boxes and no choices. The key says "(b) Isaiah's mistake: A square root undoes squaring: 10² = 100, not 20.", a sentence no student saw. | The paper cannot be answered as the key expects. The teacher finds out in class. | **Cut:** `worksheet-prints-every-part`. Each part prints, with its choices in the screen's order (S62) |
+| 63 | SERIOUS | SHOWN. S59 | Cleo, Grades: 30%, "Classwork Not attempted", "Practice Not attempted", due tomorrow, a Continue button. Above it, "Ways to raise your grade": "You're all caught up — nothing to make up right now." Ben, with tries left on questions at 0%, read the same. | The student who most needs to go on is told to stop. The teacher hears "it says I'm caught up". | **Cut, held for its words:** `grades-caught-up`. "Nothing to make up right now. You still have open work in Assignments." (S60) |
+| 64 | SERIOUS | SHOWN. S64 | Grades, Details, "Inspect Response / Override Grade": type a score and a note, "Set Score". It is saved. Press Escape: "Close without keeping what you typed?" "What you typed here has not been saved." | It is false, and about a grade. The teacher sets it again, or doubts it. | In `StudentResponseInspector.jsx`, clear the note and the score box after a save. **Not cut:** #935 holds the file and does not change this |
+| 65 | SERIOUS | SHOWN. S65 | Parent Contacts, "Message a family", draft, "Open in Outlook". Back in MathMaster, "I sent it" waits at the foot of the page. Press the "Contacts" tab first, to check: "No contacts recorded yet.", and going back, the draft and the question are gone. The page had said "It records the contact for you." | A contact the teacher made is not on record, and nothing says so. | Keep the unanswered question until it is answered, or ask before leaving. **Not cut:** #925 holds `FamilyMessageCreator.jsx` |
+| 66 | SERIOUS | SHOWN. S66 | The same screen, "Plan to raise the grade", for a class not linked to TEAMS. The whole message: "Please have Cleo see me about what to do next." The subject says "Cleo's plan for Algebra I — 3rd Period". Beside it: "This class is not linked to the gradebook yet, so there is no plan to add." | An email promises a plan and holds none. "The gradebook" is TEAMS; the teacher has MathMaster's own Gradebook open. | Say "TEAMS" there, and with no plan give the subject another name. Held file, as above |
+| 67 | SERIOUS | SHOWN. S68 | After the bell, Home, Live Class: "0 of 5 present students working · 5 need a look". All five cards say "Not started", "No activity recorded for this assignment. Check the device…", Ada with her 100% among them. | The day ends with a screen that says nobody worked. Same family as findings 12, 28 and 45. | With no class in session, show no "need a look", or read the day's work |
+| 68 | SERIOUS | SHOWN. S67 | Attendance History, the class, today: "This class did not meet on 2026-12-22." Home had it in session at 10:05 PM and took its attendance. | The teacher cannot correct a mark made an hour before. Same cause as finding 42: Home goes by bell times, this page by the calendar. | Use one rule for both |
+| 69 | MINOR | SHOWN | Giving one student a Late Pass. It is not among the seven tabs of Students, Open. Find "late pass": "Nothing matches that…". It is in the panel that opens from a student's name in Grades, under "Rewards", closed. Once found it is good: "Late Pass given. The student sees it right away." Ben's Home does not mention it; My Rewards does. | It took the longest of any task in this hour. | A Find entry, "Give a Late Pass" (`TeacherQuickSearch`'s list) |
+| 70 | MINOR | SHOWN | Students' Details opens with "Academic integrity consequence", cellphone and cheating, above the grades and above "Give extra time". | The first thing met when helping a child is a penalty form. | Put it last, or fold it |
+| 71 | MINOR | SHOWN | "View Student Work" opens "Student Scratchpad": "No saved scratchpad is available for this question." The answer is behind "Inspect Response / Override Grade". | The button that sounds right shows nothing. | Name it "View scratchpad", or show the answer there |
+| 72 | MINOR | SHOWN | "Why was this marked wrong?" for 4√20: "The stored submitted response does not match the accepted answer under the grader used here." Around it "Adapter: shared-grading-registry", a raw "$\sqrt{ 320 }$", a question code and "2026-12-23T04:17:39.597Z". The required reason is already set to "Correct response was incorrectly graded". | It does not say that 4√20 can still be simplified, and a reason nobody chose goes on record. | Start the reason empty; put the rest under "technical details", which is there |
+| 73 | MINOR | SHOWN | Ben, 28% with tries left: Gradebook "COMPLETE", counted in "the 3 students who finished"; his side panel "Complete · 28%"; his own Home "Pick up where you left off". | "Complete" and "go on" about one piece of work. | Say "Attempted" while tries are left |
+| 74 | MINOR | SHOWN | Returning one piece of work. No screen has it, and Find has nothing. The nearest are "Grant +1 DOL attempt" and "Give extra time". | A teacher coming from Google Classroom looks for "Return". | One line in Details: "To give work back, give another try or extra time" |
+| 75 | MINOR | SHOWN | The print window: one student per export, so five exports for five students, and the window closes each time. Every question is number 1, in five sections. The file is a picture: its words cannot be searched or read aloud. The button says "Export", the window "Print". The heading "Practice" stood alone at the foot of page 1, then "Practice · continued". The key read "√81 =: 9". | Printing for a class is not possible in one step. | The last two are in `worksheet-prints-every-part`; the rest are for the owner to choose |
+| 76 | MINOR | READ | A question with graphs to choose among: the screen shuffles them (`MultiAnswerGrader.jsx:223`), the paper prints them as written (`assignmentWorksheetPdfModel.js`, `candidateGraphs`). | If the author wrote the right graph first, the paper has it first, and "graph B" on paper is not B on the screen. | The same shuffle, unless the question names its graphs in order. Not cut: not seen on a real lesson |
+
+**What worked well.** Every grade I checked by hand was right (Ben 15, then 25, then 28%; the class average 65, 68, 69). A changed score tells the student, with the reason. Extra time says "Full credit until then, for this student only. No Late Pass is used." and shows on the student's Home. Closing and opening the exit ticket asks first and says what it does. Grade Export says why nothing is ready.
+
+**Not covered in this pass.** The new teacher view beyond its Home, Grading, Class and Families pages; a class linked to TEAMS or Google Classroom; a phone or tablet.
+
+### The two patches of this pass, on main `e9327740ce0d`
+
+Both apply alone and together (tree together `a4fc9b5093f2`), with the switch ledger at 0. **Full gates: running at the time of writing; the results go here.**
+
+| File | Red on main | Mutations | First load, by content (sign-in, student's Home, teacher's Home) | Needs |
+|---|---|---|---|---|
+| `worksheet-prints-every-part.patch` | Yes, both tests | 12 of 12 red | 0, 18 fewer, 18 more | No new words. A longer paper: the sample went from two pages to three |
+| `grades-caught-up.patch` | Yes | 8 of 8 red | 0, 0, 0 | **The owner's yes to the sentence** |
+
+On the worksheet, the choices were compared with the student's screen: the same four, in the same order. S60 is the test page with a made-up student; S62 and S63 are the made-up school's own exports. `grades-caught-up` changes one expected sentence in `tests/browser/studentGradesRaise.mjs`: its sample student has lessons open and was expected to read "all caught up".
+
 ## For the Recovery build lane
 
 Added 2026-12-22 18:10 UTC, at the lead's request: findings 27, 28, 29 and 30. Seen on main `d542afea7`; every line below was checked again on `origin/main` on 22 December. The owner's yes to turning in saved Recovery answers is Q196, as told by the lead. I have not seen its exact words, so take the rule from the lead and not from here.
@@ -405,6 +444,9 @@ Newest first. Raised only: nothing here is being fixed by this lane. "Finding" m
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 |---|---|---|---|---|---|
+| P49. Grades, a student's name, then "Worth a conversation" in the side panel | "Nothing from Stone, Ben's attempts needs attention." The name is turned round in the middle of a sentence | no | teacher | `WorthAConversation.jsx:196` | "Stone, Ben" |
+| P48. Student's Home, side panel, "THIS WEEK" | "A.12A Review … after how your recent work on this went." beside "no evidence yet" | no | student | not looked up | Ben Stone |
+| P47. Setup, Class & Bell Schedule Settings, on a B Day | Opens on the A Day tab, so I saved my times on the wrong day | no | teacher | not looked up | made-up school |
 | P46. New view, Plan, Pacing, "Show preview" | "Confidence: low — Here are several good places to begin." and "(score 0.42)" after each reason | no | teacher | not looked up | harness school |
 | P45. New view, "+ Points", "Award +1" with no reason chosen | "Choose a reason for this award.", good, but the button now says "Retry", as if something had failed (S47) | no | teacher | `src/components/teacher/ClassPointsAwardDialog.jsx:217` | harness school |
 | P44. New view, Grading, Tests, "Create session" | "Secure session created for Parker Adler: exam_mock_d827d0fd-72ad-4f76-8ffd-9369c467b2d4"; and "there is no browser-stored proctor PIN" (S48) | yes | teacher, visitor | `src/components/assessment/TeacherSecureExamDashboard.jsx:73` | harness school |

@@ -3,6 +3,9 @@
 const net = require('node:net');
 const fs = require('node:fs');
 
+// A proxy on this machine is a way out of it, and a local address: forget it, and any cloud credentials.
+for (const name of Object.keys(process.env)) if (/proxy|^GOOGLE_|^CLOUDSDK_/i.test(name)) delete process.env[name];
+
 const local = (host) => !host || /^(localhost|127\.\d+\.\d+\.\d+|::1|::|0\.0\.0\.0|::ffff:127\..*)$/i.test(host);
 const connect = net.Socket.prototype.connect;
 net.Socket.prototype.connect = function localOnlyConnect(...given) {

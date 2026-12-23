@@ -28,6 +28,9 @@ const launchOptions = () => ({
   args: ['--no-sandbox', '--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1 , EXCLUDE localhost'],
 });
 
+// A new window's first request has no frame yet, and asking for it throws: the refusal must not depend on it.
+const cameFrom = (request) => { try { return request.frame().url(); } catch { return 'a new window'; } };
+
 export async function openLocalOnly({ log = null, context: contextOptions = {}, blockAllSiteData = false } = {}) {
   // Chromium's own "block all cookies" setting, as a person or a school's policy sets it: the browser itself then
   // refuses localStorage, sessionStorage and IndexedDB (the full browser only: the headless shell ignores it). One profile, so one context, opened with that preference.
@@ -49,7 +52,7 @@ export async function openLocalOnly({ log = null, context: contextOptions = {}, 
     await context.route('**/*', (route) => {
       const request = route.request();
       if (isLocal(request.url())) { local += 1; return route.fallback(); }
-      refuse({ kind: request.resourceType(), method: request.method(), url: request.url(), body: request.postData() || '', from: request.frame()?.url?.() || '' });
+      refuse({ kind: request.resourceType(), method: request.method(), url: request.url(), body: request.postData() || '', from: cameFrom(request) });
       return route.abort('blockedbyclient');
     });
     await context.routeWebSocket(/.*/, (socket) => {

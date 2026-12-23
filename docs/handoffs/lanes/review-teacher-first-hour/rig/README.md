@@ -25,3 +25,7 @@ pkill -TERM -f rig/start.sh             # stops everything and removes the two f
 - The emulators' processes tried three hosts at start: `metadata.google.internal`, `169.254.169.254` (is this a Google machine?) and `registry.npmjs.org` (`npm show`, a version check).
 
 Not covered: the Firestore emulator is a Java process, outside `localOnly.cjs`. With the script refused, the emulator's own Google window does not open; by reading, that window also loads styles and scripts from `fonts.googleapis.com` and `unpkg.com`.
+
+**Three faults of the rig, mended on 23 December in the second hour:** `localOnly.cjs` now drops the machine's proxy and Google Cloud settings, because a proxy on this machine was a way out it would have allowed; the browser's block no longer fails on the first request of a new window; the school's class is "Period 3", the name the screens offer, so its bell times apply. That pass tried one more address, refused: `outlook.office.com`, the compose page, when "Open in Outlook" was pressed.
+
+The app's server does not watch files: after changing product code, start it again, or start a second one with `--port 5298`.
