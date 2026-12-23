@@ -113,6 +113,34 @@ From `claude/lane-polish-fixes` (`1c4b0fd3c`), eight files on main `e9327740c` w
 - My own full run on the last tree, in 12 parts: 22,254 tests, 22,252 pass, 0 fail, 2 skipped.
 - **The set is still not ready to land.** The lane says "The keyboard link is not printed" in file 04, one of audit nine's, fails the large-text browser walk that CI runs. My run has only the platform tests, so it could not show this. The set will be cut again.
 
+### New courses: the Unit Circle (`PRECALCULUS-F-UNIT-CIRCLE`, switch off)
+
+sha256 `4a36f4319b94`, on `bbd1feda0876` (the head of `COURSES-FIRST-LOAD`), tree `4274f311e60d`. **TAKE while the switch is off. Four things are owed before `NEW_COURSES` goes on.** I took the screen, the words and the build. The marking under `functions/shared` belongs to the grading auditors.
+
+**Owed before the switch goes on**
+
+1. **On a phone, a swipe that starts on the "turn to an angle" circle does not scroll the page, and it changes the student's turn.** The circle is 346 of 390 px wide. A 200 px swipe up its right side, at 390x844, 390x664 and 683x384, scrolled nothing and left "1 whole turn and 4 marks counterclockwise". The "mark every angle" circle is right: at 390x664 the page scrolls and nothing is marked. A drag should start only from the terminal side or its dot; anywhere else, a tap still turns to a mark and a swipe scrolls.
+2. **A second finger adds whole turns.** After a tap on mark 2, a second finger resting at mark 14 and six movements of 1 px gave "2 whole turns and 14 marks". The tool should follow only the finger that took hold.
+3. **A student using a screen reader is not told the labels written on the circle.** They are hidden from it, and the mark with π/6 beside it is called "Mark 2 of 24". The name, and the turning circle's spoken value, should include the label where one is written. That gives away nothing the drawing does not show.
+4. **Two of my faults stay green in `unitCircle.mjs`.** With the whole drawing upside down (counterclockwise drawn down the page) it passes, because it presses where a mark should be and never looks at where it is drawn. With the limit of three whole turns taken out of the turn itself it passes, because only the button is checked, not the arrow keys or a drag. Both need a check.
+
+**For the lane or the owner to decide**
+
+- "270°" with the labels left at their default ("quarters") has 270° written on the circle, although full labels in the angle's own unit are refused because they give the answer. The easy tier of made items can ask for π/2, π and 3π/2 the same way.
+- From 3 marks clockwise, a press on the start mark gives "1 whole turn clockwise", not "No turn". The code means it, but a student may not expect it.
+- Home and End do nothing on the turning circle. A slider usually answers them.
+- The words are new and the owner has not seen them. The printed question has no circle and its key no answer; the lane says that is next.
+
+**What I ran**
+
+- Off build the same as the base, file by file (784 files). Ledger 0 against main `32a5b9bb41f4`; lint 0.
+- Courses on, a student's Home is 695.1 KB on this base and was 694.8, so 0.3 KB more, as the lane says. That puts it near 690.7 joined with main (limit 693.0). This last figure is a sum, not a build: I did not join this patch with main. As with its base, it must land on a main that has #937.
+- `unitCircle`, `planeFigures`, `proofBuilder`, `exactAnswers` and `newCourseStandards` browser checks: all exit 0.
+- The 156 platform test files that are changed by it or name a file it changes: 1,900 tests, 1,900 pass, 0 fail.
+- Contrast against the drawing, light and dark: labels 16.1 and 16.0, empty marks 6.1 and 12.3, marked 4.5 and 8.3, the focus ring 4.5 and 10.1. In a Windows contrast theme a marked angle is solid and an empty one a ring. Nothing on it moves by itself.
+- Fourteen faults of mine: 11 red. Two of the greens are item 4. The third put only a mark's number in the "not marked" label; the same fault with the angle written out is red.
+- Not run by me: the full suite on this tree (the lane's: 22,316 tests, 22,314 pass, 0 fail, 2 skipped), a real phone (touch was sent through the browser), a real screen reader, and other controls pressed while a slow verdict is on its way.
+
 ### The landing files for polish batches five to twelve, third cut (no switch)
 
 `slice-patches/landing-five-to-twelve/` on `claude/lane-polish-fixes` (`1e9160c00`), cut on main `0d0883f236ff`. **TAKE for all eight, in order, with the owner's yes.** Nothing is owed. This is the cut to land.
@@ -222,7 +250,7 @@ With the courses on, Home no longer carries the sentences of the 106 Geometry an
 - The Pre-Flight worker is built with the full standards, so it needs no fetch.
 - CI: 24 of main's last 300 changes touch the job's files, as the lane says. Another 48 change CI itself, which runs every job.
 - Ten faults of mine, nine red.
-- Full suite, the lane's, on this tree: 22,289 tests, 22,287 pass, 0 fail, 2 skipped. Joined with main `c9734b4b6bbe`, the lane's: 22,391 tests, 22,389 pass, 0 fail, 2 skipped. My own is running; its numbers go here.
+- Full suite, the lane's, on this tree: 22,289 tests, 22,287 pass, 0 fail, 2 skipped. Joined with main `c9734b4b6bbe`, the lane's: 22,391 tests, 22,389 pass, 0 fail, 2 skipped. My own on this tree, in 12 parts: 22,289 tests, 22,287 pass, 0 fail, 2 skipped, the same count.
 
 **Owed before `NEW_COURSES` goes on.** The lane has built both, as `NEW-COURSES-LIVE-TITLES`, not delivered yet:
 
