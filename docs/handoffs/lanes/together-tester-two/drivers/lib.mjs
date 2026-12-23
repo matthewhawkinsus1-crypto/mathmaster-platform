@@ -1,4 +1,5 @@
 // Shared by the walks. TREE=<assembled checkout>, ORIGIN=<served demo school>, SHOTS=<folder>, REAL_CLOCK=1 for today's date.
+import './guard.mjs'; // first: blocks and logs every host but this machine, and stops the driver if it cannot (GUARD_LOG names the log)
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -17,7 +18,6 @@ export const treeFile = (file) => fs.readFileSync(path.join(TREE, file), 'utf8')
 export const school = async (options = {}) => {
   const make = process.env.REAL_CLOCK ? (b, o) => b.newContext(o) : newSchoolContext;
   const context = await make(browser, { viewport: { width: 1366, height: 768 }, hasTouch: false, ...(process.env.STATE ? { storageState: process.env.STATE } : {}), ...options });
-  await context.route('**/*', (route) => (/^(https?:\/\/127\.0\.0\.1|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
   return context;
 };
 export const errors = [];

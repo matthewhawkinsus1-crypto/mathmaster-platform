@@ -21,6 +21,16 @@ Demo school, 1366 by 768, no touch screen, the school's own clock (a December We
 | A secure Test in the new student view | The frame lane's driver, with everything on: 193 checks, all pass, a course Test and a practice test, 1366 and 390 wide. I did not walk one by hand |
 | Data displays, on the emulator rig (the real rules and functions; My Math Path has no published practice in the demo school) | A bar graph and box plots drawn, answered wrong and right; the server marks both as it should. The questions are the 21 drafts, put in the rig's bank by my script. Dot plots, histograms and stem-and-leaf plots were not reached |
 
+## Shapes on the Plane on a phone, `NEW_COURSES` on
+
+390 by 844, touch, every switch on, new student view and today's. It works although it has no phone profile (M8). The grid is 294 px square, nothing runs off the side, no control is under 32 px, a finger places the three points, and the rule and the moves can be entered. All three are marked correct in both views, one run each. Submit is a scroll away on two of the three (937 and 852 of 844), as is usual on a phone.
+
+## How the walks are run now
+
+Every driver of mine starts with `drivers/guard.mjs`: it refuses and logs any request that is not to this machine, and stops unless it has first seen real addresses refused. `drivers/inNoNetwork.sh` runs a driver, its server and the emulators in a network with no way out. Example: `BUILD=<built demo school> TREE=<checkout> GUARD_LOG=<file> ./inNoNetwork.sh ./school.sh node studentTools.mjs`. Repeated behind both, with the same results as before: the demo school opening, the new tools by mouse, and data displays on the emulator rig.
+
+`planeSpace.mjs` failed once in four runs with all on ("A is tilted", a mouse drag), and passed the other three: a check to watch, not a finding.
+
 ## Step 2, part two: every switch ON
 
 Tree `694cb12562bf` (the five build switches set to true). Exit 0: lint, build, `build:firebase`. The first-load check fails (M4).
@@ -46,7 +56,7 @@ The single switches were built once each.
 
 **`tests/tools` with all on: 2,083 of 2,084, exit 1.** The one is M8.
 
-**Not run with all on:** the other emulator suites of `full-platform-suite.yml` (exports, purges, backfills, account merge, storage rules and the like), and the accessibility, contrast and capability browser workflows. The platform suite on the newest tree is running; with all on it has not been run.
+**Not run with all on:** the other emulator suites of `full-platform-suite.yml` (exports, purges, backfills, account merge, storage rules and the like), and the accessibility, contrast and capability browser workflows. The platform suite with all on is running.
 
 ## Step 2, part one: every switch OFF
 
@@ -59,7 +69,9 @@ Every built site here was built once, with one fixed build stamp.
 | The whole tree against `main` | 48 files changed, 4 added: the teacher patches P1 to P25 as well, some of which show in the classic view on purpose (P25) |
 | First load, whole tree against `main`, gzip | sign-in 0; student Home +2; teacher Home -101 |
 
-**Full platform suite, all off, on the first tree `16ebfd9e313f`: 22,499 tests, 22,491 passed, 6 failed, 2 skipped, exit 1.** Bisected: four came with Plane Space (three fixed by its newest cut, M6 is left), one was my own joining of two import lines (fixed in my tree; a test reads them as two lines), one is M7. **Not re-run on the newer tree**; the files of those six were, with two red (M6, M7).
+**Full platform suite, all off, on the first tree `16ebfd9e313f`: 22,499 tests, 22,491 passed, 6 failed, 2 skipped, exit 1.** Bisected: four came with Plane Space (three fixed by its newest cut, M6 is left), one was my own joining of two import lines (fixed in my tree; a test reads them as two lines), one is M7. 
+
+**The newest tree `e63afc07170e`, all off, no seed workaround, one run alone: 22,504 tests, 22,500 passed, 2 failed, 2 skipped, exit 1.** The two are M6 and M7; nothing new.
 
 Exit 0: lint, build, first-load budget, `build:firebase`, writing check. The switch ledger exits 1 (finding M2).
 
@@ -133,3 +145,5 @@ Raise only. Each row was seen on one walk, in the new teacher and student views;
 | My Path, a session, a wrong answer on a data display | One amber line, "The bar gives a number of students, not a percent." Nothing says the answer was wrong, and the count of tries has scrolled away | yes | student | | the rig's made-up student; all on |
 | My Path, any question before an answer is typed | "Check my answer" is white on pale grey: it looks missing, not waiting | yes | student | | the same |
 | Grades on a phone, new student view | "Hide grade" wraps onto three lines: an eye, "Hide", "grade" | no | student | `[data-hide-grade]` | Kai Adler; all on |
+| Shapes on the Plane on a phone | The directions tell a phone's owner to "focus the grid and use the arrow keys and Enter" | no | student | | New Tools Tour, question 2; all on, both student views |
+| Shapes, name the moves, on a phone | With a second move open, the triangle and its image have scrolled away, so the moves are chosen without seeing them. [Picture](together-tester-two/pictures/P-shapes-moves-phone.png) | no | student | | New Tools Tour, question 4; all on, both student views |

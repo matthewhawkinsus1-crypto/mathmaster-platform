@@ -1,6 +1,7 @@
 // A data display in My Math Path, new student view, on the emulator rig (review-student-chromebook-day/rig, unpacked into TREE): the real rules and functions.
 // Every question in the bank becomes one of the 21 data-display drafts, in turn. A student opens a session, reads displays, answers wrong and right.
-//   TREE=<checkout with the switches on> RIG_NEW_VIEW=1 RIG_SHOTS=<folder> node walkDataDisplays.mjs
+//   GUARD_LOG=<file> TREE=<checkout with the switches on> RIG_NEW_VIEW=1 RIG_SHOTS=<folder> node walkDataDisplays.mjs
+import './guard.mjs'; // first: blocks and logs every host but this machine
 import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL } from 'node:url';
 const TREE = path.resolve(process.env.TREE); const rig = (f) => import(pathToFileURL(path.join(TREE, 'docs/handoffs/lanes/review-student-chromebook-day/rig', f)).href);
 const { device, tab, log, browser, shot, text } = await rig('work.mjs'); const { seed, db } = await rig('seed.mjs'); const { seedPath } = await rig('extras.mjs'); const { ORIGIN } = await rig('lib.mjs');
