@@ -218,8 +218,9 @@ Two merges: #941 (lesson content and its marking) and #948 (a reopened Warm-Up).
 
 - **All 26 apply unchanged, same sha256.** Stacked with `ALL-26-STACKED.patch`: tree `b404ade08991`, ledger exit 0. Nothing else has run on this base.
 - **Which browser jobs run where,** by the lanes lead's rulings of 16:40 and 16:52 UTC (one built file differs between the two mains, the Administration screen "Path coverage"):
-  - **On the newest main, 24 jobs:** all 21 of `student-teacher-journeys`, because they use `tests/browser/teacherWorkflow/fakeServer.js`, which now runs the changed marking code; `pass3-test-cycle-lifecycle` and `pass3-test-cycle-rich-tools`, because they turn in and mark Tests on the changed server functions; `question-family-cases-browser`, because it reads questions. The 21 had not started, so they run there only; the other three run a second time.
-  - **On `dc8f618d28a3`, the rest.** I name no job for Administration, Path coverage: I have not found one that opens it, by the names of the 82 jobs' commands.
+  - **On the newest main, 49 jobs.** All 21 of `student-teacher-journeys`: they use `tests/browser/teacherWorkflow/fakeServer.js`, which now runs the changed marking code. `pass3-test-cycle-lifecycle` and `pass3-test-cycle-rich-tools`: they turn in and mark Tests on the changed server functions. `question-family-cases-browser`: it reads questions. All 24 of `accessibility-certification`, and `work-view-opener-cover`: most of them share `tests/browser/accessibilityTeacherScreens.mjs`, whose list of screens opens Administration, "Path content coverage" (line 449). I took the whole group, not only the jobs that reach that screen.
+  - **On `dc8f618d28a3`, the other 33.**
+  - Of the 49, four had already run on `dc8f618d28a3` or were running, and run a second time.
 - **First group on `dc8f618d28a3`: 8 of 8 pass** (Live Challenge, the pass-3 emulator jobs, keyboard and names, which has ROW-109's and ROW-180's own check).
 
 ## On `dc8f618d28a3` (15:25 UTC, 23 December)
