@@ -40,6 +40,21 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-23 11:31 UTC: audit two says TAKE on four patches, once their conditions are met
+
+From `claude/lane-audit-two` at `ca5bafd2a`. All on `c9734b4b6bbe`.
+
+| patch | verdict | waits for |
+| --- | --- | --- |
+| settings stay with their class, `55ed974b…` | TAKE | CI's checks on the new main (and the owner's yes: it is held) |
+| given week, `05bde298…` | TAKE | the owner's yes, and those checks |
+| teacher not greeted as the student, `127cb922…` | TAKE | the same |
+| planned is not the given week, `4521595a…` | TAKE | the same |
+
+The audit broke the edited checks and finds them at least as strict as main's. **Not read by it:** the two preview forms. **Not in this verdict:** the list patch `838bdd71…` and Q253 `8d75f615…`.
+
+**Follow-up, not in these patches:** a student the server does not count in the class (no class, or a disabled account) has no entry in its answer, and the tab still says "0 of 4". The box should be left out there too. It is the audit's suggestion, not a condition. Putting it in now would change an audited hash and restart the browser jobs, so it is kept for a small patch on top.
+
 ## 2026-12-23 11:25 UTC: suites and plain checks on the new main, all green; the browser jobs are running
 
 **Tree:** all six held patches joined on `c9734b4b6bbe`, `8cefe98c456d3d9c6ebec2090a75599c7d4d31de`. The six were run together, not each alone. Nothing was red, so nothing had to be split.
