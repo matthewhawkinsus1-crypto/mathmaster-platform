@@ -30,7 +30,7 @@ A search of several words now finds a skill when every word is there, in any ord
 - `tests/browser/ccmrPlanHub.mjs`, extended: no findings at 1366 and 390. On main's code it fails.
 - Ledger exit 0, lint 0. On top of the checker lane's patch: 235 related tests pass, ledger exit 0.
 - First load, compressed / written: student Home +3 / 0 bytes, teacher Home 0 / 0, sign-in -2 / 0.
-- Full platform suite: see the lane's status page.
+- Full platform suite: 22,219 tests, 22,217 pass, 0 fail, 2 skipped (the two always skipped).
 - Firestore reads added: none.
 
 ## Meets other patches
