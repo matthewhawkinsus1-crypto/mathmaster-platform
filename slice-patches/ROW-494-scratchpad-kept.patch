@@ -1,0 +1,372 @@
+From 25c59535989e900ac22a998f05d8948e4f74f696 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 12:10:52 +0000
+Subject: [PATCH] My Math Path, Corrections and Recovery keep a scratchpad
+ drawing (polish walk row 494)
+
+What Save & Close saved is there when the scratchpad opens again; the next question starts clean. In memory only. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
+---
+ .../switch-ledger/notes/scratchpad-kept.md    |  11 ++
+ .../switch-ledger/src/QuestionEngine.jsx.json |   3 +
+ .../student/SectionRecoveryRunner.jsx.json    |   6 +
+ src/QuestionEngine.jsx                        |   8 +-
+ .../student/SectionRecoveryRunner.jsx         |   9 +-
+ tests/browser/scratchpadKept.html             |   1 +
+ tests/browser/scratchpadKept.mjs              | 115 ++++++++++++++++++
+ tests/browser/scratchpadKeptMain.jsx          |  53 ++++++++
+ tests/platform/scratchpadKept.test.mjs        |  27 ++++
+ 9 files changed, 230 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/scratchpad-kept.md
+ create mode 100644 docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json
+ create mode 100644 tests/browser/scratchpadKept.html
+ create mode 100644 tests/browser/scratchpadKept.mjs
+ create mode 100644 tests/browser/scratchpadKeptMain.jsx
+ create mode 100644 tests/platform/scratchpadKept.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/scratchpad-kept.md b/docs/plans/switch-ledger/notes/scratchpad-kept.md
+new file mode 100644
+index 000000000..2bbb7da14
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/scratchpad-kept.md
+@@ -0,0 +1,11 @@
++# My Math Path, Corrections and Recovery keep a scratchpad drawing (polish walk row 494)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong, for a student:** they drew on the scratchpad, pressed "Save & Close", opened it again, and the page was blank.
++
++**What changes:** the drawing is there when it is opened again. In Recovery it is also there after going to another question and back.
++
++**What does not:** the drawing lives in the page's memory only. It is not sent to the server, the teacher does not see it, nothing is written to the device, and a reload or leaving the screen still loses it. The next question starts on a clean page. Ordinary assignments keep their pages with the student's record, as before.
++
++Held by `tests/platform/scratchpadKept.test.mjs` and `tests/browser/scratchpadKept.mjs`.
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index eea6d80e9..e1b80c4f1 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -1,9 +1,12 @@
+ [
++{"key":"05eab18ef1c8e382","at":"+747","box":"a","what":"NEEDS THE OWNER'S YES: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md)"},
+ {"key":"0795f0fe0c927f5f","at":"+208,4","box":"b","what":"Classwork notes: +const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')"},
+ {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
+ {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
+ {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
+ {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
+ {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
++{"key":"9f332d67cfc56a69","at":"+2152","box":"a","what":"NEEDS THE OWNER'S YES: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md)"},
++{"key":"c46347f56f433397","at":"+2128,5","box":"a","what":"NEEDS THE OWNER'S YES: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md)"},
+ {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json b/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json
+new file mode 100644
+index 000000000..79c3680f8
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"4a145e58ce48d6c7","at":"+900","box":"a","what":"NEEDS THE OWNER'S YES: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md)"},
++{"key":"5278056f8de5d82b","at":"+267,2","box":"a","what":"NEEDS THE OWNER'S YES: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md)"},
++{"key":"663b96c66e97aba0","at":"+219,3","box":"a","what":"NEEDS THE OWNER'S YES: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md)"},
++{"key":"766816d0dbfae0d5","at":"+593","box":"a","what":"NEEDS THE OWNER'S YES: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md)"}
++]
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index 743d586d3..23e6ed172 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -744,6 +744,7 @@ function QuestionEngineBody({
+   }, [sectionComplete]);
+   const [scratchpadDataUrl, setScratchpadDataUrl] = useState('');
+   const [scratchpadPages, setScratchpadPages] = useState(null);
++  const scratchpadSavedForRef = useRef(undefined);
+   const [unchangedConfirmOpen, setUnchangedConfirmOpen] = useState(false);
+   // The "values have not changed" confirm: named by its heading, opens on
+   // Go Back (the safe choice), Escape = Go Back, focus returns to Submit.
+@@ -2124,7 +2125,11 @@ function QuestionEngineBody({
+     if (scratchpadLoading) return;
+     setScratchpadLoading(true);
+     try {
+-      const saved = await onLoadScratchpad?.();
++      // My Math Path and Corrections keep no pages of their own: what was saved
++      // here for this question is what opens again. The draft key names it: the
++      // same question dealt again is another one, with a clean page.
++      const saved = await onLoadScratchpad?.()
++        || (scratchpadSavedForRef.current === draftKey ? { pages: scratchpadPages } : null);
+       setScratchpadDataUrl(saved?.dataUrl || '');
+       // A record saved before pages existed carries only dataUrl, and the
+       // overlay falls back to it. Nothing already saved needs migrating.
+@@ -2144,6 +2149,7 @@ function QuestionEngineBody({
+     await onSaveScratchpad?.(list, metadata);
+     // Work on the scratchpad is work the teacher can open.
+     if (list.length) attemptSignals.noteToolWork();
++    scratchpadSavedForRef.current = draftKey;
+     setScratchpadPages(list);
+     setScratchpadDataUrl(list[0] || '');
+   };
+diff --git a/src/components/student/SectionRecoveryRunner.jsx b/src/components/student/SectionRecoveryRunner.jsx
+index 4d4002b12..1e67dd2ea 100644
+--- a/src/components/student/SectionRecoveryRunner.jsx
++++ b/src/components/student/SectionRecoveryRunner.jsx
+@@ -216,6 +216,9 @@ function PinnedQuestion({
+   // assignment, so its questions follow the same setting, by the same rules
+   // (an assessment's setting only narrows; QuestionEngine resolves it).
+   assignmentCalculatorMode = null,
++  // Scratchpad pages by question, for a runner the student can go back in.
++  // In this page's memory only: leaving the Recovery drops them.
++  scratchpads = null,
+ }) {
+   // A stored plan item whose pin did not survive normalizeRecoveryRecord (a
+   // pin from another build, a damaged record) is null here. Reading
+@@ -261,8 +264,8 @@ function PinnedQuestion({
+       resolutionTechnicalDetails={false}
+       onGrade={onGrade}
+       onStepGrade={onStepGrade}
+-      onLoadScratchpad={async () => null}
+-      onSaveScratchpad={async () => null}
++      onLoadScratchpad={async () => scratchpads?.current[pin.fingerprint] || null}
++      onSaveScratchpad={async (pages) => { if (scratchpads) scratchpads.current[pin.fingerprint] = { pages }; }}
+       questionRecord={questionRecord}
+       maximumAttempts={maximumAttempts}
+       draftKey={buildQuestionDraftKey({
+@@ -587,6 +590,7 @@ export const UNAVAILABLE_QUESTION_NOTICE = 'MathMaster could not grade this Reco
+ function AssessmentRunner({ assignment, entry, studentId, studentProfile, onExit, onRecord }) {
+   const { confirm } = useToast();
+   const plan = entry.plan;
++  const scratchpads = useRef({});
+   // Never a question a teacher replaced: the summary passes the active plan.
+   const items = useMemo(() => (Array.isArray(plan?.items) ? plan.items : []), [plan]);
+   // Answered and graded before a teacher replaced another question: kept,
+@@ -893,6 +897,7 @@ function AssessmentRunner({ assignment, entry, studentId, studentProfile, onExit
+       ) : (
+         <PinnedQuestion
+           item={current}
++          scratchpads={scratchpads}
+           question={currentQuestion}
+           assignmentId={assignment.id}
+           assignmentCalculatorMode={assignment?.toolPolicy?.calculator || null}
+diff --git a/tests/browser/scratchpadKept.html b/tests/browser/scratchpadKept.html
+new file mode 100644
+index 000000000..a9b35d7c0
+--- /dev/null
++++ b/tests/browser/scratchpadKept.html
+@@ -0,0 +1 @@
++<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Scratchpad kept</title></head><body><div id="root"></div><script type="module" src="/tests/browser/scratchpadKeptMain.jsx"></script></body></html>
+diff --git a/tests/browser/scratchpadKept.mjs b/tests/browser/scratchpadKept.mjs
+new file mode 100644
+index 000000000..d08aebc74
+--- /dev/null
++++ b/tests/browser/scratchpadKept.mjs
+@@ -0,0 +1,115 @@
++// MY MATH PATH, CORRECTIONS AND RECOVERY KEEP A SCRATCHPAD DRAWING (polish walk row 494).
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/scratchpadKept.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN=<origin> if not http://127.0.0.1:5188.)
++//
++// A student draws, presses Save & Close and opens the scratchpad again: the
++// drawing is there. The next question's scratchpad is empty, even when it is the
++// same question dealt again (the harness deals one). In Recovery, in
++// the whole app, the drawing is also there after another question and back.
++// Nothing drawn is in the device's storage. Exit code 1 on any miss.
++
++import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
++import { RECOVERY_ASSIGNMENT_TITLE, SUBMITTING_STUDENT_ID } from './teacherWorkflow/recoveryFixture.js';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const PAD = '[aria-label="Full-screen scratchpad"]';
++let misses = 0;
++const check = (ok, label) => { if (!ok) misses += 1; console.log(`${ok ? 'PASS' : 'MISS'} ${label}`); };
++
++const padOn = (page) => {
++  const canvas = page.locator(`${PAD} canvas`).first();
++  const ink = () => canvas.evaluate((node) => {
++    const { data } = node.getContext('2d').getImageData(0, 0, node.width, node.height);
++    let dark = 0;
++    for (let at = 0; at < data.length; at += 4) if (data[at + 3] > 40 && data[at] + data[at + 1] + data[at + 2] < 380) dark += 1;
++    return dark;
++  });
++  const open = async () => {
++    await page.getByRole('button', { name: /scratchpad/i }).filter({ visible: true }).first().click();
++    await canvas.waitFor({ timeout: 20_000 });
++    await page.waitForTimeout(700);
++    return ink();
++  };
++  const close = async () => {
++    await page.locator(PAD).getByRole('button', { name: /Save & Close/ }).click();
++    await page.locator(PAD).waitFor({ state: 'detached' });
++    await page.waitForTimeout(300);
++  };
++  const draw = async () => {
++    const box = await canvas.boundingBox();
++    const at = (x, y) => [box.x + box.width * x, box.y + box.height * y];
++    await page.mouse.move(...at(0.2, 0.3));
++    await page.mouse.down();
++    await page.mouse.move(...at(0.7, 0.5), { steps: 12 });
++    await page.mouse.move(...at(0.3, 0.7), { steps: 12 });
++    await page.mouse.up();
++    return ink();
++  };
++  return { open, close, draw };
++};
++
++const walk = async (name, page, next, back = null) => {
++  const pad = padOn(page);
++  const empty = await pad.open();
++  const drawn = await pad.draw();
++  check(drawn > empty + 100, `${name}: a line is drawn (${drawn - empty} dots of ink)`);
++  await pad.close();
++  const again = await pad.open();
++  check(again > empty + (drawn - empty) / 2, `${name}: Save & Close, then open again (${again - empty})`);
++  await pad.close();
++  await next();
++  const other = await pad.open();
++  check(other <= empty + 20, `${name}: the next question's scratchpad is empty (${other - empty})`);
++  await pad.close();
++  if (back) {
++    await back();
++    const returned = await pad.open();
++    check(returned > empty + (drawn - empty) / 2, `${name}: another question and back (${returned - empty})`);
++    await pad.close();
++  }
++  const stored = await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }]));
++  check(!stored.includes('data:image'), `${name}: no drawing is in the device's storage`);
++};
++
++for (const viewport of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
++  for (const surface of ['path', 'corrections', 'recovery']) {
++    const name = `${viewport.width} ${surface}`;
++    const context = await newSchoolContext(browser, { viewport });
++    const page = await context.newPage();
++    page.setDefaultTimeout(30_000);
++    page.on('pageerror', (error) => check(false, `${name}: ${error.message}`));
++    try {
++      if (surface === 'recovery') {
++        await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&recovery=p0&as=student&studentId=${SUBMITTING_STUDENT_ID}`, { timeout: 180_000 });
++        await page.getByText('Log Out').first().waitFor({ timeout: 90_000 });
++        await page.goto(`${ORIGIN}/grades?recovery=p0&as=student&studentId=${SUBMITTING_STUDENT_ID}`, { timeout: 180_000 });
++        const row = page.locator('tr, li, article, section').filter({ hasText: RECOVERY_ASSIGNMENT_TITLE }).filter({ has: page.getByRole('button', { name: 'See results' }) }).last();
++        await row.getByRole('button', { name: 'See results' }).first().click();
++        await page.getByRole('button', { name: 'Continue Exit ticket Recovery' }).first().click();
++        const items = page.locator('[data-recovery-item]');
++        await items.first().waitFor();
++        await page.waitForTimeout(1500);
++        const to = (at) => async () => { await items.nth(at).click(); await page.waitForTimeout(1500); };
++        await walk(name, page, to(1), to(0));
++      } else {
++        await page.goto(`${ORIGIN}/tests/browser/scratchpadKept.html?surface=${surface}`, { timeout: 180_000 });
++        await page.getByRole('button', { name: /scratchpad/i }).filter({ visible: true }).first().waitFor({ timeout: 90_000 });
++        await walk(name, page, async () => { await page.evaluate(() => window.__mmNext()); await page.waitForTimeout(1000); });
++      }
++    } catch (error) {
++      check(false, `${name}: the walk ran to the end: ${error.message.split('\n')[0]}`);
++      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name.replace(' ', '-')}.png` });
++    }
++    await context.close();
++  }
++}
++await browser.close();
++if (misses) process.exitCode = 1;
+diff --git a/tests/browser/scratchpadKeptMain.jsx b/tests/browser/scratchpadKeptMain.jsx
+new file mode 100644
+index 000000000..48859e538
+--- /dev/null
++++ b/tests/browser/scratchpadKeptMain.jsx
+@@ -0,0 +1,53 @@
++// Harness for tests/browser/scratchpadKept.mjs: a question with a tool, as My
++// Math Path shows it (?surface=path, the real PathSessionPlayer) and as
++// Corrections shows it (?surface=corrections, RichQuestionRuntime mounted the
++// way TestCycleCorrections.jsx mounts it). window.__mmNext() gives the next one.
++import React, { useEffect, useState } from 'react';
++import { createRoot } from 'react-dom/client';
++import '../../src/index.css';
++import '../../src/App.css';
++import { ToastProvider } from '../../src/ui/Toast.jsx';
++import PathSessionPlayer from '../../src/components/student/PathSessionPlayer.jsx';
++import RichQuestionRuntime from '../../src/components/question/RichQuestionRuntime.jsx';
++import { buildPublicToolPayload } from '../../functions/shared/pathToolContracts.mjs';
++import { PATH_TOOL_QUESTIONS } from '../platform/fixtures/pathToolQuestions.mjs';
++
++const surface = new URLSearchParams(window.location.search).get('surface') || 'path';
++const authored = PATH_TOOL_QUESTIONS.intervalNumberLine;
++const itemAt = (index) => ({
++  ...buildPublicToolPayload(authored),
++  questionInstanceId: `scratchpad-kept-${surface}-${index}`, questionType: 'intervalNumberLine', prompt: `${authored.prompt} (${index})`,
++  attemptsAllowed: 3, attemptsUsed: 0, applicableSupports: [], teksCode: 'A.5A',
++});
++
++function Harness() {
++  const [index, setIndex] = useState(1);
++  const [item, setItem] = useState(() => itemAt(1));
++  useEffect(() => {
++    window.__mmNext = () => { setIndex(index + 1); setItem(itemAt(index + 1)); };
++  }, [index]);
++  if (surface === 'corrections') {
++    return (
++      <RichQuestionRuntime
++        key={item.questionInstanceId}
++        question={{ ...item, runtimeMode: 'corrections' }}
++        mode="corrections"
++        draftKey={`corrections-${item.questionInstanceId}`}
++        attempt={{ used: 0, allowed: 3 }}
++        onSubmit={async () => null}
++      />
++    );
++  }
++  return (
++    <PathSessionPlayer
++      session={{ sessionId: 'scratchpad-session', status: 'active', sessionKind: 'practice', requiredQuestions: 5, summary: { completedQuestions: 1 }, target: { alignmentKey: 'texas:A.5A' } }}
++      questionInstance={item}
++      lastGradingResult={null}
++      isSubmitting={false}
++      studentProfile={{}}
++      onSubmitAnswer={async () => null}
++    />
++  );
++}
++
++createRoot(document.getElementById('root')).render(<ToastProvider><main className="app-container"><Harness /></main></ToastProvider>);
+diff --git a/tests/platform/scratchpadKept.test.mjs b/tests/platform/scratchpadKept.test.mjs
+new file mode 100644
+index 000000000..34294631c
+--- /dev/null
++++ b/tests/platform/scratchpadKept.test.mjs
+@@ -0,0 +1,27 @@
++/*
++ * MY MATH PATH, CORRECTIONS AND RECOVERY KEEP A SCRATCHPAD DRAWING (polish walk row 494).
++ *
++ * Drawn, closed and opened again in a browser by tests/browser/scratchpadKept.mjs, which is
++ * run by hand. This holds the three lines it rests on.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++const read = (name) => executableSource(readFileSync(new URL(`../../src/${name}`, import.meta.url), 'utf8'));
++
++test('the engine opens what was saved here when its host keeps nothing, for this question only', () => {
++  const engine = read('QuestionEngine.jsx');
++  const open = region(engine, 'const openScratchpad = async () => {', 'const saveScratchpad = async', 'opening');
++  assert.match(open, /await onLoadScratchpad\?\.\(\)\s*\|\| \(scratchpadSavedForRef\.current === draftKey \? \{ pages: scratchpadPages \} : null\)/);
++  const save = region(engine, 'const saveScratchpad = async', 'setScratchpadDataUrl(list[0]', 'saving');
++  assert.match(save, /scratchpadSavedForRef\.current = draftKey;/);
++});
++
++test('Recovery gives each question its own pages back, from memory only', () => {
++  const runner = read('components/student/SectionRecoveryRunner.jsx');
++  assert.match(runner, /onLoadScratchpad=\{async \(\) => scratchpads\?\.current\[pin\.fingerprint\] \|\| null\}/);
++  assert.match(runner, /onSaveScratchpad=\{async \(pages\) => \{ if \(scratchpads\) scratchpads\.current\[pin\.fingerprint\] = \{ pages \}; \}\}/);
++  assert.match(region(runner, 'function AssessmentRunner(', 'const submittedIds', 'the runner'), /const scratchpads = useRef\(\{\}\);/);
++});
+
+base-commit: 5e709c6d28acea39ecb569e95f1e38ff8e7d5273
+-- 
+2.43.0
+
