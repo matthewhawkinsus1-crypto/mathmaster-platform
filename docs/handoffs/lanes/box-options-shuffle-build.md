@@ -5,6 +5,16 @@
 
 ## Latest, newest first
 
+### 2026-12-23 19:30 UTC: jobs not yet started move to main `7ce89961f5ce`
+
+By the lanes lead's word, a job not yet started that opens the step solver, multi-relation algebra or linear intercepts, or marks a step through a server, runs once on the newest main in place of twice. Each driver, its helpers and the pages it opens were searched, ignoring case, for: step algebra, multi-relation, linear intercept, `equationWorkspacePlanner`, `stepAlgebraDriver`, radical, Solver Race, and the names of the test server and the server's marking code.
+
+- **Stay on `716113f5d045`** (tree `9a1d04fb…`): the 13 jobs already started there, and two in which the search found nothing: `pass3-systems-rush-screens`, `teams-family-emails`.
+- **Moved, 66 jobs:** every other one. The search found nothing in `submit-and-finish` and `restored-draft-focus` either, but both drive the demo school, whose server marks answers, so they move as well.
+- **The 13 started on `716113f5d045`** each matched the search at least once. In doubt a job runs again, so they repeat once at the end: the six keyboard sweeps, the three Lab jobs, `browser-focus-not-obscured`, `browser-accessibility-new-teacher-view`, `certify/capabilities`, `question-family-cases-browser/journeys`.
+
+The queue changes over when the two jobs now running have ended. The main then newest is used, and named here.
+
 ### 2026-12-23 19:20 UTC: the patches hold on main `7ce89961f5ce`
 
 **Main moved to `7ce89961f5ce50c0ca5306495a7dc7b5bd30cfa0` (#951, step credit).** Patch 1, 2C-MIN and 2C apply unchanged, same sha256. None touches a file it changed, nor a ledger record of one. Trees: 1 + 2C `11f8f4500ab0ff7d6961740400a859989b04ab74`; 1 + 2C-MIN `e6629f1ee9736ca8e1fb419e3e120642ea3ddfc7`. Ledger against this main: exit 0 for patch 1 and for each pair; exit 1 for the second patch on patch 1 alone, as before. On 1 + 2C the six test files #951 changed or added, with this lane's two, pass: 163 of 163. First load is not measured on this main.
