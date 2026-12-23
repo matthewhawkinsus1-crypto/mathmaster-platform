@@ -15,12 +15,14 @@ The lane re-cut once more. Every R2 file below is withdrawn. All sha256s and tre
 | 6-FIRST-PDF.ON-4 | **TAKE** | `7543fcfa955cdfc043714f198321ebdc016d8eadb222bdd627c4b73edb7c4db4` | `918f1e35da28` |
 | 4T-DRAWN-PARTS | **TAKE** | `d7c0523f28e4bed92ec3a526dd2c0afda8cbfb9e34154255717f98c86e069ae6` | `4dda47fca5d6` |
 | 4E-INK-IN-EVERY-THEME | PENDING the full suite | `579e2fe4fea47ba33999834db81a7f91ff3c4280abdb0ece55bd9b8f048309ab` | `8790a1da8016` |
-| 4D-INTERVAL-ENDS | PENDING the full suite | `e9ab59fceebf22622c9318398db350a7c19cdf0a6e27f9d26ea2178646424d3b` | `2ba140695e71` with the newer interval patch |
+| 4D-INTERVAL-ENDS.R2 (replaces `e9ab59fc…`) | PENDING the full suite | `f629434960037fda1e2e830b5fb4c6e233d5e765df37f184653de1001432ee46` | `8dc68b032d71`, on `INTERVAL-KEEPS-BOTH-ENDS` `b56985893d5c43bf123b2d8369c8b93cef7dfecbeba01506d906805ad3f026f4` |
 
-- **Which interval patch.** 4D was cut on `INTERVAL-KEEPS-BOTH-ENDS` `42d5776b…` (tree `ecf9223ddeed`, as the README says). The student-screens lane has replaced that with `d7e5a7de81ba…`. **Use the newer one:** by its own notes the older draws mended brackets a little heavier than the rest, which can point at one choice. 4D applies unchanged on it. I audited that pair.
+- **Which interval patch.** 4D was cut on `INTERVAL-KEEPS-BOTH-ENDS` `42d5776b…` (tree `ecf9223ddeed`, as the README says). The student-screens lane has replaced that with `d7e5a7de81ba…`, and then with `b5698589…`, which adds only test cases. **Use the newest:** by its own notes the older draws mended brackets a little heavier than the rest, which can point at one choice. The code I audited, `e9ab59fc…` on `d7e5a7de…`, is the same in 4D.R2 on `b5698589…`; two test files differ.
 - **4D:** every half-open interval among the built-in choices prints right, and shows right on the student's screen. Of 890 typeset labels and choices, only the five broken ones changed.
 - **4E:** the first questions of one lesson, printed in all three exports, are the same file byte for byte in the light and the dark theme. Before, all three differed; on the student sheet looked at, the title was nearly invisible in dark.
 - First load by content 0 for each; check and ledger exit 0. Its own tests and the three existing tests that 5 and 10 turn red all pass here. Four faults planted, all red.
+
+**R3 is withdrawn too;** the lane is making R4 with the findings of round two. What follows was read on R3.
 
 **To read only, until the integrator clears the build plugin:** P, 5 to 12 (R3) and 13 rebuilt in order; trees match. 4B and 4C (R3) not rebuilt.
 
@@ -65,7 +67,7 @@ The lane withdrew its first cuts of 5 to 10. These replace them, rebuilt on `mai
 - **Faults planted: 11, all red,** among them the one that had stayed green in patch 4.
 - **Student sheets:** 1,162 pages in 57 exports, none stopped, none over the foot. The lane's count is now the same.
 - **12, 4B.ON-12 and 4C.ON-4B-12:** first load 0 bytes by content, check and ledger exit 0 for each; four faults planted, all red. 12 orders and names the graphs to choose from by the screen's own rule, and 4B's rule for them is the screen's word for word.
-- **Still running:** the full suite on the tree after 11, then on 4C.ON-4B-12, which holds everything.
+- **Full suite on the tree after 11** (R2, tree `eacacc39280b`): 24,263 tests, 24,256 pass, **3 fail**, 4 skipped. The three are the ones named above, one from 5 and two from 10; nothing else. No suite was run on 12, 4B or 4C of R2, which are withdrawn.
 
 ## Verdicts, round one
 
