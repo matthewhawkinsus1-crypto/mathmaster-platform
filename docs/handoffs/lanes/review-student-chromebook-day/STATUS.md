@@ -20,6 +20,10 @@ fonts, says so in its log, and refuses to run if it cannot. **Not counted until 
 parts of findings 18 and 23 and of "Chrome's own zoom" (rows of toolbar, what covers what). Letter sizes in pixels do not depend on the font. Every
 picture in `shots/` so far is in Inter. Checks that read behaviour or data keep their result, "drawn in Inter".
 
+**Math fonts (15:00 UTC).** Until 23 December several scratch trees had `node_modules` as a link, and there the dev server refuses the math fonts. Waiting because of it: the
+layout checks in `dolCloseCopy.mjs` (bell words), first run in such a tree; queued again in a tree with a real copy. The rig's drives use a built app,
+which carries its own math fonts. The run on `0d0883f236ff` uses real copies throughout.
+
 *Corrected:* this file and the first line of the own-numbers patch wrote that commit as "48069868092b", which is no commit; it is `480698680928`.
 
 | Patch | Finding | State | sha256 | Cut on, tree |
