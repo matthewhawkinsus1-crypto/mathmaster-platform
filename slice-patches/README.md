@@ -40,13 +40,16 @@ They are cut on 4E.
 
 ## On top of 15, each by itself
 
+**16 is new and answers the open row on page counts.** On paper it changes more than the others, so it can be taken or left.
+
 | | File | What it is, and what it stands on | Tree after | sha256 |
 | --- | --- | --- | --- | --- |
+| **16** | `WORKSHEET-16-FEWER-PAGES.HELD.patch` | The same questions on fewer pages: a graph by itself stands beside its work box or its answer, an answer's lines are as tall as their type, a key prints no empty plane, and no heading says only "Graph". On 15 | `c413d143ad3bd123c976e2e5b575ec398b80623c` | `edff21c8103b14a6c3348aabad8fff580f4d5c2924d03d4774534e6b0db74196` |
 | 4D | `WORKSHEET-4D-INTERVAL-ENDS.ON-15.R4.HELD.patch` | "[0, ∞)" prints with both ends. On 15 with the student-screens lane's `INTERVAL-KEEPS-BOTH-ENDS` (`b5698589…`, tree `2b1ec265990f`), never before it | `623b30ed85e1d44cb9a1fe541be0dbfb57b01f9c` | `4869e16d85f0eaec2f81f4c3b5f25314938f573d2727cdd50ed598d668c35860` |
 | 4B | `WORKSHEET-4B-SCREEN-ORDER.ON-15.R5.HELD.patch` | The sheet prints in the screen's order. On 15 with `EVEN-CHOICE-SHUFFLE-1` (`070c01df…`) and `-2A-BARE-PROP` (`c1ea450a…`), tree `d241b61f0ecc`; lands together with them, never before | `84575000a5e3eee1f17e894cfff218df1e87b0c4` | `30321eb3a566c67761acb421ad9e53f758a7d5cd4834d54cdf4ca92ef10de14b` |
 | 4C | `WORKSHEET-4C-ONE-VALUE.ON-4B-15.R5.HELD.patch` | Last, on 4B. Waits for the integrator's word on `src/app/student/studentWorksheetExport.js` too | `f00dd1c6b3980b24eb810e3fd0678c8a3945f1e5` | `4566590296f3693d104313c7d7450ed03833782274b795359cb4ee0f5d02b1c1` |
 
-13, 4D and 4B each stand on 15, not on one another: the second to land has its change-ledger notes cut again. 4B now edits no test of `main`'s; the shuffle pair's own version of `packetToolPolishBoardTableLab` is the stricter one and stays.
+16, 13, 4D and 4B each stand on 15, not on one another: the second to land has its change-ledger notes cut again. 4B now edits no test of `main`'s; the shuffle pair's own version of `packetToolPolishBoardTableLab` is the stricter one and stays.
 
 ## Two ways to land, and the ledger
 
@@ -74,7 +77,9 @@ They are cut on 4E.
 
 - **Two of my own faults, mended where they came in.** Patch 11 had moved the foot up and left the limit for questions where it was. My claim for 11, "none runs over a page foot", used that same limit and was wrong; the same claim for 3 and 10 was true, the foot stood lower then. 3 and 4 had left long questions' graphs behind.
 - **What is left, student sheets, 18 pages.** Twelve are a plane, cards or a table the student works on, which must not be printed twice: Algebra 1 DOL 3 Review 4 and 12, its Honors 4, 12 and 14; Thanksgiving Packet 9, Honors 10; Algebra 2 Honors Packet 4; L1 Day 2 Function Attributes 4 (two of that number) and 5; T2 L1 Honors 1. Six are four graphs in two rows, which would fill every page: T2 L5 13 and 14, both versions. On these the page now says how the question begins.
-- **Open, and not acceptable as ready (the lead's ruling):** the keys, 937 pages before this cut and 955 now; the long Honors packet, 50 student pages where `main` has 33. Student pages less than half full went from 118 to 128.
+- **The page counts, open by the lead's ruling, and what 16 does.** All lessons, stack to 15, then with 16: student 1,151 to **1,083**, teacher 1,449 to **1,298**, key 955 to **752**. Student pages less than half full: 128 to 114. No box over the foot's line, no notice, every part still there.
+- **What was waste:** 117 key pages were 9's, whose answer lines stood in a line taller than their type; the rest of the key's was empty planes, which `main` prints there too, and answers set under a graph instead of beside it. On student sheets a card with a plane was some ten pixels too tall for two to share a page.
+- **The long Honors packet:** 50 to **41** student pages, teacher 56 to 49, key 40 to 28. `main` has 33 student pages, and prints neither the parts nor anywhere to draw for these 65 questions. The graphs lesson: 31 to 30, teacher 37 to 36, key 28 to 16.
 - **The graphs lesson,** 35 questions: `main` 28 student pages, without the parts; 40 before this cut, **31** now; teacher 48 to 37. **The long Honors packet,** 65 questions: `main` 33 student pages; 34 after 4; 51 before this cut, **50** now; teacher 65 to 56. Its growth is patches 5 to 8, somewhere to draw and every step. How much of it is waste is not worked out yet.
 
 ## Existing tests of `main`'s that the stack edits
@@ -92,4 +97,5 @@ CI's `audit:theme-colors` went red on 4E (found by the lead's gates), and it wou
 - **Page counts** were made on the cut before, on `main` `c9734b4b6bbe`; those of 15 were counted again after the colours and are the same. The code that lays the pages has not changed since.
 - **Faults planted, all red,** on the cut before the colours: 13 in 7G and 3 more in made-up questions, 2 in 11, 1 in 14; on 4E now, 1.
 - **Running now, on `main` `5e709c6d28ac`:** the platform suite, `tests/tools` and CI's plain checks on 1 to 4E, then on the stack to 15; CI's browser jobs on 1 to 4E, 63 jobs, one at a time; then build, first-load budget and first load by content for every patch alone.
+- **16:** 5 faults planted, 5 red; the sheet's 207 tests pass; lint, ledger, `switchLedger.test.mjs` and `audit:theme-colors` 0. No build, first load, suite or browser job yet.
 - **Not run:** CI's browser jobs on P to 15 and on 4D, 4B, 4C; the emulator suites; `build:firebase`; any full suite for 13, 4D, 4B and 4C.

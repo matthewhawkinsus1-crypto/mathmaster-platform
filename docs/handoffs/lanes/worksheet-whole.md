@@ -7,7 +7,7 @@ Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest firs
 - 1 to 4E, then P to 15, then 13, 4D, or 4B with 4C, each on top. 1 to 4E are the same files. The four files that moved on `main` are none of ours.
 - **Two landing routes.** One pull request for each patch, in order, needs nothing more. Several as one need the records-only join of `slice-patches/README.md`, laid last.
 - **No colour is added,** so no baseline patch is cut.
-- **Open:** the keys grew from 937 to 955 pages, and the long Honors packet is 50 student pages against `main`'s 33. Not ready until that is worked out.
+- **Fewer pages, patch 16,** held, on 15. The keys go from 955 pages to 752, student sheets from 1,151 to 1,083, teacher copies from 1,449 to 1,298. The long Honors packet goes from 50 student pages to 41; `main`'s 33 leave out the parts and anywhere to draw. What was waste, and whose: `slice-patches/README.md`.
 
 ## 2026-12-23 (UTC): 4E turned a check of CI's red, and is mended
 
