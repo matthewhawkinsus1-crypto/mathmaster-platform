@@ -50,6 +50,8 @@ These containers draw `system-ui` in Inter; CI draws it in DejaVu Sans, which is
 
 **Nothing was changed or held because of a red seen only in Inter:** every fault these patches cure is red again in CI's fonts, the last-try line under the bar and the cut-off keyboard ring among them.
 
+**The formulas' fonts were right.** My test folders share one `node_modules` through a link, which the lead asked every lane to check at 14:58. All my servers, and the rig's, are set to serve files from outside the folder. Asked in the browser on the three kinds of server these results came from: every formula font answered 200, none was refused, and KaTeX's own faces were loaded. So nothing here waits for that.
+
 **Fixed-width text:** the bell schedule's time boxes are drawn by the browser in a fixed-width font, and which one CI uses is not known. The patch does not change that font, but its cards are laid out round those boxes. At 360 each time box has a row of its own, so a wider font has room there; at 390 two stand side by side.
 
 ## What a teacher sees change, on a screen narrower than 768 only
@@ -242,7 +244,7 @@ The three questions, asked of each of the 28: does any step (1) close a question
 
 **How often its watcher wakes,** measured by the audit: once as a question opens, 2 in all for two points and a long drag on a graph, and none while typing, scrolling or idle.
 
-**Not run yet:** the full suite with it. The new browser check is in no workflow. Chromium only.
+**The second cut, `e8004ab9`:** the audit reads it right, take on the owner's yes once the full suite is in. Its browser check on the whole ruled order (tree `8d23f7e31d43`), in CI's fonts: 12 of 12. **The full suite is running.** The new browser check is in no workflow. Chromium only.
 
 ### What a student sees change
 
