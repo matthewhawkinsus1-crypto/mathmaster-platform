@@ -33,7 +33,12 @@ Newest first. Raised only, unless the row is in this lane's own files.
 - **2026-12-23, 04:07 UTC, the lanes lead.** Group A's suites received; audit one's verdict is TAKE on all three; they wait for the integrator's files and the owner's rows. Build group B as held drafts on the newest main, one small patch per finding, right answers marked wrong first, with the same checks. Do not touch how a fraction plus or minus something is read (Q260, Q261) or function notation in a key (Q271).
 - **2026-12-23, 04:12 UTC, the lanes lead.** The file list is agreed. "Agreed that 'none right to wrong' cannot hold for B2 to B5: for those, list every right-to-wrong answer, show each is unfinished work and that no key is refused, and write the one sentence the owner would say yes to for each." State the moved expectation in B2's note and tell the solver lane. Deliveries to audit one after A.
 
+- **2026-12-23, 07:46 UTC, the lanes lead, to every build lane. A new rule** (`docs/handoffs/lanes/lane-rules.md` on `claude/lanes-lead`): a patch is not delivered until every CI browser check that touches a file it changes, or types an answer into a box it affects, has run on main alone and with the patch, behind the shared rig. Each check is named with its exit code on both. A check red on main too is said to be so, with the proof. A check that turns red is never edited to pass.
+
 ## Audit verdicts
+
+- **2026-12-23, 08:15 UTC, audit one on the group B recut (`6d76eee5d`).** "All six trees match, ledger exit 0 each, and all three changes are right. Nothing to change in the patches." The TAKE waits for the list of CI browser checks. It graded the same 931,993 answers: no key's own spelling lost, no natural answer newly wrong. The compound-inequality reader: 1,400,000 random comparisons, no difference from main. B6: 23,684 comparisons, only unsolved inequalities and unnatural spellings changed. 1,523 tests pass.
+  - **For the owner's note, no code change:** with B4, `9+16=25` is wrong for a teacher's key `3^2+4^2=5^2`, because every power in the key must be in the answer. Not reached, as on main: `4=4` for `16^(1/2)=4`, and `y-2=-\frac{x}{2}+3` for `y-2=-(1/2)(x-6)`.
 
 - **2026-12-23, 07:16 UTC, audit one on group B, direct and through the lanes lead.** It graded 931,993 answers on 18,518 shipped boxes before and after; no key's own spelling changed verdict. **B1 TAKE, B3 TAKE, B2 TAKE WITH CHANGES, B4 and B5 TAKE WITH A CHANGE.** All wait for the owner's yes. "None of the five may be described as 'no right answer is newly marked wrong' until all three are in."
   - **B2, two musts.** The lesson hold stopped answers that are right: `V(t)<8` and `8>V(t)` for `V<8`; `(x)>5`, `\left(x\right)>5` and `x(t)>5` for `x>5`. And `5<(x)` and `{x}>5` went right to wrong. `x*1>5` and `-(-x)>5` may stay refused; say so in the note.
@@ -77,7 +82,7 @@ Newest first. Raised only, unless the row is in this lane's own files.
   | B1 | "Where a box asks for a simplified polynomial, one pair of brackets round a one-term answer, `(-12x^7)`, is right." |
   | B2 | "Where the answer is a solved inequality such as `m > 175`, the student must get the letter alone: a lesson says 'Solve it' and uses no try, and My Math Path marks it wrong." |
   | B3 | "Where a box asks for the equation after substituting, its solution, `x = 2`, is not the answer." |
-  | B4 | "Where a box asks for `7^2 = 49`, `49 = 49` is not the answer." |
+  | B4 | "Where a box asks for `7^2 = 49`, `49 = 49` is not the answer." To know: every power in the key must be there, so `9 + 16 = 25` is wrong for a teacher's key `3^2 + 4^2 = 5^2`. |
   | B5 | "Where a box asks for point-slope form, `y - 2 = -4x + 24`, with the bracket multiplied out, is not the answer." |
 
   **The sweep, group A against group B** (214,631 answers, 3,886 boxes):
