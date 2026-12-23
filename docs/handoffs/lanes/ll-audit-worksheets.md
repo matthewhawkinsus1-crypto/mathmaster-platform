@@ -9,7 +9,7 @@ All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Eve
 | Patch | Verdict | sha256 | On | Tree after |
 | --- | --- | --- | --- | --- |
 | WORKSHEET-2B-WHOLE-ANSWERS | **TAKE** | `c347263321c688aea1080e75c47f0cb54247dac1903b96b3450058e92f53f17f` | patches 1, 2 | `5d637b42e351cfe7ccb75c0688748e71d169ad00` |
-| WORKSHEET-4-PARTS-AND-CHOICES | **TAKE** | `ccd65b1557e6a5f6716929d54a66f212e4c7c83809f8d43111faba04e90d9f72` | patches 1, 2, 2B, 3 | `e5b92365d535c83f03139e3f0af56f0682db29d9` |
+| WORKSHEET-4-PARTS-AND-CHOICES | **TAKE WITH CHANGES** (first posted as TAKE; corrected) | `ccd65b1557e6a5f6716929d54a66f212e4c7c83809f8d43111faba04e90d9f72` | patches 1, 2, 2B, 3 | `e5b92365d535c83f03139e3f0af56f0682db29d9` |
 | WORKSHEET-4B-SCREEN-ORDER | PENDING | `a919f2b45033972b317f2210eb0a3493f109b6fc2afe9cc61990b925b54e741f` | patch 4 with EVEN-CHOICE-SHUFFLE-1 (`740599b1…2f66`) and 2A (`f2f1994a…157c`) | `2c63f39d26595130ef94f4b9ce753606305aded8` |
 | WORKSHEET-4C-ONE-VALUE | PENDING | `53523d2019039640ad09985ea91f323bcf7c9d89f4033a0c2327b8845d0a69d9` | 4B | `e2370cc9a78c639794b571dd58b7a269e7e3a9b9` |
 | WORKSHEET-5-ROOM-TO-DRAW | **NOT YET** | `ccc2ae5bd778a92b846f02ffcf4f14d2aa66d0bab28cba80adb75ea36059e4d9` | patch 4 | `f5ace87353d6809c44fd6cc1d65e3cb898f71240` |
@@ -21,7 +21,12 @@ All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Eve
 
 **2B: TAKE.** Thirteen questions change on the answer key and teacher copy, none on a student sheet. I read all thirteen against their questions: right. On patch 2, 16 things asked for in 10 questions were missing from the key; now none is, apart from graphs, which the key does not draw. Six faults planted, all red. Cosmetic only: `(10, 125/2)` where a teacher would write $62.50.
 
-**4: TAKE.** Seen on paper, on screen and in the model. One gap in its tests: take the line that draws the parts out of `assignmentWorksheetPdf.js` and every worksheet test stays green. My prints would show it; the suite would not. Worth a test, not worth holding the patch.
+**4: TAKE WITH CHANGES.** I first posted TAKE. A look at the printed pages changed it.
+- **To change: a half-open interval prints wrong.** The choice "[0, ∞)" prints as "0, ∞)", and "(−∞, 1]" as "(−∞, 1])". Seven built-in questions, all on domain and range: `L1_Absolute_Value_Transformations_Bridge_20260828` stored questions 12 and 18, `L2_Day1_Parent_Functions_Key_Attributes` 2, 11 and 12, `L2_Day2_Transformations` 1, `L3_Inverse_Linear_Functions` 2.
+- **It is on the student's screen today, on `main`,** seen on the real question screen for the last of these. The patch copies it to paper faithfully. The cause is MathLive's reader of plain-text mathematics, `convertAsciiMathToLatex`, which wants brackets in matching pairs. "[0, 20]" is right. The patch can mend the paper in `appendPrinted`; the screen needs a patch of its own.
+- All 1,652 labels, choices and cards the sheet typesets were compared with their source for lost brackets, digits and signs. These intervals are the only ones wrong.
+
+One gap in its tests: take the line that draws the parts out of `assignmentWorksheetPdf.js` and every worksheet test stays green. My prints would show it; the suite would not. Worth a test, not worth holding the patch.
 
 **5: NOT YET.** Two changes needed.
 1. **It adds to the first load:** 184 bytes on student Home, by content. `assignmentWorksheetWorkspaces.js` imports `systemsWorkspaceMode.mjs`, which a first-load file also uses, so the bundler splits it into a file of its own.
@@ -72,6 +77,7 @@ The check passes at every step. As built, `main` is 934 bytes under the failing 
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| **Student's question screen, live on `main`:** Algebra 2 Honors, Inverse Linear Functions, warm-up 3, and six more domain and range questions | The choice [0, ∞) reads "0, ∞)", and [2, ∞) reads "2, ∞)": the opening bracket is gone | yes | student, teacher, visitor | `src/MathDisplay.jsx`, its `ascii-math` format, through MathLive | built-in lesson, made-up viewer |
 | Printed worksheet, "Analyze the exponential parent function f(x)=2ˣ" (graph analysis) | The y-axis runs to 2000, so the curve lies flat on the x-axis and the y-intercept cannot be read. The screen's own window is −2 to 6 | yes | student, teacher | `src/platform/resources/assignmentWorksheetPdfModel.js`, `graphBounds` | built-in lesson, "Sample Student" |
 | Printed worksheet, District DOL1 review, warm-up question 4 (with patch 7) | A page with one sentence on it and nothing else. The six graphs are on the next page and the two answer lines on the page after | yes | student, teacher | `src/platform/resources/assignmentWorksheetPdf.js`, `cardsNode`: the cards are one block that cannot part | built-in lesson, "Sample Student" |
 | Printed worksheet, District DOL1 review, warm-up question 1 | "Build the mapping for this relation" and no relation | yes | student, teacher | mappings, listed by the lane as not whole yet | built-in lesson |
