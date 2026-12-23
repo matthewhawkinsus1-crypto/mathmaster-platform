@@ -4,7 +4,34 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 ## Verdicts
 
-### 23 December 2026, 11:52 UTC: THE NEWEST PREVIEW, `58fc4d254`. Read this one
+### 23 December 2026, 12:15 UTC: THE FINAL SIXTEEN on `58fc4d254`. Read this one
+
+**All sixteen are TAKE, together, in the lane's order.** Branch `claude/lane-demo-sample-work` at `313f15d09`. Final tree, rebuilt here: **`b9cef88c9c5c81d813f0b6578a91ca1a20057e31`**, as the lane says. With the four files of `main` `5e709c6d28ac` on top: `8b5bf0f95fa038d30fb30f4cea135f5043719137`; nothing to mend.
+
+| Patch | What I read |
+| --- | --- |
+| The first fifteen | Every step gives the lane's tree, to `0655eaf45b6aa695287b0bec6805d09547fff9c3`. Fourteen are the files I took before |
+| `HELD-DEMO-WORDS-ON-58fc4d254` (`dd0e6835e80260457045d0b549f9db67342637187525ee6d2cb548f71a12d9a4`) | The same added and removed lines as the cut I took. The preview's new line stays where the preview has it |
+| `DEMO-WRITTEN-WEEK` (`fdb9aaf068fba1be39e81403fad85ac5e0c032e9ebde2ead634608a2514dcbaa`) | My own `CHANGE-7-QUINN.patch`, byte for byte, chosen by the lead's ruling. **I wrote it, so on this one I am not a second pair of eyes;** another reader may want its 15 changed lines |
+
+`DEMO-GIVEN-WEEK` (`31de0ac81489`) is withdrawn.
+
+| Ran on `b9cef88c9c5c` | Result |
+| --- | --- |
+| Changed under `src/`, `functions/`, the rules or workflows | Nothing |
+| `ledger:switches`, the sixteen as one | exit 0 |
+| Demo, preview and ledger tests | 90 of 90 |
+| `demoEveryScreen.mjs`, own build | exit 0, 62 screens |
+| **The edited check by itself**, on a build where a teacher still reads "0 of 4" | exit 1, on "A student, My Math Path" and nothing else |
+| Quinn Tran on the teacher's page and Quinn's own | Grade so far 67.33 on both; the teacher's page counts 2 of 3; the Weekly Path table 67% |
+| Fault: the server does Quinn's week too | Red |
+| The ordinary school's nine forms, the video school's 702 records | The same as `58fc4d254` alone |
+
+**Running:** the whole platform suite, `tests/tools` and CI's plain checks on `b9cef88c9c5c`; CI's `student-teacher-journeys` on `6816b351a`. There `teams-family-emails` is red as `KNOWN-LOCAL-RESULTS.md` says: exit 9 twice, all 139 checks ok.
+
+**At landing:** the preview's picture `laptop-teacher-sees-the-given-week.jpg` needs retaking. The set fills Quinn's skills map, and the page now opens with a retention check due.
+
+### 23 December 2026, 11:52 UTC: the fifteen on the newest preview, `58fc4d254`
 
 **The fifteen do not go onto `58fc4d254` as they are.** They stay TAKE on `115ca35d2` and `6816b351a`.
 
