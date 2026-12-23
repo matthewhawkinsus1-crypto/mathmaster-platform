@@ -28,6 +28,13 @@ Raised only; none of these holds a patch unless its row says so.
 | Classic Home, "Live classroom ready" | "Home is using the lightweight live roster so it does not keep every student's historical grade record in memory" | It describes how the page is built | Every teacher on Classic |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Layout checks and fonts: polish layout results wait for a rerun
+
+This machine draws Inter, which is narrower than the font CI draws, so words that clip in CI can fit here. The polish lane reports the same for its own walks, and is running them again with `tests/browser/support/ciFonts.conf`.
+
+- **My verdicts on the polish patches stand for what they do.** Their layout at each width does not count, mine or the lane's, until that rerun is in. This includes ONE-NEXT-BUTTON and PATH-WRONG-CHOICE-NO-TICK.
+- **The landing set has been rerun** with CI's fonts (below), with 0 findings.
+
 ## The six polish patches: TAKE all six, with new cuts of 7, 46 and the combined one
 
 Each changes the usual view, so each also needs the owner's yes.
@@ -62,7 +69,24 @@ Each changes the usual view, so each also needs the owner's yes.
 
 ## The landing order on main `c9734b4b6bbe`: #901, #925, #926 and #928 TAKE, in that order, once CI's full run passes on each
 
-**Newest: main `c31cb695c453` (#948 and #941 are in). These are the trees that count now; the teacher view lane has the same four:**
+**Newest: main `716113f5d045` (#949 is in), and #958 (`8070abae66d5`) joins the set. These are the trees that count now:**
+
+| Our four first, then #958 | Tree | #958 first | Tree |
+| --- | --- | --- | --- |
+| #901 (`9e624b78bb60`) | `e5071da8307f` | #958 | `3a0319a015bd` |
+| the wording pull request | `7ed1c811ae6d` | #901, with `2242a2e8eb9d` | `5ef05328beeb` |
+| #925, with `02ab7d522360` | `33720451221e` | the wording pull request | `536c8eb6ff96` |
+| #926, with `39c601287589` | `964c60d1acb7` | #925, with `02ab7d522360` | `ce64ee590904` |
+| #958, with `f3d350566794` | `e00d34eab1a6` | #926, with `938f432030cf` | `873f890beca9` |
+
+- **The join with #958 is right.** I rebuilt both orders on `6cfea1a5890e` and got the teacher view lane's trees (`ac983cf65b58`, `4c79ccecf867`), then carried them here with no stop. #949 changes none of our files, and not `firestore.rules`.
+- **Read:** To review keeps both new sections, in the order Integrity reviews, Held Recoveries, late answers, Questions. The browser harness learns the call #958 adds. The two last trees differ only in the ledger records of one comment.
+- **Ran on `e00d34eab1a6`:** ledger exit 0 at each of the ten steps; lint and build exit 0 on the last. With the fonts CI draws: `newTeacherViewParity` 96 journeys, 0 findings; `plainDistrictWalk` 72 screens, 0 findings; `colleagueClass` passes. On `ac983cf65b58`: 778 related tests pass, 0 fail.
+- **Faults of mine, each caught by the "held" journey:** late answers put after Questions; no class passed to the list; a harness call that lists nothing.
+- **A correction to the lane's note.** It says the root administrator's To review always reads "Late answers could not be read". That is the harness only: on the server, `requireClassTeacher` lets the root administrator through.
+- **Not run:** the full suite. The lane is running it on `ac983cf65b58`. I read only the join; #958 itself was audited by another lane.
+
+**Before that, main `c31cb695c453` (#948 and #941 are in):**
 
 | Step | Tree |
 | --- | --- |
