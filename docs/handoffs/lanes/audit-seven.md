@@ -249,6 +249,20 @@ All trees match on `c874fbe1d87f` (last: `32bf934d5303`; the held flip `716f8f06
 
 X1 (`4cc822a9ca43`): the build is identical, and both my faults were red.
 
+## The student purge: plan and run counted differently
+
+Read at main `0d0883f23`; run in the emulators with made-up students, through the real tool as well as the batch.
+
+**Cause confirmed.** The dry run previews each student alone, so a Live Challenge award job shared by two planned students is "rewritten" for each. In the run they go one after another, and the last one empties the job, which is deleted. The claim in `functions/lib/studentDeletionBatch.js` that the two counts are equal is false for this case.
+
+**The run is right.** A job is deleted only when no award is left. In every mix tried, jobs with an award of a student outside the plan stayed, with that award unchanged.
+
+**`--verify` fails too.** Line 4 compares with the plan's count, reports lost documents, and suggests a missing receipt from another plan. The fix has to reach it.
+
+**One narrow gap for students outside the plan.** `cleanupStudentLiveChallengeAchievements` reads, then writes, with no transaction. A write to the same job in between is lost. If the award was already paid, the points stay and the job wrongly says "not processed". If the award was added in that moment, it is lost with the job.
+
+**Other shared records.** 24 other kinds were seeded with two planned students and one outside. Plan and run agreed on all of them. The copies under `teamsSyncClasses` (gradebook, report card, mirror) are the only others that can be deleted or rewritten; they differ only if one planned student's row names another.
+
 ## Not run
 
 A real Chromebook, a screen reader, a live account. The browser checks used the development build. My faults for 05-A were judged by its own platform tests.
