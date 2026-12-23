@@ -52,6 +52,22 @@ Each changes the usual view, so each also needs the owner's yes.
 - **If #928 is in first,** use the lane's `row-20-with-928` diff `54e2b48539a9` for patch 20.
 - **Passed earlier:** ledger, lint, build, first load unchanged, browser journeys and screen pictures, on main and on top of #926 with #928. My earlier related tests did not include this check, because the base I used was older.
 
+## The landing order on main `c9734b4b6bbe`: #901, #925, #926 and #928 TAKE, in that order, once CI's full run passes on each
+
+Main now also holds #922, #923, #930 to #933, #937 and #939. The teacher view lane made the four joins again (`327f7e118`, `slice-patches/pr-926-merges/README.md`). I did not repeat its steps: I merged the new main into my own four audited trees. All four come out the same as the lane's.
+
+| Step | Tree | Against the step before | Ledger |
+| --- | --- | --- | --- |
+| main into #901 | `c45706868fa9` | 40 files | exit 0 |
+| then #925 | `bea343c6192d` | 98 files | exit 0 |
+| then #926, with the roster fix | `e7078116e83d` | 137 files | exit 0 |
+| then #928, with its three patches and its record | `3f1b0f74da7e` | 44 files | exit 0 |
+
+- **#928's record:** `on-main-c9734b4b6/TeacherWorkspace.jsx.json`, sha256 `5dd5f3cc5c8b`. Without it the tree is `808a8f6be0f4`, as the lane says.
+- **The one new stop is right.** #901 and #923 both add import lines at one place in `LessonPreflightModal.jsx`. All three lines stay, #901's two first.
+- **Ran:** lint exit 0 on all four. On the last tree: build exit 0; 1,555 tests around the changed files pass, 0 fail; `colleagueClass`, `newTeacherViewParity` (96 journeys), `plainDistrictWalk` (72 screens) and the main `journeys` pass.
+- **Not run by me:** the full suite on these trees. The lane is running it on the last one. On the older main mine passed.
+
 ## Polish lane, batch twelve (six patches): five TAKE with the owner's yes, `FAILURE-NOTICES-TITLED-ONCE` TAKE WITH CHANGES
 
 `claude/lane-polish-fixes` at `57c44f7ef`, `slice-patches/`. Each alone on main `2e9ff54b9`; every sha256 and tree is as the lane printed it.
@@ -180,7 +196,7 @@ Each changes the usual view, so each also needs the owner's yes.
 - **After the four pull requests:** the first two go in clean. Report gaps stops at the accessibility workflow and two ledger records; keep both sides.
 - **Not run by me:** first load, a screen reader.
 
-## The landing order on main `2e9ff54b9`: #901, #925, #926 and #928 TAKE, in that order, once CI's full run passes on each
+## Older, replaced by the section on `c9734b4b6bbe` above. The landing order on main `2e9ff54b9`: #901, #925, #926 and #928 TAKE, in that order, once CI's full run passes on each
 
 I built the whole stack myself, main into each pull request and then landed, in the integrator's order. #929, now on main, brings five files and merges cleanly everywhere.
 
