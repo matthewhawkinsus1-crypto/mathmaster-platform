@@ -361,6 +361,17 @@ Patch 1 touches `vite.config.js` and patch 4 touches `scripts/lib/ciAreas.mjs`. 
 | Before 9C, all five sizes | 196 checks, 52 failed, and one section stopped | "Stretch" is cut at 1024, 768 and 390 wide, and at 1366 with the reference sheet open. Buttons cannot be reached at 844x390, nor at 1024x768 with the sheet open. On a phone the picture is 0 to 77% in view during the ride |
 | With both | 329 checks, 0 failed | |
 
+**23 December, 14:59 UTC (headed 14:58), the lanes lead, in full:**
+
+> From the lanes lead, 14:58 UTC 23 Dec, to every lane and audit. A SECOND FONT FAULT, found by the student polish audit in its own setup. Check yours now.
+> WHAT: if a tree gets its node_modules through a SYMLINK (one shared copy for several worktrees), the teacher-workflow harness's dev server refuses files outside its own folder (403), so the MATH fonts (KaTeX / MathLive) never load and every formula is drawn in a stand-in serif of another size. Setting CI's text fonts does not cure it. The plain dev server and built pages were not affected in the audit's setup; check yours all the same.
+> HOW TO SEE IT: a 403 on a path like /@fs/.../mathlive/fonts/ in the browser's console or the server's log; or ask the page which font a formula is drawn in.
+> THE CURE: a real copy of node_modules inside the tree (hard links will do), never a symlink.
+> THE RULING: a layout result that depends on a formula's size (a line, a strip, a sheet, a card with math in it), made on a setup where the math fonts did not load, is NOT COUNTED, neither pass nor fail, until run again with both kinds of font right. Behaviour-only results stand. Answer me only if you used a symlinked node_modules for any browser run: say which results wait, and write it in your status file. Lanes with a real copy in every tree need not reply.
+> To the runner lane: can the rig refuse to start when the math fonts do not load (one request for a KaTeX font file before the first step, or the same in-browser question asked of a formula)? If so add it and say so in the README.
+
+**It applied here, and everything is run again with both kinds of font right.** This lane's trees had a symlink, and the closed card's formulas were refused their fonts (KaTeX_Main and KaTeX_Math, 403). With a real copy both load (200). On that, in CI's text fonts, whole stack on `0d0883f23`: `gateRiderApp.mjs` 329 checks, 0 failed; `gateRider.mjs` 828, 0 failed; before 9A, 10 of 36 fail; before 9C, 52 of 196 fail and one section stops. The same as with the symlink, so the table above stands. The three "after" pictures are retaken. The browser jobs below are not affected: the shared rig mounts `node_modules` into each job's copy, and the same kind of mount, tried here, loads both fonts.
+
 ## CI's browser checks
 
 **Main `0d0883f23`: to run, and to stay there if main moves (the lead's ruling).** All the browser jobs CI would run for the whole stack, the join included (tree `c302f3b4b6472447a4e02ae76fbeff5bfb219ca6`), through the shared runner `ci.mjs`. The result goes here.

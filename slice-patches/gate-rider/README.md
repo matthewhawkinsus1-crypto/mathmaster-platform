@@ -197,7 +197,7 @@ The check reads titles only to catch a section that was mistyped or named as a t
 
 The other emulator suites of that workflow, mostly the district ones, were not run.
 
-**In CI's fonts** (23 December, whole stack with the join on main `0d0883f23`, tree `c302f3b4b6472447a4e02ae76fbeff5bfb219ca6`): the real app, 329 checks, 0 failed; the older page, 828 checks, 0 failed. **Every browser result below was drawn in Inter, which is narrower than CI's DejaVu Sans, so none of its layout measurements count** (the lanes lead's ruling, 14:12 UTC).
+**In CI's fonts** (23 December, whole stack with the join on main `0d0883f23`, tree `c302f3b4b6472447a4e02ae76fbeff5bfb219ca6`): the real app, 329 checks, 0 failed; the older page, 828 checks, 0 failed; both with the formula fonts loading too. **Every browser result below was drawn in Inter, which is narrower than CI's DejaVu Sans, so none of its layout measurements count** (the lanes lead's ruling, 14:12 UTC).
 
 **The second cut of 9C** (23 December, whole stack with the join on main `5e709c6d2`, tree `b36a962b6341b8f791f7e6d602fd4350af1a5691`; what is below this was run on the first cut, which differs in three lines of `GateRider.jsx` and in the check):
 
