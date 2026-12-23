@@ -5,6 +5,20 @@
 
 ## Latest, newest first
 
+### 2026-12-23 14:35 UTC: the browser jobs start again in CI's fonts
+
+**Every browser job, screen check and picture in the entries below this one was drawn in Inter. CI draws in DejaVu Sans, which is wider.** By the lanes lead's ruling, a check that measures text, size or position in Inter is not counted, whether it passed or failed.
+
+- **Not counted: every browser job passed so far, as a whole job,** but two. On 1 + 2C, main `474dd9eef5ed`: 8 passed. On 1 + 2A, main `c9734b4b6bbe`: 18 passed. Each holds at least one driver that measures, but `teacher-drafts` and `submit-and-finish` on 1 + 2A, which keep their result, drawn in Inter.
+- **Started again at 14:30 UTC:** all 81 jobs on 1 + 2C, the same files and main `474dd9eef5ed`, with the shared rig at `933dde7ac`.
+- **Keep their result on 1 + 2C, drawn in Inter, since they read behaviour or data only:** `captureRegistryToolResponses`, `mathEntryContract`, `renderStability`, `duplicateTabs`, `undoTyping`, `toolFocusAndUndo`, `toolPolicyGates`, `relationPlotGrading`, `unansweredChoiceGates`, `wheelEscape`, `moduleRecoveryLock`, `closedQuestionEnter`, `workViewReference`, `mathFontsProduction`, `submitNotQueued`, `day1SystemsJourney`. They were told apart by searching each driver for code that measures, not by reading each one through.
+- **This lane's own screen checks keep their result, drawn in Inter:** the order of the choices, on the question screen by itself and in the real app, and how many "[" are drawn. They read words and their order. None measures a box.
+- **Pictures in Inter:** `box-options-shuffle-build/even-choice-shuffle-before-after.png`. To be taken again in CI's fonts before the owner is shown it.
+- **One red in the last run in Inter:** `pass3-student-screens-2`, in `afterLastMiss.mjs`: `page.goto: Timeout 8000ms exceeded` on its first page, before any check of the app. Its 18 other drivers passed. It passed on 1 + 2A. Other suites were running beside it, which is the likely cause and not proved. The run above is its one re-run.
+- **`secureExamNavigation.mjs` passed whole on 1 + 2C,** 610 of 610, with the steps after the resize that did not run on 1 + 2A.
+- **Not touched by the font:** first load, ledger, lint and the platform suite. On 1 + 2C-MIN, main `0d0883f236ff`: shards 1 and 2 exit 0, 11,399 tests, 0 failed; shards 3 and 4, `tests/tools` and the plain checks are running.
+- **The worksheet lane cut 4B again on 1 + 2C-MIN** (its `696cd4b47`), with the two lines changed. Not checked here.
+
 ### 2026-12-23 13:55 UTC: on main `0d0883f236ff`, and under the worksheet lane's 4B and 4C
 
 - **The lanes lead's ruling:** until the integrator chooses, 2C-MIN is the form that could land, and the worksheet lane lays 4B and 4C on 1 + 2C-MIN.
