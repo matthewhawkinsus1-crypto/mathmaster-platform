@@ -68,26 +68,29 @@ Main now also holds #922, #923, #930 to #933, #937 and #939. The teacher view la
 - **Ran:** lint exit 0 on all four. On the last tree: build exit 0; 1,555 tests around the changed files pass, 0 fail; `colleagueClass`, `newTeacherViewParity` (96 journeys), `plainDistrictWalk` (72 screens) and the main `journeys` pass.
 - **Not run by me:** the full suite on these trees. The lane is running it on the last one. On the older main mine passed.
 
-## Polish lane, batch twelve (six patches): five TAKE with the owner's yes, `FAILURE-NOTICES-TITLED-ONCE` TAKE WITH CHANGES
+## Polish lane, batch twelve (six patches): TAKE all six, with the owner's yes
 
-`claude/lane-polish-fixes` at `57c44f7ef`, `slice-patches/`. Each alone on main `2e9ff54b9`; every sha256 and tree is as the lane printed it.
+`claude/lane-polish-fixes` at `57c44f7ef`, and `805b1df9b` for the second cut of `FAILURE-NOTICES-TITLED-ONCE`; `slice-patches/`. Each alone on main `2e9ff54b9`; every sha256 and tree is as the lane printed it.
 
 | Patch | sha256 | Tree | Verdict |
 | --- | --- | --- | --- |
 | `QUESTION-ARROWS-IN-SECTION` | `3213d91e5aa6` | `8f6761b50d55` | TAKE |
 | `PACING-PREVIEW-IN-WORDS` | `17c1855303f4` | `8e479055d5ed` | TAKE |
-| `FAILURE-NOTICES-TITLED-ONCE` | `4fe8d0ac55cc` | `6c5758b3aa32` | **TAKE WITH CHANGES** |
+| `FAILURE-NOTICES-TITLED-ONCE`, second cut | `40e2513b2fd5` | `da491988ded0` | TAKE |
+| the same, first cut | `4fe8d0ac55cc` | `6c5758b3aa32` | void |
 | `GRADES-TABLE-FITS` | `050f2a63625b` | `273004cff195` | TAKE |
 | `COMBINE-SAME-NUMBER` | `690b15a16819` | `c0c2b2538836` | TAKE |
 | `REPAIR-ANSWER-BESIDE-BUTTON` | `cce791e14a73` | `6da18414bb50` | TAKE |
 
-**Owed on `FAILURE-NOTICES-TITLED-ONCE`:** the headings must not skip a level. With the second title gone they go from level 2 to level 4. axe then reports one `heading-order` finding on that screen; with main's headings it reports none. That rule is advice in our own accessibility list, not a WCAG failure, but the patch adds it to a clean screen. The check should hold the order too.
+**Second cut of `FAILURE-NOTICES-TITLED-ONCE`: the point below is met.** In the new view only, the inner headings are now level 3 and the inner title is not drawn; the part keeps its name. axe reports nothing on that screen. Today's view keeps its title and levels, and the check fails when I take them away. Ledger and lint exit 0; 85 related tests pass, 0 fail.
+
+**What I asked for on the first cut:** the headings must not skip a level. With the second title gone they go from level 2 to level 4. axe then reports one `heading-order` finding on that screen; with main's headings it reports none. That rule is advice in our own accessibility list, not a WCAG failure, but the patch adds it to a clean screen. The check should hold the order too.
 
 - **Nothing graded or saved changes.** The arrows only stop offering a move that Save already undid. The combine and repair patches change where or how a line is said, not what is sent.
 - **Ran:** every product line read; ledger exit 0 on each and on the six joined (`9aecb51448e2` in my scratch copy); lint exit 0; 823 related tests pass, 0 fail; the six browser checks pass.
 - **Faults of mine:** six, one in each patch, all caught. A seventh, "provisional pacing" shown on every row, was not caught; the patch keeps that rule as main has it, so nothing is owed.
-- **After #928:** only `FAILURE-NOTICES-TITLED-ONCE` stops, at one ledger record.
-- **Still running:** my full suite on every polish patch I have audited in batches five, six, eight, ten and twelve, joined (`b208d25562b8`, ledger exit 0), and the lane's on batches seven to twelve.
+- **After #928:** five stop at nothing. The first cut of `FAILURE-NOTICES-TITLED-ONCE` stopped at one ledger record.
+- **Still running:** my full suite on every polish patch I have audited in batches five, six, eight, ten and twelve, joined (`b208d25562b8`, ledger exit 0; it holds the first cut of `FAILURE-NOTICES-TITLED-ONCE`), and the lane's on batches seven to twelve.
 - **Not run by me:** first load, the shared walks, a screen reader, combining two accounts against a real server.
 
 ## Polish lane, batch ten (six patches): TAKE all six, with the owner's yes
