@@ -1,4 +1,6 @@
-# The solver chain on main `0d0883f236ff` (23 December 2026): THE CHAIN TO USE
+> **Superseded by `../restack-c31cb695/`: 3A, 3B and 5E here no longer apply on the newest main. The other files are the same there.**
+
+# The solver chain on main `0d0883f236ff` (23 December 2026)
 
 Main took #944. Twelve of the thirteen, the alternative records and the letter pair are the same files as in `../restack-474dd9ee/`. **One is cut again: 4, the teacher's setting**, sha256 `a95cf48761d771f517dcb5e0f107f115ba45e5563a626b2881a73765a6fd9b8f` (it replaces `5b6724653000`). Not yet read by an audit.
 

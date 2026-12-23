@@ -1,0 +1,404 @@
+From 314534155369cb83beea24fafda8ac65f9fc91b3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:26:38 +0000
+Subject: [PATCH] Solver as a support, slice 5e: the owner's preview switch,
+ and the browser check in the new student view (tests only)
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ .../notes/solver-support-slice5.md            |   4 +
+ tests/browser/solverSupportDistrictStandIn.js |  13 +
+ tests/browser/solverSupportNewStudentView.mjs | 281 ++++++++++++++++++
+ ...olverSupportNewStudentView.vite.config.mjs |  13 +
+ tests/browser/solverSupportPreview.mjs        |  17 ++
+ tests/browser/teacherWorkflow/fakeServer.js   |   3 +
+ 6 files changed, 331 insertions(+)
+ create mode 100644 tests/browser/solverSupportDistrictStandIn.js
+ create mode 100644 tests/browser/solverSupportNewStudentView.mjs
+ create mode 100644 tests/browser/solverSupportNewStudentView.vite.config.mjs
+ create mode 100644 tests/browser/solverSupportPreview.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/solver-support-slice5.md b/docs/plans/switch-ledger/notes/solver-support-slice5.md
+index f144341b581e7d2518ed977c6c06622d29ad9074..59eb3c132336f3106a31c5f150b9407245eae12b 100644
+--- a/docs/plans/switch-ledger/notes/solver-support-slice5.md
++++ b/docs/plans/switch-ledger/notes/solver-support-slice5.md
+@@ -40,3 +40,7 @@ Both **(b)**, and both only in a build with the button. Off, the build is byte f
+ 
+ - `assignmentWorkspaceView.jsx` hands the question the assignment's settings, not the calculator setting alone. Without it the button never appears.
+ - `gradingControls.js` queues the attempt with the mark the question screen gave it. Without it the button works and every attempt is recorded as the student's own: found by pressing it in a browser (5e), where the device's attempt policy had dropped the mark.
++
++## 5e: the owner's preview, and the check that presses it
++
++Tests only: nothing under `src/` or `functions/` changes. `tests/browser/solverSupportPreview.mjs` opens locks 1 and 2 for a page served from a config under `tests/`; `node tests/browser/solverSupportNewStudentView.mjs` presses the button in the new student view, on a phone and a laptop, and reads what the made-up server (the real server's own record builder) stored.
+diff --git a/tests/browser/solverSupportDistrictStandIn.js b/tests/browser/solverSupportDistrictStandIn.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..9ccbdf8229d950ebab3eec3916dee2a8f2227b6c
+--- /dev/null
++++ b/tests/browser/solverSupportDistrictStandIn.js
+@@ -0,0 +1,13 @@
++// The district's later-screen switches as the real file has them, with the solver-support switch read from the page's
++// address (&district=off turns it off; on when absent). Served in place of src/platform/district/districtLaterScreens.js
++// by solverSupportPreview.mjs only: test pages and the owner's preview, never the site.
++import { LATER_DISTRICT_SCREENS, LATER_DISTRICT_SWITCHES as REAL } from '../../src/platform/district/districtLaterScreens.js';
++
++const on = typeof window === 'undefined' || new URLSearchParams(window.location.search).get('district') !== 'off';
++export { LATER_DISTRICT_SCREENS };
++export const LATER_DISTRICT_SWITCHES = Object.freeze({ ...REAL, solverSupport: on });
++export const laterScreenOn = (screen) => {
++  const feature = LATER_DISTRICT_SCREENS[screen];
++  if (!feature) throw new Error(`Unknown district screen "${screen}".`);
++  return LATER_DISTRICT_SWITCHES[feature] === true;
++};
+diff --git a/tests/browser/solverSupportNewStudentView.mjs b/tests/browser/solverSupportNewStudentView.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..dc7ecd2581d0ab12a7d49c97fa79617926da64f3
+--- /dev/null
++++ b/tests/browser/solverSupportNewStudentView.mjs
+@@ -0,0 +1,281 @@
++/*
++ * THE SOLVER AS A SUPPORT, INSIDE THE NEW STUDENT VIEW (slice 5e; tests only).
++ *
++ * The real app, signed in as a made-up student, `?studentView=new`, with the button's locks opened for this page
++ * (solverSupportPreview.mjs). The fixture has no question the rules admit, so this seeds one through the harness's store
++ * before the lesson opens, and `toolPolicy.solverSupport`. Nothing of the fixture is edited.
++ *
++ *   node tests/browser/solverSupportNewStudentView.mjs [--shots=<dir>]
++ *
++ * Held, on a phone (390x844) and a laptop (1366x768), and on the phone for the student with every accommodation:
++ *   - the button is under the answer box, in Classwork and in Practice, on a printed equation and on a story;
++ *   - on opening, the caret is in the equation box and Start is on the screen with nothing over it; Close and Submit can
++ *     be reached; closing gives the caret back to the button; the page does not scroll sideways;
++ *   - opening, setting up and Start mark nothing; a move spends no try and marks the attempt it was made in, as the
++ *     server's own code records it: not independent. The next attempt, with no move, is the student's own;
++ *   - a move, then leaving the question and coming back: the attempt is still marked;
++ *   - the panel says "done with help" only of a try that is marked, and refuses what it could not record;
++ *   - no button with the assignment's setting off, with the district off, with no calculator on the assignment, or on the DOL.
++ */
++import assert from 'node:assert/strict';
++import { spawn } from 'node:child_process';
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { balancedMove, cancelTerm } from './stepAlgebraDriver.mjs';
++import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const PORT = 5292;
++const ORIGIN = `http://127.0.0.1:${PORT}`;
++const SHOTS = process.argv.find((entry) => entry.startsWith('--shots='))?.slice(8) || null;
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++
++const server = spawn('npx', ['vite', '--config', 'tests/browser/solverSupportNewStudentView.vite.config.mjs', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], { cwd: repo, stdio: 'ignore', detached: true });
++process.on('exit', () => { try { process.kill(-server.pid, 'SIGKILL'); } catch { /* gone */ } });
++for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => process.exit(1));
++let up = false;
++for (let attempt = 0; attempt < 240 && !up; attempt += 1) {
++  try { up = (await fetch(`${ORIGIN}/tests/browser/teacherWorkflow/index.html`)).ok; } catch { /* not up yet */ }
++  if (!up) await new Promise((resolve) => { setTimeout(resolve, 500); });
++}
++assert.ok(up, `the harness did not start on ${ORIGIN}`);
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || (process.env.PLAYWRIGHT_MODULE ? undefined : '/opt/pw-browsers/chromium') });
++
++const LESSON = 'assignments/a-today';
++const DEVICES = {
++  phone: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
++  laptop: { viewport: { width: 1366, height: 768 } },
++};
++
++/** Opens today's lesson on a section whose every question is the seeded one. */
++const EQUATION = 'What value of w makes the equation 3(w + 3) = 2(w − 8) true?';
++const STORY = 'A theater club ordered youth T-shirts for $12 each and adult T-shirts for $18 each. The club ordered 11 T-shirts and paid $168 in all. How many adult T-shirts did it order?';
++const open = async ({ device, student = '910003', section = 'classwork', setting = true, district = 'on', prompt = EQUATION, answer = '-25', calculator = null }) => {
++  const context = await newSchoolContext(browser, { ...DEVICES[device], reducedMotion: 'reduce', deviceScaleFactor: SHOTS ? 2 : 1 });
++  await context.route('**/*', (route) => (/^(data|blob):|^(https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]/.test(route.request().url()) ? route.continue() : route.abort()));
++  const page = await context.newPage();
++  const errors = [];
++  page.on('pageerror', (error) => errors.push(error.message));
++  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=${student}&questions=real&studentView=new&server=1&district=${district}`, { timeout: 180000 });
++  await page.getByText('Log Out').first().waitFor({ state: 'attached', timeout: 180000 });
++  const seeded = await page.evaluate(({ lesson, role, on, id, text, key, mode }) => {
++    const store = window.__mmHarnessStore;
++    const stored = store.get(lesson);
++    // Only the section under test is left, so the lesson opens on it.
++    const sections = stored.sections.filter((entry) => entry.role === role).map((entry) => ({
++      ...entry,
++      questions: entry.questions.map(({ questionId, activityRole }) => ({
++        questionId, activityRole, type: 'multiAnswer', standard: 'A.5A',
++        prompt: text,
++        answerFields: [{ id: 'w', label: 'w', answer: key, inputProfile: 'number', answerFormat: 'number' }],
++      })),
++    }));
++    // The DOL opens only near the end of class: with no class window it is open now.
++    store.update(lesson, { sections, dol: { enabled: false }, toolPolicy: { ...stored.toolPolicy, ...(on ? { solverSupport: true } : {}), ...(mode ? { calculator: mode } : {}) } });
++    // Nobody has worked it: a finished question never shows the button, so it would prove nothing.
++    const grades = `grades/${id}`;
++    const record = store.get(grades);
++    if (record) {
++      const { [lesson.split('/')[1]]: _worked, ...rest } = record.gradesByAssignment || {};
++      store.set(grades, { ...record, gradesByAssignment: rest });
++    }
++    return sections.length;
++  }, { lesson: LESSON, role: section, on: setting, id: student, text: prompt, key: answer, mode: calculator });
++  assert.equal(seeded, 1, `the lesson has one ${section} section`);
++  await page.waitForTimeout(800);
++  // Home offers no Start for a lesson that is only a DOL: it is opened by its own address.
++  if (section === 'dol') await page.goto(`${ORIGIN}/assignments/a-today/dol/1?as=student&studentId=${student}&questions=real&studentView=new&server=1&district=${district}`, { timeout: 180000 });
++  else await page.getByRole('button', { name: /^(Continue|Resume Question|Start)/ }).first().click();
++  await page.locator('.mathmaster-question-stage').first().waitFor({ timeout: 60000 });
++  await page.locator('math-field').first().waitFor({ timeout: 60000 });
++  await page.waitForTimeout(1500);
++  assert.equal(await page.evaluate(() => document.documentElement.dataset.studentView), 'new', 'the new view is drawn');
++  return { page, errors, close: () => context.close() };
++};
++
++/** Scrolled to, is the element's middle its own (nothing over it) and on the screen? */
++const reachable = async (page, locator) => {
++  await locator.evaluate((element) => element.scrollIntoView({ block: 'center' }));
++  await page.waitForTimeout(500); // a picture or a hit test straight after a scripted scroll is too early
++  return locator.evaluate((element) => {
++    const box = element.getBoundingClientRect();
++    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
++    return Boolean(hit && (element === hit || element.contains(hit)));
++  });
++};
++/** On the screen now, with nothing over its middle? (No scrolling.) */
++const uncovered = (locator) => locator.evaluate((element) => {
++  const box = element.getBoundingClientRect();
++  const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
++  return Boolean(hit && (element === hit || element.contains(hit)));
++});
++const button = (page) => page.locator('[data-solver-support-button]');
++
++const type = async (page, value) => {
++  await page.locator('math-field').first().evaluate((field, next) => { field.setValue(next); field.dispatchEvent(new Event('input', { bubbles: true })); }, value);
++  await page.waitForTimeout(400);
++};
++const submit = async (page) => { await page.locator('.mathmaster-bar-submit').first().click(); await page.waitForTimeout(1500); };
++/** What the made-up server stored for the worked question, once it has `attempts` of them (its code is the real server's builder). */
++const stored = async (page, student, attempts = 1) => {
++  const recordOf = () => page.evaluate((id) => Object.values(window.__mmHarnessStore.get(`grades/${id}`)?.gradesByAssignment?.['a-today'] || {}).find((record) => Number(record?.totalAttempts) > 0) || null, student);
++  for (let tries = 0; tries < 60; tries += 1) {
++    const record = await recordOf();
++    if (Number(record?.totalAttempts) >= attempts && record?.gradedBy) return record;
++    await page.waitForTimeout(250);
++  }
++  return recordOf();
++};
++const startSolver = async (page, equation) => {
++  await button(page).click();
++  await page.locator('[data-solver-support-equation]').fill(equation);
++  await page.locator('[data-solver-support-start]').click();
++  await page.locator('[data-solver-support-board] .algebra-expression-anchor').first().waitFor({ timeout: 15000 });
++  await page.waitForTimeout(500);
++};
++
++for (const [device, student, section, story] of [
++  ['phone', '910003', 'classwork'], ['phone', '910003', 'practice', true], ['laptop', '910003', 'classwork', true], ['laptop', '910003', 'practice'], ['phone', '910005', 'classwork'],
++]) {
++  const at = `${device} ${student} ${section}${story ? ' story' : ''}`;
++  const { page, errors, close } = await open({ device, student, section, ...(story ? { prompt: STORY, answer: '6' } : {}) });
++  const shot = (name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${at.replaceAll(' ', '-')}-${name}.png`) }) : null);
++  assert.equal(await button(page).count(), 1, `${at}: the button`);
++  assert.ok(await reachable(page, button(page)), `${at}: the button can be reached`);
++  await shot('1-button');
++  await button(page).click();
++  await page.waitForTimeout(600);
++  assert.ok(await page.locator('[data-solver-support-equation]').evaluate((box) => box === document.activeElement), `${at}: the caret is in the equation box`);
++  const start = page.locator('[data-solver-support-start]');
++  assert.ok(await uncovered(start), `${at}: Start is on the screen, with nothing over it, as soon as the panel opens`);
++  await page.locator('[data-solver-support-equation]').fill(story ? '12(11 - a) + 18a = 168' : '3w + 9 = 2w - 16');
++  await shot('2-panel');
++  await page.getByRole('button', { name: 'Close the solver' }).click();
++  await page.waitForTimeout(200);
++  assert.ok(await button(page).evaluate((element) => element === document.activeElement), `${at}: closing gives the caret back to the button`);
++  await startSolver(page, story ? '12(11 - a) + 18a = 168' : '3w + 9 = 2w - 16');
++  const board = page.locator('[data-solver-support-board]');
++  if (!story) {
++    await balancedMove(page, board, 'Subtract', '2w');
++    await cancelTerm(page, board, '- 2 w');
++    await page.waitForTimeout(600);
++  }
++  await board.evaluate((element) => element.scrollIntoView({ block: 'center' }));
++  await page.waitForTimeout(500);
++  await shot('3-board');
++  assert.ok(await reachable(page, board.getByRole('button', { name: 'Close the solver' })), `${at}: Close can be reached`);
++  const submitButton = page.locator('.mathmaster-bar-submit').first();
++  assert.match(await submitButton.innerText(), /1 of 3/, `${at}: no try is spent`);
++  await type(page, '99');
++  assert.ok(await reachable(page, submitButton), `${at}: Submit can be reached`);
++  await submit(page);
++  const first = await stored(page, student);
++  assert.equal(first?.totalAttempts, 1, `${at}: the attempt was recorded`);
++  if (!story) assert.match(await board.locator('.algebra-expression-anchor').first().innerText(), /9/, `${at}: the board stays as it was left`);
++  await shot('4-after-submit');
++  // The story was set up and Started, with no move: the student's own work. The other had a move.
++  assert.equal(first.supportUsage?.solverSupportUsed, story ? undefined : true, `${at}: the mark on the first attempt`);
++  assert.equal(first.supportUsage?.isMathematicallyIndependent !== false, Boolean(story), `${at}: independent only with no move`);
++  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false, `${at}: no sideways scroll`);
++  assert.deepEqual(errors, [], `${at}: no page error`);
++  await close();
++  console.log(`✓ ${at}`);
++}
++
++{
++  // A move, then away and back before submitting: the attempt is still marked, and the one after it, with no move, is not.
++  const { page, close } = await open({ device: 'laptop' });
++  await startSolver(page, '3w + 9 = 2w - 16');
++  await balancedMove(page, page.locator('[data-solver-support-board]'), 'Subtract', '2w');
++  await cancelTerm(page, page.locator('[data-solver-support-board]'), '- 2 w');
++  await page.waitForTimeout(600);
++  await page.goto(`${ORIGIN}/assignments/a-today/classwork/2?as=student&studentId=910003&questions=real&studentView=new&server=1&district=on`, { timeout: 180000 });
++  await page.locator('math-field').first().waitFor({ timeout: 60000 });
++  await page.waitForTimeout(1500);
++  const worked = await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith('mathmaster:solver-support:')).length);
++  assert.equal(worked, 1, 'one question holds a move');
++  const marks = [];
++  for (const number of [1, 2]) {
++    await page.goto(`${ORIGIN}/assignments/a-today/classwork/${number}?as=student&studentId=910003&questions=real&studentView=new&server=1&district=on`, { timeout: 180000 });
++    await page.locator('math-field').first().waitFor({ timeout: 60000 });
++    await page.waitForTimeout(1500);
++    await type(page, '99');
++    await submit(page);
++    marks.push(await page.evaluate(() => Object.values(window.__mmHarnessStore.get('grades/910003').gradesByAssignment['a-today']).filter((record) => record?.supportUsage?.solverSupportUsed).length));
++  }
++  assert.equal(marks.at(-1), 1, 'of the two questions submitted, only the one with the move is marked');
++  await close();
++  console.log('✓ a move, away and back');
++}
++{
++  const { page, close } = await open({ device: 'laptop' });
++  await startSolver(page, '3w + 9 = 2w - 16');
++  await balancedMove(page, page.locator('[data-solver-support-board]'), 'Subtract', '2w');
++  await cancelTerm(page, page.locator('[data-solver-support-board]'), '- 2 w');
++  await type(page, '99');
++  await submit(page);
++  assert.equal((await stored(page, '910003')).supportUsage.solverSupportUsed, true, 'the first attempt is marked');
++  await type(page, '98');
++  await submit(page);
++  const second = await stored(page, '910003', 2);
++  assert.equal(second.totalAttempts, 2);
++  assert.equal(second.supportUsage?.solverSupportUsed, undefined, 'the next attempt, with no move, is not, though the board is still open');
++  await balancedMove(page, page.locator('[data-solver-support-board]'), 'Subtract', '9');
++  await cancelTerm(page, page.locator('[data-solver-support-board]'), '+ 9');
++  // The board takes the step once its optional simplifying is answered; until then no move has been made.
++  await page.locator('[data-solver-support-board]').getByRole('button', { name: 'Keep as written' }).click();
++  await page.waitForTimeout(600);
++  await type(page, '97');
++  await submit(page);
++  assert.equal((await stored(page, '910003', 3)).supportUsage.solverSupportUsed, true, 'a move on the same board marks the attempt it is made in');
++  await close();
++  console.log('✓ the next attempt starts clear');
++}
++
++{
++  // What the panel says is what is recorded: nothing about help before a move, nor on a try that is not marked.
++  const { page, close } = await open({ device: 'phone' });
++  const result = page.locator('[data-solver-support-result]');
++  await startSolver(page, 'w = -25');
++  assert.equal(await result.count(), 0, 'typed already solved, no move: no result and no word of help');
++  await page.getByRole('button', { name: 'Close the solver' }).click();
++  await button(page).click();
++  await page.locator('[data-solver-support-equation]').fill('A = p*r^2');
++  await page.locator('[data-solver-support-letters]').getByRole('button', { name: 'p', exact: true }).click();
++  assert.ok(await page.locator('[data-solver-support-start]').isDisabled(), 'an equation for the relation board, which reports no move, cannot be started');
++  assert.match(await page.locator('[data-solver-support-setup-message]').innerText(), /can't solve this equation yet/);
++  await page.getByRole('button', { name: 'Close the solver' }).click();
++  await startSolver(page, 'w + 9 = -16');
++  const board = page.locator('[data-solver-support-board]');
++  await balancedMove(page, board, 'Subtract', '9');
++  await cancelTerm(page, board, '+ 9');
++  await board.getByRole('button', { name: 'Keep as written' }).click();
++  await result.waitFor({ timeout: 10000 });
++  const said = await result.innerText();
++  assert.match(said, /Your result:/);
++  assert.match(said, /counts as done with help/);
++  assert.doesNotMatch(said, /-\(9\)/, 'drawn as the board draws it');
++  if (SHOTS) { await result.evaluate((element) => element.scrollIntoView({ block: 'center' })); await page.waitForTimeout(500); await page.screenshot({ path: path.join(SHOTS, 'phone-result.png') }); }
++  await type(page, '99');
++  await submit(page);
++  assert.equal((await stored(page, '910003')).supportUsage.solverSupportUsed, true);
++  assert.doesNotMatch(await result.innerText(), /done with help/, 'the next try is not marked, so the panel does not say it is');
++  await close();
++  console.log('✓ the panel says what is recorded');
++}
++
++for (const [name, options] of [['the setting off', { setting: false }], ['the district off', { district: 'off' }], ['the assignment with no calculator', { calculator: 'none' }], ['the DOL', { section: 'dol' }]]) {
++  const { page, close } = await open({ device: 'phone', ...options });
++  await page.waitForTimeout(1500);
++  if (options.section === 'dol') assert.match(await page.locator('body').innerText(), /\bDOL\b|exit ticket/i, `${name}: the DOL question is open`);
++  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `none-${name.replaceAll(' ', '-')}.png`) });
++  assert.match(await page.locator('.mathmaster-bar-submit').first().innerText(), /1 of \d|only try/, `${name}: the question is open and unanswered`);
++  assert.equal(await button(page).count(), 0, `${name}: no button`);
++  await close();
++  console.log(`✓ no button: ${name}`);
++}
++await browser.close();
++process.exit(0);
+diff --git a/tests/browser/solverSupportNewStudentView.vite.config.mjs b/tests/browser/solverSupportNewStudentView.vite.config.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..2ddd799dce3b1a8c28f869d38135a0528338507f
+--- /dev/null
++++ b/tests/browser/solverSupportNewStudentView.vite.config.mjs
+@@ -0,0 +1,13 @@
++/*
++ * The new student view's harness (newStudentView.vite.config.mjs) with the solver's button on (solverSupportPreview.mjs).
++ * Test only: the shipped switches stay off. Used by solverSupportNewStudentView.mjs.
++ */
++import base from './teacherWorkflow/newStudentView.vite.config.mjs';
++import { SOLVER_SUPPORT_PREVIEW_DEFINE, solverSupportPreviewSwitch } from './solverSupportPreview.mjs';
++
++export default {
++  ...base,
++  define: { ...base.define, ...SOLVER_SUPPORT_PREVIEW_DEFINE },
++  cacheDir: `${base.cacheDir}-solver-support`,
++  plugins: [solverSupportPreviewSwitch(), ...base.plugins],
++};
+diff --git a/tests/browser/solverSupportPreview.mjs b/tests/browser/solverSupportPreview.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a93495ffc8a96aa1a63b8cf5ddc63b0ef051ff37
+--- /dev/null
++++ b/tests/browser/solverSupportPreview.mjs
+@@ -0,0 +1,17 @@
++/*
++ * WHAT TURNS THE SOLVER'S BUTTON ON IN A TEST PAGE OR THE OWNER'S PREVIEW, and nowhere else (Q218: "for his preview
++ * only"). The two locks it opens are for that page alone: the build constant, and the district switch, by serving
++ * solverSupportDistrictStandIn.js in place of the real one. The harness's made-up server asks the same switch.
++ *
++ *   { define: { ...define, ...SOLVER_SUPPORT_PREVIEW_DEFINE }, plugins: [solverSupportPreviewSwitch(), ...plugins] }
++ */
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { swapModules } from './emulator/swapModules.mjs';
++
++const here = path.dirname(fileURLToPath(import.meta.url));
++
++export const SOLVER_SUPPORT_PREVIEW_DEFINE = Object.freeze({ 'globalThis.__SOLVER_SUPPORT_BUTTON__': 'true' });
++export const solverSupportPreviewSwitch = () => swapModules('solver-support-preview-switch', [
++  [path.resolve(here, '../../src/platform/district/districtLaterScreens.js'), path.join(here, 'solverSupportDistrictStandIn.js')],
++]);
+diff --git a/tests/browser/teacherWorkflow/fakeServer.js b/tests/browser/teacherWorkflow/fakeServer.js
+index 8deb2240864d71b5c499d6d311db5af7e43ff144..a104f3899770b4ad1d7e33f05c67f77b7f498a7a 100644
+--- a/tests/browser/teacherWorkflow/fakeServer.js
++++ b/tests/browser/teacherWorkflow/fakeServer.js
+@@ -25,6 +25,7 @@
+  * and transactions (one page owns this store, so nothing interleaves).
+  */
+ import { harnessStore, Timestamp } from './fakeFirestore.js';
++import { laterScreenOn } from '../../../src/platform/district/districtLaterScreens.js';
+ import * as ingestion from '../../../functions/shared/submissionIngestion.mjs';
+ import { RETIRING_DISPOSITIONS, SUBMISSION_DISPOSITION } from '../../../functions/shared/studentSubmissionDisposition.mjs';
+ import { assignmentFinalCloseAt, teacherHadWarmupOpenAt } from '../../../functions/shared/sectionDeadline.mjs';
+@@ -117,6 +118,8 @@ const ingestOneSubmission = ({ studentId, envelope, now }) => {
+     modelingLabMarker: null,
+     requireStepWork: false,
+     ingestedAt: now,
++    // As the callable asks its district's switch: off for every district, on only where tests/browser/solverSupportPreview.mjs serves its stand-in.
++    solverSupportDistrictOn: laterScreenOn('student.solverSupport'),
+   });
+   if (built.blocked) {
+     return { actionId: envelope.actionId, disposition: SUBMISSION_DISPOSITION.NEEDS_REVIEW, reason: built.reason };
+-- 
+2.43.0
+

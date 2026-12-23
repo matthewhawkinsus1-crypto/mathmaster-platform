@@ -11,6 +11,12 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
+## NEWEST MAIN: `c31cb695c453` (#948, #941; 16:32 UTC, 23 Dec). The chain to use: `slice-patches/restack-c31cb695/`
+
+- **3A, 3B and 5E did not apply and are cut again** (`a6f885a95177`, `6d943029fc16`, `5337062bc454`); not yet read by an audit. No product line of ours changed; 3A gains the held-work test that was owed. All else applies as the same files. Trees: thirteen `31abebdf3ada`, alternative `ab85c4ec4ed2`, letter pair on main `c5cdd030f375`.
+- **The queue is `$S/ci/chain7.sh`, log `$S/ci/chain7.progress`** (it replaced `chain6.sh`). The thirteen's browser list goes on, on `dc8f618d28a3`: `rig-n5a.log`. It is held between two jobs (the runner stopped with SIGSTOP at 16:41; `kill -CONT` its `node ci.mjs` if the chain dies) while the light checks and our own check run on this main: `$S/light9/progress`. Then the list goes on, and after it, on this main (`$S/n7a`, `$S/n7b`): 38 emulator suites (`emu15A`) and the platform suite for the thirteen; browser list, emulator suites (`emu15B`) and platform suite for the letter pair.
+- **Owed after the list:** the thirteen's browser jobs that load a built file that differs from `dc8f618d28a3`. Under `src/`, main changed only the generated Path manifest.
+
 ## WHERE IT STANDS (15:30 UTC, 23 Dec): main `dc8f618d28a3`, chain `slice-patches/restack-0d0883f2/`
 
 - **Everything applies on this main as the same files;** main changed no file of ours. Trees in the README there. All audits stand on the bytes.
