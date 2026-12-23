@@ -1,0 +1,371 @@
+From 9b934d8269e321b00f40892b940e8fdc0168f489 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 02:18:33 +0000
+Subject: [PATCH] The proctor monitor asks before it submits a student's test
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ .../workflows/student-teacher-journeys.yml    |   9 +-
+ .../notes/proctor-submit-asks.md              |  22 +++
+ .../assessment/ProctorLiveMonitor.jsx.json    |   6 +
+ .../assessment/proctorSubmitQuestion.js.json  |   3 +
+ .../assessment/ProctorLiveMonitor.jsx         |   8 +-
+ .../assessment/proctorSubmitQuestion.js       |  23 +++
+ .../teacherWorkflow/proctorSubmitJourneys.mjs | 154 ++++++++++++++++++
+ tests/platform/proctorSubmitAsks.test.mjs     |  40 +++++
+ 8 files changed, 263 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/proctor-submit-asks.md
+ create mode 100644 docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/assessment/proctorSubmitQuestion.js.json
+ create mode 100644 src/platform/assessment/proctorSubmitQuestion.js
+ create mode 100644 tests/browser/teacherWorkflow/proctorSubmitJourneys.mjs
+ create mode 100644 tests/platform/proctorSubmitAsks.test.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16..a758886c5 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -247,7 +247,9 @@ name: Student and Teacher Journeys
+ #                          tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+ #                          (the assignment chrome; the lobby invite inside a
+ #                          lesson, NAV-25), studentNameJourneys.mjs (one name
+-#                          per student everywhere), draftSaveNoticeReloadJourneys.mjs
++#                          per student everywhere), proctorSubmitJourneys.mjs
++#                          (the monitor asks before it submits a test),
++#                          draftSaveNoticeReloadJourneys.mjs
+ #                          (W7-3: a draft-save notice survives a reload),
+ #                          phoneSaveLineJourneys.mjs (W7-8: on every phone
+ #                          layout the save line and the problem notice are
+@@ -1166,6 +1168,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/studentNameJourneys.mjs
++      - name: The proctor monitor asks before it submits a student's test
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/proctorSubmitJourneys.mjs
+       - name: A draft-save notice survives a reload
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/docs/plans/switch-ledger/notes/proctor-submit-asks.md b/docs/plans/switch-ledger/notes/proctor-submit-asks.md
+new file mode 100644
+index 000000000..0922eee29
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/proctor-submit-asks.md
+@@ -0,0 +1,22 @@
++# The proctor monitor asks before it submits a student's test (review of a new teacher's first hour, finding 57)
++
++**Five hunks, box a. WAITS FOR THE OWNER'S YES on the words.** No switch: both teacher views draw this monitor.
++
++**Before.** One press of "Submit", beside "+5 min", ended a student's test at 0 of 10 and released the results. Nothing asked.
++
++**After.** The app's own question window opens first, on "Keep it open":
++
++> **Submit Digital SAT Math for Parker Adler?**
++> This ends the test now, and you cannot undo it.
++> Answered so far: 0 of 10. A question with no answer earns no credit.
++> The student sees the score, the answers and the worked solutions right away.
++>
++> Keep it open / Submit the test
++
++The last line is "The student sees no results until you release them." for a course Test, and for a practice test set to wait for the teacher. That is the server's own rule (`functions/testCycleFunctions.js`, `autoReleaseSecureSession`).
++
++**What does not change.** What Submit does, the server, Pause, "+5 min", Unlock and Release.
++
++**First load.** 0 bytes. The monitor's own file grows by 205 compressed bytes (586 raw); it loads when a teacher opens Tests.
++
++**Tests.** `tests/platform/proctorSubmitAsks.test.mjs`; `tests/browser/teacherWorkflow/proctorSubmitJourneys.mjs`, both views, at 1366 by 768 and at phone size, in the job that runs the student name walk.
+diff --git a/docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json b/docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json
+new file mode 100644
+index 000000000..5d216a3c6
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"2a7bbe057c86b58d","at":"+54","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: the proctor monitor's Submit asks first, naming the test and the student. What Submit does is unchanged. Tests: proctorSubmitAsks.test.mjs, proctorSubmitJourneys.mjs"},
++{"key":"637a1634c869e35e","at":"+50,3","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: the proctor monitor's Submit asks first, naming the test and the student. What Submit does is unchanged. Tests: proctorSubmitAsks.test.mjs, proctorSubmitJourneys.mjs"},
++{"key":"99387aa2838ae46a","at":"+37","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: the proctor monitor's Submit asks first, naming the test and the student. What Submit does is unchanged. Tests: proctorSubmitAsks.test.mjs, proctorSubmitJourneys.mjs"},
++{"key":"e1d5f25941388816","at":"+5,2","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: the proctor monitor's Submit asks first, naming the test and the student. What Submit does is unchanged. Tests: proctorSubmitAsks.test.mjs, proctorSubmitJourneys.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/assessment/proctorSubmitQuestion.js.json b/docs/plans/switch-ledger/src/platform/assessment/proctorSubmitQuestion.js.json
+new file mode 100644
+index 000000000..773bef1cd
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/assessment/proctorSubmitQuestion.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d89a66c0f1417f3f","at":"+1,23 (added)","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: the proctor monitor's Submit asks first, naming the test and the student. What Submit does is unchanged. Tests: proctorSubmitAsks.test.mjs, proctorSubmitJourneys.mjs"}
++]
+diff --git a/src/components/assessment/ProctorLiveMonitor.jsx b/src/components/assessment/ProctorLiveMonitor.jsx
+index 8aa9ebe17..6d073a0e7 100644
+--- a/src/components/assessment/ProctorLiveMonitor.jsx
++++ b/src/components/assessment/ProctorLiveMonitor.jsx
+@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react';
+ import { listProctorExamSessions, proctorExamAction } from '../../services/secureExamService.js';
+ import { STUDENT_NAME_UNAVAILABLE, formatStudentLabel, resolveRosterStudentName } from '../../platform/studentName.js';
+ import { proctorSessionStatus } from '../../platform/assessment/secureExamNavigationModel.js';
++import { proctorSubmitQuestion } from '../../platform/assessment/proctorSubmitQuestion.js';
++import { useToast } from '../../ui/Toast.jsx';
+ 
+ // The roster name, or "Name unavailable · ID x" so two nameless students stay
+ // distinguishable — never the bare id standing in for a name.
+@@ -32,6 +34,7 @@ export const ProctorLiveMonitor = ({ examType = '', students = [] }) => {
+   const [sessions, setSessions] = useState([]);
+   const [busyId, setBusyId] = useState('');
+   const [error, setError] = useState('');
++  const { confirm } = useToast();
+   const refresh = useCallback(async () => {
+     try { const result = await listProctorExamSessions(examType ? { examType } : {}); setSessions(result.sessions || []); setError(''); }
+     catch (refreshError) { setError(refreshError.message || 'Could not refresh proctor sessions.'); }
+@@ -44,8 +47,11 @@ export const ProctorLiveMonitor = ({ examType = '', students = [] }) => {
+     catch (actionError) { setError(actionError.message || 'The proctor action failed.'); }
+     finally { setBusyId(''); }
+   };
++  const submitAfterAsking = async (session) => {
++    if (await confirm(proctorSubmitQuestion(session, rosterStudentLabel(session.studentId, students, session.studentName)))) await act(session, 'forceSubmit');
++  };
+ 
+-  return <section style={{ textAlign: 'left' }}><div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}><div><h2 style={{ marginBottom: 4 }}>Live proctor monitor</h2><p style={{ margin: 0, color: 'var(--mm-text-muted)' }}>Controls require the signed-in teacher role; there is no browser-stored proctor PIN.</p></div><button type="button" onClick={refresh} style={{ padding: '8px 12px' }}>Refresh</button></div>{error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}<div role="region" aria-label="Live proctor monitor sessions" tabIndex={0} style={{ overflowX: 'auto', marginTop: 18 }}><table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 760 }}><thead><tr>{['Student', 'Exam', 'Status', 'Progress', 'Integrity', 'Proctor actions'].map((label) => <th key={label} style={{ textAlign: 'left', padding: 9, borderBottom: '2px solid var(--mm-border)' }}>{label}</th>)}</tr></thead><tbody>{sessions.map((session) => { const terminal = ['submitted', 'force_submitted', 'time_expired'].includes(session.status); const locked = String(session.status).startsWith('locked'); const shown = proctorSessionStatus(session.status); return <tr key={session.examSessionId}><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{rosterStudentLabel(session.studentId, students, session.studentName)}<div style={{ fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{session.classPeriod}</div></td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.title}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)', color: statusColor(shown.tone), fontWeight: 800 }} data-proctor-status={shown.status}>{shown.label}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.answeredQuestions}/{session.requiredQuestions}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.violationCount || 0}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}><div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{locked && <button disabled={busyId === session.examSessionId} onClick={() => act(session, 'unlock')}>Unlock</button>}{!terminal && !locked && <button disabled={busyId === session.examSessionId} onClick={() => act(session, 'lock')}>Pause</button>}{!terminal && <button disabled={busyId === session.examSessionId} onClick={() => act(session, 'extendTime', { minutes: 5 })}>+5 min</button>}{!terminal && <button disabled={busyId === session.examSessionId} onClick={() => act(session, 'forceSubmit')}>Submit</button>}{terminal && !session.feedbackReleased && <button disabled={busyId === session.examSessionId} onClick={() => act(session, 'releaseFeedback')}>{releaseLabel(session)}</button>}{session.feedbackReleased && <span style={{ color: 'var(--mm-success-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>Released</span>}</div></td></tr>; })}{!sessions.length && <tr><td colSpan="6" style={{ padding: 24, textAlign: 'center', color: 'var(--mm-text-muted)' }}>No secure exam sessions yet.</td></tr>}</tbody></table></div></section>;
++  return <section style={{ textAlign: 'left' }}><div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}><div><h2 style={{ marginBottom: 4 }}>Live proctor monitor</h2><p style={{ margin: 0, color: 'var(--mm-text-muted)' }}>Controls require the signed-in teacher role; there is no browser-stored proctor PIN.</p></div><button type="button" onClick={refresh} style={{ padding: '8px 12px' }}>Refresh</button></div>{error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}<div role="region" aria-label="Live proctor monitor sessions" tabIndex={0} style={{ overflowX: 'auto', marginTop: 18 }}><table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 760 }}><thead><tr>{['Student', 'Exam', 'Status', 'Progress', 'Integrity', 'Proctor actions'].map((label) => <th key={label} style={{ textAlign: 'left', padding: 9, borderBottom: '2px solid var(--mm-border)' }}>{label}</th>)}</tr></thead><tbody>{sessions.map((session) => { const terminal = ['submitted', 'force_submitted', 'time_expired'].includes(session.status); const locked = String(session.status).startsWith('locked'); const shown = proctorSessionStatus(session.status); return <tr key={session.examSessionId}><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{rosterStudentLabel(session.studentId, students, session.studentName)}<div style={{ fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{session.classPeriod}</div></td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.title}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)', color: statusColor(shown.tone), fontWeight: 800 }} data-proctor-status={shown.status}>{shown.label}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.answeredQuestions}/{session.requiredQuestions}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.violationCount || 0}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}><div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{locked && <button disabled={busyId === session.examSessionId} onClick={() => act(session, 'unlock')}>Unlock</button>}{!terminal && !locked && <button disabled={busyId === session.examSessionId} onClick={() => act(session, 'lock')}>Pause</button>}{!terminal && <button disabled={busyId === session.examSessionId} onClick={() => act(session, 'extendTime', { minutes: 5 })}>+5 min</button>}{!terminal && <button disabled={busyId === session.examSessionId} onClick={() => submitAfterAsking(session)}>Submit</button>}{terminal && !session.feedbackReleased && <button disabled={busyId === session.examSessionId} onClick={() => act(session, 'releaseFeedback')}>{releaseLabel(session)}</button>}{session.feedbackReleased && <span style={{ color: 'var(--mm-success-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>Released</span>}</div></td></tr>; })}{!sessions.length && <tr><td colSpan="6" style={{ padding: 24, textAlign: 'center', color: 'var(--mm-text-muted)' }}>No secure exam sessions yet.</td></tr>}</tbody></table></div></section>;
+ };
+ 
+ export default ProctorLiveMonitor;
+diff --git a/src/platform/assessment/proctorSubmitQuestion.js b/src/platform/assessment/proctorSubmitQuestion.js
+new file mode 100644
+index 000000000..cdcc0c4d5
+--- /dev/null
++++ b/src/platform/assessment/proctorSubmitQuestion.js
+@@ -0,0 +1,23 @@
++/*
++ * WHAT THE PROCTOR MONITOR ASKS BEFORE IT SUBMITS A STUDENT'S TEST.
++ *
++ * Submit ends the test with no way back, and its button sits beside "+5 min"
++ * (ProctorLiveMonitor.jsx). So it asks first, in the app's own question
++ * window: which test, whose, how much of it is answered, and who sees the
++ * results next. A practice test set to release its results shows them to the
++ * student at once (functions/testCycleFunctions.js autoReleaseSecureSession);
++ * any other waits for the teacher.
++ */
++export const proctorSubmitQuestion = (session, name) => ({
++  title: `Submit ${session.title || 'the test'} for ${name}?`,
++  message: [
++    'This ends the test now, and you cannot undo it.',
++    `Answered so far: ${session.answeredQuestions || 0} of ${session.requiredQuestions || 0}. A question with no answer earns no credit.`,
++    session.releasePolicy === 'automatic' && !session.courseTest
++      ? 'The student sees the score, the answers and the worked solutions right away.'
++      : 'The student sees no results until you release them.',
++  ].join('\n'),
++  confirmLabel: 'Submit the test',
++  cancelLabel: 'Keep it open',
++  tone: 'danger',
++});
+diff --git a/tests/browser/teacherWorkflow/proctorSubmitJourneys.mjs b/tests/browser/teacherWorkflow/proctorSubmitJourneys.mjs
+new file mode 100644
+index 000000000..1e934097b
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/proctorSubmitJourneys.mjs
+@@ -0,0 +1,154 @@
++// THE PROCTOR MONITOR'S "SUBMIT" ASKS FIRST (first-hour review, finding 57).
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/proctorSubmitJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH and VIEWPORTS as
++//    in teamsRemovalJourneys.mjs beside this file.)
++//
++// The real App.jsx with `firebase/*` replaced by the in-memory fakes, and the
++// secure exam service's own sandbox. In the classic view and in the new one, a
++// teacher creates a test for one student and presses Submit on the monitor:
++//
++//   P1  A question names the test and the student, says how much is answered,
++//       that it cannot be undone and what the student sees next. It opens on
++//       "Keep it open", so Enter, Escape and that button all leave the test
++//       as it was.
++//   P2  "Submit the test" ends it, as the button did before.
++//
++// Also: the question fits the window, and no page error. Exit code 1 on any
++// finding. Screenshots in tests/browser/artifacts/proctorSubmit/ (git-ignored).
++
++import { mkdirSync, rmSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++
++const here = path.dirname(fileURLToPath(import.meta.url));
++const ARTIFACTS = path.resolve(here, '../artifacts/proctorSubmit');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1`;
++const VIEWPORTS = (process.env.VIEWPORTS || '1366x768,390x844')
++  .split(',').map((entry) => entry.split('x').map(Number)).map(([width, height]) => ({ width, height }));
++
++rmSync(ARTIFACTS, { recursive: true, force: true });
++mkdirSync(ARTIFACTS, { recursive: true });
++
++const launchOptions = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launchOptions);
++
++const findings = [];
++const passed = [];
++const squash = (value) => String(value || '').replace(/\s+/g, ' ').trim();
++const text = async (locator) => squash(await locator.innerText());
++// Pressed by the element, not the pointer: at phone width the classic view's menu is folded away.
++const press = (locator) => locator.first().evaluate((button) => button.click());
++
++const VIEWS = {
++  classic: {
++    open: async (page) => {
++      await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++      await press(page.locator('nav, aside').getByRole('button', { name: /Secure Exams/, includeHidden: true }));
++    },
++  },
++  new: {
++    before: () => window.localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'),
++    open: async (page) => {
++      const place = page.locator('nav[aria-label="Teacher places"] [data-place="grading"]');
++      await place.first().waitFor({ state: 'attached', timeout: 60000 });
++      await press(place);
++      const tests = page.locator('nav[aria-label="Grading screens"] button').filter({ hasText: /^Tests$/ });
++      await tests.first().waitFor({ timeout: 30000 });
++      await press(tests);
++    },
++  },
++};
++
++const run = async (page, expect, shot) => {
++  const create = page.getByRole('button', { name: 'Create session' });
++  await create.waitFor({ timeout: 60000 });
++  const student = page.locator('label').filter({ hasText: /^Student/ }).locator('select').first();
++  await student.selectOption({ index: 1 });
++  const [last, first] = (await text(student.locator('option:checked'))).split(' · ')[0].split(', ');
++  const name = `${first} ${last}`;
++  await create.click();
++  const row = page.locator('[aria-label="Live proctor monitor sessions"] tbody tr').first();
++  await row.waitFor({ timeout: 30000 });
++  const submit = row.getByRole('button', { name: 'Submit', exact: true });
++  const question = page.getByRole('alertdialog');
++
++  // P1 ------------------------------------------------------------------------
++  await submit.click();
++  await question.waitFor({ timeout: 5000 }).catch(() => {});
++  if (!expect('P1', await question.count() === 1, `Submit asks first (the row says: ${await text(row)})`)) return;
++  const asked = await text(question);
++  expect('P1', new RegExp(`^Submit .+ for ${name}\\?`).test(asked), `it names the test and ${name} (${asked})`);
++  expect('P1', asked.includes('This ends the test now, and you cannot undo it.'), 'it says the test ends for good');
++  expect('P1', /Answered so far: 0 of \d+\. A question with no answer earns no credit\./.test(asked), 'it says how much is answered');
++  expect('P1', asked.includes('The student sees the score, the answers and the worked solutions right away.'), 'it says this test\'s results go to the student at once');
++  const box = await question.boundingBox();
++  const { width, height } = page.viewportSize();
++  expect('P1', box && box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= height, `the question fits the window (${JSON.stringify(box)})`);
++  await shot('question');
++  const stillOpen = async (how) => {
++    await question.waitFor({ state: 'detached', timeout: 5000 });
++    await page.waitForTimeout(500);
++    expect('P1', /Not started/.test(await text(row)) && await submit.count() === 1, `${how} leaves the test as it was (${await text(row)})`);
++  };
++  await page.keyboard.press('Enter');
++  await stillOpen('Enter');
++  await submit.click();
++  await question.waitFor({ timeout: 5000 });
++  await page.keyboard.press('Escape');
++  await stillOpen('Escape');
++  await submit.click();
++  await question.getByRole('button', { name: 'Keep it open' }).click();
++  await stillOpen('"Keep it open"');
++
++  // P2 ------------------------------------------------------------------------
++  await submit.click();
++  await question.getByRole('button', { name: 'Submit the test' }).click();
++  await row.getByText('Submitted by a teacher').waitFor({ timeout: 10000 });
++  expect('P2', await submit.count() === 0 && /Released/.test(await text(row)), `the test is submitted and its results released, as before (${await text(row)})`);
++  await shot('submitted');
++};
++
++for (const viewport of VIEWPORTS) {
++  for (const [view, { before, open }] of Object.entries(VIEWS)) {
++    const label = `${view} view @ ${viewport.width}x${viewport.height}`;
++    const context = await newSchoolContext(browser, { viewport });
++    if (before) await context.addInitScript(before);
++    const page = await context.newPage();
++    const start = findings.length;
++    const expect = (journey, condition, detail) => {
++      if (!condition) findings.push(`[${journey}, ${label}] ${detail}`);
++      return Boolean(condition);
++    };
++    const shot = (name) => page.screenshot({ path: path.join(ARTIFACTS, `${name}-${view}-${viewport.width}.png`) }).catch(() => {});
++    page.on('pageerror', (error) => findings.push(`[${label}] page error: ${error.message}`));
++    try {
++      await page.goto(PAGE, { waitUntil: 'domcontentloaded', timeout: 120000 });
++      await open(page);
++      await run(page, expect, shot);
++    } catch (error) {
++      findings.push(`[${label}] stopped: ${error.message.split('\n')[0]}`);
++      await shot('stopped');
++    }
++    if (findings.length === start) passed.push(label);
++    await context.close();
++  }
++}
++await browser.close();
++
++console.log(`passed: ${passed.join(', ') || 'none'}`);
++if (findings.length) {
++  console.log(`\n${findings.length} finding(s):`);
++  findings.forEach((finding) => console.log(`  ${finding}`));
++  process.exit(1);
++}
++console.log('The proctor monitor asks before it submits a test.');
+diff --git a/tests/platform/proctorSubmitAsks.test.mjs b/tests/platform/proctorSubmitAsks.test.mjs
+new file mode 100644
+index 000000000..5fa0478cd
+--- /dev/null
++++ b/tests/platform/proctorSubmitAsks.test.mjs
+@@ -0,0 +1,40 @@
++// The proctor monitor's "Submit" ends a student's test for good, beside
++// "+5 min". It asks first, and only a yes submits (first-hour review,
++// finding 57). Driven by mouse and keyboard in
++// tests/browser/teacherWorkflow/proctorSubmitJourneys.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { proctorSubmitQuestion } from '../../src/platform/assessment/proctorSubmitQuestion.js';
++
++const SESSION = { title: 'Digital SAT Math', answeredQuestions: 3, requiredQuestions: 10, releasePolicy: 'automatic' };
++
++test('the question names the test and the student, and says what happens', () => {
++  const asked = proctorSubmitQuestion(SESSION, 'Parker Adler');
++  assert.equal(asked.title, 'Submit Digital SAT Math for Parker Adler?');
++  assert.deepEqual(asked.message.split('\n'), [
++    'This ends the test now, and you cannot undo it.',
++    'Answered so far: 3 of 10. A question with no answer earns no credit.',
++    'The student sees the score, the answers and the worked solutions right away.',
++  ]);
++  assert.equal(asked.tone, 'danger');
++  assert.deepEqual([asked.confirmLabel, asked.cancelLabel], ['Submit the test', 'Keep it open']);
++});
++
++test('it says who sees the results next, as the server will do it', () => {
++  const last = (session) => proctorSubmitQuestion({ ...SESSION, ...session }, 'A').message.split('\n').pop();
++  const waits = 'The student sees no results until you release them.';
++  assert.equal(last({ releasePolicy: 'teacher' }), waits);
++  assert.equal(last({ releasePolicy: undefined }), waits);
++  // A course Test is never released by itself, whatever its policy says.
++  assert.equal(last({ courseTest: { assignmentId: 'a' } }), waits);
++  const server = readFileSync('functions/testCycleFunctions.js', 'utf8');
++  assert.match(server, /if \(!session \|\| session\.releasePolicy !== "automatic" \|\| secureExam\.isCourseTestSession\(session\)\) return session;/, 'the server\'s own rule');
++});
++
++test('Submit asks, and only the question submits', () => {
++  const monitor = readFileSync('src/components/assessment/ProctorLiveMonitor.jsx', 'utf8');
++  assert.equal(monitor.match(/'forceSubmit'/g).length, 1, 'one place submits');
++  assert.match(monitor, /if \(await confirm\(proctorSubmitQuestion\(session, rosterStudentLabel\(session\.studentId, students, session\.studentName\)\)\)\) await act\(session, 'forceSubmit'\);/);
++  assert.match(monitor, /onClick=\{\(\) => submitAfterAsking\(session\)\}>Submit<\/button>/);
++});
+-- 
+2.43.0
+

@@ -1,0 +1,181 @@
+From 3bf5d04a878002394d5f28ba847b5cab491edf2b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 02:18:35 +0000
+Subject: [PATCH] Emptying a class's TEAMS section asks before it unlinks the
+ class
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ .../switch-ledger/notes/teams-unlink-asks.md  | 20 ++++++++++++
+ .../teacher/TeamsSyncClassCard.jsx.json       |  5 +++
+ src/components/teacher/TeamsSyncClassCard.jsx | 23 ++++++++++++++
+ .../teacherWorkflow/teamsRemovalJourneys.mjs  | 31 +++++++++++++++++--
+ tests/platform/teamsUnlinkAsks.test.mjs       | 21 +++++++++++++
+ 5 files changed, 98 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/teams-unlink-asks.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json
+ create mode 100644 tests/platform/teamsUnlinkAsks.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/teams-unlink-asks.md b/docs/plans/switch-ledger/notes/teams-unlink-asks.md
+new file mode 100644
+index 000000000..d3238104b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teams-unlink-asks.md
+@@ -0,0 +1,20 @@
++# Emptying a class's TEAMS section asks before it unlinks (review of a new teacher's first hour, finding 58)
++
++**Three hunks, box a. WAITS FOR THE OWNER'S YES on the words.** No switch: Grade Export and the new view's TEAMS tabs share this card.
++
++**Before.** Emptying the box and pressing "Save sections" unlinked the class at once, and its grades stopped going to TEAMS. With nothing linked, it said "Unlinked from TEAMS" though nothing had been.
++
++**After.** For a linked class, the app's own question window opens first, on "Keep it linked":
++
++> **Unlink Algebra I — Period 1 from TEAMS?**
++> It is linked to 15001/01. MathMaster stops sending this class's grades to TEAMS until you type a section and save again.
++>
++> Keep it linked / Unlink
++
++Keeping it puts the section back in the box. With nothing linked, the card says "Type a TEAMS section first." and sends nothing.
++
++**What does not change.** The server, what unlinking does, and saving a section that is typed.
++
++**First load.** 0 bytes. Grade Export's own file grows by 136 compressed bytes (434 raw); it loads when a teacher opens Grade Export or TEAMS.
++
++**Tests.** `tests/platform/teamsUnlinkAsks.test.mjs`; T1 in `tests/browser/teacherWorkflow/teamsRemovalJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json
+new file mode 100644
+index 000000000..7858e19f0
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"89ad10f8051425d6","at":"+181,21","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: saving an emptied TEAMS section box asks before it unlinks the class, and with nothing linked saves nothing. Tests: teamsUnlinkAsks.test.mjs, teamsRemovalJourneys.mjs T1"},
++{"key":"a30d719188116c44","at":"+27","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: saving an emptied TEAMS section box asks before it unlinks the class, and with nothing linked saves nothing. Tests: teamsUnlinkAsks.test.mjs, teamsRemovalJourneys.mjs T1"},
++{"key":"ffb3ad92d98f104c","at":"+174","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: saving an emptied TEAMS section box asks before it unlinks the class, and with nothing linked saves nothing. Tests: teamsUnlinkAsks.test.mjs, teamsRemovalJourneys.mjs T1"}
++]
+diff --git a/src/components/teacher/TeamsSyncClassCard.jsx b/src/components/teacher/TeamsSyncClassCard.jsx
+index c68fb9a6a..b954a6256 100644
+--- a/src/components/teacher/TeamsSyncClassCard.jsx
++++ b/src/components/teacher/TeamsSyncClassCard.jsx
+@@ -24,6 +24,7 @@ import { getTeamsSyncStateForVisit } from '../../platform/gradeTransfer/teamsVis
+ import { selectionSummary } from '../../platform/gradeTransfer/teamsGradebookMirror.js';
+ import TeamsMatchList from './TeamsMatchList.jsx';
+ import TeamsRemovalList from './TeamsRemovalList.jsx';
++import { useToast } from '../../ui/Toast.jsx';
+ 
+ // The gradebook mirror is its own chunk: it is only for a teacher who opens it.
+ const TeamsGradebookMirror = lazy(() => import('./TeamsGradebookMirror.jsx'));
+@@ -170,12 +171,34 @@ function TeamsSyncClassCard({
+     load();
+   }, [opened, load]);
+ 
++  const { confirm } = useToast();
+   const saveSections = async () => {
+     const parsed = parseTeamsSectionsDraft(draft);
+     if (!parsed.ok) {
+       setNotice({ tone: 'warning', text: parsed.error });
+       return;
+     }
++    // An emptied box unlinks the class, so it is asked first; with nothing linked there is nothing to save.
++    if (!parsed.sections.length) {
++      const linkedNow = formatTeamsSections(server?.sections);
++      if (!linkedNow) {
++        setNotice({ tone: 'warning', text: 'Type a TEAMS section first.' });
++        return;
++      }
++      const unlink = await confirm({
++        title: `Unlink ${name} from TEAMS?`,
++        message: `It is linked to ${linkedNow}. MathMaster stops sending this class's grades to TEAMS until you type a section and save again.`,
++        confirmLabel: 'Unlink',
++        cancelLabel: 'Keep it linked',
++        tone: 'danger',
++      });
++      if (!alive.current) return;
++      if (!unlink) {
++        setDraft(linkedNow);
++        setNotice(null);
++        return;
++      }
++    }
+     setWorking('sections');
+     try {
+       const saved = await inTurn(() => setTeamsSyncSections({ classId, sections: parsed.sections }));
+diff --git a/tests/browser/teacherWorkflow/teamsRemovalJourneys.mjs b/tests/browser/teacherWorkflow/teamsRemovalJourneys.mjs
+index 3749be022..ebfc02d40 100644
+--- a/tests/browser/teacherWorkflow/teamsRemovalJourneys.mjs
++++ b/tests/browser/teacherWorkflow/teamsRemovalJourneys.mjs
+@@ -16,6 +16,10 @@
+ //
+ //   T1  Link Period 1 to TEAMS 15001/01 and Send now; the extension creates
+ //       each lesson section's TEAMS assignment, and one gets two grades.
++//       First: Save with an empty box and nothing linked saves nothing and
++//       asks for a section. Linked, an emptied box asks before it unlinks
++//       the class; a no keeps the link and puts the section back, a yes
++//       unlinks it (first-hour review, finding 58).
+ //   T2  Remove several lessons from TEAMS at once (the owner, 2026-12-02):
+ //       tick three, by mouse and by keyboard, and press Remove. One question
+ //       names all three; nothing is recorded until it is answered, and Escape
+@@ -153,8 +157,31 @@ const openRemovals = async (page) => {
+ const run = async (page, viewport) => {
+   // T1 ------------------------------------------------------------------------
+   await openPanel(page);
+-  await card(page).getByRole('textbox', { name: 'TEAMS section(s)' }).fill(SECTION);
+-  await card(page).getByRole('button', { name: 'Save sections' }).click();
++  const box = card(page).getByRole('textbox', { name: 'TEAMS section(s)' });
++  const saveWith = async (value) => {
++    await box.fill(value);
++    await card(page).getByRole('button', { name: 'Save sections' }).click();
++  };
++  const linkedTo = async () => ((await classState(page))?.sections || []).map((entry) => entry.sectionRef).join();
++  await saveWith('');
++  await card(page).getByText('Type a TEAMS section first.').waitFor({ timeout: 10000 });
++  expect('T1', !(await classState(page)), 'an empty box with nothing linked sends nothing');
++  await saveWith(SECTION);
++  await card(page).getByText(`Linked to TEAMS ${SECTION}.`).waitFor({ timeout: 10000 });
++  const unlinkQuestion = page.getByRole('alertdialog');
++  await saveWith('');
++  await unlinkQuestion.waitFor({ timeout: 10000 });
++  const unlinkAsked = await text(unlinkQuestion);
++  expect('T1', /^Unlink .+ from TEAMS\? It is linked to 15001\/01\. MathMaster stops sending this class's grades to TEAMS until you type a section and save again\./.test(unlinkAsked), `an emptied box asks before it unlinks (${unlinkAsked})`);
++  await shot(page, 'T1-unlink-question');
++  await page.keyboard.press('Enter');
++  await unlinkQuestion.waitFor({ state: 'detached', timeout: 5000 });
++  expect('T1', await linkedTo() === SECTION && await box.inputValue() === SECTION, `a no keeps the link and puts the section back (${await linkedTo()}, box "${await box.inputValue()}")`);
++  await saveWith('');
++  await unlinkQuestion.getByRole('button', { name: 'Unlink', exact: true }).click();
++  await card(page).getByText('Unlinked from TEAMS. Nothing more is synced for this class.').waitFor({ timeout: 10000 });
++  expect('T1', await linkedTo() === '', `a yes unlinks it (${await linkedTo()})`);
++  await saveWith(SECTION);
+   await card(page).getByText(`Linked to TEAMS ${SECTION}.`).waitFor({ timeout: 10000 });
+   const send = card(page).getByRole('button', { name: 'Send now' });
+   await page.waitForFunction((id) => !document.querySelector(`[data-teams-sync-class="${id}"] button.tw-btn--primary`)?.disabled, CLASS, { timeout: 30000 });
+diff --git a/tests/platform/teamsUnlinkAsks.test.mjs b/tests/platform/teamsUnlinkAsks.test.mjs
+new file mode 100644
+index 000000000..271725766
+--- /dev/null
++++ b/tests/platform/teamsUnlinkAsks.test.mjs
+@@ -0,0 +1,21 @@
++// Emptying a class's TEAMS section box and saving unlinks the class. It asks
++// first, and with nothing linked it saves nothing (first-hour review, finding
++// 58). Driven in tests/browser/teacherWorkflow/teamsUnlinkJourneys.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++const card = readFileSync('src/components/teacher/TeamsSyncClassCard.jsx', 'utf8');
++const save = card.slice(card.indexOf('const saveSections = async () => {'), card.indexOf('const sendGrades'));
++
++test('an emptied box is asked about before anything is sent', () => {
++  const [empty, ask, no, send] = ['if (!parsed.sections.length) {', 'await confirm({', 'if (!unlink) {', 'setTeamsSyncSections('].map((words) => save.indexOf(words));
++  assert.ok(empty > 0 && empty < ask && ask < no && no < send, JSON.stringify([empty, ask, no, send]));
++  assert.match(save, /if \(!linkedNow\) \{\s*setNotice\(\{ tone: 'warning', text: 'Type a TEAMS section first\.' \}\);\s*return;/);
++  assert.match(save, /if \(!unlink\) \{\s*setDraft\(linkedNow\);\s*setNotice\(null\);\s*return;/, 'a no puts the section back in the box');
++});
++
++test('the question names the class and what it is linked to', () => {
++  assert.match(save, /title: `Unlink \$\{name\} from TEAMS\?`/);
++  assert.match(save, /`It is linked to \$\{linkedNow\}\. MathMaster stops sending this class's grades to TEAMS until you type a section and save again\.`/);
++});
+-- 
+2.43.0
+

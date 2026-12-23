@@ -1,0 +1,204 @@
+From 2810213191f41ec5df6c260a75390338f9f37ac6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 02:18:34 +0000
+Subject: [PATCH] + Points in the new teacher view names the student
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ .../notes/new-view-points-name.md             | 13 ++++++
+ .../teacher/next/NewTeacherHome.jsx.json      |  3 ++
+ .../teacher/next/StudentPageParts.jsx.json    |  4 ++
+ .../teacher/next/NewTeacherHome.jsx           |  2 +-
+ .../teacher/next/StudentPageParts.jsx         |  3 +-
+ .../teacherWorkflow/studentNameJourneys.mjs   | 44 +++++++++++++++++++
+ .../newTeacherViewStudentPage.test.mjs        |  3 +-
+ tests/platform/newViewAwardNames.test.mjs     | 26 +++++++++++
+ 8 files changed, 95 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/new-view-points-name.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/next/StudentPageParts.jsx.json
+ create mode 100644 tests/platform/newViewAwardNames.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/new-view-points-name.md b/docs/plans/switch-ledger/notes/new-view-points-name.md
+new file mode 100644
+index 000000000..96b3f552f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/new-view-points-name.md
+@@ -0,0 +1,13 @@
++# "+ Points" in the new teacher view names the student (review of a new teacher's first hour, finding 56)
++
++**Three hunks, box d.** No new words. The usual view already did this and is unchanged.
++
++**Before.** "+ Points" beside Gray Ellis opened "Award this student / Name unavailable · ID 910008", on the new Home and on the student's page.
++
++**After.** It opens "Award Gray Ellis". A student with no name on file still opens as "Name unavailable · ID …".
++
++**Why.** The window reads `name`; a roster record keeps first and last names and has no `name`. Both places now hand it over, as the usual view does.
++
++**First load.** 0 bytes. The new Home grows by 7 compressed bytes (12 raw) and the student's page by 26 (69 raw); both load only in the new view.
++
++**Tests.** `tests/platform/newViewAwardNames.test.mjs`; N5 in `tests/browser/teacherWorkflow/studentNameJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+new file mode 100644
+index 000000000..bba5fa56b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"320b5d7dd8802cb5","at":"+258","box":"d","what":"A fix: \"+ Points\" in the new teacher view (off until a teacher presses \"Try the new teacher view\") names the student instead of \"Name unavailable\". Tests: newViewAwardNames.test.mjs, studentNameJourneys.mjs N5"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/StudentPageParts.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/StudentPageParts.jsx.json
+new file mode 100644
+index 000000000..5db905618
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/next/StudentPageParts.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"150c166db5c6e3b8","at":"+45","box":"d","what":"A fix: \"+ Points\" in the new teacher view (off until a teacher presses \"Try the new teacher view\") names the student instead of \"Name unavailable\". Tests: newViewAwardNames.test.mjs, studentNameJourneys.mjs N5"},
++{"key":"659ab5d3128a7357","at":"+29","box":"d","what":"A fix: \"+ Points\" in the new teacher view (off until a teacher presses \"Try the new teacher view\") names the student instead of \"Name unavailable\". Tests: newViewAwardNames.test.mjs, studentNameJourneys.mjs N5"}
++]
+diff --git a/src/components/teacher/next/NewTeacherHome.jsx b/src/components/teacher/next/NewTeacherHome.jsx
+index dbf268a49..2859909dc 100644
+--- a/src/components/teacher/next/NewTeacherHome.jsx
++++ b/src/components/teacher/next/NewTeacherHome.jsx
+@@ -255,7 +255,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+                     <button type="button" className="tw-link tn-roster__name" onClick={() => onOpenStudent && onOpenStudent(row.id)}>{name}</button>
+                     <span className="tn-roster__status">{row.status}</span>
+                     {current.classId && student && row.group !== ROOM_FILTER.ABSENT && (
+-                      <button type="button" className="tw-btn tw-btn--sm tn-roster__points" onClick={() => setAwardStudent(student)} aria-label={`Give Class Points to ${name}`}>
++                      <button type="button" className="tw-btn tw-btn--sm tn-roster__points" onClick={() => setAwardStudent({ ...student, name })} aria-label={`Give Class Points to ${name}`}>
+                         + Points
+                       </button>
+                     )}
+diff --git a/src/components/teacher/next/StudentPageParts.jsx b/src/components/teacher/next/StudentPageParts.jsx
+index 0a736c3ee..a6e372612 100644
+--- a/src/components/teacher/next/StudentPageParts.jsx
++++ b/src/components/teacher/next/StudentPageParts.jsx
+@@ -26,6 +26,7 @@ import { loadConductEvidence } from '../../../platform/caseReview/caseReviewStor
+ import { buildConductRecords } from '../../../platform/caseReview/conductRecords.js';
+ import { FAMILY_MESSAGE_CREATOR_READY, messageFamilyAction } from '../../../platform/teacher/nextView/familiesModel.js';
+ import { conductWindow, gradebookLine, studentFlags, teamsGradesFailure, teamsGradesPlan } from '../../../platform/teacher/nextView/studentPageModel.js';
++import { formatStudentName } from '../../../platform/studentName.js';
+ import useWaitedTooLong from './useWaitedTooLong.js';
+ import { loadStudentFollowUpSources, mergeStudentEvents } from '../../../platform/teacher/nextView/studentPageReads.js';
+ import '../teacherWorkspace.css';
+@@ -41,7 +42,7 @@ export function StudentPageActions({ student, teacherEmail = '', onContactFamily
+     <span className="tw-row tn-student__actions">
+       <button type="button" className="tw-btn tw-btn--sm tw-btn--primary" onClick={contact}>Contact family</button>
+       {student.classId && <button type="button" className="tw-btn tw-btn--sm" onClick={() => setAwarding(true)}>+ Points</button>}
+-      {awarding && <ClassPointsAwardDialog student={student} classId={student.classId} teacherEmail={teacherEmail} onClose={() => setAwarding(false)} />}
++      {awarding && <ClassPointsAwardDialog student={{ ...student, name: formatStudentName(student, { lastFirst: false }) }} classId={student.classId} teacherEmail={teacherEmail} onClose={() => setAwarding(false)} />}
+     </span>
+   );
+ }
+diff --git a/tests/browser/teacherWorkflow/studentNameJourneys.mjs b/tests/browser/teacherWorkflow/studentNameJourneys.mjs
+index eb774dd4c..7b67c19c8 100644
+--- a/tests/browser/teacherWorkflow/studentNameJourneys.mjs
++++ b/tests/browser/teacherWorkflow/studentNameJourneys.mjs
+@@ -35,6 +35,8 @@
+ //       refused), then every surface shows the new name after the roster
+ //       refresh — and grades/910091 (attempt history included) is otherwise
+ //       byte-identical, as is every other student's record (Test E)
++//   N5  the new teacher view: "+ Points", from Home's list and from the student's
++//       page, opens on the name; a nameless student's opens on the labelled id
+ //
+ // Every screen is swept for a bare roster id used as text or as an accessible
+ // name: a text node or aria-label/title equal to a roster id, starting with
+@@ -634,6 +636,48 @@ const journeys = {
+     await sweep(J, page, 'Grades (after)');
+     await shot(page, 'N4-grades-after');
+   },
++
++  N5: async (page) => {
++    const J = 'N5';
++    await page.evaluate(() => window.localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'));
++    await page.reload({ waitUntil: 'domcontentloaded' });
++    await page.locator('nav[aria-label="Teacher places"]').first().waitFor({ timeout: 60000 });
++    await settle(page, 1500);
++    await page.getByRole('button', { name: /all here/i }).first().click();
++    await settle(page);
++    const award = page.getByRole('dialog', { name: /^Award / });
++    const rows = page.locator('.tn-roster__row').filter({ has: page.locator('.tn-roster__points') });
++    const names = await rows.locator('.tn-roster__name').allInnerTexts();
++    const named = names.map(squash).find((name) => !name.startsWith(UNAVAILABLE));
++    if (!expect(J, named, `Home lists a named student with "+ Points" (${names.length} rows)`)) return;
++    const row = rows.filter({ hasText: named }).first();
++    await row.locator('.tn-roster__points').click();
++    await award.waitFor({ timeout: 10000 });
++    const fromHome = await text(award);
++    expect(J, fromHome.includes(`Award ${named}`) && !fromHome.includes(UNAVAILABLE), `Home's "+ Points" names ${named} (${fromHome.slice(0, 90)})`);
++    await shot(page, 'N5-home');
++    await award.getByRole('button', { name: 'Cancel', exact: true }).click();
++    await award.waitFor({ state: 'detached' });
++
++    await row.locator('.tn-roster__name').click();
++    await page.getByRole('button', { name: '+ Points', exact: true }).click({ timeout: 30000 });
++    await award.waitFor({ timeout: 10000 });
++    const fromPage = await text(award);
++    expect(J, fromPage.includes(`Award ${named}`) && !fromPage.includes(UNAVAILABLE), `the student's page names ${named} (${fromPage.slice(0, 90)})`);
++    await shot(page, 'N5-page');
++
++    // A student with no name on file: the window says so, with the labelled id.
++    await award.getByRole('button', { name: 'Cancel', exact: true }).click();
++    await award.waitFor({ state: 'detached' });
++    await page.getByRole('dialog').getByRole('button', { name: /^Close/ }).first().click();
++    await page.getByRole('button', { name: LAB, exact: true }).first().click();
++    await settle(page);
++    await page.getByRole('button', { name: /all here/i }).first().click();
++    await rows.filter({ hasText: UNAVAILABLE }).first().locator('.tn-roster__points').click();
++    await award.waitFor({ timeout: 10000 });
++    const nameless = await text(award);
++    expect(J, NAMELESS.some((id) => nameless.includes(`${UNAVAILABLE} · ID ${id}`)), `a nameless student's window shows the labelled id (${nameless.slice(0, 90)})`);
++  },
+ };
+ 
+ for (const viewport of VIEWPORTS) {
+diff --git a/tests/platform/newTeacherViewStudentPage.test.mjs b/tests/platform/newTeacherViewStudentPage.test.mjs
+index daff52db0..e16cd6a0b 100644
+--- a/tests/platform/newTeacherViewStudentPage.test.mjs
++++ b/tests/platform/newTeacherViewStudentPage.test.mjs
+@@ -87,7 +87,8 @@ test('"Contact family" hands Parent Contact the student; the family message crea
+   assert.doesNotMatch(parts, /FamilyMessageCreator|familyOutreach/, 'the creator\'s files are not imported');
+   // + Points is the class's own award dialog, for a student who has a class.
+   assert.match(parts, /\{student\.classId && <button[^>]*onClick=\{\(\) => setAwarding\(true\)\}>\+ Points<\/button>\}/);
+-  assert.match(parts, /<ClassPointsAwardDialog student=\{student\} classId=\{student\.classId\}/);
++  // The dialog reads the student's name from `name`, which a roster record does not have (finding 56).
++  assert.match(parts, /<ClassPointsAwardDialog student=\{\{ \.\.\.student, name: formatStudentName\(student, \{ lastFirst: false \}\) \}\} classId=\{student\.classId\}/);
+ });
+ 
+ // ---------------------------------------------------------------- the review of the whole stack (2026-12-08)
+diff --git a/tests/platform/newViewAwardNames.test.mjs b/tests/platform/newViewAwardNames.test.mjs
+new file mode 100644
+index 000000000..811550159
+--- /dev/null
++++ b/tests/platform/newViewAwardNames.test.mjs
+@@ -0,0 +1,26 @@
++// "+ Points" in the new teacher view names the student (first-hour review,
++// finding 56). The award window reads `name`; a roster record has none under
++// that word, so both places that open it hand one over. The window still
++// refuses "Name unavailable" as a name, and then shows the student's ID.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { STUDENT_NAME_UNAVAILABLE, acceptStudentName, formatStudentName } from '../../src/platform/studentName.js';
++
++const home = readFileSync('src/components/teacher/next/NewTeacherHome.jsx', 'utf8');
++const page = readFileSync('src/components/teacher/next/StudentPageParts.jsx', 'utf8');
++const dialog = readFileSync('src/components/teacher/ClassPointsAwardDialog.jsx', 'utf8');
++
++test('both places hand the window the student\'s name', () => {
++  assert.match(home, /onClick=\{\(\) => setAwardStudent\(\{ \.\.\.student, name \}\)\} aria-label=\{`Give Class Points to \$\{name\}`\}/, 'the name the button itself says');
++  assert.match(home, /<ClassPointsAwardDialog\s+student=\{awardStudent\}/);
++  assert.match(page, /<ClassPointsAwardDialog student=\{\{ \.\.\.student, name: formatStudentName\(student, \{ lastFirst: false \}\) \}\}/);
++});
++
++test('a roster record names the student in the window, and one with no name on file does not', () => {
++  assert.match(dialog, /acceptStudentName\(student\?\.name, \{ studentId: student\?\.id \}\)/);
++  const shown = (student) => acceptStudentName(formatStudentName(student, { lastFirst: false }), { studentId: student.id });
++  assert.equal(shown({ id: '910008', firstName: 'Gray', lastName: 'Ellis' }), 'Gray Ellis');
++  assert.equal(shown({ id: '910008' }), '');
++  assert.equal(formatStudentName({ id: '910008' }), STUDENT_NAME_UNAVAILABLE);
++});
+-- 
+2.43.0
+

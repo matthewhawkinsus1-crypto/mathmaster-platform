@@ -15,6 +15,27 @@ The owner's words: "Yes open the 6-8 tools lane." Build now, behind switches; de
 | 5 | Ten 8.10C drafts for Shapes on the Plane | Written, in neither bank; needs the new courses lane's two tool patches first | `slice-patches/GRADES-6-8-4-shapes-8-10C-drafts-delivery.md` |
 | 6 | Circle graphs (7.6G), and 5 questions | Built, off (`PATH_DATA_DISPLAYS`, the same switch as piece 2); lands after patch 3; both audits take it, final | `slice-patches/GRADES-6-8-5-circle-graphs-delivery.md` |
 
+## Three teacher faults (from the review of a new teacher's first hour)
+
+Separate patches, each on `main` `5f52032a5c5c`, in any order. All three were seen happening in the demo school before the fix, in a local build with every outside request blocked. None has a switch, because they fix what a teacher already uses. None adds a byte to the first load.
+
+| Finding | What changes | Patch and note |
+|---|---|---|
+| 57 | "Submit" on the proctor monitor asks before it ends a student's test | `slice-patches/proctor-submit-asks/` |
+| 56 | "+ Points" in the new teacher view names the student | `slice-patches/new-view-points-name/` |
+| 58 | Emptying a class's TEAMS section and saving asks before it unlinks the class | `slice-patches/teams-unlink-asks/` |
+
+**New words for the owner to approve.** 56 adds none.
+
+- 57, title: "Submit Digital SAT Math for Parker Adler?" (the test's and the student's own names)
+- 57, text: "This ends the test now, and you cannot undo it." "Answered so far: 0 of 10. A question with no answer earns no credit."
+- 57, last line, when results go out by themselves: "The student sees the score, the answers and the worked solutions right away." Otherwise: "The student sees no results until you release them."
+- 57, buttons: "Keep it open" and "Submit the test"
+- 58, title: "Unlink Algebra I — Period 1 from TEAMS?" (the class's own name)
+- 58, text: "It is linked to 15001/01. MathMaster stops sending this class's grades to TEAMS until you type a section and save again."
+- 58, buttons: "Keep it linked" and "Unlink"
+- 58, when nothing is linked and the box is empty: "Type a TEAMS section first."
+
 ## How to turn on data displays or place a point
 
 The two are separate. Do one or both. I tried these steps in a scratch copy with both on: every question graded right, and only the pinned tests in step 5 failed.
@@ -78,3 +99,5 @@ Things I passed that fall short of a commercial product. I changed none of them.
 11. **Number Line and Intervals can praise a graph no one asked for.** When a question asks only for the notation or the inequality, a wrong answer still says "The graph is right but…" (`IntervalNumberLine.jsx`, `message`). The blank-submit lane found this.
 12. **After Submit the page scrolls to the verdict, and the picture can leave the screen.** Seen at 1366x768 in the demo school on a trial tool, since discarded, whose verdict sat below a tall panel. I have not checked the tools on main.
 13. **"Submit — uses 1 of 3 tries" goes back to the tool's own button words** once the question is finished, on a button that no longer works.
+14. **The proctor monitor's buttons are plain and small.** "Pause", "+5 min" and "Submit" sit close together as unstyled browser buttons, easy to miss with a finger on a phone.
+15. **The "+ Points" window does not close on Escape.** The app's shared question window does. It is written that way on purpose in `ClassPointsAwardDialog.jsx`, with no reason given.
