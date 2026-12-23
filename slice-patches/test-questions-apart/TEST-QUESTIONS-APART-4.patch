@@ -1,16 +1,16 @@
 diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
-index 39a15c05b..02c97b626 100644
+index 1b3f4f11d..573e68f6c 100644
 --- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
 @@ -2,6 +2,7 @@
  {"key":"00e071a8377d55ab","at":"+2677","box":"d","what":"Secure Test questions stay out of practice and live games"},
- {"key":"0ac273cf296ac555","at":"+1041,52","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
+ {"key":"0ac273cf296ac555","at":"+1047,52","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
  {"key":"0ad932817343172b","at":"+385","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
 +{"key":"13446ff12ad3e5b7","at":"+308,5","box":"d","what":"Secure Test questions stay out of practice and live games: the import refuses one that is not marked as a Test question"},
+ {"key":"339761f33c79573f","at":"+978,3","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
+ {"key":"391a00d26c9a0821","at":"+1034,3","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
  {"key":"51f1fd9cea633622","at":"+3722","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
- {"key":"5ef3e92a302c56d6","at":"+1504,81","box":"b","what":"suggestMyGoals, setMyGoal and getMyGoal: behind studentGoals (off), the known-district check (stamping off as shipped refuses too), a deactivated row refused, and setMyGoal also behind GOAL_WRITES_UNLOCKED (false until merges and resets handle goals, S1b)"},
- {"key":"5f0979be9d5f0c1e","at":"+52","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
-@@ -19,5 +20,6 @@
+@@ -22,5 +23,6 @@
  {"key":"a398d5803f40f38f","at":"+16,2","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
  {"key":"acf38bd195f8e229","at":"+265,22","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
  {"key":"c15f3f8a79da3962","at":"+330,7","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
@@ -39,7 +39,7 @@ index fc53d6cfe..fc36bce0c 100644
  {"key":"a30154011dc270f3","at":"+3","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"}
  ]
 diff --git a/functions/mathPathFunctions.js b/functions/mathPathFunctions.js
-index 6ea04a130..5e21b6b21 100644
+index c1dbe5b24..1eee99f4e 100644
 --- a/functions/mathPathFunctions.js
 +++ b/functions/mathPathFunctions.js
 @@ -266,6 +266,7 @@ exports.promoteQuestionToPathBank = onCall(withCallerDistrict("promoteQuestionTo
@@ -75,7 +75,7 @@ index c9495a3f3..0a3f90d05 100644
    no_gradable_definition: 'The question has no server-gradeable expected answer.',
    no_server_grader_for_this_tool: 'The question names an interaction that the secure server does not know how to grade.',
 diff --git a/tests/integration/myPathJourney/secureTestQuestions.test.mjs b/tests/integration/myPathJourney/secureTestQuestions.test.mjs
-index 49a0a198d..fb5e51cdb 100644
+index f5d6ff4a9..d5fd097d6 100644
 --- a/tests/integration/myPathJourney/secureTestQuestions.test.mjs
 +++ b/tests/integration/myPathJourney/secureTestQuestions.test.mjs
 @@ -108,6 +108,15 @@ test('all or nothing: one bad question and neither collection is written', async

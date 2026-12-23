@@ -20,15 +20,17 @@ index 66b14c2ce..71acd82d0 100644
 +{"key":"a89ab9d22a4d17c8","at":"+1,71 (added)","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
-index abb9505d9..39a15c05b 100644
+index 6d53f2a89..1b3f4f11d 100644
 --- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
-@@ -1,11 +1,13 @@
+@@ -1,13 +1,15 @@
  [
  {"key":"00e071a8377d55ab","at":"+2677","box":"d","what":"Secure Test questions stay out of practice and live games"},
-+{"key":"0ac273cf296ac555","at":"+1041,52","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
++{"key":"0ac273cf296ac555","at":"+1047,52","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
  {"key":"0ad932817343172b","at":"+385","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
 -{"key":"17850878d6ec0603","at":"+42","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
+ {"key":"339761f33c79573f","at":"+978,3","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
+ {"key":"391a00d26c9a0821","at":"+1034,3","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
  {"key":"51f1fd9cea633622","at":"+3722","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
  {"key":"5ef3e92a302c56d6","at":"+1504,81","box":"b","what":"suggestMyGoals, setMyGoal and getMyGoal: behind studentGoals (off), the known-district check (stamping off as shipped refuses too), a deactivated row refused, and setMyGoal also behind GOAL_WRITES_UNLOCKED (false until merges and resets handle goals, S1b)"},
 +{"key":"5f0979be9d5f0c1e","at":"+52","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
@@ -133,7 +135,7 @@ index 224f27f53..9e2ab24fb 100644
 +
 +module.exports = { PRACTICE_BANK_WINDOW, SECURE_TEST_QUESTIONS, collectionForQuestion, isBundledCopy, isTestOnlyQuestion, practiceBankWindow };
 diff --git a/functions/mathPathFunctions.js b/functions/mathPathFunctions.js
-index 045f72de3..6ea04a130 100644
+index 18a96d2c1..c1dbe5b24 100644
 --- a/functions/mathPathFunctions.js
 +++ b/functions/mathPathFunctions.js
 @@ -41,7 +41,7 @@ const pathSessionLock = require("./lib/pathSessionLock");
@@ -153,7 +155,7 @@ index 045f72de3..6ea04a130 100644
    requireClassTeacher,
    requireRootAdmin,
    requireDistrictFeature,
-@@ -1045,6 +1046,58 @@ exports.withdrawQuestionFromPathBank = onCall(withCallerDistrict("withdrawQuesti
+@@ -1051,6 +1052,58 @@ exports.withdrawQuestionFromPathBank = onCall(withCallerDistrict("withdrawQuesti
    return { bankId, active: false, leftShort };
  }));
  
@@ -350,7 +352,7 @@ index 9ee257935..cdac3f8e3 100644
    promoteQuestionToPathBank: { module: 'mathPathFunctions.js', ...noRecordId('Retired: refuses every caller (failed-precondition, assignment-path-promotion-retired).') },
  
 diff --git a/tests/integration/myPathJourney/secureTestQuestions.test.mjs b/tests/integration/myPathJourney/secureTestQuestions.test.mjs
-index a7d9fca2f..49a0a198d 100644
+index 67b372b87..f5d6ff4a9 100644
 --- a/tests/integration/myPathJourney/secureTestQuestions.test.mjs
 +++ b/tests/integration/myPathJourney/secureTestQuestions.test.mjs
 @@ -67,6 +67,21 @@ const oldOnesInTheBank = async () => {
@@ -393,7 +395,7 @@ index a7d9fca2f..49a0a198d 100644
    const { questionInstance } = await fns.issueSecureExamQuestion.run(asStudent({ examSessionId, position: 0 }));
    assert.ok(questionInstance.prompt.startsWith(MARK), 'the imported question, not the one in the bank');
  });
-@@ -145,3 +151,130 @@ test('My Math Path and Live Challenge never see the closed collection', async ()
+@@ -173,3 +179,130 @@ test('My Math Path and Live Challenge never see the closed collection', async ()
      .then(() => null, (error) => error);
    assert.match(String(path?.message), /not published|No active secure question family/);
  });

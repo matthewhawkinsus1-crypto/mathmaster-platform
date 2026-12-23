@@ -672,14 +672,16 @@ index fb390d33e..66b14c2ce 100644
 +{"key":"bb6ae156e68139df","at":"+1,54 (added)","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
-index e64d8784d..abb9505d9 100644
+index e64d8784d..6d53f2a89 100644
 --- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
-@@ -1,17 +1,21 @@
+@@ -1,17 +1,24 @@
  [
  {"key":"00e071a8377d55ab","at":"+2677","box":"d","what":"Secure Test questions stay out of practice and live games"},
 +{"key":"0ad932817343172b","at":"+385","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
 +{"key":"17850878d6ec0603","at":"+42","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
++{"key":"339761f33c79573f","at":"+978,3","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
++{"key":"391a00d26c9a0821","at":"+1034,3","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
  {"key":"51f1fd9cea633622","at":"+3722","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
  {"key":"5ef3e92a302c56d6","at":"+1504,81","box":"b","what":"suggestMyGoals, setMyGoal and getMyGoal: behind studentGoals (off), the known-district check (stamping off as shipped refuses too), a deactivated row refused, and setMyGoal also behind GOAL_WRITES_UNLOCKED (false until merges and resets handle goals, S1b)"},
  {"key":"65295229dae7d77e","at":"+3646,17","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
@@ -687,6 +689,7 @@ index e64d8784d..abb9505d9 100644
  {"key":"6c97959e4100454f","at":"+1150,2","box":"d","what":"Secure Test questions stay out of practice and live games"},
  {"key":"704892679ed1b335","at":"+10","box":"c","what":"Timestamp joins the firebase-admin/firestore import, for the words' time-to-live date; nothing else reads it"},
 +{"key":"858c6e81d1a8e49d","at":"+370,3","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
++{"key":"87960fcc507dcfc4","at":"+988,3","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
  {"key":"92f340791b34f2d6","at":"+3705,3","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
  {"key":"94cda5cb7c7a60ee","at":"+2593,3","box":"d","what":"Secure Test questions stay out of practice, and My Math Path looks at every question a skill has"},
 +{"key":"99e50248a5067cd3","at":"+358","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
@@ -709,13 +712,13 @@ index 000000000..d6d85bba2
 +]
 diff --git a/docs/plans/switch-ledger/notes/secure-test-questions-apart.md b/docs/plans/switch-ledger/notes/secure-test-questions-apart.md
 new file mode 100644
-index 000000000..f06789939
+index 000000000..8c35a7db6
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/secure-test-questions-apart.md
 @@ -0,0 +1,3 @@
 +# Secure Test questions stay out of practice and live games: a collection of their own
 +
-+Box (d), a fix with no switch. The root administrator's import puts a question written for a secure Test in `secureTestQuestions`, which no client reads or writes; every other question goes to the bank as before. A Test looks there first, then in the bank, then in the seed files. Until something is imported, every Test gives what it gives today. The questions already in the bank are not moved or removed. `tests/integration/myPathJourney/secureTestQuestions.test.mjs` drives the real callables; `tests/rules/sharedBankRules.test.mjs` holds the rules.
++Box (d), a fix with no switch. The root administrator's import puts a question written for a secure Test in `secureTestQuestions`, which no client reads or writes; every other question goes to the bank as before. Withdrawing one withdraws it there too. A Test looks there first, then in the bank, then in the seed files. Until something is imported, every Test gives what it gives today. The questions already in the bank are not moved or removed. `tests/integration/myPathJourney/secureTestQuestions.test.mjs` drives the real callables; `tests/rules/sharedBankRules.test.mjs` holds the rules.
 diff --git a/docs/plans/switch-ledger/src/components/admin/PreproductionReset.jsx.json b/docs/plans/switch-ledger/src/components/admin/PreproductionReset.jsx.json
 new file mode 100644
 index 000000000..edc049ef7
@@ -842,7 +845,7 @@ index f0ee0f559..224f27f53 100644
 +
 +module.exports = { PRACTICE_BANK_WINDOW, SECURE_TEST_QUESTIONS, collectionForQuestion, isTestOnlyQuestion, practiceBankWindow };
 diff --git a/functions/mathPathFunctions.js b/functions/mathPathFunctions.js
-index ab1951e72..045f72de3 100644
+index ab1951e72..18a96d2c1 100644
 --- a/functions/mathPathFunctions.js
 +++ b/functions/mathPathFunctions.js
 @@ -41,7 +41,7 @@ const pathSessionLock = require("./lib/pathSessionLock");
@@ -896,6 +899,39 @@ index ab1951e72..045f72de3 100644
      });
    }
  
+@@ -978,6 +982,9 @@ exports.refreshReleasedCcmrPathBanks = onCall({ timeoutSeconds: 540, memory: "1G
+  * the skill and the count, unless the request says so on purpose
+  * (`confirmShortSkills: true`). Every withdrawal writes an administrator audit
+  * entry: who, which question, and any skill it was confirmed to leave short.
++ *
++ * A secure Test's question is withdrawn wherever it is kept: a Test reads its
++ * own collection first, and the bank may still hold an older copy.
+  */
+ exports.withdrawQuestionFromPathBank = onCall(withCallerDistrict("withdrawQuestionFromPathBank", async (request) => {
+   const actor = await requireRootAdmin(request);
+@@ -985,8 +992,9 @@ exports.withdrawQuestionFromPathBank = onCall(withCallerDistrict("withdrawQuesti
+   const bankId = String(request.data?.bankId || "").trim();
+   if (!bankId) throw new HttpsError("invalid-argument", "bankId is required.");
+ 
+-  const existingQuestion = await db.collection("pathQuestionBank").doc(bankId).get();
+-  if (!existingQuestion.exists) {
++  const copies = (await Promise.all([SECURE_TEST_QUESTIONS, "pathQuestionBank"].map((name) => db.collection(name).doc(bankId).get()))).filter((snapshot) => snapshot.exists);
++  const [existingQuestion] = copies;
++  if (!existingQuestion) {
+     throw new HttpsError("not-found", "The Path-bank question no longer exists.");
+   }
+   const framework = String(existingQuestion.data()?.assessmentContext?.framework || "").trim();
+@@ -1031,7 +1039,9 @@ exports.withdrawQuestionFromPathBank = onCall(withCallerDistrict("withdrawQuesti
+   const stamp = await districtStampFor(request.auth);
+   // Deactivated rather than deleted: an evidence event already recorded against
+   // it should still be able to name the question a student answered.
+-  await db.collection("pathQuestionBank").doc(bankId).set(stamp("pathQuestionBank", { active: false, withdrawnAt: Date.now() }, { stored: existingQuestion }), { merge: true });
++  const batch = db.batch();
++  copies.forEach((copy) => batch.set(copy.ref, stamp(copy.ref, { active: false, withdrawnAt: Date.now() }, { stored: copy }), { merge: true }));
++  await batch.commit();
+   await writeAdminAudit(db, actor, "path_bank_question_withdrawn", "pathQuestionBank", {
+     bankId,
+     leftShort,
 diff --git a/functions/shared/districtTenancy.mjs b/functions/shared/districtTenancy.mjs
 index f415dafae..558b2065d 100644
 --- a/functions/shared/districtTenancy.mjs
@@ -941,10 +977,10 @@ index 3763be6ac..2bd62c388 100644
    modelingLabDefinitions: 'Modeling-lab definitions',
 diff --git a/tests/integration/myPathJourney/secureTestQuestions.test.mjs b/tests/integration/myPathJourney/secureTestQuestions.test.mjs
 new file mode 100644
-index 000000000..a7d9fca2f
+index 000000000..67b372b87
 --- /dev/null
 +++ b/tests/integration/myPathJourney/secureTestQuestions.test.mjs
-@@ -0,0 +1,147 @@
+@@ -0,0 +1,175 @@
 +// Secure Test questions have a collection of their own, which no client reads
 +// (lib/testOnlyQuestions.js; firestore.rules). The real import and the real
 +// Test Cycle callables against a real Firestore.
@@ -1079,6 +1115,34 @@ index 000000000..a7d9fca2f
 +  await importing([published[0]]);
 +  assert.deepEqual(await errors(), [TEST_ON_HOLD]);
 +});
++
++/* --- withdrawing one ------------------------------------------------------- */
++
++const readiness = async () => (await fns.preflightTestCycleCandidate.run(asTeacher({ assignment }))).preflight;
++const activeIn = async (name) => (await db.collection(name).doc(fresh[0].id).get()).data()?.active;
++const newOnesInTheBank = async () => {
++  const batch = db.batch();
++  fresh.forEach((family) => batch.set(db.collection(BANK).doc(family.id), compilePathRecordForStorage(family).document));
++  await batch.commit();
++};
++
++for (const [where, put, bank, closed] of [
++  ['the bank only, as today', newOnesInTheBank, false, undefined],
++  ['its own place, with the old copy still in the bank', async () => { await newOnesInTheBank(); await importing(fresh); }, false, false],
++  ['its own place only', () => importing(fresh), undefined, false],
++]) {
++  test(`a Test question is withdrawn from a Test wherever it is kept: ${where}`, async () => {
++    await put();
++    assert.deepEqual(await errors(), []);
++    const answer = await fns.withdrawQuestionFromPathBank.run(asRoot({ bankId: fresh[0].id }));
++    assert.deepEqual([answer.bankId, answer.active], [fresh[0].id, false]);
++    assert.deepEqual([await activeIn(BANK), await activeIn(CLOSED)], [bank, closed]);
++    const { blocked, unavailableFamilies } = await readiness();
++    assert.equal(blocked, true, 'the Test cannot be given with it');
++    assert.deepEqual(unavailableFamilies.map(({ familyId, status }) => [familyId, status]), [[fresh[0].id, 'retired']]);
++    assert.equal((await db.collection(closed === undefined ? BANK : CLOSED).doc(fresh[1].id).get()).data().active, true, 'only the one named');
++  });
++}
 +
 +test('My Math Path and Live Challenge never see the closed collection', async () => {
 +  await importing(fresh);
