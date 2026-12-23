@@ -212,13 +212,19 @@ Checked against main `e9327740ce0d`, the rows' HELD BY words, and 1,083 patch fi
 
 **Looked at and not taken:** 231, 232, 233, 318, 322, 324, 325 and the open halves of 166 and 256 are drawn from `src/app/student` or `src/App.jsx` (the integrator's). 236 is in `SecureExamContainer.jsx`, where three lanes already are. 237 and 238 are Recovery. 387 is held: `LC-SHARED-DEVICE.patch`, `claude/lane-live-challenge-game-design`. The white letters A to D on My Math Path are held: `A11Y-K`. 343 is question content.
 
+## Main moved a fourth and fifth time: `474dd9eef5ed`, then `0d0883f236ff` (13:22 UTC, 23 December)
+
+- **All 26 apply unchanged on `0d0883f236ff`**, no new hash. Stacked: tree `835fc339357f`, `npm run ledger:switches` exit 0. `ALL-26-STACKED.patch` gives the same tree.
+- **None of the 81 files that moved since `480698680928` is a file of mine.** No patch of mine touches `src/App.jsx`, `src/app/lazyScreens.js` or `vite.config.js`.
+- **Nothing else has run on this base.** So that nothing disturbs CI's browser jobs, the rest waits for them and then runs on whatever main is newest: CI's plain checks with `tests/tools`, the platform tests near the patches, first-load bytes by content, and the emulator-backed browser jobs.
+
 ## Main moved a third time: `480698680928` (12:55 UTC, 23 December)
 
 21 files differ from `5e709c6d28ac`, all server functions, rules, their records and tests. **None is a file of mine, and no patch of mine touches `functions/` or the rules.** Two patches do change words or scores on Test screens (ROW-212, ROW-266), so the emulator-backed checks run again here.
 
 - **All 26 apply unchanged**, no new hash. Stacked: tree `e7522e1be077`, `npm run ledger:switches` exit 0. `ALL-26-STACKED.patch` applies too and gives the same tree.
 - **Ran here on the stack, all exit 0:** CI's 19 plain checks with `tests/tools`; the 30 platform test files my patches or the merges changed (374 of 374); `test:rules` (481 of 481); `test:challenge-finish`, which is all of `tests/integration`'s top level (708 of 708); `test:secure-exam-auto-finalize` (11 of 11).
-- **Queued here:** the emulator-backed browser jobs, after the 82 below.
+- **The emulator-backed browser jobs** moved to the newest main, above.
 - **CI's 82 browser jobs** finish on `5e709c6d28ac` and are labelled so. That commit will never have a CI run of its own.
 - **Main alone:** CI run 51305968648 on `c9734b4b6bbe` is green (101 passed, 0 failed, 3 skipped, reported by the lanes lead). It is the main-alone leg for the full platform suite below.
 
