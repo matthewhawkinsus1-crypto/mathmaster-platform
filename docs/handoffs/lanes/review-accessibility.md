@@ -1654,7 +1654,7 @@ They run on the fifteen after the present list, on the same main and tree (`c31c
 | ATTENDANCE-FIRST-MARK-WORDS | `bf6d36f7ae73` | `22f7be631cf30aae310c93073411a563e5f6a4651b4bc61a4a4995a82db4f303` |
 | ATTENDANCE-MARKS-SHARE-ONE-MESSAGE-AFTER-REPEATED-AND-FIRST-MARK | `6fa67f91f007` | `354c91e9128b6662fa947659a81e40eef840ba5fe2728ad5c825ffff71efe7d2` |
 
-**Only that one record differs.** What the fifteen change under `src/` and `tests/` is the same change as on `7ce89961f5ce` (same git patch id). The merge also edits `attendanceExtensionControls.js` itself, two lines far from this lane's. The new files apply from `5083a3cd6aac` on, not on older mains. They wait for their audit again.
+**Only that one record differs.** What the fifteen change under `src/` and `tests/` is the same change as on `7ce89961f5ce` (same git patch id). The merge also edits `attendanceExtensionControls.js` itself, two lines far from this lane's. The new files apply from `5083a3cd6aac` on, not on older mains. **Audit three confirmed both at 20:06 UTC:** same trees, ledger exit 0, only the record moved, 1,052 related tests pass. The owner's yes is still needed.
 
 **The other thirteen apply unchanged, same sha256.** On all fifteen: `ledger:switches` exit 0, lint exit 0, and 142 of 142 in the platform tests of attendance, messages, questions and the merge's own two (`teacherScreenClasses`, `feedbackReleaseHold`). Full tree `b0312991a5e545371eaadba19f661ad5281ca64f`.
 
