@@ -1,0 +1,125 @@
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index 048a92efc..e00f68bac 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -1,3 +1,16 @@
+ [
+-{"key":"f06ccff05a104b51","at":"+455","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && assignment.classworkNotes ? { classworkNotes: assignment.classworkNotes } : {}),"}
++{"key":"3a2fe65de03a72eb","at":"+1170","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"4c5dc58995cd16f8","at":"+29","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"551221c0d99c8853","at":"+530,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"55c7165acadf2aa0","at":"+705","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"71994c313820273d","at":"+99","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"8b8a6db8efe9577e","at":"+1090,2","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
++{"key":"91de7e1e6a670a03","at":"+907","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
++{"key":"940ac124cce1b35b","at":"+1252","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"a05f964162f03a67","at":"+375,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"a6597a97949e3be3","at":"+1147,3","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
++{"key":"b5854f133b51cc50","at":"+1192","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"e8e718e65c148c05","at":"+1530","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"f06ccff05a104b51","at":"+455","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && assignment.classworkNotes ? { classworkNotes: assignment.classworkNotes } : {}),"},
++{"key":"fb492cbc733c34aa","at":"+1423","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+index 9caabf74e..88f16f6b6 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+@@ -1,5 +1,10 @@
+ [
+ {"key":"11048a257b409336","at":"+858","box":"b","what":"CLASSWORK_NOTES (off as shipped): +      ...(globalThis.__CLASSWORK_NOTES__ && draft.classworkNotes ? { classworkNotes: classworkNotesSetting(draft.classworkNotes) } : {}),"},
++{"key":"2116a3d02bec98b2","at":"+889,9","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+ {"key":"370270f7eb9faeab","at":"+37","box":"b","what":"CLASSWORK_NOTES (off as shipped): +import { classworkNotesSetting } from '../../platform/notes/classworkNotes.js';"},
+-{"key":"523a6a8190df00ca","at":"+403","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && teacherReview.classworkNotes ? { classworkNotes: classworkNotesSetting(teacherReview.classwor"}
++{"key":"3ed6e896157fd255","at":"+1510,9","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
++{"key":"523a6a8190df00ca","at":"+403","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && teacherReview.classworkNotes ? { classworkNotes: classworkNotesSetting(teacherReview.classwor"},
++{"key":"b3a1efc3254dd65f","at":"+726","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
++{"key":"dac377b31fbdfd66","at":"+23","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
++{"key":"fcc4376dd84ab305","at":"+1402","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index af2b0fb00..a213a88a2 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -1,8 +1,14 @@
+ [
++{"key":"1f0d5567bc507b44","at":"+100,2","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
++{"key":"3fba6a4d365c4c23","at":"+534,3","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"54d141e383271356","at":"+1797","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -          <legend style={legendStyle}>Guided Notes by section</legend>"},
+ {"key":"60ed0c75195c149f","at":"+1804","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                {humanRole(role)} Guided Notes"},
++{"key":"730723d3cf21bea6","at":"+261,3","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+ {"key":"75233d852b5fa0af","at":"+1807","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                  <option value=\"authoredOnly\">Only when meaningful notes are authored</option>"},
++{"key":"7cf34a3e5696ea30","at":"+1145,5","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
+ {"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "},
++{"key":"adcf4143a958e37e","at":"+1589","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"b06fa1e68a6e5536","at":"+1796,12","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +      {globalThis.__CLASSWORK_NOTES__ && activityRoles.includes('classwork') ? ("},
++{"key":"e65faa35f99db176","at":"+1577,3","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+ {"key":"ea87034330d0104f","at":"+100","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +import ClassworkNotesSetup from './ClassworkNotesSetup.jsx';"}
+ ]
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index 9b0fc7669..28c28c857 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -97,6 +97,8 @@ import {
+   replaceQuestionAtFlatIndex,
+ } from '../../platform/preflight/preflightQuestionRepair.js';
+ import { scrollMotion } from '../../motionPreference.js';
++import { lessonClassesAfterPick } from '../../platform/teacher/lessonClassSave.js';
++import { otherTeachersClasses, otherTeachersClassesSentence } from '../../platform/teacher/teacherScreenClasses.js';
+ import ClassworkNotesSetup from './ClassworkNotesSetup.jsx';
+ 
+ // The full student preview of a Test Cycle mounts the secure question player
+@@ -258,6 +260,9 @@ export const LessonPreflightModal = ({
+   initialDraft = {},
+   classPeriods = [],
+   classes = [],
++  // Every class of the school: only to name, and keep, the ones other teachers teach.
++  allClasses = classes,
++  isRootAdmin = false,
+   courseProfiles = {},
+   sourceLabel = '',
+   sourceQuestions = [],
+@@ -529,8 +534,9 @@ export const LessonPreflightModal = ({
+ 
+   const activeClassChoices = useMemo(() => (Array.isArray(classes) ? classes : []).filter((entry) => entry?.status !== 'archived' && entry?.classId), [classes]);
+   const selectedClassChoices = useMemo(
+-    () => activeClassChoices.filter((entry) => (draft.assignedClassIds || []).includes(entry.classId)),
+-    [activeClassChoices, draft.assignedClassIds],
++    // From every class: another teacher's Honors class on this lesson is still Honors here.
++    () => (Array.isArray(allClasses) ? allClasses : []).filter((entry) => entry?.status !== 'archived' && entry?.classId && (draft.assignedClassIds || []).includes(entry.classId)),
++    [allClasses, draft.assignedClassIds],
+   );
+   const rigorDestinations = useMemo(() => ({
+     standard: selectedClassChoices.filter((entry) => entry.courseLevel !== 'honors').map((entry) => entry.name || entry.period),
+@@ -1137,8 +1143,11 @@ export const LessonPreflightModal = ({
+     else delete next[period];
+     return { ...current, dolInstructionDatesByClassPeriod: next };
+   });
+-  const setSelectedClassIds = (ids) => setDraft((current) => {
+-    const selected = activeClassChoices.filter((entry) => ids.includes(entry.classId));
++  // Classes other teachers teach stay on the assignment whatever is ticked here ("Clear" included).
++  const otherTeachersHere = otherTeachersClasses({ assignedClassIds: draft.assignedClassIds, classes, allClasses });
++  const setSelectedClassIds = (chosen) => setDraft((current) => {
++    const ids = lessonClassesAfterPick({ lessonClassIds: initialDraft?.assignedClassIds, assignedClassIds: current.assignedClassIds, chosen, classes, allClasses });
++    const selected = allClasses.filter((entry) => entry?.status !== 'archived' && ids.includes(entry?.classId));
+     return {
+       ...current,
+       assignedClassIds: ids,
+@@ -1566,7 +1575,9 @@ export const LessonPreflightModal = ({
+         </div>
+         {!activeClassChoices.length && (
+           <div style={{ marginBottom: 10, padding: '10px 12px', borderRadius: 8, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(12 * var(--mm-px))' }}>
+-            No active MathMaster classes are available. Save this assignment to the Library, then create or restore a class before assigning it.
++            {isRootAdmin
++              ? 'No active MathMaster classes are available. Save this assignment to the Library, then create or restore a class before assigning it.'
++              : 'You have no active class to assign this to. Save this assignment to the Library, then ask your administrator to give you a class.'}
+           </div>
+         )}
+         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+@@ -1580,6 +1591,7 @@ export const LessonPreflightModal = ({
+             );
+           })}
+         </div>
++        {otherTeachersHere.length > 0 && <p style={{ margin: '9px 0 0', color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))' }}>{otherTeachersClassesSentence(otherTeachersHere)}</p>}
+         <div style={{ marginTop: 9, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Assignments are targeted by MathMaster class ID. Period is derived from the selected class only for bell-schedule timing.</div>
+       </fieldset>
+ 

@@ -28,4 +28,18 @@ Inside the stopped merge, `python3 resolve.py` does the above. It then checks th
 - The platform tests that any side changes: 108 (#901), 112 (#918), 205 (#923) and 274 (#925) pass, 0 fail.
 - #901 in the new teacher view, in a browser: a teacher sees their own classes and not a colleague's, and one with no class is told to ask the administrator.
 - Not run on these rehearsals: lint, build, first-load sizes, the whole platform suite and the browser journeys. They are for the real merge.
-- With both #901 and #923 on main, those two stop on each other in `src/components/teacher/LessonPreflightModal.jsx`, without #926. That is for whichever of them lands second.
+- #901 and #923 stop on each other without #926: see the next part.
+
+## #901 with #923
+
+Rehearsed both ways on main `870b3d781`: #901 (`b73bf72a2`) landed and then #923 (`bac61c04a`), and the other way round. **Both orders stop at the same four files and give the same tree, `29e077f0fd76`.** Ledger exit 0 in both.
+
+- **`src/components/teacher/LessonPreflightModal.jsx`, one place, the imports.** All three lines stay, in this order: `lessonClassesAfterPick`, then `otherTeachersClasses, otherTeachersClassesSentence` (both #901), then `ClassworkNotesSetup` (#923). Order has no effect on behaviour; it is fixed so that both ways give one tree. Nothing else in the file overlaps.
+- **Three ledger records:** `TeacherWorkspace.jsx` (1 and 13 give 14), `workspaceAssignmentActions.js` (3 and 5 give 8) and `LessonPreflightModal.jsx` (6 and 10 give 12; 4 are main's own). All kept.
+- `src/app/teacher/workspaceAssignmentActions.js` merges by itself. Read by eye: #901 changes which classes are saved and what a refused save says; #923 adds one field behind its switch. They do not touch the same lines.
+
+Diffs in [901-with-923](901-with-923): `against-main-with-901.diff` and `against-main-with-923.diff`.
+
+Checked on that tree: the platform tests either side changes plus those that read these two files, 851 pass, 0 fail; lint and build exit 0; #901's browser journey (`colleagueClassJourneys`, C1 to C12) passes. Not run: the whole platform suite, first-load sizes, and #923's own browser checks.
+
+`resolve.py` keeps both sides here but leaves the three import lines in the order git gives them; put them in the order above by hand.
