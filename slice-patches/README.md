@@ -113,7 +113,7 @@ The made-up school of `tests/browser/teacherWorkflow`, signed in as its teacher,
 
 Students, Action Center and Secure Exams were also opened on a phone at 390 by 844: the page does not scroll sideways; the tables scroll in their own box.
 
-Also opened with `TEKS-SCREEN-BUTTONS`: all classes at 1366, dark at 1366, and a phone at 390 by 844. Nothing scrolls sideways. The six views stay on one line at 1366; my first cut dropped the last one to a second line, and that was corrected. Dark and phone were opened before that correction, which only made the buttons smaller.
+Also opened with `TEKS-SCREEN-BUTTONS`: all classes at 1366, dark at 1366, and a phone at 390 by 844. Nothing scrolls sideways. The six views stay on one line at 1366; my first cut dropped the last one to a second line, and that was corrected. **Measured again in CI's fonts, 23 December: still one line at 1366, and the larger size still drops the last one.** Dark and phone were opened before that correction, which only made the buttons smaller.
 
 ## For the owner and the audit
 
