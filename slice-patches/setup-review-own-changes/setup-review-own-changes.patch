@@ -1,32 +1,29 @@
-From 9be5dc55d746147c6de9c09056348a1ef4be18b3 Mon Sep 17 00:00:00 2001
+From e9462d7c7e93f8a4bcb4217a963d121224d05495 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 04:54:03 +0000
+Date: Wed, 23 Dec 2026 05:25:29 +0000
 Subject: [PATCH] Review / Edit Setup: Save is held only by what this review
  changes
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
 ---
- .../notes/setup-review-own-changes.md         | 25 +++++++
- .../teacher/LessonPreflightModal.jsx.json     |  4 ++
+ .../notes/setup-review-own-changes.md         | 24 +++++++
+ .../teacher/LessonPreflightModal.jsx.json     |  2 +
  .../components/teacher/preflightSteps.js.json | 10 +++
- .../teacher/testCyclePreviewModel.js.json     |  3 +
- .../teacher/LessonPreflightModal.jsx          | 31 ++++++---
- src/components/teacher/preflightSteps.js      | 52 ++++++++++++--
- src/platform/teacher/testCyclePreviewModel.js |  9 +++
+ .../teacher/LessonPreflightModal.jsx          | 25 ++++++--
+ src/components/teacher/preflightSteps.js      | 52 +++++++++++++--
  .../teacherWorkflow/setupGuardJourneys.mjs    | 42 ++++++++++++
- .../setupReviewStandingBlockers.test.mjs      | 68 +++++++++++++++++++
- 9 files changed, 229 insertions(+), 15 deletions(-)
+ .../setupReviewStandingBlockers.test.mjs      | 64 +++++++++++++++++++
+ 7 files changed, 206 insertions(+), 13 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/setup-review-own-changes.md
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/preflightSteps.js.json
- create mode 100644 docs/plans/switch-ledger/src/platform/teacher/testCyclePreviewModel.js.json
  create mode 100644 tests/platform/setupReviewStandingBlockers.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/setup-review-own-changes.md b/docs/plans/switch-ledger/notes/setup-review-own-changes.md
 new file mode 100644
-index 000000000..b0c3bf144
+index 000000000..7f5bf760f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/setup-review-own-changes.md
-@@ -0,0 +1,25 @@
+@@ -0,0 +1,24 @@
 +# A review of an existing lesson is held only by what it changes
 +
 +**On top of `setup-edit-guard`. Box d: a fix, no new words, no switch.**
@@ -43,38 +40,29 @@ index 000000000..b0c3bf144
 +| Honors depth | adds a class, or takes depth out of the questions |
 +| DOL window | changes the DOL setting or its minutes |
 +| Lesson checks | brings in an error that was not there |
-+| Secure Test's server check | changes the Test's contract (its title is not part of it) |
 +
 +**What does not change.** Creating a lesson, or giving a Library lesson to a class: every rule holds as before. The save still runs its own checks on the questions.
 +
-+**Limit.** A saved lesson whose questions fail today's checks still cannot be opened in this review at all. A message says so; Dates & Classes still moves its dates.
++**Limits.** A saved secure Test still waits for the server's check, because Save asks the server again. A saved lesson whose questions fail today's checks still cannot be opened in this review at all. A message says so; Dates & Classes still moves its dates.
 +
 +**First load.** Nothing: these files load when a review opens.
 +
 +**Tests.** `tests/platform/setupReviewStandingBlockers.test.mjs`; steps G5 and G6 of `tests/browser/teacherWorkflow/setupGuardJourneys.mjs`, desktop and phone.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-index 320faf527..5e8234e2a 100644
+index 320faf527..3e96e4d9e 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-@@ -3,6 +3,7 @@
- {"key":"1e002c15f65fb516","at":"+865","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
- {"key":"24c86f7f7c825cc5","at":"+1635","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): -              {AI_BUILD_OFFERED && ("},
- {"key":"406abfcfe95e92df","at":"+940","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
-+{"key":"4432ec61fef56297","at":"+1179","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
- {"key":"4da4ade1fa26bfee","at":"+2475","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
- {"key":"54d141e383271356","at":"+1797","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -          <legend style={legendStyle}>Guided Notes by section</legend>"},
+@@ -8,6 +8,7 @@
  {"key":"60ed0c75195c149f","at":"+1804","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                {humanRole(role)} Guided Notes"},
-@@ -11,11 +12,14 @@
+ {"key":"6a113312d3e479ba","at":"+980","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"6c61154700d3920d","at":"+1641","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"749422a9c4b8c64d","at":"+691,18","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
  {"key":"75233d852b5fa0af","at":"+1807","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                  <option value=\"authoredOnly\">Only when meaningful notes are authored</option>"},
  {"key":"76e7abb1ef1bebe3","at":"+271,5","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "},
-+{"key":"904a29805fe237cd","at":"+691,20","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
- {"key":"96b784186f02b5d5","at":"+1629,5","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +            {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && ("},
- {"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"},
- {"key":"ada17df3151b5b6b","at":"+2744,6","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+@@ -17,5 +18,6 @@
  {"key":"bfec095e95371f03","at":"+735","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"cdb9cb55c29c84fe","at":"+902","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
-+{"key":"e9f819eb1b23eeb8","at":"+64","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
  {"key":"ef59d03ad1ed1b77","at":"+85","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
 +{"key":"f0f7f2eb837a4950","at":"+82","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
  {"key":"fa5f446c16c9cb58","at":"+288","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"}
@@ -95,28 +83,10 @@ index 000000000..24643c060
 +{"key":"a36be91799c5c6de","at":"+204","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
 +{"key":"ce32e6c92fd6cd18","at":"+192","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"}
 +]
-diff --git a/docs/plans/switch-ledger/src/platform/teacher/testCyclePreviewModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/testCyclePreviewModel.js.json
-new file mode 100644
-index 000000000..85101492a
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/platform/teacher/testCyclePreviewModel.js.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"3515e8499b10a79a","at":"+206,9","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"}
-+]
 diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
-index 5ded9dcb8..8a594fea6 100644
+index 5ded9dcb8..0b6f215a9 100644
 --- a/src/components/teacher/LessonPreflightModal.jsx
 +++ b/src/components/teacher/LessonPreflightModal.jsx
-@@ -61,7 +61,7 @@ import {
- } from '../../platform/assignments/canonicalCcmrHydration.js';
- import { seedPathQuestionBank } from '../../platform/path/pathCoverageService.js';
- import { clearTeacherPathBankSnapshotCache } from '../../platform/path/pathBankSimulationService.js';
--import { testCycleCandidateContract } from '../../platform/teacher/testCyclePreviewModel.js';
-+import { sameTestCycleContract, testCycleCandidateContract } from '../../platform/teacher/testCyclePreviewModel.js';
- import {
-   familyDocumentsToRegister,
-   registrableTestCycleFamilies,
 @@ -79,7 +79,7 @@ import { classworkExampleCoverage } from '../../platform/supports/workedExample/
  import { RECOVERY_REPAIR_INSTRUCTION } from '../../platform/recovery/recoveryReadinessCopy.js';
  import SectionBalanceRigorAudit from './SectionBalanceRigorAudit.jsx';
@@ -126,7 +96,7 @@ index 5ded9dcb8..8a594fea6 100644
    describePreflightAction, stepIndex, summarizePreflightReadiness,
  } from './preflightSteps';
  import AdaptivePreview from './AdaptivePreview.jsx';
-@@ -688,11 +688,26 @@ export const LessonPreflightModal = ({
+@@ -688,11 +688,24 @@ export const LessonPreflightModal = ({
      const key = String(effectiveAssignmentV5.assignment?.assignmentKey ?? '').trim();
      return key && findAssignmentKeyConflict({ assignments: existingAssignments, assignmentKey: key }) ? key : '';
    }, [reviewMode, existingAssignments, effectiveAssignmentV5]);
@@ -141,7 +111,7 @@ index 5ded9dcb8..8a594fea6 100644
 +  // because the class list and the answer forms can arrive after the review.
 +  const openedReview = useRef(null);
 +  if (isUpdateMode && (!openedReview.current || (openedReview.current.draft === draft && openedReview.current.source === workingAssignmentV5))) {
-+    openedReview.current = { draft, source: workingAssignmentV5, assignmentV5: effectiveAssignmentV5, honorsReport, validationErrors };
++    openedReview.current = { draft, source: workingAssignmentV5, honorsReport, validationErrors };
 +  }
 +  const readiness = useMemo(() => {
 +    const blockers = collectReviewBlockers({ draft, classPeriods, honorsSelected, honorsReport: readinessHonorsReport, honorsCcmr: honorsCcmrState, duplicateAssignmentKey });
@@ -153,20 +123,9 @@ index 5ded9dcb8..8a594fea6 100644
 +      validationErrors: newErrors,
 +    });
 +  }, [isUpdateMode, draft, classPeriods, honorsSelected, readinessHonorsReport, honorsCcmrState, duplicateAssignmentKey, validationErrors, preflightModel.isValid]);
-+  // A saved Test the review leaves alone does not wait for the server to pass it again.
-+  const testCycleAsOpened = isUpdateMode && sameTestCycleContract(openedReview.current.assignmentV5, effectiveAssignmentV5);
  
    // The student preview shows either version, from the same object Create
    // publishes for it: the reviewed assignment, or the final Honors one.
-@@ -1161,7 +1176,7 @@ export const LessonPreflightModal = ({
- 
-   const canCreate = readiness.canCreate
-     && !busy
--    && (!testCyclePreview || (serverCyclePreflight?.loading === false && serverCyclePreflight.blocked !== true))
-+    && (!testCyclePreview || testCycleAsOpened || (serverCyclePreflight?.loading === false && serverCyclePreflight.blocked !== true))
-     // A box that asks for a form: its keys are read once the rule is in.
-     && !answerFormGate.blocked;
-   // The button says which of the two actions it performs. A teacher who has
 diff --git a/src/components/teacher/preflightSteps.js b/src/components/teacher/preflightSteps.js
 index 25edf98a1..387995360 100644
 --- a/src/components/teacher/preflightSteps.js
@@ -278,23 +237,6 @@ index 25edf98a1..387995360 100644
  /**
   * Fold the tagged blockers and the bundle validation errors into what each
   * screen needs: a count per step, a flat list, and whether Create can run.
-diff --git a/src/platform/teacher/testCyclePreviewModel.js b/src/platform/teacher/testCyclePreviewModel.js
-index c3c13eb51..4eba557ad 100644
---- a/src/platform/teacher/testCyclePreviewModel.js
-+++ b/src/platform/teacher/testCyclePreviewModel.js
-@@ -203,3 +203,12 @@ export const testCycleCandidateContract = (assignment = {}) => {
-     sections: (Array.isArray(source.sections) ? source.sections : []).map((section) => ({ role: section?.role || null })),
-   };
- };
-+
-+/** Whether two reviews ask the server for the same Test. A title is not part of it. */
-+export const sameTestCycleContract = (left, right) => {
-+  const contract = (assignment) => {
-+    const { title: _title, assignment: { title: _assignmentTitle, ...assignmentFields }, ...rest } = testCycleCandidateContract(assignment);
-+    return JSON.stringify({ ...rest, assignment: assignmentFields });
-+  };
-+  return contract(left) === contract(right);
-+};
 diff --git a/tests/browser/teacherWorkflow/setupGuardJourneys.mjs b/tests/browser/teacherWorkflow/setupGuardJourneys.mjs
 index afc92351d..1743c523f 100644
 --- a/tests/browser/teacherWorkflow/setupGuardJourneys.mjs
@@ -357,10 +299,10 @@ index afc92351d..1743c523f 100644
  for (const device of DEVICES) {
 diff --git a/tests/platform/setupReviewStandingBlockers.test.mjs b/tests/platform/setupReviewStandingBlockers.test.mjs
 new file mode 100644
-index 000000000..8261abf7a
+index 000000000..3adba565e
 --- /dev/null
 +++ b/tests/platform/setupReviewStandingBlockers.test.mjs
-@@ -0,0 +1,68 @@
+@@ -0,0 +1,64 @@
 +// A REVIEW OF AN EXISTING LESSON IS HELD ONLY BY WHAT IT CHANGES (audit eight:
 +// an Honors lesson without Honors depth kept Save Setup grey, so not even its
 +// due date could move). Driven in the real app by setupGuardJourneys.mjs (G5, G6).
@@ -368,7 +310,6 @@ index 000000000..8261abf7a
 +import assert from 'node:assert/strict';
 +import { readFileSync } from 'node:fs';
 +import { blockersFromThisReview, collectReviewBlockers } from '../../src/components/teacher/preflightSteps.js';
-+import { sameTestCycleContract } from '../../src/platform/teacher/testCyclePreviewModel.js';
 +
 +const draft = { title: 'Lines', assignedClassIds: ['h1'], assignedClassPeriods: ['Period 1'], dueAt: '2026-12-18T23:59' };
 +const shallow = { isHonorsReady: false, missing: ['higherOrderReasoning', 'modelingApplication', 'multipleRepresentations'] };
@@ -397,7 +338,9 @@ index 000000000..8261abf7a
 +    ['title', { title: '' }, { dueAt: '2026-12-19T23:59' }, { title: ' ' }],
 +    ['dueDate', { dueAt: '' }, { title: 'New' }, { assignedClassIds: ['h1', 'h2'] }],
 +    ['lateDate', { lateDueAt: '2026-12-10T23:59' }, { title: 'New' }, { lateDueAt: '2026-12-11T23:59' }],
++    ['lateDate', { lateDueAt: '2026-12-10T23:59' }, { title: 'New' }, { dueAt: '2026-12-17T23:59' }],
 +    ['releaseDate', { releaseAt: '2026-12-20T08:00' }, { title: 'New' }, { releaseAt: '2026-12-21T08:00' }],
++    ['releaseDate', { releaseAt: '2026-12-20T08:00' }, { title: 'New' }, { dueAt: '2026-12-19T23:59' }],
 +    ['dolWindow', { dolEnabled: true, dolMinutesBeforeEnd: 90 }, { title: 'New' }, { dolMinutesBeforeEnd: 80 }],
 +  ];
 +  for (const [rule, broken, elsewhere, touched] of cases) {
@@ -415,18 +358,13 @@ index 000000000..8261abf7a
 +  assert.equal(blockersFromThisReview({ blockers: all(now), opened: null, now }).length, 1);
 +});
 +
-+test('a saved Test is left alone by a new title, and asked about again when its contract changes', () => {
-+  const lesson = { assignment: { title: 'Unit 1', courseId: 'algebra1' }, testBlueprint: { slots: [1] }, assessmentPolicy: { mode: 'testCycle', passingScore: 70 }, sections: [{ role: 'practice' }] };
-+  assert.equal(sameTestCycleContract(lesson, { ...lesson, assignment: { ...lesson.assignment, title: 'Unit 1, moved' } }), true);
-+  assert.equal(sameTestCycleContract(lesson, { ...lesson, testBlueprint: { slots: [2] } }), false);
-+  assert.equal(sameTestCycleContract(lesson, { ...lesson, assessmentPolicy: { mode: 'testCycle', passingScore: 80 } }), false);
-+  assert.equal(sameTestCycleContract(lesson, { ...lesson, assignment: { ...lesson.assignment, courseId: 'algebra2' } }), false);
-+});
-+
 +test('only a review of an existing lesson is judged this way', () => {
 +  const modal = readFileSync('src/components/teacher/LessonPreflightModal.jsx', 'utf8');
 +  assert.match(modal, /if \(!isUpdateMode\) return summarizePreflightReadiness\(\{ blockers, validationErrors, bundleIsValid: preflightModel\.isValid \}\);/);
-+  assert.match(modal, /const testCycleAsOpened = isUpdateMode && sameTestCycleContract\(/);
++  assert.match(modal, /const newErrors = newlyIntroducedPreflightErrors\(opened\.validationErrors, validationErrors\);/);
++  assert.match(modal, /validationErrors: newErrors,/, 'an error the lesson opened with is not counted');
++  // Save asks the server about a secure Test again, so the button waits for it here too.
++  assert.match(modal, /&& \(!testCyclePreview \|\| \(serverCyclePreflight\?\.loading === false && serverCyclePreflight\.blocked !== true\)\)/);
 +  assert.match(modal, /openedReview\.current\.draft === draft && openedReview\.current\.source === workingAssignmentV5/, 'the opening state stops moving at the first change');
 +});
 -- 
