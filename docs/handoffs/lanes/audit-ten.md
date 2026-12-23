@@ -27,8 +27,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Tool-sample 7 `07c0d108f9d5…`, on #932, tree `3142aea81a79` | **TAKE, FINAL.** The lane's full run is clean: 22,161 tests, 0 fail, and 699 emulator tests. The lane reports the owner's yes |
 | Tool-sample 4, fourth cut `eddb344e3fb7…`, on 1 and 3 on #932, tree `01221f4bb819` | **TAKE**, once a full run is clean. Replaces `48b6d2a6d1f6…` where patch 5 lands first |
 | Tool-sample 6, IMPORT-REFUSES-ANOTHER-CURVE, third cut `595d09836d78…` | **TAKE**, once a full run is clean. Only the one test line changed; 7 of 7 pass |
-| Tool-sample 9, third cut `a3bcf17f8c62…`, on #932 | **DO NOT TAKE**; the lane has withdrawn it. My TAKE was wrong: it marks right answers wrong where the key is an inverse function's equation. A new cut is coming |
-| Tool-sample 4b, second cut `c2d530cdaaaa…`, on 9, 1 and 3 | **DO NOT TAKE**; withdrawn with 9, which it stands on. I found no fault in 4b itself |
+| Tool-sample 9, fourth cut `0cabcab01abc…`, on #932 | **TAKE WITH CHANGES**: the inverse equations are right again. It lets 2f(2) through for f(2)² once more, and still loses f(½) = …. Replaces `a3bcf17f8c62…` |
+| Tool-sample 4b, third cut `354e0e14e8a9…`, on 9, 1 and 3 | **WAITS** for the next cut of 9, which it stands on. Not audited. Replaces `c2d530cdaaaa…` |
 | Tool-sample 8, count of fraction-sum keys `14dcf0f94d66…` | What it counts is right. Whether it may be run is audit four's verdict |
 | GEOMETRY-A6-SHAPES-SWITCH `5fc176f828f8…`, on GEOMETRY-B2 | **TAKE** for the marking, both switches off |
 | GEOMETRY-A7-PRINT `99d77211a4a6…`, on GEOMETRY-A6 | **TAKE**: what it owed is in PRECALCULUS-E2-AUDIT-FIXES. A7 may land first; its switch stays off until E2 is in |
@@ -1131,6 +1131,15 @@ The rule is the right one, and the server and both boards use the same code. Its
 - **Owed:** (1) writing a perfect square as a square is progress, and so is the arithmetic beside it; (2) dividing by a common factor in two goes ends where one go does; (3) working out a fraction beside a finished letter earns; (4) the note for the owner names the work that still ends lower.
 - **Tests:** 6 of my 10 faults stay green, the three allowances among them. The lane has the list.
 - Ledger 0 on its base, lint 0, 120 of 120 tests of these steps pass. **Not run:** the full suite, the emulator, a browser.
+
+## Tool-sample 9, fourth cut (`0cabcab01abc…`, on #932, tree `2a2da3d52087`): TAKE WITH CHANGES
+
+- **The fault of the third cut is gone.** My 2,038 pairs of equations with a function on the left: 0 right answers lost, 0 wrong ones gained. The 1,350 pairs of function values beside other factors: the same.
+- **A wrong answer the third cut refused is right again:** the key f(2)², typed 2f(2). So are f(2)³ typed 4f(2), and the same with g. #932 alone takes them too, so nothing is worse than without 9. The note in the code says that this cannot happen.
+- **A right answer is still lost:** the key f(½) = (x − 3)/2, typed x/2 − 3/2. The code takes the letters of `\frac` for a variable.
+- **Both have a small fix.** I tried them in a scratch copy: neither wrong answer passes, no right answer is lost in any of my sets, and 500 of 500 tests of answer reading pass.
+- **Not new, raised only:** xf(x) is right for the key f(x)², with 9 and without it. A fix I tried for it lost 12 right answers.
+- Lint 0. **Not run by me:** the full suite, which the lane is running, the build and the ledger against main.
 
 ## Tool-sample 9, third cut (`a3bcf17f8c62…`, on #932, tree `fbefe359edbc`) and 4b, second cut (`c2d530cdaaaa…`, tree `f9b957ec9077`): DO NOT TAKE (first marked TAKE)
 
