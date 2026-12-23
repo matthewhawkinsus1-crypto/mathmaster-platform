@@ -2872,6 +2872,17 @@ So both pass the stronger check. They differ in how:
 The grid cell has no number to keep in step, and the browser check is the only test of the two that measures the
 screen. That joined cut does not exist yet; I will read it when the lane sends it.
 
+### #963, the two tests-only patches on main `716113f5d045` (forty-sixth and forty-seventh rounds)
+
+Rebuilt by me on main `716113f5d045`: LC-GAME-HARNESS gives tree `eac02ee6ad25` (the pull request's commit
+`57ef074e4`), then PHONE-ROUND-LATE-FIRST-FRAME gives `45d6abcf7e43` (commit `e68fdaef9`). Four test files, ledger
+exit 0. On that tree, Chromium with the emulator: `liveChallengeGame.mjs` 10 of 10; `liveChallengeRepeatedMatches.mjs`
+18 of 18; `liveChallengeShellQa.mjs` exit 0, all eleven scenes, no findings; the phone-holds test 8 of 8.
+
+**Not covered:** the pull request's head is `1a341c68e` (tree `f00b3b3891d9`) with a third commit, a browser harness
+that signs a student in under the real rules (7 files, 496 lines, one script line in `package.json`). No lane has
+sent it to me and I have not audited it.
+
 ### Plane Space patch 7, the lane's counts (forty-third round)
 
 Recorded as the lane reports them, on #954 at `84647eb8e5` with the content lesson patch before it, tree after
