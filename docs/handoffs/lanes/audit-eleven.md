@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| LC-GAME-HARNESS, the two Live Challenge browser scripts brought up to date (Live Challenge lane) | `3958063a8c19f0c9dc35959dd15587d460a18c23c1fa8efff304ef2bac59f312` | main `6cfea1a5890e` | `b823c9b58b87` (matches) | **TAKE** (forty-sixth round). Two test scripts only, no product file. 10 of 10 scenes on main with it (5 of 10 without); my planted fault red. No full suite by anyone |
 | STANDARDS-TEXT-AFTER-FIRST-PAINT, the standards' sentences load after Home (screens lane) | `e0a0c2e54e28879ab4df5b021dc9e3a2faf2a1bfc5eb81b70693944b52d9777d` | main `6cfea1a5890e` | `db407208180d` (matches) | **TAKE WITH CHANGES**: one test owed (forty-fourth round): the teacher's search needs its new import of the wording and no test notices when it is taken out. Also waits for the lane's full suite (queued) and the owner's yes by number. First load, exact gzip bytes as built: student Home **-7,214**, teacher Home **-7,100**, sign-in -7. No switch. The baseline is lowered, not raised |
 | PLANE-SPACE-8-LEDGER, records only, so the seven can sit in one branch (Plane Space lane) | `169034dd8a623a8a219b294928dbfa0fdebdfe03fc802f322d9a813d531add0c` | #954's head `96ae078d0775`, patches 1 to 6, the content lesson patch, patch 7, then main `6cfea1a5890e` merged in (tree `160415587fb9`) | `d37c94959a57` (matches) | **TAKE**: records only, and the ledger exits 0 for the whole branch (forty-third round). No build, suite or browser on the final tree by the lane or by me |
 | LC-DEMO-01-UNTOUCHED-PAYS-NOTHING (Live Challenge lane) | `b8d556ac158ca98ba561903513eba703315e7ed3201e5a671fc68fbbf9842789` | main `0d0883f236ff`, alone | `89fc1da8e8f5` (matches) | **TAKE**. It changes what a Solver Race pays (untouched work earns 0), so it needs the owner's yes. First load: student Home +17, teacher Home +17 gzip bytes of content, sign-in 0 (forty-second round). No switch. Not seen in a browser by me |
@@ -2710,6 +2711,57 @@ stand.
 running and the full suite on the end tree `cd1c5df68695` is still to come); the phone's way to Tests with the
 switch on after groups 2 to 4, which is the fault that caused the regrouping; that each "as read" checksum is the
 cut the earlier verdict was given on, beyond my still holding a file with it.
+
+## Forty-sixth round, 23 December: LC-GAME-HARNESS, and batch seventeen in CI's font
+
+### LC-GAME-HARNESS `3958063a8c19`
+
+One commit on main `6cfea1a5890e`, tree `b823c9b58b87`, as the lane says. Ledger exit 0. Two files, both under
+`tests/browser/`; nothing a student or teacher runs.
+
+| Check | Result |
+| --- | --- |
+| `liveChallengeGame.mjs` on main with the patch | exit 0, 10 of 10 scenes (5 of 10 on plain main, forty-second round) |
+| The same on the eleven LC-DEMO patches joined | exit 0, 10 of 10 |
+| `liveChallengeRepeatedMatches.mjs` on the eleven joined | exit 0, 18 of 18 |
+| Fault planted: the question drawn before the start | red, `round-1-future-start` fails, 9 of 10 |
+| The emulator and the dev server after each run | stopped (they were left running before) |
+
+**The four changed expectations, read hunk by hunk.**
+
+1. Before the start the script now wants the question absent, where it used to want it present. The app's own
+   comment at `LiveChallengeStudent.jsx:701` states the rule (the question is mounted only at GO), so the old
+   expectation was the stale one. My planted fault proves the new one bites.
+2. One console error is allowed in one step: the exact message the step causes by cutting the connection. Any other
+   error in that step still fails.
+3. Styled capitals are turned off before the words are read. This changes what the script reads, not what it
+   requires.
+4. The scripts now write the student's invite, which the finish screen waits for.
+
+**TAKE.** This also means the eleven LC-DEMO patches have now been through both game scripts in a browser, by me.
+
+**Not checked:** the lane's second fault (the final place dropped); a full suite (the lane ran 3,040 tests in the
+files that mention these scripts, not the whole suite); the sizes in LC-DEMO 4, 5, 6, 10 and 11, which these
+scripts do not measure.
+
+### Batch seventeen in the font CI draws with
+
+The polish lane reports that its browser checks were drawn in Inter, which is narrower than CI's font, and asks that
+its layout results not be counted yet. Mine were drawn in Inter too. I ran batch seventeen again with
+`FONTCONFIG_FILE` set to `tests/browser/support/ciFonts.conf` (the browser then draws in DejaVu Sans), on main
+`0d0883f236ff` with the four patches and the lobby's second cut:
+
+| Check | In CI's font |
+| --- | --- |
+| `clearFilterKeepsPlaceJourneys.mjs` | exit 0, 6 ok |
+| `combineHeadsWholeJourneys.mjs` | exit 0, 3 ok |
+| `projectorTitleWholeJourneys.mjs` | exit 0, 27 ok |
+| `projectorLobbyStartJourneys.mjs` | exit 0, 38 ok |
+| My own Tab trace of the lobby at 100%, 150% and 200% | Start Challenge is reached at all three |
+
+So my four verdicts on batch seventeen hold in CI's font. **Not redone in CI's font:** my browser work on batches
+fourteen to sixteen and on any other lane's patch; the mutations; the lane's own rerun on tree `f7b45131beae`,
+which I wait for.
 
 ## Polish notes
 
