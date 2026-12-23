@@ -5,6 +5,34 @@
 
 ## Latest, newest first
 
+### 2026-12-23 17:00 UTC: which browser jobs run on main `c31cb695c453`
+
+By the lanes lead's word, one built file differs between `dc8f618d28a3` and `c31cb695c453`: the Administration "Path coverage" screen. So a job needs the newest main only if it opens that screen, or if its harness or its data changed.
+
+**54 of the 81 jobs run on the newest main; 27 finish on `dc8f618d28a3`.** A script followed the file names written in each driver, through the files under `tests/` and `scripts/`, and stopped at `src/` and `functions/`. A job is on the first list if that reaches a changed file, or a folder holding one: `fakeServer.js`, the three changed `functions/shared/` files, the Path bank and its release, a lesson file, a draft. It reads names, not behaviour. So the first list is wider than needed, and a file name put together while a driver runs would be missed.
+
+**So that no job runs twice,** the jobs on the first list that have not run yet run once, on the newest main only. The two jobs running now end first. Three that passed on `dc8f618d28a3` run again: `student-runtime`, `student-runtime-4`, `pass3-student-screens-2` (each reads lesson files or folders that changed).
+
+On the newest main, 1 + 2C, tree `87ee8d371cd9bea6a42ffa07f2eefff89a057487`:
+
+- `accessibility-certification`: `browser-accessibility-contrast-and-targets`, `browser-accessibility-contrast-dark`, `browser-accessibility-keyboard-and-names`, `browser-accessibility-math-tools-lab`, `browser-accessibility-math-tools-lab-contrast`, `browser-accessibility-math-tools-lab-contrast-dark`, `browser-accessibility-new-teacher-view`, `browser-accessibility-ratchet`, `browser-focus-not-obscured`, `browser-large-text/1`, `browser-large-text/2`, `browser-large-text/3`, `browser-teacher-a11y-sweep/1`, `browser-teacher-a11y-sweep/2`, `browser-teacher-a11y-sweep/3`, `browser-teacher-large-text/1`, `browser-teacher-large-text/2`, `browser-teacher-large-text/3`
+- `interactive-capability-certification`: `certify/capabilities`
+- `student-pass3-emulator-journeys`: `pass3-live-challenge-shell`, `pass3-systems-rush-screens`, `pass3-test-cycle-rich-tools`
+- `student-runtime-browser-gates`: `pass3-student-screens-2`, `radical-step-algebra/misses`, `radical-step-algebra/solves`, `radical-step-algebra/versions`, `student-runtime`, `student-runtime-4`
+- `student-teacher-journeys`: `accommodation-review`, `app-urls`, `district-id`, `every-question-renders`, `honors-ccmr`, `pass3-student-journeys`, `private-controls`, `question-editor`, `radical-server-grading`, `restored-draft-focus`, `step-algebra-operand`, `student`, `student-grade-journeys`, `student-replays`, `student-teaching`, `submit-and-finish`, `teacher`, `teacher-case-review`, `teacher-drafts`
+- `theme-certification`: `browser-readability`, `forced-colours-lab/desktop`, `forced-colours-lab/phone`, `forced-colours/desktop`, `forced-colours/phone`
+- `work-view-browser-matrix`: `work-view-matrix`, `work-view-opener-cover`
+
+On `dc8f618d28a3`, 1 + 2C, tree `bbbf252dd1293872aa47a1065bfbc80f198479c8`:
+
+- `accessibility-certification`: `browser-keyboard-sweep/chromebook-1`, `browser-keyboard-sweep/chromebook-2`, `browser-keyboard-sweep/chromebook-3`, `browser-keyboard-sweep/phone-1`, `browser-keyboard-sweep/phone-2`, `browser-keyboard-sweep/phone-3`
+- `path-tool-browser-contract`: `secured-tool-browser-contract`
+- `question-family-cases-browser`: `journeys`
+- `student-pass3-emulator-journeys`: `pass3-graph-feature-rush`, `pass3-graph-the-line`, `pass3-test-cycle-lifecycle`
+- `student-runtime-browser-gates`: `pass3-secure-screens`, `pass3-student-screens`, `radical-workshop`, `response-formats`, `student-runtime-2`, `student-runtime-3`
+- `student-teacher-journeys`: `student-representations`, `teams-family-emails`
+- `work-view-stage-4-certification`: `certify/android-landscape`, `certify/android-narrow`, `certify/chromebook`, `certify/iphone-landscape`, `certify/iphone-portrait`, `certify/laptop`, `certify/tablet-landscape`, `certify/tablet-portrait`
+
 ### 2026-12-23 16:45 UTC: three red jobs pass by themselves; the patches hold on main `c31cb695c453`
 
 **The three jobs that had been red all pass** on 1 + 2C, main `dc8f618d28a3`, in CI's fonts, rig `0464cf0ad`, one at a time with nothing beside them:
