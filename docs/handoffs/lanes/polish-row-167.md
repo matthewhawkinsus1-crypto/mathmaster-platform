@@ -21,7 +21,13 @@
 
 All were applied with `git am` to a fresh checkout and gave these trees. Withdrawn: `a65e7964`, `ab7a3fc6`, `a801cfef`, `153c5979`, `dd0e1cd4` and, for the bell schedule, `bb009332`. Server functions: none. No rules, nothing under `.github/`.
 
-## The newest main, `716113f5d0452951832e8eec3ae37fb07db82e22` (18:02 on 23 December)
+## The newest main, `7ce89961f5ce50c0ca5306495a7dc7b5bd30cfa0` (19:13 on 23 December)
+
+**Every patch still applies, same sha256; none touches a file main changed, or its ledger record; ledger exits 0 on each and on the whole stack.** On the whole order `switchLedger` and the five step-algebra platform tests main changed pass, 97 of 97. Trees: A `d2ec9ed934be`, B `c358a7b9cba4`, B2 `0f235c5c3e67`, C `2fed95b10bb3`, the bar patch `638c810645e3`, L `0a959bcf5fe8`; A, B, bar, L `841e5656bcb4`; **the whole ruled order `191d9e97daca`**; bell schedule `60e4ec75e849`, Action Center `52fcaf02b02c`.
+
+**Owed on the main that is newest when the browser list below ends** (the lead, 19:20): the browser jobs a build comparison names, the jobs whose server marks a step, and one platform suite and one set of emulator suites on the top of the order.
+
+## The main the browser list runs on, `716113f5d0452951832e8eec3ae37fb07db82e22` (18:02 on 23 December)
 
 **Every patch still applies, same sha256; none touches a file main changed; ledger exits 0 on each and on the whole stack.** Main's new test, `stepAlgebraOddRootPowers`, and `switchLedger` pass on the whole order, 22 of 22. Trees: A `00ba2e916a2f`, B `26ad6bf1d4fe`, B2 `2a5c3635f8d4`, C `32f32d1c8171`, the bar patch `3b888e20d3fa`, L `3a2bed77e107`; A, B, bar, L `760bb44c12be`; **the whole ruled order `74b60151db11`**; bell schedule `af75bd68ae54`, Action Center `e71131704a67`.
 
@@ -267,6 +273,8 @@ There is no cut of L for after A and B2: it clashes there in that record only, a
 - **The other 42, by the lead's ruling:** 28 directly import a changed file, 11 reach one only on demand and 3 not at all (I first told the lead "about 29 and 13"). The 14 are cited from the student screens lane. The 28 were read, below: **11 join the run here, which makes 51; 17 are cited, which makes 31.** Nothing is cited as passed until that lane has sent the result. It is running all 82 again in CI's fonts, so nothing it sent before 14:14 is cited.
 
 **Cited so far, 4 of 31,** passed on the student screens lane's last cut of the 26 alone (tree `2e756e409ab7` on `6cfea1a5890e`, rig `8893149f8`, CI's fonts; its message of 18:18, and earlier on `a9f7a54f7263`): `pass3-test-cycle-rich-tools`, `pass3-graph-feature-rush`, `pass3-graph-the-line`, `pass3-systems-rush-screens`. No red there so far.
+
+**Passed on `74b60151db11` (main `716113f5d045`), 9 of 51, no red (19:16):** the student large-text jobs (3), focus not obscured, the keyboard sweeps at Chromebook size (3) and phone 1 and 2. All of these measure the bottom bar, and the audit asked for them with the bar patch on.
 
 **Passed before the move to `716113f5d045`, 20 of 51, no red (18:20):**
 
