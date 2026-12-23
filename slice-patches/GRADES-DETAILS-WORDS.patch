@@ -1,26 +1,27 @@
-From da5b7953847039a5a1d57df90e3d5fcd2d456eac Mon Sep 17 00:00:00 2001
+From 6cfeb6f51d7d767570425c035bced54959b5376d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 01:18:34 +0000
+Date: Wed, 23 Dec 2026 01:31:50 +0000
 Subject: [PATCH 1/2] Grades says "Not answered", and a question's kind in
  words
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 ---
- .../notes/grades-details-words.md             | 16 +++++
+ .../notes/grades-details-words.md             | 18 +++++
  src/app/teacher/gradebookTabView.jsx          |  3 +-
- src/platform/question/questionKindWords.js    | 13 ++++
- tests/platform/gradesDetailsWords.test.mjs    | 60 +++++++++++++++++++
- 4 files changed, 91 insertions(+), 1 deletion(-)
+ src/platform/question/questionKindWords.js    | 13 +++
+ tests/platform/gradesDetailsWords.test.mjs    | 80 +++++++++++++++++++
+ vite.config.js                                | 12 +++
+ 5 files changed, 125 insertions(+), 1 deletion(-)
  create mode 100644 docs/plans/switch-ledger/notes/grades-details-words.md
  create mode 100644 src/platform/question/questionKindWords.js
  create mode 100644 tests/platform/gradesDetailsWords.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/grades-details-words.md b/docs/plans/switch-ledger/notes/grades-details-words.md
 new file mode 100644
-index 000000000..ca492eaca
+index 000000000..df34123ef
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/grades-details-words.md
-@@ -0,0 +1,16 @@
+@@ -0,0 +1,18 @@
 +# Grades says "Not answered", and a question's kind in words (lane: polish fixes, teacher data)
 +
 +Box **a**, a visible change of words with no switch. **It waits for the owner's yes**, by number, to merge.
@@ -35,6 +36,8 @@ index 000000000..ca492eaca
 +No grade changes: an unanswered question still counts as it did. A question that was answered wrong still says 0% credit.
 +
 +Line 246 of the gradebook is also changed by A11Y-D-GRADEBOOK and Recovery cut 2. Whichever lands second is re-cut by its own lane.
++
++**The build setting** (`vite.config.js`) keeps the small file with the words in the file that carries the student name link. TEKS & Mastery uses the same words (`TEKS-WORDS`); without the setting, both patches together would list one more file name in the first load. On main alone the setting changes no file of the built site.
 +
 +Held by `tests/platform/gradesDetailsWords.test.mjs`.
 diff --git a/src/app/teacher/gradebookTabView.jsx b/src/app/teacher/gradebookTabView.jsx
@@ -79,15 +82,17 @@ index 000000000..6620a2076
 +};
 diff --git a/tests/platform/gradesDetailsWords.test.mjs b/tests/platform/gradesDetailsWords.test.mjs
 new file mode 100644
-index 000000000..1008bc81a
+index 000000000..97c3a66e7
 --- /dev/null
 +++ b/tests/platform/gradesDetailsWords.test.mjs
-@@ -0,0 +1,60 @@
+@@ -0,0 +1,80 @@
 +// A STUDENT'S PAGE IN GRADES: A QUESTION NOBODY ANSWERED SAYS SO, AND A QUESTION'S KIND IS WORDS.
 +//
 +// An unanswered question read "0% credit", the words of a wrong answer, under "freeResponse" and "Grade ×1".
 +import test, { after, before } from 'node:test';
 +import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import viteConfig from '../../vite.config.js';
 +import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
 +
 +let loader;
@@ -143,13 +148,54 @@ index 000000000..1008bc81a
 +  assert.match(heads[0], /^Question 1 · Typed answer · Counts 1×$/);
 +  assert.match(heads[1], /^Question 2 · Several answers · Counts [\d.]+×$/);
 +});
++
++// With TEKS & Mastery using the same words, the build would give them a file of their own, and every first load would
++// list its name (8 compressed bytes for a student, 21 for a teacher, measured 2026-12-23).
++test('the words ship in the file that carries the name link, and nothing else moves with them', async () => {
++  const { codeSplitting } = (await viteConfig({ command: 'build', mode: 'production' })).build.rolldownOptions.output;
++  assert.equal(codeSplitting.groups.length, 1);
++  const [{ name, test: takes }] = codeSplitting.groups;
++  assert.equal(name, 'StudentNameLink');
++  const files = ['src/components/common/StudentNameLink.jsx', 'src/platform/question/questionKindWords.js'];
++  for (const file of files) {
++    assert.ok(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'), `${file} is where the build looks for it`);
++    assert.ok(takes.test(`/anywhere/${file}`), `${file} is in the group`);
++  }
++  assert.ok(!takes.test('/anywhere/src/components/common/StudentPerformanceBadge.jsx'), 'a file of the first load stays where it is');
++  // Taking what the link imports would pull first-load files in; leaving it out is safe while the words import nothing.
++  assert.equal(codeSplitting.includeDependenciesRecursively, false);
++  assert.doesNotMatch(readFileSync(new URL(`../../${files[1]}`, import.meta.url), 'utf8'), /^import /m);
++});
+diff --git a/vite.config.js b/vite.config.js
+index 06c878d4c..6d6344bd6 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -65,6 +65,18 @@ export default defineConfig(() => {
+       // first-load budget (scripts/check-first-load-budget.mjs). Hosting ignores
+       // dot-directories, so it is never deployed.
+       manifest: true,
++      // A question's kind in words ships with the name link, the one small file every
++      // screen that uses it already loads. In a file of its own, its NAME would be
++      // listed in everyone's first load. Neither file moves anything else with it
++      // (tests/platform/gradesDetailsWords.test.mjs).
++      rolldownOptions: {
++        output: {
++          codeSplitting: {
++            includeDependenciesRecursively: false,
++            groups: [{ name: 'StudentNameLink', test: /\/src\/(?:components\/common\/StudentNameLink\.jsx|platform\/question\/questionKindWords\.js)$/ }],
++          },
++        },
++      },
+       modulePreload: { resolveDependencies: preload.resolveDependencies },
+     },
+     resolve: {
 -- 
 2.43.0
 
 
-From 560d6fcd2d9a5064d1e617411761d8e6f2f0c4fe Mon Sep 17 00:00:00 2001
+From bb3dfc2051a105a1b2559152ec589a5c96593110 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 01:18:35 +0000
+Date: Wed, 23 Dec 2026 01:31:51 +0000
 Subject: [PATCH 2/2] Ledger: Grades says "Not answered", and a question's kind
  in words
 

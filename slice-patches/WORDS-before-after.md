@@ -139,7 +139,7 @@ No grade changes. A question answered wrong still says "0% credit".
 | K | `GRADE-EXPORT-REASON-WORDS` | `a0e649c3ebc6f47ac6a9686e2d94c39975603380c2395dee97057634d62eaca7` | `f1349b002cdb5164c1e9840751d501d6550bc344` | none |
 | L | `PROCTOR-MONITOR-WORDS` | `a700ccf2740f8fe27c3d586894a7c4132e350adb71602fcefd671c5fa0bfe5d9` | `41f8e7b170df96d53d30ea45163b084bf7e13df8` | `SECURE-EXAMS-BUTTONS` (product lines) |
 | M | `PARENT-CONTACTS-WORDS` | `3ae5370f92a24cd663280d2799fa21208f0029092e3cacb0b2f432c9eecea6bf` | `d9c07b93356a2296373d85014013cfd0fa9741b1` | none of the seven; `PARENT-CONTACTS-FORM` of batch three (product lines) |
-| N | `GRADES-DETAILS-WORDS` | `d437d9fa24b126c334010933e55350f27ced410c8375e15eb7f4084951e5e36b` | `aa030eb3018d1a89cbb6d28ebea6557fe7f59670` | none of the seven; `GRADES-DETAILS-QUESTION-TEXT` (product lines); B (one ledger record) |
+| N | `GRADES-DETAILS-WORDS` | `d998129e3db5902f674062402ce7d0abd68d8aee4711fee4005387cdf80d59cc` | `53273eaa55f8ba386f5e9c5cd85ba2731f4cf3e7` | none of the seven; `GRADES-DETAILS-QUESTION-TEXT` (product lines); B (one ledger record) |
 
 Where a patch meets product lines, the second of the two to land is re-cut by this lane.
 
@@ -151,7 +151,7 @@ Where a patch meets product lines, the second of the two to land is re-cut by th
 | The existing tests that read the files each one changes | Pass. Expectations that pinned old words moved in the same patch, with the reason, in D, I, J and K |
 | Switch ledger | Exit 0 for each, and for B to M together |
 | Build and first-load check: B to M together, N alone, B to N together | Exit 0 |
-| Full platform suite on A to K together, as first cut | 22,169 run, 22,166 pass, 1 fail, 2 skipped. The failure was D's: a test that a new student is given no level looked for the word "Baseline". It now checks the state itself, and is red if a level is given too soon. The 77 test files that read that code pass. **The second run, on B to N together on `5f52032a5` (tree `4294afad1391241bac198c3e5fe9c1882be4fa2d`), is going now.** An earlier start, on B to M, was lost to a container restart and does not count |
+| Full platform suite on A to K together, as first cut | 22,169 run, 22,166 pass, 1 fail, 2 skipped. The failure was D's: a test that a new student is given no level looked for the word "Baseline". It now checks the state itself, and is red if a level is given too soon. The 77 test files that read that code pass. **The second run, on B to N together on `5f52032a5` (tree `4da7d044c140b0236127af63b4a0d58dbab8f028`), is going now.** It runs in 24 parts, each test file once. Two earlier starts do not count: one was lost to a container restart, one was stopped when N was re-cut |
 | Pictures | B to I, L, M and N are below. J has none: the test school's Test carries no checks. K has none: nobody is held back there |
 
 **First load, by content, names held still.** B to M, N alone, and B to N were built on `5f52032a5`; D alone on `870b3d781`.
@@ -163,12 +163,18 @@ Where a patch meets product lines, the second of the two to land is re-cut by th
 | B to M, compressed | 0 | 5 more | 8 more |
 | B to M, as written | 0 | 6 fewer | 8 fewer |
 | N alone, compressed and as written | 0 | 0 | 0 |
-| **B to N, compressed** | 0 | **13 more** | **29 more** |
-| B to N, as written | 0 | 37 more | 77 more |
+| B alone, compressed and as written | 0 | 0 | 0 |
+| B and N, compressed and as written | 0 | 0 | 0 |
+| **B to N, compressed** | 0 | **5 more** | **8 more** |
+| B to N, as written | 0 | 6 fewer | 8 fewer |
 
 D's label is in files a student's page also loads. Its text is shorter; it compresses a few bytes worse.
 
-**B and N together add 8 compressed bytes for a student and 21 for a teacher.** Each alone adds nothing. Both use one small new file, `questionKindWords.js`. Once two screens share it, the build puts it in a file of its own, and the first load carries that file's name in its lists. The words themselves are not in the first load. Every shared file those two screens already load is either about something else or in the first load itself.
+**N was re-cut on 23 December, so that B and N together add nothing.** As first cut, the two together added 8 compressed bytes for a student and 21 for a teacher: both use one small file, the build gave it a file of its own, and the first load listed that file's name. The lanes lead did not accept those bytes. What the two share is words and one rule (a kind with no words is its own name spelled out), so it was not copied into each. N now carries a build setting in `vite.config.js` that keeps the small file with the student name link, the only file both screens load that is not in the first load.
+
+- **On main alone, the setting changes no file of the built site**, compared file by file with names held still.
+- **B is unchanged.** Alone it adds 0 without the setting.
+- **The words travel with the name link**, so other teacher pages that show it also load them (about 300 bytes, not in the first load).
 
 ## Pictures
 
