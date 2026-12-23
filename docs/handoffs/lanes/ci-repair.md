@@ -352,7 +352,15 @@ case review.
 **It needs the owner's yes** (the sentence for him is at the top of the patch's `.md`), and it
 is at audit eleven.
 
-## Where each patch stands (23 December 2026, 01:27 UTC): five taken, one at audit
+## 7. The platform shards check out the whole history (owner's yes, Q255)
+
+`slice-patches/platform-tests-full-history.patch`, on main `5f52032a5`: `fetch-depth: 0` on the
+`platform-tests` job, and a test that pins it. With it the test over past pull requests runs in
+CI instead of being skipped. Cost: about half a runner minute per run. With full history on
+this base that test passes here, 5 of 5, none skipped. A workflow change: it reaches main only
+as a pull request the integrator opens. At audit four.
+
+## Where each patch stands (23 December 2026, 01:27 UTC): five taken, two at audit
 
 | Patch (`slice-patches/`) | sha256 | Audit |
 | --- | --- | --- |
@@ -362,6 +370,7 @@ is at audit eleven.
 | `browser-driver-page-trail-2.patch` | `f185ff74…` | audit four: take |
 | `tests-affected-shallow-clone.patch` (second cut) | `89212a65…` | audit four: take |
 | `question-clock-counts-in-full.patch` | `82ea56b1…` | at audit eleven; needs the owner's yes |
+| `platform-tests-full-history.patch` | `dda6c5aa…` | at audit four; owner's yes given (Q255) |
 
 Nothing is on main. Each reaches main only as a pull request the integrator opens on the owner's
 yes; the queue patch changes a workflow, and the counts patch needs a Functions deploy to count.

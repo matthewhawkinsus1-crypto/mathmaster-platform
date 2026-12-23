@@ -1,0 +1,52 @@
+diff --git a/.github/workflows/full-platform-suite.yml b/.github/workflows/full-platform-suite.yml
+index 8d2f43f7e..b1e2e79a6 100644
+--- a/.github/workflows/full-platform-suite.yml
++++ b/.github/workflows/full-platform-suite.yml
+@@ -36,7 +36,13 @@ jobs:
+       matrix:
+         shard: [1, 2, 3, 4]
+     steps:
++      # The whole history, not one commit: tests/platform/testsAffected.test.mjs
++      # checks the affected-tests command against past pull requests, and with
++      # one commit it has nothing to read and is skipped. Measured on the
++      # ledger job, the fuller checkout costs about 8 seconds a shard.
+       - uses: actions/checkout@v6
++        with:
++          fetch-depth: 0
+       - uses: ./.github/actions/setup
+       # The Live Challenge integration suite loads functions/index.js and the
+       # Admin SDK, and firebase-admin lives only in functions/. Without this the
+@@ -575,7 +581,7 @@ jobs:
+   # every hunk under functions/ and src/ that differs from main has a box in
+   # its file under docs/plans/switch-ledger/, and none is unexplained. It diffs
+   # against the merge base with main, so it needs the whole history (its own
+-  # job, so the platform shards keep their shallow checkout). It runs on every
++  # job, so one failure names the ledger and not a test shard). It runs on every
+   # pull request and on every push to main, where it must be clean too: there
+   # the records of a merged pull request are main's own, listed to move to
+   # on-main/, never a failure. It writes the branch's answer (the counts in
+diff --git a/tests/platform/ciWorkflow.test.mjs b/tests/platform/ciWorkflow.test.mjs
+index 0fbe929a0..f82b2b0df 100644
+--- a/tests/platform/ciWorkflow.test.mjs
++++ b/tests/platform/ciWorkflow.test.mjs
+@@ -105,6 +105,20 @@ test('the changed-areas job diffs the merge against its base and hands the areas
+   }
+ });
+ 
++test('the platform shards check out the whole history, so the test over past pull requests runs in CI', () => {
++  // With one commit, tests/platform/testsAffected.test.mjs has no past pull
++  // request to read and skips its history test: CI then never runs it.
++  const suite = readWorkflow('full-platform-suite.yml');
++  const shards = jobsOf(suite)['platform-tests'];
++  assert.match(shards, /^ {6}- uses: actions\/checkout@v\d+\n {8}with:\n {10}fetch-depth: 0\n {6}- uses: \.\/\.github\/actions\/setup$/m, 'the checkout step itself asks for every commit');
++  assert.equal(shards.match(/fetch-depth:/g).length, 1);
++  assert.match(shards, /^ {8}run: npm run test:platform -- --test-shard=\$\{\{ matrix\.shard \}\}\/4$/m, 'and the shards still run every platform test');
++  // The history test still names a clone without the history, so a checkout made shallow again is seen.
++  const history = readFileSync(path.join(repo, 'tests/platform/testsAffected.test.mjs'), 'utf8');
++  assert.match(history, /over past pull requests/);
++  assert.match(history, /shallow checkout/);
++});
++
+ test('no called workflow sets its own concurrency (it would cancel a nightly, or main\'s run, from inside ci.yml)', () => {
+   for (const { workflow } of Object.values(calls)) {
+     assert.doesNotMatch(readWorkflow(workflow), /^concurrency:/m, workflow);
