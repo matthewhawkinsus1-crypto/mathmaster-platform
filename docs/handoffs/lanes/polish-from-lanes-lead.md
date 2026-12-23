@@ -12,6 +12,38 @@ Made-up demo school and local builds only; no real name of a district, school or
 
 All 25 lanes with a pushed page now have the heading `## Polish notes` spelled exactly, and every row below is in the one shape: 232 rows from 24 lanes (together-tester two has the heading and no row yet), plus six sent by my first audit by message, whose verdict file is not pushed. **Most lanes rewrote their earlier notes into the shape, so this gather REPLACES the first gather's copy of the same lane** rather than adding to it: where a lane appears here, read it here and not below. Rows new since the first gather are not marked apart; each section carries the lane's commit. I have struck nothing and added no judgement.
 
+## Fourteenth gather, 10:17 UTC on 2026-12-23: 10 rows new since the thirteenth gather
+
+### lane-coordinator-reports-design @ `7feb45f9d` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Students, Open a student, Profile tab; also the hover text on the level badge | "19 of 12 usable pieces of evidence", nineteen out of twelve. Common once EV-1 is on; with it off this student reads "0 of 12" | yes | teacher, administrator | `StudentLearningProfileView.jsx:146`, `StudentPerformanceBadge.jsx:90` on `main` | the test school's student 910001 |
+
+### lane-whole-bank-checker @ `ce88b3048` (3 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| My Math Path, a skill's College & Career page | "ASVAB practice is not available for this skill", and, by the code, the same for SAT, ACT and TSIA2 on every skill | yes | student | `functions/mathPathFunctions.js:535` | made-up students in the emulator, 1366 and 390 |
+| My Math Path, multiple choice: pick a wrong option | The wrong option the student picked carries a ✓, and the right option is not marked. The solution below does give the right answer | yes | student | not traced | made-up students in the emulator, 1366 and 390 |
+| Secure Test player, large headings | Letters are set so close that the words of a heading seem to run together | no | student | not traced | made-up students in the emulator |
+
+### lane-ll-audit-demo-school @ `740f4ffe7` (2 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| **With `DEMO-PATH`.** Students → a student → My Math Path | "0 of 4 sessions complete", "Grade so far 0 / 100", for a student with a session done. **The real product's fault** | yes | teacher, visitor | `src/components/student/MyMathPathApp.jsx` line 386 | Quinn Adler |
+| **With `DEMO-PATH`.** Weekly Path | Every student "On Track", at 0% and at 100% alike, on a Wednesday | no | teacher, visitor | product wording | Algebra II, Period 3 |
+
+### lane-ll-audit-worksheets @ `0e5f9a431` (4 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Teacher > Assignments > Library copies > ⋯ > Print / Answer Key, any export, with patch 11 (page 2 of DOL5 STAAR practice) | The bottom edge of the question's box is drawn across the line above the page foot | yes | student, teacher | `src/platform/resources/assignmentWorksheetPdf.js`, `CONTENT_BOTTOM` and `FOOT_MARGIN`, lines 17 and 19 | built-in lesson, "Sample Student" |
+| The same, District DOL1 review, classwork 7, student sheet, with patch 8 | The last three parts, "axis of symmetry" among them, stand on a page of their own with no graph, and the rest of the page is empty | yes | student, teacher | `src/platform/resources/worksheetPageFlow.js`, `carryOver` | built-in lesson, "Sample Student" |
+| The same, teacher copy, live on `main` | An empty box to work in under an answer already printed | yes | teacher | `src/platform/resources/assignmentWorksheetPdf.js`, `questionNode` | built-in lesson, "Sample Student" |
+| The same, District DOL1 review, student sheet, live on `main` | "Use the graph shown to describe this quadratic function completely", a graph and a box: none of the parts it asks | yes | student, teacher | the worksheet lane's patches 4 and 8 mend it | built-in lesson, "Sample Student" |
+
 ## Thirteenth gather, 09:21 UTC on 2026-12-23: 11 rows new since the twelfth gather
 
 ### lane-demo-sample-work @ `1cb5867be` (1 new)
