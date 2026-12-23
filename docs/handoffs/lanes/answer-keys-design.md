@@ -13,6 +13,19 @@ Branch `claude/lane-answer-keys-design`, on `main` `3c11bfce`. Two design pages 
 - **The October method breaks 54 of the 90 Exit Ticket questions with different numbers per student.** Building each student's version on the server and then removing the key works for 133 of 136: 126 open the same, 7 are usable with a difference, and **3 are broken until repaired** (their graph disappears).
 - **Making the repository private has a monthly bill:** about $1,000 to $4,000, probably more (audit three's count of two weeks).
 
+## Option E, ahead of the build (2026-12-23)
+
+Written on this branch (its `main` is `3c11bfce`), with main read at `e9327740ce0d`. **Not offered.**
+
+| File | State |
+| --- | --- |
+| `tests/platform/fixtures/closedExamItems.mjs` | Two made-up designs, 48 versions each. No real question |
+| `tests/platform/closedExamBank.test.mjs` | 9 tests, all red: the server's reader does not exist |
+| `tests/platform/closedExamItemsLoader.test.mjs` | 14 tests. 1 green (today's server can issue, clear and mark every made-up version, and refuses a wrong answer); 13 red: the script does not exist |
+| `docs/handoffs/lanes/answer-keys-design/loading-script.md` | The script's README, as it will read |
+
+**So this branch's platform suite is red on purpose, in those two files.** A red test here proves only that the build is missing. Whether each one catches its own fault is shown when the build exists, by breaking the build.
+
 ## What ran
 
 - The built app, `firestore.rules` and the functions on emulators (project `demo-chromebook-day`), with the Chromebook lane's rig and a made-up school.
@@ -40,6 +53,7 @@ None now. If the owner says yes, the list by slice is in page 1, section 4. Slic
   - 1.4: the repository stays public for now. Nothing to build.
   - **Not granted:** loading anything into production; the private repository; the small check that refuses new secure items here; any pull request, merge, release or switch. Group 3 (answers off the student's device) is not answered, so none of it is built. New numbers are never written in this repository.
 - **2026-12-23, lanes lead:** the build plan for option E goes to the lead by message first, with every file named. **Nothing under `functions/` or `scripts/` is cut until the integrator answers by file.** Plan sent; waiting.
+- **2026-12-23, lanes lead, 03:54 UTC:** plan received; it goes to the integrator for a go-ahead by file, with three questions. Still nothing under `functions/` or `scripts/`. **Allowed meanwhile, on this branch only, not offered:** the made-up fixtures, the two platform test files as red tests, and the script's README as it will read. One addition to the refusals: the script refuses an input file inside any git working tree, not only this repository's.
 - **2026-12-22, audit three's fact-check** (`docs/handoffs/lanes/audit-three.md` on `claude/lane-audit-three`, `da9c0fa2c`), sent on by the lanes lead: **not yet for the owner; five facts to correct. All five are corrected on the pages.**
   1. Page 1, "0 break" was wrong: 126 the same, 7 usable with a difference, 3 broken until repaired, all in one DOL review lesson. The graph disappears. I confirmed the cause in the code: the graph is drawn from the stored answer (`src/platform/workflow/questionRecipes.js:407`). Repair in slices 3 and 4.
   2. Page 1, of the three answer-box cases, two lose the row of symbol keys and only one is a changed example. My own saved results show the same.
