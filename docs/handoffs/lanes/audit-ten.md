@@ -46,7 +46,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | ANSWER-CHECK `97d5c7d44137…` and ANSWER-CHECK-2 `9134298edc59…` | **TAKE** both: nothing loads them. What was owed is in ANSWER-CHECK-3 |
 | ANSWER-CHECK-3 `f255823de046…`, after ANSWER-CHECK-2 | **TAKE**: nothing loads it. Two things are owed before any screen shows "checked": guided notes, and hints that name a wrong answer in words |
 | ANSWER-CHECK-6, second cut `450a9270dea6…`, after ANSWER-CHECK-5 | **TAKE**, final: the lane's full run is clean, 22,213 tests, 0 fail. Nothing loads it. A screen that shows "checked" must say that the hints still need reading. Replaces `217e691fd7de…` |
-| ODD-ROOT-POWERS `e774ac45d8c0…`, on main `c9734b4b6bbe` | **TAKE**, once its full run is clean. It mends the step solver fault on main. Live on deploy: Functions and the site |
+| ODD-ROOT-POWERS `e774ac45d8c0…`, on main `c9734b4b6bbe` | **TAKE**, final: the lane's full run is clean, 22,225 tests, 0 fail, 2 skipped. It mends the step solver fault on main. Live on deploy: Functions and the site |
 | WRITE-IT-AS-A-ROOT `4417748bb759…`, on main `c9734b4b6bbe` | **TAKE**, once its full run is clean. A warning for teachers before publishing; no mark changes. The look of it is for the screen audit |
 | PR-1-FIX-RECORD `24b1162daedc…`, for pull request 941 (`4242f0328`) | **TAKE**. The test's new recording is right |
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `b5b630459b8b…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, once all emulator suites are clean. One sentence in a comment owed with PR-5 |
@@ -1223,7 +1223,7 @@ All 14 trees are the ones the lane names, the last one `208d7f2d8461`. For each 
 - The verdict on the marking stands for both, once the full run is clean.
 - **Cut once more:** 6 is `1cba3a22311e…` (tree `c57f11428e`) and 7 is `47aaae9acdef…` (tree `952a52b0df`). The only difference in the result is one new test file: the teacher's note is never on a student's screen. 102 of 102 Plane Space tests pass. The verdict stands.
 
-## ODD-ROOT-POWERS (`e774ac45d8c0…`, on main `c9734b4b6bbe`, tree `3ecf2e515adf`): TAKE, once its full run is clean
+## ODD-ROOT-POWERS (`e774ac45d8c0…`, on main `c9734b4b6bbe`, tree `3ecf2e515adf`): TAKE, final
 
 - **700 random equations with a power p/q, against my own solving.** With an odd root, all 465 right answers are now right; 320 were wrong. 320 answers that were wrongly taken, or half an answer taken as the whole, are now refused. With an even root nothing changes. No wrong answer is taken.
 - **On the balance:** 320 right values that were wrong are now right. 1,378 wrong values: none taken.
