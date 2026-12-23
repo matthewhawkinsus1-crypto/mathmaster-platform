@@ -1,6 +1,6 @@
 # Try the new student view
 
-**This is a preview, for looking at and trying.** It is not finished, and **the new screens in it have not been audited yet**: expect rough edges. It is never merged and never put on the real MathMaster. Everyone in it is made up, it runs only inside your own Cloud Shell and browser, and it cannot reach any MathMaster project.
+**This is a preview, for looking at and trying.** It is not finished, and **some of what is in it has not been audited, and it has never been audited all together** (the table at the end says which): expect rough edges. It is never merged and never put on the real MathMaster. Everyone in it is made up, it runs only inside your own Cloud Shell and browser, and it cannot reach any MathMaster project.
 
 ## Start it
 
@@ -85,7 +85,7 @@ Start as **Devon Hale**, who has work in every state. Oakley Garza has extra tim
    - **Upcoming**: "Solving Inequalities" opens in two days.
    - **Can reopen**: "Variables on Both Sides" and "Distributing to Solve" are closed and part done.
    - **Done**: "One-Step Equations", and "Quiz: Slope", whose grade the teacher has not released.
-3. **One assignment's own page.** Click the **›** at the end of a row: its dates, its sections, and what each is worth.
+3. **One assignment's own page.** Click the **›** at the end of a row: its dates, its sections, and what each is worth. On closed work, **Practice this skill** opens My Path at that skill. It then says there is not enough practice, because the made-up school has none.
 4. **Use a Late Pass.** Can reopen → Variables on Both Sides → **Use a Late Pass**. Devon has two. The work opens again for 24 hours, and **Home** then shows the open pass.
 5. **The new question page.** On a laptop, the task is on the left, the work in the middle and the tools on the right. On a phone, the tools are behind the **Tools** button. **Full screen** is at the top right (in Tools on a phone). The question also says when the work is due. On a phone, **Log Out** is under **More** at the top.
 6. **Everything in One Lesson.** One whole day of class, with every part a lesson can have. Class starts when you press Start fresh:
@@ -159,13 +159,13 @@ Devon's Home in today's view, to compare: ![](laptop-devon-6-home-in-todays-view
 
 | Part | From | Audited |
 | --- | --- | --- |
-| Home, Assignments, one assignment, the question page, Grades, Late Passes, the top bar and More, My Path, Rewards, Tests, Recovery | the combined copy (places lane, `624ff4726`), as it would merge | no |
+| Home, Assignments, one assignment, the question page, Grades, Late Passes, the top bar and More, My Path, Rewards, Tests, Recovery | the places lane's nine groups ready to merge (`6be0680b0`), exactly as they would merge | groups 1 to 8: yes, and asked again after a re-cut; group 9 (Home's loading, "Practice this skill"): not yet |
 | Moving examples, fill-in notes, and "Tips" | moving explanations lane, with MOVING-BACK and the newest NOTES-CLOZE | no, except "Tips" |
 | My goal, and the teacher's page of goals | goal setting lane, S1 corrections, E1, E2, E3, small numbers and its wording | the lane says E1 and E2 were; not checked here |
 | The new teacher view | teacher view lane, the iPad fix (T1) and P1 to P25 | no |
-| The ten teacher guides and the "?" | teacher guides lane; the "?" cut again by the teacher view lane to fit the new view | the original was; this cut is with the audit now |
+| The ten teacher guides and the "?" | teacher guides lane; the "?" cut again by the teacher view lane to fit the new view | yes |
 | Live Challenge sound (not listened to by the script) | Live Challenge sound lane | see that lane |
 
-All of it sits on `main` at `06dfdc163`. The one thing left out is the teacher lane's switch that would make the new view the default.
+All of it sits on `main` at `2e9ff54b9`. The one thing left out is the teacher lane's switch that would make the new view the default.
 
 (For whoever updates this: `node scripts/preview-new-student-view-drive.mjs`, with the school running, tries all of the above and retakes the pictures; `node scripts/preview-elements-walk.mjs` does the same for elements.md (run it again with `--phone`).)

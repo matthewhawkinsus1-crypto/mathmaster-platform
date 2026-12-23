@@ -7,7 +7,8 @@ import { useGradesHidden } from '../../../platform/student/nextView/studentGrade
 import { NEXT_TAB, NEXT_TAB_EMPTY, NEXT_TAB_ORDER, buildNextAssignments } from '../../../platform/student/nextView/studentNextWork.js';
 import BuildStamp from '../BuildStamp.jsx';
 import useStudentNextLatePass from './useStudentNextLatePass.js';
-import { NextChip, NextGrade, NextLatePassDialog, NextTabs, nextSupportClass } from './StudentNextParts.jsx';
+import { NextChip, NextGrade, nextSupportClass } from './StudentNextParts.jsx';
+import { NextLatePassDialog, NextTabs } from './StudentNextListParts.jsx';
 
 /*
  * ASSIGNMENTS, IN THE NEW STUDENT VIEW (design screens 02 and p02; the

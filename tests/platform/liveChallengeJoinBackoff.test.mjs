@@ -23,7 +23,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { executableSource, region } from './helpers/sourceContract.mjs';
 import {
-  JOIN_RETRY_MAX_MS, JOIN_RETRY_MIN_MS, createJoinRetry, isFinalJoinRefusal, joinRetryDelayMs,
+  JOIN_RETRY_MAX_MS, JOIN_RETRY_MIN_MS, createJoinRetry, hostedRoomIsGone, isFinalJoinRefusal, joinRetryDelayMs,
 } from '../../src/platform/liveChallenge/challengeJoinRetry.js';
 
 const student = readFileSync(new URL('../../src/components/liveChallenge/LiveChallengeStudent.jsx', import.meta.url), 'utf8');
@@ -136,4 +136,18 @@ test('a join that succeeds clears the count, and takes down the sentence a faile
 
 test('leaving the screen clears a pause that is running', () => {
   assert.match(code, /useEffect\(\(\) => \(\) => joinRetryRef\.current\.dispose\(\), \[\]\);/);
+});
+
+test('a host\'s remembered room that no longer exists is refused, not absent: it is forgotten, but a room on screen never is',  () => {
+  const refused = { code: 'permission-denied' };
+  assert.equal(hostedRoomIsGone(refused), true);
+  assert.equal(hostedRoomIsGone(refused, { everRead: true }), false, 'a running game survives a refusal (a sign-in renewing)');
+  for (const error of [{ code: 'unavailable' }, { code: 'unauthenticated' }, new Error('offline'), null]) assert.equal(hostedRoomIsGone(error), false);
+
+  const host = executableSource(readFileSync(new URL('../../src/components/liveChallenge/LiveChallengeTeacher.jsx', import.meta.url), 'utf8'));
+  const watch = region(host, 'return watchLiveChallengeRoom(roomId, (next) => {', '}, [roomId]);', 'the host\'s room listener');
+  assert.match(watch, /everRead = everRead \|\| Boolean\(next\);/);
+  // Before the error sentence, and the same state a room that reads as absent sets.
+  assert.match(watch, /if \(hostedRoomIsGone\(error, \{ everRead \}\)\) \{ setRoomMissing\(true\); return; \}\s*setMessage\(/);
+  assert.match(host, /if \(!roomMissing \|\| !roomId\) return;\s*missingRoomsRef\.current\.add\(roomId\);\s*forgetHostedRoom\(\);/);
 });

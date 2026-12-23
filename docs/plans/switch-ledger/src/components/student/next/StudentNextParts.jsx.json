@@ -1,3 +1,7 @@
 [
+{"key":"3c7af799b89b9c5c","at":"+6,2","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+{"key":"5bebcd2bce2c4e31","at":"+27,0","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+{"key":"9e47bc6ad38b7a1d","at":"+11,0","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+{"key":"acc28327d0566d2f","at":"+0,0","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
 {"key":"baad68095b8f4568","at":"+1,88 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
 ]

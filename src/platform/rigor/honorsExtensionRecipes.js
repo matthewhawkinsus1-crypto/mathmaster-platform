@@ -1168,7 +1168,7 @@ export const selectHonorsExtensionRecipe = ({
   if (!forFamily.length) {
     return unavailable(
       HONORS_RECIPE_UNAVAILABLE.NO_VETTED_RECIPE,
-      `A vetted no-AI Honors extension is not yet available for this concept (${conceptLabel(anchor)}).${reasonFor(wordingCourse)} ${LEFT_UNCHANGED} Use the MathMaster AI or outside-AI Honors repair instead.`,
+      `A vetted no-AI Honors extension is not yet available for this concept (${conceptLabel(anchor)}).${reasonFor(wordingCourse)} ${LEFT_UNCHANGED} Write the Honors question yourself, or use the outside-AI Honors repair instead.`,
       { anchor, anchorFamilyId },
     );
   }

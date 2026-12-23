@@ -240,4 +240,7 @@ test('a page that will not delete never fails the save', () => {
   assert.notEqual(saver.indexOf('deletes.map'), -1, 'the save deletes the pages that were removed');
   const deletes = saver.slice(saver.indexOf('deletes.map'));
   assert.match(deletes.slice(0, 260), /catch\(\(\) => \{\}\)/);
+  // Emptied, not deleted: the rules refuse a student's delete, so the image stayed stored
+  // (tests/rules/scratchpadRemovedPage.test.mjs runs both).
+  assert.match(deletes.slice(0, 260), /setDoc\(\s*doc\(db, 'grades', user\.id, 'scratchpads', id\),\s*emptiedScratchpadPage\(compactRecord\)/);
 });

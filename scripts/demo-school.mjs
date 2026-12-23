@@ -38,7 +38,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { STUDENT_HOME_ON_DEMAND } from './lib/studentHomeOnDemand.mjs';
+import { NEW_STUDENT_VIEW_ON_DEMAND } from './lib/studentHomeOnDemand.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const newStudentView = process.argv.includes('--new-student-view');
@@ -119,7 +119,7 @@ const keepExample = {
   }],
 };
 
-// (Built, not dev: as vite.config.js does with the switch on, Home loads on demand: STUDENT_HOME_ON_DEMAND.)
+// (Built, not dev: as vite.config.js does with the switch on, Home and an assignment load on demand: NEW_STUDENT_VIEW_ON_DEMAND.)
 // The preview answers five more server functions in the page: My goal's three, and the two that show a
 // student their answers and solutions after an assignment closes (previewFunctions.js).
 const previewFunctions = { find: /^firebase\/functions$/, replacement: path.join(root, 'tests/browser/teacherWorkflow/previewFunctions.js') };
@@ -153,7 +153,7 @@ if (!production) {
   await build({
     configFile: path.join(root, 'tests/browser/teacherWorkflow/vite.production.config.mjs'),
     logLevel: 'warn',
-    ...(newStudentView ? { define: previewSwitches, resolve: { alias: [previewFunctions, STUDENT_HOME_ON_DEMAND] }, plugins: previewPlugins } : {}),
+    ...(newStudentView ? { define: previewSwitches, resolve: { alias: [previewFunctions, ...NEW_STUDENT_VIEW_ON_DEMAND] }, plugins: previewPlugins } : {}),
   });
   const TYPES = {
     '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.html': 'text/html',

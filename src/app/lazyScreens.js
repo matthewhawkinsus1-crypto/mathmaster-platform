@@ -12,6 +12,7 @@ import { STUDENT_DESTINATION } from '../platform/student/navigationModel.js';
 import { focusAlreadyPlaced, focusScreenHeading } from './shell/screenChange.js';
 import { StudentNextScreen, withNextHome, withNextScreen } from './student/next/studentNextScreen.js';
 import { inPlace } from './student/next/studentPlaceLoad.js';
+import { withAssignmentPage } from './student/next/assignmentPageOnDemand.js';
 
 export const ClassroomManagerV2 = lazy(() => import('../ClassroomManagerV2.jsx'));
 // The district gradebook connector's extension bridges: no screen, but connector code, so its own chunk.
@@ -166,13 +167,15 @@ export const StudentAssignmentsCenter = studentScreen(() => import('../component
 export const StudentRewardsCenter = globalThis.__NEW_STUDENT_VIEW__
   ? studentScreen(inPlace(() => import('../components/student/rewards/StudentRewardsCenter.jsx'), 'rewards'), 'Opening your rewards…')
   : studentScreen(() => import('../components/student/rewards/StudentRewardsCenter.jsx'), 'Opening your rewards…');
-export const StudentAssignmentResult = studentScreen(() => import('../components/student/StudentAssignmentResult.jsx'), 'Opening your result…');
+export const StudentAssignmentResult = globalThis.__NEW_STUDENT_VIEW__
+  ? studentScreen(withAssignmentPage(() => import('../components/student/StudentAssignmentResult.jsx')), 'Opening your result…')
+  : studentScreen(() => import('../components/student/StudentAssignmentResult.jsx'), 'Opening your result…');
 // THE NEW STUDENT VIEW'S SCREENS (slice 3; app/student/next/studentNextScreen.js). With NEW_STUDENT_VIEW off the
 // whole statement is folded away, its import()s too, and each screen above is today's.
 if (globalThis.__NEW_STUDENT_VIEW__) {
   withNextScreen(StudentGradeCenter, studentScreen(() => import('../components/student/next/StudentGradesNext.jsx'), 'Opening your grades…'));
   withNextScreen(StudentAssignmentsCenter, studentScreen(() => import('../components/student/next/StudentNextAssignments.jsx'), 'Opening your assignments…'));
-  withNextScreen(StudentAssignmentResult, studentScreen(() => import('../components/student/next/StudentNextAssignment.jsx'), 'Opening your assignment…'));
+  withNextScreen(StudentAssignmentResult, studentScreen(withAssignmentPage(() => import('../components/student/next/StudentNextAssignment.jsx')), 'Opening your assignment…'));
   // Home's two (slice 4). A student in the new view never sees today's, so with the switch on it leaves the first load:
   // App.jsx's import of it is this instead (scripts/lib/studentHomeOnDemand.mjs).
   StudentAssignmentsCenter.home = withNextHome(

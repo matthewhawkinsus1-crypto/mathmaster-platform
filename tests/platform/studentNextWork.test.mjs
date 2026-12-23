@@ -13,10 +13,8 @@ import { latePassCandidates, openLatePassWindows } from '../../src/platform/rewa
 import { formatWhenTime } from '../../src/platform/student/studentWhen.js';
 import { questionAddressFor, studentQuestionEntries } from '../../src/app/routes/questionAddress.js';
 import { describeResultNextStep } from '../../src/platform/student/studentResultNextStep.js';
-import {
-  HELD_BY_TEACHER, NEXT_TAB, NEXT_TAB_ORDER, buildNextAssignments, nextContinueLabel, nextDueText, nextGradeCell,
-  nextHeaderChips, nextHeaderDates, nextSectionRows, omittedIndicesOf,
-} from '../../src/platform/student/nextView/studentNextWork.js';
+import { HELD_BY_TEACHER, NEXT_TAB, NEXT_TAB_ORDER, buildNextAssignments, nextDueText, nextGradeCell } from '../../src/platform/student/nextView/studentNextWork.js';
+import { nextContinueLabel, nextHeaderChips, nextHeaderDates, nextSectionRows, omittedIndicesOf } from '../../src/platform/student/nextView/studentNextPage.js';
 
 const week = buildScreens();
 const candidatesFor = (input = {}) => latePassCandidates({ assignments: ASSIGNMENTS, classId: CLASS_ID, classPeriod: 'Period 1', nowValue: NOW, studentId: STUDENT_ID, ...input });

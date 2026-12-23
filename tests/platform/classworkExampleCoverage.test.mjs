@@ -40,6 +40,7 @@ import { workedExampleFor } from '../../src/platform/supports/workedExample/exam
 import { asQuestionEngineReceivesIt, lessonFiles, measureClassworkExampleCoverage } from '../../scripts/lib/classworkExampleCoverageReport.mjs';
 import { componentSource, executableSource, region } from './helpers/sourceContract.mjs';
 import { chainTo, repo, teacherFirstLoadGraph } from './helpers/firstLoadGraph.mjs';
+import { asShipped } from './helpers/newStudentScreens.mjs';
 
 /* --------------------------------------------------------------- fixtures */
 
@@ -504,7 +505,7 @@ const filesUnder = (relative) => {
 };
 
 test('no student-side entry loads the coverage module or its panel', () => {
-  const lazy = readFileSync(path.join(repo, 'src/app/lazyScreens.js'), 'utf8');
+  const lazy = asShipped(readFileSync(path.join(repo, 'src/app/lazyScreens.js'), 'utf8'));
   const onDemand = [...lazy.matchAll(/^export const \w+ = (?:studentScreen|studentPanel)\(\(\) => import\('([^']+)'\)/gm)]
     .map((match) => path.resolve(path.join(repo, 'src/app'), match[1]));
   assert.ok(onDemand.length >= 4, 'the student screens loaded on demand are found');

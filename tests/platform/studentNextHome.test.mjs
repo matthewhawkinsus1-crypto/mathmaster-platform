@@ -100,10 +100,11 @@ test('My Math Path this week, from the week\'s own progress', () => {
 const elements = (node) => node.childNodes.flatMap((child) => (child.nodeType === 1 ? [child, ...elements(child)] : []));
 const find = (node, name, value) => elements(node).filter((element) => element.hasAttribute?.(name) && (value === undefined || element.getAttribute(name) === value));
 const buttonNamed = (node, words) => elements(node).find((element) => element.localName === 'button' && (element.getAttribute('aria-label') || element.textContent) === words);
-let server; let restoreDom; let React; let createRoot; let Home; let phoneNow = false;
+let server; let restoreDom; let React; let createRoot; let Home; let phoneNow = false; let laterIsLost = false;
 test.before(async () => {
   const { createServer } = await import('vite');
-  server = await createServer({ configFile: false, root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null } });
+  server = await createServer({ configFile: false, root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null },
+    plugins: [{ name: 'later', enforce: 'pre', load: (id) => (laterIsLost && /\/studentNextHomeLater\.js$/.test(id) ? "throw new TypeError('Failed to fetch');" : null) }] });
   restoreDom = installMinimalDom({});
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   React = (await import('react')).default;
@@ -111,10 +112,11 @@ test.before(async () => {
   window.matchMedia = (query) => ({ matches: !phoneNow && query.includes('min-width'), addEventListener() {}, removeEventListener() {} });
   Home = (await server.ssrLoadModule('/src/components/student/next/StudentNextHome.jsx')).default;
   await server.ssrLoadModule('/src/components/student/WorkAtAGlance.jsx');
+  await server.ssrLoadModule('/src/components/student/next/studentNextHomeLater.js');
 });
 test.after(async () => { restoreDom?.(); await server?.close(); });
 
-const drawn = async (overrides, run, { phone = false } = {}) => {
+const drawn = async (overrides, run, { phone = false, wait = 20 } = {}) => {
   phoneNow = phone;
   const calls = [];
   const said = (name) => (...args) => { calls.push([name, ...args]); };
@@ -132,7 +134,7 @@ const drawn = async (overrides, run, { phone = false } = {}) => {
   const propsOf = (node) => node[Object.keys(node).find((key) => key.startsWith('__reactProps$'))];
   try {
     await React.act(async () => { reactRoot.render(React.createElement(Home, props)); });
-    await React.act(async () => { await new Promise((resolve) => { setTimeout(resolve, 20); }); });
+    if (wait) await React.act(async () => { await new Promise((resolve) => { setTimeout(resolve, wait); }); });
     await run({ container, calls, press: (node) => { assert.ok(node, 'there is such a button'); return React.act(async () => { propsOf(node).onClick({}); }); } });
   } finally {
     await React.act(async () => { reactRoot.unmount(); });
@@ -204,6 +206,68 @@ test('Home reads the student\'s own Late Pass uses once, after it has painted, n
     assert.deepEqual(asked, [], 'left before its idle moment, Home reads nothing');
   } finally {
     Object.assign(window, { requestAnimationFrame: held.frame, cancelAnimationFrame: held.cancelFrame, requestIdleCallback: held.idle, cancelIdleCallback: held.cancelIdle });
+    store.resetMyTeamsGrades();
+  }
+});
+
+test('what comes after Home (TEAMS, an open Late Pass, the build\'s stamp) is not waited for, is there at once on the way back, and Home is whole without it', async () => {
+  const shipped = Home;
+  const LATER = '/src/components/student/next/studentNextHomeLater.js';
+  // Home as a new page has it: its later file not here yet, or never.
+  const afresh = (lost) => {
+    laterIsLost = lost;
+    for (const file of [LATER, '/src/components/student/next/useStudentNextHomeLater.js', '/src/components/student/next/StudentNextHome.jsx']) {
+      server.moduleGraph.getModulesByFile(new URL(`../..${file}`, import.meta.url).pathname)?.forEach((module) => server.moduleGraph.invalidateModule(module));
+    }
+  };
+  const visits = async (lost) => {
+    afresh(lost);
+    Home = (await server.ssrLoadModule('/src/components/student/next/StudentNextHome.jsx')).default;
+    const seen = [];
+    await drawn({}, async ({ container }) => { seen.push([find(container, 'data-next-row').length > 0, find(container, 'data-mathmaster-build').length]); }, { wait: 0 });
+    if (!lost) await server.ssrLoadModule(LATER);
+    await new Promise((resolve) => { setTimeout(resolve, 100); });
+    // The way back, looked at in the draw itself: nothing has had time to arrive.
+    const { flushSync } = await import('react-dom');
+    const container = document.createElement('div');
+    const reactRoot = createRoot(container);
+    const dashboard = { ...week.dashboard, nowValue: NOW };
+    React.act(() => {
+      flushSync(() => reactRoot.render(React.createElement(Home, { dashboard, nextAction: resolveNextAction({ dashboard }), next: { gradeCenter: week.gradeCenter, ways } })));
+      seen.push([find(container, 'data-next-row').length > 0, find(container, 'data-mathmaster-build').length]);
+    });
+    await React.act(async () => { reactRoot.unmount(); });
+    return seen;
+  };
+  try {
+    assert.deepEqual(await visits(false), [[true, 0], [true, 1]], 'drawn before its later file is here, and with it at once after that');
+    assert.deepEqual(await visits(true), [[true, 0], [true, 0]], 'the file never came: Home is whole, without its foot');
+  } finally { afresh(false); Home = shipped; }
+});
+
+test('Home asks for TEAMS\'s grades itself, and never shows the next student the last one\'s Late Pass', async () => {
+  const store = await server.ssrLoadModule('/src/platform/student/useMyTeamsGrades.js');
+  const useLater = (await server.ssrLoadModule('/src/components/student/next/useStudentNextHomeLater.js')).default;
+  store.resetMyTeamsGrades();
+  let seen = null;
+  const Probe = ({ next }) => { seen = useLater({ next, nowValue: NOW, studentId: next.student.id }); return null; };
+  const nextFor = (id, loadUses) => ({ student: { id, classId: CLASS_ID }, latePass: { assignments: ASSIGNMENTS, loadUses } });
+  const container = document.createElement('div');
+  const reactRoot = createRoot(container);
+  const draw = async (next) => {
+    await React.act(async () => { reactRoot.render(React.createElement(Probe, { next })); });
+    for (let wait = 0; wait < 100 && store.myTeamsGradesState(next.student.id).status === 'idle'; wait += 1) await React.act(async () => { await new Promise((resolve) => { setTimeout(resolve, 20); }); });
+    assert.notEqual(store.myTeamsGradesState(next.student.id).status, 'idle', 'asked, by Home');
+  };
+  try {
+    await draw(nextFor('first', async () => [{ assignmentId: 'past-due', status: 'redeemed', windowEndsAt: inHours(5) }]));
+    for (let wait = 0; wait < 100 && !seen.windows.length; wait += 1) await React.act(async () => { await new Promise((resolve) => { setTimeout(resolve, 20); }); });
+    assert.deepEqual(seen.windows.map((window) => window.assignmentId), ['past-due']);
+    // The second one's own read has not answered.
+    await draw(nextFor('second', () => new Promise(() => {})));
+    assert.deepEqual(seen.windows, []);
+  } finally {
+    await React.act(async () => { reactRoot.unmount(); });
     store.resetMyTeamsGrades();
   }
 });

@@ -9,13 +9,13 @@
  *   npx vite --config tests/browser/teacherWorkflow/newStudentView.vite.config.mjs --host 127.0.0.1 --port 5289 --strictPort
  */
 import base from './vite.config.mjs';
-import { STUDENT_HOME_ON_DEMAND } from '../../../scripts/lib/studentHomeOnDemand.mjs';
+import { NEW_STUDENT_VIEW_ON_DEMAND } from '../../../scripts/lib/studentHomeOnDemand.mjs';
 
 export default {
   ...base,
   define: { ...base.define, 'globalThis.__NEW_STUDENT_VIEW__': 'true' },
   // As vite.config.js does with the switch on: App.jsx's Home loads on demand.
-  resolve: { ...base.resolve, alias: [...base.resolve.alias, STUDENT_HOME_ON_DEMAND] },
+  resolve: { ...base.resolve, alias: [...base.resolve.alias, ...NEW_STUDENT_VIEW_ON_DEMAND] },
   // Its own dependency cache, so it never invalidates the plain harness's when both run.
   cacheDir: `${base.cacheDir}-new-student-view`,
 };

@@ -320,6 +320,22 @@ test('a closed assignment offers the Late Pass and the no-credit retry; an open 
   });
 });
 
+test('"Practice this skill" is on a closed assignment only when it teaches a Path skill, and opens that skill', async () => {
+  const Page = await load('StudentNextAssignment');
+  await mounted(async ({ container, draw, press }) => {
+    const opened = [];
+    const drawFor = (assignment, sectionKey = null) => draw(React.createElement(Page, page('closed', { practiceSkillFor: { assignment, questionIndex: 0, sectionKey }, onPracticeSkill: (code) => opened.push(code) })));
+    const teaches = { id: 'closed', questions: [{ prompt: 'x', alignments: [{ framework: 'teks', code: 'A.5A', role: 'primary' }] }] };
+    await drawFor(teaches);
+    await press(button(container, 'Practice this skill'));
+    assert.deepEqual(opened, ['A.5A'], 'the skill, and never the press itself');
+    await drawFor({ id: 'closed', questions: [{ prompt: 'x' }] });
+    assert.equal(button(container, 'Practice this skill'), undefined);
+    await drawFor(teaches, 'practice');
+    assert.equal(button(container, 'Practice this skill'), undefined, 'a split post\'s section');
+  });
+});
+
 test('why a start landed here is said and takes focus; a missing assignment has a way on', async () => {
   const Page = await load('StudentNextAssignment');
   await mounted(async ({ container, draw, press }) => {

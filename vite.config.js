@@ -1,13 +1,13 @@
 import { spawnSync } from 'node:child_process'
-import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitch.js'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
+import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitch.js'
 import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
 import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
 import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
-import { STUDENT_HOME_ON_DEMAND } from './scripts/lib/studentHomeOnDemand.mjs'
+import { NEW_STUDENT_VIEW_ON_DEMAND } from './scripts/lib/studentHomeOnDemand.mjs'
 import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
 import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
 import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
@@ -101,7 +101,7 @@ export default defineConfig(() => {
       alias: [
         { find: /^re2js$/, replacement: fileURLToPath(new URL('./src/platform/runtime/re2jsNotBundled.js', import.meta.url)) },
         // With the new student view on, today's Home is not in the first load. Off, there is no such alias.
-        ...(NEW_STUDENT_VIEW ? [STUDENT_HOME_ON_DEMAND] : []),
+        ...(NEW_STUDENT_VIEW ? NEW_STUDENT_VIEW_ON_DEMAND : []),
       ],
     },
   }

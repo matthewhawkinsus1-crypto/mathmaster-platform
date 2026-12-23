@@ -115,6 +115,8 @@ test('every screen in lazyScreens.js is a lazy import, so none joins the first l
     './student/next/studentNextScreen.js',
     // How a place that stays today's screen gets its box (slice 6), dropped the same way.
     './student/next/studentPlaceLoad.js',
+    // What App makes for the assignment's page alone, fetched with that page, dropped the same way.
+    './student/next/assignmentPageOnDemand.js',
   ], 'lazyScreens.js imports a screen eagerly');
 });
 

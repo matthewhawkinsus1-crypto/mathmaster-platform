@@ -78,6 +78,8 @@ export const SERVER_OWNED_IDENTITY_FIELDS = Object.freeze([
   ...STUDENT_IDENTITY_FIELDS,
   'googleEmail',
   'googleUserId',
+  // The address the student signs in with: a permanent deletion removes the sign-in account it names.
+  'linkedEmail',
   'identityBackfill',
   'nameUpdatedAt',
   'nameUpdatedBy',

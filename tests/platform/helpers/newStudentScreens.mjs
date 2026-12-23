@@ -9,13 +9,16 @@
  *
  * or, for a student screen of its own, `studentScreen(inPlace(<today's import()>, 'place'), 'Opening …')`.
  *
+ * The assignment's page has one more: `studentScreen(withAssignmentPage(<today's import()>), 'Opening …')`, what App makes
+ * for that page alone and hands it, fetched with it (assignmentPageOnDemand.js).
+ *
  * This answers the source with each such choice replaced by its off side, today's line, which is what the build keeps
  * (newStudentViewFold.test.mjs). It throws when a declaration uses the switch in any other shape, or when the two copies
  * of today's line differ, so a test that reads its answer cannot pass on a screen that would not ship.
  */
 import assert from 'node:assert/strict';
 
-const PLACE = /^(export const [A-Za-z0-9]+ = )globalThis\.__NEW_STUDENT_VIEW__\n {2}\? (lazy|studentScreen)\(inPlace\((\(\) => import\('[^\n']+'\)), '[A-Za-z]+'\)((?:, '[^\n']+')?)\)\n {2}: ((?:lazy|studentScreen)\([^\n]+\);)$/gm;
+const PLACE = /^(export const [A-Za-z0-9]+ = )globalThis\.__NEW_STUDENT_VIEW__\n {2}\? (lazy|studentScreen)\((?:inPlace|withAssignmentPage)\((\(\) => import\('[^\n']+'\))(?:, '[A-Za-z]+')?\)((?:, '[^\n']+')?)\)\n {2}: ((?:lazy|studentScreen)\([^\n]+\);)$/gm;
 
 export const asShipped = (source) => {
   const shipped = source.replace(PLACE, (_, name, by, wrapped, opening, today) => {

@@ -17,16 +17,23 @@
  * each module a teacher's Home asks for (the budget's teacherHome path,
  * TEACHER_HOME_KEYS: the teacher kit, the workspace, the sidebar, Home and the
  * class bar), as the budget measures it.
+ *
+ * `newViewFirstLoadGraph()` is a student's in a build with NEW_STUDENT_VIEW on
+ * (the budget's NEW_STUDENT_HOME_KEYS), with that build's import swaps made
+ * (scripts/lib/studentHomeOnDemand.mjs).
  */
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TEACHER_HOME_KEYS } from '../../../scripts/lib/firstLoadBudget.mjs';
+import { NEW_STUDENT_HOME_KEYS, TEACHER_HOME_KEYS } from '../../../scripts/lib/firstLoadBudget.mjs';
+import { NEW_STUDENT_VIEW_ON_DEMAND } from '../../../scripts/lib/studentHomeOnDemand.mjs';
 
 export const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const EXTENSIONS = ['', '.js', '.jsx', '.mjs', '/index.js', '/index.jsx'];
 
-const resolveSpecifier = (from, specifier, { entryPoints = false } = {}) => {
+const resolveSpecifier = (from, specifier, { entryPoints = false, swaps = [] } = {}) => {
+  const swap = swaps.find(({ find }) => find.test(specifier));
+  if (swap) return swap.replacement;
   if (!specifier.startsWith('.')) {
     if (entryPoints) return `pkg:${specifier}`;
     const parts = specifier.split('/');
@@ -68,6 +75,14 @@ export const firstLoadGraph = () => {
   const graph = new Map(staticGraph(path.join(repo, 'src/main.jsx')));
   for (const [file, parent] of staticGraph(path.join(repo, 'src/App.jsx'))) {
     if (!graph.has(file)) graph.set(file, parent ?? path.join(repo, 'src/app/shell/AppShell.jsx'));
+  }
+  return graph;
+};
+
+export const newViewFirstLoadGraph = () => {
+  const graph = new Map();
+  for (const entry of ['src/main.jsx', 'src/App.jsx', ...NEW_STUDENT_HOME_KEYS]) {
+    for (const [file, parent] of staticGraph(path.join(repo, entry), { swaps: NEW_STUDENT_VIEW_ON_DEMAND })) if (!graph.has(file)) graph.set(file, parent);
   }
   return graph;
 };
