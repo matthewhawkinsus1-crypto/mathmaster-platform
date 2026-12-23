@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| ROW-236-233, second cut (screens lane) | `767c84e11f3ffd1d52d9e32d351ba5bd83804b0c976a42b8c7dcbba559aa2c10` | main `5083a3cd6aac` | `a16410ad7d73` (matches) | **TAKE when the lane's full suite on this tree is clean, with the owner's yes by number and for the new words.** The change I asked for is done and tested. First load on this main, exact gzip bytes as built: student Home **+19**, teacher Home **-2**, sign-in **-3**; with hash names normalised **+30, +30, 0**. Replaces the row for the first cut |
 | ROW-236-233, plain words when the connection drops (screens lane) | `83ec3b8680f48c54eb94aa093bcceea9f7ef626c22db999d9a2329d311192a36` | main `5e709c6d28ac`; also applies on `5083a3cd6aac` (tree `3ad767642976`) | `b9547689526a` (matches) | **TAKE WITH CHANGES**, one (forty-ninth round): a bare one-word error "offline", "network" or "NetworkError" was read as a lost connection on main and is not now. Everything else holds. Touches the secure Test's error words, not its locking, timing, saving or grading. New words for the owner to read. First load, exact gzip bytes as built: student Home **+59**, teacher Home **+61**, sign-in **+2** (hash names normalised: +29, +29, 0). Lane's full suite on this tree: 22,219 tests, 22,217 pass, 0 fail, 2 skipped |
 | STANDARDS-TEXT-AFTER-FIRST-PAINT, third cut (screens lane) | `2a5a1e97e9d6bb27a0f1176bbb8982a45a5a3fa9cd5d6acb6497438fd346f1b1` | main `5083a3cd6aac` | `466d6e333acb` (matches) | **TAKE when the lane's full suite on this tree is clean, with the owner's yes by number.** The second cut's suite had 1 fail; I agree the test was at fault, not the module (forty-fourth round, "The third cut"). First load on this main, exact gzip bytes as built: student Home **-7,281**, teacher Home **-7,176**, sign-in -7. Replaces the two rows for the earlier cuts |
 | LC-DEMO-06, recut with the browser check, row 83 (Live Challenge lane) | `e9ed8dd079bb18d6cb34b5527817ae65155c31709dfc94b5fea1c95e466854ba` | main `0d0883f236ff` | `f55fc671bdae` (matches) | **TAKE when a full suite is clean** (forty-eighth round, "The joined cut"). The product change is byte for byte the one I took; one commit adds the polish lane's browser check (its three files unchanged), a CI step and its row in the CI list test. 25 of 25 in both fonts; planted fault red in the browser check (5 fail) and the fast test. If the integrator takes this, COUNTDOWN-IN-ITS-BOX is not also needed |
@@ -2931,6 +2932,22 @@ sent, with a test line for a bare "offline".**
 | a code word passed on as the message | 2 fail | |
 | Submit loses its new sentence | green | red, laptop and phone |
 | the code word back in the classwork line | | red |
+
+### The second cut `767c84e11f3f`
+
+On main `5083a3cd6aac`, tree `a16410ad7d73`, as the lane says. Ledger exit 0, lint exit 0. Against the first cut,
+in product, tests and CI: one word in the reader (it now looks for "network", "offline" or "failed to fetch" in the
+message as sent) and four test lines for the three bare words. The reader's answers on my 14 inputs: the three bare
+words are a connection problem again; the rest as in the table above. All `secureExam*` tests with the patch's own:
+125 of 125. **My finding put back: red, 1 fail.**
+
+Bytes on this main by my builds: sign-in 137,017 to 137,014; student Home 706,398 to 706,417; teacher Home 821,011
+to 821,009. The lane's figures exactly. As built the teacher's and sign-in's totals fall only because hashed file
+names changed; with names normalised the patch adds 30 bytes to each Home and none to sign-in. Budget within
+baseline.
+
+**Not rerun on this cut:** the two browser checks (the lane reports the offline journey 10 of 10); a full suite
+(queued by the lane).
 
 ### Three things for the owner or the lane, not changes I require
 
