@@ -1,0 +1,586 @@
+diff --git a/tests/browser/teacherWorkflow/demoEveryScreen.mjs b/tests/browser/teacherWorkflow/demoEveryScreen.mjs
+index aee94c04740a940f30f26e8495831950052df99b..85fee006bc917edffcea8591a2809554ad53a4e7 100644
+--- a/tests/browser/teacherWorkflow/demoEveryScreen.mjs
++++ b/tests/browser/teacherWorkflow/demoEveryScreen.mjs
+@@ -52,7 +52,7 @@ const SCREENS = {
+     home, classesWorkspace: says(/STUDENTS ACTIVE NOW\s*[1-9]/i, 'students at work'), attendanceHistory: rosterRows,
+     discipline: twoTardies, liveChallenge: says(/Create Lobby/, 'the game set-up'),
+     grades: gradebook, 'grades:grid': atLeast(60, 'grades', /\n(?:\d{1,3})(?=\n)/g),
+-    actionCenter: says(/Questions from students \([1-9]|Integrity reviews \([1-9]/, 'anything to review'),
++    actionCenter: says(/Questions from students\s+2 shown here[\s\S]*1 family follow-up/, 'the two questions and the follow-up that wait'),
+     exams: (text) => [
+       atLeast(6, 'tests handed in', /\sSubmitted\s+10\/10\s/g), says(/\sIn progress\s+6\/10\s/, 'a test under way'),
+       says(/\sNot started\s+0\/10\s/, 'a test not started'), says(/\sLocked after leaving the test\s+4\/10\s+3\s/, 'a locked test'),
+@@ -62,7 +62,7 @@ const SCREENS = {
+     'gradeTransfer:routes': says(/TEAMS section/, 'the class\'s section'), 'gradeTransfer:outlook': says(/TEAMS section/, 'the class\'s section'),
+     'gradeTransfer:gradebook': says(/TEAMS section/, 'the class\'s section'), 'gradeTransfer:files': says(/finalized grades · exported/, 'an exported lesson'),
+     parentContacts: says(/Outcome:|Families to contact \([1-9]/, 'a contact or a follow-up'), 'parentContacts:failureNotices': says(/Failure notice \(below 70\)[\s\S]*(not linked|TEAMS read|Below 70 in TEAMS)/, 'whether the class is linked'),
+-    rewards: says(/\d+ points? (given|used|this)|[1-9]\d* used/i, 'points or passes used'),
++    rewards: (text) => (/No requests waiting|No class rewards yet/.test(text) ? 'no request, or no rewards' : says(/fancy pens/, 'the reward asked for')(text)),
+     students: notAll(/Compact roster first/, /Establishing Baseline/g, '"Establishing Baseline"'),
+     assignments: atLeast(4, 'lessons', /included questions/g), library: atLeast(6, 'lessons', /Algebra I{1,2} · (onTime|closed|late|scheduled)/g),
+     weeklyPath: (text) => { const done = count(text, /[A-Z][a-z]+ [A-Z][a-z]+\s+4\s+[1-9]\s/g); return done >= 15 ? null : `${done} students with a session done, at least 15 expected`; },
+@@ -92,7 +92,6 @@ SCREENS.classic = {
+ // Empty today, and what each waits for. Only emptiness can wait; what is untrue cannot.
+ const PRODUCT = 'decision 69 (B): the product does not count graded lessons here';
+ const WAITING = {
+-  'new actionCenter': 'slice 5', 'new parentContacts': 'slice 5', 'classic Parent Contacts': 'slice 5', 'new rewards': 'slice 5',
+   'new analytics': PRODUCT, 'classic Analytics': PRODUCT, 'new students': PRODUCT, 'classic Students': PRODUCT,
+   'new A student → Learning Profile': PRODUCT, 'new Mastery → Demand & Complexity': PRODUCT,
+ };
+diff --git a/tests/browser/teacherWorkflow/demoWork/build.mjs b/tests/browser/teacherWorkflow/demoWork/build.mjs
+index 6a9f44c4cbcc0a6d253270d20fb178a3cd0b1ae1..cc84eb55dd87cf1fcbdb098324fa692911b293d7 100644
+--- a/tests/browser/teacherWorkflow/demoWork/build.mjs
++++ b/tests/browser/teacherWorkflow/demoWork/build.mjs
+@@ -29,8 +29,10 @@ import { closed } from '../schoolClock.mjs';
+ import { pathSteps, typedBank, workPathSession } from './path.js';
+ import { practiceTestSteps, takePracticeTest } from './practiceTests.js';
+ import { oneAtATime } from './oneAtATime.js';
++import { attendanceSteps, peopleSteps, questionsAsked, rollToday } from './people.js';
++import { openPageRecords } from './pageRecords.mjs';
+ import { answerTo } from './answers.js';
+-import { teacherSteps } from './classroom.js';
++import { TARDIES, teacherSteps } from './classroom.js';
+ import { EXAM_PRACTICE } from './examPractice.js';
+ import { BELLS, GRADE_CHANGED_TWICE, HONORS_CLASS, LESSONS, STATE_WORK, FREE, earlyWarmup, fraction, threeBy3Work, workOn } from './plan.js';
+ import { chooseGoal, goalSteps } from './goals.js';
+@@ -212,13 +214,27 @@ export const planDemoWork = ({ school, now }) => {
+   const tests = practiceTestSteps({ students: studentsOf(school, DEMO_ALGEBRA2_CLASS).filter(({ id }) => !FREE.includes(id)), today: at(now, '00:00'), now });
+   const spans = () => spansOf({ answers, path, tests, now });
+   oneAtATime(spans());
+-  const steps = [...answers, ...kept, ...goals, ...teacher, ...path, ...tests].sort((left, right) => left.when - right.when);
+-  return { published, today, steps, spans };
++  const inClass = { studentsOf: (classId) => studentsOf(school, classId).map((student) => ({ ...school[`grades/${student.id}`], ...student })), today: at(now, '00:00'), classMet };
++  // A lesson is closed once late work is; its length, for who has not finished it.
++  const closedAt = (when) => new Map(Object.entries(school).filter(([key, lesson]) => key.startsWith('assignments/') && Date.parse(lesson.lateDueAt) < when).map(([key, lesson]) => [key.slice('assignments/'.length), flat(lesson.sections).length]));
++  const people = peopleSteps({ ...inClass, now, closedAt });
++  // Who does anything on a day, sent or still to be: nobody who does is marked absent.
++  const dayWorked = (student, when) => `${student.id} ${new Date(when).toLocaleDateString('en-CA')}`;
++  const worked = new Set([
++    ...answers.map(({ student, when }) => dayWorked(student, when)), ...path.map((step) => dayWorked(step.path.student, step.when)), ...tests.map((step) => dayWorked(step.practiceTest.student, step.when)),
++    ...kept.map(({ when, arrives }) => dayWorked({ id: arrives.path.split('/')[1] }, when)), ...goals.map(({ when, goal }) => dayWorked(goal.student, when)),
++    // … or is given points in class.
++    ...people.filter(({ does }) => does).map(({ when, does }) => dayWorked({ id: does.data.studentId }, when)),
++  ]);
++  const workedOn = (studentId, day) => worked.has(`${studentId} ${day}`);
++  people.push(...attendanceSteps({ ...inClass, classIds: [DEMO_ALGEBRA1_CLASS, DEMO_ALGEBRA2_CLASS, HONORS_CLASS], workedOn }), ...rollToday({ classId: DEMO_ALGEBRA2_CLASS, studentsOf: inClass.studentsOf, late: TARDIES.map(({ place }) => place), now }));
++  const steps = [...answers, ...kept, ...goals, ...teacher, ...path, ...tests, ...people].sort((left, right) => left.when - right.when);
++  return { published, today, steps, spans, inClass };
+ };
+ 
+ /** `Timestamp`: for the exports' times, as the page keeps them. */
+ export const buildDemoWork = async ({ school, now, Timestamp }) => {
+-  const { published, today, steps } = planDemoWork({ school, now });
++  const { published, today, steps, inClass } = planDemoWork({ school, now });
+   let sent = 0;
+   let goalsSet = 0;
+   let pathSessions = 0;
+@@ -257,6 +273,32 @@ export const buildDemoWork = async ({ school, now, Timestamp }) => {
+     const choice = chooseGoal(await asStudent('suggestMyGoals'), wish);
+     if (choice) { await asStudent('setMyGoal', choice); goalsSet += 1; }
+   };
++  const records = await server.run(() => openPageRecords({ school }));
++  const teacherEmail = server.teacher.token.email;
++  const contacts = [];
++  const writeRecord = ({ when, contact, contactDone, roll }) => { server.at(when); return server.run(async () => {
++    if (roll) await records.supportEvent({ db: {}, teacherEmail, event: roll({ now: when }) });
++    else if (contact) contacts[contact.index] = await records.contact({ db: {}, teacherEmail, contact: contact.entry(when) });
++    else await records.contactDone({ db: {}, teacherEmail, contact: contacts[contactDone.index] });
++  }); };
++  const requests = [];
++  const useRewards = async ({ when, reward, handedOut }) => {
++    server.at(when);
++    if (reward) requests[reward.index] = await server.call('rewardsFunctions.js', 'redeemClassReward', server.student(reward.studentId), { itemId: reward.itemId, requestId: `demo-reward-${reward.index + 1}` });
++    else await server.call('rewardsFunctions.js', 'resolveClassRewardRequest', server.teacher, { requestDocId: requests[handedOut.index].request.requestDocId, resolution: 'fulfilled' });
++  };
++  const askQuestions = async () => {
++    const lessonOf = (key) => { const id = LESSONS.find((lesson) => lesson.key === key)?.id || key; const lesson = stored(school, id); return { id, title: lesson.title, entries: flat(lesson.sections) }; };
++    for (const { answer: reply, student, ...question } of questionsAsked({ ...inClass, lessonOf })) {
++      const missed = Date.parse(student.gradesByAssignment[question.assignmentId][question.questionIndex].lastAttemptAt);
++      if (!(missed < now)) fail(`${student.id} missed ${question.questionLabel} at no time before now`);
++      /* eslint-disable no-await-in-loop */
++      server.at(Math.min(missed + 2 * MINUTE, now - MINUTE));
++      const questionId = await server.run(() => records.ask({}, { ...question, studentId: student.id, teacherEmail }));
++      if (reply) { server.at(at(nearest(missed + DAY, 1), '07:15')); await server.run(() => records.answer({}, { questionId, answer: reply, teacherEmail })); }
++      /* eslint-enable no-await-in-loop */
++    }
++  };
+   try {
+     // In the order they happened, as the server met them.
+     for (const step of steps) {
+@@ -264,12 +306,15 @@ export const buildDemoWork = async ({ school, now, Timestamp }) => {
+       if (step.goal) await setGoal(step.when, step.goal);
+       else if (step.path) pathSessions += (await workPathSession({ server, db: server.db, school, when: step.when, step: step.path, typed, chance: fraction })).sessions;
+       else if (step.practiceTest) await takePracticeTest({ server, school, when: step.when, step: step.practiceTest, chance: fraction });
++      else if (step.roll || step.contact || step.contactDone) await writeRecord(step);
++      else if (step.reward || step.handedOut) await useRewards(step);
+       else if (step.does) { server.at(step.when); await server.call(step.does.file, step.does.name, server.teacher, step.does.data); }
+       else if (step.arrives) { server.at(step.when + 1000); await server.evidenceArrives(step.arrives.path, step.arrives.event); } else await answer(step);
+       /* eslint-enable no-await-in-loop */
+     }
++    await askQuestions();
+     await changeGradeTwice({ school, server, published });
+-  } finally { server.close(); }
++  } finally { records.close(); server.close(); }
+   // The older lessons went to the gradebook the school morning after late work closed; the newer ones wait in Grade Export.
+   published.filter(({ lesson }) => lesson.exported).forEach(({ assignment, lesson, taught }) => {
+     exportGrades({ fixture: school, when: at(nearest(taught + 8 * DAY, 1), '07:50'), Timestamp, classId: lesson.classId, assignmentId: assignment.id });
+diff --git a/tests/browser/teacherWorkflow/demoWork/pageRecords.mjs b/tests/browser/teacherWorkflow/demoWork/pageRecords.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..56af6f37f25499be13cdf7fd659116266111bc91
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/demoWork/pageRecords.mjs
+@@ -0,0 +1,41 @@
++/*
++ * WHAT THE TEACHER'S AND THE STUDENT'S OWN PAGES WRITE, IN NODE (docs/plans/2026-12-22-demo-sample-work-design.md,
++ * slice 5). A family contact, an attendance mark and a question to the teacher are not server functions: the page writes
++ * them itself (src/platform/teacher/parentContactStore.js, studentSupportStore.js, src/platform/supports/
++ * askTeacherStore.js). Those files run here as they are, over the made-up school; only the package they write through
++ * is answered, by the few names they use to write. There is no project, address or sign-in here to reach one with.
++ */
++import { registerHooks } from 'node:module';
++
++const HOLDER = '__demoPageRecords';
++const STAND_IN = `const held = () => globalThis.${HOLDER};
++export const collection = (_db, name) => ({ name });
++export const doc = (_db, name, id) => ({ name, id });
++export const serverTimestamp = () => ({ __ts: held().now() });
++export const addDoc = async ({ name }, data) => { const id = held().nextId(name); held().set(name + '/' + id, data); return { id }; };
++export const setDoc = async ({ name, id }, data) => held().set(name + '/' + id, data);
++export const updateDoc = async ({ name, id }, data) => held().set(name + '/' + id, { ...held().get(name + '/' + id), ...data });
++const readsNothing = () => { throw new Error('The demo writes with these files; it does not read with them.'); };
++export const getDocs = readsNothing, limit = readsNothing, onSnapshot = readsNothing, orderBy = readsNothing, query = readsNothing, where = readsNothing;`;
++const URL_OF_IT = `data:text/javascript,${encodeURIComponent(STAND_IN)}`;
++
++/** The page's own writers over `school`; `run` is the server's clock (server.mjs), so a record is dated when it was made. */
++export const openPageRecords = async ({ school }) => {
++  const hooks = registerHooks({ resolve: (name, context, next) => (name === 'firebase/firestore' ? { url: URL_OF_IT, shortCircuit: true } : next(name, context)) });
++  let written = 0;
++  globalThis[HOLDER] = {
++    now: () => Date.now(),
++    nextId: (name) => { written += 1; return `demo-${name}-${String(written).padStart(4, '0')}`; },
++    get: (path) => { if (!school[path]) throw new Error(`Demo page records: no ${path}`); return school[path]; },
++    set: (path, data) => { school[path] = JSON.parse(JSON.stringify(data)); },
++  };
++  const [contacts, support, questions] = await Promise.all([
++    import('../../../../src/platform/teacher/parentContactStore.js'), import('../../../../src/platform/teacher/studentSupportStore.js'), import('../../../../src/platform/supports/askTeacherStore.js'),
++  ]);
++  hooks.deregister();
++  return {
++    contact: contacts.recordParentContact, contactDone: contacts.recordParentContactResolution, supportEvent: support.recordStudentSupportEvent,
++    ask: questions.sendTeacherQuestion, answer: questions.answerTeacherQuestion,
++    close: () => { delete globalThis[HOLDER]; },
++  };
++};
+diff --git a/tests/browser/teacherWorkflow/demoWork/people.js b/tests/browser/teacherWorkflow/demoWork/people.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..cc836d18262f7553302fec7dfb11a88b215ab0f6
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/demoWork/people.js
+@@ -0,0 +1,130 @@
++/*
++ * FAMILIES, ATTENDANCE, QUESTIONS AND POINTS (docs/plans/2026-12-22-demo-sample-work-design.md, slice 5). Plans only: the
++ * product's own code writes every record (pageRecords.mjs), and the server awards the points (functions/rewardsFunctions.js).
++ *
++ * Every word a teacher or a student writes here is made up. No condition, no family member's name and no way to reach one
++ * is in any of them.
++ */
++import { buildLiveAttendanceEvent } from '../../../../src/platform/teacher/liveAttendance.js';
++import { STARTER_CLASS_REWARDS } from '../../../../functions/shared/classRewardCatalog.mjs';
++import { DEMO_ALGEBRA1_CLASS, DEMO_ALGEBRA2_CLASS, DEMO_ASSIGNMENTS } from '../demoSchool.js';
++import { FREE, HONORS_CLASS, fraction } from './plan.js';
++
++const MINUTE = 60_000;
++/** When each class's roll is taken: ten minutes in, on an ordinary day. */
++const ROLL = Object.freeze({ [DEMO_ALGEBRA1_CLASS]: 7 * 60 + 40, [DEMO_ALGEBRA2_CLASS]: 10 * 60 + 25, [HONORS_CLASS]: 13 * 60 + 8 });
++const DAYS_OF_ROLL = 5;
++const dateKey = (ms) => new Date(ms).toLocaleDateString('en-CA');
++
++/** Today's, for the class in the room: `late` are the places of the two who came after the bell (classroom.js TARDIES). */
++export const rollToday = ({ classId, studentsOf, late, now }) => studentsOf(classId).map((student, place) => ({
++  when: now - 35 * MINUTE + place * 1000,
++  roll: ({ now: at }) => buildLiveAttendanceEvent({ student, mark: late.includes(place) ? 'late' : 'present', classId, nowValue: at, dateKey: dateKey(at) }),
++}));
++
++/** The five school days before today, each class's roll. A student with work kept from a day was there that day. */
++export const attendanceSteps = ({ classIds, studentsOf, today, classMet, workedOn }) => {
++  const days = [];
++  for (let back = 1; days.length < DAYS_OF_ROLL && back < 40; back += 1) {
++    const day = new Date(today); day.setDate(day.getDate() - back);
++    if (classMet(day.getTime())) days.push(day.getTime());
++  }
++  return days.flatMap((day) => classIds.flatMap((classId) => studentsOf(classId).map((student, place) => ({
++    when: day + ROLL[classId] * MINUTE + place * 1000,
++    roll: ({ now }) => {
++      const chance = fraction(student.id, dateKey(day), 'roll');
++      const mark = chance < 0.09 && !workedOn(student.id, dateKey(day)) ? 'absent' : chance > 0.96 ? 'late' : 'present';
++      return buildLiveAttendanceEvent({ student, mark, classId, nowValue: now, dateKey: dateKey(day) });
++    },
++  }))));
++};
++
++const marksOf = (student) => Object.entries(student.gradesByAssignment || {}).map(([assignmentId, tracker]) => ({ assignmentId, marks: Object.values(tracker) }));
++const share = (student) => { const marks = marksOf(student).flatMap((lesson) => lesson.marks); return marks.length < 10 ? null : marks.filter(({ status }) => status === 'correct').length / marks.length; };
++/*
++ * Who a contact is about: found in the class's own work at that moment, so that what is written of them is so.
++ * `closed` is the lessons whose time has passed, with how many questions each has.
++ */
++const WHO = Object.freeze({
++  unfinished: ({ students, closed }) => students.find((student) => marksOf(student).some(({ assignmentId, marks }) => marks.length && marks.length < (closed.get(assignmentId) || 0))),
++  lowest: ({ students }) => students.filter((student) => share(student) !== null).sort((left, right) => share(left) - share(right))[0],
++  highest: ({ students }) => students.filter((student) => share(student) !== null).sort((left, right) => share(right) - share(left))[0],
++});
++
++/** Contacts with families. `ago` and `followUp` are days before and after today; `done` is when the follow-up was closed. */
++const CONTACTS = Object.freeze([
++  { classId: DEMO_ALGEBRA2_CLASS, who: 'unfinished', ago: 16, at: 15 * 60 + 40, method: 'phone', category: 'missingWork', notes: 'Talked through the lesson that is not finished.', outcome: 'The family will set aside time this week.', followUp: -9, done: 8 },
++  { classId: DEMO_ALGEBRA2_CLASS, who: 'lowest', ago: 7, at: 15 * 60 + 50, method: 'email', category: 'academics', notes: 'Shared how the last lessons went and when tutorials are.', outcome: 'The family wrote back and asked for a check-in this week.', followUp: 1 },
++  { classId: DEMO_ALGEBRA2_CLASS, who: 'highest', ago: 2, at: 16 * 60 + 5, method: 'phone', category: 'positiveContact', notes: '', outcome: 'Shared the good news about the last lessons.' },
++  { classId: DEMO_ALGEBRA1_CLASS, who: 'unfinished', ago: 9, at: 12 * 60 + 25, method: 'voicemail', category: 'missingWork', notes: '', outcome: 'Left a message asking for a call back.', followUp: -2 },
++  { classId: DEMO_ALGEBRA1_CLASS, who: 'highest', ago: 1, at: 15 * 60 + 35, method: 'text', category: 'positiveContact', notes: '', outcome: 'Shared the good news about the last lessons.' },
++]);
++/*
++ * Questions students sent from a question they missed, two minutes after they missed it. `index` is its place in the
++ * lesson. The first was answered the next morning; the other two are waiting.
++ */
++const QUESTIONS = Object.freeze([
++  { classId: DEMO_ALGEBRA2_CLASS, lesson: 'factoring', index: 13, prompt: /24x - 120/, text: 'I took out the 6. Do I have to keep going with what is left?', answer: 'Yes. Taking out the 6 is the first step. Now look at what is left inside the parentheses and try grouping.' },
++  { classId: DEMO_ALGEBRA2_CLASS, lesson: DEMO_ASSIGNMENTS.threeBy3, index: 3, prompt: /elimination/, text: 'I got rid of x in one pair and z in the other pair. Does it have to be the same letter?' },
++  { classId: DEMO_ALGEBRA1_CLASS, lesson: DEMO_ASSIGNMENTS.balance, index: 1, prompt: /4x \+ 7/, text: 'After I take 7 from both sides, do I divide by 4 or take away 4?' },
++]);
++/** Points the teacher gave in class. */
++const POINTS = Object.freeze([
++  { classId: DEMO_ALGEBRA2_CLASS, place: 9, ago: 13, amount: 10, reasonCode: 'demonstration' },
++  { classId: DEMO_ALGEBRA2_CLASS, place: 0, ago: 12, amount: 10, reasonCode: 'helpedClass' },
++  { classId: DEMO_ALGEBRA2_CLASS, place: 9, ago: 9, amount: 10, reasonCode: 'helpedClass' },
++  { classId: DEMO_ALGEBRA2_CLASS, place: 0, ago: 6, amount: 10, reasonCode: 'explanation' },
++  { classId: DEMO_ALGEBRA2_CLASS, place: 5, ago: 2, amount: 3, reasonCode: 'participation' },
++  { classId: DEMO_ALGEBRA2_CLASS, place: 0, ago: 2, amount: 5, reasonCode: 'explanation' },
++  { classId: DEMO_ALGEBRA2_CLASS, place: 4, ago: 1, amount: 4, reasonCode: 'perseverance' },
++  { classId: DEMO_ALGEBRA2_CLASS, place: 18, ago: 1, amount: 3, reasonCode: 'helpedClass' },
++  { classId: DEMO_ALGEBRA1_CLASS, place: 0, ago: 2, amount: 5, reasonCode: 'explanation' },
++  { classId: DEMO_ALGEBRA1_CLASS, place: 6, ago: 1, amount: 4, reasonCode: 'helpedClass' },
++  { classId: HONORS_CLASS, place: 1, ago: 1, amount: 5, reasonCode: 'demonstration' },
++]);
++/** What a class can buy with them, from the product's own suggestions, and who asked: one was handed it, one is waiting. */
++const REWARDS = Object.freeze(['starter-pen', 'starter-shoutout', 'starter-seat']);
++const REQUESTS = Object.freeze([{ place: 9, ago: 6, handedOut: 5 }, { place: 0, ago: 1 }]);
++
++/** What the teacher did, as steps in time. */
++export const peopleSteps = ({ studentsOf, today, now, classMet, closedAt }) => {
++  const classDay = (ago) => { const day = new Date(today); day.setDate(day.getDate() - ago); while (!classMet(day.getTime())) day.setDate(day.getDate() - 1); return day.getTime(); };
++  const after = (days) => { const day = new Date(today); day.setDate(day.getDate() + days); return dateKey(day.getTime()); };
++  return [
++    ...CONTACTS.flatMap(({ who, classId, ago, at, followUp, done, ...words }, index) => [
++      { when: classDay(ago) + at * MINUTE, contact: { index, entry: (when) => {
++        const student = WHO[who]({ students: studentsOf(classId).filter(({ id }) => !FREE.includes(id)), closed: closedAt(when) });
++        if (!student) throw new Error(`Demo people: nobody in ${classId} is "${who}"`);
++        return { ...words, studentId: student.id, studentName: `${student.firstName} ${student.lastName}`, classId, classPeriod: student.classPeriod, occurredAt: new Date(when).toISOString(), followUpDate: followUp === undefined ? '' : after(followUp) };
++      } } },
++      ...(done ? [{ // A break can bring two days together: never before the contact itself.
++        when: Math.max(classDay(done) + 15 * 60 * MINUTE, classDay(ago) + (at + 120) * MINUTE), contactDone: { index } }] : []),
++    ]),
++    ...POINTS.map(({ ago, place, classId, ...award }, index) => ({
++      when: classDay(ago) + (ROLL[classId] + 25) * MINUTE + index * 1000,
++      does: { file: 'rewardsFunctions.js', name: 'awardClassPoints', data: { ...award, classId, studentId: studentsOf(classId)[place].id, requestId: `demo-points-${index + 1}`, announce: false } },
++    })),
++    ...[DEMO_ALGEBRA2_CLASS, DEMO_ALGEBRA1_CLASS].map((classId) => ({
++      when: classDay(14) + 15 * 60 * MINUTE,
++      does: { file: 'rewardsFunctions.js', name: 'saveClassRewardCatalog', data: { classId, baseRevision: null, items: REWARDS.map((id) => ({ ...STARTER_CLASS_REWARDS.find(({ itemId }) => itemId === id), active: true })) } },
++    })),
++    // Late in the afternoon, on a class day after the points that pay for it.
++    ...REQUESTS.flatMap(({ place, ago, handedOut }, index) => {
++      const student = studentsOf(DEMO_ALGEBRA2_CLASS)[place];
++      const asked = classDay(ago) + 15 * 60 * MINUTE;
++      return [{ when: asked, reward: { index, studentId: student.id, itemId: REWARDS[0] } },
++        ...(handedOut ? [{ when: Math.max(classDay(handedOut) + (ROLL[DEMO_ALGEBRA2_CLASS] + 5) * MINUTE, asked + 30 * MINUTE), handedOut: { index } }] : [])];
++    }),
++  ].filter(({ when }) => when < now);
++};
++
++/** The questions, once the work is in: each from the first student who missed it and is not one a visitor plays. */
++export const questionsAsked = ({ studentsOf, lessonOf }) => QUESTIONS.map(({ classId, lesson, index, prompt, text, answer }) => {
++  const { id, title, entries } = lessonOf(lesson);
++  if (!prompt.test(entries[index].question.prompt)) throw new Error(`Demo people: question ${index} of ${title} is not the one asked about`);
++  const student = studentsOf(classId).find((one) => !FREE.includes(one.id) && ['expired', 'attempted'].includes(one.gradesByAssignment?.[id]?.[index]?.status));
++  if (!student) throw new Error(`Demo people: nobody missed question ${index} of ${title}`);
++  const { role } = entries[index];
++  const number = entries.slice(0, index + 1).filter((entry) => entry.role === role).length;
++  return { student, classId, assignmentId: id, assignmentTitle: title, questionIndex: index, questionLabel: `${{ warmup: 'Warm-Up', classwork: 'Classwork', practice: 'Practice', dol: 'DOL' }[role]} · Question ${number}`, text, answer };
++});
+diff --git a/tests/browser/teacherWorkflow/demoWork/plugin.mjs b/tests/browser/teacherWorkflow/demoWork/plugin.mjs
+index fd73e2c71d43bb086d7838c96eb730dac7c62a36..bc0618ee199340687fc9a7d4cb10645d47e34873 100644
+--- a/tests/browser/teacherWorkflow/demoWork/plugin.mjs
++++ b/tests/browser/teacherWorkflow/demoWork/plugin.mjs
+@@ -36,6 +36,7 @@ export const clockScript = (now) => `(${startPageClock})(${JSON.stringify({ star
+ 
+ const GOALS = 'mathmaster-preview:goals';
+ const TESTS = 'mathmaster-preview:tests';
++const REWARDS = 'mathmaster-preview:rewards';
+ const EXAM_QUESTIONS = 'mathmaster-preview:exam-questions';
+ const EXAMS = ['digitalSAT', 'act', 'tsia2', 'asvab'];
+ const SERVER = fileURLToPath(new URL('../previewServer/', import.meta.url));
+@@ -58,9 +59,10 @@ const bundle = async (name) => {
+ };
+ export const bundleGoals = () => bundle('goals');
+ export const bundleTests = () => bundle('tests');
++export const bundleRewards = () => bundle('rewards');
+ export const examQuestions = () => `export default ${JSON.stringify(Object.fromEntries(EXAMS.map((exam) => `${exam}_pathQuestionBank_seed.json`)
+   .map((file) => [file, fs.readFileSync(new URL(`../../../../functions/seeds/pathQuestionBank/${file}`, import.meta.url), 'utf8')])))};`;
+-const MADE = { [GOALS]: bundleGoals, [TESTS]: bundleTests, [EXAM_QUESTIONS]: examQuestions };
++const MADE = { [GOALS]: bundleGoals, [TESTS]: bundleTests, [REWARDS]: bundleRewards, [EXAM_QUESTIONS]: examQuestions };
+ 
+ export const demoSchoolMadeAtStart = () => {
+   let on = false;
+diff --git a/tests/browser/teacherWorkflow/previewFunctions.js b/tests/browser/teacherWorkflow/previewFunctions.js
+index dc10ddadb33238589da37e408d673901d2d4f327..f350381802d7ce95f2854afdd167eef147940722 100644
+--- a/tests/browser/teacherWorkflow/previewFunctions.js
++++ b/tests/browser/teacherWorkflow/previewFunctions.js
+@@ -13,6 +13,8 @@
+  * Practice tests are the server's own file (previewServer/tests.js), for the teacher who sets and watches them and the
+  * student who takes them.
+  *
++ * Class Points and class rewards are the server's own file (previewServer/rewards.js).
++ *
+  * Live Challenge's callables are the server's own file too (previewServer/liveChallenge.js). One tab calls at a time, so
+  * a teacher and two students in three tabs play one game.
+  */
+@@ -102,6 +104,14 @@ const testsAsMe = async (name, data) => {
+   try { return await callTests(name, { auth: me(), data, school }); } finally { await harnessStore.settleTabs(); }
+ };
+ 
++// The teacher's points and rewards buttons, and a student's request; the pages' own reads stay with the harness.
++const REWARD_CALLABLES = new Set(['awardClassPoints', 'reverseClassPointAward', 'saveClassRewardCatalog', 'redeemClassReward', 'resolveClassRewardRequest', 'awardRewardGrant', 'revokeRewardGrant']);
++const rewardsAsMe = async (name, data) => {
++  const { callRewards } = await import('mathmaster-preview:rewards');
++  await harnessStore.settleTabs();
++  try { return await callRewards(name, { auth: me(), data, school }); } finally { await harnessStore.settleTabs(); }
++};
++
+ export const httpsCallable = (functions, name) => {
+   if (Object.hasOwn(REVIEW_CALLABLES, name)) return async (data) => ({ data: await REVIEW_CALLABLES[name](data || {}) });
+   if (LIVE_CHALLENGE_CALLABLES.test(name)) {
+@@ -109,6 +119,7 @@ export const httpsCallable = (functions, name) => {
+   }
+   if (window.__demoSchool && name === 'getTeacherWeeklyPathCompletions') return async (data) => ({ data: classPathWeek({ school, ...data }) });
+   if (window.__demoSchool && TEST_CALLABLES.has(name)) return async (data) => ({ data: await navigator.locks.request('demo-school-tests', () => testsAsMe(name, data || {})) });
++  if (window.__demoSchool && REWARD_CALLABLES.has(name)) return async (data) => ({ data: await navigator.locks.request('demo-school-rewards', () => rewardsAsMe(name, data || {})) });
+   // Only the preview's own school holds the work the goals are read from.
+   if (window.__demoSchool && GOAL_CALLABLES.has(name)) {
+     return async (data) => {
+diff --git a/tests/browser/teacherWorkflow/previewServer/node.js b/tests/browser/teacherWorkflow/previewServer/node.js
+index 9599cc5a23cd4e23380f01e767ae61a54a666b38..a915f8d6feaf162c3aae6d504005f965dd785066 100644
+--- a/tests/browser/teacherWorkflow/previewServer/node.js
++++ b/tests/browser/teacherWorkflow/previewServer/node.js
+@@ -70,12 +70,15 @@ export class AsyncLocalStorage {
+   }
+ }
+ 
+-/** util's, for what the server compares: plain records. */
++/** util's, for what the server compares: records, lists, times and plain values (tests/platform/demoSchoolStandIns.test.mjs). */
+ export const isDeepStrictEqual = (left, right) => {
+   if (Object.is(left, right)) return true;
+-  if (!left || !right || typeof left !== 'object' || typeof right !== 'object' || Array.isArray(left) !== Array.isArray(right)) return false;
++  if (!left || !right || typeof left !== 'object' || typeof right !== 'object' || Object.getPrototypeOf(left) !== Object.getPrototypeOf(right)) return false;
++  if (left instanceof Date && left.getTime() !== right.getTime()) return false;
++  if (left instanceof Map || left instanceof Set) throw new Error('The preview compares no Map or Set.');
+   const keys = Object.keys(left);
+-  return keys.length === Object.keys(right).length && keys.every((key) => Object.hasOwn(right, key) && isDeepStrictEqual(left[key], right[key]));
++  return keys.length === Object.keys(right).length && (!Array.isArray(left) || left.length === right.length)
++    && keys.every((key) => Object.hasOwn(right, key) && isDeepStrictEqual(left[key], right[key]));
+ };
+ const absent = (name) => () => { throw new Error(`The preview has no ${name}.`); };
+ export const createCipheriv = absent('createCipheriv');
+diff --git a/tests/browser/teacherWorkflow/previewServer/rewards.js b/tests/browser/teacherWorkflow/previewServer/rewards.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..cd2a7189795e93598e456be99f2710820fe5a5d0
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/previewServer/rewards.js
+@@ -0,0 +1,15 @@
++/*
++ * FOR THE PREVIEW ONLY: Class Points and class rewards in the made-up school. The server's own file
++ * (functions/rewardsFunctions.js), unchanged, as one bundle a page can load (demoWork/plugin.mjs makes it), over the school
++ * kept in this browser: points a visitor gives as the teacher are on the student's page, and a reward handed out is gone
++ * from the list.
++ */
++import served from '../../../../functions/rewardsFunctions.js';
++import { HttpsError, openDatabase, pack, useDatabase } from './firebase.js';
++
++/** One call, as the signed-in person `auth`, over `school`. */
++export const callRewards = async (name, { auth, data = {}, school }) => {
++  if (!Object.hasOwn(served, name)) throw new HttpsError('not-found', `The preview has no ${name}.`);
++  useDatabase(openDatabase({ school, bank: new Map() }));
++  return pack(await served[name]({ auth, data, rawRequest: { headers: {} } }) ?? null);
++};
+diff --git a/tests/platform/demoSchoolPeople.test.mjs b/tests/platform/demoSchoolPeople.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a3a7aa8dc46999bd0395afb7af8860f442285f53
+--- /dev/null
++++ b/tests/platform/demoSchoolPeople.test.mjs
+@@ -0,0 +1,134 @@
++// THE DEMO SCHOOL'S FAMILIES, ATTENDANCE, QUESTIONS AND POINTS (tests/browser/teacherWorkflow/demoWork/people.js) ARE
++// WRITTEN BY THE PRODUCT'S OWN CODE, AND WHAT IS SAID OF A STUDENT IS TRUE OF THEIR WORK.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import { pathToFileURL } from 'node:url';
++
++process.env.TZ = 'America/Chicago';
++const at = (name) => new URL(`../browser/teacherWorkflow/${name}`, import.meta.url).href;
++const { makePreviewSchool } = await import(at('demoWork/school.mjs'));
++const { FREE } = await import(at('demoWork/plan.js'));
++const { closed } = await import(at('schoolClock.mjs'));
++const NOW = Date.parse('2026-12-16T17:00:00Z');
++const TODAY = '2026-12-16';
++const { school } = await makePreviewSchool({ now: NOW });
++const inCollection = (name) => Object.entries(school).filter(([key]) => key.startsWith(`${name}/`)).map(([key, data]) => ({ id: key.split('/')[1], ...data }));
++const students = Object.entries(school).filter(([key]) => /^grades\/[^/]+$/.test(key)).map(([key, data]) => ({ id: key.split('/')[1], ...data }));
++const byId = new Map(students.map((student) => [student.id, student]));
++const dayOf = (ms) => new Date(ms).toLocaleDateString('en-CA');
++const worked = (id) => new Set(Object.entries(school).filter(([key]) => key.startsWith(`grades/${id}/evidenceEvents/`)).map(([, event]) => dayOf(Number(event.occurredAt))));
++// A closed follow-up is a second record that names the contact (src/platform/teacher/parentContactStore.js).
++const logs = inCollection('parentContactLogs');
++const contacts = logs.filter(({ recordType }) => recordType === 'contact').map((contact) => ({ ...contact, followUpCompleted: logs.some(({ recordType, parentContactId }) => recordType === 'followUpResolution' && parentContactId === contact.id) }));
++
++test('made just after a break, nothing happens before what it follows', async () => {
++  const later = Date.parse('2027-01-13T17:00:00Z');
++  const { school: january } = await makePreviewSchool({ now: later });
++  const made = Object.entries(january).filter(([key]) => key.startsWith('parentContactLogs/')).map(([key, data]) => ({ id: key.split('/')[1], ...data }));
++  const closing = made.find(({ recordType }) => recordType === 'followUpResolution');
++  assert.ok(closing.occurredAt > made.find(({ id }) => id === closing.parentContactId).occurredAt);
++  made.forEach(({ occurredAt }) => assert.ok(Date.parse(occurredAt) < later));
++});
++
++test('families were contacted for good news and for work not finished, with one follow-up closed, one late and one to come', () => {
++  assert.equal(contacts.length, 5);
++  assert.equal(contacts.filter(({ category }) => category === 'positiveContact').length, 2);
++  const due = contacts.filter(({ followUpDate }) => followUpDate);
++  assert.deepEqual(due.map(({ followUpCompleted, followUpDate }) => (followUpCompleted ? 'closed' : followUpDate < TODAY ? 'late' : 'to come')).sort(), ['closed', 'late', 'to come']);
++  due.forEach(({ occurredAt, followUpDate }) => assert.ok(followUpDate > dayOf(Date.parse(occurredAt))));
++  contacts.forEach(({ occurredAt, createdAt }) => { assert.ok(Date.parse(occurredAt) < NOW); assert.equal(createdAt, occurredAt); });
++});
++
++test('what a contact says is so: unfinished work is unfinished, good news is good, and none is a student a visitor plays', () => {
++  const share = ({ gradesByAssignment }) => { const marks = Object.values(gradesByAssignment).flatMap((tracker) => Object.values(tracker)); return marks.filter(({ status }) => status === 'correct').length / marks.length; };
++  contacts.forEach(({ category, studentId, classId, occurredAt }) => {
++    const student = byId.get(studentId);
++    assert.ok(!FREE.includes(studentId) && student.classId === classId);
++    const classmates = students.filter((other) => other.classId === classId && Object.keys(other.gradesByAssignment || {}).length).map(share).sort((left, right) => left - right);
++    if (category === 'positiveContact') assert.ok(share(student) >= classmates[Math.floor(classmates.length * 0.75)], `${studentId} is among the best of the class`);
++    if (category === 'academics') assert.ok(share(student) <= classmates[Math.floor(classmates.length * 0.25)], `${studentId} is among the lowest`);
++    if (category !== 'missingWork') return;
++    assert.ok(Object.entries(student.gradesByAssignment).some(([id, tracker]) => {
++      const lesson = school[`assignments/${id}`];
++      return Date.parse(lesson.lateDueAt) < Date.parse(occurredAt) && Object.keys(tracker).length < lesson.sections.flatMap(({ questions }) => questions).length;
++    }), `${studentId} has a lesson that closed unfinished`);
++  });
++});
++
++test('every student has one mark on each of the last five school days, and nobody marked absent did work that day', () => {
++  const roll = inCollection('studentSupportEvents').filter(({ kind, dateKey }) => kind === 'liveAttendance' && dateKey < TODAY);
++  const days = [...new Set(roll.map(({ dateKey }) => dateKey))].sort();
++  assert.ok(closed('2026-12-11'), 'the Friday had no school');
++  assert.deepEqual(days, ['2026-12-08', '2026-12-09', '2026-12-10', '2026-12-14', '2026-12-15']);
++  const onRoll = students.filter(({ classId }) => ['c-alg1-p1', 'c-alg2-p3', 'c-alg1-p5'].includes(classId));
++  assert.deepEqual(roll.map(({ studentId, dateKey }) => `${studentId} ${dateKey}`).sort(), onRoll.flatMap(({ id }) => days.map((day) => `${id} ${day}`)).sort());
++  const marks = (mark) => roll.filter(({ evidence }) => evidence.attendanceMark === mark);
++  assert.ok(marks('absent').length >= 3 && marks('late').length >= 3 && marks('present').length > roll.length * 0.8);
++  const givenPoints = new Set(inCollection('classPointTransactions').filter(({ amount }) => amount > 0).map(({ studentId, createdAt }) => `${studentId} ${dayOf(Date.parse(createdAt))}`));
++  assert.ok(![...givenPoints].some((entry) => entry.includes('Invalid')));
++  marks('absent').forEach(({ studentId, dateKey }) => assert.ok(!worked(studentId).has(dateKey) && !givenPoints.has(`${studentId} ${dateKey}`), `${studentId} was there on ${dateKey}`));
++});
++
++test('today the class in the room has its roll taken, late for the two who have a tardy, and the others wait for theirs', () => {
++  const roll = inCollection('studentSupportEvents').filter(({ kind, dateKey }) => kind === 'liveAttendance' && dateKey === TODAY);
++  assert.deepEqual(roll.map(({ studentId }) => studentId).sort(), students.filter(({ classId }) => classId === 'c-alg2-p3').map(({ id }) => id).sort());
++  const tardies = Object.entries(school).filter(([, record]) => record?.type === 'tardy' && record.studentId).map(([, { studentId }]) => studentId);
++  assert.equal(new Set(tardies).size, 2);
++  assert.deepEqual(roll.filter(({ evidence }) => evidence.attendanceMark === 'late').map(({ studentId }) => studentId).sort(), [...new Set(tardies)].sort());
++});
++
++test('two questions wait for the teacher and one was answered, each from a student who missed that question', () => {
++  const questions = inCollection('askTeacherQuestions');
++  assert.deepEqual(questions.map(({ status }) => status).sort(), ['answered', 'open', 'open']);
++  questions.forEach(({ studentId, assignmentId, questionIndex, createdAt, status, answer }) => {
++    const mark = byId.get(studentId).gradesByAssignment[assignmentId][questionIndex];
++    assert.ok(['expired', 'attempted'].includes(mark.status) && !FREE.includes(studentId));
++    // eslint-disable-next-line no-underscore-dangle
++    assert.ok(createdAt.__ts > Date.parse(mark.lastAttemptAt) - 1 && createdAt.__ts < NOW);
++    assert.equal(Boolean(answer), status === 'answered');
++  });
++});
++
++test('the points a student has are the points the server recorded, less what a reward cost', () => {
++  const ledger = inCollection('classPointTransactions');
++  assert.equal(ledger.filter(({ amount }) => amount > 0).length, 11);
++  inCollection('classPointAccounts').forEach(({ studentId, classId, balance }) => {
++    assert.equal(balance, ledger.filter((one) => one.studentId === studentId && one.classId === classId).reduce((sum, { amount }) => sum + amount, 0), studentId);
++    assert.ok(balance >= 0 && !FREE.includes(studentId));
++  });
++});
++
++test('one reward was handed out and one request waits, each paid for with points earned before it', () => {
++  const requests = inCollection('classRewardRequests');
++  assert.deepEqual(requests.map(({ status }) => status).sort(), ['fulfilled', 'pending']);
++  requests.forEach(({ studentId, cost, requestedAt, resolvedAt }) => {
++    const earned = inCollection('classPointTransactions').filter((one) => one.studentId === studentId && one.amount > 0 && one.createdAt < requestedAt).reduce((sum, { amount }) => sum + amount, 0);
++    assert.ok(earned >= cost, `${studentId} had ${earned}`);
++    if (resolvedAt) assert.ok(resolvedAt > requestedAt);
++  });
++});
++
++test('a visitor can give points and hand out the reward: the bundle a page loads is run here', async () => {
++  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'demo-rewards-'));
++  const file = path.join(folder, 'rewards.mjs');
++  fs.writeFileSync(file, await (await import(at('demoWork/plugin.mjs'))).bundleRewards());
++  const { callRewards } = await import(pathToFileURL(file).href);
++  fs.rmSync(folder, { recursive: true });
++  const mine = structuredClone(school);
++  const kept = { get: (key) => mine[key], paths: (prefix) => Object.keys(mine).filter((key) => key.startsWith(prefix)), save: (docs) => Object.entries(docs).forEach(([key, data]) => { if (data === null) delete mine[key]; else mine[key] = data; }) };
++  const auth = { uid: 'demo-teacher', token: { role: 'teacher', email: school['classes/c-alg2-p3'].teacherOfRecord, email_verified: true } };
++  globalThis.window = { crypto: globalThis.crypto };
++  const waiting = inCollection('classRewardRequests').find(({ status }) => status === 'pending');
++  await callRewards('resolveClassRewardRequest', { auth, data: { requestDocId: waiting.id, resolution: 'fulfilled' }, school: kept });
++  assert.equal(mine[`classRewardRequests/${waiting.id}`].status, 'fulfilled');
++  await callRewards('awardClassPoints', { auth, data: { studentId: FREE[2], classId: 'c-alg2-p3', amount: 5, reasonCode: 'participation', requestId: 'visitor-1' }, school: kept });
++  assert.equal(Object.entries(mine).find(([key]) => key.startsWith('classPointAccounts/') && key.includes(FREE[2]))[1].balance, 5);
++});
++
++test('no record names a condition, a family member or a way to reach one', () => {
++  const words = [...inCollection('parentContactLogs').flatMap(({ notes, outcome }) => [notes, outcome]), ...inCollection('askTeacherQuestions').flatMap(({ text, answer }) => [text, answer])].filter(Boolean).join('\n');
++  assert.doesNotMatch(words, /\b(IEP|504|ARD|SPED|special education|disab\w*|diagnos\w*|mother|father|mom|dad|grandm\w*|grandp\w*|aunt|uncle)\b|@|\d{3}/i);
++});
+diff --git a/tests/platform/demoSchoolStandIns.test.mjs b/tests/platform/demoSchoolStandIns.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..87afca2d334cdd9f07406cd639ead550620bc57d
+--- /dev/null
++++ b/tests/platform/demoSchoolStandIns.test.mjs
+@@ -0,0 +1,26 @@
++// THE PREVIEW'S STAND-IN FOR NODE'S isDeepStrictEqual ANSWERS AS NODE'S OWN DOES (tests/browser/teacherWorkflow/
++// previewServer/node.js). functions/testCycleFunctions.js asks it whether a Test's state is unchanged: a wrong "equal"
++// would keep a new state from the student's card. Asked for by the audit, 23 December 2026.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { isDeepStrictEqual as nodes } from 'node:util';
++import { Timestamp } from '../browser/teacherWorkflow/previewServer/firebase.js';
++import { isDeepStrictEqual as stand } from '../browser/teacherWorkflow/previewServer/node.js';
++
++const day = new Date('2026-12-16T17:00:00Z');
++const VALUES = [
++  undefined, null, true, false, 0, -0, 1, Number.NaN, '', '1', 'a', [], [1], [1, 2], [2, 1], [undefined], Array(1), [[1]], {}, { a: 1 }, { a: '1' }, { a: undefined }, { b: 1 }, { a: 1, b: 2 }, { b: 2, a: 1 }, { 0: 1 },
++  { a: { b: [1, { c: null }] } }, { a: { b: [1, { c: undefined }] } }, day, new Date(day), new Date(0), new Date(Number.NaN), { at: day }, { at: new Date(day) }, { at: new Date(0) }, { at: {} },
++  Timestamp.fromMillis(5), Timestamp.fromMillis(6), { millis: 5 }, { state: 'testing', answered: 3 }, { state: 'submitted', answered: 3 }, Object.create(null),
++];
++
++test('for every pair of values the server can hold, the stand-in and Node agree', () => {
++  VALUES.forEach((left, row) => VALUES.forEach((right, column) => {
++    assert.equal(stand(left, right), nodes(left, right), `values ${row} and ${column}`);
++  }));
++  VALUES.forEach((value) => assert.equal(stand(value, structuredClone(value instanceof Timestamp ? 0 : value)), nodes(value, structuredClone(value instanceof Timestamp ? 0 : value))));
++});
++
++test('what it cannot compare it refuses, and does not call equal', () => {
++  assert.throws(() => stand(new Map([[1, 2]]), new Map([[1, 3]])), /no Map or Set/);
++});

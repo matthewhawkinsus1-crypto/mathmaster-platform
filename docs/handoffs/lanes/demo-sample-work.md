@@ -2,6 +2,30 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 23 December 2026, 17:55 UTC: `DEMO-PEOPLE`, the twenty-first. NOT YET DELIVERED: its full suite is running
+
+sha256 `c55b0fd872de62e8a2fb4d5d76b2d10bf429eb95c083613d4be81da4e601a012`, last, after `DEMO-ONE-AT-A-TIME`. Tree on the preview's `228a31147a2d`: `d99417d34f6ecaf552f5bad38eadbb045434026e`. Ten files, all under `tests/`. No product or server file changes; nothing in the first load. **With it, no teacher screen in `demoEveryScreen.mjs` waits for made-up work.** The six still listed wait for the product (decision 69 (B)).
+
+**What a visitor sees**
+- **Families:** five contacts, two of them good news; follow-ups one closed, one late, one due tomorrow.
+- **Attendance:** the last five school days marked for every class, and today's roll for the class in the room, late for the two with a tardy. It said "Not marked".
+- **Questions to the teacher:** two waiting, one answered.
+- **Points & passes** ([picture](demo-sample-work/points.png)): eleven awards, three rewards a class can buy, one handed out, one request waiting. No Late Pass is used, and the screen says so.
+
+**How.** Points and rewards are the server's own functions, in the school and in the page: `awardClassPoints`, `saveClassRewardCatalog`, `redeemClassReward`, `resolveClassRewardRequest` (`functions/rewardsFunctions.js`, unchanged; also `reverseClassPointAward`, `awardRewardGrant`, `revokeRewardGrant` in the page). Contacts, attendance and questions are not server functions: the page's own files write them (`parentContactStore.js`, `studentSupportStore.js`, `askTeacherStore.js`), run here as they are. The words of the contacts and questions are mine and made up; who they are about is picked from the student's real work.
+
+**Edited checks, named:** `demoEveryScreen.mjs`. Four screens leave the waiting list. To review: old "Questions from students (n" or "Integrity reviews (n"; new, exactly two questions and one family follow-up. Points & passes: old, any points or passes used; new, a request waiting and a rewards list. Both stricter.
+
+**Also in it, the audit's owed follow-up:** `isDeepStrictEqual` compares dates and kinds, held against Node's own on every pair of 42 values (`demoSchoolStandIns.test.mjs`).
+
+| Ran | Result |
+| --- | --- |
+| `demoSchoolPeople.test.mjs`, `demoSchoolStandIns.test.mjs` | 10 of 10, 2 of 2 |
+| The first nine tests, broken nine ways; the stand-in, three ways | red each time. The tenth, today's roll, was added after and has not been broken |
+| `demoEveryScreen.mjs` and the preview's driver, on `d99417d34f6e`, CI's font | exit 0, both |
+| On screen, by hand: a request marked fulfilled, a point given, yesterday's attendance | all work |
+| Full platform suite, `tests/tools`, plain checks | running now |
+
 ## 23 December 2026, 17:35 UTC: THE TWENTY PASS THE FULL SUITE (numbers in the 16:50 section). `main` is `6cfea1a5890e`
 
 No patch here touches the six files of `main`'s newest merge (`authoringFunctions.js`, its records and three tests). They are not on the preview yet, and I ran nothing on them. The preview is still at `228a31147a2d`, where the twenty end at `b05fa009b742`.
