@@ -18,7 +18,9 @@
 
 **The audits' own runs in GitHub's fonts:** batches five to twelve, 41 checks, all exit 0 (audit eight); batch seventeen, 4 checks, all exit 0 (audit eleven).
 
-**On that same tree:** the tool tests (`tests/tools`), 2,031 run, 2,031 pass; the 16 plain checks of `full-platform-suite.yml`, all exit 0; both builds, the first-load check and lint, exit 0. The emulator suites were not run. The platform tests are running there too.
+**This lane's run in GitHub's fonts:** the 62 browser checks of batches five to seventeen and three of main's own all exit 0. The accessibility sweep exits 0. The other four walks are still to come.
+
+**On that same tree:** the tool tests (`tests/tools`), 2,031 run, 2,031 pass; the 16 plain checks of `full-platform-suite.yml`, all exit 0; both builds, the first-load check and lint, exit 0. The emulator suites were not run. The platform tests: 22,532 run, 22,530 pass, 0 fail, 2 skipped.
 
 In Inter, for the record. Shared walks on batches five to sixteen: accessibility sweep, accessibility certification and large text for teachers exit 0. With batch seventeen, on the newer tree: large text for students and forced colours exit 0.
 
