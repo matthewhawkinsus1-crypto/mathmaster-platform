@@ -1,6 +1,6 @@
 # Small polish fixes waiting for your yes
 
-23 December 2026, 04:10 UTC. **50 rows of the [polish list](../handoffs/lanes/polish-walk.md), in nine groups.** Each fix is built, and a second lane has checked it and written "take". None is on `main`. Your yes lets the integrator merge them; it does not deploy anything.
+23 December 2026, 05:10 UTC. **62 rows of the [polish list](../handoffs/lanes/polish-walk.md), in eleven groups.** Groups 10 and 11 are new since 04:10; groups 1 to 9 have not changed. Each fix is built, and a second lane has checked it and written "take". None is on `main`. Your yes lets the integrator merge them; it does not deploy anything.
 
 **To answer:** "Yes to polish group 1", or "Yes to polish group 1, but not row 38". Words in quotes are new words on the screen. Where no words are quoted, only the look changes.
 
@@ -15,6 +15,8 @@
 | 7 | Question screens students use | 6 | nothing |
 | 8 | Live Challenge, student grades, worksheets | 7 | row 1: 17 bytes for teachers, 13 for students |
 | 9 | Two lesson files | 2 | nothing |
+| 10 | New: Home, Weekly Path, the review, grade details, printing | 6 | not measured one by one (note 5) |
+| 11 | New: student questions, My Math Path, Live Challenge | 6 | row 336: nothing. The rest: note 5 |
 
 For size: a teacher's first page is about 800,000 bytes, a student's about 690,000. The student's page has only about 1,000 bytes left before our own size check fails, so the four sign-in fixes use a sixth of that.
 
@@ -119,16 +121,41 @@ Merging these changes nothing a class sees. **Your yes also covers bringing the 
 | 8 | Two lesson files name a real district, and one question names its team. | "a basketball team" and "the district's". No number or answer changes. | `33f5b29051bc`, audit eight |
 | 107 | In 3×3 Systems, the right choice is first in all four plane questions, and there are no hints or worked example. | The right choice moves around, with eight hints and two worked examples. The exit ticket's plane question is new: "Test the point (5, −3, 1) in all three equations. Rotate the model if it helps. Where is this point?" | `968f4b89dca5`, audit ten for the answers, audit eight for the words |
 
-## Left out: 1 row
+## Group 10 (new): Home, Weekly Path, the review, grade details, printing
 
-- **Row 336** (a wrong choice puts a red outline on every option). The audit's page now says of its fix, `2fb149127bda`: "WITHDRAWN by its lane; do not merge". The audit had found nothing wrong. The lane that was to hold the row has dropped its own version in favour of this one. So nobody is offering a fix today, and the integrator should say which lane does.
+| Row | Today | After | Check |
+|---|---|---|---|
+| 45 | The foot of Home explains how the program loads: "Home is using the lightweight live roster…". | "Needs your attention. No alerts right now. Students who are falling behind are not checked on Home: open Students to see them." The class page: "Class right now. This page shows who is here now. For grades, gaps and past work, open the full Gradebook." | `f6840348f723`, audit eight |
+| 196 | Weekly Path says "On Track" beside 0 done and 0%, for every student. | "Not started yet", "In progress" or "On Track", from the week's real sessions. If they cannot be read, a dash and one sentence saying so. No grade changes. | `c0412f64e661`, audit eight |
+| 16 | The review before assigning prints questions with their blanks unfilled: "Solve {{equation}}." | Each has an example with numbers: "For example: Solve 4x + 3 = −13." | `dbdd30f679a1`, audit eight. Goes in after pull request #925 |
+| 29 | The same list prints mathematics as code, "$54x^{4} - 16x$". | Drawn as mathematics. | The same fix as row 16 |
+| 10 (part) | A student's grade details open on "Academic integrity consequence", with "Apply 0%". | The student's work comes first, and that box after it. If a 0% was already given, it still shows beside the score at the top. The words "0% credit" are a separate patch. | `38f7f453e619`, audit eight |
+| 349 | Printing from the dark theme gives a title almost white on white paper. | Dark ink. | `2b35d3573a92`, audit eight |
 
-No row was left out for want of a written verdict.
+## Group 11 (new): student questions, My Math Path, Live Challenge
+
+| Row | Today | After | Check |
+|---|---|---|---|
+| 23 (part) | A right answer has a large tilted "CORRECT" drawn over it. | No stamp. "Correct" still shows beside the answer and below it. The two "Continue" buttons are a separate patch. | `59c3babfa76a`, audit eight |
+| 26 | My Math Path recommends a skill, then refuses to start it. | That card has no Start: "Practice for this skill is being prepared. Your teacher can see when it is ready." "Do this next" moves to a session that can start. **To know:** the week still counts that session. A second fix, not ready yet, keeps such skills out of new weeks. | `073c3d9efe22`, audit eight |
+| 58 | When a game ends, the line about its rewards is almost white on white. | Dark gray. | `13d29cf32939`, audit eight |
+| 86 | The sign chart says "-2 · expression = 0" and never shows the expression. | The inequality is shown, the points read "Zero at x = −2" and "Undefined at x = 1", and the directions are said once: "Tap an interval to select it, or move to it with Tab and press Enter." | `7b59f650e0d6`, audit eight |
+| 89 | In classwork, the regression calculator says "Assessment Mode" under a dark blue header. | A light header that says "Graphing Calculator" and "Statistics", with Submit on one line. A Test shows the same plain header. | `571af19472cd`, audit eight |
+| 336 | After a wrong choice, every option gets a red outline. | Only the chosen option is coloured, red or green. | `2fb149127bda`, audit eight (note 6) |
+
+## Left out
+
+Nothing was left out for want of a written verdict. Two groups of fixes are close and not here yet:
+
+- **Worksheet rows 193 and 386:** taken by audit two, but they go in after two other worksheet patches, one of them not yet read by an audit.
+- **Rows 3, 49, 159 and 162:** audited, with a change or a test run still owed.
 
 ## Notes
 
-1. **Cut again after the audit read it (rows 12, 340, 143, 321, 365).** I compared each with the cut the audit read. For rows 12, 340 and 321, every line of the program is the same. Row 365 differs only in a comment. Row 143 differs in one word, "Graded results", which the audit had asked for.
-2. **Do they still fit?** I tried each patch alone on `main` as it stood at 04:07 UTC on 23 December (`e9327740c`). All fit but two: row 144, which clashes only in two record files, and row 379, which goes in after row 169's first patch, as planned. I ran no tests; the full test runs are the lanes' and the integrator's.
+1. **Cut again after the audit read it (rows 12, 340, 143, 321, 365).** I compared each with the cut the audit read. For rows 12, 340 and 321, every line of the program is the same. Row 365 differs only in a comment. Row 143 differs in one word, "Graded results", which the audit had asked for. At 04:43 UTC audit three confirmed the new cuts of rows 143 and 321.
+2. **Do they still fit?** I tried each patch alone on `main` as it stood at 04:07 UTC on 23 December (`e9327740c`). All fit but two: row 144, which clashes only in two record files, and row 379, which goes in after row 169's first patch, as planned. I tried groups 10 and 11 at 05:10 UTC: all fit but row 16, which waits for pull request #925. I ran no tests; the full test runs are the lanes' and the integrator's.
 3. **Rows 1, 2, 25 and 141: one check is still open.** Audit eight took them on the condition that its own full test run on these fixes comes out clean, and I found no result written down. The lane says its own newest full run, with this batch in, is clean (22,159 passed, none failed). Your yes can come first; the merge should wait for that run.
 4. **Two patches that touch the same screen** can each need a small join in a record file. The lanes' pages say where.
-5. **Bytes** are the lanes' and audits' own measurements, after compression. Groups 2, 3, 5, 6 and 8 include small savings in places, which are not counted here.
+5. **Bytes** are the lanes' and audits' own measurements, after compression. Groups 2, 3, 5, 6 and 8 include small savings in places, which are not counted here. For groups 10 and 11 I found no count for each fix. The lane measured them only together with the same lane's fixes in groups 2, 3, 5, 6 and 8, plus pull request #925: 302 bytes for a student, 520 for a teacher, all in.
+6. **Row 336** was withdrawn for a few hours while another lane held the row, and audit eight's page still says so. Audit eight had written "take", the other lane has dropped its own version, and the first lane offers the same patch again, unchanged, with a clean full test run.
+7. **Groups 10 and 11:** audit eight did not run the full tests itself on group 10 or on rows 23, 26, 58, 86 and 89. The lane's own full run is clean (22,159 passed, none failed).
