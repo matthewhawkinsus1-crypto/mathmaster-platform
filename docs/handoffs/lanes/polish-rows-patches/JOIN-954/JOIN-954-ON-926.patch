@@ -1,0 +1,191 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/classModel.mjs.json b/docs/plans/switch-ledger/functions/shared/classModel.mjs.json
+index ebf9afcac05096b4fd110f50511c7d6d5b76827c..403a28664eb99a32fe8f0345772baa18260f0cc8 100644
+--- a/docs/plans/switch-ledger/functions/shared/classModel.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/classModel.mjs.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"9a9dc5456350d7ac","at":"+221,5","box":"a","what":"The roster migration check makes a class only for a period a student is in (polish walk row 450); waits for the owner's yes; notes/roster-check-makes-only-needed-classes.md"},
+ {"key":"9af76deef78f46b2","at":"+355,2","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/App.css.json b/docs/plans/switch-ledger/src/App.css.json
+index 986124b72c9b60eecd1ab1af8fd49603ef19e55b..e0ab3d2c48c05c6ab36d5ad7b3e6484ed38c090b 100644
+--- a/docs/plans/switch-ledger/src/App.css.json
++++ b/docs/plans/switch-ledger/src/App.css.json
+@@ -1,6 +1,8 @@
+ [
++{"key":"0af6b0345b33e6da","at":"+2053,2","box":"a","what":"A phone’s “Show progress” grows with its words (polish walk row 412); waits for the owner's yes; notes/show-progress-at-large-text.md"},
+ {"key":"643e06a65e1b9885","at":"+1970,6","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"8192f5058d043c3f","at":"+2670","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
++{"key":"84c6cd19f40ab083","at":"+2735","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+ {"key":"bfc379e1a968402a","at":"+1977","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"c50b89d28ee1ccf6","at":"+881,2","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
+ {"key":"d2f6ad3fa92e76df","at":"+2694,0","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index 18e2a3cf6cbc64b3000b6e784593dd24f2a15656..6c762dd1beea758e1193d1f15d0d0ab3c2340acf 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -2,6 +2,7 @@
+ {"key":"02068fe1da291af7","at":"+4691","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"079aeeb0f4783f6a","at":"+510,6","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"157730773868c83e","at":"+4777","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
++{"key":"217e9b18a14d6247","at":"+1167","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"},
+ {"key":"244973b6d2af11bf","at":"+373","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"3a2e1f6491a06a31","at":"+3405","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"3ade5f269504c4f9","at":"+296","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+@@ -12,6 +13,7 @@
+ {"key":"8788803bf1aad485","at":"+3749","box":"a","what":"The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"},
+ {"key":"a964f23d4c64b8e3","at":"+4754","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"a9c352cfe3a2a778","at":"+173,0","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
++{"key":"b170b01f9d27a1d3","at":"+3451","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
+ {"key":"bd51eafcee792cdc","at":"+3949","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"c83d6538ee37fafa","at":"+1345,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"de44c224b5fc7806","at":"+3788","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+diff --git a/docs/plans/switch-ledger/src/AssignmentIntakeBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentIntakeBase.jsx.json
+index 86c7f3f5f779d9302bd7768b05499e7fc41535d5..8c18654e5c053275039f8ef0a03b9dd892b84fc9 100644
+--- a/docs/plans/switch-ledger/src/AssignmentIntakeBase.jsx.json
++++ b/docs/plans/switch-ledger/src/AssignmentIntakeBase.jsx.json
+@@ -3,6 +3,8 @@
+ {"key":"1b3405abaeed49da","at":"+570,2","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
+ {"key":"1c5c087c5fe4006f","at":"+84","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
+ {"key":"3a36b96cd18e9677","at":"+623","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"3ae7269600080eba","at":"+2","box":"a","what":"Bringing in a lesson says when a picture or a story was left out (polish walk row 418); waits for the owner's yes; notes/import-says-what-was-left-out.md"},
++{"key":"439748543e3c5341","at":"+223,3","box":"a","what":"Bringing in a lesson says when a picture or a story was left out (polish walk row 418); waits for the owner's yes; notes/import-says-what-was-left-out.md"},
+ {"key":"4ff0ec793fd3dfbd","at":"+345","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
+ {"key":"72f6b1613790c812","at":"+87","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
+ {"key":"7b948634338b37b5","at":"+348,2","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
+diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+index 501a75bcabb0e2ed2f8c611710a00b9cd66adb26..b7461c575a6867e5f97c391df2025ce48232b9a3 100644
+--- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
++++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"0102822b025b2028","at":"+291","box":"a","what":"Administration says what it is for (polish walk row 424); waits for the owner's yes; notes/administration-says-what-it-is-for.md"},
+ {"key":"3bb8820e583ebe4d","at":"+296","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"},
+ {"key":"aec84f5f010cf24f","at":"+326,2","box":"a","what":"a made-up sample name, for the owner's yes (notes/sample-names.md)"},
+ {"key":"c642712409059ffb","at":"+288","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+diff --git a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
+index 27cfc0b9b822641f9c298f7f085ddc54b1bbdf04..0b3f3b8993551f7cccb82555983f2f52090c893a 100644
+--- a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
++++ b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"2172b456099a01e7","at":"+1152,0","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+ {"key":"701356b92c3269ce","at":"+1349,8","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
++{"key":"7987ac1369518d2f","at":"+3160,2","box":"a","what":"The equation tool says how to cross out, and an unused balance line is not drawn (polish walk row 454); waits for the owner's yes; notes/cancel-words-and-the-beam.md"},
+ {"key":"a3d72d2a2df36b06","at":"+1156,5","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+ {"key":"c8d57e177c81ff1e","at":"+67","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+ {"key":"ceb6ff7a83e2cdae","at":"+1357,0","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+index e1112025b799665701de72e804e0f17811c34450..0b772f325f6065a202bf10523d09a829f9395d31 100644
+--- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"4a7ef48ac63084bc","at":"+357,2","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
++{"key":"7769dcea33095a71","at":"+344,3","box":"a","what":"The class grid and TEKS & Mastery say what a blank question does (polish walk row N69); waits for the owner's yes; notes/blank-questions-said.md"},
+ {"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
+ {"key":"fb878989078cee49","at":"+354","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+index c44faf68aaa5862b2d7228a6ff1117f303e952f7..789389d2e641905b2efbeeb07846514d9b5ebbcc 100644
+--- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+@@ -1,7 +1,11 @@
+ [
++{"key":"56f596ede5940363","at":"+1615","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+ {"key":"74f9cd94d46b85b5","at":"+898,0","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"79c91b604a8ad396","at":"+78","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
++{"key":"86fcc4a779a508c9","at":"+185,2","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
++{"key":"9beba456857f2a3f","at":"+1524","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+ {"key":"af863de14e6cd7be","at":"+13,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): -import { buildQuestionDraftKey } from '../../questionDraftStorage';"},
+ {"key":"b8ac53a411643298","at":"+833,18","box":"b","what":"CLASSWORK_NOTES (off as shipped): +    const classworkNotes = globalThis.__CLASSWORK_NOTES__ ? renderMemo('classworkNotes', ["},
+-{"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"}
++{"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"},
++{"key":"fdf4ba6aef7e1667","at":"+56","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json b/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
+index 8bf6d9ef622c0a7651f61b94ca1125e0a683673a..f6bfee67d419b3c2314917e1ea82625291bc451c 100644
+--- a/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
+@@ -3,9 +3,11 @@
+ {"key":"39952f26cee21d35","at":"+202","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"41d3497ba6fdca6f","at":"+179,3","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"4f243e2df422bc01","at":"+214,18","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
++{"key":"50fab67aa565c60f","at":"+350,3","box":"a","what":"A teacher’s request to share an answer stays in view (polish walk row 231); waits for the owner's yes; notes/spotlight-request-stays-in-view.md"},
+ {"key":"97a57d1202bf9f31","at":"+236,6","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"b467142e56a947ab","at":"+191","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"ddfe746343632558","at":"+187,3","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"ed6d48d53d3726d2","at":"+198","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
++{"key":"fcd8a98e542cfced","at":"+26","box":"a","what":"A teacher’s request to share an answer stays in view (polish walk row 231); waits for the owner's yes; notes/spotlight-request-stays-in-view.md"},
+ {"key":"ff5f4baf0c908ecb","at":"+354,3","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+index d4c199010ed8736069a44af22369c106ddfccd71..5b003aedf7399ea5ba0850e9aba7a0a76fea0283 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+@@ -3,10 +3,14 @@
+ {"key":"1c442144c615f7e2","at":"+919,12","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"2116a3d02bec98b2","at":"+889,9","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+ {"key":"2b435c237137f1e4","at":"+43","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
++{"key":"3687badf9dfbbd0a","at":"+223","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"370270f7eb9faeab","at":"+37","box":"b","what":"CLASSWORK_NOTES (off as shipped): +import { classworkNotesSetting } from '../../platform/notes/classworkNotes.js';"},
+ {"key":"38a0118fe7e886d8","at":"+932","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"3b0819e51ea9afa5","at":"+285","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"3ed6e896157fd255","at":"+1510,9","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+ {"key":"523a6a8190df00ca","at":"+403","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && teacherReview.classworkNotes ? { classworkNotes: classworkNotesSetting(teacherReview.classwor"},
++{"key":"846739fed4d0270a","at":"+974","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
++{"key":"861a36fb85728df5","at":"+966,5","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"8a6f5665d81a1a74","at":"+952,6","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"9215d7a4cc51627d","at":"+41","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"b3a1efc3254dd65f","at":"+726","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+@@ -16,5 +20,6 @@
+ {"key":"e2f7895579e37b47","at":"+752,16","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"f11402d22ee034a0","at":"+908,7","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"f8a49889b88ae389","at":"+1558","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"f9a84397aae487ae","at":"+951","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"fcc4376dd84ab305","at":"+1402","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/AdaptivePreview.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AdaptivePreview.jsx.json
+index 49bbbb2134f657f092571a1388e3e206f319fcf8..f514325678b98b4eaa6faa839f9ce72f4749d2f4 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/AdaptivePreview.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/AdaptivePreview.jsx.json
+@@ -1,4 +1,15 @@
+ [
++{"key":"189a80657190c92e","at":"+97","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
+ {"key":"24c767413460d38b","at":"+80","box":"a","what":"The review says when questions come in different versions, for the owner's yes (notes/different-versions-said.md)"},
+-{"key":"3d564606218c2d69","at":"+93","box":"a","what":"The review says when questions come in different versions, for the owner's yes (notes/different-versions-said.md)"}
++{"key":"3559c7e1bfa0f6dd","at":"+76","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
++{"key":"392cf23b6f083f70","at":"+117","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
++{"key":"3d564606218c2d69","at":"+93","box":"a","what":"The review says when questions come in different versions, for the owner's yes (notes/different-versions-said.md)"},
++{"key":"461abedebcc6d710","at":"+74","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
++{"key":"473796f10710934f","at":"+79","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
++{"key":"699b2148201e362d","at":"+68,5","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
++{"key":"82fbdd742392e9cc","at":"+103","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
++{"key":"8c3f00e27f654b8f","at":"+105","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
++{"key":"8d7fe93c76ae04d1","at":"+3","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
++{"key":"d23455d57486f0a9","at":"+87,2","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
++{"key":"f9d64559cb61a271","at":"+129,2","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/GradebookGrid.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/GradebookGrid.jsx.json
+index 3d5cb4c44a1acf66dbd6c2743d563ee5409c10f4..16d4fb9eba61d1428a4d941b64d47e752eee828a 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/GradebookGrid.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/GradebookGrid.jsx.json
+@@ -5,6 +5,7 @@
+ {"key":"9dfe08d160d4bedc","at":"+63","box":"a","what":"The new view only: Class grid offers the classes on the page"},
+ {"key":"b0c883a944b68b0b","at":"+25","box":"a","what":"The new view only: work not due yet is the score so far, not below passing"},
+ {"key":"c9c3533a2e1328e6","at":"+49","box":"a","what":"The new view only: work not due yet is the score so far, not below passing"},
++{"key":"da3e0c83e3909160","at":"+86","box":"a","what":"The class grid and TEKS & Mastery say what a blank question does (polish walk row N69); waits for the owner's yes; notes/blank-questions-said.md"},
+ {"key":"e6b993c5f4c14ee4","at":"+38,3","box":"a","what":"The new view only: work not due yet is the score so far, not below passing"},
+ {"key":"fed3674467eaba66","at":"+13","box":"a","what":"The new view only: work not due yet is the score so far, not below passing"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherPlaces.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherPlaces.js.json
+index f2df391c839b4b79996fe2e95aa91684e8d5d411..478c0bfa40db6dda7a0616bee8898f72af4b6688 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherPlaces.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherPlaces.js.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"32b6756c3244689f","at":"+223,3","box":"a","what":"The new view only: the chosen class's shape in one function, shared by the class buttons"},
+ {"key":"595a296d7c05346e","at":"+108,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only: one more tab in Setup, Class settings"},
++{"key":"95512043db83a73e","at":"+103","box":"a","what":"Find takes “goals” to Weekly Path (polish walk row N57); waits for the owner's yes; notes/find-goals.md"},
+ {"key":"9dc060f682f3ff5b","at":"+242","box":"a","what":"The new view only: the chosen class's shape in one function, shared by the class buttons"}
+ ]
