@@ -481,6 +481,15 @@ The four patches still apply unchanged, same sha256s. Trees after, applied in or
 On the last tree: the same 81 platform tests pass, lint passes. To be opened only once audit
 four has given its verdicts on 2, 3 and 4.
 
+### All four taken by audit four; the order on main `dc8f618d28a3abd9c4eacbcfd8cffc52409ca311`
+
+Audit four's verdict (14:40 UTC, 23 December): all four TAKE, nothing owed; its whole suite on
+the four together passed (22,238 of 22,240, 2 skipped, on main `c9734b4b6`). They still apply
+unchanged, same sha256s. Trees after, applied in order: 1 `520f0328074da14d902aaf228ffd72b7befb27a5`,
+2 `b1316991a75e6bd92b026a7482ac564265046711`, 3 `9631f145a4f978debf079a7763559392090887a0`,
+4 `a779fb569546467400a68392df2517a8cf3f815b`. On the last tree the same 81 platform tests
+pass and lint passes.
+
 ## 14. The checks queue, measured (23 December 2026)
 
 The integrator's job: why a pull request waits over an hour with eleven open, and what to
@@ -507,11 +516,11 @@ change without dropping a test. The page is `docs/audits/2026-12-23-ci-queue.md`
 | `tests-affected-shallow-clone.patch` (second cut) | `89212a65…` | audit four: take |
 | `question-clock-counts-in-full.patch` (second cut) | `a8a33341…` | audit eleven: NOT YET (no fault found in the code; held because nobody has shown a student can reach the fault on a production build) |
 | `platform-tests-full-history.patch` | `dda6c5aa…` | audit four: take; owner's yes given (Q255) |
-| `launch-finish-waits-for-standings.patch` (2nd cut) | `d7502b7a…` | at audit four (first cut: take with changes) |
+| `launch-finish-waits-for-standings.patch` (2nd cut) | `d7502b7a…` | audit four: take (second cut) |
 | `keyboard-sweep-waits-for-panel-focus.patch` | `dffcaed6…` | audit four: take, nothing owed |
-| `every-question-holds-dev-server-socket.patch` | `bade7060…` | at audit four |
-| `every-question-server-log-on-failure.patch` | `5d58dcd9…` | at audit four; a workflow change, owner's yes needed |
-| `lifecycle-test-seeds-findable-questions.patch` | `0814c362…` | at audit four |
+| `every-question-holds-dev-server-socket.patch` | `bade7060…` | audit four: take |
+| `every-question-server-log-on-failure.patch` | `5d58dcd9…` | audit four: take; a workflow change, owner's yes needed |
+| `lifecycle-test-seeds-findable-questions.patch` | `0814c362…` | audit four: take |
 | `setup-playwright-packages-cache.patch` | `f1a34f8e…` | at audit four; changes the setup action, owner's yes needed |
 
 Nothing is on main. Each reaches main only as a pull request the integrator opens on the owner's
