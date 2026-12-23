@@ -8,7 +8,40 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 ## Verdicts
 
-### 23 December 2026, 16:16 UTC: the practice tests ON THE EMULATOR. Read this one
+### 23 December 2026, 17:18 UTC: the twentieth so far, the newest `main`, and a browser list that was short. Read this one
+
+**`DEMO-ONE-AT-A-TIME`** (`578154d810e51194d177192391c4630d967fded880f6f21a53546ae6e10c2d07`): **no verdict yet.** It waits for the full suite on the twenty, which the lane is running. Nothing found against it.
+
+| Tree with the twenty, rebuilt here | |
+| --- | --- |
+| Preview `68fc34b566df` | `85d7059546920591ac5986a696ede5188783a6da`, the lane's |
+| Preview `228a31147a2d`, the newest | `b05fa009b74276f998584146e1bf76db5838ca0a`, the lane's |
+| The first, with `main` `c31cb695c453` on top | `f1fab3376ebe82c1fd3040851b78f86d98a7d308` |
+| The same with `main` `6cfea1a5890e`, the newest | `61df9f15244d183446e053e231aab136eeb1eb9e` |
+
+In the last two, `main`'s change to the ledger record `LiveChallengeStudent.jsx.json` is left out: it clashes with the preview, with or without the set.
+
+- **Two places at once,** by a finder of my own on the finished records: 37 students before, on 16 December. After: Quinn Tran's written-out pair only, on 16 December, 2 September, 13 January and 19 May.
+- **Only times moved.** All 3,630 marks are the same. The one other difference, which practice-test questions were dealt, is as large between two builds of the nineteen: they are dealt at random.
+- **On screen,** in CI's font: `demoEveryScreen.mjs` exit 0, 62 screens; the Tests screens worked and a test taken as Devon Hale, no error.
+- **Six faults of mine:** four red. Not caught: practice tests left out of the rule, which changes nothing today, because nothing falls near one; and practice tests moved to 19:10, which met nothing. Moved to 19:20 one meets a Path session, and the test is red.
+- **With `main` `c31cb695c453`,** which changed four of the demo's six lessons, the marking and the Path bank: the school builds with the same counts and the same 3,630 marks; the demo's tests and their neighbours, 95 of 95.
+- **With `6cfea1a5890e`:** no file shared; its three changed tests and `switchLedger.test.mjs`, 43 of 43.
+
+**`math-fixed-colour` is `main`'s.** All four `forced-colours` jobs on `main` `dc8f618d28a3` alone, in CI's font: red on that case, light, and on nothing else.
+
+**My browser list was short: 65 jobs of the 84 CI would run.** `HELD-DEMO-CI-LIST` edits `scripts/lib/ciAreas.mjs`, and that switches every job on. The 19 I had left out: `student-pass3-emulator-journeys` 6, `work-view-stage-4-certification` 8, and one each of `interactive-capability-certification`, `live-challenge-option-b`, `path-tool-browser-contract`, `question-family-cases-browser` and `systems-substitution-browser`. They are on the list now.
+
+| CI's browser jobs, in CI's font | Tree | Result |
+| --- | --- | --- |
+| Work view matrix, 2 | seventeen, `10c2eb1c683a` | 2 pass |
+| Theme: `browser-readability` | the same | pass |
+| Theme: `forced-colours`, 4 | nineteen, `4ec66e77fb74` | 4 red, as on `main` alone |
+| Accessibility: `ratchet`, `contrast-and-targets` | nineteen, `c7d827a7d656` | 2 pass |
+| Accessibility, the other 22 | twenty with `main` `c31cb695c453`, `f1fab3376ebe` | running |
+| `student-runtime-browser-gates` 12, the 19 above, `student-teacher-journeys` 22 | the same | **to run.** The last ran on the fifteen in Inter, 21 of 22 |
+
+### 23 December 2026, 16:16 UTC: the practice tests ON THE EMULATOR
 
 **The verdict stands: `DEMO-PRACTICE-TESTS` is TAKE, with `DEMO-ONE-PLACE`.** The real write path does what the demo's in-memory stand-in does. Script: `ll-audit-demo-school/emulator-tests.mjs`. The lane's own `practiceTests.js` was run unchanged, on the nineteen (`4ec66e77fb74`), but each call went signed in, over HTTP, to the functions emulator, which wrote to the Firestore emulator. Made-up students only, in the sealed network.
 
