@@ -2,6 +2,48 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-23: main is now `5e709c6d28ac`: nothing recut, and the full suite's results
+
+**The patch files and their sha256 are unchanged on `5e709c6d28ac`.** It differs from `c9734b4b6bbe` in four files, and no patch here touches any of them. **CI's browser jobs are still running**, so nothing here is called ready.
+
+| Patch, alone on `5e709c6d28ac` | Tree |
+| --- | --- |
+| `projector-whole-letters` | `f03a2744a80cf8d840dfaccbe974bfd9064b7282` |
+| `tied-medal` | `3139f692b981b762c7b14bd381a83c6df2fb8e92` |
+| `integrity-box-aligned` | `f62001ee7de428cb1e49a2447919a60d288abd55` |
+| `section-shares-add-up` | `81a6853d6f5b1fb14efcebd37cbcd6e3ce55b8e6` |
+| `no-skip-link-on-paper` (`4c8cc717`) | `ce805e5fb052e4011b2c3edcd5fee64f51796bd9` |
+| `second-set/classes-before-repairs` | `98a647bf172e082a3f845cf67270cccc9ec3cfa9` |
+| `second-set/demo-plain-words` | `aa5915a58c8f68722647d886af7778b6a5611d12` |
+| `second-set/graded-means-finished` | `440935aa648d15fee2b2e84ae3172fd2f13028f1` |
+| `second-set/path-coverage-words` | `53bb2c6abf5ade75f8f2cc82827816cb38321a9f` |
+| `second-set/this-week-for-a-teacher` | `8feec66afb345d878f5d5518efa83df4a83d8721` |
+| `administration/ai-check-plain-words` | `2c591c96ee3e4ef044124e0d2ace52d3def090da` |
+| `administration/course-table-says-what-it-does` | `cefafafb65b18b139d04f8b678c845bb7c456423` |
+| `administration/reset-pin-looks-off` | `8e22cd6031b834fb431b89d20fc7a36e1291368d` |
+| `sign-in/google-sign-in-blocked` (held) | `07c8b93ad198b63725743cbbe268c56414ea55e5` |
+
+Each alone: ledger exit 0, its own changed platform tests exit 0. The fifteenth, `math-tools-opens-on-its-list`, needs P18, which is not on main. The stack (P18's `MathToolsLab.jsx` and all fifteen) is tree `67e9a0eeb2e2ceb3076c1b9958761a6217cc26e5`; its diff is the same, line for line, as the one tested on `c9734b4b6bbe`.
+
+| Ran on the stack | Base `c9734b4b6bbe` (tree `b8ece181`) | Base `5e709c6d28ac` (tree `67e9a0ee`) |
+| --- | --- | --- |
+| `tests/platform`, four shards | exit 0, 0, 0, 0: 22,244 tests, 22,242 passed, 0 failed, 2 skipped | not rerun |
+| `tests/platform/switchLedger.test.mjs` | in the shards | exit 0: 14 of 14 |
+| `tests/platform/algebra2RichReviewTools.test.mjs`, the platform test that names the file main changed | in the shards | exit 0: 7 of 7 |
+| `tests/tools/*.test.mjs` | exit 0: 2,029 of 2,029 | exit 0: 2,031 of 2,031 |
+| `release:path:verify` | exit 0 | exit 0 |
+| Algebra seeds; path release authority; DOK metadata; challenge quality; DOK coverage | exit 0 each | exit 0 each |
+| Digital SAT; ACT; TSIA2; CCMR seeds; TSIA2 seed | exit 0 each | exit 0 each |
+| `validate:authoring-v5`; assignment authoring boundary; legacy assignment source; theme colors; answer acceptance | exit 0 each | exit 0 each |
+| `build`; `build:firebase`; `lint` | exit 0 each | exit 0 each |
+| First-load budget | `--report` only, exit 0 | exit 0, without `--report` |
+| Switch ledger | exit 0 above the P18 commit | exit 0 above the P18 commit; exit 1 from main itself, because P18's change is a scratch commit with no ledger record |
+
+- **First load, by content, main to the whole stack on `5e709c6d28ac`: 47 compressed bytes more** on sign-in, student Home and teacher Home. That equals `google-sign-in-blocked` measured alone, which is held for that reason.
+- **Main's side is not cited yet.** Its CI runs are 51305968648 (`c9734b4b6bbe`) and 51319766208 (`5e709c6d28ac`); neither had finished when last looked at.
+- **CI's browser jobs, base `c9734b4b6bbe`, 80 in all, at 11:46 UTC:** 2 passed (`browser-accessibility-ratchet`, `browser-accessibility-contrast-and-targets`), none red, the rest running or waiting.
+- **Not run:** the emulator suites. No patch touches a server function or a rule.
+
 ## 2026-12-23: every waiting patch on the new main `c9734b4b6bbe`
 
 **No recut needed: the patch files and their sha256 are unchanged.** Main changed none of the files they touch. Fourteen apply alone, each with ledger exit 0 and its own changed tests passing. The fifteenth, `math-tools-opens-on-its-list` (row 162), sits on P18, which is not on this main, so it is only in the stack.
