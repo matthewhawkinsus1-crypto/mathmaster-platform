@@ -31,7 +31,7 @@ Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest f
 
 | Check | Result |
 | --- | --- |
-| New tests | 7 of 7. On `main`'s screen, 3 are red |
+| New tests | 6 of 6. On `main`'s screen, 3 are red |
 | Planted faults | 6 on the final cut, all red. An earlier cut had 8: one stayed green, and it changed nothing on screen |
 | On screen, behind the block | The made-up school has no exam-style question. In the test browser only, I marked six questions the class had really answered as SAT-style. [Before](demo-evidence-screens/22-ccmr-before.jpg): "30 students have met no exam-style question". [After](demo-evidence-screens/23-ccmr-after.jpg): 25 students with 6 each and their share right, and 5 who had not answered any |
 | Ledger, lint, build, first-load check | Exit 0 each |
