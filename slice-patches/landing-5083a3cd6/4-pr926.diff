@@ -1,0 +1,544 @@
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 173696864..fa08d480a 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -268,6 +268,11 @@ name: Student and Teacher Journeys
+ #                          started one). Ask my teacher and the
+ #                          lobby's way into the game run on the accessibility
+ #                          App harness, on port 5189
++#   new teacher view       (job teacher-new-view)
++#                          tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++#                          (it does what the classic view does), and
++#                          plainDistrictWalk.mjs (a district with every
++#                          optional feature off, every tab of both views)
+ #
+ # Pull requests that touch the app run the journeys (ci.yml calls this when a
+ # file in its area changes: scripts/lib/ciAreas.mjs). The throttled runs and
+@@ -1289,3 +1294,31 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/calculatorKeypadJourneys.mjs
++
++  # The new teacher view beside the classic one (docs/plans/2026-12-07-teacher-view-redesign.md),
++  # in a job of its own so no other journey's time limit moves: what each patch of its
++  # parity work added, on a laptop and a phone, light and dark; then a district with
++  # every optional feature off, every tab of the new view and every classic screen opened
++  # (none empty, mistitled or naming a system the district does not have).
++  teacher-new-view:
++    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',teacher-new-view,') }}
++    runs-on: ubuntu-24.04
++    timeout-minutes: 40
++    steps:
++      - uses: actions/checkout@v6
++      - uses: ./.github/actions/setup
++        with: { browser: "true" }
++      - name: Start the teacher harness
++        run: |
++          npx vite --config tests/browser/teacherWorkflow/vite.config.mjs >/tmp/teacher-harness.log 2>&1 &
++          for i in {1..120}; do curl -fsS http://127.0.0.1:5188/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
++          cat /tmp/teacher-harness.log; exit 1
++      - name: The new teacher view does what the classic view does
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++      - name: A district with every optional feature off, every tab
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/plainDistrictWalk.mjs
+diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+index 100d6be8a..501a75bca 100644
+--- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
++++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"aec84f5f010cf24f","at":"+326,2","box":"a","what":"a made-up sample name, for the owner's yes (notes/sample-names.md)"}
++{"key":"3bb8820e583ebe4d","at":"+296","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"},
++{"key":"aec84f5f010cf24f","at":"+326,2","box":"a","what":"a made-up sample name, for the owner's yes (notes/sample-names.md)"},
++{"key":"c642712409059ffb","at":"+288","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
++{"key":"e7253a25a6f437f4","at":"+406","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/TeacherHome.jsx.json b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
+index 924faa108..d04965fe4 100644
+--- a/docs/plans/switch-ledger/src/TeacherHome.jsx.json
++++ b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
+@@ -2,6 +2,7 @@
+ {"key":"205b59fcf03ee441","at":"+267","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach, and is told to ask the administrator instead of being sent to a screen they do not have. For everyone, Home says so when its controls are for the class in session and not the class chosen."},
+ {"key":"342049233d3ad822","at":"+22","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"70036a9a5df464ba","at":"+51,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"7a8895c52754a505","at":"+421","box":"c","what":"One more name exported; nothing drawn changes"},
+ {"key":"85413384599b9fde","at":"+112,4","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach, and is told to ask the administrator instead of being sent to a screen they do not have. For everyone, Home says so when its controls are for the class in session and not the class chosen."},
+ {"key":"aef6c0b28e278197","at":"+312","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"dc122304b383077a","at":"+36","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index 3d22974ff..0a97f9adc 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -1,26 +1,51 @@
+ [
+ {"key":"05927625cabe362d","at":"+499,2","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"0613b7ac11b82930","at":"+319","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
++{"key":"0688b4d196a6343c","at":"+1648","box":"c","what":"The same setter, passed as it is instead of inside a function: no behaviour change, and it pays for the line above in the first load"},
++{"key":"0dd684ef5647ec6b","at":"+1601","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"169479b2cb8adba8","at":"+408","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"259688f494c67742","at":"+1436","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"30e3416f5c69df2b","at":"+504","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"341a0cb4443885b8","at":"+1660","box":"a","what":"Both views, every teacher: the Math Tools Lab line names no other product. The owner's yes"},
+ {"key":"3a2fe65de03a72eb","at":"+1170","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"4729c7a30106a569","at":"+1096,2","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"4c5dc58995cd16f8","at":"+29","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"5294f7a9a0865d0e","at":"+985","box":"c","what":"The same view, read from the object already made: no behaviour change"},
+ {"key":"551221c0d99c8853","at":"+530,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"55c7165acadf2aa0","at":"+705","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"6a427b12627a6a48","at":"+53","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"6bf87ec9c7f971cd","at":"+1319,2","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"71994c313820273d","at":"+99","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"7996c8fd1c381ad6","at":"+880","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
++{"key":"79fc4ec7faa5de58","at":"+883","box":"c","what":"A handler passed as it is, where a function only passed its arguments on: no behaviour change, and it pays for the new prop in the first load"},
++{"key":"7e7cd094349ab93f","at":"+742,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"7eab4a5093b7a01f","at":"+916","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
++{"key":"8a4a5a8c5cba2aad","at":"+704","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"8b8a6db8efe9577e","at":"+1090,2","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
++{"key":"9069a360d57176ff","at":"+1346","box":"a","what":"NEEDS THE OWNER'S YES. Tells Attendance the new view is on (null with it off, which draws the classic screen)"},
++{"key":"9069a360d57176ff#2","at":"+1349","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"91de7e1e6a670a03","at":"+907","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+ {"key":"940ac124cce1b35b","at":"+1252","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"a04b3cf120b3aa6f","at":"+746,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"a05f964162f03a67","at":"+375,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"a213bdcc3cbd03cd","at":"+919","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"a6597a97949e3be3","at":"+1147,3","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
+ {"key":"a71d49343542a32d","at":"+914","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
++{"key":"aa435f26f303d55a","at":"+1309","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"b247c66c297f9024","at":"+65","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"b4f6e459e6652be4","at":"+1031","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"b5854f133b51cc50","at":"+1192","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"c965fc614a7a385a","at":"+1316","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
++{"key":"d16db3467a9d678a","at":"+706","box":"a","what":"NEEDS THE OWNER'S YES. Hands the new view's Home every class, for its not-on-a-roster row only; the classic Home does not read it"},
++{"key":"d500c09d1f9293be","at":"+1378","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
++{"key":"d500c09d1f9293be#2","at":"+1596","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
++{"key":"e7d62d926a78a2b9","at":"+1470","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
++{"key":"e7d62d926a78a2b9#2","at":"+1475","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
++{"key":"e7d62d926a78a2b9#3","at":"+1480","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"e8e718e65c148c05","at":"+1530","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"f06ccff05a104b51","at":"+455","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && assignment.classworkNotes ? { classworkNotes: assignment.classworkNotes } : {}),"},
++{"key":"f26f5bfdb7fd0046","at":"+1486","box":"a","what":"NEEDS THE OWNER'S YES. The classic Schedule stands aside for the new view's Class settings; nv is null in the classic view, which draws it always"},
++{"key":"f7d278250a2963f2","at":"+1024","box":"c","what":"The same view, read from the object already made: no behaviour change"},
++{"key":"f9c4bbcb0ea0c188","at":"+1266","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"fb492cbc733c34aa","at":"+1423","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+index c88746f4e..317aed4c5 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+@@ -1,12 +1,20 @@
+ [
+ {"key":"0d67fd8462fcff4b","at":"+19","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"1145f569c042b182","at":"+283","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+ {"key":"1d52887822f3a122","at":"+100,6","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
+ {"key":"2190ff2ff0ba34db","at":"+345","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"281ce392a9ab0105","at":"+52","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"2c7843a5c6d73a00","at":"+255","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
++{"key":"4a8740e4ba0e4153","at":"+27","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
++{"key":"4edb3e874d94b588","at":"+239,3","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+ {"key":"5596c889eb27a5d8","at":"+205,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"586a36377cbc7aed","at":"+180","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+ {"key":"8ef23e9e3655817f","at":"+130","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
+ {"key":"940850bfe8c3c7c4","at":"+109","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"95c9b416ebd0bdb1","at":"+245","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+ {"key":"a60469f1b4a92ca3","at":"+339","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"c03d9008a4f2b142","at":"+72","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+ {"key":"c344a58e7493e872","at":"+187","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
+-{"key":"cfb2bb48978f4f02","at":"+368","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"}
++{"key":"cfb2bb48978f4f02","at":"+368","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
++{"key":"d860a607c523aada","at":"+138,3","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index d08a0aafd..9a4c27c9c 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -1,8 +1,10 @@
+ [
+ {"key":"0abb86c3d0447a05","at":"+2455","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"1b066663b8a0645f","at":"+2038","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
+ {"key":"1e002c15f65fb516","at":"+865","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"1f0d5567bc507b44","at":"+100,2","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
+ {"key":"24c86f7f7c825cc5","at":"+1635","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): -              {AI_BUILD_OFFERED && ("},
++{"key":"3752c7af000c21d3","at":"+2124,15","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
+ {"key":"3fba6a4d365c4c23","at":"+534,3","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"406abfcfe95e92df","at":"+940","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"4da4ade1fa26bfee","at":"+2475","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+@@ -27,5 +29,7 @@
+ {"key":"ea87034330d0104f","at":"+100","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +import ClassworkNotesSetup from './ClassworkNotesSetup.jsx';"},
+ {"key":"ef59d03ad1ed1b77","at":"+85","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"f0f7f2eb837a4950","at":"+82","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
++{"key":"f632ef04e4bd2948","at":"+85","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
++{"key":"f87de6a45bde6665","at":"+394,3","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
+ {"key":"fa5f446c16c9cb58","at":"+288","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json
+index 228725372..bf14cfafd 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"89ad10f8051425d6","at":"+181,21","box":"a","what":"owner's yes to Q280, 23 December: saving an emptied TEAMS section box asks before it unlinks the class, and with nothing linked saves nothing. Tests: teamsUnlinkAsks.test.mjs, teamsRemovalJourneys.mjs T1"},
+ {"key":"a30d719188116c44","at":"+27","box":"a","what":"owner's yes to Q280, 23 December: saving an emptied TEAMS section box asks before it unlinks the class, and with nothing linked saves nothing. Tests: teamsUnlinkAsks.test.mjs, teamsRemovalJourneys.mjs T1"},
++{"key":"da18803be0076bd1","at":"+443","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Routes & make-ups is one short line a lesson"},
+ {"key":"ffb3ad92d98f104c","at":"+174","box":"a","what":"owner's yes to Q280, 23 December: saving an emptied TEAMS section box asks before it unlinks the class, and with nothing linked saves nothing. Tests: teamsUnlinkAsks.test.mjs, teamsRemovalJourneys.mjs T1"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+index bba5fa56b..030813278 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+@@ -1,3 +1,25 @@
+ [
+-{"key":"320b5d7dd8802cb5","at":"+258","box":"d","what":"A fix: \"+ Points\" in the new teacher view (off until a teacher presses \"Try the new teacher view\") names the student instead of \"Name unavailable\". Tests: newViewAwardNames.test.mjs, studentNameJourneys.mjs N5"}
++{"key":"1f52dc29aeba56ee","at":"+100,5","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
++{"key":"28ef73876f391819","at":"+120,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
++{"key":"2dcd4e07c7df5389","at":"+321","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
++{"key":"320606c761935be9","at":"+306,14","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
++{"key":"320b5d7dd8802cb5","at":"+258","box":"d","what":"A fix: \"+ Points\" in the new teacher view (off until a teacher presses \"Try the new teacher view\") names the student instead of \"Name unavailable\". Tests: newViewAwardNames.test.mjs, studentNameJourneys.mjs N5"},
++{"key":"3bd69cacb70c11f9","at":"+332","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
++{"key":"427885c43ce686d1","at":"+214","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
++{"key":"5e59b066fd60d10f","at":"+61,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home; and every class, for the not-on-a-roster row only"},
++{"key":"6c0900521a343b61","at":"+300","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button"},
++{"key":"718e158c66699602","at":"+28","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
++{"key":"7761ff4518dcb214","at":"+50,9","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
++{"key":"93e47bfc18de2138","at":"+380,2","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
++{"key":"9d6c3907444000aa","at":"+96,3","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
++{"key":"a3a95d8c1aa7a21e","at":"+111,2","box":"a","what":"The new view only: Home says it does not know the held Recoveries"},
++{"key":"b86e57c5a31b41af","at":"+23","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
++{"key":"b9c9e91801546e4e","at":"+187,10","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
++{"key":"c26d87e45afd9e72","at":"+218,20","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
++{"key":"dacf0e3aa7f8e9b2","at":"+341","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
++{"key":"dcd89d20a5cff050","at":"+93,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button. Whether a student is on no roster is told by every class of the school, so a period shared with a colleague counts; every other row still reads only the teacher's own classes"},
++{"key":"df5f3c5587690247","at":"+20,0","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
++{"key":"ea87e0cb1434e17b","at":"+334","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
++{"key":"eb4fb4697fee6bb9","at":"+161,4","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
++{"key":"ef8dd04d4b5d27af","at":"+34,2","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"}
+ ]
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index e422d54d5..0a4a97f4e 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -83,6 +83,7 @@ import {
+   describePreflightAction, stepIndex, summarizePreflightReadiness,
+ } from './preflightSteps';
+ import AdaptivePreview from './AdaptivePreview.jsx';
++import { NO_TEKS, lessonTeks, questionTeksLine } from '../../platform/teacher/nextView/lessonTeksModel.js';
+ import { QUESTION_LOCK_WORDS } from './questionLockWords.js';
+ import { calculatorRuleLineFor } from './calculatorRuleLine.js';
+ import { ASSIGNMENT_CALCULATOR_SETTINGS, buildPreflightReviewedAssignmentV5, reviewedCalculatorSetting } from './preflightV5Review.js';
+@@ -404,6 +405,9 @@ export const LessonPreflightModal = ({
+   const hasAuthoredWarmup = activityRoles.includes('warmup');
+   const hasAuthoredDOL = activityRoles.includes('dol');
+   const previewQuestions = preflightModel.questions;
++  // The new teacher view only (<html data-teacher-view="new">): the TEKS of each question, read-only.
++  const showsTeks = typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new';
++  const teks = useMemo(() => (showsTeks ? lessonTeks(previewQuestions) : null), [showsTeks, previewQuestions]);
+   const testCyclePreview = useMemo(() => {
+     if (!isTestCycleAssignment(effectiveAssignmentV5)) return null;
+     const record = { review: { required: true }, test: { examSessionId: 'teacher-preview-secure-test', state: 'assigned' } };
+@@ -2082,7 +2086,7 @@ export const LessonPreflightModal = ({
+               <span style={{ fontSize: 'calc(11 * var(--mm-px))', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', padding: '3px 8px', borderRadius: 12, fontWeight: 800 }}>{currentActivity.role.toUpperCase()} MODE</span>
+               <h3 style={{ margin: '4px 0 0', fontSize: 'calc(17 * var(--mm-px))' }}>{currentActivity.title}</h3>
+             </div>
+-            <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Question {demoQuestionIndex + 1} of {questions.length}</div>
++            <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Question {demoQuestionIndex + 1} of {questions.length}{showsTeks && questionTeksLine(currentQuestion)}</div>
+           </div>
+           {honorsOnlyLabel && (
+             <div data-preview-honors-only="true" style={{ marginBottom: 12, padding: '7px 10px', borderRadius: 8, fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, lineHeight: 1.45, overflowWrap: 'anywhere', ...HONORS_TONES.note }}>
+@@ -2168,6 +2172,21 @@ export const LessonPreflightModal = ({
+     <section aria-label="Check">
+       {isNarrow && <StepBlockers blockers={blockersForStep(readiness, 'check')} />}
+ 
++      {teks && (
++        <details data-lesson-teks="true" style={{ marginBottom: 18, padding: 14, border: '1px solid var(--mm-border)', borderRadius: 10, background: 'var(--mm-surface)', color: 'var(--mm-text)' }}>
++          <summary style={{ cursor: 'pointer', minHeight: 24 }}><strong>TEKS, question by question</strong> <span style={{ color: 'var(--mm-text-muted)' }}>{teks.line}</span></summary>
++          <ul style={{ margin: '9px 0 0', paddingLeft: 18, fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
++            {teks.rows.map((row) => (
++              <li key={row.number} style={{ marginBottom: 6 }}>
++                <strong>Question {row.number}</strong> <span style={{ color: 'var(--mm-text-muted)' }}>{row.section}</span>
++                {row.teks.length === 0 && <div>{NO_TEKS}</div>}
++                {row.teks.map((entry) => <div key={entry.code}><strong>{entry.code}</strong>{entry.words && ` ${entry.words}`}</div>)}
++              </li>
++            ))}
++          </ul>
++        </details>
++      )}
++
+       {(preflightModel.questionGeneration?.notes?.length > 0 || preflightModel.questionGeneration?.warnings?.length > 0) && (
+         <div data-question-generation-panel="true" style={{ marginBottom: 18, padding: 14, border: '1px solid var(--mm-info-border)', borderRadius: 10, background: 'var(--mm-info-bg)', color: 'var(--mm-text)' }}>
+           <strong style={{ color: 'var(--mm-info-text)' }}>Question versions and Recovery</strong>
+diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
+index 701fcfe0a..de659cff2 100644
+--- a/tests/browser/teacherWorkflow/fakeFunctions.js
++++ b/tests/browser/teacherWorkflow/fakeFunctions.js
+@@ -216,7 +216,9 @@ const writeFamilyContact = (message, logContact, nowMs) => {
+ };
+ // Scenario knobs: fail the next N snapshot saves; make weekly Path fail like production did.
+ harness.failNextPersists = harness.failNextPersists || 0;
+-harness.weeklyPathFails = new URLSearchParams(window.location.search).get('weeklyPath') !== 'ok';
++harness.weeklyPathFails = !['ok', 'cut'].includes(new URLSearchParams(window.location.search).get('weeklyPath'));
++// `&weeklyPath=cut`: the answer was cut at its limit, so the teacher is told it is not whole.
++harness.weeklyPathCut = new URLSearchParams(window.location.search).get('weeklyPath') === 'cut';
+ harness.calls = [];
+ harness.unimplementedCalls = [];
+ // The signed-in teacher is a teacher of record, not the root administrator.
+@@ -425,6 +427,13 @@ const handlers = {
+     };
+   },
+   resolveSignedInRole: () => ({ role: 'teacher' }),
++  // What an absence earns (the server's own checks on it are tests/platform/attendanceExtension*'s): the later cutoff, for this class's own student.
++  applyStudentAttendanceExtension: ({ classId, studentId, assignmentId, proposedLateDueAtMs } = {}) => {
++    const cls = requireClassTeacher(classId);
++    if ((harnessStore.get(`grades/${studentId}`) || {}).classId !== cls) throw rejection('failed-precondition', 'This student does not currently belong to that class.');
++    if (!harnessStore.get(`assignments/${assignmentId}`)) throw rejection('not-found', 'That assignment was not found.');
++    return { applied: Number.isFinite(proposedLateDueAtMs) };
++  },
+   // authoringFunctions.js getAssignmentEvidenceSummary, as Review / Edit Setup
+   // asks it: every student, whoever teaches them now. The delete dialog's own
+   // question has no fake. harness.failStudentWorkCheck: the server is out of reach.
+@@ -1344,7 +1353,7 @@ const handlers = {
+       const goal = harnessStore.get(`weeklyPathGoalSnapshots/${studentId}__${weekKey}`);
+       if (goal) goalsByStudentId[studentId] = goal;
+     });
+-    return { byStudentId, goalsByStudentId, truncated: false };
++    return { byStudentId, goalsByStudentId, truncated: harness.weeklyPathCut };
+   },
+   // A class's weekly Path auto-publish setting (functions/index.js
+   // getWeeklyPathClassroomSync / setWeeklyPathClassroomSync): the class's
+diff --git a/tests/browser/teacherWorkflow/fixture.js b/tests/browser/teacherWorkflow/fixture.js
+index 934e1423d..ecf8feab9 100644
+--- a/tests/browser/teacherWorkflow/fixture.js
++++ b/tests/browser/teacherWorkflow/fixture.js
+@@ -326,7 +326,7 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
+     { classId: 'c-alg1-p1', name: 'Algebra I — Period 1', period: 'Period 1', course: 'algebra1' },
+     { classId: 'c-alg1-p5', name: 'Algebra I — Period 5', period: 'Period 5', course: 'algebra1' },
+     // `&gradeExport=scale` (gradeExportScaleFixture.js): one teacher's real load.
+-    ...(params?.get?.('gradeExport') === 'scale' ? gradeExportScaleClasses() : []),
++    ...(params?.get?.('gradeExport') === 'scale' ? gradeExportScaleClasses({ full: params?.get?.('load') === 'full' }) : []),
+   ].map((entry) => ({ ...entry, teacherOfRecord: TEACHER_EMAIL, status: 'active', courseLevel: 'standard' }));
+   // `?honors=1`: Period 5 is an Honors class, so a review for Periods 1 and 5
+   // has a Standard and an Honors destination (honorsCcmrJourneys.mjs).
+@@ -383,7 +383,7 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
+   const fullClass = params?.get?.('fullClass') === '1';
+   if (fullClass) assignments.push(...fullClassLessons({ lesson, now, mp1 }));
+   const gradeExportScale = params?.get?.('gradeExport') === 'scale';
+-  if (gradeExportScale) assignments.push(...gradeExportScaleLessons({ lesson, now, mp1 }));
++  if (gradeExportScale) assignments.push(...gradeExportScaleLessons({ lesson, now, mp1, full: params?.get?.('load') === 'full' }));
+   assignments.forEach(({ id, ...data }) => { fixture[`assignments/${id}`] = data; });
+ 
+   // ---------------------------------------------------------------- students
+@@ -476,7 +476,7 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
+       assignmentActivity: {},
+     });
+   });
+-  if (gradeExportScale) addGradeExportScaleStudents({ students, classes, trackers: TRACKERS, teacherEmail: TEACHER_EMAIL });
++  if (gradeExportScale) addGradeExportScaleStudents({ students, classes, trackers: TRACKERS, teacherEmail: TEACHER_EMAIL, full: params?.get?.('load') === 'full' });
+   // `?d7=1` (dolExtraTimeJourneys.mjs): the first Algebra II Period 3
+   // student has the teacher's "extra time" box (decision D7: 1.5× on the DOL).
+   if (params?.get?.('d7') === '1') {
+@@ -602,6 +602,46 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
+       };
+     });
+   }
++  // Opt-in (`&parity=1`, newTeacherViewParityJourneys.mjs): what the classic view shows that the new view had
++  // lost. A quiet session beside three working ones on the same lesson (the Productivity Review's own rule), a
++  // student whose period two classes share and who has no class of their own, and a family follow-up already done.
++  if (params?.get?.('parity') === '1') {
++    const sharers = students.filter((entry) => entry.classId === 'c-alg2-p3').slice(0, 4);
++    const endedAt = now - DAY;
++    sharers.forEach((student, index) => {
++      fixture[`studentSessionSummaries/parity-${index}`] = {
++        studentId: student.id, classId: 'c-alg2-p3', assignmentId: 'a-yesterday', assignmentTitle: 'Systems of Equations — Lesson 2: Substitution',
++        activityRole: 'classwork', sessionKey: `parity-session-${index}`, startedAt: endedAt - 40 * 60_000, endedAt,
++        activeSeconds: index === 0 ? 240 : 1800, answered: index === 0 ? 1 : 9, focusLossCount: index === 0 ? 4 : 0,
++        authorizedTeacherEmails: [TEACHER_EMAIL], createdAt: new Date(endedAt).toISOString(),
++      };
++    });
++    // Attendance: one student out the last two class days and here today, and marks from TEAMS and from the live room.
++    const mark = (student, daysAgo, value, extra = {}) => {
++      const dateKeyThen = dateKey(now - daysAgo * DAY);
++      const at = new Date(now - daysAgo * DAY - 60 * 60_000);
++      fixture[`studentSupportEvents/parity-attendance-${student.id}-${daysAgo}`] = {
++        kind: 'attendanceHistory', stage: 'teacherConfirmed', studentId: student.id, studentName: null, classId: 'c-alg2-p3', classPeriod: 'Period 3', dateKey: dateKeyThen,
++        source: 'attendanceHistory', summary: 'Attendance.', evidence: { dateKey: dateKeyThen, mark: value, markedAt: at.getTime() },
++        teacherEmail: TEACHER_EMAIL, authorizedTeacherEmails: [TEACHER_EMAIL], createdAt: at.toISOString(), ...extra,
++      };
++    };
++    mark(sharers[2], 1, 'absent', { source: 'teams' });
++    mark(sharers[2], 0, 'present', { source: 'teams' });
++    mark(sharers[0], 0, 'late', { source: 'teams' });
++    mark(sharers[3], 0, 'absent', { source: 'teams' });
++    fixture['grades/910990'] = {
++      firstName: 'Quill', lastName: 'Unplaced', displayName: 'Quill Unplaced', classId: null, classPeriod: 'Period 3',
++      assignedTeacherEmail: TEACHER_EMAIL, status: 'active', profile: {}, gradesByAssignment: {}, assignmentActivity: {},
++    };
++    const done = { classId: 'c-alg2-p3', classPeriod: 'Period 3', studentId: sharers[1].id, studentName: null, source: 'supportDashboard', teacherEmail: TEACHER_EMAIL, authorizedTeacherEmails: [TEACHER_EMAIL] };
++    fixture['studentSupportEvents/parity-follow-up'] = { ...done, kind: 'parentFollowUp', stage: 'teacherConfirmed', summary: 'Parent follow-up is due.', dueAt: new Date(now - 2 * DAY).toISOString(), createdAt: new Date(now - 6 * DAY).toISOString() };
++    fixture['studentSupportEvents/parity-follow-up-done'] = { ...done, kind: 'resolved', stage: 'resolved', resolvesEventId: 'parity-follow-up', summary: 'Called home.', createdAt: new Date(now - DAY).toISOString() };
++  }
++  // `&newcomer=none`: a teacher's first sign-in, before any class exists. `&newcomer=bells`: the classes exist, their bell times do not.
++  const newcomer = params?.get?.('newcomer');
++  if (newcomer === 'none') Object.keys(fixture).filter((key) => !key.startsWith('settings/')).forEach((key) => delete fixture[key]);
++  if (newcomer) fixture['settings/classSchedule'] = { version: 2, periods: {}, daySchedules: {}, weeklyDayTypes: {}, dayTypeOverrides: {}, modifiedSchedules: {} };
+   if (colleague === 'all') {
+     Object.entries(fixture).forEach(([key, record]) => {
+       if (/^classes\/[^/]+$/.test(key)) fixture[key] = { ...record, teacherOfRecord: COLLEAGUE_CLASS.teacherOfRecord };
+diff --git a/tests/platform/helpers/inertFirebase.mjs b/tests/platform/helpers/inertFirebase.mjs
+index 08de92b20..603099fb3 100644
+--- a/tests/platform/helpers/inertFirebase.mjs
++++ b/tests/platform/helpers/inertFirebase.mjs
+@@ -2,7 +2,9 @@
+ // the few SDK functions the app calls WHILE A MODULE LOADS (a callable made
+ // at the top of a store, a collection named in a constant), as things that do
+ // nothing. A callable made here refuses when it is called: a test that
+-// reaches the network through it has stopped testing the app's own code.
++// reaches the network through it has stopped testing the app's own code. A test
++// that must see WHAT the app would send puts its own stand-in for one callable
++// in globalThis.__appModuleCallables, and takes it out after.
+ const refuses = (name) => async () => { throw new Error(`${name} was called under appModuleLoader: nothing is connected.`); };
+ const handle = () => ({});
+ 
+@@ -10,7 +12,7 @@ const handle = () => ({});
+ export const callableAnswers = new Map();
+ export const httpsCallable = (_functions, name) => async (data) => (callableAnswers.has(name)
+   ? { data: await callableAnswers.get(name)(data) }
+-  : refuses(`The callable ${name}`)());
++  : (globalThis.__appModuleCallables?.[name] || refuses(`The callable ${name}`))(data));
+ export const getFunctions = handle;
+ export const getFirestore = handle;
+ export const initializeFirestore = handle;
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
+index 93a87469f..410c98d3a 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
+@@ -7,17 +7,17 @@
+ {"key":"41d7c00574264132","at":"+317,2","box":"a","what":"The new view only: the not-started box counts every row with that label; the Grading card claims only what Home read"},
+ {"key":"4d1e449f91232932","at":"+171,4","box":"a","what":"The new view only: a teacher with no class is not a student to check on; classes with no bell times are found; the Run class card says when no class is on today's bells"},
+ {"key":"4f2dafdfe35ab9c9","at":"+180","box":"c","what":"The same rows from the same rule"},
+-{"key":"53f335d0c589e97b","at":"+207,18","box":"a","what":"The new view only: a teacher who is not an administrator is told to ask one, in the words the class bar uses"},
+ {"key":"610d6df1d6eb7922","at":"+153","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
+ {"key":"6e31916ca47ec1c1","at":"+153","box":"a","what":"The new view only: the not-started box counts every row with that label; the Grading card claims only what Home read"},
+ {"key":"879344b56c03b1ca","at":"+25,4","box":"c","what":"The same rows from the same rule"},
+ {"key":"89e74ca78ff039d3","at":"+142,2","box":"a","what":"The new view only: the not-started box counts every row with that label; the Grading card claims only what Home read"},
+-{"key":"a38624256910ef1a","at":"+170","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
++{"key":"8ac4436def270688","at":"+218,19","box":"a","what":"The new view only: a teacher who is not an administrator is told to ask one, in the words the class bar uses. Whether a student is on no roster is told by every class of the school, so a period shared with a colleague counts; every other row still reads only the teacher's own classes"},
+ {"key":"a68aa3238f05a3d5","at":"+232,4","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The count is of students, not alerts"},
+ {"key":"a8726d1c34196de3","at":"+281,2","box":"a","what":"The new view only: the not-started box counts every row with that label; the Grading card claims only what Home read"},
+ {"key":"b32ca1737b2a2587","at":"+230","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The count is of students, not alerts"},
+ {"key":"bbc6314216643c1e","at":"+23","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
+ {"key":"c2110b4d43c8d96d","at":"+225,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The count is of students, not alerts"},
++{"key":"df2c180ccb108e2a","at":"+185","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster. Whether a student is on no roster is told by every class of the school, so a period shared with a colleague counts; every other row still reads only the teacher's own classes"},
+ {"key":"f0da89bec218cc70","at":"+29,0","box":"c","what":"The same rows from the same rule"},
+ {"key":"fe92cc86127eaea5","at":"+365","box":"a","what":"The new view only: the not-started box counts every row with that label; the Grading card claims only what Home read"}
+ ]
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 2db85eeaf..32f5bba28 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -707,6 +707,7 @@ export default function TeacherWorkspace({
+       learningProfilesByStudentId={teacherLearningProfiles}
+       activeClassId={activeClass.classId}
+       classes={classes}
++      allClasses={allClasses}
+       noClassOfTheirs={noClassOfTheirs}
+       teacherUid={auth.session?.uid || user.uid || ''}
+       teacherEmail={user.email || ''}
+diff --git a/src/components/teacher/next/NewTeacherHome.jsx b/src/components/teacher/next/NewTeacherHome.jsx
+index 71295c0d8..2121e40d9 100644
+--- a/src/components/teacher/next/NewTeacherHome.jsx
++++ b/src/components/teacher/next/NewTeacherHome.jsx
+@@ -58,7 +58,7 @@ const StudentQuestionsPanel = drawnPanel(() => classicHome().then((module) => ({
+ 
+ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork }) {
+   const {
+-    allStudents = [], assignments = [], classes = [], classSchedule, nowValue = Date.now(), presenceById = {},
++    allStudents = [], assignments = [], classes = [], allClasses = classes, classSchedule, nowValue = Date.now(), presenceById = {},
+     needsAttention = [], needsAttentionAcademicCoverage = false, studentSupportEvents = [], activeClassId = null, teacherEmail = '', isRootAdmin = false, liveFocus = null,
+     onOpenStudent, onOpenAssignment, onSelectClass, onOpenAdministration, onOpenWeeklyPath, needsAttentionCompletionCoverage,
+     onToggleWarmup, onToggleSectionAccess, onUnlockDOL, onGrantDOLAttempt, onDolControl,
+@@ -90,8 +90,8 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+   // integrity review and every family follow-up owed, of any age. The live support history is laid over it.
+   const waiting = useWaitingRead({ teacherEmail, liveEvents: studentSupportEvents, withQuestions: true });
+   const needsYou = useMemo(
+-    () => buildNeedsYou({ supportEvents: waiting.events, parentContacts: waiting.contacts, needsAttention, students: allStudents, classes, isRootAdmin }),
+-    [waiting.events, waiting.contacts, needsAttention, allStudents, classes, isRootAdmin],
++    () => buildNeedsYou({ supportEvents: waiting.events, parentContacts: waiting.contacts, needsAttention, students: allStudents, classes, allClasses, isRootAdmin }),
++    [waiting.events, waiting.contacts, needsAttention, allStudents, classes, allClasses, isRootAdmin],
+   );
+   // How many questions students left, live, for the Grading card, once the server has confirmed the count
+   // (a first answer from the device's cache is not one). The panel below holds the questions themselves: it
+diff --git a/src/platform/teacher/nextView/homeModel.js b/src/platform/teacher/nextView/homeModel.js
+index 59ae0791c..3b7c09d10 100644
+--- a/src/platform/teacher/nextView/homeModel.js
++++ b/src/platform/teacher/nextView/homeModel.js
+@@ -182,7 +182,7 @@ export const attentionRows = (queue) => list(queue).filter((alert) => !SAID_ON_H
+  * (the newest 750 events of every kind) is not what is counted here: an older
+  * open review or follow-up was in neither the count nor the rows.
+  */
+-export const buildNeedsYou = ({ supportEvents = [], parentContacts = [], needsAttention = [], students = [], classes = [], isRootAdmin = false } = {}) => {
++export const buildNeedsYou = ({ supportEvents = [], parentContacts = [], needsAttention = [], students = [], classes = [], allClasses = classes, isRootAdmin = false } = {}) => {
+   const events = list(supportEvents);
+   const classIdOf = (studentId) => list(students).find((student) => student?.id === studentId)?.classId || null;
+   const classNameOf = (classId) => list(classes).find((entry) => entry?.classId === classId)?.name || '';
+@@ -216,7 +216,8 @@ export const buildNeedsYou = ({ supportEvents = [], parentContacts = [], needsAt
+   });
+ 
+   // Students on no roster (their period belongs to two classes): no screen lists them, so this row is the only word of them.
+-  const unplacedIds = unplaceableStudents({ students, classes }).map((student) => student.id);
++  // Told by every class of the school: the other class may be a colleague's. The rows above are of this teacher's own classes.
++  const unplacedIds = unplaceableStudents({ students, classes: allClasses }).map((student) => student.id);
+   const unplaced = unplacedIds.length;
+   if (unplaced) {
+     rows.push({
+diff --git a/tests/browser/teacherWorkflow/colleagueClassJourneys.mjs b/tests/browser/teacherWorkflow/colleagueClassJourneys.mjs
+index e4aced6bc..2a3efe1bc 100644
+--- a/tests/browser/teacherWorkflow/colleagueClassJourneys.mjs
++++ b/tests/browser/teacherWorkflow/colleagueClassJourneys.mjs
+@@ -25,7 +25,7 @@
+ //   C10 with no class to offer, a lesson's review and a student's page say who
+ //       can give one
+ //   C11 a student with no class record, in a period a colleague teaches too, is
+-//       on no roster, and the bar says so
++//       on no roster: the bar says so, and so does the new view's Home
+ //   C12 "Release Feedback" on a Quiz both teach names the colleague's class, not its id
+ //
+ // Exit code 1 on any finding. Screenshots in tests/browser/artifacts/colleagueClass/.
+@@ -268,6 +268,11 @@ for (const [query, isRoot] of [['', false], ['&rootAdmin=1', true]]) {
+   await page.waitForTimeout(2500);
+   expect('C11', (await main(page)).includes('1 student is not on any class roster'), `the bar does not say ${name} is on no roster`);
+   await shot(page, 'c11-no-roster');
++  await newView(page);
++  const row = page.locator('.tn-needs__row', { hasText: 'not on any class roster' });
++  await row.waitFor({ timeout: 20_000 }).catch(() => {});
++  expect('C11', await row.count() === 1 && (await row.innerText()).includes('1 student is not on any class roster'), `the new view's Home does not say ${name} is on no roster`);
++  await shot(page, 'c11-no-roster-new-view');
+   await context.close();
+ }
+ {
+diff --git a/tests/platform/newTeacherViewGrading.test.mjs b/tests/platform/newTeacherViewGrading.test.mjs
+index 7d8bac403..acd516686 100644
+--- a/tests/platform/newTeacherViewGrading.test.mjs
++++ b/tests/platform/newTeacherViewGrading.test.mjs
+@@ -524,6 +524,19 @@ test('parity: Home says who is on no class roster, and offers Administration onl
+   assert.equal(rowFor({ students: [students[0], students[3]] }), undefined);
+ });
+ 
++test('a student no roster can claim is named when the other class of their period is a colleague\'s, and nothing else of the colleague\'s is', () => {
++  const own = [{ classId: 'c', name: 'Mine', period: 'Period 5', sharesPeriod: true }];
++  const allClasses = [...own, { classId: 'z', name: 'Theirs', period: 'Period 5' }];
++  const students = [{ id: '1', classId: 'c' }, { id: '2', classPeriod: 'Period 5' }, { id: '9', classId: 'z' }];
++  const owed = (id, classId) => ({ id: `f${id}`, kind: 'parentFollowUp', stage: 'teacherConfirmed', studentId: id, classId, summary: 'Parent follow-up is due.', dueAt: '2026-12-01T15:00:00.000Z', createdAt: '2026-11-28T15:00:00.000Z' });
++  const rows = (extra) => buildNeedsYou({ students, classes: own, supportEvents: [owed('1', 'c'), owed('9', 'z')], ...extra });
++  const roster = rows({ allClasses }).find((row) => row.kind === NEEDS_YOU_KIND.ROSTER);
++  assert.deepEqual(roster?.studentIds, ['2']);
++  const others = (list) => list.filter((row) => row.kind !== NEEDS_YOU_KIND.ROSTER);
++  assert.ok(others(rows()).length > 0, 'the follow-ups are read');
++  assert.deepEqual(others(rows({ allClasses })), others(rows()), 'every class is read for that one row only');
++});
++
+ test('held Recoveries: the ones waiting for the teacher, by class, and none the teacher already decided', () => {
+   const hold = (more = {}) => ({ status: 'held', hold: { reason: 'needs-review', ...more } });
+   const classes = [{ classId: 'c1', name: 'Algebra I', period: '1st Period' }, { classId: 'c2', name: 'Algebra II', period: '2nd Period' }];

@@ -1,0 +1,489 @@
+diff --git a/docs/plans/switch-ledger/notes/teacher-reads-the-students-week.md b/docs/plans/switch-ledger/notes/teacher-reads-the-students-week.md
+new file mode 100644
+index 000000000..58cbf37d5
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teacher-reads-the-students-week.md
+@@ -0,0 +1,26 @@
++# A teacher reading a student's week is not spoken to as the student
++
++HELD for the owner's yes. Goes on top of the given-week patch and the greeting patch, never without them.
++
++**Where.** Students, a student, My Math Path: the Mastery Overview and the Path tab. Both teacher views.
++
++**What was wrong.** The week's box said "Your weekly target" and "This goes to your teacher when the week closes" to the teacher.
++
++**New words, for a teacher only:**
++
++| The student reads | The teacher reads |
++|---|---|
++| Your weekly target | Weekly target |
++| Your Weekly Math Path | Weekly Math Path |
++| Finish 2 more sessions to earn at least 80. | 2 more sessions to earn at least 80. |
++| This goes to your teacher when the week closes on Sunday night. | The grade is final when the week closes on Sunday night. |
++| Your teacher has this grade for the week. | This is the grade for the week. |
++| View and continue this week's Path | View this week's Path |
++| Your skills map | Skills map |
++| Recommended for you / You chose this instead of ... | Recommended / The student chose this instead of ... |
++
++The numbers come from the same summary in both cases.
++
++**One control goes away for a teacher.** The given-week patch would offer a teacher the student's own swap ("Want something else?"). A teacher's pick is saved nowhere and only changes the teacher's screen, so it is not offered.
++
++**Left as it is.** The student's page: a test holds its words, and 109 drawings of it are byte for byte what they were. The sentences the Path engine writes about each skill, and the CCMR tab, are not changed.
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+index 97b1d091a..fb570fc1f 100644
+--- a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+@@ -1,5 +1,7 @@
+ [
++{"key":"20bc8625e63c32a0","at":"+774,3","box":"a","what":"NEEDS THE OWNER'S YES. The Path tab tells the week's box that a teacher is reading, and its free-choice line speaks about the student. Seen in both teacher views. The student's page is unchanged."},
+ {"key":"26eab9ead194d53f","at":"+384,2","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
++{"key":"271486a4aea65b22","at":"+865","box":"a","what":"NEEDS THE OWNER'S YES. The Path tab tells the week's box that a teacher is reading, and its free-choice line speaks about the student. Seen in both teacher views. The student's page is unchanged."},
+ {"key":"640dea30b7c8984b","at":"+417,10","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+ {"key":"6fbe81081b54cd05","at":"+488,3","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+ {"key":"a3a9a7e5a419bf6d","at":"+477,4","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathDashboard.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathDashboard.jsx.json
+index 79664f22e..fa9419549 100644
+--- a/docs/plans/switch-ledger/src/components/student/MyMathPathDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathDashboard.jsx.json
+@@ -1,4 +1,7 @@
+ [
++{"key":"0d2c641c1f54376f","at":"+95","box":"a","what":"NEEDS THE OWNER'S YES. The overview tells the week's box that a teacher is reading, and its map heading and Path button say it plainly to a teacher. Seen in both teacher views. The student's page is unchanged."},
++{"key":"246fd5582dc91c34","at":"+114","box":"a","what":"NEEDS THE OWNER'S YES. The overview tells the week's box that a teacher is reading, and its map heading and Path button say it plainly to a teacher. Seen in both teacher views. The student's page is unchanged."},
++{"key":"705b3c2ae47bf36c","at":"+104","box":"a","what":"NEEDS THE OWNER'S YES. The overview tells the week's box that a teacher is reading, and its map heading and Path button say it plainly to a teacher. Seen in both teacher views. The student's page is unchanged."},
+ {"key":"78d88c50dccd2992","at":"+84","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+ {"key":"7a3a9ed85f97781f","at":"+76,2","box":"d","what":"A teacher reading a student's My Math Path sees the student's name and the course, not the student's own greeting; also the lines that patch shares with the given-week fix. The student's page is unchanged."},
+ {"key":"d730ef503631526e","at":"+35,4","box":"d","what":"A teacher reading a student's My Math Path sees the student's name and the course, not the student's own greeting; also the lines that patch shares with the given-week fix. The student's page is unchanged."}
+diff --git a/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json b/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json
+new file mode 100644
+index 000000000..2e01127fe
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json
+@@ -0,0 +1,21 @@
++[
++{"key":"1d0e0618ba1a211b","at":"+536","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
++{"key":"2dd0b994be6a3e77","at":"+466,5","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
++{"key":"33d4d73bcc49e201","at":"+301","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
++{"key":"4a31a4100f883124","at":"+409","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
++{"key":"62d69da93e395f13","at":"+406","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
++{"key":"71727bcde13f01c7","at":"+389","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
++{"key":"75d310e192a2e9ed","at":"+361","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
++{"key":"79d6e6cff8523b62","at":"+494,3","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
++{"key":"7bd17ab3881795d8","at":"+447","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
++{"key":"7c47a7be5c711b95","at":"+481","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
++{"key":"9f82976c0e4918b5","at":"+390","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
++{"key":"a04fe75b680ddb3e","at":"+351,3","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
++{"key":"a6d56713b568c1b9","at":"+363,4","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
++{"key":"ba1b8ce200e332a3","at":"+231,16","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
++{"key":"bd975c2d8f67e5e4","at":"+414,3","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
++{"key":"cc93beb8be42b1d0","at":"+451,3","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
++{"key":"d0ce288ea01b884f","at":"+140","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
++{"key":"dbaf0c70ca5f547b","at":"+294","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
++{"key":"fe994c64a3a43e17","at":"+524,2","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."}
++]
+diff --git a/src/components/student/MyMathPathApp.jsx b/src/components/student/MyMathPathApp.jsx
+index 39b61b904..777e8e011 100644
+--- a/src/components/student/MyMathPathApp.jsx
++++ b/src/components/student/MyMathPathApp.jsx
+@@ -771,7 +771,9 @@ export const MyMathPathExperience = ({
+   // never the person a learning platform should be turning away.
+   const weeklyFreeChoiceLocked = false;
+   const weeklyFreeChoiceMessage = weeklyGoal && weeklyProgress && weeklyProgress.remaining > 0
+-    ? `Open whenever you want. Your ${weeklyProgress.required} weekly sessions above are what counts toward this week — ${weeklyProgress.remaining} still to go.`
++    ? readOnly
++      ? `Open to the student at any time. The ${weeklyProgress.required} weekly sessions above are what counts toward this week — ${weeklyProgress.remaining} still to go.`
++      : `Open whenever you want. Your ${weeklyProgress.required} weekly sessions above are what counts toward this week — ${weeklyProgress.remaining} still to go.`
+     : null;
+ 
+   const returnToDashboard = () => {
+@@ -860,6 +862,7 @@ export const MyMathPathExperience = ({
+                 onRetryFacts={retryWeeklyFacts}
+                 onStartSession={startWeeklySession}
+                 onChooseAlternative={chooseWeeklySlotAlternative}
++                teacherView={readOnly}
+               />
+             </div>
+           )}
+diff --git a/src/components/student/MyMathPathDashboard.jsx b/src/components/student/MyMathPathDashboard.jsx
+index f210ad112..083e863f4 100644
+--- a/src/components/student/MyMathPathDashboard.jsx
++++ b/src/components/student/MyMathPathDashboard.jsx
+@@ -92,6 +92,7 @@ export const MyMathPathDashboard = ({
+             completedSlots={completedSlots}
+             inProgress={weeklyInProgress}
+             onStartSession={onStartWeeklySession}
++            teacherView={teacherView}
+             compact
+           />
+           {onOpenPath && (
+@@ -100,7 +101,7 @@ export const MyMathPathDashboard = ({
+               onClick={onOpenPath}
+               style={{ marginTop: 9, minHeight: 44, padding: '9px 14px', border: '1px solid var(--mm-tint-border)', borderRadius: 9, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 850, cursor: 'pointer' }}
+             >
+-              View and continue this week&apos;s Path
++              {teacherView ? 'View' : 'View and continue'} this week&apos;s Path
+             </button>
+           )}
+         </div>
+@@ -110,7 +111,7 @@ export const MyMathPathDashboard = ({
+           focus card would drift down the page with it. */}
+       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '22px', alignItems: 'start' }}>
+         <div style={{ minWidth: 0, padding: '18px', border: '1px solid var(--mm-border)', borderRadius: '12px', background: 'var(--mm-surface)' }}>
+-          <h2 style={{ margin: '0 0 10px', fontSize: 'calc(18 * var(--mm-px))', color: 'var(--mm-text)', textAlign: 'left' }}>Your skills map</h2>
++          <h2 style={{ margin: '0 0 10px', fontSize: 'calc(18 * var(--mm-px))', color: 'var(--mm-text)', textAlign: 'left' }}>{teacherView ? 'Skills map' : 'Your skills map'}</h2>
+           <MyMathPathWheel masteryProfilesByTEKS={masteryProfilesByTEKS} skillProgressByTEKS={skillProgressByTEKS} onSelectTEKS={setSelectedTeks} courseId={courseId} />
+         </div>
+ 
+diff --git a/src/components/student/WeeklyPathGoalPanel.jsx b/src/components/student/WeeklyPathGoalPanel.jsx
+index 586e66392..5d59fceb1 100644
+--- a/src/components/student/WeeklyPathGoalPanel.jsx
++++ b/src/components/student/WeeklyPathGoalPanel.jsx
+@@ -137,6 +137,7 @@ function SlotChoice({ session, onChoose, disabled }) {
+   const [open, setOpen] = useState(false);
+   const choice = describeSlotChoice(session);
+   if (!choice.canChoose) return null;
++  if (!onChoose) return null;
+ 
+   const options = [
+     {
+@@ -228,7 +229,22 @@ export const weeklyFactsBlockedLabel = (factsStatus) => (
+   factsStatus === 'loading' ? 'Checking your week…' : null
+ );
+ 
+-function SessionCard({ session, done, active = null, onStart, onChoose, disabled, total, blockedLabel = null, swapHidden = false, isNext = false, starting = false }) {
++/**
++ * The same grade, said to the teacher who is reading the student's week: the
++ * summary's numbers, floor and closing day, with only its two sentences said
++ * about the student. (Working the floor or the day out again here would add to
++ * every page's first load.)
++ */
++const gradeWordsForTeacher = (summary) => summary && {
++  ...summary,
++  nextStep: summary.final ? null
++    : summary.complete ? 'Every session is done. Anything more is extra practice.'
++      : summary.nextStep.replace(/^Finish /, ''),
++  teacherNote: summary.final ? 'This is the grade for the week.'
++    : `The grade is final when the week closes${summary.teacherNote.match(/ on \w+ night/)?.[0] || ''}.`,
++};
++
++function SessionCard({ session, done, active = null, onStart, onChoose, disabled, total, blockedLabel = null, swapHidden = false, isNext = false, starting = false, teacherView = false }) {
+   const tone = PURPOSE_TONE[session.purpose] || PURPOSE_TONE[PURPOSE.CURRENT_LEARNING];
+   const choice = describeSlotChoice(session);
+   const highlighted = isNext && !done;
+@@ -272,14 +288,14 @@ function SessionCard({ session, done, active = null, onStart, onChoose, disabled
+         </div>
+ 
+         <div style={{ fontSize: 'calc(11.5 * var(--mm-px))', fontWeight: 800, color: choice.chose ? 'var(--mm-success-text)' : 'var(--mm-text-muted)' }}>
+-          {choice.chose ? `You chose this instead of ${choice.recommendedLabel}` : 'Recommended for you'}
++          {choice.chose ? `${teacherView ? 'The student' : 'You'} chose this instead of ${choice.recommendedLabel}` : teacherView ? 'Recommended' : 'Recommended for you'}
+         </div>
+ 
+         <div style={MUTED}>{session.studentExplanation}</div>
+ 
+         {done ? (
+           <div style={{ color: 'var(--mm-success-text)', fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 800 }}>
+-            This session counted toward your weekly target.
++            This session counted toward {teacherView ? 'the' : 'your'} weekly target.
+           </div>
+         ) : (
+           <button
+@@ -328,6 +344,9 @@ export default function WeeklyPathGoalPanel({
+   onChooseAlternative = null,
+   busy = false,
+   compact = false,
++  // A teacher is reading this student's week (Students, a student, My Math
++  // Path): the same facts, said about the student and not to them.
++  teacherView = false,
+ }) {
+   // Which card's Start the student pressed, so "Starting…" shows on THAT
+   // card (sessions can be done in any order), not on the "Do this next" one.
+@@ -335,10 +354,12 @@ export default function WeeklyPathGoalPanel({
+   if (!goal || !goal.sessions?.length) {
+     return (
+       <section style={CARD}>
+-        <h2 style={{ margin: 0, fontSize: 'calc(18 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>Your weekly target</h2>
++        <h2 style={{ margin: 0, fontSize: 'calc(18 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{teacherView ? 'Weekly target' : 'Your weekly target'}</h2>
+         <p style={{ ...MUTED, marginTop: 8 }}>
+-          MathMaster is putting this week&apos;s Path together. Check back in a moment — and if it
+-          stays like this, tell your teacher, because that is not supposed to happen.
++          {teacherView
++            ? 'This student has no Path sessions planned for this week yet.'
++            : <>MathMaster is putting this week&apos;s Path together. Check back in a moment — and if it
++              stays like this, tell your teacher, because that is not supposed to happen.</>}
+         </p>
+       </section>
+     );
+@@ -361,11 +382,12 @@ export default function WeeklyPathGoalPanel({
+   const swapOffered = !launchBlocked && weeklyGoalOffersSwap({ goal, completedSlots, inProgress });
+   // Null when the caller has no completions to hand, which simply means no
+   // grade card rather than a wrong one.
+-  const gradeSummary = Array.isArray(completions)
++  const studentGrade = Array.isArray(completions)
+     // Graded as the Classroom publisher grades it (publishedWeeklyGoal): the
+     // frozen goal, not the teacher's live settings merged over it.
+     ? describeWeeklyGradeForStudent({ goal: publishedWeeklyGoal(goal), completions })
+     : null;
++  const gradeSummary = teacherView ? gradeWordsForTeacher(studentGrade) : studentGrade;
+ 
+   if (compact) {
+     return (
+@@ -377,15 +399,17 @@ export default function WeeklyPathGoalPanel({
+       }}>
+         <div>
+           <div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 950, letterSpacing: '.07em', textTransform: 'uppercase', color: complete ? 'var(--mm-success-text)' : 'var(--mm-primary-text)' }}>
+-            {complete ? 'Weekly target complete' : 'Your weekly target'}
++            {complete ? 'Weekly target complete' : teacherView ? 'Weekly target' : 'Your weekly target'}
+           </div>
+           <strong style={{ display: 'block', marginTop: 4, fontSize: 'calc(17 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>
+-            {complete ? `You hit all ${required} sessions.` : `${completed} of ${required} sessions complete · ${remaining} to go`}
++            {complete ? (teacherView ? `All ${required} sessions complete.` : `You hit all ${required} sessions.`) : `${completed} of ${required} sessions complete · ${remaining} to go`}
+           </strong>
+           <span style={{ ...MUTED, display: 'block', marginTop: 3 }}>
+             {/* This compact summary has no session cards, so it says where
+                 the swap control is rather than pointing at one. */}
+-            {complete
++            {teacherView
++              ? (complete ? 'Anything more is extra practice.' : 'The sessions can be done in any order.')
++              : complete
+               ? 'Anything else you practise this week is extra.'
+               : swapOffered
+                 ? 'Do them in any order. On your Path, some sessions let you swap in a different skill.'
+@@ -416,11 +440,13 @@ export default function WeeklyPathGoalPanel({
+               {complete ? '🎉 Goal hit' : 'This week'}
+             </div>
+             <h2 style={{ margin: '3px 0 0', fontSize: complete ? 'calc(24 * var(--mm-px))' : 'calc(19 * var(--mm-px))', color: complete ? 'var(--mm-success-text)' : 'var(--mm-text-strong)' }}>
+-              {complete ? 'Weekly target complete!' : 'Your Weekly Math Path'}
++              {complete ? 'Weekly target complete!' : teacherView ? 'Weekly Math Path' : 'Your Weekly Math Path'}
+             </h2>
+             {!complete && (
+               <p style={{ ...MUTED, margin: '5px 0 0', fontSize: 'calc(13 * var(--mm-px))' }}>
+-                {swapOffered
++                {teacherView
++                  ? 'MathMaster picked these for the student and says why. They can be done in any order.'
++                  : swapOffered
+                   ? 'MathMaster picked these for you and says why. Do them in any order — and if a different skill would help you more, swap it on a card that offers other options.'
+                   : 'MathMaster picked these for you and says why. Do them in any order.'}
+               </p>
+@@ -433,7 +459,11 @@ export default function WeeklyPathGoalPanel({
+         </div>
+ 
+         <div style={{ ...MUTED, fontSize: complete ? 'calc(15 * var(--mm-px))' : 'calc(14 * var(--mm-px))', color: complete ? 'var(--mm-success-text)' : MUTED.color, fontWeight: complete ? 700 : 400 }}>
+-          {complete
++          {teacherView
++            ? (complete
++              ? `All ${required} of ${required} Path sessions are complete this week. Anything more is extra practice.`
++              : `${completed} of ${required} weekly sessions done — ${remaining} to go.`)
++            : complete
+             ? `You completed all ${required} of ${required} Path sessions this week. Anything else you do now is extra practice.`
+             : `${completed} of ${required} weekly sessions done — ${remaining} to go. Practising anything else on your Path is always open; these are the ones that count toward the week.`}
+         </div>
+@@ -444,7 +474,7 @@ export default function WeeklyPathGoalPanel({
+         )}
+         {progress?.overdue && (
+           <div style={{ ...MUTED, fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-warning-text)' }}>
+-            This week&apos;s goal is past its due date. You can still finish it — the practice still counts toward what you know.
++            This week&apos;s goal is past its due date. {teacherView ? 'The student' : 'You'} can still finish it — the practice still counts toward what {teacherView ? 'they' : 'you'} know.
+           </div>
+         )}
+       </header>
+@@ -457,7 +487,9 @@ export default function WeeklyPathGoalPanel({
+           border: '1px solid var(--mm-warning-border-soft)', background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)',
+         }}>
+           <span style={{ fontSize: 'calc(13.5 * var(--mm-px))', fontWeight: 700, lineHeight: 1.5, flex: '1 1 240px' }}>
+-            MathMaster couldn&apos;t check which weekly sessions you&apos;ve already started, so Start is paused.
++            {teacherView
++              ? <>MathMaster couldn&apos;t check this student&apos;s sessions for the week.</>
++              : <>MathMaster couldn&apos;t check which weekly sessions you&apos;ve already started, so Start is paused.</>}
+           </span>
+           {onRetryFacts && (
+             <button
+@@ -490,13 +522,15 @@ export default function WeeklyPathGoalPanel({
+             done={done.has(session.slot)}
+             active={done.has(session.slot) ? null : inProgressForSlot(inProgress, session)}
+             onStart={onStartSession ? (started) => { setStartingSlot(started?.slot ?? null); onStartSession(started); } : null}
+-            onChoose={onChooseAlternative}
++            // The swap is the student's: a teacher's pick would be saved nowhere.
++            onChoose={teacherView ? null : onChooseAlternative}
+             disabled={busy || launchBlocked}
+             blockedLabel={blockedLabel}
+             swapHidden={launchBlocked}
+             total={required}
+             isNext={session.slot === next?.slot}
+             starting={busy && session.slot === startingSlot}
++            teacherView={teacherView}
+           />
+         ))}
+       </ul>
+diff --git a/tests/browser/accessibilityTeacherStudentDetailTabs.mjs b/tests/browser/accessibilityTeacherStudentDetailTabs.mjs
+index 863bf7f85..7b1cb82f3 100644
+--- a/tests/browser/accessibilityTeacherStudentDetailTabs.mjs
++++ b/tests/browser/accessibilityTeacherStudentDetailTabs.mjs
+@@ -13,7 +13,9 @@
+  *   D6  Enter and Space select, and the Tab stop, the panel's name and the view under it follow;
+  *   D7  My Math Path states the count and the "Grade so far" the student's own page states, from the same records (it
+  *       read "0 of 4 sessions complete" and 0 for a student who had done some, by planning the week again), and
+- *       states neither when the server refuses to answer.
++ *       states neither when the server refuses to answer;
++ *   D8  and it does not speak to the teacher as the student ("Your weekly target", "This goes to your teacher"), on
++ *       the overview or on the Path tab, while the student's own page keeps those words.
+  *
+  *   TEACHER_HARNESS_PORT=5188 npx vite --config tests/browser/accessibilityAppHarness.vite.config.mjs &
+  *   node tests/browser/accessibilityTeacherStudentDetailTabs.mjs
+@@ -51,6 +53,9 @@ const weekStated = async (scope) => {
+   const text = (await scope.innerText()).replace(/\s+/g, ' ');
+   return `${text.match(/\d+ of \d+ sessions complete/)?.[0] ?? 'no count'}, grade ${text.match(/grade so far ([\d.]+)/i)?.[1] ?? 'none'}`;
+ };
++// The week's words that are said to the student, and only to the student.
++const TO_THE_STUDENT = /Your weekly target|Your Weekly Math Path|goes to your teacher|Your skills map|View and continue|Your \d+ weekly sessions|Recommended for you|Want something else/gi;
++const saidToTheStudent = async (scope) => [...new Set((await scope.innerText()).replace(/\s+/g, ' ').match(TO_THE_STUDENT) || [])];
+ const panelShows = async (page, name) => (await page.getByRole('tabpanel', { name, exact: true }).count()) === 1
+   && (await page.getByRole('tabpanel', { name, exact: true }).getByRole('heading', { name: VIEW_HEADING[name], exact: true }).count()) === 1;
+ 
+@@ -127,6 +132,7 @@ try {
+       await own.getByText(/grade so far/i).first().waitFor({ timeout: 30_000 }).catch(() => {});
+       await own.waitForTimeout(1500);
+       const ownWeek = await weekStated(own.locator('body'));
++      const ownWords = await saidToTheStudent(own.locator('body'));
+       await own.close();
+ 
+       const pathPanel = page.getByRole('tabpanel', { name: 'My Math Path', exact: true });
+@@ -138,6 +144,13 @@ try {
+       const teacherWeek = await weekStated(pathPanel);
+       check(tag, /^2 of 3 sessions complete, grade [1-9]/.test(ownWeek), `D7 the student's own page states the week they were given (${ownWeek})`);
+       check(tag, teacherWeek === ownWeek, `D7 the teacher's My Math Path states the same (${teacherWeek})`);
++      check(tag, ownWords.length >= 4, `D8 the student's own overview speaks to the student (${ownWords.join(' / ') || 'nothing'})`);
++      const overviewWords = await saidToTheStudent(pathPanel);
++      check(tag, overviewWords.length === 0, `D8 the teacher's overview does not (${overviewWords.join(' / ') || 'nothing'})`);
++      await pathPanel.getByRole('button', { name: "View this week's Path", exact: true }).or(pathPanel.getByRole('button', { name: "View and continue this week's Path", exact: true })).evaluate((button) => button.click());
++      await pathPanel.getByText(/Weekly session 3 of 3/).waitFor({ timeout: 20_000 });
++      const pathWords = await saidToTheStudent(pathPanel);
++      check(tag, pathWords.length === 0, `D8 nor does the teacher's Path tab (${pathWords.join(' / ') || 'nothing'})`);
+       await page.locator(`${LIST} [role="tab"]`, { hasText: 'Overview' }).evaluate((tab) => tab.click());
+       await page.evaluate(() => { window.__mmHarness.weeklyPathFails = true; });
+       await openPath();
+diff --git a/tests/platform/teacherReadsTheStudentsWeek.test.mjs b/tests/platform/teacherReadsTheStudentsWeek.test.mjs
+new file mode 100644
+index 000000000..9924d2f2c
+--- /dev/null
++++ b/tests/platform/teacherReadsTheStudentsWeek.test.mjs
+@@ -0,0 +1,120 @@
++// A TEACHER READING A STUDENT'S WEEK IS NOT SPOKEN TO AS THE STUDENT
++// (Students → a student → My Math Path).
++//
++// The week's box said "Your weekly target" and "This goes to your teacher" to
++// the teacher. The same box is drawn here for both readers, in every state a
++// week can be in: the teacher's never says "you" or "your", the student's
++// keeps its own words, and both show the same numbers.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { createElement } from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++import { evaluateWeeklyGoalProgress, weekKeyFor } from '../../src/platform/path/weeklyPathGoal.js';
++import { buildStudentPathOptions } from '../../src/platform/path/studentPathOptions.js';
++import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
++import { RERENDERING_SHIM, findElement } from './helpers/rerenderingComponent.mjs';
++
++let server; let Panel; let Dashboard;
++before(async () => {
++  server = await createServer({ configFile: false, appType: 'custom', logLevel: 'silent', server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] }, esbuild: { jsx: 'automatic' } });
++  Panel = (await server.ssrLoadModule('/src/components/student/WeeklyPathGoalPanel.jsx')).default;
++  Dashboard = (await server.ssrLoadModule('/src/components/student/MyMathPathDashboard.jsx')).default;
++});
++after(() => server?.close());
++
++const DAY = 24 * 60 * 60 * 1000;
++const slot = (number, over = {}) => ({ slot: number, weeklySlotKey: `given:${number}`, skillId: `teks:A.${number}A`, teksCode: `A.${number}A`, studentLabel: `Skill ${number}`, studentExplanation: 'A made-up reason.', purpose: 'current_learning', ...over });
++const goalDue = (dueAt, sessions = [slot(1), slot(2, { alternatives: [{ skillId: 'teks:A.8A', teksCode: 'A.8A', studentLabel: 'Skill 8', swapReason: 'Another way in.' }], studentChose: true, recommendedLabel: 'Skill 9', recommendedSkillId: 'teks:A.9A' }), slot(3)]) => ({ weekKey: '2026-W40', goalSessions: 3, dueAt, sessions });
++const done = (count) => Array.from({ length: count }, (_, index) => ({ status: 'completed', sessionId: `s${index + 1}`, completedAt: Date.now() - DAY, teksCode: `A.${index + 1}A`, accuracy: 0.9, weekKey: '2026-W40', weeklySlotKey: `given:${index + 1}`, weeklySlot: index + 1 }));
++
++// [name, when the week closes, sessions finished]
++const STATES = [['not started', 3 * DAY, 0], ['one done', 3 * DAY, 1], ['all done', 3 * DAY, 3], ['past its due date', -10 * DAY, 1], ['closed and complete', -10 * DAY, 3]];
++const week = (closesIn, finished) => {
++  const goal = goalDue(Date.now() + closesIn); const completions = done(finished);
++  return { goal, completions, progress: evaluateWeeklyGoalProgress({ goal, completions }), completedSlots: completions.map((entry) => entry.weeklySlot) };
++};
++const words = (element) => renderToStaticMarkup(element).replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\s+/g, ' ').trim();
++// Drawn as My Math Path draws it: with its Start, its swap and its retry.
++const said = (props) => words(createElement(Panel, { onStartSession() {}, onChooseAlternative() {}, onRetryFacts() {}, ...props }));
++const TO_THE_READER = /\b(you|your|yours|you've|you're)\b/i;
++
++test('the teacher\'s box never speaks to the student, in any state of the week', () => {
++  for (const compact of [true, false]) for (const [name, closesIn, finished] of STATES) {
++    const props = { ...week(closesIn, finished), compact };
++    const where = `${compact ? 'overview' : 'path'}, ${name}`;
++    assert.doesNotMatch(said({ ...props, teacherView: true }), TO_THE_READER, where);
++    assert.match(said(props), TO_THE_READER, `${where}: the student is still spoken to`);
++  }
++  assert.doesNotMatch(said({ goal: null, teacherView: true }), TO_THE_READER, 'no week yet');
++  assert.match(said({ goal: null }), /Your weekly target.*tell your teacher/);
++});
++
++test('both readers are shown the same numbers', () => {
++  const numbers = (text) => [text.match(/(\d+) of (\d+) done/)?.slice(1), text.match(/([\d.]+) \/ 100/)?.[1]];
++  for (const compact of [true, false]) for (const [name, closesIn, finished] of STATES) {
++    const props = { ...week(closesIn, finished), compact };
++    const [teacher, student] = [numbers(said({ ...props, teacherView: true })), numbers(said(props))];
++    assert.ok(student[0] && student[1], `${name}: there are numbers to compare`);
++    assert.deepEqual(teacher, student, name);
++  }
++});
++
++test('the teacher reads what is left, what it earns, and when the grade is final', () => {
++  const floor = said({ ...week(3 * DAY, 1), compact: true }).match(/Finish 2 more sessions to earn at least (\d+)\./)[1];
++  const open = said({ ...week(3 * DAY, 1), compact: true, teacherView: true });
++  assert.ok(open.includes(` 2 more sessions to earn at least ${floor}.`) && !open.includes('Finish'), open);
++  assert.match(open, /The grade is final when the week closes on \w+day night\./);
++  assert.match(said({ ...week(3 * DAY, 2), compact: true, teacherView: true }), /1 more session to earn/);
++  assert.match(said({ ...week(-10 * DAY, 1), compact: true, teacherView: true }), /This is the grade for the week\./);
++});
++
++test('the overview hands the box its reader, and names the map and the button for them', () => {
++  const props = { studentName: 'Sample Student', courseId: 'algebra1', weeklyGoal: week(3 * DAY, 1).goal, weeklyCompletions: done(1), onOpenPath() {} };
++  const teacher = words(createElement(Dashboard, { ...props, teacherView: true }));
++  const student = words(createElement(Dashboard, props));
++  assert.match(teacher, /\bWeekly target\b/);
++  assert.doesNotMatch(teacher, /Your weekly target|goes to your teacher|Your skills map|View and continue/);
++  assert.match(teacher, /View this week's Path.*Skills map/);
++  assert.match(student, /Your weekly target.*This goes to your teacher when the week closes.*View and continue this week's Path.*Your skills map/);
++});
++
++test('a teacher is not offered the student\'s swap, nor told that Start is paused', () => {
++  const week2 = { ...week(3 * DAY, 1), compact: false };
++  assert.match(said(week2), /Want something else\?/);
++  assert.doesNotMatch(said({ ...week2, teacherView: true }), /Want something else\?/);
++  const failed = { ...week2, factsStatus: 'failed' };
++  assert.match(said(failed), /you've already started, so Start is paused\..*Try again/);
++  assert.match(said({ ...failed, teacherView: true }), /couldn't check this student's sessions for the week\..*Try again/);
++  assert.doesNotMatch(said({ ...failed, teacherView: true }), TO_THE_READER);
++});
++
++test('the Path tab hands the box its reader too', async () => {
++  const loader = await startAppModuleLoader({ components: true });
++  const here = globalThis.window;
++  try {
++    const { callableAnswers } = await loader.ssrLoadModule('/tests/platform/helpers/inertFirebase.mjs');
++    const { MyMathPathExperience } = await loader.ssrLoadModule('/src/components/student/MyMathPathApp.jsx');
++    const LivePanel = (await loader.ssrLoadModule('/src/components/student/WeeklyPathGoalPanel.jsx')).default;
++    const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
++    const student = { id: 'student-1', classId: 'class-1', profile: { course: 'algebra1', courseLevel: 'standard' } };
++    const given = { ...goalDue(Date.now() + 3 * DAY), studentId: student.id, weekKey: weekKeyFor(Date.now()), assignmentState: 'assigned' };
++    callableAnswers.set('getTeacherWeeklyPathCompletions', async () => ({ byStudentId: { 'student-1': [] }, goalsByStudentId: { 'student-1': given }, truncated: false }));
++    const props = { initialTab: 'path', studentId: student.id, studentName: 'Sample Student', studentProfile: student.profile, studentRecord: student, pathOptions: buildStudentPathOptions({ student, courseId: 'algebra1' }), courseId: 'algebra1', masteryData: { masteryProfilesByTEKS: {}, retentionSchedulesByTEKS: {} }, evidenceEvents: [], coverageOverride: { skills: {} } };
++    const shown = async (over) => {
++      const view = mount(MyMathPathExperience, { ...props, ...over });
++      for (let turn = 0; turn < 20; turn += 1) await Promise.resolve();
++      return { panel: findElement(view.output, (node) => node.type === LivePanel)?.props, message: findElement(view.output, (node) => typeof node.props?.freeChoiceMessage === 'string')?.props.freeChoiceMessage };
++    };
++    const teacher = await shown({ readOnly: true });
++    assert.equal(teacher.panel.teacherView, true);
++    assert.match(teacher.message, /The 3 weekly sessions above/);
++    assert.doesNotMatch(teacher.message, TO_THE_READER);
++    globalThis.window = { history: { state: null, replaceState() {}, pushState() {} }, location: { href: 'http://localhost/', pathname: '/', search: '', hash: '' }, addEventListener() {}, removeEventListener() {} };
++    const own = await shown({ readOnly: false, weeklyPathFacts: { frozenGoal: () => given, resolve: async () => given, follow: () => () => {} } });
++    assert.equal(own.panel.teacherView, false);
++  } finally {
++    globalThis.window = here;
++    await loader.close();
++  }
++});

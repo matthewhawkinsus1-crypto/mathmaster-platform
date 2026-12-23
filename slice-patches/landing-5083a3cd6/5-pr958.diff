@@ -1,0 +1,148 @@
+diff --git a/docs/plans/switch-ledger/src/TeacherHome.jsx.json b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
+index d04965fe4..c4056281d 100644
+--- a/docs/plans/switch-ledger/src/TeacherHome.jsx.json
++++ b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
+@@ -1,9 +1,12 @@
+ [
+ {"key":"205b59fcf03ee441","at":"+267","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach, and is told to ask the administrator instead of being sent to a screen they do not have. For everyone, Home says so when its controls are for the class in session and not the class chosen."},
+ {"key":"342049233d3ad822","at":"+22","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"5b086bb1232092b2","at":"+64","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"70036a9a5df464ba","at":"+51,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"7a8895c52754a505","at":"+421","box":"c","what":"One more name exported; nothing drawn changes"},
+ {"key":"85413384599b9fde","at":"+112,4","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach, and is told to ask the administrator instead of being sent to a screen they do not have. For everyone, Home says so when its controls are for the class in session and not the class chosen."},
++{"key":"86e77c238a30e99b","at":"+14","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"a996b1883086f270","at":"+251,6","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"aef6c0b28e278197","at":"+312","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"dc122304b383077a","at":"+36","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/ToReview.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/ToReview.jsx.json
+index 3e0fbaa52..99b0795f9 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/ToReview.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/ToReview.jsx.json
+@@ -4,9 +4,12 @@
+ {"key":"2f417d01fdade07b","at":"+123","box":"c","what":"Today's district reads the same words; one without the sync is not told about TEAMS"},
+ {"key":"4846ac249ec787ae","at":"+70,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
+ {"key":"49c3602bbb9c9df7","at":"+219","box":"c","what":"Today's district reads the same words; one without the sync is not told about TEAMS"},
++{"key":"4d187fff26220ad8","at":"+12,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"50bf50e2ee4da4d6","at":"+51,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
++{"key":"5aaa85cd99fa89bc","at":"+28","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"5cf5b722eafd0998","at":"+200,5","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
+ {"key":"6bc7f977139f0f80","at":"+46","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
++{"key":"796aa4ecf807653b","at":"+137,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"83a6abe4e394775b","at":"+198","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
+ {"key":"97299f6cd477f2ec","at":"+210","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
+ {"key":"a8697378b63a41d8","at":"+41,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
+@@ -15,5 +18,7 @@
+ {"key":"d7a541c5bbe9920a","at":"+23","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
+ {"key":"e1a6858b6a7a540e","at":"+150,20","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. To review lists Recoveries held for the teacher"},
+ {"key":"e5d5df27aa779bcb","at":"+83,4","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. To review lists Recoveries held for the teacher"},
+-{"key":"e6df722ef502770a","at":"+12,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. To review lists Recoveries held for the teacher"}
++{"key":"e6df722ef502770a","at":"+12,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. To review lists Recoveries held for the teacher"},
++{"key":"f38ae5e87235da43","at":"+28,2","box":"c","what":"A comment only: it says what the screen reads, with the late answers and the held Recoveries both there. Nothing drawn changes"},
++{"key":"fe6804330898cf5b","at":"+89,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
+ ]
+diff --git a/src/components/teacher/next/ToReview.jsx b/src/components/teacher/next/ToReview.jsx
+index c87f73041..a46818ca0 100644
+--- a/src/components/teacher/next/ToReview.jsx
++++ b/src/components/teacher/next/ToReview.jsx
+@@ -12,6 +12,8 @@
+  *   Held Recoveries     submitted Recoveries MathMaster could not grade: the
+  *                       grade waits, here and in TEAMS, until the teacher
+  *                       decides. Listed once the full records are here.
++ *   Late answers        answers that arrived after an assignment closed and
++ *                       wait for the teacher to count them or not.
+  *   Questions           what students left outside class ("Ask my teacher"):
+  *                       the same panel as Home, with the same rule (a count
+  *                       only while a class is in session).
+@@ -23,13 +25,14 @@
+  *   Completed           the Action Center's completed rows, folded.
+  *   Restore work        the classic Submission recovery tool, folded.
+  *
+- * Everything else is what Home reads (the same props).
++ * The late answers are asked of the server, as on the classic Home. Everything
++ * else is what Home reads (the same props).
+  */
+ import { useMemo, useState } from 'react';
+ // Through the classic Home's module, as the new Home takes it (see NewTeacherHome.jsx).
+ import { StudentQuestionsPanel } from '../../../TeacherHome.jsx';
+ import StudentSupportDashboard from '../StudentSupportDashboard.jsx';
+-import { StudentPersistenceRecoveryPanel } from '../../../app/teacher/teacherPanels.js';
++import { LateAnswersPanel, StudentPersistenceRecoveryPanel } from '../../../app/teacher/teacherPanels.js';
+ import { assignmentIsForStudent } from '../../../assignmentLifecycle.js';
+ import { classIdsForTeacher, studentsInClass } from '../../../../functions/shared/classModel.mjs';
+ import { STUDENT_NAME_UNAVAILABLE, buildStudentIdentityIndex, formatStudentName } from '../../../platform/studentName.js';
+@@ -102,6 +105,8 @@ export default function ToReview({ homeProps, onOpenStudentWork, actionItems = [
+   // Restore work: the classes this teacher may recover for, as the classic Home lists them.
+   const ownClassIds = new Set(classIdsForTeacher(classes, teacherEmail));
+   const recoveryClasses = classes.filter((entry) => entry?.classId && entry.status !== 'archived' && (isRootAdmin || ownClassIds.has(entry.classId)));
++  // Late answers: the class in the top bar, or every class of this teacher's own.
++  const lateClassIds = classRecord ? [classRecord.classId] : recoveryClasses.filter((entry) => ownClassIds.has(entry.classId)).map((entry) => entry.classId).slice(0, 30);
+   const recoveryClass = recoveryClasses.find((entry) => entry.classId === recoveryClassId) || null;
+   const recoveryAssignments = recoveryClass
+     ? assignments.filter((assignment) => assignmentIsForStudent(assignment, { classId: recoveryClass.classId }))
+@@ -168,6 +173,8 @@ export default function ToReview({ homeProps, onOpenStudentWork, actionItems = [
+         </section>
+       )}
+ 
++      <LateAnswersPanel classIds={lateClassIds} identityIndex={identityIndex} assignments={assignments} />
++
+       <section aria-labelledby="tn-review-questions" className="tn-needs">
+         <h3 id="tn-review-questions" className="tn-needs__title">Questions from students</h3>
+         {/* The questions' own status: the reviews' is said in their own section above (finding 10). */}
+diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
+index de659cff2..471782aae 100644
+--- a/tests/browser/teacherWorkflow/fakeFunctions.js
++++ b/tests/browser/teacherWorkflow/fakeFunctions.js
+@@ -1339,6 +1339,21 @@ const handlers = {
+       auditHistory,
+     });
+   },
++  // Answers that arrived after the close, read from the receipts as gradingFunctions.js reviewLateAnswers lists them.
++  // One class the caller does not teach refuses the whole request; the root administrator may ask for any. Deciding
++  // is not modelled here.
++  reviewLateAnswers: ({ action = 'list', classIds = [] } = {}) => {
++    const wanted = classIds.map((classId) => (harness.rootAdmin === true ? String(classId || '').trim() : requireClassTeacher(classId)));
++    if (!wanted.length) throw rejection('invalid-argument', 'Choose a class.');
++    if (action !== 'list') throw unimplementedCallableError('reviewLateAnswers: decide');
++    const answers = harnessStore.paths('studentSubmissionReceipts/')
++      .map((path) => ({ ...harnessStore.get(path), receiptId: path.split('/').pop() }))
++      .filter((receipt) => receipt.disposition === 'held-for-teacher' && wanted.includes(receipt.classId))
++      .map(({ receiptId, classId, studentId, assignmentId, questionIndex, issuedAt, capturedAt, closedAt }) => ({
++        receiptId, classId, studentId, assignmentId, questionNumber: Number(questionIndex) + 1, arrivedAt: issuedAt, deviceSaysAt: capturedAt, closedAt,
++      }));
++    return { answers, truncated: false };
++  },
+   // The class's week from the same documents the student's own callables read (getMyWeeklyPathCompletions and
+   // getStudentWeeklyPathGoalSnapshot below), by the same completion rule. A student with none of them has no entry.
+   getTeacherWeeklyPathCompletions: ({ classId, weekKey } = {}) => {
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index ae5e6686d..d5879490c 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -430,13 +430,25 @@ const JOURNEYS = [
+       await done(`tidy-${screen}`);
+     }
+   }, AT_SCALE],
+-  ['held', 'To review lists a Recovery held for the teacher, and one press opens that work', async (page, done) => {
++  ['held', 'To review lists a Recovery held for the teacher, then the answers that arrived after the close, and one press opens the held work', async (page, done) => {
++    const late = await page.evaluate(() => {
++      const store = window.__mmHarnessStore;
++      const studentId = store.paths('grades/').find((entry) => store.get(entry).classId === 'c-alg2-p3').split('/')[1];
++      const closedAt = Date.now() - 2 * 60 * 60_000;
++      store.set('studentSubmissionReceipts/late-one', { disposition: 'held-for-teacher', classId: 'c-alg2-p3', studentId, assignmentId: 'a-yesterday', questionIndex: 1, closedAt, capturedAt: closedAt - 60_000, issuedAt: closedAt + 60 * 60_000 });
++      return store.get('assignments/a-yesterday').title;
++    });
+     await place(page, 'grading');
+     await tab(page, 'To review');
+     const section = page.locator('section[aria-labelledby="tn-review-held"]');
+     const row = section.locator('li', { hasText: RECOVERY_ASSIGNMENT_TITLE });
+     await row.first().waitFor({ timeout: 60_000 });
+     if (await row.count() !== 1 || !/\(1\)/.test(await section.locator('h3').innerText()) || !/DOL/.test(await row.innerText())) throw new Error(await section.innerText());
++    const lateRow = page.locator('section[aria-labelledby="late-answers-title"] li', { hasText: late });
++    await lateRow.first().waitFor({ timeout: WAIT });
++    if (await lateRow.count() !== 1) throw new Error(`${await lateRow.count()} late answers listed; one waits`);
++    const order = await page.locator('.tn-home > section').evaluateAll((sections) => sections.map((node) => node.getAttribute('aria-labelledby')));
++    if (order.slice(0, 4).join() !== 'tn-review-integrity,tn-review-held,late-answers-title,tn-review-questions') throw new Error(`the sections are ${order.join()}`);
+     await done('held');
+     await row.getByRole('button', { name: 'Open work' }).click();
+     await page.locator('[data-recovery-audit-section="dol"][data-recovery-audit-status="held"]').waitFor({ timeout: 60_000 });
