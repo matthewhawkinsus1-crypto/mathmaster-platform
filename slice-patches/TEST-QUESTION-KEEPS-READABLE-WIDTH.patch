@@ -670,7 +670,7 @@ index 000000000..fe6997f7b
 +console.log(`${passes} passed, ${misses.length} missed`);
 +process.exit(misses.length ? 1 : 0);
 diff --git a/tests/platform/examToolLayout.test.mjs b/tests/platform/examToolLayout.test.mjs
-index 8bc0eb696..b8115f36c 100644
+index 8bc0eb696..3ff0f971b 100644
 --- a/tests/platform/examToolLayout.test.mjs
 +++ b/tests/platform/examToolLayout.test.mjs
 @@ -14,10 +14,11 @@ import test from 'node:test';
@@ -762,3 +762,19 @@ index 8bc0eb696..b8115f36c 100644
    // A wide tool widens the page with no window resize, so the column itself is
    // watched for as long as a tool is open (tests/browser/secureExamWideTool.mjs draws it).
    assert.match(hook, /const observer = typeof ResizeObserver === 'undefined' \? null : new ResizeObserver\(measure\);\s*if \(columnRef\.current\) observer\?\.observe\(columnRef\.current, \{ box: 'border-box' \}\);/);
+@@ -213,3 +249,15 @@ test('the container hook measures the column it pads and asks the pure rule', ()
+   const offset = region(HOOKS, 'const readOffset = (anchor) => {', '\n};\n', 'readOffset');
+   assert.match(offset, /getComputedStyle\(anchor\)\.getPropertyValue\('--mm-exam-toolbar-offset'\)/);
+ });
++
++test('what a student keeps when a tool gives way: the sheet\'s place, the tool in use, and a calculator that floats', () => {
++  const read = (name) => executableSource(readFileSync(new URL(`../../src/components/assessment/${name}`, import.meta.url), 'utf8'));
++  // Drawn in a browser by tests/browser/secureExamToolRoom.mjs, which is run by hand.
++  const kept = region(HOOKS, 'export const useKeptScroll = (panelRef, open) => {', '\n};\n', 'useKeptScroll');
++  assert.match(kept, /if \(!settling\) placeRef\.current = panel\.scrollTop;/, 'the place is kept as the student scrolls');
++  assert.match(kept, /if \(settling\) panel\.scrollTop = wanted;/, 'and set again on opening');
++  for (const name of ['SatReferenceSheet.jsx', 'AssignmentReferenceSheet.jsx']) assert.match(read(name), /useKeptScroll\(panelRef, open\);/, name);
++  const room = region(HOOKS, 'export const useExamToolRoom = (', '\n};\n', 'useExamToolRoom');
++  assert.match(room, /if \(examToolsFitSideBySide\(window\.innerWidth, readTextScale\(\)\)\) return;[\s\S]*document\.activeElement\?\.closest\?\.\(EXAM_TOOL_PANEL_SELECTOR\)[\s\S]*lastOpenedRef\.current;\s*window\.dispatchEvent\(new CustomEvent\(EXAM_TOOL_OPEN_EVENT, \{ detail: \{ tool \} \}\)\);/, 'two that stop fitting leave the one in use');
++  assert.match(read('GraphingCalculatorPanel.jsx'), /const narrow = useNarrowScreen\(layout === 'floating'\);/, 'an ordinary assignment\'s calculator still floats from 720');
++});

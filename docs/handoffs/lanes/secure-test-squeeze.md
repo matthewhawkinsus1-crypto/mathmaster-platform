@@ -1,16 +1,23 @@
 # Secure Test: the question beside the calculator and the reference sheet
 
-- **State (2026-12-23):** two patches cut on the lead's word and delivered for audit, in [`slice-patches/`](../../../slice-patches/README.md). Both **wait for the owner's yes**.
+- **State (2026-12-23):** one safeguard and two forms of one change delivered, in [`slice-patches/`](../../../slice-patches/README.md). All **wait for the owner's yes**.
 - **Main measured:** `5f52032a5c5c`. Made-up students only, Firebase emulators, inside a network with no way out.
 
 ## Deliveries
 
 | Order | Patch | What it does | State |
 | --- | --- | --- | --- |
-| 1 | `TEST-TOOLS-ROOM-REMEASURED` | Fault C: the tools' room is measured again when the page widens | For audit |
-| 2 | `TEST-QUESTION-KEEPS-READABLE-WIDTH`, on top of 1 | Faults A and B: the question keeps a readable width | For audit |
+| 1 | `TEST-TOOLS-ROOM-REMEASURED` | Fault C: the tools' room is measured again when the page widens | **Audit three: TAKE** |
+| 2, form 1 | `TEST-QUESTION-KEEPS-READABLE-WIDTH` | Faults A and B. On a tablet, or zoomed far in, the calculator covers the question | **Audit three: TAKE WITH ONE CHANGE**, tests only. The change is in |
+| 2, form 2 | `TEST-ONE-TOOL-FOR-LARGE-TEXT` | Fault B only. Tablets and zoomed Chromebooks stay as today | For audit. **Recommended** |
 
-Shas, trees, tests and bytes are in the patches' README.
+Take one form, never both. All on main `44403d0d1fe9`. Shas, trees, tests, bytes and the table of the two forms are in the patches' README.
+
+**Who form 1 affects: more than this lane first said.** Its calculator also covers the question on an ordinary Chromebook with large text, most often in a teacher's own Test. The list is in the patches' README, from the audit on `claude/lane-ll-audit-test-squeeze`.
+
+**The lead's ruling, 04:20 UTC:** test form 2 in a teacher's Test too, add the assignment fault below as a polish row, and send patch 1 and the form as two pull requests: joined, they fail the ledger.
+
+**The lead's ruling, 03:14 UTC:** add audit three's test, and cut the second form, because students copy numbers from the question into the calculator.
 
 ## A teacher's own Test, seen on the emulators
 
@@ -98,7 +105,9 @@ Share of the question on the screen, before anything is moved. Each window has a
 
 `src/platform/assessment/examToolLayout.js` promises the question at least 360 pixels, but checks that only when two tools are open. One tool docks from 720 up: 720 less the calculator's 480 leaves 240, and the card's margins take 36 more. The 360 is also a fixed number, so it does not grow with the student's text.
 
-## The rule, for a teacher
+## The rule of form 1, for a teacher
+
+Form 2 keeps only its second sentence, and only for two open tools.
 
 A tool sits beside the question only when the question keeps a readable width: about the width of a phone screen, and more when the student has made text bigger. If two tools do not both fit, opening one closes the other. If even one does not fit, it slides up from the bottom, as on a phone, and the student closes it to answer.
 
@@ -123,7 +132,8 @@ In `secure-test-squeeze/rig/`, built from the first-hour and Safari lanes' rigs.
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
 | Digital SAT practice test with a wide tool in it, 1400 wide and up, tools left open while moving (row 353) | The question is one word a line, or a tool covers its start | yes | student, once a practice test has such a question | `src/components/assessment/examToolDrawerHooks.js` (patch 1) | made-up student and question |
-| Digital SAT practice test, one tool open, upright tablet | The question is a thin column, two to four words a line | yes | student | `src/platform/assessment/examToolLayout.js` (patch 2) | made-up student, long question |
-| Digital SAT practice test, both tools open, text at 200% | Two words a line between the tools | no | student | the same file (patch 2) | the same |
+| Ordinary assignment, upright tablet, 175% zoom or a phone held sideways, press References | The sheet lies over half the task, the table and the answer box | yes | student | `src/components/student/MathToolMobileLayout.css:53` clears the room; the cure is in `AssignmentReferenceSheet.jsx` (being cut) | found by this lane's audit, made-up lesson |
+| Digital SAT practice test, one tool open, upright tablet | The question is a thin column, two to four words a line | yes | student | `src/platform/assessment/examToolLayout.js` (form 1; form 2 leaves it) | made-up student, long question |
+| Digital SAT practice test, both tools open, text at 200% | Two words a line between the tools | no | student | the same file (either form) | the same |
 | Digital SAT practice test, reference sheet open, text at 200% | "Close" touches the right edge of its button | no | student | `src/components/assessment/SatReferenceSheet.jsx` | the same |
 | STAAR mode, References and calculator both open, 1024 wide | The two windows hide nearly the whole question until one is moved or closed | yes | student | `src/components/staar/StaarShell.css` | the in-memory school's STAAR lesson |
