@@ -34,7 +34,7 @@ None adds to sign-in. The +3 and the +4 could not be brought to 0 (seven other f
 
 **Given to the question screen lane, whose file it is** (lanes lead's ruling): on a laptop, words that scroll under the fixed task card show faintly through the band beside it. [Before](polish-student-screens/batch-4/band-laptop-before.jpg), [with a solid band](polish-student-screens/batch-4/band-laptop-after.jpg).
 
-**Seen on this walk, not cut:**
+**Seen on this walk, not cut** (both seen in Inter only; not yet confirmed in CI's fonts):
 
 | Where | What a visitor sees | Embarrassing | Who sees it | File |
 | --- | --- | --- | --- | --- |
@@ -232,7 +232,7 @@ On `0d0883f236ff`: the stack of 26 (tree `835fc339357f`), and main's own `src` w
 - Checked on the stack as a whole, not patch by patch. F57's own check reads focus, not layout, and was not run again here; CI's `restored-draft-focus` job has it.
 - **All 82 of CI's browser jobs started again at 14:30 UTC**, in CI's fonts, from the start.
 - **The lead's correction of 14:36 UTC:** text in "Segoe UI" is narrower on CI than in Inter, so a layout red seen in Inter may be false too. **No layout patch of mine rests on such a red any more:** each is red on main in CI's fonts, above.
-- **Still seen in Inter only, so neither confirmed nor refuted:** the findings lower on this page that I did not cut and that measure width, the CCMR search box whose hint is cut off among them. To be looked at again in CI's fonts before anyone acts on them.
+- **Still seen in Inter only, so neither confirmed nor refuted:** the two findings under "Seen on this walk, not cut" (the CCMR search box and the Arial buttons). To be looked at again in CI's fonts before anyone acts on them.
 
 ## Main moved a fourth and fifth time: `474dd9eef5ed`, then `0d0883f236ff` (13:22 UTC, 23 December)
 
