@@ -2,6 +2,29 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-23 23:48 UTC: THE BALANCE, patch 3 7ca4379b: MY CHANGE IS IN, DIFFERENCE CONFIRMED. TAKE when the lane's full CI browser list is in. From audit one, 23 Dec.
+
+VERDICT: THE BALANCE, patch 3 7ca4379b: MY CHANGE IS IN, DIFFERENCE CONFIRMED. TAKE when the lane's full CI browser list is in. From audit one, 23 Dec.
+- Covers: claude/lane-build-balance at 2393767cc, patch 3 7ca4379b3bef2418…; 1, 2, 4 and 5 the same bytes. Trees on 5083a3cd6aac, rebuilt by me: 3 2d9d553887f2, 4 84b6c393a6e9, EXIT-TICKET-TIMING-ENDS 74dfe5ef6e16, whole stack b9a788a4fbe3, as the lane gives it. Ledger 0 for each and for the whole.
+- Only what you listed differs, with the ledger rows of those three files.
+
+BROKEN BY ME
+- "Start over" put back as a plain button: the lane's keyboard check is red, 3 runs of 3.
+- A pan that goes dead after the first finished move: panIsItsButton is red now, on the new board.
+- As cut, by keys: focus stays on "Start over", a second press does nothing, and Tab goes on to the next control.
+
+THE DIMMING LINE
+- The Lab's contrast, light and dark: 0 and 0, narrowed to this tool. Those runs do not show the dimmed, focused state, so I measured it.
+- The dimming fades the focus ring too, while the used-up button still has focus. Ring against page: light 4.51, down to 1.90; dark 9.70, down to 3.05; forced colours 11.31, down to 2.45. It can still be seen, and only on a button with nothing left to do, which the contrast rule exempts. Step Algebra dims its own used-up "Start over" in the same way, at 0.5.
+- OPTIONAL, not a condition: keep the ring at full strength by dimming the words and border by colour while the button has focus, not the whole button by opacity.
+
+The comment about the picture's words is right now.
+
+ALSO RUN: the lane's balanceScale.mjs whole 0; keyboard sweep for this tool, chromebook and phone, 0 and 0; Work View stage 4 for this tool on eight devices 0; all in CI's fonts with the math fonts loading. Switch off, whole stack: tests/tools with the tool's, the draft, the words, the Undo and the switchLedger tests, 2,209 pass, 0 fail; 17 plain checks 0. Switched-off build of 1 to 4 on 5083a3cd6aac: main's byte for byte, every file.
+Existing tests edited: none in this cut.
+Not run: the emulator suites, the full platform suite, first load with the switch on, the rest of CI's browser list.
+No new polish rows.
+
 ## 2026-12-23 23:23 UTC: THE BALANCE, patch 3 e6178def: THE PANS MAY KEEP THE MOUSE, and the green is earned. TAKE WITH ONE CHANGE: "Start over" drops a keyboard student's focus. From audit one, 23 Dec.
 
 VERDICT: THE BALANCE, patch 3 e6178def: THE PANS MAY KEEP THE MOUSE, and the green is earned. TAKE WITH ONE CHANGE: "Start over" drops a keyboard student's focus. From audit one, 23 Dec.
