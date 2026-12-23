@@ -1,0 +1,130 @@
+From 0dfd1ac32219250d3994a2dfe0677f96b4d067f4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 01:12:39 +0000
+Subject: [PATCH] The section shares add up to 100
+
+Each share was rounded alone, so four could add up to 101 or 99.
+Polish walk row 339. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
+---
+ ...polish-top-twenty-section-shares-add-up.md | 11 ++++++
+ .../student/GradeSectionBreakdown.jsx.json    |  4 ++
+ .../student/GradeSectionBreakdown.jsx         | 18 +++++++++
+ .../platform/sectionSharesAddUpTo100.test.mjs | 39 +++++++++++++++++++
+ 4 files changed, 72 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-section-shares-add-up.md
+ create mode 100644 docs/plans/switch-ledger/src/components/student/GradeSectionBreakdown.jsx.json
+ create mode 100644 tests/platform/sectionSharesAddUpTo100.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-section-shares-add-up.md b/docs/plans/switch-ledger/notes/polish-top-twenty-section-shares-add-up.md
+new file mode 100644
+index 000000000..91bdf1d75
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/polish-top-twenty-section-shares-add-up.md
+@@ -0,0 +1,11 @@
++# The section shares add up to 100 (lane: polish top twenty)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.** Polish walk row 339.
++
++**Where:** Student Grades, an assignment.
++
++**What was wrong:** Each share was rounded alone, so four could add up to 101 or 99.
++
++**What changes:** Each is rounded down and the points left go to the shares that lost the most, the earlier section first.
++
++**What does not:** No weight, score, grade or credit: only the printed "% of this grade". One thing to know: two sections of equal weight can print one apart (7% and 6%), because that is the only way whole numbers add to 100.
+diff --git a/docs/plans/switch-ledger/src/components/student/GradeSectionBreakdown.jsx.json b/docs/plans/switch-ledger/src/components/student/GradeSectionBreakdown.jsx.json
+new file mode 100644
+index 000000000..ea50ebf67
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/GradeSectionBreakdown.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"289185b084051d07","at":"+29,17","box":"a","what":"NEEDS THE OWNER'S YES: The section shares add up to 100 (polish walk row 339)"},
++{"key":"6c82e872fbac1053","at":"+54","box":"a","what":"NEEDS THE OWNER'S YES: The section shares add up to 100 (polish walk row 339)"}
++]
+diff --git a/src/components/student/GradeSectionBreakdown.jsx b/src/components/student/GradeSectionBreakdown.jsx
+index 0d9e43f5f..1fb4cf002 100644
+--- a/src/components/student/GradeSectionBreakdown.jsx
++++ b/src/components/student/GradeSectionBreakdown.jsx
+@@ -26,6 +26,23 @@ const SECTION_LABEL = {
+ // share of the assignment's points, read through gradeWeightTotals() and only
+ // present when the shares add up to the assignment's own grade. Absent, the
+ // breakdown shows the section grades alone, exactly as before.
++// Printed as whole percents that add up to 100: rounded one by one, 6.7, 6.7, 80
++// and 6.7 read 7, 7, 80 and 7. Each is rounded down, and the points left go to
++// the shares that lost the most (the earlier section on a tie).
++export const sharesOfOneHundred = (shares) => {
++  const parts = Object.entries(shares || {}).map(([key, share]) => ({ key, share, weight: Number(share?.possibleWeight) || 0 }));
++  const whole = parts.reduce((sum, { weight }) => sum + weight, 0);
++  if (!(whole > 0)) return shares;
++  parts.forEach((part) => {
++    const exact = (part.weight / whole) * 100;
++    part.percent = Math.floor(exact + 1e-9);
++    part.lost = exact - part.percent;
++  });
++  const left = 100 - parts.reduce((sum, { percent }) => sum + percent, 0);
++  [...parts].sort((a, b) => (Math.abs(a.lost - b.lost) < 1e-9 ? 0 : b.lost - a.lost)).slice(0, left).forEach((part) => { part.percent += 1; });
++  return Object.fromEntries(parts.map(({ key, share, percent }) => [key, { ...share, sharePercent: percent }]));
++};
++
+ // `spellExitTicket`: this breakdown is the screen's first mention of the exit
+ // ticket (a result page has one breakdown; Grades has one per row).
+ export default function GradeSectionBreakdown({ sections = {}, shares = null, hidden = false, compact = false, spellExitTicket = true }) {
+@@ -34,6 +51,7 @@ export default function GradeSectionBreakdown({ sections = {}, shares = null, hi
+     .filter(({ split }) => Number(split?.total) > 0);
+ 
+   if (!present.length) return null;
++  shares = sharesOfOneHundred(shares);
+ 
+   return (
+     <ul
+diff --git a/tests/platform/sectionSharesAddUpTo100.test.mjs b/tests/platform/sectionSharesAddUpTo100.test.mjs
+new file mode 100644
+index 000000000..64df7068a
+--- /dev/null
++++ b/tests/platform/sectionSharesAddUpTo100.test.mjs
+@@ -0,0 +1,39 @@
++// The section shares printed on Grades add up to 100 (polish walk row 339): 6.7, 6.7, 80 and 6.7 read 7, 7, 80 and 7.
++import test, { after } from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++
++let vite = null;
++after(async () => { await vite?.close(); });
++const load = async (path) => {
++  vite ||= await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  return vite.ssrLoadModule(path);
++};
++
++const ROLES = ['warmup', 'classwork', 'practice', 'dol'];
++const printed = async (weights) => {
++  const { default: Breakdown } = await load('/src/components/student/GradeSectionBreakdown.jsx');
++  const whole = weights.reduce((sum, weight) => sum + weight, 0);
++  const shares = Object.fromEntries(weights.map((weight, index) => [ROLES[index], { possibleWeight: weight, earnedWeight: weight, sharePercent: Math.round((weight / whole) * 100) }]));
++  const sections = Object.fromEntries(weights.map((_, index) => [ROLES[index], { total: 1, attempted: 1, score: 100 }]));
++  const html = renderToStaticMarkup(React.createElement(Breakdown, { sections, shares }));
++  return [...html.matchAll(/data-section-share="(\w+)"[^>]*>(\d+)(?:<!-- -->)?% of this grade/g)].map(([, , percent]) => Number(percent));
++};
++
++test('whatever the weights, the printed shares add up to 100 and none is a whole point off', async () => {
++  for (const weights of [[1, 1, 12, 1], [5, 5, 20, 5], [1, 1, 1], [2, 3, 2, 3], [1, 2, 4], [7, 11, 13, 17], [1]]) {
++    const shares = await printed(weights);
++    const whole = weights.reduce((sum, weight) => sum + weight, 0);
++    assert.equal(shares.length, weights.length);
++    assert.equal(shares.reduce((sum, share) => sum + share, 0), 100, String(weights));
++    shares.forEach((share, index) => assert.ok(Math.abs(share - (weights[index] / whole) * 100) < 1, String(weights)));
++  }
++  assert.deepEqual(await printed([1, 1, 12, 1]), [7, 7, 80, 6], 'on a tie the earlier section keeps the point');
++});
++
++test('with no shares handed in, none is printed', async () => {
++  const { default: Breakdown } = await load('/src/components/student/GradeSectionBreakdown.jsx');
++  assert.doesNotMatch(renderToStaticMarkup(React.createElement(Breakdown, { sections: { warmup: { total: 1, attempted: 1, score: 100 } } })), /of this grade/);
++});
+-- 
+2.43.0
+

@@ -1,0 +1,106 @@
+From 0463fe134cff49d696b395ef5db3cd8e2eb83f09 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 01:10:32 +0000
+Subject: [PATCH] A tied place fits in its medal
+
+"T-1st" broke over two lines and spilled out of its round medal.
+Polish walk row 36. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
+---
+ .../notes/polish-top-twenty-tied-medal.md     | 11 +++++++
+ .../ChallengeStudentShell.jsx.json            |  4 +++
+ .../liveChallenge/ChallengeStudentShell.jsx   |  4 ++-
+ .../platform/tiedMedalHoldsItsWords.test.mjs  | 32 +++++++++++++++++++
+ 4 files changed, 50 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-tied-medal.md
+ create mode 100644 docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json
+ create mode 100644 tests/platform/tiedMedalHoldsItsWords.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-tied-medal.md b/docs/plans/switch-ledger/notes/polish-top-twenty-tied-medal.md
+new file mode 100644
+index 000000000..799a19bbd
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/polish-top-twenty-tied-medal.md
+@@ -0,0 +1,11 @@
++# A tied place fits in its medal (lane: polish top twenty)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.** Polish walk row 36.
++
++**Where:** Live Challenge, a student's round results, tied for 1st, 2nd or 3rd.
++
++**What was wrong:** "T-1st" broke over two lines and spilled out of its round medal.
++
++**What changes:** A tie's medal is as wide as its words.
++
++**What does not:** A place held alone keeps its round medal. No place, point or word changes.
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json
+new file mode 100644
+index 000000000..4b009b8dd
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"32ae6408a24bbf63","at":"+55","box":"a","what":"NEEDS THE OWNER'S YES: A tied place fits in its medal (polish walk row 36)"},
++{"key":"36e676a428b90731","at":"+49,2","box":"a","what":"NEEDS THE OWNER'S YES: A tied place fits in its medal (polish walk row 36)"}
++]
+diff --git a/src/components/liveChallenge/ChallengeStudentShell.jsx b/src/components/liveChallenge/ChallengeStudentShell.jsx
+index d6e731f67..5150125e3 100644
+--- a/src/components/liveChallenge/ChallengeStudentShell.jsx
++++ b/src/components/liveChallenge/ChallengeStudentShell.jsx
+@@ -46,11 +46,13 @@ const eyebrow = { fontSize: 'calc(13 * var(--mm-px))', fontWeight: 1000, fontSty
+ const quietPanel = { padding: 16, borderRadius: 14, background: 'rgba(10,16,52,.72)', border: '1px solid rgba(53,227,255,.28)', textAlign: 'left', color: '#eef2ff' };
+ 
+ // `medal`: a round's 1st, 2nd or 3rd place, drawn as its medal.
++// "T-1st" is wider than a round medal: a tie's medal is as wide as its words.
++const TIED_MEDAL = Object.freeze({ true: { width: 'auto', padding: '0 .6em', borderRadius: 999, whiteSpace: 'nowrap' } });
+ function Stat({ value, label, medal = null }) {
+   return (
+     <div style={{ minWidth: 92 }}>
+       <div style={{ fontSize: 'clamp(calc(30 * var(--mm-px)), calc(8vw * var(--mm-text-scale, 1)), calc(40 * var(--mm-px)))', fontWeight: 1000, fontStyle: 'italic', color: '#f7f9ff', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>
+-        {medal ? <span className="mm-gp-medal" data-place={medal} style={{ fontSize: '.55em' }}>{value}</span> : value}
++        {medal ? <span className="mm-gp-medal" data-place={medal} style={{ fontSize: '.55em', ...TIED_MEDAL[String(value).startsWith('T-')] }}>{value}</span> : value}
+       </div>
+       <div style={{ marginTop: 6, fontSize: 'calc(13 * var(--mm-px))', fontWeight: 800, color: '#b8c4ef' }}>{label}</div>
+     </div>
+diff --git a/tests/platform/tiedMedalHoldsItsWords.test.mjs b/tests/platform/tiedMedalHoldsItsWords.test.mjs
+new file mode 100644
+index 000000000..9934dd45a
+--- /dev/null
++++ b/tests/platform/tiedMedalHoldsItsWords.test.mjs
+@@ -0,0 +1,32 @@
++// A tied place fits in its medal (polish walk row 36): "T-1st" broke over two lines and spilled out of a round one.
++import test, { after } from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++
++let vite = null;
++after(async () => { await vite?.close(); });
++const load = async (path) => {
++  vite ||= await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  return vite.ssrLoadModule(path);
++};
++
++const medalFor = async (tied) => {
++  const { StudentRoundResultsCard } = await load('/src/components/liveChallenge/ChallengeStudentShell.jsx');
++  const { roundResultsView, scorePresentation } = await load('/src/platform/liveChallenge/challengeStandingsModel.js');
++  const standings = [1, tied ? 1 : 2, 3, 4, 5].map((rank, index) => ({ playerKey: `p${index}`, alias: `Player ${index}`, rank, tied: tied && index < 2, position: index, participated: true, roundPoints: 1000 - rank * 100, score: 10, accuracyPercent: 100 }));
++  const view = roundResultsView({ summary: { roundIndex: 0, standings, standingsAfterRound: standings }, selfKey: 'p0' });
++  const html = renderToStaticMarkup(React.createElement(StudentRoundResultsCard, { view, presentation: scorePresentation({}), room: { roomId: 'r' } }));
++  return html.match(/<span class="mm-gp-medal"[^>]*style="([^"]*)"[^>]*>([^<]*)</);
++};
++
++test('a tie is on one line in a medal as wide as its words; a place alone keeps the round medal', async () => {
++  const [, tied, words] = await medalFor(true);
++  assert.equal(words, 'T-1st');
++  assert.match(tied, /white-space:nowrap/);
++  assert.match(tied, /width:auto/);
++  const [, alone, place] = await medalFor(false);
++  assert.equal(place, '1st');
++  assert.doesNotMatch(alone, /width|padding/);
++});
+-- 
+2.43.0
+

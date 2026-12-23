@@ -1,0 +1,100 @@
+From 9f50ed555b07a4e7634b336652839f08fc9c8551 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 01:14:24 +0000
+Subject: [PATCH] The keyboard link is not printed
+
+"Skip to main content" was printed over the foot of every sheet.
+Polish walk row 153. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
+---
+ .../polish-top-twenty-no-skip-link-on-paper.md     | 11 +++++++++++
+ docs/plans/switch-ledger/src/index.css.json        |  5 +++++
+ src/index.css                                      | 10 ++++++----
+ tests/platform/skipLinkNotPrinted.test.mjs         | 14 ++++++++++++++
+ 4 files changed, 36 insertions(+), 4 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-no-skip-link-on-paper.md
+ create mode 100644 docs/plans/switch-ledger/src/index.css.json
+ create mode 100644 tests/platform/skipLinkNotPrinted.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-no-skip-link-on-paper.md b/docs/plans/switch-ledger/notes/polish-top-twenty-no-skip-link-on-paper.md
+new file mode 100644
+index 000000000..bab478152
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/polish-top-twenty-no-skip-link-on-paper.md
+@@ -0,0 +1,11 @@
++# The keyboard link is not printed (lane: polish top twenty)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.** Polish walk row 153.
++
++**Where:** Print Home, Grades or Action Center from the browser.
++
++**What was wrong:** "Skip to main content" was printed over the foot of every sheet.
++
++**What changes:** Until a keyboard reaches it, it waits off the left edge instead of above the page: above the top of a page is the foot of the sheet before it.
++
++**What does not:** On screen it still appears top left when a keyboard reaches it, 8 pixels further left and 2 lower than today.
+diff --git a/docs/plans/switch-ledger/src/index.css.json b/docs/plans/switch-ledger/src/index.css.json
+new file mode 100644
+index 000000000..0f7c1a4a3
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/index.css.json
+@@ -0,0 +1,5 @@
++[
++{"key":"522f414b0e018e79","at":"+509,2","box":"a","what":"NEEDS THE OWNER'S YES: The keyboard link is not printed (polish walk row 153)"},
++{"key":"91bb7dca477aee6d","at":"+504,3","box":"a","what":"NEEDS THE OWNER'S YES: The keyboard link is not printed (polish walk row 153)"},
++{"key":"ca93ee2a83f8adc1","at":"+520","box":"a","what":"NEEDS THE OWNER'S YES: The keyboard link is not printed (polish walk row 153)"}
++]
+diff --git a/src/index.css b/src/index.css
+index 50fc460a4..a40032920 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -501,11 +501,13 @@ body :is(
+ }
+ 
+ /* Skip link (src/components/common/pageChrome.jsx): off screen until a
+- * keyboard student Tabs to it, then pinned top-left above everything. */
++ * keyboard student Tabs to it, then pinned top-left above everything. It waits
++ * to the left, never above: above the top of a page is the foot of the sheet
++ * before it, and it was printed there. */
+ .mm-skip-link {
+   position: fixed;
+-  left: 8px;
+-  top: -200px;
++  left: -600px;
++  top: 10px;
+   z-index: 2147483200;
+   padding: 10px 16px;
+   border-radius: 8px;
+@@ -515,7 +517,7 @@ body :is(
+   font-weight: 800;
+   text-decoration: underline;
+ }
+-.mm-skip-link:focus { top: 8px; }
++.mm-skip-link:focus { left: 0; }
+ #mm-main-content:focus { outline: none; }
+ /* The student navigation on a phone (StudentGlobalNav.jsx, NAV-13): Home,
+    Assignments and Grades (and the current screen) in the row; the rest fold
+diff --git a/tests/platform/skipLinkNotPrinted.test.mjs b/tests/platform/skipLinkNotPrinted.test.mjs
+new file mode 100644
+index 000000000..e92879fa5
+--- /dev/null
++++ b/tests/platform/skipLinkNotPrinted.test.mjs
+@@ -0,0 +1,14 @@
++// The keyboard link "Skip to main content" is for the screen: it was printed at the foot of every sheet (polish walk row 153).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++const css = readFileSync(new URL('../../src/index.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
++
++test('the link waits beside the page, never above it, and comes into view when a keyboard reaches it', () => {
++  const rule = css.match(/\.mm-skip-link \{([^}]*)\}/)[1];
++  assert.match(rule, /position: fixed/);
++  assert.ok(Number(rule.match(/left: (-?\d+)px/)[1]) <= -600, 'off the left edge');
++  assert.ok(Number(rule.match(/top: (-?\d+)px/)[1]) >= 0, 'above the top of a page is the foot of the sheet before it');
++  assert.match(css, /\.mm-skip-link:focus \{ left: 0; \}/);
++});
+-- 
+2.43.0
+

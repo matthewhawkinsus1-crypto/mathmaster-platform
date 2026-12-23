@@ -1,0 +1,113 @@
+From 9a9ac63e6e9806c19748d3ed9672978505b28620 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 01:10:34 +0000
+Subject: [PATCH] The integrity box lines up
+
+Its labels, lists and tick box were centred one under another, with no shared edge.
+Polish walk row 320. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
+---
+ ...polish-top-twenty-integrity-box-aligned.md | 11 +++++++++
+ .../AssignmentGradeOverrideControls.jsx.json  |  5 ++++
+ .../AssignmentGradeOverrideControls.jsx       | 13 ++++++----
+ tests/platform/integrityBoxAligned.test.mjs   | 24 +++++++++++++++++++
+ 4 files changed, 48 insertions(+), 5 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-integrity-box-aligned.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/AssignmentGradeOverrideControls.jsx.json
+ create mode 100644 tests/platform/integrityBoxAligned.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-integrity-box-aligned.md b/docs/plans/switch-ledger/notes/polish-top-twenty-integrity-box-aligned.md
+new file mode 100644
+index 000000000..aef805979
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/polish-top-twenty-integrity-box-aligned.md
+@@ -0,0 +1,11 @@
++# The integrity box lines up (lane: polish top twenty)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.** Polish walk row 320.
++
++**Where:** Grades, Details for a student.
++
++**What was wrong:** Its labels, lists and tick box were centred one under another, with no shared edge.
++
++**What changes:** Labels start on one edge and lists on the next, and the box reads from the left.
++
++**What does not:** Every word, choice, check and button.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/AssignmentGradeOverrideControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AssignmentGradeOverrideControls.jsx.json
+new file mode 100644
+index 000000000..2a98156b4
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/AssignmentGradeOverrideControls.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"19a9fa9b6de21a25","at":"+79","box":"a","what":"NEEDS THE OWNER'S YES: The integrity box lines up (polish walk row 320)"},
++{"key":"31d00d1806252ce8","at":"+17,3","box":"a","what":"NEEDS THE OWNER'S YES: The integrity box lines up (polish walk row 320)"},
++{"key":"9410161f66da8f73","at":"+82,4","box":"a","what":"NEEDS THE OWNER'S YES: The integrity box lines up (polish walk row 320)"}
++]
+diff --git a/src/components/teacher/AssignmentGradeOverrideControls.jsx b/src/components/teacher/AssignmentGradeOverrideControls.jsx
+index bdfff6d4e..d4046ef54 100644
+--- a/src/components/teacher/AssignmentGradeOverrideControls.jsx
++++ b/src/components/teacher/AssignmentGradeOverrideControls.jsx
+@@ -14,6 +14,9 @@ const PARTICIPANT_ROLES = [
+   { code: 'supplied', label: 'Supplied assistance' },
+ ];
+ 
++// A label beside its list: every label starts on one edge and every list on the next.
++const row = { display: 'grid', gridTemplateColumns: 'minmax(0, 9.5em) minmax(0, max-content)', alignItems: 'center', gap: 8, marginTop: 8 };
++
+ export default function AssignmentGradeOverrideControls({ student, assignment, onChanged }) {
+   // Drawn folded (closed until asked for) in the new teacher view only
+   // (docs/plans/2026-12-07-teacher-view-redesign.md, section 3.4). The new view
+@@ -73,13 +76,13 @@ export default function AssignmentGradeOverrideControls({ student, assignment, o
+     }
+   };
+ 
+-  const form = <div style={{ marginTop: 10, padding: '10px 12px', borderRadius: 8, background: 'var(--mm-surface)', border: '1px solid var(--mm-border)' }}>
++  const form = <div style={{ marginTop: 10, padding: '10px 12px', borderRadius: 8, background: 'var(--mm-surface)', border: '1px solid var(--mm-border)', textAlign: 'left' }}>
+     <div style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900 }}>Academic integrity consequence</div>
+     {override && <div style={{ marginTop: 6, color: 'var(--mm-error-text)', fontWeight: 800 }}>Teacher assignment override · {override.score}%</div>}
+-    <label>Scope <select className="tw-select" value={scope} onChange={(event) => setScope(event.target.value)}><option value="assignment">Whole assignment</option><option value="section">This section</option></select></label>
+-    {scope === 'section' && <label> Affected section <select className="tw-select" value={sectionRole} onChange={(event) => setSectionRole(event.target.value)}>{sectionRoles.map((role) => <option key={role} value={role}>{role}</option>)}</select></label>}
+-    <label style={{ display: 'block', marginTop: 8 }}>Incident <select className="tw-select" value={reasonCode} onChange={(event) => setReasonCode(event.target.value)}>{INTEGRITY_REASONS.map((reason) => <option key={reason.code} value={reason.code}>{reason.label}</option>)}</select></label>
+-    <label style={{ display: 'block', marginTop: 8 }}>Participant role <select className="tw-select" value={participantRole} onChange={(event) => setParticipantRole(event.target.value)}>{PARTICIPANT_ROLES.map((role) => <option key={role.code} value={role.code}>{role.label}</option>)}</select></label>
++    <label style={row}><span>Scope</span><select className="tw-select" value={scope} onChange={(event) => setScope(event.target.value)}><option value="assignment">Whole assignment</option><option value="section">This section</option></select></label>
++    {scope === 'section' && <label style={row}><span>Affected section</span><select className="tw-select" value={sectionRole} onChange={(event) => setSectionRole(event.target.value)}>{sectionRoles.map((role) => <option key={role} value={role}>{role}</option>)}</select></label>}
++    <label style={row}><span>Incident</span><select className="tw-select" value={reasonCode} onChange={(event) => setReasonCode(event.target.value)}>{INTEGRITY_REASONS.map((reason) => <option key={reason.code} value={reason.code}>{reason.label}</option>)}</select></label>
++    <label style={row}><span>Participant role</span><select className="tw-select" value={participantRole} onChange={(event) => setParticipantRole(event.target.value)}>{PARTICIPANT_ROLES.map((role) => <option key={role.code} value={role.code}>{role.label}</option>)}</select></label>
+     <label style={{ display: 'block', marginTop: 8 }}><input type="checkbox" checked={teacherConfirmed} onChange={(event) => setTeacherConfirmed(event.target.checked)} /> I personally confirm this incident</label>
+     <label style={{ display: 'block', marginTop: 8, fontSize: 'calc(12 * var(--mm-px))' }}>Optional note<input className="tw-input" value={note} onChange={(event) => setNote(event.target.value)} maxLength={500} style={{ display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 4 }} /></label>
+     <div style={{ marginTop: 8, display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+diff --git a/tests/platform/integrityBoxAligned.test.mjs b/tests/platform/integrityBoxAligned.test.mjs
+new file mode 100644
+index 000000000..c5a7bea40
+--- /dev/null
++++ b/tests/platform/integrityBoxAligned.test.mjs
+@@ -0,0 +1,24 @@
++// The integrity box's labels share one edge and its lists another (polish walk row 320).
++import test, { after } from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++
++let vite = null;
++after(async () => { await vite?.close(); });
++const load = async (path) => {
++  vite ||= await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  return vite.ssrLoadModule(path);
++};
++
++test('every list has its label in the same first column, and the box reads from the left', async () => {
++  const { default: Controls } = await load('/src/components/teacher/AssignmentGradeOverrideControls.jsx');
++  const html = renderToStaticMarkup(React.createElement(Controls, { student: { id: 's1' }, assignment: { id: 'a1', sections: [{ role: 'classwork' }] } }));
++  const rows = [...html.matchAll(/<label style="([^"]*)"><span>([^<]*)<\/span><select/g)];
++  assert.deepEqual(rows.map(([, , label]) => label), ['Scope', 'Incident', 'Participant role']);
++  assert.equal(html.match(/<select/g).length, rows.length, 'no list outside the columns');
++  assert.equal(new Set(rows.map(([, style]) => style)).size, 1);
++  assert.match(rows[0][1], /display:grid;grid-template-columns:/);
++  assert.match(html.match(/^<div style="([^"]*)"/)[1], /text-align:left/);
++});
+-- 
+2.43.0
+

@@ -1,0 +1,148 @@
+// The browser checks of this lane's patches, at 1366x768 on made-up people. Red on main, green with the patches.
+//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &      (TEACHER_HARNESS_PORT for another port)
+//   ORIGIN=http://127.0.0.1:5188 node slice-patches/polish-top-twenty/checks/check.mjs [ROW,ROW]
+import path from 'node:path';
+import { mkdirSync } from 'node:fs';
+import { newSchoolContext } from '../../../tests/browser/teacherWorkflow/schoolClock.mjs';
+
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const ORIGIN = process.env.ORIGIN || 'http://127.0.0.1:5188';
+const SHOTS = process.env.SHOTS || '';
+const only = process.argv[2]?.split(',');
+if (SHOTS) mkdirSync(SHOTS, { recursive: true });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium', args: ['--no-sandbox'] });
+
+const screen = async (page, name) => {
+  await page.goto(`${ORIGIN}/slice-patches/polish-top-twenty/checks/screens.html?screen=${name}`);
+  await page.locator('#root > *').first().waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(1500);
+};
+const app = async (page, query = '') => {
+  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1${query}`);
+  await page.getByRole('navigation').first().waitFor({ timeout: 45_000 });
+  await page.waitForTimeout(1200);
+};
+const menu = (page, name) => page.locator('nav.mm-dashboard-nav').getByRole('button', { name: new RegExp(`${name}$`) }).first().click();
+// Lowest ink of the text against where its box is cut, in pixels cut off.
+const cutBelow = (locator) => locator.evaluate((element) => {
+  const style = getComputedStyle(element);
+  const context = document.createElement('canvas').getContext('2d');
+  context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+  const m = context.measureText(element.textContent);
+  const range = document.createRange(); range.selectNodeContents(element);
+  const line = range.getBoundingClientRect();
+  const baseline = line.top + (line.height - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent;
+  const ink = baseline + m.actualBoundingBoxDescent;
+  return style.overflowY === 'visible' ? 0 : Math.max(0, Math.round(ink - element.getBoundingClientRect().bottom));
+});
+
+const CHECKS = {
+  34: async (page) => {
+    await screen(page, 'podium');
+    const name = page.locator('[data-mm-podium="1"]').getByText('Logic Ranger 75', { exact: true });
+    const cut = await cutBelow(name);
+    const title = await cutBelow(page.locator('h1').first());
+    const places = await page.getByText('Sigma Solver 31').count();
+    return [cut === 0 && title === 0 && places === 1, `champion's name cut by ${cut}px, room title by ${title}px, fifth place shown: ${places === 1}`];
+  },
+  '34-long': async (page) => {
+    await screen(page, 'podium&long=1');
+    const name = page.locator('[data-mm-podium="1"]').getByText(/Very Long Playing Name/);
+    const [wide, box, dots] = await name.evaluate((e) => [e.scrollWidth, e.clientWidth, getComputedStyle(e).textOverflow]);
+    const spill = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    return [wide > box && dots === 'ellipsis' && !spill, `a long name still ends in dots inside its box (${wide} > ${box})`];
+  },
+  35: async (page) => {
+    await screen(page, 'round');
+    const [lines, height, size] = await page.getByText('Round results · championship points').evaluate((e) => { const r = document.createRange(); r.selectNodeContents(e); return [r.getClientRects().length, parseFloat(getComputedStyle(e).lineHeight), parseFloat(getComputedStyle(e).fontSize)]; });
+    return [height >= size, `${lines} lines of ${size}px letters, ${height}px apart`];
+  },
+  36: async (page) => {
+    const said = [];
+    for (const [query, words] of [['tie&tied=2', 'T-1st'], ['tie&tied=2&place=2', 'T-2nd'], ['tie&tied=2&place=3', 'T-3rd'], ['tie', '1st']]) {
+      await screen(page, query);
+      const medal = page.locator('.mm-gp-medal').first();
+      const [text, lines, out] = await medal.evaluate((e) => { const r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect(); const b = e.getBoundingClientRect(); return [e.textContent, new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size, Math.round(Math.max(b.left - t.left, t.right - b.right))]; });
+      if (text !== words || lines !== 1 || out > 0) said.push(`${text}: ${lines} lines, ${out}px outside`);
+    }
+    return [!said.length, said.join('; ') || 'every medal holds its words on one line'];
+  },
+  50: async (page) => {
+    await app(page);
+    await page.locator('select[aria-label="Lesson to teach"]').selectOption({ index: 1 });
+    await page.getByRole('button', { name: 'Teach This Lesson' }).click();
+    const bar = page.getByRole('status', { name: 'Live Teaching' });
+    await bar.waitFor({ timeout: 15_000 });
+    const plain = await bar.getByRole('button').evaluateAll((all) => all.filter((b) => ['outset', 'inset'].includes(getComputedStyle(b).borderTopStyle)).map((b) => b.textContent));
+    return [!plain.length, plain.length ? `plain browser buttons: ${plain.join(', ')}` : 'every button on the bar is styled'];
+  },
+  153: async (page) => {
+    await app(page);
+    // Above the top of a page is the foot of the sheet before it: only a link beside the page stays off paper.
+    const beside = await page.locator('.mm-skip-link').evaluate((e) => e.getBoundingClientRect().right <= 0);
+    await page.locator('.mm-skip-link').focus();
+    const reached = await page.locator('.mm-skip-link').evaluate((e) => { const b = e.getBoundingClientRect(); return b.left >= 0 && b.top >= 0; });
+    return [beside && reached, `waits beside the page: ${beside}; in view when a keyboard reaches it: ${reached}`];
+  },
+  320: async (page) => {
+    await app(page);
+    await menu(page, 'Grades');
+    await page.getByRole('button', { name: /Algebra II — Period 3/ }).last().click();
+    await page.locator('select[aria-label="Gradebook assignment"]').selectOption({ index: 1 });
+    await page.locator('table tbody tr').first().getByRole('button', { name: /Details/ }).first().click();
+    const heading = page.getByText('Academic integrity consequence').first();
+    await heading.scrollIntoViewIfNeeded();
+    const [labels, lists] = await heading.evaluate((e) => {
+      const left = (node) => { const r = document.createRange(); r.selectNodeContents(node); return Math.round(r.getClientRects()[0].left); };
+      const rows = [...e.parentElement.querySelectorAll('label')].filter((l) => l.querySelector('select'));
+      return [[left(e), ...rows.map((l) => left(l.firstChild.nodeType === 3 ? l : l.firstChild))], rows.map((l) => Math.round(l.querySelector('select').getBoundingClientRect().left))];
+    });
+    const one = (list) => Math.max(...list) - Math.min(...list) <= 1;
+    return [one(labels) && one(lists), `labels start at ${labels.join(', ')}; lists at ${lists.join(', ')}`];
+  },
+  333: async (page) => {
+    await app(page, '&inspector=1');
+    await page.locator('[data-live-tile="910003"]').getByRole('button').first().click();
+    const drawer = page.locator('aside[aria-label^="Learning profile for"]');
+    await drawer.locator('li', { hasText: 'Lesson 3: Elimination' }).getByRole('button', { name: 'Work' }).click();
+    const openers = page.getByRole('button', { name: 'Inspect Response / Override Grade' });
+    await openers.first().waitFor({ timeout: 45_000 });
+    const dialog = page.getByRole('dialog', { name: 'Student Response Inspector' });
+    const seen = {};
+    for (let i = 0; i < await openers.count(); i += 1) {
+      await openers.nth(i).click();
+      await dialog.locator('[data-inspector-field-view]').waitFor();
+      const summary = await dialog.locator('section[aria-labelledby="inspector-summary"]').innerText();
+      const heading = await dialog.locator('#inspector-why').innerText();
+      seen[/Automatic result:\s*Correct/.test(summary) ? 'right' : 'wrong'] ||= { heading, id: /a-today/.test(summary) };
+      if (seen.right && seen.wrong) break;
+      await dialog.getByRole('button', { name: 'Close' }).first().click();
+    }
+    const good = seen.right?.heading === 'How this was marked' && seen.wrong?.heading === 'Why was this marked wrong?' && !seen.right.id && !seen.wrong.id;
+    return [good, JSON.stringify(seen)];
+  },
+  339: async (page) => {
+    await screen(page, 'shares');
+    const shares = await page.locator('[data-section-share]').allInnerTexts();
+    const sum = shares.reduce((total, words) => total + parseInt(words, 10), 0);
+    return [shares.length === 4 && sum === 100, `${shares.map((words) => parseInt(words, 10)).join(' + ')} = ${sum}`];
+  },
+};
+const jobs = Object.entries(CHECKS).filter(([row]) => !only || only.includes(row.split('-')[0]));
+let red = 0;
+await Promise.all(Array.from({ length: 3 }, async () => {
+  while (jobs.length) {
+    const [row, check] = jobs.shift();
+    const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 }, deviceScaleFactor: SHOTS ? 2 : 1 });
+    const page = await context.newPage();
+    page.setDefaultTimeout(20_000);
+    const [ok, words] = await check(page).catch((error) => [false, `could not run: ${error.message.split('\n')[0]}`]);
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `row-${row}.png`) });
+    if (!ok) red += 1;
+    console.log(`${ok ? 'GREEN' : 'RED  '} row ${row}: ${words}`);
+    await context.close();
+  }
+}));
+await browser.close();
+process.exit(red ? 1 : 0);
