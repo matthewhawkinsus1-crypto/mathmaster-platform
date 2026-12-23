@@ -155,9 +155,30 @@ What I ran:
 
 Raised, not owed: once a point is placed, the instruction in the enlarged view no longer says it must be a solution. `sat:A.3B:psda-greatest-interval-rate` says "how much y rises" where y can fall. One TSIA2 hint says "car" for the question's "vehicle". The ASVAB option "added, not multiplied" still has the error tag for a ratio turned over.
 
+### Batch eleven of polish fixes, six patches (no switch)
+
+From `claude/lane-polish-fixes` (`0218925d5`), each alone on main `2e9ff54b9`. All six are visible, so each needs the owner's yes. The full run (tree `e20c43d0f704`) is still going.
+
+| Patch | Verdict |
+|---|---|
+| `SESSIONS-PER-WEEK-NAMED` `17cf9bfd0aa0` | **TAKE,** once the full run is clean |
+| `BELL-TIMES-FOLLOW-THE-DAY` `4d94343c80f1` | **TAKE WITH CHANGES** |
+| `AWARD-BUTTON-SAYS-AWARD` `a6dbbea1e9be` | **TAKE,** once the full run is clean |
+| `CONVERSATION-NAMES-THE-STUDENT` `d2e0e45f45be` | **TAKE,** once the full run is clean |
+| `STATUS-UNDER-ITS-HEADING` `5fb38ff024f3` | **TAKE,** once the full run is clean |
+| `PREVIEW-SECTION-NAMED` `f7a3e1b3a1fa` | **TAKE,** once the full run is clean |
+
+**Owed on the bell times: "Clear Today Override".** On a Wednesday, an A Day, I pressed "Use B Day Today" and then "Clear Today Override". The page says "Wednesday, Dec 16: A Day", and the times below are B Day's. Before this patch those two presses ended on A Day, so the patch makes this one new. It is the fault its own note describes: times for one day typed into the other. Clearing must move the times to the day the pattern gives. On a Friday that gives none, they can stay. The browser check should press Clear too.
+
+- All six shas and trees match; ledger 0 and lint 0 on each, and on the six joined. The join needs both sides kept in the shared CI files. On the join all six browser checks pass at 1366 and 390, and 925 of 925 related tests.
+- Files that differ in the build: one screen's own file for each patch. `CONVERSATION-NAMES-THE-STUDENT` also changes `teacherPanels`.
+- Nine faults of mine, eight red. Green: once a send has failed, "Retry" can stick on the button when the teacher then removes the reason. The code is right; no check holds it. Raised, not owed.
+- The lane could not make the bell page open on the wrong day, and nor could I: after saving B Day and reloading, it opened on B Day.
+- Not run: the full suite, the new teacher view, dark, a real award (the test school has no server for it).
+
 ### Batch nine of polish fixes, six patches (no switch)
 
-From `claude/lane-polish-fixes` (`fcf79b5ce`), each alone on main `2e9ff54b9`. **TAKE for all six, once the lane's full suite is clean, with the owner's yes.** Nothing is owed.
+From `claude/lane-polish-fixes` (`fcf79b5ce`), each alone on main `2e9ff54b9`. **TAKE for all six, with the owner's yes.** Nothing is owed. The lane's full run on batches seven, eight and nine together (tree `d3d7c27cdc2d`): 22,194 tests, 22,192 pass, 0 fail, 2 skipped. It holds the void first cut of `CLOSED-RECOVERY-NOT-READY`, not the second.
 
 | Patch | Built file that differs, besides the list of files |
 | --- | --- |
@@ -205,8 +226,8 @@ From `claude/lane-polish-fixes` (`ae46d04b6`), each alone on main `e9327740c`. A
 
 | Patch | Verdict |
 | --- | --- |
-| `RECOVERY-SAYS-THE-CAP` `2388f236dbd7` | **TAKE,** once the full suite is clean |
-| `TEAMS-TAB-WITHOUT-CLASSES` `4647690e3357` | **TAKE,** once the full suite is clean |
+| `RECOVERY-SAYS-THE-CAP` `2388f236dbd7` | **TAKE.** Full run clean (batch nine below) |
+| `TEAMS-TAB-WITHOUT-CLASSES` `4647690e3357` | **TAKE.** Full run clean (batch nine below) |
 | `CLOSED-RECOVERY-NOT-READY`, second cut `04d653f0c27a`, on main `2e9ff54b9` | **TAKE,** once the full suite on this cut is clean. The first cut (`3c2cfda8d2c9`) is void |
 
 **The second cut pays what I owed.** For the class the box now says "The final submission date has passed, so Recovery is closed.", which students already read. Beside one closed student the old sentence stays. Tree `8e6578b9dc1d`, ledger 0, lint 0, 687 of 687 tests. Its browser check now also opens a lesson with a finished Recovery, and passes at 1366 and 390. Two more faults of mine, both red. Two built files differ: assignment details and the box; Pre-Flight's own file no longer does. The lane's full run now going holds the first cut, so it does not count for this one.
