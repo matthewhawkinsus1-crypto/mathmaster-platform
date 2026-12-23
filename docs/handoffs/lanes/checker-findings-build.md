@@ -121,7 +121,19 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 | B6 | `f4534f7c5792af184e1315ca8ca48d16c37aa492` |
 | The join for A1 to B6 | `c0b5b523bcd96b22fe9aa4d0300d1cc9389e5303` |
 
-- **Queued with all of them on:** the ledger patch by patch and on the whole stack, the platform tests near the patches, `tests/tools`, CI's plain checks and the first load by content. No result yet.
+
+**Finished on `474dd9eef5ed` with all of them on:**
+
+| What ran | Result |
+|---|---|
+| Switch ledger: each patch on the one before; the whole stack with its join; B1 to B6 with theirs | exit 0 each |
+| The 347 platform test files near the patches | exit 0; 3,968 tests, 0 fail, 0 skipped |
+| `tests/tools` | exit 0; 2,031 tests, 0 fail |
+| CI's plain checks, lint, both builds, the first-load check, real-item audit, interactive capabilities | exit 0 each |
+| First load by content, file names held still, against main | sign-in 0 bytes; student home and teacher home 145 bytes less, compressed |
+
+**Not run on `474dd9eef5ed`:** the full platform suite and the browser jobs.
+
 - **Not to be run again here:** the rules suite and the emulator suites queued on `480698680928`. #942 changes nothing under `functions/` or in the rules.
 
 ### 23 December, 13:15 UTC: three ways to land, each ready
