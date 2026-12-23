@@ -14,6 +14,10 @@ const ROUNDS = {
 ROUNDS.f = [1, 2, 3].map((n) => [`offline, back 10 s before the end (${n})`, 25, 'off', -10]);
 // The Wi-Fi stays connected and the internet behind it drops: requests fail, and the browser says nothing about it.
 ROUNDS.g = [1, 2, 3].map((n) => [`internet gone, Wi-Fi still on, back 10 s before the end (${n})`, 25, 'dead', -10]);
+// The same, but a request gets no answer at all: it hangs, and stays hanging when the line is back.
+ROUNDS.h = [1, 2, 3].map((n) => [`requests hang, back 10 s before the end (${n})`, 25, 'hang', -10]);
+// The line is back only 6 seconds before the end: just one more try fits.
+ROUNDS.i = [1, 2, 3].map((n) => [`internet gone, Wi-Fi still on, back 6 s before the end (${n})`, 25, 'dead', -6]);
 ROUNDS.e1 = [['offline, tab closed, the server finished the Test first', 25, 'gone'], ['Next pressed as time ends', 0.3, 'next']];
 ROUNDS.a1 = ROUNDS.a.slice(0, 3); ROUNDS.a2 = ROUNDS.a.slice(3); ROUNDS.b1 = ROUNDS.b.slice(0, 3); ROUNDS.b2 = ROUNDS.b.slice(3);
 ROUNDS.e = [['offline, tab closed, the server finished the Test first', 25, 'gone'], ['Next pressed as time ends', 0.3, 'next'], ['offline, back 30 s after', 25, 'off', 30]];
@@ -37,7 +41,7 @@ const run = async ([name, before, how, back], id) => {
   const saves = []; p.on('request', (q) => { if (/saveSecureExamDraft/.test(q.url()) && q.method() === 'POST') { const row = [`sent ${left().toFixed(1)}`]; saves.push(row); q.response().then((r) => row.push(r ? `${r.status()} at ${left().toFixed(1)}` : `failed at ${left().toFixed(1)}`)).catch(() => row.push('failed')); } });
   // The save itself is held for 4 s on its way out; a slow reply alone would not make it late.
   if (how === 'slow') await p.route(/saveSecureExamDraft/, async (route) => { await pause(4000); await route.continue(); });
-  let dead = how === 'dead'; if (dead) await p.route(/127\.0\.0\.1:(5001|8080|9099)/, (route) => (dead ? route.abort('internetdisconnected') : route.fallback()));
+  let dead = how === 'dead' || how === 'hang'; if (dead) await p.route(/127\.0\.0\.1:(5001|8080|9099)/, (route) => (!dead ? route.fallback() : how === 'hang' ? undefined : route.abort('internetdisconnected')));
   if (how === 'off' || how === 'closed' || how === 'gone') await c.setOffline(true);
   await pause((left() - before) * 1000); await p.keyboard.type('77'); const typed = left(); if (how === 'next') await p.locator('[data-secure-nav="next"]').click({ timeout: 3000 }).catch(() => {});
   if (how === 'closed' || how === 'gone') { await pause(2000); await p.close(); }
