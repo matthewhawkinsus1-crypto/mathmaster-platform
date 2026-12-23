@@ -413,6 +413,10 @@ The trees on the newest main are in the table near the top; the ones below are o
 - `HELD-EDITOR-SHOWS-THE-QUESTION`: one test more, in a file of its own: if the file with the words does not load, the cards show today's words. No product line differs from the cut before.
 - Thirteen breakages, one at a time, each turned a test red. All twenty-one joined, every platform test that names these files: 323 of 323.
 
+**The order, by audit three and the lead: `HELD-CLIPBOARD-REFUSED-IN-WORDS` lands with the repair pair, not alone.**
+
+**The six joined alone on `716113f5d045`:** tree `d234a4559c19`, `ledger:switches` 0 with every row kept, their own tests with `switchLedger.test.mjs` 40 of 40. First load by content, names held still, against that main: **0 bytes and no file changed** on sign-in, student Home and teacher Home.
+
 **The words, before and after**
 
 | Patch | Was | Now |
