@@ -19,6 +19,12 @@ On tree `93711aa2e37c` (the twenty with `main` `7ce89961f5ce`): **13 of 31 pass,
 
 So it is not these patches: they change nothing under `src/`. It is for whoever holds the new student view. All runs in CI's fonts. The run on the bare preview was that one file outside the shared rig, behind the network block; there a third check, "app: the scene ran to its end", timed out too. It passed in the rig, so I take it for my quicker set-up and have not looked into it.
 
+**The lanes lead's ruling, 21:29 UTC:** "it does not count against the demo set, provided the row is written exactly as what it is: red on the bare preview 53f3d9fc310c with none of your patches, the same two checks with the same numbers, CI's fonts; and red with your set. It goes on my board for the integrator, whose file it is. Two things to make it firm, in a pause: (1) run that one file on the bare preview INSIDE the shared rig as well ... (2) look at CI itself for the preview branch's head ... Change nothing in that file; the new student view is the integrator's."
+- **(1) To do**, when the browser jobs leave the rig free.
+- **(2) CI is neither green nor red: it has never run this file.** On 23 December, 21:35 UTC, `claude/preview-new-student-view` (head `1e4c476c2673`) has no workflow run, no check and no pull request; nor have the two commits that touch the file (`c530879bf`, `37c6efc87`).
+
+**The preview's head moved to `1e4c476c2673`:** three files under `slice-patches/`, nothing else. All patches apply with the same sha256: the twenty end at `e3e8488f8e484da24cd31e7d936cd223c423c98d`, with `DEMO-PEOPLE` and `DEMO-SCRATCHPADS` at `de03ce9fd08edc25990314b6c7c5b411fe1b52f9`.
+
 The wait for the jobs was stopped at its two-hour limit at 21:25 UTC and started again; what had passed was kept.
 
 ## 23 December 2026, 20:42 UTC: the red on the newest `main`, and slice 6, scratchpads
