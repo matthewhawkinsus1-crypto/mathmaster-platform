@@ -27,12 +27,13 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Tool-sample 7 `07c0d108f9d5…`, on #932, tree `3142aea81a79` | **TAKE, FINAL.** The lane's full run is clean: 22,161 tests, 0 fail, and 699 emulator tests. The lane reports the owner's yes |
 | Tool-sample 4, fourth cut `eddb344e3fb7…`, on 1 and 3 on #932, tree `01221f4bb819` | **TAKE**, once a full run is clean. Replaces `48b6d2a6d1f6…` where patch 5 lands first |
 | Tool-sample 6, IMPORT-REFUSES-ANOTHER-CURVE, third cut `595d09836d78…` | **TAKE**, final, after tool-sample 2: the lane's full run is clean, 22,186 tests, 0 fail, emulator 699 of 699, Home 692.1 KB on its base. It does not need 9. On the newer main one ledger record shared with 2 must be written again. Only the one test line changed; 7 of 7 pass |
+| Tool-sample 2 `e29e7572a018…` and 6 `1c41429e7c13…`, cut again for main `c9734b4b6bbe` | **TAKE**, once the whole set's full run is clean. Only their ledger records differ from the cuts taken before |
 | Tool-sample 10 `c6ea3e34870e…`, 11 `d5fed15c21df…` and 12 `46e78f945cdf…`, in order on the landing set, 2 and 6 | **TAKE**, each, once the full run is clean. Nothing owed |
 | Tool-sample 13, DATA-MODEL-IS-NAMED `43e6fd26d09f…`, on 12 | **TAKE WITH CHANGES**: an assignment already saved must not be stopped by an old question that nobody is editing |
 | Tool-sample 14, EMPTY-BOX-IS-EMPTY `c00a766f7982…`, on 13 | **TAKE WITH CHANGES**: one older test goes red and must be brought up to date. The marking is unchanged. The look of the screens is for audit eight |
 | Tool-sample 15, INVERSE-SAME-ALGEBRA `4be44ebf47ec…`, on 14 | **TAKE**, once the owner says yes to the added marks and the full run is clean. It adds no wrong one |
-| Tool-sample 9, seventh cut `6af33460aad5…`, on #932 | **TAKE**, once the landing set's full run is clean. Nothing is owed. Replaces every earlier cut |
-| Tool-sample 4b, sixth cut `ed812357b79c…`, on 9, 1 and 3 | **TAKE**, once the landing set's full run is clean. Its marking code is the same as in the fifth cut. Replaces every earlier cut |
+| Tool-sample 9, `81ffd12b78d2…`, on main `c9734b4b6bbe` and 7 | **TAKE**, once the whole set's full run is clean. The seventh cut, `6af33460aad5…`, with its ledger records written for the new main |
+| Tool-sample 4b, sixth cut `ed812357b79c…`, on 9, 1 and 3 | **TAKE**, once the whole set's full run is clean. The same file goes on the new main |
 | Tool-sample 8, count of fraction-sum keys `14dcf0f94d66…` | What it counts is right. Whether it may be run is audit four's verdict |
 | GEOMETRY-A6-SHAPES-SWITCH `5fc176f828f8…`, on GEOMETRY-B2 | **TAKE** for the marking, both switches off |
 | GEOMETRY-A7-PRINT `99d77211a4a6…`, on GEOMETRY-A6 | **TAKE**: what it owed is in PRECALCULUS-E2-AUDIT-FIXES. A7 may land first; its switch stays off until E2 is in |
@@ -43,7 +44,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | ANSWER-CHECK `97d5c7d44137…` and ANSWER-CHECK-2 `9134298edc59…` | **TAKE** both: nothing loads them. What was owed is in ANSWER-CHECK-3 |
 | ANSWER-CHECK-3 `f255823de046…`, after ANSWER-CHECK-2 | **TAKE**: nothing loads it. Two things are owed before any screen shows "checked": guided notes, and hints that name a wrong answer in words |
 | ANSWER-CHECK-6, second cut `450a9270dea6…`, after ANSWER-CHECK-5 | **TAKE**, final: the lane's full run is clean, 22,213 tests, 0 fail. Nothing loads it. A screen that shows "checked" must say that the hints still need reading. Replaces `217e691fd7de…` |
-| ANSWER-CHECK-7 `18d1d22a5c78…`, after ANSWER-CHECK-6 | **TAKE WITH CHANGES**, two small ones. It solves every equation right and takes no wrong answer. In the step solver it refuses good questions whose root is written as a power, with a reason that is not so. Nothing loads it. Its full run is still going |
+| ANSWER-CHECK-7, second cut `b09e8cd31b83…`, after ANSWER-CHECK-6 | **TAKE**, once its full run is clean. Both things owed are paid. Nothing loads it. Replaces `18d1d22a5c78…` |
+| PRECALCULUS-E3-ENDINGS `b4b601e85956…`, on GEOMETRY-A8 | **TAKE** for the marking. Behind NEW_COURSES, off |
 | ANSWER-CHECK-4 `389911bbe194…` and ANSWER-CHECK-5 `5f292d839bd7…`, after ANSWER-CHECK-3 | **TAKE** both, final: the lane's full run is clean, 22,206 tests, 0 fail, with all thirteen AI patches. Nothing loads them. The worked example is closed in 5. A screen that shows "checked" must say that the hints still need reading |
 | CARDS-PREDICT `70076406cdfa…` | **TAKE**, switch off |
 | CARDS-CORRECTIONS `e8d9de5d46ad…` | **TAKE**, switch off. One action to add to its list of faults before the switch goes on |
@@ -1172,6 +1174,35 @@ The rule is the right one, and the server and both boards use the same code. Its
 - **Owed:** (1) writing a perfect square as a square is progress, and so is the arithmetic beside it; (2) dividing by a common factor in two goes ends where one go does; (3) working out a fraction beside a finished letter earns; (4) the note for the owner names the work that still ends lower.
 - **Tests:** 6 of my 10 faults stay green, the three allowances among them. The lane has the list.
 - Ledger 0 on its base, lint 0, 120 of 120 tests of these steps pass. **Not run:** the full suite, the emulator, a browser.
+
+## The tool-sample set on the new main (`c9734b4b6bbe`)
+
+In order: 7, 9, 1, 3, 4b, 2, 6, then 10 to 15. All 13 trees are the ones the lane names, the last one `adfa0669dcec`. Ledger 0, lint 0.
+
+- 9, 2 and 6 are new cuts. Apart from the ledger, no line they add or take away differs from the cuts I took.
+- Main brought other marking changes, so I ran every set of mine again, main and 7 against all 13. The numbers are the same as before: 352 lost, all f(|x|) > … turned round, and no wrong answer gained. The 208 committed keys lose nothing, and 1,829 questions import the same.
+- What is owed on 13 and 14 is still owed.
+
+## ANSWER-CHECK-7, second cut (`b09e8cd31b83…`, after ANSWER-CHECK-6, tree `7796ee6ef03b`): TAKE, once its full run is clean
+
+- **The power form in the step solver:** all 1,333 of my questions now go to a person, with a reason that is true. None is refused.
+- **An equation with no solution:** "√(x + 1) = 3" goes to a person, and "√(x + 1) = −3" passes.
+- My 9,000 equations are all solved right. 9,000 wrong answers and 9,000 prompts that do not match: none is checked. 53 right answers worded my way: none is refused.
+- Of 59 wrong hints of mine, 16 still pass, where 29 did. A screen that shows "checked" must keep saying that a person reads the hints.
+- 179 of 179 lesson tests pass, ledger 0, lint 0. **Not run by me:** the full suite, which the lane is running.
+
+## PRECALCULUS-E3-ENDINGS (`b4b601e85956…`): TAKE, for the marking
+
+- 14 ways to say that n is any integer and 36 that say something else, each in 11 spellings (a full stop, brackets, capitals) after 7 lists. 665 answers change, all from "not read" to the mark the list gets alone. None of the 36 is dropped.
+- "n is a whole number" stays unread. I agree: whole numbers start at 0.
+- Very long entries are answered at once.
+- **How I ran it:** its code and tests on PRECALCULUS-E2, where the file is the one it was cut from, not on the whole of GEOMETRY-A8. 7 of 7 tests pass. The full suite and the off build are the lane's numbers.
+
+## SECURE-TEST-ON-HOLD on the new main
+
+The same file, `cb92e691ea4c…`, applies on `c9734b4b6bbe` (tree `a87e199bc644`). The verdict stands. I did not run its tests again.
+
+**Raised, not from this patch:** `tests/integration/liveChallengeLifecycle.test.mjs`, run alone on the emulator, fails 6 of 10: "needs at least 3 usable questions". It does the same on main `2e9ff54b9` and on an older tree. I have not found out why, or whether it passes when all the integration files run together, as CI runs them.
 
 ## Tool-sample 10 to 15, in order on the landing set, 2 and 6
 
