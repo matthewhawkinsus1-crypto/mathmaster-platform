@@ -2,10 +2,11 @@
 
 A small fault on main, fixed on the integrator's word. **No switch, and students see it.** The owner is asked by number once it is audited.
 
-- **Base:** main `2e9ff54b9927`.
+- **Base:** main `c9734b4b6bbe` with #936 (`d75313dfef4f`, its CI fix in) merged in; tree `8656b217544f93c24238bf6d676c7a913866995f`. **It goes on after #936.** Both change neighbouring lines, so a cut on main alone needs a hand merge. This one needs none, on that base or on #936's head.
 - **Patch:** `slice-patches/LC-PACE-RACE-BANNER.patch` (`git format-patch --base`, 2 commits: the fix, its ledger record).
-- **Head commit:** `e5013ae5db3a030ced0881fc85c6514868439f4b`; **tree:** `ef8bf3c00af51f3d4bf17c25142647988f739a05` (`git am` on the base gives the same tree).
-- **sha256 of the patch:** `b3c771e83b685b7f5d47ab85179dd4d147c8a1c2ee2eb192032dd58b5c29c86f`.
+- **Head commit:** `1d31f58841b96f921a6acf4994191ac932330005`; **tree:** `2e55898a547207b858c903a8f2f056a20d64bdaa` (`git am` on the base gives the same tree).
+- **sha256 of the patch:** `41f5ae800a2d67a2df8ee5c06c7fb067be4335e79613164ccaa5d09f83443bb7`.
+- **Second cut.** The first (`b3c771e83b68`, on main `2e9ff54b9927`) is the one audit eleven took. The change to the app and its tests is the same; the base and the ledger record are new.
 
 ## What a person sees
 
@@ -16,17 +17,16 @@ A small fault on main, fixed on the integrator's word. **No switch, and students
 ## What ran, on this commit
 
 - **The banner, drawn:** five states of a deadline and a closed round, from the real screen, in `tests/platform/liveChallengePaceRaceBanner.test.mjs`. Without the fix it is red.
-- **Planted faults:** 3, all red.
+- **Planted faults:** 3 on the first cut, all red. Main's own line put back on this one, red.
 - **In a browser, the real app in memory, a made-up student:** on main the bar is red and pulsing with no deadline. With this it is calm with no deadline and with 14 seconds left, and red with 8 seconds left. Every request went to this machine; none was refused.
 - **The driver that was red on #936** (`liveChallengeChoiceKeyboard`): 42 of 42.
 - **Older test changed:** one pin of the changed line, in `liveChallengeQuestionStyle`. It is as strict as it was.
-- **Size:** one file, `LiveChallengeStudent`, +6 bytes. It is not in anyone's first load.
-- **Switch ledger:** exit 0; box (d), a fix. **Lint:** exit 0.
-- **Full platform suite, on this head:** 22,167 tests, 22,165 pass, 0 fail, 2 skipped.
+- **Size:** one file, `LiveChallengeStudent`, +6 bytes (2 fewer compressed). It is not in anyone's first load.
+- **Switch ledger:** exit 0 against the base above; box (d), a fix. Against main without #936 it is red, because the two touch neighbouring lines. So open its pull request once #936 is on main.
+- **Full platform suite:** the first cut, 22,165 pass, 0 fail, 2 skipped. This cut: running.
 
 ## Beside the other patches
 
-- **With `LC-SHARED-DEVICE.patch` (#936):** git stops on this line and the one under it, and on the ledger file. Keep this patch's `const urgent` line and #936's `deviceRoom` and `resultKey` lines.
 - **With `LC-19-STEP-3-FOLLOW-UP.patch`:** both change this line. Keep this patch's; it covers No clock too.
 
 ## Not done

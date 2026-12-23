@@ -46,8 +46,8 @@ The owner accepted LC-1 to LC-20 as recommended (LC-7 option b; LC-15 later; LC-
 | LC-23, the game's length | `slice-patches/LC-23-GAME-LENGTH.patch` and its note, on top of step 3 | cut; full suite clean together with the follow-up; with audit eleven |
 | A fix, no switch: one browser, two students | `slice-patches/LC-SHARED-DEVICE.patch` and its note, on main `06dfdc163` | audit eleven reproduced it on main: TAKE; pull request #936 |
 | #936's red accessibility check: a test that read the old storage key | `slice-patches/LC-SHARED-DEVICE-CI-FIX.patch` and its note, on #936 head `a2a7c7f78` | sent to the integrator |
-| A fix students see, no switch: the Pace Race banner | `slice-patches/LC-PACE-RACE-BANNER.patch` and its note, on main `2e9ff54b9` | full suite clean; audit eleven: TAKE |
-| A fix a screen reader hears, no switch: the Pace Race clock's name | `slice-patches/LC-PACE-RACE-CLOCK-NAME.patch` and its note, on main `c9734b4b6` | cut; full suite to run |
+| A fix students see, no switch: the Pace Race banner | `slice-patches/LC-PACE-RACE-BANNER.patch` and its note, to go on after #936 | first cut: audit eleven TAKE; recut, full suite running |
+| A fix a screen reader hears, no switch: the Pace Race clock's name | `slice-patches/LC-PACE-RACE-CLOCK-NAME.patch` and its note, on the banner patch | cut; full suite to run |
 
 - Patches live in `slice-patches/` on this branch, with a README. The product code is only in the patches, never on this branch's own tree.
 - Both steps change `functions/functionsCommon.js` and the switch file, so step 2's ledger records assume step 1.

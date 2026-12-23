@@ -1,4 +1,4 @@
-From bd6b217fea4597b416cec660f6a727a85ed45a4d Mon Sep 17 00:00:00 2001
+From c7bb6bcc75f25d26a79106cc4bdd01761192f1ca Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:22:23 +0000
 Subject: [PATCH 1/2] Live Challenge: a Pace Race clock is named by the time
@@ -14,10 +14,10 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
  create mode 100644 tests/platform/liveChallengePaceRaceClockName.test.mjs
 
 diff --git a/src/components/liveChallenge/LiveChallengeStudent.jsx b/src/components/liveChallenge/LiveChallengeStudent.jsx
-index c714799c3..616500d5b 100644
+index f5c6787b4..d5532ccb3 100644
 --- a/src/components/liveChallenge/LiveChallengeStudent.jsx
 +++ b/src/components/liveChallenge/LiveChallengeStudent.jsx
-@@ -641,7 +641,7 @@ export function ChallengeRound({
+@@ -646,7 +646,7 @@ export function ChallengeRound({
            </div>
            <div
              role="timer"
@@ -90,7 +90,7 @@ index 000000000..3a99aba9c
 +  assert.equal(clock('pace', null, -2_500).named, 'Round starts in 3 seconds');
 +});
 diff --git a/tests/platform/liveChallengeQuestionStyle.test.mjs b/tests/platform/liveChallengeQuestionStyle.test.mjs
-index 119808475..6fc5c2ff7 100644
+index 97c696264..88258ac81 100644
 --- a/tests/platform/liveChallengeQuestionStyle.test.mjs
 +++ b/tests/platform/liveChallengeQuestionStyle.test.mjs
 @@ -171,7 +171,7 @@ test('the round bar shows standing, not just instructions', () => {
@@ -103,14 +103,14 @@ index 119808475..6fc5c2ff7 100644
    );
    assert.match(student, /aria-live="polite"/);
 
-base-commit: c9734b4b6bbe8f636b7e0d7e190248f4752cd60f
+base-commit: 1d31f58841b96f921a6acf4994191ac932330005
 -- 
 2.43.0
 
 
-From 2a9b6fcdcb1322252e4991dce258d7c2c70c2fb1 Mon Sep 17 00:00:00 2001
+From 9cfd51d0e1fb1759a39cb538c68a8cf1580fed58 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 10:22:26 +0000
+Date: Wed, 23 Dec 2026 11:08:15 +0000
 Subject: [PATCH 2/2] Switch ledger: the Pace Race clock's name
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -135,16 +135,16 @@ index 000000000..dc374dd7d
 +
 +Held by `tests/platform/liveChallengePaceRaceClockName.test.mjs`, which draws the clock.
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-index cc0cfea63..011edc7bb 100644
+index d2038970e..017d900b7 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
 @@ -1,5 +1,6 @@
  [
- {"key":"04b31b019fad7f0a","at":"+1172,20","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
-+{"key":"1d532f9674120f3c","at":"+644","box":"d","what":"A Pace Race with no deadline names its clock by the time elapsed, as it shows, not '0 seconds left' (screen readers); a timed round is as it was. Test: tests/platform/liveChallengePaceRaceClockName.test.mjs."},
- {"key":"4f6e8589b37c6199","at":"+80,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound only from student computers); tests/platform/liveChallengeSoundScreens.test.mjs"},
- {"key":"8cdcea0a2d1ef0b0","at":"+1565","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
- {"key":"a21d40b28d75aa7a","at":"+30,3","box":"d","what":"a fix: the imports of the final standings repair (challengeFinalRepair.js), its one server read (challengeFinalStandingsRead.js) and the app's database it reads with; owner's yes of 2026-12-21 (the lead's Q110, build only); tests/platform/liveChallengeFinalStandingsRepair.test.mjs"},
+ {"key":"04100f1c8c6c18bc","at":"+288,2","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"1d532f9674120f3c","at":"+649","box":"d","what":"A Pace Race with no deadline names its clock by the time elapsed, as it shows, not '0 seconds left' (screen readers); a timed round is as it was. Test: tests/platform/liveChallengePaceRaceClockName.test.mjs."},
+ {"key":"226409f87d5f4e79","at":"+989","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"286b7c9f3dadfca1","at":"+1571","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"3d9df46404763478","at":"+1260,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
 -- 
 2.43.0
 

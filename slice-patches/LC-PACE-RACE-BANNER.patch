@@ -1,6 +1,6 @@
-From 967bec196a5a75cc9f975370611e4d01970211f8 Mon Sep 17 00:00:00 2001
+From a71338efb8b4d368ad0bae49424a8afbdb683b83 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 06:22:17 +0000
+Date: Wed, 23 Dec 2026 11:07:17 +0000
 Subject: [PATCH 1/2] Live Challenge: a Pace Race shows the last-ten-seconds
  alarm only in its last ten seconds
 
@@ -13,19 +13,19 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
  create mode 100644 tests/platform/liveChallengePaceRaceBanner.test.mjs
 
 diff --git a/src/components/liveChallenge/LiveChallengeStudent.jsx b/src/components/liveChallenge/LiveChallengeStudent.jsx
-index c714799c3..b61b10e99 100644
+index 099fb1fbb..f5c6787b4 100644
 --- a/src/components/liveChallenge/LiveChallengeStudent.jsx
 +++ b/src/components/liveChallenge/LiveChallengeStudent.jsx
-@@ -281,7 +281,8 @@ export function ChallengeRound({
+@@ -284,7 +284,8 @@ export function ChallengeRound({
    // Still waiting on the round's results well past this student's deadline:
    // the server's sweep is closing it (LC20, challengeShellModel.js).
    const lockedLong = !roundClosed && endsAtMs > 0 && elapsedMs - personalClock.durationMs >= LOCKED_WAIT_NOTICE_MS;
 -  const urgent = !expired && remainingMs <= 10000;
 +  // A Pace Race has no deadline until its closing countdown: that is not "no time left".
 +  const urgent = !expired && endsAtMs > 0 && remainingMs <= 10000;
-   const resultKey = persistResult ? challengeResultKey(room.roomId, roundIndex, room.roundVersion) : null;
+   const deviceRoom = deviceRoomKey(room.roomId, studentId);
+   const resultKey = persistResult ? challengeResultKey(deviceRoom, roundIndex, room.roundVersion) : null;
    const [result, setResult] = useState(() => readStoredResult(resultKey));
-   const pendingKey = `live-challenge-pending-${room.roomId}-${roundIndex}-${room.roundVersion || 0}`;
 diff --git a/tests/platform/liveChallengePaceRaceBanner.test.mjs b/tests/platform/liveChallengePaceRaceBanner.test.mjs
 new file mode 100644
 index 000000000..0d5d0c9f7
@@ -93,14 +93,14 @@ index 119808475..97c696264 100644
  
  test('the countdown is announced to a screen reader, not only coloured', () => {
 
-base-commit: 2e9ff54b9927ae09a6f1065fd8adde3a4ac47be6
+base-commit: 5b816b12a48de3a1a3495154ee8e601d342fb306
 -- 
 2.43.0
 
 
-From e5013ae5db3a030ced0881fc85c6514868439f4b Mon Sep 17 00:00:00 2001
+From 1d31f58841b96f921a6acf4994191ac932330005 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 06:22:21 +0000
+Date: Wed, 23 Dec 2026 11:08:11 +0000
 Subject: [PATCH 2/2] Switch ledger: the Pace Race banner
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -124,17 +124,17 @@ index 000000000..fefd5b09f
 +
 +Held by `tests/platform/liveChallengePaceRaceBanner.test.mjs`, which draws the banner.
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-index cc0cfea63..90ae041a5 100644
+index 9689090cf..d2038970e 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-@@ -1,6 +1,7 @@
- [
- {"key":"04b31b019fad7f0a","at":"+1172,20","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
- {"key":"4f6e8589b37c6199","at":"+80,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound only from student computers); tests/platform/liveChallengeSoundScreens.test.mjs"},
-+{"key":"63fc1eecbc0c6fee","at":"+284,2","box":"d","what":"A Pace Race with no deadline is no longer drawn as its last ten seconds (red, pulsing); a timed round is as it was. Test: tests/platform/liveChallengePaceRaceBanner.test.mjs."},
- {"key":"8cdcea0a2d1ef0b0","at":"+1565","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
- {"key":"a21d40b28d75aa7a","at":"+30,3","box":"d","what":"a fix: the imports of the final standings repair (challengeFinalRepair.js), its one server read (challengeFinalStandingsRead.js) and the app's database it reads with; owner's yes of 2026-12-21 (the lead's Q110, build only); tests/platform/liveChallengeFinalStandingsRepair.test.mjs"},
- {"key":"a2ad42ce341f7d19","at":"+1208,14","box":"d","what":"a fix: the 2.5 s ensureLiveChallengeFinalStandings call moved into the repair unchanged, then one server read of the final 5 s after it answers, only while finalMissing; nothing in a normal finish (no timer, no read); tests/platform/liveChallengeFinalStandingsRepair.test.mjs; tests/integration/liveChallengeLaunch (a screen that never hears the final standings)"},
+@@ -3,6 +3,7 @@
+ {"key":"226409f87d5f4e79","at":"+989","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"286b7c9f3dadfca1","at":"+1571","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"3d9df46404763478","at":"+1260,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"63fc1eecbc0c6fee","at":"+287,2","box":"d","what":"A Pace Race with no deadline is no longer drawn as its last ten seconds (red, pulsing); a timed round is as it was. Test: tests/platform/liveChallengePaceRaceBanner.test.mjs."},
+ {"key":"66fd0fc3fdcc34f4","at":"+291","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"6bacd043dd0291f1","at":"+1265,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"713c54fe0eebe422","at":"+727","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
 -- 
 2.43.0
 
