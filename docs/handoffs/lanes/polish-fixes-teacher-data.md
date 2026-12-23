@@ -2,6 +2,35 @@
 
 Newest first.
 
+## 2026-12-23, 10:30 UTC: main moved to `c9734b4b6`; the patches still apply, and are being proved there
+
+- **Ruling, lanes lead, 10:19 UTC, in full:** "MAIN MOVED to c9734b4b6bbe at 10:08 (eight merges; 137 files, TeacherWorkspace.jsx, vite.config.js and src/QuestionEngine.jsx among them), and the landing set you ran on says "Do not land this cut" in its own README: it is to be cut again on the new main. So let your running jobs finish for what they teach (the skip link and patch N), then build on c9734b4b6bbe alone: apply your patches there, report trees or re-cuts, list touched files that moved. READY needs, on the new main: tests/platform, tests/tools and CI's plain checks (lane-rules page on claude/lanes-lead, "THE FULL SUITE"), and CI's browser jobs. Say which of your patches need the integrator's new landing cut under them and cannot be proved on main alone. Audit one CONFIRMED the two TEKS re-cuts (e715a972…, 58928eea…); the skip link is re-cut by its lane as 4c8cc717…. Rig: 5bb777c01 or later."
+
+**No patch is re-cut.** Every file keeps its sha256. Each was applied with `git am -3` on `c9734b4b6bbe`, and the ledger exits 0 for each against its own parent.
+
+**Touched files that moved on main:** one, `vite.config.js`, in patch N (`GRADES-DETAILS-WORDS`). It still applies.
+
+**These need another patch of this lane first, and then stand on main alone**
+
+| Patch | After | Tree on `c9734b4b6` |
+| --- | --- | --- |
+| O `ACTION-CENTER-EMPTY-WORDS` | `ACTION-CENTER-TABLE` | `4c089264c988db92770e46fb97570da362e13441` |
+| `ACTION-CENTER-STILL-CHECKING` (`4a9b612b`) | `ACTION-CENTER-TABLE`, O | `c620cf890ca90dcbc42f2b15682435ed7384e455` |
+| `TEKS-PATHWAY-TEST` | `TEKS-OPENS-ON-CLASS-COURSE` | `2b0e6db0cd7400b35c48c74bce74a54151c5ca0f` |
+| `TEKS-PATHWAY-TEST` | or `TEKS-ROW-4-BOTH` | `03ea58ad3c850a0179421b9adf7b0915ca969a8b` |
+
+**One thing for whoever lands them together:** with `ACTION-CENTER-TABLE` and O (or O and still checking) as one change against main, the ledger exits 1: their lines touch, and two records become one. The joined trees below have that record cut again.
+
+**Two need the integrator's new landing cut under them:** `ACTION-CENTER-STILL-CHECKING-AFTER-GROUP-4` and `ACTION-CENTER-WORDS-AFTER-GROUP-4`. They are the second forms of `ACTION-CENTER-STILL-CHECKING` and `ACTION-CENTER-WORDS`, which do stand on main alone.
+
+**Two joined trees on `c9734b4b6`, both ledger exit 0, lint exit 0**
+- `435ce30a5de3934bd12b8ac19ef767a2a4b74ddc`: the 18 patches that are not wording patches B to N. It takes the full platform suite, `tests/tools` and CI's plain checks. The tests these patches touch: 126 of 126 pass.
+- `9b71ff392cead40c002d03ff98c3466ad6d9da26`: the same with the 13 wording patches. It takes CI's browser jobs. 391 of 394 of the tests they touch pass. The three reds are wording patches meeting a fix on the same line: B on "Full JSON" (`TEKS-SCREEN-BUTTONS`) and G on two headings (`ACTION-CENTER-TABLE`). Whichever lands second is cut again.
+
+**What the old run taught, before it was stopped:** the two causes below. `pass3-secure-screens` was red only at `backtrackJourney`, chromebook and phone, with the "Browser.setWindowBounds" message: exactly the row in the rig's KNOWN-LOCAL-RESULTS.md. The steps after it did not run here.
+
+**Running now:** the suite, then the plain checks, then the browser jobs. Not run yet, so none of these patches is READY.
+
 ## 2026-12-23, 10:00 UTC: CI's browser checks with every patch, so far; and every check these patches edit
 
 - **Task, lanes lead, 07:47 UTC:** "for every patch you have delivered or hold (audited ones first; you have 32 files, so group them by screen): run, on main alone AND with the patches, every browser check CI runs that touches a file they change. … Behind the shared rig. Send me each check's name with its exit code on main and with the stack. A check red on main too: say so with the proof. A check that turns red is never edited to pass: the patch changes, or its words do, and new words are the owner's." At 08:22 UTC the shared runner replaced each lane's own, and CI run 51261092933 (101 jobs passed on `2e9ff54b9`) became the main-alone leg.
