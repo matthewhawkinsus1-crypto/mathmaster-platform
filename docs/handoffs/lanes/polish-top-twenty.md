@@ -25,6 +25,16 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 
 **Main's own builds, `6cfea1a5890e` against `716113f5d045`,** name and time held still, all 740 files, name hashes left out: two assets differ, `stepAlgebraEquationVerdict.js` (52,612 to 52,731 bytes) and `editorPreflightWorker.js` (3,353,938 to 3,354,637). Neither is in the first load of sign-in, student home or teacher home: 0 bytes each.
 
+**The browser list, from 18:23 UTC, by the lead's ruling of 18:25** (a job not yet started runs on `716113f5d045`; a finished one stands unless it marks a step or opens a changed tool). All 80 jobs, three trees, none red so far:
+
+| Main, and the stack's tree | Jobs | Result |
+| --- | --- | --- |
+| `dc8f618d28a3`, `115174fa8155` | 2: `browser-large-text/1`, `/2` | exit 0 each |
+| `c31cb695c453`, `11466370c863` | 10: `browser-accessibility-ratchet`, `-contrast-and-targets`, `-contrast-dark`; `browser-large-text/3`; `browser-teacher-large-text/1` to `/3`; `browser-teacher-a11y-sweep/1` to `/3` | exit 0 each |
+| `716113f5d045`, `0efc2e76b793` | 68: all the others | RUNNING |
+
+One finished job falls under the ruling and runs again: `browser-accessibility-keyboard-and-names` (exit 0 on `c31cb695c453`), which opens the Systems Workspace. `browser-focus-not-obscured` submits a step answer, so it was stopped part way and starts again on the new main. Some of the twelve that stand open a step-algebra question without marking a step: they stand by the ruling, not by proof.
+
 ## 2026-12-23: main is now `6cfea1a5890e`: nothing recut, the browser list stays on `c31cb695c453`
 
 **The patch files and their sha256 are unchanged.** Main changed six files, none of them touched here. Each patch alone: ledger exit 0, its own changed platform tests exit 0. The stack with P18's `MathToolsLab.jsx` is tree `84a4e66b616b81a3f2b7f125f73dbf2732ecf1d7`, ledger exit 0 above the P18 commit. The three platform test files main changed pass on it, 29 of 29. Not run on this main: the full platform suite, the browser jobs.
