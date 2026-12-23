@@ -1,0 +1,652 @@
+From 64a74014d93a455d3bd58672627407973b8d89b3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 19:31:47 +0000
+Subject: [PATCH 1/5] The Proof Builder: a teacher may let students leave out
+ the lines each step uses, one setting in Pre-Flight, asked for unless turned
+ off
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ functions/shared/pathProofBuilderGrading.mjs  |   2 +-
+ .../toolMath/proofBuilder/proofMarks.mjs      |   9 +-
+ .../toolMath/proofBuilder/proofMath.mjs       |  17 ++-
+ .../teacher/LessonPreflightModal.jsx          |   3 +
+ src/components/teacher/ProofLinesSetting.jsx  |  25 +++++
+ src/platform/contract/proofBuilderIntent.js   |  28 ++++-
+ src/tools/proofBuilder/ProofBuilder.jsx       |   5 +-
+ tests/browser/planeFiguresMain.jsx            |  16 ++-
+ tests/browser/proofBuilder.mjs                |  37 +++++++
+ tests/browser/proofBuilderItems.mjs           |   2 +
+ tests/platform/proofBuilderLines.test.mjs     | 100 ++++++++++++++++++
+ 11 files changed, 230 insertions(+), 14 deletions(-)
+ create mode 100644 src/components/teacher/ProofLinesSetting.jsx
+ create mode 100644 tests/platform/proofBuilderLines.test.mjs
+
+diff --git a/functions/shared/pathProofBuilderGrading.mjs b/functions/shared/pathProofBuilderGrading.mjs
+index c6e247084..ffebca338 100644
+--- a/functions/shared/pathProofBuilderGrading.mjs
++++ b/functions/shared/pathProofBuilderGrading.mjs
+@@ -10,7 +10,7 @@ import { issuedProof, readProof } from './toolMath/proofBuilder/proofMath.mjs';
+ import { proofParts } from './toolMath/proofBuilder/proofMarks.mjs';
+ import { marksOf } from './toolMath/partMarks.mjs';
+ 
+-const KEPT = /* @__PURE__ */ Object.freeze(['mode', 'statements', 'prove', 'reasons', 'asked']);
++const KEPT = /* @__PURE__ */ Object.freeze(['mode', 'statements', 'prove', 'reasons', 'asked', 'nameLines']);
+ // The picture, by named field: anything else an author left in it stays on the server.
+ const FIGURE = /* @__PURE__ */ Object.freeze(['type', 'vertices', 'points', 'segments', 'lines', 'rays', 'circles', 'sides', 'angles', 'angleMarks', 'rightAngles', 'ticks', 'parallel', 'split', 'vertexLabel', 'rayLabels', 'crossing', 'radius', 'diameter', 'center', 'notToScale', 'accessibleDescription']);
+ const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+diff --git a/functions/shared/toolMath/proofBuilder/proofMarks.mjs b/functions/shared/toolMath/proofBuilder/proofMarks.mjs
+index 5f61ce20d..f2ad5c655 100644
+--- a/functions/shared/toolMath/proofBuilder/proofMarks.mjs
++++ b/functions/shared/toolMath/proofBuilder/proofMarks.mjs
+@@ -5,6 +5,8 @@
+  *               the lines it uses, and those lines come before it. The proof
+  *               is right when every line counts and one of them is the
+  *               statement to prove. Any order, and any stored way, will do.
++ *               With `nameLines: false` the student names no lines: the reason
++ *               must be stored, and the lines it uses must come before it.
+  *   orderProof  a line counts when what its shown reason uses is above it.
+  *   linkSteps   for each asked line, exactly the lines its shown reason uses.
+  *
+@@ -12,7 +14,7 @@
+  * lesson's grader (serverGrading/tools/proofBuilder.mjs), so My Math Path marks
+  * with it without loading the graders.
+  */
+-import { MAX_PROOF_LINES, lineFollows, wayWith } from './proofMath.mjs';
++import { MAX_PROOF_LINES, lineFollows, reasonWith, wayWith } from './proofMath.mjs';
+ 
+ const listOf = (value) => (Array.isArray(value) ? value : []);
+ const byKeyOf = ({ statements }) => new Map(statements.map((statement) => [statement.key, statement]));
+@@ -20,7 +22,8 @@ const byKeyOf = ({ statements }) => new Map(statements.map((statement) => [state
+ const writeProof = (read, work) => {
+   const known = byKeyOf(read);
+   const lines = listOf(work.lines).slice(0, MAX_PROOF_LINES)
+-    .map((line) => ({ statement: line?.statement || '', reason: line?.reason || '', from: listOf(line?.from) }))
++    // Lines named while the teacher asked for them count for nothing once they are not asked for.
++    .map((line) => ({ statement: line?.statement || '', reason: line?.reason || '', from: read.nameLines ? listOf(line?.from) : [] }))
+     // An empty line at the end is a line not started.
+     .filter((line) => line.statement || line.reason || line.from.length);
+   const parts = lines.map(({ statement: key, reason, from }, index) => {
+@@ -30,7 +33,7 @@ const writeProof = (read, work) => {
+       id: `line-${index + 1}`,
+       label: `Line ${index + 1}`,
+       isComplete: Boolean(statement) && reason !== '',
+-      isCorrect: !before.includes(key) && from.every((used) => before.includes(used)) && wayWith(statement, reason, from),
++      isCorrect: !before.includes(key) && (read.nameLines ? from.every((used) => before.includes(used)) && wayWith(statement, reason, from) : reasonWith(statement, reason, before)),
+       response: statement ? `${statement.text}: ${reason}${from.length ? ` (lines ${from.map((used) => before.indexOf(used) + 1).join(', ')})` : ''}` : '',
+     };
+   });
+diff --git a/functions/shared/toolMath/proofBuilder/proofMath.mjs b/functions/shared/toolMath/proofBuilder/proofMath.mjs
+index 2e95f37eb..615cda135 100644
+--- a/functions/shared/toolMath/proofBuilder/proofMath.mjs
++++ b/functions/shared/toolMath/proofBuilder/proofMath.mjs
+@@ -11,6 +11,9 @@
+  *   prove       the id of the statement to reach
+  *   reasons     more reasons for the menu, beyond those the lines use
+  *   asked       linkSteps: the ids of the lines the student explains
++ *   nameLines   writeProof: false when the teacher does not ask the student to
++ *               name the earlier lines each step uses (the owner's Q200, set for
++ *               a whole assignment in Pre-Flight). Asked for unless it says so.
+  *
+  *   mode  writeProof  the student picks each line's statement, its reason and
+  *                     the earlier lines it uses
+@@ -51,6 +54,13 @@ const distinct = (values) => new Set(values).size === values.length;
+ export const wayWith = (statement, reason, from) => (statement?.because || []).some((way) => way.reason === reason
+   && way.from.length === from.length && way.from.every((key) => from.includes(key)));
+ 
++/**
++ * The same with no lines named: this reason, and some way whose lines have all
++ * come before. A line that came too early still does not follow, or the last
++ * line alone would be a whole proof.
++ */
++export const reasonWith = (statement, reason, before) => (statement?.because || []).some((way) => way.reason === reason && way.from.every((key) => before.includes(key)));
++
+ /** The shown reason holds once every line it uses has come: any order the mathematics allows. */
+ const follows = (statement, before) => statement.because.some((way) => way.reason === statement.reason && way.from.every((key) => before.has(key)));
+ export const lineFollows = (statement, earlierKeys) => follows(statement, new Set(earlierKeys));
+@@ -117,7 +127,9 @@ const readAuthored = (question) => {
+   const reasons = [...new Set([...statements.flatMap(({ because }) => because.map((way) => way.reason)), ...extra.map(words)])].sort(byReason);
+   if (reasons.length > MAX_REASONS) return refuse(`has more than ${MAX_REASONS} reasons`);
+ 
+-  const read = { ok: true, mode, prove, reasons, given: statements.filter(({ because }) => because.some((way) => way.reason === GIVEN)).map(({ key }) => key).sort() };
++  if (question.nameLines !== undefined && typeof question.nameLines !== 'boolean') return refuse('needs true or false for "nameLines"');
++  if (question.nameLines === false && mode !== 'writeProof') return refuse('can leave out naming lines only where the student writes the proof');
++  const read = { ok: true, mode, prove, reasons, nameLines: question.nameLines !== false, given: statements.filter(({ because }) => because.some((way) => way.reason === GIVEN)).map(({ key }) => key).sort() };
+   if (mode === 'writeProof') {
+     if (statements.filter(({ because }) => because.length).length > MAX_PROOF_LINES) return refuse(`has more than ${MAX_PROOF_LINES} steps`);
+     return { ...read, statements: [...statements].sort(byKey), asked: [] };
+@@ -150,7 +162,7 @@ const readIssued = (question) => {
+   if (!distinct(keys) || !keys.includes(prove) || !known(given) || !known(asked)) return null;
+   if (mode === 'writeProof' && !(Array.isArray(reasons) && reasons.length && reasons.every((reason) => wordsOk(words(reason))))) return null;
+   if (mode === 'linkSteps' && !asked.length) return null;
+-  return { ok: true, mode, prove, given, reasons, asked, statements: lines.map(({ ref, text, reason }) => ({ key: ref, text: words(text), reason: words(reason) || null, because: null })) };
++  return { ok: true, mode, prove, given, reasons, asked, nameLines: question.nameLines !== false, statements: lines.map(({ ref, text, reason }) => ({ key: ref, text: words(text), reason: words(reason) || null, because: null })) };
+ };
+ 
+ /**
+@@ -174,6 +186,7 @@ export const issuedProof = (question) => {
+     prove: read.prove,
+     given: [...read.given],
+     ...(write ? { reasons: [...read.reasons] } : {}),
++    ...(read.nameLines ? {} : { nameLines: false }),
+     ...(read.mode === 'linkSteps' ? { asked: [...read.asked] } : {}),
+   };
+ };
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index c2364232e..d40a68ded 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -91,6 +91,8 @@ import { REWARD_DEFINITIONS } from '../../../functions/shared/rewardGrants.mjs';
+ import { buildQuestionRepairRequest, parseQuestionRepairResponse } from '../../platform/contract/questionRepairRequest.js';
+ import { CONTRACT_SLICES, buildContractSlice } from '../../platform/contract/authoringContract.js';
+ import { parseExternalAiJson } from '../../platform/contract/externalAiJson.js';
++import { NEW_COURSES } from '../../../functions/shared/newCoursesSwitch.mjs';
++import ProofLinesSetting from './ProofLinesSetting.jsx';
+ import {
+   groupQuestionPreflightIssues,
+   newlyIntroducedPreflightErrors,
+@@ -1873,6 +1875,7 @@ export const LessonPreflightModal = ({
+         />
+       )}
+ 
++      {...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? [<ProofLinesSetting key="proof-lines" assignment={workingAssignmentV5} onChange={setWorkingAssignmentV5} fieldsetStyle={fieldsetStyle} legendStyle={legendStyle} checkboxStyle={checkboxStyle} />] : [])}
+       <fieldset style={fieldsetStyle} data-preflight-calculator>
+         <legend style={legendStyle}>Calculator</legend>
+         <label style={labelStyle}>
+diff --git a/src/components/teacher/ProofLinesSetting.jsx b/src/components/teacher/ProofLinesSetting.jsx
+new file mode 100644
+index 000000000..1ce4d5c54
+--- /dev/null
++++ b/src/components/teacher/ProofLinesSetting.jsx
+@@ -0,0 +1,25 @@
++/*
++ * PRE-FLIGHT: MUST STUDENTS NAME THE LINES A STEP USES? (the owner's Q200;
++ * behind NEW_COURSES). One tick for the assignment, on unless the teacher takes
++ * it off, shown only when a question asks for a written proof.
++ */
++import { proofLinesNamed, withProofLinesNamed } from '../../platform/contract/proofBuilderIntent.js';
++
++export default function ProofLinesSetting({ assignment, onChange, fieldsetStyle, legendStyle, checkboxStyle }) {
++  const named = proofLinesNamed(assignment);
++  if (named === null) return null;
++  return (
++    <fieldset style={fieldsetStyle} data-preflight-proof-lines>
++      <legend style={legendStyle}>Written proofs</legend>
++      <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', minHeight: 58, padding: 10, border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)' }}>
++        <input type="checkbox" style={{ ...checkboxStyle, marginTop: 2 }} checked={named} onChange={(event) => onChange((current) => withProofLinesNamed(current, event.target.checked))} />
++        <span>
++          <strong style={{ display: 'block', color: 'var(--mm-text-strong)' }}>Students name the earlier lines each step uses</strong>
++          <span style={{ display: 'block', marginTop: 2, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.45 }}>
++            Turn this off for a first lesson on proofs. Each step is then marked on its statement and its reason, and the lines it needs must still come above it. Students are told they do not have to name them. This cannot change once a student has started.
++          </span>
++        </span>
++      </label>
++    </fieldset>
++  );
++}
+diff --git a/src/platform/contract/proofBuilderIntent.js b/src/platform/contract/proofBuilderIntent.js
+index e9f83660a..0707f32fa 100644
+--- a/src/platform/contract/proofBuilderIntent.js
++++ b/src/platform/contract/proofBuilderIntent.js
+@@ -9,7 +9,31 @@ export const proofModeFor = (actions) => MODE_OF_ACTION[actions.find((action) =>
+ 
+ /** The question's own fields, as the tool reads them (proofMath.mjs readProof). */
+ export const proofFields = (q, actions) => ({
+-  type: 'proofBuilder', toolId: 'proofBuilder', mode: q.mode || proofModeFor(actions) || 'writeProof', statements: q.statements, prove: q.prove, reasons: q.reasons, asked: q.asked,
++  type: 'proofBuilder', toolId: 'proofBuilder', mode: q.mode || proofModeFor(actions) || 'writeProof', statements: q.statements, prove: q.prove, reasons: q.reasons, asked: q.asked, nameLines: q.nameLines,
++});
++
++/*
++ * WHETHER STUDENTS NAME THE EARLIER LINES (the owner's Q200): one setting for
++ * the assignment, kept on each question where the student writes a proof, so the
++ * lesson, the server and My Math Path all read it from the question they mark.
++ */
++const writesProof = (question) => question?.type === 'proofBuilder' && (question.mode || 'writeProof') === 'writeProof';
++/** true (asked for), false (not asked for), or null when no question here is a proof to write. One question that asks makes the setting true. */
++export const proofLinesNamed = (assignment) => {
++  const proofs = (assignment?.sections || []).flatMap((section) => section?.questions || []).filter(writesProof);
++  return proofs.length ? proofs.some((question) => question.nameLines !== false) : null;
++};
++/** The assignment with the setting on every proof to write; every other question is left as it is. */
++export const withProofLinesNamed = (assignment, named) => ({
++  ...assignment,
++  sections: (assignment.sections || []).map((section) => ({
++    ...section,
++    questions: (section.questions || []).map((question) => {
++      if (!writesProof(question)) return question;
++      const { nameLines: _was, ...rest } = question;
++      return named ? rest : { ...rest, nameLines: false };
++    }),
++  })),
+ });
+ 
+ export const proofContractLines = () => [
+@@ -17,7 +41,7 @@ export const proofContractLines = () => [
+   '- Every question gives `"statements": [{ "id": "s1", "text": "AB = CB", "because": [{ "reason": "Given" }] }, …]` and `"prove"`, the id of the statement to reach. Write `text` and `reason` in plain words and symbols (∠ABD ≅ ∠CBD, △ABC, ∥, ⊥), never LaTeX, up to 160 letters.',
+   '- `because` lists EVERY way you accept for that statement: a `reason`, and in `from` the ids of exactly the lines it uses. A given is `{ "reason": "Given" }`. A line that uses no other line leaves `from` out. Two ways: `"because": [{ "reason": "SAS congruence", "from": ["s1", "s3", "s4"] }, { "reason": "SSS congruence", "from": ["s1", "s4", "s5"] }]`.',
+   '- The tool accepts only the steps you store, so check each one, and store every reason and every set of lines a correct student could use.',
+-  '- `writeTwoColumnProof`: the student picks each line\'s statement, its reason and the lines it uses. Up to 12 steps. A statement without `because` is a decoy; it must be one that is false or does not follow. `"reasons": [ … ]` adds reasons that are not used.',
++  '- `writeTwoColumnProof`: the student picks each line\'s statement, its reason and the lines it uses. Up to 12 steps. Leave `nameLines` out: the teacher decides in Pre-Flight whether naming the lines is asked for. A statement without `because` is a decoy; it must be one that is false or does not follow. `"reasons": [ … ]` adds reasons that are not used.',
+   '- `orderProofLines`: the lines are shown mixed up, each with its first reason, and the student numbers them. 3 to 12 lines, no decoys, every line needed, written in an order that proves the last. Any order that works is right.',
+   '- `linkProofSteps`: the proof is shown in the order you write it, and the student picks the earlier lines each asked line uses. `"asked": ["s3", "s5"]` names one or more lines that use another. Prefer two: one line alone is easier to guess.',
+   '- Use the course\'s own names for its reasons. Give every proof a `figure` (see Diagrams) that marks only what is given, and say the same in the prompt. The tool prints Given and Prove itself. Not on a DOL, a quiz or a test yet.',
+diff --git a/src/tools/proofBuilder/ProofBuilder.jsx b/src/tools/proofBuilder/ProofBuilder.jsx
+index dc0672803..da32e6363 100644
+--- a/src/tools/proofBuilder/ProofBuilder.jsx
++++ b/src/tools/proofBuilder/ProofBuilder.jsx
+@@ -124,7 +124,7 @@ function ProofLine({ read, lines, index, onChange, onMove, onRemove }) {
+       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'end', gap: 10 }}>
+         {menu('statement', 'Statement', line.statement, read.statements.filter((entry) => !usedElsewhere.has(entry.key)).map((entry) => [entry.key, entry.text]))}
+         {menu('reason', 'Reason', line.reason, read.reasons.map((reason) => [reason, reason]))}
+-        {above.length ? (
++        {read.nameLines && above.length ? (
+           <div role="group" aria-label={`Line ${number}: lines it uses`} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+             <span>Uses lines</span>
+             {above.map((entry, at) => {
+@@ -162,7 +162,7 @@ function WriteProof({ questionData, read, onAction }) {
+       questionData={questionData}
+       read={read}
+       task="Write the proof one line at a time, ending with what you are asked to prove."
+-      steps={['Choose a statement and its reason.', 'Press the numbers of the earlier lines it uses. A given uses none.', 'Add a line, and go on until you reach what you are asked to prove.']}
++      steps={['Choose a statement and its reason.', read.nameLines ? 'Press the numbers of the earlier lines it uses. A given uses none.' : 'You do not have to say which earlier lines it uses this time. They must still come above it.', 'Add a line, and go on until you reach what you are asked to prove.']}
+       hints={['Start with what is given.', 'Look at what you are asked to prove. What would you need to know just before it?', 'Look for something the two figures share, or a definition that turns one given into something you can use.']}
+       onAction={onAction}
+       title="Your proof"
+@@ -172,6 +172,7 @@ function WriteProof({ questionData, read, onAction }) {
+       wrong={({ parts = [], isComplete }) => {
+         const lineParts = parts.filter((part) => part.id !== 'goal');
+         const doubted = lineParts.filter((part) => part.isComplete && !part.isCorrect);
++        if (doubted.length && !read.nameLines) return `Look again at ${namedLines(doubted)}: the statement and its reason are not one of this question’s steps, or something the reason needs is not above it yet.`;
+         if (doubted.length) return `Look again at ${namedLines(doubted)}: the statement, its reason and the lines it uses are not one of this question’s steps.`;
+         if (lineParts.some((part) => !part.isComplete) || !lineParts.length) return 'Finish every line you started: a statement and a reason.';
+         return isComplete ? 'Look at your lines again.' : 'Every line so far is right. Go on until you reach what you are asked to prove.';
+diff --git a/tests/browser/planeFiguresMain.jsx b/tests/browser/planeFiguresMain.jsx
+index 164bff41d..95d20a3e3 100644
+--- a/tests/browser/planeFiguresMain.jsx
++++ b/tests/browser/planeFiguresMain.jsx
+@@ -2,7 +2,8 @@
+ // mounts a student's question, in a dev server whose build constant has
+ // NEW_COURSES ON (newCoursesOn.vite.config.mjs). Driven by planeFigures.mjs and proofBuilder.mjs.
+ //
+-//   ?item=image|preimage|moves|rule|write|order|link    which question; ex-01 to ex-10 are Exact_Answers.json
++//   ?setting=1  Pre-Flight's setting for written proofs, on its own
++//   ?item=image|preimage|moves|rule|write|free|order|link    which question; ex-01 to ex-10 are Exact_Answers.json
+ //   &path=1      an exact-answer box (ex-01 to ex-10) as My Math Path draws it
+ //   &issued=1    as My Math Path sends it: only the named public fields reach
+ //                the engine, and the contract's grader marks the raw work
+@@ -15,9 +16,10 @@ import { CourseRuleContext } from '../../src/platform/policies/courseRuleContext
+ import { buildPrivateToolGrading, buildPublicToolPayload, gradePathResponse } from '../../functions/shared/pathToolContracts.mjs';
+ import { questionFromToolPayload } from '../../src/platform/path/pathToolResponses.js';
+ import { PLANE_FIGURE_ITEMS } from './planeFiguresItems.mjs';
+-import { PROOF_ITEMS } from './proofBuilderItems.mjs';
++import { PROOF_ITEMS, freeOf } from './proofBuilderItems.mjs';
+ import EXACT_SET from '../../docs/plans/new-courses/teacher-import/Exact_Answers.json';
+ import PathResponseFields from '../../src/components/student/PathResponseFields.jsx';
++import ProofLinesSetting from '../../src/components/teacher/ProofLinesSetting.jsx';
+ import '../../src/index.css';
+ import '../../src/App.css';
+ 
+@@ -29,9 +31,15 @@ function PathBox({ question }) {
+   const fields = question.answerFields.map(({ answer: _key, ...field }) => field);
+   return <PathResponseFields fields={fields} values={values} onChangeField={(id, value) => setValues((now) => ({ ...now, [id]: value }))} onSubmit={() => {}} />;
+ }
++/** Pre-Flight's setting on an assignment with one proof to write. */
++function Setting() {
++  const [assignment, setAssignment] = React.useState({ sections: [{ id: 's', questions: [PROOF_ITEMS.write, PROOF_ITEMS.order] }] });
++  window.__mmAssignment = assignment;
++  return <ProofLinesSetting assignment={assignment} onChange={setAssignment} fieldsetStyle={{}} legendStyle={{}} checkboxStyle={{ width: 20, height: 20 }} />;
++}
+ const params = new URLSearchParams(window.location.search);
+ const item = params.get('item') || 'image';
+-const authored = { ...PLANE_FIGURE_ITEMS, ...PROOF_ITEMS, ...EXACT_ITEMS }[item];
++const authored = { ...PLANE_FIGURE_ITEMS, ...PROOF_ITEMS, ...freeOf(PROOF_ITEMS), ...EXACT_ITEMS }[item];
+ const issued = params.get('issued') === '1' ? buildPublicToolPayload(authored) : null;
+ window.__mmGraded = [];
+ window.__mmIssued = issued;
+@@ -50,7 +58,7 @@ createRoot(document.getElementById('root')).render(
+   <CourseRuleContext.Provider value="geometry">
+     <div className="app-container mathmaster-assignment-screen" style={{ height: '100dvh', display: 'flex', flexDirection: 'column' }}>
+       <main className="mathmaster-question-stage" style={{ flex: '1 1 0' }}>
+-        {params.get('path') === '1' ? <PathBox question={authored} /> : <QuestionEngine
++        {params.get('setting') === '1' ? <Setting /> : params.get('path') === '1' ? <PathBox question={authored} /> : <QuestionEngine
+           question={issued ? { ...questionFromToolPayload(issued), questionId: authored.questionId } : authored}
+           serverGrading={serverGrading}
+           questionRecord={{ status: 'unattempted', attemptCount: 0 }}
+diff --git a/tests/browser/proofBuilder.mjs b/tests/browser/proofBuilder.mjs
+index e29dfe0c0..ff679d5c1 100644
+--- a/tests/browser/proofBuilder.mjs
++++ b/tests/browser/proofBuilder.mjs
+@@ -70,6 +70,21 @@ const linesClear = (page) => page.evaluate(() => {
+   return a.right <= b.left + 1 || a.bottom <= b.top + 1;
+ });
+ 
++// Pre-Flight's setting, by keyboard: on at first, off, and on again.
++{
++  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: shots ? 2 : 1 });
++  await page.goto(`${origin}/tests/browser/planeFigures.html?setting=1`, { waitUntil: 'networkidle' });
++  const box = page.getByRole('checkbox', { name: /^Students name the earlier lines each step uses/ });
++  const stored = () => page.evaluate(() => window.__mmAssignment.sections[0].questions.map((question) => question.nameLines ?? 'asked'));
++  assert.deepEqual([await box.isChecked(), await stored()], [true, ['asked', 'asked']]);
++  await press(page, 'input[type="checkbox"]');
++  if (shots) await page.screenshot({ path: path.join(shots, 'proof-setting.png') });
++  assert.deepEqual([await box.isChecked(), await stored()], [false, [false, 'asked']], 'only the proof to write is changed');
++  await page.keyboard.press('Space');
++  assert.deepEqual([await box.isChecked(), await stored()], [true, ['asked', 'asked']]);
++  await page.close();
++}
++
+ const captured = {};
+ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [390, 844, 'phone', false], [1366, 768, 'laptop', true], [390, 844, 'phone', true]]) {
+   const at = `${width}x${height}${issued ? ', issued by the server' : ''}`;
+@@ -140,6 +155,28 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+     await close(view, 'write');
+   }
+ 
++  // The teacher does not ask for the lines: the student is told, no line numbers are shown, and a line above what it needs is still wrong.
++  {
++    const view = await open('free'); const { page } = view;
++    await page.getByText('You do not have to say which earlier lines it uses this time. They must still come above it.').first().waitFor({ state: 'attached' });
++    const rows = [['AB = CB', 'Given'], ['BD bisects ∠ABC', 'Given'], ['△ABD ≅ △CBD', 'SAS congruence'], ['BD = BD', 'Reflexive property'], ['∠ABD ≅ ∠CBD', 'Definition of angle bisector']];
++    for (const [index, [statement, reason]] of rows.entries()) {
++      if (index) await press(page, '[data-proof-add]', 'Enter');
++      await backToStart(page);
++      await choose(page, `[data-proof-line="${index + 1}"] [data-proof-field="statement"]`, statement);
++      await choose(page, `[data-proof-line="${index + 1}"] [data-proof-field="reason"]`, reason);
++    }
++    assert.equal(await page.locator('[data-proof-uses]').count(), 0, `${at}: nothing asks for the lines`);
++    assert.equal((await check(page, 1)).isCorrect, false, `${at}: SAS comes too soon`);
++    await says(page, 'Look again at line 3: the statement and its reason are not one of this question’s steps, or something the reason needs is not above it yet.');
++    await view.shot('free-wrong');
++    for (const from of [4, 5]) { await backToStart(page); await press(page, `[data-proof-up="${from}"]`, 'Enter'); }
++    assert.equal((await check(page, 2)).isCorrect, true, `${at}: the proof, no line named`);
++    if (issued) assert.equal(await page.evaluate(() => window.__mmIssued.tool.nameLines), false);
++    await close(view, 'free');
++    delete captured.free;
++  }
++
+   // Put it in order: SAS too soon, then moved with the keyboard, which stays on the line it moved.
+   {
+     const view = await open('order'); const { page } = view;
+diff --git a/tests/browser/proofBuilderItems.mjs b/tests/browser/proofBuilderItems.mjs
+index 20e4d5c59..488a69160 100644
+--- a/tests/browser/proofBuilderItems.mjs
++++ b/tests/browser/proofBuilderItems.mjs
+@@ -1,3 +1,5 @@
++/* `free` is a proof whose teacher does not ask for the lines each step uses (Q200). */
++export const freeOf = (items) => ({ free: { ...items.write, questionId: 'proof-free', nameLines: false } });
+ /* The questions the Proof Builder is opened with: the browser journey, the draft sweep and the tests. Synthetic. */
+ const base = { type: 'proofBuilder', toolId: 'proofBuilder' };
+ const BISECTOR = [
+diff --git a/tests/platform/proofBuilderLines.test.mjs b/tests/platform/proofBuilderLines.test.mjs
+new file mode 100644
+index 000000000..97d8f6c16
+--- /dev/null
++++ b/tests/platform/proofBuilderLines.test.mjs
+@@ -0,0 +1,100 @@
++/*
++ * MUST A STUDENT NAME THE EARLIER LINES A STEP USES? (the owner's Q200; the
++ * Proof Builder, behind NEW_COURSES). Yes, unless the teacher turns it off for
++ * the assignment in Pre-Flight: then a step is marked on its statement and its
++ * reason, and the lines it needs must still come above it.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++globalThis.__NEW_COURSES__ = true;
++const { PROOF_ITEMS: ITEMS, freeOf } = await import('../browser/proofBuilderItems.mjs');
++const { compileTeacherImport } = await import('../../scripts/check-teacher-import.mjs');
++const { buildAssignmentV5PreflightModel } = await import('../../src/platform/preflight/assignmentV5PreflightModel.js');
++const { proofLinesNamed, withProofLinesNamed } = await import('../../src/platform/contract/proofBuilderIntent.js');
++const { validateToolQuestion } = await import('../../src/tools/toolSchemas.js');
++const { proofKey, readProof } = await import('../../functions/shared/toolMath/proofBuilder/proofMath.mjs');
++const { gradeServerResponse } = await import('../../functions/shared/serverGrading/serverResponseGrading.mjs');
++const { buildToolResponse } = await import('../../functions/shared/serverGrading/toolResponseContract.mjs');
++const { buildPrivateToolGrading, buildPublicToolPayload, gradePathResponse } = await import('../../functions/shared/pathToolContracts.mjs');
++
++const { free: FREE } = freeOf(ITEMS);
++const line = (text, reason, ...from) => ({ statement: proofKey(text), reason, from: from.map(proofKey) });
++const [SIDES, BISECTS, SHARED] = [line('AB = CB', 'Given'), line('BD bisects ∠ABC', 'Given'), line('BD = BD', 'Reflexive property')];
++const ANGLES = line('∠ABD ≅ ∠CBD', 'Definition of angle bisector');
++const TRIANGLES = line('△ABD ≅ △CBD', 'SAS congruence');
++const BARE = [SIDES, BISECTS, ANGLES, SHARED, TRIANGLES];
++/** The lesson's server and My Math Path, which must agree. */
++const mark = (question, lines) => {
++  const server = gradeServerResponse({ question, response: buildToolResponse({ question, toolId: 'proofBuilder', work: { lines: structuredClone(lines) } }) });
++  const path = gradePathResponse({ privateGrading: JSON.parse(JSON.stringify(buildPrivateToolGrading(question))), raw: { lines } });
++  assert.deepEqual([path.isCorrect, path.score], [server.isCorrect, server.score], 'the lesson and My Math Path agree');
++  return { right: server.isCorrect, lines: server.parts.map((part) => part.isCorrect) };
++};
++
++test('asked for unless the question says otherwise', () => {
++  for (const nameLines of [undefined, true]) assert.deepEqual(mark({ ...ITEMS.write, nameLines }, BARE), { right: false, lines: [true, true, false, true, false, false] }, String(nameLines));
++  assert.equal(readProof(ITEMS.write).nameLines, true);
++});
++
++test('not asked for: statement and reason are marked, and what a step needs must still be above it', () => {
++  assert.deepEqual(mark(FREE, BARE), { right: true, lines: [true, true, true, true, true, true] });
++  assert.equal(mark(FREE, [SHARED, BISECTS, SIDES, ANGLES, TRIANGLES]).right, true, 'another order');
++  assert.deepEqual(mark(FREE, [TRIANGLES]), { right: false, lines: [false, false] }, 'the last line alone is no proof');
++  assert.deepEqual(mark(FREE, [SIDES, ANGLES, BISECTS, SHARED, TRIANGLES]).lines, [true, false, true, true, true, true], 'a line above what it needs');
++  assert.deepEqual(mark(FREE, [SIDES, BISECTS, SHARED, TRIANGLES]).lines, [true, true, true, false, false], 'a line it needs left out');
++  assert.deepEqual(mark(FREE, [SIDES, BISECTS, { ...ANGLES, reason: 'Reflexive property' }, SHARED, TRIANGLES]).lines, [true, true, false, true, true, true], 'another reason');
++  assert.deepEqual(mark(FREE, [...BARE, SIDES]).lines, [true, true, true, true, true, false, true], 'a statement written twice');
++  assert.deepEqual(mark(FREE, [line('∠ADB ≅ ∠ABD', 'Given'), ...BARE]).lines, [false, true, true, true, true, true, true], 'a statement nobody can prove');
++});
++
++test('not asked for: lines a student named before the teacher turned it off count for nothing', () => {
++  assert.equal(mark(FREE, [SIDES, BISECTS, { ...ANGLES, from: SIDES.from.concat(SIDES.statement) }, SHARED, TRIANGLES]).right, true);
++  assert.equal(mark(FREE, [SIDES, BISECTS, ANGLES, SHARED, TRIANGLES, { statement: '', reason: '', from: [SIDES.statement] }]).right, true, 'nor do they start a line');
++});
++
++test('each stored way stands by itself', () => {
++  const corners = { ...FREE, prove: 'corners' };
++  assert.equal(mark(corners, [SIDES, line('∠A ≅ ∠C', 'Isosceles triangle theorem')]).right, true);
++  assert.equal(mark(corners, [SIDES, line('∠A ≅ ∠C', 'Corresponding parts of congruent triangles are congruent')]).right, false, 'its lines are not there');
++});
++
++test('the browser is told whether to ask, and nothing more', () => {
++  const sent = (question) => buildPublicToolPayload(question).tool;
++  const { nameLines, ...rest } = sent(FREE);
++  assert.equal(nameLines, false);
++  assert.deepEqual(rest, sent(ITEMS.write), 'nothing else differs, and a question that asks says nothing');
++  assert.deepEqual([readProof(sent(FREE), { issued: true }).nameLines, readProof(sent(ITEMS.write), { issued: true }).nameLines], [false, true]);
++});
++
++test('a setting that cannot be read, or on another kind of question, is refused', () => {
++  assert.deepEqual(validateToolQuestion(FREE).errors, []);
++  assert.match(validateToolQuestion({ ...ITEMS.write, nameLines: 'no' }).errors.join(), /needs true or false for "nameLines"/);
++  for (const name of ['order', 'link']) assert.match(validateToolQuestion({ ...ITEMS[name], nameLines: false }).errors.join(), /only where the student writes the proof/, name);
++  assert.deepEqual(validateToolQuestion({ ...ITEMS.link, nameLines: true }).errors, []);
++});
++
++test('Pre-Flight sets it on every proof to write, and on nothing else', () => {
++  const { model } = compileTeacherImport(readFileSync(new URL('../../docs/plans/new-courses/teacher-import/Proof_Builder.json', import.meta.url), 'utf8'));
++  const before = model.assignmentV5;
++  const kept = structuredClone(before);
++  assert.equal(proofLinesNamed(before), true);
++  const off = withProofLinesNamed(before, false);
++  assert.deepEqual(before, kept, 'the assignment it was given is not changed');
++  assert.equal(proofLinesNamed(off), false);
++  const checked = buildAssignmentV5PreflightModel(off);
++  assert.deepEqual([checked.errors, checked.isValid], [[], true]);
++  const all = (assignment) => assignment.sections.flatMap((section) => section.questions);
++  assert.ok(all(checked.assignmentV5).some((question) => question.mode === 'writeProof'));
++  for (const [index, question] of all(checked.assignmentV5).entries()) {
++    assert.equal(question.nameLines, question.mode === 'writeProof' ? false : undefined, question.questionId);
++    const { nameLines: _set, ...rest } = question;
++    assert.deepEqual(rest, all(buildAssignmentV5PreflightModel(before).assignmentV5)[index], question.questionId);
++  }
++  const clean = (value) => JSON.parse(JSON.stringify(value));
++  assert.deepEqual(clean(withProofLinesNamed(off, true)), clean(before), 'on again is as it was');
++  // One proof that asks makes the box ticked, so a mixed assignment is never shown as off.
++  assert.equal(proofLinesNamed({ sections: [{ questions: [FREE, ITEMS.write] }] }), true);
++  for (const none of [null, {}, { sections: [{ questions: [ITEMS.order, { type: 'multiAnswer' }] }] }]) assert.equal(proofLinesNamed(none), null);
++});
+
+base-commit: 72ff0b1c7e0a32f5ceb2b4038ff373a1176be88d
+-- 
+2.43.0
+
+
+From 16fb97e7e3e1a7b2c9452333372c88489232e324 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 19:39:49 +0000
+Subject: [PATCH 2/5] The Proof Builder's setting: the switch ledger's boxes
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../functions/shared/pathProofBuilderGrading.mjs.json          | 2 +-
+ .../functions/shared/toolMath/proofBuilder/proofMarks.mjs.json | 2 +-
+ .../functions/shared/toolMath/proofBuilder/proofMath.mjs.json  | 2 +-
+ docs/plans/switch-ledger/notes/geometry-b2-proof-lines.md      | 3 +++
+ .../src/components/teacher/LessonPreflightModal.jsx.json       | 2 ++
+ .../src/components/teacher/ProofLinesSetting.jsx.json          | 3 +++
+ .../src/platform/contract/proofBuilderIntent.js.json           | 2 +-
+ 7 files changed, 12 insertions(+), 4 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/geometry-b2-proof-lines.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/ProofLinesSetting.jsx.json
+
+diff --git a/docs/plans/switch-ledger/functions/shared/pathProofBuilderGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/pathProofBuilderGrading.mjs.json
+index 7c40d3efe..a4c1ba26b 100644
+--- a/docs/plans/switch-ledger/functions/shared/pathProofBuilderGrading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/pathProofBuilderGrading.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"e7b6eaf08f39fbf7","at":"+1,42 (added)","box":"b","what":"the Proof Builder, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, nothing registers, compiles, issues or marks it; newCoursesSwitch.test.mjs (off), proofBuilderGrader, proofBuilderIssued and proofBuilderAssign.test.mjs (on)"}
++{"key":"1c317c8d2e7d6abc","at":"+1,42 (added)","box":"b","what":"the Proof Builder, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, nothing registers, compiles, issues or marks it; newCoursesSwitch.test.mjs (off), proofBuilderGrader, proofBuilderIssued and proofBuilderAssign.test.mjs (on)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/proofBuilder/proofMarks.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/proofBuilder/proofMarks.mjs.json
+index db8057d15..a4df223fa 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/proofBuilder/proofMarks.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/proofBuilder/proofMarks.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"c344888832fb8858","at":"+1,76 (added)","box":"b","what":"the Proof Builder's marks, beside its maths and shared by the lesson and My Math Path, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; proofBuilderGrader.test.mjs, proofBuilderIssued.test.mjs (on)"}
++{"key":"af73c08064648cc5","at":"+1,79 (added)","box":"b","what":"the Proof Builder's marks, beside its maths and shared by the lesson and My Math Path, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; proofBuilderGrader.test.mjs, proofBuilderIssued.test.mjs (on)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/proofBuilder/proofMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/proofBuilder/proofMath.mjs.json
+index 131eb813b..36c739332 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/proofBuilder/proofMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/proofBuilder/proofMath.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"07cb20a568f9e6d6","at":"+1,185 (added)","box":"b","what":"the Proof Builder, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, nothing registers, compiles, issues or marks it; newCoursesSwitch.test.mjs (off), proofBuilderGrader, proofBuilderIssued and proofBuilderAssign.test.mjs (on)"}
++{"key":"37b56564e40f7046","at":"+1,198 (added)","box":"b","what":"the Proof Builder, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, nothing registers, compiles, issues or marks it; newCoursesSwitch.test.mjs (off), proofBuilderGrader, proofBuilderIssued and proofBuilderAssign.test.mjs (on)"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/geometry-b2-proof-lines.md b/docs/plans/switch-ledger/notes/geometry-b2-proof-lines.md
+new file mode 100644
+index 000000000..e0bd770ce
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/geometry-b2-proof-lines.md
+@@ -0,0 +1,3 @@
++# GEOMETRY-B2-PROOF-LINES: the boxes
++
++Every hunk is box **(b)**: behind `NEW_COURSES`, off as shipped. Off, Pre-Flight draws no setting for written proofs and the Proof Builder is in no build. On, students name the earlier lines each step uses unless the teacher turns that off for the assignment.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index 8c6bf7711..b2d44406d 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -1,4 +1,6 @@
+ [
++{"key":"2670b6a046b9e7d2","at":"+94,2","box":"b","what":"whether students name the earlier lines a proof step uses, one teacher setting in Pre-Flight, asked for unless turned off, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, no setting is drawn and no proof is read; proofBuilderLines.test.mjs (on, both settings)"},
++{"key":"43b6dc464c569869","at":"+1878","box":"b","what":"whether students name the earlier lines a proof step uses, one teacher setting in Pre-Flight, asked for unless turned off, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, no setting is drawn and no proof is read; proofBuilderLines.test.mjs (on, both settings)"},
+ {"key":"54d141e383271356","at":"+1797","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -          <legend style={legendStyle}>Guided Notes by section</legend>"},
+ {"key":"60ed0c75195c149f","at":"+1804","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                {humanRole(role)} Guided Notes"},
+ {"key":"75233d852b5fa0af","at":"+1807","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                  <option value=\"authoredOnly\">Only when meaningful notes are authored</option>"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ProofLinesSetting.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ProofLinesSetting.jsx.json
+new file mode 100644
+index 000000000..b95664b25
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/ProofLinesSetting.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"87fa2bf89b95c7c7","at":"+1,25 (added)","box":"b","what":"whether students name the earlier lines a proof step uses, one teacher setting in Pre-Flight, asked for unless turned off, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, no setting is drawn and no proof is read; proofBuilderLines.test.mjs (on, both settings)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/proofBuilderIntent.js.json b/docs/plans/switch-ledger/src/platform/contract/proofBuilderIntent.js.json
+index 677059325..498e5c8c2 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/proofBuilderIntent.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/proofBuilderIntent.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"47b2fa7c3a952c4a","at":"+1,25 (added)","box":"b","what":"the Proof Builder, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, nothing registers, compiles, issues or marks it; newCoursesSwitch.test.mjs (off), proofBuilderGrader, proofBuilderIssued and proofBuilderAssign.test.mjs (on)"}
++{"key":"2e177b1cedc586c9","at":"+1,49 (added)","box":"b","what":"the Proof Builder, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, nothing registers, compiles, issues or marks it; newCoursesSwitch.test.mjs (off), proofBuilderGrader, proofBuilderIssued and proofBuilderAssign.test.mjs (on)"}
+ ]
+-- 
+2.43.0
+
+
+From f1e28044fd003c2c948ae43bf81f4e42270e97fc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 20:37:25 +0000
+Subject: [PATCH 3/5] The switch ledger's boxes on the new base
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../switch-ledger/src/tools/proofBuilder/ProofBuilder.jsx.json  | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/tools/proofBuilder/ProofBuilder.jsx.json b/docs/plans/switch-ledger/src/tools/proofBuilder/ProofBuilder.jsx.json
+index d4a40de57..4870d3332 100644
+--- a/docs/plans/switch-ledger/src/tools/proofBuilder/ProofBuilder.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/proofBuilder/ProofBuilder.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"f43a169f6d0d0202","at":"+1,317 (added)","box":"b","what":"the Proof Builder, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, nothing registers, compiles, issues or marks it; newCoursesSwitch.test.mjs (off), proofBuilderGrader, proofBuilderIssued and proofBuilderAssign.test.mjs (on)"}
++{"key":"6fa325b308435863","at":"+1,318 (added)","box":"b","what":"the Proof Builder, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, nothing registers, compiles, issues or marks it; newCoursesSwitch.test.mjs (off), proofBuilderGrader, proofBuilderIssued and proofBuilderAssign.test.mjs (on)"}
+ ]
+-- 
+2.43.0
+
+
+From f0024f80d2dedbb9723c07252bcb98e888e3723d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 22:04:43 +0000
+Subject: [PATCH 4/5] The Proof Builder says what a blank answer is, for the
+ blank-submit rule
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ functions/shared/serverGrading/declarations/proofBuilder.mjs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/functions/shared/serverGrading/declarations/proofBuilder.mjs b/functions/shared/serverGrading/declarations/proofBuilder.mjs
+index 372e1ed68..cc3c779da 100644
+--- a/functions/shared/serverGrading/declarations/proofBuilder.mjs
++++ b/functions/shared/serverGrading/declarations/proofBuilder.mjs
+@@ -16,6 +16,9 @@ export const proofBuilderDeclaration = () => {
+       //   orderProof  { order: [key, …] }
+       //   linkSteps   { uses: { [key]: [key, …] } }
+       contractVersion: 1,
++      // A blank submit is one with nothing entered: the screen fills in nothing by itself.
++      // Read once BLANK-SUBMIT-SPENDS-NO-TRY is in; until then declareTool passes it over.
++      blank: { ignore: [] },
+       defaultMode: 'writeProof',
+       modes: { writeProof: SHARED, orderProof: SHARED, linkSteps: SHARED },
+     });
+-- 
+2.43.0
+
+
+From 527e79ea4c03e5412549dc6e6d29c978ab3bfee2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 22:04:48 +0000
+Subject: [PATCH 5/5] The Proof Builder's blank rule: the switch ledger's box
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../shared/serverGrading/declarations/proofBuilder.mjs.json     | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/proofBuilder.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/proofBuilder.mjs.json
+index 7858ecd96..0939eb409 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/proofBuilder.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/proofBuilder.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"2f647693d232b8c5","at":"+1,24 (added)","box":"b","what":"the Proof Builder, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, nothing registers, compiles, issues or marks it; newCoursesSwitch.test.mjs (off), proofBuilderGrader, proofBuilderIssued and proofBuilderAssign.test.mjs (on)"}
++{"key":"1ed1334b44288546","at":"+1,27 (added)","box":"b","what":"the Proof Builder, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, nothing registers, compiles, issues or marks it; newCoursesSwitch.test.mjs (off), proofBuilderGrader, proofBuilderIssued and proofBuilderAssign.test.mjs (on)"}
+ ]
+-- 
+2.43.0
+
