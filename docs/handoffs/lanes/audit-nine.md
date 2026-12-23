@@ -32,6 +32,26 @@ Raised only; none of these holds a patch unless its row says so.
 
 - **The six polish patches:** waiting for my full platform suite. Their browser journeys passed, on main and on top of the join.
 
+## Teacher guides (TG-B2: help button, panel, search), cut again two ways: TAKE one of them
+
+| Cut | sha256 | Before | After | Verdict |
+| --- | --- | --- | --- | --- |
+| On main `44403d0d1` | `e348c3dc6d78` | main | `faef64a80b63` | **TAKE**, if it goes in before #926 |
+| On main with #926 | `e333b287e51a` | `fa9e13d4a546` | `66a308ab6c7a` | **TAKE**, if it goes in after #926 |
+
+Use one, not both. Both change exactly the same lines of product code. The switch stays off, so nobody sees anything yet; turning it on is a separate decision.
+
+- **Switch off:** with the same build stamp, 0 of 784 built files differ on main and 0 of 788 with #926.
+- **Ran on both:** ledger, lint, build, exit 0; every teacher and guide platform test, 956 and 994 pass, 0 fail; with the switch on, the panel's browser check (1366 and 390 px, light and dark, by keyboard) and the walk of all 10 guides in both views.
+- **Privacy:** the search runs in the browser. I read it: nothing typed is sent or stored.
+- **Faults of mine:** guides fetched too early, the keyboard lost on closing, help covering the screen, and typed words stored: each caught. One gap, not owed: words stored under one name and then overwritten are missed, because the check looks only at the end.
+- **The guide walk sometimes fails on a busy machine**, with #926 and on main alike: "DOL reopened" stays on screen about 5 seconds and the walk can start looking after it has gone. The DOL did reopen. Not owed; CI does not run it.
+- **Not run:** the full platform suite on either cut.
+
+## #926 on main `44403d0d1`
+
+I rebuilt every row of the lane's list and each tree is the same: main into #926 `fa9e13d4a546`; after #923 `d993ebc0226a`; after #925 `3bc2f01c4f12`; after #901 and #923, with the roster fix, `fa09dba1dff9`. After #901 alone was not finished with the fix here; audit seven has that one. The lane is running the full suite on the first. The roster fix is needed whenever #901 is in: without it the new Home stops naming a student who is on no class roster.
+
 ## #928 with its fix, and joined with #926: TAKE, with the corrected test
 
 | What | sha256 | Tree | Verdict |
@@ -52,7 +72,7 @@ Raised only; none of these holds a patch unless its row says so.
 
 | Merge | Tree | Verdict |
 | --- | --- | --- |
-| main into #923 (`bac61c04a`) | `327233e9ddee` | **TAKE** |
+| main into #923 (`bac61c04a`) | `327233e9ddee`, now the pull request's own head `978199603` | **TAKE** |
 | main into #901 (`b73bf72a2`) | `7765751fef71` | **TAKE** |
 | the second one, after the first has landed, either order | `114e95b8b7b4` | **TAKE** |
 
