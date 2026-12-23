@@ -2,6 +2,12 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-23 (UTC): CI's fonts; 4B on the new shuffle pair
+
+- The browser jobs so far were drawn in the wrong font and are not counted. All 63 run again for 1 to 4E, in CI's fonts, on `0d0883f236ff`. The printed sheet names Arial and is not affected: counted again, same pages.
+- 4B is cut again for the shuffle lane's 1 with 2C-MIN, two lines of its own test. 4C is the same file.
+- 18 says nothing about a graph whose answer a teacher typed as `\frac{1}{2}`, 1 1/2, √2 or 1,000. No built-in question has one.
+
 ## 2026-12-23 (UTC): 9 is cut again: a root no longer touches the line above it
 
 - Found by the audit on the key of 3 Radical Expressions: √y above √(15a) read as y over 15a. `main` types its roots as text, so this was ours. 9.R10 gives 2 px of air to any answer line drawn taller than its type, whatever makes it tall. No two neighbouring answer lines on any of the 171 sheets are now closer than 2.7 px; 6 pairs were under 2. It costs 1 key page. Picture: `worksheet-whole/roots-apart.png`.

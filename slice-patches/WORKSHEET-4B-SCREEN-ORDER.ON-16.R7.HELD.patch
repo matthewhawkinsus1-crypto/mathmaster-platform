@@ -1,5 +1,5 @@
 diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
-index 97f764b0069a5bc0efd51be441f3ddfe9baf6d40..4ca25f2f0f75089bb9cdf3613e016c18fbbb0055 100644
+index 1efc9982895bc43e3bca49f02a94b91e95818033..7a751cab628c92ecbd38c40d394f1474e9e97f47 100644
 --- a/docs/plans/switch-ledger/notes/worksheet-whole.md
 +++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
 @@ -90,3 +90,53 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
@@ -436,7 +436,7 @@ index af19a7ed16d768ee3f13f36f66732adf0a32f7a6..18c093a34ed0ec4f5ac67974e0b43309
    assert.ok(asked.length >= 2 * 20);
    asked.forEach(({ question, where }) => {
 diff --git a/tests/platform/worksheetPrintsWhole.test.mjs b/tests/platform/worksheetPrintsWhole.test.mjs
-index 7951af69b5419d801a07a8858c23f4228784bfd7..538b22d73916824e6636df1731b38db7128832e9 100644
+index 7951af69b5419d801a07a8858c23f4228784bfd7..4a4dea48b0dae7f570d1ba50f84ec8e9213a6acc 100644
 --- a/tests/platform/worksheetPrintsWhole.test.mjs
 +++ b/tests/platform/worksheetPrintsWhole.test.mjs
 @@ -10,8 +10,16 @@ import assert from 'node:assert/strict';
@@ -511,10 +511,10 @@ index 7951af69b5419d801a07a8858c23f4228784bfd7..538b22d73916824e6636df1731b38db7
 +
 +test('the question screen takes the date and the key the sheet is compared with', () => {
 +  const sourceOf = (file) => executableSource(readFileSync(new URL(`../../src/${file}`, import.meta.url), 'utf8'));
-+  assert.match(sourceOf('QuestionEngine.jsx'), /<EvenChoiceKeyProvider value=\{evenChoiceKeyFor\(\{ createdAt: props\.createdAt, generationKey \}\)\}>/);
++  assert.match(sourceOf('QuestionEngine.jsx'), /<EvenChoiceKeyProvider value=\{evenChoiceKeyFor\(\{ createdAt: props\.assignment\?\.createdAt, generationKey \}\)\}>/);
 +  const view = sourceOf('app/student/assignmentWorkspaceView.jsx');
 +  assert.ok(view.includes('generationKey={`${activeAssignmentId}|${generationStudentKey}|${currentQuestionIndex}|variant:${currentRecord.variantIndex}`}'));
-+  assert.ok(view.includes('createdAt={assignment.createdAt}'));
++  assert.ok(view.includes('assignment={assignment}'));
 +  assert.match(view, /const generationStudentKey = currentSectionVariantMode === 'shared'\s*\? `shared-version:\$\{assignment\.id\}:\$\{activeQuestionRole\}`\s*: preview \? 'teacher-preview' : user\?\.id/);
 +});
 +
