@@ -51,7 +51,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | ODD-ROOT-POWERS `e774ac45d8c0…`, on main `c9734b4b6bbe` | **TAKE**, final: the lane's full run is clean, 22,225 tests, 0 fail, 2 skipped. It mends the step solver fault on main. Live on deploy: Functions and the site |
 | WRITE-IT-AS-A-ROOT `4417748bb759…`, on main `c9734b4b6bbe` | **TAKE**, once its full run is clean. A warning for teachers before publishing; no mark changes. The look of it is for the screen audit |
 | PR-1-FIX-RECORD `24b1162daedc…`, for pull request 941 (`4242f0328`) | **TAKE**. The test's new recording is right |
-| PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, once all emulator suites are clean. Nothing owed |
+| PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
 | ANSWER-CHECK-7, second cut `b09e8cd31b83…`, after ANSWER-CHECK-6 | **TAKE**, final: the lane's full run is clean, 22,219 tests, 0 fail. Nothing loads it. Replaces `18d1d22a5c78…` |
 | CORRECTIONS-ON-HOLD `abad7c4cc585…`, on SECURE-TEST-ON-HOLD | **DO NOT LAND this cut.** The full run found two tests it turns red. The lane is cutting it again. Live on deploy: Functions |
 | The built-in AI patches, cut again on main `c9734b4b6bbe`: PROVIDER-MOVE `4157d68aed2c…`, LESSON-LINKS `fdef4cad3873…`, INSTRUCTION-ALARMS `c225d5b8baaf…`, TEST-NETWORK-GUARD `41b00d6fba4f…`, AUTHORING-CARDS `cb3e79a5939a…`, CARDS-CORRECTIONS `7269a04fb00b…`, ANSWER-CHECK `36e6f060bb98…`, -2 `9b779db8a8f8…`, CARDS-PREDICT `6640ff3b04c8…`, ANSWER-CHECK-3 `fb0ec6167b54…`; -4 to -7 are the same files | My earlier verdict on each **carries over**, once the full run of all fourteen is clean. Off, or loaded by nothing |
@@ -63,8 +63,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | CONTENT-FIXES-2-EXAM `55da3012f078…` and CONTENT-FIXES-3-TO-5-EXAM, recut `d12a05502937…` | **TAKE**, final for the keys: the lane's full run is clean (22,460 tests, 0 failed) |
 | CONTENT-FIXES-6-OWN-POINT `e163e8e30a12…`, on 3-TO-5-EXAM | **TAKE**. It changes marks from the deploy on: a point that is asked for and not placed now costs marks |
 | CONTENT-FIXES-7-AXIS-STEPS `7636f45679b1…`, on patch 6 | **TAKE**. The test it owed is in patch 14 |
-| CONTENT-FIXES-14-TOOL-TESTS `5fd4ec307bad…`, on patch 13, tests only | **TAKE**, once a full run is clean |
-| CONTENT-FIXES-15-MARKED-POINT `b17f68882a36…`, on patch 14 | **TAKE**, once a full run is clean. It changes marks from the deploy on |
+| CONTENT-FIXES-14-TOOL-TESTS `5fd4ec307bad…`, on patch 13, tests only | **TAKE**, final, as part of PR-6-TOOLS: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included |
+| CONTENT-FIXES-15-MARKED-POINT `b17f68882a36…`, on patch 14 | **TAKE**, final, as part of PR-6-TOOLS, on the same runs. It changes marks from the deploy on |
 | CONTENT-FIXES-8-ROW-ORDER `15c990d873d0…`, on patch 7 | **TAKE** |
 | CONTENT-FIXES-12-NUMBERS `805410aeafb7…`, the one replaced option only | **TAKE** for that option |
 | IMPORT-KEEPS-EVERY-NUMBER `f56dbc08b00d…`, on main `3c11bfcef` | **TAKE**. Not covered, and already on main: a line's slope or intercept typed as a fraction is lost at import |
