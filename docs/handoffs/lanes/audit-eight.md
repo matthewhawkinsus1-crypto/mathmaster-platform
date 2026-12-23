@@ -173,9 +173,9 @@ With the courses on, Home no longer carries the sentences of the 106 Geometry an
 - The Pre-Flight worker is built with the full standards, so it needs no fetch.
 - CI: 24 of main's last 300 changes touch the job's files, as the lane says. Another 48 change CI itself, which runs every job.
 - Ten faults of mine, nine red.
-- Full suite, the lane's, on this tree: 22,289 tests, 22,287 pass, 0 fail, 2 skipped. My own is running; its numbers go here.
+- Full suite, the lane's, on this tree: 22,289 tests, 22,287 pass, 0 fail, 2 skipped. Joined with main `c9734b4b6bbe`, the lane's: 22,391 tests, 22,389 pass, 0 fail, 2 skipped. My own is running; its numbers go here.
 
-**Owed before `NEW_COURSES` goes on:**
+**Owed before `NEW_COURSES` goes on.** The lane has built both, as `NEW-COURSES-LIVE-TITLES`, not delivered yet:
 
 1. **A skill's title can stay blank.** `getSkillGraph` (`functions/shared/pathSkillGraph.mjs:76`) copies the sentence into a list kept for the life of the page. Built before the sentences arrive, its titles are empty and stay empty after. I reproduced it in Node with the browser's version of the standards. Only teacher screens print that title (the Path simulator, Curriculum Pacing), and they wait for the sentences, so it needs a student's page to build the list first and a teacher to sign in without a reload. Reading the title when it is asked for would end it.
 2. **A test that App is never remounted.** Giving App a new key when the sentences arrive replaces 174 of 177 elements and loses the focus, and every check stays green: the lane's browser check opens a question page of its own, not App. The code is right today.
