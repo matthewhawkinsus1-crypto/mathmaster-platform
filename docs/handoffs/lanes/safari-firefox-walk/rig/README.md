@@ -49,6 +49,19 @@ How it was checked, on `main` `2e9ff54b9927`: a changed sentence in the app turn
 - Checked on `main` `c9734b4b6bbe`: with two planted breaks (focus not given back after the question list closes, nor after a teacher's pause) the second run went red on exactly those two steps, at both sizes. The plain run never reaches them.
 - By hand, for one driver: `PRETEND=stillwindow` with `engine.mjs`.
 
+## The server is warmed first
+
+A dev server answers its first page slowly: about a thousand files, each prepared when first asked for. On a busy machine that passes the 8 seconds some drivers allow their first page (`page.goto: Timeout 8000ms exceeded`), on `main` too. So `ci.mjs`, `drivers.mjs` and `in.sh` first ask the server for the driver's page and every file it imports (`warm.mjs`), and only then start the driver. The log says `[rig] warmed …`.
+
+| First page of `afterLastMiss`, three tries each | Cold | Warmed |
+|---|---|---|
+| Quiet machine, four cores | 5.0 to 5.9 s | 2.8 to 2.9 s |
+| All four cores kept busy | 10.0 to 11.2 s | 3.7 to 4.2 s |
+
+- **No test is loosened:** no driver or time limit is changed, no browser is opened, and the warming is outside the command's own time. If it fails, the driver starts all the same.
+- **It is not CI's condition:** CI's server starts cold, on a machine of its own. If a patch makes a first page much heavier, CI will feel it before this does.
+- **It does not cure an overloaded machine.** With three jobs and more at once on four cores, a warmed page still passed 8 seconds. Two jobs at most, and one rig at a time. A driver that starts its own server is not warmed.
+
 ## Which fonts
 
 `tests/browser/support/ciFonts.conf` in the checkout gives the browser CI's fonts. `ci.mjs` always uses it; `in.sh` does for the repository's drivers. Your own scripts and the walk draw in the container's fonts: set `FONTCONFIG_FILE` to that file, by its full path.
@@ -61,9 +74,9 @@ How it was checked, on `main` `2e9ff54b9927`: a changed sentence in the app turn
 | `Inter, ui-sans-serif, system-ui, sans-serif` (Math Tools Lab) | DejaVu Sans | Inter | DejaVu Sans |
 | `sans-serif`; buttons with no font of their own | Liberation Sans | Liberation Sans | Liberation Sans |
 | `serif` | Liberation Serif | Liberation Serif | Liberation Serif |
-| `monospace` | not known: no picture of CI's shows it | DejaVu Sans Mono | DejaVu Sans Mono |
+| `monospace`, and the browser's own date and time boxes where the app sets no font | DejaVu Sans Mono | DejaVu Sans Mono | DejaVu Sans Mono |
 
-- **How CI's column is known:** from the pictures CI itself kept from run `51305968648` on `main` `c9734b4b6bbe`, laid over the same screens drawn here. Three pieces of text in Liberation Sans match dot for dot. The others match by eye, in shape and width.
+- **How CI's column is known:** from the pictures CI itself kept from run `51305968648` on `main` `c9734b4b6bbe`, laid over the same screens drawn here. Three pieces of text in Liberation Sans match dot for dot. The others match by eye, in shape and width; fixed-width text was read from the date boxes on Attendance History and Parent Contacts.
 - **The container's columns** come from Chromium (`CSS.getPlatformFontsForNode`), not from `fc-match`, which says DejaVu Sans for `sans-serif` where Chromium draws Liberation Sans.
 - **The font file's own comment is wrong on one point:** it says CI draws "Segoe UI" in DejaVu Sans. That is so only where `system-ui` comes next in the list.
 - **So Inter was wrong in both directions.** `system-ui` text is wider on CI than in Inter, "Segoe UI" text is narrower. A pass or a red about layout, in Inter, says little about CI.

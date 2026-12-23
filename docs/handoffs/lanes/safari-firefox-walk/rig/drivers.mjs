@@ -1,7 +1,7 @@
 // Runs the repository's browser drivers on one engine, from the list CI runs.
 //   ENGINE=webkit node drivers.mjs [name filter regexp] [out folder]
 // Lanes run side by side; the demo-school drivers share one artifacts folder, so they are one lane.
-import { execFileSync, spawn } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { tree, work } from './where.mjs';
 const [filter = '.', out = `${work}/drivers/${process.env.ENGINE || 'chromium'}`] = process.argv.slice(2); fs.mkdirSync(out, { recursive: true });
@@ -14,6 +14,7 @@ const lanes = { school: [], plain: [], own: [] }; jobs.filter((j) => !done.has(j
 fs.writeFileSync(`${out}/not-run-own-server.txt`, lanes.own.map((j) => j.name).join('\n'));
 console.log(Object.entries(lanes).map(([k, v]) => `${k} ${v.length}`).join(', '));
 const run = (j) => new Promise((done) => {
+  spawnSync('node', [`${import.meta.dirname}/warm.mjs`, `AUDIT_ORIGIN=${process.env.OWN ? '' : `http://127.0.0.1:${j.audit}`}`, 'TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5188', j.file], { cwd: tree, stdio: 'inherit', env: { ...process.env, RIG_WARM_MARKS: `${work}/warmed-${process.pid}` } });
   const id = j.name.replace('tests/browser/', '').replace('.mjs', '').replace(/[^\w.=-]+/g, '-'), began = Date.now(), notes = `${out}/${id}.notes`; fs.rmSync(notes, { force: true });
   const log = fs.openSync(`${out}/${id}.log`, 'w');
   const child = spawn('node', [j.file, ...j.args], { cwd: tree, stdio: ['ignore', log, log], detached: true, env: { ...process.env, TZ: 'UTC' /* as CI: warmupReopenDraft reads the machine's zone */, ...(fs.existsSync(`${tree}/tests/browser/support/ciFonts.conf`) ? { FONTCONFIG_FILE: `${tree}/tests/browser/support/ciFonts.conf` } : {}) /* and its fonts */, ...j.env, PLAYWRIGHT_MODULE: `${import.meta.dirname}/engine.mjs`, CHROMIUM_PATH: '/opt/pw-browsers/chromium', ...(process.env.OWN ? {} : { AUDIT_ORIGIN: `http://127.0.0.1:${j.audit}`, TEACHER_HARNESS_ORIGIN: 'http://127.0.0.1:5188' }), ENGINE_NOTES: notes, REQUEST_LOG: `${out}/requests.jsonl` } });

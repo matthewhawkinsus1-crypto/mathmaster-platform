@@ -2,5 +2,7 @@
 # Stands first on the PATH inside a CI job. A browser command is timed, logged and written down; anything else is plain node.
 case "${1:-}" in tests/browser/*.mjs|scripts/certify-interactive-capabilities.mjs) ;; *) exec "$RIG_NODE" "$@";; esac
 if [ -n "${RIG_PASSED:-}" ] && grep -qxF -- "$RIG_STEP $*" "$RIG_PASSED"; then echo "[rig] passed before, not run again: $*"; exit 0; fi
+# The dev server is warmed first, outside the command's own time (warm.mjs). It cannot fail the command.
+RIG_WARM_MARKS=/tmp/rig-warmed "$RIG_NODE" "$RIG/warm.mjs" "$@" || true
 began=$(date +%s); code=0; mark=$(mktemp); timeout -k 15 "$RIG_LIMIT" "$RIG_NODE" "$@" > >(tee "$mark") 2>&1 || code=$?
 sleep 0.3; printf '%s\t%s\t%s\t%s\t%s\n' "$RIG_STEP" "$code" "$(( $(date +%s) - began ))" "$*" "$(grep -cF '!!! REACHED' "$mark" || true)" >> "$RIG_WORK/commands.tsv"; exit $code

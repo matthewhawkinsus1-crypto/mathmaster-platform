@@ -2,6 +2,12 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-23, 15:02 UTC: a cold server no longer looks like a broken page, and CI's fixed-width font is known
+
+- **The rig warms the dev server before each driver.** Two lanes saw `page.goto: Timeout 8000ms exceeded` on a first page, on `main` too. With all four cores busy the first page takes 10 to 11 s cold and about 4 s warmed. No test or time limit is changed. The README has the numbers and the limits.
+- **`monospace` is DejaVu Sans Mono on CI**, as here: read from the date boxes in CI's own pictures of Attendance History and Parent Contacts. `ci.mjs` now judges it with the rest.
+- **My run of `main` alone had three jobs at once, too many for four cores.** I stopped it and went on with two; the eight jobs that had passed are kept.
+
 ## 2026-12-23, 14:32 UTC: which fonts CI really draws
 
 Settled from the pictures CI kept from its green run on `c9734b4b6bbe`. The table is in `rig/README.md`.
