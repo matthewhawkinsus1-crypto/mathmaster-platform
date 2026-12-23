@@ -61,12 +61,12 @@ index 000000000..9f99b5285
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/preflight/gateRiderPreflight.js.json b/docs/plans/switch-ledger/src/platform/preflight/gateRiderPreflight.js.json
 new file mode 100644
-index 000000000..3a0e2813f
+index 000000000..c0f892047
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/preflight/gateRiderPreflight.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"249ca4ba0f04d3b6","at":"+1,68 (added)","box":"b","what":"New file: Pre-Flight's Gate Rider check, called only in the switched branch. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++{"key":"5699711c018fca02","at":"+1,95 (added)","box":"b","what":"New file: Pre-Flight's Gate Rider check, which keeps it to Warm-Up, Classwork and Practice; called only in the switched branch. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json b/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
 new file mode 100644
@@ -340,10 +340,10 @@ index 66d2342a6..bc4ad8c6c 100644
    if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)) diagnosticGroups.push({ source: 'calculatorTechnique', severity: 'blocking', messages: auditAssignmentCalculatorTechniques(runtimeSource, questions, deliveredOnly).errors });
 diff --git a/src/platform/preflight/gateRiderPreflight.js b/src/platform/preflight/gateRiderPreflight.js
 new file mode 100644
-index 000000000..a5b807ca2
+index 000000000..1f609987e
 --- /dev/null
 +++ b/src/platform/preflight/gateRiderPreflight.js
-@@ -0,0 +1,68 @@
+@@ -0,0 +1,95 @@
 +/*
 + * GATE RIDER ITEMS IN PRE-FLIGHT — BLOCKING.
 + *
@@ -354,12 +354,17 @@ index 000000000..a5b807ca2
 + * An item is ready to give only when ALL of these hold:
 + *   - it reads, some track the student can build clears every gate, and the
 + *     track it opens on does not (gateRiderAuthoringProblems);
-+ *   - it is not in a section whose role gives one try (an Exit Ticket, a Quiz
-+ *     or a Test). The tool says how high the track is at each gate as the
-+ *     student works, so it can be solved by nudging. This is the rule the
-+ *     owner gave Plane Space (Q226, 22 December 2026), read from the role's
-+ *     own policy (activityPolicies.mjs);
-+ *   - it is not on a Test Cycle and carries no assessment context.
++ *   - it is in a Warm-Up, Classwork or Practice section, and nowhere else (the
++ *     owner, Q257, 23 December 2026: out of Exit Tickets, Quizzes and Tests).
++ *     Both the section's role and the question's own must be one of those
++ *     three. It is a list of where it may go, not of where it may not: a role
++ *     this file has never heard of ("exitTicket", "exam") runs as classwork,
++ *     so it would otherwise carry the tool into a section a class reads as an
++ *     Exit Ticket or a Test;
++ *   - the assignment does not call itself a quiz or a test, is not on a Test
++ *     Cycle and carries no assessment context;
++ *   - it is not tucked inside another question (a version of it, a stage), in a
++ *     section where it may not go.
 + *
 + * Nothing here needs an answer key, because the item has none.
 + *
@@ -368,28 +373,50 @@ index 000000000..a5b807ca2
 +import { isGateRiderItem } from '../../../functions/shared/gateRiderSwitch.mjs';
 +import { gateRiderAuthoringProblems } from '../../../functions/shared/toolMath/gateRider/gateRiderSolve.mjs';
 +import { isTestCycleAssignment } from '../../../functions/shared/testCyclePolicy.mjs';
-+import { ACTIVITY_POLICIES, normalizeActivityRole } from '../../../functions/shared/activityPolicies.mjs';
++import { ACTIVITY_POLICIES } from '../../../functions/shared/activityPolicies.mjs';
 +
 +const asArray = (value) => (Array.isArray(value) ? value : []);
 +const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 +
-+/** A section role that gives a student one try: a graded check, where Gate Rider is not offered. */
-+export const isOneTryRole = (role) => ACTIVITY_POLICIES[role]?.attempts === 1;
-+const GIVEN_ON = /* @__PURE__ */ Object.freeze(['Warm-Up', 'Classwork', 'Practice']);
++/** The roles whose sections may hold a Gate Rider question. The owner decides what joins this list. */
++export const GATE_RIDER_ROLES = /* @__PURE__ */ Object.freeze(['warmup', 'classwork', 'practice']);
++const GIVEN_ON = 'Warm-Up, Classwork and Practice sections only';
 +const SECTION_WORDS = /* @__PURE__ */ Object.freeze({ dol: 'an Exit Ticket', quiz: 'a Quiz', test: 'a Test' });
-+const sectionWords = (role) => SECTION_WORDS[role] || `a ${ACTIVITY_POLICIES[role]?.name || role}`;
++const roleOf = (value) => String(value ?? '').trim().toLowerCase();
++const sectionWords = (role) => SECTION_WORDS[role] || (ACTIVITY_POLICIES[role] ? `a ${ACTIVITY_POLICIES[role].name}` : `a "${role}"`);
++const NOT_GIVEN_PURPOSES = /* @__PURE__ */ Object.freeze(['quiz', 'test', 'exam']);
 +
-+/** What stops one Gate Rider item from being given, in words a teacher can act on. */
++/** Is there a Gate Rider item anywhere inside this value: the question itself, a version of it, a stage? */
++const holdsGateRider = (value, depth = 0) => {
++  if (!value || typeof value !== 'object' || depth > 12) return false;
++  if (Array.isArray(value)) return value.some((inner) => holdsGateRider(inner, depth + 1));
++  return isGateRiderItem(value) || isObject(value.gateRider) || Object.values(value).some((inner) => holdsGateRider(inner, depth + 1));
++};
++
++/** Every role that decides how this question is given: its section's and its own. */
++const rolesOf = (question, assignment) => {
++  const section = asArray(assignment?.sections).find((entry) => isObject(entry) && (
++    (question.sectionId && entry.id === question.sectionId)
++    || asArray(entry.questions).some((inner) => inner?.questionId && inner.questionId === question.questionId)
++  ));
++  const roles = [section?.role, question.activityRole ?? question.role].map(roleOf).filter(Boolean);
++  return roles.length ? [...new Set(roles)] : ['classwork'];
++};
++
++/** What stops one question that holds a Gate Rider item from being given, in words a teacher can act on. */
 +export const gateRiderQuestionErrors = (question = {}, { assignment = {}, questionNumber = 1 } = {}) => {
 +  const label = `Question ${questionNumber}`;
-+  const problems = gateRiderAuthoringProblems(question);
++  const problems = isGateRiderItem(question) ? gateRiderAuthoringProblems(question) : [];
 +  if (problems.length) return problems.map((problem) => `${label}: ${problem}`);
 +  const errors = [];
-+  const role = normalizeActivityRole(question.activityRole ?? question.role);
++  const refusedRole = rolesOf(question, assignment).find((role) => !GATE_RIDER_ROLES.includes(role));
++  const purpose = [assignment?.assignment?.gradingPurpose, assignment?.assignment?.instructionalPurpose, assignment?.gradingPurpose].map(roleOf).find((value) => NOT_GIVEN_PURPOSES.includes(value));
 +  if (isTestCycleAssignment(assignment)) {
 +    errors.push(`${label} is a Gate Rider item on a Test Cycle. Gate Rider is never on a secure test.`);
-+  } else if (isOneTryRole(role)) {
-+    errors.push(`${label} is a Gate Rider item in ${sectionWords(role)} section, where a student has one try. Gate Rider says how high the track is at each gate as the student works, so it is given on ${GIVEN_ON.join(', ').replace(/, ([^,]+)$/, ' and $1')} sections only. Move the question, or use the written question in its place.`);
++  } else if (refusedRole) {
++    errors.push(`${label} is a Gate Rider item in ${sectionWords(refusedRole)} section. Gate Rider says how high the track is at each gate as the student works, so it is given on ${GIVEN_ON}. Move the question, or use the written question in its place.`);
++  } else if (purpose) {
++    errors.push(`${label} is a Gate Rider item in an assignment set up as a ${purpose}. Gate Rider is given on ${GIVEN_ON}, and not in a quiz or a test.`);
 +  }
 +  if (isObject(question.assessmentContext)) {
 +    errors.push(`${label} is a Gate Rider item with an assessment context. Gate Rider is never on a secure test.`);
@@ -397,12 +424,12 @@ index 000000000..a5b807ca2
 +  return errors;
 +};
 +
-+/** { errors, findings: [{ questionNumber, questionId, errors }] } for the delivered Gate Rider items of an assignment. */
++/** { errors, findings: [{ questionNumber, questionId, errors }] } for the delivered questions that hold a Gate Rider item, of an assignment. */
 +export const auditAssignmentGateRider = (assignment = {}, questions = [], { deliveredOnly = true } = {}) => {
 +  const errors = [];
 +  const findings = [];
 +  asArray(questions).forEach((question, index) => {
-+    if (!isObject(question) || !isGateRiderItem(question)) return;
++    if (!isObject(question) || !holdsGateRider(question)) return;
 +    if (deliveredOnly && question.teacherExcluded === true) return;
 +    const found = gateRiderQuestionErrors(question, { assignment, questionNumber: index + 1 });
 +    if (!found.length) return;
@@ -2042,6 +2069,127 @@ index 4ac9bbb61..b40440326 100644
    ['src/components/student/MyMathPathWheel.jsx', 'svg', 'mastery wheel', ''],
    ['src/components/student/CCMRReadinessWheel.jsx', 'svg', 'readiness by domain', ''],
    ['src/GraphScenarioMatch.jsx', 'svg', 'graph-scenario-connector-layer', 'overlay'],
+diff --git a/tests/platform/gateRiderKeptOutOfTests.test.mjs b/tests/platform/gateRiderKeptOutOfTests.test.mjs
+new file mode 100644
+index 000000000..ef16b81a7
+--- /dev/null
++++ b/tests/platform/gateRiderKeptOutOfTests.test.mjs
+@@ -0,0 +1,115 @@
++/*
++ * GATE RIDER CANNOT BE ADDED TO AN EXIT TICKET, A QUIZ OR A TEST — WITH THE
++ * SWITCH ON (the owner, Q257, 23 December 2026: practice and classwork first).
++ *
++ * Every way of putting one there that a lesson, the question editor or the
++ * set-up screen can express is tried through the whole of Pre-Flight, whose
++ * answer each of those screens must have before it saves; the last test holds
++ * that they ask. A secure Test refuses the tool on its own as well.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++globalThis.__GATE_RIDER__ = true;
++const { parseAssignmentBlueprintText } = await import('../../src/assignmentBlueprint.js');
++const { buildAssignmentV5PreflightModel } = await import('../../src/platform/preflight/assignmentV5PreflightModel.js');
++const { GATE_RIDER_ROLES, gateRiderQuestionErrors } = await import('../../src/platform/preflight/gateRiderPreflight.js');
++const { ACTIVITY_POLICIES } = await import('../../functions/shared/activityPolicies.mjs');
++const { certifySecureItem, isSecureToolCertified } = await import('../../functions/shared/secureToolCertification.mjs');
++const { getToolCapabilities } = await import('../../src/tools/toolCapabilities.js');
++const { gateRiderLesson, GATES, START_TRACK } = await import('./fixtures/gateRiderLesson.mjs');
++const { executableSource } = await import('./helpers/sourceContract.mjs');
++
++const ITEM = { type: 'gateRider', toolId: 'gateRider', gates: GATES, startTrack: START_TRACK, prompt: 'Build the track.' };
++const REFUSED = ['dol', 'quiz', 'test'];
++const compiled = (role = 'classwork') => parseAssignmentBlueprintText(JSON.stringify(gateRiderLesson({ role }))).assignmentV5;
++const refusals = (assignmentV5) => {
++  const model = buildAssignmentV5PreflightModel(assignmentV5);
++  const found = model.errors.filter((error) => /Gate Rider/.test(error));
++  if (found.length) assert.equal(model.isValid, false);
++  return found;
++};
++
++test('the three places it may go, and it can be given in each', () => {
++  assert.deepEqual([...GATE_RIDER_ROLES], ['warmup', 'classwork', 'practice']);
++  for (const role of GATE_RIDER_ROLES) {
++    assert.ok(ACTIVITY_POLICIES[role].attempts > 1, role);
++    assert.deepEqual(refusals(compiled(role)), [], role);
++  }
++  assert.equal(buildAssignmentV5PreflightModel(compiled()).isValid, true);
++});
++
++test('a lesson with one in an Exit Ticket, a Quiz or a Test is refused, and so is every other known role', () => {
++  for (const role of Object.keys(ACTIVITY_POLICIES).filter((name) => !GATE_RIDER_ROLES.includes(name))) assert.equal(gateRiderQuestionErrors({ ...ITEM, activityRole: role }).length, 1, role);
++  for (const role of REFUSED) assert.equal(refusals(compiled(role)).length, 1, role);
++  assert.equal(refusals(compiled('dol'))[0], 'Question 1 is a Gate Rider item in an Exit Ticket section. Gate Rider says how high the track is at each gate as the student works, so it is given on Warm-Up, Classwork and Practice sections only. Move the question, or use the written question in its place.');
++});
++
++test('moving a classwork section to one of the three is refused, whatever the question says of itself', () => {
++  for (const role of REFUSED) {
++    for (const own of ['classwork', 'practice', undefined]) {
++      const moved = compiled();
++      moved.sections[0].role = role;
++      moved.sections[0].questions[0].activityRole = own;
++      assert.equal(refusals(moved).length, 1, `${role} section, question says ${own}`);
++    }
++    const own = compiled();
++    own.sections[0].questions[0].activityRole = role;
++    assert.equal(refusals(own).length, 1, `classwork section, question says ${role}`);
++  }
++});
++
++test('a section role the platform does not know is refused, not read as classwork', () => {
++  for (const role of ['exitTicket', 'exit-ticket', 'Exit Ticket', 'exam', 'assessment', 'unitTest', 'retest', 'DOL', ' Quiz ']) {
++    const odd = compiled();
++    odd.sections[0].role = role;
++    odd.sections[0].questions[0].activityRole = role;
++    assert.equal(refusals(odd).length, 1, role);
++  }
++});
++
++test('one tucked inside another question, as a version or a stage, is refused there and not in classwork', () => {
++  const holding = (role, extra) => ({ id: 'q', questionId: 'q', type: 'numeric', activityRole: role, ...extra });
++  for (const extra of [{ variants: [{ type: 'numeric' }, ITEM] }, { workflow: { stages: [{ id: 'a', ...ITEM }] } }, { gateRider: { gates: GATES } }]) {
++    const at = (role) => {
++      const assignment = compiled();
++      assignment.sections[0].role = role;
++      Object.assign(assignment.sections[0].questions[0], { type: 'numeric', toolId: undefined, gates: undefined }, holding(role, extra));
++      return refusals(assignment).length;
++    };
++    for (const role of REFUSED) assert.equal(at(role), 1, `${role} ${Object.keys(extra)}`);
++    assert.equal(gateRiderQuestionErrors(holding('classwork', extra)).length, 0, `classwork ${Object.keys(extra)}`);
++  }
++});
++
++test('an assignment set up as a quiz or a test is refused even in a classwork section', () => {
++  for (const purpose of ['quiz', 'test', 'Test']) {
++    for (const field of ['gradingPurpose', 'instructionalPurpose']) {
++      const assignment = compiled();
++      assignment.assignment[field] = purpose;
++      assert.equal(refusals(assignment).length, 1, `${field}: ${purpose}`);
++    }
++  }
++});
++
++test('a secure Test does not certify the tool, and the tool does not claim to be for assessment', () => {
++  assert.equal(isSecureToolCertified('gateRider'), false);
++  assert.notEqual(certifySecureItem({ ...ITEM, questionId: 'q' })?.ok, true);
++  assert.equal(getToolCapabilities('gateRider').supportsAssessmentMode, false);
++});
++
++test('every screen that saves an assignment\'s questions asks Pre-Flight and stops when it says no', () => {
++  const source = executableSource(readFileSync(new URL('../../src/app/teacher/workspaceAssignmentActions.js', import.meta.url), 'utf8'));
++  const names = [...source.matchAll(/^ {2}const (\w+) = async/gm)].map((match) => [match[1], match.index]);
++  // Create, the set-up screen, the question editor, and a copy.
++  for (const wanted of ['handleCreateAssignment', 'updateExistingAssignmentFromReview', 'saveQuestionEditor', 'handleDuplicateAssignment']) {
++    const at = names.findIndex(([name]) => name === wanted);
++    assert.ok(at >= 0, `${wanted} is there`);
++    const body = source.slice(names[at][1], names[at + 1]?.[1]);
++    const asks = body.search(/= buildAssignmentV5PreflightModel\(/);
++    const stops = body.search(/if \(!\w+\.isValid\) \{\s*throw new Error/);
++    const writes = body.search(/(?:publishBatch\.set|updateDoc|addDoc|transaction\.update)\(/);
++    assert.ok(asks > 0 && asks < stops && stops < writes, `${wanted}: asks (${asks}), stops (${stops}), then writes (${writes})`);
++  }
++});
 diff --git a/tests/platform/gateRiderNothingGivenAway.test.mjs b/tests/platform/gateRiderNothingGivenAway.test.mjs
 new file mode 100644
 index 000000000..f73076edd
@@ -2438,10 +2586,10 @@ index 000000000..cdfde168e
 +});
 diff --git a/tests/platform/gateRiderTeacherSide.test.mjs b/tests/platform/gateRiderTeacherSide.test.mjs
 new file mode 100644
-index 000000000..07c7e8355
+index 000000000..b08d86051
 --- /dev/null
 +++ b/tests/platform/gateRiderTeacherSide.test.mjs
-@@ -0,0 +1,92 @@
+@@ -0,0 +1,78 @@
 +/*
 + * GATE RIDER, THE TEACHER'S SIDE — WITH THE SWITCH ON.
 + *
@@ -2461,8 +2609,7 @@ index 000000000..07c7e8355
 +const { parseAssignmentBlueprintText } = await import('../../src/assignmentBlueprint.js');
 +const { buildAssignmentV5PreflightModel } = await import('../../src/platform/preflight/assignmentV5PreflightModel.js');
 +const { buildPreflightReviewedAssignmentV5 } = await import('../../src/components/teacher/preflightV5Review.js');
-+const { auditAssignmentGateRider, gateRiderQuestionErrors, isOneTryRole } = await import('../../src/platform/preflight/gateRiderPreflight.js');
-+const { ACTIVITY_POLICIES } = await import('../../functions/shared/activityPolicies.mjs');
++const { auditAssignmentGateRider, gateRiderQuestionErrors } = await import('../../src/platform/preflight/gateRiderPreflight.js');
 +const { buildResponseView } = await import('../../functions/shared/responseInspectorView.mjs');
 +const { gateRiderWorkFacts } = await import('../../functions/shared/toolMath/gateRider/gateRiderView.mjs');
 +const { gateRiderGrader } = await import('../../functions/shared/serverGrading/tools/gateRider.mjs');
@@ -2497,19 +2644,6 @@ index 000000000..07c7e8355
 +  assert.doesNotMatch(JSON.stringify(stored), /answerFields|"(answer|answers|acceptedAnswers|expected|solution|key)"/);
 +  const nested = (value) => (Array.isArray(value) ? value.some((item) => Array.isArray(item) || nested(item)) : Boolean(value) && typeof value === 'object' && Object.values(value).some(nested));
 +  assert.equal(nested(stored), false, 'Firestore holds no list inside a list');
-+});
-+
-+test('Pre-Flight refuses it in every section with one try, and in no other', () => {
-+  for (const [role, policy] of Object.entries(ACTIVITY_POLICIES)) {
-+    assert.equal(isOneTryRole(role), policy.attempts === 1, role);
-+    assert.equal(gateRiderQuestionErrors({ ...ITEM, activityRole: role }).length, policy.attempts === 1 ? 1 : 0, role);
-+  }
-+  assert.deepEqual(Object.keys(ACTIVITY_POLICIES).filter(isOneTryRole).sort(), ['dol', 'quiz', 'test']);
-+  assert.equal(gateRiderQuestionErrors({ ...ITEM, activityRole: 'dol' }, { questionNumber: 3 })[0], 'Question 3 is a Gate Rider item in an Exit Ticket section, where a student has one try. Gate Rider says how high the track is at each gate as the student works, so it is given on Warm-Up, Classwork and Practice sections only. Move the question, or use the written question in its place.');
-+  assert.match(gateRiderQuestionErrors({ ...ITEM, activityRole: 'classwork', assessmentContext: { kind: 'unitTest' } })[0], /never on a secure test/);
-+  const refused = reviewLesson(gateRiderLesson({ role: 'dol' }));
-+  assert.equal(refused.isValid, false);
-+  assert.ok(refused.errors.some((error) => /^Question 1 is a Gate Rider item in an Exit Ticket section/.test(error)), refused.errors.join(' | '));
 +});
 +
 +test('Pre-Flight blocks an item no student could do, and leaves other and excluded items alone', () => {

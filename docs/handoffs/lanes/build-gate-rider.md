@@ -4,7 +4,7 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 ## State (22 December 2026)
 
-**Built, with the integrator's go-ahead by file.** Four patches in `slice-patches/gate-rider/`, cut on main `5f52032a5c5c`; its README has each sha256, base and tree, and what was run on that cut. Every check passes there; the full platform suite: 22,153 tests, 22,151 pass, 0 fail, 2 skipped. The table below is the earlier cut of the same change on main `3c11bfcef` (scratch commit `b85af855e`, tree `39f4ee84cee48bd317e454cae92d63bbfe3c57b0`).
+**Built, with the integrator's go-ahead by file.** Four patches in `slice-patches/gate-rider/`, cut on main `06dfdc16382a`; its README has each sha256, base and tree, what was run on that cut, and how the tool is kept out of Exit Tickets, Quizzes and Tests. The table below is the earlier cut of the same change on main `3c11bfcef` (scratch commit `b85af855e`, tree `39f4ee84cee48bd317e454cae92d63bbfe3c57b0`).
 
 | Check | Result |
 | --- | --- |
@@ -22,7 +22,7 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 **What the first full run found.** Four failures. Three were this tool's, and are fixed in the tool: it drew its own Undo button (the work bar's is now the only one), three font sizes were in px, and the draft sweep had no scene for it. The fourth, `testsAffected.test.mjs`, failed the same way on main without this change, because this clone had too little history; it passes with more fetched.
 
-**The lead's three conditions.** (1) `tests/platform/gateRiderNothingGivenAway.test.mjs` finds every right track of two lessons and searches the stored assignment, the compiled question and the split assignment for them, in numbers and in words, and for any key. It also holds that the student's screen never loads the search that finds a right track. That search was in the student's code until this test was written; it now sits apart, for Pre-Flight only. (2) The emulator test shows the recorded mark is the server's. (3) Pre-Flight refuses the tool in every section with one try.
+**The lead's three conditions.** (1) `tests/platform/gateRiderNothingGivenAway.test.mjs` finds every right track of two lessons and searches the stored assignment, the compiled question and the split assignment for them, in numbers and in words, and for any key. It also holds that the student's screen never loads the search that finds a right track. That search was in the student's code until this test was written; it now sits apart, for Pre-Flight only. (2) The emulator test shows the recorded mark is the server's. (3) Pre-Flight refuses the tool everywhere but Warm-Up, Classwork and Practice (first delivered with three gaps, closed on 23 December; see the patches' README).
 
 **With other lanes.** Merged with Plane Space's branch it conflicts in the shared lists, and with Grab the Graph's only in the switch table. Whichever lands second is re-cut.
 
@@ -114,10 +114,14 @@ Plane Space's patches edit 1 to 3 and 5 to 13 too. Whichever lands second may ne
 
 > Lanes lead: the integrator's GO-AHEAD BY FILE has come (its page, State 01:10 UTC, 23 December): YES to gradingManifest.mjs, toolGraders.mjs, submissionIngestion.mjs, your two new grading files, and in the separate last patch ciAreas.mjs and student-runtime-browser-gates.yml; and your one entry each in toolDraftRender.mjs, toolDraftScenes.mjs and forcedColorsStylesheet.test.mjs. Whether the tool stays out of Exit Tickets, Quizzes and Tests goes to the owner by number: keep Pre-Flight refusing it there. Now: re-cut the four patches on main 5f52032a5c5c; the integrator's order in submissionIngestion.mjs and gradingFunctions.js is: CLIENT-VERDICT-NEVER-KEPT-ON-REPLACEMENT (ce00e34aba2c, pull request #929), TOOL-FEEDBACK, BLANK-SUBMIT-SPENDS-NO-TRY, REPLACEMENT-ASKS-THE-SECTION, my server guard 2A, Grab the Graph, Plane Space, Gate Rider, Balance; whichever lands second in a file is re-cut by its own lane, so cut on main now and expect one more re-cut. Then the full suite once, alone, with history fetched; the emulator test and the browser check again, the browser check ONLY behind the block-and-log rig (branch claude/lane-safari-firefox-walk; no page of the app opens without it). Send sha256, trees, counts; it goes to an audit. Note: the integrator had by mistake started a lane of its own on Gate Rider tonight and has stopped it; nothing of yours was touched.
 
+**23 December, 01:58 UTC, the lanes lead, in full:**
+
+> Lanes lead. Four received; they are with audit one. Two things. (1) Owner's answer Q257 (decisions page at fd7cd6105754): keep The Balance That Breaks and Gate Rider OUT of Exit Tickets, Quizzes and Tests for now; practice and classwork first. Say in your README which of the four patches lets a Gate Rider question into an Exit Ticket, Quiz or Test, if any, and cut the change that keeps it out, with a test that fails if one can be added to those three; new hashes to me and audit one. (2) main is 06dfdc16382a: re-cut there once after (1), and test it there, not only merge. Your note about the unblocked runs of 22 December is logged; thank you for saying it.
+
 ## Questions for the owner
 
 1. **When Gate Rider is turned on, may it add about 0.2 KB to the first load?** Switched off, it adds nothing. Switched on, the tool itself still loads only when a question needs it, but its name and registration add 193 bytes to the student's first load, 202 to the teacher's and 11 to the sign-in page (downloaded size, by content). I recommend yes, answered when the switch is considered.
-2. The Exit Ticket question (the cart shows which gate is wrong) is already with the owner through the lanes lead.
+2. Answered (Q257, 23 December): Gate Rider stays out of Exit Tickets, Quizzes and Tests for now; practice and classwork first.
 
 ## Polish notes
 
