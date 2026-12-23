@@ -31,7 +31,7 @@ Lowered on purpose, by `--write-baseline`: student Home 701,435 to 698,455, teac
 
 - Ledger 0, lint 0. The full suite is waiting its turn; counts follow here.
 - The registry, the 272 names, the skill graph and each skill's description were compared with main's: identical, key order included. A test holds the registry to a fingerprint of main's.
-- Audit eleven: take with one test owed, that the teacher's search keeps the wording. It is in this cut; only the test file changed.
+- Audit eleven: take on this cut, once the full suite is clean. The test it asked for, that the teacher's search keeps the wording, is in.
 - Nine new tests. One old test that matched the panel's source text now checks what the panel draws. Ten deliberate faults each turned a test red.
 - In a browser, built as for production, with invented students: student Home, My Math Path and "Browse all topics" (two students, Algebra I and II), teacher Home and the teacher's search read word for word as on main. With the file held back four seconds, the panel appeared once, complete, and no code or blank name showed at any moment.
 - With the file refused, the panel shows each skill's short name. Opening My Math Path then shows the "MathMaster was just updated" page, as a screen does today when its code cannot be fetched.
