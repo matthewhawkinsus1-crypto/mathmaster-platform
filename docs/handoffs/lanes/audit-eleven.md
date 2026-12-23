@@ -23,6 +23,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 | SV-6-2 mount | `231e4621809747ece606dd48b685fe2186b88553957d6146927d69ba028474d1` | SV-6-1 | `1f27785897d8` (matches) | **TAKE WITH CHANGES**, the same three |
 | SV-6-3 first-load check | `3cc25c2114f156486e7ac6fc1ab3efd6840de93fd8c19aa6f5ff2335f341373d` | the lane's SV-4-3 copy (`4a7f6e4a752c`) | `14c8008c84b4` (matches) | **TAKE** |
 | SV-4-3 (the places lane's copy, `f763f53149f7`) | | SV-6-2 | `4a7f6e4a752c` (matches) | No verdict: read (third round), but the screens lane's own final cut `598bb429` replaces it |
+| SV-4-3 Home on demand, the screens lane's final cut | `8410e667a4227c902f1478195d6cf4221e763de90a6bd0aadcb08eb2e3c36f95` | `d0618dda9b8e` (main `3c11bfcef`, rows 1 to 24 of the places copy, the new join-hide `96080992`) | `1e4b6a3f937b` (matches) | **TAKE WITH CHANGES** (two tests, fifth round). Full suite queued here |
 | SV-6-4 Live Challenge, the place | `d757c382f3e2118c79340a68c0838029b9b7cfba219b774ee162b08cc77d2d86` | the lane's copy on main `3c11bfcef`, row 26 (`2a07f29db0a8`) | `9fa6eb78a737` (matches) | **TAKE**, with SV-6-5 |
 | SV-6-5 Live Challenge, the mount | `da1a1a37e0e708f20b831f0a37a6e8b11425a13c203da6886b2efc6c549d7efa` | SV-6-4 | `c884d542765d` (matches) | **TAKE**, with SV-6-4; the lane will cut one ledger record again, so the checksum will change |
 | Grab the Graph 01 handles, 02 CI, 03 follow-ups, 04 the test asked for | `b5f1e00a8a3e`, `35f2d278e973`, `2350efb2d4fc`, `c47b180284d1` | main `32a5b9bb4` | `87393e2d3273`, `67c0fa12d035`, `be671976e976`, `f928e799aaca` (all match) | Screen half of 01, 03 and 04: **TAKE**; the change asked is made |
@@ -486,6 +487,61 @@ a line student's round card shows lines and place but not the points that ranked
 
 Not checked: the emulator test the patch adds (`tests/integration/liveChallengeFairGuessing.test.mjs`); any browser round with
 the switch on; Graph the Line or inequalities on a screen (the lane ran none either); rewards and grades after a stamped game.
+
+## Fifth round, 23 December: SV-4-3, Home on demand (the screens lane's final cut)
+
+Lane branch `claude/lane-student-view-screens` at `d086efb33`. Checksum matches. I made its base from the places lane's copy by
+taking rows 26 and 25 off, then swapping the old join-hide (`7dcd9c13`) for the new one (`96080992`): tree `d0618dda9b8e`, the
+lane's. The patch on it gives `1e4b6a3f937b`, the lane's. Rows 1 to 24 came from that copy; I did not rebuild them from each
+lane's own file on this main.
+
+| Check | Result |
+| --- | --- |
+| Switch-off build against its base | 783 files, `diff -r` 0 lines: **0 bytes** |
+| Switch ledger against main `3c11bfcef` | exit 0 |
+| Lint | exit 0 |
+| First load, switch off | within baseline |
+| The four test files it adds or edits | 36 of 36 |
+| The lane's browser check, `newStudentViewScreens.mjs` | 78 of 78 |
+
+**Read, every hunk.** With the switch on, a build alias swaps App.jsx's import of today's Home for a file that loads either Home
+on demand; the frame and the new Home are asked for as soon as the app's file runs on a device that may open the new view;
+sign-in waits for them beside the student's record, four seconds at most. A screen's prefetch swallows its own failure, and the
+frame's fetch is caught, so a file that fails to load cannot fail sign-in. With the switch off each of these lines folds away.
+
+**Planted faults: 13, 11 red.** Red: the wait or the prefetch made with the switch off; no four-second limit; both Homes fetched;
+the early fetch on every device; the alias always on; the alias missing from the harness config; today's Home not given its
+pacing; Home drawn on the way to another address; a frame that cannot draw leaving "Opening…" for good; any stored key
+counting as opted in. **Green, the two changes:**
+
+1. The `.catch` taken off the frame's fetch in `withNextHome`. Then a frame file that fails to load rejects the wait, and
+   sign-in's `await` throws. No test noticed. A test is owed that a failed frame fetch still signs the student in.
+2. Home's "could not load" message given a "Back to Home" again (the `isHome` test in `lazyScreens.js` taken out). The ledger
+   record says Home offers no way Home; no test holds it.
+
+**Driven myself** on the harness, made-up student 910975, each from a fresh page:
+
+| Case | What the student sees |
+| --- | --- |
+| New view, 1366x768 and 390 | The frame and Home drawn together, 3.1 to 3.4 s after the page starts. No "Opening…", no glimpse of today's Home, one heading, no sideways scroll |
+| Today's view, 1366x768 | Today's Home at 2.9 s |
+| The frame's file blocked | "Opening…" from 2.5 s to 6.9 s, then today's Home, signed in |
+| The new Home's file blocked | The frame, and "This screen could not load" with its message; the rail still works |
+| The frame's file 7 s slow | Nothing new until 6.7 s (sign-in held four seconds), "Opening…", then Home at 9.7 s |
+| The new Home's file 7 s slow, 390 | The frame with "Opening…" at 7.2 s, Home at 10.1 s |
+
+So a slow file costs a student up to four seconds more before any screen, by design; it never keeps them out.
+
+**First load with the switch ON,** by the checker as it stands on this tree: a student's goes from 712,751 gzip bytes to 698,161
+(off: 707,616). That checker does not yet count the frame and the new Home, which this patch now fetches at once on a device
+that may open the new view; SV-6-3 teaches it to. The true switch-on figure has to be measured on the tree with SV-6-3, and it
+needs the owner's yes by number before the switch goes on.
+
+The lane's own known departure, for the lead: the first assignment shows 70 ms later than today on a Chromebook and 145 ms on
+a phone by its timing. I did not time it.
+
+Not checked: the full suite (queued here; the lane reports 22,253 pass, 0 fail); the Grades, question and bar-text browser
+checks on this cut; a real Chromebook; a second sign-in on the same page.
 
 ## Polish notes
 
