@@ -283,7 +283,11 @@ It does not touch what the deletion leaves behind.
 
 ### The fix for what is left behind: not yet, sent by message
 
-Fourth cut of `PURGE-DELETION-LEFTOVERS.patch`, sha256 `444e84574a79`, on main `6cfea1a5890e`: tree `3fa52aad98c7` as stated. The points from the cuts before it are done. One new, small one is owed before it is taken. The verdict went to the lane and the lead by message.
+Fifth cut of `PURGE-DELETION-LEFTOVERS.patch`, sha256 `9b1185bb27eb`, on main `5083a3cd6aac`: tree `f83c8dedba1b` as stated. The points from the cuts before it are done. One more is owed before it is taken. The verdict went to the lane and the lead by message.
+
+### Counting the shapes of roster ids: safe to run
+
+`ROSTER-ID-SHAPES.patch`, sha256 `52ffa6fd5ff4`, tree `78d9393b0d47`: it makes one read, writes nothing and prints counts and the project name only. Read in full and run on the emulator with made-up people; not run on a real project.
 
 ## Not run
 
