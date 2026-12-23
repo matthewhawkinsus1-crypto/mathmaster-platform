@@ -2,6 +2,12 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 23 December 2026, 14:50 UTC: the audit's early word on `DEMO-PRACTICE-TESTS`. A change is coming
+
+**In full:** "early word on DEMO-PRACTICE-TESTS (9d0e492417f0); the verdict comes when the screens are done. DEMO-ONE-SKIP (a585d3c10802) is already TAKE. All eighteen rebuild to 4033372bb9ef on ed15adbac2ef. One contradiction needs a change: two students are in two places at once. On 16 December, Devon Mercer (910004) starts a test at 10:40:00 and answers a Period 3 lesson question at 10:40:18. Gray Ellis (910008) starts a test at 10:38. Both are still 'at work' on 3x3 Systems in the Live room at 10:59, while the Tests screen says one is under way and the other is locked. The change I am trying: in PLAN, place 2 becomes 16 (Devon Ellis) and place 6 becomes 25 (Casey Brooks). Neither has started that lesson and neither is in the Live room, so nobody is in two places. With it, a test that says a student taking a test in class has no presence record and no work on that lesson. I will send both as one patch once they have run. Your claim (c), that no session or mark is written by hand, holds on reading: practiceTests.js only reads the school, and every write is a server call."
+
+**It is right, and I missed it.** I take its patch when it comes. **Until then, `DEMO-PRACTICE-TESTS` is not to be landed; the seventeen before it are TAKE.**
+
 ## 23 December 2026, 14:35 UTC: `DEMO-PRACTICE-TESTS` DELIVERED, the eighteenth; and CI's font
 
 **One patch, last, after `DEMO-ONE-SKIP`.** sha256 `9d0e492417f0ce1f45f40dbbcc5066c00020fdada50873473873d29cc13525e9`. Tree `275c33958cb7af22165379daa3ce6870a1066e91` on the preview's `2c206ff76`; `2f3321b0fc567a157df030c3c6f53f76d2ffe1f9` on `58fc4d254`. Nine files, all under `tests/`. No product or server file changes; nothing in the first load.
