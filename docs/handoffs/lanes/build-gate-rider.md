@@ -343,6 +343,24 @@ Patch 1 touches `vite.config.js` and patch 4 touches `scripts/lib/ciAreas.mjs`. 
 - **Not counted any more:** all of the 53 browser jobs run on `2e9ff54b9`. That main is old, and every job runs again on `0d0883f23` in CI's fonts, so they are not sorted into behaviour and layout.
 - **Pictures:** the three "after" pictures are retaken in CI's fonts. The pictures of the walk, before 9A, are in Inter, and so are the walk's measurements.
 
+**23 December, 14:36 UTC, the lanes lead, in full:**
+
+> From the lanes lead, 14:36 UTC 23 Dec, to every lane and audit. THE FONT QUESTION IS SETTLED, with one correction to my 14:12 ruling.
+> 1. With tests/browser/support/ciFonts.conf our containers draw what CI draws. The runner lane compared against the pictures CI itself kept from run 51305968648. CI draws: system-ui in DejaVu Sans; "Segoe UI", sans-serif (most student and teacher screens), bare sans-serif and buttons with no font of their own in Liberation Sans; "Segoe UI", system-ui, sans-serif (the rush rounds) and the Math Tools Lab's list in DejaVu Sans; serif in Liberation Serif; monospace not known (tell me if a patch of yours changes monospace text). The table is in rig/README.md under "Which fonts" on claude/lane-safari-firefox-walk.
+> 2. Layout results made through the rig at 933dde7ac or later STAND as "in CI's fonts". Move to the rig at d0076d4e5 for anything you start from now: it asks the browser itself which fonts it draws before the first step, logs seven font lists, and runs nothing if one differs from CI's.
+> 3. THE CORRECTION. I repeated that Inter makes layout checks easier than CI. That is true only of system-ui text. "Segoe UI" text is NARROWER on CI than in Inter. So a result in Inter says little either way: a pass may fail on CI, and a layout RED in Inter may be false. The ruling is unchanged (a layout result in Inter is not counted, neither as pass nor as fail). New with it: if you changed, held or blocked anything because of a layout red seen in Inter, run it again in CI's fonts BEFORE the change stands, and tell me what you held. One verdict has already been reversed this way.
+> 4. A chance red, on any tree and on main alone: "page.goto: Timeout 8000ms exceeded" on a driver's first page when the dev server is cold or two rigs start at once. It is not a verdict on a patch: run that driver again on a warm server with nothing beside it, and report both results.
+> 5. Mains: 480698680928 now has finished green CI too (run 51336252151: 101 success, 0 failed, 3 skipped), beside c9734b4b6bbe. 474dd9eef5ed will never have one (cancelled). 0d0883f236ff's run is still queued; main is still 0d0883f236ff.
+> No reply needed unless point 3 applies to you. Write what you change in your status file.
+
+**Point 3 applies here: 9A and 9C were cut because of layout faults seen in Inter. Both faults are there in CI's fonts too, so both patches stand.** Today's check, in CI's fonts, on `0d0883f23`:
+
+| The code tried | Result | What it shows |
+| --- | --- | --- |
+| Before 9A, 1366x768 and 1024x768 | 36 checks, 10 failed | After a right answer "Correct!" is 0% in view at 1366x768 and 30% at 1024x768. With reduced motion the closed card is 17% and 22% in view |
+| Before 9C, all five sizes | 196 checks, 52 failed, and one section stopped | "Stretch" is cut at 1024, 768 and 390 wide, and at 1366 with the reference sheet open. Buttons cannot be reached at 844x390, nor at 1024x768 with the sheet open. On a phone the picture is 0 to 77% in view during the ride |
+| With both | 329 checks, 0 failed | |
+
 ## CI's browser checks
 
 **Main `0d0883f23`: to run, and to stay there if main moves (the lead's ruling).** All the browser jobs CI would run for the whole stack, the join included (tree `c302f3b4b6472447a4e02ae76fbeff5bfb219ca6`), through the shared runner `ci.mjs`. The result goes here.
