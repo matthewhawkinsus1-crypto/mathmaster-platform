@@ -33,8 +33,8 @@
 | `EXIT-TICKET-TIMING-ENDS` | `06dfdc163` | `864c9a38683a55e7a1c9dbfec26bc58dbff9bbea2760efb919fe8d270f7104d0` | `1c0f5a8766aad850b703586be492623a8f311441` |
 | `EXIT-TICKET-BACK-UNTIMED` | `44403d0d1` with `EXIT-TICKET-TIMING-ENDS` (tree `7d862e310da7`) | `2d3fe252e63eab0f1ff2e5bbce483ca4fc1395327b981cf48ce78ef2c3d4624e` | `da4bb647041df908adf9051529198fab7c152b87` |
 | `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` | `44403d0d1` | `5c376d7314e69fec5d3c4d0f16165dcb86a2328a1d6717c42a84b5630f304ecf` | `8fc68202acd4dcdc5f5cad7ac2eb8dfea0f1db2f` |
-| `PASTED-QUESTION-KEEPS-ITS-SECTION` | `44403d0d1` | `eea3453187879b2574559b0fa90105b405294c8f94f1a1fed1dbaea43a4a6b51` | `42fe62f5031fae904ee457c325b8656b0077ba1d` |
-| `REPAIR-IMPORT-KEEPS-SECTION` | `44403d0d1` with `PASTED-QUESTION-KEEPS-ITS-SECTION` | `bfa839ec05aebf0ed4a2b67211673f030520e3d400bbaa5ec9c0631eba20a9ae` | `1f560abf60e6d992224b87b66680d287c3eb55c9` |
+| `PASTED-QUESTION-KEEPS-ITS-SECTION` | `44403d0d1` | `a22b23cdd3370c2e4a31ea80d5f8f3bfb702b66eb8cc81d119a7e354613c919f` | `b7dbcdbdab2179544fbd289e2821a801d85c1d4b` |
+| `REPAIR-IMPORT-KEEPS-SECTION` | `44403d0d1` with `PASTED-QUESTION-KEEPS-ITS-SECTION` | `7d0b16f6499033175e8b2f472d000ee82501c94fab945a690fb51a468bbb8b2e` | `82cb58ea5eb11e6a97cdd34928c96c94dfb9c1e3` |
 | `LIBRARY-FILTERS-SAID` | `e9327740c` | `7ef5acc1114298ed7d299917207ae7585fd636c0503b93477ee58330a852af1d` | `a271fd1b69ad107266b66fbd334610ec27e920d7` |
 | `HELD-LIBRARY-OPENS-ITS-LESSON` | `e9327740c` | `1b5cb9e01d385b24d7ac9e7cf042f33e232241ebabe11f92b61212dec61100ba` | `0719d6d475bb2ff4665d849fbad99b3b1ca13f52` |
 
@@ -92,14 +92,15 @@ Done on the real app with its real functions on emulators, on the shared sealed 
 - **Also changed:** why a reply was not taken, for any reason, now shows under the Paste button and is brought into view. It was at the foot of the question list, under the fold at 1366 by 768. And a safe live repair whose only fault was a left-out role is now taken.
 - **The Repair Center's own import** had a smaller version of this: see `REPAIR-IMPORT-KEEPS-SECTION`.
 - **Files:** `src/AssignmentQuestionEditorBase.jsx`, a new `src/platform/assignments/questionReplacementPlacement.js`, tests, the ledger. No server function.
-- **Tests:** `questionReplacementPlacement.test.mjs`, 6, running the editor's real Repair, Paste and Save; nine planted faults, each red. `reducedMotionSites.test.mjs` counts one more scroll in this editor, with the reason beside it; it follows the reduced-motion setting. 115 tests in the files that name this code pass.
+- **Tests:** `questionReplacementPlacement.test.mjs`, 7, running the editor's real Repair, Paste and Save; twelve planted faults, each red.
+- **Changed again after audit one's TAKE on `eea345318787`, by the lead's ruling:** a question already marked with another section's role is put right by a reply that names its own section's. That is the only difference. **Not delivered before the full suite ends**; the screens of this difference are still to come. `reducedMotionSites.test.mjs` counts one more scroll in this editor, with the reason beside it; it follows the reduced-motion setting. 115 tests in the files that name this code pass.
 
 ## `REPAIR-IMPORT-KEEPS-SECTION`
 
 - **On main:** a reply brought into the Repair Center that marks a Quiz question "practice" is taken. The question stays in the Quiz and follows Practice's rules.
 - **With the patch:** refused before anything is staged: "Question 2: This replacement would take the question out of its section, Quiz. Nothing was changed. Ask the AI to keep the question in the same section, then paste its answer again." One such question refuses the whole reply, as any unsafe one does. A reply that keeps the section, or leaves it out, is staged exactly as before. A reply cannot set or remove `isDOL`.
 - **It serves three screens**, because they share the import: the question editor's Repair Center, the teacher's review of a lesson, and the repair of an unfinished upload.
-- **Tests:** `repairImportKeepsSection.test.mjs`, 6; eight planted faults, each red.
+- **Tests:** `repairImportKeepsSection.test.mjs`, 6; nine planted faults, each red.
 - **Re-cut for audit three** (its first cut was `61d042a41777`): that one also refused the reply that puts damage right. A question already marked with another section's role is mended by a reply, or by an earlier version from its history, that names its own section's role. The screens below were on the first cut; the restore is still to be driven, and **this cut is not delivered before the full suite ends**.
 - **On the real app, 1366 by 768** (Assignments, ⋮, Edit Questions, Repair Center, "Paste JSON instead of uploading a file"; the teacher's flag was put there by script): without this patch "1 repaired question staged", and after Apply Repairs the quiz question is stored as practice. With it, refused in the words above; a reply that names no role is staged, applied, and stays quiz.
 - **The other two doors, opened behind the block at the lead's word**, on the real app, 1366 by 768:

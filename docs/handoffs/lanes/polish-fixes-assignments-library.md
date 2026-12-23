@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-23, 05:10 UTC: the lead's ruling on the editor's paste
+
+In full: "RULED: yes, make the same small change in PASTED-QUESTION-KEEPS-ITS-SECTION now (a reply may name its own section's role), with a test for the already-mismarked case red without it, and re-cut REPAIR-IMPORT on top. Drive both on a screen. Audit one's TAKE on eea34531 then stands for everything except this difference: send the new PASTED hash and the difference to audit one (session_01L3q7PT9tVw96eUKX8vMXfd) and the new REPAIR-IMPORT to audit three, and tell each that the other patch moved with it. One full suite over the final pair; hashes to me after it."
+
+- Both are cut again; the rule is written once, in the file they share. One full suite with all fifteen patches is going on main `e9327740c` (tree `1351c8e6a90b`), then the builds and both screens. **Nothing is delivered before that.**
+
 ## 2026-12-23, 05:09 UTC: audit three's verdicts
 
 The lead, in full: "audit three's verdicts (claude/lane-audit-three at af3864aae). EXIT-TICKET-BACK-UNTIMED 2d3fe252: CONFIRMED. REPAIR-IMPORT-KEEPS-SECTION 61d042a4: TAKE WITH ONE CHANGE, then the owner's yes to its words: it also refuses the reply that would put damage right. If a Quiz question is already marked "practice", a reply saying "quiz" is refused with "would take the question out of its section, Quiz"; by reading, restoring that question's earlier version from its history in the unfinished-upload repair meets the same refusal. The change: let a reply name its own section's role (on the audit's page, tried: 312 tests pass with a test of that case). Re-cut with it, add the restore-from-history case as a test and drive it on a screen, send the difference to audit three and the new hash to me. Your "Open <lesson> in Assignments" lines are on my notes for the integrator; the owner has the question."
