@@ -81,7 +81,8 @@ keeps no step record, so there the rule sees one step at a time. The locked answ
 
 ## Checks
 
-- Full platform suite with this lane's patches together: being run on main `c9734b4b6`; the result goes here.
+- Full platform suite with this lane's patches together: 22,272 tests, 22,270 pass, 2 skipped, none failed,
+  on main `c9734b4b6`.
 - Signed-in callable suite 108 of 108; the other emulator files that go through submission 136 of 136.
 - Its own tests: `stepProgress.test.mjs`. 48 planted faults, each turns the tests red.
 - The browser run of the first cut (five journeys on the real relation board, no difference between screen and

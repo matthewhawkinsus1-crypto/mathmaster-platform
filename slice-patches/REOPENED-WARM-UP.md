@@ -27,4 +27,5 @@ student's device as work a teacher has to look at.
 - Its own tests: `tests/platform/reopenedWarmupWindow.test.mjs`, and five through the signed-in callables on the
   emulator (`tests/integration/callableBoundaries/reopenedWarmup.test.mjs`). 11 planted faults, each red.
 - Signed-in callable suite 113 of 113. Other emulator files that go through submission 136 of 136.
-- Full platform suite with this lane's patches together: being run on main `c9734b4b6`; the result goes here.
+- Full platform suite with this lane's patches together: 22,272 tests, 22,270 pass, 2 skipped, none failed,
+  on main `c9734b4b6`.
