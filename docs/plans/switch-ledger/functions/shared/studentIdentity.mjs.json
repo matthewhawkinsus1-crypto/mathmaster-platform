@@ -1,0 +1,3 @@
+[
+{"key":"341737fd32dcc7e8","at":"+81,2","box":"c","what":"Names linkedEmail among the fields only the server writes; the list is read by tests and mirrored in firestore.rules. No function's behaviour changes."}
+]
