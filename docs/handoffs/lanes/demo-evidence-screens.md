@@ -2,6 +2,29 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 23 December 2026, 19:25 UTC: `main` moved a tenth time, to `7ce89961f5ce`
+
+Full hash `7ce89961f5ce50c0ca5306495a7dc7b5bd30cfa0`. **All twelve apply unchanged, alone and together; every hash stays.** 18 files moved (step credit), none of them one these patches touch, ledger records included. All twelve together: tree `c72eb3dd5a9e460666c812da492cebd5220c2d51`. Ledger: 0 on `main` alone, 0 on the whole stack. The tests that moved, the switch ledger's own test and the 14 test files these patches add or edit: 203 run, 203 pass, exit 0.
+
+| Patch | Tree after, alone on `7ce89961f5ce` |
+| --- | --- |
+| `QUESTION-BENCH-READS-SECTIONS` | `0a68bb9451b9` |
+| `QUESTION-BENCH-SUBMIT-COUNTS` | `bc42db27ce99` |
+| `HONORS-MIX-READS-SECTIONS` | `8690b3319b0a` |
+| `TEKS-COUNTS-SUBMITTED-WORK` | `5049d58d3ea1` |
+| `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` | `0795fb6421e2` |
+| `RECEIVED-COUNTS-QUESTIONS` | `b9294b487f3e` |
+| `CASE-REVIEW-UNFINISHED-COUNT` | `47e11357327c` |
+| `CLASS-PAGE-COUNTS-ALL-SUPPORTS` | `1f3736681ec9` |
+| `GRADE-EXPORT-ALREADY-EXPORTED` | `1f0cbf60d525` |
+| `MASTERY-MATRIX-SAYS-WEIGHTED` | `525e8c56f3f8` |
+| `CASE-REVIEW-NOT-OPEN-YET` | `c53f1e37bde9` |
+| `ACTION-CENTER-GRADE-EXPORT-NAME` | `8fe4bbf384c7` |
+
+**The browser list in progress stays on `716113f5d045`** (tree `640c047b20f6`). At 19:14 UTC 12 had finished and 12 pass: keyboard sweep, phone parts 2 and 3; math tools lab; math tools lab contrast; interactive capabilities; test cycle rich tools; test cycle lifecycle; Live Challenge shell; systems rush screens; graph feature rush; graph the line; `student-runtime`.
+
+**Still owed on whatever `main` is newest when that list ends:** the browser jobs a build comparison names, and the jobs that mark a step through a server (the step-algebra family again); the full platform suite once; CI's 38 emulator suites once. The emulator suites were next on `716113f5d045`; they have not started, so they wait and run once, there.
+
 ## 23 December 2026, 18:30 UTC: `main` moved a ninth time, to `716113f5d045`
 
 Full hash `716113f5d0452951832e8eec3ae37fb07db82e22`. **All twelve apply unchanged, alone and together; every hash stays.** Six files moved, none of them one these patches touch: no patch here touches the two step-algebra marking files or their ledger records. All twelve together: tree `640c047b20f680d99c0a0d81f9050458c0ba1b68`. Ledger: 0 on `main` alone, 0 on the whole stack. The new test `stepAlgebraOddRootPowers`, the switch ledger's own test and the 14 test files these patches add or edit: 85 run, 85 pass, exit 0.
