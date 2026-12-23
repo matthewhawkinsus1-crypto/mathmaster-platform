@@ -2,6 +2,12 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 19:58 UTC: audit one CONFIRMS the re-cut cuts 2, 4 and 5 for main `5083a3cd6aac`
+
+`a4469fa4…`, `61ec0d9d…`, `4f8307d6…`: no changes asked. All my trees match the audit's (`021d1c3c210f`, `53865906b7b2`, `a3890aadd398`, `fa1a47c0e43a`); ledger 0 for each patch on the one before it. The audit ran 5,604 gradebook, Recovery and #901 tests on the whole stack: 0 fail. It ran no browser job.
+
+**For the integrator, ledger against main as one change:** cuts 2 and 4 together, exit 0; the whole stack, exit 1. If the whole stack goes as one pull request it needs a joined ledger record, which I can cut on the lead's word.
+
 ## 2026-12-23, 19:46 UTC: the browser list in two parts, each job once: 32 on `7ce89961f5ce`, 48 on `5083a3cd6aac`
 
 By the lanes lead's rulings of 19:45 and 19:48. Chosen by reading what each job's own drivers open.
