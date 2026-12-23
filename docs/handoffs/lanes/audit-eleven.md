@@ -2865,6 +2865,37 @@ byte the files of `7de7b0152`. Rebuilt by me: 27 of 27 trees as the README now g
 group; the #950 join gives `c2b511de5c6b`, the tree after patch 23. The lane's full suite with #954 now runs on
 `e07de29714c8`.
 
+### Fifth cut: one test line changed, on #954's mended join (lane branch at `f7270791f`)
+
+**The first full run of this set with #954 found a real break**, as feared above: #954 renames Recovery's
+per-question button to "Save answer", and the Places driver tabbed to a button named "Submit…". Six of the
+driver's checks failed on `e07de29714c8`. No product fault: the test was looking for a name that is gone.
+
+One file differs from the fourth cut: `71-SV-6-1-places.patch`, now sha256 `44bf929bdb6c…` (was `defc8865f570…`).
+I compared the two: one line of `tests/browser/newStudentViewPlaces.mjs`, the Tab target, now `/^Save answer$/`,
+and the check's label. The other 26 patches and `950-join.diff` are byte for byte the same.
+
+| Check | Result |
+| --- | --- |
+| Base | `6d49b3ce52b6`, #954's mended join, rebuilt by me |
+| Checksums and trees against the README | 27 of 27 |
+| Group ends | `ad45a8136375`, `91d207977a7a`, `39b69c1174e0`, `21918662cda2`, `a7756e8ce8ff`, `f124bb59cf67` |
+| Ledger per group | exit 0, all six |
+| The driver's recovery part on `f124bb59cf67`, CI's fonts, run by me | exit 0, all passed, at 1366 and at 390 |
+| The old line put back | exit 1, 5 failed: Tab does not reach the button at 1366 or 390, and the answer is then not saved |
+
+The new line is not weaker: the journey still has to reach the button by Tab, press it, and find the answer saved
+to the account and there on coming back.
+
+**Confirmed, and no longer records only:** this cut changes a test, and I read and ran it.
+
+**Whose runs.** The lane's full suite, on `e07de29714c8` (the fourth cut's end, before #954's mend and before this
+line): 22,809 tests, 22,807 pass, 0 fail, 2 skipped. Not repeated on `f124bb59cf67`; there the lane ran 18 related
+test files, 211 of 211. The lane's browser checks after groups 5 to 9 on the new base were still running.
+(The platform suite does not run the browser drivers, which is how a clean suite and a red driver sat together.)
+
+**Not checked by me:** the driver's other seven parts; a build; the suite.
+
 **So: records only, confirmed.** The product code and tests are what was audited; the verdicts on those patches
 stand.
 
@@ -3261,8 +3292,8 @@ The same downstream files again, applied by me on `6d49b3ce52b6`, all unchanged 
 | --- | --- |
 | Plane Space, after patch 8 | `008d7cd78ab2` |
 | Places set, after groups 2 to 4 | `ad45a8136375` |
-| Places set, the end | `b2fc2bf41c6a` |
-| 05-I on the places set's end | `ba4c84370dda` |
+| Places set, the end | `b2fc2bf41c6a` (the fourth cut; the fifth, with one test line changed, ends `f124bb59cf67`) |
+| 05-I on the places set's end | `ba4c84370dda` (on the fourth cut's end) |
 | #934 joined | `8f3e76bedf2d` |
 | #960 joined | `8bdfb4582d11` |
 | #962 joined | `7b4ef527d9bd` |
