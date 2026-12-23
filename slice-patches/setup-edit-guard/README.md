@@ -3,7 +3,7 @@
 Audit eight's fault, "Found on main".
 
 - **Base:** `main` `44403d0d1fe9`
-- **Patch:** `setup-edit-guard.patch`, sha256 `f29979c737176ff2607ba1f053fa8f9a92c173dcdcf1ba0386154d61e1bd80d1`, resulting tree `f6ab9c662382`
+- **Patch:** `setup-edit-guard.patch`, sha256 `4e9baa68da98f380b491135282ed029d2b9a6c276ed83f99ebc041b4faea04c5`, resulting tree `2633f8b6fa40`
 - **Owner's yes needed:** the new words, listed on `docs/handoffs/lanes/grades-6-8-tools.md`. No switch.
 - **What it does, its limits and its reads:** `docs/plans/switch-ledger/notes/setup-edit-guard.md`, inside the patch
 
@@ -11,12 +11,16 @@ Audit eight's fault, "Found on main".
 
 **One thing to know when auditing.** Giving the old check the grades would not have been a fix. It compared the stored lesson with the reviewed copy, which the review fills in. Of the 56 lessons in `teacher-import-jsons` that open in the review, 49 would have been refused for a new title alone. The patch compares with the same review untouched: 0 of 56 are refused.
 
+**Third cut: a student who has moved.** The integrator ruled that work must be found by the lesson, not by the teacher on the student's record. A teacher's browser may read only that teacher's own students, so the server answers: `getAssignmentEvidenceSummary` gets a second question, `everyStudent`, which says yes or no and names nobody. The delete dialog's own question is unchanged. **This patch now needs Functions and Hosting deployed together.**
+
 **Checks.**
 
-- Faults planted: 10 of 10 make a unit test fail. The walk was also run on 5 of them: 4 fail it, and one (comparing with the stored copy) does not, because the walk's lesson is not one of the 49. One fault, key order, passed the first version of the unit test; a case was added for it.
-- `setupGuardJourneys.mjs`: passes on desktop and phone, and is in the workflow. `practicePassSwitchJourneys` and `dol2ReviewHonorsJourneys` pass. The faults and these two walks ran on `5f52032a5c5c`, before the recut; the new walk ran again after it.
+- Faults planted on this cut: 14 of 14 make a unit test fail.
+- `studentWorkAnywhere.test.mjs` runs the real callable on a database in memory. It was not run against the Firestore emulator, which this container does not have.
+- The walk has a new step, G2-moved: the only student with work belongs to another teacher now, and the change is still refused.
+- `setupGuardJourneys.mjs`: passes on desktop and phone, and is in the workflow. `practicePassSwitchJourneys` and `dol2ReviewHonorsJourneys` pass. All three walks ran on this cut.
 - Three standing tests quoted the old code and now hold the new code to the same rule.
-- First load against `44403d0d1`: teacher's Home about +54 compressed bytes (96 raw), within the baseline. The student's Home gains no code.
+- First load against `44403d0d1`: teacher's Home about +84 compressed bytes, within the baseline. The student's Home gains no code.
 - Lint has no errors, the build passes, and the switch ledger exits 0.
 
 **Full test run:** in progress; the result is added here when it finishes.

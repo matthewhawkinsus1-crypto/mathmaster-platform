@@ -1,4 +1,4 @@
-From e9462d7c7e93f8a4bcb4217a963d121224d05495 Mon Sep 17 00:00:00 2001
+From 9bdfb07da6d2f787eead9d08ba0e0138c9d57b2d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 05:25:29 +0000
 Subject: [PATCH] Review / Edit Setup: Save is held only by what this review
@@ -238,11 +238,11 @@ index 25edf98a1..387995360 100644
   * Fold the tagged blockers and the bundle validation errors into what each
   * screen needs: a count per step, a flat list, and whether Create can run.
 diff --git a/tests/browser/teacherWorkflow/setupGuardJourneys.mjs b/tests/browser/teacherWorkflow/setupGuardJourneys.mjs
-index afc92351d..1743c523f 100644
+index ed46e0e73..8b246522f 100644
 --- a/tests/browser/teacherWorkflow/setupGuardJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/setupGuardJourneys.mjs
-@@ -15,6 +15,9 @@
- //       second class. Nothing is stored; the review stays open and says why.
+@@ -17,6 +17,9 @@
+ //       whose students this teacher cannot read: still refused.
  //   G3  The same lesson with only a new title: saved.
  //   G4  MathMaster cannot read who has work: the change is refused, and says so.
 +//   G5  A lesson in an Honors class, without Honors depth and with student work:
@@ -251,8 +251,8 @@ index afc92351d..1743c523f 100644
  //
  // Also: the reason fits the window, and no page error. Exit code 1 on any
  // finding. Screenshots in tests/browser/artifacts/setupGuard/ (git-ignored).
-@@ -179,6 +182,45 @@ const run = async (page, device, expect) => {
-   await page.evaluate(() => { window.__mmHarnessStore.failServerReads = 'grades'; });
+@@ -190,6 +193,45 @@ const run = async (page, device, expect) => {
+   await page.evaluate(() => { window.__mmHarness.failStudentWorkCheck = true; });
    await save();
    await refused('G4', third, 'MathMaster could not check whether students have work in this lesson.');
 +

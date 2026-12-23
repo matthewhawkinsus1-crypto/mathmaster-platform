@@ -17,7 +17,7 @@ The owner's words: "Yes open the 6-8 tools lane." Build now, behind switches; de
 
 ## Five teacher faults
 
-Separate patches, in any order. The first three come from the review of a new teacher's first hour and sit on `main` `5f52032a5c5c`. The fourth and fifth were found by audit eight; the fourth sits on `44403d0d1` and the fifth on the fourth. None has a switch, because they fix what a teacher already uses. Only the fourth touches the first load: it adds about 54 compressed bytes to the teacher's Home.
+Separate patches, in any order. The first three come from the review of a new teacher's first hour and sit on `main` `5f52032a5c5c`. The fourth and fifth were found by audit eight; the fourth sits on `44403d0d1` and the fifth on the fourth. None has a switch, because they fix what a teacher already uses. Only the fourth touches the first load: it adds about 84 compressed bytes to the teacher's Home.
 
 | Finding | What changes | Patch and note |
 |---|---|---|
@@ -40,6 +40,7 @@ Separate patches, in any order. The first three come from the review of a new te
 - Edit Setup, refused, title: "Nothing was saved"
 - Edit Setup, refused, text: "Students already have work in this lesson, so its calculator and tools cannot change. To use the new setup, duplicate the lesson and change the copy. To save anything else here, first put back what cannot change." The middle names what changed: question versions, Standard and Honors settings, student supports, calculator and tools, delivery, grading, evidence rules, classes, questions.
 - Edit Setup, when the server cannot be reached: "MathMaster could not check whether students have work in this lesson. Check your internet connection and save again."
+- Edit Setup, for a teacher of none of the lesson's classes: "Only a teacher of one of this lesson’s classes can change its rules, classes or questions."
 - Edit Setup, when only a test's own settings fail: "The setup was saved, but its test settings were not", with the server's reason
 - Edit Setup, when the list does not reload after a save: "Saved, but the list did not refresh" and "Refresh the page to see the change."
 - Edit Setup, on locked question repairs: "MathMaster is checking whether students have work in this lesson. Its questions stay locked until it knows." and "MathMaster could not check whether students have work in this lesson, so its questions stay locked. Close this review and open it again."
@@ -109,3 +110,5 @@ Things I passed that fall short of a commercial product. I changed none of them.
 13. **"Submit — uses 1 of 3 tries" goes back to the tool's own button words** once the question is finished, on a button that no longer works.
 14. **The proctor monitor's buttons are plain and small.** "Pause", "+5 min" and "Submit" sit close together as unstyled browser buttons, easy to miss with a finger on a phone.
 15. **The "+ Points" window does not close on Escape.** The app's shared question window does. It is written that way on purpose in `ClassPointsAwardDialog.jsx`, with no reason given.
+16. **A saved lesson whose questions fail today's checks cannot be opened in "Review / Edit Setup".** A message says so, and Dates & Classes still moves its dates. The integrator ruled to leave it as it is for now.
+17. **The delete dialog does not see a moved student's work on an ordinary lesson.** Its server check goes by the lesson's classes, so a lesson can be deleted when the only student who worked in it is now in another class. The question the setup guard now asks (`everyStudent`) would answer it.
