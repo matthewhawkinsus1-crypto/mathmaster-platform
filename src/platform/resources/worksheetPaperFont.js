@@ -19,19 +19,10 @@ const readTables = (bytes, view) => new Map(Array.from({ length: view.getUint16(
   return [String.fromCharCode(...bytes.subarray(record, record + 4)), { at: view.getUint32(record + 8), length: view.getUint32(record + 12) }];
 }));
 
-// Letter to glyph. Format 4 holds the common letters, 12 every one; the fullest there is wins.
+// Letter to glyph, from the list every one of our fonts has (cmap format 4).
 const readLetters = (view, at) => {
   const kinds = Array.from({ length: view.getUint16(at + 2) }, (_, index) => at + view.getUint32(at + 8 + index * 8));
-  const full = kinds.find((table) => view.getUint16(table) === 12);
   const letters = new Map();
-  if (full !== undefined) {
-    for (let group = 0; group < view.getUint32(full + 12); group += 1) {
-      const from = full + 16 + group * 12;
-      const first = view.getUint32(from);
-      for (let code = first; code <= view.getUint32(from + 4); code += 1) letters.set(code, view.getUint32(from + 8) + code - first);
-    }
-    return letters;
-  }
   const table = kinds.find((kind) => view.getUint16(kind) === 4);
   if (table === undefined) throw new Error('This font has no list of letters that can be read.');
   const count = view.getUint16(table + 6) / 2;

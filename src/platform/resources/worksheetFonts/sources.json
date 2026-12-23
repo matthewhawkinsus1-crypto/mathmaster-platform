@@ -2,12 +2,12 @@
   "WorksheetWords-Regular": {
     "from": "LiberationSans-Regular.ttf",
     "fromSha256": "4659bc0c58c5028dd488ec928d41d9265db43d9b669fc14ca8b0832daca7b144",
-    "sha256": "f2c519850d9614496c384cceaf1473fab51b50b001ce76c17ab721d4f8a5b517"
+    "sha256": "266e83fe05528f697db207d2348500aa56b69276e8bddfedb0842bfeb0a58c15"
   },
   "WorksheetWords-Bold": {
     "from": "LiberationSans-Bold.ttf",
     "fromSha256": "3973aa5054fb467dd5627245d3dc82e37bf16fe075756156a570455871351582",
-    "sha256": "82a639aa9f5700365e86169853ee7e95da48c1e92421468f27bce651f63182f8"
+    "sha256": "f24727ce70c6229f952da23adaa7c3580b24054001fa05a9a64726407d298b80"
   },
   "WorksheetMathAMS-Regular": {
     "from": "KaTeX_AMS-Regular.woff2",

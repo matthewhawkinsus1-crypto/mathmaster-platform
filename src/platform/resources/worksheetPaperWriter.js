@@ -4,24 +4,27 @@
  * It is given what is on each page as plain data and writes the file. It looks
  * at no page itself, so it runs, and is tested, without a browser.
  *
- * `tree`   what a screen reader goes through: [{ id, tag, parent, alt, words }].
+ * `tree`   what a screen reader goes through: [{ id, tag, parent, alt, words, scope }].
  *          `alt` is what is said for the whole of it (a formula, a graph);
- *          `words` is what select, copy and search give for a formula.
+ *          `words` is what select, copy and search give for a formula; `scope`
+ *          is a table heading's, 'Column' or 'Row'.
  * `pages`  each { marks: [...] } in reading order, or { image } for a page that
- *          could not be read: { width, height, bytes } of a JPEG.
- * A mark   { kind: 'text', node, text, x, y, size, font, color, spacing, lefts, matrix }
+ *          could not be read: { width, height, bytes, alt } of a JPEG. `alt` is what
+ *          a screen reader says for it, so the page is not passed in silence.
+ * A mark   { kind: 'text', node, text, x, y, size, font, color, spacing, lefts, matrix, stencil }
  *          { kind: 'shape', node, path, fill, stroke, width, dash, cap, join, evenOdd, matrix, clip: { path, matrix } }
  *          Places are the page's own: 96 to the inch, from the top left, and a
  *          text's `y` is its baseline. `node: null` is page furniture, which is
  *          not read out. `lefts[i]` is where letter i starts, from `x`. `matrix`
  *          is an SVG one, from the mark's own places to the page's.
- * `fonts`  name to font file, or null for one that did not come.
- * `drawMissing(mark)`  a stencil of words that no font can write:
+ * `fonts`  name to font file.
+ * `stencil`  the words of a mark that no font can write, as a picture:
  *          { width, height, bits, left, top, scale }, one bit a dot, `scale`
  *          dots to a page unit, the text starting at (left, top) in it.
  *
- * NOTHING IS LEFT OUT IN SILENCE. Words that can be neither written nor drawn,
- * and a path it does not know, throw; the caller prints that page as an image.
+ * NOTHING IS LEFT OUT IN SILENCE. Words with neither a font nor a
+ * stencil, and a path it does not know, throw. The error's
+ * `page` is the page's place in `pages`, so the caller can print that one as an image.
  */
 import { joinBytes, readPaperFont } from './worksheetPaperFont.js';
 
@@ -29,6 +32,8 @@ const POINTS = 0.75;
 const PAGE_HEIGHT = 792;
 const PLACE = `${POINTS} 0 0 -${POINTS} 0 ${PAGE_HEIGHT} cm`;
 const CURVE = 0.5522847498;
+// Letters in one of the fonts behind pictures: a simple font counts to 255.
+const BEHIND = 250;
 
 const number = (value) => {
   if (!Number.isFinite(value)) throw new Error('A place on the page is not a number.');
@@ -36,6 +41,8 @@ const number = (value) => {
   return text === '-0' ? '0' : text;
 };
 const numbers = (...values) => values.map(number).join(' ');
+// A matrix scales what is far away, so its numbers are kept finer than a place's.
+const matrixNumbers = (...values) => values.map((value) => (Math.abs(value) < 1e-6 ? '0' : (number(value), String(Number(value.toFixed(8)))))).join(' ');
 const ascii = (text) => Uint8Array.from(text, (letter) => letter.charCodeAt(0));
 const hex16 = (text) => Array.from({ length: text.length }, (_, index) => text.charCodeAt(index).toString(16).padStart(4, '0')).join('');
 const phrase = (text) => `<feff${hex16(String(text))}>`;
@@ -126,6 +133,13 @@ const pathCommands = (d) => {
   return out.join(' ');
 };
 
+// Six letters before a font's name say that only part of it is here, and tell one part from another.
+const partName = (text) => {
+  let sum = 7;
+  [...text].forEach((letter) => { sum = (sum * 31 + letter.codePointAt(0)) % (26 ** 6); });
+  return Array.from({ length: 6 }, (_, place) => String.fromCharCode(65 + (Math.floor(sum / 26 ** place) % 26))).join('');
+};
+
 /** A rectangle with round corners, as an SVG path: the page's boxes and circles. */
 export const roundedBox = (x, y, width, height, radius = 0) => {
   const r = Math.max(0, Math.min(radius, width / 2, height / 2));
@@ -135,11 +149,12 @@ export const roundedBox = (x, y, width, height, radius = 0) => {
   return `M${x + r} ${y}H${right - r}C${right - k} ${y} ${right} ${y + k} ${right} ${y + r}V${foot - r}C${right} ${foot - k} ${right - k} ${foot} ${right - r} ${foot}H${x + r}C${x + k} ${foot} ${x} ${foot - k} ${x} ${foot - r}V${y + r}C${x} ${y + k} ${x + k} ${y} ${x + r} ${y}Z`;
 };
 
-export const writeWorksheetPaper = async ({ title = '', language = 'en-US', fonts = {}, tree = [], pages = [], drawMissing = () => null, deflate = compress } = {}) => {
+export const writeWorksheetPaper = async ({ title = '', language = 'en-US', fonts = {}, tree = [{ id: 'sheet', tag: 'Document' }], pages = [], deflate = compress } = {}) => {
   const faces = new Map(Object.entries(fonts).filter(([, file]) => file).map(([key, file]) => [key, { ...readPaperFont(file), codes: new Map() }]));
   const nodes = new Map(tree.map((node) => [node.id, { ...node, kids: [], linked: false, said: false }]));
   const see = new Map();
   const stencils = [];
+  const behind = new Map();
 
   // A node joins its parent when its first mark is drawn, so the tree reads in the page's order.
   const link = (node) => {
@@ -160,16 +175,22 @@ export const writeWorksheetPaper = async ({ title = '', language = 'en-US', font
     return face.codes.get(letter).toString(16).padStart(4, '0');
   };
 
+  const behindFor = (letter) => {
+    if (!behind.has(letter)) behind.set(letter, behind.size);
+    const place = behind.get(letter);
+    return { set: Math.floor(place / BEHIND), code: (1 + (place % BEHIND)).toString(16).padStart(2, '0') };
+  };
+
   const textAt = ({ x, y, matrix }) => {
     if (!matrix) return [1, 0, 0, 1, x * POINTS, PAGE_HEIGHT - y * POINTS];
     const [a, b, c, d, e, f] = matrix;
     return [a * POINTS, -b * POINTS, -c * POINTS, d * POINTS, (a * x + c * y + e) * POINTS, PAGE_HEIGHT - (b * x + d * y + f) * POINTS];
   };
 
-  const drawText = (mark, insideWords) => {
-    const { text, size, font, color, spacing = 0, lefts = null, matrix = null } = mark;
+  const drawText = (mark) => {
+    const { text, size, font, color, spacing = 0, lefts = null, matrix = null, stencil = null } = mark;
     const unit = matrix ? 1 : POINTS;
-    const place = numbers(...textAt(mark));
+    const place = matrixNumbers(...textAt(mark));
     const face = faces.get(font);
     const letters = [...text];
     const painted = `${seeThrough(color.alpha, false)}${numbers(...color.rgb)} rg`;
@@ -184,16 +205,15 @@ export const writeWorksheetPaper = async ({ title = '', language = 'en-US', font
       });
       return `q ${painted} BT /${font} ${number(size * unit)} Tf ${number(spacing * unit)} Tc ${place} Tm [${codes}>] TJ ET Q`;
     }
-    const stencil = drawMissing(mark);
     if (!stencil) throw new Error(`These words can be neither written nor drawn: ${text}`);
     const { width, height, bits, left, top, scale } = stencil;
     if (!bits.some((byte) => byte !== 0) && text.trim()) throw new Error(`These words came out blank: ${text}`);
     let name = stencils.find((other) => other.width === width && other.height === height && other.bits.every((byte, index) => byte === bits[index]))?.name;
     if (!name) { name = `D${stencils.length}`; stencils.push({ name, width, height, bits }); }
-    // The picture is what is seen; the words behind it are only for select and search.
-    const behind = `q BT 3 Tr /Behind ${number(size * unit)} Tf ${place} Tm <${'6e'.repeat(letters.length)}> Tj ET Q`;
-    const picture = `q ${painted} ${place} cm ${numbers((width / scale) * unit, 0, 0, (height / scale) * unit, (-left / scale) * unit, ((top - height) / scale) * unit)} cm /${name} Do Q`;
-    return insideWords ? `${behind}\n${picture}` : `/Span <</ActualText ${phrase(text)}>> BDC\n${behind}\n${picture}\nEMC`;
+    // The picture is what is seen. The words are behind it for select and search, as wide as it is, in a font that only says what it reads as.
+    const wide = ((width - 2 * left) / scale / letters.length) * unit;
+    const behind = letters.map((letter) => { const { set, code } = behindFor(letter); return `/Behind${set} ${number(size * unit)} Tf <${code}> Tj`; }).join(' ');
+    return `q BT 3 Tr ${number(wide)} Tc ${place} Tm ${behind} ET Q\nq ${painted} ${place} cm ${matrixNumbers((width / scale) * unit, 0, 0, (height / scale) * unit, (-left / scale) * unit, ((top - height) / scale) * unit)} cm /${name} Do Q`;
   };
 
   const drawShape = ({ path, fill, stroke, width = 1, dash = null, cap = 0, join = 0, evenOdd = false, matrix = null, clip = null }) => {
@@ -205,17 +225,22 @@ export const writeWorksheetPaper = async ({ title = '', language = 'en-US', font
       if (!area) throw new Error('A clip with no size.');
       // The clip in its own places, then back to the page's.
       const back = [d / area, -b / area, -c / area, a / area, (c * f - d * e) / area, (b * e - a * f) / area];
-      out += `${numbers(a, b, c, d, e, f)} cm ${pathCommands(clip.path)} W n ${back.map((value) => String(Number(value.toFixed(8)))).join(' ')} cm `;
+      out += `${matrixNumbers(a, b, c, d, e, f)} cm ${pathCommands(clip.path)} W n ${matrixNumbers(...back)} cm `;
     }
-    if (matrix) out += `${numbers(...matrix)} cm `;
+    if (matrix) out += `${matrixNumbers(...matrix)} cm `;
     if (fill) out += `${seeThrough(fill.alpha, false)}${numbers(...fill.rgb)} rg `;
     if (stroke) out += `${seeThrough(stroke.alpha, true)}${numbers(...stroke.rgb)} RG ${number(width)} w ${cap} J ${join} j ${dash?.length ? `[${numbers(...dash)}] 0 d ` : ''}`;
     const even = evenOdd && fill ? '*' : '';
     return `${out}${pathCommands(path)} ${fill && stroke ? 'B' : fill ? 'f' : 'S'}${even} Q`;
   };
 
-  const drawn = pages.map((page, pageIndex) => {
-    if (page.image) return { image: page.image, commands: '/Artifact BMC\nq 612 0 0 792 0 0 cm /Page Do Q\nEMC', holders: [] };
+  const drawPage = (page, pageIndex) => {
+    if (page.image) {
+      const picture = { tag: 'Figure', parent: tree[0].id, alt: page.image.alt || 'This page is a picture.', kids: [] };
+      nodes.set(`page ${pageIndex}`, picture);
+      link(picture).kids.push({ page: pageIndex, piece: 0 });
+      return { image: page.image, commands: '/Figure <</MCID 0>> BDC\nq 612 0 0 792 0 0 cm /Page Do Q\nEMC', holders: [picture] };
+    }
     const commands = [];
     const holders = [];
     let open;
@@ -223,7 +248,7 @@ export const writeWorksheetPaper = async ({ title = '', language = 'en-US', font
     page.marks.forEach((mark) => {
       const node = mark.node === null ? null : nodes.get(mark.node);
       if (node === undefined) throw new Error(`A mark for something the tree does not hold: ${mark.node}`);
-      const command = mark.kind === 'text' ? drawText(mark, Boolean(node?.words)) : drawShape(mark);
+      const command = mark.kind === 'text' ? drawText(mark) : drawShape(mark);
       if (!command) return;
       if (open === undefined || open !== node) {
         close();
@@ -241,6 +266,9 @@ export const writeWorksheetPaper = async ({ title = '', language = 'en-US', font
     });
     close();
     return { commands: commands.join('\n'), holders };
+  };
+  const drawn = pages.map((page, index) => {
+    try { return drawPage(page, index); } catch (error) { throw Object.assign(error, { page: index }); }
   });
 
   const file = [];
@@ -255,25 +283,34 @@ export const writeWorksheetPaper = async ({ title = '', language = 'en-US', font
   };
 
   put('%PDF-1.7\n%\u00e2\u00e3\u00cf\u00d3\n');
-  const [catalog, pageList, info, resources, treeRoot, parents, behindFont] = Array.from({ length: 7 }, reserve);
+  const [catalog, pageList, info, resources, treeRoot, parents] = Array.from({ length: 6 }, reserve);
 
-  const fontNames = [`/Behind ${behindFont} 0 R`];
-  object(behindFont, '<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>');
+  const readsAs = async (id, letters, digits) => {
+    const rows = letters.map((letter, index) => `<${(index + 1).toString(16).padStart(digits, '0')}> <${hex16(letter)}>`);
+    const blocks = Array.from({ length: Math.ceil(rows.length / 100) }, (_, index) => rows.slice(index * 100, index * 100 + 100)).map((block) => `${block.length} beginbfchar\n${block.join('\n')}\nendbfchar\n`);
+    await stream(id, '', ascii(`/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n/CMapName /Reads def\n/CMapType 2 def\n1 begincodespacerange\n<${'0'.repeat(digits)}> <${'f'.repeat(digits)}>\nendcodespacerange\n${blocks.join('')}endcmap\nend\nend\n`));
+  };
+
+  const fontNames = [];
+  for (let set = 0; set * BEHIND < behind.size; set += 1) {
+    const letters = [...behind.keys()].slice(set * BEHIND, (set + 1) * BEHIND);
+    const [font, reads] = [reserve(), reserve()];
+    fontNames.push(`/Behind${set} ${font} 0 R`);
+    object(font, `<</Type/Font/Subtype/Type1/BaseFont/Helvetica/FirstChar 1/LastChar ${letters.length}/Widths[${letters.map(() => 0).join(' ')}]/ToUnicode ${reads} 0 R>>`);
+    await readsAs(reads, letters, 2);
+  }
   for (const [key, face] of faces) {
     if (!face.codes.size) continue;
     const [font, inner, about, carried, reads, glyphs] = Array.from({ length: 6 }, reserve);
     fontNames.push(`/${key} ${font} 0 R`);
-    // Six letters before the name say that only part of the font is here.
-    const name = `WSHEET+${face.name}`;
     const letters = [...face.codes.keys()];
+    const name = `${partName(face.name + letters.join(''))}+${face.name}`;
     object(font, `<</Type/Font/Subtype/Type0/BaseFont/${name}/Encoding/Identity-H/DescendantFonts[${inner} 0 R]/ToUnicode ${reads} 0 R>>`);
     object(inner, `<</Type/Font/Subtype/CIDFontType2/BaseFont/${name}/CIDSystemInfo<</Registry(Adobe)/Ordering(Identity)/Supplement 0>>/FontDescriptor ${about} 0 R/CIDToGIDMap ${glyphs} 0 R/DW 0/W[1[${numbers(...letters.map(face.widthOf))}]]>>`);
     object(about, `<</Type/FontDescriptor/FontName/${name}/Flags 4/FontBBox[${numbers(...face.box)}]/ItalicAngle 0/Ascent ${face.ascent}/Descent ${face.descent}/CapHeight ${face.ascent}/StemV 80/FontFile2 ${carried} 0 R>>`);
     const cut = face.cutTo(letters.map(face.glyphOf));
     await stream(carried, `/Length1 ${cut.length}`, cut);
-    const rows = letters.map((letter, index) => `<${(index + 1).toString(16).padStart(4, '0')}> <${hex16(letter)}>`);
-    const blocks = Array.from({ length: Math.ceil(rows.length / 100) }, (_, index) => rows.slice(index * 100, index * 100 + 100)).map((block) => `${block.length} beginbfchar\n${block.join('\n')}\nendbfchar\n`);
-    await stream(reads, '', ascii(`/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n/CMapName /Reads def\n/CMapType 2 def\n1 begincodespacerange\n<0000> <ffff>\nendcodespacerange\n${blocks.join('')}endcmap\nend\nend\n`));
+    await readsAs(reads, letters, 4);
     const map = new Uint8Array((letters.length + 1) * 2);
     letters.forEach((letter, index) => { const glyph = face.glyphOf(letter); map[(index + 1) * 2] = glyph >> 8; map[(index + 1) * 2 + 1] = glyph & 255; });
     await stream(glyphs, '', map);
@@ -306,7 +343,7 @@ export const writeWorksheetPaper = async ({ title = '', language = 'en-US', font
   linked.forEach((node) => { node.object = reserve(); });
   linked.forEach((node) => {
     const kids = node.kids.map((kid) => (kid.object ? `${kid.object} 0 R` : `<</Type/MCR/Pg ${pageIds[kid.page]} 0 R/MCID ${kid.piece}>>`));
-    object(node.object, `<</S/${node.tag}/P ${node === root ? treeRoot : nodes.get(node.parent).object} 0 R${node.alt ? `/Alt ${phrase(node.alt)}` : ''}/K[${kids.join(' ')}]>>`);
+    object(node.object, `<</S/${node.tag}/P ${node === root ? treeRoot : nodes.get(node.parent).object} 0 R${node.alt ? `/Alt ${phrase(node.alt)}` : ''}${node.scope ? `/A<</O/Table/Scope/${node.scope}>>` : ''}/K[${kids.join(' ')}]>>`);
   });
   object(parents, `<</Nums[${drawn.map(({ holders }, index) => `${index}[${holders.map((node) => `${node.object} 0 R`).join(' ')}]`).join('')}]>>`);
   object(treeRoot, `<</Type/StructTreeRoot/K ${root.object} 0 R/ParentTree ${parents} 0 R/ParentTreeNextKey ${drawn.length}>>`);

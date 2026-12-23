@@ -8,7 +8,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { writeWorksheetPaper } from '../../src/platform/resources/worksheetPaperWriter.js';
+import { roundedBox, writeWorksheetPaper } from '../../src/platform/resources/worksheetPaperWriter.js';
 import { readAloud, readPdf } from './helpers/readPdf.mjs';
 
 const face = (name) => { const file = readFileSync(new URL(`../../src/platform/resources/worksheetFonts/${name}.ttf`, import.meta.url)); return file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength); };
@@ -27,7 +27,7 @@ const page = () => ({ marks: [
   words(null, 'Page 1 of 1', 1030, { size: 10 }),
 ] });
 const stencil = () => ({ width: 16, height: 8, bits: Uint8Array.from({ length: 16 }, () => 0xF0), left: 0, top: 10, scale: 1 });
-const write = (over = {}) => writeWorksheetPaper({ title: 'Exponents', language: 'en-US', fonts: FONTS, tree: TREE, pages: [page()], drawMissing: stencil, ...over });
+const write = (over = {}) => writeWorksheetPaper({ title: 'Exponents', language: 'en-US', fonts: FONTS, tree: TREE, pages: [page()], ...over });
 
 test('every word given is in the file, in the order given, once', async () => {
   const { text } = readPdf(await write());
@@ -37,7 +37,7 @@ test('every word given is in the file, in the order given, once', async () => {
 test('every word can be SEEN: painted, in its own colour, with a letter from the font', async () => {
   // A trial of this drew a cube root as a picture and left the rest of the page
   // in the PDF's invisible mode: a search found every word and the paper was blank.
-  const marks = [words('ask', 'Before', 100), words('ask', '王', 120), words('ask2', 'After', 140)];
+  const marks = [words('ask', 'Before', 100), words('ask', '王', 120, { stencil: stencil() }), words('ask2', 'After', 140)];
   const { pages: [sheet] } = readPdf(await write({ pages: [{ marks }] }));
   const seen = sheet.runs.filter((run) => run.visible).map((run) => run.text);
   assert.deepEqual(seen, ['Before', 'After']);
@@ -79,26 +79,37 @@ test('a screen reader hears headings, questions and formulas in order, and no pa
   assert.deepEqual(tree.kids[1].kids[0].kids.map((kid) => (typeof kid === 'string' ? kid : kid.tag)), ['Simplify ', 'Formula', ' and say why −3 ≤ π.']);
 });
 
-for (const [what, change, text] of [
-  ['a letter no font has', {}, 'Name: 王小明'],
-  ['a font that did not come', { fonts: { ...FONTS, words: null } }, 'Name: Sam'],
-]) {
-  test(`${what} is a picture with its real words behind it, once`, async () => {
-    const asked = [];
-    const { pages: [sheet], tree } = readPdf(await write({ ...change, pages: [{ marks: [words('ask', text, 100)] }], drawMissing: (mark) => { asked.push(mark.text); return stencil(); } }));
-    assert.deepEqual(asked, [text]);
-    assert.equal(sheet.text, text);
-    assert.equal(sheet.drawn.filter((mark) => mark.stencil).length, 1);
-    assert.deepEqual(sheet.drawn.find((mark) => mark.stencil).fill, BLACK.rgb);
-    assert.deepEqual(readAloud(tree), [['P', text]]);
-  });
-}
+test('words no font can write are a picture with their real words behind it, once', async () => {
+  const text = 'Name: 王小明';
+  const { pages: [sheet], tree } = readPdf(await write({ pages: [{ marks: [words('ask', text, 100, { font: null, stencil: stencil() })] }] }));
+  assert.equal(sheet.text, text);
+  assert.equal(sheet.drawn.filter((mark) => mark.stencil).length, 1);
+  assert.deepEqual(sheet.drawn.find((mark) => mark.stencil).fill, BLACK.rgb);
+  assert.deepEqual(readAloud(tree), [['P', text]]);
+  // The letters themselves say what they are: many readers pass over a replacement text.
+  assert.doesNotMatch(sheet.commands, /ActualText/);
+});
+
+test('a picture of words stands on their line, the right way round, as wide as it was drawn', async () => {
+  const { pages: [sheet] } = readPdf(await write({ pages: [{ marks: [words('ask', '王', 100, { font: null, stencil: { ...stencil(), left: 4, top: 6, scale: 2 } })] }] }));
+  // 16 by 8 dots at 2 to a unit is 8 by 4 units, 6 by 3 points; its start is 4 dots in and 6 down.
+  assert.match(sheet.commands, /1 0 0 1 45 717 cm 6 0 0 3 -1\.5 -0\.75 cm \/D0 Do/);
+  const { dict } = sheet.drawn.find((mark) => mark.stencil);
+  assert.match(dict, /\/ImageMask true\/Decode\[1 0\]/, 'a bit that is on is ink');
+  // The words behind take the picture's width less its margins: 4 units, 3 points.
+  assert.equal(sheet.runs[0].spacing, 3);
+});
+
+test('a sheet with no font at all, and more letters than one simple font can hold, still reads', async () => {
+  const text = Array.from({ length: 600 }, (_, index) => String.fromCodePoint(0x4E00 + index)).join('');
+  const file = readPdf(await write({ fonts: {}, pages: [{ marks: [words('ask', text, 100, { stencil: stencil() })] }] }));
+  assert.equal(file.text, text);
+});
 
 test('a letter inside a formula that is drawn as a picture leaves the formula one formula', async () => {
-  const marks = [words('formula', '∛', 100, { font: 'mathMain' }), words('formula', '8', 100, { x: 80, font: 'mathMain' })];
+  const marks = [words('formula', '∛', 100, { font: null, stencil: stencil() }), words('formula', '8', 100, { x: 80, font: 'mathMain' })];
   const { pages: [sheet], tree } = readPdf(await write({ pages: [{ marks }] }));
   assert.equal(sheet.text, ' x^2 ');
-  assert.equal(sheet.commands.match(/ActualText/g).length, 1, 'no second set of words inside the formula');
   assert.deepEqual(readAloud(tree), [['Formula', 'x squared']]);
 });
 
@@ -109,18 +120,30 @@ test('a formula drawn in two stretches, with other words between, is read once',
   assert.equal(readAloud(tree).filter(([tag]) => tag === 'Formula').length, 1);
 });
 
-test('a word that can be neither written nor drawn is refused, never left blank', async () => {
-  await assert.rejects(write({ drawMissing: () => null, pages: [{ marks: [words('ask', '王', 100)] }] }), /王/);
+test('words with no font and no picture, or a blank picture, are refused, never left out', async () => {
+  const refused = (more) => assert.rejects(write({ pages: [{ marks: [words('ask', '王', 100, more)] }] }), /王/);
+  await refused({});
+  await refused({ font: null });
+  await refused({ font: 'a font that did not come' });
+  await refused({ font: null, stencil: { ...stencil(), bits: new Uint8Array(16) } });
+  // The caller prints that page, and only that one, as an image.
+  await assert.rejects(write({ pages: [page(), page(), { marks: [words('ask', '王', 100)] }] }), (error) => error.page === 2);
+});
+
+test('with no tree given, the words are still written', async () => {
+  const file = readPdf(await writeWorksheetPaper({ fonts: FONTS, pages: [{ marks: [words(null, 'Alone', 100)] }] }));
+  assert.equal(file.text, 'Alone');
 });
 
 test('a page that could not be read is its image, and the pages beside it stay words', async () => {
-  const image = { width: 2, height: 2, bytes: Uint8Array.from([0xFF, 0xD8, 0xFF, 0xD9]) };
-  const { pages, tree } = readPdf(await write({ pages: [page(), { image }, { marks: [words('ask2', 'More', 100)] }] }));
+  const image = { width: 2, height: 2, bytes: Uint8Array.from([0xFF, 0xD8, 0xFF, 0xD9]), alt: 'Page 2 is a picture.' };
+  const { pages, tree } = readPdf(await write({ tree: [...TREE, { id: 'later', tag: 'P', parent: 'doc' }], pages: [page(), { image }, { marks: [words('later', 'More', 100)] }] }));
   assert.equal(pages.length, 3);
   assert.equal(pages[1].text, '');
   assert.match(pages[1].drawn[0].dict, /DCTDecode/);
   assert.equal(pages[2].text, 'More');
-  assert.match(JSON.stringify(readAloud(tree)), /More/);
+  // It is not passed over in silence: it is said to be a picture, in its place.
+  assert.deepEqual(readAloud(tree).slice(-2), [['Figure', 'Page 2 is a picture.'], ['P', 'More']]);
 });
 
 test('the properties hold the title and the language, and nothing of the student', async () => {
@@ -132,38 +155,125 @@ test('the properties hold the title and the language, and nothing of the student
 
 test('the same page gives the same file, and writing changes nothing it was given', async () => {
   const [fonts, untouched] = [{ words: face('WorksheetWords-Regular') }, { words: face('WorksheetWords-Regular') }];
-  const first = await write({ fonts });
+  const pages = [{ marks: [words('ask', 'The same words', 100), words('ask2', '王', 120, { stencil: stencil() })] }];
+  const first = await write({ fonts, pages });
   assert.ok(Buffer.from(fonts.words).equals(Buffer.from(untouched.words)));
-  assert.deepEqual(await write({ fonts }), first);
+  assert.deepEqual(await write({ fonts, pages }), first);
 });
 
-const outlinesOf = (bytes) => {
-  const { file } = [...readPdf(bytes).pages[0].fonts.values()].find(({ name }) => name.endsWith('WorksheetWords-Regular'));
-  const view = new DataView(file.buffer, file.byteOffset, file.length);
-  const tables = Array.from({ length: view.getUint16(4) }, (_, index) => [file.toString('latin1', 12 + index * 16, 16 + index * 16), view.getUint32(24 + index * 16)]);
-  return { file: file.length, outlines: Object.fromEntries(tables).glyf };
+// The outline of each letter as [its parts' numbers taken out, its bytes], read straight from a font file.
+const outlinesIn = (file) => {
+  const bytes = Buffer.from(file);
+  const tables = Object.fromEntries(Array.from({ length: bytes.readUInt16BE(4) }, (_, index) => 12 + index * 16).map((at) => [bytes.toString('latin1', at, at + 4), { at: bytes.readUInt32BE(at + 8), sum: bytes.readUInt32BE(at + 4), length: bytes.readUInt32BE(at + 12) }]));
+  const long = bytes.readInt16BE(tables.head.at + 50) === 1;
+  const place = (glyph) => (long ? bytes.readUInt32BE(tables.loca.at + glyph * 4) : bytes.readUInt16BE(tables.loca.at + glyph * 2) * 2);
+  const outline = (glyph) => bytes.subarray(tables.glyf.at + place(glyph), tables.glyf.at + place(glyph + 1));
+  const parts = (glyph) => { const data = outline(glyph); if (!data.length || data.readInt16BE(0) >= 0) return []; const out = []; let at = 10; let flags; do { flags = data.readUInt16BE(at); out.push(data.readUInt16BE(at + 2)); at += 4 + (flags & 1 ? 4 : 2) + (flags & 8 ? 2 : 0) + (flags & 64 ? 4 : 0) + (flags & 128 ? 8 : 0); } while (flags & 32); return out; };
+  return { outline, parts, tables, bytes, size: bytes.length };
+};
+// An outline's length may be padded, so the source's is compared up to its own length.
+const sameOutline = (cut, whole, glyph, what) => {
+  const source = whole.outline(glyph);
+  assert.ok(source.length > 0, `${what}: the source has an outline`);
+  assert.ok(cut.outline(glyph).subarray(0, source.length).equals(source), `${what}: glyph ${glyph} is drawn as in the source`);
+  whole.parts(glyph).forEach((part) => sameOutline(cut, whole, part, `${what}, a part`));
 };
 
-test('only the letters used travel with the file, each with its outline and the accents it is made of', async () => {
-  const letters = (text) => write({ pages: [{ marks: [words('ask', text, 100)] }] }).then(outlinesOf);
-  const whole = FONTS.words.byteLength;
-  const [e, accented, many] = [await letters('e'), await letters('é'), await letters('Simplify and say why')];
-  assert.ok(many.file < whole / 2 && many.outlines > 1000, JSON.stringify(many));
-  assert.ok(accented.outlines > e.outlines, 'é is e and an accent, and carries both');
+test('each letter is drawn with the very outline its font has, accents and all, and no other font letters travel', async () => {
+  const text = 'Señé';
+  const { pages: [sheet] } = readPdf(await write({ pages: [{ marks: [words('ask', text, 100)] }] }));
+  const carried = [...sheet.fonts.values()].find(({ name }) => name.endsWith('WorksheetWords-Regular'));
+  const [cut, whole] = [outlinesIn(carried.file), outlinesIn(FONTS.words)];
+  assert.ok(whole.parts(carried.glyphs.readUInt16BE(6)).length > 1, 'ñ is made of parts, or this tests nothing');
+  [...text].forEach((letter, index) => sameOutline(cut, whole, carried.glyphs.readUInt16BE((index + 1) * 2), letter));
+  assert.ok(cut.size < whole.size / 3, `${cut.size} of ${whole.size} bytes`);
+  Object.entries(cut.tables).forEach(([name, { at, sum, length }]) => {
+    let total = 0;
+    for (let word = at; word < at + length; word += 4) total = (total + Buffer.concat([cut.bytes.subarray(word, Math.min(word + 4, at + length)), Buffer.alloc(4)]).readUInt32BE(0)) >>> 0;
+    assert.equal(total, sum, `the check sum of ${name}`);
+  });
 });
 
-test('lines, curves, arcs, fills, dashes and clips are drawn; a path it does not know is refused', async () => {
-  const shape = (path, more = {}) => ({ kind: 'shape', node: null, path, stroke: BLACK, width: 2, ...more });
-  const { pages: [sheet] } = readPdf(await write({ pages: [{ marks: [
-    shape('M0 0L10 10'), shape('m5 5h10v10z', { fill: { rgb: [0, 0, 1], alpha: 0.2 } }), shape('M0 0C1 1 2 2 3 3S5 5 6 6Q7 7 8 8T9 9', { dash: [7, 4] }),
-    shape('M10 0A10 10 0 0 1 0 10'), shape('M0 0L99 99', { clip: { path: 'M0 0H50V50H0Z' } }),
-  ] }] }));
-  assert.deepEqual(sheet.drawn.map((mark) => mark.shape), ['S', 'B', 'S', 'S', 'S']);
-  assert.match(sheet.commands, /\[7 4\] 0 d/);
-  assert.match(sheet.commands, /W n/);
-  // A quarter circle is a curve through (7.07, 7.07), not a straight line.
-  assert.match(sheet.commands, /10 0 m 10 5\.52\d* 5\.52\d* 10 0 10 c/);
-  await assert.rejects(write({ pages: [{ marks: [shape('M0 0R5 5')] }] }), /path/);
+test('each letter is as wide as the page took it to be', async () => {
+  const { pages: [sheet] } = readPdf(await write({ pages: [{ marks: [words('ask', 'iW', 100)] }] }));
+  const { widths } = [...sheet.fonts.values()].find(({ name }) => name.endsWith('WorksheetWords-Regular'));
+  // Arial's own: i is 222 thousandths, W is 944.
+  assert.deepEqual(widths.map(Math.round), [222, 944]);
+});
+
+test('letters spaced apart are spaced, and the spacing is counted when a pair is moved', async () => {
+  const { pages: [sheet] } = readPdf(await write({ pages: [{ marks: [words('ask', 'HOUR', 100, { spacing: 2 }), words('ask', 'Te', 120, { spacing: 2, lefts: [0, 11.77] })] }] }));
+  assert.equal(sheet.runs[0].spacing, 1.5);
+  // T is 9.77 wide and 2 more: the e already stands at 11.77, so nothing is moved.
+  assert.doesNotMatch(sheet.runs[1].places, />[-\d.]+</);
+});
+
+test('see-through words and shapes are as see-through as on the page', async () => {
+  const { pages: [sheet] } = readPdf(await write({ pages: [{ marks: [words('ask', 'Faint', 100, { color: { ...BLACK, alpha: 0.5 } }), words('ask', 'Full', 120)] }] }));
+  assert.deepEqual(sheet.runs.map((run) => run.alpha), [0.5, 1]);
+  const { pages: [shaded] } = readPdf(await write({ pages: [{ marks: [{ kind: 'shape', node: null, path: 'M0 0H9V9Z', fill: { rgb: [0, 0, 1], alpha: 0.25 }, stroke: { rgb: [0, 0, 1], alpha: 0.75 } }] }] }));
+  assert.match(shaded.commands, /\/Af250 gs/);
+  assert.match(shaded.commands, /\/As750 gs/);
+});
+
+test('a page\'s words lead back to their tag', async () => {
+  const { tree, wayBack } = readPdf(await write({ pages: [{ marks: [words('title', 'A', 60)] }, { marks: [words('ask', 'B', 60), words('ask2', 'C', 90)] }] }));
+  const [title, one, two] = tree.kids;
+  assert.deepEqual(wayBack, [[title.id], [one.kids[0].id, two.kids[0].id]]);
+});
+
+test('a table\'s heading says what it is the heading of', async () => {
+  const tree = [...TREE, { id: 'table', tag: 'Table', parent: 'one' }, { id: 'row', tag: 'TR', parent: 'table' }, { id: 'head', tag: 'TH', parent: 'row', scope: 'Column' }];
+  const file = readPdf(await write({ tree, pages: [{ marks: [words('head', 'Hours', 100)] }] }));
+  assert.equal(file.tree.kids[0].kids[0].kids[0].kids[0].scope, 'Column');
+});
+
+const shape = (path, more = {}) => ({ kind: 'shape', node: null, path, stroke: BLACK, width: 2, ...more });
+const drawnAs = async (path, more) => { const { pages: [sheet] } = readPdf(await write({ pages: [{ marks: [shape(path, more)] }] })); return / J \d j (?:\[[^\]]*\] 0 d )?(.*) (?:S|B|B\*) Q/.exec(sheet.commands)[1]; };
+
+test('each path command draws what SVG says it draws', async () => {
+  const rows = [
+    ['M1 2 3 4', '1 2 m 3 4 l'], ['M10 10m5 5l1 1', '10 10 m 15 15 m 16 16 l'], ['m1 1 2 2', '1 1 m 3 3 l'], ['M0 0H5V6h-2v1', '0 0 m 5 0 l 5 6 l 3 6 l 3 7 l'],
+    // After Z a relative move starts from where the closed shape began.
+    ['M5 5h10v10zl1 1', '5 5 m 15 5 l 15 15 l h 6 6 l'],
+    ['M0 0C1 2 3 4 5 5S8 8 9 9', '0 0 m 1 2 3 4 5 5 c 7 6 8 8 9 9 c'], ['M0 0L1 1S8 8 9 9', '0 0 m 1 1 l 1 1 8 8 9 9 c'], ['M1 1c1 0 2 0 3 3', '1 1 m 2 1 3 1 4 4 c'],
+    ['M0 0Q3 3 6 0T12 0', '0 0 m 2 2 4 2 6 0 c 8 -2 10 -2 12 0 c'],
+    // The four ways round between the same two points of a circle of 10.
+    ['M10 0A10 10 0 0 1 0 10', '10 0 m 10 5.523 5.523 10 0 10 c'], ['M10 0A10 10 0 0 0 0 10', '10 0 m 4.477 0 0 4.477 0 10 c'],
+    ['M10 0A10 10 0 1 1 0 10', '10 0 m 15.523 0 20 4.477 20 10 c 20 15.523 15.523 20 10 20 c 4.477 20 0 15.523 0 10 c'],
+    ['M10 0A10 10 0 1 0 0 10', '10 0 m 10 -5.523 5.523 -10 0 -10 c -5.523 -10 -10 -5.523 -10 0 c -10 5.523 -5.523 10 0 10 c'],
+    ['M0 10A10 10 0 0 1 10 0', '0 10 m 0 4.477 4.477 0 10 0 c'], ['M0 10A10 10 0 0 0 10 0', '0 10 m 5.523 10 10 5.523 10 0 c'], ['M0 0A10 10 0 0 1 10 10', '0 0 m 5.523 0 10 4.477 10 10 c'],
+    // A circle too small to reach is made just large enough.
+    ['M0 0A1 1 0 0 1 10 0', '0 0 m 0 -2.761 2.239 -5 5 -5 c 7.761 -5 10 -2.761 10 0 c'],
+    ['M10 0a10 10 0 01-10 10', '10 0 m 10 5.523 5.523 10 0 10 c'], ['M0 0A0 5 0 0 1 9 9', '0 0 m 0 0 9 9 9 9 c'], ['M1e1-.5.5.5', '10 -0.5 m 0.5 0.5 l'],
+  ];
+  for (const [path, commands] of rows) assert.equal(await drawnAs(path), commands, path);
+  for (const path of ['M0 0R5 5', 'M0 0L5', '5 5L1 1', '', 'M0 0Lx']) await assert.rejects(drawnAs(path), /path/, path || 'nothing');
+});
+
+test('fills, edges, dashes and holes are drawn', async () => {
+  const { pages: [sheet] } = readPdf(await write({ pages: [{ marks: [shape('M0 0H9'), shape('M0 0H9V9Z', { fill: BLACK }), shape('M0 0H9V9Z', { fill: BLACK, stroke: null }), shape('M0 0H9V9Z', { fill: BLACK, stroke: null, evenOdd: true }), shape('M0 0H9V9Z', { fill: BLACK, evenOdd: true }), shape('M0 0H9', { dash: [7, 4], cap: 1, join: 2 })] }] }));
+  assert.deepEqual(sheet.drawn.map((mark) => mark.shape), ['S', 'B', 'f', 'f*', 'B*', 'S']);
+  assert.match(sheet.commands, /1 J 2 j \[7 4\] 0 d/);
+});
+
+test('a clip cuts in its own places, and the shape is then drawn in its own', async () => {
+  const { pages: [sheet] } = readPdf(await write({ pages: [{ marks: [shape('M0 0L99 99', { matrix: [3, 0, 0, 3, 7, 8], clip: { path: 'M0 0H50V50H0Z', matrix: [2, 0, 0, 4, 10, 20] } })] }] }));
+  // Out of the clip's places again (a half, a quarter, back by 5) before the shape's.
+  assert.match(sheet.commands, /2 0 0 4 10 20 cm 0 0 m 50 0 l 50 50 l 0 50 l h W n 0\.5 0 0 0\.25 -5 -5 cm 3 0 0 3 7 8 cm/);
+});
+
+test('a scale keeps its small numbers, so the far end of a long line is not moved', async () => {
+  const { pages: [sheet] } = readPdf(await write({ pages: [{ marks: [shape('M0 0H980', { matrix: [0.7083333, 0, 0, 0.7083333, 0, 0] })] }] }));
+  assert.match(sheet.commands, /0\.7083333 0 0 0\.7083333 0 0 cm/);
+});
+
+test('a box with round corners is round, and never rounder than its size', () => {
+  assert.equal(roundedBox(1, 2, 10, 20), 'M1 2H11V22H1Z');
+  const circle = roundedBox(0, 0, 20, 20, 99).match(/-?[\d.]+/g).map(Number);
+  assert.equal(roundedBox(0, 0, 20, 20, 99), roundedBox(0, 0, 20, 20, 10));
+  // The right-hand upper quarter goes from (10, 0) to (20, 10), pulled 5.52 along each edge.
+  assert.deepEqual(circle.slice(3, 9).map((value) => Math.round(value * 100) / 100), [15.52, 0, 20, 4.48, 20, 10]);
 });
 
 test('a browser that cannot compress still gets a file that reads the same', async () => {

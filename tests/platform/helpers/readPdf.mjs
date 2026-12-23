@@ -37,10 +37,11 @@ export const readPdf = (bytes) => {
 
   const fontOf = (id) => {
     const font = objects.get(id);
-    const reads = new Map([...(ref(font.dict, 'ToUnicode')?.data.toString('latin1') || '').matchAll(/<([0-9a-f]{4})> <([0-9a-f]+)>/g)].map((match) => [match[1], hexText(match[2])]));
+    const reads = new Map([...(ref(font.dict, 'ToUnicode')?.data.toString('latin1') || '').matchAll(/^<((?:[0-9a-f]{2}){1,2})> <([0-9a-f]+)>$/gm)].map((match) => [match[1], hexText(match[2])]));
     const inner = font.dict.includes('/DescendantFonts') ? objects.get(refs(/DescendantFonts\[(.*?)\]/.exec(font.dict)[1])[0]) : null;
     const file2 = inner && ref(ref(inner.dict, 'FontDescriptor').dict, 'FontFile2');
-    return { name: /BaseFont\/([^/>\s]+)/.exec(font.dict)[1], reads, file: file2?.data || null };
+    const widths = (/\/W\[1\[(.*?)\]\]/.exec(inner?.dict || '')?.[1] || /\/Widths\[(.*?)\]/.exec(font.dict)?.[1] || '').split(' ').map(Number);
+    return { digits: inner ? 4 : 2, widths, glyphs: inner ? ref(inner.dict, 'CIDToGIDMap').data : null, name: /BaseFont\/([^/>\s]+)/.exec(font.dict)[1], reads, file: file2?.data || null };
   };
 
   const pages = refs(/\/Kids\[(.*?)\]/.exec(ref(root.dict, 'Pages').dict)[1]).map((id) => {
@@ -50,7 +51,7 @@ export const readPdf = (bytes) => {
     const images = new Map([...(/\/XObject<<(.*?)>>/s.exec(resources)?.[1] || '').matchAll(/\/([\w-]+) (\d+) 0 R/g)].map((match) => [match[1], objects.get(Number(match[2]))]));
     const runs = [];
     const drawn = [];
-    let state = { mode: 0, fill: null, font: null, size: 0, at: [1, 0, 0, 1, 0, 0] };
+    let state = { mode: 0, fill: null, font: null, size: 0, spacing: 0, alpha: 1, at: [1, 0, 0, 1, 0, 0] };
     const saved = [];
     const inside = [];
     const commands = ref(dict, 'Contents').data.toString('latin1');
@@ -62,20 +63,22 @@ export const readPdf = (bytes) => {
       else if (token === 'Q') { if (!saved.length) throw new Error('Q with nothing saved'); state = saved.pop(); }
       else if (token === 'Tr') [state.mode] = numbers;
       else if (token === 'rg') state.fill = numbers;
+      else if (token === 'Tc') [state.spacing] = numbers;
+      else if (token === 'gs') { const see = new RegExp(`/${operands[0].slice(1)}<</ca ([\\d.]+)>>`).exec(resources); if (see) state.alpha = Number(see[1]); }
       else if (token === 'Tf') { state.font = operands[0].slice(1); state.size = Number(operands[1]); }
       else if (token === 'Tm') state.at = numbers;
       else if (token === 'BDC' || token === 'BMC') inside.push({ tag: operands[0].slice(1), says: /\/ActualText <([0-9A-Fa-f]*)>/.exec(operands[1] || ''), mcid: /\/MCID (\d+)/.exec(operands[1] || '')?.[1] });
       else if (token === 'EMC') { if (!inside.length) throw new Error('EMC with nothing open'); inside.pop(); }
       else if (token === 'Tj' || token === 'TJ') {
         const face = fonts.get(state.font);
-        const codes = [...operands[0].matchAll(/<([0-9a-f]*)>/g)].map((match) => match[1]).join('').match(/.{4}/g) || [];
+        const codes = [...operands[0].matchAll(/<([0-9a-f]*)>/g)].map((match) => match[1]).join('').match(new RegExp(`.{${face?.digits || 4}}`, 'g')) || [];
         const replaced = inside.filter(({ says }) => says).map(({ says }) => says);
         runs.push({
           text: codes.map((code) => face?.reads.get(code) ?? '\uFFFD').join(''),
           says: replaced.length ? replaced[0] : null,
-          visible: state.mode === 0 && codes.every((code) => code !== '0000') && Math.min(...(state.fill || [0])) < 0.93 && state.size * Math.hypot(state.at[2], state.at[3]) >= 3,
+          visible: state.mode === 0 && codes.every((code) => !/^0+$/.test(code)) && Math.min(...(state.fill || [0])) < 0.93 && state.alpha > 0.1 && state.size * Math.hypot(state.at[2], state.at[3]) >= 3,
           mcid: inside.find(({ mcid }) => mcid !== undefined)?.mcid ?? null,
-          x: state.at[4], y: state.at[5], size: state.size, font: state.font,
+          x: state.at[4], y: state.at[5], size: state.size, font: state.font, spacing: state.spacing, alpha: state.alpha, codes, places: operands[0],
         });
       } else if (token === 'Do') {
         const object = images.get(operands[0].slice(1));
@@ -105,11 +108,15 @@ export const readPdf = (bytes) => {
   });
   const branch = (id) => {
     const { dict } = objects.get(id);
+    // A tag that names a piece no page holds is a tag that says nothing.
+    [...dict.matchAll(/\/Pg (\d+) 0 R\/MCID (\d+)/g)].forEach(([, page, piece]) => { if (!pages[pageIds.indexOf(Number(page))]?.commands.includes(`/MCID ${piece}>> BDC`)) throw new Error(`no piece ${piece} on its page`); });
     const alt = /\/Alt <([0-9A-Fa-f]*)>/.exec(dict);
     const kids = [...(/\/K\[(.*)\]/s.exec(dict)?.[1] || '').matchAll(/<<\/Type\/MCR\/Pg (\d+) 0 R\/MCID (\d+)>>|(\d+) 0 R/g)].map((match) => (match[3] ? branch(Number(match[3])) : markText.get(`${match[1]}:${match[2]}`) || ''));
-    return { tag: /\/S\/(\w+)/.exec(dict)[1], alt: alt ? utf16(alt[1]) : null, kids };
+    return { tag: /\/S\/(\w+)/.exec(dict)[1], id, scope: /\/Scope\/(\w+)/.exec(dict)?.[1] || null, alt: alt ? utf16(alt[1]) : null, kids };
   };
   const tree = ref(root.dict, 'StructTreeRoot');
+  // The way back, from a page's piece to its tag: what a reader follows when a person taps a word.
+  const wayBack = tree ? [...ref(tree.dict, 'ParentTree').dict.matchAll(/(\d+)\[([^\]]*)\]/g)].map((match) => refs(match[2])) : [];
   const property = (key) => { const match = new RegExp(`/${key} ?<([0-9A-Fa-f]*)>`).exec(info); return match ? utf16(match[1]) : null; };
   return {
     pages,
@@ -118,6 +125,7 @@ export const readPdf = (bytes) => {
     properties: [...info.matchAll(/\/(\w+) ?[<(]/g)].map((match) => match[1]).filter((key) => key !== 'FEFF'),
     language: /\/Lang ?\(([^)]*)\)/.exec(root.dict)?.[1] || null,
     tree: tree ? branch(Number(/\/K (\d+) 0 R/.exec(tree.dict)[1])) : null,
+    wayBack,
     objects,
   };
 };
