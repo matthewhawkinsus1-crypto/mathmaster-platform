@@ -106,6 +106,8 @@ Buttons that can be pressed do not change. While a teacher's red "remove" button
 | Row 167 B2, after A | `8bbdaec448a9…8703` | `4b09bb4d8360` |
 | Row 167 C, after A and B2 | `b373bc9cbab9…7951` | `198951d864cd` |
 
+**Row 167 A and B on the new main, as the lane reports (tree `87cb8acb10c4`, the one I rebuilt):** `tests/platform` 22,224 run, 22,222 passed, 0 failed, 2 skipped; `tests/tools` 2,029 of 2,029; the other 21 commands of CI's audits-and-builds and switch-ledger jobs each exit 0. The browser jobs are still owed. The lane is also cutting a third choice for laptops, VERDICT-IN-THE-LAST-TRY-LINE, an alternative to C. It is held, and I have not read it.
+
 **FILL-THE-WINDOW `b259d26e…a365` does not go on, and its verdict does not carry over.** Its base, POLISH-33 `7611b7ad…`, adds a ledger record for `TeacherWorkspace.jsx` that the new main already has. Its code and tests still go on clean. Both need cutting again; I have received neither.
 
 **Which had `tests/tools` before now?** None that anyone told me of. I had not asked, and my verdicts did not say so. I have now run them, and the plain checks of `full-platform-suite.yml`, on all 29 together (tree `c60cdac02d9a`, without the ledger records) and on plain new main:
