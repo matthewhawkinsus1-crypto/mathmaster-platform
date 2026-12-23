@@ -43,7 +43,9 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | ROW-554 `363033d4161d…`, fractions in the polynomial workshop's lists | **TAKE**, once the lane's full run is clean. Needs a Functions deploy, with or before Hosting |
 | ROW-555, second cut `bba1e1a63585…`, fractions in three more list boxes | **TAKE**, once the lane's full run is clean. Replaces `8367c20feed4…`. Needs a Functions deploy, with or before Hosting |
 | 954-MEND `81f841487896…`, the teacher-screen check on #954 | **TAKE.** The check is not weaker. #954's head `d7198e8d83ab` has exactly this tree |
-| ROW-BRIDGE-SMALL-VALUES `14aeb2f39c43…`, small answers in the exponent and logarithm tool | **TAKE WITH CHANGES**: one test owed for the tool's own screen. Needs a Functions deploy, with or before Hosting |
+| ROW-BRIDGE-SMALL-VALUES, second cut `038f3d21efdc…`, small answers in the exponent and logarithm tool | **TAKE**, once the lane's full run is clean and the owner has chosen on one-digit roundings. Replaces `14aeb2f39c43…`. Needs a Functions deploy, with or before Hosting |
+| ROW-SEQUENCE-SMALL-VALUES `1c3c5cbe3dd6…`, the same rule in the Sequence Explorer | **TAKE**, on the same two conditions, after the bridge. Functions with or before Hosting |
+| ROW-556 `b9c07f97e65c…`, every tool's number box takes a fraction | **TAKE WITH CHANGES**: one box and some tests. Functions with or before Hosting |
 | PR-959-THEN-FIX-TOOL-TEST `14c36660ad0b…`, on #959's head `81455e25d781`, tree `443052eec764` | **TAKE.** A test only. The tool-test job passes with it: 2,031 of 2,031 |
 | ANSWER-CHECK-8, third cut `a87985795e44…`, last of fifteen on main `5083a3cd6`, tree `b0a9565f9bcd` | **TAKE**, final: the lane's full run on that tree is clean (22,614 tests, 0 fail), and with it the fourteen before it. Two narrow gaps to close before anything loads it; nothing does today. Replaces `73895623595f…` |
 | ANSWER-CHECK-9 `946e4a7e7612…`, the polynomial workshop, on top of the fifteen, tree `e71adc169177` | **TAKE**, once the lane's full run on that tree is clean. Three small things before anything loads it; nothing does today |
@@ -130,6 +132,8 @@ For every patch that changes `.github/workflows`: read each changed file with a 
 Done for every patch I hold: ten changed files, all read, no job lost. The same over my 110 trees against `main`.
 
 ## Polish notes
+
+- **On main:** six tools use up a try when one box is empty and the rest are filled: composition, inverse, function investigation, transformations, own point in inequalities, function builder. The page tells the relationship model and the graphed system apart already. No lane has it.
 
 - **On main, marking:** `exponentialLogBridge` takes a decimal within 0.01 of the value, however small the value. For 5⁻³ (0.008) `0`, `0.01` and even `-0.001` are marked right. I found no question in the lesson files with an exponent below 0. The tool-sample lane has it, with my table and a suggested rule: within 0.01 or 5% of the value, whichever is smaller. Ten other tool markers name a fixed 0.01 or a tolerance; I have not tried them on small values.
 
@@ -1303,7 +1307,39 @@ On `96ae078d0775`, tree `c20a65d43b1d`; #954's head now has that tree. The real 
 | Pause offered on a test not started | screen check green, `proctorMonitorButtons.test.mjs` red |
 | Refresh does nothing | green: the monitor reloads itself every 10 seconds. Nothing tested it before either |
 
-## ROW-BRIDGE-SMALL-VALUES (`14aeb2f39c43…`): TAKE WITH CHANGES
+## ROW-556 (`b9c07f97e65c…`): TAKE WITH CHANGES
+
+I built it on #954 joined with main, not on the lane's join. I read every hunk.
+
+- **The mark.** Seven changed tools through the page's marker and the server: right fractions, mixed numbers and U+2212 minus signs right, wrong ones wrong, page and server the same. In My Math Path, Systems Workspace likewise.
+- **Decimals are as today.** 14,000 random questions with decimal answers, before and after: 104 differ, all in the count-by box, where `2.900` or `+3` for an accepted 2.9 or 3 is now right.
+- **The exact boxes let no wrong fraction in that a student would write.** I tried every fraction with a bottom number up to 400 against 30 keys. For ordinary keys a wrong one needs a bottom number over 100. For very small keys it can be less: 1/80 passes for 0.012.
+- **Odd input** (lists, objects, 400 digits, 10,000 characters): never right, never slow, no crash.
+- The lane's browser check: exit 0, 171 lines ok, laptop and phone. 2,905 of 2,905 tests, lint 0, build 0.
+
+Owed:
+
+1. `inverseCompositionLab` counts `2/` in an answer box as a finished answer. The other changed tools count it as not answered.
+2. A test that a near decimal is wrong in an exact box: `0.6665` for a key of 0.667. With that line taken out of `matchesExactNumber`, nothing goes red.
+3. Tests for two places the server marks: the axis scale inside a step question (`matchesAxisScale`) and the chosen-x rule in `gradePointPlacements`. Put back to `Number()`, nothing goes red.
+
+Asked for: a case each for the misconception reader's input, the axis step's "ready" rule, placing a graph point after a typed fraction, and the function builder's box after Undo. All four faults stay green in the tests I ran. The browser check is in no workflow.
+
+**A half-typed number does use a try** in six tools, contrary to the note: composition, inverse, function investigation, transformations (match and anchor), own point, function builder. An empty box does the same there today, so the patch does not cause it.
+
+The edited old expectations: `1/2` for 0.5 and `-1/2` for -0.5 were the fault itself. A space alone no longer counts as 0: stricter. A blank value where the key is 0 no longer listed as correct: stricter.
+
+Not run by me: the full suite, the ledger.
+
+## ROW-BRIDGE-SMALL-VALUES, second cut (`038f3d21efdc…`), and ROW-SEQUENCE-SMALL-VALUES (`1c3c5cbe3dd6…`): TAKE
+
+- The bridge's second cut differs from the first in one test file. All five things I had taken out unnoticed now go red.
+- Sequence Explorer: 20,000 random questions in four views, before and after: 0 newly right, 3,133 newly wrong, page and server the same. No term or sum within 5% of its value was lost.
+- Ten faults of mine across the two, all red. Its worked solutions print terms in full, so a copied one stays right.
+- 2,058 of 2,058 tool tests, lint 0, build 0. Plotted points should stay as they are: that allowance is for the hand, not the value.
+- Not run by me: the full suite, the ledger.
+
+## ROW-BRIDGE-SMALL-VALUES (`14aeb2f39c43…`): first cut, replaced
 
 I built it on #954 joined with main, not on the lane's join.
 
