@@ -175,6 +175,18 @@ From `claude/lane-polish-fixes` (`fcf79b5ce`), each alone on main `2e9ff54b9`. *
 - Six faults of mine, five red. **Asked, not owed:** a test that Find still looks for a word with a mark inside it, such as "warm-up". With such words dropped, every test stays green. The code is right.
 - Not run by me: a full suite; Administration's Accounts & sign-in, which shares the code of `NO-SEARCH-NO-MATCH`. The lane did not open it either.
 
+### New courses: their browser checks in CI (CI and tests only)
+
+`NEW-COURSES-BROWSER-CHECKS` (`064eaaf7f5fd`), on `BLANK-SUBMIT-NEW-COURSES` and then `GEOMETRY-C2`: **TAKE.** This is the CI workflow I asked for. No file under `src/` or `functions/` changes, so no build can differ.
+
+- Both trees match: `1e8f26185474`, then `350b374a9b8e`. Ledger 0 against main, lint 0, 116 of 116 of the CI tests.
+- All five checks pass here, in about 8 minutes in all, one after another. Its 14 runner minutes is a fair estimate. **The workflow itself has not run on GitHub,** for the lane or for me.
+- `diagramLooks.mjs` now sees faint lines: with mine at 35% it stops at once and says "a line is 2.14 to 1".
+- Seven faults of mine, six red. The green one lets a step fail quietly (`continue-on-error`). No test forbids that in any workflow here, so it is raised, not owed.
+- **The lane asked me to judge what does not start it on a pull request.** I agree with leaving out `QuestionEngine.jsx` and `vite.config.js` while the courses are off: no student or teacher can meet the fault, and the push to main runs everything. By my count of main's last 300 changes it would have run on 17, and on 42 with those two.
+- **Asked, not owed: the note names two files, and there are more.** The exact answers are typed on `MultiAnswerGrader.jsx`, `PathSessionPlayer.jsx`, `PathResponseFields.jsx` and `secureAnswerEntry.js`, and none of them starts it either. With those four it would have run on 28 of 300. Say so in `docs/ci.md`, and add them before the switch is turned on.
+- The lane's full suite: 22,282 tests, 22,280 pass, 0 fail, 2 skipped. Not run by me: a full suite.
+
 ### New courses: a blank Submit (`NEW_COURSES`, `SHAPES_TOOL`, off)
 
 `BLANK-SUBMIT-NEW-COURSES` (`adaa36ace8ab`): **TAKE,** after `BLANK-SUBMIT-SPENDS-NO-TRY`. The one line it takes out under `functions/` is a comment.
@@ -362,7 +374,7 @@ From `claude/lane-build-grab-the-graph` at `1af62c3ce`, on main `06dfdc163`.
 | CONTENT-FIXES-3-TO-5-EXAM, second cut (`d12a05502937`, tree on the content stack `c1050888569b`) | TAKE, with the owner's yes, **only together with** CONTENT-FIXES-2-EXAM (`55da3012f078`), and and the lane's full run is clean: 22,460 tests, 22,458 pass, 0 fail, 2 skipped, both exam patches on it | Nothing. Keys are audit ten's. |
 | CONTENT-FIXES-2-EXAM (`55da3012f078`) | TAKE, **only together with** the patch above | Nothing: its question with two right answers is put right there. |
 | CONTENT-FIXES-5-TAGS, third cut (`9f0936baad55`, tree `4cf852f9c4dd`) | TAKE for wording and tags | Nothing. One test file is all that is new. |
-| A11Y-GROUP-1-FIX-NEW-VIEW-SCREENS (`c2e94947adae`, on the third join, tree `d83ed845e38f`) | TAKE, with the owner's yes, once a full suite on it is clean | Nothing. |
+| A11Y-GROUP-1-FIX-NEW-VIEW-SCREENS (`c2e94947adae`, on the third join, tree `d83ed845e38f`) | TAKE, with the owner's yes. The lane's full suite on it: 22,148 pass, 0 fail, 2 skipped | Nothing. |
 
 - **Batch three is final.** My full run on the seven polish patches together (tree `7bdb2962a6ee`): 22,131 tests, 22,129 pass, 0 fail, 2 skipped. PLANES-FIT, VIEW-STUDENT-WORK, ASSIGNMENT-ROWS and TEACHER-NOT-ADDED-YET wait for nothing more from me.
 - **The projector.** I measured 7,406 different equations from the server's own maker: none is wider than its room (209 of 2,357 were before). The lane's check passes at all five sizes, 299 of 299, and I looked at the long one at 1024: "- 42" shows whole. Its check now measures the drawn signs: with a shorter count planted it goes red. Rounds of other games get no empty space. Ledger 0 alone and with the other six, lint 0.
