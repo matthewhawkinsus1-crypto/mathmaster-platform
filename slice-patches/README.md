@@ -87,13 +87,32 @@ Not covered: the graph questions' own boxes, and "(x, y)" in Ordered Pair and Sy
 
 The check audit three asked for. It draws the Modeling Lab as a teacher's preview and as a student sees it, in the browser: the teacher's says "No TEKS alignment", the student's does not. With the teacher's line taken out of the product, it fails. It mounts the lab itself, not the whole review window a teacher opens. No product file changes. The full suite was not run on it. The five platform test files that read the browser drivers were: 66 pass. Lint is clean and the switch ledger exits 0.
 
+### `COMPLEX-PLANE-POWERS-NOTATION`
+
+**A follow-on, to land after `COMBINED-SEVEN`. Waits for the owner's yes, with `COMPLEX-PLANE-NOTATION`.** The Powers panel of Complex Plane says "Compute z²"; before, "Compute z^2". The point for the answer, which only a teacher sees, in the Math Tools Lab, is labelled the same way. Marking and saved answers do not change.
+
+| | |
+| --- | --- |
+| Base | `COMBINED-SEVEN`'s tree, `414a60f53a6cb2812a3267ee3fe9d191de834852` |
+| sha256 | `b3d016ffc4988b2c1aebc71e64e7a154cb5c7c322527f1ded857489eed55465f` |
+| Tree | `9965d21271374863066c195ec3684ab9c83c32db` |
+| Full platform suite, on its own tree | 22,109 run: 22,107 pass, 0 fail, 2 skipped, exit 0. A few small test files and one browser run ran beside it |
+| Browser case `complexWords` | 24 pass; without the change 6 fail |
+| First load, by content | 0 bytes; no file's content changed |
+| Server functions, rules, stored values | None change |
+| Switch ledger, against `COMBINED-SEVEN`; lint | Exit 0; clean |
+
+**For whoever merges it: the switch ledger.** After `COMBINED-SEVEN` is on main the check passes. If the two go in one pull request it fails against main, with 6 records gone and 3 without a box, because this patch rewrites lines that `COMBINED-SEVEN` adds. Then write the records again with `--write-pending --prune` and box them.
+
+![Before, Compute z^2; after, Compute z²](pictures/complex-plane-powers-notation.jpg)
+
 ## Raised by the audit, not fixed in these patches
 
 | Patch | What |
 | --- | --- |
 | `FUNCTION-OPERATIONS-BOXES` | On an 820 px tablet the four cards stack in one column; today they sit two by two there. I had said only the laptop changes, which was wrong. The page gets longer, and the sample words are whole |
 | `FUNCTION-OPERATIONS-BOXES` | The words in the box change, from "Enter an expression in x" to "In terms of x". Part of the owner's question |
-| `COMPLEX-PLANE-NOTATION` | The Powers panel still writes z^2 |
+| `COMPLEX-PLANE-NOTATION` | The Powers panel still writes z^2. `COMPLEX-PLANE-POWERS-NOTATION` changes it |
 | `MODELING-LAB-NO-TEKS-LINE` | No check that a teacher's preview still shows the line on the screen. `MODELING-LAB-TEACHER-LINE-CHECK` adds one |
 
 ## For the auditor

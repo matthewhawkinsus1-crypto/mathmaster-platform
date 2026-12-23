@@ -41,6 +41,7 @@ All nine change what students see today, so each needs the owner's yes. First-lo
 | 2026-12-22, 23:08 UTC | Seven patches and COMBINED-SEVEN, on main `870b3d781` | `slice-patches/README.md` | **Audit three: TAKE, all seven.** Land COMBINED-SEVEN, once the owner says yes. Full suite on the final tree: 22,107 pass, 0 fail, 2 skipped |
 | 2026-12-22 | Row 13, `ANSWER-BOX-EMPTY-UNDER-EXAMPLE` | `slice-patches/README.md` | For audit. **Audit three: TAKE**, once the owner says yes. Being cut again so a screen reader still hears the example |
 | 2026-12-23 | `MODELING-LAB-TEACHER-LINE-CHECK`, a test only, on COMBINED-SEVEN | `slice-patches/README.md` | **Audit three: TAKE** |
+| 2026-12-23 | `COMPLEX-PLANE-POWERS-NOTATION`, on COMBINED-SEVEN, to land after it | `slice-patches/README.md` | For audit. Full suite: 22,107 pass, 0 fail, 2 skipped. Waits for the owner's yes |
 
 ## The parts walked second
 
