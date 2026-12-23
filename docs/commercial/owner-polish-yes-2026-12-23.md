@@ -1,6 +1,6 @@
 # Small polish fixes waiting for your yes
 
-23 December 2026, 12:39 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 30, 130 rows.** Groups 17 to 30 are new; 29 and 30 were added at 12:39. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
+23 December 2026, 13:41 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 31, 136 rows.** Groups 17 to 31 are new; 31 was added at 13:41. **Two rows are on hold, 159 and 346: a yes to their groups does not cover them yet.** Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
 
 **To answer:** "Yes to polish group 1", or "Yes to polish group 1, but not row 38". Words in quotes are new words on the screen. Where no words are quoted, only the look changes.
 
@@ -36,6 +36,7 @@
 | 28 | New: Weekly Path and one student's My Math Path, on the teacher's side | 3 | not looked up |
 | 29 | New: question tools and the STAAR view | 9 | nothing |
 | 30 | New: My Math Path on a phone, failure notices, a screen reader | 4 | nothing for rows 416 and 479; the other two not looked up |
+| 31 | New: Edit Questions, Pacing, Failure notices, case review, Administration | 6 | nothing |
 
 For size: a teacher's first page is about 800,000 bytes, a student's about 690,000. The student's page has only about 1,000 bytes left before our own size check fails, so the four sign-in fixes use a sixth of that.
 
@@ -175,7 +176,7 @@ Merging these changes nothing a class sees. **Your yes also covers bringing the 
 
 | Row | Today | After | Check |
 |---|---|---|---|
-| 159 | Administration opens on repair buttons; "Create a class" is far below. | Classes come first, then the repairs, then crash reports. A crash that needs a look today is said at the top. New words: "Crash counts could not be read:" and the reason. | `83274c2c246b`, audit three |
+| 159 | Administration opens on repair buttons; "Create a class" is far below. | Classes come first, then the repairs, then crash reports. A crash that needs a look today is said at the top. New words: "Crash counts could not be read:" and the reason. | **On hold:** the cut audit three took, `83274c2c246b`, failed a check with large text. The new cut, `55db92441fe7`, needs a second look |
 | 162 | Math Tools Lab opens straight into a full-screen tool, with program code behind it. | It opens on the list: "Choose a tool from the list to try it." The code is folded under "Technical details". Goes in after a teacher view patch (P18). | `b3b610b65dee`, audit three |
 | 203 | "Assignment AI health" speaks of credentials and entitlements, and answers a failure with a command to type. | "AI for building lessons", "Check the AI now", then "The AI is working." or "The AI is not working right now." On a failure: "Teachers can still build lessons by hand." The command is folded under "Technical details". | `3cf5c144dbdb`, audit three |
 
@@ -365,7 +366,7 @@ Audit two wrote "take" for all four fixes, and the goal setting lane's whole tes
 
 ## Group 29 (new): question tools and the STAAR view
 
-Audit two wrote "take" for all nine, and the lane's whole test suite ran clean on them together. The lane offers them as one file with ten other question-screen fixes: COMBINED-NINETEEN, `3a0e226db4b7`.
+Audit two wrote "take" for all nine, and the lane's whole test suite ran clean on them together. The lane had offered them as one file with ten other fixes, COMBINED-NINETEEN. That file is on hold because of row 346. The other eight rows here are not affected.
 
 | Row | Today | After | Check |
 |---|---|---|---|
@@ -376,7 +377,7 @@ Audit two wrote "take" for all nine, and the lane's whole test suite ran clean o
 | 285 | In the STAAR view on a laptop, the task card is pinned 45 pixels too low. | It sits right under the question's header. | `5e50ea38d115` |
 | 295 | In a mapping diagram, the top circles spill over the rim of the oval. | They sit inside it. | `f138404e8bfb` |
 | 326 | The calculator says "Tap a gray point" when the points are yellow. | "Tap a point". | `2040cb1e2ba9` |
-| 346 | On 14 kinds of question, Work View shows Submit twice. | One Submit, in the side list. It always says what it costs. | `1437731fcc47` |
+| 346 | On 14 kinds of question, Work View shows Submit twice. | One Submit, in the side list. It always says what it costs. | `1437731fcc47`. **On hold since 13:05:** the tool's Submit lies past the edge of the window on four tools, and one of our own checks fails |
 | 356 | A tool that is loading says "Opening Work View…", though no Work View is opening. | "Loading the tool…" | `c0638cee0daf` |
 
 ## Group 30 (new): My Math Path on a phone, failure notices, a screen reader
@@ -390,10 +391,23 @@ The student polish audit wrote "take" for rows 416 and 479, and audit three for 
 | 468 | Failure notices, for a class TEAMS was not read for: "No student is below 70 in TEAMS." | That line, "No students found in TEAMS." and "0 students" are left out. No new words. | `092fae713174` |
 | 487 (part) | On Grade Export, a screen reader hears "Open grades" for each of 17 lessons. | "Open grades: Slope Foundations for Period 1". Nothing looks different. | `5b5abcc081f2` |
 
+## Group 31 (new): Edit Questions, Pacing, Failure notices, case review, Administration
+
+Audit nine wrote "take" for all six, and the lane's whole test suite ran clean on them together. No new words. Audit eight took the file that lands them, `3443b89619e9`.
+
+| Row | Today | After | Check |
+|---|---|---|---|
+| 400 | In Edit Questions, an arrow moves a question past the next section's questions. Save puts it back and says nothing. | The arrows are off at a section's edges. | `3213d91e5aa6` |
+| N67 | Curriculum Pacing, "Show preview", says "Confidence: low" and "(score 0.42)". | Those words are gone. | `17c1855303f4` |
+| 202 (part) | Families, Failure notices, shows its title twice in the new teacher view. | Once. The red box and "Tick all / Untick all" stay. | `40e2513b2fd5` |
+| 249 | In a case review on a laptop, the last column of Grades is cut: "Exporte". | It is whole. In a window narrower than 1280 it can still scroll sideways. | `050f2a63625b` |
+| 453 (part) | When two accounts are combined, the plan says the district ID "changes from 1234567 to 1234567". | "District ID: 1234567." The rest of row 453 is not fixed. | `690b15a16819` |
+| 431 | In Teacher review, the answer to "Stage Pasted Repair" appears about 450 pixels below the button. | It appears just under the button. | `cce791e14a73` |
+
 ## Left out
 
 - **Row 341** (Submit ends a student's test without asking): you said yes with Q280. It is in pull request #944.
-- **Next, when their checks are clean:** rows 202, 249, 400, 431, 453 and N67.
+- **Next, when their checks are clean:** rows 439, 477, 498 and 499.
 
 ## Notes
 
