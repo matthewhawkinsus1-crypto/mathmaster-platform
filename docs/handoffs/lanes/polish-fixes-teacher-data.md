@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-23, 06:05 UTC: audit three on the "still checking" re-cut
+
+- **Verdict, brought by the lanes lead, 05:48 UTC:** "audit three on the STILL-CHECKING re-cut 0a86780e: TAKE WITH ONE CHANGE (top of its page on claude/lane-audit-three). Its change is in; the condition you added is the fault. The server also refuses a Test, every time, when its first student work was done in another teacher's class, whatever classes it has now (the server's own test holds it; the audit ran it on the emulator, 14 of 14). So with your condition that teacher is told to reload for good. One sentence fits both cases and replaces the earlier one for the owner: "Retests are not shown here for a Test that another teacher's class has, or has already worked on." Treat any refused Test that has one of this teacher's classes that way; exact lines on the audit's page (40 tests pass with them). Re-cut, add that case to your tests and your browser check, run the suite on the final cut, difference to audit three, hash to me. Tell the row 167 lane the base moves again."
+- **Re-cut with the audit's lines, nothing added:** sha256 `4a9b612bf4de47c638c46950376b89c01a64e36500d53c449c609515415b0d40`, tree `3f8c72d73c076df33ae738279c27309f619cb0c5`.
+- **For the owner, in place of the shared-Test sentence asked at 05:50:** may the Action Center say "Retests are not shown here for a Test that another teacher’s class has, or has already worked on."? **Recommended: yes.**
+- **Running:** the full suite of the final cuts, tree `cf14585af174ebea48820a738f79385803ae1972` on `e9327740c`. Two earlier starts were stopped and do not count. This takes the place of the run named at 05:58.
+
 ## 2026-12-23, 05:58 UTC: audit three on patch P
 
 - **Verdict, brought by the lanes lead, 05:34 UTC:** "audit three on GRADE-EXPORT-SELECT-WORDS b81d6449 (its page at ebc8272b8): TAKE WITH ONE CHANGE, then the owner's yes. "Already exported" can be said of a lesson that never went out: a lesson "Not due yet" can still be selected if one student's grade is already final, and the patch then says "already exported". Say it only when every lesson in the list was exported: one condition and one test line, both on the audit's page (its test fails on your patch and passes with the change). Re-cut, difference to audit three, new hash and the suite count to me."

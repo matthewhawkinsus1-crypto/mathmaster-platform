@@ -188,26 +188,26 @@ The plain test school, today's teacher view, 1366 by 768, through Grades, Algebr
 
 ## Batch five: ready for audit
 
-**The re-cut's full suite is running** on main `e9327740c` with `ACTION-CENTER-TABLE`, patch O, `STUDENT-ASSIGNMENTS-OPENS` and patch P (tree `87810c0a97da29ce532c81ddfe0ef33ea7022013`). **On the first cut: full platform suite of both, with `ACTION-CENTER-TABLE` and `ACTION-CENTER-EMPTY-WORDS`, on main `e9327740c`** (tree `d791e86e4c850aad6e4f2825072bd699ec2cebdd`), 23 December, 04:30 to 05:00 UTC: 22,192 run, 22,190 pass, 0 fail, 2 skipped, in 24 parts, counts added up. Lint exit 0. Server functions: none. Each waits for the owner's yes.
+**The re-cut's full suite is running** on main `e9327740c` with `ACTION-CENTER-TABLE`, patch O, `STUDENT-ASSIGNMENTS-OPENS` and patch P (tree `cf14585af174ebea48820a738f79385803ae1972`). **On the first cut: full platform suite of both, with `ACTION-CENTER-TABLE` and `ACTION-CENTER-EMPTY-WORDS`, on main `e9327740c`** (tree `d791e86e4c850aad6e4f2825072bd699ec2cebdd`), 23 December, 04:30 to 05:00 UTC: 22,192 run, 22,190 pass, 0 fail, 2 skipped, in 24 parts, counts added up. Lint exit 0. Server functions: none. Each waits for the owner's yes.
 
 | Patch | Base | sha256 | Tree |
 | --- | --- | --- | --- |
-| `ACTION-CENTER-STILL-CHECKING` | main `44403d0d1`, then `ACTION-CENTER-TABLE`, then `ACTION-CENTER-EMPTY-WORDS` | `0a86780e50a9fa7d740a5fdb183560cdd08beb1207f7813e8f8133c9cd196b23` | `5d977e0ed2705cdc68278ee81dde11f7102914b4` |
+| `ACTION-CENTER-STILL-CHECKING` | main `44403d0d1`, then `ACTION-CENTER-TABLE`, then `ACTION-CENTER-EMPTY-WORDS` | `4a9b612bf4de47c638c46950376b89c01a64e36500d53c449c609515415b0d40` | `3f8c72d73c076df33ae738279c27309f619cb0c5` |
 | `STUDENT-ASSIGNMENTS-OPENS` | main `e9327740c` | `7812a5ab86c8b95ed4607dc3acddcd82995f028777ef2a0e6170058a32336873` | `22bf00e8a8a466a7f5a1afb58e3bfae8687505f8` |
 
 All four also apply in that order on main `e9327740c`, ledger exit 0 each.
 
 ### ACTION-CENTER-STILL-CHECKING
 
-**Re-cut after audit three; the first cut (`15a53a80`) is withdrawn.** The audit found that a Test two teachers' classes share is refused to both, every time, so "Reload the page to try again" stayed for good. That case has the audit's own sentence now, said only when nothing has failed and nothing is still out. One thing added to the audit's change: it is said only when another class really is in the Test. A refusal of a Test that is all this teacher's is still called a failure.
+**Re-cut twice after audit three; `15a53a80` and `0a86780e` are withdrawn.** The server refuses a Test every time while another teacher's class has it, and also when another teacher's class has already worked on it, whatever classes it has now. "Reload the page to try again" would then stay for good and never help. So any refused Test with one of this teacher's classes has a sentence of its own, said only when nothing has failed and nothing is still out. The second cut treated a Test with only this teacher's classes as a failure. That was this lane's own addition, and it was wrong. The sentence and the rule are now the audit's.
 
-**Difference from the first cut:** `actionCenterReads.js` (the shared case), one more sentence in `TeacherActionCenter.jsx`, the tests, the note and the ledger records. Nothing else.
+**Difference from `0a86780e`:** the rule for a refused Test in `actionCenterReads.js`, the sentence in `TeacherActionCenter.jsx`, the tests, the note and the ledger records.
 
 | When | One line above the filters, with rows or without |
 | --- | --- |
 | Family follow-ups, support events, discipline rows or retests still loading | Still checking for more actions… |
 | Any of them could not be read | Some actions could not be loaded. Reload the page to try again. |
-| All have arrived, but a Test is given to this teacher's class and to another teacher's | Retests are not shown here for a Test that is also given to another teacher’s class. |
+| All have arrived, but the server refuses a Test that has this teacher's class | Retests are not shown here for a Test that another teacher’s class has, or has already worked on. |
 | All four have arrived | No line |
 
 **A second change, needed for the line to be true: lost retest rows.** The page asks the server about every Test in the school's shared list. The server refuses one that is another teacher's, or that has no class yet, and on main one refusal drops every retest row. On screen, with a second teacher's Test in the made-up school: 0 retest rows without the patch, 1 with it. **So a teacher's own retest rows can appear that did not show before.** What the server allows is unchanged. A refused Test counts as missing only for a teacher with a class in it.
@@ -219,14 +219,14 @@ All four also apply in that order on main `e9327740c`, ledger exit 0 each.
 | Its own test | 26 pass: each source late, each failed, each failing while the page is open, all arrived, a shared Test, and with one failed the page says nothing else but "No open actions to show right now." 25 planted faults, all red |
 | Test files that read the changed code | 1,291 run, 1,291 pass |
 | First load, by content | Student home 1 compressed byte less, teacher Home 1,775 less, sign-in 0. The Test records service no longer loads with Home. The first draft added 61 for a student: the signals are now fetched on demand, and a test holds that |
-| On screen, 1366 by 768 | The line shows as the page opens and goes within a tenth of a second in the test school; with the discipline read made to fail, the second sentence stays, also at 390 by 844. No sideways scrolling. With a shared Test (shared rig, proved): the new sentence at 1366 by 768 and 390 by 844, and the teacher's own retest row still there |
+| On screen, 1366 by 768 | The line shows as the page opens and goes within a tenth of a second in the test school; with the discipline read made to fail, the second sentence stays, also at 390 by 844. No sideways scrolling. With a refused Test (shared rig, proved), once with another teacher's class in it and once with only this teacher's: the same sentence at 1366 by 768 and 390 by 844, and the teacher's own retest row still there |
 | `actionCenterReopenJourneys.mjs` | Passes at both sizes |
 
 **Limits:** when the lesson list changes while the page is open, retests are asked for again and the first line can show for a moment. If the code for the signals cannot load, the first line stays.
 
 ![A source failed; all four arrived](pictures/action-center-still-checking.jpg)
 
-![A Test shared with another teacher](pictures/action-center-shared-test.jpg)
+![A Test the server refuses](pictures/action-center-shared-test.jpg)
 
 ![Without the patch the retest row is missing; with it, it is there](pictures/action-center-retest-rows.jpg)
 
