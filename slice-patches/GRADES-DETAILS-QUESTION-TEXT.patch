@@ -1,6 +1,6 @@
-From b536b9dc27c8785be86b4bbb46844f017251e321 Mon Sep 17 00:00:00 2001
+From 658c29865c95febc41bb34683e070c3d8c531c5f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 01:18:42 +0000
+Date: Wed, 23 Dec 2026 01:20:16 +0000
 Subject: [PATCH 1/2] Grades shows each question's text on a student's page
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
@@ -8,9 +8,9 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
  .../notes/grades-details-question-text.md     | 15 ++++
  src/app/teacher/gradebookTabView.jsx          |  3 +-
  src/components/teacher/GradesQuestionText.jsx | 13 ++++
- src/platform/teacher/sharedQuestionText.js    | 16 +++++
+ src/platform/teacher/sharedQuestionText.js    | 15 ++++
  .../gradesDetailsQuestionText.test.mjs        | 69 +++++++++++++++++++
- 5 files changed, 115 insertions(+), 1 deletion(-)
+ 5 files changed, 114 insertions(+), 1 deletion(-)
  create mode 100644 docs/plans/switch-ledger/notes/grades-details-question-text.md
  create mode 100644 src/components/teacher/GradesQuestionText.jsx
  create mode 100644 src/platform/teacher/sharedQuestionText.js
@@ -18,7 +18,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 
 diff --git a/docs/plans/switch-ledger/notes/grades-details-question-text.md b/docs/plans/switch-ledger/notes/grades-details-question-text.md
 new file mode 100644
-index 000000000..0ac9351ee
+index 000000000..4d1148fdf
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/grades-details-question-text.md
 @@ -0,0 +1,15 @@
@@ -30,7 +30,7 @@ index 000000000..0ac9351ee
 +
 +**What was wrong:** each card said "Question 1 · freeResponse" and nothing of what was asked.
 +
-+**What changes:** the question is under its number. Where students were dealt different versions there is no text, because the stored text is not what that student read; Inspect Response still shows the student's own.
++**What changes:** the question is under its number. Where students were dealt different versions there is no text, because the stored text is not what that student read.
 +
 +**What does not:** every word already there, every grade, and each button.
 +
@@ -79,18 +79,17 @@ index 000000000..fe096476f
 +}
 diff --git a/src/platform/teacher/sharedQuestionText.js b/src/platform/teacher/sharedQuestionText.js
 new file mode 100644
-index 000000000..7e49a39ca
+index 000000000..b5353808a
 --- /dev/null
 +++ b/src/platform/teacher/sharedQuestionText.js
-@@ -0,0 +1,16 @@
+@@ -0,0 +1,15 @@
 +/*
 + * A QUESTION'S TEXT, WHERE EVERY STUDENT WAS SHOWN THE SAME ONE.
 + *
 + * The teacher's copy of a question can be a pattern: a Question Family deals
 + * each student a version, a question can carry variants for the next try, and
 + * a prompt can hold blanks ("{{a}}x + {{b}}") the version fills. For those the
-+ * stored text is not what this student read, so there is none to show here;
-+ * Inspect Response shows the student's own.
++ * stored text is not what this student read, so there is none to show here.
 + */
 +import { isFamilyBackedQuestion } from '../../../functions/shared/questionFamilySlot.mjs';
 +
@@ -178,9 +177,9 @@ index 000000000..a0699f5e9
 2.43.0
 
 
-From 9d0b6e1bf801e6a2d51fbb45b568eb3846706ee6 Mon Sep 17 00:00:00 2001
+From 090e1273fecba804562b15325e1713e9f03e434d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 01:18:42 +0000
+Date: Wed, 23 Dec 2026 01:20:17 +0000
 Subject: [PATCH 2/2] Ledger: Grades shows each question's text on a student's
  page
 
@@ -215,12 +214,12 @@ index 000000000..dd03b07d5
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/sharedQuestionText.js.json b/docs/plans/switch-ledger/src/platform/teacher/sharedQuestionText.js.json
 new file mode 100644
-index 000000000..5006b6348
+index 000000000..77b63657f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/teacher/sharedQuestionText.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"93607686d0edf1f1","at":"+1,16 (added)","box":"a","what":"Grades shows each question's text on a student's page, for the owner's yes (notes/grades-details-question-text.md)"}
++{"key":"e7be16b9b3963786","at":"+1,15 (added)","box":"a","what":"Grades shows each question's text on a student's page, for the owner's yes (notes/grades-details-question-text.md)"}
 +]
 -- 
 2.43.0

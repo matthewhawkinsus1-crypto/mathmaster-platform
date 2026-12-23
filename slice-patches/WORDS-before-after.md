@@ -139,7 +139,7 @@ No grade changes. A question answered wrong still says "0% credit". N was cut la
 | K | `GRADE-EXPORT-REASON-WORDS` | `a0e649c3ebc6f47ac6a9686e2d94c39975603380c2395dee97057634d62eaca7` | `f1349b002cdb5164c1e9840751d501d6550bc344` | none |
 | L | `PROCTOR-MONITOR-WORDS` | `a700ccf2740f8fe27c3d586894a7c4132e350adb71602fcefd671c5fa0bfe5d9` | `41f8e7b170df96d53d30ea45163b084bf7e13df8` | `SECURE-EXAMS-BUTTONS` (product lines) |
 | M | `PARENT-CONTACTS-WORDS` | `3ae5370f92a24cd663280d2799fa21208f0029092e3cacb0b2f432c9eecea6bf` | `d9c07b93356a2296373d85014013cfd0fa9741b1` | none of the seven; `PARENT-CONTACTS-FORM` of batch three (product lines) |
-| N | `GRADES-DETAILS-WORDS` | `d437d9fa24b126c334010933e55350f27ced410c8375e15eb7f4084951e5e36b` | `aa030eb3018d1a89cbb6d28ebea6557fe7f59670` | none of the seven; `GRADES-DETAILS-QUESTION-TEXT` (product lines) |
+| N | `GRADES-DETAILS-WORDS` | `d437d9fa24b126c334010933e55350f27ced410c8375e15eb7f4084951e5e36b` | `aa030eb3018d1a89cbb6d28ebea6557fe7f59670` | none of the seven; `GRADES-DETAILS-QUESTION-TEXT` (product lines); B (one ledger record) |
 
 Where a patch meets product lines, the second of the two to land is re-cut by this lane.
 

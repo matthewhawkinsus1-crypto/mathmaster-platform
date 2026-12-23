@@ -159,7 +159,7 @@ Also opened with `TEKS-SCREEN-BUTTONS`: all classes at 1366, dark at 1366, and a
 
 | Patch | What it does | Row | sha256 | Tree |
 | --- | --- | --- | --- | --- |
-| `GRADES-DETAILS-QUESTION-TEXT` | On a student's page in Grades, each question's text is under its number. Where students were dealt different versions there is none, because the stored text is not what that student read. | 42 (behaviour) | `7412e65195985700de8090451b0ba1836758ff61edb01d040762ee7dd9efb237` | `da166f4c638286dc6cfb130d2d0928cf9d0b7da4` |
+| `GRADES-DETAILS-QUESTION-TEXT` | On a student's page in Grades, each question's text is under its number. Where students were dealt different versions there is none, because the stored text is not what that student read. | 42 (behaviour) | `6f042d6d9905cbfb4df3e39f383732c1d227978a0b2d88ba874670799dc35d7a` | `8a896cf5c68c58f60477c34537037fb376549ead` |
 | `TEKS-PATHWAY-TEST` | A test only, on top of `TEKS-OPENS-ON-CLASS-COURSE` (or `TEKS-ROW-4-BOTH`): TEKS Pathway opens tracing the standard its box shows. Red on main, where the box says A.1A over cards that trace A2.4F; green with the course patch, which cures it. | coordinator's first hour, rank 9 | `f729392aeb54114dace59def3d14f6469596be69f3910c98d9030345a5554161` | `fdd97acdae18ec0264fc4229fd67a120c635985a`, after `TEKS-OPENS-ON-CLASS-COURSE` |
 
 Line 246 of `gradebookTabView.jsx` is also changed by A11Y-D-GRADEBOOK and Recovery cut 2. Whichever lands second is re-cut by its own lane.
