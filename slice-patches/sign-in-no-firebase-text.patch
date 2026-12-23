@@ -1,34 +1,38 @@
 diff --git a/docs/plans/switch-ledger/notes/sign-in-no-firebase-text.md b/docs/plans/switch-ledger/notes/sign-in-no-firebase-text.md
 new file mode 100644
-index 000000000..649796ed6
+index 000000000..06590738a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/sign-in-no-firebase-text.md
-@@ -0,0 +1,13 @@
-+# Sign-in never shows the library's own error text (review of a new teacher's first hour, P36)
+@@ -0,0 +1,15 @@
++# Sign-in shows only sentences written for people (review of a new teacher's first hour, P36)
 +
 +**All hunks box a. WAITS FOR THE OWNER'S YES: the words and the bytes.** No switch: it acts at once.
 +
-+**Before.** "I'm a teacher", an email, no password, "Sign in": "Firebase: Error (auth/missing-password)."
++**Before.** "I'm a teacher", an email, no password, "Sign in": "Firebase: Error (auth/missing-password)." Behind a school web filter that answers with its own page: "Response is not valid JSON object."
 +
-+**After.** "Enter your password." Any other failure that has no sentence of its own says "Something went wrong. Try again.", which the app already says elsewhere, and never a text that starts "Firebase:".
++**After.** "Enter your password." The web filter: "Can't reach MathMaster right now. Check the Wi-Fi and try again.", a sentence the app already has. Anything else with no sentence of its own: "Something went wrong. Try again.", and its code goes to the browser console, for support to ask for.
 +
-+**What does not change.** Every sentence already in the list, and every sentence the server writes ("3 attempts left before a short lockout").
++**What does not change.** Every sentence in the list, and every sentence the server writes, its "internal" ones too ("Nothing was changed; try again.").
 +
-+**First load, by content.** 25 compressed bytes (74 raw) more on sign-in, the student's Home and the teacher's Home: the three share this file.
++**One loss.** If password rules are enforced at sign-in in the Firebase console, the library's own text named the missing rule, and it is no longer shown. The repository does not show that setting.
 +
-+**Test.** `tests/platform/signInErrorText.test.mjs` walks every code the installed Firebase Auth lists, and one it does not know. Red without the change; three mutations turn it or `studentErrorText.test.mjs` red.
++**First load, by content.** 44 compressed bytes (99 raw) more on sign-in, the student's Home and the teacher's Home, which share this file. The console line is 16 of them, the web-filter rule 20.
++
++**Test.** `tests/platform/signInErrorText.test.mjs` walks every code the installed Firebase Auth lists, and unknown ones; it also holds that a wrong password and an unknown email say the same words. Red without the change; six mutations red.
 diff --git a/docs/plans/switch-ledger/src/auth/authErrorText.js.json b/docs/plans/switch-ledger/src/auth/authErrorText.js.json
 new file mode 100644
-index 000000000..f101b77c4
+index 000000000..f09c1a01c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/auth/authErrorText.js.json
-@@ -0,0 +1,4 @@
+@@ -0,0 +1,6 @@
 +[
-+{"key":"93a72f169705e4fd","at":"+37,3","box":"a","what":"NEEDS THE OWNER'S YES to the words and the bytes, not yet given: sign-in never shows a text that starts \"Firebase:\". With no password typed it says \"Enter your password.\"; a code with no sentence of its own says \"Something went wrong. Try again.\" Test: signInErrorText.test.mjs"},
-+{"key":"d290a418e4447790","at":"+9","box":"a","what":"NEEDS THE OWNER'S YES to the words and the bytes, not yet given: sign-in never shows a text that starts \"Firebase:\". With no password typed it says \"Enter your password.\"; a code with no sentence of its own says \"Something went wrong. Try again.\" Test: signInErrorText.test.mjs"}
++{"key":"135b1a1b3b7676af","at":"+47,5","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: sign-in shows only sentences written for people. An empty password: \"Enter your password.\" Anything else with no sentence of its own: \"Something went wrong. Try again.\", with its code in the browser console only. Test: signInErrorText.test.mjs"},
++{"key":"707f65aec1660d9b","at":"+39","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: sign-in shows only sentences written for people. An empty password: \"Enter your password.\" Anything else with no sentence of its own: \"Something went wrong. Try again.\", with its code in the browser console only. Test: signInErrorText.test.mjs"},
++{"key":"9256c1b524ff7093","at":"+35,3","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: sign-in shows only sentences written for people. An empty password: \"Enter your password.\" Anything else with no sentence of its own: \"Something went wrong. Try again.\", with its code in the browser console only. Test: signInErrorText.test.mjs"},
++{"key":"d290a418e4447790","at":"+9","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: sign-in shows only sentences written for people. An empty password: \"Enter your password.\" Anything else with no sentence of its own: \"Something went wrong. Try again.\", with its code in the browser console only. Test: signInErrorText.test.mjs"}
 +]
 diff --git a/src/auth/authErrorText.js b/src/auth/authErrorText.js
-index 9d2992ceb..85600d4ea 100644
+index 9d2992ceb..57bf82b63 100644
 --- a/src/auth/authErrorText.js
 +++ b/src/auth/authErrorText.js
 @@ -6,6 +6,7 @@
@@ -39,23 +43,37 @@ index 9d2992ceb..85600d4ea 100644
    'auth/wrong-password': 'That email and password do not match an account.',
    'auth/user-not-found': 'That email and password do not match an account.',
    'auth/user-disabled': 'That account has been disabled. Ask your school administrator.',
-@@ -33,7 +34,9 @@ export function describeAuthError(error) {
+@@ -31,9 +32,11 @@ export function describeAuthError(error) {
+   // Callable errors carry a server-written message that is already specific
+   // ("3 attempts left", "ask your teacher for the current code"). Prefer it —
    // unless it is only the code again ("internal", "unavailable"), which is
-   // what the SDK puts there when no server answered (NAV-11).
+-  // what the SDK puts there when no server answered (NAV-11).
++  // what the SDK puts there when no server answered (NAV-11) — or the library's
++  // own text: "Firebase: Error (…).", or "Response is not valid JSON object."
++  // when something between (a web filter's own page) answered for the server.
    const message = typeof error.message === 'string' ? error.message.trim() : '';
 -  const bareCode = !/\s/.test(message) || message.toLowerCase() === code.replace(/^functions\//, '').toLowerCase();
-+  // "Firebase: Error (auth/…)." is the library talking to a programmer: never
-+  // shown, whatever the code.
-+  const bareCode = !/\s/.test(message) || message.startsWith('Firebase:') || message.toLowerCase() === code.replace(/^functions\//, '').toLowerCase();
++  const bareCode = !/\s/.test(message) || /^(Firebase:|Response is )/.test(message) || message.toLowerCase() === code.replace(/^functions\//, '').toLowerCase();
    if (code.startsWith('functions/') && message && !message.startsWith('INTERNAL') && !bareCode) {
      return message;
    }
+@@ -41,5 +44,9 @@ export function describeAuthError(error) {
+   if (code === 'functions/internal' && message.startsWith('INTERNAL')) {
+     return 'MathMaster could not finish that. Try again in a moment, and tell your teacher if it keeps happening.';
+   }
+-  return FRIENDLY_ERRORS[code] || (bareCode ? null : message) || 'Something went wrong. Try again.';
++  // Only the server's sentences are shown as written (above). Anything else with
++  // no sentence here gets the plain one, and its code goes to the console, for
++  // support to ask for.
++  if (!FRIENDLY_ERRORS[code]) console.warn(code || message);
++  return FRIENDLY_ERRORS[code] || 'Something went wrong. Try again.';
+ }
 diff --git a/tests/platform/signInErrorText.test.mjs b/tests/platform/signInErrorText.test.mjs
 new file mode 100644
-index 000000000..35c0d341f
+index 000000000..592f20d0e
 --- /dev/null
 +++ b/tests/platform/signInErrorText.test.mjs
-@@ -0,0 +1,39 @@
+@@ -0,0 +1,73 @@
 +/*
 + * NO SIGN-IN FAILURE SHOWS THE LIBRARY'S OWN TEXT (review of a new teacher's first hour, P36).
 + *
@@ -71,6 +89,14 @@ index 000000000..35c0d341f
 +
 +const FALLBACK = 'Something went wrong. Try again.';
 +// The released app's text ("Error"), and the longer one of a development build.
++// What describeAuthError wrote to the console while it ran.
++const heard = (run) => {
++  const lines = [];
++  const { warn } = console;
++  console.warn = (...words) => lines.push(words.join(' '));
++  try { run(); } finally { console.warn = warn; }
++  return lines;
++};
 +const shapes = (code) => [`Firebase: Error (${code}).`, `Firebase: A longer sentence for a programmer. (${code}).`];
 +
 +test('an empty password is asked for', () => {
@@ -84,14 +110,40 @@ index 000000000..35c0d341f
 +  assert.ok(codes.length > 90, `the library lists its codes (${codes.length})`);
 +  for (const code of [...codes, 'auth/a-code-nobody-knows', 'functions/a-code-nobody-knows']) {
 +    for (const message of shapes(code)) {
-+      const said = describeAuthError({ code, message });
++      let said;
++      const lines = heard(() => { said = describeAuthError({ code, message }); });
 +      assert.equal(said, FRIENDLY_ERRORS[code] || FALLBACK, code);
 +      assert.doesNotMatch(said, /Firebase|auth\/|functions\//, code);
++      // A code with no sentence is only in the console, where support can ask for it.
++      assert.deepEqual(lines, FRIENDLY_ERRORS[code] ? [] : [code], code);
 +    }
 +  }
 +});
 +
++test('a text the library or the browser wrote is not shown, whatever it says', () => {
++  heard(() => {
++    assert.equal(describeAuthError({ code: 'auth/operation-not-allowed', message: 'The given sign-in provider is disabled.' }), FALLBACK);
++    assert.equal(describeAuthError(new TypeError("Cannot read properties of null (reading 'uid')")), FALLBACK);
++  });
++});
++
++test('a web filter that answers for the server reads as no connection to MathMaster', () => {
++  for (const message of ['Response is not valid JSON object.', 'Response is missing data field.']) {
++    assert.equal(describeAuthError({ code: 'functions/internal', message }), FRIENDLY_ERRORS['functions/internal']);
++  }
++  assert.match(FRIENDLY_ERRORS['functions/internal'], /^Can't reach MathMaster right now\./);
++});
++
++test('a wrong password, an unknown email and a wrong pair say the same words', () => {
++  const said = ['auth/wrong-password', 'auth/user-not-found', 'auth/invalid-credential']
++    .map((code) => describeAuthError({ code, message: shapes(code)[0] }));
++  assert.equal(new Set(said).size, 1, said.join(' | '));
++  assert.equal(said[0], 'That email and password do not match an account.');
++});
++
 +test('a sentence the server wrote is still the one shown', () => {
-+  const message = 'That student ID and PIN do not match. 3 attempts left before a short lockout.';
-+  assert.equal(describeAuthError({ code: 'functions/permission-denied', message }), message);
++  for (const [code, message] of [
++    ['functions/permission-denied', 'That student ID and PIN do not match. 3 attempts left before a short lockout.'],
++    ['functions/internal', 'That change could not be saved. Nothing was changed; try again.'],
++  ]) assert.equal(describeAuthError({ code, message }), message);
 +});

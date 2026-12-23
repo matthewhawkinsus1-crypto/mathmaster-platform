@@ -1,0 +1,121 @@
+diff --git a/docs/plans/switch-ledger/notes/slow-sign-in-way-on.md b/docs/plans/switch-ledger/notes/slow-sign-in-way-on.md
+new file mode 100644
+index 000000000..6a0ec28ee
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/slow-sign-in-way-on.md
+@@ -0,0 +1,15 @@
++# "Finishing sign in…" offers a way on after ten seconds (review of a new teacher's first hour, P42)
++
++**All hunks box a. WAITS FOR THE OWNER'S YES: the words and the bytes.** No switch.
++
++**Before.** When the server does not answer, "Finishing sign in…" stands alone for 70 seconds.
++
++**After.** After ten seconds: "This is taking longer than usual." and a button, "Try again", which reloads the page. **The person then signs in again.** The reload cuts off the request that never answered, and the app takes that as a failed sign-in and signs out; seen on the emulators every time, with and without "Keep me signed in on this device". Reloading by hand does the same today.
++
++**Why not "Return to sign in".** By reading, signing out without a reload leaves the first request running; when it failed, up to a minute later, it would end the next sign-in.
++
++**What does not change.** The first ten seconds, and "Loading your MathMaster workspace…".
++
++**First load, by content.** 93 compressed bytes (358 raw) more on sign-in, the student's Home and the teacher's Home.
++
++**Test.** `tests/platform/slowSignInWayOn.test.mjs`. Red without the change; four mutations red.
+diff --git a/docs/plans/switch-ledger/src/app/shell/SessionGate.jsx.json b/docs/plans/switch-ledger/src/app/shell/SessionGate.jsx.json
+new file mode 100644
+index 000000000..478998ad1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/shell/SessionGate.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"d1b563c79a993d70","at":"+21,14","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: after ten seconds of \"Finishing sign in…\": \"This is taking longer than usual.\" and a button, \"Try again\". Test: slowSignInWayOn.test.mjs"},
++{"key":"d8130b5644124a89","at":"+11","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: after ten seconds of \"Finishing sign in…\": \"This is taking longer than usual.\" and a button, \"Try again\". Test: slowSignInWayOn.test.mjs"},
++{"key":"e1af57b1bbc3cbfb","at":"+47","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: after ten seconds of \"Finishing sign in…\": \"This is taking longer than usual.\" and a button, \"Try again\". Test: slowSignInWayOn.test.mjs"}
++]
+diff --git a/src/app/shell/SessionGate.jsx b/src/app/shell/SessionGate.jsx
+index 8ff85affe..9f694e3d0 100644
+--- a/src/app/shell/SessionGate.jsx
++++ b/src/app/shell/SessionGate.jsx
+@@ -8,6 +8,7 @@
+  * shows. While this is up, the address the page opened at waits
+  * (app/routes/urlArrival.js) and opens once the account has loaded.
+  */
++import { useEffect, useState } from 'react';
+ import LoginScreen from '../../LoginScreen.jsx';
+ import { studentErrorSentence } from '../../platform/student/studentErrorWords.js';
+ 
+@@ -17,6 +18,20 @@ import { studentErrorSentence } from '../../platform/student/studentErrorWords.j
+ // roster.") is kept; App logs the technical text for support.
+ const ACCOUNT_LOAD_FALLBACK = 'Something went wrong while loading your account. Return to sign in and try again.';
+ 
++// The step after a right password can wait 70 seconds for a server that does
++// not answer. After 10 there is a way on: a reload, so the stalled request ends
++// with the page. Its failure signs the account out (AuthProvider), so the
++// person signs in again; signing out here instead would leave that request
++// running, to end the next sign-in when it failed.
++export function SlowSignIn() {
++  const [slow, setSlow] = useState(false);
++  useEffect(() => {
++    const timer = setTimeout(() => setSlow(true), 10_000);
++    return () => clearTimeout(timer);
++  }, []);
++  return slow && <p role="status">This is taking longer than usual. <button type="button" onClick={() => window.location.reload()}>Try again</button></p>;
++}
++
+ export default function SessionGate({ authStatus, hydrationError, hydrating, launchAssignment, onSignOut }) {
+   if (authStatus === 'signedOut' || authStatus === 'linking') return <LoginScreen launchAssignment={launchAssignment} />;
+   if (hydrationError) {
+@@ -30,5 +45,5 @@ export default function SessionGate({ authStatus, hydrationError, hydrating, lau
+       </main>
+     );
+   }
+-  return <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', color: 'var(--mm-primary-text)', background: 'var(--mm-surface-sunken)' }}>{hydrating ? 'Loading your MathMaster workspace…' : 'Finishing sign in…'}</div>;
++  return <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', alignContent: 'center', color: 'var(--mm-primary-text)', background: 'var(--mm-surface-sunken)' }}>{hydrating ? 'Loading your MathMaster workspace…' : 'Finishing sign in…'}{!hydrating && <SlowSignIn />}</div>;
+ }
+diff --git a/tests/platform/slowSignInWayOn.test.mjs b/tests/platform/slowSignInWayOn.test.mjs
+new file mode 100644
+index 000000000..a2556ba04
+--- /dev/null
++++ b/tests/platform/slowSignInWayOn.test.mjs
+@@ -0,0 +1,43 @@
++/*
++ * "FINISHING SIGN IN…" OFFERS A WAY ON AFTER TEN SECONDS (review of a new teacher's first hour, P42).
++ *
++ * With a server that did not answer, those words stood alone for 70 seconds. The gate is mounted
++ * here (rerenderingHookShim.mjs) with the test's own clock.
++ */
++import test, { after, before, mock } from 'node:test';
++import assert from 'node:assert/strict';
++import { findElement, RERENDERING_SHIM, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader = null;
++let gate = null;
++let mount = null;
++before(async () => {
++  loader = await startRerenderingLoader();
++  gate = await loader.ssrLoadModule('/src/app/shell/SessionGate.jsx');
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { mock.timers.reset(); delete globalThis.window; await loader?.close(); });
++
++const words = (node) => (node == null || typeof node === 'boolean' ? '' : typeof node !== 'object' ? String(node)
++  : Array.isArray(node) ? node.map(words).join('') : words(node.props?.children));
++const shown = (hydrating) => gate.default({ authStatus: 'loading', hydrationError: null, hydrating, launchAssignment: null, onSignOut() {} });
++
++test('nothing more is said for ten seconds, then a sentence and a button that starts again', () => {
++  mock.timers.enable({ apis: ['setTimeout'] });
++  const view = mount(gate.SlowSignIn, {});
++  mock.timers.tick(9_999);
++  assert.equal(words(view.output), '');
++  mock.timers.tick(1);
++  assert.equal(words(view.output), 'This is taking longer than usual. Try again');
++  let reloads = 0;
++  globalThis.window = { location: { reload() { reloads += 1; } } };
++  findElement(view.output, (node) => node.type === 'button').props.onClick();
++  assert.equal(reloads, 1);
++});
++
++test('it belongs to finishing a sign-in, not to loading the workspace', () => {
++  const has = (hydrating) => Boolean(findElement(shown(hydrating), (node) => node.type === gate.SlowSignIn));
++  assert.equal(words(shown(false)), 'Finishing sign in…');
++  assert.equal(has(false), true);
++  assert.equal(has(true), false);
++});
