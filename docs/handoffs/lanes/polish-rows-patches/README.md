@@ -151,7 +151,7 @@ Not repeated here: the smaller hover and error texts of 342 and 426; they are in
 
 ## Row 555: three typed lists that read no fractions
 
-`ROW-555.patch` (`bba1e1a63585`), its own patch, on #954's join (tree `6d49b3ce52b6`): tree `7e92aadad0e8`; after rows 533, 534, 546, 549 and 554, `a28d71cd9d82`. **Needs a Functions deploy, with or before Hosting. It waits for the owner's yes.** No switch, no stored work marked again.
+`ROW-555.patch` (`954ac47963a4`), its own patch, on #954's join (tree `6d49b3ce52b6`): tree `f7ae9f9fd24c`; after rows 533, 534, 546, 549 and 554, `41dad2a76b0f`. **Needs a Functions deploy, with or before Hosting. It waits for the owner's yes.** No switch, no stored work marked again.
 
 - **True on main:** relation mapping's domain and range, function investigation's intercepts and function operations' excluded x-values mark "1/2" wrong and "0.5" right. For an exclusion of 1/3 no entry is right.
 - **The other half:** relation mapping and function operations skipped a fraction, so "1, 1/2" was right where only 1 is excluded. It is now wrong. "3/0" and "1 5/4" are not skipped either.
@@ -190,7 +190,7 @@ Nothing went from wrong to right.
 
 ## Row 556 (Q335): a tool's number box takes a fraction
 
-`ROW-556.patch` (`b9c07f97e65c`), its own patch, on #954's join (tree `6d49b3ce52b6`): tree `5fc9a3f83fe1`; after rows 533, 534, 546, 549, 554 and 555, `41ceba5c7455`. **Needs a Functions deploy, with or before Hosting. It goes back to the owner by number before any merge.** No switch, no stored work marked again.
+`ROW-556.patch` (`b9c07f97e65c`), its own patch, on #954's join (tree `6d49b3ce52b6`): tree `5fc9a3f83fe1`; after rows 533, 534, 546, 549, 554 and 555, `5a7c04ee13ac`. **Needs a Functions deploy, with or before Hosting. It goes back to the owner by number before any merge.** No switch, no stored work marked again.
 
 - **Before:** "2/3" in a tool's number box became 23, was saved as 23 and used a try. Now the box shows 2/3, 1 1/2 or -2/3 as typed.
 - **Tools changed:** Graphing Lines, point meaning, relationship model, axis set-up, interactive graph, function investigation, inverse and composition, inverse derivation, step algebra, inequality building, systems, transformations, constraint function builder.

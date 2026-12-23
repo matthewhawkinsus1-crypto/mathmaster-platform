@@ -10,19 +10,20 @@ index 0000000000000000000000000000000000000000..2e01e205e5f9594b8e2c643e010502b7
 +{"key":"e0f788a20f6ec134","at":"+104,8","box":"d","what":"an intercept typed 3/2, 1 1/2 or with a pasted minus is that number, where the whole list was refused: a right answer marked wrong; typedListFractions.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json
-index 708bee2681fe300078983dc9e40abfb7788a0f71..0df36ab5404e8599015b45b43e77fcd9e43b760b 100644
+index 708bee2681fe300078983dc9e40abfb7788a0f71..a797b957dd754c7af5de2859671a5e756f1d2063 100644
 --- a/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json
 @@ -1,6 +1,10 @@
  [
  {"key":"07b81358bf148fd6","at":"+424,0","box":"d","what":"a typed quotient of functions is read in the usual order of operations"},
  {"key":"1a2ebf01d3985014","at":"+260,2","box":"d","what":"a typed quotient of functions is read in the usual order of operations"},
-+{"key":"55f5a90c5018550a","at":"+486","box":"d","what":"an excluded x-value typed 1/3, 1 1/2 or with a pasted minus is that number, not a word to skip: a right answer marked wrong, and 1, 1/2 marked right where only 1 is excluded; typedListFractions.test.mjs"},
-+{"key":"fca798c68909d09d","at":"+473,10","box":"d","what":"an excluded x-value typed 1/3, 1 1/2 or with a pasted minus is that number, not a word to skip: a right answer marked wrong, and 1, 1/2 marked right where only 1 is excluded; typedListFractions.test.mjs"},
- {"key":"811d9638109a9ffa","at":"+324,10","box":"d","what":"a typed quotient of functions is read in the usual order of operations"},
-+{"key":"9fd1f45448429c65","at":"+3","box":"d","what":"the import of the number reader the workshop, sequence and other tools already use"},
 +{"key":"20728fc1ceaaa493","at":"+466,6","box":"d","what":"a comment: how each piece of the list is read"},
- {"key":"f8749a0d1d13476d","at":"+358,9","box":"d","what":"a typed quotient of functions is read in the usual order of operations"}
++{"key":"55f5a90c5018550a","at":"+486","box":"d","what":"an excluded x-value typed 1/3, 1 1/2 or with a pasted minus is that number, not a word to skip: a right answer marked wrong, and 1, 1/2 marked right where only 1 is excluded; typedListFractions.test.mjs"},
+ {"key":"811d9638109a9ffa","at":"+324,10","box":"d","what":"a typed quotient of functions is read in the usual order of operations"},
+-{"key":"f8749a0d1d13476d","at":"+358,9","box":"d","what":"a typed quotient of functions is read in the usual order of operations"}
++{"key":"9fd1f45448429c65","at":"+3","box":"d","what":"the import of the number reader the workshop, sequence and other tools already use"},
++{"key":"f8749a0d1d13476d","at":"+358,9","box":"d","what":"a typed quotient of functions is read in the usual order of operations"},
++{"key":"fca798c68909d09d","at":"+473,10","box":"d","what":"an excluded x-value typed 1/3, 1 1/2 or with a pasted minus is that number, not a word to skip: a right answer marked wrong, and 1, 1/2 marked right where only 1 is excluded; typedListFractions.test.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/relationMapping/relationSets.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/relationMapping/relationSets.mjs.json
 new file mode 100644
