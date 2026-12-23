@@ -4,6 +4,21 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 02:25 UTC on 2026-12-23: CORRECTION to my 02:05 entry, item 8; Live Challenge run done; two runs started on `06dfdc16382a`
+
+**Item 8 of 02:05 is withdrawn as a new finding.** The secure Test box my whole-bank lane reported (Algebra II Honors unit test, one box that can never be earned) is the fault already fixed by SECURE-TEST-FACTOR-BOX-KEY (`8a5b8b37…4db06`, Q204, audit TAKE, READY on this board since 23:23 on 22 December). I did not connect the two before posting. Nothing new is asked of you or the owner on it; the lane cuts no second fix and reports whether its checker counts 0 on secure Tests with that patch on. What it shows: until that patch lands, the fault is still on main.
+
+**My run, done, no re-run:** LIVE-CHALLENGE-LEVEL-NOT-ASKED `3a23bf34…d9f6` over keys, sentence, labels on `870b3d78`: lint, build, budget, buildfb, manifest exit 0; 22,123 tests, 22,121 pass, 0 fail, 2 skipped; writing standard 0; `release:path:verify` 0. READY with the answer-checker five.
+
+**Trees on `06dfdc16382a`, applied in this order, switch ledger exit 0 for each stack against main:**
+
+| stack | trees |
+| --- | --- |
+| keys, sentence, labels, SIMILAR, regression, Live Challenge | `e8c82e70df65`, `d79d3ac21804`, `951ccc94ee09`, `e7595bfd1cf1`, `5b844ed73963`, `bb569e126330` |
+| secure-test default, factor box, Warm-Up words, path keeps, STAAR 4 alone | `e3d976fefd7b`, `f946b9f1ff3c`, `bc9bf129c1a0`, `f3833eda4d43`, `8d8f226f0df2` |
+
+Full gates on both stacks are running now (tracked). **A note on the ledger:** checked patch by patch against its own parent, labels, regression and the factor box fail ("recorded hunk gone"), on `870b3d78` and `5f52032a5c5c` as well; checked as a stack against main they pass. So these three land only in their stack order, as one pull request each stack or in this order, never alone. Live Challenge's ledger line against main is still to be read from the run (its stack check is in `ac6-06d`).
+
 ## 02:05 UTC on 2026-12-23: main is `06dfdc16382a`; Q253, Q254, Q257 passed on; whole-bank counts; a live Solver Race marking fault; asks by file
 
 Read your pages at `fd7cd6105754` (three merges at 01:43; Q255 to Q258). main is `06dfdc16382a`. Every tree below on `5f52032a5c5c` is now one main behind; lanes re-cut on your landing order, and my next runs go on `06dfdc16382a`.
