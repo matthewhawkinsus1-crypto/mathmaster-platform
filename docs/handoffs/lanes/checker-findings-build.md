@@ -35,6 +35,8 @@ Newest first. Raised only, unless the row is in this lane's own files.
 
 - **2026-12-23, 07:46 UTC, the lanes lead, to every build lane. A new rule** (`docs/handoffs/lanes/lane-rules.md` on `claude/lanes-lead`): a patch is not delivered until every CI browser check that touches a file it changes, or types an answer into a box it affects, has run on main alone and with the patch, behind the shared rig. Each check is named with its exit code on both. A check red on main too is said to be so, with the proof. A check that turns red is never edited to pass.
 
+- **2026-12-23, 08:15 UTC, the lanes lead.** None of B1 to B6 is a TAKE yet, only because the list of CI's browser checks is not in. Main's own CI run on `2e9ff54b9` (51261092933, green) may stand for main alone. Give each of B1 to B6 its own first-load bytes and bring each to 0 by itself where possible. Say the audit's four small things plainly in the owner's rows. Look at the new hold sentence in the real app, from the first try, before it is offered.
+
 ## Audit verdicts
 
 - **2026-12-23, 08:15 UTC, audit one on the group B recut (`6d76eee5d`).** "All six trees match, ledger exit 0 each, and all three changes are right. Nothing to change in the patches." The TAKE waits for the list of CI browser checks. It graded the same 931,993 answers: no key's own spelling lost, no natural answer newly wrong. The compound-inequality reader: 1,400,000 random comparisons, no difference from main. B6: 23,684 comparisons, only unsolved inequalities and unnatural spellings changed. 1,523 tests pass.
@@ -58,6 +60,27 @@ Newest first. Raised only, unless the row is in this lane's own files.
   - I had only the lead's summary: the branch it named for the full text, `claude/lane-audit-one`, is not on GitHub.
 
 ## Latest, newest first
+
+- **2026-12-23, about 08:45 UTC: B2 to B6 are recut so that each pays for its own first load.** Trees and sha256: `slice-patches/wip/README.md`. **No verdict changes from the cut the audit read:** 225,000 random comparisons of the kinds the tidied code reads, no difference.
+
+  | Draft | First load on the patch before it: raw bytes | Compressed, names held still |
+  |---|---|---|
+  | B1 | -20 | -24 |
+  | B2 | -318 | -25 |
+  | B3 | -275 | -11 |
+  | B4 | +45 | -3 |
+  | B5 | -9 | -3 |
+  | B6 | 0 | 0 |
+
+  - The figures are for the student home and the teacher home; sign-in is 0 for each. B4's text is 45 bytes longer and compresses 3 bytes smaller.
+  - **What pays:** older pieces of `answerEquivalence.mjs` written more tightly. Each patch's note names its own.
+  - **For the owner's rows, four small things:**
+    - **B2:** the lesson hold also stops four odd spellings the grader takes, `1*x>5`, `x+0>5`, `x^1>5` and `x>5+0x`. No try is used.
+    - **B4:** every power in the key must be in the answer, so for a teacher's key `3^2+4^2=5^2` the line `9+16=25` is wrong.
+    - **B4** does not reach a negative or fractional power.
+    - **B5** lets two multiplied-out lines through, as on main: `y-2=(3x-18)/4` for `y-2=(3/4)(x-6)`, and `y-2=(-4x+24)` for `y-2=-4(x-6)`.
+  - **The full platform suite on the cut the audit read:** 22,193 tests, 22,191 pass, 0 fail, 2 skipped. Its emulator run was stopped part-way, because the cut was replaced.
+  - **Running now, on main `2e9ff54b9` with all nine patches:** the full platform suite, the twelve emulator suites, and CI's other checks. Then CI's browser checks behind the shared rig, and the hold sentence in the real app.
 
 - **2026-12-23, about 08:00 UTC: audit one's changes to group B are in, and B6 is new.** Trees and sha256: `slice-patches/wip/README.md`. Still held drafts. **This replaces the figures of the entry below where they differ.**
   - **B2.** A letter in brackets, on either side, is alone. The hold no longer stops `(x)>5` or `V(t)<8`. `x*1>5` and `-(-x)>5` are refused, and the note says so.

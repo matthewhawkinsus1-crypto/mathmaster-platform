@@ -1,4 +1,4 @@
-From 5bad43aeb992f14ce9ed5e77fe45abf2879402a2 Mon Sep 17 00:00:00 2001
+From 5acb85a2d92aacbc8140a481c1ea47d1c1d91ba3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 07:29:43 +0000
 Subject: [PATCH] Do not match an unsolved inequality in a practice question
@@ -128,7 +128,7 @@ index 000000000..34cc2da40
 +  }
 +});
 
-base-commit: acad9bcf83b0bc3a1395dfa8f26de3b49cf80dfe
+base-commit: e66391e6d2564595eb614adfcd4d4e77021f03be
 -- 
 2.43.0
 
