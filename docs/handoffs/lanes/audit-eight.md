@@ -46,6 +46,8 @@ Head `09423d74e`, on main `c9734b4b6`. Its setup guard and setup review are the 
 
 ### Delete sees the work of a student who moved (Functions, no switch)
 
+**Second cut `456228c17384` (tree `23d843de185c`), on main `0d0883f236ff`: TAKE,** once the lane's full run is clean. The first cut, `bc3096236256`, is void: its full run failed one test. `functions/authoringFunctions.js` is the same as I audited, line for line. The test, `singleClassGuard`, counts the reads of students by a single class and lets the count only go down. The patch removes one, so 5 becomes 4 for that file and 30 becomes 29 in all. That makes the test stricter. Ledger 0, lint 0, 29 of 29 tests in the files it changes pass. The rest of this section is about the first cut.
+
 `delete-sees-moved-students` (now `bc3096236256`, tree `ebc01b60a448`; since the cut I audited, `864d3cd1c607`, only ledger text and one test differ), on the setup guard, from `claude/lane-grades-6-8-tools`: **TAKE, once the lane's full suite is clean.** It closes a real way to lose student work.
 
 - **I ran it on the Firestore emulator, which the lane does not have,** with 600 other students and lesson names with spaces and full stops. Without the patch, a lesson is deleted although a moved student has work in it: six of six kinds of work, and also for a student with no class on file. With it, all seven are refused and the lesson stays.
@@ -132,9 +134,9 @@ From `claude/lane-polish-fixes` (`1c4b0fd3c`), eight files on main `e9327740c` w
 - **After each of the eight files:** ledger 0, lint 0, the build works, first load within its limits, and the file's own platform tests pass. After all eight, Home is 686.0 KB for a student and 797.8 for a teacher.
 - **The set's 41 browser checks** all pass on today's main, on the first run.
 - No function, rule, package or build setting changes.
-- **Full platform suite:** the lane's, on `40ed712c5f5b`: 22,273 pass, 0 fail, 2 skipped. Mine, on `93928ec137bf`, is running; its numbers go here. Not run by me: the shared walks. The lane's all exit 0, on the older main.
+- **Full platform suite:** the lane's, on `40ed712c5f5b`: 22,273 pass, 0 fail, 2 skipped. Mine, on `93928ec137bf`, was stopped after 3 of 12 parts, all clean, when #944 landed; I will run it on the new cut. Not run by me: the shared walks. The lane's all exit 0, on the older main.
 
-**If #944 lands first, file 1 needs a new cut.** The lane's list leaves #944 out. Both change the bottom of the Pre-Flight window (`LessonPreflightModal.jsx`): #944 puts its "could not save" message just above the buttons, and file 1 lifts notices to just above the buttons. Keep both, then check that a notice does not cover #944's message.
+**#944 has landed (main `0d0883f236ff`), so file 1 needs a new cut before the set can land.** Files 2 to 8 meet main only at ledger records. The lane's list leaves #944 out. Both change the bottom of the Pre-Flight window (`LessonPreflightModal.jsx`): #944 puts its "could not save" message just above the buttons, and file 1 lifts notices to just above the buttons. Keep both, then check that a notice does not cover #944's message.
 
 **Other open pull requests:** #925 and #934 meet it only at the workflow file, its test and ledger records. #928 and #947 meet it only at ledger records. Tried as a merge against all 28 that are open; those not named here meet it nowhere, or clash with main already.
 
