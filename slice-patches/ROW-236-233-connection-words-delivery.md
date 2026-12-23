@@ -7,9 +7,9 @@ Polish walk rows 236 and 233. New words, so it waits for the owner's yes. No ser
 | | |
 | --- | --- |
 | Patch | `ROW-236-233-connection-words.patch` |
-| sha256 | `83ec3b8680f48c54eb94aa093bcceea9f7ef626c22db999d9a2329d311192a36` |
-| Base | `main` `5e709c6d28ac` |
-| Resulting tree | `b9547689526a503005deb430fa58125d1a3b2bda` |
+| sha256 | `767c84e11f3ffd1d52d9e32d351ba5bd83804b0c976a42b8c7dcbba559aa2c10` |
+| Base | `main` `5083a3cd6aac` |
+| Resulting tree | `a16410ad7d735c648275c783428237b16ac05bba` |
 | Changed | `SecureExamContainer.jsx`, `secureExamNavigationModel.js`, `assignmentWorkspaceView.jsx`, one step in `student-teacher-journeys.yml` |
 
 ## What a student reads
@@ -31,9 +31,10 @@ The classwork line shows only when the server was not reached. It says nothing a
 - `tests/platform/connectionLostWords.test.mjs`: 2 pass; with main's code, 2 fail. It uses the real Firebase library against a dead port on the same machine.
 - `tests/browser/secureExamNavigation.mjs`, new offline part, laptop and phone: 10 pass; on main, 4 fail. Back online, Submit turns the test in.
 - `tests/browser/teacherWorkflow/connectionLostLine.mjs`, laptop and phone: no findings; on main, 4. The line goes when the server answers.
-- 454 related tests pass. Ledger exit 0, lint 0.
-- First load, compressed / written: student Home +59 / +45 bytes (7,060 left), teacher Home +61 / +45, sign-in +2 / 0.
-- Full platform suite, tree `b9547689526a`: 22,219 tests, 22,217 pass, 0 fail, 2 skipped.
+- 2,172 related tests pass. Ledger exit 0, lint 0.
+- First load, compressed / written: student Home +19 / +45 bytes (3,210 left), teacher Home -2 / +45, sign-in -3 / 0. On the earlier base the compressed figures were +59, +61 and +2.
+- Audit eleven on the earlier cut (`83ec3b86`): take with one change, made here. A bare "offline", "network" or "NetworkError" counts as a lost connection again, as on main; a new test line for it is red without the fix.
+- The full suite on this cut is queued. Full platform suite on the earlier cut, tree `b9547689526a`: 22,219 tests, 22,217 pass, 0 fail, 2 skipped.
 - Firestore reads added: none.
 
 ## Meets other patches
@@ -42,5 +43,6 @@ ROW-232 and `TEST-SCRATCHPAD-KEEPS-DRAWING`: one ledger record each. `BELL-OFFLI
 
 ## Not covered
 
+- For the owner to know: the classwork line now shows only when the connection is lost. Other reporting failures no longer show a line.
 - A server that crashes without a proper answer looks the same as no connection, so the student is told to check the connection.
 - Dark mode, a screen reader, a real server.

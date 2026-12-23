@@ -1,6 +1,6 @@
-From 3f77cc8752f662bf7b54026a8e8f6c5d47522a25 Mon Sep 17 00:00:00 2001
+From c5551d3a03dad5520ee20cbe625482b9d058e9e4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 12:43:34 +0000
+Date: Wed, 23 Dec 2026 20:04:05 +0000
 Subject: [PATCH] Plain words when the connection drops (polish walk rows 236
  and 233)
 
@@ -18,18 +18,18 @@ Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
  .../assessment/secureExamNavigationModel.js   | 11 +++--
  tests/browser/secureExamNavigation.mjs        | 48 +++++++++++++++++-
  .../teacherWorkflow/connectionLostLine.mjs    | 49 +++++++++++++++++++
- tests/platform/connectionLostWords.test.mjs   | 31 ++++++++++++
- 11 files changed, 177 insertions(+), 11 deletions(-)
+ tests/platform/connectionLostWords.test.mjs   | 35 +++++++++++++
+ 11 files changed, 181 insertions(+), 11 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/connection-lost-words.md
  create mode 100644 docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json
  create mode 100644 tests/browser/teacherWorkflow/connectionLostLine.mjs
  create mode 100644 tests/platform/connectionLostWords.test.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index 6f7a3e7a6..6f41bdcb3 100644
+index 832261811..455a3b9d5 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
-@@ -253,6 +253,8 @@ name: Student and Teacher Journeys
+@@ -255,6 +255,8 @@ name: Student and Teacher Journeys
  #                          layout the save line and the problem notice are
  #                          seen), askMyTeacherJourneys.mjs
  #                          (Ask my teacher answers back),
@@ -38,7 +38,7 @@ index 6f7a3e7a6..6f41bdcb3 100644
  #                          practicePassSwitchJourneys.mjs (LC23: Review's
  #                          Practice Passes switch saved, reopened and changed,
  #                          desktop and phone; the review never scrolls
-@@ -1188,6 +1190,11 @@ jobs:
+@@ -1200,6 +1202,11 @@ jobs:
          env:
            PLAYWRIGHT_MODULE: playwright
          run: node tests/browser/teacherWorkflow/phoneSaveLineJourneys.mjs
@@ -101,14 +101,14 @@ index d3d9adc70..3956db9ad 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json b/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json
 new file mode 100644
-index 000000000..c5927da70
+index 000000000..1a8485a2e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json
 @@ -0,0 +1,5 @@
 +[
 +{"key":"2e28925a103ad8cc","at":"+363,3","box":"a","what":"NEEDS THE OWNER'S YES: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
-+{"key":"b8470190272539b8","at":"+391","box":"a","what":"NEEDS THE OWNER'S YES: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
-+{"key":"c037a05f49bd779a","at":"+374,3","box":"a","what":"NEEDS THE OWNER'S YES: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"}
++{"key":"c037a05f49bd779a","at":"+374,3","box":"a","what":"NEEDS THE OWNER'S YES: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
++{"key":"f751d40e7087ddbf","at":"+391","box":"a","what":"NEEDS THE OWNER'S YES: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"}
 +]
 diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
 index f2aced2c5..427311ee7 100644
@@ -168,7 +168,7 @@ index b29c70938..a3a6e9bbe 100644
      } finally {
        finishingRef.current = false;
 diff --git a/src/platform/assessment/secureExamNavigationModel.js b/src/platform/assessment/secureExamNavigationModel.js
-index 2eff227b9..d44997332 100644
+index 2eff227b9..96f40bb0d 100644
 --- a/src/platform/assessment/secureExamNavigationModel.js
 +++ b/src/platform/assessment/secureExamNavigationModel.js
 @@ -360,8 +360,9 @@ export function pausedStatusAfterRefusal(refusalStatus, currentStatus) {
@@ -199,12 +199,12 @@ index 2eff227b9..d44997332 100644
    if (/already (been )?submitted/i.test(message)) return { kind: 'finished', message };
    if (/no longer active/i.test(message)) return { kind: 'itemClosed', message };
 -  if (code === 'unavailable' || code === 'deadline-exceeded' || /network|offline|failed to fetch/i.test(message)) {
-+  if (sent === 'internal' || code === 'unavailable' || code === 'deadline-exceeded' || /network|offline|failed to fetch/i.test(message)) {
++  if (sent === 'internal' || code === 'unavailable' || code === 'deadline-exceeded' || /network|offline|failed to fetch/i.test(sent)) {
      return { kind: 'network', message };
    }
    return { kind: 'other', message };
 diff --git a/tests/browser/secureExamNavigation.mjs b/tests/browser/secureExamNavigation.mjs
-index e468de3e4..2fe99e328 100644
+index 9d38b4d2f..e1bfaa559 100644
 --- a/tests/browser/secureExamNavigation.mjs
 +++ b/tests/browser/secureExamNavigation.mjs
 @@ -70,6 +70,8 @@
@@ -216,7 +216,7 @@ index e468de3e4..2fe99e328 100644
  //   - no sideways scroll, and every control in these screens at least 44px.
  
  import { spawn } from 'node:child_process';
-@@ -1401,6 +1403,50 @@ const stepJourney = async (context, device) => {
+@@ -1415,6 +1417,50 @@ const stepJourney = async (context, device) => {
    await supportedPage.close();
  };
  
@@ -267,7 +267,7 @@ index e468de3e4..2fe99e328 100644
  /* ------------------------------ status list ------------------------------- */
  
  const dashboardJourney = async (context, device) => {
-@@ -1437,7 +1483,7 @@ for (const device of DEVICES) {
+@@ -1451,7 +1497,7 @@ for (const device of DEVICES) {
      return route.abort();
    });
    const only = (process.env.SECURE_NAV_JOURNEYS || '').split(',').map((name) => name.trim()).filter(Boolean);
@@ -333,10 +333,10 @@ index 000000000..da46e7e3c
 +process.exit(findings.length ? 1 : 0);
 diff --git a/tests/platform/connectionLostWords.test.mjs b/tests/platform/connectionLostWords.test.mjs
 new file mode 100644
-index 000000000..1dcb4f54e
+index 000000000..01fbb0247
 --- /dev/null
 +++ b/tests/platform/connectionLostWords.test.mjs
-@@ -0,0 +1,31 @@
+@@ -0,0 +1,35 @@
 +// NO CODE WORDS WHEN THE CONNECTION DROPS (polish walk rows 236 and 233).
 +//
 +// With no connection the Firebase SDK rejects a call with the message
@@ -366,10 +366,14 @@ index 000000000..1dcb4f54e
 +  const said = (code, message) => classifySecureExamError(Object.assign(new Error(message), { code: `functions/${code}` }));
 +  assert.deepEqual(said('internal', 'INTERNAL'), { kind: 'other', message: '' }, 'the server was reached and failed');
 +  assert.deepEqual(said('permission-denied', 'permission-denied'), { kind: 'other', message: '' });
++  // One word can still say the connection is gone.
++  ['offline', 'network', 'NetworkError'].forEach((word) => {
++    assert.deepEqual(said('unknown', word), { kind: 'network', message: '' }, word);
++  });
 +  assert.deepEqual(said('failed-precondition', 'Start the exam before submitting it.'), { kind: 'other', message: 'Start the exam before submitting it.' });
 +});
 
-base-commit: 5e709c6d28acea39ecb569e95f1e38ff8e7d5273
+base-commit: 5083a3cd6aac95c48951c8bc15d2cf4bf755cd4c
 -- 
 2.43.0
 
