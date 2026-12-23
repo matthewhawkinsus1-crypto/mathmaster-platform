@@ -1,0 +1,522 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/gateRider.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/gateRider.mjs.json
+new file mode 100644
+index 000000000..177fce7bb
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/gateRider.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"7eb6736c92a40563","at":"+1,29 (added)","box":"b","what":"New file: the tool's grading declaration, built on first use, which only switched code asks for. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/gradingManifest.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/gradingManifest.mjs.json
+new file mode 100644
+index 000000000..3ac7b62f2
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/gradingManifest.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"2647f1b8c8ab6598","at":"+102,2","box":"b","what":"A line that registers the tool, or imports what the switched line uses, only with the switch on; the build folds it away. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"e29a19c7ec2b7a98","at":"+65,2","box":"b","what":"A line that registers the tool, or imports what the switched line uses, only with the switch on; the build folds it away. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/toolGraders.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/toolGraders.mjs.json
+new file mode 100644
+index 000000000..152b9d803
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/toolGraders.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"9a7210f98069fb06","at":"+48,2","box":"b","what":"A line that registers the tool, or imports what the switched line uses, only with the switch on; the build folds it away. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"b72c6546e51553c0","at":"+95,2","box":"b","what":"A line that registers the tool, or imports what the switched line uses, only with the switch on; the build folds it away. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/gateRider.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/gateRider.mjs.json
+new file mode 100644
+index 000000000..79df09820
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/gateRider.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"cb51dfa35afda8da","at":"+1,68 (added)","box":"b","what":"New file: the grader, built on first use, which only switched code asks for. Tests: tests/tools/gateRiderSharedGrading.test.mjs. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+index 6ce2f2a14..092b4463a 100644
+--- a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"3706be222ad5148b","at":"+640,12","box":"d","what":"a fix: a replacement delivery the server's record does not authorize leaves that record as it stands"}
++{"key":"2b5d48ee936fd44e","at":"+90","box":"b","what":"While the switch is off the server holds a submitted Gate Rider item for the teacher (gate-rider-off) instead of taking the browser's verdict. No item of today's is one, and a browser build folds the line away. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"3706be222ad5148b","at":"+640,12","box":"d","what":"a fix: a replacement delivery the server's record does not authorize leaves that record as it stands"},
++{"key":"8908c29398a15dee","at":"+662,4","box":"b","what":"While the switch is off the server holds a submitted Gate Rider item for the teacher (gate-rider-off) instead of taking the browser's verdict. No item of today's is one, and a browser build folds the line away. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
+ ]
+diff --git a/functions/shared/serverGrading/declarations/gateRider.mjs b/functions/shared/serverGrading/declarations/gateRider.mjs
+new file mode 100644
+index 000000000..5f077b7ee
+--- /dev/null
++++ b/functions/shared/serverGrading/declarations/gateRider.mjs
+@@ -0,0 +1,29 @@
++/*
++ * Grading declaration for the `gateRider` registry tool. One mode, `ride`,
++ * marked by the shared grader on the server (../tools/gateRider.mjs) from the
++ * four whole numbers the student set, with no stored answer.
++ *
++ * While the switch is off (../../gateRiderSwitch.mjs) the tool has no
++ * declaration, and the server holds a Gate Rider item for the teacher.
++ *
++ * Light by design: no grading mathematics here.
++ */
++import { SHARED, declareTool } from '../toolGraderDefinition.mjs';
++
++/*
++ * Built on first use, not at import: a build with the switch off never calls
++ * this, so the minifier drops it whole.
++ */
++let built = null;
++export const gateRiderDeclaration = () => {
++  if (!built) {
++    built = declareTool({
++      // Work shape v1: { track: { roots: [r1, r2, r3], halves } }.
++      contractVersion: 1,
++      defaultMode: 'ride',
++      resolveMode: () => 'ride',
++      modes: { ride: SHARED },
++    });
++  }
++  return built;
++};
+diff --git a/functions/shared/serverGrading/gradingManifest.mjs b/functions/shared/serverGrading/gradingManifest.mjs
+index c532198ac..559265a6d 100644
+--- a/functions/shared/serverGrading/gradingManifest.mjs
++++ b/functions/shared/serverGrading/gradingManifest.mjs
+@@ -62,6 +62,8 @@ import graphScenarioMatch from './declarations/graphScenarioMatch.mjs';
+ import graphStory from './declarations/graphStory.mjs';
+ import graphWorkspace from './declarations/graphWorkspace.mjs';
+ import relationshipModel from './declarations/relationshipModel.mjs';
++import { gateRiderDeclaration } from './declarations/gateRider.mjs';
++import { GATE_RIDER } from '../gateRiderSwitch.mjs';
+ import { calculatorTechniqueDeclaration } from './declarations/calculatorTechnique.mjs';
+ import { CALCULATOR_TECHNIQUES } from '../learningDesignSwitches.mjs';
+ 
+@@ -97,6 +99,8 @@ export const TOOL_GRADING_DECLARATIONS = Object.freeze({
+   matrixLab,
+   radicalWorkshop,
+   responseFormats,
++  // Gate Rider: only while its switch is on (gateRiderSwitch.mjs), and held in ingestion while off.
++  ...((globalThis.__GATE_RIDER__ ?? GATE_RIDER) ? { gateRider: gateRiderDeclaration() } : null),
+   // Calculator technique items (learningDesignSwitches.mjs): only while the switch is on. While off a
+   // technique item has no declaration, and the server refuses it in ingestion (submissionIngestion.mjs)
+   // rather than taking the browser's word for it.
+diff --git a/functions/shared/serverGrading/toolGraders.mjs b/functions/shared/serverGrading/toolGraders.mjs
+index 3c83b1a5d..693aca314 100644
+--- a/functions/shared/serverGrading/toolGraders.mjs
++++ b/functions/shared/serverGrading/toolGraders.mjs
+@@ -45,6 +45,8 @@ import graphScenarioMatch from './tools/graphScenarioMatch.mjs';
+ import graphStory from './tools/graphStory.mjs';
+ import graphWorkspace from './tools/graphWorkspace.mjs';
+ import relationshipModel from './tools/relationshipModel.mjs';
++import { gateRiderGrader } from './tools/gateRider.mjs';
++import { GATE_RIDER } from '../gateRiderSwitch.mjs';
+ import { calculatorTechniqueGrader } from './tools/calculatorTechnique.mjs';
+ import { CALCULATOR_TECHNIQUES } from '../learningDesignSwitches.mjs';
+ 
+@@ -90,6 +92,8 @@ export const REGISTRY_TOOL_GRADERS = Object.freeze({
+   stepAlgebra2,
+   systemsWorkspace,
+   transformationsLab,
++  // Gate Rider: only while its switch is on (see gradingManifest.mjs).
++  ...((globalThis.__GATE_RIDER__ ?? GATE_RIDER) ? { gateRider: gateRiderGrader() } : null),
+   // Calculator technique items: only while the switch is on (see gradingManifest.mjs).
+   ...((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) ? { calculatorTechnique: calculatorTechniqueGrader() } : null),
+ });
+diff --git a/functions/shared/serverGrading/tools/gateRider.mjs b/functions/shared/serverGrading/tools/gateRider.mjs
+new file mode 100644
+index 000000000..e57243b38
+--- /dev/null
++++ b/functions/shared/serverGrading/tools/gateRider.mjs
+@@ -0,0 +1,68 @@
++/*
++ * Shared grader for the `gateRider` registry tool: the server runs it as the
++ * authority. See ../toolGraderDefinition.mjs.
++ *
++ * The work is { track: { roots: [r1, r2, r3], halves } }, four whole numbers.
++ * Each gate of the question is one part, judged by working out the student's
++ * own track at that gate in whole numbers. Nothing here reads a stored answer,
++ * because there is none: any track that makes every fact true is right.
++ *
++ * A track the controls cannot reach, and the track the question opened on, are
++ * not answers: every part is incomplete and none is right. The tool stops such
++ * a Submit, so it uses no try there; one sent straight to the server is
++ * recorded as a try, as for every tool, until a blank rule is on main.
++ *
++ * While GATE_RIDER is off nothing is graded: every item answers ungraded
++ * 'gate-rider-off'.
++ */
++import { gateRiderDeclaration } from '../declarations/gateRider.mjs';
++import { bindToolGrader } from '../toolGraderDefinition.mjs';
++import { gradedResult, ungradedResult } from '../gradingResult.mjs';
++import { gateRiderOn } from '../../gateRiderSwitch.mjs';
++import {
++  clearsGate, factoredText, gateRiderQuestionProblems, gateText, gatesOf, isTrack, sameTrack, startTrackOf, trackAtGateText,
++} from '../../toolMath/gateRider/gateRiderMath.mjs';
++
++export const GATE_RIDER_OFF = 'gate-rider-off';
++
++/** The part that carries the track itself, for View Student Work. It earns no credit. */
++export const GATE_RIDER_TRACK_PART = 'track';
++
++const gradeRide = (question, work) => {
++  if (!gateRiderOn()) return ungradedResult(GATE_RIDER_OFF);
++  const problems = gateRiderQuestionProblems(question);
++  if (problems.length) return ungradedResult('invalid-question', { detail: problems[0] });
++  const gates = gatesOf(question);
++  const track = work?.track;
++  const built = isTrack(track) && !sameTrack(track, startTrackOf(question));
++  return gradedResult({
++    parts: [
++      ...gates.map((gate, index) => ({
++        id: `gate-${index + 1}`,
++        label: gateText(gate),
++        isComplete: built,
++        isCorrect: built && clearsGate(track, gate),
++        response: built ? trackAtGateText(track, gate) : '',
++      })),
++      {
++        id: GATE_RIDER_TRACK_PART,
++        label: 'The track the student built',
++        isComplete: built,
++        isCorrect: built,
++        graded: false,
++        response: built ? `p(x) = ${factoredText(track)}` : '',
++      },
++    ],
++  });
++};
++
++/*
++ * The bound grader, built on first use rather than at import (as its
++ * declaration is): a build with the switch off never calls this, so it is
++ * dropped whole from the graders' lazy chunk.
++ */
++let bound = null;
++export const gateRiderGrader = () => {
++  if (!bound) bound = bindToolGrader(gateRiderDeclaration(), 'gateRider', { ride: gradeRide });
++  return bound;
++};
+diff --git a/functions/shared/submissionIngestion.mjs b/functions/shared/submissionIngestion.mjs
+index 14bcbb8b2..94ca51435 100644
+--- a/functions/shared/submissionIngestion.mjs
++++ b/functions/shared/submissionIngestion.mjs
+@@ -87,6 +87,7 @@ import { normalizeDeliveryPin } from './questionGenerationIdentity.mjs';
+ import { classifyMisconceptions } from './misconceptionClassifiers.mjs';
+ 
+ import { PROGRESS_KINDS, boundedQuestionSeconds } from './submissionEnvelope.mjs';
++import { gateRiderOn, isGateRiderItem } from './gateRiderSwitch.mjs';
+ import { calculatorTechniquesOn, isCalculatorTechniqueItem } from './learningDesignSwitches.mjs';
+ 
+ export {
+@@ -670,6 +671,10 @@ export const buildIngestedAttempt = ({
+   if (modelingLab && !modelingLabMarker?.result?.evaluation) {
+     return { blocked: true, reason: 'modeling-lab-evaluation-missing' };
+   }
++  // A Gate Rider item while its switch is off: held for the teacher, for the reason given next.
++  if (globalThis.__GATE_RIDER__ !== false && !gateRiderOn() && isGateRiderItem(gradingQuestion)) {
++    return { blocked: true, reason: 'gate-rider-off' };
++  }
+   /*
+    * A CALCULATOR TECHNIQUE ITEM WHILE ITS SWITCH IS OFF IS NOT GRADED AT ALL
+    * (functions/shared/learningDesignSwitches.mjs). With the switch off the
+diff --git a/tests/integration/gateRiderServerGrading.test.mjs b/tests/integration/gateRiderServerGrading.test.mjs
+new file mode 100644
+index 000000000..638fd1f74
+--- /dev/null
++++ b/tests/integration/gateRiderServerGrading.test.mjs
+@@ -0,0 +1,94 @@
++/*
++ * GATE RIDER THROUGH THE REAL GRADING FUNCTION, ON THE FIRESTORE EMULATOR.
++ *
++ * HOW TO RUN (also runs with the other tests/integration suites):
++ *
++ *   npx firebase emulators:exec --only firestore --project mathmaster-gate-rider \
++ *     --config tests/browser/emulator/firebase.json \
++ *     "node --import ./tests/integration/support/emulatorTransactions.mjs --test tests/integration/gateRiderServerGrading.test.mjs tests/integration/gateRiderServerHeldWhileOff.test.mjs"
++ *
++ * tests/tools/gateRiderSharedGrading.test.mjs holds the grader as a function.
++ * This drives the REAL `ingestStudentSubmissions` callable, with the switch on
++ * for this process only, against an assignment stored in the emulator the way
++ * a lesson is. The server marks the track on ITS copy of the gates; a verdict
++ * or a set of gates the browser sends is ignored.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++
++const PROJECT = 'mathmaster-gate-rider-e2e';
++assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'FIRESTORE_EMULATOR_HOST must be set — this suite must never reach a real project.');
++process.env.GCLOUD_PROJECT = PROJECT;
++process.env.GOOGLE_CLOUD_PROJECT = PROJECT;
++process.env.FIREBASE_CONFIG = JSON.stringify({ projectId: PROJECT });
++globalThis.__GATE_RIDER__ = true;
++
++const { CLASS_ID, db, ingest, readGradeDoc, seedFixture, seedRosteredStudent, submissionEnvelope, teardownFixture } = await import('./canonicalPersistenceHarness.mjs');
++const { buildToolResponse } = await import('../../functions/shared/serverGrading/toolResponseContract.mjs');
++const { GATE_RIDER_ASSIGNMENT_ID: ASSIGNMENT_ID, gateRiderAssignment } = await import('./support/gateRiderFixture.mjs');
++
++const [QUESTION] = gateRiderAssignment(CLASS_ID).sections[0].questions;
++const track = (roots, halves = 2) => ({ track: { roots, halves } });
++const submit = async (studentId, work, { attempts = 0, tamper = (response) => response } = {}) => {
++  const response = tamper(buildToolResponse({ question: QUESTION, toolId: 'gateRider', mode: 'ride', contractVersion: 1, work }));
++  const envelope = { ...submissionEnvelope({ actionId: `${studentId}-ride-${attempts}`, questionIndex: 0, assignmentId: ASSIGNMENT_ID, previousTotalAttempts: attempts, response }), questionId: QUESTION.questionId };
++  const [receipt] = await ingest(studentId, [envelope]);
++  const grade = await readGradeDoc(studentId);
++  return { receipt, record: grade?.gradesByAssignment?.[ASSIGNMENT_ID]?.['0'] || {} };
++};
++const assertMarkedWrong = ({ receipt, record }) => {
++  assert.equal(receipt.disposition, 'accepted', JSON.stringify(receipt));
++  assert.equal(record.status, 'attempted', JSON.stringify(record));
++  assert.equal(record.totalAttempts, 1);
++};
++let counter = 0;
++const student = async () => {
++  counter += 1;
++  await seedRosteredStudent(`canonpersist-rider-${counter}`);
++  return `canonpersist-rider-${counter}`;
++};
++
++before(async () => {
++  await seedFixture();
++  await db.collection('assignments').doc(ASSIGNMENT_ID).set(gateRiderAssignment(CLASS_ID));
++});
++after(async () => {
++  await db.collection('assignments').doc(ASSIGNMENT_ID).delete();
++  await teardownFixture();
++});
++
++test('the stored question reads back with its gates, and holds no answer', async () => {
++  const stored = (await db.collection('assignments').doc(ASSIGNMENT_ID).get()).data();
++  assert.deepEqual(stored.sections[0].questions[0].gates, QUESTION.gates);
++  assert.doesNotMatch(JSON.stringify(stored), /"(answer|answers|acceptedAnswers|expected|solution|key)"/);
++});
++
++test('two quite different tracks that clear both gates are each marked right', async () => {
++  for (const work of [track([2, 1, -2]), track([2, -1, 4], 1)]) {
++    const { receipt, record } = await submit(await student(), work);
++    assert.equal(receipt.disposition, 'accepted', JSON.stringify(receipt));
++    assert.equal(record.status, 'correct', JSON.stringify([work, record]));
++  }
++});
++
++test('a track that misses a gate is a wrong try, and a right one after it stands', async () => {
++  const studentId = await student();
++  assertMarkedWrong(await submit(studentId, track([2, 1, 1])));
++  const second = await submit(studentId, track([2, 1, -2]), { attempts: 1 });
++  assert.equal(second.record.status, 'correct', JSON.stringify(second.record));
++});
++
++test('a verdict and a set of gates sent by the browser are ignored', async () => {
++  const gates = [{ type: 'factor', at: 5 }];
++  assertMarkedWrong(await submit(await student(), { ...track([5, 5, 5]), gates, isCorrect: true, score: 1 }, {
++    tamper: (response) => ({ ...response, isCorrect: true, score: 1, question: { gates }, gates, parts: [{ id: 'gate-1', isCorrect: true, credit: 1 }] }),
++  }));
++});
++
++test('the opening track, and numbers the controls cannot reach, are never right', async () => {
++  for (const work of [{ track: QUESTION.startTrack }, track([2, 1, -20]), {}]) {
++    const sent = await submit(await student(), work);
++    assert.notEqual(sent.record.status, 'correct', JSON.stringify(sent));
++    console.log('not a track:', JSON.stringify([work, sent.receipt.disposition, sent.receipt.reason ?? null, sent.record.status ?? null]));
++  }
++});
+diff --git a/tests/integration/gateRiderServerHeldWhileOff.test.mjs b/tests/integration/gateRiderServerHeldWhileOff.test.mjs
+new file mode 100644
+index 000000000..845c75462
+--- /dev/null
++++ b/tests/integration/gateRiderServerHeldWhileOff.test.mjs
+@@ -0,0 +1,50 @@
++/*
++ * GATE RIDER WITH THE SWITCH OFF, THROUGH THE REAL GRADING FUNCTION.
++ * (How to run: see gateRiderServerGrading.test.mjs.)
++ *
++ * As it ships. If a Gate Rider question ever reached a student while the
++ * switch is off, the server does not mark it by any other rule: the submission
++ * is held for the teacher ('gate-rider-off', submissionIngestion.mjs).
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++
++const PROJECT = 'mathmaster-gate-rider-off-e2e';
++assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'FIRESTORE_EMULATOR_HOST must be set — this suite must never reach a real project.');
++process.env.GCLOUD_PROJECT = PROJECT;
++process.env.GOOGLE_CLOUD_PROJECT = PROJECT;
++process.env.FIREBASE_CONFIG = JSON.stringify({ projectId: PROJECT });
++
++const { GATE_RIDER } = await import('../../functions/shared/gateRiderSwitch.mjs');
++const { CLASS_ID, db, ingest, readGradeDoc, seedFixture, seedRosteredStudent, submissionEnvelope, teardownFixture } = await import('./canonicalPersistenceHarness.mjs');
++const { buildToolResponse } = await import('../../functions/shared/serverGrading/toolResponseContract.mjs');
++const { GATE_RIDER_ASSIGNMENT_ID: ASSIGNMENT_ID, gateRiderAssignment } = await import('./support/gateRiderFixture.mjs');
++
++const [QUESTION] = gateRiderAssignment(CLASS_ID).sections[0].questions;
++const STUDENT = 'canonpersist-rider-off-1';
++
++before(async () => {
++  await seedFixture();
++  await db.collection('assignments').doc(ASSIGNMENT_ID).set(gateRiderAssignment(CLASS_ID));
++  await seedRosteredStudent(STUDENT);
++});
++after(async () => {
++  await db.collection('assignments').doc(ASSIGNMENT_ID).delete();
++  await teardownFixture();
++});
++
++test('with the switch off as shipped, a right track is held for the teacher and never recorded right', async () => {
++  assert.equal(GATE_RIDER, false);
++  assert.equal(globalThis.__GATE_RIDER__, undefined);
++  const response = buildToolResponse({ question: QUESTION, toolId: 'gateRider', mode: 'ride', contractVersion: 1, work: { track: { roots: [2, 1, -2], halves: 2 } } });
++  const envelope = {
++    ...submissionEnvelope({ actionId: `${STUDENT}-off`, questionIndex: 0, assignmentId: ASSIGNMENT_ID, response }),
++    questionId: QUESTION.questionId,
++    // A browser claiming it was right changes nothing.
++    record: { totalAttempts: 1, attemptCount: 1, status: 'correct', isCorrect: true },
++  };
++  const [receipt] = await ingest(STUDENT, [envelope]);
++  const record = (await readGradeDoc(STUDENT))?.gradesByAssignment?.[ASSIGNMENT_ID]?.['0'] || {};
++  assert.notEqual(record.status, 'correct');
++  assert.match(JSON.stringify({ receipt, record }), /gate-rider-off/);
++});
+diff --git a/tests/integration/support/gateRiderFixture.mjs b/tests/integration/support/gateRiderFixture.mjs
+new file mode 100644
+index 000000000..2a3aee4db
+--- /dev/null
++++ b/tests/integration/support/gateRiderFixture.mjs
+@@ -0,0 +1,28 @@
++/*
++ * One stored assignment with a Gate Rider question that has many right
++ * answers, for the emulator suites (gateRiderServerGrading.test.mjs with the
++ * switch on, gateRiderServerHeldWhileOff.test.mjs with it off). Made-up
++ * content; the class id is the harness's own.
++ */
++export const GATE_RIDER_ASSIGNMENT_ID = 'canonpersist-gate-rider';
++
++export const gateRiderAssignment = (classId) => ({
++  title: 'Gate Rider on the emulator',
++  assignedClassIds: [classId],
++  releaseAt: new Date(Date.now() - 86_400_000).toISOString(),
++  dueAt: new Date(Date.now() + 86_400_000).toISOString(),
++  lateDueAt: new Date(Date.now() + 172_800_000).toISOString(),
++  schemaVersion: 5,
++  sections: [{
++    id: 'canonpersist-gate-rider-classwork',
++    role: 'classwork',
++    title: 'Classwork',
++    questions: [{
++      questionId: 'canonpersist-ride', id: 'canonpersist-ride', type: 'gateRider', toolId: 'gateRider', activityRole: 'classwork',
++      prompt: 'Build a cubic track that makes both facts true.',
++      gates: [{ type: 'factor', at: 2 }, { type: 'remainder', at: 0, value: 4 }],
++      startTrack: { roots: [-3, 1, 4], halves: 2 },
++    }],
++  }],
++  sectionAccess: { classwork: { defaultState: 'open', overridesByClassId: {} } },
++});
+diff --git a/tests/tools/gateRiderSharedGrading.test.mjs b/tests/tools/gateRiderSharedGrading.test.mjs
+new file mode 100644
+index 000000000..05b376048
+--- /dev/null
++++ b/tests/tools/gateRiderSharedGrading.test.mjs
+@@ -0,0 +1,101 @@
++/*
++ * GATE RIDER'S GRADER, run as the server runs it (the switch on for this
++ * process): from the question's own gates and four whole numbers, with nothing
++ * the browser claims read. Every track the controls reach is marked, for five
++ * questions, and held to division done here by hand.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++
++globalThis.__GATE_RIDER__ = true;
++const { gateRiderGrader } = await import('../../functions/shared/serverGrading/tools/gateRider.mjs');
++const { gradeWorkWithGrader } = await import('../../functions/shared/serverGrading/toolWorkGrading.mjs');
++
++const factor = (at) => ({ type: 'factor', at });
++const remainder = (at, value) => ({ type: 'remainder', at, value });
++const START = { roots: [-3, 1, 4], halves: 2 };
++const QUESTION = { type: 'gateRider', toolId: 'gateRider', gates: [factor(-2), factor(3), remainder(1, -12), remainder(-1, 8)], startTrack: START };
++const MANY = { ...QUESTION, gates: [factor(2), remainder(0, 4)] };
++const TOUCH = { ...QUESTION, gates: [{ type: 'touch', at: 2 }, remainder(-1, -9), remainder(1, 1)] };
++const RIGHT = { roots: [3, 3, -2], halves: 2 };
++const grade = (question, work) => gradeWorkWithGrader({ grader: gateRiderGrader(), question, work });
++const remainderAt = ({ roots, halves }, c) => {
++  const poly = roots.reduce((p, r) => { const out = [...p, 0]; p.forEach((k, i) => { out[i + 1] -= k * r; }); return out; }, [halves]);
++  return poly.reduce((carry, k) => carry * c + k, 0) / 2;
++};
++
++test('the right track is right in any order of its pegs', () => {
++  // (x + 2)(x - 3)(x - r) at 1 is -6(1 - r) and at -1 is -4(-1 - r): r = -1 gives -12 and 0, r = 3 gives 12 and 16 ...
++  const found = [];
++  for (let r = -6; r <= 6; r += 1) for (let halves = -8; halves <= 8; halves += 1) if (halves && remainderAt({ roots: [-2, 3, r], halves }, 1) === -12 && remainderAt({ roots: [-2, 3, r], halves }, -1) === 8) found.push({ r, halves });
++  assert.equal(found.length, 1, JSON.stringify(found));
++  const [{ r, halves }] = found;
++  for (const roots of [[-2, 3, r], [r, -2, 3], [3, r, -2]]) {
++    const result = grade(QUESTION, { track: { roots, halves } });
++    assert.deepEqual([result.graded, result.isComplete, result.isCorrect, result.score], [true, true, true, 1], roots.join());
++  }
++});
++
++test('every track the controls reach is marked as division says, for a question with many right answers', () => {
++  let right = 0;
++  for (let a = -6; a <= 6; a += 1) for (let b = a; b <= 6; b += 1) for (let c = b; c <= 6; c += 1) for (const halves of [-8, -4, -2, -1, 1, 2, 3, 4, 8]) {
++    const track = { roots: [a, b, c], halves };
++    const truth = remainderAt(track, 2) === 0 && remainderAt(track, 0) === 4;
++    const result = grade(MANY, { track });
++    assert.equal(result.isCorrect, truth, JSON.stringify(track));
++    if (truth) right += 1;
++  }
++  assert.ok(right >= 5, `${right} different tracks were right`);
++});
++
++test('part credit is one part for each gate, in order from the left, with what the track did there', () => {
++  const result = grade(QUESTION, { track: RIGHT });
++  assert.deepEqual(result.parts.map((part) => [part.id, part.isCorrect, part.graded !== false]), [['gate-1', true, true], ['gate-2', false, true], ['gate-3', false, true], ['gate-4', true, true], ['track', true, false]]);
++  assert.equal(result.score, 0.5);
++  assert.equal(result.isCorrect, false);
++  assert.equal(result.parts[1].label, 'Dividing by (x + 1) leaves remainder 8');
++  assert.equal(result.parts[1].response, `At x = −1 the track is at height ${remainderAt(RIGHT, -1)}.`);
++  assert.equal(result.parts[4].response, 'p(x) = (x + 2)(x − 3)²');
++});
++
++test('a "touch" gate wants the factor exactly twice', () => {
++  const first = (track) => grade(TOUCH, { track }).parts.find((part) => /exactly twice/.test(part.label)).isCorrect;
++  assert.equal(first({ roots: [2, 2, 5], halves: 2 }), true);
++  assert.equal(first({ roots: [2, 1, 5], halves: 2 }), false);
++  assert.equal(first({ roots: [2, 2, 2], halves: 2 }), false);
++});
++
++test('an untouched track, and anything that is not a track, is no answer: incomplete, never right', () => {
++  const works = [{ track: START }, {}, null, { track: null }, { track: { roots: [1, 2], halves: 2 } }, { track: { roots: [1, 2, 99], halves: 2 } }, { track: { roots: [3, -2, '1'], halves: 2 } },
++    { track: { roots: [3, -2, 1.5], halves: 2 } }, { track: { roots: [3, -2, 1], halves: 0 } }, { track: 'x' }, { roots: [3, -2, 1], halves: 2 }];
++  for (const work of works) {
++    const result = grade(QUESTION, work);
++    assert.notEqual(result.isCorrect, true, JSON.stringify(work));
++    assert.notEqual(result.isComplete, true, JSON.stringify(work));
++  }
++  // An opening track that happens to clear one gate earns nothing for it.
++  const opensOnOne = { ...QUESTION, startTrack: { roots: [-3, 1, 3], halves: 2 } };
++  assert.equal(grade(opensOnOne, { track: opensOnOne.startTrack }).score, 0);
++  assert.equal(grade(QUESTION, { track: { ...START, halves: 3 } }).isComplete, true, 'one number changed is an answer');
++});
++
++test('gates, a verdict or a start sent with the work are not read', () => {
++  const forged = { track: { roots: [5, 5, 5], halves: 2 }, gates: [factor(5)], isCorrect: true, score: 1, parts: [], startTrack: START };
++  const result = grade(QUESTION, forged);
++  assert.deepEqual([result.isComplete, result.isCorrect, result.score], [true, false, 0]);
++});
++
++test('a question that cannot be read is not marked at all', () => {
++  const result = grade({ ...QUESTION, gates: [factor(1), { type: 'hoop', at: 2 }] }, { track: RIGHT });
++  assert.deepEqual([result.graded, result.reason], [false, 'invalid-question']);
++});
++
++test('off: nothing is marked, whatever is sent', () => {
++  globalThis.__GATE_RIDER__ = false;
++  try {
++    const result = grade(QUESTION, { track: RIGHT });
++    assert.deepEqual([result.graded, result.reason], [false, 'gate-rider-off']);
++  } finally {
++    globalThis.__GATE_RIDER__ = true;
++  }
++});

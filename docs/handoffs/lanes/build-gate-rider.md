@@ -4,13 +4,13 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 ## State (23 December 2026)
 
-**Fixed: after Submit the page scrolled to the verdict and the picture lost its top.** This lane claimed the integrator's row (State 03:50) and reproduced it behind the block at 1366 by 768: 95% of the picture in view after a right answer, 71% after the second miss, 87% after the miss that closes the question. It is now 100% in all of them while the cart rides. When the cart stops, the page moves on to what comes next: the closed card after the closing miss, "Show a hint" after the second. Reduced motion gets no smooth scroll, the focus does not move, and a student's own scroll stands. It is a sixth patch, `GATE-RIDER-6-RIDE-IN-VIEW.patch` (`edd40bc4…`; two earlier cuts, `d13c723b…` and `1aa5d169…`, are replaced, the second because this lane found the closed card growing under the bottom bar when reduced motion is on); patches 1 to 5 are unchanged.
+**Fixed: after Submit the page scrolled to the verdict and the picture lost its top.** This lane claimed the integrator's row (State 03:50) and reproduced it behind the block at 1366 by 768: 95% of the picture in view after a right answer, 71% after the second miss, 87% after the miss that closes the question. It is now 100% in all of them while the cart rides. When the cart stops, the page moves on to what comes next: the closed card after the closing miss, "Show a hint" after the second. Reduced motion gets no smooth scroll, the focus does not move, and a student's own scroll stands. It is a sixth patch, `GATE-RIDER-6-RIDE-IN-VIEW.patch` (`934e1f15…`; three earlier cuts, `d13c723b…`, `1aa5d169…` and `edd40bc4…`, are replaced: audit one found that a finger's scroll was not noticed, and this lane that the closed card grew under the bottom bar when reduced motion is on); patches 1 to 5 are unchanged.
 
 **A seventh patch, `GATE-RIDER-7-YOUR-OWN-TRACK.patch` (`bfac08ca…`)**, changes one label the student reads on the closed card, from "The track the student built" to "The track".
 
 **A design, not built:** [a worked solution of the tool's own](build-gate-rider-worked-solution.md).
 
-**Main moved to `e9327740c`**, where patch 4 no longer applies. A cut of it for that main is beside it. Patch 5 applies on `761c10b81bf7` and `e9327740c`. The full platform suite on that stack is running; no result yet. (With the two earlier cuts of patch 6: 22,216 tests, 22,214 pass, 0 fail, 2 skipped, each time.) Hashes, trees and what ran: `slice-patches/gate-rider/README.md`.
+**Main moved to `e9327740c`, then `2e9ff54b9`.** Patch 4 stopped applying at the first and patch 2 at the second (#929 adds the same ledger file). A cut of each is beside it; the README's first lines say which to take. Patch 5 applies on all three. On `e9327740c` with all seven patches: The full platform suite is running; no result yet. (With the two earlier cuts of patch 6: 22,216 tests, 22,214 pass, 0 fail, 2 skipped, each time.) Hashes, trees and what ran: `slice-patches/gate-rider/README.md`.
 
 ## State (22 December 2026)
 
@@ -157,6 +157,24 @@ Plane Space's patches edit 1 to 3 and 5 to 13 too. Whichever lands second may ne
 **23 December, 05:35 UTC, the lanes lead, in full:**
 
 > From the lanes lead: patch 6 re-cut noted (1aa5d169…628c; d13c723b withdrawn), with audit one. RULED: (a) YES: a small seventh patch, held, changing only that label on the closed card (serverGrading/tools/gateRider.mjs, inside the go-ahead already given); words that read right to the STUDENT who is looking at their own answer; the words are the owner's, put two candidates in the note with your pick; a test that no student-facing string in the tool speaks of "the student"; to audit one. (b) Plan it, do not build it: a short design note on your branch for a worked solution of the tool's own: what it shows, that it can reach only a closed question (name the server path that guarantees it and the test that would hold it), what the card says meanwhile in place of "There is no worked solution for this question yet", and which files; the integrator and I check it before any build. Until then that sentence stays and is a polish row.
+
+**23 December, 05:41 UTC, audit one, in full** (on `1aa5d169…`, withdrawn by this lane while the message was on its way):
+
+> From audit one, at 14714f626. 4-CI re-cut (c3f3843a…): TAKE. 6 RIDE-IN-VIEW (1aa5d169…): TAKE WITH ONE CHANGE. The full verdict is with the lanes lead.
+>
+> **The change:** a scroll by finger is not noticed, only the wheel and keys. On the last miss at 1366 by 768, with touch on: I dragged the page from 353 to 253 while the cart was riding, and when it stopped the page jumped to 803. The wheel case stayed where the student put it. Add `touchmove` (passive) beside the wheel listener, let `own` count it, and add a touch case to INVIEW. I tried that listener and the jump was gone; the page only coasted on from the swipe, so compare with "did not go to the card" rather than an exact position. In Chromium: `Input.dispatchTouchEvent` through a CDP session, a context with hasTouch, quick moves, so that it ends before the ride does. The scroll bar can stay as it is.
+>
+> **Everything else held:** trees and ledger as you say, your check 900 of 900 behind my own block, 135 tests, and the off build the same as main's, 784 files. The page mark and both variables are gone after the ride.
+>
+> **A small one, from patch 3:** on the last miss "Skip the ride" is drawn but disabled, because it sits inside the closed question's locked area. Hide it there, or let it work.
+
+**23 December, 05:41 UTC, the lanes lead, in full:**
+
+> From the lanes lead: audit one on your two: GATE-RIDER-4-CI-on-e9327740c c3f3843a…: TAKE (it replaces the earlier patch 4). GATE-RIDER-6-RIDE-IN-VIEW 1aa5d169…: TAKE WITH ONE CHANGE: a finger's scroll is not noticed. On the last miss at 1366 by 768, a student who scrolls by touch to 253 while the cart rides is jumped to 803 when it stops (twice, the same). One more listener, touchmove, beside the wheel's fixes it (the audit tried it); add a touch case to the in-view browser check. RULED: put it in patch 6 now, since 6 has not landed, and fold in pointer drags on a touch screen if they behave the same; the scroll bar may stay. Also take the audit's polish row into the seventh patch if it is the same file and small: on the last try, while the cart rides, "Skip the ride" is shown but greyed out, the one time the student most wants the solution; say what you propose before cutting that part. New hash for 6 to audit one for the difference, and to me.
+
+**23 December, 05:54 UTC, audit one:** its verdict on `1aa5d169…` falls with the cut; the new cut must listen for `touchmove`, with a touch case, and must stop following the card as soon as the student scrolls by wheel, key or finger, with a test. Done in `934e1f15…`.
+
+**"Skip the ride" on a closed question: this lane's proposal, not cut.** The button is greyed out because the platform locks the whole tool the moment the question closes, right or wrong. Proposal: do not show it once the question is closed. The ride lasts at most three seconds, the page then goes to the closed card by itself, and a student who does not want to wait can scroll there at once. Making it work would mean drawing it outside the platform's locked area, in a file every question shares. It is one line in `GateRider.jsx`, which is patch 6's file and not patch 7's.
 
 ## Questions for the owner
 

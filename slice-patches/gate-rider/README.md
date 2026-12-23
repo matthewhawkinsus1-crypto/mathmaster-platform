@@ -8,7 +8,7 @@ Nothing here is applied to this branch's tree. The integrator gave its go-ahead 
 
 Base commit: main `44403d0d1fe9c7bdb7b7d87ab6cc6a39e4b5615e`. Switch: `GATE_RIDER`, off. Landing order is the order below. Apply each with `git apply --index`; `git write-tree` then gives the tree. In `submissionIngestion.mjs` Gate Rider lands after #929, TOOL-FEEDBACK, BLANK-SUBMIT-SPENDS-NO-TRY, REPLACEMENT-ASKS-THE-SECTION, the server guard 2A, Grab the Graph and Plane Space, so another re-cut is likely.
 
-**On main `e9327740c`, the newest at the time of writing, patch 4 no longer applies** (another step was added at the same place). `GATE-RIDER-4-CI-on-e9327740c.patch` is the same change cut there; take it instead of patch 4 on that main. The others apply unchanged.
+**What to take on main `2e9ff54b9`, the newest at the time of writing, in this order:** 1, `GATE-RIDER-2-GRADING-on-2e9ff54b9.patch`, 3, `GATE-RIDER-4-CI-on-e9327740c.patch`, 6, 7, then EXIT-TICKET-TIMING-ENDS and 5. The first patch 4 stopped applying at `e9327740c`, where another step was added at the same place. The first patch 2 stopped applying at `2e9ff54b9` (#929), which adds the same ledger file; the code in it is the same, line for line.
 
 | Patch | Goes on | What it holds | Tree after | sha256 |
 | --- | --- | --- | --- | --- |
@@ -17,28 +17,29 @@ Base commit: main `44403d0d1fe9c7bdb7b7d87ab6cc6a39e4b5615e`. Switch: `GATE_RIDE
 | `GATE-RIDER-3-TOOL.patch` | GATE-RIDER-2-GRADING | The tool, its registration, authoring, Pre-Flight, Full Assignment Audit, View Student Work, the browser check | `adb5edd9a6f96810bfe56b095434b6f76d4ef845` | `b228a338dfc1cf09279ec83c3c9d148555d693cb57d93cb3b38e326e6e3ba1a5` |
 | `GATE-RIDER-4-CI.patch` | GATE-RIDER-3-TOOL | **Integrator's files:** `student-runtime-browser-gates.yml`, `scripts/lib/ciAreas.mjs` | `39522f28102dfe506097058bf6916b55270ee556` | `1f15029647a85e57b9df092d4693ac60f018313eb449c25fa5f5a42291cb3a4e` |
 | `GATE-RIDER-5-TIMING-TEST.patch` | GATE-RIDER-4-CI, then EXIT-TICKET-TIMING-ENDS (`864c9a38…04d0`) | One test. **Red without EXIT-TICKET-TIMING-ENDS**, so it lands after it | `347c8f39b41c9dd2d88a1fa5f7b29de095fc1077` | `0c9ffe5cd09d7a00884e4078015cade3eaa2db130715d8c5c25569b7964e43bb` |
-| `GATE-RIDER-6-RIDE-IN-VIEW.patch` | main `761c10b81bf7` + patches 1 to 4 | The picture stays on screen while the cart rides, and then the page moves on to what comes next; its browser check. Needs only patch 3 under it, and goes before or after 4 and 5 | `3b6a53e52a059e411b9bc23d5c4dbaaaaf5d4c3a` | `edd40bc4b9fd79193f34e872af831411639d3ee1512b373c4f514587e7b7517a` |
-| `GATE-RIDER-7-YOUR-OWN-TRACK.patch` | main `761c10b81bf7` + patches 1 to 4 and 6 | **Integrator's file:** one label in `functions/shared/serverGrading/tools/gateRider.mjs`; its test. After 6 | `ec32bc389f2d5bc1f6014eb4ed78b68e2f4e1f16` | `bfac08ca6ab4fe2c160363cd43d50dbe957f7e4fbca6e4f61caf76409b4b7fe8` |
-| `GATE-RIDER-4-CI-on-e9327740c.patch` | main `e9327740c` + patches 1 to 3 | Patch 4 for that main | `dc3496781ce220cce9652546f78cfed5e71bbc3e` | `c3f3843aaf67f9aa330baaef52a2bc04929044fd212d543495a345cd50c612f0` |
+| `GATE-RIDER-6-RIDE-IN-VIEW.patch` | main `761c10b81bf7` + patches 1 to 4 | The picture stays on screen while the cart rides, and then the page moves on to what comes next; its browser check. Needs only patch 3 under it, and goes before or after 4 and 5 | `5a655d7035773aadd9be9374910113680ea5ef77` | `934e1f1561596d078321cd66b5a8de8a4fa58800898e1e0e917d7262ccdb4b56` |
+| `GATE-RIDER-7-YOUR-OWN-TRACK.patch` | main `761c10b81bf7` + patches 1 to 4 and 6 | **Integrator's file:** one label in `functions/shared/serverGrading/tools/gateRider.mjs`; its test. After 6 | `15a4a0232be72088f081d190549f70f24000b759` | `bfac08ca6ab4fe2c160363cd43d50dbe957f7e4fbca6e4f61caf76409b4b7fe8` |
+| `GATE-RIDER-2-GRADING-on-2e9ff54b9.patch` | main `2e9ff54b9` + patch 1 | Patch 2 for that main: its two ledger lines join #929's file | `4adfc8d291c9ed84483470ad3b1b6825470a4b0d` | `dbcdf439b4c8a78476e566ed68138565c58af2ce0a52588ccc51c834b0b018bc` |
+| `GATE-RIDER-4-CI-on-e9327740c.patch` | main `e9327740c` + patches 1 to 3 | Patch 4 for that main and later | `dc3496781ce220cce9652546f78cfed5e71bbc3e` | `c3f3843aaf67f9aa330baaef52a2bc04929044fd212d543495a345cd50c612f0` |
 
-Trees after each, on the two later mains. The switch ledger exits 0 at every step on `e9327740c`, and for patches 1 to 4 and 6 on `761c10b81bf7`.
+Trees after each, on the three later mains. The switch ledger exits 0 at every step on `e9327740c` and `2e9ff54b9`, and for patches 1 to 4 and 6 on `761c10b81bf7`.
 
-| After | on `761c10b81bf7` | on `e9327740c` |
-| --- | --- | --- |
-| 1 | `22bd3ed71ec6e0516d61e6e5eb51d4ef35c0fae0` | `9bb53132e8552f67473a598b50493207739baad1` |
-| 2 | `57da3cef929165e6a1ae4a32ed2a91cc872006d0` | `8d42696a2a1cb09ace66dc2fea76ad71d5a5762d` |
-| 3 | `135dec85fc4777418ff4e4ebf705c8f2e8240117` | `c6b30531236aae18124d62c913a65e71b09e73a3` |
-| 4 (on `e9327740c`, the new cut) | `278bc9b079c444d0d3bd17f6a7cf4c2793297335` | `dc3496781ce220cce9652546f78cfed5e71bbc3e` |
-| 6 | `3b6a53e52a059e411b9bc23d5c4dbaaaaf5d4c3a` | `b77f34d264f25c0bcd8027716f79fc5b54b685ec` |
-| 7 | `ec32bc389f2d5bc1f6014eb4ed78b68e2f4e1f16` | `5f035549c0033600adc678d9ea57220bf8ccfe83` |
-| EXIT-TICKET-TIMING-ENDS | `c3457193f5984f8824a920815687c83f91378b53` | `d899fa21612e4bf0cbeb2fafbd93a01033b01a9f` |
-| 5 | `84a282b33c3f82b4463a807fcd01e5addc4ade74` | `7dcfe3f089b58d81feadd1a939b0a0f25db63078` |
+| After | on `761c10b81bf7` | on `e9327740c` | on `2e9ff54b9` |
+| --- | --- | --- | --- |
+| 1 | `22bd3ed71ec6e0516d61e6e5eb51d4ef35c0fae0` | `9bb53132e8552f67473a598b50493207739baad1` | `99d87492129868c372e6392ccab654de7c90b2d1` |
+| 2 (on `2e9ff54b9`, the new cut) | `57da3cef929165e6a1ae4a32ed2a91cc872006d0` | `8d42696a2a1cb09ace66dc2fea76ad71d5a5762d` | `4adfc8d291c9ed84483470ad3b1b6825470a4b0d` |
+| 3 | `135dec85fc4777418ff4e4ebf705c8f2e8240117` | `c6b30531236aae18124d62c913a65e71b09e73a3` | `83c3f7e56c358171bd97254745814c47777ffc87` |
+| 4 (from `e9327740c`, the new cut) | `278bc9b079c444d0d3bd17f6a7cf4c2793297335` | `dc3496781ce220cce9652546f78cfed5e71bbc3e` | `e38eff232b7bd3c416c4084f565edbe0efe46bfd` |
+| 6 | `5a655d7035773aadd9be9374910113680ea5ef77` | `6144eb075239d91b3dcb5e4c47593171c0485d6f` | `955b301190c27367078ea7f94a295ce712441551` |
+| 7 | `15a4a0232be72088f081d190549f70f24000b759` | `0393f68d7cb02a1f590b78d3c733324f8de85662` | `c1795164257302036c930ca0de57e25c89b8fdf2` |
+| EXIT-TICKET-TIMING-ENDS | `5f755d05ecf7749766f3bf0b6606ce12565408ce` | `59ac2acbabc7dd817a84c0e4950010dcb1ebbe25` | `22f3263a488bc4751d3a525d7fc27bc3558dfd2d` |
+| 5 | `4dca65b04fffacf6dd32822b7041613d275452fb` | `4d8cab2dce40bd17682b93e7300092cf598ea135` | `b73981c2d3bd6a6c80ac0f084ee489f914b6ae8f` |
 
 On `761c10b81bf7`, taking 5 before 6 and 7 ends on the same tree.
 
 ## Patch 6: the ride stays in view, and then the page moves on
 
-Do not take the two earlier cuts, `d13c723b…` and `1aa5d169…`. The second had a fault this lane found itself: under reduced motion the page moved to the closed card at once, the card then grew by 32 pixels as its mathematics was set, and its last line slid under the bottom bar. The page now follows the card for up to two seconds while it settles.
+Do not take the earlier cuts: `d13c723b…`, `1aa5d169…` and `edd40bc4…`. None of them noticed a student scrolling with a finger, which audit one found. The second also had a fault this lane found itself: under reduced motion the page moved to the closed card at once, the card then grew by 32 pixels as its mathematics was set, and its last line slid under the bottom bar. The page now follows the card for up to two seconds while it settles.
 
 After Submit the page scrolls to the words of the verdict, and at 1366 by 768 that took the top of the picture under the app's bars. Now the picture and the tool's own verdict stay in view while the cart rides. When it stops, the page goes as far as it must to show what comes next (the lanes lead's ruling, 23 December, 04:43 UTC). Measured on the test page with a copy of the lesson's bars (`gateRider.html?shell=app`), the same from the top of the page and with the tool scrolled up to work on it:
 
@@ -51,7 +52,7 @@ After Submit the page scrolls to the words of the verdict, and at 1366 by 768 th
 
 - **Reduced motion:** no ride plays, so the page goes to what comes next at once, in one step, with no smooth scroll.
 - **The focus does not move** when the page does. After the closing miss the platform itself puts it on the closed card, as it did before. "Skip the ride" goes away when it is used; a keyboard user's focus used to be lost with it and now goes to the first peg.
-- **A student who scrolls during the ride**, by wheel or by keys, is left where they went. Dragging the scroll bar is not noticed.
+- **A student who scrolls during the ride**, by wheel, key or finger, is left where they went, and the page stops following the closed card as soon as they do. Dragging the scroll bar is not noticed.
 - The change is in the tool's own two files. Nothing of the platform's is edited.
 
 ## Patch 7: the track's label
@@ -104,10 +105,10 @@ The check reads titles only to catch a section that was mistyped or named as a t
 
 **With patches 6 and 7** (23 December):
 
-- Browser check on `e9327740c` with everything: 10 sections, 902 checks, all pass. No request left the machine. The new section, INVIEW, was shown red by seven mutations: no scroll margin, moving on too early, never moving on, not following the card as it grows, moving after the student's own scroll, smooth scrolling under reduced motion, and the focus lost by "Skip the ride". The first and last were run on the cut before; the code they break has not changed.
+- Browser check on `e9327740c` with everything: 10 sections, 929 checks, all pass. No request left the machine. The new section, INVIEW, was shown red by nine mutations: no scroll margin, moving on too early, never moving on, not following the card as it grows, smooth scrolling under reduced motion, the focus lost by "Skip the ride", and the student's own scroll by wheel, by key and by finger not noticed. The first six were run on the cuts before; the code they break has not changed.
 - The test page now moves the question's record on after each try, as the app does; before, a third miss did not close the question there.
 - Off build on `e9327740c`, patches 1 to 4, 6 and 7: byte for byte main's (784 files). First load by content, switch on: +10 sign-in, +198 student, +207 teacher; patches 6 and 7 add nothing measurable to it.
-- On `e9327740c` with all seven and EXIT-TICKET-TIMING-ENDS: this tool's tests, the timing tests, the forced-colours test and the CI plan tests, 188 of 188. The emulator tests, 6 of 6. The full platform suite on that stack is running; no result yet.
+- On `e9327740c` with all seven and EXIT-TICKET-TIMING-ENDS: this tool's tests, the timing tests, the forced-colours test and the CI plan tests, 188 of 188. The emulator tests, 6 of 6. The full platform suite is running; no result yet.
 - Lint, the writing check and the theme-colour audit pass.
 - Not run again: the functions manifest. Patch 7 changes one label that `ingestStudentSubmissions` stores; no function is added or removed.
 
