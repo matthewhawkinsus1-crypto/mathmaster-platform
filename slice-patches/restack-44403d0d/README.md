@@ -1,5 +1,11 @@
 # The solver as a support, on main `44403d0d1fe9`: all twelve
 
+**FIRST LOAD: SWITCHED ON, THIS ADDS 70 COMPRESSED BYTES TO STUDENT HOME, WHICH HAS VERY LITTLE ROOM.** The integrator counts 989 bytes left on main before the check fails; my own build on `44403d0d` leaves 786. As these files ship, with the button's build switch off, they add 0. The 70 bytes (the same on teacher Home, 0 on sign-in) come only with that switch on, which today is the owner's preview.
+
+**NEWER MAINS:** all twelve, the alternative records patch and both letter-alone patches also apply exactly as cut on `761c10b81bf7` and on `3a13c5140e3c`, every ledger exit 0. Last trees of the twelve: `78e8507a6e1f` and `4e6af1c35201`.
+
+**A CLASH TO EXPECT:** the integrator's fix that opens a question on its work changes one line of `src/app/student/assignmentWorkspaceView.jsx` beside 5D's one line there (`assignmentCalculatorMode=`). Keep both. Whichever lands second is cut again.
+
 **HOW THEY CAN LAND.** The switch ledger compares a pull request with main, so the twelve patches alone cannot be one pull request: it fails from 1B on, because 1B, 5A and 5B rewrite lines that earlier cuts recorded. Three forms pass (each checked, exit 0), always in the order of `ROWS.txt`:
 
 | Form | Files |
@@ -8,7 +14,7 @@
 | **Three pull requests**, each on the one before: 0, 1, 2, 3A, 3B, 4; then 1B; then 5A, 5B, 5C, 5D, 5E | the twelve |
 | **One pull request** | the twelve, then `ALTERNATIVE-ONE-PULL-REQUEST-LEDGER-RECORDS.patch` last |
 
-The alternative patch changes three ledger records and nothing else: no product line, no test, no note. **Use it only for the one-pull-request form.** With either other form it fails the ledger. sha256 `918dadc56041aea7b65afbcaad1709eec56bcff06fb896251a17e648a8524904`, last tree `17d37b2b0f503389fdd5e443d4d47954864234b3`.
+The alternative patch changes three ledger records and nothing else: no product line, no test, no note. **Use it only for the one-pull-request form.** With either other form it fails the ledger. Audit one has confirmed it. sha256 `918dadc56041aea7b65afbcaad1709eec56bcff06fb896251a17e648a8524904`, last tree `17d37b2b0f503389fdd5e443d4d47954864234b3`.
 
 The two letter-alone patches (`../letter-alone/`) pass as one pull request or as two, on main alone or on the twelve. All fourteen as one pull request pass only with the alternative records patch.
 

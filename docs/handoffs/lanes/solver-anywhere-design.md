@@ -30,6 +30,8 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 | `5D-STUDENT-LESSON` | CONFIRMED, audit three (`726a73fa3`); same bytes | `02a5b7255248529302c2fe8c973e4d73fdf09d89` | exit 0 | `78cde004d7cf43212dd051a7255a1dc0fb53ff64a4c9120b307b9a24a6f8b144` |
 | `5E-PREVIEW` | TAKE, audit three; same bytes | `ad942a59c221acfd361f51ca7f3cae29035557d2` | exit 0 | `7d828217c2c10e92a6cbfc62aae1f2ca0ecef412ebd88ffc6b20c696e411cb5b` |
 
+**On newer mains** (`761c10b81bf7`, `3a13c5140e3c`) everything applies exactly as cut, every ledger exit 0; on the second, the nearest tests pass 327 of 327. Nothing needs a new cut. Student Home has 989 compressed bytes left (the integrator's count; 786 in my build): the button's 70 count against that when it is switched on. The integrator's open-a-question-on-its-work fix will meet 5D on one line.
+
 **How they can land:** as twelve pull requests, as three (0 to 4; 1B; 5A to 5E), or as one with `ALTERNATIVE-ONE-PULL-REQUEST-LEDGER-RECORDS.patch` applied last (ledger records only). The twelve alone in one pull request fail the ledger from 1B on. The README has the table.
 
 The 77 test files nearest these cuts and main's change: 916 of 916.
