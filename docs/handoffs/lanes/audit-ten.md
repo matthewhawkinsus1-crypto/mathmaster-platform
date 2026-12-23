@@ -13,7 +13,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | DOL-QUIZ-SERVER-MARKED-ONLY, third cut `89825882fde4…` | **TAKE, FINAL.** My full run is clean. Do not land `dd587c6469b7…`: it fails three Pre-Flight test files. Owner's yes, teachers see it |
 | AUDIT-SERVER-MARKED-ONLY, recut `6220acbbe6da…`, on top of it | **TAKE, FINAL**, with that cut of DOL-QUIZ |
 | TEST-SERVER-MARKED-ONLY `22054d05dbfb…`, on DOL-QUIZ and AUDIT | **TAKE**, once a full run is clean |
-| SECURE-TEST-ON-HOLD, recut `a9219b66e6a8…`, on main `e9327740c` | **TAKE**, once a full run is clean. Replaces `05e5d8b63fcb…` |
+| SECURE-TEST-ON-HOLD, third cut `2ab1ae2fd3dd…`, on main `e9327740c` | **TAKE**, once a full run is clean. Replaces `a9219b66e6a8…` and `05e5d8b63fcb…` |
 | SERVER-DECIDES-EVERY-MARK, second cut `c46d2edcebda…`, on CLIENT-VERDICT | **TAKE, FINAL.** The lane's full run on this tree is clean: 22,166 tests, 0 fail. Nothing owed |
 | GREYED-SUBMIT-IS-REACHABLE `6547ac985199…`, on BLANK-SUBMIT | **TAKE**; the lane's full run is clean |
 | TEST-REGRADE-BLANK-FIXTURE `9a6d1d3f32b6…` | **TAKE**, and land it with BLANK-SUBMIT: without it five emulator tests fail |
@@ -34,6 +34,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | ADDITIVE-INVERSE-QUESTION `fbce7ccd2416…`, on main `870b3d781` | **TAKE**, final: the lane reports a clean full run (22,112 tests, 0 fail) |
 | ANSWER-CHECK `97d5c7d44137…` and ANSWER-CHECK-2 `9134298edc59…` | **TAKE** both: nothing loads them. What was owed is in ANSWER-CHECK-3 |
 | ANSWER-CHECK-3 `f255823de046…`, after ANSWER-CHECK-2 | **TAKE**: nothing loads it. Two things are owed before any screen shows "checked": guided notes, and hints that name a wrong answer in words |
+| ANSWER-CHECK-4 `389911bbe194…`, after ANSWER-CHECK-3 | **TAKE**, once a full run is clean: nothing loads it. Before a screen shows "checked": a guided example can still hide a wrong answer, and the screen must not say that hints were checked |
 | CARDS-PREDICT `70076406cdfa…` | **TAKE**, switch off |
 | CARDS-CORRECTIONS `e8d9de5d46ad…` | **TAKE**, switch off. One action to add to its list of faults before the switch goes on |
 | CONTENT-FIXES-3-WORDING, recut `e6867112f622…`, and 5-TAGS, recut `9f0936baad55…` | **TAKE** for the keys, final: the lane reports a clean full run (22,290 pass, 0 fail, 2 skipped). **My TAKE on the earlier cut of 3-WORDING was wrong:** it broke a key. Do not use `fcf3825ec402…` |
@@ -940,6 +941,15 @@ Asked: does a student copy show an answer, and is every answer on a key right? I
 - **Switches off:** 0 of 783 built files differ from GEOMETRY-A6. Ledger 0 from main and from A6, lint 0, its 9 tests pass.
 - **Not run by me:** the full suite, the PDF in a browser.
 
+## SECURE-TEST-ON-HOLD, third cut (`2ab1ae2fd3dd…`, on main `e9327740c`, tree `a515d89b5a88`): TAKE, once a full run is clean
+
+- New since the recut: a held Test that was archived or unpublished stays away, and "more time" ends a day after the window opened.
+- **The pause exception, on the emulator.** With nobody part way through, or everyone finished, bringing the Test back is refused. With one student part way through, or locked, it is allowed.
+- **What the exception still lets in, to decide with Q274.** It has no time limit. With one student left part way through, a Test that had been archived for 60 days came back, and a classmate who had been given it but never began started it and got a question. A student whose session was never closed keeps this open.
+- **A way to lose less.** A held Test archived by mistake after everyone finished takes the results and Corrections away with it. It could be allowed back when no student holds a Test that has not been started, because making a new one asks the hold anyway. A suggestion, not owed.
+- 5 of 6 faults of mine are red. The sixth is owed as a test, not a fix: when a locked student no longer counts as part way through, no test sees it. I ran this patch's test, the other 93 emulator tests that archive or unpublish, and the platform tests of the clock.
+- Ledger 0, lint 0. **Not run:** the full suite, the build, and the tree with TEST-SERVER-MARKED-ONLY (the lane's run is on it).
+
 ## SECURE-TEST-ON-HOLD, recut (`a9219b66e6a8…`, on main `e9327740c`, tree `9a252bbfb2a5`): TAKE, once a full run is clean
 
 - Only `updateTestCycleAudience` changed, with its tests. Ledger 0, lint 0.
@@ -1023,3 +1033,13 @@ The first cut's faults are gone: every right answer I listed there is right agai
 - The new sentence stands on the screen before any check. The refusal on Check is shown only where results are shown, so a quiz gives nothing away.
 - **At the deploy:** it reaches published copies at once. A page left open on the old site does not show the sentence, and a student who uses the marked point there loses the marks.
 - 8 of 8 faults of mine are red, and 746 of 746 tests of this tool pass. Ledger 0, lint 0. **Not run:** the full suite, the build, a browser.
+
+## ANSWER-CHECK-4 (`389911bbe194…`, after ANSWER-CHECK-3, tree `82cd752b3bb7`): TAKE, once a full run is clean
+
+Nothing loads it yet, so nothing a teacher or student sees changes.
+
+- **What ANSWER-CHECK-3 let through is closed:** "no solution" in the prompt of a question that has one, guided steps, "x is 5", "the answer is 5", "x = 10/2 = 5", and an answer that calls the solution itself extraneous.
+- **The lane's own question, a "Worked example" that hides a wrong answer: yes, it still can.** For 2x + 3 = 7, these guided steps leave the question "checked": "Subtract 3: 2x = 10. Divide: x = 5", "Start with 2x = 10. x = 5", and "Solve 3x = 9: x = 3. Then in your question, x = 5". The first line of a mistaken working is taken for another problem. So is an example that solves its own problem wrongly ("Solve 3x = 9. x = 4").
+- **A rule that would close it:** the step is an example only when it opens with "Solve" and a whole problem. That problem is solved too, and everything the step claims must be its answer. Any other step called an example goes to a person.
+- **Hints** still pass with a wrong answer in other words: "You get 5", "x must be 5", "5 = x", "x = 2 or 5", "The solutions are 2 and 5", "No value of x works". A list of words will not end this. The screen should say that the answer was checked, and that the hints still need reading.
+- 8 of 8 faults of mine are red. Ledger 0 against main, lint 0. **Not run:** the full suite, the build, and the lane's count of 146 in 1,826.
