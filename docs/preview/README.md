@@ -159,7 +159,7 @@ Devon's Home in today's view, to compare: ![](laptop-devon-6-home-in-todays-view
 
 | Part | From | Audited |
 | --- | --- | --- |
-| Home, Assignments, one assignment, the question page, Grades, Late Passes, the top bar and More, My Path, Rewards, Tests, Recovery | the places lane's nine groups ready to merge (`235de3542`), exactly as they would merge | groups 1 to 8: yes, and asked again after a re-cut; group 9 (Home's loading, "Practice this skill"): not yet |
+| Home, Assignments, one assignment, the question page, Grades, Late Passes, the top bar and More, My Path, Rewards, Tests, Recovery | the places lane's nine groups ready to merge (`235de3542`), exactly as they would merge | yes; for group 9 (Home's loading, "Practice this skill") one more test is still to be written |
 | Moving examples, fill-in notes, and "Tips" | now in MathMaster's own code (`main`, #923), still switched off there | yes |
 | My goal, and the teacher's page of goals | goal setting lane, S1 corrections, E1, E2, E3, small numbers and its wording | the lane says E1 and E2 were; not checked here |
 | The new teacher view | teacher view lane, the iPad fix (T1) and P1 to P25 | no |
