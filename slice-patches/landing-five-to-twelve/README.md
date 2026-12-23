@@ -6,7 +6,7 @@ This is the third cut. The second broke one existing test, `setupEditGuard.test.
 
 #944 put its "could not save" message just above Assignment Review's footer, where notices were lifted to. File 1 now lifts a notice above that message as well, and its browser check tries it at three sizes.
 
-**How to land:** in the order below, with `git am`. Each file is one commit and stands on the one before it. They hold the same 41 audited patches, second cuts included; the audits took each patch alone. Audit eight read the first cut of these eight files: TAKE, in order, with the owner's yes. It read the second cut too, and asked for the change above. This cut is going back to it.
+**How to land:** in the order below, with `git am`. Each file is one commit and stands on the one before it. They hold the same 41 audited patches, second cuts included; the audits took each patch alone. Audit eight read the first cut of these eight files: TAKE, in order, with the owner's yes. It read the second cut too, and asked for the change above. It has read this cut: TAKE for all eight, in order, with the owner's yes. Its own count is 22,344 tests, 22,342 pass, 0 fail, 2 skipped (3 of its 12 parts ran on this cut, 9 on the second).
 
 | Order | File | sha256 | Tree after it |
 | --- | --- | --- | --- |
