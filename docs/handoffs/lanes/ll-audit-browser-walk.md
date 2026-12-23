@@ -2,6 +2,89 @@
 
 Branch `claude/lane-ll-audit-browser-walk`. Newest first. Findings only; nothing in the product was changed.
 
+## 2026-12-23, fourth verdict: the held cure for look-behind, and the notice
+
+**Read:** `claude/lane-safari-firefox-walk` at `c3980bd13` (the cut I was sent, `d1bce0e6…`), then `162ee41b0`, because the lane replaced the patch while I worked. **This verdict is for the current cut:** `open-on-older-safari.patch`, sha256 `4680a496…`, tree `55b642b4f4f7`. Base `main` `e9327740c`. Hashes and trees match the lane's page. Nothing was seen in Safari.
+
+### Verdict: SOUND as an offered draft, with one thing to fix first (S1)
+
+| Asked | Answer | How sure |
+|---|---|---|
+| 1. Today's browsers: same grading? | **Yes** | Measured |
+| 1. The server: untouched? | **Yes** | Measured |
+| 2. The stand-in: any text where it differs? | **None found** | Measured, in Node |
+| 2. Can a typed answer hang the page? | **Not that I could make it.** The slowest case at 5,000 characters was 108 ms here | Measured, in Node |
+| 3. Safari 15.4 to 16.3 | Opens | Imitated |
+| 3. iPadOS 15.0 to 15.3 | **Still the error screen**, or the notice if the second patch is taken | Imitated |
+| 4. Fetched by a current browser? | **Never** | Seen: 0 requests |
+| 5. Content security, serving | No policy blocks it. **Caching needs a rule: S1** | Read |
+| 6. First load | Sign-in 0, each Home **+93**, by content. `index.html` 2,231 to 2,329 bytes compressed (+98; the lane says 97) | Measured |
+
+### 1. Grading
+
+- **The two builds are the same program for a current browser.** I compared every built file as a parsed tree, with each pattern written one way, names aside. All but one are the same. The one is the editor's background worker: the patched build keeps a few unused patterns that main's build drops. No look-behind literal is left in the patched build. Styles are the same.
+- **The server runs main's code.** The patch has no line under `functions/`. The server is deployed from that folder as it stands, not from the web build, and none of the scripts that run before a deploy reads `vite.config.js`.
+
+### 2. The stand-in against Node's own engine
+
+| Test | Size | Differences |
+|---|---|---|
+| **The repository's own tests, 36 files on grading, answer forms and reading aloud.** Every look-behind went through the stand-in, and every call was made again on the native engine | 5.8 million calls, 198 patterns | **0**; none refused; none over 60 ms |
+| Made-up texts, first cut | 1.8 million | 0 |
+| Made-up texts aimed at the second cut's new code: over 500 characters, one pattern used on many texts in turn, a pattern used again inside its own replacement | 240,000 rounds, 857 long texts | **0** |
+
+**These tests can fail.** I planted five faults in the stand-in. The made-up texts caught all five and the repository's tests three. The two they missed were a look-back window of one character, and a fault only in texts over 500 characters.
+
+**Speed.** The first cut took up to 605 ms on 5,000 characters. The second takes 108 ms at worst, in one pattern of 98. An old iPad will be several times slower.
+
+### 3. Old devices, imitated in Chromium with the real sign-in
+
+| Copied | Cure | Cure and notice |
+|---|---|---|
+| Today's browser | in | in, no notice |
+| Look-behind missing only | in, student and teacher | not run |
+| iPadOS 15.8: also without the newer built-ins the app names | in, student and teacher | in (student) |
+| iPadOS 15.0 to 15.3 | "Something went wrong", student and teacher: `Object.hasOwn` is missing | the notice, before anyone types |
+
+At the 15.8 level, with the first cut, **63 of 63 demo-school steps worked** at 1024x768, all 27 tools included. The demo school has an `index.html` and build file of its own, which the patch does not touch, so I added the same lines there. The lane's page should say it did the same for its "20 of 20".
+
+iPadOS 15.0 to 15.3 matters little, since those iPads can update to 15.8. iPadOS 12 to 14 was not imitated.
+
+### 4 and 5. Fetching, security, serving
+
+- No current browser asked for the file, at sign-in or on Home, as student or teacher.
+- There is no content security policy in `index.html` or `firebase.json`, so nothing blocks it. If one is added later, both the inline line and `document.write` will need allowing.
+- `document.write` is right here: it is the plain way to make a script run before the app's own.
+
+**S1, fix before landing: the stand-in can go stale.** It has a fixed name and no cache rule in `firebase.json`; Firebase's default is an hour (from memory). It must match the patterns in the app: it holds hand-written equals for some, and refuses any it does not know. After a later deploy that changes one of those, an old iPad could run the new app with the old stand-in, and see the error screen for up to an hour. Cure: the same no-cache rule `index.html` has, or a version in the address. `firebase.json` is not in the patch.
+
+### Smaller points
+
+| # | What |
+|---|---|
+| S2 | JSXGraph, the graphing calculator's library, reads `RegExp.$1`, which goes through the stand-in. It works in Chromium's engine. Old Safari's is not checked |
+| S3 | On iPadOS before 16.4 the secure Test should find no full screen, and not offer it (by reading) |
+| S4 | The editor's worker is outside the stand-in's reach, as the lane says. By reading, the page then does the work itself |
+| S5 | A pattern put together while the app runs could be refused only then. The 36 test files met none |
+
+### The notice
+
+`device-too-old-notice.patch`, sha256 `ea6a722c…`, over the cure gives tree `1caf897840f1`, as the page says. Its tests and the cure's pass together, 15 of 15. In the browser it showed at the 15.3 level, in place of sign-in, and not at 15.8 or on today's. With both, `index.html` is 2,566 bytes compressed (+335). I did not run it without the cure. **It is a placeholder until the owner writes the words.**
+
+### Also run
+
+Lint exit 0 and the switch ledger exit 0, both on the first cut. The cure's own test, 8 of 8, on the second.
+
+### Not run
+
+- Real Safari, any old iPad, and iPadOS 14 or older.
+- The full platform suite. I began it with the comparison on and stopped it, because it was too slow.
+- The demo-school steps on the second cut. Its build differs from the first only in the stand-in file; sign-in was run on it.
+
+### What it needs
+
+The integrator's word for `vite.config.js`, `index.html` and, for S1, `firebase.json`. The owner's yes to older iPads, to the bytes, and to the notice's words. Then one real iPad on 15.8, which nothing here replaces.
+
 ## 2026-12-23, third verdict: the corrected rig, and a correction of mine
 
 **Read and run:** `claude/lane-safari-firefox-walk` at `41504acce`. Chromium 159.0.8154.112. No attempt reached a real host.
