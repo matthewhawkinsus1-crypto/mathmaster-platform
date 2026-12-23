@@ -46,6 +46,10 @@ Its browser check, in GitHub's fonts, passes at both sizes and fails at both on 
 
 The program line also goes on main alone, on #926 and on batches five to seventeen. There, the ledger record file `TeacherWorkspace.jsx.json` clashes (keep both sides' records), and on #926 the workflow file does too. On a base other than this one the ledger must be checked again.
 
+**On a phone** a long title is cut short before "Existing", with this patch and without it. The change shows there only for short titles. The patch's own note does not say so.
+
+**Audit eight:** nothing wrong; its verdict waits for the full run. Beside the eight landing files it clashes only in that ledger record.
+
 The Library's review had the same slip (row 340, in landing group 3). It is mended the same way there.
 
 ![Review / Edit Setup before and after: the title twice, then once](pictures/setup-title.jpg)
