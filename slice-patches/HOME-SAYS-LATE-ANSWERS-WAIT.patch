@@ -41,10 +41,10 @@ index 26622d8d7d41199b51b9de73ef22bd64ce12c2ce..b349491a3319e07f302df2fcf89d8686
  {"key":"6e13a079a2d284f5","at":"+1,42 (added)","box":"a","what":"The teacher decides a late answer; tries they did not count are counted by number, and an answer to a new version not on the record gets its own words"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
-index 410c98d3aa6eb8f7f2de740bc5db76afa958fc99..8f579b2520c9610503d3c311386f3cf667f5d9e0 100644
+index 410c98d3aa6eb8f7f2de740bc5db76afa958fc99..bde841691d877eb91a28c0dbeddc44f46510764c 100644
 --- a/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
 +++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
-@@ -4,20 +4,33 @@
+@@ -4,20 +4,34 @@
  {"key":"10fef65f88194e79","at":"+371","box":"a","what":"The new view only: the not-started box counts every row with that label; the Grading card claims only what Home read"},
  {"key":"18b381ff0999ca07","at":"+160","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
  {"key":"18ffc92f0a169add","at":"+372","box":"a","what":"The new view only: a teacher with no class is not a student to check on; classes with no bell times are found; the Run class card says when no class is on today's bells"},
@@ -56,6 +56,7 @@ index 410c98d3aa6eb8f7f2de740bc5db76afa958fc99..8f579b2520c9610503d3c311386f3cf6
  {"key":"4d1e449f91232932","at":"+171,4","box":"a","what":"The new view only: a teacher with no class is not a student to check on; classes with no bell times are found; the Run class card says when no class is on today's bells"},
  {"key":"4f2dafdfe35ab9c9","at":"+180","box":"c","what":"The same rows from the same rule"},
  {"key":"610d6df1d6eb7922","at":"+153","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
++{"key":"6ce0288072d9baff","at":"+416,3","box":"a","what":"The new view's Grading card opens To review on every class, because its number counts every class; it kept the class at the top. Needs the owner's yes"},
  {"key":"6e31916ca47ec1c1","at":"+153","box":"a","what":"The new view only: the not-started box counts every row with that label; the Grading card claims only what Home read"},
 +{"key":"871b961510d2a545","at":"+397","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
  {"key":"879344b56c03b1ca","at":"+25,4","box":"c","what":"The same rows from the same rule"},
@@ -159,7 +160,7 @@ index 4d4a778562e82d700898c4debfedd531db71cc9a..841cd8a6ac914d056a8b364d7c49850b
  
  /** What happened to one row's answers, in a sentence. */
 diff --git a/src/platform/teacher/nextView/homeModel.js b/src/platform/teacher/nextView/homeModel.js
-index 3b7c09d107d3b6832390ec4b2120d2d8c0e22d4d..bc7e022cd39c586174fc94ef9883cc79bb321a12 100644
+index 3b7c09d107d3b6832390ec4b2120d2d8c0e22d4d..924ac1d9bdaca97a99ddba01280d3669bfdc8cf2 100644
 --- a/src/platform/teacher/nextView/homeModel.js
 +++ b/src/platform/teacher/nextView/homeModel.js
 @@ -168,7 +168,7 @@ export const roomRowsFor = (room, filter) => {
@@ -273,11 +274,23 @@ index 3b7c09d107d3b6832390ec4b2120d2d8c0e22d4d..bc7e022cd39c586174fc94ef9883cc79
    const family = needsYou.filter((row) => row.kind === NEEDS_YOU_KIND.FAMILY).length;
    return [
      {
+@@ -388,8 +413,9 @@ export const buildHomeJobs = ({
+       hint: 'Gradebook, student work, regrades, Recovery',
+       count: grading.count,
+       // Always the queue the line counts (To review), with something waiting or with nothing: a card that
+-      // said "open To review" opened the gradebook.
+-      target: { tab: 'actionCenter' },
++      // said "open To review" opened the gradebook. On every class: the line counts all of them, and To
++      // review lists only one while one is chosen.
++      target: { tab: 'actionCenter', allClasses: true },
+     },
+     // A district with no gradebook sync keeps the card for MathMaster's own grade files, and nothing of a sync.
+     !gradebookSync ? {
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index d5879490c47a0d0f0562fd3c289c4a2f7b25d02d..e712f71c0454250cbd5dad0cc183ee618c840ab7 100644
+index d5879490c47a0d0f0562fd3c289c4a2f7b25d02d..c72455d78e69aec42f57c1992d2010c4b1f3cdfc 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-@@ -196,6 +196,32 @@ const JOURNEYS = [
+@@ -196,6 +196,37 @@ const JOURNEYS = [
      await page.locator('[data-job="grading"]', { hasText: 'No review, question or retest waiting' }).waitFor({ timeout: WAIT });
      await done('held-home');
    }, BASE.replace(/\?.*/, '?reset=1&recovery=p0&weeklyPath=ok&p3Over=1')],
@@ -301,10 +314,15 @@ index d5879490c47a0d0f0562fd3c289c4a2f7b25d02d..e712f71c0454250cbd5dad0cc183ee61
 +    await page.locator('[data-job="grading"]', { hasText: 'Late answers: 2' }).waitFor({ timeout: WAIT });
 +    await row.scrollIntoViewIfNeeded();
 +    await done('late-home');
-+    await row.getByRole('button', { name: 'Open To review' }).click();
++    // Another class is chosen at the top. The row and the Grading card count every class, and both open them all.
 +    const section = page.locator('section[aria-labelledby="late-answers-title"]');
-+    await section.locator('li').first().waitFor({ timeout: WAIT });
-+    if (await section.locator('li').count() !== 2) throw new Error(await section.innerText());
++    for (const press of [page.locator('[data-job="grading"]'), row.getByRole('button', { name: 'Open To review' })]) {
++      await place(page, 'home');
++      await chooseClass(page, 'c-alg1-p1');
++      await press.click();
++      await section.locator('li').first().waitFor({ timeout: WAIT });
++      if (await section.locator('li').count() !== 2) throw new Error(await section.innerText());
++    }
 +    await done('late-review');
 +  }, BASE.replace(/\?.*/, '?reset=1&weeklyPath=ok&p3Over=1')],
    ['openWork', 'Class grid: only a lesson not due yet has the grey number; a grade on one that is due keeps its colour', async (page, done) => {
@@ -323,6 +341,40 @@ index 603099fb3700d43d7b5c14ad7a624e587c49baa1..259d3d56f537902ffbe5230be223b026
  export const serverTimestamp = handle;
  export const db = {};
  export const app = {};
+diff --git a/tests/platform/newTeacherViewGrading.test.mjs b/tests/platform/newTeacherViewGrading.test.mjs
+index acd5166863159ab06e19e9a7978453bb0ee9090f..0a6cdb2b4b038bf23741ec165b5c9fa474d3ed4b 100644
+--- a/tests/platform/newTeacherViewGrading.test.mjs
++++ b/tests/platform/newTeacherViewGrading.test.mjs
+@@ -120,9 +120,9 @@ test('To review is a screen of Grading at the Action Center\'s address: no addre
+   // Home's Grading card goes to the queue it counts, with something waiting or with nothing (re-review 2).
+   const day = { inSession: [], next: null };
+   const gradingJob = (input) => buildHomeJobs({ day, ...input }).find((job) => job.id === 'grading');
+-  assert.deepEqual(gradingJob({ needsYou: [{ kind: 'integrity' }], questions: { status: 'ready', count: 0 } }).target, { tab: 'actionCenter' });
+-  assert.deepEqual(gradingJob({ needsYou: [], questions: { status: 'ready', count: 2 } }).target, { tab: 'actionCenter' });
+-  assert.deepEqual(gradingJob({ needsYou: [], questions: { status: 'ready', count: 0 } }).target, { tab: 'actionCenter' });
++  assert.deepEqual(gradingJob({ needsYou: [{ kind: 'integrity' }], questions: { status: 'ready', count: 0 } }).target, { tab: 'actionCenter', allClasses: true });
++  assert.deepEqual(gradingJob({ needsYou: [], questions: { status: 'ready', count: 2 } }).target, { tab: 'actionCenter', allClasses: true });
++  assert.deepEqual(gradingJob({ needsYou: [], questions: { status: 'ready', count: 0 } }).target, { tab: 'actionCenter', allClasses: true });
+ });
+ 
+ test('a screen can also be a view inside a tab (no address of its own): the frame carries it both ways', () => {
+@@ -453,14 +453,14 @@ test('re-review 2: Home\'s Grading card counts the Retest and Recovery follow-up
+   const counted = card({ status: 'ready', count: followUps.length });
+   assert.equal(counted.line, '1 retest or Recovery follow-up');
+   assert.equal(counted.count, 1);
+-  assert.deepEqual(counted.target, { tab: 'actionCenter' }, 'and the card opens To review');
++  assert.deepEqual(counted.target, { tab: 'actionCenter', allClasses: true }, 'and the card opens To review');
+   assert.equal(gradingWaiting({ needsYou: [], questions: NONE_ASKED, retests: { status: 'ready', count: 1 } }).nothingWaiting, false);
+   // Not read yet, slow, or failed: never "Nothing waiting".
+   assert.equal(card({ status: 'loading', count: null }).line, 'Checking retests…');
+   assert.equal(card({ status: 'loading', count: null, slow: true }).line, 'Retests: still loading…');
+   assert.equal(card({ status: 'failed', count: null }).line, 'Retest follow-ups could not be read');
+   assert.equal(card({ status: 'ready', count: 0 }).line, 'Nothing waiting');
+-  assert.deepEqual(card({ status: 'ready', count: 0 }).target, { tab: 'actionCenter' });
++  assert.deepEqual(card({ status: 'ready', count: 0 }).target, { tab: 'actionCenter', allClasses: true });
+   // No Test Cycle: nothing is asked of the server.
+   const asked = [];
+   assert.deepEqual(await readRetestRecoveryActions({ assignments: [{ id: 'plain' }], list: async (input) => { asked.push(input); return { rows: [] }; }, project: projectTestCycleTeacherActions }), []);
 diff --git a/tests/platform/newTeacherViewLateAnswers.test.mjs b/tests/platform/newTeacherViewLateAnswers.test.mjs
 new file mode 100644
 index 0000000000000000000000000000000000000000..8df4a0096a53eb4915a88efdce29dc382a8978e4
@@ -460,3 +512,18 @@ index 0000000000000000000000000000000000000000..8df4a0096a53eb4915a88efdce29dc38
 +  assert.equal(asked.length, count + 1);
 +  assert.match(text(row(failed)), /\(2\+\)/);
 +});
+diff --git a/tests/platform/newTeacherViewWaiting.test.mjs b/tests/platform/newTeacherViewWaiting.test.mjs
+index 42cbea2dfd0dd12a2e7f5cc8161b8a04aaef7988..421a659bf9d1f018850f7fcdea3f7c14575f5ee8 100644
+--- a/tests/platform/newTeacherViewWaiting.test.mjs
++++ b/tests/platform/newTeacherViewWaiting.test.mjs
+@@ -115,8 +115,8 @@ test('findings 1 and 7: Home counts the family follow-ups Families → Contact l
+ 
+ test('findings 2 and 3: the Grading card opens To review, with something waiting or with nothing, and the tab is named "To review"', () => {
+   const card = (needsYou) => buildHomeJobs({ day, needsYou, questions: NONE_ASKED }).find((job) => job.id === 'grading');
+-  assert.deepEqual(card([]).target, { tab: 'actionCenter' });
+-  assert.deepEqual(card([{ kind: NEEDS_YOU_KIND.INTEGRITY }]).target, { tab: 'actionCenter' });
++  assert.deepEqual(card([]).target, { tab: 'actionCenter', allClasses: true });
++  assert.deepEqual(card([{ kind: NEEDS_YOU_KIND.INTEGRITY }]).target, { tab: 'actionCenter', allClasses: true });
+   assert.equal(tabLabel('actionCenter'), 'To review');
+   assert.equal(placeForTab('actionCenter').id, 'grading', 'the card is Grading\'s, and so is the screen it opens');
+   assert.equal(TEACHER_PLACES.flatMap((place) => place.tabs).some((entry) => entry.label === 'To do'), false);
