@@ -1,7 +1,7 @@
 From 131c681e938bd4b3f18d6b8e5435fa8c789724e5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 02:48:18 +0000
-Subject: [PATCH 1/3] Live Challenge: a test that a switched-off page keeps no
+Subject: [PATCH 1/5] Live Challenge: a test that a switched-off page keeps no
  pace in a class's memory
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -45,7 +45,7 @@ base-commit: 898eda746da987f918ad4b600ec03aa8d1731d0f
 From eba9ae0d6f28918afd326e304cc9f65dd28ed781 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 02:59:09 +0000
-Subject: [PATCH 2/3] Live Challenge: a No clock round says who it waits for
+Subject: [PATCH 2/5] Live Challenge: a No clock round says who it waits for
  (switch off)
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -253,7 +253,7 @@ index f41173304..55e97e7c4 100644
 From 1a70de9ed926046cfae857900baeaa8343f4a82b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 02:59:44 +0000
-Subject: [PATCH 3/3] Switch ledger: the No clock round
+Subject: [PATCH 3/5] Switch ledger: the No clock round
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
@@ -341,6 +341,89 @@ index 000000000..c9a2dc5a5
 +{"key":"5b2f653e67050828","at":"+386,5","box":"b","what":"LIVE_CHALLENGE_PACE off (needs LIVE_CHALLENGE_CAREFUL_CLOCK): a No clock round tells the host and a student who has answered what ends it, and names who is still working. Off, the build is main's. Tests: tests/platform/liveChallengePace.test.mjs, liveChallengeSwitchedOffScreens.test.mjs."},
 +{"key":"b55924264f85e2f1","at":"+292,6","box":"b","what":"LIVE_CHALLENGE_PACE off (needs LIVE_CHALLENGE_CAREFUL_CLOCK): a No clock round tells the host and a student who has answered what ends it, and names who is still working. Off, the build is main's. Tests: tests/platform/liveChallengePace.test.mjs, liveChallengeSwitchedOffScreens.test.mjs."}
 +]
+-- 
+2.43.0
+
+
+From 9b8f179dea6435c1f7e207280d7a8833e70a0b76 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 05:39:10 +0000
+Subject: [PATCH 4/5] Live Challenge: a No clock round is not in its last ten
+ seconds (switch off)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ src/components/liveChallenge/LiveChallengeStudent.jsx   | 3 ++-
+ tests/platform/liveChallengeQuestionStyle.test.mjs      | 2 +-
+ tests/platform/liveChallengeSwitchedOffScreens.test.mjs | 2 +-
+ 3 files changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/src/components/liveChallenge/LiveChallengeStudent.jsx b/src/components/liveChallenge/LiveChallengeStudent.jsx
+index 054abb06e..42c32efb6 100644
+--- a/src/components/liveChallenge/LiveChallengeStudent.jsx
++++ b/src/components/liveChallenge/LiveChallengeStudent.jsx
+@@ -281,7 +281,8 @@ export function ChallengeRound({
+   // Still waiting on the round's results well past this student's deadline:
+   // the server's sweep is closing it (LC20, challengeShellModel.js).
+   const lockedLong = !roundClosed && endsAtMs > 0 && elapsedMs - personalClock.durationMs >= LOCKED_WAIT_NOTICE_MS;
+-  const urgent = !expired && remainingMs <= 10000;
++  // No clock is not "no time left": the banner stays calm until a deadline is set.
++  const urgent = globalThis.__LIVE_CHALLENGE_PACE__ && endsAtMs <= 0 ? false : !expired && remainingMs <= 10000;
+   const resultKey = persistResult ? challengeResultKey(room.roomId, roundIndex, room.roundVersion) : null;
+   const [result, setResult] = useState(() => readStoredResult(resultKey));
+   const pendingKey = `live-challenge-pending-${room.roomId}-${roundIndex}-${room.roundVersion || 0}`;
+diff --git a/tests/platform/liveChallengeQuestionStyle.test.mjs b/tests/platform/liveChallengeQuestionStyle.test.mjs
+index 119808475..476671f02 100644
+--- a/tests/platform/liveChallengeQuestionStyle.test.mjs
++++ b/tests/platform/liveChallengeQuestionStyle.test.mjs
+@@ -165,7 +165,7 @@ test('the round bar shows standing, not just instructions', () => {
+   assert.match(student, /room\.secondChanceOf != null \? `FINAL ROUND/);
+   assert.match(student, /`Round \$\{roundIndex \+ 1\} of \$\{room\.roundCount\}`/);
+   assert.match(student, /Points banked this round/);
+-  assert.match(student, /const urgent = !expired && remainingMs <= 10000;/);
++  assert.match(student, /const urgent = globalThis\.__LIVE_CHALLENGE_PACE__ && endsAtMs <= 0 \? false : !expired && remainingMs <= 10000;/);
+ });
+ 
+ test('the countdown is announced to a screen reader, not only coloured', () => {
+diff --git a/tests/platform/liveChallengeSwitchedOffScreens.test.mjs b/tests/platform/liveChallengeSwitchedOffScreens.test.mjs
+index 55e97e7c4..0bf7f9c5b 100644
+--- a/tests/platform/liveChallengeSwitchedOffScreens.test.mjs
++++ b/tests/platform/liveChallengeSwitchedOffScreens.test.mjs
+@@ -70,7 +70,7 @@ const SWITCHES = {
+     'src/components/liveChallenge/ChallengeDryRun.jsx': [[/clockPace/, /a real game with no clock/], [/a real Pace Race/, /a real Timed Race/]],
+     'src/components/liveChallenge/ChallengeStudentShell.jsx': [[/No clock/], [/Pace Race/]],
+     'src/components/liveChallenge/ClassMemoryCard.jsx': [[/\.kind !== ["`]repeat["`]/], []],
+-    'src/components/liveChallenge/LiveChallengeStudent.jsx': [[/Round complete for you\. \$\{/, /is recorded\. \$\{/], []],
++    'src/components/liveChallenge/LiveChallengeStudent.jsx': [[/Round complete for you\. \$\{/, /is recorded\. \$\{/, /<= 0 \? !1 : /], []],
+     'src/platform/liveChallenge/challengeShellModel.js': [[/hint: "No clock: this round/], []],
+     'src/components/liveChallenge/LiveChallengeTeacher.jsx': [
+       // The second is what the setup sends with a new game.
+-- 
+2.43.0
+
+
+From c3058b23a8206ea3190f9ff35a87acf31db60c34 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 05:39:12 +0000
+Subject: [PATCH 5/5] Switch ledger: the No clock banner
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../src/components/liveChallenge/LiveChallengeStudent.jsx.json   | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+index 285d16c5e..bdcc0d9b2 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"04b31b019fad7f0a","at":"+1172,20","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"05914b933f2f49aa","at":"+1225","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: the boards count a stamped line room in points. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."},
++{"key":"2e6d0e5d2ebc4744","at":"+284,2","box":"b","what":"LIVE_CHALLENGE_PACE off: with it on, a round with no deadline is not shown as its last ten seconds (red, pulsing). Off, the build is main's. Test: tests/platform/liveChallengeSwitchedOffScreens.test.mjs."},
+ {"key":"4f6e8589b37c6199","at":"+80,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound only from student computers); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"673af316fefd1e34","at":"+772","box":"b","what":"LIVE_CHALLENGE_PACE off (needs LIVE_CHALLENGE_CAREFUL_CLOCK): a No clock round tells the host and a student who has answered what ends it, and names who is still working. Off, the build is main's. Tests: tests/platform/liveChallengePace.test.mjs, liveChallengeSwitchedOffScreens.test.mjs."},
+ {"key":"675c0afb6aa083f2","at":"+12","box":"b","what":"LIVE_CHALLENGE_PACE off (needs LIVE_CHALLENGE_CAREFUL_CLOCK): a No clock round tells the host and a student who has answered what ends it, and names who is still working. Off, the build is main's. Tests: tests/platform/liveChallengePace.test.mjs, liveChallengeSwitchedOffScreens.test.mjs."},
 -- 
 2.43.0
 

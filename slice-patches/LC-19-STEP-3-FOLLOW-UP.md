@@ -3,9 +3,9 @@
 Audit eleven's two changes to step 3 (verdict: TAKE WITH CHANGES). It ships **off**, behind `LIVE_CHALLENGE_PACE`. It goes on top of the other five patches.
 
 - **Base:** `LC-19-STEP-2-FOLLOW-UP.patch` (head `898eda746da9`), on main `3c11bfcef`.
-- **Patch:** `slice-patches/LC-19-STEP-3-FOLLOW-UP.patch` (`git format-patch --base`, 3 commits).
-- **Head commit:** `1a70de9ed926046cfae857900baeaa8343f4a82b`; **tree:** `8c1dbcdfa54c2658c16cf53aab4fbf6fbe2c410c` (`git am` on the base gives the same tree).
-- **sha256 of the patch:** `ab1da3dff3c1ef33b33d12ce100a37a3178348152a0a3c3dd9a487e7c245e252`.
+- **Patch:** `slice-patches/LC-19-STEP-3-FOLLOW-UP.patch` (`git format-patch --base`, 5 commits).
+- **Head commit:** `c3058b23a8206ea3190f9ff35a87acf31db60c34`; **tree:** `21346b641f71536062acb033cd3440962db5118e` (`git am` on the base gives the same tree).
+- **sha256 of the patch:** `6b06592a1a4e551799d65c813fbb736e06363a5b427de3ed3d561e5689f20a16`.
 
 ## The two changes
 
@@ -17,7 +17,13 @@ Audit eleven's two changes to step 3 (verdict: TAKE WITH CHANGES). It ships **of
    - If the teacher sets the closing cut-off, its countdown starts and the words go back to the ones for a clock.
 2. **The missing test.** A page built with the switch off neither keeps a pace in a class's memory nor gives one back. Taking out the inner guard turns it red. Taking out only the outer one does not, because the inner one already removes the pace.
 
-These three sentences are new words. The owner has not seen them.
+## One more fault, found in the browser look
+
+A student's bar was red, with a pulsing clock, for the whole No clock round. That is the alarm for the last ten seconds: the screen read "no deadline" as "no time left". With the switch on, the bar now stays calm until a deadline is set. Putting the old line back turns the switched-off screens test red. Main has the same fault in a Pace Race; that is `LC-PACE-RACE-BANNER.patch`. Both patches change this line. Keep that patch's line where they meet.
+
+## Words
+
+The three sentences above are new words. The owner has not seen them.
 
 ## What ran, on this commit
 
@@ -25,10 +31,9 @@ These three sentences are new words. The owner has not seen them.
 - **Planted faults:** 10 in the new code, all red, and the memory guard, red.
 - **Lint:** exit 0. **Switch ledger:** exit 0; box (b).
 
-## Still to run
-
-- **The full platform suite.**
+- **Full platform suite, on this head:** 22,164 tests, 22,162 pass, 0 fail, 2 skipped.
+- **A No clock round in a browser, switch on, before the banner fix:** a made-up class of two, the real server code, local emulator. One student answered. The teacher's screen read "1 of 2 joined students answered" and "Still working (1): Ben Student", beside End Round Now. The student who had answered read the new words, and their clock kept counting. The teacher pressed End Round Now, confirmed, and the round closed. The guard refused 0 requests; all 2,745 went to this machine. The script was a throwaway and is not in the patch.
 
 ## What did not run
 
-- A No clock round in a browser with the switch on.
+- The calm bar in a browser. It is held by a test of the built screen only.
