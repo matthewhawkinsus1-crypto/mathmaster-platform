@@ -30,6 +30,7 @@ In your script, instead of Playwright: `import { chromium } from '<this folder>/
 | Java (the Firestore emulator) | the refusing proxy if it uses it; the sealed network if it goes direct | `proxy.jsonl`, by proxy only |
 | **A shared worker's fetch, a worker's web socket, WebRTC, a tab opened over a CDP session** | **the sealed network only** | **no** |
 | **Whatever your driver's own `page.route` or `routeWebSocket` lets on, or everything after `unrouteAll()`** | **the sealed network only.** A driver's own route runs before the rig's; 52 files under `tests/browser` set one | **no** |
+| **A local address that redirects outside** | **the sealed network only** | only if something answers, which in the sealed network nothing does |
 | **A browser started some other way** | **the sealed network only** | **no** |
 
 The gaps were found by this rig's audit (`claude/lane-ll-audit-browser-walk`). The app itself uses no shared worker, WebRTC or service worker.
@@ -52,6 +53,10 @@ The gaps were found by this rig's audit (`claude/lane-ll-audit-browser-walk`). T
 - It writes `firebase.local-rig.json` in the checkout and removes it on `stop`.
 
 ## The walk on it
+
+**The 72 steps need this exact school checkout**, or the 64 school steps fail: `main` `5f52032`, with `tests/browser/teacherWorkflow/` from `claude/district-platform-phase2` at `6f0e93e0d` laid over it, and that commit's `src/platform/algebra/committedWorkSteps.js` added. Give its folder as `RIG_SCHOOL_TREE`. The app imports nothing from that extra file, so the steps show `main`'s own screens.
+
+`differences.mjs` compares times to the minute. Only the class buttons on the teacher's Home and the running exit ticket may differ, by up to 3 minutes. It leaves out pop-up messages, so one that only one engine shows is not reported.
 
 `SCHOOL=1 bash start.sh`, then `bash run.sh <chromium|firefox|webkit>` (`PW_ENGINES=<folder>` if the engine is not the container's own), then `bash in.sh node differences.mjs`. `drivers.mjs` runs the repository's own drivers on the engine named in `ENGINE`.
 

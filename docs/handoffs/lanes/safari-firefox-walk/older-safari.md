@@ -1,5 +1,7 @@
 # The app on Safari before 16.4: re-checked, and a held cure
 
+**Not for landing.** I cut this before I had read the lanes lead's ruling of 04:37 UTC, "do NOT draft a rewrite of the patterns (it touches grading)". It rewrites none and touches no grading file, but whether it is kept at all is the lead's to say. The lead's chosen way is a sentence on the first page that says the device is too old.
+
 **HELD DRAFT.** Main `e9327740c`. Nothing here was seen in Safari: Chromium was made to copy it.
 
 ## Re-checked on today's main
