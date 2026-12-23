@@ -48,16 +48,17 @@ index 000000000..b95e44ad6
 +{"key":"eb0cddacd0ea52a1","at":"+109,2","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). A line that registers or reads the balanceScale tool only when the switch is on, or its import; the build folds it away. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
-new file mode 100644
-index 000000000..961f63fa2
---- /dev/null
+index b9540a033..c48d53969 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
 +++ b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
-@@ -0,0 +1,5 @@
-+[
+@@ -1,4 +1,7 @@
+ [
 +{"key":"0d41a178c58e4e09","at":"+2459,8","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). A line that registers or reads the balanceScale tool only when the switch is on, or its import; the build folds it away. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."},
+ {"key":"6eae516b962529ce","at":"+311,27","box":"d","what":"SOLVELITERAL-KEEPS-ITS-KEY: an imported \"solve for a letter\" question keeps its key (acceptedAnswers), its formula and the balance workspace; every answer to one was marked wrong. Always on, at import only: no stored question changes, and no committed lesson has the shape. Tests: tests/platform/literalImportKeepsItsKey.test.mjs."},
 +{"key":"7fee194151ab3042","at":"+1205,3","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). A line that registers or reads the balanceScale tool only when the switch is on, or its import; the build folds it away. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."},
-+{"key":"9bed7272d43a3f32","at":"+28","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). A line that registers or reads the balanceScale tool only when the switch is on, or its import; the build folds it away. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
-+]
++{"key":"9bed7272d43a3f32","at":"+28","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). A line that registers or reads the balanceScale tool only when the switch is on, or its import; the build folds it away. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."},
+ {"key":"ecdc8ee4fd9de59a","at":"+1812","box":"d","what":"SOLVELITERAL-KEEPS-ITS-KEY: an imported \"solve for a letter\" question keeps its key (acceptedAnswers), its formula and the balance workspace; every answer to one was marked wrong. Always on, at import only: no stored question changes, and no committed lesson has the shape. Tests: tests/platform/literalImportKeepsItsKey.test.mjs."}
+ ]
 diff --git a/docs/plans/switch-ledger/src/platform/mobile/mobileToolProfiles.js.json b/docs/plans/switch-ledger/src/platform/mobile/mobileToolProfiles.js.json
 new file mode 100644
 index 000000000..031ea1fba
@@ -98,12 +99,12 @@ index 000000000..dc1111dfa
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScalePicture.jsx.json b/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScalePicture.jsx.json
 new file mode 100644
-index 000000000..3b1306616
+index 000000000..b1e7ed0a8
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScalePicture.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"5bacc7675197cf0a","at":"+1,74 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
++{"key":"72e5168d8b32d440","at":"+1,74 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/balanceScale/balanceScale.css.json b/docs/plans/switch-ledger/src/tools/balanceScale/balanceScale.css.json
 new file mode 100644
@@ -125,12 +126,12 @@ index 000000000..22ee80dde
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/balanceScale/balanceScaleScene.js.json b/docs/plans/switch-ledger/src/tools/balanceScale/balanceScaleScene.js.json
 new file mode 100644
-index 000000000..2c8e00b15
+index 000000000..54f035e3f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/balanceScale/balanceScaleScene.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"ab48c79e52ccf3d7","at":"+1,79 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
++{"key":"d1f651d1861d5cf7","at":"+1,86 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/balanceScale/balanceScaleSound.js.json b/docs/plans/switch-ledger/src/tools/balanceScale/balanceScaleSound.js.json
 new file mode 100644
@@ -328,7 +329,7 @@ index 43244db0d..07bb67697 100644
  
  export default function MathToolsLab() {
 diff --git a/src/platform/contract/authoringIntentV5Core.js b/src/platform/contract/authoringIntentV5Core.js
-index 3d6fd9034..e56ae060d 100644
+index 4374e483b..87beae9c1 100644
 --- a/src/platform/contract/authoringIntentV5Core.js
 +++ b/src/platform/contract/authoringIntentV5Core.js
 @@ -25,6 +25,7 @@ import { radicalReplayErrors } from '../supports/workedExample/radicalReplay.js'
@@ -339,7 +340,7 @@ index 3d6fd9034..e56ae060d 100644
  
  const asArray = (value) => Array.isArray(value) ? value : value == null ? [] : [value];
  const isObject = (value) => value && typeof value === 'object' && !Array.isArray(value);
-@@ -1201,6 +1202,9 @@ const resolveIntentType = (q, actions) => {
+@@ -1228,6 +1229,9 @@ const resolveIntentType = (q, actions) => {
    // A calculator technique item: the student solves on the question's own graphing calculator, by a
    // named routine (functions/shared/calculatorTechniques/catalog.mjs). Only with the switch on.
    if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) && actions.includes('solveByGraphingEachSide')) return 'calculatorTechnique';
@@ -349,7 +350,7 @@ index 3d6fd9034..e56ae060d 100644
    // Matrix work is its own lab. It is decided before the systems rules below,
    // which would otherwise send a system written as A·X = B to the Systems
    // Workspace or to a symbolic answer box.
-@@ -2452,6 +2456,14 @@ const compileOne = (q, index, repairs) => {
+@@ -2479,6 +2483,14 @@ const compileOne = (q, index, repairs) => {
          out = copyCommon(q, { type, toolId: type, calculatorTechnique: q.calculatorTechnique });
          break;
        }
@@ -839,13 +840,13 @@ index 000000000..5df3ef89e
 +}
 diff --git a/src/tools/balanceScale/BalanceScalePicture.jsx b/src/tools/balanceScale/BalanceScalePicture.jsx
 new file mode 100644
-index 000000000..6b611c382
+index 000000000..5c6ebf7ce
 --- /dev/null
 +++ b/src/tools/balanceScale/BalanceScalePicture.jsx
 @@ -0,0 +1,74 @@
 +import React from 'react';
 +import { sideText } from '../../../functions/shared/toolMath/balanceScale/balanceScaleMath.mjs';
-+import { SCENE, beamAngle, endDrop, layoutPan, pieceLabel } from './balanceScaleScene.js';
++import { SCENE, beamAngle, endDrop, labelSize, layoutPan, pieceLabel } from './balanceScaleScene.js';
 +
 +/*
 + * THE BALANCE: THE PICTURE.
@@ -874,7 +875,7 @@ index 000000000..6b611c382
 +      ) : (
 +        <rect className="bs-shape" x={x} y={y} width={w} height={h - 1} rx="4" />
 +      )}
-+      <text className="bs-worth" x={middle} y={y + h * (balloon ? 0.5 : piece.of === 'x' ? 0.62 : 0.5)} dy="0.35em" textAnchor="middle" fontSize={Math.max(9, h * (piece.of === 'x' ? 0.42 : 0.52))}>{pieceLabel(piece)}</text>
++      <text className="bs-worth" x={middle} y={y + h * (balloon ? 0.5 : piece.of === 'x' ? 0.62 : 0.5)} dy="0.35em" textAnchor="middle" fontSize={labelSize(piece)}>{pieceLabel(piece)}</text>
 +    </g>
 +  );
 +};
@@ -1092,10 +1093,10 @@ index 000000000..d9bb708f2
 +});
 diff --git a/src/tools/balanceScale/balanceScaleScene.js b/src/tools/balanceScale/balanceScaleScene.js
 new file mode 100644
-index 000000000..78e5be88a
+index 000000000..1f1f9bab8
 --- /dev/null
 +++ b/src/tools/balanceScale/balanceScaleScene.js
-@@ -0,0 +1,79 @@
+@@ -0,0 +1,86 @@
 +/*
 + * THE BALANCE: WHERE EVERYTHING IN THE PICTURE GOES. Plain numbers, no React.
 + *
@@ -1112,8 +1113,15 @@ index 000000000..78e5be88a
 +
 +const SIZES = Object.freeze({
 +  x: { w: 30, h: 32 }, x10: { w: 44, h: 32 }, ones: { w: 22, h: 22 }, ones10: { w: 36, h: 22 },
-+  'x-balloon': { w: 32, h: 36 }, 'x10-balloon': { w: 46, h: 36 }, 'ones-balloon': { w: 26, h: 30 }, 'ones10-balloon': { w: 38, h: 30 },
++  'x-balloon': { w: 32, h: 36 }, 'x10-balloon': { w: 48, h: 36 }, 'ones-balloon': { w: 30, h: 30 }, 'ones10-balloon': { w: 40, h: 30 },
 +});
++
++/**
++ * How large a piece's worth is written. A balloon's is one size, and its
++ * balloon is wide enough that the writing stays clear of the coloured edge in
++ * the widest font a school's machine draws it in (DejaVu Sans).
++ */
++export const labelSize = ({ kind, of, h }) => (kind.endsWith('-balloon') ? 13 : h * (of === 'x' ? 0.42 : 0.52));
 +
 +/** A pan's amounts as pieces: tens first, then singles. */
 +export const panPieces = ({ x, ones }) => [['x', x], ['ones', ones]].flatMap(([of, amount]) => {
@@ -2488,10 +2496,10 @@ index a31c1be85..6fd1f535a 100644
  
 diff --git a/tests/tools/balanceScaleScene.test.mjs b/tests/tools/balanceScaleScene.test.mjs
 new file mode 100644
-index 000000000..033ecd181
+index 000000000..4576ba4d0
 --- /dev/null
 +++ b/tests/tools/balanceScaleScene.test.mjs
-@@ -0,0 +1,50 @@
+@@ -0,0 +1,69 @@
 +/*
 + * THE BALANCE: THE PICTURE'S NUMBERS. What is drawn is worth what the pan
 + * holds, nothing overlaps or leaves the pan, and the tilt says only that one
@@ -2500,7 +2508,7 @@ index 000000000..033ecd181
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { BALANCE_LIMITS, BALANCE_OPS } from '../../functions/shared/toolMath/balanceScale/balanceScaleMath.mjs';
-+import { SCENE, beamAngle, endDrop, layoutPan, panPieces, pieceLabel } from '../../src/tools/balanceScale/balanceScaleScene.js';
++import { SCENE, beamAngle, endDrop, labelSize, layoutPan, panPieces, pieceLabel } from '../../src/tools/balanceScale/balanceScaleScene.js';
 +
 +const PANS = [];
 +for (let x = -BALANCE_LIMITS.panX; x <= BALANCE_LIMITS.panX; x += 3) for (let ones = -BALANCE_LIMITS.panOnes; ones <= BALANCE_LIMITS.panOnes; ones += 7) PANS.push({ x, ones });
@@ -2526,6 +2534,25 @@ index 000000000..033ecd181
 +        assert.ok(apart, `${JSON.stringify(pan)}: two pieces overlap`);
 +      }
 +    });
++  }
++});
++
++test('a worth is written inside its own shape, clear of the edge, in the widest font it is drawn in', () => {
++  // DejaVu Sans Bold, which CI draws: how wide each character is and how tall a line's box is, in ems. CI's contrast
++  // review reads every pixel of that box, so a box that touches the edge is read against the edge's colour.
++  const WIDTH = { '\u2212': 0.838, x: 0.645 };
++  const wide = (text) => [...text].reduce((sum, character) => sum + (WIDTH[character] ?? 0.696), 0);
++  const TALL = 1.164;
++  const EDGE = 2;
++  const kinds = new Map([{ x: 11, ones: 11 }, { x: -11, ones: -11 }].flatMap(layoutPan).map((piece) => [piece.kind, piece]));
++  assert.equal(kinds.size, 8);
++  for (const [kind, piece] of kinds) {
++    const size = labelSize(piece);
++    assert.ok(size >= 11, `${kind}: large enough to read`);
++    const [halfWide, halfTall] = [(wide(pieceLabel(piece)) * size) / 2, (TALL * size) / 2];
++    // A balloon is an ellipse: its writing's corners are what reaches the edge first.
++    if (kind.endsWith('-balloon')) assert.ok((halfWide / (piece.w / 2 - EDGE)) ** 2 + (halfTall / (piece.h / 2 - EDGE)) ** 2 <= 1, `${kind}: "${pieceLabel(piece)}" touches the edge`);
++    else assert.ok(halfWide <= piece.w / 2 - EDGE, `${kind}: "${pieceLabel(piece)}" touches the edge`);
 +  }
 +});
 +

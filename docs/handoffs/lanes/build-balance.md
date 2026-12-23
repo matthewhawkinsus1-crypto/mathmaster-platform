@@ -21,6 +21,14 @@ This lane's runner did not set the fonts. It does now, and refuses to run a step
 
 **The draft-write red did not come back.** `test:draft-persistence` went red once on `0d0883f236ff`, switch on, with another browser job beside it: "a single draft write took 4.40ms (budget 4ms)". Run one at a time, three times each: main alone 0, 0, 0; switch off 0, 0, 0; switch on 0, 0, 0. The worst single endpoint-drag write in the nine was 0.60 ms. The switch does not turn it red. That the other job caused it is likely, not shown.
 
+**Red in CI's fonts, this tool's own, switch on only** (on `0d0883f236ff`): the Lab's contrast over gradients, 1 (off 0), and the same on a dark device, 1 (off 0). In CI's wider font "−1" is nearly as wide as its balloon, so the box around the writing touches the balloon's coloured edge: 2.69 to 1 in the light theme, 1.91 in the dark, where 4.5 is needed. In Inter both had passed. The check was not touched. **Patch 3 changes again:** balloons are wider, their writing is one smaller size, and a new test holds every worth inside its shape at that font's own widths (red with the old size). CI's two checks are being run again on it.
+
+### A sixth time: `dc8f618d28a3` (#936, #946)
+
+Patches 1, 2, 4 and 5 apply with the same bytes. Patch 3 needed its ledger record of `authoringIntentV5Core.js` joined with main's; no line of code moved. Hashes and trees: the held folder's README. The near tests pass, 634; the tool's own browser check, 10 of 10 in CI's fonts; the ledger on the whole stack, 0. All of CI's browser jobs start again on this main with this patch 3, so that every row has one base and one font.
+
+**On `0d0883f236ff`:** the tools tests, 2,053 pass; the near platform tests, 1,722 pass; the 16 plain checks, lint and the ledger, exit 0. In CI's fonts there, switch off and on: the Lab's WCAG ratchet 0 and 0.
+
 ## CI's browser checks (23 December 2026, being run)
 
 **The lead's rule (07:46 UTC):** run, on main alone and with the patches (switch off, and switch on in the rig), every browser check CI runs that touches a file they change, and send each check's name with its exit code. A check that turns red is never edited to pass.
