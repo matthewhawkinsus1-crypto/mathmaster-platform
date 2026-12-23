@@ -2,6 +2,13 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-23: AD-8 cut, HELD, NOT DELIVERED YET
+
+`slice-patches/polish-top-twenty/administration/reset-pin-looks-off.patch`, on main `e9327740ce0d`. Waits for the owner's yes. sha256 `f060207cb96bff2a11c9043de1ec79065500556b31518f4ac17d973786a04998`, tree after `4fd4263daed2f55ae9f443a3968cb3e3cfaead5d`. One line of `src/SignInAccess.jsx` (509): "Reset PIN" is drawn faded for a student with no PIN, when it is already switched off. Server functions touched: none.
+
+- **Ran:** its test, red with the fix removed; switch ledger, exit 0. **Not run yet:** build and first load, browser look, full suite.
+- **Beside the 13 other patches in that file, both orders, `git apply --3way`:** the source never conflicts with those that apply to this main. The one clash is the ledger record `docs/plans/switch-ledger/src/SignInAccess.jsx.json`; keep both entries. Seven do not apply to this main at all, with or without this one; none of them touches this button.
+
 ## 2026-12-23: audit three on the re-cuts and row 162
 
 | Patch | Verdict | State |
@@ -55,7 +62,7 @@ AD-5 to AD-10 and AD-14 are not cut: those two files are the integrator's and th
 | AD-7 | `src/SignInAccess.jsx:291` | "Root administration is server-authorized. Manage teacher access, student accounts, permanent erasure, and the administrative audit trail here." | "Manage teacher accounts, student accounts, permanent deletion and the record of what administrators did." |
 | AD-7, second line | `src/SignInAccess.jsx:296` | "the only number grade exports to TEAMS use" | "the only number grade exports use" |
 | AD-7, third line | `src/SignInAccess.jsx:315` and `:325` | "district/SIS student ID", "District/SIS Student ID" | "district student ID", "District student ID" |
-| AD-8 | `src/SignInAccess.jsx:509` | For a student with no PIN, "Reset PIN" is switched off but looks like a live button; only pointing at it says why | Draw it faded when it is off, as it already is while resetting. Taken back at first, then seen again in the phone pictures |
+| AD-8 | `src/SignInAccess.jsx:509` | For a student with no PIN, "Reset PIN" is switched off but looks like a live button; only pointing at it says why | **CUT**, held: `reset-pin-looks-off`. Taken back at first, then seen again in the phone pictures |
 | AD-9 | `src/SignInAccess.jsx:670` | the stored name with its underscores removed: "student passcode reset" | A short list of names to words beside the table ("Student PIN reset", "District ID changed"), and the stored name as now for any other. The stored record does not change |
 | AD-10 | `src/SignInAccess.jsx:326-327` | example text in two empty boxes | Example text in two empty boxes uses invented names. **Already cut by the polish fixes lane**, see below |
 | AD-14 | `src/SignInAccess.jsx:328` and `:472` | "Algebra I — Period 1 · Period 1" | Add the period only when the class's name does not already have it |

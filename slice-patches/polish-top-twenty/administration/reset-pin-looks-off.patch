@@ -1,0 +1,60 @@
+diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-reset-pin-looks-off.md b/docs/plans/switch-ledger/notes/polish-top-twenty-reset-pin-looks-off.md
+new file mode 100644
+index 000000000..527e079fd
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/polish-top-twenty-reset-pin-looks-off.md
+@@ -0,0 +1,11 @@
++# "Reset PIN" looks switched off when it is (lane: polish top twenty)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.** From row AD-8.
++
++**Where:** Administration, Accounts & sign-in, and a teacher's Student Access: a student with no PIN.
++
++| Today | Proposed |
++| --- | --- |
++| The button is off but drawn like a live one | The button is off and drawn faded, as it is while a PIN is being reset |
++
++**What does not change:** When it is off, its words, and what it does.
+diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+new file mode 100644
+index 000000000..2be6be398
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b113d07a93a426f0","at":"+509","box":"a","what":"NEEDS THE OWNER'S YES: Reset PIN looks switched off when it is (AD-8)"}
++]
+diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
+index 3ce290287..ec6fe419f 100644
+--- a/src/SignInAccess.jsx
++++ b/src/SignInAccess.jsx
+@@ -506,7 +506,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+ 
+                   <button
+                     type="button"
+-                    style={{ ...quietButton, opacity: resetting ? 0.6 : 1 }}
++                    style={{ ...quietButton, opacity: resetting || !student.hasPasscode ? 0.6 : 1 }}
+                     disabled={resetting || !student.hasPasscode}
+                     title={student.hasPasscode ? 'Clear this PIN so the student chooses a new one' : 'This student has no PIN to reset'}
+                     onClick={() =>
+diff --git a/tests/platform/resetPinLooksOff.test.mjs b/tests/platform/resetPinLooksOff.test.mjs
+new file mode 100644
+index 000000000..4da19f219
+--- /dev/null
++++ b/tests/platform/resetPinLooksOff.test.mjs
+@@ -0,0 +1,15 @@
++// "Reset PIN" looks switched off whenever it is (polish top twenty, AD-8).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++test('the Reset PIN button fades for the same reasons it is switched off', () => {
++  const source = executableSource(readFileSync(new URL('../../src/SignInAccess.jsx', import.meta.url), 'utf8'));
++  const start = source.lastIndexOf('<button', source.indexOf("'Reset PIN'"));
++  const button = region(source.slice(start), '<button', '</button>', 'the Reset PIN button');
++  const off = button.match(/disabled=\{([^}]+)\}/)?.[1];
++  const faded = button.match(/opacity: (.+?) \? 0\.6 : 1/)?.[1];
++  assert.ok(off?.includes('!student.hasPasscode'), 'it is off for a student with no PIN');
++  assert.equal(faded, off);
++});
