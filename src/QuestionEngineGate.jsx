@@ -9,6 +9,10 @@ import QuestionEngine from './QuestionEngine.jsx';
 // nothing below it is drawn (fallback: nothing), so no question shows before
 // the server's check.
 const ClosedWorkLatePass = lazy(() => import('./components/student/ClosedWorkLatePass.jsx'));
+// Classwork's note cards before its first question; not in the build with the switch off (CLASSWORK_NOTES). If they
+// cannot load, the question is drawn.
+const LazyClassworkNotesOpening = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotesOpening.jsx')
+  .catch(() => ({ default: ({ children }) => children }))) : null;
 
 /*
  * THE WORKSPACE'S QUESTION ENGINE (app/lazyScreens.js loads this, on demand,
@@ -25,8 +29,20 @@ const ClosedWorkLatePass = lazy(() => import('./components/student/ClosedWorkLat
  * the view is part of it, this file is not
  * (scripts/check-first-load-budget.mjs). Student Home prefetches this module
  * at idle, as it prefetched the engine (useStudentScreenPrefetch.js).
+ *
+ * With CLASSWORK_NOTES on, the first Classwork question waits too, behind its
+ * note cards (ClassworkNotesOpening.jsx), which are never locked.
  */
 export default function QuestionEngineGate(props) {
+  if (globalThis.__CLASSWORK_NOTES__ && props.classworkNotes?.opening && props.executionScope !== 'postDuePractice') {
+    return (
+      <Suspense fallback={null}>
+        <LazyClassworkNotesOpening notes={props.classworkNotes} studentProfile={props.studentProfile} skip={Boolean(props.assignmentLocked) || (Number(props.questionRecord?.totalAttempts) || 0) > 0}>
+          <QuestionEngine {...props} />
+        </LazyClassworkNotesOpening>
+      </Suspense>
+    );
+  }
   if (props.executionScope !== 'postDuePractice' || !props.assignmentId) return <QuestionEngine {...props} />;
   return (
     <Suspense fallback={null}>

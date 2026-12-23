@@ -76,6 +76,8 @@ export function createAssignmentPreflightControls(requireTeacherKit, setAssignme
         mode: reviewOptions.mode === 'update' ? 'update' : 'create',
         existingAssignmentId: reviewOptions.existingAssignmentId || null,
         allowQuestionRepair: reviewOptions.allowQuestionRepair !== false,
+        // Why repairs are locked, while they are (setupEditGuard.js QUESTION_LOCK_WORDS).
+        questionLock: reviewOptions.questionLock || 'work',
         sourceContentLineage: reviewOptions.sourceContentLineage || null,
         // The saved assignment this review was opened from (an update, or a
         // reuse for more classes): a Test Cycle's secure test reference is

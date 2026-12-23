@@ -1,3 +1,6 @@
 [
-{"key":"cd698095e735ffb7","at":"+1433","box":"a","what":"A question opens on its work on a slow computer too, for the owner's yes (notes/question-opens-in-place.md)"}
+{"key":"af863de14e6cd7be","at":"+13,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): -import { buildQuestionDraftKey } from '../../questionDraftStorage';"},
+{"key":"b8ac53a411643298","at":"+833,18","box":"b","what":"CLASSWORK_NOTES (off as shipped): +    const classworkNotes = globalThis.__CLASSWORK_NOTES__ ? renderMemo('classworkNotes', ["},
+{"key":"cd698095e735ffb7","at":"+1433","box":"a","what":"A question opens on its work on a slow computer too, for the owner's yes (notes/question-opens-in-place.md)"},
+{"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"}
 ]

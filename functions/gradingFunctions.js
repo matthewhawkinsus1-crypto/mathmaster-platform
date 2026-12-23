@@ -852,7 +852,6 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       classworkIndices,
       dolIndices,
       modelingLabMarker,
-      requireStepWork: serverGradingSettings.requireStepWork === true,
       privateOverride,
       // `now` is when the SERVER heard about this, which is the receipt's
       // business. The academic time is resolved from the capture, bounded by
@@ -1094,8 +1093,7 @@ exports.ingestStudentSubmissions = onCall(withCallerDistrict("ingestStudentSubmi
   const db = getFirestore();
   const now = Date.now();
   // Platform switches for server grading (settings/serverGrading), read once
-  // per call. `requireStepWork` retires the legacy Step Algebra step path once
-  // queues from clients built before step work existed have drained.
+  // per call.
   const serverGradingSettings = (await getSharedSetting(db, "serverGrading")).data() || {};
   const receipts = [];
   const hints = {};

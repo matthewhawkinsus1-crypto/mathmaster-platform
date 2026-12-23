@@ -9,8 +9,12 @@
  * ingestion, the deadline finalizer, Recovery and the response inspector all
  * use) and Pre-Flight's grading contract — and by nothing on the student's
  * first load.
+ *
+ * With them come the longer readings of a number box's own unit
+ * (fieldUnitReading.mjs), for the same reason.
  */
 import { registerFormSpecificComparator } from './answerUtils.mjs';
+import './fieldUnitReading.mjs';
 import { sameFactoredPolynomialExpression } from './factoredPolynomialExpressionEquivalence.mjs';
 import { sameSimplestRadicalForm } from './simplestRadicalFormEquivalence.mjs';
 

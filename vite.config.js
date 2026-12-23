@@ -3,10 +3,12 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
+import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitch.js'
+import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
+import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
 import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
 import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
 import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
-import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitch.js'
 import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
 
 /*
@@ -59,6 +61,10 @@ export default defineConfig(() => {
       // Calculator technique items (functions/shared/learningDesignSwitches.mjs), OFF
       // as shipped: the tool and every technique branch fold out of the build.
       'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),
+      // Worked examples whose steps move (the same module), OFF as shipped: folded out.
+      'globalThis.__MOVING_EXPLANATIONS__': JSON.stringify(MOVING_EXPLANATIONS),
+      // Classwork's fill-in-the-word notes (the same module), OFF as shipped: folded out.
+      'globalThis.__CLASSWORK_NOTES__': JSON.stringify(CLASSWORK_NOTES),
     },
     build: {
       // dist/.vite/manifest.json: what each chunk loads, for the student

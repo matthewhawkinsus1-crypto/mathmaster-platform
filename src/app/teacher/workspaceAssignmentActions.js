@@ -34,11 +34,14 @@ import { flattenV5Sections, rebuildV5SectionsFromQuestions } from '../../platfor
 import { canonicalV5PersistencePatch, getStoredAssignmentQuestions, getStoredAssignmentTypeProjection, getStoredAssignmentVariantMode, storedAssignmentToV5, testCycleContractFields, lessonSupportsFields } from '../../platform/contract/storedAssignmentV5.js';
 import { presentationPersistenceField } from '../../platform/staar/staarPresentation.js';
 import { normalizeQuestionWeight } from '../../platform/grading/questionWeights.js';
+import { classworkNotesSetting } from '../../platform/notes/classworkNotes.js';
 import { normalizeLessonPublishingIntentV5 } from '../../platform/authoring/lessonPublishingIntent.js';
 import { createQuestionId, normalizeAssignmentQuestions } from '../student/assignmentRuntimeHelpers.js';
 import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
 import { attachTestCycleContract, preflightTestCycleCandidate, updateTestCyclePolicy } from '../../services/testCycleService.js';
+import { askEveryStudentForWork } from '../../services/assessmentLifecycleService.js';
 import { TEST_CYCLE_CONTRACT_EDIT, planTestCycleContractEdit } from '../../platform/assessment/testCycleContractEdit.js';
+import { heldSetupChanges, lessonHasStudentWork, setupCheckFailedMessage, setupHeldMessage } from '../../platform/preflight/setupEditGuard.js';
 import { currentGradingPeriodStamp } from '../../platform/student/gradingPeriods.js';
 import { shouldAutoPublishClassroomPackage } from '../../platform/classroom/automaticClassroomPublishing.js';
 import { practicePassesAllowed, rewardPolicyAfterEdit, rewardPolicyForNewAssignment } from '../../platform/rewards/practicePassPolicy.js';
@@ -399,6 +402,7 @@ export function createAssignmentActions(scope) {
           classwork: teacherReview.guidedNotesBySection?.classwork || 'automatic',
           practice: teacherReview.guidedNotesBySection?.practice || 'off',
         },
+        ...(globalThis.__CLASSWORK_NOTES__ && teacherReview.classworkNotes ? { classworkNotes: classworkNotesSetting(teacherReview.classworkNotes) } : {}),
         releaseAt,
         prerequisiteAssignmentId: null,
         completionRule,
@@ -747,36 +751,24 @@ export function createAssignmentActions(scope) {
     }
 
     const originalV5 = storedAssignmentToV5(existing);
-    const hasStudentData = allStudents.some(
-      (student) => student.gradesByAssignment?.[existing.id] !== undefined,
-    );
-    if (hasStudentData) {
-      const originalQuestionState = flattenV5Sections(originalV5);
-      const reviewedQuestionState = flattenV5Sections(model.assignmentV5);
-      const questionContentChanged = JSON.stringify(originalQuestionState) !== JSON.stringify(reviewedQuestionState);
-      const historicalFields = [
-        'variantPolicy',
-        'differentiationPolicy',
-        'supportPolicy',
-        'toolPolicy',
-        'deliveryPolicy',
-        'gradingPolicy',
-        'evidencePolicy',
-      ];
-      const changed = historicalFields.filter((field) => (
-        JSON.stringify(originalV5[field] || null) !== JSON.stringify(model.assignmentV5[field] || null)
-      ));
-      const audienceChanged = JSON.stringify([...(existing.assignedClassIds || [])].sort())
-        !== JSON.stringify([...assignedClassIds].sort());
-      if (changed.length || audienceChanged || questionContentChanged) {
-        throw new Error(
-          `Student records already exist. To preserve historical evidence, this setup editor cannot change ${[
-            ...changed,
-            ...(audienceChanged ? ['class audience'] : []),
-            ...(questionContentChanged ? ['question content'] : []),
-          ].join(', ')}. Duplicate the assignment for a new delivery policy or question rewrite instead.`,
-        );
+    // Judged first, so a new title or due date never waits on the check, and
+    // asked of the server: this screen's roster holds no grades.
+    const heldChanges = heldSetupChanges({
+      originalV5,
+      reviewedV5: model.assignmentV5,
+      originalClassIds: existing.assignedClassIds || [],
+      reviewedClassIds: assignedClassIds,
+      buildModel: buildAssignmentV5PreflightModel,
+    });
+    if (heldChanges.length) {
+      let hasStudentData;
+      try {
+        hasStudentData = await lessonHasStudentWork({ assignmentId: existing.id, loaded: allStudents, ask: askEveryStudentForWork });
+      } catch (checkError) {
+        console.error('Could not check for student work before saving an assignment setup:', checkError);
+        throw new Error(setupCheckFailedMessage(checkError));
       }
+      if (hasStudentData) throw new Error(setupHeldMessage(heldChanges));
     }
 
     const mode = resolveCreationMode({ assignedClassIds });
@@ -853,6 +845,7 @@ export function createAssignmentActions(scope) {
         classwork: draft.guidedNotesBySection?.classwork || 'automatic',
         practice: draft.guidedNotesBySection?.practice || 'off',
       },
+      ...(globalThis.__CLASSWORK_NOTES__ && draft.classworkNotes ? { classworkNotes: classworkNotesSetting(draft.classworkNotes) } : {}),
       ...(nextRewardPolicy !== undefined ? { rewardPolicy: nextRewardPolicy } : {}),
       warmup: {
         ...(existing.warmup || {}),
@@ -893,10 +886,14 @@ export function createAssignmentActions(scope) {
     // and refuses a change that would contradict released results or open
     // secure sessions. Its refusal is reported, not swallowed: the rest of the
     // setup is saved, and the teacher is told exactly what was not.
-    if (contractEdit.kind === TEST_CYCLE_CONTRACT_EDIT.ATTACH) {
-      await attachTestCycleContract({ assignmentId: existing.id, ...contractEdit.contract });
-    } else if (contractEdit.kind === TEST_CYCLE_CONTRACT_EDIT.POLICY) {
-      await updateTestCyclePolicy({ assignmentId: existing.id, policy: contractEdit.policyChanges });
+    try {
+      if (contractEdit.kind === TEST_CYCLE_CONTRACT_EDIT.ATTACH) {
+        await attachTestCycleContract({ assignmentId: existing.id, ...contractEdit.contract });
+      } else if (contractEdit.kind === TEST_CYCLE_CONTRACT_EDIT.POLICY) {
+        await updateTestCyclePolicy({ assignmentId: existing.id, policy: contractEdit.policyChanges });
+      }
+    } catch (contractError) {
+      throw Object.assign(new Error(contractError.message), { setupSaved: true });
     }
 
     if (DISTRICT_HAS_LMS && !isLibraryAssignment(existing) && shouldAutoPublishClassroomPackage({ ...existing, ...patch })) {
@@ -912,12 +909,31 @@ export function createAssignmentActions(scope) {
     }
 
     setAssignmentPreflight(null);
-    await fetchAssignments();
+    try {
+      await fetchAssignments();
+    } catch (refreshError) {
+      console.error('Saved an assignment setup, but the list did not refresh:', refreshError);
+      toastWarning('Saved, but the list did not refresh', 'Refresh the page to see the change.');
+      return;
+    }
     toastSuccess('Assignment setup updated', `“${patch.title}” passed MathMaster’s assignment checks and the reviewed settings were saved.`);
+  };
+
+  // Review / Edit Setup opens at once with its question repairs locked, and this
+  // unlocks them when the server says no student has work in the lesson.
+  const settleQuestionLock = async (assignmentId) => {
+    let questionLock = 'unknown';
+    try {
+      questionLock = await lessonHasStudentWork({ assignmentId, loaded: allStudents, ask: askEveryStudentForWork }) ? 'work' : 'open';
+    } catch (error) {
+      console.error('Could not check for student work in the lesson under review:', error);
+    }
+    setAssignmentPreflight((current) => (current?.existingAssignmentId === assignmentId ? { ...current, questionLock, allowQuestionRepair: questionLock === 'open' } : current));
   };
 
   const confirmAssignmentPreflight = async ({ draft, assignmentV5, honorsCandidate = null }) => {
     setAssignmentPreflightBusy(true);
+    setAssignmentPreflight((current) => (current?.saveProblem ? { ...current, saveProblem: null } : current));
     try {
       // References to server-only secure manifests cannot be certified by the
       // browser's pure V5 validator. Only Test Cycle candidates pay for this
@@ -937,6 +953,12 @@ export function createAssignmentActions(scope) {
       } else {
         await handleCreateAssignment(draft, assignmentV5, { honorsCandidate });
       }
+    } catch (error) {
+      // The review stays open with every choice kept, and says why it is still
+      // open: its button does not wait for this, so nothing else would.
+      console.error('Assignment Review could not save:', error);
+      const saveProblem = { title: error.setupSaved ? 'The setup was saved, but its test settings were not' : 'Nothing was saved', message: error.message };
+      setAssignmentPreflight((current) => (current ? { ...current, saveProblem } : current));
     } finally {
       setAssignmentPreflightBusy(false);
     }
@@ -1537,5 +1559,6 @@ export function createAssignmentActions(scope) {
     handleDuplicateAssignment,
     handleRepairAssignmentFromLibrary,
     handleSaveAssignmentDates,
+    settleQuestionLock,
   };
 }
