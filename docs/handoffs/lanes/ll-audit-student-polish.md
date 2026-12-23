@@ -4,13 +4,64 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### The landing order on main `dc8f618d28a3`, and the font hold lifted, 2026-12-23, 15:40 UTC
+
+**The lead's order goes on from end to end,** with the ledger at 0 against the step before and against main at every step:
+
+| Step | sha256 | Tree |
+| --- | --- | --- |
+| `ALL-26-STACKED`, new cut | `65a9933c70c3262115e5cdcb3ca8c2efca5e75a02c1663b84e247060a29194a6` | `a9f7a54f7263` |
+| 167 A, for after the 26 | `bdccc3150c07…5377` | `2aa9aac2d580` |
+| 167 B | `185975bf8859…2655` | `a3fc6f0a0f3b` |
+| the bar patch, for after B | `039301c24a2d…3686` | `18494568e1eb` |
+| 167 L, for after the 26 and A | `b51a6fc93602…dc06` | `20d09d1732c8` |
+
+- **Main #936 clashed with two of the 26,** in the Live Challenge screen and its browser check, by neighbouring lines. **ROW-180 is now `c8644e357d89411885d84fa547077ce9240d5cc8c5bc49c6f18fa26acfc1a223`, ROW-109 `afe9c8e4297bd1587e4191b041f2d63b48168b4f36504076af86b96d66967e56`.** Both change the same product lines as the cuts I read: TAKE carries over. ROW-109's cut before this one, `ab6d088c…`, made its own check red: main now puts the student in the storage key, and the check still used the old key. One string cured it; with main's old words back it still goes red.
+- **The new stack is confirmed as a join:** the 26 files in order, only ledger records joined, all 48 correct. The stacks `e388b4fb…` and `a44690d4…` are dead.
+- **The bar patch `e8004ab9…` is TAKE, once the owner says yes.** The lane's full suite on the whole order, on `0d0883f236ff`: 22,323 run, 22,321 passed, 0 failed, 2 skipped.
+- **The three sheet patches wait** for the patch that fits their formulas. FILL-THE-WINDOW and POLISH-33 still need new cuts.
+
+**The font hold is lifted,** for everything below. Each was run again by me with CI's text fonts and the real math fonts, on the whole landing order on `0d0883f236ff`:
+
+| What | Result |
+| --- | --- |
+| 167 L, four laptop sizes and two phones | 35 of 35 each, 4 of 4 each |
+| the bar patch | 12 of 12; main 5 of 12 red |
+| 167 A and B, the verdict chip | 142 of 142 |
+| the sheets' room | 36 of 36, but see the hold on the sheets below |
+| PATH-MENU, my own measure against main | the menu starts at 21px (main: 99 at 390 wide, 69 at 360); the header is 16px taller on phones and at 820; nothing moves at 1366 |
+| HINT-LINES, my own measure against main | both lines from centred to left at every size, dark, 200% |
+| the journeys and tools the 26 touch: the last miss 328, step by step 155, radicals 188, restored draft 171, back buttons 172, finding the work 78, submit and finish 61, Live Challenge 46, landmarks 25, My Math Path 18, session end 14, phone keyboard 9, LABEL 3, Home, Grades, spoken math | all exit 0 |
+
+The student screens lane reports its own 16 checks in CI's fonts: each passes on the stack and is red on main at its own fault. The row 167 lane reports B2 110 of 110 and C 16 of 16. Pictures on this page made before 14:20 UTC are still in the old font.
+
+**Trees on `dc8f618d28a3`,** each patch alone unless said, all with the files I read:
+
+| Patch | Tree | Patch | Tree | Patch | Tree |
+| --- | --- | --- | --- | --- | --- |
+| ROW-24 | `249a77701e05` | ROW-168 | `290f6404e7b2` | ROW-55 | `515214bb654f` |
+| ROW-246 | `7af3037be9e9` | INTERVAL-KEEPS-BOTH-ENDS | `708804cb2665` | ROW-368 | `2896a08c7485` |
+| ROW-180, new cut | `2d6e5740837d` | ROW-109, third cut | `6b9e7c5f31da` | ROW-235 | `2c2ece82d6c9` |
+| TIED-MEDAL | `31acb2239cc7` | SHARES-ADD-TO-100 | `3a528eb015da` | ROW-210 | `251218bb2950` |
+| ROW-266 | `afdbb54f7e71` | ROW-212 | `6f2db76d9607` | PHONE-TASK-FRACTION | `d806fc5422f8` |
+| GRADES-BOXES-APART | `6e3bf8f3d21f` | WORDS-START-AT-THE-LEFT | `d14b45810c6b` | F57-TAB-WHILE-LOADING | `2e023d67d7ef` |
+| BLANK-POWER-RAISED | `b413988a755d` | GRADES-CAUGHT-UP | `5ce1070f63e1` | SHEET-BESIDE-QUESTION | `d081612432df` |
+| SHEET-ON-A-PHONE, after the first | `59460c20c40e` | SHEET-BESIDE-WORK-VIEW, after the two | `a2043cbbcc5a` | BOXES, after CAUGHT-UP | `2052c4867f06` |
+| ROW-23 | `f4a7cd6b4fc6` | FOCUS-ON-ONE-BOX | `de9a22fa09f3` | PATH-MENU-AT-THE-LEFT | `b480990ccbd2` |
+| HINT-LINES-AT-THE-LEFT | `12a2a2e397a1` | REWARDS-WAITING-BUTTON | `1bb73c89fb90` | LABEL-BY-ITS-BOX | `ba6f854c6e8c` |
+| HISTORY, second cut | `e09f1cc6a37d` | LABEL, after ROW-24 | `fd0d9eaaf133` | 167 A | `6d5f80121282` |
+| 167 B | `640a097677a6` | 167 A, B | `84d0cf7d4ff8` | 167 B2 | `eff21939152a` |
+| 167 A, B2 | `f1854679111f` | 167 C | `cbf849264c48` | 167 A, B, C | `d43c507f106d` |
+| 167 A, B2, C | `dec39d0b14e3` | 167 L, fourth cut | `b71ca400d5df` | 167 A, B, L | `2e6e5a16b383` |
+| the bar patch | `fc063006802d` | 167 B, bar | `77516158c1c2` |  |  |
+
 ### The three sheet patches, 2026-12-23: on hold until a patch that fits the formulas lands with them
 
 **ASSIGNMENT-SHEET-ON-A-PHONE `0ee4b1bc…`: my TAKE missed a fault.** The squeeze lane found it and I have confirmed it, with CI's text fonts and the real math fonts: with a phone held sideways, 667 by 375, at 200% text, the sheet cuts eight of its sixteen formulas, by 18 to 88 pixels. Main cuts none there. The patch halves the sheet's width. At 100% and 150% nothing is cut.
 
 The lane is making a small patch that draws such a formula smaller, so that it fits, in every shape of the sheet. **The three sheet patches should land only together with it.** Their files need not change. The strip's fourth cut, `6a685f7f…`, is stopped; a new one goes on top of the fitting patch.
 
-### BAR-CLEAR-OF-THE-LAST-TRY-LINE, second cut `e8004ab9cb40c7c67995f328c12e935496488379d559ee67764600d0795fcbb5` (after B: `039301c24a2dea9e5f5e3a0bb9b8cfd328d9935a4cd2f2aea30f4b87fe7a3686`), 2026-12-23: read right, checks owed. TAKE once the owner says yes and the lane's full suite on it is in
+### BAR-CLEAR-OF-THE-LAST-TRY-LINE, second cut `e8004ab9cb40c7c67995f328c12e935496488379d559ee67764600d0795fcbb5` (after B: `039301c24a2dea9e5f5e3a0bb9b8cfd328d9935a4cd2f2aea30f4b87fe7a3686`), 2026-12-23: TAKE, once the owner says yes
 
 - **Read as a difference:** the function is now `keepActionBarHeight` in all three files. With the name put back, the three are the same as the first cut, line for line; only its ledger records change besides.
 - **Trees on `0d0883f236ff`:** alone `61d4eb702c92`; the whole landing order, the 26, A, B, bar, L, `8d23f7e31d43`. Both as stated. Ledger 0, lint 0.
@@ -30,7 +81,7 @@ The lane is making a small patch that draws such a formula smaller, so that it f
 
 *Question for the owner:* on a short laptop screen, may the bottom bar be kept from covering "That was your last try"? No words or colours change. I would say yes.
 
-### SECOND NOTICE, 2026-12-23, 14:55 UTC: my runs on the teacher-workflow harness also lacked the math fonts
+### Closed at 15:40 UTC, see the top. SECOND NOTICE, 2026-12-23, 14:55 UTC: my runs on the teacher-workflow harness also lacked the math fonts
 
 My trees shared one `node_modules` through a link, and that harness refuses files outside its own folder (403). So the math fonts never loaded there, and formulas were drawn in a stand-in serif. Every run I made on that harness's dev server today is affected where a formula's size matters, the ones "in CI's fonts" included. Runs on the plain dev server and on built pages had the math fonts.
 
@@ -38,7 +89,7 @@ I found it because `innerScreenBackJourneys.mjs` counts that 403 as an error. Th
 
 **Corrected already, for the strip's fourth cut:** with the real math fonts, at 390 by 664 seven formulas are cut at 150% text and nine at 200%; at 360 by 640 three at 125%, eight at 150% and thirteen at 200%. My entry's counts are too low, and "(a + b)²" does not lose only its square: it breaks off at "(a +". The change I ask for is the same, and it still fits all 16, at both widths, up to 200%.
 
-### NOTICE, 2026-12-23, 14:20 UTC: my browser results until now were drawn in the wrong font
+### Closed at 15:40 UTC, see the top. NOTICE, 2026-12-23, 14:20 UTC: my browser results until now were drawn in the wrong font
 
 These containers draw the app's text in Inter. CI draws it in DejaVu Sans, which is wider: one sentence measures 228 pixels here in Inter and 246 in CI's font. A word that wraps, clips or is covered on CI could fit in my runs. I had not set CI's fonts.
 
