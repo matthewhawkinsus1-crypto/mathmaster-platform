@@ -28,6 +28,29 @@ Raised only; none of these holds a patch unless its row says so.
 | Classic Home, "Live classroom ready" | "Home is using the lightweight live roster so it does not keep every student's historical grade record in memory" | It describes how the page is built | Every teacher on Classic |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Last three switches lane, a pacing calendar for each district: TAKE
+
+`claude/lane-last-three-switches` at `a9615987ab77`; `slice-patches/pacing-calendar-by-district/`. The switch it answers to (`BROWSER_CARRIES_DISTRICT`) stays off.
+
+| Patch | sha256 | Tree on `716113f5d045` | On main `5083a3cd6aac` | After #964, #925, #926, #958 | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `PACING-CALENDAR-BY-DISTRICT` | `d19016e5314f` | `f3139750c609` | `86ddfd122cb5` | `3500e79ce996` | TAKE |
+
+It applies as it is in all three places.
+
+- **The replaced guard is no weaker.** The old one refused two names in `AuthProvider.jsx`. The new one still refuses the switch's module and its helpers, and lets the constant in once, in one statement written out in full. I planted a static import, a second line inside the statement, the set held after the screens draw, and the switch's module brought in through the new file: all red. The constant under a name joined from two pieces is not caught; the old guard would not have caught it either.
+- **The honest weak point the lane names is real, and small.** Whatever `sessionPacingCalendar.js` runs is now reachable from sign-in with the switch on. Its one import is pinned; a line that runs when the file loads is not (planted, not caught).
+- **Nothing changes today.** With the switch off the build has as many files as main's, the sign-in entry file is the same, and neither the constant nor the new file is in it. The Path and the server's week plan are identical to main's for eight courses, a day every two weeks from August to June, with and without a saved position (576 cases of each).
+- **Driven with the switch on**, which the lane had not done: the real sign-in in a browser, both views, at 1366 and 390 wide. A teacher with no district named, or with the current one, sees the calendar as today. A teacher of another district sees the owner's sentence and no 2026-27 date.
+
+**Before the switch is ever turned on** (none of this holds the patch):
+
+1. If the one small file cannot be fetched at sign-in, the person is signed out and reads "Failed to fetch dynamically imported module" and a web address. A dropped connection or a new release in the middle of a sign-in would do it. A missing calendar should not stop a sign-in.
+2. In a district with no calendar, the server makes no week plan until a teacher saves a position, so it has no plan to hold a student's shorter week against. The Pacing screen says "No setup is required" just above the new sentence. Courses with no calendar already work this way.
+3. School holidays still come from one district's 2026-27 calendar for everyone (Live Class, asking for help, class time).
+
+**Ran on main plus the patch:** ledger, lint and build exit 0; a build with the switch on exits 0; 1,574 related tests pass, 0 fail. **Not run by me:** the full suite (the lane's: 24,498 pass, 0 fail, 4 skipped), the emulator suites, a student's screen with the switch on.
+
 ## "On Track" is not said of a student who has done nothing: TAKE WITH CHANGES
 
 `claude/lane-last-three-switches` at `9a880f03d11c`, `slice-patches/on-track-nothing-done/ON-TRACK-NOTHING-DONE.patch`, sha256 `1a33bcef8079`, tree `e46bc037bb0c` on main `716113f5d045`. No switch: every teacher sees it. The lane reports the owner's yes (Q323).
