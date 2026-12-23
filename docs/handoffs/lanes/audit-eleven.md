@@ -3214,6 +3214,23 @@ Plane Space's line (fifty-first), the places set's fourth cut (forty-fifth), the
 (fifty-second) and ROW-405 on them (fifty-third). None of those patches or joins touches that test file, so they
 should apply unchanged and only the tree ids move; but the ids on this page for them no longer name what will land.
 
+**The same files on the recut join, applied by me** (base `5484d6cba793`; every patch and join file unchanged, none
+failed to apply):
+
+| What | Tree on `29a1c4f6fc05` | Tree on `5484d6cba793` |
+| --- | --- | --- |
+| Plane Space, after patch 8 | `5d9404240ce7` | `171b781f996b` |
+| Places set, after groups 2 to 4 | `baf57f2eb80b` | `ff260aa9c623` |
+| Places set, the end | `b619429f7089` | `e07de29714c8` |
+| #934 joined | `e1af7acde8bd` | `022434f4d97e` |
+| #960 joined | `ac24f41f89e0` | `4696e40c73db` |
+| #962 joined | `6798c8aa9085` | `f4dd31598d32` |
+| All three joined (no conflict; ledger exit 0) | `6ef1fced69ab` | `43c7d5b23dbb` |
+| ROW-405 on the three | `f787b9ade55b` | `94cf1346fc16` |
+
+These are my ids, for the lanes to match when they recut; the right-hand trees differ from the left only in that
+one test file. Nothing was built or tested on them.
+
 ## Fifty-first round, 23 December: Plane Space in a straight line on #954 joined with main
 
 At the integrator's request, records only. The base is the join confirmed just above, tree `29a1c4f6fc05`. Lane
