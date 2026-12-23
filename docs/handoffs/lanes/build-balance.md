@@ -12,18 +12,31 @@ Branch `claude/lane-build-balance`, cut from main `3c11bfcefb1f3108f362378d71496
 
 **How:** the steps are copied out of CI's workflow files, unchanged, by `build-balance-checks/jobs.py`: 83 job shards. Each job runs in a sealed network of its own, made with the shared rig's parts, after the rig ended "proved". Pull-request tier; nightly jobs left out. The release-tier capability shards, which main's run also did, come last.
 
+### First group: done
+
+Exit codes. Main alone: CI's run above, where every one of these passed.
+
 | Check | Switch off | Switch on |
 | --- | --- | --- |
-| interactive-capability-certification: Certify interactive capabilities | 0 | 0 (before the colour change below) |
-| accessibility-certification: Certify the Lab's other tools and their Work Views (WCAG 2.1 AA, ratchet) | 0 | 0 before the colour change; being run again |
-| accessibility-certification: Contrast over gradients in the Lab's other tools and their Work Views | 0 | **1**, then the colour change; being run again |
-| accessibility-certification: Contrast in the Lab's other tools and their Work Views on a dark device | 0 | **1**, then the colour change; being run again |
+| interactive-capability-certification: Certify interactive capabilities | 0 | 0, on the old colours; runs again at the release tier |
+| accessibility-certification: Certify the Lab's other tools and their Work Views (WCAG 2.1 AA, ratchet) | 0 | 0 |
+| accessibility-certification: Contrast over gradients in the Lab's other tools and their Work Views | 0 | 1, then **0** on the new colours |
+| accessibility-certification: Contrast in the Lab's other tools and their Work Views on a dark device | 0 | 1, then **0** on the new colours |
+| theme-certification, forced-colours-lab, desktop: Certify the Math Tools Lab's tools (`forcedColorsCertification.mjs`) | 0 | 1, then **0** on the fix |
+| the same, phone | 0 | 0 |
+| theme-certification, forced-colours-lab, desktop and phone: The forced-colours walk finds each planted defect (`forcedColorsSelfTest.mjs`) | 1, 1 | 1, 1; main alone here 1 |
 
-**The two reds are this tool's own.** The letter on a bag was white on blue, and in the dark theme dark letters sat on bright bags and blocks. The letters read on their shapes, but the check also measures them against the page behind the drawing, where they read 1.00 and 1.05 to 1. The checks were not touched. The tool's colours change instead: dark letters on a pale bag, and in the dark theme light letters on deep bags and blocks. The tool's own browser check now measures both; with the old colours it fails in light, dark and high contrast. **Patch 3 in the held folder does not have this yet:** it is re-cut when this group is finished.
+**The self-test red is the container's,** by the row in `KNOWN-LOCAL-RESULTS.md` (`3dd913f1e`, `claude/lane-safari-firefox-walk`): one case, `math-fixed-colour`, light, red on main alone too and green on CI. The row covers the self-test only. The lead's limit (09:27 UTC): a real fault in the colour of formulas under forced colours would probably not show in a container either, so that needs CI. The Balance draws no formula: CI's own reader counts 0 on its screen.
+
+**The three reds that were this tool's own.** The letter on a bag was white on blue, and in the dark theme dark letters sat on bright bags and blocks. They read on their shapes, but the check also measures them against the page behind the drawing: 1.00 and 1.05 to 1. And in the dark theme the tool's own colours outranked its forced-colours ones, so with a contrast theme on a dark device the drawing kept its own paint. No CI check was touched. The tool changed: dark letters on a pale bag, light letters on deep bags and blocks in the dark theme, and the forced colours named for the dark theme too. The tool's own browser check now holds all of it, and fails with the old colours. **Patch 3 is re-cut with this**; hashes in the held folder's README.
+
+### Next group so far
+
+Work View stage 4, switch off: exit 0 on all eight devices, and the terminal-state regression 0. Work View matrix, switch off: exit 0 on all eight steps. Switch on: running.
 
 ## Where it stands (23 December 2026)
 
-**Re-cut on main `2e9ff54b9927`** (23 December, about 07:55 UTC). Patches 1, 3 and 5 are the same bytes. Patch 2: code unchanged, records only. Patch 4: the same added lines, re-placed. Hashes and trees: `slice-patches/wip/held-for-the-integrator/README.md`. CI's own browser checks are being run on main and with the patches; until they are listed here, that rule is not met.
+**Re-cut on main `2e9ff54b9927`** (23 December, about 07:55 UTC). Patches 1 and 5 are the same bytes. Patch 3 has new colours (above). Patch 2: code unchanged, records only. Patch 4: the same added lines, re-placed. Hashes and trees: `slice-patches/wip/held-for-the-integrator/README.md`. CI's own browser checks are being run on main and with the patches; until they are listed here, that rule is not met.
 
 The rest of this section is about the cut before it.
 

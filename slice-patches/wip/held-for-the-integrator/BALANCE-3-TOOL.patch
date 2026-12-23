@@ -107,12 +107,12 @@ index 000000000..3b1306616
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/balanceScale/balanceScale.css.json b/docs/plans/switch-ledger/src/tools/balanceScale/balanceScale.css.json
 new file mode 100644
-index 000000000..f79368704
+index 000000000..83a45603d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/balanceScale/balanceScale.css.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"fe73d3608ed499fe","at":"+1,130 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
++{"key":"8e1f167695912c95","at":"+1,140 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/balanceScale/balanceScalePersistence.js.json b/docs/plans/switch-ledger/src/tools/balanceScale/balanceScalePersistence.js.json
 new file mode 100644
@@ -919,19 +919,23 @@ index 000000000..6b611c382
 +}
 diff --git a/src/tools/balanceScale/balanceScale.css b/src/tools/balanceScale/balanceScale.css
 new file mode 100644
-index 000000000..94eb8d70d
+index 000000000..64f88b153
 --- /dev/null
 +++ b/src/tools/balanceScale/balanceScale.css
-@@ -0,0 +1,130 @@
+@@ -0,0 +1,140 @@
 +/*
 + * THE BALANCE THAT BREAKS. A bag is always x and a block is always ones, and
 + * each carries its worth in writing; a balloon is always negative. Colour is
-+ * never the only way to tell two of them apart.
++ * never the only way to tell two of them apart. The worth is dark on a pale
++ * shape in the light theme and light on a deep one in the dark theme, so it
++ * can be read against the shape and against the page behind it too.
 + */
 +.mm-balance-scale {
-+  --bs-bag: #0072b2;
-+  --bs-on-bag: #ffffff;
++  --bs-bag: #cfe6f7;
++  --bs-bag-edge: #0072b2;
++  --bs-on-bag: #1a1a1a;
 +  --bs-block: #f0b040;
++  --bs-block-edge: #46536e;
 +  --bs-on-block: #1a1a1a;
 +  --bs-balloon: #fbe3ee;
 +  --bs-balloon-edge: #a52a80;
@@ -949,21 +953,27 @@ index 000000000..94eb8d70d
 +  text-align: left;
 +}
 +:root[data-theme='dark'] .mm-balance-scale {
-+  --bs-bag: #56b4e9;
-+  --bs-on-bag: #10151d;
-+  --bs-block: #e6a532;
-+  --bs-on-block: #10151d;
++  --bs-bag: #0b3f60;
++  --bs-bag-edge: #56b4e9;
++  --bs-on-bag: #ffffff;
++  --bs-block: #5a3b00;
++  --bs-block-edge: #e6a532;
++  --bs-on-block: #ffffff;
 +  --bs-balloon: #4a2140;
 +  --bs-balloon-edge: #f0a3dc;
 +  --bs-on-balloon: #ffffff;
 +  --bs-iron: #a8b3c9;
 +}
 +@media (forced-colors: active) {
-+  .mm-balance-scale {
++  /* Named for the dark theme too: its block above would outrank this one. */
++  .mm-balance-scale,
++  :root[data-theme='dark'] .mm-balance-scale {
 +    --mm-graph-bg: Canvas;
 +    --bs-bag: Canvas;
++    --bs-bag-edge: CanvasText;
 +    --bs-on-bag: CanvasText;
 +    --bs-block: Canvas;
++    --bs-block-edge: CanvasText;
 +    --bs-on-block: CanvasText;
 +    --bs-balloon: Canvas;
 +    --bs-balloon-edge: CanvasText;
@@ -999,9 +1009,9 @@ index 000000000..94eb8d70d
 +.mm-balance-scale .bs-equals { font-weight: 800; fill: var(--mm-text-strong); font-variant-numeric: tabular-nums; }
 +.mm-balance-scale .bs-side.is-changed { text-decoration: underline; }
 +.mm-balance-scale .bs-worth { font-weight: 800; }
-+.mm-balance-scale [data-of='x'] .bs-shape { fill: var(--bs-bag); stroke: var(--bs-iron); }
++.mm-balance-scale [data-of='x'] .bs-shape { fill: var(--bs-bag); stroke: var(--bs-bag-edge); stroke-width: 2; }
 +.mm-balance-scale [data-of='x'] .bs-worth { fill: var(--bs-on-bag); font-style: italic; }
-+.mm-balance-scale [data-of='ones'] .bs-shape { fill: var(--bs-block); stroke: var(--bs-iron); }
++.mm-balance-scale [data-of='ones'] .bs-shape { fill: var(--bs-block); stroke: var(--bs-block-edge); }
 +.mm-balance-scale [data-of='ones'] .bs-worth { fill: var(--bs-on-block); }
 +.mm-balance-scale .is-balloon .bs-shape { fill: var(--bs-balloon); stroke: var(--bs-balloon-edge); stroke-width: 2; }
 +.mm-balance-scale .is-balloon .bs-worth { fill: var(--bs-on-balloon); }
@@ -1385,10 +1395,10 @@ index 000000000..d0f6e5efe
 +</html>
 diff --git a/tests/browser/balanceScale.mjs b/tests/browser/balanceScale.mjs
 new file mode 100644
-index 000000000..663db813e
+index 000000000..ff5cbb7e8
 --- /dev/null
 +++ b/tests/browser/balanceScale.mjs
-@@ -0,0 +1,370 @@
+@@ -0,0 +1,374 @@
 +/*
 + * THE BALANCE ON A SCHOOL CHROMEBOOK'S SCREEN: 1366x768, MOUSE AND KEYBOARD,
 + * THE APP'S OWN BARS AROUND IT. Real Chromium, the item mounted through
@@ -1712,24 +1722,28 @@ index 000000000..663db813e
 +const contrast = (a, b) => { const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (high + 0.05) / (low + 0.05); };
 +const paints = (page) => page.evaluate((root) => {
 +  const rgb = (value) => value.match(/[\d.]+/g).slice(0, 3).map(Number);
-+  const seen = new Map();
-+  document.querySelectorAll(`${root} .bs-piece`).forEach((piece) => seen.set(`${piece.dataset.of}${piece.classList.contains('is-balloon') ? ' balloon' : ''}`, [rgb(getComputedStyle(piece.querySelector('.bs-worth')).fill), rgb(getComputedStyle(piece.querySelector('.bs-shape')).fill)]));
 +  const board = rgb(getComputedStyle(document.querySelector(`${root} .bs-picture`)).backgroundColor);
++  const seen = new Map();
++  document.querySelectorAll(`${root} .bs-piece`).forEach((piece) => seen.set(`${piece.dataset.of}${piece.classList.contains('is-balloon') ? ' balloon' : ''}`, [rgb(getComputedStyle(piece.querySelector('.bs-worth')).fill), rgb(getComputedStyle(piece.querySelector('.bs-shape')).fill), board]));
 +  seen.set('beam', [rgb(getComputedStyle(document.querySelector(`${root} .bs-bar`)).stroke), board]);
 +  seen.set('pan words', [rgb(getComputedStyle(document.querySelector(`${root} .bs-side`)).fill), board]);
 +  return [...seen];
 +}, ROOT);
-+for (const [theme, query, media] of [['light', '', {}], ['dark', '&theme=dark', {}], ['high contrast', '&contrast=high', {}], ['forced colours', '', { forcedColors: 'active' }]]) {
++for (const [theme, query, media] of [['light', '', {}], ['dark', '&theme=dark', {}], ['high contrast', '&contrast=high', {}], ['forced colours', '', { forcedColors: 'active' }], ['forced colours dark', '&theme=dark', { forcedColors: 'active' }]]) {
 +  checks[`fit and colours: ${theme}`] = async () => {
 +    const { page, close } = await open(`item=heavy&shell=app${query}`, { media });
 +    await assertFits(page, `${theme}, at the start`);
 +    const kinds = [];
-+    for (const [name, [ink, paper]] of await paints(page)) {
++    const painted = await paints(page);
++    for (const [name, [ink, ...papers]] of painted) {
 +      kinds.push(name);
-+      assert.ok(contrast(ink, paper) >= (name === 'beam' ? 3 : 4.5), `${theme}: ${name} reads (${contrast(ink, paper).toFixed(2)} to 1)`);
++      // A worth reads on its shape and on the board behind it: CI's contrast review measures both.
++      for (const paper of papers) assert.ok(contrast(ink, paper) >= (name === 'beam' ? 3 : 4.5), `${theme}: ${name} reads (${contrast(ink, paper).toFixed(2)} to 1)`);
 +    }
++    // Under forced colours the drawing keeps no paint of its own: one paper, the board's.
++    if (media.forcedColors) assert.equal(new Set(painted.flatMap(([, [, ...papers]]) => papers.map(String))).size, 1, `${theme}: ${JSON.stringify(painted)}`);
 +    assert.ok(['x', 'ones', 'ones balloon', 'beam', 'pan words'].every((name) => kinds.includes(name)), kinds.join(', '));
-+    await shot(page, `fit-${theme.replace(' ', '-')}`);
++    await shot(page, `fit-${theme.replaceAll(' ', '-')}`);
 +    // Its fullest: a log of six moves, then the longest message.
 +    for (const move of [{ op: 'add', n: 12, of: 'ones' }, { op: 'subtract', n: 12, of: 'x' }, { op: 'add', n: 12, of: 'x' }, { op: 'subtract', n: 12, of: 'ones' }, { op: 'multiply', n: -1 }, { op: 'divide', n: -1 }]) await both(page, move);
 +    await pick(page, { op: 'multiply', n: 2 });
