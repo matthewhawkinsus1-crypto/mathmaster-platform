@@ -33,7 +33,8 @@
 | List 1, 9 | GRADEBOOK-TABLE | With audit eight again: "take" once its full run is clean. Landing order below |
 | List 1, 1 | PLANES-FIT | With audit eight again: "take" once its full run is clean |
 | List 1, 2 | VIEW-STUDENT-WORK | With audit eight again: "take" once its full run is clean |
-| 525 | SETUP-TITLE-ONCE | By itself, on main with #901. With audit eight; the full run is clean |
+| 525 | SETUP-TITLE-ONCE | By itself, on main with #901. Audit eight: TAKE with the owner's yes; the full run is clean |
+| 550 | NO-CLASS-TO-CHOOSE | By itself, on main with #901. Full run queued, then an audit |
 | List 1, 3 | PROJECTOR-EQUATION | Withdrawn, by the integrator's ruling: LC-DEMO-02 of the Live Challenge lane stands |
 | List 1, 7 | SCREEN-NAMES | Dropped: the teacher view lane has it |
 | List 1, 13 | EMPTY-ANSWER-BOX | Dropped: the question-screen lane has it. Mine also emptied the answer boxes of the graph question |
@@ -251,7 +252,6 @@ Seen while fixing, and not fixed here. New ones go to the polish walk lane.
 
 | Where | What | Why it matters |
 | --- | --- | --- |
-| Home, a teacher who teaches none of the school's classes: the "Live classroom ready" card | "Choose a class above to include this week's learning-path completion", with no class to choose. On main; found by audit eight | Asks for something the teacher cannot do |
 | Review before assigning, a section's version menu, at 1366 wide | "Different versions, same difficult" is cut in the menu | A cut word on the main job's last screen |
 | Review before assigning, Delivery | "Run through the real adaptation engine…" | Written for a programmer |
 | STAAR practice, laptop, page scrolled | The task card is pinned too low, leaves a blank gap above it, and touches "Learning goal" | Hidden bars are counted as if they were there |

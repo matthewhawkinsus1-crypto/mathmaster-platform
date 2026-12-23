@@ -1,6 +1,6 @@
 # This lane's whole set, by number, for the owner
 
-23 December 2026. Made for the integrator. Each patch has a name of its own here, "fix 1" to "fix 74". The second column gives the row of the polish walk and the group on the owner's own page; those are other numbers. Words in quotes are what the screen says.
+23 December 2026. Made for the integrator. Each patch has a name of its own here, "fix 1" to "fix 75". The second column gives the row of the polish walk and the group on the owner's own page; those are other numbers. Words in quotes are what the screen says.
 
 **What each needs deployed:** the website only, for every fix here. None changes a server function, a rule, an index or stored data.
 
@@ -141,3 +141,4 @@
 | fix 72 | 45, 10 | The foot of Home explains how the program loads: "Home is using the lightweight live roster…". | "Needs your attention. No alerts right now. Students who are falling behind are not checked on Home: open Students to see them." The class page: "Class right now. This page shows who is here now. For grades, gaps and past work, open the full Gradebook." | 0 | `PLAIN-HOME-WORDS` `97a2faaba1da` | The owner's page names an earlier cut, `f6840348f723`. This one has a stricter check; what people read is the same. |
 | fix 73 | 141, 6 | A new teacher whose email is not added yet is asked for a student ID and a class code. | "Your account is not added yet". "You are signed in as (their email), but that email does not have teacher access yet. Ask your school's MathMaster administrator to add it, then sign in again." A button: "Back to sign in". Who may sign in does not change. | sign-in +325, student +325 | `TEACHER-NOT-ADDED-YET` `faa10d35b51c` | Applies as it is. |
 | fix 74 | 525, none | Review / Edit Setup reads "title · Existing · title" under its heading. | "title · Existing". On a phone a long title is cut short before this point, so the change shows there only for short titles. | teacher −14 | `SETUP-TITLE-ONCE` `5681f7a34826` | Cut on main with pull request #901. Audit eight found nothing wrong; the full run it waited for is clean. |
+| fix 75 | 550, none | Home tells a teacher who teaches none of the school's classes to "Choose a class above", with none to choose. | That sentence is left out for them. No new words. | teacher +3 | `NO-CLASS-TO-CHOOSE` `42db73ba0675` | Cut on main with pull request #901. Its full run is still to come, and then an audit. |
