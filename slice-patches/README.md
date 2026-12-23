@@ -57,7 +57,7 @@ Each was checked against the server's own function in the emulator, and each has
 | EXAM-PRACTICE-COMES-LATER alone; REPORT-SAVED-PATH-SETTINGS alone | `58f4e7929175`; `6a4427d7a415` |
 | All of them together, with the answer record written again | `fb43c14dae55`. The switch ledger is clean |
 
-The full stack was run on `0d0883f23` (tree `4b6a69160dbc`, with the report's third cut): tests/tools, every plain check, the tests near these patches, first load by content (0 bytes), the three My Math Path emulator suites, Test Cycle certification, the two callable suites and the rules suite all exit 0. CI's browser jobs nearest these patches are running there. On `dc8f618d2`, tests/tools, the plain checks, the tests near these patches and the My Math Path suites are queued.
+The full stack was run on `0d0883f23` (tree `4b6a69160dbc`, with the report's third cut): tests/tools, every plain check, the tests near these patches, first load by content (0 bytes), the three My Math Path emulator suites, Test Cycle certification, the two callable suites and the rules suite all exit 0. CI's browser jobs nearest these patches pass there in CI's fonts, 12 of 12. On `dc8f618d2`, tests/tools, the plain checks, the tests near these patches and the My Math Path suites are queued.
 
 ### HELD: My Math Path practice that will not open
 
@@ -111,7 +111,7 @@ Done on 23 December in the sealed rig with made-up students, at 1366 and 390 wid
 
 ## CI's browser checks, on `main` alone and with every patch here
 
-> **The layout checks in this table are NOT COUNTED.** They ran in Inter, not in CI's font. The jobs they belong to are being run again in CI's fonts on `main` `0d0883f23` with every patch here.
+> **Run again in CI's fonts.** This table was drawn in Inter, so its layout checks do not count. On `main` `0d0883f23` with every patch here, the 12 of CI's browser jobs that hold these 13 checks, or are nearest these patches, all pass in CI's fonts. **`graphFeatureRushGame` passes there too:** its red below came from the font. `main` alone was not run again. CI would also run 58 other browser jobs for these files, because one shared file changed; they were not run here.
 
 `main` `2e9ff54b9`, then the two SECURE-TEST patches, WHOLE-BANK-CHECKER and the five ASVAB patches (tree `4d1201bd5117`). All ran in the sealed rig, one at a time. CI's own planner picks the first nine for these files. The last four are extra: they load code that reads the question banks.
 

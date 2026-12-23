@@ -38,14 +38,14 @@ No choice box in the nine banks, the lessons, the generated families or the draf
 
 ## Every changed question, on a screen (23 December)
 
-> **Drawn in CI's fonts, 23 December, 14:30.** The first walk was drawn in Inter, which CI does not use, so its layout did not count either way. All three routes were walked again in CI's fonts on the same tree: 60, 38 and 40 screens or answers, nothing cut off, nothing past the edge but the slanted watermark, and every mark the same as before. Two things on the My Math Path route were not measured again: the solutions after scrolling, and the picture-by-picture look.
+> **Drawn in CI's fonts, 23 December.** The first walk was drawn in Inter, which CI does not use, so its layout did not count either way. All three routes were walked again in CI's fonts on the same tree: 60, 38 and 40 screens or answers, nothing cut off, nothing past the edge but the slanted watermark, and every mark the same as before. The 10 solutions fit after scrolling too. The browser said it drew the formulas in KaTeX's own fonts. The picture-by-picture look was at the Inter pictures; two pictures were looked at again.
 
 The real app was opened in the sealed rig with made-up students, at 1366 and 390 wide. It ran `main` `2e9ff54b9` with every patch here. Each changed question was met the way a student meets it, except where the table says otherwise.
 
 | Route | Questions | Screens or answers | Draws and fits | Right answer marked right, wrong one wrong |
 |---|---:|---:|---|---|
 | College & Career practice test | 5 ASVAB | 60 | all | all: right students 5 of 5, wrong students 0 of 5 |
-| My Math Path, ASVAB practice (set up by hand, see below) | 5 ASVAB | 38 | all; 10 of 10 solutions fit (that count was drawn in Inter) | all: 18 right, 20 wrong |
+| My Math Path, ASVAB practice (set up by hand, see below) | 5 ASVAB | 38 | all; 10 of 10 solutions fit | all: 18 right, 20 wrong |
 | Secure Test through a Test Cycle | 2 changed | 40 | all | sent to the lead by message |
 
 The five are `mk_8_8C_solve_across_a_bracket`, `mk_6_2D_least_of_four_negatives`, `mk_8_7A_second_drum_of_the_same_height`, `mk_8_8D_third_angle_from_an_exterior_one` and `mk_6_2E_fraction_written_as_a_quotient`. No picture is on the branch.
@@ -172,7 +172,7 @@ All twenty faults audit three found by reading are in `tests/platform/fixtures/w
 |---|---|---|---|---|---|
 | Teacher, Weekly Path, "Sessions per week" set to 5 or 6. Then a student of the class opens My Math Path and starts a weekly session | "This skill could not start. This weekly commitment has not been assigned yet." | yes | student | `src/App.jsx:2282` | made-up class, settings saved on the teacher's own screen, 1366 |
 | Teacher, Curriculum Pacing, "What a student in [the class] would be offered" | "This is the same answer a student in [the class] gets". It is not: the student never gets the saved position or overrides | yes | teacher | `src/components/teacher/PacingControls.jsx:355` | the same class, 1366 |
-| My Math Path, CCMR, search a skill, on a phone | The skill cards stick out past the right edge of their panel | yes | student | not traced; there on `main` too | made-up students, 390 |
+| My Math Path, CCMR, search a skill, on a phone | The skill cards stick out past the right edge of their panel. The same in CI's fonts | yes | student | not traced; there on `main` too | made-up students, 390 |
 | My Math Path, CCMR, any skill that is closed | "Not started · Start assessment practice" is printed just above "Not available" | yes | student | `src/components/student/CCMRHub.jsx` | made-up students, 1366 and 390 |
 | My Math Path, grade 8: "Start Level 1" on "Approximating irrational numbers", or "Start session 4 of 4" on the weekly card | "This skill could not start. No active secure question family is published for texas:8.2B." | yes | student | `functions/mathPathFunctions.js:2686` | made-up grade 8 students, whole bank loaded, 1366 and 390 |
 | My Math Path, CCMR, search 8.8C in grade 8 | "This skill is not part of ASVAB math practice." It is, but the class has not reached it yet | yes | student | `src/platform/ccmr/assessmentPathways.js:512` | made-up grade 8 student, 1366 and 390 |
