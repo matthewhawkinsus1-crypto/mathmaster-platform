@@ -22,7 +22,9 @@ The check it saw go red once is on this lane's record as a known weak point: a r
 - **The platform suite has no result there yet.** The task that ran it reached its two-hour limit and was cut off at 21,785 tests, none of them failed. It is running again from the start since 22:16 UTC, with no limit.
 - After it: the same tests with the switch on, to name every one that goes red by design.
 
-**The 37 browser jobs on `7ce89961f`, tree `1dd9fd74319c…`, are done: 37 of 37 pass, 0 fail, 0 not run (seen 22:57 UTC).** The switch-on sweep is next, then the 38 on `5083a3cd6`.
+**The 37 browser jobs on `7ce89961f`, tree `1dd9fd74319c…`, are done: 37 of 37 pass, 0 fail, 0 not run (seen 22:57 UTC).** The 38 on `5083a3cd6` started at 23:07 UTC.
+
+**The switch-on sweep went red as expected (23:07 UTC), for the reason read from the code and no other:** one finding, no stored record for `gateRider`, because the sweep never moves a peg. The other 26 tools were clean; the job's other four browser commands pass with the switch on. HELD-GATE-RIDER-SWITCH-ON-SWEEP is the answer, cut after the 38 and the suites.
 
 **The new cut of EXIT-TICKET-TIMING-ENDS is in (20:16 UTC), `06b166a7…`.** With it the whole stack applies on `5083a3cd6`, tree with the join `d68dc796faf39b287282ac4b340c434635cd9c4d`, the tree tried in scratch before; ledger 0; 123 of 123 nearby tests. Every suite of CI's started there at 20:16 UTC, the last round owed. Its two companion patches are not in this stack. Its lane writes that no product or test line differs from the old cut, which this lane checked, and that if #962 lands first the ledger record is joined once more and the hash changes again.
 
