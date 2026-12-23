@@ -25,6 +25,13 @@ Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 - **Again:** pass3-test-cycle-rich-tools (a step algebra answer), path-tool-browser-contract (the Representation Bridge), work-view-stage-4-certification (8; `workViewCertification.mjs` opens the step solver).
 - **Again as well, so that all 31 are on one tree:** the other five of student-pass3-emulator-journeys, and live-challenge-option-b. The lead's 18:27 word is "A job you cannot place: run it again, do not guess", and the audit does the same with its jobs. The 16 passes on `f1fab3376ebe` stay as evidence for `main` `c31cb695c453` only.
 
+**`main` moved to `7ce89961f5ce`** (19:13 UTC; step credit). The browser list stays on `716113f5d045`, by the lanes lead's rule of 19:20 UTC, "STOP NOTHING".
+- No patch here touches a file it changed. Its changes apply on `66fc479d4302` with nothing to mend: tree `93711aa2e37cc9257fae8a64bf50deb5986fbc6f`. There, `main`'s `stepProgress` test and `demoSchoolSeed`, `demoSchoolWork`, `demoSchoolClassroom` and `demoSchoolResults` pass, so none of the marks they hold has changed.
+- **`ledger:switches` on that trial tree: exit 1, and it is not these patches.** The 30 entries without a box are all under `functions/` and `src/`, in files `main` has changed since the preview last took it. The patches change nothing there. It comes from laying `main`'s files on by hand, without a merge.
+- **The preview is at `53f3d9fc310c`** (two commits for the student deletion patch; its server files are still those of `main` `0d0883f236ff`). All twenty-one apply, same sha256: the twenty end at `61a2f1692b0ad1e87f0690366d005f4203c443bc`, `DEMO-PEOPLE` at `c9facace248dd07593a4dc7a50aaebbd41099bd5`.
+
+**On `66fc479d4302` so far, 19:30 UTC: 7 of 31 done, 7 pass:** path-tool-browser-contract, question-family-cases-browser, interactive-capability-certification, pass3-test-cycle-rich-tools, systems-substitution-browser, student-runtime and student-runtime-2.
+
 ## 23 December 2026, 17:55 UTC: `DEMO-PEOPLE`, the twenty-first. NOT YET DELIVERED: its full suite is running
 
 sha256 `c55b0fd872de62e8a2fb4d5d76b2d10bf429eb95c083613d4be81da4e601a012`, last, after `DEMO-ONE-AT-A-TIME`. Tree on the preview's `228a31147a2d`: `d99417d34f6ecaf552f5bad38eadbb045434026e`. Ten files, all under `tests/`. No product or server file changes; nothing in the first load. **With it, no teacher screen in `demoEveryScreen.mjs` waits for made-up work.** The six still listed wait for the product (decision 69 (B)).
