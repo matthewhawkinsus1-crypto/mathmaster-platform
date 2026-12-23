@@ -2,9 +2,19 @@
 
 Newest first.
 
-## 2026-12-23, 03:40 UTC: three drafts, not delivered
+## 2026-12-23: three patches delivered; what each needs
 
-`EXIT-TICKET-BACK-UNTIMED`, `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` and `PASTED-QUESTION-KEEPS-ITS-SECTION` are in `slice-patches/assignments-library/`, **not yet for audit**: some browser runs and the first-load sizes are still to come. The README will have their hashes when they are delivered.
+| Patch | State | Waits for |
+| --- | --- | --- |
+| PASTED-QUESTION-KEEPS-ITS-SECTION (F6) | Ready for audit | The owner's yes on the words |
+| EXIT-TICKET-BACK-UNTIMED | Ready for audit three | The owner's yes on the words; goes on top of EXIT-TICKET-TIMING-ENDS |
+| HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE | **HELD draft** | The integrator, by file: `functions/authoringFunctions.js`, `functions/lib/assignmentContentVersion.js`. Then the owner's yes, then a deploy of `commitAssignmentContentUpgrade` |
+
+Hashes, what was seen before and after, and what was not done are in `slice-patches/assignments-library/README.md`. A full run with all twelve is going.
+
+**For the owner, in plain words:** when an AI's answer would move a quiz question into another section, may the editor refuse it and say "This replacement would take the question out of its section, Quiz. Nothing was changed. Ask the AI to keep the question in the same section, then paste its answer again."? **Recommended: yes.** Without it a quiz can become practice, and students see the answers.
+
+**Asked of the lead:** the Repair Center's import takes a role a reply names. May the same check go there, as its own small patch? Recommended: yes.
 
 ## 2026-12-23, 03:24 UTC: the full run on all nine
 
@@ -14,7 +24,7 @@ On main `06dfdc163` with the nine patches (tree `5d2c95cc27d6`), alone, 02:38 to
 
 In full, as far as it binds: reproduce behind the rig "Library quiz → question editor → Repair / Rewrite with AI → Paste AI Replacement"; "say what a student then gets (a quiz that has become practice: tries, hints, answer shown?) and whether it can happen to a lesson already given to a class. Then cut the fix: a pasted replacement keeps the role of the question it replaces unless the teacher changes it on purpose, and one that would move a question out of its section is refused with a plain sentence (words for the owner). The same paste also lets a question carry another tool as a "version" into a quiz; do not fix that part (tool rules belong to the tool lanes), but say whether your fix touches it. Files first if any is outside src/ assignments and library code."
 
-Written and tested; the browser check is running.
+Delivered; see the top.
 
 ## 2026-12-23, 02:46 UTC: the lead's ruling on the content upgrade and the two follow-ups
 
@@ -165,8 +175,11 @@ Raised only; nothing here is fixed. Newest at the top. All seen 2026-12-22 on ma
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| The content update screen (Assignments, ⋮, Upgrade to Content V2), after the save, 1366 by 768, 2026-12-23, main `06dfdc163` | The pop-up "Upgraded to Content V2" covers the lower Done button and the end of the green box, still so six seconds later. The box says "Upgrade complete." twice | yes | teacher | `src/components/teacher/AssignmentContentUpgradeModal.jsx`; `src/app/teacher/TeacherWorkspace.jsx:783` | Solving Linear Equations, a made-up class |
+| The same screen | "Fundamental correction", "Solve {{equation}}." and "m3l1-dol-1" are shown to the teacher as they are | yes | teacher | `src/components/teacher/AssignmentContentUpgradeModal.jsx` | the same |
+| Repair Center import, a reply that names another role | Taken with no word in plain language: the question stays in the Quiz and follows Practice's rules. Shown by running the code, not on a screen | no | teacher, student | `src/platform/preflight/questionRepairImport.js:206` | made-up lesson |
 | The content update screen (Assignments, ⋮, Upgrade to a newer version), "Retire flawed question only" on a lesson's last exit ticket questions | Nothing is said. The exit ticket timing stays on, and another question is timed in its place (Classwork 18 in the lesson tried). Found by audit three; reproduced by running the real functions on main `06dfdc163`, not on a screen | yes | teacher, student | `functions/authoringFunctions.js:942`; the lead has it | Solving Linear Equations, from the repository's files |
-| Question editor, an exit ticket put back while its timing is off | Nothing says students can open it at any time. Raised by audit three; a small patch is drafted | no | teacher | `src/app/teacher/workspaceAssignmentActions.js` | Solving Linear Equations, in a test |
+| Question editor, an exit ticket put back while its timing is off | Nothing says students can open it at any time. Raised by audit three; now EXIT-TICKET-BACK-UNTIMED | no | teacher | `src/app/teacher/workspaceAssignmentActions.js` | Solving Linear Equations, in a test |
 | A student in an exit ticket question that the teacher excludes and saves | The question vanishes and the student is on another question, with no word why. Seen on main `06dfdc163`, 2026-12-23 | no | student | the file is not known | demo school, 3×3 Systems |
 | A student page with the pop-up "Exit ticket (DOL) is open… 14m remains", after the timing goes off | The pop-up stays and is no longer true (the integrator's TIMED-NOTICES-CLOSE may cover it; not checked). Same main and day | no | student | `src/app/student/useTimedSectionReminders.js` | demo school, 3×3 Systems |
 | Curriculum Pacing, any Algebra I or II class in the school year | "Windows in the course" and "Acceleration radius" can be changed, and change nothing while the district calendar is in use. The new words say so; greying the boxes would be better | no | teacher | `src/components/teacher/PacingControls.jsx:253`; `src/platform/path/curriculumPacing.js:121` | demo school, Algebra II Period 3 |

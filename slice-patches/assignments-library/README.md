@@ -1,6 +1,6 @@
 # Assignment making and the Library: patches for audit
 
-**Every patch here changes what a teacher sees today, so each needs the owner's own yes before it merges** (box (a) in the switch ledger; there is no switch). None touches a server function, a rule or an index. Each stands alone on its base; apply with `git am`.
+**Every patch here changes what a teacher sees today, so each needs the owner's own yes before it merges** (box (a) in the switch ledger; there is no switch). None touches a rule or an index, and only `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` touches a server function. Each stands alone on its base, but `EXIT-TICKET-BACK-UNTIMED` goes on top of `EXIT-TICKET-TIMING-ENDS`; apply with `git am`.
 
 | Patch | Walk row | What a teacher sees change | Kind |
 | --- | --- | --- | --- |
@@ -13,6 +13,9 @@
 | `OLDER-LESSON-WORDS` | 44 | A lesson with no course says so in plain words when a teacher tries to edit it. | **words: waits for the owner's yes** |
 | `REVIEW-TITLE-ONCE` | the lead's page, together tester | The review of a Library lesson says its title once, not twice. | a repeat removed |
 | `EXIT-TICKET-TIMING-ENDS` | from the Balance lane, by the lead | Taking out a lesson's last exit ticket question turns its timing off and says so. Before, another question was locked and timed in its place, and nobody was told. | behaviour, and **words: waits for the owner's yes** |
+| `EXIT-TICKET-BACK-UNTIMED` | audit three's point, by the lead | A save that puts an exit ticket back while its timing is off says that students can open it at any time, and where to turn the timing on. | **words: waits for the owner's yes** |
+| `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` | the same fault by another road | **HELD: a draft.** Upgrading an assigned copy with "Retire flawed question only", when that takes out its last exit ticket, turns the timing off and says so. | behaviour, a server function, and **words: waits for the integrator, then the owner's yes** |
+| `PASTED-QUESTION-KEEPS-ITS-SECTION` | F6 of the together tester, by the lead | A question repaired by pasting an AI's reply stays in its section. A reply that names another section is refused, and why a reply was not taken shows under the Paste button. | behaviour, and **words: waits for the owner's yes** |
 
 | Patch | Base | sha256 | Tree it gives |
 | --- | --- | --- | --- |
@@ -25,12 +28,61 @@
 | `OLDER-LESSON-WORDS` | `870b3d781` | `e3ec1512ebf347ecc0aa2001bfc87be7a55473f58d64a07ff604673397386ab6` | `db066fb5e64a01e5376a67fffeb92501f7cd2957` |
 | `REVIEW-TITLE-ONCE` | `b73bf72a2` | `3876bcf5b0397f2db37011980bca84d04b8512209a8943ac8ff1f2e5a4bfd913` | `1cbcd71e232b4c7b5d38ced91a3884ef9d531920` |
 | `EXIT-TICKET-TIMING-ENDS` | `06dfdc163` | `864c9a38683a55e7a1c9dbfec26bc58dbff9bbea2760efb919fe8d270f7104d0` | `1c0f5a8766aad850b703586be492623a8f311441` |
+| `EXIT-TICKET-BACK-UNTIMED` | `06dfdc163` with `EXIT-TICKET-TIMING-ENDS` (tree `1c0f5a8766aa`) | `024f605158ade3c1da14351c8a4c9829fcfd11547e6066795ddd5d7e103d6116` | `4fb874a9faaff280abc2e0ce507b9c8880228270` |
+| `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` | `06dfdc163` | `f56ed8e324a800fed5fde563a490a25ac049e0a49fa378841e87294b03872736` | `f01a1cc0132a626f8339d656a2f64a4c31cec593` |
+| `PASTED-QUESTION-KEEPS-ITS-SECTION` | `06dfdc163` | `98383e847c3891ac001759c58726889f80e9663cb6c0655b62adaceb704f70d8` | `d0dc01086cbfb925b3f8c108a0d9281f89e8c3fa` |
 
 `870b3d781` is main (tree `64b45191617c`). `b73bf72a2` is #901's branch, as the lead asked for that file. It changes one line, in a place neither #901 nor #923 touches, and its product change also applies on main alone (its ledger record does not: #901 creates that file).
 
 **Two pairs meet.** The two menu patches, and the two first-box patches, change different lines of one product file and merge there without a conflict. Each pair adds the same new ledger record, so the second of a pair conflicts in that record only: keep every entry.
 
 **On main `06dfdc163` (tree `27839cff8fbb`):** the seven patches cut on `870b3d781` apply cleanly, one at a time. `REVIEW-TITLE-ONCE` still needs #901 first.
+
+**On main `44403d0d1` (tree `217716fa846d`, with #911 and #918):** nine of the twelve apply cleanly. `REVIEW-ASKS-FIRST`, `REVIEW-TITLE-ONCE` and `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` do not by plain `git am`, for their ledger records only: every product change applies. The held one goes on with `git am -3`; the other two need their record joined by hand (keep every entry), and `REVIEW-TITLE-ONCE` waits for #901 anyway.
+
+## `PASTED-QUESTION-KEEPS-ITS-SECTION`
+
+Done on the real app with its real functions on emulators, on the shared sealed rig, main `06dfdc163` and then with the patch. The question editor was reached from Assignments, ⋮, Edit Questions, at 1366 by 768 (the refusal also at 1024 by 768). A made-up school; the quiz has one question, with four choices.
+
+| | Before | After |
+| --- | --- | --- |
+| The reply names no role | "Question replacement accepted". After Save the Quiz is empty and the question is in a new Practice section | Accepted, and it stays in the Quiz |
+| The reply says "practice" | "Question replacement accepted" | Refused: "This replacement would take the question out of its section, Quiz. Nothing was changed. Ask the AI to keep the question in the same section, then paste its answer again." |
+| The student, before answering | "Practice Q1", "This has one try — a hint is available" | "Quiz Q1", no hint |
+| The student, after one wrong answer | "Incorrect", the right answer and the worked solution, and a grade so far of 0% | "Your answer is saved. You will see whether it is right when your teacher shares the results." |
+
+- **Tries:** this question has four choices, so it had one try either way. By the platform's own rules a question that is typed or built gets three tries in Practice and one in a Quiz; that was read from the rules, not seen on a screen.
+- **How the student got the quiz:** the saved Library quiz's questions were given to the class by script, not through Assign to class.
+- **A lesson already given to a class: yes, by one road.** A question students already have is safe: a live repair may not change its role (checked by running that rule, not on a screen). But a question **copied in the same sitting** and then repaired was not. On main it was saved in Practice, **in front of the quiz question the class already had**, so that question moved from place 2 to place 3. Students' work is kept by place, so it would then sit beside the wrong question. No student had answered in this trial. With the patch the copy stays last.
+- **"Unless the teacher changes it on purpose":** no control in the editor changes a question's section, so nothing had to be left open for it.
+- **Tools as a "version":** not touched, and still so.
+- **Also changed:** why a reply was not taken, for any reason, now shows under the Paste button and is brought into view. It was at the foot of the question list, under the fold at 1366 by 768. And a safe live repair whose only fault was a left-out role is now taken.
+- **Left, for the lead to say:** the Repair Center's own import of a reply keeps the section, but takes a role the reply names. A quiz question marked "practice" there stays in the Quiz and follows Practice's rules. Shown by running its code, not on a screen. The same few lines would close it.
+- **Files:** `src/AssignmentQuestionEditorBase.jsx`, a new `src/platform/assignments/questionReplacementPlacement.js`, tests, the ledger. No server function.
+- **Tests:** `questionReplacementPlacement.test.mjs`, 5, running the editor's real Repair, Paste and Save; eight planted faults, each red. `reducedMotionSites.test.mjs` counts one more scroll in this editor, with the reason beside it; it follows the reduced-motion setting. 115 tests in the files that name this code pass.
+
+## `EXIT-TICKET-BACK-UNTIMED`
+
+- **Demo school, shared sealed rig, 1366 and 1024 by 768:** both exit tickets of 3×3 Systems taken out and saved, then one put back and saved: "Exit ticket timing is still off. This lesson has an exit ticket (DOL) now, but students can open it at any time; to open it only at the end of class, turn its timing on in Review / Edit Setup." Putting the second one back says nothing more. Following the advice turns the timing on.
+- **Is it true?** Yes: at 1366, with the class's Warm-Up running, a student picked "Exit ticket (DOL) Q1" from the question list and it opened.
+- **Known remainder**, now in the note of `EXIT-TICKET-TIMING-ENDS`: in an older lesson with no exit ticket section, a teacher can take out the very question being timed, and another is timed in its place, as on main.
+- **Tests:** three more in `exitTicketTimingAfterEdit.test.mjs` (13 in all); three planted faults, each red. 163 tests in the files that name this code pass.
+
+## `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` (a draft; lands nowhere before the integrator's go-ahead by file)
+
+The real `previewAssignmentContentUpgrade` and `commitAssignmentContentUpgrade`, asked by the real teacher screen (Assignments, ⋮, Upgrade to Content V2) on emulators, 1366 by 768. Solving Linear Equations, given to a made-up class, timing on.
+
+| | Main `06dfdc163` | With the patch |
+| --- | --- | --- |
+| Both exit tickets, "Retire flawed question only" | Timing stays on, no exit ticket left; the timer's code picks **question 18, Classwork**. Nothing is said | Timing off; "Exit ticket timing is off", the question editor's words |
+| Both, "Retire + add corrected replacement" | Timing stays on, for the two replacements | The same, and nothing is said |
+
+- **Server function that needs the deploy, by name:** `commitAssignmentContentUpgrade`, and no other. Site and server may go out in either order.
+- **Files:** `functions/authoringFunctions.js`, `functions/lib/assignmentContentVersion.js`, `src/components/teacher/AssignmentContentUpgradeModal.jsx`, a test, the ledger.
+- **One difference from the order:** the whole `dol` record is written with the two values changed, not two dotted fields, inside the same transaction that read it. What is stored is the same.
+- **A pop-up covers the end of the notice** and the lower Done button at 1366 by 768. It was still there six seconds after the save. The pop-up is main's own and says "Upgraded to Content V2"; the Done button at the top is free.
+- **Not done:** no student's screen was opened for this one; which question is timed was read by the student timer's own code from what was stored. No student had saved work.
+- **Tests:** `exitTicketTimingAfterContentUpgrade.test.mjs`, 7, running both real functions; eleven planted faults, each red. 185 tests in the files that name this code pass.
 
 ## `EXIT-TICKET-TIMING-ENDS`
 
@@ -77,6 +129,7 @@ Reproduced in the demo school on this main, on the shared sealed rig (`claude/la
 | Full platform run, alone, on the final tree of the six (`77d5f172cf90`), 22 December 23:40 to 00:30 UTC | 22,125 run: **22,123 pass, 0 fail, 2 skipped** (exit 0). The two skipped are main's own (`real callable…`, marked SKIP) |
 | Full platform run, alone, on the final tree of all eight (`16371313990a`), 23 December 00:30 to 01:16 UTC | 22,127 run: **22,125 pass, 0 fail, 2 skipped** (exit 0), the same two skipped |
 | Full platform run, alone, on main `06dfdc163` with all nine (tree `5d2c95cc27d6`), 23 December 02:38 to 03:24 UTC | 22,180 run: **22,178 pass, 0 fail, 2 skipped** (exit 0), the same two skipped |
+| Full platform run with the three newest too (tree `1b9776642b94`) | Going; counts to come |
 | Browser, all eight together, every request to another machine blocked and logged | `journeys.mjs`, all 13 journeys at 1366 x 768: pass. The pictures' screens opened again too. No request left for another machine but the rig's own proof calls, all refused |
 | `REVIEW-ASKS-FIRST`, `OLDER-LESSON-WORDS` | Not in the run on the six. The tests that name the files they change passed (646 and 674) before the last re-cut, and the tests changed by it pass after. First load measured again on these cuts |
 | Each patch alone | Its own tests pass; lint of the combined tree, and of the re-cut pacing patch, is clean; switch ledger exit 0; build and first-load check exit 0 |
@@ -98,6 +151,8 @@ Reproduced in the demo school on this main, on the shared sealed rig (`claude/la
 ## First load, by content
 
 Measured with `compare.mjs`, both builds with the same commit and time, file names held still. For seven of the eight: sign-in, student Home and teacher Home **0 bytes, no file changed**. `OLDER-LESSON-WORDS`: student Home and teacher Home **40 bytes smaller** as written (4 compressed, names held still), sign-in 0; the one file is `storedAssignmentV5`.
+
+`EXIT-TICKET-BACK-UNTIMED`, `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` and `PASTED-QUESTION-KEEPS-ITS-SECTION`, each measured against main `06dfdc163`: **0 bytes, no file changed**, on all three pages.
 
 ## The pictures, before and after
 
@@ -140,3 +195,17 @@ Before on the left, after on the right. "After" has all the patches in, so a pic
 **`EXIT-TICKET-TIMING-ENDS`, a student who was in the exit ticket, just after the teacher's save** (left: main; right: with the patch)
 
 ![](pictures/exit-ticket-student-at-the-save.jpg)
+
+**`PASTED-QUESTION-KEEPS-ITS-SECTION`** (left: main; right: with the patch. First, just after a reply that says "practice" is pasted; then a student after one wrong answer)
+
+![](pictures/pasted-question-refused.jpg)
+
+![](pictures/pasted-question-student.jpg)
+
+**`EXIT-TICKET-BACK-UNTIMED`** (what the teacher is told on Save)
+
+![](pictures/exit-ticket-back-untimed.jpg)
+
+**`HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE`** (left: main; right: with the patch, about six seconds after the save)
+
+![](pictures/exit-ticket-upgrade.jpg)

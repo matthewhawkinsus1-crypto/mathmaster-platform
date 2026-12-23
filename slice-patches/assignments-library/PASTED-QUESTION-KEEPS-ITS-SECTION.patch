@@ -1,32 +1,35 @@
-From ce9a6ed14481be884752db93e213d24436acc921 Mon Sep 17 00:00:00 2001
+From c3978e7970edd13c98543ed9975f8429a33a6f19 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 03:12:03 +0000
+Date: Wed, 23 Dec 2026 03:41:32 +0000
 Subject: [PATCH 1/2] A pasted AI replacement keeps the question in its section
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 ---
- .../pasted-question-keeps-its-section.md      |  15 +++
- src/AssignmentQuestionEditorBase.jsx          |   4 +-
- .../questionReplacementPlacement.js           |  39 ++++++
- .../questionReplacementPlacement.test.mjs     | 119 ++++++++++++++++++
- 4 files changed, 176 insertions(+), 1 deletion(-)
+ .../pasted-question-keeps-its-section.md      |  17 +++
+ src/AssignmentQuestionEditorBase.jsx          |  21 ++-
+ .../questionReplacementPlacement.js           |  40 ++++++
+ .../questionReplacementPlacement.test.mjs     | 124 ++++++++++++++++++
+ tests/platform/reducedMotionSites.test.mjs    |   5 +-
+ 5 files changed, 202 insertions(+), 5 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/pasted-question-keeps-its-section.md
  create mode 100644 src/platform/assignments/questionReplacementPlacement.js
  create mode 100644 tests/platform/questionReplacementPlacement.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/pasted-question-keeps-its-section.md b/docs/plans/switch-ledger/notes/pasted-question-keeps-its-section.md
 new file mode 100644
-index 000000000..65eb5cd88
+index 000000000..f92ccfac4
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/pasted-question-keeps-its-section.md
-@@ -0,0 +1,15 @@
+@@ -0,0 +1,17 @@
 +# A pasted AI replacement keeps the question in its section (lane: polish fixes, assignments and Library)
 +
 +Box **a**, a visible change with no switch, and new words. **Waits for the owner's yes.**
 +
-+**What was wrong:** in the question editor, a teacher pastes an AI's replacement for one question. When the reply left out the question's role, the editor said "Question replacement accepted", and Save put the question in a new Practice section and left the Quiz empty. Students then get three tries, hints and the answer, in place of one try and nothing shown.
++**What was wrong:** in the question editor, a teacher pastes an AI's replacement for one question. When the reply left out the question's role, the editor said "Question replacement accepted", and Save put the question in a new Practice section and left the Quiz empty. A student is then offered a hint, may get up to three tries, and sees the right answer and the worked solution at once. In a quiz they see nothing until the teacher shares the results.
 +
 +**What changes:** the replacement always takes its place from the question it replaces. A reply that names another role, or another section of the lesson, is refused: "This replacement would take the question out of its section, Quiz. Nothing was changed. Ask the AI to keep the question in the same section, then paste its answer again."
++
++A replacement that is not taken, for this or any other reason, now says why under the Paste button, and is brought into view. It was at the foot of the list of questions, out of sight on a school laptop.
 +
 +**In a lesson already given to a class:** a question students already have was safe, because a live repair may not change its role. A question copied in the same sitting and then repaired was not: it could land in front of the others, and students' saved work, which is kept by position, would then sit beside the wrong question. It stays last now. A safe live repair whose only fault was a left-out role is now taken.
 +
@@ -36,7 +39,7 @@ index 000000000..65eb5cd88
 +
 +Held by `tests/platform/questionReplacementPlacement.test.mjs`.
 diff --git a/src/AssignmentQuestionEditorBase.jsx b/src/AssignmentQuestionEditorBase.jsx
-index 13d3ac2e5..1987b9568 100644
+index 13d3ac2e5..18528bad5 100644
 --- a/src/AssignmentQuestionEditorBase.jsx
 +++ b/src/AssignmentQuestionEditorBase.jsx
 @@ -29,6 +29,7 @@ import {
@@ -47,7 +50,29 @@ index 13d3ac2e5..1987b9568 100644
  import { buildAssignmentV5PreflightModel } from './platform/preflight/assignmentV5PreflightModel.js';
  import { preflightClassSizeFor } from './platform/preflight/questionPreflightFindings.js';
  import useQuestionPreflightFindings from './components/teacher/useQuestionPreflightFindings.js';
-@@ -378,8 +379,9 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+@@ -102,6 +103,13 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+   const [metadataEditingIndex, setMetadataEditingIndex] = useState(null);
+   const [repairInstruction, setRepairInstruction] = useState('');
+   const [repairBusy, setRepairBusy] = useState(false);
++  // Why a replacement was not taken, shown under the buttons that asked for it:
++  // at the foot of the list, a teacher repairing Question 1 never saw it.
++  const [repairRefusal, setRepairRefusal] = useState('');
++  const repairRefusalRef = useRef(null);
++  useEffect(() => {
++    if (repairRefusal) repairRefusalRef.current?.scrollIntoView?.({ block: 'nearest', behavior: scrollMotion() });
++  }, [repairRefusal]);
+   const [weightReviewBusy, setWeightReviewBusy] = useState(false);
+   const [weightReviewReasons, setWeightReviewReasons] = useState({});
+   const repairPackInputRef = useRef(null);
+@@ -347,6 +355,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+         : '',
+     );
+     setError('');
++    setRepairRefusal('');
+   };
+ 
+   const copyRepairRequest = async () => {
+@@ -378,8 +387,9 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
      const existing = questions[repairIndex];
      // A repair changes content, never the grade value (questionValue.mjs), and
      // never which question this one replaces: the link is the existing one.
@@ -58,20 +83,66 @@ index 13d3ac2e5..1987b9568 100644
        questionId: existing.questionId || replacement.questionId || newQuestionId(),
        teacherExcluded: existing.teacherExcluded === true,
      };
+@@ -431,6 +441,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+     if (repairIndex == null) return;
+     setRepairBusy(true);
+     setError('');
++    setRepairRefusal('');
+     try {
+       const request = buildQuestionRepairRequest({
+         assignment,
+@@ -443,9 +454,9 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+     } catch (repairError) {
+       if (assignmentAiFallbackRecommended(repairError)) {
+         const diagnostics = assignmentAiDiagnostics(repairError);
+-        setError(`${assignmentAiFailureMessage(repairError)}${diagnostics ? ` (${diagnostics})` : ''} Nothing was changed. You can still copy the repair request to an outside AI and paste the result back.`);
++        setRepairRefusal(`${assignmentAiFailureMessage(repairError)}${diagnostics ? ` (${diagnostics})` : ''} Nothing was changed. You can still copy the repair request to an outside AI and paste the result back.`);
+       } else {
+-        setError(repairError.message);
++        setRepairRefusal(repairError.message);
+       }
+     } finally {
+       setRepairBusy(false);
+@@ -456,6 +467,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+     if (repairIndex == null) return;
+     setRepairBusy(true);
+     setError('');
++    setRepairRefusal('');
+     try {
+       if (!navigator.clipboard?.readText) {
+         throw new Error('This browser cannot read the clipboard automatically. Allow clipboard access, then try again.');
+@@ -463,7 +475,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+       const text = await navigator.clipboard.readText();
+       await acceptRepairReplacement(parseQuestionRepairResponse(text));
+     } catch (repairError) {
+-      setError(repairError.message);
++      setRepairRefusal(repairError.message);
+     } finally {
+       setRepairBusy(false);
+     }
+@@ -886,6 +898,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+                             Cancel
+                           </button>
+                         </div>
++                        {repairRefusal && <div ref={repairRefusalRef} role="alert" style={{ marginTop: 10, padding: 12, borderRadius: 8, background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)', fontWeight: 800 }}>{repairRefusal}</div>}
+                       </div>
+                     </div>
+                   )}
 diff --git a/src/platform/assignments/questionReplacementPlacement.js b/src/platform/assignments/questionReplacementPlacement.js
 new file mode 100644
-index 000000000..fd14a04a7
+index 000000000..26c4caff0
 --- /dev/null
 +++ b/src/platform/assignments/questionReplacementPlacement.js
-@@ -0,0 +1,39 @@
+@@ -0,0 +1,40 @@
 +/*
 + * A REPAIRED QUESTION STAYS IN ITS SECTION.
 + *
 + * An AI reply can leave out where the question belongs (its role and section).
 + * Taken as it came, a Quiz question was saved in a new Practice section and
-+ * the Quiz was left empty: three tries, hints and the answer shown at once, in
-+ * place of one try and nothing shown. A replacement now takes its place from
-+ * the question it replaces, as the lesson review's own paste already does
++ * the Quiz was left empty: a hint, up to three tries, and the answer shown at
++ * once, where a quiz shows nothing until the teacher shares the results. A
++ * replacement now takes its place from the question it replaces, as the lesson
++ * review's own paste already does
 + * (preflight/preflightQuestionRepair.js replaceQuestionAtFlatIndex).
 + *
 + * A reply that names another section of this lesson, or another role, is
@@ -105,17 +176,17 @@ index 000000000..fd14a04a7
 +export default keepQuestionPlacement;
 diff --git a/tests/platform/questionReplacementPlacement.test.mjs b/tests/platform/questionReplacementPlacement.test.mjs
 new file mode 100644
-index 000000000..952113972
+index 000000000..e4e722a1f
 --- /dev/null
 +++ b/tests/platform/questionReplacementPlacement.test.mjs
-@@ -0,0 +1,119 @@
+@@ -0,0 +1,124 @@
 +/*
 + * A PASTED REPLACEMENT KEEPS THE QUESTION IN ITS SECTION.
 + *
 + * An AI reply that left out the question's role was accepted, and Save put the
-+ * question in a new Practice section and left the Quiz empty: three tries,
-+ * hints and the answer shown, in place of one try and nothing shown. The
-+ * question editor runs here as written: Repair, Paste AI Replacement, Save.
++ * question in a new Practice section and left the Quiz empty: a hint, up to
++ * three tries, and the answer shown at once, where a quiz shows nothing until
++ * the teacher shares the results. The question editor runs here as written: Repair, Paste AI Replacement, Save.
 + */
 +import test, { after, before } from 'node:test';
 +import assert from 'node:assert/strict';
@@ -174,6 +245,11 @@ index 000000000..952113972
 +    await press(view, 'Repair / Rewrite with AI', at);
 +    await press(view, 'Paste AI Replacement');
 +    const refused = findElement(view.output, (node) => node.type === 'div' && node.props.style?.background === 'var(--mm-error-bg)');
++    if (refused) {
++      const panel = findElement(view.output, (node) => node.type === 'div' && node.props.style?.background === 'var(--mm-surface-tint)' && /Repair or rewrite this question/.test(textOf(node)));
++      assert.ok(textOf(panel).includes(textOf(refused)), 'said in the repair panel, where the teacher pressed');
++      assert.equal(refused.props.role, 'alert', 'and to a screen reader');
++    }
 +    assert.equal(notices.some((text) => text.startsWith('Question replacement accepted')), !refused, `accepted or refused, never both: ${textOf(refused)}`);
 +    await press(view, 'Save Assignment Questions');
 +    return { refused: textOf(refused).trim(), sections: storedAssignmentToV5(withAppendedQuestionSections(lesson, saved.appendedSections), { questions: saved.questions }).sections };
@@ -228,43 +304,68 @@ index 000000000..952113972
 +  assert.equal(stored[2].activityRole, 'quiz');
 +  assert.equal(stored[2].prompt, PASTED.prompt);
 +});
+diff --git a/tests/platform/reducedMotionSites.test.mjs b/tests/platform/reducedMotionSites.test.mjs
+index 398d4ab03..6f8ea37f9 100644
+--- a/tests/platform/reducedMotionSites.test.mjs
++++ b/tests/platform/reducedMotionSites.test.mjs
+@@ -71,8 +71,11 @@ const SAYS_NOTHING = {
+ // two, Home's live-session card, Pre-Flight's two) were the last open entries
+ // above; they ask scrollMotion() now. Named so a reverted one fails here, not
+ // only in the scan.
++// The question editor's count went from 1 to 2 when a refused AI replacement
++// began to be brought into view in its own panel (setRepairRefusal); that scroll
++// asks scrollMotion() too.
+ test('the teacher screens\' scrolls follow the reduced-motion preference', () => {
+-  for (const [file, count] of [['App.jsx', 1], ['AssignmentQuestionEditorBase.jsx', 1], ['TeacherHome.jsx', 1], ['components/teacher/LessonPreflightModal.jsx', 2]]) {
++  for (const [file, count] of [['App.jsx', 1], ['AssignmentQuestionEditorBase.jsx', 2], ['TeacherHome.jsx', 1], ['components/teacher/LessonPreflightModal.jsx', 2]]) {
+     const source = read(file);
+     assert.equal(source.match(/behavior: scrollMotion\(\)/g)?.length || 0, count, file);
+     assert.doesNotMatch(source, /behavior: 'smooth'/, file);
 -- 
 2.43.0
 
 
-From 762eeb0f730a6ab88dcdd487a43cf0615b7b1ca5 Mon Sep 17 00:00:00 2001
+From bb7282b2f25971d4188416edf9d14a60bd7610bc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 03:12:04 +0000
+Date: Wed, 23 Dec 2026 03:41:33 +0000
 Subject: [PATCH 2/2] Switch ledger: A pasted AI replacement keeps the question
  in its section
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 ---
- .../switch-ledger/src/AssignmentQuestionEditorBase.jsx.json  | 5 +++++
- .../assignments/questionReplacementPlacement.js.json         | 3 +++
- 2 files changed, 8 insertions(+)
+ .../src/AssignmentQuestionEditorBase.jsx.json       | 13 +++++++++++++
+ .../questionReplacementPlacement.js.json            |  3 +++
+ 2 files changed, 16 insertions(+)
  create mode 100644 docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/assignments/questionReplacementPlacement.js.json
 
 diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
 new file mode 100644
-index 000000000..9de4c605d
+index 000000000..786acdf73
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
-@@ -0,0 +1,5 @@
+@@ -0,0 +1,13 @@
 +[
-+{"key":"947d50d36efa3bbc","at":"+382","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused with a plain sentence"},
-+{"key":"c70e53d27931cf6a","at":"+384","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused with a plain sentence"},
-+{"key":"feeb27c184a1e997","at":"+32","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused with a plain sentence"}
++{"key":"0c90e6d8351d5277","at":"+106,7","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
++{"key":"2dfa630f5caa4eae","at":"+459","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
++{"key":"6a7aec177028eefc","at":"+901","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
++{"key":"87bf3e435cfb1bbc","at":"+457","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
++{"key":"947d50d36efa3bbc","at":"+390","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
++{"key":"c338c8254500a58c","at":"+478","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
++{"key":"c70e53d27931cf6a","at":"+392","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
++{"key":"fd0648f71145abac","at":"+358","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
++{"key":"fd0648f71145abac#2","at":"+444","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
++{"key":"fd0648f71145abac#3","at":"+470","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
++{"key":"feeb27c184a1e997","at":"+32","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/assignments/questionReplacementPlacement.js.json b/docs/plans/switch-ledger/src/platform/assignments/questionReplacementPlacement.js.json
 new file mode 100644
-index 000000000..a8f6496a7
+index 000000000..55dd8a89f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/assignments/questionReplacementPlacement.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"dcb1e1788098ce83","at":"+1,39 (added)","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused with a plain sentence"}
++{"key":"f041bd47d305e7cf","at":"+1,40 (added)","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"}
 +]
 -- 
 2.43.0
