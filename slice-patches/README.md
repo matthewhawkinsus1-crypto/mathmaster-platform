@@ -1,6 +1,6 @@
 # Patches on this branch
 
-**`PATH-BOX-OPTIONS-SHUFFLED.patch` is on main** since #930 (`c0cc3543`), byte for byte. Nothing of it is left to land.
+**`PATH-BOX-OPTIONS-SHUFFLED.patch` is on main** since #930 (`c0cc3548`), byte for byte. Nothing of it is left to land.
 
 ## PATH-BOX-OPTIONS-SHUFFLED.patch
 
