@@ -4,7 +4,19 @@ Branch `claude/lane-ll-audit-worksheets`. The patches are on `claude/lane-worksh
 
 All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Every sha256 matched, and each tree from patch 4 on is the one the lane's README names.
 
-## Newest: 16.R3, 23 December (read this first)
+## Newest: the cuts at `bc6807b5e`, and `main` moved to `474dd9eef5ed`, 23 December (read this first)
+
+**P-PRINT-CODE-APART.R4: NOT YET.** It does not apply on `474dd9eef5ed`: the pull request that moved `main` reordered imports in `vite.config.js` beside P's own. Two neighbouring lines meet, not the code. It needs a new cut, and the integrator's yes to that cut.
+
+**Every other patch in the lane's README at `bc6807b5e` is TAKE,** under the conditions named in the sections below; those from PT on cannot be applied before P. On `480698680928` every tree and sha256 is the README's.
+
+- **With P's import added by hand** in a scratch tree, every file after it applies strictly on `474dd9eef5ed`, the shuffle pair among them: after 16 `e106b9aa22dd`, after 4C `29b0155e3ace`. 1 to 4E apply as they are.
+- **9.R9 (`5c020f2b`): TAKE.** Air stands only round an answer line that holds a fraction. Stacked fractions under each other are now at least 4 pixels apart, most of them 4.1, from 2.1; on `main` 0.5. Seen on paper in two keys: 1/8 and 1/x⁸ are two answers again.
+- **Pages, all 171 sheets, student, teacher, key:** after 16: 1085, 1279, 738. Key after 9: 823. No box at or over the foot's line, no sheet stopped.
+- **On `474dd9eef5ed`, P by hand:** build, first-load budget and lint exit 0; first load by content 0 bytes after 16, and 12 after 4C, all of them the shuffle pair's. `audit:theme-colors`, the ledger against the patch before, and `switchLedger.test.mjs` exit 0 on P, 9, 10, 11, 14, 16, 13, 4D, 4B and 4C. Whole stack against `main`: exit 0 with the joins to 4E and to 15.
+- **Running there:** worksheet tests, `tests/tools`, CI's plain checks, and the full platform suite after 4C.
+
+## 16.R3, earlier the same day
 
 **16-FEWER-PAGES.R3 (`1edbe0be`): TAKE.** With it, every patch in the lane's README at `304f8af10` is TAKE, under the conditions named in the two sections below. Not READY: see there for what was not run.
 
