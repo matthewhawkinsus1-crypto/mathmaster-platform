@@ -2,6 +2,13 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 23 December 2026, 17:00 UTC: base change. `main` is `c31cb695c453`, the preview is `228a31147`
+
+- **No patch here touches a file `main` changed** since `dc8f618d28a3`, `fakeServer.js` and the lesson files among them.
+- **But the demo school is built from some of them:** four of its lessons changed, and so did the Path bank and the server's answer intake. With `main`'s changes since `0d0883f236ff` laid on the twenty: eleven demo test files, 67 of 67, so the school still builds and every mark is as planned. The twelfth, `demoSchoolOneAtATime`, was not run there. One file clashes, the ledger record `LiveChallengeStudent.jsx.json`, which is not in these patches.
+- **The preview's `228a31147a2d` adds a patch for the audits and no change to the app.** All twenty apply there, same sha256, ending at `b05fa009b74276f998584146e1bf76db5838ca0a`.
+- The full suite on the twenty finishes on `68fc34b566df`, which holds `main` `0d0883f236ff`. **To run again when the preview takes the new `main`:** `demoEveryScreen.mjs` and the preview's driver, because the generated Path manifest is in the pages they load.
+
 ## 23 December 2026, 16:50 UTC: `DEMO-ONE-AT-A-TIME`, the twentieth
 
 Asked by the lanes lead, 15:53 UTC, from audit two's finding. sha256 `578154d810e51194d177192391c4630d967fded880f6f21a53546ae6e10c2d07`, last. Tree on the preview's `68fc34b566df`: `85d7059546920591ac5986a696ede5188783a6da`; on `ed15adbac2ef`: `11e38a0c30c7116e0e94925bf73ea86f0037bfc2`. Four files, all under `tests/`. No audited hash changes.
