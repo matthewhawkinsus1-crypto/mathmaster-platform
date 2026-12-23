@@ -50,7 +50,7 @@ All were applied with `git am` to a fresh checkout and gave these trees. Withdra
 
 **The 51 browser jobs run once, on the whole ruled order** (the 26, A, B, the bar patch, L; tree `20d09d1732c8`), by the lead's ruling of 15:29, which replaces the one of 15:27 to run them without the 26. Rig `0464cf0ad`, two at a time. The last cut of the 26 came before any job had started, so they run on it from the first job and nothing has to run twice. None has run yet.
 
-**Running first, on `6ea03e75df04`, which differs from that tree by one line of one browser check, `liveChallengeChoiceKeyboard.mjs`:** the nearby platform tests, `tests/tools`, the plain checks and the first load.
+**Running first, on that same tree:** the whole of `tests/platform`, `tests/tools`, the plain checks and the first load. The lead asked for the full suite there at 15:39, so it takes the place of the nearby tests.
 
 **Finished on the main before it, `0d0883f236ff`: the whole ruled order** (the 26, A, B, the bar patch, L; tree `8d23f7e31d43`). Platform suite 22,323 run, 22,321 pass, 0 fail, 2 skipped. `tests/tools` 2,031 of 2,031. The 22 plain checks exit 0. Bar check 12 of 12. First load of the bar patch 0 bytes, no file changed.
 
