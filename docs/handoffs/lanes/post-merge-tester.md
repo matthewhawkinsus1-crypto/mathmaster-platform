@@ -447,3 +447,4 @@ About 20 minutes. The demo school is not on `main`, so `overlay.sh` lays the new
 - On a phone, the "exit ticket is open" notice sits over the back and next arrows in today's view too (its × works there).
 - Step solver, fraction cancelling: pressing a factor that is already crossed out answers "That factor is not part of a cancellation pair in this step." (round 20; not checked on an older commit).
 - Pausing or archiving a lesson that is not yours is refused with words about "publish this lesson's generated resources", which is not what was pressed (round 21).
+- A save the database refuses in the question editor shows its message far below the visible part of the window at 1366x768, in the database's own words ("PERMISSION_DENIED: evaluation error ...") (seen after round 21, main 5083a3cd6).
