@@ -1169,6 +1169,25 @@ Loading the rule only when a question is first drawn was not done: the press it 
 | LIVE-ATTENDANCE-KEEPS-PLACE | `fb9840802165` |
 | ATTENDANCE-HISTORY-KEEPS-PLACE | `616eab410778` |
 
+## Patches that share a file, in one pull request
+
+Found by audit three: PRESS-SAID and UNDO-KEEPS-PLACE each leave the switch ledger at 0 alone, and at 1 together. The TEKS patches do the same. The code goes together; only the ledger's records clash. **If they land in one pull request, apply the join last.** Each join holds records only, and each was proved from nothing on `5e709c6d28ac`: applies, ledger exit 0.
+
+| In this order | Then `slice-patches/records-joins/` | Tree | sha256 |
+|---|---|---|---|
+| DISCIPLINE-PRESS-SAID, UNDO-KEEPS-PLACE | `PRESS-SAID+UNDO.patch` | `afbfd78df39f` | `a23f24a083c76deda2bd4ea31fb5e6804e39f2086ea810ef682d9c7b43ac7a6e` |
+| DISCIPLINE-PRESS-SAID, HELD-KEY-ONCE, UNDO-KEEPS-PLACE * | `PRESS-SAID+HELD-KEY+UNDO.patch` | `c543767399f0` | `f49d27329cc5b727beb6e2ec546da73de07d214d45c160db480be829ecf206bb` |
+| TEKS-COURSE-CHOSEN-SAID, PATHWAY-KEEPS-PLACE * | `TEKS-COURSE+PLACE.patch` | `ee8707fbb1f0` | `e9e177faca473e4728feaf9202e8bc20e3408a59fd158a2d7a715e538379e7c3` |
+| TEKS-COURSE-CHOSEN-SAID, PATHWAY-WORDS * | `TEKS-COURSE+WORDS.patch` | `bcae5f076ae6` | `ed0631b047e128720926a3af119613c2112beff7d236d89935c4495233237de3` |
+| TEKS-PATHWAY-KEEPS-PLACE, PATHWAY-WORDS * | `TEKS-PLACE+WORDS.patch` | `c0365e5ac602` | `ce1d4781bc971c6a568e03d85b554ff5f468ef14fd81d79fbc999359ee87c68b` |
+| TEKS-COURSE-CHOSEN-SAID, PATHWAY-KEEPS-PLACE *, PATHWAY-WORDS * | `TEKS-ALL-THREE.patch` | `fd618287caae` | `8a288c983cedc5f1bfd0581048e5a560d6cf7dd05b840b91cb04261f39872217` |
+
+\* This one's own record file does not apply on top of the others. Apply it with `git apply --index "--exclude=docs/plans/switch-ledger/src/*"`; the join brings its records.
+
+Two changes in the discipline joins mix words waiting for the owner (each Undo's spoken name) with the fix that keeps the keyboard's place, so they are in box a.
+
+**No join needed** (ledger exit 0 together): PRESS-SAID with HELD-KEY-ONCE; ADD-A-REWARD with REWARD-SUGGESTION; the two QUESTION patches.
+
 # Comparison, all parts
 
 ## Against the conformance report draft

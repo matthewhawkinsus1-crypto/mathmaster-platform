@@ -1,0 +1,11 @@
+diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+index 6e14f06b4..e14c8ffe3 100644
+--- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+@@ -1,4 +1,6 @@
+ [
++{"key":"30d448aa4d68aac2","at":"+134,3","box":"d","what":"TEKS Pathway keeps the keyboard's place after a card is chosen (accessibility review, F56); notes/teks-pathway-keeps-place.md"},
+ {"key":"39989515052504c4","at":"+559","box":"d","what":"TEKS & Mastery says which course is chosen, not by colour alone (accessibility review, F55); notes/teks-course-chosen-said.md"},
++{"key":"7935b6de9143392a","at":"+112,10","box":"d","what":"TEKS Pathway keeps the keyboard's place after a card is chosen (accessibility review, F56); notes/teks-pathway-keeps-place.md"},
+ {"key":"b48d2df90f91d82c","at":"+81","box":"d","what":"TEKS & Mastery says which course is chosen, not by colour alone (accessibility review, F55); notes/teks-course-chosen-said.md"}
+ ]
