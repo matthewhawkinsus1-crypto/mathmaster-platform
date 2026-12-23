@@ -3194,6 +3194,46 @@ tests: 14 of 14. No workflow file is touched.
 (the lane says none has run on them either: its counts for 4, 5, 6 and 7 are from #954's own head, before the
 join); and the join's own untested merge of 20 product files is underneath all of it.
 
+## Fifty-second round, 23 December: the joins of #960 and #962 on the tree #954 leaves
+
+At the integrator's request. `slice-patches/joins-29a1c4f6/` on `claude/lane-student-view-screens` at `48ec43237`.
+Base: tree `29a1c4f6fc05`, rebuilt by me (fiftieth round). Each join by the lane's recipe: on the pull request's
+head, merge the base, take the base's side of the files git stops at, apply the diff.
+
+| | #960, head `919f2fc9c4a0` | #962, head `d4cfb8e93233` |
+| --- | --- | --- |
+| Diff | `JOIN-PR960.diff` `a32f4e38b125725f8be0d6ada525cf74166b4c58149055870326c4445fa11bca` | `JOIN-PR962.diff` `83e9206ef19fafd49c9bb0f6f523812354e61b0e16fbdfd281166619038ef2f0` |
+| Files git stops at | 3, all ledger records | 6: 4 ledger records, `SectionRecoveryRunner.jsx`, `pass3BrowserDriversInCi.test.mjs` |
+| The diff touches | exactly those 3 | exactly those 6 |
+| Tree | `ac24f41f89e0`, as stated | `6798c8aa9085`, as stated |
+| Ledger against the base | exit 0 | exit 0 |
+| Each record keeps both sides' entries once | yes, 3 of 3 | yes, 4 of 4 |
+| Workflows parse, no job or step lost against either side | no workflow differs from the base's; against the head, 24 jobs to 25 | 25 to 25 against the base, 167 steps to 169; against the head 24 to 25 |
+
+**`SectionRecoveryRunner.jsx`, the one source file that conflicted.** I compared the joined file with each side.
+What it has beyond the base is exactly #962's own change to that file (the `scratchpads` setting, its two
+handlers, the `useRef`, and passing it down). What it has beyond #962's head is exactly main's own change (the
+`submitLabel` setting, passing it down, "Save answer", and the reworded message). Nothing else, and neither side's
+lines altered. The two settings are separate parameters and separate attributes; neither reads the other. The same
+holds for the CI list test: both sides' rows, nothing else.
+
+On the #962 join: lint exit 0; the CI list test and every Recovery platform test, 360 of 360.
+
+**The two joins with each other.** #960's join then #962's, and the other order: no conflict either way, the same
+tree `e6500d4ac87b` both ways, ledger exit 0 against the base, workflows parse with no job lost.
+
+**Confirmed, both joins.**
+
+**Not confirmed: the claim about #934.** The lane says #934 joined on this base gives `e1af7acde8bd` and all three
+together `6ef1fced69ab`. No join file for #934 is in the folder, so I cannot rebuild either tree. What I can say:
+#934's head `c5638be74da1` merged with this base stops at three files, one ledger record,
+`pass3BrowserDriversInCi.test.mjs`, and **the workflow `student-teacher-journeys.yml`**. A hand-joined workflow is
+exactly what the new standing step is for; whoever joins #934 should have it parsed and its jobs counted.
+
+**Also not checked:** a build, the first load (the lane gives student Home 707,535 and teacher Home 822,563 with all
+three), a full suite, or a browser check on any joined tree; Recovery with a scratchpad and "Save answer" together
+on a screen. The lane's related tests on all three were still running.
+
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
 From the integrator, after a step name with a colon and a space reached a landing file unseen (invalid YAML: the
