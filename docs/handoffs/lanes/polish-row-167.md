@@ -21,22 +21,32 @@
 
 All were applied with `git am` to a fresh checkout and gave these trees. Withdrawn: `a65e7964`, `ab7a3fc6`, `a801cfef`, `153c5979`, `dd0e1cd4` and, for the bell schedule, `bb009332`. Server functions: none. No rules, nothing under `.github/`.
 
-## Which browser results count: drawn in the wrong font until 14:12 on 23 December
+## Which browser results count: run again in CI's fonts, 14:14 to 14:41 on 23 December
 
-These containers draw `system-ui` in Inter. CI draws it in DejaVu Sans, which is wider. **By the lead's ruling every layout result below that was made before 14:12 UTC is NOT COUNTED, neither pass nor fail, until it is run again in CI's fonts.** Being run again now with the shared rig at `933dde7ac` and `tests/browser/support/ciFonts.conf`; results will be written here.
+These containers draw `system-ui` in Inter; CI draws it in DejaVu Sans, which is wider. By the lead's ruling a layout result drawn in Inter is not counted. **Run again in CI's fonts, no patch went red and no standing changed.** Shared rig at `933dde7ac`, `tests/browser/support/ciFonts.conf`. The numbers in this table replace the older ones further down.
 
-| Check | Standing |
-| --- | --- |
-| `closedVerdictInSight.mjs` (L and C), `closedLineClearOfBar.mjs` and `resizeLoopJourneys.mjs` (the bar patch), `closedVerdictChip.mjs` (A, B, B2) | Not counted |
-| `actionCenterPhoneRows.mjs`, `bellSchedulePhone.mjs`, `actionCenterReopenJourneys.mjs` with part R4, and the box comparisons at 768, 1024 and 1366 | Not counted |
-| Every count and pixel number on this page: the laptop table (7, 16 and 12 of 16), where the verdict rests, the 36 pixel gap and how often it happens, and the sizes in the Polish notes | Not counted |
-| Colour contrast (8.89 to 1, was 1.34) | Stands, drawn in Inter: colours do not depend on the font |
-| Platform tests, tools tests, plain checks, ledger, first load | Not affected: no browser |
-| The 51 browser jobs | None had run. They run on the new rig |
+| Check, in CI's fonts | Without the patch | With it |
+| --- | --- | --- |
+| `closedVerdictChip.mjs`, A and B on the 26 (tree `262bfe43162e`) | Main `0d0883f236ff`: 24 of 142 red | 142 of 142 pass |
+| `closedVerdictChip.mjs`, B2 on main `2e9ff54b9` | 6 red | 110 of 110 pass |
+| `closedVerdictInSight.mjs --laptop=line`, L's fourth cut on `474dd9eef5ed` | Main `0d0883f236ff`: 106 of 140 red | 140 of 140 pass |
+| `closedVerdictInSight.mjs --laptop=stop`, C on `2e9ff54b9` | Main `0d0883f236ff`: 9 of 16 red | 16 of 16 pass |
+| `closedLineClearOfBar.mjs`, the bar patch on `0d0883f236ff` | 5 of 12 red; at 1366 by 633 the line is at 506 to 533 and the bar starts at 514, as before | 12 of 12 pass, twice |
+| `resizeLoopJourneys.mjs`, the bar patch | Not run again | Passes |
+| **The whole ruled order** (the 26, A, B, the bar patch, L; tree `d721305ac882`): laptop and phone verdict check, and the bar check | | 148 of 148 and 12 of 12 pass |
+| `actionCenterPhoneRows.mjs`, all 10 settings | Red on the landing set without the patch | Passes on the old landing set |
+| `bellSchedulePhone.mjs`, all 7 settings | Red on the landing set without the patch | Passes on the old landing set |
+| `actionCenterReopenJourneys.mjs`, with part R4, at 390 and 1440 | Not run again | Passes on the old landing set |
 
-**Every picture on this page was drawn in Inter.** The ones for the owner are to be taken again.
+**The laptop table, counted again:** the verdict word is on the screen in 6 of 16 on main (7 in a second run; Work View comes to rest at one of two places), 16 with C, 16 with L. "The worked solution is below" is on the screen in 13 of 16 on main (was 12 in Inter), 3 with C, 13 with L.
 
-**What the page itself uses,** read from Chromium on a student's question: the assignment screen asks for "Segoe UI", then sans-serif, and both here and with CI's font file that is drawn in Liberation Sans, not Inter. Only the text that asks for `system-ui` changes font: of about 2,420 letters on that page, 712 were Inter and 241 are now DejaVu Sans. So these results may move little, but that is for the runs to say.
+**Still not counted, because not run again in CI's fonts:** the Action Center and bell schedule box comparisons at 768, 1024 and 1366; how often main rests 36 pixels too low by itself (4 of 21); and every size in the Polish notes.
+
+**Stands, drawn in Inter:** the colour contrast (8.89 to 1, was 1.34). **Not affected, no browser:** platform tests, tools tests, plain checks, ledger, first load. **The 51 browser jobs:** none had run; they run on the new rig.
+
+**Pictures taken again in CI's fonts:** both Action Center ones, the bell schedule, `verdict-b-or-b2`, `verdict-laptop`, `laptop-three-choices`, `laptop-third-option-all` and `last-try-line`. The Action Center ones now also show the lesson's name in a row, from landing file 04. **Still in Inter:** the four pictures under the Polish notes and "other screens".
+
+**What the page itself uses,** read from Chromium on a student's question: the assignment screen asks for "Segoe UI", then sans-serif, and that is drawn in Liberation Sans with or without CI's font file. Only text that asks for `system-ui` changes: of about 2,420 letters there, 712 were Inter and 241 are now DejaVu Sans. That is why so little moved. I have not seen on CI itself which font it draws there.
 
 ## What a teacher sees change, on a screen narrower than 768 only
 
@@ -293,9 +303,9 @@ In the real app, on the last miss. "Hidden" means that "Incorrect — review bel
 
 | At the four sizes, after a choice, a graph, Work View closing and a table | Verdict word on the screen | "The worked solution is below" on the screen |
 | --- | --- | --- |
-| Today | 7 of 16 | 12 of 16 |
+| Today | 6 of 16 | 13 of 16 |
 | C | 16 of 16 | 3 of 16 |
-| Third option | 16 of 16 | 12 of 16 |
+| Third option | 16 of 16 | 13 of 16 |
 
 - **After Work View closes** the page rests at the top, so the verdict is seen in its usual place and the last-try line is below. The other 12 show it in the line.
 - **After a short question** the word is on the screen twice, except at 1366 by 633.
@@ -305,7 +315,7 @@ In the real app, on the last miss. "Hidden" means that "Incorrect — review bel
 - **My Math Path and Recovery practice are left as they are.** They send a sentence of their own to that place, and Recovery's starts "Not quite." So on a laptop My Math Path does not gain the word.
 - **New Spanish words, for the owner to check:** "Incorrecto." for "Incorrect." and "Casi." for "Almost." No place was found where a student is shown this line translated today.
 - **A question for the owner:** after a short question, should the word show once or is twice fine? Once would mean leaving it out of the line while the row above the work is in sight, so the line's words would depend on the screen's size. As cut, it shows twice.
-- **Counts:** one run each on the older main. Work View comes to rest at one of two places, so today's count can be 7 or fewer. The C pictures also had B and `CORRECT-KEEPS-THE-WORK` on.
+- **Counts:** one run each in CI's fonts: today on `0d0883f236ff`, C on `2e9ff54b9`, L on `474dd9eef5ed`. Work View comes to rest at one of two places, so today's count is 6 or 7.
 
 ![L with the reduced-clutter support, and after a short question](polish-row-167/last-try-line.jpg)
 
