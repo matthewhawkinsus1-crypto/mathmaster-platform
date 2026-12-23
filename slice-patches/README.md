@@ -408,6 +408,8 @@ Main is `dc8f618d28a3`. No file these patches touch changed since they were cut.
 
 **All eight together** (tree `458b8924ecb7`, with form 2's one edit and the ledger redone): ledger exit 0; the five hand-run browser checks all pass, form 2's 380 of 380 among them; 39 platform tests nearest the patches pass. The scratchpad patch goes in after the first two only with `git apply --3way`: both add a scenario to the test page `secureExamNavigationMain.jsx`. Nothing is left to resolve by hand.
 
+That tree can be rebuilt from `checking-only/ALL-EIGHT-JOINED.patch` on `dc8f618d28a3` (sha256 `9381f5a9a010c7a7fea2d90c84fe2787e4da4e211edc11f8fa5af93edd5c4007`). **It is for checking only, not for landing:** the patches land one by one, each on its own yes.
+
 **Still to run on `dc8f618d28a3`:** the full suite, the tools tests, the plain checks and CI's browser jobs.
 
 Earlier results, each on the main it names:

@@ -1,0 +1,2102 @@
+diff --git a/docs/plans/switch-ledger/notes/assignment-reference-sheet-formulas-fit.md b/docs/plans/switch-ledger/notes/assignment-reference-sheet-formulas-fit.md
+new file mode 100644
+index 000000000..9becdb558
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/assignment-reference-sheet-formulas-fit.md
+@@ -0,0 +1,12 @@
++# The reference sheet never cuts a formula at its edge (lane: secure Test squeeze)
++
++`src/components/assessment/AssignmentReferenceSheet.jsx`, box **d**. On top of the three sheet patches. It changes what students see, so it **waits for the owner's yes**. There is no switch: it acts at once.
++
++**What was wrong.** With large text a formula ran past the edge of its card and read as another formula: "a² + 2ab + b² = (a + b)", with the square gone. At 200% text:
++
++- on main, on an upright phone: 3 of the 16;
++- with the phone patch, on a small phone held sideways (667 by 375): 8 of the 16, because that patch halves the sheet there.
++
++**What changes.** A formula wider than its card is drawn smaller, to fit, and never under its ordinary 18 pixels. At ordinary text nothing changes.
++
++Tests: `tests/platform/referenceSheetShell.test.mjs` and the hand-run `tests/browser/assignmentReferenceSheetRoom.mjs`, at every shape of the sheet, at 100%, 150% and 200% text, and when the text or the screen changes while it is open.
+diff --git a/docs/plans/switch-ledger/notes/assignment-reference-sheet-phone.md b/docs/plans/switch-ledger/notes/assignment-reference-sheet-phone.md
+new file mode 100644
+index 000000000..4c9722b46
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/assignment-reference-sheet-phone.md
+@@ -0,0 +1,13 @@
++# On a phone the reference sheet leaves the question in sight (lane: secure Test squeeze)
++
++`src/components/assessment/AssignmentReferenceSheet.jsx`, box **d (a fix)**. On top of `assignment-reference-sheet-room.md`. It changes what students see, so it **waits for the owner's yes**. There is no switch: it acts at once.
++
++On an ordinary assignment on a phone (under 720 wide) the sheet took 88% of the screen, all of it below the page's header, so a student never saw a formula and their numbers together. It now takes the lower 42% of an upright phone, or the right half of one held sideways. The question gets the rest and scrolls there, with Submit in reach. One press on ✕ closes the sheet.
++
++- **Typing:** the app's number keypad has a lower layer than the sheet had. On a phone the sheet now sits under it, so the keys cover the sheet while the student types and Done brings it back. In Work View it sits over Work View and under its keypad.
++- **Its heading** is one line on a phone, with no subtitle and a ✕ without the word, to leave room for formulas. The button's spoken name does not change.
++- **At 720 and wider one thing changes, and only while the number keypad is open:** the sheet goes under it. It used to cover the keys: all 15 at 844 by 390, 780 by 439 and 1024 by 500, and 10 of 15 at 768 by 1024, with Done among them. The same in Work View. The keypad exists where the window is 768 wide or less, or 500 tall or less and up to 1024 wide, with a mouse as well as by touch. On any larger window (1024 by 768, 1366 by 768) there is no such keypad, and nothing changes: the math tools' keys are drawn in the question, beside the sheet.
++
++No secure Test uses this file.
++
++Tests: `tests/platform/referenceSheetShell.test.mjs` and the hand-run `tests/browser/assignmentReferenceSheetRoom.mjs` (before: 3 phone sizes red, and all 9 keypad cases red).
+diff --git a/docs/plans/switch-ledger/notes/assignment-reference-sheet-room.md b/docs/plans/switch-ledger/notes/assignment-reference-sheet-room.md
+new file mode 100644
+index 000000000..dfc3e10cb
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/assignment-reference-sheet-room.md
+@@ -0,0 +1,18 @@
++# The reference sheet sits beside an assignment's question on a small screen (lane: secure Test squeeze)
++
++One effect in `src/components/assessment/AssignmentReferenceSheet.jsx`, box **d (a fix)**.
++
++The sheet pads the question by the room it takes, as an ordinary inline style. On an upright tablet (768 and under), and on any sideways screen under 500px tall (a Chromebook zoomed to 175%, a phone held sideways), the page clears that padding with an important rule (`src/components/student/MathToolMobileLayout.css`), and upright it also gives the question a fixed full width (`src/App.css`). So the sheet lay over half the task, the table and the answer box.
++
++The room is now set as important, with `box-sizing: border-box` so it comes out of the question's width, and both are given back when the sheet closes. Neither stylesheet changes.
++
++| Window | Question before | After |
++| --- | --- | --- |
++| 768 by 1024 | 766 wide, half of it under the sheet | 327, none under it |
++| 780 by 439 | 778, half under the sheet | 339, none under it |
++| 844 by 390 | 842, half under the sheet | 403, none under it |
++| 820 by 1180, 1024, 1366 | beside the sheet | the same |
++
++It changes what students see. There is no switch: it acts at once. No secure Test uses this file.
++
++Tests: `tests/platform/referenceSheetShell.test.mjs` and the hand-run `tests/browser/assignmentReferenceSheetRoom.mjs` (3 of 6 before, 6 of 6 after).
+diff --git a/docs/plans/switch-ledger/notes/assignment-reference-sheet-strip.md b/docs/plans/switch-ledger/notes/assignment-reference-sheet-strip.md
+new file mode 100644
+index 000000000..652788aaf
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/assignment-reference-sheet-strip.md
+@@ -0,0 +1,22 @@
++# On a short phone the reference sheet is a strip (lane: secure Test squeeze)
++
++`src/components/assessment/AssignmentReferenceSheet.jsx`, box **d**. On top of the three sheet patches and the formulas-fit patch. It changes what students see, so it **waits for the owner's yes**, and the owner chooses between it and the sheet as it was. There is no switch: it acts at once.
++
++**What was wrong.** On an upright phone the sheet takes the lower 42%. On a short one the page's header and the task take nearly all the rest: 16 pixels were left for the work at 360 by 640.
++
++**Who gets it: most iPhones, not only small phones.** Only an upright phone whose page is under 750 high, or under 750 times the student's text size. With Safari's own bars showing, the iPhones from 12 to 17 are 629 to 746 high, except the 16 and 17 Pro Max (763). Most larger Android phones are taller and keep the sheet.
++
++**What changes there:**
++
++- The sheet is a strip one formula tall, 104 pixels at ordinary text.
++- It says which formula shows: "3 of 16".
++- Beside it are Close and two arrows, "Previous formula" and "Next formula". A swipe, the arrows, the arrow keys, Home and End all move by one whole formula.
++- Closed and opened again, it shows the formula it was left on.
++- The title and the group headings are not drawn. A screen reader still reads them, in order.
++- A swipe never moves the page behind, nor goes back in the browser.
++- With reduced motion nothing glides.
++- The patch below it draws a formula too wide for its room smaller, never under 18 pixels. The strip has less room, so it does so sooner, and does the same for a name with a word too long. Where 18 pixels is still too wide the formula goes sideways, by touch or with the left and right arrow keys: 8 of the 16 on a phone 320 wide with 200% text, none at 360 or wider.
++
++**What it costs:** a student cannot see two formulas together, nor the group headings.
++
++Tests: `tests/platform/referenceSheetShell.test.mjs` and the hand-run `tests/browser/referenceSheetStrip.mjs`, on the real app in memory.
+diff --git a/docs/plans/switch-ledger/notes/assignment-reference-sheet-work-view.md b/docs/plans/switch-ledger/notes/assignment-reference-sheet-work-view.md
+new file mode 100644
+index 000000000..3d5ed0a91
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/assignment-reference-sheet-work-view.md
+@@ -0,0 +1,16 @@
++# The reference sheet beside Work View (assignment)
++
++**What was wrong, on main too.** A student opens the reference sheet, then Work View. Work View fills the window, and the sheet lay on its Close, its Submit and part of the answer box, up to 1366 by 768.
++
++**What changes, only while the sheet is open over Work View:**
++
++- **At the side:** Work View ends where the sheet begins.
++- **The sheet narrows** below 844 pixels wide, so that Work View keeps 404: its buttons and an answer box wide enough to read. It is never under 240.
++- **On an upright phone** (Work View open, then the phone turned): Work View ends above the sheet.
++- **The number keypad** lies over the sheet, so Work View gives up only what the keypad takes past the sheet.
++
++- **On a short sideways screen** a math tool goes from two columns to one, so its boxes stay readable.
++
++With the sheet closed, nothing changes: the rules are drawn inside the open sheet and go with it. `WorkViewShell.css` is not touched.
++
++Tests: `tests/platform/referenceSheetShell.test.mjs` and the hand-run `tests/browser/assignmentReferenceSheetRoom.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/secure-test-one-tool-large-text.md b/docs/plans/switch-ledger/notes/secure-test-one-tool-large-text.md
+new file mode 100644
+index 000000000..721ea775e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/secure-test-one-tool-large-text.md
+@@ -0,0 +1,13 @@
++# With large text, one tool at a time (lane: secure Test squeeze)
++
++Box **d (a fix)**, and it changes what students see, so it **waits for the owner's yes**. There is no switch: it acts at once. It goes on top of `secure-test-tool-room.md`. It is the second form of `secure-test-readable-width.md`: only one of the two is ever taken.
++
++**Two tools stay open only where the question between them keeps 360px times the student's text size** (540 at 150%, 720 at 200%). 360 was already the app's own least width there; it did not grow with the text, so at 1366 with text at 200% a line held two words. Both now fit from 1,280px as before, from 1,460 at 150% and 1,640 at 200%. Narrower, opening one closes the other. If the window or the text changes so that two no longer fit, the one in use stays.
++
++**One tool alone does not change.** It sits beside the question from 720px, on an upright tablet and on a Chromebook zoomed far in too: the question is a thin column there, but it stays in sight, and a student copies numbers from it into the calculator.
++
++**What is kept when one closes:** the calculator's lines, window and undo, as before; and the reference sheet's scroll place, which was lost before, on tests and on ordinary assignments.
++
++The text size is read from the page (`--mm-text-scale`, `src/platform/layout/textScale.js`); nothing that sets it changes. Nothing about the Test's security changes: full screen, leaving and returning, what is stored, and which calculator is offered are in other files.
++
++Tests: `tests/platform/examToolLayout.test.mjs` and the hand-run `tests/browser/secureExamToolRoom.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/secure-test-scratchpad.md b/docs/plans/switch-ledger/notes/secure-test-scratchpad.md
+new file mode 100644
+index 000000000..a68d00648
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/secure-test-scratchpad.md
+@@ -0,0 +1,15 @@
++# A secure Test's scratchpad keeps its drawing (lane: secure Test squeeze)
++
++Box **d (a fix)**. A new module, `src/platform/assessment/testScratchpads.js`, given to the question engine by `RichQuestionRuntime.jsx` and emptied by one line in `SecureExamContainer.jsx`.
++
++In a secure Test a student drew on the scratchpad, pressed "Save & Close", opened it again and found a blank page. The engine asks its host for a question's saved pages each time the scratchpad opens, and a secure Test answered nothing.
++
++The pages are now kept **in the page's memory only**, one entry per question under the Test's own key. Nothing is written to the device's storage or sent to the server. They are emptied the moment the Test is not in progress on that screen: submitted, out of time, closed by the teacher, left, or signed out. A paused Test is still in progress and keeps them.
++
++**The limit, accepted by the lanes lead for now:** a reload, or leaving the Test and coming back, loses the drawing, as before. Typed answers are kept, as before.
++
++Only a student's own secure item is given this. A teacher's preview is not: it has no Test screen to empty it.
++
++It changes what students see. There is no switch: it acts at once. What the Test records, full screen, leaving and returning are not touched.
++
++Tests: `tests/platform/testScratchpads.test.mjs` and the hand-run `tests/browser/secureExamScratchpad.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/secure-test-tool-room.md b/docs/plans/switch-ledger/notes/secure-test-tool-room.md
+new file mode 100644
+index 000000000..6d5786fbe
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/secure-test-tool-room.md
+@@ -0,0 +1,13 @@
++# The room for open tools is measured again when the page widens (lane: secure Test squeeze, polish row 353)
++
++One file, `src/components/assessment/examToolDrawerHooks.js`, box **d (a fix)**.
++
++A tool with a wide layout (Data Modeling and two others) widens the whole page from 1400px up, with no window resize. The room the open calculator and reference sheet take from the question was measured only when a tool opened or the window changed size, so it was wrong after a move to or from such a question. At 1440 the calculator lay 139px over the question, and back on an ordinary one, with both tools open, the question was a 170px strip.
++
++The hook now also watches the element it pads. The same measurements give the same object, so a question that only grows taller draws nothing again.
++
++**Nobody can meet it today, as far as was seen.** Both tools exist only in the Digital SAT practice test, whose built-in items use no tool. A teacher's own Test sits in a frame 880px wide that does not widen: walked on the emulators at 1440 and 1920, with Data Modeling and the calculator, nothing was covered before the change either. It is a safeguard for the first practice test that carries a wide tool. There is no switch: it acts at once.
++
++Nothing about the Test's security changes: full screen, leaving and returning, what is stored, and which calculator is offered are in other files.
++
++Tests: `tests/platform/examToolLayout.test.mjs` (red without the change) and the hand-run `tests/browser/secureExamWideTool.mjs` (5 of 12 right before, 12 of 12 after, and 12 of 12 with the page-width change of row 33).
+diff --git a/docs/plans/switch-ledger/src/components/assessment/AssignmentReferenceSheet.jsx.json b/docs/plans/switch-ledger/src/components/assessment/AssignmentReferenceSheet.jsx.json
+new file mode 100644
+index 000000000..9de9787f1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/assessment/AssignmentReferenceSheet.jsx.json
+@@ -0,0 +1,19 @@
++[
++{"key":"0511556c5752a196","at":"+247","box":"d","what":"test tree only"},
++{"key":"374a6ed27be1ae1a","at":"+345,7","box":"d","what":"test tree only"},
++{"key":"4f354f016c8f9f44","at":"+403,3","box":"d","what":"test tree only"},
++{"key":"5152c63c940994e7","at":"+384,5","box":"d","what":"test tree only"},
++{"key":"6b11572345e7af75","at":"+284,6","box":"d","what":"test tree only"},
++{"key":"78f8a8fdce138799","at":"+363","box":"d","what":"test tree only"},
++{"key":"7e204f6f6c7c7f1c","at":"+407","box":"d","what":"test tree only"},
++{"key":"97690bcdbe9ec626","at":"+390,9","box":"d","what":"test tree only"},
++{"key":"97f418b76fe0ba42","at":"+28,16","box":"d","what":"test tree only"},
++{"key":"9dc235c13e6df0c4","at":"+50,174","box":"d","what":"test tree only"},
++{"key":"a95bc9d453dc726e","at":"+87","box":"d","what":"what a student sees, waits for the owner's yes: with large text two open tools become one where the question between them would be under 360px times the text size; a reference sheet reopens where it was left (secure-test-one-tool-large-text)"},
++{"key":"b4f9a0798049c5be","at":"+7","box":"d","what":"what a student sees, waits for the owner's yes: with large text two open tools become one where the question between them would be under 360px times the text size; a reference sheet reopens where it was left (secure-test-one-tool-large-text)"},
++{"key":"bae1632354e2d971","at":"+1","box":"d","what":"test tree only"},
++{"key":"c0d8f23e51c7c630","at":"+291,5","box":"d","what":"test tree only"},
++{"key":"ccf088d8c34151ca","at":"+401","box":"d","what":"test tree only"},
++{"key":"db9f0c157c9ccd3f","at":"+130","box":"d","what":"what a student sees, waits for the owner's yes: with large text two open tools become one where the question between them would be under 360px times the text size; a reference sheet reopens where it was left (secure-test-one-tool-large-text)"},
++{"key":"ff860e0a7260cb46","at":"+298,9","box":"d","what":"test tree only"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json b/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
+index 80dc78178..feb24850e 100644
+--- a/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
++++ b/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
+@@ -1,3 +1,5 @@
+ [
++{"key":"d32e02b1f1c2567f","at":"+436","box":"d","what":"what a student sees, waits for the owner's yes: with large text two open tools become one where the question between them would be under 360px times the text size; a reference sheet reopens where it was left (secure-test-one-tool-large-text)"},
++{"key":"f4e87acc66bf122e","at":"+25","box":"d","what":"what a student sees, waits for the owner's yes: with large text two open tools become one where the question between them would be under 360px times the text size; a reference sheet reopens where it was left (secure-test-one-tool-large-text)"},
+ {"key":"ff649347b8a89f32","at":"+649,4","box":"d","what":"A closed graphing calculator is not ready, so a reopened one draws its lines (graph-calculator-redraws-on-reopen)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/assessment/SatReferenceSheet.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SatReferenceSheet.jsx.json
+new file mode 100644
+index 000000000..d87e0941f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/assessment/SatReferenceSheet.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"1126d685e67f4681","at":"+261","box":"d","what":"what a student sees, waits for the owner's yes: with large text two open tools become one where the question between them would be under 360px times the text size; a reference sheet reopens where it was left (secure-test-one-tool-large-text)"},
++{"key":"1b271bcc9a4a17f0","at":"+8","box":"d","what":"what a student sees, waits for the owner's yes: with large text two open tools become one where the question between them would be under 360px times the text size; a reference sheet reopens where it was left (secure-test-one-tool-large-text)"},
++{"key":"b3bd3090f387359b","at":"+372","box":"d","what":"what a student sees, waits for the owner's yes: with large text two open tools become one where the question between them would be under 360px times the text size; a reference sheet reopens where it was left (secure-test-one-tool-large-text)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
+index d3d9adc70..15794c516 100644
+--- a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
+@@ -1,5 +1,7 @@
+ [
+ {"key":"a03b97e85eac966e","at":"+722","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
++{"key":"b32a0aea6b21d440","at":"+18","box":"d","what":"a fix: a secure Test's scratchpad keeps its drawing in the page's memory until the Test is over on that screen (secure-test-scratchpad)"},
+ {"key":"debedc67a8e5ce79","at":"+657,34","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
++{"key":"ee4357c362506663","at":"+394,2","box":"d","what":"a fix: a secure Test's scratchpad keeps its drawing in the page's memory until the Test is over on that screen (secure-test-scratchpad)"},
+ {"key":"f37c097be8b1ae0e","at":"+701","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/assessment/examToolDrawerHooks.js.json b/docs/plans/switch-ledger/src/components/assessment/examToolDrawerHooks.js.json
+new file mode 100644
+index 000000000..8d4c56a6b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/assessment/examToolDrawerHooks.js.json
+@@ -0,0 +1,9 @@
++[
++{"key":"2c715c6cb5bb42b0","at":"+165,11","box":"d","what":"what a student sees, waits for the owner's yes: with large text two open tools become one where the question between them would be under 360px times the text size; a reference sheet reopens where it was left (secure-test-one-tool-large-text)"},
++{"key":"66f133963e227a97","at":"+115,3","box":"d","what":"a fix: the room for a secure Test's open tools is measured again when the question's column changes width (row 353, secure-test-tool-room)"},
++{"key":"6c2002f4909cbfe3","at":"+151,7","box":"d","what":"test tree only"},
++{"key":"70908dc04e337261","at":"+116,31","box":"d","what":"what a student sees, waits for the owner's yes: with large text two open tools become one where the question between them would be under 360px times the text size; a reference sheet reopens where it was left (secure-test-one-tool-large-text)"},
++{"key":"95c4739511cd7d83","at":"+1,4","box":"d","what":"what a student sees, waits for the owner's yes: with large text two open tools become one where the question between them would be under 360px times the text size; a reference sheet reopens where it was left (secure-test-one-tool-large-text)"},
++{"key":"bbb85285719f9116","at":"+81,21","box":"d","what":"what a student sees, waits for the owner's yes: with large text two open tools become one where the question between them would be under 360px times the text size; a reference sheet reopens where it was left (secure-test-one-tool-large-text)"},
++{"key":"e84ee64412837e61","at":"+121,6","box":"d","what":"a fix: the room for a secure Test's open tools is measured again when the question's column changes width (row 353, secure-test-tool-room)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json b/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
+new file mode 100644
+index 000000000..29ef679c2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"0b64285c72367b32","at":"+718,2","box":"d","what":"a fix: a secure Test's scratchpad keeps its drawing in the page's memory until the Test is over on that screen (secure-test-scratchpad)"},
++{"key":"4852187906420f1d","at":"+669,6","box":"d","what":"a fix: a secure Test's scratchpad keeps its drawing in the page's memory until the Test is over on that screen (secure-test-scratchpad)"},
++{"key":"5e93d001d25fa537","at":"+30","box":"d","what":"a fix: a secure Test's scratchpad keeps its drawing in the page's memory until the Test is over on that screen (secure-test-scratchpad)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/assessment/examToolLayout.js.json b/docs/plans/switch-ledger/src/platform/assessment/examToolLayout.js.json
+new file mode 100644
+index 000000000..6bdeb1c84
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/assessment/examToolLayout.js.json
+@@ -0,0 +1,7 @@
++[
++{"key":"0fe2715c8cbdfcc2","at":"+157,2","box":"d","what":"what a student sees, waits for the owner's yes: with large text two open tools become one where the question between them would be under 360px times the text size; a reference sheet reopens where it was left (secure-test-one-tool-large-text)"},
++{"key":"35274548111740a9","at":"+22,2","box":"d","what":"what a student sees, waits for the owner's yes: with large text two open tools become one where the question between them would be under 360px times the text size; a reference sheet reopens where it was left (secure-test-one-tool-large-text)"},
++{"key":"618de53f1ff27705","at":"+146,2","box":"d","what":"what a student sees, waits for the owner's yes: with large text two open tools become one where the question between them would be under 360px times the text size; a reference sheet reopens where it was left (secure-test-one-tool-large-text)"},
++{"key":"e060450d93886d16","at":"+150","box":"d","what":"what a student sees, waits for the owner's yes: with large text two open tools become one where the question between them would be under 360px times the text size; a reference sheet reopens where it was left (secure-test-one-tool-large-text)"},
++{"key":"ed3050b943c1f4bd","at":"+52","box":"d","what":"what a student sees, waits for the owner's yes: with large text two open tools become one where the question between them would be under 360px times the text size; a reference sheet reopens where it was left (secure-test-one-tool-large-text)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/assessment/testScratchpads.js.json b/docs/plans/switch-ledger/src/platform/assessment/testScratchpads.js.json
+new file mode 100644
+index 000000000..057e99e26
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/assessment/testScratchpads.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"72af51fc0b74fb87","at":"+1,33 (added)","box":"d","what":"a fix: a secure Test's scratchpad keeps its drawing in the page's memory until the Test is over on that screen (secure-test-scratchpad)"}
++]
+diff --git a/src/components/assessment/AssignmentReferenceSheet.jsx b/src/components/assessment/AssignmentReferenceSheet.jsx
+index f65bab7e3..97d651c39 100644
+--- a/src/components/assessment/AssignmentReferenceSheet.jsx
++++ b/src/components/assessment/AssignmentReferenceSheet.jsx
+@@ -1,10 +1,10 @@
+-import React, { useEffect, useId, useRef } from 'react';
++import React, { useEffect, useId, useRef, useState } from 'react';
+ import { createPortal } from 'react-dom';
+ import MathDisplay from '../../MathDisplay.jsx';
+ import {
+   EXAM_TOOL_DRAWERS, EXAM_TOOL_IDS, EXAM_TOOL_LAYERS, EXAM_TOOL_OPEN_EVENT, examToolYieldsTo,
+ } from '../../platform/assessment/examToolLayout.js';
+-import { useExamToolRoom, useNarrowScreen } from './examToolDrawerHooks.js';
++import { readTextScale, useExamToolRoom, useKeptScroll, useNarrowScreen } from './examToolDrawerHooks.js';
+ 
+ /*
+  * A REFERENCE SHEET ON AN ORDINARY ASSIGNMENT (TL07).
+@@ -25,12 +25,202 @@ import { useExamToolRoom, useNarrowScreen } from './examToolDrawerHooks.js';
+  * ROOM. The element holding the question (`roomRef`) is padded on the right by
+  * exactly how far the open drawer reaches into it, so no part of the question
+  * or the work bar sits under the sheet.
++ *
++ * ON A PHONE the sheet covered the question whole, so a student never saw a
++ * formula and their numbers together. It now takes the lower PHONE_SHARE of an
++ * upright phone, or the right half of one held sideways, and the question is
++ * given the rest: it scrolls there with Submit in reach. The keypads come up
++ * over the sheet, not under it, so an answer can be typed while it is open.
++ *
++ * WORK VIEW fills the window, so the question's room did nothing there and the
++ * sheet lay on its Close, its Submit and the answer box. It now ends where the
++ * sheet begins, and the sheet narrows before Work View is too small to work in.
++ *
++ * A SHORT PHONE, or a phone with large text, had 16 to 80 pixels of the work left
++ * above the sheet: its header and the task took the rest. There the sheet is a
++ * STRIP one formula tall. The student swipes, presses the arrows or uses the
++ * arrow keys to go from one formula to the next, and the strip says which one of
++ * how many it shows. The title and the group headings are not drawn but are read.
+  */
+ 
+ const TOOL = EXAM_TOOL_IDS.REFERENCE_SHEET;
+ // One object, so a host with no room to make does not re-measure on every render.
+ const NO_ROOM = { current: null };
+ 
++const PHONE_SHARE = '42dvh';
++const SHORT_PHONE = 750; // under this height, times the student's text size
++const STRIP = 'max(104px, 24px + 66 * var(--mm-px))'; // two rows of 44px buttons, or a formula with its name
++// The size textScale.js publishes, by name: importing it would add to the first load.
++const textSize = () => Number.parseFloat(document.documentElement.style.getPropertyValue('--mm-text-scale')) || 1;
++const isShort = () => window.innerHeight < SHORT_PHONE * Math.max(1, textSize());
++// On a phone the sheet sits over the page and its bars (90) and under every
++// keyboard: MathLive's (105) and the number keypad (13000). In Work View those
++// have layers of their own (2147483000 up), and the sheet goes back between them.
++const PHONE_LAYER = 100;
++const PHONE_LAYER_IN_WORK_VIEW = 2147483040;
++// Beside the question, only while the number keypad is up. It exists where the
++// window is 768 wide or less, or 500 tall or less (MobileViewportContainer): a
++// tablet, a larger phone held sideways, a Chromebook zoomed far in.
++const UNDER_THE_KEYPAD = 12990;
++const typingOnKeypad = () => Boolean(document.activeElement?.matches?.('[data-mathmaster-mobile-keypad]'));
++const inWorkView = () => document.documentElement.getAttribute('data-work-view-open') === 'true';
++const heldSideways = () => window.innerWidth > window.innerHeight;
++
++// What Work View keeps beside the sheet: its buttons (168) and an answer box wide enough to read.
++const WORK_VIEW_KEEPS = 404;
++const WIDTH_BESIDE_WORK_VIEW = `clamp(240px, 100vw - ${WORK_VIEW_KEEPS}px, ${EXAM_TOOL_DRAWERS[TOOL]}px)`;
++const VIEW = 'body .mathmaster-work-view-host[data-open="true"]';
++const VIEW_WITH_KEYPAD = `html[data-mobile-keypad-open="true"] ${VIEW} > .mathmaster-work-view-body`;
++// Drawn with the open sheet and gone with it, so Work View needs nothing given back.
++// It also keeps room for the number keypad (WorkViewShell.css). The keypad lies over
++// the sheet, so only what reaches past the sheet is still taken. On a short sideways
++// screen a tool is two columns (MathToolMobileLayout.css): beside the sheet, one.
++const roomAbove = (share) => `
++${VIEW} { bottom: ${share}; height: calc(var(--mm-work-view-height, 100dvh) - ${share}); }
++${VIEW_WITH_KEYPAD} { padding-bottom: max(0px, var(--mm-mobile-keypad, 0px) + 8px - ${share}); }`;
++const ROOM_BESIDE = `
++${VIEW} { right: ${WIDTH_BESIDE_WORK_VIEW}; }
++@media (orientation: landscape) and (max-height: 500px) {
++  ${VIEW_WITH_KEYPAD} { padding-right: max(0px, var(--mm-mobile-keypad-width, 0px) + 8px - ${WIDTH_BESIDE_WORK_VIEW}); }
++}
++@media (orientation: landscape) and (max-height: 500px) and (max-width: 1100px) {
++  ${VIEW} :is(.mathmaster-tool-split, .mathmaster-tool-grid) { grid-template-columns: minmax(0, 1fr) !important; }
++}`;
++
++// A formula cut at the sheet's edge reads as another formula: "(a + b)" for "(a + b)²". With larger
++// text, one wider than its room is drawn smaller, to fit, but not under its ordinary 18 pixels.
++const FORMULA = 'calc(18 * var(--mm-px))';
++const FIT_CSS = `[data-reference-sheet] math-span { width: max-content; max-width: none !important; font-size: min(${FORMULA}, max(18px, ${FORMULA} * var(--mm-formula-fit, 1))) !important; }`;
++const useFormulasFit = (panelRef, open) => {
++  useEffect(() => {
++    if (!open || !panelRef.current || typeof ResizeObserver === 'undefined') return undefined;
++    const fit = (item) => {
++      const formula = item.querySelector('math-span');
++      const { paddingLeft, paddingRight } = window.getComputedStyle(item);
++      const room = item.clientWidth - Number.parseFloat(paddingLeft) - Number.parseFloat(paddingRight) - 1; // clientWidth is rounded
++      item.style.removeProperty('--mm-formula-fit');
++      const share = room / formula.getBoundingClientRect().width;
++      if (share < 1) item.style.setProperty('--mm-formula-fit', String(Math.floor(share * 1000) / 1000));
++    };
++    // A formula is drawn when first seen: it is measured whenever it, or its room, changes size.
++    const observer = new ResizeObserver((changes) => new Set(changes.map(({ target }) => target.closest('[data-reference-sheet-item]'))).forEach(fit));
++    panelRef.current.querySelectorAll('[data-reference-sheet-item], [data-reference-sheet-item] math-span').forEach((node) => observer.observe(node));
++    return () => observer.disconnect();
++  }, [panelRef, open]);
++};
++
++// The strip. The content is the same list; only its drawing changes. A swipe stays in
++// it: not passed to the page, nor sideways to the browser's own "back". A formula is
++// drawn when first seen; the browser must not follow its name as that moves it (overflow-anchor).
++const UNSEEN = 'position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;';
++const STOPS = '[data-reference-sheet-item], [data-reference-sheet-content] > ul, [data-reference-sheet-source]';
++const STRIP_CSS = `
++[data-reference-strip] { display: grid; grid-template-columns: minmax(0, 1fr) auto; overflow: hidden !important; touch-action: none; }
++[data-reference-strip] > header { position: relative !important; grid-area: 1 / 2; display: grid !important; grid-template-columns: auto auto; align-content: center; justify-items: end; gap: 4px !important; padding: 0 8px 0 4px !important; border: 0 !important; }
++[data-reference-strip] > header h2 { ${UNSEEN} }
++[data-reference-strip] > header button { min-width: 44px; min-height: 44px; padding: 0 !important; }
++[data-reference-strip] > header button[aria-disabled="true"] { opacity: .45; }
++[data-reference-strip-list] { position: relative; grid-area: 1 / 1; min-height: 0; overflow: hidden auto; overflow-anchor: none; overscroll-behavior: contain; touch-action: pan-y; scroll-snap-type: y mandatory; scrollbar-width: none; padding: 0 0 0 12px !important; }
++[data-reference-strip-list]:focus-visible { outline: 3px solid var(--mm-focus, #1a73e8); outline-offset: -3px; border-radius: 16px 0 0 0; }
++[data-reference-strip-list] h3 { ${UNSEEN} }
++[data-reference-strip-list] section, [data-reference-strip-list] ul { margin: 0 !important; gap: 0 !important; }
++[data-reference-strip-list] :is(${STOPS}) { box-sizing: border-box; min-height: ${STRIP}; display: grid !important; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: start; row-gap: 4px; margin: 0 !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; background: none !important; scroll-snap-align: start; overflow: auto hidden; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x pan-y; }
++[data-reference-strip-list] [data-reference-sheet-item] > div { line-height: 1.2; }
++[data-reference-strip-list] [data-reference-sheet-item] > div:first-child { font-size: calc(12.5 * var(--mm-px) * var(--mm-strip-name, 1)) !important; }
++[data-reference-strip] > header button:not(:first-of-type) { font-size: 26px; line-height: 1; }
++@media (prefers-reduced-motion: reduce) { [data-reference-strip-list] { scroll-snap-type: none; } }`;
++
++/** The strip's place in the list: which formula shows, and how to move. Off unless `on`. */
++const useStrip = (listRef, on) => {
++  const [place, setPlace] = useState({ at: 0, stops: 1, formulas: 0, name: '' });
++  const settle = useRef(0);
++  // Kept while the sheet is closed: a student who closes it to type comes back to the same formula.
++  const kept = useRef(0);
++  const read = () => {
++    const list = listRef.current;
++    const stops = list ? [...list.querySelectorAll(STOPS)] : [];
++    const edge = list?.getBoundingClientRect().top || 0;
++    const far = stops.map((stop) => Math.abs(stop.getBoundingClientRect().top - edge));
++    return { list, stops, edge, at: Math.max(0, far.indexOf(Math.min(...far))) };
++  };
++  const show = () => {
++    const { stops, at } = read();
++    kept.current = at;
++    const next = { at, stops: stops.length, formulas: stops.filter((stop) => stop.matches('[data-reference-sheet-item]')).length, name: stops[at]?.firstElementChild?.textContent || '' };
++    setPlace((now) => (Object.keys(next).every((key) => now[key] === next[key]) ? now : next));
++  };
++  const go = (to) => {
++    const { list, stops, edge } = read();
++    const stop = stops[Math.min(Math.max(to, 0), stops.length - 1)];
++    if (stop) list.scrollTop += stop.getBoundingClientRect().top - edge;
++  };
++  useEffect(() => {
++    if (!on) return undefined;
++    go(kept.current);
++    show();
++    // A name with a word wider than the strip's room is drawn smaller, to fit, as formulas are (useFormulasFit).
++    const names = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver((changes) => changes.forEach(({ target: item }) => {
++      const name = item.firstElementChild;
++      item.style.removeProperty('--mm-strip-name');
++      const share = item.clientWidth / name.scrollWidth;
++      if (share < 1) item.style.setProperty('--mm-strip-name', String(Math.floor(share * 1000) / 1000));
++    }));
++    listRef.current?.querySelectorAll('[data-reference-sheet-item]').forEach((item) => names?.observe(item));
++    return () => { window.clearTimeout(settle.current); names?.disconnect(); };
++  }, [on]); // eslint-disable-line react-hooks/exhaustive-deps
++  if (!on) return { place, go, list: null };
++  return {
++    place,
++    go,
++    list: {
++      'data-reference-strip-list': '',
++      tabIndex: 0,
++      onScroll: () => {
++        show();
++        // With reduced motion the browser's own gliding stop is off: come to rest on a whole formula at once.
++        window.clearTimeout(settle.current);
++        if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) settle.current = window.setTimeout(() => go(read().at), 150);
++      },
++      onKeyDown: (event) => {
++        const { stops, at } = read();
++        const to = { ArrowDown: at + 1, PageDown: at + 1, ArrowUp: at - 1, PageUp: at - 1, Home: 0, End: stops.length - 1 }[event.key];
++        const along = { ArrowRight: 60, ArrowLeft: -60 }[event.key];
++        if (to === undefined && !along) return;
++        event.preventDefault();
++        if (along) stops[at].scrollLeft += along;
++        else go(to);
++      },
++    },
++  };
++};
++
++/** While the sheet is open: is the screen sideways, is Work View open behind it, is the number keypad in use? */
++const usePhoneShape = (open) => {
++  const [shape, setShape] = useState({ sideways: false, short: false, workView: false, typing: false });
++  useEffect(() => {
++    if (!open || typeof window === 'undefined') return undefined;
++    const read = () => setShape((now) => {
++      const next = { sideways: heldSideways(), short: isShort(), workView: inWorkView(), typing: typingOnKeypad() };
++      return Object.keys(next).every((key) => now[key] === next[key]) ? now : next;
++    });
++    read();
++    window.addEventListener('resize', read);
++    // After the focus has landed: a blur is heard before the next box has it.
++    const focusMoved = () => queueMicrotask(read);
++    document.addEventListener('focusin', focusMoved);
++    document.addEventListener('focusout', focusMoved);
++    const observer = typeof MutationObserver === 'undefined' ? null : new MutationObserver(read);
++    observer?.observe(document.documentElement, { attributes: true, attributeFilter: ['data-work-view-open', 'style'] });
++    return () => {
++      window.removeEventListener('resize', read);
++      document.removeEventListener('focusin', focusMoved);
++      document.removeEventListener('focusout', focusMoved);
++      observer?.disconnect();
++    };
++  }, [open]);
++  return shape;
++};
++
+ const CLOSE = {
+   minWidth: 44,
+   minHeight: 44,
+@@ -54,7 +244,7 @@ export function ReferenceSheetContent({ sheet }) {
+             {section.items.map((item) => (
+               <li key={item.id} data-reference-sheet-item={item.id} style={{ border: '1px solid var(--mm-border)', borderRadius: 10, padding: '8px 12px', background: 'var(--mm-surface)', minWidth: 0 }}>
+                 {item.label ? <div style={{ fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text-muted)' }}>{item.label}</div> : null}
+-                <MathDisplay value={item.latex} format="latex" inline ariaLabel={item.spoken} style={{ fontSize: 'calc(18 * var(--mm-px))', color: 'var(--mm-text-strong)' }} />
++                <MathDisplay value={item.latex} format="latex" inline ariaLabel={item.spoken} style={{ fontSize: FORMULA, color: 'var(--mm-text-strong)' }} />
+                 {item.note ? <div style={{ marginTop: 2, fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{item.note}</div> : null}
+               </li>
+             ))}
+@@ -84,22 +274,36 @@ export function ReferenceSheetContent({ sheet }) {
+ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenChange = null, roomRef = null }) {
+   const narrow = useNarrowScreen();
+   const panelRef = useRef(null);
++  useKeptScroll(panelRef, open);
+   const openerRef = useRef(null);
+   const yieldedRef = useRef(false);
+   const titleId = `reference-sheet-title-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
+   const onOpenChangeRef = useRef(onOpenChange);
+   onOpenChangeRef.current = onOpenChange;
+ 
+-  // The room the open drawer takes from the question column.
++  // The room the open sheet takes from the question column. Set as important:
++  // on a small screen the page's own rules clear the column's padding and give
++  // it a fixed size (MathToolMobileLayout.css, App.css), and the sheet lay over
++  // half the question. The padding comes out of that size, not on top.
++  const phone = usePhoneShape(open);
++  useFormulasFit(panelRef, open);
+   const room = useExamToolRoom(roomRef || NO_ROOM, { referenceSheetOpen: open });
++  const phoneSide = open && narrow ? (phone.sideways ? 'right' : 'bottom') : null;
++  const strip = phoneSide === 'bottom' && phone.short;
++  const share = strip ? STRIP : PHONE_SHARE;
++  const listRef = useRef(null);
++  const { place, go, list } = useStrip(listRef, strip);
+   useEffect(() => {
+     const element = roomRef?.current;
+-    if (!element || !room.paddingRight) return undefined;
+-    const before = element.style.paddingRight;
+-    const base = Number.parseFloat(window.getComputedStyle(element).paddingRight) || 0;
+-    element.style.paddingRight = `${base + room.paddingRight}px`;
+-    return () => { element.style.paddingRight = before; };
+-  }, [roomRef, room.paddingRight]);
++    const side = phoneSide || (room.paddingRight ? 'right' : null);
++    if (!element || !side) return undefined;
++    const base = Number.parseFloat(window.getComputedStyle(element).getPropertyValue(`padding-${side}`)) || 0;
++    const taken = phoneSide ? (side === 'right' ? '50vw' : share) : `${room.paddingRight}px`;
++    const set = { [`padding-${side}`]: `calc(${base}px + ${taken})`, 'box-sizing': 'border-box' };
++    const before = Object.keys(set).map((name) => [name, element.style.getPropertyValue(name), element.style.getPropertyPriority(name)]);
++    Object.entries(set).forEach(([name, value]) => element.style.setProperty(name, value, 'important'));
++    return () => before.forEach((entry) => element.style.setProperty(...entry));
++  }, [roomRef, room.paddingRight, phoneSide, share]);
+ 
+   // Opening: take focus into the panel, say so to the other tool, and remember
+   // what opened it. Closing: hand focus back there, unless another tool just
+@@ -126,7 +330,7 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
+   useEffect(() => {
+     if (!open || typeof window === 'undefined') return undefined;
+     const yieldTo = (event) => {
+-      if (examToolYieldsTo(TOOL, event?.detail?.tool, window.innerWidth)) {
++      if (examToolYieldsTo(TOOL, event?.detail?.tool, window.innerWidth, readTextScale())) {
+         yieldedRef.current = true;
+         onOpenChangeRef.current?.(false);
+       }
+@@ -138,8 +342,13 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
+   if (!sheet || !open || typeof document === 'undefined') return null;
+ 
+   const placement = narrow
+-    ? { left: 0, right: 0, bottom: 0, maxHeight: 'min(88dvh, calc(100dvh - var(--mm-exam-toolbar-offset, 0px)))', borderRadius: '16px 16px 0 0', borderTop: '1px solid var(--mm-border)' }
+-    : { top: 'var(--mm-exam-toolbar-offset, 0px)', right: 0, bottom: 0, width: `min(${EXAM_TOOL_DRAWERS[TOOL]}px, 100vw)`, borderLeft: '1px solid var(--mm-border)' };
++    ? {
++      zIndex: phone.workView ? PHONE_LAYER_IN_WORK_VIEW : PHONE_LAYER,
++      ...(phone.sideways
++        ? { top: phone.workView ? 0 : 'var(--mm-student-identity-stack-offset, 0px)', right: 0, bottom: 0, width: phone.workView ? WIDTH_BESIDE_WORK_VIEW : '50vw', borderLeft: '1px solid var(--mm-border)' }
++        : { left: 0, right: 0, bottom: 0, height: share, borderRadius: '16px 16px 0 0', borderTop: '1px solid var(--mm-border)' }),
++    }
++    : { top: 'var(--mm-exam-toolbar-offset, 0px)', right: 0, bottom: 0, width: phone.workView ? WIDTH_BESIDE_WORK_VIEW : `min(${EXAM_TOOL_DRAWERS[TOOL]}px, 100vw)`, borderLeft: '1px solid var(--mm-border)', ...(phone.typing ? { zIndex: phone.workView ? PHONE_LAYER_IN_WORK_VIEW : UNDER_THE_KEYPAD } : null) };
+ 
+   // Portalled to the body: inside the question it would sit in that column's
+   // stacking context, under Work View whatever its own layer says.
+@@ -151,6 +360,7 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
+       tabIndex={-1}
+       data-reference-sheet={narrow ? 'sheet' : 'drawer'}
+       data-reference-sheet-id={sheet.id}
++      data-reference-strip={strip ? '' : undefined}
+       onKeyDown={(event) => {
+         if (event.key !== 'Escape') return;
+         event.preventDefault();
+@@ -171,16 +381,30 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
+         ...placement,
+       }}
+     >
+-      <header style={{ position: 'sticky', top: 0, zIndex: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '12px 16px', background: 'var(--mm-surface-raised, var(--mm-surface))', borderBottom: '1px solid var(--mm-border)' }}>
++      <style>{phoneSide === 'bottom' ? roomAbove(share) : ROOM_BESIDE}</style>
++      {strip ? <style>{STRIP_CSS}</style> : null}
++      <style>{FIT_CSS}</style>
++      <header style={{ position: 'sticky', top: 0, zIndex: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: narrow ? '4px 8px 4px 16px' : '12px 16px', background: 'var(--mm-surface-raised, var(--mm-surface))', borderBottom: '1px solid var(--mm-border)' }}>
++        {/* In the strip this is the count, and beside it Close, the arrow back and the arrow on. */}
+         <div style={{ minWidth: 0 }}>
+-          <h2 id={titleId} style={{ margin: 0, fontSize: 'calc(18 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{sheet.title}</h2>
+-          {sheet.subtitle ? <div style={{ fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{sheet.subtitle}</div> : null}
++          {strip ? (
++            <span role="status" style={{ fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 800, whiteSpace: 'nowrap' }}>
++              {Math.min(place.at + 1, place.formulas)} of {place.formulas}
++              <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clipPath: 'inset(50%)' }}>, {place.name}</span>
++            </span>
++          ) : null}
++          {/* On a phone the heading keeps to one line, whatever the text size, and Close to its mark: the room is the formulas'. */}
++          <h2 id={titleId} style={{ margin: 0, fontSize: 'calc(18 * var(--mm-px))', color: 'var(--mm-text-strong)', ...(narrow ? { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: 1.3 } : null) }}>{sheet.title}</h2>
++          {sheet.subtitle && !narrow ? <div style={{ fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{sheet.subtitle}</div> : null}
+         </div>
+         <button type="button" onClick={() => onOpenChangeRef.current?.(false)} aria-label="Close reference sheet" style={CLOSE}>
+-          <span aria-hidden="true">✕</span><span style={{ marginLeft: 6 }}>Close</span>
++          <span aria-hidden="true">✕</span>{narrow ? null : <span style={{ marginLeft: 6 }}>Close</span>}
+         </button>
++        {strip ? [['Previous formula', '‹', -1, place.at <= 0], ['Next formula', '›', 1, place.at >= place.stops - 1]].map(([name, mark, step, end]) => (
++          <button key={name} type="button" aria-label={name} aria-disabled={end || undefined} onClick={() => { if (!end) go(place.at + step); }} style={CLOSE}><span aria-hidden="true">{mark}</span></button>
++        )) : null}
+       </header>
+-      <div style={{ padding: '12px 16px 20px' }}>
++      <div ref={listRef} {...list} aria-labelledby={strip ? titleId : undefined} role={strip ? 'group' : undefined} style={{ padding: '12px 16px 20px' }}>
+         <ReferenceSheetContent sheet={sheet} />
+       </div>
+     </section>,
+diff --git a/src/components/assessment/GraphingCalculatorPanel.jsx b/src/components/assessment/GraphingCalculatorPanel.jsx
+index 908ee3672..f586a76cc 100644
+--- a/src/components/assessment/GraphingCalculatorPanel.jsx
++++ b/src/components/assessment/GraphingCalculatorPanel.jsx
+@@ -22,7 +22,7 @@ import {
+ import {
+   EXAM_TOOL_CLOSE_EVENT, EXAM_TOOL_DRAWERS, EXAM_TOOL_IDS, EXAM_TOOL_LAYERS, EXAM_TOOL_OPEN_EVENT, examToolYieldsTo,
+ } from '../../platform/assessment/examToolLayout.js';
+-import { examToolTabEdge, useExamToolbarOffset, useNarrowScreen } from './examToolDrawerHooks.js';
++import { examToolTabEdge, readTextScale, useExamToolbarOffset, useNarrowScreen } from './examToolDrawerHooks.js';
+ import { readGraphingRows, writeGraphingRows } from '../calculator/graphingLineMemory.js';
+ // Calculator technique items (functions/shared/learningDesignSwitches.mjs): every use is inside
+ // `if (globalThis.__CALCULATOR_TECHNIQUES__)`, so with the switch off this import and those
+@@ -433,7 +433,7 @@ export default function GraphingCalculatorPanel({
+   useEffect(() => {
+     if (typeof window === 'undefined') return undefined;
+     const yieldTo = (event) => {
+-      if (openRef.current && examToolYieldsTo(TOOL, event?.detail?.tool, window.innerWidth)) setOpen(false);
++      if (openRef.current && examToolYieldsTo(TOOL, event?.detail?.tool, window.innerWidth, readTextScale())) setOpen(false);
+     };
+     window.addEventListener(EXAM_TOOL_OPEN_EVENT, yieldTo);
+     return () => window.removeEventListener(EXAM_TOOL_OPEN_EVENT, yieldTo);
+diff --git a/src/components/assessment/SatReferenceSheet.jsx b/src/components/assessment/SatReferenceSheet.jsx
+index e5bfeb421..e341f852e 100644
+--- a/src/components/assessment/SatReferenceSheet.jsx
++++ b/src/components/assessment/SatReferenceSheet.jsx
+@@ -5,7 +5,7 @@ import { SAT_REFERENCE_SHEET } from '../../platform/assessment/satReferenceSheet
+ import {
+   EXAM_TOOL_CLOSE_EVENT, EXAM_TOOL_DRAWERS, EXAM_TOOL_IDS, EXAM_TOOL_LAYERS, EXAM_TOOL_OPEN_EVENT, examToolYieldsTo,
+ } from '../../platform/assessment/examToolLayout.js';
+-import { examToolTabEdge, useExamToolbarOffset, useNarrowScreen } from './examToolDrawerHooks.js';
++import { examToolTabEdge, readTextScale, useExamToolbarOffset, useKeptScroll, useNarrowScreen } from './examToolDrawerHooks.js';
+ 
+ /*
+  * THE DIGITAL SAT REFERENCE SHEET, ON THE SCREEN WHERE THE HEADER PROMISED IT.
+@@ -258,6 +258,7 @@ export function SatReferenceSheetContent() {
+ export function SatReferenceSheetDialog({ open, onClose, id = undefined, toolbarOffset = undefined, onTabOut = null }) {
+   const narrow = useNarrowScreen();
+   const panelRef = useRef(null);
++  useKeptScroll(panelRef, open);
+   const titleId = `sat-reference-title-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
+ 
+   useEffect(() => {
+@@ -368,7 +369,7 @@ export default function SatReferenceSheet({ label = 'Reference sheet', onOpened
+   useEffect(() => {
+     if (typeof window === 'undefined') return undefined;
+     const yieldTo = (event) => {
+-      if (openRef.current && examToolYieldsTo(TOOL, event?.detail?.tool, window.innerWidth)) setOpen(false);
++      if (openRef.current && examToolYieldsTo(TOOL, event?.detail?.tool, window.innerWidth, readTextScale())) setOpen(false);
+     };
+     window.addEventListener(EXAM_TOOL_OPEN_EVENT, yieldTo);
+     return () => window.removeEventListener(EXAM_TOOL_OPEN_EVENT, yieldTo);
+diff --git a/src/components/assessment/SecureExamContainer.jsx b/src/components/assessment/SecureExamContainer.jsx
+index b29c70938..e251fd855 100644
+--- a/src/components/assessment/SecureExamContainer.jsx
++++ b/src/components/assessment/SecureExamContainer.jsx
+@@ -15,6 +15,7 @@ import { resolveSecureExamTools } from '../../platform/assessment/secureExamTool
+ import { useRuleCourse } from '../../platform/policies/courseRuleContext.js';
+ import { createSerialSaver, newDraftWriterId } from '../../platform/assessment/serialDraftSaves.js';
+ import { useExamToolRoom, useNarrowScreen } from './examToolDrawerHooks.js';
++import { forgetTestScratchpads } from '../../platform/assessment/testScratchpads.js';
+ import { identityStackOffset } from '../../platform/layout/stickyReveal.js';
+ import {
+   EXAM_TOOLBAR_MOVED_EVENT, EXAM_TOOL_CLOSE_EVENT, EXAM_TOOL_PANEL_SELECTOR, examTabEdgeMove, examTabRound,
+@@ -390,6 +391,8 @@ export const SecureExamContainer = ({
+     return undefined;
+   }, [session?.examSessionId, inProgress]);
+   useEffect(() => () => clearSecureExamActive(), []);
++  // Submitted, out of time, left or signed out: this Test's scratchpad pages go (testScratchpads.js).
++  useEffect(() => forgetTestScratchpads, [session?.examSessionId, inProgress]);
+ 
+   // Leaving the page mid-exam is recoverable (answers are saved), but it is
+   // rarely meant. The browser's own confirmation is the least intrusive guard.
+diff --git a/src/components/assessment/examToolDrawerHooks.js b/src/components/assessment/examToolDrawerHooks.js
+index e967244fa..607bebebb 100644
+--- a/src/components/assessment/examToolDrawerHooks.js
++++ b/src/components/assessment/examToolDrawerHooks.js
+@@ -1,5 +1,7 @@
+-import { useEffect, useState } from 'react';
+-import { EXAM_TOOLBAR_MOVED_EVENT, EXAM_TOOL_NARROW_QUERY, examToolRoom } from '../../platform/assessment/examToolLayout.js';
++import { useEffect, useLayoutEffect, useRef, useState } from 'react';
++import {
++  EXAM_TOOLBAR_MOVED_EVENT, EXAM_TOOL_IDS, EXAM_TOOL_NARROW_QUERY, EXAM_TOOL_OPEN_EVENT, EXAM_TOOL_PANEL_SELECTOR, examToolRoom, examToolsFitSideBySide,
++} from '../../platform/assessment/examToolLayout.js';
+ 
+ /*
+  * TWO THINGS EVERY EXAM TOOL DRAWER NEEDS TO KNOW ABOUT THE SCREEN.
+@@ -76,6 +78,27 @@ export const examToolTabEdge = (edge, panelRef, onTabOut) => ({
+   style: TAB_EDGE_STYLE,
+ });
+ 
++/**
++ * The student's text size as a number: 1 is ordinary, 1.5 is 150%. textScale.js
++ * sets it on the page; its name is written here, not imported, because an import
++ * from that file adds to every page's first load (examToolLayout.test.mjs holds
++ * the two equal).
++ */
++export const readTextScale = () => {
++  try { return Number(document.documentElement.style.getPropertyValue('--mm-text-scale')) || 1; } catch { return 1; }
++};
++
++/** Runs `update` when the window changes size or the student changes their text size. Returns the way to stop. */
++const onScreenChange = (update) => {
++  window.addEventListener('resize', update);
++  const textSize = typeof MutationObserver === 'undefined' ? null : new MutationObserver(update);
++  textSize?.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
++  return () => {
++    window.removeEventListener('resize', update);
++    textSize?.disconnect();
++  };
++};
++
+ /** A phone-width screen, where a drawer becomes a bottom sheet. */
+ export const useNarrowScreen = () => {
+   const [narrow, setNarrow] = useState(() => (typeof window !== 'undefined' && window.matchMedia ? window.matchMedia(EXAM_TOOL_NARROW_QUERY).matches : false));
+@@ -90,11 +113,48 @@ export const useNarrowScreen = () => {
+   return narrow;
+ };
+ 
++/**
++ * A reference sheet opens where the student left it: its scroll place is kept
++ * while it is closed, by its own Close or because the calculator took the room.
++ * Formulas are drawn a moment after the sheet, which makes it longer, so the
++ * place is set again until it holds, or the student moves it.
++ */
++export const useKeptScroll = (panelRef, open) => {
++  const placeRef = useRef(0);
++  useLayoutEffect(() => {
++    const panel = panelRef.current;
++    if (!open || !panel) return undefined;
++    const wanted = placeRef.current;
++    let settling = wanted > 0;
++    const place = () => { if (settling) panel.scrollTop = wanted; };
++    const keep = () => { if (!settling) placeRef.current = panel.scrollTop; };
++    const settled = () => { settling = false; };
++    place();
++    const observer = settling && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(place) : null;
++    [...panel.children].forEach((child) => observer?.observe(child));
++    const timer = window.setTimeout(settled, 1500);
++    panel.addEventListener('scroll', keep, { passive: true });
++    ['wheel', 'pointerdown', 'keydown'].forEach((name) => panel.addEventListener(name, settled, { passive: true }));
++    return () => {
++      window.clearTimeout(timer);
++      observer?.disconnect();
++      panel.removeEventListener('scroll', keep);
++      ['wheel', 'pointerdown', 'keydown'].forEach((name) => panel.removeEventListener(name, settled));
++    };
++  }, [panelRef, open]);
++};
++
+ /**
+  * FOR THE EXAM CONTAINER: the padding that keeps the question clear of the
+  * open tools. Put the ref on the element that holds the question column and
+  * spread the result into its style; pass each tool's open state from its
+- * onOpenChange. Re-measured when the window changes size.
++ * onOpenChange. Re-measured when the window changes size, and when the element
++ * itself does: a wide tool widens the page with no window resize (App.css), and
++ * room measured before it left the calculator over the question, or, going back
++ * to an ordinary one, a 170px question between the two drawers. If two open
++ * tools no longer fit after the window or the student's text changes size, the
++ * one in use stays (the one with keyboard focus, or else the one opened last)
++ * and the other closes.
+  *
+  *   const room = useExamToolRoom(columnRef, { referenceSheetOpen, graphingCalculatorOpen });
+  *   <div ref={columnRef} style={{ paddingLeft: room.paddingLeft, paddingRight: room.paddingRight }}>…</div>
+@@ -102,6 +162,17 @@ export const useNarrowScreen = () => {
+ export const useExamToolRoom = (columnRef, { referenceSheetOpen = false, graphingCalculatorOpen = false } = {}) => {
+   const [edges, setEdges] = useState(null);
+   const anyOpen = referenceSheetOpen || graphingCalculatorOpen;
++  const bothOpen = referenceSheetOpen && graphingCalculatorOpen;
++  const lastOpenedRef = useRef(null);
++  if (!bothOpen && anyOpen) lastOpenedRef.current = referenceSheetOpen ? EXAM_TOOL_IDS.GRAPHING_CALCULATOR : EXAM_TOOL_IDS.REFERENCE_SHEET;
++  useEffect(() => {
++    if (!bothOpen || typeof window === 'undefined') return undefined;
++    return onScreenChange(() => {
++      if (examToolsFitSideBySide(window.innerWidth, readTextScale())) return;
++      const tool = document.activeElement?.closest?.(EXAM_TOOL_PANEL_SELECTOR)?.getAttribute('data-exam-tool-panel') || lastOpenedRef.current;
++      window.dispatchEvent(new CustomEvent(EXAM_TOOL_OPEN_EVENT, { detail: { tool } }));
++    });
++  }, [bothOpen]);
+   useEffect(() => {
+     if (!anyOpen || typeof window === 'undefined') return undefined;
+     // The element's border box does not move with its own padding, so
+@@ -109,11 +180,18 @@ export const useExamToolRoom = (columnRef, { referenceSheetOpen = false, graphin
+     const measure = () => {
+       const rect = columnRef.current?.getBoundingClientRect?.();
+       const layoutWidth = document.documentElement?.clientWidth || window.innerWidth;
+-      setEdges({ viewportWidth: window.innerWidth, layoutWidth, left: rect ? rect.left : 0, right: rect ? rect.right : layoutWidth });
++      const next = { viewportWidth: window.innerWidth, layoutWidth, left: rect ? rect.left : 0, right: rect ? rect.right : layoutWidth };
++      // The same room is the same object: a question that only grew taller draws nothing again.
++      setEdges((now) => (now && Object.keys(next).every((key) => now[key] === next[key]) ? now : next));
+     };
+     measure();
+     window.addEventListener('resize', measure);
+-    return () => window.removeEventListener('resize', measure);
++    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
++    if (columnRef.current) observer?.observe(columnRef.current, { box: 'border-box' });
++    return () => {
++      window.removeEventListener('resize', measure);
++      observer?.disconnect();
++    };
+   }, [columnRef, anyOpen]);
+   if (!anyOpen || !edges) return { paddingLeft: 0, paddingRight: 0 };
+   return examToolRoom({ ...edges, referenceSheetOpen, graphingCalculatorOpen });
+diff --git a/src/components/question/RichQuestionRuntime.jsx b/src/components/question/RichQuestionRuntime.jsx
+index 5c0d21f1c..a43576641 100644
+--- a/src/components/question/RichQuestionRuntime.jsx
++++ b/src/components/question/RichQuestionRuntime.jsx
+@@ -27,6 +27,7 @@ import { resolveCalculatorPolicy } from '../../platform/policies/calculatorPolic
+ import { useRuleCourse } from '../../platform/policies/courseRuleContext.js';
+ import { questionFromToolPayload } from '../../platform/path/pathToolResponses.js';
+ import { engineActivityPolicyForMode, resolveQuestionRuntimePolicy } from '../../platform/assessment/questionRuntimePolicy.js';
++import { testScratchpad } from '../../platform/assessment/testScratchpads.js';
+ import { readQuestionDraftFamily, restoreQuestionDrafts, subscribeToQuestionDrafts } from '../../questionDraftStorage.js';
+ // The Undo history stays on this device (persistedMathUndo.js).
+ import { withoutPersistedUndo } from '../../platform/workView/persistedMathUndo.js';
+@@ -665,6 +666,12 @@ const ToolItem = ({ question, policy, calculatorPolicy, supportProfile, rawStude
+   }), [question.questionInstanceId, question.pathToolId]);
+ 
+   const activityPolicy = useMemo(() => engineActivityPolicyForMode(policy.mode), [policy.mode]);
++  // A student's secure Test keeps this question's scratchpad pages in memory
++  // until the Test screen closes (testScratchpads.js).
++  const scratchpad = useMemo(
++    () => (policy.secure && executionScope === 'student' && draftKey ? testScratchpad(draftKey) : null),
++    [policy.secure, executionScope, draftKey],
++  );
+   // Stable per profile: the engine re-reads its tray when this object changes.
+   const trayEntitlement = useMemo(
+     () => (policy.secure ? secureToolTrayEntitlement(rawStudentSupportProfile) : null),
+@@ -708,6 +715,8 @@ const ToolItem = ({ question, policy, calculatorPolicy, supportProfile, rawStude
+           showTriesCount={!navigationMode}
+           serverGrading={serverGrading}
+           onResponseStateChange={handleRawWork}
++          onLoadScratchpad={scratchpad?.load}
++          onSaveScratchpad={scratchpad?.save}
+           assignmentLocked={Boolean(closed)}
+           assignmentLockedMessage={closedMessage || null}
+           executionScope={executionScope}
+diff --git a/src/platform/assessment/examToolLayout.js b/src/platform/assessment/examToolLayout.js
+index 29176844e..666c4bf31 100644
+--- a/src/platform/assessment/examToolLayout.js
++++ b/src/platform/assessment/examToolLayout.js
+@@ -19,7 +19,8 @@
+  * left a 170px question between the two drawers instead of 446px.
+  *
+  * ONE AT A TIME WHERE TWO DO NOT FIT. Both drawers and a usable question need
+- * 480 + 440 + 360 = 1280px. Below that — and always on a phone, where both
++ * 480 + 440 + 360 = 1280px, and the 360 grows with the student's text size (540
++ * at 150%), so a line holds as many words at any size. Below that — and always on a phone, where both
+  * sheets rise into the same place and the later one would open hidden behind
+  * the other — opening one tool closes the other (EXAM_TOOL_OPEN_EVENT).
+  *
+@@ -48,7 +49,7 @@ export const EXAM_TOOL_DRAWERS = Object.freeze({
+   dockFrom: 720,
+   [EXAM_TOOL_IDS.GRAPHING_CALCULATOR]: 480,
+   [EXAM_TOOL_IDS.REFERENCE_SHEET]: 440,
+-  /** The question column never gets narrower than a phone's. */
++  /** Between two open tools the question is never narrower than a phone, times the student's text size. */
+   minQuestionWidth: 360,
+ });
+ 
+@@ -142,19 +143,19 @@ export const examTabEdgeMove = ({ edge = 'start', fromInsideRound = false } = {}
+ 
+ const width = (value) => (Number.isFinite(Number(value)) ? Number(value) : 0);
+ 
+-/** Can both drawers sit beside a usable question at this width? */
+-export const examToolsFitSideBySide = (viewportWidth) => {
++/** Can both drawers sit beside a usable question at this width and text size (1 is ordinary, 1.5 is 150%)? */
++export const examToolsFitSideBySide = (viewportWidth, textScale = 1) => {
+   const available = width(viewportWidth);
+   return available >= EXAM_TOOL_DRAWERS.dockFrom
+-    && available - EXAM_TOOL_DRAWERS[EXAM_TOOL_IDS.GRAPHING_CALCULATOR] - EXAM_TOOL_DRAWERS[EXAM_TOOL_IDS.REFERENCE_SHEET] >= EXAM_TOOL_DRAWERS.minQuestionWidth;
++    && available - EXAM_TOOL_DRAWERS[EXAM_TOOL_IDS.GRAPHING_CALCULATOR] - EXAM_TOOL_DRAWERS[EXAM_TOOL_IDS.REFERENCE_SHEET] >= EXAM_TOOL_DRAWERS.minQuestionWidth * Math.max(1, Number(textScale) || 1);
+ };
+ 
+ /**
+  * Should a tool that is open close because `openedTool` just opened?
+  * Only another tool, and only where the two cannot sit side by side.
+  */
+-export const examToolYieldsTo = (tool, openedTool, viewportWidth) => (
+-  Boolean(openedTool) && openedTool !== tool && !examToolsFitSideBySide(viewportWidth)
++export const examToolYieldsTo = (tool, openedTool, viewportWidth, textScale = 1) => (
++  Boolean(openedTool) && openedTool !== tool && !examToolsFitSideBySide(viewportWidth, textScale)
+ );
+ 
+ /**
+diff --git a/src/platform/assessment/testScratchpads.js b/src/platform/assessment/testScratchpads.js
+new file mode 100644
+index 000000000..a552d9897
+--- /dev/null
++++ b/src/platform/assessment/testScratchpads.js
+@@ -0,0 +1,33 @@
++/*
++ * A SECURE TEST'S SCRATCHPAD PAGES, KEPT FOR THE LIFE OF THE TEST AND NO LONGER.
++ *
++ * The question engine asks its host for a question's saved scratchpad pages
++ * each time the scratchpad opens. An ordinary assignment reads them from the
++ * student's record; a secure Test answered nothing, so a drawing the student
++ * had just saved with "Save & Close" was gone when they opened it again.
++ *
++ * They are kept here, in this page's memory and nowhere else: never written to
++ * the device's storage, never sent to the server, so a reload loses them as it
++ * always did. The key names the Test session and the question
++ * (toolDraftKeys itemDraftKey), so no other Test or student can ask for them,
++ * and SecureExamContainer empties this the moment its Test stops being in
++ * progress: submitted, out of time, left, or signed out. A shared device keeps
++ * nothing for the next student.
++ */
++const kept = new Map();
++
++/** What the engine asks of its host for one question: `{ load, save }`. Stable per key. */
++export const testScratchpad = (key) => ({
++  load: async () => (kept.has(key) ? { pages: [...kept.get(key)] } : null),
++  save: async (pages) => {
++    const list = (Array.isArray(pages) ? pages : []).slice();
++    if (list.some(Boolean)) kept.set(key, list);
++    else kept.delete(key);
++  },
++});
++
++/** The Test is over on this screen: every question's pages go. */
++export const forgetTestScratchpads = () => kept.clear();
++
++/** How many questions have pages kept, for the checks that hold this empty. */
++export const keptTestScratchpads = () => kept.size;
+diff --git a/tests/browser/assignmentGraphingCalculatorMain.jsx b/tests/browser/assignmentGraphingCalculatorMain.jsx
+index dc87d7a73..31a8c051a 100644
+--- a/tests/browser/assignmentGraphingCalculatorMain.jsx
++++ b/tests/browser/assignmentGraphingCalculatorMain.jsx
+@@ -5,6 +5,7 @@
+ //
+ //   ?calc=<mode>        the assignment's toolPolicy.calculator (default graphing;
+ //                       'off' passes nothing, as an assignment with no setting)
++//   ?sheet=1            the question names a reference sheet (secureExamToolRoom.mjs)
+ //   ?role=<role>        the activity role (default classwork)
+ //   ?mode=<mode>        the question's own authored calculatorMode (rawSpec)
+ //   ?ctx=sat            an assessment context (a secure SAT item's)
+@@ -22,9 +23,11 @@ import { MathfieldElement } from 'mathlive';
+ import { createRoot } from 'react-dom/client';
+ import QuestionEngine from '../../src/QuestionEngine.jsx';
+ import { SAMPLE_SPECS } from '../../src/dev/MathToolsLab.jsx';
++import { installTextScale } from '../../src/platform/layout/textScale.js';
+ import '../../src/index.css';
+ import '../../src/App.css';
+ 
++installTextScale(); // as src/main.jsx does
+ MathfieldElement.fontsDirectory = '/node_modules/mathlive/fonts';
+ MathfieldElement.soundsDirectory = null;
+ 
+@@ -35,12 +38,13 @@ const questionMode = params.get('mode');
+ const toolId = params.get('tool');
+ 
+ const question = toolId
+-  ? { id: `gc-${toolId}`, questionId: `gc-${toolId}`, type: toolId, prompt: `Complete the ${toolId} activity.`, ...SAMPLE_SPECS[toolId] }
++  ? { id: `gc-${toolId}`, questionId: `gc-${toolId}`, type: toolId, prompt: `Complete the ${toolId} activity.`, ...SAMPLE_SPECS[toolId], ...(params.get('sheet') === '1' ? { referenceSheet: 'staarAlgebra1' } : {}) }
+   : {
+     questionId: 'assignment-graphing-calculator',
+     type: 'multiAnswer',
+     prompt: 'Enter f(x) = x^2 - 4 into the built-in graphing calculator. What is the positive zero of f?',
+     answerFields: [{ id: 'zero', label: 'Positive zero', answer: '2', inputProfile: 'text' }],
++    ...(params.get('sheet') === '1' ? { referenceSheet: 'staarAlgebra1' } : {}),
+     ...(questionMode ? { rawSpec: { calculatorMode: questionMode } } : {}),
+   };
+ 
+diff --git a/tests/browser/assignmentReferenceSheetRoom.mjs b/tests/browser/assignmentReferenceSheetRoom.mjs
+new file mode 100644
+index 000000000..6f3b647f6
+--- /dev/null
++++ b/tests/browser/assignmentReferenceSheetRoom.mjs
+@@ -0,0 +1,246 @@
++/*
++ * THE REFERENCE SHEET SITS BESIDE AN ASSIGNMENT'S QUESTION, NOT ON IT
++ * (src/components/assessment/AssignmentReferenceSheet.jsx).
++ *
++ *   npx vite --config tests/browser/accessibilityAppHarness.vite.config.mjs &
++ *   node tests/browser/assignmentReferenceSheetRoom.mjs
++ *   (TEACHER_HARNESS_ORIGIN if not http://127.0.0.1:5188; PLAYWRIGHT_MODULE, CHROMIUM_PATH)
++ *
++ * The sheet pads the question by the room it takes. On an upright tablet, a
++ * Chromebook zoomed to 175% and a phone held sideways, the page's own rule
++ * cleared that padding (MathToolMobileLayout.css) and the sheet lay over half
++ * the task, the table and the answer box.
++ *
++ * One question through the real QuestionEngine
++ * (assignmentGraphingCalculatorMain.jsx, `sheet=1`). At each size, with the
++ * sheet docked: nothing the student reads or presses in the question reaches
++ * under it, and with it closed the question is as wide as it was before.
++ * On a phone the sheet used to take the whole screen under the header: it must
++ * take no more than half, and the question must be given exactly the rest.
++ * And the sheet never covers a key the student opened: with it open, every key
++ * of the number keypad can be pressed (it exists at 768 wide or less, or 500
++ * tall or less), in Work View too, and wider, every key of the math tools under the answer box.
++ * Work View fills the window, and the sheet used to lie on its Close, its Submit
++ * and the answer box: at six sizes, each must be whole beside the sheet, the box
++ * wide enough to read, the box still in sight while the number keypad is up, and
++ * Work View its full size again when the sheet closes.
++ * At larger text no formula runs past the edge of its card, where it would read as another
++ * one, and none is drawn under its ordinary 18 pixels.
++ * Hand-run, about a minute. Exit 1 on any miss. Nothing leaves localhost.
++ */
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const browser = await chromium.launch(process.env.PLAYWRIGHT_MODULE && !process.env.CHROMIUM_PATH ? {} : { executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' });
++let misses = 0;
++const read = (page) => page.evaluate(() => {
++  const question = document.querySelector('.mathmaster-question-engine');
++  const sheet = document.querySelector('[data-reference-sheet]');
++  const edge = sheet?.getBoundingClientRect().left ?? Infinity;
++  // Words and controls, not the boxes around them; those only a screen reader has are 1px.
++  const parts = [...question.querySelectorAll('button, input, textarea, math-field, h1, h2, h3, p, label, td')]
++    .filter((node) => node.checkVisibility() && !node.closest('[data-reference-sheet]') && getComputedStyle(node).position !== 'fixed' && !node.closest('.mathmaster-desktop-action-bar, .mathmaster-mobile-action-bar'))
++    .map((node) => [node, node.getBoundingClientRect()]).filter(([, box]) => box.width > 2 && box.height > 2);
++  const under = parts.filter(([, box]) => box.right > edge + 1).map(([node, box]) => `${(node.getAttribute('aria-label') || node.textContent || node.tagName).trim().slice(0, 24)} (${Math.round(box.right - edge)}px)`);
++  const css = getComputedStyle(question);
++  const box = sheet?.getBoundingClientRect();
++  const taken = !box ? null : box.width < innerWidth - 1 ? [Math.round(box.width), Math.round(parseFloat(css.paddingRight)), box.width / innerWidth] : [Math.round(box.height), Math.round(parseFloat(css.paddingBottom)), box.height / innerHeight];
++  return { taken, kind: sheet?.dataset.referenceSheet || 'closed', parts: parts.length, under, room: Math.round(question.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight)) };
++});
++await Promise.all([[768, 1024], [820, 1180], [780, 439], [844, 390], [1024, 768], [1366, 768], [390, 844], [360, 640], [667, 375]].map(async ([width, height]) => {
++  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
++  await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
++  const page = await context.newPage();
++  page.setDefaultTimeout(30_000);
++  try {
++    await page.goto(`${ORIGIN}/tests/browser/assignmentGraphingCalculator.html?calc=graphing&sheet=1`, { timeout: 120_000 });
++    const button = page.getByRole('button', { name: /References/ }).first();
++    await button.waitFor({ state: 'attached', timeout: 60_000 });
++    await page.waitForTimeout(500);
++    const before = await read(page);
++    await button.evaluate((node) => node.click());
++    await page.locator('[data-reference-sheet]').waitFor();
++    await page.waitForTimeout(600);
++    const open = await read(page);
++    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/sheet-${width}.png` });
++    await page.keyboard.press('Escape');
++    await page.locator('[data-reference-sheet]').waitFor({ state: 'detached' });
++    await page.waitForTimeout(300);
++    const after = await read(page);
++    const wrong = [
++      open.parts < 5 && `only ${open.parts} parts of the question were found`,
++      open.kind === 'drawer' && open.under.length && `under the sheet: ${open.under.slice(0, 4).join(', ')}`,
++      open.kind === 'sheet' && (open.taken[2] > 0.51 || Math.abs(open.taken[0] - open.taken[1]) > 1) && `the sheet takes ${open.taken[0]}px (${Math.round(open.taken[2] * 100)}%) and the question gives ${open.taken[1]}`,
++      after.room !== before.room && `closed, the question has ${after.room}px, not ${before.room}`,
++    ].filter(Boolean);
++    if (wrong.length) misses += 1;
++    console.log(`${wrong.length ? 'MISS' : 'PASS'} ${width}x${height}: ${open.kind}, question ${open.room}px${wrong.length ? ` (${wrong.join('; ')})` : ''}`);
++  } catch (error) { misses += 1; console.log(`MISS ${width}x${height}: did not run: ${error.message.split('\n')[0]}`); }
++  await context.close();
++}));
++// Every key in sight at its middle, and a key really types.
++const keysFree = (page, selector) => page.evaluate((within) => {
++  const keys = [...document.querySelectorAll(`${within} button`)].filter((key) => key.checkVisibility());
++  const covered = keys.filter((key) => { key.scrollIntoView({ block: 'nearest' }); const box = key.getBoundingClientRect(); return !key.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)); });
++  return { keys: keys.length, covered: covered.map((key) => key.getAttribute('aria-label') || key.textContent) };
++}, selector);
++const KEYPAD = '.mathmaster-mobile-numeric-keypad';
++const typing = [[390, 844, KEYPAD], [667, 375, KEYPAD], [844, 390, KEYPAD], [780, 439, KEYPAD], [768, 1024, KEYPAD], [1024, 500, KEYPAD], [667, 375, KEYPAD, true], [780, 439, KEYPAD, true], [768, 1024, KEYPAD, true], [1024, 768, 'tools'], [1366, 768, 'tools']];
++const typeAt = async ([width, height, where, workView = false]) => {
++  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
++  await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
++  const page = await context.newPage();
++  page.setDefaultTimeout(15_000);
++  try {
++    await page.goto(`${ORIGIN}/tests/browser/assignmentGraphingCalculator.html?calc=graphing&sheet=1${where === KEYPAD ? '&tool=dataModelingLab' : ''}`, { timeout: 120_000 });
++    const button = page.getByRole('button', { name: /References/ }).first();
++    await button.waitFor({ state: 'attached', timeout: 60_000 });
++    await page.waitForTimeout(600);
++    await button.evaluate((node) => node.click());
++    await page.locator('[data-reference-sheet]').waitFor();
++    await page.waitForTimeout(400);
++    const wrong = [];
++    let seen;
++    if (where === KEYPAD) {
++      // Opened before Work View, as a student must: the page behind it is out of reach.
++      if (workView) { await page.locator('button', { hasText: 'Open Work View' }).first().evaluate((node) => node.click()); await page.locator('.mathmaster-work-view-host[data-open="true"]').waitFor(); await page.waitForTimeout(400); }
++      const box = page.locator('.mathmaster-question-engine input[data-mathmaster-mobile-keypad]').first();
++// An upright phone draws the tool a step at a time: on to the first step that has a number box.
++      for (let step = 2; step <= 5 && !(await box.count()); step += 1) { await page.locator('.mathmaster-question-engine button', { hasText: new RegExp(`^${step}(:|$)`) }).first().evaluate((node) => node.click()).catch(() => {}); await page.waitForTimeout(400); }
++      await box.waitFor({ state: 'attached' });
++      await box.focus();
++      await page.locator(KEYPAD).waitFor();
++      await page.waitForTimeout(300);
++      seen = await keysFree(page, KEYPAD);
++      if (!seen.covered.length) { await page.locator(`${KEYPAD} button`, { hasText: /^4$/ }).click(); if (!(await box.inputValue()).includes('4')) wrong.push('the 4 did not type'); }
++      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/keys-${width}x${height}.png` });
++      await page.locator('.mathmaster-keypad-done').click({ timeout: 4000 }).catch(() => wrong.push('Done could not be pressed'));
++      if (!await page.locator('[data-reference-sheet]').count()) wrong.push('the sheet went away');
++    } else {
++      await page.getByRole('button', { name: 'Show math tools' }).first().click();
++      await page.waitForTimeout(400);
++      seen = await keysFree(page, `[id="${await page.getByRole('button', { name: 'Hide math tools' }).first().getAttribute('aria-controls')}"]`);
++      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/keys-${width}x${height}.png` });
++    }
++    if (seen.keys < 4) wrong.push(`only ${seen.keys} keys were found`);
++    if (seen.covered.length) wrong.push(`${seen.covered.length} of ${seen.keys} keys covered: ${seen.covered.slice(0, 5).join(' ')}`);
++    if (wrong.length) misses += 1;
++    console.log(`${wrong.length ? 'MISS' : 'PASS'} ${width}x${height}, ${where === KEYPAD ? 'number keypad' : 'math tools'}${workView ? ' in Work View' : ''}: ${seen.keys} keys${wrong.length ? ` (${wrong.join('; ')})` : ', all free'}`);
++  } catch (error) { misses += 1; console.log(`MISS ${width}x${height}, keys: did not run: ${error.message.split('\n')[0]}`); }
++  await context.close();
++};
++const OPEN_VIEW = '.mathmaster-work-view-host[data-open="true"]';
++const BOX = ':is(math-field, input:not([type=radio]):not([type=checkbox]))';
++const workView = async ([width, height, tool, textScale, turned]) => {
++  const label = `${width}x${height}, Work View${tool ? ' with a tool' : ''}${textScale ? `, text at ${textScale * 100}%` : ''}${turned ? ', opened sideways and turned' : ''}`;
++  const context = await browser.newContext({ viewport: turned ? { width: height, height: width } : { width, height }, reducedMotion: 'reduce' });
++  await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
++  const page = await context.newPage();
++  page.setDefaultTimeout(15_000);
++  try {
++    await page.goto(`${ORIGIN}/tests/browser/assignmentGraphingCalculator.html?calc=graphing&sheet=1${tool ? '&tool=dataModelingLab' : ''}`, { timeout: 120_000 });
++    const button = page.getByRole('button', { name: /References/ }).first();
++    await button.waitFor({ state: 'attached', timeout: 60_000 });
++    if (textScale) await page.evaluate((scale) => document.documentElement.style.setProperty('--mm-text-scale', String(scale)), textScale);
++    await page.waitForTimeout(600);
++    await button.evaluate((node) => node.click());
++    await page.locator('[data-reference-sheet]').waitFor();
++    await page.locator('button', { hasText: 'Open Work View' }).first().evaluate((node) => node.click());
++    await page.locator(OPEN_VIEW).waitFor();
++    if (turned) await page.setViewportSize({ width, height });
++    await page.waitForTimeout(500);
++    const box = page.locator(`${OPEN_VIEW} ${BOX}`).first();
++    for (let step = 2; tool && step <= 5 && !(await box.count()); step += 1) { await page.locator(`${OPEN_VIEW} button`, { hasText: new RegExp(`^${step}(:|$)`) }).first().evaluate((node) => node.click()).catch(() => {}); await page.waitForTimeout(400); }
++    // Each part at its left, middle and right: is it what a finger there would press?
++    const seen = await page.evaluate(async ([view, boxes]) => {
++      const host = document.querySelector(view);
++      const frame = () => new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(done)); });
++      const shown = (node) => node.checkVisibility() && node.getBoundingClientRect().width > 20;
++      const covered = async (name, node) => {
++        if (!node) return `${name} was not found`;
++        node.scrollIntoView({ block: 'center', behavior: 'instant' }); await frame();
++        const at = node.getBoundingClientRect();
++        const free = [0.05, 0.5, 0.95].filter((part) => { const hit = document.elementFromPoint(at.left + at.width * part, at.top + at.height / 2); return hit && (node.contains(hit) || hit.contains(node)); }).length;
++        return free === 3 ? null : `${name} covered, ${free} of 3 points free`;
++      };
++      const buttons = [...host.querySelectorAll('button')].filter(shown);
++      const answer = [...host.querySelectorAll(boxes)].find(shown);
++      const over = [...document.querySelectorAll('[data-reference-sheet-item]')].filter((item) => item.scrollWidth > item.clientWidth + 1).length;
++      return {
++        wrong: [await covered('Close', buttons.find((node) => node.innerText.trim().startsWith('Close'))), await covered('Submit', buttons.filter((node) => /^(Submit|Check)/.test(node.innerText.trim())).pop()), await covered('the answer box', answer), over && `${over} formulas are wider than the sheet`].filter(Boolean),
++        box: Math.round(answer?.getBoundingClientRect().width || 0),
++        sheet: Math.round(document.querySelector('[data-reference-sheet]').getBoundingClientRect().width),
++      };
++    }, [OPEN_VIEW, BOX]);
++    // A tool's boxes may stand two to a row; the student must still read what they typed.
++    if (seen.box < (tool ? 80 : 130)) seen.wrong.push(`the answer box is only ${seen.box}px wide`);
++    if (tool) {
++      await box.focus();
++      await page.waitForTimeout(500);
++      if (await page.locator(KEYPAD).count()) {
++        const typed = await box.evaluate((node) => { const at = node.getBoundingClientRect(); return node.contains(document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2)); });
++        if (!typed) seen.wrong.push('with the keypad up the box being typed in is out of sight');
++        const keys = await keysFree(page, KEYPAD);
++        if (keys.covered.length) seen.wrong.push(`${keys.covered.length} of ${keys.keys} keys covered`);
++      }
++    }
++    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/view-${width}x${height}${tool ? '-tool' : ''}${textScale ? '-large' : ''}.png` });
++    await page.getByRole('button', { name: 'Close reference sheet' }).click();
++    await page.locator('[data-reference-sheet]').waitFor({ state: 'detached' });
++    await page.waitForTimeout(300);
++    const left = await page.locator(OPEN_VIEW).first().evaluate((node) => { const at = node.getBoundingClientRect(); return [Math.round(at.width), Math.round(at.height)]; });
++    if (left[0] !== width || left[1] !== height) seen.wrong.push(`with the sheet closed Work View is ${left.join(' by ')}, not the window`);
++    if (seen.wrong.length) misses += 1;
++    console.log(`${seen.wrong.length ? 'MISS' : 'PASS'} ${label}: answer box ${seen.box}px, sheet ${seen.sheet}px${seen.wrong.length ? ` (${seen.wrong.join('; ')})` : ''}`);
++  } catch (error) { misses += 1; console.log(`MISS ${label}: did not run: ${error.message.split('\n')[0]}`); if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/view-X-${width}.png` }); }
++  await context.close();
++};
++const views = [[667, 375], [780, 439], [1024, 500], [768, 1024], [1024, 768], [1366, 768]].flatMap((size) => [size, [...size, 'tool']]);
++// Work View does not open on an upright phone, but one can be turned with it open.
++views.push([390, 844, '', 0, 'turned'], [390, 844, 'tool', 0, 'turned'], [780, 439, '', 2], [1366, 768, '', 2]);
++// Larger text the way a browser gives it: the root grows.
++const formulas = async ([width, height, text, later]) => {
++  const label = `${width}x${height}, formulas at ${text * 100}% text${later === 'turned' ? ', then turned' : later ? `, then ${later * 100}%` : ''}`;
++  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
++  await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
++  const page = await context.newPage();
++  page.setDefaultTimeout(30_000);
++  try {
++    await page.goto(`${ORIGIN}/tests/browser/assignmentGraphingCalculator.html?calc=graphing&sheet=1`, { timeout: 120_000 });
++    const button = page.getByRole('button', { name: /References/ }).first();
++    await button.waitFor({ state: 'attached', timeout: 60_000 });
++    const enlarge = (scale) => page.evaluate((times) => { document.documentElement.style.fontSize = `${times * (innerWidth > 1024 ? 112.5 : 100)}%`; }, scale);
++    await enlarge(text);
++    await button.evaluate((node) => node.click());
++    const items = page.locator('[data-reference-sheet-item]');
++    await items.first().waitFor();
++    // Each is drawn when it is first seen, so each is brought in sight and measured there. MathLive draws in a shadow root.
++    if (later) {
++      for (let at = 0; at < await items.count(); at += 1) { await items.nth(at).evaluate((node) => node.scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(100); }
++      if (later === 'turned') await page.setViewportSize({ width: height, height: width });
++      else await enlarge(later);
++      await page.waitForTimeout(400);
++    }
++    const seen = [];
++    for (let at = 0; at < await items.count(); at += 1) {
++      await items.nth(at).evaluate((node) => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
++      await page.waitForTimeout(200);
++      seen.push(await items.nth(at).evaluate((item) => {
++        const formula = item.querySelector('math-span');
++        const drawn = formula.shadowRoot?.querySelector('.ML__latex')?.getBoundingClientRect();
++        return { past: drawn?.width > 5 ? Math.round(drawn.right - item.getBoundingClientRect().right) : 'not drawn', size: Number.parseFloat(getComputedStyle(formula).fontSize) };
++      }));
++    }
++    const wrong = seen.map(({ past, size }, at) => (past === 'not drawn' || past > 0 || size < 17.99 ? `${at + 1}: ${past} past, ${size}px` : '')).filter(Boolean);
++    if (seen.length !== 16) wrong.push(`${seen.length} formulas`);
++    if (wrong.length) misses += 1;
++    console.log(`${wrong.length ? 'MISS' : 'PASS'} ${label}${wrong.length ? ` (${wrong.join('; ')})` : ''}`);
++  } catch (error) { misses += 1; console.log(`MISS ${label}: did not run: ${error.message.split('\n')[0]}`); }
++  await context.close();
++};
++// Upright, sideways and docked, and changed while it is open.
++const sizes = [[390, 844], [360, 640], [667, 375], [844, 390], [768, 1024], [1366, 768]].flatMap((size) => [1, 1.5, 2].map((text) => [...size, text]));
++sizes.push([360, 640, 1.25], [375, 667, 2, 'turned'], [667, 375, 1, 2], [360, 640, 1.5, 2]);
++const lanes = async () => { while (typing.length) await typeAt(typing.shift()); while (views.length) await workView(views.shift()); while (sizes.length) await formulas(sizes.shift()); };
++await Promise.all([lanes(), lanes(), lanes()]);
++await browser.close();
++process.exit(misses ? 1 : 0);
+diff --git a/tests/browser/referenceSheetStrip.mjs b/tests/browser/referenceSheetStrip.mjs
+new file mode 100644
+index 000000000..35737e13b
+--- /dev/null
++++ b/tests/browser/referenceSheetStrip.mjs
+@@ -0,0 +1,240 @@
++/*
++ * ON A SHORT PHONE THE REFERENCE SHEET IS A STRIP, ONE FORMULA AT A TIME
++ * (src/components/assessment/AssignmentReferenceSheet.jsx).
++ *
++ *   TEACHER_HARNESS_PORT=5188 npx vite --config tests/browser/accessibilityAppHarness.vite.config.mjs &
++ *   node tests/browser/referenceSheetStrip.mjs
++ *   (TEACHER_HARNESS_ORIGIN if not http://127.0.0.1:5188; PLAYWRIGHT_MODULE, CHROMIUM_PATH)
++ *
++ * The real app in memory, a student's real assignment screen, by touch. With
++ * the sheet open the answer box and Submit are whole together at three short
++ * sizes: the taller sheet left the work 16 to 42 pixels. Every formula is
++ * reached by swipe, by the arrows, by the arrow keys and by focus alone; the
++ * strip says which of how many; a swipe moves neither the page nor the browser's
++ * history; no formula is cut at the edge where it would read as another one, at
++ * 150% and 200% text; the hidden title and group headings are still read, in order; with
++ * reduced motion nothing glides. It switches at 750 high times the text size,
++ * and a taller phone keeps the sheet it had.
++ * Hand-run, about a minute. Exit 1 on any miss. Nothing leaves localhost.
++ */
++import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const browser = await chromium.launch(process.env.PLAYWRIGHT_MODULE && !process.env.CHROMIUM_PATH ? {} : { executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' });
++let misses = 0;
++const check = (ok, label, detail = '') => { if (!ok) misses += 1; console.log(`${ok ? 'PASS' : 'MISS'} ${label}${ok || detail === '' ? '' : ` (${detail})`}`); };
++const SHEET = '[data-reference-sheet]';
++const STUDENT = '910002';
++
++const open = async (width, height, { reducedMotion = 'no-preference' } = {}) => {
++  const context = await newSchoolContext(browser, { viewport: { width, height }, isMobile: true, hasTouch: true, reducedMotion });
++  await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
++  await context.addInitScript(() => Object.defineProperty(Navigator.prototype, 'onLine', { get: () => true }));
++  const page = await context.newPage();
++  page.setDefaultTimeout(30_000);
++  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=${STUDENT}`, { timeout: 120_000 });
++  await page.waitForFunction(() => window.__mmHarnessStore?.paths('assignments/').length > 0);
++  await page.evaluate((studentId) => {
++    const store = window.__mmHarnessStore; const day = 864e5;
++    const mine = store.paths('assignments/').filter((path) => path.split('/').length === 2).map((path) => store.get(path));
++    const student = store.get(`students/${studentId}`) || store.get(`grades/${studentId}`) || {};
++    const like = mine.find((one) => one.assignedClassIds?.includes(student.classId)) || mine[0];
++    store.set('assignments/made-up-strip', { title: 'Made-up reference lesson', schemaVersion: 5, assignmentType: 'practice', contentVersion: 1, assignedClassIds: like.assignedClassIds, assignedClassPeriods: like.assignedClassPeriods, releaseAt: Date.now() - day, dueAt: Date.now() + 5 * day, lateDueAt: Date.now() + 9 * day, createdAt: new Date(Date.now() - day).toISOString(), sections: [{ id: 'cw', role: 'classwork', title: 'Classwork', questions: [{ questionId: 'strip-1', type: 'multiAnswer', referenceSheet: 'staarAlgebra1', alignmentKeys: ['texas:A.5A'], prompt: 'The table shows how far a cyclist had ridden after four different times. Use all four points to find the mean distance in miles, and round to the nearest tenth.', stimulus: { kind: 'table', table: { headers: ['Hours', 'Miles'], rows: [['1.5', '18.7'], ['2.25', '29.3'], ['3.5', '44.8'], ['4.75', '61.6']].map((cells) => ({ cells })) } }, answerFields: [{ id: 'answer', label: 'Mean distance (miles)', answer: '38.6', inputProfile: 'text' }] }] }] });
++  }, STUDENT);
++  const word = page.getByText('The table shows how').first();
++  await page.locator('nav[aria-label="Student navigation"]').first().getByText('Assignments', { exact: true }).click();
++  const card = page.getByText('Made-up reference lesson').first();
++  for (let turn = 0; turn < 30 && !await word.isVisible().catch(() => false); turn += 1) {
++    if (await card.isVisible().catch(() => false)) await page.locator('article, li, section, div').filter({ has: card }).last().locator('xpath=ancestor-or-self::*[.//button][1]').getByRole('button', { name: /^(Start|Continue|Resume|Open)/ }).first().click({ timeout: 2000 }).catch(() => {});
++    else if (turn < 6) await page.getByText(/^Upcoming/).first().click({ timeout: 1000 }).catch(() => {});
++    else await page.locator('main').getByRole('button', { name: /^(open|begin|start|classwork|go to)/i }).first().click({ timeout: 1000 }).catch(() => {});
++    await page.waitForTimeout(400);
++  }
++  await word.waitFor();
++  await page.getByRole('button', { name: /References/ }).locator('visible=true').first().evaluate((node) => node.click());
++  await page.locator(SHEET).waitFor();
++  await page.waitForTimeout(500);
++  return { context, page };
++};
++
++// Larger text the way a browser gives it: the root grows, and the app measures it.
++const enlarge = (page, text) => page.evaluate((scale) => { document.documentElement.style.fontSize = `${scale * 100}%`; }, text);
++
++// What the strip shows now, and whether that one formula is whole.
++const showing = (page) => page.evaluate((within) => {
++  const sheet = document.querySelector(within);
++  const box = sheet.getBoundingClientRect();
++  const whole = [...sheet.querySelectorAll('[data-reference-sheet-item]')].map((item, at) => [at, item.getBoundingClientRect()]).filter(([, at]) => at.top >= box.top - 2 && at.bottom <= box.bottom + 2).map(([at]) => at + 1);
++  return { strip: sheet.hasAttribute('data-reference-strip'), height: Math.round(box.height), says: sheet.querySelector('[role="status"]')?.firstChild ? [...sheet.querySelector('[role="status"]').childNodes].filter((node) => node.nodeType === 3).map((node) => node.data).join('') : '', whole };
++}, SHEET);
++const on = (seen, at) => seen.whole.length === 1 && seen.whole[0] === at && seen.says === `${at} of 16`;
++
++const swipe = async (page, dx, dy) => {
++  const box = await page.locator(SHEET).boundingBox();
++  const client = await page.context().newCDPSession(page);
++  const from = { x: box.x + (dx ? (dx > 0 ? 40 : 200) : 120), y: box.y + (dy ? (dy > 0 ? 15 : box.height - 15) : box.height / 2) };
++  await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [from] });
++  for (let step = 1; step <= 10; step += 1) { await client.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: from.x + (dx * step) / 10, y: from.y + (dy * step) / 10 }] }); await page.waitForTimeout(16); }
++  await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
++  await page.waitForTimeout(900);
++  await client.detach();
++};
++// Where the page and everything that scrolls behind the sheet stand.
++const behind = (page) => page.evaluate((within) => JSON.stringify([location.href, history.length, scrollY, visualViewport.offsetTop, ...[...document.querySelectorAll('*')].filter((node) => node.scrollTop && !node.closest(within)).map((node) => node.scrollTop)]), SHEET);
++
++const room = async ([width, height, text = 1]) => {
++  const at = `${width}x${height}${text > 1 ? ` at ${text * 100}% text` : ''}`;
++  const { context, page } = await open(width, height);
++  if (text > 1) { await enlarge(page, text); await page.waitForTimeout(500); }
++  const box = page.locator('.mathmaster-question-engine math-field, .mathmaster-question-engine input').locator('visible=true').first();
++  await box.evaluate((node) => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
++  await page.waitForTimeout(300);
++  const free = await box.evaluate((node) => {
++    const whole = (one) => { const r = one.getBoundingClientRect(); return [0.1, 0.5, 0.9].every((x) => [0.1, 0.9].every((y) => { const hit = document.elementFromPoint(r.left + r.width * x, r.top + r.height * y); return hit && (one.contains(hit) || hit.contains(one) && !hit.matches('body, html, main')); })); };
++    return { answer: whole(node), submit: whole([...document.querySelectorAll('button')].filter((one) => one.innerText.trim().startsWith('Submit') && one.checkVisibility()).pop()) };
++  });
++  check(free.answer && free.submit, `${at}: with the sheet open the answer box and Submit are whole together`, JSON.stringify(free));
++  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/strip-${at}.png` });
++  const first = await showing(page);
++  check(first.strip && on(first, 1), `${at}: a strip with formula 1 of 16`, JSON.stringify(first));
++  await context.close();
++};
++
++const moves = async () => {
++  const { context, page } = await open(360, 640);
++  const seen = [];
++  const next = page.getByRole('button', { name: 'Next formula' });
++  for (let at = 1; at <= 16; at += 1) { seen.push(on(await showing(page), at)); await next.tap(); await page.waitForTimeout(80); }
++  // The formula's own ink under its name: a fraction's top touched the name above it.
++  const gaps = await page.locator('[data-reference-sheet-item]').evaluateAll((items) => items.map((item) => { const name = item.firstElementChild.getBoundingClientRect(); return Math.round(item.children[1].getBoundingClientRect().top - name.bottom); }));
++  check(gaps.length === 16 && gaps.every((gap) => gap >= 4), 'every formula stands clear of its name', gaps.join(' '));
++  check(seen.every(Boolean), 'the arrow on shows each of the 16, whole and counted', seen.map((ok, at) => (ok ? '' : at + 1)).filter(Boolean).join(' '));
++  check(await page.locator('[data-reference-sheet-source]').evaluate((node, within) => { const r = node.getBoundingClientRect(); const s = document.querySelector(within).getBoundingClientRect(); return r.top >= s.top - 2 && r.bottom <= s.bottom + 2; }, SHEET), 'and after them, where the sheet comes from');
++  check(await next.getAttribute('aria-disabled') === 'true' && await next.evaluate((node) => !node.disabled), 'at the end the arrow says so and keeps the focus');
++  await page.getByRole('button', { name: 'Previous formula' }).tap(); await page.waitForTimeout(100);
++  check(on(await showing(page), 16), 'the arrow back', JSON.stringify(await showing(page)));
++
++  // The keyboard: Tab to the list, then the arrow keys.
++  await page.locator(SHEET).focus();
++  const stops = [];
++  for (let press = 0; press < 5; press += 1) { await page.keyboard.press('Tab'); stops.push(await page.evaluate(() => document.activeElement.getAttribute('aria-label') || (document.activeElement.hasAttribute('data-reference-strip-list') ? 'the list' : document.activeElement.tagName))); if (stops.at(-1) === 'the list') break; }
++  check(JSON.stringify(stops) === JSON.stringify(['Close reference sheet', 'Previous formula', 'Next formula', 'the list']), 'Tab goes to Close, both arrows and the list', stops.join(', '));
++  await page.keyboard.press('Home'); await page.waitForTimeout(100);
++  const keyed = [];
++  for (let at = 1; at <= 16; at += 1) { keyed.push(on(await showing(page), at)); await page.keyboard.press('ArrowDown'); await page.waitForTimeout(80); }
++  check(keyed.every(Boolean), 'the arrow keys show each of the 16', keyed.map((ok, at) => (ok ? '' : at + 1)).filter(Boolean).join(' '));
++
++  // A screen reader or a switch brings a formula into view without any of these.
++  const sent = [];
++  for (const at of [16, 7, 2]) { await page.locator('[data-reference-sheet-item]').nth(at - 1).evaluate((node) => node.scrollIntoView({ block: 'nearest', behavior: 'instant' })); await page.waitForTimeout(250); sent.push(on(await showing(page), at)); }
++  check(sent.every(Boolean), 'a formula brought into view from outside is shown whole and counted');
++  const heard = await page.locator(SHEET).ariaSnapshot();
++  const order = ['Algebra I Reference Sheet', 'Factoring', 'Properties of Exponents', 'Linear Equations'].map((name) => heard.indexOf(`heading "${name}"`));
++  check(order.every((at, i) => at >= 0 && (i === 0 || at > order[i - 1])), 'the hidden title and group headings are read, in order', order.join(' '));
++
++  // Swipes: up goes on, and nothing behind moves, at either end or sideways.
++  await page.locator('[data-reference-strip-list]').evaluate((node) => { node.scrollTop = 0; }); await page.waitForTimeout(200);
++  // This screen's window has nothing to scroll, so nothing could move: give it some, or this proves nothing.
++  await page.addStyleTag({ content: 'html, body { overflow: visible !important; height: auto !important; } body::after { content: ""; display: block; height: 1500px; }' });
++  await page.evaluate(() => window.scrollTo(0, 300)); await page.waitForTimeout(200);
++  check(await page.evaluate(() => scrollY) === 300, 'the page behind can scroll');
++  const still = await behind(page);
++  await swipe(page, 0, 60);
++  check(on(await showing(page), 1) && await behind(page) === still, 'a swipe down on the first formula moves nothing behind');
++  let swiped = 0;
++  for (let turn = 0; turn < 40 && !on(await showing(page), 16); turn += 1) { await swipe(page, 0, -70); const now = await showing(page); if (now.whole.length !== 1) break; swiped += 1; }
++  check(on(await showing(page), 16), `swiping reaches the last formula, each time on a whole one (${swiped} swipes)`, JSON.stringify(await showing(page)));
++  await page.keyboard.press('End'); await page.waitForTimeout(150);
++  await swipe(page, 0, -70);
++  await swipe(page, 160, 0);
++  await swipe(page, -160, 0);
++  check(await behind(page) === still && await page.locator(SHEET).count() === 1, 'past the end, and sideways both ways, the page and its history stay');
++  // The browser's own "back" by swipe is not in a headless browser: the rule that stops it is read instead.
++  check(await page.locator('[data-reference-strip-list]').evaluate((node) => [node, ...node.querySelectorAll('[data-reference-sheet-item]')].every((one) => getComputedStyle(one).overscrollBehaviorX === 'contain')), 'no sideways swipe is passed to the browser');
++  await page.getByRole('button', { name: 'Close reference sheet' }).tap();
++  await page.locator(SHEET).waitFor({ state: 'detached' });
++  check(true, 'one press closes it');
++  // Closed to type or to calculate, and opened again: the same formula, not the first.
++  const opener = page.getByRole('button', { name: /References/ }).locator('visible=true').first();
++  await opener.evaluate((node) => node.click()); await page.locator(SHEET).waitFor(); await page.waitForTimeout(300);
++  await page.locator('[data-reference-strip-list]').focus();
++  await page.keyboard.press('Home'); await page.waitForTimeout(100);
++  for (let turn = 0; turn < 6; turn += 1) { await next.tap(); await page.waitForTimeout(80); }
++  const left = on(await showing(page), 7);
++  await page.keyboard.press('Escape'); await page.locator(SHEET).waitFor({ state: 'detached' });
++  await opener.evaluate((node) => node.click()); await page.locator(SHEET).waitFor(); await page.waitForTimeout(500);
++  check(left && on(await showing(page), 7), 'opened again, it shows the formula it was left on', JSON.stringify(await showing(page)));
++  await context.close();
++};
++
++const switchPoint = async () => {
++  const { context, page } = await open(390, 844);
++  const size = async (height, text) => { await page.setViewportSize({ width: 390, height }); await enlarge(page, text); await page.waitForTimeout(350); return (await showing(page)); };
++  const tall = await size(844, 1);
++  check(!tall.strip && Math.abs(tall.height - 354) <= 1 && !tall.says, '390x844 keeps the sheet it had', JSON.stringify(tall));
++  check((await size(749, 1)).strip, '749 high: the strip');
++  check(!(await size(750, 1)).strip, '750 high: the sheet');
++  check((await size(937, 1.25)).strip, '937 high with text at 125%: the strip');
++  check(!(await size(938, 1.25)).strip, '938 high with text at 125%: the sheet');
++  check(!(await size(750, 0.8)).strip, 'smaller text never asks for the strip sooner');
++  await enlarge(page, 1);
++  await page.setViewportSize({ width: 640, height: 360 }); await page.waitForTimeout(350);
++  check(!(await showing(page)).strip, 'held sideways: the sheet at the side');
++  await context.close();
++};
++
++// A formula cut at the edge reads as another formula, so with larger text it is drawn smaller, to fit,
++// but never under its ordinary 18 pixels. Where even that is too wide it goes sideways, by the arrow keys and by touch.
++// MathLive draws in a shadow root, so its letters are looked for there; none found is a miss.
++const whole = (item) => {
++  const box = document.querySelector('[data-reference-sheet]').getBoundingClientRect();
++  const letters = [];
++  const walk = document.createTreeWalker(item.querySelector('math-span').shadowRoot.querySelector('.ML__latex'), NodeFilter.SHOW_TEXT);
++  while (walk.nextNode()) if (/[\w=+()−]/.test(walk.currentNode.data)) { const range = document.createRange(); range.selectNodeContents(walk.currentNode); letters.push(range.getBoundingClientRect()); }
++  const name = item.firstElementChild;
++  return letters.length >= 3 && letters.every((letter) => letter.top >= name.getBoundingClientRect().top && letter.bottom <= box.bottom) && name.scrollWidth <= item.clientWidth;
++};
++const large = async ([width, height, text, fits]) => {
++  const at = `${width}x${height} at ${text * 100}% text`;
++  const { context, page } = await open(width, height);
++  await enlarge(page, text); await page.waitForTimeout(500);
++  await page.locator('[data-reference-strip-list]').focus();
++  await page.keyboard.press('Home'); await page.waitForTimeout(150);
++  const seen = []; const wide = []; const ends = []; const sizes = [];
++  for (let one = 1; one <= 16; one += 1) {
++    await page.waitForTimeout(150);
++    const item = page.locator('[data-reference-sheet-item]').nth(one - 1);
++    // Whole, and nothing of it under the edge or cut from its name.
++    seen.push(on(await showing(page), one) && await item.evaluate(whole));
++    sizes.push(await item.locator('math-span').evaluate((node) => Number.parseFloat(getComputedStyle(node).fontSize)));
++    if (await item.evaluate((node) => node.scrollWidth > node.clientWidth + 1)) {
++      wide.push(one);
++      for (let press = 0; press < 20; press += 1) await page.keyboard.press('ArrowRight');
++      ends.push(await item.evaluate((node) => node.scrollLeft + node.clientWidth >= node.scrollWidth - 1));
++    }
++    await page.keyboard.press('ArrowDown');
++  }
++  check(seen.every(Boolean), `${at}: each of the 16, whole and counted`, seen.map((ok, i) => (ok ? '' : i + 1)).filter(Boolean).join(' '));
++  check(sizes.every((size) => size >= 17.99 && size <= 18 * text + 0.01), `${at}: drawn between 18 pixels and the student's own size`, sizes.join(' '));
++  if (fits) check(wide.length === 0, `${at}: no formula is wider than its room`, wide.join(' '));
++  else check(wide.length > 0 && wide.every((one) => sizes[one - 1] < 18.01) && ends.every(Boolean), `${at}: the ${wide.length} still too wide at 18 pixels are read to their end`, `${wide.join(' ')} at ${sizes.join(' ')}`);
++  // The text made larger while it is open: measured again.
++  if (text === 1.5) { await page.keyboard.press('Home'); await enlarge(page, 2); await page.waitForTimeout(600); check(await page.locator('[data-reference-sheet-item]').first().evaluate((node) => node.scrollWidth <= node.clientWidth + 1), `${at}, then 200%: the first formula fits again`); }
++  await context.close();
++};
++
++const calm = async () => {
++  const { context, page } = await open(375, 667, { reducedMotion: 'reduce' });
++  check(await page.locator('[data-reference-strip-list]').evaluate((node) => getComputedStyle(node).scrollSnapType === 'none' && getComputedStyle(node).scrollBehavior === 'auto'), 'reduced motion: the gliding stop is off');
++  await swipe(page, 0, -80);
++  const rested = await showing(page);
++  check(rested.whole.length === 1 && on(rested, rested.whole[0]) && rested.whole[0] > 1, 'reduced motion: a swipe still ends on a whole formula', JSON.stringify(rested));
++  await context.close();
++};
++
++const jobs = [() => room([360, 640]), moves, switchPoint, () => room([375, 667]), calm, () => room([360, 740]), () => large([320, 568, 1, true]), () => large([390, 664, 1.5, true]), () => large([360, 640, 1.5, true]), () => large([390, 844, 2, true]), () => large([360, 640, 2, true]), () => large([320, 568, 2, false]), () => room([390, 844, 2])];
++const lane = async () => { while (jobs.length) { const job = jobs.shift(); try { await job(); } catch (error) { check(false, `${job.name || 'a size'}: ran to the end`, error.message.split('\n')[0]); } } };
++await Promise.all([lane(), lane(), lane()]);
++await browser.close();
++process.exit(misses ? 1 : 0);
+diff --git a/tests/browser/secureExamNavigationMain.jsx b/tests/browser/secureExamNavigationMain.jsx
+index 86c1fa588..e0eade5d6 100644
+--- a/tests/browser/secureExamNavigationMain.jsx
++++ b/tests/browser/secureExamNavigationMain.jsx
+@@ -23,6 +23,10 @@
+ //   ?scenario=step        a course Test whose parts show a step first (SP-4b):
+ //                         points picked on the plane before a slope, and moves
+ //                         in Step Algebra before a solution
++//   ?scenario=wideTool    an ordinary item, then a tool that widens the page (Data
++//                         Modeling), with the graphing calculator: ?exam=courseTest
++//                         (default) or digitalSAT, which has the reference sheet too
++//                         (secureExamWideTool.mjs)
+ //   ?supports=everyPart   the student's See every part at once support
+ //   ?supports=glossary    the student's own plan grants Read aloud, Vocabulary
+ //                         and Spanish on a test (course scenario): the Rich
+@@ -247,6 +251,18 @@ const mount = async () => {
+     });
+     harness.sessionId = session.examSessionId;
+     root.render(shell(<CourseTest examSessionId={session.examSessionId} title={title} examType={examType} delivery={{ timed: true, timeLimitMinutes: 30, calculatorMode: 'none', questionCount: 1 }} />));
++  } else if (scenario === 'wideTool') {
++    const examType = params.get('exam') === 'digitalSAT' ? 'digitalSAT' : 'courseTest';
++    const authored = PATH_TOOL_QUESTIONS.dataModelingLab;
++    const wide = { question: { questionType: 'dataModelingLab', prompt: authored.prompt, ...buildPublicToolPayload(authored), alignmentKeys: ['texas:A.4A'], runtimeMode: 'secureTest' }, key: null };
++    // Module 1 of a Digital SAT is the first half: both items are in it.
++    const items = [COURSE_ITEMS[0], wide, COURSE_ITEMS[2], COURSE_ITEMS[4]];
++    const { session } = await createSecureExamSession({
++      studentId: 'harness-student', examType, title: 'Unit 5 Test: Data', questionCount: items.length, timeLimitMinutes: 30, sandboxItems: items, calculatorMode: 'graphing',
++    });
++    harness.sessionId = session.examSessionId;
++    // The app's own mark of a student's page, which the page's width may be read from.
++    root.render(<div data-authenticated-student-shell="student">{shell(<CourseTest examSessionId={session.examSessionId} examType={examType} title="Unit 5 Test: Data" delivery={{ timed: true, timeLimitMinutes: 30, calculatorMode: 'graphing', questionCount: items.length }} />)}</div>);
+   } else if (scenario === 'step') {
+     const items = [stepPointsItem(), stepMovesItem()];
+     const { session } = await createSecureExamSession({
+diff --git a/tests/browser/secureExamScratchpad.mjs b/tests/browser/secureExamScratchpad.mjs
+new file mode 100644
+index 000000000..a44f87b86
+--- /dev/null
++++ b/tests/browser/secureExamScratchpad.mjs
+@@ -0,0 +1,73 @@
++/*
++ * A SECURE TEST'S SCRATCHPAD KEEPS ITS DRAWING, FOR THE LIFE OF THE TEST AND NO LONGER.
++ *
++ *   npx vite --config tests/browser/secureExamNavigation.vite.config.mjs --port 5243 --strictPort &
++ *   node tests/browser/secureExamScratchpad.mjs
++ *   (SECURE_NAV_ORIGIN if not http://127.0.0.1:5243; PLAYWRIGHT_MODULE, CHROMIUM_PATH)
++ *
++ * The real secure container in the sandbox (secureExamNavigationMain.jsx, scenario wideTool: an
++ * ordinary question, then a tool with a scratchpad). A student draws, presses Save & Close and
++ * opens it again, and moves to another question and back: the drawing is there. A pause keeps it.
++ * Then the Test ends, four ways, each on a fresh page: submitted, out of time, closed by the
++ * teacher, and left. Nothing is kept, on the page or in the device's storage.
++ * Hand-run, about a minute and a half: a pause takes up to 30 seconds to reach the page. Exit 1 on any miss. Nothing leaves localhost.
++ */
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.SECURE_NAV_ORIGIN || 'http://127.0.0.1:5243';
++const browser = await chromium.launch(process.env.PLAYWRIGHT_MODULE && !process.env.CHROMIUM_PATH ? {} : { executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' });
++let misses = 0;
++const check = (ok, label) => { if (!ok) misses += 1; console.log(`${ok ? 'PASS' : 'MISS'} ${label}`); };
++const PAD = '[aria-label="Full-screen scratchpad"]';
++
++const walk = async (name, end) => {
++  const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce' });
++  await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
++  const page = await context.newPage();
++  page.setDefaultTimeout(15_000);
++  if (name === 'time up') await page.clock.install();
++  // Questions with pages kept, read from the module the page itself is using.
++  const kept = () => page.evaluate(async () => (await import('/src/platform/assessment/testScratchpads.js')).keptTestScratchpads()).catch(() => 'no module');
++  // How many dots of ink are on the page's canvas (the paper itself has none).
++  const ink = () => page.locator(`${PAD} canvas`).first().evaluate((canvas) => { const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height); let dark = 0; for (let at = 0; at < data.length; at += 4) if (data[at + 3] > 40 && data[at] + data[at + 1] + data[at + 2] < 380) dark += 1; return dark; });
++  const open = async () => { await page.getByRole('button', { name: /Scratchpad/ }).locator('visible=true').first().click(); await page.locator(`${PAD} canvas`).first().waitFor(); await page.waitForTimeout(700); };
++  const close = async () => { await page.locator(PAD).getByRole('button', { name: /Save & Close/ }).click(); await page.locator(PAD).waitFor({ state: 'detached' }); await page.waitForTimeout(300); };
++  const move = async (name) => { await page.getByRole('button', { name }).first().click(); await page.waitForTimeout(900); };
++  const start = async () => { await page.getByRole('button', { name: /^(Start|Resume)/ }).first().click({ timeout: 60_000 }); await page.locator('[data-secure-question-column] main').waitFor(); };
++  try {
++    await page.goto(`${ORIGIN}/tests/browser/secureExamNavigation.html?scenario=wideTool`, { timeout: 120_000 });
++    await start();
++    await move(/^Next/);
++    await open();
++    const empty = await ink();
++    const box = await page.locator(`${PAD} canvas`).first().boundingBox();
++    await page.mouse.move(box.x + 120, box.y + 120); await page.mouse.down(); await page.mouse.move(box.x + 420, box.y + 260, { steps: 12 }); await page.mouse.move(box.x + 200, box.y + 300, { steps: 12 }); await page.mouse.up();
++    const drawn = await ink();
++    check(drawn > empty + 100, `${name}: a line is drawn (${drawn - empty} dots of ink)`);
++    await close();
++    const there = async (when) => { await open(); const now = await ink(); check(now > empty + (drawn - empty) / 2, `${name}: ${when}, ${now - empty} dots of ink`); await close(); };
++    if (name === 'submit') {
++      await there('Save & Close, then open again');
++      await move(/Previous/); await move(/^Next/);
++      await there('after another question and back');
++      await page.evaluate(() => window.__secureHarness.proctor('lock')); await page.locator('[data-secure-pause]').waitFor({ timeout: 60_000 });
++      await page.evaluate(() => window.__secureHarness.proctor('unlock')); await page.locator('[data-secure-pause]').waitFor({ state: 'detached', timeout: 60_000 }); await page.waitForTimeout(700);
++      await there('after a pause');
++    }
++    check(await kept() === 1, `${name}: one question's pages are kept while the Test is open (${await kept()})`);
++    await end(page, move);
++    check(await kept() === 0, `${name}: then none are (${await kept()})`);
++    const stored = await page.evaluate(async () => JSON.stringify([{ ...localStorage }, { ...sessionStorage }, (await indexedDB.databases()).map((one) => one.name)]));
++    check(!stored.includes('data:image'), `${name}: no drawing is in the device's storage`);
++    if (name === 'leave') { await start(); await page.waitForTimeout(700); if (!await page.getByRole('button', { name: /Scratchpad/ }).locator('visible=true').count()) await move(/^Next/); await open(); check(await ink() <= empty + 20, 'leave: back in the Test, the page is blank'); }
++  } catch (error) { check(false, `${name}: the walk ran to the end: ${error.message.split('\n')[0]}`); if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/scratchpad-${name.replace(' ', '-')}.png` }); }
++  await context.close();
++};
++const finished = (page) => page.locator('[data-secure-finished]').waitFor({ timeout: 30_000 });
++await Promise.all([
++  walk('submit', async (page, move) => { await move(/Review and submit/); await page.getByRole('button', { name: /^Submit/ }).first().click(); await page.waitForTimeout(500); if (!await page.locator('[data-secure-finished]').count()) await page.getByRole('button', { name: /^(Submit|Yes)/ }).last().click(); await finished(page); }),
++  walk('time up', async (page) => { await page.clock.fastForward('31:00'); await finished(page); }),
++  walk('closed by the teacher', async (page) => { await page.evaluate(() => window.__secureHarness.proctor('forceSubmit')); await finished(page); }),
++  walk('leave', async (page) => { await page.evaluate(() => window.__secureHarness.remount()); await page.waitForTimeout(800); }),
++]);
++await browser.close();
++process.exit(misses ? 1 : 0);
+diff --git a/tests/browser/secureExamToolRoom.mjs b/tests/browser/secureExamToolRoom.mjs
+new file mode 100644
+index 000000000..44d2b2b4e
+--- /dev/null
++++ b/tests/browser/secureExamToolRoom.mjs
+@@ -0,0 +1,176 @@
++/*
++ * THE QUESTION KEEPS A READABLE WIDTH BESIDE THE SECURE TEST'S OPEN TOOLS
++ * (the rule itself: src/platform/assessment/examToolLayout.js; its pure half is
++ * tests/platform/examToolLayout.test.mjs).
++ *
++ *   TEACHER_HARNESS_PORT=5188 npx vite --config tests/browser/accessibilityAppHarness.vite.config.mjs &
++ *   node tests/browser/secureExamToolRoom.mjs
++ *   (ONLY=test or ONLY=assignment runs one half; TEACHER_HARNESS_ORIGIN if not http://127.0.0.1:5188; PLAYWRIGHT_MODULE, CHROMIUM_PATH)
++ *
++ * The real app in memory, as secureExamToolFocus.mjs opens it: a made-up
++ * student's Digital SAT practice test. At each window and browser text size:
++ *   - two tools never leave the question's column narrower than 360px times the
++ *     text size: where they would, only one stays open;
++ *   - from 720px one tool sits beside the question, which stays in reach: no
++ *     tool covers any of it, so numbers can be copied from it (an upright
++ *     tablet, a Chromebook zoomed far in);
++ *   - no tool covers the toolbar (timer, tool buttons), and Escape closes it;
++ *   - opening a second tool that does not fit closes the first, and what the
++ *     student had is there again: the calculator's line, the sheet's place;
++ *   - with both open, making the window narrower leaves one, the one in use;
++ *   - keyboard focus is in the tool just opened, then back on its button.
++ * And the reference sheet on an ordinary assignment, which sits by the same
++ * rule, and its calculator, which floats from 720px as before.
++ * Hand-run, about a minute. Exit 1 on any miss. Nothing leaves localhost.
++ */
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const APP = `${ORIGIN}/tests?reset=1&recovery=p0&innerScreens=1&as=student&studentId=910975`;
++const launch = process.env.PLAYWRIGHT_MODULE && !process.env.CHROMIUM_PATH ? {} : { executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' };
++const READABLE = 360;
++const BUTTON = { calculator: '[data-graphing-calculator-launcher]', sheet: '[data-sat-reference-launcher]' };
++const PANEL = { calculator: '[data-exam-tool-panel="graphingCalculator"]', sheet: '[data-exam-tool-panel="referenceSheet"]' };
++// width, height, text size, and how many tools can stay open
++const SCREENS = {
++  1: [[720, 900, 1], [768, 1024, 1], [820, 1180, 1], [839, 900, 1], [844, 900, 1], [1024, 768, 1], [1366, 768, 2], [1366, 633, 2], [780, 439, 1], [390, 844, 1]],
++  1.5: [[1024, 768, 1], [1366, 768, 1], [1366, 633, 1]],
++  2: [[1024, 768, 1], [1366, 768, 1], [1366, 633, 1]],
++};
++let passes = 0;
++const misses = [];
++const check = (ok, label) => { if (ok) passes += 1; else { misses.push(label); console.log(`MISS ${label}`); } };
++
++const read = (page) => page.evaluate((panels) => {
++  const column = document.querySelector('[data-secure-question-column]');
++  const css = getComputedStyle(column);
++  const shown = Object.entries(panels).filter(([, selector]) => document.querySelector(selector));
++  const covered = [...document.querySelectorAll('[data-secure-exam-header] button')].filter((button) => {
++    const box = button.getBoundingClientRect();
++    return shown.some(([, selector]) => document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)?.closest(selector));
++  }).length;
++  const room = [column.getBoundingClientRect().left + parseFloat(css.paddingLeft), column.getBoundingClientRect().right - parseFloat(css.paddingRight)];
++  const inTheWay = shown.map(([, selector]) => document.querySelector(selector).getBoundingClientRect()).some((box) => Math.min(box.right, room[1]) - Math.max(box.left, room[0]) > 1);
++  return { open: shown.map(([name]) => name), wide: Math.round(room[1] - room[0]), out: column.inert, inTheWay, covered, scale: Number(document.documentElement.style.getPropertyValue('--mm-text-scale')) || 1, focus: shown.find(([, selector]) => document.activeElement?.closest(selector))?.[0] || null };
++}, PANEL);
++const press = async (page, tool) => { await page.locator(BUTTON[tool]).focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(450); };
++
++const run = async (browser, scale, [width, height, fit]) => {
++  const label = `${width}x${height}${scale > 1 ? `, text ${scale * 100}%` : ''}`;
++  // The test asks for full screen, where Chromium will not resize a window.
++  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
++  await context.addInitScript(() => Object.defineProperty(Document.prototype, 'fullscreenEnabled', { get: () => false }));
++  await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
++  const page = await context.newPage();
++  page.setDefaultTimeout(10_000);
++  await page.goto(APP, { timeout: 120_000 });
++  await page.locator('article', { hasText: 'Digital SAT Math — practice test' }).first().getByRole('button', { name: 'Resume', exact: true }).click({ timeout: 120_000 });
++  await page.getByRole('button', { name: 'Resume test' }).click();
++  await page.locator(BUTTON.sheet).waitFor();
++  await page.waitForTimeout(800);
++
++  const looks = async (what, tools) => {
++    const now = await read(page);
++    check(now.scale === scale, `${label}, ${what}: the text size is the one asked for (${now.scale})`);
++    check(now.open.join() === tools.join(), `${label}, ${what}: open are ${now.open.join(' and ') || 'none'}, not ${tools.join(' and ')}`);
++    const least = now.open.length === 2 ? READABLE * scale : 238; // one tool: what is left at 720
++    check(width < 720 ? now.out || !now.open.length : !now.out && !now.inTheWay && now.wide >= least, `${label}, ${what}: the question has ${now.wide}px of ${least}${now.inTheWay || now.out ? ', with a tool over it' : ''}`);
++    check(now.covered === 0, `${label}, ${what}: ${now.covered} toolbar buttons are under a tool`);
++    return now;
++  };
++  // The calculator, with a line of the student's own in it.
++  await press(page, 'calculator');
++  const calculator = await looks('calculator', ['calculator']);
++  check(calculator.focus === 'calculator', `${label}: focus is not in the calculator just opened`);
++  await page.locator(`${PANEL.calculator} [data-graphing-line] input`).first().focus();
++  await page.keyboard.type('y=3x-2');
++  await page.waitForTimeout(300);
++  const line = () => page.locator(`${PANEL.calculator} [data-graphing-line] input`).first().evaluate((field) => field.value);
++  const typed = await line();
++  // The sheet, over it or beside it, scrolled part-way.
++  await press(page, 'sheet');
++  const both = await looks('then the sheet', fit === 2 ? ['calculator', 'sheet'] : ['sheet']);
++  check(both.focus === 'sheet', `${label}: focus is not in the sheet just opened`);
++  await page.locator(PANEL.sheet).evaluate((panel) => { panel.dispatchEvent(new Event('wheel')); panel.scrollTop = 260; });
++  await page.waitForTimeout(200);
++  const place = await page.locator(PANEL.sheet).evaluate((panel) => panel.scrollTop);
++  if (fit === 2) {
++    // Both open, focus in the sheet: a narrower window keeps the one in use.
++    await page.setViewportSize({ width: 1100, height });
++    await page.waitForTimeout(500);
++    await looks('both open, then 1100 wide', ['sheet']);
++    await page.setViewportSize({ width, height });
++    await page.waitForTimeout(400);
++  }
++  if (!(await page.locator(PANEL.calculator).count())) await press(page, 'calculator');
++  if (fit === 1) await looks('back to the calculator', ['calculator']);
++  check(typed.length > 3 && await line() === typed, `${label}: the calculator's line is gone (${typed})`);
++  if (fit === 2) await press(page, 'sheet'); // closes it
++  await press(page, 'sheet');
++  await page.waitForTimeout(700);
++  const again = await page.locator(PANEL.sheet).evaluate((panel) => panel.scrollTop);
++  check((place > 100 || height > 800) && Math.abs(again - place) < 8, `${label}: the sheet opens at ${again}, not where it was left (${place})`);
++  // Escape closes it, focus is back on its button, and the question is in reach.
++  await page.keyboard.press('Escape');
++  await page.waitForTimeout(400);
++  check(await page.evaluate((button) => document.activeElement?.matches(button), BUTTON.sheet), `${label}: after Escape focus is not on the sheet's button`);
++  if (fit === 2) { await page.locator(PANEL.calculator).locator('button').first().focus(); await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
++  await looks('all closed', []);
++  const next = page.getByRole('button', { name: /^Next/ }).first();
++  await next.scrollIntoViewIfNeeded();
++  check(await next.click({ trial: true, timeout: 3000 }).then(() => true, () => false), `${label}: Next is not in reach with the tools closed`);
++  console.log(`${label}: walked`);
++  await context.close();
++};
++
++// An ordinary assignment's question with a reference sheet (assignmentGraphingCalculatorMain.jsx, `sheet=1`).
++const runAssignment = async (browser, scale, [width, height, docks]) => {
++  const label = `assignment, ${width}x${height}${scale > 1 ? `, text ${scale * 100}%` : ''}`;
++  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
++  await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
++  const page = await context.newPage();
++  page.setDefaultTimeout(10_000);
++  await page.goto(`${ORIGIN}/tests/browser/assignmentGraphingCalculator.html?calc=graphing&sheet=1`, { timeout: 120_000 });
++  const button = page.getByRole('button', { name: /References/ }).first();
++  await button.click({ timeout: 30_000 });
++  const sheet = page.locator('[data-reference-sheet]');
++  await sheet.waitFor();
++  await page.waitForTimeout(700);
++  const now = await page.evaluate(() => {
++    const panel = document.querySelector('[data-reference-sheet]');
++    const column = [...document.querySelectorAll('.mathmaster-question-stage *')].find((node) => node.style?.paddingRight && parseFloat(node.style.paddingRight) > 50);
++    const stage = (column || document.querySelector('.mathmaster-question-stage')).getBoundingClientRect();
++    return { kind: panel.dataset.referenceSheet, wide: Math.round(Math.min(stage.right, panel.getBoundingClientRect().left || Infinity) - stage.left) };
++  });
++  check(now.kind === (docks ? 'drawer' : 'sheet'), `${label}: the reference sheet is a ${now.kind}`);
++  check(!docks || now.wide >= 280, `${label}: the question has ${now.wide}px`);
++  const scroller = page.locator('[data-reference-strip-list], [data-reference-sheet]:not([data-reference-strip])');
++  await scroller.evaluate((panel) => { panel.dispatchEvent(new Event('wheel')); panel.scrollTop = 200; });
++  await page.waitForTimeout(150);
++  const place = await scroller.evaluate((panel) => panel.scrollTop);
++  await page.keyboard.press('Escape');
++  await sheet.waitFor({ state: 'detached' });
++  await page.waitForTimeout(150);
++  await button.click();
++  await page.waitForTimeout(700);
++  const again = await scroller.evaluate((panel) => panel.scrollTop);
++  check(place > 100 && Math.abs(again - place) < 8, `${label}: the sheet opens at ${again}, not where it was left (${place})`);
++  await page.keyboard.press('Escape');
++  await page.getByRole('button', { name: /graphing calculator/i }).first().click();
++  const kind = await page.locator('[data-graphing-calculator]').getAttribute('data-graphing-calculator');
++  check(kind === (width < 720 ? 'fullscreen' : 'floating'), `${label}: the calculator is ${kind}, not floating as before`);
++  console.log(`${label}: walked`);
++  await context.close();
++};
++// width, height, and whether the sheet docks beside the question
++const ASSIGNMENT = { 1: [[700, 700, false], [768, 700, true], [820, 700, true], [1024, 768, true], [1366, 768, true]], 1.5: [[1366, 768, true]], 2: [[1024, 768, true]] };
++
++await Promise.all(Object.entries(SCREENS).map(async ([scale, screens]) => {
++  const browser = await chromium.launch({ ...launch, args: [`--blink-settings=defaultFontSize=${16 * scale}`] });
++  const queue = process.env.ONLY === 'assignment' ? [] : [...screens];
++  const worker = async () => { while (queue.length) { const screen = queue.shift(); await run(browser, Number(scale), screen).catch((error) => { misses.push(`${screen.join(' ')} at ${scale}: did not run: ${error.message.split('\n')[0]}`); console.log(misses.at(-1)); }); } };
++  await Promise.all(scale === '1' ? [worker(), worker()] : [worker()]);
++  for (const screen of process.env.ONLY === 'test' ? [] : ASSIGNMENT[scale]) await runAssignment(browser, Number(scale), screen).catch((error) => { misses.push(`assignment ${screen.join(' ')} at ${scale}: did not run: ${error.message.split('\n')[0]}`); console.log(misses.at(-1)); });
++  await browser.close();
++}));
++console.log(`${passes} passed, ${misses.length} missed`);
++process.exit(misses.length ? 1 : 0);
+diff --git a/tests/browser/secureExamWideTool.mjs b/tests/browser/secureExamWideTool.mjs
+new file mode 100644
+index 000000000..04df1d19e
+--- /dev/null
++++ b/tests/browser/secureExamWideTool.mjs
+@@ -0,0 +1,71 @@
++/*
++ * AN OPEN TOOL LEAVES THE QUESTION ALONE WHEN THE PAGE WIDENS UNDER IT
++ * (src/components/assessment/examToolDrawerHooks.js useExamToolRoom).
++ *
++ *   npx vite --config tests/browser/secureExamNavigation.vite.config.mjs --port 5243 --strictPort &
++ *   node tests/browser/secureExamWideTool.mjs
++ *   (SECURE_NAV_ORIGIN if not http://127.0.0.1:5243; PLAYWRIGHT_MODULE, CHROMIUM_PATH)
++ *
++ * A tool with a wide layout (Data Modeling) can widen the whole page, with no
++ * window resize. The room for the open drawers was measured before that and not
++ * again: at 1440 the calculator lay 139px over the question, and going back to
++ * an ordinary question left it a 170px strip between the two drawers.
++ *
++ * The real secure container in the sandbox (secureExamNavigationMain.jsx,
++ * scenario wideTool), a course Test with the calculator and a Digital SAT with
++ * both drawers. At 1366, 1440 and 1920 wide the drawers are opened on one
++ * question and the student moves to the other with Next or Previous. No drawer
++ * may cover the question, and its card must be as wide as after a resize, when
++ * the page measures everything afresh.
++ * Hand-run, under a minute. Exit 1 on any miss. Nothing leaves localhost.
++ */
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.SECURE_NAV_ORIGIN || 'http://127.0.0.1:5243';
++const browser = await chromium.launch(process.env.PLAYWRIGHT_MODULE && !process.env.CHROMIUM_PATH ? {} : { executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' });
++const CALCULATOR = '[data-graphing-calculator-launcher]';
++const SHEET = '[data-sat-reference-launcher]';
++let passes = 0;
++let misses = 0;
++
++const read = (page) => page.evaluate(() => {
++  const main = document.querySelector('[data-secure-question-column] main');
++  const card = (main.querySelector(':scope > section') || main.firstElementChild).getBoundingClientRect();
++  const drawers = [...document.querySelectorAll('[data-exam-tool-panel]')].map((drawer) => drawer.getBoundingClientRect());
++  return { card: Math.round(card.width), covered: Math.round(drawers.reduce((sum, box) => sum + Math.max(0, Math.min(card.right, box.right) - Math.max(card.left, box.left)), 0)), drawers: drawers.length, page: Math.round(document.getElementById('root').getBoundingClientRect().width) };
++});
++
++const run = async (width, exam, tools, wideFirst) => {
++  const label = `${width}, ${tools.length === 2 ? 'both tools' : 'calculator'}, ${wideFirst ? 'wide tool to ordinary' : 'ordinary to wide tool'}`;
++  const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
++  await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
++  const page = await context.newPage();
++  page.setDefaultTimeout(15_000);
++  await page.goto(`${ORIGIN}/tests/browser/secureExamNavigation.html?scenario=wideTool&exam=${exam}`, { timeout: 120_000 });
++  await page.getByRole('button', { name: /^Start/ }).click({ timeout: 60_000 });
++  const ordinary = page.locator('[data-secure-question-column] input[type="radio"]').first();
++  const wide = page.locator('[data-secure-question-column] .mathmaster-tool-shell[data-width-profile="wide"]');
++  await ordinary.waitFor();
++  const move = async (name, arrived) => { await page.getByRole('button', { name }).first().click(); await arrived.waitFor(); await page.waitForTimeout(700); };
++  if (wideFirst) await move(/^Next/, wide); else await page.waitForTimeout(500);
++  for (const tool of tools) { await page.locator(tool).click(); await page.waitForTimeout(350); }
++  if (wideFirst) await move(/Previous/, ordinary); else await move(/^Next/, wide);
++  const now = await read(page);
++  await page.evaluate(() => window.dispatchEvent(new Event('resize')));
++  await page.waitForTimeout(400);
++  const fresh = await read(page);
++  const wrong = [
++    now.drawers !== tools.length && `${now.drawers} tools are open`,
++    now.covered > 1 && `a tool covers ${now.covered}px of the question`,
++    Math.abs(now.card - fresh.card) > 1 && `the question's card is ${now.card}px, not ${fresh.card}`,
++  ].filter(Boolean);
++  if (wrong.length) misses += 1; else passes += 1;
++  console.log(`${wrong.length ? 'MISS' : 'PASS'} ${label}: page ${now.page}, card ${now.card}, covered ${now.covered}${wrong.length ? ` (${wrong.join('; ')})` : ''}`);
++  await context.close();
++};
++
++const jobs = [1366, 1440, 1920].flatMap((width) => [['courseTest', [CALCULATOR]], ['digitalSAT', [CALCULATOR, SHEET]]].flatMap(([exam, tools]) => [false, true].map((wideFirst) => [width, exam, tools, wideFirst])));
++const worker = async () => { while (jobs.length) { const job = jobs.shift(); await run(...job).catch((error) => { misses += 1; console.log(`MISS ${job.join(' ')}: did not run: ${error.message.split('\n')[0]}`); }); } };
++await Promise.all([worker(), worker(), worker()]);
++await browser.close();
++console.log(`${passes} of ${passes + misses} right`);
++process.exit(misses ? 1 : 0);
+diff --git a/tests/platform/examToolLayout.test.mjs b/tests/platform/examToolLayout.test.mjs
+index 795daa621..24b148162 100644
+--- a/tests/platform/examToolLayout.test.mjs
++++ b/tests/platform/examToolLayout.test.mjs
+@@ -18,6 +18,7 @@ import {
+   examTabEdgeMove, examTabRound, examToolRoom, examToolYieldsTo, examToolsFitSideBySide,
+ } from '../../src/platform/assessment/examToolLayout.js';
+ import { examToolTabEdge } from '../../src/components/assessment/examToolDrawerHooks.js';
++import { TEXT_SCALE_VAR } from '../../src/platform/layout/textScale.js';
+ import { executableSource, region } from './helpers/sourceContract.mjs';
+ import { appFactorySource } from './helpers/appScreens.mjs';
+ 
+@@ -54,6 +55,13 @@ test('both tools stay open only where both sit beside a usable question; otherwi
+   assert.equal(examToolsFitSideBySide(1280), true);
+   assert.equal(examToolsFitSideBySide(1279), false);
+   assert.equal(examToolsFitSideBySide(390), false);
++  // Bigger text needs a wider question, so a Chromebook at 150% keeps one tool at a time.
++  assert.equal(examToolsFitSideBySide(1366, 1.5), false);
++  assert.equal(examToolsFitSideBySide(1460, 1.5), true);
++  assert.equal(examToolsFitSideBySide(1366, 0.8), true, 'smaller text never asks for less');
++  assert.equal(examToolYieldsTo(CALCULATOR, REFERENCE_SHEET, 1366, 1.5), true);
++  assert.ok(region(HOOKS, 'export const readTextScale = () => {', '\n};\n', 'readTextScale').includes(`getPropertyValue('${TEXT_SCALE_VAR}')`), 'the text size is read by the name textScale.js sets');
++  assert.match(region(HOOKS, 'const onScreenChange = (update) => {', '\n};\n', 'onScreenChange'), /addEventListener\('resize', update\);[\s\S]*attributeFilter: \['style'\]/);
+   assert.equal(examToolYieldsTo(REFERENCE_SHEET, CALCULATOR, 390), true, 'on a phone the sheet steps aside for the calculator — it would otherwise hide it');
+   assert.equal(examToolYieldsTo(CALCULATOR, REFERENCE_SHEET, 1024), true);
+   assert.equal(examToolYieldsTo(CALCULATOR, REFERENCE_SHEET, 1366), false);
+@@ -93,7 +101,7 @@ test('each drawer is portalled to the body, at its shared layer and width, and r
+     assert.match(setOpen, /onOpenChangeRef\.current\?\.\(next\);/, `${name} reports every open and close, so the container can make room`);
+     assert.match(setOpen, /if \(next && typeof window !== 'undefined'\) window\.dispatchEvent\(new CustomEvent\(EXAM_TOOL_OPEN_EVENT, \{ detail: \{ tool: TOOL \} \}\)\);/, `${name} says it opened`);
+     const yieldTo = region(component, 'const yieldTo = (event) => {', '};', `${name} yields`);
+-    assert.match(yieldTo, /if \(openRef\.current && examToolYieldsTo\(TOOL, event\?\.detail\?\.tool, window\.innerWidth\)\) setOpen\(false\);/, `${name} steps aside where both do not fit`);
++    assert.match(yieldTo, /if \(openRef\.current && examToolYieldsTo\(TOOL, event\?\.detail\?\.tool, window\.innerWidth, readTextScale\(\)\)\) setOpen\(false\);/, `${name} steps aside where both do not fit`);
+     // The offset an exam sets on the toolbar's ancestors does not reach a portal.
+     assert.match(component, /const toolbarOffset = useExamToolbarOffset\(launcherRef, open\);/, `${name} reads the toolbar offset where its launcher sits`);
+   }
+@@ -206,6 +214,24 @@ test('the container hook measures the column it pads and asks the pure rule', ()
+   assert.match(hook, /const layoutWidth = document\.documentElement\?\.clientWidth \|\| window\.innerWidth;/);
+   assert.match(hook, /return examToolRoom\(\{ \.\.\.edges, referenceSheetOpen, graphingCalculatorOpen \}\);/);
+   assert.match(hook, /window\.addEventListener\('resize', measure\);/);
++  // A wide tool widens the page with no window resize, so the column itself is
++  // watched for as long as a tool is open (tests/browser/secureExamWideTool.mjs draws it).
++  assert.match(hook, /const observer = typeof ResizeObserver === 'undefined' \? null : new ResizeObserver\(measure\);\s*if \(columnRef\.current\) observer\?\.observe\(columnRef\.current, \{ box: 'border-box' \}\);/);
++  assert.match(hook, /observer\?\.disconnect\(\);/);
+   const offset = region(HOOKS, 'const readOffset = (anchor) => {', '\n};\n', 'readOffset');
+   assert.match(offset, /getComputedStyle\(anchor\)\.getPropertyValue\('--mm-exam-toolbar-offset'\)/);
+ });
++
++test('what a student keeps when a tool gives way: the sheet\'s place, the tool in use, and the question beside one tool', () => {
++  const read = (name) => executableSource(readFileSync(new URL(`../../src/components/assessment/${name}`, import.meta.url), 'utf8'));
++  // Drawn in a browser by tests/browser/secureExamToolRoom.mjs, which is run by hand.
++  const kept = region(HOOKS, 'export const useKeptScroll = (panelRef, open) => {', '\n};\n', 'useKeptScroll');
++  assert.match(kept, /if \(!settling\) placeRef\.current = panel\.scrollTop;/, 'the place is kept as the student scrolls');
++  assert.match(kept, /if \(settling\) panel\.scrollTop = wanted;/, 'and set again on opening');
++  for (const name of ['SatReferenceSheet.jsx', 'AssignmentReferenceSheet.jsx']) assert.match(read(name), /useKeptScroll\(panelRef, open\);/, name);
++  const room = region(HOOKS, 'export const useExamToolRoom = (', '\n};\n', 'useExamToolRoom');
++  assert.match(room, /if \(examToolsFitSideBySide\(window\.innerWidth, readTextScale\(\)\)\) return;[\s\S]*document\.activeElement\?\.closest\?\.\(EXAM_TOOL_PANEL_SELECTOR\)[\s\S]*lastOpenedRef\.current;\s*window\.dispatchEvent\(new CustomEvent\(EXAM_TOOL_OPEN_EVENT, \{ detail: \{ tool \} \}\)\);/, 'two that stop fitting leave the one in use');
++  // One tool alone sits beside the question from 720px, as it always has: a student copies numbers from the question into it.
++  assert.equal(EXAM_TOOL_DRAWERS.dockFrom, 720);
++  assert.match(region(HOOKS, 'export const useNarrowScreen = () => {', '\n};\n', 'useNarrowScreen'), /window\.matchMedia\(EXAM_TOOL_NARROW_QUERY\)/);
++});
+diff --git a/tests/platform/referenceSheetShell.test.mjs b/tests/platform/referenceSheetShell.test.mjs
+index 3bca1db92..00b73d421 100644
+--- a/tests/platform/referenceSheetShell.test.mjs
++++ b/tests/platform/referenceSheetShell.test.mjs
+@@ -23,6 +23,7 @@ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+ import React from 'react';
+ import { renderToStaticMarkup } from 'react-dom/server';
++import { TEXT_SCALE_VAR } from '../../src/platform/layout/textScale.js';
+ import { createServer } from 'vite';
+ import { tmpdir } from 'node:os';
+ import { join } from 'node:path';
+@@ -219,3 +220,113 @@ test('the work bar offers the button only for a sheet the question has, and load
+   // It closes with the question and when the question starts over, as the calculator does.
+   assert.equal((engine.match(/setCalculatorOpen\(false\);\s*setReferenceSheetOpen\(false\);/g) || []).length, 2);
+ });
++
++test('the room the open sheet takes holds on a small screen too, and is given back', () => {
++  // The page clears the question's padding with an important rule at 768px and under and on short sideways
++  // screens, so an ordinary inline padding lost and the sheet lay on the question
++  // (tests/browser/assignmentReferenceSheetRoom.mjs draws it).
++  const css = readFileSync(new URL('../../src/components/student/MathToolMobileLayout.css', import.meta.url), 'utf8');
++  assert.match(css, /\.mathmaster-question-engine \{[^}]*padding: 0 !important;/, 'the rule this answers');
++  const sheet = executableSource(readFileSync(new URL('../../src/components/assessment/AssignmentReferenceSheet.jsx', import.meta.url), 'utf8'));
++  assert.match(sheet, /const set = \{ \[`padding-\$\{side\}`\]: `calc\(\$\{base\}px \+ \$\{taken\}\)`, 'box-sizing': 'border-box' \};/);
++  assert.match(sheet, /: `\$\{room\.paddingRight\}px`;/, 'beside the question: what the drawer reaches into it');
++  assert.match(sheet, /element\.style\.setProperty\(name, value, 'important'\)/);
++  assert.match(sheet, /return \(\) => before\.forEach\(\(entry\) => element\.style\.setProperty\(\.\.\.entry\)\);/, 'and given back');
++});
++
++test('on a phone the sheet leaves the question the rest of the screen, and never covers a keyboard', () => {
++  const sheet = executableSource(readFileSync(new URL('../../src/components/assessment/AssignmentReferenceSheet.jsx', import.meta.url), 'utf8'));
++  const share = Number(sheet.match(/const PHONE_SHARE = '(\d+)dvh';/)?.[1]);
++  assert.ok(share >= 30 && share <= 50, `the sheet takes ${share}% of an upright phone`);
++  // One number draws the sheet and makes its room, so they cannot part.
++  assert.match(sheet, /side === 'right' \? '50vw' : share/);
++  assert.match(sheet, /bottom: 0, height: share,/);
++  assert.match(sheet, /const share = strip \? STRIP : PHONE_SHARE;/);
++  assert.match(sheet, /bottom: 0, width: phone\.workView \? WIDTH_BESIDE_WORK_VIEW : '50vw',/);
++  assert.match(sheet, /const phoneSide = open && narrow \? \(phone\.sideways \? 'right' : 'bottom'\) : null;/, 'a phone only');
++  // The keypad's own layers, read from the files that set them.
++  const layer = (name) => Number(sheet.match(new RegExp(`const ${name} = (\\d+);`))?.[1]);
++  const read = (name) => readFileSync(new URL(`../../src/components/${name}`, import.meta.url), 'utf8');
++  const keypad = Number(read('student/MathToolMobileLayout.css').match(/\n\.mathmaster-mobile-numeric-keypad \{[^}]*?z-index: (\d+);/)[1]);
++  const workView = read('common/WorkViewShell.css');
++  const workViewLayer = Number(workView.match(/\.mathmaster-work-view-host\[data-open="true"\] \{[^}]*?z-index: (\d+);/)[1]);
++  const workViewKeypad = Number(workView.match(/\.mathmaster-mobile-numeric-keypad \{\s*z-index: (\d+)/)[1]);
++  assert.ok(layer('PHONE_LAYER') < 105 && layer('PHONE_LAYER') < keypad, 'under MathLive\'s keyboard (105) and the number keypad');
++  assert.ok(layer('PHONE_LAYER_IN_WORK_VIEW') > workViewLayer && layer('PHONE_LAYER_IN_WORK_VIEW') < workViewKeypad, 'over Work View, under its keypad');
++  assert.ok(layer('UNDER_THE_KEYPAD') < keypad && layer('UNDER_THE_KEYPAD') > 12000, 'beside the question too, while the keypad is in use');
++  assert.match(sheet, /\.\.\.\(phone\.typing \? \{ zIndex: phone\.workView \? PHONE_LAYER_IN_WORK_VIEW : UNDER_THE_KEYPAD \} : null\)/);
++  assert.match(sheet, /zIndex: phone\.workView \? PHONE_LAYER_IN_WORK_VIEW : PHONE_LAYER,/);
++});
++
++test('an open Work View ends where the sheet begins, and gets its window back', () => {
++  // It fills the window at a layer the question's room cannot move, and the sheet lay on its Close, its Submit
++  // and the answer box, on a Chromebook too (tests/browser/assignmentReferenceSheetRoom.mjs draws it).
++  const read = (name) => readFileSync(new URL(`../../src/components/${name}`, import.meta.url), 'utf8');
++  const sheet = executableSource(read('assessment/AssignmentReferenceSheet.jsx'));
++  const css = read('common/WorkViewShell.css');
++  assert.match(css, /\.mathmaster-work-view-host\[data-open="true"\] \{\s*position: fixed;\s*inset: 0;/, 'the rule this answers');
++  // The rules are drawn inside the open sheet, so they are gone with it and nothing has to be given back.
++  assert.match(sheet, /<style>\{phoneSide === 'bottom' \? roomAbove\(share\) : ROOM_BESIDE\}<\/style>/);
++  assert.match(sheet, /if \(!sheet \|\| !open \|\| [^\n]*\) return null;/, 'and a closed sheet draws nothing');
++  assert.match(sheet, /const VIEW = 'body \.mathmaster-work-view-host\[data-open="true"\]';/, 'the same element, and a stronger rule');
++  // One width draws the sheet, on every screen where it is at the side, and ends Work View.
++  assert.equal((sheet.match(/width: phone\.workView \? WIDTH_BESIDE_WORK_VIEW : /g) || []).length, 2);
++  assert.match(sheet, /\$\{VIEW\} \{ right: \$\{WIDTH_BESIDE_WORK_VIEW\}; \}/);
++  assert.match(sheet, /\$\{VIEW\} \{ bottom: \$\{share\}; height: calc\(var\(--mm-work-view-height, 100dvh\) - \$\{share\}\); \}/);
++  // The keypad lies over the sheet: Work View gives up only what reaches past it.
++  assert.match(sheet, /padding-right: max\(0px, var\(--mm-mobile-keypad-width, 0px\) \+ 8px - \$\{WIDTH_BESIDE_WORK_VIEW\}\);/);
++  assert.match(sheet, /padding-bottom: max\(0px, var\(--mm-mobile-keypad, 0px\) \+ 8px - \$\{share\}\);/);
++  // A short sideways screen puts a tool in two columns; beside the sheet its boxes were 42px wide.
++  assert.match(read('student/MathToolMobileLayout.css'), /mode-landscape \.mathmaster-tool-split,\s*\.mathmaster-question-container\.mode-landscape \.mathmaster-tool-grid \{[^}]*grid-template-columns: minmax\(0, 1\.5fr\) minmax\(0, 1fr\) !important;/, 'the rule this answers');
++  assert.match(sheet, /:is\(\.mathmaster-tool-split, \.mathmaster-tool-grid\) \{ grid-template-columns: minmax\(0, 1fr\) !important; \}/);
++  // Turning the phone moves the sheet from the side to the bottom, and Work View with it.
++  assert.match(sheet, /const heldSideways = \(\) => window\.innerWidth > window\.innerHeight;/);
++  assert.match(sheet, /const next = \{ sideways: heldSideways\(\),/);
++  assert.match(sheet, /window\.addEventListener\('resize', read\);/, 'heard while the sheet is open');
++  // The names Work View reads its own height and the keypad's size by.
++  for (const name of ['--mm-work-view-height, 100dvh', '--mm-mobile-keypad-width, 0px', '--mm-mobile-keypad, 0px']) assert.ok(css.includes(`var(${name})`), name);
++  // Its buttons and an answer box wide enough to read are kept, whatever the window.
++  const rail = Number(css.match(/\[data-layout="mobile"\]\[data-controls="side"\] > \.mathmaster-work-view-body \{\s*grid-template-columns: minmax\(0, 1fr\) minmax\(124px, (\d+)px\);/)[1]);
++  assert.ok(Number(sheet.match(/const WORK_VIEW_KEEPS = (\d+);/)?.[1]) >= rail + 230);
++});
++
++test('a formula too wide for its room is drawn smaller, not cut where it reads as another formula', () => {
++  // Measured on the page, at every shape of the sheet, by tests/browser/assignmentReferenceSheetRoom.mjs, run by hand.
++  const sheet = executableSource(readFileSync(new URL('../../src/components/assessment/AssignmentReferenceSheet.jsx', import.meta.url), 'utf8'));
++  assert.match(sheet, /const FORMULA = 'calc\(18 \* var\(--mm-px\)\)';/);
++  assert.match(sheet, /math-span \{ width: max-content; max-width: none !important; font-size: min\(\$\{FORMULA\}, max\(18px, \$\{FORMULA\} \* var\(--mm-formula-fit, 1\)\)\) !important; \}/, 'never larger than the text asks, never under the ordinary size');
++  assert.match(sheet, /const share = room \/ formula\.getBoundingClientRect\(\)\.width;\s*if \(share < 1\)/);
++  assert.match(sheet, /new ResizeObserver\(/, 'measured again when it is drawn, and when the text or the screen changes');
++  assert.match(sheet, /<style>\{FIT_CSS\}<\/style>/);
++});
++
++test('on a short phone the sheet is a strip one formula tall, with the same content, and every formula has a way to it', () => {
++  // Drawn and pressed on the real assignment screen by tests/browser/referenceSheetStrip.mjs, run by hand.
++  const sheet = executableSource(readFileSync(new URL('../../src/components/assessment/AssignmentReferenceSheet.jsx', import.meta.url), 'utf8'));
++  assert.match(sheet, /const SHORT_PHONE = 750;/);
++  assert.match(sheet, /const isShort = \(\) => window\.innerHeight < SHORT_PHONE \* Math\.max\(1, textSize\(\)\);/, 'larger text makes a phone short sooner, smaller text never');
++  assert.ok(sheet.includes(`getPropertyValue('${TEXT_SCALE_VAR}')`), 'the text size is read by the name textScale.js sets');
++  assert.match(sheet, /const strip = phoneSide === 'bottom' && phone\.short;/, 'an upright phone only');
++  assert.match(sheet, /attributeFilter: \['data-work-view-open', 'style'\]/, 'heard when the text size changes');
++  // Hidden from sight only: display or visibility none would hide the title and the groups from a screen reader.
++  const css = sheet.slice(sheet.indexOf('const UNSEEN'), sheet.indexOf('const useStrip'));
++  assert.match(css, /const UNSEEN = 'position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset\(50%\);/);
++  assert.equal((css.match(/\$\{UNSEEN\}/g) || []).length, 2, 'the title and the group headings');
++  assert.doesNotMatch(css, /display: none|visibility: hidden/);
++  assert.match(css, /justify-items: start; row-gap: 4px;/, 'a fraction does not touch the name above it');
++  assert.match(sheet, /const share = item\.clientWidth \/ name\.scrollWidth;/, 'a name with a word too long is drawn smaller too');
++  // The marks every rule above is written on, and one formula at a time.
++  assert.match(sheet, /data-reference-strip=\{strip \? '' : undefined\}/);
++  assert.match(sheet, /'data-reference-strip-list': '',/);
++  assert.match(sheet, /onClick=\{\(\) => \{ if \(!end\) go\(place\.at \+ step\); \}\}/);
++  // A swipe stays in the strip; with reduced motion nothing glides.
++  assert.match(css, /overflow: hidden auto; overflow-anchor: none; overscroll-behavior: contain; touch-action: pan-y; scroll-snap-type: y mandatory;/);
++  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \[data-reference-strip-list\] \{ scroll-snap-type: none; \} \}/);
++  // The arrows and the keys; the ends keep the focus.
++  assert.match(sheet, /\['Previous formula', '‹', -1, place\.at <= 0\], \['Next formula', '›', 1, place\.at >= place\.stops - 1\]/);
++  assert.match(sheet, /aria-disabled=\{end \|\| undefined\}/);
++  assert.match(sheet, /ArrowDown: at \+ 1, PageDown: at \+ 1, ArrowUp: at - 1, PageUp: at - 1, Home: 0, End: stops\.length - 1/);
++  assert.match(sheet, /kept\.current = at;/);
++  assert.match(sheet, /if \(!on\) return undefined;\s*go\(kept\.current\);\s*show\(\);/, 'opened again, it is where it was left');
++  assert.match(sheet, /role="status"[\s\S]*\{Math\.min\(place\.at \+ 1, place\.formulas\)\} of \{place\.formulas\}/, 'which one of how many');
++});
+diff --git a/tests/platform/testScratchpads.test.mjs b/tests/platform/testScratchpads.test.mjs
+new file mode 100644
+index 000000000..c17ea853c
+--- /dev/null
++++ b/tests/platform/testScratchpads.test.mjs
+@@ -0,0 +1,58 @@
++/*
++ * A SECURE TEST'S SCRATCHPAD KEEPS ITS PAGES FOR THE LIFE OF THE TEST, AND NOWHERE ELSE
++ * (src/platform/assessment/testScratchpads.js). Drawn in a browser, submit, time up, leaving and
++ * another student included, by tests/browser/secureExamScratchpad.mjs, which is run by hand.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { forgetTestScratchpads, keptTestScratchpads, testScratchpad } from '../../src/platform/assessment/testScratchpads.js';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++const read = (name) => executableSource(readFileSync(new URL(`../../src/${name}`, import.meta.url), 'utf8'));
++const INK = 'data:image/webp;base64,AAAA';
++
++test('a question\'s pages come back as they were saved, and only to that question', async () => {
++  forgetTestScratchpads();
++  const one = testScratchpad('exam-a:question-1');
++  assert.equal(await one.load(), null, 'nothing saved, nothing to show');
++  const pages = [INK, '', `${INK}2`];
++  await one.save(pages, { width: 10 });
++  pages[0] = 'changed after saving';
++  assert.deepEqual(await testScratchpad('exam-a:question-1').load(), { pages: [INK, '', `${INK}2`] }, 'after the question is drawn afresh too');
++  (await one.load()).pages.pop();
++  assert.equal((await one.load()).pages.length, 3, 'a reader cannot change what is kept');
++  assert.equal(await testScratchpad('exam-a:question-2').load(), null, 'not another question');
++  assert.equal(await testScratchpad('exam-b:question-1').load(), null, 'not another student\'s Test');
++  // Two questions drawn on: each gets its own back.
++  await testScratchpad('exam-a:question-2').save([`${INK}other`]);
++  assert.deepEqual(await testScratchpad('exam-a:question-2').load(), { pages: [`${INK}other`] });
++  assert.equal((await one.load()).pages[2], `${INK}2`);
++  forgetTestScratchpads();
++  await one.save([INK]);
++  await one.save(['']);
++  assert.equal(keptTestScratchpads(), 0, 'a scratchpad cleared to blank keeps nothing');
++});
++
++test('when the Test is over every question\'s pages are gone', async () => {
++  const pads = [1, 2, 3].map((number) => testScratchpad(`exam-a:question-${number}`));
++  await Promise.all(pads.map((pad) => pad.save([INK])));
++  assert.equal(keptTestScratchpads(), 3);
++  forgetTestScratchpads();
++  assert.equal(keptTestScratchpads(), 0);
++  assert.equal(await pads[0].load(), null);
++});
++
++test('it is memory only: no storage, no server', () => {
++  assert.doesNotMatch(read('platform/assessment/testScratchpads.js'), /import |localStorage|sessionStorage|indexedDB|fetch\(|caches|BroadcastChannel/);
++});
++
++test('a student\'s secure item is given them, and the Test empties them as soon as it is not in progress', () => {
++  const runtime = read('components/question/RichQuestionRuntime.jsx');
++  assert.match(runtime, /policy\.secure && executionScope === 'student' && draftKey \? testScratchpad\(draftKey\) : null/, 'not a teacher\'s preview, which has no Test to empty it');
++  assert.match(region(runtime, '<QuestionEngine', '/>', 'the engine'), /onLoadScratchpad=\{scratchpad\?\.load\}\s*onSaveScratchpad=\{scratchpad\?\.save\}/);
++  const container = read('components/assessment/SecureExamContainer.jsx');
++  assert.match(container, /useEffect\(\(\) => forgetTestScratchpads, \[session\?\.examSessionId, inProgress\]\);/);
++  // A paused Test is still under way: its drawings wait with it.
++  assert.match(container, /const inProgress = session\?\.status === EXAM_RUNTIME_STATES\.IN_PROGRESS \|\| locked\.has\(session\?\.status\);/);
++});
