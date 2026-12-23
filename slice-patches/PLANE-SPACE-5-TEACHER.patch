@@ -1,4 +1,4 @@
-From 027047b66ab4b4f0194bbd8a3e2b232bbcc6a0f5 Mon Sep 17 00:00:00 2001
+From 383695888c725a86e5c994fd5ff4b404ed1edfba Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 20:29:06 +0000
 Subject: [PATCH 1/9] PLANE-SPACE-5-TEACHER: review before assigning, and View
@@ -363,7 +363,7 @@ index 000000000..9105df539
 +
 +export { PLANE_SPACE_TOOL };
 diff --git a/src/tools/planeSpace/PlaneSpace.jsx b/src/tools/planeSpace/PlaneSpace.jsx
-index b1ea86e02..ff17e27b1 100644
+index 2658a6874..d62a9e7b1 100644
 --- a/src/tools/planeSpace/PlaneSpace.jsx
 +++ b/src/tools/planeSpace/PlaneSpace.jsx
 @@ -6,7 +6,7 @@ import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
@@ -825,7 +825,7 @@ index 215e2c259..c9b556eaa 100644
 2.43.0
 
 
-From cbcd06d6712bd7d712e7709c1bf4b4c53b7f9a60 Mon Sep 17 00:00:00 2001
+From 61407530c46b57ab1a583ac3617e9f925e14f94f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 20:29:21 +0000
 Subject: [PATCH 2/9] PLANE-SPACE-5-TEACHER: switch-ledger records and the
@@ -931,10 +931,10 @@ index 000000000..6c381f2d1
 +{"key":"951420c73baae1c2","at":"+1,67 (added)","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the Pre-Flight check; imported only for the switched line in assignmentV5PreflightModel.js, so an off build drops it. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json b/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json
-index 8d7705553..15f13f661 100644
+index edff99d3f..15f13f661 100644
 --- a/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json
 +++ b/docs/plans/switch-ledger/src/tools/planeSpace/PlaneSpace.jsx.json
-@@ -1,27 +1,28 @@
+@@ -1,26 +1,28 @@
  [
 +{"key":"0259aa4c63bff344","at":"+108,6","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -  const undo = useFieldUndoHistory({ questionData, fields: { planes: [planes, setPlanes] }, onRestore: clearF Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
  {"key":"041959d95e3a7ce2","at":"+115,2","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -  const rootRef = useRef(null); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
@@ -946,7 +946,6 @@ index 8d7705553..15f13f661 100644
 +{"key":"1c23d54bab41ad86","at":"+48,211","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's component (Build it), loaded on demand and only through the switched loader. This hunk: -export default function PlaneSpace({ questionData = {} }) { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
  {"key":"22bc843a4a407b1a","at":"+13,2","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -  PLANE_VARIABLES, Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
  {"key":"25473b289aaaedc9","at":"+252","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -            <button type=\"button\" data-plane-space-reset=\"\" disabled={locked || samePlaneNumbers(planes, star Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
--{"key":"2e08108ee2f51ad5","at":"+261","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -                <span data-plane-space-alone={alone}>{said ? '' : `${alone} of 3 equations ${alone === 1 ? 'n Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
 +{"key":"2deb3c3b458a7d15","at":"+260,62","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's component (Build it), loaded on demand and only through the switched loader. This hunk: -    <ToolShell title=\"Plane Space\" subtitle=\"Three planes, and how they meet.\" badge=\"Algebra II · Systems in Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
  {"key":"32c7df745fec9993","at":"+60,3","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: + * Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
  {"key":"33e0f6f66def2bef","at":"+159","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +    play('tick'); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
@@ -967,13 +966,14 @@ index 8d7705553..15f13f661 100644
  {"key":"76f351b8da54de54","at":"+1,5","box":"b","what":"PLANE-SPACE-2-BUILD: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's component (Build it), loaded on demand and only through the switched loader. This hunk: -import React from 'react'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
  {"key":"79855bc3ff2be5fa","at":"+235,12","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -            <strong>How the planes meet</strong> Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
  {"key":"7fb1b41a8b4dce2b","at":"+118","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -  const work = { planes }; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
-@@ -31,23 +32,22 @@
+@@ -30,24 +32,22 @@
  {"key":"8ced3f4146364ce7","at":"+41,15","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: - * Two equal routes to every action. By mouse: press a plane to choose it, Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
  {"key":"8d3b63cf43cc833f","at":"+113,9","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +  const [soundOn, setSoundOn] = useState(false); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
  {"key":"9633076071dee194","at":"+248","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +          {turning ? <MoveLog moves={moves} /> : null} Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
 -{"key":"965c8a5cdce37b04","at":"+4","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: +import FocusSafeButton from '../../components/common/FocusSafeButton.jsx'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
  {"key":"9936ac3b2871259e","at":"+120,15","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -  const goal = buildGoalOf(questionData); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
  {"key":"9f37a9c6a5fbe994","at":"+184","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -  const letter = PLANE_NAMES[selected]; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"a05f9cb36b17d7df","at":"+260,2","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -                <span>{said || 'All three planes meet in one point. Each move keeps that point where it is.'} Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
  {"key":"a162867b8710034a","at":"+1","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -import React, { useEffect, useRef, useState } from 'react'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
  {"key":"a23abc1bb6d5e58b","at":"+257,5","box":"b","what":"PLANE-SPACE-3-TURN: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -              <ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? 'Your planes meet the way the task as Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
 -{"key":"a7d8559995a25763","at":"+275,2","box":"b","what":"PLANE-SPACE-4-FIT: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The tool's component (Build it and Turn the planes), loaded on demand and only through the switched loader. This hunk: -            <button type=\"button\" data-plane-space-reset=\"\" disabled={locked || untouched} onClick={startOver Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
@@ -1035,7 +1035,7 @@ index 3d647dce2..9ad640c19 100644
 2.43.0
 
 
-From e6e790f6802b3065eeea3296f2db0e55d7d6ab17 Mon Sep 17 00:00:00 2001
+From cf3a0eee1bec586d485c9f8ea7ab03a36ef47190 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:15:28 +0000
 Subject: [PATCH 3/9] PLANE-SPACE-5-TEACHER: the tool's item takes its hints
@@ -1101,7 +1101,7 @@ index 7fc5adc71..8e69b5f85 100644
 2.43.0
 
 
-From b3ef19ac103ca6947a796140a0c280601f8ce34a Mon Sep 17 00:00:00 2001
+From 0683b64af12d75e0619583c4e6c9a5957c07f89d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:21:39 +0000
 Subject: [PATCH 4/9] PLANE-SPACE-5-TEACHER: Plane Space is refused in an Exit
@@ -1239,7 +1239,7 @@ index 8e69b5f85..802da6873 100644
 2.43.0
 
 
-From 8ba6ece396f66f8ff00df4bf2000663e242620c0 Mon Sep 17 00:00:00 2001
+From bd61d545fc47715d4f222231c598c514c3ffd797 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:36:50 +0000
 Subject: [PATCH 5/9] PLANE-SPACE-5-TEACHER: Pre-Flight gives no Turn the
@@ -1466,7 +1466,7 @@ index 000000000..90f5c1c3f
 2.43.0
 
 
-From f3a8f4f87c863935785b3dc5c4fcf69e21343ec0 Mon Sep 17 00:00:00 2001
+From 3e2694135c4c6f042f57b8acff0503adee7cbb67 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:43:08 +0000
 Subject: [PATCH 6/9] PLANE-SPACE-5-TEACHER: the one-try refusal reads every
@@ -1673,7 +1673,7 @@ index 802da6873..64bc2fa9e 100644
 2.43.0
 
 
-From ed84eaa9ae14585b76c1f9be4e91080ea76b3169 Mon Sep 17 00:00:00 2001
+From 8ecd7e14ac7a019ca8b5cc25f04c54d28a6aa390 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:28:05 +0000
 Subject: [PATCH 7/9] PLANE-SPACE-5-TEACHER: Section Recovery counts as a
@@ -1794,7 +1794,7 @@ index 64bc2fa9e..001b68724 100644
 2.43.0
 
 
-From adea6fc1382918a7e3e34ad402d2ccbc7f9236a0 Mon Sep 17 00:00:00 2001
+From 470fbe28345b9a8934e99717fdfbc55a70531cb0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 00:43:27 +0000
 Subject: [PATCH 8/9] PLANE-SPACE-5-TEACHER: Pre-Flight no longer pulls the
@@ -1944,9 +1944,9 @@ index 90f5c1c3f..dbbfe5037 100644
 2.43.0
 
 
-From 03059cafe5516eed3320d5322b31485b19f7b0af Mon Sep 17 00:00:00 2001
+From b5d7e22e75341fe0d85f348adb465701f3195ff6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 03:15:04 +0000
+Date: Wed, 23 Dec 2026 03:43:25 +0000
 Subject: [PATCH 9/9] PLANE-SPACE-5-TEACHER: ledger records keyed against the
  patch it lands on
 
