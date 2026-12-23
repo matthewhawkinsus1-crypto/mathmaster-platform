@@ -19,7 +19,9 @@
 
 - **First load by content, on the pair:** sign-in 0, each Home +12. Budget exit 0.
 - **Ledger:** exit 0 for each patch, and for the pair against main.
-- **Running:** the full platform suite, `tests/tools` and CI's plain checks.
+- **CI's 17 plain checks:** exit 0. **My own screen check** on the real question screen, in the rig's sealed network: 160 of 160 screens as they should be, 12 of 12 answers marked rightly.
+- **Running:** the full platform suite and `tests/tools`; then the 81 browser jobs CI would run, through the shared rig.
+- **Audit one** confirmed this cut. Its TAKE waits for the browser jobs and the owner's yes.
 
 ### 2026-12-23 04:20 UTC: the choice shuffle is made even: cut again after audit one, HELD
 
@@ -148,10 +150,11 @@ The test that failed before for want of git history passes now that the history 
 
 ## Polish notes
 
-Newest first. This lane found these by running the server's code on the question banks. I did not open the screens.
+Newest first. This lane found these by running the server's code on the question banks. I did not open the screens, except where a row says so.
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| A student's question answered in parts, any choice that begins with a square bracket: for example Algebra II Honors, "For the absolute value parent function f(x)=\|x\|, identify its vertex, domain, and range" | The opening bracket is missing: the choice "[0, ∞)" reads "0, ∞)", beside "(0, ∞)". Seen on the real question screen; the text behind it and the screen reader's words are right. The built-in lessons hold 18 such choices in 8 questions; I looked at one question | yes | student, teacher | drawn by `renderChoiceText`, `src/MultiAnswerGrader.jsx:108`, through `src/MathDisplay.jsx:102`; the typeset part loses the bracket | a built-in lesson, made-up students |
 | Student Experience, a teacher's simulated My Math Path, a question whose boxes have their own options (after this lane's cut lands) | The right option is still usually first, though students see it move. The preview does not match what a student gets | no | teacher, administrator | `src/platform/simulation/teacherPathRuntime.js:139` | none; the question banks only |
 | District DOL 2 retest, questions 1, 7, 11 and 12 | The numbers change from one version to the next, but the answers to the choice boxes never do. Question 12 is always Function, Not a function, Function | yes, if two versions are shown side by side | student, teacher | `functions/seeds/secureAssessments/algebra1_district_dol2.json` | none; the question banks only |
 | Algebra II Honors polynomials and radicals Test, or a teacher's preview of it, the synthetic division item that ends "Is x + 3 a factor of P(x)?" | Yes and No are both marked wrong, so a fully right answer scores 0.667. The answer-checker lane is repairing it | yes | student, teacher | `scripts/content/algebra2HonorsPolyRadicalsTest/kit.mjs:122` | none; the question banks only |
