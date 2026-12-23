@@ -6,12 +6,23 @@ Every patch here **waits for the owner's yes**.
 | --- | --- | --- | --- | --- |
 | `WORKSHEET-1-NUMBER-LINE.patch` | **Delivered 2026-12-23 (UTC). Waits for the owner's yes.** | `870b3d78159b` | `1ac30618f296e25a8c0f7f2520fe41dc3e5a0f00` | `2852ebe6b9d3aa278e772b0aca752aeb66c26d1af344f603cf18517fa15dafae` |
 | `WORKSHEET-2-ANSWER-KEY.patch` | **Delivered 2026-12-23 (UTC). Waits for the owner's yes.** Land it right behind patch 1. | `main` `5f52032a5c5c` with patch 1 (tree `b473c6fd9c059978141b9a03f6efbe52475f8aac`) | `9c378c26e7161774a58e30f38c9cd52bbe83e1ce` | `13b236a05448a5a0c2f88164d3acca6c9ef013c687a5e605ba883fcdd597a937` |
+| `WORKSHEET-2B-WHOLE-ANSWERS.patch` | **Not delivered yet: the full platform suite is running on 1+2+2B+3.** | `main` `44403d0d1fe9` with patches 1 and 2 (tree `04079a05d889317c293a8de0e535558cac7d5bad`) | `1e29373d09a2a1b810fe5d405be24618450aeb5a` | `c347263321c688aea1080e75c47f0cb54247dac1903b96b3450058e92f53f17f` |
 | `WORKSHEET-3-PAGE-FLOW.patch` | **Delivered 2026-12-23 (UTC). Waits for the owner's yes.** | patch 2 (tree `9c378c26e7161774a58e30f38c9cd52bbe83e1ce`) | `3cdc347f5bad266198b8c31b5be15aee5acfa215` | `a9c934d1bdd8a6b1337f0caace7275580e4c65f8c5331454e8e164e0e11df5e2` |
-| `WORKSHEET-4-PARTS-AND-CHOICES.patch` | **Not delivered yet: the full platform suite is running on it.** | patch 3 (tree `3cdc347f5bad266198b8c31b5be15aee5acfa215`) | `f53f81f58beecbbacc0832fc9d2a17be18415fa4` | `78db1e11bc64a79c0ecb1444dcf553a02596fd4e305530de6979907c28dd7cb0` |
+| `WORKSHEET-4-PARTS-AND-CHOICES.patch` | **Not delivered yet: its full platform suite was stopped when 2B came in below it, and runs next.** | patch 3 (tree `3cdc347f5bad266198b8c31b5be15aee5acfa215`) | `f53f81f58beecbbacc0832fc9d2a17be18415fa4` | `78db1e11bc64a79c0ecb1444dcf553a02596fd4e305530de6979907c28dd7cb0` |
 
 Patch 1 applies unchanged to `main` at `5f52032a5c5c`: the tree there is `b473c6fd9c059978141b9a03f6efbe52475f8aac`. Its full suite ran on the older base above.
 
 On `main` at `44403d0d1fe9`, the newest when this was written, all three apply unchanged, one after the other: `5fed6a00442c735ba079c6420429d23ab8519dcb`, then `04079a05d889317c293a8de0e535558cac7d5bad`, then `4b079599dc563dbc670e237ca2c25d137388bce8`. No suite was run there.
+
+**The stack, in order: 1, 2, 2B, 3, 4,** on `main` at `44403d0d1fe9`. Each file applies unchanged; patches 3 and 4 were cut before 2B existed, so only the trees after them have new names:
+
+| After | Tree on `main` `44403d0d1fe9` |
+| --- | --- |
+| 1 | `5fed6a00442c735ba079c6420429d23ab8519dcb` |
+| 2 | `04079a05d889317c293a8de0e535558cac7d5bad` |
+| 2B | `1e29373d09a2a1b810fe5d405be24618450aeb5a` |
+| 3 | `d6c8c5283c5703bc36a414463e5b9a537026d8cb` |
+| 4 | `d75978ce21e0fdc7b68c2f0f41cf35b6d422a79f` |
 
 **Worksheet 1.** A number line question no longer prints the inequality the student is to work out (five built-in questions).
 
@@ -82,6 +93,14 @@ On `main` at `44403d0d1fe9`, the newest when this was written, all three apply u
 - **Checked by marking:** questions in parts (965), card sorts (20), step-by-step algebra (119). **Not marked again by this test:** the other kinds, where the key prints what the platform's own review states.
 - **If patches 1 and 2 go into one pull request,** the switch ledger needs `--write-pending --prune` once, because patch 2 rewrites a line patch 1 adds. One after the other, both pass as they are.
 - **Not fixed here, and on `main` today:** two lessons cannot produce an Answer Key and four cannot produce a Teacher Copy, because one question is taller than a page. All 57 student sheets print.
+
+**Worksheet 2B.** Nine questions print their whole answer on the key, not part of it. It is audit two's change to patch 2, taken as written; only the switch ledger's records are added.
+
+- **The nine:** seven models print the table they ask for (`m3l3-cw-1`, `m3l3-cw-12`, `m3l3h-cw-1`, `m3l3h-cw-10`, `dol3-review-q02`, `q_classwork-2_2_6`, `q_classwork-2_2_7`); two graph questions print every attribute they ask for (`dol2r-pr-1`, `dol2r-cw-1`).
+- **Checked apart from the audit's test:** every key line for two viewers, before and after. 13 questions change (counting `dol3-review-q02` and `dol5-review-q14` once in each of the two lessons that hold them): the ones above, and three reworded with the same answers. For every question that reads a function or models a situation, each thing it asks for is on the key, except its graph, which this did not look at.
+- **The audit's five planted faults** stayed green under patch 2 and each turn the new test red.
+- Known and left as audited: two tables show a decimal as a fraction, `(10, 125/2)` where a teacher would write $62.50. It is right, and reads oddly.
+- Server functions touched: none. First load by content, for 1+2+2B+3 against the same `main`: 0 bytes.
 
 **Worksheet 3.** A question taller than a page goes on over the next, and no question stops the export.
 
