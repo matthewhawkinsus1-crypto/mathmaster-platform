@@ -23,7 +23,7 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 **The cost, judged on the screens.** [Main left, C right: a graph at 1366 by 768, and a short question at 1366 by 633](ll-audit-student-polish-pictures/verdict-on-a-laptop.png).
 
-- **What main shows after a miss:** the foot of the student's work, then in red "That was your last try (3 in all). The worked solution is below." The word "Incorrect" or "Almost" is off the top. So a student is not misled, and can see where the solution is. They do not see "Almost", which is the only place that says they earned half or more.
+- **What main shows after a miss:** the foot of the student's work, then in red "That was your last try (3 in all). The worked solution is below." The word "Incorrect" or "Almost" is off the top. So a student is not misled, and can see where the solution is. They do not see "Almost", so nothing on that screen says they earned half or more.
 - **What C shows:** "Incorrect — review below" or "Almost — review below", then the top of their work. The red line and the solution are below the screen: at 1366 by 768 after a graph they start about 320px below it, after a table about 420px.
 - **On a short Chromebook screen, 1366 by 633, after a short question** main already shows the answer and the red line together, and C pushes the red line off. There C loses more than it gains.
 - **My view: this is a real choice, not a cure like B.** On a phone main drops the student past the solution's steps, and B puts that right. On a laptop main stops in a sensible place. I would land B and leave the laptop as it is, unless the owner wants both to work the same way.
