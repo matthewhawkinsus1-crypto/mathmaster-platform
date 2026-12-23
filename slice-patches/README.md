@@ -345,17 +345,17 @@ The ledger's record is written for one step at a time. Each sheet patch exits 0 
 
 # On the newest main
 
-Main moved twice: to `c9734b4b6bbe`, then to `5e709c6d28ac`. No file these patches touch changed. **All apply unchanged, with the same sha256.**
+Main moved three times: to `c9734b4b6bbe`, `5e709c6d28ac` and `480698680928`. No file these patches touch changed. The last move is server functions, rules and tests; these patches are `src/` and tests only. **All apply unchanged, with the same sha256.**
 
-| Patch | tree after on `5e709c6d28ac` |
-| --- | --- |
-| `TEST-TOOLS-ROOM-REMEASURED` | `f159f3cc3ee7` |
-| `TEST-ONE-TOOL-FOR-LARGE-TEXT`, on the one above | `40e1b52b3c64` |
-| `TEST-SCRATCHPAD-KEEPS-DRAWING` | `edc740c7e89c` |
-| `ASSIGNMENT-SHEET-BESIDE-QUESTION` | `4322717e09a2` |
-| `ASSIGNMENT-SHEET-ON-A-PHONE`, on the one above | `c4dd679d6aa4` |
-| `ASSIGNMENT-SHEET-BESIDE-WORK-VIEW`, on the two above | `64307424b1cc` |
-| `ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE`, on the three above | `e861c29fb0b7` |
+| Patch | tree after on `5e709c6d28ac` | tree after on `480698680928` |
+| --- | --- | --- |
+| `TEST-TOOLS-ROOM-REMEASURED` | `f159f3cc3ee7` | `a65097ba4d9d` |
+| `TEST-ONE-TOOL-FOR-LARGE-TEXT`, on the one above | `40e1b52b3c64` | `7a6cd57bb575` |
+| `TEST-SCRATCHPAD-KEEPS-DRAWING` | `edc740c7e89c` | `8cbdaa8d91c8` |
+| `ASSIGNMENT-SHEET-BESIDE-QUESTION` | `4322717e09a2` | `396dfc91f8ac` |
+| `ASSIGNMENT-SHEET-ON-A-PHONE`, on the one above | `c4dd679d6aa4` | `5e2074bee692` |
+| `ASSIGNMENT-SHEET-BESIDE-WORK-VIEW`, on the two above | `64307424b1cc` | `2e14bdf886a3` |
+| `ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE`, on the three above | `e861c29fb0b7` | `5ec92ce15199` |
 
 **The first six together on `c9734b4b6bbe`** (tree `24a5f67fb8f3`, its ledger redone for the test):
 
@@ -363,11 +363,11 @@ Main moved twice: to `c9734b4b6bbe`, then to `5e709c6d28ac`. No file these patch
 - `tests/tools`: 2,029 run, 2,029 pass, exit 0.
 - CI's plain checks (`audits-and-builds`): all 21 steps exit 0.
 
-**On `5e709c6d28ac`** the same checks are running; results come here.
+**On `5e709c6d28ac` and `480698680928`** the checks are running; results come here. The ledger for all seven as one, with its record redone, exits 0 on both.
 
 # CI's browser checks
 
-Each job replayed as its workflow file writes it, with the first six patches together. Main alone on `2e9ff54b9927`: CI's own run 51261092933, a success. CI's runs of the two newer mains had not finished when this was written, so neither is cited.
+Each job replayed as its workflow file writes it, with the first six patches together. Main alone on `2e9ff54b9927`: CI's own run 51261092933, a success. Main alone on `c9734b4b6bbe`: CI's own run 51305968648, a success (101 jobs passed, 3 nightly ones skipped). `5e709c6d28ac` never got a CI result.
 
 | Job | on `2e9ff54b9927` | on `c9734b4b6bbe` |
 | --- | --- | --- |
