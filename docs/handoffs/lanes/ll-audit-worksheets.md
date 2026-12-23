@@ -19,9 +19,11 @@ The lane withdrew its first cuts of 5 to 10. These replace them, rebuilt on `mai
 | WORKSHEET-9-KEY-WORDS.R2 | **TAKE WITH CHANGES** | `85c7fb5a70aa293c6b3731bef1b66c5d356aa2a0458542caa8018482d543c927` | `7965cfa9f954` |
 | WORKSHEET-10-ANY-LESSON.R2 | **TAKE WITH CHANGES** | `c2d5d7071ae45ce05d55bf045d29cd4610020038b2637fa8a2e7af585598b331` | `99a5c718eab9` |
 | WORKSHEET-11-THE-PAGE.R2 | PENDING | `6e8b1b44…1449` | `eacacc39280b` |
-| WORKSHEET-4B-SCREEN-ORDER.ON-11 | PENDING | `4672dbc0291921e6d710b6cb6b466c86bca4c222839d2d0d660012fa00734ee6` | `ba1dbead96b0` |
+| WORKSHEET-12-GRAPH-ORDER | PENDING | `224c75ab20108291f69cc4b68d964e9ddf1968102c7bb8205b77b0b626fee104` | `dd68e93ab967` |
+| WORKSHEET-4B-SCREEN-ORDER.ON-12 (ON-11 is withdrawn) | PENDING | `2ccce38e13e36d8dc859a67c0fbdb8ee1ec67a800e54d748382b99b12d69390b` | `9903a452a19f` |
+| WORKSHEET-4C-ONE-VALUE.ON-4B-12 | PENDING | `46a1c3d24a263c0e14f852782f7a8f7fde2cc2fb5270fb3ca43c50f875b7cf33` | `890c476e3984` |
 
-**First load: 0 bytes by content for every patch** on sign-in, student Home and teacher Home, no file changed. The check passes and the ledger exits 0 at each. The site on disk grows by 331 KB from 4 to 11.
+**First load: 0 bytes by content for every patch, 12, 4B and 4C included,** on sign-in, student Home and teacher Home, no file changed. The check passes and the ledger exits 0 at each. The site on disk grows by 331 KB from 4 to 11.
 
 - **4 is not mended.** Its hash is the same, and "[0, ∞)" still prints as "0, ∞)" on the newest tree. TAKE WITH CHANGES stands. The change can be a small patch on top.
 - **5 needs the integrator's word.** It adds one line to `vite.config.js` and a new `scripts/lib/printedOnItsOwn.mjs`. That file is on the integrator's list.
@@ -37,7 +39,8 @@ The lane withdrew its first cuts of 5 to 10. These replace them, rebuilt on `mai
 - **10: nothing is lost at a page break.** Each question's words and pictures were compared on real pages and on one endless page: 29 built-in exports (896 questions, 44 parted) and a made-up lesson of 13 oversized questions as student sheet and teacher copy. Nothing lost; only a parted table's headings repeat. The comparison was seen to fail when a piece was taken away. One choice, answer or solution line taller than a page ends in "This question could not be printed whole", after the part that fits.
 - **Faults planted: 11, all red,** among them the one that had stayed green in patch 4.
 - **Student sheets:** 1,162 pages in 57 exports, none stopped, none over the foot. The lane's count is now the same.
-- **Still running:** the full suite on the tree after 11, then on 4B.
+- **12, 4B.ON-12 and 4C.ON-4B-12:** first load 0 bytes by content, check and ledger exit 0 for each; four faults planted, all red. 12 orders and names the graphs to choose from by the screen's own rule, and 4B's rule for them is the screen's word for word.
+- **Still running:** the full suite on the tree after 11, then on 4C.ON-4B-12, which holds everything.
 
 ## Verdicts, round one
 
