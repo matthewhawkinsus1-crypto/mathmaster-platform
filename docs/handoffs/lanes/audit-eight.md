@@ -38,7 +38,7 @@ Found while auditing GEOMETRY-B2. It is on main today (`5f52032a5`; the three fi
 
 ### Pull request #944: the same code as I audited
 
-Head `09423d74e`, on main `c9734b4b6`. Its setup guard and setup review are the files `8fefaad047b9` and `1ac10b730c8a`. They replace `6ba77ae64d7b` and `7c7e1d5aa777`. **Only text in the switch ledger changed, to record the owner's yes (Q280), which I have from the lane's and the integrator's word.** Taken from the pull request's own commits, the code and tests of both are the ones I audited, line for line. **TAKE for these two, once the lane's full run on this base is clean. Functions and Hosting go together.**
+Head `09423d74e`, on main `c9734b4b6`. Its setup guard and setup review are the files `8fefaad047b9` and `1ac10b730c8a`. They replace `6ba77ae64d7b` and `7c7e1d5aa777`. **Only text in the switch ledger changed, to record the owner's yes (Q280), which I have from the lane's and the integrator's word.** Taken from the pull request's own commits, the code and tests of both are the ones I audited, line for line. **TAKE for these two. Functions and Hosting go together.** The lane's full runs on this main are clean: the guard 22,228 tests, 22,226 pass; the review on it 22,234 tests, 22,232 pass; each 0 fail, 2 skipped. Those runs do not hold the other three patches; the pull request's own CI does.
 
 - On the head: ledger 0, lint 0, 112 of 112 tests it touches, and the browser checks of the guard, the proctor's Submit, the TEAMS unlink and the names pass.
 - The other three patches in it are audit nine's. I ran their checks on the join, and did not audit them.
@@ -59,7 +59,7 @@ Head `09423d74e`, on main `c9734b4b6`. Its setup guard and setup review are the 
 
 ### The fix for that guard
 
-**Recut on main `c9734b4b6` as one commit, `6ba77ae64d7b`, tree `e024e3a77cf9`: the same code and tests, line for line; only ledger records differ. TAKE, once its full suite is clean, with the owner's yes.** What follows is the cut I audited.
+**Recut on main `c9734b4b6` as one commit, `6ba77ae64d7b`, tree `e024e3a77cf9`: the same code and tests, line for line; only ledger records differ. TAKE. Its full suite is clean (see #944).** What follows is the cut I audited.
 
 **Third cut, `4e9baa68da98`, on main `44403d0d1`, tree `2633f8b6fa40`: TAKE, with the owner's yes on its sentences.** The lane's full suite is clean: 22,170 tests, 22,168 pass, 0 fail, 2 skipped. **It needs Functions and Hosting deployed together.** From `claude/lane-grades-6-8-tools`, no switch.
 
@@ -85,7 +85,7 @@ Head `09423d74e`, on main `c9734b4b6`. Its setup guard and setup review are the 
 
 ### The fix for the Honors save fault (`setup-review-own-changes`, no switch)
 
-**Recut on the one above, `7c7e1d5aa777`, tree `a94290de4357`: the same code and tests, line for line. TAKE, once its full suite is clean.**
+**Recut on the one above, `7c7e1d5aa777`, tree `a94290de4357`: the same code and tests, line for line. TAKE. Its full suite is clean (see #944).**
 
 **Before that, `fad93c1039f2`, tree `efacaa81c0b5`, on the third cut above: TAKE.** The lane's full suite: 22,176 tests, 22,174 pass, 0 fail, 2 skipped. Only 11 lines of tests are new since `94fe576fadaf` (tree `24360edc14b0`). They are the two tests I asked of the guard, and both of my faults are red now.
 
