@@ -100,7 +100,11 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 
 ## The font: which of my results were measured in the wrong one
 
-This container draws the site's ordinary text in Inter. CI draws it in DejaVu Sans, which is wider, so words that clip or wrap there can fit here. Every browser result and picture of mine before 14:20 UTC on 23 December was drawn in Inter. My sealed browser now always uses the repository's own `tests/browser/support/ciFonts.conf`, and I checked in the page itself that the font is DejaVu Sans.
+Every browser result and picture of mine before 14:20 UTC on 23 December was drawn in Inter. CI draws most student and teacher screens (`"Segoe UI", sans-serif`) in Liberation Sans, which is narrower than Inter, and text that asks for `system-ui` in DejaVu Sans, which is wider. So a layout result in Inter says little about CI, whether it passed or failed. (I first wrote that CI's font is simply wider. That was wrong.)
+
+My sealed browser now always uses the repository's own `tests/browser/support/ciFonts.conf`. I asked the browser which font it draws for each list in the shared rig's table, and every one CI's font is known for is the same.
+
+**No verdict of mine held, changed or blocked a patch because of a layout red seen in Inter.** The polish notes about layout were seen in Inter and have not been looked at again.
 
 **Run again in CI's font. All pass, and every figure I had given for the menu and the STAAR card is the same:**
 
