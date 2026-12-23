@@ -13,6 +13,8 @@ All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Eve
 - **First load by content after 4C:** +1 byte on student Home and on teacher Home with 2C-MIN, 5 fewer with 2C, 0 on sign-in; it was +12 with 2A.
 - The shuffle pair itself is another audit's.
 
+**The full platform suite is green** on 1 to 16, the shuffle pair with its old 2A, 4B and 4C, on `474dd9eef5ed` with P's import joined by hand: 22,378 tests, 22,376 pass, 0 fail, 2 skipped, four shards exit 0. `tests/tools` 2,031 of 2,031 and CI's plain checks exit 0 on the same tree, but the ledger of the whole stack, which has no join after 4C. Not in it: 18, 13, 4D, 2C-MIN or 2C, the changes still asked of 9 and 4B, and what `main` gained in `0d0883f236ff`.
+
 **1 to 16 on `0d0883f236ff` with their join:** `tests/tools` 2,031 of 2,031 and every one of CI's plain checks exit 0.
 
 ## Patch 18, earlier the same day
