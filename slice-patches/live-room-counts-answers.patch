@@ -1,9 +1,9 @@
 diff --git a/docs/plans/switch-ledger/notes/live-room-counts-answers.md b/docs/plans/switch-ledger/notes/live-room-counts-answers.md
 new file mode 100644
-index 000000000..a217f09b0
+index 000000000..33994ad56
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/live-room-counts-answers.md
-@@ -0,0 +1,29 @@
+@@ -0,0 +1,33 @@
 +# The live room counts what was answered (a new teacher's second hour, P51)
 +
 +**All hunks box a. HELD: visible numbers and a few words change.** No switch. It goes on top of `live-room-not-in-a-lesson`. **No grade is read or changed.**
@@ -13,6 +13,10 @@ index 000000000..a217f09b0
 +**After.** An answer with tries left is an answer. The tile, the pace of the room ("Behind pace") and the average count it. In the sample that was Ben: "3 of 4 answered", "0% correct", in Attention; the average reads 67%.
 +
 +**Nothing right yet needs a look**, from three answers on, even when the whole room is wrong. One or two wrong answers are still too few.
++
++**Watch Practice lists more students than before**, by the same rule: those with three answers or more and nothing right. Its reason for them is "nothing right yet". Before this cut it said "accuracy well below class" even when the whole room was wrong and the class average was 0% (found by the audit). A reason is saved in the record if the teacher acts on it. A student with some of it right and well below the rest still reads "accuracy well below class".
++
++**`studentSupportSignals.js` is changed by #926 too**: the integrator's to clear, with `LiveClassMonitor.jsx`.
 +
 +**Partial credit is not seen here.** A two-part answer that is half right counts as not right, as before, so this average can be lower than the Gradebook's.
 +
@@ -28,11 +32,11 @@ index 000000000..a217f09b0
 +
 +With the test as it was before this patch, the patched app fails that one test and no other in the file.
 +
-+**New words:** the suggestion for low accuracy says "Accuracy well below the class, or nothing right yet, on this assignment." "0% correct" is the existing form.
++**New words:** the suggestion for low accuracy says "Accuracy well below the class, or nothing right yet, on this assignment." Watch Practice says "nothing right yet". "0% correct" is the existing form.
 +
-+**First load, by content**, over `live-room-not-in-a-lesson`: sign-in 0, the student's Home 0, the teacher's Home 54 more. It is the counting itself, which Home needs to draw the tiles.
++**First load, by content**, on `c9734b4b6bbe`, over the three live room patches under it: sign-in 0, the student's Home 0, the teacher's Home 79 more. It is the counting itself, which Home needs to draw the tiles.
 +
-+**Tests.** `livePresence.test.mjs`, `studentSupportSignals.test.mjs`. Six mutations red.
++**Tests.** `livePresence.test.mjs`, `studentSupportSignals.test.mjs`. Nine mutations red.
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/assignmentProgress.js.json b/docs/plans/switch-ledger/src/platform/teacher/assignmentProgress.js.json
 index e285842ff..80d677676 100644
 --- a/docs/plans/switch-ledger/src/platform/teacher/assignmentProgress.js.json
@@ -55,12 +59,13 @@ index 0c2f6b2c5..dbe2497a0 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/studentSupportSignals.js.json b/docs/plans/switch-ledger/src/platform/teacher/studentSupportSignals.js.json
 new file mode 100644
-index 000000000..3a4a70025
+index 000000000..56846d352
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/teacher/studentSupportSignals.js.json
-@@ -0,0 +1,3 @@
+@@ -0,0 +1,4 @@
 +[
-+{"key":"4af4fac167f24662","at":"+57,2","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: the live room counts a wrong answer with tries left as answered, on the tile, in the pace and in \"class average\", and a student with three answers and nothing right needs a look (\"0% correct\"). The integrity look keeps its old count of finished answers. No grade changes. Tests: livePresence.test.mjs, studentSupportSignals.test.mjs"}
++{"key":"4af4fac167f24662","at":"+57,2","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: the live room counts a wrong answer with tries left as answered, on the tile, in the pace and in \"class average\", and a student with three answers and nothing right needs a look (\"0% correct\"). The integrity look keeps its old count of finished answers. No grade changes. Tests: livePresence.test.mjs, studentSupportSignals.test.mjs"},
++{"key":"ed91e4132b9deb19","at":"+211","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: the live room counts a wrong answer with tries left as answered, on the tile, in the pace and in \"class average\", and a student with three answers and nothing right needs a look (\"0% correct\"; \"nothing right yet\" in Watch Practice, which lists more students). The integrity look keeps its old count of finished answers. No grade changes. Tests: livePresence.test.mjs, studentSupportSignals.test.mjs"}
 +]
 diff --git a/src/platform/teacher/assignmentProgress.js b/src/platform/teacher/assignmentProgress.js
 index 3a8d3d8fd..dab6d7b72 100644
@@ -109,7 +114,7 @@ index 5f3126e59..11fd19ad8 100644
    }
  
 diff --git a/src/platform/teacher/studentSupportSignals.js b/src/platform/teacher/studentSupportSignals.js
-index 4b8f7c27f..fa4bff9fb 100644
+index 4b8f7c27f..ef82b9991 100644
 --- a/src/platform/teacher/studentSupportSignals.js
 +++ b/src/platform/teacher/studentSupportSignals.js
 @@ -54,8 +54,8 @@ const profileMismatch = (profile = null) => {
@@ -123,6 +128,15 @@ index 4b8f7c27f..fa4bff9fb 100644
    const rapidCorrect = num(live.rapidCorrectCount);
    const rapidDeepCorrect = num(live.rapidDeepCorrectCount);
    const timedIndependentCorrect = num(live.timedIndependentCorrectCount);
+@@ -208,7 +208,7 @@ export const buildWatchPracticeList = ({
+ 
+       if (pinned.has(row.id)) reasons.push('teacher watch-list');
+       if (hasFlag(row, LIVE_FLAGS.STUCK)) { score += 5; reasons.push('repeated attempts'); }
+-      if (hasFlag(row, LIVE_FLAGS.STRUGGLING)) { score += 4; reasons.push('accuracy well below class'); }
++      if (hasFlag(row, LIVE_FLAGS.STRUGGLING)) { score += 4; reasons.push(row.counts?.correct === 0 ? 'nothing right yet' : 'accuracy well below class'); }
+       if (hasFlag(row, LIVE_FLAGS.BEHIND_PACE)) { score += 2; reasons.push('well behind class pace'); }
+       if (hasFlag(row, LIVE_FLAGS.IDLE)) { score += 2; reasons.push('extended inactivity'); }
+       if (integrity) { score += 4; reasons.push('unusual response pattern'); }
 diff --git a/tests/platform/livePresence.test.mjs b/tests/platform/livePresence.test.mjs
 index 30bd24874..8bfd3e3d5 100644
 --- a/tests/platform/livePresence.test.mjs
@@ -172,18 +186,18 @@ index 30bd24874..8bfd3e3d5 100644
    const roster = [
      student('a', live({ questionStates: 'cccccc....' })),
 diff --git a/tests/platform/studentSupportSignals.test.mjs b/tests/platform/studentSupportSignals.test.mjs
-index fedc46021..228ad7942 100644
+index fedc46021..872f6146f 100644
 --- a/tests/platform/studentSupportSignals.test.mjs
 +++ b/tests/platform/studentSupportSignals.test.mjs
 @@ -2,6 +2,7 @@ import test from 'node:test';
  import assert from 'node:assert/strict';
  
  import { LIVE_FLAGS, LIVE_SEVERITY } from '../../src/livePresence.js';
-+import { classifyLiveStudent } from '../../src/platform/teacher/assignmentProgress.js';
++import { classifyLiveStudent, summarizeLiveClass } from '../../src/platform/teacher/assignmentProgress.js';
  import {
    SUPPORT_EVENT_KIND,
    SUPPORT_EVENT_STAGE,
-@@ -503,3 +504,18 @@ test('dismissed signals stay quiet for the same session but do not suppress a la
+@@ -503,3 +504,37 @@ test('dismissed signals stay quiet for the same session but do not suppress a la
      afterMs: Date.parse('2026-09-01T14:30:00.000Z'),
    }), false);
  });
@@ -201,4 +215,23 @@ index fedc46021..228ad7942 100644
 +  assert.equal(signalFor('cccca.'), null, 'four finished');
 +  assert.ok(signalFor('ccccc.'), 'five finished');
 +  assert.ok(signalFor('cccccaa'), 'and an unfinished answer does not hide five finished ones');
++});
++
++test('Watch Practice says "nothing right yet" of a student with nothing right, never "below class" of a room that is all wrong', () => {
++  const watch = (statesById) => {
++    const students = Object.entries(statesById).map(([id, questionStates]) => ({
++      id,
++      name: `Student ${id}`,
++      liveStatus: { assignmentId: 'a1', assignmentTitle: 'Lesson', questionStates, startedAt: NOW - 60000, updatedAt: NOW, lastInteractionAt: NOW },
++    }));
++    const { rows, classStats } = summarizeLiveClass(students, { nowValue: NOW, assignmentId: 'a1' });
++    return { average: classStats.meanAccuracy, reasons: Object.fromEntries(buildWatchPracticeList({ rows, nowValue: NOW }).map((entry) => [entry.studentId, entry.reasons])) };
++  };
++  const nothing = ['nothing right yet'];
++  // The whole room wrong: the average is 0%, so nobody is below it.
++  assert.deepEqual(watch({ a: 'aaa.', b: 'aax.', c: 'xxx.' }), { average: 0, reasons: { a: nothing, b: nothing, c: nothing } });
++  // One student wrong in a room that is right.
++  assert.deepEqual(watch({ a: 'ccc.', b: 'ccc.', c: 'aaa.' }), { average: 67, reasons: { c: nothing } });
++  // Some of it right, and well below the rest: as before.
++  assert.deepEqual(watch({ a: 'cccc', b: 'cccc', c: 'cxxx' }), { average: 75, reasons: { c: ['accuracy well below class'] } });
 +});
