@@ -2,7 +2,7 @@
 
 **Cut as held patches A and B** ([table](../../slice-patches/README.md)). Nothing in the product is changed. It needs the integrator's word on `functions/mathPathFunctions.js`, and the owner's yes, because students will see practice they cannot open today.
 
-Traced on `main` `2e9ff54b9` in the emulator, and counted again on `c9734b4b6` with the same result (its new grade 6 question moves nothing),, with the repository's own 3,337 bank questions and made-up students. **What production holds is not known.** The faults below show there only if the exam banks are loaded beside the course bank.
+Traced on `main` `2e9ff54b9` in the emulator, and counted again on `c9734b4b6` with the same result (its new grade 6 question moves nothing), with the repository's own 3,337 bank questions and made-up students. **What production holds is not known.** The faults below show there only if the exam banks are loaded beside the course bank.
 
 ## What a student sees today
 

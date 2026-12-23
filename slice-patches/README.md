@@ -26,6 +26,18 @@ Bases: `main` is `c9734b4b6` for the checker and `e9327740c` for the ASVAB files
 
 **`PATH-OPEN-SKILLS-START-TEST.patch`** (now split into A and B, below): sha256 `1bb7d56cb1fe5ccbb7fd018fb5194fc95492c0d6c083f0284be3e9879ea2fcb8`, base `main` `c9734b4b6`, tree after `e9b8e9d8d5a0`. One test file, no product code. **It is red on `main`, 7 of 9, on purpose,** so it lands only with the cure in [the design](../docs/plans/path-practice-refused.md). CI's own step for My Math Path picks it up. With the trial cure that whole step passes, 21 of 21, in under 5 minutes.
 
+### On `main` `5e709c6d2`
+
+Nothing had to be cut again.
+
+| Patch | Tree on `5e709c6d2` |
+|---|---|
+| ASVAB-1, 2, 3, 5, 6, in that order | `07a0591cea89`, `06643d97e51a`, `188f558a8f74`, `6137d7d60952`, `39edb959b54b` |
+| ASVAB-FIVE-ON-MAIN | `fab2a4c2c23b` |
+| The two SECURE-TEST patches, then WHOLE-BANK-CHECKER | `c97b9d40d977` |
+| PATH-A, then PATH-B, then EXAM-PRACTICE-COMES-LATER | `ec149f0bb965`, `ce4a73ef2e11`, `187a436838e7` |
+| EXAM-PRACTICE-COMES-LATER alone | `7cc8d3c6f2f9` |
+
 ### HELD: My Math Path practice that will not open
 
 All wait for the integrator's word and the owner's yes. Base `main` `c9734b4b6`. In order on `5e709c6d2` they apply too. [The design](../docs/plans/path-practice-refused.md).

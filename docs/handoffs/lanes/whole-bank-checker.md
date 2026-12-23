@@ -12,6 +12,8 @@
 
 ## Where it stands
 
+**The base moved to `main` `5e709c6d2` (23 December, 11:21).** Every patch here applies on it as it is, except ASVAB-FIVE-OVER-CONTENT-FIXES. The new trees are in [the patch table](../../../slice-patches/README.md). The full runs in progress stay on `c9734b4b6` and are labelled so. A shorter run on `5e709c6d2` is queued behind them.
+
 **Gated.** On `main` `e9327740c` with all of it on: 22,213 tests, 22,211 pass, 0 fail, 2 skipped, all four shards in one run. Lint and build exit 0, and the first load does not change by a byte. What was and was not run is in [the patch table](../../../slice-patches/README.md).
 
 **CI's browser checks (23 December, `main` `2e9ff54b9`): nothing turns red.** 13 checks ran on `main` alone and with every patch here, and each exits the same both ways: 12 exit 0, and `graphFeatureRushGame` exits 1 on both, a known local failure that passes on CI. [Each one, and what they cannot show](../../../slice-patches/README.md). If the five ASVAB fixes land in one pull request, use ASVAB-FIVE-ON-MAIN: the five separate files turn the switch ledger red together.
