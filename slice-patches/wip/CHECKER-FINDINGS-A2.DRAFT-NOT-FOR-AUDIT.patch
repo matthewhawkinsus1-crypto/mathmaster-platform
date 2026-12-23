@@ -1,4 +1,4 @@
-From 7763c4e5417a63873f309712147479058f610546 Mon Sep 17 00:00:00 2001
+From 3b2f8f30747d0953a9104b33d7ff4bf6bf5dcf81 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:54:38 +0000
 Subject: [PATCH] Read a thousands comma inside an equation, and a polynomial
@@ -440,7 +440,7 @@ index 000000000..e4fa18004
 +  }
 +});
 
-base-commit: 9867c92874eedd6663dba069b32d5b7a80dd1db9
+base-commit: 16640cfb5121e3b5cf12ccaee153dc2457639755
 -- 
 2.43.0
 

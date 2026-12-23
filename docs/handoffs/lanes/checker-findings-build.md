@@ -23,9 +23,18 @@ Newest first. Raised only, unless the row is in this lane's own files.
 - **2026-12-22, 21:45 UTC, the owner's standing instruction, relayed.** Note anything that lacks commercial polish, in looks or function, under `## Polish notes`, one row each, in the shape above. Do not stop to fix it. Made-up data only. A security weakness goes to the lead by message, never in a row.
 - **2026-12-22, 22:13 UTC, the lanes lead.** Push both draft patches under `slice-patches/wip/`, marked as drafts; they are not offered until the go-ahead by file and the owner's yes are both given. While waiting: the heavy runs on A1, one at a time, and the server functions it reaches; find where group B's 69 bytes come from and whether a form at 0 exists; polish rows.
 
+- **2026-12-23, 01:10 UTC, the integrator (its page, State 01:10 UTC).** "Checker group A: yes to `answerEquivalence.mjs` and `algebraicForm.mjs`. Know that my tool-sample lane works in the same typed-answer comparison [...] Checker A lands first because it is drafted; my lane re-cuts on it."
+- **2026-12-23, 01:11 UTC, the lanes lead.** Cut A1 and A2 as delivered patches on main `5f52032a5c5c`, with sha256, trees, ledger, A2's full suite count, the emulator suites that reach those functions and the first load by content; it goes to audit one. Say whether A1 or A2 meets or contradicts Q247 or Q248. Group B still waits for the owner.
+
 No audit verdict yet.
 
 ## Latest, newest first
+
+- **2026-12-23, about 01:35 UTC: both drafts are recut on main `5f52032a5`, and still drafts.** The code is identical to the cuts whose full suites ran.
+  - **Why they are not delivered.** The integrator's yes names two of the six product files, `answerEquivalence.mjs` and `algebraicForm.mjs`. This lane needs each file named. The other four, both of A1's among them, are asked for. The decisions page has no answer from the owner on rows 9, 11, 13, 29 or 33.
+  - **On the new base:** A1 tree `c92a1693c`, A2 tree `62fcc1f5c`; sha256 in `slice-patches/wip/README.md`. Ledger exit 0 for each against its parent and against main; lint and build exit 0; first load 0 bytes for A1 and -5 for A1 with A2.
+  - **The emulator suites that reach the graders are running;** their counts follow here.
+  - **The owner's answers of tonight:** Q247 (equal formulas on literal questions), Q248 and Q249 (capitals). Neither draft meets or contradicts them. `algebraicForm.mjs`, `simplestRadicalFormEquivalence.mjs` and `simplifiedPolynomialForm.mjs` each lower-case letters themselves, which matters to whoever builds Q249.
 
 - **2026-12-23, 01:25 UTC: A2's full platform suite found one thing to change, and A2 is recut.** New tree `0de016a43`, sha256 `6ff2d683…a7bf`. No product code changed in the recut.
   - **Counts,** on tree `32835dc3c`: shards of 5,471, 5,506, 5,501 and 5,641 tests, 22,119 in all: 22,116 passed, 2 skipped, 1 failed. A container restart cut shard 4 off part-way, so shard 4 was run again from the start.
