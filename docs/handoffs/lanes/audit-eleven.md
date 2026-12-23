@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| ROW-236-233, plain words when the connection drops (screens lane) | `83ec3b8680f48c54eb94aa093bcceea9f7ef626c22db999d9a2329d311192a36` | main `5e709c6d28ac`; also applies on `5083a3cd6aac` (tree `3ad767642976`) | `b9547689526a` (matches) | **TAKE WITH CHANGES**, one (forty-ninth round): a bare one-word error "offline", "network" or "NetworkError" was read as a lost connection on main and is not now. Everything else holds. Touches the secure Test's error words, not its locking, timing, saving or grading. New words for the owner to read. First load, exact gzip bytes as built: student Home **+59**, teacher Home **+61**, sign-in **+2** (hash names normalised: +29, +29, 0). Lane's full suite on this tree: 22,219 tests, 22,217 pass, 0 fail, 2 skipped |
 | STANDARDS-TEXT-AFTER-FIRST-PAINT, third cut (screens lane) | `2a5a1e97e9d6bb27a0f1176bbb8982a45a5a3fa9cd5d6acb6497438fd346f1b1` | main `5083a3cd6aac` | `466d6e333acb` (matches) | **TAKE when the lane's full suite on this tree is clean, with the owner's yes by number.** The second cut's suite had 1 fail; I agree the test was at fault, not the module (forty-fourth round, "The third cut"). First load on this main, exact gzip bytes as built: student Home **-7,281**, teacher Home **-7,176**, sign-in -7. Replaces the two rows for the earlier cuts |
 | LC-DEMO-06, recut with the browser check, row 83 (Live Challenge lane) | `e9ed8dd079bb18d6cb34b5527817ae65155c31709dfc94b5fea1c95e466854ba` | main `0d0883f236ff` | `f55fc671bdae` (matches) | **TAKE when a full suite is clean** (forty-eighth round, "The joined cut"). The product change is byte for byte the one I took; one commit adds the polish lane's browser check (its three files unchanged), a CI step and its row in the CI list test. 25 of 25 in both fonts; planted fault red in the browser check (5 fail) and the fast test. If the integrator takes this, COUNTDOWN-IN-ITS-BOX is not also needed |
 | LC-DEMO-02, recut: a long equation is drawn smaller, not cut off (Live Challenge lane) | `b4c7fc626d5b9e6aa983992aabd35e2c2354751dedb90ef9a1356daaa7b36c29` | main `0d0883f236ff` | `0c974ca610df` (matches) | **TAKE when a full suite is clean** (forty-eighth round). Replaces my TAKE on the first cut `29108cb4897a`, which had a real fault I missed: under the new check 7 of 99 equations ran past the box at 1024 wide and 35 of 50 at 390. The recut: 299 of 299 whole in both fonts; two planted faults red. First load, exact gzip bytes with hash names normalised: student Home +17, teacher Home +17, sign-in 0 (as built: -22, -40, -4) |
@@ -2851,6 +2852,81 @@ run one on this tree either).
 mine: my worktrees link `node_modules` from the main checkout, and this check's dev server refuses files outside
 its own folder (403). In a worktree with its own copy it runs clean. Browser checks that start their own dev server
 need that; the ones I ran before through the teacher harness were not affected, as they loaded.
+
+## Forty-ninth round, 23 December: ROW-236-233, plain words when the connection drops
+
+`83ec3b8680f4` on main `5e709c6d28ac` gives tree `b9547689526a`, as the lane says; it also applies cleanly on
+current main `5083a3cd6aac`. Ledger exit 0, lint exit 0. No switch. Three product files, 24 lines.
+
+**What it does.** With no connection, the Firebase library fails a call with the one word "internal". A Test's
+Start and Submit showed that word; classwork showed "Device reporting unavailable (callable-internal)". Now the
+Test's error reader counts that as a lost connection, never passes a bare code word on as a message, and Start,
+Submit and reopening a question each have a plain sentence. The classwork line says "MathMaster can't be reached
+right now. Check your connection." and shows only for three codes.
+
+**The secure Test.** Only what is said after a failed call changes. I read all six places that use the reader
+(save, move, start, reopen, flag, finish): none changes when a test locks, ends, saves or is graded. A lock, a
+pause, time up and "already submitted" are all decided before the changed line, and from the server's details or
+from sentences, which the code-word rule leaves alone.
+
+### The error reader, main against patched, 14 inputs
+
+| Error | main | patched |
+| --- | --- | --- |
+| "internal" from the library | other, shows "internal" | connection problem, no word |
+| "INTERNAL" (server reached and failed) | other, shows "INTERNAL" | other, no word |
+| `unavailable`, `deadline-exceeded` | connection problem | the same, no word |
+| **a bare "offline", "network" or "NetworkError"** | **connection problem** | **other, no word** |
+| a bare "paused", "UNAUTHENTICATED", "Timeout" | other, shows the word | other, no word |
+| any sentence | unchanged | unchanged |
+
+**The change I ask for.** The reader strips a one-word message first and then looks for "network", "offline" or
+"failed to fetch" in what is left. So those words alone no longer count. The student would then read "The test
+could not be submitted yet. Try again." where main gave the connection words, and a save would say "isn't saved
+yet. Try again." where main said "You're offline". I found nothing in the repository that throws such a bare
+word, so this is narrow; but it is a step back that nothing asked for. **Owed: test the words on the message as
+sent, with a test line for a bare "offline".**
+
+### Checks
+
+| Check | Result |
+| --- | --- |
+| `connectionLostWords.test.mjs` | 2 of 2 |
+| All `secureExam*` platform tests with it | 125 of 125 |
+| `secureExamNavigation.mjs` in Chromium, laptop and phone | 572 pass, 2 fail. **The 2 are on the plain base too** (562 pass, the same 2 fail): a window resize my browser refuses in `backtrackJourney`. The six new offline steps pass; back online, Submit turns the test in |
+| `connectionLostLine.mjs`, laptop and phone | exit 0 |
+| First-load budget | within baseline |
+
+### Faults planted: 4, all red
+
+| Fault | Fast tests | Browser check |
+| --- | --- | --- |
+| "internal" not counted as a lost connection | 1 fail | |
+| a code word passed on as the message | 2 fail | |
+| Submit loses its new sentence | green | red, laptop and phone |
+| the code word back in the classwork line | | red |
+
+### Three things for the owner or the lane, not changes I require
+
+- The classwork line used to show for any reporting failure, with its code. It now shows only when the server was
+  not reached. Any other failure of device reporting shows the student nothing.
+- A server that fails without a proper answer reads as no connection, so the student is told to check the
+  connection (the lane says this too).
+- With Submit's sentence removed, only the browser check notices; the fast tests do not.
+
+**Verdict: TAKE WITH CHANGES**, the one above.
+
+**Not checked:** a full suite by me (the lane's count is above); keyboard-only at 1366x768 by my own hand (the
+lane's check drives a laptop and a phone); 200% text; a real server or a real dropped Wi-Fi; a screen reader; the
+join with ROW-232 and TEST-SCRATCHPAD-KEEPS-DRAWING, which the lane says meet it in one ledger record each.
+
+### Plane Space patches 4 and 5, the lane's counts
+
+Recorded as the lane reports them, on #954 at `84647eb8e5`, files unchanged. Patch 4 (tree `82aa855720ce`): lint 0;
+tools 2,091 of 2,091; off build identical to #954's; first load within baseline; `test:platform` 22,403 tests,
+22,401 pass, 0 fail, 2 skipped. Patch 5 (tree `dd4060a919b6`): the same gates; tools 2,099 of 2,099;
+`test:platform` 22,423 tests, 22,421 pass, 0 fail, 2 skipped. The lane says its browser checks were last run on
+the earlier base, not on #954. I have not rebuilt these trees on that head.
 
 ## Forty-eighth round, 23 December: LC-DEMO-02 recut, and row 83's two fixes
 
