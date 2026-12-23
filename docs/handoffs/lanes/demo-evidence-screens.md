@@ -28,7 +28,7 @@ Each is on its own on `e9327740ce0d` and **waits for the audit and the owner's y
 | Planted faults | 3, 4 and 3, all red |
 | Ledger, lint, build, first-load check | Exit 0 for each patch |
 | On screen, behind the block | Before and after, as pictured; the first two also at 390 wide |
-| Full platform suite | One run on the seven standing patches together, tree `05e3d886ce61d802c7d094d9d9f4a9a551c18a00`: **still running** |
+| Full platform suite | One run on the seven standing patches together, tree `05e3d886ce61d802c7d094d9d9f4a9a551c18a00`: **22,197 run, 22,195 pass, 0 fail, 2 skipped**, exit 0 for each shard. The two skipped need an emulator. Both sent to audit two |
 
 ### Seven claims, not cut
 
@@ -124,7 +124,7 @@ From the design:
 | On screen, behind the block | The made-up school has no exam-style question. In the test browser only, I marked six questions the class had really answered as SAT-style. [Before](demo-evidence-screens/22-ccmr-before.jpg): "30 students have met no exam-style question". [After](demo-evidence-screens/23-ccmr-after.jpg): 25 students with 6 each and their share right, and 5 who had not answered any |
 | Ledger, lint, build, first-load check | Exit 0 each |
 | First load, by content, names held still | 0 bytes more: 135,293, 698,445 and 809,011. My first two cuts added 4 to 29, so they were changed |
-| Full platform suite | **This cut: still running**, one run on the seven standing patches together, tree `05e3d886ce61d802c7d094d9d9f4a9a551c18a00`. The cut before: one run on the five patches together, on `e9327740ce0d`, tree `4e86e68b285bff7b118add03ad205b68313926f9`: **22,187 run, 22,185 pass, 0 fail, 2 skipped**, exit 0 for each shard. The two skipped need an emulator. Sent to audit two. The run on the cut before, tree `5377d925134f3d5df7910411e6f203da0f9c5dcb`: 22,187 run, 22,184 pass, **1 fail**, 2 skipped. `texasLogicGuard.test.mjs` failed because the patch decided by the word CCMR a second time in the dashboard. The working-out moved into the CCMR view itself; the test's pinned count was not touched |
+| Full platform suite | **This cut:** one run on the seven standing patches together, tree `05e3d886ce61d802c7d094d9d9f4a9a551c18a00`: **22,197 run, 22,195 pass, 0 fail, 2 skipped**, exit 0 for each shard. The two skipped need an emulator. The cut before: one run on the five patches together, on `e9327740ce0d`, tree `4e86e68b285bff7b118add03ad205b68313926f9`: **22,187 run, 22,185 pass, 0 fail, 2 skipped**, exit 0 for each shard. The two skipped need an emulator. Sent to audit two. The run on the cut before, tree `5377d925134f3d5df7910411e6f203da0f9c5dcb`: 22,187 run, 22,184 pass, **1 fail**, 2 skipped. `texasLogicGuard.test.mjs` failed because the patch decided by the word CCMR a second time in the dashboard. The working-out moved into the CCMR view itself; the test's pinned count was not touched |
 
 It adds the same ledger file as `TEKS-COUNTS-SUBMITTED-WORK`, `docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json`. Whichever lands second: join the two lists, sorted by key. The product files merge.
 
