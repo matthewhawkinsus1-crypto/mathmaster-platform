@@ -1,0 +1,421 @@
+From 05880e9fb3adbb68e83f88e56cef36c8e6ca2d0a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 13:23:50 +0000
+Subject: [PATCH 1/4] A skill's title is read when it is asked for, so one
+ built before the sentences arrive is not blank for good
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../notes/new-courses-live-titles.md          |  3 ++
+ functions/shared/pathSkillGraph.mjs           | 17 +++++++++-
+ .../newCourseStandardsOnDemand.test.mjs       | 34 +++++++++++++++++++
+ 3 files changed, 53 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/new-courses-live-titles.md
+
+diff --git a/docs/plans/switch-ledger/notes/new-courses-live-titles.md b/docs/plans/switch-ledger/notes/new-courses-live-titles.md
+new file mode 100644
+index 000000000..fd4eaeb7a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/new-courses-live-titles.md
+@@ -0,0 +1,3 @@
++# NEW-COURSES-LIVE-TITLES: the box
++
++One change in `functions/shared/pathSkillGraph.mjs`, box **(b)**: behind `NEW_COURSES`, off as shipped. Off, the skill graph is built and kept exactly as before.
+diff --git a/functions/shared/pathSkillGraph.mjs b/functions/shared/pathSkillGraph.mjs
+index 5d8fc326b..3c86753f9 100644
+--- a/functions/shared/pathSkillGraph.mjs
++++ b/functions/shared/pathSkillGraph.mjs
+@@ -30,6 +30,7 @@ import {
+ } from './pathCoursePrerequisites.mjs';
+ import { STRENGTH, canLock, minimumMasteryFor, normalizeStrength } from './pathPrerequisiteStrength.mjs';
+ import { studentLabelForTeks } from './pathSkillLabels.mjs';
++import { NEW_COURSES } from './newCoursesSwitch.mjs';
+ 
+ export const TEKS_SKILL_PREFIX = 'teks:';
+ 
+@@ -112,11 +113,25 @@ export const buildSkillGraphForCourse = (courseId) => {
+     });
+ };
+ 
++/*
++ * In the browser the sentences of the Geometry and Precalculus standards come after
++ * their codes (src/platform/standards/newCourseStandards.js), and the graph below is
++ * kept for the life of the page. So a title that is not here yet is read each time it
++ * is asked for, never copied while it is empty.
++ */
++const withTitlesToCome = (skills) => {
++  skills.filter((skill) => !skill.title).forEach((skill) => {
++    const [code] = skill.standards.teks;
++    Object.defineProperty(skill, 'title', { enumerable: true, get: () => getTexasStandard(code)?.description || '' });
++  });
++  return skills;
++};
++
+ const GRAPH_CACHE = new Map();
+ 
+ export const getSkillGraph = (courseId) => {
+   if (!courseId) return [];
+-  if (!GRAPH_CACHE.has(courseId)) GRAPH_CACHE.set(courseId, buildSkillGraphForCourse(courseId));
++  if (!GRAPH_CACHE.has(courseId)) GRAPH_CACHE.set(courseId, (globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? withTitlesToCome(buildSkillGraphForCourse(courseId)) : buildSkillGraphForCourse(courseId));
+   return GRAPH_CACHE.get(courseId);
+ };
+ 
+diff --git a/tests/platform/newCourseStandardsOnDemand.test.mjs b/tests/platform/newCourseStandardsOnDemand.test.mjs
+index 75ffda341..480bb6641 100644
+--- a/tests/platform/newCourseStandardsOnDemand.test.mjs
++++ b/tests/platform/newCourseStandardsOnDemand.test.mjs
+@@ -7,6 +7,8 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import path from 'node:path';
++import { readFileSync } from 'node:fs';
++import { spawnSync } from 'node:child_process';
+ import config from '../../vite.config.js';
+ import * as full from '../../functions/shared/texasHighSchoolStandards.mjs';
+ import { chainTo, firstLoadGraph, repo, teacherFirstLoadGraph } from './helpers/firstLoadGraph.mjs';
+@@ -51,3 +53,35 @@ test('the sentences are on no student\'s first load, and a teacher\'s screens wa
+   assert.equal(student.has(WORDING), false, student.has(WORDING) ? chainTo(student, WORDING) : '');
+   assert.ok(teacherFirstLoadGraph().has(WORDING));
+ });
++
++// In a process of its own, with texasStandards.mjs given the codes as the browser build gives them.
++test('a skill graph built before the sentences arrive has its titles once they do', () => {
++  const hooks = `import { registerHooks } from 'node:module';
++    registerHooks({ resolve: (name, context, next) => (name === './texasHighSchoolStandards.mjs' && context.parentURL.endsWith('/functions/shared/texasStandards.mjs')
++      ? next(${JSON.stringify(new URL('../../src/platform/standards/newCourseStandards.js', import.meta.url).href)}, context) : next(name, context)) });`;
++  const script = `globalThis.__NEW_COURSES__ = true;
++    ${hooks}
++    const { getSkillGraph } = await import('./functions/shared/pathSkillGraph.mjs');
++    const light = await import('./src/platform/standards/newCourseStandards.js');
++    const titles = () => ['geometry', 'precalculus'].map((course) => getSkillGraph(course).map((skill) => ({ ...skill }).title));
++    const arrived = new Promise((resolve) => light.onNewCourseWording(resolve));
++    const before = titles();
++    await arrived;
++    console.log(JSON.stringify({ before, after: titles(), algebra: getSkillGraph('algebra1')[0].title }));`;
++  const { NODE_TEST_CONTEXT: _parent, ...env } = process.env;
++  const run = spawnSync(process.execPath, ['--input-type=module', '-e', script], { cwd: repo, encoding: 'utf8', env });
++  assert.equal(run.status, 0, run.stderr);
++  const { before, after, algebra } = JSON.parse(run.stdout);
++  const wanted = COURSES.map((course) => full[course].filter((row) => row.classification !== 'process').map((row) => row.description));
++  assert.ok(before.flat().every((title) => title === ''), 'the graph is built before the sentences are here, or this proves nothing');
++  assert.deepEqual(after, wanted);
++  assert.ok(algebra.length > 0);
++});
++
++// Read from the source: no harness opens the whole App without a server. A key on it replaced 174 of the
++// 177 elements on My Math Path and lost the keyboard's place (audit eight).
++test('App is drawn again when the sentences arrive, and never mounted anew', () => {
++  const source = readFileSync(path.join(repo, 'src/App.jsx'), 'utf8');
++  const wrapper = /function AppWithNewCourses\(props\) \{([\s\S]*?)\n\}/.exec(source);
++  assert.deepEqual(wrapper[1].trim().split('\n').map((line) => line.trim()), ['useSyncExternalStore(onNewCourseWording, newCourseWordingVersion);', 'return <App {...props} />;']);
++});
+
+base-commit: 5e97bb539adf5d45db1eda81634cda1f73aa4b34
+-- 
+2.43.0
+
+
+From 570962ed078009f250434299a7dc89165dab1e82 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 13:23:57 +0000
+Subject: [PATCH 2/4] Switch ledger: titles read when asked for
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../switch-ledger/functions/shared/pathSkillGraph.mjs.json   | 5 +++++
+ 1 file changed, 5 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/pathSkillGraph.mjs.json
+
+diff --git a/docs/plans/switch-ledger/functions/shared/pathSkillGraph.mjs.json b/docs/plans/switch-ledger/functions/shared/pathSkillGraph.mjs.json
+new file mode 100644
+index 000000000..ffc68903b
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/pathSkillGraph.mjs.json
+@@ -0,0 +1,5 @@
++[
++{"key":"20e2f7ceb5ba0138","at":"+33","box":"b","what":"titles read when asked for (new-courses-live-titles)"},
++{"key":"7010448a9e4c91e0","at":"+134","box":"b","what":"titles read when asked for (new-courses-live-titles)"},
++{"key":"8caf830332bc825f","at":"+116,14","box":"b","what":"titles read when asked for (new-courses-live-titles)"}
++]
+-- 
+2.43.0
+
+
+From 964abf9daf9aa8d9d71cc76e89c54211cb6e16ce Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 13:38:02 +0000
+Subject: [PATCH 3/4] The whole app keeps a student's place when the standards'
+ sentences arrive: a browser check, in CI
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .github/workflows/new-courses-browser.yml     | 11 ++++
+ docs/ci.md                                    |  2 +-
+ scripts/lib/ciAreas.mjs                       |  1 +
+ tests/browser/newCourseStandardsApp.mjs       | 60 +++++++++++++++++++
+ tests/browser/newCoursesApp.vite.config.mjs   | 20 +++++++
+ .../newCourseStandardsOnDemand.test.mjs       | 12 +---
+ tests/platform/newCoursesBrowserCi.test.mjs   | 14 ++++-
+ 7 files changed, 107 insertions(+), 13 deletions(-)
+ create mode 100644 tests/browser/newCourseStandardsApp.mjs
+ create mode 100644 tests/browser/newCoursesApp.vite.config.mjs
+
+diff --git a/.github/workflows/new-courses-browser.yml b/.github/workflows/new-courses-browser.yml
+index 0df2a2fcc..a71cb4c89 100644
+--- a/.github/workflows/new-courses-browser.yml
++++ b/.github/workflows/new-courses-browser.yml
+@@ -16,6 +16,8 @@ name: New Courses Browser Checks
+ #   diagramLooks        every geometry diagram in every theme and on paper
+ #   newCourseStandards  a standard's sentence is fetched only for a question of
+ #                       that course, and arrives without losing the student's work
++#   newCourseStandardsApp  the same in the whole app: nothing on the page is
++#                       replaced, and the keyboard stays where it was
+ #   the budget          a build with the courses on still fits the first load's
+ #                       limit (scripts/first-load-baseline.json, the same one)
+ #
+@@ -80,6 +82,15 @@ jobs:
+       - name: The standards' sentences arrive when needed
+         if: ${{ !cancelled() }}
+         run: node tests/browser/newCourseStandards.mjs
++      - name: Start the whole app, with the courses on
++        if: ${{ !cancelled() }}
++        run: |
++          npx vite --config tests/browser/newCoursesApp.vite.config.mjs --host 127.0.0.1 --port 5298 --strictPort >/tmp/new-courses-app-vite.log 2>&1 &
++          for i in {1..60}; do curl -fsS http://127.0.0.1:5298/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
++          cat /tmp/new-courses-app-vite.log; exit 1
++      - name: The sentences arrive, and a student keeps their place
++        if: ${{ !cancelled() }}
++        run: node tests/browser/newCourseStandardsApp.mjs
+       - name: The first load, with the courses on
+         if: ${{ !cancelled() }}
+         run: |
+diff --git a/docs/ci.md b/docs/ci.md
+index 7febea3ea..d12f22206 100644
+--- a/docs/ci.md
++++ b/docs/ci.md
+@@ -258,7 +258,7 @@ added on 2026-12-19 (below).
+ 
+ `new-courses-browser.yml` opens the Geometry and Precalculus tools in a real
+ browser with their switches on: they ship off, so no other browser job sees
+-them. Two jobs, about 7 minutes each, 14 runner minutes. It runs on a ready
++them. Two jobs, about 7 and 8 minutes, 15 runner minutes. It runs on a ready
+ pull request that changes those tools, what their pages are drawn with, or the
+ screens an exact answer is typed on (`MultiAnswerGrader.jsx`,
+ `PathSessionPlayer.jsx`, `PathResponseFields.jsx` and `secureAnswerEntry.js`);
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index cb48feaf2..88463fd65 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -216,6 +216,7 @@ export const CI_AREAS = {
+     'src/MathInput.jsx',
+     'src/MultiAnswerGrader.jsx',
+     'tests/browser/newCoursesOn.vite.config.mjs',
++    'tests/browser/newCoursesApp.vite.config.mjs',
+     'tests/browser/planeFigures*',
+     'tests/browser/proofBuilder*',
+     'tests/browser/unitCircle*',
+diff --git a/tests/browser/newCourseStandardsApp.mjs b/tests/browser/newCourseStandardsApp.mjs
+new file mode 100644
+index 000000000..f984abcb2
+--- /dev/null
++++ b/tests/browser/newCourseStandardsApp.mjs
+@@ -0,0 +1,60 @@
++/*
++ * THE GEOMETRY AND PRECALCULUS SENTENCES ARRIVE, AND A STUDENT KEEPS THEIR PLACE
++ * (AppWithNewCourses in src/App.jsx), in the whole app in real Chromium:
++ *
++ *   npx vite --config tests/browser/newCoursesApp.vite.config.mjs --host 127.0.0.1 --port 5298 --strictPort &
++ *   node tests/browser/newCourseStandardsApp.mjs
++ *
++ * A student is on My Math Path when the sentences arrive. App is drawn again, never
++ * mounted anew: everything on the page is still the same element, and the keyboard is
++ * where it was. Audit eight's check: a key on App replaced 174 of 177 elements.
++ */
++import assert from 'node:assert/strict';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const origin = process.env.APP_ORIGIN || 'http://127.0.0.1:5298';
++const launchOptions = {};
++if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launchOptions);
++
++const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
++const errors = [];
++page.on('pageerror', (error) => errors.push(String(error?.message || error)));
++await page.goto(`${origin}/tests/browser/teacherWorkflow/index.html?reset=1&as=student`);
++await page.getByRole('link', { name: 'My Math Path' }).first().click({ timeout: 90000 });
++await page.locator('main button').first().waitFor({ timeout: 60000 });
++
++// The page has finished drawing itself: the same elements twice, a second apart.
++const count = () => page.evaluate(() => document.querySelectorAll('#root *').length);
++for (let before = -1, now = await count(), tries = 0; before !== now; tries += 1) {
++  assert.ok(tries < 30, 'My Math Path keeps changing');
++  before = now;
++  await page.waitForTimeout(1000);
++  now = await count();
++}
++
++const seen = await page.evaluate(async () => {
++  const standards = await import('/src/platform/standards/newCourseStandards.js');
++  const kept = [...document.querySelectorAll('#root *')];
++  const button = [...document.querySelectorAll('main button')].find((entry) => !entry.disabled);
++  button.focus();
++  const before = { version: standards.newCourseWordingVersion(), focused: document.activeElement === button };
++  await import('/src/platform/standards/newCourseWordingNow.js');
++  await new Promise((resolve) => { setTimeout(resolve, 1000); });
++  return {
++    before,
++    version: standards.newCourseWordingVersion(),
++    elements: kept.length,
++    replaced: kept.filter((element) => !element.isConnected).length,
++    focused: document.activeElement === button,
++  };
++});
++assert.deepEqual(seen.before, { version: 0, focused: true }, 'the sentences are not here yet, and the keyboard is on a button');
++assert.equal(seen.version, 1, 'the sentences arrived');
++assert.ok(seen.elements > 50, `My Math Path is open: ${seen.elements} elements`);
++assert.equal(seen.replaced, 0, `${seen.replaced} of ${seen.elements} elements were replaced`);
++assert.equal(seen.focused, true, 'the keyboard stayed where it was');
++assert.deepEqual(errors, []);
++await browser.close();
++console.log(`newCourseStandardsApp: the sentences arrived, and all ${seen.elements} elements and the keyboard's place stayed`);
+diff --git a/tests/browser/newCoursesApp.vite.config.mjs b/tests/browser/newCoursesApp.vite.config.mjs
+new file mode 100644
+index 000000000..54018940c
+--- /dev/null
++++ b/tests/browser/newCoursesApp.vite.config.mjs
+@@ -0,0 +1,20 @@
++/*
++ * The whole app, signed in, with in-memory fakes for Firebase
++ * (tests/browser/teacherWorkflow/vite.config.mjs), and the new courses' switch ON.
++ * Test only: the shipped constant is not touched. For tests/browser/newCourseStandardsApp.mjs.
++ *
++ *   npx vite --config tests/browser/newCoursesApp.vite.config.mjs --host 127.0.0.1 --port 5298 --strictPort
++ */
++import appConfig from '../../vite.config.js';
++import base from './teacherWorkflow/vite.config.mjs';
++
++// The standards without their sentences, as the app's own build has them.
++const onDemand = (await appConfig()).plugins.flat().find((plugin) => plugin?.name === 'new-course-standards-on-demand');
++
++export default {
++  ...base,
++  // Its own dependency cache, so it never invalidates the plain harness's when both run.
++  cacheDir: `${base.cacheDir}-new-courses`,
++  plugins: [onDemand, ...base.plugins],
++  define: { ...base.define, 'globalThis.__NEW_COURSES__': 'true' },
++};
+diff --git a/tests/platform/newCourseStandardsOnDemand.test.mjs b/tests/platform/newCourseStandardsOnDemand.test.mjs
+index 480bb6641..96893b352 100644
+--- a/tests/platform/newCourseStandardsOnDemand.test.mjs
++++ b/tests/platform/newCourseStandardsOnDemand.test.mjs
+@@ -2,12 +2,12 @@
+  * A STUDENT'S HOME DOES NOT DOWNLOAD THE GEOMETRY AND PRECALCULUS SENTENCES
+  * (src/platform/standards/newCourseStandards.js): it knows every code, and the
+  * sentences come when one is read. The teacher kit brings them; the server reads
+- * the full file, as before. In a real browser: tests/browser/newCourseStandards.mjs.
++ * the full file, as before. In a real browser: tests/browser/newCourseStandards.mjs and,
++ * in the whole app, newCourseStandardsApp.mjs.
+  */
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import path from 'node:path';
+-import { readFileSync } from 'node:fs';
+ import { spawnSync } from 'node:child_process';
+ import config from '../../vite.config.js';
+ import * as full from '../../functions/shared/texasHighSchoolStandards.mjs';
+@@ -77,11 +77,3 @@ test('a skill graph built before the sentences arrive has its titles once they d
+   assert.deepEqual(after, wanted);
+   assert.ok(algebra.length > 0);
+ });
+-
+-// Read from the source: no harness opens the whole App without a server. A key on it replaced 174 of the
+-// 177 elements on My Math Path and lost the keyboard's place (audit eight).
+-test('App is drawn again when the sentences arrive, and never mounted anew', () => {
+-  const source = readFileSync(path.join(repo, 'src/App.jsx'), 'utf8');
+-  const wrapper = /function AppWithNewCourses\(props\) \{([\s\S]*?)\n\}/.exec(source);
+-  assert.deepEqual(wrapper[1].trim().split('\n').map((line) => line.trim()), ['useSyncExternalStore(onNewCourseWording, newCourseWordingVersion);', 'return <App {...props} />;']);
+-});
+diff --git a/tests/platform/newCoursesBrowserCi.test.mjs b/tests/platform/newCoursesBrowserCi.test.mjs
+index 96b69166d..5205f43f4 100644
+--- a/tests/platform/newCoursesBrowserCi.test.mjs
++++ b/tests/platform/newCoursesBrowserCi.test.mjs
+@@ -12,18 +12,27 @@ import { readWorkflow, runsOnPullRequest } from './helpers/ciWorkflows.mjs';
+ 
+ const WORKFLOW = 'new-courses-browser.yml';
+ const CONFIG = 'newCoursesOn.vite.config.mjs';
+-const drivers = readdirSync('tests/browser')
+-  .filter((name) => name.endsWith('.mjs') && name !== CONFIG && readFileSync(`tests/browser/${name}`, 'utf8').includes(CONFIG))
++// The whole app with the courses on, for the one driver that opens all of it.
++const APP_CONFIG = 'newCoursesApp.vite.config.mjs';
++const servedBy = (config) => readdirSync('tests/browser')
++  .filter((name) => name.endsWith('.mjs') && !name.endsWith('.config.mjs') && readFileSync(`tests/browser/${name}`, 'utf8').includes(config))
+   .map((name) => `tests/browser/${name}`);
++const appDrivers = servedBy(APP_CONFIG);
++const drivers = [...servedBy(CONFIG), ...appDrivers];
+ 
+ test('every driver that needs the switches on is run once, on a server that turns them on', () => {
+   assert.ok(drivers.length >= 5, drivers.join());
++  assert.equal(appDrivers.length, 1, appDrivers.join());
+   const jobs = readWorkflow(WORKFLOW).split(/^ {2}(?=[\w-]+:\n {4}runs-on)/m).slice(1);
+   const ran = jobs.flatMap((job) => [...job.matchAll(/^ +run: node (\S+)$/gm)].map(([, file]) => file));
+   assert.deepEqual([...ran].sort(), [...drivers].sort());
+   jobs.forEach((job) => {
+     const server = job.indexOf(`npx vite --config tests/browser/${CONFIG} `);
+     assert.ok(server > 0 && server < job.indexOf('run: node '), 'the server starts first');
++    appDrivers.filter((file) => job.includes(`run: node ${file}\n`)).forEach((file) => {
++      const app = job.indexOf(`npx vite --config tests/browser/${APP_CONFIG} `);
++      assert.ok(app > 0 && app < job.indexOf(`run: node ${file}\n`), 'the whole app starts before its driver');
++    });
+   });
+ });
+ 
+@@ -41,6 +50,7 @@ test('a change to one of the tools runs it; a change elsewhere in the app waits
+     'src/platform/figures/figureSvg.js',
+     'src/platform/resources/newCourseWorksheet.js',
+     'src/platform/standards/newCourseStandards.js',
++    `tests/browser/${APP_CONFIG}`,
+     'src/MultiAnswerGrader.jsx',
+     'src/components/student/PathSessionPlayer.jsx',
+     'src/components/student/PathResponseFields.jsx',
+-- 
+2.43.0
+
+
+From eba5131be4ee01213a51ebd4e4a6833e23d1f5ce Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 16:31:52 +0000
+Subject: [PATCH 4/4] The whole-app check runs on the school's clock, as every
+ check on that harness does
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ tests/browser/newCourseStandardsApp.mjs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/tests/browser/newCourseStandardsApp.mjs b/tests/browser/newCourseStandardsApp.mjs
+index f984abcb2..184adbd2e 100644
+--- a/tests/browser/newCourseStandardsApp.mjs
++++ b/tests/browser/newCourseStandardsApp.mjs
+@@ -10,6 +10,7 @@
+  * where it was. Audit eight's check: a key on App replaced 174 of 177 elements.
+  */
+ import assert from 'node:assert/strict';
++import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
+ 
+ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+ const origin = process.env.APP_ORIGIN || 'http://127.0.0.1:5298';
+@@ -18,7 +19,8 @@ if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMI
+ else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
+ const browser = await chromium.launch(launchOptions);
+ 
+-const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
++const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 } });
++const page = await context.newPage();
+ const errors = [];
+ page.on('pageerror', (error) => errors.push(String(error?.message || error)));
+ await page.goto(`${origin}/tests/browser/teacherWorkflow/index.html?reset=1&as=student`);
+-- 
+2.43.0
+
