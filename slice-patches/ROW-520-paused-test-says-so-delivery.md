@@ -1,6 +1,8 @@
 # ROW-520: a paused test does not offer Resume
 
-Polish walk row 520. Waits for the owner's yes. No server change, no Firestore read added.
+Polish walk row 520. No server change, no Firestore read added.
+
+**The integrator, 16:58 UTC: the owner said yes (Q322). Open as #960.** `ROWS-517-194-518-519-520-Q322-notes.patch` lands last there and puts that in the ledger.
 
 **For the owner:** a student whose teacher paused their test now reads that it is paused, that the timer is stopped, and when they can go on. Before, they were offered Resume and told that the clock had kept running, which was not true.
 

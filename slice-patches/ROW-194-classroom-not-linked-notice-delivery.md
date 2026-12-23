@@ -1,6 +1,8 @@
 # ROW-194: a lesson in a class with no Google Classroom link
 
-Polish walk row 194. Waits for the owner's yes. No server change, no Firestore read added.
+Polish walk row 194. No server change, no Firestore read added.
+
+**The integrator, 16:58 UTC: the owner said yes (Q322). Open as #960.** `ROWS-517-194-518-519-520-Q322-notes.patch` lands last there and puts that in the ledger.
 
 **For the owner:** when a lesson is assigned to a class that is not linked to Google Classroom, the message now says that it was assigned. Before, it read as a failure.
 

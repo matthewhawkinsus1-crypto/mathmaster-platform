@@ -1,6 +1,8 @@
 # ROW-518: Honors review in a teacher's words
 
-Polish walk row 518. Waits for the owner's yes. No server change, no Firestore read added.
+Polish walk row 518. No server change, no Firestore read added.
+
+**The integrator, 16:58 UTC: the owner said yes (Q322). Open as #960.** `ROWS-517-194-518-519-520-Q322-notes.patch` lands last there and puts that in the ledger.
 
 **For the owner:** when MathMaster has no ready-made Honors question for a lesson, the review says so plainly and says what the teacher can do. It no longer shows program names, or a button that cannot be pressed.
 

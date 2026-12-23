@@ -1,6 +1,8 @@
 # ROW-519: a Test on hold says so to its teacher
 
-Polish walk row 519. Waits for the owner's yes. No server change, no Firestore read added.
+Polish walk row 519. No server change, no Firestore read added.
+
+**The integrator, 16:58 UTC: the owner said yes (Q322). Open as #960.** `ROWS-517-194-518-519-520-Q322-notes.patch` lands last there and puts that in the ledger.
 
 **For the owner:** when a Test is on hold, its teacher now sees that at the top of the Test on My Course Tests. A student on that Test is told "Your teacher will tell you what to do next."
 

@@ -13,6 +13,7 @@ Each row is that change alone on main. "As written" is the uncompressed size. A 
 | Row 459, without its join | +27 | 0 | +224 |
 | Row 405 | +11 | +22 | +13 |
 | Rows 480, 494, 517, 194, 518, 519, 520 | +5 to +31 each | 0 | -2 to +50 each |
+| The five in #960 together (517, 194, 518, 519, 520), measured | +24 | 0 | +28 |
 | **All of this lane together, measured** | **+251** | **+541** | **+754** |
 | **Open pull requests** | | | |
 | #873 district claims (holds #869 to #872) | +835 | +1,902 | +906 |

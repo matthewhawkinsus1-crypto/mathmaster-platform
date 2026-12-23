@@ -1,6 +1,8 @@
 # ROW-517: assigning a Library lesson needs a class
 
-Polish walk row 517. Waits for the owner's yes. No server change, no Firestore read added.
+Polish walk row 517. No server change, no Firestore read added.
+
+**The integrator, 16:58 UTC: the owner said yes (Q322). Open as #960.** `ROWS-517-194-518-519-520-Q322-notes.patch` lands last there and puts that in the ledger.
 
 **For the owner:** a teacher who presses Save Dates without ticking a class is now told to choose one. Before, the boxes closed as if the lesson had been assigned.
 
