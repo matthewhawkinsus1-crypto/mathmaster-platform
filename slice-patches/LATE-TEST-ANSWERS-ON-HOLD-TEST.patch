@@ -1,0 +1,78 @@
+LATE-TEST-ANSWERS-ON-HOLD-TEST: a test only, on top of the four late-answer slices. Base: main 6cfea1a5890e with slices 1 to 4 (a485fa8d2451). Resulting tree: eb73d9013b4c.
+
+diff --git a/tests/integration/lateTestAnswerOnHold.test.mjs b/tests/integration/lateTestAnswerOnHold.test.mjs
+new file mode 100644
+index 000000000..04bd3cb09
+--- /dev/null
++++ b/tests/integration/lateTestAnswerOnHold.test.mjs
+@@ -0,0 +1,70 @@
++/*
++ * A LATE ANSWER TO A TEST THAT WENT ON HOLD, against a real Firestore and the real functions. Run through `npm run test:challenge-finish`.
++ *
++ * The hold (functions/shared/heldSecureQuestions.mjs) stops a Test being started. One started before it goes on, so its time can run
++ * out and an answer can come late. That answer is taken and shown to the teacher as for any other Test, from the page and from the card,
++ * and the grade can still be set by hand; a new Test for the student is what the hold refuses.
++ */
++import test, { after } from 'node:test';
++import assert from 'node:assert/strict';
++import { TEST_ON_HOLD } from '../../functions/shared/heldSecureQuestions.mjs';
++import { standInDistrictFeaturesForTest } from '../../functions/shared/districtFeatureGate.mjs';
++import { certAssessmentPolicy, certAssignment } from '../fixtures/testCycleCertificationFixture.mjs';
++import { TEACHER_EMAIL, db, fns, readRecord, readSession, refusal, studentRequest, teacherRequest } from './testCycleCertificationHarness.mjs';
++import { givenBeforeTheHold, publishedSecureFiles } from './support/testGivenBeforeTheHold.mjs';
++
++const CLASS = 'late-hold-class';
++const STUDENT = 'LATE_HOLD_STUDENT';
++const files = publishedSecureFiles().map((families, index) => ({ families, assignmentId: `late-hold-${index}` }));
++
++after(async () => {
++  for (const { assignmentId } of files) {
++    const sessions = await db.collection('examSessions').where('courseTest.assignmentId', '==', assignmentId).get(); // eslint-disable-line no-await-in-loop
++    // eslint-disable-next-line no-await-in-loop
++    await Promise.allSettled([...sessions.docs.map((session) => db.recursiveDelete(session.ref)), db.collection('testCycleRecords').doc(`${assignmentId}__${STUDENT}`).delete(), db.collection('assignments').doc(assignmentId).delete()]);
++  }
++  await Promise.allSettled([db.collection('classes').doc(CLASS).delete(), db.recursiveDelete(db.collection('grades').doc(STUDENT))]);
++});
++
++files.forEach(({ families, assignmentId }, number) => test(`question file ${number + 1}: begun before the hold, its time runs out, and an answer comes late`, async () => {
++  await db.collection('classes').doc(CLASS).set({ name: 'Late on hold', course: 'algebra1', courseLevel: 'standard', period: 'Period 2', teacherOfRecord: TEACHER_EMAIL, status: 'active' });
++  await db.collection('grades').doc(STUDENT).set({ displayName: STUDENT, classId: CLASS, classPeriod: 'Period 2', assignedTeacherEmail: TEACHER_EMAIL, status: 'active', gradesByAssignment: { [assignmentId]: { 0: { status: 'correct' }, 1: { status: 'correct' } } } }, { merge: true });
++  await db.collection('assignments').doc(assignmentId).set({
++    ...certAssignment({ classIds: [CLASS], assignmentId, prefix: 'late_hold_' }),
++    assessmentPolicy: { ...certAssessmentPolicy(), retest: { ...certAssessmentPolicy().retest, questionCount: families.length } },
++    testBlueprint: {
++      blueprintId: assignmentId, version: 1, title: 'Late on hold', courseId: families[0].courseId, timeLimitSeconds: 3600,
++      targets: families.map((family, index) => ({ targetId: `t${index}`, alignmentKey: family.alignmentKeys[0], label: `Target ${index + 1}`, dok: family.dok, difficultyBand: family.difficultyBand, representation: family.representation, questionCount: 1, anchor: index === 0, familyIds: [family.id] })),
++    },
++  });
++  const before = (give) => givenBeforeTheHold(db, families.map(({ id }) => id), give);
++  await before(() => fns.assignTestCycleSessions.run(teacherRequest({ assignmentId, classId: CLASS })));
++  const { examSessionId } = (await readRecord(assignmentId, STUDENT)).test;
++  const restore = standInDistrictFeaturesForTest({ lateTestAnswers: true });
++  try {
++    const started = await before(() => fns.startSecureExamSession.run(studentRequest(STUDENT, { examSessionId })));
++    assert.equal(started.lateAnswers, true);
++    const { questionInstance } = await fns.issueSecureExamQuestion.run(studentRequest(STUDENT, { examSessionId, position: 0 }));
++    const session = await readSession(examSessionId);
++    await db.collection('examSessions').doc(examSessionId).set({ timeLimitSeconds: 60, startedAt: Number(session.startedAt) - 5 * 60 * 1000 }, { merge: true });
++    await fns.finalizeSecureExam.run(studentRequest(STUDENT, { examSessionId, reason: 'timeExpired' }));
++    assert.equal((await readSession(examSessionId)).status, 'time_expired');
++
++    // It really is on hold: the teacher cannot give this student the Test again.
++    const again = await refusal(fns.teacherTestCycleAction.run(teacherRequest({ assignmentId, studentId: STUDENT, action: 'resetSecureSession', stage: 'test' })));
++    assert.equal(again?.code, 'failed-precondition');
++    assert.ok(again.message.endsWith(TEST_ON_HOLD), again.message);
++
++    // The card names the sitting, so a copy left on the device is sent; the answer is taken, once.
++    assert.deepEqual((await fns.getStudentTestCycle.run(studentRequest(STUDENT, { assignmentId }))).lateAnswerSessions, [examSessionId]);
++    const responsePayload = { responses: { [questionInstance.responseFields?.[0]?.id || 'answer']: '77' } };
++    assert.deepEqual(await fns.sendLateSecureExamAnswer.run(studentRequest(STUDENT, { examSessionId, questionInstanceId: questionInstance.questionInstanceId, responsePayload })), { success: true, stored: true, counted: false });
++
++    const row = async () => (await fns.listTeacherTestCycleRecords.run(teacherRequest({ assignmentId }))).rows.find(({ studentId }) => studentId === STUDENT);
++    const { lateAnswers } = await row();
++    assert.deepEqual([lateAnswers.length, lateAnswers[0].questionNumber, lateAnswers[0].work.map(({ value }) => value)], [1, 1, ['77']]);
++    // What the row tells the teacher to do still works.
++    assert.equal((await fns.adjustTestCycleGrade.run(teacherRequest({ assignmentId, studentId: STUDENT, source: 'manual', grade: 88, note: 'Late answer accepted' }))).recordedGrade, 88);
++    assert.equal((await row()).lateAnswers.length, 1);
++  } finally { restore(); }
++}));
