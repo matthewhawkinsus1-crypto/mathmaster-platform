@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 2026-12-23, 03:40 UTC: three drafts, not delivered
+
+`EXIT-TICKET-BACK-UNTIMED`, `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` and `PASTED-QUESTION-KEEPS-ITS-SECTION` are in `slice-patches/assignments-library/`, **not yet for audit**: some browser runs and the first-load sizes are still to come. The README will have their hashes when they are delivered.
+
 ## 2026-12-23, 03:24 UTC: the full run on all nine
 
 On main `06dfdc163` with the nine patches (tree `5d2c95cc27d6`), alone, 02:38 to 03:24 UTC: 22,180 run, **22,178 pass, 0 fail, 2 skipped**, exit 0. The two skipped are main's own.

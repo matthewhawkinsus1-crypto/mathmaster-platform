@@ -1,0 +1,271 @@
+From ce9a6ed14481be884752db93e213d24436acc921 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 03:12:03 +0000
+Subject: [PATCH 1/2] A pasted AI replacement keeps the question in its section
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../pasted-question-keeps-its-section.md      |  15 +++
+ src/AssignmentQuestionEditorBase.jsx          |   4 +-
+ .../questionReplacementPlacement.js           |  39 ++++++
+ .../questionReplacementPlacement.test.mjs     | 119 ++++++++++++++++++
+ 4 files changed, 176 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/pasted-question-keeps-its-section.md
+ create mode 100644 src/platform/assignments/questionReplacementPlacement.js
+ create mode 100644 tests/platform/questionReplacementPlacement.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/pasted-question-keeps-its-section.md b/docs/plans/switch-ledger/notes/pasted-question-keeps-its-section.md
+new file mode 100644
+index 000000000..65eb5cd88
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/pasted-question-keeps-its-section.md
+@@ -0,0 +1,15 @@
++# A pasted AI replacement keeps the question in its section (lane: polish fixes, assignments and Library)
++
++Box **a**, a visible change with no switch, and new words. **Waits for the owner's yes.**
++
++**What was wrong:** in the question editor, a teacher pastes an AI's replacement for one question. When the reply left out the question's role, the editor said "Question replacement accepted", and Save put the question in a new Practice section and left the Quiz empty. Students then get three tries, hints and the answer, in place of one try and nothing shown.
++
++**What changes:** the replacement always takes its place from the question it replaces. A reply that names another role, or another section of the lesson, is refused: "This replacement would take the question out of its section, Quiz. Nothing was changed. Ask the AI to keep the question in the same section, then paste its answer again."
++
++**In a lesson already given to a class:** a question students already have was safe, because a live repair may not change its role. A question copied in the same sitting and then repaired was not: it could land in front of the others, and students' saved work, which is kept by position, would then sit beside the wrong question. It stays last now. A safe live repair whose only fault was a left-out role is now taken.
++
++**What does not change:** what the lesson review does with a paste (it kept the section already), which tools a quiz may use, grading, and the Repair Center's import of a reply.
++
++**No screen moves a question to another section on purpose.** To do that a teacher makes a new question there.
++
++Held by `tests/platform/questionReplacementPlacement.test.mjs`.
+diff --git a/src/AssignmentQuestionEditorBase.jsx b/src/AssignmentQuestionEditorBase.jsx
+index 13d3ac2e5..1987b9568 100644
+--- a/src/AssignmentQuestionEditorBase.jsx
++++ b/src/AssignmentQuestionEditorBase.jsx
+@@ -29,6 +29,7 @@ import {
+   withoutSupersessionLink,
+ } from './platform/assignments/questionSupersession.js';
+ import { placeQuestionCopy } from './platform/assignments/questionCopyPlacement.js';
++import { keepQuestionPlacement } from './platform/assignments/questionReplacementPlacement.js';
+ import { buildAssignmentV5PreflightModel } from './platform/preflight/assignmentV5PreflightModel.js';
+ import { preflightClassSizeFor } from './platform/preflight/questionPreflightFindings.js';
+ import useQuestionPreflightFindings from './components/teacher/useQuestionPreflightFindings.js';
+@@ -378,8 +379,9 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+     const existing = questions[repairIndex];
+     // A repair changes content, never the grade value (questionValue.mjs), and
+     // never which question this one replaces: the link is the existing one.
++    // Nor its section: a reply that names another is refused here.
+     const nextQuestion = {
+-      ...keepSupersessionLink(existing, carryQuestionValue(existing, replacement)),
++      ...keepSupersessionLink(existing, carryQuestionValue(existing, keepQuestionPlacement(existing, replacement, questions))),
+       questionId: existing.questionId || replacement.questionId || newQuestionId(),
+       teacherExcluded: existing.teacherExcluded === true,
+     };
+diff --git a/src/platform/assignments/questionReplacementPlacement.js b/src/platform/assignments/questionReplacementPlacement.js
+new file mode 100644
+index 000000000..fd14a04a7
+--- /dev/null
++++ b/src/platform/assignments/questionReplacementPlacement.js
+@@ -0,0 +1,39 @@
++/*
++ * A REPAIRED QUESTION STAYS IN ITS SECTION.
++ *
++ * An AI reply can leave out where the question belongs (its role and section).
++ * Taken as it came, a Quiz question was saved in a new Practice section and
++ * the Quiz was left empty: three tries, hints and the answer shown at once, in
++ * place of one try and nothing shown. A replacement now takes its place from
++ * the question it replaces, as the lesson review's own paste already does
++ * (preflight/preflightQuestionRepair.js replaceQuestionAtFlatIndex).
++ *
++ * A reply that names another section of this lesson, or another role, is
++ * refused: a repair changes what a question asks, never where it counts.
++ */
++const PLACEMENT_FIELDS = ['activityRole', 'sectionId', 'sectionTitle'];
++const clean = (value) => String(value ?? '').trim();
++const roleOf = (question) => clean(question?.activityRole).toLowerCase();
++
++const leavesItsSection = (existing, replacement, questions) => {
++  const role = roleOf(replacement);
++  if (role && roleOf(existing) && role !== roleOf(existing)) return true;
++  const sectionId = clean(replacement?.sectionId);
++  return Boolean(sectionId) && sectionId !== clean(existing?.sectionId)
++    && questions.some((question) => clean(question?.sectionId) === sectionId);
++};
++
++/** The replacement, in the place of the question it replaces. Throws, in a teacher's words, when it names another. */
++export const keepQuestionPlacement = (existing = {}, replacement = {}, questions = []) => {
++  if (leavesItsSection(existing, replacement, questions)) {
++    throw new Error(`This replacement would take the question out of its section, ${clean(existing.sectionTitle) || 'where it is now'}. Nothing was changed. Ask the AI to keep the question in the same section, then paste its answer again.`);
++  }
++  const placed = { ...replacement };
++  for (const field of PLACEMENT_FIELDS) {
++    if (Object.hasOwn(existing, field)) placed[field] = existing[field];
++    else delete placed[field];
++  }
++  return placed;
++};
++
++export default keepQuestionPlacement;
+diff --git a/tests/platform/questionReplacementPlacement.test.mjs b/tests/platform/questionReplacementPlacement.test.mjs
+new file mode 100644
+index 000000000..952113972
+--- /dev/null
++++ b/tests/platform/questionReplacementPlacement.test.mjs
+@@ -0,0 +1,119 @@
++/*
++ * A PASTED REPLACEMENT KEEPS THE QUESTION IN ITS SECTION.
++ *
++ * An AI reply that left out the question's role was accepted, and Save put the
++ * question in a new Practice section and left the Quiz empty: three tries,
++ * hints and the answer shown, in place of one try and nothing shown. The
++ * question editor runs here as written: Repair, Paste AI Replacement, Save.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++
++import { getEffectiveActivityPolicy } from '../../functions/shared/activityPolicies.mjs';
++import { getStoredAssignmentQuestions, storedAssignmentToV5 } from '../../src/platform/contract/storedAssignmentV5.js';
++import { withAppendedQuestionSections } from '../../src/platform/rigor/honorsExtensionSwap.js';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++const REFUSED = 'This replacement would take the question out of its section, Quiz. Nothing was changed. Ask the AI to keep the question in the same section, then paste its answer again.';
++
++let loader;
++let Editor;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  Editor = (await loader.ssrLoadModule('/src/AssignmentQuestionEditorBase.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(() => loader?.close());
++
++const solve = (questionId, prompt) => ({ questionId, type: 'multiAnswer', prompt, answerFields: [{ id: 'x', label: 'x', answer: '3', inputProfile: 'number' }], solution: 'Divide both sides.', primaryTEKS: 'A.5A', dok: 1 });
++const LESSON = {
++  id: 'lesson', schemaVersion: 5, title: 'Lines quiz', courseId: 'algebra1',
++  sections: [
++    { id: 'quiz-a', role: 'quiz', title: 'Quiz', questions: [solve('q1', 'Solve 2x = 6.')] },
++    { id: 'quiz-b', role: 'quiz', title: 'Quiz, part 2', questions: [solve('q2', 'Solve 3x = 9.')] },
++    { id: 'dol-a', role: 'dol', title: 'DOL', questions: [solve('q3', 'Solve 4x = 12.')] },
++  ],
++};
++const PASTED = solve('q1', 'Solve 5x = 15.');
++
++const textOf = (node) => {
++  if (node == null || typeof node === 'boolean') return '';
++  if (Array.isArray(node)) return node.map(textOf).join('');
++  return typeof node === 'object' ? textOf(node.props?.children) : String(node);
++};
++const settle = () => new Promise((resolve) => { setTimeout(resolve, 5); });
++const press = async (view, label, nth = 0) => {
++  let seen = -1;
++  const button = findElement(view.output, (node) => node.type === 'button' && textOf(node).trim() === label && (seen += 1) === nth);
++  assert.ok(button, `there is a button "${label}"`);
++  await button.props.onClick();
++  await settle();
++};
++/** Repair question `at` by pasting `reply`, then Save: what the teacher read, and what was saved. */
++const pasteAndSave = async (reply, { at = 0, lesson = LESSON, copyFirst = null } = {}) => {
++  let saved = null;
++  const notices = [];
++  const navigatorBefore = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
++  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { clipboard: { readText: async () => JSON.stringify(reply) } } });
++  globalThis.window = { alert: (text) => notices.push(text), confirm: () => true };
++  try {
++    const view = mount(Editor, { assignment: lesson, hasLiveProtection: copyFirst !== null, onSave: async (payload) => { saved = payload; }, onClose() {} });
++    if (copyFirst !== null) await press(view, 'Duplicate', copyFirst);
++    await press(view, 'Repair / Rewrite with AI', at);
++    await press(view, 'Paste AI Replacement');
++    const refused = findElement(view.output, (node) => node.type === 'div' && node.props.style?.background === 'var(--mm-error-bg)');
++    assert.equal(notices.some((text) => text.startsWith('Question replacement accepted')), !refused, `accepted or refused, never both: ${textOf(refused)}`);
++    await press(view, 'Save Assignment Questions');
++    return { refused: textOf(refused).trim(), sections: storedAssignmentToV5(withAppendedQuestionSections(lesson, saved.appendedSections), { questions: saved.questions }).sections };
++  } finally {
++    Object.defineProperty(globalThis, 'navigator', navigatorBefore);
++    delete globalThis.window;
++  }
++};
++const shapeOf = (sections) => sections.map((section) => [section.id, section.questions.map((question) => `${question.questionId} ${question.activityRole}`)]);
++const KEPT = [['quiz-a', ['q1 quiz']], ['quiz-b', ['q2 quiz']], ['dol-a', ['q3 dol']]];
++
++test('a reply that leaves out the role stays a quiz question, in its own section', async () => {
++  const { refused, sections } = await pasteAndSave(PASTED);
++  assert.equal(refused, '');
++  assert.deepEqual(shapeOf(sections), KEPT);
++  assert.equal(sections[0].questions[0].prompt, PASTED.prompt, 'the repair itself is taken');
++  assert.equal(getEffectiveActivityPolicy(sections[0].questions[0].activityRole, {}).attempts, 1);
++});
++
++test('a reply that says "quiz" and names no section stays in the second quiz section, not the first', async () => {
++  const { sections } = await pasteAndSave({ ...PASTED, questionId: 'q2', activityRole: 'quiz' }, { at: 1 });
++  assert.deepEqual(shapeOf(sections), KEPT);
++  assert.equal(sections[1].questions[0].prompt, PASTED.prompt);
++});
++
++test('a reply that names another role, or another section of the lesson, is refused, and nothing changes', async () => {
++  const [first] = getStoredAssignmentQuestions(LESSON);
++  for (const moved of [{ activityRole: 'practice' }, { sectionId: 'dol-a' }, { sectionId: 'quiz-b' }]) {
++    // eslint-disable-next-line no-await-in-loop
++    const { refused, sections } = await pasteAndSave({ ...PASTED, ...moved });
++    assert.ok(refused.includes(REFUSED), `${JSON.stringify(moved)}: ${refused}`);
++    assert.deepEqual(shapeOf(sections), KEPT);
++    assert.equal(sections[0].questions[0].prompt, first.prompt);
++  }
++});
++
++test('the same role in other letters, or a section id the AI made up, is no move', async () => {
++  const { refused, sections } = await pasteAndSave({ ...PASTED, activityRole: ' Quiz ', sectionId: 'section-from-the-ai', sectionTitle: 'Checkpoint' });
++  assert.equal(refused, '');
++  assert.deepEqual(shapeOf(sections), KEPT);
++  assert.equal(sections[0].title, 'Quiz');
++});
++
++test('in a class copy, a question copied and then repaired stays last, so no student\'s saved work moves to another question', async () => {
++  const lesson = { ...LESSON, sections: [{ id: 'practice-a', role: 'practice', title: 'Practice', questions: [solve('p1', 'Solve 6x = 18.')] }, LESSON.sections[0]] };
++  // Only the copy may be rewritten freely; the stored questions offer a safe live repair.
++  const { refused, sections } = await pasteAndSave(PASTED, { lesson, copyFirst: 1 });
++  assert.equal(refused, '');
++  const stored = sections.flatMap((section) => section.questions);
++  assert.deepEqual(stored.slice(0, 2).map((question) => question.questionId), ['p1', 'q1'], 'work is saved by position');
++  assert.equal(stored.length, 3);
++  assert.equal(stored[2].activityRole, 'quiz');
++  assert.equal(stored[2].prompt, PASTED.prompt);
++});
+-- 
+2.43.0
+
+
+From 762eeb0f730a6ab88dcdd487a43cf0615b7b1ca5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 03:12:04 +0000
+Subject: [PATCH 2/2] Switch ledger: A pasted AI replacement keeps the question
+ in its section
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../switch-ledger/src/AssignmentQuestionEditorBase.jsx.json  | 5 +++++
+ .../assignments/questionReplacementPlacement.js.json         | 3 +++
+ 2 files changed, 8 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/assignments/questionReplacementPlacement.js.json
+
+diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+new file mode 100644
+index 000000000..9de4c605d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"947d50d36efa3bbc","at":"+382","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused with a plain sentence"},
++{"key":"c70e53d27931cf6a","at":"+384","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused with a plain sentence"},
++{"key":"feeb27c184a1e997","at":"+32","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused with a plain sentence"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/assignments/questionReplacementPlacement.js.json b/docs/plans/switch-ledger/src/platform/assignments/questionReplacementPlacement.js.json
+new file mode 100644
+index 000000000..a8f6496a7
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/assignments/questionReplacementPlacement.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"dcb1e1788098ce83","at":"+1,39 (added)","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused with a plain sentence"}
++]
+-- 
+2.43.0
+
