@@ -88,11 +88,11 @@ The layout, build and first-load checks ran on main `e9327740c`; since then main
 | B | `VERDICT-IN-SIGHT-ON-A-PHONE`, the re-cut | `185975bf8859f507db1720bf8a6db9e20f1dc683e265a6485d605c1d0bdf2655` | `386814964a06bbc0cced99751e2cfb0717b5482f` |
 | B2 | `VERDICT-IN-THE-STRIP` | `fb2c67c47a08ba2190e31359ebe2003510460d18ea4cb8351e2550a0aa34be08` | `8730bae9f1836b6c2f69db6855a6f9a8ecbd653a` |
 | C | `VERDICT-IN-SIGHT-ON-A-LAPTOP` | `a84751ecc688457669efd1ed4fa8030a4e78e9d220d584d10c4c56af93f459a6` | `c0c15cf3ea3a2848a0ff07bc9bd66dae84638844` |
-| L | `VERDICT-IN-THE-LAST-TRY-LINE` | `04c2578aafe2f88518a21b1b1e9fe7054753d4449c3e7d9f522dffeca4ae6e79` | `d86a254a713a9fc6a108920fe6d64acd5077ad73` |
+| L | `VERDICT-IN-THE-LAST-TRY-LINE` | `6d5d8b834fe74a92e37a304360484e63d608d847d6b1112e5a0a2844aa875978` | `6b3d66cfa527f9ccef9471250a671ba6e2b826f8` |
 
 **B or B2, never both. C or L, never both.** A stands with any of them.
 
-**L is a re-cut, and is NOT checked yet.** Its first cut, `56cf69a7` and `7d769231`, is withdrawn: the full suite turned `attemptFeedbackAnnounced.test.mjs` red (22,230 run, 22,227 pass, 1 fail, 2 skipped). I had put the verdict beside the outcome words, and that test holds that they are written once. The verdict is now part of those words, the test is as it was, and it passes. A second cut, `2850392c` and `336dd814`, is withdrawn too: the audit found that the two words had no Spanish, which a test on main is meant to keep. They now have it, and that test calls for them. The full suite and the real-app check are running on this third cut.
+**L is a re-cut, and is NOT checked yet.** Its first cut, `56cf69a7` and `7d769231`, is withdrawn: the full suite turned `attemptFeedbackAnnounced.test.mjs` red (22,230 run, 22,227 pass, 1 fail, 2 skipped). I had put the verdict beside the outcome words, and that test holds that they are written once. The verdict is now part of those words, the test is as it was, and it passes. A second cut, `2850392c` and `336dd814`, is withdrawn too: the audit found that the two words had no Spanish, which a test on main is meant to keep. They now have it, and that test calls for them. The third cut, `04c2578a` and `8a4c5754`, passed the full suite on `5e709c6d2` with A and B (22,230 run, 22,228 pass, 0 fail, 2 skipped, 24 parts, each exit 0), and is withdrawn because it clashed in product code with the student screens lane's `FOCUS-ON-ONE-BOX`. This fourth cut joins the word to the sentence one line higher, and does not. It also says nothing if a teacher gives an extra try. Its full suite and real-app check are running.
 
  Withdrawn: the first cut of B, `003ec383`, and the cuts for the older main `2e9ff54b9`: A `fdacc968`, B2 `a6887fdc`, C `8f40878b`, and the three order cuts `30ae07fb`, `da4c9a8a` and `eb01091a`.
 
@@ -103,7 +103,7 @@ The layout, build and first-load checks ran on main `e9327740c`; since then main
 | Patch file | Goes on after | sha256 |
 | --- | --- | --- |
 | `VERDICT-IN-SIGHT-ON-A-LAPTOP-AFTER-A` (C) | A, with or without B | `94e9106a6075bef32719a57cc80989e4cd9f092fce12d8770f23266c299f9f9d` |
-| `VERDICT-IN-THE-LAST-TRY-LINE-AFTER-A` (L) | A, with or without B | `8a4c57543c7041c3096edb300a536926bfed500a7285ce203d810661c2c6c1cf` |
+| `VERDICT-IN-THE-LAST-TRY-LINE-AFTER-A` (L) | A, with or without B | `55e13c42375ef3b7d7f5cd4418081ef3c475b422231175057587e9f7324562da` |
 | `VERDICT-IN-THE-STRIP-AFTER-A` (B2) | A | `8bbdaec448a9472b2efe55d4c8a09ea50cb88c8cc4e8ed5f8751178f607c8703` |
 | `VERDICT-IN-SIGHT-ON-A-LAPTOP-AFTER-A-AND-B2` (C) | A, then B2 | `b373bc9cbab9b4cd291fc093989b413049a8d16ac5d2935aa2797b41285c7951` |
 
@@ -111,9 +111,11 @@ The layout, build and first-load checks ran on main `e9327740c`; since then main
 | --- | --- |
 | A, B (or B, A) | `ce552ca2f27f8eb81e7ac7eb38755eb46b572f15` |
 | A, B, C (or A, C, B) | `2fc0457dc54b7eee10446cabd598e64c437ba404` |
-| A, B, L (or A, L, B) | `faec0a8e7f651556b2817dd1eb705e52dac36d00` |
+| A, B, L (or A, L, B) | `0ec32f79298443533b943cc35c65d722811e622d` |
 | A, B2 | `f6339471f5c81dceb5d6e322cf2afb0dd33d0037` |
 | A, B2, C | `a6a6b8ae270b96caa08b1c2134af2bcf2837a77c` |
+
+**L and `FOCUS-ON-ONE-BOX` (`361e576e`)** clash in that record only, in either order. If that patch lands first, L needs a cut with the record re-made; I make it when the order is ruled.
 
 There is no cut of L for after A and B2: it clashes there in that record only, and I cut one if B2 is chosen. `tests/platform/switchLedger.test.mjs` passes, 14 of 14, on each patch alone and in these orders (A, B, B2, C, L and the stacks), on this main or on `c9734b4b6`.
 
@@ -123,9 +125,9 @@ There is no cut of L for after A and B2: it clashes there in that record only, a
 
 **Done on `5e709c6d2` with A and B:** `tests/tools` 2,031 of 2,031, the other 21 plain commands each exit 0, and `switchLedger.test.mjs`.
 
-**What is still running:** on `5e709c6d2` with A, B and L, the full suite, plain checks and real-app check. Then on `474dd9eef5ed`: the tool tests, plain checks, first load by content and the platform tests near these patches, with A and B and with A, B and L; then the 81 browser jobs CI would run for A and B. Main's own CI run on `c9734b4b6` (51305968648) passed: 101 jobs, 0 failed, 3 nightly ones skipped. It is the only green main to cite: the runs on the later ones had not finished at 13:16.
+**What is still running:** all on `474dd9eef5ed`: the tool tests, plain checks and first load by content, with A and B and with A, B and L; the full suite and real-app check with A, B and L; then the 81 browser jobs CI would run for A and B. Main's own CI run on `c9734b4b6` (51305968648) passed: 101 jobs, 0 failed, 3 nightly ones skipped. It is the only green main to cite: the runs on the later ones had not finished at 13:16.
 
-**Open on L:** at 1366 by 633, after a table, the page sometimes rests 36 pixels too low and the bottom bar covers the last-try line. The page scrolls before the bar's new height is published, which is main's own code. Whether L makes it likelier is being measured.
+**Not L's fault, and worth a patch of its own:** at 1366 by 633, after a table, the page now and then rests 36 pixels too low and the bottom bar covers the last-try line. The page scrolls before the bar's new height, `--mm-action-bar-height`, is published. Taking turns on two identical servers: main 2 of 12, L 1 of 12. The audit saw main 2 of 9, L 0 of 8. On main it hides "That was your last try".
 
 **Everything below, unless it says otherwise, ran on the older main `2e9ff54b9`,** and the trees named there are on it.
 
@@ -212,7 +214,7 @@ In the real app, on the last miss. "Hidden" means that "Incorrect — review bel
 | Check on L, its FIRST cut (the re-cut is being checked) | Result |
 | --- | --- |
 | `closedVerdictInSight.mjs --laptop=line`, new mode, in the real app on `c9734b4b6` | 140 of 140 pass with L; 106 of 140 red on main; 148 of 148 with A, B and L, which adds a phone at 390 and 360 |
-| New platform test | 6 pass; 8 of 8 planted faults red |
+| New platform test | 6 pass; 8 of 8 planted faults red, again on the fourth cut |
 | Ledger, first load | Exit 0; 0 bytes, no file changed |
 
 ![The third option at all four sizes](polish-row-167/laptop-third-option-all.jpg)
