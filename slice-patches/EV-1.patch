@@ -1,5 +1,5 @@
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index fe7fdb22c..0ad3ffdb0 100644
+index 68b37079f..8d451da49 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -165,6 +165,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
@@ -77,14 +77,14 @@ index 000000000..192b931c4
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
 new file mode 100644
-index 000000000..f6e541a1d
+index 000000000..ebd2e7ca9
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
 @@ -0,0 +1,5 @@
 +[
 +{"key":"706deb3bd5fcbd5d","at":"+129,3","box":"b","what":"for the owner, off: the learning profile fits a phone once lessons are counted (notes/lesson-work-on-teacher-screens.md)"},
 +{"key":"7bb4150c189a3c75","at":"+147,17","box":"b","what":"for the owner, off: why a student has no level yet, in place of \"19 of 12\" (notes/lesson-work-on-teacher-screens.md)"},
-+{"key":"9d1c85ae8137a4ba","at":"+195,3","box":"b","what":"for the owner, off: the learning profile fits a phone once lessons are counted (notes/lesson-work-on-teacher-screens.md)"}
++{"key":"84b111a55d60efbe","at":"+195,4","box":"b","what":"for the owner, off: the learning profile fits a phone once lessons are counted (notes/lesson-work-on-teacher-screens.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
 new file mode 100644
@@ -208,7 +208,7 @@ index d03f62d85..44048f442 100644
        </span>
      );
 diff --git a/src/components/teacher/StudentLearningProfileView.jsx b/src/components/teacher/StudentLearningProfileView.jsx
-index 0d8bf594f..6d1c92ae7 100644
+index 0d8bf594f..9d89fbf49 100644
 --- a/src/components/teacher/StudentLearningProfileView.jsx
 +++ b/src/components/teacher/StudentLearningProfileView.jsx
 @@ -126,7 +126,9 @@ export default function StudentLearningProfileView({
@@ -254,12 +254,13 @@ index 0d8bf594f..6d1c92ae7 100644
          </div>
        )}
  
-@@ -181,7 +192,9 @@ export default function StudentLearningProfileView({
+@@ -181,7 +192,10 @@ export default function StudentLearningProfileView({
  
        <div style={CARD}>
          <div style={{ ...LABEL, marginBottom: 10 }}>Depth of knowledge</div>
 -        <DokTable dokProfile={profile.dokProfile} />
-+        {globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__
++        {/* The box only when there is a table in it: around one line of words it is a 20 px stop for the keyboard. */}
++        {globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ && ['1', '2', '3'].some((level) => profile.dokProfile?.[level]?.attempts)
 +          ? <div role="region" aria-label="Depth of knowledge" tabIndex={0} style={{ overflowX: 'auto' }}><DokTable dokProfile={profile.dokProfile} /></div>
 +          : <DokTable dokProfile={profile.dokProfile} />}
        </div>
@@ -467,10 +468,10 @@ index 000000000..d96f3a76d
 +};
 diff --git a/tests/browser/lessonWorkProfile.mjs b/tests/browser/lessonWorkProfile.mjs
 new file mode 100644
-index 000000000..30dfe271e
+index 000000000..c0844f0b8
 --- /dev/null
 +++ b/tests/browser/lessonWorkProfile.mjs
-@@ -0,0 +1,107 @@
+@@ -0,0 +1,114 @@
 +// A STUDENT'S LEARNING PROFILE WITH LESSONS COUNTED: IT FITS THE SCREEN, AND SAYS WHAT A LEVEL NEEDS.
 +//
 +//   TEACHER_HARNESS_PORT=5186 npx vite --config tests/browser/lessonWorkProfile.vite.config.mjs &
@@ -564,7 +565,14 @@ index 000000000..30dfe271e
 +    check(seen.table.scrolls, `${name}: the Depth of Knowledge table scrolls in its own box`, `${seen.table.wide} px in ${seen.table.box}`);
 +    const box = page.getByRole('region', { name: 'Depth of knowledge' });
 +    if (await box.count()) {
-+      await box.focus();
++      // From the tab this panel belongs to, by the Tab key alone, as a person would.
++      await page.getByRole('tab', { name: 'Learning Profile', exact: true, selected: true }).focus();
++      let reached = false;
++      for (let press = 0; press < 12 && !reached; press += 1) {
++        await page.keyboard.press('Tab');
++        reached = await box.evaluate((element) => element === document.activeElement);
++      }
++      check(reached, `${name}: the Tab key reaches the table's box`);
 +      for (let press = 0; press < 40; press += 1) await page.keyboard.press('ArrowRight');
 +      await page.waitForTimeout(400);
 +      check(await box.evaluate((element) => element.scrollLeft >= element.scrollWidth - element.clientWidth - 1), `${name}: the arrow keys reach its last column`);
@@ -880,10 +888,10 @@ index 000000000..eb8639be8
 +});
 diff --git a/tests/platform/lessonWorkScreens.test.mjs b/tests/platform/lessonWorkScreens.test.mjs
 new file mode 100644
-index 000000000..94602a334
+index 000000000..b58a87c0c
 --- /dev/null
 +++ b/tests/platform/lessonWorkScreens.test.mjs
-@@ -0,0 +1,161 @@
+@@ -0,0 +1,165 @@
 +// THE TEACHER SCREENS WITH THE SWITCH ON: LESSONS COUNTED, EXAM CARDS BLANK, OUR OWN LEVEL WORDS
 +// (the owner's EV1, EV2 and EV4, 23 December 2026). As shipped the switch is off and each screen is as it was.
 +//
@@ -1003,6 +1011,10 @@ index 000000000..94602a334
 +  const on = await page(true);
 +  assert.match(on, /^<section style="display:grid;gap:14px;grid-template-columns:minmax\(0, 1fr\)">/);
 +  assert.match(on, /<div role="region" aria-label="Depth of knowledge" tabindex="0" style="overflow-x:auto"><table /);
++  // No counted work, no table: no box either, or the keyboard stops at one line of words.
++  const none = await withSwitch(true, ({ Profile }) => renderToStaticMarkup(React.createElement(Profile, { profile: learning['9003'] })));
++  assert.match(none, /No cognitive-demand evidence yet\./);
++  assert.doesNotMatch(none, /role="region"/);
 +  const off = await page(false);
 +  assert.match(off, /^<section style="display:grid;gap:14px">/, 'off: as it was');
 +  assert.doesNotMatch(off, /role="region"/);

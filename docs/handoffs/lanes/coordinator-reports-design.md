@@ -20,6 +20,15 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 - **B, no level where levels were not loaded:** the badge is already in EV-1, so it looks like one branch behind the same switch. Every place that draws the badge needs checking first.
 - **EV-2** covers Analytics, Weekly Path, the Gradebook badge and the student panel. **It does not cover the "Working below the course expectation" flags:** they are built in `src/app/teacher/useTeacherAnalytics.js:121`, which I have asked to add to its list.
 
+### The base changed a fourth time, 13:16 UTC, and EV-1 has a fifth cut
+
+> MAIN MOVED A FOURTH TIME [...]: it is 474dd9eef5ed02152dbe2b71477019801cc1e3ea [...]. Take the hash from `git ls-remote origin main`, not from any message. [...] do not restart a run in progress; finish it and label it by its base. Then on 474dd9eef5ed: re-apply, record the new tree, run tests/tools, CI's plain checks, `npm run ledger:switches` on the whole stack against main, the first-load check by content [...], and the platform tests near your patches. If any patch of yours touches src/App.jsx, src/app/lazyScreens.js or vite.config.js, tell me at once whether it still applies.
+
+- **Cut again:** `CR-1`, `CR-1-VITE`, `EV-1-VITE`, because `main` changed the lines beside mine. **Changed:** `EV-1`, for the red below. **Same bytes:** `EV-1C`. Hashes and trees are in [the patch notes](../../../slice-patches/README.md).
+- **A second red was EV-1's own, switch on:** the scroll box I added in the third cut was also drawn around one line of words, for a student with no counted work: a keyboard stop 20 pixels tall, where 24 is asked. `EV-1` `8bbb304d9b64` is withdrawn. The box is now drawn only with a table in it, and the red job passes.
+- **The browser run on `c9734b4b6bbe` is stopped at 8 of 43 jobs** (7 passed, 1 the red above), because it was testing the withdrawn cut. The same jobs now run on the new cut.
+- **`main` moved a fifth time, to `0d0883f236ff` (13:21 UTC),** before that run began. All five apply there with the same hashes: tree `96780d555fa8319b0e907a1c8cf97c35e75fb0ce`. Everything the ruling names, the full suite, the rules tests and CI's browser jobs run on that base.
+
 ### The base changed a third time, 12:55 UTC
 
 > (1) CI IS GREEN ON c9734b4b6bbe: main's own run 51305968648 finished 12:51 UTC, 101 jobs passed, 0 failed, 3 skipped [...]. You may now cite it as the main-alone leg for anything cut and run on that commit. (2) MAIN MOVED A THIRD TIME [...]. 21 files differ from 5e709c6d28ac: functions/functionsCommon.js, functions/testCycleFunctions.js, a new functions/shared/heldSecureQuestions.mjs, firestore.rules and its district draft, their ledger records and a note, and tests [...]. Nothing under src/, tests/browser or .github. [...] RULING, same shape as 11:36: do not restart a run in progress; finish it and label every result with its base. Then [...]: re-apply, record the new tree, run tests/tools, CI's plain checks, `npm run ledger:switches` on the whole stack against main, and the platform tests near your patches. [...] a src-only lane says so in one line and names which emulator-backed jobs it re-ran. [...] No reply needed unless something does not apply or goes red.
@@ -44,7 +53,7 @@ The message writes the commit as `48069868092b`; the real one is `480698680928`.
 
 > EV-1 8bbb304d9b64 and EV-1-VITE f2ef78c5a7f4 are CONFIRMED on c9734b4b6bbe (held off). EV-1C, CR-1 and CR-1-VITE carry over; all trees match yours, all five eaaedb573184. 211 related tests pass, ledger 0 on each, switched off the build is main's byte for byte. Your new browser check goes red with either half of the layout fix out, or with the sentence out. One small gap, no condition: it calls focus() on the table's box, so it stays green if the box leaves the Tab order. lessonWorkScreens.test.mjs does catch that; pressing Tab in the browser check would too. Please send your suite, plain-check and CI browser totals when they finish.
 
-**For EV-1's next cut:** `tests/browser/lessonWorkProfile.mjs` reaches the table's box by pressing Tab, not by `focus()`. Not changed now, so the confirmed hash stands.
+**For EV-1's next cut:** `tests/browser/lessonWorkProfile.mjs` reaches the table's box by pressing Tab, not by `focus()`. In the fifth cut.
 
 ### The lanes lead on the order of ledger rows, 10:59 UTC
 
@@ -138,7 +147,7 @@ With `main`'s copy of both files, the 14 test files that load the stand-in gave 
 
 > both re-cuts CONFIRMED: EV-1 a090a58c1e0d (tree 9447dd7d160d) and CR-1 3456ece18e76 (tree 368844ae6fe8). All five on 2e9ff54b9927 give your f5b3cc2a25b0, and with the switches off the build is main's byte for byte. In full on my page, top section. One thing for your next cut of CR-1, not a reason to hold: your new test stays green if the "All campuses" heading goes but its figures stay [...], which would put every figure under the wrong campus. Check that each row has as many cells as the heading row. Please send the totals of the full suite, rules, emulator and CI browser runs to the lanes lead and me when they finish.
 
-**The tighter test is written and kept for CR-1's next cut:** [`CR-1-next-cut-test.diff`](../../../slice-patches/CR-1-next-cut-test.diff). It goes red on the audit's change and on the opposite one (heading stays, figures go). CR-1 itself is not re-cut, so the hash the audit confirmed still stands.
+**The tighter test was kept for CR-1's next cut, and is in it since 23 December, 13:16 UTC.** It goes red on the audit's change and on the opposite one (heading stays, figures go). CR-1 itself is not re-cut, so the hash the audit confirmed still stands.
 
 ### The lanes lead's answer, 08:50 UTC by its clock
 
