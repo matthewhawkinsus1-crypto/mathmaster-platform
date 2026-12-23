@@ -680,9 +680,9 @@ No file the nine change was touched by any merge since `c9734b4b6bbe`, and none 
 
 **Not run by this lane, of CI's node side:** the emulator suites of `full-platform-suite.yml` other than `test:rules`, `test:secure-exam-auto-finalize` and `test:callable-boundaries:emulator`. None of the ten touches `functions/`, the rules or a script. They come after the browser list.
 
-**And to `716113f5d045` (#949), 18:02 UTC.** The ten apply unchanged, tree `c6c1ea80c4c7`; `ledger:switches` 0 on that main and on the stack; the unit files they change and #949's new test 227 pass; no file in common. The jobs that mark a step-algebra or radical answer have not started, so they run once, on this main: `radical-server-grading`, `step-algebra-operand`, `student-replays`, `submit-and-finish`, the three `radical-step-algebra` jobs and `radical-workshop`.
+**And to `716113f5d045` (#949), 18:02 UTC.** The ten apply unchanged, tree `c6c1ea80c4c7`; `ledger:switches` 0 on that main and on the stack; the unit files they change and #949's new test 227 pass; no file in common. **By the lead's ruling of 18:25 UTC every job not yet started runs on this main**, 65 of the 79, and `student-teaching`, finished on `c31cb695c453`, runs again here, because it opens the worked-example player and Step Algebra.
 
-**So far on `c31cb695c453` (18:18 UTC), all PASS:** `app-urls`, `district-id`, `honors-ccmr`, `student-teaching`, `teacher-case-review`, `teacher-drafts`.
+**On `c31cb695c453`, all PASS:** `teacher-case-review`, `teacher-drafts`, `district-id`, `honors-ccmr`, `app-urls`, `student-grade-journeys`, `student-teaching`. `pass3-student-journeys` finishes there, and is the last.
 
 ### Which browser results stand after the font correction
 
