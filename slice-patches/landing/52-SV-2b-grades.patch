@@ -56,18 +56,19 @@ index a0894ebac..69af4c5f7 100644
 +- **Off, the build is byte for byte slice 2a's** (`diff -r` of two exact
 +  builds).
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index 3d4818296..ca9f6ac56 100644
+index 7af32e738..ac37b443b 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -1,6 +1,8 @@
- [
+@@ -2,7 +2,9 @@
+ {"key":"02068fe1da291af7","at":"+4691","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
  {"key":"157730773868c83e","at":"+4777","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
  {"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"},
 +{"key":"4efb64e21ceaf064","at":"+4506","box":"b","what":"Slice 2b: one folded spread on the Grades element, what its new screen in this place needs. Off, the spread is of null and the build drops it: two exact builds are identical (diff -r). tests/platform/newStudentViewFold.test.mjs"},
  {"key":"58469fbe0dafc722","at":"+4642","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
 +{"key":"6d338ce849318c65","at":"+3929","box":"b","what":"Slice 2b: the folded routes statement also hands the frame studentWaysToRaiseNow, for the count beside Grades. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."},
- {"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"}
- ]
+ {"key":"6e5bb387d019a081","at":"+4685,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"a964f23d4c64b8e3","at":"+4754","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"a9c352cfe3a2a778","at":"+173,0","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
 diff --git a/docs/plans/switch-ledger/src/app/lazyScreens.js.json b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
 index aff01083f..4b811436e 100644
 --- a/docs/plans/switch-ledger/src/app/lazyScreens.js.json
@@ -213,10 +214,10 @@ index 79dd093f1..234851670 100644
      'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
      'functions/shared/**',
 diff --git a/src/App.jsx b/src/App.jsx
-index fe1550a9f..faedaf446 100644
+index be8269850..28ab9a2bc 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
-@@ -3926,7 +3926,7 @@ function App() {
+@@ -3925,7 +3925,7 @@ function App() {
    // THE NEW STUDENT VIEW (src/platform/student/newStudentViewSwitch.js): this
    // render's routes for its frame, set on this render's shell. Off, the build
    // folds the statement away whole.
@@ -225,7 +226,7 @@ index fe1550a9f..faedaf446 100644
    const [renderAssignmentWorkspace] = createAssignmentWorkspaceView(
      user, studentClassPoints, hasPracticePassFor, studentRequiredFor, assignmentResultRoute,
      activeClassroomSectionKey, setActiveClassroomSectionKey, setActiveView, setTeacherTab, liveTeachingSession,
-@@ -4503,6 +4503,7 @@ function App() {
+@@ -4502,6 +4502,7 @@ function App() {
                return startAssignment(way.assignmentId, 0, { origin: NAV_LEVEL.GRADES });
              }}
              whatChangedPanel={renderWhatChangedPanel(false)}

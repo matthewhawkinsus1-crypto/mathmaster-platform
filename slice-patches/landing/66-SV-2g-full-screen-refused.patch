@@ -1,13 +1,13 @@
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index 0845c5531..8109a0cbf 100644
+index fa2535920..dc1a8b522 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -5,5 +5,5 @@
- {"key":"58469fbe0dafc722","at":"+4642","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
- {"key":"6d338ce849318c65","at":"+3929","box":"b","what":"Slice 2b: the folded routes statement also hands the frame studentWaysToRaiseNow, for the count beside Grades. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."},
+@@ -10,5 +10,5 @@
+ {"key":"a9c352cfe3a2a778","at":"+173,0","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"e5694fa1e5a9e35a","at":"+4750,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
  {"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
--{"key":"f15398deab834932","at":"+4506","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slice 2c: one folded spread on the Grades element, what its new screen in this place needs. Off, the spread is of null and the build drops it: two exact builds are identical (diff -r). tests/platform/newStudentViewFold.test.mjs"}
-+{"key":"f15398deab834932","at":"+4506","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slice 2c: one folded spread on the Grades element, what its new screen in this place needs. Off, the spread is of null and the build drops it: two exact builds are identical (diff -r). tests/platform/newStudentViewFold.test.mjs"}
+-{"key":"f15398deab834932","at":"+4505","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slice 2c: one folded spread on the Grades element, what its new screen in this place needs. Off, the spread is of null and the build drops it: two exact builds are identical (diff -r). tests/platform/newStudentViewFold.test.mjs"}
++{"key":"f15398deab834932","at":"+4505","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slice 2c: one folded spread on the Grades element, what its new screen in this place needs. Off, the spread is of null and the build drops it: two exact builds are identical (diff -r). tests/platform/newStudentViewFold.test.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
 index 4294aa6e7..532dd7b51 100644

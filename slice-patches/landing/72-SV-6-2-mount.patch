@@ -475,7 +475,7 @@ index df9c22307..e86078e01 100644
  const corrections = componentSource('src/components/student/TestCycleCorrections.jsx');
  const teacher = componentSource('src/components/assessment/TeacherSecureExamDashboard.jsx');
 diff --git a/tests/platform/studentOpenPaths.test.mjs b/tests/platform/studentOpenPaths.test.mjs
-index d6bd36abf..51c1b3f0f 100644
+index 860f25dcc..2361fc1b3 100644
 --- a/tests/platform/studentOpenPaths.test.mjs
 +++ b/tests/platform/studentOpenPaths.test.mjs
 @@ -29,6 +29,7 @@ import {

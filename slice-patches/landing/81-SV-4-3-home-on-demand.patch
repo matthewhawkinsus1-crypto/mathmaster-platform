@@ -15,21 +15,26 @@ index 32a7e8ad4..ec20b4b55 100644
 +With the switch off there is no such alias, `StudentDashboardView.jsx` is
 +main's file again, and the build is main's by `diff -r`. No new read.
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index 8109a0cbf..9059ce4e4 100644
+index dc1a8b522..6c3250bb6 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -1,9 +1,13 @@
+@@ -1,6 +1,7 @@
  [
+ {"key":"02068fe1da291af7","at":"+4691","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
  {"key":"157730773868c83e","at":"+4777","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
-+{"key":"35436ef0adde268d","at":"+4651","box":"b","what":"Changed by SV-4-3-home-on-demand, inside what is boxed as: one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
++{"key":"35436ef0adde268d","at":"+4650","box":"b","what":"Changed by SV-4-3-home-on-demand, inside what is boxed as: one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
  {"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"},
  {"key":"4efb64e21ceaf064","at":"+4506","box":"b","what":"Slice 2b: one folded spread on the Grades element, what its new screen in this place needs. Off, the spread is of null and the build drops it: two exact builds are identical (diff -r). tests/platform/newStudentViewFold.test.mjs"},
  {"key":"58469fbe0dafc722","at":"+4642","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
- {"key":"6d338ce849318c65","at":"+3929","box":"b","what":"Slice 2b: the folded routes statement also hands the frame studentWaysToRaiseNow, for the count beside Grades. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."},
+@@ -8,7 +9,10 @@
+ {"key":"6e5bb387d019a081","at":"+4685,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"a964f23d4c64b8e3","at":"+4754","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"a9c352cfe3a2a778","at":"+173,0","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
 +{"key":"ca36c1985beea4c9","at":"+2304,2","box":"b","what":"one folded constant: with NEW_STUDENT_VIEW off it is null, read by nothing, and is dropped"},
+ {"key":"e5694fa1e5a9e35a","at":"+4750,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
  {"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
--{"key":"f15398deab834932","at":"+4506","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slice 2c: one folded spread on the Grades element, what its new screen in this place needs. Off, the spread is of null and the build drops it: two exact builds are identical (diff -r). tests/platform/newStudentViewFold.test.mjs"}
-+{"key":"f15398deab834932","at":"+4506","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slice 2c: one folded spread on the Grades element, what its new screen in this place needs. Off, the spread is of null and the build drops it: two exact builds are identical (diff -r). tests/platform/newStudentViewFold.test.mjs"},
+-{"key":"f15398deab834932","at":"+4505","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slice 2c: one folded spread on the Grades element, what its new screen in this place needs. Off, the spread is of null and the build drops it: two exact builds are identical (diff -r). tests/platform/newStudentViewFold.test.mjs"}
++{"key":"f15398deab834932","at":"+4505","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slice 2c: one folded spread on the Grades element, what its new screen in this place needs. Off, the spread is of null and the build drops it: two exact builds are identical (diff -r). tests/platform/newStudentViewFold.test.mjs"},
 +{"key":"f635abc3f7cfa04f","at":"+4645,3","box":"b","what":"two folded tests, each today's own value: with NEW_STUDENT_VIEW off they fold to studentPacingNow() and studentPathOptionsNow()"},
 +{"key":"f9ce3a59404f11e3","at":"+2333,2","box":"b","what":"one folded statement: with NEW_STUDENT_VIEW off sign-in waits for nothing new and it is dropped"}
  ]
@@ -155,10 +160,10 @@ index 000000000..25a685780
 +  replacement: fileURLToPath(new URL('../../src/app/student/next/studentHomeOnDemand.js', import.meta.url)),
 +});
 diff --git a/src/App.jsx b/src/App.jsx
-index e7cc9f844..cfc93d48d 100644
+index 95df3994f..70d19b0ad 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
-@@ -2301,6 +2301,8 @@ function App() {
+@@ -2300,6 +2300,8 @@ function App() {
            throw new Error('Your signed-in account does not have a MathMaster student ID.');
          }
          const studentId = session.studentId;
@@ -167,7 +172,7 @@ index e7cc9f844..cfc93d48d 100644
          holdSignInTarget(doc(db, 'grades', studentId));
          const studentSnapshot = await getDoc(doc(db, 'grades', studentId));
          markStartupStage('record');
-@@ -2328,6 +2330,8 @@ function App() {
+@@ -2327,6 +2329,8 @@ function App() {
            // A secure Test this student was added to on their own.
            individualAssignmentIds: individuallyAssignedTestCycleIds(studentData.testCycleGrades),
          });
@@ -176,7 +181,7 @@ index e7cc9f844..cfc93d48d 100644
          if (cancelled) return;
          const studentProfile = normalizeStudentProfile(studentData.profile || studentData);
          studentClassAssignmentsRef.current = fetchedAssignments
-@@ -4639,11 +4643,12 @@ function App() {
+@@ -4638,11 +4642,12 @@ function App() {
            student: studentRecord,
            assignments: studentPathAssignments,
            courseId: studentCourseId,
