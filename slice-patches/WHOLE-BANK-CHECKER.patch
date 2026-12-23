@@ -2449,7 +2449,7 @@ index 000000000..2369f0b86
 +});
 diff --git a/scripts/whole-bank-key-record.json b/scripts/whole-bank-key-record.json
 new file mode 100644
-index 000000000..2a71db5d3
+index 000000000..e10482ba8
 --- /dev/null
 +++ b/scripts/whole-bank-key-record.json
 @@ -0,0 +1,3619 @@
@@ -5349,7 +5349,7 @@ index 000000000..2a71db5d3
 +"grade6/mm_gen_6_6_7D_commutative#-":"cf070418507b6c0b",
 +"grade6/mm_gen_6_6_7D_distribute#-":"9234697681c96236",
 +"grade6/mm_gen_6_6_7D_factor-gcf#-":"e5c4ba2caac65e29",
-+"grade6/mm_gen_6_6_7D_identity-inverse#-":"6a3dcbb389dc1d45",
++"grade6/mm_gen_6_6_7D_identity-inverse#-":"435929e1f32ae1b9",
 +"grade6/mm_gen_6_6_8A_angle-sum-check#-":"99d9847aca91f206",
 +"grade6/mm_gen_6_6_8A_largest-angle#-":"fb7a6346a0f962a8",
 +"grade6/mm_gen_6_6_8A_missing-angle#-":"43d394a12d36c298",
@@ -6074,10 +6074,10 @@ index 000000000..2a71db5d3
 +}
 diff --git a/scripts/whole-bank-known-faults.json b/scripts/whole-bank-known-faults.json
 new file mode 100644
-index 000000000..af18190c4
+index 000000000..06ecec014
 --- /dev/null
 +++ b/scripts/whole-bank-known-faults.json
-@@ -0,0 +1,152 @@
+@@ -0,0 +1,151 @@
 +{"about":"Faults the whole-bank check reports and does not fail on, each with who holds its fix. Take a line out when its fix lands; never add one to get green.",
 +"faults":[
 +{"fault": "act | mm_act_alg_4_exponential-same-base_v21 | - | exponent printed wrong | prompt", "holder": "content-fixes, a finding passed on 23 December"},
@@ -6120,7 +6120,6 @@ index 000000000..af18190c4
 +{"fault": "digitalSAT | mm_sat_A_11A_challenge_2_radical-product-shared-core_v21 | - | exponent printed wrong | solution", "holder": "content-fixes, in a patch already cut"},
 +{"fault": "digitalSAT | mm_sat_A_11A_challenge_2_radical-product-shared-core_v21 | - | numbers run together | solution", "holder": "content-fixes, in a patch already cut"},
 +{"fault": "digitalSAT | mm_sat_A_3A_challenge_3_coordinate-parameter-slope_v21 | - | asks for something it never shows | key", "holder": "content-fixes, in a patch already cut"},
-+{"fault": "grade6 | mm_gen_6_6_7D_identity-inverse | - | wrong key | key", "holder": "content-fixes, patch ADDITIVE-INVERSE-QUESTION"},
 +{"fault": "grade7 | mm_gen_7_7_10A_match-model | - | internal name in the text | solution", "holder": "content-fixes, in a patch already cut"},
 +{"fault": "grade7 | mm_gen_7_7_10C_at-least-scenario | - | internal name in the text | solution", "holder": "content-fixes, in a patch already cut"},
 +{"fault": "grade7 | mm_gen_7_7_10C_at-most-scenario | - | internal name in the text | solution", "holder": "content-fixes, in a patch already cut"},

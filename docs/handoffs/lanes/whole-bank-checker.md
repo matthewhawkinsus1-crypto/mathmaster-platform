@@ -52,7 +52,7 @@ After the deploy a root administrator must also press "Refresh ASVAB release", o
 
 ## My Math Path refuses practice it says is open (23 December)
 
-**With the whole bank loaded, course practice will not start on 72 of the 128 open skills in grades 6 to 8, graded weekly sessions included. Exam practice is refused on every skill.** Both causes are in `functions/mathPathFunctions.js`. What production holds is not known. [The trace, the counts and the design](../../plans/path-practice-refused.md). No patch is cut: it waits for the lead, the integrator and the owner.
+**Counted again on `c9734b4b6`: the same. With the whole bank loaded, course practice will not start on 72 of the 128 open skills in grades 6 to 8, graded weekly sessions included. Exam practice is refused on every skill.** Both causes are in `functions/mathPathFunctions.js`. What production holds is not known. [The trace, the 72 skills, the landing order and the design](../../plans/path-practice-refused.md). No patch is cut: it waits for the lead, the integrator and the owner.
 
 ## The five ASVAB questions no other lane touches
 

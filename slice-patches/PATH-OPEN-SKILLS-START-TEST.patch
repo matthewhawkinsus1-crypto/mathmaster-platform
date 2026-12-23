@@ -1,0 +1,84 @@
+diff --git a/tests/integration/myPathJourney/everyOpenSkillStarts.test.mjs b/tests/integration/myPathJourney/everyOpenSkillStarts.test.mjs
+new file mode 100644
+index 000000000..d3fe91b8c
+--- /dev/null
++++ b/tests/integration/myPathJourney/everyOpenSkillStarts.test.mjs
+@@ -0,0 +1,78 @@
++/*
++ * EVERY SKILL MY MATH PATH CALLS OPEN MUST GIVE A QUESTION, through the real
++ * callables against the Firestore emulator (journeyHarness.mjs).
++ *
++ * The other suites here load one skill's questions, so they cannot see a fault
++ * that needs the whole bank: a skill can hold over a hundred questions, most of
++ * them for the SAT, ACT, TSIA2 or ASVAB. This one stores every built-in bank with
++ * the administrator's own function, reads the index the server builds of what is
++ * open, then starts each open skill once and asks for its first question.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++
++const h = await import('./journeyHarness.mjs');
++const { getTexasStandardsForCourse } = await import('../../../functions/shared/texasStandards.mjs');
++const { isFrameworkSkillLaunchable, isSkillLaunchable } = await import('../../../functions/shared/pathCoverageLookup.mjs');
++const { getSkillCrosswalk } = await import('../../../src/platform/ccmr/assessmentCrosswalk.js');
++const requireFromFunctions = createRequire(path.join(h.repo, 'functions/package.json'));
++const { ROOT_ADMIN_EMAIL } = requireFromFunctions('./shared/rolePolicyIdentity.cjs');
++
++const COURSES = ['grade6', 'grade7', 'grade8', 'algebra1', 'algebra2'];
++const EXAMS = ['digitalSAT', 'act', 'tsia2', 'asvab'];
++const STUDENT = { id: 'every-skill-student' };
++const indexes = {};
++const skillsOf = (courseId) => getTexasStandardsForCourse(courseId).filter((standard) => standard.classification !== 'process').map((standard) => standard.code);
++
++// Once for the file: storing 3,000 questions takes longer than the tests.
++const installBank = async () => {
++  await h.emptyProject();
++  const world = h.classWorld([STUDENT]).filter(([docPath]) => !/^(pathQuestionBank|pathCoverage)\//.test(docPath));
++  await h.writeAll(world);
++  // The administrator's own button: every built-in bank stored, then the index built from it.
++  const result = await h.fns.initializeStarterPathQuestionBank.run({ auth: { uid: 'every-skill-admin', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true } }, data: {}, rawRequest: { headers: {} } });
++  assert.equal(result.phase, 'complete');
++  for (const courseId of COURSES) indexes[courseId] = (await h.db.doc(`pathCoverage/${courseId}`).get()).data();
++};
++let installed = null;
++const bankInstalled = () => { installed ??= installBank(); return installed; };
++
++/** Start the skill and ask for its first question. Null when one comes; otherwise the refusal. */
++const refusal = async (code, assessmentFramework = null) => {
++  const started = await h.asStudent(STUDENT.id, 'startMyMathPathSession', { targetAlignmentKey: `texas:${code}`, sessionKind: 'practice', requiredQuestions: 5, assessmentFramework });
++  if (started.refused) return `${code} (start refused: ${started.message})`;
++  const issued = await h.asStudent(STUDENT.id, 'issueNextQuestion', { sessionId: started.session.sessionId });
++  return issued.questionInstance ? null : `${code} (no question: ${issued.message})`;
++};
++// Eight at a time: each skill has its own session and lock, so none waits on another.
++const refusals = async (codes, framework) => {
++  const found = [];
++  for (let at = 0; at < codes.length; at += 8) {
++    // eslint-disable-next-line no-await-in-loop
++    found.push(...await Promise.all(codes.slice(at, at + 8).map((code) => refusal(code, framework))));
++  }
++  return found.filter(Boolean);
++};
++
++for (const courseId of COURSES) {
++  test(`${courseId}: every skill open for course practice gives a question`, async () => {
++    await bankInstalled();
++    const open = skillsOf(courseId).filter((code) => isSkillLaunchable(indexes[courseId], code));
++    assert.ok(open.length >= 40, `only ${open.length} skills are open, so this would prove little`);
++    const found = await refusals(open, null);
++    assert.equal(found.length, 0, `${found.length} of ${open.length} open skills refused:\n${found.join('\n')}`);
++  });
++}
++
++for (const framework of EXAMS) {
++  test(`${framework}: the index opens skills, and every one gives a question`, async () => {
++    await bankInstalled();
++    const open = COURSES.flatMap((courseId) => skillsOf(courseId).filter((code) => (
++      getSkillCrosswalk(code).frameworks[framework] && isFrameworkSkillLaunchable(indexes[courseId], code, framework))));
++    assert.ok(open.length >= 40, `the server's own index opens ${open.length} skills for ${framework}, though the bank holds questions for many`);
++    const found = await refusals(open, framework);
++    assert.equal(found.length, 0, `${found.length} of ${open.length} open skills refused:\n${found.join('\n')}`);
++  });
++}
