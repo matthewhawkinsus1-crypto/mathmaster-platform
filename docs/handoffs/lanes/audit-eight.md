@@ -46,7 +46,7 @@ Head `09423d74e`, on main `c9734b4b6`. Its setup guard and setup review are the 
 
 ### Delete sees the work of a student who moved (Functions, no switch)
 
-**Second cut `456228c17384` (tree `23d843de185c`), on main `0d0883f236ff`: TAKE,** once the lane's full run is clean. The first cut, `bc3096236256`, is void: its full run failed one test. `functions/authoringFunctions.js` is the same as I audited, line for line. The test, `singleClassGuard`, counts the reads of students by a single class and lets the count only go down. The patch removes one, so 5 becomes 4 for that file and 30 becomes 29 in all. That makes the test stricter. Ledger 0, lint 0, 29 of 29 tests in the files it changes pass. The rest of this section is about the first cut.
+**Second cut `456228c17384` (tree `23d843de185c`), on main `0d0883f236ff`: TAKE.** The lane's full run on it is clean: 22,289 tests, 22,287 pass, 0 fail, 2 skipped. The first cut, `bc3096236256`, is void: its full run failed one test. `functions/authoringFunctions.js` is the same as I audited, line for line. The test, `singleClassGuard`, counts the reads of students by a single class and lets the count only go down. The patch removes one, so 5 becomes 4 for that file and 30 becomes 29 in all. That makes the test stricter. Ledger 0, lint 0, 29 of 29 tests in the files it changes pass. The rest of this section is about the first cut.
 
 `delete-sees-moved-students` (now `bc3096236256`, tree `ebc01b60a448`; since the cut I audited, `864d3cd1c607`, only ledger text and one test differ), on the setup guard, from `claude/lane-grades-6-8-tools`: **TAKE, once the lane's full suite is clean.** It closes a real way to lose student work.
 
