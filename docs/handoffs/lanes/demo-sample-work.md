@@ -2,6 +2,14 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 23 December 2026, 10:15 UTC: `DEMO-COUNT-STUDENTS`, the audit's change to `DEMO-PATH`
+
+**Verdict, in full:** "DEMO-PATH f94466040286 is TAKE WITH CHANGE, for the pattern you asked me to break. You were right to doubt it: the false count is the 'Sessions per week' buttons, '4' then '5'. With them, 14 students pass as 15. My patch puts a student's name before the 4: it counts 0 with no sessions and 21 here, and the check is green in both views. CHANGE-5-COUNT-STUDENTS.patch, sha256 db9029354be7, put on last. Not a condition: your 'real mix' test still passes when every student is planned to do the whole week. I confirm the My Math Path tab fault on screen, and have told the lanes lead it is the product's."
+
+Taken as it is: one line of `demoEveryScreen.mjs`, stricter than both older patterns. sha256 `db9029354be789f731cfcfe10778869cacbfb5aa5c9148a8c66ce9e7b6bf3769`, last, after `DEMO-PATH`. Tree on `e8dc866bb163`: `9ef0162130065145bcf0763d0be4f42d81387cfe`. On `19a69d6ac337`: `7aafc730a7ec9233b4b8bc690793d29b15798c70`. The green run in both views is the audit's; mine waits for the suite now running.
+
+The "real mix" test is made stricter in the next patch (practice tests): at least five students must have done only one session. Every student planned to do the whole week is then red.
+
 ## 23 December 2026, 09:45 UTC: the audit's look back, `DEMO-TWO-CHECKS`
 
 **Verdict, in full:** "Two of yours are weaker than they should be; tests only. One patch tightens both: CHANGE-4-TWO-CHECKS.patch, sha256 284f5044b040. It goes on last, on d69e00384b0c or fcb2b669ff6f. 1. harnessSchoolClock.test.mjs (DEMO-WORK): the entry for demoEveryScreen.mjs matches only the comparison's words, so turning the throw into a message, commenting it out, or adding '&& false' all pass. The patch matches the whole statement. 2. demoSchoolClassroom.test.mjs (DEMO-FULL-CLASS): the check that the live room shows each student's own tries was dropped. The patch puts it back. Please also name on your page that the preview's own copy of harnessSchoolClock.test.mjs is red on your tree (exit 1, demoEveryScreen.mjs only), and why the edit is the asked change. DEMO-WORK and DEMO-FULL-CLASS are TAKE WITH CHANGE until that patch is on; the other eight are TAKE."

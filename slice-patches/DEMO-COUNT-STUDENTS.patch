@@ -1,0 +1,13 @@
+diff --git a/tests/browser/teacherWorkflow/demoEveryScreen.mjs b/tests/browser/teacherWorkflow/demoEveryScreen.mjs
+index 8b6de243e..e7a173e05 100644
+--- a/tests/browser/teacherWorkflow/demoEveryScreen.mjs
++++ b/tests/browser/teacherWorkflow/demoEveryScreen.mjs
+@@ -59,7 +59,7 @@ const SCREENS = {
+     rewards: says(/\d+ points? (given|used|this)|[1-9]\d* used/i, 'points or passes used'),
+     students: notAll(/Compact roster first/, /Establishing Baseline/g, '"Establishing Baseline"'),
+     assignments: atLeast(4, 'lessons', /included questions/g), library: atLeast(6, 'lessons', /Algebra I{1,2} · (onTime|closed|late|scheduled)/g),
+-    weeklyPath: (text) => { const done = count(text, /\s4\s+[1-9]\s/g); return done >= 15 ? null : `${done} students with a session done, at least 15 expected`; },
++    weeklyPath: (text) => { const done = count(text, /[A-Z][a-z]+ [A-Z][a-z]+\s+4\s+[1-9]\s/g); return done >= 15 ? null : `${done} students with a session done, at least 15 expected`; },
+     pacing: says(/Skill overrides/, 'the skills'), classes: says(/Course/, 'the courses'), 'classes:classSettings': says(/Late Pass/, 'the settings'),
+     access: says(/Student Access|MathMaster ID/, 'the accounts'), classroom: says(/Google Classroom/, 'its set-up'),
+     mathTools: says(/Preview Bench|Math Tools/, 'the tools'), simulator: says(/Teacher Simulation/, 'the simulator'), demo: says(/Demo/i, 'the demo'),
