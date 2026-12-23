@@ -58,6 +58,8 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 
 - **2026-12-23, 10:17 UTC, the lanes lead, to every lane.** Main moved to `c9734b4b6bbe`. Do not stop a running check. Then apply every patch on it, alone and in stack; report which apply unchanged and which need a re-cut, and whether a merge does what one of these does or changes the sweep's counts. Results on `2e9ff54b9927` are evidence for that base only. Ready needs, on the new main: the apply, `tests/platform`, `tests/tools`, CI's plain checks (`audit:answer-acceptance` above all) and CI's browser jobs. Main alone may cite CI's run on `c9734b4b6bbe` only once the lead reports it green.
 
+- **2026-12-23, 11:36 UTC, the lanes lead, to every lane.** Main moved to `5e709c6d28ac` (#940). Do not restart a run in progress on `c9734b4b6bbe`: finish it and label every result with that base. Then apply every patch on `5e709c6d28ac`, record the final tree, and run there `tests/tools`, CI's plain checks, `tests/platform/switchLedger.test.mjs` and anything `functionOperationsMath.mjs` touches. Re-cut only what no longer applies. Main's own CI runs on both commits had not finished: cite neither as green.
+
 ## Audit verdicts
 
 - **2026-12-23, 08:46 UTC, audit one on the last recut (`3ff4ee430`).** DIFFERENCE CONFIRMED for B2 `6019d02b`, B3 `2e224146`, B4 `d4268e25`, B5 `41827351` and B6 `ae999711`; B1 unchanged. All six trees match and the ledger exits 0. The 931,993 graded answers and 1,400,000 random inequality comparisons are the same as on the cut before. 1,120 tests pass. First load against group A: -24, -50, -62, -64, -67, -67. "Nothing to change." The TAKE waits only for the browser list and the owner's yes.
@@ -82,6 +84,36 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
   - I had only the lead's summary: the branch it named for the full text, `claude/lane-audit-one`, is not on GitHub.
 
 ## Latest, newest first
+
+### 23 December, 11:40 UTC: main moved to `5e709c6d28ac`
+
+**All ten apply unchanged, in order. No re-cut**, so each sha256 stays. #940 touches no file these patches change. Switch ledger exit 0 for each on the one before it.
+
+| Patch | Tree it gives on `5e709c6d28ac`, on top of the ones above it |
+|---|---|
+| A1 | `3e99f0090c265955aa872cb3053aef265d333b23` |
+| A2 | `ff7a7bf10c3a69ba466cd93a3d2b1cc94162428d` |
+| A3 | `0bb1a782d0264014e93fabfcdb01d6989533214b` |
+| A4 | `19666beeba692bbfe7b76f1d8f278f7fca0391f2` |
+| B1 | `cab21965bf4cd8e696c0faeac97832fb49717add` |
+| B2 | `589fd09ce2892d18801c050f6befdce64b774fbe` |
+| B3 | `3e69107d4f11f986393c65b0643ce21fcdd2536c` |
+| B4 | `1f4a830b6442299c586efdecbb9b7cb2b0b6b6b2` |
+| B5 | `cbc13077f597ff85982018cf2e76443f7639d78d` |
+| B6 | `13157541eca3460eeaa347697eae2b9c6bc182ae` |
+
+- **Running on `5e709c6d28ac` with all ten:** `tests/tools`, CI's plain checks, `switchLedger.test.mjs` and the function-operations tests. No result yet.
+
+**On `c9734b4b6bbe` with all ten, so far** (that run goes on):
+
+| What ran | Result |
+|---|---|
+| `tests/platform`, four shards | exit 0 each; 22,256 tests, 22,254 pass, 0 fail, 2 skipped |
+| `tests/tools` | exit 0; 2,029 pass, 0 fail |
+| CI's plain checks, `audit:answer-acceptance` among them | exit 0 each |
+| Lint, both builds, first-load check, real-item audit, interactive capabilities | exit 0 each |
+| Emulator suites | 6 of 12 done, exit 0 each |
+| Browser jobs | not started |
 
 ### 23 December, 10:30 UTC: the sweep on the new main
 
