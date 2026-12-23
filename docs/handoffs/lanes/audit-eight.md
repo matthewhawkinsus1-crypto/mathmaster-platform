@@ -62,7 +62,7 @@ Found while auditing GEOMETRY-B2. It is on main today (`5f52032a5`; the three fi
 
 ### The fix for the Honors save fault (`setup-review-own-changes`, no switch)
 
-**Now `fad93c1039f2`, tree `efacaa81c0b5`, on the third cut above: TAKE, once the lane's full suite is clean.** Only 11 lines of tests are new since `94fe576fadaf` (tree `24360edc14b0`). They are the two tests I asked of the guard, and both of my faults are red now.
+**Now `fad93c1039f2`, tree `efacaa81c0b5`, on the third cut above: TAKE.** The lane's full suite: 22,176 tests, 22,174 pass, 0 fail, 2 skipped. Only 11 lines of tests are new since `94fe576fadaf` (tree `24360edc14b0`). They are the two tests I asked of the guard, and both of my faults are red now.
 
 - **What I owed it is done.** The first cut (`04563ac0f4ad`) let Save open on a saved Test the server would refuse. That half is out, with its row in the note, and nothing else changed. A Test waits for the server again, as on main.
 - Two of the tests I asked for are in: a late date after its due date moves, and errors the lesson already had.
@@ -83,7 +83,8 @@ From `claude/lane-polish-fixes` (`1c4b0fd3c`), eight files on main `e9327740c` w
 - All eight sha256 match and give the eight trees stated, the last `f412fa9b2ff1`. Ledger 0 after each file, against the one before and against the base; lint 0 after each.
 - `GRADEBOOK-TABLE` (file 02) and `AI-NOT-SET-UP` (file 05) are there line for line. What differs is ledger punctuation and, in the gradebook file, lines that belong to another patch of the same group.
 - `LESSON-FILES-NO-DISTRICT-NAME` and `SYSTEMS-3X3-LESSON` (file 08) give the same files, byte for byte.
-- My own full run on the last tree is going. Its count comes here.
+- My own full run on the last tree, in 12 parts: 22,254 tests, 22,252 pass, 0 fail, 2 skipped.
+- **The set is still not ready to land.** The lane says "The keyboard link is not printed" in file 04, one of audit nine's, fails the large-text browser walk that CI runs. My run has only the platform tests, so it could not show this. The set will be cut again.
 
 ### Geometry on paper, and the proof fixes (switch off)
 
@@ -113,6 +114,15 @@ The rest of A7 is right. I looked at the pages. The proofs, their tables and the
 ### Lesson and My Math Path content, patches 6 to 15 (no switch)
 
 From `claude/lane-content-fixes`, on the exam patches. All need the owner's yes. Changes to answer keys and marking are audit ten's.
+
+**I passed a wrong worked answer.** `CONTENT-FIXES-4-EXPLANATIONS` (`fe6c079eb7ba`) must not land: my TAKE on it is withdrawn. In Absolute Value Transformations Bridge, practice question 8 gives each student their own numbers, but the worked answer said "The maximum is 6" to everyone. Audit two found it. I checked that each sum was true, not that it was about the student's numbers.
+
+**The eight files for pull requests (`PR-1` to `PR-8`), read 23 December.** They replace the patches in this section and the exam ones, on `main` `06dfdc163` with #931.
+
+- All eight trees match, the last `3068b8144`; ledger 0 after each, lint 0.
+- I merged main into the tree I had audited and compared. Besides the ledger and the rebuilt release identity, only two files differ: the lesson above, and its new test. So the verdicts below hold for the eight files.
+- **`PR-3-WORDING-AND-EXPLANATIONS` (`be117d605e63`): TAKE,** once the full run on PR-8 is clean, with the owner's yes. The answer now names the student's own endpoints and maximum.
+- My own check of every lesson question that draws its numbers: 413 questions, 30 versions each, 12,390 in all. No worked answer is the same for two different answers, all 7,260 sums I could read are true, and no blank is left unfilled. On the old text the same check finds the fault.
 
 | Patch | Verdict |
 | --- | --- |
@@ -144,15 +154,38 @@ What I ran:
 
 Raised, not owed: once a point is placed, the instruction in the enlarged view no longer says it must be a solution. `sat:A.3B:psda-greatest-interval-rate` says "how much y rises" where y can fall. One TSIA2 hint says "car" for the question's "vehicle". The ASVAB option "added, not multiplied" still has the error tag for a ratio turned over.
 
+### Batch seven of polish fixes, three patches (no switch)
+
+From `claude/lane-polish-fixes` (`ae46d04b6`), each alone on main `e9327740c`. All need the owner's yes. The lane's full run is still to come.
+
+| Patch | Verdict |
+| --- | --- |
+| `RECOVERY-SAYS-THE-CAP` `2388f236dbd7` | **TAKE,** once the full suite is clean |
+| `TEAMS-TAB-WITHOUT-CLASSES` `4647690e3357` | **TAKE,** once the full suite is clean |
+| `CLOSED-RECOVERY-NOT-READY` `3c2cfda8d2c9` | **TAKE WITH CHANGES** |
+
+**Owed on the closed Recovery box: one sentence that can be untrue.** On a closed lesson it says for the whole class "The final submission date passed; the original stands." If a student finished a Recovery in time, their original does not stand. In the test school the first patch then says, a few lines below, "Recovery 100% recorded at the 90% recovery cap". A Recovery held for the teacher's decision is not settled either. Beside one student for whom it closed, the sentence is right. For the class, say only that no student can start or finish a Recovery now, and test it on a lesson with a finished one.
+
+What I ran:
+
+- Trees and sha256 match, and the ledger is 0 for each. **They do not go on together as they are:** all three change the same lines of the CI workflow and its test, and the first and third the same ledger file. I joined them by hand, keeping every line: ledger 0, lint 0, 691 of 691 tests, and all three browser checks pass on the join, on a laptop and a phone.
+- Built files that differ, besides the list of files: one for the first (assignment details), one for the second (grade export), three for the third (assignment details, Pre-Flight and the box they share).
+- **The numbers in the first patch are the student's own:** the same rule, the same limit saved when they started, the same original as on the student's panel. No score changes.
+- The closed box on a lesson with two finished Recoveries, and on one with a held one, opened by keyboard, dark, at 1366 and 390.
+- TEAMS for a teacher with classes: the "no classes" line never appears while the screen opens.
+- Nine faults of mine, eight red. The green one changes nothing a teacher can see.
+
+Raised, not owed: a student given more time is seen only after "Show who can recover" is pressed. Until then the box says "Closed" for them too. Also, if a reduced workload leaves the original without a score, the first patch would write "(original null%)". That text is the server's own, and I did not find a student it happens to.
+
 ### Accessibility: the gaps found while writing the report (no switch)
 
-From `claude/lane-accessibility-fixes` (`cdf48eefc`), three patches on main `2e9ff54b9`. Together they give tree `1ba53f0976e3`, as the note says. Ledger 0 for each, lint 0, 33 of 33 of the changed platform tests. The lane's full run on the three is still to come.
+From `claude/lane-accessibility-fixes` (`cdf48eefc`), three patches on main `2e9ff54b9`. Together they give tree `1ba53f0976e3`, as the note says. Ledger 0 for each, lint 0, 33 of 33 of the changed platform tests. **The last two were cut again** (`64bbd598f`, tree `65f6ee1f9c93`) with the three tests I asked for; only three test files differ, and 34 of 34 pass. The lane's full run on the three is still to come.
 
 | Patch | Verdict |
 | --- | --- |
 | `A11Y-CERTIFY-SIGN-IN`, second cut `c549086bb10b` (tests only) | **TAKE,** once the full suite is clean |
-| `A11Y-LESSON-NOTES-PDF-TEXT`, second cut `5e705836ee25` | **TAKE,** once the full suite is clean, with the owner's yes |
-| `A11Y-REPORT-GAPS` `8a124668ba27` | **TAKE,** once the full suite is clean, with the owner's yes |
+| `A11Y-LESSON-NOTES-PDF-TEXT`, third cut `cb65c1e72ae1` | **TAKE,** once the full suite is clean, with the owner's yes |
+| `A11Y-REPORT-GAPS`, second cut `465365946652` | **TAKE,** once the full suite is clean, with the owner's yes |
 
 **Certify sign-in.** The first cut (`da0a73f7a9cc`) is void: one platform test started a browser run by importing its driver, so it could never pass in CI. The second cut reads the driver as text. The certification of the sign-in screen, run by me: 6 states, desktop and phone, 0 violations.
 
@@ -162,13 +195,13 @@ From `claude/lane-accessibility-fixes` (`cdf48eefc`), three patches on main `2e9
 - I gave it awkward notes: Spanish, Chinese, an emoji, brackets, backslashes, a system of equations, an empty bullet and more than 230 different characters. Title, language, order and text all come out right.
 - The PDF/UA-1 checker now reports one thing: the file does not say that it is PDF/UA. The lane left that out on purpose. **The report must not claim PDF/UA.**
 - The first cut's text also read correctly in Chrome's own PDF engine and two other readers. I read the second cut in Chrome's engine again. Nobody has tried Acrobat or a real screen reader on it.
-- Seven faults of mine, five red. **Asked, not owed: two tests.** Text placed upside down on the page is green, and so is a page whose marks point at another page's parts.
+- Seven faults of mine, five red. The two green ones are text placed upside down on the page, and a page whose marks point at another page's parts. The third cut has a test for each.
 
 **The report's gaps.**
 
 - Marks that pulsed without end now stop. All eight are done in under five seconds, by my own sum. The low clocks keep one class for their last ten seconds, so by the code the pulse does not start again each second. I did not watch one in a Live Challenge.
 - The area model names its wrong cells in words. **The lane asked if this gives anything away. It does not:** the words use the same list as the red edges and show only when they do.
-- Its browser check passes, 3 of 3. Six faults of mine, five red. Asked, not owed: a test for the short sentence shown when every cell is wrong.
+- Its browser check passes, 3 of 3. Six faults of mine, five red. The green one, the short sentence shown when every cell is wrong, has a test in the second cut.
 - Raised: when every cell is right and only the product is wrong, the message still opens "Multiply the signs and the numbers".
 - Not run by me: a full suite, a list of the built files that differ, and the area model in dark or on a phone.
 
@@ -375,7 +408,7 @@ From `claude/lane-polish-fixes` (`922199798`), each alone on main `32a5b9bb4`. A
 | Patch | Verdict |
 | --- | --- |
 | `CONTENT-FIXES-3-WORDING` `e6867112f622` (tree `f03cd40c3`) | **TAKE** |
-| `CONTENT-FIXES-4-EXPLANATIONS` `fe6c079eb7ba` (tree `b45030837`) | **TAKE** |
+| `CONTENT-FIXES-4-EXPLANATIONS` `fe6c079eb7ba` (tree `b45030837`) | **WITHDRAWN on 23 December:** one wrong worked answer. `PR-3` replaces it; see "patches 6 to 15" |
 | `CONTENT-FIXES-5-TAGS` `1adaa33aafc0` (tree `6139c1f56`) | **TAKE for wording and tags, once my full run is clean**; its keys are audit ten's |
 
 - **What I owed them is done.** The inverse question takes a typed right answer for every h and k from -3 to 3, and refuses three wrong ones each time. No question shows two signs in a row. "0-(-7)" now makes 7.
