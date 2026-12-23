@@ -2,6 +2,14 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-23 (UTC): 2, 4 and 5B cut again, tests only; one browser check is red and being traced
+
+- **A mistake of this lane's, found by the audit.** 2 and 4 had pointed five of `main`'s tests at a plain function beside the one the export calls, and 5B let one test read two files as one, so a fault in the export could pass them. The tests are back as `main` has them, with what each patch makes necessary and no more. **Use `2.R2`, `4.R2` and `5B.R5`.** Every planted fault goes red.
+- **Every other patch file is unchanged and applies as it is.** Outside `tests/`, every tree is the same as before.
+- Every test of `main`'s that the stack edits is in one table in `slice-patches/README.md`: old, new, and what `main`'s own copy does on the patched code.
+- **The full suite has not run on the recut stack yet.** The counts below are from before it.
+- **Browser checks, 1 to 4E on `main` `2e9ff54b9927`: 15 passes, 1 red.** `studentShellLargeText.mjs --check=targets,s5,targetsize,workviewheader` could not reach the secure exam's start screen within 180 seconds, on either size; the rest of it is ok. CI passed it on `main`. The same screen is being run here on `main` alone and with the patches. Nothing here changes that screen's code, but **until this is traced, 1 to 4E are not ready.**
+
 ## 2026-12-23 (UTC): no patch here is delivered until CI's browser checks have been run
 
 By the lead's new rule. 1 to 4E come first: 92 of CI's 211 browser commands open a page that can load a file they change. They run behind the shared rig with the patches on `main` `2e9ff54b9927` (tree `82627f83…`); the other leg is `main`'s own CI run 51261092933 on that commit, all green, its three nightly jobs skipped. Then 4D, then 5 to 12.
