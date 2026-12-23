@@ -22,7 +22,7 @@ Base main `2e9ff54b9927`. `slice-patches/student-screens/batch-3/`. Each stands 
 | F57-TAB-WHILE-LOADING | Nothing looks different. A student who tabs onto a button while it says "Loading this question…" stays there; the cursor was pulled into the answer box (F57) | `restoredDraftFocusRaceJourneys.mjs`, `ONLY=loading` | none: nothing to see |
 | BLANK-POWER-RAISED | Rational Exponents: the label "x^5 · x^3 = x^?" raises its question mark; two of the three labels drew it on the line | `mathSpeech.mjs`; red when the fix is taken out | laptop: [before](polish-student-screens/batch-3/power-laptop-before.jpg), [after](polish-student-screens/batch-3/power-laptop-after.jpg) phone: [before](polish-student-screens/batch-3/power-phone-before.jpg), [after](polish-student-screens/batch-3/power-phone-after.jpg) |
 
-**All twenty-one together** (batch 1, the interval's third cut, batch 2, batch 3) make tree `ecb7ae679d1d` on this main. New clashes, in ledger records only: `WeeklyPathGoalPanel` and `mathDisplayFormat`. Ledger 0.
+**All twenty-one together** (batch 1, the interval's fourth cut, batch 2, batch 3) make tree `14f88dc1d7b2` on this main. New clashes, in ledger records only: `WeeklyPathGoalPanel` and `mathDisplayFormat`. Ledger 0.
 
 **What ran.** Every browser check above, behind the proved rig, at 1366 and 390, except the fraction (390 only) and F57 (1366 only: touch screens do not take the cursor). For F57, also every other scene of its driver but `repeat`. The platform test files that name what each patch touches: all pass. Mutations: F57 three, the raised question mark one, all red. Ledger 0 on each. No server function.
 
@@ -60,7 +60,7 @@ Batch 2 is +28 bytes by content on each Home and 0 on sign-in: Test not taken +1
 | FOCUS-ON-ONE-BOX | A question with one box no longer says "Focus on: Expression for y." | `submitAndFinishJourneys.mjs` | laptop: [before](polish-student-screens/batch-2/focus-laptop-before.jpg), [after](polish-student-screens/batch-2/focus-laptop-after.jpg) phone: [before](polish-student-screens/batch-2/focus-phone-before.jpg), [after](polish-student-screens/batch-2/focus-phone-after.jpg) |
 | ROW-212-PRACTICE-SPELLING | "practice", not "practise"; "colors", not "colours" | `myMathPathProgress`, `pathTopicBrowser`, `pathSessionEnd`, `afterLastMiss`; red on main seen for the first | words in its note |
 
-**All sixteen together** (batch 1, the interval, batch 2, in the order they are listed) make tree `7d195560aa14` on this main (`3b8f57b296b8` with the interval's second cut, which is what the full run below holds). They clash in ledger records only: `PathSessionPlayer`, `studentGradeCenterModel`, `LiveChallengeFieldQuestion` and `QuestionEngine`, each under `docs/plans/switch-ledger/src/`. Joining both sides' entries, in key order, is enough.
+**All sixteen together** (batch 1, the interval, batch 2, in the order they are listed) make tree `ec958b47467a` on this main (`3b8f57b296b8` with the interval's second cut, which is what the full run below holds). They clash in ledger records only: `PathSessionPlayer`, `studentGradeCenterModel`, `LiveChallengeFieldQuestion` and `QuestionEngine`, each under `docs/plans/switch-ledger/src/`. Joining both sides' entries, in key order, is enough.
 
 **Full platform suite.** On all sixteen, on the older main `e9327740ce0d`, alone: 22,173 run, 22,169 passed, 2 failed, 2 skipped. The test rebound in batch 1 passed. The two failures were this lane's, and neither was product code: row 109's driver took a screenshot without the touch helper (mended in the patch), and the script that stacks the patches wrote ledger entries out of order (not in any patch). **A second full run, on the newest main with both mended, is running as this is written. Batches 1 and 2 are not READY until its result is here.**
 
@@ -70,7 +70,7 @@ Batch 2 is +28 bytes by content on each Home and 0 on sign-in: Test not taken +1
 
 ## Ready for audit, 23 December: INTERVAL-KEEPS-BOTH-ENDS, HELD for the owner's yes
 
-A student is shown wrong mathematics on main today. `slice-patches/student-screens/interval/INTERVAL-KEEPS-BOTH-ENDS.patch`, **third cut**, base main `2e9ff54b9927`, sha256 `d7e5a7de81ba7170b4646bba420eac9979ab1d8eb082f46d911faac1cbc267aa`, tree after `6b99333df4d759f88df6c51e9cc8390565456b2a`. Withdrawn: `42d5776b…3228` (its mended brackets were a little heavier than the others, so the half-open choice, often the right answer, stood out; the worksheet lane saw it) and `679fe284…7f67`. Found by the worksheet audit.
+A student is shown wrong mathematics on main today. `slice-patches/student-screens/interval/INTERVAL-KEEPS-BOTH-ENDS.patch`, **fourth cut**, base main `2e9ff54b9927`, sha256 `b56985893d5c43bf123b2d8369c8b93cef7dfecbeba01506d906805ad3f026f4`, tree after `a423dbafa830ff260cab42742139526a7b6d96f1`. Withdrawn: `d7e5a7de…67aa` (the same product code; the audit's test values were added after it), `42d5776b…3228` (its mended brackets were a little heavier than the others, so the half-open choice, often the right answer, stood out; the worksheet lane saw it) and `679fe284…7f67`. Found by the worksheet audit.
 
 | Written in the lesson | Drawn on main | With the patch |
 | --- | --- | --- |
@@ -83,11 +83,13 @@ Pictures, the real third Warm-Up question of Inverse Linear Functions: laptop [b
 
 **The cause and the cure.** MathLive's plain-text reader wants brackets in matching pairs. One new function in `src/mathDisplayFormat.js` writes the broken ends as MathLive's own bracket commands; one line in `src/MathDisplay.jsx` calls it last. Every choice, label, card and equation that MathDisplay draws goes through that line. A formula drawn as LaTeX never had the fault. Read aloud and the screen reader's words were already right, and are now tested. No stored answer and no marking changes. The paper side can call the same function; the worksheet lane has been asked.
 
-**What ran on this cut.** The unit test reads what MathLive itself makes of 32 intervals in 5 settings each, and of every interval in the built-in lesson files; three mutations turn it red, one of them the old heavier brackets. `mathSpeech.mjs` behind the proved rig, at 1366 and 390: red on main, green with the patch. All 50 platform test files that name the maths display, on the sixteen together: 523 of 523. Lint 0, ledger 0. No server function.
+**An interval inside round brackets.** The audit found that the second cut drew "(domain: [0, ∞))" and "([0, 3) ∪ (5, 8])" as nothing, because MathLive counts quoted brackets. It does not count the bracket commands, so this cut draws them, and "(x ∈ (0, 5])", rightly with no further change. All three are in the unit test, and so is "(a + b]", left as written.
+
+**What ran on this cut.** The unit test reads what MathLive itself makes of 32 intervals in 5 settings each, and of every interval in the built-in lesson files; four mutations turn it red, one of them the old quoted brackets. `mathSpeech.mjs` behind the proved rig, at 1366 and 390: red on main, green with the patch. All 50 platform test files that name the maths display, on the sixteen together: 523 of 523. Lint 0, ledger 0. No server function.
 
 **Not run on this cut:** the first load (the second cut was 0, 0 and 0; to be measured again), the full platform suite (the run under way holds the second cut; this one goes into batch 3's run), the rules suite, build:firebase.
 
-**On the newest main `2e9ff54b9927`:** batch 1's five patches and the interval patch apply as they are. Trees there: ROW-24-YOUR-ANSWER `521fee2c9912`, ROW-23-ONE-CONTINUE `00e1582bf4e9`, ROW-168-ASSIGNMENTS-OPENS-ON-WORK `3731af7c3e84`, ROW-55-DUE-TODAY-ONCE `bb97ba3cee8b`, ROW-246-RADICAL-FACTORS `c3d5801f7092`, INTERVAL-KEEPS-BOTH-ENDS `6b99333df4d7` (third cut).
+**On the newest main `2e9ff54b9927`:** batch 1's five patches and the interval patch apply as they are. Trees there: ROW-24-YOUR-ANSWER `521fee2c9912`, ROW-23-ONE-CONTINUE `00e1582bf4e9`, ROW-168-ASSIGNMENTS-OPENS-ON-WORK `3731af7c3e84`, ROW-55-DUE-TODAY-ONCE `bb97ba3cee8b`, ROW-246-RADICAL-FACTORS `c3d5801f7092`, INTERVAL-KEEPS-BOTH-ENDS `a423dbafa830` (fourth cut).
 
 ## Batch 1, 04:58 UTC on 2026-12-23: five patches, ready for audit, each HELD for the owner's yes
 

@@ -1,6 +1,6 @@
-From 0b70ecf93f579a91e51f89c097dc57dc37275383 Mon Sep 17 00:00:00 2001
+From a7990b8bfeb20f692928ac977b7e17bdc3ad7aa7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 06:23:43 +0000
+Date: Wed, 23 Dec 2026 06:46:12 +0000
 Subject: [PATCH] An interval is drawn with both its ends
 
 Found by the worksheet audit. Its brackets are MathLive's own, so no choice stands out. Waits for the owner's yes.
@@ -11,11 +11,11 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
  .../switch-ledger/src/MathDisplay.jsx.json    |  4 ++
  .../src/mathDisplayFormat.js.json             |  3 +
  src/MathDisplay.jsx                           |  4 +-
- src/mathDisplayFormat.js                      | 35 +++++++++++
+ src/mathDisplayFormat.js                      | 35 ++++++++++
  tests/browser/mathSpeech.mjs                  |  8 +++
  tests/browser/mathSpeechMain.jsx              |  3 +
- tests/platform/intervalEndsDisplay.test.mjs   | 62 +++++++++++++++++++
- 8 files changed, 134 insertions(+), 2 deletions(-)
+ tests/platform/intervalEndsDisplay.test.mjs   | 67 +++++++++++++++++++
+ 8 files changed, 139 insertions(+), 2 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/student-screens-interval-ends.md
  create mode 100644 docs/plans/switch-ledger/src/MathDisplay.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/mathDisplayFormat.js.json
@@ -173,10 +173,10 @@ index 37d77ae02..995abdd86 100644
  
 diff --git a/tests/platform/intervalEndsDisplay.test.mjs b/tests/platform/intervalEndsDisplay.test.mjs
 new file mode 100644
-index 000000000..d303ad491
+index 000000000..ff180c3a0
 --- /dev/null
 +++ b/tests/platform/intervalEndsDisplay.test.mjs
-@@ -0,0 +1,62 @@
+@@ -0,0 +1,67 @@
 +// An interval is drawn with both its ends. MathLive's plain-text reader wants matching pairs: the choice "[0, ∞)" was
 +// drawn "0, ∞)" and "(−∞, 1]" as "(−∞, 1])" on the domain and range questions. This reads what MathLive itself makes of
 +// the markup MathDisplay hands it. The page is read by tests/browser/mathSpeech.mjs.
@@ -211,12 +211,17 @@ index 000000000..d303ad491
 +  }
 +});
 +
++// MathLive's reader counts brackets, quoted ones too: with the ends written as quoted text the first two drew nothing.
++test('an interval inside round brackets keeps its ends, and so do the brackets round it', () => {
++  for (const value of ['(domain: [0, ∞))', '([0, 3) ∪ (5, 8])', '(x ∈ (0, 5])', 'f([a, b))', '((0, 1], 5)']) assert.equal(drawn(value), ends(value), value);
++});
++
 +test('a letter after an interval stays apart from its bracket', () => {
 +  for (const value of ['[0, 5) x', '(1, a]b']) assert.equal(drawn(value), ends(value), value);
 +});
 +
 +test('what MathLive already draws rightly is left as written', () => {
-+  for (const value of ['[0, 20]', '(0, 1)', '(−∞, ∞)', 'f(x) = 2(x + 1)', '(2, 3), (4, 5)', '[2, 3', '3)', '"m [cm, in)"', '']) assert.equal(intervalEndsToMathMarkup(value), value, value);
++  for (const value of ['[0, 20]', '(0, 1)', '(−∞, ∞)', 'f(x) = 2(x + 1)', '(2, 3), (4, 5)', '(a + b]', '[2, 3', '3)', '"m [cm, in)"', '']) assert.equal(intervalEndsToMathMarkup(value), value, value);
 +  assert.equal(intervalEndsToMathMarkup('[0, \\frac{1}{2})', 'latex'), '[0, \\frac{1}{2})');
 +});
 +
