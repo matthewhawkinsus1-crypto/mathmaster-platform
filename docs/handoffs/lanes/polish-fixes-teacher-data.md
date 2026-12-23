@@ -2,11 +2,19 @@
 
 Newest first.
 
+## 2026-12-23, 23:15 UTC: main's own CI on `5083a3cd6aac` finished red, in one browser job
+
+- **Run 51418936180, first attempt: 99 jobs succeeded, 3 nightly jobs were skipped, 2 failed.** The two are `work-view-stage-4-certification / certify (android-landscape)` and the CI gate, which is red because of it.
+- **What it said:** `dataModelingLab`: "resize/orientation changed mathematical state after changed a selection". The other 25 tools passed.
+- **It is not from this lane:** main had none of these patches. With all of them joined, the same job exits 0 here, 26 tools of 26 (one run).
+- **Not known:** whether it is chance or a real fault that shows sometimes. Not run again here on main alone. It speaks of a tool's state changing when the screen turns, so it is worth a look before it is called chance.
+- **So for main alone:** each of the other browser jobs in the table below is a success on this main in that run, the two `forced-colours-lab` jobs included. `certify/android-landscape` is the one job red on main and green with the stack.
+
 ## 2026-12-23, 23:10 UTC: the first 47 of 80 browser jobs on the newest main
 
 - **Main `5083a3cd6aac`, all patches joined, tree `c322cfcc440f`, rig `5b720c821`, CI's fonts, the real host blocked.** 45 jobs exit 0. Two exit 1: `forced-colours-lab/desktop` and `/phone`.
 - **The two reds are the rig's known local row and nothing else:** in each, `forcedColorsSelfTest.mjs` exits 1 on `math-fixed-colour`, light, alone (red on main alone too, per the rig's `KNOWN-LOCAL-RESULTS.md`; not run again here on main), and the job's next command, `forcedColorsCertification.mjs`, exits 0 with 170 readings of 85 scenes.
-- **Still to come on this main:** the other 33 jobs (started 23:07), first-load bytes, the plain checks, the full platform suite, the 38 emulator suites. Main alone is not in this table yet.
+- **Still to come on this main:** the other 33 jobs (started 23:07), first-load bytes, the plain checks, the full platform suite, the 38 emulator suites. Main alone: see the entry above.
 
 | Job | Exit code with the stack | Seconds |
 | --- | --- | --- |
