@@ -4,8 +4,9 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| LETTER-ALONE-FINISHES `cebaa97c8c26…` and its words, re-cut `997881f8c412…` | **CONFIRMED: TAKE**, once the owner says yes to the wider rule and CI's browser jobs are in |
+| REVIEW-ASKS-FIRST `d37b66c0333a…` and REVIEW-TITLE-ONCE `dcf2fcae8952…`, on the newest main `5083a3cd6aac` | The verdicts stand, but both **need a re-cut**: a record file each clashes, no code |
 | SECURE-TEST-FACTOR-BOX-KEY, re-cut `98497a891cb6…` | **TAKE**; the owner has said yes to the fix (Q204, by the lane's note) |
-| LETTER-ALONE-FINISHES and its words, on the newest main `7ce89961f5ce` | The verdict stands, but the pair **needs a re-cut**: one record file clashes, no code |
 | WHOLE-BANK-CHECKER, new cut `430bdf8fcfe4…` on `6cfea1a5890e` | **CONFIRMED: TAKE** |
 | PATH-BANK-REGRESSION-TOLERANCE on SIMILAR-PROBLEM `4992ef0dcf00…` | **TAKE**, once the owner says yes (it marks more strictly) and CI's browser jobs are in |
 | WHOLE-BANK-CHECKER `d3d76b7b7b8c…` on the newest main `c31cb695c453` | Red there: 132 answers were not in its record. Replaced by the new cut |
@@ -105,6 +106,30 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## LETTER-ALONE-FINISHES and its words, cut for main's new step credit: CONFIRMED, TAKE once the owner says yes to the wider rule and CI's browser jobs are in
+
+**Covers:** `claude/lane-solver-anywhere-design` at `f5e8a2117`, `slice-patches/letter-alone/`, on main `7ce89961f5ce`. LETTER-ALONE-FINISHES, sha256 `cebaa97c8c26d8fae8ceeb70c36361fbf5417674e988500d6e74a323a6559e06`, unchanged: tree `96946708dc89`. SOLVED-BOARD-WORDS-AFTER-LETTER-ALONE, sha256 `997881f8c412867524fb6c5b35095fb66d7a0238575fadd8ba825cad604f4f37`, on it: tree `8ad221f1845a`. Both are the lane's. I did not build the lane's stack of thirteen.
+
+- **Only the ledger record moved.** Every other line of the words patch is the same as in the cut I took. Ledger 0 at each step and on main. 204 tests of the lane's list pass, 0 fail.
+- **The question the lane asked:** main now pays credit only for a step that makes progress (#951). This rule sometimes asks for one more Simplify, because the letter must stand alone as written. Is there a board where it asks for that step and main pays nothing?
+
+**In practice, no.** I had a program work through about 6,000 random equations through the app's own moves, kept as written, some with sensible moves and some wandering. The rule asked for the extra Simplify on 217 boards. **All 217 pay.** The reason holds beyond the sample: a move that pays starts the measure again from what it wrote, and a bare letter is the shortest thing there is.
+
+**It can be made to pay nothing, by hand.** I built saved states and tried about 40 ways of writing the letter unfinished. It pays nothing only when the student has already used up main's allowances and their last move went nowhere, with that side having been one number or letter before; or, with the allowances used up, for a side written "--w" or "+w". None came up in the 6,000.
+
+**Even then it costs the student nothing.** Main never calls such a step wrong and takes no try, step credit counts only for work left unfinished, and finishing gives full marks.
+
+- **Not done:** I did not click such a board through in a browser. The credit was read by calling main's own function, the one the board and the server both use. The whole platform suite and the browser jobs are not run on this cut, by me or yet by the lane.
+- The owner's question is the same as before: may an equation count as solved only when the letter stands alone as written?
+
+## The newest main, `5083a3cd6aac`
+
+It lets a teacher see their own classes (#901) and changes many teacher files. Two of my patches no longer apply, each only because of a ledger record: **REVIEW-ASKS-FIRST** (`LessonPreflightModal.jsx.json`) and **REVIEW-TITLE-ONCE** (`workspaceAssignmentActions.js.json`). Their code applies, and their own tests pass on that main. They need re-cuts that start from main's records. Because #901 changes the same two screens, I will drive the review again when they come.
+
+All the others apply with the same hash, ledger 0, and share no file with #901. Trees: LETTER-ALONE with its words `427f3f89461f`; the two secure-test patches `2b9e3f47bd8e`, with the checker `3142900178be`; the regression patch `82808c1f63ff`; PATH-A, PATH-B and the sentence `e9f391b597e5`; REPORT-SAVED-PATH-SETTINGS `60f1c63c147d`; the repair pair `eb078bb4235a`; ASSIGNMENT-MENU-FITS `585b1d2d4b75`; COMBINED-NINETEEN `713b72e7a251`; ONE-SUBMIT `4a7cc5246c35`; the goal lane's four `54c9187afc62`. Built, nothing run.
+
+**On `7ce89961f5ce`, my step-solver browser runs again,** as the lanes lead asked: COMBINED-NINETEEN (`4ff55475a62a`), Stage 4 on three sizes with 26 tools each, `oneSubmitInWorkView` 178 checks, the accessibility scenes and `studentAccessibleNames`. All pass, and no page tried a real host.
 
 ## SECURE-TEST-FACTOR-BOX-KEY, the re-cut: TAKE
 
