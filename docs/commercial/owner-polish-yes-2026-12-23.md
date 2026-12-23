@@ -1,6 +1,6 @@
 # Small polish fixes waiting for your yes
 
-23 December 2026, 10:35 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 27, 114 rows.** Groups 17 to 27 are new; 27 was added at 10:35. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
+23 December 2026, 11:36 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 28, 117 rows.** Groups 17 to 28 are new; 28 was added at 11:36. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
 
 **To answer:** "Yes to polish group 1", or "Yes to polish group 1, but not row 38". Words in quotes are new words on the screen. Where no words are quoted, only the look changes.
 
@@ -33,6 +33,7 @@
 | 25 | New: attendance, class names, small teacher fixes | 12 | not looked up |
 | 26 | New: a question that closes on a miss, the reference sheet beside Work View, bell times | 4 | nothing; the bell times: 80 bytes on the teacher's side |
 | 27 | New: five faults that two lanes had each mended | 5 | row 406: 14 bytes for students, 876 for teachers; the rest: nothing, or not looked up |
+| 28 | New: Weekly Path and one student's My Math Path, on the teacher's side | 3 | not looked up |
 
 For size: a teacher's first page is about 800,000 bytes, a student's about 690,000. The student's page has only about 1,000 bytes left before our own size check fails, so the four sign-in fixes use a sixth of that.
 
@@ -350,6 +351,16 @@ The integrator lead chose one fix for each on 23 December, all from the polish f
 | 420 (rest) | The teacher's list shows a Recovery of 100% and a recorded 90%, with no reason. | "Finished. Recovery 100% recorded at the 90% recovery cap (original 30%)." | `2388f236dbd7` |
 | 441 | Grade Export says "112 finalized grades" and then "No finalized grade could be produced yet". | "Needs review", and "Open the grades to check." | `bea0ca7c4cf4` |
 
+## Group 28 (new): Weekly Path and one student's My Math Path, on the teacher's side
+
+Audit two wrote "take" for all four fixes, and the goal setting lane's whole test suite ran clean on them together (note 17).
+
+| Row | Today | After | Check |
+|---|---|---|---|
+| 437 | On Weekly Path, a teacher changes something and then chooses another class. The second class shows the first class's settings, and the next click saves them onto it. | Each class shows and keeps its own settings. A class already overwritten is not repaired. | `55ed974b8c05` |
+| 493 | Students, a student, My Math Path: "0 of 4 sessions complete" and "Grade so far 0 / 100" for a student who has done sessions this week. On the Learning Profile, "This week" lists skills the student was not given. | The tab shows the week the student was given, and the same count and grade the student sees. The profile's list is headed "Planned from today's evidence", with "What MathMaster would choose now. The sessions this student was given this week can be different." | `05bde29887c0`, and `4521595a27e2` for the profile |
+| 507 | The same tab greets the teacher: "Welcome back, Dunn, Harper!" and "Your Algebra II skills, and what to work on next." (made-up name) | "Dunn, Harper" and "Algebra II skills, and what to work on next." The student's own page stays as it is. Goes in only with row 493. | `127cb922` |
+
 ## Left out
 
 - **Row 341** (Submit ends a student's test without asking): you said yes with Q280. It is in pull request #944.
@@ -372,4 +383,5 @@ The integrator lead chose one fix for each on 23 December, all from the polish f
 13. **Rows 57 and 115** need a new cut after pull requests #901, #925, #926 and #928.
 14. **A new rule since 07:46 UTC, for every fix on this page.** The lanes must also run the browser checks that GitHub runs, before a fix is merged. Those runs are going on now, and a few fixes may need a change. Your yes can come first.
 15. **Rows 475 and 476** were cut again on the newest `main`; the audit read the cuts just before. The clean full run was on row 475 with choice A; the run with choice B is still to come.
-16. **`main` moved at 10:08 UTC** (eight pull requests). The lanes are running their tests again on it. Nothing is released yet.
+16. **`main` moved at 10:08 UTC** (eight pull requests), and once more at 11:21 UTC (#940). The lanes are running their tests again on it. Nothing is released yet.
+17. **Group 28:** the browser checks that GitHub runs are still going. For a student who is in no class, the tab can still say "0 of 4"; the lane keeps that for a small later fix.
