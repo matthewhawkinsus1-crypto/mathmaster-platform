@@ -104,7 +104,7 @@ The layout, build and first-load checks ran on main `e9327740c`; since then main
 ### What each costs
 
 - **B:** the solution is further away. After a short question at 390 its first lines still show; at 360 it starts just under the screen; after a graph it is about 950 pixels below the verdict, two or three screens.
-- **B2:** three words in a new place, and it does not name the solution. A student with the support that hides extra detail has no strip, so sees no verdict there. A question closed with nothing graded still says "Incorrect" in the first row of the work, as on main; I found that while testing and changed nothing there.
+- **B2:** three words in a new place, and it does not name the solution. A student with the reduced-clutter support gets nothing from it (below). A question closed with nothing graded still says "Incorrect" in the first row of the work, as on main; I found that while testing and changed nothing there.
 
 ### Where the verdict is when the page stops
 
@@ -113,7 +113,24 @@ The layout, build and first-load checks ran on main `e9327740c`; since then main
 | 390, 360, 844 by 390, 768 by 1024 | off the top | off the top | on the screen | the strip is on the screen |
 | 1024 by 768 (touch and mouse), 1366 by 768, 820 by 1180 | on the screen | **off the top** | the same as main, to the pixel | after a graph the strip is off the top too |
 
-**For a ruling: on a laptop the verdict is also lost after a graph**, by 120 to 204 pixels, on main and with either patch. The ruling took it to be in sight there. The page itself scrolls on a laptop, by other code, so a cure is a separate patch.
+**A student with the reduced-clutter support, on a phone.** Every student marked for inclusion has it. The strip is never drawn for them. When a question closes on a miss today, "Incorrect" and "That was your last try" are both off the top at 390 and 360, so nothing on the screen says how it ended. **B covers them:** both lines are on the screen. **B2 does not:** they see what they see today.
+
+### Laptops: patch C, ruled as its own patch, NOT cut
+
+Measured on main in the real app, the table question on its own test page. "Off the top" is the words "Incorrect — review below" or "Almost — review below".
+
+| How it closed on a miss | 1024 by 768 | 1366 by 768 | 1366 by 633 | 820 by 1180 |
+| --- | --- | --- | --- | --- |
+| Short choice question | on the screen | on the screen | **behind the task card** | on the screen |
+| Graph, on the page | **off the top** | **off the top** | **off the top** | **off the top** |
+| Graph, in Work View (it closes itself) | on the screen | on the screen | on the screen | **off the top** |
+| Table | **off the top** | **off the top** | **off the top** | on the screen |
+
+- **In every "off the top" case** "That was your last try (3 in all)" is on the screen.
+- **A miss with tries left:** "Not yet" or "Not quite" is on the screen at every size measured.
+- **A right answer:** "Correct! This question is complete." is on the screen after a choice, a graph on the page and a table. After Work View closes it is below the screen, and the strip says "Question complete".
+- **What moves the page:** `revealAttemptResult`, `src/platform/student/attemptResultsReveal.js:34-39`, called from `src/QuestionEngine.jsx:2710`. It brings the "last try" line in from below, which pushes the verdict off the top.
+- **Who holds it:** the question screen lane. `CORRECT-KEEPS-THE-WORK`, also in `COMBINED-NINETEEN`, changes line 37 of that function. **So nothing is cut; it is with the lanes lead.**
 
 ### What ran
 
@@ -121,7 +138,7 @@ The layout, build and first-load checks ran on main `e9327740c`; since then main
 | --- | --- | --- | --- |
 | `tests/browser/closedVerdictChip.mjs`, which CI runs, extended | Red on main in dark, green with it | 23 red on main, 138 of 138 with it: 390 and 360 light and dark, 844 by 390, 768 by 1024, 1024 and 1366 | 6 red on main, 110 of 110 with it |
 | New platform test | 1 pass | 6 pass | 5 pass |
-| Planted faults | 3 of 3 red | 6 of 6 red in the platform test | 9 of 9 red in the platform test |
+| Planted faults | 3 of 3 red | 6 of 6 red in the platform test; the touch line taken out is red in the browser check at every phone and tablet size | 9 of 9 red in the platform test |
 | Ledger against main | Exit 0 | Exit 0 | Exit 0 |
 | First load by content | 0 bytes; no file changed | The same | The same |
 | Contrast of the new words | | | 5.24 to 1 or better, light and dark |
@@ -132,7 +149,9 @@ The layout, build and first-load checks ran on main `e9327740c`; since then main
 
 - **B has a second file, `src/components/student/MobileViewportContainer.jsx`, one line at 310.** The student view question frame lane's `05-A` also changes that file, 200 lines lower, at 510. No line is shared. Both add its ledger record, `docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json`, which the second to land must re-make.
 - **After the eight landing files and my two phone patches,** A and B go on in either order (tree `b5b848fc51824644a414c2a28d1b8e0477a071c9`). A and B2 clash only in the ledger record `docs/plans/switch-ledger/src/QuestionEngine.jsx.json`; re-made, the tree is `3eda387a6c415aba2af3b737c2d744a0e998b2fe`.
-- **The first cut of B and A were tried in both orders** with `COMBINED-NINETEEN`, `ROW-23-ONE-CONTINUE`, `FOCUS-ON-ONE-BOX`, `NO-STAMP-OVER-ANSWER`, `TEST-TOOL-DIRECTIONS-NAMED`, `A11Y-I-ANSWER-BOX` and #923; A's only clash is that `QuestionEngine` record. Not yet repeated for the re-cut or tried for B2, whose nearest neighbour is accessibility's `A11Y-Q-DECLUTTER`, about ten lines below.
+- **Tried in both orders on main** with #923, `COMBINED-NINETEEN`, `ROW-23-ONE-CONTINUE`, `FOCUS-ON-ONE-BOX`, `NO-STAMP-OVER-ANSWER`, `TEST-TOOL-DIRECTIONS-NAMED` and `A11Y-I-ANSWER-BOX`. **B goes on clean every time.** A and B2 clash only in that `QuestionEngine` record, and B2 not at all with `FOCUS-ON-ONE-BOX`.
+- **#925, `COMBINED-FOURTEEN` and `-FIFTEEN`** do not go on this main by themselves. On top of B or B2 they clash only in ledger records.
+- **Not tried:** accessibility groups 2 and 3 and `A11Y-Q-DECLUTTER`, which need patches of their own first.
 
 ## The same fault on other screens: who holds the file
 
