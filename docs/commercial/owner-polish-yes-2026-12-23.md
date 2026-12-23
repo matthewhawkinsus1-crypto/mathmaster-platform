@@ -1,6 +1,6 @@
 # Small polish fixes waiting for your yes
 
-23 December 2026, 21:53 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 42, 179 rows.** Groups 17 to 42 are new; 42 was added at 21:53, 40 and 41 were added at 20:53, 39 at 19:52, 38 at 18:51, and 34 to 37 at 17:47. **Eleven rows were answered since by your numbered questions:** row 405, all of group 38 (Q327), the eight wording rows in group 20 (Q291) and rows 493 and 507 in group 28 (Q302). They are not counted here. **One row is on hold, 346: a yes to its group does not cover it yet.** Rows 159, 411, 495 and 496 are off hold. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
+23 December 2026, 22:54 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 43, 184 rows.** Groups 17 to 43 are new; 43 was added at 22:54, 42 at 21:53, 40 and 41 were added at 20:53, 39 at 19:52, 38 at 18:51, and 34 to 37 at 17:47. **Eleven rows were answered since by your numbered questions:** row 405, all of group 38 (Q327), the eight wording rows in group 20 (Q291) and rows 493 and 507 in group 28 (Q302). They are not counted here. **One row is on hold, 346: a yes to its group does not cover it yet.** Rows 159, 411, 495 and 496 are off hold. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
 
 **To answer:** "Yes to polish group 1", or "Yes to polish group 1, but not row 38". Words in quotes are new words on the screen. Where no words are quoted, only the look changes. **Please say "polish group" or "row" with the number.** The polish fixes lane has made a list of its own patches numbered 1 to 73, and those are not the same numbers.
 
@@ -48,6 +48,7 @@
 | 40 | New: plainer words on eleven teacher screens | 16 | 5 bytes for students, 8 for teachers, all from row 47 |
 | 41 | New: a typed answer in the STAAR colors, and a lesson title said once | 2 | nothing counted against it |
 | 42 | New: every word in the STAAR colors, and two small things on a question | 3 | 1 byte less |
+| 43 | New: a right answer marked wrong because of spaces, and two small things for teachers | 5 | rows 550 and 553: 7 bytes for teachers. The rest: about 0.1 KB for teachers |
 
 For size: a teacher's first page is about 800,000 bytes, a student's about 690,000. The student's page has only about 1,000 bytes left before our own size check fails, so the four sign-in fixes use a sixth of that.
 
@@ -539,12 +540,24 @@ Audit three wrote "take" for all three. The full test runs on the last versions 
 | 557 | In the step solver, by keyboard: after some moves the keyboard's place falls to the top of the page. | It goes to the equation, and the next Tab is on a term. Only the focus ring is new to see. | `eb84fdc7f1a2` |
 | 558 | On a laptop, scrolled: words show faintly through the gray band beside the fixed task. | The band is solid. | `d33bcc32881d` |
 
+## Group 43 (new): a right answer marked wrong because of spaces, and two small things for teachers
+
+The audits wrote "take" for all five, and the full test runs are clean. Rows 533, 534 and 546 go in together. No work already marked is marked again.
+
+| Row | Today | After | Check |
+|---|---|---|---|
+| 533 | A set typed with spaces, {3, 1/2, -2}: the braces close after the 3, and a right answer is marked wrong. | It is read as typed, and marked right. | `52bb841b56bb`, audit ten |
+| 534 | A box that asks for a set shows its example without the braces it needs. | An example a teacher writes keeps its braces. (For our own lessons another approved fix, #954, moves the example above the box.) **To decide:** a set typed with no braces, 3, 1/2, -2, is still marked wrong. Should it count as right? | The same fix as row 533 |
+| 546 | An absolute value typed with spaces, y = 2\|x - 3\| + 4, is marked wrong: the bars close after the x. | It is read as typed, and marked right. | `530dd48db109`, audit ten |
+| 550 | Home tells a teacher with no classes to "Choose a class above". | The sentence is left out for that teacher. | `42db73ba0675`, audit eight |
+| 553 | "...which one they belong to.Ask your administrator" has no space between its sentences. | A space. | `2bbef1563b2c`, audit eight |
+
 ## Left out
 
 - **Row 341** (Submit ends a student's test without asking): you said yes with Q280. It is in pull request #944.
 - **You have said yes already, by number:** rows 494 (Q319), 516 (Q315), 522 (Q313), 232 (Q306), 194, 517, 518, 519 and 520 (Q322), 405 (Q327), and twenty rows from the tool-sample lane (Q316). They are not on this page.
 - **Two fixes for one fault:** settled. For row 83 (the 3-2-1 box in Live Challenge) and row 3 (no equation on the projector) the integrator chose the Live Challenge lane's fix. Both passed the audit and wait for a full test run. Rows 34, 35 and 36: the fixes you said yes to stand.
-- **Next, when their checks are clean:** rows 3, 83, 233 with 236, 254, 533, 534, 537, 546, 549 and 554, and 499 with 526.
+- **Next, when their checks are clean:** rows 3, 83, 233 with 236, 254, 537, 549, 554, 555 and 561, and 499 with 526.
 
 ## Notes
 
