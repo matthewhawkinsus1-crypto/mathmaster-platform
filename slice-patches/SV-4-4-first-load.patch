@@ -1,18 +1,16 @@
-From d587dc28bea574bb9948d00ca6c03fd182731045 Mon Sep 17 00:00:00 2001
+From 5fefadd80dd762300ef18e56ca6cbd820841ad16 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 02:54:58 +0000
+Date: Wed, 23 Dec 2026 03:33:24 +0000
 Subject: [PATCH] The new student view's Home under the first-load ceiling:
  what it does not show at first comes later
 
 Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
 ---
- .../notes/student-view-screens.md             |  21 ++
- docs/plans/switch-ledger/src/App.jsx.json     |   2 +-
+ .../notes/student-view-screens.md             |  20 ++
  .../switch-ledger/src/app/lazyScreens.js.json |   5 +-
  .../next/AssignmentWorkspaceScreen.js.json    |   3 +
  .../next/assignmentPageOnDemand.js.json       |   3 +
  .../next/assignmentWorkspaceOnDemand.js.json  |   3 +
- .../app/student/next/frameworkNames.js.json   |   3 +
  .../student/useStudentScreenPrefetch.js.json  |   4 +
  .../next/StudentNextAssignment.jsx.json       |   2 +-
  .../next/StudentNextAssignments.jsx.json      |   2 +-
@@ -24,41 +22,38 @@ Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
  .../next/useStudentNextLatePass.js.json       |   2 +-
  .../student/nextView/studentNextPage.js.json  |   3 +
  .../student/nextView/studentNextWork.js.json  |   2 +-
- scripts/lib/studentHomeOnDemand.mjs           |  31 ++-
- src/App.jsx                                   |   2 +-
+ scripts/lib/studentHomeOnDemand.mjs           |  21 +-
  src/app/lazyScreens.js                        |   7 +-
  .../student/next/AssignmentWorkspaceScreen.js |  11 +
- .../student/next/assignmentPageOnDemand.js    |  42 ++++
+ .../student/next/assignmentPageOnDemand.js    |  26 +++
  .../next/assignmentWorkspaceOnDemand.js       |  39 ++++
- src/app/student/next/frameworkNames.js        |   4 +
  src/app/student/useStudentScreenPrefetch.js   |   4 +
- .../student/next/StudentNextAssignment.jsx    |   8 +-
+ .../student/next/StudentNextAssignment.jsx    |  16 +-
  .../student/next/StudentNextAssignments.jsx   |   3 +-
  .../student/next/StudentNextHome.jsx          |  22 +-
- .../student/next/StudentNextListParts.jsx     |  63 +++++
- .../student/next/StudentNextParts.jsx         |  60 +----
+ .../student/next/StudentNextListParts.jsx     |  63 ++++++
+ .../student/next/StudentNextParts.jsx         |  60 +-----
  .../student/next/studentNextHomeLater.js      |  13 ++
- .../student/next/useStudentNextHomeLater.js   |  72 ++++++
- .../student/next/useStudentNextLatePass.js    |  25 +-
+ .../student/next/useStudentNextHomeLater.js   |  72 +++++++
+ .../student/next/useStudentNextLatePass.js    |  25 +--
  .../student/nextView/studentNextPage.js       | 104 +++++++++
- .../student/nextView/studentNextWork.js       | 113 ++-------
+ .../student/nextView/studentNextWork.js       | 113 ++--------
  .../newStudentView.vite.config.mjs            |   4 +-
  tests/platform/appShellSplit.test.mjs         |   2 +
  .../classworkExampleCoverage.test.mjs         |   3 +-
  tests/platform/helpers/firstLoadGraph.mjs     |  19 +-
  tests/platform/helpers/newStudentScreens.mjs  |   5 +-
- tests/platform/newStudentViewFold.test.mjs    |   2 +-
  .../studentGradeCenterRouting.test.mjs        |   3 +-
- tests/platform/studentHomeFirstLoad.test.mjs  | 219 ++++++++++++++++++
+ tests/platform/studentHomeFirstLoad.test.mjs  | 201 ++++++++++++++++++
  tests/platform/studentHomeOnDemand.test.mjs   |  12 +-
- tests/platform/studentNextHome.test.mjs       |  72 +++++-
+ tests/platform/studentNextHome.test.mjs       |  72 ++++++-
+ tests/platform/studentNextScreens.test.mjs    |  16 ++
  tests/platform/studentNextWork.test.mjs       |   6 +-
  vite.config.js                                |   4 +-
- 48 files changed, 808 insertions(+), 234 deletions(-)
+ 44 files changed, 774 insertions(+), 234 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/app/student/next/AssignmentWorkspaceScreen.js.json
  create mode 100644 docs/plans/switch-ledger/src/app/student/next/assignmentPageOnDemand.js.json
  create mode 100644 docs/plans/switch-ledger/src/app/student/next/assignmentWorkspaceOnDemand.js.json
- create mode 100644 docs/plans/switch-ledger/src/app/student/next/frameworkNames.js.json
  create mode 100644 docs/plans/switch-ledger/src/app/student/useStudentScreenPrefetch.js.json
  create mode 100644 docs/plans/switch-ledger/src/components/student/next/StudentNextListParts.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/components/student/next/studentNextHomeLater.js.json
@@ -67,7 +62,6 @@ Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
  create mode 100644 src/app/student/next/AssignmentWorkspaceScreen.js
  create mode 100644 src/app/student/next/assignmentPageOnDemand.js
  create mode 100644 src/app/student/next/assignmentWorkspaceOnDemand.js
- create mode 100644 src/app/student/next/frameworkNames.js
  create mode 100644 src/components/student/next/StudentNextListParts.jsx
  create mode 100644 src/components/student/next/studentNextHomeLater.js
  create mode 100644 src/components/student/next/useStudentNextHomeLater.js
@@ -75,10 +69,10 @@ Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
  create mode 100644 tests/platform/studentHomeFirstLoad.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/student-view-screens.md b/docs/plans/switch-ledger/notes/student-view-screens.md
-index ec20b4b55..663641ec1 100644
+index ec20b4b55..07153d447 100644
 --- a/docs/plans/switch-ledger/notes/student-view-screens.md
 +++ b/docs/plans/switch-ledger/notes/student-view-screens.md
-@@ -61,3 +61,24 @@ to `src/app/student/next/studentHomeOnDemand.js`, so only the Home that is drawn
+@@ -61,3 +61,23 @@ to `src/app/student/next/studentHomeOnDemand.js`, so only the Home that is drawn
  is fetched, and App.jsx asks for it, folded, when sign-in names the student.
  With the switch off there is no such alias, `StudentDashboardView.jsx` is
  main's file again, and the build is main's by `diff -r`. No new read.
@@ -93,9 +87,8 @@ index ec20b4b55..663641ec1 100644
 +- **The open assignment's screen** (`assignmentWorkspaceOnDemand.js`): fetched
 +  as soon as Home is on the page; the question's own code follows when the
 +  browser is idle, as it always did.
-+- **The assignment page's skill and Recovery panel**
-+  (`assignmentPageOnDemand.js`): fetched with that page.
-+- **The exams' four names** without the registry (`frameworkNames.js`).
++- **The assignment page's Recovery panel** (`assignmentPageOnDemand.js`):
++  fetched with that page.
 +- **Home's later parts** (`studentNextHomeLater.js`), after Home is drawn.
 +- Two of the new view's own files are split, so Home does not bring what only
 +  the list and the page use.
@@ -103,19 +96,6 @@ index ec20b4b55..663641ec1 100644
 +What saves a student's answer stays in the first load (the owner's call,
 +`tests/platform/firstLoadStudentScreens.test.mjs`). No new read: Home still
 +asks once for its own Late Pass uses, and shares the one TEAMS answer.
-diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index d69e211de..052c11fc2 100644
---- a/docs/plans/switch-ledger/src/App.jsx.json
-+++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -1,7 +1,7 @@
- [
- {"key":"0830feb567ff3890","at":"+4506","box":"b","what":"Slice 2c: one folded spread on the Grades element, what its new screen in this place needs. Off, the spread is of null and the build drops it: two exact builds are identical (diff -r). tests/platform/newStudentViewFold.test.mjs"},
--{"key":"157730773868c83e","at":"+4777","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
- {"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"},
-+{"key":"55b86912744e8274","at":"+4787","box":"b","what":"one more name in a folded prop spread: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
- {"key":"6d338ce849318c65","at":"+3929","box":"b","what":"Slice 2b: the folded routes statement also hands the frame studentWaysToRaiseNow, for the count beside Grades. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."},
- {"key":"7e4279b619da341c","at":"+4651","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
- {"key":"ca36c1985beea4c9","at":"+2304,2","box":"b","what":"one folded constant: with NEW_STUDENT_VIEW off it is null, read by nothing, and is dropped"},
 diff --git a/docs/plans/switch-ledger/src/app/lazyScreens.js.json b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
 index 9c9f6e356..59e4f48d8 100644
 --- a/docs/plans/switch-ledger/src/app/lazyScreens.js.json
@@ -144,12 +124,12 @@ index 000000000..ff239833d
 +]
 diff --git a/docs/plans/switch-ledger/src/app/student/next/assignmentPageOnDemand.js.json b/docs/plans/switch-ledger/src/app/student/next/assignmentPageOnDemand.js.json
 new file mode 100644
-index 000000000..19d2a8fe5
+index 000000000..c9adaced5
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/student/next/assignmentPageOnDemand.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"67a5412d11590a5d","at":"+1,42 (added)","box":"b","what":"called only in lazyScreens.js's folds and as a swap (scripts/lib/studentHomeOnDemand.mjs): with NEW_STUDENT_VIEW off nothing in it is used and the build leaves it out"}
++{"key":"46757dcc7df78feb","at":"+1,26 (added)","box":"b","what":"used only in lazyScreens.js's folded line and as a swap (scripts/lib/studentHomeOnDemand.mjs): with NEW_STUDENT_VIEW off nothing in it is used and the build leaves it out"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/student/next/assignmentWorkspaceOnDemand.js.json b/docs/plans/switch-ledger/src/app/student/next/assignmentWorkspaceOnDemand.js.json
 new file mode 100644
@@ -159,15 +139,6 @@ index 000000000..ac3ad54ef
 @@ -0,0 +1,3 @@
 +[
 +{"key":"610970324f03b109","at":"+1,39 (added)","box":"b","what":"called only in a fold of useStudentScreenPrefetch.js and as a swap (scripts/lib/studentHomeOnDemand.mjs): with NEW_STUDENT_VIEW off nothing in it is used and the build leaves it out"}
-+]
-diff --git a/docs/plans/switch-ledger/src/app/student/next/frameworkNames.js.json b/docs/plans/switch-ledger/src/app/student/next/frameworkNames.js.json
-new file mode 100644
-index 000000000..d638fdc32
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/app/student/next/frameworkNames.js.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"577836da3dc37704","at":"+1,4 (added)","box":"b","what":"stands in for a file only when scripts/lib/studentHomeOnDemand.mjs's swaps are made, which is with NEW_STUDENT_VIEW on: off, nothing imports it and it is not in the build"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/student/useStudentScreenPrefetch.js.json b/docs/plans/switch-ledger/src/app/student/useStudentScreenPrefetch.js.json
 new file mode 100644
@@ -180,13 +151,13 @@ index 000000000..fc85d3136
 +{"key":"d14f6dcb32ca8e74","at":"+22,3","box":"b","what":"one folded statement and the import it uses: with NEW_STUDENT_VIEW off both are dropped"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json
-index 16bf5902d..31e8e69ed 100644
+index 16bf5902d..4660c87ab 100644
 --- a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"f63ee6a44cfde1fd","at":"+1,323 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
-+{"key":"de0d0fc0aa21ae22","at":"+1,323 (added)","box":"b","what":"a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
++{"key":"2149b042ed459944","at":"+1,325 (added)","box":"b","what":"a file only the new student view loads; with NEW_STUDENT_VIEW off no import of it is left in the build"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignments.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignments.jsx.json
 index 831de9e4d..90c3493ed 100644
@@ -270,7 +241,7 @@ index 3fd6cf2a6..f14d4df5b 100644
 +{"key":"999265112ed89f3d","at":"+1,251 (added)","box":"b","what":"a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
  ]
 diff --git a/scripts/lib/studentHomeOnDemand.mjs b/scripts/lib/studentHomeOnDemand.mjs
-index 25a685780..f692b48a2 100644
+index 25a685780..c4149a317 100644
 --- a/scripts/lib/studentHomeOnDemand.mjs
 +++ b/scripts/lib/studentHomeOnDemand.mjs
 @@ -1,5 +1,5 @@
@@ -292,7 +263,7 @@ index 25a685780..f692b48a2 100644
   * defines globalThis.__NEW_STUDENT_VIEW__ as true
   * (tests/platform/studentHomeOnDemand.test.mjs).
   */
-@@ -21,3 +24,27 @@ export const STUDENT_HOME_ON_DEMAND = Object.freeze({
+@@ -21,3 +24,17 @@ export const STUDENT_HOME_ON_DEMAND = Object.freeze({
    find: /^\.\/components\/student\/StudentDashboardView\.jsx$/,
    replacement: fileURLToPath(new URL('../../src/app/student/next/studentHomeOnDemand.js', import.meta.url)),
  });
@@ -302,16 +273,6 @@ index 25a685780..f692b48a2 100644
 +  replacement: fileURLToPath(new URL('../../src/app/student/next/assignmentWorkspaceOnDemand.js', import.meta.url)),
 +});
 +
-+// "Practice this skill" on an assignment's page, worked out with that page's code.
-+export const PATH_LAUNCH_ON_DEMAND = Object.freeze({
-+  find: /^\.\/platform\/path\/assignmentPathLaunch\.js$/,
-+  replacement: fileURLToPath(new URL('../../src/app/student/next/assignmentPageOnDemand.js', import.meta.url)),
-+});
-+// The exams' four names without the registry behind them: weeklyTransferFramework.js's import.
-+export const FRAMEWORK_NAMES_ALONE = Object.freeze({
-+  find: /^\.\.\/ccmr\/frameworkLabels\.js$/,
-+  replacement: fileURLToPath(new URL('../../src/app/student/next/frameworkNames.js', import.meta.url)),
-+});
 +// The Recovery panel App makes for an assignment's page: it comes with that page's code.
 +export const RECOVERY_PANEL_ON_DEMAND = Object.freeze({
 +  find: /^\.\/components\/student\/SectionRecoveryPanel\.jsx$/,
@@ -319,20 +280,7 @@ index 25a685780..f692b48a2 100644
 +});
 +
 +/** Every swap a build with the switch on makes. */
-+export const NEW_STUDENT_VIEW_ON_DEMAND = Object.freeze([STUDENT_HOME_ON_DEMAND, ASSIGNMENT_WORKSPACE_ON_DEMAND, PATH_LAUNCH_ON_DEMAND, FRAMEWORK_NAMES_ALONE, RECOVERY_PANEL_ON_DEMAND]);
-diff --git a/src/App.jsx b/src/App.jsx
-index cfc93d48d..30cc74460 100644
---- a/src/App.jsx
-+++ b/src/App.jsx
-@@ -4784,7 +4784,7 @@ function App() {
-             : startAssignment(next.assignment.id, next.questionIndex ?? 0))}
-           origin={assignmentResultRoute.origin || 'assignments'}
-           onBackToHome={() => openStudentDashboardMode('assignments')}
--          {...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet } } : null)}
-+          {...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet, pathLaunch: resultPathLaunch } } : null)}
-           recoveryPanel={studentRecoverySummary.length ? (
-             <SectionRecoveryPanel
-               summary={studentRecoverySummary}
++export const NEW_STUDENT_VIEW_ON_DEMAND = Object.freeze([STUDENT_HOME_ON_DEMAND, ASSIGNMENT_WORKSPACE_ON_DEMAND, RECOVERY_PANEL_ON_DEMAND]);
 diff --git a/src/app/lazyScreens.js b/src/app/lazyScreens.js
 index 99eba124b..b5a6c67a6 100644
 --- a/src/app/lazyScreens.js
@@ -382,51 +330,35 @@ index 000000000..d2d15fbc5
 +}
 diff --git a/src/app/student/next/assignmentPageOnDemand.js b/src/app/student/next/assignmentPageOnDemand.js
 new file mode 100644
-index 000000000..667051b7b
+index 000000000..8bf511430
 --- /dev/null
 +++ b/src/app/student/next/assignmentPageOnDemand.js
-@@ -0,0 +1,42 @@
+@@ -0,0 +1,26 @@
 +/*
-+ * WHAT APP.JSX MAKES FOR AN ASSIGNMENT'S PAGE ONLY, while NEW_STUDENT_VIEW is
-+ * on: its assignmentPathLaunch.js and its SectionRecoveryPanel.jsx are both
-+ * this file (scripts/lib/studentHomeOnDemand.mjs). With the switch off nothing
-+ * calls it, and the build leaves it out.
++ * THE RECOVERY PANEL APP.JSX MAKES FOR AN ASSIGNMENT'S PAGE, while
++ * NEW_STUDENT_VIEW is on: its SectionRecoveryPanel.jsx is this file
++ * (scripts/lib/studentHomeOnDemand.mjs). With the switch off nothing calls it,
++ * and the build leaves it out.
 + *
-+ * Home shows neither, and the first brings the exam registry with it. So their
-+ * code comes with the page's own (withAssignmentPage, app/lazyScreens.js) and
-+ * is here before the page is: the page is never drawn without them, and when
-+ * they cannot load it fails as its own code does, with Try again.
++ * The new Home shows no such panel. So its code comes with the page's own
++ * (withAssignmentPage, app/lazyScreens.js) and is here before the page is: the
++ * page is never drawn without it, and when it cannot load the page fails as
++ * its own code does, with Try again.
 + */
 +import { createElement } from 'react';
 +
-+let launch = null;
 +let RecoveryPanel = null;
-+
-+/**
-+ * The skill "Practice this skill" opens. App asks on every draw, before the
-+ * page's code is here, so this answers with the question itself: the page asks
-+ * it (below) whether to offer the button, and a press reads the skill.
-+ */
-+export const resolveAssignmentPathLaunch = (about) => {
-+  const found = () => launch?.(about) || null;
-+  return { found, get teksCode() { return found()?.teksCode ?? null; } };
-+};
 +
 +/** The Recovery panel App hands the page. */
 +export default function RecoveryPanelOnDemand(props) {
 +  return RecoveryPanel ? createElement(RecoveryPanel, props) : null;
 +}
 +
-+/** The page's import(), with both. As today, no button when the assignment teaches no skill of My Math Path. */
++/** The page's import(), with the panel's. */
 +export const withAssignmentPage = (load) => () => Promise.all([load(), ...(globalThis.__NEW_STUDENT_VIEW__
-+  ? [import('../../../platform/path/assignmentPathLaunch.js'), import('../../../components/student/SectionRecoveryPanel.jsx')] : [])]).then(([screen, path, panel]) => {
-+  launch = path.resolveAssignmentPathLaunch;
++  ? [import('../../../components/student/SectionRecoveryPanel.jsx')] : [])]).then(([screen, panel]) => {
 +  RecoveryPanel = panel.default;
-+  return {
-+    default: function AssignmentPage(props) {
-+      return createElement(screen.default, props.next?.pathLaunch?.found() ? props : { ...props, onPracticeSkill: null });
-+    },
-+  };
++  return screen;
 +});
 diff --git a/src/app/student/next/assignmentWorkspaceOnDemand.js b/src/app/student/next/assignmentWorkspaceOnDemand.js
 new file mode 100644
@@ -473,16 +405,6 @@ index 000000000..61c38e151
 +export const createAssignmentWorkspaceView = (...args) => [
 +  (preview = false) => createElement(AssignmentWorkspace, { args, preview }),
 +];
-diff --git a/src/app/student/next/frameworkNames.js b/src/app/student/next/frameworkNames.js
-new file mode 100644
-index 000000000..33f5dc854
---- /dev/null
-+++ b/src/app/student/next/frameworkNames.js
-@@ -0,0 +1,4 @@
-+// What weeklyTransferFramework.js's frameworkLabels.js is while NEW_STUDENT_VIEW is on (scripts/lib/studentHomeOnDemand.mjs):
-+// the four names alone. frameworkLabels.js reads its keys from the exam registry, which brings every exam domain into
-+// the first load. tests/platform/studentHomeFirstLoad.test.mjs holds the two the same.
-+export const FRAMEWORK_LABELS = Object.freeze({ digitalSAT: 'Digital SAT', act: 'ACT', tsia2: 'TSIA2', asvab: 'ASVAB' });
 diff --git a/src/app/student/useStudentScreenPrefetch.js b/src/app/student/useStudentScreenPrefetch.js
 index 965899fd6..046e0686c 100644
 --- a/src/app/student/useStudentScreenPrefetch.js
@@ -506,10 +428,10 @@ index 965899fd6..046e0686c 100644
        questionEnginePrefetchedRef.current = true;
        import('../../QuestionEngineGate.jsx').catch(() => { /* the real open retries */ });
 diff --git a/src/components/student/next/StudentNextAssignment.jsx b/src/components/student/next/StudentNextAssignment.jsx
-index ccc987af4..63ea38b4a 100644
+index ccc987af4..a7e5546b7 100644
 --- a/src/components/student/next/StudentNextAssignment.jsx
 +++ b/src/components/student/next/StudentNextAssignment.jsx
-@@ -3,9 +3,8 @@ import { questionAddressFor, studentQuestionEntries } from '../../../app/routes/
+@@ -3,9 +3,9 @@ import { questionAddressFor, studentQuestionEntries } from '../../../app/routes/
  import { describeClassroomReceipt } from '../../../platform/classroom/classroomReceiptPresentation.js';
  import { STUDENT_LAYOUT, useStudentFrameLayout } from '../../../platform/student/nextView/studentFrameLayout.js';
  import { useGradesHidden } from '../../../platform/student/nextView/studentGradeHidden.js';
@@ -517,11 +439,12 @@ index ccc987af4..63ea38b4a 100644
 -  gradeIsHeld, nextContinueLabel, nextGradeCell, nextHeaderChips, nextHeaderDates, nextSectionRows, omittedIndicesOf,
 -} from '../../../platform/student/nextView/studentNextWork.js';
 +import { nextContinueLabel, nextHeaderChips, nextHeaderDates, nextSectionRows, omittedIndicesOf } from '../../../platform/student/nextView/studentNextPage.js';
++import { resolveAssignmentPathLaunch } from '../../../platform/path/assignmentPathLaunch.js';
 +import { gradeIsHeld, nextGradeCell } from '../../../platform/student/nextView/studentNextWork.js';
  import { OPEN_NOTICE, describeOpenNotice } from '../../../platform/student/studentOpenGate.js';
  import { PRACTICE_SKILL_LABEL, RESULT_STEP, describeResultNextStep, resultTryAgainLabel } from '../../../platform/student/studentResultNextStep.js';
  import { LATE_PASS_OFFER } from '../../../platform/rewards/latePassCandidates.js';
-@@ -15,7 +14,8 @@ import TestCycleGradeBreakdown from '../TestCycleGradeBreakdown.jsx';
+@@ -15,7 +15,8 @@ import TestCycleGradeBreakdown from '../TestCycleGradeBreakdown.jsx';
  import WorkloadReceipt from '../WorkloadReceipt.jsx';
  import StudentNextAnswerHistory from './StudentNextAnswerHistory.jsx';
  import useStudentNextLatePass from './useStudentNextLatePass.js';
@@ -531,6 +454,34 @@ index ccc987af4..63ea38b4a 100644
  
  /*
   * ONE ASSIGNMENT, IN THE NEW STUDENT VIEW (design screens 03 and p03; the
+@@ -62,7 +63,7 @@ function PhoneFold({ title, sub = null, open, onToggle, children, headingRef = n
+ }
+ 
+ export default function StudentNextAssignment({
+-  entry, sectionLabel = null, supportPresentation = {}, onReviewWork = null, onPractice = null, onPracticeSkill = null,
++  entry, sectionLabel = null, supportPresentation = {}, onReviewWork = null, onPractice = null, practiceSkillFor = null, onPracticeSkill = null,
+   notice = null, changes = [], extensionWords = null, onViewAllGrades = null, onViewAllAssignments = null, onBackToHome = null,
+   onExportPdf = null, recoveryPanel = null, todayEntry = null, onContinue = null, upNext = null, onUpNext = null,
+   reviewPanel = null, nowValue = undefined, next = null,
+@@ -72,6 +73,7 @@ export default function StudentNextAssignment({
+   const at = nowValue ?? mountedAt;
+   const [hidden] = useGradesHidden(next?.student?.id);
+   const frozen = entry?.frozen === true;
++  const practiceSkill = onPracticeSkill && practiceSkillFor ? resolveAssignmentPathLaunch(practiceSkillFor) : null;
+   // Only closed work can use a Late Pass, so only closed work asks about one.
+   const latePass = useStudentNextLatePass(frozen ? next : null, at);
+   const [spending, setSpending] = useState(null);
+@@ -178,8 +180,8 @@ export default function StudentNextAssignment({
+         {exporting ? 'Getting the PDF…' : 'Export PDF'}
+       </button>
+     ),
+-    entry.practiceAvailable && step.kind !== RESULT_STEP.EXCUSED && onPracticeSkill && (
+-      <button key="skill" type="button" className="svn-button" onClick={() => onPracticeSkill()}>{PRACTICE_SKILL_LABEL}</button>
++    entry.practiceAvailable && step.kind !== RESULT_STEP.EXCUSED && practiceSkill && (
++      <button key="skill" type="button" className="svn-button" onClick={() => onPracticeSkill(practiceSkill.teksCode)}>{PRACTICE_SKILL_LABEL}</button>
+     ),
+   ].filter(Boolean);
+ 
 diff --git a/src/components/student/next/StudentNextAssignments.jsx b/src/components/student/next/StudentNextAssignments.jsx
 index cc1e8aa1d..3449d7163 100644
 --- a/src/components/student/next/StudentNextAssignments.jsx
@@ -1310,19 +1261,6 @@ index 463cdf967..7a4932d8d 100644
  
  export const asShipped = (source) => {
    const shipped = source.replace(PLACE, (_, name, by, wrapped, opening, today) => {
-diff --git a/tests/platform/newStudentViewFold.test.mjs b/tests/platform/newStudentViewFold.test.mjs
-index 1d91e7b21..4ffee9781 100644
---- a/tests/platform/newStudentViewFold.test.mjs
-+++ b/tests/platform/newStudentViewFold.test.mjs
-@@ -61,7 +61,7 @@ const APP_STATEMENT = 'if (globalThis.__NEW_STUDENT_VIEW__) renderStudentIdentit
- // Slice 3: what the new screens need that today's do not, one folded line in each one's place.
- const APP_SCREEN_LINES = [
-   '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet, weeklyPath: studentWeeklyPathProgress } } : null)}',
--  '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet } } : null)}',
-+  '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet, pathLaunch: resultPathLaunch } } : null)}',
- ];
- // Slice 4: Home's, between the list's and the page's.
- const APP_HOME_LINE = '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { arriving: Boolean(urlArrival), forToday: () => ({ pacing: studentPacingNow(), pathOptions: studentPathOptionsNow() }), student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet, weeklyPath: studentWeeklyPathProgress, gradeCenter: studentGradeCenterNow(), gradingPeriodSettings, recoveryByAssignment: studentRecoveryByAssignment, ways: studentWaysToRaiseNow() } } : null)}';
 diff --git a/tests/platform/studentGradeCenterRouting.test.mjs b/tests/platform/studentGradeCenterRouting.test.mjs
 index 60f7a46d8..c8929484a 100644
 --- a/tests/platform/studentGradeCenterRouting.test.mjs
@@ -1341,10 +1279,10 @@ index 60f7a46d8..c8929484a 100644
    'utf8',
 diff --git a/tests/platform/studentHomeFirstLoad.test.mjs b/tests/platform/studentHomeFirstLoad.test.mjs
 new file mode 100644
-index 000000000..8b195b0a4
+index 000000000..d9fa5c19a
 --- /dev/null
 +++ b/tests/platform/studentHomeFirstLoad.test.mjs
-@@ -0,0 +1,219 @@
+@@ -0,0 +1,201 @@
 +// WHAT THE NEW STUDENT VIEW'S HOME DOES NOT DOWNLOAD FIRST (the student view
 +// build, the first load).
 +//
@@ -1359,11 +1297,8 @@ index 000000000..8b195b0a4
 +import { installMinimalDom } from './helpers/minimalDom.mjs';
 +import { chainTo, firstLoadGraph, newViewFirstLoadGraph, repo } from './helpers/firstLoadGraph.mjs';
 +import { NEW_STUDENT_VIEW_ON_DEMAND } from '../../scripts/lib/studentHomeOnDemand.mjs';
-+import { FRAMEWORK_LABELS } from '../../src/platform/ccmr/frameworkLabels.js';
-+import { FRAMEWORK_LABELS as NAMES_ALONE } from '../../src/app/student/next/frameworkNames.js';
 +import { LATE_PASS_OFFER } from '../../src/platform/rewards/latePassCandidates.js';
 +import { USE_LATE_PASS } from '../../src/platform/student/nextView/studentNextWork.js';
-+import { resolveAssignmentPathLaunch } from '../../src/platform/path/assignmentPathLaunch.js';
 +
 +const inRepo = (file) => path.join(repo, file);
 +
@@ -1374,7 +1309,7 @@ index 000000000..8b195b0a4
 +  assert.ok(graph.has(inRepo('src/components/student/next/StudentNextHome.jsx')) && graph.has(inRepo('src/app/student/next/StudentFrameChrome.js')), 'the walk is the new view\'s');
 +  for (const file of [
 +    'src/app/student/assignmentWorkspaceView.jsx', 'src/components/student/SectionRecoveryPanel.jsx', 'src/components/student/RecoveryOpportunities.jsx',
-+    'src/platform/path/assignmentPathLaunch.js', 'src/platform/contract/alignments.js', 'src/platform/assessment/examDomainRegistry.js', 'src/platform/ccmr/frameworkLabels.js',
++    'src/platform/path/assignmentPathLaunch.js', 'src/platform/contract/alignments.js', 'src/platform/assessment/examDomainRegistry.js',
 +    'src/platform/rewards/latePassCandidates.js', 'functions/shared/latePass.mjs', 'src/platform/student/useMyTeamsGrades.js', 'src/platform/student/myTeamsGrades.js',
 +    'src/components/student/ClassPointsCelebrations.jsx', 'src/components/student/BuildStamp.jsx',
 +    'src/platform/student/nextView/studentNextPage.js', 'src/components/student/next/StudentNextListParts.jsx',
@@ -1389,8 +1324,8 @@ index 000000000..8b195b0a4
 +
 +test('switch off: today\'s first load has today\'s files, and none of what stands in for them', () => {
 +  const graph = firstLoadGraph();
-+  for (const file of ['src/app/student/assignmentWorkspaceView.jsx', 'src/components/student/SectionRecoveryPanel.jsx', 'src/platform/path/assignmentPathLaunch.js', 'src/platform/ccmr/frameworkLabels.js']) assert.ok(graph.has(inRepo(file)), file);
-+  for (const file of ['src/app/student/next/AssignmentWorkspaceScreen.js', 'src/app/student/next/frameworkNames.js', 'src/app/student/next/studentHomeOnDemand.js']) assert.equal(graph.has(inRepo(file)), false, file);
++  for (const file of ['src/app/student/assignmentWorkspaceView.jsx', 'src/components/student/SectionRecoveryPanel.jsx']) assert.ok(graph.has(inRepo(file)), file);
++  for (const file of ['src/app/student/next/AssignmentWorkspaceScreen.js', 'src/app/student/next/studentHomeOnDemand.js']) assert.equal(graph.has(inRepo(file)), false, file);
 +});
 +
 +test('each swap takes the one import it is for, and the code it puts off is imported by its own name', () => {
@@ -1407,17 +1342,14 @@ index 000000000..8b195b0a4
 +  });
 +  visit('src');
 +  assert.deepEqual(swapped.sort((a, b) => a.join().localeCompare(b.join())), [
-+    ['src/App.jsx', 'assignmentPathLaunch.js', 'assignmentPageOnDemand.js'],
 +    ['src/App.jsx', 'assignmentWorkspaceView.jsx', 'assignmentWorkspaceOnDemand.js'],
 +    ['src/App.jsx', 'SectionRecoveryPanel.jsx', 'assignmentPageOnDemand.js'],
 +    ['src/App.jsx', 'StudentDashboardView.jsx', 'studentHomeOnDemand.js'],
-+    ['src/platform/path/weeklyTransferFramework.js', 'frameworkLabels.js', 'frameworkNames.js'],
 +  ]);
 +  for (const { find, replacement } of NEW_STUDENT_VIEW_ON_DEMAND) assert.ok(readFileSync(replacement), String(find));
 +});
 +
 +test('words kept in two places are the same words', () => {
-+  assert.deepEqual({ ...NAMES_ALONE }, { ...FRAMEWORK_LABELS });
 +  assert.equal(USE_LATE_PASS, LATE_PASS_OFFER.useLabel);
 +});
 +
@@ -1442,7 +1374,7 @@ index 000000000..8b195b0a4
 +        if (name === 'assignmentWorkspaceView') return "globalThis.__fetched.push('the assignment'); import { createElement as h } from 'react'; export const createAssignmentWorkspaceView = (title, press) => [(preview) => h('main', null, h('h1', null, `${title}${preview ? ' (preview)' : ''}`), h('input', { 'data-answer': '' }), h('button', { onClick: press }, 'Submit'))];";
 +        if (name === 'QuestionEngineGate') return 'globalThis.__fetched.push("the question"); export default null;';
 +        // The two assignment pages, down to what this file is about.
-+        if (name === 'StudentAssignmentResult' || name === 'StudentNextAssignment') return "import { createElement as h } from 'react'; export default ({ onPracticeSkill, recoveryPanel }) => h('main', null, onPracticeSkill && h('button', { onClick: () => onPracticeSkill() }, 'Practice this skill'), recoveryPanel);";
++        if (name === 'StudentAssignmentResult' || name === 'StudentNextAssignment') return "import { createElement as h } from 'react'; export default ({ recoveryPanel }) => h('main', null, recoveryPanel);";
 +        return null;
 +      },
 +    }],
@@ -1525,30 +1457,18 @@ index 000000000..8b195b0a4
 +  } finally { [window.requestIdleCallback, window.cancelIdleCallback] = held; server.moduleGraph.invalidateAll(); }
 +});
 +
-+const SKILL = { id: 'a1', questions: [{ id: 'q1', standards: { primary: ['A.3B'] } }] };
-+const NO_SKILL = { id: 'a2', questions: [{ id: 'q1' }] };
-+
-+test('an assignment\'s page offers "Practice this skill" when the assignment teaches one, opens that skill, and has its Recovery panel', async () => {
-+  const { teksCode } = resolveAssignmentPathLaunch({ assignment: SKILL });
-+  assert.ok(teksCode);
-+  assert.equal(resolveAssignmentPathLaunch({ assignment: NO_SKILL }), null);
++test('an assignment\'s page has its Recovery panel from its first draw', async () => {
 +  const page = await server.ssrLoadModule('/src/app/student/next/assignmentPageOnDemand.js');
 +  const { StudentAssignmentResult } = await server.ssrLoadModule('/src/app/lazyScreens.js');
 +  // Both pages: the new one inside its frame, and today's, which a student whose frame could not load is given.
 +  for (const frame of ['new', null]) {
 +    if (frame) document.documentElement.dataset.studentView = frame; else delete document.documentElement.dataset.studentView;
-+    for (const [assignment, offered] of [[SKILL, true], [NO_SKILL, false]]) {
-+      const opened = [];
-+      // As App.jsx makes them, before the page's code is here.
-+      const pathLaunch = page.resolveAssignmentPathLaunch({ assignment });
-+      const recoveryPanel = React.createElement(page.default, { summary: [{ section: 'warmup', state: 'available', label: 'Warm-Up Recovery', badge: 'Ready', message: 'Open it now.' }], onPractice() {}, onStart() {}, onContinue() {} });
-+      await mount(async ({ container, draw, button, press }) => {
-+        await draw(React.createElement(StudentAssignmentResult, { onPracticeSkill: () => opened.push(pathLaunch.teksCode), recoveryPanel, next: { student: { id: 's1' }, pathLaunch } }));
-+        assert.match(container.textContent, /Warm-Up Recovery/, `${frame}: the panel is on the page`);
-+        assert.equal(Boolean(button('Practice this skill')), offered, `${frame} ${assignment.id}`);
-+        if (offered) { await press(button('Practice this skill')); assert.deepEqual(opened, [teksCode]); }
-+      });
-+    }
++    // As App.jsx makes it, before the page's code is here.
++    const recoveryPanel = React.createElement(page.default, { summary: [{ section: 'warmup', state: 'available', label: 'Warm-Up Recovery', badge: 'Ready', message: 'Open it now.' }], onPractice() {}, onStart() {}, onContinue() {} });
++    await mount(async ({ container, draw }) => {
++      await draw(React.createElement(StudentAssignmentResult, { recoveryPanel, next: { student: { id: 's1' } } }));
++      assert.match(container.textContent, /Warm-Up Recovery/, `${frame}: the panel is on the page`);
++    });
 +  }
 +});
 +
@@ -1726,6 +1646,33 @@ index 58df3a3b0..5560ca146 100644
  test('a student who sees no countdowns sees none on Home', async () => {
    for (const phone of [false, true]) {
      await drawn({ dashboard: liveWeek, supportPresentation: { hideCountdowns: true } }, async ({ container }) => {
+diff --git a/tests/platform/studentNextScreens.test.mjs b/tests/platform/studentNextScreens.test.mjs
+index 50c746d9f..2476be73a 100644
+--- a/tests/platform/studentNextScreens.test.mjs
++++ b/tests/platform/studentNextScreens.test.mjs
+@@ -320,6 +320,22 @@ test('a closed assignment offers the Late Pass and the no-credit retry; an open
+   });
+ });
+ 
++test('"Practice this skill" is on a closed assignment only when it teaches a Path skill, and opens that skill', async () => {
++  const Page = await load('StudentNextAssignment');
++  await mounted(async ({ container, draw, press }) => {
++    const opened = [];
++    const drawFor = (assignment, sectionKey = null) => draw(React.createElement(Page, page('closed', { practiceSkillFor: { assignment, questionIndex: 0, sectionKey }, onPracticeSkill: (code) => opened.push(code) })));
++    const teaches = { id: 'closed', questions: [{ prompt: 'x', alignments: [{ framework: 'teks', code: 'A.5A', role: 'primary' }] }] };
++    await drawFor(teaches);
++    await press(button(container, 'Practice this skill'));
++    assert.deepEqual(opened, ['A.5A'], 'the skill, and never the press itself');
++    await drawFor({ id: 'closed', questions: [{ prompt: 'x' }] });
++    assert.equal(button(container, 'Practice this skill'), undefined);
++    await drawFor(teaches, 'practice');
++    assert.equal(button(container, 'Practice this skill'), undefined, 'a split post\'s section');
++  });
++});
++
+ test('why a start landed here is said and takes focus; a missing assignment has a way on', async () => {
+   const Page = await load('StudentNextAssignment');
+   await mounted(async ({ container, draw, press }) => {
 diff --git a/tests/platform/studentNextWork.test.mjs b/tests/platform/studentNextWork.test.mjs
 index 43d33432a..443c3e2ec 100644
 --- a/tests/platform/studentNextWork.test.mjs
@@ -1744,10 +1691,10 @@ index 43d33432a..443c3e2ec 100644
  const week = buildScreens();
  const candidatesFor = (input = {}) => latePassCandidates({ assignments: ASSIGNMENTS, classId: CLASS_ID, classPeriod: 'Period 1', nowValue: NOW, studentId: STUDENT_ID, ...input });
 diff --git a/vite.config.js b/vite.config.js
-index 60756e563..35b67e5a2 100644
+index 60efdf71c..d29adee4a 100644
 --- a/vite.config.js
 +++ b/vite.config.js
-@@ -6,7 +6,7 @@ import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
+@@ -7,7 +7,7 @@ import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
  import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
  import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
  import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
@@ -1756,7 +1703,7 @@ index 60756e563..35b67e5a2 100644
  import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
  
  /*
-@@ -80,7 +80,7 @@ export default defineConfig(() => {
+@@ -83,7 +83,7 @@ export default defineConfig(() => {
        alias: [
          { find: /^re2js$/, replacement: fileURLToPath(new URL('./src/platform/runtime/re2jsNotBundled.js', import.meta.url)) },
          // With the new student view on, today's Home is not in the first load. Off, there is no such alias.
@@ -1766,7 +1713,7 @@ index 60756e563..35b67e5a2 100644
      },
    }
 
-base-commit: e680caf68bbfccf1f1ec0c78a1361b40ee9609b8
+base-commit: 34d5bd89c76d218c3ee24c90d983d9c947be7529
 -- 
 2.43.0
 
