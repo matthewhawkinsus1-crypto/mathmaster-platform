@@ -1,4 +1,4 @@
-From 5ec8f79ff2e76c20ba13a544c0a835c73e41d2f3 Mon Sep 17 00:00:00 2001
+From 6d9a017441de18e63350bf9442ba0528d78929b1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 01:31:34 +0000
 Subject: [PATCH] The letter alone finishes an equation; a side that only
@@ -7,10 +7,12 @@ Subject: [PATCH] The letter alone finishes an equation; a side that only
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
 ---
  .../shared/algebra/algebraAstEngine.mjs.json  |   9 +
- .../notes/letter-alone-finishes.md            |  13 +
+ .../notes/letter-alone-finishes.md            |  17 +
  functions/shared/algebra/algebraAstEngine.mjs |  42 ++-
- tests/platform/letterAloneFinishes.test.mjs   | 272 ++++++++++++++++++
- 4 files changed, 328 insertions(+), 8 deletions(-)
+ tests/platform/letterAloneFinishes.test.mjs   | 314 ++++++++++++++++++
+ .../literalWorkspaceSharedGrading.test.mjs    |   8 +-
+ tests/tools/stepAlgebraSharedGrading.test.mjs |  29 +-
+ 6 files changed, 403 insertions(+), 16 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/shared/algebra/algebraAstEngine.mjs.json
  create mode 100644 docs/plans/switch-ledger/notes/letter-alone-finishes.md
  create mode 100644 tests/platform/letterAloneFinishes.test.mjs
@@ -32,10 +34,10 @@ index 0000000000000000000000000000000000000000..83cd6e873afaf8bea82434fea1a441cf
 +]
 diff --git a/docs/plans/switch-ledger/notes/letter-alone-finishes.md b/docs/plans/switch-ledger/notes/letter-alone-finishes.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..eb4305e917a2575d3bb8e8c8e074ac0a3fc218b3
+index 0000000000000000000000000000000000000000..51ace059415a882c538c7fc63011e3641a055b90
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/letter-alone-finishes.md
-@@ -0,0 +1,13 @@
+@@ -0,0 +1,17 @@
 +# The letter alone finishes an equation (lane `claude/lane-solver-anywhere-design`, fix B)
 +
 +**CHANGES MARKS, and the rule is wider than the owner's words.** His Q254, 23 December 2026 ("Accept 253 and 254"), says an equation is not solved until like terms are combined; no stored work is regraded. This rule asks for the letter alone as written, so 1w = 5, w/1 = 5, w + 0 = 5 and −(−w) = 5 no longer finish an equation either. His words do not cover those four; the lanes lead has put them to him. The merge needs his yes by number. Box (a): live for every student on merge, behind no switch.
@@ -43,6 +45,10 @@ index 0000000000000000000000000000000000000000..eb4305e917a2575d3bb8e8c8e074ac0a
 +**LAND WHEN NO CLASS IS WORKING AND NOTHING IS DUE THAT NIGHT.** A page opened before the change still says "solved" and lets the student submit; the server then does not mark it right, and it spends a try. On a question that allows one try, that is the only try.
 +
 +**20 of the 52 built-in questions that open this board can meet it,** all named in the test: 13 when each step is kept as written, and 7 more when the letter is moved to the other side and its minus sign cleared last by multiplying by −1.
++
++**Formulas are covered too.** The letter must stand alone there as well: d/r = (rt)/r was finished and is not. On the board as it is, the cancelling comes first and leaves t alone, so that one is met only in work saved earlier. What a student does meet: clearing a one-over fraction leaves a 1 the board writes itself. A = ½bh, times 2, divided by b, ends at 2A/b = (1)(h); so does ½x = 5, times 2. Both were finished, and now need one Simplify more, which the board names. No built-in lesson or question bank solves a formula on this board (one sample file, `SAMPLE_MERGED_FUNCTION_INVESTIGATION_ALGEBRA_QA.json`, does), so formulas are met in questions teachers make.
++
++**Three expectations on main move with the rule,** in `tests/tools`: `literalWorkspaceSharedGrading.test.mjs` (F = 9/5 C + 32 kept as written) and two in `stepAlgebraSharedGrading.test.mjs` (a padded side; d/r = (rt)/r and 0.7t/0.7). Each says why beside it. What two of them also guard, that an old saved answer the server cannot read back is never marked wrong, still runs unchanged.
 +
 +`isSolvedEquation` counted a side that SIMPLIFIES to the letter, so 3w − 2w = −9 − 16 was finished and marked right, on the board and by the server, final form asked or not. Now the letter must stand alone as written, brackets aside. w = −9 − 16 is finished, as before. The board names what is left (`finalFormIssue`, kind `notAlone`), after a move and on its idle line, with verdicts shown or withheld.
 +
@@ -130,10 +136,10 @@ index 6ae1244c435a4c10746880bc4ae88dcf32a58f13..bcdbb8529fc8e3e7e878a7454894fa1b
    }
 diff --git a/tests/platform/letterAloneFinishes.test.mjs b/tests/platform/letterAloneFinishes.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..88cb3c680e87bbf2447e0508b8f46a67341d9590
+index 0000000000000000000000000000000000000000..81186b8523f4eec6f3c388d6d1476f8f5d5ad07f
 --- /dev/null
 +++ b/tests/platform/letterAloneFinishes.test.mjs
-@@ -0,0 +1,272 @@
+@@ -0,0 +1,314 @@
 +// THE LETTER ALONE FINISHES AN EQUATION; A SIDE THAT ONLY SIMPLIFIES TO IT DOES NOT. **This changes marks.**
 +//
 +// Before, 3w − 2w = −9 − 16 was finished work and marked right, because the left side simplifies to w. Now it is not
@@ -141,6 +147,7 @@ index 0000000000000000000000000000000000000000..88cb3c680e87bbf2447e0508b8f46a67
 +// w = −9 − 16 is finished, as before. Held here:
 +//   - exactly which boards stop counting, over every built-in lesson question;
 +//   - in a Solver Race the board and the race's own marker agree, which they did not;
++//   - formulas too: the letter must stand alone there as well, and no built-in lesson solves one;
 +//   - none is a trap: the side can be simplified to the letter there, and the equation is then marked right;
 +//   - the board says what is left;
 +//   - forward only: a stored attempt is never re-marked, and no regrade lowers it.
@@ -250,6 +257,13 @@ index 0000000000000000000000000000000000000000..88cb3c680e87bbf2447e0508b8f46a67
 +      const coefficient = getLinearForm(equation[side], letter)?.coefficient;
 +      if (!coefficient || coefficient === 1) break;
 +      if (coefficient < 0 && !signLast) boards.push(...boardsKeptAsWritten(equation, side, true));
++      // A fraction in front of the letter is also cleared by its denominator: (1/2)x times 2, which the board writes 1 · x.
++      const denominator = Number.isInteger(coefficient) ? 0 : [2, 3, 4, 5, 6, 7, 8, 9, 10, 12].find((by) => Math.abs(coefficient * by - Math.round(coefficient * by)) < 1e-9);
++      if (denominator) {
++        const cleared = makePendingMove({ equation, operation: 'multiply', operand: String(denominator) });
++        const after = resolveEquationAfterKeepingMove(cleared, cleared.requiredCancellationSides);
++        if (after) boards.push(after, ...(finishedBefore(after) ? [] : boardsKeptAsWritten(after, side, signLast)));
++      }
 +      if (signLast && coefficient === -1) move = { operation: 'multiply', operand: '-1' };
 +      else move = { operation: 'divide', operand: String(signLast ? Math.abs(coefficient) : coefficient) };
 +    }
@@ -367,6 +381,40 @@ index 0000000000000000000000000000000000000000..88cb3c680e87bbf2447e0508b8f46a67
 +  assert.equal(finalFormIssue({ left: '2 x - x', right: '5', variable: 'x', objective: { kind: 'linearStandardForm', variables: ['x'] } }), null, 'another target has its own finish');
 +});
 +
++test('formulas: the letter must stand alone there too, each with a way on; no built-in lesson solves one', () => {
++  const formula = (equation, solveFor) => ({ type: 'stepAlgebra', prompt: `Solve for ${solveFor}.`, equation, solveFor });
++  const solve = (question, moves) => moves.reduce((equation, [operation, operand]) => {
++    const move = makePendingMove({ equation, operation, operand });
++    return resolveEquationAfterKeepingMove(move, move.requiredCancellationSides);
++  }, parseEquationInput(question));
++  // The board asks for its cancelling first, and that leaves the letter alone: finished, as before.
++  for (const [equation, letter, moves] of [
++    ['d = r*t', 't', [['divide', 'r']]],
++    ['y = m*x + b', 'x', [['subtract', 'b'], ['divide', 'm']]],
++    ['P = 2*l + 2*w', 'w', [['subtract', '2*l'], ['divide', '2']]],
++    ['F = (9/5)*C + 32', 'C', [['subtract', '32'], ['multiply', '5'], ['divide', '9']]],
++  ]) assert.equal(stillCounts(formula(equation, letter), solve(formula(equation, letter), moves), equation), true, equation);
++  // Clearing a one-over fraction leaves 1 · h, written by the board itself: finished before, one Simplify away now.
++  for (const [equation, letter, moves] of [
++    ['A = (1/2)*b*h', 'h', [['multiply', '2'], ['divide', 'b']]],
++    ['V = (1/3)*pi*r^2*h', 'h', [['multiply', '3'], ['divide', 'pi*r^2']]],
++    ['(1/2)*x = 5', 'x', [['multiply', '2']]],
++  ]) {
++    const board = solve(formula(equation, letter), moves);
++    assert.equal(finishedBefore(board), true, equation);
++    assert.equal(stillCounts(formula(equation, letter), board, equation), false, equation);
++  }
++  // As older pages could leave it: d/r = (r t)/r.
++  assert.equal(stillCounts(formula('d = r*t', 't'), { ...parseEquationInput(formula('d = r*t', 't')), left: '(d) / (r)', right: '(r*t) / (r)' }, 'd = rt'), false);
++  const lettersIn = (text) => String(text).replace(/\b(?:sqrt|nthRoot|abs|pi)\b/g, '').match(/[A-Za-z]/g) || [];
++  const formulas = lessonQuestions().filter(([, versions]) => versions.some((question) => {
++    if (usesRelationWorkspace(question)) return false;
++    const { left, right } = parseEquationInput(question);
++    return new Set([...lettersIn(left), ...lettersIn(right)]).size > 1;
++  }));
++  assert.deepEqual(formulas.map(([name]) => name), []);
++});
++
 +/* ------------------------------------------------------------ forward only -- */
 +
 +const QUESTION = Object.freeze({ type: 'stepAlgebra', questionId: 'q1', id: 'q1', prompt: 'Solve for w.', equation: '3w + 9 = 2w - 16', solveFor: 'w', activityRole: 'practice', standard: 'A.5A' });
@@ -406,6 +454,90 @@ index 0000000000000000000000000000000000000000..88cb3c680e87bbf2447e0508b8f46a67
 +  const plan = planUpwardRegrade({ studentId: 'S1042', assignmentId: 'A1', questionIndex: 0, assignment: ASSIGNMENT, gradeData: { gradesByAssignment: { A1: { 0: record } } }, evidenceDocument: evidence });
 +  assert.equal(plan.outcome, SKIP.ALREADY_RIGHT);
 +});
+diff --git a/tests/tools/literalWorkspaceSharedGrading.test.mjs b/tests/tools/literalWorkspaceSharedGrading.test.mjs
+index c5e2a9442f1908bdd4b28d916d05314e9f75e8f8..8dcf1092dfd83d749d1180f0594e16458b334348 100644
+--- a/tests/tools/literalWorkspaceSharedGrading.test.mjs
++++ b/tests/tools/literalWorkspaceSharedGrading.test.mjs
+@@ -256,7 +256,13 @@ test('an old workspace key that cannot be read back exactly keeps the legacy pat
+     written = move.unsimplified;
+     state = move.simplified;
+   }
+-  assert.equal(parity(FAHRENHEIT, equationWorkspaceWork({ equation: written }), 'as written').isCorrect, true);
++  // Kept as written, the last step leaves (5/9)(9/5 · C) on the letter's side: C is not alone, so new work there is not
++  // finished (LETTER-ALONE-FINISHES; it was marked right before). Simplified, it is finished and right. The old keys below
++  // were saved when it counted, and are still never read back, so never marked wrong.
++  const asWritten = parity(FAHRENHEIT, equationWorkspaceWork({ equation: written }), 'as written');
++  assert.deepEqual([asWritten.isComplete, asWritten.isCorrect], [false, false]);
++  const simplified = parity(FAHRENHEIT, equationWorkspaceWork({ equation: state }), 'simplified');
++  assert.deepEqual([simplified.isComplete, simplified.isCorrect], [true, true]);
+   // The key as the workspace drew it before GR27 (\frac{C9}{5}), and as it
+   // draws it now (\frac{C(9)}{5}, which reads back as a call of C): neither
+   // is read back.
+diff --git a/tests/tools/stepAlgebraSharedGrading.test.mjs b/tests/tools/stepAlgebraSharedGrading.test.mjs
+index 99a47e2b17078c91a29b9ea659812184e46f00cd..58ea44c53d61426c9db8a2c7b4d5659a94d9ace1 100644
+--- a/tests/tools/stepAlgebraSharedGrading.test.mjs
++++ b/tests/tools/stepAlgebraSharedGrading.test.mjs
+@@ -6,6 +6,7 @@ import {
+   applyBalancedOperation,
+   equationToLatex,
+   expressionsEquivalent,
++  finalFormIssue,
+   isSolvedEquation,
+   parseEquationInput,
+ } from '../../functions/shared/algebra/algebraAstEngine.mjs';
+@@ -639,11 +640,20 @@ test('equation: the budget admits every state the balance produces — successiv
+   const LENS = { type: 'stepAlgebra', prompt: 'Solve for u.', equation: '1/f = 1/u + 1/v', solveFor: 'u' };
+   assert.equal(parity(LENS, equationWork({ left: 'u', right: '1 / (1 / f - 1 / v)' }), 'lens').isCorrect, true);
+   assert.equal(parity(LENS, equationWork({ left: 'u', right: '1 / (1 / f + 1 / v)' }), 'lens wrong').isCorrect, false);
+-  // A side still carrying ten unsimplified terms (the floor) is read: x is
+-  // isolated once it simplifies to x. (The engine-driven batteries in review
+-  // never produced a side longer than 7 links.)
++  // A side still carrying ten unsimplified terms (the floor) is read. (The
++  // engine-driven batteries in review never produced a side longer than 7
++  // links.) Beside x alone, it is finished and right, and a wrong one is wrong.
++  assert.equal(parity(LINEAR, equationWork({ left: 'x', right: '(15 + 6 + 2 - 8 + 4 - 4 + 1 - 1 + 5 - 5) / 3' }), 'padded').isCorrect, true);
++  const wrongPadded = parity(LINEAR, equationWork({ left: 'x', right: '(18 + 6 + 2 - 8 + 4 - 4 + 1 - 1 + 5 - 5) / 3' }), 'padded wrong');
++  assert.deepEqual([wrongPadded.isComplete, wrongPadded.isCorrect], [true, false]);
++  // On x's own side it is read too, as x and nothing else, and named as what is
++  // left: x is not alone, so it is not finished (LETTER-ALONE-FINISHES; it was
++  // marked right before).
+   const padded = { left: '(3 x + 6 + 2 - 8 + 4 - 4 + 1 - 1 + 5 - 5) / 3', right: '5' };
+-  assert.equal(parity(LINEAR, equationWork(padded), 'padded').isCorrect, true);
++  assert.equal(isSafeStudentExpression(padded.left), true);
++  assert.equal(finalFormIssue({ ...padded, variable: 'x', objective: { kind: 'isolate', variable: 'x' } })?.kind, 'notAlone');
++  const own = parity(LINEAR, equationWork(padded), 'padded on its own side');
++  assert.deepEqual([own.isComplete, own.isCorrect], [false, false]);
+ });
+ 
+ // ===========================================================================
+@@ -987,7 +997,7 @@ test('legacy responses: an old key the server cannot read back exactly keeps the
+   // The equation half of an old key is DISPLAY LaTeX (equationToLatex), which
+   // drops what separates two factors. Each key below is what the old workspace
+   // wrote for an isolated (so complete, so submittable) engine state of a
+-  // CORRECT solve. Read back, r * t is the name `rt` and t * 7 the name `t7`,
++  // CORRECT solve, as finished work was judged then. Read back, r * t is the name `rt` and t * 7 the name `t7`,
+   // and the solve was re-marked WRONG; `b1` and `Area2` cannot be told from
+   // b * 1 and Area * 2.
+   const RATE = { type: 'stepAlgebra', prompt: 'Solve for t.', equation: 'd = r*t', solveFor: 't' };
+@@ -1007,11 +1017,16 @@ test('legacy responses: an old key the server cannot read back exactly keeps the
+   ];
+   assert.deepEqual(lossy.map(([, value]) => value.match(/rt|t7|b1|Area2/)?.[0]), ['rt', 't7', 'b1', 'Area2']);
+   for (const [question, value] of lossy) {
+-    // Each is a complete, correct state on the structured path.
++    // Each was a complete, correct state when it was saved. New work on the structured path: the last two still are. The
++    // first two keep the letter's side as written, (r t)/r and (0.7t)/0.7, so the letter is not alone and they are not
++    // finished (LETTER-ALONE-FINISHES). Whatever new work gets, the OLD key below is never re-marked.
+     const state = question === NAMED ? parseEquationInput(NAMED) : question === SUBSCRIPT
+       ? solveOnBalance(SUBSCRIPT, [['subtract', 'b1'], ['divide', 'm']])
+       : solveOnBalanceUnsimplified(question, question === RATE ? [['divide', 'r']] : [['subtract', '1.3'], ['divide', '0.7']]);
+-    assert.equal(parity(question, equationWork(state), value).isCorrect, true, value);
++    const now = parity(question, equationWork(state), value);
++    const alone = question === SUBSCRIPT || question === NAMED;
++    assert.deepEqual([now.isComplete, now.isCorrect], [alone, alone], value);
++    if (!alone) assert.equal(parity(question, equationWork({ ...state, [state.right.includes('t') ? 'right' : 'left']: 't' }), `${value}, simplified`).isCorrect, true, value);
+     assert.equal(stepAlgebraQuestionGrader.accepts(opaque(question, value)), false, value);
+     const result = legacy(question, value);
+     assert.equal(result.graded, false, value);
 -- 
 2.43.0
 

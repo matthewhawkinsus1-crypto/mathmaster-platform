@@ -39,7 +39,7 @@ Each is as strict as before: a list gains one name and still refuses every other
 
 ## The letter-alone pair
 
-Edits no existing check. Both its test files are new.
+Patch 1 moves three expectations in `tests/tools`: see `../letter-alone/README.md`, "Existing checks it edits". (This page first said the pair edits none; that was wrong until those tests were run.)
 
 ## 5B, cut again
 
