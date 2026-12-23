@@ -86,7 +86,7 @@ It reads a lesson's questions and asks: if a student gave the keyed answer, woul
 
 **What the numbers say to do next, in this order:**
 
-1. **The versions (543).** Build a few versions of each and check them as if they were ordinary questions. It is the least work, because the writers are there. It reaches the 150 that nothing tries.
+1. **The versions (543).** Build a few versions of each and check them as if they were ordinary questions. It is the least work, because the writers are there. It begins to reach the 150 that nothing tries; the rest wait for their kind.
 2. **Inequalities:** the step solver's 48, systems of inequalities 52, and the number line 20.
 3. **Systems of three, and with none or many solutions (26).**
 4. **Radical equations (22), then the polynomial and matrix tools.** Each can be solved a second way.
