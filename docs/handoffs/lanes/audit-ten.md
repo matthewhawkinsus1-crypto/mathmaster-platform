@@ -10,12 +10,12 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | --- | --- |
 | CLIENT-VERDICT-NEVER-KEPT-ON-REPLACEMENT `ce00e34aba2c…` | **TAKE**; full run clean |
 | REPLACEMENT-ASKS-THE-SECTION `a42f90dc88c7…`, on CLIENT-VERDICT | **TAKE**. The server's rule and the screen's agree on every question in the repository |
-| DOL-QUIZ-SERVER-MARKED-ONLY `8ac3edcfc719…`, on main `c9734b4b6bbe` | **TAKE.** The third cut, `89825882fde4…`, made again for the new main: the same lines added and taken away. Do not land `dd587c6469b7…`: it fails three Pre-Flight test files. Owner's yes, teachers see it |
-| AUDIT-SERVER-MARKED-ONLY `8d38977689b8…`, on top of it | **TAKE**, with that cut of DOL-QUIZ. The same lines as `6220acbbe6da…` |
+| DOL-QUIZ-SERVER-MARKED-ONLY `8ac3edcfc719…`, on main `c9734b4b6bbe` | **TAKE**, final. The third cut, `89825882fde4…`, made again for the new main: the same lines added and taken away. Do not land `dd587c6469b7…`: it fails three Pre-Flight test files. The lane's full run of its patches together on main `c9734b4b6bbe` is clean: 22,272 tests, 0 fail, 2 skipped. Owner's yes, teachers see it |
+| AUDIT-SERVER-MARKED-ONLY `8d38977689b8…`, on top of it | **TAKE**, final, with that cut of DOL-QUIZ. The same lines as `6220acbbe6da…` |
 | TEST-SERVER-MARKED-ONLY `22054d05dbfb…`, on DOL-QUIZ and AUDIT | **TAKE**, final: the lane's full run is clean, 22,178 tests, 0 fail, with SECURE-TEST-ON-HOLD |
 | SECURE-TEST-ON-HOLD, fifth cut `cb92e691ea4c…`, on main `e9327740c` | **TAKE**, final: the lane's full run is clean, 22,178 tests, 0 fail, with TEST-SERVER-MARKED-ONLY, and 162 of 162 on the emulator. It also applies on main `2e9ff54b9`. Replaces every earlier cut, `d61a97231f16…` and `2ab1ae2fd3dd…` included |
 | SERVER-DECIDES-EVERY-MARK, second cut `c46d2edcebda…`, on CLIENT-VERDICT | **TAKE, FINAL.** The lane's full run on this tree is clean: 22,166 tests, 0 fail. Nothing owed |
-| STEP-CREDIT-FOR-PROGRESS, second cut `87446024a70f…`, on SERVER-DECIDES-EVERY-MARK | **TAKE**, once the owner says yes to the rule: the lane's full run is clean, 22,207 tests, 0 fail. It changes step credit from the deploy on. Replaces `e6dede758ba4…` |
+| STEP-CREDIT-FOR-PROGRESS, second cut `87446024a70f…`, on SERVER-DECIDES-EVERY-MARK | **TAKE**, once the owner says yes to the rule: the lane's full runs are clean, the newest on main `c9734b4b6bbe`, 22,272 tests, 0 fail. It changes step credit from the deploy on. Replaces `e6dede758ba4…` |
 | REOPENED-WARM-UP, second cut `f7b5cfe59056…`, on main `c9734b4b6bbe` | **TAKE**, final. Audit four takes it too, and its full run on this cut is clean: 22,224 tests, 0 fail, 2 skipped. Needs a Functions deploy. Replaces `2af53d5195f3…` |
 | BLANK-SUBMIT-NEW-COURSES `adaa36ace8ab…`, on PRECALCULUS-E2, TOOL-FEEDBACK and BLANK-SUBMIT | **TAKE**, final: the lane's full run is clean, 22,280 tests, 0 fail. Off with the new courses |
 | GREYED-SUBMIT-IS-REACHABLE `6547ac985199…`, on BLANK-SUBMIT | **TAKE**; the lane's full run is clean |
