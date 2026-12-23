@@ -50,7 +50,9 @@ Main moved by two marking files (odd root powers), their ledger records and note
 
 The ledger is 0 against the step before at each. Against main it is 0 up to the four sheets and 1 from the strip on, so the strip still lands as its own step. The new test with all of them applied: 8 of 8.
 
-**Both mains built, commit and time held still:** 784 files each. Two differ in content, `editorPreflightWorker` and `stepAlgebraEquationVerdict`; first load by content 0 / 0 / 0. **Not run on this main:** the rest of the platform suite, a browser, the emulator and rules suites, CI.
+**Both mains built, commit and time held still:** 784 files each. Two differ in content, `editorPreflightWorker` and `stepAlgebraEquationVerdict`; first load by content 0 / 0 / 0. **Not run on this main:** the rest of the platform suite, the emulator and rules suites, CI.
+
+**In the browser on tree `3e9343563d63`,** the order through the strip on this main, 18:38 UTC, on the rig with its cure (`5b720c821`), in CI's text fonts and with the math fonts. All exit 0: the bar 12 of 12; the last-try line 35 of 35 at 1024x768, 1366x768, 1366x633 and 820x1180, 4 of 4 at 390x844 and 360x740; submit and finish 61; restored draft 171; live challenge by keyboard 46; the reference strip 53. The same counts as on `c31cb695c453`. These are my own checks, not CI's whole browser list.
 
 ### Every tree on main `6cfea1a5890e`, 2026-12-23, 17:20 UTC
 
