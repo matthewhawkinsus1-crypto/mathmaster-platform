@@ -1,26 +1,33 @@
-From fd9139eb1924851bc112eb2f6949c59defcffabb Mon Sep 17 00:00:00 2001
+From da8ffdf163e167558d39f6b17dad9de4db55179d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 23:57:42 +0000
-Subject: [PATCH 1/2] The answer box is empty where the line above gives the
+Date: Wed, 23 Dec 2026 01:32:53 +0000
+Subject: [PATCH 1/3] The answer box is empty where the line above gives the
  example
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- .../switch-ledger/notes/empty-answer-box.md   | 19 +++++++
- src/platform/interaction/answerFormatHints.js | 12 +++--
- .../assignmentChromeJourneys.mjs              | 53 +++++++++++++++++++
- .../algebra1Module3InequalityLessons.test.mjs |  7 ++-
- tests/platform/answerPlaceholderFits.test.mjs | 35 +++++++-----
- tests/platform/inequalityExample.test.mjs     |  7 +--
- 6 files changed, 109 insertions(+), 24 deletions(-)
+ .../switch-ledger/notes/empty-answer-box.md   | 23 ++++++
+ src/MathInput.jsx                             |  5 +-
+ src/MultiAnswerGrader.jsx                     | 17 ++++-
+ src/platform/interaction/answerFormatHints.js | 12 +--
+ src/platform/math/mathFieldDescription.js     |  3 +-
+ tests/browser/studentAccessibleNames.mjs      | 16 ++--
+ .../assignmentChromeJourneys.mjs              | 74 +++++++++++++++++++
+ .../algebra1Module3InequalityLessons.test.mjs |  7 +-
+ tests/platform/answerExampleHeard.test.mjs    | 61 +++++++++++++++
+ tests/platform/answerPlaceholderFits.test.mjs | 35 +++++----
+ tests/platform/inequalityExample.test.mjs     |  7 +-
+ tests/platform/mathFieldDescription.test.mjs  |  4 +-
+ 12 files changed, 227 insertions(+), 37 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/empty-answer-box.md
+ create mode 100644 tests/platform/answerExampleHeard.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/empty-answer-box.md b/docs/plans/switch-ledger/notes/empty-answer-box.md
 new file mode 100644
-index 000000000..b1e0915d4
+index 000000000..e3499d925
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/empty-answer-box.md
-@@ -0,0 +1,19 @@
+@@ -0,0 +1,23 @@
 +# The answer box is empty where the line above gives the example (lane: polish fixes, question screen)
 +
 +Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
@@ -31,15 +38,102 @@ index 000000000..b1e0915d4
 +
 +**What changes:** where the line above gives an example, the box is empty.
 +
-+**What does not:** the example itself; a box with no example above it ("Type your answer"); an author's own words in a box, which are in about 1,300 lesson and bank fields; marking; what a screen reader calls the box. The graph questions' own boxes and "(x, y)" in Ordered Pair and Systems are other files and are not in this patch.
++**What does not:** the example itself; a box with no example above it ("Type your answer"); an author's own words in a box, which are in about 1,300 lesson and bank fields; marking; the name a screen reader gives the box. The graph questions' own boxes and "(x, y)" in Ordered Pair and Systems are other files and are not in this patch.
 +
-+**The eight expectations that moved, and why.** All held the example inside the box; each has its reason beside it.
++**A screen reader still hears the example.** The line above is tied to each box it empties. A plain text box used to offer the example on focus and now points at the line (`aria-describedby`). A math box is given the line's words as well, because an id cannot reach the element focus lands on inside it: while it is empty it says the line, and once it holds something it says that, as before. Once an answer is marked, the mark is said first. A box with no example above it, or with an author's own words, is described as before.
++
++**The nine expectations that moved, and why.** Eight held the example inside the box; each has its reason beside it.
 +
 +- `answerPlaceholderFits.test.mjs`, three: the format's example, the length of every example, and the box whose input kind implies a format. They now read the example from the line above and hold the box empty.
 +- `inequalityExample.test.mjs`, one: the inequality box with and without x and y. The example is the same; the box is empty.
 +- `algebra1Module3InequalityLessons.test.mjs`, one test that runs on four lessons: it read the box alone. It now reads the author's words in the box, or else the line above, which is what the student is shown.
++- `mathFieldDescription.test.mjs`, one: how a math box's description is put together. An empty box now says the line above it. A filled box still says only what it holds, and a closed question's box nothing.
++- `tests/browser/studentAccessibleNames.mjs`: an empty math box describes nothing but that line. What a filled box says did not move.
 +
-+Held by `emptyAnswerBox` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`, at 1366 by 768 and at an inner height of 633.
++Held by `answerExampleHeard.test.mjs` and `emptyAnswerBox` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`, at 1366 by 768 and at an inner height of 633.
+diff --git a/src/MathInput.jsx b/src/MathInput.jsx
+index 04e3d2386..b5c9a79f3 100644
+--- a/src/MathInput.jsx
++++ b/src/MathInput.jsx
+@@ -266,6 +266,9 @@ export default function MathInput({
+   // (GradedEntryMark.jsx, VH-13).
+   ariaInvalid = false,
+   ariaDescribedBy = '',
++  // The words of a line outside the box that describe it while it is empty: an
++  // id cannot reach the keyboard sink, where focus lands (mathFieldDescription.js).
++  describedAs = '',
+   focusSignal = 0,
+   compact = false,
+   maxWidth = 540,
+@@ -510,7 +513,7 @@ export default function MathInput({
+     () => mathFieldAccessibleDescription({ value, closed: questionTerminal }),
+     [value, questionTerminal],
+   );
+-  useMathFieldDescription(mfRef, fieldDescription);
++  useMathFieldDescription(mfRef, fieldDescription || (questionTerminal ? '' : describedAs));
+ 
+   useEffect(() => {
+     const mathField = mfRef.current;
+diff --git a/src/MultiAnswerGrader.jsx b/src/MultiAnswerGrader.jsx
+index 235987549..8106806fa 100644
+--- a/src/MultiAnswerGrader.jsx
++++ b/src/MultiAnswerGrader.jsx
+@@ -345,8 +345,9 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
+     // so is the whole fix: an x-intercept box and a zero box look
+     // identical and reject each other's answers.
+     const answerShape = describeAnswerFormat(field);
+-    // The box keeps the example alone and the words sit above it, where
+-    // they wrap ("for exampl…" was all a 127px box could show). An
++    // The words and the example sit above the box, where they wrap ("for
++    // exampl…" was all a 127px box could show), and the box is empty: the
++    // example inside it read as an answer already typed. An
+     // inequality's example is in x and y when the prompt and the label
+     // name both (answerFormatHints.js readsXAndY). A number box's example
+     // is never one this box's grader would mark right (the 2026-11-06
+@@ -456,10 +457,16 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
+   const fieldBox = (field) => {
+     const grade = feedback?.partGrades?.find((part) => part.id === field.id);
+     const markId = `${markBase}-${field.id}-mark`;
++    const exampleId = `${markBase}-${field.id}-example`;
+     const { choiceOptions, inferredRequiredSymbols, requiredSymbols, answerShape, box, toolProfile, withheldKeys } = fieldPresentation.get(field.id);
+     const step = stepOf(field);
+     const stepKey = checkpointWorkKey(field.id);
+     const stepOpen = stepIsOpen(field);
++    // The line above a box it leaves empty is the box's description, so the
++    // example is still heard when focus lands there. Once graded, the mark is
++    // said first.
++    const lineWords = box.example ? [answerShape.hint, `For example ${box.example}.`].filter(Boolean).join(' ') : '';
++    const describedBy = [grade ? markId : '', lineWords ? exampleId : ''].filter(Boolean).join(' ');
+     return (
+       <div key={field.id} data-answer-box-index={safeFields.indexOf(field)} data-answer-box-kind={shouldUsePlainTextInput(field) ? 'text' : undefined} style={{ padding: '16px', border: `2px solid ${grade ? (grade.isCorrect ? '#188038' : '#d93025') : 'var(--mm-border)'}`, borderRadius: '10px', background: grade && !grade.isCorrect ? 'var(--mm-error-subtle)' : 'var(--mm-surface)' }}>
+         <label style={{ display: 'block', marginBottom: '10px', fontWeight: 'bold', color: 'var(--mm-text)' }}>
+@@ -484,7 +491,7 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
+         {stepOpen ? (
+         <>
+         {(answerShape.hint || box.example) && !choiceOptions && (
+-          <p style={{ margin: '-4px 0 10px', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.4, color: 'var(--mm-text-muted)', fontWeight: 600 }}>
++          <p id={exampleId} style={{ margin: '-4px 0 10px', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.4, color: 'var(--mm-text-muted)', fontWeight: 600 }}>
+             {answerShape.hint}
+             {box.example ? <>{answerShape.hint ? ' ' : ''}For example <strong style={{ color: 'var(--mm-text)' }}>{box.example}</strong>.</> : null}
+           </p>
+@@ -513,6 +520,7 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
+             placeholder={box.placeholder}
+             aria-label={accessibleFieldLabel(shown(field))}
+             {...gradedEntryInputProps(grade, markId)}
++            aria-describedby={describedBy || undefined}
+             autoComplete="off"
+             spellCheck={false}
+             style={{
+@@ -543,7 +551,8 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
+             showToolsInitially={shouldUseSetInput(field) || shouldUseInequalityInput(field) || (!withheldKeys && inferredRequiredSymbols.length > 0)}
+             inputStatus={grade ? (grade.isCorrect ? 'correct' : 'incorrect') : 'neutral'}
+             ariaInvalid={grade ? !grade.isCorrect : false}
+-            ariaDescribedBy={grade ? markId : ''}
++            ariaDescribedBy={describedBy}
++            describedAs={lineWords}
+           />
+         )}
+         <GradedEntryMark grade={grade} id={markId} />
 diff --git a/src/platform/interaction/answerFormatHints.js b/src/platform/interaction/answerFormatHints.js
 index 0f141edd6..f52210aed 100644
 --- a/src/platform/interaction/answerFormatHints.js
@@ -77,8 +171,77 @@ index 0f141edd6..f52210aed 100644
  };
  
  /**
+diff --git a/src/platform/math/mathFieldDescription.js b/src/platform/math/mathFieldDescription.js
+index e566a2cbd..798796091 100644
+--- a/src/platform/math/mathFieldDescription.js
++++ b/src/platform/math/mathFieldDescription.js
+@@ -12,7 +12,8 @@
+  * the name and the role: "Slope, edit text, 3 over 4". It is said in the words
+  * MathDisplay uses for the same math (../language/mathSpeechLabel.js).
+  *
+- *   - an empty box has no description;
++ *   - an empty box has no description of its own: it says the line above it
++ *     that gives its example, where there is one (MathInput `describedAs`);
+  *   - a closed question's box has none either: nothing in it can change, and
+  *     where it can be reached its NAME carries the answer (AX01), so it is
+  *     never said twice;
+diff --git a/tests/browser/studentAccessibleNames.mjs b/tests/browser/studentAccessibleNames.mjs
+index c8730a3b0..bccee113f 100644
+--- a/tests/browser/studentAccessibleNames.mjs
++++ b/tests/browser/studentAccessibleNames.mjs
+@@ -30,8 +30,8 @@
+  *           ""), on first focus and again after typing, leaving and coming
+  *           back (MathLive rewrites the sink's label on every focus). And (AX11)
+  *           it says what it holds: the focused element's description is the
+- *           box's content in words ("3 over 4") once there is some, absent on
+- *           an empty box, and gone again when the box is cleared.
++ *           box's content in words ("3 over 4") once there is some, and on
++ *           an empty box only the line above it that gives its example, if any.
+  *   Complete badge (pass 3, A11Y-7): a finished section's "Complete" badge
+  *           on the section tabs is at least 12px.
+  * Exits non-zero on any failure.
+@@ -164,7 +164,9 @@ const focusedName = async (page) => {
+     let active = document.activeElement;
+     while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+     const host = active?.getRootNode?.()?.host;
+-    return { part: active?.getAttribute?.('part') || '', host: host?.tagName?.toLowerCase() || '', hostName: host?.getAttribute?.('aria-label') || '' };
++    // The words of the line above the box that is tied to it, where there is one (its example).
++    const line = (host?.getAttribute?.('aria-describedby') || '').split(' ').filter(Boolean).map((id) => document.getElementById(id)?.textContent.trim() || `(nothing has the id ${id})`).join(' ');
++    return { part: active?.getAttribute?.('part') || '', host: host?.tagName?.toLowerCase() || '', hostName: host?.getAttribute?.('aria-label') || '', line };
+   });
+   const cdp = await page.context().newCDPSession(page);
+   await cdp.send('Accessibility.enable');
+@@ -181,7 +183,9 @@ const checkBoxNamed = async (page, field, where) => {
+   const first = await focusedName(page);
+   check(first.host === 'math-field' && first.part === 'keyboard-sink', `${where}: focus lands in the math box's keyboard sink (${first.host || 'no host'} ${first.part || first.role})`);
+   check(first.name !== '' && first.name === first.hostName, `${where}: the focused element is named "${first.hostName}" (got ${first.role} "${first.name}")`);
+-  check(first.description === '', `${where}: an empty box describes nothing (got "${first.description}")`);
++  // Moved from nothing at all: the box is empty now where the line above gives its example, so the box says that line
++  // (polish walk, row 13). With no such line it still describes nothing.
++  check(first.description === first.line, `${where}: an empty box says the line that gives its example, or nothing (line "${first.line}", got "${first.description}")`);
+   await page.keyboard.type('1');
+   await page.keyboard.press('Tab');
+   await field.click();
+@@ -192,7 +196,7 @@ const checkBoxNamed = async (page, field, where) => {
+   await page.keyboard.press('Backspace');
+   await page.waitForTimeout(250);
+   const emptied = await focusedName(page);
+-  check(emptied.description === '', `${where}: emptied, it describes nothing again (got "${emptied.description}")`);
++  check(emptied.description === emptied.line, `${where}: emptied, it says only that line again (line "${emptied.line}", got "${emptied.description}")`);
+ };
+ 
+ // A fraction is said in words, and what a box holds follows what is typed into
+@@ -219,7 +223,7 @@ const checkBoxDescribed = async (page, field, where) => {
+   await page.keyboard.press('Backspace');
+   await page.waitForTimeout(250);
+   const cleared = await focusedName(page);
+-  check(cleared.description === '', `${where}: cleared, it describes nothing again (got "${cleared.description}")`);
++  check(cleared.description === cleared.line, `${where}: cleared, it says only the line above it again (line "${cleared.line}", got "${cleared.description}")`);
+ };
+ 
+ const runMathBoxes = async (page, viewport) => {
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index 1996c4fa9..db1aa5b62 100644
+index 1996c4fa9..25b154afe 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 @@ -116,6 +116,26 @@ const tapReaches = (page, selector) => page.evaluate((target) => {
@@ -108,7 +271,7 @@ index 1996c4fa9..db1aa5b62 100644
  const clearLesson = ({ lesson, student }) => {
    const grades = window.__mmHarnessStore.get(`grades/${student}`) || {};
    window.__mmHarnessStore.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
-@@ -516,6 +536,39 @@ if (wanted('dolTimer')) {
+@@ -516,6 +536,60 @@ if (wanted('dolTimer')) {
    }
  }
  
@@ -122,6 +285,7 @@ index 1996c4fa9..db1aa5b62 100644
 +      { id: 'x', label: 'x =', answer: '3', answerFormat: 'number' },
 +      { id: 'w', label: 'Which method did you use?', answer: 'elimination' },
 +      { id: 'm', label: 'Time taken', answer: '4', answerFormat: 'number', placeholder: 'minutes' },
++      { id: 'p', label: 'Name the point', type: 'text', answer: '(3, 2)', answerFormat: 'orderedPair' },
 +    ],
 +  });
 +  const read = () => page.evaluate(() => {
@@ -134,14 +298,34 @@ index 1996c4fa9..db1aa5b62 100644
 +    const box = await read();
 +    check(box.above && box.words === '', `1366×${height}: the line above gives the example, and the box is empty`, JSON.stringify(box));
 +  }
-+  for (const words of ['Type your answer', 'minutes']) {
++  // What a screen reader is given where focus lands: Chromium's own accessibility tree, not the attributes.
++  const heard = async () => {
 +    await page.locator('.mathmaster-question-stage math-field, .mathmaster-question-stage input[type="text"]').first().click();
++    await page.waitForTimeout(200);
++    const cdp = await page.context().newCDPSession(page);
++    const { nodes } = await cdp.send('Accessibility.getFullAXTree');
++    await cdp.detach();
++    const on = nodes.filter((node) => !node.ignored && node.properties?.some((entry) => entry.name === 'focused' && entry.value.value) && node.role?.value === 'textbox').pop();
++    return { name: on?.name?.value || '', description: on?.description?.value || '' };
++  };
++  const nextPart = async () => {
 +    await page.keyboard.type('3');
 +    await page.getByRole('button', { name: /^Next part/ }).click();
 +    await page.waitForTimeout(500);
++  };
++  const math = await heard();
++  check(/For example -?\d+\.$/.test(math.description), 'a math box is heard with the example above it', JSON.stringify(math));
++  for (const words of ['Type your answer', 'minutes']) {
++    await nextPart();
 +    const box = await read();
 +    check(!box.above && box.words === words, `a box with no example above it says "${words}"`, JSON.stringify(box));
++    const said = await heard();
++    check(!/For example/.test(said.description), `and it is heard with no example ("${words}")`, JSON.stringify(said));
 +  }
++  await nextPart();
++  const typed = await read();
++  const text = await heard();
++  check(typed.above && typed.words === '' && text.description.endsWith('For example (2, -5).'), 'a plain text box is empty too, and is heard with the example above it', JSON.stringify({ typed, text }));
 +  await context.close();
 +}
 +
@@ -166,6 +350,73 @@ index c2afb15f1..989aa2b32 100644
        if (!(/x/.test(shown) && /y/.test(shown))) problems.push(`${question.questionId} ${field.id} ("${field.label}") shows "${shown}"`);
        versionsOf(question).filter((version) => version.type === 'multiAnswer').forEach((version) => {
          const part = gradeMultiAnswerResponse(version, { [field.id]: shown }).parts.find((candidate) => candidate.id === field.id);
+diff --git a/tests/platform/answerExampleHeard.test.mjs b/tests/platform/answerExampleHeard.test.mjs
+new file mode 100644
+index 000000000..7430575ec
+--- /dev/null
++++ b/tests/platform/answerExampleHeard.test.mjs
+@@ -0,0 +1,61 @@
++// The example above an answer box is heard when focus lands in the box (polish walk, row 13).
++//
++// The box used to hold the example as its placeholder, which a screen reader reads out in a plain text box. The box is
++// empty now, so the line above it is tied to it: by id in a text box, and as words on MathLive's keyboard sink in an
++// empty math box, because an id cannot cross into the shadow root where focus lands (mathFieldDescription.js). What Chromium makes
++// of both is read from its accessibility tree by `emptyAnswerBox` in tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++
++const FIELDS = [
++  { id: 'word', label: 'Name the point', type: 'text', answer: '(3, 1)', answerFormat: 'orderedPair' },
++  { id: 'value', label: 'Slope', answer: '5', answerFormat: 'number' },
++  { id: 'plain', label: 'Method', type: 'text', answer: 'elimination' },
++  { id: 'author', label: 'Time taken', answer: '4', answerFormat: 'number', placeholder: 'minutes' },
++];
++
++test('each box the example line empties is described by that line, and no other box is', async () => {
++  const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  try {
++    const { default: MultiAnswerGrader } = await server.ssrLoadModule('/src/MultiAnswerGrader.jsx');
++    const question = { type: 'multiAnswer', questionId: 'row13', prompt: 'Answer each part.', answerFields: FIELDS };
++    // What describes the box with this label: the words of every element its aria-describedby names, in order.
++    const described = (markup, label) => {
++      const [tag] = [...markup.matchAll(/<(?:input|math-field)\b[^>]*>/g)].map(([found]) => found).filter((found) => found.includes(`aria-label="${label}"`));
++      assert.ok(tag, `a box named "${label}"`);
++      const ids = tag.match(/\saria-describedby="([^"]*)"/)?.[1].split(' ') || [];
++      return ids.map((id) => {
++        const from = markup.indexOf(`id="${id}"`);
++        assert.notEqual(from, -1, `"${label}" is described by an element that is on the screen`);
++        const element = markup.slice(markup.lastIndexOf('<', from));
++        const name = element.match(/^<(\w+)/)[1];
++        // The mark is a span with one span inside it; the line is a paragraph with none.
++        const end = name === 'span' ? element.indexOf('</span>', element.indexOf('</span>') + 1) : element.indexOf(`</${name}>`);
++        return element.slice(0, end).replace(/<[^>]*>/g, '').trim();
++      });
++    };
++    const render = (props) => renderToStaticMarkup(React.createElement(MultiAnswerGrader, { question, onStateChange: () => {}, ...props }));
++
++    const open = render({});
++    for (const [label, example] of [['Name the point', /For example \(2, -5\)\.$/], ['Slope', /For example -\d+\.$/]]) {
++      const [line, ...rest] = described(open, label);
++      assert.deepEqual(rest, [], label);
++      assert.match(line, example, label);
++    }
++    assert.deepEqual(described(open, 'Method'), [], 'no example above it: nothing to tie');
++    assert.deepEqual(described(open, 'Time taken'), [], "an author's own words stay in the box: nothing to tie");
++
++    const graded = render({ feedback: { partGrades: FIELDS.map(({ id }) => ({ id, isCorrect: false })) } });
++    for (const label of ['Name the point', 'Slope']) {
++      const [mark, line] = described(graded, label);
++      assert.match(mark, /Check this$/, `${label}: the mark first`);
++      assert.match(line, /For example /, `${label}: then the line`);
++    }
++    assert.equal(described(graded, 'Method').length, 1, 'the mark alone');
++  } finally {
++    await server.close();
++  }
++});
 diff --git a/tests/platform/answerPlaceholderFits.test.mjs b/tests/platform/answerPlaceholderFits.test.mjs
 index c57880ce8..80b896a7e 100644
 --- a/tests/platform/answerPlaceholderFits.test.mjs
@@ -252,33 +503,114 @@ index 10012883e..25c4817c6 100644
    assert.deepEqual(describeBoxPlaceholder({ id: 'answer', answerFormat: 'inequality', placeholder: 'y ≥ 3x + 5' }, { prompt }), { placeholder: 'y ≥ 3x + 5', example: '' });
    // Other shapes have one example whatever the student reads.
    assert.equal(describeBoxPlaceholder({ id: 'answer', answerFormat: 'orderedPair' }, { prompt }).example, '(2, -5)');
+diff --git a/tests/platform/mathFieldDescription.test.mjs b/tests/platform/mathFieldDescription.test.mjs
+index 24b0a6b5d..5e73a48d0 100644
+--- a/tests/platform/mathFieldDescription.test.mjs
++++ b/tests/platform/mathFieldDescription.test.mjs
+@@ -167,7 +167,9 @@ test('MathInput describes its sink from the box\'s value, and not once the quest
+   const body = region(MATH_INPUT, 'export default function MathInput(', '\n  return (', 'MathInput hooks');
+   const description = body.match(/const (\w+) = useMemo\(\s*\(\) => mathFieldAccessibleDescription\(\{ value, closed: questionTerminal \}\),\s*\[value, questionTerminal\],\s*\);/);
+   assert.ok(description, 'one description, worked out from the value and whether the question is closed, once per value');
+-  assert.match(body, new RegExp(`useMathFieldDescription\\(mfRef, ${description[1]}\\);`), 'on the sink of THIS field');
++  // Moved from the description alone: an empty box says the line above it that gives its example (polish walk, row 13).
++  // A filled box still says only what it holds, and a closed question's box still nothing.
++  assert.match(body, new RegExp(`useMathFieldDescription\\(mfRef, ${description[1]} \\|\\| \\(questionTerminal \\? '' : describedAs\\)\\);`), 'on the sink of THIS field');
+   assert.match(body, /const \{ terminal: questionTerminal \} = useQuestionLifecycle\(\);/);
+   // The host keeps only its name: the description belongs where focus lands.
+   const host = region(MATH_INPUT, '<math-field', '/>', 'the math-field host');
 -- 
 2.43.0
 
 
-From 3a739f9f7512bd3ed48de3eaf139cbf2dc20eb86 Mon Sep 17 00:00:00 2001
+From 9156f79bd9ff0eff725ad65a2658f1c72e0b5403 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 23:57:42 +0000
-Subject: [PATCH 2/2] Ledger: The answer box is empty where the line above
+Date: Wed, 23 Dec 2026 01:32:53 +0000
+Subject: [PATCH 2/3] Ledger: The answer box is empty where the line above
  gives the example, box a
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- .../src/platform/interaction/answerFormatHints.js.json       | 5 +++++
- 1 file changed, 5 insertions(+)
+ docs/plans/switch-ledger/src/MathInput.jsx.json           | 4 ++++
+ docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json   | 8 ++++++++
+ .../src/platform/interaction/answerFormatHints.js.json    | 5 +++++
+ .../src/platform/math/mathFieldDescription.js.json        | 3 +++
+ 4 files changed, 20 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/MathInput.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/interaction/answerFormatHints.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/math/mathFieldDescription.js.json
 
+diff --git a/docs/plans/switch-ledger/src/MathInput.jsx.json b/docs/plans/switch-ledger/src/MathInput.jsx.json
+new file mode 100644
+index 000000000..44b8e0779
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/MathInput.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"cd69841dd59fb64e","at":"+516","box":"a","what":"The example is said once, above the box, and heard when focus lands in the box; the box is empty (waits for the owner's yes: reverses an earlier choice) (notes/empty-answer-box.md)"},
++{"key":"fea1a7063e09fdbd","at":"+269,3","box":"a","what":"The example is said once, above the box, and heard when focus lands in the box; the box is empty (waits for the owner's yes: reverses an earlier choice) (notes/empty-answer-box.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json b/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json
+new file mode 100644
+index 000000000..64dae4021
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json
+@@ -0,0 +1,8 @@
++[
++{"key":"8bd81896de10b12c","at":"+554,2","box":"a","what":"The example is said once, above the box, and heard when focus lands in the box; the box is empty (waits for the owner's yes: reverses an earlier choice) (notes/empty-answer-box.md)"},
++{"key":"d000218ec5aa1626","at":"+523","box":"a","what":"The example is said once, above the box, and heard when focus lands in the box; the box is empty (waits for the owner's yes: reverses an earlier choice) (notes/empty-answer-box.md)"},
++{"key":"d987746143ca3c05","at":"+460","box":"a","what":"The example is said once, above the box, and heard when focus lands in the box; the box is empty (waits for the owner's yes: reverses an earlier choice) (notes/empty-answer-box.md)"},
++{"key":"dd72e77b042e7a66","at":"+494","box":"a","what":"The example is said once, above the box, and heard when focus lands in the box; the box is empty (waits for the owner's yes: reverses an earlier choice) (notes/empty-answer-box.md)"},
++{"key":"e9da9ee70b4e9a6b","at":"+348,3","box":"a","what":"The example is said once, above the box, and heard when focus lands in the box; the box is empty (waits for the owner's yes: reverses an earlier choice) (notes/empty-answer-box.md)"},
++{"key":"fa4a23509c6e000d","at":"+465,5","box":"a","what":"The example is said once, above the box, and heard when focus lands in the box; the box is empty (waits for the owner's yes: reverses an earlier choice) (notes/empty-answer-box.md)"}
++]
 diff --git a/docs/plans/switch-ledger/src/platform/interaction/answerFormatHints.js.json b/docs/plans/switch-ledger/src/platform/interaction/answerFormatHints.js.json
 new file mode 100644
-index 000000000..47aaa6e6d
+index 000000000..19dee3aab
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/interaction/answerFormatHints.js.json
 @@ -0,0 +1,5 @@
 +[
-+{"key":"731a1c1fd476b98c","at":"+18,2","box":"a","what":"The example is said once, above the box, and the box is empty (waits for the owner's yes: reverses an earlier choice) (notes/empty-answer-box.md)"},
-+{"key":"ae404a4c309af63d","at":"+252,4","box":"a","what":"The example is said once, above the box, and the box is empty (waits for the owner's yes: reverses an earlier choice) (notes/empty-answer-box.md)"},
-+{"key":"f1329cc91a19e248","at":"+268","box":"a","what":"The example is said once, above the box, and the box is empty (waits for the owner's yes: reverses an earlier choice) (notes/empty-answer-box.md)"}
++{"key":"731a1c1fd476b98c","at":"+18,2","box":"a","what":"The example is said once, above the box, and heard when focus lands in the box; the box is empty (waits for the owner's yes: reverses an earlier choice) (notes/empty-answer-box.md)"},
++{"key":"ae404a4c309af63d","at":"+252,4","box":"a","what":"The example is said once, above the box, and heard when focus lands in the box; the box is empty (waits for the owner's yes: reverses an earlier choice) (notes/empty-answer-box.md)"},
++{"key":"f1329cc91a19e248","at":"+268","box":"a","what":"The example is said once, above the box, and heard when focus lands in the box; the box is empty (waits for the owner's yes: reverses an earlier choice) (notes/empty-answer-box.md)"}
 +]
+diff --git a/docs/plans/switch-ledger/src/platform/math/mathFieldDescription.js.json b/docs/plans/switch-ledger/src/platform/math/mathFieldDescription.js.json
+new file mode 100644
+index 000000000..8c5669ba6
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/math/mathFieldDescription.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"94e157e741825ff6","at":"+15,2","box":"a","what":"The example is said once, above the box, and heard when focus lands in the box; the box is empty (waits for the owner's yes: reverses an earlier choice) (notes/empty-answer-box.md)"}
++]
+-- 
+2.43.0
+
+
+From 0c435eed21cf28eb46f1971002d175212bbab386 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 01:34:35 +0000
+Subject: [PATCH 3/3] Note: which expectations moved with the empty answer box
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ docs/plans/switch-ledger/notes/empty-answer-box.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/notes/empty-answer-box.md b/docs/plans/switch-ledger/notes/empty-answer-box.md
+index e3499d925..2254db1b8 100644
+--- a/docs/plans/switch-ledger/notes/empty-answer-box.md
++++ b/docs/plans/switch-ledger/notes/empty-answer-box.md
+@@ -12,7 +12,7 @@ Box **a**, a visible change with no switch. It waits for the owner's own yes to
+ 
+ **A screen reader still hears the example.** The line above is tied to each box it empties. A plain text box used to offer the example on focus and now points at the line (`aria-describedby`). A math box is given the line's words as well, because an id cannot reach the element focus lands on inside it: while it is empty it says the line, and once it holds something it says that, as before. Once an answer is marked, the mark is said first. A box with no example above it, or with an author's own words, is described as before.
+ 
+-**The nine expectations that moved, and why.** Eight held the example inside the box; each has its reason beside it.
++**The expectations that moved, and why.** Eight held the example inside the box. Two more hold what a math box says of itself. Each has its reason beside it.
+ 
+ - `answerPlaceholderFits.test.mjs`, three: the format's example, the length of every example, and the box whose input kind implies a format. They now read the example from the line above and hold the box empty.
+ - `inequalityExample.test.mjs`, one: the inequality box with and without x and y. The example is the same; the box is empty.
 -- 
 2.43.0
 
