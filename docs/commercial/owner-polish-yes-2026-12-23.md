@@ -1,6 +1,6 @@
 # Small polish fixes waiting for your yes
 
-23 December 2026, 15:47 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 33, 129 rows.** Groups 17 to 33 are new; 33 was added at 15:47. **Ten rows were answered since by your numbered questions:** the eight wording rows in group 20 (Q291) and rows 493 and 507 in group 28 (Q302). They are not counted here. **Four rows are on hold, 346, 411, 495 and 496: a yes to their groups does not cover them yet.** Row 159 is off hold. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
+23 December 2026, 16:44 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 33, 129 rows.** Groups 17 to 33 are new; 33 was added at 15:47. **Ten rows were answered since by your numbered questions:** the eight wording rows in group 20 (Q291) and rows 493 and 507 in group 28 (Q302). They are not counted here. **Four rows are on hold, 346, 411, 495 and 496: a yes to their groups does not cover them yet.** Row 159 is off hold. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
 
 **To answer:** "Yes to polish group 1", or "Yes to polish group 1, but not row 38". Words in quotes are new words on the screen. Where no words are quoted, only the look changes.
 
@@ -426,7 +426,8 @@ Audit three wrote "take" for both. They go in together with row 469 (group 22) a
 ## Left out
 
 - **Row 341** (Submit ends a student's test without asking): you said yes with Q280. It is in pull request #944.
-- **Next, when their checks are clean:** rows 83, 127, 157, 244, 248, 252, 254, 390, 415, 439, 442, 462, 477, 482, 494, 498, 499, 516 and 526.
+- **You have said yes already, by number:** rows 494 (Q319), 516 (Q315), 522 (Q313), 232 (Q306), and twenty rows from the tool-sample lane (Q316). They are not on this page.
+- **Next, when their checks are clean:** rows 83, 127, 157, 194, 244, 248, 252, 254, 290, 390, 415, 439, 442, 462, 477, 482, 490, 498, 499 with 526, 511, 517, 518, 519, 520 and 527.
 
 ## Notes
 
@@ -448,4 +449,4 @@ Audit three wrote "take" for both. They go in together with row 469 (group 22) a
 16. **`main` moved at 10:08 UTC** (eight pull requests), and once more at 11:21 UTC (#940). The lanes are running their tests again on it. Nothing is released yet.
 17. **Group 28:** the browser checks that GitHub runs are still going. For a student who is in no class, the tab can still say "0 of 4"; the lane keeps that for a small later fix.
 18. **The font, since 14:12 UTC.** The lanes' test computers drew the letters in another font than GitHub's checks do. So every result about what fits on a line or on the screen is being measured again, and some pictures are being retaken. What a screen says is not affected. For fixes whose whole point is that something fits, such as rows 249 and 416, a small change may still come. Your yes can come first.
-19. **Bytes:** your yes to Q304 accepted the first-load bytes of five fixes that are not on this page yet (rows 232, 233 with 236, 405, 459 and 516). For row 232 you have said yes to the words too (Q306). The words of the others still need your yes.
+19. **Bytes:** your yes to Q304 accepted the first-load bytes of five fixes that are not on this page yet (rows 232, 233 with 236, 405, 459 and 516). For row 232 you have said yes to the words too (Q306), and for row 516 (Q315). The words of the others still need your yes.
