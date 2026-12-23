@@ -2,6 +2,39 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 08:47 UTC: CORRECTION: my "all fourteen" was twelve; the stack rebuilt, with cut 6 cut again
+
+**What I said, and what was true.** In the entry below I wrote that all fourteen patches apply on main, each exit 0, tree `47fffd398dac`. That was wrong. Cuts 6 and 11 had failed to apply, so that tree held twelve. My script read the exit code after another command had run, which the owner's rules forbid, and it hid the error text. Audit one found it by rebuilding.
+
+**What that touches:**
+
+- The green run of `recoveryHoldJourneys.mjs` (450 checks) and the 17 browser journeys were on the twelve, without cuts 6 and 11. Audit one ran the hold journey itself on the whole stack, with 1D, and it never fails there on "incorrect". I am running all of it again on the real stack.
+- CI's jobs that had passed on that tree are thrown away.
+- Earlier trees (nine, ten, eleven patches) were rebuilt by audit one from the files and matched.
+
+**Why cut 6 failed:** cut 6 and 1D each add a row at the same place in one ledger file. So cut 6 has a second form, for the one pull request:
+
+| | Patch, in `slice-patches/held/` | sha256 |
+|---|---|---|
+| Cut 6, to take | `cut-6-HELD-recovery-limit-said-ON-THE-ONE-PULL-REQUEST-FORM.patch` | `7e9aa97ce94ef9e0039dbcd35ee8a18672c2fbf77d95d699b0ce09a23e901de5` |
+| Cut 6, as audited before, only if 1D were not there | `older-form/cut-6-HELD-recovery-limit-said-ON-THE-FOUR-WITHOUT-1D.patch` | `85d523712414f28f157dbc067c1505fd0ef2789f750c7f760e4506c7ededc62a` |
+
+Its code, tests and words are the same; one ledger file differs. Ledger exit 0 on its base.
+
+**THE ORDER, on main `2e9ff54b9927`.** Each line was run by itself with `git apply --index`, its own exit code read at once, stopping at the first failure. Every one is exit 0:
+
+1. `held/ONE-PULL-REQUEST-cut-1-with-1C-and-1D.patch`
+2. `cut-2-gradebook-recovery-rows.patch`
+3. `cut-3-WORDING-B-no-lesson-open.patch`
+4. `cut-4-gradebook-after-final-deadline-ON-TOP-OF-CUT-2.patch`
+5. `held/cut-5-HELD-gradebook-part-headings.patch` (tree `8e52018bc1cd31e86eba36bca16e5acad88423a5`)
+6. `held/cut-6-HELD-recovery-limit-said-ON-THE-ONE-PULL-REQUEST-FORM.patch` (tree `a3e4bd2435d323732321324a5c28c0f788731308`)
+7. `held/cut-7`, `cut-8`, `cut-8B`, `cut-9`, `cut-10`, `cut-11`, in that order (tree **`4e073354fe94a80804ee2481e208a16b0c2f84fe`**)
+
+Also checked there: cuts 7 to 11 come off again cleanly, one by one, and the code of every cut is found in the tree. The 94 tests in the platform files my patches change pass.
+
+**Running now, on that tree:** CI's own browser jobs for these changes, with the shared runner (`ci.mjs --base origin/main`), journeys first. Main alone is green in CI's run 51261092933. The three nightly jobs are run on main and on the stack. Then the full platform suite.
+
 ## 2026-12-23, 07:58 UTC: CUT 1 MUST NEVER LAND WITHOUT CUT 1D; cut 10 again; cut 11
 
 ### Cut 1 alone turns a CI browser check red, and the check is right
