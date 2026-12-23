@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-23, 18:32 UTC: all 33 run again; the whole list of 80 will rest on one tree
+
+- **Ruling, lanes lead, 18:31 UTC, in full:** "Last addition to point 2, from the student-polish audit: pass3-live-challenge-shell (liveChallengeShellQa.mjs) solves a Solver Race in Step Algebra's real workspace, each step graded. A word search misses it because it comes in through the helper equationWorkspacePlanner.mjs. Browser files that name that helper on 716113f5d045: liveChallengeShellQa, questionFamilyCases, secureExamNavigation (pass3-secure-screens), showTheStep, systemsBackSubstitution, systemsWorkspaceDriver. SO THE RULE IS NOW TURNED ROUND: every finished browser job runs again once on 716113f5d045, last in your queue, UNLESS your page shows a search of its driver, its helpers and the pages it opens, ignoring case, that finds none of: step algebra, radical, systems workspace, Representation Bridge, worked example, Pre-Flight, equationWorkspacePlanner, stepAlgebraDriver. A job that stands is listed on your page with that search. If in doubt, run it. No reply needed."
+- **No job is left standing.** Six of the seven jobs of the entry below start on the demo school, whose pages can open every one of those tools, so the search cannot clear them. Only `teams-family-emails` comes out clean, and it takes a minute, so it runs too.
+- **So all 80 browser jobs run on one tree:** `739ebffd7f64` on main `716113f5d045`, rig `5b720c821`. The 47 that have not started go first, then the 33.
+- The results on `dc8f618d28a3` and `c31cb695c453` stay in the entries below as evidence for those mains.
+
 ## 2026-12-23, 18:30 UTC: five more finished jobs run again, 26 in all; 7 stand
 
 - **Ruling, lanes lead, 18:29 UTC, in full:** "One more job under point 2, found by the student screens lane: pass3-secure-screens. Its driver secureExamNavigation.mjs makes moves in Step Algebra inside a secure Test. Several lanes left a finished pass3-secure-screens standing on an older main: it runs again once on 716113f5d045, at the end of your queue. General lesson: do not decide by the job's name or by one word in the driver; search the driver and the pages it opens, ignoring case, for step algebra, radical, systems workspace, Representation Bridge, worked example and Pre-Flight. No reply needed."
