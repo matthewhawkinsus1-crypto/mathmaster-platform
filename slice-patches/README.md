@@ -17,6 +17,7 @@ From `claude/lane-built-in-ai-design`, cut on `main` `d542afea7b2f`. All five al
 | ANSWER-CHECK-3 (slice A5, part 3) | ANSWER-CHECK-2 | none: nothing loads it yet | No |
 | ANSWER-CHECK-4 (slice A5, part 4) | all eleven others | none: nothing loads it yet | No |
 | ANSWER-CHECK-5 (slice A5, part 5) | ANSWER-CHECK-4 | none: nothing loads it yet | No |
+| ANSWER-CHECK-6 (slice A5, part 6) | ANSWER-CHECK-5 | none: nothing loads it yet | No |
 
 **Not about AI, given to this lane by the integrator:** [`test-warning-after-added-time/`](test-warning-after-added-time/README.md), one patch on `main` `5f52032a5c5c` for a fault students meet in a Test. [`secure-test-on-hold/`](secure-test-on-hold/README.md): a secure Test whose questions are published cannot be given until they have new numbers. [`test-server-marked-only/`](test-server-marked-only/README.md): Pre-Flight refuses a Test question MathMaster cannot mark.
 
@@ -180,6 +181,23 @@ Audit ten found that a step called "Worked example" could hide a wrong answer.
 
 **Gates.** Tree `b75825f696d8`. Ledger 0, lint 0; the check is in no page. 12 of 12 new planted faults fail a test, and the earlier ones that still have a line to break do too. Full run of all thirteen together: 22,206 tests, 22,204 pass, 0 fail, 2 skipped (the Classroom emulator). Audit ten: take, for both.
 
+## ANSWER-CHECK-6 (slice A5, part 6)
+
+The check now solves **inequalities to graph in x and y**, one, two or three at a time. On the same 1,826 questions, **160 are checked** (126 before), 1,666 need a look, none is refused. Nothing else changes.
+
+1. **It solves them from the words the student reads:** each line, solid or dashed, the side to shade, where they overlap, and the corners. It shares no code with the tool or its marking.
+2. **The words, the screen and the marking must hold the same inequalities.** If they do not, the question is refused.
+3. **The marking must take the right work,** and refuse the wrong style, the wrong side, a wrong word about the test point, a wrong kind of region and a missing corner.
+4. **A written answer is read whole or not at all.** "solid, above" on y > 2x + 1 is refused.
+5. **Hints and steps are held against the graph:** "Shade below", "> means solid", "Plot (0, 2)", "(0, 0) is a solution".
+6. **Every line, corner and test point must be inside the graph the student sees.**
+
+**Of the 73 such questions, 39 still need a look.** In 13 the student writes the inequalities from a story, which this does not read. The rest have words, answers or examples it cannot read.
+
+**Still not read:** a hint in other words, such as "the part nearest the origin", and any sentence with "if" in it. The screen must say that the hints still need reading.
+
+**Gates.** Tree `0b140741337a`. Ledger 0, lint 0; the check is in no page. 47 of 47 planted faults fail a test. Full run: going now.
+
 ## CARDS-PREDICT (after CARDS-CORRECTIONS)
 
 Audit ten found that the `predictFromModel` example passed only because its data is nearly straight. The example now uses audit ten's own scattered points, and the line's 22.3 is marked wrong on `main`. So the action joins `solveLiteral` and `analyzeData` on the list that must be empty before `AUTHORING_CARDS` goes on. The import fault behind it is the one the tool-sample lane is mending. With the switch off, nothing changes.
@@ -226,6 +244,7 @@ e8d9de5d46ad5fcadb71150142a883ce34a331a61369357c463dbb712ba27bb2  CARDS-CORRECTI
 f255823de046f07acd03f92394775b9c09f37c5dba7215e2571c8c1609cfc2c6  ANSWER-CHECK-3.patch
 389911bbe1949d33523ebd2b2cf37874a457b7d19abaf5c4fc7bdbb0e6fc911c  ANSWER-CHECK-4.patch
 5f292d839bd750549cba8422122b740d0d3ccf3e4beb5901e8b8725d69c0dae3  ANSWER-CHECK-5.patch
+217e691fd7dea0483c9df0c2b33f75d270eacf1a558f6a8b6d6ca3f398fba68b  ANSWER-CHECK-6.patch
 ```
 
 **The build, compared by file size (783 files).**

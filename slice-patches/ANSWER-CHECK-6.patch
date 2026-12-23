@@ -1,0 +1,600 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
+index 9eea0c218ff2920f79a88c59e553aca4c26b0922..333c3685b8567e448ac146b5945435d83d3039cc 100644
+--- a/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"b13707fb224fa506","at":"+1,625 (added)","box":"c","what":"The answer check of an AI-written lesson (slice A5). A new file that no page and no function loads yet"}
++{"key":"06628dd3839bcfff","at":"+1,742 (added)","box":"c","what":"The answer check of an AI-written lesson (slice A5). No page and no function loads it yet"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/lessonHalfPlanes.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonHalfPlanes.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..e46db07c5fb7644d8d1644fa3f0e3eebc07d6f76
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/lessonHalfPlanes.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4165540ac5dac115","at":"+1,202 (added)","box":"c","what":"The answer check of an AI-written lesson (slice A5). No page and no function loads it yet"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/lessonSecondWay.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonSecondWay.mjs.json
+index 08ae050320d2eba59b8e40234af8bf0b7be2b89d..7bd66c4e5b6e1655ee103c72c6fcf9a3a98b8ff4 100644
+--- a/docs/plans/switch-ledger/functions/shared/lessonSecondWay.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/lessonSecondWay.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"eaebd9dd63beaaa2","at":"+1,207 (added)","box":"b","what":"Nothing loads the answer check yet; its result screen comes later behind AI_DRAFT_CHECKS (notes/lesson-answer-check.md)"}
++{"key":"b13695416da4c68c","at":"+1,215 (added)","box":"c","what":"The answer check of an AI-written lesson (slice A5). No page and no function loads it yet"}
+ ]
+diff --git a/functions/shared/lessonAnswerCheck.mjs b/functions/shared/lessonAnswerCheck.mjs
+index 5c11306f2f6336314db7d3bd79b3965e44e339e2..77a1b05feec176fe28d7ad42ad527657d879e869 100644
+--- a/functions/shared/lessonAnswerCheck.mjs
++++ b/functions/shared/lessonAnswerCheck.mjs
+@@ -18,13 +18,14 @@
+  *
+  * Plays back: answer boxes, tables, ordered pairs, and systems and formulas with a typed answer. Solves (lessonSecondWay.mjs):
+  * straight-line equations and inequalities in the step solver, with absolute values if there are any; systems of two or three
+- * linear equations; and an inequality to graph on a number line. Everything else says plainly that it is not read yet.
++ * linear equations; an inequality to graph on a number line; and one, two or three inequalities to graph in x and y. Everything else says plainly that it is not read yet.
+  *
+  * Nothing calls this yet. The result screen (AI_DRAFT_CHECKS) will. Pure: no network, no clock, and it changes no question.
+  */
+ import { answerCandidatesForField, choiceFieldOptions, isChoiceAnswerField, matchesFieldAnswer } from './answerUtils.mjs';
+ import { latexToExpression } from './algebra/latexToExpression.mjs';
+ import { evaluate } from './algebra/safeMath.mjs';
++import { halfPlane, holdsAt, pointsIn, regionOf, sameHalfPlane, wrongAbout } from './lessonHalfPlanes.mjs';
+ import { linearSolutionOf, readNumber } from './lessonKeyChecks.mjs';
+ import { plainRelation, sameEquations, sameSolutionSet, solveLinearSystem, solveRelation } from './lessonSecondWay.mjs';
+ import { isFamilyBackedQuestion, resolveFamilyQuestionInstance } from './questionFamilyInstance.mjs';
+@@ -34,6 +35,7 @@ import { gradeServerResponse } from './serverGrading/serverResponseGrading.mjs';
+ import { relationSourceFromQuestion, resolveStepAlgebraMode } from './serverGrading/stepAlgebraRouting.mjs';
+ import { buildToolResponse } from './serverGrading/toolResponseContract.mjs';
+ import { withPromptRelationSource } from './runtime/stepAlgebraRelationRouting.mjs';
++import { studentBuildInequalityEnabled, studentBuildInequalityTask } from './toolMath/systemsWorkspace/inequalityBuilderAdapter.mjs';
+ import { intervalsToInequality, intervalsToNotation, parseFlexibleIntervalNotation, sameIntervals } from './toolMath/intervalNumberLine/intervalMath.mjs';
+ 
+ const list = (value) => (Array.isArray(value) ? value : []);
+@@ -143,7 +145,7 @@ const solveAndMark = ({ question, toolId, right, wrong, answer }) => {
+   if (!keyed.marked) return LOOK('MathMaster solved this, and could not try its answer. Please solve it yourself.', answer);
+   if (!keyed.right) return REFUSED('MathMaster solved this, and the marking did not take the answer.', answer);
+   // No question found so far reaches this line, so no test proves it. It stays: if a marker ever did, "checked" would be a lie.
+-  if (mark(wrong).right) return REFUSED('The marking takes a wrong answer.', answer);
++  if ([wrong].flat().some((work) => mark(work).right)) return REFUSED('The marking takes a wrong answer.', answer);
+   return CHECKED(answer);
+ };
+ 
+@@ -218,7 +220,7 @@ const readWords = (prompt, unknowns) => {
+   // "No solution" is one of the outcomes to choose from, or it is an answer. Only a sentence that says which is plain.
+   if (read.toLowerCase().replace(/\s+/g, ' ').split(/[.!]/).some((one) => AN_OUTCOME.test(one) && !NAMES_THE_CHOICE.test(one))) readable = false;
+   const parts = read.toLowerCase().split(/[.,;:!—–]/).map((part) => part.replace(/\s+/g, ' ').trim().replace(/^(?:and then|and|then|or) /, '')).filter(Boolean);
+-  return { relations, plainWords: readable && parts.every(isPlainPart), asks: (phrases) => parts.some((part) => part.split(/ and then | and /).some((one) => fits(phrases, one)) || fits(phrases, part)) };
++  return { relations, parts: readable ? parts : ['?'], plainWords: readable && parts.every(isPlainPart), asks: (phrases) => parts.some((part) => part.split(/ and then | and /).some((one) => fits(phrases, one)) || fits(phrases, part)) };
+ };
+ /** "x = 7" or "x > 0" by itself: what someone claims, or a limit. It is not the question to solve. */
+ const isClaim = (relation, unknown) => {
+@@ -366,7 +368,7 @@ const saysHowMany = (words) => {
+  * is about this question: "Subtract 3: 2x = 10, so x = 5" is a wrong step, whatever it is called.
+  */
+ const EXAMPLE_OPENS = /^\s*(?:solve|graph)\b(?: the (?:system|equation|inequality))?:?\s*(.*?)(?:[.:](?=\s|$)|$)/i;
+-const factsOfExample = ({ instruction = '' }, unknowns) => {
++const factsOfExample = ({ instruction = '' }, unknowns, ofRelations) => {
+   const opening = EXAMPLE_OPENS.exec(instruction)?.[1];
+   if (!opening) return null;
+   const { relations } = readWords(opening, unknowns);
+@@ -374,18 +376,23 @@ const factsOfExample = ({ instruction = '' }, unknowns) => {
+     const { unknown, pieces } = relations.length === 1 ? solveRelation(relations[0]) : {};
+     return pieces ? { unknowns: [unknown], ...factsOfSet(unknown, pieces) } : null;
+   }
++  if (ofRelations) return ofRelations(relations);
+   const solved = solveLinearSystem(relations);
+   return solved.kind ? { unknowns: solved.unknowns, ...factsOfSystem(solved) } : null;
+ };
+ /** What a line of work says that is not so, in words for the teacher; or null. */
+-const wrongLine = (lines, unknowns, { isRightValue, kind }) => {
++const wrongLine = (lines, unknowns, { isRightValue, kind, wrongIn }) => {
++  if (wrongIn) {
++    const wrong = lines.map(wrongIn).find(Boolean);
++    return wrong ? `says ${wrong}. MathMaster could not match that to the graph, so please read it.` : null;
++  }
+   const claim = lines.flatMap((words) => claimsIn(words, unknowns)).find(({ name, sign, value }) => !isRightValue(name, value, sign));
+   if (claim) return `says ${claim.name} ${claim.sign} ${typedNumber(claim.value)}. That is not the solution, so please read it.`;
+   const count = lines.find((words) => ![null, kind].includes(saysHowMany(words)));
+   return count ? `says "${count}". Please read it.` : null;
+ };
+-const otherPartsProblem = (question, unknowns, facts, answer) => {
+-  const unread = Object.keys(question).filter((key) => !READ_OR_HARMLESS.has(key) && !isEmpty(question[key]));
++const otherPartsProblem = (question, unknowns, facts, answer, readToo = []) => {
++  const unread = Object.keys(question).filter((key) => !READ_OR_HARMLESS.has(key) && !readToo.includes(key) && !isEmpty(question[key]));
+   if (unread.length) return LOOK(`MathMaster solved this. The question also has "${unread[0]}", which MathMaster does not read here. Please read it.`, answer);
+   if (OTHER_WORDS.some((key) => textsIn(question[key]).some((words) => { const read = readWords(words, unknowns); return !read.plainWords || read.relations.length; }))) return LOOK(READ_THE_WORDS, answer);
+   const { commonError: _aWrongValueOnPurpose, answerSummary: _read, finalAnswer: _readToo, ...review } = question.solutionReview || {};
+@@ -393,7 +400,7 @@ const otherPartsProblem = (question, unknowns, facts, answer) => {
+   const guided = [...list(steps), ...list(question.guidedSteps)];
+   const examples = guided.filter((step) => /\bexample\b/i.test(step?.title || ''));
+   for (const step of examples) {
+-    const example = factsOfExample(step, unknowns);
++    const example = factsOfExample(step, unknowns, facts.ofRelations);
+     const wrong = wrongLine(textsIn(step), example?.unknowns || unknowns, example || facts);
+     if (wrong) return LOOK(example ? `A worked example ${wrong}` : `A worked example ${wrong.split('. ')[0]}. MathMaster could not tell which problem it solves, so please read it.`, answer);
+   }
+@@ -493,6 +500,115 @@ const solveGraphedSystem = (question) => {
+   return solveAndMark({ question, toolId: 'systemsWorkspace', answer, right: work(x), wrong: work(x + 1) });
+ };
+ 
++/*
++ * INEQUALITIES TO GRAPH IN X AND Y. Solved from what the student reads: the inequalities in the words, or the ones the tool shows
++ * when the words hold none. What the marking was told to expect is only compared.
++ */
++const ASKS_TO_GRAPH_REGION = phrase(
++  `graph (?:${RELATIONS}|(?:the|this) (?:inequality|system)(?: of (?:two )?(?:linear )?inequalities)?(?: ¤(?:(?: and|,) ¤)*)?|a system of two inequalities)(?: in the coordinate plane)?`, 'solve the system by graphing', 'graph it',
++);
++const ASKS_ABOUT_REGION = phrase(
++  RELATIONS, 'honors', 'one inequality first', 'build (?:the|each|both|all three)(?: vertical| horizontal)? boundary lines?', 'build both boundaries', 'choose solid or dashed(?: for each)?', 'decide whether it is solid or dashed',
++  'shade(?: (?:each half-plane|the (?:correct )?half-plane(?: of solutions)?))?', 'find the overlap', 'the (?:overlap is the solution set|solutions are where the shading overlaps)', 'watch what happens to the symbol',
++  '(?:first )?rewrite (?:it|(?:each|the|the first) inequality) with u alone(?: in the tool)?(?: first)?',
++);
++/** What else the words may ask, and the part of the tool that asks it. The tool must ask it too, or no student can answer. */
++const REGION_PARTS = [
++  [phrase('test the point(?: samplepoint)?', 'test the marked point'), 'teacherTestPoint'], [phrase('classify (?:the|its) (?:solution )?region'), 'askClassification'],
++  [phrase('find (?:its corners?|the corner(?: of the solution region)?)', 'decide whether it is (?:a solution|included)'), 'askVertices'],
++  [phrase('(?:choose )?a (?:point|solution) of your own(?: in the overlap| that is a solution)?'), 'allowStudentTestPoint'],
++];
++const REGION_KEYS = ['sourceConstraints', 'expectedConstraints', 'inequalities', 'studentBuild', 'reasoning', 'testPoint', 'askClassification', 'askVertices', 'allowStudentTestPoint', 'directionSteps'];
++
++const regionWords = (prompt, task) => {
++  // A point's comma and brackets would cut the sentence.
++  const { relations, parts } = readWords(text(prompt).replace(/\$?\(\s*[-−]?[\d./]+\s*,\s*[-−]?[\d./]+\s*\)\$?/g, ' samplepoint '), ['x', 'y']);
++  const isRead = (part) => fits([...ASKS_TO_GRAPH_REGION, ...ASKS_ABOUT_REGION], part) || REGION_PARTS.some(([phrases, key]) => fits(phrases, part) && Boolean(task[key]))
++    || [...part.matchAll(/ and then | and | then /g)].some(({ index, 0: joint }) => isRead(part.slice(0, index)) && isRead(part.slice(index + joint.length)));
++  const asks = parts.some((part) => [part, ...part.split(/ and then | and | then /)].some((one) => fits(ASKS_TO_GRAPH_REGION, one)));
++  const isPlain = parts.every(isRead);
++  return { relations, isPlain, plainWords: isPlain && asks };
++};
++const planeText = (plane, relation) => `${relation}: ${plane.style} line, shaded ${['left', 'right'].includes(plane.side) ? `to the ${plane.side}` : plane.side}`;
++const shown = (relation) => plainRelation(relation).replace(/\\d?frac\s*\{\s*([^{}]*?)\s*\}\s*\{\s*([^{}]*?)\s*\}/g, '($1/$2)').replace(/<=/g, '≤').replace(/>=/g, '≥').trim();
++
++/** The student's work for one inequality: two points of its line, the style, and a point on the side to shade. */
++const buildWork = (plane) => {
++  const { a, b, c } = plane;
++  const upright = Math.abs(b) < 1e-9;
++  const [p, q] = upright ? [[c / a, 0], [c / a, 1]] : [0, 1].map((x) => [x, (c - a * x) / b]);
++  return { method: 'points', x1: typedNumber(p[0]), y1: typedNumber(p[1]), x2: typedNumber(q[0]), y2: typedNumber(q[1]), point1Plotted: true, point2Plotted: true, boundaryAttempts: 1,
++    style: plane.style, styleAttempts: 1, shadePoint: [p[0] - a, p[1] - b], shadeAttempts: 1, visible: true };
++};
++const graphingForm = ({ a, b, c, strict }) => ({ A: a / b, B: 1, C: -c / b, relation: `${b > 0 ? '<' : '>'}${strict ? '' : '='}` });
++
++const solveInequalityGraph = (question) => {
++  if (question.modeling) return LOOK('The student writes the inequalities from a story, and MathMaster cannot check that yet.');
++  // With none of its own, the tool would show its sample.
++  const written = list(question.expectedConstraints || question.inequalities);
++  if (!studentBuildInequalityEnabled(question) || !written.length) return LOOK('MathMaster cannot check this kind of question yet. Please solve it yourself.');
++  const task = studentBuildInequalityTask(question);
++  if (!(task.buildConfig.boundary && task.buildConfig.lineStyle && task.buildConfig.shading)) return LOOK('Part of the graph is drawn for the student, and MathMaster cannot check that yet.');
++  const { relations, plainWords } = regionWords(question.prompt, task);
++  const steps = list(question.directionSteps).map((step) => regionWords(step, task));
++  const onScreen = list(question.sourceConstraints).map(text);
++  const source = relations.length ? relations : onScreen;
++  const planes = source.map(halfPlane);
++  if (!planes.length || planes.length > 3 || planes.some((plane) => !plane || plane.line)) return LOOK('MathMaster could not read the inequalities in the words of the question. Please solve it yourself.');
++  const region = regionOf(planes);
++  if (region.reason) return LOOK(`MathMaster could not solve it: ${region.reason}.`);
++  const corners = region.corners.map(({ x, y }) => `(${typedNumber(x)}, ${typedNumber(y)})`);
++  const answer = [...planes.map((plane, index) => planeText(plane, shown(source[index]))), ...(planes.length === 1 ? [] : [region.kind === 'empty' ? 'no solution' : `${region.kind} region`]), ...(task.askVertices && corners.length ? [`corners ${corners.join(', ')}`] : [])].join('; ');
++
++  const sameList = (others) => others.length === planes.length && others.every(Boolean) && planes.every((plane) => others.some((other) => sameHalfPlane(plane, other))) && others.every((other) => planes.some((plane) => sameHalfPlane(plane, other)));
++  const expected = task.expectedConstraints.map(({ A, B, C, relation }) => halfPlane(`(${A})*x + (${B})*y + (${C}) ${relation} 0`));
++  if (!sameList(expected) || (relations.length && onScreen.length && !sameList(onScreen.map(halfPlane)))) return plainWords ? REFUSED(THE_WORDS_DISAGREE, answer) : LOOK(READ_THE_WORDS, answer);
++
++  const point = task.teacherTestPoint ? [Number(task.teacherTestPoint.x), Number(task.teacherTestPoint.y)] : null;
++  const compare = (stated) => {
++    if (typeof stated === 'object') return null;
++    const { wrong, sure, whole } = wrongAbout(stated, planes, region, point);
++    return wrong ? (sure ? 'different' : null) : whole ? 'same' : null;
++  };
++  const factsOf = (mine, itsRegion, itsPoint) => ({ unknowns: ['x', 'y'], wrongIn: (words) => wrongAbout(words, mine, itsRegion, itsPoint).wrong });
++  const ofRelations = (its) => { const mine = its.map(halfPlane); return mine.length && mine.every((plane) => plane && !plane.line) ? factsOf(mine, regionOf(mine), null) : null; };
++  const named = pointsIn(question.prompt);
++  const problem = writtenAnswerProblem(question, compare, answer)
++    || (plainWords && named.every((one) => point && one.every((value, at) => value === point[at])) ? null : LOOK(READ_THE_WORDS, answer))
++    || (steps.every((step) => step.isPlain && !step.relations.length) ? null : LOOK('MathMaster solved this. It could not read every step the student is given, so please read them.', answer))
++    || otherPartsProblem(question, ['x', 'y'], { ...factsOf(planes, region, point), ofRelations }, answer, REGION_KEYS);
++  if (problem) return problem;
++
++  const { xMin = -10, xMax = 10, yMin = -10, yMax = 10 } = task.bounds || {};
++  const fitsWindow = ([x, y]) => x >= xMin && x <= xMax && y >= yMin && y <= yMax;
++  const windowCorners = [[xMin, yMin], [xMin, yMax], [xMax, yMin], [xMax, yMax]];
++  const isSeen = ({ a, b, c }) => { const offsets = windowCorners.map(([x, y]) => a * x + b * y - c); return Math.min(...offsets) < 0 && Math.max(...offsets) > 0; };
++  if (!planes.every(isSeen) || !region.corners.every(({ x, y }) => fitsWindow([x, y])) || (point && !fitsWindow(point))) return LOOK('A line, a corner or the point to test is outside the graph the student sees.', answer);
++
++  // The tool lists the inequalities in its own order.
++  const ordered = expected.map((one) => planes.find((plane) => sameHalfPlane(plane, one)));
++  const yes = (holds) => (holds ? 'yes' : 'no');
++  const about = (one) => ({ overall: yes(ordered.every((plane) => holdsAt(plane, one))), perInequality: ordered.map((plane) => yes(holdsAt(plane, one))) });
++  const own = region.inside || [0, 0];
++  const right = {
++    build: ordered.map(buildWork),
++    rewrite: ordered.map((plane) => ({ graphingForm: Math.abs(plane.b) < 1e-9 ? null : graphingForm(plane) })),
++    regionClassification: region.kind,
++    ...(point ? { teacherPointResponse: { ...about(point), onBoundary: 'yes', boundaryIncluded: about(point).overall } } : {}),
++    ...(task.allowStudentTestPoint ? { studentTestPoint: own, studentPointResponse: about(own) } : {}),
++    vertices: region.corners.map(({ x, y, included }) => ({ x, y, includedAnswer: yes(included) })),
++  };
++  const firstBuilt = (change) => ({ ...right, build: right.build.map((row, index) => (index ? row : { ...row, ...change(row) })) });
++  const [{ a, b }] = ordered;
++  const wrong = [
++    firstBuilt((row) => ({ style: row.style === 'solid' ? 'dashed' : 'solid' })),
++    firstBuilt((row) => ({ shadePoint: [row.shadePoint[0] + 2 * a, row.shadePoint[1] + 2 * b] })),
++    ...(point && task.testPointReasoningEnabled ? [{ ...right, teacherPointResponse: { ...right.teacherPointResponse, overall: yes(right.teacherPointResponse.overall === 'no') } }] : []),
++    ...(task.askClassification ? [{ ...right, regionClassification: region.kind === 'bounded' ? 'unbounded' : 'bounded' }] : []),
++    ...(task.askVertices && region.corners.length ? [{ ...right, vertices: right.vertices.slice(1) }] : []),
++  ];
++  return solveAndMark({ question, toolId: 'systemsWorkspace', answer, right, wrong });
++};
+ const sideText = (value) => (value === null ? null : typedNumber(value));
+ /** A solution set as the step solver holds it when the work is done: x < 4; −1 < x < 9; x = −6 OR x = 4. */
+ const finishedRelation = (unknown, pieces) => {
+@@ -605,6 +721,7 @@ const check = (question) => {
+   if (question.type === 'intervalNumberLine') return solveNumberLine(question);
+   if (question.type === 'systemsWorkspace' && question.mode === 'algebraic') return solveAlgebraicSystem(question);
+   if (question.type === 'systemsWorkspace' && question.mode === 'linear') return solveGraphedSystem(question);
++  if (question.type === 'systemsWorkspace' && question.mode === 'inequalities') return solveInequalityGraph(question);
+   return LOOK('MathMaster cannot check this kind of question yet. Please solve it yourself.');
+ };
+ 
+diff --git a/functions/shared/lessonHalfPlanes.mjs b/functions/shared/lessonHalfPlanes.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..fe0a2a633152f4736ea548d4a393c88200366899
+--- /dev/null
++++ b/functions/shared/lessonHalfPlanes.mjs
+@@ -0,0 +1,202 @@
++/*
++ * GRAPHS OF INEQUALITIES IN X AND Y, SOLVED A SECOND WAY (slice A5 of docs/plans/2026-12-22-built-in-ai-design.md; used by
++ * lessonAnswerCheck.mjs). It shares no code with the systems workspace or its marking.
++ *
++ *   halfPlane       "2x − y < 4" as a line, solid or dashed, and the side to shade. null when it is not a straight line in x and y.
++ *   regionOf        where all of them overlap: empty, bounded or unbounded, and its corners.
++ *   wrongAbout      what a hint, a step or a written answer says about the graph that is not so, and whether all of it was read.
++ *
++ * Pure.
++ */
++import { linearRow, plainRelation } from './lessonSecondWay.mjs';
++import { evaluate } from './algebra/safeMath.mjs';
++
++const near = (a, b, slack = 1e-7) => Math.abs(a - b) <= slack * Math.max(1, Math.abs(a), Math.abs(b));
++
++/** ax + by < c or ax + by ≤ c, with a² + b² = 1, whichever way it was written. A line (=) keeps `line: true`. */
++export const halfPlane = (relation) => {
++  const parts = plainRelation(relation).split(/(<=|>=|=|<|>)/);
++  if (parts.length !== 3) return null;
++  const row = linearRow(parts[0], parts[2], ['x', 'y']);
++  const size = row ? Math.hypot(row[0], row[1]) : 0;
++  if (size < 1e-9) return null;
++  const scale = parts[1][0] === '>' ? -size : size;
++  const [a, b, c] = row.map((value) => value / scale);
++  if (parts[1] === '=') return { a, b, c, line: true };
++  const side = Math.abs(b) < 1e-9 ? (a > 0 ? 'left' : 'right') : (b > 0 ? 'below' : 'above');
++  return { a, b, c, strict: parts[1].length === 1, style: parts[1].length === 1 ? 'dashed' : 'solid', side };
++};
++const sameLine = (one, other) => [1, -1].some((sign) => near(one.a, sign * other.a) && near(one.b, sign * other.b) && near(one.c, sign * other.c));
++export const sameHalfPlane = (one, other) => near(one.a, other.a) && near(one.b, other.b) && near(one.c, other.c) && one.strict === other.strict;
++
++const offset = ({ a, b, c }, [x, y]) => a * x + b * y - c;
++const isOn = (plane, point) => Math.abs(offset(plane, point)) <= 1e-6 * Math.max(1, ...point.map(Math.abs));
++/** Is the point a solution of this one inequality? */
++export const holdsAt = (plane, point) => (isOn(plane, point) ? !plane.strict : offset(plane, point) < 0);
++
++const FAR = 1e5;
++/** { kind: 'empty' | 'bounded' | 'unbounded', corners: [{ x, y, included }], inside: [x, y] | null }, or { reason }. */
++export const regionOf = (planes) => {
++  // A very large square, cut by one line after another. What still reaches its edge goes on for ever.
++  let shape = [[-FAR, -FAR], [FAR, -FAR], [FAR, FAR], [-FAR, FAR]];
++  for (const plane of planes) {
++    shape = shape.flatMap((point, index) => {
++      const next = shape[(index + 1) % shape.length];
++      const [here, there] = [offset(plane, point), offset(plane, next)];
++      const crossing = (here < 0 && there > 0) || (here > 0 && there < 0) ? [point.map((value, at) => value + (next[at] - value) * (here / (here - there)))] : [];
++      return [...(here <= 0 ? [point] : []), ...crossing];
++    });
++  }
++  const area = Math.abs(shape.reduce((sum, [x, y], index) => { const [p, q] = shape[(index + 1) % shape.length]; return sum + x * q - p * y; }, 0)) / 2;
++  if (area < 1e-3) {
++    // Nothing at all, or a line or a point that is hard to call. Moving every boundary out a little tells them apart.
++    const loose = planes.map((plane) => ({ ...plane, c: plane.c + 1e-6 }));
++    const touching = planes.flatMap((one, index) => planes.slice(index + 1).filter((other) => near(one.a, -other.a) && near(one.b, -other.b) && loose[index].c + other.c >= 0 && near(one.c, -other.c, 1e-5)));
++    return touching.length || shape.length ? { reason: 'its shaded parts meet in a line or a point only' } : { kind: 'empty', corners: [], inside: null };
++  }
++  const isFar = ([x, y]) => Math.max(Math.abs(x), Math.abs(y)) >= FAR * 0.999;
++  // Corners again from the lines themselves: the cutting above is good enough to find them, not to state them.
++  const corners = [];
++  planes.forEach((one, index) => planes.slice(index + 1).forEach((other) => {
++    const turn = one.a * other.b - other.a * one.b;
++    if (Math.abs(turn) < 1e-9) return;
++    const point = [(one.c * other.b - other.c * one.b) / turn, (one.a * other.c - other.a * one.c) / turn].map((value) => (Math.abs(value) < 1e-9 ? 0 : value));
++    if (!planes.every((plane) => isOn(plane, point) || offset(plane, point) < 0)) return;
++    if (corners.some((corner) => near(corner.x, point[0]) && near(corner.y, point[1]))) return;
++    corners.push({ x: point[0], y: point[1], included: planes.every((plane) => holdsAt(plane, point)) });
++  }));
++  const middle = [0, 1].map((at) => shape.reduce((sum, point) => sum + point[at], 0) / shape.length);
++  return { kind: shape.some(isFar) ? 'unbounded' : 'bounded', corners, inside: middle };
++};
++
++/* ------------------------------------------------- what the words say about the graph */
++
++const NUMBER = String.raw`-?\d+(?:\.\d+)?(?:\/\d+)?`;
++const POINT = new RegExp(String.raw`\(\s*(${NUMBER})\s*,\s*(${NUMBER})\s*\)`, 'g');
++export const pointsIn = (words) => [...plainRelation(words).matchAll(POINT)].map(([, x, y]) => [x, y].map((value) => evaluate(value)));
++// A side of a relation as it stands in a sentence: numbers, x, y and signs, with nothing that is a word.
++const SIDE = String.raw`(?=[-+*/^().\s]*[\dxy])(?:[-+*/^().\d\s]|(?<![A-Za-z])[xy](?![A-Za-z])|(?<=\d)[xy](?![A-Za-z]))+`;
++const TOKEN = new RegExp([
++  String.raw`(?<relation>${SIDE}(?:<=|>=|=|<|>)${SIDE})`, '(?<symbol><=|>=|<|>)', String.raw`(?<style>\b(?:solid|dashed)\b)`, String.raw`(?<side>\b(?:above|below)\b|\bto (?:the|its) (?:left|right)\b|\bshaded? (?:left|right)\b|\b(?:left|right) (?:side|half)\b)`,
++  String.raw`(?<all>\b(?:both|all|every|each|two|three)\b)`, String.raw`(?<shade>\bshad\w*)`, String.raw`(?<unbounded>\bunbounded\b)`, String.raw`(?<bounded>\bbounded\b|\bclosed in\b)`,
++  String.raw`(?<none>\bno solutions?\b)`, String.raw`(?<meet>\bcorners?\b|\bmeets?\b|\bintersects?\b)`, String.raw`(?<plot>\bplot\b|\bthrough\b)`, String.raw`(?<notSolution>\b(?:not (?:a solution|in the (?:overlap|region))))`,
++  String.raw`(?<solution>\b(?:is|are) (?:a solution|in the (?:overlap|region))\b)`, String.raw`(?<outside>\b(?:without|away from|not (?:hold|contain|have)) ¶)`, String.raw`(?<holding>\b(?:with|containing|contains|holds?|holding|has|includes|including) ¶)`, '(?<point>¶)',
++  String.raw`(?<slope>\bslope (?:is|of|=) ${NUMBER})`, String.raw`(?<intercept>\by-intercept (?:is|of|=) ${NUMBER})`,
++].join('|'), 'gi');
++/** Nothing, or "of", between a side and its line: "above y = 2", "to the left of x = 3". */
++const isNext = (line, from, to) => /^\s*(?:of\s*)?$/i.test(line.slice(from, to));
++const NOT_THIS = /(?:\b(?:not|never|instead of|rather than)|n['’]t)\s+(?:(?:use|draw|be|make|shade[ds]?|is|a|an|the|it|line)\s+)*(?:solid|dashed|above|below|left|right)\b/i;
++/** Words in a written answer that say nothing about the graph by themselves. */
++const FILLER = /\b(?:the|a|an|line|lines|and|with|region|is|are|boundary|half-plane|half-planes|overlap|written)\b|[\s.,:;()→]/gi;
++
++/**
++ * { wrong, sure, whole }. `wrong` is the first thing said that is not so, or null; `sure` is false when it may only be something this
++ * cannot read. `whole` is true only when every word was read and held
++ * against the graph, which a written answer must pass. A hint need not: it asks questions and teaches rules.
++ */
++export const wrongAbout = (words, planes, region, testPoint = null) => {
++  let wrong = null;
++  let sure = false;
++  let whole = true;
++  let claims = 0;
++  const fail = (what, certain = true) => { if (!wrong) sure = certain; wrong ||= what.replace(/<=/g, '≤').replace(/>=/g, '≥'); };
++  const only = planes.length === 1 ? planes : null;
++  // Points come out first: their comma and brackets would cut the sentence.
++  const points = [];
++  const text = plainRelation(String(words).replace(/\$/g, ' ')).replace(/\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '($1/$2)').replace(/\b(?:underneath|under|beneath)\b/gi, 'below').replace(/\bover the line\b/gi, 'above the line').replace(/\bthe x-axis\b/gi, 'y = 0').replace(/\bthe y-axis\b/gi, 'x = 0').replace(POINT, (_, x, y) => { points.push([evaluate(x), evaluate(y)]); return ' ¶ '; }).replace(/ {2,}/g, ' ');
++  let nextPoint = 0;
++  for (const sentence of text.split(/[.;!](?=\s|$)|(?<=\?)|\n/)) {
++    const skipped = (sentence.match(/¶/g) || []).length;
++    // A question, a choice, and a rule with an "if" say nothing about this graph.
++    if (/\?|\bsolid or dashed\b|\bdashed or solid\b|\b(?:if|otherwise|only when)\b/i.test(sentence)) { nextPoint += skipped; whole = false; continue; }
++    // "Solid for ≤ or ≥, dashed for < or >" is the rule itself.
++    for (const [, style, symbol] of sentence.matchAll(/\b(solid|dashed) (?:for|means|with) (<=|>=|<|>)/gi)) if ((symbol.length === 2) !== (style.toLowerCase() === 'solid')) fail(`"${sentence.trim()}"`);
++    const line = sentence.replace(/\b(?:solid|dashed) (?:for|means|with) (?:<=|>=|<|>)(?: or (?:<=|>=|<|>))?/gi, ' ');
++    let about = only;
++    let shading = false;
++    let meeting = false;
++    let plotting = false;
++    let last = null;
++    const say = (certain) => fail(`"${sentence.replace(/\s*¶\s*/g, ' … ').trim()}"`, certain);
++    // "Do not use a dashed line", "above, not below": what is said is the opposite of the word.
++    if (NOT_THIS.test(line)) { say(false); nextPoint += skipped; whole = false; continue; }
++    const tokens = [...line.matchAll(TOKEN)];
++    claims += tokens.filter(({ groups }) => !groups.all && !groups.shade).length;
++    tokens.forEach(({ groups, 0: found, index }, at) => {
++      if (groups.relation) {
++        if (!/[xy]/i.test(found)) {
++          const [left, sign, right] = found.split(/(<=|>=|=|<|>)/);
++          const said = /^\s*(?:,\s*)?(?:which )?(?:is |gives )?(?:a )?(true|false)\b/i.exec(line.slice(index + found.length))?.[1];
++          try {
++            const [a, b] = [left, right].map((side) => evaluate(side));
++            const holds = { '=': near(a, b), '<': a < b, '>': a > b, '<=': a <= b, '>=': a >= b }[sign];
++            if (said && holds !== (said.toLowerCase() === 'true')) say();
++          } catch { /* Arithmetic cut short by a word. Nothing is claimed about it. */ }
++          whole = false;
++          return;
++        }
++        const plane = halfPlane(found.replace(/^[\s)]+|[\s(]+$/g, ''));
++        const value = /^\s*[xy]\s*=\s*0\s*$/.test(found); // "y when x = 0" is where to look, unless an axis is a boundary.
++        const mine = plane && planes.filter((one) => (plane.line ? sameLine(plane, one) : sameHalfPlane(plane, one)));
++        if (!mine?.length) { whole = false; if (!value) { say(planes.length === 1); about = null; } return; }
++        // "Shade above y = −2": the side stands before its line.
++        if (last?.side && isNext(line, last.end, index)) { if (mine.every((one) => one.side !== last.side)) say(); else last.done = true; }
++        about = mine;
++        return;
++      }
++      if (groups.symbol) { about = [{ style: found.length === 2 ? 'solid' : 'dashed', side: found[0] === '>' ? 'above' : 'below', symbol: true }]; return; }
++      if (groups.all) { about = planes; return; }
++      if (groups.style) {
++        if (!about) { whole = false; return; }
++        if (about.some((one) => one.style !== found.toLowerCase())) { if (about === planes || about.length === 1) say(); else whole = false; }
++        return;
++      }
++      if (groups.shade) { shading = true; return; }
++      if (groups.side) {
++        const side = /left|right|above|below/i.exec(found)[0].toLowerCase();
++        const next = tokens[at + 1];
++        last = { side, end: index + found.length };
++        if (next?.groups.relation && isNext(line, last.end, next.index)) return;
++        if (next?.groups.all && isNext(line, last.end, next.index)) about = planes;
++        const said = shading || /shad/i.test(found) || /(?:solid|dashed)[\s,]*$/i.test(line.slice(0, index)) || whole;
++        if (!said || !about) { whole = false; return; }
++        if (about.some((one) => one.side !== side)) say();
++        return;
++      }
++      if (groups.unbounded) { if (region.kind !== 'unbounded') say(); return; }
++      if (groups.bounded) { if (region.kind !== 'bounded') say(); return; }
++      if (groups.none) { if (region.kind !== 'empty') say(); return; }
++      if (groups.meet) { meeting = true; plotting = false; return; }
++      if (groups.plot) { plotting = true; meeting = false; return; }
++      if (groups.point) {
++        const point = points[nextPoint];
++        nextPoint += 1;
++        last = { point };
++        if (meeting) { if (!region.corners.some((corner) => near(corner.x, point[0]) && near(corner.y, point[1])) && planes.filter((plane) => isOn(plane, point)).length < 2) say(); return; }
++        if (plotting && about && !about[0].symbol) { if (!about.some((plane) => isOn(plane, point))) say(); return; }
++        whole = false;
++        return;
++      }
++      if (groups.holding || groups.outside) {
++        const point = points[nextPoint];
++        nextPoint += 1;
++        last = { point };
++        // The side to shade holds the point only when the point is a solution.
++        if (shading && (about?.[0]?.symbol ? planes : about || planes).every((plane) => holdsAt(plane, point)) !== Boolean(groups.holding)) say();
++        whole = false;
++        return;
++      }
++      if (groups.slope || groups.intercept) {
++        const number = evaluate(new RegExp(`${NUMBER}$`).exec(found)[0]);
++        if (!planes.some(({ a, b, c }) => Math.abs(b) > 1e-9 && near(groups.slope ? -a / b : c / b, number))) say();
++        whole = false;
++        return;
++      }
++      const point = last?.point || testPoint;
++      if (!point) { whole = false; return; }
++      if (planes.every((plane) => holdsAt(plane, point)) !== Boolean(groups.solution)) say();
++    });
++    if (line.replace(TOKEN, ' ').replace(FILLER, '')) whole = false;
++  }
++  return { wrong, sure, whole: whole && claims > 0 };
++};
+diff --git a/functions/shared/lessonSecondWay.mjs b/functions/shared/lessonSecondWay.mjs
+index da8365dadf82099d5956d8f725b7668136f0f122..9ecce8c7d59e80ea18416909ad0d20734dec263d 100644
+--- a/functions/shared/lessonSecondWay.mjs
++++ b/functions/shared/lessonSecondWay.mjs
+@@ -5,6 +5,7 @@
+  *   solveRelation       one unknown; straight-line expressions, with absolute values if there are any; =, <, >, ≤, ≥; chains
+  *                       (−3 ≤ x < 5), "and", "or". The answer is the whole solution set, as intervals of the number line.
+  *   solveLinearSystem   as many straight-line equations as unknowns, two or three.
++ *   linearRow           two sides of a relation as numbers beside the unknowns, for lessonHalfPlanes.mjs.
+  *
+  * Neither guesses: what cannot be read or is not made of straight lines gives { reason }. Pure; mathjs only.
+  */
+@@ -168,6 +169,13 @@ const rowOf = ([left, right], unknowns) => {
+   return straight ? [...slopes, -start] : null;
+ };
+ 
++/** [2, 3, 7] for 2x + 3y and 7, or null when a side is not a straight-line expression in these unknowns only. */
++export const linearRow = (left, right, unknowns) => {
++  const sides = [left, right].map(readSide);
++  if (sides.some((side) => !side || side.insides.length || [...side.names].some((name) => !unknowns.includes(name)))) return null;
++  return rowOf(sides, unknowns);
++};
++
+ /** Are the two lists the same equations, in any order and in any form (2x + 2y = 4 is x + y = 2)? null when one cannot be read. */
+ export const sameEquations = (one, other, unknowns) => {
+   const [left, right] = [one, other].map((equations) => equations.map((equation) => {
+diff --git a/tests/platform/lessonHalfPlanes.test.mjs b/tests/platform/lessonHalfPlanes.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..4d9109c55463d1452c0baacd8a703c3339c76ac5
+--- /dev/null
++++ b/tests/platform/lessonHalfPlanes.test.mjs
+@@ -0,0 +1,118 @@
++// INEQUALITIES TO GRAPH IN X AND Y, IN THE ANSWER CHECK (slice A5, part 6, of docs/plans/2026-12-22-built-in-ai-design.md.)
++//
++// functions/shared/lessonHalfPlanes.mjs solves them a second way and holds the words against the graph. The rule that matters
++// most is lessonAnswerCheck's: it never says "checked" about something it did not solve or could not read.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { checkQuestionAnswer } from '../../functions/shared/lessonAnswerCheck.mjs';
++import { halfPlane, regionOf, sameHalfPlane } from '../../functions/shared/lessonHalfPlanes.mjs';
++
++const says = (question, status, answer, reason = /./) => {
++  const row = checkQuestionAnswer(question);
++  assert.equal(row.status, status, JSON.stringify([row, question.prompt, question.hints, question.solutionReview]));
++  if (answer !== undefined) assert.equal(row.answer, answer);
++  assert.match(row.reason, reason);
++};
++const parts = { rewrite: false, boundary: true, lineStyle: true, shading: true };
++const graph = (relations, expectedConstraints, rest = {}) => ({
++  type: 'systemsWorkspace', mode: 'inequalities', prompt: `Graph ${relations.length > 1 ? 'the system ' : ''}${relations.map((one) => `$${one}$`).join(' and ')}.`,
++  sourceConstraints: relations, expectedConstraints, studentBuild: parts, ...rest,
++});
++const one = (rest) => graph(['y > 2x + 1'], [{ m: 2, b: 1, relation: '>' }], rest);
++const two = (rest) => graph(['y >= x - 2', 'y < -x + 4'], [{ m: 1, b: -2, relation: '>=' }, { m: -1, b: 4, relation: '<' }], rest);
++const ONE = 'y > 2x + 1: dashed line, shaded above';
++
++test('one inequality: the line, its style and the side, however it is written', () => {
++  const read = (relation) => { const { style, side } = halfPlane(relation); return [style, side]; };
++  assert.deepEqual(read('y > 2x + 1'), ['dashed', 'above']);
++  assert.deepEqual(read('2x − y ≥ 4'), ['solid', 'below']);
++  assert.deepEqual(read('6 - x < y'), ['dashed', 'above']);
++  assert.deepEqual(read('y \\le -\\frac{1}{3}x + 4'), ['solid', 'below']);
++  assert.deepEqual(read('x ≥ −2'), ['solid', 'right']);
++  assert.deepEqual(read('5 > x'), ['dashed', 'left']);
++  assert.ok(sameHalfPlane(halfPlane('2x - y < 4'), halfPlane('y > 2x - 4')));
++  assert.ok(sameHalfPlane(halfPlane('4x - 2y < 8'), halfPlane('y > 2x - 4')));
++  assert.ok(!sameHalfPlane(halfPlane('y >= 2x - 4'), halfPlane('y > 2x - 4')));
++  assert.ok(!sameHalfPlane(halfPlane('y < 2x - 4'), halfPlane('y > 2x - 4')));
++  for (const unread of ['x^2 < y', 'xy > 3', '3 < 5', 'a < 4', '|x| < y', '1 < x < 3', 'y']) assert.equal(halfPlane(unread), null, unread);
++});
++
++test('where they overlap: its kind and its corners', () => {
++  const region = (...relations) => { const { kind, corners, reason } = regionOf(relations.map(halfPlane)); return reason ? 'reason' : [kind, corners.map(({ x, y, included }) => [Number(x.toFixed(6)), Number(y.toFixed(6)), included])]; };
++  assert.deepEqual(region('y <= -x + 6', 'y >= 0', 'x >= 0'), ['bounded', [[6, 0, true], [0, 6, true], [0, 0, true]]]);
++  assert.deepEqual(region('y > x - 2', 'y <= -x + 4'), ['unbounded', [[3, 1, false]]]);
++  assert.deepEqual(region('y > 5x + 3', 'y < 5x - 3'), ['empty', []]);
++  assert.deepEqual(region('y < 5x + 3', 'y > 5x - 3'), ['unbounded', []]);
++  assert.deepEqual(region('x >= -5', 'x >= 1'), ['unbounded', []]);
++  // Two of these lines meet at (0, 0), outside the region.
++  assert.deepEqual(region('x >= 0', 'y >= 0', 'x + y >= 4'), ['unbounded', [[0, 4, true], [4, 0, true]]]);
++  // Three that overlap two at a time, and never all together.
++  assert.deepEqual(region('y < x', 'y > -x + 10', 'x < 2')[0], 'empty');
++  for (const thin of [['x <= 1', 'x >= 1'], ['y < 2x', 'y >= 2x'], ['x <= 0', 'y <= 0', 'x + y >= 0']]) assert.equal(region(...thin), 'reason', thin.join(' and '));
++});
++
++test('the check solves it from the words, and the marking takes the work', () => {
++  says(one(), 'checked', ONE);
++  says(graph(['2x - y <= 4'], [{ A: 2, B: -1, C: -4, relation: '<=' }], { studentBuild: { ...parts, rewrite: true }, prompt: 'Graph $2x - y \\le 4$. Rewrite it with y alone in the tool first.' }), 'checked', '2x - y ≤ 4: solid line, shaded above');
++  says(graph(['x < 3'], [{ orientation: 'vertical', x: 3, relation: '<' }]), 'checked', 'x < 3: dashed line, shaded to the left');
++  says(two(), 'checked', 'y >= x - 2: solid line, shaded above; y < -x + 4: dashed line, shaded below; unbounded region'.replace('>=', '≥'));
++  // The tool may list them in the other order.
++  says(two({ expectedConstraints: [{ m: -1, b: 4, relation: '<' }, { m: 1, b: -2, relation: '>=' }] }), 'checked');
++  const triangle = { reasoning: { classifyRegion: true, vertices: true }, prompt: 'Graph the system $y \\le -x + 6$, $y \\ge 0$ and $x \\ge 0$. Then classify the solution region and find its corners.' };
++  says(graph(['y <= -x + 6', 'y >= 0', 'x >= 0'], [{ m: -1, b: 6, relation: '<=' }, { orientation: 'horizontal', y: 0, relation: '>=' }, { orientation: 'vertical', x: 0, relation: '>=' }], triangle), 'checked', undefined);
++  says(graph(['y > 5x + 3', 'y < 5x - 3'], [{ m: 5, b: 3, relation: '>' }, { m: 5, b: -3, relation: '<' }], { reasoning: { classifyRegion: true } }), 'checked', 'y > 5x + 3: dashed line, shaded above; y < 5x - 3: dashed line, shaded below; no solution');
++  says(two({ testPoint: { x: 0, y: 0 }, allowStudentTestPoint: true, prompt: 'Graph the system $y \\ge x - 2$ and $y < -x + 4$. Test the point (0, 0). Then choose a point of your own.' }), 'checked');
++  // On a boundary, where the tool also asks whether the line counts.
++  says(two({ testPoint: { x: 3, y: 1 }, reasoning: { testPoint: true, boundaryProbe: true }, prompt: 'Graph the system $y \\ge x - 2$ and $y < -x + 4$. Test the point (3, 1).' }), 'checked');
++});
++
++test('the words, the screen and the marking must hold the same inequalities', () => {
++  for (const expected of [{ m: 2, b: 1, relation: '>=' }, { m: 2, b: 1, relation: '<' }, { m: 2, b: 2, relation: '>' }]) says(one({ expectedConstraints: [expected] }), 'couldNotBeUsed', ONE, /do not have the same answer/);
++  says(one({ sourceConstraints: ['y < 2x + 1'] }), 'couldNotBeUsed', ONE);
++  says(two({ expectedConstraints: [{ m: 1, b: -2, relation: '>=' }] }), 'couldNotBeUsed');
++  says(graph(['y > 2x + 1', '2y > 4x + 2'], [{ m: 2, b: 1, relation: '>' }, { m: 1, b: 0, relation: '<' }]), 'couldNotBeUsed');
++  says(one({ prompt: 'Graph the inequality.' }), 'checked', ONE);
++  // With none of its own, the tool shows a sample.
++  says(one({ expectedConstraints: undefined }), 'needsYourLook', '');
++  says(one({ modeling: { expectedConstraints: [{ A: 2, B: 1, C: -10, relation: '<=' }] } }), 'needsYourLook', '', /story/);
++  says(one({ studentBuild: { boundary: true, lineStyle: true } }), 'needsYourLook', '', /drawn for the student/);
++  says(one({ graph: { xMin: 0, xMax: 5, yMin: 20, yMax: 30 } }), 'needsYourLook', ONE, /outside the graph/);
++  says(two({ graph: { xMin: -2, xMax: 2, yMin: -5, yMax: 5 } }), 'needsYourLook', undefined, /outside the graph/);
++});
++
++test('words that ask for something the tool does not ask need a person', () => {
++  const asked = (words, rest) => one({ prompt: `Graph $y > 2x + 1$. ${words}`, ...rest });
++  says(asked('Build the boundary line, choose solid or dashed, and shade.'), 'checked');
++  for (const words of ['Write its slope.', 'Test the point (0, 0).', 'Classify the solution region.', 'Find its corners.', 'What is the y-intercept?']) says(asked(words), 'needsYourLook', ONE, /words may ask for something more/);
++  says(asked('Test the point (0, 0).', { testPoint: { x: 0, y: 0 } }), 'checked');
++  says(asked('Test the point (0, 0).', { testPoint: { x: 0, y: 1 } }), 'needsYourLook');
++  says(asked('', { directionSteps: ['Build the boundary line.', 'Shade the half-plane of solutions.'] }), 'checked');
++  for (const step of ['Shade below the line.', 'Test the point.', 'Draw y < 2x + 1.']) says(asked('', { directionSteps: [step] }), 'needsYourLook', ONE, /every step/);
++});
++
++test('a written answer is read whole, and a wrong one is refused', () => {
++  const answered = (answerSummary, question = one) => question({ solutionReview: { answerSummary } });
++  for (const right of ['dashed, above', 'y > 2x + 1', 'dashed line y = 2x + 1, shaded above', 'y > 2x + 1: dashed, above', 'unbounded']) says(answered(right), 'checked', ONE);
++  for (const wrong of ['solid, above', 'dashed, below', 'y ≥ 2x + 1', 'dashed line y = 2x − 1, shaded above', 'no solution', 'bounded']) says(answered(wrong), 'couldNotBeUsed', ONE, /got a different one/);
++  for (const unread of ['not dashed, above', 'above, not below', '(0, 5)', 'line, region', 'dashed or above', 'dashed, above, slope 3', 'see the graph']) says(answered(unread), 'needsYourLook', ONE, /could not read/);
++  says(answered('no solution', two), 'couldNotBeUsed');
++  const triangle = graph(['x >= 0', 'y >= 0', 'x + y <= 4'], [{ A: 1, B: 0, C: 0, relation: '>=' }, { A: 0, B: 1, C: 0, relation: '>=' }, { A: 1, B: 1, C: -4, relation: '<=' }], { solutionReview: { answerSummary: 'unbounded' } });
++  says({ ...triangle, prompt: 'Graph the system $x \\ge 0$, $y \\ge 0$ and $x + y \\le 4$.' }, 'couldNotBeUsed', undefined, /got a different one/);
++  says(answered('y > 1', two), 'needsYourLook');
++  says(answered('above both lines', two), 'couldNotBeUsed');
++});
++
++test('a hint that says something else about the graph is read by a person', () => {
++  const hinted = (words, question = one, rest = {}) => question({ hints: [words], ...rest });
++  for (const right of ['Does > include the line? Is it solid or dashed?', '≥ or ≤: solid. > or <: dashed.', 'Solid for ≤ or ≥, dashed for < or >.', 'Plot (0, 1) and (1, 3).', 'The line is y = 2x + 1.', '0 > 2(0) + 1 is false, so shade the side without (0, 0): above the line.',
++    'Its slope is 2 and its y-intercept is 1.', 'Where is y when x = 0?', 'Find y when x = 0.', 'Choose solid or dashed for the line.', '(0, 0) is not a solution.', 'If it is false, shade below.', 'The point (0, 0) is below the line.']) says(hinted(right), 'checked', ONE);
++  for (const wrong of ['> means solid.', 'Solid for < or >.', 'Dashed for ≤.', '≥ is dashed.', 'So the line is solid.', 'Shade below the line.', 'Shade under the line.', 'Shade the left side.', 'Rewrite it as y < 2x + 1.', 'The line is y = 2x − 1.', 'Plot (0, 2) and (1, 3).', '(0, 0) is a solution.', 'Shade the side with (0, 0).',
++    '0 > 2(0) + 1 is true.', 'Its slope is 1.', 'The y-intercept is 2.', 'The line is not dashed.', 'Do not use a dashed line.', 'There is no solution.', 'The region is bounded.', 'Dashed, shaded below.']) says(hinted(wrong), 'needsYourLook', ONE, /could not match that to the graph/);
++  for (const right of ['y ≥ x − 2 is solid and shades above; y < −x + 4 is dashed and shades below.', 'The lines meet at (3, 1).', 'Shade above y = x − 2 and below y = −x + 4.', '(0, 0) is in the overlap.', 'y ≥ x − 2 (solid, above)']) says(hinted(right, two), 'checked');
++  for (const wrong of ['y ≥ x − 2 is dashed.', 'Both lines are dashed.', 'Every line is solid.', 'The lines meet at (3, 2).', 'Shade below y = x − 2.', '(3, 1) is a solution.', 'The corner (1, 3) is included.']) says(hinted(wrong, two), 'needsYourLook', undefined, /could not match/);
++  const step = (title, instruction) => one({ guidedNotes: { steps: [{ title, instruction }] } });
++  says(step('Worked example', 'Graph y < x. Dashed line, shaded below.'), 'checked', ONE);
++  says(step('Worked example', 'Graph y < x. Solid line, shaded below.'), 'needsYourLook', ONE, /^A worked example says/);
++  says(step('Worked example', 'Dashed line, shaded below.'), 'needsYourLook', ONE, /could not tell which problem/);
++});
