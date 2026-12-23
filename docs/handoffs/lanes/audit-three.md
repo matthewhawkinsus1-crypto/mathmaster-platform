@@ -2,6 +2,56 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Two teacher-data patches: when a lesson opens, and the Action Center's missing rows
+
+**Covers:** `claude/lane-polish-fixes-teacher-data` @ `f4e3528e7`. Both sha256 and both trees I rebuilt are the lane's. Browser runs were on the made-up school at 1366 by 768, behind my network block.
+
+| Patch | sha256 | Base | Tree | Verdict |
+|---|---|---|---|---|
+| `STUDENT-ASSIGNMENTS-OPENS` | `7812a5ab86c8` | `e9327740c` | `22bf00e8a8a4` | **TAKE** once the owner says yes |
+| `ACTION-CENTER-STILL-CHECKING` | `15a53a807a15` | `44403d0d1fe9`, then `ACTION-CENTER-TABLE`, then `ACTION-CENTER-EMPTY-WORDS` | `0ac5526e3c7e` | **TAKE WITH ONE CHANGE**, then once the owner says yes |
+
+### STUDENT-ASSIGNMENTS-OPENS
+A lesson that opens on June 7 and is due on June 11 (Students, a student):
+- **Main:** "Opens Jun 11, 2027, 5:00 PM", which is the due date.
+- **The patch:** "Opens Jun 7, 2027, 9:00 AM · Due Jun 11, 2027, 5:00 PM".
+
+The date is the one the lesson's own opening rule uses. Three breaks of mine each turn a test red. Ledger clean. First load by content: 0.
+
+### ACTION-CENTER-STILL-CHECKING
+**The change: for a shared Test, "Reload the page to try again" stays for good, and reloading never helps.** The server gives a Test's records only to the teacher of record of **every** class it is assigned to. A Test given to one class of yours and one of another teacher's is refused to both, every time. The patch counts that as a failed read:
+
+| The school also has | Main: own retest rows | Patch: own retest rows | Patch: the line, after 8 seconds |
+|---|---|---|---|
+| no other Test | 1 | 1 | none |
+| another teacher's Test | **0** | 1 | none |
+| a Test shared with another teacher | **0** | 1 | "Some actions could not be loaded. Reload the page to try again." |
+
+Some rows really are missing in the last case, so a line is right. It needs its own words:
+1. `src/platform/teacher/actionCenterReads.js`: a refused Test with this teacher's class in it returns `'shared'`, not `'failed'`. After the `failed` line: `if (statuses.some((status) => status !== 'ready' && status !== 'shared')) return 'loading';` then `return statuses.includes('shared') ? 'shared' : '';`
+2. `src/components/teacher/TeacherActionCenter.jsx`: for `'shared'`, in the muted colour, words such as **"Retests are not shown here for a Test that is also given to another teacher’s class."**
+3. `tests/platform/actionCenterStillChecking.test.mjs`: the shared case expects that sentence, and a real failure beside it is still said first.
+4. The note's table, and the ledger records.
+
+Tried 1 to 3: 39 tests pass, and on screen the shared case reads the new sentence.
+
+**Your questions**
+- **The server's rules and callables: untouched.** No file under `functions/` and no rule changes. It is asked the same questions as before.
+- **Another teacher's row can never show.** The server still refuses the whole Test, and a refusal gives no rows. The rows it does give are the same as before, and the page still drops any row for a class that is not this teacher's.
+- **"All checked" is never said.** When a source fails the line says so, with rows or without.
+- **No Discipline Tracker:** that refused read is not counted, so the line goes away. Held by a test, and it goes red when I break it. The one district here has the tracker on, so I did not see this on a screen.
+- **The byte drop on teacher Home is real: 1,775 compressed bytes by content**, with 5,798 fewer before compression. A student's Home loses 1, sign-in 0. The Test records code now loads when the Action Center opens; that is the only place that asked for it through the teacher kit.
+
+**Eight breaks of mine, all red:** every error counted as a refusal; a refused own Test not said; an older read speaking for a newer one; one source enough; the tracker counted when off; support events left out; quiet until the signals load; the kit going round the new read. The ledger and lint pass.
+
+**Raise only, on main too:** family contacts are read up to 2,000 and support events up to a limit. Past it, older rows are missing and no line says so.
+
+**Not run:** the whole suite, which the lane is running.
+
+**For the owner:**
+1. "A lesson that has not opened would say when it opens and when it is due. Yes?"
+2. "The Action Center may say *Still checking for more actions…*, *Some actions could not be loaded. Reload the page to try again.*, and, for a Test two teachers share, *Retests are not shown here for a Test that is also given to another teacher’s class.* And a teacher's own retest rows, hidden today when the school has another teacher's Test, would appear. Yes?"
+
 ## A repair reply that would move a question, and the exit-ticket test line
 
 **Covers:** `claude/lane-polish-fixes-assignments-library` @ `088539ef8`, on main `44403d0d1fe9`. Both sha256 and both trees I rebuilt are the lane's.
