@@ -258,7 +258,7 @@ P20 and P21 were also seen to be gone on the preview (no "Content V1", no large 
 - On the ten screens there is no BLOCKER. Every task tried could be finished with the keyboard alone: sign in, open a
   lesson, type a math answer, submit, sit a secure test, answer a Live Challenge round, answer a Path question, read
   a grade, review a lesson before assigning it.
-- **Nineteen SERIOUS findings, 40 MINOR**, all parts together. The automated rules find none of those on the ten screens: axe reports 0 failures on all the
+- **Nineteen SERIOUS findings, 41 MINOR**, all parts together. The automated rules find none of those on the ten screens: axe reports 0 failures on all the
   scenes re-run here. They appear only when a key is pressed, a colour is compared with what is behind it, or the
   page is zoomed.
 - **The conformance report draft overclaims at the level on six criteria** (2.4.3, 2.4.7, 3.2.2, 3.3.1, 1.4.4 and
@@ -975,8 +975,8 @@ First load by content (built with and without): the same 740 files, sign-in 133.
 | --- | --- | --- | --- | --- | --- |
 | `DISCIPLINE-PRESS-SAID.patch`, cut again | F59 | main | a | `69048cd170555de254d41289da1bc4a9c26fe9658a69cffea213b8262f339e51` | `c5a0e7e55b31cd060543e90dbb391a27a59adb62` |
 | `DISCIPLINE-HELD-KEY-ONCE-AFTER-PRESS-SAID.patch` | F62 | `DISCIPLINE-PRESS-SAID` | a, **the owner's question** | `119397925e5807c1089a911ad7bf2c80a2fe783affb5638cef2e5034bae16ce5` | `17ae434cf148115a738fe16126959a67838b18ab` |
-| `DISCIPLINE-UNDO-KEEPS-PLACE-AFTER-PRESS-SAID.patch` | the Undo in the list of violations | `DISCIPLINE-PRESS-SAID` | d | `8695885e8083de2fa49ce1a134a0f591156728782421095590d5670c6b877032` | `e1677f217fe0d8c54b6ac4d13759af95f9649c3c` |
-| `REWARD-SUGGESTION-KEEPS-PLACE-AFTER-ADD-A-REWARD.patch` | the rest of F61 | `ADD-A-REWARD-NOT-IN-ERROR` | d | `9101dacf00980f3678c66f48fa29d87ab5cbf4709eac1cf19cd123b9d34b34ea` | `1587f59f0f74087247bbf250122f1f9da53cbdf9` |
+| `DISCIPLINE-UNDO-KEEPS-PLACE-AFTER-PRESS-SAID.patch` | the Undo in the list of violations | `DISCIPLINE-PRESS-SAID` | d | `42dd2d8aa7e7952e0fe52a33f88f855bc1be76953fa00b09a9864e63e58192d4` | `5560c5b93981c9c45398128d59168f6b5e4e00cf` |
+| `REWARD-SUGGESTION-KEEPS-PLACE-AFTER-ADD-A-REWARD.patch` | the rest of F61 | `ADD-A-REWARD-NOT-IN-ERROR` | d | `f1b4933aff41984e9259f500b062d73135cfb4b1db1f00947f364394327b62c4` | `1b964c05a3702bfb59cdad9fb82397f1a5641a0a` |
 
 No new words but the ones already listed. These, the two other patches of the fourteenth part and the three TEKS patches go together, the ledger records of shared files apart.
 
@@ -998,7 +998,32 @@ Two separate presses still record two, by Enter, by Space and by mouse. The new 
 **Checked.** Each patch's test is red without it (3 of 4, 2 of 2, 4 of 4). Every deliberate break of the code was caught. Ledger, colours and lint 0. Full platform suite on the six before the conduct patch was cut again: exit 0, 22,189 tests, 22,187 pass, 0 fail, 2 skipped. **On the re-cut set: owed. CI's browser checks: running, owed.**
 First load by content, measured before the re-cut: the same 740 files, budgets met; only `DisciplineTracker` (js, css), `ClassRewardCatalogEditor` and `teacherKit` differ. `ATTENDANCE-FIRST-MARK-WORDS` adds 7 compressed bytes to the teacher's Home by the audit's measure, 0 to sign-in and the student's Home. Not seen on the preview's build. No screen reader was used.
 
+**After audit three** (both of the two "keeps place" patches cut again, the hashes above are the new ones): by mouse, moving focus also jumped the page. A mouse press now leaves the page where it is; each has a test line for mouse and for key.
+
 **Landing.** `HELD-KEY-ONCE` and `UNDO-KEEPS-PLACE` each go on `PRESS-SAID`. The code of both goes together in either order, but both write to the same ledger record, so the second needs its record written again (`--write-pending --prune`).
+
+# Sixteenth part: attendance keeps the keyboard's place (23 December 2026, 09:13 UTC)
+
+**Base: main `2e9ff54b9927`.** F60, widened: held, one patch each, each alone on main. Nothing is applied to main.
+
+| Patch in `slice-patches/` | Box | sha256 of the file | Tree |
+| --- | --- | --- | --- |
+| `LIVE-ATTENDANCE-KEEPS-PLACE.patch` | d | `db2e908eb59751e29aa97d58ece13c9412246a82e6056f09e59a53e627b65155` | `17b404b823d1a6749714a29d50ec20f5509923bd` |
+| `ATTENDANCE-HISTORY-KEEPS-PLACE.patch` | d | `49d48fb20a98f8da593b2eeacd20aa47fc7b7953b270ccb015333ed887edbe0c` | `7a03020d4f86508fc81904011efb2f35e9f7a73f` |
+
+**What changes.** The student's buttons say they are busy (`aria-disabled`) while a mark saves, in place of being switched off, so the one just pressed keeps the keyboard. They still take no second press. No new words; nothing recorded changes. One small difference to see: Attendance History's buttons no longer turn gray for the moment a mark saves.
+
+**The held key had to be cured with it.** Switching the buttons off was also what kept a held Enter to one mark. With only the first change, one held press recorded more than one (seen in the browser check with the guard taken out). Both patches ignore a key's own repeats.
+
+**Checked.** Each has a platform test, 2 of 2 red without the patch, and a scene in `tests/browser/teacherScreensA11ySweep.mjs`, which CI runs (`live-class/attendance`, `grade-export/attendance-history`): focus kept, a held key marks once, a mouse press marks once and the page does not move. On main's screens the scene is red for focus, desktop and phone. `P2-attendance.patch` (teacher view standard) also changes `AttendanceHistoryPanel.jsx`; the code goes together.
+
+**All eleven of this lane's patches from the TEKS three on, together:** scratch tree `6cbf5af3597e665f0ef99e4f392f4ea9724edc46`, ledger, lint and colours 0. **Owed on it: CI's browser checks (running) and the full platform suite.**
+
+**For the board, the integrator's file, read and not pressed:** `src/components/teacher/next/ClassAttendance.jsx` switches its buttons off the same way (line 126, line 214). If it is cured with `aria-disabled`, it needs the held-key guard too, or a held Enter will mark again after each save.
+
+| # | Severity | WCAG 2.1 | How it is known | Who is affected | Smallest fix |
+| --- | --- | --- | --- | --- | --- |
+| F63 | MINOR | 2.4.11 (WCAG 2.2) | **SHOWN** with the two patches on; the message is main's own and they do not touch it. The message after each attendance mark lies over the top right of the page for five seconds, and on a phone over the top. A teacher moving on by keyboard meets buttons under it: Present, Late, Excused and Unexcused on Attendance History, "Close Classwork" in Live Classroom | Keyboard teachers | Not cut: `src/ui/Toast.jsx` is every screen's. A place that covers no controls, or none for a mark already shown in its row |
 
 # Comparison, all parts
 

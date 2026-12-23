@@ -1,0 +1,195 @@
+diff --git a/docs/plans/switch-ledger/notes/attendance-history-keeps-place.md b/docs/plans/switch-ledger/notes/attendance-history-keeps-place.md
+new file mode 100644
+index 000000000..a5355bf5b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/attendance-history-keeps-place.md
+@@ -0,0 +1,9 @@
++# Attendance History keeps the keyboard's place (lane: accessibility review, F60)
++
++Box **d (a fix)**. No new words. Nothing recorded changes.
++
++**What was wrong:** a student's mark buttons on Attendance History were switched off while the mark saved, so the one just pressed lost the keyboard and focus fell to the top of the page, after every student.
++
++**What changes:** the student's buttons still take no second press while a mark saves, but they say so (`aria-disabled`) in place of being switched off, so the keyboard stays where it was. A key held down still records one mark, and with the mouse the page does not move.
++
++Held by `tests/platform/attendanceHistoryKeepsPlace.test.mjs` and the scene `grade-export/attendance-history` of `tests/browser/teacherScreensA11ySweep.mjs`, which CI runs (both red without the change).
+diff --git a/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json
+new file mode 100644
+index 000000000..d35e26bde
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"5ab8668285ddde8a","at":"+314","box":"d","what":"Attendance History keeps the keyboard's place after a mark (accessibility review, F60); notes/attendance-history-keeps-place.md"},
++{"key":"781293896db7903d","at":"+301","box":"d","what":"Attendance History keeps the keyboard's place after a mark (accessibility review, F60); notes/attendance-history-keeps-place.md"},
++{"key":"996702494ec371ca","at":"+47,4","box":"d","what":"Attendance History keeps the keyboard's place after a mark (accessibility review, F60); notes/attendance-history-keeps-place.md"},
++{"key":"dd5e5f9b59fb22a1","at":"+180","box":"d","what":"Attendance History keeps the keyboard's place after a mark (accessibility review, F60); notes/attendance-history-keeps-place.md"}
++]
+diff --git a/src/components/teacher/AttendanceHistoryPanel.jsx b/src/components/teacher/AttendanceHistoryPanel.jsx
+index 1ee18ef0c..64de6de18 100644
+--- a/src/components/teacher/AttendanceHistoryPanel.jsx
++++ b/src/components/teacher/AttendanceHistoryPanel.jsx
+@@ -44,6 +44,10 @@ const rowStyle = { display: 'flex', flexWrap: 'wrap', alignItems: 'center', just
+ const controlStyle = { padding: '8px 10px', borderRadius: 8, border: '1px solid var(--mm-border)', background: 'var(--mm-surface)', fontSize: 'calc(13 * var(--mm-px))' };
+ const smallButtonStyle = { padding: '5px 8px', borderRadius: 7, border: '1px solid var(--mm-border-strong)', background: 'var(--mm-surface)', fontWeight: 800, fontSize: 'calc(11.5 * var(--mm-px))', cursor: 'pointer' };
+ 
++// The mark buttons keep the keyboard while a mark saves, so Enter held down would mark again once it had: only its first
++// press counts.
++const pressHeldKeyOnce = (event) => { if (event.repeat && event.key === 'Enter') event.preventDefault(); };
++
+ const markLabel = (mark) => MARK_DISPLAY_LABEL[mark] || 'Not marked';
+ 
+ function AuditTrail({ events }) {
+@@ -173,7 +177,7 @@ export default function AttendanceHistoryPanel({
+   const submitCorrection = async (student, mark) => {
+     if (!onRecordCorrection) return;
+     const id = String(student?.id || student?.studentId || '');
+-    if (!id) return;
++    if (!id || busyStudentId === id) return;
+     const current = effectiveByStudentId[id] || null;
+     setBusyStudentId(id);
+     try {
+@@ -294,7 +298,7 @@ export default function AttendanceHistoryPanel({
+                   </div>
+                   {expanded && <AuditTrail events={trail} />}
+                 </div>
+-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
++                <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }} onKeyDown={pressHeldKeyOnce}>
+                   <input
+                     type="text"
+                     placeholder="Reason (optional)"
+@@ -307,7 +311,7 @@ export default function AttendanceHistoryPanel({
+                     <button
+                       key={option.value}
+                       type="button"
+-                      disabled={busyStudentId === id}
++                      aria-disabled={busyStudentId === id || undefined}
+                       onClick={() => submitCorrection(student, option.value)}
+                       aria-pressed={effective?.mark === option.value}
+                       style={{ ...smallButtonStyle, background: effective?.mark === option.value ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', borderColor: effective?.mark === option.value ? '#1a73e8' : 'var(--mm-border)' }}
+diff --git a/tests/browser/teacherScreensA11ySweep.mjs b/tests/browser/teacherScreensA11ySweep.mjs
+index f5deddb6b..5adb58fc0 100644
+--- a/tests/browser/teacherScreensA11ySweep.mjs
++++ b/tests/browser/teacherScreensA11ySweep.mjs
+@@ -152,6 +152,34 @@ const openTeamsSync = async (page) => {
+   await page.waitForTimeout(700);
+ };
+ 
++const openAttendanceHistory = async (page) => {
++  await goTo(page, 'Attendance History');
++  await main(page).getByRole('button', { name: 'Late', exact: true }).first().waitFor({ timeout: 30_000 });
++};
++// Attendance History: a mark keeps the keyboard's place while it saves, a held key marks once, and the mouse does not move the page.
++const attendanceHistoryKeepsPlace = async (page, record) => {
++  const marks = () => page.evaluate(() => window.__mmHarnessStore.paths('studentSupportEvents/').length);
++  const last = main(page).getByRole('button', { name: 'Late', exact: true }).last();
++  await last.focus();
++  await page.keyboard.press('Enter');
++  await page.waitForTimeout(900);
++  record('keys', 'focus-kept', 'Attendance History', await last.evaluate((element) => element === document.activeElement), 'the keyboard\'s place is lost once the mark is saved');
++  let before = await marks();
++  await last.focus();
++  for (let at = 0; at < 6; at += 1) { await page.keyboard.down('Enter'); await page.waitForTimeout(at ? 60 : 500); }
++  await page.keyboard.up('Enter');
++  await page.waitForTimeout(900);
++  record('keys', 'held-key-once', 'Attendance History', (await marks()) === before + 1, 'one press of Enter, held down, did not record one mark');
++  before = await marks();
++  const box = await last.boundingBox();
++  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
++  await page.waitForTimeout(900);
++  const now = await last.boundingBox();
++  record('keys', 'mouse-press', 'Attendance History', (await marks()) === before + 1 && Math.abs(now.y - box.y) < 2, 'a mouse press did not record one mark, or it moved the page');
++  // Each mark's message goes by itself; the checks that follow are of the screen, not of the message over it.
++  await page.waitForFunction(() => !document.querySelector('.mm-toast'), null, { timeout: 20_000 });
++};
++
+ // What each screen says after a teacher acts, and must say through a live region (the `live` check).
+ const teamsSaveSections = {
+   label: 'TEAMS sync: Save sections',
+@@ -264,6 +292,8 @@ export const SWEEP_SCREENS = [
+   { id: 'grade-export', scenes: [
+     ...reused('teacher-grade-export', [null, 'review', 'selection', 'district-ids']).map((scene) => (scene.id === 'district-ids' ? { ...scene, live: gradeExportSaveDistrictId } : scene.id === 'review' ? { ...scene, dialog: { selector: '[aria-labelledby="grade-export-review-title"]', opener: (page) => main(page).locator('.tw-export-row__actions').getByRole('button', { name: 'Export', exact: true }).first() } } : scene)),
+     { id: 'teams-sync', run: openTeamsSync, live: teamsSaveSections },
++    // Not Grade Export, but the same plain school: a mark on Attendance History.
++    { id: 'attendance-history', run: openAttendanceHistory, assert: attendanceHistoryKeepsPlace },
+   ] },
+   { id: 'discipline', query: '&conduct=1', scenes: [
+     { id: 'page', run: async (page) => { await goTo(page, 'Discipline Tracker'); await page.getByRole('heading', { name: /^Discipline Tracker$/ }).first().waitFor({ timeout: 30_000 }); await page.waitForTimeout(900); } },
+diff --git a/tests/platform/attendanceHistoryKeepsPlace.test.mjs b/tests/platform/attendanceHistoryKeepsPlace.test.mjs
+new file mode 100644
+index 000000000..f35a34c8a
+--- /dev/null
++++ b/tests/platform/attendanceHistoryKeepsPlace.test.mjs
+@@ -0,0 +1,72 @@
++// ATTENDANCE HISTORY KEEPS THE KEYBOARD'S PLACE (accessibility review, F60; WCAG 2.4.3).
++//
++// The buttons were switched off while a mark saved, so the one just pressed lost the keyboard after every student.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let Panel;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  Panel = (await loader.ssrLoadModule('/src/components/teacher/AttendanceHistoryPanel.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++const every = (node, match, out = []) => {
++  if (Array.isArray(node)) node.forEach((child) => every(child, match, out));
++  else if (node && typeof node === 'object') { if (match(node)) out.push(node); every(node.props?.children, match, out); }
++  return out;
++};
++/** A keydown on the first student's Late button, as a browser gives it: Enter presses it unless the page prevents it. */
++const enterOnLate = (output, repeat) => {
++  const isLate = (element) => element.type === 'button' && element.props.children === 'Late';
++  const button = every(output, isLate)[0];
++  let prevented = false;
++  every(output, (element) => element.props.onKeyDown && every(element.props.children, isLate)[0] === button)
++    .forEach((element) => element.props.onKeyDown({ key: 'Enter', repeat, preventDefault: () => { prevented = true; } }));
++  if (!prevented && !button.props.disabled) button.props.onClick();
++};
++const settle = () => new Promise((resolve) => { setTimeout(resolve, 5); });
++const open = () => {
++  const marks = [];
++  const answers = [];
++  const view = mount(Panel, {
++    classes: [{ classId: 'c1', name: 'Algebra I', period: 'Period 1' }], initialClassId: 'c1',
++    allStudents: [{ id: 'u-ada', classId: 'c1', firstName: 'Ada', lastName: 'Rivera' }, { id: 'u-ben', classId: 'c1', firstName: 'Ben', lastName: 'Sato' }],
++    nowValue: Date.parse('2026-11-30T17:00:00Z'), classSchedule: { modifiedSchedules: { '2026-11-30': { periods: { 'Period 1': { enabled: true, start: '08:00', end: '09:00' } } } } }, teacherEmail: 'pat@school.example',
++    onRecordCorrection: (event) => { marks.push([event.studentId, event.evidence.mark]); return new Promise((resolve) => { answers.push(resolve); }); },
++  });
++  const buttons = () => every(view.output, (element) => element.type === 'button' && element.props['aria-pressed'] !== undefined).map((element) => element.props);
++  return { marks, view, buttons, answer: async () => { answers.splice(0).forEach((resolve) => resolve()); await settle(); } };
++};
++
++test('while a mark saves, that student\'s buttons keep the keyboard, say they are busy and take no press', async () => {
++  const page = open();
++  const each = page.buttons().length / 2;
++  assert.ok(each >= 4, 'two students, each with a button for every mark');
++  page.buttons()[0].onClick();
++  assert.ok(page.buttons().every((button) => !button.disabled), 'none is switched off: that drops the keyboard');
++  assert.deepEqual(page.buttons().map((button) => button['aria-disabled'] === true), Array.from({ length: each * 2 }, (_, at) => at < each));
++  page.buttons()[1].onClick();
++  assert.equal(page.marks.length, 1);
++  await page.answer();
++  assert.ok(page.buttons().every((button) => button['aria-disabled'] === undefined));
++  page.buttons()[1].onClick();
++  assert.equal(page.marks.length, 2);
++  await page.answer();
++});
++
++test('a key held down marks once, even after the mark is saved; pressed again, it marks again', async () => {
++  const page = open();
++  enterOnLate(page.view.output, false);
++  await page.answer();
++  enterOnLate(page.view.output, true);
++  enterOnLate(page.view.output, true);
++  assert.deepEqual(page.marks, [['u-ada', 'late']]);
++  enterOnLate(page.view.output, false);
++  assert.equal(page.marks.length, 2);
++  await page.answer();
++});

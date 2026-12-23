@@ -1,0 +1,174 @@
+diff --git a/docs/plans/switch-ledger/notes/live-attendance-keeps-place.md b/docs/plans/switch-ledger/notes/live-attendance-keeps-place.md
+new file mode 100644
+index 000000000..31f395be8
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/live-attendance-keeps-place.md
+@@ -0,0 +1,9 @@
++# Live Classroom's attendance keeps the keyboard's place (lane: accessibility review, F60)
++
++Box **d (a fix)**. No new words. Nothing recorded changes.
++
++**What was wrong:** a student's Present, Late and Absent buttons in Live Classroom were switched off while the mark saved, so the one just pressed lost the keyboard and focus fell to the top of the page, after every student.
++
++**What changes:** the student's buttons still take no second press while a mark saves, but they say so (`aria-disabled`) in place of being switched off, so the keyboard stays where it was. A key held down still records one mark, and with the mouse the page does not move.
++
++Held by `tests/platform/liveAttendanceKeepsPlace.test.mjs` and the scene `live-class/attendance` of `tests/browser/teacherScreensA11ySweep.mjs`, which CI runs (both red without the change).
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json
+new file mode 100644
+index 000000000..89c534657
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"39935b29249f6c28","at":"+51","box":"d","what":"Live Classroom's attendance keeps the keyboard's place after a mark (accessibility review, F60); notes/live-attendance-keeps-place.md"},
++{"key":"c5faa3d58e7e1ca8","at":"+19,4","box":"d","what":"Live Classroom's attendance keeps the keyboard's place after a mark (accessibility review, F60); notes/live-attendance-keeps-place.md"},
++{"key":"c77335d58cabb5af","at":"+60,2","box":"d","what":"Live Classroom's attendance keeps the keyboard's place after a mark (accessibility review, F60); notes/live-attendance-keeps-place.md"}
++]
+diff --git a/src/components/teacher/LiveAttendancePanel.jsx b/src/components/teacher/LiveAttendancePanel.jsx
+index 63db22af7..f58020859 100644
+--- a/src/components/teacher/LiveAttendancePanel.jsx
++++ b/src/components/teacher/LiveAttendancePanel.jsx
+@@ -16,6 +16,10 @@ const ATTENDANCE_LABEL = {
+   unexcused: 'Absent',
+ };
+ 
++// The mark buttons keep the keyboard while a mark saves, so Enter held down would mark again once it had: only its first
++// press counts.
++const pressHeldKeyOnce = (event) => { if (event.repeat && event.key === 'Enter') event.preventDefault(); };
++
+ export default function AttendancePanel({ roster, attendanceByStudentId, onMark, busyStudentId = null }) {
+   // Named students by name, then any with no name on file (by id). The id is
+   // always the secondary line here, never the name.
+@@ -44,7 +48,7 @@ export default function AttendancePanel({ roster, attendanceByStudentId, onMark,
+                 {id && <div style={{ marginTop: 1, fontSize: 'calc(10 * var(--mm-px))', color: 'var(--mm-text-subtle)' }}>ID {id}</div>}
+                 <div style={{ fontSize: 'calc(10.5 * var(--mm-px))', color: attendanceIsAbsent(mark) ? 'var(--mm-error-text)' : mark === LIVE_ATTENDANCE_MARK.LATE ? 'var(--mm-warning-text)' : 'var(--mm-success-text)', fontWeight: 900 }}>{ATTENDANCE_LABEL[mark] || 'Present'}</div>
+               </div>
+-              <div style={{ display: 'flex', gap: 4 }}>
++              <div style={{ display: 'flex', gap: 4 }} onKeyDown={pressHeldKeyOnce}>
+                 {[
+                   [LIVE_ATTENDANCE_MARK.PRESENT, 'Present'],
+                   [LIVE_ATTENDANCE_MARK.LATE, 'Late'],
+@@ -53,8 +57,8 @@ export default function AttendancePanel({ roster, attendanceByStudentId, onMark,
+                   <button
+                     key={value}
+                     type="button"
+-                    disabled={busy}
+-                    onClick={() => onMark(student, value)}
++                    aria-disabled={busy || undefined}
++                    onClick={() => { if (!busy) onMark(student, value); }}
+                     aria-pressed={mark === value || (value === LIVE_ATTENDANCE_MARK.ABSENT && attendanceIsAbsent(mark))}
+                     style={{ ...smallButtonStyle, padding: '4px 6px', background: mark === value || (value === LIVE_ATTENDANCE_MARK.ABSENT && attendanceIsAbsent(mark)) ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', borderColor: mark === value || (value === LIVE_ATTENDANCE_MARK.ABSENT && attendanceIsAbsent(mark)) ? '#1a73e8' : 'var(--mm-border)', opacity: busy ? 0.55 : 1 }}
+                   >
+diff --git a/tests/browser/teacherScreensA11ySweep.mjs b/tests/browser/teacherScreensA11ySweep.mjs
+index f5deddb6b..c14220e89 100644
+--- a/tests/browser/teacherScreensA11ySweep.mjs
++++ b/tests/browser/teacherScreensA11ySweep.mjs
+@@ -139,6 +139,36 @@ const caseTab = (key) => async (page) => {
+   await page.waitForTimeout(700);
+ };
+ 
++const openLiveAttendance = async (page) => {
++  await goTo(page, 'Home');
++  const toggle = main(page).getByRole('button', { name: 'Attendance', exact: true }).first();
++  if (!(await page.getByText("Today's Live Attendance").count())) await click(toggle);
++  await page.getByText("Today's Live Attendance").waitFor({ timeout: 30_000 });
++};
++// Live Classroom attendance: a mark keeps the keyboard's place while it saves, a held key marks once, and the mouse does not move the page.
++const liveAttendanceKeepsPlace = async (page, record) => {
++  const marks = () => page.evaluate(() => window.__mmHarnessStore.paths('studentSupportEvents/').length);
++  const last = main(page).getByRole('button', { name: 'Late', exact: true }).last();
++  await last.focus();
++  await page.keyboard.press('Enter');
++  await page.waitForTimeout(900);
++  record('keys', 'focus-kept', 'Live Classroom attendance', await last.evaluate((element) => element === document.activeElement), 'the keyboard\'s place is lost once the mark is saved');
++  let before = await marks();
++  await last.focus();
++  for (let at = 0; at < 6; at += 1) { await page.keyboard.down('Enter'); await page.waitForTimeout(at ? 60 : 500); }
++  await page.keyboard.up('Enter');
++  await page.waitForTimeout(900);
++  record('keys', 'held-key-once', 'Live Classroom attendance', (await marks()) === before + 1, 'one press of Enter, held down, did not record one mark');
++  before = await marks();
++  const box = await last.boundingBox();
++  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
++  await page.waitForTimeout(900);
++  const now = await last.boundingBox();
++  record('keys', 'mouse-press', 'Live Classroom attendance', (await marks()) === before + 1 && Math.abs(now.y - box.y) < 2, 'a mouse press did not record one mark, or it moved the page');
++  // Each mark's message goes by itself; the checks that follow are of the screen, not of the message over it.
++  await page.waitForFunction(() => !document.querySelector('.mm-toast'), null, { timeout: 20_000 });
++};
++
+ // GRADE EXPORT'S TEAMS SYNC: the disclosure opened, and its classes' state read.
+ const openTeamsSync = async (page) => {
+   const review = page.locator('[aria-labelledby="grade-export-review-title"]');
+@@ -235,6 +265,7 @@ export const SWEEP_SCREENS = [
+   { id: 'live-class', scenes: [
+     { id: 'room', run: (page) => goTo(page, 'Home') },
+     ...reused('teacher-live-class', ['walkthrough', 'attention']),
++    { id: 'attendance', run: openLiveAttendance, assert: liveAttendanceKeepsPlace },
+   ] },
+   { id: 'results', query: '&inspector=1', scenes: [
+     { id: 'student-signals-worked-examples', run: openStudentResults },
+diff --git a/tests/platform/liveAttendanceKeepsPlace.test.mjs b/tests/platform/liveAttendanceKeepsPlace.test.mjs
+new file mode 100644
+index 000000000..85d99a822
+--- /dev/null
++++ b/tests/platform/liveAttendanceKeepsPlace.test.mjs
+@@ -0,0 +1,58 @@
++// LIVE CLASSROOM'S ATTENDANCE KEEPS THE KEYBOARD'S PLACE (accessibility review, F60; WCAG 2.4.3).
++//
++// The buttons were switched off while a mark saved, so the one just pressed lost the keyboard after every student.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let Panel;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  Panel = (await loader.ssrLoadModule('/src/components/teacher/LiveAttendancePanel.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++const every = (node, match, out = []) => {
++  if (Array.isArray(node)) node.forEach((child) => every(child, match, out));
++  else if (node && typeof node === 'object') { if (match(node)) out.push(node); every(node.props?.children, match, out); }
++  return out;
++};
++/** A keydown on the first student's Late button, as a browser gives it: Enter presses it unless the page prevents it. */
++const enterOnLate = (output, repeat) => {
++  const isLate = (element) => element.type === 'button' && element.props.children === 'Late';
++  const button = every(output, isLate)[0];
++  let prevented = false;
++  every(output, (element) => element.props.onKeyDown && every(element.props.children, isLate)[0] === button)
++    .forEach((element) => element.props.onKeyDown({ key: 'Enter', repeat, preventDefault: () => { prevented = true; } }));
++  if (!prevented && !button.props.disabled) button.props.onClick();
++};
++const open = (busyStudentId = null) => {
++  const marks = [];
++  const view = mount(Panel, {
++    roster: [{ id: 'u-ada', firstName: 'Ada', lastName: 'Rivera' }, { id: 'u-ben', firstName: 'Ben', lastName: 'Sato' }],
++    attendanceByStudentId: {}, busyStudentId, onMark: (student, mark) => marks.push([student.id, mark]),
++  });
++  return { marks, view, buttons: () => every(view.output, (element) => element.type === 'button').map((element) => element.props) };
++};
++
++test('while a mark saves, that student\'s buttons keep the keyboard, say they are busy and take no press', () => {
++  const page = open('u-ada');
++  assert.equal(page.buttons().length, 6);
++  assert.ok(page.buttons().every((button) => !button.disabled), 'none is switched off: that drops the keyboard');
++  assert.deepEqual(page.buttons().map((button) => button['aria-disabled']), [true, true, true, undefined, undefined, undefined]);
++  page.buttons().forEach((button) => button.onClick());
++  assert.deepEqual(page.marks, [['u-ben', 'present'], ['u-ben', 'late'], ['u-ben', 'absent']]);
++});
++
++test('a key held down marks once; pressed again, it marks again', () => {
++  const page = open();
++  enterOnLate(page.view.output, false);
++  enterOnLate(page.view.output, true);
++  enterOnLate(page.view.output, true);
++  assert.deepEqual(page.marks, [['u-ada', 'late']]);
++  enterOnLate(page.view.output, false);
++  assert.equal(page.marks.length, 2);
++});

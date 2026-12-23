@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/discipline-undo-keeps-place.md b/docs/plans/switch-ledger/notes/discipline-undo-keeps-place.md
 new file mode 100644
-index 000000000..f8a0861c6
+index 000000000..b7fc38080
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/discipline-undo-keeps-place.md
 @@ -0,0 +1,9 @@
@@ -10,63 +10,62 @@ index 000000000..f8a0861c6
 +
 +**What was wrong:** pressing "Undo" in the list under a student's buttons removes that line, and the button with it. Focus fell to the top of the page, so the next Tab started again from the menu.
 +
-+**What changes:** focus goes to that student's group of violation buttons ("Record a violation for ..."), as the Undo beside the button already does; on an earlier day, which has no buttons, to the student's row. Never to a violation button, so a key still held down records nothing.
++**What changes:** focus goes to that student's group of violation buttons ("Record a violation for ..."), as the Undo beside the button already does; on an earlier day, which has no buttons, to the student's row. Never to a violation button, so a key still held down records nothing. With the mouse the page does not move.
 +
 +Held by `tests/platform/disciplineUndoKeepsPlace.test.mjs` (red without the change).
 diff --git a/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json b/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json
-index 274044093..9845b7c83 100644
+index 274044093..f46b7028c 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json
-@@ -2,11 +2,13 @@
- {"key":"02eca79653558616","at":"+478,3","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
+@@ -3,9 +3,11 @@
  {"key":"0d673c9453630674","at":"+126,4","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
  {"key":"28cd38fb90d21ff3","at":"+217","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
-+{"key":"42590156c5684504","at":"+525","box":"d","what":"Undo in the list of violations keeps the keyboard's place (accessibility review, F59); notes/discipline-undo-keeps-place.md"},
  {"key":"556ac267fce7dfe8","at":"+212,4","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
++{"key":"6cee5321d7547299","at":"+93,11","box":"d","what":"Undo in the list of violations keeps the keyboard's place (accessibility review, F59); notes/discipline-undo-keeps-place.md"},
  {"key":"712d3d79454740df","at":"+482,9","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
  {"key":"74f6007a5027f4c7","at":"+456,2","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
  {"key":"79b69b1fd125c1d3","at":"+225","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
++{"key":"8702f661e7996418","at":"+526","box":"d","what":"Undo in the list of violations keeps the keyboard's place (accessibility review, F59); notes/discipline-undo-keeps-place.md"},
  {"key":"9e250b2b9ffddc72","at":"+515","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
  {"key":"ba28d2b31db6da62","at":"+91,2","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
-+{"key":"dada8e6a9311e275","at":"+93,10","box":"d","what":"Undo in the list of violations keeps the keyboard's place (accessibility review, F59); notes/discipline-undo-keeps-place.md"},
  {"key":"e5a2de8ab20c79b8","at":"+475","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"}
- ]
 diff --git a/src/components/teacher/DisciplineTracker.jsx b/src/components/teacher/DisciplineTracker.jsx
-index feaa38a17..ca8dfd9da 100644
+index feaa38a17..c9076384e 100644
 --- a/src/components/teacher/DisciplineTracker.jsx
 +++ b/src/components/teacher/DisciplineTracker.jsx
-@@ -90,6 +90,16 @@ const QUEUE_WORDS = {
+@@ -90,6 +90,17 @@ const QUEUE_WORDS = {
  
  const undoName = (incident, name) => `Undo ${violationLabel(incident)} for ${name} at ${disciplineTime(incident.occurredAtMs)}`;
  
 +// An Undo in the list goes with its violation, and the keyboard's place with it. It goes to that student's group of
 +// buttons (the row itself on an earlier day, which has none).
-+const keepPlaceInRow = (button) => {
++// A mouse press leaves the page where it is.
++const keepPlaceInRow = (button, byMouse) => {
 +  const row = button.closest('[data-discipline-student]');
 +  const place = row?.querySelector('[role="group"]') || row;
 +  if (!place) return;
 +  place.tabIndex = -1;
-+  place.focus();
++  place.focus({ preventScroll: byMouse });
 +};
 +
  const copyText = async (value) => {
    try {
      await navigator.clipboard.writeText(value);
-@@ -512,7 +522,7 @@ export default function DisciplineTracker({
+@@ -512,7 +523,7 @@ export default function DisciplineTracker({
                          <button type="button" className="tw-link" onClick={() => resolve(incident, 'resubmit')}>Send again</button>
                          <button type="button" className="tw-link" onClick={() => resolve(incident, 'markSubmitted')}>It was recorded</button>
                        </>}
 -                      {!incident.saving && <button type="button" className="tw-link" aria-label={undoName(incident, name)} onClick={() => undo(incident)}>Undo</button>}
-+                      {!incident.saving && <button type="button" className="tw-link" aria-label={undoName(incident, name)} onClick={(event) => { keepPlaceInRow(event.currentTarget); undo(incident); }}>Undo</button>}
++                      {!incident.saving && <button type="button" className="tw-link" aria-label={undoName(incident, name)} onClick={(event) => { keepPlaceInRow(event.currentTarget, event.detail > 0); undo(incident); }}>Undo</button>}
                      </li>
                    );
                  })}
 diff --git a/tests/platform/disciplineUndoKeepsPlace.test.mjs b/tests/platform/disciplineUndoKeepsPlace.test.mjs
 new file mode 100644
-index 000000000..d9d3cad46
+index 000000000..bf0575d57
 --- /dev/null
 +++ b/tests/platform/disciplineUndoKeepsPlace.test.mjs
-@@ -0,0 +1,103 @@
+@@ -0,0 +1,109 @@
 +// UNDO IN THE LIST OF VIOLATIONS KEEPS THE KEYBOARD'S PLACE (accessibility review; WCAG 2.4.3).
 +//
 +// The line that is undone goes, and its button with it, so focus fell to the top of the page. It goes to that student's
@@ -146,12 +145,12 @@ index 000000000..d9d3cad46
 +};
 +
 +/** The Undo in the list, pressed in a row that is stood in for: `today` has the group of buttons. */
-+const undoInRow = async (page, { today }) => {
++const undoInRow = async (page, { today, detail = 0 }) => {
 +  const focused = [];
-+  const place = (name) => ({ name, focus() { focused.push([this.name, this.tabIndex]); } });
++  const place = (name) => ({ name, focus(how) { focused.push([this.name, this.tabIndex, how?.preventScroll ? 'page still' : 'into view']); } });
 +  const group = place('group');
 +  const row = { ...place('row'), querySelector: (what) => (today && what === '[role="group"]' ? group : null) };
-+  page.undo().props.onClick({ currentTarget: { closest: (what) => (what === '[data-discipline-student]' ? row : null) } });
++  page.undo().props.onClick({ detail, currentTarget: { closest: (what) => (what === '[data-discipline-student]' ? row : null) } });
 +  await settle();
 +  return focused;
 +};
@@ -159,14 +158,20 @@ index 000000000..d9d3cad46
 +test('focus goes to the student\'s group of buttons, and that violation is undone', async () => {
 +  const page = await open();
 +  await page.press();
-+  assert.deepEqual(await undoInRow(page, { today: true }), [['group', -1]]);
++  assert.deepEqual(await undoInRow(page, { today: true }), [['group', -1, 'into view']]);
 +  assert.deepEqual(calls.at(-1), ['void', { incidentId: `c1_${calls[0][1].tapId}` }]);
 +  assert.equal(page.shown(), 0);
++});
++
++test('pressed with the mouse, the page does not move', async () => {
++  const page = await open();
++  await page.press();
++  assert.deepEqual(await undoInRow(page, { today: true, detail: 1 }), [['group', -1, 'page still']]);
 +});
 +
 +test('on an earlier day, which has no buttons, it goes to the row', async () => {
 +  const page = await open();
 +  await page.press();
-+  assert.deepEqual(await undoInRow(page, { today: false }), [['row', -1]]);
++  assert.deepEqual(await undoInRow(page, { today: false }), [['row', -1, 'into view']]);
 +  assert.equal(page.shown(), 0);
 +});
