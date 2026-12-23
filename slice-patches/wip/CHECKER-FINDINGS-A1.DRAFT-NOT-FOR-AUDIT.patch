@@ -1,44 +1,28 @@
-From 469db9eab69ef3fe140bdc0463895eebbeba6cf1 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 21:46:05 +0000
-Subject: [PATCH] Take a common factor over a denominator, read a fraction in
- brackets, and hold a point in a number box
-
-Claude-Session: https://claude.ai/code/session_01L3q7PRVFmhhBtFvnZG3dra
----
- .../simplestRadicalFormEquivalence.mjs.json   |  14 ++
- .../notes/checker-findings-a1.md              |  20 +++
- .../interaction/answerShapeGuard.js.json      |   3 +
- .../shared/simplestRadicalFormEquivalence.mjs |  63 ++++++--
- src/platform/interaction/answerShapeGuard.js  |   9 ++
- ...factorOverDenominatorAndPointHold.test.mjs | 142 ++++++++++++++++++
- .../simplestRadicalFormEquivalence.test.mjs   |  10 +-
- 7 files changed, 247 insertions(+), 14 deletions(-)
- create mode 100644 docs/plans/switch-ledger/functions/shared/simplestRadicalFormEquivalence.mjs.json
- create mode 100644 docs/plans/switch-ledger/notes/checker-findings-a1.md
- create mode 100644 docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
- create mode 100644 tests/platform/factorOverDenominatorAndPointHold.test.mjs
-
 diff --git a/docs/plans/switch-ledger/functions/shared/simplestRadicalFormEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/simplestRadicalFormEquivalence.mjs.json
-new file mode 100644
-index 000000000..a3e66c972
---- /dev/null
+index 6f3361358..b517311c9 100644
+--- a/docs/plans/switch-ledger/functions/shared/simplestRadicalFormEquivalence.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/simplestRadicalFormEquivalence.mjs.json
-@@ -0,0 +1,14 @@
-+[
+@@ -1,7 +1,19 @@
+ [
 +{"key":"02cc72653f5bd8ad","at":"+671,2","box":"c","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): a comment: rows 9 and 33: a whole common factor taken out over a denominator that is not 1, and a fraction in brackets in front of a root, are read as the simplified answers they are, only after the reading as before has refused them."},
 +{"key":"18119bc76959c8c5","at":"+686,8","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): rows 9 and 33: a whole common factor taken out over a denominator that is not 1, and a fraction in brackets in front of a root, are read as the simplified answers they are, only after the reading as before has refused them. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."},
+ {"key":"2524af0a44b662c0","at":"+825","box":"d","what":"a function's value is not the letter times the bracket"},
 +{"key":"4a6d0329896e098e","at":"+715,3","box":"c","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): a comment: rows 9 and 33: a whole common factor taken out over a denominator that is not 1, and a fraction in brackets in front of a root, are read as the simplified answers they are, only after the reading as before has refused them."},
 +{"key":"5cf988858fec05bb","at":"+674","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): rows 9 and 33: a whole common factor taken out over a denominator that is not 1, and a fraction in brackets in front of a root, are read as the simplified answers they are, only after the reading as before has refused them. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."},
 +{"key":"5efd17bf420e75c6","at":"+746","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): rows 9 and 33: a whole common factor taken out over a denominator that is not 1, and a fraction in brackets in front of a root, are read as the simplified answers they are, only after the reading as before has refused them. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."},
 +{"key":"67e545eb1b80a1eb","at":"+763,8","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): rows 9 and 33: a whole common factor taken out over a denominator that is not 1, and a fraction in brackets in front of a root, are read as the simplified answers they are, only after the reading as before has refused them. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."},
 +{"key":"6c443bfa139c08f6","at":"+733,2","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): rows 9 and 33: a whole common factor taken out over a denominator that is not 1, and a fraction in brackets in front of a root, are read as the simplified answers they are, only after the reading as before has refused them. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."},
+ {"key":"76b46e8eb7f83a0b","at":"+59","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"7a74441673106f5c","at":"+774,11","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
 +{"key":"7e3df2b4de2cf0ee","at":"+746,3","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): rows 9 and 33: a whole common factor taken out over a denominator, and a fraction in brackets in front of a root, are read as the simplified answers they are; every other verdict is as before. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."},
 +{"key":"c1077ba3f5c9c389","at":"+737,5","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): rows 9 and 33: a whole common factor taken out over a denominator that is not 1, and a fraction in brackets in front of a root, are read as the simplified answers they are, only after the reading as before has refused them. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."},
 +{"key":"c76899cf2193a242","at":"+53,7","box":"c","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): a comment: rows 9 and 33: a whole common factor taken out over a denominator that is not 1, and a fraction in brackets in front of a root, are read as the simplified answers they are, only after the reading as before has refused them."},
 +{"key":"d3cdb592a678aaf7","at":"+719","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): rows 9 and 33: a whole common factor taken out over a denominator that is not 1, and a fraction in brackets in front of a root, are read as the simplified answers they are, only after the reading as before has refused them. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."},
+ {"key":"dc05d4321e40dc58","at":"+57","box":"d","what":"a function's value is not the letter times the bracket"},
+-{"key":"e9e9638a75d325eb","at":"+762","box":"d","what":"a function's value is not the letter times the bracket"}
++{"key":"e9e9638a75d325eb","at":"+762","box":"d","what":"a function's value is not the letter times the bracket"},
 +{"key":"f5044eccb0cef9a3","at":"+782,11","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): rows 9 and 33: a whole common factor taken out over a denominator that is not 1, and a fraction in brackets in front of a root, are read as the simplified answers they are, only after the reading as before has refused them. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."}
-+]
+ ]
 diff --git a/docs/plans/switch-ledger/notes/checker-findings-a1.md b/docs/plans/switch-ledger/notes/checker-findings-a1.md
 new file mode 100644
 index 000000000..03e5f17d4
@@ -75,7 +59,7 @@ index 000000000..e33e2e709
 +{"key":"eb0dc2be05aaad1d","at":"+62,9","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): row 13: a point typed in a number box is held with a sentence and no try is spent; it was sent and marked wrong before. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."}
 +]
 diff --git a/functions/shared/simplestRadicalFormEquivalence.mjs b/functions/shared/simplestRadicalFormEquivalence.mjs
-index c9bf24f5c..39527a8da 100644
+index 72f9424b1..4bc3d7cf1 100644
 --- a/functions/shared/simplestRadicalFormEquivalence.mjs
 +++ b/functions/shared/simplestRadicalFormEquivalence.mjs
 @@ -50,6 +50,13 @@
@@ -92,7 +76,7 @@ index c9bf24f5c..39527a8da 100644
  //   - brackets that change nothing, ∛((V)²), are not there.
  // A decimal stays refused wherever it is (w^0.5 for w^(1/2)): a box that
  // compares form takes the exact notation.
-@@ -661,9 +668,10 @@ const product = (factors) => (factors.length === 1 ? factors[0] : { t: 'prod', n
+@@ -663,9 +670,10 @@ const product = (factors) => (factors.length === 1 ? factors[0] : { t: 'prod', n
  /**
   * The whole expression as numerator over denominator: (√3 − 1)/2,
   * y⁴√x/x⁴, (y⁴/x⁴)·√x and 9a⁶/b⁸ all have one. A fraction standing as a
@@ -105,7 +89,7 @@ index c9bf24f5c..39527a8da 100644
    let sign = 1;
    let node = tree;
    for (;;) {
-@@ -675,7 +683,14 @@ const quotientOf = (tree) => {
+@@ -677,7 +685,14 @@ const quotientOf = (tree) => {
    const top = [];
    const bottom = [...node.den];
    node.num.forEach((factor) => {
@@ -121,7 +105,7 @@ index c9bf24f5c..39527a8da 100644
    });
    if (!bottom.length) return { numerator: tree, denominator: null };
    return { numerator: signed(product(top)), denominator: product(bottom) };
-@@ -697,9 +712,11 @@ const signedSum = (node) => {
+@@ -699,9 +714,11 @@ const signedSum = (node) => {
   * ½(√3 − 1) is (√3 − 1)/2 (Radicals L2 CW 11), and so are −½(1 − √3),
   * (√3 − 1)·½ and −(1 − √3)/2. The numerator as { sign, sum, over }, the sum
   * taken over `over` (1 when the fraction bar is the bracket's own), or null.
@@ -135,7 +119,7 @@ index c9bf24f5c..39527a8da 100644
    const whole = signedSum(numerator);
    if (whole) return { ...whole, over: 1 };
    let sign = 1;
-@@ -713,20 +730,25 @@ const bracketOverNumber = (numerator) => {
+@@ -715,20 +732,25 @@ const bracketOverNumber = (numerator) => {
    if (bracketAt < 0) return null;
    const bracket = signedSum(node.num[bracketAt]);
    const coefficient = exponentFraction(node.num[1 - bracketAt]);
@@ -167,7 +151,7 @@ index c9bf24f5c..39527a8da 100644
    const aboveNodes = bracket && (overNumber || denominator)
      ? termsOf(bracket.sum).map((term) => (bracket.sign < 0 ? { t: 'neg', arg: term } : term))
      : termsOf(numerator);
-@@ -738,6 +760,14 @@ const simplestFormProblem = (tree) => {
+@@ -740,6 +762,14 @@ const simplestFormProblem = (tree) => {
    // Like terms combined.
    if (new Set(terms.map((term) => term.signature)).size !== terms.length) return LEFT;
    if (!below) return null;
@@ -182,7 +166,7 @@ index c9bf24f5c..39527a8da 100644
    // Not a complex fraction: nothing above or below has a fraction of its own.
    const denominatorTerms = below.map((term) => term.info);
    if ([...terms, ...denominatorTerms].some((term) => term.denominator !== 1)) return LEFT;
-@@ -749,6 +779,17 @@ const simplestFormProblem = (tree) => {
+@@ -751,6 +781,17 @@ const simplestFormProblem = (tree) => {
      [...terms, ...denominatorTerms].every((term) => term.powers.has(name)))) ? LEFT : null;
  };
  
@@ -391,8 +375,3 @@ index d8bb8290c..b750c666b 100644
    assert.equal(same('-(1-\\sqrt{3})', '\\sqrt{3}-1'), false, 'a bracket with no fraction to stand for');
    assert.equal(same('\\frac{1}{2}(2\\sqrt{3}-2)', '\\sqrt{3}-1'), false, 'not in lowest terms');
    assert.equal(same('\\frac{1}{4}(2\\sqrt{3}-2)', '(√3-1)/2'), false, 'not in lowest terms');
-
-base-commit: 06dfdc16382ae98600e629f895a98d22be0fb378
--- 
-2.43.0
-

@@ -74,6 +74,8 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 - **2026-12-23, 14:58 UTC, the lanes lead, to every lane and audit.** A second font fault: where a tree gets `node_modules` through a symlink, the teacher harness's dev server refuses the math fonts (403) and every formula is drawn in a stand-in. A layout result that depends on a formula's size, made that way, is not counted. The cure is a real copy.
   - **For this lane: no result waits.** My checkouts do use a symlink, but the rig binds the packages into each job, so the dev server sees a real folder. Checked inside the two jobs running at 15:00 UTC: both dev servers (5188 and 5199) give `KaTeX_Main-Regular.woff2` as a font, 26,272 bytes. B2's hold sentence was looked at on built pages that hold the font files, and its phone picture shows the formula in the math font.
 
+- **2026-12-23, 15:20 UTC, the lanes lead, to every lane and audit.** Main moved to `dc8f618d28a3` (#936 Live Challenge on a shared device, #946 function notation, literal formulas and capital letters in answers). Say whether each patch still applies, with its tree and the ledger. A browser list under a quarter done moves to the new main. Say at once if a patch clashes; do not hand-resolve by taking a whole file. The rig at `0464cf0ad` refuses to run without the math font. Two jobs at most and one rig at a time on a machine. A first-page timeout under load is not a verdict; one alone after a "[rig] warmed" line is a real red.
+
 ## Audit verdicts
 
 - **2026-12-23, 08:46 UTC, audit one on the last recut (`3ff4ee430`).** DIFFERENCE CONFIRMED for B2 `6019d02b`, B3 `2e224146`, B4 `d4268e25`, B5 `41827351` and B6 `ae999711`; B1 unchanged. All six trees match and the ledger exits 0. The 931,993 graded answers and 1,400,000 random inequality comparisons are the same as on the cut before. 1,120 tests pass. First load against group A: -24, -50, -62, -64, -67, -67. "Nothing to change." The TAKE waits only for the browser list and the owner's yes.
@@ -98,6 +100,25 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
   - I had only the lead's summary: the branch it named for the full text, `claude/lane-audit-one`, is not on GitHub.
 
 ## Latest, newest first
+
+### 23 December, 15:45 UTC: re-cut on `dc8f618d28a3`
+
+**Seven patches clashed with #946 and are cut again: A1, A2, A4 and B2 to B5.** A3, B1 and B6 are the same files. Both ledger joins are made again. sha256 and trees: `slice-patches/wip/README.md`. **Every earlier verdict and result on the seven is for the older mains.**
+
+- **How:** a three-way merge, patch by patch. A1 and A4 clashed only in a ledger record. One line of code clashed: main renamed the function whose arguments B3 changes. Main's name and B3's argument are both kept. No whole file was taken.
+- **The same change as before:** the changed code lines of all ten together are identical to the old ones but for that name.
+
+| What ran on `dc8f618d28a3` | Result |
+|---|---|
+| The sweep, 214,631 answers, main against all ten | the same verdicts as on the old main, every one; 436 different answers stop being right, exactly the listed ones; no key refused |
+| Answers of the kind #946 judges, 3,110 for 267 keys: capitals swapped, a function's value read as a product, sides swapped (`meet.mjs`) | 9 more right (A2's thousands comma), 4 no longer right (B2's unsolved inequalities), nothing else; nothing #946 refuses is let back in; no key refused |
+| Screen against server, in both | 0 differ |
+| Mutations of every patch but the joins | all caught: A1 17, A2 17, A3 12, A4 6, B1 6, B2 25, B3 4, B4 6, B5 8, B6 4 |
+| Switch ledger | exit 0 for each patch on the one before; group A as one; all with their join; B1 to B6 with theirs. Without a join, or with the wrong one, exit 1. The same without A4 |
+| Server functions by name | A1 to A3: the same lists as before. A4 is A1's list. B1 to B5: A3's 101. B6: none |
+
+- **Running with all ten and the join:** the full platform suite, `tests/tools`, CI's plain checks; then the rules suite, 12 emulator suites and the first load by content; and all the browser jobs whole, from the start, on the rig at `0464cf0ad`.
+- **The old browser run was stopped** at 8 of 70 passed in CI's fonts, 0 failed, by the 15:20 ruling.
 
 ### 23 December, 14:15 UTC: the browser results so far do not count
 

@@ -1,33 +1,23 @@
-From 9c656cad944ba308ae31a5cd7d51d1fa42ff99d3 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 04:29:17 +0000
-Subject: [PATCH] Keep a solution out of the box that asks for its equation
-
-Claude-Session: https://claude.ai/code/session_01L3q7PRVFmhhBtFvnZG3dra
----
- .../shared/answerEquivalence.mjs.json         |  9 ++++
- .../notes/checker-findings-b3.md              | 11 +++++
- functions/shared/answerEquivalence.mjs        | 42 ++++++----------
- .../platform/equationNotItsSolution.test.mjs  | 49 +++++++++++++++++++
- 4 files changed, 85 insertions(+), 26 deletions(-)
- create mode 100644 docs/plans/switch-ledger/notes/checker-findings-b3.md
- create mode 100644 tests/platform/equationNotItsSolution.test.mjs
-
 diff --git a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
-index ff0369e89..1d251a470 100644
+index f3e3f9fc8..635101e92 100644
 --- a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
-@@ -2,23 +2,32 @@
+@@ -2,21 +2,28 @@
  {"key":"02d0d9882808311b","at":"+213,4","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
  {"key":"04db7c9e3e2b2415","at":"+2078","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
  {"key":"06866e1c4473effb","at":"+2324,13","box":"d","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): row 5: a typed answer to a solved inequality must have its letter alone; and the one-letter inequality reader is written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/solvedInequalityAnswer.test.mjs."},
 +{"key":"080e5fa268c5aff0","at":"+1457,6","box":"d","what":"CHECKER-FINDINGS-B3 (docs/plans/switch-ledger/notes/checker-findings-b3.md): rows 78 and M84: a box that asks for an equation does not take its solution; and four older pieces of this file are written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/equationNotItsSolution.test.mjs."},
++{"key":"096b0ca66f354e00","at":"+2346,2","box":"d","what":"CHECKER-FINDINGS-B3 (docs/plans/switch-ledger/notes/checker-findings-b3.md): rows 78 and M84: a box that asks for an equation does not take its solution; and four older pieces of this file are written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/equationNotItsSolution.test.mjs."},
+ {"key":"0f4dda3597c3dc84","at":"+1693","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
  {"key":"17e77a2432b32231","at":"+811,7","box":"c","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): a comment: row 5: a typed answer to a solved inequality must have its letter alone; and the one-letter inequality reader is written more tightly, with no verdict changed, so nothing is added to the first load."},
+ {"key":"1d8cddca881ab26b","at":"+1455,3","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
 +{"key":"1ee917667605f55b","at":"+2206","box":"d","what":"CHECKER-FINDINGS-B3 (docs/plans/switch-ledger/notes/checker-findings-b3.md): rows 78 and M84: a box that asks for an equation does not take its solution; and four older pieces of this file are written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/equationNotItsSolution.test.mjs."},
+ {"key":"1f5085ad773a5678","at":"+2383","box":"d","what":"a function's value is not the letter times the bracket"},
  {"key":"242e7aed3034ff26","at":"+2441","box":"d","what":"the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"},
-+{"key":"300ec255db3f30e5","at":"+2334,2","box":"d","what":"CHECKER-FINDINGS-B3 (docs/plans/switch-ledger/notes/checker-findings-b3.md): rows 78 and M84: a box that asks for an equation does not take its solution; and four older pieces of this file are written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/equationNotItsSolution.test.mjs."},
+ {"key":"2c423cf526f8330c","at":"+569,2","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
  {"key":"427b97c86d11d8af","at":"+839","box":"d","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): row 5: a typed answer to a solved inequality must have its letter alone; and the one-letter inequality reader is written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/solvedInequalityAnswer.test.mjs."},
 +{"key":"4a19b0537b75b1e7","at":"+1666,0","box":"d","what":"CHECKER-FINDINGS-B3 (docs/plans/switch-ledger/notes/checker-findings-b3.md): rows 78 and M84: a box that asks for an equation does not take its solution; and four older pieces of this file are written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/equationNotItsSolution.test.mjs."},
+ {"key":"4b12e64c8de11f7a","at":"+1639","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
  {"key":"54bfca77cf36c944","at":"+858","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
 +{"key":"574baf005778fcf5","at":"+1527,2","box":"d","what":"CHECKER-FINDINGS-B3 (docs/plans/switch-ledger/notes/checker-findings-b3.md): rows 78 and M84: a box that asks for an equation does not take its solution; and four older pieces of this file are written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/equationNotItsSolution.test.mjs."},
  {"key":"604716622f8786d5","at":"+1463","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
@@ -39,17 +29,22 @@ index ff0369e89..1d251a470 100644
 +{"key":"926871f1885f0766","at":"+2364","box":"d","what":"CHECKER-FINDINGS-B3 (docs/plans/switch-ledger/notes/checker-findings-b3.md): rows 78 and M84: a box that asks for an equation does not take its solution; and four older pieces of this file are written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/equationNotItsSolution.test.mjs."},
 +{"key":"9bb5b3f3eb357105","at":"+2201,2","box":"d","what":"CHECKER-FINDINGS-B3 (docs/plans/switch-ledger/notes/checker-findings-b3.md): rows 78 and M84: a box that asks for an equation does not take its solution; and four older pieces of this file are written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/equationNotItsSolution.test.mjs."},
  {"key":"a086881266fd07a6","at":"+2354,16","box":"d","what":"the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"},
+ {"key":"a08e34a12bf19d66","at":"+1514,6","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
  {"key":"a25481e3b9b7ba43","at":"+430","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
- {"key":"a28815fd9640a3c5","at":"+1107,0","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
+@@ -24,11 +31,13 @@
  {"key":"a34a394d3522c8fb","at":"+820,0","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
  {"key":"abadcbcec6f95cbf","at":"+851","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
+ {"key":"aca0e2892146c466","at":"+9","box":"d","what":"a function's value is not the letter times the bracket"},
 +{"key":"b37c29cbbb1061fa","at":"+1678","box":"d","what":"CHECKER-FINDINGS-B3 (docs/plans/switch-ledger/notes/checker-findings-b3.md): rows 78 and M84: a box that asks for an equation does not take its solution; and four older pieces of this file are written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/equationNotItsSolution.test.mjs."},
  {"key":"bd1bdd18dea24e41","at":"+1432,16","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
+ {"key":"c433aab0a347ab6d","at":"+1459","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"c7f1328e5d2bccb6","at":"+1470","box":"d","what":"a function's value is not the letter times the bracket"},
  {"key":"cc2b2132de156ae1","at":"+2073,0","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
+ {"key":"cff95ebb86afc91e","at":"+19","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
 +{"key":"d04798a1ea1ab224","at":"+2409","box":"d","what":"CHECKER-FINDINGS-B3 (docs/plans/switch-ledger/notes/checker-findings-b3.md): rows 78 and M84: a box that asks for an equation does not take its solution; and four older pieces of this file are written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/equationNotItsSolution.test.mjs."},
  {"key":"e1cf5ff7dcd4f768","at":"+2367","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
  {"key":"e492b3a5046a3951","at":"+826,5","box":"d","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): row 5: a typed answer to a solved inequality must have its letter alone; and the one-letter inequality reader is written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/solvedInequalityAnswer.test.mjs."},
- {"key":"eea96cda96936b9e","at":"+228","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
+ {"key":"e6036330dfda608f","at":"+2475,7","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
 diff --git a/docs/plans/switch-ledger/notes/checker-findings-b3.md b/docs/plans/switch-ledger/notes/checker-findings-b3.md
 new file mode 100644
 index 000000000..317f5fec2
@@ -68,10 +63,10 @@ index 000000000..317f5fec2
 +- **To know:** a teacher's own box with this setting, keyed `y-5=0`, would no longer take `y=5`. No shipped question is keyed so.
 +- **What pays for it.** Four older pieces of the same file are written more tightly, with no verdict changed: the turned signs of set-builder notation come from the table the file already has, the absolute-value equation reader picks its two sides in one line, `sameValue` passes its own options on when it reads an answer again, and the ends of two compound inequalities are compared in one line.
 diff --git a/functions/shared/answerEquivalence.mjs b/functions/shared/answerEquivalence.mjs
-index f5450bf80..9fa5467b8 100644
+index 7a4eeb585..83a1ae3e0 100644
 --- a/functions/shared/answerEquivalence.mjs
 +++ b/functions/shared/answerEquivalence.mjs
-@@ -1454,6 +1454,12 @@ export const samePolynomialEquationRelation = (left, right, tolerance = 1e-6) =>
+@@ -1459,6 +1459,12 @@ const samePolynomialEquationRelationAsProducts = (left, right, tolerance = 1e-6)
      return delta.size ? delta : null;
    };
  
@@ -84,7 +79,7 @@ index f5450bf80..9fa5467b8 100644
    const a = relationPolynomial(student);
    const b = relationPolynomial(right);
    if (!a || !b) return false;
-@@ -1518,18 +1524,8 @@ export const sameAbsoluteValueLinearEquation = (left, right, tolerance = 1e-6) =
+@@ -1529,18 +1535,8 @@ export const sameAbsoluteValueLinearEquation = (left, right, tolerance = 1e-6) =
      const leftConstant = asNumber(sides.left);
      const rightConstant = asNumber(sides.right);
  
@@ -105,7 +100,7 @@ index f5450bf80..9fa5467b8 100644
      if (distanceSide < -tolerance) {
        return { variable: absSide.variable, empty: true };
      }
-@@ -1668,13 +1664,6 @@ const canonicalSetBuilderNotation = (value) => {
+@@ -1680,13 +1676,6 @@ const canonicalSetBuilderNotation = (value) => {
      .replace(/^&|&$/g, '');
    if (!conditionText) return null;
  
@@ -119,7 +114,7 @@ index f5450bf80..9fa5467b8 100644
    const atoms = conditionText.split('&').filter(Boolean).map((condition) => {
      const direct = new RegExp('^' + variable + '(!=|<=|>=|<|>)(-?\\d+(?:\\.\\d+)?)$').exec(condition);
      if (direct) return {
-@@ -1686,7 +1675,7 @@ const canonicalSetBuilderNotation = (value) => {
+@@ -1698,7 +1687,7 @@ const canonicalSetBuilderNotation = (value) => {
      const reversed = new RegExp('^(-?\\d+(?:\\.\\d+)?)(<=|>=|<|>)' + variable + '$').exec(condition);
      if (reversed) return {
        variable,
@@ -128,7 +123,7 @@ index f5450bf80..9fa5467b8 100644
        bound: Number(reversed[1]),
      };
  
-@@ -2209,12 +2198,12 @@ export const sameCompoundInequality = (left, right, tolerance = 1e-6) => {
+@@ -2221,12 +2210,12 @@ export const sameCompoundInequality = (left, right, tolerance = 1e-6) => {
    const a = compoundInequalitySet(left);
    const b = compoundInequalitySet(right);
    if (!a || !b || a.variable !== b.variable || a.pieces.length !== b.pieces.length) return false;
@@ -144,17 +139,17 @@ index f5450bf80..9fa5467b8 100644
    });
  };
  
-@@ -2342,7 +2331,8 @@ export const letterAlone = (value) => {
+@@ -2354,7 +2343,8 @@ export const letterAlone = (value) => {
   * equation, a point-slope answer or standard-form multiple written the other
   * way round, and the any-form reading (GR03) are not taken.
   */
--export const sameValue = (typedValue, right, tolerance = 1e-6, { thousandsSeparators = true, exactNumber = false, arithmetic = true, anyLineForm = false, sidesAsKeyed = false, typed = false, orderedPair = false, swappedAbsoluteInequality = false } = {}) => {
-+export const sameValue = (typedValue, right, tolerance = 1e-6, options = {}) => {
+-const sameValueAsProducts = (typedValue, right, tolerance = 1e-6, { thousandsSeparators = true, exactNumber = false, arithmetic = true, anyLineForm = false, sidesAsKeyed = false, typed = false, orderedPair = false, swappedAbsoluteInequality = false } = {}) => {
++const sameValueAsProducts = (typedValue, right, tolerance = 1e-6, options = {}) => {
 +  const { thousandsSeparators = true, exactNumber = false, arithmetic = true, anyLineForm = false, sidesAsKeyed = false, typed = false, orderedPair = false, swappedAbsoluteInequality = false } = options;
    // One trailing full stop is not part of the answer (Q30a, typedEntryGuard.mjs).
    const studentValue = withoutTrailingFullStop(typedValue, [right]);
    // A typed field's answer, read as the editor writes it (fieldValueOptions
-@@ -2371,7 +2361,7 @@ export const sameValue = (typedValue, right, tolerance = 1e-6, { thousandsSepara
+@@ -2383,7 +2373,7 @@ const sameValueAsProducts = (typedValue, right, tolerance = 1e-6, { thousandsSep
    const leftSides = mixedSidesAsFractions(left);
    const rightSides = mixedSidesAsFractions(right);
    if (leftSides !== String(left ?? '') || rightSides !== String(right ?? '')) {
@@ -163,7 +158,7 @@ index f5450bf80..9fa5467b8 100644
    }
    if (exactNumber && sameExactNumber(left, right, tolerance)) return true;
    if (thousandsSeparators && sameThousandsGroupedNumber(left, right, tolerance)) return true;
-@@ -2416,7 +2406,7 @@ export const sameValue = (typedValue, right, tolerance = 1e-6, { thousandsSepara
+@@ -2428,7 +2418,7 @@ const sameValueAsProducts = (typedValue, right, tolerance = 1e-6, { thousandsSep
    // above, so it is right exactly where the unswapped one is; a wrong
    // direction, or strict for non-strict, stays wrong.
    const turned = !swappedAbsoluteInequality ? turnedAbsoluteValueInequality(left) : null;
@@ -227,8 +222,3 @@ index 000000000..be07ea67c
 +  // A box without the setting is not read this way at all.
 +  assert.equal(await verdict('x=4', 'x+(0)=4'), true);
 +});
-
-base-commit: f49c4fbe3b3d4d2cc6c611b318dda56419fe93af
--- 
-2.43.0
-

@@ -2,6 +2,28 @@
 
 **Nothing may apply these files.** The audit may read them. They are not delivered: the table says what each still waits for.
 
+## The current files: all on main `dc8f618d28a3`, in this order
+
+**This table replaces every tree and sha256 further down for A1 to B6.** Main's #946 changed the same functions, so seven were cut again. The older files are in this branch's history and fit only main `480698680928` to `0d0883f236ff`.
+
+Base tree `b37019eb21590450b7625f5476b7ff85884978aa`. Each patch goes on the one before it.
+
+| Patch | File | Tree it gives | sha256 of the file |
+|---|---|---|---|
+| A1 | re-cut | `a18ac43bfe86d6fff03950cf5427b1c34e5f3945` | `becb531118916fc4e0d1517e1fd63e6e17231c38f3d00880537a725bc4c31942` |
+| A2 | re-cut | `f3b59d88954fb83f132ee762b1552d2cc6c38ec3` | `409d4d21a87bfa27b1655aa3524cd44665fc90dd5354875c3a1f8741ed196f6b` |
+| A3 | the same file | `4dffc201445218769331451c6688cda03d49f672` | `b426ca804dff43840f8123064b445bdd4f7cd7f1fe4b3c29ffc1d5684f26c3d9` |
+| A4 | re-cut | `f8e63697b8c628332adbec1201ed2b9a50632d25` | `13cf942d1fa79bcef186fc9b1ee79a8e89c3a10a9dabad248a7e90ec65c3b26f` |
+| B1 | the same file | `079549322f8ace1899830972ac29db2e8151c64b` | `33e8f1882b43cea49a016c6b20eb0cdb134c3190300fa85860b189cbf4180f5e` |
+| B2 | re-cut | `2f2fced2acd6490b7ef75d905b9f2967380715f7` | `d5fbaa2c2a5a2ef53e6f707e408b5799dc709b84873b43172a1f6d870417a15b` |
+| B3 | re-cut | `203a038aa363152203bdb6a982146b53deebcbaf` | `a0536770217148583a0011a8d7aca564b1d889ccb82c3d19b0684faa455808f1` |
+| B4 | re-cut | `7d5d4f2690a33047f9e06b9916b91616967dff61` | `d814c2b2d5c07c8d8163d0455e463ed7b4944da18007cd0647ae5af881a70a34` |
+| B5 | re-cut | `58a2c7dea708820a9d7b4b81cbd68dec0626b22a` | `4d583cffb72ba8abcdda649d89fcc4e620f37f0346a3ba7e6e94d958988c4b73` |
+| B6 | the same file | `72fdcfcf4d8247437b1dfed25024e089e9f117b8` | `ae99971128522075b81d40d831c26d64d1e3db329880240988241cd708295ec5` |
+
+- **What changed in the code: one name.** The changed lines of all ten together are the same as before, except that B3's new argument goes on `sameValueAsProducts`, main's new name for that function. The rest is where the lines sit, and the ledger records.
+- **A4 also applies on A1 alone.**
+
 | Draft | Product files | Go-ahead by file | The owner's yes |
 |---|---|---|---|
 | **A1:** rows 9, 33, 13 | `simplestRadicalFormEquivalence.mjs`, `answerShapeGuard.js` | **Not named yet**, either one | Asked, no answer yet |
@@ -55,18 +77,18 @@ Six more, on main `e9327740ce0d` with A1, A2 and A3 applied, in this order. **Ea
 
 ## Ledger joins, held: records only, no product code
 
-Made on main `480698680928`. Each goes on last, over B6, in the same pull request. Each is the same file with or without A4.
+Made on main `dc8f618d28a3`. Each goes on last, over B6, in the same pull request. Each is the same file with or without A4.
 
 | Join | For | Changes | sha256 of the file |
 |---|---|---|---|
-| `CHECKER-FINDINGS-LEDGER-JOIN-A1-TO-B6` | A1 to B6 in one pull request | 6 records in, 16 out, in the records of `answerEquivalence.mjs` and `simplifiedPolynomialForm.mjs` | `cbc5ca78dc1d8008ac6bc75a6dfe4fceb38906faad264872d4b9bed8e5887e69` |
-| `CHECKER-FINDINGS-LEDGER-JOIN-B1-TO-B6` | B1 to B6 in one pull request, after group A has landed | 3 records in, 9 out, in the record of `answerEquivalence.mjs` | `6ed823e347970092fef6885e6d0024e45845f937f91e5e0fc527adaba08eb40a` |
+| `CHECKER-FINDINGS-LEDGER-JOIN-A1-TO-B6` | A1 to B6 in one pull request | 6 records in, 16 out, in the records of `answerEquivalence.mjs` and `simplifiedPolynomialForm.mjs` | `132f2c2bd83c07cd0988fa6941dce43e47c29c8f31cb141d049a7efbd09cb041` |
+| `CHECKER-FINDINGS-LEDGER-JOIN-B1-TO-B6` | B1 to B6 in one pull request, after group A has landed | 3 records in, 9 out, in the record of `answerEquivalence.mjs` | `ac6cf3b2b49f1e76d601b70cb7263ef581b9b33541b8f045065f0dc0ce197052` |
 
 | Join | A4 in the stack | Base tree | Tree it gives |
 |---|---|---|---|
-| A1 to B6 | yes | `77f9c2c4036fe59c1da2d90ba0d00e968acca45d` | `bbeb79a94e03594ab847fb4cf5ff314634d48761` |
-| A1 to B6 | no | `dc27bb7c67ae0edbb0b85e69cd3334891631d723` | `0330deadee24436b048da85afb05e59bbb38d53a` |
-| B1 to B6 | yes | `77f9c2c4036fe59c1da2d90ba0d00e968acca45d` | `21a0cce5a9d13ad8395db221441941a1e25b07c5` |
-| B1 to B6 | no | `dc27bb7c67ae0edbb0b85e69cd3334891631d723` | `c6f5ccd94efa18a8312d36f39e114d503199439c` |
+| A1 to B6 | yes | `72fdcfcf4d8247437b1dfed25024e089e9f117b8` | `dba7a203080589a79af8588c6122dd59931bf67a` |
+| A1 to B6 | no | `7339850d93463df7e6fceb14b38a70b603cf44be` | `d3811b83bdd68a2323f7f2188148501105061236` |
+| B1 to B6 | yes | `72fdcfcf4d8247437b1dfed25024e089e9f117b8` | `45b692246de5777ef2f5649eccb24a46dbf988f0` |
+| B1 to B6 | no | `7339850d93463df7e6fceb14b38a70b603cf44be` | `66959f40f9468a3185d3013cf5cbf7ab0829f15c` |
 
 **Neither fits another shape.** If only some of B1 to B6 are taken, or one of these files changes on main first, make the join again: `docs/handoffs/lanes/checker-findings-build/ledger-join.py` shows how these were made.

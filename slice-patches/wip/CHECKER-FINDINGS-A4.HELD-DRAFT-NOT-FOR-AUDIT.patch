@@ -1,12 +1,13 @@
 diff --git a/docs/plans/switch-ledger/functions/shared/simplestRadicalFormEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/simplestRadicalFormEquivalence.mjs.json
-index a3e66c972..dc6646f47 100644
+index b517311c9..6bd76fb88 100644
 --- a/docs/plans/switch-ledger/functions/shared/simplestRadicalFormEquivalence.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/simplestRadicalFormEquivalence.mjs.json
-@@ -10,5 +10,6 @@
- {"key":"c1077ba3f5c9c389","at":"+737,5","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): rows 9 and 33: a whole common factor taken out over a denominator that is not 1, and a fraction in brackets in front of a root, are read as the simplified answers they are, only after the reading as before has refused them. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."},
+@@ -14,6 +14,7 @@
  {"key":"c76899cf2193a242","at":"+53,7","box":"c","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): a comment: rows 9 and 33: a whole common factor taken out over a denominator that is not 1, and a fraction in brackets in front of a root, are read as the simplified answers they are, only after the reading as before has refused them."},
  {"key":"d3cdb592a678aaf7","at":"+719","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): rows 9 and 33: a whole common factor taken out over a denominator that is not 1, and a fraction in brackets in front of a root, are read as the simplified answers they are, only after the reading as before has refused them. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."},
+ {"key":"dc05d4321e40dc58","at":"+57","box":"d","what":"a function's value is not the letter times the bracket"},
 +{"key":"e4c15e8ea9837d46","at":"+77,4","box":"d","what":"CHECKER-FINDINGS-A4 (docs/plans/switch-ledger/notes/checker-findings-a4.md): equivalent radical forms are graded alike: a root takes one bare digit as well as a braced group. Tests: tests/platform/radicalSingleDigitRoot.test.mjs."},
+ {"key":"e9e9638a75d325eb","at":"+762","box":"d","what":"a function's value is not the letter times the bracket"},
  {"key":"f5044eccb0cef9a3","at":"+782,11","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): rows 9 and 33: a whole common factor taken out over a denominator that is not 1, and a fraction in brackets in front of a root, are read as the simplified answers they are, only after the reading as before has refused them. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/notes/checker-findings-a4.md b/docs/plans/switch-ledger/notes/checker-findings-a4.md
@@ -23,10 +24,10 @@ index 000000000..16f63327b
 +- **One digit only.** `\sqrt32` is √3·2. √32 is `\sqrt{32}`.
 +- No switch is possible: the lesson screen, the server, My Math Path and the secure tests share this one function.
 diff --git a/functions/shared/simplestRadicalFormEquivalence.mjs b/functions/shared/simplestRadicalFormEquivalence.mjs
-index 39527a8da..971c3c616 100644
+index 4bc3d7cf1..514c6a457 100644
 --- a/functions/shared/simplestRadicalFormEquivalence.mjs
 +++ b/functions/shared/simplestRadicalFormEquivalence.mjs
-@@ -74,7 +74,10 @@ const prepare = (value) => expandLatexShorthand(value)
+@@ -76,7 +76,10 @@ const prepare = (value) => expandLatexShorthand(value)
    .replace(/\\(?:lvert|rvert|vert|mid)/g, '|')
    .replace(/\\[dt]frac/g, '\\frac')
    .replace(/\\(?:,|;|!|:|quad|qquad| )/g, '')
