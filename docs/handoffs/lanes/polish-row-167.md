@@ -262,7 +262,7 @@ There is no cut of L for after A and B2: it clashes there in that record only, a
 - **Run here first, nearest first, 40 jobs:** the keyboard and names job (it holds `closedVerdictChip.mjs`), the 12 student runtime jobs, submit and finish, question families, the student journeys, the 10 Work View jobs, the student large-text jobs, contrast and target size, and focus not obscured. **None has run yet.**
 - **The other 42, by the lead's ruling:** 28 directly import a changed file, 11 reach one only on demand and 3 not at all (I first told the lead "about 29 and 13"). The 14 are cited from the student screens lane. The 28 were read, below: **11 join the run here, which makes 51; 17 are cited, which makes 31.** Nothing is cited as passed until that lane has sent the result. It is running all 82 again in CI's fonts, so nothing it sent before 14:14 is cited.
 
-**Cited so far, 4 of 31,** passed on the student screens lane's last cut of the 26 alone (tree `a9f7a54f7263` on `dc8f618d28a3`, rig `0464cf0ad`, CI's fonts; its message of 16:37): `pass3-test-cycle-rich-tools`, `pass3-graph-feature-rush`, `pass3-graph-the-line`, `pass3-systems-rush-screens`. No red there so far.
+**Cited so far, 4 of 31,** passed on the student screens lane's last cut of the 26 alone (tree `2e756e409ab7` on `6cfea1a5890e`, rig `8893149f8`, CI's fonts; its message of 18:18, and earlier on `a9f7a54f7263`): `pass3-test-cycle-rich-tools`, `pass3-graph-feature-rush`, `pass3-graph-the-line`, `pass3-systems-rush-screens`. No red there so far.
 
 **Run here so far, 19 of 51, all pass (18:08):**
 
