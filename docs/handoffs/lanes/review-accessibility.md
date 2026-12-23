@@ -1420,6 +1420,21 @@ The patches on top of it apply unchanged (REPEATED-MESSAGE: tree `8882342da072`)
 
 **A correction to parts 18 and 20: landing file 02 does not need the question patch.** Audit three: in CI's fonts, main with 02 passes private-controls by itself. The red both of us saw came from this container's font. The fault it led us to is real, on main, in CI's fonts too.
 
+# Part 27: the math fonts in this lane's own runs (23 December)
+
+**Yes, this lane is affected, in the checks it ran by hand; not in the 38 jobs.** Its worktrees shared one `node_modules` through a symlink. Asked today, the teacher test server refused a formula font there (403); with a real copy it serves it (200). The spare worktree now has a real copy (hard links), and every later hand run uses one.
+
+| Result | Drawn with the right math fonts? | Standing |
+|---|---|---|
+| The 38 browser jobs through `ci.mjs` (and the 27 before them) | Yes: each job has the packages mounted as a real folder | not affected by this |
+| P7, P8, P9, the proctor monitor, the attendance messages, Live Challenge's and family texts' questions, log out | No, but no formula is on what was measured or pressed | stand |
+| `staarModeJourneys.mjs`, run by itself three times (part 23) | No | **waits**: it is a step of `pass3-student-journeys`, one of the 38 |
+| Teacher screens sweep run by hand (parts 15 and 16) | No | **waits**: its three jobs are among the 38 |
+| `STAAR-REFERENCES-WINDOW-FITS-ALONE`, its own check: it asks where the last formula ends | No | **waits**, run again with both kinds of font right after the 38 |
+| Older layout rows about screens with math, seen on the test server and not on a built page (F30, F31, F45, F52 among them) | No | **not counted** until seen again |
+
+Contrast, keyboard, names, focus and saved records do not depend on a formula's size and keep their results.
+
 # Comparison, all parts
 
 ## Against the conformance report draft
