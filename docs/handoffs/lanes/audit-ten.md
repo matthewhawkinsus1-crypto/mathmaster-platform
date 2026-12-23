@@ -21,6 +21,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | ANSWER-CHECK `97d5c7d44137…` | **TAKE**: nothing loads it. Four things owed before any screen shows its "checked" |
 | CARDS-CORRECTIONS `e8d9de5d46ad…` | **TAKE**, switch off. One action to add to its list of faults before the switch goes on |
 | CONTENT-FIXES-2-EXAM `55da3012f078…` and CONTENT-FIXES-3-TO-5-EXAM `3fdced84e4c9…` | **TAKE** for the keys. They will be recut with patch 3 of that lane; this carries over if the questions are the same |
+| IMPORT-KEEPS-EVERY-NUMBER `f56dbc08b00d…`, on main `3c11bfcef` | **TAKE**. Not covered, and already on main: a line's slope or intercept typed as a fraction is lost at import |
 | GEOMETRY-B-PROOF-BUILDER `0db07ae4ef65…`, on GEOMETRY-A2 | **TAKE**, switch off. One thing owed before the switch goes on: a blank row makes the message name the wrong line |
 | CONTENT-FIXES-2-COURSE `70b131577ec0…`, answer keys | **TAKE**. Its note lists one change that is not in the patch |
 | CONTENT-FIXES-5-TAGS `8adae35af667…`, and the answer keys in CONTENT-FIXES-3-WORDING `fcf3825ec402…` | **TAKE** for the keys. No test holds a new key; one is suggested |
@@ -215,6 +216,20 @@ The rest of this section is the first cut, `8164a218e821…`.
 
 - INSTRUCTION-ALARMS: a new action, a new name for one, a new question field, a new tool and a new section role each turn it red, 5 of 5.
 - TEST-NETWORK-GUARD: 2 planted faults, 1 red. The green one lets a connection that names both a socket file and a port through; raised, not owed.
+
+## IMPORT-KEEPS-EVERY-NUMBER (sha256 `f56dbc08b00d…`, on main `3c11bfcef`, tree `4b4ef3b5c89a`): TAKE
+
+One source file, used only when a lesson is imported. No switch.
+
+- **The fault is real and closed.** 720 compositions of two shifted lines, imported before and after and marked by the server's grader. Before: the right answer is marked wrong and the answer without `h` is marked right, every time. After: the reverse, every time. 9,537 points on 3,179 imported lines: all on the author's line.
+- **Nothing else moves:** all 75 lesson files in the repository import exactly as before (70 import, 5 are refused on both). Lines written with `m` and `b`, or with `h` 0, are the same. Lines in `graph.functions` keep `h` and are drawn with it, before and after.
+- **New refusals, each naming the number:** `b` beside `h` or a different `k`; `h` with a number that cannot be worked out; a blank number; `a`, `h`, `k` or `base` with no family. The last also refuses `{a: 2, k: 5}`, which used to import as the right line. The author adds the word "linear".
+- **Work in progress:** stored questions are not read or changed. A lesson imported earlier with `h` dropped stays wrong until it is imported again.
+- **Planted faults:** 8 of 9 red. Green: `base` alone no longer counting as a number without a family. One line in the test closes it; not owed before landing.
+- **Gates here:** ledger 0, lint 0, build 0, first load within its baseline, 27 of 27. **Not run by me:** the full suite and the emulator; the lane reports both clean.
+- **Landing:** its file `tests/platform/fixtures/toolActionData.mjs` is byte for byte the one in TOOL-SAMPLE, so the second to land will not apply until that file is left out. It shares a ledger record with SOLVELITERAL; make that file again.
+
+**Not covered, already on main:** a line's slope or intercept typed as a fraction. `{a: "1/2", k: 3}` imports with no slope and passes the import's checks. After a trip through JSON the empty slope is read as 1, and the line y = x + 3 is drawn. An intercept of `"1/2"` is read as 0 the same way. A quadratic with `a: "1/2"` imports too, and draws nothing. I did not follow it through the database. No lesson in the repository does this. It should be refused by name, or worked out.
 
 ## CONTENT-FIXES-2-EXAM and CONTENT-FIXES-3-TO-5-EXAM (sha256 `55da3012f078…`, `3fdced84e4c9…`, trees `4f769cc8e`, `51f801c67`): TAKE for the keys
 
