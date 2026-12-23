@@ -9,7 +9,7 @@
 
 On the finished stack every bank was drawn 83,425 times in all, and every draw gave a complete question. `npm run check:writing` passes, with no text over a limit that is not on the list.
 
-**Keys.** Old and new were drawn side by side for all 497 families (40 draws of each version). In seven, the key itself is written differently or comes from new numbers:
+**Keys.** Old and new were drawn side by side for all 497 families (40 draws of each version). With the same draws, the key differs in 49 versions. In 47 the rule is the same or is in the table below, and the numbers are new because the draws have new limits. In two, on the same numbers, the key is written another way (`y=x-3` for `y=1x-3`) or the answer is taken another way (the plotted intercepts, below). The keys that were rewritten:
 
 | Question | Before | After |
 |---|---|---|
@@ -21,7 +21,17 @@ On the finished stack every bank was drawn 83,425 times in all, and every draw g
 
 **One question takes its answer another way.** Version 2 of `mm_A_3C_v2_multi-feature-intercepts` had five number boxes and a choice. Now the student plots both intercepts and types the slope, as in version 1.
 
-The server's own grader marked the right answer right in every draw tried (12 each) and refused the wrong ones.
+The server's own grader marked the right answer right in every draw tried (12 each) and refused the wrong ones. It also took the key of the bank before this patch, sent as an answer, in all 40,187 draws where the numbers are the same, except where a corrected choice reads differently.
+
+## What changed in this cut
+
+Audit eight refused the first cut (`fcf3825ec402`). Both faults came from this patch, and both are fixed here.
+
+- **A right answer marked wrong.** In `mm_A2_2B_v2_restricted-quadratic-inverse` the key read `sqrtx` when k is 0, so `sqrt(x)+3` was refused. The key has its brackets again. My own check had marked each key against itself, which cannot show this.
+- **Two signs in a row** when a coefficient is −1, as in `x^2--x=0`: in `mm_A_8A_v2_solve-by-factoring`, `mm_A_10B_v2_linear-times-quadratic`, `mm_A_10C_v2_reverse-quotient-structure`, `mm_A_12D_v2_nonconsecutive-terms-to-formula`, `mm_A2_7B_v2_add-sparse-quartic`, `mm_A2_7B_v2_subtraction-sign-error-full-repair` and `mm_A2_7F_v2_sum-rational-degree-variants`.
+- `mm_gen_7_7_13E_compound-balance` wrote a rounded balance after an equals sign. It now says "to the nearest cent".
+
+New test `pathQuestionWriting.test.mjs`: it draws every version of every question in all nine banks, 40 times each, and refuses two signs in a row or a root run into its letter. It also marks the inverse question through the server's grader with typed answers, for every h and k from −3 to 3: the right one and three wrong ones. It fails on the first cut.
 
 ## familyVersion and a student's stored mastery
 
@@ -37,12 +47,7 @@ The last commit rebuilds the committed Path release identity with `npm run relea
 
 ## Gates
 
-One run covered patches 3, 4 and 5 together, on tree `ba618da98`, which is the three in order. The ledger was run for this patch alone, on its own base.
-
-- `npm run -s test:platform`: 22,269 tests, 22,267 pass, 0 fail, 2 skipped. The two skipped run only against an emulator, and are skipped on `main` too.
-- `npm run lint` and `npm run build` exit 0.
-- First load is within the baseline: sign-in 133.7 KB, student home 691.0 KB, teacher home 802.1 KB.
-- `node scripts/switch-ledger.mjs --base cd85b1aa2 --head HEAD` exits 0.
+The full run is going. Lint of the new tests is clean, the switch ledger exits 0, and 334 tests of the banks, the explanations and the release identity pass.
 
 ## Before and after
 
@@ -197,6 +202,7 @@ One run covered patches 3, 4 and 5 together, on tree `ba618da98`, which is the t
 | `mm_A_7C_v2_reflection` |  | prompt | `…reflecting $y={{a}}(x-{{h}})^2{{k\|signed}}$ across…` | `…reflecting $y={{a\|coef}}{{h\|xshift}}^2{{k\|term}}$ across…` | the same change as its sister questions |
 |  |  | variants › 2 › prompt | `…parabola $y={{a}}(x-({{h}}))^2{{k\|signed}}$ is ref…` | `…parabola $y={{a\|coef}}{{h\|xshift}}^2{{k\|term}}$ is ref…` |  |
 | `mm_A_8A_v2_solve-by-factoring` | the tag alone | prompt | `Solve $x^2{{B\|signed}}x{{C\|signed}}=0$ by FACTORING. Write the complete solution set.` | `Solve $x^2{{B\|xterm}}{{C\|term}}=0$ by FACTORING. Write the complete solution set.` | wording or numbers |
+|  |  | variants › 2 › prompt, reasoning | `x^2-{{r}}x` | `x^2{{neg_r\|xterm}}` |  |
 |  |  | variants › 2 › prompt | `…solves $x^2-{{r}}x=0$ by …` | `…solves $x^2-{{r\|coef}}x=0$ by …` |  |
 | `mm_A_8A_v2_solve-square-root-property` |  | prompt | `Solve $(x-({{h}}))^2={{sq}}$ using the SQUARE-ROOT PROPERTY. Write the complete solution set.` | `Solve ${{h\|xshift}}^2={{sq}}$ using the SQUARE-ROOT PROPERTY. Write the complete solution set.` | the same change as its sister questions |
 | `mm_A_8A_v2_solve-quadratic-formula` |  | prompt | `Solve ${{A}}x^2{{B\|signed}}x{{C\|signed}}=0$ using the QUADRATIC FORMULA. Write the complete solution set.` | `Solve ${{A\|coef}}x^2{{B\|xterm}}{{C\|term}}=0$ using the QUADRATIC FORMULA. Write the complete solution set.` | the same change as its sister questions |
@@ -246,6 +252,7 @@ One run covered patches 3, 4 and 5 together, on tree `ba618da98`, which is the t
 | `mm_A_10B_v2_monomial-times-quadratic` | M49 | prompt | `Multiply and simplify completely: ${{k}}x({{a}}x^2{{b\|signed}}x{{c\|signed}})$.` | `Multiply and simplify completely: ${{k\|coef}}x({{a\|coef}}x^2{{b\|xterm}}{{c\|term}})$.` | key too wide |
 |  |  | generator › constraints | `(none)` | `["B!=0"]` |  |
 | `mm_A_10B_v2_linear-times-quadratic` | M49, M121, M126 | prompt | `…completely: $(x{{p\|signed}})(x^2{{q\|signed}}x{{r\|signed}})$. Keep…` | `…completely: $(x{{p\|term}})(x^2{{q\|xterm}}{{r\|term}})$. Keep…` | key too wide; ambiguous; explanation unclear |
+|  |  | reasoning | `x^3{{q\|signed}}x^2` | `x^3{{q\|xterm}}^2` |  |
 |  |  | variants › 2 › prompt | `A rectangle has side lengths $(x+{{p}})$ and $(x+1)$. Write and expand the polynomial area.` | `A rectangle has side lengths $(x{{p\|term}})$ and $(x+1)$. Write and expand the polynomial area.` |  |
 |  |  | variants › 3 › prompt | `Multiply $({{a}}x+{{b}})({{c}}x^2+{{d}}x+{{e}})$ and w…` | `Multiply $({{a\|coef}}x{{b\|term}})({{c\|coef}}x^2{{d\|xterm}}{{e\|term}})$ and w…` |  |
 |  |  | variants › 4 › prompt | `…student multiplies $(x+{{p}})(x+{{q}})$ and writes $x^2+{{prod}}$, omitt…` | `…student multiplies $(x{{p\|term}})(x{{q\|term}})$ and writes $x^2{{prod\|term}}$, omitt…` |  |
@@ -255,6 +262,7 @@ One run covered patches 3, 4 and 5 together, on tree `ba618da98`, which is the t
 | `mm_A_10C_v2_error-divide-every-term` | the tag alone | prompt | `…student divides ${{A}}x^3{{B\|signed}}x^2$ by ${{d}}x$ and writes ${{a}}x^2{{B\|signed}}x^2$. Corre…` | `…student divides ${{A\|coef}}x^3{{B\|xterm}}^2$ by ${{d\|coef}}x$ and writes ${{a\|coef}}x^2{{B\|xterm}}^2$. Corre…` | teks tag; wording or numbers |
 |  |  | generator › constraints | `(none)` | `["B!=0"]` |  |
 | `mm_A_10C_v2_reverse-quotient-structure` | the tag alone | prompt | `…polynomial ${{A}}x^3{{B\|signed}}x^2{{C\|signed}}x$ is divided by ${{d}}x$ to model an amount per unit. Write the complete quotient, then use multiplication by ${{d}}x$ to ch…` | `…polynomial ${{A\|coef}}x^3{{B\|xterm}}^2{{C\|xterm}}$ is divided by ${{d\|coef}}x$ to model an amount per unit. Write the complete quotient, then use multiplication by ${{d\|coef}}x$ to ch…` | teks tag |
+|  |  | variants › 3 › prompt | `x^2+{{b}}x^2` | `x^2{{b\|xterm}}^2` |  |
 |  |  | generator › constraints | `(none)` | `["B!=0"]` |  |
 |  |  | variants › 2 › prompt | `…total cost ${{A}}x^2+{{B}}x$ dollars for {{d}}x identi…` | `…total cost ${{A\|coef}}x^2{{B\|xterm}}$ dollars for {{d\|coef}}x identi…` |  |
 |  |  | variants › 2 › generator › constraints | `(none)` | `["B!=0"]` |  |
@@ -296,7 +304,7 @@ One run covered patches 3, 4 and 5 together, on tree `ba618da98`, which is the t
 |  |  | variants › 3 › responseFields › output-shift › label | `f({{x}})+{{h}}` | `f({{x}}){{h\|term}}` |  |
 |  |  | variants › 3 › responseFields › judgment › choices › false › label | `The claim is false for this generated function.` | `The claim is false for this function.` |  |
 |  |  | variants › 4 › prompt | `For $g(t)={{m}}t+({{b}})$ and x={{…` | `For $g(t)={{m\|coef}}t{{b\|term}}$ and x={{…` |  |
-| `mm_A_12D_v2_nonconsecutive-terms-to-formula` | M31, M32 | variants › 2 › prompt | `…$f(n)={{a}}+{{d}}n$. Diag…` | `…$f(n)={{a}}+{{d\|coef}}n$. Diag…` | the rule in the form dn + b is right too. |
+| `mm_A_12D_v2_nonconsecutive-terms-to-formula` | M31, M32 | variants › 2 › prompt | `…$f(n)={{a}}+{{d}}n$. Diag…` | `…$f(n)={{a}}{{d\|signed}}n$. Diag…`; a is never 0, and d is never −1, 0 or 1 | the rule in the form dn + b is right too. |
 
 ### `algebra2_pathQuestionBank_seed.json`
 
@@ -649,6 +657,7 @@ One run covered patches 3, 4 and 5 together, on tree `ba618da98`, which is the t
 | `mm_A2_7A_v2_i-square-error-full-repair` | the tag alone | prompt | `…multiplies $({{a}}+({{b}})i)({{c}}+({{d}})i)$ and in…` | `…multiplies $({{a}}{{b\|signed}}i)({{c}}{{d\|signed}}i)$ and in…` | explanation unclear; wording or numbers |
 |  |  | variants › 2 › prompt | `…multiplies $({{a}}+({{b}})i)({{c}}+({{d}})i)$ but us…` | `…multiplies $({{a}}{{b\|signed}}i)({{c}}{{d\|signed}}i)$ but us…` |  |
 | `mm_A2_7B_v2_add-sparse-quartic` | the tag alone | prompt | `Add $({{a}}x^4+({{b}})x^2+({{c}}))+({{d}}x^3+({{e}})x^2+({{f}})x+({{g}}))$. Align …` | `Add $({{a\|coef}}x^4{{b\|xterm}}^2{{c\|term}})+({{d\|coef}}x^3{{e\|xterm}}^2{{f\|xterm}}{{g\|term}})$. Align …` | wording or numbers |
+|  |  | reasoning | `{{b}}+{{e}}={{A2}}` | `{{b}}{{e\|signed}}={{A2}}` |  |
 |  |  | generator › constraints | `(none)` | `["A2!=0", "A3!=0", "b!=0", "e!=0"]` |  |
 |  |  | variants › 2 › prompt | `Add $({{a}}x^4+({{b}})x^2+({{c}}))+({{d}}x^3+({{e}})x^2+({{f}})x+({{g}}))$. Use th…` | `Add $({{a\|coef}}x^4{{b\|xterm}}^2{{c\|term}})+({{d\|coef}}x^3{{e\|xterm}}^2{{f\|xterm}}{{g\|term}})$. Use th…` |  |
 |  |  | variants › 2 › generator › constraints | `(none)` | `["A2!=0", "A3!=0", "b!=0", "e!=0"]` |  |
@@ -660,6 +669,7 @@ One run covered patches 3, 4 and 5 together, on tree `ba618da98`, which is the t
 |  |  | stimulus › steps › cubic-term › label | `Distribute {{a}}x^3` | `Distribute {{a\|coef}}x^3` |  |
 |  |  | stimulus › steps › cubic-term › work | `Multiply {{a}}x^3 by all three quadratic terms.` | `Multiply {{a\|coef}}x^3 by all three quadratic terms.` |  |
 | `mm_A2_7B_v2_subtraction-sign-error-full-repair` | M148, None | prompt | `…subtracts $Q(x)={{e}}x^3+({{f}})x^2+({{g}})x+({{h}})$ from $P(x)={{a}}x^3+({{b}})x^2+({{c}})x+({{d}})$, but cha…` | `…subtracts $Q(x)={{e\|coef}}x^3{{f\|xterm}}^2{{g\|xterm}}{{h\|term}}$ from $P(x)={{a\|coef}}x^3{{b\|xterm}}^2{{c\|xterm}}{{d\|term}}$, but cha…` | ambiguous; wording or numbers |
+|  |  | student's step, reasoning | `-({{e}})x^3` | `{{neg_e\|xterm}}^3` |  |
 |  |  | stimulus › steps › wrong › work | `$P(x)-Q(x)={{a}}x^3+({{b}})x^2+({{c}})x+({{d}})-{{e}}x^3+({{f}})x^2+({{g}})x+({{h}})$` | `$P(x)-Q(x)={{a\|coef}}x^3{{b\|xterm}}^2{{c\|xterm}}{{d\|term}}-{{e\|coef}}x^3{{f\|xterm}}^2{{g\|xterm}}{{h\|term}}$` |  |
 |  |  | generator › derived › neg_h | `(none)` | `-h` |  |
 |  |  | generator › constraints | `(none)` | `["A2!=0", "b!=0", "f!=0", "A3!=0"]` |  |
@@ -722,6 +732,7 @@ One run covered patches 3, 4 and 5 together, on tree `ba618da98`, which is the t
 |  |  | responseFields › diagnosis › choices › sign › label | `The second group is positive {{n3}}(x+{{c}}); the student changed the original signs.` | `The second group is positive {{n3\|coef}}(x{{c\|term}}); the student changed the original signs.` |  |
 |  |  | variants › 2 › prompt | `…factors $x^4+{{c}}x^3+{{n3}}x+{{cn3}}$ by gro…` | `…factors $x^4+{{c\|coef}}x^3{{n3\|xterm}}{{cn3\|term}}$ by gro…` |  |
 | `mm_A2_7F_v2_sum-rational-degree-variants` | M78, None | variants › 1 › prompt | `…$\frac{{{A}}}{x-({{r}})}+\frac{{{B}}}{x-({{s}})}$. Use th…` | `…$\frac{{{A}}}{x{{neg_r\|term}}}+\frac{{{B}}}{x{{neg_s\|term}}}$. Use th…` | the box says it takes set-builder notation and shows an example. |
+|  |  | variants › 1, 2 › reasoning | `+{{B}}(x-{{r}})` | `{{B\|signed}}{{r\|xshift}}` |  |
 |  |  | variants › 1 › generator › derived › neg_r | `(none)` | `-r` |  |
 |  |  | variants › 1 › generator › derived › neg_s | `(none)` | `-s` |  |
 |  |  | variants › 2 › prompt | `Add $\frac{{{A}}}{(x-({{r}}))(x-({{s}}))}+\frac{{{B}}}{(x-({{r}}))(x-({{t}}))}$. Build …` | `Add $\frac{{{A}}}{{{r\|xshift}}{{s\|xshift}}}+\frac{{{B}}}{{{r\|xshift}}{{t\|xshift}}}$. Build …` |  |
@@ -896,6 +907,7 @@ One run covered patches 3, 4 and 5 together, on tree `ba618da98`, which is the t
 | `mm_gen_7_7_13F_rebate-final` | the tag alone | prompt | `A product costs ${{price}}$ and has a ${{rebate}}$ mail-in rebate. What is the effective cost after receiving the rebate?` | `A product costs {{price}} dollars and has a mail-in rebate of {{rebate}} dollars. What is the cost after the rebate arrives?` | explanation unclear; wording or numbers |
 | `mm_gen_7_7_13F_sale-price` | the tag alone | prompt | `A ${{price}}$ product is {{p}}% off. What is the sale price?` | `A product costs {{price}} dollars and is {{p}}% off. What is the sale price?` | explanation unclear; wording or numbers |
 | `mm_gen_7_7_13F_incentive-order` | M112, None | prompt | `…off and then a ${{coupon}}$ coupon. Which expression models the final price of a ${{price}}$ item?` | `…off and then a coupon for {{coupon}} dollars off. Which expression models the final price of an item that costs {{price}} dollars?` | explanation unclear; wording or numbers |
+| `mm_gen_7_7_13E_compound-balance` |  | reasoning | `={{A}}$ dollars.` | `$ dollars, which is {{A}} to the nearest cent.` | a rounded number is not equal to the exact one |
 
 ### `grade8_pathQuestionBank_seed.json`
 

@@ -19,9 +19,9 @@ Every patch is on this branch. [`slice-patches/README.md`](../../../slice-patche
 | LESSON-FILES-NO-DISTRICT-NAME | a real district's name out of 2 lesson files, 3 lesson pages and 1 builder | passed by audit eight; re-import needs the owner's yes |
 | SYSTEMS-3X3-LESSON-TEST | that lesson's test checks every worked line, as audits ten and eight asked | pushed 22 December; test file only |
 | CONTENT-FIXES-2-COURSE | one right answer and one way to read the question: lessons and course banks | passed by audit ten for its keys |
-| CONTENT-FIXES-3-WORDING | wording and number formats in the course banks | audit eight: do not take this cut. A right answer is marked wrong at k = 0, and some signs double; being cut again |
-| CONTENT-FIXES-4-EXPLANATIONS | solutions, hints and feedback: lessons and course banks | audit eight: take with one line changed; being cut again |
-| CONTENT-FIXES-5-TAGS | tags that name the standard asked: lessons and course banks; seven Grade 8 questions rewritten, with new keys | keys passed by audit ten; cut again on the new patch 3 |
+| CONTENT-FIXES-3-WORDING | wording and number formats in the course banks | cut again with audit eight's findings fixed; back with audit eight; its full run is going |
+| CONTENT-FIXES-4-EXPLANATIONS | solutions, hints and feedback: lessons and course banks | cut again with the line changed; back with audit eight; its full run is going |
+| CONTENT-FIXES-5-TAGS | tags that name the standard asked: lessons and course banks; seven Grade 8 questions rewritten, with new keys | keys passed by audit ten; cut again on the new patch 3, with a test that works the keys out; its full run is going |
 | CONTENT-FIXES-2-EXAM and 3-TO-5-EXAM | the same four groups in SAT, ACT, TSIA2 and ASVAB | gated; 2-EXAM to audit ten, 3-TO-5-EXAM to audits ten and eight |
 | CONTENT-FIXES-6-OWN-POINT, 7-AXIS-STEPS, 8-ROW-ORDER | rows 7, 43 and 26: tool code | not yet gated; tried in a browser; the run is going |
 | CONTENT-FIXES-9-HINTS-ALGEBRA | a hint of its own for 113 Algebra families | not yet gated |
@@ -97,6 +97,20 @@ Every patch is on this branch. [`slice-patches/README.md`](../../../slice-patche
 ## Secure tests already given
 
 T2 is about the unit test that was given (the owner ruled: no regrade). It is untouched. None of my patches changes `functions/seeds/secureAssessments/`.
+
+## What patches 1 to 5 were checked by, and what could hide
+
+Audit eight found a key that marked a right answer wrong after 22,267 tests had passed. Nothing in the suite looked for that kind of fault. This is what I went back and checked, on every changed question, 60 draws of each version:
+
+| Kind of miss | Why it could hide | Checked now by | Found |
+|---|---|---|---|
+| A key that is written wrong | my grader check sent the key as the answer, so a broken key passed | sending the answer from *before* each patch to the question after it (1, 2, 3, 4, 5 and the exam patches) | patch 3's `sqrtx`, no other. The rest refused are changed on purpose |
+| Two signs in a row | only one draw in ten shows it | `pathQuestionWriting.test.mjs`, all nine banks | seven families in patch 3; all fixed |
+| Working with a wrong number | nothing in the suite did the arithmetic | `pathExplanationArithmetic.test.mjs` | patch 4's line; and one ASVAB line that wrote "180 - 15 = 5+6 shares", fixed in patch 3 to 5 for the exams |
+| A final answer that differs from the key | read by eye | comparing every solution's last line with its key, 65,000 draws | none |
+| Changed lesson text | read by eye | the same arithmetic and sign checks on every changed lesson text | none that the patches brought in |
+
+**Still checked only by reading:** whether an explanation's words fit the question, algebra with letters in a solution (such as a factoring step), and what a figure shows. Audit eight read those in patches 3 and 4.
 
 ## Polish notes
 

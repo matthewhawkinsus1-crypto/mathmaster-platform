@@ -48,10 +48,10 @@ index 6a203db62..f1fd194b4 100644
  {"key":"c20721d7dab4fa60","at":"+1321","box":"d","what":"mm_gen_6_6_2D_middle-value: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"c3d4edc69a652f16","at":"+8631","box":"d","what":"mm_gen_6_6_7B_verbal-equation: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
 diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
-index c4034ac66..3fc3a51d9 100644
+index f1f5457cb..21d27946b 100644
 --- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
 +++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
-@@ -7,6 +7,7 @@
+@@ -8,6 +8,7 @@
  {"key":"10db8492545e9405","at":"+519","box":"d","what":"mm_gen_7_7_3A_multiply-fraction-integer: the story now makes sense for every number it draws."},
  {"key":"11cc09c76e1b2d35","at":"+5379","box":"d","what":"mm_gen_7_7_6E_missing-event: the prompt says to write the probability as a fraction, the only form the key took to every place."},
  {"key":"124c0ff7b22a121d","at":"+5185","box":"d","what":"mm_gen_7_7_6D_compare-probabilities: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
@@ -59,7 +59,7 @@ index c4034ac66..3fc3a51d9 100644
  {"key":"12f1a3b480c37814","at":"+13019,3","box":"d","what":"mm_gen_7_7_13A_sales-tax: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"12f1a3b480c37814#2","at":"+13086,3","box":"d","what":"mm_gen_7_7_13A_total-with-tax: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"142251e421cc8630","at":"+8992","box":"d","what":"mm_gen_7_7_9C_rectangle-triangle: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
-@@ -40,6 +41,7 @@
+@@ -41,6 +42,7 @@
  {"key":"46c09555356b1b36","at":"+1366","box":"d","what":"mm_gen_7_7_4A_match-equation: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"47e36cdfbaebef84","at":"+6172,7","box":"d","what":"mm_gen_7_7_6G_part-to-part: a ratio written a:b or a to b is right too."},
  {"key":"47fec1a1c1ae396f","at":"+1771","box":"d","what":"mm_gen_7_7_4B_compare-unit-rates: a fix from the content review: explanations that match the question. No grader changes."},
@@ -67,7 +67,7 @@ index c4034ac66..3fc3a51d9 100644
  {"key":"4b105958934c85c1","at":"+125","box":"d","what":"mm_gen_7_7_2_fraction-region: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"4d936501d6ceca6f","at":"+10070","box":"d","what":"mm_gen_7_7_10B_greater-ray: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"5036c133bc69a801","at":"+96","box":"d","what":"mm_gen_7_7_2_fraction-region: everything the student needs to choose an answer is now in the prompt."},
-@@ -51,7 +53,7 @@
+@@ -52,7 +54,7 @@
  {"key":"5c703ccca9c3c34d#3","at":"+10194","box":"d","what":"mm_gen_7_7_10B_less-ray: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"5c703ccca9c3c34d#4","at":"+10273","box":"d","what":"mm_gen_7_7_10B_at-most-ray: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"5dbda4277099af3a","at":"+11023","box":"d","what":"mm_gen_7_7_11A_solve-at-least: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
@@ -76,7 +76,7 @@ index c4034ac66..3fc3a51d9 100644
  {"key":"5e537cca93427d94#10","at":"+3417","box":"d","what":"mm_gen_7_7_5B_compare-circles: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"5e537cca93427d94#11","at":"+4371","box":"d","what":"mm_gen_7_7_6B_biased-simulation-error: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"5e537cca93427d94#12","at":"+4819","box":"d","what":"mm_gen_7_7_6C_reasonableness: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
-@@ -159,12 +161,14 @@
+@@ -160,12 +162,14 @@
  {"key":"ae97322e67ce93be","at":"+3459","box":"d","what":"mm_gen_7_7_5B_compare-circles: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"aed174ab9bd9bcca","at":"+169","box":"d","what":"mm_gen_7_7_2_terminating-decimal: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"aefddf6c6d9aee6f","at":"+6478","box":"d","what":"mm_gen_7_7_6H_qualitative-label: a fix from the content review: explanations that match the question. No grader changes."},
@@ -474,20 +474,24 @@ index 000000000..6e8c0d65d
 +- **familyVersion** rises by one on each family. It is a stamp on the served question; mastery is scored by standard and family id, so stored evidence counts as before.
 +- **When a student sees it.** Nothing changes until a Path release that holds these questions is published.
 diff --git a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
-index 10af020bc..ed7cc1438 100644
+index a4cace186..13da26a95 100644
 --- a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
 +++ b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
-@@ -1,6 +1,8 @@
- [
- {"key":"030c9fbd4b039806","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
-+{"key":"148e77027bc2d046","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
- {"key":"2b252b376130eccd","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
-+{"key":"351f62df2174377d","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+@@ -4,9 +4,11 @@
  {"key":"4bfea3dd3140d951","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
- {"key":"7ad631e636b77300","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"683f52e8ecc8cab2","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"768c549c74cf4a6a","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
++{"key":"87487fecc325ee11","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
  {"key":"8d298287fdc8fa55","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"a75a5ba6ffd7fb54","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"e6aef3f1208f0490","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"ed192c6545bbe2c6","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+-{"key":"eff11032f7d8a696","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."}
++{"key":"eff11032f7d8a696","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
++{"key":"f075c4ae8c8ba6fd","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."}
+ ]
 diff --git a/drafts/grade7.json b/drafts/grade7.json
-index 6f643d5a7..638ec4c43 100644
+index e8a6b0bf1..dcbbf16b9 100644
 --- a/drafts/grade7.json
 +++ b/drafts/grade7.json
 @@ -9962,24 +9962,24 @@
@@ -1227,17 +1231,17 @@ index c6b464696..b15fec530 100644
      {
        "id": "mm_gen_8_8_11A_table-pattern",
 diff --git a/functions-path-admin/release/coursePathReleaseV2.manifest.json b/functions-path-admin/release/coursePathReleaseV2.manifest.json
-index 277883dd6..8f9b075cb 100644
+index 29ccba10e..3d3e768ae 100644
 --- a/functions-path-admin/release/coursePathReleaseV2.manifest.json
 +++ b/functions-path-admin/release/coursePathReleaseV2.manifest.json
 @@ -2,8 +2,8 @@
    "schemaVersion": 1,
    "compilerSchemaVersion": 2,
    "releaseLine": "course",
--  "releaseId": "course-path-v2-df83427203cbef61",
--  "contentHash": "df83427203cbef61a4ffbf8c36d3cc9d855871643c3cff1d3be8a1de0a2055f4",
-+  "releaseId": "course-path-v2-93598a6263d9b000",
-+  "contentHash": "93598a6263d9b0004317f8f7b96c63334acc0f156516ff539370aaf9e43c5848",
+-  "releaseId": "course-path-v2-4e1549dfe617223f",
+-  "contentHash": "4e1549dfe617223ff7ff47251b8f0448c6c90cef47d67b29e2e9aad581e4864f",
++  "releaseId": "course-path-v2-98b14d39317c7bc6",
++  "contentHash": "98b14d39317c7bc60a86e4c8d0b81e0ace6f2a7e5ed1eb0b10f06e47c3fbc44e",
    "questionCount": 1161,
    "courses": [
      "grade6",
@@ -1253,10 +1257,10 @@ index 277883dd6..8f9b075cb 100644
      {
        "courseId": "grade7",
        "file": "grade7_pathQuestionBank_seed.json",
--      "sha256": "999c8ee58d91c5bf8a39c7a21da4038713ee3e1d45f87a27b9a901dc502eb3f4",
--      "bytes": 431961
-+      "sha256": "51911380229263e5a651c4605037f2206e72fd2abb34845be4931e2a0ef595d9",
-+      "bytes": 431901
+-      "sha256": "5649224d351f20a45e1203ce9c75080fdddd66ca42b96a32b742410efb460dc5",
+-      "bytes": 431991
++      "sha256": "9c8ca2a3c167ac89421f6370688f4e7c8009f1c061d14addbe6f2bc28adeceb1",
++      "bytes": 431931
      },
      {
        "courseId": "grade8",
@@ -1358,14 +1362,14 @@ index 277883dd6..8f9b075cb 100644
      }
    ],
    "build": {
--    "builtAt": "2026-12-22T22:10:34.859Z",
-+    "builtAt": "2026-12-22T22:10:39.063Z",
+-    "builtAt": "2026-12-23T00:28:58.468Z",
++    "builtAt": "2026-12-23T00:29:03.697Z",
      "builtBy": "scripts/build-course-path-release-v2.mjs",
--    "gitCommit": "214dc632ab156e1183285d131b1fc2e14594f576",
-+    "gitCommit": "a36d9c36bb005a94372180cee91b6e0be759faab",
+-    "gitCommit": "d7d34766dfcd46ef520355143cb7f0ef9186bad9",
++    "gitCommit": "569840d926357cb3f1b7eb90e43ce82c7dc02fcf",
      "nodeVersion": "v22.24.0",
--    "certificationMs": 1257
-+    "certificationMs": 1076
+-    "certificationMs": 1684
++    "certificationMs": 1426
    }
  }
 diff --git a/functions/seeds/pathQuestionBank/PATH_BANK_COVERAGE_MANIFEST.json b/functions/seeds/pathQuestionBank/PATH_BANK_COVERAGE_MANIFEST.json
@@ -1482,7 +1486,7 @@ index 721768bf1..8201b5461 100644
          "source": "MathMaster generative Path authoring",
          "kit": 4
 diff --git a/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json
-index e1c3a540d..a51f67f8d 100644
+index 124c44f15..8b46374dd 100644
 --- a/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json
 +++ b/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json
 @@ -9962,24 +9962,24 @@
@@ -2596,7 +2600,7 @@ index 721768bf1..8201b5461 100644
          "source": "MathMaster generative Path authoring",
          "kit": 4
 diff --git a/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json b/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json
-index e1c3a540d..a51f67f8d 100644
+index 124c44f15..8b46374dd 100644
 --- a/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json
 +++ b/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json
 @@ -9962,24 +9962,24 @@
@@ -3356,24 +3360,24 @@ index a1dbc4a68..9265362d2 100644
          "source": "MathMaster generative Path authoring",
          "kit": 4
 diff --git a/src/platform/path/pathReleaseManifest.generated.js b/src/platform/path/pathReleaseManifest.generated.js
-index e639dc3cd..c65ca544f 100644
+index 310d5592c..e633fe26d 100644
 --- a/src/platform/path/pathReleaseManifest.generated.js
 +++ b/src/platform/path/pathReleaseManifest.generated.js
 @@ -10,14 +10,14 @@
  // rather than silently publishing against stale assumptions.
  
  export const DEPLOYED_COURSE_PATH_RELEASE = Object.freeze({
--  releaseId: "course-path-v2-df83427203cbef61",
--  contentHash: "df83427203cbef61a4ffbf8c36d3cc9d855871643c3cff1d3be8a1de0a2055f4",
-+  releaseId: "course-path-v2-93598a6263d9b000",
-+  contentHash: "93598a6263d9b0004317f8f7b96c63334acc0f156516ff539370aaf9e43c5848",
+-  releaseId: "course-path-v2-4e1549dfe617223f",
+-  contentHash: "4e1549dfe617223ff7ff47251b8f0448c6c90cef47d67b29e2e9aad581e4864f",
++  releaseId: "course-path-v2-98b14d39317c7bc6",
++  contentHash: "98b14d39317c7bc60a86e4c8d0b81e0ace6f2a7e5ed1eb0b10f06e47c3fbc44e",
    schemaVersion: 1,
    compilerSchemaVersion: 2,
    questionCount: 1161,
    courses: Object.freeze(["grade6","grade7","grade8","algebra1","algebra2"]),
    courseCounts: Object.freeze({"grade6":237,"grade7":212,"grade8":227,"algebra1":245,"algebra2":240}),
--  builtAt: "2026-12-22T22:10:34.859Z",
-+  builtAt: "2026-12-22T22:10:39.063Z",
+-  builtAt: "2026-12-23T00:28:58.468Z",
++  builtAt: "2026-12-23T00:29:03.697Z",
  });
  
  export default DEPLOYED_COURSE_PATH_RELEASE;
@@ -4039,6 +4043,96 @@ index 45f2e7191..673e9ca05 100644
    ];
    for (const [bank, id, words] of SAYS) assert.match(draw(documentOf(bank, `mm_gen_${id}`), 0, 0).prompt, words, id);
    assert.match(draw(documentOf('algebra1', 'mm_A_3E_v2_recover-shift'), 0, 0).prompt, /negative number for a shift down/);
+diff --git a/tests/platform/pathRewrittenQuestionKeys.test.mjs b/tests/platform/pathRewrittenQuestionKeys.test.mjs
+new file mode 100644
+index 000000000..ae616edd9
+--- /dev/null
++++ b/tests/platform/pathRewrittenQuestionKeys.test.mjs
+@@ -0,0 +1,84 @@
++/*
++ * The eight Grade 7 and 8 questions rewritten to fit their standard. The right
++ * answer is worked out here from the finished question as a student sees it, its
++ * prompt and its table, never from the generator that also wrote the key. Then
++ * the server's own grader has to take that answer and refuse the others.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import { effectivePathVariants, generatePathInstanceWithRetries } from '../../functions/shared/pathQuestionGeneration.mjs';
++import { issueAsServed } from '../../scripts/lib/pathBankAnswerSweep.mjs';
++
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const DIR = new URL('../../functions/seeds/pathQuestionBank/', import.meta.url);
++const documents = new Map(['grade7', 'grade8'].flatMap((grade) => JSON.parse(
++  fs.readFileSync(new URL(`${grade}_pathQuestionBank_seed.json`, DIR), 'utf8'),
++).documents.map((document) => [document.id, document])));
++
++const numbers = (text) => (String(text).match(/\d+/g) || []).map(Number);
++/** A table's one row with a gap, and a row with both numbers. */
++const readTable = (question) => {
++  const cells = question.stimulus.table.rows.map((row) => row.slice(-2).map((cell) => (/^\d+/.test(String(cell).trim()) ? Number.parseFloat(cell) : null)));
++  return { whole: cells.filter((row) => !row.includes(null)), gap: cells.find((row) => row.includes(null)) };
++};
++
++/** id -> the finished question's right answer and wrong ones. A choice is named by its label. */
++const WORKED = {
++  'mm_gen_7_7_10A_reverse-total': (question) => {
++    const [add, factor, less, total] = numbers(question.prompt);
++    assert.equal(add, less);
++    return { right: `${factor}x=${total + add}`, wrong: [`${factor}x=${total - add}`, `${factor}x=${total}`, `${factor + 1}x=${total + add}`] };
++  },
++  'mm_gen_8_8_3B_coordinate-image': (question) => {
++    const [factor, side, angle] = numbers(question.prompt);
++    return { choice: (label) => { const seen = numbers(label); return seen[0] === side * factor && seen[1] === angle; } };
++  },
++  'mm_gen_8_8_3B_table-coordinate': (question) => {
++    const { whole: [[before, after]], gap } = readTable(question);
++    const missing = gap[0] * (after / before);
++    return { right: missing, wrong: [missing + 1, gap[0] + after - before, gap[0]] };
++  },
++  'mm_gen_8_8_3B_reverse-factor': (question) => {
++    const [before, after] = numbers(question.prompt);
++    return { right: after / before, wrong: [after - before, before / after, after * before] };
++  },
++  'mm_gen_8_8_10A_translate-point': (question) => {
++    const [length, right, up] = numbers(question.prompt);
++    return { right: length, wrong: [length + right, length + up, right + up] };
++  },
++  'mm_gen_8_8_10A_rotation-table': (question) => {
++    const { gap } = readTable(question);
++    return { right: gap[0], wrong: [180 - gap[0], gap[0] + 180, gap[0] + 1] };
++  },
++  'mm_gen_8_8_10A_reverse-translation': () => ({ choice: (label) => /reflection/i.test(label) }),
++  'mm_gen_8_8_11A_trend-predict': (question) => {
++    const [across, up] = numbers(question.prompt);
++    return { choice: (label) => { const seen = numbers(label); return seen[0] === across && seen[1] === up; } };
++  },
++};
++
++for (const [id, work] of Object.entries(WORKED)) {
++  test(`${id}: the key is the answer its own numbers give`, async () => {
++    const template = effectivePathVariants(documents.get(id))[0].template;
++    for (let draw = 0; draw < 25; draw += 1) {
++      const { question } = generatePathInstanceWithRetries(template, `rewritten|${id}|${draw}`, 4);
++      // eslint-disable-next-line no-await-in-loop
++      const { stored, served } = await issueAsServed(question);
++      const [field] = question.responseFields;
++      const mark = async (answer) => (await mathPath.gradePathToolResponse(stored.privateGrading, { responses: { [field.id]: String(answer) } })).isCorrect === true;
++      const { right, wrong, choice } = work(question);
++      /* eslint-disable no-await-in-loop */
++      if (choice) {
++        const offered = served.responseFields[0].choices?.length ? served.responseFields[0].choices : served.choices;
++        assert.equal(offered.filter((row) => choice(row.label)).length, 1, `${id}: ${question.prompt}`);
++        for (const row of offered) assert.equal(await mark(row.id), choice(row.label), `${id}: ${row.label} | ${question.prompt}`);
++      } else {
++        assert.equal(await mark(right), true, `${id}: ${right} | ${question.prompt}`);
++        for (const answer of wrong.filter((value) => value !== right)) assert.equal(await mark(answer), false, `${id}: ${answer} | ${question.prompt}`);
++      }
++      /* eslint-enable no-await-in-loop */
++    }
++  });
++}
 diff --git a/tests/platform/thanksgivingPacketAlgebra1.test.mjs b/tests/platform/thanksgivingPacketAlgebra1.test.mjs
 index 9aed353d2..8c001458f 100644
 --- a/tests/platform/thanksgivingPacketAlgebra1.test.mjs

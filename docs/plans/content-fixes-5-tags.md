@@ -23,6 +23,10 @@ Most rows change only the standard or the DOK level a question is counted under.
 
 Each was issued and marked by the server's own grader on 12 draws. The right answer was marked right all 84 times. Every wrong option, or four wrong numbers for a number box, was refused: 288 refusals and no wrong answer accepted.
 
+## A test that works the new keys out
+
+New test `pathRewrittenQuestionKeys.test.mjs`, as audit ten suggested. For the eight rewritten questions it works out the answer from the finished question, its prompt and its table, and not from the generator that wrote the key. The server's grader then has to take that answer and refuse the others, on 25 draws of each. No question or key changed from the cut audit ten passed (`8adae35af667`); only the patches below it did.
+
 ## familyVersion and a student's stored mastery
 
 `familyVersion` goes up in the 10 families whose questions change. That changes no student's stored mastery, deletes nothing and marks nothing again. Mastery is stored and scored by standard and `familyId` (`functions/shared/masteryScoring.mjs`), never by version. One place reads the version: the session recap (`functions/shared/pathRecapWithheld.mjs`), to decide whether it may show the answer.
@@ -39,12 +43,7 @@ The last commit rebuilds the committed Path release identity with `npm run relea
 
 ## Gates
 
-One run covered patches 3, 4 and 5 together, on tree `ba618da98`, which is the three in order. The ledger was run for this patch alone, on its own base.
-
-- `npm run -s test:platform`: 22,269 tests, 22,267 pass, 0 fail, 2 skipped. The two skipped run only against an emulator, and are skipped on `main` too.
-- `npm run lint` and `npm run build` exit 0.
-- First load is within the baseline: sign-in 133.7 KB, student home 691.0 KB, teacher home 802.1 KB.
-- `node scripts/switch-ledger.mjs --base f62ef18f8 --head HEAD` exits 0.
+The full run is going. Lint of the new tests is clean, the switch ledger exits 0, and 344 tests of the banks, the explanations and the release identity pass.
 
 ## Before and after
 

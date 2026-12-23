@@ -51,10 +51,10 @@ index 3c338e16a..e79e2e747 100644
  {"key":"f8a6d0ce049f146e","at":"+46636","box":"d","what":"mm_act_ies_simpleequationsinequalities_4_capacity-inequality_v21: for whole boxes the option with < allows the same numbers of boxes, so two were right. It now counts one box only."}
  ]
 diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
-index 791b9e518..ce085ccd4 100644
+index 791b9e518..b72c72d94 100644
 --- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
 +++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
-@@ -1,238 +1,1384 @@
+@@ -1,238 +1,1387 @@
  [
 +{"key":"0029ff058be8ca31","at":"+148095","box":"d","what":"mm_asvab_mk_8_7B_surface_of_an_open_tin: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story; solutions and feedback that fit the question. No grader changes."},
 +{"key":"00d05dab39d52180","at":"+117370","box":"d","what":"mm_asvab_ar_7_10C_hours_inside_a_bill: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
@@ -423,6 +423,7 @@ index 791b9e518..ce085ccd4 100644
 +{"key":"08ed97b9b445bfa4#336","at":"+168396","box":"d","what":"mm_asvab_mk_A2_7G_square_against_a_rectangle_on_the_same_side: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
 +{"key":"08ed97b9b445bfa4#337","at":"+168703","box":"d","what":"mm_asvab_mk_A2_7G_claim_about_an_odd_exponent_under_a_root: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
 +{"key":"08ed97b9b445bfa4#338","at":"+168832","box":"d","what":"mm_asvab_mk_A2_7H_two_rational_powers_multiplied: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
++{"key":"08ed97b9b445bfa4#339","at":"+168834","box":"d","what":"a fix from the content review. No grader changes."},
 +{"key":"08ed97b9b445bfa4#34","at":"+18519","box":"d","what":"mm_asvab_ar_A_3B_depletion_rate: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
 +{"key":"08ed97b9b445bfa4#35","at":"+19001","box":"d","what":"mm_asvab_ar_A_3B_what_the_rate_means: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
 +{"key":"08ed97b9b445bfa4#36","at":"+19130","box":"d","what":"mm_asvab_ar_A_3B_rising_against_falling: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
@@ -928,6 +929,7 @@ index 791b9e518..ce085ccd4 100644
 +{"key":"69397ea39b3de524","at":"+14747,2","box":"d","what":"mm_asvab_ar_8_12A_term_difference_on_one_loan: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
 +{"key":"6954ba18f8f3d207","at":"+46358","box":"d","what":"mm_asvab_mk_7_7_what_the_constant_stands_for: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
 +{"key":"699347b2acb42d63","at":"+46349","box":"d","what":"mm_asvab_mk_7_7_what_the_constant_stands_for: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
++{"key":"6a1f43f0e6a75de0","at":"+138727,3","box":"d","what":"a fix from the content review. No grader changes."},
 +{"key":"6b1170dbd24ca443","at":"+30512","box":"d","what":"mm_asvab_mk_6_3E_cutting_a_decimal_length: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
 +{"key":"6b738716bb96effd","at":"+27318","box":"d","what":"mm_asvab_mk_6_2D_order_mixed_signs: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
 +{"key":"6b9444a30e574f64","at":"+161300","box":"d","what":"mm_asvab_mk_A_11A_combine_two_scaled_roots: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
@@ -1317,6 +1319,7 @@ index 791b9e518..ce085ccd4 100644
 +{"key":"c9b60e7cb75f5478","at":"+107361","box":"d","what":"mm_asvab_ar_6_4G_total_cost_of_a_payment_plan: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
 +{"key":"c9cac7f353aeaac7","at":"+143240","box":"d","what":"mm_asvab_mk_8_4C_claim_about_a_tank_that_starts_full: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
 +{"key":"c9f2dbe870688cb5","at":"+48228","box":"d","what":"mm_asvab_mk_7_8C_what_the_wedges_make: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
++{"key":"c9f6ecf80c7124a2","at":"+138693","box":"d","what":"a fix from the content review. No grader changes."},
 +{"key":"ca159f6617aeb42d","at":"+145924","box":"d","what":"mm_asvab_mk_8_5I_equation_for_a_tank_that_gains_and_loses: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
 +{"key":"ca30aeb1c9f5e1ac","at":"+51428","box":"d","what":"mm_asvab_mk_7_9D_doubling_the_lateral_surface: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
 +{"key":"caceee66fb2018bc","at":"+145928,2","box":"d","what":"mm_asvab_mk_8_5I_equation_for_a_tank_that_gains_and_loses: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
@@ -5015,7 +5018,7 @@ index 5667c623a..781ec5e28 100644
      "headline": "Savings already made count against the target.",
      "reasoning": [
 diff --git a/drafts/asvab-mk-challenge.json b/drafts/asvab-mk-challenge.json
-index 5e0c7c47b..d65b6cd67 100644
+index 5e0c7c47b..0585d478c 100644
 --- a/drafts/asvab-mk-challenge.json
 +++ b/drafts/asvab-mk-challenge.json
 @@ -28,7 +28,7 @@
@@ -5722,7 +5725,36 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -20610,7 +20612,7 @@
+@@ -19070,7 +19072,7 @@
+    },
+    "courseId": "grade7",
+    "familyId": "mathmaster:asvab:mk:7.11C:larger-angle-from-a-ratio-and-a-third",
+-   "familyVersion": 2,
++   "familyVersion": 3,
+    "questionType": "multipleChoice",
+    "activityRole": "practice",
+    "difficultyBand": 4,
+@@ -19088,7 +19090,7 @@
+    "solutionReview": {
+     "headline": "Split what is left of $180^\\circ$ in the given ratio.",
+     "reasoning": [
+-     "The other two angles total $180 - {{c}} = {{p}}+{{q}}$ shares of ${{u}}^\\circ$.",
++     "The other two angles total $180 - {{c}} = {{both}}$ degrees. That is ${{p}} + {{q}} = {{shares}}$ equal shares of ${{u}}^\\circ$.",
+      "The larger takes ${{q}}$ of them, or ${{answer}}^\\circ$."
+     ],
+     "answerSummary": "It is ${{answer}}^\\circ$."
+@@ -19122,7 +19124,9 @@
+      "answer": "q*u",
+      "d_forgotFinalStep": "p*u",
+      "d_usedGivenValue": "(p+q)*u",
+-     "d_ratioReversed": "c"
++     "d_ratioReversed": "c",
++     "both": "180-c",
++     "shares": "p+q"
+     },
+     "constraints": [
+      "q>p",
+@@ -20610,7 +20614,7 @@
     },
     "courseId": "grade8",
     "familyId": "mathmaster:asvab:mk:8.2D:nearest-value-to-a-root",
@@ -5731,7 +5763,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -20629,7 +20631,7 @@
+@@ -20629,7 +20633,7 @@
     "solutionReview": {
      "headline": "Test a candidate by squaring it.",
      "reasoning": [
@@ -5740,7 +5772,7 @@ index 5e0c7c47b..d65b6cd67 100644
       "The whole numbers either side are further away, and half of ${{n}}$ is nowhere near."
      ],
      "answerSummary": "It is ${{near}}$."
-@@ -20649,6 +20651,7 @@
+@@ -20649,6 +20653,7 @@
       }
      },
      "derived": {
@@ -5748,7 +5780,7 @@ index 5e0c7c47b..d65b6cd67 100644
       "near": "round(sqrt(n)*10)/10",
       "low": "floor(sqrt(n))",
       "high": "floor(sqrt(n))+1",
-@@ -20742,7 +20745,7 @@
+@@ -20742,7 +20747,7 @@
     },
     "courseId": "grade8",
     "familyId": "mathmaster:asvab:mk:8.2D:multiple-of-a-fraction-that-brackets-a-root",
@@ -5757,7 +5789,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -20761,7 +20764,7 @@
+@@ -20761,7 +20766,7 @@
      "headline": "Scale the root by the denominator before rounding down.",
      "reasoning": [
       "Multiplying $\\sqrt{{{n}}}$ by ${{c}}$ and taking the whole-number part gives ${{answer}}$.",
@@ -5766,7 +5798,7 @@ index 5e0c7c47b..d65b6cd67 100644
      ],
      "answerSummary": "$k = {{answer}}$."
     },
-@@ -20785,6 +20788,7 @@
+@@ -20785,6 +20790,7 @@
       }
      },
      "derived": {
@@ -5774,7 +5806,7 @@ index 5e0c7c47b..d65b6cd67 100644
       "answer": "floor(sqrt(n)*c)",
       "d_partialTotal": "floor(sqrt(n))",
       "d_exponentError": "floor(n/c)",
-@@ -21019,7 +21023,7 @@
+@@ -21019,7 +21025,7 @@
     },
     "courseId": "grade8",
     "familyId": "mathmaster:asvab:mk:8.3A:point-after-two-dilations",
@@ -5783,7 +5815,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -21035,7 +21039,7 @@
+@@ -21035,7 +21041,7 @@
     },
     "prompt": "A dilation of factor ${{k}}$ about the origin is followed by one of factor ${{m}}$. Where does $({{x}}, {{y}})$ end up?",
     "solutionReview": {
@@ -5792,7 +5824,7 @@ index 5e0c7c47b..d65b6cd67 100644
      "reasoning": [
       "The first dilation gives $({{fx}}, {{fy}})$.",
       "The second multiplies both by ${{m}}$, giving $({{px}}, {{py}})$."
-@@ -22192,7 +22196,7 @@
+@@ -22192,7 +22198,7 @@
     },
     "courseId": "grade8",
     "familyId": "mathmaster:asvab:mk:8.3C:what-a-reduction-really-does",
@@ -5801,7 +5833,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -22208,7 +22212,7 @@
+@@ -22208,7 +22214,7 @@
     },
     "prompt": "A dilation about the origin uses a factor of $\\frac{{{p}}}{{{q}}}$, with ${{p}}$ below ${{q}}$. Which statement is true?",
     "solutionReview": {
@@ -5810,7 +5842,7 @@ index 5e0c7c47b..d65b6cd67 100644
      "reasoning": [
       "A factor below $1$ multiplies every distance from the origin by less than $1$.",
       "Angles are untouched, and the area shrinks by the square of the factor."
-@@ -23575,7 +23579,7 @@
+@@ -23575,7 +23581,7 @@
     },
     "courseId": "grade8",
     "familyId": "mathmaster:asvab:mk:8.4C:claim-about-a-tank-that-starts-full",
@@ -5819,7 +5851,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -23589,17 +23593,17 @@
+@@ -23589,17 +23595,17 @@
      "source": "MathMaster ASVAB fidelity rebuild",
      "kit": "ccmr-asvab-v2.1"
     },
@@ -5840,7 +5872,7 @@ index 5e0c7c47b..d65b6cd67 100644
     ],
     "supportHints": [
      "Substitute $x = 0$ and read the result."
-@@ -23633,17 +23637,17 @@
+@@ -23633,17 +23639,17 @@
     "choices": [
      {
       "id": "choice-a",
@@ -5861,7 +5893,7 @@ index 5e0c7c47b..d65b6cd67 100644
       "error": "usedGivenValue"
      },
      {
-@@ -23676,7 +23680,7 @@
+@@ -23676,7 +23682,7 @@
      ],
      "directAssessmentEvidence": true,
      "sourceFamilyId": "mathmaster:asvab:mk:8.4C:claim-about-a-tank-that-starts-full",
@@ -5870,7 +5902,7 @@ index 5e0c7c47b..d65b6cd67 100644
     }
    },
    {
-@@ -23707,7 +23711,7 @@
+@@ -23707,7 +23713,7 @@
     },
     "courseId": "grade8",
     "familyId": "mathmaster:asvab:mk:8.5A:gap-between-two-constants",
@@ -5879,7 +5911,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -23877,7 +23881,7 @@
+@@ -23877,7 +23883,7 @@
     },
     "courseId": "grade8",
     "familyId": "mathmaster:asvab:mk:8.5A:length-that-matches-another-cost",
@@ -5888,7 +5920,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -23891,17 +23895,17 @@
+@@ -23891,17 +23897,17 @@
      "source": "MathMaster ASVAB fidelity rebuild",
      "kit": "ccmr-asvab-v2.1"
     },
@@ -5911,7 +5943,7 @@ index 5e0c7c47b..d65b6cd67 100644
     ],
     "supportHints": [
      "Work out the cost of the chain first."
-@@ -23990,7 +23994,7 @@
+@@ -23990,7 +23996,7 @@
      ],
      "directAssessmentEvidence": true,
      "sourceFamilyId": "mathmaster:asvab:mk:8.5A:length-that-matches-another-cost",
@@ -5920,7 +5952,7 @@ index 5e0c7c47b..d65b6cd67 100644
     }
    },
    {
-@@ -24570,7 +24574,7 @@
+@@ -24570,7 +24576,7 @@
     },
     "courseId": "grade8",
     "familyId": "mathmaster:asvab:mk:8.5E:extra-stretch-between-two-loads",
@@ -5929,7 +5961,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -25141,7 +25145,7 @@
+@@ -25141,7 +25147,7 @@
     },
     "courseId": "grade8",
     "familyId": "mathmaster:asvab:mk:8.5F:setup-fee-behind-a-unit-cost",
@@ -5938,7 +5970,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -25155,7 +25159,7 @@
+@@ -25155,7 +25161,7 @@
      "source": "MathMaster ASVAB fidelity rebuild",
      "kit": "ccmr-asvab-v2.1"
     },
@@ -5947,7 +5979,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "solutionReview": {
      "headline": "The per-copy excess times the run gives the fee.",
      "reasoning": [
-@@ -25254,7 +25258,7 @@
+@@ -25254,7 +25260,7 @@
      ],
      "directAssessmentEvidence": true,
      "sourceFamilyId": "mathmaster:asvab:mk:8.5F:setup-fee-behind-a-unit-cost",
@@ -5956,7 +5988,7 @@ index 5e0c7c47b..d65b6cd67 100644
     }
    },
    {
-@@ -25880,7 +25884,7 @@
+@@ -25880,7 +25886,7 @@
     },
     "courseId": "grade8",
     "familyId": "mathmaster:asvab:mk:8.5H:length-where-two-suppliers-level",
@@ -5965,7 +5997,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -25894,20 +25898,20 @@
+@@ -25894,20 +25900,20 @@
      "source": "MathMaster ASVAB fidelity rebuild",
      "kit": "ccmr-asvab-v2.1"
     },
@@ -5992,7 +6024,7 @@ index 5e0c7c47b..d65b6cd67 100644
     ],
     "generator": {
      "parameters": {
-@@ -25995,7 +25999,7 @@
+@@ -25995,7 +26001,7 @@
      ],
      "directAssessmentEvidence": true,
      "sourceFamilyId": "mathmaster:asvab:mk:8.5H:length-where-two-suppliers-level",
@@ -6001,7 +6033,7 @@ index 5e0c7c47b..d65b6cd67 100644
     }
    },
    {
-@@ -26026,7 +26030,7 @@
+@@ -26026,7 +26032,7 @@
     },
     "courseId": "grade8",
     "familyId": "mathmaster:asvab:mk:8.5H:fare-a-proportional-rule-would-give",
@@ -6010,7 +6042,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -26044,7 +26048,7 @@
+@@ -26044,7 +26050,7 @@
     "solutionReview": {
      "headline": "Proportional means one rate applies at every distance.",
      "reasoning": [
@@ -6019,7 +6051,7 @@ index 5e0c7c47b..d65b6cd67 100644
       "Over ${{d2}}$ km that comes to $\\${{answer}}$."
      ],
      "answerSummary": "It would be $\\${{answer}}$."
-@@ -26179,7 +26183,7 @@
+@@ -26179,7 +26185,7 @@
     },
     "courseId": "grade8",
     "familyId": "mathmaster:asvab:mk:8.5H:change-that-would-make-a-charge-proportional",
@@ -6028,7 +6060,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -26193,14 +26197,14 @@
+@@ -26193,14 +26199,14 @@
      "source": "MathMaster ASVAB fidelity rebuild",
      "kit": "ccmr-asvab-v2.1"
     },
@@ -6046,7 +6078,7 @@ index 5e0c7c47b..d65b6cd67 100644
     },
     "attemptFeedback": [
      "Changing the hourly rate leaves the fixed charge exactly where it is."
-@@ -26229,7 +26233,7 @@
+@@ -26229,7 +26235,7 @@
     "choices": [
      {
       "id": "choice-a",
@@ -6055,7 +6087,7 @@ index 5e0c7c47b..d65b6cd67 100644
      },
      {
       "id": "choice-b",
-@@ -26238,7 +26242,7 @@
+@@ -26238,7 +26244,7 @@
      },
      {
       "id": "choice-c",
@@ -6064,7 +6096,7 @@ index 5e0c7c47b..d65b6cd67 100644
       "error": "partialTotal"
      },
      {
-@@ -26272,7 +26276,7 @@
+@@ -26272,7 +26278,7 @@
      ],
      "directAssessmentEvidence": true,
      "sourceFamilyId": "mathmaster:asvab:mk:8.5H:change-that-would-make-a-charge-proportional",
@@ -6073,7 +6105,7 @@ index 5e0c7c47b..d65b6cd67 100644
     }
    },
    {
-@@ -26303,7 +26307,7 @@
+@@ -26303,7 +26309,7 @@
     },
     "courseId": "grade8",
     "familyId": "mathmaster:asvab:mk:8.5I:equation-for-a-tank-that-gains-and-loses",
@@ -6082,7 +6114,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -26317,12 +26321,12 @@
+@@ -26317,12 +26323,12 @@
      "source": "MathMaster ASVAB fidelity rebuild",
      "kit": "ccmr-asvab-v2.1"
     },
@@ -6098,7 +6130,7 @@ index 5e0c7c47b..d65b6cd67 100644
      ],
      "answerSummary": "It is $y = ({{m}} - {{c}})x + {{b}}$."
     },
-@@ -26402,7 +26406,7 @@
+@@ -26402,7 +26408,7 @@
      ],
      "directAssessmentEvidence": true,
      "sourceFamilyId": "mathmaster:asvab:mk:8.5I:equation-for-a-tank-that-gains-and-loses",
@@ -6107,7 +6139,7 @@ index 5e0c7c47b..d65b6cd67 100644
     }
    },
    {
-@@ -26433,7 +26437,7 @@
+@@ -26433,7 +26439,7 @@
     },
     "courseId": "grade8",
     "familyId": "mathmaster:asvab:mk:8.5I:input-where-a-linear-rule-reaches-zero",
@@ -6116,7 +6148,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -26457,10 +26461,10 @@
+@@ -26457,10 +26463,10 @@
      "answerSummary": "$x = {{answer}}$."
     },
     "attemptFeedback": [
@@ -6129,7 +6161,7 @@ index 5e0c7c47b..d65b6cd67 100644
     ],
     "generator": {
      "parameters": {
-@@ -26586,7 +26590,7 @@
+@@ -26586,7 +26592,7 @@
     },
     "courseId": "grade8",
     "familyId": "mathmaster:asvab:mk:8.5I:falling-line-written-as-a-rising-one",
@@ -6138,7 +6170,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -26636,7 +26640,7 @@
+@@ -26636,7 +26642,7 @@
     "choices": [
      {
       "id": "choice-a",
@@ -6147,7 +6179,7 @@ index 5e0c7c47b..d65b6cd67 100644
       "error": "ratioReversed"
      },
      {
-@@ -27542,7 +27546,7 @@
+@@ -27542,7 +27548,7 @@
     },
     "courseId": "grade8",
     "familyId": "mathmaster:asvab:mk:8.6C:perimeter-of-the-square-on-the-longest-side",
@@ -6156,7 +6188,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -27973,7 +27977,7 @@
+@@ -27973,7 +27979,7 @@
     },
     "courseId": "grade8",
     "familyId": "mathmaster:asvab:mk:8.7A:space-left-round-a-sphere-in-a-drum",
@@ -6165,7 +6197,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -28381,7 +28385,7 @@
+@@ -28381,7 +28387,7 @@
     },
     "courseId": "grade8",
     "familyId": "mathmaster:asvab:mk:8.7B:surface-of-an-open-tin",
@@ -6174,7 +6206,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -28395,20 +28399,20 @@
+@@ -28395,20 +28401,20 @@
      "source": "MathMaster ASVAB fidelity rebuild",
      "kit": "ccmr-asvab-v2.1"
     },
@@ -6200,7 +6232,7 @@ index 5e0c7c47b..d65b6cd67 100644
     ],
     "generator": {
      "parameters": {
-@@ -28488,7 +28492,7 @@
+@@ -28488,7 +28494,7 @@
      ],
      "directAssessmentEvidence": true,
      "sourceFamilyId": "mathmaster:asvab:mk:8.7B:surface-of-an-open-tin",
@@ -6209,7 +6241,7 @@ index 5e0c7c47b..d65b6cd67 100644
     }
    },
    {
-@@ -28519,7 +28523,7 @@
+@@ -28519,7 +28525,7 @@
     },
     "courseId": "grade8",
     "familyId": "mathmaster:asvab:mk:8.7B:height-from-a-curved-surface",
@@ -6218,7 +6250,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -28533,11 +28537,11 @@
+@@ -28533,11 +28539,11 @@
      "source": "MathMaster ASVAB fidelity rebuild",
      "kit": "ccmr-asvab-v2.1"
     },
@@ -6232,7 +6264,7 @@ index 5e0c7c47b..d65b6cd67 100644
       "So $h = {{S}} \\div (2 \\times {{r}}) = {{answer}}$ cm."
      ],
      "answerSummary": "It is ${{answer}}$ cm tall."
-@@ -28628,7 +28632,7 @@
+@@ -28628,7 +28634,7 @@
      ],
      "directAssessmentEvidence": true,
      "sourceFamilyId": "mathmaster:asvab:mk:8.7B:height-from-a-curved-surface",
@@ -6241,7 +6273,7 @@ index 5e0c7c47b..d65b6cd67 100644
     }
    },
    {
-@@ -28659,7 +28663,7 @@
+@@ -28659,7 +28665,7 @@
     },
     "courseId": "grade8",
     "familyId": "mathmaster:asvab:mk:8.7B:what-widening-and-shortening-does",
@@ -6250,7 +6282,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -28673,7 +28677,7 @@
+@@ -28673,7 +28679,7 @@
      "source": "MathMaster ASVAB fidelity rebuild",
      "kit": "ccmr-asvab-v2.1"
     },
@@ -6259,7 +6291,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "solutionReview": {
      "headline": "The ends depend on the radius alone.",
      "reasoning": [
-@@ -28753,7 +28757,7 @@
+@@ -28753,7 +28759,7 @@
      ],
      "directAssessmentEvidence": true,
      "sourceFamilyId": "mathmaster:asvab:mk:8.7B:what-widening-and-shortening-does",
@@ -6268,7 +6300,7 @@ index 5e0c7c47b..d65b6cd67 100644
     }
    },
    {
-@@ -28784,7 +28788,7 @@
+@@ -28784,7 +28790,7 @@
     },
     "courseId": "grade8",
     "familyId": "mathmaster:asvab:mk:8.7C:how-far-a-brace-exceeds-a-side",
@@ -6277,7 +6309,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -29580,7 +29584,7 @@
+@@ -29580,7 +29586,7 @@
     },
     "courseId": "grade8",
     "familyId": "mathmaster:asvab:mk:8.7D:pair-the-same-distance-apart",
@@ -6286,7 +6318,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -29599,7 +29603,7 @@
+@@ -29599,7 +29605,7 @@
      "headline": "The same two moves give the same distance, wherever they start.",
      "reasoning": [
       "Distance depends only on the horizontal and vertical moves, here ${{a}}$ and ${{b}}$.",
@@ -6295,7 +6327,7 @@ index 5e0c7c47b..d65b6cd67 100644
      ],
      "answerSummary": "It is $({{p}}, {{q}})$ and $({{px}}, {{py}})$."
     },
-@@ -29883,7 +29887,7 @@
+@@ -29883,7 +29889,7 @@
     },
     "courseId": "grade8",
     "familyId": "mathmaster:asvab:mk:8.8A:monthly-charge-that-levels-two-plans",
@@ -6304,7 +6336,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -29901,7 +29905,7 @@
+@@ -29901,7 +29907,7 @@
     "solutionReview": {
      "headline": "Spread the fee gap over the months to get the rate gap.",
      "reasoning": [
@@ -6313,7 +6345,7 @@ index 5e0c7c47b..d65b6cd67 100644
       "That needs ${{g}}$ more a month, or ${{answer}}$."
      ],
      "answerSummary": "$m = {{answer}}$."
-@@ -30314,7 +30318,7 @@
+@@ -30314,7 +30320,7 @@
     },
     "courseId": "grade8",
     "familyId": "mathmaster:asvab:mk:8.8C:constant-that-puts-the-crossing-in-place",
@@ -6322,7 +6354,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -30338,7 +30342,7 @@
+@@ -30338,7 +30344,7 @@
      "answerSummary": "$c = {{answer}}$."
     },
     "attemptFeedback": [
@@ -6331,7 +6363,7 @@ index 5e0c7c47b..d65b6cd67 100644
     ],
     "supportHints": [
      "The two $x$ terms differ by ${{gap}}$ for each unit of $x$."
-@@ -30463,7 +30467,7 @@
+@@ -30463,7 +30469,7 @@
     },
     "courseId": "grade8",
     "familyId": "mathmaster:asvab:mk:8.8C:what-a-false-statement-settles",
@@ -6340,7 +6372,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -30481,7 +30485,7 @@
+@@ -30481,7 +30487,7 @@
     "solutionReview": {
      "headline": "A false statement with no $x$ left means no solutions.",
      "reasoning": [
@@ -6349,7 +6381,7 @@ index 5e0c7c47b..d65b6cd67 100644
       "Since ${{a}}$ is not ${{b}}$, no value of $x$ can make the equation true."
      ],
      "answerSummary": "There are none."
-@@ -30587,7 +30591,7 @@
+@@ -30587,7 +30593,7 @@
     },
     "courseId": "grade8",
     "familyId": "mathmaster:asvab:mk:8.8D:gap-between-two-exterior-angles",
@@ -6358,7 +6390,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -30864,7 +30868,7 @@
+@@ -30864,7 +30870,7 @@
     },
     "courseId": "grade8",
     "familyId": "mathmaster:asvab:mk:8.8D:gap-between-two-partners-of-one-angle",
@@ -6367,7 +6399,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -30878,20 +30882,20 @@
+@@ -30878,20 +30884,20 @@
      "source": "MathMaster ASVAB fidelity rebuild",
      "kit": "ccmr-asvab-v2.1"
     },
@@ -6395,7 +6427,7 @@ index 5e0c7c47b..d65b6cd67 100644
     ],
     "generator": {
      "parameters": {
-@@ -30912,6 +30916,7 @@
+@@ -30912,6 +30918,7 @@
       "a!=90",
       "180-2*a>6",
       "abs(180-3*a)>4",
@@ -6403,7 +6435,7 @@ index 5e0c7c47b..d65b6cd67 100644
       "answer!=d_forgotFinalStep",
       "answer!=d_usedGivenValue",
       "answer!=d_signError",
-@@ -30967,7 +30972,7 @@
+@@ -30967,7 +30974,7 @@
      ],
      "directAssessmentEvidence": true,
      "sourceFamilyId": "mathmaster:asvab:mk:8.8D:gap-between-two-partners-of-one-angle",
@@ -6412,7 +6444,7 @@ index 5e0c7c47b..d65b6cd67 100644
     }
    },
    {
-@@ -30998,7 +31003,7 @@
+@@ -30998,7 +31005,7 @@
     },
     "courseId": "grade8",
     "familyId": "mathmaster:asvab:mk:8.9:sum-of-the-crossing-coordinates",
@@ -6421,7 +6453,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -31063,6 +31068,7 @@
+@@ -31063,6 +31070,7 @@
       "m1-gap>0",
       "abs(b1+b2-(u+m1*u+b1))>5",
       "u+m1*u+b1>12",
@@ -6429,7 +6461,7 @@ index 5e0c7c47b..d65b6cd67 100644
       "answer!=d_forgotFinalStep",
       "answer!=d_usedGivenValue",
       "answer!=d_orderOfOperations",
-@@ -31149,7 +31155,7 @@
+@@ -31149,7 +31157,7 @@
     },
     "courseId": "grade8",
     "familyId": "mathmaster:asvab:mk:8.9:third-line-through-the-same-crossing",
@@ -6438,7 +6470,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -31721,7 +31727,7 @@
+@@ -31721,7 +31729,7 @@
     },
     "courseId": "algebra1",
     "familyId": "mathmaster:asvab:mk:A.2A:claim-about-a-range-on-a-closed-domain",
@@ -6447,7 +6479,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -31740,7 +31746,7 @@
+@@ -31740,7 +31748,7 @@
      "headline": "The sign of the slope decides which endpoint is which.",
      "reasoning": [
       "A negative slope would send the largest input to the smallest output.",
@@ -6456,7 +6488,7 @@ index 5e0c7c47b..d65b6cd67 100644
      ],
      "answerSummary": "The claim ignores a negative slope."
     },
-@@ -32730,7 +32736,7 @@
+@@ -32730,7 +32738,7 @@
     },
     "courseId": "algebra1",
     "familyId": "mathmaster:asvab:mk:A.2D:input-behind-a-chained-variation",
@@ -6465,7 +6497,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -32748,7 +32754,7 @@
+@@ -32748,7 +32756,7 @@
     "solutionReview": {
      "headline": "Chained variations multiply their constants.",
      "reasoning": [
@@ -6474,7 +6506,7 @@ index 5e0c7c47b..d65b6cd67 100644
       "Setting that to ${{t}}$ gives $x = {{answer}}$."
      ],
      "answerSummary": "$x = {{answer}}$."
-@@ -32778,6 +32784,7 @@
+@@ -32778,6 +32786,7 @@
       }
      },
      "derived": {
@@ -6482,7 +6514,7 @@ index 5e0c7c47b..d65b6cd67 100644
       "t": "k*j*j*w",
       "answer": "j*w",
       "d_forgotFinalStep": "k*j*w",
-@@ -33293,7 +33300,7 @@
+@@ -33293,7 +33302,7 @@
     },
     "courseId": "algebra1",
     "familyId": "mathmaster:asvab:mk:A.2E:gap-between-two-parallel-lines-at-an-input",
@@ -6491,7 +6523,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -33564,7 +33571,7 @@
+@@ -33564,7 +33573,7 @@
     },
     "courseId": "algebra1",
     "familyId": "mathmaster:asvab:mk:A.2F:axis-crossing-of-a-perpendicular-line",
@@ -6500,7 +6532,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -34426,7 +34433,7 @@
+@@ -34426,7 +34435,7 @@
     },
     "courseId": "algebra1",
     "familyId": "mathmaster:asvab:mk:A.2I:system-with-a-refund",
@@ -6509,7 +6541,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -34440,7 +34447,7 @@
+@@ -34440,7 +34449,7 @@
      "source": "MathMaster ASVAB fidelity rebuild",
      "kit": "ccmr-asvab-v2.1"
     },
@@ -6518,7 +6550,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "solutionReview": {
      "headline": "Counting has coefficients of one; money carries the prices.",
      "reasoning": [
-@@ -34540,7 +34547,7 @@
+@@ -34540,7 +34549,7 @@
      ],
      "directAssessmentEvidence": true,
      "sourceFamilyId": "mathmaster:asvab:mk:A.2I:system-with-a-refund",
@@ -6527,7 +6559,7 @@ index 5e0c7c47b..d65b6cd67 100644
     }
    },
    {
-@@ -34714,7 +34721,7 @@
+@@ -34714,7 +34723,7 @@
     },
     "courseId": "algebra1",
     "familyId": "mathmaster:asvab:mk:A.2I:claim-about-a-counting-and-money-system",
@@ -6536,7 +6568,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -34728,7 +34735,7 @@
+@@ -34728,7 +34737,7 @@
      "source": "MathMaster ASVAB fidelity rebuild",
      "kit": "ccmr-asvab-v2.1"
     },
@@ -6545,7 +6577,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "solutionReview": {
      "headline": "Counting and money weight the unknowns differently.",
      "reasoning": [
-@@ -34812,7 +34819,7 @@
+@@ -34812,7 +34821,7 @@
      ],
      "directAssessmentEvidence": true,
      "sourceFamilyId": "mathmaster:asvab:mk:A.2I:claim-about-a-counting-and-money-system",
@@ -6554,7 +6586,7 @@ index 5e0c7c47b..d65b6cd67 100644
     }
    },
    {
-@@ -35271,7 +35278,7 @@
+@@ -35271,7 +35280,7 @@
     },
     "courseId": "algebra1",
     "familyId": "mathmaster:asvab:mk:A.3C:litres-left-before-a-tank-empties",
@@ -6563,7 +6595,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -35285,14 +35292,14 @@
+@@ -35285,14 +35294,14 @@
      "source": "MathMaster ASVAB fidelity rebuild",
      "kit": "ccmr-asvab-v2.1"
     },
@@ -6581,7 +6613,7 @@ index 5e0c7c47b..d65b6cd67 100644
     },
     "attemptFeedback": [
      "Counting ${{g}}$ minutes from the start measures from the wrong end."
-@@ -35385,7 +35392,7 @@
+@@ -35385,7 +35394,7 @@
      ],
      "directAssessmentEvidence": true,
      "sourceFamilyId": "mathmaster:asvab:mk:A.3C:litres-left-before-a-tank-empties",
@@ -6590,7 +6622,7 @@ index 5e0c7c47b..d65b6cd67 100644
     }
    },
    {
-@@ -37326,7 +37333,7 @@
+@@ -37326,7 +37335,7 @@
     },
     "courseId": "algebra1",
     "familyId": "mathmaster:asvab:mk:A.5C:how-much-heavier-a-crate-is",
@@ -6599,7 +6631,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 5,
-@@ -37891,7 +37898,7 @@
+@@ -37891,7 +37900,7 @@
     },
     "courseId": "algebra1",
     "familyId": "mathmaster:asvab:mk:A.7A:vertex-from-standard-form",
@@ -6608,7 +6640,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -37905,7 +37912,7 @@
+@@ -37905,7 +37914,7 @@
      "source": "MathMaster ASVAB fidelity rebuild",
      "kit": "ccmr-asvab-v2.1"
     },
@@ -6617,7 +6649,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "solutionReview": {
      "headline": "Find the axis first, then evaluate there.",
      "reasoning": [
-@@ -37996,7 +38003,7 @@
+@@ -37996,7 +38005,7 @@
      ],
      "directAssessmentEvidence": true,
      "sourceFamilyId": "mathmaster:asvab:mk:A.7A:vertex-from-standard-form",
@@ -6626,7 +6658,7 @@ index 5e0c7c47b..d65b6cd67 100644
     }
    },
    {
-@@ -38170,7 +38177,7 @@
+@@ -38170,7 +38179,7 @@
     },
     "courseId": "algebra1",
     "familyId": "mathmaster:asvab:mk:A.7A:claim-about-a-parabola-in-vertex-form",
@@ -6635,7 +6667,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -38184,7 +38191,7 @@
+@@ -38184,7 +38193,7 @@
      "source": "MathMaster ASVAB fidelity rebuild",
      "kit": "ccmr-asvab-v2.1"
     },
@@ -6644,7 +6676,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "solutionReview": {
      "headline": "Vertex form shows the axis directly, sign included.",
      "reasoning": [
-@@ -38271,7 +38278,7 @@
+@@ -38271,7 +38280,7 @@
      ],
      "directAssessmentEvidence": true,
      "sourceFamilyId": "mathmaster:asvab:mk:A.7A:claim-about-a-parabola-in-vertex-form",
@@ -6653,7 +6685,7 @@ index 5e0c7c47b..d65b6cd67 100644
     }
    },
    {
-@@ -38302,7 +38309,7 @@
+@@ -38302,7 +38311,7 @@
     },
     "courseId": "algebra1",
     "familyId": "mathmaster:asvab:mk:A.7B:axis-of-symmetry-from-two-zeros",
@@ -6662,7 +6694,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -38436,7 +38443,7 @@
+@@ -38436,7 +38445,7 @@
     },
     "courseId": "algebra1",
     "familyId": "mathmaster:asvab:mk:A.7B:coefficient-total-from-two-zeros",
@@ -6671,7 +6703,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -38455,7 +38462,7 @@
+@@ -38455,7 +38464,7 @@
      "headline": "Expand the factored form and read the coefficients.",
      "reasoning": [
       "With zeros ${{r}}$ and $-{{s}}$ the quadratic is $(x - {{r}})(x + {{s}})$.",
@@ -6680,7 +6712,7 @@ index 5e0c7c47b..d65b6cd67 100644
      ],
      "answerSummary": "It is ${{answer}}$."
     },
-@@ -38479,6 +38486,7 @@
+@@ -38479,6 +38488,7 @@
       }
      },
      "derived": {
@@ -6688,7 +6720,7 @@ index 5e0c7c47b..d65b6cd67 100644
       "answer": "s-r-r*s",
       "d_operationInverted": "s-r+r*s",
       "d_signError": "r-s-r*s",
-@@ -38698,7 +38706,7 @@
+@@ -38698,7 +38708,7 @@
     },
     "courseId": "algebra1",
     "familyId": "mathmaster:asvab:mk:A.8A:gap-between-the-two-roots",
@@ -6697,7 +6729,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -39101,7 +39109,7 @@
+@@ -39101,7 +39111,7 @@
     },
     "courseId": "algebra1",
     "familyId": "mathmaster:asvab:mk:A.10A:subtract-from-a-doubled-polynomial",
@@ -6706,7 +6738,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -39119,10 +39127,10 @@
+@@ -39119,10 +39129,10 @@
     "solutionReview": {
      "headline": "Double every term, then subtract every term.",
      "reasoning": [
@@ -6720,7 +6752,7 @@ index 5e0c7c47b..d65b6cd67 100644
     },
     "attemptFeedback": [
      "The minus sign in front of the bracket changes every sign inside it."
-@@ -39164,6 +39172,9 @@
+@@ -39164,6 +39174,9 @@
       }
      },
      "derived": {
@@ -6730,7 +6762,7 @@ index 5e0c7c47b..d65b6cd67 100644
       "qa": "2*a-d",
       "qb": "2*b-e",
       "qc": "2*c-f",
-@@ -39188,11 +39199,11 @@
+@@ -39188,11 +39201,11 @@
     "choices": [
      {
       "id": "choice-a",
@@ -6744,7 +6776,7 @@ index 5e0c7c47b..d65b6cd67 100644
       "error": "signError"
      },
      {
-@@ -39202,7 +39213,7 @@
+@@ -39202,7 +39215,7 @@
      },
      {
       "id": "choice-d",
@@ -6753,7 +6785,7 @@ index 5e0c7c47b..d65b6cd67 100644
       "error": "partialTotal"
      }
     ],
-@@ -40089,7 +40100,7 @@
+@@ -40089,7 +40102,7 @@
     },
     "courseId": "algebra1",
     "familyId": "mathmaster:asvab:mk:A.10C:how-much-longer-the-other-side-is",
@@ -6762,7 +6794,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -40353,7 +40364,7 @@
+@@ -40353,7 +40366,7 @@
     },
     "courseId": "algebra1",
     "familyId": "mathmaster:asvab:mk:A.10D:two-brackets-one-subtracted",
@@ -6771,7 +6803,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -40426,7 +40437,9 @@
+@@ -40426,7 +40439,9 @@
       "k*a-m*c>0",
       "m*d-k*b>0",
       "d-b!=m*d-k*b",
@@ -6782,7 +6814,7 @@ index 5e0c7c47b..d65b6cd67 100644
      ]
     },
     "assessmentItemFormat": "multipleChoice",
-@@ -41120,7 +41133,7 @@
+@@ -41120,7 +41135,7 @@
     },
     "courseId": "algebra1",
     "familyId": "mathmaster:asvab:mk:A.10E:claim-about-a-monic-factorisation",
@@ -6791,7 +6823,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -41138,7 +41151,7 @@
+@@ -41138,7 +41153,7 @@
     "solutionReview": {
      "headline": "Add for the middle, multiply for the constant.",
      "reasoning": [
@@ -6800,7 +6832,7 @@ index 5e0c7c47b..d65b6cd67 100644
       "The two constants add for the middle term and multiply for the last one."
      ],
      "answerSummary": "The middle coefficient is ${{sum}}$."
-@@ -41520,7 +41533,7 @@
+@@ -41520,7 +41535,7 @@
     },
     "courseId": "algebra1",
     "familyId": "mathmaster:asvab:mk:A.10F:expression-that-is-not-a-difference-of-squares",
@@ -6809,7 +6841,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -41559,7 +41572,7 @@
+@@ -41559,7 +41574,7 @@
      "headline": "The pattern is a difference, never a sum.",
      "reasoning": [
       "The pattern needs one square taken away from another.",
@@ -6818,7 +6850,7 @@ index 5e0c7c47b..d65b6cd67 100644
      ],
      "answerSummary": "It is $x^2 + {{bSq}}$."
     },
-@@ -41668,7 +41681,7 @@
+@@ -41668,7 +41683,7 @@
     },
     "courseId": "algebra1",
     "familyId": "mathmaster:asvab:mk:A.11A:combine-two-scaled-roots",
@@ -6827,7 +6859,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -41684,7 +41697,7 @@
+@@ -41684,7 +41699,7 @@
     },
     "prompt": "Simplify ${{k}}\\sqrt{{{a}}} + {{m}}\\sqrt{{{b}}}$.",
     "solutionReview": {
@@ -6836,7 +6868,7 @@ index 5e0c7c47b..d65b6cd67 100644
      "reasoning": [
       "$\\sqrt{{{a}}}$ is ${{p}}\\sqrt{{{r}}}$ and $\\sqrt{{{b}}}$ is ${{q}}\\sqrt{{{r}}}$.",
       "Adding gives $({{k}} \\times {{p}} + {{m}} \\times {{q}})\\sqrt{{{r}}}$."
-@@ -41692,7 +41705,7 @@
+@@ -41692,7 +41707,7 @@
      "answerSummary": "It is ${{coef}}\\sqrt{{{r}}}$."
     },
     "attemptFeedback": [
@@ -6845,7 +6877,7 @@ index 5e0c7c47b..d65b6cd67 100644
     ],
     "supportHints": [
      "Pull the square factors out of each root first."
-@@ -42090,7 +42103,7 @@
+@@ -42090,7 +42105,7 @@
     },
     "courseId": "algebra1",
     "familyId": "mathmaster:asvab:mk:A.11B:power-of-a-scaled-term-over-a-power",
@@ -6854,7 +6886,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -42163,7 +42176,7 @@
+@@ -42163,7 +42178,7 @@
      },
      {
       "id": "choice-b",
@@ -6863,7 +6895,7 @@ index 5e0c7c47b..d65b6cd67 100644
       "error": "exponentError"
      },
      {
-@@ -42372,7 +42385,7 @@
+@@ -42372,7 +42387,7 @@
     },
     "courseId": "algebra1",
     "familyId": "mathmaster:asvab:mk:A.11B:claim-about-two-powers-of-the-same-base",
@@ -6872,7 +6904,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -42421,7 +42434,8 @@
+@@ -42421,7 +42436,8 @@
      },
      "constraints": [
       "a>b",
@@ -6882,7 +6914,7 @@ index 5e0c7c47b..d65b6cd67 100644
      ]
     },
     "assessmentItemFormat": "multipleChoice",
-@@ -44382,7 +44396,7 @@
+@@ -44382,7 +44398,7 @@
     },
     "courseId": "algebra2",
     "familyId": "mathmaster:asvab:mk:A2.4F:shift-behind-a-known-radical-solution",
@@ -6891,7 +6923,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -45187,7 +45201,7 @@
+@@ -45187,7 +45203,7 @@
     },
     "courseId": "algebra2",
     "familyId": "mathmaster:asvab:mk:A2.6B:extra-capacity-of-a-larger-cubical-tank",
@@ -6900,7 +6932,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -45201,11 +45215,11 @@
+@@ -45201,11 +45217,11 @@
      "source": "MathMaster ASVAB fidelity rebuild",
      "kit": "ccmr-asvab-v2.1"
     },
@@ -6914,7 +6946,7 @@ index 5e0c7c47b..d65b6cd67 100644
       "The second holds ${{s2}}^{3}$, which is ${{answer}}$ more."
      ],
      "answerSummary": "It holds ${{answer}}$ more."
-@@ -45295,7 +45309,7 @@
+@@ -45295,7 +45311,7 @@
      ],
      "directAssessmentEvidence": true,
      "sourceFamilyId": "mathmaster:asvab:mk:A2.6B:extra-capacity-of-a-larger-cubical-tank",
@@ -6923,7 +6955,7 @@ index 5e0c7c47b..d65b6cd67 100644
     }
    },
    {
-@@ -45591,7 +45605,7 @@
+@@ -45591,7 +45607,7 @@
     },
     "courseId": "algebra2",
     "familyId": "mathmaster:asvab:mk:A2.6E:other-solution-of-an-absolute-value-equation",
@@ -6932,7 +6964,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -45607,7 +45621,7 @@
+@@ -45607,7 +45623,7 @@
     },
     "prompt": "The equation $\\left|x - p\\right| = {{d}}$ has ${{high}}$ as its larger solution. What is the other?",
     "solutionReview": {
@@ -6941,7 +6973,7 @@ index 5e0c7c47b..d65b6cd67 100644
      "reasoning": [
       "The two solutions sit ${{d}}$ either side of $p$, so they are $2 \\times {{d}}$ apart.",
       "The other is ${{high}} - 2 \\times {{d}} = {{answer}}$."
-@@ -45615,7 +45629,7 @@
+@@ -45615,7 +45631,7 @@
      "answerSummary": "It is ${{answer}}$."
     },
     "attemptFeedback": [
@@ -6950,7 +6982,7 @@ index 5e0c7c47b..d65b6cd67 100644
     ],
     "supportHints": [
      "How far apart are the two solutions?"
-@@ -46290,7 +46304,7 @@
+@@ -46290,7 +46306,7 @@
     },
     "courseId": "algebra2",
     "familyId": "mathmaster:asvab:mk:A2.6L:fall-in-y-across-two-inputs",
@@ -6959,7 +6991,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -46718,7 +46732,7 @@
+@@ -46718,7 +46734,7 @@
     },
     "courseId": "algebra2",
     "familyId": "mathmaster:asvab:mk:A2.7B:how-much-a-box-beats-a-cube",
@@ -6968,7 +7000,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -46736,7 +46750,7 @@
+@@ -46736,7 +46752,7 @@
     "solutionReview": {
      "headline": "Expand both volumes at the given value, then compare.",
      "reasoning": [
@@ -6977,7 +7009,7 @@ index 5e0c7c47b..d65b6cd67 100644
       "The difference is ${{answer}}$ cubic cm."
      ],
      "answerSummary": "It holds ${{answer}}$ more."
-@@ -46766,6 +46780,8 @@
+@@ -46766,6 +46782,8 @@
       }
      },
      "derived": {
@@ -6986,7 +7018,7 @@ index 5e0c7c47b..d65b6cd67 100644
       "answer": "v*(v+p)*(v+q)-v*v*v",
       "d_forgotFinalStep": "v*(v+p)*(v+q)",
       "d_usedGivenValue": "v*v*v",
-@@ -47967,7 +47983,7 @@
+@@ -47967,7 +47985,7 @@
     },
     "courseId": "algebra2",
     "familyId": "mathmaster:asvab:mk:A2.7E:what-the-cube-difference-divides-to",
@@ -6995,7 +7027,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -47985,7 +48001,7 @@
+@@ -47985,7 +48003,7 @@
     "solutionReview": {
      "headline": "A difference of cubes hands back its second factor on division.",
      "reasoning": [
@@ -7004,7 +7036,7 @@ index 5e0c7c47b..d65b6cd67 100644
       "Dividing by ${{gap}}$ leaves ${{answer}}$."
      ],
      "answerSummary": "The result is ${{answer}}$."
-@@ -48520,7 +48536,7 @@
+@@ -48520,7 +48538,7 @@
     },
     "courseId": "algebra2",
     "familyId": "mathmaster:asvab:mk:A2.7F:lowest-terms-over-a-difference-of-squares",
@@ -7013,7 +7045,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 5,
-@@ -48536,7 +48552,7 @@
+@@ -48536,7 +48554,7 @@
     },
     "prompt": "Write $\\frac{x^2 + {{sum}}x + {{product}}}{x^2 - {{sq}}}$ in lowest terms.",
     "solutionReview": {
@@ -7022,7 +7054,7 @@ index 5e0c7c47b..d65b6cd67 100644
      "reasoning": [
       "The top is $(x + {{p}})(x + {{q}})$ and the bottom is $(x + {{p}})(x - {{p}})$.",
       "The shared factor cancels, leaving $\\frac{x + {{q}}}{x - {{p}}}$."
-@@ -48777,7 +48793,7 @@
+@@ -48777,7 +48795,7 @@
     },
     "courseId": "algebra2",
     "familyId": "mathmaster:asvab:mk:A2.7G:square-against-a-rectangle-on-the-same-side",
@@ -7031,7 +7063,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 5,
-@@ -48791,11 +48807,11 @@
+@@ -48791,11 +48809,11 @@
      "source": "MathMaster ASVAB fidelity rebuild",
      "kit": "ccmr-asvab-v2.1"
     },
@@ -7045,7 +7077,7 @@ index 5e0c7c47b..d65b6cd67 100644
       "The square covers ${{side}}^{2}$ and the rectangle ${{L}} \\times {{side}}$, a gap of ${{answer}}$."
      ],
      "answerSummary": "The square covers ${{answer}}$ more."
-@@ -48899,7 +48915,7 @@
+@@ -48899,7 +48917,7 @@
      ],
      "directAssessmentEvidence": true,
      "sourceFamilyId": "mathmaster:asvab:mk:A2.7G:square-against-a-rectangle-on-the-same-side",
@@ -7054,7 +7086,7 @@ index 5e0c7c47b..d65b6cd67 100644
     }
    },
    {
-@@ -49084,7 +49100,7 @@
+@@ -49084,7 +49102,7 @@
     },
     "courseId": "algebra2",
     "familyId": "mathmaster:asvab:mk:A2.7G:claim-about-an-odd-exponent-under-a-root",
@@ -7063,7 +7095,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -49153,7 +49169,7 @@
+@@ -49153,7 +49171,7 @@
      },
      {
       "id": "choice-d",
@@ -7072,7 +7104,7 @@ index 5e0c7c47b..d65b6cd67 100644
       "error": "exponentError"
      }
     ],
-@@ -49213,7 +49229,7 @@
+@@ -49213,7 +49231,7 @@
     },
     "courseId": "algebra2",
     "familyId": "mathmaster:asvab:mk:A2.7H:two-rational-powers-multiplied",
@@ -7081,7 +7113,7 @@ index 5e0c7c47b..d65b6cd67 100644
     "questionType": "multipleChoice",
     "activityRole": "practice",
     "difficultyBand": 4,
-@@ -49231,8 +49247,8 @@
+@@ -49231,8 +49249,8 @@
     "solutionReview": {
      "headline": "Take each root down to its base before multiplying.",
      "reasoning": [
@@ -11824,7 +11856,7 @@ index 013f35dfb..a365c8aee 100644
      },
      {
 diff --git a/drafts/asvab.json b/drafts/asvab.json
-index 6c0c0b982..485eb0332 100644
+index 6c0c0b982..1e6cf8448 100644
 --- a/drafts/asvab.json
 +++ b/drafts/asvab.json
 @@ -2623,7 +2623,7 @@
@@ -20625,7 +20657,36 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -140139,7 +140212,7 @@
+@@ -138599,7 +138672,7 @@
+       },
+       "courseId": "grade7",
+       "familyId": "mathmaster:asvab:mk:7.11C:larger-angle-from-a-ratio-and-a-third",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -138617,7 +138690,7 @@
+       "solutionReview": {
+         "headline": "Split what is left of $180^\\circ$ in the given ratio.",
+         "reasoning": [
+-          "The other two angles total $180 - {{c}} = {{p}}+{{q}}$ shares of ${{u}}^\\circ$.",
++          "The other two angles total $180 - {{c}} = {{both}}$ degrees. That is ${{p}} + {{q}} = {{shares}}$ equal shares of ${{u}}^\\circ$.",
+           "The larger takes ${{q}}$ of them, or ${{answer}}^\\circ$."
+         ],
+         "answerSummary": "It is ${{answer}}^\\circ$."
+@@ -138651,7 +138724,9 @@
+           "answer": "q*u",
+           "d_forgotFinalStep": "p*u",
+           "d_usedGivenValue": "(p+q)*u",
+-          "d_ratioReversed": "c"
++          "d_ratioReversed": "c",
++          "both": "180-c",
++          "shares": "p+q"
+         },
+         "constraints": [
+           "q>p",
+@@ -140139,7 +140214,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.2D:nearest-value-to-a-root",
@@ -20634,7 +20695,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -140158,7 +140231,7 @@
+@@ -140158,7 +140233,7 @@
        "solutionReview": {
          "headline": "Test a candidate by squaring it.",
          "reasoning": [
@@ -20643,7 +20704,7 @@ index 6c0c0b982..485eb0332 100644
            "The whole numbers either side are further away, and half of ${{n}}$ is nowhere near."
          ],
          "answerSummary": "It is ${{near}}$."
-@@ -140178,6 +140251,7 @@
+@@ -140178,6 +140253,7 @@
            }
          },
          "derived": {
@@ -20651,7 +20712,7 @@ index 6c0c0b982..485eb0332 100644
            "near": "round(sqrt(n)*10)/10",
            "low": "floor(sqrt(n))",
            "high": "floor(sqrt(n))+1",
-@@ -140271,7 +140345,7 @@
+@@ -140271,7 +140347,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.2D:multiple-of-a-fraction-that-brackets-a-root",
@@ -20660,7 +20721,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -140290,7 +140364,7 @@
+@@ -140290,7 +140366,7 @@
          "headline": "Scale the root by the denominator before rounding down.",
          "reasoning": [
            "Multiplying $\\sqrt{{{n}}}$ by ${{c}}$ and taking the whole-number part gives ${{answer}}$.",
@@ -20669,7 +20730,7 @@ index 6c0c0b982..485eb0332 100644
          ],
          "answerSummary": "$k = {{answer}}$."
        },
-@@ -140314,6 +140388,7 @@
+@@ -140314,6 +140390,7 @@
            }
          },
          "derived": {
@@ -20677,7 +20738,7 @@ index 6c0c0b982..485eb0332 100644
            "answer": "floor(sqrt(n)*c)",
            "d_partialTotal": "floor(sqrt(n))",
            "d_exponentError": "floor(n/c)",
-@@ -140548,7 +140623,7 @@
+@@ -140548,7 +140625,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.3A:point-after-two-dilations",
@@ -20686,7 +20747,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -140564,7 +140639,7 @@
+@@ -140564,7 +140641,7 @@
        },
        "prompt": "A dilation of factor ${{k}}$ about the origin is followed by one of factor ${{m}}$. Where does $({{x}}, {{y}})$ end up?",
        "solutionReview": {
@@ -20695,7 +20756,7 @@ index 6c0c0b982..485eb0332 100644
          "reasoning": [
            "The first dilation gives $({{fx}}, {{fy}})$.",
            "The second multiplies both by ${{m}}$, giving $({{px}}, {{py}})$."
-@@ -141721,7 +141796,7 @@
+@@ -141721,7 +141798,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.3C:what-a-reduction-really-does",
@@ -20704,7 +20765,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -141737,7 +141812,7 @@
+@@ -141737,7 +141814,7 @@
        },
        "prompt": "A dilation about the origin uses a factor of $\\frac{{{p}}}{{{q}}}$, with ${{p}}$ below ${{q}}$. Which statement is true?",
        "solutionReview": {
@@ -20713,7 +20774,7 @@ index 6c0c0b982..485eb0332 100644
          "reasoning": [
            "A factor below $1$ multiplies every distance from the origin by less than $1$.",
            "Angles are untouched, and the area shrinks by the square of the factor."
-@@ -143104,7 +143179,7 @@
+@@ -143104,7 +143181,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.4C:claim-about-a-tank-that-starts-full",
@@ -20722,7 +20783,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -143118,17 +143193,17 @@
+@@ -143118,17 +143195,17 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -20743,7 +20804,7 @@ index 6c0c0b982..485eb0332 100644
        ],
        "supportHints": [
          "Substitute $x = 0$ and read the result."
-@@ -143162,17 +143237,17 @@
+@@ -143162,17 +143239,17 @@
        "choices": [
          {
            "id": "choice-a",
@@ -20764,7 +20825,7 @@ index 6c0c0b982..485eb0332 100644
            "error": "usedGivenValue"
          },
          {
-@@ -143205,7 +143280,7 @@
+@@ -143205,7 +143282,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:8.4C:claim-about-a-tank-that-starts-full",
@@ -20773,7 +20834,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -143236,7 +143311,7 @@
+@@ -143236,7 +143313,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.5A:gap-between-two-constants",
@@ -20782,7 +20843,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -143406,7 +143481,7 @@
+@@ -143406,7 +143483,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.5A:length-that-matches-another-cost",
@@ -20791,7 +20852,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -143420,17 +143495,17 @@
+@@ -143420,17 +143497,17 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -20814,7 +20875,7 @@ index 6c0c0b982..485eb0332 100644
        ],
        "supportHints": [
          "Work out the cost of the chain first."
-@@ -143519,7 +143594,7 @@
+@@ -143519,7 +143596,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:8.5A:length-that-matches-another-cost",
@@ -20823,7 +20884,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -144099,7 +144174,7 @@
+@@ -144099,7 +144176,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.5E:extra-stretch-between-two-loads",
@@ -20832,7 +20893,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -144670,7 +144745,7 @@
+@@ -144670,7 +144747,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.5F:setup-fee-behind-a-unit-cost",
@@ -20841,7 +20902,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -144684,7 +144759,7 @@
+@@ -144684,7 +144761,7 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -20850,7 +20911,7 @@ index 6c0c0b982..485eb0332 100644
        "solutionReview": {
          "headline": "The per-copy excess times the run gives the fee.",
          "reasoning": [
-@@ -144783,7 +144858,7 @@
+@@ -144783,7 +144860,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:8.5F:setup-fee-behind-a-unit-cost",
@@ -20859,7 +20920,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -145409,7 +145484,7 @@
+@@ -145409,7 +145486,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.5H:length-where-two-suppliers-level",
@@ -20868,7 +20929,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -145423,20 +145498,20 @@
+@@ -145423,20 +145500,20 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -20895,7 +20956,7 @@ index 6c0c0b982..485eb0332 100644
        ],
        "generator": {
          "parameters": {
-@@ -145524,7 +145599,7 @@
+@@ -145524,7 +145601,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:8.5H:length-where-two-suppliers-level",
@@ -20904,7 +20965,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -145555,7 +145630,7 @@
+@@ -145555,7 +145632,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.5H:fare-a-proportional-rule-would-give",
@@ -20913,7 +20974,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -145573,7 +145648,7 @@
+@@ -145573,7 +145650,7 @@
        "solutionReview": {
          "headline": "Proportional means one rate applies at every distance.",
          "reasoning": [
@@ -20922,7 +20983,7 @@ index 6c0c0b982..485eb0332 100644
            "Over ${{d2}}$ km that comes to $\\${{answer}}$."
          ],
          "answerSummary": "It would be $\\${{answer}}$."
-@@ -145708,7 +145783,7 @@
+@@ -145708,7 +145785,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.5H:change-that-would-make-a-charge-proportional",
@@ -20931,7 +20992,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -145722,14 +145797,14 @@
+@@ -145722,14 +145799,14 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -20949,7 +21010,7 @@ index 6c0c0b982..485eb0332 100644
        },
        "attemptFeedback": [
          "Changing the hourly rate leaves the fixed charge exactly where it is."
-@@ -145758,7 +145833,7 @@
+@@ -145758,7 +145835,7 @@
        "choices": [
          {
            "id": "choice-a",
@@ -20958,7 +21019,7 @@ index 6c0c0b982..485eb0332 100644
          },
          {
            "id": "choice-b",
-@@ -145767,7 +145842,7 @@
+@@ -145767,7 +145844,7 @@
          },
          {
            "id": "choice-c",
@@ -20967,7 +21028,7 @@ index 6c0c0b982..485eb0332 100644
            "error": "partialTotal"
          },
          {
-@@ -145801,7 +145876,7 @@
+@@ -145801,7 +145878,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:8.5H:change-that-would-make-a-charge-proportional",
@@ -20976,7 +21037,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -145832,7 +145907,7 @@
+@@ -145832,7 +145909,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.5I:equation-for-a-tank-that-gains-and-loses",
@@ -20985,7 +21046,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -145846,12 +145921,12 @@
+@@ -145846,12 +145923,12 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -21001,7 +21062,7 @@ index 6c0c0b982..485eb0332 100644
          ],
          "answerSummary": "It is $y = ({{m}} - {{c}})x + {{b}}$."
        },
-@@ -145931,7 +146006,7 @@
+@@ -145931,7 +146008,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:8.5I:equation-for-a-tank-that-gains-and-loses",
@@ -21010,7 +21071,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -145962,7 +146037,7 @@
+@@ -145962,7 +146039,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.5I:input-where-a-linear-rule-reaches-zero",
@@ -21019,7 +21080,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -145986,10 +146061,10 @@
+@@ -145986,10 +146063,10 @@
          "answerSummary": "$x = {{answer}}$."
        },
        "attemptFeedback": [
@@ -21032,7 +21093,7 @@ index 6c0c0b982..485eb0332 100644
        ],
        "generator": {
          "parameters": {
-@@ -146115,7 +146190,7 @@
+@@ -146115,7 +146192,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.5I:falling-line-written-as-a-rising-one",
@@ -21041,7 +21102,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -146165,7 +146240,7 @@
+@@ -146165,7 +146242,7 @@
        "choices": [
          {
            "id": "choice-a",
@@ -21050,7 +21111,7 @@ index 6c0c0b982..485eb0332 100644
            "error": "ratioReversed"
          },
          {
-@@ -147071,7 +147146,7 @@
+@@ -147071,7 +147148,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.6C:perimeter-of-the-square-on-the-longest-side",
@@ -21059,7 +21120,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -147502,7 +147577,7 @@
+@@ -147502,7 +147579,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.7A:space-left-round-a-sphere-in-a-drum",
@@ -21068,7 +21129,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -147910,7 +147985,7 @@
+@@ -147910,7 +147987,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.7B:surface-of-an-open-tin",
@@ -21077,7 +21138,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -147924,20 +147999,20 @@
+@@ -147924,20 +148001,20 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -21103,7 +21164,7 @@ index 6c0c0b982..485eb0332 100644
        ],
        "generator": {
          "parameters": {
-@@ -148017,7 +148092,7 @@
+@@ -148017,7 +148094,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:8.7B:surface-of-an-open-tin",
@@ -21112,7 +21173,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -148048,7 +148123,7 @@
+@@ -148048,7 +148125,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.7B:height-from-a-curved-surface",
@@ -21121,7 +21182,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -148062,11 +148137,11 @@
+@@ -148062,11 +148139,11 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -21135,7 +21196,7 @@ index 6c0c0b982..485eb0332 100644
            "So $h = {{S}} \\div (2 \\times {{r}}) = {{answer}}$ cm."
          ],
          "answerSummary": "It is ${{answer}}$ cm tall."
-@@ -148157,7 +148232,7 @@
+@@ -148157,7 +148234,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:8.7B:height-from-a-curved-surface",
@@ -21144,7 +21205,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -148188,7 +148263,7 @@
+@@ -148188,7 +148265,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.7B:what-widening-and-shortening-does",
@@ -21153,7 +21214,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -148202,7 +148277,7 @@
+@@ -148202,7 +148279,7 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -21162,7 +21223,7 @@ index 6c0c0b982..485eb0332 100644
        "solutionReview": {
          "headline": "The ends depend on the radius alone.",
          "reasoning": [
-@@ -148282,7 +148357,7 @@
+@@ -148282,7 +148359,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:8.7B:what-widening-and-shortening-does",
@@ -21171,7 +21232,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -148313,7 +148388,7 @@
+@@ -148313,7 +148390,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.7C:how-far-a-brace-exceeds-a-side",
@@ -21180,7 +21241,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -149109,7 +149184,7 @@
+@@ -149109,7 +149186,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.7D:pair-the-same-distance-apart",
@@ -21189,7 +21250,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -149128,7 +149203,7 @@
+@@ -149128,7 +149205,7 @@
          "headline": "The same two moves give the same distance, wherever they start.",
          "reasoning": [
            "Distance depends only on the horizontal and vertical moves, here ${{a}}$ and ${{b}}$.",
@@ -21198,7 +21259,7 @@ index 6c0c0b982..485eb0332 100644
          ],
          "answerSummary": "It is $({{p}}, {{q}})$ and $({{px}}, {{py}})$."
        },
-@@ -149412,7 +149487,7 @@
+@@ -149412,7 +149489,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.8A:monthly-charge-that-levels-two-plans",
@@ -21207,7 +21268,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -149430,7 +149505,7 @@
+@@ -149430,7 +149507,7 @@
        "solutionReview": {
          "headline": "Spread the fee gap over the months to get the rate gap.",
          "reasoning": [
@@ -21216,7 +21277,7 @@ index 6c0c0b982..485eb0332 100644
            "That needs ${{g}}$ more a month, or ${{answer}}$."
          ],
          "answerSummary": "$m = {{answer}}$."
-@@ -149843,7 +149918,7 @@
+@@ -149843,7 +149920,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.8C:constant-that-puts-the-crossing-in-place",
@@ -21225,7 +21286,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -149867,7 +149942,7 @@
+@@ -149867,7 +149944,7 @@
          "answerSummary": "$c = {{answer}}$."
        },
        "attemptFeedback": [
@@ -21234,7 +21295,7 @@ index 6c0c0b982..485eb0332 100644
        ],
        "supportHints": [
          "The two $x$ terms differ by ${{gap}}$ for each unit of $x$."
-@@ -149992,7 +150067,7 @@
+@@ -149992,7 +150069,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.8C:what-a-false-statement-settles",
@@ -21243,7 +21304,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -150010,7 +150085,7 @@
+@@ -150010,7 +150087,7 @@
        "solutionReview": {
          "headline": "A false statement with no $x$ left means no solutions.",
          "reasoning": [
@@ -21252,7 +21313,7 @@ index 6c0c0b982..485eb0332 100644
            "Since ${{a}}$ is not ${{b}}$, no value of $x$ can make the equation true."
          ],
          "answerSummary": "There are none."
-@@ -150116,7 +150191,7 @@
+@@ -150116,7 +150193,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.8D:gap-between-two-exterior-angles",
@@ -21261,7 +21322,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -150393,7 +150468,7 @@
+@@ -150393,7 +150470,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.8D:gap-between-two-partners-of-one-angle",
@@ -21270,7 +21331,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -150407,20 +150482,20 @@
+@@ -150407,20 +150484,20 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -21298,7 +21359,7 @@ index 6c0c0b982..485eb0332 100644
        ],
        "generator": {
          "parameters": {
-@@ -150441,6 +150516,7 @@
+@@ -150441,6 +150518,7 @@
            "a!=90",
            "180-2*a>6",
            "abs(180-3*a)>4",
@@ -21306,7 +21367,7 @@ index 6c0c0b982..485eb0332 100644
            "answer!=d_forgotFinalStep",
            "answer!=d_usedGivenValue",
            "answer!=d_signError",
-@@ -150496,7 +150572,7 @@
+@@ -150496,7 +150574,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:8.8D:gap-between-two-partners-of-one-angle",
@@ -21315,7 +21376,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -150527,7 +150603,7 @@
+@@ -150527,7 +150605,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.9:sum-of-the-crossing-coordinates",
@@ -21324,7 +21385,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -150592,6 +150668,7 @@
+@@ -150592,6 +150670,7 @@
            "m1-gap>0",
            "abs(b1+b2-(u+m1*u+b1))>5",
            "u+m1*u+b1>12",
@@ -21332,7 +21393,7 @@ index 6c0c0b982..485eb0332 100644
            "answer!=d_forgotFinalStep",
            "answer!=d_usedGivenValue",
            "answer!=d_orderOfOperations",
-@@ -150678,7 +150755,7 @@
+@@ -150678,7 +150757,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.9:third-line-through-the-same-crossing",
@@ -21341,7 +21402,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -151250,7 +151327,7 @@
+@@ -151250,7 +151329,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.2A:claim-about-a-range-on-a-closed-domain",
@@ -21350,7 +21411,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -151269,7 +151346,7 @@
+@@ -151269,7 +151348,7 @@
          "headline": "The sign of the slope decides which endpoint is which.",
          "reasoning": [
            "A negative slope would send the largest input to the smallest output.",
@@ -21359,7 +21420,7 @@ index 6c0c0b982..485eb0332 100644
          ],
          "answerSummary": "The claim ignores a negative slope."
        },
-@@ -152259,7 +152336,7 @@
+@@ -152259,7 +152338,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.2D:input-behind-a-chained-variation",
@@ -21368,7 +21429,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -152277,7 +152354,7 @@
+@@ -152277,7 +152356,7 @@
        "solutionReview": {
          "headline": "Chained variations multiply their constants.",
          "reasoning": [
@@ -21377,7 +21438,7 @@ index 6c0c0b982..485eb0332 100644
            "Setting that to ${{t}}$ gives $x = {{answer}}$."
          ],
          "answerSummary": "$x = {{answer}}$."
-@@ -152307,6 +152384,7 @@
+@@ -152307,6 +152386,7 @@
            }
          },
          "derived": {
@@ -21385,7 +21446,7 @@ index 6c0c0b982..485eb0332 100644
            "t": "k*j*j*w",
            "answer": "j*w",
            "d_forgotFinalStep": "k*j*w",
-@@ -152822,7 +152900,7 @@
+@@ -152822,7 +152902,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.2E:gap-between-two-parallel-lines-at-an-input",
@@ -21394,7 +21455,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -153093,7 +153171,7 @@
+@@ -153093,7 +153173,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.2F:axis-crossing-of-a-perpendicular-line",
@@ -21403,7 +21464,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -153955,7 +154033,7 @@
+@@ -153955,7 +154035,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.2I:system-with-a-refund",
@@ -21412,7 +21473,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -153969,7 +154047,7 @@
+@@ -153969,7 +154049,7 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -21421,7 +21482,7 @@ index 6c0c0b982..485eb0332 100644
        "solutionReview": {
          "headline": "Counting has coefficients of one; money carries the prices.",
          "reasoning": [
-@@ -154069,7 +154147,7 @@
+@@ -154069,7 +154149,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:A.2I:system-with-a-refund",
@@ -21430,7 +21491,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -154243,7 +154321,7 @@
+@@ -154243,7 +154323,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.2I:claim-about-a-counting-and-money-system",
@@ -21439,7 +21500,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -154257,7 +154335,7 @@
+@@ -154257,7 +154337,7 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -21448,7 +21509,7 @@ index 6c0c0b982..485eb0332 100644
        "solutionReview": {
          "headline": "Counting and money weight the unknowns differently.",
          "reasoning": [
-@@ -154341,7 +154419,7 @@
+@@ -154341,7 +154421,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:A.2I:claim-about-a-counting-and-money-system",
@@ -21457,7 +21518,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -154800,7 +154878,7 @@
+@@ -154800,7 +154880,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.3C:litres-left-before-a-tank-empties",
@@ -21466,7 +21527,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -154814,14 +154892,14 @@
+@@ -154814,14 +154894,14 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -21484,7 +21545,7 @@ index 6c0c0b982..485eb0332 100644
        },
        "attemptFeedback": [
          "Counting ${{g}}$ minutes from the start measures from the wrong end."
-@@ -154914,7 +154992,7 @@
+@@ -154914,7 +154994,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:A.3C:litres-left-before-a-tank-empties",
@@ -21493,7 +21554,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -156855,7 +156933,7 @@
+@@ -156855,7 +156935,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.5C:how-much-heavier-a-crate-is",
@@ -21502,7 +21563,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 5,
-@@ -157420,7 +157498,7 @@
+@@ -157420,7 +157500,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.7A:vertex-from-standard-form",
@@ -21511,7 +21572,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -157434,7 +157512,7 @@
+@@ -157434,7 +157514,7 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -21520,7 +21581,7 @@ index 6c0c0b982..485eb0332 100644
        "solutionReview": {
          "headline": "Find the axis first, then evaluate there.",
          "reasoning": [
-@@ -157525,7 +157603,7 @@
+@@ -157525,7 +157605,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:A.7A:vertex-from-standard-form",
@@ -21529,7 +21590,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -157699,7 +157777,7 @@
+@@ -157699,7 +157779,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.7A:claim-about-a-parabola-in-vertex-form",
@@ -21538,7 +21599,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -157713,7 +157791,7 @@
+@@ -157713,7 +157793,7 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -21547,7 +21608,7 @@ index 6c0c0b982..485eb0332 100644
        "solutionReview": {
          "headline": "Vertex form shows the axis directly, sign included.",
          "reasoning": [
-@@ -157800,7 +157878,7 @@
+@@ -157800,7 +157880,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:A.7A:claim-about-a-parabola-in-vertex-form",
@@ -21556,7 +21617,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -157831,7 +157909,7 @@
+@@ -157831,7 +157911,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.7B:axis-of-symmetry-from-two-zeros",
@@ -21565,7 +21626,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -157965,7 +158043,7 @@
+@@ -157965,7 +158045,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.7B:coefficient-total-from-two-zeros",
@@ -21574,7 +21635,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -157984,7 +158062,7 @@
+@@ -157984,7 +158064,7 @@
          "headline": "Expand the factored form and read the coefficients.",
          "reasoning": [
            "With zeros ${{r}}$ and $-{{s}}$ the quadratic is $(x - {{r}})(x + {{s}})$.",
@@ -21583,7 +21644,7 @@ index 6c0c0b982..485eb0332 100644
          ],
          "answerSummary": "It is ${{answer}}$."
        },
-@@ -158008,6 +158086,7 @@
+@@ -158008,6 +158088,7 @@
            }
          },
          "derived": {
@@ -21591,7 +21652,7 @@ index 6c0c0b982..485eb0332 100644
            "answer": "s-r-r*s",
            "d_operationInverted": "s-r+r*s",
            "d_signError": "r-s-r*s",
-@@ -158227,7 +158306,7 @@
+@@ -158227,7 +158308,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.8A:gap-between-the-two-roots",
@@ -21600,7 +21661,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -158630,7 +158709,7 @@
+@@ -158630,7 +158711,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.10A:subtract-from-a-doubled-polynomial",
@@ -21609,7 +21670,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -158648,10 +158727,10 @@
+@@ -158648,10 +158729,10 @@
        "solutionReview": {
          "headline": "Double every term, then subtract every term.",
          "reasoning": [
@@ -21623,7 +21684,7 @@ index 6c0c0b982..485eb0332 100644
        },
        "attemptFeedback": [
          "The minus sign in front of the bracket changes every sign inside it."
-@@ -158693,6 +158772,9 @@
+@@ -158693,6 +158774,9 @@
            }
          },
          "derived": {
@@ -21633,7 +21694,7 @@ index 6c0c0b982..485eb0332 100644
            "qa": "2*a-d",
            "qb": "2*b-e",
            "qc": "2*c-f",
-@@ -158717,11 +158799,11 @@
+@@ -158717,11 +158801,11 @@
        "choices": [
          {
            "id": "choice-a",
@@ -21647,7 +21708,7 @@ index 6c0c0b982..485eb0332 100644
            "error": "signError"
          },
          {
-@@ -158731,7 +158813,7 @@
+@@ -158731,7 +158815,7 @@
          },
          {
            "id": "choice-d",
@@ -21656,7 +21717,7 @@ index 6c0c0b982..485eb0332 100644
            "error": "partialTotal"
          }
        ],
-@@ -159618,7 +159700,7 @@
+@@ -159618,7 +159702,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.10C:how-much-longer-the-other-side-is",
@@ -21665,7 +21726,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -159882,7 +159964,7 @@
+@@ -159882,7 +159966,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.10D:two-brackets-one-subtracted",
@@ -21674,7 +21735,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -159955,7 +160037,9 @@
+@@ -159955,7 +160039,9 @@
            "k*a-m*c>0",
            "m*d-k*b>0",
            "d-b!=m*d-k*b",
@@ -21685,7 +21746,7 @@ index 6c0c0b982..485eb0332 100644
          ]
        },
        "assessmentItemFormat": "multipleChoice",
-@@ -160649,7 +160733,7 @@
+@@ -160649,7 +160735,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.10E:claim-about-a-monic-factorisation",
@@ -21694,7 +21755,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -160667,7 +160751,7 @@
+@@ -160667,7 +160753,7 @@
        "solutionReview": {
          "headline": "Add for the middle, multiply for the constant.",
          "reasoning": [
@@ -21703,7 +21764,7 @@ index 6c0c0b982..485eb0332 100644
            "The two constants add for the middle term and multiply for the last one."
          ],
          "answerSummary": "The middle coefficient is ${{sum}}$."
-@@ -161049,7 +161133,7 @@
+@@ -161049,7 +161135,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.10F:expression-that-is-not-a-difference-of-squares",
@@ -21712,7 +21773,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -161088,7 +161172,7 @@
+@@ -161088,7 +161174,7 @@
          "headline": "The pattern is a difference, never a sum.",
          "reasoning": [
            "The pattern needs one square taken away from another.",
@@ -21721,7 +21782,7 @@ index 6c0c0b982..485eb0332 100644
          ],
          "answerSummary": "It is $x^2 + {{bSq}}$."
        },
-@@ -161197,7 +161281,7 @@
+@@ -161197,7 +161283,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.11A:combine-two-scaled-roots",
@@ -21730,7 +21791,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -161213,7 +161297,7 @@
+@@ -161213,7 +161299,7 @@
        },
        "prompt": "Simplify ${{k}}\\sqrt{{{a}}} + {{m}}\\sqrt{{{b}}}$.",
        "solutionReview": {
@@ -21739,7 +21800,7 @@ index 6c0c0b982..485eb0332 100644
          "reasoning": [
            "$\\sqrt{{{a}}}$ is ${{p}}\\sqrt{{{r}}}$ and $\\sqrt{{{b}}}$ is ${{q}}\\sqrt{{{r}}}$.",
            "Adding gives $({{k}} \\times {{p}} + {{m}} \\times {{q}})\\sqrt{{{r}}}$."
-@@ -161221,7 +161305,7 @@
+@@ -161221,7 +161307,7 @@
          "answerSummary": "It is ${{coef}}\\sqrt{{{r}}}$."
        },
        "attemptFeedback": [
@@ -21748,7 +21809,7 @@ index 6c0c0b982..485eb0332 100644
        ],
        "supportHints": [
          "Pull the square factors out of each root first."
-@@ -161619,7 +161703,7 @@
+@@ -161619,7 +161705,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.11B:power-of-a-scaled-term-over-a-power",
@@ -21757,7 +21818,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -161692,7 +161776,7 @@
+@@ -161692,7 +161778,7 @@
          },
          {
            "id": "choice-b",
@@ -21766,7 +21827,7 @@ index 6c0c0b982..485eb0332 100644
            "error": "exponentError"
          },
          {
-@@ -161901,7 +161985,7 @@
+@@ -161901,7 +161987,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.11B:claim-about-two-powers-of-the-same-base",
@@ -21775,7 +21836,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -161950,7 +162034,8 @@
+@@ -161950,7 +162036,8 @@
          },
          "constraints": [
            "a>b",
@@ -21785,7 +21846,7 @@ index 6c0c0b982..485eb0332 100644
          ]
        },
        "assessmentItemFormat": "multipleChoice",
-@@ -163911,7 +163996,7 @@
+@@ -163911,7 +163998,7 @@
        },
        "courseId": "algebra2",
        "familyId": "mathmaster:asvab:mk:A2.4F:shift-behind-a-known-radical-solution",
@@ -21794,7 +21855,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -164716,7 +164801,7 @@
+@@ -164716,7 +164803,7 @@
        },
        "courseId": "algebra2",
        "familyId": "mathmaster:asvab:mk:A2.6B:extra-capacity-of-a-larger-cubical-tank",
@@ -21803,7 +21864,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -164730,11 +164815,11 @@
+@@ -164730,11 +164817,11 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -21817,7 +21878,7 @@ index 6c0c0b982..485eb0332 100644
            "The second holds ${{s2}}^{3}$, which is ${{answer}}$ more."
          ],
          "answerSummary": "It holds ${{answer}}$ more."
-@@ -164824,7 +164909,7 @@
+@@ -164824,7 +164911,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:A2.6B:extra-capacity-of-a-larger-cubical-tank",
@@ -21826,7 +21887,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -165120,7 +165205,7 @@
+@@ -165120,7 +165207,7 @@
        },
        "courseId": "algebra2",
        "familyId": "mathmaster:asvab:mk:A2.6E:other-solution-of-an-absolute-value-equation",
@@ -21835,7 +21896,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -165136,7 +165221,7 @@
+@@ -165136,7 +165223,7 @@
        },
        "prompt": "The equation $\\left|x - p\\right| = {{d}}$ has ${{high}}$ as its larger solution. What is the other?",
        "solutionReview": {
@@ -21844,7 +21905,7 @@ index 6c0c0b982..485eb0332 100644
          "reasoning": [
            "The two solutions sit ${{d}}$ either side of $p$, so they are $2 \\times {{d}}$ apart.",
            "The other is ${{high}} - 2 \\times {{d}} = {{answer}}$."
-@@ -165144,7 +165229,7 @@
+@@ -165144,7 +165231,7 @@
          "answerSummary": "It is ${{answer}}$."
        },
        "attemptFeedback": [
@@ -21853,7 +21914,7 @@ index 6c0c0b982..485eb0332 100644
        ],
        "supportHints": [
          "How far apart are the two solutions?"
-@@ -165819,7 +165904,7 @@
+@@ -165819,7 +165906,7 @@
        },
        "courseId": "algebra2",
        "familyId": "mathmaster:asvab:mk:A2.6L:fall-in-y-across-two-inputs",
@@ -21862,7 +21923,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -166247,7 +166332,7 @@
+@@ -166247,7 +166334,7 @@
        },
        "courseId": "algebra2",
        "familyId": "mathmaster:asvab:mk:A2.7B:how-much-a-box-beats-a-cube",
@@ -21871,7 +21932,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -166265,7 +166350,7 @@
+@@ -166265,7 +166352,7 @@
        "solutionReview": {
          "headline": "Expand both volumes at the given value, then compare.",
          "reasoning": [
@@ -21880,7 +21941,7 @@ index 6c0c0b982..485eb0332 100644
            "The difference is ${{answer}}$ cubic cm."
          ],
          "answerSummary": "It holds ${{answer}}$ more."
-@@ -166295,6 +166380,8 @@
+@@ -166295,6 +166382,8 @@
            }
          },
          "derived": {
@@ -21889,7 +21950,7 @@ index 6c0c0b982..485eb0332 100644
            "answer": "v*(v+p)*(v+q)-v*v*v",
            "d_forgotFinalStep": "v*(v+p)*(v+q)",
            "d_usedGivenValue": "v*v*v",
-@@ -167496,7 +167583,7 @@
+@@ -167496,7 +167585,7 @@
        },
        "courseId": "algebra2",
        "familyId": "mathmaster:asvab:mk:A2.7E:what-the-cube-difference-divides-to",
@@ -21898,7 +21959,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -167514,7 +167601,7 @@
+@@ -167514,7 +167603,7 @@
        "solutionReview": {
          "headline": "A difference of cubes hands back its second factor on division.",
          "reasoning": [
@@ -21907,7 +21968,7 @@ index 6c0c0b982..485eb0332 100644
            "Dividing by ${{gap}}$ leaves ${{answer}}$."
          ],
          "answerSummary": "The result is ${{answer}}$."
-@@ -168049,7 +168136,7 @@
+@@ -168049,7 +168138,7 @@
        },
        "courseId": "algebra2",
        "familyId": "mathmaster:asvab:mk:A2.7F:lowest-terms-over-a-difference-of-squares",
@@ -21916,7 +21977,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 5,
-@@ -168065,7 +168152,7 @@
+@@ -168065,7 +168154,7 @@
        },
        "prompt": "Write $\\frac{x^2 + {{sum}}x + {{product}}}{x^2 - {{sq}}}$ in lowest terms.",
        "solutionReview": {
@@ -21925,7 +21986,7 @@ index 6c0c0b982..485eb0332 100644
          "reasoning": [
            "The top is $(x + {{p}})(x + {{q}})$ and the bottom is $(x + {{p}})(x - {{p}})$.",
            "The shared factor cancels, leaving $\\frac{x + {{q}}}{x - {{p}}}$."
-@@ -168306,7 +168393,7 @@
+@@ -168306,7 +168395,7 @@
        },
        "courseId": "algebra2",
        "familyId": "mathmaster:asvab:mk:A2.7G:square-against-a-rectangle-on-the-same-side",
@@ -21934,7 +21995,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 5,
-@@ -168320,11 +168407,11 @@
+@@ -168320,11 +168409,11 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -21948,7 +22009,7 @@ index 6c0c0b982..485eb0332 100644
            "The square covers ${{side}}^{2}$ and the rectangle ${{L}} \\times {{side}}$, a gap of ${{answer}}$."
          ],
          "answerSummary": "The square covers ${{answer}}$ more."
-@@ -168428,7 +168515,7 @@
+@@ -168428,7 +168517,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:A2.7G:square-against-a-rectangle-on-the-same-side",
@@ -21957,7 +22018,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -168613,7 +168700,7 @@
+@@ -168613,7 +168702,7 @@
        },
        "courseId": "algebra2",
        "familyId": "mathmaster:asvab:mk:A2.7G:claim-about-an-odd-exponent-under-a-root",
@@ -21966,7 +22027,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -168682,7 +168769,7 @@
+@@ -168682,7 +168771,7 @@
          },
          {
            "id": "choice-d",
@@ -21975,7 +22036,7 @@ index 6c0c0b982..485eb0332 100644
            "error": "exponentError"
          }
        ],
-@@ -168742,7 +168829,7 @@
+@@ -168742,7 +168831,7 @@
        },
        "courseId": "algebra2",
        "familyId": "mathmaster:asvab:mk:A2.7H:two-rational-powers-multiplied",
@@ -21984,7 +22045,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -168760,8 +168847,8 @@
+@@ -168760,8 +168849,8 @@
        "solutionReview": {
          "headline": "Take each root down to its base before multiplying.",
          "reasoning": [
@@ -28505,7 +28566,7 @@ index ae7157c71..d7432aafb 100644
        "solutionReview": {
          "headline": "Residual is observed minus predicted: ${{ans}}$.",
 diff --git a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
-index 6c0c0b982..485eb0332 100644
+index 6c0c0b982..1e6cf8448 100644
 --- a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
 +++ b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
 @@ -2623,7 +2623,7 @@
@@ -37306,7 +37367,36 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -140139,7 +140212,7 @@
+@@ -138599,7 +138672,7 @@
+       },
+       "courseId": "grade7",
+       "familyId": "mathmaster:asvab:mk:7.11C:larger-angle-from-a-ratio-and-a-third",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -138617,7 +138690,7 @@
+       "solutionReview": {
+         "headline": "Split what is left of $180^\\circ$ in the given ratio.",
+         "reasoning": [
+-          "The other two angles total $180 - {{c}} = {{p}}+{{q}}$ shares of ${{u}}^\\circ$.",
++          "The other two angles total $180 - {{c}} = {{both}}$ degrees. That is ${{p}} + {{q}} = {{shares}}$ equal shares of ${{u}}^\\circ$.",
+           "The larger takes ${{q}}$ of them, or ${{answer}}^\\circ$."
+         ],
+         "answerSummary": "It is ${{answer}}^\\circ$."
+@@ -138651,7 +138724,9 @@
+           "answer": "q*u",
+           "d_forgotFinalStep": "p*u",
+           "d_usedGivenValue": "(p+q)*u",
+-          "d_ratioReversed": "c"
++          "d_ratioReversed": "c",
++          "both": "180-c",
++          "shares": "p+q"
+         },
+         "constraints": [
+           "q>p",
+@@ -140139,7 +140214,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.2D:nearest-value-to-a-root",
@@ -37315,7 +37405,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -140158,7 +140231,7 @@
+@@ -140158,7 +140233,7 @@
        "solutionReview": {
          "headline": "Test a candidate by squaring it.",
          "reasoning": [
@@ -37324,7 +37414,7 @@ index 6c0c0b982..485eb0332 100644
            "The whole numbers either side are further away, and half of ${{n}}$ is nowhere near."
          ],
          "answerSummary": "It is ${{near}}$."
-@@ -140178,6 +140251,7 @@
+@@ -140178,6 +140253,7 @@
            }
          },
          "derived": {
@@ -37332,7 +37422,7 @@ index 6c0c0b982..485eb0332 100644
            "near": "round(sqrt(n)*10)/10",
            "low": "floor(sqrt(n))",
            "high": "floor(sqrt(n))+1",
-@@ -140271,7 +140345,7 @@
+@@ -140271,7 +140347,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.2D:multiple-of-a-fraction-that-brackets-a-root",
@@ -37341,7 +37431,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -140290,7 +140364,7 @@
+@@ -140290,7 +140366,7 @@
          "headline": "Scale the root by the denominator before rounding down.",
          "reasoning": [
            "Multiplying $\\sqrt{{{n}}}$ by ${{c}}$ and taking the whole-number part gives ${{answer}}$.",
@@ -37350,7 +37440,7 @@ index 6c0c0b982..485eb0332 100644
          ],
          "answerSummary": "$k = {{answer}}$."
        },
-@@ -140314,6 +140388,7 @@
+@@ -140314,6 +140390,7 @@
            }
          },
          "derived": {
@@ -37358,7 +37448,7 @@ index 6c0c0b982..485eb0332 100644
            "answer": "floor(sqrt(n)*c)",
            "d_partialTotal": "floor(sqrt(n))",
            "d_exponentError": "floor(n/c)",
-@@ -140548,7 +140623,7 @@
+@@ -140548,7 +140625,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.3A:point-after-two-dilations",
@@ -37367,7 +37457,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -140564,7 +140639,7 @@
+@@ -140564,7 +140641,7 @@
        },
        "prompt": "A dilation of factor ${{k}}$ about the origin is followed by one of factor ${{m}}$. Where does $({{x}}, {{y}})$ end up?",
        "solutionReview": {
@@ -37376,7 +37466,7 @@ index 6c0c0b982..485eb0332 100644
          "reasoning": [
            "The first dilation gives $({{fx}}, {{fy}})$.",
            "The second multiplies both by ${{m}}$, giving $({{px}}, {{py}})$."
-@@ -141721,7 +141796,7 @@
+@@ -141721,7 +141798,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.3C:what-a-reduction-really-does",
@@ -37385,7 +37475,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -141737,7 +141812,7 @@
+@@ -141737,7 +141814,7 @@
        },
        "prompt": "A dilation about the origin uses a factor of $\\frac{{{p}}}{{{q}}}$, with ${{p}}$ below ${{q}}$. Which statement is true?",
        "solutionReview": {
@@ -37394,7 +37484,7 @@ index 6c0c0b982..485eb0332 100644
          "reasoning": [
            "A factor below $1$ multiplies every distance from the origin by less than $1$.",
            "Angles are untouched, and the area shrinks by the square of the factor."
-@@ -143104,7 +143179,7 @@
+@@ -143104,7 +143181,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.4C:claim-about-a-tank-that-starts-full",
@@ -37403,7 +37493,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -143118,17 +143193,17 @@
+@@ -143118,17 +143195,17 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -37424,7 +37514,7 @@ index 6c0c0b982..485eb0332 100644
        ],
        "supportHints": [
          "Substitute $x = 0$ and read the result."
-@@ -143162,17 +143237,17 @@
+@@ -143162,17 +143239,17 @@
        "choices": [
          {
            "id": "choice-a",
@@ -37445,7 +37535,7 @@ index 6c0c0b982..485eb0332 100644
            "error": "usedGivenValue"
          },
          {
-@@ -143205,7 +143280,7 @@
+@@ -143205,7 +143282,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:8.4C:claim-about-a-tank-that-starts-full",
@@ -37454,7 +37544,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -143236,7 +143311,7 @@
+@@ -143236,7 +143313,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.5A:gap-between-two-constants",
@@ -37463,7 +37553,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -143406,7 +143481,7 @@
+@@ -143406,7 +143483,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.5A:length-that-matches-another-cost",
@@ -37472,7 +37562,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -143420,17 +143495,17 @@
+@@ -143420,17 +143497,17 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -37495,7 +37585,7 @@ index 6c0c0b982..485eb0332 100644
        ],
        "supportHints": [
          "Work out the cost of the chain first."
-@@ -143519,7 +143594,7 @@
+@@ -143519,7 +143596,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:8.5A:length-that-matches-another-cost",
@@ -37504,7 +37594,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -144099,7 +144174,7 @@
+@@ -144099,7 +144176,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.5E:extra-stretch-between-two-loads",
@@ -37513,7 +37603,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -144670,7 +144745,7 @@
+@@ -144670,7 +144747,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.5F:setup-fee-behind-a-unit-cost",
@@ -37522,7 +37612,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -144684,7 +144759,7 @@
+@@ -144684,7 +144761,7 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -37531,7 +37621,7 @@ index 6c0c0b982..485eb0332 100644
        "solutionReview": {
          "headline": "The per-copy excess times the run gives the fee.",
          "reasoning": [
-@@ -144783,7 +144858,7 @@
+@@ -144783,7 +144860,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:8.5F:setup-fee-behind-a-unit-cost",
@@ -37540,7 +37630,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -145409,7 +145484,7 @@
+@@ -145409,7 +145486,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.5H:length-where-two-suppliers-level",
@@ -37549,7 +37639,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -145423,20 +145498,20 @@
+@@ -145423,20 +145500,20 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -37576,7 +37666,7 @@ index 6c0c0b982..485eb0332 100644
        ],
        "generator": {
          "parameters": {
-@@ -145524,7 +145599,7 @@
+@@ -145524,7 +145601,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:8.5H:length-where-two-suppliers-level",
@@ -37585,7 +37675,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -145555,7 +145630,7 @@
+@@ -145555,7 +145632,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.5H:fare-a-proportional-rule-would-give",
@@ -37594,7 +37684,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -145573,7 +145648,7 @@
+@@ -145573,7 +145650,7 @@
        "solutionReview": {
          "headline": "Proportional means one rate applies at every distance.",
          "reasoning": [
@@ -37603,7 +37693,7 @@ index 6c0c0b982..485eb0332 100644
            "Over ${{d2}}$ km that comes to $\\${{answer}}$."
          ],
          "answerSummary": "It would be $\\${{answer}}$."
-@@ -145708,7 +145783,7 @@
+@@ -145708,7 +145785,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.5H:change-that-would-make-a-charge-proportional",
@@ -37612,7 +37702,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -145722,14 +145797,14 @@
+@@ -145722,14 +145799,14 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -37630,7 +37720,7 @@ index 6c0c0b982..485eb0332 100644
        },
        "attemptFeedback": [
          "Changing the hourly rate leaves the fixed charge exactly where it is."
-@@ -145758,7 +145833,7 @@
+@@ -145758,7 +145835,7 @@
        "choices": [
          {
            "id": "choice-a",
@@ -37639,7 +37729,7 @@ index 6c0c0b982..485eb0332 100644
          },
          {
            "id": "choice-b",
-@@ -145767,7 +145842,7 @@
+@@ -145767,7 +145844,7 @@
          },
          {
            "id": "choice-c",
@@ -37648,7 +37738,7 @@ index 6c0c0b982..485eb0332 100644
            "error": "partialTotal"
          },
          {
-@@ -145801,7 +145876,7 @@
+@@ -145801,7 +145878,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:8.5H:change-that-would-make-a-charge-proportional",
@@ -37657,7 +37747,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -145832,7 +145907,7 @@
+@@ -145832,7 +145909,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.5I:equation-for-a-tank-that-gains-and-loses",
@@ -37666,7 +37756,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -145846,12 +145921,12 @@
+@@ -145846,12 +145923,12 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -37682,7 +37772,7 @@ index 6c0c0b982..485eb0332 100644
          ],
          "answerSummary": "It is $y = ({{m}} - {{c}})x + {{b}}$."
        },
-@@ -145931,7 +146006,7 @@
+@@ -145931,7 +146008,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:8.5I:equation-for-a-tank-that-gains-and-loses",
@@ -37691,7 +37781,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -145962,7 +146037,7 @@
+@@ -145962,7 +146039,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.5I:input-where-a-linear-rule-reaches-zero",
@@ -37700,7 +37790,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -145986,10 +146061,10 @@
+@@ -145986,10 +146063,10 @@
          "answerSummary": "$x = {{answer}}$."
        },
        "attemptFeedback": [
@@ -37713,7 +37803,7 @@ index 6c0c0b982..485eb0332 100644
        ],
        "generator": {
          "parameters": {
-@@ -146115,7 +146190,7 @@
+@@ -146115,7 +146192,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.5I:falling-line-written-as-a-rising-one",
@@ -37722,7 +37812,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -146165,7 +146240,7 @@
+@@ -146165,7 +146242,7 @@
        "choices": [
          {
            "id": "choice-a",
@@ -37731,7 +37821,7 @@ index 6c0c0b982..485eb0332 100644
            "error": "ratioReversed"
          },
          {
-@@ -147071,7 +147146,7 @@
+@@ -147071,7 +147148,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.6C:perimeter-of-the-square-on-the-longest-side",
@@ -37740,7 +37830,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -147502,7 +147577,7 @@
+@@ -147502,7 +147579,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.7A:space-left-round-a-sphere-in-a-drum",
@@ -37749,7 +37839,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -147910,7 +147985,7 @@
+@@ -147910,7 +147987,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.7B:surface-of-an-open-tin",
@@ -37758,7 +37848,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -147924,20 +147999,20 @@
+@@ -147924,20 +148001,20 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -37784,7 +37874,7 @@ index 6c0c0b982..485eb0332 100644
        ],
        "generator": {
          "parameters": {
-@@ -148017,7 +148092,7 @@
+@@ -148017,7 +148094,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:8.7B:surface-of-an-open-tin",
@@ -37793,7 +37883,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -148048,7 +148123,7 @@
+@@ -148048,7 +148125,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.7B:height-from-a-curved-surface",
@@ -37802,7 +37892,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -148062,11 +148137,11 @@
+@@ -148062,11 +148139,11 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -37816,7 +37906,7 @@ index 6c0c0b982..485eb0332 100644
            "So $h = {{S}} \\div (2 \\times {{r}}) = {{answer}}$ cm."
          ],
          "answerSummary": "It is ${{answer}}$ cm tall."
-@@ -148157,7 +148232,7 @@
+@@ -148157,7 +148234,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:8.7B:height-from-a-curved-surface",
@@ -37825,7 +37915,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -148188,7 +148263,7 @@
+@@ -148188,7 +148265,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.7B:what-widening-and-shortening-does",
@@ -37834,7 +37924,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -148202,7 +148277,7 @@
+@@ -148202,7 +148279,7 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -37843,7 +37933,7 @@ index 6c0c0b982..485eb0332 100644
        "solutionReview": {
          "headline": "The ends depend on the radius alone.",
          "reasoning": [
-@@ -148282,7 +148357,7 @@
+@@ -148282,7 +148359,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:8.7B:what-widening-and-shortening-does",
@@ -37852,7 +37942,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -148313,7 +148388,7 @@
+@@ -148313,7 +148390,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.7C:how-far-a-brace-exceeds-a-side",
@@ -37861,7 +37951,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -149109,7 +149184,7 @@
+@@ -149109,7 +149186,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.7D:pair-the-same-distance-apart",
@@ -37870,7 +37960,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -149128,7 +149203,7 @@
+@@ -149128,7 +149205,7 @@
          "headline": "The same two moves give the same distance, wherever they start.",
          "reasoning": [
            "Distance depends only on the horizontal and vertical moves, here ${{a}}$ and ${{b}}$.",
@@ -37879,7 +37969,7 @@ index 6c0c0b982..485eb0332 100644
          ],
          "answerSummary": "It is $({{p}}, {{q}})$ and $({{px}}, {{py}})$."
        },
-@@ -149412,7 +149487,7 @@
+@@ -149412,7 +149489,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.8A:monthly-charge-that-levels-two-plans",
@@ -37888,7 +37978,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -149430,7 +149505,7 @@
+@@ -149430,7 +149507,7 @@
        "solutionReview": {
          "headline": "Spread the fee gap over the months to get the rate gap.",
          "reasoning": [
@@ -37897,7 +37987,7 @@ index 6c0c0b982..485eb0332 100644
            "That needs ${{g}}$ more a month, or ${{answer}}$."
          ],
          "answerSummary": "$m = {{answer}}$."
-@@ -149843,7 +149918,7 @@
+@@ -149843,7 +149920,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.8C:constant-that-puts-the-crossing-in-place",
@@ -37906,7 +37996,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -149867,7 +149942,7 @@
+@@ -149867,7 +149944,7 @@
          "answerSummary": "$c = {{answer}}$."
        },
        "attemptFeedback": [
@@ -37915,7 +38005,7 @@ index 6c0c0b982..485eb0332 100644
        ],
        "supportHints": [
          "The two $x$ terms differ by ${{gap}}$ for each unit of $x$."
-@@ -149992,7 +150067,7 @@
+@@ -149992,7 +150069,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.8C:what-a-false-statement-settles",
@@ -37924,7 +38014,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -150010,7 +150085,7 @@
+@@ -150010,7 +150087,7 @@
        "solutionReview": {
          "headline": "A false statement with no $x$ left means no solutions.",
          "reasoning": [
@@ -37933,7 +38023,7 @@ index 6c0c0b982..485eb0332 100644
            "Since ${{a}}$ is not ${{b}}$, no value of $x$ can make the equation true."
          ],
          "answerSummary": "There are none."
-@@ -150116,7 +150191,7 @@
+@@ -150116,7 +150193,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.8D:gap-between-two-exterior-angles",
@@ -37942,7 +38032,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -150393,7 +150468,7 @@
+@@ -150393,7 +150470,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.8D:gap-between-two-partners-of-one-angle",
@@ -37951,7 +38041,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -150407,20 +150482,20 @@
+@@ -150407,20 +150484,20 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -37979,7 +38069,7 @@ index 6c0c0b982..485eb0332 100644
        ],
        "generator": {
          "parameters": {
-@@ -150441,6 +150516,7 @@
+@@ -150441,6 +150518,7 @@
            "a!=90",
            "180-2*a>6",
            "abs(180-3*a)>4",
@@ -37987,7 +38077,7 @@ index 6c0c0b982..485eb0332 100644
            "answer!=d_forgotFinalStep",
            "answer!=d_usedGivenValue",
            "answer!=d_signError",
-@@ -150496,7 +150572,7 @@
+@@ -150496,7 +150574,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:8.8D:gap-between-two-partners-of-one-angle",
@@ -37996,7 +38086,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -150527,7 +150603,7 @@
+@@ -150527,7 +150605,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.9:sum-of-the-crossing-coordinates",
@@ -38005,7 +38095,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -150592,6 +150668,7 @@
+@@ -150592,6 +150670,7 @@
            "m1-gap>0",
            "abs(b1+b2-(u+m1*u+b1))>5",
            "u+m1*u+b1>12",
@@ -38013,7 +38103,7 @@ index 6c0c0b982..485eb0332 100644
            "answer!=d_forgotFinalStep",
            "answer!=d_usedGivenValue",
            "answer!=d_orderOfOperations",
-@@ -150678,7 +150755,7 @@
+@@ -150678,7 +150757,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.9:third-line-through-the-same-crossing",
@@ -38022,7 +38112,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -151250,7 +151327,7 @@
+@@ -151250,7 +151329,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.2A:claim-about-a-range-on-a-closed-domain",
@@ -38031,7 +38121,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -151269,7 +151346,7 @@
+@@ -151269,7 +151348,7 @@
          "headline": "The sign of the slope decides which endpoint is which.",
          "reasoning": [
            "A negative slope would send the largest input to the smallest output.",
@@ -38040,7 +38130,7 @@ index 6c0c0b982..485eb0332 100644
          ],
          "answerSummary": "The claim ignores a negative slope."
        },
-@@ -152259,7 +152336,7 @@
+@@ -152259,7 +152338,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.2D:input-behind-a-chained-variation",
@@ -38049,7 +38139,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -152277,7 +152354,7 @@
+@@ -152277,7 +152356,7 @@
        "solutionReview": {
          "headline": "Chained variations multiply their constants.",
          "reasoning": [
@@ -38058,7 +38148,7 @@ index 6c0c0b982..485eb0332 100644
            "Setting that to ${{t}}$ gives $x = {{answer}}$."
          ],
          "answerSummary": "$x = {{answer}}$."
-@@ -152307,6 +152384,7 @@
+@@ -152307,6 +152386,7 @@
            }
          },
          "derived": {
@@ -38066,7 +38156,7 @@ index 6c0c0b982..485eb0332 100644
            "t": "k*j*j*w",
            "answer": "j*w",
            "d_forgotFinalStep": "k*j*w",
-@@ -152822,7 +152900,7 @@
+@@ -152822,7 +152902,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.2E:gap-between-two-parallel-lines-at-an-input",
@@ -38075,7 +38165,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -153093,7 +153171,7 @@
+@@ -153093,7 +153173,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.2F:axis-crossing-of-a-perpendicular-line",
@@ -38084,7 +38174,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -153955,7 +154033,7 @@
+@@ -153955,7 +154035,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.2I:system-with-a-refund",
@@ -38093,7 +38183,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -153969,7 +154047,7 @@
+@@ -153969,7 +154049,7 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -38102,7 +38192,7 @@ index 6c0c0b982..485eb0332 100644
        "solutionReview": {
          "headline": "Counting has coefficients of one; money carries the prices.",
          "reasoning": [
-@@ -154069,7 +154147,7 @@
+@@ -154069,7 +154149,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:A.2I:system-with-a-refund",
@@ -38111,7 +38201,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -154243,7 +154321,7 @@
+@@ -154243,7 +154323,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.2I:claim-about-a-counting-and-money-system",
@@ -38120,7 +38210,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -154257,7 +154335,7 @@
+@@ -154257,7 +154337,7 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -38129,7 +38219,7 @@ index 6c0c0b982..485eb0332 100644
        "solutionReview": {
          "headline": "Counting and money weight the unknowns differently.",
          "reasoning": [
-@@ -154341,7 +154419,7 @@
+@@ -154341,7 +154421,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:A.2I:claim-about-a-counting-and-money-system",
@@ -38138,7 +38228,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -154800,7 +154878,7 @@
+@@ -154800,7 +154880,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.3C:litres-left-before-a-tank-empties",
@@ -38147,7 +38237,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -154814,14 +154892,14 @@
+@@ -154814,14 +154894,14 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -38165,7 +38255,7 @@ index 6c0c0b982..485eb0332 100644
        },
        "attemptFeedback": [
          "Counting ${{g}}$ minutes from the start measures from the wrong end."
-@@ -154914,7 +154992,7 @@
+@@ -154914,7 +154994,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:A.3C:litres-left-before-a-tank-empties",
@@ -38174,7 +38264,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -156855,7 +156933,7 @@
+@@ -156855,7 +156935,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.5C:how-much-heavier-a-crate-is",
@@ -38183,7 +38273,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 5,
-@@ -157420,7 +157498,7 @@
+@@ -157420,7 +157500,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.7A:vertex-from-standard-form",
@@ -38192,7 +38282,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -157434,7 +157512,7 @@
+@@ -157434,7 +157514,7 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -38201,7 +38291,7 @@ index 6c0c0b982..485eb0332 100644
        "solutionReview": {
          "headline": "Find the axis first, then evaluate there.",
          "reasoning": [
-@@ -157525,7 +157603,7 @@
+@@ -157525,7 +157605,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:A.7A:vertex-from-standard-form",
@@ -38210,7 +38300,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -157699,7 +157777,7 @@
+@@ -157699,7 +157779,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.7A:claim-about-a-parabola-in-vertex-form",
@@ -38219,7 +38309,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -157713,7 +157791,7 @@
+@@ -157713,7 +157793,7 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -38228,7 +38318,7 @@ index 6c0c0b982..485eb0332 100644
        "solutionReview": {
          "headline": "Vertex form shows the axis directly, sign included.",
          "reasoning": [
-@@ -157800,7 +157878,7 @@
+@@ -157800,7 +157880,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:A.7A:claim-about-a-parabola-in-vertex-form",
@@ -38237,7 +38327,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -157831,7 +157909,7 @@
+@@ -157831,7 +157911,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.7B:axis-of-symmetry-from-two-zeros",
@@ -38246,7 +38336,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -157965,7 +158043,7 @@
+@@ -157965,7 +158045,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.7B:coefficient-total-from-two-zeros",
@@ -38255,7 +38345,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -157984,7 +158062,7 @@
+@@ -157984,7 +158064,7 @@
          "headline": "Expand the factored form and read the coefficients.",
          "reasoning": [
            "With zeros ${{r}}$ and $-{{s}}$ the quadratic is $(x - {{r}})(x + {{s}})$.",
@@ -38264,7 +38354,7 @@ index 6c0c0b982..485eb0332 100644
          ],
          "answerSummary": "It is ${{answer}}$."
        },
-@@ -158008,6 +158086,7 @@
+@@ -158008,6 +158088,7 @@
            }
          },
          "derived": {
@@ -38272,7 +38362,7 @@ index 6c0c0b982..485eb0332 100644
            "answer": "s-r-r*s",
            "d_operationInverted": "s-r+r*s",
            "d_signError": "r-s-r*s",
-@@ -158227,7 +158306,7 @@
+@@ -158227,7 +158308,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.8A:gap-between-the-two-roots",
@@ -38281,7 +38371,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -158630,7 +158709,7 @@
+@@ -158630,7 +158711,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.10A:subtract-from-a-doubled-polynomial",
@@ -38290,7 +38380,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -158648,10 +158727,10 @@
+@@ -158648,10 +158729,10 @@
        "solutionReview": {
          "headline": "Double every term, then subtract every term.",
          "reasoning": [
@@ -38304,7 +38394,7 @@ index 6c0c0b982..485eb0332 100644
        },
        "attemptFeedback": [
          "The minus sign in front of the bracket changes every sign inside it."
-@@ -158693,6 +158772,9 @@
+@@ -158693,6 +158774,9 @@
            }
          },
          "derived": {
@@ -38314,7 +38404,7 @@ index 6c0c0b982..485eb0332 100644
            "qa": "2*a-d",
            "qb": "2*b-e",
            "qc": "2*c-f",
-@@ -158717,11 +158799,11 @@
+@@ -158717,11 +158801,11 @@
        "choices": [
          {
            "id": "choice-a",
@@ -38328,7 +38418,7 @@ index 6c0c0b982..485eb0332 100644
            "error": "signError"
          },
          {
-@@ -158731,7 +158813,7 @@
+@@ -158731,7 +158815,7 @@
          },
          {
            "id": "choice-d",
@@ -38337,7 +38427,7 @@ index 6c0c0b982..485eb0332 100644
            "error": "partialTotal"
          }
        ],
-@@ -159618,7 +159700,7 @@
+@@ -159618,7 +159702,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.10C:how-much-longer-the-other-side-is",
@@ -38346,7 +38436,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -159882,7 +159964,7 @@
+@@ -159882,7 +159966,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.10D:two-brackets-one-subtracted",
@@ -38355,7 +38445,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -159955,7 +160037,9 @@
+@@ -159955,7 +160039,9 @@
            "k*a-m*c>0",
            "m*d-k*b>0",
            "d-b!=m*d-k*b",
@@ -38366,7 +38456,7 @@ index 6c0c0b982..485eb0332 100644
          ]
        },
        "assessmentItemFormat": "multipleChoice",
-@@ -160649,7 +160733,7 @@
+@@ -160649,7 +160735,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.10E:claim-about-a-monic-factorisation",
@@ -38375,7 +38465,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -160667,7 +160751,7 @@
+@@ -160667,7 +160753,7 @@
        "solutionReview": {
          "headline": "Add for the middle, multiply for the constant.",
          "reasoning": [
@@ -38384,7 +38474,7 @@ index 6c0c0b982..485eb0332 100644
            "The two constants add for the middle term and multiply for the last one."
          ],
          "answerSummary": "The middle coefficient is ${{sum}}$."
-@@ -161049,7 +161133,7 @@
+@@ -161049,7 +161135,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.10F:expression-that-is-not-a-difference-of-squares",
@@ -38393,7 +38483,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -161088,7 +161172,7 @@
+@@ -161088,7 +161174,7 @@
          "headline": "The pattern is a difference, never a sum.",
          "reasoning": [
            "The pattern needs one square taken away from another.",
@@ -38402,7 +38492,7 @@ index 6c0c0b982..485eb0332 100644
          ],
          "answerSummary": "It is $x^2 + {{bSq}}$."
        },
-@@ -161197,7 +161281,7 @@
+@@ -161197,7 +161283,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.11A:combine-two-scaled-roots",
@@ -38411,7 +38501,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -161213,7 +161297,7 @@
+@@ -161213,7 +161299,7 @@
        },
        "prompt": "Simplify ${{k}}\\sqrt{{{a}}} + {{m}}\\sqrt{{{b}}}$.",
        "solutionReview": {
@@ -38420,7 +38510,7 @@ index 6c0c0b982..485eb0332 100644
          "reasoning": [
            "$\\sqrt{{{a}}}$ is ${{p}}\\sqrt{{{r}}}$ and $\\sqrt{{{b}}}$ is ${{q}}\\sqrt{{{r}}}$.",
            "Adding gives $({{k}} \\times {{p}} + {{m}} \\times {{q}})\\sqrt{{{r}}}$."
-@@ -161221,7 +161305,7 @@
+@@ -161221,7 +161307,7 @@
          "answerSummary": "It is ${{coef}}\\sqrt{{{r}}}$."
        },
        "attemptFeedback": [
@@ -38429,7 +38519,7 @@ index 6c0c0b982..485eb0332 100644
        ],
        "supportHints": [
          "Pull the square factors out of each root first."
-@@ -161619,7 +161703,7 @@
+@@ -161619,7 +161705,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.11B:power-of-a-scaled-term-over-a-power",
@@ -38438,7 +38528,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -161692,7 +161776,7 @@
+@@ -161692,7 +161778,7 @@
          },
          {
            "id": "choice-b",
@@ -38447,7 +38537,7 @@ index 6c0c0b982..485eb0332 100644
            "error": "exponentError"
          },
          {
-@@ -161901,7 +161985,7 @@
+@@ -161901,7 +161987,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.11B:claim-about-two-powers-of-the-same-base",
@@ -38456,7 +38546,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -161950,7 +162034,8 @@
+@@ -161950,7 +162036,8 @@
          },
          "constraints": [
            "a>b",
@@ -38466,7 +38556,7 @@ index 6c0c0b982..485eb0332 100644
          ]
        },
        "assessmentItemFormat": "multipleChoice",
-@@ -163911,7 +163996,7 @@
+@@ -163911,7 +163998,7 @@
        },
        "courseId": "algebra2",
        "familyId": "mathmaster:asvab:mk:A2.4F:shift-behind-a-known-radical-solution",
@@ -38475,7 +38565,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -164716,7 +164801,7 @@
+@@ -164716,7 +164803,7 @@
        },
        "courseId": "algebra2",
        "familyId": "mathmaster:asvab:mk:A2.6B:extra-capacity-of-a-larger-cubical-tank",
@@ -38484,7 +38574,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -164730,11 +164815,11 @@
+@@ -164730,11 +164817,11 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -38498,7 +38588,7 @@ index 6c0c0b982..485eb0332 100644
            "The second holds ${{s2}}^{3}$, which is ${{answer}}$ more."
          ],
          "answerSummary": "It holds ${{answer}}$ more."
-@@ -164824,7 +164909,7 @@
+@@ -164824,7 +164911,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:A2.6B:extra-capacity-of-a-larger-cubical-tank",
@@ -38507,7 +38597,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -165120,7 +165205,7 @@
+@@ -165120,7 +165207,7 @@
        },
        "courseId": "algebra2",
        "familyId": "mathmaster:asvab:mk:A2.6E:other-solution-of-an-absolute-value-equation",
@@ -38516,7 +38606,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -165136,7 +165221,7 @@
+@@ -165136,7 +165223,7 @@
        },
        "prompt": "The equation $\\left|x - p\\right| = {{d}}$ has ${{high}}$ as its larger solution. What is the other?",
        "solutionReview": {
@@ -38525,7 +38615,7 @@ index 6c0c0b982..485eb0332 100644
          "reasoning": [
            "The two solutions sit ${{d}}$ either side of $p$, so they are $2 \\times {{d}}$ apart.",
            "The other is ${{high}} - 2 \\times {{d}} = {{answer}}$."
-@@ -165144,7 +165229,7 @@
+@@ -165144,7 +165231,7 @@
          "answerSummary": "It is ${{answer}}$."
        },
        "attemptFeedback": [
@@ -38534,7 +38624,7 @@ index 6c0c0b982..485eb0332 100644
        ],
        "supportHints": [
          "How far apart are the two solutions?"
-@@ -165819,7 +165904,7 @@
+@@ -165819,7 +165906,7 @@
        },
        "courseId": "algebra2",
        "familyId": "mathmaster:asvab:mk:A2.6L:fall-in-y-across-two-inputs",
@@ -38543,7 +38633,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -166247,7 +166332,7 @@
+@@ -166247,7 +166334,7 @@
        },
        "courseId": "algebra2",
        "familyId": "mathmaster:asvab:mk:A2.7B:how-much-a-box-beats-a-cube",
@@ -38552,7 +38642,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -166265,7 +166350,7 @@
+@@ -166265,7 +166352,7 @@
        "solutionReview": {
          "headline": "Expand both volumes at the given value, then compare.",
          "reasoning": [
@@ -38561,7 +38651,7 @@ index 6c0c0b982..485eb0332 100644
            "The difference is ${{answer}}$ cubic cm."
          ],
          "answerSummary": "It holds ${{answer}}$ more."
-@@ -166295,6 +166380,8 @@
+@@ -166295,6 +166382,8 @@
            }
          },
          "derived": {
@@ -38570,7 +38660,7 @@ index 6c0c0b982..485eb0332 100644
            "answer": "v*(v+p)*(v+q)-v*v*v",
            "d_forgotFinalStep": "v*(v+p)*(v+q)",
            "d_usedGivenValue": "v*v*v",
-@@ -167496,7 +167583,7 @@
+@@ -167496,7 +167585,7 @@
        },
        "courseId": "algebra2",
        "familyId": "mathmaster:asvab:mk:A2.7E:what-the-cube-difference-divides-to",
@@ -38579,7 +38669,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -167514,7 +167601,7 @@
+@@ -167514,7 +167603,7 @@
        "solutionReview": {
          "headline": "A difference of cubes hands back its second factor on division.",
          "reasoning": [
@@ -38588,7 +38678,7 @@ index 6c0c0b982..485eb0332 100644
            "Dividing by ${{gap}}$ leaves ${{answer}}$."
          ],
          "answerSummary": "The result is ${{answer}}$."
-@@ -168049,7 +168136,7 @@
+@@ -168049,7 +168138,7 @@
        },
        "courseId": "algebra2",
        "familyId": "mathmaster:asvab:mk:A2.7F:lowest-terms-over-a-difference-of-squares",
@@ -38597,7 +38687,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 5,
-@@ -168065,7 +168152,7 @@
+@@ -168065,7 +168154,7 @@
        },
        "prompt": "Write $\\frac{x^2 + {{sum}}x + {{product}}}{x^2 - {{sq}}}$ in lowest terms.",
        "solutionReview": {
@@ -38606,7 +38696,7 @@ index 6c0c0b982..485eb0332 100644
          "reasoning": [
            "The top is $(x + {{p}})(x + {{q}})$ and the bottom is $(x + {{p}})(x - {{p}})$.",
            "The shared factor cancels, leaving $\\frac{x + {{q}}}{x - {{p}}}$."
-@@ -168306,7 +168393,7 @@
+@@ -168306,7 +168395,7 @@
        },
        "courseId": "algebra2",
        "familyId": "mathmaster:asvab:mk:A2.7G:square-against-a-rectangle-on-the-same-side",
@@ -38615,7 +38705,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 5,
-@@ -168320,11 +168407,11 @@
+@@ -168320,11 +168409,11 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -38629,7 +38719,7 @@ index 6c0c0b982..485eb0332 100644
            "The square covers ${{side}}^{2}$ and the rectangle ${{L}} \\times {{side}}$, a gap of ${{answer}}$."
          ],
          "answerSummary": "The square covers ${{answer}}$ more."
-@@ -168428,7 +168515,7 @@
+@@ -168428,7 +168517,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:A2.7G:square-against-a-rectangle-on-the-same-side",
@@ -38638,7 +38728,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -168613,7 +168700,7 @@
+@@ -168613,7 +168702,7 @@
        },
        "courseId": "algebra2",
        "familyId": "mathmaster:asvab:mk:A2.7G:claim-about-an-odd-exponent-under-a-root",
@@ -38647,7 +38737,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -168682,7 +168769,7 @@
+@@ -168682,7 +168771,7 @@
          },
          {
            "id": "choice-d",
@@ -38656,7 +38746,7 @@ index 6c0c0b982..485eb0332 100644
            "error": "exponentError"
          }
        ],
-@@ -168742,7 +168829,7 @@
+@@ -168742,7 +168831,7 @@
        },
        "courseId": "algebra2",
        "familyId": "mathmaster:asvab:mk:A2.7H:two-rational-powers-multiplied",
@@ -38665,7 +38755,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -168760,8 +168847,8 @@
+@@ -168760,8 +168849,8 @@
        "solutionReview": {
          "headline": "Take each root down to its base before multiplying.",
          "reasoning": [
@@ -51652,7 +51742,7 @@ index ae7157c71..d7432aafb 100644
        "solutionReview": {
          "headline": "Residual is observed minus predicted: ${{ans}}$.",
 diff --git a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
-index 6c0c0b982..485eb0332 100644
+index 6c0c0b982..1e6cf8448 100644
 --- a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
 +++ b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
 @@ -2623,7 +2623,7 @@
@@ -60453,7 +60543,36 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -140139,7 +140212,7 @@
+@@ -138599,7 +138672,7 @@
+       },
+       "courseId": "grade7",
+       "familyId": "mathmaster:asvab:mk:7.11C:larger-angle-from-a-ratio-and-a-third",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -138617,7 +138690,7 @@
+       "solutionReview": {
+         "headline": "Split what is left of $180^\\circ$ in the given ratio.",
+         "reasoning": [
+-          "The other two angles total $180 - {{c}} = {{p}}+{{q}}$ shares of ${{u}}^\\circ$.",
++          "The other two angles total $180 - {{c}} = {{both}}$ degrees. That is ${{p}} + {{q}} = {{shares}}$ equal shares of ${{u}}^\\circ$.",
+           "The larger takes ${{q}}$ of them, or ${{answer}}^\\circ$."
+         ],
+         "answerSummary": "It is ${{answer}}^\\circ$."
+@@ -138651,7 +138724,9 @@
+           "answer": "q*u",
+           "d_forgotFinalStep": "p*u",
+           "d_usedGivenValue": "(p+q)*u",
+-          "d_ratioReversed": "c"
++          "d_ratioReversed": "c",
++          "both": "180-c",
++          "shares": "p+q"
+         },
+         "constraints": [
+           "q>p",
+@@ -140139,7 +140214,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.2D:nearest-value-to-a-root",
@@ -60462,7 +60581,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -140158,7 +140231,7 @@
+@@ -140158,7 +140233,7 @@
        "solutionReview": {
          "headline": "Test a candidate by squaring it.",
          "reasoning": [
@@ -60471,7 +60590,7 @@ index 6c0c0b982..485eb0332 100644
            "The whole numbers either side are further away, and half of ${{n}}$ is nowhere near."
          ],
          "answerSummary": "It is ${{near}}$."
-@@ -140178,6 +140251,7 @@
+@@ -140178,6 +140253,7 @@
            }
          },
          "derived": {
@@ -60479,7 +60598,7 @@ index 6c0c0b982..485eb0332 100644
            "near": "round(sqrt(n)*10)/10",
            "low": "floor(sqrt(n))",
            "high": "floor(sqrt(n))+1",
-@@ -140271,7 +140345,7 @@
+@@ -140271,7 +140347,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.2D:multiple-of-a-fraction-that-brackets-a-root",
@@ -60488,7 +60607,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -140290,7 +140364,7 @@
+@@ -140290,7 +140366,7 @@
          "headline": "Scale the root by the denominator before rounding down.",
          "reasoning": [
            "Multiplying $\\sqrt{{{n}}}$ by ${{c}}$ and taking the whole-number part gives ${{answer}}$.",
@@ -60497,7 +60616,7 @@ index 6c0c0b982..485eb0332 100644
          ],
          "answerSummary": "$k = {{answer}}$."
        },
-@@ -140314,6 +140388,7 @@
+@@ -140314,6 +140390,7 @@
            }
          },
          "derived": {
@@ -60505,7 +60624,7 @@ index 6c0c0b982..485eb0332 100644
            "answer": "floor(sqrt(n)*c)",
            "d_partialTotal": "floor(sqrt(n))",
            "d_exponentError": "floor(n/c)",
-@@ -140548,7 +140623,7 @@
+@@ -140548,7 +140625,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.3A:point-after-two-dilations",
@@ -60514,7 +60633,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -140564,7 +140639,7 @@
+@@ -140564,7 +140641,7 @@
        },
        "prompt": "A dilation of factor ${{k}}$ about the origin is followed by one of factor ${{m}}$. Where does $({{x}}, {{y}})$ end up?",
        "solutionReview": {
@@ -60523,7 +60642,7 @@ index 6c0c0b982..485eb0332 100644
          "reasoning": [
            "The first dilation gives $({{fx}}, {{fy}})$.",
            "The second multiplies both by ${{m}}$, giving $({{px}}, {{py}})$."
-@@ -141721,7 +141796,7 @@
+@@ -141721,7 +141798,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.3C:what-a-reduction-really-does",
@@ -60532,7 +60651,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -141737,7 +141812,7 @@
+@@ -141737,7 +141814,7 @@
        },
        "prompt": "A dilation about the origin uses a factor of $\\frac{{{p}}}{{{q}}}$, with ${{p}}$ below ${{q}}$. Which statement is true?",
        "solutionReview": {
@@ -60541,7 +60660,7 @@ index 6c0c0b982..485eb0332 100644
          "reasoning": [
            "A factor below $1$ multiplies every distance from the origin by less than $1$.",
            "Angles are untouched, and the area shrinks by the square of the factor."
-@@ -143104,7 +143179,7 @@
+@@ -143104,7 +143181,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.4C:claim-about-a-tank-that-starts-full",
@@ -60550,7 +60669,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -143118,17 +143193,17 @@
+@@ -143118,17 +143195,17 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -60571,7 +60690,7 @@ index 6c0c0b982..485eb0332 100644
        ],
        "supportHints": [
          "Substitute $x = 0$ and read the result."
-@@ -143162,17 +143237,17 @@
+@@ -143162,17 +143239,17 @@
        "choices": [
          {
            "id": "choice-a",
@@ -60592,7 +60711,7 @@ index 6c0c0b982..485eb0332 100644
            "error": "usedGivenValue"
          },
          {
-@@ -143205,7 +143280,7 @@
+@@ -143205,7 +143282,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:8.4C:claim-about-a-tank-that-starts-full",
@@ -60601,7 +60720,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -143236,7 +143311,7 @@
+@@ -143236,7 +143313,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.5A:gap-between-two-constants",
@@ -60610,7 +60729,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -143406,7 +143481,7 @@
+@@ -143406,7 +143483,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.5A:length-that-matches-another-cost",
@@ -60619,7 +60738,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -143420,17 +143495,17 @@
+@@ -143420,17 +143497,17 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -60642,7 +60761,7 @@ index 6c0c0b982..485eb0332 100644
        ],
        "supportHints": [
          "Work out the cost of the chain first."
-@@ -143519,7 +143594,7 @@
+@@ -143519,7 +143596,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:8.5A:length-that-matches-another-cost",
@@ -60651,7 +60770,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -144099,7 +144174,7 @@
+@@ -144099,7 +144176,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.5E:extra-stretch-between-two-loads",
@@ -60660,7 +60779,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -144670,7 +144745,7 @@
+@@ -144670,7 +144747,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.5F:setup-fee-behind-a-unit-cost",
@@ -60669,7 +60788,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -144684,7 +144759,7 @@
+@@ -144684,7 +144761,7 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -60678,7 +60797,7 @@ index 6c0c0b982..485eb0332 100644
        "solutionReview": {
          "headline": "The per-copy excess times the run gives the fee.",
          "reasoning": [
-@@ -144783,7 +144858,7 @@
+@@ -144783,7 +144860,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:8.5F:setup-fee-behind-a-unit-cost",
@@ -60687,7 +60806,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -145409,7 +145484,7 @@
+@@ -145409,7 +145486,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.5H:length-where-two-suppliers-level",
@@ -60696,7 +60815,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -145423,20 +145498,20 @@
+@@ -145423,20 +145500,20 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -60723,7 +60842,7 @@ index 6c0c0b982..485eb0332 100644
        ],
        "generator": {
          "parameters": {
-@@ -145524,7 +145599,7 @@
+@@ -145524,7 +145601,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:8.5H:length-where-two-suppliers-level",
@@ -60732,7 +60851,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -145555,7 +145630,7 @@
+@@ -145555,7 +145632,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.5H:fare-a-proportional-rule-would-give",
@@ -60741,7 +60860,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -145573,7 +145648,7 @@
+@@ -145573,7 +145650,7 @@
        "solutionReview": {
          "headline": "Proportional means one rate applies at every distance.",
          "reasoning": [
@@ -60750,7 +60869,7 @@ index 6c0c0b982..485eb0332 100644
            "Over ${{d2}}$ km that comes to $\\${{answer}}$."
          ],
          "answerSummary": "It would be $\\${{answer}}$."
-@@ -145708,7 +145783,7 @@
+@@ -145708,7 +145785,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.5H:change-that-would-make-a-charge-proportional",
@@ -60759,7 +60878,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -145722,14 +145797,14 @@
+@@ -145722,14 +145799,14 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -60777,7 +60896,7 @@ index 6c0c0b982..485eb0332 100644
        },
        "attemptFeedback": [
          "Changing the hourly rate leaves the fixed charge exactly where it is."
-@@ -145758,7 +145833,7 @@
+@@ -145758,7 +145835,7 @@
        "choices": [
          {
            "id": "choice-a",
@@ -60786,7 +60905,7 @@ index 6c0c0b982..485eb0332 100644
          },
          {
            "id": "choice-b",
-@@ -145767,7 +145842,7 @@
+@@ -145767,7 +145844,7 @@
          },
          {
            "id": "choice-c",
@@ -60795,7 +60914,7 @@ index 6c0c0b982..485eb0332 100644
            "error": "partialTotal"
          },
          {
-@@ -145801,7 +145876,7 @@
+@@ -145801,7 +145878,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:8.5H:change-that-would-make-a-charge-proportional",
@@ -60804,7 +60923,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -145832,7 +145907,7 @@
+@@ -145832,7 +145909,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.5I:equation-for-a-tank-that-gains-and-loses",
@@ -60813,7 +60932,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -145846,12 +145921,12 @@
+@@ -145846,12 +145923,12 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -60829,7 +60948,7 @@ index 6c0c0b982..485eb0332 100644
          ],
          "answerSummary": "It is $y = ({{m}} - {{c}})x + {{b}}$."
        },
-@@ -145931,7 +146006,7 @@
+@@ -145931,7 +146008,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:8.5I:equation-for-a-tank-that-gains-and-loses",
@@ -60838,7 +60957,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -145962,7 +146037,7 @@
+@@ -145962,7 +146039,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.5I:input-where-a-linear-rule-reaches-zero",
@@ -60847,7 +60966,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -145986,10 +146061,10 @@
+@@ -145986,10 +146063,10 @@
          "answerSummary": "$x = {{answer}}$."
        },
        "attemptFeedback": [
@@ -60860,7 +60979,7 @@ index 6c0c0b982..485eb0332 100644
        ],
        "generator": {
          "parameters": {
-@@ -146115,7 +146190,7 @@
+@@ -146115,7 +146192,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.5I:falling-line-written-as-a-rising-one",
@@ -60869,7 +60988,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -146165,7 +146240,7 @@
+@@ -146165,7 +146242,7 @@
        "choices": [
          {
            "id": "choice-a",
@@ -60878,7 +60997,7 @@ index 6c0c0b982..485eb0332 100644
            "error": "ratioReversed"
          },
          {
-@@ -147071,7 +147146,7 @@
+@@ -147071,7 +147148,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.6C:perimeter-of-the-square-on-the-longest-side",
@@ -60887,7 +61006,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -147502,7 +147577,7 @@
+@@ -147502,7 +147579,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.7A:space-left-round-a-sphere-in-a-drum",
@@ -60896,7 +61015,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -147910,7 +147985,7 @@
+@@ -147910,7 +147987,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.7B:surface-of-an-open-tin",
@@ -60905,7 +61024,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -147924,20 +147999,20 @@
+@@ -147924,20 +148001,20 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -60931,7 +61050,7 @@ index 6c0c0b982..485eb0332 100644
        ],
        "generator": {
          "parameters": {
-@@ -148017,7 +148092,7 @@
+@@ -148017,7 +148094,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:8.7B:surface-of-an-open-tin",
@@ -60940,7 +61059,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -148048,7 +148123,7 @@
+@@ -148048,7 +148125,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.7B:height-from-a-curved-surface",
@@ -60949,7 +61068,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -148062,11 +148137,11 @@
+@@ -148062,11 +148139,11 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -60963,7 +61082,7 @@ index 6c0c0b982..485eb0332 100644
            "So $h = {{S}} \\div (2 \\times {{r}}) = {{answer}}$ cm."
          ],
          "answerSummary": "It is ${{answer}}$ cm tall."
-@@ -148157,7 +148232,7 @@
+@@ -148157,7 +148234,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:8.7B:height-from-a-curved-surface",
@@ -60972,7 +61091,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -148188,7 +148263,7 @@
+@@ -148188,7 +148265,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.7B:what-widening-and-shortening-does",
@@ -60981,7 +61100,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -148202,7 +148277,7 @@
+@@ -148202,7 +148279,7 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -60990,7 +61109,7 @@ index 6c0c0b982..485eb0332 100644
        "solutionReview": {
          "headline": "The ends depend on the radius alone.",
          "reasoning": [
-@@ -148282,7 +148357,7 @@
+@@ -148282,7 +148359,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:8.7B:what-widening-and-shortening-does",
@@ -60999,7 +61118,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -148313,7 +148388,7 @@
+@@ -148313,7 +148390,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.7C:how-far-a-brace-exceeds-a-side",
@@ -61008,7 +61127,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -149109,7 +149184,7 @@
+@@ -149109,7 +149186,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.7D:pair-the-same-distance-apart",
@@ -61017,7 +61136,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -149128,7 +149203,7 @@
+@@ -149128,7 +149205,7 @@
          "headline": "The same two moves give the same distance, wherever they start.",
          "reasoning": [
            "Distance depends only on the horizontal and vertical moves, here ${{a}}$ and ${{b}}$.",
@@ -61026,7 +61145,7 @@ index 6c0c0b982..485eb0332 100644
          ],
          "answerSummary": "It is $({{p}}, {{q}})$ and $({{px}}, {{py}})$."
        },
-@@ -149412,7 +149487,7 @@
+@@ -149412,7 +149489,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.8A:monthly-charge-that-levels-two-plans",
@@ -61035,7 +61154,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -149430,7 +149505,7 @@
+@@ -149430,7 +149507,7 @@
        "solutionReview": {
          "headline": "Spread the fee gap over the months to get the rate gap.",
          "reasoning": [
@@ -61044,7 +61163,7 @@ index 6c0c0b982..485eb0332 100644
            "That needs ${{g}}$ more a month, or ${{answer}}$."
          ],
          "answerSummary": "$m = {{answer}}$."
-@@ -149843,7 +149918,7 @@
+@@ -149843,7 +149920,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.8C:constant-that-puts-the-crossing-in-place",
@@ -61053,7 +61172,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -149867,7 +149942,7 @@
+@@ -149867,7 +149944,7 @@
          "answerSummary": "$c = {{answer}}$."
        },
        "attemptFeedback": [
@@ -61062,7 +61181,7 @@ index 6c0c0b982..485eb0332 100644
        ],
        "supportHints": [
          "The two $x$ terms differ by ${{gap}}$ for each unit of $x$."
-@@ -149992,7 +150067,7 @@
+@@ -149992,7 +150069,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.8C:what-a-false-statement-settles",
@@ -61071,7 +61190,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -150010,7 +150085,7 @@
+@@ -150010,7 +150087,7 @@
        "solutionReview": {
          "headline": "A false statement with no $x$ left means no solutions.",
          "reasoning": [
@@ -61080,7 +61199,7 @@ index 6c0c0b982..485eb0332 100644
            "Since ${{a}}$ is not ${{b}}$, no value of $x$ can make the equation true."
          ],
          "answerSummary": "There are none."
-@@ -150116,7 +150191,7 @@
+@@ -150116,7 +150193,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.8D:gap-between-two-exterior-angles",
@@ -61089,7 +61208,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -150393,7 +150468,7 @@
+@@ -150393,7 +150470,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.8D:gap-between-two-partners-of-one-angle",
@@ -61098,7 +61217,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -150407,20 +150482,20 @@
+@@ -150407,20 +150484,20 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -61126,7 +61245,7 @@ index 6c0c0b982..485eb0332 100644
        ],
        "generator": {
          "parameters": {
-@@ -150441,6 +150516,7 @@
+@@ -150441,6 +150518,7 @@
            "a!=90",
            "180-2*a>6",
            "abs(180-3*a)>4",
@@ -61134,7 +61253,7 @@ index 6c0c0b982..485eb0332 100644
            "answer!=d_forgotFinalStep",
            "answer!=d_usedGivenValue",
            "answer!=d_signError",
-@@ -150496,7 +150572,7 @@
+@@ -150496,7 +150574,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:8.8D:gap-between-two-partners-of-one-angle",
@@ -61143,7 +61262,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -150527,7 +150603,7 @@
+@@ -150527,7 +150605,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.9:sum-of-the-crossing-coordinates",
@@ -61152,7 +61271,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -150592,6 +150668,7 @@
+@@ -150592,6 +150670,7 @@
            "m1-gap>0",
            "abs(b1+b2-(u+m1*u+b1))>5",
            "u+m1*u+b1>12",
@@ -61160,7 +61279,7 @@ index 6c0c0b982..485eb0332 100644
            "answer!=d_forgotFinalStep",
            "answer!=d_usedGivenValue",
            "answer!=d_orderOfOperations",
-@@ -150678,7 +150755,7 @@
+@@ -150678,7 +150757,7 @@
        },
        "courseId": "grade8",
        "familyId": "mathmaster:asvab:mk:8.9:third-line-through-the-same-crossing",
@@ -61169,7 +61288,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -151250,7 +151327,7 @@
+@@ -151250,7 +151329,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.2A:claim-about-a-range-on-a-closed-domain",
@@ -61178,7 +61297,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -151269,7 +151346,7 @@
+@@ -151269,7 +151348,7 @@
          "headline": "The sign of the slope decides which endpoint is which.",
          "reasoning": [
            "A negative slope would send the largest input to the smallest output.",
@@ -61187,7 +61306,7 @@ index 6c0c0b982..485eb0332 100644
          ],
          "answerSummary": "The claim ignores a negative slope."
        },
-@@ -152259,7 +152336,7 @@
+@@ -152259,7 +152338,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.2D:input-behind-a-chained-variation",
@@ -61196,7 +61315,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -152277,7 +152354,7 @@
+@@ -152277,7 +152356,7 @@
        "solutionReview": {
          "headline": "Chained variations multiply their constants.",
          "reasoning": [
@@ -61205,7 +61324,7 @@ index 6c0c0b982..485eb0332 100644
            "Setting that to ${{t}}$ gives $x = {{answer}}$."
          ],
          "answerSummary": "$x = {{answer}}$."
-@@ -152307,6 +152384,7 @@
+@@ -152307,6 +152386,7 @@
            }
          },
          "derived": {
@@ -61213,7 +61332,7 @@ index 6c0c0b982..485eb0332 100644
            "t": "k*j*j*w",
            "answer": "j*w",
            "d_forgotFinalStep": "k*j*w",
-@@ -152822,7 +152900,7 @@
+@@ -152822,7 +152902,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.2E:gap-between-two-parallel-lines-at-an-input",
@@ -61222,7 +61341,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -153093,7 +153171,7 @@
+@@ -153093,7 +153173,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.2F:axis-crossing-of-a-perpendicular-line",
@@ -61231,7 +61350,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -153955,7 +154033,7 @@
+@@ -153955,7 +154035,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.2I:system-with-a-refund",
@@ -61240,7 +61359,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -153969,7 +154047,7 @@
+@@ -153969,7 +154049,7 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -61249,7 +61368,7 @@ index 6c0c0b982..485eb0332 100644
        "solutionReview": {
          "headline": "Counting has coefficients of one; money carries the prices.",
          "reasoning": [
-@@ -154069,7 +154147,7 @@
+@@ -154069,7 +154149,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:A.2I:system-with-a-refund",
@@ -61258,7 +61377,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -154243,7 +154321,7 @@
+@@ -154243,7 +154323,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.2I:claim-about-a-counting-and-money-system",
@@ -61267,7 +61386,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -154257,7 +154335,7 @@
+@@ -154257,7 +154337,7 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -61276,7 +61395,7 @@ index 6c0c0b982..485eb0332 100644
        "solutionReview": {
          "headline": "Counting and money weight the unknowns differently.",
          "reasoning": [
-@@ -154341,7 +154419,7 @@
+@@ -154341,7 +154421,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:A.2I:claim-about-a-counting-and-money-system",
@@ -61285,7 +61404,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -154800,7 +154878,7 @@
+@@ -154800,7 +154880,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.3C:litres-left-before-a-tank-empties",
@@ -61294,7 +61413,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -154814,14 +154892,14 @@
+@@ -154814,14 +154894,14 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -61312,7 +61431,7 @@ index 6c0c0b982..485eb0332 100644
        },
        "attemptFeedback": [
          "Counting ${{g}}$ minutes from the start measures from the wrong end."
-@@ -154914,7 +154992,7 @@
+@@ -154914,7 +154994,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:A.3C:litres-left-before-a-tank-empties",
@@ -61321,7 +61440,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -156855,7 +156933,7 @@
+@@ -156855,7 +156935,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.5C:how-much-heavier-a-crate-is",
@@ -61330,7 +61449,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 5,
-@@ -157420,7 +157498,7 @@
+@@ -157420,7 +157500,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.7A:vertex-from-standard-form",
@@ -61339,7 +61458,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -157434,7 +157512,7 @@
+@@ -157434,7 +157514,7 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -61348,7 +61467,7 @@ index 6c0c0b982..485eb0332 100644
        "solutionReview": {
          "headline": "Find the axis first, then evaluate there.",
          "reasoning": [
-@@ -157525,7 +157603,7 @@
+@@ -157525,7 +157605,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:A.7A:vertex-from-standard-form",
@@ -61357,7 +61476,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -157699,7 +157777,7 @@
+@@ -157699,7 +157779,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.7A:claim-about-a-parabola-in-vertex-form",
@@ -61366,7 +61485,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -157713,7 +157791,7 @@
+@@ -157713,7 +157793,7 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -61375,7 +61494,7 @@ index 6c0c0b982..485eb0332 100644
        "solutionReview": {
          "headline": "Vertex form shows the axis directly, sign included.",
          "reasoning": [
-@@ -157800,7 +157878,7 @@
+@@ -157800,7 +157880,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:A.7A:claim-about-a-parabola-in-vertex-form",
@@ -61384,7 +61503,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -157831,7 +157909,7 @@
+@@ -157831,7 +157911,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.7B:axis-of-symmetry-from-two-zeros",
@@ -61393,7 +61512,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -157965,7 +158043,7 @@
+@@ -157965,7 +158045,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.7B:coefficient-total-from-two-zeros",
@@ -61402,7 +61521,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -157984,7 +158062,7 @@
+@@ -157984,7 +158064,7 @@
          "headline": "Expand the factored form and read the coefficients.",
          "reasoning": [
            "With zeros ${{r}}$ and $-{{s}}$ the quadratic is $(x - {{r}})(x + {{s}})$.",
@@ -61411,7 +61530,7 @@ index 6c0c0b982..485eb0332 100644
          ],
          "answerSummary": "It is ${{answer}}$."
        },
-@@ -158008,6 +158086,7 @@
+@@ -158008,6 +158088,7 @@
            }
          },
          "derived": {
@@ -61419,7 +61538,7 @@ index 6c0c0b982..485eb0332 100644
            "answer": "s-r-r*s",
            "d_operationInverted": "s-r+r*s",
            "d_signError": "r-s-r*s",
-@@ -158227,7 +158306,7 @@
+@@ -158227,7 +158308,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.8A:gap-between-the-two-roots",
@@ -61428,7 +61547,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -158630,7 +158709,7 @@
+@@ -158630,7 +158711,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.10A:subtract-from-a-doubled-polynomial",
@@ -61437,7 +61556,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -158648,10 +158727,10 @@
+@@ -158648,10 +158729,10 @@
        "solutionReview": {
          "headline": "Double every term, then subtract every term.",
          "reasoning": [
@@ -61451,7 +61570,7 @@ index 6c0c0b982..485eb0332 100644
        },
        "attemptFeedback": [
          "The minus sign in front of the bracket changes every sign inside it."
-@@ -158693,6 +158772,9 @@
+@@ -158693,6 +158774,9 @@
            }
          },
          "derived": {
@@ -61461,7 +61580,7 @@ index 6c0c0b982..485eb0332 100644
            "qa": "2*a-d",
            "qb": "2*b-e",
            "qc": "2*c-f",
-@@ -158717,11 +158799,11 @@
+@@ -158717,11 +158801,11 @@
        "choices": [
          {
            "id": "choice-a",
@@ -61475,7 +61594,7 @@ index 6c0c0b982..485eb0332 100644
            "error": "signError"
          },
          {
-@@ -158731,7 +158813,7 @@
+@@ -158731,7 +158815,7 @@
          },
          {
            "id": "choice-d",
@@ -61484,7 +61603,7 @@ index 6c0c0b982..485eb0332 100644
            "error": "partialTotal"
          }
        ],
-@@ -159618,7 +159700,7 @@
+@@ -159618,7 +159702,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.10C:how-much-longer-the-other-side-is",
@@ -61493,7 +61612,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -159882,7 +159964,7 @@
+@@ -159882,7 +159966,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.10D:two-brackets-one-subtracted",
@@ -61502,7 +61621,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -159955,7 +160037,9 @@
+@@ -159955,7 +160039,9 @@
            "k*a-m*c>0",
            "m*d-k*b>0",
            "d-b!=m*d-k*b",
@@ -61513,7 +61632,7 @@ index 6c0c0b982..485eb0332 100644
          ]
        },
        "assessmentItemFormat": "multipleChoice",
-@@ -160649,7 +160733,7 @@
+@@ -160649,7 +160735,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.10E:claim-about-a-monic-factorisation",
@@ -61522,7 +61641,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -160667,7 +160751,7 @@
+@@ -160667,7 +160753,7 @@
        "solutionReview": {
          "headline": "Add for the middle, multiply for the constant.",
          "reasoning": [
@@ -61531,7 +61650,7 @@ index 6c0c0b982..485eb0332 100644
            "The two constants add for the middle term and multiply for the last one."
          ],
          "answerSummary": "The middle coefficient is ${{sum}}$."
-@@ -161049,7 +161133,7 @@
+@@ -161049,7 +161135,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.10F:expression-that-is-not-a-difference-of-squares",
@@ -61540,7 +61659,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -161088,7 +161172,7 @@
+@@ -161088,7 +161174,7 @@
          "headline": "The pattern is a difference, never a sum.",
          "reasoning": [
            "The pattern needs one square taken away from another.",
@@ -61549,7 +61668,7 @@ index 6c0c0b982..485eb0332 100644
          ],
          "answerSummary": "It is $x^2 + {{bSq}}$."
        },
-@@ -161197,7 +161281,7 @@
+@@ -161197,7 +161283,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.11A:combine-two-scaled-roots",
@@ -61558,7 +61677,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -161213,7 +161297,7 @@
+@@ -161213,7 +161299,7 @@
        },
        "prompt": "Simplify ${{k}}\\sqrt{{{a}}} + {{m}}\\sqrt{{{b}}}$.",
        "solutionReview": {
@@ -61567,7 +61686,7 @@ index 6c0c0b982..485eb0332 100644
          "reasoning": [
            "$\\sqrt{{{a}}}$ is ${{p}}\\sqrt{{{r}}}$ and $\\sqrt{{{b}}}$ is ${{q}}\\sqrt{{{r}}}$.",
            "Adding gives $({{k}} \\times {{p}} + {{m}} \\times {{q}})\\sqrt{{{r}}}$."
-@@ -161221,7 +161305,7 @@
+@@ -161221,7 +161307,7 @@
          "answerSummary": "It is ${{coef}}\\sqrt{{{r}}}$."
        },
        "attemptFeedback": [
@@ -61576,7 +61695,7 @@ index 6c0c0b982..485eb0332 100644
        ],
        "supportHints": [
          "Pull the square factors out of each root first."
-@@ -161619,7 +161703,7 @@
+@@ -161619,7 +161705,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.11B:power-of-a-scaled-term-over-a-power",
@@ -61585,7 +61704,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -161692,7 +161776,7 @@
+@@ -161692,7 +161778,7 @@
          },
          {
            "id": "choice-b",
@@ -61594,7 +61713,7 @@ index 6c0c0b982..485eb0332 100644
            "error": "exponentError"
          },
          {
-@@ -161901,7 +161985,7 @@
+@@ -161901,7 +161987,7 @@
        },
        "courseId": "algebra1",
        "familyId": "mathmaster:asvab:mk:A.11B:claim-about-two-powers-of-the-same-base",
@@ -61603,7 +61722,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -161950,7 +162034,8 @@
+@@ -161950,7 +162036,8 @@
          },
          "constraints": [
            "a>b",
@@ -61613,7 +61732,7 @@ index 6c0c0b982..485eb0332 100644
          ]
        },
        "assessmentItemFormat": "multipleChoice",
-@@ -163911,7 +163996,7 @@
+@@ -163911,7 +163998,7 @@
        },
        "courseId": "algebra2",
        "familyId": "mathmaster:asvab:mk:A2.4F:shift-behind-a-known-radical-solution",
@@ -61622,7 +61741,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -164716,7 +164801,7 @@
+@@ -164716,7 +164803,7 @@
        },
        "courseId": "algebra2",
        "familyId": "mathmaster:asvab:mk:A2.6B:extra-capacity-of-a-larger-cubical-tank",
@@ -61631,7 +61750,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -164730,11 +164815,11 @@
+@@ -164730,11 +164817,11 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -61645,7 +61764,7 @@ index 6c0c0b982..485eb0332 100644
            "The second holds ${{s2}}^{3}$, which is ${{answer}}$ more."
          ],
          "answerSummary": "It holds ${{answer}}$ more."
-@@ -164824,7 +164909,7 @@
+@@ -164824,7 +164911,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:A2.6B:extra-capacity-of-a-larger-cubical-tank",
@@ -61654,7 +61773,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -165120,7 +165205,7 @@
+@@ -165120,7 +165207,7 @@
        },
        "courseId": "algebra2",
        "familyId": "mathmaster:asvab:mk:A2.6E:other-solution-of-an-absolute-value-equation",
@@ -61663,7 +61782,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -165136,7 +165221,7 @@
+@@ -165136,7 +165223,7 @@
        },
        "prompt": "The equation $\\left|x - p\\right| = {{d}}$ has ${{high}}$ as its larger solution. What is the other?",
        "solutionReview": {
@@ -61672,7 +61791,7 @@ index 6c0c0b982..485eb0332 100644
          "reasoning": [
            "The two solutions sit ${{d}}$ either side of $p$, so they are $2 \\times {{d}}$ apart.",
            "The other is ${{high}} - 2 \\times {{d}} = {{answer}}$."
-@@ -165144,7 +165229,7 @@
+@@ -165144,7 +165231,7 @@
          "answerSummary": "It is ${{answer}}$."
        },
        "attemptFeedback": [
@@ -61681,7 +61800,7 @@ index 6c0c0b982..485eb0332 100644
        ],
        "supportHints": [
          "How far apart are the two solutions?"
-@@ -165819,7 +165904,7 @@
+@@ -165819,7 +165906,7 @@
        },
        "courseId": "algebra2",
        "familyId": "mathmaster:asvab:mk:A2.6L:fall-in-y-across-two-inputs",
@@ -61690,7 +61809,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -166247,7 +166332,7 @@
+@@ -166247,7 +166334,7 @@
        },
        "courseId": "algebra2",
        "familyId": "mathmaster:asvab:mk:A2.7B:how-much-a-box-beats-a-cube",
@@ -61699,7 +61818,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -166265,7 +166350,7 @@
+@@ -166265,7 +166352,7 @@
        "solutionReview": {
          "headline": "Expand both volumes at the given value, then compare.",
          "reasoning": [
@@ -61708,7 +61827,7 @@ index 6c0c0b982..485eb0332 100644
            "The difference is ${{answer}}$ cubic cm."
          ],
          "answerSummary": "It holds ${{answer}}$ more."
-@@ -166295,6 +166380,8 @@
+@@ -166295,6 +166382,8 @@
            }
          },
          "derived": {
@@ -61717,7 +61836,7 @@ index 6c0c0b982..485eb0332 100644
            "answer": "v*(v+p)*(v+q)-v*v*v",
            "d_forgotFinalStep": "v*(v+p)*(v+q)",
            "d_usedGivenValue": "v*v*v",
-@@ -167496,7 +167583,7 @@
+@@ -167496,7 +167585,7 @@
        },
        "courseId": "algebra2",
        "familyId": "mathmaster:asvab:mk:A2.7E:what-the-cube-difference-divides-to",
@@ -61726,7 +61845,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -167514,7 +167601,7 @@
+@@ -167514,7 +167603,7 @@
        "solutionReview": {
          "headline": "A difference of cubes hands back its second factor on division.",
          "reasoning": [
@@ -61735,7 +61854,7 @@ index 6c0c0b982..485eb0332 100644
            "Dividing by ${{gap}}$ leaves ${{answer}}$."
          ],
          "answerSummary": "The result is ${{answer}}$."
-@@ -168049,7 +168136,7 @@
+@@ -168049,7 +168138,7 @@
        },
        "courseId": "algebra2",
        "familyId": "mathmaster:asvab:mk:A2.7F:lowest-terms-over-a-difference-of-squares",
@@ -61744,7 +61863,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 5,
-@@ -168065,7 +168152,7 @@
+@@ -168065,7 +168154,7 @@
        },
        "prompt": "Write $\\frac{x^2 + {{sum}}x + {{product}}}{x^2 - {{sq}}}$ in lowest terms.",
        "solutionReview": {
@@ -61753,7 +61872,7 @@ index 6c0c0b982..485eb0332 100644
          "reasoning": [
            "The top is $(x + {{p}})(x + {{q}})$ and the bottom is $(x + {{p}})(x - {{p}})$.",
            "The shared factor cancels, leaving $\\frac{x + {{q}}}{x - {{p}}}$."
-@@ -168306,7 +168393,7 @@
+@@ -168306,7 +168395,7 @@
        },
        "courseId": "algebra2",
        "familyId": "mathmaster:asvab:mk:A2.7G:square-against-a-rectangle-on-the-same-side",
@@ -61762,7 +61881,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 5,
-@@ -168320,11 +168407,11 @@
+@@ -168320,11 +168409,11 @@
          "source": "MathMaster ASVAB fidelity rebuild",
          "kit": "ccmr-asvab-v2.1"
        },
@@ -61776,7 +61895,7 @@ index 6c0c0b982..485eb0332 100644
            "The square covers ${{side}}^{2}$ and the rectangle ${{L}} \\times {{side}}$, a gap of ${{answer}}$."
          ],
          "answerSummary": "The square covers ${{answer}}$ more."
-@@ -168428,7 +168515,7 @@
+@@ -168428,7 +168517,7 @@
          ],
          "directAssessmentEvidence": true,
          "sourceFamilyId": "mathmaster:asvab:mk:A2.7G:square-against-a-rectangle-on-the-same-side",
@@ -61785,7 +61904,7 @@ index 6c0c0b982..485eb0332 100644
        }
      },
      {
-@@ -168613,7 +168700,7 @@
+@@ -168613,7 +168702,7 @@
        },
        "courseId": "algebra2",
        "familyId": "mathmaster:asvab:mk:A2.7G:claim-about-an-odd-exponent-under-a-root",
@@ -61794,7 +61913,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -168682,7 +168769,7 @@
+@@ -168682,7 +168771,7 @@
          },
          {
            "id": "choice-d",
@@ -61803,7 +61922,7 @@ index 6c0c0b982..485eb0332 100644
            "error": "exponentError"
          }
        ],
-@@ -168742,7 +168829,7 @@
+@@ -168742,7 +168831,7 @@
        },
        "courseId": "algebra2",
        "familyId": "mathmaster:asvab:mk:A2.7H:two-rational-powers-multiplied",
@@ -61812,7 +61931,7 @@ index 6c0c0b982..485eb0332 100644
        "questionType": "multipleChoice",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -168760,8 +168847,8 @@
+@@ -168760,8 +168849,8 @@
        "solutionReview": {
          "headline": "Take each root down to its base before multiplying.",
          "reasoning": [
@@ -68735,3 +68854,37 @@ index c06c2e6a0..9311c8a4f 100644
    {"section":"practice","questionId":"a2r1-p-15","instance":"template","hints":["authored: How can you write the product of the two square roots as one square root? What is √(x²) for x ≥ 0?"],"dropped":[],"backUp":{"prompt":"Let’s back up. √(4x) · √x equals, for x ≥ 0…","options":["√(4x²)","√(4x) + √x"],"correct":"√(4x²)","source":"authored"},"review":{"headline":"Combine the roots, simplify, then substitute: {{answer}}.","reasoning":["For x ≥ 0: √({{a2}}x)·√(x)=√({{a2}}x^2)={{a}}x.","At x={{xval}}: {{a}}· {{xval}}={{answer}}."],"commonError":"Multiplying {{a2}} by {{xval}} without taking the square root.","connection":null,"answerSummary":"{{answer}}","tool":null,"fromFamily":false,"fromBuilder":false,"hasSteps":true,"intro":"Compare each step of your work with the worked solution."}},
    {"section":"practice","questionId":"a2r1-p-15","instance":"dealt","hints":["authored: How can you write the product of the two square roots as one square root? What is √(x²) for x ≥ 0?"],"dropped":[],"backUp":{"prompt":"Let’s back up. √(4x) · √x equals, for x ≥ 0…","options":["√(4x²)","√(4x) + √x"],"correct":"√(4x²)","source":"authored"},"review":{"headline":"Combine the roots, simplify, then substitute: 45.","reasoning":["For x ≥ 0: √(25x)·√(x)=√(25x^2)=5x.","At x=9: 5· 9=45."],"commonError":"Multiplying 25 by 9 without taking the square root.","connection":null,"answerSummary":"45","tool":null,"fromFamily":false,"fromBuilder":false,"hasSteps":true,"intro":"Compare each step of your work with the worked solution."}},
    {"section":"dol","questionId":"a2r1-dol-1","instance":"template","hints":["generic: Underline what the question asks you to find, and list the numbers it gives you. Which of them do you need first?","generic: Write the first step of your work on the scratchpad, then check it before going on: does each step keep the two sides (or the quantities) equal?"],"dropped":[],"backUp":{"prompt":"Before continuing, should you revise the specific parts identified in the feedback?","options":["Yes","No"],"correct":"Yes","source":"platform"},"review":{"headline":"An even index: bars around any factor that can be negative.","reasoning":["{{dn}}x^{{e1}}y^{{e2}} = ({{d}}x{{m|pow}}y^{{k}})^{{n}}.","The index {{n}} is even, so the root is |{{d}}x{{m|pow}}y^{{k}}| = {{d}}|x{{m|pow}}|y^{{k}}."],"commonError":"Leaving off the bars around x{{m|pow}}: it is negative when x is.","connection":null,"answerSummary":"{{d}}|x{{m|pow}}|y^{{k}}","tool":null,"fromFamily":false,"fromBuilder":false,"hasSteps":true,"intro":"Compare each step of your work with the worked solution."}},
+diff --git a/tests/platform/pathExplanationArithmetic.test.mjs b/tests/platform/pathExplanationArithmetic.test.mjs
+index 1872c41b5..a4efedafa 100644
+--- a/tests/platform/pathExplanationArithmetic.test.mjs
++++ b/tests/platform/pathExplanationArithmetic.test.mjs
+@@ -15,6 +15,9 @@ const { evaluate } = create(all);
+ const DIR = new URL('../../functions/seeds/pathQuestionBank/', import.meta.url);
+ const DRAWS = 40;
+ const MEANT_TO_BE_FALSE = new Map([
++  ['mm_asvab_mk_6_3D_which_integer_statement_is_wrong', 'names the wrong statement the question asks for'],
++  ['mm_asvab_mk_8_8C_no_solution_or_every_value', 'the x terms cancel and leave a false statement'],
++  ['mm_asvab_mk_A_3F_parallel_lines_said_to_meet_later', 'the x terms cancel and leave a false statement'],
+   ['mm_gen_8_8_9_parallel-error', 'the x terms cancel and leave a false statement'],
+ ]);
+ 
+@@ -62,10 +65,10 @@ test('the check works an equation out, and leaves words and letters alone', () =
+   assert.deepEqual(wrongIn('$\\frac{2}{3}\\approx0.76$'), ['\\frac{2}{3}\\approx0.76']);
+ });
+ 
+-test('every equation between numbers in every course explanation is true', () => {
++test('every equation between numbers in every explanation is true', () => {
+   const found = new Map();
+   const seenFalse = new Set();
+-  const banks = fs.readdirSync(DIR).filter((file) => /^(grade\d|algebra\d)_pathQuestionBank_seed\.json$/.test(file)).sort();
++  const banks = fs.readdirSync(DIR).filter((file) => file.endsWith('_pathQuestionBank_seed.json')).sort();
+   worked = 0;
+   banks.flatMap((file) => JSON.parse(fs.readFileSync(new URL(file, DIR), 'utf8')).documents).forEach((document) => {
+     effectivePathVariants(document).forEach(({ template }, variant) => {
+@@ -85,5 +88,5 @@ test('every equation between numbers in every course explanation is true', () =>
+   });
+   assert.deepEqual([...found].map(([where, equation]) => `${where}: ${equation}`), []);
+   assert.deepEqual([...MEANT_TO_BE_FALSE.keys()].filter((id) => !seenFalse.has(id)), [], 'every question on the list still states something false');
+-  assert.ok(worked > 5000, `worked out ${worked} equations`);
++  assert.ok(worked > 10000, `worked out ${worked} equations`);
+ });

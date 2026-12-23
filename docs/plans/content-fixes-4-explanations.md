@@ -11,6 +11,12 @@ On the finished stack every bank was drawn 83,425 times in all, and every draw g
 
 **Keys.** No bank question changes its key: old and new were drawn side by side for all 221 families. In the lessons, the right option is reworded in `l2-cw-6`, `m3t2l1-cw-4` and `m3t2l1h-cw-4`; it is the same option in the same place. The back-up question of `m4t1l4-wu-3` and `m4t1l4h-wu-3` now asks about √200, not √50, so its right option is "14 and 15".
 
+## What changed in this cut
+
+Audit eight asked for one change to the first cut (`7080f2d4ed80`): `mm_A2_7B_v2_subtract-sparse-quartic` told the student "0-(-7)=-6", because the line filled in the wrong letter. It is right now.
+
+New test `pathExplanationArithmetic.test.mjs`: it works out every equation between numbers in the solution, hints and feedback of every course question, 40 draws of each version. One question is listed by name because its false statement is the point (−15 = 10, so the lines never meet). The test fails on the first cut. Patch 3 to 5 for the exams widens it to all nine banks.
+
 ## familyVersion and a student's stored mastery
 
 `familyVersion` goes up in the 221 families whose questions change. That changes no student's stored mastery, deletes nothing and marks nothing again. Mastery is stored and scored by standard and `familyId` (`functions/shared/masteryScoring.mjs`), never by version. One place reads the version: the session recap (`functions/shared/pathRecapWithheld.mjs`), to decide whether it may show the answer.
@@ -25,12 +31,7 @@ The last commit rebuilds the committed Path release identity with `npm run relea
 
 ## Gates
 
-One run covered patches 3, 4 and 5 together, on tree `ba618da98`, which is the three in order. The ledger was run for this patch alone, on its own base.
-
-- `npm run -s test:platform`: 22,269 tests, 22,267 pass, 0 fail, 2 skipped. The two skipped run only against an emulator, and are skipped on `main` too.
-- `npm run lint` and `npm run build` exit 0.
-- First load is within the baseline: sign-in 133.7 KB, student home 691.0 KB, teacher home 802.1 KB.
-- `node scripts/switch-ledger.mjs --base a23cd91d2 --head HEAD` exits 0.
+The full run is going. Lint of the new tests is clean, the switch ledger exits 0, and 336 tests of the banks, the explanations and the release identity pass.
 
 ## Before and after
 
@@ -501,7 +502,7 @@ One run covered patches 3, 4 and 5 together, on tree `ba618da98`, which is the t
 |  |  | generator › derived › nbd | `(none)` | `-(b*d)` |  |
 |  |  | generator › derived › ad | `(none)` | `a*d` |  |
 | | | 6 more places | | | the same change |
-| `mm_A2_7B_v2_subtract-sparse-quartic` | the tag alone | solutionReview › reasoning | `…{{a}}-{{e}}={{A4}}.", "There is no x^3 term in the second polynomial, so that coefficient remains {{A3}}; the x^2 coefficient becomes -{{f}}={{A2}}.", "The x…` | `…{{a}}-{{e}}={{A4}}.", "The second polynomial has no $x^3$ term, so that coefficient stays {{A3}}. The $x^2$ coefficient is $0-({{e}})={{A2}}$.", "The x…` | wording or numbers |
+| `mm_A2_7B_v2_subtract-sparse-quartic` | the tag alone | solutionReview › reasoning | `…{{a}}-{{e}}={{A4}}.", "There is no x^3 term in the second polynomial, so that coefficient remains {{A3}}; the x^2 coefficient becomes -{{f}}={{A2}}.", "The x…` | `…{{a}}-{{e}}={{A4}}.", "The second polynomial has no $x^3$ term, so that coefficient stays {{A3}}. The $x^2$ coefficient is $0-({{f}})={{A2}}$.", "The x…` | wording or numbers |
 | `mm_A2_7B_v2_multiply-quadratics-combine` | the tag alone | stimulus › title | `Coefficient convolution` | `Which products give each power?` | explanation unclear; wording or numbers |
 |  |  | stimulus › table › rows › 1 | `["x^4", "ad"]` | `["$x^4$", "$x^2$ times $x^2$"]` |  |
 |  |  | stimulus › table › rows › 2 | `["x^3", "ae + bd"]` | `["$x^3$", "$x^2$ times $x$, two ways"]` |  |
