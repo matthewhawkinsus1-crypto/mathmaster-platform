@@ -141,7 +141,7 @@ It also mends a false alarm. ANSWER-CHECK refused some right questions: one with
 
 Audit ten found that the `predictFromModel` example passed only because its data is nearly straight. The example now uses audit ten's own scattered points, and the line's 22.3 is marked wrong on `main`. So the action joins `solveLiteral` and `analyzeData` on the list that must be empty before `AUTHORING_CARDS` goes on. The import fault behind it is the one the tool-sample lane is mending. With the switch off, nothing changes.
 
-**All ten together** on `main` `3c11bfcef`: tree `10adc15f670c`. The full run is going now; its numbers will stand here.
+**All ten together** on `main` `3c11bfcef`: tree `10adc15f670c`. Full run 22,199 tests, 22,197 pass, 0 fail, 2 skipped (the Classroom emulator).
 
 ## For other lanes
 
