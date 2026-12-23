@@ -2,6 +2,74 @@
 
 Branch `claude/lane-ll-audit-browser-walk`. Newest first. Findings only; nothing in the product was changed.
 
+## 2026-12-23, second verdict: the engine list, and "the app does not open on Safari older than 16.4"
+
+**Read:** `engine-list.md` on `claude/lane-safari-firefox-walk` at `a58233031`. **Checked on:** `main` `e9327740ce0d`, a fresh build. Nothing was seen in Safari: no such engine is here.
+
+### The claim: CONFIRMED, with three corrections
+
+**Safe to tell the owner:** "On an iPad or Mac with Safari older than 16.4, the sign-in page should open and accept the sign-in, and then every student and teacher gets 'Something went wrong on this screen'. Reloading does not help. We have not seen it on a real device."
+
+| Question | Answer | How sure |
+|---|---|---|
+| Is look-behind in the first load for both roles? | **Yes.** Parsed, not searched as text: four files hold a real one (`algebraicForm`, `answerEquivalence`, `attemptPolicy`, `mathSafeText`), and a fifth, `stackDivisions`, makes one from text as it loads. All five are on both the student and the teacher path. None of the sign-in screen's 17 script files holds any | Measured |
+| Does the build tool lower it? | **No.** Vite 8.2.0's default target is Safari 16.4, and there it is left as written | Measured |
+| Is 16.4 the right cut-off? | **Yes, from two sources.** The compiler rewrites it for 16.3 (Safari and iOS) and keeps it for 16.4. WebKit's own page on Safari 16.4 lists look-behind among its features | Compiler data and [WebKit](https://webkit.org/blog/13966/webkit-features-in-safari-16-4/) |
+| Is the lane's stand-in fair? | **Fair for this screen, slightly too harsh in general.** It breaks any file that contains the characters, 29 files. Only 24 hold a real one; the other five hold it in text, which fails when that line runs. My stricter version breaks only the 24, and refuses the rest at run time as old Safari should. **Same screen, student and teacher, and after a reload (student)** | Imitated |
+
+**Corrections to the lane's row**
+
+1. **Its example files are not the ones that stop the app.** `mathSegments.js` and `speechText.js` are not on the first load; they load later. The five are `functions/shared/algebraicForm.mjs`, `functions/shared/answerEquivalence.mjs`, `functions/shared/attemptPolicy.mjs`, `functions/shared/stackDivisions.mjs` and `src/platform/language/mathSafeText.js`. Someone fixing its examples would change nothing.
+2. **"The sign-in page works" holds for about Safari 15.4 to 16.3, not for everything older.** The sign-in files use `??=`, which needs Safari 14 (from memory), so on iPadOS 13 or 12 the sign-in page itself should not open.
+3. **Say who it touches.** iPads that can never pass iPadOS 15 are the iPad Air 2 and iPad mini 4 ([report](https://tagteam.harvard.edu/hub_feeds/3382/feed_items/6789980/content)); older ones stop at 12. The iPad 5th generation and later can run iPadOS 16 ([Apple](https://support.apple.com/en-us/103267)), so for those an update cures it. From memory: Chrome and Firefox on an iPad use the same engine, so changing browser there does not help.
+
+### How many, and where
+
+- **Built output:** 29 files, with 123 real expressions and 26 more in text.
+- **Source:** 104 lines in 41 files. The most are in `src/platform/language/speechText.js` (35) and `functions/shared/answerEquivalence.mjs` (11). 16 of the 41 are under `functions/shared`, which the server grader uses too.
+
+### The smallest cure
+
+| Choice | What it does | Cost |
+|---|---|---|
+| **A. Say so before sign-in (my pick)** | One check for look-behind, and a plain sentence: this device needs iPadOS 16.4 or newer. The app still does not run there, but the person knows why and does not type a PIN for nothing | One small change. Its words are the owner's. It must sit on the sign-in page or `index.html`, and its first-load bytes must be measured |
+| B. Rewrite the five first-load files | Home opens | **Not a cure by itself.** I imitated it, and Home opened for both roles. But 15 further files asked for on the student's Home and 12 on the teacher's were still unreadable, so opening work would fail later, which is worse. Four of the five are shared with the server |
+| C. Rewrite all 104 lines | Look-behind would no longer stop the app on Safari 15.4 and later | Changes grading and reading-aloud patterns across 41 files, so it needs the integrator's go-ahead and full parity tests. Other gaps on Safari 15 would then show |
+| Not a cure: a lower build target | The compiler only turns the expression into the same one made at run time. **I imitated that: the same error screen** | none |
+
+Choice A was not built or measured.
+
+### The other rows, by how sure they are
+
+"Code" is whether I found the code as described on `e9327740c`. The browser's side is unproven in every row.
+
+| Rank | Row | Code | Verdict |
+|---|---|---|---|
+| 1 | 9, all site data blocked | as described | **Sure.** Repeated with Chromium's own setting (first verdict). Teachers too |
+| 2 | 15, STAAR paste button | as described | **Likely.** A refusal is caught, so little harm |
+| 3 | 11, date and time boxes | as described | **Likely** that they look different; harm unknown |
+| 4 | 12, keyboard's place lost | `Dialog.jsx:134` as described | **Likely.** Safari not focusing a pressed button is long known. The other four files were not opened |
+| 5 | 13, folder menu stays open | as described | **Likely**, follows from row 12. Escape and choosing an item still close it |
+| 6 | 5, full screen in the secure Test | as described | **Likely** |
+| 7 | 10, storage gone after a week | not traced further | **Likely** for ordinary Safari tabs |
+| 8 | 2, Google sign-in | as described; the sign-in domain does differ from the site's | **Plausible, and the most important to try on a real iPad**, since it may stop people getting in |
+| 9 | 3, file thrown away after 1 second | as described in the three files I opened | **Plausible.** Whether Safari has taken its copy by then is unknown |
+| 10 | 4, Live Challenge sound | sounds are new players, as described. The code waits for a first press, but a press may not unlock later players | **Plausible** |
+| 11 | 8, read aloud | as described | **Plausible** |
+| 12 | 14, print closes early | `SupportEvidenceReportView.jsx` as described | **Plausible**; the other file was not opened |
+| 13 | 7, dragging a term by touch | not re-read | **Unsure** |
+| 14 | 6, dragging selects the words | **partly WRONG** | See below |
+
+**Row 6 needs correcting.** Three of its five named files do have Safari's own name for the setting, on the very next line: `LineGraphCanvas.jsx:355`, `GraphFeatureRushGraph.jsx:462`, `InequalityNumberLine.jsx:174`. That was already so on the lane's base, `5f52032`. Inside a student's question, `MathToolMobileLayout.css:183` also covers interactive graph drawings. What is left is `StepByStepAlgebraCore.jsx:2563`, `CoordinatePlane.jsx:995` outside a student's question, the title bars of the two calculators, `ResponsiveMathCanvas.jsx:19` and two wheels.
+
+### Not run
+
+- No real Safari, iPad or older engine. The imitation shows what follows if Safari refuses the expression; it does not show Safari doing it.
+- Opening a lesson with the five files fixed: the made-up class has no lesson. That it fails later is judged from the unreadable files.
+- The lane's table of other old-version gaps (`container-type`, `color-mix`, `dvh`, `:has()`): not checked.
+
+Scripts: `lookbehind-scan.mjs`, `compiler-cutoff.mjs`, `first-load-syntax.mjs`, `old-safari-imitation.mjs` (its "cured" mode leaves out `stackDivisions`, which is how the fifth file was found) and `old-safari-five-files.mjs`.
+
 ## 2026-12-23, first verdict
 
 **Read:** `claude/lane-safari-firefox-walk` at `093a00d` (its base is `main` `5f52032`). The branch moved to `4593cf44f` while I worked. I read that change (one more dev server, and which server a driver is sent to) but did not run it. All results are Chromium 159.0.8154.112. No browser was downloaded.
@@ -184,3 +252,4 @@ The scripts are in `ll-audit-browser-walk/`. Run each with the rig up, for examp
 | Library, Assign to class, Save Dates, last step, at 1024x768 with a mouse | Two messages cover "Create & Assign", and stay for as long as the mouse rests there | yes | teacher | `src/ui/Toast.jsx:206`, `src/ui/uiKit.css:15` | demo school at `f5ce6a633` |
 | Math Tools Lab, Graphing, at 1024x768 | The open tool lies over 8 of the 27 names in the list | yes | teacher | the panel is `.mathmaster-tool-panel`; its cause was not traced | demo school |
 | Sign in, in a browser that blocks all site data | Pressing Sign in does nothing and says nothing | yes, but rare | student, teacher | `src/auth/authErrorText.js:36` | emulator, made-up student and teacher |
+| Sign in on an iPad or Mac with Safari older than 16.4 (imitated in Chromium) | After signing in: "Something went wrong on this screen", and again after every reload | yes | student, teacher | the five first-load files named in the second verdict | emulator, made-up student and teacher |
