@@ -1,21 +1,24 @@
 diff --git a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..d28e641d44ff5d098de695c7487874968ee4d32b
---- /dev/null
+index 9c3ca83701e772b6fa9c469d3114757753c23286..86639a109e05cb90d4ddd4055e87caf71765b49c 100644
+--- a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
-@@ -0,0 +1,12 @@
-+[
-+{"key":"0304333eff45e61d","at":"+2450","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
-+{"key":"0f4dda3597c3dc84","at":"+1686","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
-+{"key":"1d8cddca881ab26b","at":"+1453,3","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
-+{"key":"2c423cf526f8330c","at":"+567,2","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
-+{"key":"4b12e64c8de11f7a","at":"+1632","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
-+{"key":"802015db470f0820","at":"+1472","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
-+{"key":"c433aab0a347ab6d","at":"+1457","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
-+{"key":"c6286b5758d73dea","at":"+2367","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+@@ -1,5 +1,15 @@
+ [
++{"key":"0304333eff45e61d","at":"+2468","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
++{"key":"0f4dda3597c3dc84","at":"+1687","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
++{"key":"1d8cddca881ab26b","at":"+1454,3","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"242e7aed3034ff26","at":"+2441","box":"d","what":"the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"},
++{"key":"2c423cf526f8330c","at":"+568,2","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
++{"key":"4b12e64c8de11f7a","at":"+1633","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
++{"key":"802015db470f0820","at":"+1473","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"917dcae65b0ff22a","at":"+19","box":"d","what":"the import for the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"},
+-{"key":"a086881266fd07a6","at":"+2354,16","box":"d","what":"the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"}
++{"key":"a086881266fd07a6","at":"+2354,16","box":"d","what":"the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"},
++{"key":"c433aab0a347ab6d","at":"+1458","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
++{"key":"c6286b5758d73dea","at":"+2384","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
 +{"key":"cff95ebb86afc91e","at":"+18","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
-+{"key":"f2dac341ea840950","at":"+1511","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"}
-+]
++{"key":"f2dac341ea840950","at":"+1512","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"}
+ ]
 diff --git a/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json b/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..4e9252ecf9b486d22b0c696dc86d33c4c284de70
@@ -31,12 +34,12 @@ index 0000000000000000000000000000000000000000..4e9252ecf9b486d22b0c696dc86d33c4
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/capitalLetters.mjs.json b/docs/plans/switch-ledger/functions/shared/capitalLetters.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..9d83450ff9e7ca5bf3279c4af1add2131de09bd5
+index 0000000000000000000000000000000000000000..8496311f415ea68e1fe13f89e91e884654580d0a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/capitalLetters.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"f8a35462d7ae5234","at":"+1,115 (added)","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"}
++{"key":"ab1ccdbf5d2eab6a","at":"+1,115 (added)","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/equivalentExpression.mjs.json b/docs/plans/switch-ledger/functions/shared/equivalentExpression.mjs.json
 new file mode 100644
@@ -109,7 +112,7 @@ index 0000000000000000000000000000000000000000..d40a16797209135a9495f71a1451e253
 +
 +Proof: `tests/platform/capitalsCountInEveryAnswer.test.mjs`.
 diff --git a/functions/shared/answerEquivalence.mjs b/functions/shared/answerEquivalence.mjs
-index ea7c9937d58639fa3243407076ddd2893562d6a9..92dfaedc60b09efed0a9f3f44155cb018ea6bb3a 100644
+index d74df9eeb3e296628c97962e1a84118aad51f08f..bc20ae25173a63ea5f17794502dc5ecda73eb340 100644
 --- a/functions/shared/answerEquivalence.mjs
 +++ b/functions/shared/answerEquivalence.mjs
 @@ -15,6 +15,7 @@ import {
@@ -118,9 +121,9 @@ index ea7c9937d58639fa3243407076ddd2893562d6a9..92dfaedc60b09efed0a9f3f44155cb01
  import { editorProductsAsTyped, stackDivisions } from './stackDivisions.mjs';
 +import { countingCapitals } from './capitalLetters.mjs';
  import { exactConstantValue } from './exactConstantValue.mjs';
+ import { functionNamesAsLetters } from './functionNameForms.mjs';
  import { sameExpandedPolynomialExpression } from './expandedPolynomialExpressionEquivalence.mjs';
- import { sameMonomialQuotient } from './monomialQuotientEquivalence.mjs';
-@@ -563,7 +564,8 @@ export const sameNumber = (left, right, tolerance = 1e-6) => {
+@@ -564,7 +565,8 @@ export const sameNumber = (left, right, tolerance = 1e-6) => {
    return a !== null && b !== null && Math.abs(a - b) <= tolerance;
  };
  
@@ -130,7 +133,7 @@ index ea7c9937d58639fa3243407076ddd2893562d6a9..92dfaedc60b09efed0a9f3f44155cb01
  
  /**
   * One number written with US thousands separators: `8,050`, `-12,000`,
-@@ -1448,9 +1450,11 @@ export const sameExpandedPolynomialEquation = (left, right, tolerance = 1e-6) =>
+@@ -1449,9 +1451,11 @@ export const sameExpandedPolynomialEquation = (left, right, tolerance = 1e-6) =>
  };
  
  /** sameRationalExpression and sameNonnegativeRadicalExpression, reading a typed ², · or × as the editor writes it (typedAsEditorSpelling). */
@@ -144,7 +147,7 @@ index ea7c9937d58639fa3243407076ddd2893562d6a9..92dfaedc60b09efed0a9f3f44155cb01
  
  /**
   * Compare polynomial EQUATIONS as relations rather than as a requested form.
-@@ -1465,7 +1469,7 @@ export const sameNonnegativeRadicalExpression = (left, right, tolerance = 1e-6)
+@@ -1466,7 +1470,7 @@ export const sameNonnegativeRadicalExpression = (left, right, tolerance = 1e-6)
   * are the same mathematical equation and should all grade the same. Algebra
   * questions that ask for a specific form keep the existing strict comparators.
   */
@@ -153,7 +156,7 @@ index ea7c9937d58639fa3243407076ddd2893562d6a9..92dfaedc60b09efed0a9f3f44155cb01
    // A typed ², · or × is read as the editor writes it (typedAsEditorSpelling).
    const student = typedAsEditorSpelling(left);
    const relationPolynomial = (value) => {
-@@ -1504,6 +1508,7 @@ export const samePolynomialEquationRelation = (left, right, tolerance = 1e-6) =>
+@@ -1505,6 +1509,7 @@ export const samePolynomialEquationRelation = (left, right, tolerance = 1e-6) =>
    }
    return ratio !== null;
  };
@@ -161,7 +164,7 @@ index ea7c9937d58639fa3243407076ddd2893562d6a9..92dfaedc60b09efed0a9f3f44155cb01
  
  
  /**
-@@ -1624,7 +1629,7 @@ export const sameFiniteSetNotation = (left, right, tolerance = 1e-6) => {
+@@ -1625,7 +1630,7 @@ export const sameFiniteSetNotation = (left, right, tolerance = 1e-6) => {
   * cancelling variable-dependent terms would change the formulation being
   * assessed.
   */
@@ -170,7 +173,7 @@ index ea7c9937d58639fa3243407076ddd2893562d6a9..92dfaedc60b09efed0a9f3f44155cb01
    const canonicalSide = (value) => {
      // An equation's side, read so (canonicalizeDivisions, TS05); brackets
      // round the whole side group nothing (withoutWholeBrackets).
-@@ -1678,6 +1683,7 @@ export const sameCommutativeModelEquation = (left, right) => {
+@@ -1679,6 +1684,7 @@ export const sameCommutativeModelEquation = (left, right) => {
  
    return (al === bl && ar === br) || (al === br && ar === bl);
  };
@@ -178,7 +181,7 @@ index ea7c9937d58639fa3243407076ddd2893562d6a9..92dfaedc60b09efed0a9f3f44155cb01
  
  
  const canonicalSetBuilderNotation = (value) => {
-@@ -2358,7 +2364,7 @@ const turnedAbsoluteValueInequality = (value) => {
+@@ -2375,7 +2381,7 @@ const sameFunctionNames = (left, right, { sidesAsKeyed = false } = {}) => {
   * equation, a point-slope answer or standard-form multiple written the other
   * way round, and the any-form reading (GR03) are not taken.
   */
@@ -187,7 +190,7 @@ index ea7c9937d58639fa3243407076ddd2893562d6a9..92dfaedc60b09efed0a9f3f44155cb01
    // One trailing full stop is not part of the answer (Q30a, typedEntryGuard.mjs).
    const studentValue = withoutTrailingFullStop(typedValue, [right]);
    // A typed field's answer, read as the editor writes it (fieldValueOptions
-@@ -2441,6 +2447,7 @@ export const sameValue = (typedValue, right, tolerance = 1e-6, { thousandsSepara
+@@ -2459,6 +2465,7 @@ export const sameValue = (typedValue, right, tolerance = 1e-6, { thousandsSepara
    // line keeps the form it is keyed in.
    return anyLineForm && sameLine(left, right);
  };
@@ -237,7 +240,7 @@ index b9efdc0d2ac099c7cf0e51a9f69f2d35da5470b7..d0347ee4b88d07e3120b316959405b6e
  
 diff --git a/functions/shared/capitalLetters.mjs b/functions/shared/capitalLetters.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..3a362cddb7093b4646232aadb69d36e58be17764
+index 0000000000000000000000000000000000000000..5668ddcba554b89f383a9c460db6c72a0a2063a3
 --- /dev/null
 +++ b/functions/shared/capitalLetters.mjs
 @@ -0,0 +1,115 @@
@@ -258,7 +261,7 @@ index 0000000000000000000000000000000000000000..3a362cddb7093b4646232aadb69d36e5
 + * `All real numbers` is never a formula here.
 + */
 +// Function names in any capitals, and the U between two intervals.
-+const NAMES = /\\[A-Za-z]+|(?<![A-Za-z])(?:sqrt|cbrt|root|log|ln|sin|cos|tan|abs|pi)(?![A-Za-z])|(?<=[)\]]\s*)U(?=\s*[([])/gi;
++const NAMES = /\\[A-Za-z]+|(?<![A-Za-z])(?:sqrt|cbrt|root|log|ln|exp|(?:arc)?(?:sin|cos|tan|csc|sec|cot)|abs|pi)(?![A-Za-z])|(?<=[)\]]\s*)U(?=\s*[([])/gi;
 +// Letters with no other meaning to a reader (not e, i, u, n, x or y).
 +const SPARE = 'qzvkjwhgptmsabcdflor';
 +
@@ -593,10 +596,10 @@ index 3695e83b5c6bf33b8dc3178e350f7040aac11dff..2529661f67ad7e6dc58bf54881e0f743
    const isCorrect = studentSet.size === keySet.size && [...keySet].every((entry) => studentSet.has(entry));
 diff --git a/tests/platform/capitalsCountInEveryAnswer.test.mjs b/tests/platform/capitalsCountInEveryAnswer.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..8a470dbcf855b30a5ca016e9dd32cf54cf11853c
+index 0000000000000000000000000000000000000000..335eee80bd8e362e59afdfd28883e3da41b7fe72
 --- /dev/null
 +++ b/tests/platform/capitalsCountInEveryAnswer.test.mjs
-@@ -0,0 +1,136 @@
+@@ -0,0 +1,150 @@
 +/*
 + * CAPITALS-COUNT-IN-EVERY-ANSWER: where the key uses a letter both ways, as
 + * R - r does, a capital is another quantity in every typed answer. Everywhere
@@ -691,6 +694,20 @@ index 0000000000000000000000000000000000000000..8a470dbcf855b30a5ca016e9dd32cf54
 +  for (const [key, right, wrong] of cases) {
 +    for (const typed of [key, ...right]) assert.equal(matchesFieldAnswer(typed, { id: 'a', answer: key }), true, `${typed} for ${key}`);
 +    for (const typed of wrong) assert.equal(matchesFieldAnswer(typed, { id: 'a', answer: key }), false, `${typed} for ${key}`);
++  }
++});
++
++test('the letters of a function name are never the question\'s own', () => {
++  for (const name of ['sin', 'cos', 'tan', 'csc', 'sec', 'cot', 'arcsin', 'arccos', 'arctan', 'arccsc', 'arcsec', 'arccot', 'log', 'ln']) {
++    for (const [capital, small] of [['R', 'r'], ['S', 's'], ['C', 'c'], ['A', 'a'], ['T', 't'], ['N', 'n']]) {
++      const alone = { id: 'a', answer: `${name}(${capital})` };
++      for (const typed of [`${name}(${capital})`, `\\${name}\\left(${capital}\\right)`, `\\${name} ${capital}`]) {
++        assert.equal(matchesFieldAnswer(typed, alone), true, `${typed} for ${alone.answer}`);
++      }
++      const both = { id: 'a', answer: `${name}(${capital})-${name}(${small})` };
++      assert.equal(matchesFieldAnswer(`\\${name}\\left(${capital}\\right)-\\${name}\\left(${small}\\right)`, both), true, both.answer);
++      assert.equal(matchesFieldAnswer(`${name}(${small})-${name}(${capital})`, both), false, `swapped for ${both.answer}`);
++    }
 +  }
 +});
 +
