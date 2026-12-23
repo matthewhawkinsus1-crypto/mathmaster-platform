@@ -31,7 +31,7 @@ Branch `claude/lane-student-view-screens`, from `main` `c874fbe1d87f`. Everythin
 
 The integrator, 11:28 UTC: 405 stands as cut (the lesson's own deadline still closes it, as for Classwork). 459 lands after `LEFT-THE-LESSON` and `POLISH-48`; a joined cut on those two follows once the polish fixes lane publishes them on main `5e709c6d28ac`. 163 is accepted as not reproduced.
 
-The integrator, 14:31 UTC: bytes added to any first load, teacher Home included, need the owner's own yes by number. The joined 459 set is asked as Q304. Rows 232, 236/233, 405 and `EXIT-TICKET-TIMING-NEVER-SET` add bytes too, and were reported to the integrator. No savings work until the owner answers. If row 194 lands after `PUBLISHED-COMES-FIRST`, this lane makes the join.
+The integrator, 14:31 UTC: bytes added to any first load, teacher Home included, need the owner's own yes by number. The joined 459 set is asked as Q304. Rows 232, 236/233, 405 and `EXIT-TICKET-TIMING-NEVER-SET` add bytes too, and were reported to the integrator. The integrator, 14:37 UTC: the owner said yes to Q304, which accepts the bytes of all five as measured. It is a yes to the bytes only; each patch's words and behaviour still need the owner's yes by number after audit. Row 405 will be measured again when it is recut. If row 194 lands after `PUBLISHED-COMES-FIRST`, this lane makes the join.
 
 ### Keeping districts apart: one fixed copy of the switches
 
