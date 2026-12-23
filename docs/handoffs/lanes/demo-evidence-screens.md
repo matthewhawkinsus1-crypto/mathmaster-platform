@@ -21,7 +21,20 @@ Full hash `48069868092857b38a79a375f80ecead12663f8c`. **All twelve apply unchang
 | `CASE-REVIEW-NOT-OPEN-YET` | `762fd169d1f4` |
 | `ACTION-CENTER-GRADE-EXPORT-NAME` | `89e92ad8815a` |
 
-**Running there, no result yet:** the ledger, the tool tests, CI's plain checks, the platform tests near these patches, and `test:my-path-journey:emulator`. **To follow, after the run on `c9734b4b6bbe` ends:** the emulator-backed browser jobs `teacher`, `teacher-case-review`, `accommodation-review` and `honors-ccmr`.
+**What ran there, all twelve together:**
+
+| Check | Result |
+| --- | --- |
+| Ledger of the whole stack against `main`, `npm run ledger:switches` | Exit 0 |
+| Tool tests | 2,031 run, 2,031 pass, exit 0 |
+| CI's plain checks, the same 21 commands as below | Exit 0 for each |
+| `tests/platform/switchLedger.test.mjs` | 14 run, 14 pass, exit 0 |
+| The 14 test files these patches add or edit, and the three platform tests that moved | 93 run, 93 pass, exit 0 |
+| `test:my-path-journey:emulator` | 12 run, 12 pass, exit 0 |
+| Full platform suite | **Not run on this base.** It is for `c9734b4b6bbe` |
+| Rules suite, other emulator suites | **Not run:** nothing in this lane is read by them |
+
+**To follow, after the run on `c9734b4b6bbe` ends:** the emulator-backed browser jobs `teacher`, `teacher-case-review`, `accommodation-review` and `honors-ccmr`.
 
 ## 23 December 2026: `main` moved again, to `5e709c6d28ac`
 
