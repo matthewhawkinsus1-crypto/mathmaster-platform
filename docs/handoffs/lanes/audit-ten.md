@@ -40,7 +40,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | ROW-533-534, second cut `52bb841b56bb…`, on main `716113f5d045`, tree `2645da491ac0` | **TAKE**, once the lane's full run is clean and the owner says yes. What was owed is done. Replaces `55b685d7d8e8…`. Hosting only |
 | ROW-546 `d8e7d69bed12…`, on top of ROW-533-534, tree `299507a75b18` | **TAKE WITH CHANGES**: two ways of typing go from right to wrong, and one test is owed. Must land together with ROW-533-534. Hosting only |
 | PR-959-THEN-FIX-TOOL-TEST `14c36660ad0b…`, on #959's head `81455e25d781`, tree `443052eec764` | **TAKE.** A test only. The tool-test job passes with it: 2,031 of 2,031 |
-| ANSWER-CHECK-8, second cut `73895623595f…`, last of fifteen on main `5083a3cd6`, tree `fecd6fb4924f` | **TAKE WITH CHANGES**: one kind of wrong key still comes out "checked", with three smaller things. Replaces `eb87ea63ee36…`. Nothing loads it |
+| ANSWER-CHECK-8, third cut `a87985795e44…`, last of fifteen on main `5083a3cd6`, tree `b0a9565f9bcd` | **TAKE**, once the lane's full run on that tree is clean. Two narrow gaps to close before anything loads it; nothing does today. Replaces `73895623595f…` |
 | PRECALCULUS-F2-UNIT-CIRCLE-FIXES `d5f767485681…`, tree `5627e75442f4` | **TAKE** for the marking, switch off. Final: the lane's full run is clean (22,317 tests, 0 fail). Screens are audit eight's |
 | Tool-sample 15, INVERSE-SAME-ALGEBRA `4be44ebf47ec…`, on 14 | **TAKE**, final. The lane reports the owner's yes (Q284), and the same full run is clean. It adds no wrong one |
 | Tool-sample 9, `81ffd12b78d2…`, on main `c9734b4b6bbe` and 7 | **TAKE**, final: the lane's full run is clean, 22,284 tests, 0 fail, and 704 of 704 on the emulator. The seventh cut, `6af33460aad5…`, with its ledger records written for the new main |
@@ -1272,7 +1272,16 @@ A test compares what four server calls answer, read and write with a recording m
 - **Cause, reproduced:** #959 rewords one question, and `composedStageReasonAllowlist.test.mjs` found it by the old words. 16 of 17 pass before, 17 of 17 after. The whole tool-test job: 2,031 tests, 0 fail. Ledger 0.
 - **It still guards:** with the reason shown on a graph-feature step, and then on a point step, four tests go red each time, this one among them.
 
-## ANSWER-CHECK-8, second cut (`73895623595f…`): TAKE WITH CHANGES
+## ANSWER-CHECK-8, third cut (`a87985795e44…`): TAKE
+
+- **What I asked for is done.** Every wrong key from my first two rounds is now refused or sent to the teacher, as is every key I altered in the lesson files. Of their 1,729 questions, 306 are checked and none is refused.
+- **Two wrong keys still come out "checked". Close both, each with a test, before anything loads this:**
+  1. Five letters at once: √(a²b⁴c⁴d⁴f²) = ab^2c^2d^2f. The first and the fifth letter always get the same sign when it tries numbers.
+  2. A power written as a decimal: ((x − 100)²(x − 101)²)^(0.5) = x^2-201x+10100. The new rule for signs knows ^(1/2) and √, not ^(0.5).
+- 7 of my 8 faults are red. Green: the new sign rule not knowing ^(1/2). A test for gap 2 can cover both.
+- Ledger 0, lint 0; 201 of 201 nearby tests. The other fourteen files are unchanged. The lane's full run is going.
+
+## ANSWER-CHECK-8, second cut (`73895623595f…`): replaced
 
 - **Better:** none of my earlier wrong keys comes out "checked" any more. Of the keys I altered in the newly checked questions of our lesson files, none does either. In those files 308 of 1,729 questions are checked and none is refused.
 - **Owed 1, a wrong key that is "checked":** with x said to be positive, √((3x − 1)²) = 3x-1, and the same for 5x − 1, 100x − 1 and x − 1/4. With x any real number, √((9x² − 1)²) = 9x^2-1. The smallest number it tries is about 0.35, and these change sign nearer to zero. It needs numbers far nearer.
