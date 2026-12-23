@@ -21,10 +21,7 @@ A small fault on main, fixed on the integrator's word. **No switch.** Nothing on
 - **Older tests changed:** one pin each in `liveChallengeQuestionStyle` and `axeNeedsReviewRoles`. They are as strict as they were.
 - **Size:** one file, `LiveChallengeStudent`, +43 bytes, +15 compressed. It is not in anyone's first load.
 - **Switch ledger:** exit 0 against main with #936 in it; box (d), a fix. **Lint:** exit 0.
-
-## Still to run
-
-- **The full platform suite.**
+- **Full platform suite:** 22,227 tests, 22,225 pass, 0 fail, 2 skipped.
 
 ## Beside the other patches
 

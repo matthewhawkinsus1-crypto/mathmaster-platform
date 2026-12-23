@@ -41,13 +41,13 @@ The owner accepted LC-1 to LC-20 as recommended (LC-7 option b; LC-15 later; LC-
 | Step | Patch | State |
 |---|---|---|
 | 1, the clock repair (LC-2) | `slice-patches/LC-19-STEP-1-CAREFUL-CLOCK.patch` and its note | second cut, on main `3c11bfcef`; audit eleven: TAKE, switch off |
-| 2, the guessing repair (LC-4) | `slice-patches/LC-19-STEP-2-FAIR-GUESSING.patch` and its note, on top of step 1 | audit eleven: TAKE WITH CHANGES, switch off; both changes are in `LC-19-STEP-2-FOLLOW-UP.patch`, back with audit eleven |
-| 3, a pace in place of "Time per round" (LC-2) | `slice-patches/LC-19-STEP-3-PACE.patch` and its note, on top of step 2 | audit eleven: TAKE WITH CHANGES, switch off; both are in `LC-19-STEP-3-FOLLOW-UP.patch`, which audit eleven took with one test owed; that is `LC-19-STEP-3-LINE-TEST.patch`, full suite clean, with audit eleven |
-| LC-23, the game's length | `slice-patches/LC-23-GAME-LENGTH.patch` and its note, on top of step 3 | cut; full suite clean together with the follow-up; with audit eleven |
+| 2, the guessing repair (LC-4) | `slice-patches/LC-19-STEP-2-FAIR-GUESSING.patch` and its note, on top of step 1 | audit eleven: TAKE WITH CHANGES, switch off; both changes are in `LC-19-STEP-2-FOLLOW-UP.patch`; audit eleven: TAKE |
+| 3, a pace in place of "Time per round" (LC-2) | `slice-patches/LC-19-STEP-3-PACE.patch` and its note, on top of step 2 | audit eleven: TAKE WITH CHANGES, switch off; both are in `LC-19-STEP-3-FOLLOW-UP.patch`, and the one test still owed is `LC-19-STEP-3-LINE-TEST.patch`; audit eleven: TAKE, the two together, switch off |
+| LC-23, the game's length | `slice-patches/LC-23-GAME-LENGTH.patch` and its note, on top of step 3 | full suite clean together with the follow-up; audit eleven: TAKE |
 | A fix, no switch: one browser, two students | `slice-patches/LC-SHARED-DEVICE.patch` and its note, on main `06dfdc163` | audit eleven reproduced it on main: TAKE; pull request #936 |
 | #936's red accessibility check: a test that read the old storage key | `slice-patches/LC-SHARED-DEVICE-CI-FIX.patch` and its note, on #936 head `a2a7c7f78` | applied to #936 by the integrator |
 | A fix students see, no switch: the Pace Race banner | `slice-patches/LC-PACE-RACE-BANNER.patch` and its note, to go on after #936 | recut; audit eleven: TAKE; full suite clean |
-| A fix a screen reader hears, no switch: the Pace Race clock's name | `slice-patches/LC-PACE-RACE-CLOCK-NAME.patch` and its note, on the banner patch | cut; full suite running |
+| A fix a screen reader hears, no switch: the Pace Race clock's name | `slice-patches/LC-PACE-RACE-CLOCK-NAME.patch` and its note, on the banner patch | full suite clean; with audit eleven |
 
 - Patches live in `slice-patches/` on this branch, with a README. The product code is only in the patches, never on this branch's own tree.
 - Both steps change `functions/functionsCommon.js` and the switch file, so step 2's ledger records assume step 1.
