@@ -28,7 +28,7 @@ Base main `2e9ff54b9927`. `slice-patches/student-screens/batch-3/`. Each stands 
 
 **First load by content:** each of the five is 0 on sign-in and on each Home.
 
-**Not run yet:** the full platform suite on the twenty-one; it is under way. **Batch 3 is not READY until its result is here.** Not run: the rules suite, build:firebase, the other browser workflows.
+**Full platform suite, clean:** all twenty-one together on main `2e9ff54b9927`, tree `22f1f8e79345`, alone, 07:28 UTC: 22,184 run, 22,182 passed, 0 failed, 2 skipped (the two `real callable` tests, which need an emulator). **Batch 3 is READY for the audit.** Not run: the rules suite, build:firebase, the other browser workflows.
 
 ## Batch 2, 23 December: ten patches, each HELD for the owner's yes
 
@@ -66,7 +66,7 @@ First load, each patch by itself, by content: none adds to sign-in. ROW-212 adds
 
 **All sixteen together** (batch 1, the interval, batch 2, in the order they are listed) make tree `da796ee7a1ba` on this main (`3b8f57b296b8` with the interval's second cut, which is what the stopped run below held). They clash in ledger records only: `PathSessionPlayer`, `studentGradeCenterModel`, `LiveChallengeFieldQuestion` and `QuestionEngine`, each under `docs/plans/switch-ledger/src/`. Joining both sides' entries, in key order, is enough.
 
-**Full platform suite.** On all sixteen, on the older main `e9327740ce0d`, alone: 22,173 run, 22,169 passed, 2 failed, 2 skipped. The test rebound in batch 1 passed. The two failures were this lane's, and neither was product code: row 109's driver took a screenshot without the touch helper (mended in the patch), and the script that stacks the patches wrote ledger entries out of order (not in any patch). **A second full run was stopped and does not count:** this lane's own browser servers used up the machine's file watchers, and three tests failed for that ("ENOSPC"); alone, their two files pass, 11 of 11. **A third, on all twenty-one with no server running, is under way. Batches 1 and 2 are not READY until its result is here.**
+**Full platform suite.** On all sixteen, on the older main `e9327740ce0d`, alone: 22,173 run, 22,169 passed, 2 failed, 2 skipped. The test rebound in batch 1 passed. The two failures were this lane's, and neither was product code: row 109's driver took a screenshot without the touch helper (mended in the patch), and the script that stacks the patches wrote ledger entries out of order (not in any patch). **Full platform suite, clean:** all twenty-one together on main `2e9ff54b9927`, tree `22f1f8e79345`, alone, 07:28 UTC: 22,184 run, 22,182 passed, 0 failed, 2 skipped (the two `real callable` tests, which need an emulator). **Batches 1 and 2 and the interval patch have the audit's TAKE and are READY for the owner's yes.** (A run before it was stopped and does not count: this lane's own browser servers had used up the machine's file watchers.)
 
 **Not run:** the rules suite, build:firebase, the other browser workflows. **No server function changes.** Row 109 shares no line with the Live Challenge lane's `LC-SHARED-DEVICE` as that patch stood at 04:05 UTC; the two were not tried together.
 
@@ -91,7 +91,7 @@ Pictures, the real third Warm-Up question of Inverse Linear Functions: laptop [b
 
 **What ran on this cut.** The unit test reads what MathLive itself makes of 32 intervals in 5 settings each, and of every interval in the built-in lesson files; four mutations turn it red, one of them the old quoted brackets. `mathSpeech.mjs` behind the proved rig, at 1366 and 390: red on main, green with the patch. All 50 platform test files that name the maths display, on the sixteen together: 523 of 523. Lint 0, ledger 0. First load by content 0, 0 and 0. No server function.
 
-**Not run on this cut:** the full platform suite (the run under way on the twenty-one holds this cut), the rules suite, build:firebase.
+**Not run on this cut:** the rules suite, build:firebase.
 
 **On the newest main `2e9ff54b9927`:** batch 1's five patches and the interval patch apply as they are. Trees there: ROW-24-YOUR-ANSWER `521fee2c9912`, ROW-23-ONE-CONTINUE `00e1582bf4e9`, ROW-168-ASSIGNMENTS-OPENS-ON-WORK `3731af7c3e84`, ROW-55-DUE-TODAY-ONCE `bb97ba3cee8b`, ROW-246-RADICAL-FACTORS `c3d5801f7092`, INTERVAL-KEEPS-BOTH-ENDS `a423dbafa830` (fourth cut).
 
