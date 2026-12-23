@@ -4,5 +4,7 @@
 {"key":"6fbe81081b54cd05","at":"+488,3","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
 {"key":"85cce4fce85b5f22","at":"+909","box":"b","what":"E2: the one prop handed to My Progress, inside a test of the build constant __STUDENT_GOALS__ (off); never in a teacher's read-only view or the Path Simulator"},
 {"key":"a3a9a7e5a419bf6d","at":"+477,4","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
-{"key":"c50707f01f029f59","at":"+912","box":"d","what":"A teacher reading a student's My Math Path sees the student's name and the course, not the student's own greeting. The student's page is unchanged."}
+{"key":"c50707f01f029f59","at":"+912","box":"d","what":"A teacher reading a student's My Math Path sees the student's name and the course, not the student's own greeting. The student's page is unchanged."},
+{"key":"20bc8625e63c32a0","at":"+774,3","box":"a","what":"NEEDS THE OWNER'S YES. The Path tab tells the week's box that a teacher is reading, and its free-choice line speaks about the student. Seen in both teacher views. The student's page is unchanged."},
+{"key":"271486a4aea65b22","at":"+865","box":"a","what":"NEEDS THE OWNER'S YES. The Path tab tells the week's box that a teacher is reading, and its free-choice line speaks about the student. Seen in both teacher views. The student's page is unchanged."}
 ]

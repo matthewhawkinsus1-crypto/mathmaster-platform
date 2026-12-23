@@ -307,7 +307,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
                     <button type="button" className="tw-link tn-roster__name" onClick={() => onOpenStudent && onOpenStudent(row.id)}>{name}</button>
                     <span className="tn-roster__status">{row.status}</span>
                     {current.classId && student && row.group !== ROOM_FILTER.ABSENT && (
-                      <button type="button" className="tw-btn tw-btn--sm tn-roster__points" onClick={() => setAwardStudent(student)} aria-label={`Give Class Points to ${name}`}>
+                      <button type="button" className="tw-btn tw-btn--sm tn-roster__points" onClick={() => setAwardStudent({ ...student, name })} aria-label={`Give Class Points to ${name}`}>
                         + Points
                       </button>
                     )}

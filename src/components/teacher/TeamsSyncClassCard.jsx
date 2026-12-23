@@ -24,6 +24,7 @@ import { getTeamsSyncStateForVisit } from '../../platform/gradeTransfer/teamsVis
 import { selectionSummary } from '../../platform/gradeTransfer/teamsGradebookMirror.js';
 import TeamsMatchList from './TeamsMatchList.jsx';
 import TeamsRemovalList from './TeamsRemovalList.jsx';
+import { useToast } from '../../ui/Toast.jsx';
 
 // The gradebook mirror is its own chunk: it is only for a teacher who opens it.
 const TeamsGradebookMirror = lazy(() => import('./TeamsGradebookMirror.jsx'));
@@ -170,11 +171,33 @@ function TeamsSyncClassCard({
     load();
   }, [opened, load]);
 
+  const { confirm } = useToast();
   const saveSections = async () => {
     const parsed = parseTeamsSectionsDraft(draft);
     if (!parsed.ok) {
       setNotice({ tone: 'warning', text: parsed.error });
       return;
+    }
+    // An emptied box unlinks the class, so it is asked first; with nothing linked there is nothing to save.
+    if (!parsed.sections.length) {
+      const linkedNow = formatTeamsSections(server?.sections);
+      if (!linkedNow) {
+        setNotice({ tone: 'warning', text: 'Type a TEAMS section first.' });
+        return;
+      }
+      const unlink = await confirm({
+        title: `Unlink ${name} from TEAMS?`,
+        message: `It is linked to ${linkedNow}. MathMaster stops sending this class's grades to TEAMS until you type a section and save again.`,
+        confirmLabel: 'Unlink',
+        cancelLabel: 'Keep it linked',
+        tone: 'danger',
+      });
+      if (!alive.current) return;
+      if (!unlink) {
+        setDraft(linkedNow);
+        setNotice(null);
+        return;
+      }
     }
     setWorking('sections');
     try {

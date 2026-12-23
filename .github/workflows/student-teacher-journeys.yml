@@ -247,7 +247,9 @@ name: Student and Teacher Journeys
 #                          tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 #                          (the assignment chrome; the lobby invite inside a
 #                          lesson, NAV-25), studentNameJourneys.mjs (one name
-#                          per student everywhere), draftSaveNoticeReloadJourneys.mjs
+#                          per student everywhere), proctorSubmitJourneys.mjs
+#                          (the monitor asks before it submits a test),
+#                          draftSaveNoticeReloadJourneys.mjs
 #                          (W7-3: a draft-save notice survives a reload),
 #                          phoneSaveLineJourneys.mjs (W7-8: on every phone
 #                          layout the save line and the problem notice are
@@ -1183,6 +1185,11 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/studentNameJourneys.mjs
+      - name: The proctor monitor asks before it submits a student's test
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/proctorSubmitJourneys.mjs
       - name: A draft-save notice survives a reload
         if: ${{ !cancelled() }}
         env:
@@ -1204,6 +1211,11 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/practicePassSwitchJourneys.mjs
+      - name: Edit Setup on a lesson students have worked in
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/setupGuardJourneys.mjs
       # The matrices lesson on a 390×844 phone in the real App (PH10, PH03, P-4): the first screen's room, Check above
       # the work bar, a matrix wider than its box scrolled by keyboard at 100% and 200% text, and no matrix scrolling
       # on a 344 or 320 px phone. It ran by hand only (student-keyboard-ci).

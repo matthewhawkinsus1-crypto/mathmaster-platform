@@ -137,6 +137,7 @@ function SlotChoice({ session, onChoose, disabled }) {
   const [open, setOpen] = useState(false);
   const choice = describeSlotChoice(session);
   if (!choice.canChoose) return null;
+  if (!onChoose) return null;
 
   const options = [
     {
@@ -228,7 +229,22 @@ export const weeklyFactsBlockedLabel = (factsStatus) => (
   factsStatus === 'loading' ? 'Checking your week…' : null
 );
 
-function SessionCard({ session, done, active = null, onStart, onChoose, disabled, total, blockedLabel = null, swapHidden = false, isNext = false, starting = false }) {
+/**
+ * The same grade, said to the teacher who is reading the student's week: the
+ * summary's numbers, floor and closing day, with only its two sentences said
+ * about the student. (Working the floor or the day out again here would add to
+ * every page's first load.)
+ */
+const gradeWordsForTeacher = (summary) => summary && {
+  ...summary,
+  nextStep: summary.final ? null
+    : summary.complete ? 'Every session is done. Anything more is extra practice.'
+      : summary.nextStep.replace(/^Finish /, ''),
+  teacherNote: summary.final ? 'This is the grade for the week.'
+    : `The grade is final when the week closes${summary.teacherNote.match(/ on \w+ night/)?.[0] || ''}.`,
+};
+
+function SessionCard({ session, done, active = null, onStart, onChoose, disabled, total, blockedLabel = null, swapHidden = false, isNext = false, starting = false, teacherView = false }) {
   const tone = PURPOSE_TONE[session.purpose] || PURPOSE_TONE[PURPOSE.CURRENT_LEARNING];
   const choice = describeSlotChoice(session);
   const highlighted = isNext && !done;
@@ -272,14 +288,14 @@ function SessionCard({ session, done, active = null, onStart, onChoose, disabled
         </div>
 
         <div style={{ fontSize: 'calc(11.5 * var(--mm-px))', fontWeight: 800, color: choice.chose ? 'var(--mm-success-text)' : 'var(--mm-text-muted)' }}>
-          {choice.chose ? `You chose this instead of ${choice.recommendedLabel}` : 'Recommended for you'}
+          {choice.chose ? `${teacherView ? 'The student' : 'You'} chose this instead of ${choice.recommendedLabel}` : teacherView ? 'Recommended' : 'Recommended for you'}
         </div>
 
         <div style={MUTED}>{session.studentExplanation}</div>
 
         {done ? (
           <div style={{ color: 'var(--mm-success-text)', fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 800 }}>
-            This session counted toward your weekly target.
+            This session counted toward {teacherView ? 'the' : 'your'} weekly target.
           </div>
         ) : (
           <button
@@ -328,6 +344,9 @@ export default function WeeklyPathGoalPanel({
   onChooseAlternative = null,
   busy = false,
   compact = false,
+  // A teacher is reading this student's week (Students, a student, My Math
+  // Path): the same facts, said about the student and not to them.
+  teacherView = false,
 }) {
   // Which card's Start the student pressed, so "Starting…" shows on THAT
   // card (sessions can be done in any order), not on the "Do this next" one.
@@ -335,10 +354,12 @@ export default function WeeklyPathGoalPanel({
   if (!goal || !goal.sessions?.length) {
     return (
       <section style={CARD}>
-        <h2 style={{ margin: 0, fontSize: 'calc(18 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>Your weekly target</h2>
+        <h2 style={{ margin: 0, fontSize: 'calc(18 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{teacherView ? 'Weekly target' : 'Your weekly target'}</h2>
         <p style={{ ...MUTED, marginTop: 8 }}>
-          MathMaster is putting this week&apos;s Path together. Check back in a moment — and if it
-          stays like this, tell your teacher, because that is not supposed to happen.
+          {teacherView
+            ? 'This student has no Path sessions planned for this week yet.'
+            : <>MathMaster is putting this week&apos;s Path together. Check back in a moment — and if it
+              stays like this, tell your teacher, because that is not supposed to happen.</>}
         </p>
       </section>
     );
@@ -361,11 +382,12 @@ export default function WeeklyPathGoalPanel({
   const swapOffered = !launchBlocked && weeklyGoalOffersSwap({ goal, completedSlots, inProgress });
   // Null when the caller has no completions to hand, which simply means no
   // grade card rather than a wrong one.
-  const gradeSummary = Array.isArray(completions)
+  const studentGrade = Array.isArray(completions)
     // Graded as the Classroom publisher grades it (publishedWeeklyGoal): the
     // frozen goal, not the teacher's live settings merged over it.
     ? describeWeeklyGradeForStudent({ goal: publishedWeeklyGoal(goal), completions })
     : null;
+  const gradeSummary = teacherView ? gradeWordsForTeacher(studentGrade) : studentGrade;
 
   if (compact) {
     return (
@@ -377,15 +399,17 @@ export default function WeeklyPathGoalPanel({
       }}>
         <div>
           <div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 950, letterSpacing: '.07em', textTransform: 'uppercase', color: complete ? 'var(--mm-success-text)' : 'var(--mm-primary-text)' }}>
-            {complete ? 'Weekly target complete' : 'Your weekly target'}
+            {complete ? 'Weekly target complete' : teacherView ? 'Weekly target' : 'Your weekly target'}
           </div>
           <strong style={{ display: 'block', marginTop: 4, fontSize: 'calc(17 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>
-            {complete ? `You hit all ${required} sessions.` : `${completed} of ${required} sessions complete · ${remaining} to go`}
+            {complete ? (teacherView ? `All ${required} sessions complete.` : `You hit all ${required} sessions.`) : `${completed} of ${required} sessions complete · ${remaining} to go`}
           </strong>
           <span style={{ ...MUTED, display: 'block', marginTop: 3 }}>
             {/* This compact summary has no session cards, so it says where
                 the swap control is rather than pointing at one. */}
-            {complete
+            {teacherView
+              ? (complete ? 'Anything more is extra practice.' : 'The sessions can be done in any order.')
+              : complete
               ? 'Anything else you practise this week is extra.'
               : swapOffered
                 ? 'Do them in any order. On your Path, some sessions let you swap in a different skill.'
@@ -416,11 +440,13 @@ export default function WeeklyPathGoalPanel({
               {complete ? '🎉 Goal hit' : 'This week'}
             </div>
             <h2 style={{ margin: '3px 0 0', fontSize: complete ? 'calc(24 * var(--mm-px))' : 'calc(19 * var(--mm-px))', color: complete ? 'var(--mm-success-text)' : 'var(--mm-text-strong)' }}>
-              {complete ? 'Weekly target complete!' : 'Your Weekly Math Path'}
+              {complete ? 'Weekly target complete!' : teacherView ? 'Weekly Math Path' : 'Your Weekly Math Path'}
             </h2>
             {!complete && (
               <p style={{ ...MUTED, margin: '5px 0 0', fontSize: 'calc(13 * var(--mm-px))' }}>
-                {swapOffered
+                {teacherView
+                  ? 'MathMaster picked these for the student and says why. They can be done in any order.'
+                  : swapOffered
                   ? 'MathMaster picked these for you and says why. Do them in any order — and if a different skill would help you more, swap it on a card that offers other options.'
                   : 'MathMaster picked these for you and says why. Do them in any order.'}
               </p>
@@ -433,7 +459,11 @@ export default function WeeklyPathGoalPanel({
         </div>
 
         <div style={{ ...MUTED, fontSize: complete ? 'calc(15 * var(--mm-px))' : 'calc(14 * var(--mm-px))', color: complete ? 'var(--mm-success-text)' : MUTED.color, fontWeight: complete ? 700 : 400 }}>
-          {complete
+          {teacherView
+            ? (complete
+              ? `All ${required} of ${required} Path sessions are complete this week. Anything more is extra practice.`
+              : `${completed} of ${required} weekly sessions done — ${remaining} to go.`)
+            : complete
             ? `You completed all ${required} of ${required} Path sessions this week. Anything else you do now is extra practice.`
             : `${completed} of ${required} weekly sessions done — ${remaining} to go. Practising anything else on your Path is always open; these are the ones that count toward the week.`}
         </div>
@@ -444,7 +474,7 @@ export default function WeeklyPathGoalPanel({
         )}
         {progress?.overdue && (
           <div style={{ ...MUTED, fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-warning-text)' }}>
-            This week&apos;s goal is past its due date. You can still finish it — the practice still counts toward what you know.
+            This week&apos;s goal is past its due date. {teacherView ? 'The student' : 'You'} can still finish it — the practice still counts toward what {teacherView ? 'they' : 'you'} know.
           </div>
         )}
       </header>
@@ -457,7 +487,9 @@ export default function WeeklyPathGoalPanel({
           border: '1px solid var(--mm-warning-border-soft)', background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)',
         }}>
           <span style={{ fontSize: 'calc(13.5 * var(--mm-px))', fontWeight: 700, lineHeight: 1.5, flex: '1 1 240px' }}>
-            MathMaster couldn&apos;t check which weekly sessions you&apos;ve already started, so Start is paused.
+            {teacherView
+              ? <>MathMaster couldn&apos;t check this student&apos;s sessions for the week.</>
+              : <>MathMaster couldn&apos;t check which weekly sessions you&apos;ve already started, so Start is paused.</>}
           </span>
           {onRetryFacts && (
             <button
@@ -490,13 +522,15 @@ export default function WeeklyPathGoalPanel({
             done={done.has(session.slot)}
             active={done.has(session.slot) ? null : inProgressForSlot(inProgress, session)}
             onStart={onStartSession ? (started) => { setStartingSlot(started?.slot ?? null); onStartSession(started); } : null}
-            onChoose={onChooseAlternative}
+            // The swap is the student's: a teacher's pick would be saved nowhere.
+            onChoose={teacherView ? null : onChooseAlternative}
             disabled={busy || launchBlocked}
             blockedLabel={blockedLabel}
             swapHidden={launchBlocked}
             total={required}
             isNext={session.slot === next?.slot}
             starting={busy && session.slot === startingSlot}
+            teacherView={teacherView}
           />
         ))}
       </ul>

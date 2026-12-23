@@ -126,7 +126,7 @@ others.push(run('The week Quinn was given', async () => {
   await teacher.getByRole('tab', { name: 'My Math Path' }).click();
   const panel = teacher.getByRole('tabpanel').first();
   await panel.getByText(counted).first().waitFor();
-  if (/Welcome back/.test(await panel.innerText())) failures.push('My Math Path greets the teacher as the student');
+  if (/Welcome back|Your weekly target|goes to your teacher|Your skills map/i.test(await panel.innerText())) failures.push('My Math Path speaks to the teacher as if to the student');
   await panel.getByRole('heading', { name: 'Tran, Quinn', exact: true }).first().evaluate((heading) => heading.scrollIntoView({ block: 'start' }));
   await look(teacher, 'laptop-teacher-sees-the-given-week');
   const quinn = await open(context, studentQuery(STATES_WEEKLY_PATH_STUDENT_ID, 'new'), `${FRAME}:visible`);

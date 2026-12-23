@@ -45,6 +45,7 @@ import { hintRevealsAnswer, buildPrivateSupport, buildAttemptSupportPayload } fr
 import { buildSecureIssuancePlan, planRequiresLiveGeneration } from '../../functions/shared/testCycleIssuance.mjs';
 import { buildPerformanceProfile, buildCorrectionPlan } from '../../functions/shared/testCycleCorrections.mjs';
 import { buildRetestBlueprint } from '../../functions/shared/testCycleRetest.mjs';
+import { TEST_ON_HOLD } from '../../functions/shared/heldSecureQuestions.mjs';
 import { close, read, SCOPES, segmentsOf } from './helpers/plainMathReader.mjs';
 
 const require = createRequire(import.meta.url);
@@ -391,7 +392,7 @@ test('supports teach without telling: hints, feedback and misconception messages
   }
 });
 
-test('the server preflight passes, resolving the families as a fresh install does (the bundled seed)', async () => {
+test('the server preflight finds one thing against it, the hold on published questions, resolving the families as a fresh install does (the bundled seed)', async () => {
   const parsed = parseAssignmentBlueprintText(assignmentText);
   const assignment = parsed.assignmentV5;
   const shared = await testCycleLib.shared();
@@ -401,8 +402,9 @@ test('the server preflight passes, resolving the families as a fresh install doe
   const db = { collection: () => ({ doc: (id) => ({ id }) }), getAll: async (...refs) => refs.map((ref) => ({ id: ref.id, exists: false, data: () => null })) };
   const { families: resolved, result } = await common.runTestCyclePreflight(db, { assignment, policy, blueprint, shared });
   assert.equal(resolved.length, 32);
-  assert.equal(result.blocked, false, JSON.stringify(result.errors));
-  assert.deepEqual(result.errors, []);
+  // On hold until its questions have new numbers (the owner, 23 December 2026).
+  assert.equal(result.blocked, true);
+  assert.deepEqual(result.errors, [TEST_ON_HOLD]);
   assert.deepEqual(result.warnings, []);
   assert.ok(result.checks.every((check) => check.passed), JSON.stringify(result.checks.filter((check) => !check.passed)));
 });

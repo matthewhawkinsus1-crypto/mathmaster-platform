@@ -938,9 +938,9 @@
       },
       "update": {
         "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
-        "teacher": { "districtA": "allowed", "districtB": "allowed", "districtBOther": "allowed" },
-        "administrator": { "districtA": "allowed", "districtB": "allowed", "districtBOther": "allowed" },
-        "districtAdministrator": { "districtA": "allowed", "districtB": "allowed", "districtBOther": "allowed" },
+        "teacher": { "districtA": "allowed", "districtB": "allowed", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "allowed", "districtB": "refused", "districtBOther": "refused" },
         "rootAdministrator": { "districtA": "allowed", "districtB": "allowed" },
         "signedOut": { "districtA": "refused", "districtB": "refused" }
       },

@@ -771,7 +771,9 @@ export const MyMathPathExperience = ({
   // never the person a learning platform should be turning away.
   const weeklyFreeChoiceLocked = false;
   const weeklyFreeChoiceMessage = weeklyGoal && weeklyProgress && weeklyProgress.remaining > 0
-    ? `Open whenever you want. Your ${weeklyProgress.required} weekly sessions above are what counts toward this week — ${weeklyProgress.remaining} still to go.`
+    ? readOnly
+      ? `Open to the student at any time. The ${weeklyProgress.required} weekly sessions above are what counts toward this week — ${weeklyProgress.remaining} still to go.`
+      : `Open whenever you want. Your ${weeklyProgress.required} weekly sessions above are what counts toward this week — ${weeklyProgress.remaining} still to go.`
     : null;
 
   const returnToDashboard = () => {
@@ -860,6 +862,7 @@ export const MyMathPathExperience = ({
                 onRetryFacts={retryWeeklyFacts}
                 onStartSession={startWeeklySession}
                 onChooseAlternative={chooseWeeklySlotAlternative}
+                teacherView={readOnly}
               />
             </div>
           )}

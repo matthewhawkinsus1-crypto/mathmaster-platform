@@ -4,15 +4,16 @@
 
 ## In the preview, not on main, waiting for the owner's yes
 
-These three are **not in MathMaster**. They are here so you can try them before you say yes or no. They have no off switch: a yes changes what every teacher sees. Open **Students** → search **Tran** → **Open** beside Quinn Tran, who has done two of this week's three sessions.
+These four are **not in MathMaster**. They are here so you can try them before you say yes or no. They have no off switch: a yes changes what every teacher sees. Open **Students** → search **Tran** → **Open** beside Quinn Tran, who has done two of this week's three sessions.
 
 | Where | In MathMaster now | Here |
 | --- | --- | --- |
 | **My Math Path** → Mastery Overview, the week's count | "0 of 4 sessions complete" for a student who has done some (the goal setting lane found this) | "2 of 3 sessions complete", the same as on Quinn's own Home |
 | **My Math Path** → Mastery Overview, the heading | "Welcome back, Tran, Quinn!", as if the teacher were the student | "Tran, Quinn" |
+| **My Math Path** → Mastery Overview and Path, the words | Speaks to the student: "Your weekly target", "This goes to your teacher when the week closes on Sunday night", "Your skills map" | Speaks to the teacher: "Weekly target", "The grade is final when the week closes on Sunday night", "Skills map" |
 | **Learning Profile**, the list of sessions | Called "This week", though it is a new plan and not what the student was given | Called "Planned from today's evidence", with a line saying the student's own sessions can be different |
 
-Still in the student's words on that page: "Your weekly target", "This goes to your teacher", "Your skills map". These corrections do not change those.
+Still in the student's words on that page: "what to work on next", the **Start** buttons, and the reason given for each skill.
 
 ![](laptop-teacher-sees-the-given-week.jpg)
 
@@ -119,6 +120,8 @@ Start as **Devon Hale**, who has work in every state. Oakley Garza has extra tim
    - **Build a new lesson** always hands back the same sample lesson. No AI is called here.
    - **Email or text a family**: do not send anything. The families are made up.
 
+13. **A lesson students have worked in is protected** (now in MathMaster, not released yet). **Teacher: new view** → **Plan** → **Assignments** → the **⋯** beside "Two-Step Equations on the Balance" → **Review / Edit Setup**. Change the calculator and press **Save Setup**: it is refused, and says why. A new title or due date is still saved.
+
 The full list of what a student meets, and what works, is in [elements.md](elements.md).
 
 ## What is not built yet
@@ -130,7 +133,7 @@ The full list of what a student meets, and what works, is in [elements.md](eleme
 
 - On a laptop, opening References squeezes the work, and Open Work View covers the question's title.
 - On a phone, pop-ups can cover the question.
-- On the panel that opens when you click a student's name, **Open full student record** only closes the panel. Use the **Open** button at the end of the student's row. MathMaster itself does this too.
+- On the panel that opens when you click a student's name, **Open full student record** only closes the panel. Use the **Open** button at the end of the student's row. MathMaster itself does this too; a fix is written (#925) and not in yet.
 - On a Test Cycle page, **Assignments** in the menu does nothing. The back button works. The lane knows.
 
 ## Pictures
@@ -175,14 +178,14 @@ Devon's Home in today's view, to compare: ![](laptop-devon-6-home-in-todays-view
 
 | Part | From | Audited |
 | --- | --- | --- |
-| Home, Assignments, one assignment, the question page, Grades, Late Passes, the top bar and More, My Path, Rewards, Tests, Recovery | the places lane's nine groups ready to merge (`ac83ba34d`), exactly as they would merge | yes, all nine |
+| Home, Assignments, one assignment, the question page, Grades, Late Passes, the top bar and More, My Path, Rewards, Tests, Recovery | the places lane's nine groups ready to merge (`ac83ba34d`), exactly as they would merge. Group 1 is now in MathMaster itself, switched off (#942) | yes, all nine |
 | Moving examples, fill-in notes, and "Tips" | now in MathMaster's own code (`main`, #923), still switched off there | yes |
 | My goal, and the teacher's page of goals | goal setting lane, S1 corrections, E1, E2, E3, small numbers and its wording | the lane says E1 and E2 were; not checked here |
-| Three corrections to a teacher's view of one student (the section at the top) | goal setting lane | yes, in the form for MathMaster; not in this preview's slightly different form; **waiting for the owner's yes** |
+| Four corrections to a teacher's view of one student (the section at the top) | goal setting lane; the words, teacher view lane | the words: not yet. The other three: yes, in the form for MathMaster, not in this preview's slightly different form; **waiting for the owner's yes** |
 | The new teacher view | teacher view lane, the iPad fix (T1) and P1 to P25 | no |
 | The ten teacher guides and the "?" | teacher guides lane; the "?" cut again by the teacher view lane to fit the new view | yes |
 | Live Challenge sound (not listened to by the script) | Live Challenge sound lane | see that lane |
 
-All of it sits on `main` at `5e709c6d2`. The one thing left out is the teacher lane's switch that would make the new view the default.
+All of it sits on `main` at `0d0883f23`. The one thing left out is the teacher lane's switch that would make the new view the default.
 
 (For whoever updates this: `node scripts/preview-new-student-view-drive.mjs`, with the school running, tries all of the above and retakes the pictures; `node scripts/preview-elements-walk.mjs` does the same for elements.md (run it again with `--phone`).)

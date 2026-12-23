@@ -439,6 +439,16 @@ const handlers = {
     if (!harnessStore.get(`assignments/${assignmentId}`)) throw rejection('not-found', 'That assignment was not found.');
     return { applied: Number.isFinite(proposedLateDueAtMs) };
   },
+  // authoringFunctions.js getAssignmentEvidenceSummary, as Review / Edit Setup
+  // asks it: every student, whoever teaches them now. The delete dialog's own
+  // question has no fake. harness.failStudentWorkCheck: the server is out of reach.
+  getAssignmentEvidenceSummary: async ({ assignmentId, everyStudent } = {}) => {
+    if (everyStudent !== true) throw unimplementedCallableError('getAssignmentEvidenceSummary');
+    if (harness.failStudentWorkCheck) throw rejection('unavailable', 'The harness has no server.');
+    const hasStudentWork = harnessStore.paths('grades/').filter((path) => path.split('/').length === 2)
+      .some((path) => Object.keys(harnessStore.get(path)?.gradesByAssignment?.[assignmentId] || {}).length > 0);
+    return { success: true, assignmentId, everyStudent: true, hasStudentWork };
+  },
   setStudentAssignmentControls: async ({ assignmentId, classId, studentIds = [], change = {} } = {}) => {
     if (controlsCallMs) await new Promise((resolve) => { setTimeout(resolve, controlsCallMs); });
     const cls = harness.rootAdmin === true ? String(classId || '').trim() : requireClassTeacher(classId);

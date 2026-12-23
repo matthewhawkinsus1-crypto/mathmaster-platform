@@ -62,6 +62,7 @@ import { loadAssignmentActions, loadAuthoringKit, loadedAssignmentActions, loade
 const ASSIGNMENT_ACTIONS = Object.freeze([
   'handleAssignmentJsonReady', 'confirmAssignmentPreflight', 'saveQuestionEditor',
   'handleDuplicateAssignment', 'handleRepairAssignmentFromLibrary', 'handleSaveAssignmentDates',
+  'settleQuestionLock',
 ]);
 
 // The parent-contact store, on demand (teacher's first load, third pass): the
@@ -405,6 +406,7 @@ export default function TeacherWorkspace({
   const [
     handleAssignmentJsonReady, confirmAssignmentPreflight, saveQuestionEditor,
     handleDuplicateAssignment, handleRepairAssignmentFromLibrary, handleSaveAssignmentDates,
+    settleQuestionLock,
   ] = ASSIGNMENT_ACTIONS.map(assignmentAction);
 
   // TT24: the editor rebuilds the stored assignment as Assignment V5 while it
@@ -496,12 +498,12 @@ export default function TeacherWorkspace({
         {
           mode: 'update',
           existingAssignmentId: assignment.id,
-          allowQuestionRepair: !allStudents.some(
-            (student) => student.gradesByAssignment?.[assignment.id] !== undefined,
-          ),
+          allowQuestionRepair: false,
+          questionLock: 'checking',
         },
       );
       if (opened !== true) throw new Error(opened?.error || 'Could not open Assignment Review.');
+      settleQuestionLock(assignment.id);
     } catch (error) {
       toastError('Could not review assignment setup', error.message);
     }
@@ -1093,6 +1095,8 @@ export default function TeacherWorkspace({
             // Imported or authored now, not a stored Library assignment reused (SP-5).
             authoredNow={assignmentPreflight.authoredNow === true}
             allowQuestionRepair={assignmentPreflight.allowQuestionRepair !== false}
+            questionLock={assignmentPreflight.questionLock}
+            saveProblem={assignmentPreflight.saveProblem}
             rosterSizesByClassId={preflightRosterSizesByClassId}
             // So Review can say a reused assignmentKey is taken before Create does (TT10).
             existingAssignments={assignments}
