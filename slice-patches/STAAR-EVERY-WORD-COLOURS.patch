@@ -1,0 +1,353 @@
+From ea1925ca05214995f7758dc6d4339cc3a52a4eb8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 09:38:13 +0000
+Subject: [PATCH 1/2] STAAR view: every word takes the student's colour choice
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../notes/staar-every-word-in-the-choice.md   |  15 ++
+ src/components/staar/StaarShell.css           |  78 +++++++++-
+ .../assignmentChromeJourneys.mjs              | 147 ++++++++++++++++++
+ tests/platform/staarShell.test.mjs            |  12 ++
+ 4 files changed, 249 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/staar-every-word-in-the-choice.md
+
+diff --git a/docs/plans/switch-ledger/notes/staar-every-word-in-the-choice.md b/docs/plans/switch-ledger/notes/staar-every-word-in-the-choice.md
+new file mode 100644
+index 000000000..bde169cb0
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/staar-every-word-in-the-choice.md
+@@ -0,0 +1,15 @@
++# STAAR view: every word takes the student's colour choice (lane: polish fixes, question screen)
++
++Box **a**, a visible change with no switch. **Held: it waits for the owner's own yes.** It goes on top of `staar-answer-box-colours.md`. One product file, `StaarShell.css`.
++
++**What was wrong:** a colour choice reached the question's ground and its plain words, and left the rest as the theme had them. Dark words stayed on dark ground, and pale fills sat under pale words. Words need 4.5 to 1. On main, on one screen, up to 26 pieces of text fell short in the three dark choices, and up to 17 in the six light ones in a dark browser. After a wrong answer the question's own words fell to about 1 to 1.
++
++**What changes, in the nine colour choices only:** every word, line and fill of a question takes the choice, and so do the Settings and Notepad windows, the references, the calculator chooser and Work View. What is picked or switched on has a thick edge inside its own.
++
++**For the owner to know: right and wrong are no longer green and red in a colour choice.** They are told by words and marks: "✓ Correct" and "Correct! This question is complete.", against "× Check this" and "Not quite. You have 2 tries left." The thin edge of the box keeps its green or red.
++
++**What does not:** the standard colours, to the pixel, in a light and a dark browser. Marking, tries, what is saved.
++
++**Not looked at:** the two calculators once opened, the scratchpad, and the questions that draw a graph.
++
++Held by `staarShell.test.mjs`, and by `staarEveryWord` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`: every word, in all nine, in a light and a dark browser, while answering, marked wrong, marked right and with an answer picked. It also holds the focus ring, at 3 to 1.
+diff --git a/src/components/staar/StaarShell.css b/src/components/staar/StaarShell.css
+index e9c617ff7..7511dd640 100644
+--- a/src/components/staar/StaarShell.css
++++ b/src/components/staar/StaarShell.css
+@@ -66,6 +66,7 @@
+    are listed in scripts/theme-token-baseline.json for that reason, as the Live
+    Challenge arena's always-dark palette is. */
+ .staar-shell:not([data-staar-scheme='default']) .staar-scroll,
++.staar-shell:not([data-staar-scheme='default']) .staar-modal,
+ .staar-shell:not([data-staar-scheme='default']) .staar-floating {
+   --mm-surface: var(--staar-bg);
+   --mm-surface-raised: var(--staar-bg);
+@@ -86,6 +87,68 @@
+   --mm-input-bg: var(--staar-bg);
+   --mm-input-text: var(--staar-fg);
+   --mm-input-placeholder: color-mix(in srgb, var(--staar-fg) 80%, var(--staar-bg));
++  /* And every other colour a question's words, lines and fills are drawn in. Left as the theme had them, blue words
++     stayed on a blue ground, and the pale fill behind a wrong answer sat under white words. A right or wrong answer is
++     told by its words and marks. */
++  --mm-accent: var(--staar-fg);
++  --mm-accent-text: var(--staar-fg);
++  --mm-accent-text-strong: var(--staar-fg);
++  --mm-danger: var(--staar-fg);
++  --mm-danger-text: var(--staar-fg);
++  --mm-error-text: var(--staar-fg);
++  --mm-focus: var(--staar-fg);
++  --mm-info-text: var(--staar-fg);
++  --mm-ink: var(--staar-fg);
++  --mm-ink-muted: var(--staar-fg);
++  --mm-ink-subtle: var(--staar-fg);
++  --mm-link: var(--staar-fg);
++  --mm-mod-text: var(--staar-fg);
++  --mm-primary: var(--staar-fg);
++  --mm-primary-dark: var(--staar-fg);
++  --mm-primary-text: var(--staar-fg);
++  --mm-success: var(--staar-fg);
++  --mm-success-text: var(--staar-fg);
++  --mm-warning: var(--staar-fg);
++  --mm-warning-text: var(--staar-fg);
++  --mm-accent-border: var(--staar-fg);
++  --mm-border-soft: var(--staar-fg);
++  --mm-control-border: var(--staar-fg);
++  --mm-divider: var(--staar-fg);
++  --mm-error-border: var(--staar-fg);
++  --mm-error-border-soft: var(--staar-fg);
++  --mm-info-border: var(--staar-fg);
++  --mm-mod-border: var(--staar-fg);
++  --mm-primary-border: var(--staar-fg);
++  --mm-success-border: var(--staar-fg);
++  --mm-warning-border: var(--staar-fg);
++  --mm-warning-border-soft: var(--staar-fg);
++  --mm-accent-soft: var(--staar-bg);
++  --mm-accent-subtle: var(--staar-bg);
++  --mm-danger-soft: var(--staar-bg);
++  --mm-error-bg: var(--staar-bg);
++  --mm-error-subtle: var(--staar-bg);
++  --mm-info-bg: var(--staar-bg);
++  --mm-mod-bg: var(--staar-bg);
++  --mm-on-primary: var(--staar-bg);
++  --mm-page-bg: var(--staar-bg);
++  --mm-primary-soft: var(--staar-bg);
++  --mm-primary-subtle: var(--staar-bg);
++  --mm-sticky-fade: var(--staar-bg);
++  --mm-sticky-fade-strong: var(--staar-bg);
++  --mm-success-bg: var(--staar-bg);
++  --mm-success-soft: var(--staar-bg);
++  --mm-success-subtle: var(--staar-bg);
++  --mm-surface-control-strong: var(--staar-bg);
++  --mm-surface-frosted: var(--staar-bg);
++  --mm-surface-glass: var(--staar-bg);
++  --mm-surface-hover: var(--staar-bg);
++  --mm-warning-bg: var(--staar-bg);
++  --mm-warning-soft: var(--staar-bg);
++  --mm-warning-subtle: var(--staar-bg);
++  --mm-sticky-fade-clear: color-mix(in srgb, var(--staar-bg) 0%, transparent);
++  --staar-muted: var(--staar-fg);
++  --staar-link: var(--staar-fg);
++  --staar-panel: var(--staar-bg);
+   color: var(--staar-fg);
+ }
+ /* Marked right or wrong, the box stays on that ground: the pale fill it takes would sit under white or yellow words. Its
+@@ -95,15 +158,24 @@
+   --mm-error-subtle: var(--staar-bg);
+   --mm-success-subtle: var(--staar-bg);
+ }
++/* What is picked or switched on has a thick edge inside its own: its pale fill is the ground's colour now. */
++.staar-shell:not([data-staar-scheme='default']) .staar-scroll :is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true']) {
++  box-shadow: inset 0 0 0 3px var(--staar-fg) !important;
++}
++/* What is drawn over the question in colours of its own: Help, the arrow down, and the way on after a right answer. */
++.staar-shell:not([data-staar-scheme='default']) .staar-help-button { background: var(--staar-bg); }
++.staar-shell:not([data-staar-scheme='default']) .staar-modal .staar-pill-button:not(.is-primary) { color: var(--staar-fg); }
++.staar-shell:not([data-staar-scheme='default']) .staar-scroll-cue { background: var(--staar-fg); color: var(--staar-bg); }
++.staar-shell:not([data-staar-scheme='default']) .mathmaster-success-next-question { background: var(--staar-fg) !important; color: var(--staar-bg) !important; }
+ .staar-shell[data-staar-scheme='blackOnWhite'] { --staar-bg: #ffffff; --staar-fg: #000000; }
+ .staar-shell[data-staar-scheme='grayOnGreen'] { --staar-bg: #ccffcc; --staar-fg: #3a3a3a; }
+ .staar-shell[data-staar-scheme='lightBlue'] { --staar-bg: #c6e2f5; --staar-fg: #000000; }
+ .staar-shell[data-staar-scheme='lightMagenta'] { --staar-bg: #f7cff0; --staar-fg: #000000; }
+ .staar-shell[data-staar-scheme='lightYellow'] { --staar-bg: #ffffcc; --staar-fg: #000000; }
+ .staar-shell[data-staar-scheme='redOnWhite'] { --staar-bg: #ffffff; --staar-fg: #b00000; }
+-.staar-shell[data-staar-scheme='whiteOnBlack'] { --staar-bg: #000000; --staar-fg: #ffffff; --staar-teal: #4fb3d9; --staar-link: #9fd3ff; }
+-.staar-shell[data-staar-scheme='whiteOnRed'] { --staar-bg: #8b0000; --staar-fg: #ffffff; --staar-teal: #ffd0d0; --staar-link: #ffe0e0; }
+-.staar-shell[data-staar-scheme='yellowOnBlue'] { --staar-bg: #000080; --staar-fg: #ffff00; --staar-teal: #ffff00; --staar-link: #ffff66; }
++.staar-shell[data-staar-scheme='whiteOnBlack'] { --staar-bg: #000000; --staar-fg: #ffffff; --staar-teal: #4fb3d9; --staar-on-teal: var(--staar-bg); --staar-link: #9fd3ff; }
++.staar-shell[data-staar-scheme='whiteOnRed'] { --staar-bg: #8b0000; --staar-fg: #ffffff; --staar-teal: #ffd0d0; --staar-on-teal: var(--staar-bg); --staar-link: #ffe0e0; }
++.staar-shell[data-staar-scheme='yellowOnBlue'] { --staar-bg: #000080; --staar-fg: #ffff00; --staar-teal: #ffff00; --staar-on-teal: var(--staar-bg); --staar-link: #ffff66; }
+ 
+ body.mm-staar-active { overflow: hidden; }
+ /* A teacher's preview: the Teacher review panel (TeacherQuestionReviewPanel.jsx,
+diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+index 1b242dfd1..4db5e8482 100644
+--- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+@@ -569,6 +569,153 @@ if (wanted('staarBoxColours')) {
+   }
+ }
+ 
++/* --------------------------------------------------- staarEveryWord */
++// staarEveryWord: in STAAR view, in each of the nine colour choices, every word on the screen is at least 4.5 to 1, in a
++// light and a dark browser: while answering, after a wrong answer, after a right one, in the Settings and Notepad
++// windows, the references and Work View. The focus ring is at least 3 to 1, and right and wrong are told apart by words
++// and marks. Greyed-out buttons are left out, and so is the pale CORRECT stamp, which repeats the verdict beside it. The
++// standard colours are the ordinary screen's: here they must only be untouched by any choice.
++if (wanted('staarEveryWord')) {
++  const choices = ['blackOnWhite', 'grayOnGreen', 'lightBlue', 'lightMagenta', 'lightYellow', 'redOnWhite', 'whiteOnBlack', 'whiteOnRed', 'yellowOnBlue'];
++  const look = (within) => {
++    const pad = document.createElement('canvas');
++    pad.width = 1;
++    pad.height = 1;
++    const pen = pad.getContext('2d', { willReadFrequently: true });
++    const paint = (value) => { pen.clearRect(0, 0, 1, 1); pen.fillStyle = value; pen.fillRect(0, 0, 1, 1); const [r, g, b, a] = pen.getImageData(0, 0, 1, 1).data; return [r, g, b, a / 255]; };
++    const over = (top, under) => [0, 1, 2].map((at) => top[at] * top[3] + under[at] * (1 - top[3])).concat(1);
++    const light = (parts) => parts.slice(0, 3).map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)).reduce((sum, v, at) => sum + v * [0.2126, 0.7152, 0.0722][at], 0);
++    const against = (a, b) => { const [x, y] = [light(a), light(b)].sort((m, n) => n - m); return Math.round(((x + 0.05) / (y + 0.05)) * 100) / 100; };
++    const ground = (from) => {
++      const fills = [];
++      for (let node = from; node; node = node.parentElement || node.getRootNode()?.host || null) { fills.push(paint(getComputedStyle(node).backgroundColor)); if (fills.at(-1)[3] === 1) break; }
++      return fills.reverse().reduce((under, fill) => over(fill, under), [255, 255, 255, 1]);
++    };
++    const faint = [];
++    let words = 0;
++    const visit = (root) => {
++      for (const element of root.querySelectorAll('*')) {
++        if (element.shadowRoot) visit(element.shadowRoot);
++        const text = [...element.childNodes].filter((node) => node.nodeType === 3).map((node) => node.data.trim()).join(' ').trim();
++        const box = element.getBoundingClientRect();
++        const style = getComputedStyle(element);
++        if (!text || /^(style|script|title|desc|option)$/i.test(element.tagName) || box.width < 2 || box.height < 2 || style.visibility === 'hidden') continue;
++        if (element.closest('button:disabled, [aria-disabled="true"], input:disabled, fieldset:disabled button') || style.color === 'rgba(24, 128, 56, 0.16)') continue;
++        let seen = 1;
++        for (let node = element; node; node = node.parentElement || node.getRootNode()?.host || null) seen *= Number.parseFloat(getComputedStyle(node).opacity);
++        const under = ground(element);
++        const ink = paint(element.namespaceURI.includes('svg') ? style.fill : style.webkitTextFillColor || style.color);
++        ink[3] *= seen;
++        words += 1;
++        const at = against(over(ink, under), under);
++        if (at < 4.5) faint.push(`${text.slice(0, 24)} ${at}`);
++      }
++    };
++    const area = document.querySelector(within);
++    if (area) visit(area);
++    const rings = [];
++    if (within === '.staar-scroll') {
++      const had = document.activeElement;
++      for (const element of area.querySelectorAll('button, input')) {
++        if (element.disabled || element.getBoundingClientRect().width < 4) continue;
++        element.focus({ focusVisible: true, preventScroll: true });
++        if (document.activeElement !== element) continue; // on a closed question nothing in the work takes the focus
++        const style = getComputedStyle(element);
++        const at = against(paint(style.outlineColor), ground(element.parentElement));
++        if (style.outlineStyle === 'none' || Number.parseFloat(style.outlineWidth) < 2 || at < 3) rings.push(`${(element.getAttribute('aria-label') || element.innerText || element.tagName).trim().slice(0, 24)} ${at}`);
++      }
++      had?.focus?.({ preventScroll: true });
++    }
++    return { words, faint, rings };
++  };
++  const tokens = () => { const at = getComputedStyle(document.querySelector('.staar-scroll')); const root = getComputedStyle(document.documentElement); return ['--mm-primary-text', '--mm-error-bg', '--mm-success-text', '--mm-link', '--mm-focus', '--mm-input-text', '--mm-surface', '--mm-text'].filter((name) => at.getPropertyValue(name).trim() !== root.getPropertyValue(name).trim()); };
++  for (const colorScheme of ['light', 'dark']) {
++    const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 }, colorScheme });
++    const page = await context.newPage();
++    await page.goto(`${ORIGIN}/assignments/a-today/practice/1?as=student&studentId=910003&questions=staar&p3StartMin=40`);
++    const field = page.locator('.staar-scroll math-field').first();
++    await field.waitFor({ timeout: 60_000 });
++    await page.waitForTimeout(1000);
++    check((await page.evaluate(tokens)).length === 0, `${colorScheme}: the standard colours are the ordinary screen's own`, (await page.evaluate(tokens)).join(', '));
++    const settings = async (choice, on = page) => { await on.getByRole('button', { name: /Settings/ }).first().click(); await on.locator(`.staar-shell input[value="${choice}"]`).check(); await on.waitForTimeout(150); };
++    const read = async (state, choice, within, on = page) => {
++      const at = await on.evaluate(look, within);
++      check(at.words > 0 && !at.faint.length && !at.rings.length, `${colorScheme}, ${choice}, ${state}: every word can be read${within === '.staar-scroll' ? ', and the focus ring seen' : ''}`, JSON.stringify(at));
++    };
++    const submit = async () => { await page.locator('.staar-scroll .mathmaster-desktop-action-bar-primary button').first().click(); await page.waitForTimeout(2000); };
++    for (const [state, answer] of [['answering', '25'], ['marked wrong', ''], ['marked right', '11']]) {
++      if (answer) { await field.click(); await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.type(answer); }
++      if (state !== 'answering') await submit();
++      for (const choice of choices) {
++        await settings(choice);
++        if (state === 'answering') await read('the Settings window', choice, '.staar-modal');
++        await page.keyboard.press('Escape');
++        await page.waitForTimeout(200);
++        await read(state, choice, '.staar-scroll');
++        if (state === 'answering') {
++          // The math box takes the focus a moment later, so its ring is read by itself.
++          await field.focus();
++          await page.waitForTimeout(200);
++          const ring = await field.evaluate((box) => {
++            const pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
++            const paint = (value) => { pen.clearRect(0, 0, 1, 1); pen.fillStyle = value; pen.fillRect(0, 0, 1, 1); return [...pen.getImageData(0, 0, 1, 1).data]; };
++            const light = (parts) => parts.slice(0, 3).map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)).reduce((sum, v, at) => sum + v * [0.2126, 0.7152, 0.0722][at], 0);
++            let ground = [0, 0, 0, 0];
++            for (let node = box.parentElement; node && ground[3] < 255; node = node.parentElement) ground = paint(getComputedStyle(node).backgroundColor);
++            const style = getComputedStyle(box);
++            const against = (value) => { const [x, y] = [light(paint(value)), light(ground)].sort((m, n) => n - m); return Math.round(((x + 0.05) / (y + 0.05)) * 100) / 100; };
++            return { held: box.matches(':focus-within, :focus'), outline: style.outlineStyle === 'none' ? 0 : against(style.outlineColor), edge: against(style.borderTopColor), wide: [style.outlineWidth, style.borderTopWidth] };
++          });
++          check(ring.held && Math.max(ring.outline, ring.edge) >= 3, `${colorScheme}, ${choice}: the focused answer box shows it`, JSON.stringify(ring));
++          await page.locator('.staar-shell').getByRole('button', { name: /Notepad/ }).first().click();
++          await page.waitForTimeout(250);
++          await read('the Notepad', choice, '.staar-modal');
++          await page.keyboard.press('Escape');
++          const references = page.locator('.staar-shell').getByRole('button', { name: /References/ }).first();
++          await references.click();
++          await page.waitForTimeout(300);
++          await read('the references', choice, '.staar-floating');
++          await references.click();
++          await page.getByRole('button', { name: /Open Work View/ }).first().click();
++          await page.waitForTimeout(400);
++          await read('Work View', choice, '.mathmaster-work-view-host[data-open="true"]');
++          await page.locator('.mathmaster-work-view-header').getByRole('button', { name: /Close/ }).first().click();
++          await page.waitForTimeout(300);
++        }
++        if (process.env.SCREENSHOTS && ['whiteOnBlack', 'lightBlue'].includes(choice)) await page.screenshot({ path: `${process.env.SCREENSHOTS}/word-${colorScheme}-${choice}-${state.replace(' ', '-')}.png`, caret: 'initial' });
++      }
++      const said = await page.locator('.staar-scroll').innerText();
++      if (state === 'marked wrong') check(/Not quite/.test(said) && /[×✕✗]\s*Check this/.test(said) && !/Correct!/.test(said), `${colorScheme}: a wrong answer says so in words, with a cross`, said.replace(/\s+/g, ' ').slice(0, 200));
++      if (state === 'marked right') check(/Correct!/.test(said) && /✓\s*Correct/i.test(said) && !/Check this/.test(said), `${colorScheme}: a right answer says so in words, with a tick`, said.replace(/\s+/g, ' ').slice(0, 200));
++    }
++    // An answer picked from a list: every option can be read, and the picked one is told apart by a tick and a thick edge.
++    // A window of its own: the question above is finished.
++    const fresh = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 }, colorScheme });
++    const list = await fresh.newPage();
++    await list.goto(`${ORIGIN}/assignments/a-today/practice/1?as=student&studentId=910003&questions=staar&p3StartMin=40`);
++    await list.locator('.staar-scroll math-field').first().waitFor({ timeout: 60_000 });
++    await list.waitForTimeout(1000);
++    await list.evaluate(() => {
++      const store = window.__mmHarnessStore;
++      const responses = [{ id: 'w', label: 'Slope', type: 'choice', inputProfile: 'choice', answer: '3', options: ['3', '2', '-3'] }];
++      store.update('assignments/a-today', { sections: store.get('assignments/a-today').sections.map((section) => (section.role === 'practice' ? { ...section, questions: section.questions.map((question, at) => (at ? question : { ...question, questionId: 'staar-pick', prompt: 'Which is the slope of y = 3x + 2?', responses, answerFields: responses })) } : section)) });
++    });
++    const options = list.locator('.staar-scroll [role="radio"]');
++    await options.first().waitFor({ timeout: 30_000 });
++    await options.nth(1).click();
++    for (const choice of choices) {
++      await settings(choice, list);
++      await list.keyboard.press('Escape');
++      await list.waitForTimeout(200);
++      await read('an answer picked', choice, '.staar-scroll', list);
++      const drawn = await options.evaluateAll((all) => all.map((option) => ({ on: option.getAttribute('aria-checked'), tick: Boolean(option.querySelector('[data-choice-mark]')), edge: getComputedStyle(option).boxShadow, ink: getComputedStyle(option.closest('.staar-scroll')).color })));
++      check(drawn.length === 3 && drawn.every((option) => (option.on === 'true' ? option.tick && option.edge.startsWith(option.ink) && /3px inset/.test(option.edge) : !option.tick && option.edge === 'none')) && drawn.filter((option) => option.on === 'true').length === 1, `${colorScheme}, ${choice}: the picked answer has a tick and a thick edge, and no other has`, JSON.stringify(drawn));
++    }
++    await fresh.close();
++    await context.close();
++  }
++}
++
+ /* --------------------------------------------------------- lobbyInvite */
+ if (wanted('lobbyInvite')) {
+   // What the teacher's "Open lobby" writes for this student (as the
+diff --git a/tests/platform/staarShell.test.mjs b/tests/platform/staarShell.test.mjs
+index 393b9785e..2c4998665 100644
+--- a/tests/platform/staarShell.test.mjs
++++ b/tests/platform/staarShell.test.mjs
+@@ -252,3 +252,15 @@ test('in every colour choice an answer box takes the choice, and its words and s
+     assert.ok(against(ink.map((v, at) => v * share + ground[at] * (1 - share)), ground) >= 4.5, `${name}: its sample`);
+   }
+ });
++
++test('a colour choice reaches every colour a question can use, and what is switched on still shows', () => {
++  const sheet = readFileSync(new URL('../../src/components/staar/StaarShell.css', import.meta.url), 'utf8');
++  const tokens = readFileSync(new URL('../../src/theme/tokens.css', import.meta.url), 'utf8');
++  const block = sheet.match(/\.staar-shell:not\(\[data-staar-scheme='default'\]\) \.staar-scroll,\n\.staar-shell:not\(\[data-staar-scheme='default'\]\) \.staar-modal,\n\.staar-shell:not\(\[data-staar-scheme='default'\]\) \.staar-floating \{([\s\S]*?)\n\}/)[1];
++  const set = new Set([...block.matchAll(/(--mm-[a-z-]+):/g)].map((match) => match[1]));
++  // Not words, and not under them: shadows, the graph's own lines, and the colour of what is greyed out.
++  const apart = /^--mm-(shadow|scrim|graph-|disabled-text|px$|control-|font|radius|space|sticky-fade-clear)/;
++  const missing = [...new Set([...tokens.matchAll(/(?<![\w-])(--mm-[a-z-]+):\s*(?:#|rgb|var\(--mm-)/g)].map((match) => match[1]))].filter((name) => !set.has(name) && !apart.test(name));
++  assert.deepEqual(missing, [], 'a new colour in tokens.css needs its place here, or it stays the theme\'s on the student\'s ground');
++  assert.match(sheet, /:is\(\[aria-pressed='true'\], \[aria-checked='true'\], \[aria-selected='true'\]\) \{\s*box-shadow: inset 0 0 0 3px var\(--staar-fg\) !important;/);
++});
+-- 
+2.43.0
+
+
+From 74d90f049c04440864d10819f0e255ffff0d28ce Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 09:38:14 +0000
+Subject: [PATCH 2/2] Ledger: STAAR view: every word takes the colour choice,
+ box a
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../switch-ledger/src/components/staar/StaarShell.css.json    | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
+index 13bbd418f..ba2e2e4a2 100644
+--- a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
++++ b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
+@@ -1,4 +1,8 @@
+ [
++{"key":"1d26268d4ab52802","at":"+69","box":"a","what":"In STAAR view every word takes the student's colour choice, and right and wrong are told by words and marks (held, waits for the owner's yes) (notes/staar-every-word-in-the-choice.md)"},
+ {"key":"2a46cccf425e499a","at":"+91,7","box":"a","what":"In STAAR view an answer box takes the student's colour choice (held, waits for the owner's yes) (notes/staar-answer-box-colours.md)"},
++{"key":"3c3b8e1c6e4b2767","at":"+90,62","box":"a","what":"In STAAR view every word takes the student's colour choice, and right and wrong are told by words and marks (held, waits for the owner's yes) (notes/staar-every-word-in-the-choice.md)"},
++{"key":"6bb4daa2cd2f5527","at":"+161,9","box":"a","what":"In STAAR view every word takes the student's colour choice, and right and wrong are told by words and marks (held, waits for the owner's yes) (notes/staar-every-word-in-the-choice.md)"},
++{"key":"88ad3fe95f58ece1","at":"+176,3","box":"a","what":"In STAAR view every word takes the student's colour choice, and right and wrong are told by words and marks (held, waits for the owner's yes) (notes/staar-every-word-in-the-choice.md)"},
+ {"key":"ab3dda2d6ed68e5b","at":"+85,4","box":"a","what":"In STAAR view an answer box takes the student's colour choice (held, waits for the owner's yes) (notes/staar-answer-box-colours.md)"}
+ ]
+-- 
+2.43.0
+

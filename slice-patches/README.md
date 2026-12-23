@@ -178,6 +178,42 @@ Each ran with its patch and on main, at 1366 by 768 and, where height matters, 6
 
 ![In dark mode the sample in an empty math box is paler than an answer.](pictures/math-sample-pale-in-dark.jpg)
 
+## Two held patches: STAAR view's colour choices
+
+**Held, each for the owner's own yes. Not for audit yet:** the full suite and the first-load count are still to run. Base: main `2e9ff54b9927`. The second goes on top of the first; the first can land by itself.
+
+| Patch | What a student sees | sha256 | Tree |
+| --- | --- | --- | --- |
+| `STAAR-ANSWER-BOX-COLOURS` | What they type in an answer box takes their colour choice. On main it is 1.01 to 1.61 to 1 in the three dark choices, where words need 4.5 | `36798527307846ffb1cd18ccc1e6a8093a0a7fec22effc328bf34a3e50bbd825` | `0b63f5a468fd53cf66df92957cb7a7ee4add7ac0` |
+| `STAAR-EVERY-WORD-COLOURS` | Every other word on the screen does too, and the Settings, Notepad, references and Work View windows | `7ee80d81d93c70735f6d08bc171a2402ae9decbf3b80562b66ceb5e01c30948e` | `2806bc2919b68b551bd9ff2a2b63c42469fe450f` |
+
+**For the owner: in a colour choice, right and wrong are no longer green and red.** They are told by words and marks. Wrong on the left, right on the right:
+
+![Check this with a cross; Correct with a tick](pictures/staar-colours-wrong-and-right.jpg)
+
+| Check, at 1366 by 768, in a light and a dark browser | With the patch | On main |
+| --- | --- | --- |
+| `staarBoxColours`: the typed answer, its sample and the cursor, while answering, marked wrong and marked right | 62 pass | 6 fail |
+| `staarEveryWord`: every word in all nine choices, in those three states, in four windows and with an answer picked; the focus ring; right and wrong in words | 186 pass | 100 of an earlier 150 fail |
+| The standard colours, before and after, ten pictures compared | Not one pixel differs | |
+| Each unit test, with its rule taken out | A test fails each time | |
+
+**What is switched on** (a picked answer, a pressed button) has a thick edge inside its own, because its pale fill is now the ground's colour.
+
+**Not looked at:** the two calculators once opened, the scratchpad, and questions that draw a graph.
+
+The first patch, before and after, with 25 typed, then marked wrong:
+
+![The typed answer can be read](pictures/staar-answer-box-colours.jpg)
+
+The second, before and after a wrong answer:
+
+![Every word can be read](pictures/staar-every-word-colours.jpg)
+
+The standard colours, before and after:
+
+![No difference](pictures/staar-standard-colours-unchanged.jpg)
+
 ## Earlier deliveries on main `870b3d781`
 
 | Patch | Base | sha256 | Tree it gives |
