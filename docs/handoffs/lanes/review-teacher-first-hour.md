@@ -258,6 +258,12 @@ Added 2026-12-22 20:06 UTC, asked for by the lead. The repository's teacher harn
 | Student Access | "0 students on the roster · 0 still to set a PIN" and "No students match that search.", though nothing was searched. Under "Class join codes" there is nothing, and no reason given. |
 | Demo Experience | Works in full, with its own invented classes. |
 
+## Ninth pass: the sign-in screen and its errors
+
+Added 2026-12-23 00:08 UTC. Main `870b3d78159b`, emulators, a fresh browser each time, 1440 wide, and the first look at 390. Tried: every empty box, a wrong and an unknown account, a disabled one, no connection, a server that does not answer, a visitor whose email was never added, a student's first sign-in, and closing the Google window. The rows are P36 to P42 in "Polish notes"; none is cut. **P36 is the one to fix before a visit.** Any new words on this screen add bytes to sign-in, so they need the owner's yes.
+
+**What works.** A wrong password and an unknown account get the same plain sentence. No connection: "No connection. Check the network and try again." Closing the Google window: "The Google sign-in window closed before finishing." A student without a PIN is moved to setup by themselves, and a wrong code, two different PINs, an easy PIN and a short PIN each say what to do. No sideways scrolling at 390.
+
 ## For the Recovery build lane
 
 Added 2026-12-22 18:10 UTC, at the lead's request: findings 27, 28, 29 and 30. Seen on main `d542afea7`; every line below was checked again on `origin/main` on 22 December. The owner's yes to turning in saved Recovery answers is Q196, as told by the lead. I have not seen its exact words, so take the rule from the lead and not from here.
@@ -329,6 +335,13 @@ Newest first. Raised only: nothing here is being fixed by this lane. "Finding" m
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 |---|---|---|---|---|---|
+| P42. Sign-in, server answers nothing after a right password | "Finishing sign in…" alone on the page for 70 seconds, then "MathMaster took too long to answer. Check the Wi-Fi and try again." Nothing to press meanwhile | yes | teacher, visitor | `src/app/shell/SessionGate.jsx:33` | emulator, server call held back |
+| P41. Sign-in, "I'm a teacher", right password, then the server cannot be reached | The message is good, but the screen has gone back to "I'm a student" with Student ID and PIN boxes; the email is gone too. The choice is remembered only after a success. Smallest fix: remember it when it is pressed | yes | teacher, visitor | `src/LoginScreen.jsx`, `useState(hints.role…)`; `src/auth/AuthProvider.jsx`, `writeLoginHints` | emulator, server call stopped |
+| P40. Sign-in, a visitor whose email was never added (S42) | "that account is not connected to a MathMaster student yet", boxes for Student ID and Class code, and "Teachers: ask an existing teacher to add your email in Access." Only the administrator can add one, and no screen is called Access (finding 9) | yes | visitor, teacher | `src/LoginScreen.jsx:408` | emulator, invented visitor |
+| P39. Sign-in, "Reset password" with no connection, or with "pat.newton" as the email | "If pat.newton has an account, a password reset email is on its way." With no connection no email can be on its way, yet the promise is made. Smallest fix: keep the one sentence for every answer from the server, and say "No connection. Check the network and try again." when there was none | yes | teacher, visitor | `src/LoginScreen.jsx`, `handleResetPassword` | emulator, connection cut |
+| P38. Sign-in, student, "Sign in" with the boxes empty; also "Connect my account" | "Student ID must be 2-64 letters, numbers, dots, dashes or underscores." Setting up with the class code left empty only repeats "First time here? Enter your class code and choose a PIN." | no | student, visitor | the server's text, `functions/accountsFunctions.js` (`normalizeStudentId`) | emulator class of two |
+| P37. The sign-in page at 1440 (S41) | "Welcome back" to someone who has never been here, beside "pick up exactly where you left off". The page stops short of the window: white strips left and right of the blue panel | no | everyone | `src/LoginScreen.jsx:449` | none needed |
+| **P36. Sign-in, "I'm a teacher", "Use email and password instead", email typed, password empty, "Sign in" (S40)** | **"Firebase: Error (auth/missing-password)."** Any code missing from the list of sentences shows the supplier's own text the same way (by reading). Smallest fix: one line, `'auth/missing-password': 'Enter your password.'`, and no text that starts with "Firebase:" | yes | teacher, visitor | `src/auth/authErrorText.js`, `FRIENDLY_ERRORS` and the last line of `describeAuthError` | emulator, invented teacher |
 | P35. New view, Demo, "Start Guided Presentation" | "Start with a real synthetic teacher identity…", "The entire session stays client-only and never touches production path services." Notes for engineers on the page made for visitors (finding 50) | yes | visitor, teacher | `src/components/demo/DemoExperience.jsx:231`, `:233` | the Demo's own |
 | P34. New view, Setup, Accounts, teacher with no class | "No students match that search." though nothing was searched, and an empty list under "Class join codes" with no reason | yes | teacher | `src/SignInAccess.jsx:420` | harness school |
 | P33. New view, Setup, Google Classroom, teacher with no class | "Connect Google Classroom" with nothing to say there is no class to connect | no | teacher | `src/ClassroomManagerV2.jsx:640` | harness school |
@@ -505,7 +518,7 @@ The plain form, set aside, had passed everything on the older main: journeys, li
 
 ## Not covered
 
-- **Sign in with Google.** Email and password was used, so the Google button and its errors were not seen.
+- **Sign in with Google.** Opening its window and closing it were seen on the emulators (ninth pass). Choosing an account, a blocked window and a school that forbids the app were not.
 - **Google Classroom and TEAMS.** Not connected; only the unconnected screens were seen.
 - **"Build Assignment in MathMaster".** It calls an outside AI service, so it was not pressed. Making a lesson from nothing is therefore untested.
 - **Warm-Up Recovery, an excused absence, "+1 attempt" and a held Recovery** (fourth pass, limits).
