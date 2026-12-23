@@ -1,6 +1,6 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-23 00:21 UTC. Findings: `../review-student-chromebook-day.md` (24). Patches are files under `slice-patches/`,
+As of 2026-12-23 00:24 UTC. Findings: `../review-student-chromebook-day.md` (24). Patches are files under `slice-patches/`,
 applied nowhere.
 
 | Patch | Finding | State | sha256 | Cut on, tree |
@@ -79,6 +79,13 @@ and re-cut: two checks in the same function that both return nothing, joined; no
 than on `main`: 1,303 to 1,274 bytes, 723 to 722 gzip, 645 to 644 brotli, hashes in names blanked. (The sentence alone added 2 by that
 measure; the "767 to 768" below was taken with the hashes in.) Tree `cd0cf7668f4b` on `32a5b9bb`. Its browser check and full suite
 run again after the late-answer suites. The four slices are not offered yet.
+
+**Q215, audit three on the FIRST cut** (sent on by the lead, 00:23 UTC): the sentence is true in every case; the pinned test is stricter; the
+browser check fails on `main` (2 of 3) and passes with the patch. It is now reading only the difference in the re-cut. The workflow lines
+for the integrator are in `README.md`.
+**Next, after the late-answer suites (not a finding yet: read by the audit, not driven):** on `main`, nothing seems to clear the time warning
+when a teacher adds time, so "30 seconds left on this test" may stay beside a clock that says more (`ExamPrepHeader.jsx`). To be driven on
+the emulators, then a polish row with a picture and the smallest fix. Nothing cut until the lead says.
 
 **Audit verdict on the late-answer slices as first sent** (sent on by the lead, 19:53 UTC; every change below ruled to be made).
 
