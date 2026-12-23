@@ -4,7 +4,33 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 ## Verdicts
 
-### 23 December 2026, 07:20 UTC: THE FINAL EIGHT. Read this one
+### 23 December 2026, 08:50 UTC: THE FINAL TEN. Read this one
+
+Branch `claude/lane-demo-sample-work` at `5ac5f6ef7`. The eight below keep the hashes I read; two follow them. All ten were rebuilt here on both previews, and every tree is as the lane stated.
+
+| Patch | sha256 read | Tree on `e8dc866bb` | Verdict |
+| --- | --- | --- | --- |
+| The eight in the next section | as listed there | `d749cf4fd17546ac3d0b02a231598797c7693ad6` | **TAKE**, all eight, with the ninth on |
+| `HELD-DEMO-LAST-TWO` | `b1c80469451d13c7cf997277d2fb7603de09f94181da950fecd8b8a9b51699c2` | `fe5bad927363f784bc448e7adbc8a6cefe3c8a35` | **TAKE**. It is my `CHANGE-3-LAST-TWO.patch`, line for line, so `HELD-DEMO-WORDS` has the change it needed |
+| `DEMO-KEEP-ON-RELOAD` | `3d585217b815671e3770ea3ef0477f2855303b5f71b2db8a2711ab59c3110813` | `d69e00384b0c3342a598742b9bc9b81ea01855ab` | **TAKE** |
+
+**Take all ten together, in the lane's order. Nothing I asked for is left.**
+
+**`DEMO-KEEP-ON-RELOAD`, on screen.** Started from the start page's own button, a goal set as Devon, then the teacher's tab:
+
+| Step | Without it | With it |
+| --- | --- | --- |
+| Goal set as Devon | 6 goals | 6 goals |
+| Teacher's tab reloaded, twice | **5: the goal is gone**, and the clock is back at 11:00 | 6, and the day goes on |
+| Left the page and pressed Back | 5 | 6 |
+| Start fresh pressed again | 5, a new day | 5, a new day, in the older tab too |
+| The video school's address | keeps `reset=1` | keeps `reset=1` |
+
+**Also checked on the ten.** Every line of the tenth was read: four files, all under `tests/`. The made-up school is byte for byte the one already walked. 67 teacher screens read the same as on the walk of the first cut, but for the Honors line on Setup → Schedule, in each view. The video school's 702 records and the ordinary test school's nine forms are unchanged. The nine demo test files: 62 of 62. Three faults of mine in the tenth, all red. Nothing under `src/`, `functions/`, the rules or the workflows changes.
+
+**Not run by me on the ten:** the full suite. The lane's run had 22,503 tests and 0 failed; mine was on the first nine's code. Firefox, Safari, phone sizes, the emulator suites and the video-school journeys were not run at all.
+
+### 23 December 2026, 07:20 UTC: the final eight (two more follow, above)
 
 Branch `claude/lane-demo-sample-work` at `415b31c50`. The lane has put in most of what I asked. Every hash and tree was rebuilt here, on `19a69d6ac` and on the newer preview `e8dc866bb`, and is as the lane stated.
 
@@ -231,7 +257,7 @@ Rows marked "after slice 4" are newest. The others were seen on `19a69d6ac`, bef
 
 | Where (screen and how to reach it) | What a visitor sees | Embarrassing in a demo | Who sees it | File and line if known | Made-up data used |
 | --- | --- | --- | --- | --- | --- |
-| **All eight patches.** The tab opened by Start fresh, reloaded | The whole day begins again, and everything done so far is gone, because its address keeps `reset=1` | yes | visitor | `teacherQuery({ fresh: true })`, `scripts/lib/demoSchoolPreviewPage.mjs` | whole school |
+| **Fixed by `DEMO-KEEP-ON-RELOAD`.** The tab opened by Start fresh, reloaded | The whole day begins again, and everything done so far is gone, because its address keeps `reset=1` | yes | visitor | `teacherQuery({ fresh: true })`, `scripts/lib/demoSchoolPreviewPage.mjs` | whole school |
 | **All eight patches.** Today's view, Home → Live Class | "class average 100%", while Class grid shows 15 to 29 for the same lesson, which nobody has finished | yes | teacher, visitor | not found | Algebra II, Period 3 |
 | **All eight patches.** Class → Attendance, Period 3 | "0 late, 30 not marked", while Conduct has two tardies and Home says "30 all here" | yes | teacher, visitor | no attendance records in the school | Yael Tran, Wren Quade |
 | **After slice 4.** Families → Failure notices, a class linked but not read | "TEAMS has not been read for this class", then "No student is below 70 in TEAMS". It cannot know. **The real product's words** | yes | teacher, visitor | Failure notices screen | Algebra II, Period 3 |
