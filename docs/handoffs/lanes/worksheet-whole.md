@@ -2,6 +2,11 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-23 (UTC): 9 is cut again: a root no longer touches the line above it
+
+- Found by the audit on the key of 3 Radical Expressions: √y above √(15a) read as y over 15a. `main` types its roots as text, so this was ours. 9.R10 gives 2 px of air to any answer line drawn taller than its type, whatever makes it tall. No two neighbouring answer lines on any of the 171 sheets are now closer than 2.7 px; 6 pairs were under 2. It costs 1 key page. Picture: `worksheet-whole/roots-apart.png`.
+- 10 to 16, 13, 4D, 17, 18 and the joins are laid again on it. 4B and 4C apply as they are and wait for the shuffle lane.
+
 ## 2026-12-23 (UTC): 18, the key says the graph a question asks for
 
 - From the paper walk: "Solve … Then graph its solution." gives the student a number line, and the key gave the inequality alone, on 42 questions. 18, held, on 16, adds the graph in the words the key already has for a number-line question. No student sheet changes.
