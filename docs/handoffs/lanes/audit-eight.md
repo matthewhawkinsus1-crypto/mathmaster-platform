@@ -154,6 +154,38 @@ What I ran:
 
 Raised, not owed: once a point is placed, the instruction in the enlarged view no longer says it must be a solution. `sat:A.3B:psda-greatest-interval-rate` says "how much y rises" where y can fall. One TSIA2 hint says "car" for the question's "vehicle". The ASVAB option "added, not multiplied" still has the error tag for a ratio turned over.
 
+### Batch nine of polish fixes, six patches (no switch)
+
+From `claude/lane-polish-fixes` (`fcf79b5ce`), each alone on main `2e9ff54b9`. **TAKE for all six, once the lane's full suite is clean, with the owner's yes.** Nothing is owed.
+
+| Patch | Built file that differs, besides the list of files |
+| --- | --- |
+| `LABEL-BESIDE-ITS-BOX` `7cef6ad5f5bb` | the question screen |
+| `NEEDS-REVIEW-AGREES` `bea0ca7c4cf4` | grade transfer history |
+| `PATH-GREETS-BY-NAME` `747a3a769da1` | the students list |
+| `CLASS-PAGE-FOLLOWS-THE-BAR` `0ba8571d9c2e` | the Classes page |
+| `NO-SEARCH-NO-MATCH` `98bc248c2ffa` | sign-in access |
+| `FIND-WITH-AND` `f5154e7e89d1` | the new view's list of places |
+
+- sha256 and trees match; ledger 0 and lint 0 for each. Read in full: no score, rule, export or stored value changes.
+- All six joined by hand: ledger 0, and all six browser checks pass. **They do not go on top of each other as they are:** each adds a line at the same place in the CI workflow and in its test. Keep every line.
+- "y =" beside its box: at 1366, 820, 390 and 320 wide, and at 1366 with text twice as large, the answer box has the same place and size as before. Only the label moves. Dark. The question I opened was already answered, so I did not see a long answer in the box.
+- The Classes page: a teacher whose classes have no records of their own keeps today's behavior, by reading.
+- Six faults of mine, five red. **Asked, not owed:** a test that Find still looks for a word with a mark inside it, such as "warm-up". With such words dropped, every test stays green. The code is right.
+- Not run by me: a full suite; Administration's Accounts & sign-in, which shares the code of `NO-SEARCH-NO-MATCH`. The lane did not open it either.
+
+### New courses: a blank Submit (`NEW_COURSES`, `SHAPES_TOOL`, off)
+
+`BLANK-SUBMIT-NEW-COURSES` (`adaa36ace8ab`): **TAKE,** after `BLANK-SUBMIT-SPENDS-NO-TRY`. The one line it takes out under `functions/` is a comment.
+
+- I built its base myself from PRECALCULUS-E2 and the two blank-submit patches. Four ledger files need joining, as the note says. Both trees match: `be5b235f05fe`, then `a6afba7cd9ef`.
+- Off build: 784 of 784 files the same as its base. Ledger 0 against main, lint 0, 88 of 88 of the tools' tests.
+- **My finding is fixed.** An unfinished rule pasted into the empty box leaves Submit closed, and it now says so.
+- **The Proof Builder's lost keyboard was partly a real fault,** not only a busy machine as I had put it: "Add a line" could leave the keyboard on nothing. It is fixed, with a test that is red on the old timing.
+- Browser checks for shapes, proofs (twice) and exact answers pass, by keyboard, at 1366 and 390.
+- Six faults of mine, five red. The green one is the line moved up in "put in order"; the lane says itself that this half has no test.
+- The lane's full suite: 22,280 tests, 22,278 pass, 0 fail, 2 skipped. Not run by me: a full suite, the emulator, a screen reader.
+
 ### Batch seven of polish fixes, three patches (no switch)
 
 From `claude/lane-polish-fixes` (`ae46d04b6`), each alone on main `e9327740c`. All need the owner's yes. The lane's full run is still to come.
