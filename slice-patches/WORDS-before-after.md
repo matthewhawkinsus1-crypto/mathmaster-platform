@@ -1,6 +1,6 @@
 # Wording changes for the owner: today's words and the proposed ones
 
-> **Drawn in the wrong font (23 December, 14:12 UTC).** Every picture on this page, and every measurement made by hand (what fits on a line, what does not scroll sideways), was made in Inter. CI, and a computer without Inter, may draw in DejaVu Sans, which is wider. **The measurements are not counted until they are made again in CI's fonts, and the pictures for the owner are to be taken again.** The words and what each patch does are not affected.
+> **Drawn in the wrong font (23 December, 14:12 UTC).** Every picture on this page, and every measurement made by hand (what fits on a line, what does not scroll sideways), was made in Inter. CI, and a computer without Inter, may draw in DejaVu Sans, which is wider. **The measurements are not counted until they are made again in CI's fonts, and the pictures for the owner are to be taken again.** Formulas in them were also drawn without the math fonts. The words and what each patch does are not affected.
 
 **Each one waits for the owner's yes.** Thirteen patches, B to N, one per screen or part of one. They were cut on main `870b3d781` and apply unchanged on main now, `5f52032a5`. They change words only. Yes or no can be given to each by its letter.
 
