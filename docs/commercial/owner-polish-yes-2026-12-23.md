@@ -1,6 +1,6 @@
 # Small polish fixes waiting for your yes
 
-23 December 2026, 22:54 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 43, 184 rows.** Groups 17 to 43 are new; 43 was added at 22:54, 42 at 21:53, 40 and 41 were added at 20:53, 39 at 19:52, 38 at 18:51, and 34 to 37 at 17:47. **Eleven rows were answered since by your numbered questions:** row 405, all of group 38 (Q327), the eight wording rows in group 20 (Q291) and rows 493 and 507 in group 28 (Q302). They are not counted here. **One row is on hold, 346: a yes to its group does not cover it yet.** Rows 159, 411, 495 and 496 are off hold. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
+23 December 2026, 23:54 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 43, 184 rows.** Groups 17 to 43 are new; 43 was added at 22:54, 42 at 21:53, 40 and 41 were added at 20:53, 39 at 19:52, 38 at 18:51, and 34 to 37 at 17:47. **Eleven rows were answered since by your numbered questions:** row 405, all of group 38 (Q327), the eight wording rows in group 20 (Q291) and rows 493 and 507 in group 28 (Q302). They are not counted here. **One row is on hold, 346: a yes to its group does not cover it yet.** Rows 159, 411, 495 and 496 are off hold. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
 
 **To answer:** "Yes to polish group 1", or "Yes to polish group 1, but not row 38". Words in quotes are new words on the screen. Where no words are quoted, only the look changes. **Please say "polish group" or "row" with the number.** The polish fixes lane has made a list of its own patches numbered 1 to 73, and those are not the same numbers.
 
@@ -552,12 +552,20 @@ The audits wrote "take" for all five, and the full test runs are clean. Rows 533
 | 550 | Home tells a teacher with no classes to "Choose a class above". | The sentence is left out for that teacher. | `42db73ba0675`, audit eight |
 | 553 | "...which one they belong to.Ask your administrator" has no space between its sentences. | A space. | `2bbef1563b2c`, audit eight |
 
+## Three questions about row 425: a page for the school
+
+These are questions, not fixes, and are not in the count above. Nothing is built. The design is one read-only page at the front of Administration, "Your school": its name, today's bell schedule, the marking period, and counts of classes, teachers and students. The whole design is in `docs/plans/2026-12-23-school-page-design.md` on the branch `claude/lane-student-view-screens`.
+
+- **425 A.** May a school administrator open it for their own school? The lane advises yes, facts and counts only.
+- **425 B.** Should it show counts only, even to a district administrator? The lane advises yes.
+- **425 C.** Should a visiting coordinator only ever see the demo school? The lane advises yes.
+
 ## Left out
 
 - **Row 341** (Submit ends a student's test without asking): you said yes with Q280. It is in pull request #944.
 - **You have said yes already, by number:** rows 494 (Q319), 516 (Q315), 522 (Q313), 232 (Q306), 194, 517, 518, 519 and 520 (Q322), 405 (Q327), and twenty rows from the tool-sample lane (Q316). They are not on this page.
 - **Two fixes for one fault:** settled. For row 83 (the 3-2-1 box in Live Challenge) and row 3 (no equation on the projector) the integrator chose the Live Challenge lane's fix. Both passed the audit and wait for a full test run. Rows 34, 35 and 36: the fixes you said yes to stand.
-- **Next, when their checks are clean:** rows 3, 83, 233 with 236, 254, 537, 549, 554, 555 and 561, and 499 with 526.
+- **Next, when their checks are clean:** rows 3, 83, 233 with 236, 254, 537, 549, 554, 555, 556, 561 and 562, and 499 with 526.
 
 ## Notes
 
