@@ -41,6 +41,13 @@ export const TURN_LIMITS = /* @__PURE__ */ Object.freeze({ moves: 40, multiplier
 /** A question's own planes may be a little larger than what the build controls reach. */
 const QUESTION_ENTRY_LIMIT = 99;
 
+/**
+ * Is the tool fit for a graded check with one try (an Exit Ticket, a Quiz, a Test, a Section Recovery)?
+ * Not yet: as the student works it says how the planes meet (the owner, Q226). Pre-Flight reads this, and a
+ * test holds the tool's declared capability (toolCapabilities.js, supportsAssessmentMode) equal to it.
+ */
+export const PLANE_SPACE_FIT_FOR_GRADED_CHECKS = false;
+
 export const BUILD_GOALS = /* @__PURE__ */ Object.freeze(['onePoint', 'throughPoint', 'noSolutionNoParallel', 'sharedLine']);
 export const PLANE_SPACE_MODES = /* @__PURE__ */ Object.freeze(['build', 'turn']);
 
@@ -548,6 +555,8 @@ export const planeSpaceQuestionProblems = (question = {}) => {
   if (point.some((coordinate) => coordinate.denominator !== 1)) problems.push('planeSpace system must have a whole-number solution, so the last form can be written with whole numbers.');
   else if (point.some((coordinate) => Math.abs(coordinate.numerator) > PLANE_SPACE_BOX)) problems.push(`planeSpace system's solution must be inside the picture (each of x, y, z from ${-PLANE_SPACE_BOX} to ${PLANE_SPACE_BOX}).`);
   if (isSolvedForm(system)) problems.push('planeSpace system is already solved: the student would have nothing to turn.');
+  // Each equation that names one letter alone is a part of the answer, so one given at the start would be marked right for nothing.
+  else if (soloCount(system) > 0) problems.push('planeSpace system must not start with a letter already alone in an equation (such as x = 4): that part of the answer would be given away. Use a system where every equation has at least two letters.');
   if (!problems.length && !findTurnRoute(system)) problems.push(`planeSpace system could not be finished in ${TURN_LIMITS.moves} moves by any route the tool knows. Use a system with smaller numbers.`);
   return problems;
 };
