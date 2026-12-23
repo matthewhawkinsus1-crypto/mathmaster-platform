@@ -8,8 +8,8 @@ Polish walk row 405. The owner said yes (Q327, 23 December). It needs a function
 | --- | --- |
 | Patch | `ROW-405-timing-off-stays-open.patch` |
 | sha256 | `927103a743360516b0967160e371cd441d9db4abc7035279aad45322112d6b67` |
-| Base | The main that #934, #960 and #962 leave, joined as in `joins-29a1c4f6/`: tree `6ef1fced69ab`. It lands after #962 |
-| Resulting tree | `f787b9ade55bd7e669ef2e174e36a5fe8863d6bb` |
+| Base | The main that #934, #960 and #962 leave, joined as in `joins-29a1c4f6/`: tree `43c7d5b23dbb`. It lands after #962 |
+| Resulting tree | `94cf1346fc16cdce7663e536270702886ba71bd1` |
 | Change | One condition in `resolveAuthoritativeClose`, `functions/shared/sectionDeadline.mjs` |
 
 ## Reproduced on main
@@ -28,7 +28,8 @@ The real scheduled job (`finalizeStudentResponseCheckpoints`) on the Firestore e
 - First load, compressed / written: student Home +7 / +22 bytes (2,085 left), teacher Home +8 / +22, sign-in +7 / 0.
 - 684 related tests pass on this cut.
 - Against the cut before (`aeb621c6`) only the ledger record and its note differ, to say the owner's yes. No code or test line changed.
-- Full platform suite on this cut: queued.
+- The patch file is unchanged since it was cut on tree `6ef1fced69ab` (result `f787b9ade55b`), where the checks above were made. #954's join has since repaired one test file, which gives the trees in the table.
+- Full platform suite on this cut, on the new tree: queued.
 - Audit eleven: take on this cut, once the full suite is clean.
 - Full platform suite, the cut before with row 494, the CI check and the timing patch, tree `0aa998792886`: 22,459 tests, 22,457 pass, 0 fail, 2 skipped. Audit four ran the emulator files: 159 of 159.
 - Full platform suite, on the earlier cut: 22,221 tests, 22,219 pass, 0 fail, 2 skipped (the two always skipped).
