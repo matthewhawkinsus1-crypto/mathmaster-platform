@@ -32,6 +32,32 @@ Raised only; none of these holds a patch unless its row says so.
 
 - **The six polish patches:** waiting for my full platform suite. Their browser journeys passed, on main and on top of the join.
 
+## Commercial guides (COMMERCIAL-GUIDES): TAKE WITH CHANGES
+
+| Patch | sha256 | On main | Tree | Verdict |
+| --- | --- | --- | --- | --- |
+| COMMERCIAL-GUIDES (rubric map, leader guide, family page in English and Spanish, five pictures, one test) | `41e15537b87a` | `e9327740c` | `c6065c28adcc` | **TAKE WITH CHANGES** |
+
+Documents and one test; no product code. All four pages are marked as drafts, not published. I read every sentence against the code.
+
+**Owed before it is taken:**
+
+1. **Leader guide, day 4: a sentence its own picture contradicts.** It says unanswered questions "are not counted as wrong". The picture beside it shows a student with 1 of 6 answered, 100% right on that one, and an Overall of 17%. The Overall does count the unanswered ones, as zero so far. A principal would misread a class. Say both: Overall counts them, and the smaller line shows how the student did on what they answered.
+2. **Family page, "What is kept about my child?": the list leaves things out and does not say so.** The product can also keep classroom conduct notes, absence dates behind an extended deadline, contacts with the family, scratch work and time spent (`docs/commercial/data-map.md`; our own privacy draft lists them too). A district would find the two pages disagree. Name them, in English and Spanish, and put the choice on the owner's page.
+3. **The pages disagree about who runs it.** The leader guide says the administrator account "is not a district's account", then ends "ask … your district's MathMaster administrator". The family page says "the person who runs MathMaster for the school district". The code has one account for the whole platform, so another district has no such person. Use one true wording everywhere; it is the owner's to choose.
+4. **"Changes it makes are logged" is too wide.** Two of its switches, for family messages and for gradebook notices, write no line in the administrator log (only the server's own running log). `firestore.rules` also lets it change a student's record straight from the browser, and I found no administrator log line for that. Say "Most changes" or name which.
+5. **Leader guide, day 5: "Ask the teacher to show a student's Grades page".** I found no way for a teacher to open that page; it is drawn only for a signed-in student. Keep only "ask a student to show you their own", or say what the teacher can open instead.
+6. **The new test fails as soon as polish patch 20 is in.** That patch moves the menu's names to `src/platform/teacher/teacherTabLabels.js`, and the test looks for them in `src/TeacherSidebar.jsx`. I ran it on the six polish patches together: 13 pass, 1 fails (L2). It must read the names wherever they are, or be recut with patch 20.
+
+**Smaller, not holding it:** day 3 explains the "Eventual" column, and picture 3 is cut off before it. The test for "no page that compares teachers" only looks for a few words: a menu item called "All Teachers" passes.
+
+- **Ran:** sha256 and tree; ledger exit 0; `npm run lint` exit 0; the new test 14 of 14; five related test files, 65 of 65. The new test also passes on #926 with #925, on #901 with #923, on the #926 with #928 join, and on #926 with the teacher guides.
+- **Faults of mine:** seven. The new test caught the menu list renamed, the confidence rule changed and the grades rule opened to every teacher. It missed a teacher allowed to create accounts (the existing role test catches that), Practice cut to one try, "Nothing else is kept" added to the family page, and the "All Teachers" item.
+- **Privacy:** no real person, school, district, email or phone number in the new files. The pictures show only the demo school's invented people.
+- **The administrator section** matches `firestore.rules` and `rolePolicy.mjs` on what the account can open, and on creating, moving and deleting students.
+- **Order:** when the STAAR wording patch lands, this test fails on M17 and L9 by design. Whoever merges second must change the two sentences in the same merge.
+- **Not checked:** state documents, whether the Spanish reads well, the standards counts of 10 December, and an administrator sign-in. Build not run: nothing it reads changes. The full suite waits for the next cut; the lane reports 22,171 pass, 0 fail, 2 skipped on this one.
+
 ## Teacher guides (TG-B2: help button, panel, search), cut again two ways: TAKE one of them
 
 | Cut | sha256 | Before | After | Verdict |
