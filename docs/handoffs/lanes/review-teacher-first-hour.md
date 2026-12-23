@@ -698,7 +698,18 @@ No file the nine change was touched by any merge since `c9734b4b6bbe`, and none 
 
 ### `step-keeps-the-cursor` (`f049628af943`), the cure of finding 77, in pull request #961
 
-**Read at 21:49 UTC 23 December.** The integrator's page records the owner's yes (Q313, polish row 522). Pull request #961 carries this patch, the same in every file, plus one new unit test; it is open, not merged. The question screen lane's `STEP-SOLVER-KEEPS-THE-KEYBOARD` (`eb84fdc7f1a2`) cures another fault: no file in common, and both apply on `5083a3cd6aac` in either order. The two have not been driven together.
+**Read at 21:49 UTC 23 December.** The integrator's page records the owner's yes (Q313, polish row 522). Pull request #961 carries this patch, the same in every file, plus one new unit test; it is open, not merged. The question screen lane's `STEP-SOLVER-KEEPS-THE-KEYBOARD` (`eb84fdc7f1a2`) cures another fault: no file in common, and both apply on `5083a3cd6aac` in either order. 
+
+**SCRATCH EVIDENCE: the two driven together, 21:51 to 21:56 UTC 23 December, on `5083a3cd6aac`.** Asked for by the lead; it adds nothing to the ten patches or their lists. A secure Test in the sandbox, its step in Step Algebra, 4x + 7 = x - 8. Chromebook by keyboard, Chromebook by mouse, phone by touch, two rounds each: the same every time, no page error, no request left the machine.
+
+| Where the cursor is after | Main (`ce4a24d0e017`) | Cursor fix alone (`82d9d9efb7f0`) | Keyboard fix alone (`aeb10d93650a`) | Both (`947a743efd12`) |
+|---|---|---|---|---|
+| Subtract x on both sides (terms to cancel; answer box shut) | the page | the page | the equation | the equation |
+| Crossing out the pair (the answer box opens here) | **the answer box** | the Subtract tile | **the answer box** | the Subtract tile |
+| Subtract 7 on both sides (terms to cancel; answer box open) | the page | the page | the equation | the equation |
+| The next Tab after that | **the answer box** | **the answer box** | a term, "4 x, select to cancel" | the same term |
+
+Each cures its own moment, neither disturbs the other, and only with both does the cursor stay in the step throughout. In the keyboard runs the driver put the cursor on a button of the step at the start and wherever it had fallen to the page or the answer box; from there it was Tab and Enter only.
 
 The answer box asks the step whether it may take the cursor. Yes as a part opens and after "Check my step"; no while the student is still in the step. **My Math Path, driven on main and patched:** a run of 125 typed key by key stays whole on both, since its box waits for "Check my step"; but a digit typed and taken back after a right step opened the box and took the cursor on main. Cured too. Exit codes and planted faults are in the patch's note.
 
