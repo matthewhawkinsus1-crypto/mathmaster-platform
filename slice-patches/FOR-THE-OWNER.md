@@ -6,7 +6,7 @@
 
 **First load:** bytes as written, on the pages named. 0 means none on any page. Each is measured alone, on the main it was cut on; for fixes 63 to 73 only the sign-in page and the student's Home were looked at. Fixes 1 to 41 together: student −321, teacher +594, sign-in 0, on main `0d0883f236ff`.
 
-**Checked:** every browser check and shared walk passes in the fonts GitHub's checks use, on main `6cfea1a5890e`. The landing files were then cut again for #901. There, the platform tests and every browser check pass; three of the five walks are still running.
+**Checked:** every browser check and shared walk passes in the fonts GitHub's checks use, on main `6cfea1a5890e`. The landing files were then cut again for #901. There too, the platform tests, every browser check and all five walks pass.
 
 **Withdrawn:** fix 61, `COUNTDOWN-IN-ITS-BOX` (row 83); its number is not used again. **Not in this set:** `PROJECTOR-EQUATION` (row 3). The Live Challenge lane's LC-DEMO-02 stands, by the integrator's ruling. It was never in a landing file.
 

@@ -7,7 +7,7 @@ One file for each batch, cut on main `5083a3cd6aac` (after #901). **The owner ha
 1. **#901.** File 1 met it in `src/TeacherHome.jsx` and `src/app/teacher/TeacherWorkspace.jsx`. On Home, a teacher who teaches none of the school's classes keeps #901's sentence saying who to ask, and no longer has an empty live room under it. Its browser check now tries that teacher too. Every other program line of the eight files is the same as before.
 2. **A fault in file 7, in every cut until now.** The name of one new step in `student-teacher-journeys.yml` held a colon and a space ("Sessions per week: each button..."). GitHub could not have read that workflow, so none of its browser checks would have run. No test looks for this. The step has a new name, and the workflow file is parsed after each of the eight files.
 
-**How to land:** in the order below, with `git am`. Each file is one commit and stands on the one before it. They hold the same 41 audited patches. Audit eight: TAKE for all eight, with the owner's yes, once the full platform run and the five walks on this cut are clean. It ran 44 browser checks in GitHub's fonts, all exit 0, and parsed every workflow file.
+**How to land:** in the order below, with `git am`. Each file is one commit and stands on the one before it. They hold the same 41 audited patches. Audit eight: TAKE for all eight, with the owner's yes, once the full platform run and the five walks on this cut are clean. They are. It ran 44 browser checks in GitHub's fonts, all exit 0, and parsed every workflow file.
 
 | Order | File | sha256 | Tree after it |
 | --- | --- | --- | --- |
@@ -30,11 +30,13 @@ Ledger exit 0 after each file and on the whole; lint clean; the workflow file pa
 | Tool tests | 2,031 of 2,031 |
 | The 16 plain checks, both builds, first-load check, lint, ledger | All exit 0 |
 | Browser checks, in GitHub's fonts | All 66 exit 0, #901's own `colleagueClassJourneys` included |
-| Walks, in GitHub's fonts | Accessibility sweep 0, certification 0, large text for teachers 0, large text for students 0. Forced colours: still running |
+| Walks, in GitHub's fonts | Accessibility sweep 0, certification 0, large text for teachers 0, large text for students 0, forced colours 0 |
 
 **The third cut,** in GitHub's fonts on main `6cfea1a5890e`: 41 browser checks exit 0 (audit eight), all 65 of this lane's run exit 0, and all five walks exit 0.
 
 `PROJECTOR-EQUATION` (row 3) is in none of these files. The Live Challenge lane's fix for row 3 is the one that lands, by the integrator's ruling.
+
+**A fifth cut will be needed** after #926, #958 and #954 (and #964, #925 and #934 with them). Tried on that joined tree, `8f3e76bedf2d`: file 1 meets them in `src/components/teacher/LessonPreflightModal.jsx`, at the bar with the Create button, besides the ledger records, the workflow file and its test. Files 2 to 8 were not tried there.
 
 ## First load
 
