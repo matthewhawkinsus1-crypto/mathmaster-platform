@@ -1,0 +1,236 @@
+From fe8fe73fedf3c32f60e6bbe8f361f38f6fadc5c0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 11:36:54 +0000
+Subject: [PATCH] College and Career: search words that work, and a true
+ sentence (polish walk rows 480 and 500, browser part)
+
+The examples fit and find something, several words match wherever they stand, and a skill that comes later says so. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
+---
+ .../notes/college-and-career-words.md         | 13 +++++
+ .../src/components/student/CCMRHub.jsx.json   |  3 ++
+ .../platform/ccmr/assessmentPathways.js.json  |  3 ++
+ .../ccmr/assessmentStandardReferences.js.json |  3 ++
+ src/components/student/CCMRHub.jsx            |  2 +-
+ src/platform/ccmr/assessmentPathways.js       |  4 ++
+ .../ccmr/assessmentStandardReferences.js      | 11 +++-
+ tests/browser/ccmrPlanHub.mjs                 | 31 +++++++++++
+ .../ccmrSearchAndLaterSkills.test.mjs         | 54 +++++++++++++++++++
+ 9 files changed, 122 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/college-and-career-words.md
+ create mode 100644 docs/plans/switch-ledger/src/components/student/CCMRHub.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/ccmr/assessmentPathways.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/ccmr/assessmentStandardReferences.js.json
+ create mode 100644 tests/platform/ccmrSearchAndLaterSkills.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/college-and-career-words.md b/docs/plans/switch-ledger/notes/college-and-career-words.md
+new file mode 100644
+index 000000000..5e69d2e90
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/college-and-career-words.md
+@@ -0,0 +1,13 @@
++# College and Career: search words that work, and a true sentence (polish walk rows 480 and 500, browser part)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong, for a student:** the search box's example words were cut off on a phone, and four of the five found nothing in grade 8, Algebra I or Algebra II ("ASVAB MK", "ACT F 502"), because the words had to stand side by side. A skill the class has not reached yet said "This skill is not part of ASVAB math practice", which is untrue: on a new Algebra I plan in October, 107 rows said so.
++
++**What changes:** the examples are two short ones that find something in every course. A search of several words finds a skill when every word is there. A skill that comes later says "This comes later in your course. ASVAB practice for it opens as your class gets closer." The teacher's Path Simulator uses the same search, so its examples work too.
++
++**What does not:** which practice is open, for whom, and every other sentence. No server change and nothing new is read.
++
++**Not here:** that SAT, ACT, TSIA2 and ASVAB practice is refused on every skill, and the code name "digitalSAT" in one refusal. Both are in `functions/mathPathFunctions.js`, traced by the whole-bank checker lane (`docs/plans/path-practice-refused.md` on its branch).
++
++Held by `tests/platform/ccmrSearchAndLaterSkills.test.mjs` and `tests/browser/ccmrPlanHub.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/student/CCMRHub.jsx.json b/docs/plans/switch-ledger/src/components/student/CCMRHub.jsx.json
+new file mode 100644
+index 000000000..847f2f9e2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/CCMRHub.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f5b425fc32d1c089","at":"+398","box":"a","what":"NEEDS THE OWNER'S YES: College and Career's search examples fit and find something, and a skill that comes later says so (notes/college-and-career-words.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/ccmr/assessmentPathways.js.json b/docs/plans/switch-ledger/src/platform/ccmr/assessmentPathways.js.json
+new file mode 100644
+index 000000000..cee43f83d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/ccmr/assessmentPathways.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"fbd97db94d92654c","at":"+486,4","box":"a","what":"NEEDS THE OWNER'S YES: College and Career's search examples fit and find something, and a skill that comes later says so (notes/college-and-career-words.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/ccmr/assessmentStandardReferences.js.json b/docs/plans/switch-ledger/src/platform/ccmr/assessmentStandardReferences.js.json
+new file mode 100644
+index 000000000..58c90b7af
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/ccmr/assessmentStandardReferences.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"1aa97e9a290690a2","at":"+467,10","box":"a","what":"NEEDS THE OWNER'S YES: College and Career's search examples fit and find something, and a skill that comes later says so (notes/college-and-career-words.md)"}
++]
+diff --git a/src/components/student/CCMRHub.jsx b/src/components/student/CCMRHub.jsx
+index 0f6eea0d1..cbb9e60c7 100644
+--- a/src/components/student/CCMRHub.jsx
++++ b/src/components/student/CCMRHub.jsx
+@@ -395,7 +395,7 @@ export default function CCMRHub({
+           type="search"
+           value={search}
+           onChange={(event) => setSearch(event.target.value)}
+-          placeholder="Try ACT F 502, recursive sequence, SAT nonlinear functions, TSIA2 Algebraic Reasoning, or ASVAB MK"
++          placeholder="Try ASVAB MK or equations"
+           style={{ width: '100%', minHeight: TAP, boxSizing: 'border-box', padding: '9px 11px', border: '1px solid var(--mm-border)', borderRadius: 9, font: 'inherit' }}
+         />
+         <p style={{ margin: '7px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(11.5 * var(--mm-px))', lineHeight: 1.5 }}>
+diff --git a/src/platform/ccmr/assessmentPathways.js b/src/platform/ccmr/assessmentPathways.js
+index 454680350..635d3a3f0 100644
+--- a/src/platform/ccmr/assessmentPathways.js
++++ b/src/platform/ccmr/assessmentPathways.js
+@@ -484,6 +484,10 @@ export const explainAssessmentRecommendation = (item) => {
+   if (item.reasons?.includes(CCMR_REASON.CROSSWALK_WITHOUT_PUBLISHED_PRACTICE)) {
+     return `${name} practice is not available for this skill.`;
+   }
++  // The test covers it; the class has not reached it yet.
++  if (item.reasons?.includes(CCMR_REASON.BEYOND_PACING)) {
++    return `This comes later in your course. ${name} practice for it opens as your class gets closer.`;
++  }
+   if (item.reasons?.includes(CCMR_REASON.NO_ALIGNMENT) || item.reasons?.includes(CCMR_REASON.PUBLISHED_WITHOUT_CROSSWALK)) {
+     return `This skill is not part of ${name} math practice.`;
+   }
+diff --git a/src/platform/ccmr/assessmentStandardReferences.js b/src/platform/ccmr/assessmentStandardReferences.js
+index 3f901737b..2b4fe1307 100644
+--- a/src/platform/ccmr/assessmentStandardReferences.js
++++ b/src/platform/ccmr/assessmentStandardReferences.js
+@@ -464,7 +464,16 @@ export const matchesAssessmentReferenceSearch = (item, query) => {
+   const haystack = assessmentReferenceSearchText(item);
+   if (haystack.includes(q)) return true;
+   const compact = compactSearch(query);
+-  return compact.length >= 2 && compactSearch(haystack).includes(compact);
++  const packed = compactSearch(haystack);
++  if (compact.length >= 2 && packed.includes(compact)) return true;
++  // Several words ("ASVAB MK", "SAT nonlinear functions") need not stand side by
++  // side, or in that order: every one of them has to be there. A short one is a
++  // code ("AR"), so it is a whole word, never the start of another ("area").
++  const words = q.split(' ');
++  if (words.length < 2) return false;
++  const there = haystack.split(' ');
++  return words.every((word) => there.some((entry) => (word.length > 2 ? entry.startsWith(word) : entry === word))
++    || (/\d/.test(word) && word.length > 2 && packed.includes(word)));
+ };
+ 
+ export const referenceLabel = (reference) => {
+diff --git a/tests/browser/ccmrPlanHub.mjs b/tests/browser/ccmrPlanHub.mjs
+index 3fed8af74..8263ee385 100644
+--- a/tests/browser/ccmrPlanHub.mjs
++++ b/tests/browser/ccmrPlanHub.mjs
+@@ -18,6 +18,9 @@
+ //   5. TAP TARGETS. Every control at least 44px each way; a checkbox counts
+ //      as its whole label, which is what a thumb actually hits.
+ //   6. WHITE SCREEN. Any thrown error, console error or blank render.
++//   7. THE SEARCH BOX. Its example words fit the box, each finds something, and
++//      a skill the class has not reached says so, never "not part of" a test
++//      that covers it (polish walk rows 480 and 500).
+ //
+ // NO PRODUCTION CONTACT: every non-localhost request is aborted at the browser.
+ 
+@@ -193,6 +196,34 @@ for (const device of VIEWPORTS) {
+   check(`${device.name}/student-pathway-open`, seen, {}, opened);
+   await screenshotKeepingTouch(page, { path: `${process.env.SCREENSHOT_DIR || '/tmp'}/ccmr-${device.name}-pathway.png`, fullPage: true });
+ 
++  // THE SEARCH BOX (7).
++  await page.evaluate(() => window.__mmCcmrScene('teacherNoPlan'));
++  await page.waitForTimeout(150);
++  await page.evaluate(() => window.__mmCcmrScene('student'));
++  await page.waitForTimeout(300);
++  const searching = [];
++  const box = page.locator('#ccmr-standard-search');
++  const hint = await box.evaluate((input) => {
++    const style = getComputedStyle(input);
++    const pen = document.createElement('canvas').getContext('2d');
++    pen.font = style.font;
++    return { text: input.placeholder, needs: Math.ceil(pen.measureText(input.placeholder).width), room: Math.floor(input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)) };
++  });
++  if (hint.needs > hint.room) searching.push(`the example words are cut off: ${hint.needs}px in ${hint.room}px`);
++  await screenshotKeepingTouch(page, { path: `${process.env.SCREENSHOT_DIR || '/tmp'}/ccmr-${device.name}-search-empty.png` });
++  for (const example of hint.text.replace(/^Try /, '').split(/, or |, | or /)) {
++    await box.fill(example);
++    await page.waitForTimeout(150);
++    if (/\b0 matching course skills/.test((await measure(page)).text)) searching.push(`the example "${example}" finds nothing`);
++  }
++  await box.fill('quadratic');
++  await page.waitForTimeout(150);
++  seen = await measure(page);
++  if (!seen.text.includes('This comes later in your course.') || /This skill is not part of/.test(seen.text)) searching.push('a skill that comes later is said to be outside the test');
++  check(`${device.name}/student-search`, seen, {}, searching);
++  await box.scrollIntoViewIfNeeded();
++  await screenshotKeepingTouch(page, { path: `${process.env.SCREENSHOT_DIR || '/tmp'}/ccmr-${device.name}-search.png` });
++
+   await context.close();
+ }
+ 
+diff --git a/tests/platform/ccmrSearchAndLaterSkills.test.mjs b/tests/platform/ccmrSearchAndLaterSkills.test.mjs
+new file mode 100644
+index 000000000..fcad8cc1d
+--- /dev/null
++++ b/tests/platform/ccmrSearchAndLaterSkills.test.mjs
+@@ -0,0 +1,54 @@
++// College and Career: the search box's words and a skill that comes later (polish walk rows 480 and 500).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++import { buildStudentPathOptions } from '../../src/platform/path/studentPathOptions.js';
++import {
++  ASSESSMENT_FRAMEWORKS, CCMR_REASON, FRAMEWORK_LABELS, explainAssessmentRecommendation, getAssessmentRecommendations,
++} from '../../src/platform/ccmr/assessmentPathways.js';
++import { matchesAssessmentReferenceSearch } from '../../src/platform/ccmr/assessmentStandardReferences.js';
++
++const NOW = Date.parse('2026-10-07T17:00:00Z');
++const BUCKETS = ['recommended', 'strengthen', 'available', 'challenge', 'unavailable'];
++const itemsFor = (courseId) => {
++  const pathOptions = buildStudentPathOptions({ student: {}, assignments: [], courseId, nowValue: NOW });
++  return ASSESSMENT_FRAMEWORKS.flatMap((framework) => {
++    const answer = getAssessmentRecommendations({ framework, pathOptions });
++    return BUCKETS.flatMap((bucket) => answer[bucket]);
++  }).filter((item) => item.references?.length);
++};
++const found = (items, query) => items.filter((item) => matchesAssessmentReferenceSearch(item, query));
++
++test('the examples in the search box find something in every course', () => {
++  const hub = readFileSync(new URL('../../src/components/student/CCMRHub.jsx', import.meta.url), 'utf8');
++  const [, examples] = hub.match(/placeholder="Try ([^"]+)"/);
++  ['grade6', 'grade7', 'grade8', 'algebra1', 'algebra2'].forEach((courseId) => {
++    const items = itemsFor(courseId);
++    examples.split(/, or |, | or /).forEach((example) => assert.ok(found(items, example).length > 0, `${courseId}: ${example}`));
++  });
++});
++
++test('words that do not stand side by side are found, and only where all of them are', () => {
++  const items = itemsFor('algebra1');
++  ['ACT F 502', 'SAT nonlinear functions', 'TSIA2 Algebraic Reasoning', 'ASVAB MK', 'recursive sequence'].forEach((query) => {
++    assert.ok(found(items, query).length > 0, query);
++  });
++  assert.ok(found(items, 'ASVAB MK').every((item) => item.framework === 'asvab'), 'ASVAB MK is ASVAB only');
++  assert.ok(found(items, 'SAT nonlinear functions').every((item) => item.framework === 'digitalSAT'));
++  assert.equal(found(items, 'ASVAB F 502').length, 0, 'an ACT number is not an ASVAB one');
++  // "AR" is a code, not the start of "area".
++  assert.equal(matchesAssessmentReferenceSearch({ skillId: 'teks:X.1A', label: 'Surface area', framework: 'act' }, 'surface ar xyz'), false);
++  assert.equal(matchesAssessmentReferenceSearch({ skillId: 'teks:X.1A', label: 'Area of a surface', framework: 'act' }, 'surface ar'), false);
++});
++
++test('a skill the class has not reached is not said to be outside the test', () => {
++  const later = itemsFor('algebra1').filter((item) => item.reasons.includes(CCMR_REASON.BEYOND_PACING));
++  assert.ok(later.length > 50, `${later.length} later skills`);
++  later.forEach((item) => {
++    const said = explainAssessmentRecommendation(item);
++    assert.equal(said, `This comes later in your course. ${FRAMEWORK_LABELS[item.framework]} practice for it opens as your class gets closer.`);
++  });
++  assert.match(explainAssessmentRecommendation({ framework: 'asvab', status: 'not_available', reasons: [CCMR_REASON.NO_ALIGNMENT] }), /not part of ASVAB/, 'one that is outside it still is');
++  assert.match(explainAssessmentRecommendation({ framework: 'asvab', status: 'not_available', reasons: [CCMR_REASON.BEYOND_PACING, CCMR_REASON.CROSSWALK_WITHOUT_PUBLISHED_PRACTICE] }), /is not available for this skill/, 'nothing is promised that is not published');
++});
+
+base-commit: 5e709c6d28acea39ecb569e95f1e38ff8e7d5273
+-- 
+2.43.0
+
