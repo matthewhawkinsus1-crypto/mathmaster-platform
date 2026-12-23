@@ -23,7 +23,7 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 | `GEOMETRY-B3-AUDIT-FIXES` | on GEOMETRY-A7: everything audits eight and ten owed on GEOMETRY-B and GEOMETRY-C | delivered; full run clean; audit ten: TAKE; with audit eight |
 | `PRECALCULUS-E2-AUDIT-FIXES` | on GEOMETRY-B3: the letters of the question on a phone's keypad on every screen; √(x²) is not x; words after a list of solutions are never dropped unread | delivered; full run clean; with audits eight and ten |
 | `BLANK-SUBMIT-NEW-COURSES` | on PRECALCULUS-E2 with BLANK-SUBMIT-SPENDS-NO-TRY joined, which lands first: a pasted unfinished rule keeps Submit marked closed; an untouched proof or figure is refused, by test with the courses on; a line added to a proof takes the keyboard even when the page was drawn again just before the press | checked; full suite queued |
-| `NEW-COURSES-BROWSER-CHECKS` | on BLANK-SUBMIT-NEW-COURSES with GEOMETRY-C2: a CI workflow runs the five browser checks with the switches on | being built |
+| `NEW-COURSES-BROWSER-CHECKS` | on BLANK-SUBMIT-NEW-COURSES with GEOMETRY-C2: a CI workflow runs the five browser checks with the switches on, about 14 runner minutes | checked; full suite queued |
 
 - **Before `NEW_COURSES` is turned on:** a student's first load would be 695.4 KB, 2.4 KB over its limit, mostly the text of the 106 standards. That text has to load later than the first page. The public page's "272 Texas math expectations, Grade 6 to Algebra II" also needs new words that day; a test fails until it has them.
 - **GRADER-FUNCTION-NAME-FORMS** (a right answer marked wrong: `\sin x`, `\frac{\ln3}{\ln2}`): audit ten: TAKE; its full run is clean.
@@ -43,8 +43,8 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 
 ## Polish notes (raised only, nothing changed)
 
-- **Before the courses are turned on (audit eight):** no workflow runs `diagramLooks.mjs`, `planeFigures.mjs` or `proofBuilder.mjs` (nor `exactAnswers.mjs` or `newCourseWorksheet.mjs`). They should be in CI by then.
-- `diagramLooks.mjs` reads a line's color on the screen but not its opacity; only its printed half would catch lines drawn too faint (audit eight).
+- **Before the courses are turned on (audit eight):** no workflow runs `diagramLooks.mjs`, `planeFigures.mjs` or `proofBuilder.mjs` (nor `exactAnswers.mjs` or `newCourseWorksheet.mjs`). They should be in CI by then: NEW-COURSES-BROWSER-CHECKS does it.
+- `diagramLooks.mjs` reads a line's color on the screen but not its opacity; only its printed half would catch lines drawn too faint (audit eight). Fixed in NEW-COURSES-BROWSER-CHECKS.
 - A proof's stored score counts free lines: one given alone scores 50, though the answer is not finished (audit ten).
 - Shapes on the Plane: while a rule is unfinished, the faded Submit still says "uses 1 of 3 tries" beside a notice that no try is used (audit eight).
 - With line-naming off, the sentence that tells a student so is inside the closed "How to do this (3 steps)" (audit eight).
