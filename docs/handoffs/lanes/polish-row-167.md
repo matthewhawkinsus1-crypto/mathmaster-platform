@@ -6,7 +6,7 @@
 
 ## Ready
 
-**These two wait for the integrator's new landing cut.** The set they were built on says "Do not land this cut" in its own README, and main has moved to `474dd9eef5ed`. On that main alone `BELL-SCHEDULE-PHONE` goes on as it is (tree `c807a608567327be6bec6b937a32bc2c067e119a`), and so does `ACTION-CENTER-PHONE-ROWS-ON-MAIN` (tree `5a830820caf944b983222bcf0cdd5c7e88d76462`).
+**These two wait for the integrator's new landing cut.** The set they were built on says "Do not land this cut" in its own README, and main has moved to `0d0883f236ff`. On that main alone `BELL-SCHEDULE-PHONE` goes on as it is (tree `9c4bc0fda09f6863c214b2b3e0f70a5b50984eb8`), and so does `ACTION-CENTER-PHONE-ROWS-ON-MAIN` (tree `b28a4916dfe08d39f0a5db4b883dfe0c3f09641e`).
 
 **What they need from the new cut:** if it still holds the teacher data lane's three Action Center patches at the same lines, `ACTION-CENTER-PHONE-ROWS-AFTER-GROUP-4` goes on after it, and I check it as soon as the cut is pushed. If those three are left out, use the `-ON-MAIN` one. The bell schedule needs nothing from it.
 
@@ -80,15 +80,37 @@ The layout, build and first-load checks ran on main `e9327740c`; since then main
 
 ## A question that closes on a miss: cut, NOT delivered yet
 
-**HELD, each on its own yes. Base main `474dd9eef5ed` (13:05 UTC, 23 December).** Main moved four times today: `c9734b4b6` at 10:08, `5e709c6d2` at 11:21, `480698680928` at 12:49 and this. The last three changed nothing near these patches, and every patch below goes on this main as it is. These patches change files under `src/` and `tests/` only: no server function, no rules, and none of `App.jsx`, `lazyScreens.js` or `vite.config.js`. **Still running:** see "What is still running".
+**HELD, each on its own yes. Base main `0d0883f236ff` (23 December).** Main moved five times today, and the last four changed nothing near these patches: every one goes on this main as it is. They change files under `src/` and `tests/` only: no server function, no rules, and none of `App.jsx`, `lazyScreens.js` or `vite.config.js`. **Still running:** see "What is still running".
+
+### Which files to land: two orders, for the integrator
+
+**Ruled by the lanes lead: the student screens lane's 26 patches land first.** Two of them, `ROW-23-ONE-CONTINUE` and `FOCUS-ON-ONE-BOX`, write the ledger record that A and L write.
+
+| Order | Files, with plain `git am` after the first | Tree on main |
+| --- | --- | --- |
+| **The 26 first (ruled)** | `ALL-26-STACKED` (`e388b4fbfbe0`, from the student screens lane, with `git apply --index`) | `835fc339357f8f14f3e1b48e5e4bcdbfa1c94d62` |
+| then A | `VERDICT-READABLE-IN-DARK-AFTER-STUDENT-26` | `9656ccbba07cd111ca6684d1c45d14d8a01c1f3a` |
+| then B | `VERDICT-IN-SIGHT-ON-A-PHONE`, the same file either way | `262bfe43162e0c8b7853c69d6a15ccc31269da55` |
+| then L, if the owner chooses it | `VERDICT-IN-THE-LAST-TRY-LINE-AFTER-STUDENT-26-AND-A`, or without A `VERDICT-IN-THE-LAST-TRY-LINE-AFTER-STUDENT-26` | `0fdccea3363f3fb77b8e6da286d7acd4b4c1e804` |
+| **Only if the 26 are not taken** | `VERDICT-READABLE-IN-DARK`, `VERDICT-IN-SIGHT-ON-A-PHONE`, then `VERDICT-IN-THE-LAST-TRY-LINE-AFTER-A` | A, B `424260c41347b951589df1a4be39a77f1a3efe5d`; A, B, L `d0c5bbcc57b551d847905caa094e0e226fc969ac` |
+
+| Cut for after the 26 | sha256 |
+| --- | --- |
+| `VERDICT-READABLE-IN-DARK-AFTER-STUDENT-26` (A) | `bdccc3150c07b2701a5474ddcedc9f63b04db1d2629da12aa42af944d0a85377` |
+| `VERDICT-IN-THE-LAST-TRY-LINE-AFTER-STUDENT-26` (L, without A) | `fbeff6a79a34f072bc5ca784978a06a2c7d50f9e79c4772c5215f05ef552e4b5` |
+| `VERDICT-IN-THE-LAST-TRY-LINE-AFTER-STUDENT-26-AND-A` (L) | `b51a6fc93602f6e93cdcd8cabd97d9f8e76e7c6987aecb0e1d26b4176803dc06` |
+
+Each differs from its plain cut in that ledger record only. B2 and C have no cut for after the 26: they write the same record, and I make one if the owner chooses either.
+
+### The cuts for plain main: only if the 26 are not taken
 
 | | Patch file in `slice-patches/` | sha256 | Tree on main |
 | --- | --- | --- | --- |
-| A | `VERDICT-READABLE-IN-DARK` | `2c66b6dcf519c388a022d9ec6beac16b3eefea4523c7e77cd43fb9275d74475f` | `e5e71c4b701cb54c1fb3b8a0a78b423598aa92be` |
-| B | `VERDICT-IN-SIGHT-ON-A-PHONE`, the re-cut | `185975bf8859f507db1720bf8a6db9e20f1dc683e265a6485d605c1d0bdf2655` | `386814964a06bbc0cced99751e2cfb0717b5482f` |
-| B2 | `VERDICT-IN-THE-STRIP` | `fb2c67c47a08ba2190e31359ebe2003510460d18ea4cb8351e2550a0aa34be08` | `8730bae9f1836b6c2f69db6855a6f9a8ecbd653a` |
-| C | `VERDICT-IN-SIGHT-ON-A-LAPTOP` | `a84751ecc688457669efd1ed4fa8030a4e78e9d220d584d10c4c56af93f459a6` | `c0c15cf3ea3a2848a0ff07bc9bd66dae84638844` |
-| L | `VERDICT-IN-THE-LAST-TRY-LINE` | `6d5d8b834fe74a92e37a304360484e63d608d847d6b1112e5a0a2844aa875978` | `6b3d66cfa527f9ccef9471250a671ba6e2b826f8` |
+| A | `VERDICT-READABLE-IN-DARK` | `2c66b6dcf519c388a022d9ec6beac16b3eefea4523c7e77cd43fb9275d74475f` | `6ab4143ec051ab18e63aed28dd47a5c392650570` |
+| B | `VERDICT-IN-SIGHT-ON-A-PHONE`, the re-cut | `185975bf8859f507db1720bf8a6db9e20f1dc683e265a6485d605c1d0bdf2655` | `5dffde4def9ec3a56b0f9a21d490a7fc3a938ac1` |
+| B2 | `VERDICT-IN-THE-STRIP` | `fb2c67c47a08ba2190e31359ebe2003510460d18ea4cb8351e2550a0aa34be08` | `33123c56bad2744888b70eba7fdd0f87f0b04611` |
+| C | `VERDICT-IN-SIGHT-ON-A-LAPTOP` | `a84751ecc688457669efd1ed4fa8030a4e78e9d220d584d10c4c56af93f459a6` | `30428299e163b9fdd0354be828b131c65f15b3f5` |
+| L | `VERDICT-IN-THE-LAST-TRY-LINE` | `6d5d8b834fe74a92e37a304360484e63d608d847d6b1112e5a0a2844aa875978` | `1b982e6e0848c4c6aa0f6302b68695bc99d8d34f` |
 
 **B or B2, never both. C or L, never both.** A stands with any of them.
 
@@ -109,25 +131,25 @@ The layout, build and first-load checks ran on main `e9327740c`; since then main
 
 | Order, with plain `git am` on main | Tree |
 | --- | --- |
-| A, B (or B, A) | `ce552ca2f27f8eb81e7ac7eb38755eb46b572f15` |
-| A, B, C (or A, C, B) | `2fc0457dc54b7eee10446cabd598e64c437ba404` |
-| A, B, L (or A, L, B) | `0ec32f79298443533b943cc35c65d722811e622d` |
-| A, B2 | `f6339471f5c81dceb5d6e322cf2afb0dd33d0037` |
-| A, B2, C | `a6a6b8ae270b96caa08b1c2134af2bcf2837a77c` |
-
-**L and `FOCUS-ON-ONE-BOX` (`361e576e`)** clash in that record only, in either order. If that patch lands first, L needs a cut with the record re-made; I make it when the order is ruled.
+| A, B (or B, A) | `424260c41347b951589df1a4be39a77f1a3efe5d` |
+| A, B, C (or A, C, B) | `0507174fa94713a2a00d33586c0d30c2110d198a` |
+| A, B, L (or A, L, B) | `d0c5bbcc57b551d847905caa094e0e226fc969ac` |
+| A, B2 | `3b5ada898e4fb93f5e1ca046713a4d327cde929b` |
+| A, B2, C | `3f84195389e087368dbceb692a0baa446290200e` |
 
 There is no cut of L for after A and B2: it clashes there in that record only, and I cut one if B2 is chosen. `tests/platform/switchLedger.test.mjs` passes, 14 of 14, on each patch alone and in these orders (A, B, B2, C, L and the stacks), on this main or on `c9734b4b6`.
 
 **What ran on `c9734b4b6` with A and B** (tree `87cb8acb10c4`), finished 11:23 UTC: `tests/platform` 22,224 run, 22,222 pass, 0 fail, 2 skipped, in 24 parts, each exit 0; `tests/tools` 2,029 of 2,029; the other 21 commands of CI's `audits-and-builds` and `switch-ledger` jobs, each exit 0. The emulator suites were not run: A and B touch no server function and no rules.
 
-**`npm run ledger:switches` on every patch and every order above, on `474dd9eef5ed`:** exit 0.
+**`npm run ledger:switches` on every patch and every order on this page, on `0d0883f236ff`:** exit 0.
 
 **Done on `5e709c6d2` with A and B:** `tests/tools` 2,031 of 2,031, the other 21 plain commands each exit 0, and `switchLedger.test.mjs`.
 
-**What is still running:** all on `474dd9eef5ed`: the tool tests, plain checks and first load by content, with A and B and with A, B and L; the full suite and real-app check with A, B and L; then the 81 browser jobs CI would run for A and B. Main's own CI run on `c9734b4b6` (51305968648) passed: 101 jobs, 0 failed, 3 nightly ones skipped. It is the only green main to cite: the runs on the later ones had not finished at 13:16.
+**On `474dd9eef5ed` with A and B:** `tests/tools` 2,031 of 2,031 and the other 21 plain commands, each exit 0.
 
-**Not L's fault, and worth a patch of its own:** at 1366 by 633, after a table, the page now and then rests 36 pixels too low and the bottom bar covers the last-try line. The page scrolls before the bar's new height, `--mm-action-bar-height`, is published. Taking turns on two identical servers: main 2 of 12, L 1 of 12. The audit saw main 2 of 9, L 0 of 8. On main it hides "That was your last try".
+**What is still running:** on `474dd9eef5ed`, the full suite, plain checks, real-app check and first load with A, B and the fourth cut of L. Then the 81 browser jobs CI would run for A and B, on whatever main is when they start. Main's own CI run on `c9734b4b6` (51305968648) passed: 101 jobs, 0 failed, 3 nightly ones skipped. It is the only green main to cite: the runs on the later ones had not finished at 13:16.
+
+**Not L's fault, and being cured by a patch of its own:** at 1366 by 633, after a table, the page now and then rests 36 pixels too low and the bottom bar covers the last-try line. The page scrolls before the bar's new height, `--mm-action-bar-height`, is published. Taking turns on two identical servers: main 2 of 12, L 1 of 12. The audit saw main 2 of 9, L 0 of 8. On main it hides "That was your last try".
 
 **Everything below, unless it says otherwise, ran on the older main `2e9ff54b9`,** and the trees named there are on it.
 
