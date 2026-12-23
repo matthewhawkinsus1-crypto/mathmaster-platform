@@ -1,3 +1,3 @@
 [
-{"key":"abf5f9dcf9e71cb8","at":"+1,43 (added)","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's grading declaration, built on first use and called only inside the switched registration. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+{"key":"9499632956beb8f0","at":"+1,74 (added)","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's grading declaration, built on first use and called only inside the switched registration. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
 ]
