@@ -2,6 +2,59 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 23 December 2026: CCMR Readiness (HELD patch), and the class page's missing button (claim)
+
+### CCMR Readiness counts the exam-style questions a class answered in its lessons
+
+**For the owner, in one sentence:** CCMR Readiness said no student had met an exam-style question even when they had answered some in class; it now counts them, and says plainly that practice tests and My Math Path are not counted there.
+
+| | |
+| --- | --- |
+| Patch | `slice-patches/CCMR-COUNTS-LESSON-EXAM-QUESTIONS.patch`. **Held:** waits for the lanes lead, the audit and the owner's yes |
+| sha256 | `a69b8c5eb12adbfed9dc77d47540fe0b6ecef48691c96082a4fe7652c0cac00d` |
+| Base, tree after | `main` `e9327740ce0d`, tree `18248299b8ae32c890b0aba234b23b611f6a26cc` |
+| Files | `src/TexasStandardsDashboard.jsx`, `src/platform/teacher/ccmrReadiness.js` (three sentences); new `src/platform/mastery/examStyleTransfer.js`; its test, one moved expectation in `ccmrReadiness.test.mjs`, notes and ledger records |
+| Server functions | None |
+
+| Words today | Proposed |
+| --- | --- |
+| 1 student have met no exam-style question | 1 student has answered no exam-style question in a lesson |
+| Nothing on this screen says anything about their college readiness… | Practice tests and My Math Path are not counted here. Nothing on this screen says anything about their college readiness… |
+| This student has not met any exam-style question yet… | This student has not answered an exam-style question in a lesson yet… |
+
+**Cut another way than my first claim said.** The claim put the exam's name on the shared evidence row. A student's plan and week read that row, so it would have changed them. The figures are now worked out for this one view.
+
+**Does it meet the coordinator lane's EV1 build?** Its branch holds no build yet, so this is from its design:
+- **One file in common:** `src/TexasStandardsDashboard.jsx`. That build gives Demand & Complexity, and likely CCMR Readiness, new profiles there. Mine wraps whatever profiles CCMR Readiness is given, so theirs go in where `learningProfilesByStudentId` stands now.
+- **It is better after EV1.** Until then the course column is a dash, and a student with six exam-style answers still reads "Too little exam-style evidence", because there is nothing to compare them with.
+- The SAT, ACT and TSIA2 cards (EV2) are on another screen and are not touched.
+
+| Check | Result |
+| --- | --- |
+| New tests | 7 of 7. On `main`'s screen, 3 are red |
+| Planted faults | 6 on the final cut, all red. An earlier cut had 8: one stayed green, and it changed nothing on screen |
+| On screen, behind the block | The made-up school has no exam-style question. In the test browser only, I marked six questions the class had really answered as SAT-style. [Before](demo-evidence-screens/22-ccmr-before.jpg): "30 students have met no exam-style question". [After](demo-evidence-screens/23-ccmr-after.jpg): 25 students with 6 each and their share right, and 5 who had not answered any |
+| Ledger, lint, build, first-load check | Exit 0 each |
+| First load, by content, names held still | 0 bytes more: 135,293, 698,445 and 809,011. My first two cuts added 4 to 29, so they were changed |
+| Full platform suite | One run on all five patches together, on `e9327740ce0d`, tree `0a6f955d0894cdaa711a3ab260ba8ce3a9911eb2`: **still running** |
+
+It adds the same ledger file as `TEKS-COUNTS-SUBMITTED-WORK`. Whichever lands second: join the two lists. The product files merge.
+
+### The class page's "Check delivered rigor" button never appears (claim, not cut)
+
+**Reproduced.** Classes → Algebra II, Period 3: no button. In its place, "Live class mode… does not keep every student's historical grade record in memory" ([picture](demo-evidence-screens/24-class-page-no-button.jpg)). The same tab holds the class page of the new teacher view.
+
+**Why:** the button is inside the Class overview (`src/ClassesWorkspace.jsx:140`), which is drawn only when full student records are loaded. They load only on the tabs named in `src/app/screenScopes.js:43`, and `classesWorkspace` is not one. So the whole Class overview never shows there, not only the button.
+
+| Way to cure it | What it loads | Reads, measured in the made-up school |
+| --- | --- | --- |
+| 1. Name `classesWorkspace` in `src/app/screenScopes.js:43`; `src/app/teacher/useTeacherRosterData.js` then loads the records | Every student of **all** the teacher's classes, kept live, each time a teacher comes in from Home | 102 for 51 students, before anyone presses anything. 2 a student at least, more with more lessons |
+| 2. Draw the button on the class page without the full records | Nothing until pressed | 0 to open. 343 when pressed, for 30 students, 10 of them with kept answers. At most 300 a student, so 9,000 for a class of 30 |
+
+**I stopped here.** Way 1 changes how a teacher's students are fetched, which is the integrator's. **I recommend way 2:** the button needs only the students' ids, which the page already has, and the page stays light during class, as its own words promise. It would change `src/ClassesWorkspace.jsx` only. Way 2 does not bring the rest of the Class overview.
+
+**Settle first:** the class page's sentence comes from another rule than the Gradebook's (`rigorReach`: how many questions were adapted), so claim 1's false "Rigor varied" is not on this page.
+
 ## 23 December 2026: the three simulator and Honors patches, cut again after audit two
 
 **Use these hashes, not the ones further down.** Audit two (`claude/lane-audit-two` @ `b41bec610`): the bench TAKE WITH CHANGES, Submit TAKE, Honors TAKE. Each still waits for the owner's yes.
@@ -22,7 +75,7 @@ All three together: `acb3f9ec7458dd7843413a1a92679adc557a60c2`.
 
 **Ran on this cut:** the ledger, exit 0 for each and for all three; the new tests and the simulator's existing ones, 27 of 27. Lint, build and the first-load check, exit 0. First load by content, names held still: 0 bytes more for each (135,291, 698,395, 808,961). **On screen**, in the made-up school behind the block: 129 questions in 13 lessons, none with a placeholder, and three opened in Solving Linear Equations have the same numbers in the list as on the board.
 
-**Full platform suite:** one run on all three with the held TEKS patch, on `44403d0d1fe9`, tree `b34eff6be3688456f5430f6ed79a3e5a9299b6fe`: **still running**
+**Full platform suite:** one run on all three with the held TEKS patch, on `44403d0d1fe9`, tree `b34eff6be3688456f5430f6ed79a3e5a9299b6fe`: **22,181 run, 22,179 pass, 0 fail, 2 skipped**, exit 0 for each shard. The two skipped need an emulator this run does not start
 
 ## 23 December 2026: TEKS & Mastery counts what a student submitted (HELD patch)
 
@@ -68,6 +121,8 @@ Left out only when **all** are true: the record says "attempted", it holds 0 tri
 | Switch ledger, lint, build, first-load check | Exit 0 each |
 | First load, by content, names held still | 0 bytes more: 135,291, 698,395 and 808,961. No first-load file changed |
 | Full platform suite, alone, four shards | On `06dfdc16382a`: 22,160 run, 22,157 pass, 2 skipped and **1 fail**, then fixed. An existing test, `serverMasteryRecord.test.mjs`, pinned one line of the screen's code word for word. What it protects still holds: the server's record never enters the assignment evidence. It now checks that for the new code, and goes red when the record is let in, two ways tried. Its shard was run again on the corrected patch: 5,366 of 5,366. The run on today's `main` is with the other three patches, above |
+
+**Also for the owner, from audit one's TAKE:** the Gradebook still gives saved steps their credit: one right step of three reads 33% there. So a student who never presses Submit keeps that grade, and does not appear for that question on TEKS & Mastery, even after the lesson closes.
 
 **One student's level changes** in the made-up class, from Meets to Insufficient: only two submitted questions are left, which is the rule for too little work.
 
@@ -127,7 +182,7 @@ The fifth, answers on the bench recorded as skipped, is now the patch `QUESTION-
 - **Limit:** if two students were given different questions that were not marked as adapted, this rule cannot compare them. It should then say it does not know. That case is not tried.
 - `#906` changed the rules for reading these records, not this file. Held until the integrator says the file is free.
 
-**2. CCMR Readiness can never fill** (`src/masteryEngine.js`, `collectStudentEvidence`; `src/platform/profile/legacyEvidenceAdapter.js`)
+**2. Now cut, another way: see the top of this page. CCMR Readiness can never fill** (`src/masteryEngine.js`, `collectStudentEvidence`; `src/platform/profile/legacyEvidenceAdapter.js`)
 
 - **The case:** a made-up student answered 18 questions, 6 of them SAT-style. The screen says "1 student have met no exam-style question".
 - **Why:** the evidence row does not carry which exam a question was written for, and the adapter leaves it out on purpose because the row does not have it. The profile's transfer figures need it, so they are always empty.
@@ -375,6 +430,8 @@ No test suite, lint, build of `main`, emulator or first-load measure: no product
 
 ## Verdicts and rulings received
 
+- **23 December 2026, 03:52 UTC, the lanes lead:** `TEKS-COUNTS-SUBMITTED-WORK` is audit one's TAKE, on the owner's yes by number. CCMR: write it up and cut it held. The class page's button: take the claim, and stop if the cure is in how students are fetched. Bytes by content on everything.
+- **The owner's answers**, read at `claude/lane-legal-research` @ `c2659d840`: EV1 to EV4 are yes. The teachers' screens are built by the coordinator reports lane, behind a switch, off. The CCMR fix was not one of the questions.
 - **23 December 2026, 03:08 UTC, the lanes lead, with audit two's verdicts:** bench TAKE WITH CHANGES (one line and a test), Submit TAKE, Honors TAKE. Cut all three again on `main` `44403d0d1fe9`.
 - **23 December 2026, 02:19 UTC, the lanes lead:** the miscounted tries: "yes, cut it your way, as a HELD patch on main 06dfdc16382a: leave the shared reader (masteryEngine.js:173) alone". Settle first what else can hold 0 tries, and test it.
 - **23 December 2026, 02:16 UTC, the lanes lead:** the three patches go to audit two. "On Track": not to be cut here; the note is offered on the lead's board. Open the Submit fix on screen. Say whether the miscounted tries is a fault on `main`.
