@@ -44,23 +44,23 @@ Raised only; none of these holds a patch unless its row says so.
 
 **Ran:** ledger and lint exit 0; 1,134 related tests pass, 0 fail; three faults of mine, all caught; Weekly Path in the browser, with progress read and refused. **Not run:** the full suite (the lane: 24,492 pass, 0 fail, 4 skipped), the build, the first load.
 
-## The new Home says when late answers wait: TAKE WITH CHANGES, one left
+## The new Home says when late answers wait: TAKE, with the owner's yes
 
-**Second cut:** `claude/lane-blank-submit` at `f4459ff9d`, `slice-patches/HOME-SAYS-LATE-ANSWERS-WAIT.patch`, sha256 `a6258fc11f8c`. Tree `460f5ff606d8` on the join with #958 last (`ac983cf65b58`); on main `716113f5d045` it applies as it is and gives `b5a202e2b9a2`. New view only. It needs the owner's yes.
+**Third cut:** `claude/lane-blank-submit`, `slice-patches/HOME-SAYS-LATE-ANSWERS-WAIT.patch`, sha256 `7451f549ce1f`. New view only. It goes on after #958.
 
-**Owed**
+| On | Tree |
+| --- | --- |
+| the join it was cut on (`ac983cf65b58`) | `8e0d266900a4` |
+| the join on main `716113f5d045` (`19ab1854d9b6`) | `b05291caa8fa` |
+| the join that is landing now (`272a602a8726`) | `16c54f44f0c5` |
 
-1. **The Grading card must open To review on all classes.** The card counts every class. With Period 1 chosen and two late answers in Period 3, it says "Late answers: 2", and pressing it shows "Answers that arrived after the close (0) · No answer is waiting." I pressed it. With the card opening all classes, as the row does, both answers are listed. Three tests fix the card's old target and need the new one. The owner should be told that the card then opens all classes for reviews and questions too.
-2. **The full suite** on the last cut.
+- **What a teacher sees:** one row, first under "Needs you", when late answers wait; and the Grading card counts them.
+- **The last finding is mended.** With Period 1 chosen and the late answers in Period 3, the card said "Late answers: 2" and opened a page that listed none. The card now opens all classes, and three tests hold the exact new target.
+- **For the owner:** the card opens all classes for reviews and student questions too, and pressing it clears the class chosen at the top. The lane's words say both.
+- **Mended before:** `3228468649c4` said "No review, question or retest waiting" above the row; `a6258fc11f8c` had the card that opened one class.
+- **Right as it is:** the count is To review's own; nothing is asked during class; no student is named; a failed read is said, with "Try again".
 
-**The first cut's findings are mended**
-
-- `3228468649c4` said "No review, question or retest waiting" above the new row. The card now counts the late answers, and says when they are being read or could not be read.
-- The limit of 30 classes, and asking again when a class starts or ends, now have tests.
-
-**Right as it is:** the count is To review's own; nothing is asked during class; no student is named; a failed read is said, with "Try again".
-
-**Ran on the second cut:** ledger exit 0 on both bases; lint, build exit 0; 624 related tests pass, 0 fail; the late-answer and held journeys with CI's fonts at 1366, 834, 768 and 390 wide, light and dark: 16 pass, 0 findings. Five faults of mine, all caught: no limit of 30; not asked again around a class; archived classes asked for; late answers left out of the card's number; a failed read not counted as a failure. **Not run:** the full suite, the whole parity file (the lane reports 100 of 100).
+**Ran, on `16c54f44f0c5`:** ledger exit 0 (on all three bases); lint, build exit 0; 641 related tests pass, 0 fail; the late-answer and held journeys with CI's fonts at 1366, 834, 768 and 390 wide, light and dark: 16 pass, 0 findings. With the card and the row put back to one class, the journey and the tests fail. **By the lane, on `8e0d266900a4`:** full suite 22,548 pass, 0 fail, 2 skipped; the parity file 100 of 100. I did not repeat those.
 
 ## Layout checks and fonts: polish layout results wait for a rerun
 
