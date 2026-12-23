@@ -115,11 +115,15 @@ From `claude/lane-polish-fixes` (`1c4b0fd3c`), eight files on main `e9327740c` w
 
 ### The landing files for polish batches five to twelve, second cut (no switch)
 
-`slice-patches/landing-five-to-twelve/` on `claude/lane-polish-fixes` (`224dadffb`), cut on main `0d0883f236ff`, which has #944. **TAKE for all eight, in order, with the owner's yes, once my full run below is clean.** This replaces the first cut, in the next section.
+`slice-patches/landing-five-to-twelve/` on `claude/lane-polish-fixes` (`224dadffb`), cut on main `0d0883f236ff`, which has #944. **Not ready to land. File 1: TAKE WITH CHANGES. Files 2 to 8: TAKE, but they stand on file 1, so they need cutting again with it.** I first wrote TAKE for all eight, once my full run was clean. The run found a failure.
+
+**Owed on file 1:** #944's test in `setupEditGuard.test.mjs` ("a refused save is said in the review, which stays open") fails, on file 1 alone and on all eight. Main passes it. The test looks for `<div role="alert" data-preflight-save-problem`, and file 1 puts `ref` in the middle of that. Nothing is wrong on the screen. Putting `ref={noticesAboveFooter}` after `data-preflight-save-problem` ends it, and the test stays as it is: I tried it on all eight, and 754 of 754 tests in the files that read these screens pass.
+
+This cut replaces the first one, in the next section.
 
 | File | sha256 | Tree after it | Verdict |
 | --- | --- | --- | --- |
-| `01-BATCH-FIVE` | `2184d88da97f` | `1738ff40e34a` | **TAKE** |
+| `01-BATCH-FIVE` | `2184d88da97f` | `1738ff40e34a` | **TAKE WITH CHANGES** |
 | `02-BATCH-SIX` | `e7cdeb87697a` | `7ba350e4fdb3` | **TAKE** |
 | `03-BATCH-SEVEN` | `999b68700b6c` | `16de684d71c5` | **TAKE** |
 | `04-BATCH-EIGHT` | `6304fa157d0c` | `a9fdc0e75366` | **TAKE** |
@@ -133,7 +137,7 @@ From `claude/lane-polish-fixes` (`1c4b0fd3c`), eight files on main `e9327740c` w
 - **The new part of file 1:** #944 says why nothing was saved, just above the Pre-Flight buttons, and a notice covered it. Now a notice stands above that message while it shows, and above the buttons the rest of the time. I read it and tried it at 1366 by 768, 390 by 844 and 683 by 384 (the page at 200%): the message appearing, a second refusal, a longer message, and a save that goes through. The notice clears the message each time, and once the window closes the corner is back as it was. At the two small sizes I put a notice there myself, because a real one had closed by then.
 - **Faults of mine:** with the lift taken off the message, the lane's check fails at all three sizes. With the lift left on the buttons as well, it passes, because the message's own lift still wins; nothing is owed.
 - **Browser checks:** the set's 41 all pass on this cut, and so do #944's own two on the same tree.
-- **Full platform suite, mine, on `7bc9ed74ba9d`:** running; its numbers go here. The shared walks have not been run on this cut.
+- **Full platform suite, mine, on `7bc9ed74ba9d`:** 4 of 12 parts done, 1 failure, the one above. The rest is running, to see whether there is another. The shared walks have not been run on this cut.
 
 ### The landing files for polish batches five to twelve, first cut: void
 
