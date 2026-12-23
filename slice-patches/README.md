@@ -367,8 +367,8 @@ Each job replayed as its workflow file writes it, with the first six patches tog
 | student-runtime-3, student-runtime-4 | not run | pass |
 | pass3-student-screens | pass | pass |
 | pass3-student-screens-2 | not run | pass |
-| work-view-matrix, work-view-opener-cover | pass | running |
-| radical-step-algebra/solves | not run | pass |
+| work-view-matrix, work-view-opener-cover | pass | stopped by the two-hour limit of this machine's runner; run again on the newest main |
+| radical-step-algebra (solves, versions, misses), radical-workshop, response-formats | not run | pass |
 | pass3-secure-screens | **red**, one journey | **red**, the same journey |
 
 **The red one is the browser on this machine, not a screen.** In `secureExamNavigation`, `backtrackJourney` stops at "To resize minimized..." from the browser itself, on Chromebook and phone. It is a known local row. **That journey needs CI itself for every patch here.**
