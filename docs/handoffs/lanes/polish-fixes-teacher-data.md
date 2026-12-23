@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-23, 06:45 UTC: the final cuts pass the full suite; the walk done again on the right build
+
+- **Full suite of the final cuts** (`ACTION-CENTER-TABLE`, patch O, `ACTION-CENTER-STILL-CHECKING` `4a9b612b`, `STUDENT-ASSIGNMENTS-OPENS`, patch P `d5bbdeb3`) on main `e9327740c`, tree `cf14585af174ebea48820a738f79385803ae1972`: 22,195 run, 22,193 pass, 0 fail, 2 skipped, in 24 parts, counts added up. Lint exit 0.
+- **The walk again**, on the preview's own build: "Message a family" is fine. No class is linked to TEAMS there either. One new row, which patch K cures. The table below is corrected.
+- **Row 167's lane** has cut `ACTION-CENTER-PHONE-ROWS` (`a801cfef`) on top of this lane's three, and its audit has it. When it passes, this lane re-cuts `ACTION-CENTER-NAMES-THE-LESSON` and wording patch G on top, keeping its table roles on the lines they change.
+
 ## 2026-12-23, 06:05 UTC: audit three confirms the third cut; a correction to the walk
 
 - **Verdict and question, lanes lead, 06:00 UTC:** "audit three CONFIRMED the third cut of ACTION-CENTER-STILL-CHECKING (4a9b612b); it waits on your suite and the owner. A question from the demo sample lane (session_01L3q7PPDGY4466CpdxxKUnB) about your walk's worst row, Families "Message a family" showing "The teacher harness has no fake for the callable familyOutreach…": it cannot reproduce it when the preview is built with the preview's OWN command; the stand-in has been there since 19a69d6ac and the harness shows that error only when built another way. Tell that lane, and me, exactly how you built and the address you opened. If you built it another way, say so on your page and strike that row and the TEAMS row as "not what a visitor sees", then re-open those two screens on a build made with the preview's own command."
@@ -39,12 +45,13 @@ Newest first.
 
 ### The walk, ranked
 
-**CORRECTION, 23 December, 06:05 UTC: this was not the build a visitor sees.** I built the preview branch with the shared rig's `school.vite.config.mjs`, not with the preview's own command (`npm run demo:school -- --new-student-view`), and opened `/tests/browser/teacherWorkflow/index.html?reset=1&demo=1` without `&fullClass=1&questions=systems`. The preview's own build adds stand-ins that mine did not have. **Rows 1 and 2 are struck.** The two screens, and every row that rests on the school's data, will be opened again on the preview's own build. Rows about words or layout in the app's code do not rest on the build.
+**CORRECTION, 23 December, 06:05 UTC: this was not the build a visitor sees.** I built the preview branch with the shared rig's `school.vite.config.mjs`, not with the preview's own command (`npm run demo:school -- --new-student-view`), and opened `/tests/browser/teacherWorkflow/index.html?reset=1&demo=1` without `&fullClass=1&questions=systems`. The preview's own build adds stand-ins that mine did not have. **Rows 1 and 2 were struck at 06:05.** **Opened again, 06:30 to 06:40 UTC,** on `npm run demo:school -- --new-student-view` at `19a69d6ac`, inside the shared rig's sealed network (proved), at the preview README's own teacher address (`?reset=1&fullClass=1&demo=1&questions=systems&states=1`), every tab again at 1366 by 768 and 1024 by 768. Row 1 is gone, row 2 is back, one row is new, and every other row reads the same. No page error, no sideways scrolling.
 
 | Rank | Screen | What a visitor sees | Embarrassing | File and line | Whose |
 | --- | --- | --- | --- | --- | --- |
-| ~~1~~ | ~~Families, Contact, "Message a family": a red programmer's error~~ | **Struck: not what a visitor sees.** It came from how I built the page | | | |
-| ~~2~~ | ~~TEAMS, all tabs: no class linked~~ | **Struck: not what a visitor sees**, until it is opened again on the preview's own build | | | |
+| ~~1~~ | ~~Families, Contact, "Message a family": a red programmer's error~~ | **Struck: not what a visitor sees.** On the preview's own build the screen works and reads well | | | |
+| 2 | TEAMS, all tabs. **Opened again on the preview's own build: still so** | Every class "Not linked to TEAMS", and five of the six tabs empty but for that. This is the sync a district will ask about first | yes | demo data | the demo school's lane: link one class and give it a TEAMS reading |
+| new | Grade Export, "Variables on Both Sides", "Held back, excused or needing review (30)" | "No finalized canonical grade" beside all 30 names. Only the preview's own build has such a lesson | yes | `src/components/teacher/GradeTransferCenter.jsx` 156 | **this lane's wording patch K**, waiting for the owner. That a finished lesson has no grade for anyone is demo data |
 | 3 | Families, Failure notices | "Example, Avery", "Sample, Jordan", "Placeholder, Kai", who are in no class, with TEAMS averages for a class that is not linked | yes | `tests/browser/teacherWorkflow/fakeAdminScreens.js` | already on the demo sample work lane's page |
 | 4 | Weekly Path, "This week" | Everyone 0 of 4, 0% in amber, and "On Track" | yes | `src/platform/path/weeklyPathGoal.js` 468 | cured by `WEEKLY-PATH-WEEK` on `claude/lane-polish-fixes`, waiting for the owner |
 | 5 | Families, Contact | Two titles, "Families to contact" and "Parent Contact Center"; centred labels; boxes past the edge of their card; "canonical student ID" | yes | `src/components/teacher/ParentContactCenter.jsx` | the form and the words are cured by this lane's `PARENT-CONTACTS-FORM` and wording patch M. The second title, and "Failure notices" offered three times on one page, are not: `next/FamiliesContact.jsx` 78, for the integrator |
