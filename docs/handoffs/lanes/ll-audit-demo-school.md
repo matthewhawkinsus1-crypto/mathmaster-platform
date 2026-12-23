@@ -4,6 +4,28 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 ## Verdicts
 
+### 23 December 2026, 10:40 UTC: what CI would run, on the fourteen
+
+The fourteen: the twelve patches, `CHANGE-5` and `CHANGE-6`, tree `a906856a2cb38e431bcd489615478a185149b77f` on `e8dc866bb`.
+
+| CI's step (`full-platform-suite.yml`, "Tool tests, audits, builds and lint") | Exit |
+| --- | --- |
+| `node --test tests/tools/*.test.mjs` | 0: 2,029 tests, all pass |
+| `npm run release:path:verify` | 0 |
+| `build-algebra-fidelity-v2-production-seeds.mjs --check` | 0 |
+| `audit-algebra1-path-release-authority.mjs --strict` | 0 |
+| `audit-challenge-dok-difficulty-v2.mjs --strict` | 0 |
+| `audit-challenge-quality-v2.mjs --strict` | 0 |
+| `audit-algebra-challenge-dok-difficulty.mjs` | 0 |
+| `build-digital-sat-v2-1.mjs`, `build-act-v2-1.mjs`, `build-tsia2-v2-1.mjs`, each `--release --check` | 0, 0, 0 |
+| `build-ccmr-v2-1-production-release.mjs --check`, `build-tsia2-production-seed.mjs --check` | 0, 0 |
+| `validate:authoring-v5`, `audit:assignment-authoring-boundary`, `audit:legacy-assignment-source` | 0, 0, 0 |
+| `audit:theme-colors` | **1, and 1 on the preview alone, with the same report.** Two files this set does not touch: `GoalEvidencePage.jsx` and `teacherHelp.css` |
+| `audit:answer-acceptance`, `npm run lint` | 0, 0 |
+| The builds and the first-load check | Not run: no file under `src/` or `functions/` changes |
+
+The browser jobs of `student-teacher-journeys`, on the ten: 20 of 22 pass, 1 is the known local red (`teams-family-emails`), 1 is running. The school with `DEMO-PATH` builds on all 32 school Wednesdays to August 2027. The platform suite on the fourteen is running, in four parts.
+
 ### 23 December 2026, 10:25 UTC: the newer `main`, tried in scratch
 
 `main` at `c9734b4b6bbe` merged into the preview at `e8dc866bb`: **22 files conflict, the same 22 with or without the fourteen** (the twelve patches, and changes 5 and 6). Text only: nothing was resolved, run or pushed.
@@ -30,7 +52,7 @@ So with the lane's pattern 14 students would pass as 15. With mine on, the check
 
 **A fault in the real product, met here.** Students → a student → My Math Path tells the teacher **"0 of 4 sessions complete" and "Grade so far 0 / 100"** for Quinn Adler, whose own page says 1 of 4 and 40. The tab drops the week the student was given (`src/components/student/MyMathPathApp.jsx` line 386, `readOnly`). The lane found it; I confirm it on screen. **A real teacher would read the same.**
 
-**Checked.** Every line read: nine files, all under `tests/`. The video school's 702 records are unchanged. Eleven test files, 81 of 81. Five faults of mine: four red. The fifth, every student planned to do the whole week, passes: the "real mix" test is weak, and I do not make it a condition. The server's own answer and the page's are held equal by a test, and I broke that twice: red both times. The rebuild for every school Wednesday is running: 7 so far, 0 failed. **Not run:** the full suite with it, Firefox, Safari, phone sizes, and starting a session as a student.
+**Checked.** Every line read: nine files, all under `tests/`. The video school's 702 records are unchanged. Eleven test files, 81 of 81. Five faults of mine: four red. The fifth, every student planned to do the whole week, passes: the "real mix" test is weak, and I do not make it a condition. The server's own answer and the page's are held equal by a test, and I broke that twice: red both times. The school was rebuilt for all 32 school Wednesdays to August 2027: no failure. **Not run:** the full suite with it, Firefox, Safari, phone sizes, and starting a session as a student.
 
 **10:15 UTC: the lane has taken change 5, byte for byte, as the thirteenth patch, `DEMO-COUNT-STUDENTS`** (`db9029354be7…`), so `DEMO-PATH` has the change it needed. Change 6, below, is still to be taken.
 
