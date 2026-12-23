@@ -2807,6 +2807,28 @@ both lanes say. A plain merge of #958 does not give it: it conflicts in `ToRevie
 by that recipe. The lane says the one full suite will be on the withdrawn middle cut's end tree `f07b76630f18`,
 not on this one; so no full suite will have run on this cut's trees unless one is added.
 
+### Fourth cut of the day: on the base with #954 joined (lane branch at `7de7b0152`)
+
+The integrator put #954 before this set, so the base is now `29a1c4f6fc05` (the join I confirmed in the fiftieth
+round). This is the cut that counts; the three above are withdrawn.
+
+| Check | Result |
+| --- | --- |
+| Checksums and trees against the README | 27 of 27 |
+| Group ends | `baf57f2eb80b`, `2b7e9333e7f5`, `1507cdd9bc58`, `9fd6a1bd8014`, `a02623573282`, `b619429f7089` |
+| Ledger for each group against the one before | exit 0, all six |
+| Lines outside the ledger's records, against the first cut I confirmed | the same in all 27 (17 files differ from the last cut, in records only) |
+| Records added | 278, all box b. Two box a lines also show in the diff: they are #954's own entries, same key and words, rewritten only because a line now follows them |
+| Workflows (the standing step) | `student-runtime-browser-gates.yml` parses; 10 jobs to 10, none lost, 105 steps to 109 |
+| `950-join.diff` `e33b3647aaff` (two record files now) | #950's head `30b66369cfe4` merged with the base stops at exactly those two files; the base's copy of each, then the diff: tree `54036efbd6b3`, the same as after patch 23 |
+
+**Records only, confirmed.** It stands only if #926, #958 and #954 land as the heads and by the recipes these
+trees were built from.
+
+**Not checked, and now the larger gap:** no build, browser check or suite on any tree of this cut, by me or (yet)
+by the lane. The lane's one full suite is running on `4c6b63094bea`, the end tree of the cut before this one,
+which does not hold #954. So the first full run of this set together with #954 will be CI's.
+
 **So: records only, confirmed.** The product code and tests are what was audited; the verdicts on those patches
 stand.
 
