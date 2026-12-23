@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| WORKSHEET-2-ANSWER-KEY `13b236a05448…`, on worksheet patch 1 | **TAKE WITH CHANGES** (one, tried), once the owner says yes; no wrong answer found |
 | DEMO-TRUE-SCREENS `b16400051eec…`, on the preview branch | **TAKE** |
 | QUESTION-BENCH-READS-SECTIONS `f0923eed236d…` | **TAKE WITH CHANGES** (one line), once the owner says yes |
 | QUESTION-BENCH-SUBMIT-COUNTS `66d6fa801d00…`, HONORS-MIX-READS-SECTIONS `a7bc72f2222c…` | **TAKE**, once the owner says yes |
@@ -51,6 +52,125 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## WORKSHEET-2-ANSWER-KEY: TAKE WITH CHANGES (one), once the owner says yes
+
+**Covers:** `claude/lane-worksheet-whole` at `e5830c00acc3`, `slice-patches/`, sha256 `13b236a05448a5a0c2f88164d3acca6c9ef013c687a5e605ba883fcdd597a937`. On main `5f52032a5c5c` with worksheet patch 1 (`b473c6fd9c05`) my tree is `9c378c26e716`, the lane's. On `06dfdc16382a` my trees are `e297bdc7afec` and `ba9996df22a2`, the lane's. Both patches also apply cleanly on main `44403d0d1fe9` (tree `04079a05d889`). Switch ledger: 0 offenders.
+
+**In short:** I found no printed answer that is wrong, and none that belongs to another version of the sheet. Nothing from the key reaches a student sheet. Nine questions print only part of their answer, and five kinds of answer have no test behind them. One change fixes both. Nothing printed is wrong without it, so if the patch is already moving it can land as it is, with the change right behind.
+
+### Is any printed answer wrong?
+
+All 1,729 built-in questions, for two made-up viewers (3,458), print an answer. What I checked, by my own work and not the lane's:
+
+| Kind | How | Wrong |
+| --- | --- | --- |
+| Step algebra, all 238 | My own reader puts 7,200 values, and each stated boundary, into the question's own equation | 0 |
+| Systems, 126 | Solved again from the equations in the prompt | 0 |
+| The other 174 systems and inequalities (79 different) | Read by hand: boundaries, solid or dashed, shading, corners | 0 |
+| Card sorts, sort boards, lines, polynomials and division, matrices, radicals, sequences, inverses, intervals, mappings, function graphs, new item formats, models and tables | Every different question read by hand, about 440. Answers that rest on a drawn graph or a hidden set of points I checked against the prompt only | 0 |
+| Questions in parts | 100 drawn at random and read by hand; the lane marks all of them | 0 |
+
+Against the key as it prints today, 680 answers change only a sign's look (`<=` to `≤`, `=: ` to `=`) and 114 are fuller or reworded. The one thing lost: a synthetic division used to say "(remainder −14)" and now shows it only as the last number of the bottom row.
+
+### Right for the version on the sheet?
+
+Yes. Over all 57 lesson files and three choices of student (one, another in honors, and none), 246 keys and teacher copies carry the same questions, numbers and choices as that student's sheet. Only the answer lines differ from what the old copy printed. The 48 lessons that need a student still refuse without one.
+
+### Can anything reach a student sheet?
+
+No. The 123 student sheets are the same before and after, and making one never asks for answers. In a built page the student sheet never starts the worker. When the worker's file is missing, when it fails, and when it sends back the wrong number of answers, a key is refused with "The answers could not be worked out, so no PDF was made. Check your connection and try again."; the student sheet still prints. The teacher sees that sentence in the usual "Could not export PDF" message (read in the code).
+
+### The one change
+
+1. **Nine questions print part of their answer.** Seven models (`m3l3-cw-1`, `m3l3-cw-12`, `m3l3h-cw-1`, `m3l3h-cw-10`, `dol3-review-q02`, `q_classwork-2_2_6`, `q_classwork-2_2_7`) ask for a table and the key leaves it out. `dol2r-pr-1` asks for every key attribute and the key gives the minimum, the axis and the range, with no intercepts, behavior or domain. `dol2r-cw-1` leaves out where the function rises and falls.
+2. **Five kinds are unguarded.** Of 14 faults I planted, 9 turned the tests red. Five stayed green: a sort board's group names swapped, independent and dependent swapped, the domain printed as the range, the meanings of x and y swapped, and a tool's values one line out. These are the kinds the lane says it does not mark.
+
+With the change below, all nine print in full, no other question loses anything, the file's 9 tests pass, and all five faults turn red. `dol5-review-q14` and `dol5-honors-q27` are also reworded, to the same answers. I did not run the full suite with it.
+
+```diff
+diff --git a/src/platform/resources/assignmentAnswerKeyLines.js b/src/platform/resources/assignmentAnswerKeyLines.js
+index 219106b42..7a4788682 100644
+--- a/src/platform/resources/assignmentAnswerKeyLines.js
++++ b/src/platform/resources/assignmentAnswerKeyLines.js
+@@ -168,17 +168,28 @@ const functionLines = (question) => {
+     asks(question, 'xIntercept', 'xInterceptExists') && Array.isArray(question.xIntercepts) && `x-intercept: ${crossings.map((point) => `(${pointText(point)})`).join(', ') || 'none'}`,
+     asks(question, 'zeros', 'xInterceptValue') && Array.isArray(question.xIntercepts) && `Zeros: ${zeros.join(', ') || 'none'}`,
+     asks(question, 'yIntercept', 'yInterceptExists') && 'yIntercept' in question && `y-intercept: ${question.yIntercept ? `(${pointText(question.yIntercept)})` : 'none'}`,
++    asks(question, 'extremePoint', 'extremeKind') && question.extreme?.point && `${question.extreme.kind === 'maximum' ? 'Maximum' : 'Minimum'}: (${pointText(question.extreme.point)})`,
++    asks(question, 'axisOfSymmetry') && question.axisOfSymmetry && `Axis of symmetry: ${readable(question.axisOfSymmetry)}`,
++    asks(question, 'behavior') && question.behavior && `Behavior: ${readable(question.behavior)}`,
+     asks(question, 'domain') && question.correctDomain && `Domain: ${setText(question.correctDomain)}`,
+     asks(question, 'range') && question.correctRange && `Range: ${setText(question.correctRange)}`,
+   ].filter(Boolean);
+ };
+ 
++const relationshipTable = (question) => {
++  const [, variable, rule] = /^\s*\w+\s*\(\s*(\w)\s*\)\s*=\s*(.+)$/.exec(clean(list(question.correctEquation)[0] ?? question.correctEquation).replace(/−/g, '-')) || [];
++  const line = rule && asks(question, 'table') ? lineOf(rule, '0', variable) : null;
++  const rows = line ? list(question.tableXValues) : [];
++  return rows.length ? `Table: ${rows.map((x) => `(${x}, ${shown(line.a * x + line.b)})`).join(', ')}` : null;
++};
++
+ const relationshipLines = (question) => {
+   const named = (id) => clean(list(question.quantities).find((entry) => entry?.id === id)?.label) || clean(id);
+   return [
+     question.correctIndependentId && `Independent quantity: ${named(question.correctIndependentId)}`,
+     question.correctDependentId && `Dependent quantity: ${named(question.correctDependentId)}`,
+     question.correctEquation && `Equation: ${readable(question.correctEquation)}`,
++    relationshipTable(question),
+     question.continuity && `Discrete or continuous: ${clean(question.continuity)}`,
+     question.correctDomain && `Domain: ${setText(question.correctDomain)}`,
+     question.correctRange && `Range: ${setText(question.correctRange)}`,
+@@ -200,6 +211,8 @@ const OWN = {
+   openSortBoard: boardLines,
+   functionGraph: completedTableLines,
+   relationshipModel: relationshipLines,
++  // A lesson's own summary may name only some of what the question asks.
++  functionCharacteristics: (question) => (clean(question.solutionReview?.answerSummary) ? functionLines(question) : []),
+   contextInterpretation: pointMeaningLines,
+ };
+ const PRINTED_BY_FIELD = new Set(['multiAnswer', 'matrixLab']);
+diff --git a/tests/platform/answerKeyAnswersEveryQuestion.test.mjs b/tests/platform/answerKeyAnswersEveryQuestion.test.mjs
+index 2e346bfc7..8e6c250d9 100644
+--- a/tests/platform/answerKeyAnswersEveryQuestion.test.mjs
++++ b/tests/platform/answerKeyAnswersEveryQuestion.test.mjs
+@@ -180,3 +180,17 @@ test('only a teacher screen can ask for the answers', () => {
+   files.filter((file) => /\/student\//i.test(file)).forEach((file) => (
+     assert.doesNotMatch(code.get(file), /teacherKitLoader|buildTeacherAssignmentWorksheetModel|editorPreflightWorker/, file)));
+ });
++
++test('one question of each kind no grader reads back, pinned: read by hand against its question', () => {
++  const linesOf = (id) => {
++    const found = everyQuestion.find(({ where }) => where.includes(` question ${id} `));
++    assert.ok(found, id);
++    return found.lines.join(' | ');
++  };
++  assert.equal(linesOf('m3t2l5h-p-14'), 'A region above both lines: y > 2x + 1 and y > 2x − 3; −4x + 2y > 6 and y > 2x − 5 | A region below both lines: y < −x + 4 and y < −x − 2; 6x + 3y ≤ 9 and y < −2x + 8 | A region between the lines: y > x − 2 and y < x + 6; x + y ≥ 3 and x + y ≤ 7 | No solution: y > 3x + 5 and y < 3x − 1; 2x − y > 4 and 2x − y < −1');
++  assert.equal(linesOf('m3l3-cw-12'), 'Independent quantity: Time hiking | Dependent quantity: Troop’s elevation | Equation: h(m)=4800−20m | Table: (0, 4800), (60, 3600), (120, 2400), (180, 1200), (240, 0) | Discrete or continuous: continuous | Domain: 0 ≤ m ≤ 240 | Range: 0 ≤ h ≤ 4800');
++  assert.equal(linesOf('tg-u1-h1'), 'Domain: −4 < x ≤ 6 | Range: 0 ≤ y < 5');
++  assert.equal(linesOf('dol2r-cw-1'), 'x-intercept: (−3, 0), (1, 0) | Zeros: −3, 1 | y-intercept: (0, 2) | Maximum: (−1, 4) | Axis of symmetry: x = −1 | Behavior: Increasing on (−∞, −1) and decreasing on (−1, ∞) | Domain: (-∞, ∞) | Range: (-∞, 4]');
++  assert.equal(linesOf('m3t2l1-pr-13'), 'x-coordinate: Number of months = 4 months | y-coordinate: Total cost = 56 dollars');
++  assert.equal(linesOf('tgp-u3-6'), '(f ∘ g)(2): 17 | (g ∘ f)(2): 9');
++});
+```
+
+### Smaller things, for later
+
+- `m4t1l3-cw-5` and `m4t1l3h-cw-5` ask for the nearest thousandth and the key prints `0.078125`, not `0.078`. It did before.
+- Sort answers name cards the paper does not show ("cards 1, 4", "Card A"). The key fits the screen. Printing the cards is the student sheet's matter.
+- Stacked fractions on neighbouring lines touch (Algebra 1 DOL 3 review, question 9). They can still be read.
+- "Predict at x =: 3.5" and "The zero of f is −20.: False" read oddly.
+
+### What I ran
+
+- The new test file, the four changed ones and every worksheet test: 64 pass, 0 fail, 0 skipped.
+- First load, by content with file names held still, against main `5f52032a`: 0 bytes and no changed file for sign in, student Home and teacher Home (both worksheet patches in).
+- Real PDFs from a production build, the app's own worker working out the answers, in the sealed browser at 1366 by 768: four keys, one teacher copy, one student sheet. Answers took under a second here. I used a small page that calls the app's own export, not the teacher's Export dialog. No outside host was tried.
+
+**Not run by me:** the full suite (the lane's: 22,137 run, 22,135 pass, 0 fail, 2 skipped), the Export dialog itself, and a slow Chromebook.
+
+**For the owner, in plain words:** today the answer key and teacher copy leave many questions with no answer in words. With this, every built-in question has one. If the answers cannot be worked out, the teacher gets a message and no PDF instead of a key with gaps. Student worksheets do not change. There is no switch. Is that all right to go live?
 
 ## THE DEMO SCHOOL'S TRUE SCREENS (demo sample work, slice 1): TAKE, for the preview branch
 
