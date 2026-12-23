@@ -13,6 +13,10 @@ Read-only on product code. Emulators only, invented people, nothing from product
 Severity: BLOCKER = the teacher cannot go on, or acts on someone else's class. SERIOUS = wrong or misleading, and they will probably need help. MINOR = slows or confuses.
 SHOWN = driven and seen. READ = from code only.
 
+## Every picture and measure here is in the wrong font (added 23 December, 14:20 UTC)
+
+This container draws the app's text in Inter; CI draws it in DejaVu Sans, which is wider. **All 77 pictures (S01 to S77) are in Inter.** Words, numbers and behaviour stand. **Not counted until seen again in CI's fonts:** anything measured or judged by size, cut-off, wrapping or scrolling. On this page: findings 11 and 43 (page lengths) and 26 (558 px), the phone and picture checks that found "no page scrolled sideways" and "none was found", Polish notes P8, P12 and P16, and P42's button height. In the wider font a cut-off would more likely be worse than better, so the "none found" lines are the ones to doubt.
+
 ## How it was driven
 
 - **Driver:** the real app (`index.html`) on a Vite dev server, with `src/firebase.js` and `src/firebaseApp.js` swapped (`tests/browser/emulator/swapModules.mjs`) for a connection to the Auth, Firestore, Functions and Storage emulators, project `demo-first-hour`. Real `firestore.rules`, real functions. Playwright's Chromium, 1366×768, one browser profile per person. The driver scripts are not committed.
@@ -650,6 +654,12 @@ No file the nine change was touched by any merge since `c9734b4b6bbe`, and none 
 **On `474dd9eef5ed`, with the nine (finished):** the rules suite 0 (481 pass), `test:secure-exam-auto-finalize` 0 (11 pass), `test:callable-boundaries:emulator` 0 (108 pass), and the browser jobs `pass3-secure-screens`, `pass3-test-cycle-rich-tools` and `pass3-test-cycle-lifecycle` PASS. **The known resize red is gone** with #942: `secureExamNavigation.mjs` exits 0 on main alone (610 checks) and with the nine.
 
 **Main moved once more, to `0d0883f236ff` (#944).** The nine and the fix below apply unchanged together, tree `0c21fd3dcc57`, `ledger:switches` 0; no file in common.
+
+### Which browser results stand after the font correction
+
+- **Again in CI's fonts, on `474dd9eef5ed`, same exit codes:** `studentGradesRaise.mjs` with `grades-caught-up`: new check on the patched app 0; main's check on the patched app 1, at the one sentence, laptop and phone, and nowhere else; main's check on main 0; new check on main 1.
+- **Stand as they are, drawn in Inter** (they read behaviour or data and measure no box): `teacherSignalsJourneys`, `walkthroughJourneys`, `prerequisiteEarlyJourneys`, `askMyTeacherJourneys`, `draftSaveNoticeReloadJourneys`, `resizeLoopJourneys`, `studentNameJourneys`; and finding 77's typed runs, exit codes and planted faults, which read values and where the cursor is.
+- **Not counted, being run again on the nine in CI's fonts:** every other browser command above. Each measures at least one box: the rest of the `teacher`, `teacher-case-review` and `pass3-student-journeys` jobs, `pass3-student-screens-2`, `pass3-secure-screens`, both Test Cycle jobs and `browser-accessibility-keyboard-and-names`.
 
 ### `step-keeps-the-cursor` (`f049628af943`), the cure of finding 77, HELD
 
