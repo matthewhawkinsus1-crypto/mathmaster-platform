@@ -1045,7 +1045,9 @@ First load by content, measured before the re-cut: the same 740 files, budgets m
 
 **All eleven together** on `c9734b4b6bbe`: tree `dabf73bac19f65664b58b370f0ede702ca6eb097`. `switch-ledger.mjs --base c9734b4b6bbe` exit 0, `npm run lint` exit 0, `audit-theme-colors.mjs` exit 0. When they go in together, the ledger's own record files collide for TEKS-PATHWAY-KEEPS-PLACE, TEKS-PATHWAY-WORDS and DISCIPLINE-UNDO-KEEPS-PLACE: the code applies, and the records are written again by the script.
 
-**CI's browser jobs.** All 27 jobs chosen for these patches load a file that moved (traced through each check's imports: `App.jsx`, `TeacherWorkspace.jsx`, the shared graders or the switches file), so all 27 are owed again on `c9734b4b6bbe`. The run in progress is on `2e9ff54b9927` and is evidence for that commit only.
+**CI's browser jobs.** All 27 jobs chosen for these patches load a file that moved (traced through each check's imports: `App.jsx`, `TeacherWorkspace.jsx`, the shared graders or the switches file), so all 27 are owed again on `c9734b4b6bbe`. The run on `2e9ff54b9927` was stopped at 10:21 UTC, as the lanes lead asked, and the run on `c9734b4b6bbe` was started.
+
+What had finished on `2e9ff54b9927` (tree `6cbf5af3597e`), evidence for that commit only: 8 of 27 passed, 0 failed, 2 stopped part way, 17 not started. Passed: accessibility ratchet; contrast and targets; contrast dark; keyboard and names; teacher large text 1, 2 and 3; teacher screens sweep 1.
 
 **Still owed on `c9734b4b6bbe`, so no patch here is READY yet:** the 27 browser jobs, `tests/platform`, `tests/tools`, CI's other plain checks, and the first load by content.
 
