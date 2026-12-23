@@ -2,6 +2,32 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 23 December 2026, 14:35 UTC: `DEMO-PRACTICE-TESTS` DELIVERED, the eighteenth; and CI's font
+
+**One patch, last, after `DEMO-ONE-SKIP`.** sha256 `9d0e492417f0ce1f45f40dbbcc5066c00020fdada50873473873d29cc13525e9`. Tree `275c33958cb7af22165379daa3ce6870a1066e91` on the preview's `2c206ff76`; `2f3321b0fc567a157df030c3c6f53f76d2ffe1f9` on `58fc4d254`. Nine files, all under `tests/`. No product or server file changes; nothing in the first load.
+
+**What a visitor sees.** Grading → Tests ([teacher](demo-sample-work/tests-teacher.png)) lists nine practice tests of Algebra II, Period 3: five handed in and released, one handed in and waiting for the teacher, one under way, one locked after the student left it three times, one not started. Unlock, Pause, Release and Create session work. A test set for Devon can be taken as Devon ([student](demo-sample-work/tests-student.png)). The two being taken have no time limit, so none runs out while a visitor looks.
+
+**How.** All nine were set, dealt, answered and marked by the server's own functions, and the page runs the same file: `createSecureExamSession`, `startSecureExamSession`, `issueSecureExamQuestion`, `saveSecureExamDraft`, `submitSecureExamResponse`, `recordSecureExamIntegrityEvent`, `finalizeSecureExam`, `getStudentSecureExamReview`, `listStudentSecureExamSessions`, `listProctorExamSessions`, `proctorExamAction` (`functions/testCycleFunctions.js`, unchanged). The file and the exams' questions load only when a Tests screen asks for them: 2.4 MB, and 10 MB when a question is dealt, in the preview's build only.
+
+**Edited check, named:** `demoEveryScreen.mjs`. Old: both Tests screens could be empty ("slice 4"), and otherwise needed only the word "Released" or "In progress". New: they must show at least six handed in, one under way, one not started and one locked. Stricter.
+
+| Ran on `275c33958cb7`, all eighteen | Result |
+| --- | --- |
+| Full platform suite | exit 0: 22,579 tests, 22,577 pass, 0 fail, 2 skipped |
+| `tests/tools`; CI's plain checks | 2,031 of 2,031; exit 0 each, but `audit:theme-colors`, the preview's own |
+| `demoSchoolPracticeTests.test.mjs` | 5 of 5. Broken seven ways, red each time |
+| `demoEveryScreen.mjs`, 1366 by 768, **CI's font** | exit 0, 62 screens. On a build without the tests: exit 1 |
+| The preview's own driver, **CI's font** | exit 0 |
+| Tests screens worked by hand, both views, **CI's font** | no error on the page or in its log |
+
+**Not run:** submitting a whole test by hand on screen (the test file does it, for all four exams), phone sizes, Firefox, Safari, the emulator suites, CI's browser jobs, a build with `main`'s newer server files.
+
+**CI's font** (the lanes lead's ruling, 14:12 UTC). Until now every browser run and picture here was drawn in Inter.
+- **Not counted, and run again:** the preview's driver, because it also fails a page that scrolls sideways. Again in CI's font, on all eighteen: exit 0.
+- **Kept, "drawn in Inter":** `demoEveryScreen.mjs` reads only words. It was run again all the same: exit 0.
+- **Nothing went red.** Every earlier picture on this page is in Inter. The two linked above are in CI's font.
+
 ## 23 December 2026, 13:40 UTC: base change. `main` is at `0d0883f236ff`
 
 The lanes lead's rulings of 12:55, 12:59 and 13:16 UTC: finish a run in progress and label it by its base; then look again on the new `main`. (`480698680928` is the third move, `474dd9eef5ed` the fourth. I found a fifth, `0d0883f236ff09ea0276b275b392b8e7cb9c8619`.)
