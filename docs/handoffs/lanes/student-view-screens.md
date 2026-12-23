@@ -23,7 +23,11 @@ Branch `claude/lane-student-view-screens`, from `main` `c874fbe1d87f`. Everythin
 | 232 | Reproduced, and worse: an exit ticket nobody answered reads "All submitted" | Cut: `ROW-232-closed-unanswered.patch` (`fc844bfe`). Full suite queued. Then audit eleven and the owner's yes |
 | 494 | Reproduced in all three; Recovery also loses the drawing on moving to another question and back | Cut: `ROW-494-scratchpad-kept.patch` (`39656e05`). Full suite queued. Then audit eleven and the owner's yes |
 | 236, 233 | Both reproduced: a Test showed only "internal", on Start too | Cut: `ROW-236-233-connection-words.patch` (`83ec3b86`). Full suite queued. Then audit eleven and the owner's yes |
-| 517, 518, 194, 519, 520 | Given 23 December, 13:30 UTC | Being looked into |
+| 517 | Reproduced: the boxes closed, and the Library copy took the dates | Cut on main `0d0883f23`: `ROW-517-assign-needs-a-class.patch` (`de315e7f`). Full suite queued. Then audit eleven and the owner's yes |
+| 194 | Reproduced | Cut on main `0d0883f23`: `ROW-194-classroom-not-linked-notice.patch` (`356d05cc`). Full suite queued. Then audit eleven and the owner's yes |
+| 518 | Reproduced; the course messages printed family names too | Cut on main `0d0883f23`: `ROW-518-honors-no-program-words.patch` (`5b3783e1`). Full suite queued. Then audit eleven and the owner's yes |
+| 519 | The teacher's page had it, in small text below the checks, and could still say "Open to students" | Cut on main `0d0883f23`: `ROW-519-test-on-hold-teacher-notice.patch` (`6231a3bf`). Full suite queued. Then audit eleven and the owner's yes |
+| 520 | Reproduced: the server stops the clock for a teacher's pause, and the words said it kept running | Cut on main `0d0883f23`: `ROW-520-paused-test-says-so.patch` (`b9f1d97e`). Full suite queued. Then audit eleven and the owner's yes |
 
 The integrator, 11:28 UTC: 405 stands as cut (the lesson's own deadline still closes it, as for Classwork). 459 lands after `LEFT-THE-LESSON` and `POLISH-48`; a joined cut on those two follows once the polish fixes lane publishes them on main `5e709c6d28ac`. 163 is accepted as not reproduced.
 

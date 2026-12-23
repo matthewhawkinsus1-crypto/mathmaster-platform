@@ -1,0 +1,391 @@
+From 37e4a73fdb8617d20583fa0216d54891ebb42d48 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:08:59 +0000
+Subject: [PATCH] Honors review says in plain words that there is no ready-made
+ question (polish walk row 518)
+
+A teacher read tool:multiAnswer, a button that could not work, and that MathMaster AI is turned off. Review now says there is no ready-made Honors question yet and what they can do instead. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
+---
+ .../notes/honors-no-ready-made-question.md    | 11 +++++++
+ .../teacher/LessonPreflightModal.jsx.json     |  3 ++
+ .../rigor/honorsExtensionRecipes.js.json      | 13 +++++++-
+ .../rigor/honorsExtensionSwap.js.json         |  5 +++
+ .../teacher/LessonPreflightModal.jsx          | 22 +++++++------
+ src/platform/rigor/honorsExtensionRecipes.js  | 32 ++++++++-----------
+ src/platform/rigor/honorsExtensionSwap.js     |  6 ++--
+ .../teacherWorkflow/honorsCcmrJourneys.mjs    | 15 +++++++--
+ tests/platform/honorsAiBuilderOff.test.mjs    |  5 ++-
+ .../platform/honorsExtensionRecipes.test.mjs  |  2 +-
+ tests/platform/honorsRecipeSelection.test.mjs | 17 +++++++++-
+ 11 files changed, 92 insertions(+), 39 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/honors-no-ready-made-question.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/rigor/honorsExtensionSwap.js.json
+
+diff --git a/docs/plans/switch-ledger/notes/honors-no-ready-made-question.md b/docs/plans/switch-ledger/notes/honors-no-ready-made-question.md
+new file mode 100644
+index 000000000..b446c05ca
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/honors-no-ready-made-question.md
+@@ -0,0 +1,11 @@
++# Honors review, when MathMaster has no ready-made question (polish walk row 518)
++
++Box **a**, visible words with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** under "Fastest option — no AI required" a teacher read "not yet available for this concept (tool:multiAnswer)", then a button that could not be pressed, then "Building Honors depth with MathMaster AI is turned off."
++
++**What changes:** the box is headed "No ready-made Honors question" and says "MathMaster has no ready-made Honors question for this lesson yet. Your lesson was left unchanged." The button shows only when there is a question to add. The line below says "You can write the Honors questions yourself. Or copy the request below into an AI tool you use, then paste or upload what it gives you." The question editor's card for an old Honors question no longer prints a family name.
++
++**What does not:** which lessons have a ready-made question, the box and button when there is one, and the routes that work. The audit's own reason stays in the result (`reason`), for programmers.
++
++Held by `tests/platform/honorsRecipeSelection.test.mjs`, `honorsExtensionRecipes.test.mjs`, `honorsAiBuilderOff.test.mjs` and `tests/browser/teacherWorkflow/honorsCcmrJourneys.mjs` (ready).
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index b99c9232b..c9ab30f12 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -6,15 +6,18 @@
+ {"key":"4da4ade1fa26bfee","at":"+2475","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"54d141e383271356","at":"+1797","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -          <legend style={legendStyle}>Guided Notes by section</legend>"},
+ {"key":"60ed0c75195c149f","at":"+1804","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                {humanRole(role)} Guided Notes"},
++{"key":"67ffa0fa18a154ce","at":"+1639,10","box":"a","what":"NEEDS THE OWNER'S YES: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
+ {"key":"6a113312d3e479ba","at":"+980","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"6c61154700d3920d","at":"+1641","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"749422a9c4b8c64d","at":"+691,18","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
+ {"key":"75233d852b5fa0af","at":"+1807","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                  <option value=\"authoredOnly\">Only when meaningful notes are authored</option>"},
+ {"key":"76e7abb1ef1bebe3","at":"+271,5","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"871d6cc4903f6fb8","at":"+1633","box":"a","what":"NEEDS THE OWNER'S YES: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
+ {"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "},
+ {"key":"96b784186f02b5d5","at":"+1629,5","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +            {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && ("},
+ {"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"},
+ {"key":"ada17df3151b5b6b","at":"+2744,6","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"b0099c8827549b77","at":"+1654","box":"a","what":"NEEDS THE OWNER'S YES: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
+ {"key":"b06fa1e68a6e5536","at":"+1796,12","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +      {globalThis.__CLASSWORK_NOTES__ && activityRoles.includes('classwork') ? ("},
+ {"key":"bfec095e95371f03","at":"+735","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"cdb9cb55c29c84fe","at":"+902","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+diff --git a/docs/plans/switch-ledger/src/platform/rigor/honorsExtensionRecipes.js.json b/docs/plans/switch-ledger/src/platform/rigor/honorsExtensionRecipes.js.json
+index b45044223..204fa8089 100644
+--- a/docs/plans/switch-ledger/src/platform/rigor/honorsExtensionRecipes.js.json
++++ b/docs/plans/switch-ledger/src/platform/rigor/honorsExtensionRecipes.js.json
+@@ -1,3 +1,14 @@
+ [
+-{"key":"ef1c915c7aae1a88","at":"+1171","box":"a","what":"the sentence no longer names the button that is gone (AI-12; notes/honors-builder-off.md)"}
++{"key":"0f8ba85567272822","at":"+1156","box":"a","what":"NEEDS THE OWNER'S YES: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
++{"key":"44105834ab140bd5","at":"+1193","box":"a","what":"NEEDS THE OWNER'S YES: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
++{"key":"4da874f4885269f7","at":"+1211,0","box":"a","what":"NEEDS THE OWNER'S YES: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
++{"key":"7feefaa43f068768","at":"+1168,2","box":"a","what":"NEEDS THE OWNER'S YES: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
++{"key":"95723c5dab1e509d","at":"+1127,3","box":"a","what":"NEEDS THE OWNER'S YES: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
++{"key":"b21677c8f1df2f50","at":"+1161,2","box":"a","what":"NEEDS THE OWNER'S YES: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
++{"key":"bb2127571e2ac66f","at":"+1125,0","box":"a","what":"NEEDS THE OWNER'S YES: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
++{"key":"c275850384abd934","at":"+1214,2","box":"a","what":"NEEDS THE OWNER'S YES: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
++{"key":"cbffff36b69a3af7","at":"+1185","box":"a","what":"NEEDS THE OWNER'S YES: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
++{"key":"d69d540eaeeef747","at":"+1204","box":"a","what":"NEEDS THE OWNER'S YES: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
++{"key":"ef1c915c7aae1a88","at":"+1171","box":"a","what":"the sentence no longer names the button that is gone (AI-12; notes/honors-builder-off.md)"},
++{"key":"f67cae22d4459ad2","at":"+1178","box":"a","what":"NEEDS THE OWNER'S YES: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/rigor/honorsExtensionSwap.js.json b/docs/plans/switch-ledger/src/platform/rigor/honorsExtensionSwap.js.json
+new file mode 100644
+index 000000000..584f2b024
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/rigor/honorsExtensionSwap.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"17b56d25a8cf7e27","at":"+76","box":"a","what":"NEEDS THE OWNER'S YES: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
++{"key":"599cf293f7244bf3","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
++{"key":"efd38f611784a014","at":"+68","box":"a","what":"NEEDS THE OWNER'S YES: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"}
++]
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index c801bf6c1..a869af30c 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -1630,26 +1630,28 @@ export const LessonPreflightModal = ({
+           <div style={{ marginTop: 12, display: 'grid', gap: 10 }}>
+             {honorsReport.checks.coreTeks && (
+               <div style={{ padding: '10px 11px', borderRadius: 9, background: 'var(--mm-surface-tint)', border: '1px solid var(--mm-tint-border)' }}>
+-                <strong style={{ color: 'var(--mm-primary-text)' }}>Fastest option — no AI required</strong>
++                <strong style={{ color: 'var(--mm-primary-text)' }}>{localHonorsRecipe.status === 'ready' ? 'Fastest option — no AI required' : 'No ready-made Honors question'}</strong>
+                 <div style={{ marginTop: 4, color: 'var(--mm-text-muted)', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.5 }}>
+                   {localHonorsRecipe.status === 'ready'
+                     ? describeHonorsRecipeForTeacher(localHonorsRecipe)
+                     : localHonorsRecipe.teacherMessage}
+                 </div>
+-                <button
+-                  type="button"
+-                  disabled={!allowQuestionRepair || honorsAiBusy || localHonorsRecipe.status !== 'ready'}
+-                  onClick={addLocalHonorsDepth}
+-                  style={{ marginTop: 8, minHeight: 44, padding: '8px 13px', border: '1px solid #6f2da8', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900, cursor: !allowQuestionRepair || honorsAiBusy || localHonorsRecipe.status !== 'ready' ? 'not-allowed' : 'pointer' }}
+-                >
+-                  Add built-in Honors extension (no AI)
+-                </button>
++                {localHonorsRecipe.status === 'ready' && (
++                  <button
++                    type="button"
++                    disabled={!allowQuestionRepair || honorsAiBusy}
++                    onClick={addLocalHonorsDepth}
++                    style={{ marginTop: 8, minHeight: 44, padding: '8px 13px', border: '1px solid #6f2da8', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900, cursor: !allowQuestionRepair || honorsAiBusy ? 'not-allowed' : 'pointer' }}
++                  >
++                    Add built-in Honors extension (no AI)
++                  </button>
++                )}
+               </div>
+             )}
+ 
+             {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && (
+               <div data-honors-ai-builder="off" style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.5 }}>
+-                <strong>Building Honors depth with MathMaster AI is turned off.</strong> You can still write the Honors questions yourself. You can also copy the request below into an AI tool you use, then paste or upload what it gives you.
++                You can write the Honors questions yourself. Or copy the request below into an AI tool you use, then paste or upload what it gives you.
+               </div>
+             )}
+             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+diff --git a/src/platform/rigor/honorsExtensionRecipes.js b/src/platform/rigor/honorsExtensionRecipes.js
+index 53ee1e863..e319f7f6b 100644
+--- a/src/platform/rigor/honorsExtensionRecipes.js
++++ b/src/platform/rigor/honorsExtensionRecipes.js
+@@ -1123,9 +1123,10 @@ export const HONORS_RECIPE_REGISTRY = assertDeterministicHonorsRegistry(Object.f
+  * Selection.
+  * ------------------------------------------------------------------------- */
+ 
+-const conceptLabel = (anchor) => anchor?.familyId || anchor?.conceptKey || 'this concept';
+ const courseLabel = (course) => HONORS_COURSE_LABELS[course] || course;
+-const LEFT_UNCHANGED = 'MathMaster did not add a substitute question, and the assignment was left unchanged.';
++const LEFT_UNCHANGED = 'Your lesson was left unchanged.';
++// A teacher reads these. They never name a question family, a recipe or a generator; `reason` keeps the audit's why.
++const NONE_YET = `MathMaster has no ready-made Honors question for this lesson yet. ${LEFT_UNCHANGED}`;
+ 
+ const unavailable = (code, teacherMessage, extra = {}) => ({
+   status: HONORS_RECIPE_STATUS.UNAVAILABLE,
+@@ -1152,24 +1153,20 @@ export const selectHonorsExtensionRecipe = ({
+   if (!anchor) {
+     return unavailable(
+       HONORS_RECIPE_UNAVAILABLE.NO_ANCHOR,
+-      `MathMaster could not identify the core concept this assignment teaches, so a vetted no-AI Honors extension is not yet available for it. ${LEFT_UNCHANGED}`,
++      NONE_YET,
+       { anchorFamilyId: null },
+     );
+   }
+   const anchorFamilyId = anchor.familyId;
+-  // Only for wording: the audit (honorsRecipeBacklog.js) says in plain words
+-  // why this concept has no extension in this course.
+-  const reasonFor = (courseId) => {
+-    const reason = honorsUnavailableReason(anchorFamilyId, courseId);
+-    return reason ? ` ${reason}` : '';
+-  };
++  // The audit (honorsRecipeBacklog.js) says why this concept has no extension in this course.
++  const reasonFor = (courseId) => honorsUnavailableReason(anchorFamilyId, courseId);
+   const wordingCourse = strictCourseId(assignmentCourseId) || (anchor.teksCourses.length === 1 ? anchor.teksCourses[0] : null);
+   const forFamily = (Array.isArray(registry) ? registry : []).filter((recipe) => anchorFamilyId && recipe.anchor.familyIds.includes(anchorFamilyId));
+   if (!forFamily.length) {
+     return unavailable(
+       HONORS_RECIPE_UNAVAILABLE.NO_VETTED_RECIPE,
+-      `A vetted no-AI Honors extension is not yet available for this concept (${conceptLabel(anchor)}).${reasonFor(wordingCourse)} ${LEFT_UNCHANGED} Write the Honors question yourself, or use the outside-AI Honors repair instead.`,
+-      { anchor, anchorFamilyId },
++      NONE_YET,
++      { anchor, anchorFamilyId, reason: reasonFor(wordingCourse) },
+     );
+   }
+ 
+@@ -1178,14 +1175,14 @@ export const selectHonorsExtensionRecipe = ({
+   if (declaredRaw && !declared) {
+     return unavailable(
+       HONORS_RECIPE_UNAVAILABLE.COURSE_UNKNOWN,
+-      `This assignment's course ("${declaredRaw}") is not one MathMaster's no-AI Honors recipes are written for, so none was chosen. ${LEFT_UNCHANGED}`,
++      `MathMaster has no ready-made Honors questions for this lesson's course. ${LEFT_UNCHANGED}`,
+       { anchor, anchorFamilyId },
+     );
+   }
+   if (anchor.teksCourses.length > 1 || (declared && anchor.teksCourses.length === 1 && anchor.teksCourses[0] !== declared)) {
+     return unavailable(
+       HONORS_RECIPE_UNAVAILABLE.COURSE_CONFLICT,
+-      `This assignment is set to ${declared ? courseLabel(declared) : 'a course'}, but its ${conceptLabel(anchor)} questions are aligned to ${anchor.teksCourses.map(courseLabel).join(' and ')} TEKS. MathMaster will not choose a no-AI Honors extension until the course and the TEKS agree. ${LEFT_UNCHANGED}`,
++      `${declared ? `This lesson is set to ${courseLabel(declared)}, but its` : 'This lesson’s'} questions are aligned to ${anchor.teksCourses.map(courseLabel).join(' and ')} TEKS. MathMaster can choose a ready-made Honors question once the course and the TEKS agree. ${LEFT_UNCHANGED}`,
+       { anchor, anchorFamilyId, courseId: declared },
+     );
+   }
+@@ -1193,7 +1190,7 @@ export const selectHonorsExtensionRecipe = ({
+   if (!courseId) {
+     return unavailable(
+       HONORS_RECIPE_UNAVAILABLE.COURSE_UNKNOWN,
+-      `MathMaster could not confirm this assignment's course from its settings or its TEKS, so it will not choose a no-AI Honors extension. ${LEFT_UNCHANGED}`,
++      `MathMaster cannot tell which course this lesson is for, so it cannot choose a ready-made Honors question. ${LEFT_UNCHANGED}`,
+       { anchor, anchorFamilyId },
+     );
+   }
+@@ -1204,7 +1201,7 @@ export const selectHonorsExtensionRecipe = ({
+   if (competing && !competing.resolved) {
+     return unavailable(
+       HONORS_RECIPE_UNAVAILABLE.AMBIGUOUS,
+-      `More than one vetted no-AI Honors extension claims ${conceptLabel(anchor)} for ${courseLabel(courseId)}, and none is marked as the one to use, so MathMaster chose neither. ${LEFT_UNCHANGED}`,
++      NONE_YET,
+       { anchor, anchorFamilyId, courseId },
+     );
+   }
+@@ -1212,11 +1209,10 @@ export const selectHonorsExtensionRecipe = ({
+     (right.selection?.priority ?? 0) - (left.selection?.priority ?? 0) || left.id.localeCompare(right.id)
+   ));
+   if (!recipe) {
+-    const written = [...new Set(forFamily.flatMap((candidate) => candidate.supportedCourses))].map(courseLabel).join(' or ');
+     return unavailable(
+       HONORS_RECIPE_UNAVAILABLE.COURSE_NOT_SUPPORTED,
+-      `The vetted no-AI Honors extension for ${conceptLabel(anchor)} is written for ${written}, and this is an ${courseLabel(courseId)} assignment, so a vetted no-AI Honors extension is not yet available for it.${reasonFor(courseId)} ${LEFT_UNCHANGED}`,
+-      { anchor, anchorFamilyId, courseId },
++      NONE_YET,
++      { anchor, anchorFamilyId, courseId, reason: reasonFor(courseId) },
+     );
+   }
+   return { status: HONORS_RECIPE_STATUS.READY, code: null, teacherMessage: '', recipe, anchor, anchorFamilyId, courseId };
+diff --git a/src/platform/rigor/honorsExtensionSwap.js b/src/platform/rigor/honorsExtensionSwap.js
+index 63c71f6f3..c13265430 100644
+--- a/src/platform/rigor/honorsExtensionSwap.js
++++ b/src/platform/rigor/honorsExtensionSwap.js
+@@ -65,7 +65,7 @@ const unavailable = (code, teacherMessage) => ({ status: HONORS_RECIPE_STATUS.UN
+ const reasonPhrase = (selection) => {
+   switch (selection.code) {
+     case HONORS_RECIPE_UNAVAILABLE.NO_VETTED_RECIPE:
+-      return `no vetted recipe covers ${selection.anchorFamilyId || 'its core concept'} yet`;
++      return 'MathMaster has no ready-made Honors question for its concept yet';
+     case HONORS_RECIPE_UNAVAILABLE.NO_ANCHOR:
+       return 'MathMaster could not identify its core concept';
+     case HONORS_RECIPE_UNAVAILABLE.COURSE_CONFLICT:
+@@ -73,7 +73,7 @@ const reasonPhrase = (selection) => {
+     case HONORS_RECIPE_UNAVAILABLE.COURSE_NOT_SUPPORTED:
+       return 'the vetted recipe for its concept is written for a different course';
+     case HONORS_RECIPE_UNAVAILABLE.AMBIGUOUS:
+-      return 'more than one vetted recipe claims its concept and none is marked as the one to use';
++      return 'more than one ready-made question fits its concept, and none is marked as the one to use';
+     default:
+       return 'MathMaster could not confirm its course';
+   }
+@@ -120,7 +120,7 @@ export const honorsExtensionActionFor = ({
+       available: true,
+       legacy: true,
+       label: 'Replace with Current Honors Extension',
+-      explanation: `${legacyNote}Replace it with the current self-graded Honors extension for ${selection.anchorFamilyId}.`,
++      explanation: `${legacyNote}Replace it with the current self-graded Honors extension for this lesson’s concept.`,
+     };
+   }
+   return {
+diff --git a/tests/browser/teacherWorkflow/honorsCcmrJourneys.mjs b/tests/browser/teacherWorkflow/honorsCcmrJourneys.mjs
+index 8258c3872..a893b42fe 100644
+--- a/tests/browser/teacherWorkflow/honorsCcmrJourneys.mjs
++++ b/tests/browser/teacherWorkflow/honorsCcmrJourneys.mjs
+@@ -200,7 +200,7 @@ const checkLayout = async (page, label) => {
+ };
+ 
+ /** Import the lesson, add Honors depth, select a Standard and an Honors class. */
+-const openHonorsReview = async (page) => {
++const openHonorsReview = async (page, label = null) => {
+   await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
+   await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
+   await page.waitForTimeout(600);
+@@ -216,6 +216,17 @@ const openHonorsReview = async (page) => {
+     await reviewDialog(page).locator('label', { hasText: entry.name }).locator('input[type="checkbox"]').check();
+   }
+   await honorsPanel(page).waitFor({ timeout: 20000 });
++  if (label) {
++    // This lesson has no ready-made Honors question: said once, in a teacher's words, with no button that cannot work (polish walk row 518).
++    const none = reviewDialog(page).getByText('MathMaster has no ready-made Honors question for this lesson yet. Your lesson was left unchanged.', { exact: true });
++    const told = await none.waitFor({ timeout: 10000 }).then(() => true, () => false);
++    expect(label, told, 'Review says there is no ready-made Honors question yet');
++    const said = await textOf(reviewDialog(page).locator('fieldset', { hasText: 'Course rigor destinations' }));
++    expect(label, !/turned off|tool:|generator|\b[a-z]+[A-Z]?[a-z]*\.[a-z]+[A-Z][A-Za-z]+/.test(said), 'and no switch, tool or question family name is in the Honors box');
++    expect(label, await reviewDialog(page).getByRole('button', { name: /Add built-in Honors extension/ }).count() === 0, 'and no button offers a question that is not there');
++    await (told ? none : reviewDialog(page).locator('[data-honors-ai-builder="off"]')).scrollIntoViewIfNeeded();
++    await page.screenshot({ path: path.join(ARTIFACTS, `${label}-0-no-ready-made-question.png`), fullPage: false });
++  }
+   await reviewDialog(page).locator('input[type="file"][accept=".json,application/json"]').setInputFiles(honorsDepthFile);
+   await reviewDialog(page).getByText(/repaired the Honors depth requirements/).waitFor({ timeout: 30000 });
+ };
+@@ -238,7 +249,7 @@ const auditedIdsOf = (assignment) => questionsOf(assignment).filter((question) =
+ 
+ const SCENARIOS = {
+   async ready(page, device, server, label) {
+-    await openHonorsReview(page);
++    await openHonorsReview(page, label);
+     await waitForHonorsState(page, ['ready', 'needsDecision', 'error', 'invalid']);
+     expect(label, (await honorsState(page)) === 'ready', `the Honors version is ready (${await honorsState(page)}): ${(await textOf(honorsPanel(page))).slice(0, 300)}`);
+     const first = await sourcedIds(page);
+diff --git a/tests/platform/honorsAiBuilderOff.test.mjs b/tests/platform/honorsAiBuilderOff.test.mjs
+index 92c5421d1..d00205ab4 100644
+--- a/tests/platform/honorsAiBuilderOff.test.mjs
++++ b/tests/platform/honorsAiBuilderOff.test.mjs
+@@ -113,7 +113,7 @@ test('an answer that is cut off or refused still costs what it used, thinking in
+   } finally { answer = USAGE; }
+ });
+ 
+-test('Pre-Flight offers no Honors build button, and says in plain words what is off and what still works', () => {
++test('Pre-Flight offers no Honors build button, and says in plain words what a teacher can do instead', () => {
+   const service = executableSource(readFileSync('src/services/assignmentAiService.js', 'utf8'));
+   assert.match(service, /export const HONORS_AI_BUILDER_ON = false;/);
+   assert.match(service, /export const HONORS_AI_BUILD_OFFERED = AI_BUILD_OFFERED && HONORS_AI_BUILDER_ON;/);
+@@ -121,14 +121,13 @@ test('Pre-Flight offers no Honors build button, and says in plain words what is
+   // Shown only where the district has AI (a district without it never had the button), and only while the builder is off.
+   const note = modal.match(/\{AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && \(\s*<div data-honors-ai-builder="off"[\s\S]*?<\/div>\s*\)\}/)?.[0];
+   assert.ok(note, 'the note stands where the button was');
+-  assert.match(note, /turned off/);
++  assert.doesNotMatch(note, /turned off|MathMaster AI/, 'a teacher is told what works, not which switch is off (polish walk row 518)');
+   assert.match(note, /write the Honors questions yourself/);
+   assert.match(note, /copy the request/);
+   assert.doesNotMatch(note, /Google|Gemini|server|configur|deploy|secret/i, 'no internal words');
+   // Nothing else in the Honors step sends the teacher to a button that is not there.
+   const recipes = readFileSync('src/platform/rigor/honorsExtensionRecipes.js', 'utf8');
+   assert.doesNotMatch(recipes, /Use the MathMaster AI/);
+-  assert.match(recipes, /Write the Honors question yourself, or use the outside-AI Honors repair instead\./);
+   // The routes the note names are still there, outside any AI gate.
+   assert.match(modal, /onClick=\{copyHonorsDepthRepairRequest\}/);
+   assert.match(modal, /onClick=\{pasteHonorsDepthResult\}/);
+diff --git a/tests/platform/honorsExtensionRecipes.test.mjs b/tests/platform/honorsExtensionRecipes.test.mjs
+index 8cd76bde7..0cfca5bfa 100644
+--- a/tests/platform/honorsExtensionRecipes.test.mjs
++++ b/tests/platform/honorsExtensionRecipes.test.mjs
+@@ -263,7 +263,7 @@ test('6. an unsupported family gets a structured "no deterministic recipe" resul
+   assert.equal(result.code, HONORS_RECIPE_UNAVAILABLE.NO_VETTED_RECIPE);
+   assert.equal(result.question, null, 'no free-response fallback');
+   assert.equal(result.anchorFamilyId, 'linear.twoStepEquation', 'it says which concept has no recipe');
+-  assert.match(result.teacherMessage, /vetted no-AI Honors extension is not yet available/i);
++  assert.match(result.teacherMessage, /no ready-made Honors question for this lesson yet/i);
+   assert.match(result.teacherMessage, /unchanged/i);
+   assert.deepEqual(TWO_STEP_LESSON, before, 'the questions passed in are not mutated');
+ 
+diff --git a/tests/platform/honorsRecipeSelection.test.mjs b/tests/platform/honorsRecipeSelection.test.mjs
+index 460c43f81..315e389ac 100644
+--- a/tests/platform/honorsRecipeSelection.test.mjs
++++ b/tests/platform/honorsRecipeSelection.test.mjs
+@@ -142,13 +142,16 @@ test('15. every concept and course without a READY recipe gets a structured "una
+       assert.equal(result.status, HONORS_RECIPE_STATUS.UNAVAILABLE, label);
+       assert.equal(result.question, null, `${label}: no free-response or any other substitute`);
+       assert.match(result.teacherMessage, /left unchanged/, label);
++      // The message a teacher reads names no question family and no part of the program (polish walk row 518).
++      assert.ok(!result.teacherMessage.includes(row.familyId), `${label}: ${result.teacherMessage}`);
++      assert.doesNotMatch(result.teacherMessage, /generator|recipe|vetted|tool:/i, label);
+       assert.deepEqual(lesson, before, `${label}: the questions passed in are not mutated`);
+       // The caller's candidate is the assignment itself when there is no question.
+       assert.equal(withHonorsExtension(lessonV5, result.question), lessonV5, `${label}: nothing added`);
+       const reason = honorsUnavailableReason(row.familyId, courseId);
+       if (result.code === HONORS_RECIPE_UNAVAILABLE.NO_VETTED_RECIPE || result.code === HONORS_RECIPE_UNAVAILABLE.COURSE_NOT_SUPPORTED) {
+         assert.ok(reason, `${label}: the audit has a plain reason`);
+-        assert.ok(result.teacherMessage.includes(reason), `${label}: and the teacher reads it`);
++        assert.equal(result.reason, reason, `${label}: and the result carries it`);
+       }
+       checked += 1;
+     }
+@@ -338,3 +341,15 @@ test('19. swapping any recipe\'s extension — in place, or with student history
+     assert.deepEqual(preflightEditorCandidate(withAppendedQuestionSections(outdatedStored, upgrade.appendedSections), upgrade.questions).errors, [], served.label);
+   }
+ });
++
++test('a question that only a tool names never puts the tool in the message a teacher reads (polish walk row 518)', () => {
++  const questions = [1, 2].map((n) => ({
++    questionId: `q${n}`, activityRole: 'classwork', type: 'interactive', prompt: 'Select all the equations with the same solution.',
++    toolId: 'multiAnswer', tool: { toolId: 'multiAnswer' }, interaction: { toolId: 'multiAnswer' },
++    alignments: [{ framework: 'TEKS', code: 'A.5A' }],
++  }));
++  const anchor = resolveHonorsAnchor(questions);
++  assert.match(JSON.stringify(anchor), /tool:multiAnswer/, 'the concept is known only by its tool');
++  const { teacherMessage } = selectHonorsExtensionRecipe({ questions, assignmentCourseId: 'algebra1' });
++  assert.equal(teacherMessage, 'MathMaster has no ready-made Honors question for this lesson yet. Your lesson was left unchanged.');
++});
+
+base-commit: 0d0883f236ff09ea0276b275b392b8e7cb9c8619
+-- 
+2.43.0
+

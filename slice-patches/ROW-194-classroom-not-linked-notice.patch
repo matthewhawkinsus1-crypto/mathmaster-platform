@@ -1,0 +1,110 @@
+From f2b48e164e0567d2116e03bb8aba38d0406d1f6b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 13:48:51 +0000
+Subject: [PATCH] A lesson in a class with no Google Classroom link reads as
+ assigned (polish walk row 194)
+
+The warning 'MathMaster assignment published; Classroom needs a mapping' read as a failure. It is now a notice: assigned in MathMaster, not posted in Google Classroom, and why. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
+---
+ .../notes/classroom-not-linked-notice.md              | 11 +++++++++++
+ .../app/teacher/workspaceAssignmentActions.js.json    |  1 +
+ .../src/platform/teacher/guides/guides.js.json        |  3 ++-
+ src/app/teacher/workspaceAssignmentActions.js         |  7 ++++---
+ src/platform/teacher/guides/guides.js                 |  2 +-
+ tests/browser/teacherWorkflow/honorsCcmrJourneys.mjs  |  7 +++++++
+ 6 files changed, 26 insertions(+), 5 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/classroom-not-linked-notice.md
+
+diff --git a/docs/plans/switch-ledger/notes/classroom-not-linked-notice.md b/docs/plans/switch-ledger/notes/classroom-not-linked-notice.md
+new file mode 100644
+index 000000000..7583b1e3d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/classroom-not-linked-notice.md
+@@ -0,0 +1,11 @@
++# A lesson assigned to a class with no Google Classroom link (polish walk row 194)
++
++Box **a**, visible words with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** a lesson that was assigned read as a failure. A warning said "MathMaster assignment published; Classroom needs a mapping".
++
++**What changes:** the message is now a plain notice. It says "Assigned in MathMaster: “the lesson” was not posted in Google Classroom, because no Google Classroom class is linked to Period 1. To post it there too, link the class in Google Classroom Manager." The guide's line about it uses the same words.
++
++**What does not:** a post that Google Classroom refuses is still a warning. What is assigned, posted and stored is the same.
++
++Held by `tests/browser/teacherWorkflow/honorsCcmrJourneys.mjs` (ready).
+diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+index 1aba51bcb..1f734cbec 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"0ceb7a712518ac0b","at":"+645,4","box":"a","what":"NEEDS THE OWNER'S YES: the notice for a class with no Google Classroom link says the lesson is assigned (notes/classroom-not-linked-notice.md)"},
+ {"key":"11048a257b409336","at":"+858","box":"b","what":"CLASSWORK_NOTES (off as shipped): +      ...(globalThis.__CLASSWORK_NOTES__ && draft.classworkNotes ? { classworkNotes: classworkNotesSetting(draft.classworkNotes) } : {}),"},
+ {"key":"1c442144c615f7e2","at":"+919,12","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"2b435c237137f1e4","at":"+43","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/guides/guides.js.json b/docs/plans/switch-ledger/src/platform/teacher/guides/guides.js.json
+index 7de1ad493..64d97003f 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/guides/guides.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/guides/guides.js.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"17b030c03144a9bf","at":"+1,243 (added)","box":"b","what":"New file of the teacher guides, reached only through globalThis.__TEACHER_GUIDES__, which is false; off, it is not in the build (two exact builds against main d542afea7, diff -r: no difference). tests/platform/teacherGuides.test.mjs"}
++{"key":"17b030c03144a9bf","at":"+1,243 (added)","box":"b","what":"New file of the teacher guides, reached only through globalThis.__TEACHER_GUIDES__, which is false; off, it is not in the build (two exact builds against main d542afea7, diff -r: no difference). tests/platform/teacherGuides.test.mjs"},
++{"key":"8679f89aaa8646c5","at":"+105","box":"a","what":"NEEDS THE OWNER'S YES: the notice for a class with no Google Classroom link says the lesson is assigned (notes/classroom-not-linked-notice.md)"}
+ ]
+diff --git a/src/app/teacher/workspaceAssignmentActions.js b/src/app/teacher/workspaceAssignmentActions.js
+index 15171d3a2..5d543498c 100644
+--- a/src/app/teacher/workspaceAssignmentActions.js
++++ b/src/app/teacher/workspaceAssignmentActions.js
+@@ -642,9 +642,10 @@ export function createAssignmentActions(scope) {
+             // eslint-disable-next-line no-await-in-loop
+             const classroomResult = await autoPublishAssignmentPackageToClassroom(createdAssignment);
+             if (classroomResult.status === 'needs-mapping') {
+-              toastWarning(
+-                'MathMaster assignment published; Classroom needs a mapping',
+-                `${createdAssignment.title} was assigned in MathMaster, but no saved Google Classroom mapping matches ${createdAssignment.assignedClassPeriods.join(', ')}. Map that class once in Google Classroom Manager and publish/retry there.`,
++              // The lesson is assigned: nothing failed, so this is a notice and not a warning.
++              toastInfo(
++                'Assigned in MathMaster',
++                `“${createdAssignment.title}” was not posted in Google Classroom, because no Google Classroom class is linked to ${createdAssignment.assignedClassPeriods.join(', ')}. To post it there too, link the class in Google Classroom Manager.`,
+               );
+             } else if (classroomResult.status === 'failed' || classroomResult.status === 'partial') {
+               toastWarning(
+diff --git a/src/platform/teacher/guides/guides.js b/src/platform/teacher/guides/guides.js
+index 5e738ee1d..18fa18c4d 100644
+--- a/src/platform/teacher/guides/guides.js
++++ b/src/platform/teacher/guides/guides.js
+@@ -102,7 +102,7 @@ export const GUIDES = Object.freeze([
+     after: 'The lesson is now in {screen.assignments}. The one in the Library stays, so you can use it again.',
+     wrong: [
+       { see: 'You press {library.assign} and nothing seems to happen.', fix: 'One class was chosen at the top left. Choose {bar.allClasses} and press it again.' },
+-      { see: 'It says Google Classroom needs a mapping.', fix: 'Your students have the lesson in MathMaster. It was only not posted in Google Classroom, because that class is not linked to one.' },
++      { see: 'It says the lesson was not posted in Google Classroom.', fix: 'Your students have the lesson in MathMaster. That class is not linked to a Google Classroom class.' },
+       { see: '{review.create} will not press.', fix: 'Read the line beside it. Most often a class or a due date is missing.' },
+     ],
+     usual: 'In the menu it is {usual.library}. The steps are the same.',
+diff --git a/tests/browser/teacherWorkflow/honorsCcmrJourneys.mjs b/tests/browser/teacherWorkflow/honorsCcmrJourneys.mjs
+index 8258c3872..2bfee49c5 100644
+--- a/tests/browser/teacherWorkflow/honorsCcmrJourneys.mjs
++++ b/tests/browser/teacherWorkflow/honorsCcmrJourneys.mjs
+@@ -308,6 +308,13 @@ const SCENARIOS = {
+     await (await createButton(page, device)).click();
+     await reviewDialog(page).waitFor({ state: 'detached', timeout: 30000 });
+     await page.waitForTimeout(800);
++    // No Google Classroom class is linked here (polish walk row 194): the lesson is assigned, so nothing reads as a failure.
++    // Either wording ends the wait, so the old one is read before its message goes away.
++    await page.getByText(/^Assigned in MathMaster$|needs a mapping/).first().waitFor({ timeout: 10000 }).catch(() => {});
++    const said = await textOf(page.locator('body'));
++    expect(label, /Assigned in MathMaster/.test(said) && /was not posted in Google Classroom, because no Google Classroom class is linked to Period 1\./.test(said), 'the notice says the lesson is assigned, and why it is not in Google Classroom');
++    expect(label, !/needs a mapping/.test(said), 'and no message says that Classroom needs a mapping');
++    await page.screenshot({ path: path.join(ARTIFACTS, `${label}-4-notice.png`), fullPage: false });
+     const created = await newAssignments(page, before);
+     expect(label, created.length === 2, `exactly two assignments were created (${created.length})`);
+     const standard = created.find((entry) => entry.data?.rigorVariant === 'standard')?.data;
+
+base-commit: 0d0883f236ff09ea0276b275b392b8e7cb9c8619
+-- 
+2.43.0
+

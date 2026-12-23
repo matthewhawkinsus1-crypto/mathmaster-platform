@@ -1,0 +1,178 @@
+From b7514308842edc1ae686eb023c3569a42999bd99 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 13:34:46 +0000
+Subject: [PATCH] Assigning a Library lesson needs a class (polish walk row
+ 517)
+
+Save Dates with no class ticked closed the boxes, assigned nothing and put the dates on the Library copy. It now says to choose a class, and saves nothing. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
+---
+ .../notes/assign-needs-a-class.md             | 11 ++++
+ .../workspaceAssignmentActions.js.json        |  1 +
+ src/app/teacher/workspaceAssignmentActions.js | 11 ++++
+ tests/browser/teacherWorkflow/journeys.mjs    | 10 +++
+ tests/platform/assignNeedsAClass.test.mjs     | 64 +++++++++++++++++++
+ tests/platform/helpers/recordingFirebase.mjs  |  3 +
+ 6 files changed, 100 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/assign-needs-a-class.md
+ create mode 100644 tests/platform/assignNeedsAClass.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/assign-needs-a-class.md b/docs/plans/switch-ledger/notes/assign-needs-a-class.md
+new file mode 100644
+index 000000000..8b7744fdb
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/assign-needs-a-class.md
+@@ -0,0 +1,11 @@
++# Assigning a Library lesson needs a class (polish walk row 517)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** Library, "Assign to class", then "Save Dates" with no class ticked closed the boxes and said nothing. No class had the lesson, and the Library copy took the due dates.
++
++**What changes:** the boxes stay open and nothing is saved. A message says "Choose a class: Tick at least one class, then press Save Dates again. Nothing is saved yet." A teacher with no class reads "You have no classes yet: Add a class first, then assign this lesson. Nothing is saved yet."
++
++**What does not:** a lesson a class already has saves its dates as before.
++
++Held by `tests/platform/assignNeedsAClass.test.mjs` and journey L of `tests/browser/teacherWorkflow/journeys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+index 1aba51bcb..ed187a310 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+@@ -4,6 +4,7 @@
+ {"key":"2b435c237137f1e4","at":"+43","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"370270f7eb9faeab","at":"+37","box":"b","what":"CLASSWORK_NOTES (off as shipped): +import { classworkNotesSetting } from '../../platform/notes/classworkNotes.js';"},
+ {"key":"38a0118fe7e886d8","at":"+932","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"48b8d9498db0bace","at":"+1426,11","box":"a","what":"NEEDS THE OWNER'S YES: a Library lesson saved with no class ticked says to choose a class, and saves nothing (notes/assign-needs-a-class.md)"},
+ {"key":"523a6a8190df00ca","at":"+403","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && teacherReview.classworkNotes ? { classworkNotes: classworkNotesSetting(teacherReview.classwor"},
+ {"key":"8a6f5665d81a1a74","at":"+952,6","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"9215d7a4cc51627d","at":"+41","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+diff --git a/src/app/teacher/workspaceAssignmentActions.js b/src/app/teacher/workspaceAssignmentActions.js
+index 15171d3a2..b6e6bb5d1 100644
+--- a/src/app/teacher/workspaceAssignmentActions.js
++++ b/src/app/teacher/workspaceAssignmentActions.js
+@@ -1423,6 +1423,17 @@ export function createAssignmentActions(scope) {
+       : [];
+     const editedPeriods = [...new Set(editedClassRecords.map((entry) => entry.period).filter(Boolean))];
+ 
++    // With no class ticked there is nobody to give it to: say so, and leave the boxes open. It used to put the
++    // dates on the Library copy and close, so the teacher believed the class had the lesson.
++    if (isLibraryAssignment(assignment) && !editedClassRecords.length) {
++      const hasClass = classes.some((entry) => entry?.classId && entry.status !== 'archived');
++      toastError(
++        hasClass ? 'Choose a class' : 'You have no classes yet',
++        hasClass ? 'Tick at least one class, then press Save Dates again. Nothing is saved yet.' : 'Add a class first, then assign this lesson. Nothing is saved yet.',
++      );
++      return;
++    }
++
+     // A library item is a reusable source, not a half-published assignment.
+     // Selecting classes launches the same Preflight/new-destination path used by
+     // fresh V5 authoring. The library template remains untouched and reusable.
+diff --git a/tests/browser/teacherWorkflow/journeys.mjs b/tests/browser/teacherWorkflow/journeys.mjs
+index d64d5131b..af5f79666 100644
+--- a/tests/browser/teacherWorkflow/journeys.mjs
++++ b/tests/browser/teacherWorkflow/journeys.mjs
+@@ -387,6 +387,16 @@ const journeys = {
+     await settle(async () => await libraryGroup.count() === 0);
+     expect('L', await libraryGroup.count() === 0 && await card.count() === 0, 'after Cancel the class view leaves the unassigned lesson out again');
+     await begin();
++    // Saved with no class ticked (polish walk row 517): the teacher is told, the boxes stay, and nothing is stored.
++    const libraryCopy = () => page.evaluate(() => JSON.stringify(window.__mmHarnessStore.get('assignments/a-library')));
++    const untouched = await libraryCopy();
++    await card.getByRole('button', { name: 'Save Dates' }).click();
++    const told = page.getByText('Choose a class', { exact: true });
++    await settle(async () => await told.isVisible().catch(() => false));
++    expect('L', await told.isVisible().catch(() => false), 'Save Dates with no class ticked says to choose a class');
++    expect('L', await classBox.isVisible().catch(() => false), 'and the class and date boxes stay open');
++    expect('L', await libraryCopy() === untouched, 'and the Library copy is not changed');
++    if (!(await classBox.isVisible().catch(() => false))) return;
+     await classBox.check();
+     expect('L', await classBox.isChecked() && await card.getByRole('button', { name: 'Save Dates' }).isEnabled(), 'a class can be chosen and saved');
+   },
+diff --git a/tests/platform/assignNeedsAClass.test.mjs b/tests/platform/assignNeedsAClass.test.mjs
+new file mode 100644
+index 000000000..847da1aa2
+--- /dev/null
++++ b/tests/platform/assignNeedsAClass.test.mjs
+@@ -0,0 +1,64 @@
++// LIBRARY, "ASSIGN TO CLASS", THEN "SAVE DATES" WITH NO CLASS TICKED (polish walk row 517).
++//
++// The boxes closed and nothing said that no class had been given the lesson, while its Library copy took the due dates.
++// handleSaveAssignmentDates runs as written, loaded through Vite with Firebase replaced by a recorder
++// (helpers/recordingFirebase.mjs). The real screen is journey L of tests/browser/teacherWorkflow/journeys.mjs.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const here = path.dirname(fileURLToPath(import.meta.url));
++const recorder = path.join(here, 'helpers/recordingFirebase.mjs');
++let server;
++let recording;
++let createAssignmentActions;
++before(async () => {
++  const { createServer } = await import('vite');
++  server = await createServer({
++    configFile: false, root: path.resolve(here, '../..'), appType: 'custom', logLevel: 'silent',
++    server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] },
++    resolve: { alias: [{ find: /^firebase\/.*$/, replacement: recorder }, { find: /^.*\/firebase(?:App)?(?:\.js)?$/, replacement: recorder }] },
++  });
++  recording = await server.ssrLoadModule(recorder);
++  ({ createAssignmentActions } = await server.ssrLoadModule('/src/app/teacher/workspaceAssignmentActions.js'));
++});
++after(async () => { await server?.close(); });
++
++const LIBRARY = { id: 'lib-1', title: 'Quadratics', schemaVersion: 5, assignedClassIds: [], assignedClassPeriods: [], sections: [] };
++const ASSIGNED = { ...LIBRARY, id: 'a-1', assignedClassIds: ['c1'], assignedClassPeriods: ['Period 1'] };
++const CLASS = { classId: 'c1', period: 'Period 1', status: 'active' };
++const save = async (assignment, { classes = [CLASS], ticked = [] } = {}) => {
++  recording.updated.length = 0;
++  const said = [];
++  const closed = [];
++  const say = (tone) => (title, body) => said.push({ tone, title, body });
++  const actions = createAssignmentActions({
++    assignments: [assignment], classes, allStudents: [], assignmentFolderPaths: [],
++    editingAssignmentDates: { dueAt: '2026-12-24T23:59', lateDueAt: '2026-12-30T23:59', assignedClassIds: ticked },
++    setEditingAssignmentId: (id) => closed.push(id),
++    toastError: say('error'), toastInfo: say('info'), toastSuccess: say('success'), toastWarning: say('warning'),
++  });
++  await actions.handleSaveAssignmentDates(assignment.id);
++  return { said, closed, wrote: recording.updated.length };
++};
++
++test('with no class ticked nothing is saved, the boxes stay open, and the teacher is told to choose a class', async () => {
++  const { said, closed, wrote } = await save(LIBRARY);
++  assert.equal(wrote, 0, 'the Library copy does not take the dates');
++  assert.deepEqual(closed, [], 'the boxes stay open');
++  assert.deepEqual(said.map(({ tone, title }) => [tone, title]), [['error', 'Choose a class']]);
++  assert.match(said[0].body, /Tick at least one class.*Nothing is saved yet/);
++});
++
++test('a teacher with no class, or only archived ones, is told to add one', async () => {
++  for (const [classes, ticked] of [[[], []], [[{ ...CLASS, status: 'archived' }], []], [[{ ...CLASS, status: 'archived' }], ['c1']]]) {
++    const { said, wrote } = await save(LIBRARY, { classes, ticked });
++    assert.deepEqual([wrote, said.map((entry) => entry.title)], [0, ['You have no classes yet']]);
++  }
++});
++
++test('an assignment a class already has still saves its dates', async () => {
++  const { said, closed, wrote } = await save(ASSIGNED, { ticked: ['c1'] });
++  assert.deepEqual([wrote > 0, closed, said], [true, [null], []]);
++});
+diff --git a/tests/platform/helpers/recordingFirebase.mjs b/tests/platform/helpers/recordingFirebase.mjs
+index dddb11716..63cf85fc1 100644
+--- a/tests/platform/helpers/recordingFirebase.mjs
++++ b/tests/platform/helpers/recordingFirebase.mjs
+@@ -11,3 +11,6 @@ export const addDoc = async (reference, data) => {
+   created.push({ path: reference.path, data });
+   return { id: `new-${created.length}` };
+ };
++/** Every updateDoc, newest last (assignNeedsAClass.test.mjs). */
++export const updated = [];
++export const updateDoc = async (reference, data) => { updated.push({ reference, data }); };
+
+base-commit: 0d0883f236ff09ea0276b275b392b8e7cb9c8619
+-- 
+2.43.0
+

@@ -1,0 +1,222 @@
+From 6f58933c13f6bc9d05341463c4f4b8d12a8723de Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:26:24 +0000
+Subject: [PATCH] A Test on hold says so to its teacher (polish walk row 519)
+
+A student on a held Test is told that their teacher will tell them what to do, but the teacher's page only had it in small text under a list of checks. The Test now says it at the top. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
+---
+ .../notes/test-on-hold-teacher-notice.md      | 13 +++++++++++
+ .../teacher/TestCycleControls.jsx.json        |  9 ++++++++
+ src/components/teacher/TestCycleControls.jsx  | 23 +++++++++++++++----
+ tests/browser/secureResults.mjs               | 22 ++++++++++++++++++
+ tests/browser/secureResultsMain.jsx           |  6 +++--
+ tests/browser/secureResultsTestCycleStub.js   | 11 ++++++++-
+ 6 files changed, 77 insertions(+), 7 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/test-on-hold-teacher-notice.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
+
+diff --git a/docs/plans/switch-ledger/notes/test-on-hold-teacher-notice.md b/docs/plans/switch-ledger/notes/test-on-hold-teacher-notice.md
+new file mode 100644
+index 000000000..c9b483526
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/test-on-hold-teacher-notice.md
+@@ -0,0 +1,13 @@
++# A Test on hold says so to its teacher (polish walk row 519)
++
++Box **a**, a visible notice with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** a student reads "This Test is on hold … Your teacher will tell you what to do next." The teacher's page had the reason only in small text, below the list of checks, under "Cannot be assigned securely yet". Beside the Test's name it could still say "Open to students".
++
++**What changes:** on My Course Tests, an open Test on hold has a notice under its name: "No student can start this Test right now", then the server's own sentence about the hold. The label by its name reads "On hold — students cannot start". The box of checks says "Cannot be assigned while it is on hold" when the hold is the only problem. Any other problem is still listed under "Cannot be assigned securely yet".
++
++**What does not:** which Tests are on hold, what a student reads, and what the page asks the server. It reads what the page already had.
++
++**Not covered:** when a teacher has several Tests, only the first is open, and a closed one is not checked. Home and the Action Center say nothing about a hold. Both need more reads or a server change.
++
++Held by the "Test on hold" part of `tests/browser/secureResults.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
+new file mode 100644
+index 000000000..a569cd860
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
+@@ -0,0 +1,9 @@
++[
++{"key":"3346b327868c3f54","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"},
++{"key":"53192ada78cd7bf9","at":"+553","box":"a","what":"NEEDS THE OWNER'S YES: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"},
++{"key":"642b5548010cff8f","at":"+844","box":"a","what":"NEEDS THE OWNER'S YES: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"},
++{"key":"8dda66743e29b54c","at":"+473,7","box":"a","what":"NEEDS THE OWNER'S YES: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"},
++{"key":"b69b42ec9c23666e","at":"+563","box":"a","what":"NEEDS THE OWNER'S YES: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"},
++{"key":"ef5ce489f9b594fc","at":"+115","box":"a","what":"NEEDS THE OWNER'S YES: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"},
++{"key":"fb784f53b2ce6424","at":"+335,7","box":"a","what":"NEEDS THE OWNER'S YES: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"}
++]
+diff --git a/src/components/teacher/TestCycleControls.jsx b/src/components/teacher/TestCycleControls.jsx
+index 26e49ff96..583b79644 100644
+--- a/src/components/teacher/TestCycleControls.jsx
++++ b/src/components/teacher/TestCycleControls.jsx
+@@ -16,6 +16,7 @@ import {
+ } from '../../services/testCycleService.js';
+ import { proctorExamAction } from '../../services/secureExamService.js';
+ import { getAssignmentEvidenceSummary, manageAssignmentLifecycle } from '../../services/assessmentLifecycleService.js';
++import { TEST_ON_HOLD } from '../../../functions/shared/heldSecureQuestions.mjs';
+ import { GRADE_REPLACEMENT } from '../../platform/assessment/testCycle.js';
+ import { TEACHER_BUCKET_LABEL, TEACHER_BUCKET_ORDER, describeTeacherRow, teacherActionsForRow } from '../../platform/teacher/testCycleTeacherRows.js';
+ import { describeTestCycleCallError } from '../../platform/teacher/testCycleCallErrors.js';
+@@ -111,6 +112,7 @@ const AVAILABILITY_PILL = {
+   open: { label: 'Open to students', bg: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' },
+   scheduled: { label: 'Scheduled', bg: 'var(--mm-info-bg)', color: 'var(--mm-info-text)' },
+   unpublished: { label: 'Paused — hidden from students', bg: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)' },
++  onHold: { label: 'On hold — students cannot start', bg: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)' },
+   archived: { label: 'Archived', bg: 'var(--mm-surface-control)', color: 'var(--mm-text)' },
+ };
+ 
+@@ -330,7 +332,13 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+   const policy = listing?.policy || null;
+   const delivery = listing?.delivery || null;
+   const availability = listing?.availability || null;
+-  const pill = AVAILABILITY_PILL[availability?.reason] || null;
++  // The student's card says "This Test is on hold … Your teacher will tell you what to do next", so it is said here first.
++  // The server's preflight already knows; nothing more is read.
++  const onHold = (preflight?.errors || []).includes(TEST_ON_HOLD);
++  const otherErrors = (preflight?.errors || []).filter((error) => error !== TEST_ON_HOLD);
++  const onlyHeld = onHold && !otherErrors.length && !(preflight?.checks || []).some((check) => !check.passed);
++  // "Open to students" and "Scheduled" are not true of a Test that no student can start.
++  const pill = AVAILABILITY_PILL[onHold && !['unpublished', 'archived'].includes(availability?.reason) ? 'onHold' : availability?.reason] || null;
+   const readyToRelease = listing?.readyToRelease || { test: 0, retest: 0 };
+   const sessionsOpened = rows.some((row) => row.test?.examSessionId);
+   // Students answering fewer questions, as their teacher chose (TC15).
+@@ -462,6 +470,13 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+         </div>
+       </div>
+ 
++      {open && onHold && (
++        <div role="status" data-test-on-hold="" style={{ margin: '12px 0 0', padding: '11px 13px', borderRadius: 9, textAlign: 'left', lineHeight: 1.5, background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)' }}>
++          <strong style={{ display: 'block', fontSize: 'calc(15 * var(--mm-px))' }}>No student can start this Test right now</strong>
++          <span style={{ fontSize: 'calc(13.5 * var(--mm-px))' }}>{TEST_ON_HOLD}</span>
++        </div>
++      )}
++
+       {open && (
+         <>
+           <p style={{ color: 'var(--mm-text-muted)', lineHeight: 1.5, margin: '10px 0 0' }}>
+@@ -535,7 +550,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+           {preflight && (
+             <div style={{ margin: '12px 0', padding: '11px 13px', borderRadius: 9, textAlign: 'left', background: blocked ? 'var(--mm-error-bg)' : 'var(--mm-success-bg)', border: `1px solid ${blocked ? 'var(--mm-error-border-soft)' : 'var(--mm-success-border)'}` }}>
+               <strong style={{ fontSize: 'calc(13 * var(--mm-px))', color: blocked ? 'var(--mm-error-text)' : 'var(--mm-success-text)' }}>
+-                {blocked ? 'Cannot be assigned securely yet' : 'Secure preflight passed'}
++                {onlyHeld ? 'Cannot be assigned while it is on hold' : blocked ? 'Cannot be assigned securely yet' : 'Secure preflight passed'}
+               </strong>
+               {/* The ✓ / ✗ is the bullet: list markers beside centred text read as a stray column. */}
+               <ul style={{ margin: '7px 0 0', padding: 0, listStyle: 'none', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.5 }}>
+@@ -545,7 +560,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+                   </li>
+                 ))}
+               </ul>
+-              {(preflight.errors || []).map((error) => (
++              {otherErrors.map((error) => (
+                 <p key={error} style={{ margin: '6px 0 0', fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-error-text)' }}>{error}</p>
+               ))}
+               {(preflight.warnings || []).map((warning) => (
+@@ -826,7 +841,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+               {selectedIds.length > 0 && <button type="button" style={button()} onClick={() => setSelected(new Set())}>Clear selection</button>}
+               {/* The server refuses both on a Test that fails its preflight, so
+                   the reason is here rather than in an error after pressing. */}
+-              {blocked && <span style={{ flexBasis: '100%', fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Not available until this Test passes the secure preflight above.</span>}
++              {blocked && <span style={{ flexBasis: '100%', fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{onlyHeld ? 'Not available while this Test is on hold.' : 'Not available until this Test passes the secure preflight above.'}</span>}
+             </div>
+           )}
+ 
+diff --git a/tests/browser/secureResults.mjs b/tests/browser/secureResults.mjs
+index 9dd6126d2..17460eb9b 100644
+--- a/tests/browser/secureResults.mjs
++++ b/tests/browser/secureResults.mjs
+@@ -677,6 +677,28 @@ for (const device of DEVICES) {
+     await page.close();
+   }
+ 
++  /* --- a Test on hold: the teacher reads it before their students ask (polish walk row 519) --- */
++  for (const hold of ['1', 'more']) {
++    const { page, errors } = await openPage(context, `scene=teacher&hold=${hold}`);
++    await page.getByRole('button', { name: 'Hide results' }).waitFor({ timeout: 15000 });
++    await page.getByText(/This Test is on hold until its questions have new numbers/).first().waitFor({ timeout: 15000 });
++    const notice = page.locator('[data-test-on-hold]');
++    const said = await notice.count() ? await text(notice) : '';
++    check(/^No student can start this Test right now This Test is on hold until its questions have new numbers/.test(said) && /No student can start it or its Retest/.test(said), at(`hold ${hold}: the notice says that no student can start, and why`), said);
++    const panel = await text(page.locator('[data-test-cycle-teacher="held-test"]'));
++    check(/On hold — students cannot start/i.test(panel), at(`hold ${hold}: the Test is marked on hold beside its name`));
++    check(panel.split('This Test is on hold until').length === 2, at(`hold ${hold}: it is said once`));
++    check(hold === 'more'
++      ? /Cannot be assigned securely yet/.test(panel) && /Question target 3 has no retest version/.test(panel)
++      : /Cannot be assigned while it is on hold/.test(panel) && !/Cannot be assigned securely yet/.test(panel),
++    at(`hold ${hold}: any other problem is still listed, and only then`), panel.slice(0, 600));
++    check(await notice.count() === 1 && await notice.evaluate((element) => element.getBoundingClientRect().bottom <= window.innerHeight), at(`hold ${hold}: the notice is on the first screen`));
++    await layout(page, at(`hold ${hold}`), []);
++    await shot(page, device, `teacher-hold-${hold}`);
++    noErrors(errors, at(`hold ${hold}`));
++    await page.close();
++  }
++
+   await context.close();
+ }
+ 
+diff --git a/tests/browser/secureResultsMain.jsx b/tests/browser/secureResultsMain.jsx
+index 5397ecf3b..c43ff5659 100644
+--- a/tests/browser/secureResultsMain.jsx
++++ b/tests/browser/secureResultsMain.jsx
+@@ -3,7 +3,7 @@
+ //
+ //   ?scene=review&session=course-test|sat-practice|unreleased
+ //   ?scene=card&stage=review|test|testInProgress|corrections|retest|retestAfterPass|retestClosed|passed|complete
+-//   ?scene=teacher
++//   ?scene=teacher[&hold=1|more]
+ //   &supports=full  the student's own plan grants Read aloud and Spanish on a
+ //                test (the worked solutions offer both); speech is recorded
+ //                on window.__spoken instead of spoken
+@@ -69,9 +69,11 @@ const STUDENTS = [
+   { id: 'stu-2', firstName: 'Jordan', lastName: 'Kim', classPeriod: '4th' },
+ ];
+ 
++const HELD_TESTS = [{ id: 'held-test', title: 'Linear Functions Test', assignedClassIds: [] }];
++
+ const Teacher = () => (
+   <main style={{ padding: '24px 16px', maxWidth: 1100, margin: '0 auto', boxSizing: 'border-box', background: 'var(--mm-surface)', minHeight: '100vh' }}>
+-    <TeacherSecureExamDashboard students={STUDENTS} />
++    <TeacherSecureExamDashboard students={STUDENTS} testCycleAssignments={params.get('hold') ? HELD_TESTS : undefined} />
+   </main>
+ );
+ 
+diff --git a/tests/browser/secureResultsTestCycleStub.js b/tests/browser/secureResultsTestCycleStub.js
+index 14d53b711..862d03b11 100644
+--- a/tests/browser/secureResultsTestCycleStub.js
++++ b/tests/browser/secureResultsTestCycleStub.js
+@@ -17,6 +17,7 @@
+  * Corrections: like issueTestCycleCorrectionQuestion, an open question is
+  * handed back as the SAME instance until an answer closes it.
+  */
++import { TEST_ON_HOLD } from '../../functions/shared/heldSecureQuestions.mjs';
+ import { buildTestCyclePhaseStatus, testCycleGradeBreakdown } from '../../src/platform/assessment/testCycle.js';
+ 
+ const POLICY = { mode: 'testCycle' };
+@@ -135,7 +136,15 @@ export const submitTestCycleCorrectionResponse = async ({ responsePayload } = {}
+   return { success: true, isCorrect: true, attemptsUsed: 1, progress: { total: 2, complete: 1 }, correctionsComplete: false };
+ };
+ export const assignTestCycleSessions = async () => ({ success: true, createdSessions: 0, reusedSessions: 0, students: [] });
+-export const preflightTestCycleAssignment = async () => ({ success: true, preflight: { errors: [], warnings: [], checks: [], blocked: false } });
++// ?hold=1: a Test whose questions are the published ones, as the server's preflight reports it (testHoldMessage); ?hold=more
++// has another problem beside it.
++const HOLD = new URLSearchParams(window.location.search).get('hold');
++export const preflightTestCycleAssignment = async () => ({ success: true, preflight: {
++  errors: [...(HOLD ? [TEST_ON_HOLD] : []), ...(HOLD === 'more' ? ['Question target 3 has no retest version.'] : [])],
++  warnings: [],
++  checks: HOLD ? [{ id: 'blueprint', label: 'The secure blueprint is published', passed: true }] : [],
++  blocked: Boolean(HOLD),
++} });
+ export const preflightTestCycleCandidate = async () => ({ success: true, testCycle: false, preflight: null });
+ export const listTeacherTestCycleRecords = async () => ({ success: true, rows: [] });
+ export const getTeacherTestCyclePlans = async () => ({ success: true, record: null, corrections: null, retest: null });
+
+base-commit: 0d0883f236ff09ea0276b275b392b8e7cb9c8619
+-- 
+2.43.0
+
