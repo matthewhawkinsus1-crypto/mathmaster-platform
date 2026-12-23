@@ -46,7 +46,11 @@ These containers draw `system-ui` in Inter; CI draws it in DejaVu Sans, which is
 
 **Pictures taken again in CI's fonts:** both Action Center ones, the bell schedule, `verdict-b-or-b2`, `verdict-laptop`, `laptop-three-choices`, `laptop-third-option-all` and `last-try-line`. The Action Center ones now also show the lesson's name in a row, from landing file 04. **Still in Inter:** the four pictures under the Polish notes and "other screens".
 
-**What the page itself uses,** read from Chromium on a student's question: the assignment screen asks for "Segoe UI", then sans-serif, and that is drawn in Liberation Sans with or without CI's font file. Only text that asks for `system-ui` changes: of about 2,420 letters there, 712 were Inter and 241 are now DejaVu Sans. That is why so little moved. I have not seen on CI itself which font it draws there.
+**What the page itself uses,** read from Chromium on a student's question: "Segoe UI", then sans-serif, on the assignment screen. Without CI's font file that was drawn in Inter, and with it in Liberation Sans, which is what CI draws and is narrower. `system-ui` text went from Inter to DejaVu Sans, which is wider. Of about 2,420 letters there, 712 were Inter. **I first wrote here that "Segoe UI" text was never in Inter; that was wrong.**
+
+**Nothing was changed or held because of a red seen only in Inter:** every fault these patches cure is red again in CI's fonts, the last-try line under the bar and the cut-off keyboard ring among them.
+
+**Fixed-width text:** the bell schedule's time boxes are drawn by the browser in a fixed-width font, and which one CI uses is not known. The patch does not change that font, but its cards are laid out round those boxes. At 360 each time box has a row of its own, so a wider font has room there; at 390 two stand side by side.
 
 ## What a teacher sees change, on a screen narrower than 768 only
 
