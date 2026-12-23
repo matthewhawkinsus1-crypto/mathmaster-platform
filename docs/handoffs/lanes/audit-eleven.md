@@ -11,7 +11,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
 | ROW-405, an exit ticket with its timing off stays open: the screen side (screens lane) | `c26a28e85a7391bc7a9d966d788bb83dee31fdfcd59bc6db77a8101795fe4b0f` | main `c9734b4b6bbe` | `7c23ac12197a` (matches) | Screen side: **TAKE**. No switch: it changes what every school gets once the functions are deployed, so it waits for the owner's yes. First load, exact gzip bytes: student Home +16 (702,519 to 702,535; +11 with hash names normalised), teacher Home +19, sign-in -2. Full suite is the lane's own run as the lane reports it: 22,221 tests, 22,219 pass, 0 fail, 2 skipped; I ran none. The server side is audit four's (twenty-third round) |
-| Plane Space 5, the teacher's side: the screen half (Plane Space lane) | `6d081171ab6221ca1c985ca284138c37f6a2ea19432492dc2d3a9fa84051c302` (it replaces `6b5bef1e2bc8`, not read) | Plane Space 4 (`b67f8c7e1896`) | `e43b3cb7b34e` (matches) | Screen half: **TAKE WITH CHANGES**, switch off: one test owed (twenty-second round), which may follow. Full suite on this exact tree, the lane's own run as the lane reports it: 22,137 tests, 22,135 pass, 0 fail, 2 skipped; I ran none. Switch off: 0 bytes, the build is main's. The note's words are new for the owner. The other half is audit ten's |
+| Plane Space 5, the teacher's side: the screen half (Plane Space lane) | `6d081171ab6221ca1c985ca284138c37f6a2ea19432492dc2d3a9fa84051c302` (it replaces `6b5bef1e2bc8`, not read) | Plane Space 4 (`b67f8c7e1896`) | `e43b3cb7b34e` (matches) | Screen half: **TAKE**, switch off, when it lands with patch 6: the one test owed (twenty-second round) is made in patch 6 and checked there. Full suite on this exact tree, the lane's own run as the lane reports it: 22,137 tests, 22,135 pass, 0 fail, 2 skipped; I ran none. Switch off: 0 bytes, the build is main's. The note's words are new for the owner. The other half is audit ten's |
 | SV-4-5, the test owed on SV-4-4: an open assignment is never mounted again (screens lane) | `23a800ab2fca3dca0b32dac41e3e588053edd205197723be11c315d4edd548c2` | the landing set's end, `86cdc22228d8` | `b65914de8d58` (matches) | **TAKE**. One test file, no product line. No full suite run with it by anyone |
 | LC-SHARED-DEVICE-CI-FIX, the keyboard driver reads the new storage name (Live Challenge lane) | `a159f87339745aa3df7c702b651ca7cc54d18a3cca3425e5a5aaa3b115278b4a` | pull request 936's head `a2a7c7f78f94` | `4873b50e687f` (matches) | **TAKE**. One test file, no app line. No full suite run on it by anyone |
 | SV-4-4, the new view's first load (screens lane; the places lane's group 9) | landing file `2ea8fc462359f9c877af39d89ef2613f65a667df9b16383aa2c92202fc202d8f`; as its lane wrote it `1bff40b81537` (same lines outside the ledger records) | main `c9734b4b6bbe` with groups 1 to 8 (`661dd5dc0d09`) | `86cdc22228d8` (matches) | **TAKE**, switch off. The one test owed is made, in SV-4-5 (row above). Full suite on this exact tree, the places lane's own run as the lane reports it: 22,386 tests, 22,384 pass, 0 fail, 2 skipped, and its browser driver 480 of 480; I ran no full suite on it. Switch off the build is main's. **For the owner, exact gzip bytes with the switch ON against today's:** student first load +696 (702,519 to 703,215; it was +30,768 before this patch), sign-in +322, teacher 28,914 fewer |
@@ -1381,6 +1381,19 @@ two sentences are new words for the owner.
 **Not checked:** the teacher's preview inside the signed-in app (the lane did not render it either; the page here is the
 harness with the teacher's scope); the note in the dark theme and high contrast; View Student Work on a screen;
 everything on audit ten's side. I ran no full suite on this tree.
+
+### The test owed, made in patch 6
+
+PLANE-SPACE-6-SERVER, `1cba3a22311efa63c769e61ebb02fa9b1784354ce3d55faf2e14b4bf1414e856`, on my tree of patch 5 gives
+`c57f11428ea8`, as the lane says. It has no screen file; the rest of it (a server declaration, three integration files,
+one tools test) is audit ten's and I did not read it. Mine is `tests/platform/planeSpaceTeacherNote.test.mjs`, which is
+in the platform suite.
+
+- 3 of 3 on the real code. Ledger against patch 5: exit 0. Lint 0.
+- The note shown to everyone: 3 of 3 red. Never shown: 2 of 3 red. Shown to students and not to teachers: 3 of 3 red.
+
+**The change is made. Plane Space 5's screen half is a TAKE once patch 6 lands with it.** The lane's full run on patch
+6's tree, as the lane reports it: 22,140 tests, 22,138 pass, 0 fail, 2 skipped; none of mine.
 
 ## Twenty-third round, 23 December: ROW-405, an exit ticket with its timing off (the screen side)
 
