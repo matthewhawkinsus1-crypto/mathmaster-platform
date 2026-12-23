@@ -1,0 +1,90 @@
+diff --git a/tests/platform/balanceScaleExitTicketTiming.test.mjs b/tests/platform/balanceScaleExitTicketTiming.test.mjs
+new file mode 100644
+index 000000000..13fd42a85
+--- /dev/null
++++ b/tests/platform/balanceScaleExitTicketTiming.test.mjs
+@@ -0,0 +1,84 @@
++/*
++ * TAKING OUT A LESSON'S EXIT TICKET NEVER MAKES ITS BALANCE QUESTION THE TIMED
++ * ONE, WITH THE SWITCH ON (the owner, Q257: The Balance is not an exit ticket).
++ *
++ * Needs EXIT-TICKET-TIMING-ENDS. Without it the timing stays on after the last
++ * exit ticket question is removed, and the timer picks another question.
++ * The question editor's Save runs as written, loaded through Vite with Firebase
++ * replaced by a recorder, and the student's own timer reads what it wrote.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++globalThis.__BALANCE_THAT_BREAKS__ = true;
++const { getDOLState } = await import('../../src/assignmentLifecycle.js');
++const { canonicalV5PersistencePatch, getStoredAssignmentQuestions } = await import('../../src/platform/contract/storedAssignmentV5.js');
++const { compileTeacherImport } = await import('../../scripts/check-teacher-import.mjs');
++
++const here = path.dirname(fileURLToPath(import.meta.url));
++const repo = path.resolve(here, '../..');
++const recorder = path.join(here, 'helpers/recordingWritesFirebase.mjs');
++const DAY = '2026-10-20';
++let server;
++let recording;
++let actionsModule;
++let kit;
++let lesson;
++before(async () => {
++  const { createServer } = await import('vite');
++  server = await createServer({
++    configFile: false, root: repo, server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'silent',
++    optimizeDeps: { noDiscovery: true, include: [] },
++    resolve: { alias: [{ find: /^firebase\/.*$/, replacement: recorder }, { find: /^.*\/firebase(?:App)?(?:\.js)?$/, replacement: recorder }] },
++  });
++  recording = await server.ssrLoadModule(recorder);
++  actionsModule = await server.ssrLoadModule('/src/app/teacher/workspaceAssignmentActions.js');
++  kit = await server.ssrLoadModule('/src/app/teacher/teacherAuthoringKit.js');
++  // The real lesson on solving equations, its classwork cut to one question that carries a Balance block.
++  const source = JSON.parse(readFileSync(path.join(repo, 'teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json'), 'utf8'));
++  source.sections = source.sections.filter((section) => ['classwork', 'dol'].includes(section.role));
++  const classwork = source.sections.find((section) => section.role === 'classwork');
++  classwork.questions = [{ ...classwork.questions[0], balanceScale: { equation: '5x - 3 = 2x + 9', prompt: 'Solve it on the scale.' } }];
++  const { model } = compileTeacherImport(JSON.stringify(source));
++  assert.deepEqual(model.errors, []);
++  lesson = {
++    ...canonicalV5PersistencePatch(model.assignmentV5), id: 'lesson-1', assignedClassIds: ['c1'], assignedClassPeriods: ['Period 1'],
++    dol: { enabled: true, instructionDate: DAY, minutesBeforeEnd: 10, closeMinutesBeforeEnd: 5 },
++  };
++});
++after(() => server?.close());
++
++const timed = (assignment) => {
++  const state = getDOLState({ assignment, schedule: { periods: { 'Period 1': { start: '09:00', end: '09:50' } } }, classId: 'c1', classPeriod: 'Period 1', nowValue: new Date(`${DAY}T09:10:00`) });
++  return state.enabled ? state.questionIndices.map((index) => getStoredAssignmentQuestions(assignment)[index].type) : [];
++};
++
++test('with its exit ticket there, the lesson times that and not the Balance question', () => {
++  assert.ok(getStoredAssignmentQuestions(lesson).some((question) => question.type === 'balanceScale'));
++  assert.ok(timed(lesson).length > 0);
++  assert.equal(timed(lesson).includes('balanceScale'), false);
++});
++
++test('left with its timing on and no exit ticket, the app would time the Balance question', () => {
++  assert.deepEqual(timed({ ...lesson, sections: lesson.sections.filter((section) => section.role !== 'dol') }), ['balanceScale']);
++});
++
++test('so the question editor turns the timing off when the exit ticket is taken out', async () => {
++  const actions = actionsModule.createAssignmentActions({
++    authoringKit: async () => kit, requireAuthoringKit: () => kit, fetchAssignments: async () => [],
++    toastSuccess: () => {}, toastError: () => {}, toastWarning: () => {}, toastInfo: () => {},
++    setQuestionEditorAssignment: () => {}, questionEditorAssignment: structuredClone(lesson),
++    user: { uid: 'teacher-uid', email: 'teacher@example.test' }, assignments: [lesson], allStudents: [], classes: [],
++  });
++  const count = recording.updated.length;
++  await actions.saveQuestionEditor({ title: lesson.title, questions: getStoredAssignmentQuestions(lesson).filter((question) => question.activityRole !== 'dol'), liveRepairs: [] });
++  const writes = recording.updated.slice(count);
++  assert.equal(writes.length, 1);
++  const saved = { ...lesson, dol: { ...lesson.dol } };
++  for (const [key, value] of Object.entries(writes[0].data)) { if (key.startsWith('dol.')) saved.dol[key.slice(4)] = value; else saved[key] = value; }
++  assert.ok(getStoredAssignmentQuestions(saved).some((question) => question.type === 'balanceScale'), 'the Balance question is still there');
++  assert.deepEqual(timed(saved), [], 'and nothing is timed');
++});

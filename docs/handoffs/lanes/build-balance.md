@@ -6,13 +6,15 @@ Branch `claude/lane-build-balance`, cut from main `3c11bfcefb1f3108f362378d71496
 
 ## Where it stands (23 December 2026)
 
-The integrator's go-ahead by file has come. The four patches are re-cut on main `44403d0d1fe9` (tree after all four: `349d5164a`). The browser check, the emulator test, the builds and both full suites are running on that cut, one after the other. Until their counts are here, the patches are not for audit.
+The integrator's go-ahead by file has come. Patches 1 to 4 are re-cut on main `44403d0d1fe9` (tree after them: `a1b2f1cb5`). The browser check, the emulator test, the builds and both full suites are running on that cut, one after the other. Until their counts are here, the patches are not for audit.
 
-Already run on this cut: the tool's own tests, 52 pass; 53 mutations, each turns a test red; the switch ledger, exit 0 for each patch.
+A fifth patch is one test that goes on after EXIT-TICKET-TIMING-ENDS. **The switch must not go on before that patch is on main.**
 
-**The two cuts before this one were open.** The second could be got past by a question marked `isDOL` and by a section titled as an exit ticket; both are closed. The account of the first: The lanes lead asked for my rule to be checked against three ways the Gate Rider lane had found past its own. All three got past mine, and so did an assignment set up as a quiz, a test or an assessment. I stopped the suites, closed them, and cut patch 3 again. The first two mutation runs on the new test were thrown away because a test was already red before any mutation; the script now refuses to start unless everything is green.
+Already run on this cut: the tool's own tests, 54 pass; 57 mutations, each turns a test red; the switch ledger, exit 0 for patches 1 to 4; both orders with Gate Rider, 223 pass each way.
 
-New since the last cut: the browser check starts its own server, and refuses and logs every request that is not to this machine. It proves the refusal on a page that is not the question, and fails if the question asks for anything outside. It is run in a network namespace with no way out, as the Safari and Firefox lane's rig does.
+**Several cuts before this one were open.** The lanes lead, the Gate Rider lane and audit one each found ways to put a Balance question in an exit ticket, a quiz or a test that my rule missed. The README lists them all.
+
+The browser check starts its own server, and refuses and logs every request that is not to this machine. It proves the refusal on a page that is not the question, and fails if the question asks for anything outside. It is run in a network namespace with no way out, as the Safari and Firefox lane's rig does.
 
 ## The cut before (22 December 2026)
 
@@ -134,6 +136,8 @@ The three conditions of A, and what holds each:
 **Lanes lead, 23 December 2026, 02:21 UTC, in full:** "From Gate Rider (now on your case list, at ed75f6a2d), one fault in your file: in sectionWords, `SECTION_WORDS[role]` needs Object.hasOwn. For the role "constructor" it still refuses but tells the teacher "in function Object() { [native code] } section"; your test counts the refusal and does not read the words. Fix it, read the sentence in the test, and add Gate Rider's two extra cases (the title "DOL / Exit Ticket", the purpose "exam") and the sentence in your README that the two lists are the same. One re-cut for all of that; restart the suites; send hashes with the counts." Done; the suites are running.
 
 **Lanes lead, 23 December 2026, 02:56 UTC, in full:** "main moved again: 44403d0d1fe9 (#911 CHALLENGE-ROOM-GONE, #918 HONORS-BUILDER-OFF, which changes Pre-Flight). Make the re-cut you owe me (Object.hasOwn, the two extra cases, README) on 44403d0d1fe9, not 06dfdc16382a, and run the suites once, there." Re-cut; patches 2 to 4 are the same bytes, and patch 1 has its row in the switch table placed again.
+
+**Lanes lead, 23 December 2026, 02:59 UTC, in short:** from audit one's reading of Gate Rider. (1) The Full Assignment Audit sends pasted repairs to the server with no Pre-Flight: add the same switched line Gate Rider adds in `FullAssignmentAudit.jsx`, and show both orders with its patch. (2) The exit ticket timing case is fixed for every tool by EXIT-TICKET-TIMING-ENDS (`864c9a38…04d0`): do not fix it here, say in the README that the switch must not go on before it lands, and put the test that needs it in a separate last patch. Also test "Apply Corrected Question". All done.
 
 ## Questions for the owner
 

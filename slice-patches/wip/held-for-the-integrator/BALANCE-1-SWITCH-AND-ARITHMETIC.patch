@@ -30,13 +30,13 @@ index 000000000..f80655e09
 +]
 diff --git a/docs/plans/switch-ledger/notes/balance-scale.md b/docs/plans/switch-ledger/notes/balance-scale.md
 new file mode 100644
-index 000000000..7a461339c
+index 000000000..0e39b6e8a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/balance-scale.md
-@@ -0,0 +1,19 @@
+@@ -0,0 +1,21 @@
 +# The Balance That Breaks: why each hunk is in its box
 +
-+**Kept out of Exit Tickets, Quizzes and Tests** (the owner's decision, Q257, 23 December 2026: practice and classwork first). Pre-Flight allows a Balance question in Warm-Up, Classwork and Practice sections and nowhere else, by the section's role and the question's own, looks inside versions and stages, and refuses a question marked `isDOL`, a section or an assignment titled as an exit ticket, a quiz or a test, and an assignment set up as one. `balanceScaleKeptOutOfTests.test.mjs` fails if one can be added to any of the three.
++**Kept out of Exit Tickets, Quizzes and Tests** (the owner's decision, Q257, 23 December 2026: practice and classwork first). Pre-Flight allows a Balance question in Warm-Up, Classwork and Practice sections and nowhere else, by the section's role and the question's own, looks inside versions and stages, and refuses a question marked `isDOL`, a section or an assignment titled as an exit ticket, a quiz or a test, and an assignment set up as one. The Full Assignment Audit sends repairs to the server with no Pre-Flight, so `FullAssignmentAudit.jsx` asks the same check on the assignment as the repairs would leave it, in one switched line. `balanceScaleKeptOutOfTests.test.mjs` fails if one can be added to any of the three.
 +
 +Design: `docs/plans/2026-12-22-tools-reimagined.md`, concept 3. The switch is `BALANCE_THAT_BREAKS` in `functions/shared/balanceScaleSwitch.mjs`, **off as shipped**. The build defines `globalThis.__BALANCE_THAT_BREAKS__` from it (`vite.config.js`).
 +
@@ -53,6 +53,8 @@ index 000000000..7a461339c
 +
 +1. `tests/platform/balanceScaleSwitch.test.mjs`.
 +2. Two builds with the same fixed stamp, one of `main` and one of `main` plus this change, in checkouts set up alike: `diff -r` of the two folders prints nothing (783 files).
++
++**Before the switch goes on, EXIT-TICKET-TIMING-ENDS must be on main** (`claude/lane-polish-fixes-assignments-library`): without it, taking out a lesson's exit ticket leaves its timing on, and the app times another question, which could be a Balance one, as the exit ticket.
 diff --git a/functions/shared/balanceScaleSwitch.mjs b/functions/shared/balanceScaleSwitch.mjs
 new file mode 100644
 index 000000000..67afdac22

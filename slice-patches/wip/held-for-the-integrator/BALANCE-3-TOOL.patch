@@ -27,6 +27,16 @@ index 000000000..2b5d4a97c
 +[
 +{"key":"f92898c7bf9cff89","at":"+1,20 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
 +]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/FullAssignmentAudit.jsx.json b/docs/plans/switch-ledger/src/components/teacher/FullAssignmentAudit.jsx.json
+new file mode 100644
+index 000000000..b2413a632
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/FullAssignmentAudit.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"c78bc9feb014572d","at":"+9,2","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). A line that registers or reads the balanceScale tool only when the switch is on, or its import; the build folds it away. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."},
++{"key":"e3e75ccb20ff4479","at":"+55,2","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). A line that registers or reads the balanceScale tool only when the switch is on, or its import; the build folds it away. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
++]
 diff --git a/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json b/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
 new file mode 100644
 index 000000000..b95e44ad6
@@ -70,12 +80,12 @@ index 000000000..2c99b9c0e
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/preflight/balanceScalePreflight.js.json b/docs/plans/switch-ledger/src/platform/preflight/balanceScalePreflight.js.json
 new file mode 100644
-index 000000000..7439f19ae
+index 000000000..b755d1f34
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/preflight/balanceScalePreflight.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"439cfc80e5e1bde8","at":"+1,110 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
++{"key":"742179d4b0f5990c","at":"+1,126 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScale.jsx.json b/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScale.jsx.json
 new file mode 100644
@@ -273,6 +283,28 @@ index 000000000..a7ef25b69
 +  breaks.forEach((entry, index) => facts.push({ label: `Scale broke (${index + 1} of ${breaks.length})`, value: `After ${entry.after} ${entry.after === 1 ? 'move' : 'moves'}: ${breakText(entry)}.` }));
 +  return facts;
 +};
+diff --git a/src/components/teacher/FullAssignmentAudit.jsx b/src/components/teacher/FullAssignmentAudit.jsx
+index 83c9a8d4a..a986d5a5d 100644
+--- a/src/components/teacher/FullAssignmentAudit.jsx
++++ b/src/components/teacher/FullAssignmentAudit.jsx
+@@ -6,6 +6,8 @@ import {
+   summarizeFullAssignmentAudit,
+ } from '../../platform/contract/fullAssignmentRepairPacket.js';
+ import { answerFormKeyErrors, ensurePreflightAnswerForms } from '../../platform/grading/gradingContract.js';
++import { BALANCE_THAT_BREAKS } from '../../../functions/shared/balanceScaleSwitch.mjs';
++import { refuseBalanceScaleRepairs } from '../../platform/preflight/balanceScalePreflight.js';
+ 
+ const clean = (value) => String(value ?? '').trim();
+ 
+@@ -50,6 +52,8 @@ export default function FullAssignmentAudit({ assignmentV5, repairCenterModel, a
+     await ensurePreflightAnswerForms(questions);
+     const problems = answerFormKeyErrors(questions);
+     if (problems.length) throw new Error(`Nothing was changed. ${problems.join('\n')}`);
++    // Nor may a repair put The Balance where it is not given (only with its switch on).
++    if ((globalThis.__BALANCE_THAT_BREAKS__ ?? BALANCE_THAT_BREAKS)) refuseBalanceScaleRepairs(assignmentV5, questions);
+   };
+   const commit = async () => {
+     try {
 diff --git a/src/dev/MathToolsLab.jsx b/src/dev/MathToolsLab.jsx
 index 43244db0d..07bb67697 100644
 --- a/src/dev/MathToolsLab.jsx
@@ -376,10 +408,10 @@ index 66d2342a6..391436f5e 100644
      .filter((group) => group.severity === 'blocking')
 diff --git a/src/platform/preflight/balanceScalePreflight.js b/src/platform/preflight/balanceScalePreflight.js
 new file mode 100644
-index 000000000..6a7305b95
+index 000000000..f4b302695
 --- /dev/null
 +++ b/src/platform/preflight/balanceScalePreflight.js
-@@ -0,0 +1,110 @@
+@@ -0,0 +1,126 @@
 +/*
 + * BALANCE ITEMS IN PRE-FLIGHT: BLOCKING
 + * (docs/plans/2026-12-22-tools-reimagined.md, concept 3).
@@ -487,6 +519,22 @@ index 000000000..6a7305b95
 +    if (errors.length) findings.push({ questionNumber: index + 1, questionId: question.questionId ?? null, errors });
 +  });
 +  return { errors: findings.flatMap((finding) => finding.errors), findings };
++};
++
++/**
++ * For a screen that sends question repairs to the server with no Pre-Flight of
++ * its own (FullAssignmentAudit.jsx): judge the assignment as these repairs
++ * would leave it, and throw, in the same words, when a Balance question in it
++ * may not be given.
++ */
++export const refuseBalanceScaleRepairs = (assignmentV5, repaired = []) => {
++  const byId = new Map(listOf(repaired).filter(isObject).map((question) => [String(question.questionId ?? '').trim(), question]));
++  const sections = listOf(assignmentV5?.sections).filter(isObject).map((section) => ({
++    ...section,
++    questions: listOf(section.questions).map((question) => byId.get(String(question?.questionId ?? '').trim()) || question),
++  }));
++  const { errors } = auditAssignmentBalanceScale({ ...assignmentV5, sections }, sections.flatMap((section) => section.questions));
++  if (errors.length) throw new Error(`Nothing was changed. ${errors.join('\n')}`);
 +};
 +
 +export { BALANCE_SCALE_TOOL };
@@ -1867,10 +1915,10 @@ index 000000000..bcafe0dd7
 +});
 diff --git a/tests/platform/balanceScaleKeptOutOfTests.test.mjs b/tests/platform/balanceScaleKeptOutOfTests.test.mjs
 new file mode 100644
-index 000000000..0f194c7a0
+index 000000000..c3f5a6fb6
 --- /dev/null
 +++ b/tests/platform/balanceScaleKeptOutOfTests.test.mjs
-@@ -0,0 +1,192 @@
+@@ -0,0 +1,231 @@
 +/*
 + * THE BALANCE CANNOT BE ADDED TO AN EXIT TICKET, A QUIZ OR A TEST, WITH THE
 + * SWITCH ON (the owner, Q257, 23 December 2026: practice and classwork first).
@@ -1887,7 +1935,8 @@ index 000000000..0f194c7a0
 +globalThis.__BALANCE_THAT_BREAKS__ = true;
 +const { parseAssignmentBlueprintText } = await import('../../src/assignmentBlueprint.js');
 +const { buildAssignmentV5PreflightModel } = await import('../../src/platform/preflight/assignmentV5PreflightModel.js');
-+const { BALANCE_ROLES, auditAssignmentBalanceScale, balanceScaleQuestionErrors } = await import('../../src/platform/preflight/balanceScalePreflight.js');
++const { BALANCE_ROLES, auditAssignmentBalanceScale, balanceScaleQuestionErrors, refuseBalanceScaleRepairs } = await import('../../src/platform/preflight/balanceScalePreflight.js');
++const { stageBatchQuestionRepairImport } = await import('../../src/platform/preflight/questionRepairImport.js');
 +const { ACTIVITY_POLICIES } = await import('../../functions/shared/activityPolicies.mjs');
 +const { certifySecureItem, isSecureToolCertified } = await import('../../functions/shared/secureToolCertification.mjs');
 +const { getToolCapabilities } = await import('../../src/tools/toolCapabilities.js');
@@ -2063,6 +2112,44 @@ index 000000000..0f194c7a0
 +  const gives = body.search(/sections: model\.assignmentV5\.sections/);
 +  assert.ok(asks > 0 && asks < stops && stops < gives, `asks (${asks}), stops (${stops}), gives (${gives})`);
 +});
++
++/** The lesson with a typed question where the Balance one was: what a repair would replace. */
++const typed = (role) => changed((_, section, question) => {
++  section.role = role;
++  section.questions[0] = { questionId: question.questionId, dok: 2, alignments: question.alignments, activityRole: role, type: 'numeric', prompt: 'What is 2 + 2?', answer: 4 };
++});
++const REPAIR = { ...ITEM, questionId: 'eq-1', dok: 2, alignments: lesson().sections[0].questions[0].alignments };
++
++test('"Apply Corrected Question" cannot put one in an Exit Ticket, a Quiz or a Test', () => {
++  const stage = (role, own) => stageBatchQuestionRepairImport({
++    assignmentV5: typed(role), parsedResponse: { baseRevision: 1, replacements: [{ questionId: 'eq-1', question: { ...REPAIR, activityRole: own } }] }, baseRevision: 1, currentRevision: 1,
++  });
++  for (const role of KEPT_OUT) for (const own of [role, 'classwork']) assert.equal(stage(role, own).canCommit, false, `${role}, the repair says ${own}`);
++  assert.equal(stage('classwork', 'classwork').canCommit, true, 'classwork');
++  // The button is off, and the press does nothing, while the staged repair may not be committed.
++  const panel = readFileSync(new URL('../../src/components/teacher/TeacherQuestionReviewPanel.jsx', import.meta.url), 'utf8');
++  assert.match(panel, /onClick=\{applyCorrectedQuestion\} disabled=\{busy \|\| !stagedRepair\.canCommit/);
++  assert.match(panel, /if \(!stagedRepair\?\.canCommit [^\n]*\) return;/);
++});
++
++test('a Full Assignment Audit repair cannot put one there either, and both of its buttons ask before the server is called', () => {
++  for (const role of KEPT_OUT) {
++    for (const own of [role, 'classwork', undefined]) {
++      assert.throws(() => refuseBalanceScaleRepairs(typed(role), [{ ...REPAIR, activityRole: own }]), /^Error: Nothing was changed\. Question 1 is a Balance item in an? (?:Exit Ticket|Quiz|Test) section\./, `${role}, the repair says ${own}`);
++    }
++  }
++  assert.doesNotThrow(() => refuseBalanceScaleRepairs(typed('classwork'), [{ ...REPAIR, activityRole: 'classwork' }]));
++  assert.throws(() => refuseBalanceScaleRepairs(typed('classwork'), [{ ...REPAIR, isDOL: true }]), /Exit Ticket/);
++  // A repair of some other question is no business of this check.
++  assert.doesNotThrow(() => refuseBalanceScaleRepairs(typed('test'), [{ questionId: 'eq-1', type: 'numeric', prompt: 'What is 3 + 3?', answer: 6 }]));
++  const screen = executableSource(readFileSync(new URL('../../src/components/teacher/FullAssignmentAudit.jsx', import.meta.url), 'utf8'));
++  const check = screen.slice(screen.indexOf('const refuseKeysOutsideTheirForm ='), screen.indexOf('const commit ='));
++  // A statement of the function's own, wherever it stands among the others there: another tool may ask beside it.
++  assert.match(check, /\n {4}if \(\(globalThis\.__BALANCE_THAT_BREAKS__ \?\? BALANCE_THAT_BREAKS\)\) refuseBalanceScaleRepairs\(assignmentV5, questions\);\n/);
++  const calls = [...screen.matchAll(/await teacherAdmin\.(\w+)\(/g)];
++  assert.deepEqual(calls.map((call) => call[1]), ['commitFullAssignmentRepair', 'createAssignmentContentVersion']);
++  for (const call of calls) assert.match(screen.slice(0, call.index), /await refuseKeysOutsideTheirForm\(\);\s*const result = $/, `${call[1]} is called straight after the check`);
++});
 diff --git a/tests/platform/balanceScaleRegistration.test.mjs b/tests/platform/balanceScaleRegistration.test.mjs
 new file mode 100644
 index 000000000..516bf0e1f
@@ -2202,10 +2289,10 @@ index 000000000..516bf0e1f
 +});
 diff --git a/tests/platform/balanceScaleSwitch.test.mjs b/tests/platform/balanceScaleSwitch.test.mjs
 new file mode 100644
-index 000000000..84711643d
+index 000000000..d74cbc186
 --- /dev/null
 +++ b/tests/platform/balanceScaleSwitch.test.mjs
-@@ -0,0 +1,128 @@
+@@ -0,0 +1,129 @@
 +/*
 + * THE BALANCE'S SWITCH, AS SHIPPED (OFF)
 + * (docs/plans/2026-12-22-tools-reimagined.md, concept 3).
@@ -2264,6 +2351,7 @@ index 000000000..84711643d
 +    'src/tools/toolStatePersistence.js', 'src/tools/workViewInventory.js', 'src/platform/mobile/mobileToolProfiles.js',
 +    'src/dev/MathToolsLab.jsx', 'functions/shared/questionValue.mjs', 'functions/shared/responseInspectorView.mjs',
 +    'src/platform/contract/authoringIntentV5Core.js', 'src/platform/preflight/assignmentV5PreflightModel.js',
++    'src/components/teacher/FullAssignmentAudit.jsx',
 +    'functions/shared/serverGrading/gradingManifest.mjs', 'functions/shared/serverGrading/toolGraders.mjs',
 +  ]) {
 +    const lines = executableSource(read(file)).split('\n');

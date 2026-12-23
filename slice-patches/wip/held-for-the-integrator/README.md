@@ -1,53 +1,57 @@
-# The Balance That Breaks: four patches
+# The Balance That Breaks: five patches
 
-**Kept out of Exit Tickets, Quizzes and Tests** (the owner's decision, Q257, 23 December 2026: practice and classwork first). Only patch 3 gives a teacher anything to add, and it holds the check. It replaces two earlier ones (sha256 `30b497c2…64c34c` and `c110648e…ec8f773`) that could be got past, and a third (`25055a7a…4e767f`) that refused the role "constructor" but named it to the teacher in JavaScript; see "How it is kept out" below.
+**Kept out of Exit Tickets, Quizzes and Tests** (the owner's decision, Q257, 23 December 2026: practice and classwork first). Only patch 3 gives a teacher anything to add, and it holds the check.
+
+**The switch must not go on before EXIT-TICKET-TIMING-ENDS is on main** (sha256 `864c9a38…04d0`, `claude/lane-polish-fixes-assignments-library`). Without it, taking out a lesson's exit ticket leaves its timing on, and the app times another question as the exit ticket. That could be a Balance question.
 
 **State: the integrator's go-ahead by file has come (State, 01:10 UTC, 23 December 2026). Not for audit yet: the full suites are running on this cut.**
 
-Base: main `44403d0d1fe9c7bdb7b7d87ab6cc6a39e4b5615e`. Apply in order with `git apply --index`; `git write-tree` after each gives the tree shown (replayed and checked).
+Base: main `44403d0d1fe9c7bdb7b7d87ab6cc6a39e4b5615e`. Switch: `BALANCE_THAT_BREAKS`, off. Apply patches 1 to 4 in order with `git apply --index`; `git write-tree` after each gives the tree shown (replayed and checked).
 
 | # | File | sha256 | Tree after |
 | --- | --- | --- | --- |
-| 1 | `BALANCE-1-SWITCH-AND-ARITHMETIC.patch` | `1eb911c6b93081f2280fbbc96b1a0aca5bc8ee3ec3746b157eb77852ec2832a0` | `e97fb41b125895b9fabe8d10ca1f053ce375f951` |
-| 2 | `BALANCE-2-GRADING.patch` | `ff16f03c8b71289de5a3b5b8b59ee76a074556e607496ddaea091ee95fd18dd6` | `df78fb09092289325000ae3a677d6cc6b0e8ffd4` |
-| 3 | `BALANCE-3-TOOL.patch` | `302bdae865defa11c91f9f86b30cce6182fc99594d47dea97051872559fed101` | `c3bba25084d75e91effb4bffe1ee46a88bb94197` |
-| 4 | `BALANCE-4-CI.patch` | `a7bbae3db57ad6bb8d2b488787bf6e88b09f4287cac482ca4f24f731ed66f8b4` | `349d5164a513c5504f1f3e614aa45d2fe5f16a97` |
+| 1 | `BALANCE-1-SWITCH-AND-ARITHMETIC.patch` | `e53fc8c695bf82080eb7e9413822a6926896653f71870bd0876cd739be00f72f` | `aa7f21d2557e57eb1561695a6648a548e8eb960b` |
+| 2 | `BALANCE-2-GRADING.patch` | `ff16f03c8b71289de5a3b5b8b59ee76a074556e607496ddaea091ee95fd18dd6` | `f5c3233fa0150ef2406adeccb9f036127238f21e` |
+| 3 | `BALANCE-3-TOOL.patch` | `9d6193c91d6b1b59b0f946abe24039c51360b6758a5f957e46f980af1333991e` | `dd260ea05d4dd8e775669007329046e9c6e542b9` |
+| 4 | `BALANCE-4-CI.patch` | `a7bbae3db57ad6bb8d2b488787bf6e88b09f4287cac482ca4f24f731ed66f8b4` | `a1b2f1cb55a92a2f107aaeba9c0497f1cc518c30` |
+| 5 | `BALANCE-5-TIMING-TEST.patch` | `e1f45f589b2acf40b077064499d6feaa7dbc207481500c457353f48b2c7decd4` | `7754328f9382076ff9a422000d56d9c4326bf63c` |
 
-- **1** is the switch (`BALANCE_THAT_BREAKS`, off), its line in `vite.config.js`, and the arithmetic.
-- **2** is the grading: two new files, one switched line each in `gradingManifest.mjs` and `toolGraders.mjs`, and the hold in `submissionIngestion.mjs`. No new server function; `ingestStudentSubmissions` marks it. All 280 function definitions are the same as main's.
-- **3** is the screen, the registrations, the authoring block, Pre-Flight and View Student Work.
+- **1** is the switch, its line in `vite.config.js`, its row in the switch table, and the arithmetic.
+- **2** is the grading: two new files, one switched line each in `gradingManifest.mjs` and `toolGraders.mjs`, and the hold in `submissionIngestion.mjs`. No new server function; `ingestStudentSubmissions` marks it.
+- **3** is the screen, the registrations, the authoring block, Pre-Flight, View Student Work, and one switched line in `FullAssignmentAudit.jsx`.
 - **4** is one step in `student-runtime-browser-gates.yml` and one path in `ciAreas.mjs`.
+- **5 is one test, and goes on last, after EXIT-TICKET-TIMING-ENDS.** Applied on patches 1 to 4 and then that patch (tree `b746b33590d284cf731b8e5ceb93e7b6bc53a6f5`), it passes. Without that patch it fails, as it should.
 
 **The tool ships with no timer.**
 
 ## How it is kept out
 
-Pre-Flight allows a Balance question in Warm-Up, Classwork and Practice sections and nowhere else. The patch 3 sent first read only the question's own role. These got past it, or past the one after it, and are closed:
+Pre-Flight allows a Balance question in Warm-Up, Classwork and Practice sections and nowhere else. Earlier cuts of patch 3 could be got past. Do not take any but the one above. What got past one or another of them, and is now refused:
 
 1. A question marked "classwork" inside an Exit Ticket, Quiz or Test section.
 2. A section role the platform does not know ("exitTicket", "exam"), which it treats as classwork. Pre-Flight rewrites such a role before any check sees it, so this check is also given the sections as handed in.
 3. A question inside another, as a version or a stage.
 4. An assignment set up as a quiz, a test or an assessment.
 5. A classwork question marked `isDOL`, which the app treats as the exit ticket.
-6. A section or an assignment titled as an exit ticket, a quiz or a test, such as "DOL — Draining Tank" or "Unit 2 Test". "Quiz review" and "Vertical line test" are allowed. After an import the title is all that is left of a mistyped role.
+6. A section or an assignment titled as an exit ticket, a quiz or a test, such as "DOL — Draining Tank" or "Unit 2 Test". "Quiz review" and "Vertical line test" are allowed.
+7. A repair in the Full Assignment Audit. "Apply Selected Repairs" and "Create corrected release" send a pasted question to the server with no Pre-Flight. With the switch on, both now ask this check first, on the assignment as the repairs would leave it, and send nothing at a no.
 
-`tests/platform/balanceScaleKeptOutOfTests.test.mjs` tries each of these, questions with no id, and ids used twice. It also holds that create, the set-up screen, the question editor, copy and "Repair from the library" each ask Pre-Flight and stop at a no before they save. It reads every refusal as a sentence, not only counts them. Twenty-two mutations of the rule and of those screens each turned it red.
+`tests/platform/balanceScaleKeptOutOfTests.test.mjs` tries each of these, questions with no id, and ids used twice, and reads every refusal as a sentence. It also holds that create, the set-up screen, the question editor, copy, "Repair from the library" and "Apply Corrected Question" each ask Pre-Flight and stop at a no. How the screens call the check is held by reading their source, not by pressing their buttons. 57 behaviours were broken one at a time, in the rule, the screens and the tool, and each turned a test red.
 
-**The list of cases is the same as Gate Rider's** (`gateRiderKeptOutOfTests.test.mjs`, `claude/lane-build-gate-rider` at `ed75f6a2d`): the same roles, titles, purposes, marks, nesting, ids and screens. The title rule, the purposes and the section names are the same letter for letter. Its test, renamed for The Balance, was run against this patch: 14 of its 15 tests pass, and the other compares Gate Rider's own wording. A change to one list should be made to both.
+**The list of cases is the same as Gate Rider's** (`gateRiderKeptOutOfTests.test.mjs`): the title rule, the purposes and the section names are the same letter for letter, and Gate Rider's test at `ed75f6a2d`, renamed for The Balance, passed 14 of its 15 tests against this rule. The other compares Gate Rider's own wording. A change to one list should be made to both.
 
 **What this does not cover.**
 
-- **Exit ticket timing left on after the exit ticket is removed.** With `dol.enabled` on and no exit ticket in the lesson, the app picks a question to time as one, whatever its tool. The question editor can leave a lesson that way, and Pre-Flight is not told about the setting: `storedAssignmentToV5` drops it. Confirmed by running those two functions, not in a browser. The fix belongs in the question editor's save, for every tool.
-- The check is in the teacher's screens, as every Pre-Flight rule is. The server would mark a Balance answer in an Exit Ticket stored some other way, such as by a script.
+- The check is in the teacher's screens. The server would mark a Balance answer in an Exit Ticket stored some other way, such as by a script.
 - A pasted lesson whose section role the platform does not know, and whose title says nothing, becomes a real Classwork section for every tool, and may hold a Balance question as one.
 - A title is only a sign. One the rule does not read, such as "Friday check", passes, and the section runs as the classwork its role says it is.
 
-## Landing after Gate Rider
+## With Gate Rider, in either order
 
-Tried on main `5f52032a5`, one cut earlier, with Gate Rider's four held patches applied first (`claude/lane-build-gate-rider`, `b5cfdeab0`). With the changes below made by hand, both tools' own tests, the drawing test and the CI tests pass together: 191 pass, 0 fail.
+Tried on this base with Gate Rider's patches 1 to 4 at `4dbf20c93`, applied before and after these. With the merges below, both tools' own tests, the drawing test and the CI tests pass in both orders: 223 pass, 0 fail.
 
-- **Merge by themselves:** the grading manifest, the graders, `submissionIngestion.mjs`, `vite.config.js`, and the tool catalog, registry, capabilities and persistence lists.
-- **Keep both sides:** the workflow, the switch table, `MathToolsLab.jsx`, `mobileToolProfiles.js`, `workViewInventory.js`, `forcedColorsStylesheet.test.mjs`, and the shared switch-ledger records.
+- **Merge by themselves:** the grading manifest, the graders, `submissionIngestion.mjs`, `vite.config.js`, `authoringIntentV5Core.js`, `assignmentV5PreflightModel.js`, and the tool catalog, registry, capabilities and persistence lists.
+- **Keep both sides:** `FullAssignmentAudit.jsx`, the workflow, `ciAreas.mjs`, the switch table, `MathToolsLab.jsx`, `mobileToolProfiles.js`, `workViewInventory.js`, `forcedColorsStylesheet.test.mjs`, and the shared switch-ledger records.
 - **Need a hand:** `responseInspectorView.mjs` (both change the one `facts` line, which must ask for each tool in turn) and `toolSchemas.js` (one closing brace).
 
 Results, and what was not checked: `docs/handoffs/lanes/build-balance.md`.
