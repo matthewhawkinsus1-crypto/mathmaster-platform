@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| WEEKLY-PATH-PRACTICE-EXISTS (Q253), re-cut `235f060adbdc…` | **TAKE WITH CHANGES** (one, tried; without it a CI browser check goes red), once the owner says yes |
 | WHOLE-BANK-CHECKER, re-cut `26d70388881e…` | **TAKE WITH CHANGES** (two lines, tried); my two earlier changes are made |
 | WHOLE-BANK-CHECKER `1ec5a6f52ad0…` | **TAKE WITH CHANGES** (two, small) |
 | ASVAB-1, 2, 3, 5, 6 (`cd2942f8bb35…` to `8ff0a56f818b…`) and ASVAB-FIVE-OVER-CONTENT-FIXES `606283a70be3…` | **TAKE**, each, once the owner says yes |
@@ -58,6 +59,103 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## WEEKLY-PATH-PRACTICE-EXISTS (Q253): TAKE WITH CHANGES (one), once the owner says yes
+
+**Covers:** `claude/lane-goal-setting-build`, `slice-patches/q253/WEEKLY-PATH-PRACTICE-EXISTS.patch`, sha256 `235f060adbdc3979495fd6da07e95754d062eee9ad8a3daa2fe06dfc2fcb535b`, read at `42b88c57bff6`. On main `e9327740ce0d` my tree is `370b49636537`, the lane's. Ledger 0. The one server file is `functions/lib/weeklyPathServerPlan.js`; the new rule file travels with it, from the same list the deploy copies.
+
+### The change: an index with nothing ready must not empty the week
+
+**The patch turns a CI check red.** `tests/browser/myPathFreezeFailure.mjs`, run by `.github/workflows/student-runtime-browser-gates.yml:601`, passes on main and fails on the patch: "Your Weekly Math Path" never appears. The lane did not list it among what it ran.
+
+**Why.** That page's index says no skill has practice (`{ skills: {} }`). The rule then leaves out every skill, and the student has no week. On screen they read "MathMaster is putting this week's Path together. Check back in a moment — and if it stays like this, tell your teacher, because that is not supposed to happen", and below it "Your 4 weekly sessions above are what counts", with none above. On main the same student has four sessions, which cannot start. The bundled bank has practice in all five courses, so I expect no real class to meet it. A made-up or demo school with an empty bank would.
+
+The change treats an index with nothing ready as no index, as the patch already does when there is none. With it the check passes, the 276 weekly path tests pass, and the first load is the same as the patch's.
+
+```diff
+diff --git a/src/platform/path/skillsWithoutPractice.js b/src/platform/path/skillsWithoutPractice.js
+index 1babd7cd1..9d3d70f8c 100644
+--- a/src/platform/path/skillsWithoutPractice.js
++++ b/src/platform/path/skillsWithoutPractice.js
+@@ -23,9 +23,12 @@ export const TEACHER_REASONS = Object.freeze(['required_assignment', 'current_as
+ /** The buckets a week is chosen from: a locked or future skill is not in it either way. */
+ export const WEEK_BUCKETS = Object.freeze(['required', 'priority', 'remediation', 'recommended', 'available', 'extension', 'mastered']);
+ 
++/** An index with nothing ready (an empty bank, a made-up school) says no more than no index does: a week with no session helps nobody. */
++const saysWhatHasPractice = (coverage) => Object.values(coverage?.skills || {}).some((record) => record?.studentReady === true);
++
+ /** The skills a week's options hold that have no practice, those the teacher chose first and marked. */
+ export const skillsLeftOut = (plan, coverage) => {
+-  if (!plan || !coverage?.skills) return [];
++  if (!plan || !saysWhatHasPractice(coverage)) return [];
+   const { options, pinnedSkills } = plan.inputs;
+   // The plan considered every one of these rows, and names each.
+   const named = new Map(plan.considered.map((entry) => [entry.skillId, entry]));
+@@ -44,7 +47,7 @@ export const skillsLeftOut = (plan, coverage) => {
+ };
+ 
+ /** The engine's options without the skills that have no practice, in the buckets a week or a suggestion is chosen from. */
+-export const optionsWithPractice = (options, coverage) => (options && coverage?.skills
++export const optionsWithPractice = (options, coverage) => (options && saysWhatHasPractice(coverage)
+   ? Object.fromEntries(Object.entries(options).map(([key, rows]) => [key, WEEK_BUCKETS.includes(key) && Array.isArray(rows) ? rows.filter((row) => isSkillLaunchable(coverage, row.skillId)) : rows]))
+   : options);
+ 
+diff --git a/tests/platform/weeklyPathPracticeExists.test.mjs b/tests/platform/weeklyPathPracticeExists.test.mjs
+index 13d947ee7..6485c7720 100644
+--- a/tests/platform/weeklyPathPracticeExists.test.mjs
++++ b/tests/platform/weeklyPathPracticeExists.test.mjs
+@@ -116,9 +116,10 @@ test('a skill the teacher recommended or pinned is left out too, until it has pr
+   }
+ });
+ 
+-test('no index leaves nothing out, and the plan is the same one: never built, not loaded, or not an index', () => {
++test('no index leaves nothing out, and the plan is the same one: never built, not loaded, not an index, or nothing ready in it', () => {
+   const { plan, options } = weekOf({ courseId: 'grade7', window: 7, index: null });
+-  for (const index of [undefined, null, {}]) {
++  const nothingReady = { skills: Object.fromEntries(Object.entries(coverage.grade7.skills).map(([code, record]) => [code, { ...record, studentReady: false }])) };
++  for (const index of [undefined, null, {}, { skills: {} }, nothingReady]) {
+     assert.equal(withPractice(plan, index), plan);
+     assert.equal(optionsWithPractice(options, index), options);
+   }
+```
+
+### What the lead asked
+
+**Is the byte account right, and can it be 0?** It is right. With names held still, a student's first load gains 45 bytes and a teacher's 80; sign-in gains none. As built I get 58 and 105, near the lane's 61 and 101. About 19 bytes are code, in `weeklyPathPlan.js`. The rest is the names of two new later files in the lists of what to fetch. I see no way to 0 that is worth it: the names go only if the new code is folded into an existing file, and the code is what lets a screen make the plan again. I did not try either.
+
+**What changes for a teacher and a student, exactly:**
+
+| | Today | With the patch |
+| --- | --- | --- |
+| Student, a week not yet set | "Personal budgets (7.13B)" can be session 1, and its Start is refused | Another skill takes the place. In my page: 7.13B, 7.12C, 7.10A, 7.11A became 7.12C, 7.13A, 7.10A, 7.11A |
+| Teacher who assigned, recommended, opened or pinned that skill | Nothing says it cannot start | On Weekly Path: "Left out of the week: Personal budgets (7.13B). You assigned or recommended this skill, but it has no practice yet. It comes back when practice is added." |
+| A student's learning profile, for the teacher | 7.13B is listed as this week's work | Under "Deliberately held back this week": "you chose this, but it has no practice yet; it comes back when practice is added" |
+| The assignment itself, and its grade | | No change |
+
+It touches 12 of 237 skills, all personal finance in Grades 6 to 8. Algebra I and II weeks do not change.
+
+**Is 18 to 34 short weeks something a class could meet?** Only a class that has just reviewed nearly the whole course. But "in three days" understates it: a *mastered* skill rests for 18 days, not three. I made 288 weeks where a student practised My Math Path's own next skills over 17 days:
+
+| Skills practised in 17 days | Short weeks, main | Short weeks, patch |
+| --- | --- | --- |
+| up to 32 | 0 | 0 |
+| 36 | 0 | 2 |
+| 40 | 6 | 17 |
+| all | 12 | 31 |
+
+An end-of-year review of 36 or more skills could meet it. The server refuses such a week, so the student has none until a skill's rest ends. That already happens on main, less often. The other side: main gave 65 of those 288 weeks at least one session that cannot start; the patch gives none. I would accept the trade.
+
+**A week already set** keeps its sessions, a blocked one too. Nothing is graded again.
+
+### What else I ran
+
+- 318 weekly path and coverage tests: 0 fail, 0 skipped. Ledger 0.
+- Eight planted faults: six red. Two stayed green. One changes nothing a student sees. The other makes the server always read the Grade 7 index: every server test is a Grade 7 class. A Grade 6 case would close it; it need not hold the patch.
+- In the sealed browser at 1366 by 768, on a small page around the app's own screens (no emulators here): the student's My Math Path, the teacher's Weekly Path and the learning profile, on main and on the patch. Three more of the repository's browser drivers pass on both. No outside host was tried.
+
+**Not run by me:** the full suite (the lane's: 22,174 run, 22,171 pass, 0 fail, 3 skipped), the emulator journeys, and the whole app signed in.
+
+**For the owner, in plain words, two questions.** (1) Twelve personal finance skills in Grades 6 to 8 have no practice in My Math Path. You said the weekly plan should leave out a skill until practice exists. Should that hold even when the teacher chose the skill? The teacher is told, in the words above. (2) It makes a student's first screen 45 bytes larger and a teacher's 80. Is that all right?
 
 ## WHOLE-BANK-CHECKER, the re-cut: TAKE WITH CHANGES (two lines)
 
