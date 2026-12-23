@@ -217,10 +217,13 @@ Checked against main `e9327740ce0d`, the rows' HELD BY words, and 1,083 patch fi
 Two merges: #941 (lesson content and its marking) and #948 (a reopened Warm-Up). 157 files, none of them mine; under `src/` only `pathReleaseManifest.generated.js`.
 
 - **All 26 apply unchanged, same sha256.** Stacked with `ALL-26-STACKED.patch`: tree `b404ade08991`, ledger exit 0. Nothing else has run on this base.
-- **Which browser jobs run where,** by the lanes lead's rulings of 16:40 and 16:52 UTC (one built file differs between the two mains, the Administration screen "Path coverage"):
-  - **On the newest main, 49 jobs.** All 21 of `student-teacher-journeys`: they use `tests/browser/teacherWorkflow/fakeServer.js`, which now runs the changed marking code. `pass3-test-cycle-lifecycle` and `pass3-test-cycle-rich-tools`: they turn in and mark Tests on the changed server functions. `question-family-cases-browser`: it reads questions. All 24 of `accessibility-certification`, and `work-view-opener-cover`: most of them share `tests/browser/accessibilityTeacherScreens.mjs`, whose list of screens opens Administration, "Path content coverage" (line 449). I took the whole group, not only the jobs that reach that screen.
-  - **On `dc8f618d28a3`, the other 33.**
-  - Of the 49, four had already run on `dc8f618d28a3` or were running, and run a second time.
+- **Which browser jobs run where,** by the lanes lead's rulings of 16:40, 16:52 and 16:55 UTC. One built file differs between the two mains, the Administration screen "Path coverage"; the marking code on the server, the Path bank and some lessons differ too. **79 of the 82 run on the newest main, three keep their result on `dc8f618d28a3`:** `path-tool-browser-contract`, `student-runtime-2`, `student-runtime-3`. Why the 79:
+  - **the changed marking code:** all 21 of `student-teacher-journeys` and `pass3-student-screens-2` (through `fakeServer.js`); `live-challenge-option-b` and the six pass-3 emulator jobs (the real server functions);
+  - **Path coverage:** `accessibility-certification` and `work-view-opener-cover`, through `accessibilityTeacherScreens.mjs` line 449;
+  - **a changed lesson or bank file, by name:** `student-runtime`, `student-runtime-4`, the three `radical-step-algebra` jobs, `theme-certification`; and `question-family-cases-browser`, which reads questions;
+  - **the other jobs** need neither main more than the other, had not started, and run there so that the list rests on as few trees as possible.
+  - Ten of the 79 already passed on `dc8f618d28a3` and run a second time, because what they read has changed.
+  - From the switch on, the rig is at `5b720c821` or later (each job gets build caches of its own). No red was made on the older rig.
 - **First group on `dc8f618d28a3`: 8 of 8 pass** (Live Challenge, the pass-3 emulator jobs, keyboard and names, which has ROW-109's and ROW-180's own check).
 
 ## On `dc8f618d28a3` (15:25 UTC, 23 December)
