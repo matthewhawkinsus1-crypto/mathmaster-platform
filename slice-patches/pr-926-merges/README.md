@@ -1,6 +1,19 @@
 # Bringing main into pull request 926
 
-## Newest: main `c31cb695c453` (after #948 and #941). These trees count now
+## Newest: main `6cfea1a58` (after #952). These trees count now
+
+The same chain and **the same two diffs, unchanged**, from `on-main-dc8f618d2/`. Audit nine built the same four trees.
+
+| Step | Tree |
+|---|---|
+| #901 (`9e624b78bb60`), no stop | `1fa00a636cce12eb953593adb13af9c508d18cea` |
+| the wording pull request (four patches), no stop | `60e66bde2625421fae5cff143677e86fcdd5f534` |
+| #925, with `925-after-901-and-wording.diff` (`02ab7d522360`) | `132790d089cc3a604fdcbde1598a273c5850edeb` |
+| #926, with `926-after-925-with-roster-fix.diff` (`39c601287589`) | `8eaef71c3c09988d6cad305c0b19635f43f27841` |
+
+One file is shared with #952, `tests/platform/singleClassGuard.test.mjs`; git joins it by itself and it passes at each step. Ledger exit 0 at each step; lint, build and 2,148 related tests pass on the last one. The full suite was not run again.
+
+## Main `c31cb695c453` (after #948 and #941)
 
 The same chain and **the same two diffs, unchanged**, from `on-main-dc8f618d2/`. #948 and #941 touch none of the files in this chain, and the last tree is the one below plus exactly what main changed.
 
