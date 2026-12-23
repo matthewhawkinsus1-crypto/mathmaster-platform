@@ -4,7 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
-| Every browser result before 14:20 UTC, 23 December | **Drawn in Inter, not in CI's font.** What I ran again and what still waits is in "The font" below. No verdict changed |
+| Every browser result before 14:20 UTC, 23 December | **Drawn in Inter, not in CI's font.** What I ran again and what still waits is in "The font" below. One verdict waits: WORKSHEET-3 |
 | REVIEW-ASKS-FIRST `d37b66c0333a…` and REVIEW-TITLE-ONCE `dcf2fcae8952…`, cut on `0d0883f236ff`; ASSIGNMENT-MENU-FITS `8303e9a1fd55…`, unchanged | **CONFIRMED: TAKE**, each, once the owner says yes to the look |
 | REPORT-SAVED-PATH-SETTINGS, fourth cut `0e2a3ef21070…` | **CONFIRMED: TAKE.** The only cut to use |
 | REPORT-SAVED-PATH-SETTINGS, third cut `863832375560…` | TAKE WITH CHANGES (one test); replaced by the fourth cut |
@@ -43,7 +43,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 | WHOLE-BANK-CHECKER, first cut `1ec5a6f52ad0…` | TAKE WITH CHANGES (two); replaced by the last cut |
 | ASVAB-1, 2, 3, 5, 6 (`cd2942f8bb35…` to `8ff0a56f818b…`) and ASVAB-FIVE-OVER-CONTENT-FIXES `606283a70be3…` | **TAKE**, each, once the owner says yes |
 | Does CONTENT-FIXES-4-EXPLANATIONS `fe6c079eb7ba…` still make a right solution wrong? | **Yes.** The draft fix `bf038aec29b3…` cures it |
-| WORKSHEET-3-PAGE-FLOW `a9c934d1bdd8…`, on patches 1 and 2 | **TAKE**, once the owner says yes; one test recommended. Read whole before it moved to the worksheet audit |
+| WORKSHEET-3-PAGE-FLOW `a9c934d1bdd8…`, on patches 1 and 2 | **Waits: measured in Inter.** Was TAKE, once the owner says yes; one test recommended. Read whole before it moved to the worksheet audit |
 | QUESTION-BENCH-READS-SECTIONS re-cut `222d86a4df3d…`, QUESTION-BENCH-SUBMIT-COUNTS re-cut `faf3efd6cff0…`, HONORS-MIX-READS-SECTIONS re-cut `aa73e0debb1b…` | **CONFIRMED**, each; still the owner's yes |
 | WORKSHEET-2-ANSWER-KEY `13b236a05448…`, on worksheet patch 1 | **TAKE WITH CHANGES** (one, tried), once the owner says yes; no wrong answer found |
 | DEMO-TRUE-SCREENS `b16400051eec…`, on the preview branch | **TAKE** |
@@ -122,7 +122,7 @@ This container draws the site's ordinary text in Inter. CI draws it in DejaVu Sa
 - **WORKSHEET-1, 2 and 3:** where a page breaks and whether a key fits it. The worksheet audit holds these now.
 - **SOLVER-SUPPORT, 5B to 5E:** how the panel looks. Its answers, focus and keyboard are behaviour.
 
-None of these four is a reason I gave for a TAKE on its own, except the page breaks in WORKSHEET-3.
+My TAKE on WORKSHEET-3 rested on its page breaks, so **it waits** until they are measured in CI's font. The other three did not rest on these figures.
 
 **Behaviour or data only, so they stand, drawn in Inter:** TEST-SCRATCHPAD, RECEIVED-COUNTS, CASE-REVIEW, CCMR-COUNTS, Q253, WEEKLY-PATH-SETTINGS, LETTER-ALONE, SOLVED-BOARD-WORDS, the Question bench and Honors mix patches, DEMO-TRUE-SCREENS (its pictures are in Inter).
 
