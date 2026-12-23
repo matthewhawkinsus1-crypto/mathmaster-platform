@@ -25,6 +25,8 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 | SV-4-3 (the places lane's copy, `f763f53149f7`) | | SV-6-2 | `4a7f6e4a752c` (matches) | No verdict: read (third round), but the screens lane's own final cut `598bb429` replaces it |
 | SV-4-3 Home on demand, the screens lane's final cut, with the two tests asked | `ccafdc25c2e360d3da405814bb7124aae40480efbaaca7a54596dd519015a7b6` (before the tests: `8410e667a422`) | `d0618dda9b8e` (main `3c11bfcef`, rows 1 to 24 of the places copy, the new join-hide `96080992`) | `037595f7d00d` (matches; before the tests `1e4b6a3f937b`) | **TAKE** when the full suite queued here on `037595f7d00d` ends; both changes are made |
 | SV-2g full screen refused (frame lane; the owner's yes to Q239) | `46c7829e636c14fcc33a84ea9b3884bcaf81c8f21aebe43d6d11bcdf55a5b9f4` | `372df11de5ba` (the frame lane's whole landing list through T-3, without 05-H, on main `3c11bfcef`) | `7b0bf3998979` (matches) | **TAKE** when the full suite queued here ends; nothing owed |
+| SV-M make room (places lane) | `516ae8eff65e` | main `5f52032a5` | `3b2d46875e46` (matches) | **TAKE** |
+| SV-6-1 places, SV-6-2 mount, SV-6-3 first-load check, SV-6-4 and SV-6-5 Live Challenge: the next cuts | `7bb29baa5366`, `85b03843a54b`, `43f63a1d5932`, `abb4dc9126d4`, `f7cf36d7711c` | main `5f52032a5`, SV-M, then the lane's 31 rows with SV-4-3 `ccafdc25` | last tree `c737dd82c185` (matches) | **TAKE WITH CHANGES** (one check, seventh round) when the full suite running here ends. These replace my verdicts on the earlier cuts above |
 | SV-6-4 Live Challenge, the place | `d757c382f3e2118c79340a68c0838029b9b7cfba219b774ee162b08cc77d2d86` | the lane's copy on main `3c11bfcef`, row 26 (`2a07f29db0a8`) | `9fa6eb78a737` (matches) | **TAKE**, with SV-6-5 |
 | SV-6-5 Live Challenge, the mount | `da1a1a37e0e708f20b831f0a37a6e8b11425a13c203da6886b2efc6c549d7efa` | SV-6-4 | `c884d542765d` (matches) | **TAKE**, with SV-6-4; the lane will cut one ledger record again, so the checksum will change |
 | Grab the Graph 01 handles, 02 CI, 03 follow-ups, 04 the test asked for | `b5f1e00a8a3e`, `35f2d278e973`, `2350efb2d4fc`, `c47b180284d1` | main `32a5b9bb4` | `87393e2d3273`, `67c0fa12d035`, `be671976e976`, `f928e799aaca` (all match) | Screen half of 01, 03 and 04: **TAKE**; the change asked is made |
@@ -596,6 +598,54 @@ device policy (the refusal is simulated, by the lane and by me); the question ch
 
 **On Tab in an ordinary Live Challenge round** (my note of the third round): I agree with the frame lane that no patch is owed.
 The places are on screen there, so Tab must reach them; hiding them in a round would be the owner's design choice.
+
+## Seventh round, 23 December: the places lane's set on today's main
+
+The lane (branch at `aa4615606`) says the set has stopped moving. **I rebuilt all of it from each lane's own files** on main
+`5f52032a5`: `SV-M-make-room.patch`, then the 31 rows of the lane's table, each fetched from its own lane's branch (frame
+`1c4efd438`, screens `aa2d6c8a8`, question frame `7b0e1cd76`, places `aa4615606`), each checksum as the table gives it, with
+SV-4-3 at `ccafdc25`. Every one applies with plain `git apply --index`. Tree after SV-M `3b2d46875e46`, at the end
+`c737dd82c185`: both the lane's.
+
+| Check | Result |
+| --- | --- |
+| SV-M read | Two lines moved, one row of the switch list and one import in `vite.config.js`; nothing else |
+| Build, main against SV-M | 783 files, `diff -r` 0 lines |
+| Switch-off build, the row after TV-1 against the row after T-3 and against the last row | 783 files, `diff -r` 0 lines each: **0 bytes** from SV-3-1 to SV-6-5 with the switch off. Against main alone the difference is TV-1's, the owner's yes to Q189 |
+| Switch ledger against main `5f52032a5` | exit 0 after SV-M, SV-6-2, SV-4-3, SV-6-3, SV-6-4 and SV-6-5 |
+| Lint, last tree | exit 0 |
+| First load, switch off, exact gzip bytes, main then the set | sign-in 136,886 then 136,882; student 707,582 then 707,568; teacher 821,357 then 821,324. Within baseline |
+| Node tests the five places patches add or edit | 139 of 139 |
+| The lane's browser driver, all parts | 474 of 474 |
+
+**First load with the switch ON, for the owner's yes by number.** SV-6-3 teaches the checker to count the frame and the new Home,
+which a student in the new view fetches before Home draws. Built here with the switch on: **a student's first load is 738,213
+gzip bytes against 707,568 with it off: +30,645.** Sign-in 137,054 (+172). A teacher's 811,944 (9,380 fewer: today's Home
+leaves the first load). The repository's own checker exits non-zero on that build: "studentHome: 720.9 KB is 35.9 KB over its
+baseline of 685.0 KB". The screens lane says a patch to bring it under is coming; I have not seen it.
+
+**My three changes on the earlier SV-6-1 and SV-6-2 are made.** A Recovery question in full screen now keeps the top bar: one
+"Exit full screen", still in focus, one way out. The question frame's second main heading is hidden in Recovery. The lane's new
+`room` part checks it for Recovery, Recovery practice and a Path session at 1366x768 and at 683x384.
+
+**Planted faults: 12, 10 red.**
+- The first-load checker and the frame's loader, 6 of 6: the checker never counting the new view; the new Home left off its
+  list; a missing chunk passing silently; the slot loading the frame its own way; the loader not folded; the checker run
+  ignoring the switch.
+- The new stylesheet rules, 4 of 6: the top bar hidden over a place's question; two main headings in Recovery; today's way
+  out hidden on a phone too; today's way out not hidden (two ways out).
+- **Green, the one change:** the two rules that put the top bar in the first column, in full screen and in a short window
+  (`studentPlaces.css`, the two `grid-column: 1` lines). With both out, the lane's `room` part still passes 12 of 12, and the
+  page is broken: in full screen the bar sits at the right and the question is squeezed into the left third with Submit cut
+  off; at 683x384 the answer box is off the screen. I took the lane's own pictures with and without the rules. **A check is
+  owed that the question keeps its width**, for example that the answer field is on screen and wider than half the window.
+
+Earlier work that still stands, because the code is the same: SV-6-4's patch text is unchanged from the cut I drove; SV-6-5
+differs in one comma of a ledger record.
+
+Not checked on this tree: my own keyboard drive (I looked at the lane's pictures of Recovery in full screen and at 200%, which
+are right); the secure-test driver with a planted fault; Grades, question, frame and screens browser checks; the full suite,
+running here now on `c737dd82c185` (the lane reports 22,263 pass, 0 fail on its own main).
 
 ## Polish notes
 
