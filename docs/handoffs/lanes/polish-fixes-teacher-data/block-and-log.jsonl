@@ -21,3 +21,13 @@
 {"mark":"block proven; the app opens here"}
 {"script":"prove.mjs","requests_by_host":{"127.0.0.1:5188":1,"identitytoolkit.googleapis.com":1,"firestore.googleapis.com":1,"us-central1-none.cloudfunctions.net":1,"securetoken.googleapis.com":1,"firebasestorage.googleapis.com":1,"apis.google.com":1}}
 {"script":"shots4.mjs","requests_by_host":{"127.0.0.1:5203":10155,"127.0.0.1:5188":14649,"127.0.0.1:5204":7860}}
+{"mark": "Grades pictures, 2026-12-23 01:27 UTC, servers 5188 main, 5203 GRADES-DETAILS-WORDS, 5204 GRADES-DETAILS-QUESTION-TEXT"}
+{"at":"2026-12-23T01:27:55.222Z","blocked":"https://identitytoolkit.googleapis.com/v1/projects","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T01:27:55.231Z","blocked":"https://firestore.googleapis.com/v1/projects/none","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T01:27:55.248Z","blocked":"https://us-central1-none.cloudfunctions.net/none","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T01:27:55.258Z","blocked":"https://securetoken.googleapis.com/v1/token","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T01:27:55.264Z","blocked":"https://firebasestorage.googleapis.com/v0/b","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T01:27:55.274Z","blocked":"https://apis.google.com/js/api.js","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"mark":"block proven; the app opens here"}
+{"script": "prove.mjs", "requests_by_host": {"127.0.0.1:5188": 1, "identitytoolkit.googleapis.com": 1, "firestore.googleapis.com": 1, "us-central1-none.cloudfunctions.net": 1, "securetoken.googleapis.com": 1, "firebasestorage.googleapis.com": 1, "apis.google.com": 1}}
+{"script": "shots7.mjs", "requests_by_host": {"127.0.0.1:5188": 1129, "127.0.0.1:5204": 2264, "127.0.0.1:5203": 1130}}

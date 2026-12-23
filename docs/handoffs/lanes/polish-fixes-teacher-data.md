@@ -6,8 +6,9 @@ Newest first.
 
 - **Row 4 is this lane's alone.** The integrator's lane has dropped its copy (integrator's page, 22:58 UTC, brought by the lanes lead).
 - **Seven looks and behaviour patches:** `slice-patches/README.md`, with what ran.
-- **Thirteen wording patches, waiting for the owner's yes:** `slice-patches/WORDS-before-after.md`, today's words beside the proposed ones, lettered B to N; A is withdrawn. For B to M, pictures are in and their second full suite is running on main `5f52032a5`.
-- **Batch four, saved but not ready:** row 42's question text, a test for TEKS Pathway, and wording patch N (rows 10b and 42). Nothing is on hold now.
+- **Thirteen wording patches, waiting for the owner's yes:** `slice-patches/WORDS-before-after.md`, today's words beside the proposed ones, lettered B to N; A is withdrawn. Pictures are in for all but J and K. The second full suite, on B to N, is running on main `5f52032a5`.
+- **First load, a number for the lanes lead:** wording patches B and N together add 8 compressed bytes for a student and 21 for a teacher; each alone adds 0. All of B to N: 13 and 29. The reason is in `slice-patches/WORDS-before-after.md`.
+- **Batch four, saved but not ready (bytes 0, pictures in, full suite owed):** row 42's question text, a test for TEKS Pathway, and wording patch N (rows 10b and 42). Nothing is on hold now.
 - **The seven passed audit one.** Full platform run on their final tree, alone, history fetched: 22,127 run, 22,125 pass, 0 fail, 2 skipped, exit 0 (23 December, 00:14 to 01:02 UTC).
 - **Batch three, saved but not ready:** rows 147, 154, 158 and 169, and the Analytics alignment. Pictures and bytes (0 each) are done; their full suite is queued after the wording one.
 

@@ -155,7 +155,7 @@ Also opened with `TEKS-SCREEN-BUTTONS`: all classes at 1366, dark at 1366, and a
 
 ## Batch four: cut, gates still owed
 
-**Not ready for audit.** Base main `5f52032a5`. First-load bytes, pictures and a full suite are owed.
+**Not ready for audit.** Base main `5f52032a5`. Only the full suite is owed; it runs with batch three, after the wording one.
 
 | Patch | What it does | Row | sha256 | Tree |
 | --- | --- | --- | --- | --- |
@@ -163,3 +163,9 @@ Also opened with `TEKS-SCREEN-BUTTONS`: all classes at 1366, dark at 1366, and a
 | `TEKS-PATHWAY-TEST` | A test only, on top of `TEKS-OPENS-ON-CLASS-COURSE` (or `TEKS-ROW-4-BOTH`): TEKS Pathway opens tracing the standard its box shows. Red on main, where the box says A.1A over cards that trace A2.4F; green with the course patch, which cures it. | coordinator's first hour, rank 9 | `f729392aeb54114dace59def3d14f6469596be69f3910c98d9030345a5554161` | `fdd97acdae18ec0264fc4229fd67a120c635985a`, after `TEKS-OPENS-ON-CLASS-COURSE` |
 
 Line 246 of `gradebookTabView.jsx` is also changed by A11Y-D-GRADEBOOK and Recovery cut 2. Whichever lands second is re-cut by its own lane.
+
+**First load, by content, names held still:** 0 bytes on sign-in, Student home and Teacher home for `GRADES-DETAILS-QUESTION-TEXT`, and 0 for batches three and four with `TEKS-OPENS-ON-CLASS-COURSE` together (tree `8699da4032972a7c864ed8788458d77d5f80adb0`). `TEKS-PATHWAY-TEST` changes no product file.
+
+![Each question's text is under its number](pictures/grades-details-question-text.jpg)
+
+The plain test school, today's teacher view, 1366 by 768, through Grades, Algebra I Period 1, Slope Foundations, Details. Also opened at 390 by 844: the text is there and the page does not scroll sideways. Every address outside this machine was blocked and logged, and the block was seen to refuse six real hosts first (`docs/handoffs/lanes/polish-fixes-teacher-data/block-and-log.jsonl`).
