@@ -8,14 +8,14 @@ Base commit: main `06dfdc16382ae98600e629f895a98d22be0fb378`. Switch: `GATE_RIDE
 | --- | --- | --- | --- | --- |
 | `GATE-RIDER-1-SWITCH.patch` | main `06dfdc16382a` | The switch, off; the arithmetic; `vite.config.js`; the switch table | `f44bf58c53cb01a4b64325093f9d7bb46bad2d7d` | `35e56f60a93c4b0f7cfce192dbdc8182d5bbaf169affae517cbfb53756f3f59e` |
 | `GATE-RIDER-2-GRADING.patch` | GATE-RIDER-1-SWITCH | **Integrator's files:** `gradingManifest.mjs`, `toolGraders.mjs`, `submissionIngestion.mjs`, the new declaration and grader; the emulator tests | `87cf516337cdb29c5d87234866d93a47dbfded66` | `40f9e57d9a864fb1269fb9f687f6a73ee803d3a337e7df4de9bfa8e9176a6e2c` |
-| `GATE-RIDER-3-TOOL.patch` | GATE-RIDER-2-GRADING | The tool, its registration, authoring, Pre-Flight, View Student Work, the browser check | `62fe8b0800719c578314a769b4fc0a3abf5d2ac1` | `89059f14145710d3ff2b427b01f1ecda9f263bcf06e278d16b5946127dab4f3b` |
-| `GATE-RIDER-4-CI.patch` | GATE-RIDER-3-TOOL | **Integrator's files:** `student-runtime-browser-gates.yml`, `scripts/lib/ciAreas.mjs`. Last, and separate | `5d1b6f2523a96615f0cfc66f00d33fdad9b18c02` | `6932c8e7295a29d53bd3ac351ff665d112bb4fd80902497f0950910f0773feb4` |
+| `GATE-RIDER-3-TOOL.patch` | GATE-RIDER-2-GRADING | The tool, its registration, authoring, Pre-Flight, View Student Work, the browser check | `b6bea459a143053bd49125dc7ced81e6f4ae59ae` | `60ca5d23db2f6bb5a1ce085c2ebaaceb41a8e6fed0246189a85e2320161c1420` |
+| `GATE-RIDER-4-CI.patch` | GATE-RIDER-3-TOOL | **Integrator's files:** `student-runtime-browser-gates.yml`, `scripts/lib/ciAreas.mjs`. Last, and separate | `0e179c3f40dd2f7b0e0275595ca0fbd531c77cf5` | `6932c8e7295a29d53bd3ac351ff665d112bb4fd80902497f0950910f0773feb4` |
 
 ## Exit Tickets, Quizzes and Tests (the owner, Q257)
 
 **Which patch could let a Gate Rider question into one: only patch 3.** It registers the tool, reads the `gateRider` block and holds the Pre-Flight check. Patches 1 and 2 give a teacher nothing to add, and patch 4 is CI.
 
-**Three earlier patch 3s did let one in, with the switch on.** All are replaced by the one above. The third, `69d525f4…`, closed every row below but the last two.
+**Three earlier patch 3s did let one in, with the switch on.** All are replaced by the one above. The third, `69d525f4…`, closed every row below but the last two. (A fourth, `89059f14…`, was pushed for a few minutes with one of its own tests failing: it refused the role "constructor" but named it to the teacher in JavaScript. Do not take it.)
 
 | How one got in | First patch 3, `6ee0d428…` | Second patch 3, `8f1f0989…` | Now |
 | --- | --- | --- | --- |
@@ -29,7 +29,7 @@ Base commit: main `06dfdc16382ae98600e629f895a98d22be0fb378`. Switch: `GATE_RIDE
 | One titled another way: "Quiz 3", "Unit 2 Test", "Exit slip", "exit-ticket", "Final Exam" (found by the Balance lane) | yes | yes | no |
 | An assignment whose own title reads that way | yes | yes | no |
 
-The check is a list of where it may go: Warm-Up, Classwork and Practice, by the section's role, the role as handed in and the question's own. The purposes are a list of what is allowed as well. `tests/platform/gateRiderKeptOutOfTests.test.mjs` tries every row, every purpose the set-up screen offers, and missing and repeated ids. It also holds that create, set-up, the question editor, copy and "Repair from the library" each ask Pre-Flight and stop at a no before they save. Twenty-two mutations each turned it red.
+The check is a list of where it may go: Warm-Up, Classwork and Practice, by the section's role, the role as handed in and the question's own. The purposes are a list of what is allowed as well. `tests/platform/gateRiderKeptOutOfTests.test.mjs` tries every row, every purpose the set-up screen offers, and missing and repeated ids. It also holds that create, set-up, the question editor, copy and "Repair from the library" each ask Pre-Flight and stop at a no before they save. Twenty-three mutations each turned it red.
 
 **The list of cases is the same as The Balance's** (`balanceScaleKeptOutOfTests.test.mjs`, `claude/lane-build-balance` at `043a0330f`): the same roles, titles, purposes, marks, nesting, ids and screens, and the title rule is the same letter for letter. Their test file, renamed for Gate Rider, was run against this patch: 13 of its 14 tests pass, and the other compares The Balance's own wording. Gate Rider's test adds two cases: the title "DOL / Exit Ticket" and the purpose "exam". A change to one list should be made to both.
 
