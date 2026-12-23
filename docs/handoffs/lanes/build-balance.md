@@ -70,7 +70,15 @@ The lead's rulings (12:55 and 13:16 UTC): the same shape each time, finish what 
 - **`480698680928`:** all five applied with the same bytes (final tree `4631f5ab8929068866245afbc756f914b66dd468`). None touches `functionsCommon.js`, `testCycleFunctions.js` or the rules.
 - **`474dd9eef5ed`:** `vite.config.js` and `ciAreas.mjs` moved, so **patches 1 and 4 are re-placed**, with the same added lines. Hashes and trees: the held folder's README. Ledger on the whole stack: 0. Off build: 784 files the same as main's by content, first load 0 bytes. On: +13, +247, +259.
 
-Still to come: on `480698680928`, the plain checks, the near platform tests, the rules suite and seven emulator suites (running); then the tools tests, plain checks and near tests on `474dd9eef5ed`; and CI's browser jobs with the switch off and on, which run on `474dd9eef5ed` once the Lab job now running has ended.
+**Ran on `480698680928`,** patches 1 to 4, switch off, all exit 0: the near platform tests, 1,722 pass; the rules suite, 481 pass; `test:challenge-finish`, 714; `test:callable-boundaries:emulator`, 108; `test:test-cycle-certification`, 41; `test:my-path-journey:emulator`, 12; `test:secure-exam-auto-finalize`, 11; `test:callable-isolation:emulator`, 5; `test:warmup-reopen:emulator`, 1; the tools tests, the 16 plain checks and lint. Browser: the Lab's WCAG ratchet, 0 off and 0 on.
+
+**Ran on `474dd9eef5ed`,** switch off and switch on: the Lab's contrast over gradients 0 and 0, on a dark device 0 and 0, forced colours at desktop size 0 and 0 (the self-test before it 1 and 1, the container's known row). These ran on the final colours and the Work View.
+
+### A fifth time: `0d0883f236ff` (#944)
+
+The assignments lane, by the lead's order (13:50 UTC): EXIT-TICKET-TIMING-ENDS is cut again, `bd7687ecd7ad186b260c2be27496e35568110e2df8973f2d10eba41c84793fe3`, for this main; only ledger JSON differs. All five Balance patches apply with the same bytes. Trees after 1 to 4: `e903f59ed8404820226615f25b5f8f200fea96ed`, `98cc617c4afb0276e70d17cc411a026b5f405190`, `9a90e6a769dfc2000d6d873f6df417a2c7174d2f`, `64c2f6dbc8a48ef93b984f49f8bd54d63d558124`; after EXIT-TICKET-TIMING-ENDS `06320659c6486a45f497783ef2eaafc55aa1004f`; after patch 5 `a7dc9d8cfe8728cf293a63cbb7230b52b12ebc79`. `switchLedger.test.mjs` 0 after each; `npm run ledger:switches` 0 on the whole stack against main; the tool's platform tests with that patch's, 46 pass.
+
+Still to come: the tools tests, plain checks and near tests on `474dd9eef5ed` (running) and on `0d0883f236ff`; the rest of CI's browser jobs, switch off and on, on `0d0883f236ff`.
 
 ## Where it stands (23 December 2026)
 

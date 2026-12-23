@@ -8,6 +8,8 @@
 
 Run on this base: `switchLedger.test.mjs`, exit 0 after each patch; `npm run ledger:switches` on the whole stack as one commit, exit 0; off, all 784 built files the same as main's by content and 0 bytes on the first load; on, +13 bytes at sign-in, +247 for the student, +259 for the teacher. The full platform suite passed on main `5e709c6d28ac`. Everything that ran, with its base, and what is still to come: `docs/handoffs/lanes/build-balance.md`.
 
+**On main `0d0883f236ff`** all five apply with the same bytes; trees in the status file.
+
 **Why patch 3 changed.** CI's own browser checks, with the switch on, went red for the tool's colours (light, dark, and forced colours on a dark device) and for having no Work View. No CI check was edited: the tool was changed.
 
 | # | File | sha256 | Tree after | Against the cut on `2e9ff54b9927` |
@@ -24,7 +26,7 @@ In patch 2 the only file that differs is `docs/plans/switch-ledger/functions/sha
 - **2** is the grading: two new files, one switched line each in `gradingManifest.mjs` and `toolGraders.mjs`, and the hold in `submissionIngestion.mjs`. No new server function; `ingestStudentSubmissions` marks it.
 - **3** is the screen, the registrations, the authoring block, Pre-Flight, View Student Work, and one switched line in `FullAssignmentAudit.jsx`.
 - **4** is one step in `student-runtime-browser-gates.yml` and one path in `ciAreas.mjs`.
-- **5 is one test, and goes on last, after EXIT-TICKET-TIMING-ENDS.** Applied on patches 1 to 4 and then that patch (re-cut by its own lane, `ec991bd71a07…`; tree after it `21a328f84d9037f01d1fe701e580dbaa4e299c4f`), it passes. Without that patch it fails, as it should.
+- **5 is one test, and goes on last, after EXIT-TICKET-TIMING-ENDS.** Applied on patches 1 to 4 and then that patch (as cut by its own lane, `ec991bd71a07…`; for main `0d0883f236ff` take `bd7687ecd7ad…`; tree after it `21a328f84d9037f01d1fe701e580dbaa4e299c4f`), it passes. Without that patch it fails, as it should.
 
 **The tool ships with no timer.**
 
