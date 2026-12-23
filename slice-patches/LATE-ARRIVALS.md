@@ -11,6 +11,10 @@ the same answer, saved with its own clock before the close.
 | sha256 | `8a0af53dc972729203d759e5eb9ecd04031a8e0ea043a02792f245d05533fe19` |
 | Switch ledger | box (a), Q276 and Q278 |
 
+To land in one pull request with ANSWERS-AFTER-SOLUTIONS, apply `LATE-ARRIVALS-LEDGER-WITH-ANSWERS.patch` (sha256
+`177a3b3a8c838451aa34a0908a543b617b24c38d860c6bb518d3357566f8610b`) straight after this one, in the same commit. It
+changes ledger records only, one file. Leave it out when each lands in its own pull request.
+
 **It needs a Functions deploy, before Hosting.** One callable is new: `reviewLateAnswers`.
 
 **What a student reads,** on the question and on Home:
