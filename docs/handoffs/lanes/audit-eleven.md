@@ -10,6 +10,11 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| ROW-494, a saved scratchpad drawing is there when it is opened again (screens lane) | `39656e05b867fbadb85a44b7da2b811a1de6cdb13c04f355c3a637611b0f19dc` | main `5e709c6d28ac` | `e4123fafb837` (matches) | **TAKE** (thirty-sixth round). No switch; waits for the owner's yes. First load: 0 bytes of content (as built: student Home +4, teacher Home -9, sign-in -3, as the lane says). Full suite is the lane's own run on this exact tree, as the lane reports it: 22,219 tests, 22,217 pass, 0 fail, 2 skipped; I ran none |
+| CLEAR-FILTER-KEEPS-PLACE, row 511 (polish fixes lane) | `cfda074225458b3d1bc26d36fd511eec735abce21bfa5a723f26e6dc160075dd` | main `0d0883f236ff`, alone | `450f29108367` (matches) | **TAKE when a full suite on its tree is clean**; the lane has not run one and nor have I. No switch; waits for the owner's yes. First load: 0 bytes of content (thirty-seventh round) |
+| COMBINE-HEADS-WHOLE, row 490 first half (polish fixes lane) | `0c94dbb61d443fad5bb7311be3bc9f5a6fd9a457922fcbf514342f9d9a2bb43a` | main `0d0883f236ff`, alone | `39412ae42013` (matches) | **TAKE when a full suite on its tree is clean**; the lane has not run one and nor have I. No switch; waits for the owner's yes. First load: 0 bytes of content (thirty-seventh round) |
+| PROJECTOR-TITLE-WHOLE, row 290 (polish fixes lane) | `c891c313889263ef1cf4c9cd6c5de960fb8bbf182120c84c90c688dd57ad304a` | main `0d0883f236ff`, alone | `875d99598cfc` (matches) | **TAKE when a full suite on its tree is clean**; the lane has not run one and nor have I. No switch; waits for the owner's yes. First load: 0 bytes of content (thirty-seventh round) |
+| PROJECTOR-LOBBY-START (polish fixes lane) | `ec72adf3535e2d1a32b7447e55c64ee1182ca169eb5f34b5712cb8abd2e848d0` | main `0d0883f236ff`, alone | `f5f5e7165eb1` (matches) | **NOT YET**: at 1366x768 with 150% text, Tab no longer reaches "Start Challenge"; on main it does (thirty-seventh round). No switch. First load: 0 bytes of content |
 | ROW-509, the proctor monitor offers only the buttons the server accepts (tool-sample lane) | `74f4a8f3afd033255fd2444dfdbbc64edd5ee889d41ddd5151477686cbdc938b` | main `0d0883f236ff`, alone; also applies alone on `dc8f618d28a3` | `36b3d33590ca`; on `dc8f618d28a3` `af77e8971d17` (the lane sent no tree per patch) | **TAKE** (thirty-fifth round). It clashes with the polish lane's TEKS-AND-TEST-BUTTONS (the same line of the proctor monitor); no join checked. No switch; waits for the owner's yes. First load, gzip bytes of content: 0. Full suite is the lane's own run on all twenty joined, as the lane reports it; I ran none |
 | ROW-472, Administration checks name the next step and give plain times (tool-sample lane) | `70b2f505b9450b3e68413fe2e076187b29be0f6a1ce75fa3cc18848d4958a078` | main `0d0883f236ff`, alone; also applies alone on `dc8f618d28a3` | `ec94962fcdc0`; on `dc8f618d28a3` `437a5f5eac77` (the lane sent no tree per patch) | **TAKE** (thirty-fifth round). Needs a Functions deploy. No switch; waits for the owner's yes. First load, gzip bytes of content: 0. Full suite is the lane's own run on all twenty joined, as the lane reports it; I ran none |
 | ROW-452, a second class of one name is asked about; half-filled bell times are not saved (tool-sample lane) | second cut `e13775cbed63d812d62c91220d6045e554d84209a144a6ad9445c81be0254340` (first cut `ab180192a8d8`) | main `0d0883f236ff`, alone; also applies alone on `dc8f618d28a3` | `20a62e401a82` (second cut; I did not apply the second cut on `dc8f618d28a3`) (the lane sent no tree per patch) | **TAKE**. The test owed is made: the second cut differs only in its test file (+10), and dropping the B Day line or the special-times line is now red (thirty-fifth round). No switch; waits for the owner's yes. First load, gzip bytes of content: 0. Full suite is the lane's own run on all twenty joined, as the lane reports it; I ran none |
@@ -2136,6 +2141,87 @@ were looked at by no one with the fix in); keyboard focus after "Open one window
 question box and 231's pinned request on a real screen; dark theme; a screen reader; the emulator suites; the
 Functions deploy the three server rows need; ROW-343-TEST-AFTER-PR-3, which waits on a content pull request; a full
 suite.
+
+## Thirty-sixth round, 23 December: ROW-494, a saved scratchpad drawing is kept
+
+`39656e05b867` on main `5e709c6d28ac` gives tree `e4123fafb837`, as the lane says. Two product files, +14 -3: in My
+Math Path and Corrections the question keeps the pages it saved, by its draft key; in Recovery the runner keeps them
+by question. In the page's memory only: nothing is stored, sent or graded, and a reload still loses the drawing, as
+the lane says. No switch.
+
+| Check | Patched | With main's two files |
+| --- | --- | --- |
+| Ledger against main | exit 0 | |
+| Lint | exit 0 | |
+| `scratchpadKept.test.mjs` | 2 of 2 | 2 fail |
+| The lane's browser check, 1366 and 390 | exit 0, 26 pass | exit 1, 8 miss |
+| First-load budget | within baseline | |
+
+**Faults planted: 3, all red** in the browser check (2 misses each) and in the node test (1 fail each): the same
+question dealt again keeps the old drawing; Recovery gives every question the first one's drawing; Recovery forgets
+the drawing.
+
+**Exact first-load bytes (gzip):** 0 with hash names normalised on all three pages; as built, sign-in -3, student
+Home +4, teacher Home -9.
+
+**As read, one thing I looked for:** the question engine is also what a secure Test and classwork draw with. There the
+page's own loader answers first, and the new fallback is used only when that loader has nothing and this same
+question, on this same mount, saved pages a moment ago. I see no way for one student's or one question's drawing to
+reach another.
+
+**Verdict: TAKE.** The browser check is not run by any workflow; a step for it would be worth adding, as with ROW-232,
+but the node test did catch all three faults, so I do not hold the patch for it.
+
+**Not checked:** drawing by touch; my own keyboard drive (the scratchpad is a drawing surface; the lane's check
+draws with the mouse); dark theme; a real server; the patch on main `dc8f618d28a3` (the lane says it applies).
+
+## Thirty-seventh round, 23 December: the polish lane's batch seventeen, four patches
+
+Each applied alone on main `0d0883f236ff`: four checksums and four trees as the lane says, ledger exit 0 on each. No
+switch. Lint exit 0 on one tree with all four product changes, which is also where the browser checks ran.
+
+| Patch | Product change | Its browser check, patched | Without it |
+| --- | --- | --- | --- |
+| CLEAR-FILTER-KEEPS-PLACE | the Assignments heading can take the keyboard, and "Clear filter" puts it there | exit 0, 6 checks | exit 1, 4 fail |
+| COMBINE-HEADS-WHOLE | one style on the table's cells | exit 0, 3 | exit 1, 2 fail |
+| PROJECTOR-TITLE-WHOLE | the projector's header laid out again | exit 0, 27 | exit 1, 13 fail |
+| PROJECTOR-LOBBY-START | the lobby's words scroll above a fixed Start button | exit 0, 29 | exit 1, 12 fail |
+
+The two projector patches change the same file; each "without it" run kept the other's change in.
+
+**Faults planted: 4, all red.** The heading cannot take the keyboard (4 fail); the lobby's words do not scroll (3); the
+Start button may shrink away (5); the title back beside the buttons (1).
+
+### PROJECTOR-LOBBY-START: the keyboard loses the button it was meant to save
+
+Driven in Chromium at 1366x768, keyboard only, text at 100%, 150% and 200%, pressing Tab seven times from the page's
+start:
+
+| Text | main | patched |
+| --- | --- | --- |
+| 100% | Enter Full Screen, Exit Projector View, **Start Challenge**, Enable Audio, … | the same |
+| 150% | Enter Full Screen, Exit Projector View, **Start Challenge**, Enable Audio, … | Enter Full Screen, Exit Projector View, **the scrolling words**, Enable Audio, Enter Full Screen, Exit Projector View, the scrolling words |
+| 200% | the same as 100% | the same as 100% |
+
+At 150% the words are taller than their box (529 px in 356), so the browser lets Tab stop on the scrolling box, and
+from there the next Tab goes back to the top of the page. **"Start Challenge" is never reached by Tab.** On main the
+button was cut off on the screen at that size but Tab did reach it and Enter did start the game. School Chromebooks
+have no touch screen, and a projector is often driven from the keyboard. The lane's check uses the mouse wheel and a
+click, so it passes.
+
+**NOT YET.** Owed: (1) Tab reaches "Start Challenge" at every text size the check covers, the scrolling box included
+or not as the lane sees fit; (2) the check presses Start by keyboard alone at 150% on the laptop.
+
+A smaller thing in the same patch: the lane's picture at 150% shows the button cut along its bottom edge. It is not;
+that picture is taken while the page is still settling. Two and a half seconds later the button is whole, 570 to 634
+px in a card that ends at 676.
+
+**The other three: TAKE when a full suite is clean.** The lane's run on the joined tree of batches five to seventeen
+is queued, not done. Exact first-load bytes, all four together, hash names normalised: 0 on all three pages.
+
+**Not checked:** my own keyboard drive of the other three (the lane's checks and my faults only); the Live Challenge
+emulator checks for the two projector patches (the lane did not run them either); the four joined with the earlier
+batches; dark theme; a screen reader; a full suite.
 
 ## Polish notes
 
