@@ -40,7 +40,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | ROW-533-534, second cut `52bb841b56bb…`, on main `716113f5d045`, tree `2645da491ac0` | **TAKE**, once the lane's full run is clean and the owner says yes. What was owed is done. Replaces `55b685d7d8e8…`. Hosting only |
 | ROW-546 `d8e7d69bed12…`, on top of ROW-533-534, tree `299507a75b18` | **TAKE WITH CHANGES**: two ways of typing go from right to wrong, and one test is owed. Must land together with ROW-533-534. Hosting only |
 | PR-959-THEN-FIX-TOOL-TEST `14c36660ad0b…`, on #959's head `81455e25d781`, tree `443052eec764` | **TAKE.** A test only. The tool-test job passes with it: 2,031 of 2,031 |
-| ANSWER-CHECK-8 `eb87ea63ee36…`, after ANSWER-CHECK-7, tree `a05c789b5274` | **TAKE WITH CHANGES**: it still says "checked" about some wrong keys. Nothing loads it, so no one is affected today. The lane is making a new cut; do not land this one |
+| ANSWER-CHECK-8, second cut `73895623595f…`, last of fifteen on main `5083a3cd6`, tree `fecd6fb4924f` | **TAKE WITH CHANGES**: one kind of wrong key still comes out "checked", with three smaller things. Replaces `eb87ea63ee36…`. Nothing loads it |
 | PRECALCULUS-F2-UNIT-CIRCLE-FIXES `d5f767485681…`, tree `5627e75442f4` | **TAKE** for the marking, switch off. Final: the lane's full run is clean (22,317 tests, 0 fail). Screens are audit eight's |
 | Tool-sample 15, INVERSE-SAME-ALGEBRA `4be44ebf47ec…`, on 14 | **TAKE**, final. The lane reports the owner's yes (Q284), and the same full run is clean. It adds no wrong one |
 | Tool-sample 9, `81ffd12b78d2…`, on main `c9734b4b6bbe` and 7 | **TAKE**, final: the lane's full run is clean, 22,284 tests, 0 fail, and 704 of 704 on the emulator. The seventh cut, `6af33460aad5…`, with its ledger records written for the new main |
@@ -71,6 +71,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | TEST-QUESTIONS-APART `e7dbce99d0fd…`, on main `c9734b4b6bbe` | **TAKE**, final: audit four says TAKE, and the full run and emulator suites on `ae21f48092f3` are clean. Functions and Hosting |
 | WHOLE-SKILL-IS-READ `45d95535e1ae…`, on TEST-QUESTIONS-APART | **TAKE**, final: the lane's full run with it is clean, 22,233 tests, 0 fail |
 | TEST-QUESTIONS-APART-2 `5c08ac70d695…`, -3 `c9351909dc35…`, -4 `d310dfc2e439…`, on #957, tree `65a372ddbb53` | **TAKE**, final: the lane's full run on that tree is clean, 22,333 tests, 0 fail, and so are its emulator suites. What was owed is done. On main `6cfea1a5890e` with #957: tree `acbbdb097690`. Replaces `87cb15b3df38…`, `81a4cf9cc1ee…`, `2669dd00450c…`. Rules, Functions and Hosting |
+| The same fourteen on main `5083a3cd6`, tree after them `f6f5cc79013d` | **TAKE**, all switches off, once the lane's full run on this main is clean. Thirteen are the same files. LESSON-LINKS `a269d473a61e…` replaces the older file: every added and removed line is the same. All fourteen trees match |
 | The fourteen built-in AI patches, cut again on main `6cfea1a5890e`, last tree `43ef899d2094` (hashes below) | **TAKE**, final, all switches off. The lane's full run on that tree: 22,559 tests, 0 fail, 2 skipped; its emulator suites pass. Replaces the cut in the next row, which no longer applies |
 | The built-in AI patches, cut again on main `c9734b4b6bbe`: PROVIDER-MOVE `4157d68aed2c…`, LESSON-LINKS `fdef4cad3873…`, INSTRUCTION-ALARMS `c225d5b8baaf…`, TEST-NETWORK-GUARD `41b00d6fba4f…`, AUTHORING-CARDS `cb3e79a5939a…`, CARDS-CORRECTIONS `7269a04fb00b…`, ANSWER-CHECK `36e6f060bb98…`, -2 `9b779db8a8f8…`, CARDS-PREDICT `6640ff3b04c8…`, ANSWER-CHECK-3 `fb0ec6167b54…`; -4 to -7 are the same files | My earlier verdict on each **carries over**: the full run of all fourteen, on tree `ae21f48092f3`, is clean (22,350 tests, 0 fail), and so are its emulator suites: **final**. Off, or loaded by nothing |
 | PRECALCULUS-E3-ENDINGS `b4b601e85956…`, on GEOMETRY-A8 | **TAKE** for the marking. Behind NEW_COURSES, off |
@@ -1265,7 +1266,17 @@ A test compares what four server calls answer, read and write with a recording m
 - **Cause, reproduced:** #959 rewords one question, and `composedStageReasonAllowlist.test.mjs` found it by the old words. 16 of 17 pass before, 17 of 17 after. The whole tool-test job: 2,031 tests, 0 fail. Ledger 0.
 - **It still guards:** with the reason shown on a graph-feature step, and then on a point step, four tests go red each time, this one among them.
 
-## ANSWER-CHECK-8 (`eb87ea63ee36…`): TAKE WITH CHANGES
+## ANSWER-CHECK-8, second cut (`73895623595f…`): TAKE WITH CHANGES
+
+- **Better:** none of my earlier wrong keys comes out "checked" any more. Of the keys I altered in the newly checked questions of our lesson files, none does either. In those files 308 of 1,729 questions are checked and none is refused.
+- **Owed 1, a wrong key that is "checked":** with x said to be positive, √((3x − 1)²) = 3x-1, and the same for 5x − 1, 100x − 1 and x − 1/4. With x any real number, √((9x² − 1)²) = 9x^2-1. The smallest number it tries is about 0.35, and these change sign nearer to zero. It needs numbers far nearer.
+- **Owed 2:** (−8)^(2/6) = -2 is "checked". That power has two readings, so it should go to the teacher.
+- **Owed 3:** a box's `answerFormat` and `placeholder` can ask for something else ("as a power of 6", "the negative root") and are not read. Neither is a question's title.
+- **Owed 4:** a test for the limit on how far its numbers go. With it out, every test stays green. My other seven faults are red.
+- **For the lane to decide:** 2|x| written as |2x|, |-x| for |x|, and 1.50 for 3/2 count as finished.
+- All fifteen on main: ledger 0, lint 0; 201 of 201 nearby tests. The lane's build and full run are still to come.
+
+## ANSWER-CHECK-8 (`eb87ea63ee36…`), first cut: replaced
 
 - **On our lesson files it is right.** 122 more questions are checked than with part 7. I read all 122 and found no wrong key. None of the others changes.
 - **Wrong keys I wrote that come out "checked":**
