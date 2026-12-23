@@ -9,21 +9,21 @@ index 54635a23e..8d8a1ee90 100644
 +
 +**The ride stays in view, and then the page moves on.** When a verdict comes the page scrolls to its words, which took the top of the picture under the app's bars. The tool now lends those words a scroll margin that reaches up to the picture while a cart is on the track. Once the cart has stopped, the page scrolls to the closed card or the hint offered. It is all in the tool's own two files, so off is unchanged. `tests/browser/gateRider.mjs`, section INVIEW.
 diff --git a/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json b/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
-index 7d19e1ea0..ebb9e3637 100644
+index 7d19e1ea0..334ea4ab6 100644
 --- a/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
 +++ b/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
 @@ -1,3 +1,11 @@
  [
 -{"key":"c3d794229710cb09","at":"+1,269 (added)","box":"b","what":"New file of the tool itself, reached only through the switched loader or the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
 +{"key":"349ef65340d7a110","at":"+1","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
-+{"key":"4a0da6af616e3863","at":"+304","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
-+{"key":"53c33ea9c8aba3ef","at":"+232","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
-+{"key":"a8bbcfc93d206024","at":"+91","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"4097cb5b27c226ed","at":"+61,2","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"4a0da6af616e3863","at":"+312","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"53c33ea9c8aba3ef","at":"+240","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"9976d74620202188","at":"+133,56","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"a8bbcfc93d206024","at":"+92","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
 +{"key":"c3d794229710cb09","at":"+1,269 (added)","box":"b","what":"New file of the tool itself, reached only through the switched loader or the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
-+{"key":"d224e3b0a75bae7d","at":"+132,49","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
-+{"key":"de6b4d5bb130e433","at":"+214,5","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
-+{"key":"e361208a814a9e0a","at":"+106","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
-+{"key":"eacfda494b658a04","at":"+61","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++{"key":"de6b4d5bb130e433","at":"+222,5","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"e361208a814a9e0a","at":"+107","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
  ]
 diff --git a/docs/plans/switch-ledger/src/tools/gateRider/gateRider.css.json b/docs/plans/switch-ledger/src/tools/gateRider/gateRider.css.json
 index 7fe608655..ae8eb3ac4 100644
@@ -36,7 +36,7 @@ index 7fe608655..ae8eb3ac4 100644
 +{"key":"8104ef83a936c405","at":"+141,8","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
  ]
 diff --git a/src/tools/gateRider/GateRider.jsx b/src/tools/gateRider/GateRider.jsx
-index fc370626a..19c54c34e 100644
+index fc370626a..a7c18a3d8 100644
 --- a/src/tools/gateRider/GateRider.jsx
 +++ b/src/tools/gateRider/GateRider.jsx
 @@ -1,4 +1,4 @@
@@ -45,15 +45,16 @@ index fc370626a..19c54c34e 100644
  import ToolShell, { ResultPill, TaskCard } from '../shared/ToolShell';
  import usePersistentToolState from '../shared/usePersistentToolState.js';
  import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
-@@ -58,6 +58,7 @@ const STEPS = [
+@@ -58,6 +58,8 @@ const STEPS = [
    'The stretch makes the track taller or flatter. Below 0 it turns the track over. You can also drag the track up and down.',
    'Read how high the track is at each gate, then submit and watch the cart.',
  ];
++const SETTLE_MS = 2000;
 +const SCROLL_KEYS = new Set(['PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown']);
  const reducedMotion = () => (
    typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
  );
-@@ -87,7 +88,7 @@ function Stepper({ id, name, value, text, min, max, disabled, minusLabel, plusLa
+@@ -87,7 +89,7 @@ function Stepper({ id, name, value, text, min, max, disabled, minusLabel, plusLa
  }
  
  export default function GateRider({ questionData = {}, onAction }) {
@@ -62,7 +63,7 @@ index fc370626a..19c54c34e 100644
    const teacherView = useTeacherView();
    const { feedback, submit, clearFeedback } = useToolSubmission(onAction);
    const start = startTrackOf(questionData);
-@@ -102,6 +103,7 @@ export default function GateRider({ questionData = {}, onAction }) {
+@@ -102,6 +104,7 @@ export default function GateRider({ questionData = {}, onAction }) {
    const [soundOn, setSoundOn] = useState(false);
    const soundRef = useRef(null);
    const rides = useRef(0);
@@ -70,7 +71,7 @@ index fc370626a..19c54c34e 100644
    useEffect(() => () => soundRef.current?.close(), []);
    const play = (which) => {
      if (!soundOn) return;
-@@ -127,6 +129,55 @@ export default function GateRider({ questionData = {}, onAction }) {
+@@ -127,6 +130,62 @@ export default function GateRider({ questionData = {}, onAction }) {
      return () => clearTimeout(timer);
    }, [words, said]);
  
@@ -105,28 +106,35 @@ index fc370626a..19c54c34e 100644
 +    page.setAttribute('data-gate-rider-ride', '');
 +    return () => { page.removeAttribute('data-gate-rider-ride'); names.forEach((name) => page.style.removeProperty(name)); };
 +  });
++  const rideId = ride?.id ?? null;
 +  useEffect(() => {
-+    if (!riding) return undefined;
++    if (rideId === null) return undefined;
 +    scrolledSelf.current = false;
 +    const own = (event) => { if (event.type === 'wheel' || SCROLL_KEYS.has(event.key)) scrolledSelf.current = true; };
 +    window.addEventListener('wheel', own, { passive: true });
 +    window.addEventListener('keydown', own);
 +    return () => { window.removeEventListener('wheel', own); window.removeEventListener('keydown', own); };
-+  }, [riding, ride?.id]);
++  }, [rideId]);
 +  useEffect(() => {
 +    if (arrived && !movedOn) setRide((now) => (now ? { ...now, movedOn: true } : now));
 +  }, [arrived, movedOn]);
-+  // After the margins above are gone, so the page stops at the words themselves.
++  // After the margins above are gone, so the page stops at the words themselves. The card is still
++  // growing when it first shows (its mathematics is set a moment later), so it is followed until it settles.
 +  useEffect(() => {
-+    if (!movedOn || scrolledSelf.current) return;
-+    const target = document.querySelector('[data-closed-question-card]') || toolRef.current?.querySelector('.mathmaster-tool-attempt-outcome');
-+    target?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
++    const target = movedOn ? document.querySelector('[data-closed-question-card]') || toolRef.current?.querySelector('.mathmaster-tool-attempt-outcome') : null;
++    if (!target) return undefined;
++    const show = () => { if (!scrolledSelf.current) target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' }); };
++    show();
++    const growth = new ResizeObserver(show);
++    growth.observe(target);
++    const settled = setTimeout(() => growth.disconnect(), SETTLE_MS);
++    return () => { growth.disconnect(); clearTimeout(settled); };
 +  }, [movedOn]);
 +
    if (gateRiderQuestionProblems(questionData).length) {
      return (
        <ToolShell title="Gate Rider" subtitle="A track shaped by a polynomial.">
-@@ -160,6 +211,11 @@ export default function GateRider({ questionData = {}, onAction }) {
+@@ -160,6 +219,11 @@ export default function GateRider({ questionData = {}, onAction }) {
      rides.current += 1;
      setRide({ id: rides.current, stopAt: missed < 0 ? null : gates[missed].at, moving: !reducedMotion() });
    };
@@ -138,7 +146,7 @@ index fc370626a..19c54c34e 100644
    const endRide = () => {
      setRide((now) => (now ? { ...now, moving: false } : now));
      play(ride?.stopAt === null ? 'clear' : 'stop');
-@@ -173,7 +229,7 @@ export default function GateRider({ questionData = {}, onAction }) {
+@@ -173,7 +237,7 @@ export default function GateRider({ questionData = {}, onAction }) {
    return (
      <ToolShell title="Gate Rider" subtitle="A track shaped by a polynomial. Each fact about the polynomial is a gate the track must pass." badge="Build the track" widthProfile="wide">
        <TaskCard question={questionData} task={TASK} steps={STEPS} stepsAreControls />
@@ -147,7 +155,7 @@ index fc370626a..19c54c34e 100644
          <GateRiderPicture
            track={shown}
            gates={gates}
-@@ -245,7 +301,7 @@ export default function GateRider({ questionData = {}, onAction }) {
+@@ -245,7 +309,7 @@ export default function GateRider({ questionData = {}, onAction }) {
              <button type="button" className="gr-submit" data-mm-enter-action="submit" data-gate-rider-submit="" disabled={locked} onClick={check}><SubmitText>Submit</SubmitText></button>
              <button type="button" data-gate-rider-reset="" disabled={locked || untouched} onClick={() => change(copyTrack(start))}>Start over</button>
              <button type="button" data-gate-rider-sound="" aria-pressed={soundOn} onClick={() => setSoundOn((on) => !on)}>Sound: {soundOn ? 'on' : 'off'}</button>
@@ -176,7 +184,7 @@ index 4afb82e9b..5700c66c5 100644
    .mm-gate-rider { grid-template-columns: minmax(0, 1fr); }
    .mm-gate-rider .gr-controls { grid-column: 1; grid-row: auto; }
 diff --git a/tests/browser/gateRider.mjs b/tests/browser/gateRider.mjs
-index 5560709a0..773e5d192 100644
+index 5560709a0..02bb2d4d7 100644
 --- a/tests/browser/gateRider.mjs
 +++ b/tests/browser/gateRider.mjs
 @@ -15,6 +15,11 @@
@@ -191,7 +199,7 @@ index 5560709a0..773e5d192 100644
   *   FIT       the picture and every control are between the app's bars before
   *             Submit, and the result and picture after it, in three themes
   *   THEMES    contrast of the pegs, gates and track; forced colours
-@@ -266,6 +271,112 @@ sections.push(['RIDE', async () => {
+@@ -266,6 +271,116 @@ sections.push(['RIDE', async () => {
  }
  }]);
  
@@ -267,6 +275,10 @@ index 5560709a0..773e5d192 100644
 +    await send(page, outcome, 'the tool brought up');
 +    await page.waitForTimeout(500);
 +    expect(await nextInView(page, outcome.next), `${outcome.name}, reduced motion: what comes next is in view`);
++    // The card's mathematics is set after it shows, and makes it taller: it is still all in view.
++    await page.locator(outcome.next.in).first().evaluate((element) => { (element.closest('.mathmaster-tool-attempt-outcome') || element).append(Object.assign(document.createElement('div'), { style: 'height: 12px' })); });
++    await page.waitForTimeout(200);
++    expect(await nextInView(page, outcome.next), `${outcome.name}, reduced motion: and still is when it grows`);
 +    expect(await page.evaluate(() => window.__smooth) === 0, `${outcome.name}, reduced motion: no smooth scroll`);
 +    await close();
 +  }

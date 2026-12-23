@@ -1,4 +1,4 @@
-# Gate Rider: six patches
+# Gate Rider: seven patches
 
 **First load: the student Home has only 989 compressed bytes left on main before the first-load check fails, and Gate Rider with the switch on adds about 199 of them** (off, it adds none). The 989 is the lanes lead's figure, 23 December.
 
@@ -17,7 +17,8 @@ Base commit: main `44403d0d1fe9c7bdb7b7d87ab6cc6a39e4b5615e`. Switch: `GATE_RIDE
 | `GATE-RIDER-3-TOOL.patch` | GATE-RIDER-2-GRADING | The tool, its registration, authoring, Pre-Flight, Full Assignment Audit, View Student Work, the browser check | `adb5edd9a6f96810bfe56b095434b6f76d4ef845` | `b228a338dfc1cf09279ec83c3c9d148555d693cb57d93cb3b38e326e6e3ba1a5` |
 | `GATE-RIDER-4-CI.patch` | GATE-RIDER-3-TOOL | **Integrator's files:** `student-runtime-browser-gates.yml`, `scripts/lib/ciAreas.mjs` | `39522f28102dfe506097058bf6916b55270ee556` | `1f15029647a85e57b9df092d4693ac60f018313eb449c25fa5f5a42291cb3a4e` |
 | `GATE-RIDER-5-TIMING-TEST.patch` | GATE-RIDER-4-CI, then EXIT-TICKET-TIMING-ENDS (`864c9a38…04d0`) | One test. **Red without EXIT-TICKET-TIMING-ENDS**, so it lands after it | `347c8f39b41c9dd2d88a1fa5f7b29de095fc1077` | `0c9ffe5cd09d7a00884e4078015cade3eaa2db130715d8c5c25569b7964e43bb` |
-| `GATE-RIDER-6-RIDE-IN-VIEW.patch` | main `761c10b81bf7` + patches 1 to 4 | The picture stays on screen while the cart rides, and then the page moves on to what comes next; its browser check. Needs only patch 3 under it, and goes before or after 4 and 5 | `302d5e4adef4cc1c7f5f214918b8214085a7bd0b` | `1aa5d169e1feaa7d0701497e65c9b67bb29df16bc5d1f45406f071406f5f628c` |
+| `GATE-RIDER-6-RIDE-IN-VIEW.patch` | main `761c10b81bf7` + patches 1 to 4 | The picture stays on screen while the cart rides, and then the page moves on to what comes next; its browser check. Needs only patch 3 under it, and goes before or after 4 and 5 | `3b6a53e52a059e411b9bc23d5c4dbaaaaf5d4c3a` | `edd40bc4b9fd79193f34e872af831411639d3ee1512b373c4f514587e7b7517a` |
+| `GATE-RIDER-7-YOUR-OWN-TRACK.patch` | main `761c10b81bf7` + patches 1 to 4 and 6 | **Integrator's file:** one label in `functions/shared/serverGrading/tools/gateRider.mjs`; its test. After 6 | `ec32bc389f2d5bc1f6014eb4ed78b68e2f4e1f16` | `bfac08ca6ab4fe2c160363cd43d50dbe957f7e4fbca6e4f61caf76409b4b7fe8` |
 | `GATE-RIDER-4-CI-on-e9327740c.patch` | main `e9327740c` + patches 1 to 3 | Patch 4 for that main | `dc3496781ce220cce9652546f78cfed5e71bbc3e` | `c3f3843aaf67f9aa330baaef52a2bc04929044fd212d543495a345cd50c612f0` |
 
 Trees after each, on the two later mains. The switch ledger exits 0 at every step on `e9327740c`, and for patches 1 to 4 and 6 on `761c10b81bf7`.
@@ -28,15 +29,16 @@ Trees after each, on the two later mains. The switch ledger exits 0 at every ste
 | 2 | `57da3cef929165e6a1ae4a32ed2a91cc872006d0` | `8d42696a2a1cb09ace66dc2fea76ad71d5a5762d` |
 | 3 | `135dec85fc4777418ff4e4ebf705c8f2e8240117` | `c6b30531236aae18124d62c913a65e71b09e73a3` |
 | 4 (on `e9327740c`, the new cut) | `278bc9b079c444d0d3bd17f6a7cf4c2793297335` | `dc3496781ce220cce9652546f78cfed5e71bbc3e` |
-| 6 | `302d5e4adef4cc1c7f5f214918b8214085a7bd0b` | `3cd11b92000bbdfcca464ed082793254ac18837c` |
-| EXIT-TICKET-TIMING-ENDS | `90c63b872a2d695c39454a07c57d8594e0bde430` | `f0ddbd3e6ff0a3608f5d31d7ff1b84c2ec886bcf` |
-| 5 | `be0150bf31e5fc006a0b3f3dfa91648e1d0cacc5` | `faa72d9968ef7d36f1c8fc63120b2e086a554efe` |
+| 6 | `3b6a53e52a059e411b9bc23d5c4dbaaaaf5d4c3a` | `b77f34d264f25c0bcd8027716f79fc5b54b685ec` |
+| 7 | `ec32bc389f2d5bc1f6014eb4ed78b68e2f4e1f16` | `5f035549c0033600adc678d9ea57220bf8ccfe83` |
+| EXIT-TICKET-TIMING-ENDS | `c3457193f5984f8824a920815687c83f91378b53` | `d899fa21612e4bf0cbeb2fafbd93a01033b01a9f` |
+| 5 | `84a282b33c3f82b4463a807fcd01e5addc4ade74` | `7dcfe3f089b58d81feadd1a939b0a0f25db63078` |
 
-On `761c10b81bf7`, taking 5 before 6 ends on the same tree.
+On `761c10b81bf7`, taking 5 before 6 and 7 ends on the same tree.
 
 ## Patch 6: the ride stays in view, and then the page moves on
 
-The first cut of this patch, `d13c723b…`, was replaced before any audit. Do not take it.
+Do not take the two earlier cuts, `d13c723b…` and `1aa5d169…`. The second had a fault this lane found itself: under reduced motion the page moved to the closed card at once, the card then grew by 32 pixels as its mathematics was set, and its last line slid under the bottom bar. The page now follows the card for up to two seconds while it settles.
 
 After Submit the page scrolls to the words of the verdict, and at 1366 by 768 that took the top of the picture under the app's bars. Now the picture and the tool's own verdict stay in view while the cart rides. When it stops, the page goes as far as it must to show what comes next (the lanes lead's ruling, 23 December, 04:43 UTC). Measured on the test page with a copy of the lesson's bars (`gateRider.html?shell=app`), the same from the top of the page and with the tool scrolled up to work on it:
 
@@ -51,6 +53,17 @@ After Submit the page scrolls to the words of the verdict, and at 1366 by 768 th
 - **The focus does not move** when the page does. After the closing miss the platform itself puts it on the closed card, as it did before. "Skip the ride" goes away when it is used; a keyboard user's focus used to be lost with it and now goes to the first peg.
 - **A student who scrolls during the ride**, by wheel or by keys, is left where they went. Dragging the scroll bar is not noticed.
 - The change is in the tool's own two files. Nothing of the platform's is edited.
+
+## Patch 7: the track's label
+
+After the last try, the closed card lists the student's work under "Your answers". The track was labelled "The track the student built", which is how one speaks to a teacher. The label is the only thing changed.
+
+**The words are the owner's.** Two candidates:
+
+1. **"The track"** (this lane's pick, and what the patch holds). The teacher sees the same label in the student's work, where it reads right too, and View Student Work already says "The track".
+2. **"Your track"**. Warmer for the student, but wrong on the teacher's screen.
+
+`tests/platform/gateRiderSpeaksToTheStudent.test.mjs` holds that no word the grader gives back, and none written in a file the student's screen draws from, speaks of "the student". The teacher's own note in the tool is the one exception. It was shown red with the old label put back, and with such a sentence added to the tool.
 
 ## Exit Tickets, Quizzes and Tests (the owner, Q257)
 
@@ -89,14 +102,14 @@ The check reads titles only to catch a section that was mistyped or named as a t
 
 ## What was run
 
-**With patch 6** (23 December):
+**With patches 6 and 7** (23 December):
 
-- Browser check on `e9327740c` with everything: 10 sections, 900 checks, all pass. No request left the machine. (Fewer than the 941 of the first cut, because its repeated looks at the page are now counted once.) The new section, INVIEW, was shown red by six mutations: no scroll margin, moving on too early, never moving on, moving after the student's own scroll, smooth scrolling under reduced motion, and the focus lost by "Skip the ride".
+- Browser check on `e9327740c` with everything: 10 sections, 902 checks, all pass. No request left the machine. The new section, INVIEW, was shown red by seven mutations: no scroll margin, moving on too early, never moving on, not following the card as it grows, moving after the student's own scroll, smooth scrolling under reduced motion, and the focus lost by "Skip the ride". The first and last were run on the cut before; the code they break has not changed.
 - The test page now moves the question's record on after each try, as the app does; before, a third miss did not close the question there.
-- Off build on `e9327740c`, patches 1 to 4 and 6: byte for byte main's (784 files). First load by content, switch on: +10 sign-in, +198 student, +207 teacher; patch 6 adds nothing measurable to it.
-- On `e9327740c` with all six and EXIT-TICKET-TIMING-ENDS: this tool's tests, the timing tests, the forced-colours test and the CI plan tests, 186 of 186. The full platform suite on that stack, once, alone: 22,216 tests, 22,214 pass, 0 fail, 2 skipped.
+- Off build on `e9327740c`, patches 1 to 4, 6 and 7: byte for byte main's (784 files). First load by content, switch on: +10 sign-in, +198 student, +207 teacher; patches 6 and 7 add nothing measurable to it.
+- On `e9327740c` with all seven and EXIT-TICKET-TIMING-ENDS: this tool's tests, the timing tests, the forced-colours test and the CI plan tests, 188 of 188. The emulator tests, 6 of 6. The full platform suite on that stack is running; no result yet.
 - Lint, the writing check and the theme-colour audit pass.
-- Not run again for patch 6, which touches no server file: the emulator tests, the functions manifest.
+- Not run again: the functions manifest. Patch 7 changes one label that `ingestStudentSubmissions` stores; no function is added or removed.
 
 **On the first cut, main `44403d0d1fe9`, patches 1 to 5:**
 
