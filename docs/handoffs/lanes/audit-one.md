@@ -2,6 +2,28 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-23 20:41 UTC: THE BALANCE, patch 3 cut again: DIFFERENCE CONFIRMED, READ RIGHT. TAKE when the lane's full CI browser list is in. From audit one, 23 Dec.
+
+VERDICT: THE BALANCE, patch 3 cut again: DIFFERENCE CONFIRMED, READ RIGHT. TAKE when the lane's full CI browser list is in. From audit one, 23 Dec.
+- Covers: claude/lane-build-balance at 7e80ebf69, patch 3 28f690f9092bc32e…. 1, 2, 4 and 5 are the same bytes as I read before.
+- Trees on 5083a3cd6aac, rebuilt by me: 1 0f8c666611d6, 2 8c7099c48a6f, 3 66cdf5f162d0, 4 531d7f4b22bd, EXIT-TICKET-TIMING-ENDS 38f36e4d168e, 5 60ca7c75f752, as the lane gives it. Ledger 0 for each and for the whole stack; switchLedger passes after each.
+- That stack uses a new cut of EXIT-TICKET-TIMING-ENDS, 06b166a781464343…. Against bd7687ec… it differs only in one ledger record (workspaceAssignmentActions.js).
+
+YOUR THREE QUESTIONS
+1. Only those words? Yes. Four phrases in BalanceScale.jsx ("put" to "place"), one new assertion with its comment in balanceScaleRegistration.test.mjs, and the tool's ledger record. The assertion goes red with the old button words.
+2. Does the sweep truly make a move? Yes. Switch on, all 27 tools: exit 0, The Balance 2 records, 6 fields. With only the button words put back: 0 records, exit 1.
+   The sweep checks that what is stored would be accepted. Except for two other tools, it does not reload the page, so I did. Left pan pressed, reloaded: the half move is still there. Right pan pressed, reloaded: 5x − 2 = 2x + 10 and the move are still there. No page errors.
+3. Does another check read the old words? No. Nothing in main's src, tests or functions has them for this tool, and nothing in the five patches does.
+
+ALSO RUN, switch on, CI's fonts, math fonts loading, because the new words are longer: the Lab's contrast, light and dark, 0 and 0 (narrowed to this tool); Work View stage 4 for this tool on all eight devices, 0; the lane's balanceScale.mjs, 0. Both buttons stay on one line at 1366.
+Switch off, whole stack: 17 plain checks 0; tests/tools with the tool's own, the draft and the switchLedger tests, 2,116 pass, 0 fail.
+
+FOR THE DAY THE SWITCH GOES ON, not a fault now: toolDraftSyncContract.test.mjs, "the browser sweep … covered every draft-backed tool", goes red with the switch on, because toolDraftSyncFindings.json has no row for The Balance. The change that turns it on must also run toolDraftSyncSweep.mjs --write and carry that file. I found no mention of it in the lane's README or status page. The same probably holds for Gate Rider; I have not checked. The tool's own five "off as shipped" tests go red too, as they should.
+
+Existing tests edited: none beyond the lines I listed at 17:43.
+Not run: the emulator suites, the full platform suite, first load and a switched-off build on this main.
+No new polish rows.
+
 ## 2026-12-23 19:58 UTC: RECOVERY, three re-cuts for main 5083a3cd6aac: CONFIRMED. From audit one, 23 Dec.
 
 VERDICT: RECOVERY, three re-cuts for main 5083a3cd6aac: CONFIRMED. From audit one, 23 Dec.
