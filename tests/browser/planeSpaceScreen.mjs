@@ -263,6 +263,40 @@ for (const role of ['practice', 'dol']) {
   assert.deepEqual(errors, []);
 }
 
+/* -------- Turn the planes where verdicts are withheld: nothing says how far along the student is */
+for (const role of ['practice', 'dol', 'test']) {
+  const { page, errors } = await open(`item=turn&role=${role}&next=1`);
+  const withheld = role !== 'practice';
+  const region = page.locator('[data-plane-space-description]');
+  const COUNT = /of 3 equations/;
+  // Before any move.
+  if (withheld) {
+    assert.doesNotMatch(await toolWords(page), TELLS, `${role}, before a move: nothing tells how the planes meet`);
+    assert.doesNotMatch(await toolWords(page), COUNT, `${role}, before a move: no count of letters alone`);
+    assert.equal(await page.locator('[data-plane-space-alone]').count(), 0, 'the count is not in the page at all');
+    assert.equal(await page.locator(ROOT).getAttribute('data-plane-space-meeting'), 'withheld');
+  } else {
+    assert.match(await region.innerText(), /All three planes meet in one point\./);
+    assert.match(await region.innerText(), COUNT);
+  }
+  // After a move, by keyboard.
+  await tabTo(page, '[data-plane-space-dial="up"]');
+  await page.keyboard.press('Enter');
+  await tabTo(page, '[data-plane-space-lock]');
+  await page.keyboard.press('Enter');
+  await settle(page);
+  const after = await region.innerText();
+  assert.match(after, /Move 1: .* is now /, `${role}: the move is said`);
+  if (withheld) {
+    assert.doesNotMatch(after, COUNT, `${role}, after a move: no count of letters alone`);
+    assert.doesNotMatch(await toolWords(page), TELLS, `${role}, after a move`);
+    assert.doesNotMatch(await page.locator(`${ROOT} canvas`).getAttribute('aria-label'), TELLS, `${role}: the label`);
+    assert.equal(await page.locator(ROOT).getAttribute('data-plane-space-dot'), 'false');
+  } else assert.match(after, COUNT, 'practice says how many letters stand alone');
+  await page.close();
+  assert.deepEqual(errors, []);
+}
+
 /* ------------- Turn the planes: the partner, the multiple, and the most moves one answer holds */
 {
   const { page, errors } = await open('item=turn');
