@@ -52,7 +52,11 @@ After the deploy a root administrator must also press "Refresh ASVAB release", o
 
 ## My Math Path refuses practice it says is open (23 December)
 
-**Counted again on `c9734b4b6`: the same. With the whole bank loaded, course practice will not start on 72 of the 128 open skills in grades 6 to 8, graded weekly sessions included. Exam practice is refused on every skill.** Both causes are in `functions/mathPathFunctions.js`. What production holds is not known. [The trace, the 72 skills, the landing order and the design](../../plans/path-practice-refused.md). No patch is cut: it waits for the lead, the integrator and the owner.
+**Counted again on `c9734b4b6`: the same. With the whole bank loaded, course practice will not start on 72 of the 128 open skills in grades 6 to 8, graded weekly sessions included. Exam practice is refused on every skill.** Both causes are in `functions/mathPathFunctions.js`. What production holds is not known. [The trace, the 72 skills, the landing order and the design](../../plans/path-practice-refused.md). **Two held patches cure it, A then B,** and a third corrects a sentence. They are in the [patch table](../../../slice-patches/README.md). None lands without the integrator's word and the owner's yes.
+
+## A teacher's My Math Path settings never reach the student (23 December)
+
+**A teacher who raises the weekly goal above the default locks the class out of its graded weekly sessions.** The class position and skill overrides are ignored too. All seen on screen on `c9734b4b6`. The cure is in `src/App.jsx`, so nothing is patched. [What was seen, the cause, and what the student's app must read](../../plans/teacher-path-settings-not-read.md).
 
 ## The five ASVAB questions no other lane touches
 
@@ -162,9 +166,13 @@ All twenty faults audit three found by reading are in `tests/platform/fixtures/w
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 |---|---|---|---|---|---|
+| Teacher, Weekly Path, "Sessions per week" set to 5 or 6. Then a student of the class opens My Math Path and starts a weekly session | "This skill could not start. This weekly commitment has not been assigned yet." | yes | student | `src/App.jsx:2282` | made-up class, settings saved on the teacher's own screen, 1366 |
+| Teacher, Curriculum Pacing, "What a student in [the class] would be offered" | "This is the same answer a student in [the class] gets". It is not: the student never gets the saved position or overrides | yes | teacher | `src/components/teacher/PacingControls.jsx:355` | the same class, 1366 |
+| My Math Path, CCMR, search a skill, on a phone | The skill cards stick out past the right edge of their panel | yes | student | not traced; there on `main` too | made-up students, 390 |
+| My Math Path, CCMR, any skill that is closed | "Not started · Start assessment practice" is printed just above "Not available" | yes | student | `src/components/student/CCMRHub.jsx` | made-up students, 1366 and 390 |
 | My Math Path, grade 8: "Start Level 1" on "Approximating irrational numbers", or "Start session 4 of 4" on the weekly card | "This skill could not start. No active secure question family is published for texas:8.2B." | yes | student | `functions/mathPathFunctions.js:2686` | made-up grade 8 students, whole bank loaded, 1366 and 390 |
 | My Math Path, CCMR, search 8.8C in grade 8 | "This skill is not part of ASVAB math practice." It is, but the class has not reached it yet | yes | student | `src/platform/ccmr/assessmentPathways.js:512` | made-up grade 8 student, 1366 and 390 |
-| Teacher, Pacing: save the class at window 5. Then sign in as a student of that class and open My Math Path | The student's page still shows window 1 work as current | yes | teacher, student | `src/App.jsx:2282` | made-up class and student, position written into the emulator, 1366 |
+| Teacher, Curriculum Pacing: save the class at window 5. Then sign in as a student of that class and open My Math Path | The student's page still shows window 1 work as current | yes | teacher, student | `src/App.jsx:2282` | made-up class and student, position saved on the teacher's own screen, 1366 |
 | My Math Path, an exam session the server refuses | "digitalSAT practice for A.5A is not published yet." The exam is named by its code name | yes | student | `functions/mathPathFunctions.js:2408` | made-up Algebra I students, index corrected by hand, 1366 and 390 |
 | My Math Path, a skill's College & Career page | "ASVAB practice is not available for this skill", and, by the code, the same for SAT, ACT and TSIA2 on every skill | yes | student | `functions/mathPathFunctions.js:535` | made-up students in the emulator, 1366 and 390 |
 | My Math Path, open any multiple-choice question, pick a wrong option, press "Check my answer" | The wrong option the student picked carries a ✓, and the right option is not marked. The solution below does give the right answer | yes | student | not traced | made-up students in the emulator, 1366 and 390 |

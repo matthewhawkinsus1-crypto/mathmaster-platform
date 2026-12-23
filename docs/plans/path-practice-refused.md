@@ -1,6 +1,6 @@
 # My Math Path refuses practice it says is open: trace and design
 
-**This is a design, not a patch.** Nothing in the product is changed. It needs the integrator's word on `functions/mathPathFunctions.js`, and the owner's yes, because students will see practice they cannot open today.
+**Cut as held patches A and B** ([table](../../slice-patches/README.md)). Nothing in the product is changed. It needs the integrator's word on `functions/mathPathFunctions.js`, and the owner's yes, because students will see practice they cannot open today.
 
 Traced on `main` `2e9ff54b9` in the emulator, and counted again on `c9734b4b6` with the same result (its new grade 6 question moves nothing),, with the repository's own 3,337 bank questions and made-up students. **What production holds is not known.** The faults below show there only if the exam banks are loaded beside the course bank.
 
@@ -71,8 +71,8 @@ The numbers are skills a student can start, out of those the bank has at least f
 
 1. **Line 543:** take the course-only filter off the rebuild. The builder already keeps course and exam apart. The course part of the index came out identical, byte for byte, in all five courses.
 2. **Lines 2392 and 2686:** raise 40 to 200, the limit the same file already uses at line 2610.
-3. **The test, already written:** `slice-patches/PATH-OPEN-SKILLS-START-TEST.patch`. It stores every built-in bank in the emulator through the administrator's own function, reads the index the server builds, then starts every open skill and asks for a question. It expects no refusals.
-4. **With the cure, one more check:** no skill in the bank may hold more questions than the number read. The day a new bank passes 200 it goes red, before a student meets it.
+3. **The test, now in held patches A and B**. It stores every built-in bank in the emulator through the administrator's own function, reads the index the server builds, then starts every open skill and asks for a question. It expects no refusals.
+4. **One more check, in A:** no skill in the bank may hold more questions than the number read. The day a new bank passes 200 it goes red, before a student meets it.
 
 | The test on | Red |
 |---|---|

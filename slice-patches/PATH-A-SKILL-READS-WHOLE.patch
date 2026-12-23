@@ -1,0 +1,252 @@
+diff --git a/docs/plans/switch-ledger/functions/lib/pathQuestionReads.js.json b/docs/plans/switch-ledger/functions/lib/pathQuestionReads.js.json
+new file mode 100644
+index 000000000..e954f7859
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/pathQuestionReads.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"7eb2377d5e644f56","at":"+1,17 (added)","box":"d","what":"a fix: a skill's questions are read whole, not the first 40, so its course questions are not lost behind the exams' (tests/platform/pathQuestionReads.test.mjs, everyOpenSkillStarts.test.mjs)."}
++]
+diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+index fce4718c9..4cc18621c 100644
+--- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+@@ -1,11 +1,16 @@
+ [
++{"key":"37f9c4fc8c95ec9e","at":"+2379","box":"d","what":"a fix: a skill's questions are read whole, not the first 40, so its course questions are not lost behind the exams' (tests/platform/pathQuestionReads.test.mjs, everyOpenSkillStarts.test.mjs)."},
+ {"key":"51f1fd9cea633622","at":"+3722","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
+ {"key":"5ef3e92a302c56d6","at":"+1504,81","box":"b","what":"suggestMyGoals, setMyGoal and getMyGoal: behind studentGoals (off), the known-district check (stamping off as shipped refuses too), a deactivated row refused, and setMyGoal also behind GOAL_WRITES_UNLOCKED (false until merges and resets handle goals, S1b)"},
+ {"key":"65295229dae7d77e","at":"+3646,17","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
+ {"key":"690caaf76916af78","at":"+3718,3","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
+ {"key":"704892679ed1b335","at":"+10","box":"c","what":"Timestamp joins the firebase-admin/firestore import, for the words' time-to-live date; nothing else reads it"},
++{"key":"86123763c071c979","at":"+2595","box":"c","what":"no behaviour change: the same 200, from the one shared number (tests/platform/pathQuestionReads.test.mjs)."},
+ {"key":"92f340791b34f2d6","at":"+3705,3","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
+ {"key":"a398d5803f40f38f","at":"+16,2","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"acf38bd195f8e229","at":"+265,22","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+-{"key":"c15f3f8a79da3962","at":"+330,7","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."}
++{"key":"c15f3f8a79da3962","at":"+330,7","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
++{"key":"d252e359c631c893","at":"+1064","box":"c","what":"no behaviour change: the same 200, from the one shared number (tests/platform/pathQuestionReads.test.mjs)."},
++{"key":"ed28d86105dfdc24","at":"+32","box":"d","what":"a fix: a skill's questions are read whole, not the first 40, so its course questions are not lost behind the exams' (tests/platform/pathQuestionReads.test.mjs, everyOpenSkillStarts.test.mjs)."},
++{"key":"fb25f7fc3deccb81","at":"+2671","box":"d","what":"a fix: a skill's questions are read whole, not the first 40, so its course questions are not lost behind the exams' (tests/platform/pathQuestionReads.test.mjs, everyOpenSkillStarts.test.mjs)."}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/path-skill-question-reads.md b/docs/plans/switch-ledger/notes/path-skill-question-reads.md
+new file mode 100644
+index 000000000..569f2b588
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/path-skill-question-reads.md
+@@ -0,0 +1,14 @@
++# a skill's questions are read whole
++
++- **Box (d), a fix.** My Math Path read only a skill's first 40 questions, then told course and exam apart. On 72 grade 6 to 8 skills no course question was among the 40, so the skill said "Start" and then refused. The read now takes up to 200, one number for every such read.
++- **What a student sees.** Those 72 skills open. Nothing else moves: exam practice stays closed as it is today, because the stored index still says it has none.
++- **When.** With the next functions deploy, so it waits for the owner's yes.
++- **Cost, in bank questions read on average (the most in brackets):**
++
++| | Before | After |
++|---|---:|---:|
++| One course question, grades 6 to 8 | 38 (40) | 59 (102) |
++| One course question, algebra | 37 (40) | 48 (93) |
++| A course session of five, grades 6 to 8 | 188 (200) | 294 (510) |
++| Starting an exam session and its first question, grades 6 to 8 | 134 (182) | 177 (306) |
++| The same, algebra | 123 (173) | 145 (279) |
+diff --git a/functions/lib/pathQuestionReads.js b/functions/lib/pathQuestionReads.js
+new file mode 100644
+index 000000000..8f0394131
+--- /dev/null
++++ b/functions/lib/pathQuestionReads.js
+@@ -0,0 +1,17 @@
++"use strict";
++
++/**
++ * How many of a skill's bank questions one read takes.
++ *
++ * A read of `pathQuestionBank` by skill comes back in order of question id and
++ * holds every kind together: course, SAT, ACT, TSIA2 and ASVAB. The kinds are
++ * told apart only AFTER the read. So a limit smaller than the skill's questions
++ * drops whichever kind sorts last, and the student is told that nothing is
++ * published. A limit of 40 did that to 72 grade 6 to 8 skills.
++ *
++ * tests/platform/pathQuestionReads.test.mjs fails if any skill in the built-in
++ * bank ever holds more than this.
++ */
++const SKILL_QUESTION_READ_LIMIT = 200;
++
++module.exports = { SKILL_QUESTION_READ_LIMIT };
+diff --git a/functions/mathPathFunctions.js b/functions/mathPathFunctions.js
+index c7de513e4..061c926bc 100644
+--- a/functions/mathPathFunctions.js
++++ b/functions/mathPathFunctions.js
+@@ -31,6 +31,7 @@ const rigorPolicy = require("./lib/rigorPolicy");
+ // server-side facts (mastery documents, coverage indexes) it reasons over.
+ const pathRouting = require("./lib/pathRouting");
+ const pathContentRelease = require("./lib/pathContentRelease");
++const { SKILL_QUESTION_READ_LIMIT } = require("./lib/pathQuestionReads");
+ // The end-of-session recap: recorded per closed question by submitPathResponse,
+ // released by getMyPathSessionRecap only for a completed session.
+ const pathSessionRecap = require("./lib/pathSessionRecap");
+@@ -1068,7 +1069,7 @@ exports.diagnosePathSkill = onCall({ timeoutSeconds: 120, memory: "512MiB" }, wi
+   const courseId = coverageCourseIdFor(targetAlignmentKey);
+ 
+   const [snapshot, storedCoverage] = await Promise.all([
+-    db.collection("pathQuestionBank").where("alignmentKeys", "array-contains", targetAlignmentKey).limit(200).get(),
++    db.collection("pathQuestionBank").where("alignmentKeys", "array-contains", targetAlignmentKey).limit(SKILL_QUESTION_READ_LIMIT).get(),
+     db.collection(COVERAGE_COLLECTION).doc(courseId).get(),
+   ]);
+   const allRecords = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+@@ -2389,7 +2390,7 @@ exports.startMyMathPathSession = onCall(withCallerDistrict("startMyMathPathSessi
+   if (assessmentFramework) {
+     const frameworkSnapshot = await db.collection("pathQuestionBank")
+       .where("alignmentKeys", "array-contains", targetAlignmentKey)
+-      .limit(40)
++      .limit(SKILL_QUESTION_READ_LIMIT)
+       .get();
+     const frameworkRecords = frameworkSnapshot.docs
+       .map((questionDoc) => ({ id: questionDoc.id, ...questionDoc.data() }))
+@@ -2607,7 +2608,7 @@ exports.issueNextQuestion = onCall(withCallerDistrict("issueNextQuestion", (requ
+     // legacy and replacement families are both visible during a bank refresh.
+     const targetReleaseSnapshot = await db.collection("pathQuestionBank")
+       .where("alignmentKeys", "array-contains", session.target.alignmentKey)
+-      .limit(200)
++      .limit(SKILL_QUESTION_READ_LIMIT)
+       .get();
+     const targetFrameworkRecords = targetReleaseSnapshot.docs
+       .map((questionDoc) => ({ id: questionDoc.id, ...questionDoc.data() }))
+@@ -2683,7 +2684,7 @@ exports.issueNextQuestion = onCall(withCallerDistrict("issueNextQuestion", (requ
+   const activeDisplayCode = mathPath.displayAlignmentKey(session.currentSkillCode || targetDisplayCode);
+   const activeAlignmentKey = mathPath.canonicalAlignmentKey(activeDisplayCode);
+   const [bankSnapshot, masterySnapshot, rosterSnapshot, courseSettingsSnapshot] = await Promise.all([
+-    db.collection("pathQuestionBank").where("alignmentKeys", "array-contains", activeAlignmentKey).limit(40).get(),
++    db.collection("pathQuestionBank").where("alignmentKeys", "array-contains", activeAlignmentKey).limit(SKILL_QUESTION_READ_LIMIT).get(),
+     db.collection("studentMasteryProfiles").doc(studentId).get(),
+     db.collection("grades").doc(studentId).get(),
+     getSharedSetting(db, "courseProfiles"),
+diff --git a/tests/integration/myPathJourney/everyOpenSkillStarts.test.mjs b/tests/integration/myPathJourney/everyOpenSkillStarts.test.mjs
+new file mode 100644
+index 000000000..16ddc29ee
+--- /dev/null
++++ b/tests/integration/myPathJourney/everyOpenSkillStarts.test.mjs
+@@ -0,0 +1,89 @@
++/*
++ * EVERY SKILL MY MATH PATH CALLS OPEN MUST GIVE A QUESTION, through the real
++ * callables against the Firestore emulator (journeyHarness.mjs).
++ *
++ * The other suites here load one skill's questions, so they cannot see a fault
++ * that needs the whole bank: a skill can hold over a hundred questions, most of
++ * them for the SAT, ACT, TSIA2 or ASVAB. This one stores every built-in bank with
++ * the administrator's own function, reads the index the server builds of what is
++ * open, then starts each open skill once and asks for its first question.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++
++const h = await import('./journeyHarness.mjs');
++const { getTexasStandardsForCourse } = await import('../../../functions/shared/texasStandards.mjs');
++const { isFrameworkSkillLaunchable, isSkillLaunchable } = await import('../../../functions/shared/pathCoverageLookup.mjs');
++const { getSkillCrosswalk } = await import('../../../src/platform/ccmr/assessmentCrosswalk.js');
++const requireFromFunctions = createRequire(path.join(h.repo, 'functions/package.json'));
++const { ROOT_ADMIN_EMAIL } = requireFromFunctions('./shared/rolePolicyIdentity.cjs');
++
++const COURSES = ['grade6', 'grade7', 'grade8', 'algebra1', 'algebra2'];
++const EXAMS = ['digitalSAT', 'act', 'tsia2', 'asvab'];
++const STUDENT = { id: 'every-skill-student' };
++const indexes = {};
++const skillsOf = (courseId) => getTexasStandardsForCourse(courseId).filter((standard) => standard.classification !== 'process').map((standard) => standard.code);
++
++// Once for the file: storing 3,000 questions takes longer than the tests.
++const installBank = async () => {
++  await h.emptyProject();
++  const world = h.classWorld([STUDENT]).filter(([docPath]) => !/^(pathQuestionBank|pathCoverage)\//.test(docPath));
++  await h.writeAll(world);
++  // The administrator's own button: every built-in bank stored, then the index built from it.
++  const result = await h.fns.initializeStarterPathQuestionBank.run({ auth: { uid: 'every-skill-admin', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true } }, data: {}, rawRequest: { headers: {} } });
++  assert.equal(result.phase, 'complete');
++  for (const courseId of COURSES) indexes[courseId] = (await h.db.doc(`pathCoverage/${courseId}`).get()).data();
++};
++let installed = null;
++const bankInstalled = () => { installed ??= installBank(); return installed; };
++
++/** Start the skill and ask for its first question. Null when one comes; otherwise the refusal. */
++const refusal = async (code, assessmentFramework = null, studentId = STUDENT.id) => {
++  const started = await h.asStudent(studentId, 'startMyMathPathSession', { targetAlignmentKey: `texas:${code}`, sessionKind: 'practice', requiredQuestions: 5, assessmentFramework });
++  if (started.refused) return `${code} (start refused: ${started.message})`;
++  const issued = await h.asStudent(studentId, 'issueNextQuestion', { sessionId: started.session.sessionId });
++  return issued.questionInstance ? null : `${code} (no question: ${issued.message})`;
++};
++// Eight at a time: each skill has its own session and lock, so none waits on another.
++const refusals = async (codes, framework) => {
++  const found = [];
++  for (let at = 0; at < codes.length; at += 8) {
++    // eslint-disable-next-line no-await-in-loop
++    found.push(...await Promise.all(codes.slice(at, at + 8).map((code) => refusal(code, framework))));
++  }
++  return found.filter(Boolean);
++};
++
++for (const courseId of COURSES) {
++  test(`${courseId}: every skill open for course practice gives a question`, async () => {
++    await bankInstalled();
++    const open = skillsOf(courseId).filter((code) => isSkillLaunchable(indexes[courseId], code));
++    assert.ok(open.length >= 40, `only ${open.length} skills are open, so this would prove little`);
++    const found = await refusals(open, null);
++    assert.equal(found.length, 0, `${found.length} of ${open.length} open skills refused:\n${found.join('\n')}`);
++  });
++}
++
++for (const framework of EXAMS) {
++  test(`${framework}: every skill the index opens gives a question`, async () => {
++    await bankInstalled();
++    const open = COURSES.flatMap((courseId) => skillsOf(courseId).filter((code) => (
++      getSkillCrosswalk(code).frameworks[framework] && isFrameworkSkillLaunchable(indexes[courseId], code, framework))));
++    const found = await refusals(open, framework);
++    assert.equal(found.length, 0, `${found.length} of ${open.length} open skills refused:\n${found.join('\n')}`);
++  });
++}
++
++// Algebra's ids start mm_A, ahead of every exam's id today. No code asked for that, so a bank named another way must not close a skill.
++test('algebra1: a new exam bank whose ids sort ahead of the course\'s closes nothing', async () => {
++  await bankInstalled();
++  const [exam] = (await h.db.collection('pathQuestionBank').where('assessmentContext.framework', '==', 'act').limit(1).get()).docs.map((doc) => doc.data());
++  await h.writeAll(Array.from({ length: 45 }, (_, n) => [`pathQuestionBank/mm_0_made_up_exam_${n}`, {
++    ...exam, id: `mm_0_made_up_exam_${n}`, familyId: `made-up-exam-${n}`, alignmentKeys: ['texas:A.5A'],
++  }]));
++  // Another student: the first one already has a session open on this skill.
++  await h.writeAll([['grades/sorts-first-student', { studentId: 'sorts-first-student', classId: h.CLASS_ID, classPeriod: '3', name: 'sorts-first-student' }]]);
++  assert.equal(await refusal('A.5A', null, 'sorts-first-student'), null);
++});
+diff --git a/tests/platform/pathQuestionReads.test.mjs b/tests/platform/pathQuestionReads.test.mjs
+new file mode 100644
+index 000000000..37cf62880
+--- /dev/null
++++ b/tests/platform/pathQuestionReads.test.mjs
+@@ -0,0 +1,29 @@
++// A read of one skill's bank questions must take them all: the exams are told
++// apart only after it, so a short read hides a kind (lib/pathQuestionReads.js).
++// The whole journey, every open skill started, is in
++// tests/integration/myPathJourney/everyOpenSkillStarts.test.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++
++const require = createRequire(new URL('../../functions/package.json', import.meta.url));
++const { SKILL_QUESTION_READ_LIMIT } = require('./lib/pathQuestionReads.js');
++const { loadBuiltInStarterPathSeed } = require('./functionsCommon');
++
++test('no skill in the built-in bank holds more questions than one read takes', () => {
++  const held = new Map();
++  for (const item of loadBuiltInStarterPathSeed()) {
++    for (const key of item.alignmentKeys || []) held.set(key, (held.get(key) || 0) + 1);
++  }
++  assert.ok(held.size > 200, `only ${held.size} skills were found, so this would prove little`);
++  const over = [...held].filter(([, count]) => count > SKILL_QUESTION_READ_LIMIT).map(([key, count]) => `${key}: ${count}`);
++  assert.deepEqual(over, [], `raise SKILL_QUESTION_READ_LIMIT (${SKILL_QUESTION_READ_LIMIT}), or these skills lose a kind of practice`);
++});
++
++test('every limited read of a skill\'s questions takes that one limit', () => {
++  const source = fs.readFileSync(new URL('../../functions/mathPathFunctions.js', import.meta.url), 'utf8');
++  const limits = [...source.matchAll(/where\("alignmentKeys", "array-contains", [\w.]+\)\s*\.limit\(([^)]*)\)/g)].map((match) => match[1]);
++  assert.equal(limits.length, 4, 'the start check, the release check, the next question and the administrator\'s diagnosis');
++  assert.deepEqual([...new Set(limits)], ['SKILL_QUESTION_READ_LIMIT']);
++});

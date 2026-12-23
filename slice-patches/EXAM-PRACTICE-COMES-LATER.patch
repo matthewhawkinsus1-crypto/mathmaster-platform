@@ -1,0 +1,70 @@
+diff --git a/docs/plans/switch-ledger/notes/exam-practice-later-in-the-course.md b/docs/plans/switch-ledger/notes/exam-practice-later-in-the-course.md
+new file mode 100644
+index 000000000..9d3f3c9b6
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/exam-practice-later-in-the-course.md
+@@ -0,0 +1,4 @@
++# exam practice that comes later in the course
++
++- **Box (d), a fix.** On My Math Path's College & Career page, a skill the class has not reached said "This skill is not part of ASVAB math practice." It is part of it. The page now says that it comes later in the course.
++- **When a student sees it.** With the next deploy of the app, but only once exam practice has been opened. Until then every exam says "not available for this skill". The words wait for the owner's yes.
+diff --git a/docs/plans/switch-ledger/src/platform/ccmr/assessmentPathways.js.json b/docs/plans/switch-ledger/src/platform/ccmr/assessmentPathways.js.json
+new file mode 100644
+index 000000000..b194d2441
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/ccmr/assessmentPathways.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b66f224c5936eece","at":"+490,3","box":"d","what":"a fix: a skill the class has not reached says so, not that the exam leaves it out (tests/platform/examPracticeLaterInTheCourse.test.mjs)."}
++]
+diff --git a/src/platform/ccmr/assessmentPathways.js b/src/platform/ccmr/assessmentPathways.js
+index 454680350..e36a0fc75 100644
+--- a/src/platform/ccmr/assessmentPathways.js
++++ b/src/platform/ccmr/assessmentPathways.js
+@@ -487,6 +487,9 @@ export const explainAssessmentRecommendation = (item) => {
+   if (item.reasons?.includes(CCMR_REASON.NO_ALIGNMENT) || item.reasons?.includes(CCMR_REASON.PUBLISHED_WITHOUT_CROSSWALK)) {
+     return `This skill is not part of ${name} math practice.`;
+   }
++  if (item.reasons?.includes(CCMR_REASON.BEYOND_PACING)) {
++    return `Your class reaches this later in the course. ${name} practice for it opens as you get closer.`;
++  }
+   switch (item.status) {
+     case READINESS.TRANSFER_GAP:
+       return `You know the math — practice the format. Your course performance on this is strong, but ${name}-style questions have been harder. Let's work on transferring what you know.`;
+diff --git a/tests/platform/examPracticeLaterInTheCourse.test.mjs b/tests/platform/examPracticeLaterInTheCourse.test.mjs
+new file mode 100644
+index 000000000..afb6c3037
+--- /dev/null
++++ b/tests/platform/examPracticeLaterInTheCourse.test.mjs
+@@ -0,0 +1,31 @@
++// A skill the class has not reached is part of the exam, and the page must not
++// say it is not (8.7A, 8.8C and 8.8D did, for ACT, TSIA2 and ASVAB).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { explainAssessmentRecommendation, getAssessmentRecommendations } from '../../src/platform/ccmr/assessmentPathways.js';
++import { buildStudentPathOptions } from '../../src/platform/path/studentPathOptions.js';
++
++const published = (codes) => ({ schemaVersion: 2, frameworks: Object.fromEntries(['digitalSAT', 'act', 'tsia2', 'asvab'].map((framework) => [framework, { skills: Object.fromEntries(codes.map((code) => [code, { published: true, familyCount: 8 }])), offWheel: {} }])) });
++const CODES = ['8.7A', '8.8C', '8.8D'];
++const sentence = (code, framework, currentWindow) => {
++  const pathOptions = buildStudentPathOptions({ student: {}, courseId: 'grade8', pacing: { currentWindow, windowCount: 8 } });
++  const all = getAssessmentRecommendations({ framework, pathOptions, coverage: published(CODES) });
++  const item = [all.recommended, all.strengthen, all.available, all.challenge, all.unavailable].flat().find((entry) => entry.skillId.endsWith(code));
++  return explainAssessmentRecommendation(item);
++};
++
++for (const code of CODES) {
++  test(`${code}: a class at the start of the year reads that it comes later, for each exam`, () => {
++    for (const [framework, name] of [['act', 'ACT'], ['tsia2', 'TSIA2'], ['asvab', 'ASVAB']]) {
++      assert.equal(sentence(code, framework, 1), `Your class reaches this later in the course. ${name} practice for it opens as you get closer.`);
++      assert.doesNotMatch(sentence(code, framework, 5), /later in the course|not part of/);
++    }
++  });
++}
++
++test('a skill no exam map covers still says it is not part of the exam', () => {
++  const pathOptions = buildStudentPathOptions({ student: {}, courseId: 'grade8', pacing: { currentWindow: 1, windowCount: 8 } });
++  const all = getAssessmentRecommendations({ framework: 'digitalSAT', pathOptions, coverage: published(CODES) });
++  const item = all.unavailable.find((entry) => entry.skillId.endsWith('8.7A'));
++  assert.match(explainAssessmentRecommendation(item), /This skill is not part of Digital SAT math practice\./);
++});

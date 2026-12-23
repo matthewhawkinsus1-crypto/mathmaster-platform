@@ -1,0 +1,57 @@
+diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+index 4cc18621c..dc35360ee 100644
+--- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+@@ -5,6 +5,7 @@
+ {"key":"65295229dae7d77e","at":"+3646,17","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
+ {"key":"690caaf76916af78","at":"+3718,3","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
+ {"key":"704892679ed1b335","at":"+10","box":"c","what":"Timestamp joins the firebase-admin/firestore import, for the words' time-to-live date; nothing else reads it"},
++{"key":"72aaf9af0d8728ba","at":"+539,2","box":"d","what":"a fix: the stored index is built from the exam questions too, so it can say which exam practice is open (everyOpenSkillStarts.test.mjs)."},
+ {"key":"86123763c071c979","at":"+2595","box":"c","what":"no behaviour change: the same 200, from the one shared number (tests/platform/pathQuestionReads.test.mjs)."},
+ {"key":"92f340791b34f2d6","at":"+3705,3","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
+ {"key":"a398d5803f40f38f","at":"+16,2","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+diff --git a/docs/plans/switch-ledger/notes/path-exam-index.md b/docs/plans/switch-ledger/notes/path-exam-index.md
+new file mode 100644
+index 000000000..73a33e1bd
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/path-exam-index.md
+@@ -0,0 +1,6 @@
++# the stored index counts exam questions
++
++- **Needs "Recompute from bank" in production, once, after the deploy. Only the owner orders that.**
++- **Box (d), a fix.** The server builds an index of which skills are open. It dropped every SAT, ACT, TSIA2 and ASVAB question first, so the index said that no exam practice exists, and My Math Path refused all of it. It now builds from every question. The course part comes out the same.
++- **It goes after "a skill's questions are read whole".** Without that, 231 exam buttons would open and then refuse.
++- **What a student sees.** Exam practice opens on the skills that have it, once the index is built again.
+diff --git a/functions/mathPathFunctions.js b/functions/mathPathFunctions.js
+index 061c926bc..2c0aaab1a 100644
+--- a/functions/mathPathFunctions.js
++++ b/functions/mathPathFunctions.js
+@@ -539,9 +539,8 @@ async function rebuildStoredPathCoverage(db, { courses = PATH_COURSE_IDS } = {})
+   if (!validCourses.length) throw new HttpsError("invalid-argument", "Choose at least one supported Math Path course.");
+ 
+   const snapshot = await db.collection("pathQuestionBank").get();
+-  const bankItems = snapshot.docs
+-    .map((doc) => ({ id: doc.id, ...doc.data() }))
+-    .filter((item) => pathQuestionMatchesFramework(item, null));
++  // Every question, the exams' included: buildCoverageIndex keeps course and exam apart itself.
++  const bankItems = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+   const plans = {};
+   for (const item of bankItems) {
+     // eslint-disable-next-line no-await-in-loop
+diff --git a/tests/integration/myPathJourney/everyOpenSkillStarts.test.mjs b/tests/integration/myPathJourney/everyOpenSkillStarts.test.mjs
+index 16ddc29ee..86892b2f6 100644
+--- a/tests/integration/myPathJourney/everyOpenSkillStarts.test.mjs
++++ b/tests/integration/myPathJourney/everyOpenSkillStarts.test.mjs
+@@ -67,10 +67,11 @@ for (const courseId of COURSES) {
+ }
+ 
+ for (const framework of EXAMS) {
+-  test(`${framework}: every skill the index opens gives a question`, async () => {
++  test(`${framework}: the index opens skills, and every one gives a question`, async () => {
+     await bankInstalled();
+     const open = COURSES.flatMap((courseId) => skillsOf(courseId).filter((code) => (
+       getSkillCrosswalk(code).frameworks[framework] && isFrameworkSkillLaunchable(indexes[courseId], code, framework))));
++    assert.ok(open.length >= 40, `the server's own index opens ${open.length} skills for ${framework}, though the bank holds questions for many`);
+     const found = await refusals(open, framework);
+     assert.equal(found.length, 0, `${found.length} of ${open.length} open skills refused:\n${found.join('\n')}`);
+   });

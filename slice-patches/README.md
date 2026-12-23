@@ -24,7 +24,36 @@ Bases: `main` is `c9734b4b6` for the checker and `e9327740c` for the ASVAB files
 | ASVAB-FIVE-OVER-CONTENT-FIXES | **no.** On that lane's eight PR files the questions and tests go on and pass, but the ledger record does not. That lane's own ledger is red there too, so this is cut again once theirs settles | |
 | DRAFT-FOR-CONTENT-FIXES-4-EXPLANATIONS | **no, and not needed.** 759 of its 765 question lines are now in that lane's PR files | |
 
-**`PATH-OPEN-SKILLS-START-TEST.patch`** is new: sha256 `1bb7d56cb1fe5ccbb7fd018fb5194fc95492c0d6c083f0284be3e9879ea2fcb8`, base `main` `c9734b4b6`, tree after `e9b8e9d8d5a0`. One test file, no product code. **It is red on `main`, 7 of 9, on purpose,** so it lands only with the cure in [the design](../docs/plans/path-practice-refused.md). CI's own step for My Math Path picks it up. With the trial cure that whole step passes, 21 of 21, in under 5 minutes.
+**`PATH-OPEN-SKILLS-START-TEST.patch`** (now split into A and B, below): sha256 `1bb7d56cb1fe5ccbb7fd018fb5194fc95492c0d6c083f0284be3e9879ea2fcb8`, base `main` `c9734b4b6`, tree after `e9b8e9d8d5a0`. One test file, no product code. **It is red on `main`, 7 of 9, on purpose,** so it lands only with the cure in [the design](../docs/plans/path-practice-refused.md). CI's own step for My Math Path picks it up. With the trial cure that whole step passes, 21 of 21, in under 5 minutes.
+
+### HELD: My Math Path practice that will not open
+
+All wait for the integrator's word and the owner's yes. Base `main` `c9734b4b6`. In order on `5e709c6d2` they apply too. [The design](../docs/plans/path-practice-refused.md).
+
+| Patch | Base (tree) | Tree after | sha256 |
+|---|---|---|---|
+| **A.** `PATH-A-SKILL-READS-WHOLE.patch` | main | `63a7e269146c` | `7c7bd8aebab033efd357e6686b4bfc1776b1a494fd8bbe9681047308af1dfed9` |
+| **B.** `PATH-B-EXAM-INDEX.patch` | on A, never without it | `b98767de7fc6` | `fd87beebdfc954d9cd94fdfffc1c5128d7e7bce877d4da1995cbe6ed107aa57b` |
+| **The sentence.** `EXAM-PRACTICE-COMES-LATER.patch` | main (or on B: `edd538c4d36f`) | `e2d7b3a2bb2c` | `4735afb9e206a9123e087f7eb83b6e251c37d70f04c53f9c61c6a6d7483187c9` |
+
+- **A opens course practice on the 72 grade 6 to 8 skills with a functions deploy alone.** Exam buttons stay closed after it, and say what they say today. Seen on screen at both widths. Every read of a skill's questions takes one number, 200, from `functions/lib/pathQuestionReads.js`. A test fails if any skill in the built-in bank ever holds more. It cannot see questions added by hand to a live bank.
+- **B needs "Recompute from bank" in production after the deploy, on the owner's order.** Then exam practice opens. A.5A opened for all four exams at both widths.
+- **B without A does not apply,** and its code without A fails 6 of 9: 231 exam starts refused.
+- **Server functions touched:** `startMyMathPathSession`, `issueNextQuestion`, `diagnosePathSkill` (A, the last by name only); `rebuildStoredPathCoverage` and the functions that call it (B).
+- **The sentence** replaces "This skill is not part of ASVAB math practice." where the class has not reached the skill yet. Nobody sees it until B is live. For the owner to choose:
+  1. "Your class reaches this later in the course. ASVAB practice for it opens as you get closer." (in the patch)
+  2. "This comes later in your course, so ASVAB practice for it is not open yet."
+
+| Emulator suite | A | B |
+|---|---|---|
+| my-path-journey, before the new-bank case was added | exit 0, 21 pass | exit 0, 21 pass |
+| the new file alone, as delivered | 10 of 10; on `main` 4 of 10 red | 10 of 10 |
+| path-release | exit 0, 4 pass | exit 0, 4 pass |
+| path-choice-report | exit 0, 5 pass | exit 0, 5 pass |
+
+**Each new test was seen red without its fix.** The exam-bank case stores 45 made-up questions whose ids sort ahead of algebra's: red on `main`, green with A. The sentence's test is 3 of 4 red without the change. Full gates are running; results will replace this sentence.
+
+`PATH-OPEN-SKILLS-START-TEST.patch` is replaced: its course part is in A and its exam part in B.
 
 `WHOLE-BANK-CHECKER.since-audit.diff` is only what changed since the audit read it. It is for reading, not for applying. It is the difference from the cut `26d70388881e…`.
 
@@ -78,7 +107,7 @@ On `main` `c9734b4b6` with the two SECURE-TEST patches, the checker and ASVAB-FI
 | `validate:authoring-v5`, the authoring boundary, retired source, theme colour and answer acceptance audits | 0 |
 | The switch ledger, the writing check, lint, build, the first-load budget | 0 |
 | The checker over the new bank | 0 new faults, 0 changed answers |
-| Full platform suite, four shards | shard 1 is 0; the rest are running |
+| Full platform suite, four shards | shards 1 to 3 are 0; the last is running |
 
 ## What ran
 
