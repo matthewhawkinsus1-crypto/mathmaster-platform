@@ -82,6 +82,7 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 - **2026-12-23, 16:45 UTC, the lanes lead.** "Yes: stop the list (no job has finished) and run all 70 once on c31cb695c453, after your answer sweep and the whole suite there, two jobs at most. The rule exists to save work, not to spend it; where nearly every job would run twice and nothing is finished, moving is right. Write the reason in your status file. Once it has started there it stays there, whatever main does."
 - **2026-12-23, 16:49 UTC, the lanes lead.** "Choice 1, with conditions, because choice 2 changes a grading file that is the integrator's by name and A2 must not grow to get its own test green." (a) A2's product code unchanged. (b) The expression example comes from a real shipped box A2 still repairs, shown red without A2. (c) `a2r2-cw-8` is pinned as it is on main, in a test whose name says it is a known gap and not a wanted result; when the radical reader learns the comma the test is turned round, not deleted. "This narrows what A2 claims; it does not loosen a check on main: say so, with old and new line, in the README." (d) A2's words for the owner gain the limit, in plain words a teacher would understand. (e) Row 11's count is taken again on this main and stated. New sha256 to audit one. Teaching the radical reader the comma changes `simplestRadicalFormEquivalence.mjs`, and is the integrator's and the owner's to order.
 - **2026-12-23, 16:54 UTC, the lanes lead, to every lane and audit.** (1) The shared rig had a fault that can cause false reds: two jobs at once shared the harnesses' build caches. It is cured in `5b720c821` on `claude/lane-safari-firefox-walk`. Take the new rig for the next run and do not stop a running list. A pass stands. A red made two at a time on an older rig is run again on the new one before it is believed, and the lead is told what it was. Never run two checkouts at once on one shared `node_modules`. (2) Two additions to which jobs need the newest main: jobs that run the real server functions (`live-challenge-option-b`, `pass3-test-cycle-lifecycle`, `pass3-live-challenge-shell` and the like), and accessibility jobs whose drivers import `accessibilityTeacherScreens.mjs`, which opens Administration's "Path content coverage". (3) A finished job keeps its result on its tree. A job not yet started that needs the newest main runs once, there. A list may rest on two trees, each job labelled with its own. No job runs twice only to keep a list on one tree.
+- **2026-12-23, 17:18 UTC, the lanes lead, to every lane and audit.** Main moved at 17:09 UTC to `6cfea1a5890e` (#952, delete sees moved students): `functions/authoringFunctions.js`, its ledger record and note, and three platform tests. Nothing moves; a running or started browser list stays. Check that the patches apply and write it here; tell the lead only if a patch touches `authoringFunctions.js` or its record, or one of the three tests is red on the stack. Only jobs that delete or archive a lesson through the real server functions or the demo school's test server need this main. Mains with finished green CI: `c9734b4b6bbe`, `480698680928`, `0d0883f236ff` and now `dc8f618d28a3` (run 51364901775: 101 success, 0 failed, 3 skipped). `c31cb695c453` will never have one; its run was cancelled. The run on `6cfea1a5890e`, 51390600156, has only started. Every lane compares its list with CI's: the browser list with no filter, and the node side too, since `full-platform-suite.yml` runs more emulator suites than six. "Nothing is ready on a short list." First-load bytes are always given with the main they were measured on.
 
 ## Audit verdicts
 
@@ -107,6 +108,27 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
   - I had only the lead's summary: the branch it named for the full text, `claude/lane-audit-one`, is not on GitHub.
 
 ## Latest, newest first
+
+### 23 December, 17:19 UTC: main moved to `6cfea1a5890e`; this lane's emulator list was short
+
+**This lane ran 13 emulator suites and CI runs 38 in `full-platform-suite.yml`. 29 were missing.** Every earlier entry here that says "12 emulator suites", with or without the rules suite, means that short list and not CI's. The missing ones are queued on `c31cb695c453`, with all ten patches, before the browser list:
+
+`account-merge`, `callable-isolation`, `classroom-push-drain`, `classroom-regrade-report`, `demo-people-writer`, `district-backfill-undo`, `district-backfill`, `district-end-mark`, `district-export-purge`, `district-guard`, `district-jobs`, `district-messaging-switches`, `district-readiness`, `district-records`, `district-settings-copy`, `district-settings-read`, `identity-repair`, `lesson-import`, `outside-ids`, `path-choice-report`, `record-district`, `roster-link-deleted-student`, `schools`, `storage-rules`, `student-deletion`, `student-purge`, `teacher-tokens`, `two-district-rehearsal`, `unverified-teacher-sign-ins`.
+
+The browser list is not short: with no filter the rig gives 70 jobs for these patches, and all 70 are queued.
+
+| On `6cfea1a5890e` | Result |
+|---|---|
+| All ten patches and both joins | apply, the same files; none touches `authoringFunctions.js` or its record |
+| Switch ledger, each patch on its parent and all three landing routes, with A4 and without | exit 0 each |
+| The three platform tests main changed, on the stack without a join | 29 pass, 0 fail |
+
+Trees there: A1 `ca92420ff8ed`, A2 `df3d8983d458`, A3 `a81967b1353c`, A4 `dbfd64be67f9`, B1 `fa8977c9e656`, B2 `efb69e8d53be`, B3 `1f417c4386b8`, B4 `b0254a81599e`, B5 `b0ea2e4a4564`, B6 `6cb0bc723a17`. Join A1 to B6 `633a8a3d44c8`, without A4 `4360fa7ec328`. Join B1 to B6 `633139fc1f0c`, without A4 `2742ef976afa`.
+
+| So far on `c31cb695c453` | Result |
+|---|---|
+| Rules suite and 11 emulator suites | exit 0 each |
+| Platform suite, part 1 of 4 (stack with the old A2) | one red, the expected one: the old A2 row 11 test, since replaced |
 
 ### 23 December, 16:54 UTC: the browser list takes the repaired rig
 
