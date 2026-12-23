@@ -178,6 +178,21 @@ test('with no pass, or nothing handed over, there is no tab and no section', asy
   }
 });
 
+test('the next student to sign in never sees the last one\'s open Late Pass, even before their own are read', async () => {
+  await withGrades(async ({ show, container, press }) => {
+    await show({ latePassTab: latePassSource({ policy: { maxPerAssignment: 1 } }) });
+    await press(tab(container, 'passes'));
+    assert.equal(all(container, 'data-late-pass-window').length, 1);
+    const next = latePassSource({ open: false });
+    // Their read has not come back.
+    await show({ latePassTab: { ...next, student: { ...next.student, id: 'the-next-student' }, loadUses: () => new Promise(() => {}), loadPolicy: () => new Promise(() => {}) } });
+    assert.equal(all(container, 'data-late-pass-window').length, 0);
+    // Only the class's settings have come back: still nothing of the last student's.
+    await show({ latePassTab: { ...next, student: { ...next.student, id: 'a-third-student' }, loadUses: () => new Promise(() => {}) } });
+    assert.equal(all(container, 'data-late-pass-window').length, 0);
+  });
+});
+
 test('phone: the Late Passes are a section of Raise my grade, never a fourth segment', async () => {
   await withGrades(async ({ show, container, press }) => {
     await show({ latePassTab: latePassSource() });

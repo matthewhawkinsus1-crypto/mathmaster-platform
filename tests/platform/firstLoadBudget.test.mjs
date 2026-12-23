@@ -140,7 +140,9 @@ test('NEW_STUDENT_HOME_KEYS are the frame and the Home the app fetches, and the 
   const read = (file) => executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
   const [frame, home] = NEW_STUDENT_HOME_KEYS;
   assert.equal(NEW_STUDENT_HOME_KEYS.length, 2);
-  assert.match(read('src/app/student/next/studentFrameSlot.js'), new RegExp(`lazy\\(\\(\\) => import\\('\\./${frame.split('/').pop()}'\\)\\)`));
+  const slot = read('src/app/student/next/studentFrameSlot.js');
+  assert.match(slot, new RegExp(`export const loadStudentFrame = globalThis\\.__NEW_STUDENT_VIEW__ \\? \\(\\) => import\\('\\./${frame.split('/').pop()}'\\)`));
+  assert.match(slot, /const StudentFrameChrome = globalThis\.__NEW_STUDENT_VIEW__ \? lazy\(loadStudentFrame\) : null;/);
   assert.match(region(read('src/app/lazyScreens.js'), 'StudentAssignmentsCenter.home = withNextHome(', ');\n', 'the new view\'s Home'), new RegExp(`import\\('${home.replace('src/', '\\.\\./')}'\\)`));
   assert.match(read('scripts/check-first-load-budget.mjs'), /criticalPaths\(manifest, \{ newStudentView: NEW_STUDENT_VIEW \}\)/);
 });

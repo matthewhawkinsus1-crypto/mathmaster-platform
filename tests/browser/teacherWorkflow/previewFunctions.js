@@ -14,6 +14,7 @@ import { loadMyReviewWorkHandler, recordClosedPracticeHandler } from 'mathmaster
 import { harnessStore } from './fakeFirestore.js';
 import { TEACHER_EMAIL } from './fixture.js';
 import { httpsCallable as goalCallable } from './goalFunctions.js';
+import { keepEachPlayersOwn } from './onePlayerATab.js';
 
 export * from './goalFunctions.js';
 
@@ -55,6 +56,7 @@ const db = {
 };
 
 const studentId = () => window.__mmHarnessAuth?.currentStudentId?.() || null;
+keepEachPlayersOwn(window.Storage, window.localStorage, studentId);
 const latePassCheck = async ({ assignmentId }) => (await goalCallable(null, 'checkLatePassUse')({ assignmentId })).data;
 const REVIEW_CALLABLES = {
   loadMyReviewWork: (data) => loadMyReviewWorkHandler({ db, auth: { studentId: studentId() }, data, latePassCheck }),

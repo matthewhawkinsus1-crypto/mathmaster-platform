@@ -1,3 +1,7 @@
 [
-{"key":"dd09a2abb65a69a3","at":"+60","box":"b","what":"Slice 5: StudentFrameBoundary is exported, so the question frame fails the same way the chrome does. Off, nothing calls it and the build drops it (diff -r). tests/platform/newStudentViewFold.test.mjs, tests/platform/studentQuestionFrame.test.mjs"}
+{"key":"4bbc2458da577de8","at":"+98,4","box":"b","what":"the new student view's own file, called only from folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+{"key":"634cb4a24fbc4d4f","at":"+40","box":"b","what":"the new student view's own file, called only from folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+{"key":"94b50e3b9a935d27","at":"+67,6","box":"b","what":"Slice 4: whether the device may open the new view, asked before sign-in; and slice 5: StudentFrameBoundary is exported, so the question frame fails the same way the chrome does. Off, nothing calls either and the build drops them (diff -r). tests/platform/newStudentViewFold.test.mjs, studentNextTimeToHome.test.mjs, studentQuestionFrame.test.mjs"},
+{"key":"9f0616127e5e6eaf","at":"+44,8","box":"b","what":"the new student view's own file, called only from folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+{"key":"dacf8be8f21c8b90","at":"+42","box":"b","what":"the new student view's own file, called only from folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
 ]

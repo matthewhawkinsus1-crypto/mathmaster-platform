@@ -217,6 +217,23 @@ test('a student who sees no countdowns sees none on Home', async () => {
   }
 });
 
+test('a Class Points message and a Live Challenge invite reach the student, on a laptop and on a phone', async () => {
+  const later = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+  const classPoints = { announcements: [{ publicStudentLabel: 'Oakley G.', amount: 25, reasonLabel: 'Helping a classmate', createdAt: new Date().toISOString(), expiresAt: later }] };
+  for (const phone of [false, true]) {
+    await drawn({ classPoints }, async ({ container }) => assert.match(container.textContent, /Class celebrationsOakley G\. earned \+25/), { phone });
+    for (const [status, words, says] of [['invited', 'Enter the lobby', 'Your teacher opened the lobby. You will play as Blue Fox.'], ['running', 'Join the challenge', 'It is running now. You will play as Blue Fox.']]) {
+      const opened = [];
+      await drawn({ liveChallengeInvite: { status, title: 'Slope Showdown', alias: 'Blue Fox' }, onOpenLiveChallenge: () => opened.push(status) }, async ({ container, press }) => {
+        assert.ok(container.textContent.includes(`Slope Showdown${says}`), container.textContent.slice(0, 200));
+        await press(buttonNamed(container, words));
+        assert.deepEqual(opened, [status]);
+      }, { phone });
+    }
+    await drawn({ liveChallengeInvite: { status: 'finished', title: 'Slope Showdown' } }, async ({ container }) => assert.doesNotMatch(container.textContent, /Slope Showdown/, 'over: no card'), { phone });
+  }
+});
+
 test('each button is today\'s own handler', async () => {
   await drawn({ recoveryOpportunities: [{ assignmentId: 'recovery', section: 'dol' }] }, async ({ container, calls, press }) => {
     await press(buttonNamed(container, 'Continue'));

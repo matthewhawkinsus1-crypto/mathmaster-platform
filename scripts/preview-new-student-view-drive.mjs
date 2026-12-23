@@ -246,6 +246,8 @@ const playAGame = () => run('A Live Challenge', async () => {
   await look(players[0], 'laptop-live-challenge-3-devon-plays');
   await look(teacher, 'laptop-live-challenge-4-projector-round');
   for (const player of players) {
+    await lock(player).waitFor();
+    if (await player.getByText('Round complete for you').count()) throw new Error('A player was shown a result before answering.');
     const choices = player.locator('main input[type=radio]:visible, main [role=radio]:visible');
     if (await choices.count()) await choices.first().click();
     const boxes = player.locator('main math-field:visible, main input[type=text]:visible, main select:visible');

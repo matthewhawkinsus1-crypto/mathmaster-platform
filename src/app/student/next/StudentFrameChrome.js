@@ -128,13 +128,14 @@ export const studentRewardsNote = (classPoints, points, nowMs) => {
 
 export default function StudentFrameChrome({ frame = null }) {
   const layout = useStudentFrameLayout();
-  useEffect(() => {
+  // Before the page is painted: the screen drawn with the chrome looks for this mark (studentNextScreen.js).
+  useLayoutEffect(() => {
     const root = typeof document !== 'undefined' ? document.documentElement : null;
     if (!root) return undefined;
     root.dataset.studentView = 'new';
     return () => { delete root.dataset.studentView; };
   }, []);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = typeof document !== 'undefined' ? document.documentElement : null;
     if (!root) return undefined;
     root.dataset.studentLayout = layout;

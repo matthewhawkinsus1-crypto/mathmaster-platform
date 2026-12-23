@@ -23,7 +23,7 @@ html[data-student-frame='drawn'] .svp :is(h1, h2, h3) { letter-spacing: normal !
 html[data-student-frame='drawn'] .svp :is(h1, h2):focus:not(:focus-visible) { outline: none; }
 
 /* One way out: the top bar's, while it draws one and is in view. */
-html:not([data-question-layout='phone'], [data-question-full]) [data-student-frame-slot]:has(> .sv-top button[data-student-up]) .svp [data-place-exit] { display: none !important; }
+html:not([data-question-layout='phone']) [data-student-frame-slot]:has(> .sv-top button[data-student-up]) .svp [data-place-exit] { display: none !important; }
 
 /* ------------------------------------------------------------ My Path */
 html[data-student-frame='drawn'] .svp--path > div { min-height: 0 !important; background: transparent !important; }
@@ -43,6 +43,8 @@ html[data-student-frame='drawn'][data-student-layout='wide'] .svp--path section 
 html[data-student-frame='drawn'] .svp--path > div > main > :is([role='status'], [role='alert']) { position: sticky; top: calc(var(--sv-stack-height, 56px) + 8px); z-index: 5; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18); }
 
 /* ------------------------------------------------------------ Recovery */
+/* One main heading for a screen reader: today's, which is on the screen. The question frame's says the same. */
+html[data-student-frame='drawn'] .svp--recovery [data-question-heading] { display: none; }
 html[data-student-frame='drawn'] .svp--recovery [data-recovery-runner] { max-width: 1240px !important; padding: 12px 20px 28px !important; gap: 12px !important; }
 html[data-student-frame='drawn'] .svp--recovery [data-recovery-runner] > header { justify-content: flex-start !important; align-items: center !important; }
 html[data-student-frame='drawn'] .svp--recovery [data-recovery-runner] h1 { font-size: calc(20 * var(--mm-px)) !important; font-weight: 800; line-height: 1.25; }
@@ -53,7 +55,12 @@ html[data-student-frame='drawn'] .svp--recovery :is(button):focus-visible { outl
 /* ------------------------------------------------------------ An open question (the question frame, studentQuestion.css) */
 /* That sheet lays out the question itself. Its sticky columns stop below the top bar: there is no pinned strip here. */
 html[data-student-frame='drawn'][data-question-layout]:has(.svp) { --mm-sticky-task-top: calc(var(--sv-stack-height, 56px) + 12px); }
-html[data-student-frame='drawn'][data-question-full]:has(.svp) { --mm-sticky-task-top: 12px; }
+html[data-student-frame='drawn'][data-question-layout='phone'][data-question-full]:has(.svp) { --mm-sticky-task-top: 12px; }
+/* In full screen, and in a window too short for the rail, that sheet hides the top bar: a lesson's question has its way out
+   and "Exit full screen" in its strip. There is no strip here, so the top bar stays, and with it the focus on the button. */
+html[data-student-frame='drawn'][data-question-layout]:not([data-question-layout='phone']):has(.svp [data-place-question]) .sv-top { display: flex !important; }
+html[data-student-frame='drawn'][data-question-full]:not([data-question-layout='phone']):has(.svp [data-place-question]) .sv-top { grid-column: 1; }
+@media (max-height: 31.24em) { html[data-student-frame='drawn'][data-question-layout='stack']:has(.svp [data-place-question]) .sv-top { grid-column: 1; } }
 html[data-student-frame='drawn'][data-question-layout='columns'] .svp [data-place-question] { max-width: none !important; padding: 12px 16px 20px !important; }
 
 /* A question with no other to go to (a Recovery's practice, a Path session) has no arrows in the phone's dock. */

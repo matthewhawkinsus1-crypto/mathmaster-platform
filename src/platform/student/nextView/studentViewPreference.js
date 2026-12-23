@@ -106,3 +106,14 @@ export const startingNewStudentView = (studentId, { search = currentSearch(), st
   if (asked === 'on' && newStudentViewStorageKey(studentId)) return true;
   return readNewStudentView(studentId, storage);
 };
+
+/** Whether this device may be about to open the new view, before anyone's sign-in is read: the link asks, or a student here opted in. */
+export const studentViewMayOpen = ({ search = currentSearch(), storage = defaultStorage() } = {}) => {
+  const asked = studentViewLinkRequest(search);
+  if (asked) return asked === 'on';
+  try {
+    return Array.from({ length: storage?.length || 0 }, (_, index) => storage.key(index)).some((key) => key?.startsWith(NEW_STUDENT_VIEW_STORAGE_PREFIX));
+  } catch {
+    return false;
+  }
+};

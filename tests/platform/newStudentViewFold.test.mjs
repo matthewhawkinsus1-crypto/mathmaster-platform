@@ -64,10 +64,13 @@ const APP_SCREEN_LINES = [
   '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet } } : null)}',
 ];
 // Slice 4: Home's, between the list's and the page's.
-const APP_HOME_LINE = '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet, weeklyPath: studentWeeklyPathProgress, gradeCenter: studentGradeCenterNow(), gradingPeriodSettings, recoveryByAssignment: studentRecoveryByAssignment, ways: studentWaysToRaiseNow() } } : null)}';
+const APP_HOME_LINE = '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { arriving: Boolean(urlArrival), forToday: () => ({ pacing: studentPacingNow(), pathOptions: studentPathOptionsNow() }), student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet, weeklyPath: studentWeeklyPathProgress, gradeCenter: studentGradeCenterNow(), gradingPeriodSettings, recoveryByAssignment: studentRecoveryByAssignment, ways: studentWaysToRaiseNow() } } : null)}';
 
-// And Home's code is asked for when sign-in names the student (studentHomeOnDemand.test.mjs).
-const APP_HOME_AHEAD = 'if (globalThis.__NEW_STUDENT_VIEW__) StudentDashboardView.prefetchFor(studentId);';
+// And Home's code is asked for when sign-in names the student, and sign-in waits for it (studentHomeOnDemand.test.mjs,
+// studentNextTimeToHome.test.mjs). What only today's Home reads is worked out only for it.
+const APP_HOME_AHEAD = 'const homeReady = globalThis.__NEW_STUDENT_VIEW__ ? StudentDashboardView.prefetchFor(studentId) : null;';
+const APP_HOME_WAIT = 'if (globalThis.__NEW_STUDENT_VIEW__) await homeReady;';
+const APP_TODAY_LINES = ['pacing: globalThis.__NEW_STUDENT_VIEW__ ? null : studentPacingNow(),', 'pathOptions: globalThis.__NEW_STUDENT_VIEW__ ? null : studentPathOptionsNow(),'];
 
 // Slices 2b and 2c: Grades', between the list's and the page's.
 const GRADES_LINE = '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet } } : null)}';
@@ -131,7 +134,7 @@ test('the fold has its one shape: renderStudentIdentityShell, today\'s shell as 
   assert.equal(squash(source.slice(last.start, last.end)), FOLDED_RETURN);
 });
 
-test('App.jsx reaches the new view in two folded statements: Home\'s code ahead, and the routes straight after the shell is made', () => {
+test('App.jsx reaches the new view in two folded statements: the wait for Home\'s code, and the routes straight after the shell is made', () => {
   const source = raw(APP);
   const ast = parseAst(source, { lang: 'jsx', sourceType: 'module' });
   const touching = [];
@@ -139,9 +142,9 @@ test('App.jsx reaches the new view in two folded statements: Home\'s code ahead,
     if (node.type === 'IfStatement' && isSwitch(node.test)) touching.push({ node, parents });
   });
   assert.equal(touching.length, 2, 'two statements in App.jsx test the switch');
-  const [ahead, { node, parents }] = touching;
-  assert.equal(squash(source.slice(ahead.node.start, ahead.node.end)), APP_HOME_AHEAD);
-  assert.equal(ahead.node.alternate, null, 'nothing runs with the switch off');
+  const [wait, { node, parents }] = touching;
+  assert.equal(squash(source.slice(wait.node.start, wait.node.end)), APP_HOME_WAIT);
+  assert.equal(wait.node.alternate, null, 'nothing runs with the switch off');
   assert.equal(squash(source.slice(node.start, node.end)), APP_STATEMENT);
   assert.equal(node.alternate, null, 'nothing runs with the switch off');
 
@@ -156,7 +159,7 @@ test('App.jsx reaches the new view in two folded statements: Home\'s code ahead,
 
   const mentions = source.split('\n').filter((line) => /__NEW_STUDENT_VIEW__|\.routes\b|StudentFrame|studentFrame/.test(line))
     .map((line) => line.trim()).filter((line) => !line.startsWith('//'));
-  assert.deepEqual(mentions, [APP_HOME_AHEAD, APP_STATEMENT, APP_SCREEN_LINES[0], GRADES_LINE, APP_HOME_LINE, APP_SCREEN_LINES[1]], 'nothing else in App.jsx names the switch, the routes or the frame');
+  assert.deepEqual(mentions, [APP_HOME_AHEAD, APP_HOME_WAIT, APP_STATEMENT, APP_SCREEN_LINES[0], GRADES_LINE, ...APP_TODAY_LINES, APP_HOME_LINE, APP_SCREEN_LINES[1]], 'nothing else in App.jsx names the switch, the routes or the frame');
   assert.equal(made.init.arguments.length, 36, 'createStudentShellViews is called with today\'s arguments only (V1, a folded extra argument, left `,void 0)` in the build)');
 });
 

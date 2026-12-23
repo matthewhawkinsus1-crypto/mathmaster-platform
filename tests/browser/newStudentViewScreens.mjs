@@ -262,7 +262,7 @@ const hideEverywhere = async () => {
   check('and on the assignment\'s page', (await numbers()).length === 0 && await page.locator('[data-next-grade="number"]').count() > 0);
   await page.locator('[data-place="grades"]').click();
   await page.waitForSelector('[data-hide-grade]', { timeout: 20000 });
-  check('and Grades knows it is hidden', /Show grade/.test(await page.locator('[data-hide-grade]').first().innerText()));
+  check('and Grades knows it is hidden', await page.getByRole('button', { name: 'Show grade' }).count() === 1);
   await context.close();
 };
 
@@ -287,8 +287,33 @@ const oneHome = async () => {
   }
 };
 
+// Home is drawn with its frame in the first draw: nothing says "Opening…" on the way. And a frame whose file cannot be
+// fetched leaves today's Home, whole.
+const firstDraw = async () => {
+  const watch = () => { window.__said = []; const see = () => { const text = document.body?.innerText || ''; if (/Opening…|Opening Home/.test(text)) window.__said.push(text.slice(0, 80)); requestAnimationFrame(see); }; requestAnimationFrame(see); };
+  const start = async (prepare) => {
+    const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce' });
+    await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
+    const page = await context.newPage();
+    await page.addInitScript(watch);
+    await prepare?.(page);
+    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=910002&studentView=new`, { waitUntil: 'load', timeout: 180000 });
+    return { context, page };
+  };
+  const good = await start();
+  await good.page.waitForSelector('[data-student-next="home"]', { timeout: 90000 });
+  const said = await good.page.evaluate(() => window.__said);
+  check('Home and its frame are drawn together, with no "Opening…" first', said.length === 0, JSON.stringify(said.slice(0, 2)));
+  await good.context.close();
+  const bad = await start((page) => page.route(/StudentFrameChrome/, (route) => route.abort()));
+  await bad.page.getByRole('heading', { name: /^Welcome,/ }).waitFor({ timeout: 90000 });
+  check('a frame that cannot be fetched leaves today\'s Home and its way around', await bad.page.locator('[data-student-next]').count() === 0 && await bad.page.getByRole('button', { name: 'Continue' }).count() === 1 && await bad.page.getByRole('button', { name: 'Tests & Exams' }).count() + await bad.page.getByRole('link', { name: 'Tests & Exams' }).count() === 1);
+  if (SHOTS) await bad.page.screenshot({ path: `${SHOTS}/home-no-frame.png` });
+  await bad.context.close();
+};
+
 // Three at a time: each page runs the whole app.
-const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['home', homeJourney], ['home after paint', homeAfterPaint], ['estimate', estimate], ['hide', hideEverywhere], ['one home', oneHome], ['late pass', latePass]];
+const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['home', homeJourney], ['home after paint', homeAfterPaint], ['estimate', estimate], ['first draw', firstDraw], ['hide', hideEverywhere], ['one home', oneHome], ['late pass', latePass]];
 const worker = async () => {
   for (let job = jobs.shift(); job; job = jobs.shift()) {
     const [name, run] = job;

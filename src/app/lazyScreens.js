@@ -153,7 +153,7 @@ const studentScreen = (load, opening) => {
     const home = globalThis.__NEW_STUDENT_VIEW__ && StudentScreen.isHome ? null : props.onBackToHome || (props.onNavigate ? () => props.onNavigate(STUDENT_DESTINATION.HOME) : null);
     // The new student view's screen in its place, where it has one (off: folded away).
     if (globalThis.__NEW_STUDENT_VIEW__ && StudentScreen.next) {
-      return createElement(StudentNextScreen, { props, next: StudentScreen.next, today: () => createElement(ScreenErrorBoundary, { source: 'student-screen', retryChunk, exitLabel: 'Back to Home', onExit: home }, createElement(Visit, props)) });
+      return createElement(StudentNextScreen, { props, next: StudentScreen.next, today: () => createElement(ScreenErrorBoundary, { source: 'student-screen', retryChunk, exitLabel: 'Back to Home', onExit: home }, createElement(Visit, StudentScreen.forToday ? StudentScreen.forToday(props) : props)) });
     }
     return createElement(ScreenErrorBoundary, { source: 'student-screen', retryChunk, exitLabel: 'Back to Home', onExit: home },
       createElement(Visit, props));
@@ -179,6 +179,9 @@ if (globalThis.__NEW_STUDENT_VIEW__) {
     studentScreen(() => import('../components/student/StudentDashboardView.jsx'), 'Opening Home…'),
     studentScreen(() => import('../components/student/next/StudentNextHome.jsx'), 'Opening Home…'),
   );
+  // On a device that may open the new view, as soon as this file runs. Asked for only when drawn, the frame and then Home
+  // each waited behind App's own draws, and the first assignment came later than today's.
+  StudentAssignmentsCenter.home.prefetchEarly();
 }
 
 /*

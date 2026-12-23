@@ -1,10 +1,10 @@
 [
-{"key":"0b0788ad0288f237","at":"+168,13","box":"b","what":"mounts the new view's screens (slices 2b, 3 and 4, and Home on demand) in one folded statement: with NEW_STUDENT_VIEW off it is dropped"},
 {"key":"1a2821ecab3f3c2e","at":"+47,6","box":"b","what":"Slice 6: My Path and Tests drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
 {"key":"3e8f5568a6ab0a47","at":"+77,3","box":"b","what":"Slice 6: Recovery drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
-{"key":"4919f8966233a8c5","at":"+13,2","box":"b","what":"the new view's screen mounts (slices 3, 4 and 6), used only in folded statements: with NEW_STUDENT_VIEW off these imports are dropped"},
+{"key":"4919f8966233a8c5","at":"+13,2","box":"b","what":"mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+{"key":"5bff09cf6ebee5ab","at":"+168,16","box":"b","what":"mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
 {"key":"5f5b9bc11348d5a2","at":"+71,3","box":"b","what":"Slice 6: the Test Cycle drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
 {"key":"8698de4e94f9daf3","at":"+163,3","box":"b","what":"Slice 6: My Rewards drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
-{"key":"ee2286a951445e08","at":"+150,6","box":"b","what":"Home's own \"could not load\" message offers no way Home: the test folds, so with NEW_STUDENT_VIEW off the line is main's"},
-{"key":"efe5883ae3d17d0f","at":"+67,3","box":"b","what":"Slice 6: a Live Challenge drawn in the new look's box, which hands its way out to the top bar. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
+{"key":"efe5883ae3d17d0f","at":"+67,3","box":"b","what":"Slice 6: a Live Challenge drawn in the new look's box, which hands its way out to the top bar. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
+{"key":"f960d24877e02356","at":"+151,6","box":"b","what":"mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"}
 ]
