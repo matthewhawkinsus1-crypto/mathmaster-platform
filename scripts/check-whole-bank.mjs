@@ -90,7 +90,7 @@ else if (accept) {
   const { next, held } = acceptedRecord({ record, now, unread, shown });
   unaccepted = held.length;
   writeFileSync(RECORD, `${JSON.stringify(Object.fromEntries(Object.entries(next).sort(([a], [b]) => (a < b ? -1 : 1))), null, 0).replace(/,"/g, ',\n"').replace(/^\{/, '{\n').replace(/\}$/, '\n}')}\n`);
-  console.log(`\nRecord written: ${Object.keys(next).length} rows. ${shown.length} answers printed above and recorded; ${difference.gone.length} rows gone.`);
+  console.log(`\nRecord written: ${Object.keys(next).length} rows. ${shown.length} answers read and recorded; ${difference.gone.length} rows gone.`);
   if (held.length) console.log(`${held.length} secure Test questions changed and are NOT recorded: they are never printed. Open each file named above, read them, then run this again with --secure-read.`);
 }
 if (out) writeFileSync(out, `${JSON.stringify({ mode, summary, faults: run.faults, errors: run.errors }, null, 1)}\n`);
