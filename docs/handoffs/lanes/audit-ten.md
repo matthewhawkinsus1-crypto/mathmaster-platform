@@ -15,6 +15,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | TEST-SERVER-MARKED-ONLY `22054d05dbfb…`, on DOL-QUIZ and AUDIT | **TAKE**, once a full run is clean |
 | SECURE-TEST-ON-HOLD, third cut `2ab1ae2fd3dd…`, on main `e9327740c` | **TAKE**, once a full run is clean. Replaces `a9219b66e6a8…` and `05e5d8b63fcb…` |
 | SERVER-DECIDES-EVERY-MARK, second cut `c46d2edcebda…`, on CLIENT-VERDICT | **TAKE, FINAL.** The lane's full run on this tree is clean: 22,166 tests, 0 fail. Nothing owed |
+| STEP-CREDIT-FOR-PROGRESS `e6dede758ba4…`, on SERVER-DECIDES-EVERY-MARK | **TAKE WITH CHANGES**: some correct work, completing the square among it, now ends with less step credit. The rest is with the lane by message |
 | GREYED-SUBMIT-IS-REACHABLE `6547ac985199…`, on BLANK-SUBMIT | **TAKE**; the lane's full run is clean |
 | TEST-REGRADE-BLANK-FIXTURE `9a6d1d3f32b6…` | **TAKE**, and land it with BLANK-SUBMIT: without it five emulator tests fail |
 | SOLVELITERAL-KEEPS-ITS-KEY `c191d80d85c5…` | **TAKE**. Its count tool is with audit four |
@@ -22,14 +23,15 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | GEOMETRY-B2-PROOF-LINES `03cce235b997…` | **TAKE** for the marking, switch off |
 | Tool-sample 3 `e16f4b2a35d3…`, 4 `48b6d2a6d1f6…` | **TAKE**, final. My full run on 1, 3 and 4 together on main `06dfdc163`, tree `5a9c1ec4f4e4`: 22,178 tests, 22,176 pass, 0 fail, 2 skipped |
 | Tool-sample 5 `8e2a95de0e18…` | **TAKE**, once a full run is clean and the stored keys are counted |
-| Tool-sample 7 `07c0d108f9d5…`, on #932, tree `3142aea81a79` | **TAKE** stands, once a full run is clean. The lane reports the owner's yes |
+| Tool-sample 7 `07c0d108f9d5…`, on #932, tree `3142aea81a79` | **TAKE, FINAL.** The lane's full run is clean: 22,161 tests, 0 fail, and 699 emulator tests. The lane reports the owner's yes |
 | Tool-sample 4, fourth cut `eddb344e3fb7…`, on 1 and 3 on #932, tree `01221f4bb819` | **TAKE**, once a full run is clean. Replaces `48b6d2a6d1f6…` where patch 5 lands first |
 | Tool-sample 6, IMPORT-REFUSES-ANOTHER-CURVE, third cut `595d09836d78…` | **TAKE**, once a full run is clean. Only the one test line changed; 7 of 7 pass |
-| Tool-sample 9, second cut `14c0f230cc67…`, on #932, tree `9a945d8eebdc` | **TAKE WITH CHANGES**: `\log(x)f(x)` for `f(x)\log(x)` was right and is now wrong, and the same for sin, cos, tan and ln. Replaces `fc03a2592fe8…` |
-| Tool-sample 4b `ff222d365bc7…`, on 9, 1 and 3, tree `5855e5f0960d` | **TAKE** after 9 is recut, once a full run is clean. It takes the place of 4 where 9 lands first |
+| Tool-sample 9, third cut `a3bcf17f8c62…`, on #932, tree `fbefe359edbc` | **TAKE**, once a full run is clean. Replaces `14c0f230cc67…` |
+| Tool-sample 4b, second cut `c2d530cdaaaa…`, on 9, 1 and 3, tree `f9b957ec9077` | **TAKE** after 9, once a full run is clean. Replaces `ff222d365bc7…`. It takes the place of 4 where 9 lands first |
 | Tool-sample 8, count of fraction-sum keys `14dcf0f94d66…` | What it counts is right. Whether it may be run is audit four's verdict |
 | GEOMETRY-A6-SHAPES-SWITCH `5fc176f828f8…`, on GEOMETRY-B2 | **TAKE** for the marking, both switches off |
 | GEOMETRY-A7-PRINT `99d77211a4a6…`, on GEOMETRY-A6 | **TAKE WITH CHANGES**: no student copy shows an answer, but some "put in order" keys leave lines without a number. The lane says the fix is in PRECALCULUS-E2-AUDIT-FIXES, which I have not seen yet. A7 is switched off, so it may land first; its switch must stay off until E2 is in |
+| GEOMETRY-B3-AUDIT-FIXES `09db71c6c847…`, on GEOMETRY-A7 | **TAKE** (the grading half), final: the lane's full run is clean, 22,250 tests, 0 fail. Its switch stays off |
 | PLANE-SPACE-2 to 7, cut again (`48956ac12a21…`, `2b40f5313213…`, `f2e2618de3be…`, `6b5bef1e2bc8…`, `f2c966955c89…`, `0412110b0709…`) | **TAKE** for the marking, switch off, each once its full run is clean. **Patches 2, 3 and 4 are final**: the lane reports 22,117 tests, 0 fail, 2 skipped on each (their runs, not mine). 4 to 7 were cut again for the screens; every line they change in server code and emulator tests is the same as in the cut I read. The owed change is made: the off build is main's, file for file. The screens are audit eight's |
 | ADDITIVE-INVERSE-QUESTION `fbce7ccd2416…`, on main `870b3d781` | **TAKE**, final: the lane reports a clean full run (22,112 tests, 0 fail) |
 | ANSWER-CHECK `97d5c7d44137…` and ANSWER-CHECK-2 `9134298edc59…` | **TAKE** both: nothing loads them. What was owed is in ANSWER-CHECK-3 |
@@ -1043,3 +1045,35 @@ Nothing loads it yet, so nothing a teacher or student sees changes.
 - **A rule that would close it:** the step is an example only when it opens with "Solve" and a whole problem. That problem is solved too, and everything the step claims must be its answer. Any other step called an example goes to a person.
 - **Hints** still pass with a wrong answer in other words: "You get 5", "x must be 5", "5 = x", "x = 2 or 5", "The solutions are 2 and 5", "No value of x works". A list of words will not end this. The screen should say that the answer was checked, and that the hints still need reading.
 - 8 of 8 faults of mine are red. Ledger 0 against main, lint 0. **Not run:** the full suite, the build, and the lane's count of 146 in 1,826.
+
+## STEP-CREDIT-FOR-PROGRESS (`e6dede758ba4…`, tree `573e6279ef52`): TAKE WITH CHANGES
+
+The rule is the right one, and the server and both boards use the same code. Its note says that usual work keeps its step credit and that every honest path it found still finishes at 90%. I played 77 solves of my own, one step at a time, before and after. 23 lose credit on the way, and some of them end lower:
+
+| Correct work | Step credit at the end, before | After |
+|---|---|---|
+| 2x² + 12x = 14: divide by 2, add 9, write (x + 3)², take the root | 88 | 63 |
+| x² + 3x = 4, completing the square | 63 | 38 |
+| x² + 6x − 7 = 0, completing the square, each line written out | 90 | 75 |
+| 4x = 16, halved twice | 83 | 50 |
+| 2x = 10, doubled by mistake, then divided by 4 | 83 | 50 |
+| x − 1/2 = 3: 3 + 1/2, then 6/2 + 1/2, then 7/2 | 67 | 33 |
+| 2x + 3x = 20, writing (2 + 3)x first | 83 | 67 |
+
+- **A solved question is marked as before.** The loss is for a student who stops there, or whose final answer is wrong.
+- **Owed:** (1) writing a perfect square as a square is progress, and so is the arithmetic beside it; (2) dividing by a common factor in two goes ends where one go does; (3) working out a fraction beside a finished letter earns; (4) the note for the owner names the work that still ends lower.
+- **Tests:** 6 of my 10 faults stay green, the three allowances among them. The lane has the list.
+- Ledger 0 on its base, lint 0, 120 of 120 tests of these steps pass. **Not run:** the full suite, the emulator, a browser.
+
+## Tool-sample 9, third cut (`a3bcf17f8c62…`, on #932, tree `fbefe359edbc`) and 4b, second cut (`c2d530cdaaaa…`, tree `f9b957ec9077`): TAKE, once full runs are clean
+
+- **What was owed is paid.** I put 10 kinds of function value beside 15 other factors, in 9 arrangements: 1,350 pairs. The second cut turned 112 right answers wrong. The third turns none, and neither does 4b on top of it.
+- My first set still holds: 29 wrong answers are refused, and no wrong answer becomes right.
+- 5 of 5 faults red on 9. 4b is the same change as before, line for line, on the new 9. Ledger 0 and lint 0 on both.
+- **Not run:** the full suite, the emulator and the build, on either.
+
+## GEOMETRY-B3-AUDIT-FIXES (`09db71c6c847…`, on GEOMETRY-A7, tree `e5f112cc9ec4`): TAKE, the grading half
+
+- What I raised is fixed: a line keeps the number the student sees beside it, with empty lines above it too.
+- 1,500 random written proofs, many with empty lines, and 3,000 of the other kinds of proof question: no verdict, score or part changes from GEOMETRY-A7. Every numbered line has the right number.
+- 5 of 5 faults red, 40 of 40 tests, ledger 0 against main, lint 0. The screen, the keyboard and the words are audit eight's.
