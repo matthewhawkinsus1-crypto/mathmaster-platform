@@ -2,13 +2,15 @@
 
 Branch `claude/lane-build-balance`, cut from main `3c11bfcefb1f3108f362378d71496c258b475c64`. Newest first. Nothing here is merged or deployed, and nothing is written to production data.
 
-**Kept out of Exit Tickets, Quizzes and Tests** (the owner's decision, Q257, 23 December 2026). Pre-Flight refuses a Balance question in all three. `balanceScaleRegistration.test.mjs` tries each one, both as a pasted lesson and as a stored assignment, and fails if a question can be given there.
+**Kept out of Exit Tickets, Quizzes and Tests** (the owner's decision, Q257, 23 December 2026). Pre-Flight allows a Balance question in Warm-Up, Classwork and Practice sections and nowhere else. `balanceScaleKeptOutOfTests.test.mjs` fails if one can be added to any of the three. What it tries, and what it does not cover: `slice-patches/wip/held-for-the-integrator/README.md`.
 
 ## Where it stands (23 December 2026)
 
-The integrator's go-ahead by file has come. The four patches are re-cut on main `06dfdc16382a` (tree after all four: `ea8d0e3b1`). The browser check, the emulator test, the builds and both full suites are running on that cut, one after the other. Until their counts are here, the patches are not for audit.
+The integrator's go-ahead by file has come. The four patches are re-cut on main `06dfdc16382a` (tree after all four: `b2137cc25`). The browser check, the emulator test, the builds and both full suites are running on that cut, one after the other. Until their counts are here, the patches are not for audit.
 
-Already run on this cut: the tool's own tests, 40 pass; every mutation turns a test red, including letting the tool into each of the three sections; the switch ledger, exit 0 for each patch.
+Already run on this cut: the tool's own tests, 49 pass; every mutation turns a test red; the switch ledger, exit 0 for each patch.
+
+**The cut before this one was open.** The lanes lead asked for my rule to be checked against three ways the Gate Rider lane had found past its own. All three got past mine, and so did an assignment set up as a quiz, a test or an assessment. I stopped the suites, closed them, and cut patch 3 again. The first two mutation runs on the new test were thrown away because a test was already red before any mutation; the script now refuses to start unless everything is green.
 
 New since the last cut: the browser check starts its own server, and refuses and logs every request that is not to this machine. It proves the refusal on a page that is not the question, and fails if the question asks for anything outside. It is run in a network namespace with no way out, as the Safari and Firefox lane's rig does.
 
@@ -124,6 +126,8 @@ The three conditions of A, and what holds each:
 **Lanes lead, 23 December 2026, 01:11 UTC, in short:** the integrator's go-ahead by file has come for `gradingManifest.mjs`, `toolGraders.mjs`, `submissionIngestion.mjs`, the two new grading files, and in the last patch `ciAreas.mjs` and `student-runtime-browser-gates.yml` (read on the integrator's page, State 01:10 UTC). Balance lands last in the order for `submissionIngestion.mjs`, after Gate Rider; expect one more re-cut. Run the full suites once, alone, with history fetched, and the browser check only behind the block-and-log rig.
 
 **Lanes lead, 23 December 2026, 01:58 UTC, in full:** "Owner's answer Q257 (decisions page at fd7cd6105754): keep The Balance That Breaks and Gate Rider OUT of Exit Tickets, Quizzes and Tests for now; practice and classwork first. Make your re-cut keep a Balance question out of those three, with a test that fails if one can be added to any of them, and say so at the top of your note. main is now 06dfdc16382a (#908, #919, #927 merged 01:41 UTC): cut and test there. Tell me where your re-cut stands."
+
+**Lanes lead, 23 December 2026, 02:03 UTC, in full:** "Re-cut noted. Before your suites finish, check your Q257 rule against three ways the Gate Rider lane found past its own Pre-Flight (it thinks Balance may share them): (1) a question whose own role is "classwork" placed inside an Exit Ticket, Quiz or Test section; (2) a section role the platform does not know ("exitTicket", "exam") being treated as classwork; (3) a question nested inside another, as a version or a stage, never looked at. Also: an assignment set up as a quiz or test, and whether create, set-up, the question editor and copy all ask Pre-Flight before saving. Its test is gateRiderKeptOutOfTests.test.mjs on claude/lane-build-gate-rider @ c40343e96; match its cases. If any gets through, re-cut now and restart the suites rather than deliver a cut you know is open."
 
 ## Questions for the owner
 

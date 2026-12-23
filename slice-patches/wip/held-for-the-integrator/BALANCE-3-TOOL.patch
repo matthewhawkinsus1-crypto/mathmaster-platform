@@ -60,22 +60,22 @@ index 000000000..031ea1fba
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/preflight/assignmentV5PreflightModel.js.json b/docs/plans/switch-ledger/src/platform/preflight/assignmentV5PreflightModel.js.json
 new file mode 100644
-index 000000000..54b63059f
+index 000000000..2c99b9c0e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/preflight/assignmentV5PreflightModel.js.json
 @@ -0,0 +1,4 @@
 +[
 +{"key":"246d8bddb1b36e1a","at":"+35,2","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). A line that registers or reads the balanceScale tool only when the switch is on, or its import; the build folds it away. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."},
-+{"key":"bea92ffb2be0c745","at":"+321,2","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). A line that registers or reads the balanceScale tool only when the switch is on, or its import; the build folds it away. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
++{"key":"944f789518026104","at":"+321,3","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). A line that registers or reads the balanceScale tool only when the switch is on, or its import; the build folds it away. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/preflight/balanceScalePreflight.js.json b/docs/plans/switch-ledger/src/platform/preflight/balanceScalePreflight.js.json
 new file mode 100644
-index 000000000..9a8addd3b
+index 000000000..f453a01cc
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/preflight/balanceScalePreflight.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"e13a89228a654d2e","at":"+1,57 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
++{"key":"1310e3c1b5560c29","at":"+1,98 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScale.jsx.json b/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScale.jsx.json
 new file mode 100644
@@ -352,7 +352,7 @@ index cbf36f933..7042a298d 100644
  
  export const MOBILE_WORKFLOW_SURFACES = Object.freeze({
 diff --git a/src/platform/preflight/assignmentV5PreflightModel.js b/src/platform/preflight/assignmentV5PreflightModel.js
-index 66d2342a6..d923fb582 100644
+index 66d2342a6..391436f5e 100644
 --- a/src/platform/preflight/assignmentV5PreflightModel.js
 +++ b/src/platform/preflight/assignmentV5PreflightModel.js
 @@ -32,6 +32,8 @@ import { auditNewAssignmentRules } from './newAssignmentRulesPreflight.js';
@@ -364,21 +364,22 @@ index 66d2342a6..d923fb582 100644
  import { buildPreflightDiagnostics } from './preflightDiagnostics.js';
  import { deriveAssignmentAuthoringState } from './assignmentAuthoringState.js';
  import { analyzeClassworkPlannedTime } from '../teacher/classworkPacing.js';
-@@ -316,6 +318,8 @@ export const buildAssignmentV5PreflightModel = (input = {}, { titleOverride = nu
+@@ -316,6 +318,9 @@ export const buildAssignmentV5PreflightModel = (input = {}, { titleOverride = nu
    // A calculator technique item that cannot be given as it stands (calculatorTechniquePreflight.js):
    // blocking. With the switch off this is not in the build, and the tool schema refuses the item.
    if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)) diagnosticGroups.push({ source: 'calculatorTechnique', severity: 'blocking', messages: auditAssignmentCalculatorTechniques(runtimeSource, questions, deliveredOnly).errors });
 +  // A Balance item that cannot be given as it stands (balanceScalePreflight.js): blocking.
-+  if ((globalThis.__BALANCE_THAT_BREAKS__ ?? BALANCE_THAT_BREAKS)) diagnosticGroups.push({ source: 'balanceScale', severity: 'blocking', messages: auditAssignmentBalanceScale(runtimeSource, questions, deliveredOnly).errors });
++  // It is given the sections as handed in too: normalizing turns a section role it does not know into classwork.
++  if ((globalThis.__BALANCE_THAT_BREAKS__ ?? BALANCE_THAT_BREAKS)) diagnosticGroups.push({ source: 'balanceScale', severity: 'blocking', messages: auditAssignmentBalanceScale(runtimeSource, questions, { ...deliveredOnly, handedIn: input?.sections }).errors });
  
    const errors = diagnosticGroups
      .filter((group) => group.severity === 'blocking')
 diff --git a/src/platform/preflight/balanceScalePreflight.js b/src/platform/preflight/balanceScalePreflight.js
 new file mode 100644
-index 000000000..e6b5ac5ad
+index 000000000..493ec319c
 --- /dev/null
 +++ b/src/platform/preflight/balanceScalePreflight.js
-@@ -0,0 +1,57 @@
+@@ -0,0 +1,98 @@
 +/*
 + * BALANCE ITEMS IN PRE-FLIGHT: BLOCKING
 + * (docs/plans/2026-12-22-tools-reimagined.md, concept 3).
@@ -387,49 +388,90 @@ index 000000000..e6b5ac5ad
 + * (functions/shared/balanceScaleSwitch.mjs). While it is off a Balance item
 + * never gets this far: the tool schema refuses it as an unknown tool.
 + *
-+ * A Balance item is ready to give only when:
++ * An item is ready to give only when ALL of these hold:
 + *   - its equation can be put on the scale and finished in whole numbers
 + *     (balanceQuestionProblems);
-+ *   - it is not in an Exit Ticket, a Quiz or a Test (the owner's decision,
-+ *     Q257: practice and classwork first), nor in any other section whose role
-+ *     gives one try, nor on a Test Cycle, nor carries an assessment context.
-+ *     The scale breaks when a step is wrong, which tells the student so.
-+ *     The three are named here, so giving one of them more tries does not let
-+ *     the tool in.
++ *   - it is in a Warm-Up, Classwork or Practice section, and nowhere else (the
++ *     owner, Q257: out of Exit Tickets, Quizzes and Tests; practice and
++ *     classwork first). The scale breaks when a step is wrong, which tells the
++ *     student so. Both the section's role and the question's own must be one of
++ *     the three. It is a list of where it may go: a role nobody has heard of
++ *     ("exitTicket", "exam") runs as classwork, so a list of where it may not
++ *     go would let it through;
++ *   - the assignment is not set up as a quiz, a test or an assessment, is not
++ *     on a Test Cycle and carries no assessment context;
++ *   - it is not inside another question (a version of it, a stage) that is in
++ *     one of those places.
 + *
 + * Nothing here needs an answer key, because the item has none. Pure.
 + */
 +import { BALANCE_SCALE_TOOL, isBalanceScaleItem } from '../../../functions/shared/balanceScaleSwitch.mjs';
 +import { balanceQuestionProblems } from '../../../functions/shared/toolMath/balanceScale/balanceScaleMath.mjs';
 +import { isTestCycleAssignment } from '../../../functions/shared/testCyclePolicy.mjs';
-+import { ACTIVITY_POLICIES, normalizeActivityRole } from '../../../functions/shared/activityPolicies.mjs';
++import { ACTIVITY_POLICIES } from '../../../functions/shared/activityPolicies.mjs';
 +
 +const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
-+/** The sections the owner keeps The Balance out of (Q257). */
-+export const BALANCE_KEPT_OUT = /* @__PURE__ */ Object.freeze(['dol', 'quiz', 'test']);
-+const SECTION_WORDS = /* @__PURE__ */ Object.freeze({ dol: 'an Exit Ticket', quiz: 'a Quiz', test: 'a Test' });
++const listOf = (value) => (Array.isArray(value) ? value : []);
++const word = (value) => String(value ?? '').trim().toLowerCase();
 +
-+/** What stops one Balance item from being given, in words a teacher can act on. */
-+export const balanceScaleQuestionErrors = (question = {}, { assignment = {}, questionNumber = 1 } = {}) => {
++/** The roles whose sections may hold a Balance question. The owner decides what joins this list (Q257). */
++export const BALANCE_ROLES = /* @__PURE__ */ Object.freeze(['warmup', 'classwork', 'practice']);
++const GIVEN_ON = 'Warm-Up, Classwork and Practice sections only';
++const SECTION_WORDS = /* @__PURE__ */ Object.freeze({ dol: 'an Exit Ticket', quiz: 'a Quiz', test: 'a Test' });
++const sectionWords = (role) => SECTION_WORDS[role] || (Object.hasOwn(ACTIVITY_POLICIES, role) ? `a ${ACTIVITY_POLICIES[role].name}` : `a "${role}"`);
++
++/** Is there a Balance item anywhere in this value: the question itself, a version of it, a stage? */
++const holdsBalance = (value, depth = 0) => {
++  if (!value || typeof value !== 'object' || depth > 12) return false;
++  if (!Array.isArray(value) && (isBalanceScaleItem(value) || isObject(value.balanceScale))) return true;
++  return Object.values(value).some((inner) => holdsBalance(inner, depth + 1));
++};
++
++/** The purpose that makes the whole assignment one the tool is kept out of, or null. */
++const refusedPurpose = (assignment) => {
++  const said = (field) => [assignment?.assignment?.[field], assignment?.[field]].map(word).filter(Boolean);
++  return said('gradingPurpose').find((purpose) => !BALANCE_ROLES.includes(purpose))
++    || said('instructionalPurpose').find((purpose) => /quiz|test|exam|assess|exit|dol/.test(purpose))
++    || null;
++};
++
++/** What stops one question that holds a Balance item from being given, in words a teacher can act on. `sectionRoles`: every role its section is given. */
++export const balanceScaleQuestionErrors = (question = {}, { assignment = {}, questionNumber = 1, sectionRoles = [] } = {}) => {
 +  const label = `Question ${questionNumber}`;
-+  const problems = balanceQuestionProblems(question);
++  const problems = isBalanceScaleItem(question) ? balanceQuestionProblems(question) : [];
 +  if (problems.length) return problems.map((problem) => `${label}: ${problem}`);
-+  const role = normalizeActivityRole(question.activityRole ?? question.role);
 +  if (isTestCycleAssignment(assignment) || isObject(question.assessmentContext)) {
 +    return [`${label} is a Balance item on a secure test. The Balance is never on a secure test.`];
 +  }
-+  if (BALANCE_KEPT_OUT.includes(role) || ACTIVITY_POLICIES[role]?.attempts === 1) {
-+    return [`${label} is a Balance item in ${SECTION_WORDS[role] || `a ${ACTIVITY_POLICIES[role].name}`} section. The scale breaks when a step is wrong, which tells the student so. The Balance is given on Warm-Up, Classwork and Practice sections only. Move the question, or ask it another way.`];
-+  }
++  const why = 'The scale breaks when a step is wrong, which tells the student so.';
++  const role = [...sectionRoles, question.activityRole, question.role].map(word).filter(Boolean).find((entry) => !BALANCE_ROLES.includes(entry));
++  if (role) return [`${label} is a Balance item in ${sectionWords(role)} section. ${why} The Balance is given on ${GIVEN_ON}. Move the question, or ask it another way.`];
++  const purpose = refusedPurpose(assignment);
++  if (purpose) return [`${label} is a Balance item in an assignment set up as "${purpose}". ${why} The Balance is given in classwork and practice, not in a quiz or a test.`];
 +  return [];
 +};
 +
-+/** { errors, findings } for the delivered Balance items of an assignment. */
-+export const auditAssignmentBalanceScale = (assignment = {}, questions = [], { deliveredOnly = true } = {}) => {
++/**
++ * { errors, findings } for the delivered questions that hold a Balance item.
++ * `handedIn`: the assignment's sections before they were normalized, which turns
++ * a role the platform does not know into classwork.
++ */
++export const auditAssignmentBalanceScale = (assignment = {}, questions = [], { deliveredOnly = true, handedIn = null } = {}) => {
++  const list = listOf(questions);
++  const sections = listOf(assignment?.sections).filter(isObject);
++  // `questions` is the sections' questions one after another (flattenV5Sections), so its place says its section.
++  const inOrder = [sections, listOf(handedIn).filter(isObject)]
++    .map((group) => group.flatMap((section) => listOf(section.questions).map(() => section.role)))
++    .filter((roles) => roles.length === list.length);
++  const rolesFor = (question, index) => [
++    ...inOrder.map((roles) => roles[index]),
++    ...sections.filter((section) => (question.sectionId && section.id === question.sectionId)
++      || (question.questionId && listOf(section.questions).some((inner) => inner?.questionId === question.questionId))).map((section) => section.role),
++  ];
 +  const findings = [];
-+  (Array.isArray(questions) ? questions : []).forEach((question, index) => {
-+    if (!isBalanceScaleItem(question) || (deliveredOnly && question.teacherExcluded === true)) return;
-+    const errors = balanceScaleQuestionErrors(question, { assignment, questionNumber: index + 1 });
++  list.forEach((question, index) => {
++    if (!isObject(question) || !holdsBalance(question) || (deliveredOnly && question.teacherExcluded === true)) return;
++    const errors = balanceScaleQuestionErrors(question, { assignment, questionNumber: index + 1, sectionRoles: rolesFor(question, index) });
 +    if (errors.length) findings.push({ questionNumber: index + 1, questionId: question.questionId ?? null, errors });
 +  });
 +  return { errors: findings.flatMap((finding) => finding.errors), findings };
@@ -1811,12 +1853,159 @@ index 000000000..bcafe0dd7
 +    define: { ...base.define, 'globalThis.__BALANCE_THAT_BREAKS__': 'true' },
 +  };
 +});
+diff --git a/tests/platform/balanceScaleKeptOutOfTests.test.mjs b/tests/platform/balanceScaleKeptOutOfTests.test.mjs
+new file mode 100644
+index 000000000..3eb7ce644
+--- /dev/null
++++ b/tests/platform/balanceScaleKeptOutOfTests.test.mjs
+@@ -0,0 +1,141 @@
++/*
++ * THE BALANCE CANNOT BE ADDED TO AN EXIT TICKET, A QUIZ OR A TEST, WITH THE
++ * SWITCH ON (the owner, Q257, 23 December 2026: practice and classwork first).
++ *
++ * Every way a lesson, the question editor or the set-up screen can express it
++ * goes through the whole of Pre-Flight. The last test holds that each screen
++ * that saves an assignment's questions asks Pre-Flight and stops at a no.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++globalThis.__BALANCE_THAT_BREAKS__ = true;
++const { parseAssignmentBlueprintText } = await import('../../src/assignmentBlueprint.js');
++const { buildAssignmentV5PreflightModel } = await import('../../src/platform/preflight/assignmentV5PreflightModel.js');
++const { BALANCE_ROLES, auditAssignmentBalanceScale, balanceScaleQuestionErrors } = await import('../../src/platform/preflight/balanceScalePreflight.js');
++const { ACTIVITY_POLICIES } = await import('../../functions/shared/activityPolicies.mjs');
++const { certifySecureItem, isSecureToolCertified } = await import('../../functions/shared/secureToolCertification.mjs');
++const { getToolCapabilities } = await import('../../src/tools/toolCapabilities.js');
++
++const KEPT_OUT = ['dol', 'quiz', 'test'];
++const BLOCK = { equation: '5x - 3 = 2x + 9', prompt: 'Solve it on the scale.' };
++const ITEM = { type: 'balanceScale', toolId: 'balanceScale', ...BLOCK };
++const lesson = (role = 'classwork') => ({
++  schemaVersion: 5,
++  assignment: { title: 'Equations', courseId: 'algebra1', instructionalPurpose: 'lesson', gradingPurpose: 'classwork' },
++  sections: [{ id: 'one', role, title: 'Section', questions: [{
++    questionId: 'eq-1', dok: 2, alignments: [{ framework: 'teks', code: 'A.5A', role: 'primary', evidenceLevel: 'assessed' }],
++    studentActions: ['solveAlgebraically'], equation: BLOCK.equation, prompt: 'Solve.', balanceScale: BLOCK,
++  }] }],
++});
++/** The lesson as a paste stores it: the block compiled to the tool's item. */
++const stored = (role) => parseAssignmentBlueprintText(JSON.stringify(lesson(role))).assignmentV5;
++const refusals = (assignment) => {
++  const model = buildAssignmentV5PreflightModel(assignment);
++  const found = model.errors.filter((error) => /Balance item/.test(error));
++  if (found.length) assert.equal(model.isValid, false, 'a refusal blocks');
++  return found;
++};
++const changed = (change, role = 'classwork') => { const assignment = stored(role); change(assignment, assignment.sections[0], assignment.sections[0].questions[0]); return assignment; };
++
++test('it can be given in a Warm-Up, Classwork or Practice section', () => {
++  assert.deepEqual([...BALANCE_ROLES], ['warmup', 'classwork', 'practice']);
++  assert.equal(stored().sections[0].questions[0].type, 'balanceScale', 'the block is the tool\'s item by the time it is judged');
++  for (const role of BALANCE_ROLES) assert.deepEqual(buildAssignmentV5PreflightModel(stored(role)).errors, [], role);
++});
++
++test('it is refused in an Exit Ticket, a Quiz, a Test, and every other role there is', () => {
++  for (const role of Object.keys(ACTIVITY_POLICIES).filter((name) => !BALANCE_ROLES.includes(name))) assert.equal(balanceScaleQuestionErrors({ ...ITEM, activityRole: role }).length, 1, role);
++  for (const [role, words] of [['dol', 'an Exit Ticket'], ['quiz', 'a Quiz'], ['test', 'a Test']]) {
++    assert.deepEqual(refusals(stored(role)), [`Question 1 is a Balance item in ${words} section. The scale breaks when a step is wrong, which tells the student so. The Balance is given on Warm-Up, Classwork and Practice sections only. Move the question, or ask it another way.`]);
++  }
++});
++
++test('the section decides, whatever the question says of itself, and the question cannot say otherwise', () => {
++  for (const role of KEPT_OUT) {
++    for (const own of ['classwork', 'practice', undefined]) {
++      assert.equal(refusals(changed((_, section, question) => { section.role = role; question.activityRole = own; })).length, 1, `${role} section, question says ${own}`);
++    }
++    assert.equal(refusals(changed((_, section, question) => { question.activityRole = role; })).length, 1, `classwork section, question says ${role}`);
++  }
++});
++
++test('nor can a question with no id, or one whose id or section id is used twice', () => {
++  for (const role of KEPT_OUT) {
++    const second = (change) => changed((assignment, section, question) => {
++      const last = { ...structuredClone(section), role, title: 'Second', id: 'two' };
++      section.questions[0] = { questionId: question.questionId, dok: 2, alignments: question.alignments, type: 'numeric', prompt: 'What is 2 + 2?', answer: 4 };
++      last.questions[0].activityRole = 'classwork';
++      change(last, last.questions[0]);
++      assignment.sections.push(last);
++    });
++    assert.equal(refusals(second((section, question) => { delete question.questionId; delete section.id; })).length, 1, `${role}: no ids`);
++    assert.equal(refusals(second((section) => { section.id = 'one'; })).length, 1, `${role}: ids used twice`);
++  }
++});
++
++test('a section role the platform does not know is refused, not read as classwork', () => {
++  for (const role of ['exitTicket', 'exit-ticket', 'Exit Ticket', 'exam', 'assessment', 'unitTest', 'retest', 'DOL', ' Quiz ', 'constructor']) {
++    assert.equal(refusals(changed((_, section, question) => { section.role = role; question.activityRole = role; })).length, 1, role);
++    assert.equal(refusals(changed((_, section) => { section.role = role; })).length, 1, `${role}, the question says classwork`);
++  }
++});
++
++test('a pasted lesson with a role the platform does not know never becomes an Exit Ticket, a Quiz or a Test', () => {
++  // The import turns such a section into a Classwork one, for every tool: three tries, feedback at once.
++  for (const role of ['exitTicket', 'exam', 'unitTest']) assert.equal(stored(role).sections[0].role, 'classwork', role);
++});
++
++test('one inside another question, as a version or a stage, is refused there and not in classwork', () => {
++  for (const [name, inside] of Object.entries({
++    version: { variants: [{ type: 'numeric' }, ITEM] },
++    stage: { workflow: { stages: [{ id: 'a', ...ITEM }] } },
++    block: { balanceScale: BLOCK },
++  })) {
++    const holding = (role) => changed((_, section, question) => {
++      section.role = role;
++      section.questions[0] = { questionId: question.questionId, dok: 2, alignments: question.alignments, activityRole: 'classwork', type: 'numeric', prompt: 'What is 2 + 2?', answer: 4, ...inside };
++    });
++    for (const role of KEPT_OUT) assert.equal(refusals(holding(role)).length, 1, `${name} in ${role}`);
++    assert.equal(refusals(holding('classwork')).length, 0, `${name} in classwork`);
++  }
++});
++
++test('an assignment set up as a quiz, a test or an assessment is refused, whatever its sections say', () => {
++  for (const [field, purpose] of [['gradingPurpose', 'quiz'], ['gradingPurpose', 'test'], ['gradingPurpose', ' Test '], ['gradingPurpose', 'exitTicket'], ['instructionalPurpose', 'assessment'], ['instructionalPurpose', 'quiz'], ['instructionalPurpose', 'Unit test']]) {
++    assert.equal(refusals(changed((assignment) => { assignment.assignment[field] = purpose; })).length, 1, `${field}: ${purpose}`);
++  }
++  // Every other purpose the set-up screen offers is allowed.
++  for (const [field, purpose] of [['gradingPurpose', 'practice'], ['gradingPurpose', 'warmup'], ['gradingPurpose', null], ['instructionalPurpose', 'review'], ['instructionalPurpose', 'intervention']]) {
++    assert.deepEqual(refusals(changed((assignment) => { assignment.assignment[field] = purpose; })), [], `${field}: ${purpose}`);
++  }
++});
++
++test('a question the teacher left out is not judged until it is put back', () => {
++  const assignment = { sections: [{ id: 'one', role: 'test' }] };
++  assert.equal(auditAssignmentBalanceScale(assignment, [{ ...ITEM, sectionId: 'one', teacherExcluded: true }]).errors.length, 0);
++  assert.equal(auditAssignmentBalanceScale(assignment, [{ ...ITEM, sectionId: 'one' }]).errors.length, 1);
++});
++
++test('a secure Test refuses the tool on its own as well', () => {
++  assert.equal(isSecureToolCertified('balanceScale'), false);
++  assert.notEqual(certifySecureItem({ ...ITEM, questionId: 'q' })?.ok, true);
++  assert.equal(getToolCapabilities('balanceScale').supportsAssessmentMode, false);
++  assert.match(balanceScaleQuestionErrors({ ...ITEM, activityRole: 'practice', assessmentContext: {} })[0], /never on a secure test/);
++});
++
++test('create, set-up, the question editor and copy each ask Pre-Flight, stop at a no, and only then save', () => {
++  const source = executableSource(readFileSync(new URL('../../src/app/teacher/workspaceAssignmentActions.js', import.meta.url), 'utf8'));
++  const starts = [...source.matchAll(/^ {2}const (\w+) = async/gm)].map((match) => [match[1], match.index]);
++  for (const wanted of ['handleCreateAssignment', 'updateExistingAssignmentFromReview', 'saveQuestionEditor', 'handleDuplicateAssignment']) {
++    const at = starts.findIndex(([name]) => name === wanted);
++    assert.ok(at >= 0, `${wanted} is there`);
++    const body = source.slice(starts[at][1], starts[at + 1]?.[1]);
++    const asks = body.search(/= buildAssignmentV5PreflightModel\(/);
++    const stops = body.search(/if \(!\w+\.isValid\) \{\s*throw new Error/);
++    const writes = body.search(/(?:publishBatch\.set|updateDoc|addDoc|transaction\.update)\(/);
++    assert.ok(asks > 0 && asks < stops && stops < writes, `${wanted}: asks (${asks}), stops (${stops}), writes (${writes})`);
++  }
++});
 diff --git a/tests/platform/balanceScaleRegistration.test.mjs b/tests/platform/balanceScaleRegistration.test.mjs
 new file mode 100644
-index 000000000..d1734b354
+index 000000000..516bf0e1f
 --- /dev/null
 +++ b/tests/platform/balanceScaleRegistration.test.mjs
-@@ -0,0 +1,161 @@
+@@ -0,0 +1,131 @@
 +/*
 + * THE BALANCE, REGISTERED, AND THE TEACHER'S SIDE: WITH THE SWITCH ON.
 + *
@@ -1846,8 +2035,7 @@ index 000000000..d1734b354
 +const { parseAssignmentBlueprintText } = await import('../../src/assignmentBlueprint.js');
 +const { buildAssignmentV5PreflightModel } = await import('../../src/platform/preflight/assignmentV5PreflightModel.js');
 +const { buildPreflightReviewedAssignmentV5 } = await import('../../src/components/teacher/preflightV5Review.js');
-+const { ACTIVITY_POLICIES } = await import('../../functions/shared/activityPolicies.mjs');
-+const { BALANCE_KEPT_OUT, balanceScaleQuestionErrors } = await import('../../src/platform/preflight/balanceScalePreflight.js');
++const { balanceScaleQuestionErrors } = await import('../../src/platform/preflight/balanceScalePreflight.js');
 +const { buildResponseView } = await import('../../functions/shared/responseInspectorView.mjs');
 +const { buildToolResponse } = await import('../../functions/shared/serverGrading/toolResponseContract.mjs');
 +const { gradeServerResponse } = await import('../../functions/shared/serverGrading/serverResponseGrading.mjs');
@@ -1931,35 +2119,6 @@ index 000000000..d1734b354
 +  const unsolvable = structuredClone(LESSON);
 +  unsolvable.sections[0].questions[0].balanceScale.equation = '2x = 5';
 +  assert.equal(review(unsolvable).isValid, false);
-+});
-+
-+// The owner's decision, Q257: practice and classwork first. Tried by both routes into
-+// Pre-Flight: a pasted lesson that carries the block, and an assignment already stored with the tool's item.
-+test('Q257: a Balance question cannot be given in an Exit Ticket, a Quiz or a Test, and can in Classwork and Practice', () => {
-+  const pasted = (lesson) => buildAssignmentV5PreflightModel(buildPreflightReviewedAssignmentV5(parseAssignmentBlueprintText(JSON.stringify(lesson)).assignmentV5, {}));
-+  const authored = LESSON.sections[0].questions[0];
-+  const stored = { questionId: 'eq-1', dok: 2, alignments: TEKS, type: 'balanceScale', toolId: 'balanceScale', equation: '5x - 3 = 2x + 9', prompt: 'Solve it on the scale.' };
-+  const inSection = (role, question) => ({ ...LESSON, sections: [{ ...LESSON.sections[0], id: role, role, title: role, questions: [question] }] });
-+  assert.deepEqual([...BALANCE_KEPT_OUT], ['dol', 'quiz', 'test']);
-+  for (const [route, review, question] of [['pasted', pasted, authored], ['stored', buildAssignmentV5PreflightModel, stored]]) {
-+    for (const [role, words] of [['dol', /in an Exit Ticket section/], ['quiz', /in a Quiz section/], ['test', /in a Test section/]]) {
-+      const { errors, isValid } = review(inSection(role, question));
-+      assert.equal(isValid, false, `${route}, ${role}: the lesson cannot be assigned`);
-+      assert.equal(errors.filter((error) => /Balance item in/.test(error) && words.test(error)).length, 1, `${route}, ${role}: ${errors.join(' | ')}`);
-+    }
-+    for (const role of ['classwork', 'practice']) assert.deepEqual(review(inSection(role, question)).errors, [], `${route}, ${role}: allowed`);
-+  }
-+});
-+
-+test('every one-try role is refused and every other is not; a secure test always is', () => {
-+  let oneTry = 0;
-+  for (const [role, policy] of Object.entries(ACTIVITY_POLICIES)) {
-+    const errors = balanceScaleQuestionErrors({ ...ITEM, activityRole: role });
-+    assert.equal(errors.length, policy.attempts === 1 ? 1 : 0, role);
-+    if (policy.attempts === 1) oneTry += 1;
-+  }
-+  assert.ok(oneTry >= 3);
-+  assert.match(balanceScaleQuestionErrors({ ...ITEM, activityRole: 'practice', assessmentContext: {} })[0], /never on a secure test/);
 +});
 +
 +test('View Student Work lists each move, the equation it made, and where the scale broke', () => {
