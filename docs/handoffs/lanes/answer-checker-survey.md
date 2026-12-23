@@ -122,6 +122,8 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-23 03:36 UTC: NUMBER-BOX-KEEPS-TYPED-WORDS has a clean full suite.** `6c08c163…`, head `3e7594c62` on main `06dfdc163`: 5,465, 5,536, 5,283 and 5,872 tests, **22,156 in all, 0 fail, 2 skipped**; lint, build and first load exit 0. The container restarted between shards 2 and 3; all four ran on the same head. It waits for the audit to read the change, and for the owner's yes.
+
 - **2026-12-23 03:00 UTC: NUMBER-BOX-KEEPS-TYPED-WORDS, audit verdict on `01cc006f…`: take with one change. Made.** My claim that no answer becomes wrong was false: "1.5 times 10^3" and "3 times pi" were right on main and wrong with the patch. "times" stays a sign now.
   - I checked every other shortcut word the same way, 174 of them in 21 number forms. Two more forms of "times" would have been lost and are kept. What is still lost is a Greek letter typed by name where the answer is that letter; no number box in the content has one.
   - New file `6c08c163…`, on main `06dfdc163`; the CI patch is unchanged and applies on it. Its full suite is running, alone; I stopped the one on the old cut after 2 clean shards.
