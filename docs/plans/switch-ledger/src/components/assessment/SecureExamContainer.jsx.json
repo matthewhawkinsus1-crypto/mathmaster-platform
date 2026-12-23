@@ -1,5 +1,7 @@
 [
+{"key":"99c9128250db3037","at":"+1096,2","box":"a","what":"NEEDS THE OWNER'S YES: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
 {"key":"a03b97e85eac966e","at":"+722","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
 {"key":"debedc67a8e5ce79","at":"+657,34","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
+{"key":"dfeadd31ae57c365","at":"+1111","box":"a","what":"NEEDS THE OWNER'S YES: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
 {"key":"f37c097be8b1ae0e","at":"+701","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"}
 ]

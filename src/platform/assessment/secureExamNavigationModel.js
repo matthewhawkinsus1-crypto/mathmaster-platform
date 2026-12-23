@@ -424,6 +424,15 @@ export function startScreenTime({ session = null, delivery = null, courseTest = 
   if (status && status !== SESSION_STATUS.NOT_STARTED && !TERMINAL.has(status)) {
     const allowance = timeAllowance(session);
     const deadline = Number(session?.expiresAt);
+    // A teacher's pause stops the clock, and the server sends what is left on it. An integrity pause does not.
+    const stopped = session?.clockPaused === true;
+    const pause = pauseKind(status, stopped);
+    const kept = Number(session?.pausedRemainingSeconds);
+    if (pause) {
+      const secondsLeft = stopped && Number.isFinite(kept) ? kept : (deadline - Number(now)) / 1000;
+      const known = allowance.timed && Number.isFinite(secondsLeft) && (stopped || deadline > 0);
+      return { ...allowance, resuming: true, minutesLeft: known ? Math.max(0, Math.ceil(secondsLeft / 60)) : null, pause, stopped };
+    }
     const minutesLeft = allowance.timed && Number.isFinite(deadline) && deadline > 0
       ? Math.max(0, Math.ceil((deadline - Number(now)) / 60000))
       : null;
@@ -514,7 +523,7 @@ export function studentSessionStatus(session) {
   if (done && released) return make('Results ready', 'ready');
   switch (status) {
     case SESSION_STATUS.NOT_STARTED: return make('Not started', 'neutral');
-    case SESSION_STATUS.IN_PROGRESS: return make('In progress', 'active');
+    case SESSION_STATUS.IN_PROGRESS: return session?.clockPaused === true ? make('Paused by your teacher', 'paused') : make('In progress', 'active');
     case SESSION_STATUS.LOCKED_PROCTOR: return make('Paused by your teacher', 'paused');
     case SESSION_STATUS.LOCKED_INTEGRITY: return make('Paused — ask your teacher', 'paused');
     case SESSION_STATUS.SUBMITTED: return make('Submitted', 'done');
@@ -598,6 +607,13 @@ export const calculatorRule = (mode) => {
   return `A ${value.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase()} calculator is available on this test.`;
 };
 
+/** What a student with a paused test reads before opening it, on their list and on the start screen; null when it is not paused. */
+export const pausedTestLine = (kind) => {
+  if (kind === 'teacher') return 'Your teacher paused this test. Your answers are saved. You can go on when your teacher continues it.';
+  if (kind === 'integrity') return 'This test is paused. Your answers are saved. Raise your hand — your teacher can let you continue.';
+  return null;
+};
+
 /** The time line of the start screen: how long, from when — or, coming back, how long is left. */
 function timeRule({ allowance, courseTest, questions }) {
   // `allowance` null: the time is not known before the test starts (the
@@ -609,6 +625,7 @@ function timeRule({ allowance, courseTest, questions }) {
   if (allowance.resuming) {
     const left = wholeNumber(allowance.minutesLeft);
     if (left === 0) return `${questions}Your time for this test is up. Open the test to turn in your saved answers.`;
+    if (allowance.stopped) return `${questions}Your timer is stopped${left === null ? '' : `: about ${plural(left, 'minute')} ${left === 1 ? 'is' : 'are'} left`}. It starts again when your teacher continues the test.`;
     return left === null
       ? `${questions}Your timer started when you first pressed Start and has kept running. It stays on screen.`
       : `${questions}Your timer started when you first pressed Start and has kept running: about ${plural(left, 'minute')} ${left === 1 ? 'is' : 'are'} left.`;
@@ -638,6 +655,7 @@ export function startScreenRules({
   const count = wholeNumber(questionCount);
   const questions = count ? `${plural(count, 'question')}. ` : '';
   return [
+    pausedTestLine(allowance?.pause),
     timeRule({ allowance, courseTest, questions }),
     'Move between questions with Previous and Next, or open the question list. You can skip a question and come back to it.',
     'Mark any question for review. You can change any answer until you submit.',
