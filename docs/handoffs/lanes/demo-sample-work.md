@@ -37,6 +37,8 @@ On the older head `e8dc866bb163`, with `HELD-DEMO-WORDS` as it was, the last two
 | The preview's own driver | exit 0 |
 | `tests/tools`, CI's plain checks and the full platform suite | running now. The runs on the older head were stopped for this one, at about 5,200 tests with no failure |
 
+**On the preview's newest head, `6816b351a`** (asked by the lanes lead, 10:50 UTC): the fifteen apply as they are and end at `c57a795bc1d2bc323f3c33bdaea4c078cdf6ac07`, confirmed here. `demoEveryScreen.mjs`: exit 0, 62 screens. `audit:theme-colors` is red on that head by itself, with the same lines. The goal lane's given-week patch does not apply whole there: `MyMathPathApp.jsx.json` (ledger), `fakeFunctions.js` line 1320 and `inertFirebase.mjs` line 6 stop it. The platform suite, `tests/tools` and the plain checks are running on that tree; the run on `115ca35d2` was stopped at 4,474 platform tests with no failure, its `tests/tools` and plain checks done, all exit 0 but `audit:theme-colors`.
+
 **The audit's verdict on the fifteen, 10:50 UTC, in full:** "all fifteen are TAKE, DEMO-REAL-MIX (da4b916796e7) and HELD-DEMO-WORDS-ON-115ca35d2 (fed0aebc5e17) included. Every tree on 115ca35d2 matches. The preview has moved again, to 6816b351a, on main c9734b4b6: your fifteen apply there as they are and end at c57a795bc1d2. I am running the suite and CI's checks on that head, so yours on 115ca35d2 can finish as it is."
 
 So the preview now holds that `main`, and the trial merge below is history.
@@ -609,6 +611,9 @@ Raised only. Rows marked "in this lane's plan" are in the design and wait for cl
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| Grading → Tests → Live proctor monitor | "Controls require the signed-in teacher role; there is no browser-stored proctor PIN.": a note for programmers, under the title | yes | teacher, visitor | `src/components/assessment/ProctorLiveMonitor.jsx` | preview `6816b351a`, 1366 by 768, practice tests patch (not delivered yet) |
+| The same, a test "Not started" | **Pause** is offered. By the server's rule it is refused: "Only an exam in progress can be paused." Read in the code, not pressed | yes, if pressed | teacher, visitor | the same file; `functions/testCycleFunctions.js`, `proctorExamAction` | same |
+| The same, a TSIA2 test (no time limit) | **+5 min** is offered. By the server's rule it is refused: "This exam is untimed; there is no time limit to extend." Read in the code, not pressed | yes, if pressed | teacher, visitor | the same two files | same |
 | Students → a student → My Math Path | "0 of 4 sessions complete" for a student who has done sessions this week. The tab plans the week again instead of reading the one the student was given: 27 of the 32 students with a session this week no longer have it in the new plan. Weekly Path shows the right count | yes | teacher, visitor | `src/components/student/MyMathPathApp.jsx`, `readOnly` | demo school, with `DEMO-PATH` |
 | TEAMS → Files → Needs fixing | "112 finalized grades · exported 1 time · No finalized grade could be produced yet": the line contradicts itself, for a lesson two students never began | yes | teacher, visitor | not looked up | demo school, Factoring Polynomials |
 | Class → Attendance → Class day before | All 12 students "Not marked" for yesterday | yes | teacher, visitor | no attendance records in the demo. Demo only; a next slice | demo school, preview `19a69d6ac` with these patches |
