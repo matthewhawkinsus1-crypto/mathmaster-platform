@@ -29,7 +29,24 @@ Tree `694cb12562bf` (the five build switches set to true). Exit 0: lint, build, 
 
 The one red, `newStudentViewScreens.mjs`, 75 of 76: "and Grades knows it is hidden". Red in four runs, with all on, with the new student view alone, and on the student-view lanes' own copy (`c884d542765d`). **The product is right; the check is wrong.** On a phone the button's words wrap, and the check looks for "Show grade" on one line. Walked by hand at both sizes: no grade is shown on Grades or Home once hidden, and it stays hidden.
 
-Emulator suites and `tests/tools` with all on: running. The platform suite with all on, and again with all off on the newest tree: not run.
+**Student Home's first load, by content with file names held still** (`compare.mjs`, given my tree's own `firstLoadBudget.mjs`, since `main`'s does not count the new view's Home). Whole set built twice, each pair identical:
+
+| On | Bytes gzip against all off (697,350) |
+|---|---|
+| All five | **+34,341** |
+| New student view alone | +29,367 |
+| `NEW_COURSES` alone (Shapes) | +4,496 |
+| `PLANE_SPACE` alone | +472 |
+| Data displays alone; Grab the Graph alone | 0; 0 |
+| The four without the new student view | +4,956 |
+
+The single switches were built once each.
+
+**Emulator suites with all on, each run once, one at a time: all 17 exit 0.** Rules 440; My Math Path journey 12; secure navigation 26; auto-finalize 11; test cycle 41; lesson import 6; canonical persistence 35; grade authority 14; Warm-Up reopen 1; Path release 4; callable isolation 5; callable boundaries 101; record district 13; district records 6; readiness 9; guard 11; Live Challenge launch 11. Plane Space's server tests: with all off 12 of 12; with all on 9 of 12, the three being its "the switch ships off" tests, which cannot pass on this tree.
+
+**`tests/tools` with all on: 2,083 of 2,084, exit 1.** The one is M8.
+
+**Not run with all on:** the other emulator suites of `full-platform-suite.yml` (exports, purges, backfills, account merge, storage rules and the like), and the accessibility, contrast and capability browser workflows. The platform suite on the newest tree is running; with all on it has not been run.
 
 ## Step 2, part one: every switch OFF
 
@@ -85,6 +102,7 @@ Exit 0: lint, build, first-load budget, `build:firebase`, writing check. The swi
 | M1 | SERIOUS | **Plane Space and Shapes do not apply one after the other.** They add lines at the same places in ten code and test files plus `vite.config.js`: the grading manifest and graders, `submissionIngestion.mjs`, five tool registry files, V5 authoring and Pre-Flight. Place a point and Shapes meet in `pathToolContracts.mjs` and two test helpers. Resolved here by keeping both sides; `submissionIngestion.mjs` and `authoringIntentV5Core.js` also need a closing brace put back by hand. Whichever lands second is cut again |
 | M2 | MINOR | The switch ledger exits 1 on the joined tree: 30 hunks without a box, 145 recorded hunks gone. The joining does this; the records are owed at the merge |
 | M4 | SERIOUS, at switch-on | First-load check with all on: student Home 725.5 KB against a baseline of 685.0 (8.0 allowed), so it fails. Alone: new student view 720.5, `NEW_COURSES` 695.5 (both fail); Plane Space 691.5; data displays and Grab the Graph 691.0, as off. One build each |
+| M8 | SERIOUS, at switch-on | With `NEW_COURSES` on, alone or with the rest, Shapes on the Plane has no phone profile: `representationBridgeAuthoringV5.test.mjs`, "has a valid mobile interaction profile", names `planeFigures`. Four runs, all red; green with the other four switches, each alone. Not looked at on a phone |
 | M5 | MINOR | Plane Space's newest cut (patch 5, `085302385cbe`) no longer leaves the off build as it was: three files differ on its own base, +39 raw bytes in `assignmentV5PreflightModel`, teacher Home +14 and student Home +2 gzip |
 | M6 | MINOR | Still red on Plane Space's newest cut, on its own stack: `rolelessLabels.test.mjs`. The move log is a plain `<p>` with an `aria-label` (`planeSpaceControls.jsx:119`) |
 | M7 | MINOR | The demo school's files on `main` need `T1_L1_Solving_Linear_Equations.json` in `DRIVER_LESSONS` (`ciPlan.test.mjs`) |
