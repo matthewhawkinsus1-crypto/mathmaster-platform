@@ -2,6 +2,24 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Exit tickets and the Library's lesson, re-cut for main `5083a3cd6aac`: CONFIRMED (23 December 2026, 20:18 UTC)
+
+**Covers:** `claude/lane-polish-fixes-assignments-library` at `ecfba12f5`, on main `5083a3cd6aac`. Every tree from scratch is the lane's. Line by line, no added or removed line differs from the forms I took: only main's rows around them in the ledger records.
+
+| Patch | New sha256 (was) | Tree | Verdict |
+| --- | --- | --- | --- |
+| `EXIT-TICKET-TIMING-ENDS` | `06b166a78146` (`bd7687ecd7ad`) | `2610d1b09d96` | CONFIRMED |
+| `EXIT-TICKET-BACK-UNTIMED`, after it | `b341b76b5989` (`190d66b0698a`) | `60dd1767703b` | CONFIRMED |
+| `LEDGER-EXIT-TICKET-PAIR-TOGETHER`, after both | `cca1ca3b8d01` (`f4850f7d4555`) | `4f0153980d1c` | CONFIRMED |
+| `HELD-LIBRARY-OPENS-ITS-LESSON` | `6805efceefd8` (`9b1d4eb99148`) | `fcf619f5ceac` | CONFIRMED, still held for the owner's yes |
+
+- **Ledger:** 0 on each patch over its parent, except the join, which is for one pull request and passes against main with the pair.
+- **Tests on this main:** 313 on the pair with its join, 81 on the Library patch with #901's own; none failed or skipped.
+- **The Library patch and #901** share `assignmentsTabView.jsx` and do not clash in meaning. #901 changes which classes can be picked, not which lessons are listed; with no class chosen every lesson is still there. A colleague's lesson, with your class chosen, reads "Opened from Library · not given to this class", which is true.
+- **Driven here,** at 1366 by 768, no class chosen: six lessons pressed in the Library, and each time Assignments opened with that lesson on screen and the focus on its card. No page error. I did not drive it with a class chosen on this main; tests hold that.
+
+**The lane's account, not run by me:** all 38 emulator suites CI names, all its twenty-one patches joined, on `716113f5d045`: exit 0 each, 1,695 pass, 0 fail. **Still the lane's:** the platform suite, running, and the browser jobs on this main.
+
 ## Secure Exams' buttons and words, and the second forms of B and G: four TAKE once the owner says yes (23 December 2026, 20:15 UTC)
 
 **Covers:** `claude/lane-polish-fixes-teacher-data`, on main `5083a3cd6aac`, trees rebuilt from scratch. The lane gave me none for this main, so these are mine.
