@@ -101,6 +101,8 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-23 20:10 UTC: every emulator suite `full-platform-suite.yml` names is clean on the stacked patches:** 38 suites, 1,700 tests, 0 fail. Main `716113f5d`, tree `43ad4e7bdd20`. With the platform suite, tool tests, plain checks and lint already clean there, only CI's browser jobs are left on this round. They run on main `5083a3cd6`, tree `8753c47f1111`. Then the platform and emulator suites once more, on the newest main.
+
 - **2026-12-23 20:04 UTC, for the integrator: what else guards the question banks.** One choice box a student can be given was deleted from each bank file in turn (the whole question, where questions have one box). Then the 118 other platform tests that read a bank ran, with four release and seed checks. **Every deletion was caught by something else too.** With nothing deleted: 1,142 tests, 0 fail. Tree `fcc22b00db22`, main `716113f5d`.
 
   | Bank | Other tests red | Release and seed checks red |
