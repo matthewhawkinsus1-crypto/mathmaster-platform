@@ -28,7 +28,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 | SV-M make room (places lane) | `516ae8eff65e` | main `5f52032a5` | `3b2d46875e46` (matches) | **TAKE**, final |
 | Plane Space 2, Build it (screen half) | `48956ac12a216f3c5b964f997b8c95c104c1ead996e611ec5cb71bf2e99e69ee` | Plane Space 1 (`e8efa1fd451f`), main `32a5b9bb4` | `11d8a5fbacbd` (matches) | **TAKE WITH CHANGES**, switch off: lands as it is; three changes and one ruling before the switch may go on (eighth round). Full suite queued here |
 | TEST-WARNING-AFTER-ADDED-TIME (built-in AI lane) | `cecb1888ade371176dc15bcd1606d3d80490d22870c379d00fa0e5ffa7f8281b` | main `5f52032a5` | `977751518f45` (matches) | **TAKE** when a full suite ends (queued here; the lane's is queued too). No switch: a fix. +3 gzip bytes on a student's first load |
-| question-clock-counts-in-full, second cut (CI repair lane) | `a8a33341327b7e3be62d9b3f0af49587aec111c442fb2e8eab217f36ca9c83d9` (first cut `82ea56b114c2`) | main `5f52032a5` | `efa1b4a0981b` (matches) | **TAKE WITH CHANGES** (one, still open: the fault did not show on plain main in my three browser runs; tenth round). No switch; it changes what a stored field means, and adds 167 gzip bytes to a student's first load: both the owner's. Full suite queued here on the first cut |
+| question-clock-counts-in-full, second cut (CI repair lane) | `a8a33341327b7e3be62d9b3f0af49587aec111c442fb2e8eab217f36ca9c83d9` (first cut `82ea56b114c2`) | main `5f52032a5` | `efa1b4a0981b` (matches) | **NOT YET** (one: nobody has shown the fault on a production build, and the lane has withdrawn its browser result; tenth round). The code itself I found no fault in. It would add 167 gzip bytes to a student's first load and change what a stored field means |
 | SV-6-1 places, SV-6-2 mount, SV-6-3 first-load check, SV-6-4 and SV-6-5 Live Challenge: the final cuts | `defc8865f570`, `85b03843a54b`, `43f63a1d5932`, `92277c8d04e1`, `f7cf36d7711c` | main `5f52032a5`, SV-M, then the lane's 31 rows with SV-4-3 `ccafdc25` | last tree `eb88ec60c848` (matches) | **TAKE**; the check owed is made. Full suite here on `c737dd82c185` (the same tree less 15 lines of one browser driver): 22,283 tests, 22,280 pass, 1 fail (`testsAffected`, the shallow clone's), 2 skipped. These replace my verdicts on the earlier cuts above |
 | SV-6-4 Live Challenge, the place | `d757c382f3e2118c79340a68c0838029b9b7cfba219b774ee162b08cc77d2d86` | the lane's copy on main `3c11bfcef`, row 26 (`2a07f29db0a8`) | `9fa6eb78a737` (matches) | **TAKE**, with SV-6-5 |
 | SV-6-5 Live Challenge, the mount | `da1a1a37e0e708f20b831f0a37a6e8b11425a13c203da6886b2efc6c549d7efa` | SV-6-4 | `c884d542765d` (matches) | **TAKE**, with SV-6-4; the lane will cut one ledger record again, so the checksum will change |
@@ -788,6 +788,18 @@ The lane reports main saving 1 s and 2 s in the same runs. Here main saved the w
 real screen I have seen the patch do no harm, and I have not seen the fault it fixes. The unit tests do show the mechanism
 with the real hook. **The change stays open:** a browser check that is red on plain main and green with the patch, that I can
 run, or the lane's account of what makes its machine differ from mine. I did not look for the cause.
+
+### The lane withdraws its browser result: NOT YET
+
+The lane (commit `2464f25e0`, top of its `.md`) agrees with my runs and found why its own differed: on a development server
+under load, hot reload ran the sign-in effect again and dropped the lesson's entry of empty records; with that entry in place
+the clock is never put back. It reports a production build of main saving the full time, 4 runs of 4, and says it can give no
+browser check that is red on plain main. I did not repeat its production runs or its logging; my three runs on main agree.
+
+So the verdict is **NOT YET**, one reason: the patch changes what is stored and costs 167 gzip bytes on a student's first
+load, for a fault no one has shown a student can reach. Its code is sound as far as I read and tested it (8 of 8; 8 planted
+faults red), and I saw it do no harm on the real screen. If someone shows the fault on a production build, this cut can be
+judged again as it stands. An earlier audit's reading of 8, 1, 2, 3, 1 on main should be checked the same way.
 
 ## Polish notes
 
