@@ -5,6 +5,33 @@
 
 ## Latest, newest first
 
+### 2026-12-23 16:45 UTC: three red jobs pass by themselves; the patches hold on main `c31cb695c453`
+
+**The three jobs that had been red all pass** on 1 + 2C, main `dc8f618d28a3`, in CI's fonts, rig `0464cf0ad`, one at a time with nothing beside them:
+
+| Job | Earlier | Now |
+| --- | --- | --- |
+| `student-runtime` | red on `0d0883f236ff` under load (one check of `composedOutcomePolicy.mjs`) | passed, 906 s |
+| `student-runtime-3` | red on `0d0883f236ff` under load (first page over 8 s in `unansweredChoiceGates.mjs`) | passed, 648 s |
+| `pass3-student-screens-2` | red on `474dd9eef5ed`, in Inter (first page over 8 s in `afterLastMiss.mjs`) | passed, 1,488 s |
+
+Also passed since, two jobs at a time: `secured-tool-browser-contract`, `student-runtime-4`. The rest of the list is running and finishes on this base.
+
+**Checks on main `dc8f618d28a3`, exit 0 each.** On 1 + 2C-MIN: lint; `tests/tools` 2,031 of 2,031; nearest platform tests 2,258 of 2,258; 16 plain checks; `test:path-release` 114 of 114. On 1 + 2C: nearest platform tests 2,258 of 2,258. Not run on that main: the full platform suite, build and first load.
+
+**Main moved to `c31cb695c453567423cecdfc0fd260ceb12fc8c8` (#948, #941).** Every patch applies unchanged, same sha256, and none touches a file that changed.
+
+| After patch 1 and | Tree |
+| --- | --- |
+| 2C-MIN | `9dca872cf692e6cf3bee5f650b66445949d7cfb0` |
+| 2C | `87ee8d371cd9bea6a42ffa07f2eefff89a057487` |
+| 2A | `6ce8c31b9b378b53fd09a730baeb46eaab09dbb1` |
+| 2B | `08bbec72d26b84eb092d2360b97d960a6f632e08` |
+
+Ledger against this main: patch 1 alone, 1 + 2C-MIN and 1 + 2C exit 0. 2C-MIN or 2C measured on patch 1 alone: exit 1, as before, so the pair lands as one pull request. The ledger was not run for 2A or 2B here.
+
+**Not run on `c31cb695c453`:** everything but the ledger. Next, between two browser runs and not beside one: build, first load by content, the built files that differ from `dc8f618d28a3`, lint, `tests/tools`, the nearest tests and the plain checks.
+
 ### 2026-12-23 15:30 UTC: on main `dc8f618d28a3`; 1 and its 2 land as ONE pull request
 
 - **Main moved to `dc8f618d28a3` (#936, #946).** Patch 1, 2C-MIN and 2C apply unchanged, same sha256. None of their files is among those that changed. Trees: 1 + 2C-MIN `a55dd56544a8e85a30fbfc111af42733b3f2fab7`; 1 + 2C `bbbf252dd1293872aa47a1065bfbc80f198479c8`.
