@@ -1,0 +1,401 @@
+From f01b29f78123be4d125a735b4f4e89cf52cd9a34 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:10:09 +0000
+Subject: [PATCH 1/4] A printed grid has whole numbers with room for each; the
+ Proof Builder's browser check waits for the keyboard and sees a hidden Given
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../notes/geometry-a8-audit-fixes.md          |  1 +
+ .../resources/assignmentWorksheetVisuals.js   | 23 +++++++--
+ src/platform/resources/newCourseWorksheet.js  |  4 +-
+ tests/browser/newCourseWorksheet.mjs          |  6 ++-
+ tests/browser/newCourseWorksheetMain.jsx      | 15 +++++-
+ tests/browser/proofBuilder.mjs                | 18 ++++---
+ tests/platform/newCourseWorksheet.test.mjs    | 49 ++++++++++++++++++-
+ 7 files changed, 97 insertions(+), 19 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/geometry-a8-audit-fixes.md
+
+diff --git a/docs/plans/switch-ledger/notes/geometry-a8-audit-fixes.md b/docs/plans/switch-ledger/notes/geometry-a8-audit-fixes.md
+new file mode 100644
+index 000000000..4eaf0613a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/geometry-a8-audit-fixes.md
+@@ -0,0 +1 @@
++- `src/platform/resources/assignmentWorksheetVisuals.js`, `newCourseWorksheet.js`: the printed grid a figure is moved on has whole numbers only, with room for each. Asked for by `newCourseWorksheet.js` alone, behind `NEW_COURSES` or `SHAPES_TOOL`.
+diff --git a/src/platform/resources/assignmentWorksheetVisuals.js b/src/platform/resources/assignmentWorksheetVisuals.js
+index ce454aaaf..9f5da838a 100644
+--- a/src/platform/resources/assignmentWorksheetVisuals.js
++++ b/src/platform/resources/assignmentWorksheetVisuals.js
+@@ -70,6 +70,19 @@ const ticks = (min, max, requested) => {
+   return values;
+ };
+ 
++/*
++ * The grid a figure is moved on (newCourseWorksheet.js): whole numbers only, the
++ * same on both axes. A line at every unit while they can be told apart, and a
++ * number as often as there is room for one. `unit` is how long 1 is on paper.
++ */
++const wholeGrid = ({ xMin, xMax, yMin, yMax }, unit) => {
++  const steps = [1, 10, 100, 1000, 10000, 100000].flatMap((ten) => [ten, 2 * ten, 5 * ten]);
++  const line = steps.find((step) => step * unit >= 7) || steps.at(-1);
++  const label = steps.find((step) => step % line === 0 && step * unit >= 11 + 4 * String(Math.ceil(Math.max(...[xMin, xMax, yMin, yMax].map(Math.abs)))).length) || line;
++  const every = (step, min, max) => Array.from({ length: Math.max(0, Math.floor(max / step) - Math.ceil(min / step) + 1) }, (_, index) => (Math.ceil(min / step) + index) * step);
++  return [every(line, xMin, xMax), every(line, yMin, yMax), every(label, xMin, xMax), every(label, yMin, yMax)];
++};
++
+ const normalizeGraph = (source = {}, plotAspect = undefined) => {
+   const graph = {
+     ...source,
+@@ -130,12 +143,14 @@ const graphVisual = (visual = {}, { blank = false, compact = false } = {}) => {
+   addSvg(svg, 'rect', { x: pad, y: pad, width: plotW, height: plotH, fill: '#fff', stroke: '#b9c0c8' });
+   const xTicks = ticks(xMin, xMax, graph.xStep);
+   const yTicks = ticks(yMin, yMax, graph.yStep);
++  const whole = ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) || (globalThis.__SHAPES_TOOL__ ?? SHAPES_TOOL)) && graph.wholeGrid
++    ? wholeGrid({ xMin, xMax, yMin, yMax }, Math.min(plotW / (xMax - xMin), plotH / (yMax - yMin))) : null;
+ 
+-  xTicks.forEach((tick) => {
++  (whole ? whole[0] : xTicks).forEach((tick) => {
+     const x = xTo(tick);
+     addSvg(svg, 'line', { x1: x, y1: pad, x2: x, y2: pad + plotH, stroke: '#e8eaed', 'stroke-width': 1 });
+   });
+-  yTicks.forEach((tick) => {
++  (whole ? whole[1] : yTicks).forEach((tick) => {
+     const y = yTo(tick);
+     addSvg(svg, 'line', { x1: pad, y1: y, x2: pad + plotW, y2: y, stroke: '#e8eaed', 'stroke-width': 1 });
+   });
+@@ -145,14 +160,14 @@ const graphVisual = (visual = {}, { blank = false, compact = false } = {}) => {
+   addSvg(svg, 'line', { x1: pad, y1: axisX, x2: pad + plotW, y2: axisX, stroke: '#5f6368', 'stroke-width': 2 });
+   addSvg(svg, 'line', { x1: axisY, y1: pad, x2: axisY, y2: pad + plotH, stroke: '#5f6368', 'stroke-width': 2 });
+ 
+-  xTicks.forEach((tick) => {
++  (whole ? whole[2] : xTicks).forEach((tick) => {
+     if (Math.abs(tick) < 1e-9) return;
+     addSvg(svg, 'text', {
+       x: xTo(tick), y: Math.min(height - 5, axisX + 16),
+       'text-anchor': 'middle', 'font-size': compact ? 8 : 9, fill: '#5f6368',
+     }, tick);
+   });
+-  yTicks.forEach((tick) => {
++  (whole ? whole[3] : yTicks).forEach((tick) => {
+     if (Math.abs(tick) < 1e-9) return;
+     addSvg(svg, 'text', {
+       x: Math.max(8, axisY - 6), y: yTo(tick) + 3,
+diff --git a/src/platform/resources/newCourseWorksheet.js b/src/platform/resources/newCourseWorksheet.js
+index cfab04a8e..5cb7aa7b5 100644
+--- a/src/platform/resources/newCourseWorksheet.js
++++ b/src/platform/resources/newCourseWorksheet.js
+@@ -117,11 +117,9 @@ export const shapesWorksheet = (question, { includeAnswers = false } = {}) => {
+     ...(both || given === 'image' ? [outline(image, primes, true)] : []),
+   ];
+   const [asked, marks] = given === 'image' ? [figure, ''] : [image, primes];
+-  // A line at every unit while they can be told apart, so a corner sits where two lines cross.
+-  const step = window.xMax - window.xMin <= 20 && window.yMax - window.yMin <= 20 ? { xStep: 1, yStep: 1 } : {};
+   return {
+     givens: placing ? moveWords.map((words, index) => (moveWords.length > 1 ? `${index + 1}. ${words}` : words)) : [],
+-    visuals: [{ kind: 'graph', label: 'Grid', graph: { ...window, ...step, segments: drawn.flatMap(({ segments }) => segments), points: drawn.flatMap(({ points }) => points) } }],
++    visuals: [{ kind: 'graph', label: 'Grid', graph: { ...window, wholeGrid: true, segments: drawn.flatMap(({ segments }) => segments), points: drawn.flatMap(({ points }) => points) } }],
+     answerLines: {
+       placeImage: () => [asked.map(({ name, point }) => `${name}${marks}${pointText(point)}`).join(', ')],
+       nameMoves: () => [...moveWords.map((words, index) => `${index + 1}. ${words}`), 'Other moves can be right too.'],
+diff --git a/tests/browser/newCourseWorksheet.mjs b/tests/browser/newCourseWorksheet.mjs
+index b2e4beb46..d22fcbe87 100644
+--- a/tests/browser/newCourseWorksheet.mjs
++++ b/tests/browser/newCourseWorksheet.mjs
+@@ -7,7 +7,8 @@
+  * Every kind of Proof Builder and Shapes on the Plane question, the example
+  * proofs, and a proof with the most statements and long words, in each of the
+  * three printed copies: the PDF is made (a question taller than a page stops
+- * it), no word of a table is cut off, and every corner is named inside its grid.
++ * it), no word of a table is cut off, every corner is named inside its grid,
++ * and a grid's numbers are whole and apart.
+  * What the lines say is tests/platform/newCourseWorksheet.test.mjs.
+  */
+ import assert from 'node:assert/strict';
+@@ -28,8 +29,9 @@ for (const mode of ['student', 'answerKey', 'teacher']) {
+   await page.goto(`${origin}/tests/browser/newCourseWorksheet.html?mode=${mode}`);
+   await page.waitForFunction(() => window.__mmPrinted || window.__mmPrintError, null, { timeout: 240000 });
+   assert.equal(await page.evaluate(() => window.__mmPrintError || ''), '', mode);
+-  const { questions, pageCount, wrong, corners } = await page.evaluate(() => window.__mmPrinted);
++  const { questions, pageCount, gridNumbers, wrong, corners } = await page.evaluate(() => window.__mmPrinted);
+   assert.deepEqual(wrong, [], mode);
++  assert.ok(gridNumbers > 50, `${mode}: ${gridNumbers} numbers on the grids`);
+   assert.ok(['A', 'B', 'C', 'A′', 'B′', 'C′', 'A′′'].every((name) => name === 'A′′' ? corners.includes(name) === (mode !== 'student') : corners.includes(name)), `${mode}: the corners named are ${corners.join(' ')}`);
+   const pages = page.locator('img[data-printed-page]');
+   assert.equal(await pages.count(), pageCount);
+diff --git a/tests/browser/newCourseWorksheetMain.jsx b/tests/browser/newCourseWorksheetMain.jsx
+index 78530b544..89dbf4fca 100644
+--- a/tests/browser/newCourseWorksheetMain.jsx
++++ b/tests/browser/newCourseWorksheetMain.jsx
+@@ -14,7 +14,9 @@ const long = { ...PROOF_ITEMS.write, questionId: 'proof-long', statements: [...P
+ // The most lines a proof can have, to put in order, with its drawing.
+ const chain = Array.from({ length: 12 }, (_, index) => ({ id: `s${index}`, text: `The measure of angle ${index + 1} is ${index + 20}°`, because: [index ? { reason: 'Corresponding parts of congruent triangles are congruent', from: [`s${index - 1}`] } : { reason: 'Given' }] }));
+ const twelve = { ...PROOF_ITEMS.order, questionId: 'proof-twelve', prove: 's11', statements: chain };
+-const questions = [...Object.values(PROOF_ITEMS), twelve, { ...twelve, mode: 'linkSteps', asked: ['s4', 's9'] }, { ...twelve, mode: 'writeProof' }, { ...PROOF_ITEMS.write, nameLines: false }, long, ...Object.values(PLANE_FIGURE_ITEMS), ...examples.sections.flatMap((section) => section.questions.map((question) => ({ ...question, type: 'proofBuilder' })))];
++// Figures that reach far from the origin: the paper's grid is wider than the screen's.
++const reaching = (far) => ({ ...PLANE_FIGURE_ITEMS.rule, questionId: `far-${far}`, shape: { vertices: [{ name: 'A', x: 1, y: 2 }, { name: 'B', x: far, y: 2 }, { name: 'C', x: 1, y: far }] }, moves: [{ type: 'translate', dx: -1, dy: 0 }] });
++const questions = [...Object.values(PROOF_ITEMS), twelve, { ...twelve, mode: 'linkSteps', asked: ['s4', 's9'] }, { ...twelve, mode: 'writeProof' }, { ...PROOF_ITEMS.write, nameLines: false }, long, ...Object.values(PLANE_FIGURE_ITEMS), ...[8, 10, 14, 45].map(reaching), ...examples.sections.flatMap((section) => section.questions.map((question) => ({ ...question, type: 'proofBuilder' })))];
+ 
+ (async () => {
+   const model = buildAssignmentWorksheetModel({
+@@ -24,10 +26,19 @@ const questions = [...Object.values(PROOF_ITEMS), twelve, { ...twelve, mode: 'li
+   // What is wrong with the laid-out pages, read while the PDF is made (they are taken away after).
+   const wrong = new Set();
+   const corners = new Set();
++  let gridNumbers = 0;
+   const watch = setInterval(() => {
+     document.querySelectorAll('article td, article th').forEach((cell) => { if (cell.scrollWidth > cell.clientWidth + 1) wrong.add(`cut off: ${cell.textContent}`); });
+     document.querySelectorAll('article svg').forEach((svg) => {
+       const board = svg.getBoundingClientRect();
++      const numbers = [...svg.querySelectorAll('text:not([data-corner])')].filter((node) => svg.getAttribute('aria-label') === 'Grid' && !['x', 'y'].includes(node.textContent)).map((node) => ({ says: node.textContent, box: node.getBoundingClientRect() }));
++      gridNumbers += numbers.length;
++      numbers.forEach(({ says, box }, index) => {
++        if (!Number.isInteger(Number(says))) wrong.add(`not a whole number: ${says}`);
++        // The type's box is taller than its digits: two rows may share a pixel or two of it.
++        const over = numbers.slice(index + 1).find(({ box: other }) => box.left < other.right && other.left < box.right && box.top + 2 < other.bottom - 2 && other.top + 2 < box.bottom - 2);
++        if (over) wrong.add(`printed over each other: ${says} and ${over.says}`);
++      });
+       svg.querySelectorAll('[data-corner]').forEach((name) => {
+         const box = name.getBoundingClientRect();
+         corners.add(name.textContent);
+@@ -48,5 +59,5 @@ const questions = [...Object.values(PROOF_ITEMS), twelve, { ...twelve, mode: 'li
+     document.body.append(page);
+     await page.decode();
+   }
+-  window.__mmPrinted = { questions: questions.length, pageCount, wrong: [...wrong], corners: [...corners].sort() };
++  window.__mmPrinted = { questions: questions.length, pageCount, gridNumbers, wrong: [...wrong], corners: [...corners].sort() };
+ })().catch((error) => { window.__mmPrintError = String(error); });
+diff --git a/tests/browser/proofBuilder.mjs b/tests/browser/proofBuilder.mjs
+index 4d75b41b6..1f140adfa 100644
+--- a/tests/browser/proofBuilder.mjs
++++ b/tests/browser/proofBuilder.mjs
+@@ -159,23 +159,26 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+   if (!issued) {
+     const view = await open('write'); const { page } = view;
+     const on = () => page.evaluate(() => { const { activeElement: here } = document; return here.dataset.proofUp ? `up ${here.dataset.proofUp}` : `${here.closest('[data-proof-line]')?.dataset.proofLine} ${here.dataset.proofField}`; });
++    // The page may be a moment behind the key on a busy machine: it is given five seconds, then read.
++    const lands = async (wanted, words) => { for (let wait = 0; wait < 100 && await on() !== wanted; wait += 1) await page.waitForTimeout(50); assert.equal(await on(), wanted, words); };
+     const statements = () => page.locator('[data-proof-field="statement"]').evaluateAll((menus) => menus.map((menu) => menu.selectedOptions[0].textContent));
+     const words = ['AB = CB', 'BD bisects ∠ABC', '∠ABD ≅ ∠CBD', 'BD = BD'];
+     for (const [index, statement] of words.entries()) {
+-      if (index) { await press(page, '[data-proof-add]', 'Enter'); assert.equal(await on(), `${index + 1} statement`, `${at}: a new line takes the keyboard`); }
++      if (index) { await press(page, '[data-proof-add]', 'Enter'); await lands(`${index + 1} statement`, `${at}: a new line takes the keyboard`); }
+       await choose(page, `[data-proof-line="${index + 1}"] [data-proof-field="statement"]`, statement);
+     }
+     await press(page, '[data-proof-line="4"] [data-proof-uses="3"]');
+     await press(page, '[data-proof-up="4"]', 'Enter');
+-    assert.equal(await on(), 'up 3', `${at}: the keyboard went up with the line`);
++    await lands('up 3', `${at}: the keyboard went up with the line`);
+     assert.equal(await page.locator('[data-proof-uses][aria-pressed="true"]').count(), 0, `${at}: a line now below is not used`);
+-    for (const place of [2, 1, 1]) { await page.keyboard.press('Enter'); assert.equal(await on(), `up ${place}`); }
++    for (const place of [2, 1, 1]) { await page.keyboard.press('Enter'); await lands(`up ${place}`); }
+     assert.deepEqual(await statements(), ['BD = BD', 'AB = CB', 'BD bisects ∠ABC', '∠ABD ≅ ∠CBD'], `${at}: one line went to the top`);
+     await press(page, '[aria-label="Remove line 4"]');
+-    assert.equal(await on(), '3 statement', `${at}: the last line removed`);
++    await lands('3 statement', `${at}: the last line removed`);
+     await press(page, '[aria-label="Remove line 1"]');
+-    assert.deepEqual([await on(), await statements()], ['1 statement', ['AB = CB', 'BD bisects ∠ABC']], `${at}: the first line removed`);
+-    for (let number = 3; await page.locator('[data-proof-add]').count(); number += 1) { await press(page, '[data-proof-add]', 'Enter'); assert.equal(await on(), `${number} statement`, `${at}: also when "Add a line" has gone`); }
++    await lands('1 statement', `${at}: the first line removed`);
++    assert.deepEqual(await statements(), ['AB = CB', 'BD bisects ∠ABC'], `${at}: the first line removed`);
++    for (let number = 3; await page.locator('[data-proof-add]').count(); number += 1) { await press(page, '[data-proof-add]', 'Enter'); await lands(`${number} statement`, `${at}: also when "Add a line" has gone`); }
+     await page.close();
+   }
+ 
+@@ -194,7 +197,7 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+       if (shots) await page.screenshot({ path: path.join(shots, `proof-window-${wide}x${tall}.png`) });
+       const said = `${wide}x${tall}: ${JSON.stringify(reads)}`;
+       if (pinned) assert.ok(reads.slice(3).every((read) => read.clear), `the picture, Given and Prove stay in view at ${said}`);
+-      else assert.ok(reads.some((read) => read.clear) && reads.at(-1).top < reads[1].top, `they scroll with the page and can be read at ${said}`);
++      else assert.ok(reads.slice(0, 5).some((read) => read.clear) && reads.at(-1).top < reads[1].top, `they scroll with the page and can be read near its top, not only at its end, at ${said}`);
+       await page.close();
+     }
+   }
+@@ -230,6 +233,7 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+     await backToStart(page);
+     const late = await page.locator('[data-proof-order] li', { hasText: 'AB = CB' }).locator('button').getAttribute('data-proof-up');
+     await press(page, `[data-proof-up="${late}"]`, 'Enter');
++    await page.waitForFunction((wanted) => document.activeElement?.dataset.proofUp === wanted, late, { timeout: 5000 }).catch(() => {});
+     assert.equal(await page.evaluate(() => document.activeElement?.dataset.proofUp), late, `${at}: the keyboard stays with the line`);
+     assert.match(await page.locator('[data-proof-order] li').nth(3).textContent(), /AB = CB/);
+     assert.equal((await check(page, 2)).isCorrect, true, `${at}: another right order`);
+diff --git a/tests/platform/newCourseWorksheet.test.mjs b/tests/platform/newCourseWorksheet.test.mjs
+index 3be661ab9..d5a7564ba 100644
+--- a/tests/platform/newCourseWorksheet.test.mjs
++++ b/tests/platform/newCourseWorksheet.test.mjs
+@@ -125,11 +125,58 @@ test('a figure to move: the moves and the given figure; the key draws and says t
+   assert.deepEqual(names(graph(image)), ['A(1, 2)', 'B(4, 2)', 'C(1, 6)'], 'a student sees the given figure alone');
+   assert.deepEqual(names(graph(imageKey)), ['A(1, 2)', 'A′′(-1, -1)', 'B(4, 2)', 'B′′(-4, -1)', 'C(1, 6)', 'C′′(-1, 3)']);
+   assert.deepEqual(imageKey.answerLines, ['A′′(−1, −1), B′′(−4, −1), C′′(−1, 3)']);
+-  assert.deepEqual([graph(image).xStep, graph(image).yStep], [1, 1]);
+   assert.deepEqual(names(graph(back)), ['A′(-4, 2)', 'B′(-4, 6)', 'C′(2, 2)']);
+   assert.deepEqual(backKey.answerLines, ['A(−2, 1), B(−2, 3), C(1, 1)']);
+ });
+ 
++test('every number on a printed grid is whole, with room for it, and every corner on a whole number has a line each way', () => {
++  const made = run(ON, `
++    const { installMinimalDom } = await import('${new URL('tests/platform/helpers/minimalDom.mjs', root)}');
++    const { planeFigureItem, PLANE_FIGURE_TIERS } = await import('${new URL('functions/shared/toolMath/planeFigures/planeFigureItems.mjs', root)}');
++    const { renderWorksheetVisual } = await import('${new URL('src/platform/resources/assignmentWorksheetVisuals.js', root)}');
++    installMinimalDom({ localStorage: {}, sessionStorage: {} });
++    const reaching = (far) => ({ ...F.rule, shape: { vertices: [{ name: 'A', x: 1, y: 2 }, { name: 'B', x: far, y: 2 }, { name: 'C', x: 1, y: far }] }, moves: [{ type: 'translate', dx: -1, dy: 0 }] });
++    const compiled = compileTeacherImport(readFileSync('docs/plans/new-courses/teacher-import/Shapes_on_the_Plane.json', 'utf8'));
++    const lesson = []; const find = (node) => { if (Array.isArray(node)) node.forEach(find); else if (node && typeof node === 'object') { if (node.shape && Array.isArray(node.moves)) lesson.push(node); else Object.values(node).forEach(find); } }; find(compiled);
++    if (lesson.length < 10) throw new Error('the lesson: ' + lesson.length);
++    const items = PLANE_FIGURE_TIERS.flatMap((tier) => Array.from({ length: 25 }, (_, seed) => planeFigureItem({ seed, tier }).question));
++    const all = [...Object.values(F), ...lesson, ...items, ...[4, 7, 8, 9, 10, 12, 14, 20, 45, 160, 1200].map(reaching)];
++    const walk = (node) => [node, ...(node.childNodes || []).flatMap(walk)];
++    const number = (node, name) => Number(node.getAttribute(name));
++    return [student, key].flatMap((print) => all.map((q) => {
++      const graph = graphOf(print(q));
++      const nodes = walk(renderWorksheetVisual({ kind: 'graph', graph })).filter((node) => node.localName);
++      const texts = nodes.filter((node) => node.localName === 'text' && node.getAttribute('data-corner') === null && !['x', 'y'].includes(node.textContent)).map((node) => ({ says: node.textContent, x: number(node, 'x'), y: number(node, 'y'), across: node.getAttribute('text-anchor') === 'middle' }));
++      const grid = nodes.filter((node) => node.localName === 'line' && node.getAttribute('stroke') === '#e8eaed').map((node) => ['x1', 'x2', 'y1', 'y2'].map((name) => number(node, name)));
++      const dots = nodes.filter((node) => node.localName === 'circle').map((node) => [number(node, 'cx'), number(node, 'cy')]);
++      return { far: Math.max(...graph.points.flatMap(({ x, y }) => [x, y].map(Math.abs))), texts, across: grid.filter(([a, b]) => a === b).map(([x]) => x), up: grid.filter(([, , a, b]) => a === b).map(([, , y]) => y), dots: graph.points.map(({ x, y }, index) => ({ x, y, at: dots[index] })) };
++    }));`);
++  assert.ok(made.length > 150);
++  made.forEach(({ far, texts, across, up, dots }) => {
++    assert.ok(texts.length >= 4, `a figure reaching ${far} has numbers`);
++    texts.forEach(({ says }) => assert.match(says, /^-?[1-9]\d*$/, `"${says}", a figure reaching ${far}`));
++    const row = texts.filter((text) => text.across).sort((a, b) => a.x - b.x);
++    // A digit of the printed 9 px type is 5 px wide, a minus sign less.
++    row.slice(1).forEach((text, index) => assert.ok(text.x - row[index].x >= 5 * Math.max(text.says.length, row[index].says.length) + 1, `${row[index].says} and ${text.says}, reaching ${far}`));
++    const column = texts.filter((text) => !text.across).map(({ y }) => y).sort((a, b) => a - b);
++    column.slice(1).forEach((y, index) => assert.ok(y - column[index] >= 9, `reaching ${far}`));
++    if (far <= 14) dots.forEach(({ x, y, at }) => [[x, at[0], across], [y, at[1], up]].forEach(([value, place, lines]) => assert.ok(!Number.isInteger(value) || lines.some((line) => Math.abs(line - place) < 0.01), `${value} has a line, reaching ${far}`)));
++  });
++});
++
++test('the empty lines of a proof to write do not say how long it is', () => {
++  const [short, long] = run(ON, `
++    const { figure, ...plain } = P.write;
++    const line = (id, from) => ({ id, text: 'Line ' + id, because: from ? [{ reason: 'Given step', from }] : [{ reason: 'Given' }] });
++    const ids = ['a', 'b', 'c', 'd', 'e', 'f'];
++    // The same six statements to choose from. One proof needs two of them, the other all six.
++    const two = { ...plain, prove: 'f', statements: ids.map((id) => line(id, id === 'f' ? ['a'] : null)) };
++    const six = { ...plain, prove: 'f', statements: ids.map((id, index) => line(id, index ? [ids[index - 1]] : null)) };
++    return [two, six].map((q) => [tableOf(student(q)).rows.length, tableOf(key(q)).rows.length]);`);
++  assert.deepEqual([short[1], long[1]], [2, 6], 'the two proofs are not the same length');
++  assert.deepEqual([short[0], long[0]], [6, 6]);
++});
++
+ test('naming the moves and writing the rule: both figures, and only the key has the answer', () => {
+   const found = run(ON, 'return ["moves", "rule", "turn"].map((name) => [student(F[name]), key(F[name])]);');
+   const answers = [['1. Rotate 90° counterclockwise about (0, 0)', 'Other moves can be right too.'], ['(x, y) → (x − 5, y + 1)'], ['(x, y) → (y, −x)']];
+
+base-commit: 3a96ad6f07a9e7ec8a688700562289cba2798150
+-- 
+2.43.0
+
+
+From ddfb502bcc64ced916dadefcb874e6fe5a18b3d5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:10:19 +0000
+Subject: [PATCH 2/4] Switch ledger: the printed grid
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../platform/resources/assignmentWorksheetVisuals.js.json | 8 +++++++-
+ .../src/platform/resources/newCourseWorksheet.js.json     | 2 +-
+ 2 files changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+index 44ad7f085..143c51eab 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+@@ -1,7 +1,13 @@
+ [
+ {"key":"1581f36b2cc056b5","at":"+280","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
++{"key":"429cce2632c5db39","at":"+146,2","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
+ {"key":"494562df1fb79de3","at":"+234,7","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
+ {"key":"66e728a28205388b","at":"+9","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
+ {"key":"6be12db1cb6e9667","at":"+263,2","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
+-{"key":"89f4fd11f0503a95","at":"+466,2","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"}
++{"key":"7c091303701d3b40","at":"+170","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
++{"key":"89f4fd11f0503a95","at":"+466,2","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
++{"key":"a4a446ead34d2d8c","at":"+163","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
++{"key":"a516919d5ad0a89c","at":"+73,13","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
++{"key":"dea6ce0cf41ca9e6","at":"+149","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
++{"key":"f4716ef2ee9e5815","at":"+153","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+index 12dd2530e..fe7d1d0c8 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"0bdda6b7ccd6858b","at":"+1,131 (added)","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"}
++{"key":"07a3ddcdbf2e15d4","at":"+1,129 (added)","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"}
+ ]
+-- 
+2.43.0
+
+
+From 1976e339d1e2b77d633451985ee40f85059dcc8f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:14:25 +0000
+Subject: [PATCH 3/4] Exact answers: a question's own hint in Corrections is
+ held by a test
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ tests/platform/exactAnswerPads.test.mjs | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/tests/platform/exactAnswerPads.test.mjs b/tests/platform/exactAnswerPads.test.mjs
+index a75f1cc4d..0181bcc3d 100644
+--- a/tests/platform/exactAnswerPads.test.mjs
++++ b/tests/platform/exactAnswerPads.test.mjs
+@@ -81,3 +81,12 @@ test('every screen says how to write the kind of answer it asks for', () => {
+   const corrections = mount(Corrections, { field, prompt: PROMPT, value: '', onChange: () => {} }).output;
+   assert.ok(says(corrections), 'a Test\'s Corrections');
+ });
++
++test('a hint the question brings is shown in Corrections, not the general line', async () => {
++  const { exactAnswerSecureEntry } = await import('../../src/platform/interaction/exactAnswerKeys.js');
++  const field = { id: 'answer', label: 'Answer', answerForm: 'exactAnswer' };
++  const general = exactAnswerSecureEntry(field, 'Find sin θ.').hint;
++  assert.ok(general);
++  assert.equal(exactAnswerSecureEntry({ ...field, responseHint: ' Leave the root in your answer. ' }, 'Find sin θ.').hint, 'Leave the root in your answer.');
++  assert.equal(exactAnswerSecureEntry({ ...field, responseHint: ' ' }, 'Find sin θ.').hint, general);
++});
+-- 
+2.43.0
+
+
+From 56de40b82d80a3e0590703af902c9ed1f6048592 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:14:57 +0000
+Subject: [PATCH 4/4] The test of a question's own hint uses a field a real
+ screen has
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ tests/platform/exactAnswerPads.test.mjs | 12 +++++-------
+ 1 file changed, 5 insertions(+), 7 deletions(-)
+
+diff --git a/tests/platform/exactAnswerPads.test.mjs b/tests/platform/exactAnswerPads.test.mjs
+index 0181bcc3d..92919b102 100644
+--- a/tests/platform/exactAnswerPads.test.mjs
++++ b/tests/platform/exactAnswerPads.test.mjs
+@@ -82,11 +82,9 @@ test('every screen says how to write the kind of answer it asks for', () => {
+   assert.ok(says(corrections), 'a Test\'s Corrections');
+ });
+ 
+-test('a hint the question brings is shown in Corrections, not the general line', async () => {
+-  const { exactAnswerSecureEntry } = await import('../../src/platform/interaction/exactAnswerKeys.js');
+-  const field = { id: 'answer', label: 'Answer', answerForm: 'exactAnswer' };
+-  const general = exactAnswerSecureEntry(field, 'Find sin θ.').hint;
+-  assert.ok(general);
+-  assert.equal(exactAnswerSecureEntry({ ...field, responseHint: ' Leave the root in your answer. ' }, 'Find sin θ.').hint, 'Leave the root in your answer.');
+-  assert.equal(exactAnswerSecureEntry({ ...field, responseHint: ' ' }, 'Find sin θ.').hint, general);
++test('a hint the question brings is shown in Corrections, not the general line', () => {
++  const hintOf = (extra) => keys.exactAnswerSecureEntry({ ...field, ...extra }, PROMPT).hint;
++  assert.ok(hintOf({}));
++  assert.equal(hintOf({ responseHint: ' Leave the root in your answer. ' }), 'Leave the root in your answer.');
++  assert.equal(hintOf({ responseHint: ' ' }), hintOf({}));
+ });
+-- 
+2.43.0
+
