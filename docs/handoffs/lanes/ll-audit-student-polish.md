@@ -4,6 +4,17 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### GRADES-CAUGHT-UP (teacher first hour lane), recut, read 2026-12-23: TAKE, once the owner says yes
+
+- sha256 read: `370ca61537410a90c89f49e0406ad3999e1bf41a65b122d86b822eac8c9074b4`. Tree on main `2e9ff54b9`: `cae79d599c546e48633b364ea40bf9c1aa14d34e`, as stated. It replaces `8065012a…e480`, whose verdict is further down.
+- First load by content 0 on all three. Ledger 0, lint 0.
+- **The change I asked for is made**, and nothing else under `src/` moved: a Test waiting for its teacher no longer counts as open work. The words are the same.
+- **Its new test** takes a Test through eight stages by the app's own rules, and fails with the first cut's rule. I added the stage it leaves out, a Review still to do: Grades then says there is open work, which is right.
+- Faults planted: 6, all red. 79 of 79 tests that touch Grades and its list. `studentGradesRaise` passes in the browser at 1366 by 768 and 390 by 844.
+- **Not run:** the whole suite on this cut. The lane's full gates are queued and not in; its 22,158 passes were on the cut before. Also not run: the rules suite, build:firebase, Firefox, Safari.
+
+**The question to put to the owner** is the one already asked below: when nothing can be made up but a student still has open work, may Grades say "Nothing to make up right now. You still have open work in Assignments." instead of "You're all caught up"?
+
 ### Batch 2, four recuts, read 2026-12-23: all TAKE, once the owner says yes
 
 Read at `claude/lane-polish-student-screens` @ `fdd08e222`, rebuilt on main `2e9ff54b9`. Trees as the lane states. Ledger 0 and lint 0 for each. These replace the four TAKE WITH CHANGE verdicts in the batch 2 table below; the other six patches of batch 2 are byte for byte the ones I read.
@@ -27,7 +38,7 @@ Read at `claude/lane-polish-student-screens` @ `fdd08e222`, rebuilt on main `2e9
 
 The questions for the owner are the ones listed under batch 2 below, unchanged. For row 212, add: it makes Home's first load 1 byte larger.
 
-### GRADES-CAUGHT-UP (teacher first hour lane), read 2026-12-23: TAKE WITH CHANGE, once the owner says yes
+### REPLACED BY THE RECUT ABOVE, kept for the record: GRADES-CAUGHT-UP `8065012a…e480`, read 2026-12-23: TAKE WITH CHANGE, once the owner says yes
 
 - sha256 read: `8065012a6e39783d3b3dd24c31d927b498cb26194b0cf4e32e4b10a0499ce480`, `slice-patches/grades-caught-up.patch` on `claude/lane-review-teacher-first-hour`. Trees rebuilt: `143559eb305e0d58ad7302bc8c3837a21cea1215` on main `e9327740c` and `5744e22607a9cab1d8f9bf0b59ff85a0f8291063` on main `2e9ff54b9`, both as stated.
 - First load by content 0 on sign-in and both Homes. Ledger 0, lint 0. No grade and no server function changes.
