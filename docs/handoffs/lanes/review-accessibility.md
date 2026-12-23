@@ -855,6 +855,26 @@ menu, which is a picture. Every focus ring is 3:1 or better but for F1 (the answ
 
 **Not covered:** a real screen reader; what comes after a button's first press; more than the first 40 different buttons on the classic Home; the date box of the Path Simulator going backwards; Weekly Path, Class, Families and TEAMS; phones.
 
+## Three patches for TEKS & Mastery, held (23 December 2026, 05:08 UTC)
+
+Base: main `e9327740ce0d4e8ab2805dd6f0a304740c2a7eb0`. Each stands alone on it. Cut at the lanes lead's request; nothing is applied to main.
+
+| `slice-patches/` | Box | What | sha256 of the file | Tree on the base |
+| --- | --- | --- | --- | --- |
+| `TEKS-COURSE-CHOSEN-SAID.patch` | d | F55, the courses: `aria-pressed` on the five course buttons and the course cards of TEKS Pathway | `d3225ff5109e838e5f1bde4f8df271bff07ee846e1e3c144f88b8725ecbfa9eb` | `dbda51517163f73128f88aedc64d2ff5c4f8b892` |
+| `TEKS-PATHWAY-KEEPS-PLACE.patch` | d | F56, TEKS Pathway: focus goes to the card just chosen | `25802e7d832a06ab1097c999d78bdaf488123c48c87d20afc082f53ed6240ed3` | `b44d554e1d4123ca4e248c9c5ec3c0301dedd494` |
+| `TEKS-PATHWAY-WORDS.patch` | a, for the owner | P53: TEKS Pathway in a teacher's words; the table for the owner is in its note | `2a1f102abc414fe6a24211d9469dc9420dbd1784b0563ecc17e5beb3fd7a5060` | `7084fdeb2c3d5869f43416c060e009ac708e6670` |
+
+**Not cut, because the teacher-data lane already has them:** P47 and "Full JSON" (its `TEKS-WORDS`), P48 and the six views' half of F55 (its `TEKS-SCREEN-BUTTONS`). P52, the line under the courses, is in the STAAR wording lane's patch.
+The Library's half of F55 and F56 went to that lane, and F57 to the student-screens lane.
+
+- Each patch: its test is red without the product change; ledger against main, lint and the theme-colour audit exit 0; the platform tests that name this screen, and the guards, pass (`texasLogicGuard` too, count unchanged). **The full platform suite was not run.**
+- **With the other lanes' patches:** the three together were tried before and after `TEKS-OPENS-ON-CLASS-COURSE` with `TEKS-PATHWAY-TEST` and `TEKS-SCREEN-BUTTONS`; `TEKS-WORDS`; `TEKS-COUNTS-SUBMITTED-WORK`; and `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` (`8f80f5ac…`). Every file applies
+  and every test of the screen passes. **One thing collides, as it does among those lanes' own patches: the ledger record** `docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json`, which each patch creates. Whichever lands second is cut again for it.
+- First load, by content: 740 files with and without each; the only product file that differs is `TexasStandardsDashboard.js` (+48, +68 and −218 bytes), which is in no first load. The budget exits 0.
+- In the sealed rig, all three on: after Enter on a card, focus is on that standard in the middle card, with its ring, and in view; before, it was on the page body. The computed names say "pressed: true" on one course only. Picture, before and after:
+  `review-accessibility/teks-pathway-before-and-after.png`
+
 # Comparison, all parts
 
 ## Against the conformance report draft

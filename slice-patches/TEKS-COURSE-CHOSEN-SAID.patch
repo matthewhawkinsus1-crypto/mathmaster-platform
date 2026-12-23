@@ -1,0 +1,104 @@
+diff --git a/docs/plans/switch-ledger/notes/teks-course-chosen-said.md b/docs/plans/switch-ledger/notes/teks-course-chosen-said.md
+new file mode 100644
+index 000000000..8e43cbfa3
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teks-course-chosen-said.md
+@@ -0,0 +1,9 @@
++# TEKS & Mastery says which course is chosen (lane: accessibility review, F55)
++
++Box **d (a fix)**. Nothing on the screen looks different.
++
++**What was wrong:** which course is chosen was told by colour alone, on the five course buttons and on the course cards of TEKS Pathway. A screen reader read five equal buttons, and pressing one said nothing.
++
++**What changes:** each of those buttons says whether it is pressed (`aria-pressed`). The six view buttons get the same from `teks-screen-buttons.md`, another lane's patch, and are not touched here.
++
++Held by `tests/platform/teksCourseChosenSaid.test.mjs` (red without the change).
+diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+new file mode 100644
+index 000000000..6e14f06b4
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"39989515052504c4","at":"+559","box":"d","what":"TEKS & Mastery says which course is chosen, not by colour alone (accessibility review, F55); notes/teks-course-chosen-said.md"},
++{"key":"b48d2df90f91d82c","at":"+81","box":"d","what":"TEKS & Mastery says which course is chosen, not by colour alone (accessibility review, F55); notes/teks-course-chosen-said.md"}
++]
+diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
+index 8605e87bb..b3ec72da2 100644
+--- a/src/TexasStandardsDashboard.jsx
++++ b/src/TexasStandardsDashboard.jsx
+@@ -78,6 +78,7 @@ const CourseTabs = ({ selectedCourseId, onSelect }) => (
+         key={course.id}
+         type="button"
+         onClick={() => onSelect(course.id)}
++        aria-pressed={selectedCourseId === course.id}
+         style={{
+           border: selectedCourseId === course.id ? '2px solid #1a73e8' : '1px solid var(--mm-border)',
+           background: selectedCourseId === course.id ? 'var(--mm-primary-soft)' : 'var(--mm-surface)',
+@@ -555,6 +556,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+                     type="button"
+                     disabled={!getTexasStandardsForCourse(course.id).length}
+                     onClick={() => handleCourseSelect(course.id)}
++                    aria-pressed={selectedCourseId === course.id}
+                     style={{ minWidth: '112px', padding: '10px', borderRadius: '9px', border: selectedCourseId === course.id ? '2px solid #1a73e8' : '1px solid var(--mm-border)', background: selectedCourseId === course.id ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', color: course.registryStatus === 'active' ? 'var(--mm-text-strong)' : 'var(--mm-text-subtle)', cursor: course.registryStatus === 'active' ? 'pointer' : 'default' }}
+                   >
+                     <strong>{course.label}</strong>
+diff --git a/tests/platform/teksCourseChosenSaid.test.mjs b/tests/platform/teksCourseChosenSaid.test.mjs
+new file mode 100644
+index 000000000..1239a4054
+--- /dev/null
++++ b/tests/platform/teksCourseChosenSaid.test.mjs
+@@ -0,0 +1,53 @@
++// TEKS & MASTERY SAYS WHICH COURSE IS CHOSEN, NOT BY COLOUR ALONE (accessibility review, F55; WCAG 4.1.2).
++//
++// The five course buttons, and the course cards of TEKS Pathway, showed the chosen course by colour only. Each says
++// whether it is pressed now, and exactly one does, before and after another is chosen.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let Dashboard;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  Dashboard = (await loader.ssrLoadModule('/src/TexasStandardsDashboard.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++const loadServerMastery = async () => [];
++
++/** Every button drawn, a component's own output included, that is for a course. */
++const everyButton = (node, out = []) => {
++  if (Array.isArray(node)) node.forEach((child) => everyButton(child, out));
++  else if (node && typeof node === 'object') {
++    if (node.type === 'button') out.push(node);
++    if (typeof node.type === 'function' && node.type.name === 'CourseTabs') everyButton(node.type(node.props), out);
++    everyButton(node.props?.children, out);
++  }
++  return out;
++};
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : typeof node === 'string' ? node : words(node?.props?.children ?? ''));
++const COURSE = /^(Grade [678]|Algebra I|Algebra II)(?=TEKS|Standards|$)/;
++const courseButtons = (view) => everyButton(view.output).map((button) => ({ button, name: words(button).match(COURSE)?.[1] })).filter((entry) => entry.name);
++const pressed = (view) => courseButtons(view).filter(({ button }) => button.props['aria-pressed'] === true).map(({ name }) => name);
++
++test('one course button is the pressed one, and it is the course on the screen', () => {
++  const view = mount(Dashboard, { loadServerMastery });
++  assert.equal(courseButtons(view).length, 5, 'the five course buttons are read');
++  for (const { button, name } of courseButtons(view)) assert.equal(typeof button.props['aria-pressed'], 'boolean', name);
++  assert.deepEqual(pressed(view), ['Algebra I']);
++  courseButtons(view).find(({ name }) => name === 'Grade 7').button.props.onClick();
++  assert.deepEqual(pressed(view), ['Grade 7']);
++});
++
++test('the course cards of TEKS Pathway say the same', () => {
++  const view = mount(Dashboard, { loadServerMastery });
++  findElement(view.output, (element) => element.type === 'button' && element.props.children === 'TEKS Pathway').props.onClick();
++  assert.equal(courseButtons(view).length, 10, 'five buttons and five cards');
++  courseButtons(view).at(-1).button.props.onClick();
++  const chosen = pressed(view);
++  assert.equal(chosen.length, 2);
++  assert.equal(chosen[0], chosen[1]);
++});
