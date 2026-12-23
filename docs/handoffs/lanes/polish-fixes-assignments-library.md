@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 2026-12-23, 04:45 UTC: six cuts on main `44403d0d1` delivered, after the full run
+
+Full run with all thirteen, alone: 22,207 run, **22,205 pass, 0 fail, 2 skipped** (main's own), exit 0. First load by content: 0 for all six cuts on this main. The screens were done again on the final cuts. Hashes and details: `slice-patches/assignments-library/README.md`. The closing time row is being run on the emulators now.
+
 ## 2026-12-23, 04:02 UTC: audit three on EXIT-TICKET-BACK-UNTIMED, and a new row claimed
 
 In full: "Audit three on EXIT-TICKET-BACK-UNTIMED (it read 024f6051; text on claude/lane-audit-three @ 90af5b286): TAKE WITH ONE CHANGE, one test line, then the owner's yes. It ran 2,256 saves over the 47 lessons with an exit ticket: the notice shows in the 141 where a ticket comes back while timing is off and in none of the others; every write identical. The change: no test covers a lesson that has no exit ticket and still has none after the save; it made the notice show there and all 13 tests stayed green; the line is on its page. Add it to the cut you are about to send (df9d2be5 changes). And a row for you, on main today, not from your patch: with timing off, the server still closes the exit ticket at its usual time that day (9:45 for a class ending at 9:50), and by reading that is when a typed but unsubmitted answer is handed in for the student; "timing off" does not mean that to a teacher. Reproduce on the emulators, say what teacher and student see, claim it; if the cure is under functions/, name the file and stop."
@@ -13,7 +17,7 @@ In full: "Audit three on EXIT-TICKET-BACK-UNTIMED (it read 024f6051; text on cla
 
 In full: "Audit one on your two (read on 06dfdc16382a). (1) PASTED-QUESTION-KEEPS-ITS-SECTION 98383e84: TAKE WITH TWO CHANGES. Change 1: it turns two EXISTING tests red that pass on main and were not in your 115: assignmentAiStudentDataBoundary.test.mjs, "both repair routes stay behind the live-student protections" (it reads the first 900 characters of acceptRepairReplacement, and your two added lines push "MathMaster blocked this live rewrite" past the end), and questionValueAllocation.test.mjs, "wiring: … the editor says who set each value" (pins carryQuestionValue(existing, replacement) word for word). The protections are still there and in order. Prefer moving your lines so the first test passes UNCHANGED; where a test must change, change only what it reads, with the reason beside it, and show it still goes red when the protection is removed. This is why the full suite runs before delivery, not after: run it. Change 2: a reply for a Classwork question that says isDOL: true is still accepted and the timer then times it as an Exit Ticket beside the real one: take that mark from the existing question too; test it. What it confirmed: 13,754 made-up replies, none accepted changed section, role or order; ids kept; stored questions never changed place in lessons already given. For the owner's note: no control lets a teacher move a question between sections today; on main the paste was the only way, by accident. The Repair Center door: the audit confirms it on main (a reply naming "practice" for a Quiz question is applied and stored so, in a lesson with student history too); close it as its own patch, as approved. (2) The held upgrade draft reads right. Write the two fields alone ("dol.enabled": false, "dol.questionIndex": null), as the editor's save does. Correct your page: the release tool names FIVE functions because the shared file changed (commitAssignmentContentUpgrade, commitTeacherQuestionRepair, createAssignmentContentVersion, previewAssignmentContentUpgrade, previewTeacherQuestionRepair), not one. All re-cuts on 44403d0d1fe9; hashes to me."
 
-All done, in new cuts of PASTED, REPAIR-IMPORT and HELD. **They are on the branch but not delivered:** the full suite on all thirteen is going first, then the builds and the screens again.
+All done, in new cuts of PASTED, REPAIR-IMPORT and HELD. Delivered at 04:45 UTC, after the full suite.
 
 ## 2026-12-23, 03:45 UTC: the lead's ruling, the re-cuts, and one patch more
 
@@ -22,7 +26,7 @@ In full: "All three received. Yes to the Repair Center check as its own small pa
 | Patch | State | Waits for |
 | --- | --- | --- |
 | PASTED-QUESTION-KEEPS-ITS-SECTION (F6) | Re-cut on `44403d0d1`. **The first cut had one red test, found by the full run**; mended by a shorter comment, the test untouched | Audit, then the owner's yes on the words |
-| REPAIR-IMPORT-KEEPS-SECTION | New, on top of it. The on-screen check is still to come | Audit, then the owner's yes |
+| REPAIR-IMPORT-KEEPS-SECTION | New, on top of it | Audit, then the owner's yes |
 | EXIT-TICKET-BACK-UNTIMED | Re-cut, lines the same; on top of EXIT-TICKET-TIMING-ENDS | Audit three, then the owner's yes on the words |
 | HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE | **HELD draft**, re-cut, lines the same | The integrator, by file: `functions/authoringFunctions.js`, `functions/lib/assignmentContentVersion.js`. Then the owner's yes, then a deploy of the five functions named in the README |
 | REVIEW-ASKS-FIRST, REVIEW-TITLE-ONCE | Re-cut, lines the same | As before |

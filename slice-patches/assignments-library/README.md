@@ -42,7 +42,7 @@
 
 **Re-cut on main `44403d0d1` (tree `217716fa846d`), 23 December, by the lead's order:** the five rows above that say so. Old patch against new, line for line: every added and removed line in products, tests and notes is the same in `REVIEW-ASKS-FIRST` and `REVIEW-TITLE-ONCE`, and in `EXIT-TICKET-BACK-UNTIMED` but for one test line that audit three asked for; only their ledger records were made again. `PASTED-QUESTION-KEEPS-ITS-SECTION` and `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` changed for audit one's points as well; each part below says how. The other seven patches apply cleanly on this main as they were. `REVIEW-TITLE-ONCE` is on main now, not on #901's branch: when #901 lands its ledger record will meet this one.
 
-**What the runs below were on:** the on-screen checks were done on the cuts on `06dfdc163`.
+**What the runs below were on:** the student's screens for the paste, the paste in the question editor, the Repair Center and the upgrade screen were all done again on the final cuts on `44403d0d1`. `EXIT-TICKET-BACK-UNTIMED` was seen on its cut on `06dfdc163`, whose product lines are the same.
 
 ## `PASTED-QUESTION-KEEPS-ITS-SECTION`
 
@@ -72,7 +72,8 @@ Done on the real app with its real functions on emulators, on the shared sealed 
 - **With the patch:** refused before anything is staged: "Question 2: This replacement would take the question out of its section, Quiz. Nothing was changed. Ask the AI to keep the question in the same section, then paste its answer again." One such question refuses the whole reply, as any unsafe one does. A reply that keeps the section, or leaves it out, is staged exactly as before. A reply cannot set or remove `isDOL`.
 - **It serves three screens**, because they share the import: the question editor's Repair Center, the teacher's review of a lesson, and the repair of an unfinished upload.
 - **Tests:** `repairImportKeepsSection.test.mjs`, 4; six planted faults, each red.
-- **The on-screen check is still to come.**
+- **On the real app, 1366 by 768** (Assignments, ⋮, Edit Questions, Repair Center, "Paste JSON instead of uploading a file"; the teacher's flag was put there by script): without this patch "1 repaired question staged", and after Apply Repairs the quiz question is stored as practice. With it, refused in the words above; a reply that names no role is staged, applied, and stays quiz.
+- **Not opened on a screen:** the other two doors, the teacher's review of a lesson and the unfinished upload.
 
 ## `EXIT-TICKET-BACK-UNTIMED`
 
@@ -142,7 +143,7 @@ Reproduced in the demo school on this main, on the shared sealed rig (`claude/la
 | Full platform run, alone, on the final tree of the six (`77d5f172cf90`), 22 December 23:40 to 00:30 UTC | 22,125 run: **22,123 pass, 0 fail, 2 skipped** (exit 0). The two skipped are main's own (`real callable…`, marked SKIP) |
 | Full platform run, alone, on the final tree of all eight (`16371313990a`), 23 December 00:30 to 01:16 UTC | 22,127 run: **22,125 pass, 0 fail, 2 skipped** (exit 0), the same two skipped |
 | Full platform run, alone, on main `06dfdc163` with all nine (tree `5d2c95cc27d6`), 23 December 02:38 to 03:24 UTC | 22,180 run: **22,178 pass, 0 fail, 2 skipped** (exit 0), the same two skipped |
-| Full platform run on main `44403d0d1` with all thirteen, final cuts (tree `571396a5fe9c`) | **Going. Nothing here is delivered until it ends** |
+| Full platform run, alone, on main `44403d0d1` with all thirteen (tree `571396a5fe9c`), 23 December 03:54 to 04:38 UTC | 22,207 run: **22,205 pass, 0 fail, 2 skipped** (exit 0), the same two skipped. One test line was added to `EXIT-TICKET-BACK-UNTIMED` after it began; that file was run alone since, 13 of 13 |
 | Browser, all eight together, every request to another machine blocked and logged | `journeys.mjs`, all 13 journeys at 1366 x 768: pass. The pictures' screens opened again too. No request left for another machine but the rig's own proof calls, all refused |
 | `REVIEW-ASKS-FIRST`, `OLDER-LESSON-WORDS` | Not in the run on the six. The tests that name the files they change passed (646 and 674) before the last re-cut, and the tests changed by it pass after. First load measured again on these cuts |
 | Each patch alone | Its own tests pass; lint of the combined tree, and of the re-cut pacing patch, is clean; switch ledger exit 0; build and first-load check exit 0 |
@@ -165,7 +166,7 @@ Reproduced in the demo school on this main, on the shared sealed rig (`claude/la
 
 Measured with `compare.mjs`, both builds with the same commit and time, file names held still. For seven of the eight: sign-in, student Home and teacher Home **0 bytes, no file changed**. `OLDER-LESSON-WORDS`: student Home and teacher Home **40 bytes smaller** as written (4 compressed, names held still), sign-in 0; the one file is `storedAssignmentV5`.
 
-`EXIT-TICKET-BACK-UNTIMED`, `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` and `PASTED-QUESTION-KEEPS-ITS-SECTION`, each measured against main `06dfdc163`: **0 bytes, no file changed**, on all three pages.
+`EXIT-TICKET-BACK-UNTIMED`, `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` and `PASTED-QUESTION-KEEPS-ITS-SECTION`, each measured against main `06dfdc163`: **0 bytes, no file changed**, on all three pages. Measured again on `44403d0d1`, with `REVIEW-ASKS-FIRST`, `REVIEW-TITLE-ONCE` and `REPAIR-IMPORT-KEEPS-SECTION`: the same for all six.
 
 ## The pictures, before and after
 
@@ -222,3 +223,7 @@ Before on the left, after on the right. "After" has all the patches in, so a pic
 **`HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE`** (left: main; right: with the patch, about six seconds after the save)
 
 ![](pictures/exit-ticket-upgrade.jpg)
+
+**`REPAIR-IMPORT-KEEPS-SECTION`** (left: without; right: with the patch, the same reply)
+
+![](pictures/repair-center-refused.jpg)
