@@ -2,6 +2,10 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-23, 05:00 UTC: older iPads, re-checked on today's main, with a held cure
+
+`safari-firefox-walk/older-safari.md`, patch `slice-patches/open-on-older-safari.patch` (waits for the owner). On `main` `e9327740c`, with old Safari copied in Chromium: without it nobody gets past sign-in; with it, sign-in on the real functions and 20 of 20 lesson steps work. No source file changes. +93 bytes on both Homes, 0 on sign-in.
+
 ## 2026-12-23, 04:45 UTC: corrections after the audit
 
 Audit: `ll-audit-browser-walk.md` on `claude/lane-ll-audit-browser-walk`. Nothing got out. What changes here:

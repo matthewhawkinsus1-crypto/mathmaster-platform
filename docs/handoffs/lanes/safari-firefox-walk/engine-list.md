@@ -40,6 +40,8 @@ Read from the source at `main` `5f52032`, 23 December 2026. **Nothing here was s
 | `Object.hasOwn`, `.at()`, `structuredClone`, `crypto.randomUUID` | 15.4 (from memory) | Errors | hidden behind row 1 |
 | `text-wrap: balance` | 17.5 (from memory) | Line breaks less even; harmless | 3 files |
 
+**Row 1 has a held cure:** `older-safari.md`. It covers iPadOS 15.4 to 16.3; the rows of this table would then show.
+
 **So for Safari 15 only row 1 matters: nothing after it is reached.** Rewriting the look-behinds for old Safari would not be enough by itself. The compiler turns them into the same expression made later, which old Safari refuses too.
 
 ## Looked at and found sound

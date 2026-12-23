@@ -1,0 +1,371 @@
+HELD DRAFT. Not for merging without the owner's yes: it decides which iPads are supported, and adds bytes to the first load.
+Base commit: e9327740ce0d4e8ab2805dd6f0a304740c2a7eb0
+Tree after:  63f9eb5b24427c7e7b3403bdadcfb494966672ee
+Details: docs/handoffs/lanes/safari-firefox-walk/older-safari.md
+
+diff --git a/index.html b/index.html
+index 9ae264178..cbe843225 100644
+--- a/index.html
++++ b/index.html
+@@ -39,6 +39,8 @@
+       html[data-theme='dark'] .mm-boot-recovery { background: #1b1e25; color: #f3f5f9; border-color: #7a3330; }
+       html[data-theme='dark'] .mm-boot-recovery h1 { color: #ffb4ab; }
+     </style>
++    <!-- For Safari before 16.4 alone (see the file). -->
++    <script>try { new RegExp('(?<!a)b'); } catch { document.write('<script src="/look-behind-for-old-safari.js"><\/script>'); }</script>
+     <title>MathMaster</title>
+   </head>
+   <body>
+diff --git a/public/look-behind-for-old-safari.js b/public/look-behind-for-old-safari.js
+new file mode 100644
+index 000000000..d38a89a0e
+--- /dev/null
++++ b/public/look-behind-for-old-safari.js
+@@ -0,0 +1,167 @@
++/*
++ * LOOK-BEHIND FOR A BROWSER THAT CANNOT READ IT (Safari before 16.4: every iPad that stops at iPadOS 15).
++ *
++ * index.html loads this file only where `new RegExp('(?<!a)b')` fails; no other browser fetches it. The build
++ * (vite.config.js, build.target) writes every look-behind as `new RegExp("…")`, so replacing window.RegExp before
++ * the app loads is enough: no source file is changed for it.
++ *
++ * HOW. The rule "a match may start at i only if what stands before i fits" is tried by hand: find the rest of the
++ * pattern, look at the text before it, and go on one character later when that does not fit. That is exactly what a
++ * look-behind at the START of a pattern, or of each of its top-level alternatives, means. A few patterns hold one in
++ * the middle; SAME lists each beside alternatives that mean the same and have it at the start. Any other is refused
++ * with a SyntaxError, as this browser would. tests/platform/lookBehindForOldSafari.test.mjs takes every look-behind in
++ * the source, and fails when one is refused here or finds anything the browser's own does not.
++ */
++(function install(scope) {
++  'use strict';
++  var Native = scope.RegExp;
++  var HAS = /\(\?<[=!]/;
++  var NUMBER = '(?:\\d+(?:\\.\\d+)?|\\\\[dt]?frac\\{\\d+(?:\\.\\d+)?\\}\\{\\d+(?:\\.\\d+)?\\})';
++  var SIGNS = '[+-]{0,2}';
++  var COEFFICIENT = '(?:' + NUMBER + '|\\(' + SIGNS + NUMBER + '\\)|\\{' + SIGNS + NUMBER + '\\})';
++  var NEVER = function (groups) { return '(?:(?!)' + groups + ')?'; }; // keeps the numbers of groups another alternative holds
++  var SAME = {};
++  // src/components/common/mathSegments.js, TYPED_RADICAL
++  SAME['(?<!\\\\)(?:cbrt|(sqrt)|(?<![A-Za-z]{2})root\\(\\s*(\\d+|[A-Za-z])\\s*\\))\\s*(?=\\()'] = [
++    '(?<!\\\\)cbrt\\s*(?=\\()' + NEVER('()()'),
++    '(?<!\\\\)(sqrt)\\s*(?=\\()' + NEVER('()'),
++    '(?<!\\\\)(?<![A-Za-z]{2})' + NEVER('()') + 'root\\(\\s*(\\d+|[A-Za-z])\\s*\\)\\s*(?=\\()'];
++  // src/platform/contract/semanticValidation.js, ALGEBRAIC_TERM
++  SAME['(?:^|[\\d)]|(?<![A-Za-z])[A-Za-z])\\s*[-−]\\s*(?:[\\d(]|[A-Za-z](?![A-Za-z]))|\\d\\s*[A-Za-z](?![A-Za-z])'] = [
++    '(?:^|[\\d)])\\s*[-−]\\s*(?:[\\d(]|[A-Za-z](?![A-Za-z]))',
++    '(?<![A-Za-z])[A-Za-z]\\s*[-−]\\s*(?:[\\d(]|[A-Za-z](?![A-Za-z]))',
++    '\\d\\s*[A-Za-z](?![A-Za-z])'];
++  // src/platform/language/speechText.js: the word before a minus sign
++  SAME['(?<![^\\s\\-−])(?!(?<=\\s)\\s)([^\\s\\-−]*)\\s*[-−]\\s*(?=[A-Za-z0-9.(√]|[-−]\\s*[A-Za-z0-9.(√])'] = [
++    '(?<![^\\-−])([^\\s\\-−]*)\\s*[-−]\\s*(?=[A-Za-z0-9.(√]|[-−]\\s*[A-Za-z0-9.(√])',
++    '(?<=\\s)(?!\\s)([^\\s\\-−]*)\\s*[-−]\\s*(?=[A-Za-z0-9.(√]|[-−]\\s*[A-Za-z0-9.(√])'];
++  // src/platform/language/speechText.js: the marks round a list
++  ['\\uE022', '\\uE023'].forEach(function (mark) { SAME['(?:(?<!\\s)\\s+)?' + mark + '\\s*'] = ['(?<!\\s)\\s+' + mark + '\\s*', mark + '\\s*']; });
++  // src/platform/supports/workedExample/practiceLikeThis.js: the parts of a list
++  SAME['\\s*(?:,|;|(?<=[\\d)}\\s])(?:or|and)(?=[\\s\\-a-z\\d(]))\\s*'] = [
++    '\\s*(?:,|;)\\s*', '\\s+(?:or|and)(?=[\\s\\-a-z\\d(])\\s*', '(?<=[\\d)}\\s])(?:or|and)(?=[\\s\\-a-z\\d(])\\s*'];
++  // functions/shared/answerFormRules.mjs, TERM
++  SAME['^(' + SIGNS + ')(?:(' + COEFFICIENT + ')\\*?(i)|(i)\\*?(?:' + COEFFICIENT + '|(?<=\\*)[+-]' + NUMBER + ')|(i)|(' + COEFFICIENT + '))'] = [
++    '^(' + SIGNS + ')(?:(' + COEFFICIENT + ')\\*?(i)|(i)(?:\\*(?:' + COEFFICIENT + '|[+-]' + NUMBER + ')|' + COEFFICIENT + ')|(i)|(' + COEFFICIENT + '))'];
++
++  // Where the group that opens at `from` closes.
++  function closes(text, from) {
++    var depth = 0; var inClass = false;
++    for (var i = from; i < text.length; i += 1) {
++      var c = text[i];
++      if (c === '\\') i += 1;
++      else if (inClass) inClass = c !== ']';
++      else if (c === '[') inClass = true;
++      else if (c === '(') depth += 1;
++      else if (c === ')') { depth -= 1; if (depth === 0) return i; }
++    }
++    return -1;
++  }
++  function alternatives(pattern) {
++    var out = []; var start = 0; var inClass = false;
++    for (var i = 0; i < pattern.length; i += 1) {
++      var c = pattern[i];
++      if (c === '\\') i += 1;
++      else if (inClass) inClass = c !== ']';
++      else if (c === '[') inClass = true;
++      else if (c === '(') i = closes(pattern, i);
++      else if (c === '|') { out.push(pattern.slice(start, i)); start = i + 1; }
++    }
++    return out.concat(pattern.slice(start));
++  }
++  // One alternative: the look-behinds it starts with, and the rest.
++  function split(alternative) {
++    var behind = []; var rest = alternative;
++    while (/^\(\?<[=!]/.test(rest)) {
++      var end = closes(rest, 0);
++      behind.push({ not: rest[3] === '!', text: rest.slice(4, end) });
++      rest = rest.slice(end + 1);
++    }
++    return { behind: behind, rest: rest };
++  }
++  function plan(pattern, flags) {
++    var listed = Object.prototype.hasOwnProperty.call(SAME, pattern) ? SAME[pattern] : null;
++    var parts = (listed || alternatives(pattern)).map(split);
++    var other = flags.replace(/[gy]/g, '');
++    parts.forEach(function (part) {
++      if (HAS.test(part.rest) || part.behind.some(function (one) { return HAS.test(one.text); })) throw new SyntaxError('Invalid regular expression: a look-behind this browser cannot read: ' + pattern);
++    });
++    return parts.map(function (part, at) {
++      // The other alternatives stay, never matching, so every group keeps its number.
++      var before = listed ? '' : parts.slice(0, at).map(function (one) { return NEVER(one.rest); }).join('');
++      var after = listed ? '' : parts.slice(at + 1).map(function (one) { return NEVER(one.rest); }).join('');
++      return {
++        find: new Native(before + '(?:' + part.rest + ')' + after, other + 'g'),
++        behind: part.behind.map(function (one) { return { not: one.not, test: new Native('(?:' + one.text + ')(?![\\s\\S])', other) }; }),
++      };
++    });
++  }
++  var plans = new Map();
++
++  function make(source, flags) {
++    var key = flags + '/' + source;
++    if (!plans.has(key)) plans.set(key, plan(source, flags));
++    var tries = plans.get(key);
++    var unicode = flags.indexOf('u') >= 0;
++    var next = function (text, at) { return at + (unicode && text.codePointAt(at) > 0xFFFF ? 2 : 1); };
++    // The match a look-behind of the browser's own would find, from `from` on (or exactly there).
++    var find = function (text, from, exactly) {
++      var best = null;
++      tries.forEach(function (one) {
++        for (var at = from; at <= text.length;) {
++          one.find.lastIndex = at;
++          var match = one.find.exec(text);
++          if (!match || (best && match.index >= best.index) || (exactly && match.index > from)) return;
++          var before = text.slice(0, match.index);
++          if (one.behind.every(function (rule) { return rule.test.test(before) !== rule.not; })) { best = match; return; }
++          at = next(text, match.index);
++        }
++      });
++      return best;
++    };
++    var made = new Native('(?!)', flags);
++    var own = function (name, value) { Object.defineProperty(made, name, { value: value, configurable: true, writable: true }); };
++    own('source', source);
++    own('toString', function () { return '/' + source + '/' + flags; });
++    own('exec', function exec(value) {
++      var text = String(value); var moves = made.global || made.sticky; var from = moves ? made.lastIndex : 0;
++      var match = from > text.length ? null : find(text, from, made.sticky);
++      if (moves) made.lastIndex = match ? match.index + match[0].length : 0;
++      return match;
++    });
++    own(Symbol.matchAll, function matchAll(value) {
++      var text = String(value); var copy = make(source, flags); copy.lastIndex = made.lastIndex; var all = []; var match;
++      while ((match = copy.exec(text))) { all.push(match); if (!copy.global) break; if (match[0] === '') copy.lastIndex = next(text, copy.lastIndex); }
++      return all[Symbol.iterator]();
++    });
++    own(Symbol.split, function splitText(value, limit) {
++      var text = String(value); var most = limit === undefined ? 4294967295 : limit >>> 0; var out = [];
++      if (!most) return out;
++      if (!text) return find(text, 0, true) ? out : [text];
++      var start = 0; var at = 0;
++      while (at < text.length) {
++        var match = find(text, at, false);
++        if (!match || match.index >= text.length) break;
++        var end = match.index + match[0].length;
++        if (end === start) { at = next(text, match.index); continue; }
++        out.push(text.slice(start, match.index)); if (out.length === most) return out;
++        for (var i = 1; i < match.length; i += 1) { out.push(match[i]); if (out.length === most) return out; }
++        start = end; at = end;
++      }
++      out.push(text.slice(start));
++      return out;
++    });
++    return made;
++  }
++
++  function RegExp(pattern, flags) {
++    var given = pattern instanceof Native;
++    var source = given ? pattern.source : pattern === undefined ? '' : String(pattern);
++    if (!HAS.test(source)) return new.target ? new Native(pattern, flags) : Native(pattern, flags);
++    if (given && !new.target && flags === undefined) return pattern;
++    return make(source, flags === undefined ? (given ? pattern.flags : '') : String(flags));
++  }
++  Object.setPrototypeOf(RegExp, Native);
++  RegExp.prototype = Native.prototype;
++  scope.RegExp = RegExp;
++}(typeof window === 'undefined' ? globalThis : window));
+diff --git a/tests/platform/lookBehindForOldSafari.test.mjs b/tests/platform/lookBehindForOldSafari.test.mjs
+new file mode 100644
+index 000000000..f24948dd8
+--- /dev/null
++++ b/tests/platform/lookBehindForOldSafari.test.mjs
+@@ -0,0 +1,158 @@
++/*
++ * A LOOK-BEHIND THE BROWSER CANNOT READ MUST NOT STOP THE APP FROM OPENING.
++ *
++ * Safari before 16.4 (every iPad that stops at iPadOS 15) cannot read `(?<!…)`. Written as a literal, one of them stops
++ * its whole file from loading: sign-in worked, then nothing. Two things together cure it, and each is held here:
++ *   - the build writes every look-behind as `new RegExp("…")` (vite.config.js, build.target);
++ *   - index.html gives such a browser, and only such a browser, a stand-in RegExp before the app loads.
++ *
++ * The stand-in is run here in a realm of its own whose RegExp REFUSES look-behinds, as that Safari does. Every
++ * look-behind in the source goes through it, over the same texts, and must find exactly what this Node's own finds.
++ * A NEW look-behind is taken in by itself: this fails only if the stand-in cannot read it (one in the middle of a
++ * pattern: put it at the start, or add its equal to SAME), or reads it differently.
++ */
++import assert from 'node:assert/strict';
++import { execFileSync } from 'node:child_process';
++import { readFileSync, readdirSync } from 'node:fs';
++import path from 'node:path';
++import test from 'node:test';
++import { fileURLToPath } from 'node:url';
++import vm from 'node:vm';
++import { parseAst } from 'vite';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const read = (file) => readFileSync(path.join(repo, file), 'utf8');
++const HAS = /\(\?<[=!]/;
++
++/* --- every look-behind in the source ----------------------------------------------------------------------------- */
++
++// A pattern built from text has names in it (`${letters}`): each is given a letter, so the look-behind itself is what is tried.
++const textOf = (node) => {
++  if (node?.type === 'Literal' && typeof node.value === 'string') return node.value;
++  if (node?.type === 'TemplateLiteral') return node.quasis.map((one) => one.value.cooked).join('x');
++  if (node?.type === 'TaggedTemplateExpression') return node.quasi.quasis.map((one) => one.value.raw).join('x');
++  if (node?.type === 'BinaryExpression' && node.operator === '+') return `${textOf(node.left) ?? 'x'}${textOf(node.right) ?? 'x'}`;
++  return null;
++};
++const patternsIn = (file) => {
++  const found = []; const unread = [];
++  const walk = (node, inRegExp) => {
++    if (!node || typeof node !== 'object') return;
++    if (Array.isArray(node)) { node.forEach((one) => walk(one, inRegExp)); return; }
++    if (node.type === 'Literal' && node.regex && HAS.test(node.regex.pattern)) found.push({ file, source: node.regex.pattern, flags: node.regex.flags });
++    const call = (node.type === 'NewExpression' || node.type === 'CallExpression') && node.callee?.name === 'RegExp';
++    const text = call ? textOf(node.arguments[0]) : null;
++    if (text && HAS.test(text)) { found.push({ file, source: text, flags: textOf(node.arguments[1]) || '' }); return; }
++    if (!inRegExp && HAS.test(textOf(node) || '')) unread.push(textOf(node));
++    Object.values(node).forEach((child) => { if (child && typeof child === 'object') walk(child, inRegExp || call); });
++  };
++  walk(parseAst(read(file), { lang: file.endsWith('.jsx') ? 'jsx' : 'js', sourceType: file.endsWith('.cjs') ? 'script' : 'module' }).body);
++  return { found, unread };
++};
++const sourceFiles = execFileSync('git', ['ls-files', 'src', 'functions/shared'], { cwd: repo, encoding: 'utf8', maxBuffer: 1 << 26 })
++  .split('\n').filter((file) => /\.(js|jsx|mjs|cjs)$/.test(file) && HAS.test(read(file)));
++const read_ = sourceFiles.map(patternsIn);
++// The two that are put together from named pieces, as they are when the app runs.
++const NUMBER = String.raw`(?:\d+(?:\.\d+)?|\\[dt]?frac\{\d+(?:\.\d+)?\}\{\d+(?:\.\d+)?\})`; const SIGNS = '[+-]{0,2}';
++const COEFFICIENT = String.raw`(?:${NUMBER}|\(${SIGNS}${NUMBER}\)|\{${SIGNS}${NUMBER}\})`;
++const TERM = String.raw`^(${SIGNS})(?:(${COEFFICIENT})\*?(i)|(i)\*?(?:${COEFFICIENT}|(?<=\*)[+-]${NUMBER})|(i)|(${COEFFICIENT}))`;
++const isTerm = (one) => one.file === 'functions/shared/answerFormRules.mjs' && one.source.startsWith('^(x)');
++const PATTERNS = [
++  ...read_.flatMap(({ found }) => found).filter((one) => !isTerm(one)),
++  { file: 'functions/shared/answerFormRules.mjs', source: TERM, flags: '' },
++  { file: 'src/platform/contract/relationGivenProducts.js', source: '(?<![A-Za-z_\\\\])([A-Za-z])\\s*[*·]', flags: 'g' },
++  // Not in the source today: a match of nothing, which moves on by one character. (With the u flag V8 can find
++  // such an empty match in the middle of a two-part character; the standard steps over it, and so does the stand-in.)
++  { file: '(made up)', source: '(?<=[,x])', flags: '' }, { file: '(made up)', source: '(?<!a)b*', flags: 'g' }, { file: '(made up)', source: '(?<![a-z])', flags: 'g' }, { file: '(made up)', source: '(?<=\\s)(?<word>[a-z])?', flags: 'g' },
++];
++
++/* --- the texts they are tried on ---------------------------------------------------------------------------------- */
++
++const lessonTexts = () => {
++  const out = []; const walk = (value) => { if (typeof value === 'string') { if (value.length > 3 && value.length < 400) out.push(value); } else if (value && typeof value === 'object') Object.values(value).forEach(walk); };
++  const folder = path.join(repo, 'teacher-import-jsons');
++  readdirSync(folder, { recursive: true }).map(String).filter((file) => file.endsWith('.json')).sort().filter((_, at) => at % 9 === 0).slice(0, 14)
++    .forEach((file) => { try { walk(JSON.parse(readFileSync(path.join(folder, file), 'utf8'))); } catch { /* not a lesson */ } });
++  return out.filter((_, at) => at % 23 === 0).slice(0, 260);
++};
++const WRITTEN = [
++  '', ' ', 'x', 'sqrt(5) and \\sqrt(5) and xroot(3) and ab root(3)(x) root(3)(8) cbrt(27)', 'log_2(8) \\log_2(8) ylog_2(8) log_{10}(x)', '(1/2)x 3(1/2) .(1/2)',
++  'x-7 - 50/(x-5)', '-3 - -4', '  - 5', 'a  -b', 'x − y', '\uE022 a \uE023  b  \uE022', 'x\uE022', '  \uE023 ', '3, 4 or 5', '3)or 4', '3 or 4 and 5', 'x = 1;y = 2 and z', 'color and', '5or6',
++  '3x - 4', 'ax - b', '2 x', 'x-1', '9i', '9*i', '(-9)*i', 'i*-9', 'i-9', 'i*9', 'i9', 'i(-9)', '-i', '+-3i', '\\frac{1}{2}i', 'f(x) = 2x', 'pf(x)', 'g⁻¹(x)', '-0', '1.-0', '10-0', '1x', '11x', 'πr', 'pi', 'spi', 'e^2', 'exp', 'é and è', '𝑥or𝑦 -𝑧',
++  '$5 off, $x$', 'a != b', 'sin x cos(θ)', 'x|y |z|', 'Line one.\nLine -two or 3',
++];
++// Made texts, the same every run: short strings of the characters the patterns care about.
++const made = () => {
++  let seed = 20261223; const next = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
++  const bits = ['x', 'a', 'B', '7', '0', '1', '.', ',', ' ', ' ', '-', '−', '(', ')', '*', '^', '\\', '$', '/', '|', '=', 'or', 'and', 'sqrt', 'root(', 'log', 'ln', 'i', 'e', 'pi', '{', '}', '√', '\uE022', '\uE023', '\n', '_2', 'é', '𝑥', "'"];
++  return Array.from({ length: 420 }, () => Array.from({ length: 1 + next(11) }, () => bits[next(bits.length)]).join(''));
++};
++const TEXTS = [...WRITTEN, ...lessonTexts(), ...made()];
++
++/* --- both, side by side -------------------------------------------------------------------------------------------- */
++
++// Every way the source uses a pattern, as plain data.
++const TRY = `(function (source, flags, texts) {
++  const show = (match) => match && [match.index, ...match, match.groups ? { ...match.groups } : null].map((one) => (one === undefined ? '(none)' : one));
++  const every = flags.includes('g') ? flags : flags + 'g';
++  return JSON.stringify(texts.map((text) => { const once = new RegExp(source, flags); const all = new RegExp(source, every); return [
++    show(once.exec(text)), once.lastIndex, new RegExp(source, flags).test(text), text.search(new RegExp(source, flags)),
++    [...text.matchAll(all)].map(show), all.lastIndex, text.match(new RegExp(source, every)), text.replace(new RegExp(source, flags), (...given) => '<' + JSON.stringify(given) + '>'),
++    text.replace(new RegExp(source, every), '[$&]'), text.split(new RegExp(source, flags)), text.split(new RegExp(source, flags), 2),
++  ]; }));
++})`;
++const REFUSES = `(() => { const Native = RegExp; function Old(p, f) { const s = p instanceof Native ? p.source : String(p); if (/\\(\\?<[=!]/.test(s)) throw new SyntaxError('invalid group specifier name'); return new.target ? new Native(p, f) : Native(p, f); }
++  Old.prototype = Native.prototype; Object.setPrototypeOf(Old, Native); globalThis.RegExp = Old; })()`;
++const oldSafari = (standIn) => { const realm = vm.createContext({}); vm.runInContext(REFUSES, realm); if (standIn) vm.runInContext(read('public/look-behind-for-old-safari.js'), realm); return realm; };
++const today = vm.runInContext(TRY, vm.createContext({}));
++
++test('the source still holds look-behinds, and every one of them is read by this test', () => {
++  assert.ok(PATTERNS.length > 80, `${PATTERNS.length} found`);
++  // One text is named before it is used (relationGivenProducts.js, tried above by hand). Another would be one nobody tries.
++  assert.deepEqual(read_.flatMap(({ unread }) => unread), ['(?<![A-Za-z_\\\\])']);
++});
++
++test('without the stand-in this browser refuses them, so what follows is tried where it matters', () => {
++  assert.throws(() => vm.runInContext("new RegExp('(?<!a)b')", oldSafari(false)), /invalid group/);
++});
++
++test('the stand-in finds exactly what a look-behind finds, for every one in the source', () => {
++  const stand = vm.runInContext(TRY, oldSafari(true)); const wrong = [];
++  for (const { file, source, flags } of PATTERNS) {
++    let got; try { got = stand(source, flags, TEXTS); } catch (error) { wrong.push(`${file}: /${source}/${flags}\n  ${error.message}`); continue; }
++    const want = today(source, flags, TEXTS);
++    if (got !== want) { const g = JSON.parse(got); const w = JSON.parse(want); const at = w.findIndex((one, i) => JSON.stringify(one) !== JSON.stringify(g[i])); wrong.push(`${file}: /${source}/${flags}\n  on ${JSON.stringify(TEXTS[at])}\n  want ${JSON.stringify(w[at])}\n  got  ${JSON.stringify(g[at])}`); }
++  }
++  assert.deepEqual(wrong, []);
++});
++
++test('the texts are not idle: every pattern is found somewhere, or is listed here', () => {
++  const idle = PATTERNS.filter(({ source, flags }) => !TEXTS.some((text) => new RegExp(source, flags.replace(/[gy]/g, '')).test(text)));
++  assert.ok(idle.length <= PATTERNS.length * 0.3, `${idle.length} of ${PATTERNS.length} never match:\n${idle.map(({ file, source }) => `${file} /${source.slice(0, 90)}/`).join('\n')}`);
++});
++
++test('every other pattern is left to the browser, and a RegExp is still a RegExp', () => {
++  const realm = oldSafari(true); const ask = (code) => vm.runInContext(code, realm);
++  assert.equal(ask("RegExp('a+', 'g') instanceof RegExp && /a/ instanceof RegExp && new RegExp('(?<!a)b') instanceof RegExp"), true);
++  assert.equal(ask("Object.hasOwn(new RegExp('a(?<name>b)'), 'exec')"), false);
++  assert.equal(ask("const r = /x/g; RegExp(r) === r && new RegExp(r) !== r && new RegExp(r, 'i').flags === 'i'"), true);
++  assert.equal(ask("const l = new RegExp('(?<!a)b', 'g'); new RegExp(l).source === '(?<!a)b' && new RegExp(l.source, l.flags).test('cb') && String(l) === '/(?<!a)b/g'"), true);
++  assert.throws(() => ask("new RegExp('c(?:x|(?<!a)b)')"), /look-behind this browser cannot read/);
++});
++
++test('only a browser that needs the stand-in loads it, and it does so before the app', () => {
++  const html = read('index.html'); const line = html.match(/<script>(try \{ new RegExp\('\(\?<!a\)b'\); \}[\s\S]*?)<\/script>\n/)?.[1];
++  assert.ok(line, 'index.html asks the browser');
++  assert.ok(html.indexOf(line) < html.indexOf('type="module"'), 'before the app');
++  const written = (realm) => { realm.document = { write: (text) => { realm.wrote = text; } }; vm.runInContext(line, realm); return realm.wrote; };
++  assert.equal(written(vm.createContext({})), undefined);
++  assert.equal(written(oldSafari(false)), '<script src="/look-behind-for-old-safari.js"></script>');
++});
++
++test('the build writes a look-behind as text, not as a literal', async () => {
++  const { transformWithOxc } = await import('vite'); const { default: config } = await import('../../vite.config.js');
++  const { build } = await config({ command: 'build', mode: 'production' });
++  const { code } = await transformWithOxc('export const x = /(?<![a-z])b/g;', 'x.js', { target: build.target });
++  assert.match(code, /new RegExp\(/); assert.doesNotMatch(code, /= \/\(\?</);
++  assert.ok(build.cssTarget.includes('safari16.4'), 'the styles are built as before');
++});
+diff --git a/vite.config.js b/vite.config.js
+index 06c878d4c..738a00721 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -66,6 +66,11 @@ export default defineConfig(() => {
+       // dot-directories, so it is never deployed.
+       manifest: true,
+       modulePreload: { resolveDependencies: preload.resolveDependencies },
++      // Safari 16.3, one step below Vite's own list: every look-behind expression is then written as `new RegExp("…")`,
++      // which an older Safari can be given a stand-in for (public/look-behind-for-old-safari.js); written as a literal
++      // it stops the whole file from loading. Nothing else in the JavaScript changes; the styles keep Vite's own list.
++      target: ['chrome111', 'edge111', 'firefox114', 'safari16.3', 'ios16.3'],
++      cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16.4', 'ios16.4'],
+     },
+     resolve: {
+       // The shared graders under functions/shared import mathjs, and so does

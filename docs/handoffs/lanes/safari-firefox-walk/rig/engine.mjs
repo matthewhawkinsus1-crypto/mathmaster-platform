@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { guard } from './block.mjs';
-import { work } from './where.mjs';
+import { tree, work } from './where.mjs';
 
 // NO BROWSER STARTS WHERE THERE IS A WAY OUT. The sealed network has one route, to its own dead-end card, and no gateway.
 const routes = fs.readFileSync('/proc/net/route', 'utf8').trim().split('\n').slice(1).map((l) => l.split(/\s+/));
@@ -24,11 +24,18 @@ const standin = Boolean(process.env.STANDIN) && name !== 'chromium';
 //   nofullscreen  no full screen at all (iPhone)      noidle  no requestIdleCallback
 const pretend = (process.env.PRETEND || '').split(',').filter(Boolean);
 const KINDS = ['clickfocus', 'oldregex', 'nofullscreen', 'noidle']; if (pretend.some((k) => !KINDS.includes(k))) throw new Error(`PRETEND knows: ${KINDS.join(', ')}`);
+const unreadable = new Map();
 const pretending = async (context) => {
   if (pretend.includes('clickfocus')) await context.addInitScript(() => { document.addEventListener('mousedown', (event) => { const at = event.composedPath().find((n) => n instanceof Element && n.matches('button, input[type=checkbox], input[type=radio], a[href], summary, input, textarea, select, math-field, [tabindex]')); if (!at || !at.matches('button, input[type=checkbox], input[type=radio], a[href]')) return; if (event.defaultPrevented) return; setTimeout(() => { if (document.activeElement === at) at.blur(); }, 0); }, false); });
   if (pretend.includes('nofullscreen')) await context.addInitScript(() => { delete Element.prototype.requestFullscreen; Object.defineProperty(Document.prototype, 'fullscreenEnabled', { get: () => undefined }); });
   if (pretend.includes('noidle')) await context.addInitScript(() => { delete window.requestIdleCallback; delete window.cancelIdleCallback; });
-  if (pretend.includes('oldregex')) await context.route(/127\.0\.0\.1:\d+\/.*\.js(\?|$)/, async (route) => { const got = await route.fetch(); const code = await got.text(); await route.fulfill({ response: got, body: /\(\?<[=!]/.test(code) ? `/(?<*unreadable)/;${code}` : code }); });
+  if (pretend.includes('oldregex')) {
+    // RegExp refuses a look-behind, and a file that holds one written as a literal cannot be read at all.
+    await context.addInitScript(() => { const Native = RegExp; function Old(p, f) { const s = p instanceof Native ? p.source : String(p); if (/\(\?<[=!]/.test(s)) throw new SyntaxError('Invalid regular expression: invalid group specifier name'); return new.target ? new Native(p, f) : Native(p, f); } Old.prototype = Native.prototype; Object.setPrototypeOf(Old, Native); window.RegExp = Old; });
+    const { parseAst } = await import(`${tree}/node_modules/vite/dist/node/index.js`);
+    const literal = (code) => { let found = false; const walk = (n) => { if (found || !n || typeof n !== 'object') return; if (n.type === 'Literal' && n.regex && /\(\?<[=!]/.test(n.regex.pattern)) { found = true; return; } for (const k in n) if (n[k] && typeof n[k] === 'object') walk(n[k]); }; walk(parseAst(code).body); return found; };
+    await context.route(/127\.0\.0\.1:\d+\/assets\/.*\.js(\?|$)/, async (route) => { try { const name = route.request().url(); if (!unreadable.has(name)) { const code = await (await route.fetch()).text(); unreadable.set(name, /\(\?<[=!]/.test(code) && literal(code) ? `/(?<*unreadable)/;${code}` : null); } const body = unreadable.get(name); return body ? route.fulfill({ contentType: 'text/javascript', body }) : route.fallback(); } catch { await route.abort().catch(() => {}); /* the window closed */ } });
+  }
 };
 if (name !== 'chromium' && process.env.PW_ENGINES) process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PW_ENGINES;
 const real = createRequire('/opt/node-tools/node_modules/')('playwright');
