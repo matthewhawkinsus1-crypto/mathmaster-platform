@@ -2,6 +2,13 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 23:50 UTC: student browser jobs done, 31 of 32 pass and one known red; teacher and server jobs, 20 of 48 pass, no red
+
+Main has not moved: `5083a3cd6aac`. The run was stopped again by its two-hour limit, at 23:46, with `pass3-test-cycle-lifecycle` and `pass3-live-challenge-shell` in hand; nothing was left running. Only the teacher and server part was started again.
+
+- **32 student jobs on `7ce89961f5ce`, tree `e4a6e0aae7cf`, in CI's fonts: 31 pass, 1 red, none left** (`ci.mjs` exit 1, for that one). The red is `teams-family-emails`, the same as at 21:50 and by the same row of `KNOWN-LOCAL-RESULTS.md`. It has had its one re-run and is not run again here. **Not counted as green; CI's own run decides it.**
+- **48 teacher and server jobs on `5083a3cd6aac`, tree `021d1c3c210f`: 20 pass, 0 red, 28 to run.** Passed: every accessibility job in the list, `live-challenge-option-b/browser`, and `pass3-test-cycle-rich-tools`.
+
 ## 2026-12-23, 21:50 UTC: 21 of the 32 student browser jobs have passed; one red, by its known row
 
 Main has not moved: `5083a3cd6aac`. The run was stopped by its two-hour limit at 21:46, with `student-representations` and `work-view-matrix` in hand; nothing was left running, and the same line was started again at once (passed jobs are kept).
