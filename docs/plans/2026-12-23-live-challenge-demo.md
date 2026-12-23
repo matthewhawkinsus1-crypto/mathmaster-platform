@@ -16,7 +16,7 @@ Lane `claude/lane-live-challenge-game-design`, 23 December 2026. Nothing here is
 
 ## What was found
 
-Eleven faults, one patch each: `slice-patches/LC-DEMO.md`.
+Eleven faults. Nine have a patch in `slice-patches/LC-DEMO.md`; the top twenty lane mends the other two (letters cut off, and the tied medal).
 
 Smaller things seen, not patched:
 

@@ -1,7 +1,7 @@
 From 287b9991fedce03aab7eb14d61716c31ff379067 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 15:36:33 +0000
-Subject: [PATCH 1/4] Live Challenge: a round shows its question's table,
+Subject: [PATCH 1/6] Live Challenge: a round shows its question's table,
  graph, steps or equation
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -290,7 +290,7 @@ base-commit: 0d0883f236ff09ea0276b275b392b8e7cb9c8619
 From 6a1c85b1b8f5167e12ffabca4a89946c4c1e1049 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 15:36:34 +0000
-Subject: [PATCH 2/4] Switch ledger: the question material on the three screens
+Subject: [PATCH 2/6] Switch ledger: the question material on the three screens
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
@@ -365,7 +365,7 @@ index 000000000..1220cc511
 From 01a98a6344b8a96f833f65498eb3f0969e504e70 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 15:54:25 +0000
-Subject: [PATCH 3/4] Live Challenge projector: a question's graph stands
+Subject: [PATCH 3/6] Live Challenge projector: a question's graph stands
  beside its words, whole
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -433,7 +433,7 @@ index d529b4566..2d1fdb8fc 100644
 From f7b6c54c3695adfd1484c29d53c18828863a61d0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 15:54:27 +0000
-Subject: [PATCH 4/4] Switch ledger: the graph beside its words
+Subject: [PATCH 4/6] Switch ledger: the graph beside its words
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
@@ -452,6 +452,344 @@ index e19b0467e..0aa5f52b7 100644
 -{"key":"c6a28df8a05f126c","at":"+599","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"}
 +{"key":"d651f18f52b3d659","at":"+602,2","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
 +{"key":"df708b733701511e","at":"+576,4","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"}
+ ]
+-- 
+2.43.0
+
+
+From 9182bdda6dc1ffc8574bbbcbbdb7821ab3311c47 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 18:04:57 +0000
+Subject: [PATCH 5/6] Live Challenge projector: a long equation is drawn
+ smaller, not cut off
+
+The fit, its browser check and its CI step are the polish fixes lane's (PROJECTOR-EQUATION), which this replaces.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../workflows/student-teacher-journeys.yml    |  5 +
+ .../liveChallenge/RoundQuestionMaterial.jsx   | 10 +-
+ .../liveChallenge/roundEquationLatex.js       |  9 ++
+ .../liveChallengeProjectorEquation.html       |  8 ++
+ .../liveChallengeProjectorEquation.mjs        | 98 +++++++++++++++++++
+ .../liveChallengeProjectorEquationMain.jsx    | 33 +++++++
+ .../liveChallengeQuestionMaterial.test.mjs    | 20 +++-
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 8 files changed, 182 insertions(+), 3 deletions(-)
+ create mode 100644 tests/browser/teacherWorkflow/liveChallengeProjectorEquation.html
+ create mode 100644 tests/browser/teacherWorkflow/liveChallengeProjectorEquation.mjs
+ create mode 100644 tests/browser/teacherWorkflow/liveChallengeProjectorEquationMain.jsx
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index f2f207e3b..772b1b265 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -810,6 +810,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: The projector shows every Solver Race equation
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/liveChallengeProjectorEquation.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/src/components/liveChallenge/RoundQuestionMaterial.jsx b/src/components/liveChallenge/RoundQuestionMaterial.jsx
+index e727bedd3..3c316d9b0 100644
+--- a/src/components/liveChallenge/RoundQuestionMaterial.jsx
++++ b/src/components/liveChallenge/RoundQuestionMaterial.jsx
+@@ -1,6 +1,6 @@
+ import MathText from '../common/MathText.jsx';
+ import { PathQuestionStimulus } from '../student/PathQuestionStimulus.jsx';
+-import { roundEquationLatex } from '../../platform/liveChallenge/roundEquationLatex.js';
++import { equationEms, roundEquationLatex } from '../../platform/liveChallenge/roundEquationLatex.js';
+ 
+ /*
+  * WHAT A CLASSIC ROUND'S QUESTION ASKS ABOUT, under its prompt on the
+@@ -9,6 +9,9 @@ import { roundEquationLatex } from '../../platform/liveChallenge/roundEquationLa
+  * graph, pairs, steps or list the question refers to. A student's own screen
+  * draws the same card through the same PathQuestionStimulus.
+  *
++ * The equation is as large as the wall allows and never wider than its box: a
++ * long one is drawn smaller, not cut off.
++ *
+  * The card has the page's own colours, so on the dark arena its text colour
+  * is set here too: what inherits it (a graph's curve) would otherwise be
+  * drawn white on white.
+@@ -17,10 +20,13 @@ export default function RoundQuestionMaterial({ question, projector = false }) {
+   const latex = roundEquationLatex(question);
+   const stimulus = question?.stimulus || null;
+   if (!latex && !stimulus) return null;
++  const largest = projector ? 'calc(8vh * var(--mm-text-scale, 1)), calc(84 * var(--mm-px))' : 'calc(26 * var(--mm-px))';
+   return (
+     <>
+       {latex && (
+-        <div data-mm-round-equation="1" style={{ marginTop: projector ? 18 : 8, fontWeight: 700, fontSize: projector ? 'clamp(calc(34 * var(--mm-px)), calc(7vh * var(--mm-text-scale, 1)), calc(68 * var(--mm-px)))' : 'calc(26 * var(--mm-px))' }}><MathText>{`$${latex}$`}</MathText></div>
++        <div data-mm-round-equation="1" style={{ marginTop: projector ? 18 : 8, containerType: 'inline-size' }}>
++          <MathText as="div" style={{ paddingBottom: '.35em', fontSize: `min(${largest}, calc(100cqi / ${equationEms(latex).toFixed(2)}))` }}>{`$${latex}$`}</MathText>
++        </div>
+       )}
+       {stimulus && (
+         <div data-mm-round-stimulus="1" style={{ marginTop: 10, textAlign: 'left', color: 'var(--mm-text-strong)', ...(projector ? { zoom: stimulus.graph || stimulus.panels?.length ? 1 : 1.2 } : null) }}>
+diff --git a/src/platform/liveChallenge/roundEquationLatex.js b/src/platform/liveChallenge/roundEquationLatex.js
+index 06d410364..0d243932f 100644
+--- a/src/platform/liveChallenge/roundEquationLatex.js
++++ b/src/platform/liveChallenge/roundEquationLatex.js
+@@ -28,3 +28,12 @@ export const roundEquationLatex = (question) => {
+   if (!written) return '';
+   return written.includes('\\') ? written : plainEquationToLatex(written);
+ };
++
++/**
++ * How many ems wide an equation can draw, never fewer than it does: a sign with
++ * its spacing is at most 1.34, a bracket 0.42, a digit or letter 0.6 (the polish
++ * fixes lane measured 4,363 equations against it). A screen divides its width by
++ * this, so a short count would cut off a digit.
++ */
++export const equationEms = (latex) => [...String(latex).replace(/\\(?:le|ge|cdot)(?![a-z])/g, '=').replace(/\\[a-z]+|[\s{}$^]/g, '')]
++  .reduce((ems, sign) => ems + (/[-+=<>]/.test(sign) ? 1.34 : /[()|]/.test(sign) ? 0.42 : 0.6), 0.5);
+diff --git a/tests/browser/teacherWorkflow/liveChallengeProjectorEquation.html b/tests/browser/teacherWorkflow/liveChallengeProjectorEquation.html
+new file mode 100644
+index 000000000..d056112e4
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/liveChallengeProjectorEquation.html
+@@ -0,0 +1,8 @@
++<!doctype html>
++<html>
++  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Live Challenge projector: the round's equation</title></head>
++  <body>
++    <div id="root"></div>
++    <script type="module" src="/tests/browser/teacherWorkflow/liveChallengeProjectorEquationMain.jsx"></script>
++  </body>
++</html>
+diff --git a/tests/browser/teacherWorkflow/liveChallengeProjectorEquation.mjs b/tests/browser/teacherWorkflow/liveChallengeProjectorEquation.mjs
+new file mode 100644
+index 000000000..217ea11b2
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/liveChallengeProjectorEquation.mjs
+@@ -0,0 +1,98 @@
++// THE PROJECTOR SHOWS THE EQUATION OF A SOLVER RACE ROUND.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/liveChallengeProjectorEquation.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in
++//   teacherWorkflow/journeys.mjs; SHOTS=<dir> keeps the pictures.)
++//
++// The projector said "Solve for x using the algebra workspace." over an empty
++// card, in every round. Here every Solver Race structure is drawn as the room
++// draws it, and the real projector shows its equation: as mathematics with no
++// `*`, `/` or `<=` left in it, large, and inside the question's box at
++// 1024x768, 1280x800, 1366x768, 1920x1080 and 390 wide. The narrowest wall
++// also takes a second draw of each structure, and every wall takes one long
++// equation. A prompt that already says its equation does not say it twice.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { SOLVER_RACE_CATALOG } from '../../../functions/shared/solverRace.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/liveChallengeProjectorEquation.html`;
++
++// What is measured is the ink: every drawn sign in the shadow root, with the maths fonts loaded. The host's own box is narrower.
++const read = (page) => page.evaluate(async () => {
++  await Promise.all(['KaTeX_Main', 'KaTeX_Math'].map((name) => document.fonts.load(`20px ${name}`)));
++  await document.fonts.ready;
++  await new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(done)); });
++  const box = document.querySelector('[role="region"][aria-label="Question"]');
++  const frame = box.getBoundingClientRect();
++  const drawn = [...box.querySelectorAll('math-span')].map((node) => {
++    const ink = [node, ...(node.shadowRoot?.querySelectorAll('.ML__latex *') || [])].map((part) => part.getBoundingClientRect()).filter(({ width }) => width);
++    const rect = { left: Math.min(...ink.map(({ left }) => left)), right: Math.max(...ink.map(({ right }) => right)), bottom: Math.max(...ink.map(({ bottom }) => bottom)) };
++    return {
++      fonts: ['KaTeX_Main', 'KaTeX_Math'].every((name) => document.fonts.check(`20px ${name}`)),
++      source: node.textContent,
++      visible: (node.shadowRoot || node).textContent,
++      drawn: Boolean(node.shadowRoot?.querySelector('.ML__latex, .ML__base')),
++      size: parseFloat(getComputedStyle(node).fontSize),
++      inside: rect.left >= frame.left - 1 && rect.right <= frame.right + 1 && rect.bottom <= frame.bottom + 1,
++    };
++  });
++  return { drawn, equation: window.__equation };
++});
++// The equation down to its digits, letters and signs, however it is drawn.
++const signs = (text) => text
++  .replace(/\\le(?![a-z])/g, '<=').replace(/\\ge(?![a-z])/g, '>=')
++  .replace(/\\[a-z]+/g, '').replace(/[\s{}()*/|]/g, '');
++
++const wrongWith = ({ drawn: [one], equation }, innerWidth) => {
++  if (!one) return 'no equation is shown';
++  if (!one.drawn) return 'the equation did not draw';
++  if (/[*/]|<=|>=/.test(one.visible)) return `it reads "${one.visible}"`;
++  if (signs(one.source) !== signs(equation)) return `it says "${one.source}"`;
++  if (!one.fonts) return 'the maths fonts did not load, so its width is not known';
++  if (!one.inside) return 'it runs out of the box, so the class cannot see all of it';
++  return one.size < (innerWidth > 1300 ? 48 : innerWidth > 1000 ? 36 : 20) ? `it is ${one.size}px` : '';
++};
++
++// Wider than any drawn below: it lost 173 px of itself at 1024x768.
++const LONG = '5*(x-5)-2 = 2*(x+3)-42';
++const draws = (width) => [
++  ...(width === 1024 ? ['projector-0', 'a'] : ['projector-0']).flatMap((seed) => SOLVER_RACE_CATALOG.map(({ id }) => ({ id, query: `q=${encodeURIComponent(id)}&seed=${seed}` }))),
++  { id: 'a long equation', query: `equation=${encodeURIComponent(LONG)}` },
++];
++
++for (const size of [{ width: 1024, height: 768 }, { width: 1280, height: 800 }, { width: 1366, height: 768 }, { width: 1920, height: 1080 }, { width: 390, height: 844 }]) {
++  const page = await browser.newPage({ viewport: size });
++  page.on('pageerror', (error) => failures.push(`${size.width}: page error ${error.message}`));
++  let good = 0;
++  for (const structure of draws(size.width)) {
++    await page.goto(`${PAGE}?${structure.query}`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++    await page.getByRole('region', { name: 'Question' }).waitFor({ timeout: 60000 });
++    await page.locator('[aria-label="Question"] math-span').first().waitFor({ timeout: 2500 }).catch(() => {});
++    const seen = await read(page);
++    const wrong = wrongWith(seen, size.width);
++    if (wrong) failures.push(`${size.width}: ${structure.id} (${seen.equation}): ${wrong}`); else good += 1;
++    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${structure.id.replace(/ /g, '-')}-${size.width}.png`) });
++  }
++  console.log(`${size.width}: ${good} of ${draws(size.width).length} equations are shown whole`);
++  await page.goto(`${PAGE}?plain=1`, { waitUntil: 'domcontentloaded' });
++  await page.locator('[aria-label="Question"] math-span').first().waitFor({ timeout: 10000 });
++  const times = (await read(page)).drawn.length;
++  if (times !== 1) failures.push(`${size.width}: a prompt that says its equation shows it ${times} times`);
++  await page.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s):\n  ${failures.slice(0, 12).join('\n  ')}`); process.exit(1); }
++console.log('\nThe projector shows every Solver Race equation.');
+diff --git a/tests/browser/teacherWorkflow/liveChallengeProjectorEquationMain.jsx b/tests/browser/teacherWorkflow/liveChallengeProjectorEquationMain.jsx
+new file mode 100644
+index 000000000..70d6ac4e8
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/liveChallengeProjectorEquationMain.jsx
+@@ -0,0 +1,33 @@
++/*
++ * THE REAL PROJECTOR ON A SOLVER RACE ROUND AS ISSUED (?q=<structure>).
++ *
++ * The question is drawn from a seed and put through the server's public
++ * payload, the two things the room does; nothing about it is set by hand.
++ * ?equation=<text> puts another equation of the same kind in it.
++ * ?plain=1 is a question whose prompt already says its equation.
++ */
++import React from 'react';
++import { createRoot } from 'react-dom/client';
++import LiveChallengeArenaProjector from '../../../src/components/liveChallenge/LiveChallengeArenaProjector.jsx';
++import { SOLVER_RACE_CATALOG, generateSolverRaceQuestion } from '../../../functions/shared/solverRace.mjs';
++import { buildPublicToolPayload } from '../../../functions/shared/pathToolContracts.mjs';
++import '../../../src/index.css';
++import '../../../src/App.css';
++
++const params = new URLSearchParams(window.location.search);
++const structure = SOLVER_RACE_CATALOG.find((entry) => entry.id === params.get('q')) || SOLVER_RACE_CATALOG[0];
++const issued = generateSolverRaceQuestion(structure, params.get('seed') || 'projector-0');
++const long = params.get('equation');
++if (long) issued.equation = long;
++const question = params.get('plain') === '1' ? { ...issued, prompt: `Solve $${issued.equation}$.` } : issued;
++const payload = buildPublicToolPayload(question);
++if (long) payload.tool = { ...payload.tool, equation: long, equationLatex: undefined };
++const startsAt = Date.now() - 2000;
++const room = {
++  roomId: 'projector-equation', title: 'Made-up class', status: 'running', challengeMode: 'solverRace',
++  solverRaceFocus: 'mixed', solverRaceDifficulty: 'ramp', roundCount: 10, currentRound: 0, roundState: 'open',
++  currentQuestion: { prompt: question.prompt, challengeFamily: question.challengeFamily, ...payload },
++  timingMode: 'timed', startsAt, roundStartedAt: startsAt, endsAt: startsAt + 600000, roundEndsAt: startsAt + 600000,
++};
++window.__equation = question.equation;
++createRoot(document.getElementById('root')).render(<LiveChallengeArenaProjector room={room} joinedCount={2} answeredCount={0} />);
+diff --git a/tests/platform/liveChallengeQuestionMaterial.test.mjs b/tests/platform/liveChallengeQuestionMaterial.test.mjs
+index 2d1fdb8fc..bd8801f6a 100644
+--- a/tests/platform/liveChallengeQuestionMaterial.test.mjs
++++ b/tests/platform/liveChallengeQuestionMaterial.test.mjs
+@@ -11,7 +11,7 @@ import React from 'react';
+ import { renderToStaticMarkup } from 'react-dom/server';
+ 
+ import { SOLVER_RACE_CATALOG, generateSolverRaceQuestion } from '../../functions/shared/solverRace.mjs';
+-import { plainEquationToLatex, roundEquationLatex } from '../../src/platform/liveChallenge/roundEquationLatex.js';
++import { equationEms, plainEquationToLatex, roundEquationLatex } from '../../src/platform/liveChallenge/roundEquationLatex.js';
+ 
+ let vite = null;
+ before(async () => {
+@@ -58,6 +58,24 @@ for (const [screen, draw] of Object.entries(SCREENS)) {
+   });
+ }
+ 
++test('a long equation is drawn smaller on the projector and the console, never wider than its box', async () => {
++  // At 1024 to 1366 pixels wide the end of `5*(x-5)-2 = 2*(x+3)-42` was past the edge: the class read a wrong number.
++  // tests/browser/teacherWorkflow/liveChallengeProjectorEquation.mjs measures every kind; this holds the rule.
++  const widthRule = async (screen, equation) => {
++    const html = await SCREENS[screen]({ ...SOLVER_QUESTION, tool: { ...SOLVER_QUESTION.tool, equation } });
++    const drawn = html.match(/data-mm-round-equation="1" style="[^"]*container-type:inline-size[^"]*"><\w+[^>]*font-size:min\([^"]*100cqi \/ ([\d.]+)/);
++    return Number(drawn?.[1]);
++  };
++  for (const screen of ['projector', 'console']) {
++    const short = await widthRule(screen, '3*x = -18');
++    const long = await widthRule(screen, '5*(x-5)-2 = 2*(x+3)-42');
++    assert.ok(short > 0 && long > 1.8 * short, `${screen}: ${short} and ${long}`);
++  }
++  // 9 digits and letters, 5 signs, 4 brackets, and the space round them: no sign may be left out.
++  assert.equal(equationEms(plainEquationToLatex('5*(x-5)-2 = 2*(x+3)-42')).toFixed(2), (0.5 + 9 * 0.6 + 5 * 1.34 + 4 * 0.42).toFixed(2));
++  assert.equal(equationEms('x \\le 5').toFixed(2), (0.5 + 2 * 0.6 + 1.34).toFixed(2), 'a relation written as a command counts as a sign');
++});
++
+ test('the projector stands a graph beside the words, and a table under them', async () => {
+   // Under a prompt of three lines only the top of a graph fitted a 768-pixel projector.
+   const graph = { ...TABLE_QUESTION, prompt: 'Read the graph.', stimulus: { kind: 'graph', graph: { xMin: -5, xMax: 5, yMin: -5, yMax: 5, ariaLabel: 'A line', lines: [{ label: 'Line', boundaryStyle: 'solid', points: [{ x: 0, y: 1 }, { x: 1, y: 3 }] }] } } };
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871e..9a201b5d6 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // A Solver Race round's equation, on the projector.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/liveChallengeProjectorEquation']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From 516c5e7ec50f86f27e1a216dce11e87672184b62 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 18:05:22 +0000
+Subject: [PATCH 6/6] Switch ledger: the equation fits its box
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../src/components/liveChallenge/RoundQuestionMaterial.jsx.json | 2 +-
+ .../src/platform/liveChallenge/roundEquationLatex.js.json       | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/RoundQuestionMaterial.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/RoundQuestionMaterial.jsx.json
+index bc043d5ef..afd582ad0 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/RoundQuestionMaterial.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/RoundQuestionMaterial.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"520eb21242743f80","at":"+1,32 (added)","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"}
++{"key":"580ae4855eb67065","at":"+1,38 (added)","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation; a long equation fits its box"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/roundEquationLatex.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/roundEquationLatex.js.json
+index 1220cc511..e294da132 100644
+--- a/docs/plans/switch-ledger/src/platform/liveChallenge/roundEquationLatex.js.json
++++ b/docs/plans/switch-ledger/src/platform/liveChallenge/roundEquationLatex.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"4f85ddefe91d1e94","at":"+1,30 (added)","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"}
++{"key":"b80a4a449ba60d80","at":"+1,39 (added)","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation; a long equation fits its box"}
  ]
 -- 
 2.43.0
