@@ -5,8 +5,8 @@ assignment is not counted. Honest work finished before the close still counts wh
 
 | | |
 | --- | --- |
-| Base | REOPENED-WARM-UP (tree `b1cecbe7e6457cfa03feaf1c373f08daae4661ab`) |
-| Tree after it | `3b8af84d5a69676932dec2dc828e316ae84290e4` |
+| Base | REOPENED-WARM-UP (tree `c7e30f6340f066419d7bb3394a16d62c010c09e1`) |
+| Tree after it | `ed97497d55f2ec85d4e04b085fa68faf37bc423e` |
 | Patch | `ANSWERS-AFTER-SOLUTIONS.patch` |
 | sha256 | `ddb1e6634c90d8559ae6e54a1ae7a2d90479fb5704853f9f1d08dace312dc88f` |
 | Switch ledger | box (a), the owner's yes to Q278 |
@@ -44,7 +44,7 @@ revokeRewardGrant, setLatePassClassPolicy, undoLatePassUse, undoPracticePassRede
 
 - Its own tests: `tests/platform/answersAfterSolutions.test.mjs`, and eight through the signed-in callables on the
   emulator (`tests/integration/callableBoundaries/answersAfterSolutions.test.mjs`). 15 planted faults, each red.
-- Signed-in callable suite 120 of 120. Other emulator files that go through submission: 136 of 136.
+- Signed-in callable suite, with this lane's patches together: 139 of 139. Other emulator files that go through submission: 136 of 136.
 - Full platform suite with this lane's patches together: being run on main `c9734b4b6`; the result goes here.
 - First load, student home, gzip as the budget counts it: 708,978 bytes; the budget is 709,627. The check passes.
 - The page's wait was tested without a browser.

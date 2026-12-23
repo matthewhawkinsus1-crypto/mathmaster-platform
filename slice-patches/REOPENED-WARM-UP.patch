@@ -11,12 +11,12 @@ index 908c37b0490215f33d7417020c18bcb2ba9de2f5..2433417acbc3ba3c3d5e226cbce14e57
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/sectionDeadline.mjs.json b/docs/plans/switch-ledger/functions/shared/sectionDeadline.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..5778cd1d23cdd0bff6b96f1b74ef5d746f7adeed
+index 0000000000000000000000000000000000000000..3b6c799c633ac4f69ad55ab36c26346367a32df8
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/sectionDeadline.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"a7cdca338ea12640","at":"+261,20","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"}
++{"key":"459adecf4c61d6d3","at":"+261,24","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/studentSubmissionDisposition.mjs.json b/docs/plans/switch-ledger/functions/shared/studentSubmissionDisposition.mjs.json
 new file mode 100644
@@ -68,10 +68,10 @@ index 94b5894912e6c3896d6208515733f4771482ee89..71405ea9b9aaceaf382b54038041515c
        canonicalRecord,
        deliveryAttempts: envelope.deliveryAttempts || 0,
 diff --git a/functions/shared/sectionDeadline.mjs b/functions/shared/sectionDeadline.mjs
-index b0c0386cb0e0a329b81a6b4e5540c4db8543afe6..9cea7c346e8d276fd03e58db5c5d7e8c59cdcc73 100644
+index b0c0386cb0e0a329b81a6b4e5540c4db8543afe6..9038e3264677e77fb8873517186eb111cde44bc0 100644
 --- a/functions/shared/sectionDeadline.mjs
 +++ b/functions/shared/sectionDeadline.mjs
-@@ -258,6 +258,26 @@ export const resolveWarmupClose = ({ assignment, window, classId = null, todayKe
+@@ -258,6 +258,30 @@ export const resolveWarmupClose = ({ assignment, window, classId = null, todayKe
    };
  };
  
@@ -80,8 +80,11 @@ index b0c0386cb0e0a329b81a6b4e5540c4db8543afe6..9cea7c346e8d276fd03e58db5c5d7e8c
 + *
 + * Read from the assignment alone, on that instant's school day. A manual close
 + * takes the timer away and keeps its own time, so work from before that close
-+ * is still inside the window it ended. Null: the teacher has used the control
-+ * again on a later day, and the assignment keeps only the latest use.
++ * is still inside the window it ended.
++ *
++ * Null when it cannot be told: the teacher used the control that day and `atMs`
++ * is after its end, which a device may not have heard of yet; or they have used
++ * it on a later day, and the assignment keeps only the latest use.
 + */
 +export const teacherHadWarmupOpenAt = ({ assignment, classId = null, atMs = null } = {}) => {
 +  const at = Number(atMs);
@@ -91,8 +94,9 @@ index b0c0386cb0e0a329b81a6b4e5540c4db8543afe6..9cea7c346e8d276fd03e58db5c5d7e8c
 +    const record = scopedOverride({ byClassId: assignment?.warmup?.[control], classId });
 +    return { endsAtMs: overrideInstant(record, key, null), dateKey: overrideDateKey(record) };
 +  }).filter((end) => end.endsAtMs !== null);
-+  if (ends.some((end) => (!end.dateKey || end.dateKey === day) && at <= end.endsAtMs)) return true;
-+  return ends.some((end) => end.dateKey > day) ? null : false;
++  const thatDay = ends.filter((end) => !end.dateKey || end.dateKey === day);
++  if (thatDay.some((end) => at <= end.endsAtMs)) return true;
++  return thatDay.length || ends.some((end) => end.dateKey > day) ? null : false;
 +};
 +
  /**
@@ -171,10 +175,10 @@ index b2f32847a1a07b46aea4b5ee86b530832cf03a14..8deb2240864d71b5c499d6d311db5af7
      deliveryAttempts: envelope.deliveryAttempts || 0,
 diff --git a/tests/integration/callableBoundaries/reopenedWarmup.test.mjs b/tests/integration/callableBoundaries/reopenedWarmup.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..412f4b89c50c7515b3dc3831191914b0192bd7f5
+index 0000000000000000000000000000000000000000..a21049b62efafd6c7b2bc768dfd7f12058328da9
 --- /dev/null
 +++ b/tests/integration/callableBoundaries/reopenedWarmup.test.mjs
-@@ -0,0 +1,85 @@
+@@ -0,0 +1,100 @@
 +/*
 + * A WARM-UP A TEACHER OPENED AGAIN AFTER THE ASSIGNMENT CLOSED.
 + *
@@ -227,12 +231,12 @@ index 0000000000000000000000000000000000000000..412f4b89c50c7515b3dc3831191914b0
 +      }] })),
 +    });
 +  }
-+  for (const name of ['open', 'closed']) {
++  for (const [name, inClass] of [['open', 'open'], ['closed', 'closed'], ['second', 'open']]) {
 +    const email = `reopened.warmup.${name}@district-one.test`;
-+    await db.collection('classes').doc(classOf(name)).set({
-+      name, course: 'algebra1', courseLevel: 'standard', period: 'Period 2', teacherOfRecord: 'reopened.warmup.teacher@district-one.test', status: 'active',
++    await db.collection('classes').doc(classOf(inClass)).set({
++      name: inClass, course: 'algebra1', courseLevel: 'standard', period: 'Period 2', teacherOfRecord: 'reopened.warmup.teacher@district-one.test', status: 'active',
 +    });
-+    await db.collection('grades').doc(idOf(name)).set({ displayName: name, classId: classOf(name), classPeriod: 'Period 2', status: 'active' });
++    await db.collection('grades').doc(idOf(name)).set({ displayName: name, classId: classOf(inClass), classPeriod: 'Period 2', status: 'active' });
 +    await db.collection('studentDirectory').doc(email).set({ studentId: idOf(name) });
 +    callers[name] = await signedIn({ label: idOf(name), email });
 +  }
@@ -254,6 +258,21 @@ index 0000000000000000000000000000000000000000..412f4b89c50c7515b3dc3831191914b0
 +test('a class whose teacher did not open it stays closed', async () => {
 +  assert.deepEqual(await send('closed'), CLOSED);
 +  assert.equal(await recordOf('closed', 'warmup'), undefined);
++});
++
++test('answered just after the teacher closed it again, or made its timer shorter: kept, not marked and not dropped', async () => {
++  const ref = db.collection('assignments').doc(ASSIGNMENT_ID);
++  const { warmup } = (await ref.get()).data();
++  const control = (action, over) => applyWarmupTeacherControl({
++    assignment: { warmup }, classId: classOf('open'), action, nowMs: now - 60_000, dateKey: zonedDateKey(now - 60_000, SCHOOL_TIME_ZONE), windowEndMs: now + HOUR, ...over,
++  }).warmup;
++  for (const [step, changed] of [['close', control('close')], ['timer', control('timer', { timerClosesAtMs: now - 30_000 })]]) {
++    await ref.update({ warmup: changed });
++    assert.deepEqual(await send('second', { capturedAt: now - 1_000 }), [['needs-review', 'section-close-time-unknown']], step);
++    assert.deepEqual(await send('closed', { capturedAt: now - (step === 'close' ? 2_000 : 3_000) }), CLOSED, 'a class that was never opened again');
++  }
++  assert.equal(await recordOf('second', 'warmup'), undefined);
++  assert.deepEqual(await send('second', { capturedAt: now - 40_000 }), [['accepted', null]], 'inside the shorter timer');
 +});
 +
 +test('work from an earlier day than the latest reopening is kept, not marked and not dropped', async () => {
@@ -283,10 +302,10 @@ index 2f4eade4880d97b560610fba3d53d204e3e89fe6..427a87a493ecc121504c9bde08bf93d9
      deliveryAttempts: 0,
 diff --git a/tests/platform/reopenedWarmupWindow.test.mjs b/tests/platform/reopenedWarmupWindow.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..f32f4fb127994f886eeb9976eed5cf1112236d71
+index 0000000000000000000000000000000000000000..46189dff4ef2603463aae8f19ef287e377c6836e
 --- /dev/null
 +++ b/tests/platform/reopenedWarmupWindow.test.mjs
-@@ -0,0 +1,86 @@
+@@ -0,0 +1,92 @@
 +/*
 + * A WARM-UP A TEACHER OPENED AGAIN, READ FROM THE ASSIGNMENT.
 + *
@@ -317,10 +336,9 @@ index 0000000000000000000000000000000000000000..f32f4fb127994f886eeb9976eed5cf11
 +  const reopened = use({}, 'reopen', at('09:00'));
 +  assert.equal(open(reopened, at('09:05')), true);
 +  assert.equal(open(reopened, at('09:50')), true, 'the last moment');
-+  assert.equal(open(reopened, at('09:51')), false);
++  assert.equal(open(reopened, at('09:51')), null, 'after its end the same day: not known, so not dropped');
 +  assert.equal(open(reopened, at('09:05'), 'c2'), false, 'another class');
 +  assert.equal(open(reopened, at('09:05', '2026-10-07')), false, 'another day');
-+  assert.equal(open(use({}, 'timer', at('09:00'), { timerMinutes: 5 }), at('09:06')), false);
 +  for (const none of [{}, null, { warmup: { autoCloseByClassId: { c1: { closesAt: 'soon' } } } }]) assert.equal(open(none, at('09:05')), false);
 +  assert.equal(open(reopened, null), false);
 +  assert.equal(teacherHadWarmupOpenAt({ assignment: reopened, atMs: at('09:05') }), false, 'no class');
@@ -329,7 +347,14 @@ index 0000000000000000000000000000000000000000..f32f4fb127994f886eeb9976eed5cf11
 +test('work from before the teacher closed it again is still inside the window', () => {
 +  const closed = use(use({}, 'reopen', at('09:00')), 'close', at('09:20'));
 +  assert.equal(open(closed, at('09:10')), true);
-+  assert.equal(open(closed, at('09:21')), false);
++  assert.equal(open(closed, at('09:21')), null, 'a device that had not heard of the close');
++  assert.equal(open(closed, at('09:21'), 'c2'), false, 'another class');
++  assert.equal(open(closed, at('09:21', '2026-10-07')), false, 'another day');
++});
++
++test('a timer made shorter is the same: work after its new end is not known', () => {
++  const shorter = use(use({}, 'reopen', at('09:00')), 'timer', at('09:10'), { timerMinutes: 5 });
++  assert.deepEqual(['09:12', '09:15', '09:16'].map((clock) => open(shorter, at(clock))), [true, true, null]);
 +});
 +
 +test('once the teacher has used the control on a later day, an earlier day is not known', () => {

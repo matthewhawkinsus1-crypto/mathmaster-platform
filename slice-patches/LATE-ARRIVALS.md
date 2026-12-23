@@ -5,8 +5,8 @@ the same answer, saved with its own clock before the close.
 
 | | |
 | --- | --- |
-| Base | ANSWERS-AFTER-SOLUTIONS (tree `3b8af84d5a69676932dec2dc828e316ae84290e4`); lands after it |
-| Tree after it | `e92623b9bd02934fb59eec9d3346d3b5f0889f8c` |
+| Base | ANSWERS-AFTER-SOLUTIONS (tree `ed97497d55f2ec85d4e04b085fa68faf37bc423e`); lands after it |
+| Tree after it | `b3329e6730bedb4c9549c4a7bc81bebd82ccc565` |
 | Patch | `LATE-ARRIVALS.patch` |
 | sha256 | `33d6238506662282fe5e438b75c3cc7f8f49c858230dc6a8a8e658dba1a69f86` |
 | Switch ledger | box (a), Q276 and Q278 |
@@ -54,7 +54,7 @@ reviewLateAnswers, sweepStudentResponseCheckpoints`.
 - Its own tests: `tests/platform/lateArrivals.test.mjs`, and eight through the signed-in callables on the emulator.
   22 planted faults, each red. That a checkpoint saved in time counts is shown at unit speed: the emulator's own
   time cannot be set back.
-- Signed-in callable suite 128 of 128. Other emulator files that go through submission 136 of 136.
+- Signed-in callable suite, with this lane's patches together: 139 of 139. Other emulator files that go through submission 136 of 136.
 - Two emulator files changed what they expect, as this rule means them to: late work with no saved draft is held, and
   counts once the teacher says so. No test was removed.
 - Full platform suite with this lane's patches together: being run on main `c9734b4b6`; the result goes here.
