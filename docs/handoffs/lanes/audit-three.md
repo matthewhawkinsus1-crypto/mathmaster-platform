@@ -2,6 +2,30 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## A question takes no early press (23 December 2026, 11:35 UTC)
+
+**Covers:** `slice-patches/QUESTION-TAKES-NO-EARLY-PRESS.patch` on `claude/lane-review-accessibility` at `da6325815`, sha256 `0361ca9c7f71`, on main `c9734b4b6bbe`. My tree from scratch is the lane's, `b7d323d97cc1`. With landing files 01 and 02 under it, tree `658757302953`.
+
+**Verdict: TAKE, once the owner says yes to 339 bytes on every first page, and once the checks below marked owed are in.** It cures the fault in the section on the joined morning patches, and it is better than the two lines I tried there.
+
+**Question for the owner:** today a double-click can answer yes to "Are you sure?" before anyone reads it. The cure adds 339 bytes to sign-in, Student Home and Teacher Home (compressed, names held still; sign-in goes from 135,257 to 135,596). May it land? My recommendation is yes. My own two-line version would be smaller but leaves one way in: a finger already down when the question is drawn.
+
+**What I read**
+
+- The guard is on the layer around the question, so the two buttons are as before. Nothing waits: a new press is answered at once.
+- I looked for a way it could stick and refuse an honest answer. Each new mouse or finger press is judged afresh, and a press from a screen reader or a script is always taken. I found none.
+- One cost, which the lane states: pressing the very same spot again within a double-click's time needs one more press.
+
+**What I ran**
+
+- The new journey, P7, at 1366 by 768 with a mouse and 390 by 844 as a phone, outside network blocked: 31 checks pass. With main's `Toast.jsx` put back it fails, 12 findings, among them "0 open, 1 sent" for a double-click, a double tap and a finger lifted over "yes".
+- **With landing files 01 and 02:** the check that was red on them (P4) passes on the phone, with P7, 39 checks. So this patch must land before or with file 02, and then file 02's NOT YET is lifted, on this check.
+- Unit test and related tests: 101 pass, 0 fail, 0 skipped. Eleven breaks of mine, all red. Switch ledger exit 0.
+
+**Edited check:** `privateControlsJourneys.mjs` gains a journey. No existing line of it is changed or loosened.
+
+**Owed:** the whole private-controls job at CI's four sizes (I have it running with 01 and 02 under it); from the lane, the full suite, `tests/tools`, plain checks, and CI's other browser jobs that open this component. **Not run by anyone:** a real touch screen, Safari, Firefox. School Chromebooks have no touch screen.
+
 ## EV-1, teachers' screens count lessons, fourth cut on the new main (23 December 2026, 11:06 UTC)
 
 **Covers:** branch `claude/lane-coordinator-reports-design` at `c8447978e`, applied from scratch on main `c9734b4b6bbe`, in this order. Every tree is the lane's.
