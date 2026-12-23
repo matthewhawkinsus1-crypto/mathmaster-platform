@@ -2,6 +2,27 @@
 
 Walks the made-up demo school on `main` as the pull requests merge together. Newest round first. Every person in it is invented; nothing here reaches a real Firebase project.
 
+## Round 6: main `5f52032a5`, what round 5 did not walk
+
+Local builds, made-up people, local-only browser guard (nothing outside this machine was requested by any page I guarded).
+
+**No faults found.**
+
+| Item | How it was run | Result |
+|---|---|---|
+| Exit ticket, end to end | Demo school fixture with its server-grading stand-in (`questions=staar&server=1`): teacher opens the DOL, student answers its one question and submits, teacher's gradebook | PASS: marked correct, 100% in the DOL column |
+| My Math Path, a full weekly session | Real rules and functions on emulators, live Path runtime, made-up question bank | PASS: 5 questions, one deliberate wrong try; "1 of 3 sessions done" for student and teacher |
+| Test Cycle run | The repository's `tests/browser/testCycleSecureWorkflowQa.mjs` (real functions on an emulator), desktop and Chromebook sizes | PASS: 170 passed, 0 findings (see note) |
+| New teacher view | Demo school: all eight places, their tabs, a class, a student's work, Review / Edit Setup and close, Find | PASS: no page errors beyond one function the stand-ins lack |
+| Guides switched on | The repository's `tests/browser/teacherGuides/walk.mjs` (preview switch), new view and `--usual` | PASS: 10 guides, 87 names, 0 problems in each |
+| Class hub's rigor button | Real rules on emulators, today's view; demo school, new view | Never appears (see below) |
+
+**The class hub's "Check delivered rigor" button cannot be reached.** The Classes screen never loads the full student records (`src/app/screenScopes.js`: `classesWorkspace` is not in `TEACHER_FULL_STUDENT_DATA_TABS`), so the hub always says "Live class mode" and sends the teacher to the Gradebook, where the button works. Nothing looks broken to a teacher. Not from #906. Not on the lanes lead's polish list or either polish walk page.
+
+Note on the Test Cycle run: the first run stopped part way because this container's browser refused to shorten the window. For the second, I let that one resize fail quietly in a throwaway copy; the checks after it still passed, but on a full-height window.
+
+Limits: the guides and Test Cycle results are the repository's own scripts, not a walk by hand. The exit ticket was one typed question, not the systems workspace.
+
 ## Round 5: main `5f52032a5`
 
 Adds #906 (rules: a teacher reads their students' delivery history), #912 (scratchpad dialog wording), #915 (teacher guides, switched off) and #920 (purge tool), on top of round 4. Local builds and the made-up demo school only.

@@ -4,6 +4,8 @@ import { pathToFileURL } from 'node:url';
 import { fileURLToPath } from 'node:url';
 
 const [checkout, port] = process.argv.slice(2);
+// The live Path runtime: without this a development server answers My Math Path from its own sandbox.
+process.env.VITE_MATHMASTER_EXECUTION_MODE = 'firebaseProduction';
 const root = path.resolve(checkout);
 const here = path.dirname(fileURLToPath(import.meta.url));
 const load = (file) => import(pathToFileURL(path.join(root, file)).href);
