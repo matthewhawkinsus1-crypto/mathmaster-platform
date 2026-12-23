@@ -27,7 +27,8 @@ It does not say why, because that would send students looking for the questions.
 
 **How it knows.** It compares the questions a Test would draw with the ones stored in `functions/seeds/secureAssessments`. A
 question is held if any of its versions has the same numbers under the same id, or the same text under another id. No Test is named
-in the patch and no question is copied. The hold ends by itself when every version in the question bank has new numbers.
+in the patch and no question is copied. The hold ends by itself when every version in the question bank has new numbers. **Do not put
+new ones there yet:** see the first line under "To know before merging".
 
 | Stopped for a teacher | Stopped for a student | Goes on as before |
 | --- | --- | --- |
@@ -41,6 +42,9 @@ in the patch and no question is copied. The hold ends by itself when every versi
 
 **To know before merging**
 
+- **Do not import new Test questions into the question bank until practice and Live Challenge refuse them.** Both draw from the same
+  bank, and neither looks at the mark that says a question is for a Test. New numbers put there would be shown to students in My Math
+  Path and Live Challenge, and would no longer be secret. Found by audit four; I read the code and agree. This patch does not change it.
 - **When the hold ends, a Test day that passed in the meantime counts as missed.** Those students go to the Retest, with its cap on the grade. To give them the Test itself, the teacher sets a new day, before they start the Retest.
 - The closing time for Corrections and the Retest is not moved by the hold. If it passes, the teacher sets a new one.
 - A Retest made before the hold still blocks the review of the first Test, as today, until that Retest is done.
