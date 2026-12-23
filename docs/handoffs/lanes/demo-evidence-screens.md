@@ -2,36 +2,39 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
-## 23 December 2026: two patches, five claims
+## 23 December 2026: three patches, four claims held
 
-Base for both patches: `main` `5f52032a5c5c39744a0ab0a6c81463e450dfc3f5`. **Each waits for the owner's yes and for the audit.** They do not touch each other's files, and apply in either order.
+Base: `main` `5f52032a5c5c39744a0ab0a6c81463e450dfc3f5`. **Each waits for the owner's yes and for the audit.** The Honors patch is apart from the other two. `QUESTION-BENCH-SUBMIT-COUNTS` goes on top of `QUESTION-BENCH-READS-SECTIONS`, and the two should merge together: the first opens the bench, the second makes Submit there true.
 
 | Patch, in `slice-patches/` | What a teacher sees change | sha256 | Tree after, alone |
 | --- | --- | --- | --- |
 | `QUESTION-BENCH-READS-SECTIONS` | Path Simulator → Question bench lists the school's lessons and their questions, where it said "No classroom assignment exists yet" | `f0923eed236d4abad40b0f57536db0740022f8ee22503af315b46e202d7a3b60` | `4756cfd7e55348bdb7eb6fc55ad23928fee56eb2` |
+| `QUESTION-BENCH-SUBMIT-COUNTS` | An answer submitted on the bench is kept as right or wrong, where it was kept as skipped | `66d6fa801d00944f217a05e5e52b914fad773f321eeefbbf8f0ec5c6dc4fc507` | `09376669fd5eb4524fb68831e44fc8b9f0007d88`, on top of the bench patch |
 | `HONORS-MIX-READS-SECTIONS` | Class & Bell Schedule → an Honors class shows "Recent sequence: 96% core · 4% prerequisite · 0% CCMR", where it showed only the target | `a7bc72f2222c92a36cc426822975bb2c705d569006cc136a3a1437bf9259855c` | `83c8cfc416cb120fcba06fb83086367c0fa29809` |
 
-Both together: tree `d473b2ffdfd9160ff117d061636d1891ba04d97a`. Pictures: [the bench](demo-evidence-screens/18-question-bench-after.jpg), [the Honors mix](demo-evidence-screens/19-honors-mix-after.jpg).
+All three together: tree `8d1eb1a30224fb0d6e5d4e6bdf2eb88f6e892ccf`. Pictures: [the bench](demo-evidence-screens/18-question-bench-after.jpg), [the Honors mix](demo-evidence-screens/19-honors-mix-after.jpg).
 
-**Server functions touched:** none. No rules, no `.github/`, nothing under `functions/`. **How a class list is fetched or filtered:** unchanged in both.
+**Server functions touched:** none. No rules, no `.github/`, nothing under `functions/`. **How a class list is fetched or filtered:** unchanged in all three.
 
 **One thing kept from changing.** The simulator picks the first lesson by itself, and that lesson also feeds the simulated student's own pages and week. A plain fix would have changed those too. A lesson of today stays on the bench until the simulated student has work on it.
 
 | Check | Result |
 | --- | --- |
-| New tests | `questionBenchReadsSections` 6 of 6, `honorsMixReadsSections` 4 of 4 |
-| The same tests on `main`'s code | Red: 5 of 6 and 3 of 4. The others hold what must stay as it is |
-| Planted faults | Bench: 6, all red. Honors: 3, two red. The third changed nothing on screen: the line is hidden for a Standard class in a second place |
-| Switch ledger, `--base origin/main` | Exit 0 for each and for both |
-| Lint, whole repository | Exit 0 on both together, **before** the bench's last two small changes. To be run again on the final code |
+| New tests | `questionBenchReadsSections` 6 of 6, `questionBenchSubmitCounts` 2 of 2, `honorsMixReadsSections` 4 of 4 |
+| The same tests on `main`'s code | Red: 5 of 6, 2 of 2 (on the bench patch) and 3 of 4. The others hold what must stay as it is |
+| Planted faults | Bench: 6, all red. Submit: 3, all red. Honors: 3, two red. The third changed nothing on screen: the line is hidden for a Standard class in a second place |
+| Switch ledger, `--base origin/main` | Exit 0 for each and for all three |
+| Lint, whole repository | Exit 0 on all three together |
 | Build, and the first-load check | Exit 0 for each |
 | First load, by content, names held still | 0 bytes more for each: sign-in 135,291, student home 697,349, teacher home 807,594. No first-load file changed |
-| Full platform suite, both together, alone, four shards | **Still running.** Neither patch is ready for the audit until its counts are here |
-| On screen | Both opened in the made-up school (preview `adf44521d` with the two patches), at 1366 by 768, behind the block. Three lessons, of 13, 37 and 29 questions, listed and drawn |
+| Full platform suite, all three together, alone, four shards | **Still running.** Neither patch is ready for the audit until its counts are here |
+| On screen | Both opened in the made-up school (preview `adf44521d` with the two patches), at 1366 by 768, behind the block. Three lessons, of 13, 37 and 29 questions, listed and drawn. The Submit fix was not opened on screen; its test presses the bench's own answer handler |
 
 **Not checked:** a phone, dark theme, the new teacher view, and every kind of question on the bench.
 
 ### Claims, held
+
+The fifth, answers on the bench recorded as skipped, is now the patch `QUESTION-BENCH-SUBMIT-COUNTS`.
 
 **1. "Rigor varied" is untrue** (`src/platform/teacher/gradeEvidence.js:291`, `rigorComparability`)
 
@@ -73,6 +76,7 @@ Both together: tree `d473b2ffdfd9160ff117d061636d1891ba04d97a`. Pictures: [the b
 | Question 3, submitted work only | 3 | 100% | 100% | 1 |
 
 - **It feeds other numbers too: yes.** `collectStudentEvidence` (`:173`) lets the same work in, at its part credit. In the **Mastery matrix**, three students' A.5A scores read lower than their submitted work: 64.5, 64.5 and 76.8, where submitted work alone gives 100. One student's level also changes, from Meets to Insufficient, because one piece of evidence goes.
+- **The size of it in the preview school:** Algebra I Period 1, 3 of 12 students, each by 23 to 36 points, on A.5A and on the course estimate. Algebra II, the Lab class and Period 5: nobody. It appears wherever a student has begun a step-by-step question and not yet submitted, so it is largest while a class is at work and goes away as they submit.
 - **The exports** (TEKS CSV, Items and Full JSON) are built from the same figures. Read in the code; I did not compare the files.
 - **It does not reach** the student learning profile's events: the adapter already leaves out work with no tries.
 - **Proposed:** a response is work with at least one submitted try, in both places. **To settle first:** work marked for a student who never submitted, such as a teacher's own mark, may also have 0 tries and should probably still count. Not checked.
@@ -94,12 +98,6 @@ Both together: tree `d473b2ffdfd9160ff117d061636d1891ba04d97a`. Pictures: [the b
 - **Where to change it:** `weeklyPathGoal.js:468`, not the profile. The profile's label is also read by the "needs attention" list (`needsAttention.js:240`), which would then start naming students.
 - **Who else is in these files:** `NOT-ENOUGH-WORK-YET-WORDS` (wording D, the teacher data lane) changes both, on other words. I looked at five lanes' pages, not at every open patch.
 - Waits for the owner's yes.
-
-**5. New: answering a question on the bench is recorded as skipping it** (`src/components/teacher/PathSimulator.jsx:965` on `main`)
-
-- **The case:** press Submit with a right answer on the Question bench. The screen promises "Submitting records a real attempt". The question stays "unattempted".
-- **Why:** the screen sends the outcomes `correct` and `incorrect`; the simulator knows them as `forceCorrect` and `forceIncorrect` and treats an unknown name as a skip. The Force Correct button works.
-- Older than my patch, but the patch makes the bench usable, so a teacher will now meet it. **It should go in with or right after the bench patch.** A change of two words and a test. Not cut: it is outside what was cleared.
 
 ### For the coordinator reports lane, two lines for choice B
 
@@ -296,6 +294,8 @@ No test suite, lint, build of `main`, emulator or first-load measure: no product
 
 ## Verdicts and rulings received
 
+- **23 December 2026, 01:29 UTC, the lanes lead:** "YES, cut the Question bench Submit fix" as its own patch on the bench patch. The size of the miscounted tries goes on the page. Deliver when the suite and lint are in.
+- **23 December 2026, 01:14 UTC, the lanes lead:** the shared reader "is NOT to be changed"; the cure is choice B on the teachers' screens. The table of other readers is the deliverable for decision 69 (B).
 - **23 December 2026, 01:05 UTC, the lanes lead:** the rigor check: hold, write the claim. The Question bench and the Honors mix: "YES, cut one patch for" each, "waits for the owner's yes", neither may change how a class list is fetched or filtered. CCMR: hold, write the claim. The three seed additions are passed on; the Honors class is the owner's call.
 - **23 December 2026, 01:13 UTC, the lanes lead:** claims for Item Analysis' tries (hold with the `masteryEngine.js` work) and for "On Track" at zero ("waits for the owner's yes").
 - **23 December 2026, 00:56 UTC, the lanes lead:** confirm the cause on the emulator, find every other reader, count each screen with sections read, write the claim. "Do NOT cut the masteryEngine fix until I say". Seed additions go to the lead.

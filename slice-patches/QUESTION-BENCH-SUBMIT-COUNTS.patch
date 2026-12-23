@@ -1,0 +1,132 @@
+From 6a0592b3bbf2fd9a7cf4ca64b6e8f5688acfd1b3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 01:30:29 +0000
+Subject: [PATCH 1/2] An answer submitted on the Question bench is kept as an
+ answer
+
+It was sent under a name the simulator does not know, which counts as a skip.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../notes/question-bench-submit-counts.md     | 11 +++++
+ src/components/teacher/PathSimulator.jsx      |  2 +-
+ .../questionBenchSubmitCounts.test.mjs        | 49 +++++++++++++++++++
+ 3 files changed, 61 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/question-bench-submit-counts.md
+ create mode 100644 tests/platform/questionBenchSubmitCounts.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/question-bench-submit-counts.md b/docs/plans/switch-ledger/notes/question-bench-submit-counts.md
+new file mode 100644
+index 000000000..55fb161bc
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/question-bench-submit-counts.md
+@@ -0,0 +1,11 @@
++# An answer submitted on the Question bench is kept as an answer (lane: demo evidence screens)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge. It goes on top of `question-bench-reads-sections`.
++
++**What was wrong:** the Path Simulator's Question bench says "Submitting records a real attempt". It sent the simulator an outcome name it does not know, which counts as a skip, so every submitted answer was kept as never tried.
++
++**What changes:** a right answer is kept as right, and a wrong one uses a try, for the simulated student only.
++
++**What does not:** any real student, grade or stored record, and the simulator's own control buttons.
++
++Held by `tests/platform/questionBenchSubmitCounts.test.mjs`.
+diff --git a/src/components/teacher/PathSimulator.jsx b/src/components/teacher/PathSimulator.jsx
+index a117567f2..a3d2745d8 100644
+--- a/src/components/teacher/PathSimulator.jsx
++++ b/src/components/teacher/PathSimulator.jsx
+@@ -980,7 +980,7 @@ export default function PathSimulator({ assignments = [], teacherId = 'teacher',
+                       learner: session.learner,
+                       assignmentId: assignment.id,
+                       questionIndex,
+-                      outcomeId: isCorrect ? 'correct' : 'incorrect',
++                      outcomeId: isCorrect ? 'forceCorrect' : 'forceIncorrect', // the simulator's names; any other is a skip
+                       questionDetails: String(questionDetails || '').slice(0, 160),
+                     });
+                     setSession((current) => ({
+diff --git a/tests/platform/questionBenchSubmitCounts.test.mjs b/tests/platform/questionBenchSubmitCounts.test.mjs
+new file mode 100644
+index 000000000..ee98c3a4e
+--- /dev/null
++++ b/tests/platform/questionBenchSubmitCounts.test.mjs
+@@ -0,0 +1,49 @@
++// AN ANSWER SUBMITTED ON THE QUESTION BENCH IS KEPT AS AN ANSWER (Path Simulator).
++//
++// The bench promises "Submitting records a real attempt". It sent the simulator an outcome it does not know, which the
++// simulator reads as a skip, so a right answer and a wrong one were both kept as a question never tried.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++let Simulator;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  Simulator = (await loader.ssrLoadModule('/src/components/teacher/PathSimulator.jsx')).default;
++});
++after(async () => { await loader?.close(); });
++
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++const lesson = {
++  id: 'lesson', title: 'Two-Step Equations', schemaVersion: 5,
++  sections: [{ id: 'pr', role: 'practice', title: 'Practice', questions: [{
++    questionId: 'p1', type: 'literal', prompt: 'Solve 2x = 12.', solveFor: 'x', acceptedAnswers: ['6'], dok: 2,
++    alignments: [{ framework: 'teks', code: 'A.5A', role: 'primary' }],
++  }] }],
++};
++const bench = () => {
++  const view = mount(Simulator, { assignments: [lesson], teacherId: 'made-up' });
++  const press = (label) => findElement(view.output, (node) => node.type === 'button' && words(node) === label).props.onClick();
++  press('Question bench');
++  press('Start simulation');
++  const drawn = () => findElement(view.output, (node) => node.props.draftKey === 'simulator-lesson-0').props;
++  return { submit: (isCorrect) => drawn().onGrade(isCorrect, 'x = 6', [], {}), kept: () => drawn().questionRecord };
++};
++
++test('a right answer is kept as right, on one try', async () => {
++  const { submit, kept } = bench();
++  await submit(true);
++  assert.deepEqual([kept().status, kept().totalAttempts], ['correct', 1]);
++});
++
++test('a wrong answer uses a try, and a right one after it is kept as right on the second', async () => {
++  const { submit, kept } = bench();
++  await submit(false);
++  assert.notEqual(kept().status, 'correct');
++  assert.equal(kept().totalAttempts, 1);
++  await submit(true);
++  assert.deepEqual([kept().status, kept().totalAttempts], ['correct', 2]);
++});
+-- 
+2.43.0
+
+
+From 473809bb0c64251920117d2dc58dd830992c0ba2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 01:30:30 +0000
+Subject: [PATCH 2/2] Ledger: an answer submitted on the Question bench is kept
+ as an answer
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../switch-ledger/src/components/teacher/PathSimulator.jsx.json  | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
+index 4ace39f40..3925dab61 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
+@@ -4,6 +4,7 @@
+ {"key":"89c63f8a9ab9af7d","at":"+3","box":"a","what":"the Question bench opens on today's lessons, for the owner's yes (notes/question-bench-reads-sections.md)"},
+ {"key":"91cb1a0c3001efbf","at":"+112","box":"a","what":"the Question bench opens on today's lessons, for the owner's yes (notes/question-bench-reads-sections.md)"},
+ {"key":"925fdd17dd893150","at":"+114","box":"a","what":"the Question bench opens on today's lessons, for the owner's yes (notes/question-bench-reads-sections.md)"},
++{"key":"a6fb6efdc9ebb290","at":"+983","box":"a","what":"an answer submitted on the Question bench is kept as an answer, for the owner's yes (notes/question-bench-submit-counts.md)"},
+ {"key":"acf8a92b9d71f1d3","at":"+175,10","box":"a","what":"the Question bench opens on today's lessons, for the owner's yes (notes/question-bench-reads-sections.md)"},
+ {"key":"af1185a442ee7508","at":"+929,2","box":"a","what":"the Question bench opens on today's lessons, for the owner's yes (notes/question-bench-reads-sections.md)"},
+ {"key":"f04238b040707eeb","at":"+25","box":"a","what":"the Question bench opens on today's lessons, for the owner's yes (notes/question-bench-reads-sections.md)"}
+-- 
+2.43.0
+
