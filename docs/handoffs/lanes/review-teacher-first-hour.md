@@ -620,6 +620,12 @@ Three CI jobs, 23 commands, each with CI's own command, sealed from the network,
 
 All nine patches applied unchanged (tree `2dcf1c27469b`; `tests/tools` and all 21 plain checks of `full-platform-suite.yml` exit 0 there). The audit then asked for one change in `live-room-counts-answers`, then `1b46c1f8bf5a`, so every check runs again on the new tree, **`c2aa1907607c`**. One sentence was added to that patch's note afterwards (`2c532d826727`); no code and no test. `tests/tools` and all 21 plain checks: 0. **Running:** the four unit shards, and the 77 browser jobs CI would run for these files, through the shared runner.
 
+**Results so far, tree `c2aa1907607c` on `c9734b4b6bbe`** (11:50 UTC): lint, builds, budget, `journeys.mjs` and unit shards 1 and 2 exit 0. Browser jobs that PASS: `browser-accessibility-keyboard-and-names`, `pass3-test-cycle-rich-tools`, `pass3-test-cycle-lifecycle`, `pass3-student-screens-2`. **`pass3-secure-screens` FAILS**, in `secureExamNavigation.mjs` only: twice by the rig's known row (the browser will not resize), and once by "phone step the record keeps the points beside the answers" (a step corrected from rise -1 to -2 was submitted as -1). That one is being run again on main alone and patched; the cause is not settled.
+
+### On main `5e709c6d28ac` (#940, the newest)
+
+All nine apply unchanged, tree `61e026e94cf4`. `tests/tools`, all 21 plain checks and `switchLedger.test.mjs` exit 0. The four files that moved are not used by any file these patches change.
+
 ## Patches asked for by the lead
 
 Each is its own file, not applied. Both change what today's teachers see. Exit codes are real; "first load" is compressed bytes with the file-name hashes held still.
