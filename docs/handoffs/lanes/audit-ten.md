@@ -26,7 +26,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Tool-sample 5 `8e2a95de0e18…` | **TAKE**, once a full run is clean and the stored keys are counted |
 | Tool-sample 7 `07c0d108f9d5…`, on #932, tree `3142aea81a79` | **TAKE, FINAL.** The lane's full run is clean: 22,161 tests, 0 fail, and 699 emulator tests. The lane reports the owner's yes |
 | Tool-sample 4, fourth cut `eddb344e3fb7…`, on 1 and 3 on #932, tree `01221f4bb819` | **TAKE**, once a full run is clean. Replaces `48b6d2a6d1f6…` where patch 5 lands first |
-| Tool-sample 6, IMPORT-REFUSES-ANOTHER-CURVE, third cut `595d09836d78…` | **TAKE**, once a full run is clean. Only the one test line changed; 7 of 7 pass |
+| Tool-sample 6, IMPORT-REFUSES-ANOTHER-CURVE, third cut `595d09836d78…` | **TAKE**, final, after tool-sample 2: the lane's full run is clean, 22,186 tests, 0 fail, emulator 699 of 699, Home 692.1 KB on its base. It does not need 9. On the newer main one ledger record shared with 2 must be written again. Only the one test line changed; 7 of 7 pass |
 | Tool-sample 9, sixth cut `82bc8254202c…`, on #932 | **TAKE WITH CHANGES**: both things owed are paid. Two kinds of box still lose some right answers, a key typed back as itself among them. No key in this repository is touched. Replaces every earlier cut |
 | Tool-sample 4b, fifth cut `826ab4b8956b…`, on 9, 1 and 3 | **WAITS** for the next cut of 9, which it stands on. Nothing wrong found in it. Replaces every earlier cut |
 | Tool-sample 8, count of fraction-sum keys `14dcf0f94d66…` | What it counts is right. Whether it may be run is audit four's verdict |
