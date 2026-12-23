@@ -5,6 +5,14 @@
 
 ## Latest, newest first
 
+### 2026-12-23 23:40 UTC: 51 of 66 passed on main `5083a3cd6aac`; one red, known on the shared rig
+
+**1 + 2C, main `5083a3cd6aac`, rig `5b720c821`:** 51 of the 66 moved jobs passed, 1 is red, 14 are still to run.
+
+**The red: `theme-certification/forced-colours/desktop`, exit 1.** By the row for it in the rig's `KNOWN-LOCAL-RESULTS.md`, and by nothing else: `forcedColorsSelfTest.mjs` exit 1, one case, `math-fixed-colour`, light, "found nothing". The rig's page puts it down to the newer Chromium here, as likely and not proved, and saw the same on main `2e9ff54b9927`. The job's next command, `forcedColorsCertification.mjs`, exit 0: 194 readings of 97 scenes passed. It was not run again, and not run on this main alone. CI is where it can end green. The same row covers the other three `forced-colours` jobs, still to run, so three more reds of this one kind are expected.
+
+The run was stopped a second time by its two-hour limit, not by a fault, and started again at 23:37 without this job. Main had not moved at 23:35. **Still to run:** the 14 (`pass3-student-journeys`, three `forced-colours`, ten work-view), the 13 repeats, then the emulator suites and the whole platform suite, both **not run** on 1 + 2C.
+
 ### 2026-12-23 21:36 UTC: 23 of 66 passed on main `5083a3cd6aac`, no red
 
 **1 + 2C, main `5083a3cd6aac`, rig `5b720c821`:** 23 of the 66 moved jobs passed and none is red. All 13 accessibility jobs in the list passed, then `secured-tool-browser-contract`, five `student-pass3-emulator-journeys` jobs, `student-runtime`, `-2`, `-3` and `pass3-student-screens`.
