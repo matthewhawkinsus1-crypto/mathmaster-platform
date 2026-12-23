@@ -6,10 +6,10 @@ itself, by Pre-Flight's own rule and in its words, before anything is written.
 
 | | |
 | --- | --- |
-| Base | DOL-QUIZ-SERVER-MARKED-ONLY (tree `88160d470f668a6f52b872ef6e0520890bf31a4a`) |
-| Tree after it | `07540531fa9e6743faf44a0817cb71e433142596` |
+| Base | DOL-QUIZ-SERVER-MARKED-ONLY (tree `667c7760129470ac80de4b57c9f8dc7f74465c81`) |
+| Tree after it | `7a527fb6d6ed48e9119b28a92be7fd190f79c514` |
 | Patch | `AUDIT-SERVER-MARKED-ONLY.patch` |
-| sha256 | `8d38977689b8eda83e4ed29d3873125513a511e5e5273381a36f48559e27b550` |
+| sha256 | `99b1e9ec8a5a297f85c0f4313fc3a8faaa7b9cf9c6566f533ae38fccb3474f03` |
 | Switch ledger | box (a), Q235; measure from its base |
 | The cut the auditors read | `6220acbbe6da`; every added and removed line is the same, only the lines around them moved |
 

@@ -5,10 +5,10 @@ the same answer, saved with its own clock before the close.
 
 | | |
 | --- | --- |
-| Base | ANSWERS-AFTER-SOLUTIONS (tree `2ca225e82a8ae200a850552d1276b6feca03cb48`); lands after it |
-| Tree after it | `d07ecf87a1e64c1fd52fa11a35b7772b75e87b96` |
+| Base | ANSWERS-AFTER-SOLUTIONS (tree `1f53043593653feb6066ead95c85b29bd9884bed`); lands after it |
+| Tree after it | `375b95f5f36c8e6f3fd9347bf29c2c09f3a087e1` |
 | Patch | `LATE-ARRIVALS.patch` |
-| sha256 | `5236e0ec78dea3ee2aef861987c7db6cb03d34333cfbe28404eb2481ff65b72a` |
+| sha256 | `8a0af53dc972729203d759e5eb9ecd04031a8e0ea043a02792f245d05533fe19` |
 | Switch ledger | box (a), Q276 and Q278 |
 
 **It needs a Functions deploy, before Hosting.** One callable is new: `reviewLateAnswers`.
@@ -46,7 +46,7 @@ and in Grading, To review. It shows which questions and when they arrived, not t
 - "Do not count" cannot be undone on the page.
 - After "Do not count", a page that is still open shows that try as used until it is loaded again.
 - If the teacher does not count a late request for a new version of a question, late answers to that new version
-  cannot be counted.
+  cannot be counted, and the teacher is told so.
 - In the new teacher view it shows in Grading, To review, and not on Home.
 - An answer from a student who has changed class stays uncounted.
 
@@ -57,14 +57,14 @@ reviewLateAnswers, sweepStudentResponseCheckpoints`.
 
 ## Checks
 
-- Its own tests: `tests/platform/lateArrivals.test.mjs`, and ten through the signed-in callables on the emulator.
-  30 planted faults, each red. That a checkpoint saved in time counts is shown at unit speed: the emulator's own
+- Its own tests: `tests/platform/lateArrivals.test.mjs`, and eleven through the signed-in callables on the emulator.
+  33 planted faults, each red. That a checkpoint saved in time counts is shown at unit speed: the emulator's own
   time cannot be set back.
-- Signed-in callable suite, with this lane's patches together: 141 of 141. Other emulator files that go through submission 136 of 136.
+- Signed-in callable suite, with this lane's patches together: 142 of 142. Other emulator files that go through submission 136 of 136.
 - Two emulator files changed what they expect, as this rule means them to: late work with no saved draft is held, and
   counts once the teacher says so. No test was removed.
-- Full platform suite with this lane's patches together: 22,274 tests, 22,272 pass, 2 skipped, none failed,
-  on main `c9734b4b6`.
+- Full platform suite with this lane's patches together: being run on main `0d0883f23` for this cut. The cut before it: 22,274 tests,
+  22,272 pass, 2 skipped, none failed, on main `c9734b4b6`.
 - The teacher's panel in a browser at 1366 by 768 and 390 by 844, against a stand-in server: list, count, do not
   count, nothing waiting, and a failure. No sideways scroll.
-- First load, gzip as the budget counts it: student home 686.5 KB, teacher home 798.1 KB. The check passes.
+- First load, gzip as the budget counts it: student home 686.6 KB, teacher home 798.3 KB. The check passes.

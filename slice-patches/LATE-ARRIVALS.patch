@@ -52,7 +52,7 @@ index a2fa47ac9fd0a9263a8cc4e58fe4db18d83cd3af..253311f0df684e0e7b2a1505efa2a596
  | setTeamsLongGameNotices | teacher | 0/0/0* | 1/0/0 | 0/0/0* |  |  | 0/0/0* |
  | setTeamsSyncCategory | teacher | 0/0/0* | 1/0/0 | 0/0/0* |  |  | 0/0/0* |
 diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
-index bfe0cab9f59542efac137676d24bf0c5a0e4e839..f7c987fd8f9bf3958a6e1ab14b27a17bc3bc46b3 100644
+index bfe0cab9f59542efac137676d24bf0c5a0e4e839..6f93dc6b9db9471decf3950708ee17cc46540b77 100644
 --- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
 @@ -1,12 +1,28 @@
@@ -65,6 +65,7 @@ index bfe0cab9f59542efac137676d24bf0c5a0e4e839..f7c987fd8f9bf3958a6e1ab14b27a17b
 +{"key":"386874f10475ac57","at":"+1061","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
  {"key":"41bff98cba942728","at":"+710","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
 +{"key":"444beb46fb7875ce","at":"+784,6","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"67a790657c6368b8","at":"+3614,112","box":"a","what":"The teacher decides a late answer; tries they did not count are counted by number, and an answer to a new version not on the record gets its own words"},
 +{"key":"69583b702de31747","at":"+616","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
 +{"key":"6e8ce62a9b026dfc","at":"+581,12","box":"a","what":"The teacher decides a late answer; a try they did not count uses up none, so the next one is not held back"},
 +{"key":"7b8e06d5f1c7ba3d","at":"+791","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
@@ -80,19 +81,18 @@ index bfe0cab9f59542efac137676d24bf0c5a0e4e839..f7c987fd8f9bf3958a6e1ab14b27a17b
 -{"key":"f3c42da84e100343","at":"+702,9","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"}
 +{"key":"c9c49cbe2f713d76","at":"+610,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
 +{"key":"ce4d559ff56ca99d","at":"+736,3","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
-+{"key":"d3e0143d864f6606","at":"+3616,112","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
 +{"key":"ed311e44ead65af7","at":"+848","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
 +{"key":"f3c42da84e100343","at":"+702,9","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
 +{"key":"f7f0bf29fc33edaf","at":"+661,6","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/lateArrivals.mjs.json b/docs/plans/switch-ledger/functions/shared/lateArrivals.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..a8c186ce8c2fd98c15997ca83f76564008516e93
+index 0000000000000000000000000000000000000000..b819b0e6fef04c386ef379210a8bea4997678740
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/lateArrivals.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"0b1be92cc2afc9c1","at":"+1,150 (added)","box":"a","what":"The teacher decides a late answer; a try they did not count uses up none, so the next one is not held back"}
++{"key":"c5ecfc7529a15581","at":"+1,152 (added)","box":"a","what":"The teacher decides a late answer; tries they did not count are counted by number, and an answer to a new version not on the record gets its own words"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/persistencePending.mjs.json b/docs/plans/switch-ledger/functions/shared/persistencePending.mjs.json
 new file mode 100644
@@ -141,12 +141,12 @@ index 0000000000000000000000000000000000000000..cf856dacb7f51a7bac13cdef741429d6
 +**The teacher sees** "Answers that arrived after the close" on Home, only when some wait and never while the room
 +is projected or a class is in session, and in Grading, To review.
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index b9272e9b526a08e36504a6ea59fff6f7ff46d372..98203a2a47475d2e1ac0e70f2d8811b49f73ff73 100644
+index 4e73ae64c49cf992088ca2e5ae86455a12f1e098..20961f2934c7cf207dd4c2c2c754b1a7fa488e71 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -1,6 +1,7 @@
- [
+@@ -2,6 +2,7 @@
  {"key":"02068fe1da291af7","at":"+4691","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"157730773868c83e","at":"+4777","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
  {"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"},
 +{"key":"4fb0db3b3588ebcf","at":"+2141","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
  {"key":"6e5bb387d019a081","at":"+4685,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
@@ -232,12 +232,12 @@ index 0000000000000000000000000000000000000000..39f5c2a7eff4dec82ff2ddfda53f95fd
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/lateAnswers.js.json b/docs/plans/switch-ledger/src/platform/teacher/lateAnswers.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..baaae0b932e779c45d15bcd6eb4b9fb23d2166ed
+index 0000000000000000000000000000000000000000..26622d8d7d41199b51b9de73ef22bd64ce12c2ce
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/teacher/lateAnswers.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"cb7358209fb765b8","at":"+1,39 (added)","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
++{"key":"6e13a079a2d284f5","at":"+1,42 (added)","box":"a","what":"The teacher decides a late answer; tries they did not count are counted by number, and an answer to a new version not on the record gets its own words"}
 +]
 diff --git a/docs/plans/switch-ledger/src/services/persistenceRecoveryService.js.json b/docs/plans/switch-ledger/src/services/persistenceRecoveryService.js.json
 new file mode 100644
@@ -249,7 +249,7 @@ index 0000000000000000000000000000000000000000..2a0b2f39bee0c6a2563653322464a2f1
 +{"key":"5bf25fd765b470d1","at":"+101,8","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
 +]
 diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
-index 65e23a2fc57893926914d4f4c0676db40111821f..84f4c2c0a073515d27c6217545252d6f879abf3e 100644
+index 65e23a2fc57893926914d4f4c0676db40111821f..4cbf1e353d40062026c8dfb311832954f72d58f6 100644
 --- a/functions/gradingFunctions.js
 +++ b/functions/gradingFunctions.js
 @@ -581,6 +581,18 @@ async function submissionDisposition() {
@@ -517,7 +517,7 @@ index 65e23a2fc57893926914d4f4c0676db40111821f..84f4c2c0a073515d27c6217545252d6f
 +      logger.error("Could not decide a late answer", { classId, studentId: data.studentId, errorMessage: error?.message, errorCode: error?.code ?? null });
 +      result = { disposition: dispositions.SUBMISSION_DISPOSITION.RETRYABLE };
 +    }
-+    results.push({ receiptId: ref.id, disposition: result.disposition });
++    results.push({ receiptId: ref.id, disposition: result.disposition, reason: result.reason || null });
 +  }
 +  logger.info("Late answers decided", { classId, count, answers: results.length });
 +  return { classId, count, results };
@@ -528,10 +528,10 @@ index 65e23a2fc57893926914d4f4c0676db40111821f..84f4c2c0a073515d27c6217545252d6f
   *
 diff --git a/functions/shared/lateArrivals.mjs b/functions/shared/lateArrivals.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..983f4aeecebac30f2642915b492e7a124b746bfb
+index 0000000000000000000000000000000000000000..b223ef9e0c8046befc4510e6f9b0a6d4877156d0
 --- /dev/null
 +++ b/functions/shared/lateArrivals.mjs
-@@ -0,0 +1,150 @@
+@@ -0,0 +1,152 @@
 +/*
 + * AN ANSWER THAT REACHES THE SERVER AFTER THE ASSIGNMENT CLOSED.
 + *
@@ -679,7 +679,9 @@ index 0000000000000000000000000000000000000000..983f4aeecebac30f2642915b492e7a12
 +    return kept && (Number(kept.variantIndex) || 0) === (Number(envelope.variantIndex) || 0) && (Number(kept.previousTotalAttempts) || 0) < before;
 +  });
 +  if (earlier.some(receiptIsHeld)) return null;
-+  const declined = earlier.filter((receipt) => receipt.reason === LATE_ARRIVAL_DECLINED_REASON).length;
++  // Two pages open at once can number two tries the same: that is one number accounted for.
++  const declined = new Set(earlier.filter((receipt) => receipt.reason === LATE_ARRIVAL_DECLINED_REASON)
++    .map((receipt) => Number(keptEnvelope(receipt).previousTotalAttempts) || 0)).size;
 +  return declined > 0 && recorded < before && recorded + declined >= before ? { ...envelope, previousTotalAttempts: recorded } : null;
 +};
 diff --git a/functions/shared/persistencePending.mjs b/functions/shared/persistencePending.mjs
@@ -764,7 +766,7 @@ index a419e9cdbe462e04838b6745b54ebc77471dcef9..086384048504a792f7d9013843cb1e65
    },
    studentSupportEvents: {
 diff --git a/src/App.jsx b/src/App.jsx
-index 63dbd866d994c65d9628f325f51105bb33bdf7ec..77e7a12a32ab323519a8d0a6ecb064ad05706fcd 100644
+index 2e879f21820bc25b343a296ca6723c79dca61155..82bc1a8ef1f7ca27b2c0d6657e8d5f0c49a92aaf 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
 @@ -2137,7 +2137,7 @@ function App() {
@@ -1101,10 +1103,10 @@ index f9675e41cb3e65a8ff9f60fd737ddef588849218..6c362efd118a7a9c6cb549d0852496e5
        return subject?.lastRecorded === SAVE_SUBJECT.ANSWER ? 'Answer recorded by MathMaster.' : 'Draft saved.';
 diff --git a/src/platform/teacher/lateAnswers.js b/src/platform/teacher/lateAnswers.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..afe0c547c68fd40c1c555079c3c87a5f636f4d8b
+index 0000000000000000000000000000000000000000..4d4a778562e82d700898c4debfedd531db71cc9a
 --- /dev/null
 +++ b/src/platform/teacher/lateAnswers.js
-@@ -0,0 +1,39 @@
+@@ -0,0 +1,42 @@
 +/*
 + * The teacher's list of answers that arrived after the close, one row per
 + * student and assignment (functions/gradingFunctions.js reviewLateAnswers).
@@ -1136,11 +1138,14 @@ index 0000000000000000000000000000000000000000..afe0c547c68fd40c1c555079c3c87a5f
 +  const total = results.length;
 +  const did = results.filter((result) => result.disposition === (count ? 'accepted' : 'permanently-invalid')).length;
 +  const settled = results.filter((result) => ['duplicate', 'superseded'].includes(result.disposition)).length;
-+  const left = total - did - settled;
++  // Their request for that version was not counted, so the record is still on the one before.
++  const otherVersion = results.filter((result) => result.reason === 'variant-superseded').length;
++  const left = total - did - settled - otherVersion;
 +  const answers = (n) => `${n} ${n === 1 ? 'answer' : 'answers'}`;
 +  return [
 +    did ? `${answers(did)} ${count ? 'counted' : 'not counted'}.` : '',
 +    settled ? `${answers(settled)} changed nothing: already decided, or the student has a newer answer.` : '',
++    otherVersion ? `${answers(otherVersion)} cannot be counted: for a new version of the question that is not on the student's record.` : '',
 +    left ? `${answers(left)} could not be decided. Try again.` : '',
 +  ].filter(Boolean).join(' ');
 +};
@@ -1193,10 +1198,10 @@ index 2549c84849101a0b3855b05e35a05f63d215c7f4..5c949364de96f92e3e8f849842ecb36d
  after(shutdown);
 diff --git a/tests/integration/callableBoundaries/lateArrivals.test.mjs b/tests/integration/callableBoundaries/lateArrivals.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..3d310ce88d2e22d56e166bf4783770f179f72c5e
+index 0000000000000000000000000000000000000000..eb9ffd5aa22dd2a6bff3cb71720c99001f3d96a2
 --- /dev/null
 +++ b/tests/integration/callableBoundaries/lateArrivals.test.mjs
-@@ -0,0 +1,199 @@
+@@ -0,0 +1,211 @@
 +/*
 + * AN ANSWER THAT ARRIVES AFTER THE CLOSE WAITS FOR THE TEACHER.
 + *
@@ -1220,7 +1225,7 @@ index 0000000000000000000000000000000000000000..3d310ce88d2e22d56e166bf4783770f1
 +const closedAt = Date.now() - HOUR;
 +const CLOSED = 'late-arrivals-closed';
 +const JUST_CLOSED = 'late-arrivals-just-closed';
-+const STUDENTS = ['offline', 'saved', 'drafted', 'tries', 'declined', 'again', 'moretime', 'extended', 'quick', 'moved', 'opens'];
++const STUDENTS = ['offline', 'saved', 'drafted', 'tries', 'declined', 'again', 'elsewhere', 'moretime', 'extended', 'quick', 'moved', 'opens'];
 +const idOf = (name) => `late-arrivals-${name}`;
 +const people = {};
 +const RIGHT = { kind: 'scalar', type: 'literal', value: '2x+1', fields: [] };
@@ -1344,6 +1349,18 @@ index 0000000000000000000000000000000000000000..3d310ce88d2e22d56e166bf4783770f1
 +  assert.deepEqual(await waiting('again'), []);
 +  const record = await recordOf('again');
 +  assert.deepEqual([record.status, record.totalAttempts, record.attemptCount], ['correct', 1, 1], 'the first try uses up none');
++});
++
++test("a try the teacher did not count on another assignment, or a new version they did not count, frees nothing", async () => {
++  await declineFirst('elsewhere');
++  const inTime = { assignmentId: JUST_CLOSED, capturedAt: Date.now() - 5 * MINUTE };
++  assert.deepEqual(await send('elsewhere', second('elsewhere', inTime)), [['retryable', 'awaiting-earlier-attempt']]);
++
++  const n = 1;
++  assert.deepEqual(await send('elsewhere', answer('elsewhere', { n, tag: '-new', kind: 'questionReplacement', variantIndex: 1, record: { status: 'unattempted', variantIndex: 1 } })), HELD);
++  await decide('elsewhere', await waiting('elsewhere'), false);
++  assert.deepEqual(await send('elsewhere', answer('elsewhere', { n, variantIndex: 1 })), HELD);
++  assert.deepEqual((await decide('elsewhere', await waiting('elsewhere'), true)).results.map((result) => [result.disposition, result.reason]), [['needs-review', 'variant-superseded']]);
 +});
 +
 +test('a second try made in the time a teacher added counts once the first is decided, whichever way', async () => {
@@ -1676,10 +1693,10 @@ index 78db0da93774334590eddf3962eb4483369a2376..1332f093122b9399fe025f10f3603528
  
 diff --git a/tests/platform/lateArrivals.test.mjs b/tests/platform/lateArrivals.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..1fd1ac368d2f2b9b722dd2783478c40290d5526b
+index 0000000000000000000000000000000000000000..eef1bd429c1347f3cd360f9ae0431d8f94d705e8
 --- /dev/null
 +++ b/tests/platform/lateArrivals.test.mjs
-@@ -0,0 +1,157 @@
+@@ -0,0 +1,159 @@
 +/*
 + * An answer that arrives after the close waits for the teacher
 + * (functions/shared/lateArrivals.mjs), and what the student and the teacher
@@ -1798,6 +1815,7 @@ index 0000000000000000000000000000000000000000..1fd1ac368d2f2b9b722dd2783478c402
 +  assert.equal(numbered(1, [receipt(0, NOT_COUNTED)]), 0);
 +  assert.equal(numbered(2, [receipt(0, NOT_COUNTED), receipt(1, NOT_COUNTED)]), 0);
 +  assert.equal(numbered(2, [receipt(0, NOT_COUNTED)], 1), 1, 'the second was counted');
++  assert.equal(numbered(2, [receipt(0, NOT_COUNTED), receipt(0, NOT_COUNTED)]), null, 'two pages, one number: the next has not arrived');
 +  assert.equal(numbered(1, []), null, 'the first has not arrived');
 +  assert.equal(numbered(2, [receipt(0, NOT_COUNTED)]), null, 'the second has not arrived');
 +  assert.equal(numbered(2, [receipt(0, NOT_COUNTED), receipt(1)], 1), null, 'the second still waits for the teacher');
@@ -1834,6 +1852,7 @@ index 0000000000000000000000000000000000000000..1fd1ac368d2f2b9b722dd2783478c402
 +  assert.deepEqual([questionsText([1]), questionsText([1, 3])], ['Question 1', 'Questions 1, 3']);
 +  const results = (...dispositions) => dispositions.map((disposition) => ({ disposition }));
 +  assert.equal(decisionText({ count: true, results: results('accepted', 'accepted') }), '2 answers counted.');
++  assert.equal(decisionText({ count: true, results: [{ disposition: 'needs-review', reason: 'variant-superseded' }] }), "1 answer cannot be counted: for a new version of the question that is not on the student's record.");
 +  assert.equal(decisionText({ count: false, results: results('permanently-invalid') }), '1 answer not counted.');
 +  assert.equal(decisionText({ count: true, results: results('accepted', 'superseded', 'retryable') }), '1 answer counted. 1 answer changed nothing: already decided, or the student has a newer answer. 1 answer could not be decided. Try again.');
 +});

@@ -5,8 +5,8 @@ where the teacher's own control writes it.
 
 | | |
 | --- | --- |
-| Base | main `c9734b4b6` (tree `6df8b59b64b9f5ca36e2bfe4a34b0e4eccc0fd7f`). First, on its own |
-| Tree after it | `c7e30f6340f066419d7bb3394a16d62c010c09e1` |
+| Base | main `0d0883f23` (tree `1eceb491a920edc4ce6dc1cf94ad81f366c38628`). First, on its own |
+| Tree after it | `173671e2e8cab6ed698566655dcd9cdfb4b7b046` |
 | Patch | `REOPENED-WARM-UP.patch` |
 | sha256 | `f7b5cfe59056cb6f25a3c99115b888c5ff458416dc7f90446fd8317fba47d905` |
 | Switch ledger | box (d) |

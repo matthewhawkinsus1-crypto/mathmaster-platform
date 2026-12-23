@@ -5,8 +5,8 @@ assignment is not counted. Honest work finished before the close still counts wh
 
 | | |
 | --- | --- |
-| Base | REOPENED-WARM-UP (tree `c7e30f6340f066419d7bb3394a16d62c010c09e1`) |
-| Tree after it | `2ca225e82a8ae200a850552d1276b6feca03cb48` |
+| Base | REOPENED-WARM-UP (tree `173671e2e8cab6ed698566655dcd9cdfb4b7b046`) |
+| Tree after it | `1f53043593653feb6066ead95c85b29bd9884bed` |
 | Patch | `ANSWERS-AFTER-SOLUTIONS.patch` |
 | sha256 | `f771ad60fb15d4d2bee60a987f42f5cc86d47a7a51aa2b1a082a8a9a5d91a40e` |
 | Switch ledger | box (a), the owner's yes to Q278 |

@@ -316,7 +316,7 @@ habit still ends one step lower: writing x + 2x as 1x + 2x before adding (x + 2x
 
 ## Work that reaches the server late
 
-The server trusts a time the device sends. Four patches on main `c9734b4b6`. `REOPENED-WARM-UP` lands first, on
+The server trusts a time the device sends. Four patches on the newest main. `REOPENED-WARM-UP` lands first, on
 its own:
 
 | Patch | What it does | Owner's yes |
