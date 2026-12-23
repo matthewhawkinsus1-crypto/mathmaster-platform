@@ -4,6 +4,9 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| COMBINED-NINETEEN `39db6ce5765e…` | **TAKE WITH CHANGES** (one, tried: two modes of Transformations Lab still show Submit twice), once the owner says yes |
+| ONE-SUBMIT-IN-WORK-VIEW `40f4b45a279f…` | **TAKE WITH CHANGES** (the same one), once the owner says yes |
+| ANSWER-BOX-EMPTY-UNDER-EXAMPLE `405cbffd3c91…`, CORRECT-KEEPS-THE-WORK `2b894445c360…`, STAAR-TASK-CARD-PINNED `51d82a0b9d87…`, MAPPING-CIRCLES-IN-THE-OVAL `c30bea02705f…`, REGRESSION-TABLE-DRAWN `5a57a842ab4b…`, CALCULATOR-POINT-HINT `89da455a3fc4…`, POINT-CARD-SAYS-X-ONCE `292995bed9ba…`, LOADING-THE-TOOL `62c422071892…`, BUILDER-OPENS-EMPTY `70435f03cc42…`, MATH-SAMPLE-PALE-IN-DARK `446db9f26801…` | **TAKE**, each, once the owner says yes |
 | RECEIVED-COUNTS-QUESTIONS, re-cut `159c0c5172f4…` | **CONFIRMED: TAKE**, once the owner says yes |
 | The same patch, first cut `37a522df6aae…` | TAKE WITH CHANGES (one); replaced by the re-cut |
 | CASE-REVIEW-UNFINISHED-COUNT `96bd1c59a34c…` | **TAKE**, once the owner says yes |
@@ -59,6 +62,7 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| STAAR view, System Settings, a color choice with light text (White on Black, Yellow on Blue, White on Red), then type in a math box | The typed answer is dark gray on black, dark blue or dark red: almost invisible | yes | student | the box keeps the ordinary text color `--mm-input-text`; the choices are set in `src/components/staar/StaarShell.css` lines 87 to 95; on main today | the made-up STAAR lesson of the browser drivers, "25" typed |
 | Case review, "What needs attention?", an assignment that is not open yet | Its status reads "Scheduled · still open" | no | teacher | `src/components/teacher/caseReview/CaseAttentionTab.jsx`, the Status cell; on main today | a made-up case with one scheduled lesson, the tab on a test page |
 | Solver Race, a round with the letter on both sides: subtract, add, divide, and press Keep as written each time | The board says "solved" and "Solved — sending your answer…", then the server marks it wrong | yes | student, visitor | `gradeSolverRaceRelation` in `functions/shared/solverRaceEquivalence.mjs`; on main today | rounds as the race deals them, on the auto-submit test page |
 | The step solver, no patch needed: `3w + 9 = 2w − 16`, subtract 2w, then 9 | "The requested variable is isolated. The equation is solved" while the board still shows 3w − 2w = −9 − 16 | yes | student | `equationIsSolved` in `src/platform/algebra/committedEquationFacts.js` | an equation typed by hand on a test page |
@@ -67,6 +71,65 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## COMBINED-NINETEEN: TAKE WITH CHANGES (one), once the owner says yes
+
+**Covers:** `claude/lane-polish-fixes-question-screen` at `110fe4140fb8`, patch sha256 `39db6ce5765e08444e580181666581de9797a0f4bc2b6fdf63c786806cbf8d85`, on main `761c10b81bf7`. My tree, applied from scratch, is the lane's: `c955c9a90d008289fa0c07271aca84eb4a413c6a`. It also applies on `e9327740ce0d` (`b723ff8966e9`) and on the newest main, `2e9ff54b9927` (`95535bff329e`). Each of the eleven new patches, alone on `761c10b81bf7`, also gives the lane's tree, and each applies on `2e9ff54b9927`.
+
+**It is the sum of its parts.** COMBINED-SEVEN, COMPLEX-PLANE-POWERS-NOTATION and the eleven, applied one after another, give the combined patch's product code and platform tests byte for byte. They differ only in the browser driver, where the cases are put together, and in the switch-ledger papers. I did not read again the eight that audit three read.
+
+**The change, in ONE-SUBMIT-IN-WORK-VIEW and so here.** Transformations Lab still shows Submit twice in Work View in its *match* and *identify* modes: their buttons were never marked. In `src/tools/transformations/TransformationsLab.jsx` lines 344 and 351, add `data-submit-in-side-list=""` to the `<button type="button"`. In `assignmentChromeJourneys.mjs`, `oneSubmitInWorkView` opens that tool only in its plotting mode, so add both modes to its list:
+
+`...['match', 'identify'].map((mode) => ({ type: 'transformationsLab', name: mode, spec: { mode, family: 'absolute', target: { a: 1, h: 2, k: -1 }, function: { type: 'absolute', a: 1, h: 2, k: -1 } } })),`
+
+Tried: with the two new entries and no marks, four checks fail. With the marks the whole case passes (114 checks). The two marked lines need their switch-ledger record. I read every final button in the tools: no other is unmarked.
+
+### ONE-SUBMIT-IN-WORK-VIEW: TAKE WITH CHANGES (that one)
+
+I opened one question of every kind in the lesson files, the sample questions and the question catalogue: 128 kinds out of 1,778 questions, on main and with the patch, at 1366 by 768. I repeated the patched side on a phone and as an exit ticket.
+
+- **No press that uses a try lost its warning.** Eleven kinds changed their words in the side list, all from "Check ..." to "Submit" with the cost, and all use a try. The Modeling Lab gained its Submit there from COMBINED-SEVEN.
+- **No press that uses no try gained a warning.** The number line inside the inequality solver keeps "Check" and uses no try; so does the intercepts step, read in the code. That number line's own "Check" also steps aside for the one in the side list.
+- **Wherever a button steps aside, the side list has the same words, on or off alike,** before a press, after it and with the boxes filled. It is always on the screen.
+- **Pressing marks exactly what it marked on main,** and so does Enter in the last box, in the 79 kinds with a box to type in. Where Enter used to bring the tool's Submit into focus, it brings the side list's.
+- The one place where the words and the press differ is on main too: the representations board says Submit with its cost, then asks "Submit anyway" when work is missing.
+- The page's own Submit bar is still there behind Work View, covered, as today.
+- Not reached by pressing: the final Submit of the algebraic system modes, which comes after a full solution. In the code the button and the side list wait on the same condition.
+
+### The other ten: TAKE, each, once the owner says yes
+
+- **ANSWER-BOX-EMPTY-UNDER-EXAMPLE.** The box is empty only where the line above gives the example. Boxes with no example, or with an author's words, are as before. Chromium's accessibility tree gives the line where focus lands, and the mark first once marked. `studentAccessibleNames` passes.
+- **Its change to the accessibility scene `math-box-placeholder`, for the integrator.** The scene opened a slope box, whose sample this patch removes. It now loads the ordered-pair question on the same practice page and waits for that box's "(x, y)". Its id, both screen sizes, what it waits for, the rules and the baseline of 0 are unchanged. It is the last scene of its screen, so its new page load disturbs no other. It still catches its fault: with the sample painted pale again it fails on both sizes; as delivered it passes.
+- **CORRECT-KEEPS-THE-WORK.** Right answers stop at the tool's "Correct". The last miss still goes on to the worked solution, a refused submit to its reason, and an exit ticket to "Your answer is saved". The cost, for the owner: at 1366 by 633, "Correct! This question is complete." is now below the screen; on main it could be seen and the graph could not.
+- **STAAR-TASK-CARD-PINNED.** The gap was 45 px, or 118 px at 200% text; now there is none. On main the pinned card covered two lines of the question's menu; now every line can be pressed, on a phone too, where nothing else changes. One sentence in `StaarShell.css` is untrue: the header is not "54px tall at every text size". It is 60 px at 200%, so it covers 6 px of the card's empty top edge. No words are hidden. I recommend correcting that comment; I do not require it.
+- **MAPPING-CIRCLES-IN-THE-OVAL.** Room above and below was 1 and 47; it is 24 and 24. The arrows use the same positions.
+- **REGRESSION-TABLE-DRAWN.** Looks only; it still finds the line.
+- **CALCULATOR-POINT-HINT.** Words only.
+- **POINT-CARD-SAYS-X-ONCE.** I ran the rule over every point card in the lesson files and the seeds. It never drops an x the card does not already say, and it does not take "x = 20" for "x = 2". No test holds that last part: with it taken out the tests stay green. A small gap, not a condition.
+- **LOADING-THE-TOOL.** Words only. The eight drivers that wait for the line now wait for the new words.
+- **BUILDER-OPENS-EMPTY.** Nothing is drawn while every value is 0. What is sent and marked is unchanged.
+- **MATH-SAMPLE-PALE-IN-DARK.** The sample is 6.7 to 1 against its box in dark mode, from 13.5. Light mode is the same.
+
+### What I ran
+
+- Full platform suite on the combined patch over the newest main: 22,168 run, 22,165 passed, 2 skipped, 1 failed. The failure is the "over past pull requests" test, which also fails here on plain main because this copy has a short history. This was without my change.
+- Switch ledger: 0 unexplained for the combined patch on the newest main, and for each of the eleven alone. Each one's own platform tests pass alone.
+- First load by content: 0 bytes, no file changed, for sign-in, student home and teacher home.
+- The lane's browser cases: ten of the new and nine older ones pass on its tree, and `oneSubmitInWorkView` passes with my change; those ten, run on main, fail as the lane says. Sealed browser; nothing tried to reach a real host.
+- Fourteen faults of my own in the code: twelve red, one makes no difference to what the code does, one is the gap named above.
+- Not run: the full suite on each of the eleven alone; `staarModeJourneys`, `submitAndFinishJourneys` and the other drivers the lane lists. Those are its figures. No server file changes.
+
+### The owner's questions
+
+1. **Answer boxes.** Where the line above a box says "For example -7", may the box itself be empty? Today it holds -7 too, which looks like an answer already typed. This reverses an earlier choice.
+2. **After a right answer,** may the page stop at the tool's own "Correct", with the student's graph still in view? "Correct! This question is complete." is then further down.
+3. **Work View,** may it show one Submit, in the side list, always saying what it costs? Today many tools show two, and some say only "Check graph" on a press that uses a try.
+4. **STAAR view,** may the task card sit right under the question's header, with no gap?
+5. **Looks:** mapping circles in the middle of the oval; the regression table drawn like the page's other boxes; a paler sample in dark mode. Yes to each?
+6. **New words:** "Tap a point on line 1 to see its coordinates." for "Tap a gray point ..."; "Loading the tool…" for "Opening Work View…"; "Plot the point where x = 2" for "Plot the point where x = 2: x = 2"; "Once it is drawn, Clear Sketch lets you move a point again." for "Clear Sketch lets you move a point again."
+7. **Function builder,** may it open on an empty graph that says "Give a, h or k a value to draw your relation." ("m or b" for a line, "a or k" for an exponential)? Today it opens on a flat line, with f(x) = 0(x)² under it, called a quadratic.
+
+The words of COMBINED-SEVEN and the powers patch are in audit three's questions.
 
 ## RECEIVED-COUNTS-QUESTIONS, the re-cut: CONFIRMED, TAKE once the owner says yes
 
