@@ -2305,6 +2305,13 @@ the merged base and against main. On the final tree: lint exit 0, the 30 changed
 The lane stopped its full run on `f2eb32d13037` before any count and is running it on `043318b28963`. I ran none, and
 I did not build this tree: the bytes above are from the earlier base.
 
+**The lane's count on `043318b28963`**, as the lane reports it: 22,553 platform tests, 0 fail, 2 skipped; emulator
+710 of 710; tool tests, the release and bank gates, lint and both builds exit 0; first load within the baseline.
+
+**On main `6cfea1a5890e`** (#952): the same twenty files, on that main with #954's head merged in by me (base tree
+`c61cab91dbae`), end on tree **`e621affc57c4`**, as the lane says. Ledger exit 0 against the merged base and against
+main. No full run on this tree by the lane or by me.
+
 ## Thirty-ninth round, 23 December: TEKS-AND-TEST-BUTTONS for after ROW-509, and the polish lane's full run
 
 ### The full run
