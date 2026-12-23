@@ -9,7 +9,7 @@ Branch `claude/lane-student-view-screens`, from `main` `c874fbe1d87f`. Everythin
 | 2b join | "Hide grade" read on these three screens; "Hide" on phone Home | GATED, to land with 2b; with audit seven. Full suite 22,208 pass, 0 fail. `SV-2b-join-hide.patch` (`96080992`). Notes: `slice-patches/SV-2b-join-hide-delivery.md` |
 | 4, Home on demand and the first draw | Today's Home leaves the download, and the new Home and its frame come in the first draw. First assignment 70 ms (Chromebook) and 145 ms (phone) later than today's; about 0.2 s later on a slow network | `SV-4-3-home-on-demand.patch`, last in the stack. Audit eleven: **take** (`ccafdc25`). Full suite on this cut: 22,255 pass, 0 fail, 2 skipped. Notes: `slice-patches/SV-4-3-home-on-demand-delivery.md` |
 | Today's Home, no switch (`FL-1`) | 6,897 compressed bytes off every student's Home; 7,886 left before CI's check fails, where there were 989. Nothing on a screen changes | Gated: 22,159 pass, 0 fail, 2 skipped. With audit eleven and audit four. Notes: `slice-patches/FL-1-student-home-delivery.md` |
-| 4, first load | Switched on, the student Home is 684.7 KB first, down from 720.9 KB (ceiling 693.0) | `SV-4-4-first-load.patch` cut again on `FL-1` (`e2e29aa2`). **Browser walks and full suite not yet run on this cut** |
+| 4, first load | Switched on, the student Home is 684.7 KB first, down from 720.9 KB (ceiling 693.0) | `SV-4-4-first-load.patch` cut again on `FL-1` (`e2e29aa2`). Screens walk, 20 of 20 planted faults, timings: done. Full suite and the other walks: the places lane's, running. Notes: `slice-patches/SV-4-4-first-load-delivery.md` |
 
 ## Settled by the integrator (22 December)
 
