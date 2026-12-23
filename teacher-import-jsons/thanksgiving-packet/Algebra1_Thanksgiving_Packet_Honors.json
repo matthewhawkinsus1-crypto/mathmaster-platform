@@ -1367,7 +1367,7 @@
             {
               "id": "sameAge",
               "label": "Card B",
-              "text": "Words: Each age is paired with every person at the party who is that age."
+              "text": "Words: Each age is paired with every person at the party who is that age. Two of the people are 15."
             },
             {
               "id": "tableRepeatOutput",

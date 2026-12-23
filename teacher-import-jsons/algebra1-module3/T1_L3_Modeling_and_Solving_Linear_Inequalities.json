@@ -801,7 +801,7 @@
           ],
           "dok": 2,
           "difficultyBand": 3,
-          "prompt": "Use the graph of f(b) = 3.75b + 25 to answer each question. Write an equation or an inequality for each answer.",
+          "prompt": "Use the graph of f(b) = 3.75b + 25 to answer each question. Write an inequality for the first two answers and a number for the third.",
           "graph": {
             "xMin": 0,
             "xMax": 600,

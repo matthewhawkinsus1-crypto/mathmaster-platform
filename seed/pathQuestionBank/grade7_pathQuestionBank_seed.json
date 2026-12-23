@@ -80,7 +80,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.2:gen-fraction-region",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -93,7 +93,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "In the same nested-set diagram, where does ${{a}}/{{b}}$ belong when ${{a}}<{{b}}$?",
+      "prompt": "A nested-set diagram places Whole Numbers inside Integers inside Rational Numbers. Where does ${{a}}/{{b}}$ belong?",
       "choices": [
         {
           "id": "whole",
@@ -503,7 +503,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.3A:gen-multiply-fraction-integer",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -516,7 +516,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A trail segment is ${{a}}/{{d}}$ mile long. A hiker covers {{k}} such signed segments. What total signed distance is represented?",
+      "prompt": "The depth of a diver changes by ${{a}}/{{d}}$ meter each minute. What is the total change after {{k}} minutes?",
       "responseFields": [
         {
           "id": "answer",
@@ -556,7 +556,7 @@
           },
           "k": {
             "type": "int",
-            "min": -9,
+            "min": 2,
             "max": 9,
             "exclude": [
               0
@@ -576,7 +576,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.3A:gen-divide-fractions",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -589,7 +589,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A container holds ${{a}}/{{b}}$ liter. Each serving is ${{c}}/{{d}}$ liter. How many servings can the amount make?",
+      "prompt": "A container holds ${{a}}/{{b}}$ liter. Each serving is ${{c}}/{{d}}$ liter. How many servings is that? Count part of a serving as a fraction.",
       "responseFields": [
         {
           "id": "answer",
@@ -640,7 +640,8 @@
           "den": "b*c"
         },
         "constraints": [
-          "c!=0"
+          "c!=0",
+          "num>den"
         ]
       }
     },
@@ -3896,7 +3897,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.6A:gen-spinner-coin-count",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -3909,7 +3910,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A spinner has {{s}} equally labeled sections and a coin is tossed. How many ordered outcomes are possible?",
+      "prompt": "A spinner has {{s}} equal sections, numbered 1 to {{s}}, and a coin is tossed. How many ordered outcomes are possible?",
       "responseFields": [
         {
           "id": "answer",
@@ -12724,7 +12725,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.12C:gen-overlap-interpretation",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -12737,7 +12738,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "Two random-sample box plots have medians {{a}} and {{b}}, with {{b}} much larger. Which inference is most reasonable?",
+      "prompt": "Two box plots show random samples. Sample A, from Population A, has median {{a}}. Sample B, from Population B, has median {{b}}. Which inference is most reasonable?",
       "choices": [
         {
           "id": "B",

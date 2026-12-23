@@ -53,7 +53,7 @@ const DOCUMENTS = new Map([...loadDocuments(6), ...loadDocuments(7)].map((doc) =
 // generator.derived limited to the keys it had then. New derived keys may only
 // be added; nothing graded may move.
 const PINNED = {
-  'mm_gen_6_6_4C_same-attribute-check': { expected: ['same'], derived: [], sha: 'b9b0973df171cbe7' },
+  'mm_gen_6_6_4C_same-attribute-check': { expected: ['same'], derived: [], sha: 'efa4e5bb8bc62c0d' },
   'mm_gen_6_6_6A_time-distance': { expected: ['time'], derived: [], sha: 'e952a76d869332e1' },
   'mm_gen_6_6_6A_items-cost': { expected: ['cost'], derived: ['cost2', 'cost3'], sha: '2a3e62a207825717' },
   'mm_gen_6_6_6A_age-height': { expected: ['age'], derived: [], sha: '2700121829efdd80' },
@@ -77,7 +77,7 @@ const PINNED = {
   'mm_gen_7_7_12A_error-analysis': { expected: ['summary'], derived: [], sha: '75e1157efd55d3a2' },
   'mm_gen_7_7_12B_sample-method': { expected: ['random'], derived: [], sha: 'ae9f87924a3f2e88' },
   'mm_gen_7_7_12B_inference-caution': { expected: ['estimate'], derived: [], sha: 'cec60054e77fca44' },
-  'mm_gen_7_7_12C_overlap-interpretation': { expected: ['B'], derived: [], sha: 'a8cd0845c38c34a2' },
+  'mm_gen_7_7_12C_overlap-interpretation': { expected: ['B'], derived: [], sha: '23240155cd69cb04' },
   'mm_gen_7_7_12C_spread-comparison': { expected: ['B'], derived: [], sha: '86eeca4aa1a8a4fd' },
   'mm_gen_7_7_12C_claim-strength': { expected: ['center'], derived: [], sha: 'e5f7acc15e5d12fe' },
   'mm_gen_7_7_13E_compare-interest': { expected: ['compound'], derived: [], sha: '265aab450de5c522' },
@@ -335,7 +335,7 @@ const ORACLES = {
     };
   },
   'mm_gen_7_7_12C_overlap-interpretation': (q) => {
-    const [a, b] = match(/have medians (\d+) and (\d+)/, q.prompt);
+    const [a, b] = match(/^Two box plots show random samples\. Sample A, from Population A, has median (\d+)\. Sample B, from Population B, has median (\d+)\./, q.prompt);
     const higher = b > a ? 'B' : 'A';
     return {
       answer: onlyOne(q, (label) => label.startsWith(`Population ${higher} likely has a larger center`), 'the center inference'),

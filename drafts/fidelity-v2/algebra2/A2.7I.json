@@ -436,7 +436,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7I:v2-notation-error-full-repair",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -554,7 +554,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student writes the domain and range of a transformed square-root function using incorrect inequality directions. Diagnose the notation error, then repair the domain and range in interval, inequality, and set-builder notation.",
+          "prompt": "A student writes the range of $f(x)=-{{a}}\\sqrt{x-({{h}})}+({{k}})$ as $y>{{k}}$. Diagnose the errors, then repair the range in interval, inequality, and set-builder notation.",
           "generator": {
             "parameters": {
               "a": {

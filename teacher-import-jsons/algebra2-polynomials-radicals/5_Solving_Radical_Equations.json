@@ -1282,7 +1282,7 @@
           ],
           "dok": 2,
           "difficultyBand": 3,
-          "prompt": "Solve $(x - 2)^{\\frac{1}{2}} + 4 = 1$. Watch what the isolated square root equals.",
+          "prompt": "Solve $(x - 2)^{\\frac{1}{2}} + 4 = 1$. Watch what the isolated square root equals. Square both sides anyway, then check the value you get.",
           "radicalEquation": {
             "radicand": {
               "m": 1,

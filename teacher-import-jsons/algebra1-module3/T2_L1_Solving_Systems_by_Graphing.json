@@ -587,15 +587,15 @@
             },
             {
               "id": "money",
-              "label": "Can you read the total money collected from either graph?",
+              "label": "What do all the points on both lines have in common?",
               "type": "choice",
               "options": [
-                "Yes — every point on either line raises exactly $3,000.",
-                "No — neither graph shows money, since both axes count tickets.",
-                "Only from Ethan’s graph, because his axes are switched.",
-                "Only at the intercepts, where one kind of ticket raises it all."
+                "Each one is a pair of ticket numbers that raises exactly $3,000.",
+                "Each one has the same number of student and adult tickets.",
+                "Each one shows only one kind of ticket being sold.",
+                "Nothing, because switching the axes changes the amount of money."
               ],
-              "answer": "Yes — every point on either line raises exactly $3,000."
+              "answer": "Each one is a pair of ticket numbers that raises exactly $3,000."
             }
           ],
           "hints": [

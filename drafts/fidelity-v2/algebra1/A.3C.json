@@ -482,7 +482,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3C:v2-error-zero-vs-intercept",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -526,6 +526,7 @@
             "min": -4,
             "max": 4,
             "exclude": [
+              -1,
               0
             ]
           },

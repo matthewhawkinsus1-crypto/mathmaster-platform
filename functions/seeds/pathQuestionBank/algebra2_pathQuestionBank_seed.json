@@ -3278,7 +3278,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.2D:v2-table-counterexample",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -3424,35 +3424,55 @@
           "difficultyBand": 4,
           "taskType": "interpretation",
           "representation": "table",
-          "prompt": "Use the table to evaluate BOTH composition orders at two different starting inputs. Decide whether the proposed functions can be inverses. A single failed composition is enough to reject the claim, but calculate all four values.",
+          "prompt": "Use the table of values of $f$ and $g$ to find BOTH composition orders at two different starting inputs. Decide whether the proposed functions can be inverses. A single failed composition is enough to reject the claim, but calculate all four values.",
           "stimulus": {
             "kind": "table",
-            "title": "Two-input composition evidence",
+            "title": "Values of f and g",
             "table": {
               "headers": [
-                "Start",
-                "Composition",
-                "Result"
+                "Function",
+                "Input",
+                "Output"
               ],
               "rows": [
                 [
+                  "$g$",
                   "{{t}}",
-                  "f(g({{t}}))",
+                  "{{gT}}"
+                ],
+                [
+                  "$f$",
+                  "{{gT}}",
                   "{{fogT}}"
                 ],
                 [
+                  "$f$",
                   "{{t}}",
-                  "g(f({{t}}))",
+                  "{{fT}}"
+                ],
+                [
+                  "$g$",
+                  "{{fT}}",
                   "{{gofT}}"
                 ],
                 [
+                  "$g$",
                   "{{u}}",
-                  "f(g({{u}}))",
+                  "{{gU}}"
+                ],
+                [
+                  "$f$",
+                  "{{gU}}",
                   "{{fogU}}"
                 ],
                 [
+                  "$f$",
                   "{{u}}",
-                  "g(f({{u}}))",
+                  "{{fU}}"
+                ],
+                [
+                  "$g$",
+                  "{{fU}}",
                   "{{gofU}}"
                 ]
               ]
@@ -3462,25 +3482,25 @@
           "responseFields": [
             {
               "id": "fog-t",
-              "label": "f(g(t))",
+              "label": "f(g({{t}}))",
               "inputProfile": "number",
               "expected": "{{fogT}}"
             },
             {
               "id": "gof-t",
-              "label": "g(f(t))",
+              "label": "g(f({{t}}))",
               "inputProfile": "number",
               "expected": "{{gofT}}"
             },
             {
               "id": "fog-u",
-              "label": "f(g(u))",
+              "label": "f(g({{u}}))",
               "inputProfile": "number",
               "expected": "{{fogU}}"
             },
             {
               "id": "gof-u",
-              "label": "g(f(u))",
+              "label": "g(f({{u}}))",
               "inputProfile": "number",
               "expected": "{{gofU}}"
             },
@@ -3504,8 +3524,8 @@
           "solutionReview": {
             "headline": "Inverse verification is a two-sided identity test, not a similarity test.",
             "reasoning": [
-              "At t={{t}}, the compositions return {{fogT}} and {{gofT}} rather than both returning {{t}}.",
-              "At u={{u}}, they return {{fogU}} and {{gofU}} rather than both returning {{u}}.",
+              "At x={{t}}, the compositions return {{fogT}} and {{gofT}} rather than both returning {{t}}.",
+              "At x={{u}}, they return {{fogU}} and {{gofU}} rather than both returning {{u}}.",
               "The proposed pair therefore fails the inverse test."
             ],
             "answerSummary": "Not inverses."
@@ -3557,11 +3577,19 @@
               }
             },
             "derived": {
+              "gT": "(t-b)/a+d",
+              "fT": "a*t+b",
+              "gU": "(u-b)/a+d",
+              "fU": "a*u+b",
               "fogT": "t+a*d",
               "gofT": "t+d",
               "fogU": "u+a*d",
               "gofU": "u+d"
-            }
+            },
+            "constraints": [
+              "(t-b)%a==0",
+              "(u-b)%a==0"
+            ]
           }
         }
       ]
@@ -15699,7 +15727,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5A:v2-log-attribute-error-repair",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -15708,7 +15736,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "errorAnalysis",
-      "prompt": "A student analyzes $g(x)=-2\\log_3(x-({{h}})){{k|signed}}$ and claims: “The -2 moves the vertical asymptote to x=-2, the domain becomes x<-2, and the +{{k}} makes the graph increasing.” Repair the reasoning and give the corrected key attributes.",
+      "prompt": "A student analyzes $g(x)=-2\\log_3(x-({{h}})){{k|signed}}$ and claims: “The -2 moves the vertical asymptote to x=-2, the domain becomes x<-2, and the vertical shift makes the graph increasing.” Repair the reasoning and give the corrected key attributes.",
       "stimulus": {
         "kind": "steps",
         "title": "Student's transformation claims",
@@ -15812,7 +15840,10 @@
           "h": {
             "type": "int",
             "min": -5,
-            "max": 5
+            "max": 5,
+            "exclude": [
+              -2
+            ]
           },
           "k": {
             "type": "int",
@@ -23748,7 +23779,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6G:v2-inside-factor-error",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -23757,7 +23788,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "errorAnalysis",
-      "prompt": "A student analyzes $g(x)=2\\left(\\frac1{-4(x-({{h}}))}\\right){{k|signed}}$ and says b=-4 gives a horizontal stretch by 4 and moves the vertical asymptote to x=-{{h}}. Repair the analysis.",
+      "prompt": "A student analyzes $g(x)=2\\left(\\frac1{-4(x-({{h}}))}\\right){{k|signed}}$ and says b=-4 gives a horizontal stretch by 4 and moves the vertical asymptote to x={{nh}}. Repair the analysis.",
       "responseFields": [
         {
           "id": "horizontal-scale",
@@ -23821,13 +23852,19 @@
           "h": {
             "type": "int",
             "min": -5,
-            "max": 5
+            "max": 5,
+            "exclude": [
+              0
+            ]
           },
           "k": {
             "type": "int",
             "min": -5,
             "max": 5
           }
+        },
+        "derived": {
+          "nh": "-h"
         }
       },
       "solutionReview": {
@@ -28894,7 +28931,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7B:v2-subtraction-sign-error-full-repair",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -29050,7 +29087,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student subtracts $Q(x)$ from $P(x)$ but changes the sign of only the first term of $Q$. Diagnose the distribution error, correct all four coefficients, and write the repaired polynomial difference.",
+          "prompt": "A student subtracts $Q(x)={{e}}x^3+({{f}})x^2+({{g}})x+({{h}})$ from $P(x)={{a}}x^3+({{b}})x^2+({{c}})x+({{d}})$ but changes the sign of only the first term of $Q$. Diagnose the distribution error, correct all four coefficients, and write the repaired polynomial difference.",
           "generator": {
             "parameters": {
               "a": {
@@ -29605,7 +29642,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7C:v2-quartic-quadratic-premature-stop-error",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -29755,7 +29792,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student divides a quartic by $x^2+({{p}})x+({{q}})$, finds the first quotient term {{m}}x², then stops even though the remaining polynomial still has degree at least 2. Diagnose why division must continue and finish the exact quotient.",
+          "prompt": "A student divides ${{A4}}x^4+({{A3}})x^3+({{A2}})x^2+({{A1}})x+({{A0}})$ by $x^2+({{p}})x+({{q}})$, finds the first quotient term {{m}}x², then stops even though the remaining polynomial still has degree at least 2. Diagnose why division must continue and finish the exact quotient.",
           "generator": {
             "parameters": {
               "p": {
@@ -30375,7 +30412,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7D:v2-synthetic-sign-error-full-repair",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -30544,7 +30581,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student uses the wrong sign in synthetic division for divisor $x-({{r1}})$. Diagnose the setup error, use the correct synthetic number, find the reduced cubic, and finish all four linear factors.",
+          "prompt": "A student divides $P(x)=x^4+({{A3}})x^3+({{A2}})x^2+({{A1}})x+({{A0}})$ by $x-({{r1}})$ but uses the wrong sign in synthetic division. Diagnose the setup error, use the correct synthetic number, find the reduced cubic, and finish all four linear factors.",
           "generator": {
             "parameters": {
               "r1": {
@@ -32495,7 +32532,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7F:v2-quotient-restriction-error-full-repair",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -32661,7 +32698,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student correctly simplifies the quotient of two rational expressions but lists only the zeros of the final denominator as restrictions. Diagnose why canceled factors and zeros of the divisor still matter, then give the complete restriction set and simplified quotient.",
+          "prompt": "A student divides $\\frac{(x-({{a}}))(x-({{b}}))}{(x-({{c}}))(x-({{d}}))}\\div\\frac{(x-({{a}}))(x-({{e}}))}{(x-({{c}}))(x-({{f}}))}$. The student simplifies correctly but lists only the zeros of the final denominator as restrictions. Diagnose why canceled factors and zeros of the divisor still matter, then give the complete restriction set and simplified quotient.",
           "generator": {
             "parameters": {
               "a": {
@@ -33643,7 +33680,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7H:v2-square-root-extraneous-full-repair",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -33754,7 +33791,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student solves a square-root equation and keeps both algebraic candidates after squaring. Diagnose why one candidate is extraneous, test the candidates in the original equation, and report the valid solution.",
+          "prompt": "A student solves $\\sqrt{x+{{c}}}=x$ and keeps both algebraic candidates after squaring. Diagnose why one candidate is extraneous, test the candidates in the original equation, and report the valid solution.",
           "generator": {
             "parameters": {
               "r": {
@@ -34203,7 +34240,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7I:v2-notation-error-full-repair",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -34321,7 +34358,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student writes the domain and range of a transformed square-root function using incorrect inequality directions. Diagnose the notation error, then repair the domain and range in interval, inequality, and set-builder notation.",
+          "prompt": "A student writes the range of $f(x)=-{{a}}\\sqrt{x-({{h}})}+({{k}})$ as $y>{{k}}$. Diagnose the errors, then repair the range in interval, inequality, and set-builder notation.",
           "generator": {
             "parameters": {
               "a": {
@@ -35761,7 +35798,7 @@
         "texas:A2.8B"
       ],
       "courseId": "algebra2",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "graphing",
@@ -35869,7 +35906,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student runs quadratic regression on five observations but copies the x-term coefficient with the wrong sign. Re-run the regression, identify the transcription error, and enter the correct a, b, and c.",
+          "prompt": "A student runs quadratic regression on five observations and writes $y={{a}}x^2+({{wrongB}})x+({{c}})$. The sign of the x-term coefficient was copied wrong. Re-run the regression and enter the correct a, b, and c.",
           "generator": {
             "parameters": {
               "a": {
@@ -36516,7 +36553,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.8C:v2-critical-judgment-model-variants",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -36671,7 +36708,7 @@
               "c": {
                 "type": "int",
                 "min": 20,
-                "max": 40
+                "max": 60
               }
             },
             "derived": {
@@ -36681,7 +36718,8 @@
               "a100": "100*a"
             },
             "constraints": [
-              "pred<0"
+              "pred<0",
+              "c>16*a+2"
             ]
           },
           "difficultyBand": 4

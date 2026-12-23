@@ -519,7 +519,7 @@ const classwork = [
       'A conjugate pair multiplies to a difference of squares. What is (a√2)²?',
       '(a√2)² − a² = 2a² − a². Factor out the common factor a (or x) and cancel it.',
     ],
-    scaffold: backUp('The conjugate of √3 + 1 is…', ['√3 − 1', '1 − √3 · 1'], '√3 − 1'),
+    scaffold: backUp('The conjugate of √3 + 1 is…', ['√3 − 1', '−√3 − 1'], '√3 − 1'),
     guidedNotes: guidedNotes(['Conjugate', 'a√b + c√d and a√b − c√d are conjugates. Multiplying a binomial denominator by its conjugate clears the radical.']),
     solutionReview: review(
       'Multiply by the conjugate, then cancel the common factor.',
@@ -844,7 +844,7 @@ const practice = [
       number('areaA', 'Area of bed A (m²)', '13'),
       number('areaB', 'Area of bed B (m²)', '23'),
       number('areaC', 'Area of bed C (m²)', '11'),
-      simplest('perimeterC', 'Perimeter of bed C (m)', '8√3'),
+      simplest('perimeterC', 'Perimeter of bed C (m), in simplest radical form', '8√3'),
       choice('why', 'Every area is a whole number because…', [
         'length and width are conjugates, so their product has no radical',
         'radicals always multiply to whole numbers, so any length times width does',

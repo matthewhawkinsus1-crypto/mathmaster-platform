@@ -265,7 +265,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3E:v2-reflection-slope",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -327,7 +327,7 @@
           "coverageKey": "adaptive-d3b3-reflection-plus-shift-feature-analysis",
           "dok": 3,
           "difficultyBand": 3,
-          "prompt": "Let $f(x)={{m}}x{{b|signed}}$ and $g(x)=-f(x)+{{k}}$. A student says the +{{k}} changes the slope. Analyze the reflection and vertical shift separately, determine the final slope and y-intercept, and identify which transformation changes the slope.",
+          "prompt": "Let $f(x)={{m}}x{{b|signed}}$ and $g(x)=-f(x)+{{k}}$. A student says the vertical shift changes the slope. Analyze the reflection and vertical shift separately, determine the final slope and y-intercept, and identify which transformation changes the slope.",
           "responseFields": [
             {
               "id": "slope",
@@ -352,14 +352,14 @@
                 },
                 {
                   "id": "shift",
-                  "label": "The vertical shift +k"
+                  "label": "The vertical shift"
                 }
               ],
               "expected": "reflection"
             },
             {
               "id": "shift-effect",
-              "label": "What does +k change?",
+              "label": "What does the vertical shift change?",
               "inputProfile": "choice",
               "choices": [
                 {
@@ -429,7 +429,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3E:v2-recover-shift",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -491,7 +491,7 @@
           "difficultyBand": 4,
           "taskType": "errorAnalysis",
           "representation": "multipleRepresentation",
-          "prompt": "Let $f(x)={{m}}x+({{b}})$ and define $g(x)=-{{a}}f(x)+{{k}}$. A student says the +{{k}} changes both the slope and intercept. Analyze the reflection, vertical stretch, and vertical shift separately; determine the final slope and intercept and identify which parameter actually changes the slope.",
+          "prompt": "Let $f(x)={{m}}x+({{b}})$ and define $g(x)=-{{a}}f(x)+{{k}}$. A student says the number added at the end changes both the slope and intercept. Analyze the reflection, vertical stretch, and vertical shift separately; determine the final slope and intercept and identify which parameter actually changes the slope.",
           "responseFields": [
             {
               "id": "after-scale-slope",
@@ -524,11 +524,11 @@
               "choices": [
                 {
                   "id": "scale-reflect",
-                  "label": "The multiplication by -a changes the slope; the added k only shifts the intercept vertically."
+                  "label": "Multiplying by -{{a}} changes the slope. The number added after it only moves the intercept."
                 },
                 {
                   "id": "shift",
-                  "label": "The added k changes both slope and intercept."
+                  "label": "The number added at the end changes both the slope and the intercept."
                 }
               ],
               "expected": "scale-reflect"

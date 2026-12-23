@@ -283,7 +283,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12B:v2-evaluate-negative-input",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -421,19 +421,19 @@
           "responseFields": [
             {
               "id": "input-shift",
-              "label": "f(x+h) at the given x",
+              "label": "f({{x}}+{{h}})",
               "inputProfile": "number",
               "expected": "{{left}}"
             },
             {
               "id": "output-shift",
-              "label": "f(x)+h at the given x",
+              "label": "f({{x}})+{{h}}",
               "inputProfile": "number",
               "expected": "{{right}}"
             },
             {
               "id": "difference",
-              "label": "Difference f(x+h)-[f(x)+h]",
+              "label": "First value minus second value",
               "inputProfile": "number",
               "expected": "{{diff}}"
             },
@@ -466,7 +466,7 @@
             "Evaluate the two expressions separately before comparing them."
           ],
           "supportHints": [
-            "An input shift is multiplied by the slope m inside the function."
+            "For the first value, add {{h}} to the input before you multiply by {{m}}."
           ],
           "generator": {
             "parameters": {

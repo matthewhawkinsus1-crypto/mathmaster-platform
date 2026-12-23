@@ -655,7 +655,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7B:v2-subtraction-sign-error-full-repair",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -811,7 +811,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student subtracts $Q(x)$ from $P(x)$ but changes the sign of only the first term of $Q$. Diagnose the distribution error, correct all four coefficients, and write the repaired polynomial difference.",
+          "prompt": "A student subtracts $Q(x)={{e}}x^3+({{f}})x^2+({{g}})x+({{h}})$ from $P(x)={{a}}x^3+({{b}})x^2+({{c}})x+({{d}})$ but changes the sign of only the first term of $Q$. Diagnose the distribution error, correct all four coefficients, and write the repaired polynomial difference.",
           "generator": {
             "parameters": {
               "a": {

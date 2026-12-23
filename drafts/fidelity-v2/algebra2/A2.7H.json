@@ -395,7 +395,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7H:v2-square-root-extraneous-full-repair",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -506,7 +506,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student solves a square-root equation and keeps both algebraic candidates after squaring. Diagnose why one candidate is extraneous, test the candidates in the original equation, and report the valid solution.",
+          "prompt": "A student solves $\\sqrt{x+{{c}}}=x$ and keeps both algebraic candidates after squaring. Diagnose why one candidate is extraneous, test the candidates in the original equation, and report the valid solution.",
           "generator": {
             "parameters": {
               "r": {

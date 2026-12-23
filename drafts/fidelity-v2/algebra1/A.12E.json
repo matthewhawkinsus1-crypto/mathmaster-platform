@@ -308,7 +308,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12E:v2-factor-target-variable",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -411,7 +411,7 @@
               "choices": [
                 {
                   "id": "factor-first",
-                  "label": "Subtract the constant term, combine/factor the X-terms as (a+b)X, then divide once by a+b."
+                  "label": "Subtract the constant term, combine the X-terms, then divide once by the combined coefficient."
                 },
                 {
                   "id": "divide-separately",
@@ -456,7 +456,7 @@
             "Treat the two X-terms as like terms after moving the constant."
           ],
           "supportHints": [
-            "Factor X from aX+bX before dividing."
+            "{{a}}X and {{b}}X are like terms. Combine them before you divide."
           ],
           "generator": {
             "parameters": {

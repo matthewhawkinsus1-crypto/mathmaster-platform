@@ -280,7 +280,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.10B:v2-linear-times-quadratic",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -467,7 +467,7 @@
             "Organize partial products by exponent before combining."
           ],
           "supportHints": [
-            "The x² coefficient receives contributions from ad and bc."
+            "Two products make x². Multiply x by the x-term, and the constant by the x²-term."
           ],
           "generator": {
             "parameters": {
@@ -529,7 +529,7 @@
               "choices": [
                 {
                   "id": "cross",
-                  "label": "Both cross products px and qx were omitted."
+                  "label": "Both products of a number and x, {{p}}x and {{q}}x, were omitted."
                 },
                 {
                   "id": "none",
@@ -563,7 +563,7 @@
             "List all four products before combining like terms."
           ],
           "supportHints": [
-            "The middle coefficient is p+q."
+            "Multiply each term in the first parentheses by each term in the second. How many products are there?"
           ],
           "generator": {
             "parameters": {

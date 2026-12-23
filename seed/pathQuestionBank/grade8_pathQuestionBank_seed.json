@@ -590,7 +590,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.2B:gen-reverse-radicand",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -603,20 +603,20 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Give the generated whole number {{n}} whose square root lies strictly between {{k}} and {{k}}+1.",
+      "prompt": "Which whole number has a square root strictly between {{k}} and {{k1}}?",
       "responseFields": [
         {
           "id": "answer",
-          "label": "Answer",
-          "inputProfile": "number",
-          "expected": "{{n}}"
+          "label": "Choose the correct answer",
+          "inputProfile": "choice",
+          "expected": "inside"
         }
       ],
       "solutionReview": {
         "headline": "Any whole number strictly between consecutive perfect squares has a root between the corresponding integers.",
         "reasoning": [
-          "The lower perfect square is ${{k}}^2$.",
-          "Adding {{d}} gives {{n}}, still below $({{k}}+1)^2$."
+          "The square root of ${{ksq}}$ is exactly {{k}}, and the square root of ${{nsq}}$ is exactly {{k1}}. Neither is strictly between.",
+          "${{n}}$ is greater than ${{ksq}}$ and less than ${{nsq}}$, so its square root is between {{k}} and {{k1}}."
         ],
         "answerSummary": "{{n}}"
       },
@@ -640,12 +640,34 @@
           }
         },
         "derived": {
-          "n": "k*k+d"
+          "n": "k*k+d",
+          "k1": "k+1",
+          "ksq": "k*k",
+          "nsq": "(k+1)*(k+1)",
+          "far": "nsq+d"
         },
         "constraints": [
           "d<2*k+1"
         ]
-      }
+      },
+      "choices": [
+        {
+          "id": "inside",
+          "label": "${{n}}$"
+        },
+        {
+          "id": "low",
+          "label": "${{ksq}}$"
+        },
+        {
+          "id": "high",
+          "label": "${{nsq}}$"
+        },
+        {
+          "id": "above",
+          "label": "${{far}}$"
+        }
+      ]
     },
     {
       "id": "mm_gen_8_8_2B_pi-comparison",
@@ -1755,7 +1777,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.3A:gen-proportion-check",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -1768,7 +1790,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A figure has corresponding side {{a}} and is dilated by factor {{k}}. Which proportion correctly compares corresponding sides?",
+      "prompt": "A figure has sides {{a}} and {{c}}. It is dilated by factor {{k}}. Which proportion correctly compares corresponding sides?",
       "choices": [
         {
           "id": "sameFactor",
@@ -9130,7 +9152,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.7C:gen-error-sum",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -9143,7 +9165,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A student says sides {{a}}, {{b}}, and {{c}} are right-triangle sides because {{a}}+{{b}}={{sum}}. What should be checked instead?",
+      "prompt": "A student says sides {{a}}, {{b}}, and {{c}} cannot form a right triangle because {{a}}+{{b}} is not {{c}}. What should be checked instead?",
       "choices": [
         {
           "id": "squaresCheck",
@@ -10979,7 +11001,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.8D:gen-parallel-transversal",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -10992,7 +11014,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Parallel lines are cut by a transversal. One corresponding angle is {{a}}°. What is the corresponding angle measure?",
+      "prompt": "Parallel lines are cut by a transversal. One angle measures {{a}}°. What is the measure of its corresponding angle at the other line?",
       "stimulus": {
         "table": {
           "headers": [
@@ -11899,7 +11921,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.10A:gen-dilation-contrast",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -11912,7 +11934,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Which transformation does NOT always preserve congruence when its factor is {{k}}?",
+      "prompt": "Which transformation does not preserve congruence?",
       "choices": [
         {
           "id": "dilation",
@@ -11920,11 +11942,11 @@
         },
         {
           "id": "translation",
-          "label": "Translation"
+          "label": "Translation by {{k}} units"
         },
         {
           "id": "rotation",
-          "label": "Rotation"
+          "label": "Rotation by 90°"
         }
       ],
       "responseFields": [
@@ -14474,7 +14496,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.12B:gen-simple-total-repayment",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -14487,7 +14509,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "For a simplified loan comparison, principal {{principal}} dollars earns {{Iamt}} dollars of interest. What total is repaid?",
+      "prompt": "A loan of {{principal}} dollars is charged {{Iamt}} dollars of interest. What total is repaid?",
       "responseFields": [
         {
           "id": "answer",
@@ -15953,7 +15975,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.4C:gen-intercept-not-first-row",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "activityRole": "practice",
       "difficultyBand": 3,
       "dok": 3,
@@ -16022,7 +16044,10 @@
         },
         "derived": {
           "y1": "b+m"
-        }
+        },
+        "constraints": [
+          "b!=m"
+        ]
       }
     },
     {
@@ -16772,7 +16797,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5B:gen-interpret-the-constant",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "activityRole": "practice",
       "difficultyBand": 3,
       "dok": 3,
@@ -16791,7 +16816,7 @@
       "questionType": "multipleChoice",
       "taskType": "justification",
       "representation": "verbal",
-      "prompt": "A tank holds $ {{b}} $ litres and is filling at $ {{m}} $ litres per minute, so $y = {{m}}x + {{b}}$. A student says the $ {{b}} $ should not be there because the tank is being filled. What does the $ {{b}} $ represent, and why does it belong?",
+      "prompt": "A tank already contains $ {{b}} $ liters of water and is filling at $ {{m}} $ liters per minute, so $y = {{m}}x + {{b}}$. A student says the $ {{b}} $ should not be there because the tank is being filled. What does the $ {{b}} $ represent, and why does it belong?",
       "choices": [
         {
           "id": "start",
@@ -16821,8 +16846,8 @@
       "solutionReview": {
         "headline": "In y = mx + b, b is the value when x is zero.",
         "reasoning": [
-          "At $x = 0$ minutes, $y = {{b}}$ litres — that is what was in the tank before filling started.",
-          "After {{t}} minutes there are $ {{m}}({{t}}) + {{b}} = {{after}} $ litres, which is $ {{b}} $ more than filling from empty would give."
+          "At $x = 0$ minutes, $y = {{b}}$ liters — that is what was in the tank before filling started.",
+          "After {{t}} minutes there are $ {{m}}({{t}}) + {{b}} = {{after}} $ liters, which is $ {{b}} $ more than filling from empty would give."
         ],
         "answerSummary": "The amount already in the tank when timing started"
       },

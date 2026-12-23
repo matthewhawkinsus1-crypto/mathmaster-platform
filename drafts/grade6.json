@@ -2321,7 +2321,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.3B:gen-compare-multipliers",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -2334,7 +2334,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "Two scale factors are applied to positive quantities {{a}} and {{b}}. Which displayed multiplication has the greater result?",
+      "prompt": "The number {{n}} is multiplied by three different fractions. Which product is greatest?",
       "choices": [
         {
           "id": "a",
@@ -4332,7 +4332,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.4C:gen-same-attribute-check",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -4345,7 +4345,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A ratio compares {{a}} red tiles to {{b}} blue tiles. Which statement correctly describes what a ratio compares?",
+      "prompt": "A ratio compares {{a}} red tiles to {{b}} blue tiles. Both numbers count tiles, so both measure the same attribute. Which other comparison uses two amounts of the same attribute?",
       "choices": [
         {
           "id": "same",
@@ -4598,7 +4598,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.4D:gen-ratio-or-rate",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -4611,7 +4611,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A comparison uses {{a}} meters and {{b}} seconds. Which term best describes this comparison?",
+      "prompt": "Which comparison is a rate?",
       "choices": [
         {
           "id": "rate",

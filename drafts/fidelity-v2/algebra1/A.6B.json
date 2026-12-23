@@ -406,7 +406,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.6B:v2-error-forgets-square-offset",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -489,11 +489,11 @@
               "choices": [
                 {
                   "id": "square",
-                  "label": "The student forgot to divide by (x-h)^2={{offset2}}."
+                  "label": "The student forgot to divide by the square of the horizontal distance, {{offset2}}."
                 },
                 {
                   "id": "linear",
-                  "label": "The student should divide only by x-h={{offset}}."
+                  "label": "The student should divide by the horizontal distance, {{offset}}, once."
                 }
               ],
               "expected": "square"
@@ -530,7 +530,7 @@
             "Use the entire squared horizontal distance when isolating a."
           ],
           "supportHints": [
-            "Compute (x2-h)^2 before dividing."
+            "Find the horizontal distance from the vertex to the point. Square it before you divide."
           ],
           "generator": {
             "parameters": {

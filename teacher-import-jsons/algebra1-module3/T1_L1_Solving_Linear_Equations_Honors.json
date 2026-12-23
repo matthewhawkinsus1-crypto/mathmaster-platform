@@ -1367,7 +1367,7 @@
           "responses": [
             {
               "id": "never",
-              "label": "The width w for which the two areas can NEVER be equal",
+              "label": "The width w for which no number x, positive or negative, makes the two areas equal",
               "answer": "12"
             },
             {

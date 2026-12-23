@@ -604,7 +604,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.8C:v2-critical-judgment-model-variants",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -759,7 +759,7 @@
               "c": {
                 "type": "int",
                 "min": 20,
-                "max": 40
+                "max": 60
               }
             },
             "derived": {
@@ -769,7 +769,8 @@
               "a100": "100*a"
             },
             "constraints": [
-              "pred<0"
+              "pred<0",
+              "c>16*a+2"
             ]
           },
           "difficultyBand": 4

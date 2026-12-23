@@ -300,7 +300,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.10D:v2-reverse-factor-from-expanded",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -462,7 +462,7 @@
               "choices": [
                 {
                   "id": "wrong",
-                  "label": "No. The constant inside must be the original x-term coefficient divided by g."
+                  "label": "No. Divide the original x-term coefficient by {{g}} to get the constant inside."
                 },
                 {
                   "id": "correct",
@@ -505,7 +505,7 @@
             "Test the proposed factorization by multiplying the GCF back into every inside term."
           ],
           "supportHints": [
-            "The inside constant is C/g, not C."
+            "Multiply the outside factor by the last term inside. Do you get the original last term back?"
           ],
           "generator": {
             "parameters": {

@@ -278,7 +278,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2I:v2-error-analysis-mixed-variables",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -287,7 +287,7 @@
       "assessedConstruct": "A.2I",
       "taskType": "errorAnalysis",
       "representation": "context",
-      "prompt": "A group buys {{n}} sandwiches: turkey sandwiches cost {{t}} dollars and veggie sandwiches cost {{v}} dollars. Let $x$ be turkey and $y$ be veggie. A student writes the cost equation ${{t}}y+{{v}}x={{total}}$. Write the CORRECT system.",
+      "prompt": "A group buys {{n}} sandwiches: turkey sandwiches cost {{t}} dollars and veggie sandwiches cost {{v}} dollars. Let $x$ be turkey and $y$ be veggie. The total cost is {{total}} dollars. A student writes the cost equation ${{t}}y+{{v}}x={{total}}$. Write the CORRECT system.",
       "responseFields": [
         {
           "id": "count",
@@ -357,7 +357,7 @@
           "difficultyBand": 4,
           "taskType": "errorAnalysis",
           "representation": "context",
-          "prompt": "A group buys {{n}} sandwiches: turkey costs {{t}} dollars each and veggie costs {{v}} dollars each. Let x be turkey and y be veggie. A student writes the cost equation ${{t}}y+{{v}}x={{total}}$. An audit later confirms {{x}} turkey and {{y}} veggie sandwiches were purchased. Diagnose the coefficient-variable mismatch, write the correct system, and verify the revenue using the audited counts.",
+          "prompt": "A group buys {{n}} sandwiches: turkey costs {{t}} dollars each and veggie costs {{v}} dollars each. Let x be turkey and y be veggie. The total cost is {{total}} dollars. A student writes the cost equation ${{t}}y+{{v}}x={{total}}$. An audit later confirms {{x}} turkey and {{y}} veggie sandwiches were purchased. Diagnose the coefficient-variable mismatch, write the correct system, and verify the revenue using the audited counts.",
           "responseFields": [
             {
               "id": "diagnosis",

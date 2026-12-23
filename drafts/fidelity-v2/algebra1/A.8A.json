@@ -425,7 +425,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.8A:v2-error-missing-plus-minus",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -495,7 +495,7 @@
               "choices": [
                 {
                   "id": "negative-branch",
-                  "label": "The negative square-root branch x-h=-{{s}}"
+                  "label": "The negative square root, -{{s}}"
                 },
                 {
                   "id": "divide-two",
@@ -512,13 +512,13 @@
             },
             {
               "id": "verify-r1",
-              "label": "(r1-h)^2",
+              "label": "Value of the squared side when x={{r1}}",
               "inputProfile": "number",
               "expected": "{{sq}}"
             },
             {
               "id": "verify-r2",
-              "label": "(r2-h)^2",
+              "label": "Value of the squared side when x={{r2}}",
               "inputProfile": "number",
               "expected": "{{sq}}"
             }
@@ -535,7 +535,7 @@
             "Do not accept a root set until every proposed root satisfies the original equation."
           ],
           "supportHints": [
-            "Test both h-s and h+s in the squared expression."
+            "Two numbers have that square. Set the inside equal to each one and solve for x."
           ],
           "generator": {
             "parameters": {

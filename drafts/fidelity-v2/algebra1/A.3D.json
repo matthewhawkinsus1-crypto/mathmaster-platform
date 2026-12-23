@@ -384,7 +384,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3D:v2-graph-context-constraint",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -482,7 +482,7 @@
             "Evaluate the proposed point first, then make sure the graph represents every point satisfying the same condition."
           ],
           "supportHints": [
-            "Compare ty with m·tx+b; for ≤, values above the line are not solutions."
+            "Put x={{tx}} into the right side. Is {{ty}} at most the value you get?"
           ],
           "generator": {
             "parameters": {

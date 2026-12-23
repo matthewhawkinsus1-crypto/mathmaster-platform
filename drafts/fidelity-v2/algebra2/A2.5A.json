@@ -724,7 +724,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5A:v2-log-attribute-error-repair",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -733,7 +733,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "errorAnalysis",
-      "prompt": "A student analyzes $g(x)=-2\\log_3(x-({{h}})){{k|signed}}$ and claims: “The -2 moves the vertical asymptote to x=-2, the domain becomes x<-2, and the +{{k}} makes the graph increasing.” Repair the reasoning and give the corrected key attributes.",
+      "prompt": "A student analyzes $g(x)=-2\\log_3(x-({{h}})){{k|signed}}$ and claims: “The -2 moves the vertical asymptote to x=-2, the domain becomes x<-2, and the vertical shift makes the graph increasing.” Repair the reasoning and give the corrected key attributes.",
       "stimulus": {
         "kind": "steps",
         "title": "Student's transformation claims",
@@ -837,7 +837,10 @@
           "h": {
             "type": "int",
             "min": -5,
-            "max": 5
+            "max": 5,
+            "exclude": [
+              -2
+            ]
           },
           "k": {
             "type": "int",

@@ -1372,7 +1372,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7F:v2-quotient-restriction-error-full-repair",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -1538,7 +1538,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student correctly simplifies the quotient of two rational expressions but lists only the zeros of the final denominator as restrictions. Diagnose why canceled factors and zeros of the divisor still matter, then give the complete restriction set and simplified quotient.",
+          "prompt": "A student divides $\\frac{(x-({{a}}))(x-({{b}}))}{(x-({{c}}))(x-({{d}}))}\\div\\frac{(x-({{a}}))(x-({{e}}))}{(x-({{c}}))(x-({{f}}))}$. The student simplifies correctly but lists only the zeros of the final denominator as restrictions. Diagnose why canceled factors and zeros of the divisor still matter, then give the complete restriction set and simplified quotient.",
           "generator": {
             "parameters": {
               "a": {

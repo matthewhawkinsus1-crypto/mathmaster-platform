@@ -5777,7 +5777,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2I:v2-error-analysis-mixed-variables",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -5786,7 +5786,7 @@
       "assessedConstruct": "A.2I",
       "taskType": "errorAnalysis",
       "representation": "context",
-      "prompt": "A group buys {{n}} sandwiches: turkey sandwiches cost {{t}} dollars and veggie sandwiches cost {{v}} dollars. Let $x$ be turkey and $y$ be veggie. A student writes the cost equation ${{t}}y+{{v}}x={{total}}$. Write the CORRECT system.",
+      "prompt": "A group buys {{n}} sandwiches: turkey sandwiches cost {{t}} dollars and veggie sandwiches cost {{v}} dollars. Let $x$ be turkey and $y$ be veggie. The total cost is {{total}} dollars. A student writes the cost equation ${{t}}y+{{v}}x={{total}}$. Write the CORRECT system.",
       "responseFields": [
         {
           "id": "count",
@@ -5856,7 +5856,7 @@
           "difficultyBand": 4,
           "taskType": "errorAnalysis",
           "representation": "context",
-          "prompt": "A group buys {{n}} sandwiches: turkey costs {{t}} dollars each and veggie costs {{v}} dollars each. Let x be turkey and y be veggie. A student writes the cost equation ${{t}}y+{{v}}x={{total}}$. An audit later confirms {{x}} turkey and {{y}} veggie sandwiches were purchased. Diagnose the coefficient-variable mismatch, write the correct system, and verify the revenue using the audited counts.",
+          "prompt": "A group buys {{n}} sandwiches: turkey costs {{t}} dollars each and veggie costs {{v}} dollars each. Let x be turkey and y be veggie. The total cost is {{total}} dollars. A student writes the cost equation ${{t}}y+{{v}}x={{total}}$. An audit later confirms {{x}} turkey and {{y}} veggie sandwiches were purchased. Diagnose the coefficient-variable mismatch, write the correct system, and verify the revenue using the audited counts.",
           "responseFields": [
             {
               "id": "diagnosis",
@@ -7986,7 +7986,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3C:v2-error-zero-vs-intercept",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -8030,6 +8030,7 @@
             "min": -4,
             "max": 4,
             "exclude": [
+              -1,
               0
             ]
           },
@@ -8491,7 +8492,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3D:v2-graph-context-constraint",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -8589,7 +8590,7 @@
             "Evaluate the proposed point first, then make sure the graph represents every point satisfying the same condition."
           ],
           "supportHints": [
-            "Compare ty with m·tx+b; for ≤, values above the line are not solutions."
+            "Put x={{tx}} into the right side. Is {{ty}} at most the value you get?"
           ],
           "generator": {
             "parameters": {
@@ -8890,7 +8891,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3E:v2-reflection-slope",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -8952,7 +8953,7 @@
           "coverageKey": "adaptive-d3b3-reflection-plus-shift-feature-analysis",
           "dok": 3,
           "difficultyBand": 3,
-          "prompt": "Let $f(x)={{m}}x{{b|signed}}$ and $g(x)=-f(x)+{{k}}$. A student says the +{{k}} changes the slope. Analyze the reflection and vertical shift separately, determine the final slope and y-intercept, and identify which transformation changes the slope.",
+          "prompt": "Let $f(x)={{m}}x{{b|signed}}$ and $g(x)=-f(x)+{{k}}$. A student says the vertical shift changes the slope. Analyze the reflection and vertical shift separately, determine the final slope and y-intercept, and identify which transformation changes the slope.",
           "responseFields": [
             {
               "id": "slope",
@@ -8977,14 +8978,14 @@
                 },
                 {
                   "id": "shift",
-                  "label": "The vertical shift +k"
+                  "label": "The vertical shift"
                 }
               ],
               "expected": "reflection"
             },
             {
               "id": "shift-effect",
-              "label": "What does +k change?",
+              "label": "What does the vertical shift change?",
               "inputProfile": "choice",
               "choices": [
                 {
@@ -9054,7 +9055,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3E:v2-recover-shift",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -9116,7 +9117,7 @@
           "difficultyBand": 4,
           "taskType": "errorAnalysis",
           "representation": "multipleRepresentation",
-          "prompt": "Let $f(x)={{m}}x+({{b}})$ and define $g(x)=-{{a}}f(x)+{{k}}$. A student says the +{{k}} changes both the slope and intercept. Analyze the reflection, vertical stretch, and vertical shift separately; determine the final slope and intercept and identify which parameter actually changes the slope.",
+          "prompt": "Let $f(x)={{m}}x+({{b}})$ and define $g(x)=-{{a}}f(x)+{{k}}$. A student says the number added at the end changes both the slope and intercept. Analyze the reflection, vertical stretch, and vertical shift separately; determine the final slope and intercept and identify which parameter actually changes the slope.",
           "responseFields": [
             {
               "id": "after-scale-slope",
@@ -9149,11 +9150,11 @@
               "choices": [
                 {
                   "id": "scale-reflect",
-                  "label": "The multiplication by -a changes the slope; the added k only shifts the intercept vertically."
+                  "label": "Multiplying by -{{a}} changes the slope. The number added after it only moves the intercept."
                 },
                 {
                   "id": "shift",
-                  "label": "The added k changes both slope and intercept."
+                  "label": "The number added at the end changes both the slope and the intercept."
                 }
               ],
               "expected": "scale-reflect"
@@ -15281,7 +15282,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.6B:v2-error-forgets-square-offset",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -15364,11 +15365,11 @@
               "choices": [
                 {
                   "id": "square",
-                  "label": "The student forgot to divide by (x-h)^2={{offset2}}."
+                  "label": "The student forgot to divide by the square of the horizontal distance, {{offset2}}."
                 },
                 {
                   "id": "linear",
-                  "label": "The student should divide only by x-h={{offset}}."
+                  "label": "The student should divide by the horizontal distance, {{offset}}, once."
                 }
               ],
               "expected": "square"
@@ -15405,7 +15406,7 @@
             "Use the entire squared horizontal distance when isolating a."
           ],
           "supportHints": [
-            "Compute (x2-h)^2 before dividing."
+            "Find the horizontal distance from the vertex to the point. Square it before you divide."
           ],
           "generator": {
             "parameters": {
@@ -18358,7 +18359,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.8A:v2-error-missing-plus-minus",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -18428,7 +18429,7 @@
               "choices": [
                 {
                   "id": "negative-branch",
-                  "label": "The negative square-root branch x-h=-{{s}}"
+                  "label": "The negative square root, -{{s}}"
                 },
                 {
                   "id": "divide-two",
@@ -18445,13 +18446,13 @@
             },
             {
               "id": "verify-r1",
-              "label": "(r1-h)^2",
+              "label": "Value of the squared side when x={{r1}}",
               "inputProfile": "number",
               "expected": "{{sq}}"
             },
             {
               "id": "verify-r2",
-              "label": "(r2-h)^2",
+              "label": "Value of the squared side when x={{r2}}",
               "inputProfile": "number",
               "expected": "{{sq}}"
             }
@@ -18468,7 +18469,7 @@
             "Do not accept a root set until every proposed root satisfies the original equation."
           ],
           "supportHints": [
-            "Test both h-s and h+s in the squared expression."
+            "Two numbers have that square. Set the inside equal to each one and solve for x."
           ],
           "generator": {
             "parameters": {
@@ -23242,7 +23243,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.10B:v2-linear-times-quadratic",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -23429,7 +23430,7 @@
             "Organize partial products by exponent before combining."
           ],
           "supportHints": [
-            "The x² coefficient receives contributions from ad and bc."
+            "Two products make x². Multiply x by the x-term, and the constant by the x²-term."
           ],
           "generator": {
             "parameters": {
@@ -23491,7 +23492,7 @@
               "choices": [
                 {
                   "id": "cross",
-                  "label": "Both cross products px and qx were omitted."
+                  "label": "Both products of a number and x, {{p}}x and {{q}}x, were omitted."
                 },
                 {
                   "id": "none",
@@ -23525,7 +23526,7 @@
             "List all four products before combining like terms."
           ],
           "supportHints": [
-            "The middle coefficient is p+q."
+            "Multiply each term in the first parentheses by each term in the second. How many products are there?"
           ],
           "generator": {
             "parameters": {
@@ -24449,7 +24450,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.10D:v2-reverse-factor-from-expanded",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -24611,7 +24612,7 @@
               "choices": [
                 {
                   "id": "wrong",
-                  "label": "No. The constant inside must be the original x-term coefficient divided by g."
+                  "label": "No. Divide the original x-term coefficient by {{g}} to get the constant inside."
                 },
                 {
                   "id": "correct",
@@ -24654,7 +24655,7 @@
             "Test the proposed factorization by multiplying the GCF back into every inside term."
           ],
           "supportHints": [
-            "The inside constant is C/g, not C."
+            "Multiply the outside factor by the last term inside. Do you get the original last term back?"
           ],
           "generator": {
             "parameters": {
@@ -26178,7 +26179,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.11A:v2-difference-like-radicals",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -26283,7 +26284,7 @@
             "Take the square root of the perfect-square factor only."
           ],
           "supportHints": [
-            "Look for k² inside the radicand."
+            "Which factor under the radical is a perfect square?"
           ],
           "generator": {
             "parameters": {
@@ -26370,7 +26371,7 @@
             "Simplify each radical completely before deciding whether the terms are like."
           ],
           "supportHints": [
-            "Factor each radicand into a perfect square times the same square-free r."
+            "Write each number under a radical as a perfect square times a smaller number."
           ],
           "generator": {
             "parameters": {
@@ -28163,7 +28164,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12B:v2-evaluate-negative-input",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -28301,19 +28302,19 @@
           "responseFields": [
             {
               "id": "input-shift",
-              "label": "f(x+h) at the given x",
+              "label": "f({{x}}+{{h}})",
               "inputProfile": "number",
               "expected": "{{left}}"
             },
             {
               "id": "output-shift",
-              "label": "f(x)+h at the given x",
+              "label": "f({{x}})+{{h}}",
               "inputProfile": "number",
               "expected": "{{right}}"
             },
             {
               "id": "difference",
-              "label": "Difference f(x+h)-[f(x)+h]",
+              "label": "First value minus second value",
               "inputProfile": "number",
               "expected": "{{diff}}"
             },
@@ -28346,7 +28347,7 @@
             "Evaluate the two expressions separately before comparing them."
           ],
           "supportHints": [
-            "An input shift is multiplied by the slope m inside the function."
+            "For the first value, add {{h}} to the input before you multiply by {{m}}."
           ],
           "generator": {
             "parameters": {
@@ -30113,7 +30114,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12E:v2-factor-target-variable",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -30216,7 +30217,7 @@
               "choices": [
                 {
                   "id": "factor-first",
-                  "label": "Subtract the constant term, combine/factor the X-terms as (a+b)X, then divide once by a+b."
+                  "label": "Subtract the constant term, combine the X-terms, then divide once by the combined coefficient."
                 },
                 {
                   "id": "divide-separately",
@@ -30261,7 +30262,7 @@
             "Treat the two X-terms as like terms after moving the constant."
           ],
           "supportHints": [
-            "Factor X from aX+bX before dividing."
+            "{{a}}X and {{b}}X are like terms. Combine them before you divide."
           ],
           "generator": {
             "parameters": {

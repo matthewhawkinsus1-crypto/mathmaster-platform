@@ -508,7 +508,7 @@
             },
             {
               "id": "tTerms",
-              "label": "Write t(x) in terms of f(x).",
+              "label": "For any function f, which form moves the graph left 3?",
               "type": "choice",
               "options": [
                 "f(x + 3)",
@@ -520,7 +520,7 @@
             },
             {
               "id": "wTerms",
-              "label": "Write w(x) in terms of f(x).",
+              "label": "For any function f, which form moves the graph up 3?",
               "type": "choice",
               "options": [
                 "f(x + 3)",
@@ -1571,7 +1571,7 @@
           ],
           "dok": 2,
           "difficultyBand": 2,
-          "prompt": "Describe the transformation that maps f(x) = x onto four of the functions you just graphed. Choose the kind of change, then type how far (or the scale factor).",
+          "prompt": "Four of the functions you just graphed are written as changes to f(x). Name the change each form makes to any function f. Choose the kind of change, then type how far (or the scale factor).",
           "responses": [
             {
               "id": "p1kind",
@@ -1970,7 +1970,7 @@
           ],
           "dok": 2,
           "difficultyBand": 3,
-          "prompt": "Write each transformed function of f(x) = x in terms of f(x), then simplify it.",
+          "prompt": "Each description works for any function f. Write each one in terms of f(x). Then simplify it for f(x) = x.",
           "responses": [
             {
               "id": "gTerms",

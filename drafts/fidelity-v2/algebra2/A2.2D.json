@@ -102,7 +102,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.2D:v2-table-counterexample",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -248,35 +248,55 @@
           "difficultyBand": 4,
           "taskType": "interpretation",
           "representation": "table",
-          "prompt": "Use the table to evaluate BOTH composition orders at two different starting inputs. Decide whether the proposed functions can be inverses. A single failed composition is enough to reject the claim, but calculate all four values.",
+          "prompt": "Use the table of values of $f$ and $g$ to find BOTH composition orders at two different starting inputs. Decide whether the proposed functions can be inverses. A single failed composition is enough to reject the claim, but calculate all four values.",
           "stimulus": {
             "kind": "table",
-            "title": "Two-input composition evidence",
+            "title": "Values of f and g",
             "table": {
               "headers": [
-                "Start",
-                "Composition",
-                "Result"
+                "Function",
+                "Input",
+                "Output"
               ],
               "rows": [
                 [
+                  "$g$",
                   "{{t}}",
-                  "f(g({{t}}))",
+                  "{{gT}}"
+                ],
+                [
+                  "$f$",
+                  "{{gT}}",
                   "{{fogT}}"
                 ],
                 [
+                  "$f$",
                   "{{t}}",
-                  "g(f({{t}}))",
+                  "{{fT}}"
+                ],
+                [
+                  "$g$",
+                  "{{fT}}",
                   "{{gofT}}"
                 ],
                 [
+                  "$g$",
                   "{{u}}",
-                  "f(g({{u}}))",
+                  "{{gU}}"
+                ],
+                [
+                  "$f$",
+                  "{{gU}}",
                   "{{fogU}}"
                 ],
                 [
+                  "$f$",
                   "{{u}}",
-                  "g(f({{u}}))",
+                  "{{fU}}"
+                ],
+                [
+                  "$g$",
+                  "{{fU}}",
                   "{{gofU}}"
                 ]
               ]
@@ -286,25 +306,25 @@
           "responseFields": [
             {
               "id": "fog-t",
-              "label": "f(g(t))",
+              "label": "f(g({{t}}))",
               "inputProfile": "number",
               "expected": "{{fogT}}"
             },
             {
               "id": "gof-t",
-              "label": "g(f(t))",
+              "label": "g(f({{t}}))",
               "inputProfile": "number",
               "expected": "{{gofT}}"
             },
             {
               "id": "fog-u",
-              "label": "f(g(u))",
+              "label": "f(g({{u}}))",
               "inputProfile": "number",
               "expected": "{{fogU}}"
             },
             {
               "id": "gof-u",
-              "label": "g(f(u))",
+              "label": "g(f({{u}}))",
               "inputProfile": "number",
               "expected": "{{gofU}}"
             },
@@ -328,8 +348,8 @@
           "solutionReview": {
             "headline": "Inverse verification is a two-sided identity test, not a similarity test.",
             "reasoning": [
-              "At t={{t}}, the compositions return {{fogT}} and {{gofT}} rather than both returning {{t}}.",
-              "At u={{u}}, they return {{fogU}} and {{gofU}} rather than both returning {{u}}.",
+              "At x={{t}}, the compositions return {{fogT}} and {{gofT}} rather than both returning {{t}}.",
+              "At x={{u}}, they return {{fogU}} and {{gofU}} rather than both returning {{u}}.",
               "The proposed pair therefore fails the inverse test."
             ],
             "answerSummary": "Not inverses."
@@ -381,11 +401,19 @@
               }
             },
             "derived": {
+              "gT": "(t-b)/a+d",
+              "fT": "a*t+b",
+              "gU": "(u-b)/a+d",
+              "fU": "a*u+b",
               "fogT": "t+a*d",
               "gofT": "t+d",
               "fogU": "u+a*d",
               "gofU": "u+d"
-            }
+            },
+            "constraints": [
+              "(t-b)%a==0",
+              "(u-b)%a==0"
+            ]
           }
         }
       ]

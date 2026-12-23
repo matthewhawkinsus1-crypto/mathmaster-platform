@@ -743,7 +743,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6G:v2-inside-factor-error",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -752,7 +752,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "errorAnalysis",
-      "prompt": "A student analyzes $g(x)=2\\left(\\frac1{-4(x-({{h}}))}\\right){{k|signed}}$ and says b=-4 gives a horizontal stretch by 4 and moves the vertical asymptote to x=-{{h}}. Repair the analysis.",
+      "prompt": "A student analyzes $g(x)=2\\left(\\frac1{-4(x-({{h}}))}\\right){{k|signed}}$ and says b=-4 gives a horizontal stretch by 4 and moves the vertical asymptote to x={{nh}}. Repair the analysis.",
       "responseFields": [
         {
           "id": "horizontal-scale",
@@ -816,13 +816,19 @@
           "h": {
             "type": "int",
             "min": -5,
-            "max": 5
+            "max": 5,
+            "exclude": [
+              0
+            ]
           },
           "k": {
             "type": "int",
             "min": -5,
             "max": 5
           }
+        },
+        "derived": {
+          "nh": "-h"
         }
       },
       "solutionReview": {

@@ -481,7 +481,7 @@
         "texas:A2.8B"
       ],
       "courseId": "algebra2",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "graphing",
@@ -589,7 +589,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student runs quadratic regression on five observations but copies the x-term coefficient with the wrong sign. Re-run the regression, identify the transcription error, and enter the correct a, b, and c.",
+          "prompt": "A student runs quadratic regression on five observations and writes $y={{a}}x^2+({{wrongB}})x+({{c}})$. The sign of the x-term coefficient was copied wrong. Re-run the regression and enter the correct a, b, and c.",
           "generator": {
             "parameters": {
               "a": {

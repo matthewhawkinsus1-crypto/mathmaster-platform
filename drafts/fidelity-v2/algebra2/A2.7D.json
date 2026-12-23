@@ -568,7 +568,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7D:v2-synthetic-sign-error-full-repair",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -737,7 +737,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student uses the wrong sign in synthetic division for divisor $x-({{r1}})$. Diagnose the setup error, use the correct synthetic number, find the reduced cubic, and finish all four linear factors.",
+          "prompt": "A student divides $P(x)=x^4+({{A3}})x^3+({{A2}})x^2+({{A1}})x+({{A0}})$ by $x-({{r1}})$ but uses the wrong sign in synthetic division. Diagnose the setup error, use the correct synthetic number, find the reduced cubic, and finish all four linear factors.",
           "generator": {
             "parameters": {
               "r1": {
