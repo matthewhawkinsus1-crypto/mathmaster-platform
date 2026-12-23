@@ -2,6 +2,25 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 23 December 2026, 21:35 UTC: one browser job is red, and it is the preview's own
+
+On tree `93711aa2e37c` (the twenty with `main` `7ce89961f5ce`): **13 of 31 pass, 1 is red, the rest are running or to come.** All of student-runtime-browser-gates is in, 11 of 12; pass3-test-cycle-rich-tools and live-challenge-option-b pass.
+
+**The red: `student-runtime-browser-gates/pass3-student-screens-2`, one file of it, `tests/browser/newStudentViewGrades.mjs`** (My grades in the new student view), two checks:
+- "phone: the three numbers are one line [74,74,142,74]"
+- "text, laptop at 100%, a grade open: no sideways scroll 6"
+
+| Where | Result |
+| --- | --- |
+| first run, in the job | both red |
+| the job again, alone | the same two red, the same numbers |
+| `main` `7ce89961f5ce` alone | the file is not on `main`, so there is nothing to compare |
+| the bare preview `53f3d9fc310c`, none of these patches | **the same two red, the same numbers** |
+
+So it is not these patches: they change nothing under `src/`. It is for whoever holds the new student view. All runs in CI's fonts. The run on the bare preview was that one file outside the shared rig, behind the network block; there a third check, "app: the scene ran to its end", timed out too. It passed in the rig, so I take it for my quicker set-up and have not looked into it.
+
+The wait for the jobs was stopped at its two-hour limit at 21:25 UTC and started again; what had passed was kept.
+
 ## 23 December 2026, 20:42 UTC: the red on the newest `main`, and slice 6, scratchpads
 
 **A correction to the entry of 20:05 below.** Its tree `fae5ad1f2ae1` held the preview and #901 only, not `main`'s two changes between them (`716113f5d045`, `7ce89961f5ce`). So its 83 of 83 did not show the red the audit then found. The whole join is now tree `a8663cdc37b7d2e19bbf21d0fbd197cbbfb055d6` (the twenty-one with `main` `5083a3cd6aac`): 83 tests, 82 pass, 1 fail, the one below. What that entry says of the clash and of the patches applying stands.
