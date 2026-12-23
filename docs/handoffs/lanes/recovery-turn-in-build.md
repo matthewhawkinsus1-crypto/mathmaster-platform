@@ -2,6 +2,72 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 02:39 UTC: all four cuts apply on main `06dfdc16382a`; both wordings are ready to take
+
+**The owner's answers to the four questions are still to come.** Whatever they are for questions 2 and 4, the patch is already cut.
+
+**What #908, #919 and #927 touched:** no file that any of my cuts touches. One change matters all the same: `functions/shared/answerEquivalence.mjs`, the grader a Recovery's answers go through. So the suites that touch grading ran again.
+
+| Cut | Patch, in `slice-patches/` | sha256 | Tree on `06dfdc16382a` |
+|---|---|---|---|
+| 1, wording A | `cut-1-recovery-turns-in-saved-answers.patch` | `ce90c58a57f5c016989052998ce3db525fe8623eecc3ea31dfb2b7b8e00ede65` | `96c9ddf2f18ad86c01c8ed82ea780b49ab8041ef` |
+| **1, wording B** | `alternates/cut-1-WORDING-B-no-result-yet.patch` | `84a13778fdac25fa0d05614a5fbe28988b45c875dc13e54c127a87cfd05f7512` | `3d314b44d7f0fcf1c35e3a82a30c50e804c2e7c9` |
+| 2 | `cut-2-gradebook-recovery-rows.patch` | `1b680cc396524a794c7796fae9b64d8246b358adc95f6258e03ccea596ec668b` | `57dc690267daeac0819041d3137d888537c14ee5` |
+| 3, wording A | `cut-3-home-not-in-a-lesson.patch` | `fa5aaa71a3b92a5603e377093693bede868cf5b7a82329569dda54c3ad58dffb` | `fddccc6d653c549211a2cc5ecb188cdd782a416f` |
+| **3, wording B** | `alternates/cut-3-WORDING-B-no-lesson-open.patch` | `13c096d7cce2bdd38091227d73e29ea8011a01a9f1fcf9f451168a593eca6037` | `91f38c34c0f9703947953119ec22ee876d7ff946` |
+| 4, on cut 2 | `cut-4-gradebook-after-final-deadline-ON-TOP-OF-CUT-2.patch` | `93ee4b57fe062a768c239b062016efab4468d0ae8a6fc6fd00b8d9dd290e85b4` | `eea12fdad920a093190275f263bb950006d98fa0` |
+
+A is my wording, B the audit's, as in the tables below. **Take one of the two for each cut, never both.** All four cuts together:
+
+| Cut 1 | Cut 3 | Tree |
+|---|---|---|
+| A | A | `f749acd66e640f174ebc811a09ae94b8f8da781c` |
+| A | B | `7d4ffa224cb97107fec74cf9f1bce64b1a0e3928` |
+| B | A | `63dc11b726085f3af4eb0cda4509bbe832e0832e` |
+| **B** | **B** | `9b06fad59178038e1b6ad8060eedf4b523420df5` |
+
+**What B changes.** Cut 1: one sentence, its name in the code, its test and the note. Cut 3: the headline, the label, the first advice line, their tests and the note. Cut 3's words are longer, so three values that are only ever read as yes or no are no longer converted first; without that the teacher's first load grew by 8 bytes.
+
+| Check, on `06dfdc16382a` | Which | Exit | Result |
+|---|---|---|---|
+| Switch ledger | each patch alone, all A, all B | 0 | |
+| 12 emulator test files that touch grading | all A | 0 | 151 pass |
+| `test:district-jobs:emulator` | all A | 0 | 15 pass |
+| Platform tests of my cuts and of the three merges, 12 files | all A | 0 | 155 pass |
+| Every platform test naming a file cut 3 changes | cut 3 B | 0 | 500 pass |
+| Full platform suite, 4 shards | all B | running | |
+| Lint | all B | 0 | |
+| Build and first-load budget | all A, all B | 0 | |
+| Mutations of the new words | cut 1 B, cut 3 B | | 4 of 4 red |
+
+The full platform suite was not run on all A here, because no file of mine changed. The emulator suites were not run on B: it changes no file under `functions/`.
+
+**First load** (raw / gzip, names held still):
+
+| | signIn | studentHome | teacherHome |
+|---|---|---|---|
+| Cut 1 B | -39 / -7 | -68 / -293 | -99 / -297 |
+| Cut 3 B | 0 / 0 | -9 / -10 | -61 / -1 |
+| All A | -39 / -7 | -68 / -298 | -167 / -302 |
+| All B | -39 / -7 | -77 / -303 | -160 / -298 |
+
+### Claim: a pop-up covers half the page on a phone with large text
+
+**Claim.** On main, a student with two Recoveries open signs in on a phone with large text, and the "2 Recovery opportunities" pop-up covers **53% of the window**, from just under the top bar, for 10 seconds. What the student came to read is behind it.
+
+| Window | Covers | Goes by itself after |
+|---|---|---|
+| Phone, 390 by 844, large text (200%) | **53%** | 10.1 s |
+| Phone, normal text | 17% | 10.0 s |
+| Laptop, 1366 by 768, large text | 18%, bottom right | 9.7 s |
+
+- **Correction:** my first note said it stays until it is closed. It does not: it closes after 10 seconds, and shows once on each device for the same news.
+- **Why it is so big.** The message lists the full title of every lesson, so it grows with each open Recovery: `src/platform/recovery/studentRecoveryNotices.js:133`. The size of the pop-up is in `src/ui/uiKit.css:15` to `:80`.
+- **Who meets it.** A student who uses large text on a phone. It also fell over the "time is up" page of a Recovery, where it hid the only sentence.
+- **Pictures**, from untouched main `06dfdc16382a`: `popup-covers-page-main-phone`, `-phone-large-text`, `-laptop-large-text`, in the pictures folder.
+- **How it was measured.** The page as it opened after sign-in: nothing scrolled, focused or closed. The pop-up's own box against the window, 0.7 seconds after it appeared; then the time until it left the page. Invented school. No page errors.
+- **Not fixed:** the files are not mine.
+
 ## 2026-12-23, 01:31 UTC: cut 1 re-cut after the second reading; all four cuts now stand on main `5f52032a5c5c`
 
 **The owner's yes on the words of all four cuts is still not given.**
@@ -376,7 +442,7 @@ No file joins or leaves. Cut 3 does not grow because the new words are shorter a
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 |---|---|---|---|---|---|
-| Student, any page a few seconds after signing in, with a Recovery open; phone, large text | The "2 Recovery opportunities" pop-up covers most of the page, the sentence being read included, until it is closed | no | student | `src/platform/recovery/studentRecoveryNotices.js:132`, `src/ui/Toast.jsx` | invented school, tests/browser/teacherWorkflow fixture |
+| Student, any page just after signing in, with two Recoveries open; phone, large text | The "2 Recovery opportunities" pop-up covers 53% of the window for 10 seconds, the sentence being read included (claim and pictures: entry of 2026-12-23, "a pop-up covers half the page") | no | student | `src/platform/recovery/studentRecoveryNotices.js:133`, `src/ui/uiKit.css:15` | invented school, tests/browser/teacherWorkflow fixture |
 | Teacher dashboard, top of every page | "Assignments, eight class periods, DOL schedules, inclusion supports, and evidence reports" under the title, whatever the class or school | yes | teacher, visitor | `src/app/teacher/TeacherWorkspace.jsx:1042` | invented school, tests/browser/teacherWorkflow fixture |
 | Grades, class table, Overall column, laptop | "1/6 ANSWERED" and "100% ON THOSE" break over two lines inside tall ovals, so a row fills a third of the window | yes | teacher | `src/app/teacher/gradebookTabView.jsx` | invented school, tests/browser/teacherWorkflow fixture |
 | Student: Grades, See results, Continue, a finished Recovery; phone, large text | "Original", "Recovery" and "Final" run into each other | no | student | `src/components/student/SectionRecoveryRunner.jsx:758` | invented school, tests/browser/teacherWorkflow fixture |
