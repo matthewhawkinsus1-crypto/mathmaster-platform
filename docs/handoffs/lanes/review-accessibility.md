@@ -1253,6 +1253,35 @@ sha256 `980fc0664d755b8becd028b82e1c85d44d1a2e09199206923fb2c65e0fbe16f4`, tree 
 - **Keep the message** (as now, one at a time): the teacher is told it saved and that any extension was looked at. On a laptop it covers part of the page for five seconds.
 - **No message when the save went through:** nothing is covered. The teacher relies on the row. A failure, or an extension that needs a look, would still be said. A screen reader would then need to hear the change from the row, which must be built with it.
 
+# Part 22: main moved to `474dd9eef5ed` (23 December)
+
+**All fourteen apply unchanged; no re-cut.** Together with the two joins: tree `9b7ea2d2e10382950b81902908e710cb38ada82d`, `npm run ledger:switches` exit 0. None touches `src/App.jsx`, `src/app/lazyScreens.js` or `vite.config.js`.
+
+| Patch | Tree on `474dd9eef5ed` |
+|---|---|
+| TEKS-COURSE-CHOSEN-SAID | `0eb5d12293a7` |
+| TEKS-PATHWAY-KEEPS-PLACE | `86b0cb3af6ca` |
+| TEKS-PATHWAY-WORDS | `8f35ba03e063` |
+| DISCIPLINE-PRESS-SAID | `8e2252a531cb` |
+| ATTENDANCE-FIRST-MARK-WORDS | `6995d56d26f6` |
+| ADD-A-REWARD-NOT-IN-ERROR | `0fbb6b1fac34` |
+| LIVE-ATTENDANCE-KEEPS-PLACE | `85c38304b511` |
+| ATTENDANCE-HISTORY-KEEPS-PLACE | `e8ec51fbd15d` |
+| QUESTION-TAKES-NO-EARLY-PRESS | `0b1925f74167` |
+| DISCIPLINE-HELD-KEY-ONCE, after PRESS-SAID | `4f4564a1622c` |
+| DISCIPLINE-UNDO-KEEPS-PLACE, after PRESS-SAID | `4e9f68f306a2` |
+| REWARD-SUGGESTION-KEEPS-PLACE, after ADD-A-REWARD | `80e846a80ab8` |
+| TEST-QUESTION, after QUESTION | `73753a155d98` |
+| REPEATED-MESSAGE, after both QUESTION patches | `9431debdb189` |
+
+**On `480698680928`, the first thirteen:** `tests/tools` 2,031 pass, 0 fail; CI's 20 plain checks and the ledger exit 0.
+
+**CI's browser jobs, the eleven on `c9734b4b6bbe`:** 24 of 27 passed, 1 failed, 2 not counted.
+- **Failed:** `student-teacher-journeys/pass3-student-journeys`, at `staarModeJourneys.mjs`, one finding: chromebook/dark, "question 4 draws a plane". Its nine other checks pass, and so does the same check on the phone. **Cause not known yet.** It is being run again by itself, with the eleven and on main.
+- **Not counted:** `forced-colours/desktop` and `/phone`. Their first command is red at the known container result (`KNOWN-LOCAL-RESULTS.md`, `forcedColorsSelfTest.mjs`).
+
+**Next on `474dd9eef5ed`, all fourteen:** `tests/platform`, the rules and emulator suites, `tests/tools`, the plain checks, first load by content, and 17 browser jobs.
+
 # Comparison, all parts
 
 ## Against the conformance report draft
