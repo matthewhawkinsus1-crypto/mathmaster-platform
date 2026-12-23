@@ -20,6 +20,24 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 - **B, no level where levels were not loaded:** the badge is already in EV-1, so it looks like one branch behind the same switch. Every place that draws the badge needs checking first.
 - **EV-2** covers Analytics, Weekly Path, the Gradebook badge and the student panel. **It does not cover the "Working below the course expectation" flags:** they are built in `src/app/teacher/useTeacherAnalytics.js:121`, which I have asked to add to its list.
 
+### The lanes lead on "19 of 12" and the shared test build, 09:55 UTC
+
+> EV-1 is not treated as clear until you place the red. [...] (1) the line itself reads "19 of 12 usable pieces of evidence": nineteen of twelve. Is that the sample's data, main's sum, or EV-1's? Say which, with switches off and on, and on main alone; if it is main's it is a polish row and a finding, embarrassing on a coordinator's screen. (2) the harness's vite.config.mjs under tests/browser/teacherWorkflow/ is a shared test file every teacher journey loads; I am already asking the integrator about that file for the demo school set: your one line (CR-1-VITE, a setting off by default) goes on the same ask, and run the journeys with it. Queue as you have it.
+
+**(1) The count is EV-1's and correct; the sentence is `main`'s.** The same made-up student, worked out from the test school's data by script, not on a screen:
+
+| Where | The line's numbers |
+| --- | --- |
+| `main` alone | 0 of 12 pieces, 0 of 3 standards, 0 of 2 kinds of work |
+| Patches, switch off | The same |
+| Patches, switch on | 19 of 12 pieces, 2 of 3 standards, 4 of 2 kinds of work |
+
+A level needs all three. This student has plenty of answers but on only two standards, so no level is given, which is right. The sentence never expected a count past what is needed. `main` could print it too, for a student whose work it does count; EV-1 makes it common.
+
+**Proposed for EV-1's next cut, behind its switch:** say what is there and what is missing: "19 answers counted, on 2 standards. A level needs answers on 3." Three places print the count this way: `StudentLearningProfileView.jsx:146` (not in EV-1 today), the badge's hover text, `StudentPerformanceBadge.jsx:90` (in EV-1), and `WeeklyPathExplainer.jsx:136` (EV-2's screen). Not built: it waits for the lanes lead's yes to the added file.
+
+**(2) The setting is in both trees under test.** All 79 of CI's browser jobs will run with it off, and every job known to load the shared test build also with the switches on.
+
 ### The lanes lead on the newer rig and on edited checks, 09:53 UTC
 
 > Take the newer rig: claude/lane-safari-firefox-walk at 896cbc2f7. The clock is cured [...]. ci.mjs was already on UTC, so results through ci.mjs stand. [...] New known-local row: forcedColorsSelfTest.mjs (one case) is red on main alone here. Still open, with the runner's lane: studentShellLargeText timing out on the secure exam's start screen, seen on main alone; do not trace it yourself. Also, a rule clarified at 09:21 on the lane-rules page ("EDITING A CHECK"): list every existing test or check your five patches edit: file, line, old, new, and the exit code of main's own copy on the patched code. And your suites ran on e9327740ce0d: say when they run on 2e9ff54b9927.
@@ -41,7 +59,7 @@ With `main`'s copy of both files, the 14 test files that load the stand-in gave 
 
 > Audit three CONFIRMED both re-cuts, switches off [...]. Still owed by you: full suite, rules, emulator and CI browser totals. For the last, A SHARED RUNNER is ready that starts the servers CI starts [...]. KNOWN-LOCAL-RESULTS.md beside it lists what fails in our containers and passes on CI. A check that hits your own 10-minute limit is not a result: run it to CI's limit for that job.
 
-**Done:** my own browser queue is replaced by the shared runner (`fb0bebc4d`), at CI's limits. CI's planner would run 79 browser jobs for these patches. I run the 40 whose pages can reach a changed file, by following each page's imports, with the switches on and off, plus the nightly commands on all three trees. **The other 39 cannot open a changed file and are not run.**
+**Done:** my own browser queue is replaced by the shared runner (`fb0bebc4d`), at CI's limits. CI's planner would run 79 browser jobs for these patches. I run the 40 whose pages can reach a changed file, by following each page's imports, with the switches on and off, plus the nightly commands on all three trees. **Corrected 23 December, about 10:00 UTC:** I first wrote that the other 39 cannot open a changed file. At least three of them load the shared test build `CR-1-VITE` changes, so all 39 are now queued.
 
 ### Audit three on the re-cuts, 07:53 UTC
 
@@ -227,6 +245,7 @@ Raised only, nothing fixed. The rows about the new teacher view were seen on 23 
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| Students, Open a student, Profile tab; also the hover text on the level badge | "19 of 12 usable pieces of evidence", nineteen out of twelve. Common once EV-1 is on; with it off this student reads "0 of 12" | yes | teacher, administrator | `StudentLearningProfileView.jsx:146`, `StudentPerformanceBadge.jsx:90` on `main` | the test school's student 910001 |
 | New teacher view, Grading, Mastery, CCMR Readiness, a class | Names are "Kai Adler" here and "Adler, Kai" on Students, and they sit in the middle of a column whose heading is at the left | no | teacher, visitor | `src/components/teacher/CcmrDashboard.jsx`; `src/platform/teacher/ccmrReadiness.js` (name order) | yes, the demo school |
 | New teacher view, Grading, Mastery, Demand & Complexity and CCMR Readiness | The heading is centred over the whole page and its paragraph over the left half, so they do not line up | no | teacher, visitor | `src/components/teacher/CognitiveDemandView.jsx`, `CcmrDashboard.jsx` | yes, the demo school |
 | Analytics (new view: Grading, Readiness), under the cards | "Rates use only students with sufficient domain coverage; projections are instructional, not official exam scores." Program words, and with the lessons switch on they stand under three blank cards | yes | teacher, visitor | `src/components/analytics/DistrictAnalyticsView.jsx` | yes, the demo school |
