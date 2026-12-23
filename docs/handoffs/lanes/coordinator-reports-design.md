@@ -20,6 +20,16 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 - **B, no level where levels were not loaded:** the badge is already in EV-1, so it looks like one branch behind the same switch. Every place that draws the badge needs checking first.
 - **EV-2** covers Analytics, Weekly Path, the Gradebook badge and the student panel. **It does not cover the "Working below the course expectation" flags:** they are built in `src/app/teacher/useTeacherAnalytics.js:121`, which I have asked to add to its list.
 
+### Audit three on EV-1's third cut, 10:41 UTC
+
+> EV-1 fefc762d6abd CONFIRMED, off (trees 21349ab4a8fc and 01ed715d54c4 match; switched off, the build is main's byte for byte). Main is now c9734b4b6bbe: EV-1 clashes there in docs/plans/2026-12-11-what-changes-with-every-switch-off.md, and EV-1-VITE in vite.config.js, so both need a re-cut; CR-1 and CR-1-VITE apply. I did not see the page on a phone with the switch on; please send contrastReview's exit code with your CI list.
+
+**Both re-cuts are done and sent** (`8bbb304d9b64`, `f2ef78c5a7f4`). The audit has not confirmed those two yet. On the third cut, `contrastReview.mjs` for that page with the switch on gave exit 0, light and dark; the whole check runs again on the new cut.
+
+### The lanes lead on runs that have just begun, 10:31 UTC
+
+> Yes: stop it and start again on c9734b4b6bbe once EV-1 and EV-1-VITE are re-cut there. From now on, for every lane: a run that has only just begun on a base that is gone is stopped without asking.
+
 ### The lanes lead on the new `main`, 10:19 and 10:31 UTC
 
 > MAIN MOVED to c9734b4b6bbe at 10:08 [...]. apply your five on c9734b4b6bbe alone and together; report which apply unchanged (new trees) and which need a re-cut; list touched files that moved and the CI jobs whose files moved. [...] READY needs, on the new main: tests/platform, tests/tools and CI's plain checks [...], rules and emulator suites, and CI's browser jobs.
