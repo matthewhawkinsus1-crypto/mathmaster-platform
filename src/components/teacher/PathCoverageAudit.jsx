@@ -539,9 +539,9 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
       <section style={card}>
         <h3 aria-level={2} style={{ margin: 0 }}>Activate built-in Path content</h3>
         <p style={{ margin: '6px 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55, maxWidth: 760 }}>
-          Assessment frameworks keep their own release-safe refreshes. ASVAB and the coordinated Digital SAT / ACT /
-          TSIA2 release are intentionally independent so one refresh cannot overwrite another framework. Every package
-          is validated by the production issuer before Firestore changes. Course Path content is published above.
+          These buttons put the newest built-in test practice in front of students. ASVAB has its own button, and
+          Digital SAT, ACT and TSIA2 share one, so neither can overwrite the other. Every question is checked before
+          anything is saved. The questions for your courses are published above.
         </p>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
           <button type="button" style={primary} onClick={refreshAsvabBank} disabled={busy || runtimeStatus?.bankCount === 0}>
@@ -552,8 +552,8 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
           </button>
         </div>
         <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5, maxWidth: 760 }}>
-          Recommended existing-install order after deployment: <strong>course Path release → ASVAB → SAT/ACT/TSIA2</strong>.
-          The SAT/ACT/TSIA2 action is atomic and preserves the independently tracked ASVAB release.
+          After an update, use them in this order: <strong>course questions → ASVAB → SAT/ACT/TSIA2</strong>.
+          The SAT/ACT/TSIA2 refresh is saved all at once or not at all, and it never changes ASVAB.
         </p>
         <details style={{ marginBottom: 14 }}>
           <summary style={{ cursor: 'pointer', fontWeight: 800, color: 'var(--mm-warning-text)' }}>
@@ -579,7 +579,7 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
           </button>
         </details>
         <details style={{ marginBottom: 10 }}>
-          <summary style={{ cursor: 'pointer', fontWeight: 800, color: 'var(--mm-text)' }}>Import a different seed package instead</summary>
+          <summary style={{ cursor: 'pointer', fontWeight: 800, color: 'var(--mm-text)' }}>Import question files instead</summary>
           <p style={{ margin: '8px 0 12px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55, maxWidth: 720 }}>
             Custom imports are for course/custom content only; release-managed SAT, ACT, TSIA2, and ASVAB are blocked here.
             Select one or more JSON files. A package split across course files must be selected together. An array, or an object
