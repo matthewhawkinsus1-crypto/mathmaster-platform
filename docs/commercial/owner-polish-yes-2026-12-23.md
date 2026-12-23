@@ -1,6 +1,6 @@
 # Small polish fixes waiting for your yes
 
-23 December 2026, 07:20 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 20, 49 rows.** Groups 17 to 20 are new. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
+23 December 2026, 08:00 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 20, 54 rows.** Groups 17 to 20 are new. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
 
 **To answer:** "Yes to polish group 1", or "Yes to polish group 1, but not row 38". Words in quotes are new words on the screen. Where no words are quoted, only the look changes.
 
@@ -25,7 +25,7 @@
 | 17 | New: the teacher's page heading, and Home during class | 3 | nothing |
 | 18 | New: two teacher pages on a phone | 2 | nothing |
 | 19 | New: records and counts a teacher reads | 7, and a choice on row 440 | nothing |
-| 20 | New: a Test's scratchpad, and the wording of practice questions | 4 | not looked up |
+| 20 | New: a Test's scratchpad, and the wording of practice questions | 9 | not looked up |
 
 For size: a teacher's first page is about 800,000 bytes, a student's about 690,000. The student's page has only about 1,000 bytes left before our own size check fails, so the four sign-in fixes use a sixth of that.
 
@@ -230,16 +230,19 @@ Only screens narrower than 768 pixels change. No words change.
 | Row | Today | After | Check |
 |---|---|---|---|
 | 413 | In a secure Test, a student draws on the scratchpad, presses "Save & Close", opens it again, and the page is blank. | The drawing is there until the Test ends. **To know:** reloading the page still loses it. | `3b2dc93ef8b0`, audit two |
-| 14 | Practice questions say "y = 1x − 1" or "y = 2x + 0". | "y = x − 1", "y = 2x". | `e6867112f622`, audit eight; then a small patch for the last few |
+| 14 | Practice questions say "y = 1x − 1" or "y = 2x + 0". | "y = x − 1", "y = 2x". | `be117d605e63`, audits seven and eight; then a small patch for the last few |
 | 240 | "Use 0 ≤ t ≤ years because the situation restricts the model…", and a choice that reads "26x=66$". | "Use 0 ≤ t ≤ 12 because the study covers only that time.", with the question's own number of years. The choice is drawn as mathematics. | The same fix as row 14 |
-| 271 | ASVAB practice says "programmes", "litres" and "factorisation". | American spelling. | `55da3012f078` and `d12a05502937`, audit eight. Only together |
+| 271 | ASVAB practice says "programmes", "litres" and "factorisation". | American spelling. | `55da3012f078` and `d12a05502937`, audit eight. Now one file, PR-5 |
+| 51 | A practice question asks for "the generated whole number", and a solution talks about "DOK 2". | Plain words about the mathematics: "The balances are equal where the two lines cross." | The same fix as row 14, after the lane's PR-2 |
+| 52 | After a wrong choice, the answer line prints a code word: "int", "piSmaller". | The answer in words: "Integers but not Whole Numbers". | The same fix as row 14 |
+| 59 | A worked solution says "Elimination or substitution gives the generated first-type count", with no working. | The two equations and the steps to the answer. | The same fix as row 14 |
+| 239 | "2 × 9 = 29", and "510" for 5 · 10: the times sign is missing. | The times sign is there. | The same fixes as rows 14 and 271 (note 11) |
+| 302 | A practice lesson says "1x = 8" and "fills at 1 gallons per minute". | "x = 8", and the rate starts at 2 gallons. | The same fix as row 14 |
 
-**For rows 14, 240 and 271:** merging changes nothing a student sees. The new wording reaches My Math Path only after two more steps that need your yes: a deploy, then publishing a new practice release. I looked at examples of these changes, not at every question; the audit drew thousands of them.
+**For the wording rows:** merging changes nothing a student sees. The new wording reaches My Math Path only after two more steps that need your yes: a deploy, then publishing a new practice release. Row 302 is a lesson file: it must be brought in again. I looked at examples of these changes, not at every question; the audit drew thousands of them.
 
 ## Left out
 
-- **Rows 51, 52 and 59** (code words and empty explanations after a question): audit two found that the fix gave most students a wrong solution in one lesson question. The lane has corrected it and cut it again. I add them when its full test run is clean.
-- **Rows 239 and 302** (a missing times sign; "1x = 8" and "1 gallons"): fixed by the same lane. I add them with the three above.
 - **Row 341** (Submit ends a student's test without asking): audited, but it must be cut again, because a patch in group 4 moves the same button.
 - **Student screens** (rows 55, 109, 168, 180, 210, 212, 235, 246, 266, 368, 435 and others): audited. I add them when their full test run is clean.
 
@@ -254,4 +257,5 @@ Only screens narrower than 768 pixels change. No words change.
 7. **Groups 10 and 11:** audit eight did not run the full tests itself on group 10 or on rows 23, 26, 58, 86 and 89. The lane's own full run is clean (22,159 passed, none failed).
 8. **Groups 12 to 16:** I did not try these patches on `main` myself. For group 12, audit nine says all four merge cleanly and that no page downloads more. If pull request #928 lands first, row 20 uses the lane's second version of the same patch.
 9. **Where groups 1 to 5 and 7 to 9 stand:** not merged. The files made for landing them are being cut again, for two reasons. The fix for row 153 (group 4) failed a check for large text, so it will hide the line only when printing. And other changes must go in first. Rows 1, 2 and 25 join the new files.
-10. **Groups 17 to 20, test runs:** clean for rows 7, 46, 471, 466, 413, 271 and 14, for the second fix on row 465, and for the Action Center in row 167. Still going at 07:15 UTC for rows 37, 53, 467 and the Bell Schedule, for the first fix on row 465, and for choice B on row 440. For row 49 I found no result written down. The merge should wait for those. Rows 14 and 240 now share one file with rows 51, 52 and 59, so they wait for that file's run too. I did not try any of these patches on `main` myself. Rows 7 and 46 need a new cut after pull requests #901, #925, #926 and #928.
+10. **Groups 17 to 20, test runs:** clean for rows 7, 46, 471, 466 and 413, for all the wording rows, for the second fix on row 465, and for the Action Center in row 167. Still going at 07:15 UTC for rows 37, 53, 467 and the Bell Schedule, for the first fix on row 465, and for choice B on row 440. For row 49 I found no result written down. The merge should wait for those. I did not try any of these patches on `main` myself. Rows 7 and 46 need a new cut after pull requests #901, #925, #926 and #928.
+11. **The wording rows:** an earlier version gave most students a wrong solution in one lesson question. Audit two found it. The version named here has it put right, and both audits checked that. For row 239 I am going by the lane's account of which fix holds it.
