@@ -29,7 +29,7 @@ Patch 1 is a run of commits on the branch as it stands. Patches 2 to 7 are in de
 | `PLANE-SPACE-1-SWITCH.patch` | main `32a5b9bb41f4` | `32a5b9bb4..44bf2ffac` | `e8efa1fd451f36cc603946b3c32e532d391bafce` | `ac8ac5406d41c424407f1dfae4db536bc5e41ce54acb78ec139ea52e7922fa6f` | 3 | 22117 tests, 22115 pass, 0 fail, 2 skipped |
 | `PLANE-SPACE-2-BUILD.patch` | `PLANE-SPACE-1-SWITCH` | `44bf2ffac..c23c7e352`, `b3a9f836c`, `5291bf28d` , `ebe544735` and `0acface7f` (the parts for this patch) | `11d8a5fbacbd621b35757bc20cea50a9f2c55e15` | `48956ac12a216f3c5b964f997b8c95c104c1ead996e611ec5cb71bf2e99e69ee` | 6 | 22117 tests, 22115 pass, 0 fail, 2 skipped |
 | `PLANE-SPACE-3-TURN.patch` | `PLANE-SPACE-2-BUILD` | `c23c7e352..e16b6aee6`, `5291bf28d` , `ebe544735` and `0acface7f` (the parts for this patch) | `28279800e92f40af13946b4d70b1f0c797a2dc12` | `2b40f53132135d3d0b4e3373d3ba072a8808883b58928ea277f8f5e94eb18048` | 3 | 22117 tests, 22115 pass, 0 fail, 2 skipped |
-| `PLANE-SPACE-4-FIT.patch` | `PLANE-SPACE-3-TURN` | `e16b6aee6..eee58c04d` | `b67f8c7e1896d3ea3882a0c19a916109347600fa` | `f2e2618de3be84afdf05375f06a0306e9014172452071f2cc51abb354b9a90f8` | 4 | not run yet |
+| `PLANE-SPACE-4-FIT.patch` | `PLANE-SPACE-3-TURN` | `e16b6aee6..eee58c04d` | `b67f8c7e1896d3ea3882a0c19a916109347600fa` | `f2e2618de3be84afdf05375f06a0306e9014172452071f2cc51abb354b9a90f8` | 4 | 22117 tests, 22115 pass, 0 fail, 2 skipped |
 
 Patches 1 to 6 are the tool and its tests. Patch 7 is the lesson, lands last, and can be left out: the tool lands without it.
 
@@ -289,7 +289,24 @@ finished 02:29:52Z
 
 ### PLANE-SPACE-4-FIT
 
-The gates for this patch have not finished yet. This page is updated when they do.
+```
+PATCH PLANE-SPACE-4-FIT  head 0fc66e869b6ac34dfb6d9971daba6cd183cdb791  tree b67f8c7e1896d3ea3882a0c19a916109347600fa
+started 03:55:37Z
+lint: exit 0 ; lines naming planeSpace: 0
+tests/tools: exit 0 ; # tests 2073 # pass 2073 # fail 0 # skipped 0 
+off build: exit 0 ; files 783
+off build against main's, every file: diff exit 0 ; lines of difference 0
+first load, off: exit 0 ; signIn: 133.7 KB gzip in 19 files studentHome: 691.0 KB gzip in 193 files teacherHome: 802.0 KB gzip in 232 files First-load budget: within baseline. 
+on build: exit 0 ; files 789
+first load, on: exit 0 ; signIn: 133.7 KB gzip in 19 files studentHome: 691.2 KB gzip in 194 files teacherHome: 802.3 KB gzip in 233 files First-load budget: within baseline. 
+on build, files naming the tool: 5 ; PlaneSpace-AfFSe50d.css 5198B PlaneSpace-BYn6Kfp4.js 25268B planeSpace-CRbatQst.js 1965B planeSpace-DzU5UBiK.js 221B planeSpaceMath-DOZmM4eq.js 8425B 
+build:firebase: exit 0
+functions manifest against main: exit 0 ; functions: 280 function(s) at origin/main, 280 in this checkout. Every function's definition is identical. 
+check:writing: exit 0 ; Every text over a limit is on the list (7899 lines).
+audit:theme-colors: exit 0 ; Theme color audit passed (133 black/white, 82 light-palette and 41 indirect legacy groups; reductions are allowed).
+test:platform: exit 0 ; # tests 22117 # pass 22115 # fail 0 # cancelled 0 # skipped 2 # todo 0  ; real	57m58.475s
+finished 04:58:53Z
+```
 
 ### PLANE-SPACE-5-TEACHER
 
