@@ -30,8 +30,34 @@ Raised only; none of these holds a patch unless its row says so.
 
 ## Still open
 
-- **#928 with its fix, joined with #926** (`4d9b05fb27a0`, then `5b1f6b4fe1fd` with the corrected test): waiting for my full platform suite. Nothing else is owed.
 - **The six polish patches:** waiting for my full platform suite. Their browser journeys passed, on main and on top of the join.
+
+## #928 with its fix, and joined with #926: TAKE, with the corrected test
+
+| What | sha256 | Tree | Verdict |
+| --- | --- | --- | --- |
+| #928 as it stood (`14ba2d47c`) | | | **DO NOT TAKE alone.** In the new view, Weekly Path and Pacing never opened |
+| The fix, third cut, on #928 | `caef2a3e43ea` | `fa9939dbbca8` | **TAKE** |
+| The held-Recovery journey, corrected | `edf04e354ca5` | `31d9ddd3e21a` on the fix | **TAKE, together with the fix** |
+| The join on #926 (`f22aa60c6`) | `c272fbcd840d` | `4d9b05fb27a0`; with the corrected journey `5b1f6b4fe1fd` | **TAKE** as the way to join them |
+
+- **The fault:** the raised hand's effect ran for ever while a teacher's screen was opening, so the screen never came. It now gets one lasting empty object. Students keep what they had.
+- **The test:** `recoveryHoldJourneys.mjs` counts the gradebook's columns, and #928 made the student's name a row header, so it read one column too far. The grades on screen were right. CI runs it, so #928 would have gone red.
+- **Full platform suite on the join:** 22,148 pass, 0 fail, 2 skipped.
+- **Browser, on the join:** accessibility cases 24 of 24; parity at four sizes, light and dark, 185 pass with 7 findings, all the size limits already in the polish notes; menus, landmarks, plain walk and widths; seven teacher journeys; held Recovery at 1366 and 390, 298 checks. The product code is the same in both join trees.
+- **Not run by me:** the full suite on #928 with the fix alone; the lane is running it.
+- When #926 lands, the join is made again on that main and I look at it again.
+
+## #901 and #923 on main `44403d0d1`: the merges can be made this way
+
+| Merge | Tree | Verdict |
+| --- | --- | --- |
+| main into #923 (`bac61c04a`) | `327233e9ddee` | **TAKE** |
+| main into #901 (`b73bf72a2`) | `7765751fef71` | **TAKE** |
+| the second one, after the first has landed, either order | `114e95b8b7b4` | **TAKE** |
+
+All rebuilt by me. Ledger, lint, build and first load exit 0 on each. On the two together, #901's journeys C1 to C12 and #923's three pass. **Not finished:** the full platform suite on the two together is running here; on the older main `5f52032a5` it passed.
+If git's order of the three import lines differs, the tree is `665a0933f989` instead; that is only the order of the lines.
 
 ## #926 with #918, #923 and #925, and #901 with #923: the merges can be made this way
 
