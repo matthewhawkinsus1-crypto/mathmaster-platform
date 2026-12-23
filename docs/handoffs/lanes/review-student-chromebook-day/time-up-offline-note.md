@@ -64,11 +64,10 @@ score; the teacher sees it and decides. The device's copy goes only when the ser
 exit ticket already does (`recovered-after-close`).
 
 **C. Accept it for a short time after the deadline.** The two minutes the server already waits would cover most dropouts. But
-the server cannot tell an answer typed before the deadline from one typed after it: the only evidence is the device's own
-clock, which a student can change. It would give two more minutes to anyone who turns the Wi-Fi off.
+the server cannot tell an answer typed before the deadline from one typed after it, so this would change who gets more
+time on a Test.
 
-**Recommended: A first, then B.** A stops the false promise and is small. B is the real repair. Not C: it changes who gets
-more time on a Test. A and B leave the rule that the server's clock decides exactly as it is.
+**Recommended: A first, then B.** A stops the false promise and is small. B is the real repair. Not C. A and B leave the rule that the server's clock decides exactly as it is.
 
 ## For whoever cuts B
 

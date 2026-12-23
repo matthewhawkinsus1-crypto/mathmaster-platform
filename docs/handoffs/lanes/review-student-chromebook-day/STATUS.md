@@ -1,6 +1,6 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-23 01:17 UTC. Findings: `../review-student-chromebook-day.md` (24). Patches are files under `slice-patches/`,
+As of 2026-12-23 01:34 UTC. Findings: `../review-student-chromebook-day.md` (24). Patches are files under `slice-patches/`,
 applied nowhere.
 
 | Patch | Finding | State | sha256 | Cut on, tree |
@@ -89,7 +89,21 @@ for the integrator are in `README.md`.
 when a teacher adds time, so "30 seconds left on this test" may stay beside a clock that says more (`ExamPrepHeader.jsx`). To be driven on
 the emulators, then a polish row with a picture and the smallest fix. Nothing cut until the lead says.
 
-**On `main` `5f52032a5c5c`** (the lead's ask, 01:16 UTC, 23 December; all four slices received, set B with audit three): the same files apply,
+**AUDIT THREE on the four slices** (its page at `66d26d98f`; sent on by the lead, 01:27 UTC, 23 December): **slices 1, 2 and 4 TAKE** (4 on the owner's yes to
+its sentences); **slice 3 TAKE WITH ONE CHANGE.** Re-cut on `5f52032a5c5c`, in `slice-patches/on-5f52032a5/`; **not offered yet:** the suites are running.
+
+| Slice | sha256 | Tree | What changed |
+| --- | --- | --- | --- |
+| 1 | `3728e49e06d12d1291957c80cf834a206d01afa2ceea84f9a490810bd4ae61f6` | `14b5a35ee612` | Words of its note only |
+| 2 | `96d89d89963fb4990fbfa55f9882a75f3a8a78ad47218a092b1aca254f9be72f` | `fa7740dab5a4` | The teacher's row shows the answer saved in time and already graded beside the late one, so credit is not given twice (`shots/late-answers-teacher-row.png`; words for the owner) |
+| 3 | `4e89439640cbaaab0999967d0e7999b60cb93af096929760027c8ba7fafd9abc` | `cdd9433b93a7` | A pause that begins after the end no longer lets later typing replace the copy fixed at the end. Two lines of `SecureExamContainer.jsx`, both this lane's own, each with the lead's yes; the first alone was not enough, shown by the new browser test |
+| 4 | `c481ff1728cb04e2f89b8c953d0126cbacdfb5f9354e302cb3b5c24f8eb8d680` | `6a649c0e4ad5` | Nothing |
+
+The earlier cuts (on `32a5b9bb` and `870b3d781`, named below by sha256) are no longer in `slice-patches/`: this set replaces them.
+
+**Owed to the data map:** `hasLateAnswer` on the session, `scripts/lib/districtDataMapNotes.mjs` line 410; asked of the integrator by line (`README.md`).
+
+**On `main` `5f52032a5c5c`, before that re-cut** (the lead's ask, 01:16 UTC, 23 December; all four slices received, set B with audit three): the same files apply,
 ledger exit 0 after each. Trees: slice 1 `e94ed28220f9`, 2 `175705a20410`, 3 `e7b7347f2f88`, 4 `0a1a89a7daa4`; Q215 `4a3bfd2fd690`. Queued there, one at a
 time, after the blocked drive: Q215's browser check, the full suite on all four slices together, Q215's full suite.
 
@@ -109,8 +123,8 @@ time, after the blocked drive: Q215's browser check, the full suite on all four 
   server said the switch was on by itself. *Mended:* it says what a shared fixture holds, and the emulator test holds the real
   callable to that fixture.
 - **Slice 4: the words are right; it waits on 3.**
-- **Added to the note:** the limit for the owner (for 7 days a student could send an answer typed after the end by altering what the
-  device sends, and the server cannot tell), and that the card can send twice at once and the server keeps the first.
+- **Added to the note:** a late answer is never graded and MathMaster cannot tell when it was typed; the teacher decides. And that the card can
+  send twice at once: the server keeps the first.
 - **The lesson, in force from here:** nothing goes to the lead before every test written for it has run and the platform files naming the
   code are green, and each message says so. The first cuts were sent with emulator tests that had never run.
 

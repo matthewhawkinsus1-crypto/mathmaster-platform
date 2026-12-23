@@ -185,5 +185,5 @@ words that promise "Your teacher can see it" ship only with 3.
 
 1. The Test's page for the form, as today, with Grades showing the result: is that what Q172 means?
 2. Is 7 days right for a copy on a shared Chromebook?
-3. The page stops at the end time by the Chromebook's own clock, which a student who knows how can change. The teacher sees
-   only when the answer arrived. Is that acceptable, since nothing counts without the teacher?
+3. The teacher sees only when the answer arrived; MathMaster cannot tell when it was typed. Is that acceptable, since nothing
+   counts without the teacher?

@@ -1,11 +1,11 @@
 diff --git a/docs/plans/switch-ledger/functions/lib/secureLateAnswer.js.json b/docs/plans/switch-ledger/functions/lib/secureLateAnswer.js.json
-index c59223a77..0ed3f8e9f 100644
+index c59223a77..fdf543ae4 100644
 --- a/docs/plans/switch-ledger/functions/lib/secureLateAnswer.js.json
 +++ b/docs/plans/switch-ledger/functions/lib/secureLateAnswer.js.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"1cf098cc762043a0","at":"+1,88 (added)","box":"b","what":"behind lateTestAnswers, off for every district: a Test answer that arrived after time ran out is kept for the teacher, never graded (Q171, Q172, Q197; late-test-answers, slice 1)"}
-+{"key":"8ffd9724d5fafce0","at":"+1,191 (added)","box":"b","what":"behind lateTestAnswers, off for every district: the teacher sees an answer that arrived after time ran out, on that student's row, never graded (Q171, Q172, Q197; late-test-answers, slice 2)"}
++{"key":"a9689c0fb2ce0bdd","at":"+1,195 (added)","box":"b","what":"behind lateTestAnswers, off for every district: the teacher sees an answer that arrived after time ran out, on that student's row, never graded (Q171, Q172, Q197; late-test-answers, slice 2)"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
 index ff27efcc2..4626ff664 100644
@@ -22,10 +22,10 @@ index ff27efcc2..4626ff664 100644
  {"key":"f151ac2bf059b21b","at":"+26","box":"b","what":"behind lateTestAnswers, off for every district: a Test answer that arrived after time ran out is kept for the teacher, never graded (Q171, Q172, Q197; late-test-answers, slice 1)"},
  {"key":"fadd47c9de57cf6f","at":"+1126,46","box":"b","what":"behind lateTestAnswers, off for every district: a Test answer that arrived after time ran out is kept for the teacher, never graded (Q171, Q172, Q197; late-test-answers, slice 1)"}
 diff --git a/docs/plans/switch-ledger/notes/late-test-answers.md b/docs/plans/switch-ledger/notes/late-test-answers.md
-index 265b112dc..b1ee162d7 100644
+index 9c4f8c5eb..2d100a86b 100644
 --- a/docs/plans/switch-ledger/notes/late-test-answers.md
 +++ b/docs/plans/switch-ledger/notes/late-test-answers.md
-@@ -51,3 +51,26 @@ Firestore emulator, run with the other integration tests by `npm run test:challe
+@@ -49,3 +49,28 @@ Firestore emulator, run with the other integration tests by `npm run test:challe
  Broken on purpose, eleven ways, each red: the end moved by a pause that began after it; the refusals for released results, for a Test turned in in time, for a replaced
  sitting, for 7 days and for an empty answer; the switch; the first answer staying; the graded answer recognised; the
  session's flag not written; the question's draft written as well.
@@ -38,7 +38,9 @@ index 265b112dc..b1ee162d7 100644
 +filters, no new index) and the late answers on them, for the sitting on the student's record only.
 +
 +**The page** (`src/components/teacher/TestCycleControls.jsx`): a line under the student's Test, "1 late answer, in Actions", and in
-+Actions, above today's buttons, the question, what it gave, the answer and when it arrived. The block is a file of its own,
++Actions, above today's buttons, the question, what it gave, the answer saved in time and already graded ("Saved in time, and already
++graded:", or "No answer to this question was saved in time."), then the late one ("Arrived late, not graded:") and when it arrived. Both are
++there so that credit is not given twice; the words are for the owner to approve. The block is a file of its own,
 +loaded only for a row that has one. It says "Arrived", never when it was typed, and never whether the answer is right.
 +Credit is today's "Set this grade by hand", untouched.
 +
@@ -66,15 +68,15 @@ index 000000000..dcc1fa321
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/TestLateAnswers.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestLateAnswers.jsx.json
 new file mode 100644
-index 000000000..04b99b117
+index 000000000..75fa2f672
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/TestLateAnswers.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"d27c3f4855f4acf1","at":"+1,48 (added)","box":"b","what":"behind lateTestAnswers, off for every district: the teacher sees an answer that arrived after time ran out, on that student's row, never graded (Q171, Q172, Q197; late-test-answers, slice 2)"}
++{"key":"f650db4e602fbbf6","at":"+1,56 (added)","box":"b","what":"behind lateTestAnswers, off for every district: the teacher sees an answer that arrived after time ran out, on that student's row, never graded (Q171, Q172, Q197; late-test-answers, slice 2)"}
 +]
 diff --git a/functions/lib/secureLateAnswer.js b/functions/lib/secureLateAnswer.js
-index 0321540cf..f4cef531d 100644
+index 0321540cf..f041bec55 100644
 --- a/functions/lib/secureLateAnswer.js
 +++ b/functions/lib/secureLateAnswer.js
 @@ -18,7 +18,8 @@
@@ -87,7 +89,7 @@ index 0321540cf..f4cef531d 100644
   */
  
  const secureExam = require('./secureExam');
-@@ -85,4 +86,106 @@ function decideLateAnswer({ session = {}, questionInstanceId, item = null, draft
+@@ -85,4 +86,110 @@ function decideLateAnswer({ session = {}, questionInstanceId, item = null, draft
    };
  }
  
@@ -141,12 +143,12 @@ index 0321540cf..f4cef531d 100644
 +  }
 +};
 +
-+/** The answer, part by part: `[{ label, value }]`, a choice in its own words. */
++/** An answer, part by part: `[{ label, value }]`, a choice in its own words. */
 +async function lateAnswerWork(snapshot, payload) {
 +  const { workFacts, responseRowOrder, stepRowLabel, checkpointParts, partIdOfStepField, withFollowThroughLabels } = await loadReaders();
 +  if (snapshot?.pathToolId) {
 +    const work = toolWorkOf(payload);
-+    return work ? workFacts(work).map((fact) => line(fact.label, fact.value)) : [line(null, 'The work arrived, but it cannot be read here.')];
++    return work ? workFacts(work).map((fact) => line(fact.label, fact.value)) : [line(null, 'Their work is kept, but it cannot be read here.')];
 +  }
 +  const responses = isObject(payload?.responses) ? payload.responses : {};
 +  const fields = withFollowThroughLabels(list(snapshot?.responseFields), responses);
@@ -181,6 +183,9 @@ index 0321540cf..f4cef531d 100644
 +  const position = Number(navigationRules.navigationOf(session).items?.[questionInstanceId]?.position);
 +  const total = Number(session.requiredQuestions);
 +  const material = materialOf(snapshot?.stimulus);
++  // The answer to the same question that was saved in time, which is the one graded.
++  const graded = session.responses?.[questionInstanceId];
++  const gradedWork = graded && graded.unanswered !== true ? await lateAnswerWork(snapshot, graded.responsePayload) : [];
 +  return {
 +    stage,
 +    questionInstanceId,
@@ -191,6 +196,7 @@ index 0321540cf..f4cef531d 100644
 +    prompt: String(snapshot?.prompt ?? ''),
 +    given: material ? workFacts(material).map((fact) => line(fact.label, fact.value)) : [],
 +    work: await lateAnswerWork(snapshot, lateAnswer.responsePayload),
++    gradedWork,
 +  };
 +}
 +
@@ -322,10 +328,10 @@ index 26e49ff96..fbc71ca9f 100644
                                    row={row}
 diff --git a/src/components/teacher/TestLateAnswers.jsx b/src/components/teacher/TestLateAnswers.jsx
 new file mode 100644
-index 000000000..73563e742
+index 000000000..5787bd83e
 --- /dev/null
 +++ b/src/components/teacher/TestLateAnswers.jsx
-@@ -0,0 +1,48 @@
+@@ -0,0 +1,56 @@
 +// ANSWERS THAT ARRIVED AFTER A TEST'S TIME RAN OUT, in the student's Actions.
 +//
 +// Opened from TestCycleControls, which loads this file only for a row that has
@@ -367,7 +373,15 @@ index 000000000..73563e742
 +          {answer.given.length > 0 && (
 +            <div data-late-answer-given="" style={{ paddingLeft: 10, borderLeft: '3px solid var(--mm-border)' }}><Lines rows={answer.given} unnamed="Given" /></div>
 +          )}
-+          <div data-late-answer-work=""><Lines rows={answer.work} unnamed="Their answer" /></div>
++          {/* Both, one above the other: a teacher who saw only the late one could give credit twice. */}
++          <div data-late-answer-graded="">
++            <p style={{ ...small, fontWeight: 700 }}>{answer.gradedWork.length ? 'Saved in time, and already graded:' : 'No answer to this question was saved in time.'}</p>
++            <Lines rows={answer.gradedWork} unnamed="Their answer" />
++          </div>
++          <div data-late-answer-work="">
++            <p style={{ ...small, fontWeight: 700 }}>Arrived late, not graded:</p>
++            <Lines rows={answer.work} unnamed="Their answer" />
++          </div>
 +        </div>
 +      ))}
 +      <p style={small}>MathMaster cannot tell when {answers.length === 1 ? 'it was' : 'they were'} typed. To give credit, set this student&apos;s grade by hand below.</p>
@@ -375,7 +389,7 @@ index 000000000..73563e742
 +  );
 +}
 diff --git a/tests/integration/lateTestAnswer.test.mjs b/tests/integration/lateTestAnswer.test.mjs
-index abc12c274..c9bfc6eb6 100644
+index abc12c274..caced6ac9 100644
 --- a/tests/integration/lateTestAnswer.test.mjs
 +++ b/tests/integration/lateTestAnswer.test.mjs
 @@ -7,7 +7,9 @@
@@ -389,7 +403,7 @@ index abc12c274..c9bfc6eb6 100644
   */
  import test, { after, before } from 'node:test';
  import assert from 'node:assert/strict';
-@@ -122,6 +124,44 @@ test('what it refuses', async () => {
+@@ -122,6 +124,53 @@ test('what it refuses', async () => {
    }
  });
  
@@ -411,6 +425,7 @@ index abc12c274..c9bfc6eb6 100644
 +    assert.equal(late.questionNumber, 2);
 +    assert.equal(late.totalQuestions, start.session.requiredQuestions);
 +    assert.deepEqual(late.work.map((row) => row.value), ['77']);
++    assert.deepEqual(late.gradedWork, [], 'nothing was saved in time for this one');
 +    assert.ok(late.prompt, 'the question is there to judge the answer by');
 +    assert.ok(late.arrivedAt > 0 && late.arrivedLabel);
 +    assert.match(late.lateBy, /after the end$/);
@@ -426,6 +441,14 @@ index abc12c274..c9bfc6eb6 100644
 +    assert.deepEqual([graded.session, graded.items], [start.session, start.items], 'today\'s grade form leaves the Test as it was');
 +    assert.equal(rowOf(await listing(), ADA).lateAnswers.length, 1);
 +
++    // A question answered right in time, and a different answer to it late: the row says both.
++    const [firstId, inTime] = Object.entries(start.session.responses).find(([, response]) => response.unanswered !== true);
++    assert.equal(inTime.grading.isCorrect, true);
++    await send(ADA, { examSessionId, questionInstanceId: firstId, responsePayload: answer('5') });
++    const [one, two, ...more] = rowOf(await listing(), ADA).lateAnswers;
++    assert.deepEqual([one.questionNumber, two.questionNumber, more.length], [1, 2, 0]);
++    assert.deepEqual([one.gradedWork.map((row) => row.value), one.work.map((row) => row.value)], [[inTime.responsePayload.responses.answer], ['5']]);
++
 +    await fns.teacherTestCycleAction.run(teacherRequest({ assignmentId: ASSIGNMENT, studentId: ADA, action: 'resetSecureSession', stage: 'test' }));
 +    assert.equal('lateAnswers' in rowOf(await listing(), ADA), false, 'a sitting the teacher replaced is not shown');
 +  });
@@ -436,10 +459,10 @@ index abc12c274..c9bfc6eb6 100644
    const { examSessionId, second } = await sit(GUS, { finish: null });
 diff --git a/tests/platform/lateTestAnswers.test.mjs b/tests/platform/lateTestAnswers.test.mjs
 new file mode 100644
-index 000000000..dc45eda83
+index 000000000..77f86625e
 --- /dev/null
 +++ b/tests/platform/lateTestAnswers.test.mjs
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,74 @@
 +// An answer that arrived after a Test's time ran out, as the teacher's row reads
 +// it (functions/lib/secureLateAnswer.js, TestLateAnswers.jsx).
 +import test from 'node:test';
@@ -487,6 +510,22 @@ index 000000000..dc45eda83
 +  assert.deepEqual(view.given, [{ label: 'Graph · X min', value: '-5' }, { label: 'Graph · Lines 1 · Points', value: '(0, 2), (3, 8)' }]);
 +  assert.doesNotMatch(JSON.stringify(view), /privateGrading|expected|#123456/);
 +  assert.deepEqual((await viewOf({ stimulus: { kind: 'x', title: null, note: null } }, {})).given, []);
++});
++
++test('the graded answer to the same question is there too, so credit is not given twice', async () => {
++  const snapshot = { responseFields: [{ id: 'a', choices: [{ id: 'c_1', label: 'Line' }, { id: 'c_2', label: 'Curve' }] }] };
++  const view = (graded) => teacherLateAnswerView({ session: { ...session, responses: graded ? { q: graded } : {} }, stage: 'test', questionInstanceId: 'q', lateAnswer: { responsePayload: { responses: { a: 'c_2' } }, arrivedAt: 9, endedAt: 5 }, snapshot });
++  const both = await view({ responsePayload: { responses: { a: 'c_1' } }, grading: { isCorrect: true, score: 1 } });
++  assert.deepEqual([both.gradedWork, both.work], [[{ label: null, value: 'Line' }], [{ label: null, value: 'Curve' }]]);
++  assert.doesNotMatch(JSON.stringify(both), /isCorrect|score/, 'which is right is not said here');
++  assert.deepEqual((await view({ responsePayload: { responses: {} }, unanswered: true })).gradedWork, []);
++  assert.deepEqual((await view(null)).gradedWork, []);
++  // A drawing left blank is no answer, not work that cannot be shown.
++  const blankDrawing = await teacherLateAnswerView({ session: { ...session, responses: { q: { unanswered: true, responsePayload: { responses: {} } } } }, stage: 'test', questionInstanceId: 'q', lateAnswer: { responsePayload: { rawJson: '{"value":"x = 4"}' }, arrivedAt: 9, endedAt: 5 }, snapshot: { pathToolId: 'stepAlgebra' } });
++  assert.deepEqual([blankDrawing.gradedWork.length, blankDrawing.work.length], [0, 1]);
++  const panel = readFileSync(new URL('../../src/components/teacher/TestLateAnswers.jsx', import.meta.url), 'utf8');
++  assert.match(panel, /answer\.gradedWork\.length \? 'Saved in time, and already graded:' : 'No answer to this question was saved in time\.'/);
++  assert.match(panel, /<Lines rows=\{answer\.gradedWork\}[\s\S]*Arrived late, not graded:[\s\S]*<Lines rows=\{answer\.work\}/);
 +});
 +
 +test('the words claim only when it arrived, and the block is loaded only for a row that has one', () => {

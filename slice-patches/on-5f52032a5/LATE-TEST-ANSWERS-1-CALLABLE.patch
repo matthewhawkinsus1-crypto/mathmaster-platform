@@ -12,10 +12,10 @@ index 9dcb8de8e..d666bb359 100644
  | `familyMessages` | One message to a student's family queued for the browser extension to send through SchoolStatus, with its sending history. Record id: hash of message key + sequence number. | name, ID, messages | student name and district SIS id; teacher email; linked discipline incident ids; message body | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
  | `familyOutreachSettings` | One teacher's "Message a family" settings: the name they sign with and their tutoring times. Record id: teacher email. | none | teacher email and signature name | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 1c41ee0d2..7ec454f92 100644
+index af4584d60..99f3ff6b4 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-@@ -176,6 +176,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+@@ -177,6 +177,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
  | `DISTRICT_FEATURES.aiAssist` | same | on | same | `districtLaterScreens.test.mjs`, `districtFeatureGate.test.mjs` |
  | `DISTRICT_FEATURES.recommendations` | same (no district profile sets it) | off | the secure Test item analysis (recommendations from student data, the first slice: `docs/plans/2026-12-17-recommendations-from-student-data.md` 8.1 item 7 and section 10): the callable `getTestItemAnalysis` answers a released Test's counts by item and by TEKS to the teacher of record of the classes that sat it, and the Test's controls draw an "item analysis" button for each released stage; no write, no AI, no new capture | `testItemAnalysisCallable.test.mjs` ("as shipped (recommendations off), every caller is refused before the database is read"), `districtFeatureGate.test.mjs`, `districtProfile.test.mjs` (pinned off); off, the Test listing answers exactly as before and no button is drawn (`testItemAnalysisScreen.test.mjs`) |
  | `SERVER_ONLY_FEATURES.aiLessonImport` | `functions/shared/districtServerFeatures.mjs` (a switch only the server reads: nothing in `src/` imports it, so the browser's first load is unchanged) | off for every district, today's included | on only where the owner turns it on in that district's record | Create from my lesson (patch A): off, `startLessonImport` refuses before it reads anything, `discardLessonImport` finds nothing, the daily purge reads an empty collection and writes nothing. `districtFeatureGate.test.mjs` (tx-desoto is off), `lessonImportFunctions.test.mjs` |
@@ -65,10 +65,10 @@ index d42556b45..ff27efcc2 100644
  ]
 diff --git a/docs/plans/switch-ledger/notes/late-test-answers.md b/docs/plans/switch-ledger/notes/late-test-answers.md
 new file mode 100644
-index 000000000..265b112dc
+index 000000000..9c4f8c5eb
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/late-test-answers.md
-@@ -0,0 +1,53 @@
+@@ -0,0 +1,51 @@
 +# Late Test answers: why the boxes
 +
 +The owner's Q171, Q172 and Q197: a Test answer that reached the server after the Test's time ran out may be seen by the
@@ -87,7 +87,7 @@ index 000000000..265b112dc
 +**It writes, once per question:**
 +
 +- `lateAnswer` on `examSessions/{session}/items/{question}`: the answer, when it **arrived**, and when the Test ended. Never when
-+  it was typed: only the device could say, and its clock can be changed.
++  it was typed: MathMaster cannot tell.
 +- `hasLateAnswer: true` on the session, so the teacher's list can find it without opening every Test. That student's own
 +  browser can read the flag. It carries no answer, nothing about right or wrong, and nothing about another student.
 +
@@ -102,9 +102,7 @@ index 000000000..265b112dc
 +The end is the moment the time ran out: a teacher's pause that began after it, and stays on a Test turned in, does not move it.
 +Sent twice, the first stays. The answer that was graded is recognised and not kept as late.
 +
-+**For the owner to know: the limit of this.** For 7 days after a Test, a student who can change what the Chromebook sends could send an
-+answer typed after the end. The server cannot tell. It can only record when an answer arrived, so the teacher's row says "MathMaster
-+cannot tell when it was typed", nothing is graded, and credit is the teacher's decision each time.
++**For the owner to know:** a late answer is never graded and MathMaster cannot tell when it was typed; the teacher decides.
 +
 +**Existing tests changed, each only to know the new name:** the callable lists and counts (`districtRequestCoverage`,
 +`tenancyInventory`, the callable isolation cases and table), the server-only switches (`districtServerFeatures`), and

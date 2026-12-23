@@ -39,3 +39,14 @@ emulator, and exits 1 on any finding.
 ```
 
 The job's own comment ("About 13 minutes") grows by about a minute for each check at most. Neither has been run on GitHub's machines.
+
+## Late Test answers, in one sentence
+
+A late answer is never graded and MathMaster cannot tell when it was typed; the teacher decides.
+
+## Owed to the data map
+
+`docs/commercial/data-map.md`, the row for `examSessions`, does not yet say that a session can carry `hasLateAnswer`. The row is generated from
+`scripts/lib/districtDataMapNotes.mjs` line 410, which this lane may not change without a yes. The sentence asked for: "One student's secure exam or
+practice test sitting: status, timing, responses, violation count and score summary; and, only where the late Test answers switch is
+on, whether an answer arrived after its time ran out."

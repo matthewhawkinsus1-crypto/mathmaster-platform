@@ -16,10 +16,10 @@ index 4626ff664..141ea0873 100644
  {"key":"d0336a706fef6106","at":"+1706","box":"d","what":"A Test's records say whose it is; the class a student was in is named once, as the record is made"},
  {"key":"f151ac2bf059b21b","at":"+26","box":"b","what":"behind lateTestAnswers, off for every district: a Test answer that arrived after time ran out is kept for the teacher, never graded (Q171, Q172, Q197; late-test-answers, slice 1)"},
 diff --git a/docs/plans/switch-ledger/notes/late-test-answers.md b/docs/plans/switch-ledger/notes/late-test-answers.md
-index b1ee162d7..e1dead478 100644
+index 2d100a86b..a9faa1fbf 100644
 --- a/docs/plans/switch-ledger/notes/late-test-answers.md
 +++ b/docs/plans/switch-ledger/notes/late-test-answers.md
-@@ -74,3 +74,44 @@ that the student's first load shares.
+@@ -74,3 +74,46 @@ that the student's first load shares.
  **Proof:** `tests/platform/lateTestAnswers.test.mjs`, and the last test of `tests/integration/lateTestAnswer.test.mjs`: off, every row as before; on, that
  student's row only, nothing stored changed by reading; the grade set by hand leaves the Test and the late answer alone;
  a sitting the teacher replaces is no longer shown. Seen in a browser at 1366x768, light and dark, and at 390 wide.
@@ -46,7 +46,9 @@ index b1ee162d7..e1dead478 100644
 +`secureExamService.js`: the call, and sandbox settings for the browser test.
 +
 +**What stays on a device, and how long:** the answer to a question the server never received, filed under that sitting's id.
-+No name, no question, no key. It is fixed when the time runs out; what is typed later does not replace it. It goes when the
++No name, no question, no key. It is fixed when the time first runs out; what is typed later does not replace it, whatever the
++server then says the end is (a teacher's pause moves it). So if a teacher adds time, the student goes offline again before any save gets
++through, and that time runs out too, the teacher sees the answer as it stood at the first end. It goes when the
 +server has it or refuses it for good, when a later save of that question succeeds, or when the Test turns out not to have
 +run out of time. Any copy, or ordinary draft, older than 7 days goes when anyone next opens a Test on that Chromebook. If
 +nobody ever does, it stays until the browser's data is cleared.
@@ -65,15 +67,13 @@ index b1ee162d7..e1dead478 100644
 +server out of reach as the time ends; the switch off, as before), run by hand: no workflow runs it until the
 +integrator's own patch adds it, after this slice lands; `tests/integration/lateTestAnswer.test.mjs` for the two replies.
 diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
-index d3d9adc70..dc5236af1 100644
+index d3d9adc70..855acebae 100644
 --- a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
 @@ -1,5 +1,18 @@
  [
 +{"key":"1215bc7c4338f2fc","at":"+17,2","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
-+{"key":"2291bdda12e7554b","at":"+1025,6","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
 +{"key":"529876a5c8e30072","at":"+123,0","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
-+{"key":"575e2c047c3fffa3","at":"+1056","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
 +{"key":"64fab9a4b1d77ee9","at":"+551,5","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
 +{"key":"71ec20478edfc5ae","at":"+1060","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
 +{"key":"73bd9177268fad97","at":"+1038,3","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
@@ -83,8 +83,10 @@ index d3d9adc70..dc5236af1 100644
 +{"key":"c2790f5fbc95c230","at":"+1091","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
 +{"key":"c7417db71773e9cc","at":"+561","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
 +{"key":"c7417db71773e9cc#2","at":"+739","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
++{"key":"da3a14093b416df1","at":"+1025,6","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
  {"key":"debedc67a8e5ce79","at":"+657,34","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
 +{"key":"e2b31cb6014db897","at":"+121,2","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
++{"key":"ee5ccbc781a79a75","at":"+1056","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
  {"key":"f37c097be8b1ae0e","at":"+701","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/assessment/useLateTestAnswers.js.json b/docs/plans/switch-ledger/src/components/assessment/useLateTestAnswers.js.json
@@ -98,23 +100,23 @@ index 000000000..671919349
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/TestCycleCard.jsx.json b/docs/plans/switch-ledger/src/components/student/TestCycleCard.jsx.json
 new file mode 100644
-index 000000000..5e7295714
+index 000000000..89f606eca
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/student/TestCycleCard.jsx.json
 @@ -0,0 +1,5 @@
 +[
-+{"key":"07ed9f4d39b3fd59","at":"+162,14","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
 +{"key":"4d9b54dfe4ac8545","at":"+6,2","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
++{"key":"5fef57f502ec601b","at":"+162,14","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
 +{"key":"82701147bc54e468","at":"+241","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/assessment/lateTestAnswer.js.json b/docs/plans/switch-ledger/src/platform/assessment/lateTestAnswer.js.json
 new file mode 100644
-index 000000000..2607efda1
+index 000000000..8b24b03cf
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/assessment/lateTestAnswer.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"1acd68c85f1e804f","at":"+1,122 (added)","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"}
++{"key":"22ddf1cafb1120c7","at":"+1,122 (added)","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/services/secureExamService.js.json b/docs/plans/switch-ledger/src/services/secureExamService.js.json
 new file mode 100644
@@ -184,7 +186,7 @@ index 251c10797..da623c466 100644
    recordsByStudent.forEach((raw, studentId) => {
      const record = shared.record.normalizeTestCycleRecord(raw);
 diff --git a/src/components/assessment/SecureExamContainer.jsx b/src/components/assessment/SecureExamContainer.jsx
-index b29c70938..afbc9b20d 100644
+index b29c70938..483a00a6a 100644
 --- a/src/components/assessment/SecureExamContainer.jsx
 +++ b/src/components/assessment/SecureExamContainer.jsx
 @@ -14,6 +14,8 @@ import { SECURE_ITEM_DRAFT_PREFIX, secureItemDraftKey } from '../../platform/ass
@@ -250,7 +252,7 @@ index b29c70938..afbc9b20d 100644
 +  // of its time is first kept apart, to be sent (lateTestAnswer.js, switch on).
 +  const keepLateAnswers = useCallback((ended) => {
 +    if (ended.status !== EXAM_RUNTIME_STATES.TIME_EXPIRED) dropLateAnswers(ended.examSessionId);
-+    else if (lateAnswersRef.current) keepUnsentAnswers(ended.examSessionId, ended.expiresAt, { over: true });
++    else if (lateAnswersRef.current) keepUnsentAnswers(ended.examSessionId, { over: true });
 +  }, []);
    // Once the finished view is committed, clear again: finishing clears the
    // session's drafts while the item is still mounted, and anything the tool
@@ -270,7 +272,7 @@ index b29c70938..afbc9b20d 100644
          if (!handleProblem(saved.problem)) setError(unsavedMessage(saved.problem));
          return;
        }
-+      if (!saved.ok && lateAnswersRef.current) keepUnsentAnswers(active.examSessionId, active.expiresAt);
++      if (!saved.ok && lateAnswersRef.current) keepUnsentAnswers(active.examSessionId);
        const result = await finalizeSecureExam({ examSessionId: active.examSessionId, reason });
        pendingDraftRef.current = null;
        latestDraftsRef.current.clear();
@@ -329,7 +331,7 @@ index 000000000..1be488bc6
 +  return state;
 +}
 diff --git a/src/components/student/TestCycleCard.jsx b/src/components/student/TestCycleCard.jsx
-index d63d10eaa..13934696e 100644
+index d63d10eaa..121c1abab 100644
 --- a/src/components/student/TestCycleCard.jsx
 +++ b/src/components/student/TestCycleCard.jsx
 @@ -3,6 +3,8 @@ import SecureExamContainer from '../assessment/SecureExamContainer.jsx';
@@ -352,7 +354,7 @@ index d63d10eaa..13934696e 100644
 +  if (!Array.isArray(examSessionIds)) return;
 +  sweepOldCopies();
 +  for (const examSessionId of examSessionIds) {
-+    keepUnsentAnswers(examSessionId, null, { over: true });
++    keepUnsentAnswers(examSessionId, { over: true });
 +    dropDrafts(examSessionId);
 +    // eslint-disable-next-line no-await-in-loop
 +    await sendLateAnswers(examSessionId, sendLateSecureExamAnswer);
@@ -372,7 +374,7 @@ index d63d10eaa..13934696e 100644
        // The screen the entry named opens with this answer, if it may.
 diff --git a/src/platform/assessment/lateTestAnswer.js b/src/platform/assessment/lateTestAnswer.js
 new file mode 100644
-index 000000000..7ecbf5841
+index 000000000..6aec0ba62
 --- /dev/null
 +++ b/src/platform/assessment/lateTestAnswer.js
 @@ -0,0 +1,122 @@
@@ -386,8 +388,8 @@ index 000000000..7ecbf5841
 + * (sendLateSecureExamAnswer), and deleted when the server says it has it or
 + * will never take it. It is never graded: the teacher sees it and decides.
 + *
-+ *   - Fixed when time runs out: one copy a question, and what is typed after
-+ *     that end does not replace it. A teacher's added time is a new end.
++ *   - Fixed when time first runs out: one copy a question, and nothing typed
++ *     later replaces it. Only a save of that question that succeeds drops it.
 + *   - Filed under the student's own sitting. Another student's page never asks
 + *     for it, and the server refuses it from anyone else.
 + *   - Any copy left on a shared Chromebook for 7 days is deleted by the next
@@ -427,12 +429,12 @@ index 000000000..7ecbf5841
 +};
 +
 +/**
-+ * Keep every answer of this sitting the server never received. `endsAt`: the end
-+ * it missed; null when only the server knows, and then a copy already kept stays.
++ * Keep every answer of this sitting the server never received. A copy already
++ * kept stays. Not judged by the Test's end: a teacher's pause moves that on.
 + * `over`: the drafts are about to go, so on a device whose storage is full the
 + * copy takes its draft's place (it is no longer than the draft was).
 + */
-+export const keepUnsentAnswers = (examSessionId, endsAt = null, { over = false } = {}) => {
++export const keepUnsentAnswers = (examSessionId, { over = false } = {}) => {
 +  if (!examSessionId) return;
 +  const now = Date.now();
 +  readAll(`${LOCAL_DRAFT_PREFIX}${examSessionId}:`).forEach(({ key: draftKey, id, copy }) => {
@@ -440,8 +442,8 @@ index 000000000..7ecbf5841
 +    const key = lateKey(examSessionId, id);
 +    try {
 +      const kept = JSON.parse(window.localStorage.getItem(key) || 'null');
-+      if (kept?.responsePayload && (endsAt === null || kept.endsAt === endsAt)) return;
-+      window.localStorage.setItem(key, JSON.stringify({ at: now, endsAt, responsePayload: copy.responsePayload }));
++      if (kept?.responsePayload) return;
++      window.localStorage.setItem(key, JSON.stringify({ at: now, responsePayload: copy.responsePayload }));
 +    } catch {
 +      if (over) moveDraft(draftKey, key, JSON.stringify({ at: now, responsePayload: copy.responsePayload }));
 +    }
@@ -567,10 +569,10 @@ index c617d2719..7252ab007 100644
      const values = [...mockSessions.values()].filter((session) => !payload.examType || session.examType === payload.examType);
 diff --git a/tests/browser/secureLateAnswer.mjs b/tests/browser/secureLateAnswer.mjs
 new file mode 100644
-index 000000000..ff50d2df9
+index 000000000..bab21bbf8
 --- /dev/null
 +++ b/tests/browser/secureLateAnswer.mjs
-@@ -0,0 +1,85 @@
+@@ -0,0 +1,103 @@
 +// AN ANSWER THAT MISSES THE END OF A TEST'S TIME, in a real browser (1366x768).
 +//
 +//   node tests/browser/secureLateAnswer.mjs
@@ -644,6 +646,24 @@ index 000000000..ff50d2df9
 +  await context.close();
 +}
 +{
++  // The teacher pauses the Test after its time ran out: the server's reply then gives a later end. The student, still offline,
++  // goes on typing. What is sent is the answer as it stood when the time ran out.
++  const { page, context } = await runOut({ switchOn: true });
++  await page.evaluate(async () => {
++    globalThis.__secureSandboxOffline = false;
++    try { await window.__secureHarness.proctor('lock'); } finally { globalThis.__secureSandboxOffline = true; }
++  });
++  await type(page, '9');
++  await wait(1500);
++  check((await copies(page)).some(([kind, value]) => kind === 'mm-secure-draft' && value.includes('479')), 'paused after the end: the student typed on, offline');
++  await offline(page, false);
++  await page.waitForSelector(FINISHED, { timeout: 20000 });
++  await page.waitForFunction(() => globalThis.__received !== null, null, { timeout: 20000 }).catch(() => {});
++  const received = JSON.stringify(await page.evaluate(() => globalThis.__received));
++  check(received.includes('47') && !received.includes('479'), 'paused after the end: the answer sent is the one fixed when the time ran out', received);
++  await context.close();
++}
++{
 +  const { page, context } = await runOut({ switchOn: false });
 +  check((await copies(page)).every(([kind]) => kind === 'mm-secure-draft'), 'switch off: no copy is kept apart');
 +  await offline(page, false);
@@ -671,7 +691,7 @@ index 000000000..3c8147d14
 + */
 +export const START_REPLY_ADDS = Object.freeze({ on: Object.freeze({ lateAnswers: true }), off: Object.freeze({}) });
 diff --git a/tests/integration/lateTestAnswer.test.mjs b/tests/integration/lateTestAnswer.test.mjs
-index c9bfc6eb6..f6a08d45c 100644
+index caced6ac9..b6dbe314e 100644
 --- a/tests/integration/lateTestAnswer.test.mjs
 +++ b/tests/integration/lateTestAnswer.test.mjs
 @@ -15,6 +15,7 @@ import test, { after, before } from 'node:test';
@@ -708,10 +728,10 @@ index c9bfc6eb6..f6a08d45c 100644
    const rowOf = (result, studentId) => result.rows.find((row) => row.studentId === studentId);
 diff --git a/tests/platform/lateTestAnswerDevice.test.mjs b/tests/platform/lateTestAnswerDevice.test.mjs
 new file mode 100644
-index 000000000..fb5938ae1
+index 000000000..c0c414d23
 --- /dev/null
 +++ b/tests/platform/lateTestAnswerDevice.test.mjs
-@@ -0,0 +1,118 @@
+@@ -0,0 +1,120 @@
 +// The copy of an unsent Test answer kept on the device (src/platform/assessment/lateTestAnswer.js).
 +import test, { beforeEach } from 'node:test';
 +import assert from 'node:assert/strict';
@@ -738,38 +758,40 @@ index 000000000..fb5938ae1
 +  draft('s1', 'q3', 'old', { at: Date.now() - (LATE_COPY_DAYS + 1) * DAY });
 +  draft('s2', 'q2', 'another sitting');
 +  store['mm-secure-draft:s1:q4'] = '{';
-+  keepUnsentAnswers('s1', 5);
++  keepUnsentAnswers('s1');
 +  assert.deepEqual(kept('s1'), { q2: 'unsent' });
 +  assert.deepEqual(kept('s2'), {});
 +});
 +
-+test('it is fixed at the end of the time: later typing does not replace it; a teacher\'s new end does', () => {
-+  draft('s1', 'q', 'at the end'); keepUnsentAnswers('s1', 5);
-+  draft('s1', 'q', 'typed after'); keepUnsentAnswers('s1', 5);
++test('it is fixed when the time first runs out: nothing typed later replaces it, until a save of that question succeeds', () => {
++  draft('s1', 'q', 'at the end'); keepUnsentAnswers('s1');
++  draft('s1', 'q', 'typed after'); keepUnsentAnswers('s1');
 +  assert.deepEqual(kept('s1'), { q: 'at the end' });
-+  keepUnsentAnswers('s1');
-+  assert.deepEqual(kept('s1'), { q: 'at the end' }, 'the Test\'s card does not know the end and leaves it');
-+  draft('s1', 'q', 'in the added time'); keepUnsentAnswers('s1', 9);
++  keepUnsentAnswers('s1', { over: true });
++  assert.deepEqual(kept('s1'), { q: 'at the end' });
++  // The teacher added time and a save got through: what is unsent at the new end is kept.
++  dropLateAnswer('s1', 'q');
++  draft('s1', 'q', 'in the added time'); keepUnsentAnswers('s1');
 +  assert.deepEqual(kept('s1'), { q: 'in the added time' });
 +});
 +
 +test('a save that got through, and a Test that did not run out of time, drop it', () => {
 +  draft('s1', 'q1', '1'); draft('s1', 'q2', '2'); draft('s2', 'q1', '3');
-+  keepUnsentAnswers('s1', 5); keepUnsentAnswers('s2', 5);
++  keepUnsentAnswers('s1'); keepUnsentAnswers('s2');
 +  dropLateAnswer('s1', 'q1');
 +  assert.deepEqual(kept('s1'), { q2: '2' });
 +  dropLateAnswers('s1');
 +  assert.deepEqual([kept('s1'), kept('s2')], [{}, { q1: '3' }]);
 +  dropDrafts('s1');
 +  assert.equal(Object.keys(store).filter((key) => key.startsWith('mm-secure-draft:s1:')).length, 2, 'a draft goes only once its copy is kept');
-+  dropLateAnswers('s1'); keepUnsentAnswers('s1', 5); dropDrafts('s1'); dropLateAnswers('s1');
++  dropLateAnswers('s1'); keepUnsentAnswers('s1'); dropDrafts('s1'); dropLateAnswers('s1');
 +  assert.deepEqual(Object.keys(store).sort(), ['mm-secure-draft:s2:q1', 'mm-secure-late:s2:q1']);
 +});
 +
 +test('the copy goes when the server has it or will never take it, and stays otherwise', async () => {
 +  const run = async (send) => {
 +    Object.keys(store).forEach((key) => { delete store[key]; });
-+    draft('s1', 'q', '7'); keepUnsentAnswers('s1', 5);
++    draft('s1', 'q', '7'); keepUnsentAnswers('s1');
 +    return [await sendLateAnswers('s1', send), lateAnswersOf('s1').length];
 +  };
 +  let sent = null;
@@ -787,7 +809,7 @@ index 000000000..fb5938ae1
 +});
 +
 +test('two kept, one still waiting: the student is told of the one that is not there', async () => {
-+  draft('s1', 'q1', '1'); draft('s1', 'q2', '2'); keepUnsentAnswers('s1', 5);
++  draft('s1', 'q1', '1'); draft('s1', 'q2', '2'); keepUnsentAnswers('s1');
 +  const state = await sendLateAnswers('s1', async ({ questionInstanceId }) => { if (questionInstanceId === 'q2') throw refusal('unavailable'); return { stored: true }; });
 +  assert.deepEqual([state, kept('s1')], ['waiting', { q2: '2' }]);
 +});
@@ -803,7 +825,7 @@ index 000000000..fb5938ae1
 +
 +test('storage that is blocked breaks nothing', async () => {
 +  globalThis.window = { get localStorage() { throw new Error('blocked'); } };
-+  keepUnsentAnswers('s1', 5); dropLateAnswers('s1'); sweepOldCopies();
++  keepUnsentAnswers('s1'); dropLateAnswers('s1'); sweepOldCopies();
 +  assert.equal(await sendLateAnswers('s1', async () => ({ stored: true })), 'none');
 +});
 +
@@ -818,15 +840,15 @@ index 000000000..fb5938ae1
 +  })[name] }) }; };
 +  // While the Test may go on, the draft is left where it is.
 +  limited(() => full);
-+  keepUnsentAnswers('s1', 5);
++  keepUnsentAnswers('s1');
 +  assert.deepEqual([kept('s1'), 'mm-secure-draft:s1:q' in store], [{}, true]);
 +  // The copy can never be written: the draft is put back, and stays when the rest go.
 +  limited((key) => (key.startsWith('mm-secure-late:') ? 0 : full));
-+  keepUnsentAnswers('s1', null, { over: true }); dropDrafts('s1');
++  keepUnsentAnswers('s1', { over: true }); dropDrafts('s1');
 +  assert.deepEqual(Object.keys(store), ['mm-secure-draft:s1:q']);
 +  assert.match(store['mm-secure-draft:s1:q'], /the only one/);
 +  // Full to the last character: the copy fits where its draft was.
 +  const exact = size(); limited(() => exact);
-+  keepUnsentAnswers('s1', null, { over: true }); dropDrafts('s1');
++  keepUnsentAnswers('s1', { over: true }); dropDrafts('s1');
 +  assert.deepEqual([kept('s1'), Object.keys(store)], [{ q: 'the only one' }, ['mm-secure-late:s1:q']]);
 +});
