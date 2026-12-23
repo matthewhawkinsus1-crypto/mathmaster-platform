@@ -61,7 +61,7 @@ Each browser check is a case in `tests/browser/teacherWorkflow/assignmentChromeJ
 
 ## Eleven more, for audit, and one patch with all nineteen
 
-`ONE-SUBMIT-IN-WORK-VIEW` and `COMBINED-NINETEEN` are cut on main `0d0883f236ff`; the other ten are the same files as before, cut on main `c9734b4b6bbe`. All twelve apply as they are on `0d0883f236ff` and on `dc8f618d28a3`; the trees there are at the end of this section. Every one changes what a student sees and **waits for the owner's own yes**.
+`ONE-SUBMIT-IN-WORK-VIEW` and `COMBINED-NINETEEN` are cut on main `0d0883f236ff`; the other ten are the same files as before, cut on main `c9734b4b6bbe`. All twelve apply as they are on `0d0883f236ff`, `dc8f618d28a3` and `c31cb695c453`; the trees there are at the end of this section. Every one changes what a student sees and **waits for the owner's own yes**.
 
 `COMBINED-NINETEEN` is `COMBINED-SEVEN`, `COMPLEX-PLANE-POWERS-NOTATION` and these eleven. **It is the one to land:** taken one after another, the eleven collide in one test driver.
 
@@ -139,26 +139,26 @@ Every page was opened in a closed network with every outside request blocked and
 
 **Not run on this cut:** the rest of CI's browser jobs, which run next; any test on `dc8f618d28a3`; the test folders on each of the other ten alone; first load for each patch alone.
 
-### Trees on the two newest mains
+### Trees on the three newest mains
 
 Each alone; the ledger script exits 0 on each.
 
-| Patch | On `0d0883f236ff` | On `dc8f618d28a3` |
-| --- | --- | --- |
-| `ANSWER-BOX-EMPTY-UNDER-EXAMPLE` | `83cd21005f23` | `004eb2de02d8` |
-| `CORRECT-KEEPS-THE-WORK` | `a47453a5ff9c` | `47f5ac38fe52` |
-| `STAAR-TASK-CARD-PINNED` | `c71b44196b41` | `6ecd5d89f51f` |
-| `MAPPING-CIRCLES-IN-THE-OVAL` | `e5f40b1fd5ef` | `81e373c73fe3` |
-| `REGRESSION-TABLE-DRAWN` | `010c47dd78f1` | `442ebef28312` |
-| `CALCULATOR-POINT-HINT` | `aa38c391c952` | `7b1e5ad986a9` |
-| `POINT-CARD-SAYS-X-ONCE` | `ffcc0335dc2b` | `96e6a7af0c5a` |
-| `LOADING-THE-TOOL` | `e7c984ba196b` | `ffb2350a3eba` |
-| `BUILDER-OPENS-EMPTY` | `c39c11a88bfc` | `4c72e14a157d` |
-| `MATH-SAMPLE-PALE-IN-DARK` | `416b7d17abe0` | `6db6a6c7e678` |
-| `ONE-SUBMIT-IN-WORK-VIEW` | `ee0d38044616` | `548960705a23` |
-| `COMBINED-NINETEEN` | `a2f3eca139df` | `0d86e7837b3f` |
-| `COMBINED-SEVEN` | `698841911bc6` | `6ca00dd5e8ad` |
-| `STAAR-PAIR-JOIN` (the pair and its join) | `a7c42ff04088` | `1ee6d93126ca` |
+| Patch | On `0d0883f236ff` | On `dc8f618d28a3` | On `c31cb695c453` |
+| --- | --- | --- | --- |
+| `ANSWER-BOX-EMPTY-UNDER-EXAMPLE` | `83cd21005f23` | `004eb2de02d8` | `8701dba78354` |
+| `CORRECT-KEEPS-THE-WORK` | `a47453a5ff9c` | `47f5ac38fe52` | `6851d0cce675` |
+| `STAAR-TASK-CARD-PINNED` | `c71b44196b41` | `6ecd5d89f51f` | `840ad162d845` |
+| `MAPPING-CIRCLES-IN-THE-OVAL` | `e5f40b1fd5ef` | `81e373c73fe3` | `22a8513d18af` |
+| `REGRESSION-TABLE-DRAWN` | `010c47dd78f1` | `442ebef28312` | `3e8cd75b7dab` |
+| `CALCULATOR-POINT-HINT` | `aa38c391c952` | `7b1e5ad986a9` | `136538079686` |
+| `POINT-CARD-SAYS-X-ONCE` | `ffcc0335dc2b` | `96e6a7af0c5a` | `fe30420bf162` |
+| `LOADING-THE-TOOL` | `e7c984ba196b` | `ffb2350a3eba` | `4210ff3397ed` |
+| `BUILDER-OPENS-EMPTY` | `c39c11a88bfc` | `4c72e14a157d` | `e12478a96924` |
+| `MATH-SAMPLE-PALE-IN-DARK` | `416b7d17abe0` | `6db6a6c7e678` | `3ba264c521e5` |
+| `ONE-SUBMIT-IN-WORK-VIEW` | `ee0d38044616` | `548960705a23` | `3248bb319759` |
+| `COMBINED-NINETEEN` | `a2f3eca139df` | `0d86e7837b3f` | `1c2e01e24fda` |
+| `COMBINED-SEVEN` | `698841911bc6` | `6ca00dd5e8ad` | `d819399163ea` |
+| `STAAR-PAIR-JOIN` (the pair and its join) | `a7c42ff04088` | `1ee6d93126ca` | `5a1ef5e318f7` |
 
 ### Each patch's own check
 
