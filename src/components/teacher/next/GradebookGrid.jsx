@@ -83,6 +83,7 @@ export default function GradebookGrid({
         <summary>How this works</summary>
         <p>Each number is the grade the gradebook shows for that student and assignment. Press a number to open the student&apos;s work, a heading to open the assignment, a name to open the student. Nothing here changes a grade. Arrow keys move between cells.</p>
       </details>
+      <p className="tw-small">A question left blank counts as 0 in these grades. TEKS &amp; Mastery looks only at the questions a student answered.</p>
       {!grid.known && <p role="status" className="tn-empty">Getting this class&apos;s grades…</p>}
       {grid.known && size.cols === 0 && <p className="tn-empty">No assignments in this marking period for this class.</p>}
       {grid.known && size.cols > 0 && size.rows === 0 && <p className="tn-empty">No students in this class.</p>}

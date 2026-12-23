@@ -341,6 +341,9 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
           <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', maxWidth: '720px' }}>
             Course-aware TEKS evidence, DOK, instructional difficulty, vertical prerequisite support, and estimated instructional performance. Estimates are not official STAAR scores.
           </p>
+          <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', maxWidth: '720px' }}>
+            Only questions a student answered count here. A grade also counts a question left blank as 0.
+          </p>
         </div>
         <div style={{ display: 'flex', gap: '7px', flexWrap: 'wrap' }}>
           <button type="button" onClick={exportStudentTeks}>Export TEKS CSV</button>
