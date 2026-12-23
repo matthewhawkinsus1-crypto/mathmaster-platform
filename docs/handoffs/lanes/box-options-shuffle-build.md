@@ -5,6 +5,17 @@
 
 ## Latest, newest first
 
+### 2026-12-23 17:20 UTC: the patches hold on main `6cfea1a5890e`; what of CI has not run
+
+**Main moved to `6cfea1a5890eb515ea1d28558202664943730452` (#952).** Patch 1, 2C-MIN and 2C apply unchanged, same sha256. They touch none of its six files. Trees: 1 + 2C-MIN `71266ed5284e7c5bd0cfdabf075d95bfe951ed31`; 1 + 2C `66d571d5829fa4b4466dcdf949e9fffa9a57eb67`. Ledger against this main: exit 0 for patch 1 alone and for each pair; exit 1 for 2C-MIN or 2C on patch 1 alone, as before. The three platform test files that changed pass on 1 + 2C: 29 of 29. Nothing else has run on this main. The browser jobs stay on the mains named below.
+
+**First load, with its main:** +1 compressed byte for 2C-MIN and −5 for 2C on each Home were measured on `c31cb695c453`. Not measured on `6cfea1a5890e`.
+
+**The list against CI's own:**
+
+- **Browser: whole.** The 81 jobs are what the rig lists for this change with no filter.
+- **Node side: short.** The platform suite (on `0d0883f236ff`), `tests/tools`, the plain checks and the ledger have run. **None of the emulator suites in `full-platform-suite.yml` has run for this job** (about 38 commands: the two Live Challenge jobs and the four Firestore jobs). Every import was followed from all files under `tests/integration/` and `functions/`: none reaches a file the patches change under `src/`. A file loaded in some other way would not be seen. So no emulator suite is expected to change, and none is proved.
+
 ### 2026-12-23 16:58 UTC: first load on main `c31cb695c453`; the rig is the cured one
 
 **First load by content on `c31cb695c453`,** compressed bytes (uncompressed in brackets), sign-in 0 for both: 1 + 2C-MIN **+1 (+13)** on each Home; 1 + 2C **−5 (−1)** on each Home. `App` is the only first-load file that changes. Build and budget exit 0 for main and for both forms. The same as on the mains before.
