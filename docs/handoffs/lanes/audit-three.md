@@ -2,6 +2,11 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## The held exit-ticket patch, re-cut: CONFIRMED, still held (23 December 2026, 17:25 UTC)
+
+**Covers:** `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE`, `claude/lane-polish-fixes-assignments-library` at `af8e03bb5`, sha256 `270aa3cd0a9d` (replaces `9fd427358d3c`), alone on main `6cfea1a5890e`. Tree from scratch `d65ed06f6e20`: the lane's, and the one I had joined myself. Ledger 0. Only the ledger record moved, so the 36 tests I ran on that tree hold. The lane still owes the emulator suites on this main.
+It also applies on top of the exit-ticket pair and its join: `ec43ea1c40d2`, ledger 0.
+
 ## Late answers and the lane's other patches: first totals are in (23 December 2026, 17:21 UTC)
 
 **The student Chromebook lane's account, not run by me.** All its patches together on `dc8f618d28a3`, tree `4b453f63da95`, exit 0 each: full platform suite 22,361 passed, 0 failed, 2 skipped; emulators: late answers 5, a late answer to a Test begun before a hold 2, the hold's own 6, rules 481, Test Cycle certification 41, secure navigation 26. No verdict changes.
