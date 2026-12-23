@@ -2,6 +2,29 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-23: main is now `7ce89961f5ce`: nothing recut, the browser list stays on `716113f5d045`
+
+**The patch files and their sha256 are unchanged,** and no patch touches a file main changed or its ledger record. Each alone: ledger exit 0, its own changed platform tests exit 0. The stack with P18's `MathToolsLab.jsx` is tree `8dc0fc27bab526c6add283630a133e66746e95ff`, ledger exit 0 above the P18 commit. The five platform test files main changed or added pass on it, 83 of 83. Not run on this main: the full platform suite, `tests/tools`, the browser jobs.
+
+| Patch, alone on `7ce89961f5ce` | Tree |
+| --- | --- |
+| `administration/ai-check-plain-words` | `f7d8c472310c1f31290efe7ed632d1fa40910390` |
+| `administration/course-table-says-what-it-does` | `1c63e5ef57adbec72c1b775588c9bacc41398557` |
+| `administration/reset-pin-looks-off` | `4681a68898c6e07fcda179f84756313dc2766d16` |
+| `integrity-box-aligned` | `a60c6fd6475e0d745f6d8af2839709bd4c6626cf` |
+| `no-skip-link-on-paper` | `0bad161aae3cba8d87db463492a4058ce03ec121` |
+| `projector-whole-letters` | `42eab30cc44e1aab65b967b2a08335099efc6e84` |
+| `second-set/classes-before-repairs` | `ade4f5f19ebe9c1abccc7e781c731fa612150f5a` |
+| `second-set/demo-plain-words` | `7c2d6f79d87565e40cb99bab66c81d2f3e9fe55a` |
+| `second-set/graded-means-finished` | `48c7c18ec8cbd269bbae96c43c69d4825aa8d443` |
+| `second-set/path-coverage-words` | `f0aea89ac41fbd5d1a0399e2f8239b404b0e80ed` |
+| `second-set/this-week-for-a-teacher` | `69165cd15b3aec25208288167c5a9ce3cf3357b2` |
+| `section-shares-add-up` | `b33f227fea6fac5381c7fe0389e231154746acad` |
+| `sign-in/google-sign-in-blocked` | `46aac8ffe4b118f085446e3a1cfcb48873b5ea2d` |
+| `tied-medal` | `febd93bbe4e5b95a78570e3e5d76161be39fe718` |
+
+**Owed on the newest main when the list ends (the lead, 19:20):** the browser jobs that load a differing built file or mark a step through a server, and the platform suite once on the whole stack. Main's side, by the lead's reading: CI green on `6cfea1a5890e`, run 51390600156, 101 success, 0 failed, 3 skipped.
+
 ## 2026-12-23: main is now `716113f5d045`: nothing recut
 
 **The patch files and their sha256 are unchanged,** and no patch touches a file main changed. Each alone: ledger exit 0, its own changed platform tests exit 0. The stack with P18's `MathToolsLab.jsx` is tree `0efc2e76b793a1021d9d7c456956e0813940bb96`, ledger exit 0 above the P18 commit. Main's new `stepAlgebraOddRootPowers.test.mjs` passes on it, 8 of 8. Not run on this main: the full platform suite, the browser jobs.
@@ -25,7 +48,7 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 
 **Main's own builds, `6cfea1a5890e` against `716113f5d045`,** name and time held still, all 740 files, name hashes left out: two assets differ, `stepAlgebraEquationVerdict.js` (52,612 to 52,731 bytes) and `editorPreflightWorker.js` (3,353,938 to 3,354,637). Neither is in the first load of sign-in, student home or teacher home: 0 bytes each.
 
-**The browser list: all 80 jobs now run on `716113f5d045`** (stack tree `0efc2e76b793`, rig `5b720c821`, no filter), RUNNING from 18:26 UTC. The lead's ruling of 18:27 names eight of the twelve finished jobs as opening a changed tool; the other four could not be placed for certain (the teacher's Math Tools screen, a preflight scene), so they run again too.
+**The browser list: all 80 jobs now run on `716113f5d045`** (stack tree `0efc2e76b793`, rig `5b720c821`, no filter), RUNNING from 18:23 UTC. The lead's ruling of 18:27 names eight of the twelve finished jobs as opening a changed tool; the other four could not be placed for certain (the teacher's Math Tools screen, a preflight scene), so they run again too.
 
 **Earlier results, evidence for their own mains only,** exit 0 each, nothing red:
 
