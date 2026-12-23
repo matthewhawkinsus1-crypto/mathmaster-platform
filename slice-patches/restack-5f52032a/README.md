@@ -1,3 +1,5 @@
+**Superseded** by `../restack-06dfdc16/`; only 5D differs.
+
 # The solver as a support, on main `5f52032a5c5c`: all twelve
 
 In the order of `ROWS.txt`. 0 to 5B are byte for byte the files audit two took (`restack-870b3d78/`). 5C, 5D and 5E are for audit two as new; the integrator said yes to their files on 23 December 2026, 01:10 UTC.

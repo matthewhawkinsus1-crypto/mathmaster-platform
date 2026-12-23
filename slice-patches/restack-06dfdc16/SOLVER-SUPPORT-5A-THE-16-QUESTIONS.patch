@@ -1,0 +1,264 @@
+From 0503dcdb4a2bb085986d6f23035a62f0fa3f32ad Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:01:12 +0000
+Subject: [PATCH] Solver as a support, slice 5a: the two rules the owner kept,
+ and his 16 questions pinned by name
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ .../notes/solver-support-slice5.md            | 12 ++++
+ .../policies/solverSupportPolicy.js.json      |  7 ++
+ src/platform/policies/solverSupportPolicy.js  | 51 +++++++++++++-
+ tests/platform/solverSupportPolicyV5.test.mjs | 69 ++++++++++++++++++-
+ 4 files changed, 136 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/solver-support-slice5.md
+
+diff --git a/docs/plans/switch-ledger/notes/solver-support-slice5.md b/docs/plans/switch-ledger/notes/solver-support-slice5.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..e980661cf0fa57d89d05e057e86427316b345c90
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/solver-support-slice5.md
+@@ -0,0 +1,12 @@
++# Solver as a support, slice 5: the student's button (lane `claude/lane-solver-anywhere-design`)
++
++The owner's Q218 (2026-12-22): finish the button for his preview only, with the district switch off for every district; 16 questions, the locker-plans and delivery-driver questions still refused.
++
++## 5a: the two rules the owner kept
++
++Both are in the resolver, which nothing loads yet, so every hunk is **(b)**.
++
++- `promptHoldsInequality`: the prompt prints an inequality, so typed with "=" the solver would hand over the answer.
++- `promptUsesCarriedGraph`: the question carries a graph that draws something AND its prompt names a graph. Anything in a graph that is not a known window setting counts as drawn, so an unknown key refuses.
++
++Over the 57 built-in lessons exactly 16 questions are admitted, each named in `solverSupportPolicyV5.test.mjs`, and the two rules refuse exactly three: the delivery driver, and the locker plans in both reviews. A new lesson's question joins only by being named there. They read an assignment's own question (V5); the path bank's shape, which no host hands in, is unchanged.
+diff --git a/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json b/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json
+index 34805c87fc2222201a8f8b1a600cc4e16e2f3f90..f3c6742d7109f0543dacf99329990fc1e0f44bbc 100644
+--- a/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json
++++ b/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json
+@@ -1,8 +1,15 @@
+ [
++{"key":"06bb5c956cebf677","at":"+131,3","box":"b","what":"slice 5a: the two rules the owner kept (Q143, Q218: a prompt that holds an inequality, a carried graph its prompt names), in the resolver, which nothing loads; exactly 16 built-in questions admitted, named in solverSupportPolicyV5.test.mjs"},
+ {"key":"0b0b697058f245b7","at":"+441","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: a relation in any text the multiAnswer screen draws (a field's label, prompt, id or placeholder; the heading and graph title; every string inside a graph, visual, figure or candidate graph), read after entity decoding and NFKC; a drawn text that is not a string; a field with options, choices or a checkpoint; a stimulus, a table or matrices, a mathDisplay or supportingMath; anything that throws while it is read). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"},
++{"key":"14b82ecc7ad92a00","at":"+318","box":"b","what":"slice 5a: the two rules the owner kept (Q143, Q218: a prompt that holds an inequality, a carried graph its prompt names), in the resolver, which nothing loads; exactly 16 built-in questions admitted, named in solverSupportPolicyV5.test.mjs"},
+ {"key":"3194d84002ea1972","at":"+186,245","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: a relation in any text the multiAnswer screen draws (a field's label, prompt, id or placeholder; the heading and graph title; every string inside a graph, visual, figure or candidate graph), read after entity decoding and NFKC; a drawn text that is not a string; a field with options, choices or a checkpoint; a stimulus, a table or matrices, a mathDisplay or supportingMath; anything that throws while it is read; an invisible character read as a space, never removed, so a TeX sign stays a sign). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"},
++{"key":"3df44cf8739e621f","at":"+291,3","box":"b","what":"slice 5a: the two rules the owner kept (Q143, Q218: a prompt that holds an inequality, a carried graph its prompt names), in the resolver, which nothing loads; exactly 16 built-in questions admitted, named in solverSupportPolicyV5.test.mjs"},
++{"key":"5f4610eb44032e7e","at":"+461,4","box":"b","what":"slice 5a: the two rules the owner kept (Q143, Q218: a prompt that holds an inequality, a carried graph its prompt names), in the resolver, which nothing loads; exactly 16 built-in questions admitted, named in solverSupportPolicyV5.test.mjs"},
++{"key":"8ab8912990690dce","at":"+307","box":"b","what":"slice 5a: the two rules the owner kept (Q143, Q218: a prompt that holds an inequality, a carried graph its prompt names), in the resolver, which nothing loads; exactly 16 built-in questions admitted, named in solverSupportPolicyV5.test.mjs"},
++{"key":"9fa962c9ffb3e18e","at":"+310,2","box":"b","what":"slice 5a: the two rules the owner kept (Q143, Q218: a prompt that holds an inequality, a carried graph its prompt names), in the resolver, which nothing loads; exactly 16 built-in questions admitted, named in solverSupportPolicyV5.test.mjs"},
+ {"key":"a9879fd9401506d5","at":"+460,10","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: a relation in any text the multiAnswer screen draws (a field's label, prompt, id or placeholder; the heading and graph title; every string inside a graph, visual, figure or candidate graph), read after entity decoding and NFKC; a drawn text that is not a string; a field with options, choices or a checkpoint; a stimulus, a table or matrices, a mathDisplay or supportingMath; anything that throws while it is read). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"},
+ {"key":"c4fd96c2add1ce63","at":"+120,13","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: a relation in any text the multiAnswer screen draws (a field's label, prompt, id or placeholder; the heading and graph title; every string inside a graph, visual, figure or candidate graph), read after entity decoding and NFKC; a drawn text that is not a string; a field with options, choices or a checkpoint; a stimulus, a table or matrices, a mathDisplay or supportingMath; anything that throws while it is read). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"},
++{"key":"d118601a7d12145c","at":"+394,36","box":"b","what":"slice 5a: the two rules the owner kept (Q143, Q218: a prompt that holds an inequality, a carried graph its prompt names), in the resolver, which nothing loads; exactly 16 built-in questions admitted, named in solverSupportPolicyV5.test.mjs"},
+ {"key":"dfc3ad8295f91f3a","at":"+1,226 (added)","box":"b","what":"New file src/platform/policies/solverSupportPolicy.js (the solver-as-a-support resolver, slice 1): loaded by nothing. Pinned by tests/platform/solverSupportPolicy.test.mjs (no file under src/ or functions/ imports it). Imports nothing: the shared modules are handed in (solverSupportPolicyModules.js); until then every answer is no"},
+ {"key":"e3b29fd3e91dab06","at":"+489,14","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: a relation in any text the multiAnswer screen draws (a field's label, prompt, id or placeholder; the heading and graph title; every string inside a graph, visual, figure or candidate graph), read after entity decoding and NFKC; a drawn text that is not a string; a field with options, choices or a checkpoint; a stimulus, a table or matrices, a mathDisplay or supportingMath; anything that throws while it is read). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"}
+ ]
+diff --git a/src/platform/policies/solverSupportPolicy.js b/src/platform/policies/solverSupportPolicy.js
+index fb425a3c19361106eff6b0adf179bff4f3ac51d9..9a205e8cf17fac386420030f31309742a8227bc9 100644
+--- a/src/platform/policies/solverSupportPolicy.js
++++ b/src/platform/policies/solverSupportPolicy.js
+@@ -128,6 +128,9 @@ export const SOLVER_SUPPORT_REASONS = Object.freeze({
+   DRAWN_TEXT_HOLDS_EQUATION: 'drawnTextHoldsEquation',
+   DRAWN_TEXT_NOT_TEXT: 'drawnTextNotText',
+   FIELD_DRAWS_MORE: 'fieldDrawsMore',
++  // Slice 5a, the two rules the owner kept (Q143 and Q218).
++  PROMPT_HOLDS_INEQUALITY: 'promptHoldsInequality',
++  PROMPT_USES_CARRIED_GRAPH: 'promptUsesCarriedGraph',
+   // Reading the question threw (a throwing getter, a hostile proxy): unknown means no.
+   UNREADABLE: 'unreadable',
+ });
+@@ -285,6 +288,9 @@ const ENTITY_RELATIONS = [
+   'eqslantless', 'eqslantgtr', 'els', 'egs', 'el', 'eg', 'pr', 'sc', 'pre', 'sce', 'prec', 'succ', 'preceq', 'succeq', 'prop', 'propto',
+ ].sort((one, two) => two.length - one.length);
+ const ENTITY_RELATION = new RegExp(`&(?:${ENTITY_RELATIONS.join('|')})(?![A-Za-z]);?`, 'gi');
++// The ones that name an inequality are read as "<", so a prompt's inequality is told from its equation; to every
++// other rule here a "<" is a relation sign like any other.
++const ENTITY_INEQUALITY = /&(?:lt|gt|le|ge|leq|geq|les|ges|leqq|geqq|leqslant|geqslant|LessEqual|GreaterEqual|LessSlantEqual|GreaterSlantEqual|nlt|ngt|nle|nge|nles|nges|nleq|ngeq|nleqq|ngeqq|nleqslant|ngeqslant|lne|gne|lneq|gneq|lneqq|gneqq|lsim|gsim|lesssim|gtrsim|LessTilde|GreaterTilde|lap|gap|lessapprox|gtrapprox|ll|gg|LessLess|GreaterGreater|NotLess|NotGreater|els|egs|eqslantless|eqslantgtr|el|eg|lg|gl|lessgtr|gtrless)(?![A-Za-z]);?/gi;
+ const codePoint = (value) => {
+   try { return String.fromCodePoint(value); } catch { return '\uFFFD'; }
+ };
+@@ -298,15 +304,18 @@ const decodeEntities = (text) => {
+   return decoded
+     .replace(/&#(\d+);?/g, (_, digits) => codePoint(Number(digits)))
+     .replace(/&#x([0-9a-f]+);?/gi, (_, hex) => codePoint(Number.parseInt(hex, 16)))
++    .replace(ENTITY_INEQUALITY, '<')
+     .replace(ENTITY_RELATION, '=');
+ };
++/** A text as the screen shows it: entities decoded, compatibility forms made plain, invisible characters a space. */
++const readable = (text) => decodeEntities(String(text ?? '')).normalize('NFKC').replace(/\p{Cf}/gu, ' ');
+ /** Absent (null, undefined) holds nothing; a text is read; anything else is unknown, and unknown means yes. */
+ export const labelHoldsEquation = (label) => {
+   if (label === null || label === undefined) return false;
+   if (typeof label !== 'string') return true;
+   // Invisible format characters (zero-width space, joiner, soft hyphen: Unicode Cf) are read as a SPACE, never
+   // removed: "=\u200B=" stays one run, and a TeX sign followed by one ("\\le\u200Bx") is not glued to the next letter.
+-  const parts = decodeEntities(label).normalize('NFKC').replace(/\p{Cf}/gu, ' ').split(RELATION_SIGN);
++  const parts = readable(label).split(RELATION_SIGN);
+   if (parts.length < 2) return false;
+   for (let index = 0; index < parts.length - 1; index += 1) {
+     if (CONTENT.test(parts[index]) && CONTENT.test(parts[index + 1])) return true;
+@@ -382,6 +391,42 @@ const drawnQuestionTextRefusal = (question) => {
+   return null;
+ };
+ 
++/*
++ * SLICE 5a: THE TWO RULES THE OWNER KEPT (Q143, and Q218: "16 questions").
++ *
++ * 1. A prompt that holds an inequality refuses: "The inequality 0.2t + 15 ≤ 30
++ *    describes the shifts that pay at most $30. What is the greatest number of
++ *    miles?" prints the relation itself, so typed with "=" the solver would
++ *    hand over the answer. The same reading as a label's (labelHoldsEquation):
++ *    content on both sides of the sign, entities and look-alikes decoded. Only
++ *    signs of order: an equation in a prompt is the question itself.
++ * 2. A question that carries a graph and whose prompt sends the student to a
++ *    graph refuses: "Use the graph to estimate the solution". The skill is
++ *    reading the graph; the solver would let the student skip it. BOTH must
++ *    hold. A graph that is only a window for the student's own drawing carries
++ *    nothing, and a prompt that names a graph but carries none ("The graphs of
++ *    y = 3x − 7 and y = −2x + 8 intersect at (a, b)") is offered.
++ */
++const TEX_INEQUALITIES = [
++  'le', 'leq', 'leqq', 'leqslant', 'ge', 'geq', 'geqq', 'geqslant', 'lt', 'gt', 'nless', 'ngtr', 'nleq', 'ngeq', 'nleqq', 'ngeqq',
++  'nleqslant', 'ngeqslant', 'lneq', 'gneq', 'lneqq', 'gneqq', 'll', 'gg', 'lll', 'ggg', 'lessgtr', 'gtrless', 'lesssim', 'gtrsim',
++  'lessapprox', 'gtrapprox', 'lessdot', 'gtrdot', 'eqslantless', 'eqslantgtr',
++];
++const ORDER_SIGN = new RegExp(`(?:[<>\\u2264-\\u2277\\u22D6-\\u22DD\\u2A7D\\u2A7E]|\\\\(?:${TEX_INEQUALITIES.join('|')})(?![A-Za-z]))[\\s=]*`, 'u');
++export const promptHoldsInequality = (prompt) => {
++  const parts = readable(prompt).split(ORDER_SIGN);
++  return parts.some((part, index) => index > 0 && CONTENT.test(parts[index - 1]) && CONTENT.test(part));
++};
++/** The keys of a graph that is only a window for the student's own drawing. Any other key with something in it is something drawn. */
++const GRAPH_WINDOW_KEYS = new Set([
++  'type', 'xMin', 'xMax', 'yMin', 'yMax', 'xStep', 'yStep', 'xAxisLabel', 'xAxisUnit', 'yAxisLabel', 'yAxisUnit',
++  'axisDisplay', 'quadrantLabels', 'caption', 'title', 'ariaLabel', 'accessibleDescription',
++]);
++const holdsSomething = (value) => (Array.isArray(value) ? value.length > 0 : isObject(value) ? Object.keys(value).length > 0 : present(value) && value !== false && value !== '');
++const drawsSomething = (graph) => (isObject(graph) ? Object.entries(graph).some(([key, value]) => !GRAPH_WINDOW_KEYS.has(key) && holdsSomething(value)) : holdsSomething(graph));
++const carriesGraph = (question) => [question.graph, question.visual, question.candidateGraphs].some(drawsSomething);
++export const promptUsesCarriedGraph = (question = {}) => /(?<![\p{L}\p{N}])graph/iu.test(readable(question?.prompt)) && carriesGraph(question);
++
+ const v5QuestionRefusalReading = (question = {}) => {
+   const R = SOLVER_SUPPORT_REASONS;
+   // The standard as V5 states it, or as the bank does (a typed item may carry either).
+@@ -413,6 +458,10 @@ const v5QuestionRefusalReading = (question = {}) => {
+   if (question.stimulus) return R.CARRIES_STIMULUS;
+   if (question.table || question.matrices) return R.CARRIES_TABLE;
+   if (question.mathDisplay || question.supportingMath) return R.CARRIES_MATH_DISPLAY;
++  // The prompt itself (slice 5a): a prompt that is not a text is unknown, and unknown means no.
++  if (present(question.prompt) && typeof question.prompt !== 'string') return R.DRAWN_TEXT_NOT_TEXT;
++  if (promptHoldsInequality(question.prompt)) return R.PROMPT_HOLDS_INEQUALITY;
++  if (promptUsesCarriedGraph(question)) return R.PROMPT_USES_CARRIED_GRAPH;
+   return null;
+ };
+ 
+diff --git a/tests/platform/solverSupportPolicyV5.test.mjs b/tests/platform/solverSupportPolicyV5.test.mjs
+index 05f3e6a3dc0f676081b1ca7cffffb66255de6b67..6bb308a9a4670dbf570091dcdc2a7ca4ec39edd1 100644
+--- a/tests/platform/solverSupportPolicyV5.test.mjs
++++ b/tests/platform/solverSupportPolicyV5.test.mjs
+@@ -24,6 +24,8 @@ import {
+   isAssignmentV5Question,
+   solverSupportOffer,
+   labelHoldsEquation,
++  promptHoldsInequality,
++  promptUsesCarriedGraph,
+   v5QuestionRefusal,
+   v5SolvingStandardOf,
+ } from '../../src/platform/policies/solverSupportPolicy.js';
+@@ -160,6 +162,14 @@ const LESSONS = 'teacher-import-jsons';
+ // Every structural refusal (slice 1b and its three audit deltas).
+ const STRUCTURAL = [R.LABEL_HOLDS_EQUATION, R.CARRIES_TABLE, R.FIELD_TEXT_NOT_TEXT, R.CARRIES_STIMULUS, R.CARRIES_MATH_DISPLAY, R.DRAWN_TEXT_HOLDS_EQUATION, R.DRAWN_TEXT_NOT_TEXT, R.FIELD_DRAWS_MORE];
+ 
++const THE_16 = [
++  ...['dol5-review-q07', 'dol5-review-q08', 'dol5-review-q09', 'dol5-review-q10', 'dol5-review-q20', 'dol5-review-q23'].map((id) => `Algebra1_DOL5_Review.json ${id}`),
++  ...['dol5-honors-q08', 'dol5-honors-q33', 'dol5-review-q07', 'dol5-review-q09', 'dol5-review-q20', 'dol5-review-q23'].map((id) => `Algebra1_DOL5_Review_Honors.json ${id}`),
++  'T1_L1_Solving_Linear_Equations_Honors.json m3l1h-pr-15',
++  'T2_L1_Solving_Systems_by_Graphing_Honors.json m3t2l1h-pr-16',
++  'T2_L2_Solving_Systems_by_Substitution_Honors.json m3t2l2h-pr-15',
++  'T2_L2_Solving_Systems_by_Substitution_Honors.json m3t2l2h-pr-16',
++].sort();
+ test('the tripwire: no admitted built-in question reads like error analysis, unless it is on the refused list', async () => {
+   const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+   const files = [];
+@@ -178,6 +188,8 @@ test('the tripwire: no admitted built-in question reads like error analysis, unl
+     const { canonicalV5PersistencePatch, getStoredAssignmentQuestions } = await server.ssrLoadModule('/src/platform/contract/storedAssignmentV5.js');
+     const refused = new Set(SOLVER_SUPPORT_V5_REFUSED.map(({ sectionId, questionId }) => `${sectionId}|${questionId}`));
+     let admitted = 0;
++    const offeredHere = [];
++    const keptRules = { [R.PROMPT_HOLDS_INEQUALITY]: [], [R.PROMPT_USES_CARRIED_GRAPH]: [] };
+     let caught = 0;
+     let structuralOnListed = 0;
+     const leaks = [];
+@@ -196,13 +208,22 @@ test('the tripwire: no admitted built-in question reads like error analysis, unl
+           assert.ok(refused.has(key), `${file} ${key}: a structural refusal outside the refused list`);
+           structuralOnListed += 1;
+         }
+-        if (v5QuestionRefusal(question) !== null) continue;
++        const refusal = v5QuestionRefusal(question);
++        keptRules[refusal]?.push(`${path.basename(file)} ${question.questionId}`);
++        if (refusal !== null) continue;
+         admitted += 1;
++        offeredHere.push(`${path.basename(file)} ${question.questionId}`);
+         if (wording) leaks.push(`${file} ${key}: ${String(question.prompt).slice(0, 90)}`);
+       }
+     }
+     assert.ok(files.length >= 57, `${files.length} lessons`);
+-    assert.ok(admitted >= 15, `${admitted} questions admitted by shape`);
++    // THE OWNER'S 16 (Q218): 11 print the equation, 5 are stories. A new lesson's question joins them only by being named here.
++    assert.equal(admitted, 16);
++    assert.deepEqual(offeredHere.sort(), THE_16);
++    assert.deepEqual(keptRules, {
++      [R.PROMPT_HOLDS_INEQUALITY]: ['T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors.json m3l3h-pr-16'],
++      [R.PROMPT_USES_CARRIED_GRAPH]: ['Algebra1_DOL5_Review.json dol5-review-q13', 'Algebra1_DOL5_Review_Honors.json dol5-review-q13'],
++    }, 'the delivery driver, and the locker plans in both reviews: refused by the owner\'s two rules, and nothing else is');
+     assert.equal(caught, 4, 'every refused item reads like it, and the list holds them');
+     assert.deepEqual(leaks, []);
+     // q21 (a table) in both copies, and m3l1h-pr-9 and pr-10 (equations in labels): the structural rules alone would refuse them too,
+@@ -647,3 +668,47 @@ test('1b audit change: an invisible character after a TeX sign is read as a spac
+   assert.equal(labelHoldsEquation('3\\left\u200B(x+1\\right)'), false);
+   assert.equal(labelHoldsEquation('w\u200B ='), false);
+ });
++
++// SLICE 5a: THE TWO RULES THE OWNER KEPT (Q143, Q218).
++
++test('a prompt that holds an inequality refuses, however the sign is written; an equation, a one-sided sign and TeX that is no sign do not', () => {
++  const DRIVER = 'A delivery driver earns $15 per shift plus $0.20 for each mile driven, t. The inequality 0.2t + 15 ≤ 30 describes the shifts that pay at most $30. What is the greatest number of miles?';
++  const holds = [
++    DRIVER, 'Solve 3x + 5 < 20.', '2x \\le 9', '2x \\geqslant 9', 'x \\nleq 4', 'x \\lneq 4', 'x \\gneqq 4', 'x \\gg 4', 'x <= 4', 'x ⩽ 4', 'x ⋜ 4', 'x ＜ 3',
++    'a &lt; b', 'a &#60; b', 'a &#x2264; b', 'a &amp;le; b', 'a &geqslant; b', '6 \\le\u200Bx + 2', 'Solve x + 3 = 7 where x > 0.',
++  ];
++  for (const prompt of holds) {
++    assert.equal(promptHoldsInequality(prompt), true, prompt);
++    assert.equal(offer({ ...V5, prompt }).reason, R.PROMPT_HOLDS_INEQUALITY, prompt);
++  }
++  const free = ['What value of w makes 3(w + 3) = 2(w − 8) true?', 'x \\ne 3', 'x ≠ 3', 'a &ne; b', 'a &equals; b', '3\\left(x+1\\right) = 6', 'x \\leftarrow 3', 'a \\approx b', '< 5', 'At most 30 miles', '', null, undefined];
++  for (const prompt of free) {
++    assert.equal(promptHoldsInequality(prompt), false, String(prompt));
++    assert.equal(offer({ ...V5, prompt }).offered, true, String(prompt));
++  }
++});
++
++test('a prompt that is not a text refuses: unknown means no', () => {
++  for (const prompt of [3, {}, ['x < 3'], true]) assert.equal(offer({ ...V5, prompt }).reason, R.DRAWN_TEXT_NOT_TEXT, JSON.stringify(prompt));
++});
++
++test('a question that carries a graph AND whose prompt names a graph refuses; either alone does not', () => {
++  const NAMES = 'Use the graph to estimate the solution of the system.';
++  const WINDOW = { xMin: 0, xMax: 12, yMin: 0, yMax: 160, xStep: 1, yStep: 10, xAxisLabel: 'Time', xAxisUnit: 'months', yAxisLabel: 'Total cost', yAxisUnit: 'dollars', accessibleDescription: 'An empty grid.' };
++  const drawn = [
++    { graph: { ...WINDOW, functions: [{ type: 'line', m: 5, b: 20, label: 'Plan A' }] } }, { graph: { points: [{ x: 1, y: 2 }] } }, { graph: { segments: [{}] } },
++    { graph: { m: 2, b: 1 } }, { graph: { ...WINDOW, somethingNew: [1] } }, { visual: { type: 'graph', functions: [{ m: 1, b: 0 }] } }, { candidateGraphs: [{ id: 'A', graph: { functions: [{ m: 1, b: 0 }] } }] },
++  ];
++  for (const carried of drawn) {
++    for (const prompt of [NAMES, 'The GRAPHS show two plans.', 'Two lines are graphed.', 'Solve by graphing.', 'Solve graphically.']) {
++      assert.equal(promptUsesCarriedGraph({ ...carried, prompt }), true, `${prompt} ${JSON.stringify(carried)}`);
++      assert.equal(offer({ ...V5, ...carried, prompt }).reason, R.PROMPT_USES_CARRIED_GRAPH, `${prompt} ${JSON.stringify(carried)}`);
++    }
++    // Drawn, but the prompt never sends the student to it (nor does a word that only ends in it).
++    for (const prompt of [V5.prompt, 'Read the paragraph.']) assert.equal(offer({ ...V5, ...carried, prompt }).offered, true, `${prompt} ${JSON.stringify(carried)}`);
++  }
++  // Named, but nothing is carried: no graph, an empty one, or only a window for the student's own drawing.
++  for (const none of [{}, { graph: null }, { graph: {} }, { graph: WINDOW }, { graph: { ...WINDOW, functions: [], points: [] } }, { candidateGraphs: [] }]) {
++    assert.equal(offer({ ...V5, ...none, prompt: 'The graphs of y = 3x − 7 and y = −2x + 8 intersect at (a, b). What is a + b?' }).offered, true, JSON.stringify(none));
++  }
++});
+-- 
+2.43.0
+

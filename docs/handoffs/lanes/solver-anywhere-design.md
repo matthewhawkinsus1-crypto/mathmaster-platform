@@ -11,7 +11,34 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
-## THE CHAIN ON MAIN `5f52032a5c5c` (23 Dec 2026): the chain to use, all twelve
+## THE CHAIN ON MAIN `06dfdc16382a` (23 Dec 2026): the chain to use, all twelve
+
+`slice-patches/restack-06dfdc16/`. Audit three's page: `audit-three.md` at `e5f5d6d26`, `claude/lane-audit-three`.
+
+| Patch `SOLVER-SUPPORT-…` | Audit | Tree after it | Ledger vs parent | sha256 |
+| --- | --- | --- | --- | --- |
+| `0-DISTRICT-SWITCH` | audit two; same bytes | `beb96861ded11214f8fc5299594cd8eb1b621406` | exit 0 | `2144a6d183550663d9f21522367a12212c0cece469faa3b940c5d4ef77006beb` |
+| `1-RESOLVER` | audit two; same bytes | `4863871c20d3b91f12354600f45b5ce9838aeb28` | exit 0 | `7f24314db795a1f2861785b06ea831ad04cf2ad2bb91ad65b8c97f7805932254` |
+| `2-SETUP-CHECK` | audit two; same bytes | `0b905edaee58c3887798b20c9f87074fd441667f` | exit 0 | `848bc19c26d9c81dc1465fffac5c31da691cbf5968f041e0a3025258f83fb4db` |
+| `3A-RECORD` | audit two; same bytes | `b47611c66ad31e5a94417ce4f5d1ec263426578f` | exit 0 | `9bf609a7324009aa6e88acb3311c091f83fb0e13099a614a943ed42824f1b843` |
+| `3B-CALLER` | audit two; same bytes | `a436c0458392854df1becbc8d5c4bd4651416449` | exit 0 | `529557d61f5c0f1e4f377e79a504230c4a1b4c81e839d8504256f67f8fe5a0d7` |
+| `4-PREFLIGHT-SETTING` | audit two; same bytes | `a9a91a2068f65ee6938e92015f7a6c85644f1ee1` | exit 0 | `7592316d0772b441eb1755a4bf28c678afc5db48d99425e7214197e053498c94` |
+| `1B-V5-QUESTIONS` | audit two; same bytes | `b097e3d4c4e263cf4884ada2c21801564e996bb5` | exit 0 | `4aaea46212584a8ae9e35c7243964120323a7d82f18c4504a3cbf40f622c39c6` |
+| `5A-THE-16-QUESTIONS` | audit two; same bytes | `ff1c264166fc999b83a1fa77625e0c4bcf7d1591` | exit 0 | `c9730ea632623b2cc211c5fe65bde3be4ff20f28e49b96926e2b1ce0a21bf167` |
+| `5B-PANEL` | audit two; same bytes | `b1b6e790863a15cfd2816be094d17b70e30ed241` | exit 0 | `8a678eb6305f725108b316eaf1ab7e344e0ed762a8fe69640bfe92b42cf71c00` |
+| `5C-BUTTON` | TAKE, audit three; same bytes | `0c2fde33556c7459cac19a241f67f6f7a87ee826` | exit 0 | `53b2e6b323a29739316cd98b92b298b2091964486218774a42e29ed8bab2131e` |
+| `5D-STUDENT-LESSON` | TAKE WITH ONE CHANGE, audit three; **the change is in, to read** | `7d14c777ce54f2dceca477632dd8e68834aff9ed` | exit 0 | `78cde004d7cf43212dd051a7255a1dc0fb53ff64a4c9120b307b9a24a6f8b144` |
+| `5E-PREVIEW` | TAKE, audit three; same bytes | `64f63879c65454c92f341709c6b1748c1ace8934` | exit 0 | `7d828217c2c10e92a6cbfc62aae1f2ca0ecef412ebd88ffc6b20c696e411cb5b` |
+
+**5D's two new tests** (no code changes):
+1. Audit three's: only the lesson and Recovery hand the question its calculator setting. It is all that keeps the button out of Live Challenge. Goes red when Live Challenge hands the settings over.
+2. Mine, for the audit's other break that stayed green: a quiz is refused by the first, cheap check, by role and by policy, so it fetches no file. Goes red when "quiz" is let through.
+
+**Fix B on this main:** both patches of `slice-patches/letter-alone/` apply unchanged, ledgers exit 0: trees `a08613ee078e` and `56fbb140efd1` on main, `d862c4d7c643` and `10d86d28f84f` on the twelve.
+
+**The long suites** start again on this main, first the twelve, then fix B, when the platform run on the older tree ends. No result yet.
+
+## THE CHAIN ON MAIN `5f52032a5c5c` (23 Dec 2026): superseded by the chain on `06dfdc16`
 
 The integrator said yes to 5C, 5D and 5E (23 Dec 01:10 UTC), so nothing is held any more. Cuts and the preview branch's steps: `slice-patches/restack-5f52032a/`.
 
@@ -1289,6 +1316,6 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## How to resume
 
-Fetch this branch and read the section on `5f52032a5c5c` first. The working tree is rebuilt by applying the twelve patches of `slice-patches/restack-5f52032a/`, in the table's order, to `5f52032a`.
+Fetch this branch and read the section on `06dfdc16382a` first. The working tree is rebuilt by applying the twelve patches of `slice-patches/restack-06dfdc16/`, in the table's order, to `06dfdc16`.
 
-**Next:** the full gates on the twelve; audit two on 5C, 5D and 5E; fix B (below) at audit one; then the preview lane's steps (README beside the patches). Before the district switch could ever go on: the error-analysis marker (Q92), the teacher's "Solved with the solver" label, the +70 bytes on the home screens, and the owner's answer on second tries.
+**Next:** the full gates on the twelve; audit three on 5D's change; fix B (below) at audit two; then the preview lane's steps (README beside the patches). Before the district switch could ever go on: the error-analysis marker (Q92), the teacher's "Solved with the solver" label, the +70 bytes on the home screens, and the owner's answer on second tries.
