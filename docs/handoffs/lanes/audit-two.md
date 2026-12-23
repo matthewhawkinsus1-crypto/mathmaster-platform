@@ -4,19 +4,20 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| REVIEW-ASKS-FIRST `d37b66c0333a…` and REVIEW-TITLE-ONCE `dcf2fcae8952…`, cut on `0d0883f236ff`; ASSIGNMENT-MENU-FITS `8303e9a1fd55…`, unchanged | **CONFIRMED: TAKE**, each, once the owner says yes to the look |
 | REPORT-SAVED-PATH-SETTINGS, fourth cut `0e2a3ef21070…` | **CONFIRMED: TAKE.** The only cut to use |
 | REPORT-SAVED-PATH-SETTINGS, third cut `863832375560…` | TAKE WITH CHANGES (one test); replaced by the fourth cut |
-| The same patch, second cut `284027e227e1…` | **Not to be used.** An in-between cut; replaced by the fourth |
+| REPORT-SAVED-PATH-SETTINGS, second cut `284027e227e1…` | **Not to be used.** An in-between cut; replaced by the fourth |
 | PATH-A-SKILL-READS-WHOLE `7c7bd8aebab0…` | **TAKE**, on the integrator's word and the owner's yes |
 | PATH-B-EXAM-INDEX `fd87beebdfc9…`, only after PATH-A | **TAKE**, on the integrator's word and the owner's yes (it opens exam practice) |
 | EXAM-PRACTICE-COMES-LATER `4735afb9e206…` | **TAKE**, once the owner says yes to the sentence |
-| The same patch, first cut `b8afdd3c003b…` | **Not to be used.** TAKE WITH CHANGES; replaced by the fourth |
+| REPORT-SAVED-PATH-SETTINGS, first cut `b8afdd3c003b…` | **Not to be used.** TAKE WITH CHANGES; replaced by the fourth |
 | WHOLE-BANK-CHECKER, newest cut `d3d76b7b7b8c…` | **CONFIRMED: TAKE** |
 | LEDGER-REPAIR-PAIR-TOGETHER `38e5595f2b3b…` | **TAKE**, only in one pull request with its two partners |
 | COMBINED-NINETEEN `3a0e226db4b7…` and ONE-SUBMIT `1437731fcc47…` | **Void.** CI's Stage 4 certification job is red on them; re-cuts are coming |
 | COMBINED-NINETEEN, second re-cut `3a0e226db4b7…`, ONE-SUBMIT `1437731fcc47…`, BUILDER-OPENS-EMPTY `718bcb41569e…` | CONFIRMED. **Void for the first two**, see the top row; BUILDER-OPENS-EMPTY stands |
 | The other eight, cut on the new main: `2a8d30bb1264…`, `5e50ea38d115…`, `f138404e8bfb…`, `7752cb25272b…`, `2040cb1e2ba9…`, `e593269c9b8c…`, `c0638cee0daf…`, `597c6c91ad44…` | **CONFIRMED: TAKE**, each, once the owner says yes |
-| REVIEW-ASKS-FIRST `e34352b38b52…`, REVIEW-TITLE-ONCE `a7e0900e8d42…`, ASSIGNMENT-MENU-FITS `8303e9a1fd55…`, cut on the new main | **CONFIRMED: TAKE**, each, once the owner says yes to the look |
+| REVIEW-ASKS-FIRST `e34352b38b52…`, REVIEW-TITLE-ONCE `a7e0900e8d42…`, ASSIGNMENT-MENU-FITS `8303e9a1fd55…`, cut on `c9734b4b6bbe` | CONFIRMED; the first two are replaced by the cuts in the top row |
 | WEEKLY-PATH-SETTINGS-STAY-WITH-THEIR-CLASS `55ed974b8c05…` | **TAKE**, once CI's checks on the new main are in |
 | WEEKLY-PATH-TEACHER-SEES-THE-GIVEN-WEEK `05bde29887c0…`; on it TEACHER-IS-NOT-GREETED-AS-THE-STUDENT `127cb922e6fe…`; PLANNED-IS-NOT-THE-GIVEN-WEEK `4521595a27e2…` | **TAKE**, each, once the owner says yes and CI's checks on the new main are in |
 | LETTER-ALONE-FINISHES, re-cut `cebaa97c8c26…`, and the words after it `8ca1e400c053…` | **TAKE**, once the owner says yes to the wider rule and CI's checks on the new main are in |
@@ -84,6 +85,7 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| Assignments, an assignment's menu, Review / Edit Setup | The line under the heading says the lesson's title twice: "title · Existing · title" | yes | teacher | `src/app/teacher/TeacherWorkspace.jsx` line 495; on main today. REVIEW-TITLE-ONCE mends the Library's line only | a lesson imported in the made-up school |
 | My Math Path, College & Career, search for a skill the class has not reached | One row says "Not started · Start assessment practice" and, under it, "Not available" | no | student, teacher | the row in `src/components/student/CCMRHub.jsx`; the words are in `src/platform/ccmr/assessmentFidelity.js` lines 138 and 139; on main today | a made-up Grade 8 student on a test page |
 | STAAR view, System Settings, a color choice with light text (White on Black, Yellow on Blue, White on Red), then type in a math box | The typed answer is dark gray on black, dark blue or dark red: almost invisible | yes | student | the box keeps the ordinary text color `--mm-input-text`; the choices are set in `src/components/staar/StaarShell.css` lines 87 to 95; on main today | the made-up STAAR lesson of the browser drivers, "25" typed |
 | Case review, "What needs attention?", an assignment that is not open yet | Its status reads "Scheduled · still open" | no | teacher | `src/components/teacher/caseReview/CaseAttentionTab.jsx`, the Status cell; on main today | a made-up case with one scheduled lesson, the tab on a test page |
@@ -94,6 +96,23 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## The two review re-cuts, beside main's new saving rules: CONFIRMED, TAKE once the owner says yes to the look
+
+**Covers:** `claude/lane-polish-fixes-assignments-library` at `aaeb29e99`, `slice-patches/assignments-library/`, on main `0d0883f236ff`. Every tree is the lane's.
+
+| Patch | sha256 | My tree |
+| --- | --- | --- |
+| REVIEW-ASKS-FIRST | `d37b66c0333a737acd4e31834914834bdb3903ce3e14c0e7ce5c8b44be60c884` | `08f05406d34a` |
+| REVIEW-TITLE-ONCE | `dcf2fcae8952c0439dad57caa10292bd54fd5a8c20536dbefb325ee442aca0a0` | `c0062c213c56` |
+| ASSIGNMENT-MENU-FITS, unchanged | `8303e9a1fd55…` | `b6201aa9e5c0` |
+| all three | | `57048d6b514d` |
+
+- **The same lines as the cuts I took.** I compared every line added and removed. Only the ledger's records differ, for main's #944.
+- **The lane had not driven them beside #944, so I did.** #944 makes an existing lesson's review refuse to save what student work stands on, and say why. Main's own browser check of that (`setupGuardJourneys.mjs`) passes at 1366 by 768 and on a phone with all three patches on. It goes Assignments, the lesson's menu, Review / Edit Setup. I also looked at the pictures: the title and dates come first, and the red "Nothing was saved" sits above the buttons and covers neither.
+- **Run on the three together:** ledger 0 on each; `tests/tools` and the 16 plain checks, all 0; 1,120 platform tests in the 93 files that name these screens and the ledger's, 0 fail; the menu's own journey, passed at both widths. Browser work was sealed: the proof calls to real Firebase hosts were refused and logged, and the pages made none.
+- Not run: the whole platform suite and CI's other browser jobs on this main.
+- **Left over, not a fault of the patch:** Review / Edit Setup still says the title twice. It is in the polish notes, and the same small change would mend it.
 
 ## REPORT-SAVED-PATH-SETTINGS, the fourth cut: CONFIRMED, TAKE
 
