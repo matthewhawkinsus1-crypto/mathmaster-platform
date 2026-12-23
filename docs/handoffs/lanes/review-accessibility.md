@@ -1637,7 +1637,13 @@ They run on the fifteen after the present list, on the same main and tree (`c31c
 
 **The browser list stays on `716113f5d045`, tree `cff6f5a84561`, until it ends.** At 19:18 UTC 7 of 72 had passed, 0 failed: `browser-accessibility-ratchet`, `-contrast-and-targets`, `-contrast-dark`, `-keyboard-and-names`, `browser-large-text` 1 to 3.
 
-**After it, on the newest main then:** the jobs that the build comparison and the search of drivers, helpers and pages name; the jobs whose server marks a step; and `tests/platform` and the emulator suites once, on all fifteen.
+**Which jobs were moved (19:23 UTC).** Between the two mains three built files differ in what they do: the step solver, multi-relation algebra and the linear-intercepts screen. The lead granted that a job not yet started which opens one of these, or marks a step through a server, runs once, on the newest main, and not on `716113f5d045` first.
+
+- **Finish on `716113f5d045`, tree `cff6f5a84561`, and stand:** `pass3-test-cycle-lifecycle`, `pass3-graph-feature-rush`, `pass3-systems-rush-screens`, `pass3-graph-the-line`, `accommodation-review`, `teams-family-emails`. Their drivers, helpers and pages under `tests/` were searched, ignoring case, for step algebra, step-by-step algebra, step solver, Solver Race, multi-relation, linear intercepts, `equationWorkspacePlanner` and `stepAlgebraDriver`: nothing, but for one comment in the shared touch helper.
+- **Run on `7ce89961f5ce`, tree `1ac33f7582e7`: the other 66.** The search finds a step tool behind 54 of them. For 12 it finds none and they are moved for doubt: `teacher`, `teacher-drafts`, `question-editor`, `honors-ccmr`, `submit-and-finish`, `private-controls`, `restored-draft-focus`, `app-urls`, `every-question-renders`, `student-grade-journeys`, `pass3-student-journeys` (the test school's own lessons hold a Step Algebra question, or the check opens questions from data) and `capabilities` (its script is not under `tests/browser`).
+- **Ten of the 66 ran, or are running, on `716113f5d045` too:** the seven above, and `browser-teacher-large-text` 1 (passed), 2 and 3 (running). Those results stay as evidence for that main.
+
+**After the browser list:** `tests/platform` and the emulator suites once, on all fifteen, on the newest main.
 
 # Comparison, all parts
 
