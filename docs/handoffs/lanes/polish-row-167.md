@@ -48,7 +48,7 @@ All were applied with `git am` to a fresh checkout and gave these trees. Withdra
 | and the bar patch | `b2b47686ba07` |
 | and L | `6ea03e75df04` |
 
-**The 51 browser jobs run once, on the whole ruled order** (the 26, A, B, the bar patch, L; tree `6ea03e75df04`), by the lead's ruling of 15:29, which replaces the one of 15:27 to run them without the 26. Rig `0464cf0ad`, two at a time. If the audit changes the 26, only the jobs that load a built file that differs run again. None has run yet.
+**The 51 browser jobs run once, on the whole ruled order** (the 26, A, B, the bar patch, L; tree `6ea03e75df04`), by the lead's ruling of 15:29, which replaces the one of 15:27 to run them without the 26. Rig `0464cf0ad`, two at a time. The 26 are being cut once more for one string in `tests/browser/liveChallengeChoiceKeyboard.mjs`; no built file changes, so this run goes on. When the new cut comes I check that this file is the only difference, and run again only the jobs that run that driver. None has run yet.
 
 **Running first, on the same tree:** the nearby platform tests, `tests/tools`, the plain checks and the first load.
 
@@ -279,7 +279,7 @@ The three questions, asked of each of the 28: does any step (1) close a question
 
 **How often its watcher wakes,** measured by the audit: once as a question opens, 2 in all for two points and a long drag on a graph, and none while typing, scrolling or idle.
 
-**The second cut, `e8004ab9`:** the audit reads it right, take on the owner's yes once the full suite is in, and it is in, with 0 fail (top of this page). Its browser check on the whole ruled order (tree `8d23f7e31d43`), in CI's fonts: 12 of 12. The new browser check is in no workflow. Chromium only.
+**The second cut, `e8004ab9`:** the audit reads it right, **take, on the owner's yes** (15:27); the full suite is in, with 0 fail (top of this page). Its browser check on the whole ruled order (tree `8d23f7e31d43`), in CI's fonts: 12 of 12. The new browser check is in no workflow. Chromium only.
 
 ### What a student sees change
 
