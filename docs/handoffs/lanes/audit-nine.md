@@ -122,14 +122,14 @@ Both trees are on main `5e709c6d28ac` with the four pull requests in it, and are
 - **On today's stack** (main `0d0883f236ff` with the four, `6fc733e08e6a`): both apply as they are, giving `222af3a6d7ee` and `baf5b1e036a1`; ledger exit 0; 411 related tests pass, 0 fail.
 - **Not run by me:** a full suite (the lane's: 24,318 pass, 0 fail), first load, the new view's own drawing.
 
-## Polish lane, batch thirteen (three patches): TAKE all three, with the owner's yes, once a full suite has passed. `GRADES-OPENS-ON-WORK` needs a new cut after #925
+## Polish lane, batch thirteen (three patches): TAKE two, with the owner's yes; `PATH-WRONG-CHOICE-NO-TICK` needs one line changed first. `GRADES-OPENS-ON-WORK` needs a new cut after #925
 
 `claude/lane-polish-fixes` at `ab3914ee2`; `slice-patches/`. Each alone on main `c9734b4b6bbe`; every sha256 and tree is as the lane printed it.
 
 | Patch | sha256 | Tree | Verdict |
 | --- | --- | --- | --- |
 | `ONE-NEXT-BUTTON` | `a9a29c5a2d55` | `017edc852c82` | TAKE |
-| `PATH-WRONG-CHOICE-NO-TICK` | `320c954ec279` | `5b11e08c59c2` | TAKE |
+| `PATH-WRONG-CHOICE-NO-TICK` | `320c954ec279` | `5b11e08c59c2` | TAKE WITH CHANGES |
 | `GRADES-OPENS-ON-WORK` | `9ee8cc3736f6` | `a091f19fb9dd` | TAKE |
 
 - **The six changed test files are fair.** They held the big card, which is gone. Four now ask for exactly one way on, or for none in the results. The held-results test now reads the whole rendered screen instead of one phrase. The sixth only finds the end of a style rule by another mark.
@@ -140,7 +140,8 @@ Both trees are on main `5e709c6d28ac` with the four pull requests in it, and are
 - **Ran:** every product line read; ledger exit 0 on each; the three joined on `c9734b4b6bbe` (`06bb9d7a8106` in my scratch copy): lint and build exit 0, 2,352 related tests pass, 0 fail. The lane's three walks pass (34, 44 and 10 checks), and so do `submitAndFinish`, `closedQuestionEnter` and `workBarPrimaryLabel`.
 - **Faults of mine:** five, all caught: the button's words differ for a right answer while results are held; a second Next button; the cross stays on a new choice; a right part marked wrong because the whole was; Grades opens on a lesson nobody began.
 - **After the four pull requests:** the first two stop at ledger records at most. `GRADES-OPENS-ON-WORK` stops in `TeacherWorkspace.jsx` from #925 on, and also in `GradebookAssignmentBar.jsx` after #928.
-- **Running:** my full suite on the lane's landing set with these three on top (`8c99b3e7dcfe`, ledger and lint exit 0).
+- **My full suite** on the lane's landing set with these three on top (`8c99b3e7dcfe`): 22,276 pass, **1 fail**, 2 skipped. The failure is `touchSurvivesScreenshots.test.mjs`. It passes on main, on the landing set and with each of the other two patches alone, and fails with `PATH-WRONG-CHOICE-NO-TICK` alone.
+- **Owed on `PATH-WRONG-CHOICE-NO-TICK`:** `pathMarkedChoiceJourneys.mjs` line 73 takes a full-page picture on a phone, which takes the phone's touch away for the checks after it. Use `screenshotKeepingTouch` from `tests/browser/support/touchEmulation.mjs`. The program code needs no change. I first wrote TAKE on this patch without having run that test.
 - **Not run by me:** first load, a screen reader, a real server.
 
 **The landing files for batches five to twelve** (`slice-patches/landing-five-to-twelve/`): applied in order on `c9734b4b6bbe`, all eight sha256 and trees are as printed, ending at `40ed712c5f5b`, with ledger exit 0 at each. Files 1, 2, 4, 6 and 8 hold exactly the patches I audited, second cuts included; outside `docs/` nothing differs. I did not compare files 3, 5 and 7, which hold patches I did not audit. The lane's full suite on the last tree: 22,273 pass, 0 fail, 2 skipped. The files need new cuts where the lane's README says, once the four pull requests have landed.
