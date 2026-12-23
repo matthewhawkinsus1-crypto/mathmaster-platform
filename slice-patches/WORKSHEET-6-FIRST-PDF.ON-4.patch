@@ -1,0 +1,144 @@
+diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
+index 3bceea440c57126987145d9b072230d4e70bf799..d6ad30997ae155fc25f459882c73b45cf91ae640 100644
+--- a/docs/plans/switch-ledger/notes/worksheet-whole.md
++++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
+@@ -29,3 +29,5 @@ No server function is touched. Nothing loads these files until someone asks for
+ - `assignmentWorksheetPdfModel.js`: `buildAssignmentWorksheetModel` is the exports' way in and loads those parts with the sheet, so no file of the first load changes; `assignmentWorksheetModel` is the builder without them.
+ - `teacherAssignmentWorksheetExport.js`: goes through the same way in.
+ - `assignmentWorksheetPdf.js`: draws them, each a block of its own, so a long question parts between them.
++
++**Patch 6, the first PDF's mathematics** (on top of patch 4). Every hunk is box (d) and **waits for the owner's yes**. The first PDF after a page opened drew every letter of its bold mathematics low, like a subscript ("20m" with a low m); the second drew it right. html2canvas stands letters on the regular weight of their family, and the page had not asked for it. `worksheetPageFlow.js` waits for it, 8 seconds at most; `assignmentWorksheetPdf.js` waits before it measures a page. Held by `tests/platform/worksheetPageFlow.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+index 45ba85f591a70e5da9cd41027bd9afdaa4f1229f..d912b4ed3abfd53f990ab0ba3713fb71e7f483c8 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"176ae6a137fec7d1","at":"+94","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
++{"key":"205c6ed78f7ce9f4","at":"+310","box":"d","what":"Worksheet lane, patch 6: a page waits for its fonts, and for the regular weight html2canvas stands letters on, so the first PDF's mathematics is not drawn low like a subscript. 8 seconds at most. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"2612486154e1f6cd","at":"+100","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"26dc61ce23d43fe2","at":"+63,44","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+ {"key":"3d34a430c7cb6e7a","at":"+182","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+@@ -11,7 +12,9 @@
+ {"key":"7c45fa6cf6cb15fb","at":"+133","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"7debe7d45d50d251","at":"+144","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"93da4d3f8e75b8be","at":"+103,16","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
++{"key":"af7d62ed935dcbfd","at":"+9","box":"d","what":"Worksheet lane, patch 6: a page waits for its fonts, and for the regular weight html2canvas stands letters on, so the first PDF's mathematics is not drawn low like a subscript. 8 seconds at most. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"bccf6369f18618bb","at":"+2","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
++{"key":"d9fae6b329e7a42c","at":"+328,2","box":"d","what":"Worksheet lane, patch 6: a page waits for its fonts, and for the regular weight html2canvas stands letters on, so the first PDF's mathematics is not drawn low like a subscript. 8 seconds at most. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"df7dd9c337adb1cf","at":"+276,3","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"e43391c5e36ddf97","at":"+8","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"f4f7d04b5a2c9a2f","at":"+4,3","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."}
+diff --git a/docs/plans/switch-ledger/src/platform/resources/worksheetPageFlow.js.json b/docs/plans/switch-ledger/src/platform/resources/worksheetPageFlow.js.json
+index c190ba4117fb27ed516e93aff7427e08e2a58834..1d50cc09d8e41390ea93fa719dec0afd24afa6dc 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/worksheetPageFlow.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/worksheetPageFlow.js.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"0478cd101ade50ea","at":"+96,18","box":"d","what":"Worksheet lane, patch 6: a page waits for its fonts, and for the regular weight html2canvas stands letters on, so the first PDF's mathematics is not drawn low like a subscript. 8 seconds at most. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"5a48a8e2dc9df147","at":"+1,95 (added)","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."}
+ ]
+diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
+index 6f0581956ef48ce7924245e7b7f491a77a9312cd..b7ded23556659fcabdc4495033fb7b45b90a8aff 100644
+--- a/src/platform/resources/assignmentWorksheetPdf.js
++++ b/src/platform/resources/assignmentWorksheetPdf.js
+@@ -6,7 +6,7 @@ import { braceScriptGroups, latexEllipsis, latexFunctionNames, resolveMathDispla
+ import { stackDivisions } from '../../../functions/shared/stackDivisions.mjs';
+ import { PRINT_OUTPUT_MODES, worksheetFileName } from './assignmentWorksheetPdfModel.js';
+ import { renderWorksheetVisual } from './assignmentWorksheetVisuals.js';
+-import { flowQuestionsOntoPages } from './worksheetPageFlow.js';
++import { flowQuestionsOntoPages, fontsArrived } from './worksheetPageFlow.js';
+ 
+ const PAGE_WIDTH = 816;
+ const PAGE_HEIGHT = 1056;
+@@ -307,6 +307,7 @@ const buildPages = async (model) => {
+   host.appendChild(current.page);
+   pages.push(current.page);
+ 
++  let waitForFonts = true;
+   const newPage = () => {
+     current = pageNode({ model, firstPage: false });
+     host.appendChild(current.page);
+@@ -324,6 +325,8 @@ const buildPages = async (model) => {
+       newPage,
+       overflows: async () => {
+         await waitForPaint();
++        // Painting a card asks for its fonts; it is measured, and later drawn, once they are here.
++        if (waitForFonts) waitForFonts = await fontsArrived(document.fonts);
+         return current.content.getBoundingClientRect().bottom > current.page.getBoundingClientRect().top + CONTENT_BOTTOM;
+       },
+     });
+diff --git a/src/platform/resources/worksheetPageFlow.js b/src/platform/resources/worksheetPageFlow.js
+index 1d2b8095ef0fb004db8ca82e62a444bf5eb488da..52078ffee14c0ac58daf8a31f147fe7a843e7757 100644
+--- a/src/platform/resources/worksheetPageFlow.js
++++ b/src/platform/resources/worksheetPageFlow.js
+@@ -93,3 +93,21 @@ export const flowQuestionsOntoPages = async ({ sections, card, continuedCard, no
+     }
+   }
+ };
++
++/**
++ * Resolves true when no font is on its way, or false after `longestWait`
++ * milliseconds: a font that never comes stops no sheet.
++ *
++ * html2canvas stands each letter on the baseline of its family's regular
++ * weight. A sheet whose mathematics is bold never asked for that one, so the
++ * first PDF after a page opened drew "20m" with a low m, like a subscript, and
++ * the second drew it right. Each family in use is asked for in it here.
++ */
++export const fontsArrived = (fonts, longestWait = 8000) => {
++  if (!fonts?.ready) return Promise.resolve(true);
++  const regular = () => Promise.all([...new Set([...fonts].filter(({ status }) => status === 'loaded').map(({ family }) => family))].map((family) => fonts.load(`16px ${family}`)));
++  let timer;
++  const enough = new Promise((resolve) => { timer = setTimeout(resolve, longestWait, false); });
++  const all = Promise.resolve(fonts.ready).then(regular).then(() => true, () => true);
++  return Promise.race([all, enough]).finally(() => clearTimeout(timer));
++};
+diff --git a/tests/platform/worksheetPageFlow.test.mjs b/tests/platform/worksheetPageFlow.test.mjs
+index cc01fd52742b8ac0b88baf365b5b5acd13e299e6..9174baf45df515ef29b4e9e85644f764d8bc85a8 100644
+--- a/tests/platform/worksheetPageFlow.test.mjs
++++ b/tests/platform/worksheetPageFlow.test.mjs
+@@ -9,7 +9,7 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+-import { flowQuestionsOntoPages } from '../../src/platform/resources/worksheetPageFlow.js';
++import { flowQuestionsOntoPages, fontsArrived } from '../../src/platform/resources/worksheetPageFlow.js';
+ import { executableSource } from './helpers/sourceContract.mjs';
+ 
+ class Piece {
+@@ -127,3 +127,34 @@ test('the PDF lays its questions with this flow, and no question throws the shee
+   assert.match(source, /await flowQuestionsOntoPages\(\{/);
+   assert.doesNotMatch(source, /taller than one printable page/);
+ });
++
++test('a page waits for its fonts, and for each family\'s regular weight, which the drawing stands its letters on', async () => {
++  const asked = [];
++  let arrive;
++  const regular = [];
++  // Bold mathematics on the page: its regular weights are not asked for by anything on it.
++  const faces = [{ family: 'KaTeX_Math', weight: '700', status: 'loaded' }, { family: 'KaTeX_Main', weight: '700', status: 'loaded' }, { family: 'KaTeX_Main', weight: '400', status: 'unloaded' }, { family: 'KaTeX_Size4', weight: '400', status: 'unloaded' }];
++  const fonts = Object.assign([...faces], { ready: new Promise((resolve) => { arrive = resolve; }), load: (font) => { asked.push(font); return new Promise((resolve) => { regular.push(resolve); }); } });
++  let done = false;
++  const waiting = fontsArrived(fonts, 5000).then((answer) => { done = true; return answer; });
++  const soon = () => new Promise((resolve) => { setTimeout(resolve, 20); });
++  await soon();
++  assert.deepEqual([done, asked], [false, []], 'the fonts on their way first');
++  arrive();
++  await soon();
++  assert.deepEqual(asked, ['16px KaTeX_Math', '16px KaTeX_Main'], 'each family in use, once, and no other');
++  assert.equal(done, false, 'waits for them');
++  regular[0]();
++  await soon();
++  assert.equal(done, false, 'for every one of them');
++  regular[1]();
++  assert.equal(await waiting, true);
++  // One that never comes, or cannot, stops no sheet.
++  assert.equal(await fontsArrived(Object.assign([], { ready: new Promise(() => {}) }), 20), false);
++  assert.equal(await fontsArrived(Object.assign([], { ready: Promise.reject(new Error('no font')) })), true);
++  assert.equal(await fontsArrived(Object.assign([faces[0]], { ready: Promise.resolve(), load: () => Promise.reject(new Error('no font')) })), true);
++  assert.equal(await fontsArrived(undefined), true);
++  // The drawing code needs a browser: it waits after the paint that asks for a card's fonts, before measuring it, and no more once one is too late.
++  const drawing = executableSource(readFileSync(new URL('../../src/platform/resources/assignmentWorksheetPdf.js', import.meta.url), 'utf8'));
++  assert.match(drawing, /overflows: async \(\) => \{\s*await waitForPaint\(\);\s*if \(waitForFonts\) waitForFonts = await fontsArrived\(document\.fonts\);\s*return /);
++});

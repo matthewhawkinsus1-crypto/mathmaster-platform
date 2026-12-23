@@ -2,6 +2,53 @@
 
 Every patch here **waits for the owner's yes**.
 
+## The stack from patch 6 on, re-cut 2026-12-23 (UTC)
+
+**Use these files, in this order.** They stand on `main` `e9327740ce0d` with patches 1, 2, 2B, 3 and 4, whose files and hashes are in the table below and do not change. All wait for the owner's yes.
+
+| Patch | State | On | Tree after | sha256 |
+| --- | --- | --- | --- | --- |
+| `WORKSHEET-6-FIRST-PDF.ON-4.patch` | **Waits for the owner's yes.** Same code and tests as the audited patch 6; full suite running. | `main` `e9327740ce0d` with 1, 2, 2B, 3, 4 (tree `e5b92365d535c83f03139e3f0af56f0682db29d9`) | `918f1e35da2803aaaf0bbb683f85a53754b86f92` | `7543fcfa955cdfc043714f198321ebdc016d8eadb222bdd627c4b73edb7c4db4` |
+| `WORKSHEET-4T-DRAWN-PARTS.patch` | A test only, for the gap the audit named in patch 4. Full suite running. | 6 on 4 | `4dda47fca5d60ac427ce32bc46284825cc08c8a7` | `d7c0523f28e4bed92ec3a526dd2c0afda8cbfb9e34154255717f98c86e069ae6` |
+| `WORKSHEET-5-ROOM-TO-DRAW.R2.HELD.patch` | **Held for the owner.** Re-cut. | 4T | `7663de3a5a9774de8bed802f30af3ce081990225` | `1bbcf1552c96654548a4ee74af845b4bec9b5f1b68eaa28c1109dfdb079a3f32` |
+| `WORKSHEET-5B-GRAPHS-SAY-ALL.R2.HELD.patch` | **Held for the owner.** Re-cut. | 5 | `9127e6cca8d3ef0404905f3a5931251f170c9294` | `97919bd8e12dd1868e5d162cc3a4f8d31446cf675280b99ba0dce4e8a15b323e` |
+| `WORKSHEET-7-CARDS.R2.HELD.patch` | **Held for the owner.** Re-cut. | 5B | `a1ebedd3bed8cb8b7043ec334eb5702fe848f0b7` | `1126f55bcb20dddecd9ae8e9ca946cea5af34e1658e853993547d190765298e2` |
+| `WORKSHEET-8-STEPS.R2.HELD.patch` | **Held for the owner.** Re-cut. | 7 | `0a880444ae43113b880efc93a0b2e8ac8460aa7a` | `c6767a956740dd8709cf9b42b07d7becfb3ac870466720789a9f42990bdf7d80` |
+| `WORKSHEET-9-KEY-WORDS.R2.HELD.patch` | **Held for the owner.** Re-cut. | 8 | `7965cfa9f9540e962886519186cb9e50894cfb2a` | `85c7fb5a70aa293c6b3731bef1b66c5d356aa2a0458542caa8018482d543c927` |
+| `WORKSHEET-10-ANY-LESSON.R2.HELD.patch` | **Held for the owner.** Re-cut. | 9 | `99a5c718eab923373a554be4b935a58624351b01` | `c2d5d7071ae45ce05d55bf045d29cd4610020038b2637fa8a2e7af585598b331` |
+| `WORKSHEET-11-THE-PAGE.R2.HELD.patch` | **Held for the owner.** New. | 10 | `eacacc39280be86ed84d83cef939ebf4befd9b55` | `6e8b1b44d624887d805bd33c18e6799e349fa3c973c3876b1033443ee4401449` |
+| `WORKSHEET-4B-SCREEN-ORDER.ON-11.HELD.patch` | **Held.** Lands together with the two EVEN-CHOICE-SHUFFLE patches, never before them. | 11 with `EVEN-CHOICE-SHUFFLE-1` (`740599b1…2f66`) and `-2A-BARE-PROP` (`f2f1994a…157c`), tree `7139ec0d1a1f29643b51431034bfef2c5edb2d11` | `ba1dbead96b0434e448b4cdd1a652c0e1da02d26` | `4672dbc0291921e6d710b6cb6b466c86bca4c222839d2d0d660012fa00734ee6` |
+
+**Withdrawn, do not use:** `WORKSHEET-5-ROOM-TO-DRAW.HELD` (`ccc2ae5b…`), `5B-GRAPHS-SAY-ALL.HELD` (`9725b95f…`), `6-FIRST-PDF.HELD` (`df0e08aa…`, the same code on the old order), `7-CARDS.HELD` (`f917c143…`), `8-STEPS.HELD` (`0ed70141…`), `9-KEY-WORDS.HELD` (`f747e477…`) and `10-ANY-LESSON.HELD` (`ff1485f1…`). The files stay for the audit's reference.
+
+**Two orders for 4B.** The lanes lead has ruled that 5 to 11 are taken to land before the even shuffle: then use `4B-SCREEN-ORDER.ON-11`. If the shuffle should land right after patch 4, the earlier `WORKSHEET-4B-SCREEN-ORDER.HELD.patch` (`a919f2b4…`) still fits there, and 5 to 11 would have to be cut again. `4C-ONE-VALUE` follows 4B and will be cut again for the new order.
+
+Before and after: `docs/handoffs/lanes/worksheet-whole/2026-12-23-recut.png`.
+
+**What the audit found, and what changed** (`docs/handoffs/lanes/ll-audit-worksheets.md` on `claude/lane-ll-audit-worksheets`)
+
+- **First load.** The old 5 and 7 added to it (184 and 517 bytes on student Home), and with 8 to 10 the budget check failed. I had not measured each patch, and should have. The sheet shares small modules with the first screens, and the bundler moved them into files of their own. Now the sheet asks for its modules with `?printed`, and a small build plugin (`scripts/lib/printedOnItsOwn.mjs`, one line in `vite.config.js`) keeps them in the sheet's own files, from the same source. **By content, names held still, every patch above adds 0 bytes to sign-in, student Home and teacher Home, no file changed,** and the budget check passes at each. 4T is a test only. Each of the others was built and measured by itself, against `main` `e9327740ce0d` (4B against its own base). The site on disk grows by about 350 KB, fetched only by someone who prints.
+- **A finished answer was printed (5).** "Below is the graph of y = −x³. Translate it to make …" printed only the finished graph. The sheet now prints the graph the student starts from, and the new graph, dashed, only where the question's words speak of a dashed or target graph. Three built-in questions of the seven show the start alone. A test goes over every transformation question and holds that no graph the student is asked to make is drawn.
+- **Arrowheads (5B).** A graph that goes on past its window has an arrowhead there, as on screen. The screen's code for the ends of a curve moves word for word from `src/GraphDisplay.jsx` to `src/platform/graph/staticGraphEnds.js`, and both draw from it. Graph-reading questions take their window, curve and ends from the model their screen and grader read, so the y-axis of f(x) = 2ˣ no longer runs to 2000. The line an exponential never meets is drawn too.
+- **Two existing tests read the moved lines at their new address (5B):** `assignmentToolFidelity.test.mjs` and `assignmentGraphAnalysisV5Repair.test.mjs`. Every assertion they had is kept.
+- **7 no longer undoes 4B.** What a question is asked with is handed on to every kind of part.
+- **A test that reads the paper (4T).** `tests/platform/helpers/printedPages.mjs` runs the drawing itself and reads its pages. It holds every part, card and step: take out the line that draws any of them and it goes red.
+- **Page counts were low,** because my layout check did not load the site's stylesheet. It does now. With patch 11: student sheets 1,162 pages, answer keys 940, teacher copies 1,597. None of the 171 exports stops, runs over a page foot, runs past the edge of a card, or prints a notice.
+
+**Worksheet 11, the page itself.** Measured in the finished PDFs, 155 pages of the student sheets and answer keys of three lessons, not the preview: every page is Letter, 612 by 792 points. The ink stands at least 0.51 inch from the left and right edges, 0.62 from the top and 0.44 from the bottom, and no question ends closer than 0.62 to the bottom.
+
+- The foot of the page stood a quarter inch from the edge, which many printers cut off. It has more room now.
+- The room for the work has lines to write on. They were always meant to be there, and the drawing library left them out.
+- That room gives up to two fifths of itself where that keeps a question on its page, and is never alone on a page. Before, 29 pages of the student sheets and 65 of the teacher copies held nothing but an empty box. On a teacher's copy, where the answer is printed, it may go altogether.
+- Paper, without the site's stylesheet as counted before: student sheets 1,149 pages to 1,114, teacher copies 1,602 to 1,444.
+- Some questions printed their situation twice, once above the question and once in it. It is printed once.
+- Pages less than half full remain, 117 of the 1,162 student pages: a question is not parted while it fits a page of its own.
+- Server functions touched by any of these patches: none.
+- **Run so far, for each patch:** its own tests and the worksheet tests; mutations, every one red (5: 23, 5B: 11, 7: 21, 8: 21, 9: 11, 10: 23, 11: 11, 4B: 11, 4T: 4); lint and switch ledger exit 0; build and budget exit 0.
+- **Not run yet:** the full platform suite on 5 to 11 and on 4B. It is running on 1 to 4 with 6 and 4T.
+
+## Patches 1 to 4, and the withdrawn first cuts
+
 | Patch | State | Base | Tree after | sha256 |
 | --- | --- | --- | --- | --- |
 | `WORKSHEET-1-NUMBER-LINE.patch` | **Delivered 2026-12-23 (UTC). Waits for the owner's yes.** | `870b3d78159b` | `1ac30618f296e25a8c0f7f2520fe41dc3e5a0f00` | `2852ebe6b9d3aa278e772b0aca752aeb66c26d1af344f603cf18517fa15dafae` |
@@ -11,13 +58,13 @@ Every patch here **waits for the owner's yes**.
 | `WORKSHEET-4-PARTS-AND-CHOICES.patch` | **Delivered 2026-12-23 (UTC). Waits for the owner's yes.** | patch 3 on 2B (tree `d6c8c5283c5703bc36a414463e5b9a537026d8cb`) | `66c7b2e4b1014a34192c2fd166d4903b04d2007f` | `ccd65b1557e6a5f6716929d54a66f212e4c7c83809f8d43111faba04e90d9f72` |
 | `WORKSHEET-4B-SCREEN-ORDER.HELD.patch` | **Held. Lands together with the two EVEN-CHOICE-SHUFFLE patches, never before them.** No full suite yet. | patch 4 with `EVEN-CHOICE-SHUFFLE-1` and `-2-ONE-PROP` (tree `8fe342be32dba79bb04b7f915cea00de2416e1f6`) | `a2252d80a4b3a7488dbb5f128e7a61182f2a14b3` | `a919f2b45033972b317f2210eb0a3493f109b6fc2afe9cc61990b925b54e741f` |
 | `WORKSHEET-4C-ONE-VALUE.HELD.patch` | **Held, last in the stack. Waits for the integrator's word on `src/app/student/studentWorksheetExport.js` too.** No full suite yet. | 4B | `5887918bc82ebe2db95882b9cc00b729698a7c09` | `53523d2019039640ad09985ea91f323bcf7c9d89f4033a0c2327b8845d0a69d9` |
-| `WORKSHEET-5-ROOM-TO-DRAW.HELD.patch` | **Held for the owner.** Full suite not run yet. | `main` `e9327740ce0d` with 1, 2, 2B, 3, 4 (tree `e5b92365d535c83f03139e3f0af56f0682db29d9`) | `f5ace87353d6809c44fd6cc1d65e3cb898f71240` | `ccc2ae5bd778a92b846f02ffcf4f14d2aa66d0bab28cba80adb75ea36059e4d9` |
-| `WORKSHEET-5B-GRAPHS-SAY-ALL.HELD.patch` | **Held for the owner.** Full suite not run yet. | patch 5 | `a49855898fcf605b368937f67c7904c7029178a4` | `9725b95f91e4ed8a22ac0573e6fe9ba9ab3acddfa2c79b42c7f8c4f33d0fae4b` |
-| `WORKSHEET-6-FIRST-PDF.HELD.patch` | **Held for the owner.** Full suite not run yet. | patch 5B | `14a048aac02128482d46f123f0ec12a3b0f5e572` | `df0e08aa38c8dca929baf9e55ca276109c60507c0ccc9e6a7b670f3bfa9ac99e` |
-| `WORKSHEET-7-CARDS.HELD.patch` | **Held for the owner.** Full suite not run yet. | patch 6 | `07f2de645a1bc2863e74040d9b4d080c34d58409` | `f917c143835f377ff5af66799b0213ab95a8e483855aa0c74e86606a3736d414` |
-| `WORKSHEET-8-STEPS.HELD.patch` | **Held for the owner.** Full suite not run yet. | patch 7 | `b1d984770248744bd96a423dd2a9ca3d00279108` | `0ed701414fec0e2a320d49870c71b771be98a41e762a54bd13df43ca0d533411` |
-| `WORKSHEET-9-KEY-WORDS.HELD.patch` | **Held for the owner.** Full suite not run yet. | patch 8 | `4957a759c2bc7cb14987e3d6b8df5737887f35ff` | `f747e477cbb8bdddf66c4fdda4cdc85e409240419d77337b6207c9c94d27b76d` |
-| `WORKSHEET-10-ANY-LESSON.HELD.patch` | **Held for the owner.** Full suite not run yet. | patch 9 | `057eba053ea359901d4353c729278b716f8d2740` | `ff1485f1a2069c5be6abad003438f8a16203e7717fe7c4001392a9d25c35cc4d` |
+| `WORKSHEET-5-ROOM-TO-DRAW.HELD.patch` | **WITHDRAWN.** Re-cut above. | `main` `e9327740ce0d` with 1, 2, 2B, 3, 4 (tree `e5b92365d535c83f03139e3f0af56f0682db29d9`) | `f5ace87353d6809c44fd6cc1d65e3cb898f71240` | `ccc2ae5bd778a92b846f02ffcf4f14d2aa66d0bab28cba80adb75ea36059e4d9` |
+| `WORKSHEET-5B-GRAPHS-SAY-ALL.HELD.patch` | **WITHDRAWN.** Re-cut above. | patch 5 | `a49855898fcf605b368937f67c7904c7029178a4` | `9725b95f91e4ed8a22ac0573e6fe9ba9ab3acddfa2c79b42c7f8c4f33d0fae4b` |
+| `WORKSHEET-6-FIRST-PDF.HELD.patch` | **WITHDRAWN.** Re-cut above. | patch 5B | `14a048aac02128482d46f123f0ec12a3b0f5e572` | `df0e08aa38c8dca929baf9e55ca276109c60507c0ccc9e6a7b670f3bfa9ac99e` |
+| `WORKSHEET-7-CARDS.HELD.patch` | **WITHDRAWN.** Re-cut above. | patch 6 | `07f2de645a1bc2863e74040d9b4d080c34d58409` | `f917c143835f377ff5af66799b0213ab95a8e483855aa0c74e86606a3736d414` |
+| `WORKSHEET-8-STEPS.HELD.patch` | **WITHDRAWN.** Re-cut above. | patch 7 | `b1d984770248744bd96a423dd2a9ca3d00279108` | `0ed701414fec0e2a320d49870c71b771be98a41e762a54bd13df43ca0d533411` |
+| `WORKSHEET-9-KEY-WORDS.HELD.patch` | **WITHDRAWN.** Re-cut above. | patch 8 | `4957a759c2bc7cb14987e3d6b8df5737887f35ff` | `f747e477cbb8bdddf66c4fdda4cdc85e409240419d77337b6207c9c94d27b76d` |
+| `WORKSHEET-10-ANY-LESSON.HELD.patch` | **WITHDRAWN.** Re-cut above. | patch 9 | `057eba053ea359901d4353c729278b716f8d2740` | `ff1485f1a2069c5be6abad003438f8a16203e7717fe7c4001392a9d25c35cc4d` |
 
 Patch 1 applies unchanged to `main` at `5f52032a5c5c`: the tree there is `b473c6fd9c059978141b9a03f6efbe52475f8aac`. Its full suite ran on the older base above.
 
