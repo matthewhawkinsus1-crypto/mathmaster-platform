@@ -591,6 +591,10 @@ The runner here was paused when this came. It was stopped and the list of 37 sta
 
 The contract test goes red with the switch on. The sweep runs with the switch on between the list of 37 and the list of 38; every node test with it on runs after the last round of suites. The README's part on turning the switch on holds what is found.
 
+**23 December, 20:46 UTC, the lanes lead, in full:**
+
+> From the lanes lead, 20:46 UTC 23 Dec. Ruled: a HELD patch of your own, named up front (for example HELD-GATE-RIDER-SWITCH-ON-SWEEP), not a shared change: The Balance needs no journey of its own now that its buttons say "Place", so only you touch that list. It carries the sweep's own journey for Gate Rider (move a peg, submit, move again, reload) and the contract test's list growing from two to three; both make existing checks stricter, neither loosens one; a mutation check for each. It is in NO landing order: it belongs to the change that turns the switch on, with the findings file from --write, and your README says so. Cut it after your last round of suites and the 38, not before; audit one reads it then. Do not let it delay the lists. Good news on the 31 emulator suites and build:firebase on 5083a3cd6aac.
+
 **Main `2e9ff54b9`: 50 of 65 jobs done, then stopped, because main moved.** The list is every CI check whose own page or driver imports or names a file the patches change. The first 23 jobs ran on plain main and on that main with patches 1 to 8, EXIT-TICKET-TIMING-ENDS and 5. The others ran with 9A to 9D as well; for their main side this page cites CI's own run on that commit, 51261092933, which passed. No check but `gateRider.mjs` opens a file 9A to 9D change.
 
 **Red: two, and both are red on main in a container like this one** (the shared rig's `KNOWN-LOCAL-RESULTS.md`). `secureExamNavigation.mjs`: the browser will not resize its window; the same 2 of 564 fail on both sides, seen here. `forcedColorsSelfTest.mjs`: this Chromium recolours a planted formula.
