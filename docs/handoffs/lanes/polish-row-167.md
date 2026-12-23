@@ -34,7 +34,15 @@ All were applied with `git am` to a fresh checkout and gave these trees. Withdra
 | **The whole ruled order** | `ff999f3812c1` |
 | Bell schedule; Action Center `-ON-MAIN` | `328a57bca8f7`; `c7ec3a265da8` |
 
-**The browser list goes on where it is,** on `20d09d1732c8`, by the lead's rule. **After it,** on this main: the one file under `src/` that changed is the generated Path manifest, which only the teacher's Path release panel loads, and none of the 51 jobs opens that panel. But six of the 51 use the demo school, whose stand-in server now runs changed marking code: `radical-server-grading`, `submit-and-finish`, `restored-draft-focus`, `step-algebra-operand`, `student-grade-journeys` and `pass3-student-journeys`. No built file differs for them; whether they run again is asked of the lead. The tools tests, plain checks, nearby tests and first load on this main also wait for the list to end, so that nothing loads the machine beside it.
+**The browser list goes on where it is,** on `20d09d1732c8`, by the lead's rule. **16 of the 51 then run again on this main,** by the lead's ruling of 16:52: a job runs again if its test server runs code that changed, or its pages read a lesson or a Path question that changed. No built file of ours differs for any of them. Picked by reading each driver and its page, not by a run:
+
+| Runs again | Why |
+| --- | --- |
+| `radical-server-grading`, `submit-and-finish`, `restored-draft-focus`, `step-algebra-operand`, `student-grade-journeys`, `pass3-student-journeys` | The demo school's stand-in server runs the changed marking code |
+| `live-challenge-option-b`, `pass3-test-cycle-lifecycle`, `pass3-live-challenge-shell` | They run the real server functions, `gradingFunctions.js` among them, and play questions from the Path bank |
+| `student-runtime`, `pass3-student-screens-2`, `radical-step-algebra` (3), `student-teaching`, `student-replays` | Their pages read lesson files that changed |
+
+**The other 35 stand.** Checked where it was close: the student large-text jobs, contrast and target size, and focus not obscured take one Path question, and it is the same one, unchanged; the pages `closedVerdictChip.mjs` and `closedQuestionEnter.mjs` open use a question written in the page itself. **My two checks that are in no workflow,** `closedVerdictInSight.mjs` and `closedLineClearOfBar.mjs`, submit in the demo school, so they run again too. The tools tests, plain checks, nearby tests and first load on this main wait for the list to end, so that nothing loads the machine beside it.
 
 ## The main before it, `dc8f618d28a3abd9c4eacbcfd8cffc52409ca311` (15:09 on 23 December)
 
