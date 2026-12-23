@@ -4,6 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| SECURE-TEST-FACTOR-BOX-KEY, re-cut `98497a891cb6…` | **TAKE**; the owner has said yes to the fix (Q204, by the lane's note) |
+| LETTER-ALONE-FINISHES and its words, on the newest main `7ce89961f5ce` | The verdict stands, but the pair **needs a re-cut**: one record file clashes, no code |
 | WHOLE-BANK-CHECKER, new cut `430bdf8fcfe4…` on `6cfea1a5890e` | **CONFIRMED: TAKE** |
 | PATH-BANK-REGRESSION-TOLERANCE on SIMILAR-PROBLEM `4992ef0dcf00…` | **Read right. No verdict yet:** it waits for the lane's full suite and CI's browser jobs, and needs the owner's yes (it marks more strictly) |
 | WHOLE-BANK-CHECKER `d3d76b7b7b8c…` on the newest main `c31cb695c453` | Red there: 132 answers were not in its record. Replaced by the new cut |
@@ -103,6 +105,42 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## SECURE-TEST-FACTOR-BOX-KEY, the re-cut: TAKE
+
+**Covers:** `claude/lane-answer-checker-survey` at `5d0b8ef9e`, `slice-patches/SECURE-TEST-FACTOR-BOX-KEY.patch`, sha256 `98497a891cb66ffa4551a09974d0ce58d9cb3fa555d11ba9b58c27e6b6395428`, on main `716113f5d045` with SECURE-TEST-FACTORED-FORM-ACCEPTED (`ddd534692132…`) under it. My trees are `c8a6e86b8e65` before and `5d17bbc64d27` after. The lane names only the trees of its whole stack, so I have none of its own to compare. The cut between, `d7feac5a…`, was withdrawn and I did not read it. Another audit took the first cut, `8a5b8b377173…`; I read this one whole. I did not audit the patch under it.
+
+- **Only one test file differs from the cut that had the TAKE:** `tests/platform/choiceBoxKeysAreOptions.test.mjs`. I compared the two line by line.
+- **The fix is right.** One question, "Is x + 3 a factor?", stored its answer as the word the student reads, where the server compares the option's code. Both options were marked wrong in all 96 versions. Only that answer and the question's version number change: 97 stored lines (one is the base copy no student is given) and one number. Yes and No come from the remainder in the test, not from the stored answer.
+
+**Does the new count loosen anything? No, it is stricter.** The old test held one total, 3,258. The new one holds an exact number for each of the eleven banks, 3,260 in all. A box moved from one bank to another, which the old total could not see, now turns it red.
+
+**Broken by me:**
+
+| Fault | Result |
+| --- | --- |
+| The bank without the fix | red, 96 boxes |
+| One version keyed the old way: the first, the 41st, the last | red each time, the version named |
+| One box deleted, in each of the eleven banks in turn | red each time, the bank named |
+| A bank halved, emptied, or its file missing; one question switched off | red |
+| The secure tests' folder not read | red |
+| Boxes whose options are kept on the question passed over | red |
+| A key that names no option, in two banks | red |
+| Boxes that have options but are not marked as a choice passed over | green, because there are none today: nothing is lost |
+
+**What it cannot see:** one box deleted and another added in the same bank. The old test could not either.
+
+- **Two other tests change, and both edits are right.** Main's own copies on the patched bank go red where the note says: the line that asked for the word, the grader's check that sent each stored key back, and the list of questions at version 2. The new line is as strict, and the grader's check is stricter: it now answers as a student does.
+- **Run:** 617 platform tests about the secure tests and marking, 0 fail. With the whole-bank checker on top (tree `9806e0d5477d`): `tests/tools` and the 16 plain checks, all 0; ledger 0; 148 known faults and 0 new; its 40 tests pass. So the checker needs no new cut for this.
+- **Landing.** The ledger is 0 on main with both secure-test patches in one pull request. If this one lands second and alone it ends at 1. The lane has a records-only patch for that, `SECURE-TEST-FACTOR-BOX-KEY-LEDGER.landing-second.patch`, `c7cd56a26257…`: I tried it, and it ends at 0.
+- **Not run:** the whole platform suite, the emulator suites, CI's browser jobs, and the two read-only searches the note offers the owner.
+- **Small, not a condition:** the note still says "Of the 3,258 choice boxes". It is 3,260 now.
+
+## The newest main, `7ce89961f5ce`
+
+It changes how each step in the step solver earns credit (#951). Everything else of mine applies as it is. **LETTER-ALONE-FINISHES with its words does not:** main now has the record file `docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json` too, so the pair needs a re-cut. All its other files apply. I ran it so on that main: its own tests, #951's, and the two shared-marking files, 190 in all, 0 fail. So the two changes work together, by those tests.
+
+Built, nothing run there: the two secure-test patches `753dd84cdc72`, with the checker `5f61fb022eab`; COMBINED-NINETEEN `4ff55475a62a`; ONE-SUBMIT `5f6a6ef861b5`; the regression patch `9bd151661072`; PATH-A, PATH-B and the sentence `8d931716f4af`; REPORT-SAVED-PATH-SETTINGS `6e99bf86a9f5`; the repair pair and its record `eaef3decbc6d`; REVIEW-ASKS-FIRST `2cd8f0268753`; REVIEW-TITLE-ONCE `46c3e01b58c9`; ASSIGNMENT-MENU-FITS `ef3b4aa1fa83`; the goal lane's four `dafb59893610`.
 
 ## The newest main, `716113f5d045`
 
