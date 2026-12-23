@@ -2,6 +2,16 @@
 
 Newest first.
 
+## 2026-12-23, 16:50 UTC: main is `c31cb695c453`
+
+The lead, 16:40 UTC, in short: main moved at 16:32 UTC (#948, a reopened Warm-Up; #941, content fixes 1). Say whether each patch applies, its tree and ledger; say at once if a patch touches the server's marking and deadline files, the Path bank or its release, a lesson file, or `fakeServer.js`; a list already running finishes on its base; then run again only the jobs that load a built file that differs. A red at `newStudentViewSecureTest.mjs`, "a course Test at 1366", is a chance red on main alone: run it again on main alone and report both. A first-page timeout under load in `afterLastMiss.mjs` or `unansweredChoiceGates.mjs` is not a verdict.
+
+- **All twenty-one apply unchanged; no hash changes; no clash; none touches a file on the lead's list.** Trees in the README. Each patch on its parent and the whole stack against main: `ledger:switches` 0.
+- `sectionDeadline.mjs` gained a Warm-Up function only. The exit ticket patches say nothing about a Warm-Up, so their words stay true.
+- The new Path release id is in a file the app loads, and the journeys load `fakeServer.js`, so the five journey jobs run again on the new main.
+- **On `dc8f618d28a3`, all twenty-one joined:** 5 of 5 journey jobs pass (CI's fonts); tests/tools and all nineteen plain checks exit 0, `ledger:switches` too; first load by content: sign-in 0, both Homes 4 bytes smaller. All of tests/platform is still running there.
+- **Moved to `c31cb695c453`, not started yet, in this order:** the layout jobs; the five journey jobs; tests/tools and the plain checks; first load; the emulator suites; all of tests/platform; the rest.
+
 ## 2026-12-23, 15:27 UTC: main is `dc8f618d28a3`
 
 The lead, 15:20 UTC, in short: main moved at 15:09 UTC (#936, Live Challenge on a shared device; #946, function notation, literal formulas and capital letters in answers; 61 files). Say what applies and the trees; a browser list under a quarter done moves to the new main; tell at once if a patch touches answer checking, Live Challenge, sign-in, device storage or authoring; two jobs at most and one rig at a time.

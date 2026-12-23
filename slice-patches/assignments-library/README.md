@@ -60,7 +60,37 @@ CI draws in DejaVu Sans and Liberation Sans; these containers drew in Inter unti
 - **PASTED-QUESTION-KEEPS-ITS-SECTION, measured again in CI's fonts:** the refusal is wholly in sight under the Paste button at 1366 and at 1024 by 768, and nothing covers its last line. ![The refusal](pictures/pasted-question-refused-ci-fonts.jpg)
 - **Retaken in CI's fonts:** the five pictures of the six new cuts. **Still in Inter:** every other picture below.
 
-## On main `dc8f618d28a3` (23 December, 15:09 UTC), the base now
+## On main `c31cb695c453` (23 December, 16:32 UTC), the base now
+
+#948 and #941 changed none of our files. **Every patch applies as it is; no hash changes.** Columns: patch, tree, ledger, `switchLedger.test.mjs`.
+
+| Patch | Tree | Ledger | Test |
+| --- | --- | --- | --- |
+| ASSIGNMENT-MENU-FITS | `ee413a74f409` | 0 | 0 |
+| ASSIGNMENT-MENU-EDIT-QUESTIONS | `0564cec89269` | 0 | 0 |
+| REVIEW-FIRST-BOX-QUIET | `e5db148d8301` | 0 | 0 |
+| REVIEW-FIRST-BOX-WORDS | `06a892646987` | 0 | 0 |
+| PACING-PLAIN-WORDS | `eea4d18bf592` | 0 | 0 |
+| REVIEW-ASKS-FIRST | `1752737bbfd6` | 0 | 0 |
+| OLDER-LESSON-WORDS | `4649ffce2b40` | 0 | 0 |
+| REVIEW-TITLE-ONCE | `93a09e19c596` | 0 | 0 |
+| EXIT-TICKET-TIMING-ENDS | `3df4ac02af62` | 0 | 0 |
+| EXIT-TICKET-BACK-UNTIMED | `967deceac296` | 0 | 0 |
+| HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE | `3c91b98b46e9` | 0 | 0 |
+| PASTED-QUESTION-KEEPS-ITS-SECTION | `d84b2e351cbe` | 0 | 0 |
+| REPAIR-IMPORT-KEEPS-SECTION | `834e63b18c54` | 0 | 0 |
+| LIBRARY-FILTERS-SAID | `e62aeafd16d1` | 0 | 0 |
+| HELD-LIBRARY-OPENS-ITS-LESSON | `0161e1e5f865` | 0 | 0 |
+| HELD-EDITOR-SHOWS-THE-QUESTION | `f251f9cda3d2` | 0 | 0 |
+| HELD-CLIPBOARD-REFUSED-IN-WORDS | `fedcbf22cc7c` | 0 | 0 |
+| HELD-REPAIR-SAYS-WHAT-CHANGED | `32a3f023e9fb` | 0 | 0 |
+| HELD-REPAIR-CENTER-PLAIN-WORDS | `dba95b683a39` | 0 | 0 |
+| HELD-EDITOR-COUNTS-QUESTIONS | `4b1144cac42f` | 0 | 0 |
+| HELD-EDITOR-NAMES-GRADE-EXPORT | `b26e13af601b` | 0 | 0 |
+
+With their joins, against main itself: the repair pair `34b96815e235`, the exit ticket pair `19b37574d983`, `ledger:switches` 0 for both. All twenty-one with both joins: tree `d6b4d1fe1f3d`, `ledger:switches` 0, the test 0.
+
+## On main `dc8f618d28a3` (23 December, 15:09 UTC), the base before
 
 #936 and #946 changed 61 files, none of them ours. **Every patch applies as it is; no hash changes.** Columns: patch, tree, ledger, `switchLedger.test.mjs`.
 
