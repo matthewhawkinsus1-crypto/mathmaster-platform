@@ -4,7 +4,18 @@ Branch `claude/lane-ll-audit-worksheets`. The patches are on `claude/lane-worksh
 
 All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Every sha256 matched, and each tree from patch 4 on is the one the lane's README names.
 
-## Newest: patch 18, 23 December (read this first)
+## Newest: 4B and 4C on the shuffle pair's new form, 23 December (read this first)
+
+**4B.ON-16.R6 and 4C.ON-4B-16.R6: NOT YET on the new form.** The shuffle lane replaces its second patch, 2A, by 2C-MIN (`39ca8017`) or 2C (`3a71548a`), whichever the integrator takes. Checked on `main` `0d0883f236ff` over the worksheets to 16:
+
+- **Both files apply unchanged on both forms.** Trees after 4C are the ones that lane names: `730be6f8425d` on 2C-MIN, `42bed6c60b41` on 2C.
+- **One of 4B's own tests is red on both:** `worksheetPrintsWhole.test.mjs`, "the question screen takes the date and the key the sheet is compared with". It names the old prop. The screen reads the same date from the same assignment, so the sheet's order and the screen's still agree. With the two names changed the file passes, 14 of 14, and is as strict. A new cut of 4B, tests only, mends it.
+- **First load by content after 4C:** +1 byte on student Home and on teacher Home with 2C-MIN, 5 fewer with 2C, 0 on sign-in; it was +12 with 2A.
+- The shuffle pair itself is another audit's.
+
+**1 to 16 on `0d0883f236ff` with their join:** `tests/tools` 2,031 of 2,031 and every one of CI's plain checks exit 0.
+
+## Patch 18, earlier the same day
 
 **18-KEY-GRAPHS-IT (`d0299584`, on 16, `main` `0d0883f236ff`): TAKE,** the owner's to decide. It will be laid again with 16 once 9 is cut again (see the next section); its code need not change.
 
