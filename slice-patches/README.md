@@ -11,7 +11,7 @@ Patches 1 to 6 are one step each, behind a switch, off as shipped. The two marke
 | 5 | `LC-19-STEP-2-FOLLOW-UP.patch` | `LIVE_CHALLENGE_FAIR_GUESSING` | LC-23 | `898eda746da9` | `a2fb415cde72` | `b914c3bf6f3d…` | audit eleven: TAKE when its full suite ends |
 | 6 | `LC-19-STEP-3-FOLLOW-UP.patch` | `LIVE_CHALLENGE_PACE` | patch 5 | `c3058b23a820` | `21346b641f71` | `6b06592a1a4e…` | audit eleven's two changes and the No clock banner; full suite clean; at audit |
 | alone | `LC-SHARED-DEVICE.patch` | none: a fix | main `06dfdc163` | `a158a9f81eb0` | `ac97d83bd372` | `139ed7d82d56…` | audit eleven: TAKE; #936 |
-| alone | `LC-PACE-RACE-BANNER.patch` | none: a fix students see | main `2e9ff54b9` | `e5013ae5db3a` | `ef8bf3c00af5` | `b3c771e83b68…` | full suite to run |
+| alone | `LC-PACE-RACE-BANNER.patch` | none: a fix students see | main `2e9ff54b9` | `e5013ae5db3a` | `ef8bf3c00af5` | `b3c771e83b68…` | full suite clean; at audit |
 
 Full hashes are in the notes.
 

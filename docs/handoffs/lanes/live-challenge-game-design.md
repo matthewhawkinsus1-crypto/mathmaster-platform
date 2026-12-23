@@ -45,7 +45,7 @@ The owner accepted LC-1 to LC-20 as recommended (LC-7 option b; LC-15 later; LC-
 | 3, a pace in place of "Time per round" (LC-2) | `slice-patches/LC-19-STEP-3-PACE.patch` and its note, on top of step 2 | audit eleven: TAKE WITH CHANGES, switch off; both are in `LC-19-STEP-3-FOLLOW-UP.patch`, full suite clean, at audit |
 | LC-23, the game's length | `slice-patches/LC-23-GAME-LENGTH.patch` and its note, on top of step 3 | cut; full suite clean together with the follow-up; with audit eleven |
 | A fix, no switch: one browser, two students | `slice-patches/LC-SHARED-DEVICE.patch` and its note, on main `06dfdc163` | audit eleven reproduced it on main: TAKE; pull request #936 |
-| A fix students see, no switch: the Pace Race banner | `slice-patches/LC-PACE-RACE-BANNER.patch` and its note, on main `2e9ff54b9` | cut; full suite to run |
+| A fix students see, no switch: the Pace Race banner | `slice-patches/LC-PACE-RACE-BANNER.patch` and its note, on main `2e9ff54b9` | full suite clean; at audit |
 
 - Patches live in `slice-patches/` on this branch, with a README. The product code is only in the patches, never on this branch's own tree.
 - Both steps change `functions/functionsCommon.js` and the switch file, so step 2's ledger records assume step 1.

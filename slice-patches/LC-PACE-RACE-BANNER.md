@@ -19,16 +19,13 @@ A small fault on main, fixed on the integrator's word. **No switch, and students
 - **Planted faults:** 3, all red.
 - **Older test changed:** one pin of the changed line, in `liveChallengeQuestionStyle`. It is as strict as it was.
 - **Size:** one file, `LiveChallengeStudent`, +6 bytes. It is not in anyone's first load.
-- **Switch ledger:** exit 0; box (d), a fix.
+- **Switch ledger:** exit 0; box (d), a fix. **Lint:** exit 0.
+- **Full platform suite, on this head:** 22,167 tests, 22,165 pass, 0 fail, 2 skipped.
 
 ## Beside the other patches
 
 - **With `LC-SHARED-DEVICE.patch` (#936):** git stops on this line and the one under it, and on the ledger file. Keep this patch's `const urgent` line and #936's `deviceRoom` and `resultKey` lines.
 - **With `LC-19-STEP-3-FOLLOW-UP.patch`:** both change this line. Keep this patch's; it covers No clock too.
-
-## Still to run
-
-- **The full platform suite.**
 
 ## Not done
 
