@@ -216,7 +216,16 @@ Checked against main `e9327740ce0d`, the rows' HELD BY words, and 1,083 patch fi
 
 - **All 26 apply unchanged on `0d0883f236ff`**, no new hash. Stacked: tree `835fc339357f`, `npm run ledger:switches` exit 0. `ALL-26-STACKED.patch` gives the same tree.
 - **None of the 81 files that moved since `480698680928` is a file of mine.** No patch of mine touches `src/App.jsx`, `src/app/lazyScreens.js` or `vite.config.js`.
-- **Nothing else has run on this base.** So that nothing disturbs CI's browser jobs, the rest waits for them and then runs on whatever main is newest: CI's plain checks with `tests/tools`, the platform tests near the patches, first-load bytes by content, and the emulator-backed browser jobs.
+- **CI's browser jobs move here.** As the lanes lead ruled, the run on `5e709c6d28ac` stops between jobs, because that commit will never have a CI result. Its results stay below, labelled by their base. Then, one at a time: CI's plain checks with `tests/tools`, the platform tests near the patches, first-load bytes by content, and all 82 browser jobs, the Test jobs for ROW-212 and ROW-266 first.
+
+### Do my rows have a twin in the new student view?
+
+Read, not opened in a browser: `src/components/student/next`, `src/platform/student/nextView`, `src/app/student/next` at `0d0883f236ff`. It has Assignments, one assignment's page, and the frame.
+
+- **One twin: SHARES-ADD-TO-100.** `src/platform/student/nextView/studentNextWork.js:332` prints `share.sharePercent` for the "Counts" column (`StudentNextAssignment.jsx:256` and `:303`), so shares can still add to 99 or 101 there. The patch does not reach it. `wholeShares(entry.sectionShares)[section.role]` would give the same numbers as today's screen. Those files are the integrator's; nothing cut.
+- **Reached by the patch, because the new view reads the same file:** ROW-266 (`studentGradeCenterModel.js`), and the score breakdown on the assignment page (`GradeSectionBreakdown.jsx`), so SHARES holds there.
+- **No twin:** ROW-168 (work that can be done now is always in the first tab), ROW-212 (no British spelling in those folders), HINT-LINES-AT-THE-LEFT (the page sets its text to the left).
+- The other rows are on screens the new view does not have yet.
 
 ## Main moved a third time: `480698680928` (12:55 UTC, 23 December)
 
