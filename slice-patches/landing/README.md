@@ -12,9 +12,10 @@
 - **The cut before this one** (dd800a58e, on `main` without `FL-1`) was gated whole: 22,315 pass, 0 fail, 2 skipped; 480 of 480 browser checks; audit eleven confirmed it.
   This one is asked of audit eleven again.
 - **`main` moved to `2e9ff54b9` (#929):** `FL-1` and groups 1 to 8 apply there unchanged, ledger 0 after `FL-1` and after each group. The trees there: `FL-1` `e15e103e2571`, then
-  `e05006fd8294`, `e74e5d259beb`, `68ed49d078c3`, `751d9e92b2d6`, `8292efef0b60`, `6f131e80e2a9`, `534639774d4c`, `9eb5c42dc8b1`. No build, lint or suite was run on that base.
-- **Group 9 is held: its full suite has one failure.** 22,327 pass, 1 fail, 2 skipped, on tree `800ecdd17540`. `listenerLifecycleGuard.test.mjs` cannot see that
-  `useStudentNextHomeLater.js:38` hands its listener's release on. The screens lane fixes the code; the guard stays as it is. This lane's 480 browser checks pass on it.
+  `e05006fd8294`, `e74e5d259beb`, `68ed49d078c3`, `751d9e92b2d6`, `8292efef0b60`, `6f131e80e2a9`, `534639774d4c`, `9eb5c42dc8b1`, and `2cd4cd15d759` after group 9. The gate of group 9 below ran on that base.
+- **Group 9 is gated, and held until audit eleven has read it.** `SV-4-4` as read is `1bff40b81537` (it replaces `e2e29aa2154d`, which failed the listener guard; the code was
+  changed, not the guard). On `main` `2e9ff54b9` with `FL-1` and groups 1 to 8, tree `2cd4cd15d759`: full platform suite 22,334 pass, 0 fail, 2 skipped, exit 0; 480 of 480 browser
+  checks; ledger 0; lint 0; switched-off build the same as with `FL-1` alone after group 8 and after group 9 (784 files).
   **With `FL-1` in, the switch must not go on without group 9:** "Practice this skill" on the new assignment page opens no skill until then. With the switch off it makes no difference.
 
 | Group | What | Patches | Size | Tree after |
@@ -27,7 +28,7 @@
 | 6 | Late Passes, the way out, live rounds, a refused full screen | 6 | 36 files, 901 added, 66 removed | `8a27a2840fb3b5062912cc5dc6a1458d657941c9` |
 | 7 | My Path, Recovery, Test Cycle, Tests, Rewards | 2 | 40 files, 1425 added, 32 removed | `05ab18bb907bc1b2ecadbacfde167488d75d31e0` |
 | 8 | Home on demand, the first-load check, Live Challenge | 4 | 35 files, 805 added, 56 removed | `bda409ebaf2709dde96f6ac85c1ee3ab27850a8e` |
-| 9 | The new Home under the first-load limit | 1 | 44 files, 804 added, 228 removed | `1dc3bec15d61151c991b82780d73c35f0ebb7c3d` |
+| 9 | The new Home under the first-load limit | 1 | 44 files, 809 added, 228 removed | `59ecec7d610017b3e586bcac44b4d9a8ca11d839` |
 
 ## Group 1: Room in two lists; Assignments list and the assignment page
 
@@ -104,4 +105,4 @@
 
 | File | sha256 | Compared with the patch as read | Tree after |
 | --- | --- | --- | --- |
-| `91-SV-4-4-first-load.patch` | `135c4f89edf6bcbc5a1295e1acf7a41330b2e667d2b5d435aee1765ad98a0807` | records cut again; as read: `e2e29aa2154d` | `1dc3bec15d61` |
+| `91-SV-4-4-first-load.patch` | `701e66af09ac9eb96e4e46bcbb084b183db69c68abe31855a4e520159dca7f99` | records cut again; as read: `1bff40b81537` | `59ecec7d6100` |

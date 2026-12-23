@@ -260,7 +260,7 @@ Home and the frame themselves. The baseline is the owner's to decide; nothing he
 slot; each a small patch after its slices land. The rest, and a baseline for the new view, go to the owner at switch-on.
 
 **Time until Home is drawn: the first work comes 0 to 0.2 seconds later, the whole Home 0.1 to 0.3.** 23 December, with group 9 (tree `800ecdd17540`: the
-eight groups, `FL-1`, `SV-4-4`) against `main` `e9327740c` as it is, without `FL-1`. Production builds of the test harness, nothing cached, processor slowed
+eight groups, `FL-1`, `SV-4-4` as `e2e29aa2`; the later cut changes one hook's form only) against `main` `e9327740c` as it is, without `FL-1`. Production builds of the test harness, nothing cached, processor slowed
 four times, nine runs each, medians in milliseconds. "First work" is "Unit 4 Test", the first work a student can start. "Complete" is when "Second chances" is on screen.
 
 | | Today's view | New view | Later by |
