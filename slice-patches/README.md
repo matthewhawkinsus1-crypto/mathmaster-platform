@@ -185,7 +185,7 @@ Each ran with its patch and on main, at 1366 by 768 and, where height matters, 6
 | Patch | What a student sees | sha256 | Tree |
 | --- | --- | --- | --- |
 | `STAAR-ANSWER-BOX-COLOURS` | What they type in an answer box takes their colour choice. On main it is 1.01 to 1.61 to 1 in the three dark choices, where words need 4.5 | `36798527307846ffb1cd18ccc1e6a8093a0a7fec22effc328bf34a3e50bbd825` | `0b63f5a468fd53cf66df92957cb7a7ee4add7ac0` |
-| `STAAR-EVERY-WORD-COLOURS` | Every other word on the screen does too, and the Settings, Notepad, references and Work View windows | `7ee80d81d93c70735f6d08bc171a2402ae9decbf3b80562b66ceb5e01c30948e` | `2806bc2919b68b551bd9ff2a2b63c42469fe450f` |
+| `STAAR-EVERY-WORD-COLOURS` | Every other word on the screen does too, and the Settings, Notepad, references and Work View windows | `952a7c1d2b68895b50b3dadf9935fac47bb266d74dc8ef21cd1734a5df331700` | `589535aca93e38b35413a56b5704a8488ea1ce63` |
 
 **For the owner: in a colour choice, right and wrong are no longer green and red.** They are told by words and marks. Wrong on the left, right on the right:
 
@@ -199,6 +199,8 @@ Each ran with its patch and on main, at 1366 by 768 and, where height matters, 6
 | Each unit test, with its rule taken out | A test fails each time | |
 
 **What is switched on** (a picked answer, a pressed button) has a thick edge inside its own, because its pale fill is now the ground's colour.
+
+**CI must confirm the formulas.** The browser here is newer than CI's and is known to recolour some formulas by itself. The check reads the ink of each digit drawn, but a pass here is not proof for formulas.
 
 **Not looked at:** the two calculators once opened, the scratchpad, and questions that draw a graph.
 

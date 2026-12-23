@@ -1,23 +1,23 @@
-From ea1925ca05214995f7758dc6d4339cc3a52a4eb8 Mon Sep 17 00:00:00 2001
+From 6cbee786cf64390a904b31a85d72913132fbfd1a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 09:38:13 +0000
+Date: Wed, 23 Dec 2026 09:39:12 +0000
 Subject: [PATCH 1/2] STAAR view: every word takes the student's colour choice
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- .../notes/staar-every-word-in-the-choice.md   |  15 ++
- src/components/staar/StaarShell.css           |  78 +++++++++-
- .../assignmentChromeJourneys.mjs              | 147 ++++++++++++++++++
+ .../notes/staar-every-word-in-the-choice.md   |  17 ++
+ src/components/staar/StaarShell.css           |  78 ++++++++-
+ .../assignmentChromeJourneys.mjs              | 149 ++++++++++++++++++
  tests/platform/staarShell.test.mjs            |  12 ++
- 4 files changed, 249 insertions(+), 3 deletions(-)
+ 4 files changed, 253 insertions(+), 3 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/staar-every-word-in-the-choice.md
 
 diff --git a/docs/plans/switch-ledger/notes/staar-every-word-in-the-choice.md b/docs/plans/switch-ledger/notes/staar-every-word-in-the-choice.md
 new file mode 100644
-index 000000000..bde169cb0
+index 000000000..6b756761f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/staar-every-word-in-the-choice.md
-@@ -0,0 +1,15 @@
+@@ -0,0 +1,17 @@
 +# STAAR view: every word takes the student's colour choice (lane: polish fixes, question screen)
 +
 +Box **a**, a visible change with no switch. **Held: it waits for the owner's own yes.** It goes on top of `staar-answer-box-colours.md`. One product file, `StaarShell.css`.
@@ -29,6 +29,8 @@ index 000000000..bde169cb0
 +**For the owner to know: right and wrong are no longer green and red in a colour choice.** They are told by words and marks: "✓ Correct" and "Correct! This question is complete.", against "× Check this" and "Not quite. You have 2 tries left." The thin edge of the box keeps its green or red.
 +
 +**What does not:** the standard colours, to the pixel, in a light and a dark browser. Marking, tries, what is saved.
++
++**CI must confirm the formulas.** The check reads the ink of each digit a formula draws, and it is clear in all nine. But the browser it ran in here is newer than CI's, and is known to recolour some formulas by itself. A pass here is not proof for formulas.
 +
 +**Not looked at:** the two calculators once opened, the scratchpad, and the questions that draw a graph.
 +
@@ -143,10 +145,10 @@ index e9c617ff7..7511dd640 100644
  body.mm-staar-active { overflow: hidden; }
  /* A teacher's preview: the Teacher review panel (TeacherQuestionReviewPanel.jsx,
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index 1b242dfd1..4db5e8482 100644
+index 1b242dfd1..a780a2c65 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-@@ -569,6 +569,153 @@ if (wanted('staarBoxColours')) {
+@@ -569,6 +569,155 @@ if (wanted('staarBoxColours')) {
    }
  }
  
@@ -174,6 +176,7 @@ index 1b242dfd1..4db5e8482 100644
 +    };
 +    const faint = [];
 +    let words = 0;
++    let drawn = 0; // digits and letters of a formula, each read in the ink it is drawn in
 +    const visit = (root) => {
 +      for (const element of root.querySelectorAll('*')) {
 +        if (element.shadowRoot) visit(element.shadowRoot);
@@ -188,6 +191,7 @@ index 1b242dfd1..4db5e8482 100644
 +        const ink = paint(element.namespaceURI.includes('svg') ? style.fill : style.webkitTextFillColor || style.color);
 +        ink[3] *= seen;
 +        words += 1;
++        if (element.closest('[class*="ML__"]')) drawn += 1;
 +        const at = against(over(ink, under), under);
 +        if (at < 4.5) faint.push(`${text.slice(0, 24)} ${at}`);
 +      }
@@ -207,7 +211,7 @@ index 1b242dfd1..4db5e8482 100644
 +      }
 +      had?.focus?.({ preventScroll: true });
 +    }
-+    return { words, faint, rings };
++    return { words, drawn, faint, rings };
 +  };
 +  const tokens = () => { const at = getComputedStyle(document.querySelector('.staar-scroll')); const root = getComputedStyle(document.documentElement); return ['--mm-primary-text', '--mm-error-bg', '--mm-success-text', '--mm-link', '--mm-focus', '--mm-input-text', '--mm-surface', '--mm-text'].filter((name) => at.getPropertyValue(name).trim() !== root.getPropertyValue(name).trim()); };
 +  for (const colorScheme of ['light', 'dark']) {
@@ -221,7 +225,7 @@ index 1b242dfd1..4db5e8482 100644
 +    const settings = async (choice, on = page) => { await on.getByRole('button', { name: /Settings/ }).first().click(); await on.locator(`.staar-shell input[value="${choice}"]`).check(); await on.waitForTimeout(150); };
 +    const read = async (state, choice, within, on = page) => {
 +      const at = await on.evaluate(look, within);
-+      check(at.words > 0 && !at.faint.length && !at.rings.length, `${colorScheme}, ${choice}, ${state}: every word can be read${within === '.staar-scroll' ? ', and the focus ring seen' : ''}`, JSON.stringify(at));
++      check(at.words > 0 && (at.drawn > 0 || !within.includes('scroll')) && !at.faint.length && !at.rings.length, `${colorScheme}, ${choice}, ${state}: every word can be read${within === '.staar-scroll' ? ', and the focus ring seen' : ''}`, JSON.stringify(at));
 +    };
 +    const submit = async () => { await page.locator('.staar-scroll .mathmaster-desktop-action-bar-primary button').first().click(); await page.waitForTimeout(2000); };
 +    for (const [state, answer] of [['answering', '25'], ['marked wrong', ''], ['marked right', '11']]) {
@@ -324,9 +328,9 @@ index 393b9785e..2c4998665 100644
 2.43.0
 
 
-From 74d90f049c04440864d10819f0e255ffff0d28ce Mon Sep 17 00:00:00 2001
+From 48cf7e9092c96abee53ae7d6d39a20efaf956ad7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 09:38:14 +0000
+Date: Wed, 23 Dec 2026 09:39:13 +0000
 Subject: [PATCH 2/2] Ledger: STAAR view: every word takes the colour choice,
  box a
 
