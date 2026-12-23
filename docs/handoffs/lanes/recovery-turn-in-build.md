@@ -2,6 +2,20 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 18:19 UTC: main is now `716113f5d045`: every patch applies unchanged; the 71 browser jobs left run there
+
+`716113f5d0452951832e8eec3ae37fb07db82e22` (#949). No patch of mine touches a file it changes. Every apply exit 0, nothing re-cut:
+
+- **The stack, trees in order:** joined `afc96514fb98`; 2 `aeb2c9b01988`; 3 `e1a88be4f08a`; 4 `38707c2f1320`; 5 `ff536122083f`; 6 `ef2046c2db85`; 7 `6eca002482d4`; 8 `fcfa5cc00f26`; 8B `69296ff8c2b9`; 9 `47406a82791d`; 10 `4ab53be2990b`; 11 `6bf6ac561ab3`; the test-only patch **`7f4404b707bf3c350803b152e730ac67be4e2c8c`**.
+- **One at a time:** `e50ded31af8c`, `26ff2eff6693`, `ffbf8d70e936`, `3b3db1ec6335`.
+- **Ledger:** each patch on its parent, exit 0; the whole stack as one change, exit 1, as before. `stepAlgebraOddRootPowers` and `switchLedger` on the stack: exit 0, 22 of 22.
+
+**Built files, main `6cfea1a5890e` against main `716113f5d045`,** both built with name and time held still, all 784 files compared with name hashes left out: two assets differ, `editorPreflightWorker.js` and `stepAlgebraEquationVerdict.js`, and the build's own `.vite/manifest.json`. The verdict file is not in the entry's fixed imports.
+
+**The browser list now rests on two trees:** the 9 finished jobs on `634e01a55a76` (`dc8f618d28a3`); **the other 71, none of them started, run once on `7f4404b707bf` (`716113f5d045`).** Most of them mark step algebra, drive the test school or run server functions, so they needed a newer main; the few that did not go with them, to keep the list on two trees. This replaces the split of 36 and the rest.
+
+**Checks without a browser stay on `6cfea1a5890e`, tree `ea40e93129fb`,** where they were started; 34 of 69 finished, all exit 0, the platform suite, tests/tools and every plain check among them. The other server suites are running.
+
 ## 2026-12-23, 17:44 UTC: audit one CONFIRMS both re-cut files of cut 1
 
 `b33881b1…` (cut 1) and `99496769…` (the one-pull-request form) differ from the old forms only in the ledger record of `functions/gradingFunctions.js`. Built by the audit on main `6cfea1a5890e`: cut 1 `29e65beac41f`; then 1C, 1D and the test `2f8ab03de9d0`; the one-pull-request form `b111fec26bfd`, with the test `9bafb622e4c6`. `switchLedger.test.mjs` passes at every step. No changes asked.
