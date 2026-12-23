@@ -60,7 +60,7 @@ Google's own pages, read today:
 - **On a different device, the parent must type their email again.** The service "requires the user's email address to be provided when completing the sign-in flow" [GEM, VERIFIED].
 - **The free plan allows 5 such emails a day. The paid plan allows 25,000** [GLI, VERIFIED]. Which plan the live project is on was not checked.
 
-*Not verified:* how long a link lasts, and whether an email scanner that opens links would use one up. The trial should test both.
+*Not verified:* how long a link lasts, and whether an email scanner that opens links would use one up. The trial should test both. (See the second pass below for what Google says about scanners.)
 
 **Signing in is not consent.** The federal children's rule needs a method "reasonably calculated, in light of available technology, to ensure that the person providing consent is the child's parent" [COP, VERIFIED]. Texas tells its agency to require "direct and informed parental consent" for most school software [T32, VERIFIED]. A sign-in button does neither.
 
@@ -104,7 +104,7 @@ The parent access lane's page (`8ad2fd688`) now says **55 to 87 days** by its au
 
 ### Not checked
 
-Group 7.5 says English and Spanish. I looked for no law on it, and the page claims none. It stands as a choice about families.
+The first pass looked for no law on group 7.5, English and Spanish. The second pass below did.
 
 ## Group 9: the click games
 
@@ -123,6 +123,98 @@ Group 7.5 says English and Spanish. I looked for no law on it, and the page clai
 - The server treats every other course as Algebra I (`challengeCourseId`, `functions/liveChallengeFunctions.js`). So 9.5 needs server work, not just a longer list.
 
 **Not verified:** every time in the design. No student has been timed.
+
+## Second pass on groups 6 to 9
+
+*Later on 23 December. This covers what the first pass left open. **No recommendation changed.** Five gained a condition, and one sentence of mine was wrong.*
+
+| Question | What I found | What it adds |
+|---|---|---|
+| 6.3 | Parents must give the district an email every year | The district's file is the right source, but it can be out of date |
+| 6.3 | Google warns that email scanners can use up one-time codes | The link opens our page, and the parent presses a button there |
+| 7.5 | I found no Texas or federal text that sets a language for **our** screens | Still yes, as a choice. Spanish does not cover every family |
+| 8.1 | Texas requires a signed performance notice every 12 weeks | The printed page must not be called that notice |
+| 8.4 | School staff may not encourage a child to keep things from a parent | "Off" must never be described to a student as "hidden from your parent" |
+| 8.6 | The federal web access rule reaches parent pages too | Meeting it is part of "done", not a later extra |
+| 9.3 | I wrote that without a set, "extra time is lost". That overstated the difference | Corrected below |
+
+### The district's email file (6.3)
+
+A parent must give the district
+
+> "the parent's address, phone number, and e-mail address" [T26, VERIFIED]
+
+in writing at enrollment and within two weeks of the start of each school year (§26.0125). A change must be reported within two weeks. *Reasoning.* This supports using the district's file and nobody's typing. *Against:* a file can still be weeks behind, and an old address may now belong to someone else. *Result:* yes, with a fresh list each year, and the office able to shut off one address the same day. Confidence: high on the text, medium-high on the result.
+
+### Email scanners (6.3)
+
+This closes part of a gap in the first pass. For its email **verification** codes, Google says that requiring a click
+
+> "prevents automated email security scanners that prefetch links from redeeming one-time verification codes" [GCH, VERIFIED]
+
+*Reasoning.* Our sign-in link also carries a one-time code, so the same risk is likely. Google does not say so for sign-in links on the pages I read. *Result:* the page the link opens shows a "Sign in" button and does nothing until it is pressed. **The trial must still test it with a real district's mail.** Google's pages say that a code can expire. I found no stated length.
+
+### Keeping districts apart (6.4), previews and the "no login" list (6.5, 6.6)
+
+I found no new rule for these. They rest on the rule quoted under 13.1: staff see only what they have a real need to see. The reason a parent has no login can be a court order. So the reason goes only to the district staff who keep the list. *Counter-argument:* a teacher who cannot see who has a login may assume a family saw something. *Result:* the teacher's preview should say plainly, "This does not mean that a family has opened it." Confidence: medium-high. This is reasoning, not law.
+
+### One example for each skill (7.4)
+
+Nothing new supports a stronger claim. The child's own practice is still the child's record, so the parent may ask the school for it. The recommendation and "never described as meeting the law" stand. Confidence: medium.
+
+### Language (7.5)
+
+**Where Texas sets a language, it does so notice by notice, and it speaks to the district:**
+
+- Some accelerated instruction notices must be "written in English or the parent or guardian's native language" [T28, VERIFIED] (§28.0211).
+- The yearly learning help notice must "be written in English or, to the extent practicable, the parent's native language" [T26, VERIFIED] (§26.0081).
+- A special education plan must be given "translated into Spanish if Spanish is the parent's primary language" [T29, VERIFIED] (§29.005). For other languages the district makes a good faith effort.
+
+**Federal school funding law** says that the notices it requires go home, "to the extent practicable, provided in a language that the parents can understand" [U63, VERIFIED]. Another federal law tells schools to act on "language barriers that impede equal participation by its students" [U17, VERIFIED]. That one is about students.
+
+*Reasoning.* None of these is written for a vendor's screens, and §26.006 names no language. But a district will need its families to understand the page it gives them, and may ask us for more than Spanish. *Result:* yes to English and Spanish. Never say that Spanish "meets the language law". Build the words so that a third language can be added. Confidence: high on the texts, medium on "no rule sets this". *Not checked:* federal civil rights guidance on parents who speak little English. This session could not open the federal site, and that guidance is where a duty on the district would most likely be spelled out.
+
+### The say-this line (7.6)
+
+It holds. There is no parent role in the code at `e9327740c`. "We are designing one" is true, because a design page exists. Leave out any date.
+
+### The printed page and the 12-week notice (8.1, 8.2, 8.5)
+
+Each Texas district must,
+
+> "at least once every 12 weeks, to give written notice to a parent of a student's performance in each class or subject" [T28, VERIFIED]
+
+That notice must have a place for a signature and be returned (§28.022). *Reasoning.* A one-page report with grades on it looks like that notice. A teacher could send ours and think the duty was done. *Result:* the page says, "This is not the school's official grade notice." That also supports 8.5: no overall average, and a pointer to the gradebook. Confidence: high.
+
+### A goal kept off the parent screen (8.4)
+
+A parent is entitled to
+
+> "full information regarding the school activities of a parent's child" [T26, VERIFIED]
+
+and a school employee's attempt
+
+> "to encourage or coerce a child to withhold information from the child's parent is grounds for discipline" [T26, VERIFIED]
+
+*Reasoning.* Leaving something off a screen is not encouraging a child to hide it. Words could make it so. "Your parent cannot see this" would be both untrue and risky for the teacher. The owner's settled line already does the right thing: "Your parent or your school can ask to see it too." *Result:* off until the district turns it on, and that line always shows beside the box. **The same care applies to a held grade (7.1).** Confidence: medium-high.
+
+### Access for disabled parents (8.6)
+
+The first pass did not look at this. The federal rule covers web content that a public body
+
+> "provides or makes available, directly or through contractual, licensing, or other arrangements" [ADA, VERIFIED]
+
+It is not limited to students. A parent login used by a district is that kind of content. [Page 14](14-accessibility-promises.md) has the standard (WCAG 2.1 Level AA) and the dates: 26 April 2027 for districts with 50,000 or more people, and 26 April 2028 for smaller ones.
+
+*Against:* the rule excuses some secured documents about one person. But it means PDFs, word processor, slide and spreadsheet files, not a web page. *Reasoning.* By the lane's estimate the build takes 55 to 87 days, so the first date may be close when it is ready. *Result:* a keyboard and screen reader check belongs in each piece that parents see. The lane plans one only in the last piece. Graphs are the hard part, and words for each graph serve this need as well as the 95% goal. Confidence: high on the text, high on applying it.
+
+### The click games (9.1 to 9.6)
+
+- **9.3, my correction.** Under the design, a student with extra time finishes the set after the class clock, but that work "is kept for practice and does not move the race" (the lane's page, line 64). So a set **keeps** the extra time for learning. It does not make the score equal. The clock is twice the careful time for everyone, which helps, but no student has been timed. Yes still stands.
+- **9.4.** Matches the design: two tries, the second worth half. No legal point.
+- **9.6.** A sensible check. It does not replace testing. An error in the maker's code can appear in a question nobody read.
+- **These games should not be a Warm-Up grade.** The code gives Warm-Up credit by comparing correct answers with **rounds**. In a game with many items in a round, 8 right answers over 3 rounds comes out as 3 of 3, or 100%, however many were wrong. I ran the function to check. Today no game of that kind can be a Warm-Up (`warmupLink` is off for them in `functions/shared/liveChallengeModes.mjs`), so **no grade is affected**. The lane's page does not mention the setting, so the builder must keep it off.
+- **Access.** The design plays every game from the keyboard and never uses color alone. That is what the federal rule above would ask for. It is a design, so nothing has been tested.
 
 ## Groups 11 and 12: the guide sentences
 
@@ -240,7 +332,7 @@ All opened on 23 December 2026.
 
 | Tag | Source | Address |
 |---|---|---|
-| T26 | Texas Education Code ch. 26, §§26.002, 26.004, 26.006 | <https://tcss.legis.texas.gov/resources/ED/htm/ED.26.htm> |
+| T26 | Texas Education Code ch. 26, §§26.002, 26.004, 26.006, 26.008, 26.0081, 26.0125 | <https://tcss.legis.texas.gov/resources/ED/htm/ED.26.htm> |
 | T32 | Texas Education Code ch. 32, §§32.1021, 32.151, 32.152 | <https://tcss.legis.texas.gov/resources/ED/htm/ED.32.htm> |
 | T39 | Texas Education Code ch. 39, §39.0225 | <https://tcss.legis.texas.gov/resources/ED/htm/ED.39.htm> |
 | FAM | Texas Family Code §153.073 | <https://tcss.legis.texas.gov/resources/FA/htm/FA.153.htm> |
@@ -253,6 +345,12 @@ All opened on 23 December 2026.
 | APC | College Board, AP Calculus AB and BC course description | <https://apcentral.collegeboard.org/media/pdf/ap-calculus-ab-and-bc-course-and-exam-description.pdf> |
 | GEM | Google Firebase, sign-in by email link | <https://firebase.google.com/docs/auth/web/email-link-auth> |
 | GLI | Google Firebase, authentication limits | <https://firebase.google.com/docs/auth/limits> |
+| GCH | Google Firebase, custom email action handlers | <https://firebase.google.com/docs/auth/custom-email-handler> |
+| T28 | Texas Education Code ch. 28, §§28.0211, 28.022 | <https://tcss.legis.texas.gov/resources/ED/htm/ED.28.htm> |
+| T29 | Texas Education Code ch. 29, §29.005 | <https://tcss.legis.texas.gov/resources/ED/htm/ED.29.htm> |
+| U63 | 20 U.S.C. §6312(e)(4) (Cornell's copy) | <https://www.law.cornell.edu/uscode/text/20/6312> |
+| U17 | 20 U.S.C. §1703(f) (Cornell's copy) | <https://www.law.cornell.edu/uscode/text/20/1703> |
+| ADA | 28 CFR part 35, §§35.104, 35.200, 35.201, text for 18 December 2026 | <https://www.ecfr.gov/api/versioner/v1/full/2026-12-18/title-28.xml?part=35> |
 
 ## What I could not check
 
@@ -260,4 +358,5 @@ All opened on 23 December 2026.
 - **Court cases and opinions** on these points. I looked for none tonight. Pages 13 and 17 list what was found before.
 - **The state's rules on the state's own site.** I used Cornell's copy.
 - **The T-TESS rubric's own words** for each dimension. An appraiser checks those (10.2).
+- **Federal guidance on parents who speak little English,** and the state's bilingual program rules. Only the laws quoted above were read.
 - **Whether any student information has ever been sold.** Only the owner can say.

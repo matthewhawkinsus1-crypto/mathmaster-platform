@@ -48,7 +48,7 @@ A yes accepts the words or the design only. It does not merge, release, publish 
 
 1. **Only the district decides who is a parent.** Teachers cannot add one. If no: a wrong email or an unknown court order could let the wrong person in. *Recommended: yes.*
 2. **Each parent has their own login.** Never the child's PIN or a class code. We do not record which lessons they open. If no: a parent could turn in work as the child. *Recommended: yes.*
-3. **Parents sign in with a one-time email link or Google.** No password. The office helps parents with no email. The link needs a trial first. If no: someone must hand out and protect codes. *Recommended: yes.*
+3. **Parents sign in with a one-time email link or Google.** No password. The office helps parents with no email. The link needs a trial first, because some school email scanners can use one up. If no: someone must hand out and protect codes. *Recommended: yes.*
 4. **No parent signs in until districts are kept apart.** If no: a mistake could show one district's records to another. *Recommended: yes.*
 5. **Teachers can preview what families see, but not who has a login.** If no: families find mistakes first, or a list exposes a family's private trouble. *Recommended: yes.*
 6. **The district sees which students have no parent login, and why.** If no: it cannot see whom it missed. *Recommended: yes.*
@@ -63,7 +63,7 @@ A yes accepts the words or the design only. It does not merge, release, publish 
 2. **Lessons and practice first, grades later.** Parents look but cannot answer. This is the best fit with the Texas law I found: probably enough, medium confidence, and I found nobody who has decided it. If no: more private data sooner, and grades alone probably do not meet that law. *Recommended: yes.*
 3. **Exit tickets and quizzes open once everyone is done, or at the end of the marking period at the latest.** The district gives us that date. Without one, it is the last day of school. Secure Tests are seen only at school. If no: questions leak early, or some never open. *Recommended: yes.*
 4. **My Math Path shows each skill and one example to start.** Never described as meeting the law. An attorney should be asked. If no: the child's own questions would show how the child is doing. *Recommended: yes.*
-5. **English and Spanish from the first day.** A person checks the Spanish. If no: some families cannot use it. *Recommended: yes.*
+5. **English and Spanish from the first day.** A person checks the Spanish. This is a choice; I found no law that sets a language for our screens. If no: some families cannot use it. *Recommended: yes.*
 6. **If a district asks, we say: "MathMaster has no parent login today. Your attorney should decide what your district needs."** If no: someone may promise too much. *Recommended: yes.*
 
 ---
@@ -72,12 +72,12 @@ A yes accepts the words or the design only. It does not merge, release, publish 
 
 **Reply "Yes to group 8".** Please answer 6 and 7 first. Item 6 here approves building them.
 
-1. **Build the printed family report first.** One page a teacher prints. We never call it an answer to the parent-login law. If no: families wait for the login. *Recommended: yes.*
+1. **Build the printed family report first.** One page a teacher prints. We never call it an answer to the parent-login law or the school's official grade notice. If no: families wait for the login. *Recommended: yes.*
 2. **Build it now, switched off.** About 5 to 7 days, by the lane's estimate. If no: it stays a design. *Recommended: yes.*
 3. **Leave supports and accommodations off it.** Staff point parents to the school's own process and never say "there are none". If no: a page left on a table could reveal a disability. *Recommended: yes.*
-4. **Leave a student's goal off until the district turns it on.** The student is told first. If no: it goes home without the district choosing that. *Recommended: yes.*
+4. **Leave a student's goal off until the district turns it on.** The student is told first, and is never told that it is hidden from a parent. If no: it goes home without the district choosing that. *Recommended: yes.*
 5. **Leave out an overall average, and point to the gradebook.** If no: two averages cause arguments. *Recommended: yes.*
-6. **Approve the parent login design, built in pieces, switched off.** The estimate went up: **55 to 87 days,** from 41 to 62. It comes back to you if fewer than 95% of questions can be shown whole. If no: a district that needs a parent login has none. *Recommended: yes.*
+6. **Approve the parent login design, built in pieces, switched off.** The estimate went up: **55 to 87 days,** from 41 to 62. It comes back to you if fewer than 95% of questions can be shown whole. Each piece is also checked for use by disabled parents, because federal web rules reach it. If no: a district that needs a parent login has none. *Recommended: yes.*
 
 **Want to go slower on item 6?** Reply "Yes to group 8, first piece only for 8.6". That piece is 5 to 8 days and updates the database rules.
 
@@ -89,7 +89,7 @@ A yes accepts the words or the design only. It does not merge, release, publish 
 
 1. **The three games:** Move It (Geometry), Turn To It (Precalculus), Slide the Tangent (AP Calculus). I checked the standards they name, and they match. If no: the lane needs other choices. *Recommended: yes.*
 2. **Turn To It asks students to solve an equation.** The older idea could be read off the picture. If no: no math is needed. *Recommended: yes.*
-3. **Each round is a set to finish.** Everyone gets the same number. If no: fast guessing pays, and extra time is lost. *Recommended: yes.*
+3. **Each round is a set to finish.** Everyone gets the same number. A student with extra time can finish, but work after the class clock is practice and does not change the score. If no: fast guessing pays. *Recommended: yes.*
 4. **One of two solutions counts as a miss.** The student reads "There is another", and a right second try earns half. If no: half an answer earns full points. *Recommended: yes.*
 5. **Open Move It to Geometry before grades 6 to 8.** Live Challenge knows only Algebra I and II today, so the server changes too. If no: a finished game waits. *Recommended: yes, for this game only.*
 6. **One teacher for each course checks 60 questions a game first.** If no: students could find the first wrong question. *Recommended: yes.*

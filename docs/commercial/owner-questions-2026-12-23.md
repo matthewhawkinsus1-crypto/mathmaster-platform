@@ -223,7 +223,7 @@
 
 **6.3 Parents sign in with the email the district has on file?** *(PA13, PL-13, PL-15)*
 - **What changes:** a one-time link or Google, with no password. The office helps parents who have no email. On a shared computer, the parent's sign-in stays separate from the child's. Signing in is never treated as consent for the child.
-- **Recommended:** Yes. The link must be tried out first.
+- **Recommended:** Yes. The link must be tried out first, because some school email scanners can use up a one-time link. The page it opens will ask for one press of a button.
 - **If no:** someone must hand out and protect codes or passwords.
 
 **6.4 No parent signs in until districts are kept apart?** *(PA8, PL-14)*
@@ -271,7 +271,7 @@
 
 **7.5 Parent screens in English and Spanish from the first day?** *(PA16)*
 - **What changes:** our own words are in both, and a person checks the Spanish. Lessons stay in the class's language.
-- **Recommended:** Yes.
+- **Recommended:** Yes. I found no law that sets a language for our screens, so this is a choice, and we do not call it a legal one. A district may ask for more languages.
 - **If no:** some families cannot use the page.
 
 **7.6 If a district asks today, say this?** *(PA12)*
@@ -292,7 +292,7 @@
 
 **8.1 Build the printed family report first?** *(PA1)*
 - **What changes:** a teacher will be able to print one page for a family.
-- **Recommended:** Yes. It is quick and useful. We never call it an answer to the parent-login law.
+- **Recommended:** Yes. It is quick and useful. We never call it an answer to the parent-login law, or the school's official 12-week grade notice.
 - **If no:** families wait for the login to get anything new.
 
 **8.2 May that report be built now, switched off?** *(PA9)*
@@ -307,7 +307,7 @@
 
 **8.4 Keep a student's goal off for parents until the district turns it on?** *(PA5)*
 - **What changes:** the student is told first.
-- **Recommended:** Yes.
+- **Recommended:** Yes. The screen never tells a student that a goal is hidden from a parent, because a parent can ask the school for it.
 - **If no:** a student's own goal goes home without the district choosing that.
 
 **8.5 Leave out an overall average, and point to the gradebook?** *(PA6)*
@@ -317,7 +317,7 @@
 
 **8.6 Approve the parent login design, to be built in pieces, switched off?** *(PA17, PL-1, PL-2)*
 - **What changes:** nothing on screen at first. The first piece updates the database rules for the new role, and may go ahead by itself. The audit's estimate is now 55 to 87 days in all. It was 41 to 62 when this page was first written.
-- **Recommended:** Yes, on one condition: it comes back to you if fewer than 95% of questions can be shown whole.
+- **Recommended:** Yes, on one condition: it comes back to you if fewer than 95% of questions can be shown whole. Federal rules on web access for disabled people reach these pages too, so each piece is checked for that.
 - **If no:** a district that needs a parent login has none to hand out.
 
 ---
@@ -340,8 +340,8 @@
 
 **9.3 Make each round a set to finish, not "as many as you can"?** *(CC-3)*
 - **What changes:** everyone gets the same number of questions.
-- **Recommended:** Yes. It is fair to students with extra time.
-- **If no:** fast guessing pays, and extra time is lost.
+- **Recommended:** Yes. A student with extra time can finish the set. Work done after the class clock is kept as practice and does not change the game score.
+- **If no:** fast guessing pays, and a student with extra time has no set to finish.
 
 **9.4 If a student marks one of two solutions, count it as a miss?** *(CC-4)*
 - **What changes:** the student reads "There is another", and the second try earns half.

@@ -316,7 +316,7 @@ Section 8 makes the first four a condition of the switch. **I would add the fift
 | Secure tests reviewed only at school? | **Yes.** Part 1 | PA14 |
 | District separation enforced before any parent signs in? | **Yes,** and slice L1 released too. Part 3 | PA8 |
 | Never more, or sooner, than the child can see? | **Yes** | PA3 |
-| English and Spanish from the first day? | **Yes.** I found nothing that turns on it; I did not research language-access law | PA16 |
+| English and Spanish from the first day? | **Yes.** A choice, not a legal duty I found. [Page 18](../commercial/legal-research/18-claims-behind-the-owner-questions.md) has the laws read | PA16 |
 | Approve section 8 to be built? | **Yes, with the changes on this page** | PA17 |
 
 ## 10. Sources, and what I could not check
@@ -343,5 +343,5 @@ Texas's consent rule for school software (§32.1021) is covered in `docs/commerc
 - Whether a parent's sign-in really pushes out a child's on one computer. I read the code but did not try it.
 - Whether students can still open an archived lesson themselves (PL-6).
 - Section 8's question count and the day estimates. I read them and did not repeat them.
-- Language-access law, disability-access law for the parent pages, and any district's real contact list.
+- Federal guidance on parents who speak little English, and any district's real contact list. The language and disability access **laws** were read later the same day: see "Second pass" on [page 18](../commercial/legal-research/18-claims-behind-the-owner-questions.md). The parent pages must meet the federal web access rule, so each piece needs a keyboard and screen reader check. The page an emailed link opens must wait for a button press.
 - No attorney has reviewed this.
