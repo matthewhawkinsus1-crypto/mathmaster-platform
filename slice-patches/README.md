@@ -65,3 +65,41 @@ The full list is in the lane page. The main ones:
 - Chromium only. No Safari, Firefox, iPad, real Chromebook, real screen reader or printer.
 - The live system. No sentence was checked against production.
 - Whether any sentence is lawful to publish.
+
+---
+
+# Commercial guides: one patch, for audit nine
+
+**Every page in it is a DRAFT for the owner.** Documents, five pictures, a list of claims and one test. No product code, no switch, nothing a person using the product sees. Read `docs/handoffs/lanes/commercial-guides.md` first.
+
+| | |
+| --- | --- |
+| File | `slice-patches/COMMERCIAL-GUIDES.patch` |
+| sha256 | `41e15537b87ae983afcd1f625372cf88245a27da42f7740c473c8feae01e8080` |
+| Base | `main` at `e9327740ce0d4e8ab2805dd6f0a304740c2a7eb0` |
+| Tree after | `c6065c28adcc5bd1eb97efc9e0b37a73552c9c99` |
+| Apply | `git am slice-patches/COMMERCIAL-GUIDES.patch` on the base. Done here in a clean worktree: it gave that tree |
+
+**What it adds (13 files, all new):** under `docs/commercial/`: `state-rubric-map.md`, `leader-guide.md`, `family-guide.md`, `family-guide.es.md`, `guides-sentences-for-the-owner.md`, `guides-claims.json` and five pictures; `docs/handoffs/lanes/commercial-guides.md`; `tests/platform/commercialGuidesClaims.test.mjs`. It changes no existing file.
+
+It does not include `docs/handoffs/lanes/rubric-guides-check.md`, which is on this branch for the rubric-guides lane.
+
+## The checks, on the tree above
+
+| Check | Result |
+| --- | --- |
+| Platform tests (`npm run test:platform`) | 22,173 run, 22,171 pass, 0 fail, 2 skipped. Exit 0. Run from the start on the tree above, with the full history present |
+| The two skipped | The same two emulator-only tests as before; this patch does not touch them |
+| New tests in that count | 14, all in `commercialGuidesClaims.test.mjs` |
+| Lint | Exit 0; nothing reported in the new test |
+| The check broken ten ways | Each failed, then was undone (list in the lane page). Done on an earlier cut of the same test; after the later word changes the test was run again and passes, and the ten were not repeated |
+| Every claim's words | Found by a script on this branch and on the base |
+
+## What was not checked
+
+- **No build, first-load measure, functions manifest or switch-ledger record:** the patch changes no file they read.
+- **No browser check at 390 or 1366:** the guides are Markdown pages, not screens. The pictures were taken at 1366 wide, on `main`'s code at `870b3d781`, not on the base.
+- No CI run, no emulator suites.
+- No state document was read. No appraiser, fluent Spanish reader, lawyer or family has read a page.
+- Nobody signed in as an administrator to try what the leader guide says that account can open.
+- The check matches words. It opens no screen.
