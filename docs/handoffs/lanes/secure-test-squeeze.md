@@ -8,10 +8,10 @@
 | Order | Patch | What it does | State |
 | --- | --- | --- | --- |
 | 1 | `TEST-TOOLS-ROOM-REMEASURED` | Fault C: the tools' room is measured again when the page widens | **Audit three: TAKE** |
-| 2, form 1 | `TEST-QUESTION-KEEPS-READABLE-WIDTH` | Faults A and B. On a tablet, or zoomed far in, the calculator covers the question | **Audit three: TAKE WITH ONE CHANGE**, tests only. The change is in |
-| 2, form 2 | `TEST-ONE-TOOL-FOR-LARGE-TEXT` | Fault B only. Tablets and zoomed Chromebooks stay as today | For audit. **Recommended** |
+| 2 | `TEST-ONE-TOOL-FOR-LARGE-TEXT` (form 2) | Fault B. Tablets and zoomed Chromebooks stay as today. On assignments with large text the two tools also close each other | **Audit: TAKE**, once the owner says yes |
+| none | `TEST-QUESTION-KEEPS-READABLE-WIDTH` (form 1) | Its tool covers the question on small windows | **Withdrawn. Audit: DO NOT TAKE.** Kept on file |
 
-Take one form, never both. A separate patch, `ASSIGNMENT-SHEET-BESIDE-QUESTION`, puts the reference sheet beside an ordinary assignment's question on small screens. Its full suite is running.
+A separate patch, `ASSIGNMENT-SHEET-BESIDE-QUESTION`, puts the reference sheet beside an ordinary assignment's question on small screens. Its full suite is running.
 
 Form 2 was walked in a teacher's own Test at 14 window and text sizes: nothing is covered. All on main `44403d0d1fe9`. Shas, trees, tests, bytes and the table of the two forms are in the patches' README.
 

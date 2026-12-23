@@ -2,16 +2,16 @@
 
 A safeguard with two forms of one change (below), and a separate one for assignments, `ASSIGNMENT-SHEET-BESIDE-QUESTION` (at the end).
 
-Cut and tested on main `44403d0d1fe9`. They also apply on `e9327740ce0d`, the newest main at 04:06 UTC on 23 December, which changed none of these files. Open patch 1, then **one** of the two forms, never both. All wait for the owner's yes.
+Cut and tested on main `44403d0d1fe9`. They also apply on `e9327740ce0d`, the newest main at 04:06 UTC on 23 December, which changed none of these files. Open patch 1, then form 2, as two pull requests. **Form 1 is withdrawn** and kept on file only. Patch 1 and form 2 wait for the owner's yes.
 
-| | 1. `TEST-TOOLS-ROOM-REMEASURED` | Form 1. `TEST-QUESTION-KEEPS-READABLE-WIDTH` | Form 2. `TEST-ONE-TOOL-FOR-LARGE-TEXT` (recommended) |
+| | 1. `TEST-TOOLS-ROOM-REMEASURED` | Form 1, **WITHDRAWN**. `TEST-QUESTION-KEEPS-READABLE-WIDTH` | Form 2. `TEST-ONE-TOOL-FOR-LARGE-TEXT` |
 | --- | --- | --- | --- |
 | Base | main | main with patch 1 | main with patch 1 |
 | sha256 | `b5e6b8a6ec24baec352e374d0b4067e6860c9f5f39879a94d597c59fbd1aa9a1` (not re-cut) | `82482607924d751da495eb7f40d49e8f7558d9f65502ff9a690bd28da2ad92ff` | `ba0cc3d8e232e96a20f6fdd07b151e3986eb20e4a2ff635ddcd0dd8b62d6ec1e` |
 | Tree after | `88bb2374d433a73f13bfbb00b506dd4ab13e674c` | `1bf528b627ea68c9939cba7a46ed7b551fdc7f1b` | `c02b63af60539e9dd2b41af415f5cb08ad081684` |
 | Tree on `e9327740ce0d` | `66afc57c80a86af1ba486de73db3a6783f95f544` | `2102b1f6f5f05faf05f49ecf8207459f0916724e` | `5fcbd3d82bd1b2b5980b5855962f5a283f1d039f` |
 | Lines under `src/` | one file | 5 files, 150 in, 43 out | the same 5 files, 87 in, 16 out |
-| Audit three | TAKE | its one change is in: the test it wrote. Nothing under `src/` changed since | not audited yet |
+| Audits | **TAKE** | **DO NOT TAKE**: it hides the whole question from students who copy numbers from it | **TAKE**, once the owner says yes |
 | Server functions | none | none | none |
 | First load, by content | 0 bytes (measured on `5f52032a5c5c`) | 0 bytes on all three pages | 0 bytes on all three pages |
 | Ledger against its base | exit 0, box d | exit 0, box d | exit 0, box d |
@@ -41,7 +41,9 @@ Form 2 never slides a tool over the question from 720 wide up, whatever the text
 - If the window shrinks with both open, the tool being used stays.
 - Reference sheets on ordinary assignments keep their place too. In form 1 they also slide up from the bottom below 840 wide; in form 2 they sit where they do today.
 
-**Question for the owner:** for students using large text on a Chromebook, may one tool be open at a time, so the question stays wide enough to read?
+**It also changes ordinary assignments.** At 1366 wide with text at 150% or 200%, opening the calculator there now closes the reference sheet, and the other way round. Today both stay open, with the calculator half hidden under the sheet.
+
+**Question for the owner, in the audit's words:** "For students using large text on a Chromebook, may one tool be open at a time, in tests and on assignments, so the question or the calculator is not squeezed or covered?"
 
 ## Patch 1
 
