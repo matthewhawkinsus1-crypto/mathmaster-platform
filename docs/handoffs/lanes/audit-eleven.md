@@ -614,4 +614,4 @@ Raised only; none holds a patch.
 | Live Challenge, full-screen Rush, laptop (SV-6-5 with the frame) | An empty white corner where the rail was, left of "‹ Grades" | The bar looks as if something failed to draw |
 | Live Challenge round on a phone (today's view too) | A "2 Recovery opportunities" notice covers the game's title, score and Sound button while the clock runs | A notice about other work over a timed game |
 | Larger text, new view (A11Y-M with 05-G) | The rail and top bar grow about 1.45 times, the question 1.2 times | One setting, two sizes |
-- Full screen refused (SV-2g): after a mouse click the words "Full screen is not available here" stay over the corner of the first card on Home until the student clicks elsewhere; Escape does not dismiss them.
+| Full screen refused, laptop (SV-2g) | After a mouse click the words "Full screen is not available here" stay over the corner of the first card on Home until the student clicks elsewhere; Escape does not take them away | A message with no way to dismiss it but moving on |
