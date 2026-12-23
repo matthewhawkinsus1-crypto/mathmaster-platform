@@ -21,7 +21,9 @@ Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 | The preview's own driver, **CI's font** | exit 0 |
 | Tests screens worked by hand, both views, **CI's font** | no error on the page or in its log |
 
-**Not run:** submitting a whole test by hand on screen (the test file does it, for all four exams), phone sizes, Firefox, Safari, the emulator suites, CI's browser jobs, a build with `main`'s newer server files.
+**Not run:** submitting a whole test by hand on screen (the test file does it, for all four exams), phone sizes, Firefox, Safari, the emulator suites, CI's browser jobs.
+
+**The preview moved again, to `ed15adbac2efb4e13d469bde2be553210eea8182`, which holds the newest `main`, `0d0883f236ff`.** All eighteen apply there as they are; no patch needs a new cut. The sixteen end at `7fca5343541c4a7141a13ba3be4ec11a11d6dbb3`, `DEMO-ONE-SKIP` at `de142f11a5025461b24ab4646912216ff2f7f43e`, `DEMO-PRACTICE-TESTS` at `4033372bb9ef048f9d1cd25d8076652911cc5c92`. Ran there: the eleven demo test files, 66 of 66; `harnessSchoolClock` 3 and `ciPlan` 23; and in CI's font, `demoEveryScreen.mjs` (62 screens) and the preview's driver, exit 0 both. So the practice tests run on `main`'s newer server files in a browser too. The full suite, `tests/tools` and plain checks are running there.
 
 **CI's font** (the lanes lead's ruling, 14:12 UTC). Until now every browser run and picture here was drawn in Inter.
 - **Not counted, and run again:** the preview's driver, because it also fails a page that scrolls sideways. Again in CI's font, on all eighteen: exit 0.
