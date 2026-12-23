@@ -13,6 +13,13 @@ Branch `claude/lane-answer-keys-design`, on `main` `3c11bfce`. Two design pages 
 - **The October method breaks 54 of the 90 Exit Ticket questions with different numbers per student.** Building each student's version on the server and then removing the key works for 133 of 136: 126 open the same, 7 are usable with a difference, and **3 are broken until repaired** (their graph disappears).
 - **Making the repository private has a monthly bill:** about $1,000 to $4,000, probably more (audit three's count of two weeks).
 
+## The measurement that starts group 3 (2026-12-23)
+
+**Done, sent to the lead and the audit. No verdict yet.** Everything is in `docs/handoffs/lanes/answer-keys-design/measure/`: `README.md` has the results, the owner's sentences and the limits; `results.json` has the raw numbers. No product file is touched.
+
+- 136 Exit Ticket questions in 47 lessons (57 files), and 8 in 5 older files; the server can mark all of them. No lesson file has a Quiz.
+- On the emulators, from Submit to the server's reply: median 0.16 s for the Exit Ticket and 0.19 s for a Quiz of made-up questions, 0.32 s at worst, about 2 s for a first press. 120 presses, all marked by the server. **Not classroom waits.**
+
 ## Option E, ahead of the build (2026-12-23)
 
 Written on this branch (its `main` is `3c11bfce`), with main read at `e9327740ce0d`. **Not offered.**
@@ -46,6 +53,8 @@ None now. If the owner says yes, the list by slice is in page 1, section 4. Slic
 
 ## Verdicts and rulings
 
+- **2026-12-23, the owner, about 04:00 UTC:** "I approve 5, 3 and 10 of the groups." Group 3 is this lane's; section 2 of `docs/handoffs/lanes/owner-answers-groups-5-3-10.md` (`claude/lane-legal-research`). Accepted: 3.1 build the fix, starting with the measurement; 3.2 an Exit Ticket still says right or wrong straight away, the word coming from the server; 3.3 with no internet the result waits until the student reconnects; 3.4 the Quiz first, then the Exit Ticket; 3.5 Warm-Up, Classwork and Practice stay as they are. **Not granted:** sealing any real lesson, a trial with one teacher, or turning it on. **Still needed:** the integrator's marking fix on `main` before any slice, a go-ahead by file, and the ten repairs before any real lesson is sealed.
+- **2026-12-23, lanes lead:** tonight the measurement only. Nothing of the fix is built until both leads have checked its design. Pages carry counts only. The audit of the measurement is `claude/lane-ll-audit-answers-measure`. Two of its points are rulings: a Quiz figure says in the same sentence that it comes from made-up questions, and the file set is stated.
 - **2026-12-23, the owner, about 03:45 UTC:** "Accept 261-271 and group 1,2,4". What it means for this lane is section 1 of `docs/handoffs/lanes/owner-answers-groups-1-2-4.md` (`claude/lane-legal-research`, `c2659d840`), sent on by the lanes lead:
   - 1.1: the two published secure Tests are held until they have new numbers. Nothing to build. The Tests are not named in this repository.
   - 1.2: new secure Test questions live only in the closed database. **This lane may build option E:** the server also looks there, and a loading script that is a dry run by default and refuses an item that fails its checks.
@@ -71,7 +80,7 @@ None now. If the owner says yes, the list by slice is in page 1, section 4. Slic
 
 ## Questions for the owner
 
-Page 2's four are answered (23 December, above). Page 1's five, section 6, are not.
+All nine are answered (23 December, above).
 
 Page 1, section 6 (five) and page 2, section 5 (four). Each has a recommendation, and the recommended answer to every one is yes.
 
@@ -79,5 +88,7 @@ Page 1, section 6 (five) and page 2, section 5 (four). Each has a recommendation
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| Exit Ticket or Quiz question, connection lost, after Submit. Signed in as a student, question opened by its link, 1366 by 768 | A line meant for engineers: "Device reporting unavailable (callable-internal); locally saved work is unchanged." It sits under the plain line that already says the answer is saved | yes | student | `src/app/student/assignmentWorkspaceView.jsx:1614` | Made-up school and questions |
+| The same question, connection lost, before answering | Nothing on the page says the connection is gone until the student presses Submit | no | student | not known | The same |
 | Exit Ticket, a choice question, after a wrong answer. Signed in as a student, question opened by its link, 1366 by 768 | All three options get a red outline, not only the one chosen, so it is unclear what was wrong. Picture: `answer-keys-design/dol-choice-wrong.png` | yes | student | not known | One made-up lesson, "Pick one." with three options |
 | The same screen, and a Quiz question after Submit | The "Exit ticket (DOL) is open, start now" notice covers part of the result, even when the student is already in the Exit Ticket. Pictures: `dol-choice-wrong.png`, `quiz-right.png` | yes | student | not known | The same made-up lesson and a made-up quiz |

@@ -1,0 +1,674 @@
+{
+ "label": "Local emulators and made-up questions. Not classroom waits.",
+ "counts": {
+  "madeUpStudentsPerQuestion": 5,
+  "sets": [
+   {
+    "folder": "teacher-import-jsons",
+    "files": 57,
+    "filesThatDidNotCompile": 0,
+    "dol": {
+     "lessons": 47,
+     "questions": 136,
+     "builtPerStudent": 90,
+     "versionsTried": 496,
+     "versionsServerCanMark": 496,
+     "byKind": {
+      "functionCharacteristics": 6,
+      "relationMapping": 3,
+      "multiAnswer": 84,
+      "transformationsLab": 4,
+      "stepAlgebra": 10,
+      "systemsWorkspace": 9,
+      "system": 2,
+      "matrixLab": 4,
+      "intervalNumberLine": 1,
+      "graphAnalysis": 3,
+      "polynomialWorkshop": 6,
+      "signSolutionAnalyzer": 4
+     }
+    },
+    "quiz": {
+     "lessons": 0,
+     "questions": 0,
+     "builtPerStudent": 0,
+     "versionsTried": 0,
+     "versionsServerCanMark": 0,
+     "byKind": {}
+    }
+   },
+   {
+    "folder": "docs/assignments",
+    "files": 6,
+    "filesThatDidNotCompile": 0,
+    "dol": {
+     "lessons": 5,
+     "questions": 8,
+     "builtPerStudent": 1,
+     "versionsTried": 12,
+     "versionsServerCanMark": 12,
+     "byKind": {
+      "representationBridge": 2,
+      "systemsWorkspace": 2,
+      "multiAnswer": 4
+     }
+    },
+    "quiz": {
+     "lessons": 0,
+     "questions": 0,
+     "builtPerStudent": 0,
+     "versionsTried": 0,
+     "versionsServerCanMark": 0,
+     "byKind": {}
+    }
+   }
+  ]
+ },
+ "markingStepAlone": {
+  "rounds": 5,
+  "madeUpStudentsPerQuestion": 2,
+  "versionsRead": 224,
+  "answerBoxes": {
+   "questionsVersionsOrCases": 145,
+   "outcome": {
+    "right": 145,
+    "notRight": 0,
+    "refused": 0
+   },
+   "all": {
+    "count": 725,
+    "medianMs": 0.1,
+    "p5Ms": 0,
+    "p95Ms": 0.4,
+    "bestMs": 0,
+    "worstMs": 1.4
+   },
+   "byKind": {
+    "multiAnswer": {
+     "count": 725,
+     "medianMs": 0.1,
+     "p5Ms": 0,
+     "p95Ms": 0.4,
+     "bestMs": 0,
+     "worstMs": 1.4
+    }
+   }
+  },
+  "tools": {
+   "questionsVersionsOrCases": 237,
+   "outcome": {
+    "right": 0,
+    "notRight": 159,
+    "refused": 78
+   },
+   "all": {
+    "count": 795,
+    "medianMs": 0,
+    "p5Ms": 0,
+    "p95Ms": 0.3,
+    "bestMs": 0,
+    "worstMs": 1.6
+   },
+   "byKind": {
+    "relationMapping": {
+     "count": 45,
+     "medianMs": 0,
+     "p5Ms": 0,
+     "p95Ms": 0.1,
+     "bestMs": 0,
+     "worstMs": 0.2
+    },
+    "transformationsLab": {
+     "count": 60,
+     "medianMs": 0,
+     "p5Ms": 0,
+     "p95Ms": 0.2,
+     "bestMs": 0,
+     "worstMs": 1.6
+    },
+    "systemsWorkspace": {
+     "count": 330,
+     "medianMs": 0,
+     "p5Ms": 0,
+     "p95Ms": 0.3,
+     "bestMs": 0,
+     "worstMs": 0.8
+    },
+    "matrixLab": {
+     "count": 60,
+     "medianMs": 0.1,
+     "p5Ms": 0,
+     "p95Ms": 0.3,
+     "bestMs": 0,
+     "worstMs": 1
+    },
+    "intervalNumberLine": {
+     "count": 15,
+     "medianMs": 0,
+     "p5Ms": 0,
+     "p95Ms": 0.1,
+     "bestMs": 0,
+     "worstMs": 0.1
+    },
+    "graphAnalysis": {
+     "count": 45,
+     "medianMs": 0,
+     "p5Ms": 0,
+     "p95Ms": 0,
+     "bestMs": 0,
+     "worstMs": 0.1
+    },
+    "polynomialWorkshop": {
+     "count": 120,
+     "medianMs": 0.1,
+     "p5Ms": 0,
+     "p95Ms": 0.3,
+     "bestMs": 0,
+     "worstMs": 0.4
+    },
+    "signSolutionAnalyzer": {
+     "count": 120,
+     "medianMs": 0,
+     "p5Ms": 0,
+     "p95Ms": 0.1,
+     "bestMs": 0,
+     "worstMs": 0.6
+    }
+   }
+  },
+  "firstTimeEachCaseRan": {
+   "count": 304,
+   "medianMs": 0.1,
+   "p5Ms": 0,
+   "p95Ms": 0.4,
+   "bestMs": 0,
+   "worstMs": 1.4
+  },
+  "noTimeForTheseKinds": [
+   "functionCharacteristics",
+   "stepAlgebra"
+  ]
+ },
+ "pressOnEmulators": {
+  "exitTicket": {
+   "warm": {
+    "pressToReply": {
+     "count": 58,
+     "medianMs": 162,
+     "p5Ms": 117.1,
+     "p95Ms": 261.2,
+     "bestMs": 107.4,
+     "worstMs": 320.4
+    },
+    "ofWhichServer": {
+     "count": 58,
+     "medianMs": 86.3,
+     "p5Ms": 60.2,
+     "p95Ms": 160,
+     "bestMs": 49.9,
+     "worstMs": 213.8
+    },
+    "typed": {
+     "count": 28,
+     "medianMs": 165.2,
+     "p5Ms": 142.7,
+     "p95Ms": 259.6,
+     "bestMs": 118.4,
+     "worstMs": 259.7
+    },
+    "choice": {
+     "count": 30,
+     "medianMs": 154.9,
+     "p5Ms": 116.1,
+     "p95Ms": 295.9,
+     "bestMs": 107.4,
+     "worstMs": 320.4
+    }
+   },
+   "firstPressAfterAStartMs": [
+    2259.1,
+    2289.2
+   ],
+   "presses": 60,
+   "acceptedAndMarkedByServer": 60,
+   "missed": []
+  },
+  "quizOfMadeUpQuestions": {
+   "warm": {
+    "pressToReply": {
+     "count": 59,
+     "medianMs": 186.9,
+     "p5Ms": 129.1,
+     "p95Ms": 291.5,
+     "bestMs": 113.4,
+     "worstMs": 307.9
+    },
+    "ofWhichServer": {
+     "count": 59,
+     "medianMs": 102.3,
+     "p5Ms": 58.1,
+     "p95Ms": 156.9,
+     "bestMs": 47.1,
+     "worstMs": 175.5
+    },
+    "typed": {
+     "count": 29,
+     "medianMs": 189.3,
+     "p5Ms": 136.4,
+     "p95Ms": 291.5,
+     "bestMs": 128,
+     "worstMs": 307.9
+    },
+    "choice": {
+     "count": 30,
+     "medianMs": 184.6,
+     "p5Ms": 129.1,
+     "p95Ms": 274.1,
+     "bestMs": 113.4,
+     "worstMs": 291.5
+    }
+   },
+   "firstPressAfterAStartMs": [
+    2189.3
+   ],
+   "presses": 60,
+   "acceptedAndMarkedByServer": 60,
+   "missed": []
+  }
+ },
+ "noInternetToday": [
+  {
+   "role": "dol",
+   "student": "910004",
+   "seen": [
+    {
+     "moment": "online, question open",
+     "words": [
+      "Submit",
+      "your only try"
+     ]
+    },
+    {
+     "moment": "connection lost, before answering",
+     "words": [
+      "Submit",
+      "your only try"
+     ]
+    },
+    {
+     "moment": "three seconds after Submit, still offline",
+     "words": [
+      "CORRECT",
+      "Correct! This question is complete.",
+      "Waiting for connection · 1 answer saved on this device, not recorded yet.",
+      "Device reporting unavailable (callable-internal); locally saved work is unchanged."
+     ]
+    },
+    {
+     "moment": "offline, after pressing Next",
+     "nextQuestionOpened": true
+    },
+    {
+     "moment": "back online, first question opened again",
+     "words": [
+      "CORRECT"
+     ]
+    }
+   ],
+   "serverHadItWhileOffline": false,
+   "secondsFromReconnectToRecorded": 0.3
+  },
+  {
+   "role": "quiz",
+   "student": "910004",
+   "seen": [
+    {
+     "moment": "online, question open",
+     "words": [
+      "Awaiting teacher release",
+      "Submit",
+      "your only try"
+     ]
+    },
+    {
+     "moment": "connection lost, before answering",
+     "words": [
+      "Awaiting teacher release",
+      "Submit",
+      "your only try"
+     ]
+    },
+    {
+     "moment": "three seconds after Submit, still offline",
+     "words": [
+      "Awaiting teacher release",
+      "Response submitted",
+      "Feedback opens later",
+      "THIS QUESTION IS CLOSED — KEEP GOING",
+      "Your answer is saved. You will see whether it is right when your teacher shares the results.",
+      "Waiting for connection · 1 answer saved on this device, not recorded yet.",
+      "Device reporting unavailable (callable-internal); locally saved work is unchanged."
+     ]
+    },
+    {
+     "moment": "offline, after pressing Next",
+     "nextQuestionOpened": true
+    },
+    {
+     "moment": "back online, first question opened again",
+     "words": [
+      "Awaiting teacher release",
+      "Response submitted",
+      "Feedback opens later",
+      "THIS QUESTION IS CLOSED — KEEP GOING",
+      "Your answer is saved. You will see whether it is right when your teacher shares the results."
+     ]
+    }
+   ],
+   "serverHadItWhileOffline": false,
+   "secondsFromReconnectToRecorded": 0.3
+  }
+ ],
+ "rawPresses": [
+  {
+   "role": "dol",
+   "student": "910001",
+   "firstAfterStart": true,
+   "recordedByServer": 20,
+   "ms": [
+    2259.1,
+    175.6,
+    217.4,
+    163.3,
+    159.5,
+    120.3,
+    182.6,
+    147.9,
+    193.3,
+    155.5,
+    166.7,
+    124.5,
+    118.4,
+    163.7,
+    145.7,
+    117.1,
+    148.8,
+    121.9,
+    160.6,
+    142
+   ],
+   "serverMs": [
+    2082.8,
+    106.9,
+    106.9,
+    90.5,
+    61.9,
+    64.7,
+    86.8,
+    84.1,
+    90.3,
+    89.6,
+    81.8,
+    68.2,
+    49.9,
+    85.7,
+    73.2,
+    61.5,
+    73.9,
+    70.6,
+    87.2,
+    78.8
+   ]
+  },
+  {
+   "role": "quiz",
+   "student": "910001",
+   "firstAfterStart": false,
+   "recordedByServer": 20,
+   "ms": [
+    179.3,
+    158.7,
+    170.1,
+    185.9,
+    168.9,
+    150.7,
+    171.6,
+    163.1,
+    180.1,
+    181,
+    228,
+    190.7,
+    202.2,
+    218.9,
+    223.5,
+    219,
+    241.8,
+    152,
+    141.8,
+    197.7
+   ],
+   "serverMs": [
+    64.9,
+    72.6,
+    80.5,
+    90.8,
+    78.6,
+    65.3,
+    91,
+    88.2,
+    66.3,
+    102.5,
+    108.9,
+    104.1,
+    124.8,
+    122.6,
+    121.3,
+    131.8,
+    135.5,
+    89.2,
+    71.9,
+    112.5
+   ]
+  },
+  {
+   "role": "quiz",
+   "student": "910002",
+   "firstAfterStart": true,
+   "recordedByServer": 20,
+   "ms": [
+    2189.3,
+    291.5,
+    307.9,
+    274.1,
+    161.9,
+    183.2,
+    291.5,
+    227.8,
+    231.5,
+    177.7,
+    255.9,
+    148.7,
+    189.3,
+    159.3,
+    186.9,
+    151.7,
+    190.8,
+    201.3,
+    209.4,
+    257.1
+   ],
+   "serverMs": [
+    2052.9,
+    165.1,
+    175.5,
+    133.9,
+    81.7,
+    102.3,
+    156.9,
+    128.7,
+    131.2,
+    98.7,
+    150.9,
+    63.7,
+    101.5,
+    79.2,
+    99.3,
+    66.7,
+    118.1,
+    111.1,
+    118.6,
+    153.6
+   ]
+  },
+  {
+   "role": "dol",
+   "student": "910002",
+   "firstAfterStart": false,
+   "recordedByServer": 20,
+   "ms": [
+    146.6,
+    139.5,
+    155.1,
+    154.3,
+    145.7,
+    150.5,
+    142.7,
+    200.8,
+    192.4,
+    137,
+    150.4,
+    239.5,
+    214.9,
+    187,
+    248.2,
+    261.2,
+    259.7,
+    295.9,
+    259.6,
+    320.4
+   ],
+   "serverMs": [
+    70.3,
+    68.4,
+    65.8,
+    78.4,
+    65.1,
+    90.9,
+    63.4,
+    107,
+    100.8,
+    80.6,
+    70,
+    142.2,
+    106.2,
+    110.6,
+    134.9,
+    153.2,
+    160,
+    208.5,
+    150.1,
+    213.8
+   ]
+  },
+  {
+   "role": "dol",
+   "student": "910003",
+   "firstAfterStart": true,
+   "recordedByServer": 20,
+   "ms": [
+    2289.2,
+    194,
+    241.8,
+    129.7,
+    148.7,
+    107.4,
+    143,
+    129.1,
+    146.6,
+    194.8,
+    190.1,
+    146.7,
+    163.7,
+    116.1,
+    201.1,
+    175.8,
+    204,
+    180.8,
+    209.3,
+    195.2
+   ],
+   "serverMs": [
+    2087.1,
+    107.9,
+    122.9,
+    60.2,
+    74.7,
+    50.5,
+    61.4,
+    73.5,
+    71.4,
+    120.3,
+    98.9,
+    79.5,
+    80.2,
+    62.2,
+    98.9,
+    104.6,
+    92.8,
+    108,
+    97.6,
+    108.9
+   ]
+  },
+  {
+   "role": "quiz",
+   "student": "910003",
+   "firstAfterStart": false,
+   "recordedByServer": 20,
+   "ms": [
+    230.9,
+    113.4,
+    136.4,
+    155.1,
+    172,
+    171.3,
+    128,
+    133.2,
+    137.1,
+    129.1,
+    167.1,
+    196.7,
+    230.3,
+    242.1,
+    214.9,
+    239.3,
+    212.6,
+    220.1,
+    170.4,
+    235.7
+   ],
+   "serverMs": [
+    105.5,
+    47.1,
+    62.5,
+    73.7,
+    79,
+    90.7,
+    56.4,
+    58.1,
+    60.1,
+    62.2,
+    77.1,
+    113.2,
+    112.5,
+    125.5,
+    117.3,
+    153.5,
+    117.3,
+    133,
+    92.3,
+    141.5
+   ]
+  }
+ ]
+}
