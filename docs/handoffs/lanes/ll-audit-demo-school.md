@@ -37,7 +37,17 @@ All of it together, rebuilt here: tree `affaebbd76dacf68dbf8ec9eacf2ff969acad74d
 | CI's plain checks and lint | All exit 0 but `audit:theme-colors`, red with the same output on `6816b351a` alone |
 | CI's `student-teacher-journeys` | Running, 22 jobs |
 
-**Not run on `58fc4d254`:** the whole platform suite, `tests/tools`, CI's plain checks and its browser jobs. They wait for the lane's new cuts.
+**`main` moved to `5e709c6d28ac`** (four files; the set touches none of them). Put on top of the tree above they apply cleanly: `1a8292422123deb840d8d7beae44fcc7cad950a2`. Run there, 11:58 UTC:
+
+| Check | Result |
+| --- | --- |
+| `tests/tools` | 2,031 of 2,031 |
+| CI's plain checks and lint | All exit 0 but `audit:theme-colors`, red with the same output on `58fc4d254` alone |
+| `switchLedger.test.mjs` and the platform test that uses `functionOperationsMath.mjs` | 21 of 21 |
+
+The browser jobs still running on `6816b351a` are on the earlier `main`, `c9734b4b6`. They finish there, as the lead ruled.
+
+**Not run on `58fc4d254`:** the whole platform suite and CI's browser jobs. They wait for the lane's new cuts.
 
 ### 23 December 2026, 10:55 UTC: THE FIFTEEN
 
