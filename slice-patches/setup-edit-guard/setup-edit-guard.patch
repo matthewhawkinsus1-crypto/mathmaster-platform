@@ -1,8 +1,8 @@
 From 1f109f6f5d3383b02ad4309e12ab3e252ba194d8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 03:30:38 +0000
-Subject: [PATCH] Review / Edit Setup asks the server who has work, and says
- why a save was refused
+Subject: [PATCH 1/2] Review / Edit Setup asks the server who has work, and
+ says why a save was refused
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
 ---
@@ -1021,6 +1021,55 @@ index 000000000..cd8705245
 +  assert.match(readFileSync('src/app/teacher/TeacherWorkspace.jsx', 'utf8'), /saveProblem=\{assignmentPreflight\.saveProblem\}/);
 +  assert.match(readFileSync('src/components/teacher/LessonPreflightModal.jsx', 'utf8'), /<div role="alert" data-preflight-save-problem/);
 +});
+-- 
+2.43.0
+
+
+From 34eaef35f84248ba0de267c24fe03ce59d55fa0f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 04:22:44 +0000
+Subject: [PATCH 2/2] Edit Setup guard: a root administrator's question is held
+ by a test; two limits written down
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ docs/plans/switch-ledger/notes/setup-edit-guard.md | 4 ++--
+ tests/platform/setupEditGuard.test.mjs             | 6 ++++++
+ 2 files changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/notes/setup-edit-guard.md b/docs/plans/switch-ledger/notes/setup-edit-guard.md
+index 4dc9d6d1d..1361011dc 100644
+--- a/docs/plans/switch-ledger/notes/setup-edit-guard.md
++++ b/docs/plans/switch-ledger/notes/setup-edit-guard.md
+@@ -23,9 +23,9 @@
+ 
+ **What does not change.** The server, the database rules, creating a lesson, and Dates & Classes, which has its own save.
+ 
+-**Limits.** The check and the save are two steps, so a student who submits between them is not seen. "Work" is a grade record, as before: an answer typed and not submitted does not count.
++**Limits.** The check and the save are two steps, so a student who submits between them is not seen. "Work" is a grade record, as before: an answer typed and not submitted does not count. A student who worked in the lesson and has since moved to another teacher is not seen, because the question goes by the teacher on the student's record.
+ 
+-**Reads.** One read of this teacher's grade records when the review opens, and one more when a held thing is saved. It is the same question the Grades tab asks.
++**Reads.** One read of this teacher's grade records when the review opens, and one more when a held thing is saved. It is the same question the Grades tab asks. For a root administrator that is every grade record in the district.
+ 
+ **First load, by content.** About 53 compressed bytes (96 raw) more on the teacher's Home. The student's Home gains no code: one file differs by a single compressed byte, in its list of file names. The check itself loads with the assignment tools.
+ 
+diff --git a/tests/platform/setupEditGuard.test.mjs b/tests/platform/setupEditGuard.test.mjs
+index cd8705245..e88a8fd57 100644
+--- a/tests/platform/setupEditGuard.test.mjs
++++ b/tests/platform/setupEditGuard.test.mjs
+@@ -40,6 +40,12 @@ test('who has work is asked of the server, and an empty or gradeless list is nev
+   assert.equal(asked.length, 0);
+ });
+ 
++test('a root administrator is asked about every student, not only their own', async () => {
++  const asked = [];
++  assert.equal(await lessonHasStudentWork({ db: {}, viewer: { ...viewer, isRootAdmin: true }, assignmentId: 'a1', fs: reader([record('s1', ['a1'])], asked) }), true);
++  assert.deepEqual(asked, ['grades'], 'the whole collection, with no teacher named');
++});
++
+ test('a read that fails is not "no work"', async () => {
+   await assert.rejects(lessonHasStudentWork({ db: {}, viewer, assignmentId: 'a1', fs: reader(new Error('unavailable')) }), /unavailable/);
+ });
 -- 
 2.43.0
 
