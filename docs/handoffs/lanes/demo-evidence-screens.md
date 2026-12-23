@@ -12,7 +12,7 @@ Base: `main` `5f52032a5c5c39744a0ab0a6c81463e450dfc3f5`. **Each waits for the ow
 | `QUESTION-BENCH-SUBMIT-COUNTS` | An answer submitted on the bench is kept as right or wrong, where it was kept as skipped | `66d6fa801d00944f217a05e5e52b914fad773f321eeefbbf8f0ec5c6dc4fc507` | `09376669fd5eb4524fb68831e44fc8b9f0007d88`, on top of the bench patch |
 | `HONORS-MIX-READS-SECTIONS` | Class & Bell Schedule → an Honors class shows "Recent sequence: 96% core · 4% prerequisite · 0% CCMR", where it showed only the target | `a7bc72f2222c92a36cc426822975bb2c705d569006cc136a3a1437bf9259855c` | `83c8cfc416cb120fcba06fb83086367c0fa29809` |
 
-All three together: tree `8d1eb1a30224fb0d6e5d4e6bdf2eb88f6e892ccf`. Pictures: [the bench](demo-evidence-screens/18-question-bench-after.jpg), [the Honors mix](demo-evidence-screens/19-honors-mix-after.jpg).
+All three together: tree `8d1eb1a30224fb0d6e5d4e6bdf2eb88f6e892ccf`. **`main` has since moved to `06dfdc16382a`;** it changed none of the files these patches use. There all three apply with `git am` (tree `8f1fde5ac70a007085f7acaa47c15a2a7b547b32`), their 12 tests pass and the ledger exits 0. The full suite was not run again there. Pictures: [the bench](demo-evidence-screens/18-question-bench-after.jpg), [the Honors mix](demo-evidence-screens/19-honors-mix-after.jpg).
 
 **Server functions touched:** none. No rules, no `.github/`, nothing under `functions/`. **How a class list is fetched or filtered:** unchanged in all three.
 
@@ -27,7 +27,7 @@ All three together: tree `8d1eb1a30224fb0d6e5d4e6bdf2eb88f6e892ccf`. Pictures: [
 | Lint, whole repository | Exit 0 on all three together |
 | Build, and the first-load check | Exit 0 for each |
 | First load, by content, names held still | 0 bytes more for each: sign-in 135,291, student home 697,349, teacher home 807,594. No first-load file changed |
-| Full platform suite, all three together, alone, four shards | **Still running.** Neither patch is ready for the audit until its counts are here |
+| Full platform suite, all three together, alone, four shards | 22,137 run, 22,135 pass, **0 fail**, 2 skipped. Exit 0 for each shard (5,446; 5,578; 5,561; 5,552). The two skipped are in `retroactiveAccommodationEmulator.test.mjs`, which needs an emulator this run does not start |
 | On screen | Both opened in the made-up school (preview `adf44521d` with the two patches), at 1366 by 768, behind the block. Three lessons, of 13, 37 and 29 questions, listed and drawn. The Submit fix was not opened on screen; its test presses the bench's own answer handler |
 
 **Not checked:** a phone, dark theme, the new teacher view, and every kind of question on the bench.
