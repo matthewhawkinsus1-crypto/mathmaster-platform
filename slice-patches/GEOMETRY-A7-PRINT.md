@@ -22,6 +22,7 @@ The printed worksheet shows what a proof and a figure to move ask, and a key sho
 | Name the moves, write the rule | both figures on a grid | the moves or the rule |
 
 - No student copy holds an answer; tests check it. The order a key prints is graded right by the server's grader.
+- **Correction, 2026-12-23 (audit ten):** not for every proof. When a step follows two ways for the same reason, a "put in order" key can leave a line without a number. PRECALCULUS-E2-AUDIT-FIXES fixes it, so it must be in before the courses are turned on.
 - A question must fit on one page, or the whole export stops. A proof with more than eight statements prints a smaller picture, and one with no room for all its empty lines says "If you need more lines, use the back of the page."
 
 ## What ran
