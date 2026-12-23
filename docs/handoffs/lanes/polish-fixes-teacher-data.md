@@ -2,6 +2,26 @@
 
 Newest first.
 
+## 2026-12-23, 13:18 UTC: main moved to `474dd9eef5ed`; every patch applies, patch N in `vite.config.js` among them
+
+- **Ruling, lanes lead, 13:16 UTC, in full:** "MAIN MOVED A FOURTH TIME, verified by me from git: it is 474dd9eef5ed02152dbe2b71477019801cc1e3ea (short 474dd9eef5ed), since 13:05 UTC (#942, the new student view's first group). Take the hash from `git ls-remote origin main`, not from any message. 32 files differ from 480698680928: new files under src/app/student/next, src/components/student/next and src/platform/student/nextView; src/app/lazyScreens.js; TWO LINES in src/App.jsx; vite.config.js; scripts/lib/ciAreas.mjs; ledger records; tests under tests/platform. Its CI run is 51339391574, pending; the run on 480698680928 (51336252151) reads queued and may be cancelled: cite neither. The only green main to cite remains c9734b4b6bbe (run 51305968648). RULING, same shape: do not restart a run in progress; finish it and label it by its base. Then on 474dd9eef5ed: re-apply, record the new tree, run tests/tools, CI's plain checks, `npm run ledger:switches` on the whole stack against main, the first-load check by content (the app shell and the lazy screens list changed), and the platform tests near your patches. If any patch of yours touches src/App.jsx, src/app/lazyScreens.js or vite.config.js, tell me at once whether it still applies. Write the base change in your status file. No reply needed unless something does not apply or goes red."
+- **One patch touches a named file:** N, `GRADES-DETAILS-WORDS` (held), in `vite.config.js`. It applies with plain `git apply`, ledger exit 0, its own 3 tests pass. Its form without the build setting applies too, 2 of 2. None touches `src/App.jsx` or `src/app/lazyScreens.js`. The lanes lead was told at 13:17.
+- **Not run yet: N's first-load bytes on this main.** N's build setting is there to keep the first load as it is, and #942 changed the shell.
+- **Joined trees on `474dd9eef5ed`, ledger exit 0 for both:** the 18 fixes `f2e0030c13e80753d29b4762be5f6bdecf9aa6e3`; the fixes and the wording patches `bda8768522d81c3617153fd46602e6b0bc335a3b`. Each is the same change as on `480698680928`, line for line, ledger records aside. No re-cut, no new sha256. The platform tests the patches touch pass on the second tree, 380 of 380.
+- **The queue below, first-load comparison included, now runs on `474dd9eef5ed`.** Nothing in it had started. Only the 80 browser jobs stay on `c9734b4b6bbe`.
+
+**Browser jobs since the table below** (tree `ecfa0ee6b670` on `c9734b4b6bbe`; main alone is CI run 51305968648, exit 0 for each):
+
+| Job | Main alone (CI) | With the patches (here) |
+| --- | --- | --- |
+| `pass3-student-screens-2` | 0 | 0 |
+| `teacher` | 0 | 0 |
+| `question-editor` | 0 | 0 |
+| `teams-family-emails` | 0 | **1** |
+
+- **`teams-family-emails`:** two of its steps, `teamsEmailPage.mjs` and `teamsReportCardPage.mjs`, exit 9 with every check `ok`. It is the row in the shared `KNOWN-LOCAL-RESULTS.md`: these drivers answer the outside addresses themselves inside the browser, and the rig's block counts that as a page reached. Nothing left this container. The step for Parent Contact, Failure notices, which a patch here changes, passes.
+- **Correction:** the 12:55 table listed `pass3-student-screens-2` as passed while it was still running. It passed at 13:09. The row is moved here; the count of 17 there was right without it.
+
 ## 2026-12-23, 12:58 UTC: every patch applies on `480698680`; the queued checks now run there
 
 - **Ruling, lanes lead, 12:55 UTC, in full:** "(1) CI IS GREEN ON c9734b4b6bbe: main's own run 51305968648 finished 12:51 UTC, 101 jobs passed, 0 failed, 3 skipped (the three nightly jobs no push runs). You may now cite it as the main-alone leg for anything cut and run on that commit. (2) MAIN MOVED A THIRD TIME: it is 48069868092b since 12:49 UTC (#943 and #902). 21 files differ from 5e709c6d28ac: functions/functionsCommon.js, functions/testCycleFunctions.js, a new functions/shared/heldSecureQuestions.mjs, firestore.rules and its district draft, their ledger records and a note, and tests under tests/integration, tests/platform and tests/rules. Nothing under src/, tests/browser or .github. 5e709c6d28ac will never have a CI result: its run was cancelled before it started. The run on 48069868092b is 51336252151, queued: do not cite it. RULING, same shape as 11:36: do not restart a run in progress; finish it and label every result with its base. Then on 48069868092b: re-apply, record the new tree, run tests/tools, CI's plain checks, `npm run ledger:switches` on the whole stack against main, and the platform tests near your patches. In addition, because server functions and rules changed: if your patches touch functions/, a Test Cycle or secure Test screen, or anything that reads those callables, run the rules suite, the emulator suites that read a changed file, and the emulator-backed browser jobs nearest your patches again on the new base; a src-only lane says so in one line and names which emulator-backed jobs it re-ran. If a patch touches functions/functionsCommon.js, functions/testCycleFunctions.js or firestore.rules, tell me at once whether it still applies. Write the base change in your status file. No reply needed unless something does not apply or goes red."
@@ -32,7 +52,6 @@ Newest first.
 | `browser-accessibility-new-teacher-view` | 0 | 0 |
 | `pass3-test-cycle-lifecycle` | 0 | 0 |
 | `pass3-test-cycle-rich-tools` | 0 | 0 |
-| `pass3-student-screens-2` | 0 | 0 |
 | `pass3-secure-screens` | 0 | **1** |
 
 - **`pass3-secure-screens`:** one step of the job is red, "Moving through a secure test", with two failures: `backtrackJourney` at Chromebook and phone size, `Browser.setWindowBounds: To resize minimized/maximized/fullscreen window, restore it to normal state first.` It is the row in the shared `KNOWN-LOCAL-RESULTS.md`, word for word: this container's browser refuses the resize, on main too. The other steps of the job ran and passed. **What `backtrackJourney` checks after the resize has not been seen with these patches;** only CI can run it.
