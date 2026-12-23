@@ -13,6 +13,6 @@
 
 **Checks.** Faults planted: 5 of 5 make a unit test fail. The tests run the real `getAssignmentEvidenceSummary` and `manageAssignmentLifecycle` on a database in memory. One line of `testCycleSecureWorkflowWiring.test.mjs` quoted the old read by class; it now holds the new read to the same rule and allows no other. No browser walk, because the page does not change. Lint and build pass; the switch ledger exits 0.
 
-**Audit eight: TAKE**, once the full run is clean. On the Firestore emulator, without this patch a moved student's lesson was deleted for all six kinds of work; with it, every one was refused. The test for each kind was added after that audit, as it asked.
+**Audit eight: TAKE.** On the Firestore emulator, without this patch a moved student's lesson was deleted for all six kinds of work; with it, every one was refused. The test for each kind was added after that audit, as it asked.
 
-**Full test run:** the first, on the earlier base, had one failure in 22,231 tests. `singleClassGuard.test.mjs` pins how many queries of the students go by a single class, and that count may only go down. This patch removes one, so the test asked for its number to be lowered: 5 to 4 for `authoringFunctions.js`, 30 to 29 in all. That is done. On this base: running.
+**Full test run:** the first, on the earlier base, had one failure in 22,231 tests. `singleClassGuard.test.mjs` pins how many queries of the students go by a single class, and that count may only go down. This patch removes one, so the test asked for its number to be lowered: 5 to 4 for `authoringFunctions.js`, 30 to 29 in all. That is done. On this base: 22,289 tests, 22,287 passed, 0 failed, 2 skipped.
