@@ -2,6 +2,11 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-23 (UTC): `main` is `6cfea1a5890e`; the stack to 16 is green
+
+- The whole platform suite, `tests/tools` and the plain checks pass on the stack to 16 (on `dc8f618d28a3`). The one on 9 alone runs now, on `6cfea1a5890e`; until it is through, 9 and all above it stay marked not ready.
+- Every patch file applies unchanged on both newer mains. 38 lesson files changed, and with them 59 printed questions; the sheets were counted again.
+
 ## 2026-12-23 (UTC): 9.R12
 
 - 9.R11 went red on a test of patch 6's own, before it was offered to anyone: its new call stood between the wait for the fonts and the reading of the page. The call is part of that reading now. The test is not touched.
