@@ -1,6 +1,6 @@
 # Delivery: Home on demand, and Home in the first draw (SV-4-3)
 
-**Not gated yet: the full suite is running on this cut.** Behind `NEW_STUDENT_VIEW`, off. Replaces the earlier `SV-4-3` and `SV-4-2c-first-draw`: both changed the same lines.
+**Gated and final.** Behind `NEW_STUDENT_VIEW`, off. Replaces the earlier `SV-4-3` and `SV-4-2c-first-draw`: both changed the same lines.
 
 With the switch on, Home and its frame appear together, with no "Opening…" first, and today's Home is no longer downloaded. The first assignment comes within about 0.15 s of today's on a slow processor. **On a slow network it is still about 0.2 s later.**
 
@@ -10,7 +10,7 @@ With the switch on, Home and its frame appear together, with no "Opening…" fir
 | sha256 | `8410e667a4227c902f1478195d6cf4221e763de90a6bd0aadcb08eb2e3c36f95` |
 | Goes on | tree `d0618dda9b8e`: `main` `3c11bfcef`, then rows 1 to 24 of the places lane's copy `cd2309bbf`, with the new `SV-2b-join-hide` (`96080992`) |
 | Tree after | `1e4b6a3f937b4ab0928f697b504d5870634060c4` |
-| Then | `SV-6-3` and `SV-6-4` apply. `SV-6-5` clashes in one ledger record (`lazyScreens.js`), no app code |
+| Then | `SV-6-3`, `SV-6-4` and `SV-6-5` apply, as the places lane cut them again on this patch |
 | Shared files | `App.jsx` (five folded lines), `lazyScreens.js`, `vite.config.js`; the frame lane's `studentFrameSlot.js` and `StudentFrameChrome.js` |
 
 ## Time to the first assignment
@@ -28,7 +28,7 @@ Production harness builds, processor slowed four times, nothing cached, medians,
 | Chromebook, the same network, all of Home | 5,855 | 6,073 | 218 |
 | Phone, the same network, all of Home | 6,026 | 6,005 | -21 |
 
-- **Is the target met?** Not strictly. The two batches gave 52 and -6 ms on a Chromebook, 78 and 327 on a phone, so the gap is small and the runs are noisy. With the network it is really later on a Chromebook: it downloads about 30 KB more before Home, in more files.
+- **Is the target met?** Not strictly. The two batches gave 52 and -6 ms on a Chromebook, 78 and 327 on a phone, so the runs are too noisy to call the size of the gap. With the network it is really later on a Chromebook: it downloads about 30 KB more before Home, in more files.
 - Before this work the new Home was 952 ms later on a Chromebook and 670 on a phone (an earlier batch, no network added).
 - **What "first assignment" means.** The places lane's script waits for "Linear Relationships — DOL Recovery Check", which today's Home shows early only as a line in "What changed". By that measure: 1,877 today and 2,388 new on a Chromebook, 1,831 and 2,347 on a phone. This table times "Unit 4 Test", the first work a student can start.
 
@@ -58,5 +58,5 @@ Production harness builds, processor slowed four times, nothing cached, medians,
 - Browser, this tree: screens 78, frame 110, places 474 of 474 (the places lane's own run, on `main` `870b3d781`, with the cut before, which differs by one screenshot option in the screens check); all exit 0. On an earlier cut, before `SV-2f`: Grades 89, question 263, bar text 12, exit 0.
 - **Firestore reads:** the places lane's check compares every read, query, listener and call with today's in eight places: the same. It failed on my first version (five more reads opening My Path by its address, one more opening Tests), which is why steps 2 and 5 are as they are.
 - Planted faults: 16 of 16 caught, and the four for the Class Points message and Live Challenge invite (audit seven's suggested tests, added here).
-- `npm run test:platform`: running on this cut. On the cut before (`5d9e9f2d`): 22,255 tests, 22,252 pass, 1 fail, 2 skipped. The failure was a full-page screenshot in the screens check, now changed; that test passes.
+- `npm run test:platform`, this tree: 22,255 tests, **22,253 pass, 0 fail**, 2 skipped, exit 0.
 - Not checked: a real Chromebook, the real server, a screen reader.

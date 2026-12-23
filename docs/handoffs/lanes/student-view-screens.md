@@ -7,7 +7,7 @@ Branch `claude/lane-student-view-screens`, from `main` `c874fbe1d87f`. Everythin
 | 3 | Assignments list, assignment page | Audit seven: take with changes. The changes are `SV-3-4-audit.patch`. Gated: 22,142 pass, 0 fail. Notes: `slice-patches/SV-3-delivery.md` |
 | 4 | Home | Audit seven: **take**, after slice 3. `SV-4-2b-estimate.patch` adds "estimate" to the projected TEAMS grade (the integrator's ruling). Gated: 22,142 pass, 0 fail. Notes: `slice-patches/SV-4-delivery.md` |
 | 2b join | "Hide grade" read on these three screens; "Hide" on phone Home | GATED, to land with 2b; with audit seven. Full suite 22,208 pass, 0 fail. `SV-2b-join-hide.patch` (`96080992`). Notes: `slice-patches/SV-2b-join-hide-delivery.md` |
-| 4, Home on demand and the first draw | Today's Home leaves the download, and the new Home and its frame come in the first draw. First assignment 70 ms (Chromebook) and 145 ms (phone) later than today's; about 0.2 s later on a slow network | `SV-4-3-home-on-demand.patch`, last in the stack. Full suite running. Notes: `slice-patches/SV-4-3-home-on-demand-delivery.md` |
+| 4, Home on demand and the first draw | Today's Home leaves the download, and the new Home and its frame come in the first draw. First assignment 70 ms (Chromebook) and 145 ms (phone) later than today's; about 0.2 s later on a slow network | `SV-4-3-home-on-demand.patch`, last in the stack. GATED: full suite 22,253 pass, 0 fail. With audit eleven. Notes: `slice-patches/SV-4-3-home-on-demand-delivery.md` |
 
 ## Settled by the integrator (22 December)
 
