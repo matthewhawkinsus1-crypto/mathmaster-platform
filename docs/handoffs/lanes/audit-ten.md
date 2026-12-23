@@ -20,7 +20,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | GEOMETRY-B2-PROOF-LINES `03cce235b997…` | **TAKE** for the marking, switch off |
 | Tool-sample 3 `e16f4b2a35d3…`, 4 `48b6d2a6d1f6…` | **TAKE**, final. My full run on 1, 3 and 4 together on main `06dfdc163`, tree `5a9c1ec4f4e4`: 22,178 tests, 22,176 pass, 0 fail, 2 skipped |
 | Tool-sample 5 `8e2a95de0e18…`, 7 `07c0d108f9d5…` | **TAKE**, once a full run is clean. 5: count stored keys first. 7: the owner decides |
-| Tool-sample 6, IMPORT-REFUSES-ANOTHER-CURVE, second cut `8070c04f596f…` | **TAKE WITH CHANGES**: the code is right; one line of its own test fails |
+| Tool-sample 6, IMPORT-REFUSES-ANOTHER-CURVE, third cut `595d09836d78…` | **TAKE**, once a full run is clean. Only the one test line changed; 7 of 7 pass |
+| Tool-sample 9, FUNCTION-NOTATION-IS-NOT-A-PRODUCT `fc03a2592fe8…`, on patch 5 | **DO NOT TAKE** this cut: it marks right answers wrong, and four existing tests fail |
 | Tool-sample 8, count of fraction-sum keys `14dcf0f94d66…` | What it counts is right. Whether it may be run is audit four's verdict |
 | GEOMETRY-A6-SHAPES-SWITCH `5fc176f828f8…`, on GEOMETRY-B2 | **TAKE** for the marking, both switches off |
 | PLANE-SPACE-2 to 7, cut again (`48956ac12a21…`, `2b40f5313213…`, `e6d92a531952…`, `6335ac5d4413…`, `c5a5efc8d8c9…`, `04676add4410…`) | **TAKE** for the marking, switch off, each once its full run is clean. **Patches 2 and 3 are final**: the lane reports 22,117 tests, 0 fail, 2 skipped on each (their runs, not mine). 4 to 7 were cut again for the screens; every line they change in server code and emulator tests is the same as in the cut I read. The owed change is made: the off build is main's, file for file. The screens are audit eight's |
@@ -877,3 +878,15 @@ What I tried and what it showed went to the lane by message.
 - The test I asked for is there, and the point I raised is closed. The one fault I had shown green that matters is red now; six new faults of mine in the changed lines are all red.
 - **For a student:** steps that follow one too long for the server to check earn nothing until the work is back on a state it has checked. The final answer is still marked in full. The server's own page puts such long steps at about 0.5 to 1% of long relation steps.
 - **Gates here:** ledger 0 from CLIENT-VERDICT, lint 0, 2,253 platform and tool tests, 108 of 108 callables. **Not run on this cut:** the full suite, the other emulator files, the two patches together with BLANK-SUBMIT.
+
+## Tool-sample 9, FUNCTION-NOTATION-IS-NOT-A-PRODUCT (`fc03a2592fe8…`, on patch 5, main `44403d0d1`, tree `b0f667f50f0e`): DO NOT TAKE this cut
+
+It mends the fault it is for: `-f(x)` is wrong for `f(-x)`, and `4f(x)` for `f(4x)`. But it takes away right answers that main accepts.
+
+- **Four existing tests fail:** two in `editorKeySpellings.test.mjs` and two in `functionNameForms.test.mjs`. All pass on patch 5 alone.
+- **1. The same thing in the brackets, written another way, is wrong now.** In an ordinary answer box, through the real server grader, right on main and wrong here: `f(2^{x})` for `f(2^x)`; `f(√x)` for `f(\sqrt{x})`; `f(\sin(x))` for `f(\sin x)`; `f(\frac{1}{x+1})` for `f(1/(x+1))`. Where the inside is not a polynomial, the two are compared as text.
+- **2. The order of a product is lost.** `f(x)(x+1)` for `(x+1)f(x)` is wrong now in an ordinary box.
+- **3. `h`, `f` or `g` as a quantity.** In a box graded as an expression, `hx+2h` and `(x+2)h` for `h(x+2)` are wrong now, and so is `(hx+5h)/2` for `h(x+5)/2`, the area of a trapezoid.
+- **Still right, as on main, and not equal:** `3V(r)` for `V(3r)`, `2C(n)` for `C(2n)`, `-k(x)` for `k(-x)`. Not owed.
+- **Owed:** 1 and 2 mended, the four tests green, 3 answered, and a test for each.
+- Ledger 0 from main, lint 0; 1,005 of 1,009 grading tests pass. **Not run:** the full suite, the build, the emulator.
