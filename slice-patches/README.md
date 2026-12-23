@@ -11,6 +11,7 @@ Branch `claude/lane-last-three-switches`, cut from `main` `e281c2f33`. Nothing h
 | **R6** | `scopeJobWalks` on, one commit on the tip, without R5 | **GATED GREEN.** [`r6-on-630dbeb6/R6.patch`](r6-on-630dbeb6/R6.patch), sha256 `8f05990b…d4cd`, tree `4277120e…`. Record: "R6 on `630dbeb6`" below |
 | **R6-T** | tests only, one commit on R6: the seven scoped walks' indexes are in `firestore.indexes.json`, and the answer history reduction is held scoped (audit four's two findings on R6, row `72586b2b7`) | **GATED GREEN.** [`r6t-on-630dbeb6/R6-T.patch`](r6t-on-630dbeb6/R6-T.patch), sha256 `05e60127…87c1`, tree `e979f806…`. Record: "R6-T on `630dbeb6`" below |
 | **Guard** | RELEASE-REFUSES-WITHOUT-READINESS: the release that turns `claimRequired` on is refused without the readiness report; readiness line 25. Tools and tests only, one commit on R6-T | **GATED GREEN; audit four: TAKE, nothing owed (23 December, 01:18 UTC).** Re-cut after its TAKE WITH CHANGES on the first cut. sha256 `aab91903…2ec2`, tree `9ac1cac7…`; the first cut (`527983bd…`) is superseded. [`guard-on-630dbeb6/RELEASE-REFUSES-WITHOUT-READINESS.patch`](guard-on-630dbeb6/RELEASE-REFUSES-WITHOUT-READINESS.patch), sha256 `527983bd…8345`, tree `9c30a83f…`. Record: "RELEASE-REFUSES-WITHOUT-READINESS on `630dbeb6`" below |
+| **BASE-SEEDS** | tests only, one commit on the guard: nine class seeds in eight test files carry the district | **GATED GREEN.** [`base-seeds-on-630dbeb6/BASE-SEEDS.patch`](base-seeds-on-630dbeb6/BASE-SEEDS.patch), sha256 `d9a023ab…5c97`, tree `15ec8eb9…`. Delivered to audit four 2026-12-23; verdict awaited. One driver finding is left that `main` has too (below). |
 | R5 | `claimRequired` on, one commit on R6-T (to be re-parented onto the guard) | cut (tree `5f6488ae…`); **GATE GREEN, JOURNEYS NOT RUN; not delivered, and it will change** (the gap below). On that tree: platform and tools 24,165 of 24,169 pass, 0 fail, 4 skipped; lint 700 as its parent; build byte-identical; 277 functions identical; ledger against its parent exit 0; 38 emulator suites all exit 0, 1,573 of 1,573; five mutations red. No patch file is in this folder until the driver run is done on the next tip |
 | R7 | `knownDistrictsFromRecords` on, one commit on R5 | cut (tree `e36528a2…`); **GATE GREEN, JOURNEYS NOT RUN; not delivered, and it will change** with R5. On that tree: platform and tools 24,169 of 24,173 pass, 0 fail, 4 skipped; lint 700 as its parent; build byte-identical to R5's; 277 functions identical; ledger against its parent exit 0; 38 emulator suites all exit 0, 1,576 of 1,576; six mutations red. No patch file is in this folder until the driver run is done on the next tip |
 
@@ -26,6 +27,7 @@ The four fixes beneath R5 are on `main`: R5-PRE and R5-PRE2 (#864), R5-PRE3 (#87
 | --- | --- |
 | `r6-on-630dbeb6/` | **The current `R6.patch`** (on the new claims tip, without R5) and the proofs of its gate: the mutation runs, both ledger runs, one line per emulator suite. |
 | `r6t-on-630dbeb6/` | **`R6-T.patch`** and the proofs of its gate: the mutation runs (with the emulator case), the ledger run, one line per emulator suite. |
+| `base-seeds-on-630dbeb6/` | **`BASE-SEEDS.patch`** and its proofs: the driver list on the base, the eight base reds on the patch, the ledger run, one line per emulator suite. |
 | `guard-on-630dbeb6/` | **`RELEASE-REFUSES-WITHOUT-READINESS.patch`** and the proofs of its gate: the mutation runs, the ledger run, one line per emulator suite. |
 | `r5-on-claims-tip/` | The earlier `R5.patch` (old order, superseded) and the proofs of its gate: the first gate's 29 failures by file, the mutation runs, both ledger runs, one line per emulator suite. |
 | `r6-on-claims-tip/` | The earlier `R6.patch` (on R5, superseded) and the proofs of its gate: the mutation runs, both ledger runs, one line per emulator suite; and `weekStart.probe.mjs` with its output, which week the weekly Path job publishes by a class's week start. |
@@ -177,6 +179,44 @@ Each file was put back after its run. The runs: [`r6t-on-630dbeb6/mutations.txt`
 - The browser drivers and the journeys workflow's emulator test (the gap above). This patch touches none of their files.
 - Whether the seven indexes are built in the real project: no test here can say; that is the operator's hard stop in R6's steps.
 - Anything against a real Firebase project.
+
+## BASE-SEEDS on `630dbeb6` (tests only; GATED GREEN, 2026-12-23)
+
+Cut on the lead's ruling of 2026-12-22, 22:08 UTC, placed after the guard and before R5 (00:18 UTC, 23 December). The readiness lane meant to land these seed fixes and was archived first; they are not on `claude/lane-first-release-readiness` (`961ae6db`).
+
+| | |
+| --- | --- |
+| Base | `claude/pr-district-claims` `630dbeb6e4e1ddaf59cb32d6a12ba9ff9cbc18e7`, then R6, R6-T and the guard (tree `9ac1cac7373daa998864cbe7aac5fcb36412c7d4`) |
+| Patch | [`base-seeds-on-630dbeb6/BASE-SEEDS.patch`](base-seeds-on-630dbeb6/BASE-SEEDS.patch), sha256 `d9a023ab5ee662401fe01ac5efbb66500e1c6bb873e0cd4924e7fac5bc855c97` |
+| Tree | `15ec8eb990bc09e66c3c10cf39ddce6260be2300` |
+| Commit | working commit `2e77236bc31e043c98341930a2a5593b2dc85024`; `git am --committer-date-is-author-date` on the guard as rebuilt from its patch gives `5cc53913100a83d57437b72823714b1d040a628e`, the same tree |
+| Size | 8 files, +34/-9, all under `tests/` |
+| Must not be merged without | R1 to R4, the four fixes, R6, R6-T and the guard (it sits on them). It changes no product code, so it may also land earlier. |
+
+**What it is.** Eight test drivers seed a class with no district. On the claims tip the server reads a student's district, and a grade record's, from the class, so each driver was red before any later patch. Each class seed now also carries `[DISTRICT_FIELD]: resolveDistrictProfile().id`, the way `tests/integration/canonicalPersistenceHarness.mjs` already seeds its own class and the way the backfill stamps every class. Nine seeds: one each in `graphFeatureRushGame`, `lineGraphGame`, `liveChallengeShellQa`, `liveChallengeTeachingQa`, `liveChallengeProjectorPrivacyQa`, `testCycleRichToolQa` and `retroactiveAccommodationEmulator.test.mjs` (its first seed only; the test that uses the second passes on the base), two in `testCycleLifecycleQa`. No assertion is changed, no test is skipped, nothing else is added to any seed.
+
+**What a person in the current district sees change.** Nothing: no file outside `tests/` changes. 782 of 783 built files are byte-identical to the guard's; the 783rd is `dist/.vite/manifest.json`, which differs only in how it spells paths into `node_modules`, because this worktree has its own `npm ci` and the guard's had a link (the browser drivers need a real install). First-load check exit 0. 277 functions, every definition identical to the guard's.
+
+**Each fix red on the base first.** The driver list (33 items) on `630dbeb6e4e1`, one at a time: [`drivers-on-the-base.txt`](base-seeds-on-630dbeb6/drivers-on-the-base.txt). 25 pass, 8 fail, and these are the 8 files' drivers. Five say why in words ("This student's class is not assigned to a district yet", or the grade sync's "nothing the browser cannot write gives this record's district"); `lineGraphGame` and the two test-cycle drivers only timed out on the base. On the patch: [`the-eight-on-base-seeds.txt`](base-seeds-on-630dbeb6/the-eight-on-base-seeds.txt). Seven are green: the retroactive accommodation test 2 of 2, `liveChallengeShellQa`, the two live-challenge npm drivers, `lineGraphGame` (no findings), `testCycleLifecycleQa` (81 checks), `testCycleRichToolQa` (490 checks).
+
+**One finding is left, and it is not a seed.** `graphFeatureRushGame` passes every scenario but `inequality-phones`: "no prompt of one line and one of two came" on the 360-pixel phone (every prompt measured one line). The same scenario, run alone, fails the same way on `main` `e9327740ce0d` in this container with no district patch at all. So it is red on `main` or it is this container's fonts; not known which from here. On the base it was hidden because the district refusal stopped the driver earlier. Not touched; told to the lead.
+
+**Planted fault.** The stamp taken off the retroactive accommodation test's seed: 1 pass, 1 fail (with it: 2 pass). For the seven browser drivers the planted fault is the base itself: the same file without the stamp is what ran red in `drivers-on-the-base.txt`. No separate mutation run was made for them.
+
+**The gate, on tree `15ec8eb9`.**
+
+| Check | Result |
+| --- | --- |
+| Platform and tools tests | 24,184: 24,179 pass, **1 fail**, 4 skipped, in the run. The 1: `deploymentVouches` found `tests/browser/emulator/firestore-debug.log`, which my own driver run had left in that worktree a few minutes earlier (an ignored file the test rightly does not allow). Log removed; that file then 13 of 13. **The whole suite was not run again.** |
+| Lint | 700 warnings, the same as the parent; none new |
+| Build | exit 0; 782 of 783 files identical to the guard's (the manifest, above) |
+| First load | exit 0 |
+| `build:firebase` | exit 0 |
+| Functions manifest | 277, every definition identical to the guard's |
+| Ledger against the parent | exit 0 ([`ledger-against-parent.txt`](base-seeds-on-630dbeb6/ledger-against-parent.txt)); against `main`: owed at a `main` that has the stack |
+| Emulator suites | 38 suites, 1,565 of 1,565 ([`emulators.txt`](base-seeds-on-630dbeb6/emulators.txt)); `test:rules` 422 of 422 |
+
+**NOT RUN.** The other 25 driver items on the patch (they passed on the base and none of their files changed). The platform suite a second time after the leftover log was removed. Anything against a real project. The CI workflow itself.
 
 ## RELEASE-REFUSES-WITHOUT-READINESS on `630dbeb6`: the release guard, on R6-T, before R5 (RE-CUT after audit four; GATED GREEN, 2026-12-23)
 

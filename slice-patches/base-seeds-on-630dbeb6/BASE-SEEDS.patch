@@ -1,0 +1,225 @@
+From 2e77236bc31e043c98341930a2a5593b2dc85024 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 04:19:57 +0000
+Subject: [PATCH] BASE-SEEDS: nine class seeds in eight test files carry the
+ district
+
+Tests only. On the claims tip 630dbeb6e4e1 (stampNewWrites, issueDistrictClaim and
+requestDistrictFromAccount on), eight drivers that load the server's code were
+red before any later patch: each seeds a class with no district, and the server
+reads a student's district, and a grade record's, from the class. Each class
+seed now carries the current district's id, as the backfill stamps every class
+and as tests/integration/canonicalPersistenceHarness.mjs already seeds its own.
+No assertion changes, no test is skipped, nothing else is added to any seed.
+The readiness lane meant to land these and was archived first; cut here on the
+lead's ruling of 2026-12-22, 22:08 UTC.
+
+https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
+---
+ tests/browser/graphFeatureRushGame.mjs                   | 5 ++++-
+ tests/browser/lineGraphGame.mjs                          | 5 ++++-
+ tests/browser/liveChallengeProjectorPrivacyQa.mjs        | 5 ++++-
+ tests/browser/liveChallengeShellQa.mjs                   | 5 ++++-
+ tests/browser/liveChallengeTeachingQa.mjs                | 5 ++++-
+ tests/browser/testCycleLifecycleQa.mjs                   | 8 ++++++--
+ tests/browser/testCycleRichToolQa.mjs                    | 5 ++++-
+ tests/platform/retroactiveAccommodationEmulator.test.mjs | 5 ++++-
+ 8 files changed, 34 insertions(+), 9 deletions(-)
+
+diff --git a/tests/browser/graphFeatureRushGame.mjs b/tests/browser/graphFeatureRushGame.mjs
+index 465bc39a..dc40d28d 100644
+--- a/tests/browser/graphFeatureRushGame.mjs
++++ b/tests/browser/graphFeatureRushGame.mjs
+@@ -42,6 +42,8 @@ import http from 'node:http';
+ import os from 'node:os';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ import { roundBarAtNarrowWidths, roundBarProblems } from './support/roundBarFit.mjs';
+ import { explainLateBatches } from './support/lateRushBatches.mjs';
+ import { createRefusalLog } from './support/refusalLog.mjs';
+@@ -219,7 +221,8 @@ const CLASSES = Object.freeze({
+ const studentsOf = (key) => Array.from({ length: CLASSES[key].size }, (_, index) => `${CLASSES[key].classId}-s${String(index + 1).padStart(2, '0')}`);
+ 
+ for (const entry of Object.values(CLASSES)) {
+-  await db.collection('classes').doc(entry.classId).set({ teacherOfRecord: TEACHER, status: 'active', course: entry.course, period: entry.period, name: entry.name });
++  // Stamped as the backfill stamps every class: a student's district is read from their class.
++  await db.collection('classes').doc(entry.classId).set({ teacherOfRecord: TEACHER, status: 'active', course: entry.course, period: entry.period, name: entry.name, [DISTRICT_FIELD]: resolveDistrictProfile().id });
+ }
+ for (const key of Object.keys(CLASSES)) {
+   const batch = db.batch();
+diff --git a/tests/browser/lineGraphGame.mjs b/tests/browser/lineGraphGame.mjs
+index c42e513d..2bde2339 100644
+--- a/tests/browser/lineGraphGame.mjs
++++ b/tests/browser/lineGraphGame.mjs
+@@ -50,6 +50,8 @@ import http from 'node:http';
+ import os from 'node:os';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ import { roundBarAtNarrowWidths, roundBarProblems } from './support/roundBarFit.mjs';
+ 
+ const require = createRequire(import.meta.url);
+@@ -204,7 +206,8 @@ const CLASSES = Object.freeze({
+ const studentsOf = (key) => Array.from({ length: CLASSES[key].size }, (_, index) => `${CLASSES[key].classId}-s${index + 1}`);
+ 
+ for (const entry of Object.values(CLASSES)) {
+-  await db.collection('classes').doc(entry.classId).set({ teacherOfRecord: TEACHER, status: 'active', course: entry.course, period: entry.period, name: entry.name });
++  // Stamped as the backfill stamps every class: a student's district is read from their class.
++  await db.collection('classes').doc(entry.classId).set({ teacherOfRecord: TEACHER, status: 'active', course: entry.course, period: entry.period, name: entry.name, [DISTRICT_FIELD]: resolveDistrictProfile().id });
+ }
+ for (const key of Object.keys(CLASSES)) {
+   const batch = db.batch();
+diff --git a/tests/browser/liveChallengeProjectorPrivacyQa.mjs b/tests/browser/liveChallengeProjectorPrivacyQa.mjs
+index 971f40fe..66b0f5b8 100644
+--- a/tests/browser/liveChallengeProjectorPrivacyQa.mjs
++++ b/tests/browser/liveChallengeProjectorPrivacyQa.mjs
+@@ -57,6 +57,8 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+ import http from 'node:http';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const require = createRequire(import.meta.url);
+ // PLAYWRIGHT_MODULE, else the project's playwright (CI installs it), else
+@@ -253,7 +255,8 @@ const STUDENTS = FIRST.map((first, index) => ({
+ const IDS = STUDENTS.map((student) => student.id);
+ const SILENT = IDS[6]; // never answers: last on every board
+ const EXTENDED = IDS[7];
+-await db.collection('classes').doc(CLASS_ID).set({ teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: 'P5', name: 'Period 5 Algebra I' });
++// Stamped as the backfill stamps every class: a student's district is read from their class.
++await db.collection('classes').doc(CLASS_ID).set({ teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: 'P5', name: 'Period 5 Algebra I', [DISTRICT_FIELD]: resolveDistrictProfile().id });
+ for (const student of STUDENTS) {
+   await db.collection('grades').doc(student.id).set({
+     assignedTeacherEmail: TEACHER, classId: CLASS_ID, classPeriod: 'P5', firstName: student.first, lastName: student.last,
+diff --git a/tests/browser/liveChallengeShellQa.mjs b/tests/browser/liveChallengeShellQa.mjs
+index 201633eb..5c6faff8 100644
+--- a/tests/browser/liveChallengeShellQa.mjs
++++ b/tests/browser/liveChallengeShellQa.mjs
+@@ -76,6 +76,8 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+ import http from 'node:http';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const require = createRequire(import.meta.url);
+ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+@@ -237,7 +239,8 @@ const nameOf = (studentId) => {
+   return `${FIRST[index % FIRST.length]} ${LAST[(index + studentId.length) % LAST.length]}`;
+ };
+ for (const entry of Object.values(CLASSES)) {
+-  await db.collection('classes').doc(entry.classId).set({ teacherOfRecord: TEACHER, status: 'active', course: entry.course, period: entry.period, name: entry.name });
++  // Stamped as the backfill stamps every class: a student's district is read from their class.
++  await db.collection('classes').doc(entry.classId).set({ teacherOfRecord: TEACHER, status: 'active', course: entry.course, period: entry.period, name: entry.name, [DISTRICT_FIELD]: resolveDistrictProfile().id });
+ }
+ for (const key of Object.keys(CLASSES)) {
+   const batch = db.batch();
+diff --git a/tests/browser/liveChallengeTeachingQa.mjs b/tests/browser/liveChallengeTeachingQa.mjs
+index d9dc7db0..79842b44 100644
+--- a/tests/browser/liveChallengeTeachingQa.mjs
++++ b/tests/browser/liveChallengeTeachingQa.mjs
+@@ -49,6 +49,8 @@ import http from 'node:http';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const require = createRequire(import.meta.url);
+ // PLAYWRIGHT_MODULE, else the project's playwright (CI installs it), else
+@@ -187,7 +189,8 @@ const STUDENTS = [
+   { id: `${CLASS_ID}-s05`, first: 'Eli', last: 'Brooks' },
+ ];
+ const [ANA, BEN, ...BOTS] = STUDENTS.map((student) => student.id);
+-await db.collection('classes').doc(CLASS_ID).set({ teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: 'P2', name: 'Period 2 Algebra I' });
++// Stamped as the backfill stamps every class: a student's district is read from their class.
++await db.collection('classes').doc(CLASS_ID).set({ teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: 'P2', name: 'Period 2 Algebra I', [DISTRICT_FIELD]: resolveDistrictProfile().id });
+ for (const student of STUDENTS) {
+   await db.collection('grades').doc(student.id).set({
+     assignedTeacherEmail: TEACHER, classId: CLASS_ID, classPeriod: 'P2', firstName: student.first, lastName: student.last,
+diff --git a/tests/browser/testCycleLifecycleQa.mjs b/tests/browser/testCycleLifecycleQa.mjs
+index 2fdc8d1a..3ff1fe3b 100644
+--- a/tests/browser/testCycleLifecycleQa.mjs
++++ b/tests/browser/testCycleLifecycleQa.mjs
+@@ -51,6 +51,8 @@ import os from 'node:os';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const require = createRequire(import.meta.url);
+ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+@@ -180,7 +182,8 @@ const blueprint = (() => {
+ 
+ const seed = async () => {
+   await Promise.all(families.map(({ id, ...fields }) => db.collection('pathQuestionBank').doc(id).set(fields)));
+-  await db.collection('classes').doc(CLASS_ID).set({ name: 'Algebra I — Period 2', period: 'Period 2', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
++  // Stamped as the backfill stamps every class: a student's district is read from their class.
++  await db.collection('classes').doc(CLASS_ID).set({ name: 'Algebra I — Period 2', period: 'Period 2', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', [DISTRICT_FIELD]: resolveDistrictProfile().id });
+   for (const [label, studentId] of Object.entries(STUDENTS)) {
+     // eslint-disable-next-line no-await-in-loop
+     await db.collection('grades').doc(studentId).set({
+@@ -209,7 +212,8 @@ const stepFamilies = families.filter((family) => family.alignmentKeys[0] === 'te
+ }));
+ const seedStepCycle = async () => {
+   await Promise.all(stepFamilies.map(({ id, ...fields }) => db.collection('pathQuestionBank').doc(id).set(fields)));
+-  await db.collection('classes').doc(STEP.classId).set({ name: 'Algebra I — Period 5', period: 'Period 5', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
++  // Stamped as the backfill stamps every class: a student's district is read from their class.
++  await db.collection('classes').doc(STEP.classId).set({ name: 'Algebra I — Period 5', period: 'Period 5', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', [DISTRICT_FIELD]: resolveDistrictProfile().id });
+   await db.collection('grades').doc(STEP.studentId).set({
+     displayName: 'QA stepper', classId: STEP.classId, classPeriod: 'Period 5', assignedTeacherEmail: TEACHER, status: 'active',
+     // Review done, as ingestion records it.
+diff --git a/tests/browser/testCycleRichToolQa.mjs b/tests/browser/testCycleRichToolQa.mjs
+index b551a0c3..6b688e7e 100644
+--- a/tests/browser/testCycleRichToolQa.mjs
++++ b/tests/browser/testCycleRichToolQa.mjs
+@@ -49,6 +49,8 @@ import os from 'node:os';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const require = createRequire(import.meta.url);
+ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+@@ -184,7 +186,8 @@ const studentFor = (toolId, device, theme) => `RICHQA_${toolId}_${device}_${them
+ 
+ const seed = async () => {
+   const bank = await loadBankFamilies();
+-  await db.collection('classes').doc(CLASS_ID).set({ name: 'Algebra I — Rich Tools', period: 'Period 3', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
++  // Stamped as the backfill stamps every class: a student's district is read from their class.
++  await db.collection('classes').doc(CLASS_ID).set({ name: 'Algebra I — Rich Tools', period: 'Period 3', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', [DISTRICT_FIELD]: resolveDistrictProfile().id });
+   for (const toolId of TOOLS) {
+     const source = bank.find((entry) => entry.id === BANK_FAMILY_BY_TOOL[toolId]);
+     const { id: _id, ...fields } = source;
+diff --git a/tests/platform/retroactiveAccommodationEmulator.test.mjs b/tests/platform/retroactiveAccommodationEmulator.test.mjs
+index 9f3399ad..36a65f69 100644
+--- a/tests/platform/retroactiveAccommodationEmulator.test.mjs
++++ b/tests/platform/retroactiveAccommodationEmulator.test.mjs
+@@ -4,6 +4,8 @@ import { createRequire } from 'node:module';
+ import { canonicalPresentedAssignmentGrade, canonicalPresentedSectionGrade } from '../../src/platform/grading/canonicalGradeProjection.js';
+ import { studentRequiredQuestions } from '../../src/assignmentLifecycle.js';
+ import { buildWorkloadReceipt } from '../../functions/shared/workloadReceipt.mjs';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ // CI runs this against the emulator (the accommodation-review job, before its
+ // browser driver): its transactions are re-run as production re-runs them, as
+@@ -29,7 +31,8 @@ test('real callable transaction: approved grade, canonical export, receipt, reve
+   const gradeRef = db.collection('grades').doc(studentId);
+   const assignment = { id: assignmentId, schemaVersion: 5, title: 'Synthetic historical classwork', assignedClassIds: [`${prefix}-class`], dueAt: '2026-09-15T18:00:00Z', sections: [{ id: 'classwork', role: 'classwork', questions: Array.from({ length: 20 }, (_, i) => ({ questionId: `synthetic-q${i}`, type: 'numeric', standard: 'A.5A', questionWeight: i === 0 ? 2 : 1 })) }] };
+   const original = { classId: `${prefix}-class`, assignedTeacherEmail: teacherEmail, profile: {}, gradesByAssignment: { [assignmentId]: { 0: { status: 'attempted', totalAttempts: 1, bestPartialCredit: 50, partialCredit: 25, lastSubmissionId: 'synthetic-submit' } } }, teacherGradeOverridesByAssignment: { [assignmentId]: { 0: { active: true, score: 25, totalAttempts: 1, variantIndex: 0, submissionId: 'synthetic-submit' } } } };
+-  await db.collection('classes').doc(`${prefix}-class`).set({ teacherOfRecord: teacherEmail });
++  // Stamped as the backfill stamps every class: the grade sync reads the record's district from its class.
++  await db.collection('classes').doc(`${prefix}-class`).set({ teacherOfRecord: teacherEmail, [DISTRICT_FIELD]: resolveDistrictProfile().id });
+   await db.collection('assignments').doc(assignmentId).set(assignment);
+   await gradeRef.set(original);
+   const input = { percent: 20, sourceDescriptor: 'Synthetic documented review', effectiveDate: '2026-08-01', fromDate: '2026-09-01', toDate: '2026-09-30', appliesTo: ['classwork'] };
+-- 
+2.43.0
+

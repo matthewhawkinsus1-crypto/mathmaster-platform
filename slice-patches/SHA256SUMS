@@ -1,5 +1,8 @@
-7ebb55e7a212d0d02734487d6422a6a0542df0db8ccbd55a467c30edc57177e7  ./README.md
+91894e389991df4073f27644669fce7a3dd47c58c845caad40b9882e14660c1c  ./README.md
+d9a023ab5ee662401fe01ac5efbb66500e1c6bb873e0cd4924e7fac5bc855c97  ./base-seeds-on-630dbeb6/BASE-SEEDS.patch
 d837c17026dec57db5b9d26124160c8be8ab0926f756d8b7390dd34fc812770c  ./base-seeds-on-630dbeb6/drivers-on-the-base.txt
+433d889fff9af812e8d05bb9ef1dad184b0d8db969757064a490f6eff585006f  ./base-seeds-on-630dbeb6/emulators.txt
+9715c18441dda4a4e0b49f46e0d1c45f6873019c80714cc6be6a5aa5439785bc  ./base-seeds-on-630dbeb6/ledger-against-parent.txt
 94f7029c0a2b6b2b7a741ae01f194d49019179ab6a1166388026e148cbd57892  ./base-seeds-on-630dbeb6/the-eight-on-base-seeds.txt
 b88c43d137d08cd40783ad6e7fe359329ce13f26fe800d32024fc7326dae928c  ./fixes-on-f3156b0b3/README.md
 773ab1ca1feb35794aa0406d7f383bdc537ca28067a17ce6ac4f5fe53865a2fb  ./fixes-on-f3156b0b3/emulators.txt
