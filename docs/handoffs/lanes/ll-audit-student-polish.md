@@ -4,22 +4,30 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
-### Batch 4 of the student screens, read 2026-12-23 on the new main `c9734b4b6bbe`: four read right, checks owed; one TAKE WITH CHANGE
+### Batch 4 of the student screens, read 2026-12-23 on the new main `c9734b4b6bbe`: all five read right, checks owed
 
 Each patch was applied alone to the new main. All five trees are as stated, the switch ledger and lint exit 0, and nothing outside each patch's row changed. The files are the ones at `76f48bd1a`, still the same at the lane's push `3b8645d9a`.
 
-**Only HISTORY needs a change. The other four are TAKE once the owner says yes and the lane's full suite and CI list are in.**
+**HISTORY's first cut needed a change; its second cut has it. All five are TAKE once the owner says yes and the lane's full suite and CI list are in.**
+
+**HISTORY-NO-ANSWERS-YET, second cut `72c1f0e9cbb2595ee66c664462c781e74dd090fcc9c6fc81dc9896bc22924df7`: read right, checks owed.** The first cut, `602bc31d…`, is set aside.
+
+- Tree on the new main `5ecaf62c0366`, as stated. Ledger 0, lint 0, `texasLogicGuard` and the ledger's own tests 18 of 18. First load 0 / 0 / 0, measured on this exact cut.
+- The product file is, byte for byte, the change I asked for below. The rest of the difference is the note, the ledger record, two more scenes, and "CORRECT 67%" added to an existing one. Nothing an existing check expects is taken away.
+- Its browser check exits 0 with the patch and 1 with main's file in its place, at laptop and phone. **Six faults, six red:** the sentence back under the error; always the skill sentence; always the "yet" sentence; the "%" lost; "0%" for the dash; nothing said when a chosen skill has none. Both gaps I named are closed.
+- As on main, and noted by the lane too: after a failed load the boxes still read "Answers 0" and "Independent 0". That is not true for a student who has answers. It is not this patch's fault, and I do not hold it for that.
+- The question for the owner is the one below, unchanged.
 
 | Patch | sha256 | Tree | First load, gzip, by content: sign-in / student Home / teacher Home | Faults planted | Verdict |
 | --- | --- | --- | --- | --- | --- |
-| HISTORY-NO-ANSWERS-YET | `602bc31db373…380f` | `b0884f44aaa0` | 0 / 0 / 0 | 3 red, 2 passed | **TAKE WITH CHANGE**, once the owner says yes |
+| HISTORY-NO-ANSWERS-YET | `602bc31db373…380f` | `b0884f44aaa0` | 0 / 0 / 0 | 3 red, 2 passed | first cut, set aside; see above for the second |
 | PATH-MENU-AT-THE-LEFT | `8574f87aa588…c5ce` | `4f821fd91a8f` | 0 / 0 / 0 | 2, both red | read right, checks owed |
 | HINT-LINES-AT-THE-LEFT | `af0b8277cd9b…84dc` | `6633f298c75f` | 0 / **+3** / **+3** | 2, both red | read right, checks owed |
 | REWARDS-WAITING-BUTTON | `ac2ffb1cb496…ecba` | `02fbb066c569` | 0 / **+4** / **+4** | 2, both red | read right, checks owed |
 | LABEL-BY-ITS-BOX | `4b7d4b60fa9f…3f26` | `6c24c752fbd6` | 0 / 0 / 0 | 1, red | read right, checks owed |
 | the same, to go on after ROW-24 | `a3ddbd3c2ab6…d6ec` | `9cde9b15865a` | as above | as above | as above; one or the other |
 
-**HISTORY-NO-ANSWERS-YET: three faults, one change.**
+**HISTORY-NO-ANSWERS-YET, first cut: three faults, one change.**
 
 1. **It makes main's own platform suite red.** `tests/platform/texasLogicGuard.test.mjs`, "the table is a ratchet", exits 1 on the patch alone and 0 on plain main: the file "decides by a Texas word 2 times; its pinned count is 1". The new `teksFilter === 'all'` is the second. The count must not be raised.
 2. **When history fails to load, the page contradicts itself.** It shows the red "Practice history is temporarily unavailable." and beneath it "No answers yet. Each answer you check appears here." That can be untrue for a student with months of answers. Main's words there, "No answers match this view yet", are vaguer but not false.
@@ -61,9 +69,9 @@ Buttons that can be pressed do not change. While a teacher's red "remove" button
 
 **The bytes.** I tried several other ways of writing HINT and REWARDS; none came to 0. Their +3 and +4 are their own and lean on no other patch's saving. Whether that is allowed is for the lead and the owner.
 
-**Checks I ran on the five together:** `tests/tools`, the sixteen plain checks, and the 240 platform test files that scan the source tree are still running; their counts follow here. Of those I have so far run `texasLogicGuard` on each patch alone (HISTORY red, the other four green). Their own browser checks (`myMathPathProgress`, `myMathPathLandmarks`, `literalAnswerRow`, `findWorkJourneys` for the glance and the waiting reward) all exit 0. All five only add to existing checks.
+**Checks I ran on the five together:** with the first cut of HISTORY in the set, `tests/tools` 2,029 of 2,029, exit 0; the sixteen plain checks each exit 0; and the 240 platform test files that scan the source tree, 2,419 of 2,420. The one red is `texasLogicGuard`, from HISTORY's first cut. I ran that guard on each patch alone: HISTORY red, the other four green. The second cut passes it. Their own browser checks (`myMathPathProgress`, `myMathPathLandmarks`, `literalAnswerRow`, `findWorkJourneys` for the glance and the waiting reward) all exit 0. All five only add to existing checks.
 
-**Not run by me:** the whole platform suite on the five, CI, the emulator and rules suites, Firefox, Safari. The lane reports 19 of 19 plain checks at exit 0 on its stack of 26 and says itself that nothing is ready until the platform suite and browser jobs have run on this main. The platform suite will go red on HISTORY until it is cut again.
+**Not run by me:** the whole platform suite on the five, CI, the emulator and rules suites, Firefox, Safari. The lane reports 19 of 19 plain checks at exit 0 on its stack of 26 and says itself that nothing is ready until the platform suite and browser jobs have run on this main. On its first stack of 26 the lane reports 22,236 run, 22,233 passed, 1 failed, 2 skipped; the one is HISTORY's first cut at the guard, so the other four brought no red. The suite on the rebuilt stack, tree `ba1a359a8459`, is running there.
 
 ### The standing patches on the new main `c9734b4b6bbe`, 2026-12-23: every verdict carries over except FILL-THE-WINDOW and POLISH-33, which need a new cut
 
@@ -107,7 +115,7 @@ Buttons that can be pressed do not change. While a teacher's red "remove" button
 - The switch ledger was run on each patch by itself.
 - **This is for the 29 together, not each alone.** The set has B and not B2, and one of the two forms of GRADES-BOXES-APART. The code and tests of FILL-THE-WINDOW and its base POLISH-33 are in it; only their ledger record will not go on.
 - First load of the 29 together against the new main: −67 sign-in, −745 student Home, −752 teacher Home. Each patch's own bytes are in its own entry.
-- The whole `tests/platform` on the 29 together: still running, in 12 parts; parts 1 to 5 each exit 0. The rest follows here.
+- The whole `tests/platform` on the 29 together: 22,260 run, 22,257 passed, 1 failed, 2 skipped, in 12 parts; 11 exit 0. **The one red was my checkout, not a patch:** `testsAffected.test.mjs`, "over past pull requests…", wants at least 100 samples from past pull requests, and my clone held too little history (38). It failed the same way on plain main. With the history fetched, that file exits 0 on main and on the 29.
 - Not run: any emulator or rules suite, CI.
 
 ### Three small readings, 2026-12-23: an edited line in a secure Test patch, row 167's cuts for each landing order, and a correction
