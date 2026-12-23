@@ -4,7 +4,97 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
-### INTERVAL-KEEPS-BOTH-ENDS, read 2026-12-23: TAKE WITH CHANGE, once the owner says yes
+### Batch 2 of the student screens lane, read 2026-12-23: ten patches
+
+Read at `claude/lane-polish-student-screens` @ `f7a1ec456b839e5ec1400decbcec37e5d074925c`, rebuilt on main `2e9ff54b9927ae09a6f1065fd8adde3a4ac47be6`. Every tree matches the one the lane states. The switch ledger exits 0 for each. Lint 0 on the ten together. No server function changes.
+
+| Patch | sha256 read | Tree | Bytes on each Home | Verdict |
+| --- | --- | --- | --- | --- |
+| ROW-368-PATH-SAYS-NOT-CORRECT | `2087411386d3e77570fa544b304d1f96a95ce6d018c8b0a8e6bc38cf07fb1061` | `84358801cea7` | 0 | **TAKE**, once the owner says yes |
+| ROW-180-WAITING-BUTTONS | `02b3becdcab530cb8a8945811968eaee772cc7d2d685c25091b6c83837783125` | `4117dfa9b9ad` | 0 | **TAKE**, once the owner says yes |
+| ROW-109-LIVE-NOT-CORRECT | `f2e191f93847b2e551b34924b72c9c494e3743c7c9e928033b2b8bac9e074613` | `020298e3e3b2` | 0 | **TAKE**, once the owner says yes |
+| ROW-235-PATH-COULD-NOT | `81375b6e167264355a9d02ff436737208889a9011870782e0508c03ec930d8c8` | `10cb477370ea` | 0 | **TAKE**, once the owner says yes |
+| ROW-266-TEST-NOT-TAKEN | `60fafa5a8c58e432591e1cf47ed2f97cb34cae54b36e4811bd3f9770eecd2b40` | `ada56b87bb5a` | **+18** | **TAKE WITH CHANGE**, once the owner says yes |
+| SHARES-ADD-TO-100 | `009faa3aeb9ab0b14b2118c8ede8778337d94b6a2e3a7e31b463acb21725c64a` | `b597a5ab370e` | **+9** | **TAKE WITH CHANGE**, once the owner says yes |
+| ROW-210-ROUND-NOT-DRAWN | `306dc5aab06c8207651b611142c9be7775d3904d278712f68b7675fe16849ec2` | `5631a8d79710` | 0 | **TAKE WITH CHANGE**, once the owner says yes |
+| TIED-MEDAL | `ce8e84edb26c28c8b27f7f1074990d98daa0080d87150e05f0ea2af342b95b23` | `4783ad112800` | 0 | **TAKE**, once the owner says yes |
+| FOCUS-ON-ONE-BOX | `f89449ad5af4d4f0f029ff377e8c006c97760513c9c649253e63c53508ada5ee` | `8f2f731aee3e` | 0 | **TAKE**, once the owner says yes |
+| ROW-212-PRACTICE-SPELLING | `38f7ae2a20b18bfdb1886b66691a62f534c26e3efa55502a413079b7ceea15fa` | `fa5417159db7` | **+1** | **TAKE WITH CHANGE**, once the owner says yes |
+
+**The changes**
+
+- **SHARES-ADD-TO-100.** The rounding rule changes shares that already add to 100, and makes them less true. A lesson worth 2, 8, 10 and 3 points shows 9, 35, 43 and 13 on main, which is right and adds to 100; the patch shows 9, 34, 44 and 13. Of 50,625 splits of whole points I tried, 4,241 were right on main and are changed. The note does not say so. The change: put the rule where the number is printed, in `src/components/student/GradeSectionBreakdown.jsx`, and leave `studentGradeCenterModel.js` alone. Round each share down, then give the points left over to the shares that lost most. I built that: 9, 9, 73 and 9 still comes out right, no split of 83,521 was more than a point off or failed to add to 100, no share that was right is changed, and it costs 0 bytes on Home instead of 9. The code:
+
+```js
+export const wholeShares = (shares) => {
+  const parts = Object.entries(shares || {}).map(([key, share]) => ({ key, size: Number(share?.possibleWeight) || 0 }));
+  const all = parts.reduce((sum, part) => sum + part.size, 0);
+  if (!(all > 0)) return {};
+  for (const part of parts) { part.exact = (part.size / all) * 100; part.whole = Math.floor(part.exact + 1e-9); }
+  const over = 100 - parts.reduce((sum, part) => sum + part.whole, 0);
+  [...parts].sort((a, b) => (b.exact - b.whole) - (a.exact - a.whole)).slice(0, over).forEach((part) => { part.whole += 1; });
+  return Object.fromEntries(parts.map((part) => [part.key, part.whole]));
+};
+// and where it is printed: {wholeShares(shares)[key]}% of this grade
+```
+
+- **ROW-210-ROUND-NOT-DRAWN.** "…and be ready for the next round" is not true on the last round. The change: end the sentence at "Tell your teacher."
+- **ROW-266-TEST-NOT-TAKEN and ROW-212-PRACTICE-SPELLING.** The code is right as it is. They add 18 bytes and 1 byte to Home's first load, and the rule is that nothing is added. The change is the order: neither lands before ROW-23-ONE-CONTINUE, which takes 72 off. For 266, please also add one check that an excused Test keeps its own sentence: I loosened that part of the rule and no test went red.
+
+**The question to put to the owner, one for each patch**
+
+1. Row 368: on My Math Path, may a wrong answer say "Not correct · 2 tries left" first, and an answer with some of it right say "Partly right"? The second tells a student that part of the answer is right, which this screen does not say today.
+2. Row 180: may "Check my answer" and "Lock In Answer" be dark grey on pale grey while they wait, so they can be read?
+3. Row 109: in Live Challenge, may a wrong answer say "Not correct" instead of "0% credit"?
+4. Row 235: when My Math Path's server fails, may it say "Try again in a moment. If it keeps happening, tell your teacher this number: path-4821." and drop the words about an administrator?
+5. Row 266: may a Test not taken yet say "Not counted yet — nothing has been recorded for this assignment." instead of "this assignment has no gradeable questions"?
+6. Shares: may the section shares under a grade be rounded so that they always add to 100%? Two sections of the same size can then differ by one, such as 34%, 33% and 33%.
+7. Row 210: if a Live Challenge round cannot be drawn, may the student read "This question can’t be answered here. Tell your teacher."?
+8. Tied medal: may the medal for a tie be wider, so "T-1st" fits on one line?
+9. Focus: may a question with one answer box stop saying "Focus on: Expression for y."?
+10. Row 212: may students read "practice" and "colors" in the American spelling?
+
+**What the lane asked**
+
+- *Row 266, every other state keeps its sentence.* Yes in the code: it changes only the "no gradeable questions" reason, only for a Test, and only when no stage says it was sat.
+- *Focus, a tool that reports one part.* Several do: card pairings, both roots, a graph on its target, a factor pair. What goes is a label such as "Focus on: Card pairings correct.", which tells the student nothing more. The message about the student's own mistake stays.
+- *Row 212, did anything but words move?* No. I read every changed line. Keys such as `practised` and `ready_not_practised` are untouched, and no translation is looked up by these words. One line a teacher reads changes too ("Student can practice this", in the college and career tab), although the note says teachers' screens are left.
+- *Rows 109 and 235, is each sentence true whenever it can appear?* Yes. Row 109 uses the end-of-game recap's own rule. In row 235 one form still says "the next secure question", which is an odd word for a student but was there before.
+- *Row 368.* If sending an answer fails after an earlier miss, the earlier "Not correct" stays on screen beside the error, as the earlier explanation does today. The count of tries is still right.
+- *Tied medal.* Measured at three sizes: "T-1st", "T-2nd" and "T-3rd" break over two lines and spill on main, and fit on one line after. An untied "2nd" can grow by one to three pixels, depending on the font; the note says untied medals do not change.
+
+**Faults planted: 13, and 12 went red.** The one that did not is the excused Test above.
+
+**The lane's browser checks, run by me at laptop and phone size**
+
+| Check | On main | With the ten |
+| --- | --- | --- |
+| `showTheStep` (rows 368 and 180) | 4 red | all pass (155) |
+| `liveChallengeChoiceKeyboard` (rows 109 and 180) | 4 red | passes |
+| `pathSessionEnd` (row 235) | cannot load on main, as the lane says | passes |
+| `submitAndFinishJourneys` (focus) | not run on main | all pass (53) |
+| `myMathPathProgress`, `pathTopicBrowser`, `afterLastMiss` (row 212) | not run on main | pass; the last was still going, with 275 checks passed and none red, when I stopped it |
+
+**Automatic tests on the ten together:** the 401 platform test files that the patches change or that name a changed file, 4,417 tests: 4,416 passed, 1 failed. The failure is `testsAffected`, which fails the same way on plain main here because this container's copy has a short history.
+
+**Not run or not seen:** the whole platform suite (the lane's second full run covers it); the rules suite; build:firebase; Firefox and Safari; the other browser workflows. I did not open row 266, row 210 or the shares on a screen: I read and ran their code. I ran the ten together, not each alone, in the browser.
+
+### INTERVAL-KEEPS-BOTH-ENDS, third cut, read 2026-12-23: TAKE, once the owner says yes
+
+This replaces the verdict below, which was on a cut that is now withdrawn.
+
+- sha256 read: `d7e5a7de81ba7170b4646bba420eac9979ab1d8eb082f46d911faac1cbc267aa`, at `claude/lane-polish-student-screens` @ `267501f5`. Tree on main `2e9ff54b9`: `6b99333df4d759f88df6c51e9cc8390565456b2a`, as stated.
+- First load by content 0 on all three. Ledger 0, lint 0.
+- **The fault I found is cured**, in a better way than the change I wrote: "(domain: [0, ∞))" and "([0, 3) ∪ (5, 8])" are drawn as written.
+- **No choice stands out.** I had said the heavier brackets were only a matter of looks. The worksheet lane saw what I missed: they could point at the right answer. I set closed, open and half-open choices side by side, with whole numbers, letters and fractions, and their brackets look the same in weight and height. [Picture](ll-audit-student-polish-pictures/interval-third-cut.png)
+- **Read aloud** says the right ends for every mixed and closed form I tried: whole numbers, negatives, fractions, letters, roots, unions and "x ∈". The patch does not touch it. An open interval is read as a point; that is on main today and is in my polish notes.
+- Of the 1,498 stored strings with a square bracket, 233 go from wrong to right and none from right to wrong. In 150,000 made-up strings, none that main drew rightly came out wrong.
+- Its 6 tests pass, and its browser check passes at both sizes. Faults planted: 6, of which 4 went red. The two others show the same gap: no test holds an interval inside round brackets, or a pair with no comma such as (a + b]. Worth two lines; not a reason to hold.
+- Not run: the whole suite on it, the rules suite, build:firebase, Firefox, Safari, dark mode.
+
+**The question to put to the owner:** when a question shows an interval such as [0, ∞), may it be drawn with both its brackets, as it is written?
+
+### WITHDRAWN CUT, kept for the record: INTERVAL-KEEPS-BOTH-ENDS `42d5776b…3228`, read 2026-12-23: TAKE WITH CHANGE, once the owner says yes
 
 - sha256 read: `42d5776bb0750c4d1e775e1ccb8b0d794fae217f0e78ee3b7bc3184da89a3228`, at `claude/lane-polish-student-screens` @ `56a99ea26`. Main `e9327740ce0d`. Tree rebuilt: `01ea5eedf103f21079608359af04fec643775d72`, as stated.
 - First load by content: 0 on sign-in, the student Home and the teacher Home. Ledger 0, lint 0. No grade, stored answer or spoken word changes.
@@ -120,3 +210,4 @@ Seen on main `e9327740c`, in the demo school (`fullClass=1&demo=1&questions=real
 | Grades, foot of the page | "Past Marking Periods" is centred while every other heading is at the left | no | student | `src/components/student/StudentGradeCenter.jsx:664` | the same school |
 | Tests & Exams | The page title is at the left; "My Course Tests" and "College & Career Practice Tests" under it are centred, and the row of buttons starts further left than the title | yes | student, visitor | `src/components/assessment/StudentSecureExamDashboard.jsx:145` | the same school, no tests given |
 | My Rewards, phone | The page has a different header from Grades and Assignments: the title is in a card above the buttons, and the student's name is said twice | no | student | not looked up | the same school |
+| Read aloud and screen readers, any question with an open interval among its choices | (0, 5) is spoken as "the point 0, 5", while [0, 5) beside it is spoken as an interval. Found while reading the interval patch, by running the app's own wording code; not heard on a screen | no | student using Read aloud or a screen reader | `src/platform/language/mathSpeechLabel.js` | made-up intervals; no build needed |
