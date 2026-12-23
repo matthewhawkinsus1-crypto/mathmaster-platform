@@ -14,8 +14,9 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 ## NEWEST MAIN: `c31cb695c453` (#948, #941; 16:32 UTC, 23 Dec). The chain to use: `slice-patches/restack-c31cb695/`
 
 - **3A, 3B and 5E did not apply and are cut again** (`a6f885a95177`, `6d943029fc16`, `5337062bc454`); not yet read by an audit. No product line of ours changed; 3A gains the held-work test that was owed. All else applies as the same files. Trees: thirteen `31abebdf3ada`, alternative `ab85c4ec4ed2`, letter pair on main `c5cdd030f375`.
-- **The queue is `$S/ci/chain7.sh`, log `$S/ci/chain7.progress`** (it replaced `chain6.sh`). The thirteen's browser list goes on, on `dc8f618d28a3`: `rig-n5a.log`. It is held between two jobs (the runner stopped with SIGSTOP at 16:41; `kill -CONT` its `node ci.mjs` if the chain dies) while the light checks and our own check run on this main: `$S/light9/progress`. Then the list goes on, and after it, on this main (`$S/n7a`, `$S/n7b`): 38 emulator suites (`emu15A`) and the platform suite for the thirteen; browser list, emulator suites (`emu15B`) and platform suite for the letter pair.
-- **Owed after the list:** the thirteen's browser jobs that load a built file that differs from `dc8f618d28a3`. Under `src/`, main changed only the generated Path manifest.
+- **The queue is `$S/ci/chain8.sh`, log `$S/ci/chain8.progress`; everything in it runs on this main and stays there, whatever main does next** (lead's yes, 16:49). In order: light checks for both stacks (`$S/light9/progress`); our own check (`out/m15`); for the thirteen (`$S/n7a`) the browser list (`rig-n7a.log`), 38 emulator suites (`emu15A`), the platform suite; the same for the letter pair (`$S/n7b`, `rig-n7b.log`, `emu15B`). Resumable: run the script again.
+- **Why the thirteen's list moved:** of its 82 jobs, 28 open the teacher-workflow harness, whose `fakeServer.js` main changed, and up to 54 do that or load a changed lesson, draft, bank or server file (matched by file name, on the wide side). None opens Administration, Path coverage.
+- **Kept from the thirteen's list on `dc8f618d28a3`** (tree `fd9deb75a7b8`): `browser-accessibility-ratchet` and `browser-accessibility-contrast-and-targets`, both exit 0. They run again on this main with the rest.
 
 ## WHERE IT STANDS (15:30 UTC, 23 Dec): main `dc8f618d28a3`, chain `slice-patches/restack-0d0883f2/`
 
