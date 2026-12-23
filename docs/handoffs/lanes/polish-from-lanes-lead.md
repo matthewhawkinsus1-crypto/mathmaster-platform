@@ -12,6 +12,146 @@ Made-up demo school and local builds only; no real name of a district, school or
 
 All 25 lanes with a pushed page now have the heading `## Polish notes` spelled exactly, and every row below is in the one shape: 232 rows from 24 lanes (together-tester two has the heading and no row yet), plus six sent by my first audit by message, whose verdict file is not pushed. **Most lanes rewrote their earlier notes into the shape, so this gather REPLACES the first gather's copy of the same lane** rather than adding to it: where a lane appears here, read it here and not below. Rows new since the first gather are not marked apart; each section carries the lane's commit. I have struck nothing and added no judgement.
 
+## Eleventh gather, 07:21 UTC on 2026-12-23: 73 rows new since the tenth gather
+
+### lane-review-teacher-first-hour @ `f4032d1a5` (22 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| P71. Home, Live Class, a student who logs out within seconds of answering (S76) | "Behind — 0 answered", "Behind the class on questions, not necessarily on understanding", and a button "Confirm off-task", of a student who had just finished the Warm-Up | yes | teacher, visitor | `src/App.jsx` (the presence effect) | made-up class of six on the emulators |
+| P70. Home, a new teacher's first morning, before any lesson exists | Six red tiles: "Not started", "Check the device and the sign-in", and "6 need a look" | yes | teacher, visitor | `src/platform/teacher/liveCoaching.js:61` | made-up class of six on the emulators |
+| P69. Student's panel, "Recent class-session summaries" | "0 active min of 1 elapsed · 1 answered · 100% correct" | no | teacher | `src/components/teacher/StudentProfileDrawer.jsx:329` | made-up class of six on the emulators |
+| P68. Grades, class list | Dev opened the lesson and worked 2 minutes without answering: "NOT STARTED", beside "Total 2m 1s" | no | teacher | `src/platform/teacher/assignmentProgress.js` | made-up class of six on the emulators |
+| P67. Review assignment, dates, for a teacher who takes no late work | "The final late due date must be after the regular due date." There is no way to say "no late work": I set 11:00 PM and 11:59 PM | no | teacher | `src/components/teacher/preflightSteps.js:175` | made-up class of six on the emulators |
+| P66. Assignments, on creating the first lesson with no Google Classroom | A warning comes before the good news: "MathMaster assignment published; Classroom needs a mapping", "no saved Google Classroom mapping matches Period 3" | yes | teacher | `src/app/teacher/workspaceAssignmentActions.js:642` | made-up class of six on the emulators |
+| P65. Assignments, "Paste AI Assignment" when the browser is not allowed to read the clipboard | "Could not read the clipboard. Failed to execute 'readText' on 'Clipboard': Read permission denied." No box to paste into instead | yes | teacher | `src/AssignmentIntakeBase.jsx:257` | made-up class of six on the emulators |
+| P64. Student, exit ticket | Before it opens: "Score shows after your teacher releases it". On submitting: "Correct! This question is complete." or "Incorrect" at once. The Review said "DOL · 1 attempt · afterAssignmentSubmit" | no | student, teacher | `src/app/student/assignmentWorkspaceView.jsx:1338` | made-up class of six on the emulators |
+| P63. TEKS & Mastery after a teacher raises a score | Ben's Classwork was set from 0% to 50% (it wrote the override, and an audit line "0% → 50% · Partial credit awarded"). Grades says 50%; Mastery still says A.11A "0% Did Not Meet", "Record 0% · Needs Attention", that day and the next | no | teacher | not traced: it may be meant, but nothing says so | made-up class of six on the emulators |
+| P62. TEKS & Mastery, Item Analysis | "Q2 · multiAnswer", "developing · B2", purpose "independentPractice" for the Classwork and the exit ticket too. Three of the lesson's four questions; the Warm-Up is left out and nothing says so (its standard is 8.2B) | yes | teacher, administrator | `src/TexasStandardsDashboard.jsx`, `functions/shared/questionMetadata.mjs:22` | made-up class of six on the emulators |
+| P61. Home, Live Class, any student's tile | "Working · Q3" above "PRACTICE Q1": one question, two numbers. And the question as code, "Simplify $\sqrt{ {{N}} }$." (finding 12) | yes | teacher, visitor | `src/livePresence.js:327` | made-up class of six on the emulators |
+| P60. Grades, Details, "Inspect Response / Override Grade", before any teacher has touched the grade | "Automatic result: Incorrect / 0% · Teacher-assigned result: Incorrect / 0%". No teacher assigned anything. Also "Audit History: Unavailable" for "nobody has changed it" | yes | teacher | `src/components/teacher/StudentResponseInspector.jsx:45` | made-up class of six on the emulators |
+| P59. Action Center, the day after | One row: "Finalized grades are ready in Grade Transfer.", column "Authoritative workflow", button "Open Grade Transfer". No screen has that name; the menu says "Grade Export". Nothing about Fay and Dev, who did nothing, or Ben at 30%. After exporting: "Exported package still needs upload acknowledgement." | yes | teacher | `src/platform/teacher/teacherActionCenter.js:188`, `src/components/teacher/TeacherActionCenter.jsx:20`, `:78` | made-up class of six on the emulators |
+| P58. Class & Bell Schedule: type a period's start and end, leave "Meets" empty, save (S75) | "A/B schedule saved. DOL windows now use the selected A/B day…" It wrote the times with `enabled:false`, so nothing changed: Home said "0 classes today" and the Warm-Up never opened. I did this by mistake and lost five minutes | yes | teacher | `src/app/teacher/controls/classSettingsControls.js:66` | made-up class of six on the emulators |
+| P57. Next day, Home, usual view | Nothing says what came back. "No active assignments for Algebra I — 3rd Period.", yet the tiles still show yesterday's closed lesson: "DOL Q1 · Simplify $\sqrt{ {{N}} }$.", "Disconnected", "Ask to Present". "6 need a look" | yes | teacher | `src/TeacherHome.jsx`, `src/components/teacher/LiveClassMonitor.jsx` | made-up class of six on the emulators |
+| P56. Next day, Home, new view, class in session (S71) | "6 need you", "0 not started", "6 all here"; the list under it says "Not started" three times and "Disconnected" three times. Ben is signed in and reading his grades: "Not started". "Grading: Nothing waiting", with a lesson closed overnight, two students who did nothing and grades ready to export | yes | teacher, visitor | `src/platform/teacher/nextView/homeModel.js:105`, `src/components/teacher/next/NewTeacherHome.jsx:155` | made-up class of six on the emulators |
+| P55. Next day, the closed lesson's details, "Show who can recover" (S72) | "Recovery readiness. Ready: a student who needs it can recover the Warm-Up and the DOL with fresh questions." Under it, both lines: "0 unlocked", "6 closed". Nobody can | yes | teacher | `src/platform/recovery/recoveryReadinessCopy.js:64`, `src/components/teacher/AssignmentHub.jsx` | made-up class of six on the emulators |
+| P54. TEKS & Mastery beside Analytics and the student's panel, the same minute (S73, S74) | Mastery: Ada A.11A "100% Meets", "Record 100% · Secure"; Ben "Did Not Meet", "Needs Attention". Analytics, of Ada: "0 of 12 pieces of classifying evidence so far. Not placed". Cleo's panel: "SKILLS WITH EVIDENCE 0", "No cognitive-demand evidence yet." | yes | teacher, administrator | `src/TexasStandardsDashboard.jsx`, `src/platform/teacher/instructionalGroups.js:88`, `src/components/teacher/StudentLearningProfileView.jsx:146`. Cause: see "What came of the ten" | made-up class of six on the emulators |
+| P53. Grade Export's files beside Grades | Grades shows Cleo "—" for Practice and DOL: "The 2 unanswered questions are missing evidence, not wrong evidence." The files send 0 for both (`Practice.csv`: `910003,0`; `DOL.csv`: `910003,0`). Dev, who opened the lesson and answered nothing, gets no line at all | yes | teacher | `src/platform/teacher/gradeEvidence.js:270`; the files, `gradeTransferModel.js` | made-up class of six on the emulators |
+| P52. Grade Export, after the final deadline, Export (S70) | The lesson's row says "Held back, excused or needing review (2)": "Fay Lund: No finalized canonical grade", "Dev Okoro: No finalized canonical grade". The window that asks to confirm says "HELD BACK None". The four files then hold four students of six, and the MANIFEST names nobody left out | yes | teacher | `src/components/teacher/GradeTransferCenter.jsx:1009`, `src/platform/gradeTransfer/gradeTransferModel.js:324`, `:471` | made-up class of six on the emulators |
+| P51. Home, Live Class, the line above the tiles, and Ben's tile (S69) | "4 of 6 present students working · 2 need a look · class average 100%" while Ben has every question wrong. His tile: "0 of 4 answered" after three submitted answers, in no red, and he is not in "Attention". Only a finished question counts as answered, and only students with enough finished questions count in the average | yes | teacher, visitor | `src/livePresence.js:191` (`countQuestionStates`), `:373`; the line is `LiveClassMonitor.jsx:1173` | made-up class of six on the emulators |
+| P50. Home, Live Class, while a student who finished two sections has logged out (S69) | Cleo has Warm-Up and Classwork at 100%. Her tile is red: "Not started", "No assignment open", "Has not started. No activity recorded for this assignment. Check the device and the sign-in before assuming this is about the mathematics." It wrote nothing wrong: Grades has her 60% | yes | teacher, visitor | `src/App.jsx` (`clearLiveStatus` deletes `presence/<id>` on leaving a lesson), `src/livePresence.js:239` | made-up class of six on the emulators |
+
+### lane-review-accessibility @ `5f756cc14` (10 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Row | On the preview's build |
+| P36 | **Changed:** no student is "Name unavailable" there (0 found). That part of the row falls; the looks and the missing title stand |
+| P46 (F58) | **Stands:** the button says "Give Class Points to Avery Price", the window "Award this student, Name unavailable · ID 910025" |
+| P47 | Stands: "stepAlgebra", "gradeLevel · B3", "guidedPractice" |
+| P48 | **Not seen there:** the preview's buttons are already styled, by patches main does not have. Stands for main |
+| P49 (F56) | Stands, and is wider: "Distributing to Solve" and "Remainder & Factor Theorems" were not on the page that opened |
+| P51 | **Narrower:** the classic view only. In the new teacher view the headings have room |
+| P57. New teacher view, Families, Points & passes, "Add a reward" | The new form opens already showing a red error, "Give the reward a name.", before anything is typed, and the button that was pressed slides out of sight below (F61). | yes | teacher, visitor | src/components/rewards/ClassRewardCatalogEditor.jsx:248 | the made-up demo school, the preview's own build |
+| P58. New teacher view, Class, Attendance, the first mark of the day | "Attendance correction saved. The prior mark stays in the record; any earned extension was reconciled." There was no prior mark: the student was "Not marked". It comes up for every student marked. | yes | teacher, visitor | src/app/teacher/controls/attendanceExtensionControls.js:253-256 | the made-up demo school, the preview's own build |
+| P59. Class page and TEAMS, Files (CSV) | A column of buttons that all read the same: "View Grades" for each of 12 students, "Open grades" for each of 17 lessons. | no | teacher | src/ClassesWorkspace.jsx:281; src/components/teacher/GradeTransferCenter.jsx:194 | the made-up demo school, the preview's own build |
+
+### lane-polish-fixes-question-screen @ `7cc850fa2` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Grades, See results, Continue Exit ticket Recovery, laptop | The "2 Recovery opportunities" notice sits over the end of the page and covers Submit until it is closed | yes | student | not traced | the repo's made-up Recovery student, 1366 by 768, main `2e9ff54b9` |
+
+### lane-audit-two @ `8440961da` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Case review, "What needs attention?", an assignment that is not open yet | Its status reads "Scheduled · still open" | no | teacher | `src/components/teacher/caseReview/CaseAttentionTab.jsx`, the Status cell; on main today | a made-up case with one scheduled lesson, the tab on a test page |
+
+### lane-worksheet-whole @ `8119301cc` (4 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| The worksheet, any question | The box for the work is meant to have writing lines, and prints empty | no | teacher, student, visitor | `src/platform/resources/assignmentWorksheetPdf.js`, `linedWorkspace`; patch 13, for the owner to decide | any built-in lesson |
+| Any worksheet PDF, answer boxes | The boxes are written to have ruled lines, and print empty | no | student, teacher | same file, `linedWorkspace`; patch 13, for the owner to decide | same |
+| Any worksheet made while the site is in the dark theme | The lesson's title is near white on white | yes | teacher, student, visitor | `src/platform/resources/assignmentWorksheetPdf.js`, `pageNode`; fixed by patch 4E | any lesson |
+| A label with an exponent to find, "x^5 · x^3 = x^?" | The question mark stands on the line: "x?". Paper and screen | no | student, teacher | `src/platform/resources/assignmentWorksheetPdf.js`; paper fixed by patch 4E, the screen told to its lane | built-in lesson L3_Rational_Exponents |
+
+### lane-polish-top-twenty @ `493cf4acb` (5 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| AF-11. Evidence & mastery access, Check, with 5 records to update | "Not ready — finish assigning teachers of record, then run this again", in red, though it has just said that no class is without a teacher. What is needed is the button beside it, Backfill record access | yes | administrator | `src/components/admin/ClassesAdmin.jsx` | made-up work on the emulator rig |
+| AF-12. Combine with another account, two accounts with work | The table heads break inside words: "Assignmen / t", "accoun / t" | no | administrator | `src/components/admin/CombineAccountsDialog.jsx` | made-up work on the emulator rig |
+| AF-13. Students' own assignment controls | Times in computer form: "Waiting for 2026-12-24 to end (2026-12-25T06:00:00.000Z)". "1 assignments would be stripped" | no | administrator | `functions/shared/overrideRetirementGate.mjs`, `src/components/admin/StudentControlsMigrationCard.jsx` | made-up work on the emulator rig |
+| AF-14. Sign-in, teacher or student, Continue with Google, where the network refuses Google's script | "Firebase: Error (auth/internal-error)." and no window. Seen here because the rig refuses every outside address; a school filter that refuses the same address should show the same | yes | student, teacher | `src/auth/authService.js` | made-up project on the emulator rig |
+| AF-15. Pre-production reset, after "Lock Bulk Reset for Production" | The page says the reset is locked, and under it still shows a red box "What will be permanently deleted", a phrase to type and the reset button, switched off. The live school never sees those: there only the lock is drawn | no | administrator | `src/components/admin/PreproductionReset.jsx` | made-up project on the emulator rig |
+
+### lane-demo-evidence-screens @ `08ca95c08` (2 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| "Grade Transfer", for the page the menu calls Grade Export: the held Recovery mark in the Gradebook and the Recovery audit's sentences; the question editor's note on new weights; TEAMS sync errors; Practice Pass and Class Points messages; errors from saving an export | A name the menu does not have | no | teacher, administrator, visitor | `src/app/teacher/gradebookTabView.jsx:213`; `src/platform/recovery/teacherRecoveryAudit.js:169`, `:170`, `:187`, `:321`; `src/AssignmentQuestionEditorBase.jsx:637`; `src/platform/gradeTransfer/teamsSyncBridge.js:64`, `:104`, `:105`; `functions/shared/rewardGrants.mjs:111`, `:140`; `functions/gradingFunctions.js:3856`, `:3917`, `:3924` | none: read in the code of `main` `2e9ff54b9`, not seen on screen |
+| Action Center, a grade export row after the export, before it is marked uploaded | "Exported package still needs upload acknowledgement." Our words, not a teacher's | yes | teacher, visitor | `src/platform/teacher/teacherActionCenter.js:188` | seen by the teacher first hour lane, the real app on the emulators, `main` `2e9ff54b9`; not seen by me |
+
+### lane-secure-test-squeeze @ `51710ce99` (2 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Phone, ordinary assignment, press References | The sheet covers the whole question, so formulas and numbers are never seen together | no | student | `src/components/assessment/AssignmentReferenceSheet.jsx` (patch `ASSIGNMENT-SHEET-ON-A-PHONE`) | made-up lesson |
+| The same sheet, phone, text at 200% | A long formula runs past the right edge of the sheet | no | student | the same file | made-up lesson |
+
+### lane-polish-student-screens @ `fdd08e222` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| My Math Path, an answer the server marks wrong, with several boxes | It does not say which box was wrong: the server does not send that to this screen (row 287, what is left) | no | student | `functions/mathPathFunctions.js`, the reply to an answer | none; read in the code |
+
+### lane-ll-audit-student-polish @ `cfe07e09d` (2 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| My Math Path, the skill cards | "Transformations of exponential and logarithmic graphs" says Start in session 1 and COMING SOON, "Practice for this skill is being prepared", lower on the same page. **Seen again on the preview's own build** (`claude/preview-new-student-view` @ `19a69d6a`, phone width, both views): seven COMING SOON cards beside four Start buttons, so a visitor does see it. Whether it happens with a filled question bank is still not checked | yes | visitor; student not known | `src/platform/path/pathMap.js:200` | Devon Hale and Yael Castillo, the preview's students |
+| Read aloud and screen readers, any question with an open interval among its choices | (0, 5) is spoken as "the point 0, 5", while [0, 5) beside it is spoken as an interval. Found while reading the interval patch, by running the app's own wording code; not heard on a screen | no | student using Read aloud or a screen reader | `src/platform/language/mathSpeechLabel.js` | made-up intervals; no build needed |
+
+### lane-ll-audit-demo-school @ `2e543334b` (11 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| **All eight patches.** The tab opened by Start fresh, reloaded | The whole day begins again, and everything done so far is gone, because its address keeps `reset=1` | yes | visitor | `teacherQuery({ fresh: true })`, `scripts/lib/demoSchoolPreviewPage.mjs` | whole school |
+| **All eight patches.** Today's view, Home → Live Class | "class average 100%", while Class grid shows 15 to 29 for the same lesson, which nobody has finished | yes | teacher, visitor | not found | Algebra II, Period 3 |
+| **All eight patches.** Class → Attendance, Period 3 | "0 late, 30 not marked", while Conduct has two tardies and Home says "30 all here" | yes | teacher, visitor | no attendance records in the school | Yael Tran, Wren Quade |
+| **After slice 4.** Families → Failure notices, a class linked but not read | "TEAMS has not been read for this class", then "No student is below 70 in TEAMS". It cannot know. **The real product's words** | yes | teacher, visitor | Failure notices screen | Algebra II, Period 3 |
+| **After slice 4.** TEAMS → Files (CSV), Factoring Polynomials | "112 finalized grades · exported 1 time · No finalized grade could be produced yet". Two students who did nothing cause it. **The real product's words** | yes | teacher, visitor | `src/platform/gradeTransfer/gradeTransferHistory.js` line 249 | Emery Hale, Quinn Ibarra |
+| **After slice 4.** Class page against Readiness | "Inclusion supports 0" beside "Students with supports 1". They count different things. **The real product's words** | yes | teacher, visitor | not found | Oakley Garza |
+| **After slice 4.** Class → Attendance, Period 1 | "0 late, 12 not marked", while Conduct has two tardies and Home says "12 all here" | yes | teacher, visitor | no attendance records in the school | Blake Ortiz, Harper Sato |
+| **After slice 4.** Mastery → Goals, "Class work on this skill" | Two lessons opened at the weekend: Saturday Dec 12 and Sunday Dec 13 | no | teacher, visitor | `demoSchoolStates.js` release dates | Algebra I and II |
+| **After slice 4.** Class grid, Algebra I, Period 1 | Today's lesson shows 5 and 0 for students who have only done the Warm-Up, beside 90s | yes | teacher, visitor | an unfinished lesson's grade so far | Period 1 |
+| **After slice 4.** Setup → Schedule | Period 1's normal time is 7:30 AM. Today it meets at 10:55, "modified today" | no | teacher, visitor | `demoWork/classroom.js` | Period 1 |
+| **After slice 4.** Oakley → Assignments, "What this student received" | "40 questions delivered, none adapted", beside "MOD · Reduced mathematical complexity" | yes | teacher, visitor | true of the records | Oakley Garza |
+
+### lane-polish-row-167-action-center-phone @ `05f279267` (10 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Class & Bell Schedule, on a phone: the bell times | Start and end times are off the right edge. **Cured by `BELL-SCHEDULE-PHONE`, held** | yes | teacher | `ClassScheduleSettings.jsx:32` | the plain test school |
+| Class & Bell Schedule, on a phone: Course & rigor by class | Each class's course level is off the right edge | yes | teacher | `ClassCourseSettings.jsx:16` (held by the polish top twenty lane) | the plain test school |
+| Weekly Path, on a phone | The weekly goals table is cut after "Complete" | yes | teacher | `WeeklyPathControls.jsx:260` (held, see above) | the plain test school |
+| Analytics, on a phone | The strand table's figures are off the edge | yes | teacher | `src/components/analytics/DistrictAnalyticsView.jsx:8` (held, see above) | the plain test school |
+| Secure Exams, on a phone | The Test progress and proctor tables are cut. With no rows, even "No students are assigned this Test Cycle yet" is cut | yes | teacher | `TestCycleControls.jsx:849`, `ProctorLiveMonitor.jsx:48` (held, see above) | the test school with `innerScreens=1` |
+| Review before assigning, Delivery, on a phone | The "Adaptive preview by question" table is cut at "Developing": 294 of 620 pixels show, and nothing says it scrolls. The same fault as row 167 | yes | teacher | `src/components/teacher/AdaptivePreview.jsx:66` (held by pull requests #925 and #928) | a lesson file from the repository |
+| Home, the live room, a student's tile, at 360, 390 and 768 | The lesson's name is cut to "Systems of Equations…", so Lesson 2 and Lesson 3 read the same | yes | teacher | `src/components/teacher/LiveClassMonitor.jsx:263` (held by pull request #926) | the test school with a full class |
+| Review before assigning, every step, on a phone | The assignment's name is cut in the blue bar, and the file's name after it does not show | no | teacher | `src/components/teacher/LessonPreflightModal.jsx:2680` (held by pull requests #901, #923, #926 and #928) | a lesson file from the repository |
+| Review before assigning, every step, on a phone | The bar at the foot, with two sentences and two buttons, takes about a quarter of a 740 pixel screen, so little of the review shows at once | no | teacher | the same file | the same |
+| Parent Contacts, Record contact, at 360 | The two date boxes stick out of their card's right edge by 3 pixels | yes | teacher | `src/components/teacher/ParentContactCenter.jsx:161` (`PARENT-CONTACTS-FORM`, in landing file 04, changes this form; not checked whether it cures this) | the plain test school |
+
+### lane-ll-audit-row-167 @ `d1f61e389` (2 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Action Center, Status set to Completed | A finished retest is not listed: its rows are left out before the Status choice is applied | no | teacher | `src/platform/teacher/teacherActionCenter.js:193` | a retest record with stage "passed" |
+| Class & Bell Schedule on a phone (menu, Class & Bell Schedule) | Start and end times are off the right edge. `BELL-SCHEDULE-PHONE` cures it | yes | teacher | `src/components/teacher/ClassScheduleSettings.jsx`, `PeriodTable` | the test school's bell times |
+
 ## Tenth gather, 06:18 UTC on 2026-12-23: 101 rows new since the ninth gather
 
 ### lane-goal-setting-build @ `42b88c57b` (3 new)
