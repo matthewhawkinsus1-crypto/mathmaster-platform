@@ -95,6 +95,8 @@ Every one is cut on main `761c10b81bf7` (tree `b31ee12713ad`) and also applies t
 
 Every page was opened in a closed network with every outside request blocked and logged. None was attempted. The full suite was not run on each of the eleven alone.
 
+**Checked again on main `2e9ff54b9927`:** the combined patch and each of the eleven apply alone with plain `git am`, the switch ledger exits 0, and each one's own browser case passes. `COMBINED-NINETEEN` gives tree `95535bff329e42d67cf9fe5fa3d5ef21d1fed96e` there: all 27 cases, 271 checks, 0 failed. The full suite and the first-load count were not repeated on that main.
+
 ### Each patch's own check
 
 Each ran with its patch and on main, at 1366 by 768 and, where height matters, 633. The case is in `assignmentChromeJourneys.mjs`.
