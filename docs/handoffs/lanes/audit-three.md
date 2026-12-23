@@ -2,6 +2,38 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## An exit ticket put back while its timing is off
+
+| Patch | sha256 | Tree | Verdict |
+|---|---|---|---|
+| `EXIT-TICKET-BACK-UNTIMED` | `024f605158ad` | `4fb874a9faaf` | **TAKE WITH ONE CHANGE** (a test line), then once the owner says yes to the words |
+
+**Covers:** `claude/lane-polish-fixes-assignments-library` @ `77acdda99`, on main `06dfdc16382a` over `EXIT-TICKET-TIMING-ENDS` (`864c9a38683a`). I rebuilt the tree and it is the lane's. Both also apply on `44403d0d1fe9`.
+
+**The notice shows exactly when it should, and nothing else changes.** I ran the real save code with and without the patch on the 47 lesson files with an exit ticket: timing off, on, absent or empty; the ticket there or taken out; and six kinds of edit. That is 2,256 saves.
+
+- **What is written is identical in all of them**, by both write routes.
+- **The notice shows in the 141 saves** where a lesson with its timing off gets its exit ticket back: alone, with a weight change, and with a live repair. It shows in none of the other 2,115.
+- With no timing setting stored at all, the timer turns on by itself when the ticket returns, and the notice rightly stays silent.
+
+**Is "students can open it at any time" true?** Yes, while the lesson is open. By reading, neither the page nor the server's marking holds an untimed exit ticket back. The lane saw a student open one during the Warm-Up.
+
+**One thing the sentence does not say, the same on main today:** on the lesson's day the server still closes the exit ticket at its usual time, even with timing off. I ran its rule for the closing time: 9:45 for a class that ends at 9:50, with timing on or off. By reading, that is when an answer typed but not handed in is submitted for the student. I did not run that job. That is not this patch's to fix, but it is worth a row, because "timing off" does not mean that to a teacher.
+
+**A Library copy** gets the notice too, though it has no students yet. I would keep it: its timing stays off when the copy is assigned.
+
+**The change.** Nothing tests a lesson that has no exit ticket and still has none after the save. I made the notice show there and all 13 tests stayed green. In `tests/platform/exitTicketTimingAfterEdit.test.mjs`, in the last test, before `const timed = await emptied();`, add:
+
+```js
+  assert.deepEqual((await save(await emptied(), (questions) => questions)).notices, [], 'a lesson that still has none');
+```
+
+Tried: 13 pass, and it goes red on that break.
+
+**Also:** the 13 tests and the ledger pass, three other breaks of mine went red, first load by content is 0. **Not run:** a browser; the lane has a picture of the notice.
+
+**For the owner:** "When a teacher puts an exit ticket back while its timing is off, may MathMaster say: *Exit ticket timing is still off. This lesson has an exit ticket (DOL) now, but students can open it at any time; to open it only at the end of class, turn its timing on in Review / Edit Setup.*?"
+
 ## The Action Center sentence, cut again
 
 | Patch | sha256 | Tree | Verdict |
