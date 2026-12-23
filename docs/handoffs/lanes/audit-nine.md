@@ -52,9 +52,31 @@ Each changes the usual view, so each also needs the owner's yes.
 - **If #928 is in first,** use the lane's `row-20-with-928` diff `54e2b48539a9` for patch 20.
 - **Passed earlier:** ledger, lint, build, first load unchanged, browser journeys and screen pictures, on main and on top of #926 with #928. My earlier related tests did not include this check, because the base I used was older.
 
+## Polish lane, batch twelve (six patches): five TAKE with the owner's yes, `FAILURE-NOTICES-TITLED-ONCE` TAKE WITH CHANGES
+
+`claude/lane-polish-fixes` at `57c44f7ef`, `slice-patches/`. Each alone on main `2e9ff54b9`; every sha256 and tree is as the lane printed it.
+
+| Patch | sha256 | Tree | Verdict |
+| --- | --- | --- | --- |
+| `QUESTION-ARROWS-IN-SECTION` | `3213d91e5aa6` | `8f6761b50d55` | TAKE |
+| `PACING-PREVIEW-IN-WORDS` | `17c1855303f4` | `8e479055d5ed` | TAKE |
+| `FAILURE-NOTICES-TITLED-ONCE` | `4fe8d0ac55cc` | `6c5758b3aa32` | **TAKE WITH CHANGES** |
+| `GRADES-TABLE-FITS` | `050f2a63625b` | `273004cff195` | TAKE |
+| `COMBINE-SAME-NUMBER` | `690b15a16819` | `c0c2b2538836` | TAKE |
+| `REPAIR-ANSWER-BESIDE-BUTTON` | `cce791e14a73` | `6da18414bb50` | TAKE |
+
+**Owed on `FAILURE-NOTICES-TITLED-ONCE`:** the headings must not skip a level. With the second title gone they go from level 2 to level 4. axe then reports one `heading-order` finding on that screen; with main's headings it reports none. That rule is advice in our own accessibility list, not a WCAG failure, but the patch adds it to a clean screen. The check should hold the order too.
+
+- **Nothing graded or saved changes.** The arrows only stop offering a move that Save already undid. The combine and repair patches change where or how a line is said, not what is sent.
+- **Ran:** every product line read; ledger exit 0 on each and on the six joined (`9aecb51448e2` in my scratch copy); lint exit 0; 823 related tests pass, 0 fail; the six browser checks pass.
+- **Faults of mine:** six, one in each patch, all caught. A seventh, "provisional pacing" shown on every row, was not caught; the patch keeps that rule as main has it, so nothing is owed.
+- **After #928:** only `FAILURE-NOTICES-TITLED-ONCE` stops, at one ledger record.
+- **Still running:** my full suite on every polish patch I have audited in batches five, six, eight, ten and twelve, joined (`b208d25562b8`, ledger exit 0), and the lane's on batches seven to twelve.
+- **Not run by me:** first load, the shared walks, a screen reader, combining two accounts against a real server.
+
 ## Polish lane, batch ten (six patches): TAKE all six, with the owner's yes
 
-**The lane's full suite has passed** on batches seven to eleven together, with the second cut of `ATTENDANCE-KEEPS-PLACE` (tree `43d47ba90ebd`, on main `2e9ff54b9`): 22,204 pass, 0 fail, 2 skipped. The student large-text walk passed on batches seven to ten. The other shared walks are still running.
+**The lane's full suite has passed** on batches seven to eleven together, with the second cut of `ATTENDANCE-KEEPS-PLACE` (tree `43d47ba90ebd`, on main `2e9ff54b9`): 22,204 pass, 0 fail, 2 skipped. The student large-text walk passed on batches seven to ten. On batches seven to eleven the teacher-screen sweep, the accessibility check and the teacher large-text walk passed. Forced colours is still running.
 
 `claude/lane-polish-fixes` at `68f5a163b`, and `0218925d5` for the second cut of `ATTENDANCE-KEEPS-PLACE`; `slice-patches/`. Each alone on main `2e9ff54b9`; every sha256 and tree is as the lane printed it.
 
