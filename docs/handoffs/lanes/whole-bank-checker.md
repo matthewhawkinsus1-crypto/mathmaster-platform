@@ -19,7 +19,7 @@
 | Delivered | What | Verdict |
 |---|---|---|
 | ASVAB-1, 2, 3, 5, 6 | [five ASVAB questions](../../plans/whole-bank-asvab-fixes.md); two of them mark a wrong answer right in every version | **TAKE** each, on the owner's yes |
-| WHOLE-BANK-CHECKER | the check, its test on every pull request, and [its page](../../platform/WHOLE_BANK_CHECK.md) | **TAKE WITH CHANGES**, two. Both are made in this cut, which is back with the audit. It still adds five names to a safety test's list, so it does not land on this lane's word |
+| WHOLE-BANK-CHECKER | the check, its test on every pull request, and [its page](../../platform/WHOLE_BANK_CHECK.md) | **TAKE WITH CHANGES**, two, and on the second reading two more. All four are made in this cut. It still adds five names to a safety test's list, so it does not land on this lane's word |
 | the finding about CONTENT-FIXES-4-EXPLANATIONS | [a draft of the fix](../../plans/content-fixes-4-replacement.md) | **CONFIRMED.** Wrong for 33 of 40 students drawn; with the draft, for none |
 
 **What changed in the checker since the audit read it:**
@@ -27,7 +27,8 @@
 1. `--accept-keys` prints every changed answer, in full, and records only those. It used to print 40 and record all. A secure Test's answer is never printed, so it is not recorded until `--secure-read` says somebody read it in its file.
 2. Its page says that lessons are not held by the record.
 3. Nothing it prints or keeps says which secure Test has a fault, or which question.
-4. It now goes on top of SECURE-TEST-FACTORED-FORM-ACCEPTED and SECURE-TEST-FACTOR-BOX-KEY, and counts no fault in a secure Test.
+4. `--accept-keys` refuses to run in CI, so no workflow can record answers nobody read.
+5. It now goes on top of SECURE-TEST-FACTORED-FORM-ACCEPTED and SECURE-TEST-FACTOR-BOX-KEY, and counts no fault in a secure Test.
 
 No choice box in the nine banks, the lessons, the generated families or the drafts has a key that names none of its options.
 
