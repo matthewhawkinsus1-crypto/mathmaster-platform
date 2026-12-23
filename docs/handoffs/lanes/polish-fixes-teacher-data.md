@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-23, 05:58 UTC: audit three on patch P
+
+- **Verdict, brought by the lanes lead, 05:34 UTC:** "audit three on GRADE-EXPORT-SELECT-WORDS b81d6449 (its page at ebc8272b8): TAKE WITH ONE CHANGE, then the owner's yes. "Already exported" can be said of a lesson that never went out: a lesson "Not due yet" can still be selected if one student's grade is already final, and the patch then says "already exported". Say it only when every lesson in the list was exported: one condition and one test line, both on the audit's page (its test fails on your patch and passes with the change). Re-cut, difference to audit three, new hash and the suite count to me."
+- **Re-cut:** sha256 `d5bbdeb39b524d1eea6bb91d629de3f37a267860db1be63deebc2a6ab047f530`, tree `18a5240aa393cee75c4655229f0dd2bc2e94a1a9`, on `e9327740c`.
+- **Running:** one full suite of both re-cuts with `ACTION-CENTER-TABLE`, patch O and `STUDENT-ASSIGNMENTS-OPENS` on `e9327740c`, tree `87810c0a97da29ce532c81ddfe0ef33ea7022013`. An earlier start, with P's first cut, was stopped and does not count.
+
 ## 2026-12-23, 05:50 UTC: audit three on batch five
 
 - **Verdicts, brought by the lanes lead, 05:32 UTC:** "STUDENT-ASSIGNMENTS-OPENS 7812a5ab: TAKE, on the owner's yes. ACTION-CENTER-STILL-CHECKING 15a53a80: TAKE WITH ONE CHANGE: for a Test given to this teacher's class AND another teacher's, the server refuses both teachers every time, so the page says "Some actions could not be loaded. Reload the page to try again." for good and reloading never helps. That case needs its own true sentence (the audit's tried wording is on its page). Re-cut with it, a test for that case red without it, the difference to audit three, new hash and full suite to me. The new sentence is the owner's." Patch P is with audit three.

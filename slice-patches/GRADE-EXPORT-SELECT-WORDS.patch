@@ -1,22 +1,22 @@
-From 17de3597cd2ca55d0d52bf32e453fd31d050ba03 Mon Sep 17 00:00:00 2001
+From 15cbf2a34821f087cacb18f58ead6a2878cc9ec0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 05:12:20 +0000
+Date: Wed, 23 Dec 2026 05:47:57 +0000
 Subject: [PATCH 1/2] Grade Export does not call a finished export "exportable"
 
 Words only. It waits for the owner's yes.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 ---
- .../notes/grade-export-select-words.md        | 14 ++++++++++
+ .../notes/grade-export-select-words.md        | 14 +++++++++
  .../teacher/GradeTransferCenter.jsx           |  2 +-
- .../platform/gradeExportSelectWords.test.mjs  | 26 +++++++++++++++++++
- 3 files changed, 41 insertions(+), 1 deletion(-)
+ .../platform/gradeExportSelectWords.test.mjs  | 29 +++++++++++++++++++
+ 3 files changed, 44 insertions(+), 1 deletion(-)
  create mode 100644 docs/plans/switch-ledger/notes/grade-export-select-words.md
  create mode 100644 tests/platform/gradeExportSelectWords.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/grade-export-select-words.md b/docs/plans/switch-ledger/notes/grade-export-select-words.md
 new file mode 100644
-index 000000000..8c312281f
+index 000000000..8f4c931fc
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/grade-export-select-words.md
 @@ -0,0 +1,14 @@
@@ -28,14 +28,14 @@ index 000000000..8c312281f
 +
 +| A class where | Today | Proposed |
 +| --- | --- | --- |
-+| Every lesson that can be exported already was | Select all 1 exportable (under "To export 0") | Select all 1 already exported |
-+| Any lesson is waiting | Select all 2 exportable | The same |
++| Every lesson the button selects was exported already | Select all 1 exportable (under "To export 0") | Select all 1 already exported |
++| Any of them was not | Select all 2 exportable | The same |
 +
 +What the button selects does not change.
 +
 +Held by `tests/platform/gradeExportSelectWords.test.mjs`.
 diff --git a/src/components/teacher/GradeTransferCenter.jsx b/src/components/teacher/GradeTransferCenter.jsx
-index 7e2734801..2e969f7a3 100644
+index 7e2734801..743265ee9 100644
 --- a/src/components/teacher/GradeTransferCenter.jsx
 +++ b/src/components/teacher/GradeTransferCenter.jsx
 @@ -964,7 +964,7 @@ export default function GradeTransferCenter({
@@ -43,16 +43,16 @@ index 7e2734801..2e969f7a3 100644
              <span className="tw-spacer" />
              <button type="button" className="tw-btn tw-btn--sm" disabled={!exportable.length || busy} onClick={() => selectAll(exportable)}>
 -              {exportable.length ? `Select all ${exportable.length} exportable` : 'Nothing ready to export'}
-+              {exportable.length ? `Select all ${exportable.length} ${exportable.some((unit) => groupOf(summaries.get(unit.key)?.status) === 'toExport') ? 'exportable' : 'already exported'}` : 'Nothing ready to export'}
++              {exportable.length ? `Select all ${exportable.length} ${exportable.every((unit) => groupOf(summaries.get(unit.key)?.status) === 'exported') ? 'already exported' : 'exportable'}` : 'Nothing ready to export'}
              </button>
            </div>
            {group.units.map((unit) => (
 diff --git a/tests/platform/gradeExportSelectWords.test.mjs b/tests/platform/gradeExportSelectWords.test.mjs
 new file mode 100644
-index 000000000..d160731be
+index 000000000..0711da5e2
 --- /dev/null
 +++ b/tests/platform/gradeExportSelectWords.test.mjs
-@@ -0,0 +1,26 @@
+@@ -0,0 +1,29 @@
 +// GRADE EXPORT: A CLASS WITH NOTHING WAITING DOES NOT OFFER "SELECT ALL 1 EXPORTABLE" UNDER "TO EXPORT 0".
 +//
 +// An export already made can be made again, so the button is still there. It now says that is what it selects.
@@ -69,23 +69,26 @@ index 000000000..d160731be
 +const label = new Function('EXPORT_STATUS', 'exportable', 'summaries', `${groups}\nreturn ${button.slice(button.indexOf('{exportable.length') + 1, button.lastIndexOf('}'))};`);
 +const says = (...statuses) => label(EXPORT_STATUS, statuses.map((_, key) => ({ key })), new Map(statuses.map((status, key) => [key, { status }])));
 +
-+test('nothing waiting: the button says those are already exported', () => {
++test('every one of them already went out: the button says those are already exported', () => {
 +  assert.equal(says(EXPORT_STATUS.UPLOADED), 'Select all 1 already exported');
 +  assert.equal(says(EXPORT_STATUS.EXPORTED, EXPORT_STATUS.UPLOADED), 'Select all 2 already exported');
 +});
 +
-+test('one waiting is enough to read as before, and none at all still says so', () => {
++test('one that has not gone out is enough to read as before, and none at all still says so', () => {
 +  assert.equal(says(EXPORT_STATUS.READY), 'Select all 1 exportable');
 +  assert.equal(says(EXPORT_STATUS.UPLOADED, EXPORT_STATUS.CHANGED), 'Select all 2 exportable');
++  // Not due yet, never exported, but one student's grade is already final: it can go, and it has not gone.
++  assert.equal(says(EXPORT_STATUS.NOT_DUE), 'Select all 1 exportable');
++  assert.equal(says(EXPORT_STATUS.UPLOADED, EXPORT_STATUS.NOT_DUE), 'Select all 2 exportable');
 +  assert.equal(says(), 'Nothing ready to export');
 +});
 -- 
 2.43.0
 
 
-From 0b719ac530d829e26b1dff918b5d782b0d3c7cfe Mon Sep 17 00:00:00 2001
+From 2802ec461ff6247c08e6e5b2d853577596c9fddb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 05:12:21 +0000
+Date: Wed, 23 Dec 2026 05:47:58 +0000
 Subject: [PATCH 2/2] Ledger: Grade Export does not call a finished export
  "exportable"
 
@@ -97,12 +100,12 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 
 diff --git a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
 new file mode 100644
-index 000000000..8af46d100
+index 000000000..9d3ced537
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"fee115d7b2558cbd","at":"+967","box":"a","what":"Grade Export does not call a finished export \"exportable\", words for the owner's yes (notes/grade-export-select-words.md)"}
++{"key":"adbe5aba6983839e","at":"+967","box":"a","what":"Grade Export does not call a finished export \"exportable\", words for the owner's yes (notes/grade-export-select-words.md)"}
 +]
 -- 
 2.43.0
