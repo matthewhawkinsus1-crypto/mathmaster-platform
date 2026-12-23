@@ -83,6 +83,7 @@ import {
   describePreflightAction, stepIndex, summarizePreflightReadiness,
 } from './preflightSteps';
 import AdaptivePreview from './AdaptivePreview.jsx';
+import { QUESTION_LOCK_WORDS } from './questionLockWords.js';
 import { calculatorRuleLineFor } from './calculatorRuleLine.js';
 import { ASSIGNMENT_CALCULATOR_SETTINGS, buildPreflightReviewedAssignmentV5, reviewedCalculatorSetting } from './preflightV5Review.js';
 import { practicePassSwitchApplies } from '../../platform/rewards/practicePassPolicy.js';
@@ -269,6 +270,11 @@ export const LessonPreflightModal = ({
   reviewMode = 'create',
   authoredNow = false,
   allowQuestionRepair = true,
+  // Why repairs are locked, while they are: 'work' (students have some), or the
+  // answer is not in yet ('checking') or could not be had ('unknown').
+  questionLock = 'work',
+  // { title, message } when the last save was refused or failed; null otherwise.
+  saveProblem = null,
   // The saved assignments, so a reused assignmentKey is caught here and not at
   // Create (findAssignmentKeyConflict; TT10).
   existingAssignments = [],
@@ -281,6 +287,7 @@ export const LessonPreflightModal = ({
   canManageSecureBank = false,
 }) => {
   const isNarrow = useIsNarrow();
+  const whyLocked = (words) => QUESTION_LOCK_WORDS[questionLock] || words;
   const [draft, setDraft] = useState(() => initialReviewDraft(initialDraft));
   const [activeStep, setActiveStep] = useState('details');
   const [demoActivityIndex, setDemoActivityIndex] = useState(0);
@@ -727,7 +734,7 @@ export const LessonPreflightModal = ({
 
   const beginQuestionRepair = (questionIndex, purpose = 'blocker') => {
     if (!allowQuestionRepair) {
-      setRepairMessage('Student records already exist for this assignment. Duplicate the assignment before rewriting question content so historical responses stay attached to what students actually saw.');
+      setRepairMessage(whyLocked('Student records already exist for this assignment. Duplicate the assignment before rewriting question content so historical responses stay attached to what students actually saw.'));
       return;
     }
     setRepairPurpose(purpose);
@@ -857,7 +864,7 @@ export const LessonPreflightModal = ({
 
   const acceptHonorsDepthCandidate = (returned, sourceLabel = 'AI') => {
     if (!allowQuestionRepair) {
-      throw new Error('Student records already exist for this assignment. Duplicate it before rewriting Honors content so historical evidence stays attached to what students actually saw.');
+      throw new Error(whyLocked('Student records already exist for this assignment. Duplicate it before rewriting Honors content so historical evidence stays attached to what students actually saw.'));
     }
     const guardedCandidate = applyHonorsDepthAiSections(effectiveAssignmentV5, returned);
     const candidateModel = buildAssignmentV5PreflightModel(guardedCandidate);
@@ -894,7 +901,7 @@ export const LessonPreflightModal = ({
 
   const buildHonorsDepthWithAi = async () => {
     if (!allowQuestionRepair) {
-      setHonorsAiMessage('Student records already exist for this assignment. Duplicate it before using AI to rewrite Honors content so historical evidence stays attached to what students actually saw.');
+      setHonorsAiMessage(whyLocked('Student records already exist for this assignment. Duplicate it before using AI to rewrite Honors content so historical evidence stays attached to what students actually saw.'));
       return;
     }
     setHonorsAiBusy(true);
@@ -932,7 +939,7 @@ export const LessonPreflightModal = ({
 
   const importHonorsDepthRaw = async (raw, sourceLabel = 'Outside AI') => {
     if (!allowQuestionRepair) {
-      setHonorsAiMessage('Student records already exist for this assignment. Duplicate it before importing Honors content.');
+      setHonorsAiMessage(whyLocked('Student records already exist for this assignment. Duplicate it before importing Honors content.'));
       return;
     }
     setHonorsAiBusy(true);
@@ -972,7 +979,7 @@ export const LessonPreflightModal = ({
   // teacher is told so and nothing is added.
   const addLocalHonorsDepth = () => {
     if (!allowQuestionRepair) {
-      setHonorsAiMessage('Student records already exist for this assignment. Duplicate it before adding an Honors extension.');
+      setHonorsAiMessage(whyLocked('Student records already exist for this assignment. Duplicate it before adding an Honors extension.'));
       return;
     }
     try {
@@ -1638,7 +1645,7 @@ export const LessonPreflightModal = ({
                   type="button"
                   onClick={buildHonorsDepthWithAi}
                   disabled={honorsAiBusy || !allowQuestionRepair}
-                  title={!allowQuestionRepair ? 'Duplicate the assignment before rewriting Honors content because student records already exist.' : 'Use MathMaster’s embedded AI to repair the missing Honors depth requirements, then rerun Preflight.'}
+                  title={!allowQuestionRepair ? whyLocked('Duplicate the assignment before rewriting Honors content because student records already exist.') : 'Use MathMaster’s embedded AI to repair the missing Honors depth requirements, then rerun Preflight.'}
                   style={{ minHeight: 44, padding: '9px 15px', border: 0, borderRadius: 8, background: honorsAiBusy || !allowQuestionRepair ? '#c9b5df' : '#6f2da8', color: '#fff', fontWeight: 900, cursor: honorsAiBusy || !allowQuestionRepair ? 'not-allowed' : 'pointer' }}
                 >
                   {honorsAiBusy ? '✨ Repairing Honors depth…' : '✨ Build Honors Depth with MathMaster AI'}
@@ -2464,7 +2471,7 @@ export const LessonPreflightModal = ({
           </p>
           {!allowQuestionRepair && (
             <div style={{ margin: '0 0 11px', padding: '9px 10px', borderRadius: 8, background: 'var(--mm-warning-bg)', border: '1px solid var(--mm-warning-border-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.5 }}>
-              Student records already exist, so question content is locked to preserve historical evidence. Duplicate the assignment to repair or rewrite its questions.
+              {whyLocked('Student records already exist, so question content is locked to preserve historical evidence. Duplicate the assignment to repair or rewrite its questions.')}
             </div>
           )}
           <div style={{ display: 'grid', gap: 9 }}>
@@ -2484,7 +2491,7 @@ export const LessonPreflightModal = ({
                     type="button"
                     onClick={() => beginQuestionRepair(issue.questionIndex)}
                     disabled={!allowQuestionRepair}
-                    title={!allowQuestionRepair ? 'Duplicate the assignment before rewriting question content because student records already exist.' : 'Repair this question with MathMaster AI, or build a request for an outside AI.'}
+                    title={!allowQuestionRepair ? whyLocked('Duplicate the assignment before rewriting question content because student records already exist.') : 'Repair this question with MathMaster AI, or build a request for an outside AI.'}
                     style={{ minHeight: 40, padding: '8px 12px', border: '1px solid #1a73e8', borderRadius: 7, background: 'var(--mm-surface)', color: allowQuestionRepair ? 'var(--mm-primary-text)' : 'var(--mm-text-subtle)', fontWeight: 800, cursor: allowQuestionRepair ? 'pointer' : 'not-allowed' }}
                   >
                     Repair with AI
@@ -2753,6 +2760,12 @@ export const LessonPreflightModal = ({
           ))}
         </div>
 
+        {saveProblem && (
+          <div role="alert" data-preflight-save-problem style={{ padding: isNarrow ? '10px 14px' : '12px 18px', borderTop: '1px solid var(--mm-error-border-soft)', background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)', textAlign: 'left', lineHeight: 1.5, whiteSpace: 'pre-line', maxHeight: '30vh', overflowY: 'auto', flexShrink: 0 }}>
+            <strong>{saveProblem.title}</strong>
+            <div>{saveProblem.message}</div>
+          </div>
+        )}
         <footer style={{ padding: isNarrow ? '10px 14px calc(10px + env(safe-area-inset-bottom))' : '13px 18px', borderTop: '1px solid var(--mm-border)', background: 'var(--mm-surface-sunken)', display: 'flex', flexDirection: isNarrow ? 'column' : 'row', justifyContent: 'space-between', alignItems: isNarrow ? 'stretch' : 'center', gap: 10 }}>
           <span role={readiness.total === 0 && answerFormGate.blocked ? (answerFormGate.retry ? 'alert' : 'status') : undefined} style={{ fontSize: 'calc(12 * var(--mm-px))', color: readiness.total === 0 && !answerFormGate.retry ? 'var(--mm-text-muted)' : 'var(--mm-error-text)', textAlign: isNarrow ? 'center' : 'left' }}>
             {readiness.total === 0
