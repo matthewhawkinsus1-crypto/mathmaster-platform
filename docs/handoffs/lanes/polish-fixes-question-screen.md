@@ -1,6 +1,6 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
-- **State (2026-12-23, 00:32 UTC):** COMBINED-SEVEN passed audit three and waits for the owner. Row 13 and one follow-on test patch are delivered for audit. Now cutting: the jump after Submit, and the student half of row 33 on top of the teacher view lane's patch. Claims 7 and 9 are held.
+- **State (2026-12-23, 01:50 UTC):** waiting for the owner, after audit three: COMBINED-SEVEN. For audit: the Powers panel's z². Cut, with full suites still to run: row 13 with its screen-reader change, the jump after Submit, and the student half of row 33. Eleven more rows are claimed below, none cut. Claims 7 and 9 are held.
 - **Main walked:** `3c11bfcef`.
 - Browser runs before 01:02 UTC on 23 December had a module swap but no block and no log; from then on every page is opened inside the block-and-log box.
 
@@ -56,23 +56,30 @@ At 1366 by 768, on main `870b3d781`. Nothing here is claimed unless the lead say
 | STAAR mode | 5 questions, at the top and at the foot | Submit can be reached on all 5. The task card is pinned about 45 pixels too low, and work shows through the gap above it |
 | Live Challenge | The lobby and a multiple-choice round | At 768 the whole round fits. At 633 "Lock In Answer" is below the window. Other question types were refused by my made-up room, so no tool round was seen |
 
-## Rows given, to reproduce and claim
+## Claims for the eleven rows
 
-The lanes lead gave eleven of these on 2026-12-23. Row 335 went to the answer-checker lane. Nothing is cut.
+The lanes lead gave these on 2026-12-23. **All eleven were reproduced on main `870b3d781`, and nothing is cut.** Reached as a made-up student in the demo school, a lesson with one question put in place, at 1366 by 768. Rows 285 and 350 were also measured at 633 high. Each one changes what students see, so each needs the owner's yes.
 
-| Row | What a visitor sees | Seen here? |
-| --- | --- | --- |
-| 350 | Planes lesson: the question is below the model, so the model is off the screen while answering | Yes, on the second walk |
-| 285 | STAAR practice, scrolled: the task card is pinned too low | Yes, about 45 pixels, on the second walk |
-| 336 | After a wrong choice, every option has a red outline | Not yet |
-| 346 | Submit appears twice in Work View | Not yet |
-| 148 | The line-of-best-fit table in a Test has no styling | Not yet |
-| 295 | Mapping diagram circles spill over the oval | Not yet |
-| 85 | The "quadratic" builder opens on a flat line | Not yet |
-| 88 | Function Investigation: a label that says itself twice, and help naming a button that is not there | Not yet |
-| 356 | "Opening Work View…" while any tool loads | Not yet |
-| 326 | "Tap a gray point" when the points are yellow | Not yet |
-| 229 | Sample words in an empty box are full white in dark mode | Not yet |
+**In reach now, one small patch each**
+
+| Row | What a student sees | Proposed | File | Who else is in it |
+| --- | --- | --- | --- | --- |
+| 285 | STAAR view: the task card is pinned 99 pixels below the toolbar, and work shows through the gap | Pin it at the top of the scrolling area, which already starts under the toolbar | `src/components/staar/StaarShell.css` | Accessibility review (STAAR-COLOUR-CHOICES), polish fixes (STAAR-QUESTION-MENU), in other rules |
+| 336 | After a wrong choice, the three answers not chosen are outlined in red and the chosen one in blue. [picture](polish-fixes-question-screen/shots/20-red-outlines-and-regression.jpg) | Only the chosen answer is outlined, red or green | `src/MultiAnswerGrader.jsx`, how it is drawn, not how it is marked | This lane's row 13; two answer lanes, in other lines |
+| 295 | Mapping diagram: the circles sit half a row too high, so the top one is on the rim and the bottom has a blank. [picture](polish-fixes-question-screen/shots/21-mapping-circles.jpg) | Move them down half a row, with their arrows | `src/tools/relationMapping/RelationMapping.jsx` | BLANK-SUBMIT, in other lines |
+| 148 | The regression table: bare browser boxes and a grey button. [picture](polish-fixes-question-screen/shots/20-red-outlines-and-regression.jpg) | The same boxes and button as the rest of the page | `src/components/assessment/LinearRegressionPanel.jsx` | nobody |
+| 326 | "Tap a gray point on line 1" when the points are yellow. [picture](polish-fixes-question-screen/shots/24-gray-point.jpg) | "Tap a point on line 1". Two tests hold the old words | `src/platform/assessment/graphingCalculatorPoints.js` | nobody |
+| 88 | "Plot the point where x = 2: x = 2". [picture](polish-fixes-question-screen/shots/22-builder-and-point-cards.jpg) | Say "x = 2" once. The help about "Clear Sketch" names a button that comes only after a curve is drawn: read in the code, not seen | `src/InteractiveGraphWorkspace.jsx` | nobody waiting |
+| 356 | "Opening Work View…" while any tool loads. [picture](polish-fixes-question-screen/shots/23-opening-and-dark-sample.jpg) | "Loading the tool…". Three browser drivers wait for the old words | `src/QuestionEngine.jsx` | Many lanes, in other lines |
+
+**These need a word from you first**
+
+| Row | What a student sees | What is in the way | Recommendation |
+| --- | --- | --- | --- |
+| 350 | Three planes: "What does the model confirm?" is 140 pixels below the model. With the choices on the screen at 768, 45 of the model's 384 pixels are left; at 633, none. [picture](polish-fixes-question-screen/shots/19-planes-question-below.jpg) | `src/tools/systemsWorkspace/ThreePlaneWorkspace.jsx` has the integrator's PLANES-FIT waiting | On a laptop, keep the model in view beside the choices. Cut on top of PLANES-FIT, or give it to that lane |
+| 346 | Work View: Submit is in the side list and in the work, on 23 of 51 kinds of question; both on the screen together on 16 at 768 and 12 at 633. **MODELING-LAB-SUBMIT-IN-WORK-VIEW makes it 24** | Which one stays is a choice. `src/components/common/WorkViewShell.css`; BLANK-SUBMIT is in `EnlargeableFigure.jsx` beside it | Keep the one in the side list, which is always in view, and hide the tool's own while Work View is open |
+| 85 | The "quadratic" builder opens on a flat line, a = 0. [picture](polish-fixes-question-screen/shots/22-builder-and-point-cards.jpg) | On purpose: it must not open on a finished answer. The starting values are in `functions/shared/toolMath/constraintFunctionBuilder/constraintFunctionMath.mjs`, beside grading code, so I stop there | Leave the values. In `src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx`, draw no line until the student gives a value |
+| 229 | Dark mode: the sample in a math box, such as "(x, y)", is as white as a typed answer. Plain text boxes are right. [picture](polish-fixes-question-screen/shots/23-opening-and-dark-sample.jpg) | The rule that causes it is in `src/index.css`, which is in the first load | One declaration for the sample's own paint. I measure it first; if it adds bytes, I bring you the number before cutting |
 
 ## Claims for the two graph-match findings
 
@@ -156,7 +163,7 @@ Tried in a scratch copy of main `870b3d781`. Nothing is cut. Pictures show befor
 
 What is true: **row 33 cures the Test's squeeze at 1400 px and wider, after a question with a wide tool; at 1366 there is no squeeze.** The cause is fixed by `claude/lane-secure-test-squeeze`, in the Test's own layout.
 
-**The other rows are being measured again on the real patch beside main, with no style touched.** Until that is in, read the numbers above and in the table below as not proven. They came from scripts that added a style to a live page. The patch's own browser check, on real pages, passes at 1366 by 768, 633 high, and 1920 by 1080.
+**The other rows were measured again on 23 December, on the real patch beside main, with no style touched, and they stand.** Home, Assignments, Grades, My Math Path, My Rewards, Tests & Exams, a lesson question and STAAR mode, each at 1366 by 768, 633 high, 1920 by 1080, and in dark mode: 32 before-and-after pairs. No page is taller or shorter, and none scrolls sideways. A question is 36 pixels wider at every size. On the other pages nothing inside the old column moves but the top bar and My Math Path's own header row. [My Math Path at 1920](polish-fixes-question-screen/shots/25-row33-path-1920-real-patch.jpg)
 
 | | |
 | --- | --- |
@@ -168,7 +175,7 @@ What is true: **row 33 cures the Test's squeeze at 1400 px and wider, after a qu
 
 **Recommendation:** one patch for both halves, by whichever lane you choose, because it is smaller and the two halves cannot end up mismatched. If the halves must stay apart, I need your word on the 46 bytes first.
 
-**Checked since, before and after (not proven yet, see above):**
+**The first check, with a style added by script.** The first three rows are proven by the new run above. **The Live Challenge and Recovery rows are not: they have not been measured on the real patch.**
 
 | Page | Sizes | Result |
 | --- | --- | --- |
@@ -249,7 +256,7 @@ Raised only, newest first. A row that one of this lane's waiting patches fixes n
 | My Math Path and lessons, Function Operations | "Enter an express" cut off in every box, and the fourth card alone beside a blank | no | student | `src/tools/functionOperations/FunctionOperationsLab.jsx` | the tool's sample question. Patch: FUNCTION-OPERATIONS-BOXES |
 | My Math Path and lessons, Compare the Sequences, at the foot of the plotting | An empty card where Submit was; Submit is behind the bars at the top | yes | student | `src/tools/sequenceExplorer/SequenceExplorer.jsx` | the tool's sample question. Patch: SEQUENCE-COMPARISON-IN-VIEW |
 | My Math Path, any question | "CCMR connection · 4 assessments" beside the standard: a student does not know what CCMR is | no | student | `src/components/common/StandardBadge.jsx` | the Path's question screen on a test page |
-| My Math Path and secure Test, mapping diagram | The top circles spill over the rim of the oval | no | student | `src/tools/relationMapping/RelationMapping.jsx` | the tool's sample question |
+| My Math Path and secure Test, mapping diagram (row 295, claimed) | The top circles spill over the rim of the oval | no | student | `src/tools/relationMapping/RelationMapping.jsx:299` | the tool's sample question |
 | Three-planes question, laptop: Classwork 1 of the 3×3 Planes lesson | The question about the model sits below it, so the model is off the screen when the student answers | yes | student | `src/tools/systemsWorkspace/SystemsWorkspace.jsx` | the real lesson's questions, demo school |
 | Step Algebra inside a secure Test | "A longer route is still correct algebra and never uses a try", where a Test has no tries | no | student | `src/StepByStepAlgebraCore.jsx` | Test practice sandbox |
 | STAAR mode, any tool question, scrolled | The task card is pinned too low, and work shows through the gap above it | yes | student | `src/components/staar/StaarShell.css` | demo school |
