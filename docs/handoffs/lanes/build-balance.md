@@ -83,6 +83,8 @@ All five patches apply with the same bytes, and no patch touches a file #951 cha
 
 **The browser list on `716113f5d045`** (began 18:29 UTC, CI's fonts): 13 of 86 jobs done, switch off and on: the Lab's three accessibility and contrast jobs, its forced colours at desktop and phone, and Work View stage 4 on eight devices. All exit 0 but the known forced-colours self-test. student-runtime-3 finished on `c31cb695c453` with the switch off, all exit 0; it had not run with the switch on. It runs both ways in this list.
 
+**Red, switch on only, this tool's own** (`7ce89961f5ce`): pass3-student-screens, "Every draft-backed tool saves and restores its draft" (`toolDraftSyncSweep.mjs`), 1; switch off 0. It said: "[balanceScale] the sweep produced no stored record for this tool". The sweep works a tool by pressing the buttons that start with check, add, place, submit and the like. The pan buttons said "Put on the left pan", so it never made a move. The check was not touched. The tool now says "Place on the left pan", and "place" in its directions. The sweep then stores two records with six fields, and both pass the real draft check. **Patch 3 is new again:** `28f690f9092bc32e9e855b84aaf78c35723e5fc8f0527957a5b18b62c98a6e95`, four phrases and one line of test. The other four are the same bytes. On `5083a3cd6aac` the trees after 3 and 4 are now `66cdf5f162d087ef1bec635d964cb5ab52297b38` and `531d7f4b22bd4c4416e75db255723bd23522903a`, and the whole stack `60ca7c75f752b0bc1a63b1f6507949ebc3095f8b`; ledger 0. That job runs again with the switch on.
+
 **Done so far on `7ce89961f5ce`, CI's fonts, switch off and switch on:** student-runtime-3, 0 and 0 on every step; student-runtime-4, 0 and 0 on every step.
 
 ## CI's browser checks (23 December 2026, being run)

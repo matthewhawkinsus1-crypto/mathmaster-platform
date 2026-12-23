@@ -90,12 +90,12 @@ index 000000000..b755d1f34
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScale.jsx.json b/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScale.jsx.json
 new file mode 100644
-index 000000000..dc1111dfa
+index 000000000..ad87f2229
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScale.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"64152d4b52eb7fe1","at":"+1,293 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
++{"key":"87baba9353c03cfe","at":"+1,293 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScalePicture.jsx.json b/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScalePicture.jsx.json
 new file mode 100644
@@ -541,7 +541,7 @@ index 000000000..f4b302695
 +export { BALANCE_SCALE_TOOL };
 diff --git a/src/tools/balanceScale/BalanceScale.jsx b/src/tools/balanceScale/BalanceScale.jsx
 new file mode 100644
-index 000000000..5df3ef89e
+index 000000000..257bba585
 --- /dev/null
 +++ b/src/tools/balanceScale/BalanceScale.jsx
 @@ -0,0 +1,293 @@
@@ -594,12 +594,12 @@ index 000000000..5df3ef89e
 +const MINUS = '\u2212';
 +const OPS = [['add', '+', 'Add'], ['subtract', MINUS, 'Subtract'], ['multiply', '×', 'Multiply'], ['divide', '÷', 'Divide']];
 +const BROKEN_MS = 1500;
-+const START_WORDS = 'The scale is level. Choose a move, then put it on both pans, one after the other.';
++const START_WORDS = 'The scale is level. Choose a move, then place it on both pans, one after the other.';
 +const TASK = 'Get one x alone on a pan. Whatever you do to one pan, do to the other.';
 +const STEPS = [
 +  'Choose what to do and how much.',
-+  'Put it on one pan: press its button, or press the pan. The scale tips.',
-+  'Put the same thing on the other pan to level it. Anything else breaks the scale, and that step is taken back.',
++  'Place it on one pan: press its button, or press the pan. The scale tips.',
++  'Place the same thing on the other pan to level it. Anything else breaks the scale, and that step is taken back.',
 +  'A balloon is a negative amount: it pulls up.',
 +];
 +const sentence = (words) => `${words[0].toUpperCase()}${words.slice(1)}`;
@@ -809,7 +809,7 @@ index 000000000..5df3ef89e
 +            </div>
 +            <p className="bs-move" aria-live="polite" data-balance-move="">{moveText(move)}</p>
 +            <div className="bs-put">
-+              {['left', 'right'].map((side) => <button key={side} type="button" data-balance-put={side} onClick={() => put(side)}>Put on the {side} pan</button>)}
++              {['left', 'right'].map((side) => <button key={side} type="button" data-balance-put={side} onClick={() => put(side)}>Place on the {side} pan</button>)}
 +            </div>
 +          </fieldset>
 +          <p className="bs-said" role="status" aria-live="polite" data-balance-said="">{said}</p>
@@ -2178,10 +2178,10 @@ index 000000000..c3f5a6fb6
 +});
 diff --git a/tests/platform/balanceScaleRegistration.test.mjs b/tests/platform/balanceScaleRegistration.test.mjs
 new file mode 100644
-index 000000000..4643b0cae
+index 000000000..722eabcb5
 --- /dev/null
 +++ b/tests/platform/balanceScaleRegistration.test.mjs
-@@ -0,0 +1,141 @@
+@@ -0,0 +1,144 @@
 +/*
 + * THE BALANCE, REGISTERED, AND THE TEACHER'S SIDE: WITH THE SWITCH ON.
 + *
@@ -2321,6 +2321,9 @@ index 000000000..4643b0cae
 +  const component = read('src/tools/balanceScale/BalanceScale.jsx');
 +  // Sound says its state in its words, so it is not also a pressed choice, which reads as part of the maths.
 +  assert.doesNotMatch(component.match(/<button[^>]*data-balance-sound=""[^]*?<\/button>/)[0], /aria-pressed/);
++  // CI's draft sweep (tests/browser/toolDraftSyncSweep.mjs) works a tool by the buttons that say what they do: check, add,
++  // place, submit. A pan's button that said "Put" was never pressed, so this tool's saved work was never read there.
++  assert.match(component, />Place on the \{side\} pan</);
 +  assert.match(component, /data-math-state=\{JSON\.stringify\(\[moves, half\]\)\}/);
 +});
 diff --git a/tests/platform/balanceScaleSwitch.test.mjs b/tests/platform/balanceScaleSwitch.test.mjs
