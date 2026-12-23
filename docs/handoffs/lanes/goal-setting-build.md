@@ -54,7 +54,7 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | Q253 `8d75f615…` | `b30fe988e11354e7b116a39c912f28b6c0558230` |
 | all six joined, `npm run ledger:switches` against this main exit 0 | `e641db8a0982adfbe94f545b0d3fe9d289f7e64c` |
 
-The browser run goes on, on `c9734b4b6bbe` (22 of 48 jobs passed, none failed, at 13:15). The checks listed in the 12:56 section now run on this tree instead, once, when it ends: with 96 platform test files, and with the first-load comparison by content against this main built the same way. Nothing from this lane will be reported on `480698680928`. CI has no result yet on this main.
+The browser run goes on, on `c9734b4b6bbe` (21 of 48 jobs passed, none failed, at 13:15). The checks listed in the 12:56 section now run on this tree instead, once, when it ends: with 96 platform test files, and with the first-load comparison by content against this main built the same way. Nothing from this lane will be reported on `480698680928`. CI has no result yet on this main.
 
 ## 2026-12-23 12:56 UTC: main moved a third time, to `480698680928` (#943, #902); every held patch applies unchanged
 
