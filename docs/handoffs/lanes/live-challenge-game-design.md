@@ -47,9 +47,11 @@ The owner accepted LC-1 to LC-20 as recommended (LC-7 option b; LC-15 later; LC-
 | A fix, no switch: one browser, two students | `slice-patches/LC-SHARED-DEVICE.patch` and its note, on main `06dfdc163` | audit eleven reproduced it on main: TAKE; pull request #936 |
 | #936's red accessibility check: a test that read the old storage key | `slice-patches/LC-SHARED-DEVICE-CI-FIX.patch` and its note, on #936 head `a2a7c7f78` | applied to #936 by the integrator |
 | A fix students see, no switch: the Pace Race banner | `slice-patches/LC-PACE-RACE-BANNER.patch` and its note, to go on after #936 | recut; audit eleven: TAKE; full suite clean |
-| A fix a screen reader hears, no switch: the Pace Race clock's name | `slice-patches/LC-PACE-RACE-CLOCK-NAME.patch` and its note, on the banner patch | full suite clean; with audit eleven |
+| A fix a screen reader hears, no switch: the Pace Race clock's name | `slice-patches/LC-PACE-RACE-CLOCK-NAME.patch` and its note, on the banner patch | full suite clean; audit eleven: TAKE |
 | Ten small fixes before a demo, no switches | `slice-patches/LC-DEMO-01` to `10` and `LC-DEMO.md`; page `docs/plans/2026-12-23-live-challenge-demo.md` | written; full suite running; not yet with audit eleven |
+| Everything audited, in landing order after #936 | `slice-patches/LC-LANDING-AFTER-936.patch` and its note | recut on main `0d0883f23`; full suite not run yet |
 
+- **The owner, 23 December, through the integrator:** yes to the Pace Race banner (Q285, after #936); yes to turning on the clock and the pace words together once merged and released, not the guessing repair (Q299); yes to the three No clock sentences (Q300).
 - Patches live in `slice-patches/` on this branch, with a README. The product code is only in the patches, never on this branch's own tree.
 - Both steps change `functions/functionsCommon.js` and the switch file, so step 2's ledger records assume step 1.
 

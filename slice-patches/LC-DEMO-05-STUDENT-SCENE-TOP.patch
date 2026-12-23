@@ -1,7 +1,7 @@
 From c656069ed15ef0a64bb56bdf99f96a4bafc85514 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 14:34:30 +0000
-Subject: [PATCH 1/2] Live Challenge: a student's results, next round and
+Subject: [PATCH 1/3] Live Challenge: a student's results, next round and
  finish open at their top
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -152,7 +152,7 @@ base-commit: 0d0883f236ff09ea0276b275b392b8e7cb9c8619
 From 6db0351027bc6db02bbb93450c17748a597b8b5f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 14:34:31 +0000
-Subject: [PATCH 2/2] Switch ledger: scene
+Subject: [PATCH 2/3] Switch ledger: scene
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
@@ -191,6 +191,34 @@ index 000000000..eb9ede542
 +[
 +{"key":"30e3c1c9c0b56684","at":"+1,45 (added)","box":"d","what":"Student game page: a new scene opens at its top"}
 +]
+-- 
+2.43.0
+
+
+From efd5c9337479b944396fcdf0c3f7773bf2f3d3ed Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:55:56 +0000
+Subject: [PATCH 3/3] The forced-colours test names the student's page as it is
+ now written
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ tests/platform/forcedColorsStylesheet.test.mjs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tests/platform/forcedColorsStylesheet.test.mjs b/tests/platform/forcedColorsStylesheet.test.mjs
+index 4ac9bbb61..48591205b 100644
+--- a/tests/platform/forcedColorsStylesheet.test.mjs
++++ b/tests/platform/forcedColorsStylesheet.test.mjs
+@@ -285,7 +285,7 @@ test('the Live Challenge projector and a student\'s page draw their mathematics
+   }
+   // Each screen carries its hook: the projector's layer, and the page a student plays on.
+   assert.match(region(live('LiveChallengeArenaProjector.jsx'), '<div ref={shellRef} className="mm-arena-shell"', '<ChallengeShellStyles />', 'the projector\'s layer'), /data-mm-arena-stage=\{/);
+-  assert.match(live('LiveChallengeStudent.jsx'), /<div className="mm-gp-arena-page" style=\{\{/, 'a student\'s page');
++  assert.match(live('LiveChallengeStudent.jsx'), /<div ref=\{pageRef\} className="mm-gp-arena-page" style=\{\{/, 'a student\'s page');
+ });
+ 
+ // ------------------------------------------------------------------ the Math Tools Lab
 -- 
 2.43.0
 

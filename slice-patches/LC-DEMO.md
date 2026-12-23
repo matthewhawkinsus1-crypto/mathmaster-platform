@@ -29,7 +29,7 @@ Found by playing the games as a teacher from another district would, with 3 stud
 | 2 | `LC-DEMO-02-QUESTION-MATERIAL.patch` | `c619b2b57190bcfc49323ef51c08a7d3d1d5e955` | `d482115f1c11a4a836a4e6195d551662faa7f43d` | `26605e9741e539358915917cec614966c3c761423dc1f9ad34ff40d8b4d4f226` |
 | 3 | `LC-DEMO-03-NEW-LEADER.patch` | `b382d93943d5c1e7697426a14c5a169f4d616ea7` | `43f91edf12be364e5b2f4f2b4bf9945c4aec439b` | `f98dc07e7d9465dbe6b0bb9308f0eec615af80297c97248dea5eb6d149d3382c` |
 | 4 | `LC-DEMO-04-PROJECTOR-DIALOG.patch` | `657fb98b48becbe83cc4a3fe5f4db17fda602bde` | `8144904c554a2a3e608b65a1b9fc08d39fa17875` | `3e85090f5252b97e7ddfcb9375a1638c41d1719b4820033a39d77556b68dde4b` |
-| 5 | `LC-DEMO-05-STUDENT-SCENE-TOP.patch` | `6db0351027bc6db02bbb93450c17748a597b8b5f` | `2cce8ec90a26f2c8a647a8ed2a2210f4290fe983` | `aafec45c91d016eb8c51decc7d171e2de9abcf6d18cbe901e61fbf1fec52c187` |
+| 5 | `LC-DEMO-05-STUDENT-SCENE-TOP.patch` | `efd5c9337479b944396fcdf0c3f7773bf2f3d3ed` | `6c4af2b176fb8d62c39ef0ccdbc10029021f0459` | `4941fbb037f2171136175b3fae4933643790cae4caeeef0cca4ae4991d11f53c` |
 | 6 | `LC-DEMO-06-COUNTDOWN-CARD.patch` | `b1655a9f69cd19892baa5bb0b04c7920470ae9bd` | `a4b05c0a660727d05d1d2914ad452951488b7b51` | `5c44ba133368ea1e13a773fba63db30be8d8d2b213a67dce58bd2fdd1de328b4` |
 | 7 | `LC-DEMO-07-REPORT-STANDARD.patch` | `4b9b38990dd311afd645d51b3c2da1853cebd5c8` | `4cc2d55759eac617f06c9ed24736adf0e63b1beb` | `d1b0a058143ab31554f645f8d4b73c7e47039ce1ce6d996eb913bd881949ad87` |
 | 8 | `LC-DEMO-08-SMALL-CLASS-WORDS.patch` | `d873c73d0164c58ba661808634741c8d1169da20` | `5ddec905a8d954cde1bd49056c2aa0b8121baad7` | `33525fd3dcdd28428283a74d4d29a03c6776458e9adaf6641973d7de82553888` |
@@ -44,7 +44,7 @@ Found by playing the games as a teacher from another district would, with 3 stud
 
 ## Checks
 
-- **Full suite:** still running on the ten together when this was written; not yet with audit eleven. That run has an earlier wording of patch 8 (one sentence).
+- **Full suite:** still running on the ten together; one failure so far, a test that checked the exact text of the line patch 5 changes. That check is updated in patch 5, just as strict. The run also has an earlier wording of patch 8 (one sentence). Not yet with audit eleven.
 - **Lint:** no errors, on the ten together.
 - **Switch ledger:** passes for each patch alone and for the ten together.
 - **Red on main:** each test was run against main's code and failed, then passed with the fix. Patch 5's helper is a new file, so on main its test stops at the import. Patches 5, 6 and 8 also check the wording of the source, because the page needs a browser; 4, 5, 6 and the title in 10 were measured in one.
