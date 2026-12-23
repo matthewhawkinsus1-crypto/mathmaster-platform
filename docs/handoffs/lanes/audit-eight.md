@@ -22,7 +22,7 @@ Every patch below: sha256 and resulting tree match the lane's note on base `d542
 | Grades 6 to 8, patch 1, third cut (`73b72c77764e`; 25 questions) | TAKE | Nothing. The first cut was TAKE WITH CHANGES. Audit ten took its grading and answer keys. |
 | Grades 6 to 8, patch 2, third cut (`8583b5fcb494`; data displays, off) | TAKE | Nothing. The first cut was TAKE WITH CHANGES. Audit ten took everything under `functions/`. |
 | Grades 6 to 8, patch 3, sixth cut (`7798778fda40`; place a point, off) | TAKE | Nothing. The fifth cut (`dc8d84458352`) is void. The fourth cut was TAKE WITH CHANGES. Rebase needed: see "Together". Audit ten took everything under `functions/`. |
-| Grades 6 to 8, patch 5 (`ed29b266ca7d`; circle graphs, off) | TAKE WITH CHANGES | Words that grow with larger text and can be read on a narrow phone, a title that is not cut off, and one test. |
+| Grades 6 to 8, patch 5 (`b8d54e3ab7b5`, third cut; circle graphs, off) | TAKE, once the lane's full suite on this cut is clean | Nothing. The first two cuts (`ed29b266ca7d`, `1907600ffb59`) are void. |
 | Shapes on the plane, second cut (`744a37b42413`, off) | TAKE | Nothing. The first cut (`5f031622f093`) was TAKE WITH CHANGES, then on hold. Its marking under `functions/shared` is audit six's. |
 
 ### Third batch of polish fixes (no switch)
@@ -47,6 +47,35 @@ From `claude/lane-polish-fixes` (`922199798`), each alone on main `32a5b9bb4`. A
 - **What I ran:** the seven browser checks on the seven together (six pass; the projector's fails as above). For six I ran the check on the old product code, and each fails there; the projector's I did not. Sign-in at 320, 390 and 1366, dark, 200% text and keyboard. Five planted faults, three red.
 - **Together:** they meet only in two lists of tests, where each adds its own lines. Keep them all.
 - Raised, not owed: on a phone the result column of "View Student Work" needs a sideways swipe; its table's hidden caption does not mention the "Expected" column. The projector ignores a question's own `showEquation: false`, which would matter if the bank ever held one. At 200% text a long email runs just past the sign-in card.
+
+### Lesson and My Math Path content, patches 3 and 4 (no switch)
+
+From `claude/lane-content-fixes` (`c0db0c5ee`), on its patches 1 and 2. Every sha256 and tree matches; ledger 0 and lint 0 for each. All need the owner's yes. Students meet the My Math Path part only after the owner publishes a release. Audit ten has the answer keys.
+
+| Patch | Verdict |
+| --- | --- |
+| `CONTENT-FIXES-3-WORDING` `fcf3825ec402` (497 question families) | **DO NOT TAKE this cut: it marks a right answer wrong** |
+| `CONTENT-FIXES-4-EXPLANATIONS` `7080f2d4ed80` (221 families, and lessons) | TAKE WITH CHANGES; it sits on patch 3 |
+| `SYSTEMS-3X3-LESSON-TEST` `f93f0a3a6134` (one test file) | TAKE |
+
+- **Patch 3, a right answer marked wrong.** `mm_A2_2B_v2_restricted-quadratic-inverse`, version 1. Its key is now written `sqrt{{k|xshift}}`. When k is 0 that comes out as `sqrtx+3`, which no answer matches. I sent right answers to the server's own grader: all 17 draws with k = 0 were marked wrong, and all 17 were right before the patch. k is drawn from -3 to 3, so this is about one in seven of that version. Put the brackets back, and test k = 0.
+- **Patch 3, new double signs.** Six families that had none now sometimes show one, when a coefficient is -1. In 300 draws each: `A_8A solve-by-factoring` 7 ("x^2--x=0", in the question itself), `A_10C reverse-quotient-structure` 6 ("4x^2+-x^2-2", in the question), `A_12D nonconsecutive-terms-to-formula` 12 ("f(n)=-8+-n", in the question), `A2_7B subtraction-sign-error-full-repair` 40, `A_10B linear-times-quadratic` 9, `A2_7F sum-rational-degree-variants` 4. Three others that had them are fixed.
+- **Patch 4, a wrong line of working.** `mm_A2_7B_v2_subtract-sparse-quartic` tells the student "0-(-7)=-6". It fills in `e` where it needs `f`. The line it replaced was right.
+- **What is right.** I drew each changed family 30 times or more for each of its versions (24,330 questions): every one is complete, and each one I tried on the server's check can be given to a student. No family is added or removed, and each has a new version number. I compared 118,203 answer-box keys, old against new. 284 are written differently, and the only ones that no longer match are three where the old key had the computer's stray digits (3.1399999999999997).
+- I worked out 12,649 equations in the explanations by machine. The one above is wrong; the others it stopped at are meant to be false, or are rounded. I read every explanation patch 4 rewrites, one draw of each version, and all 135 changes in the lessons. The lesson changes are right.
+- `SYSTEMS-3X3-LESSON-TEST`: tree `c7aefb062`, 12 of 12 pass, and three wrong lines of my own each turn it red. This is the test I asked for.
+- **Not run by me:** a full suite on 3 and 4, as both will be cut again. The lane's, with patch 5: 22,267 pass, 0 fail, 2 skipped. So the suite does not see the three faults above.
+- Raised, not owed: "1i", "1x" and "+0" are still shown in some families the patch touches (`A2_7A`, `A2_6A cube-root-negative-b-point-map`, `7_7_7_compare-representations`, `8_8_5I_from-table`). `8_8_8C_balance-workspace` can say "x=8, so x=8". `7_7_13E_compound-balance` writes = before a rounded amount.
+
+### Accessibility patch W: "Assign to class" (no switch)
+
+`A11Y-W-ASSIGN-FROM-LIBRARY` (`f35ad108cdfb`), on #926 with `JOIN-GROUP-1-ON-926` (`01db67b06477`). **TAKE, once the lane's full suite is clean, with the owner's yes.** Nothing owed.
+
+- Both trees match (`e0815b3d8f70`, then `a3f0ad2f3ec1`). Ledger 0, lint 0. One built file differs, the assignments list, besides the list of files.
+- Its two checks pass, in today's view and the new view, and both fail with the old code.
+- By keyboard at 1366 and 390: from the Library the keyboard goes to the form, and Cancel leaves it on the folded list's heading. From a lesson's own menu it stays on the menu button after Cancel and after **Save Dates**, which the lane had not tried.
+- Not seen: saving a Library lesson to a class. The test school's sample lesson lacks its standards, so the app refuses it with a message, with or without this patch. The keyboard stays on Save Dates.
+- **The join is right:** #926 and group 1 meet on three lines of `TeacherWorkspace.jsx`, and each line keeps both changes.
 
 ### Lesson content fixes (no switch; lesson files only)
 
@@ -143,7 +172,7 @@ The first cut; the one to take is in group 1 above, with the same lines. `A11Y-K
 
 ### Geometry: shapes issued by the server, and the standards (`NEW_COURSES`, off)
 
-`GEOMETRY-A2-ISSUED-AND-STANDARDS` (`ec2dcc41375c`), on Shapes on the plane, second cut. **TAKE, once a full run is clean.** Nothing owed to me. The files under `functions/` are also for the grading audit.
+`GEOMETRY-A2-ISSUED-AND-STANDARDS` (`ec2dcc41375c`), on Shapes on the plane, second cut. **TAKE.** My own full run on it is clean: 22,126 tests, 22,124 pass, 0 fail, 2 skipped. Nothing owed to me. The files under `functions/` are also for the grading audit.
 
 - sha256 and tree match, lint 0, ledger 0 against main. Off build: 783 of 783 files identical to main. Related tests: 143 of 143.
 - **Standards:** all 106 (49 Geometry, 57 Precalculus) compared with the published rule text (Cornell's copy of 19 TAC 111.41 and 111.42): the same words, under the same letters, in the same order. In P.2L only the infinity sign is written differently.
@@ -246,7 +275,8 @@ Not run: Outlook and TEAMS themselves; the bytes with the switch on; a screen re
 
 `GRADES-6-8-5-circle-graphs` (`ed29b266ca7d`), on main `d542afea7b2f` with patches 1 to 3. **TAKE WITH CHANGES.** The answer keys and the server's part are audit ten's.
 
-- **The recut (`1907600ffb59`, tree `27b3d8623c2c`): TAKE WITH CHANGES, one line, once the lane's full suite is clean.** The three points below are fixed: the words are the size the student asked for (14 px, 21 px at 150%), titles wrap, and 9% is refused. Ledger 0, lint 0, off build 783 of 783 the same, 38 of 38 tests, 5 of 5 new planted faults red. I drew 100 cases, 320 to 1366 wide, up to 200% text.
+- **The third cut (`b8d54e3ab7b5`, tree `dc6b31b8e093`): TAKE, once the lane's full suite on it is clean** (its suite on the second cut was: 22,168 pass, 0 fail, 2 skipped). Names in the list start inside the picture, and a long one takes another line. I drew 100 cases, with text up to 200% at 320 to 1366 wide. Only seven, with made-up names of ten W's or M's, still run past the edge. Off build 783 of 783 the same, 38 of 38 tests, ledger 0, lint 0. With the new line-wrapping taken out, its test goes red.
+- **The second cut, now void (`1907600ffb59`, tree `27b3d8623c2c`): TAKE WITH CHANGES, one line, once the lane's full suite is clean.** The three points below are fixed: the words are the size the student asked for (14 px, 21 px at 150%), titles wrap, and 9% is refused. Ledger 0, lint 0, off build 783 of 783 the same, 38 of 38 tests, 5 of 5 new planted faults red. I drew 100 cases, 320 to 1366 wide, up to 200% text.
 - **Still owed:** where the names are listed under the circle, a part with a ten-letter name (the most allowed) loses the start of its line, such as "A: Basketball, 20%", at 390 with 200% text and at 360 with 150%. The list's left edge goes below zero; keep it at 4 or more. No draft question reaches this.
 - What follows is about the first cut.
 - sha256 and tree of the first cut (`235e268e4f25`) match, ledger 0, lint 0. Off build: 783 of 783 files the same as patch 3's. Its test file: 36 of 36.
