@@ -10,8 +10,8 @@ All in CI's fonts, with the 18 fixes and the wording patches together. They run 
 | --- | --- | --- | --- |
 | `c6f5fa9022df` on `dc8f618d28a3` | 15 accessibility jobs (named in the 16:58 entry) | all exit 0 | exit 0, CI run 51364901775 |
 | `0127f6970f65` on `c31cb695c453` | 15 of 18 (the 13 of the 18:21 entry, `pass3-student-journeys`, `work-view-opener-cover`) | all exit 0 | CI has no finished run on this main |
-| the same | `teams-family-emails` | exit 1: two drivers exit 9, `REACHED`, no failed check | the same known row on main here; passes on CI |
-| the same | `forced-colours/desktop` and `/phone` | exit 1: the self-test only, at `math-fixed-colour`, light; the certification itself exits 0 | the same known row on main here; passes on CI |
+| the same | `teams-family-emails` | exit 1: two drivers exit 9, `REACHED`, no failed check | the known row was shown in this kind of container on main `2e9ff54b9927`, not on `c31cb695c453`; the job passes on CI on `dc8f618d28a3` |
+| the same | `forced-colours/desktop` and `/phone` | exit 1: the self-test only, at `math-fixed-colour`, light; the certification itself exits 0 | the known row was shown in this kind of container on main `2e9ff54b9927`, not on `c31cb695c453`; the job passes on CI on `dc8f618d28a3` |
 
 - **N's two other named check edits pass in CI's fonts:** `accessibilityTeacherScreens.mjs:844` in the ratchet, both contrast jobs, teacher large text 1 to 3 and the forced-colours certification, desktop and phone; `teacherScreensA11ySweep.mjs:252` in the three sweeps. With `teacher-case-review`, all three edits have now passed.
 - Not yet run: main's own copy of the browser checks for O and I on the patched app; the nightly endurance job. The size comparison, emulator suites, plain checks and platform suite on `716113f5d045` started at 18:37.
