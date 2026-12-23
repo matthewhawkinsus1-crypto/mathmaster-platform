@@ -637,6 +637,18 @@ export const buildIngestedAttempt = ({
   if (envelope.kind !== 'questionReplacement' && questionIsFinal(canonical, maximumAttempts)) {
     return { blocked: false, final: true, reason: 'question-already-final', record: canonical, gradedBy: null };
   }
+  /*
+   * A REPLACEMENT EITHER STARTS A NEW VERSION OR RECORDS NOTHING.
+   *
+   * It carries no answer, so there is nothing in it to grade. When the
+   * server's own record does not authorize the reset, the server's record
+   * stands exactly as it is and the delivery is retired like one for a
+   * finished question. An honest device loses nothing: the record it sends
+   * then is a copy of what its earlier submissions already delivered.
+   */
+  if (envelope.kind === 'questionReplacement' && !envelopeResetsRecord({ envelope, canonicalRecord })) {
+    return { blocked: false, final: true, reason: 'replacement-not-authorized', record: canonical, gradedBy: null };
+  }
   let regrade = family.familyBacked && !family.question
     ? { regrade: false, reason: family.reason }
     : serverCanRegradeEnvelope({ envelope, question: gradingQuestion });
