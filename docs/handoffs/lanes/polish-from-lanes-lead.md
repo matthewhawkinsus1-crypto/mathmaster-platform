@@ -12,6 +12,52 @@ Made-up demo school and local builds only; no real name of a district, school or
 
 All 25 lanes with a pushed page now have the heading `## Polish notes` spelled exactly, and every row below is in the one shape: 232 rows from 24 lanes (together-tester two has the heading and no row yet), plus six sent by my first audit by message, whose verdict file is not pushed. **Most lanes rewrote their earlier notes into the shape, so this gather REPLACES the first gather's copy of the same lane** rather than adding to it: where a lane appears here, read it here and not below. Rows new since the first gather are not marked apart; each section carries the lane's commit. I have struck nothing and added no judgement.
 
+## Sixth gather, 02:40 UTC on 2026-12-23: 12 rows new since the fifth gather
+
+Copied as written by each lane, no judgement.
+
+### lane-solver-anywhere-design @ `ebe838b98` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Solver Race, a round with the variable on both sides (10x − 9 = 5x − 24), after subtracting 5x | 5x − 5x stays on the right and cannot be crossed out; Simplify does take it | no | student | not known (seen on main; the round writes 5*x) | made-up race rounds |
+
+### lane-recovery-turn-in-build @ `e20246a92` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Student, any page just after signing in, with two Recoveries open; phone, large text | The "2 Recovery opportunities" pop-up covers 53% of the window for 10 seconds, the sentence being read included (claim and pictures: entry of 2026-12-23, "a pop-up covers half the page") | no | student | `src/platform/recovery/studentRecoveryNotices.js:133`, `src/ui/uiKit.css:15` | invented school, tests/browser/teacherWorkflow fixture |
+
+### lane-polish-fixes-question-screen @ `81656ed03` (2 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Secure Test, windows 1400 px and wider, both tools open, after a question with a wide tool | The question is squeezed. Not at 1366, as this row first said: that came from my script | yes | student | held by `claude/lane-secure-test-squeeze` | that lane's page, picture 06 |
+| My Math Path and secure Test, mapping diagram (row 295, claimed) | The top circles spill over the rim of the oval | no | student | `src/tools/relationMapping/RelationMapping.jsx:299` | the tool's sample question |
+
+### lane-polish-fixes-assignments-library @ `f64802213` (2 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| A student in an exit ticket question that the teacher excludes and saves | The question vanishes and the student is on another question, with no word why. Seen on main `06dfdc163`, 2026-12-23 | no | student | the file is not known | demo school, 3×3 Systems |
+| A student page with the pop-up "Exit ticket (DOL) is open… 14m remains", after the timing goes off | The pop-up stays and is no longer true (the integrator's TIMED-NOTICES-CLOSE may cover it; not checked). Same main and day | no | student | `src/app/student/useTimedSectionReminders.js` | demo school, 3×3 Systems |
+
+### lane-audit-two @ `875c08494` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Solver Race, a round with the letter on both sides: subtract, add, divide, and press Keep as written each time | The board says "solved" and "Solved — sending your answer…", then the server marks it wrong | yes | student, visitor | `gradeSolverRaceRelation` in `functions/shared/solverRaceEquivalence.mjs`; on main today | rounds as the race deals them, on the auto-submit test page |
+
+### lane-whole-bank-checker @ `2747e9e16` (5 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| My Math Path, grade 7 or 8: answer a multiple-choice question, then read the solution | The answer line reads "correctOrder", "piSmaller" or "planA" instead of the answer. 102 questions | yes | student; teacher in the Path preview | `functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json`, `answerSummary`. Fixed in a content-fixes patch, not yet on `main` | none: read from the bank, not in a browser |
+| ASVAB practice, `mk_6_2D_least_of_four_negatives` | A right answer is marked wrong: −76 is refused, −75.75 is taken as the least | yes | student | `scripts/author-asvab-mk.mjs`, `least-of-four-negatives`. Fixed in ASVAB-5 | none: read from the bank, not in a browser |
+| My Math Path, Algebra II, `A2_7G_v2_radical-quotient-variable-powers` | x to the 10th is shown as x¹0 | yes | student | fixed in a content-fixes patch, not yet on `main` | none: read from the bank and the display code, not in a browser |
+| ASVAB practice, `mk_8_8C_solve_across_a_bracket` | A right answer is marked wrong | yes | student | `scripts/author-asvab-mk-challenge.mjs:6637` | none: read from the bank, not in a browser |
+| ASVAB practice, `mk_6_7B_evaluating_rather_than_solving` | The solution says "9 × 5 = 95" | yes | student | fixed in a content-fixes patch, not yet on `main` | none: read from the bank, not in a browser |
+
 ## Fifth gather, 01:42 UTC on 2026-12-23: 59 rows new since the fourth gather
 
 Copied as written by each lane, no judgement. `lane-whole-bank-checker` has not pushed a branch yet; `lane-polish-top-twenty` has no polish table yet. The integrator's page (State 01:20) says its own lanes hold Pacing's calendar, "On Track" beside 0 of 4, "Larger text", the time-up warning, findings 56 to 58 and the new student view's first-load size; rows below on those are for its lanes, not mine.
