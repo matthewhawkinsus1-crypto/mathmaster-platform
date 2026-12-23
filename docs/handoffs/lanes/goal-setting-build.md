@@ -37,6 +37,22 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-23 06:52 UTC: Q253 cut again with audit two's change (checks still running)
+
+**`slice-patches/q253/WEEKLY-PATH-PRACTICE-EXISTS.patch`, sha256 `8d75f6153d323b8c2f3a1845bb7faa436b28f083b2bcb09da35c1c014728777b`,** tree `4c661577fbd815fe457109c29c50f325b70005c4` on main `e9327740ce0d` (still main's head). It replaces `235f060a…`.
+
+**What the audit found.** The patch turned `tests/browser/myPathFreezeFailure.mjs` red, a check CI runs. An index with nothing ready (an empty question bank) left every skill out, so the student got no week. I had not run it.
+
+**The difference from `235f060a…`:**
+1. The audit's change, as written: an index with nothing ready counts as no index.
+2. The same rule in one more place: quick practice's fallback in `MyMathPathApp.jsx` still asked the old question, and with an empty bank would have named no skill.
+3. Two tests: an empty bank gives every course four sessions, and tells the teacher nothing is left out; the server reads the index of the class's own course (the Grade 6 case the audit found unguarded). Seven mutants, all red.
+4. The note: the audit's short-week table in place of my "three days", and the byte measures below.
+
+**First load:** +45 bytes for a student and +80 for a teacher, compressed, with file names held still (the audit's measure, and mine: 45 and 79). As really built, +51 and +90. The 61 and 101 of the last cut were as built; that figure moves with every build because file names carry a code made from their contents.
+
+**With the two patches of the next delivery** (settings stay with their class; no empty choice) the joined tree is `4f900412315bb4cc32908092d0bfeb5e40625b48` in both orders tried.
+
 ## 2026-12-23 05:21 UTC: FAULT ON MAIN, a student's app never reads the class's Weekly Path settings (raised to the integrator)
 
 **A teacher who sets 5 or 6 sessions a week for a regular class stops the week for every student whose week is not set yet.** Seen in the browser on the emulators: real functions and rules, made-up school, main `e9327740ce0d`.
@@ -68,7 +84,7 @@ The teacher's table shows Goal 5, 0 complete and 0% for everyone, with no reason
 
 **A red run is ready:** `slice-patches/weekly-path-settings/drive/sessions-per-week.mjs`. It fails at 5 and 6 on main today. It is a browser script on the emulators, not a test in the suite, and it is not offered for main.
 
-## 2026-12-23 05:05 UTC: Q253 re-cut to the lanes lead's two rulings; it replaces the cut below
+## REPLACED (patch and byte figures; the rest stands). 2026-12-23 05:05 UTC: Q253 re-cut to the lanes lead's two rulings; it replaces the cut below
 
 **Weeks that come up short: with every skill of the course practised in the last three days (216 made-up weeks), 18 were short before and 34 are now.** With up to 24 skills practised in three days, none of 1,080 is short, before or after.
 
