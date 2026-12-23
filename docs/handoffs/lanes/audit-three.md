@@ -2,6 +2,47 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## A question with the student's own numbers keeps its answer: TAKE WITH CHANGES (23 December 2026, 12:40 UTC)
+
+**Covers:** `HELD-OWN-NUMBERS-KEEP-THE-ANSWER`, `claude/lane-review-student-chromebook-day` at `413c6ce91`, sha256 `62d5a95bc15d`, on main `5e709c6d28ac`, tree `3e0d07af09b0`, the lane's. Held.
+
+**The fault on main is real and the cause is right.** On a question with the student's own numbers, a complete answer is typed, and about a second later Submit goes grey until the student types again. In the browser at 1366 by 768 the lane's check is red on main's file at "Submit stays on", and green with the patch.
+
+**But the patch cures only part of it.** The question carries notes on how it was dealt. One of them, `wrapped`, can differ when the same question is built again, and the patch then still takes it for a new one. It happens where a question has fewer versions than the class needs.
+
+- I built every such question in the repository twice, as the app does, for 12 made-up students and four problems each: **542 of 3,264 (17%) still differ,** every one in those notes only and none in what the student sees.
+- In the browser: the lane's own check, with 12 versions of the question and another made-up student, is **red on the patch** at "Submit stays on". In a sample of 40 made-up students, 12 met this on their first problem with 12 versions, and 27 with 4 versions.
+
+**The change, `src/QuestionEngine.jsx`.** Before `QuestionEngineBody`:
+
+```js
+const questionAsShown = (question) => {
+  const { familyDelivery, familyPinNotice, ...shown } = question || {};
+  return stableStringify([shown, familyDelivery?.fingerprint]);
+};
+```
+
+and in the effect compare `questionAsShown(was.question) === questionAsShown(processedQuestion)`. And in the lane's check, a second student whose question runs past its versions (`made-up-student-1` with `h` from 3 to 5).
+
+With it: the lane's check passes with both students; 1,803 tests that read this file, 0 fail; first load by content 0 bytes on every page, as without it. The change needs its own ledger record.
+
+**The lane's two questions**
+
+- **Can two questions differ in something the comparison does not show?** Functions, dates and numbers without an end would be lost, and I looked for them in all 1,316 questions in the repository: none. A question the teacher edited still starts clean, and so does a new problem with the same words. No two problems of one student compared equal, 816 sets of four.
+- **What no longer resets** (calculator, scratchpad, hints, message): only when the question is the same problem with the same words. On main those were lost too, so keeping them is the better behaviour. The hosts that give no problem name (My Math Path, Live Challenge, the secure Test) already treated an identical question as the same one, so nothing changes there.
+- The step by step workspaces keep their own work in this case already. Read, not driven.
+- The comparison takes 2 thousandths of a second at most.
+
+**Edited checks:** none. **Owed by the lane:** the full suite and CI's browser checks, on the new cut. No CI job runs its new check until a line is added to a workflow.
+
+## Joined records for late answers and the save patch: TAKE
+
+**Covers:** `JOIN-LATE-ANSWERS-AND-RETRY-V9-LEDGER-ROWS`, the same commit, sha256 `7db26328d4e2`, tree `52010442687e`, mine too. Records only. The whole stack is ledger exit 1 without it and 0 with it. Each joined row names both parts and keeps the box of the one that acts today.
+
+## The double-click cure and landing file 02: the whole job passes
+
+**Covers:** main `5e709c6d28ac`, landing 01 and 02, then `6b7eff81b5ac` and `2bece80ad579`, tree `03a6becf583d`. CI's `student-teacher-journeys/private-controls`, whole, four sizes: exit 0, 859 seconds. Landing file 02 is good as long as the cure lands before it or with it.
+
 ## The keyboard link is not printed: every check in (23 December 2026, 12:25 UTC)
 
 **Covers:** `no-skip-link-on-paper` (`4c8cc7176ca5`), unchanged since I read it. Tree `342cf0de4f8f` on main `c9734b4b6bbe`, `ce805e5fb052` on main `5e709c6d28ac`, both from scratch.
