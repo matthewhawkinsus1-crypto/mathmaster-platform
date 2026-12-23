@@ -9,8 +9,8 @@ The lead, 16:40 UTC, in short: main moved at 16:32 UTC (#948, a reopened Warm-Up
 - **All twenty-one apply unchanged; no hash changes; no clash; none touches a file on the lead's list.** Trees in the README. Each patch on its parent and the whole stack against main: `ledger:switches` 0.
 - `sectionDeadline.mjs` gained a Warm-Up function only. The exit ticket patches say nothing about a Warm-Up, so their words stay true.
 - **Which jobs need the new main** (the lead, 16:43 UTC, in short: one built file differs, `PathCoverageAudit.js`, the Administration "Path coverage" screen, not in any first load; run again only jobs that open that screen, that submit or mark through the changed `fakeServer.js`, or that read a changed lesson file; name them and why; the rest stands on `dc8f618d28a3`). Only the five journey jobs had run on `dc8f618d28a3`. All five run again: they use the harness whose `fakeServer.js` changed, and I have not sorted out which of them submit. Every other browser job had not started, so it runs on the new main anyway.
-- **On `dc8f618d28a3`, all twenty-one joined:** 5 of 5 journey jobs pass (CI's fonts); tests/tools and all nineteen plain checks exit 0, `ledger:switches` too; first load by content: sign-in 0, both Homes 4 bytes smaller. All of tests/platform is still running there.
-- **Moved to `c31cb695c453`, not started yet, in this order:** the layout jobs; the five journey jobs; tests/tools and the plain checks; first load; the emulator suites; all of tests/platform; the rest.
+- **On `dc8f618d28a3`, all twenty-one joined:** 5 of 5 journey jobs pass (CI's fonts); tests/tools and all nineteen plain checks exit 0, `ledger:switches` too; first load by content: sign-in 0, both Homes 4 bytes smaller. **All of tests/platform: 22,407 run, 22,405 pass, 0 fail, 2 skipped**, ended 16:51 UTC.
+- **Moved to `c31cb695c453`, in this order:** the layout jobs (started 16:51 UTC); the five journey jobs; tests/tools and the plain checks; first load; the emulator suites; all of tests/platform; the rest.
 
 ## 2026-12-23, 15:27 UTC: main is `dc8f618d28a3`
 
