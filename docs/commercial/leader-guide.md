@@ -8,9 +8,20 @@ For principals, assistant principals and instructional coordinators.
 
 ## Before you start: three things that are true today
 
-1. **You do not have a MathMaster sign-in.** There are two kinds of account: student and teacher [1]. Your district also has a MathMaster administrator [9].
-2. **There is no campus report, and no page that compares teachers.** What you see, you see with a teacher: on their screen, or on a copy they chose to give you.
+1. **You do not have a MathMaster sign-in.** There are two kinds of account: student and teacher. [L1]
+2. **There is no campus report, and no page that compares teachers.** [L2] What you see, you see with a teacher: on their screen, or on a copy they chose to give you.
 3. **A teacher's goals and evidence belong to the teacher.** MathMaster rates no one. If a teacher brings something from it to an appraisal, that is the teacher's choice. Administration does not set it, require it or collect it.
+
+## The administrator account, plainly
+
+Your district has one MathMaster administrator account. It is not a leader's account, and it is not yours unless your district gave it to you.
+
+- It can open every student's records in every class: work, grades and supports. [L3]
+- It is the only account that can create a student account, move a student to another class, or delete a student's records. [L4]
+- Changes it makes are logged. The application does not log who opens a record. [L5]
+- A separate administrator role for district staff is written and switched off. [L6] Until it is on, there is the one account.
+
+Ask your district who holds it. **Please do not use it to look into a teacher's class.** It exists to run the platform. If you need to see a class, ask its teacher.
 
 ## Day 1: sit with one teacher for fifteen minutes
 
@@ -18,7 +29,7 @@ Ask a teacher to open MathMaster and show you **Home**. You will see today's cla
 
 ![The teacher's Home: today's classes and the lesson that is open now](pictures/leader-guide/1-teacher-home.png)
 
-A lesson can have four parts: a **Warm-Up**, **Classwork**, **Practice**, and an exit ticket, which teachers may call a **DOL** [2].
+A lesson can have four parts: a **Warm-Up**, **Classwork**, **Practice**, and an exit ticket, which teachers may call a **DOL**. [L7]
 
 Ask: "What are students working on this week?" Do not ask for numbers yet.
 
@@ -29,8 +40,8 @@ Ask the teacher to open **TEKS & Mastery**, choose one class, and stay on **Stud
 ![Student Matrix: one row for each student, with a word such as Meets or Insufficient](pictures/leader-guide/2-student-matrix.png)
 
 - **Read the word, not only the number.** In the picture a student shows 100% and the word **Insufficient**. That means too little work to tell.
-- **Look at confidence.** High confidence needs at least 8 questions, at more than one depth [3].
-- **These are estimates.** The screen says they are not official state test scores [4]. The state test is STAAR through 2027, then the Student Success Tool.
+- **Look at confidence.** High confidence needs at least 8 questions, at more than one depth. [L8]
+- **These are estimates.** The screen says they are not official STAAR scores. [L9] The state test is STAAR through 2027, then the Student Success Tool (SST).
 
 ## Day 3: look at one question together
 
@@ -39,7 +50,7 @@ Ask the teacher to choose **Item Analysis**. It has one row for each question.
 ![Item Analysis: for each question, how many answered and how many were right on the first try](pictures/leader-guide/3-item-analysis.png)
 
 - **Check Responses first.** A question with 4 answers is not a pattern.
-- **1st attempt** is the share right on the first try. **Eventual** is the share right in the end [5].
+- **1st attempt** is the share right on the first try. **Eventual** is the share right in the end. [L10]
 - Low first and high later often means students learned it while working.
 
 Ask the teacher to pick one question. "What did students do here? What will you do next?"
@@ -51,7 +62,7 @@ Ask the teacher to open **Grades**, choose a class, then an assignment.
 ![Grades for one class and one lesson: who has finished, who is in progress, who has not started](pictures/leader-guide/4-class-grades.png)
 
 - **Look at how many have finished before you look at a score.** In the picture nobody has finished yet.
-- The screen says that unanswered questions are missing evidence, not wrong answers.
+- The screen says that unanswered questions are missing evidence. [L11] They are not counted as wrong.
 
 ## Day 5: see what a student and a family see
 
@@ -59,8 +70,8 @@ Ask the teacher to show a student's **Grades** page, or ask a student to show yo
 
 ![A student's Grades page: the Current MathMaster grade, with counts of graded, missing and pending work](pictures/leader-guide/5-student-grades.png)
 
-- The number is called the **Current MathMaster grade** [6]. It covers work done in MathMaster. It is not the report card.
-- **Families do not have a sign-in** [7]. A family sees this page when the student shows it to them.
+- The number is called the **Current MathMaster grade**. [L12] It covers work done in MathMaster. It is not the report card.
+- **Families do not have a sign-in**. [L13] A family sees this page when the student shows it to them.
 
 ## What you can and cannot see
 
@@ -69,9 +80,9 @@ Ask the teacher to show a student's **Grades** page, or ask a student to show yo
 | A class's results by standard | Yes, with the teacher | The teacher opens it or gives you a copy |
 | How a class did on each question | Yes, with the teacher | Ask for Item Analysis |
 | One student's record, for a meeting | Yes, if your role gives you a right to it | The student's teacher prints it for the meeting |
-| All classes on your campus at once | No | No such screen exists |
+| All classes on your campus at once | Not as a leader | No such screen exists. The administrator account can open any class, one at a time |
 | One teacher compared with another | No | No such screen exists |
-| Goals students set for themselves | No | The feature is switched off for everyone [8] |
+| Goals students set for themselves | No | The feature is switched off for everyone [L14] |
 | Evidence a teacher is gathering for an appraisal | No | It is the teacher's to share |
 
 ## Four mistakes to avoid
@@ -102,27 +113,31 @@ To reach MathMaster: **[TO BE DECIDED BY THE OWNER]**
 
 ## Proof
 
-*For the reviewer. Take this part out before the guide is given to anyone.* Lines are on this branch, which is `main` at `32a5b9bb4` plus the public pages patch. Each picture's screen was opened on 23 December 2026 in the demo school, running `main`'s code at `870b3d781`, at 1366 by 768.
+*For the reviewer. Take this part out before the page is given to anyone.* Every row is also in `docs/commercial/guides-claims.json`, and `tests/platform/commercialGuidesClaims.test.mjs` fails if a sentence here leaves the guide or the product stops showing it. Line numbers are `main`'s at `e9327740ce0d`; the test looks for the words, not the line.
 
-| | Statement | Where it is shown |
-|---|---|---|
-| 1 | Two kinds of account | `functions/shared/rolePolicy.mjs:15` |
-| 2 | The parts of a lesson; "Exit Ticket / DOL" | `functions/shared/activityPolicies.mjs:36`, `:62`; picture 1 |
-| 3 | High confidence at 8 or more questions, with at least two depths | `src/masteryEngine.js:94`; 100% beside "Insufficient" is in picture 2 |
-| 4 | "Estimates are not official STAAR scores." | `src/TexasStandardsDashboard.jsx:342` |
-| 5 | Item Analysis columns | `src/TexasStandardsDashboard.jsx:508`; picture 3 |
-| 6 | "Current MathMaster grade" | `src/components/student/StudentGradeCenter.jsx:100`; picture 5 |
-| 7 | No parent accounts | `docs/commercial/security-questionnaire-answers-draft.md:199` |
-| 8 | Student goal setting is switched off | `functions/shared/districtFeatures.mjs:50` |
-| 9 | The district's MathMaster administrator | `docs/commercial/privacy-at-a-glance-draft.md:35` |
-
-"No campus report" and "no page that compares teachers": the teacher's menu was read on screen and has neither (picture 1 shows its top half). The earlier draft on `claude/lane-rubric-guides` at `7a11be785` found the same in the code.
-
-"Four mistakes to avoid" and "What to ask a teacher for" are advice, not facts about the product. They follow the owner's ruling on goal setting.
+| | The guide says | Mark | Where the product shows it | Screen or test |
+|---|---|---|---|---|
+| L1 | There are two kinds of account: student and teacher. | On main | `functions/shared/rolePolicy.mjs:15` | `tests/platform/rolePolicy.test.mjs` |
+| L2 | There is no campus report, and no page that compares teachers. | Not built | `src/TeacherSidebar.jsx:19` | Screen: Teacher: the menu; picture 1; `tests/platform/commercialGuidesClaims.test.mjs` |
+| L3 | It can open every student's records in every class: work, grades and supports. | On main | `firestore.rules:991`; `functions/shared/rolePolicy.mjs:70` | `tests/platform/rolePolicy.test.mjs` |
+| L4 | It is the only account that can create a student account, move a student to another class, or delete a student's records. | On main | `functions/shared/rolePolicy.mjs:88`; `functions/shared/rolePolicy.mjs:89`; `functions/shared/rolePolicy.mjs:93` | `tests/platform/rolePolicy.test.mjs` |
+| L5 | Changes it makes are logged. The application does not log who opens a record. | On main | `docs/commercial/security-questionnaire-answers-draft.md:56` | `tests/platform/adminAuthority.test.mjs` |
+| L6 | A separate administrator role for district staff is written and switched off. | Built, switch off | `functions/shared/platformRoles.mjs:36` | `tests/platform/platformRoles.test.mjs` |
+| L7 | A lesson can have four parts: a Warm-Up, Classwork, Practice, and an exit ticket, which teachers may call a DOL | On main | `functions/shared/activityPolicies.mjs:62` | Screen: Teacher: Home; picture 1; `tests/platform/commercialGuidesClaims.test.mjs` |
+| L8 | High confidence needs at least 8 questions, at more than one depth | On main | `src/masteryEngine.js:94` | Screen: Teacher: TEKS & Mastery, Student Matrix; picture 2 |
+| L9 | The screen says they are not official STAAR scores | On main | `src/TexasStandardsDashboard.jsx:342` | Screen: Teacher: TEKS & Mastery, the line under the title |
+| L10 | 1st attempt is the share right on the first try. Eventual is the share right in the end | On main | `src/TexasStandardsDashboard.jsx:508` | Screen: Teacher: TEKS & Mastery, Item Analysis; picture 3 |
+| L11 | The screen says that unanswered questions are missing evidence. | On main | `src/platform/teacher/gradeEvidence.js:270` | Screen: Teacher: Grades, one class and one assignment; picture 4 |
+| L12 | The number is called the Current MathMaster grade | On main | `src/components/student/StudentGradeCenter.jsx:100` | Screen: A student's Grades page; picture 5 |
+| L13 | Families do not have a sign-in | On main | `functions/shared/rolePolicy.mjs:15` | `tests/platform/rolePolicy.test.mjs` |
+| L14 | The feature is switched off for everyone | Built, switch off | `functions/shared/districtFeatures.mjs:50` | `tests/platform/districtFeatureGate.test.mjs` |
+| L15 | Your district has one MathMaster administrator account. | On main | `docs/commercial/privacy-at-a-glance-draft.md:36` | **A document only. No screen or test was found.** |
 
 ## Not verified
 
-- Who holds the administrator account in a given district, and what it can open. The earlier draft found that it can open student records across classes. That was not checked again here, so this guide does not say it.
+- Who holds the administrator account in a given district.
+- What the administrator account can open was read in the server's rule and its test (rows L3 to L5). It was not tried by signing in as an administrator.
+- "Changes it makes are logged" rests on the security questionnaire draft and a test of the log. Which changes are logged was not listed here.
 - What a district's own rules say about a leader's access to student records.
 - The state test dates are second hand, from the Texas adoption research page on `claude/lane-texas-adoption-research` at `d8ef9b021`.
 - The pictures show the demo school. A real class may have more or less work in it, and another district may see fewer menu items.

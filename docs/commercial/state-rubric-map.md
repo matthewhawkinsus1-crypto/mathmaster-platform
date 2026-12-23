@@ -1,6 +1,7 @@
 # State rubric map: what MathMaster does today, beside what Texas asks
 
-> **DRAFT, 23 December 2026. Not published. Every sentence a visitor reads is the owner's to approve.**
+> **DRAFT, 23 December 2026. Not published.**
+> **Who may have this page (the owner's ruling):** only a teacher who asks for it, and only after a certified appraiser has read it. **No appraiser has read it yet, so today it goes to no one.** It is not sales material.
 > Written by an AI assistant that is not a lawyer, a state reviewer, a certified appraiser or a curriculum specialist. It is not legal advice.
 
 ## Read this first
@@ -20,7 +21,7 @@
 
 "On main" does not mean "checked by an outside person". No outside curriculum specialist, appraiser or accessibility reviewer has checked anything on this page.
 
-**Seen** means the screen was opened on 23 December 2026 in the made-up demo school, running `main`'s code at `870b3d781`, with invented people. **Code** means read in the code and not opened. **Second hand** means taken from the Texas adoption research page [R1] and not checked again here.
+**Seen** means the screen was opened on 23 December 2026 in the made-up demo school, running `main`'s code at `870b3d781`, with invented people. A mark like [M3] points to a row of the proof table at the end. **Code** means read in the code and not opened. **Second hand** means taken from the Texas adoption research page [R1] and not checked again here.
 
 ## Part 1. The state's quality rubric for supplemental math
 
@@ -28,23 +29,23 @@ The rubric is the Supplemental Mathematics K–12 Quality Rubric, approved by th
 
 | Part | What it asks, in plain words | What MathMaster does today | Mark | Shown by |
 |---|---|---|---|---|
-| 1.1 Course design | An alignment guide, an implementation guide, guidance for school leaders | A count of standards with practice, by course [1] | On main | Read |
+| 1.1 Course design | An alignment guide, an implementation guide, guidance for school leaders | Standards with practice, counted by course [M1] [M14] | On main | Read |
 | | | An implementation guide; a leader guide (the one beside this page is a draft) | Not built | |
-| 1.2 Lesson design | Lesson plans tied to the standards; family support for each unit in Spanish and English | A lesson has a Warm-Up, Classwork, Practice and an exit ticket [2]. Each question carries a standard and a depth level [3] | On main | Code; standards seen |
+| 1.2 Lesson design | Lesson plans tied to the standards; family support for each unit in Spanish and English | A lesson has a Warm-Up, Classwork, Practice and an exit ticket [M2]. Each question carries a standard and a depth level [M3] | On main | Code; standards seen |
 | | | A family page for each unit, in either language | Not built | |
-| 2.1 Assessments | The purpose of each kind of test, and supports a teacher can switch on or off | Read aloud, a calculator and extra time can be set for a student [4] | On main | Code |
-| | | No calculator in Grade 6 and Grade 7 classes, unless a student has the accommodation [5] | On main | Code. Whether it is released was not checked |
+| 2.1 Assessments | The purpose of each kind of test, and supports a teacher can switch on or off | Read aloud, a calculator and extra time can be set for a student [M4] | On main | Code |
+| | | No calculator in Grade 6 and Grade 7 classes, unless a student has the accommodation [M5] | On main | Code. Whether it is released was not checked |
 | | | A written guide to each kind of test | Not built | |
-| 2.2 Using the data | What to do next, and tools for teachers and students to track growth | Class results by standard (Student Matrix) and by question (Item Analysis) [6] | On main | Seen |
-| | | A student sets a goal and tracks it [7] | Built, switch off | Code |
-| 3.1 Support and stretch | Guidance for students behind and ahead; supports that switch on and off | The supports in 2.1. Suggested groups, each with its reason [8] | On main | Code; groups seen |
+| 2.2 Using the data | What to do next, and tools for teachers and students to track growth | Class results by standard (Student Matrix) and by question (Item Analysis) [M6] | On main | Seen |
+| | | A student sets a goal and tracks it [M7] | Built, switch off | Code |
+| 3.1 Support and stretch | Guidance for students behind and ahead; supports that switch on and off | The supports in 2.1. Suggested groups, each with its reason [M8] | On main | Code; groups seen |
 | | | Written teacher guidance | Not built | |
-| 3.2 Teaching methods | Prompts for direct teaching, small groups and quick feedback | Worked examples that play inside a tool [9] | On main | Read |
+| 3.2 Teaching methods | Prompts for direct teaching, small groups and quick feedback | Worked examples that play inside a tool [M9] | On main | Read |
 | | | Written prompts for the teacher | Not built | |
 | 3.3 Emergent bilingual students | Help at every level of English proficiency, tied to the state's language standards (ELPS) | Spanish for some content (second hand, not checked here) | On main | Second hand |
 | | | Anything mapped to the ELPS | Not built | |
-| 4.1 Depth | Practice that shows understanding and gets harder | A depth level (DOK) on each question [3]. Class results by depth (Demand & Complexity) [10] | On main | Code; tab seen |
-| 4.2 Links between ideas | Links across the grade and across years | A TEKS Pathway view [11] | On main | Tab seen, not opened |
+| 4.1 Depth | Practice that shows understanding and gets harder | A depth level (DOK) on each question [M3]. Class results by depth (Demand & Complexity) [M10] | On main | Code; tab seen |
+| 4.2 Links between ideas | Links across the grade and across years | A TEKS Pathway view [M11] | On main | Tab seen, not opened |
 | | | Lessons that state the links | Not built | |
 | 4.3 Spaced and mixed practice | Earlier skills come back, mixed with new ones | My Math Path. Whether it does this as the rubric describes was **not checked** | On main | Second hand |
 | 5.1 Understanding | Real situations and models | Hands-on tools, such as a balance for equations (a lesson named for it was seen; the tool was not opened) | On main | Second hand |
@@ -52,14 +53,14 @@ The rubric is the Supplemental Mathematics K–12 Quality Rubric, approved by th
 | 5.3 Balance | A written statement of how understanding and skill are balanced | The written statement | Not built | |
 | 5.4 Math language | Vocabulary, student talk, model answers | Guidance for class talk; sample student answers | Not built | |
 | 5.5 Process standards | The seven process standards listed for each lesson | A lesson-by-lesson list | Not built | |
-| 6.1 Student confidence | Sticking with a problem; several ways to solve | Most questions allow up to 3 tries [12]. An exit ticket question allows 1 [2] | On main | Code |
+| 6.1 Student confidence | Sticking with a problem; several ways to solve | Most questions allow up to 3 tries [M12]. An exit ticket question allows 1 [M13] | On main | Code |
 | 6.2 Productive struggle | Teacher prompts for expected mistakes | Prompts for the teacher | Not built | |
 
 **What the state's suitability rubric adds** (second hand [R1]): a written assurance about the children's internet law, and a way to manage text that teachers write. Neither is built.
 
 ### Coverage, as counted on 10 December 2026
 
-Algebra I has practice for 49 of 49 content standards, and Algebra II for 48 of 48 [1]. Grade 6 has 45 of 52, Grade 7 has 40 of 43, and Grade 8 has 43 of 45 [13]. The counts were not made again for this page, and no outside person has checked them.
+Algebra I has practice for 49 of 49 content standards, and Algebra II for 48 of 48 [M1]. Grade 6 has 45 of 52, Grade 7 has 40 of 43, and Grade 8 has 43 of 45 [M14]. The counts were not made again for this page, and no outside person has checked them.
 
 ### What a coordinator will ask, and the true answer today
 
@@ -67,9 +68,9 @@ Algebra I has practice for 49 of 49 content standards, and Algebra II for 48 of 
 |---|---|
 | Is it state approved? | No. It has not been reviewed [R1]. |
 | Is it a full course? | No. It is a supplement. |
-| Can parents sign in? | No. There are no parent accounts [14]. |
-| Can a principal or coordinator sign in? | No. There are two kinds of account: student and teacher [15]. |
-| Is it for the new state test? | The math standards do not change [R1]. The product's words still say STAAR [16]. |
+| Can parents sign in? | No. There are no parent accounts [M15]. |
+| Can a principal or coordinator sign in? | No. There are two kinds of account: student and teacher [M16]. |
+| Is it for the new state test? | The math standards do not change [R1]. The product's words still say STAAR [M17]. |
 
 ## Part 2. T-TESS: what a teacher could choose to show
 
@@ -79,18 +80,18 @@ Algebra I has practice for 49 of 49 content standards, and Algebra II for 48 of 
 
 | | Where the teacher finds it | What it shows | Mark | Shown by |
 |---|---|---|---|---|
-| **A** | The question editor | The standard and depth each question is tagged with [3] | On main | Code |
-| **B** | TEKS & Mastery → Student Matrix | Each student's evidence by standard, with a confidence word [6] | On main | Seen |
-| **C** | TEKS & Mastery → Item Analysis | For each question: answers, right on the first try, right in the end [6] | On main | Seen |
-| **D** | TEKS & Mastery → Demand & Complexity | Class results by depth and by difficulty [10] | On main | Tab seen |
-| **E** | Analytics → Suggested instructional groups | A suggested group for each student, with the reason [8] | On main | Seen |
-| **F** | Live Class | An action the teacher took in class, such as "Small-group candidate" [17] | On main | Code |
-| **G** | A student's page → Support & intervention history | Dated actions and notes for one student [18] | On main | Code |
-| **H** | A student's page → Open case review | One student's work, grades and supports over a period [19] | On main | Code |
-| **I** | Parent Contacts | Each logged contact, with an export [20] | On main | Menu seen; export in code |
-| **J** | A student's answer → Inspect Response | A grade change with its reason [21] | On main | Code |
-| **K** | Recovery on a Warm-Up or exit ticket | A second chance a student earned. It can only raise a grade [22] | On main | Read |
-| **L** | Students' own goals | A goal a student set, and the weekly look-back [7] | Built, switch off | Code |
+| **A** | The question editor | The standard and depth each question is tagged with [M3] | On main | Code |
+| **B** | TEKS & Mastery → Student Matrix | Each student's evidence by standard, with a confidence word [M6] | On main | Seen |
+| **C** | TEKS & Mastery → Item Analysis | For each question: answers, right on the first try, right in the end [M6] | On main | Seen |
+| **D** | TEKS & Mastery → Demand & Complexity | Class results by depth and by difficulty [M10] | On main | Tab seen |
+| **E** | Analytics → Suggested instructional groups | A suggested group for each student, with the reason [M8] | On main | Seen |
+| **F** | Live Class | An action the teacher took in class, such as "Small-group candidate" [M18] | On main | Code |
+| **G** | A student's page → Support & intervention history | Dated actions and notes for one student [M19] | On main | Code |
+| **H** | A student's page → Open case review | One student's work, grades and supports over a period [M20] | On main | Code |
+| **I** | Parent Contacts | Each logged contact, with an export [M21] | On main | Menu seen; export in code |
+| **J** | A student's answer → Inspect Response | A grade change with its reason [M22] | On main | Code |
+| **K** | Recovery on a Warm-Up or exit ticket | A second chance a student earned. It can only raise a grade [M23] | On main | Read |
+| **L** | Students' own goals | A goal a student set, and the weekly look-back [M7] | Built, switch off | Code |
 
 ### T-TESS, dimension by dimension
 
@@ -125,41 +126,33 @@ The pilot rubric is still being changed [R3]. The same evidence would sit under 
 
 ## Proof
 
-Lines are on this branch, which is `main` at `32a5b9bb4` plus the public pages patch.
+*For the reviewer. Take this part out before the page is given to anyone.* Every row is also in `docs/commercial/guides-claims.json`, and `tests/platform/commercialGuidesClaims.test.mjs` fails if a sentence here leaves the guide or the product stops showing it. Line numbers are `main`'s at `e9327740ce0d`; the test looks for the words, not the line.
 
-| | Statement | Where it is shown |
-|---|---|---|
-| 1 | Algebra I 49 and Algebra II 48 content standards | `docs/commercial/teks-staar-alignment-summary.md:14`, `:15` |
-| 2 | The parts of a lesson; one try on an exit ticket | `functions/shared/activityPolicies.mjs:36`, `:62`, `:63` |
-| 3 | A standard and a depth level on each question | `src/QuestionStandardsEditor.jsx:119`, `:157` |
-| 4 | Read aloud, calculator and extra time as supports | `functions/shared/supportCatalog.mjs:90`, `:93`, `:163` |
-| 5 | No calculator for Grade 6 and Grade 7 classes; the switch is on | `functions/shared/courseCalculatorRule.mjs:5`; `docs/plans/2026-12-11-what-changes-with-every-switch-off.md:159` |
-| 6 | Student Matrix and Item Analysis | `src/TexasStandardsDashboard.jsx:324`, `:331`, `:508`; confidence `src/masteryEngine.js:94` |
-| 7 | Student goal setting is switched off | `functions/shared/districtFeatures.mjs:50`; `docs/plans/2026-12-11-what-changes-with-every-switch-off.md:180` |
-| 8 | Suggested instructional groups | `src/components/analytics/TeacherAnalyticsDashboard.jsx:68` |
-| 9 | Worked examples | `docs/platform/WORKED_EXAMPLES.md:1` |
-| 10 | Demand & Complexity | `src/TexasStandardsDashboard.jsx:328` |
-| 11 | TEKS Pathway | `src/TexasStandardsDashboard.jsx:333` |
-| 12 | Three tries | `functions/shared/attemptPolicy.mjs:5` |
-| 13 | Grades 6 to 8 counts | `docs/commercial/teks-staar-alignment-summary.md:24`, `:25`, `:26` |
-| 14 | No parent accounts | `docs/commercial/security-questionnaire-answers-draft.md:199` |
-| 15 | Two kinds of account | `functions/shared/rolePolicy.mjs:15` |
-| 16 | The product's words say STAAR | `src/TexasStandardsDashboard.jsx:342` |
-| 17 | Live Class actions | `src/components/teacher/LiveClassMonitor.jsx:345`, `:349` |
-| 18 | Support & intervention history | `src/components/teacher/StudentProfileDrawer.jsx:281` |
-| 19 | Case review | `src/components/teacher/StudentProfileDrawer.jsx:249` |
-| 20 | Parent Contacts export | `src/components/teacher/ParentContactCenter.jsx:130` |
-| 21 | A grade change carries a reason | `src/components/teacher/StudentResponseInspector.jsx:21` |
-| 22 | Recovery can only raise a grade | `docs/RECOVERY_V2_TEACHER_GUIDE.md:19` |
-
-Sources outside this branch:
-
-| | What | Where |
-|---|---|---|
-| R1 | The state's review, the rubric's parts, the words not to use | `docs/research/texas-adoption/README.md` and `math-quality-rubric-first-look.md` on `claude/lane-texas-adoption-research` at `d8ef9b021` |
-| R2 | STAAR through 2027, then SST | The same page, quoting the state's letter of 19 March 2026 |
-| R3 | T-TESS 2 dates; the pilot rubric is still changing | The same page, quoting the state's letter of 12 November 2026 |
-| R4 | The 16 T-TESS dimension names, and which evidence could sit where | `docs/guides/state-rubric-map.md` on `claude/lane-rubric-guides` at `7a11be785` |
+| | The guide says | Mark | Where the product shows it | Screen or test |
+|---|---|---|---|---|
+| M1 | Algebra I has practice for 49 of 49 content standards, and Algebra II for 48 of 48 | On main | `docs/commercial/teks-staar-alignment-summary.md:14`; `docs/commercial/teks-staar-alignment-summary.md:15` | **A document only. No screen or test was found.** |
+| M2 | A lesson has a Warm-Up, Classwork, Practice and an exit ticket | On main | `functions/shared/activityPolicies.mjs:62` | `tests/platform/commercialGuidesClaims.test.mjs` |
+| M3 | Each question carries a standard and a depth level | On main | `src/QuestionStandardsEditor.jsx:12`; `src/QuestionStandardsEditor.jsx:157` | Screen: Teacher: the question editor, Standards |
+| M4 | Read aloud, a calculator and extra time can be set for a student | On main | `functions/shared/supportCatalog.mjs:163`; `functions/shared/supportCatalog.mjs:90`; `functions/shared/supportCatalog.mjs:93` | `tests/platform/supportCatalog.test.mjs` |
+| M5 | No calculator in Grade 6 and Grade 7 classes, unless a student has the accommodation | On main | `functions/shared/courseCalculatorRule.mjs:5` | `tests/platform/courseCalculatorRule.test.mjs` |
+| M6 | Class results by standard (Student Matrix) and by question (Item Analysis) | On main | `src/TexasStandardsDashboard.jsx:324`; `src/TexasStandardsDashboard.jsx:508` | Screen: Teacher: TEKS & Mastery; picture 2 |
+| M7 | A student sets a goal and tracks it | Built, switch off | `functions/shared/districtFeatures.mjs:50` | `tests/platform/districtFeatureGate.test.mjs` |
+| M8 | Suggested groups, each with its reason | On main | `src/components/analytics/TeacherAnalyticsDashboard.jsx:68` | Screen: Teacher: Analytics; `tests/platform/instructionalGroups.test.mjs` |
+| M9 | Worked examples that play inside a tool | On main | `docs/platform/WORKED_EXAMPLES.md:1` | `tests/platform/classworkExampleCoverage.test.mjs` |
+| M10 | Class results by depth (Demand & Complexity) | On main | `src/TexasStandardsDashboard.jsx:328` | Screen: Teacher: TEKS & Mastery, Demand & Complexity |
+| M11 | A TEKS Pathway view | On main | `src/TexasStandardsDashboard.jsx:333` | Screen: Teacher: TEKS & Mastery, TEKS Pathway (the tab was seen, not opened) |
+| M12 | Most questions allow up to 3 tries | On main | `functions/shared/attemptPolicy.mjs:5` | `tests/platform/commercialGuidesClaims.test.mjs` |
+| M13 | An exit ticket question allows 1 | On main | `functions/shared/activityPolicies.mjs:62` | `tests/platform/commercialGuidesClaims.test.mjs` |
+| M14 | Grade 6 has 45 of 52, Grade 7 has 40 of 43, and Grade 8 has 43 of 45 | On main | `docs/commercial/teks-staar-alignment-summary.md:24`; `docs/commercial/teks-staar-alignment-summary.md:25`; `docs/commercial/teks-staar-alignment-summary.md:26` | **A document only. No screen or test was found.** |
+| M15 | No. There are no parent accounts | On main | `functions/shared/rolePolicy.mjs:15` | `tests/platform/rolePolicy.test.mjs` |
+| M16 | No. There are two kinds of account: student and teacher | On main | `functions/shared/rolePolicy.mjs:15` | `tests/platform/rolePolicy.test.mjs` |
+| M17 | The product's words still say STAAR | On main | `src/TexasStandardsDashboard.jsx:342` | Screen: Teacher: TEKS & Mastery, the line under the title |
+| M18 | An action the teacher took in class, such as "Small-group candidate" | On main | `src/components/teacher/LiveClassMonitor.jsx:345` | Screen: Teacher: Live Class |
+| M19 | Dated actions and notes for one student | On main | `src/components/teacher/StudentProfileDrawer.jsx:281` | Screen: Teacher: a student's page; `tests/platform/studentSupportMonitoring.test.mjs` |
+| M20 | One student's work, grades and supports over a period | On main | `src/components/teacher/StudentProfileDrawer.jsx:249` | Screen: Teacher: a student's page, Open case review |
+| M21 | Each logged contact, with an export | On main | `src/components/teacher/ParentContactCenter.jsx:130` | Screen: Teacher: Parent Contacts; `tests/platform/parentContactCenter.test.mjs` |
+| M22 | A grade change with its reason | On main | `src/components/teacher/StudentResponseInspector.jsx:21` | Screen: Teacher: a student's answer, Inspect Response; `tests/platform/applyCorrectedGradeNeverLowers.test.mjs` |
+| M23 | It can only raise a grade | On main | `docs/RECOVERY_V2_TEACHER_GUIDE.md:19` | `tests/platform/recoveryV2StudentJourney.test.mjs` |
 
 ## Not verified
 
@@ -169,4 +162,5 @@ Sources outside this branch:
 - Whether a question's standard is tagged correctly. The owner has decided that an outside curriculum specialist checks that.
 - The rows marked "Code", "Read" or "Second hand" were not opened on a screen.
 - The live system was not looked at. "On main" does not say what is released.
-- The legal research says not to print a T-TESS dimension number in the product or in sales material (R4's lane page). This page names dimensions. **The owner decides who may have it.**
+- **No certified appraiser has read this page.** The owner's ruling is that one must, before any teacher is given it.
+- The legal research says not to print a T-TESS dimension number in the product or in sales material (R4's lane page). This page names dimensions, which is why it is not sales material.

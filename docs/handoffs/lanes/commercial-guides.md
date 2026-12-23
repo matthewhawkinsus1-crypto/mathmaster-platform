@@ -1,29 +1,47 @@
 # Lane page: rubric map, leader guide and family guide
 
-**These are DRAFTS for the owner. Nothing is published, merged or deployed.** Documents and pictures only: no code, no test, no switch, no patch.
+**These are DRAFTS for the owner. Nothing is published, merged or deployed.** Documents, pictures and one test. No product code, no switch.
 
 Branch `claude/lane-public-pages`, 23 December 2026. Asked for by the integrator, who reported the owner's yes.
+
+## The owner's rulings these pages follow (question group 10, reported by the integrator on 23 December)
+
+- The rubric map goes only to teachers who ask, after a certified appraiser reads it.
+- The leader guide says plainly what the administrator account can open.
+- The district hands out the family guide.
+- A Spanish family guide follows.
+- This set goes forward. The earlier set under `docs/guides/` on `claude/lane-rubric-guides` does not; `docs/handoffs/lanes/rubric-guides-check.md` on this branch is the check of it.
 
 ## What was written
 
 | File | For |
 |---|---|
-| `docs/commercial/state-rubric-map.md` | A district coordinator: the state's quality rubric for supplemental math, and T-TESS, beside what MathMaster does. Each row is marked on main, built with its switch off, or not built |
-| `docs/commercial/leader-guide.md` | A principal or coordinator: the first week, day by day, with five pictures |
-| `docs/commercial/family-guide.md` | One page a school can send home |
-| `docs/commercial/guides-sentences-for-the-owner.md` | One phone-sized page: the twelve sentences and two blanks that need the owner |
+| `docs/commercial/state-rubric-map.md` | A teacher who asks, after an appraiser reads it: the state's quality rubric for supplemental math, and T-TESS, beside what MathMaster does. Each row is marked on main, built with its switch off, or not built |
+| `docs/commercial/leader-guide.md` | A principal or coordinator: the administrator account, then the first week, day by day, with five pictures |
+| `docs/commercial/family-guide.md` | One page the district hands to families |
+| `docs/commercial/family-guide.es.md` | The same page in Spanish. **Draft for a fluent reader's check** |
+| `docs/commercial/guides-sentences-for-the-owner.md` | One phone-sized page: the blank, the fourteen sentences and the weakest proofs |
+| `docs/commercial/guides-claims.json` | The 51 facts the guides state: sentence, mark, the product's words, and the screen or test |
+| `tests/platform/commercialGuidesClaims.test.mjs` | The check, 14 tests |
 | `docs/commercial/pictures/leader-guide/` | The five pictures |
 
-## An earlier draft exists
+## The check
 
-`claude/lane-rubric-guides` at `7a11be785` holds a first draft of all three under `docs/guides/`, written on 22 December for another lead. This lane did not touch that branch. It used that draft's findings as a source and checked each cited line again on this branch. The two differ:
+`tests/platform/commercialGuidesClaims.test.mjs` runs with the platform suite. It reads `guides-claims.json` and fails when:
 
-- That draft covers T-TESS only. This map adds the state's quality rubric and the three marks.
-- That draft's guides print a company contact address, on its lead's ruling. These leave the contact method blank, on the integrator's ruling for this lane.
-- That draft's leader guide says the administrator account can open student records across classes. This one does not say it, because it was not checked again here.
-- That draft has seven questions for the owner. They still stand, and are not repeated here.
+- a listed sentence is no longer in its guide, or a guide's proof table has a row the list lacks;
+- the product no longer holds the words a claim rests on;
+- a fact changes: the number of tries, the kinds of account, the administrator-only actions, a campus screen in the teacher's menu;
+- a switch the guides call off is turned on (students' goals for any district; the district administrator role);
+- a guide loses its draft notice or its ruling, gains an email, phone number or web address, or uses a phrase the state wording rules forbid;
+- the Spanish page stops matching the English one in its questions, bullets, table rows, numbers or screen words;
+- a family page mentions goals or a parent account.
 
-**Someone should decide which set goes forward.**
+**Each was tried.** Ten changes were made one at a time, to a guide or to the product, and the check failed each time: a number changed in a family sentence; goals switched on for a district; the administrator role switched on; a campus screen added to the menu; the screen's STAAR line reworded; an email in the leader guide; a question dropped from the Spanish page; a proof row with no listed claim; a goal promised to families; the draft notice removed. Every change was undone, and the check passes again.
+
+**What it cannot do.** It matches words. It does not open a screen, and it cannot tell whether a sentence is wise, lawful or good Spanish. Five claims rest on a document only (M1, M14, L15, F10, F13). The check makes the owner's page name each.
+
+**When the wording lane's patch lands,** the screen's line "Estimates are not official STAAR scores." changes, and this check will fail on rows M17 and L9. That is intended: the two guide sentences must be read again then.
 
 ## Sources
 
@@ -33,21 +51,25 @@ Branch `claude/lane-public-pages`, 23 December 2026. Asked for by the integrator
 
 ## Checks
 
-- **Every file and line in the three proof tables was opened by a script** and is a real, non-empty line on this branch: 65 citations.
+- **Every claim's words were found by a script** in the named file, on this branch and on `main` at `e9327740ce0d`. The proof tables' line numbers are that `main`'s.
 - **The pictures.** The demo school was run on this machine only. Its files are on `claude/district-platform-phase2` at `f5ce6a633`. `main`'s `src/` and `functions/` at `870b3d781` were put under them, with one module the demo's set-up needs (`src/platform/algebra/committedWorkSteps.js`, which `main` lacks). Chromium, 1366 by 768, at double resolution. The browser's clock was set to a school morning so the class times read as a school day. Each picture was looked at.
 - **No picture shows a real person, school or district.** The names are the demo school's invented ones.
 - **No email address, phone number or street address** is in any of the files (searched).
-- **The 62 platform test files that read the documents folders:** 755 tests, 755 pass. The whole suite was not run for these documents.
+- **Lint** (`npm run lint`): exit 0, nothing reported in the new test.
+- **The platform suite** was run on `main` with the patch applied. The counts are in `slice-patches/README.md`, beside the patch's sha256, because this page is inside the patch.
 
 ## What was not checked
 
 - **No state document was read.** The rubric's parts and the T-TESS dimension names are second hand.
-- **The whole test suite, lint and the build were not run.** No code changed.
+- **No build, first-load measure or functions manifest.** The patch adds documents, pictures and one test file. It changes no file the build or the functions read.
+- **No switch-ledger record.** The patch adds no switch and touches no source file.
+- **No browser check of the guides.** They are Markdown pages, not screens of the product. The pictures were taken earlier in a browser at 1366 wide; nothing was taken at 390.
 - The screens marked "Code", "Read" or "Second hand" in the map were not opened.
 - The standards counts of 10 December were not made again.
 - The live system.
 - No appraiser, curriculum specialist, lawyer or family has read any page.
-- No reading-level check, and no Spanish.
+- No reading-level check. No fluent reader has seen the Spanish.
+- What the administrator account can open was read in the rule and its test. Nobody signed in as an administrator to try it.
 
 ## Polish notes
 

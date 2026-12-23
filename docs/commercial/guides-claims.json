@@ -1,0 +1,703 @@
+{
+ "_": "The facts the three commercial guides state about the product. tests/platform/commercialGuidesClaims.test.mjs reads this file: a guide sentence listed here must still be in its guide, and the product must still show it. documentOnly: an earlier document says it and no screen or test was found.",
+ "guides": {
+  "state-rubric-map.md": [
+   {
+    "id": "M1",
+    "says": "Algebra I has practice for 49 of 49 content standards, and Algebra II for 48 of 48",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "docs/commercial/teks-staar-alignment-summary.md",
+      "has": "| 49 (16 marked readiness, 33 supporting) |"
+     },
+     {
+      "file": "docs/commercial/teks-staar-alignment-summary.md",
+      "has": "| Algebra II | 19 TAC §111.40 | 55 | 7 | 48 |"
+     }
+    ],
+    "documentOnly": true
+   },
+   {
+    "id": "M2",
+    "says": "A lesson has a Warm-Up, Classwork, Practice and an exit ticket",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "functions/shared/activityPolicies.mjs",
+      "has": "name: 'Exit Ticket / DOL'"
+     }
+    ],
+    "fact": "lessonParts",
+    "test": "tests/platform/commercialGuidesClaims.test.mjs"
+   },
+   {
+    "id": "M3",
+    "says": "Each question carries a standard and a depth level",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "src/QuestionStandardsEditor.jsx",
+      "has": "TEKS_EVIDENCE_LEVELS"
+     },
+     {
+      "file": "src/QuestionStandardsEditor.jsx",
+      "has": "DOK_LEVELS.map"
+     }
+    ],
+    "screen": "Teacher: the question editor, Standards"
+   },
+   {
+    "id": "M4",
+    "says": "Read aloud, a calculator and extra time can be set for a student",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "functions/shared/supportCatalog.mjs",
+      "has": "studentLabel: 'Read aloud'"
+     },
+     {
+      "file": "functions/shared/supportCatalog.mjs",
+      "has": "id: 'calculator'"
+     },
+     {
+      "file": "functions/shared/supportCatalog.mjs",
+      "has": "id: 'extra-time'"
+     }
+    ],
+    "test": "tests/platform/supportCatalog.test.mjs"
+   },
+   {
+    "id": "M5",
+    "says": "No calculator in Grade 6 and Grade 7 classes, unless a student has the accommodation",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "functions/shared/courseCalculatorRule.mjs",
+      "has": "A class whose course is Grade 6 or Grade 7 gets no calculator on anything"
+     }
+    ],
+    "fact": "calculatorRuleOn",
+    "test": "tests/platform/courseCalculatorRule.test.mjs"
+   },
+   {
+    "id": "M6",
+    "says": "Class results by standard (Student Matrix) and by question (Item Analysis)",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "src/TexasStandardsDashboard.jsx",
+      "has": "['matrix', 'Student Matrix']"
+     },
+     {
+      "file": "src/TexasStandardsDashboard.jsx",
+      "has": "'Responses', '1st attempt', 'Eventual'"
+     }
+    ],
+    "screen": "Teacher: TEKS & Mastery",
+    "picture": "pictures/leader-guide/2-student-matrix.png"
+   },
+   {
+    "id": "M7",
+    "says": "A student sets a goal and tracks it",
+    "mark": "built, switch off",
+    "text": [
+     {
+      "file": "functions/shared/districtFeatures.mjs",
+      "has": "studentGoals: Object.freeze({ requires: null, label: 'Student goal setting and tracking' })"
+     }
+    ],
+    "fact": "studentGoalsOff",
+    "test": "tests/platform/districtFeatureGate.test.mjs"
+   },
+   {
+    "id": "M8",
+    "says": "Suggested groups, each with its reason",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "src/components/analytics/TeacherAnalyticsDashboard.jsx",
+      "has": "Suggested instructional groups"
+     }
+    ],
+    "screen": "Teacher: Analytics",
+    "test": "tests/platform/instructionalGroups.test.mjs"
+   },
+   {
+    "id": "M9",
+    "says": "Worked examples that play inside a tool",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "docs/platform/WORKED_EXAMPLES.md",
+      "has": "# Worked examples: the platform teaches each new skill"
+     }
+    ],
+    "test": "tests/platform/classworkExampleCoverage.test.mjs"
+   },
+   {
+    "id": "M10",
+    "says": "Class results by depth (Demand & Complexity)",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "src/TexasStandardsDashboard.jsx",
+      "has": "Demand & Complexity"
+     }
+    ],
+    "screen": "Teacher: TEKS & Mastery, Demand & Complexity"
+   },
+   {
+    "id": "M11",
+    "says": "A TEKS Pathway view",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "src/TexasStandardsDashboard.jsx",
+      "has": "TEKS Pathway"
+     }
+    ],
+    "screen": "Teacher: TEKS & Mastery, TEKS Pathway (the tab was seen, not opened)"
+   },
+   {
+    "id": "M12",
+    "says": "Most questions allow up to 3 tries",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "functions/shared/attemptPolicy.mjs",
+      "has": "export const MAX_ATTEMPTS_PER_QUESTION = 3;"
+     }
+    ],
+    "fact": "threeTries",
+    "test": "tests/platform/commercialGuidesClaims.test.mjs"
+   },
+   {
+    "id": "M13",
+    "says": "An exit ticket question allows 1",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "functions/shared/activityPolicies.mjs",
+      "has": "name: 'Exit Ticket / DOL'"
+     }
+    ],
+    "fact": "exitTicketOneTry",
+    "test": "tests/platform/commercialGuidesClaims.test.mjs"
+   },
+   {
+    "id": "M14",
+    "says": "Grade 6 has 45 of 52, Grade 7 has 40 of 43, and Grade 8 has 43 of 45",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "docs/commercial/teks-staar-alignment-summary.md",
+      "has": "| 45 of 52 |"
+     },
+     {
+      "file": "docs/commercial/teks-staar-alignment-summary.md",
+      "has": "| 40 of 43 |"
+     },
+     {
+      "file": "docs/commercial/teks-staar-alignment-summary.md",
+      "has": "| 43 of 45 |"
+     }
+    ],
+    "documentOnly": true
+   },
+   {
+    "id": "M15",
+    "says": "No. There are no parent accounts",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "functions/shared/rolePolicy.mjs",
+      "has": "export const ROLE = Object.freeze({ STUDENT: 'student', TEACHER: 'teacher' });"
+     }
+    ],
+    "fact": "twoKindsOfAccount",
+    "test": "tests/platform/rolePolicy.test.mjs"
+   },
+   {
+    "id": "M16",
+    "says": "No. There are two kinds of account: student and teacher",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "functions/shared/rolePolicy.mjs",
+      "has": "export const ROLE = Object.freeze({ STUDENT: 'student', TEACHER: 'teacher' });"
+     }
+    ],
+    "fact": "twoKindsOfAccount",
+    "test": "tests/platform/rolePolicy.test.mjs"
+   },
+   {
+    "id": "M17",
+    "says": "The product's words still say STAAR",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "src/TexasStandardsDashboard.jsx",
+      "has": "Estimates are not official STAAR scores."
+     }
+    ],
+    "screen": "Teacher: TEKS & Mastery, the line under the title"
+   },
+   {
+    "id": "M18",
+    "says": "An action the teacher took in class, such as \"Small-group candidate\"",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "src/components/teacher/LiveClassMonitor.jsx",
+      "has": "Small-group candidate"
+     }
+    ],
+    "screen": "Teacher: Live Class"
+   },
+   {
+    "id": "M19",
+    "says": "Dated actions and notes for one student",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "src/components/teacher/StudentProfileDrawer.jsx",
+      "has": "Support & intervention history"
+     }
+    ],
+    "screen": "Teacher: a student's page",
+    "test": "tests/platform/studentSupportMonitoring.test.mjs"
+   },
+   {
+    "id": "M20",
+    "says": "One student's work, grades and supports over a period",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "src/components/teacher/StudentProfileDrawer.jsx",
+      "has": "Open case review"
+     }
+    ],
+    "screen": "Teacher: a student's page, Open case review"
+   },
+   {
+    "id": "M21",
+    "says": "Each logged contact, with an export",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "src/components/teacher/ParentContactCenter.jsx",
+      "has": "contactsCsv({ contacts: completeHistory, students, classes })"
+     }
+    ],
+    "screen": "Teacher: Parent Contacts",
+    "test": "tests/platform/parentContactCenter.test.mjs"
+   },
+   {
+    "id": "M22",
+    "says": "A grade change with its reason",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "src/components/teacher/StudentResponseInspector.jsx",
+      "has": "'Equivalent answer accepted by teacher'"
+     }
+    ],
+    "screen": "Teacher: a student's answer, Inspect Response",
+    "test": "tests/platform/applyCorrectedGradeNeverLowers.test.mjs"
+   },
+   {
+    "id": "M23",
+    "says": "It can only raise a grade",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "docs/RECOVERY_V2_TEACHER_GUIDE.md",
+      "has": "**can only raise a grade**"
+     }
+    ],
+    "test": "tests/platform/recoveryV2StudentJourney.test.mjs"
+   }
+  ],
+  "leader-guide.md": [
+   {
+    "id": "L1",
+    "says": "There are two kinds of account: student and teacher.",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "functions/shared/rolePolicy.mjs",
+      "has": "export const ROLE = Object.freeze({ STUDENT: 'student', TEACHER: 'teacher' });"
+     }
+    ],
+    "fact": "twoKindsOfAccount",
+    "test": "tests/platform/rolePolicy.test.mjs"
+   },
+   {
+    "id": "L2",
+    "says": "There is no campus report, and no page that compares teachers.",
+    "mark": "not built",
+    "text": [
+     {
+      "file": "src/TeacherSidebar.jsx",
+      "has": "const TAB_LABELS = {"
+     }
+    ],
+    "fact": "noCampusOrComparisonScreen",
+    "screen": "Teacher: the menu",
+    "picture": "pictures/leader-guide/1-teacher-home.png",
+    "test": "tests/platform/commercialGuidesClaims.test.mjs"
+   },
+   {
+    "id": "L3",
+    "says": "It can open every student's records in every class: work, grades and supports.",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "functions/shared/rolePolicy.mjs",
+      "has": "The root administrator sees the school."
+     },
+     {
+      "file": "firestore.rules",
+      "has": "allow read: if adminHere() || ownsStudent(studentId) || teachesStudent();"
+     }
+    ],
+    "test": "tests/platform/rolePolicy.test.mjs"
+   },
+   {
+    "id": "L4",
+    "says": "It is the only account that can create a student account, move a student to another class, or delete a student's records.",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "functions/shared/rolePolicy.mjs",
+      "has": "'createStudentAccount'"
+     },
+     {
+      "file": "functions/shared/rolePolicy.mjs",
+      "has": "'setStudentClass'"
+     },
+     {
+      "file": "functions/shared/rolePolicy.mjs",
+      "has": "'permanentlyDeleteStudent'"
+     }
+    ],
+    "fact": "adminOnlyOperations",
+    "test": "tests/platform/rolePolicy.test.mjs"
+   },
+   {
+    "id": "L5",
+    "says": "Changes it makes are logged. The application does not log who opens a record.",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "docs/commercial/security-questionnaire-answers-draft.md",
+      "has": "Administrator actions and several kinds of change are logged. Ordinary reads"
+     }
+    ],
+    "test": "tests/platform/adminAuthority.test.mjs"
+   },
+   {
+    "id": "L6",
+    "says": "A separate administrator role for district staff is written and switched off.",
+    "mark": "built, switch off",
+    "text": [
+     {
+      "file": "functions/shared/platformRoles.mjs",
+      "has": "issueRoleClaims: false,"
+     }
+    ],
+    "fact": "districtAdminRoleOff",
+    "test": "tests/platform/platformRoles.test.mjs"
+   },
+   {
+    "id": "L7",
+    "says": "A lesson can have four parts: a Warm-Up, Classwork, Practice, and an exit ticket, which teachers may call a DOL",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "functions/shared/activityPolicies.mjs",
+      "has": "name: 'Exit Ticket / DOL'"
+     }
+    ],
+    "fact": "lessonParts",
+    "screen": "Teacher: Home",
+    "picture": "pictures/leader-guide/1-teacher-home.png",
+    "test": "tests/platform/commercialGuidesClaims.test.mjs"
+   },
+   {
+    "id": "L8",
+    "says": "High confidence needs at least 8 questions, at more than one depth",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "src/masteryEngine.js",
+      "has": "itemCount >= 8 && effectiveEvidence >= 5 && uniqueDok.size >= 2"
+     }
+    ],
+    "screen": "Teacher: TEKS & Mastery, Student Matrix",
+    "picture": "pictures/leader-guide/2-student-matrix.png"
+   },
+   {
+    "id": "L9",
+    "says": "The screen says they are not official STAAR scores",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "src/TexasStandardsDashboard.jsx",
+      "has": "Estimates are not official STAAR scores."
+     }
+    ],
+    "screen": "Teacher: TEKS & Mastery, the line under the title"
+   },
+   {
+    "id": "L10",
+    "says": "1st attempt is the share right on the first try. Eventual is the share right in the end",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "src/TexasStandardsDashboard.jsx",
+      "has": "'Responses', '1st attempt', 'Eventual'"
+     }
+    ],
+    "screen": "Teacher: TEKS & Mastery, Item Analysis",
+    "picture": "pictures/leader-guide/3-item-analysis.png"
+   },
+   {
+    "id": "L11",
+    "says": "The screen says that unanswered questions are missing evidence.",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "src/platform/teacher/gradeEvidence.js",
+      "has": "missing evidence, not wrong evidence."
+     }
+    ],
+    "screen": "Teacher: Grades, one class and one assignment",
+    "picture": "pictures/leader-guide/4-class-grades.png"
+   },
+   {
+    "id": "L12",
+    "says": "The number is called the Current MathMaster grade",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "src/components/student/StudentGradeCenter.jsx",
+      "has": "Current MathMaster grade"
+     }
+    ],
+    "screen": "A student's Grades page",
+    "picture": "pictures/leader-guide/5-student-grades.png"
+   },
+   {
+    "id": "L13",
+    "says": "Families do not have a sign-in",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "functions/shared/rolePolicy.mjs",
+      "has": "export const ROLE = Object.freeze({ STUDENT: 'student', TEACHER: 'teacher' });"
+     }
+    ],
+    "fact": "twoKindsOfAccount",
+    "test": "tests/platform/rolePolicy.test.mjs"
+   },
+   {
+    "id": "L14",
+    "says": "The feature is switched off for everyone",
+    "mark": "built, switch off",
+    "text": [
+     {
+      "file": "functions/shared/districtFeatures.mjs",
+      "has": "studentGoals: Object.freeze({ requires: null, label: 'Student goal setting and tracking' })"
+     }
+    ],
+    "fact": "studentGoalsOff",
+    "test": "tests/platform/districtFeatureGate.test.mjs"
+   },
+   {
+    "id": "L15",
+    "says": "Your district has one MathMaster administrator account.",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "docs/commercial/privacy-at-a-glance-draft.md",
+      "has": "today this is one administrator account, which belongs to the district"
+     }
+    ],
+    "documentOnly": true
+   }
+  ],
+  "family-guide.md": [
+   {
+    "id": "F1",
+    "says": "A lesson can have a Warm-Up, Classwork, Practice, and a short check at the end called an exit ticket.",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "functions/shared/activityPolicies.mjs",
+      "has": "name: 'Exit Ticket / DOL'"
+     }
+    ],
+    "fact": "lessonParts",
+    "test": "tests/platform/commercialGuidesClaims.test.mjs"
+   },
+   {
+    "id": "F2",
+    "says": "Extra practice, a few short sessions a week.",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "src/components/teacher/WeeklyPathControls.jsx",
+      "has": "sessions a week"
+     }
+    ],
+    "screen": "A student's menu: My Math Path"
+   },
+   {
+    "id": "F3",
+    "says": "Some teachers give tests in MathMaster.",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "src/App.jsx",
+      "has": "Tests & Exams"
+     }
+    ],
+    "screen": "A student's menu: Tests & Exams"
+   },
+   {
+    "id": "F4",
+    "says": "On the Grades page your child sees a Current MathMaster grade.",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "src/components/student/StudentGradeCenter.jsx",
+      "has": "Current MathMaster grade"
+     }
+    ],
+    "screen": "A student's Grades page",
+    "picture": "pictures/leader-guide/5-student-grades.png"
+   },
+   {
+    "id": "F5",
+    "says": "Most questions allow up to 3 tries.",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "functions/shared/attemptPolicy.mjs",
+      "has": "export const MAX_ATTEMPTS_PER_QUESTION = 3;"
+     }
+    ],
+    "fact": "threeTries",
+    "test": "tests/platform/commercialGuidesClaims.test.mjs"
+   },
+   {
+    "id": "F6",
+    "says": "A question on an exit ticket allows 1.",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "functions/shared/activityPolicies.mjs",
+      "has": "name: 'Exit Ticket / DOL'"
+     }
+    ],
+    "fact": "exitTicketOneTry",
+    "test": "tests/platform/commercialGuidesClaims.test.mjs"
+   },
+   {
+    "id": "F7",
+    "says": "It can raise a grade. It cannot lower one.",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "docs/RECOVERY_V2_TEACHER_GUIDE.md",
+      "has": "**can only raise a grade**"
+     }
+    ],
+    "test": "tests/platform/recoveryV2StudentJourney.test.mjs"
+   },
+   {
+    "id": "F8",
+    "says": "Families do not have a MathMaster account today.",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "functions/shared/rolePolicy.mjs",
+      "has": "export const ROLE = Object.freeze({ STUDENT: 'student', TEACHER: 'teacher' });"
+     }
+    ],
+    "fact": "twoKindsOfAccount",
+    "test": "tests/platform/rolePolicy.test.mjs"
+   },
+   {
+    "id": "F9",
+    "says": "A forgotten PIN",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "src/LoginScreen.jsx",
+      "has": "Forgot your PIN? Ask your teacher to reset it."
+     }
+    ],
+    "screen": "The sign-in page"
+   },
+   {
+    "id": "F10",
+    "says": "Name, school ID number, class and teacher.",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "docs/commercial/privacy-at-a-glance-draft.md",
+      "has": "- Name, school ID number, class and teacher."
+     }
+    ],
+    "documentOnly": true
+   },
+   {
+    "id": "F11",
+    "says": "Your child, your child's math teacher or teachers, and the person who runs MathMaster for the school district.",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "docs/commercial/privacy-at-a-glance-draft.md",
+      "has": "- Your child's math teacher or teachers."
+     },
+     {
+      "file": "docs/commercial/privacy-at-a-glance-draft.md",
+      "has": "- The school district's MathMaster administrator."
+     }
+    ],
+    "test": "tests/platform/rolePolicy.test.mjs"
+   },
+   {
+    "id": "F12",
+    "says": "MathMaster shows no advertising.",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "docs/commercial/2026-12-11-site-claims-ledger.md",
+      "has": "| P1 | no advertising, no tracking code, no sale of student data |"
+     }
+    ],
+    "test": "tests/platform/siteClaimsNoTracking.test.mjs"
+   },
+   {
+    "id": "F13",
+    "says": "Students do not chat with AI in MathMaster, and AI does not grade their work.",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "docs/commercial/2026-12-11-site-claims-ledger.md",
+      "has": "| P7 | AI never grades students | **TRUE TODAY** |"
+     },
+     {
+      "file": "docs/commercial/2026-12-11-site-claims-ledger.md",
+      "has": "| P8 | students do not chat with AI | **TRUE TODAY** |"
+     }
+    ],
+    "documentOnly": true
+   }
+  ]
+ }
+}

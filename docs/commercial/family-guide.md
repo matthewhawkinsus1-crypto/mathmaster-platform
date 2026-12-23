@@ -1,6 +1,7 @@
 # MathMaster: a page for families
 
-> **DRAFT, 23 December 2026. Not published. Every sentence here is the owner's to approve, and the school district reads it before it goes home.**
+> **DRAFT, 23 December 2026. Not published. Every sentence here is the owner's to approve.**
+> **Who sends it (the owner's ruling):** the school district hands this page to families. MathMaster does not send it. A Spanish draft is `family-guide.es.md`.
 
 **What is it?** MathMaster is a website for math class. Your child's teacher uses it to give lessons, practice and tests. Your child does the math on the screen. The teacher sees the work and helps. It does not replace the teacher.
 
@@ -36,28 +37,29 @@ You could ask your child: "Show me one you got right after a mistake."
 | A grade, missing work, a due date | Your child's teacher |
 | A forgotten PIN | Your child's teacher |
 | Seeing, fixing or deleting records | Your child's school |
-| How MathMaster itself works | **[TO BE DECIDED BY THE OWNER]** |
+| Anything else | Your child's school |
 
 ---
 
 ## Proof
 
-*For the reviewer. Take this part out before the page is sent home.* Lines are on this branch, which is `main` at `32a5b9bb4` plus the public pages patch.
+*For the reviewer. Take this part out before the page is given to anyone.* Every row is also in `docs/commercial/guides-claims.json`, and `tests/platform/commercialGuidesClaims.test.mjs` fails if a sentence here leaves the guide or the product stops showing it. Line numbers are `main`'s at `e9327740ce0d`; the test looks for the words, not the line.
 
-| Statement | Where it is shown |
-|---|---|
-| The parts of a lesson | `functions/shared/activityPolicies.mjs:36`, `:62`; seen in the demo school |
-| My Math Path, weekly sessions | `src/components/teacher/WeeklyPathControls.jsx:123`; the student's menu, seen |
-| Tests | The student's menu has "Tests & Exams", seen |
-| "Current MathMaster grade" | `src/components/student/StudentGradeCenter.jsx:100`; seen |
-| Three tries; one on an exit ticket | `functions/shared/attemptPolicy.mjs:5`; `functions/shared/activityPolicies.mjs:63` |
-| Recovery can only raise a grade | `docs/RECOVERY_V2_TEACHER_GUIDE.md:19` |
-| No family account | `docs/commercial/security-questionnaire-answers-draft.md:199` |
-| A teacher resets a PIN | `src/LoginScreen.jsx:275` |
-| What is kept | `docs/commercial/privacy-at-a-glance-draft.md:16`, `:17`, `:18` |
-| Who can see it | `docs/commercial/privacy-at-a-glance-draft.md:33`, `:34`, `:35`, `:38` |
-| No advertising | `docs/commercial/2026-12-11-site-claims-ledger.md:93` |
-| No AI chat; AI does not grade | `docs/commercial/2026-12-11-site-claims-ledger.md:99`, `:100` |
+| | The guide says | Mark | Where the product shows it | Screen or test |
+|---|---|---|---|---|
+| F1 | A lesson can have a Warm-Up, Classwork, Practice, and a short check at the end called an exit ticket. | On main | `functions/shared/activityPolicies.mjs:62` | `tests/platform/commercialGuidesClaims.test.mjs` |
+| F2 | Extra practice, a few short sessions a week. | On main | `src/components/teacher/WeeklyPathControls.jsx:123` | Screen: A student's menu: My Math Path |
+| F3 | Some teachers give tests in MathMaster. | On main | `src/App.jsx:4562` | Screen: A student's menu: Tests & Exams |
+| F4 | On the Grades page your child sees a Current MathMaster grade. | On main | `src/components/student/StudentGradeCenter.jsx:100` | Screen: A student's Grades page; picture 5 |
+| F5 | Most questions allow up to 3 tries. | On main | `functions/shared/attemptPolicy.mjs:5` | `tests/platform/commercialGuidesClaims.test.mjs` |
+| F6 | A question on an exit ticket allows 1. | On main | `functions/shared/activityPolicies.mjs:62` | `tests/platform/commercialGuidesClaims.test.mjs` |
+| F7 | It can raise a grade. It cannot lower one. | On main | `docs/RECOVERY_V2_TEACHER_GUIDE.md:19` | `tests/platform/recoveryV2StudentJourney.test.mjs` |
+| F8 | Families do not have a MathMaster account today. | On main | `functions/shared/rolePolicy.mjs:15` | `tests/platform/rolePolicy.test.mjs` |
+| F9 | A forgotten PIN | On main | `src/LoginScreen.jsx:274` | Screen: The sign-in page |
+| F10 | Name, school ID number, class and teacher. | On main | `docs/commercial/privacy-at-a-glance-draft.md:16` | **A document only. No screen or test was found.** |
+| F11 | Your child, your child's math teacher or teachers, and the person who runs MathMaster for the school district. | On main | `docs/commercial/privacy-at-a-glance-draft.md:34`; `docs/commercial/privacy-at-a-glance-draft.md:35` | `tests/platform/rolePolicy.test.mjs` |
+| F12 | MathMaster shows no advertising. | On main | `docs/commercial/2026-12-11-site-claims-ledger.md:93` | `tests/platform/siteClaimsNoTracking.test.mjs` |
+| F13 | Students do not chat with AI in MathMaster, and AI does not grade their work. | On main | `docs/commercial/2026-12-11-site-claims-ledger.md:100`; `docs/commercial/2026-12-11-site-claims-ledger.md:99` | **A document only. No screen or test was found.** |
 
 ## Left out on purpose
 
@@ -67,11 +69,11 @@ You could ask your child: "Show me one you got right after a mistake."
 - **"We do not sell student information."** It is the owner's promise to make, not something the code shows.
 - **How long records are kept, and where.** Not decided or not recorded.
 - **Any law by name.**
-- **A way to reach MathMaster.** The owner decides it.
+- **A way to reach MathMaster.** The district hands out the page, so every question goes to the teacher or the school. The earlier blank is gone.
 
 ## Not verified
 
 - "Other students cannot open your child's grades" is the older privacy draft's sentence. In a class game a classmate can see a score, and a teacher can show a student's work to the class if the student agrees. The page says "grades" only, and leaves the rest to the Privacy draft. **The owner should weigh this sentence.**
 - A teacher a child had before may still be able to open some records (`docs/commercial/data-map.md:150`). The page says "teacher or teachers" and does not say "only".
 - No family has read this page. No reading-level check was run.
-- No Spanish version exists.
+- The Spanish page is a draft by a writer who is not a checked fluent reader. See its own note.
