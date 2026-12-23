@@ -2,6 +2,67 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Solver button, slices 5C, 5D and 5E
+
+| Patch | sha256 | Tree on `5f52032a5c5c` | Tree on `06dfdc16382a` | Verdict |
+|---|---|---|---|---|
+| 5C, the button | `53b2e6b323a2` | `72f8f32b838d` | `0c2fde33556c` | **TAKE** |
+| 5D, two lines in the student's lesson | `65fa8a2611ab` | `f0f3fdd6a7c4` | `328e7efa2cd6` | **TAKE WITH ONE CHANGE** (a test only) |
+| 5E, the owner's preview | `7d828217c2c1` | `aa3bd655c90e` | `a8ef64e513bd` | **TAKE** |
+
+**Covers:** `claude/lane-solver-anywhere-design` @ `545935752`, `slice-patches/restack-5f52032a/`, on top of slices 0 to 5B. I rebuilt all twelve trees on `5f52032a5c5c`: each is the lane's. **They still apply cleanly on main `06dfdc16382a`**, and the 167 related tests pass there too. This verdict is on 5C, 5D and 5E only, not on slices 0 to 5B.
+
+### Switch off
+- **5C, 5D and 5E add nothing to the site.** The build of 5E is byte for byte the build of 5B (`diff -r`), on both mains: 783 files on the old one, 784 on the new one.
+- **The whole set of twelve is not byte for byte main's.** With names held still, 7 of 740 files differ: the manifest, `AssignmentAiHealth`, `AssignmentIntake`, `AssignmentQuestionEditor`, `LessonPreflightModal`, `assignmentAiService` and `districtProfile`. All of it comes from the slices before 5C (the teacher's checkbox and the district switch).
+- **First load by content, all twelve against new main:** 0 bytes on sign-in, student Home and teacher Home.
+- **The server** removes the solver mark while the district's switch is off. Taking that check out turned 5 tests red.
+
+### Switch on
+First load by content, against `5f52032a5c5c`: sign-in 0, **student Home +70 bytes, teacher Home +70** (compressed). That is a cost for the day the switch goes on, not for this patch.
+
+### Where the button can appear
+I opened both locks in a scratch copy and drew one solving question at 1366 by 768 with the properties each screen passes, copied from its code. I then did it again with the lesson's settings handed to the question as well, to see what else holds.
+
+| Screen | As the screen is today | Even if it were handed the settings |
+|---|---|---|
+| Classwork (the control) | no button until 5D's line hands the settings | button |
+| Quiz, and a quiz after results are released | none | none |
+| Test role | none | none |
+| Secure Test item | none | none |
+| Practice item in a secure Test's screen | none | none |
+| DOL, Warm-Up, Test Review, Corrections | none | none |
+| Teacher's preview | none | none |
+| **Live Challenge** | none | **button** |
+| **Recovery** | none | **button** |
+
+**So the button cannot appear in a secure Test, a quiz or Live Challenge.** The first two are refused by several checks. Live Challenge and Recovery are held by one: they do not hand over the lesson's settings.
+
+Recovery's one check has a test, which went red when I broke it. **Live Challenge's has none:** I handed it the settings and all 167 tests stayed green.
+
+### The change to 5D
+In `tests/platform/solverSupportButtonGate.test.mjs`, in the test "the student's lesson, in a build with the button only", after its last assertion (the `studentOutbox.js` one), add:
+
+```js
+  // Live Challenge runs as Practice with no assessment context, so this is all that keeps the button out of it: only the
+  // lesson and Recovery (the calculator setting alone, assignmentCalculatorSetting.test.mjs) hand the question that prop.
+  const handing = execFileSync('git', ['grep', '-l', '--untracked', '-E', 'assignmentCalculatorMode=', '--', 'src'], { cwd: ROOT, encoding: 'utf8' }).trim().split('\n').sort();
+  assert.deepEqual(handing, ['src/app/student/assignmentWorkspaceView.jsx', 'src/components/student/SectionRecoveryRunner.jsx']);
+```
+
+Tried: it passes as the code is, and goes red when Live Challenge hands the settings over.
+
+### What I ran
+- **The lane's tests:** 167 pass, none skipped, on both mains.
+- **The lane's browser check**, behind my network block: all 12 parts pass, on a phone and at 1366 by 768. They include no button with the setting off, the district off, no calculator, and on a DOL.
+- **Eleven breaks of my own.** Nine turned tests red. The Live Challenge one did not (above). The other was letting "quiz" through the cheap first check only: the rules behind it still refuse, so a quiz would fetch a file and show nothing. I ask for no change there.
+- **The ledger** passes for each patch against its parent. Lint: no errors, and the same warnings as without these three patches.
+- **Pinned tests:** three lines moved to match the new wording of two lines of code. None is looser.
+
+**Not run:** a real Live Challenge room or a real secure Test session with the locks open (I used those screens' properties, not their servers); slices 0 to 5B; anything on a real Chromebook. The switch-on first load was measured on the older main only.
+
+**For the owner:** nothing now. Turning the switch on is a separate decision, and is what would add the 70 bytes.
+
 ## Number boxes that keep words, and five small polish patches
 
 | Patch | sha256 | Base | Tree | Verdict |
