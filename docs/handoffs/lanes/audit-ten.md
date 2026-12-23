@@ -39,6 +39,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Tool-sample 14b `becf86958ff5…` in place of 14, or `9c3e72f1a798…` on top of #954; tree `e4f8b7afb528` | **TAKE**, final. Tests only, over 14. My full run on this tree is clean: 22,387 tests, 22,385 pass, 0 fail, 2 skipped. The line it owed is 14-FOLLOW-UP `363a592a43fd…`, tree `e99aeb9b904e`: **TAKE**, the same line I tested |
 | ROW-533-534, second cut `52bb841b56bb…`, on main `716113f5d045`, tree `2645da491ac0` | **TAKE**, once the lane's full run is clean and the owner says yes. What was owed is done. Replaces `55b685d7d8e8…`. Hosting only |
 | ROW-546, second cut `9aa5daa35d36…`, on top of ROW-533-534, tree `353ece1ef45e` | **TAKE WITH CHANGES**: one line, which I tried, and one more small thing. Nothing right turns wrong. Must land together with ROW-533-534. Replaces `d8e7d69bed12…`. Hosting only |
+| ROW-549 `c9da5983f479…`, marking of an absolute value over a number; read on main `5083a3cd6` and on #954's head | **TAKE WITH CHANGES**: one test. The code is right as it stands. Needs a Functions deploy, with or before Hosting |
 | PR-959-THEN-FIX-TOOL-TEST `14c36660ad0b…`, on #959's head `81455e25d781`, tree `443052eec764` | **TAKE.** A test only. The tool-test job passes with it: 2,031 of 2,031 |
 | ANSWER-CHECK-8, third cut `a87985795e44…`, last of fifteen on main `5083a3cd6`, tree `b0a9565f9bcd` | **TAKE**, once the lane's full run on that tree is clean. Two narrow gaps to close before anything loads it; nothing does today. Replaces `73895623595f…` |
 | PRECALCULUS-F2-UNIT-CIRCLE-FIXES `d5f767485681…`, tree `5627e75442f4` | **TAKE** for the marking, switch off. Final: the lane's full run is clean (22,317 tests, 0 fail). Screens are audit eight's |
@@ -1258,6 +1259,19 @@ A test compares what four server calls answer, read and write with a recording m
 - **The second cut** (`95d7958ae83c…`, tree `671dfbf906f6`): `src` is the same; only the test page and its driver changed. Both faults that stayed green are now red, on a laptop and a phone.
 - **Collision:** PLANE-SPACE-6 and 7 and this one both change the ledger record `src/QuestionEngine.jsx.json`; whoever lands second writes it again. The tool-sample, built-in AI and blank-submit sets take it as it is.
 - **Not shown:** my try at a change from another device did not reach the open page.
+
+## ROW-549 (`c9da5983f479…`, a key such as `|x-3|/2`): TAKE WITH CHANGES, one test
+
+- **I found no wrong answer that it accepts.** Random keys and answers, checked by a calculator of my own: 14,666 right answers newly marked right on main and 4,868 on #954's head. Every one is equal to its key. Nothing that was right turns wrong.
+- **The three markers agree** (assignment, server, My Math Path) for `|x-3|/2`, `|x|*|y|`, `y=|x|/2` and `2|x|/3`, in six kinds of box; the wrong answers I sent stay wrong. They differ only where a box asks for a simplified polynomial, which none of these is; `y=x/2` does the same there on main.
+- **Owed: a test for the letters.** The filter that picks letters found in neither text is all that stops a wrong answer here. Without it `|x||x|` is taken for the key `q|x|`, and the new tests stay green. A test with that pair is enough.
+- **Raised, not owed:** the answer box's own form of `||x|-3|/2` and `|x|(x+1)/2` is still refused, as on main.
+- Long and broken input: no slower than main up to 1,200 characters, no error. 3,034 of 3,034 marking tests, lint 0. I did not build the joined tree it is cut for, since three of its pull requests have not merged; nor run the ledger there, or the full suite.
+- Nothing stored is marked again. A student whose right answer was refused has to send it again.
+
+## PLANE-SPACE-1, cut again for the joined base (`cbe333241a8a…`)
+
+Records only: of its 45 files, two ledger records differ from the patch I passed, and no other line. My verdicts on 1 to 7 stand. I have not built the new base.
 
 ## ROW-546, second cut (`9aa5daa35d36…`): TAKE WITH CHANGES
 
