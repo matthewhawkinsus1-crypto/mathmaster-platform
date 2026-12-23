@@ -51,17 +51,20 @@ Apply these in this order on `main` `06dfdc163` with pull request 931 merged. Ea
 | File | Holds | Commit | Tree | sha256 |
 |---|---|---|---|---|
 | `PR-1-MARKING.patch` | 1-MARKING-COMBINED | `bb339bd68` | `34cc6e751` | `f0c1b85d7a17996eb1d6ca709763832f80b21a57cfcabf63e59f7f438f52eaed` |
-| `PR-2-COURSE.patch` | 2-COURSE | `d598306d5` | `2ccf4b2b8` | `09fce046389962c970b7786884e812b17613ee8532f80f796aa4fb941649ca25` |
-| `PR-3-WORDING-AND-EXPLANATIONS.patch` | 3-WORDING and 4-EXPLANATIONS | `01d6f1585` | `7ac22cd7b` | `be117d605e63a9669610d80561df2458890e10d441ed28bb692db95bab8b2c6e` |
-| `PR-4-TAGS.patch` | 5-TAGS | `984c224af` | `ffad2a4e7` | `8e1e518711292f67315c1c12699a6f24d0bda02da5d04d79a326a5da3e924f9d` |
-| `PR-5-TEST-PREP.patch` | 2-EXAM and 3-TO-5-EXAM, which have to land together | `dc1ae6e18` | `6eb51ef66` | `1e36559679edbf9010ee0f095e4fb8200443a09bec0992a873f46fac019ba269` |
-| `PR-6-TOOLS.patch` | 6-OWN-POINT, 7-AXIS-STEPS, 8-ROW-ORDER, 14-TOOL-TESTS and 15-MARKED-POINT, without the hint patches | `a5c2fbdee` | `b74ea6562` | `a7454dce8fd116f21a9babc0ffbc8bc6d13f1a525cf686811d3ced321b10e3a8` |
-| `PR-7-HINTS.patch` | 9-HINTS-ALGEBRA, 10-HINTS-ACT-TSIA2, 11-HINTS-SAT-1 to 5 and 16-HINT-WORDS | `043d3ba36` | `ae2d58812` | `bd22b915ae393497c8605934d8faa741a3af94d3ba9bc512aebc06000ece0de2` |
-| `PR-8-NUMBERS-AND-BOXES.patch` | 12-NUMBERS and 13-EMPTY-BOXES | `175bf2ee4` | `3068b8144` | `478eb597102b55c8548cbbcbebdbec69a8d3e421f50723e3962cd8258692b880` |
+| `PR-1-FIX-RECORD.patch` | one commit for pull request 941, on its head `4242f0328` | `25c9ea58a` | `f63c0e9b5` | `24b1162daedc4aee085dcbd035ef2ec0b6d142a1efccda215a04f8484d430115` |
+| `PR-2-COURSE.patch` | 2-COURSE | `8b9f11a27` | `07f42033f` | `09fce046389962c970b7786884e812b17613ee8532f80f796aa4fb941649ca25` |
+| `PR-3-WORDING-AND-EXPLANATIONS.patch` | 3-WORDING and 4-EXPLANATIONS | `ed6e6b603` | `9dcac56f5` | `be117d605e63a9669610d80561df2458890e10d441ed28bb692db95bab8b2c6e` |
+| `PR-4-TAGS.patch` | 5-TAGS | `3b416acc1` | `3c9616773` | `d2e6c769c2d06a2fa7fbb23406152f57f18f4a619092c1f1eb748fdf07a107e8` |
+| `PR-5-TEST-PREP.patch` | 2-EXAM and 3-TO-5-EXAM, which have to land together | `4b0cadc07` | `3fe39d184` | `b5b630459b8bde4af061c3d3ec62862ce8738cf03573e878c36e2f9fbed6cafa` |
+| `PR-6-TOOLS.patch` | 6-OWN-POINT, 7-AXIS-STEPS, 8-ROW-ORDER, 14-TOOL-TESTS and 15-MARKED-POINT, without the hint patches | `f291b8b4f` | `c08935fd4` | `a7454dce8fd116f21a9babc0ffbc8bc6d13f1a525cf686811d3ced321b10e3a8` |
+| `PR-7-HINTS.patch` | 9-HINTS-ALGEBRA, 10-HINTS-ACT-TSIA2, 11-HINTS-SAT-1 to 5 and 16-HINT-WORDS | `541cb871d` | `ead0c69fa` | `63d197397cf1cbc27267923ff4ee3703034fb8dbd2b386a79b9e1b9968db462c` |
+| `PR-8-NUMBERS-AND-BOXES.patch` | 12-NUMBERS and 13-EMPTY-BOXES | `025db7da7` | `c023e305d` | `478eb597102b55c8548cbbcbebdbec69a8d3e421f50723e3962cd8258692b880` |
 
 **PR-3 was cut again.** Its first cut, `c35b4dc3fc75`, must not land. In the Absolute Value Transformations Bridge lesson, practice question 8 gives each student their own numbers, but the worked answer was written for one set. It was wrong for 33 of 40 students. Audit two found it. PR-7 was cut again too, for line positions only; PR-4, 5, 6 and 8 are the same files. `CONTENT-FIXES-4-EXPLANATIONS` in the first list still has the fault: land PR-3, not that file.
 
-**Gates.** The first two runs below were on the trees before that change, which is one lesson and one new test file:
+**Files 4, 5 and 7 were cut again on 23 December, and file 1 has a fix commit.** A test that runs only against an emulator (`answerFormKeyServerUnchanged`) keeps a stored copy of one lesson and a recording of what four server calls answer, write and read with it. These files correct that lesson, and another test makes the stored copy follow. The recording had not followed. It does now. On the code before the answer-form check (`cbd6565cf^`) and on today's code, the recordings are the same, byte for byte. Against the old recording, only the fingerprints of the stored lesson differ. No answer, read or write does. The trees from PR-2 on are now on `main` `5e709c6d2` with file 1 and its fix.
+
+**Gates.** These runs did not include the emulator suites. Those, and a new full run on the new tree of PR-8, are going now. The first two runs below were on the trees before that change, which is one lesson and one new test file:
 
 - PR-1 to PR-4: 22,348 tests, 0 fail.
 - PR-5: 22,440 tests, 0 fail.

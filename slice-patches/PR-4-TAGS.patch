@@ -4009,6 +4009,39 @@ index 91b5e8f95..fa9d268ed 100644
        }
       ],
       "questionWeight": 1.5,
+diff --git a/tests/integration/callableBoundaries/answerFormKeyServerUnchanged.expected.json b/tests/integration/callableBoundaries/answerFormKeyServerUnchanged.expected.json
+index 7b92f8071..ac2ef28a0 100644
+--- a/tests/integration/callableBoundaries/answerFormKeyServerUnchanged.expected.json
++++ b/tests/integration/callableBoundaries/answerFormKeyServerUnchanged.expected.json
+@@ -73,7 +73,7 @@
+     },
+     "written": {
+       "assignmentVersionEvents/{id}": "1258bae66642f374ea1e7e486212b765265e93a2b34bea7b0ef889bb00bcc98f",
+-      "assignments/answer-form-unchanged-repair": "93849d0789d0cea157d3958e4d24b60a17866444cab00c3315548d8a657e4e8f"
++      "assignments/answer-form-unchanged-repair": "320afcc15a3af6a15e0f22106782ece3647e726fb7ed45bb2dc9ff0ada6ef54d"
+     },
+     "reads": 3,
+     "writes": 2,
+@@ -106,7 +106,7 @@
+     "written": {
+       "assignmentRepairAudits/{id}": "3b4b3f96a20afd24048f227c06baae3eca17fdd51d9962b522f99dd822613d34",
+       "assignmentRepairHistory/{id}": "b66908f186c67a370e02af419feb31755335e0234840a9dfea437286b7c47d6b",
+-      "assignments/answer-form-unchanged-audit": "90f868b8378a17577c8ce870a9a1ce65de2cc520e33107928ae6f8d8da913d83"
++      "assignments/answer-form-unchanged-audit": "6cef30e097c2597be44f2708e758bde3f951bfea43b79ee2914b3f11193b23b4"
+     },
+     "reads": 1,
+     "writes": 3,
+@@ -142,8 +142,8 @@
+     "written": {
+       "assignmentRepairAudits/{id}": "4a8872332305c49e0b1715ea55ef4ee892659ad2a12821f5b16f5b865be3fdab",
+       "assignmentVersionEvents/{id}": "051779c2d91c78f0f26af6bd33c28e781a3ca89bd0f324ade91ec00046a72689",
+-      "assignments/{id}": "70e3c2a288a095921b8d393624429c008186847a79122c86a13aa54d4157ba98",
+-      "assignments/answer-form-unchanged-release": "a48f3b047f5bd045bb5ca609335f0fc436ebfb2d86cd9d3f374d2793a92c421f"
++      "assignments/{id}": "a7c9456ce9bac7ad18a2aeae2a9e48aea447a97694a9b5f914d06a6de67b6bd3",
++      "assignments/answer-form-unchanged-release": "db06ae0b5aa8ac6f36e17b7977f90d7611ad5f5cbdc5553a583aa509cc710dc0"
+     },
+     "reads": 1,
+     "writes": 4,
 diff --git a/tests/platform/contentFixesPathMarking.test.mjs b/tests/platform/contentFixesPathMarking.test.mjs
 index 45f2e7191..673e9ca05 100644
 --- a/tests/platform/contentFixesPathMarking.test.mjs
