@@ -1,6 +1,6 @@
-From 8572bd753ea02f0a4f830af1ac577a0ef14ce41e Mon Sep 17 00:00:00 2001
+From 55e4a4063b704fa5889fe7d6da791bd3b90c00da Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 23:01:44 +0000
+Date: Wed, 23 Dec 2026 00:10:24 +0000
 Subject: [PATCH 1/2] "Establishing Baseline" reads "Not enough work yet"
 
 Words only. It waits for the owner's yes.
@@ -19,7 +19,8 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
  tests/platform/rosterProfileWiring.test.mjs   |  3 +-
  .../platform/studentLearningProfile.test.mjs  |  3 +-
  tests/platform/weeklyPathGoal.test.mjs        |  3 +-
- 12 files changed, 77 insertions(+), 12 deletions(-)
+ tests/platform/weeklyPathPlan.test.mjs        |  4 +-
+ 13 files changed, 80 insertions(+), 13 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/not-enough-work-yet-words.md
  create mode 100644 tests/platform/notEnoughWorkYetWords.test.mjs
 
@@ -244,13 +245,35 @@ index f7eb3c339..749a537d5 100644
  });
  
  test('an overdue student is flagged for follow-up, not silently zero', () => {
+diff --git a/tests/platform/weeklyPathPlan.test.mjs b/tests/platform/weeklyPathPlan.test.mjs
+index 4e9e0c61b..00a933718 100644
+--- a/tests/platform/weeklyPathPlan.test.mjs
++++ b/tests/platform/weeklyPathPlan.test.mjs
+@@ -6,6 +6,7 @@
+ // journey into V2 intact: nothing V1 locked comes back, nothing loses its TEKS
+ // code, and a student with no history at all still gets a usable week.
+ 
++import { INSTRUCTIONAL_BAND } from '../../src/platform/profile/studentLearningProfile.js';
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ 
+@@ -141,7 +142,8 @@ test('a brand-new Algebra I student gets a full, varied week', () => {
+ test('a fresh student is never labelled by the week that was built for them', () => {
+   const plan = buildWeeklyPathPlan({ options: optionsFor(), courseId: 'algebra1', now: NOW });
+   assert.equal(plan.profile.baseline.established, false);
+-  assert.match(plan.profile.instructionalBandLabel, /Baseline/i,
++  // The state itself, not the word on its label: the label is free to change, the student still has no level.
++  assert.equal(plan.profile.instructionalBand, INSTRUCTIONAL_BAND.BASELINE,
+     'four sessions of recommendations must not become a verdict about the student');
+ });
+ 
 -- 
 2.43.0
 
 
-From 164f7eec78b66e215b6992a5577dfe67c06a2291 Mon Sep 17 00:00:00 2001
+From a043e0684f46b19913f5b623ba0efdf1245065e5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 23:01:45 +0000
+Date: Wed, 23 Dec 2026 00:10:25 +0000
 Subject: [PATCH 2/2] Ledger: "Establishing Baseline" reads "Not enough work
  yet"
 

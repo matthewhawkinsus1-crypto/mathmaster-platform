@@ -8,6 +8,8 @@ The title of the Grades page (row 9). Row 9 stays with the integrator's polish f
 
 ## B. TEKS & Mastery (row 4 and 38, and one from the goal setting lane)
 
+**Being re-cut, do not take this patch yet:** its line leaves "metadata coverage" behind the new words. The table shows the words meant.
+
 | Today | Proposed |
 | --- | --- |
 | Full JSON | Export everything |
@@ -114,7 +116,7 @@ Only the screen changes. The saved reason stays as it is, because the server com
 | --- | --- | --- | --- | --- |
 | B | `TEKS-WORDS` | `b9009c4f816c9ccccc7e35801b83edafcbc834ab5c82b368552bf18676ad8818` | `42d94184ce9d6312aa72606305c324507d25f173` | `TEKS-ROW-4-BOTH` (product lines), `TEKS-ITEM-ANALYSIS-NO-FALSE-ZERO` (ledger or tests only) |
 | C | `STUDENT-PROFILE-WORDS` | `17dd8e1bb26ed0957d15b9388e0d5b9f7144e551daa0c09a619b5814f2fb5d3b` | `87a7f27230c43485dee76e372ac450eceba011a0` | none |
-| D | `NOT-ENOUGH-WORK-YET-WORDS` | `61cfb043664979dba67278e77ff4086cb31a04c14670616ad2839006bbdf62d2` | `ffdd0c2c325f142898a9b45fc450a7b79b9b9ce4` | none |
+| D | `NOT-ENOUGH-WORK-YET-WORDS` | `0cfa2335fc7053785596b88e5a1841bc831467529aff0db74aea645375bb35f8` | `e9615b470e312f29c29f7d6627f94bd2774bb73f` | none |
 | E | `STUDENTS-INTRO-WORDS` | `53561c8f5c36639f66e43b04a2c0093c60e384db06ee473bc891b80754f9f3d9` | `1f1fbc7d6bfa3f94735b35aed82c94770647e4a5` | `STUDENTS-LIST-READS-CLEAR` (ledger or tests only) |
 | F | `ANALYTICS-WORDS` | `2153a90419a6f1e43265204ce33b0170a2c403cf6bb78fb8bd5784ae2bb91a60` | `6d7b23fd1554a5856f05485f39f2465fbad29214` | none |
 | G | `ACTION-CENTER-WORDS` | `7b20df2d3c81e47c21891c24e47a4ed5770a09618b0fdc5a11697c202af7b99c` | `b768c68c77c11bdbf94b2a2e7e11956e20cd3010` | `ACTION-CENTER-TABLE` (product lines) |
@@ -134,9 +136,9 @@ Where a patch meets product lines, the second of the two to land is re-cut by th
 | The existing tests that read the files each one changes | Pass. Expectations that pinned old words moved in the same patch, with the reason, in D, I, J and K |
 | Switch ledger | Exit 0 for each, and for all eleven together |
 | Build and first-load check, all eleven together | Exit 0 |
-| Full platform suite on A to K together (A was withdrawn while it ran; its change is one title) | Running |
+| Full platform suite on A to K together, as first cut | 22,169 run, 22,166 pass, 1 fail, 2 skipped. The failure was D's: a test that a new student is given no level looked for the word "Baseline". It now checks the state itself, and is red if a level is given too soon. The 77 test files that read that code pass. **A second full run is owed** |
 | L, cut later | Its own test and the 53 that read its file pass. It is not in that suite, nor in the first-load table |
-| Pictures | Not taken yet |
+| Pictures | C, D, E, F, G, H, I and L are below. B's is owed with its re-cut. J has none: the test school's Test carries no checks. K has none: nobody is held back there |
 
 **First load, by content, names held still.** Ten of the eleven were built together with D; D was also built alone.
 
@@ -148,3 +150,32 @@ Where a patch meets product lines, the second of the two to land is re-cut by th
 | All eleven, as written | 0 | 6 fewer | 24 fewer |
 
 D's label is in files a student's page also loads. Its text is shorter; it compresses a few bytes worse.
+
+## Pictures
+
+The plain test school of `tests/browser/teacherWorkflow`, today's teacher view, 1366 by 768, through the side menu. The patches were applied together, so a picture can show more than one.
+
+**C and D, a student's profile**
+
+![Before and after](pictures/words-student-profile.jpg)
+
+**D and E, Students**
+
+![Before and after](pictures/words-students.jpg)
+
+**F, Analytics**
+
+![Before and after](pictures/words-analytics.jpg)
+
+**G, Action Center**
+
+![Before and after](pictures/words-action-center.jpg)
+
+**H, Case review, Print & export**
+
+![Before and after](pictures/words-case-review.jpg)
+
+**I and L, Secure Exams**
+
+![Before and after](pictures/words-proctor-monitor.jpg)
+

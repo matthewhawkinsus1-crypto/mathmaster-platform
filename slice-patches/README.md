@@ -45,7 +45,7 @@
 
 ## What ran
 
-All seven together on `870b3d781` (tree `bb65caf6f88010690ab9183fdf160ecd6cc7b056`). After the re-cut above the seven give tree `bc0cd56615cee60c413ec763105b98177328e652`; a full run on that tree, alone, is owed:
+All seven together on `870b3d781` (tree `bb65caf6f88010690ab9183fdf160ecd6cc7b056`). After the re-cut above the seven give tree `bc0cd56615cee60c413ec763105b98177328e652`; a full run on that tree, alone, started at 00:14 UTC on 23 December and is not finished:
 
 | Check | Result |
 | --- | --- |
@@ -125,7 +125,7 @@ Also opened with `TEKS-SCREEN-BUTTONS`: all classes at 1366, dark at 1366, and a
 
 ## Batch three: cut, gates still owed
 
-**Not ready for audit.** Base main `870b3d781`. Each has its own tests (red without the change and under planted faults), its ledger record (exit 0), and passes the existing tests that read its files. Pictures, first-load bytes and a full suite are owed. No word changes.
+**Not ready for audit.** Base main `870b3d781`. Each has its own tests (red without the change and under planted faults), its ledger record (exit 0), and passes the existing tests that read its files. First load: 0 bytes more for each, by content. **A full suite is owed.** No word changes.
 
 | Patch | What a teacher sees change | Row |
 | --- | --- | --- |
@@ -142,3 +142,11 @@ Also opened with `TEKS-SCREEN-BUTTONS`: all classes at 1366, dark at 1366, and a
 | `PARENT-CONTACTS-FORM` | `cb89ecb98c02b153a42a414eed3b53922c7eea4a780ee9a200e6886eafe577b2` | `eec46afe9b37d92c2cc50f3f3041996c9344ae4f` |
 
 `ANALYTICS-FITS-THE-CLASS` needs no change in `TeacherWorkspace.jsx` after all: each student's course is already on their learning profile. It changes the line that teacher view `P20` also changes in `TeacherAnalyticsDashboard.jsx`.
+
+![Each row names its lesson](pictures/action-center-names-the-lesson.jpg)
+
+![An Algebra II class sees no Algebra I table](pictures/analytics-fits-the-class.jpg)
+
+![The Parent Contacts form lines up](pictures/parent-contacts-form.jpg)
+
+`TEST-CHECKS-FOLD` has no picture that shows it: the test school's Test carries no checks. The three above were also opened on a phone at 390 by 844; the page does not scroll sideways.
