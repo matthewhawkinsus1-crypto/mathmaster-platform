@@ -337,12 +337,7 @@
     "id": "L2",
     "says": "There is no campus report, and no page that compares teachers.",
     "mark": "not built",
-    "text": [
-     {
-      "file": "src/TeacherSidebar.jsx",
-      "has": "const TAB_LABELS = {"
-     }
-    ],
+    "where": "the names in the teacher's menu (TAB_LABELS)",
     "fact": "noCampusOrComparisonScreen",
     "screen": "Teacher: the menu",
     "picture": "pictures/leader-guide/1-teacher-home.png",
@@ -386,8 +381,20 @@
     "test": "tests/platform/rolePolicy.test.mjs"
    },
    {
+    "id": "L16",
+    "says": "It can also change a student's record directly.",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "firestore.rules",
+      "has": "allow update: if (adminHere() || teachesStudent()"
+     }
+    ],
+    "test": "tests/platform/districtAdminRules.test.mjs"
+   },
+   {
     "id": "L5",
-    "says": "Changes it makes are logged. The application does not log who opens a record.",
+    "says": "Some of what it changes is written to an administrator log, and some is not. The application does not log who opens a record.",
     "mark": "on main",
     "text": [
      {
@@ -656,7 +663,7 @@
    },
    {
     "id": "F11",
-    "says": "Your child, your child's math teacher or teachers, and the person who runs MathMaster for the school district.",
+    "says": "Your child, your child's math teacher or teachers, and the MathMaster administrator account, which runs the platform.",
     "mark": "on main",
     "text": [
      {
@@ -664,8 +671,8 @@
       "has": "- Your child's math teacher or teachers."
      },
      {
-      "file": "docs/commercial/privacy-at-a-glance-draft.md",
-      "has": "- The school district's MathMaster administrator."
+      "file": "functions/shared/rolePolicy.mjs",
+      "has": "The root administrator sees the school."
      }
     ],
     "test": "tests/platform/rolePolicy.test.mjs"
@@ -702,6 +709,26 @@
      {
       "file": "docs/commercial/2026-12-11-site-claims-ledger.md",
       "has": "**CANNOT BE SHOWN** (sale)"
+     }
+    ],
+    "documentOnly": true
+   },
+   {
+    "id": "F16",
+    "says": "If the teacher uses these features: attendance the teacher has posted in the school's gradebook, the dates of an absence when a deadline was moved for it, classroom conduct notes, and notes of contacts and messages with your family.",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "docs/commercial/privacy-at-a-glance-draft.md",
+      "has": "classroom conduct notes"
+     },
+     {
+      "file": "docs/commercial/data-map.md",
+      "has": "absence dates, meetings and the teacher who granted the extension"
+     },
+     {
+      "file": "docs/commercial/data-map.md",
+      "has": "One logged contact with a student"
      }
     ],
     "documentOnly": true

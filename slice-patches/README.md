@@ -70,14 +70,16 @@ The full list is in the lane page. The main ones:
 
 # Commercial guides: one patch, for audit nine
 
+**This is the second cut sent to audit nine.** Its verdict on the first (sha256 `41e15537…`) was TAKE WITH CHANGES, six owed. All six are in this cut; the lane page lists them under "Changed after audit nine".
+
 **Every page in it is a DRAFT for the owner.** Documents, five pictures, a list of claims and one test. No product code, no switch, nothing a person using the product sees. Read `docs/handoffs/lanes/commercial-guides.md` first.
 
 | | |
 | --- | --- |
 | File | `slice-patches/COMMERCIAL-GUIDES.patch` |
-| sha256 | `41e15537b87ae983afcd1f625372cf88245a27da42f7740c473c8feae01e8080` |
+| sha256 | `5f588e4008d5a3cca8142f19c6df0abf2f5a7b3e3f2ac88c4538e9d02766d777` |
 | Base | `main` at `e9327740ce0d4e8ab2805dd6f0a304740c2a7eb0` |
-| Tree after | `c6065c28adcc5bd1eb97efc9e0b37a73552c9c99` |
+| Tree after | `53448357e2c6f87491cbb25bf6f4504ae31fbd42` |
 | Apply | `git am slice-patches/COMMERCIAL-GUIDES.patch` on the base. Done here in a clean worktree: it gave that tree |
 
 **What it adds (13 files, all new):** under `docs/commercial/`: `state-rubric-map.md`, `leader-guide.md`, `family-guide.md`, `family-guide.es.md`, `guides-sentences-for-the-owner.md`, `guides-claims.json` and five pictures; `docs/handoffs/lanes/commercial-guides.md`; `tests/platform/commercialGuidesClaims.test.mjs`. It changes no existing file.
@@ -88,11 +90,11 @@ It does not include `docs/handoffs/lanes/rubric-guides-check.md`, which is on th
 
 | Check | Result |
 | --- | --- |
-| Platform tests (`npm run test:platform`) | 22,173 run, 22,171 pass, 0 fail, 2 skipped. Exit 0. Run from the start on the tree above, with the full history present |
+| Platform tests (`npm run test:platform`) | **Running on this cut when this was written.** The cut before it (sha256 `41e15537…`, tree `c6065c28adcc`) gave 22,173 run, 22,171 pass, 0 fail, 2 skipped, exit 0. This cut changes words in four documents, the claims list and the one test; the new test passes on the tree above, 14 of 14. Audit nine runs the full suite on this cut |
 | The two skipped | The same two emulator-only tests as before; this patch does not touch them |
 | New tests in that count | 14, all in `commercialGuidesClaims.test.mjs` |
 | Lint | Exit 0; nothing reported in the new test |
-| The check broken ten ways | Each failed, then was undone (list in the lane page). Done on an earlier cut of the same test; after the later word changes the test was run again and passes, and the ten were not repeated |
+| The check broken ten ways | Each failed, then was undone (list in the lane page), on an earlier cut of the test. On this cut three more were tried and failed as they should: the menu's names moved to their new file with "All Teachers" added; Practice cut to one try. With the names moved and nothing added, it passes |
 | Every claim's words | Found by a script on this branch and on the base |
 
 ## What was not checked

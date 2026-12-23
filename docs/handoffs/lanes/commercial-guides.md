@@ -22,10 +22,21 @@ Branch `claude/lane-public-pages`, 23 December 2026. Asked for by the integrator
 | `docs/commercial/leader-guide.md` | A principal or coordinator: the administrator account, then the first week, day by day, with five pictures |
 | `docs/commercial/family-guide.md` | One page the district hands to families |
 | `docs/commercial/family-guide.es.md` | The same page in Spanish. **Draft for a fluent reader's check** |
-| `docs/commercial/guides-sentences-for-the-owner.md` | One phone-sized page: the blank, the four sentences still open and the weakest proofs |
-| `docs/commercial/guides-claims.json` | The 53 facts the guides state: sentence, mark, the product's words, and the screen or test |
+| `docs/commercial/guides-sentences-for-the-owner.md` | One phone-sized page: the blank, the five sentences still open and the weakest proofs |
+| `docs/commercial/guides-claims.json` | The 55 facts the guides state: sentence, mark, the product's words, and the screen or test |
 | `tests/platform/commercialGuidesClaims.test.mjs` | The check, 14 tests |
 | `docs/commercial/pictures/leader-guide/` | The five pictures |
+
+## Changed after audit nine (TAKE WITH CHANGES on the cut `41e15537b87a`)
+
+1. Leader guide, day 4: says Overall counts an unanswered question as zero so far, as its picture shows.
+2. Family page, both languages: "What is kept" now names scratch work, time spent, posted attendance, absence dates behind a moved deadline, conduct notes, and contacts and messages with the family. The choice is on the owner's page.
+3. One wording for who runs it: "the MathMaster administrator account". The leader guide no longer says "your district's MathMaster administrator". The owner chooses the final words.
+4. "Changes it makes are logged" became "Some of what it changes is written to an administrator log, and some is not", and the guide now says the account can change a student's record directly.
+5. Day 5: only "ask a student to show you their own". A teacher cannot open a student's Grades page. Picture 5 was taken through the demo school's own student view, not from a teacher's screen.
+6. The test reads the teacher menu's names from `src/platform/teacher/teacherTabLabels.js` when that file exists, and from the sidebar otherwise.
+
+Also, from audit nine's own faults that the test missed: it now fails if Warm-Up, Classwork or Practice stops allowing 3 tries, if a family page claims its list is complete, and if the menu gains "All Teachers". Picture 3 still ends before the Eventual column; the guide says so. It was not retaken.
 
 ## The check
 
@@ -41,7 +52,7 @@ Branch `claude/lane-public-pages`, 23 December 2026. Asked for by the integrator
 
 **Each was tried.** Ten changes were made one at a time, to a guide or to the product, and the check failed each time: a number changed in a family sentence; goals switched on for a district; the administrator role switched on; a campus screen added to the menu; the screen's STAAR line reworded; an email in the leader guide; a question dropped from the Spanish page; a proof row with no listed claim; a goal promised to families; the draft notice removed. Every change was undone, and the check passes again.
 
-**What it cannot do.** It matches words. It does not open a screen, and it cannot tell whether a sentence is wise, lawful or good Spanish. Five claims rest on a document only (M1, M14, F10, F13, F15). The check makes the owner's page name each.
+**What it cannot do.** It matches words. It does not open a screen, and it cannot tell whether a sentence is wise, lawful or good Spanish. Six claims rest on a document only (M1, M14, F10, F13, F15, F16). The check makes the owner's page name each.
 
 **When the wording lane's patch lands,** the screen's line "Estimates are not official STAAR scores." changes, and this check will fail on rows M17 and L9. That is intended: the two guide sentences must be read again then.
 

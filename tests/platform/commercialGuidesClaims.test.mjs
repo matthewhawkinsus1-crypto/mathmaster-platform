@@ -58,9 +58,13 @@ const plain = (text) => text.replace(/\*\*/g, '').replace(/\s*\[[MLF]\d+\]/g, ''
 const visitorPart = (text) => text.split(/\n## (?:Proof|Notes for the reviewer)\n/)[0];
 
 // THE FACTS. Each is asked of the code itself, not of a sentence about it.
+// The names in the teacher's menu, wherever the list lives: in the sidebar today, in a file of its own
+// once the polish patch that moves it is in.
 const teacherMenu = () => {
-  const source = read('src/TeacherSidebar.jsx');
-  const start = source.indexOf('const TAB_LABELS = {');
+  const moved = 'src/platform/teacher/teacherTabLabels.js';
+  const source = read(here(moved) ? moved : 'src/TeacherSidebar.jsx');
+  const start = source.indexOf('TAB_LABELS = ');
+  assert.ok(start >= 0, 'the teacher menu\'s names were not found: say where they moved to');
   return source.slice(start, source.indexOf('};', start));
 };
 const FACTS = {
@@ -72,7 +76,12 @@ const FACTS = {
       assert.ok(names.includes(part), `a lesson part the guides name is gone: ${part}`);
     }
   },
-  threeTries: () => assert.equal(MAX_ATTEMPTS_PER_QUESTION, 3, 'the guides say most questions allow up to 3 tries'),
+  threeTries: () => {
+    assert.equal(MAX_ATTEMPTS_PER_QUESTION, 3, 'the guides say most questions allow up to 3 tries');
+    for (const part of [ACTIVITY_ROLES.WARMUP, ACTIVITY_ROLES.CLASSWORK, ACTIVITY_ROLES.PRACTICE]) {
+      assert.equal(ACTIVITY_POLICIES[part].attempts, 3, `${ACTIVITY_POLICIES[part].name} no longer allows 3 tries`);
+    }
+  },
   exitTicketOneTry: () => assert.equal(ACTIVITY_POLICIES[ACTIVITY_ROLES.DOL].attempts, 1,
     'the guides say an exit ticket question allows 1 try'),
   studentGoalsOff: () => {
@@ -86,7 +95,7 @@ const FACTS = {
     'the district administrator role is on: the leader guide says it is switched off, and its administrator section must be rewritten'),
   calculatorRuleOn: () => assert.equal(COURSE_CALCULATOR_RULE, true,
     'the rubric map says Grade 6 and Grade 7 classes get no calculator'),
-  noCampusOrComparisonScreen: () => assert.doesNotMatch(teacherMenu(), /campus|principal|compar|leader/i,
+  noCampusOrComparisonScreen: () => assert.doesNotMatch(teacherMenu(), /campus|principal|compar|leader|all teachers|every teacher|school-?wide/i,
     'the teacher menu has a campus, leader or comparison screen: the leader guide says there is none'),
   adminOnlyOperations: () => {
     for (const operation of ['createStudentAccount', 'setStudentClass', 'permanentlyDeleteStudent']) {
@@ -112,7 +121,7 @@ test('the owner\'s rulings on who gets each guide are at the top of it', () => {
 });
 
 test('every listed sentence is in its guide, and names its mark and its proof', () => {
-  assert.ok(allClaims.length >= 53, 'the list has lost claims');
+  assert.ok(allClaims.length >= 55, 'the list has lost claims');
   const ids = new Set();
   for (const claim of allClaims) {
     assert.ok(!ids.has(claim.id), `${claim.id} is listed twice`);
@@ -121,6 +130,7 @@ test('every listed sentence is in its guide, and names its mark and its proof', 
     assert.ok(plain(visitorPart(read(DIR + claim.guide))).includes(plain(claim.says)),
       `${claim.id}: the guide no longer says "${claim.says}". Change the list with the guide.`);
     assert.ok(claim.text?.length || claim.fact, `${claim.id} names nothing in the product`);
+    assert.ok(claim.text?.length || claim.where, `${claim.id} does not say where to look`);
     assert.ok(claim.screen || claim.test || claim.documentOnly,
       `${claim.id} names no screen and no test, and does not admit it`);
     if (claim.fact) assert.ok(FACTS[claim.fact], `${claim.id}: no such fact as ${claim.fact}`);
@@ -231,6 +241,8 @@ test('the family pages promise nothing that is switched off, and nothing the own
   for (const path of [`${DIR}family-guide.md`, SPANISH]) {
     // The owner allows "does not sell student information" and no more: nothing about renting or the future.
     assert.doesNotMatch(visitorPart(read(path)), /\brent|never sell|will not sell|will never|alquil|nunca vender/i, path);
+    // The list of what is kept never claims to be complete.
+    assert.doesNotMatch(visitorPart(read(path)), /nothing else|no other (data|information|records)|only these|nada más|ninguna otra/i, path);
     // No sentence about classmates until he chooses one, and none about former teachers until that rule is built.
     assert.doesNotMatch(visitorPart(read(path)), /other students|classmate|former teacher|otros estudiantes|compañeros/i, path);
     assert.doesNotMatch(visitorPart(read(path)), /\bgoal|\bmeta\b|\bmetas\b|parent (account|login|portal)|new student view/i, path);

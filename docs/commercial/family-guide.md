@@ -22,9 +22,9 @@
 
 You could ask your child: "Show me one you got right after a mistake."
 
-**What is kept about my child?** Name, school ID number, class and teacher. Their math work: answers, steps, tries, scores and grades. If the school has entered them, learning supports such as extra time or read aloud.
+**What is kept about my child?** Name, school ID number, class and teacher. Their math work: answers, steps, scratch work, tries, time spent on a question, scores and grades. If the school has entered them, learning supports such as extra time or read aloud. If the teacher uses these features: attendance the teacher has posted in the school's gradebook, the dates of an absence when a deadline was moved for it, classroom conduct notes, and notes of contacts and messages with your family.
 
-**Who can see it?** Your child, your child's math teacher or teachers, and the person who runs MathMaster for the school district.
+**Who can see it?** Your child, your child's math teacher or teachers, and the MathMaster administrator account, which runs the platform.
 
 **Are there ads?** No. MathMaster shows no advertising. MathMaster does not sell student information.
 
@@ -57,10 +57,11 @@ You could ask your child: "Show me one you got right after a mistake."
 | F8 | Families do not have a MathMaster account today. | On main | `functions/shared/rolePolicy.mjs:15` | `tests/platform/rolePolicy.test.mjs` |
 | F9 | A forgotten PIN | On main | `src/LoginScreen.jsx:274` | Screen: The sign-in page |
 | F10 | Name, school ID number, class and teacher. | On main | `docs/commercial/privacy-at-a-glance-draft.md:16` | **A document only. No screen or test was found.** |
-| F11 | Your child, your child's math teacher or teachers, and the person who runs MathMaster for the school district. | On main | `docs/commercial/privacy-at-a-glance-draft.md:34`; `docs/commercial/privacy-at-a-glance-draft.md:35` | `tests/platform/rolePolicy.test.mjs` |
+| F11 | Your child, your child's math teacher or teachers, and the MathMaster administrator account, which runs the platform. | On main | `docs/commercial/privacy-at-a-glance-draft.md:34`; `functions/shared/rolePolicy.mjs:70` | `tests/platform/rolePolicy.test.mjs` |
 | F12 | MathMaster shows no advertising. | On main | `docs/commercial/2026-12-11-site-claims-ledger.md:93` | `tests/platform/siteClaimsNoTracking.test.mjs` |
 | F14 | The teacher may send scores from MathMaster to the school's gradebook. | On main | `functions/shared/districtFeatures.mjs:25` | `tests/platform/gradeTransfer.test.mjs` |
 | F15 | MathMaster does not sell student information. | On main | `docs/commercial/2026-12-11-site-claims-ledger.md:93` | **A document only. No screen or test was found.** |
+| F16 | If the teacher uses these features: attendance the teacher has posted in the school's gradebook, the dates of an absence when a deadline was moved for it, classroom conduct notes, and notes of contacts and messages with your family. | On main | `docs/commercial/data-map.md:128`; `docs/commercial/data-map.md:83`; `docs/commercial/privacy-at-a-glance-draft.md:19` | **A document only. No screen or test was found.** |
 | F13 | Students do not chat with AI in MathMaster, and AI does not grade their work. | On main | `docs/commercial/2026-12-11-site-claims-ledger.md:100`; `docs/commercial/2026-12-11-site-claims-ledger.md:99` | **A document only. No screen or test was found.** |
 
 ## Left out on purpose

@@ -18,7 +18,8 @@ Today MathMaster has one administrator account, for the whole platform. It is no
 
 - It can open every student's records in every class: work, grades and supports. [L3]
 - It is the only account that can create a student account, move a student to another class, or delete a student's records. [L4]
-- Changes it makes are logged. The application does not log who opens a record. [L5]
+- It can also change a student's record directly. [L16]
+- Some of what it changes is written to an administrator log, and some is not. The application does not log who opens a record. [L5]
 - A separate administrator role for district staff is written and switched off. [L6] Until it is on, there is the one account.
 
 **Please do not ask for it to be used to look into a teacher's class.** It exists to run the platform. If you need to see a class, ask its teacher.
@@ -50,6 +51,7 @@ Ask the teacher to choose **Item Analysis**. It has one row for each question.
 ![Item Analysis: for each question, how many answered and how many were right on the first try](pictures/leader-guide/3-item-analysis.png)
 
 - **Check Responses first.** A question with 4 answers is not a pattern.
+- The picture ends before the **Eventual** column. On the screen, scroll right to see it.
 - **1st attempt** is the share right on the first try. **Eventual** is the share right in the end. [L10]
 - Low first and high later often means students learned it while working.
 
@@ -62,11 +64,12 @@ Ask the teacher to open **Grades**, choose a class, then an assignment.
 ![Grades for one class and one lesson: who has finished, who is in progress, who has not started](pictures/leader-guide/4-class-grades.png)
 
 - **Look at how many have finished before you look at a score.** In the picture nobody has finished yet.
-- The screen says that unanswered questions are missing evidence. [L11] They are not counted as wrong.
+- **Overall counts an unanswered question as zero so far.** In the picture one student has answered 1 of 6, got it right, and shows an Overall of 17%.
+- The smaller line shows how the student did on what they answered. The screen says that unanswered questions are missing evidence. [L11]
 
 ## Day 5: see what a student and a family see
 
-Ask the teacher to show a student's **Grades** page, or ask a student to show you their own.
+Ask a student to show you their own **Grades** page. A teacher cannot open that page; it is drawn only for the student who is signed in.
 
 ![A student's Grades page: the Current MathMaster grade, with counts of graded, missing and pending work](pictures/leader-guide/5-student-grades.png)
 
@@ -105,7 +108,7 @@ Ask the teacher to show a student's **Grades** page, or ask a student to show yo
 
 ## Questions
 
-Ask the teacher first, then your district's MathMaster administrator.
+Ask the teacher first.
 
 To reach MathMaster: **[TO BE DECIDED BY THE OWNER]**
 
@@ -118,10 +121,11 @@ To reach MathMaster: **[TO BE DECIDED BY THE OWNER]**
 | | The guide says | Mark | Where the product shows it | Screen or test |
 |---|---|---|---|---|
 | L1 | There are two kinds of account: student and teacher. | On main | `functions/shared/rolePolicy.mjs:15` | `tests/platform/rolePolicy.test.mjs` |
-| L2 | There is no campus report, and no page that compares teachers. | Not built | `src/TeacherSidebar.jsx:19` | Screen: Teacher: the menu; picture 1; `tests/platform/commercialGuidesClaims.test.mjs` |
+| L2 | There is no campus report, and no page that compares teachers. | Not built | the names in the teacher's menu (TAB_LABELS) | Screen: Teacher: the menu; picture 1; `tests/platform/commercialGuidesClaims.test.mjs` |
 | L3 | It can open every student's records in every class: work, grades and supports. | On main | `firestore.rules:991`; `functions/shared/rolePolicy.mjs:70` | `tests/platform/rolePolicy.test.mjs` |
 | L4 | It is the only account that can create a student account, move a student to another class, or delete a student's records. | On main | `functions/shared/rolePolicy.mjs:88`; `functions/shared/rolePolicy.mjs:89`; `functions/shared/rolePolicy.mjs:93` | `tests/platform/rolePolicy.test.mjs` |
-| L5 | Changes it makes are logged. The application does not log who opens a record. | On main | `docs/commercial/security-questionnaire-answers-draft.md:56` | `tests/platform/adminAuthority.test.mjs` |
+| L16 | It can also change a student's record directly. | On main | `firestore.rules:992` | `tests/platform/districtAdminRules.test.mjs` |
+| L5 | Some of what it changes is written to an administrator log, and some is not. The application does not log who opens a record. | On main | `docs/commercial/security-questionnaire-answers-draft.md:56` | `tests/platform/adminAuthority.test.mjs` |
 | L6 | A separate administrator role for district staff is written and switched off. | Built, switch off | `functions/shared/platformRoles.mjs:36` | `tests/platform/platformRoles.test.mjs` |
 | L7 | A lesson can have four parts: a Warm-Up, Classwork, Practice, and an exit ticket, which teachers may call a DOL | On main | `functions/shared/activityPolicies.mjs:62` | Screen: Teacher: Home; picture 1; `tests/platform/commercialGuidesClaims.test.mjs` |
 | L8 | High confidence needs at least 8 questions, at more than one depth | On main | `src/masteryEngine.js:94` | Screen: Teacher: TEKS & Mastery, Student Matrix; picture 2 |
@@ -137,7 +141,7 @@ To reach MathMaster: **[TO BE DECIDED BY THE OWNER]**
 
 - Who holds the administrator account. An owner's note in the privacy draft says it belongs to the district; the code has one for the whole platform. This guide says only the second.
 - What the administrator account can open was read in the server's rule and its test (rows L3 to L5). It was not tried by signing in as an administrator.
-- "Changes it makes are logged" rests on the security questionnaire draft and a test of the log. Which changes are logged was not listed here.
+- Which of the administrator's changes are logged was not listed here. Audit nine found two switches (family messages, gradebook notices) and direct changes to a student's record that write no line in the administrator log.
 - What a district's own rules say about a leader's access to student records.
 - The state test dates are second hand, from the Texas adoption research page on `claude/lane-texas-adoption-research` at `d8ef9b021`.
 - The pictures show the demo school. A real class may have more or less work in it, and another district may see fewer menu items.

@@ -13,14 +13,20 @@
 
 - Leader guide: "To reach MathMaster: [TO BE DECIDED BY THE OWNER]"
 
-## Still yours: four sentences about the administrator account
+## Still yours: five sentences about the administrator account
 
 All in the leader guide. You ruled that the guide says this plainly; these are the words.
 
 1. "Today MathMaster has one administrator account, for the whole platform."
 2. "It can open every student's records in every class: work, grades and supports."
-3. "Changes it makes are logged. The application does not log who opens a record."
-4. "Please do not ask for it to be used to look into a teacher's class."
+3. "It can also change a student's record directly."
+4. "Some of what it changes is written to an administrator log, and some is not. The application does not log who opens a record."
+5. "Please do not ask for it to be used to look into a teacher's class."
+
+## Yours to choose
+
+- **What to call who runs MathMaster.** The code has one administrator account for the whole platform, so a second district has no administrator of its own. Both guides now say "the MathMaster administrator account". The family page: "…and the MathMaster administrator account, which runs the platform." Choose the words you want families and leaders to read.
+- **How much the family page lists under "What is kept".** It now also names scratch work, time spent on a question, attendance posted in the gradebook, absence dates behind a moved deadline, conduct notes, and notes of contacts and messages with the family (row F16). The privacy draft and the data map list them. Keep the full list, or shorten it and say it is not complete.
 
 ## Waiting on your choice
 
@@ -33,6 +39,7 @@ A document says each of these. No screen or test was found for them.
 - **M1, M14** (rubric map): the counts of standards with practice, from the summary of 10 December.
 - **F10** (family guide): what is kept about a child, from the privacy draft.
 - **F13** (family guide): "Students do not chat with AI in MathMaster, and AI does not grade their work", from the claims ledger.
+- **F16** (family guide): the longer list of what is kept, from the privacy draft and the data map.
 - **F15** (family guide): "MathMaster does not sell student information." This is your promise. The code cannot show it.
 
 ## People you still need

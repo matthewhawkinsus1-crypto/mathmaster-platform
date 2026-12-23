@@ -1,27 +1,27 @@
-From 71da846d8037731b0d568e6d4d4a59aa8789a033 Mon Sep 17 00:00:00 2001
+From c4e6589adfbbd7c73466c3d963d1f85239d1296b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 05:00:00 +0000
+Date: Wed, 23 Dec 2026 05:30:00 +0000
 Subject: [PATCH] Commercial guides, drafts for the owner, with the check that
  each claim matches the product
 
-A state rubric map, a leader's first week, a family page and its Spanish draft; the 53 facts they state, each with its mark, the product's words and its screen or test; and a test that fails when a guide and the product part ways.
+A state rubric map, a leader's first week, a family page and its Spanish draft; the 55 facts they state, each with its mark, the product's words and its screen or test; and a test that fails when a guide and the product part ways.
 
 https://claude.ai/code/session_01CM3eFnvutz4BZUNfM3cj6E
 ---
  docs/commercial/family-guide.es.md            |  52 ++
- docs/commercial/family-guide.md               |  82 ++
- docs/commercial/guides-claims.json            | 727 ++++++++++++++++++
- .../guides-sentences-for-the-owner.md         |  46 ++
- docs/commercial/leader-guide.md               | 145 ++++
+ docs/commercial/family-guide.md               |  83 ++
+ docs/commercial/guides-claims.json            | 754 ++++++++++++++++++
+ .../guides-sentences-for-the-owner.md         |  53 ++
+ docs/commercial/leader-guide.md               | 149 ++++
  .../pictures/leader-guide/1-teacher-home.png  | Bin 0 -> 455298 bytes
  .../leader-guide/2-student-matrix.png         | Bin 0 -> 411222 bytes
  .../pictures/leader-guide/3-item-analysis.png | Bin 0 -> 357896 bytes
  .../pictures/leader-guide/4-class-grades.png  | Bin 0 -> 397694 bytes
  .../leader-guide/5-student-grades.png         | Bin 0 -> 144061 bytes
  docs/commercial/state-rubric-map.md           | 166 ++++
- docs/handoffs/lanes/commercial-guides.md      |  88 +++
- .../platform/commercialGuidesClaims.test.mjs  | 251 ++++++
- 13 files changed, 1557 insertions(+)
+ docs/handoffs/lanes/commercial-guides.md      |  99 +++
+ .../platform/commercialGuidesClaims.test.mjs  | 263 ++++++
+ 13 files changed, 1619 insertions(+)
  create mode 100644 docs/commercial/family-guide.es.md
  create mode 100644 docs/commercial/family-guide.md
  create mode 100644 docs/commercial/guides-claims.json
@@ -38,7 +38,7 @@ https://claude.ai/code/session_01CM3eFnvutz4BZUNfM3cj6E
 
 diff --git a/docs/commercial/family-guide.es.md b/docs/commercial/family-guide.es.md
 new file mode 100644
-index 000000000..a6182371b
+index 000000000..be2148425
 --- /dev/null
 +++ b/docs/commercial/family-guide.es.md
 @@ -0,0 +1,52 @@
@@ -67,9 +67,9 @@ index 000000000..a6182371b
 +
 +Puede pedirle a su hijo o hija: "Muéstrame una pregunta que contestaste bien después de un error."
 +
-+**¿Qué información se guarda sobre mi hijo o hija?** Nombre, número de identificación escolar, clase y maestro. Su trabajo de matemáticas: respuestas, pasos, intentos, puntajes y calificaciones. Si la escuela los ha registrado, apoyos de aprendizaje como tiempo adicional o lectura en voz alta.
++**¿Qué información se guarda sobre mi hijo o hija?** Nombre, número de identificación escolar, clase y maestro. Su trabajo de matemáticas: respuestas, pasos, trabajo de borrador, intentos, tiempo dedicado a una pregunta, puntajes y calificaciones. Si la escuela los ha registrado, apoyos de aprendizaje como tiempo adicional o lectura en voz alta. Si el maestro usa estas funciones: la asistencia que el maestro ha registrado en el registro de calificaciones de la escuela, las fechas de una ausencia cuando se cambió una fecha de entrega por ella, notas de conducta en clase, y notas de los contactos y mensajes con su familia.
 +
-+**¿Quién puede verla?** Su hijo o hija, su maestro o maestros de matemáticas, y la persona que administra MathMaster para el distrito escolar.
++**¿Quién puede verla?** Su hijo o hija, su maestro o maestros de matemáticas, y la cuenta de administrador de MathMaster, que opera la plataforma.
 +
 +**¿Hay anuncios?** No. MathMaster no muestra publicidad. MathMaster no vende información de los estudiantes.
 +
@@ -96,10 +96,10 @@ index 000000000..a6182371b
 +- **Not done:** no fluent reader has seen it; no family has read it; no reading-level check.
 diff --git a/docs/commercial/family-guide.md b/docs/commercial/family-guide.md
 new file mode 100644
-index 000000000..30556a355
+index 000000000..b01b70b50
 --- /dev/null
 +++ b/docs/commercial/family-guide.md
-@@ -0,0 +1,82 @@
+@@ -0,0 +1,83 @@
 +# MathMaster: a page for families
 +
 +> **DRAFT, 23 December 2026. Not published. Every sentence here is the owner's to approve.**
@@ -124,9 +124,9 @@ index 000000000..30556a355
 +
 +You could ask your child: "Show me one you got right after a mistake."
 +
-+**What is kept about my child?** Name, school ID number, class and teacher. Their math work: answers, steps, tries, scores and grades. If the school has entered them, learning supports such as extra time or read aloud.
++**What is kept about my child?** Name, school ID number, class and teacher. Their math work: answers, steps, scratch work, tries, time spent on a question, scores and grades. If the school has entered them, learning supports such as extra time or read aloud. If the teacher uses these features: attendance the teacher has posted in the school's gradebook, the dates of an absence when a deadline was moved for it, classroom conduct notes, and notes of contacts and messages with your family.
 +
-+**Who can see it?** Your child, your child's math teacher or teachers, and the person who runs MathMaster for the school district.
++**Who can see it?** Your child, your child's math teacher or teachers, and the MathMaster administrator account, which runs the platform.
 +
 +**Are there ads?** No. MathMaster shows no advertising. MathMaster does not sell student information.
 +
@@ -159,10 +159,11 @@ index 000000000..30556a355
 +| F8 | Families do not have a MathMaster account today. | On main | `functions/shared/rolePolicy.mjs:15` | `tests/platform/rolePolicy.test.mjs` |
 +| F9 | A forgotten PIN | On main | `src/LoginScreen.jsx:274` | Screen: The sign-in page |
 +| F10 | Name, school ID number, class and teacher. | On main | `docs/commercial/privacy-at-a-glance-draft.md:16` | **A document only. No screen or test was found.** |
-+| F11 | Your child, your child's math teacher or teachers, and the person who runs MathMaster for the school district. | On main | `docs/commercial/privacy-at-a-glance-draft.md:34`; `docs/commercial/privacy-at-a-glance-draft.md:35` | `tests/platform/rolePolicy.test.mjs` |
++| F11 | Your child, your child's math teacher or teachers, and the MathMaster administrator account, which runs the platform. | On main | `docs/commercial/privacy-at-a-glance-draft.md:34`; `functions/shared/rolePolicy.mjs:70` | `tests/platform/rolePolicy.test.mjs` |
 +| F12 | MathMaster shows no advertising. | On main | `docs/commercial/2026-12-11-site-claims-ledger.md:93` | `tests/platform/siteClaimsNoTracking.test.mjs` |
 +| F14 | The teacher may send scores from MathMaster to the school's gradebook. | On main | `functions/shared/districtFeatures.mjs:25` | `tests/platform/gradeTransfer.test.mjs` |
 +| F15 | MathMaster does not sell student information. | On main | `docs/commercial/2026-12-11-site-claims-ledger.md:93` | **A document only. No screen or test was found.** |
++| F16 | If the teacher uses these features: attendance the teacher has posted in the school's gradebook, the dates of an absence when a deadline was moved for it, classroom conduct notes, and notes of contacts and messages with your family. | On main | `docs/commercial/data-map.md:128`; `docs/commercial/data-map.md:83`; `docs/commercial/privacy-at-a-glance-draft.md:19` | **A document only. No screen or test was found.** |
 +| F13 | Students do not chat with AI in MathMaster, and AI does not grade their work. | On main | `docs/commercial/2026-12-11-site-claims-ledger.md:100`; `docs/commercial/2026-12-11-site-claims-ledger.md:99` | **A document only. No screen or test was found.** |
 +
 +## Left out on purpose
@@ -184,10 +185,10 @@ index 000000000..30556a355
 +- The Spanish page is a draft by a writer who is not a checked fluent reader. See its own note.
 diff --git a/docs/commercial/guides-claims.json b/docs/commercial/guides-claims.json
 new file mode 100644
-index 000000000..8a5ce2384
+index 000000000..c8d193a6e
 --- /dev/null
 +++ b/docs/commercial/guides-claims.json
-@@ -0,0 +1,727 @@
+@@ -0,0 +1,754 @@
 +{
 + "_": "The facts the three commercial guides state about the product. tests/platform/commercialGuidesClaims.test.mjs reads this file: a guide sentence listed here must still be in its guide, and the product must still show it. documentOnly: an earlier document says it and no screen or test was found.",
 + "guides": {
@@ -527,12 +528,7 @@ index 000000000..8a5ce2384
 +    "id": "L2",
 +    "says": "There is no campus report, and no page that compares teachers.",
 +    "mark": "not built",
-+    "text": [
-+     {
-+      "file": "src/TeacherSidebar.jsx",
-+      "has": "const TAB_LABELS = {"
-+     }
-+    ],
++    "where": "the names in the teacher's menu (TAB_LABELS)",
 +    "fact": "noCampusOrComparisonScreen",
 +    "screen": "Teacher: the menu",
 +    "picture": "pictures/leader-guide/1-teacher-home.png",
@@ -576,8 +572,20 @@ index 000000000..8a5ce2384
 +    "test": "tests/platform/rolePolicy.test.mjs"
 +   },
 +   {
++    "id": "L16",
++    "says": "It can also change a student's record directly.",
++    "mark": "on main",
++    "text": [
++     {
++      "file": "firestore.rules",
++      "has": "allow update: if (adminHere() || teachesStudent()"
++     }
++    ],
++    "test": "tests/platform/districtAdminRules.test.mjs"
++   },
++   {
 +    "id": "L5",
-+    "says": "Changes it makes are logged. The application does not log who opens a record.",
++    "says": "Some of what it changes is written to an administrator log, and some is not. The application does not log who opens a record.",
 +    "mark": "on main",
 +    "text": [
 +     {
@@ -846,7 +854,7 @@ index 000000000..8a5ce2384
 +   },
 +   {
 +    "id": "F11",
-+    "says": "Your child, your child's math teacher or teachers, and the person who runs MathMaster for the school district.",
++    "says": "Your child, your child's math teacher or teachers, and the MathMaster administrator account, which runs the platform.",
 +    "mark": "on main",
 +    "text": [
 +     {
@@ -854,8 +862,8 @@ index 000000000..8a5ce2384
 +      "has": "- Your child's math teacher or teachers."
 +     },
 +     {
-+      "file": "docs/commercial/privacy-at-a-glance-draft.md",
-+      "has": "- The school district's MathMaster administrator."
++      "file": "functions/shared/rolePolicy.mjs",
++      "has": "The root administrator sees the school."
 +     }
 +    ],
 +    "test": "tests/platform/rolePolicy.test.mjs"
@@ -897,6 +905,26 @@ index 000000000..8a5ce2384
 +    "documentOnly": true
 +   },
 +   {
++    "id": "F16",
++    "says": "If the teacher uses these features: attendance the teacher has posted in the school's gradebook, the dates of an absence when a deadline was moved for it, classroom conduct notes, and notes of contacts and messages with your family.",
++    "mark": "on main",
++    "text": [
++     {
++      "file": "docs/commercial/privacy-at-a-glance-draft.md",
++      "has": "classroom conduct notes"
++     },
++     {
++      "file": "docs/commercial/data-map.md",
++      "has": "absence dates, meetings and the teacher who granted the extension"
++     },
++     {
++      "file": "docs/commercial/data-map.md",
++      "has": "One logged contact with a student"
++     }
++    ],
++    "documentOnly": true
++   },
++   {
 +    "id": "F13",
 +    "says": "Students do not chat with AI in MathMaster, and AI does not grade their work.",
 +    "mark": "on main",
@@ -917,10 +945,10 @@ index 000000000..8a5ce2384
 +}
 diff --git a/docs/commercial/guides-sentences-for-the-owner.md b/docs/commercial/guides-sentences-for-the-owner.md
 new file mode 100644
-index 000000000..e1263c1aa
+index 000000000..7f99aed4a
 --- /dev/null
 +++ b/docs/commercial/guides-sentences-for-the-owner.md
-@@ -0,0 +1,46 @@
+@@ -0,0 +1,53 @@
 +# The guides: every sentence that still needs the owner
 +
 +**All four pages are DRAFTS. Nothing is published.** 23 December 2026, after your yes to question groups 10, 11 and 12 and part of 13.
@@ -936,14 +964,20 @@ index 000000000..e1263c1aa
 +
 +- Leader guide: "To reach MathMaster: [TO BE DECIDED BY THE OWNER]"
 +
-+## Still yours: four sentences about the administrator account
++## Still yours: five sentences about the administrator account
 +
 +All in the leader guide. You ruled that the guide says this plainly; these are the words.
 +
 +1. "Today MathMaster has one administrator account, for the whole platform."
 +2. "It can open every student's records in every class: work, grades and supports."
-+3. "Changes it makes are logged. The application does not log who opens a record."
-+4. "Please do not ask for it to be used to look into a teacher's class."
++3. "It can also change a student's record directly."
++4. "Some of what it changes is written to an administrator log, and some is not. The application does not log who opens a record."
++5. "Please do not ask for it to be used to look into a teacher's class."
++
++## Yours to choose
++
++- **What to call who runs MathMaster.** The code has one administrator account for the whole platform, so a second district has no administrator of its own. Both guides now say "the MathMaster administrator account". The family page: "…and the MathMaster administrator account, which runs the platform." Choose the words you want families and leaders to read.
++- **How much the family page lists under "What is kept".** It now also names scratch work, time spent on a question, attendance posted in the gradebook, absence dates behind a moved deadline, conduct notes, and notes of contacts and messages with the family (row F16). The privacy draft and the data map list them. Keep the full list, or shorten it and say it is not complete.
 +
 +## Waiting on your choice
 +
@@ -956,6 +990,7 @@ index 000000000..e1263c1aa
 +- **M1, M14** (rubric map): the counts of standards with practice, from the summary of 10 December.
 +- **F10** (family guide): what is kept about a child, from the privacy draft.
 +- **F13** (family guide): "Students do not chat with AI in MathMaster, and AI does not grade their work", from the claims ledger.
++- **F16** (family guide): the longer list of what is kept, from the privacy draft and the data map.
 +- **F15** (family guide): "MathMaster does not sell student information." This is your promise. The code cannot show it.
 +
 +## People you still need
@@ -969,10 +1004,10 @@ index 000000000..e1263c1aa
 +It fails when a listed sentence leaves a guide, when the product's words change, or when a switch the guides call off is turned on. It cannot tell whether a sentence is wise, lawful or well put. That is still you.
 diff --git a/docs/commercial/leader-guide.md b/docs/commercial/leader-guide.md
 new file mode 100644
-index 000000000..95dd6ac39
+index 000000000..d77701282
 --- /dev/null
 +++ b/docs/commercial/leader-guide.md
-@@ -0,0 +1,145 @@
+@@ -0,0 +1,149 @@
 +# MathMaster: a leader's first week
 +
 +> **DRAFT, 23 December 2026. Not published. Every sentence here is the owner's to approve.** It describes the product on that day. It is not legal advice.
@@ -993,7 +1028,8 @@ index 000000000..95dd6ac39
 +
 +- It can open every student's records in every class: work, grades and supports. [L3]
 +- It is the only account that can create a student account, move a student to another class, or delete a student's records. [L4]
-+- Changes it makes are logged. The application does not log who opens a record. [L5]
++- It can also change a student's record directly. [L16]
++- Some of what it changes is written to an administrator log, and some is not. The application does not log who opens a record. [L5]
 +- A separate administrator role for district staff is written and switched off. [L6] Until it is on, there is the one account.
 +
 +**Please do not ask for it to be used to look into a teacher's class.** It exists to run the platform. If you need to see a class, ask its teacher.
@@ -1025,6 +1061,7 @@ index 000000000..95dd6ac39
 +![Item Analysis: for each question, how many answered and how many were right on the first try](pictures/leader-guide/3-item-analysis.png)
 +
 +- **Check Responses first.** A question with 4 answers is not a pattern.
++- The picture ends before the **Eventual** column. On the screen, scroll right to see it.
 +- **1st attempt** is the share right on the first try. **Eventual** is the share right in the end. [L10]
 +- Low first and high later often means students learned it while working.
 +
@@ -1037,11 +1074,12 @@ index 000000000..95dd6ac39
 +![Grades for one class and one lesson: who has finished, who is in progress, who has not started](pictures/leader-guide/4-class-grades.png)
 +
 +- **Look at how many have finished before you look at a score.** In the picture nobody has finished yet.
-+- The screen says that unanswered questions are missing evidence. [L11] They are not counted as wrong.
++- **Overall counts an unanswered question as zero so far.** In the picture one student has answered 1 of 6, got it right, and shows an Overall of 17%.
++- The smaller line shows how the student did on what they answered. The screen says that unanswered questions are missing evidence. [L11]
 +
 +## Day 5: see what a student and a family see
 +
-+Ask the teacher to show a student's **Grades** page, or ask a student to show you their own.
++Ask a student to show you their own **Grades** page. A teacher cannot open that page; it is drawn only for the student who is signed in.
 +
 +![A student's Grades page: the Current MathMaster grade, with counts of graded, missing and pending work](pictures/leader-guide/5-student-grades.png)
 +
@@ -1080,7 +1118,7 @@ index 000000000..95dd6ac39
 +
 +## Questions
 +
-+Ask the teacher first, then your district's MathMaster administrator.
++Ask the teacher first.
 +
 +To reach MathMaster: **[TO BE DECIDED BY THE OWNER]**
 +
@@ -1093,10 +1131,11 @@ index 000000000..95dd6ac39
 +| | The guide says | Mark | Where the product shows it | Screen or test |
 +|---|---|---|---|---|
 +| L1 | There are two kinds of account: student and teacher. | On main | `functions/shared/rolePolicy.mjs:15` | `tests/platform/rolePolicy.test.mjs` |
-+| L2 | There is no campus report, and no page that compares teachers. | Not built | `src/TeacherSidebar.jsx:19` | Screen: Teacher: the menu; picture 1; `tests/platform/commercialGuidesClaims.test.mjs` |
++| L2 | There is no campus report, and no page that compares teachers. | Not built | the names in the teacher's menu (TAB_LABELS) | Screen: Teacher: the menu; picture 1; `tests/platform/commercialGuidesClaims.test.mjs` |
 +| L3 | It can open every student's records in every class: work, grades and supports. | On main | `firestore.rules:991`; `functions/shared/rolePolicy.mjs:70` | `tests/platform/rolePolicy.test.mjs` |
 +| L4 | It is the only account that can create a student account, move a student to another class, or delete a student's records. | On main | `functions/shared/rolePolicy.mjs:88`; `functions/shared/rolePolicy.mjs:89`; `functions/shared/rolePolicy.mjs:93` | `tests/platform/rolePolicy.test.mjs` |
-+| L5 | Changes it makes are logged. The application does not log who opens a record. | On main | `docs/commercial/security-questionnaire-answers-draft.md:56` | `tests/platform/adminAuthority.test.mjs` |
++| L16 | It can also change a student's record directly. | On main | `firestore.rules:992` | `tests/platform/districtAdminRules.test.mjs` |
++| L5 | Some of what it changes is written to an administrator log, and some is not. The application does not log who opens a record. | On main | `docs/commercial/security-questionnaire-answers-draft.md:56` | `tests/platform/adminAuthority.test.mjs` |
 +| L6 | A separate administrator role for district staff is written and switched off. | Built, switch off | `functions/shared/platformRoles.mjs:36` | `tests/platform/platformRoles.test.mjs` |
 +| L7 | A lesson can have four parts: a Warm-Up, Classwork, Practice, and an exit ticket, which teachers may call a DOL | On main | `functions/shared/activityPolicies.mjs:62` | Screen: Teacher: Home; picture 1; `tests/platform/commercialGuidesClaims.test.mjs` |
 +| L8 | High confidence needs at least 8 questions, at more than one depth | On main | `src/masteryEngine.js:94` | Screen: Teacher: TEKS & Mastery, Student Matrix; picture 2 |
@@ -1112,7 +1151,7 @@ index 000000000..95dd6ac39
 +
 +- Who holds the administrator account. An owner's note in the privacy draft says it belongs to the district; the code has one for the whole platform. This guide says only the second.
 +- What the administrator account can open was read in the server's rule and its test (rows L3 to L5). It was not tried by signing in as an administrator.
-+- "Changes it makes are logged" rests on the security questionnaire draft and a test of the log. Which changes are logged was not listed here.
++- Which of the administrator's changes are logged was not listed here. Audit nine found two switches (family messages, gradebook notices) and direct changes to a student's record that write no line in the administrator log.
 +- What a district's own rules say about a leader's access to student records.
 +- The state test dates are second hand, from the Texas adoption research page on `claude/lane-texas-adoption-research` at `d8ef9b021`.
 +- The pictures show the demo school. A real class may have more or less work in it, and another district may see fewer menu items.
@@ -32173,10 +32212,10 @@ index 000000000..aaa192a4b
 +- The legal research says not to print a T-TESS dimension number in the product or in sales material (R4's lane page). This page names dimensions, which is why it is not sales material.
 diff --git a/docs/handoffs/lanes/commercial-guides.md b/docs/handoffs/lanes/commercial-guides.md
 new file mode 100644
-index 000000000..3d3cc1d96
+index 000000000..74d917a6c
 --- /dev/null
 +++ b/docs/handoffs/lanes/commercial-guides.md
-@@ -0,0 +1,88 @@
+@@ -0,0 +1,99 @@
 +# Lane page: rubric map, leader guide and family guide
 +
 +**These are DRAFTS for the owner. Nothing is published, merged or deployed.** Documents, pictures and one test. No product code, no switch.
@@ -32201,10 +32240,21 @@ index 000000000..3d3cc1d96
 +| `docs/commercial/leader-guide.md` | A principal or coordinator: the administrator account, then the first week, day by day, with five pictures |
 +| `docs/commercial/family-guide.md` | One page the district hands to families |
 +| `docs/commercial/family-guide.es.md` | The same page in Spanish. **Draft for a fluent reader's check** |
-+| `docs/commercial/guides-sentences-for-the-owner.md` | One phone-sized page: the blank, the four sentences still open and the weakest proofs |
-+| `docs/commercial/guides-claims.json` | The 53 facts the guides state: sentence, mark, the product's words, and the screen or test |
++| `docs/commercial/guides-sentences-for-the-owner.md` | One phone-sized page: the blank, the five sentences still open and the weakest proofs |
++| `docs/commercial/guides-claims.json` | The 55 facts the guides state: sentence, mark, the product's words, and the screen or test |
 +| `tests/platform/commercialGuidesClaims.test.mjs` | The check, 14 tests |
 +| `docs/commercial/pictures/leader-guide/` | The five pictures |
++
++## Changed after audit nine (TAKE WITH CHANGES on the cut `41e15537b87a`)
++
++1. Leader guide, day 4: says Overall counts an unanswered question as zero so far, as its picture shows.
++2. Family page, both languages: "What is kept" now names scratch work, time spent, posted attendance, absence dates behind a moved deadline, conduct notes, and contacts and messages with the family. The choice is on the owner's page.
++3. One wording for who runs it: "the MathMaster administrator account". The leader guide no longer says "your district's MathMaster administrator". The owner chooses the final words.
++4. "Changes it makes are logged" became "Some of what it changes is written to an administrator log, and some is not", and the guide now says the account can change a student's record directly.
++5. Day 5: only "ask a student to show you their own". A teacher cannot open a student's Grades page. Picture 5 was taken through the demo school's own student view, not from a teacher's screen.
++6. The test reads the teacher menu's names from `src/platform/teacher/teacherTabLabels.js` when that file exists, and from the sidebar otherwise.
++
++Also, from audit nine's own faults that the test missed: it now fails if Warm-Up, Classwork or Practice stops allowing 3 tries, if a family page claims its list is complete, and if the menu gains "All Teachers". Picture 3 still ends before the Eventual column; the guide says so. It was not retaken.
 +
 +## The check
 +
@@ -32220,7 +32270,7 @@ index 000000000..3d3cc1d96
 +
 +**Each was tried.** Ten changes were made one at a time, to a guide or to the product, and the check failed each time: a number changed in a family sentence; goals switched on for a district; the administrator role switched on; a campus screen added to the menu; the screen's STAAR line reworded; an email in the leader guide; a question dropped from the Spanish page; a proof row with no listed claim; a goal promised to families; the draft notice removed. Every change was undone, and the check passes again.
 +
-+**What it cannot do.** It matches words. It does not open a screen, and it cannot tell whether a sentence is wise, lawful or good Spanish. Five claims rest on a document only (M1, M14, F10, F13, F15). The check makes the owner's page name each.
++**What it cannot do.** It matches words. It does not open a screen, and it cannot tell whether a sentence is wise, lawful or good Spanish. Six claims rest on a document only (M1, M14, F10, F13, F15, F16). The check makes the owner's page name each.
 +
 +**When the wording lane's patch lands,** the screen's line "Estimates are not official STAAR scores." changes, and this check will fail on rows M17 and L9. That is intended: the two guide sentences must be read again then.
 +
@@ -32267,10 +32317,10 @@ index 000000000..3d3cc1d96
 +- A leader has nowhere to start. There is no page in the product that says what a principal can and cannot see.
 diff --git a/tests/platform/commercialGuidesClaims.test.mjs b/tests/platform/commercialGuidesClaims.test.mjs
 new file mode 100644
-index 000000000..886414b55
+index 000000000..0e6ab749c
 --- /dev/null
 +++ b/tests/platform/commercialGuidesClaims.test.mjs
-@@ -0,0 +1,251 @@
+@@ -0,0 +1,263 @@
 +// THE COMMERCIAL GUIDES SAY ONLY WHAT THE PRODUCT SHOWS
 +// (docs/commercial/state-rubric-map.md, leader-guide.md, family-guide.md and
 +// its Spanish draft; docs/handoffs/lanes/commercial-guides.md).
@@ -32331,9 +32381,13 @@ index 000000000..886414b55
 +const visitorPart = (text) => text.split(/\n## (?:Proof|Notes for the reviewer)\n/)[0];
 +
 +// THE FACTS. Each is asked of the code itself, not of a sentence about it.
++// The names in the teacher's menu, wherever the list lives: in the sidebar today, in a file of its own
++// once the polish patch that moves it is in.
 +const teacherMenu = () => {
-+  const source = read('src/TeacherSidebar.jsx');
-+  const start = source.indexOf('const TAB_LABELS = {');
++  const moved = 'src/platform/teacher/teacherTabLabels.js';
++  const source = read(here(moved) ? moved : 'src/TeacherSidebar.jsx');
++  const start = source.indexOf('TAB_LABELS = ');
++  assert.ok(start >= 0, 'the teacher menu\'s names were not found: say where they moved to');
 +  return source.slice(start, source.indexOf('};', start));
 +};
 +const FACTS = {
@@ -32345,7 +32399,12 @@ index 000000000..886414b55
 +      assert.ok(names.includes(part), `a lesson part the guides name is gone: ${part}`);
 +    }
 +  },
-+  threeTries: () => assert.equal(MAX_ATTEMPTS_PER_QUESTION, 3, 'the guides say most questions allow up to 3 tries'),
++  threeTries: () => {
++    assert.equal(MAX_ATTEMPTS_PER_QUESTION, 3, 'the guides say most questions allow up to 3 tries');
++    for (const part of [ACTIVITY_ROLES.WARMUP, ACTIVITY_ROLES.CLASSWORK, ACTIVITY_ROLES.PRACTICE]) {
++      assert.equal(ACTIVITY_POLICIES[part].attempts, 3, `${ACTIVITY_POLICIES[part].name} no longer allows 3 tries`);
++    }
++  },
 +  exitTicketOneTry: () => assert.equal(ACTIVITY_POLICIES[ACTIVITY_ROLES.DOL].attempts, 1,
 +    'the guides say an exit ticket question allows 1 try'),
 +  studentGoalsOff: () => {
@@ -32359,7 +32418,7 @@ index 000000000..886414b55
 +    'the district administrator role is on: the leader guide says it is switched off, and its administrator section must be rewritten'),
 +  calculatorRuleOn: () => assert.equal(COURSE_CALCULATOR_RULE, true,
 +    'the rubric map says Grade 6 and Grade 7 classes get no calculator'),
-+  noCampusOrComparisonScreen: () => assert.doesNotMatch(teacherMenu(), /campus|principal|compar|leader/i,
++  noCampusOrComparisonScreen: () => assert.doesNotMatch(teacherMenu(), /campus|principal|compar|leader|all teachers|every teacher|school-?wide/i,
 +    'the teacher menu has a campus, leader or comparison screen: the leader guide says there is none'),
 +  adminOnlyOperations: () => {
 +    for (const operation of ['createStudentAccount', 'setStudentClass', 'permanentlyDeleteStudent']) {
@@ -32385,7 +32444,7 @@ index 000000000..886414b55
 +});
 +
 +test('every listed sentence is in its guide, and names its mark and its proof', () => {
-+  assert.ok(allClaims.length >= 53, 'the list has lost claims');
++  assert.ok(allClaims.length >= 55, 'the list has lost claims');
 +  const ids = new Set();
 +  for (const claim of allClaims) {
 +    assert.ok(!ids.has(claim.id), `${claim.id} is listed twice`);
@@ -32394,6 +32453,7 @@ index 000000000..886414b55
 +    assert.ok(plain(visitorPart(read(DIR + claim.guide))).includes(plain(claim.says)),
 +      `${claim.id}: the guide no longer says "${claim.says}". Change the list with the guide.`);
 +    assert.ok(claim.text?.length || claim.fact, `${claim.id} names nothing in the product`);
++    assert.ok(claim.text?.length || claim.where, `${claim.id} does not say where to look`);
 +    assert.ok(claim.screen || claim.test || claim.documentOnly,
 +      `${claim.id} names no screen and no test, and does not admit it`);
 +    if (claim.fact) assert.ok(FACTS[claim.fact], `${claim.id}: no such fact as ${claim.fact}`);
@@ -32504,6 +32564,8 @@ index 000000000..886414b55
 +  for (const path of [`${DIR}family-guide.md`, SPANISH]) {
 +    // The owner allows "does not sell student information" and no more: nothing about renting or the future.
 +    assert.doesNotMatch(visitorPart(read(path)), /\brent|never sell|will not sell|will never|alquil|nunca vender/i, path);
++    // The list of what is kept never claims to be complete.
++    assert.doesNotMatch(visitorPart(read(path)), /nothing else|no other (data|information|records)|only these|nada más|ninguna otra/i, path);
 +    // No sentence about classmates until he chooses one, and none about former teachers until that rule is built.
 +    assert.doesNotMatch(visitorPart(read(path)), /other students|classmate|former teacher|otros estudiantes|compañeros/i, path);
 +    assert.doesNotMatch(visitorPart(read(path)), /\bgoal|\bmeta\b|\bmetas\b|parent (account|login|portal)|new student view/i, path);
