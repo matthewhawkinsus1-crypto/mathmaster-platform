@@ -2,6 +2,25 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 10:35 UTC: on the new main `c9734b4b6bbe`: two re-cuts, in one ledger file only; the whole stack applies
+
+**Why two re-cuts.** Main's #939 made the ledger file for `functions/gradingFunctions.js`, which cut 1 also makes. The two new files add my 19 rows above main's two. Main's lines are untouched (19 added, 0 removed), and every other line of both patches is the same as before. No existing check is edited that the old cuts did not already edit.
+
+| | Patch, in `slice-patches/` | sha256 | Tree on `c9734b4b6bbe` | Ledger |
+|---|---|---|---|---|
+| Joined cut 1, 1C, 1D | `held/ONE-PULL-REQUEST-cut-1-with-1C-and-1D-ON-c9734b4b6.patch` | `2c137b77865d2b60f887377b2d5d268291951fc735688482e8202d275c517f9a` | `9adc550526f3` | exit 0 |
+| Cut 1 alone (never to land without 1D) | `cut-1-WORDING-B-no-result-yet-ON-c9734b4b6.patch` | `57f5af9fbc049fde7c4aeb31d2aa7ae7701ec332925f09630e5a888826f5c303` | `debbc4490ee8` | exit 0 |
+
+**The stack, every file but the first unchanged, each `git apply --index` exit 0** (`apply-in-order.sh`, exit 0): joined `9adc550526f3`; 2 `c80a1aa276c6`; 3 `f4b8791ae933`; 4 `5f837a466185`; 5 `43233b4a2840`; 6 (one pull request form) `c44a882e4dbe`; 7 `ebd11bf645e5`; 8 `c098613efd34`; 8B `254d1098746c`; 9 `39ebc8acc472`; 10 `d0454b57ce7c`; 11 **`31594f6cf89298809166b7f8eccea6060244e7b2`**.
+
+- **Alone on the new main, unchanged:** cut 2 `4eeceb39420f`, 3 `5712f6b7f006`, 7 `05c33a5cf2e5`, 9 `2eb42688b501`. On the new cut 1: 1C `8c2b10956ae7`, then 1D `38bdcda1dad3`. The others need the cuts before them, as they always did.
+- **Files of mine that main changed:** `functions/gradingFunctions.js` and its ledger file, no other. My code still goes in cleanly. Main now has the server refuse a device's own mark in `submissionIngestion.mjs`; Recovery is marked by `serverResponseGrading.mjs`, which main did not change, and never goes that way. That is from reading; the emulator run below is the check.
+- **CI's jobs:** 80 for this stack now (78 before; `work-view-matrix` and `work-view-opener-cover` are new in the rig's list). Main added one step to `student-teacher-journeys.yml`. Main changed `App.jsx` and `QuestionEngine.jsx`, which most jobs open, so I call none untouched and run all 80.
+
+**Not done on this stack yet, all queued:** `tests/platform`, `tests/tools`, CI's plain checks, rules, the Recovery emulator files, first load, the 80 browser jobs, the nightly jobs. Until they are in, Recovery is not proven in CI's browser checks.
+
+**On the old base only (`4e073354fe94` on `2e9ff54b9927`), through `ci.mjs`:** 20 of 21 journey jobs finished, 19 pass. `recoveryHoldJourneys.mjs` exit 0 inside CI's own job `teacher-case-review`. The one red, `teams-family-emails`, is the known local result: `teamsEmailPage.mjs` and `teamsReportCardPage.mjs` exit 9, `REACHED` lines only, every check ok. `pass3-student-journeys` was still running. The other jobs will not be run on that base.
+
 ## 2026-12-23, 08:49 UTC: every tree I have reported, checked again; the script fixed
 
 **One report was wrong: "all fourteen, `47fffd398dac`".** Every other tree is right.
