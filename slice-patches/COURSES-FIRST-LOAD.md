@@ -27,7 +27,7 @@ A teacher's Home grows 1.9 KB, because the sentences are now a file of their own
 | `exactAnswers.mjs`, `planeFigures.mjs` | pass |
 | Planted faults | 15 of 15 red (one was green at first: it showed that a failed request cannot be tried again in the same page, so the code now waits while offline) |
 | Off build | every file of `dist/` byte for byte the same (all but Vite's own manifest), on this base and on main joined |
-| Full platform suite | 22,289 tests, 22,287 pass, 0 fail, 2 skipped on this tree; the same work joined with main `c9734b4b6bbe` is still running, and its numbers go here when it ends |
+| Full platform suite | 22,289 tests, 22,287 pass, 0 fail, 2 skipped on this tree; joined with main `c9734b4b6bbe`: 22,391 tests, 22,389 pass, 0 fail, 2 skipped |
 | Switch ledger; lint | exit 0; exit 0 |
 
 **Not covered by a check:** Home's own list of path skills is worked out again when the sentences arrive. No student can reach that yet: a class cannot be set to Geometry or Precalculus (`normalizeCourseId` reads both as Algebra I).
