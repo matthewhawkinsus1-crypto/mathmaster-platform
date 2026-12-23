@@ -1,15 +1,18 @@
 diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
-new file mode 100644
-index 000000000..9e11cb67e
---- /dev/null
+index 429556fb3..26cfb2228 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
 +++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
-@@ -0,0 +1,6 @@
-+[
-+{"key":"d5bb090ff620ff9b","at":"+12202,3","box":"d","what":"A fix (the lanes lead, 2026-12-22): tool settings only, in the Algebra I seed built from drafts/fidelity-v2/algebra1/A.4C.json. The four linear-regression families that say to use all the data carry slope 0.03, intercept 0.05 and prediction 0.15, as the seven-point version already did, so the line through only the first and last points is refused."},
-+{"key":"d5bb090ff620ff9b#2","at":"+12372,3","box":"d","what":"A fix (the lanes lead, 2026-12-22): tool settings only, in the Algebra I seed built from drafts/fidelity-v2/algebra1/A.4C.json. The four linear-regression families that say to use all the data carry slope 0.03, intercept 0.05 and prediction 0.15, as the seven-point version already did, so the line through only the first and last points is refused."},
-+{"key":"d5bb090ff620ff9b#3","at":"+12456,3","box":"d","what":"A fix (the lanes lead, 2026-12-22): tool settings only, in the Algebra I seed built from drafts/fidelity-v2/algebra1/A.4C.json. The four linear-regression families that say to use all the data carry slope 0.03, intercept 0.05 and prediction 0.15, as the seven-point version already did, so the line through only the first and last points is refused."},
-+{"key":"d5bb090ff620ff9b#4","at":"+12540,3","box":"d","what":"A fix (the lanes lead, 2026-12-22): tool settings only, in the Algebra I seed built from drafts/fidelity-v2/algebra1/A.4C.json. The four linear-regression families that say to use all the data carry slope 0.03, intercept 0.05 and prediction 0.15, as the seven-point version already did, so the line through only the first and last points is refused."}
-+]
+@@ -72,6 +72,10 @@
+ {"key":"ccba2a3e27d47e6a","at":"+13465,5","box":"d","what":"mm_A_5B_v2_context-capacity: hours that also start at 0 are right too."},
+ {"key":"d304323e2189df0c","at":"+17293","box":"d","what":"mm_A_7B_v2_missing-root-from-sum: the same equation named f(x) or y is right too."},
+ {"key":"d542b89ac6bbf2cc","at":"+11259","box":"d","what":"mm_A_4A_v2_correlation-scattered: the prompt states the cut-offs that mark strong, moderate and weak."},
++{"key":"d5bb090ff620ff9b","at":"+12253,3","box":"d","what":"A fix (the lanes lead, 2026-12-22): tool settings only, in the Algebra I seed built from drafts/fidelity-v2/algebra1/A.4C.json. The four linear-regression families that say to use all the data carry slope 0.03, intercept 0.05 and prediction 0.15, as the seven-point version already did, so the line through only the first and last points is refused."},
++{"key":"d5bb090ff620ff9b#2","at":"+12423,3","box":"d","what":"A fix (the lanes lead, 2026-12-22): tool settings only, in the Algebra I seed built from drafts/fidelity-v2/algebra1/A.4C.json. The four linear-regression families that say to use all the data carry slope 0.03, intercept 0.05 and prediction 0.15, as the seven-point version already did, so the line through only the first and last points is refused."},
++{"key":"d5bb090ff620ff9b#3","at":"+12507,3","box":"d","what":"A fix (the lanes lead, 2026-12-22): tool settings only, in the Algebra I seed built from drafts/fidelity-v2/algebra1/A.4C.json. The four linear-regression families that say to use all the data carry slope 0.03, intercept 0.05 and prediction 0.15, as the seven-point version already did, so the line through only the first and last points is refused."},
++{"key":"d5bb090ff620ff9b#4","at":"+12591,3","box":"d","what":"A fix (the lanes lead, 2026-12-22): tool settings only, in the Algebra I seed built from drafts/fidelity-v2/algebra1/A.4C.json. The four linear-regression families that say to use all the data carry slope 0.03, intercept 0.05 and prediction 0.15, as the seven-point version already did, so the line through only the first and last points is refused."},
+ {"key":"d9d9c27690f97e87","at":"+29786,2","box":"d","what":"mm_A_12D_v2_nonconsecutive-terms-to-formula: the rule in the form dn + b is right too."},
+ {"key":"ebd0af8d00112422","at":"+9771","box":"d","what":"mm_A_3G_v2_pricing-estimate: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"ebd0af8d00112422#2","at":"+9859","box":"d","what":"mm_A_3G_v2_savings-estimate: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
 diff --git a/docs/plans/switch-ledger/notes/path-bank-regression-tolerance.md b/docs/plans/switch-ledger/notes/path-bank-regression-tolerance.md
 new file mode 100644
 index 000000000..0c760f5ae
@@ -54,22 +57,23 @@ index 000000000..0c760f5ae
 +
 +**What a student sees:** nothing in My Math Path. Its player shows no worked examples of this kind, and the tolerances are not sent to the browser. Lesson files are not touched.
 diff --git a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
-index ff18e4e3f..a5ef740ed 100644
+index fd8d934ee..7ba76cce4 100644
 --- a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
 +++ b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
-@@ -1,4 +1,6 @@
+@@ -1,6 +1,8 @@
  [
  {"key":"132e196e983ffe3b","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
--{"key":"7ac035b988fc7bfb","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."}
-+{"key":"15a99334cff46324","at":"+13,2","box":"c","what":"The browser Path release identity, regenerated by npm run release:path:build because the Algebra I bank content changed (release id, content hash and build time only). No behaviour change beyond naming the new release."},
-+{"key":"7ac035b988fc7bfb","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
-+{"key":"e381fd9fdbea6905","at":"+20","box":"c","what":"The browser Path release identity, regenerated by npm run release:path:build because the Algebra I bank content changed (release id, content hash and build time only). No behaviour change beyond naming the new release."}
++{"key":"2d7b24a0b9943420","at":"+20","box":"c","what":"The browser Path release identity, regenerated by npm run release:path:build because the bank content changed (release id, content hash and build time only). No behaviour change beyond naming the new release."},
+ {"key":"6a199215bde18b65","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"7ac035b988fc7bfb","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
++{"key":"a9ca905bc1fff817","at":"+13,2","box":"c","what":"The browser Path release identity, regenerated by npm run release:path:build because the bank content changed (release id, content hash and build time only). No behaviour change beyond naming the new release."},
+ {"key":"b033d2d3372ce2ba","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."}
  ]
 diff --git a/drafts/algebra1.json b/drafts/algebra1.json
-index e313bcd1f..8ea3d027a 100644
+index 8234fee1d..1b11a3dd9 100644
 --- a/drafts/algebra1.json
 +++ b/drafts/algebra1.json
-@@ -12195,6 +12195,9 @@
+@@ -12246,6 +12246,9 @@
          }
        ],
        "predictionX": 7,
@@ -79,7 +83,7 @@ index e313bcd1f..8ea3d027a 100644
        "solutionReview": {
          "headline": "Regression produces the equation before the prediction.",
          "reasoning": [
-@@ -12362,6 +12365,9 @@
+@@ -12413,6 +12416,9 @@
          }
        ],
        "predictionX": 2.5,
@@ -89,7 +93,7 @@ index e313bcd1f..8ea3d027a 100644
        "context": {
          "title": "Calibration data"
        },
-@@ -12443,6 +12449,9 @@
+@@ -12494,6 +12500,9 @@
          }
        ],
        "predictionX": 8,
@@ -99,7 +103,7 @@ index e313bcd1f..8ea3d027a 100644
        "context": {
          "title": "School trend data"
        },
-@@ -12524,6 +12533,9 @@
+@@ -12575,6 +12584,9 @@
          }
        ],
        "predictionX": 6,
@@ -154,17 +158,17 @@ index 433bb7651..b8aa44155 100644
          "headline": "Regression produces the equation before the prediction.",
          "reasoning": [
 diff --git a/functions-path-admin/release/coursePathReleaseV2.manifest.json b/functions-path-admin/release/coursePathReleaseV2.manifest.json
-index 6ac65b240..39969606e 100644
+index db00db422..f5b4a6a59 100644
 --- a/functions-path-admin/release/coursePathReleaseV2.manifest.json
 +++ b/functions-path-admin/release/coursePathReleaseV2.manifest.json
 @@ -2,8 +2,8 @@
    "schemaVersion": 1,
    "compilerSchemaVersion": 2,
    "releaseLine": "course",
--  "releaseId": "course-path-v2-f790fd270f1f6373",
--  "contentHash": "f790fd270f1f6373d38a8a3356f96c61da15902a089fba1d2be06b7f8866606e",
-+  "releaseId": "course-path-v2-ef39a8953298c910",
-+  "contentHash": "ef39a8953298c910b5b4d3c18781a96ef39114453772419efaff38f49592d8dc",
+-  "releaseId": "course-path-v2-d2ad438eca321337",
+-  "contentHash": "d2ad438eca3213376aa83ab7c5d1844cd90aa08124476de3e1fb1de2724f0c8f",
++  "releaseId": "course-path-v2-5f9351e881eab11e",
++  "contentHash": "5f9351e881eab11e133e03aa137b6a655e6d63a51368af587256a0faa87fa488",
    "questionCount": 1161,
    "courses": [
      "grade6",
@@ -172,10 +176,10 @@ index 6ac65b240..39969606e 100644
      {
        "courseId": "algebra1",
        "file": "algebra1_pathQuestionBank_seed.json",
--      "sha256": "cb6368e5d03a8821dd842f5cbc147b8c4df35b3cc224a15948ffe868979f21a4",
--      "bytes": 941381
-+      "sha256": "89fd5a604d04f3992ae1c37e87ccd1a02cd3531d5f5fdec4967e1349ef156e6c",
-+      "bytes": 941777
+-      "sha256": "500d7f278cf26a6d5869f252817b8177fa7425dbfb95e85f14e664024d3f6a8e",
+-      "bytes": 945020
++      "sha256": "24f24992b0956b00d290c98aae0dc07fd13d9e5844da7f55d0c44ca3d8780845",
++      "bytes": 945416
      },
      {
        "courseId": "algebra2",
@@ -216,21 +220,21 @@ index 6ac65b240..39969606e 100644
      }
    ],
    "build": {
--    "builtAt": "2026-12-23T00:09:06.686Z",
-+    "builtAt": "2026-12-23T15:24:31.493Z",
+-    "builtAt": "2026-12-23T01:52:24.042Z",
++    "builtAt": "2026-12-23T16:36:27.251Z",
      "builtBy": "scripts/build-course-path-release-v2.mjs",
--    "gitCommit": "20dc061e38fcba41230fe0e5f0ab0d8d83e42ac2",
-+    "gitCommit": "dc8f618d28a3abd9c4eacbcfd8cffc52409ca311",
+-    "gitCommit": "8a939b185742f63af96e0894d09e2c529250789a",
++    "gitCommit": "c31cb695c453567423cecdfc0fd260ceb12fc8c8",
      "nodeVersion": "v22.24.0",
--    "certificationMs": 968
-+    "certificationMs": 1159
+-    "certificationMs": 2578
++    "certificationMs": 1599
    }
  }
 diff --git a/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
-index 94cc25f0f..27dce57f3 100644
+index 2d2006d52..1940b0a46 100644
 --- a/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
 +++ b/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
-@@ -12199,6 +12199,9 @@
+@@ -12250,6 +12250,9 @@
          }
        ],
        "predictionX": 7,
@@ -240,7 +244,7 @@ index 94cc25f0f..27dce57f3 100644
        "solutionReview": {
          "headline": "Regression produces the equation before the prediction.",
          "reasoning": [
-@@ -12366,6 +12369,9 @@
+@@ -12417,6 +12420,9 @@
          }
        ],
        "predictionX": 2.5,
@@ -250,7 +254,7 @@ index 94cc25f0f..27dce57f3 100644
        "context": {
          "title": "Calibration data"
        },
-@@ -12447,6 +12453,9 @@
+@@ -12498,6 +12504,9 @@
          }
        ],
        "predictionX": 8,
@@ -260,7 +264,7 @@ index 94cc25f0f..27dce57f3 100644
        "context": {
          "title": "School trend data"
        },
-@@ -12528,6 +12537,9 @@
+@@ -12579,6 +12588,9 @@
          }
        ],
        "predictionX": 6,
@@ -271,10 +275,10 @@ index 94cc25f0f..27dce57f3 100644
          "headline": "Regression produces the equation before the prediction.",
          "reasoning": [
 diff --git a/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json b/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
-index 94cc25f0f..27dce57f3 100644
+index 2d2006d52..1940b0a46 100644
 --- a/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
 +++ b/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
-@@ -12199,6 +12199,9 @@
+@@ -12250,6 +12250,9 @@
          }
        ],
        "predictionX": 7,
@@ -284,7 +288,7 @@ index 94cc25f0f..27dce57f3 100644
        "solutionReview": {
          "headline": "Regression produces the equation before the prediction.",
          "reasoning": [
-@@ -12366,6 +12369,9 @@
+@@ -12417,6 +12420,9 @@
          }
        ],
        "predictionX": 2.5,
@@ -294,7 +298,7 @@ index 94cc25f0f..27dce57f3 100644
        "context": {
          "title": "Calibration data"
        },
-@@ -12447,6 +12453,9 @@
+@@ -12498,6 +12504,9 @@
          }
        ],
        "predictionX": 8,
@@ -304,7 +308,7 @@ index 94cc25f0f..27dce57f3 100644
        "context": {
          "title": "School trend data"
        },
-@@ -12528,6 +12537,9 @@
+@@ -12579,6 +12588,9 @@
          }
        ],
        "predictionX": 6,
@@ -315,24 +319,24 @@ index 94cc25f0f..27dce57f3 100644
          "headline": "Regression produces the equation before the prediction.",
          "reasoning": [
 diff --git a/src/platform/path/pathReleaseManifest.generated.js b/src/platform/path/pathReleaseManifest.generated.js
-index 460e7f1c4..89d8b8e17 100644
+index 0413b8333..8c595ed60 100644
 --- a/src/platform/path/pathReleaseManifest.generated.js
 +++ b/src/platform/path/pathReleaseManifest.generated.js
 @@ -10,14 +10,14 @@
  // rather than silently publishing against stale assumptions.
  
  export const DEPLOYED_COURSE_PATH_RELEASE = Object.freeze({
--  releaseId: "course-path-v2-f790fd270f1f6373",
--  contentHash: "f790fd270f1f6373d38a8a3356f96c61da15902a089fba1d2be06b7f8866606e",
-+  releaseId: "course-path-v2-ef39a8953298c910",
-+  contentHash: "ef39a8953298c910b5b4d3c18781a96ef39114453772419efaff38f49592d8dc",
+-  releaseId: "course-path-v2-d2ad438eca321337",
+-  contentHash: "d2ad438eca3213376aa83ab7c5d1844cd90aa08124476de3e1fb1de2724f0c8f",
++  releaseId: "course-path-v2-5f9351e881eab11e",
++  contentHash: "5f9351e881eab11e133e03aa137b6a655e6d63a51368af587256a0faa87fa488",
    schemaVersion: 1,
    compilerSchemaVersion: 2,
    questionCount: 1161,
    courses: Object.freeze(["grade6","grade7","grade8","algebra1","algebra2"]),
    courseCounts: Object.freeze({"grade6":237,"grade7":212,"grade8":227,"algebra1":245,"algebra2":240}),
--  builtAt: "2026-12-23T00:09:06.686Z",
-+  builtAt: "2026-12-23T15:24:31.493Z",
+-  builtAt: "2026-12-23T01:52:24.042Z",
++  builtAt: "2026-12-23T16:36:27.251Z",
  });
  
  export default DEPLOYED_COURSE_PATH_RELEASE;

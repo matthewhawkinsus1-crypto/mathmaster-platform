@@ -1,21 +1,57 @@
 # Answer-checker survey: slice patches
 
+## The queue now, in landing order (main `c31cb695c`, 23 December)
+
+**The lanes lead's order, 23 December: regression first, then keys, sentence and labels.** Nothing here is offered yet: the whole suite and CI's browser jobs on this tree are still owed. The table further down holds the older cuts.
+
+Each row goes on the one before it. The trees were made by applying these files in this order.
+
+| | Patch | Tree after | sha256 | Waits for |
+| --- | --- | --- | --- | --- |
+| 1 | `SIMILAR-PROBLEM-AVOIDS-ANSWER-FRACTION.patch` | `b70155c8cbf2` | `11dff8c75780bd90503bed1f8415ece108da3dd95375a5dbde25126acf7b1a6b` | |
+| 2 | `PATH-BANK-REGRESSION-TOLERANCE.on-similar-problem.patch` (M47) | `2a6b321e23dd` | `4992ef0dcf002f7128c82ea68fd54689b448d75d8754b18d39e7691330c8e4c5` | audit two |
+| 3 | `PATH-BANK-KEYS-SENTENCE-LABELS.on-regression.patch`: three families whose key was wrong (M12, M90, M91), the release-note sentence, two labels | `bdef5626462f` | `38b2b5816c76ebcc71a77fd8b183a93ee08430e9f916e535096a869d6332a09d` | |
+| 4 | `PATH-BANK-REGRESSION-KEYS-LEDGER-JOIN.one-pull-request.patch`: ledger records only. **Only if 1 to 3 go as one pull request;** skip it if each lands alone | `dcd7a7b5cba4` | `fc6c0313e427228cecffc7cb03d15ab28262211c8edc80e1c52572f74e170d93` | |
+| 5 | `WORKED-EXAMPLE-NUMBERS-ARE-NOT-ANSWERS.on-similar-problem.patch`: the guard that picks a worked example allows a line's intercept as much as the marking does. Needs only row 1 | `ca21562daa64` | `088595b2b55e8341c8dddfa65d09e1604520bafebb8fa87fb1151beba92ef779` | an audit |
+| 6 | `LIVE-CHALLENGE-LEVEL-NOT-ASKED.on-dc8f618d2.patch`: every changed line of code and test is the audited `3a23bf34…`; the record file of `testCycleFunctions.js` was joined, main's 16 rows kept, one added. Needs none of the rows above | `bcc9d63cf239` | `ac6b1540d6ff7a110b56ab91d78d391f8883c286e69988657e0189f0d226bd45` | the owner's yes |
+| 7 | `SECURE-TEST-FACTORED-FORM-ACCEPTED.patch`, then `SECURE-TEST-FACTOR-BOX-KEY.patch`: unchanged | `c0b3bc168cb4`, `7186760a251c` | in the table below | |
+| 8 | `NUMBER-BOX-KEEPS-TYPED-WORDS.patch`: unchanged | `0afc3eac3ec9` | in the table below | the owner's yes |
+
+- **Ledger on the whole stack against main:** exit 0. Rows 2 and 3 also exit 0 on the row before them.
+- **Row 3 displaces two of main's ledger rows,** both from #941: `ebd0af8d00112422` (Algebra I, 3G pricing estimate) and `5e537cca93427d94` (grade 7, subset statement). Each says that a `familyVersion` went up by one, and row 3 makes the same change to another family, so the ledger gives both the same key and keeps the branch's. Nothing is lost if #941's rows move to `on-main/` first, which is the integrator's step.
+- **The grade 6 inverse question left the keys patch.** #931 repaired it, and `pathPropertyQuestions.test.mjs` covers it.
+
+### Row 2 edits one expectation
+
+`tests/platform/similarProblemAvoidsAnswerFraction.test.mjs`, last line of the first test: `withheld: 40` becomes `withheld: 20`. The number counts worked examples that could not be shown. SIMILAR-PROBLEM's own copy of the test on the new cut: 1 of 2 fails, at that line only.
+
+**Over all 1,800 draws of that test, on main `dc8f618d2`:** before the patch, 95 of the 1,760 examples shown had a number in their answer that the question's own marking accepts. After it, **0 of 1,780**.
+
+**The 20 now shown.** There are 10 different ones, because three of the noisy draws give the same data. None of their numbers, with either sign, is marked right as the slope, the intercept or the prediction. The last three columns say how far outside each range the nearest number is. The old intercept range was 0.8 and the old slope range up to 12%, so an example was refused for a number as far off as that.
+
+| Question's answer (slope, intercept, prediction) | Example's answer | Draw and seed | Nearest the slope range | the intercept range | the prediction range |
+| --- | --- | --- | --- | --- | --- |
+| 3.9, 5.4, 32.7 | y = 3.8667x + 7.6667 (m ≈ 3.8667, b ≈ 7.6667); y ≈ 25.0667 at x = 4.5 | noisy 2, seed 1, noisy 21, seed 1, noisy 22, seed 1 | 0.0033 outside | 0.85 outside | 7.48 outside |
+| 3.9, 5.4, 32.7 | y = 3.8667x - 3.3333 (m ≈ 3.8667, b ≈ -3.3333); y ≈ 62.4 at x = 17 | noisy 2, seed 2, noisy 21, seed 2, noisy 22, seed 2 | 0.0033 outside | 1.48 outside | 15.55 outside |
+| 3.9, 5.4, 32.7 | y = 3.8667x + 20.6667 (m ≈ 3.8667, b ≈ 20.6667); y ≈ 74.8 at x = 14 | noisy 2, seed 3, noisy 21, seed 3, noisy 22, seed 3 | 0.0033 outside | 1.48 outside | 11.88 outside |
+| 3.9, 5.4, 32.7 | y = -3.04x + 7.4 (m ≈ -3.04, b ≈ 7.4); y ≈ -99 at x = 35 | noisy 2, seed 4, noisy 21, seed 4, noisy 22, seed 4 | 0.8300 outside | 1.95 outside | 2.15 outside |
+| 3.9, 5.4, 32.7 | y = -3.04x - 3.6 (m ≈ -3.04, b ≈ -3.6); y ≈ -94.8 at x = 30 | noisy 2, seed 5, noisy 21, seed 5, noisy 22, seed 5 | 0.2700 outside | 1.75 outside | 2.55 outside |
+| 4.8, 11.8, 40.6 | y = 2.6x + 8 (m ≈ 2.6, b ≈ 8); y ≈ 14.5 at x = 2.5 | error-two-points 40, seed 1 | 0.7700 outside | 2.65 outside | 25.95 outside |
+| 4.8, 11.8, 40.6 | y = -2.2x + 20.6 (m ≈ -2.2, b ≈ 20.6); y ≈ 14 at x = 3 | error-two-points 40, seed 2 | 1.1700 outside | 2.15 outside | 19.85 outside |
+| 4.8, 11.8, 40.6 | y = -2.2x + 10.6 (m ≈ -2.2, b ≈ 10.6); y ≈ -15.8 at x = 12 | error-two-points 40, seed 3 | 1.1700 outside | 0.15 outside | 24.65 outside |
+| 4.8, 11.8, 40.6 | y = -3.4x + 21 (m ≈ -3.4, b ≈ 21); y ≈ 0.6 at x = 6 | error-two-points 40, seed 4 | 0.7700 outside | 5.75 outside | 19.45 outside |
+| 4.8, 11.8, 40.6 | y = -3.04x + 10.4 (m ≈ -3.04, b ≈ 10.4); y ≈ -12.4 at x = 7.5 | error-two-points 40, seed 5 | 1.7300 outside | 0.55 outside | 20.45 outside |
+
+The closest is 3.8667 beside a slope of 3.9: the range is 0.03, and it is 0.0333 away.
+
+## The older cuts
+
 These patches carry the owner's decisions Q30a to Q30e on `docs/plans/2026-12-19-answer-checker-survey.md`.
 
 Each patch is cut alone on `main`, except FORM-RULES, PATH-SHAPE-GUARD and the two together. Those are cut on CHECKER-FIXES, now pull request #852 (head `b7edad65c`, the same tree as `4eb095344`), because they touch the same files. Applied to its base with `git apply --binary`, it gives exactly the tree in its row; that was checked with a separate index.
 
 | Patch | Base | Commit (work branch head) | Tree | sha256 of the patch |
 | --- | --- | --- | --- | --- |
-| **CUT ON MAIN `dc8f618d2`, 23 December. These replace the older cuts of the same patches below. None is offered yet: the whole suite and CI's browser jobs are still running or owed** | | | | |
-| `PATH-BANK-REGRESSION-TOLERANCE.on-similar-problem.patch` (M47): the same content as the audited cut; the release identity and ledger rows are new. **Edits one expectation:** `tests/platform/similarProblemAvoidsAnswerFraction.test.mjs`, `withheld: 40` becomes `withheld: 20` | main `dc8f618d2` + SIMILAR-PROBLEM (tree `e51df3047`) | `7828b5d53` | `e621c33cd` | `456f3e8d400a5ec5b7a209f75b149828467a4d3f5a64054e76ecd99574f3bf2e` |
-| `WORKED-EXAMPLE-NUMBERS-ARE-NOT-ANSWERS.on-similar-problem.patch`: the guard that picks a worked example allows a line's intercept as much as the marking does. Also applies on the regression cut, ledger exit 0 | main `dc8f618d2` + SIMILAR-PROBLEM (tree `e51df3047`) | `5737560c9` | `89e2109b6` | `088595b2b55e8341c8dddfa65d09e1604520bafebb8fa87fb1151beba92ef779` |
-| `PATH-BANK-KEYS-WRONG-EVERY-VERSION.on-dc8f618d2.patch`: three families now (M12, M90, M91). The grade 6 inverse question is out; #931 repaired it, and `pathPropertyQuestions.test.mjs` covers it | main `dc8f618d2` | `52b86c823` | `952e257f3` | `54b60dff9159b95adde86f0e8ad7e0229451fc1d4c7b9e76b7a4ca0cf56fa7b1` |
-| `PATH-BANK-KEYS-RELEASE-NOTE-SENTENCE.patch`: the same file as before | the row above | `96f788b8d` | `583a6ce96` | `8a576c715a365f301b9ce590347051cfb5b3a0f13924f743dae78b2c7e310a27` |
-| `PATH-BANK-DOMAIN-RANGE-LABELS-NAME-THE-LETTER.on-dc8f618d2.patch`: the same content; release identity and ledger rows are new | the row above | `cb9178e23` | `bca9035bd` | `091d29c9eb4e64f0c8ff87ed8c07483d8a889dc0818bdba8a11d6c39ccec99ee` |
-| `PATH-BANK-KEYS-LABELS-LEDGER-JOIN.on-dc8f618d2.patch`: ledger records only, for keys, sentence and labels as one pull request: exit 1 without it, 0 with it | the row above | `d3108499b` | `bc4978433` | `882c1e04567e1a2277725293911a2a69043b4f43aeb984f18676e024435bc494` |
-| `PATH-BANK-KEYS-SENTENCE-LABELS.on-regression.patch`: keys, sentence and labels in one file, for when the regression patch has landed first | main + SIMILAR-PROBLEM + regression (tree `e621c33cd`) | in the join below | `f37f3c21b` | `73019c0ac2c1cb24325c05dc583364514f4c60a7dfe5351321e25e4ab3ffca42` |
-| `PATH-BANK-REGRESSION-KEYS-LEDGER-JOIN.one-pull-request.patch`: ledger records only, for SIMILAR-PROBLEM, regression, keys, sentence and labels as one pull request | the row above | | `3a38213f1` | `2c75c8f89ecdcb2b04eb153d744ff6aa21ec9615bf5e06adfd8294ea83bb8a68` |
-| `LIVE-CHALLENGE-LEVEL-NOT-ASKED.on-dc8f618d2.patch`: every changed line of code and test is the audited `3a23bf34…`; only the record file of `testCycleFunctions.js` was joined, main's 16 rows kept and this patch's one added. It now sits on main alone. **Needs the owner's yes** | main `dc8f618d2` | `70a936aed` | `65842591e` | `ac6b1540d6ff7a110b56ab91d78d391f8883c286e69988657e0189f0d226bd45` |
 | `NUMBER-BOX-ACCEPTS-OWN-UNIT.patch` (Q154): a number box takes the number followed by its own unit, no other. **AUDIT: TAKE, code CONFIRMED on `1485c3d1…`; only the note and one test line changed since; that cut is confirmed too. READY: every gate finished, 22,090 tests, 0 fail, 2 skipped, on that code.** First load 32 bytes smaller. The integrator has allowed all five product files, in this form only; the options-shuffle patch stacks on it. Replaces `1485c3d1…` | main `53cb8403c` | `44e3932fa` | `846f9ffbb`; `2790a7351` on `32a5b9bb4` | `e0b90910b63ae11937b1b61e1e2df08b1a07cec2fb9f1788e0405ed7e7bc4868` |
 | `NUMBER-BOX-KEEPS-TYPED-WORDS.patch` (polish walk row 335): "40 visitors" stays "40visitors", not "40visit ∨ s". **Waits for the owner's yes: narrows his 18 December ruling on shortcuts; 20 answers become right, and none of the number answers marked becomes wrong. AUDIT: TAKE WITH ONE CHANGE, made; the audit has still to read it. Every gate finished: 22,156 tests, 0 fail, 2 skipped; first load 0 bytes.** Replaces `01cc006f…`, which lost right answers written with "times" | main `06dfdc163` | `3e7594c62` | `701ecbc00` | `6c08c163a3b5c33b63c24c4523f30a2662f242cf943669ae5c8dfbd47442146a` |
 | `NUMBER-BOX-KEEPS-TYPED-WORDS-CI.patch`: runs the new browser test in the job `student-runtime-browser-gates`. **For the integrator, whose files these are.** Only after the patch above | main `06dfdc163` + the patch above (tree `701ecbc00`); the file is unchanged | `0e8970a0b` | `bc57ede20` | `f3568bda05f1c1ea4698036aee6468900681baed9514fa89fbe73830188a28ea` |

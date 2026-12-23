@@ -122,6 +122,21 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-23 16:38 UTC: the regression patch passed every suite on main `dc8f618d2`; then main moved to `c31cb695c`, and the queue is cut again there.** The lanes lead's landing order is at the head of `slice-patches/README.md`: regression first, then keys, sentence and labels.
+
+  | What ran on the regression patch, tree `e621c33cd`, main `dc8f618d2` | Result |
+  | --- | --- |
+  | Whole platform suite | 22,331 tests: 22,329 pass, 0 fail, 2 skipped |
+  | `tests/tools` | 2,031 pass, 0 fail |
+  | The 16 plain checks of `full-platform-suite.yml` | exit 0 each; so does lint |
+  | First load, by content | 0 bytes for sign-in, student home and teacher home; no first-load file changed |
+  | Emulator suites that read the Path bank | 31 files together, 284 pass; path release 4; choice report 5; Live Challenge launch 11; automatic finish of a test 11. 0 fail |
+  | Switch ledger | exit 0 on its parent and on main |
+  | CI's browser jobs | **not run.** They will run once, on the whole stack |
+
+  - **On `c31cb695c`:** #941 changed 141 question families, none of them mine. Only the release identity and the ledger rows had to be made again. The ledger on the whole stack exits 0, release verify 0, family versions 0. The suites have still to run there.
+  - **The 20 worked examples** that the regression patch now lets through are listed in the README, each with how far its numbers are from what the question accepts. None is accepted.
+
 - **2026-12-23 15:47 UTC: the queue is cut again on main `dc8f618d2`. Nothing is offered yet:** the whole suite is running on the regression cut, and the others wait their turn. Files, trees and sha256 are in `slice-patches/README.md`.
   - **What ran on each cut so far:** the switch ledger on its parent and on main, exit 0; `switchLedger.test.mjs`, 14 of 14; its own tests and the bank's, all passing; for the bank patches, release verify, exit 0.
   - **The regression patch edits one expectation,** `tests/platform/similarProblemAvoidsAnswerFraction.test.mjs`, last line of the first test: `withheld: 40` becomes `withheld: 20`. The patch lets 20 more worked examples be shown, and that is what the number counts. SIMILAR-PROBLEM's own copy of the test on this cut: 1 of 2 fails, at that line only.

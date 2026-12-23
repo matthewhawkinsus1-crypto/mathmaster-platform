@@ -1,18 +1,28 @@
 diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
-index 9e11cb67e..3de768550 100644
+index 26cfb2228..eb93217c6 100644
 --- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
 +++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
-@@ -1,6 +1,9 @@
- [
+@@ -39,9 +39,11 @@
+ {"key":"2a2d7adf51cc3bbf","at":"+27864","box":"d","what":"mm_A_12A_v2_error-repeated-output: the label says how to separate the two outputs."},
+ {"key":"2d5fb9e76ab2ea28","at":"+11103","box":"d","what":"mm_A_4A_v2_correlation-negative-noisy: the prompt states the cut-offs that mark strong, moderate and weak."},
+ {"key":"2dba8370637a4c7c","at":"+14502","box":"d","what":"mm_A_6A_v2_restricted-domain-range: the range written with q(x) is right too."},
 +{"key":"3173004f085c3c1d","at":"+427","box":"d","what":"A fix (the lanes lead, 2026-12-22): the labels of mm_A_2A_v2_context-domain-range (4th version) name t and V, the letters its domain and range are keyed in, so the keypad offers them; familyVersion 5. No key or prompt changes."},
+ {"key":"3496b548427c57f1","at":"+14594","box":"d","what":"mm_A_6A_v2_restricted-domain-range: the range written with q(x) is right too."},
+ {"key":"375db6d3145bdbf7","at":"+11454","box":"d","what":"mm_A_4A_v2_correlation-error-visual-guess: the prompt states the cut-offs that mark strong, moderate and weak."},
+ {"key":"40ae588ce6a8aa6d","at":"+9070","box":"d","what":"mm_A_3E_v2_recover-shift: the prompt now says which equation, letters, form or rounding its box takes, so a right answer is not refused."},
 +{"key":"47af291a472d7e16","at":"+436","box":"d","what":"A fix (the lanes lead, 2026-12-22): the labels of mm_A_2A_v2_context-domain-range (4th version) name t and V, the letters its domain and range are keyed in, so the keypad offers them; familyVersion 5. No key or prompt changes."},
- {"key":"d5bb090ff620ff9b","at":"+12202,3","box":"d","what":"A fix (the lanes lead, 2026-12-22): tool settings only, in the Algebra I seed built from drafts/fidelity-v2/algebra1/A.4C.json. The four linear-regression families that say to use all the data carry slope 0.03, intercept 0.05 and prediction 0.15, as the seven-point version already did, so the line through only the first and last points is refused."},
- {"key":"d5bb090ff620ff9b#2","at":"+12372,3","box":"d","what":"A fix (the lanes lead, 2026-12-22): tool settings only, in the Algebra I seed built from drafts/fidelity-v2/algebra1/A.4C.json. The four linear-regression families that say to use all the data carry slope 0.03, intercept 0.05 and prediction 0.15, as the seven-point version already did, so the line through only the first and last points is refused."},
- {"key":"d5bb090ff620ff9b#3","at":"+12456,3","box":"d","what":"A fix (the lanes lead, 2026-12-22): tool settings only, in the Algebra I seed built from drafts/fidelity-v2/algebra1/A.4C.json. The four linear-regression families that say to use all the data carry slope 0.03, intercept 0.05 and prediction 0.15, as the seven-point version already did, so the line through only the first and last points is refused."},
--{"key":"d5bb090ff620ff9b#4","at":"+12540,3","box":"d","what":"A fix (the lanes lead, 2026-12-22): tool settings only, in the Algebra I seed built from drafts/fidelity-v2/algebra1/A.4C.json. The four linear-regression families that say to use all the data carry slope 0.03, intercept 0.05 and prediction 0.15, as the seven-point version already did, so the line through only the first and last points is refused."}
-+{"key":"d5bb090ff620ff9b#4","at":"+12540,3","box":"d","what":"A fix (the lanes lead, 2026-12-22): tool settings only, in the Algebra I seed built from drafts/fidelity-v2/algebra1/A.4C.json. The four linear-regression families that say to use all the data carry slope 0.03, intercept 0.05 and prediction 0.15, as the seven-point version already did, so the line through only the first and last points is refused."},
-+{"key":"ebd0af8d00112422","at":"+88","box":"d","what":"A fix (the lanes lead, 2026-12-22): the labels of mm_A_2A_v2_context-domain-range (4th version) name t and V, the letters its domain and range are keyed in, so the keypad offers them; familyVersion 5. No key or prompt changes."}
- ]
+ {"key":"4feb05aaed6ecc58","at":"+15476,3","box":"d","what":"mm_A_6C_v2_monic-from-zeros: the same equation named f(x) or y is right too."},
+ {"key":"4feb05aaed6ecc58#2","at":"+16060,3","box":"d","what":"mm_A_6C_v2_error-signs-from-zeros: the same equation named f(x) or y is right too."},
+ {"key":"5612d1815b40d07c","at":"+1198,4","box":"d","what":"mm_A_2B_v2_table-to-slope-intercept: the same equation named f(x) or y is right too."},
+@@ -77,7 +79,7 @@
+ {"key":"d5bb090ff620ff9b#3","at":"+12507,3","box":"d","what":"A fix (the lanes lead, 2026-12-22): tool settings only, in the Algebra I seed built from drafts/fidelity-v2/algebra1/A.4C.json. The four linear-regression families that say to use all the data carry slope 0.03, intercept 0.05 and prediction 0.15, as the seven-point version already did, so the line through only the first and last points is refused."},
+ {"key":"d5bb090ff620ff9b#4","at":"+12591,3","box":"d","what":"A fix (the lanes lead, 2026-12-22): tool settings only, in the Algebra I seed built from drafts/fidelity-v2/algebra1/A.4C.json. The four linear-regression families that say to use all the data carry slope 0.03, intercept 0.05 and prediction 0.15, as the seven-point version already did, so the line through only the first and last points is refused."},
+ {"key":"d9d9c27690f97e87","at":"+29786,2","box":"d","what":"mm_A_12D_v2_nonconsecutive-terms-to-formula: the rule in the form dn + b is right too."},
+-{"key":"ebd0af8d00112422","at":"+9771","box":"d","what":"mm_A_3G_v2_pricing-estimate: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
++{"key":"ebd0af8d00112422","at":"+88","box":"d","what":"A fix (the lanes lead, 2026-12-22): the labels of mm_A_2A_v2_context-domain-range (4th version) name t and V, the letters its domain and range are keyed in, so the keypad offers them; familyVersion 5. No key or prompt changes."},
+ {"key":"ebd0af8d00112422#2","at":"+9859","box":"d","what":"mm_A_3G_v2_savings-estimate: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"ebd0af8d00112422#3","at":"+10035","box":"d","what":"mm_A_3G_v2_transport-estimate: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"ebd0af8d00112422#4","at":"+10123","box":"d","what":"mm_A_3G_v2_error-read-intersection: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
 diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
 new file mode 100644
 index 000000000..32aabd3fd
@@ -27,18 +37,32 @@ index 000000000..32aabd3fd
 +{"key":"fdec51f6996b262e","at":"+149702","box":"d","what":"A fix (the lanes lead, 2026-12-22): content only, the ASVAB seed built from its drafts by scripts/build-asvab-bank.mjs. 8.8C solve-across-a-bracket is keyed by the number that solves its equation (it was keyed u-w; the solution is u), and 6.2D least-of-four-negatives keys a fraction just below -a (it was just above)."}
 +]
 diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
-new file mode 100644
-index 000000000..09be27cc7
---- /dev/null
+index 8ecdee053..72cc9c581 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
 +++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
-@@ -0,0 +1,7 @@
-+[
-+{"key":"1e2c81b9b9df068c","at":"+9264","box":"d","what":"A fix (the lanes lead, 2026-12-22): content only, the grade 7 seed kept by hand with drafts/grade7.json. The products in the options of 7.9C decomposition-choice have their multiplication sign (3 times 8 was printed 38), and the solution prints the expression instead of the option code."},
-+{"key":"321e6b9524e30910","at":"+9256","box":"d","what":"A fix (the lanes lead, 2026-12-22): content only, the grade 7 seed kept by hand with drafts/grade7.json. The products in the options of 7.9C decomposition-choice have their multiplication sign (3 times 8 was printed 38), and the solution prints the expression instead of the option code."},
-+{"key":"5e537cca93427d94","at":"+9239","box":"d","what":"A fix (the integrator, 2026-12-22): familyVersion moves up by one with the corrected key, so an old copy of the question can be told from the new one."},
-+{"key":"f592821b4fd2bcd2","at":"+9281","box":"d","what":"A fix (the lanes lead, 2026-12-22): content only, the grade 7 seed kept by hand with drafts/grade7.json. The products in the options of 7.9C decomposition-choice have their multiplication sign (3 times 8 was printed 38), and the solution prints the expression instead of the option code."},
-+{"key":"f706ca463f2d34b4","at":"+9260","box":"d","what":"A fix (the lanes lead, 2026-12-22): content only, the grade 7 seed kept by hand with drafts/grade7.json. The products in the options of 7.9C decomposition-choice have their multiplication sign (3 times 8 was printed 38), and the solution prints the expression instead of the option code."}
-+]
+@@ -1,10 +1,12 @@
+ [
+ {"key":"11cc09c76e1b2d35","at":"+5379","box":"d","what":"mm_gen_7_7_6E_missing-event: the prompt says to write the probability as a fraction, the only form the key took to every place."},
++{"key":"1e2c81b9b9df068c","at":"+9275","box":"d","what":"A fix (the lanes lead, 2026-12-22): content only, the grade 7 seed kept by hand with drafts/grade7.json. The products in the options of 7.9C decomposition-choice have their multiplication sign (3 times 8 was printed 38), and the solution prints the expression instead of the option code."},
+ {"key":"2186110465b6f4c0","at":"+316","box":"d","what":"mm_gen_7_7_2_subset-statement: a whole number is no longer drawn, so only one statement is true."},
+ {"key":"2dcad8c77c651fbb","at":"+4920","box":"d","what":"mm_gen_7_7_6D_spinner-favorable: the prompt says to write the probability as a fraction, the only form the key took to every place."},
++{"key":"321e6b9524e30910","at":"+9267","box":"d","what":"A fix (the lanes lead, 2026-12-22): content only, the grade 7 seed kept by hand with drafts/grade7.json. The products in the options of 7.9C decomposition-choice have their multiplication sign (3 times 8 was printed 38), and the solution prints the expression instead of the option code."},
+ {"key":"38c94239249fe61e","at":"+6655","box":"d","what":"mm_gen_7_7_6I_coin-experimental: the prompt says to write the probability as a fraction, the only form the key took to every place."},
+ {"key":"47e36cdfbaebef84","at":"+6172,7","box":"d","what":"mm_gen_7_7_6G_part-to-part: a ratio written a:b or a to b is right too."},
+-{"key":"5e537cca93427d94","at":"+303","box":"d","what":"mm_gen_7_7_2_subset-statement: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
++{"key":"5e537cca93427d94","at":"+9250","box":"d","what":"A fix (the integrator, 2026-12-22): familyVersion moves up by one with the corrected key, so an old copy of the question can be told from the new one."},
+ {"key":"5e537cca93427d94#10","at":"+9679","box":"d","what":"mm_gen_7_7_10A_two-step-equation: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"5e537cca93427d94#11","at":"+9746","box":"d","what":"mm_gen_7_7_10A_at-most-inequality: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"5e537cca93427d94#12","at":"+10031","box":"d","what":"mm_gen_7_7_10B_greater-ray: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+@@ -28,6 +30,8 @@
+ {"key":"e8475c36e126eb27","at":"+358","box":"d","what":"mm_gen_7_7_2_subset-statement: a whole number is no longer drawn, so only one statement is true."},
+ {"key":"e95a7a0480f3e6c8","at":"+5044","box":"d","what":"mm_gen_7_7_6D_die-greater: the prompt says to write the probability as a fraction, the only form the key took to every place."},
+ {"key":"f1cd20a888425451","at":"+6207,5","box":"d","what":"mm_gen_7_7_6G_part-to-part: a ratio written a:b or a to b is right too."},
++{"key":"f592821b4fd2bcd2","at":"+9292","box":"d","what":"A fix (the lanes lead, 2026-12-22): content only, the grade 7 seed kept by hand with drafts/grade7.json. The products in the options of 7.9C decomposition-choice have their multiplication sign (3 times 8 was printed 38), and the solution prints the expression instead of the option code."},
++{"key":"f706ca463f2d34b4","at":"+9271","box":"d","what":"A fix (the lanes lead, 2026-12-22): content only, the grade 7 seed kept by hand with drafts/grade7.json. The products in the options of 7.9C decomposition-choice have their multiplication sign (3 times 8 was printed 38), and the solution prints the expression instead of the option code."},
+ {"key":"fce8985355f7e91d","at":"+6775","box":"d","what":"mm_gen_7_7_6I_die-experimental: the prompt says to write the probability as a fraction, the only form the key took to every place."},
+ {"key":"fe6030b18d19c6b2","at":"+10051","box":"d","what":"mm_gen_7_7_10B_greater-ray: the box asks for the graph the prompt asks for, and nothing the prompt does not."},
+ {"key":"fe6030b18d19c6b2#2","at":"+10127","box":"d","what":"mm_gen_7_7_10B_at-least-ray: the box asks for the graph the prompt asks for, and nothing the prompt does not."},
 diff --git a/docs/plans/switch-ledger/notes/path-bank-domain-range-labels.md b/docs/plans/switch-ledger/notes/path-bank-domain-range-labels.md
 new file mode 100644
 index 000000000..0ae8b6d22
@@ -121,20 +145,23 @@ index 000000000..481ff437e
 +
 +If no student has worked on it, the question is replaced in place. If one has, the old question is retired and the corrected one is added after it. After a repair on an assignment students had already worked on, the search still lists the old question. That is expected: it is kept, retired, for the record. **Marks already given do not change by themselves;** whether to look at them again is the owner's decision.
 diff --git a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
-index a5ef740ed..e59563d3e 100644
+index 7ba76cce4..8dd2859ee 100644
 --- a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
 +++ b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
-@@ -1,6 +1,6 @@
+@@ -1,8 +1,10 @@
  [
-+{"key":"0fc17e8590d72bd3","at":"+20","box":"c","what":"The browser Path release identity, regenerated by npm run release:path:build because the bank content changed (release id, content hash and build time only). No behaviour change beyond naming the new release."},
  {"key":"132e196e983ffe3b","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
--{"key":"15a99334cff46324","at":"+13,2","box":"c","what":"The browser Path release identity, regenerated by npm run release:path:build because the Algebra I bank content changed (release id, content hash and build time only). No behaviour change beyond naming the new release."},
+ {"key":"2d7b24a0b9943420","at":"+20","box":"c","what":"The browser Path release identity, regenerated by npm run release:path:build because the bank content changed (release id, content hash and build time only). No behaviour change beyond naming the new release."},
++{"key":"43bec532210ad5f8","at":"+13,2","box":"c","what":"The browser Path release identity, regenerated by npm run release:path:build because the bank content changed (release id, content hash and build time only). No behaviour change beyond naming the new release."},
+ {"key":"6a199215bde18b65","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
  {"key":"7ac035b988fc7bfb","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
--{"key":"e381fd9fdbea6905","at":"+20","box":"c","what":"The browser Path release identity, regenerated by npm run release:path:build because the Algebra I bank content changed (release id, content hash and build time only). No behaviour change beyond naming the new release."}
-+{"key":"f54dabacac2d5372","at":"+13,2","box":"c","what":"The browser Path release identity, regenerated by npm run release:path:build because the bank content changed (release id, content hash and build time only). No behaviour change beyond naming the new release."}
+ {"key":"a9ca905bc1fff817","at":"+13,2","box":"c","what":"The browser Path release identity, regenerated by npm run release:path:build because the bank content changed (release id, content hash and build time only). No behaviour change beyond naming the new release."},
+-{"key":"b033d2d3372ce2ba","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."}
++{"key":"b033d2d3372ce2ba","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
++{"key":"e5b7b11b6f0eb203","at":"+20","box":"c","what":"The browser Path release identity, regenerated by npm run release:path:build because the bank content changed (release id, content hash and build time only). No behaviour change beyond naming the new release."}
  ]
 diff --git a/drafts/algebra1.json b/drafts/algebra1.json
-index 8ea3d027a..a4b6e62bd 100644
+index 1b11a3dd9..ecfd4cad7 100644
 --- a/drafts/algebra1.json
 +++ b/drafts/algebra1.json
 @@ -81,7 +81,7 @@
@@ -302,10 +329,10 @@ index 79db661d1..2abc66b66 100644
                "expected": "{{start}}<=V and V<={{maxV}}",
                "accepted": [
 diff --git a/drafts/grade7.json b/drafts/grade7.json
-index a9dac7c42..c839ad2a2 100644
+index 2650cf19f..4dbc8653e 100644
 --- a/drafts/grade7.json
 +++ b/drafts/grade7.json
-@@ -9236,7 +9236,7 @@
+@@ -9247,7 +9247,7 @@
        ],
        "courseId": "grade7",
        "familyId": "mathmaster:7.9C:gen-decomposition-choice",
@@ -314,7 +341,7 @@ index a9dac7c42..c839ad2a2 100644
        "questionType": "response",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -9253,15 +9253,15 @@
+@@ -9264,15 +9264,15 @@
        "choices": [
          {
            "id": "right",
@@ -333,7 +360,7 @@ index a9dac7c42..c839ad2a2 100644
          }
        ],
        "responseFields": [
-@@ -9278,7 +9278,7 @@
+@@ -9289,7 +9289,7 @@
            "The rectangle contributes $wh$.",
            "The triangle contributes $bt/2$, so the correct model adds those terms."
          ],
@@ -343,17 +370,17 @@ index a9dac7c42..c839ad2a2 100644
        "attemptFeedback": [
          "Recheck the relationship and your operation before trying again."
 diff --git a/functions-path-admin/release/coursePathReleaseV2.manifest.json b/functions-path-admin/release/coursePathReleaseV2.manifest.json
-index 39969606e..669bc0629 100644
+index f5b4a6a59..cbb800630 100644
 --- a/functions-path-admin/release/coursePathReleaseV2.manifest.json
 +++ b/functions-path-admin/release/coursePathReleaseV2.manifest.json
 @@ -2,8 +2,8 @@
    "schemaVersion": 1,
    "compilerSchemaVersion": 2,
    "releaseLine": "course",
--  "releaseId": "course-path-v2-ef39a8953298c910",
--  "contentHash": "ef39a8953298c910b5b4d3c18781a96ef39114453772419efaff38f49592d8dc",
-+  "releaseId": "course-path-v2-4912ba0563a6777b",
-+  "contentHash": "4912ba0563a6777b1787dd39376bb7f4154d12f27288481e017fd747587e5a6b",
+-  "releaseId": "course-path-v2-5f9351e881eab11e",
+-  "contentHash": "5f9351e881eab11e133e03aa137b6a655e6d63a51368af587256a0faa87fa488",
++  "releaseId": "course-path-v2-abc8e4f58384b4f6",
++  "contentHash": "abc8e4f58384b4f66eabdcb7f2b116b64770d634d18e2c80515e5909812e6541",
    "questionCount": 1161,
    "courses": [
      "grade6",
@@ -361,10 +388,10 @@ index 39969606e..669bc0629 100644
      {
        "courseId": "grade7",
        "file": "grade7_pathQuestionBank_seed.json",
--      "sha256": "163edb4c705ad2df99aec73fc1bf012a6eee39a0189512e1775c5c750900522b",
--      "bytes": 429682
-+      "sha256": "b62a63904808fd104aea1111cd28256ea1cd61ac53ba1515d71ca0e90c0e923c",
-+      "bytes": 429752
+-      "sha256": "071fffeafcb9a65ba1c8d48a350a57d129d4f78a5009971c6005dfd89fa90f8a",
+-      "bytes": 430161
++      "sha256": "c0ad3d5ef09372e99c878b8d5003f9f184f2cd6198752e69a3756bf4c68d454a",
++      "bytes": 430231
      },
      {
        "courseId": "grade8",
@@ -372,10 +399,10 @@ index 39969606e..669bc0629 100644
      {
        "courseId": "algebra1",
        "file": "algebra1_pathQuestionBank_seed.json",
--      "sha256": "89fd5a604d04f3992ae1c37e87ccd1a02cd3531d5f5fdec4967e1349ef156e6c",
--      "bytes": 941777
-+      "sha256": "1fb311a17bb87fab9b3bd36cf928e115832abf83598c020cd83e35c3502e9b27",
-+      "bytes": 941787
+-      "sha256": "24f24992b0956b00d290c98aae0dc07fd13d9e5844da7f55d0c44ca3d8780845",
+-      "bytes": 945416
++      "sha256": "c81eed2054d4ced4ddd6345230ea6cac3321f307c5e49b42fd88da3e2e05c4f9",
++      "bytes": 945426
      },
      {
        "courseId": "algebra2",
@@ -401,17 +428,17 @@ index 39969606e..669bc0629 100644
      }
    ],
    "build": {
--    "builtAt": "2026-12-23T15:24:31.493Z",
-+    "builtAt": "2026-12-23T15:45:08.410Z",
+-    "builtAt": "2026-12-23T16:36:27.251Z",
++    "builtAt": "2026-12-23T16:36:34.589Z",
      "builtBy": "scripts/build-course-path-release-v2.mjs",
-     "gitCommit": "dc8f618d28a3abd9c4eacbcfd8cffc52409ca311",
+     "gitCommit": "c31cb695c453567423cecdfc0fd260ceb12fc8c8",
      "nodeVersion": "v22.24.0",
--    "certificationMs": 1159
-+    "certificationMs": 1847
+-    "certificationMs": 1599
++    "certificationMs": 1530
    }
  }
 diff --git a/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
-index 27dce57f3..3584f84ae 100644
+index 1940b0a46..6dc2bd7c5 100644
 --- a/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
 +++ b/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
 @@ -85,7 +85,7 @@
@@ -493,10 +520,10 @@ index 4033a70c6..5d73552b9 100644
            "answer!=d_forgotFinalStep",
            "answer!=d_usedGivenValue",
 diff --git a/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json
-index a987e2d95..20b8143e3 100644
+index 09fb176db..2b2140b43 100644
 --- a/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json
 +++ b/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json
-@@ -9236,7 +9236,7 @@
+@@ -9247,7 +9247,7 @@
        ],
        "courseId": "grade7",
        "familyId": "mathmaster:7.9C:gen-decomposition-choice",
@@ -505,7 +532,7 @@ index a987e2d95..20b8143e3 100644
        "questionType": "response",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -9253,15 +9253,15 @@
+@@ -9264,15 +9264,15 @@
        "choices": [
          {
            "id": "right",
@@ -524,7 +551,7 @@ index a987e2d95..20b8143e3 100644
          }
        ],
        "responseFields": [
-@@ -9278,7 +9278,7 @@
+@@ -9289,7 +9289,7 @@
            "The rectangle contributes $wh$.",
            "The triangle contributes $bt/2$, so the correct model adds those terms."
          ],
@@ -611,7 +638,7 @@ index 81812f492..dc240d218 100644
      activityRole: 'practice',
      difficultyBand,
 diff --git a/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json b/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
-index 27dce57f3..3584f84ae 100644
+index 1940b0a46..6dc2bd7c5 100644
 --- a/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
 +++ b/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
 @@ -85,7 +85,7 @@
@@ -693,10 +720,10 @@ index 4033a70c6..5d73552b9 100644
            "answer!=d_forgotFinalStep",
            "answer!=d_usedGivenValue",
 diff --git a/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json b/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json
-index a987e2d95..20b8143e3 100644
+index 09fb176db..2b2140b43 100644
 --- a/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json
 +++ b/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json
-@@ -9236,7 +9236,7 @@
+@@ -9247,7 +9247,7 @@
        ],
        "courseId": "grade7",
        "familyId": "mathmaster:7.9C:gen-decomposition-choice",
@@ -705,7 +732,7 @@ index a987e2d95..20b8143e3 100644
        "questionType": "response",
        "activityRole": "practice",
        "difficultyBand": 4,
-@@ -9253,15 +9253,15 @@
+@@ -9264,15 +9264,15 @@
        "choices": [
          {
            "id": "right",
@@ -724,7 +751,7 @@ index a987e2d95..20b8143e3 100644
          }
        ],
        "responseFields": [
-@@ -9278,7 +9278,7 @@
+@@ -9289,7 +9289,7 @@
            "The rectangle contributes $wh$.",
            "The triangle contributes $bt/2$, so the correct model adds those terms."
          ],
@@ -734,24 +761,24 @@ index a987e2d95..20b8143e3 100644
        "attemptFeedback": [
          "Recheck the relationship and your operation before trying again."
 diff --git a/src/platform/path/pathReleaseManifest.generated.js b/src/platform/path/pathReleaseManifest.generated.js
-index 89d8b8e17..aca1c58c9 100644
+index 8c595ed60..63240d9ad 100644
 --- a/src/platform/path/pathReleaseManifest.generated.js
 +++ b/src/platform/path/pathReleaseManifest.generated.js
 @@ -10,14 +10,14 @@
  // rather than silently publishing against stale assumptions.
  
  export const DEPLOYED_COURSE_PATH_RELEASE = Object.freeze({
--  releaseId: "course-path-v2-ef39a8953298c910",
--  contentHash: "ef39a8953298c910b5b4d3c18781a96ef39114453772419efaff38f49592d8dc",
-+  releaseId: "course-path-v2-4912ba0563a6777b",
-+  contentHash: "4912ba0563a6777b1787dd39376bb7f4154d12f27288481e017fd747587e5a6b",
+-  releaseId: "course-path-v2-5f9351e881eab11e",
+-  contentHash: "5f9351e881eab11e133e03aa137b6a655e6d63a51368af587256a0faa87fa488",
++  releaseId: "course-path-v2-abc8e4f58384b4f6",
++  contentHash: "abc8e4f58384b4f66eabdcb7f2b116b64770d634d18e2c80515e5909812e6541",
    schemaVersion: 1,
    compilerSchemaVersion: 2,
    questionCount: 1161,
    courses: Object.freeze(["grade6","grade7","grade8","algebra1","algebra2"]),
    courseCounts: Object.freeze({"grade6":237,"grade7":212,"grade8":227,"algebra1":245,"algebra2":240}),
--  builtAt: "2026-12-23T15:24:31.493Z",
-+  builtAt: "2026-12-23T15:45:08.410Z",
+-  builtAt: "2026-12-23T16:36:27.251Z",
++  builtAt: "2026-12-23T16:36:34.589Z",
  });
  
  export default DEPLOYED_COURSE_PATH_RELEASE;

@@ -5,6 +5,10 @@
 // Reads typing.json, writes typed.jsonl: [toolProfile, answerFormat, typed, sent].
 // Goes on where it stopped. A page answer is read twice, 60 ms apart, and typed
 // again (three tries) when the two differ or keys went missing.
+//
+// Shift is really held for a character that needs it. Playwright's own type()
+// sends "|" without Shift, and the math editor reads that key as "\\": the bar
+// and all after it vanish. No student meets that; a survey would call it a fault.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -18,6 +22,15 @@ const waiting = JSON.parse(fs.readFileSync(path.join(out, 'typing.json'), 'utf8'
 const LIMIT = Number(process.env.LIMIT || waiting.length);
 waiting.length = Math.min(waiting.length, LIMIT);
 console.log(`${done.size} typed before, ${waiting.length} to type`);
+
+const SHIFTED = { '~': 'Backquote', '!': 'Digit1', '@': 'Digit2', '#': 'Digit3', $: 'Digit4', '%': 'Digit5', '^': 'Digit6', '&': 'Digit7', '*': 'Digit8', '(': 'Digit9', ')': 'Digit0', _: 'Minus', '+': 'Equal', '{': 'BracketLeft', '}': 'BracketRight', '|': 'Backslash', ':': 'Semicolon', '"': 'Quote', '<': 'Comma', '>': 'Period', '?': 'Slash' };
+const press = async (page, typed, delay) => {
+  for (const character of typed) {
+    const code = SHIFTED[character] || (/[A-Z]/.test(character) ? `Key${character}` : null);
+    if (code) { await page.keyboard.down('Shift'); await page.keyboard.press(code); await page.keyboard.up('Shift'); } else await page.keyboard.type(character);
+    await page.waitForTimeout(delay);
+  }
+};
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium', args: ['--no-sandbox'] });
 let turn = 0;
@@ -39,7 +52,7 @@ const worker = async () => {
       await page.locator(`[data-turn="${id}"] math-field`).click();
       await page.waitForFunction(() => document.activeElement?.tagName === 'MATH-FIELD', null, { timeout: 5000 });
       await page.waitForTimeout(40 + attempt * 200);
-      await page.keyboard.type(typed, { delay: 4 + attempt * 20 });
+      await press(page, typed, 4 + attempt * 20);
       await page.waitForTimeout(40);
       const first = await page.evaluate(() => window.__sent());
       await page.waitForTimeout(60);
