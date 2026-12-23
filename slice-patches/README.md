@@ -51,3 +51,5 @@ Apply these in this order on `main` `06dfdc163` with pull request 931 merged. Ea
 | `PR-2-COURSE.patch` | 2-COURSE | `d598306d5` | `2ccf4b2b8` | `09fce046389962c970b7786884e812b17613ee8532f80f796aa4fb941649ca25` |
 | `PR-3-WORDING-AND-EXPLANATIONS.patch` | 3-WORDING and 4-EXPLANATIONS | `35ce08c67` | `f29bee80b` | `c35b4dc3fc754b4cc5b8174c0ec320ba070c748398137427c4fe1d71a3d9d14e` |
 | `PR-4-TAGS.patch` | 5-TAGS | `8d4be6ae1` | `8d98028d3` | `8e1e518711292f67315c1c12699a6f24d0bda02da5d04d79a326a5da3e924f9d` |
+
+**Gates.** One full run on the last file's tree, which holds all four: 22,348 tests, 22,346 pass, 0 fail, 2 skipped as on `main`. Lint and build exit 0, and first load is within the baseline. The ledger exits 0 for each file on the one before it. The four also apply on `main` `44403d0d1` with #931.
