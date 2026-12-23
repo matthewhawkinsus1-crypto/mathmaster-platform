@@ -1,8 +1,8 @@
 # Small polish fixes waiting for your yes
 
-23 December 2026, 17:47 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 37, 154 rows.** Groups 17 to 37 are new; 34 to 37 were added at 17:47. **Ten rows were answered since by your numbered questions:** the eight wording rows in group 20 (Q291) and rows 493 and 507 in group 28 (Q302). They are not counted here. **One row is on hold, 346: a yes to its group does not cover it yet.** Rows 159, 411, 495 and 496 are off hold. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
+23 December 2026, 18:51 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 38, 155 rows.** Groups 17 to 38 are new; 38 was added at 18:51, and 34 to 37 at 17:47. **Ten rows were answered since by your numbered questions:** the eight wording rows in group 20 (Q291) and rows 493 and 507 in group 28 (Q302). They are not counted here. **One row is on hold, 346: a yes to its group does not cover it yet.** Rows 159, 411, 495 and 496 are off hold. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
 
-**To answer:** "Yes to polish group 1", or "Yes to polish group 1, but not row 38". Words in quotes are new words on the screen. Where no words are quoted, only the look changes.
+**To answer:** "Yes to polish group 1", or "Yes to polish group 1, but not row 38". Words in quotes are new words on the screen. Where no words are quoted, only the look changes. **Please say "polish group" or "row" with the number.** The polish fixes lane has made a list of its own patches numbered 1 to 73, and those are not the same numbers.
 
 | Group | Screens | Rows | Added to the first page load |
 |---|---|---|---|
@@ -43,6 +43,7 @@
 | 35 | New: Live Challenge at large text | 2 | nothing |
 | 36 | New: teachers and administrators | 12 | 27 bytes for teachers (row 439), 17 (rows 127 and 390); the rest nothing, or up to 15 |
 | 37 | New: Live Challenge before a demo | 7 | row 536: 17 bytes; the rest: not looked up |
+| 38 | New: an exit ticket whose timing is off | 1 | about 10 to 20 bytes; you accepted them in Q304 |
 
 For size: a teacher's first page is about 800,000 bytes, a student's about 690,000. The student's page has only about 1,000 bytes left before our own size check fails, so the four sign-in fixes use a sixth of that.
 
@@ -465,7 +466,7 @@ The sentence you chose in Q294, "No students yet. Students appear here once they
 
 ## Group 37 (new): Live Challenge before a demo
 
-A lane played every game with three made-up students, as a visitor would. Audit eleven wrote "take" for all seven, from reading the program; it did not look in a browser. The lane's whole test suite is clean on them together (22,411 passed, none failed), but for one test added to row 539 since. No switches.
+A lane played every game with three made-up students, as a visitor would. Audit eleven wrote "take" for all seven, from reading the program, and has since run the games' own checks in a browser with them in. The lane's whole test suite is clean on them together (22,411 passed, none failed), but for one test added to row 539 since. No switches.
 
 | Row | Today | After | Check |
 |---|---|---|---|
@@ -477,12 +478,20 @@ A lane played every game with three made-up students, as a visitor would. Audit 
 | 542 | Setup says the class sees the top 5. With 3 students the standings show no names. | It adds: "With 3 players or fewer the standings show no names; choose Full standings to show them." | `33525fd3dcdd` |
 | 543 | The report after a game says "texas:A.3E". | "A.3E". | `d1b0a058143a` |
 
+## Group 38 (new): an exit ticket whose timing is off
+
+Audits four and eleven wrote "take", and the lane's whole test suite is clean (22,459 tests, none failed). **It needs a server update, not only the website.** It goes in after row 516, or with it.
+
+| Row | Today | After | Check |
+|---|---|---|---|
+| 405 | A teacher turns the exit ticket's timing off. At the usual closing time, five minutes before the bell, the server still hands it in. An answer only chosen is marked wrong, and a question not reached counts 0. | It stays open until the lesson itself closes. **To know:** Assignment Review has turned the timing off on some lessons where nobody chose that; those stay open longer too. Row 516 stops new ones. Grades already final are not repaired. | `aeb621c6` |
+
 ## Left out
 
 - **Row 341** (Submit ends a student's test without asking): you said yes with Q280. It is in pull request #944.
 - **You have said yes already, by number:** rows 494 (Q319), 516 (Q315), 522 (Q313), 232 (Q306), 194, 517, 518, 519 and 520 (Q322), and twenty rows from the tool-sample lane (Q316). They are not on this page.
-- **Two fixes for one fault:** row 83 (the 3-2-1 box in Live Challenge) and row 3 (no equation on the projector). Two lanes mended each, so one must be chosen before I ask you. Rows 34, 35 and 36, which you have said yes to, now have a second fix as well.
-- **Next, when their checks are clean:** row 254, and 499 with 526.
+- **Two fixes for one fault:** row 83 (the 3-2-1 box in Live Challenge). Audit eleven is to choose one. **Row 3** (no equation on the projector): the integrator chose the Live Challenge lane's fix; it is being checked again. Rows 34, 35 and 36: the fixes you said yes to stand.
+- **Next, when their checks are clean:** rows 3, 83, 254, 533, 534 and 537, and 499 with 526.
 
 ## Notes
 
