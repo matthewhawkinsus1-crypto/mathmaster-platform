@@ -1,7 +1,7 @@
 # Secure Test: the question beside the calculator and the reference sheet
 
 - **State (2026-12-23):** one safeguard and two forms of one change delivered, in [`slice-patches/`](../../../slice-patches/README.md). All **wait for the owner's yes**.
-- **Newest (13:45 UTC):** main is `0d0883f236ff`. All seven patches apply unchanged; runs already going are labelled with their own base. The seventh, `ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE`, is cut on top of the three sheet patches and **held for the owner's choice**: [the sheet and the strip side by side](secure-test-squeeze/shots/17-short-phone-strip.jpg). Its full suite passed on `5e709c6d28ac`. Trees and results: the patches' README, "On the newest main".
+- **Newest (13:45 UTC):** main is `0d0883f236ff`. All seven patches apply unchanged; runs already going are labelled with their own base. The seventh, `ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE`, is cut on top of the three sheet patches and **held for the owner's choice**: [the sheet and the strip side by side](secure-test-squeeze/shots/17-short-phone-strip.jpg). A fourth cut keeps the student's place; its full suite is still to run. **Results and pictures 01 to 16 were drawn in the wrong font**: see the README, "Which font". Trees and results: the patches' README, "On the newest main".
 - **Main measured:** `5f52032a5c5c`. Made-up students only, Firebase emulators, inside a network with no way out.
 
 ## Deliveries

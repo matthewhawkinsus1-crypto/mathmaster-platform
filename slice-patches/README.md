@@ -226,17 +226,17 @@ At the last sizes the answer box is out of sight until the student scrolls or cl
 
 | | |
 | --- | --- |
-| sha256 | `23a65101a0bf7e6f25228459e516a4c1ee784015c5e8ca2511a429b9ef76265e` |
+| sha256 | `6a685f7f8d12b0f84b72c47a51878124d5a87709914ecb7c47b7b14714c02581` |
 | base | main `5e709c6d28ac`, then the three sheet patches (tree `64307424b1cc`) |
-| tree after | `e861c29fb0b7c7b14e22bfec28d67bdb13e89cbe` |
+| tree after | `8ef2a8380862c1996356f09f10d031400fbc99d1` |
 | server functions touched | none |
 | first load, by content | 0 bytes on all three pages; no file changed |
 
-Two earlier cuts are dead. `1192af6a`: a fraction touched the name above it. `a4c127df`: its new browser check did not use the school clock, and the platform test for that went red. The audit found both. **Student-polish audit: TAKE WITH CHANGE**, once the owner says yes; this cut has both changes.
+Three earlier cuts are dead. `1192af6a`: a fraction touched the name above it. `a4c127df`: its new browser check did not use the school clock, and the platform test for that went red. The audit found both, and took the third cut, `23a65101`. This lane then found a fault in that one: **closed and opened again, the strip went back to formula 1.** This cut keeps the place. The audit has not seen it yet.
 
 **Who gets it: most iPhones, not only small phones.** With Safari's own bars showing, the iPhones from 12 to 17 are 629 to 746 high, except the 16 and 17 Pro Max (763). Most larger Android phones are taller and keep the sheet. The audit pointed this out; the sizes are from Playwright's device list.
 
-**The choice.** On the shortest phones the sheet as audited leaves 16 to 42 pixels of the work in sight; at 390 by 664, an ordinary iPhone, 66 (the audit's figure, and 241 with the strip). The strip shows the answer box and Submit whole. Its cost: a student sees one formula at a time, never two together, and no group headings. [Pictures side by side](../docs/handoffs/lanes/secure-test-squeeze/shots/17-short-phone-strip.jpg)
+**The choice.** On the shortest phones the sheet as audited leaves 16 to 42 pixels of the work in sight; at 390 by 664, an ordinary iPhone, 65 (240 with the strip). The strip shows the answer box and Submit whole. Its cost: a student sees one formula at a time, never two together, and no group headings. [Pictures side by side](../docs/handoffs/lanes/secure-test-squeeze/shots/17-short-phone-strip.jpg)
 
 **When.** Only on an upright phone under 750 high, or under 750 times the student's text size. At 390 by 844 and ordinary text the screen is the same picture, pixel for pixel. The browser smooths four rows of one card's corners in one of two ways from run to run; both trees gave both pictures.
 
@@ -250,7 +250,8 @@ Two earlier cuts are dead. `1192af6a`: a fraction touched the name above it. `a4
 - It found three faults in the first draft, all mended: the browser moved some formulas 12 to 16 pixels off as they were first drawn; at 200% text two denominators were cut; a long name was cut.
 - Added for the audit: every formula stands at least 4 pixels clear of its name (red without the change: 0 on all 16), and the platform test now holds the strip's marks and that an arrow goes one formula.
 - Eight mutations on the first cut, each red: browser anchoring back on, swipe passed to the page, sideways swipe passed on, headings hidden from a screen reader too, no stop on a whole formula with reduced motion, text size ignored, switch point moved, and the patch left out.
-- `tests/browser/assignmentReferenceSheetRoom.mjs`: all pass.
+- Closed on formula 7 and opened again: formula 7. Red without the change (formula 1).
+- In CI's fonts, all of it: the strip's check 35 of 35, `assignmentReferenceSheetRoom.mjs` 36 of 36, 390 by 844 the same picture.
 - `tests/platform/referenceSheetShell.test.mjs`: 11 pass. Ledger against the three sheet patches: exit 0.
 - Full suite, the tools tests, CI's plain checks and CI's browser jobs: see [the newest main](#on-the-newest-main).
 
@@ -343,6 +344,24 @@ Save-retry V5 alone: the same product code both ways, and the same clash in the 
 
 The ledger's record is written for one step at a time. Each sheet patch exits 0 on the one before it. **Two or more of the four sheet patches in one pull request exit 1**, and the record must be redone for the sum: `node scripts/switch-ledger.mjs --base <main> --write-pending --prune`, then a box for each entry. Done that way for a test tree, all seven patches together exit 0 against main. The audit found this for the sheet patches.
 
+**The strip and form 2 together:** `secureExamToolRoom.mjs`, form 2's hand-run check, goes red at one line, "assignment, 700x700". At that size the sheet is now a strip, which scrolls its list and not the panel the check reads. The strip's own check holds the same promise. The patch that lands second must move that size to 700 by 800, where the sheet is still a sheet; the audit should read that edit.
+
+# Which font
+
+These containers draw text in Inter; CI draws it in the wider DejaVu Sans (`tests/browser/support/ciFonts.conf`). The lead's ruling of 14:12 UTC: a layout result made in Inter is not counted.
+
+Run again in CI's fonts, on `0d0883f236ff`:
+
+| Check | with the patches | main alone |
+| --- | --- | --- |
+| `referenceSheetStrip.mjs` | 35 of 35 | red (shown in Inter) |
+| `assignmentReferenceSheetRoom.mjs` | 36 of 36 | red (shown in Inter) |
+| `secureExamWideTool.mjs` | 12 of 12 | red (shown in Inter) |
+| `secureExamScratchpad.mjs` | 20 of 20; behaviour, not layout | red (shown in Inter) |
+| `secureExamToolRoom.mjs` | 379 right, 1 miss (above) | 32 misses |
+
+The first two ran on `5e709c6d28ac`; the files they open are the same on both mains. **Not counted until run again:** the layout parts of CI's browser jobs below, and this lane's own walks of a teacher's Test. **Pictures 01 to 16 are in Inter.** Picture 17 is in CI's fonts.
+
 # On the newest main
 
 Main moved five times since `2e9ff54b9927`: `c9734b4b6bbe`, `5e709c6d28ac`, `480698680928`, `474dd9eef5ed` and `0d0883f236ff`. No file these patches touch changed. These patches are `src/` and tests only, and none touches `src/App.jsx`, the lazy screens or `vite.config.js`. **All apply unchanged, with the same sha256.**
@@ -355,7 +374,7 @@ Main moved five times since `2e9ff54b9927`: `c9734b4b6bbe`, `5e709c6d28ac`, `480
 | `ASSIGNMENT-SHEET-BESIDE-QUESTION` | `4322717e09a2` | `aa5a496f6775` |
 | `ASSIGNMENT-SHEET-ON-A-PHONE`, on the one above | `c4dd679d6aa4` | `3e59f2b601fa` |
 | `ASSIGNMENT-SHEET-BESIDE-WORK-VIEW`, on the two above | `64307424b1cc` | `562f577c9000` |
-| `ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE`, on the three above | `e861c29fb0b7` | `8c0b85025602` |
+| `ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE`, on the three above | `8ef2a8380862` | `27c175e941bd` |
 
 **The first six together on `c9734b4b6bbe`** (tree `24a5f67fb8f3`, its ledger redone for the test):
 
@@ -363,16 +382,18 @@ Main moved five times since `2e9ff54b9927`: `c9734b4b6bbe`, `5e709c6d28ac`, `480
 - `tests/tools`: 2,029 run, 2,029 pass, exit 0.
 - CI's plain checks (`audits-and-builds`): all 21 steps exit 0.
 
-**The strip on `5e709c6d28ac`, with the three sheet patches** (tree `e861c29fb0b7`), nothing else running:
+**The strip's third cut on `5e709c6d28ac`, with the three sheet patches** (tree `e861c29fb0b7`), nothing else running. The fourth cut's suite is still to run:
 
 - `tests/platform`, four shards: 22,221 run, 22,219 pass, 0 fail, 2 skipped. Every shard exit 0.
 - `tests/tools`: 2,031 run, 2,031 pass. CI's plain checks: all 21 steps exit 0.
 
 **The first six together on `5e709c6d28ac`:** `tests/tools` 2,031 of 2,031, all 21 plain steps exit 0, and four platform tests nearest the patches 41 of 41, `switchLedger` among them.
 
-**All seven together on `0d0883f236ff`:** the tools tests, plain checks, platform tests near the patches, first load and browser jobs are running; results come here. The ledger, with its record redone, exits 0.
+**All seven together on `0d0883f236ff`, with the strip's third cut** (tree `1b0c6b366ce6`): `tests/tools` 2,031 of 2,031, all 21 plain steps exit 0, 2,753 platform tests near the patches all pass, first load 0 bytes by content on all three pages, ledger exit 0 with its record redone. With the fourth cut the tree is `e8856816154f`, ledger exit 0.
 
 # CI's browser checks
+
+**Every result in this table was drawn in Inter, so its layout parts are not counted.** The same jobs are running again in CI's fonts, with all seven patches on `0d0883f236ff`.
 
 Each job replayed as its workflow file writes it, with the first six patches together. Main alone on `2e9ff54b9927`: CI's own run 51261092933, a success. Main alone on `c9734b4b6bbe`: CI's own run 51305968648, a success (101 jobs passed, 3 nightly ones skipped). `5e709c6d28ac` never got a CI result.
 

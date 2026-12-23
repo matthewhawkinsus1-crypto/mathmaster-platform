@@ -1,9 +1,9 @@
 diff --git a/docs/plans/switch-ledger/notes/assignment-reference-sheet-strip.md b/docs/plans/switch-ledger/notes/assignment-reference-sheet-strip.md
 new file mode 100644
-index 000000000..89571693c
+index 000000000..9b255613d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/assignment-reference-sheet-strip.md
-@@ -0,0 +1,21 @@
+@@ -0,0 +1,22 @@
 +# On a short phone the reference sheet is a strip (lane: secure Test squeeze)
 +
 +`src/components/assessment/AssignmentReferenceSheet.jsx`, box **d**. On top of the three sheet patches. It changes what students see, so it **waits for the owner's yes**, and the owner chooses between it and the sheet as it was. There is no switch: it acts at once.
@@ -17,6 +17,7 @@ index 000000000..89571693c
 +- The sheet is a strip one formula tall, 104 pixels at ordinary text.
 +- It says which formula shows: "3 of 16".
 +- Beside it are Close and two arrows, "Previous formula" and "Next formula". A swipe, the arrows, the arrow keys, Home and End all move by one whole formula.
++- Closed and opened again, it shows the formula it was left on.
 +- The title and the group headings are not drawn. A screen reader still reads them, in order.
 +- A swipe never moves the page behind, nor goes back in the browser.
 +- With reduced motion nothing glides.
@@ -26,7 +27,7 @@ index 000000000..89571693c
 +
 +Tests: `tests/platform/referenceSheetShell.test.mjs` and the hand-run `tests/browser/referenceSheetStrip.mjs`, on the real app in memory.
 diff --git a/docs/plans/switch-ledger/src/components/assessment/AssignmentReferenceSheet.jsx.json b/docs/plans/switch-ledger/src/components/assessment/AssignmentReferenceSheet.jsx.json
-index 338316aa5..27353b86e 100644
+index 338316aa5..14c21a3b1 100644
 --- a/docs/plans/switch-ledger/src/components/assessment/AssignmentReferenceSheet.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/assessment/AssignmentReferenceSheet.jsx.json
 @@ -1,22 +1,39 @@
@@ -34,9 +35,9 @@ index 338316aa5..27353b86e 100644
 +{"key":"036cb7a02ad3a4f6","at":"+266","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
  {"key":"0df865d63402436d","at":"+58,21","box":"d","what":"what a student sees, waits for the owner's yes: Work View ends where an assignment's open reference sheet begins, so its Close, Submit and answer box are in reach (assignment-reference-sheet-work-view)"},
  {"key":"0f2140f448d746a7","at":"+224","box":"d","what":"what a student sees, waits for the owner's yes: Work View ends where an assignment's open reference sheet begins, so its Close, Submit and answer box are in reach (assignment-reference-sheet-work-view)"},
-+{"key":"181edeb75b5a9be0","at":"+90,72","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
  {"key":"27912a5734d300ba","at":"+196,7","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"},
 +{"key":"32f584affa28722d","at":"+257,4","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
++{"key":"3bd341ae63bb1cdd","at":"+90,76","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
  {"key":"3cc8c730d5d01dea","at":"+93,4","box":"d","what":"a fix: on a small screen an assignment's reference sheet sits beside the question, not over half of it (assignment-reference-sheet-room)"},
  {"key":"428d728b2a3f29b2","at":"+102,4","box":"d","what":"a fix: on a small screen an assignment's reference sheet sits beside the question, not over half of it (assignment-reference-sheet-room)"},
  {"key":"4655daf92e062a61","at":"+233","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"},
@@ -70,7 +71,7 @@ index 338316aa5..27353b86e 100644
  {"key":"f2bbed91fe5c72cf","at":"+139","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"}
  ]
 diff --git a/src/components/assessment/AssignmentReferenceSheet.jsx b/src/components/assessment/AssignmentReferenceSheet.jsx
-index 6c6ed969a..9fcfa61ec 100644
+index 6c6ed969a..07de530d2 100644
 --- a/src/components/assessment/AssignmentReferenceSheet.jsx
 +++ b/src/components/assessment/AssignmentReferenceSheet.jsx
 @@ -35,6 +35,12 @@ import { useExamToolRoom, useNarrowScreen } from './examToolDrawerHooks.js';
@@ -111,7 +112,7 @@ index 6c6ed969a..9fcfa61ec 100644
  const ROOM_BESIDE = `
  ${VIEW} { right: ${WIDTH_BESIDE_WORK_VIEW}; }
  @media (orientation: landscape) and (max-height: 500px) {
-@@ -76,13 +87,85 @@ ${VIEW} { right: ${WIDTH_BESIDE_WORK_VIEW}; }
+@@ -76,13 +87,89 @@ ${VIEW} { right: ${WIDTH_BESIDE_WORK_VIEW}; }
    ${VIEW} :is(.mathmaster-tool-split, .mathmaster-tool-grid) { grid-template-columns: minmax(0, 1fr) !important; }
  }`;
  
@@ -139,6 +140,8 @@ index 6c6ed969a..9fcfa61ec 100644
 +const useStrip = (listRef, on) => {
 +  const [place, setPlace] = useState({ at: 0, stops: 1, formulas: 0, name: '' });
 +  const settle = useRef(0);
++  // Kept while the sheet is closed: a student who closes it to type comes back to the same formula.
++  const kept = useRef(0);
 +  const read = () => {
 +    const list = listRef.current;
 +    const stops = list ? [...list.querySelectorAll(STOPS)] : [];
@@ -148,6 +151,7 @@ index 6c6ed969a..9fcfa61ec 100644
 +  };
 +  const show = () => {
 +    const { stops, at } = read();
++    kept.current = at;
 +    const next = { at, stops: stops.length, formulas: stops.filter((stop) => stop.matches('[data-reference-sheet-item]')).length, name: stops[at]?.firstElementChild?.textContent || '' };
 +    setPlace((now) => (Object.keys(next).every((key) => now[key] === next[key]) ? now : next));
 +  };
@@ -158,6 +162,7 @@ index 6c6ed969a..9fcfa61ec 100644
 +  };
 +  useEffect(() => {
 +    if (!on) return undefined;
++    go(kept.current);
 +    show();
 +    return () => window.clearTimeout(settle.current);
 +  }, [on]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -199,7 +204,7 @@ index 6c6ed969a..9fcfa61ec 100644
        return Object.keys(next).every((key) => now[key] === next[key]) ? now : next;
      });
      read();
-@@ -92,7 +175,7 @@ const usePhoneShape = (open) => {
+@@ -92,7 +179,7 @@ const usePhoneShape = (open) => {
      document.addEventListener('focusin', focusMoved);
      document.addEventListener('focusout', focusMoved);
      const observer = typeof MutationObserver === 'undefined' ? null : new MutationObserver(read);
@@ -208,7 +213,7 @@ index 6c6ed969a..9fcfa61ec 100644
      return () => {
        window.removeEventListener('resize', read);
        document.removeEventListener('focusin', focusMoved);
-@@ -169,17 +252,21 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
+@@ -169,17 +256,21 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
    const phone = usePhoneShape(open);
    const room = useExamToolRoom(roomRef || NO_ROOM, { referenceSheetOpen: open });
    const phoneSide = open && narrow ? (phone.sideways ? 'right' : 'bottom') : null;
@@ -232,7 +237,7 @@ index 6c6ed969a..9fcfa61ec 100644
  
    // Opening: take focus into the panel, say so to the other tool, and remember
    // what opened it. Closing: hand focus back there, unless another tool just
-@@ -222,7 +309,7 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
+@@ -222,7 +313,7 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
        zIndex: phone.workView ? PHONE_LAYER_IN_WORK_VIEW : PHONE_LAYER,
        ...(phone.sideways
          ? { top: phone.workView ? 0 : 'var(--mm-student-identity-stack-offset, 0px)', right: 0, bottom: 0, width: phone.workView ? WIDTH_BESIDE_WORK_VIEW : '50vw', borderLeft: '1px solid var(--mm-border)' }
@@ -241,7 +246,7 @@ index 6c6ed969a..9fcfa61ec 100644
      }
      : { top: 'var(--mm-exam-toolbar-offset, 0px)', right: 0, bottom: 0, width: phone.workView ? WIDTH_BESIDE_WORK_VIEW : `min(${EXAM_TOOL_DRAWERS[TOOL]}px, 100vw)`, borderLeft: '1px solid var(--mm-border)', ...(phone.typing ? { zIndex: phone.workView ? PHONE_LAYER_IN_WORK_VIEW : UNDER_THE_KEYPAD } : null) };
  
-@@ -236,6 +323,7 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
+@@ -236,6 +327,7 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
        tabIndex={-1}
        data-reference-sheet={narrow ? 'sheet' : 'drawer'}
        data-reference-sheet-id={sheet.id}
@@ -249,7 +254,7 @@ index 6c6ed969a..9fcfa61ec 100644
        onKeyDown={(event) => {
          if (event.key !== 'Escape') return;
          event.preventDefault();
-@@ -256,9 +344,17 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
+@@ -256,9 +348,17 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
          ...placement,
        }}
      >
@@ -268,7 +273,7 @@ index 6c6ed969a..9fcfa61ec 100644
            {/* On a phone the heading keeps to one line, whatever the text size, and Close to its mark: the room is the formulas'. */}
            <h2 id={titleId} style={{ margin: 0, fontSize: 'calc(18 * var(--mm-px))', color: 'var(--mm-text-strong)', ...(narrow ? { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: 1.3 } : null) }}>{sheet.title}</h2>
            {sheet.subtitle && !narrow ? <div style={{ fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{sheet.subtitle}</div> : null}
-@@ -266,8 +362,11 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
+@@ -266,8 +366,11 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
          <button type="button" onClick={() => onOpenChangeRef.current?.(false)} aria-label="Close reference sheet" style={CLOSE}>
            <span aria-hidden="true">✕</span>{narrow ? null : <span style={{ marginLeft: 6 }}>Close</span>}
          </button>
@@ -283,10 +288,10 @@ index 6c6ed969a..9fcfa61ec 100644
      </section>,
 diff --git a/tests/browser/referenceSheetStrip.mjs b/tests/browser/referenceSheetStrip.mjs
 new file mode 100644
-index 000000000..f16d978a4
+index 000000000..4a730057b
 --- /dev/null
 +++ b/tests/browser/referenceSheetStrip.mjs
-@@ -0,0 +1,212 @@
+@@ -0,0 +1,222 @@
 +/*
 + * ON A SHORT PHONE THE REFERENCE SHEET IS A STRIP, ONE FORMULA AT A TIME
 + * (src/components/assessment/AssignmentReferenceSheet.jsx).
@@ -443,6 +448,16 @@ index 000000000..f16d978a4
 +  await page.getByRole('button', { name: 'Close reference sheet' }).tap();
 +  await page.locator(SHEET).waitFor({ state: 'detached' });
 +  check(true, 'one press closes it');
++  // Closed to type or to calculate, and opened again: the same formula, not the first.
++  const opener = page.getByRole('button', { name: /References/ }).locator('visible=true').first();
++  await opener.evaluate((node) => node.click()); await page.locator(SHEET).waitFor(); await page.waitForTimeout(300);
++  await page.locator('[data-reference-strip-list]').focus();
++  await page.keyboard.press('Home'); await page.waitForTimeout(100);
++  for (let turn = 0; turn < 6; turn += 1) { await next.tap(); await page.waitForTimeout(80); }
++  const left = on(await showing(page), 7);
++  await page.keyboard.press('Escape'); await page.locator(SHEET).waitFor({ state: 'detached' });
++  await opener.evaluate((node) => node.click()); await page.locator(SHEET).waitFor(); await page.waitForTimeout(500);
++  check(left && on(await showing(page), 7), 'opened again, it shows the formula it was left on', JSON.stringify(await showing(page)));
 +  await context.close();
 +};
 +
@@ -500,7 +515,7 @@ index 000000000..f16d978a4
 +await browser.close();
 +process.exit(misses ? 1 : 0);
 diff --git a/tests/platform/referenceSheetShell.test.mjs b/tests/platform/referenceSheetShell.test.mjs
-index ad494b452..307150e32 100644
+index ad494b452..011ed0eae 100644
 --- a/tests/platform/referenceSheetShell.test.mjs
 +++ b/tests/platform/referenceSheetShell.test.mjs
 @@ -23,6 +23,7 @@ import assert from 'node:assert/strict';
@@ -543,7 +558,7 @@ index ad494b452..307150e32 100644
    // A short sideways screen puts a tool in two columns; beside the sheet its boxes were 42px wide.
    assert.match(read('student/MathToolMobileLayout.css'), /mode-landscape \.mathmaster-tool-split,\s*\.mathmaster-question-container\.mode-landscape \.mathmaster-tool-grid \{[^}]*grid-template-columns: minmax\(0, 1\.5fr\) minmax\(0, 1fr\) !important;/, 'the rule this answers');
    assert.match(sheet, /:is\(\.mathmaster-tool-split, \.mathmaster-tool-grid\) \{ grid-template-columns: minmax\(0, 1fr\) !important; \}/);
-@@ -287,3 +289,31 @@ test('an open Work View ends where the sheet begins, and gets its window back',
+@@ -287,3 +289,33 @@ test('an open Work View ends where the sheet begins, and gets its window back',
    const rail = Number(css.match(/\[data-layout="mobile"\]\[data-controls="side"\] > \.mathmaster-work-view-body \{\s*grid-template-columns: minmax\(0, 1fr\) minmax\(124px, (\d+)px\);/)[1]);
    assert.ok(Number(sheet.match(/const WORK_VIEW_KEEPS = (\d+);/)?.[1]) >= rail + 230);
  });
@@ -573,5 +588,7 @@ index ad494b452..307150e32 100644
 +  assert.match(sheet, /\['Previous formula', '‹', -1, place\.at <= 0\], \['Next formula', '›', 1, place\.at >= place\.stops - 1\]/);
 +  assert.match(sheet, /aria-disabled=\{end \|\| undefined\}/);
 +  assert.match(sheet, /ArrowDown: at \+ 1, PageDown: at \+ 1, ArrowUp: at - 1, PageUp: at - 1, Home: 0, End: stops\.length - 1/);
++  assert.match(sheet, /kept\.current = at;/);
++  assert.match(sheet, /if \(!on\) return undefined;\s*go\(kept\.current\);\s*show\(\);/, 'opened again, it is where it was left');
 +  assert.match(sheet, /role="status"[\s\S]*\{Math\.min\(place\.at \+ 1, place\.formulas\)\} of \{place\.formulas\}/, 'which one of how many');
 +});
