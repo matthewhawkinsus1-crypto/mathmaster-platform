@@ -10,13 +10,15 @@ Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
 | Jobs | Who | Result |
 | --- | --- | --- |
-| student-pass3-emulator-journeys, 6 | this lane | running |
-| work-view-stage-4-certification, 8 | this lane | waiting |
-| interactive-capability-certification, live-challenge-option-b, path-tool-browser-contract, question-family-cases-browser, systems-substitution-browser | this lane | waiting |
+| student-pass3-emulator-journeys, 6 | this lane | **6 of 6 pass** |
+| work-view-stage-4-certification, 8 | this lane | **8 of 8 pass** |
+| interactive-capability-certification, live-challenge-option-b, path-tool-browser-contract, question-family-cases-browser, systems-substitution-browser | this lane | live-challenge-option-b and path-tool-browser-contract pass; the other three running |
 | student-runtime-browser-gates, 12 | this lane | waiting |
 | accessibility-certification 24, student-teacher-journeys 22 | the audit | on its page |
 | work-view-browser-matrix 2, browser-readability | the audit | pass, by its message of 17:19 UTC |
 | forced colours, 4 | the audit | red on `math-fixed-colour` only, the same as on `main` `dc8f618d28a3` alone, by the same message |
+
+**`main` moved to `716113f5d045`** (18:02 UTC; step algebra marking). No patch here touches its files. Its changes since `c31cb695c453` apply on `f1fab3376ebe` with nothing to mend: tree `66fc479d43021e904ba737338c47260489afb435`. There, `main`'s new test and three demo test files that mark answers (`demoSchoolWork`, `demoSchoolSeed`, `demoSchoolPath`) pass. The browser list stays where it is.
 
 ## 23 December 2026, 17:55 UTC: `DEMO-PEOPLE`, the twenty-first. NOT YET DELIVERED: its full suite is running
 
