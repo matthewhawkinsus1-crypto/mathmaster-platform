@@ -2,6 +2,58 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Accessibility review: the conduct press, the first attendance mark, "Add a reward" (23 December 2026)
+
+**Covers:** branch `claude/lane-review-accessibility` at `e17483141`, each patch alone on main `2e9ff54b9927`. I rebuilt every tree from scratch, and all three are the lane's.
+
+| Patch | sha256 | Tree | Verdict |
+| --- | --- | --- | --- |
+| `DISCIPLINE-PRESS-SAID` | `14b3dc5bad07` | `791d5cf0fa27` | **TAKE WITH CHANGES** (three, below), once the owner says yes |
+| `ATTENDANCE-FIRST-MARK-WORDS` | `bf6d36f7ae73` | `ca82f9ac7d39` | **TAKE once the owner says yes** |
+| `ADD-A-REWARD-NOT-IN-ERROR` | `2aa3e0ded34d` | `4c88669c2ea6` | **TAKE** (box d, no new words) |
+
+**Questions for the owner**
+
+1. Discipline Tracker: after a violation is saved, may a screen reader say "Tardy recorded for Ada Rivera at 8:05 AM. 1 today.", and may an "Undo" button appear next to it for a teacher who uses the keyboard? A teacher who uses the mouse sees no difference.
+2. Attendance: may a student's first mark of the day be answered with "Attendance recorded. Any earned extension was reconciled." in place of "Attendance correction saved. The prior mark stays in the record..."? Live Classroom marks lose the sentence about a prior mark too.
+
+### `DISCIPLINE-PRESS-SAID`: the three changes
+
+1. **A mouse press on "Tardy" can be lost.** With the keyboard on the new Undo, pressing "Tardy" with the mouse records nothing: Undo hides as the mouse goes down, "Tardy" moves from under it, and no message says so. Main records the press. Seen at 1366 and at 1024 wide. The other three buttons do not move.
+   - `src/components/teacher/disciplineTracker.css`, line 20: `.tw-discipline-undo-next { min-height: 40px; }` becomes `.tw-discipline-undo-next { min-height: 40px; order: -1; }`, with its reason beside it.
+   - Tried: Undo then stands first in the line, whose end is fixed at the right, so no violation button moves. All four presses are recorded at both widths, and the Tab order is unchanged.
+2. **Two saves answered together: the count said is one short.** It said "6 today" when seven were recorded and the button said 7. The count is read from the last drawing of the page, which has not had the first of the two yet.
+   - `src/components/teacher/DisciplineTracker.jsx`, in `tap`, just before `replace(placeholder.id, saved);`, add: `incidentsRef.current = [...incidentsRef.current.filter((entry) => entry.id !== placeholder.id && entry.id !== saved.id), saved];`
+   - Tried: it says 8 when the button says 8. The lane's seven tests and the other tracker tests still pass.
+3. **The test cannot see another student's violations being counted.** With the student left out of the count, or the class, all seven tests stay green, because the test has one student and one class.
+   - `tests/platform/disciplinePressSaid.test.mjs`: add a second student to `open()`, and a test with the same violation already on the server for that student, and for Ada in another class, then one press; it must say "1 today".
+   - Tried: green on the patch, red on both breaks.
+
+**What held when I tried to break it**
+
+- What is sent is unchanged: one call for each press, the same four fields.
+- Enter held down on the new Undo (six key events): one violation taken back, nothing recorded, the keyboard on the student's group.
+- Saves answered out of order, a refresh in the middle of a save, and Undo followed at once by another press: each violation counted once, and an undone one not counted.
+
+### `ATTENDANCE-FIRST-MARK-WORDS`
+
+- "Any earned extension was reconciled." is true wherever it is said. It is said only after the work on extensions has finished. If that work fails, the teacher reads "Attendance saved; extension update pending" instead. If a mark would shorten an extension, the teacher reads the sentence about reviewing it, as before. A Live Classroom mark goes through the same steps.
+- If a teacher presses before the day's marks have loaded, the page takes it as a first mark, as main already records it. The new words claim nothing false then.
+- The lane notes that "reconciled" is an accountant's word. I agree; the owner may want "Any deadline this changes was updated."
+
+### `ADD-A-REWARD-NOT-IN-ERROR`
+
+- A new row takes the keyboard and is plain. Left empty it is red. A refused name is red at once. "Save rewards" waits throughout. A blank row kept from before comes back red after leaving the page.
+- One small thing, not a fault: going to another window with the name still blank also turns it red.
+
+### What I ran
+
+- Tests, with the related ones: 110, 184 and 210 pass; 0 fail. Switch ledger: exit 0 on each.
+- My own breaks: twelve. Ten red; the two that stayed green are change 3.
+- First load by content, names held still: 0 bytes on every page for the first and third. The second adds 7 bytes to teacher home and none to sign-in or student home. The first-load budget is the owner's, so I name it.
+- In a browser at 1366 by 768, outside network blocked and logged, main beside patch, in the made-up school from the side menu: Discipline Tracker; Attendance History; Classes, a class, its reward list.
+
+**Not run by me:** the full platform suite (the lane reports 22,179 run, 0 fail, 2 skipped on the three together), the emulator suites, the three joined together, and a real screen reader.
 ## Teacher data, batch six: five small patches (23 December 2026)
 
 **Covers:** branch `claude/lane-polish-fixes-teacher-data` at `6f6667943`. I rebuilt every tree from scratch, and all five are the lane's.
