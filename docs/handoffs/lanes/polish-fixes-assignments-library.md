@@ -2,6 +2,18 @@
 
 Newest first.
 
+## 2026-12-23, 14:53 UTC: the measured claims hold in CI's fonts
+
+The lead, 14:36 UTC, in short: `ciFonts.conf` draws what CI draws (checked against CI's own pictures); layout results through the rig at `933dde7ac` or later stand; a red seen in Inter may be false, so whatever was changed or held for one is run again; a first-page timeout on a cold server is not a verdict; `480698680928` has a green CI run too (51336252151).
+
+On main `0d0883f236ff`, all twenty-one joined, in CI's fonts:
+
+- **Point 3 applied to me:** ASSIGNMENT-MENU-FITS came from a red I saw in Inter. Journey M on main without the patch: **exit 1**, at 1440 and 1024 wide, six actions cut off. With the patches: **exit 0** at both, alone and in CI's own job. The fault is real and the patch mends it.
+- PASTED's refusal: in sight at 1366 and 1024 by 768, its last line not covered.
+- CI's jobs `teacher`, `question-editor`, `honors-ccmr`: pass, every command exit 0.
+- The six new cuts driven again: no blank and no code word in the 37 questions; the words as written.
+- Seen in the pictures: on main an error in the question editor sits at the end of the dialog, out of sight. CLIPBOARD-REFUSED-IN-WORDS needs the repair pair for its sentence to be seen at Paste AI Replacement. In the README.
+
 ## 2026-12-23, 14:12 UTC: every browser result so far was drawn in the wrong font
 
 The lead, 14:12 UTC, in short (in full in the lanes lead's message to every lane): these containers draw system-ui and sans-serif in Inter; CI draws them in DejaVu Sans, which is wider. The shared rig draws in CI's fonts from `933dde7ac` on. **A layout result made in Inter is not a pass and not a fail: it is not counted.** A check that only reads behaviour or data keeps its result, labelled "drawn in Inter". Every picture so far is in Inter.

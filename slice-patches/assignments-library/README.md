@@ -52,9 +52,13 @@
 
 **On main `2e9ff54b9` (with #929):** all fifteen apply by plain `git am` as they are, each checked alone (`EXIT-TICKET-BACK-UNTIMED` and `REPAIR-IMPORT-KEEPS-SECTION` on the one they sit on), with the ledger at 0. The two Library patches together meet in one ledger record: the second needs it joined by hand, every entry kept.
 
-## Read this first: every picture and every measured size below was drawn in Inter
+## Read this first: the fonts
 
-CI and many computers draw in DejaVu Sans, which is wider. Until this line says otherwise, **what fits, wraps or is in sight is not counted**: above all ASSIGNMENT-MENU-FITS ("all sixteen actions in a window 768 high") and the place of the refusal in PASTED-QUESTION-KEEPS-ITS-SECTION. They are being measured again in CI's fonts, and the owner's pictures retaken. What a screen says, and what is saved, does not depend on the font.
+CI draws in DejaVu Sans and Liberation Sans; these containers drew in Inter until 23 December, 14:27 UTC. What fits, wraps or is in sight is counted only where it says "CI's fonts".
+
+- **ASSIGNMENT-MENU-FITS, measured again in CI's fonts** on main `0d0883f236ff`, windows 1440 and 1024 wide, 768 high. Main without it, journey M: exit 1 at both widths, six actions cut off (Force New Classroom Post, Move to Folder, Duplicate, Pause, Archive, Delete). With it: exit 0 at both.
+- **PASTED-QUESTION-KEEPS-ITS-SECTION, measured again in CI's fonts:** the refusal is wholly in sight under the Paste button at 1366 and at 1024 by 768, and nothing covers its last line. ![The refusal](pictures/pasted-question-refused-ci-fonts.jpg)
+- **Retaken in CI's fonts:** the five pictures of the six new cuts. **Still in Inter:** every other picture below.
 
 ## On main `0d0883f236ff` (23 December), the base now
 
@@ -298,12 +302,14 @@ The full suite must be run again: it found two words that existing checks hold, 
 - **Server functions:** none.
 - **Not on screen:** the Grade Export message, shown by its test only. **Not tested:** what the editor shows if the file with the question's words does not load; it is written to fall back to main's words.
 
+**CLIPBOARD-REFUSED-IN-WORDS goes best with the repair pair.** On main the question editor puts any error at the end of the dialog, out of sight while a teacher repairs a question near the top: the left picture shows nothing at all. The repair pair brings an error of Paste AI Replacement under its button. Without the pair, the new sentence is right but may not be seen.
+
 ![The first line](pictures/editor-first-line.jpg)
 ![The cards, with the patch](pictures/editor-cards.jpg)
 ![A blocked clipboard](pictures/clipboard-refused.jpg)
 ![A checked reply](pictures/repair-says-what-changed.jpg)
 ![An unfinished upload](pictures/repair-center-plain-words.jpg)
-(Left: main. Right: the six with the repair pair. The cards: with the patch only.)
+(CI's fonts, main `0d0883f236ff`. Left: main. Right: all twenty-one joined. The cards: with the patches only.)
 
 ## `LIBRARY-FILTERS-SAID` and `HELD-LIBRARY-OPENS-ITS-LESSON`
 
