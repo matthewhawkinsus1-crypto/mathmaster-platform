@@ -9,12 +9,12 @@ index 9eea0c218ff2920f79a88c59e553aca4c26b0922..333c3685b8567e448ac146b5945435d8
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/lessonHalfPlanes.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonHalfPlanes.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..e46db07c5fb7644d8d1644fa3f0e3eebc07d6f76
+index 0000000000000000000000000000000000000000..2be822ed4d103b3b69c9c92fb92818a9d990440f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/lessonHalfPlanes.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"4165540ac5dac115","at":"+1,202 (added)","box":"c","what":"The answer check of an AI-written lesson (slice A5). No page and no function loads it yet"}
++{"key":"f3ff60c78e9691e7","at":"+1,256 (added)","box":"c","what":"The answer check of an AI-written lesson (slice A5). No page and no function loads it yet"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/lessonSecondWay.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonSecondWay.mjs.json
 index 08ae050320d2eba59b8e40234af8bf0b7be2b89d..7bd66c4e5b6e1655ee103c72c6fcf9a3a98b8ff4 100644
@@ -242,10 +242,10 @@ index 5c11306f2f6336314db7d3bd79b3965e44e339e2..77a1b05feec176fe28d7ad42ad527657
  
 diff --git a/functions/shared/lessonHalfPlanes.mjs b/functions/shared/lessonHalfPlanes.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..fe0a2a633152f4736ea548d4a393c88200366899
+index 0000000000000000000000000000000000000000..db537dda8cd28cff8e48980aaff5f64e753084a2
 --- /dev/null
 +++ b/functions/shared/lessonHalfPlanes.mjs
-@@ -0,0 +1,202 @@
+@@ -0,0 +1,256 @@
 +/*
 + * GRAPHS OF INEQUALITIES IN X AND Y, SOLVED A SECOND WAY (slice A5 of docs/plans/2026-12-22-built-in-ai-design.md; used by
 + * lessonAnswerCheck.mjs). It shares no code with the systems workspace or its marking.
@@ -271,8 +271,9 @@ index 0000000000000000000000000000000000000000..fe0a2a633152f4736ea548d4a393c882
 +  const scale = parts[1][0] === '>' ? -size : size;
 +  const [a, b, c] = row.map((value) => value / scale);
 +  if (parts[1] === '=') return { a, b, c, line: true };
-+  const side = Math.abs(b) < 1e-9 ? (a > 0 ? 'left' : 'right') : (b > 0 ? 'below' : 'above');
-+  return { a, b, c, strict: parts[1].length === 1, style: parts[1].length === 1 ? 'dashed' : 'solid', side };
++  // Above a rising line is also to its left. `side` is the usual word, and every word in `sides` is true.
++  const sides = [...(Math.abs(b) < 1e-9 ? [] : [b > 0 ? 'below' : 'above']), ...(Math.abs(a) < 1e-9 ? [] : [a > 0 ? 'left' : 'right'])];
++  return { a, b, c, strict: parts[1].length === 1, style: parts[1].length === 1 ? 'dashed' : 'solid', side: sides[0], sides };
 +};
 +const sameLine = (one, other) => [1, -1].some((sign) => near(one.a, sign * other.a) && near(one.b, sign * other.b) && near(one.c, sign * other.c));
 +export const sameHalfPlane = (one, other) => near(one.a, other.a) && near(one.b, other.b) && near(one.c, other.c) && one.strict === other.strict;
@@ -285,6 +286,12 @@ index 0000000000000000000000000000000000000000..fe0a2a633152f4736ea548d4a393c882
 +const FAR = 1e5;
 +/** { kind: 'empty' | 'bounded' | 'unbounded', corners: [{ x, y, included }], inside: [x, y] | null }, or { reason }. */
 +export const regionOf = (planes) => {
++  const crossings = planes.flatMap((one, index) => planes.slice(index + 1).map((other) => {
++    const turn = one.a * other.b - other.a * one.b;
++    if (Math.abs(turn) < 1e-9) return null;
++    return [(one.c * other.b - other.c * one.b) / turn, (one.a * other.c - other.a * one.c) / turn].map((value) => (Math.abs(value) < 1e-9 ? 0 : value));
++  })).filter(Boolean);
++  if (crossings.flat().some((value) => Math.abs(value) > FAR / 10)) return { reason: 'two of its lines cross too far away' };
 +  // A very large square, cut by one line after another. What still reaches its edge goes on for ever.
 +  let shape = [[-FAR, -FAR], [FAR, -FAR], [FAR, FAR], [-FAR, FAR]];
 +  for (const plane of planes) {
@@ -305,14 +312,11 @@ index 0000000000000000000000000000000000000000..fe0a2a633152f4736ea548d4a393c882
 +  const isFar = ([x, y]) => Math.max(Math.abs(x), Math.abs(y)) >= FAR * 0.999;
 +  // Corners again from the lines themselves: the cutting above is good enough to find them, not to state them.
 +  const corners = [];
-+  planes.forEach((one, index) => planes.slice(index + 1).forEach((other) => {
-+    const turn = one.a * other.b - other.a * one.b;
-+    if (Math.abs(turn) < 1e-9) return;
-+    const point = [(one.c * other.b - other.c * one.b) / turn, (one.a * other.c - other.a * one.c) / turn].map((value) => (Math.abs(value) < 1e-9 ? 0 : value));
++  crossings.forEach((point) => {
 +    if (!planes.every((plane) => isOn(plane, point) || offset(plane, point) < 0)) return;
 +    if (corners.some((corner) => near(corner.x, point[0]) && near(corner.y, point[1]))) return;
 +    corners.push({ x: point[0], y: point[1], included: planes.every((plane) => holdsAt(plane, point)) });
-+  }));
++  });
 +  const middle = [0, 1].map((at) => shape.reduce((sum, point) => sum + point[at], 0) / shape.length);
 +  return { kind: shape.some(isFar) ? 'unbounded' : 'bounded', corners, inside: middle };
 +};
@@ -324,34 +328,54 @@ index 0000000000000000000000000000000000000000..fe0a2a633152f4736ea548d4a393c882
 +export const pointsIn = (words) => [...plainRelation(words).matchAll(POINT)].map(([, x, y]) => [x, y].map((value) => evaluate(value)));
 +// A side of a relation as it stands in a sentence: numbers, x, y and signs, with nothing that is a word.
 +const SIDE = String.raw`(?=[-+*/^().\s]*[\dxy])(?:[-+*/^().\d\s]|(?<![A-Za-z])[xy](?![A-Za-z])|(?<=\d)[xy](?![A-Za-z]))+`;
++const WORKS = String.raw`(?:works?\b|satisf(?:y|ies)\b|makes? (?:it|them|both|the inequality|each inequality|both inequalities) true)`;
 +const TOKEN = new RegExp([
++  String.raw`(?<axis>\bcross(?:es)? [xy] = 0 at (?:${NUMBER}|¶))`, String.raw`(?<nth>\b(?:first|second|third)(?= (?:line|inequality|boundary)))`,
++  String.raw`(?<leftOut>\bline (?:is|are) (?:not (?:included|part of|a solution|in the)|left out)|\bpoints on the line are (?:not|left out))`, String.raw`(?<included>\bline (?:is|are) (?:also )?(?:included|part of|in the solution)|\bpoints on the line are (?:also )?(?:included|solutions))`,
++  String.raw`(?<fails>\b(?:does not|doesn['’]t|do not|cannot) ${WORKS}|\bfails\b(?! the)|\bmakes? (?:it|the inequality) false)`, String.raw`(?<works>\b${WORKS}(?! (?:neither|only|one|the (?:first|second|third)|if)))`,
 +  String.raw`(?<relation>${SIDE}(?:<=|>=|=|<|>)${SIDE})`, '(?<symbol><=|>=|<|>)', String.raw`(?<style>\b(?:solid|dashed)\b)`, String.raw`(?<side>\b(?:above|below)\b|\bto (?:the|its) (?:left|right)\b|\bshaded? (?:left|right)\b|\b(?:left|right) (?:side|half)\b)`,
 +  String.raw`(?<all>\b(?:both|all|every|each|two|three)\b)`, String.raw`(?<shade>\bshad\w*)`, String.raw`(?<unbounded>\bunbounded\b)`, String.raw`(?<bounded>\bbounded\b|\bclosed in\b)`,
-+  String.raw`(?<none>\bno solutions?\b)`, String.raw`(?<meet>\bcorners?\b|\bmeets?\b|\bintersects?\b)`, String.raw`(?<plot>\bplot\b|\bthrough\b)`, String.raw`(?<notSolution>\b(?:not (?:a solution|in the (?:overlap|region))))`,
++  String.raw`(?<none>\bno solutions?\b)`, String.raw`(?<meet>\bcorners?\b|\bmeets?\b|\bintersects?\b|\bcross(?:es)?(?= at))`, String.raw`(?<plot>\bplot\b|\bthrough\b)`, String.raw`(?<notSolution>\b(?:not (?:a solution|in the (?:overlap|region))))`,
 +  String.raw`(?<solution>\b(?:is|are) (?:a solution|in the (?:overlap|region))\b)`, String.raw`(?<outside>\b(?:without|away from|not (?:hold|contain|have)) ¶)`, String.raw`(?<holding>\b(?:with|containing|contains|holds?|holding|has|includes|including) ¶)`, '(?<point>¶)',
 +  String.raw`(?<slope>\bslope (?:is|of|=) ${NUMBER})`, String.raw`(?<intercept>\by-intercept (?:is|of|=) ${NUMBER})`,
 +].join('|'), 'gi');
-+/** Nothing, or "of", between a side and its line: "above y = 2", "to the left of x = 3". */
-+const isNext = (line, from, to) => /^\s*(?:of\s*)?$/i.test(line.slice(from, to));
-+const NOT_THIS = /(?:\b(?:not|never|instead of|rather than)|n['’]t)\s+(?:(?:use|draw|be|make|shade[ds]?|is|a|an|the|it|line)\s+)*(?:solid|dashed|above|below|left|right)\b/i;
++/** The relation without a bracket that has lost its other half: "(y > 2x + 1, dashed)" is cut at its comma. */
++const wholeBrackets = (found) => {
++  let words = found.replace(/^[\s)]+|[\s(]+$/g, '');
++  const extra = () => [...words].reduce((sum, one) => sum + (one === '(' ? 1 : one === ')' ? -1 : 0), 0);
++  while (words.startsWith('(') && extra() > 0) words = words.slice(1).trim();
++  while (words.endsWith(')') && extra() < 0) words = words.slice(0, -1).trim();
++  if (/^\([^()]*(?:\([^()]*\)[^()]*)*\)$/.test(words)) words = words.slice(1, -1);
++  return words;
++};
++/** What may stand between "solid" and its own line: "solid y = 2", "the dashed line is y = 2x". */
++const STYLE_OF = /^\s*(?:(?:boundary|line|is|for|at)\s*)*:?\s*$/i;
++/** What may stand between a side and its own line: "above y = 2", "to the left of x = 3", "below the dashed line y = 2x". */
++const SIDE_OF = /^\s*(?:of\b\s*)?(?:(?:the|its|a)\b\s*)?(?:(?:solid|dashed|boundary)\b\s*)*(?:line\b\s*)?$/i;
++const NOT_THIS = /(?:\b(?:not|no|never|instead of|rather than)|n['’]t)\s+(?:(?:use|draw|be|make|shade[ds]?|is|a|an|the|it|line)\s+)*(?:solid|dashed|above|below|left|right|bounded|unbounded|closed)\b/i;
 +/** Words in a written answer that say nothing about the graph by themselves. */
 +const FILLER = /\b(?:the|a|an|line|lines|and|with|region|is|are|boundary|half-plane|half-planes|overlap|written)\b|[\s.,:;()→]/gi;
 +
 +/**
 + * { wrong, sure, whole }. `wrong` is the first thing said that is not so, or null; `sure` is false when it may only be something this
-+ * cannot read. `whole` is true only when every word was read and held
-+ * against the graph, which a written answer must pass. A hint need not: it asks questions and teaches rules.
++ * cannot read. `whole` is true only when every word was read and held against the graph, and the words give all of it: each line by
++ * its inequality or by its style and side; or "no solution"; or a closed region by its corners. A written answer must pass that.
++ * A hint need not: it asks questions and teaches rules.
 + */
 +export const wrongAbout = (words, planes, region, testPoint = null) => {
 +  let wrong = null;
 +  let sure = false;
 +  let whole = true;
-+  let claims = 0;
++  const given = planes.map(() => new Set());
++  const give = (about, what) => planes.forEach((plane, index) => { if (about.includes(plane)) given[index].add(what); });
++  const cornersSaid = new Set();
++  let regionSaid = '';
 +  const fail = (what, certain = true) => { if (!wrong) sure = certain; wrong ||= what.replace(/<=/g, '≤').replace(/>=/g, '≥'); };
 +  const only = planes.length === 1 ? planes : null;
 +  // Points come out first: their comma and brackets would cut the sentence.
 +  const points = [];
-+  const text = plainRelation(String(words).replace(/\$/g, ' ')).replace(/\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '($1/$2)').replace(/\b(?:underneath|under|beneath)\b/gi, 'below').replace(/\bover the line\b/gi, 'above the line').replace(/\bthe x-axis\b/gi, 'y = 0').replace(/\bthe y-axis\b/gi, 'x = 0').replace(POINT, (_, x, y) => { points.push([evaluate(x), evaluate(y)]); return ' ¶ '; }).replace(/ {2,}/g, ' ');
++  const text = plainRelation(String(words).replace(/\$|\\[()[\]]/g, ' ')).replace(/\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '($1/$2)').replace(/\b(?:underneath|under|beneath)\b/gi, 'below').replace(/\bover the line\b/gi, 'above the line')
++    .replace(/\b([xy]) is (less|greater) than( or equal to)? (?=[-\dxy(])/gi, (_, name, way, equal) => `${name} ${way.toLowerCase() === 'less' ? '<' : '>'}${equal ? '=' : ''} `).replace(/\bthe x-axis\b/gi, 'y = 0').replace(/\bthe y-axis\b/gi, 'x = 0').replace(POINT, (_, x, y) => { points.push([evaluate(x), evaluate(y)]); return ' ¶ '; }).replace(/ {2,}/g, ' ');
 +  let nextPoint = 0;
 +  for (const sentence of text.split(/[.;!](?=\s|$)|(?<=\?)|\n/)) {
 +    const skipped = (sentence.match(/¶/g) || []).length;
@@ -365,12 +389,14 @@ index 0000000000000000000000000000000000000000..fe0a2a633152f4736ea548d4a393c882
 +    let meeting = false;
 +    let plotting = false;
 +    let last = null;
++    const before = {};
 +    const say = (certain) => fail(`"${sentence.replace(/\s*¶\s*/g, ' … ').trim()}"`, certain);
 +    // "Do not use a dashed line", "above, not below": what is said is the opposite of the word.
 +    if (NOT_THIS.test(line)) { say(false); nextPoint += skipped; whole = false; continue; }
 +    const tokens = [...line.matchAll(TOKEN)];
-+    claims += tokens.filter(({ groups }) => !groups.all && !groups.shade).length;
++    const bare = !line.includes('¶') && !line.replace(TOKEN, ' ').replace(FILLER, ' ').replace(/\b(?:so|it|then)\b/gi, ' ').trim();
 +    tokens.forEach(({ groups, 0: found, index }, at) => {
++      const next = tokens.slice(at + 1).find((token) => token.groups.relation && /[xy]/i.test(token[0]));
 +      if (groups.relation) {
 +        if (!/[xy]/i.test(found)) {
 +          const [left, sign, right] = found.split(/(<=|>=|=|<|>)/);
@@ -383,44 +409,70 @@ index 0000000000000000000000000000000000000000..fe0a2a633152f4736ea548d4a393c882
 +          whole = false;
 +          return;
 +        }
-+        const plane = halfPlane(found.replace(/^[\s)]+|[\s(]+$/g, ''));
++        const plane = halfPlane(wholeBrackets(found));
 +        const value = /^\s*[xy]\s*=\s*0\s*$/.test(found); // "y when x = 0" is where to look, unless an axis is a boundary.
 +        const mine = plane && planes.filter((one) => (plane.line ? sameLine(plane, one) : sameHalfPlane(plane, one)));
-+        if (!mine?.length) { whole = false; if (!value) { say(planes.length === 1); about = null; } return; }
++        if (!mine?.length) { whole = false; if (!value) { say(planes.length === 1 && Boolean(plane) && !plane.line); about = null; } return; }
 +        // "Shade above y = −2": the side stands before its line.
-+        if (last?.side && isNext(line, last.end, index)) { if (mine.every((one) => one.side !== last.side)) say(); else last.done = true; }
++        const { side, style } = before;
++        if (side && SIDE_OF.test(line.slice(side.end, index))) { if (mine.every((one) => !one.sides.includes(side.said))) say(); else give(mine, 'side'); }
++        if (style && STYLE_OF.test(line.slice(style.end, index))) { if (mine.every((one) => one.style !== style.said)) say(); else give(mine, 'style'); }
++        if (!plane.line) give(mine, 'all');
 +        about = mine;
 +        return;
 +      }
-+      if (groups.symbol) { about = [{ style: found.length === 2 ? 'solid' : 'dashed', side: found[0] === '>' ? 'above' : 'below', symbol: true }]; return; }
++      if (groups.symbol) { about = [{ style: found.length === 2 ? 'solid' : 'dashed', sides: [found[0] === '>' ? 'above' : 'below'], symbol: true }]; return; }
 +      if (groups.all) { about = planes; return; }
++      if (groups.nth) { const mine = planes[['first', 'second', 'third'].indexOf(found.split(' ')[0].toLowerCase())]; whole = false; if (mine) about = [mine]; return; }
++      if (groups.leftOut || groups.included) {
++        whole = false;
++        if (about && about.every((one) => (one.style === 'solid') !== Boolean(groups.included))) say();
++        return;
++      }
++      if (groups.axis) {
++        whole = false;
++        const upright = found.includes('x = 0');
++        const at = found.endsWith('¶') ? points[nextPoint] : null;
++        if (at) { nextPoint += 1; last = { point: at }; }
++        const value = at ? null : evaluate(new RegExp(`${NUMBER}$`).exec(found)[0]);
++        if (!(about?.[0]?.symbol ? planes : about || planes).some((one) => isOn(one, at || (upright ? [0, value] : [value, 0])))) say();
++        return;
++      }
++      if (groups.works || groups.fails) {
++        whole = false;
++        if (last?.point && planes.every((plane) => holdsAt(plane, last.point)) !== Boolean(groups.works)) say();
++        return;
++      }
 +      if (groups.style) {
++        before.style = { said: found.toLowerCase(), end: index + found.length };
++        if (next && STYLE_OF.test(line.slice(before.style.end, next.index))) return;
 +        if (!about) { whole = false; return; }
-+        if (about.some((one) => one.style !== found.toLowerCase())) { if (about === planes || about.length === 1) say(); else whole = false; }
++        if (about.some((one) => one.style !== found.toLowerCase())) { if (about === planes || about.length === 1) say(); else whole = false; } else give(about, 'style');
 +        return;
 +      }
 +      if (groups.shade) { shading = true; return; }
 +      if (groups.side) {
 +        const side = /left|right|above|below/i.exec(found)[0].toLowerCase();
-+        const next = tokens[at + 1];
-+        last = { side, end: index + found.length };
-+        if (next?.groups.relation && isNext(line, last.end, next.index)) return;
-+        if (next?.groups.all && isNext(line, last.end, next.index)) about = planes;
-+        const said = shading || /shad/i.test(found) || /(?:solid|dashed)[\s,]*$/i.test(line.slice(0, index)) || whole;
++        before.side = { said: side, end: index + found.length };
++        if (next && SIDE_OF.test(line.slice(before.side.end, next.index))) return;
++        if (tokens[at + 1]?.groups.all && SIDE_OF.test(line.slice(before.side.end, tokens[at + 1].index))) about = planes;
++        const said = shading || /shad/i.test(found) || /(?:solid|dashed)[\s,]*$/i.test(line.slice(0, index)) || whole || bare;
 +        if (!said || !about) { whole = false; return; }
-+        if (about.some((one) => one.side !== side)) say();
++        // "≥ shades above" is a rule for y alone. It says nothing of left and right.
++        if (about[0]?.symbol && /left|right/.test(side)) { whole = false; return; }
++        if (about.some((one) => !one.sides.includes(side))) say(); else give(about, 'side');
 +        return;
 +      }
-+      if (groups.unbounded) { if (region.kind !== 'unbounded') say(); return; }
-+      if (groups.bounded) { if (region.kind !== 'bounded') say(); return; }
-+      if (groups.none) { if (region.kind !== 'empty') say(); return; }
++      if (groups.unbounded) { if (region.kind !== 'unbounded') say(); regionSaid = 'unbounded'; return; }
++      if (groups.bounded) { if (region.kind !== 'bounded') say(); regionSaid = 'bounded'; return; }
++      if (groups.none) { if (region.kind !== 'empty') say(); regionSaid = 'empty'; return; }
 +      if (groups.meet) { meeting = true; plotting = false; return; }
 +      if (groups.plot) { plotting = true; meeting = false; return; }
 +      if (groups.point) {
 +        const point = points[nextPoint];
 +        nextPoint += 1;
 +        last = { point };
-+        if (meeting) { if (!region.corners.some((corner) => near(corner.x, point[0]) && near(corner.y, point[1])) && planes.filter((plane) => isOn(plane, point)).length < 2) say(); return; }
++        if (meeting) { const corner = region.corners.findIndex(({ x, y }) => near(x, point[0]) && near(y, point[1])); if (corner >= 0) cornersSaid.add(corner); if (corner < 0 && planes.filter((plane) => isOn(plane, point)).length < 2) say(); return; }
 +        if (plotting && about && !about[0].symbol) { if (!about.some((plane) => isOn(plane, point))) say(); return; }
 +        whole = false;
 +        return;
@@ -446,7 +498,9 @@ index 0000000000000000000000000000000000000000..fe0a2a633152f4736ea548d4a393c882
 +    });
 +    if (line.replace(TOKEN, ' ').replace(FILLER, '')) whole = false;
 +  }
-+  return { wrong, sure, whole: whole && claims > 0 };
++  const allGiven = given.every((said) => said.has('all') || (said.has('style') && said.has('side')));
++  const isAll = allGiven || (region.kind === 'empty' && regionSaid === 'empty') || (regionSaid === 'bounded' && cornersSaid.size === region.corners.length);
++  return { wrong, sure, whole: whole && isAll };
 +};
 diff --git a/functions/shared/lessonSecondWay.mjs b/functions/shared/lessonSecondWay.mjs
 index da8365dadf82099d5956d8f725b7668136f0f122..9ecce8c7d59e80ea18416909ad0d20734dec263d 100644
@@ -476,10 +530,10 @@ index da8365dadf82099d5956d8f725b7668136f0f122..9ecce8c7d59e80ea18416909ad0d2073
    const [left, right] = [one, other].map((equations) => equations.map((equation) => {
 diff --git a/tests/platform/lessonHalfPlanes.test.mjs b/tests/platform/lessonHalfPlanes.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..4d9109c55463d1452c0baacd8a703c3339c76ac5
+index 0000000000000000000000000000000000000000..dec2e8cac3167dfb14184d7c79f2fc3a43a408b7
 --- /dev/null
 +++ b/tests/platform/lessonHalfPlanes.test.mjs
-@@ -0,0 +1,118 @@
+@@ -0,0 +1,136 @@
 +// INEQUALITIES TO GRAPH IN X AND Y, IN THE ANSWER CHECK (slice A5, part 6, of docs/plans/2026-12-22-built-in-ai-design.md.)
 +//
 +// functions/shared/lessonHalfPlanes.mjs solves them a second way and holds the words against the graph. The rule that matters
@@ -531,6 +585,8 @@ index 0000000000000000000000000000000000000000..4d9109c55463d1452c0baacd8a703c33
 +  assert.deepEqual(region('x >= 0', 'y >= 0', 'x + y >= 4'), ['unbounded', [[0, 4, true], [4, 0, true]]]);
 +  // Three that overlap two at a time, and never all together.
 +  assert.deepEqual(region('y < x', 'y > -x + 10', 'x < 2')[0], 'empty');
++  assert.deepEqual(region('x >= 0', 'y >= 0', 'x + y <= 400')[0], 'bounded');
++  for (const far of [['5x - 9y < -9984', '-11x + 20y <= -12606'], ['-16x + 15y < 7066', '-8x + 2y <= 13785', '7x - 2y <= 18061'], ['y < x', 'y > 1.0000001x + 5']]) assert.equal(region(...far), 'reason', far.join(' and '));
 +  for (const thin of [['x <= 1', 'x >= 1'], ['y < 2x', 'y >= 2x'], ['x <= 0', 'y <= 0', 'x + y >= 0']]) assert.equal(region(...thin), 'reason', thin.join(' and '));
 +});
 +
@@ -560,6 +616,8 @@ index 0000000000000000000000000000000000000000..4d9109c55463d1452c0baacd8a703c33
 +  says(one({ modeling: { expectedConstraints: [{ A: 2, B: 1, C: -10, relation: '<=' }] } }), 'needsYourLook', '', /story/);
 +  says(one({ studentBuild: { boundary: true, lineStyle: true } }), 'needsYourLook', '', /drawn for the student/);
 +  says(one({ graph: { xMin: 0, xMax: 5, yMin: 20, yMax: 30 } }), 'needsYourLook', ONE, /outside the graph/);
++  says(one({ testPoint: { x: 40, y: 0 } }), 'needsYourLook', ONE, /outside the graph/);
++  says(graph(['x >= 0', 'y >= 0', 'x <= 5', 'y <= 5'], [{ A: 1, B: 0, C: 0, relation: '>=' }, { A: 0, B: 1, C: 0, relation: '>=' }, { A: 1, B: 0, C: -5, relation: '<=' }, { A: 0, B: 1, C: -5, relation: '<=' }], { prompt: 'Graph the system.' }), 'needsYourLook', '', /could not read the inequalities/);
 +  says(two({ graph: { xMin: -2, xMax: 2, yMin: -5, yMax: 5 } }), 'needsYourLook', undefined, /outside the graph/);
 +});
 +
@@ -570,29 +628,43 @@ index 0000000000000000000000000000000000000000..4d9109c55463d1452c0baacd8a703c33
 +  says(asked('Test the point (0, 0).', { testPoint: { x: 0, y: 0 } }), 'checked');
 +  says(asked('Test the point (0, 0).', { testPoint: { x: 0, y: 1 } }), 'needsYourLook');
 +  says(asked('', { directionSteps: ['Build the boundary line.', 'Shade the half-plane of solutions.'] }), 'checked');
-+  for (const step of ['Shade below the line.', 'Test the point.', 'Draw y < 2x + 1.']) says(asked('', { directionSteps: [step] }), 'needsYourLook', ONE, /every step/);
++  for (const step of ['Shade below the line.', 'Test the point.', 'Draw y < 2x + 1.', 'Graph y < 2x + 1.']) says(asked('', { directionSteps: [step] }), 'needsYourLook', ONE, /every step/);
 +});
 +
 +test('a written answer is read whole, and a wrong one is refused', () => {
 +  const answered = (answerSummary, question = one) => question({ solutionReview: { answerSummary } });
-+  for (const right of ['dashed, above', 'y > 2x + 1', 'dashed line y = 2x + 1, shaded above', 'y > 2x + 1: dashed, above', 'unbounded']) says(answered(right), 'checked', ONE);
-+  for (const wrong of ['solid, above', 'dashed, below', 'y ≥ 2x + 1', 'dashed line y = 2x − 1, shaded above', 'no solution', 'bounded']) says(answered(wrong), 'couldNotBeUsed', ONE, /got a different one/);
-+  for (const unread of ['not dashed, above', 'above, not below', '(0, 5)', 'line, region', 'dashed or above', 'dashed, above, slope 3', 'see the graph']) says(answered(unread), 'needsYourLook', ONE, /could not read/);
++  for (const right of ['dashed, above', 'y > 2x + 1', 'dashed line y = 2x + 1, shaded above', 'y > 2x + 1: dashed, above', '(y > 2x + 1)', '(y > 2x + 1, dashed)', 'dashed (y > 2x + 1), above', '\\(y > 2x + 1\\)', '(y > 2(x) + 1)', 'dashed, shaded to the left', 'dashed, left side']) says(answered(right), 'checked', ONE);
++  for (const wrong of ['solid, above', 'dashed, below', 'y ≥ 2x + 1', 'no solution', 'bounded', 'dashed, right side', '(y < 2x + 1)']) says(answered(wrong), 'couldNotBeUsed', ONE, /got a different one/);
++  for (const unread of ['not dashed, above', 'above, not below', '(0, 5)', 'line, region', 'dashed or above', 'dashed, above, slope 3', 'see the graph', 'not bounded', 'no solid line: dashed, above', 'y = 2x + 1', 'unbounded', 'dashed', 'above', 'the line y = 2x + 1, dashed', 'y > x^2', 'dashed line y = 2x − 1, shaded above']) says(answered(unread), 'needsYourLook', ONE, /could not read/);
 +  says(answered('no solution', two), 'couldNotBeUsed');
 +  const triangle = graph(['x >= 0', 'y >= 0', 'x + y <= 4'], [{ A: 1, B: 0, C: 0, relation: '>=' }, { A: 0, B: 1, C: 0, relation: '>=' }, { A: 1, B: 1, C: -4, relation: '<=' }], { solutionReview: { answerSummary: 'unbounded' } });
-+  says({ ...triangle, prompt: 'Graph the system $x \\ge 0$, $y \\ge 0$ and $x + y \\le 4$.' }, 'couldNotBeUsed', undefined, /got a different one/);
++  const triangleSays = (answerSummary) => ({ ...triangle, prompt: 'Graph the system $x \\ge 0$, $y \\ge 0$ and $x + y \\le 4$.', solutionReview: { answerSummary } });
++  says(triangleSays('bounded; corners (0, 0), (4, 0) and (0, 4)'), 'checked');
++  for (const part of ['bounded', 'bounded; corners (0, 0), (4, 0)']) says(triangleSays(part), 'needsYourLook');
++  for (const wrong of ['unbounded', 'bounded; corners (0, 0), (4, 0) and (0, 5)']) says(triangleSays(wrong), 'couldNotBeUsed', undefined, /got a different one/);
++  says(graph(['y > 5x + 3', 'y < 5x - 3'], [{ m: 5, b: 3, relation: '>' }, { m: 5, b: -3, relation: '<' }], { solutionReview: { answerSummary: 'No solution' } }), 'checked');
 +  says(answered('y > 1', two), 'needsYourLook');
++  for (const right of ['solid y = x - 2, shaded above; dashed y = -x + 4, shaded below', 'y ≥ x − 2 and y < −x + 4', 'y ≥ x − 2 (solid, above) and y < −x + 4 (dashed, below)']) says(answered(right, two), 'checked');
++  says(answered('above the line y = x − 2 and below the line y = −x + 4', two), 'needsYourLook');
++  says(answered('above the solid line y = x − 2 and below the dashed line y = −x + 4', two), 'checked');
++  says(answered('below the solid line y = x − 2 and below the dashed line y = −x + 4', two), 'couldNotBeUsed');
++  // True, and only part of the answer.
++  for (const part of ['unbounded', 'corner (3, 1)', 'y ≥ x − 2', 'y = x - 2 and y = -x + 4', 'solid y = x - 2, dashed y = -x + 4', 'solid y = x - 2 and dashed y = -x + 4']) says(answered(part, two), 'needsYourLook', undefined, /could not read/);
++  for (const wrong of ['dashed y = x - 2, solid y = -x + 4', 'The solid line is y = -x + 4', 'shaded to the right of both lines']) says(answered(wrong, two), 'couldNotBeUsed');
 +  says(answered('above both lines', two), 'couldNotBeUsed');
 +});
 +
 +test('a hint that says something else about the graph is read by a person', () => {
 +  const hinted = (words, question = one, rest = {}) => question({ hints: [words], ...rest });
-+  for (const right of ['Does > include the line? Is it solid or dashed?', '≥ or ≤: solid. > or <: dashed.', 'Solid for ≤ or ≥, dashed for < or >.', 'Plot (0, 1) and (1, 3).', 'The line is y = 2x + 1.', '0 > 2(0) + 1 is false, so shade the side without (0, 0): above the line.',
-+    'Its slope is 2 and its y-intercept is 1.', 'Where is y when x = 0?', 'Find y when x = 0.', 'Choose solid or dashed for the line.', '(0, 0) is not a solution.', 'If it is false, shade below.', 'The point (0, 0) is below the line.']) says(hinted(right), 'checked', ONE);
-+  for (const wrong of ['> means solid.', 'Solid for < or >.', 'Dashed for ≤.', '≥ is dashed.', 'So the line is solid.', 'Shade below the line.', 'Shade under the line.', 'Shade the left side.', 'Rewrite it as y < 2x + 1.', 'The line is y = 2x − 1.', 'Plot (0, 2) and (1, 3).', '(0, 0) is a solution.', 'Shade the side with (0, 0).',
++  for (const right of ['Does > include the line? Is it solid or dashed?', '≥ or ≤: solid. > or <: dashed.', 'Solid for ≤ or ≥, dashed for < or >.', 'Plot (0, 1) and (1, 3).', 'The line is y = 2x + 1.', 'Rewrite it: y > 2x + 1 (dividing by 2).', '0 > 2(0) + 1 is false, so shade the side without (0, 0): above the line.',
++    'Its slope is 2 and its y-intercept is 1.', 'Where is y when x = 0?', 'Find y when x = 0.', 'Choose solid or dashed for the line.', '(0, 0) is not a solution.', 'If it is false, shade below.', 'The line is not included.', '(0, 0) does not work.', '(0, 5) works.', 'The line crosses the y-axis at 1.', 'It crosses the y-axis at (0, 1).', 'Above or below? Above.', 'y is greater than 2x + 1.', 'Shade the left side.', '> shades to the right when x is alone.', 'The point (0, 0) is below the line.']) says(hinted(right), 'checked', ONE);
++  for (const wrong of ['> means solid.', 'Solid for < or >.', 'Dashed for ≤.', '≥ is dashed.', 'So the line is solid.', 'Shade below the line.', 'Shade under the line.', 'Shade the right side.', 'The line is included.', 'The points on the line are solutions.', '(0, 0) works.', '(0, 0) makes it true.', '(0, 5) does not satisfy it.', 'The line crosses the y-axis at 2.', 'It crosses the y-axis at (0, 2).', 'Above or below? Below.', 'y is less than 2x + 1.', 'Rewrite it as y < 2x + 1.', 'The line is y = 2x − 1.', 'Plot (0, 2) and (1, 3).', '(0, 0) is a solution.', 'Shade the side with (0, 0).',
 +    '0 > 2(0) + 1 is true.', 'Its slope is 1.', 'The y-intercept is 2.', 'The line is not dashed.', 'Do not use a dashed line.', 'There is no solution.', 'The region is bounded.', 'Dashed, shaded below.']) says(hinted(wrong), 'needsYourLook', ONE, /could not match that to the graph/);
-+  for (const right of ['y ≥ x − 2 is solid and shades above; y < −x + 4 is dashed and shades below.', 'The lines meet at (3, 1).', 'Shade above y = x − 2 and below y = −x + 4.', '(0, 0) is in the overlap.', 'y ≥ x − 2 (solid, above)']) says(hinted(right, two), 'checked');
-+  for (const wrong of ['y ≥ x − 2 is dashed.', 'Both lines are dashed.', 'Every line is solid.', 'The lines meet at (3, 2).', 'Shade below y = x − 2.', '(3, 1) is a solution.', 'The corner (1, 3) is included.']) says(hinted(wrong, two), 'needsYourLook', undefined, /could not match/);
++  for (const right of ['y ≥ x − 2 is solid and shades above; y < −x + 4 is dashed and shades below.', 'The lines meet at (3, 1).', 'Shade above y = x − 2 and below y = −x + 4.', '(0, 0) is in the overlap.', 'The first line is solid.', 'The second line is dashed.', 'The lines cross at (3, 1).', '(0, 0) satisfies both.', 'y ≥ x − 2 (solid, above)']) says(hinted(right, two), 'checked');
++  for (const wrong of ['y ≥ x − 2 is dashed.', 'Both lines are dashed.', 'Every line is solid.', 'The lines meet at (3, 2).', 'Shade below y = x − 2.', '(3, 1) is a solution.', 'The first line is dashed.', 'The second line is included.', 'The lines cross at (1, 3).', '(9, 9) satisfies both.', 'The corner (1, 3) is included.']) says(hinted(wrong, two), 'needsYourLook', undefined, /could not match/);
++  const corner = (hint) => ({ ...graph(['y <= -x + 6', 'y >= 0', 'x >= 0'], [{ m: -1, b: 6, relation: '<=' }, { orientation: 'horizontal', y: 0, relation: '>=' }, { orientation: 'vertical', x: 0, relation: '>=' }], { hints: [hint] }), prompt: 'Graph the system $y \\le -x + 6$, $y \\ge 0$ and $x \\ge 0$.' });
++  says(corner('Shade below y = -x + 6, above y = 0 and to the right of x = 0.'), 'checked');
++  for (const wrong of ['Shade below y = -x + 6, above y = 0 and to the left of x = 0.', 'Shade to the left of x = 0.', 'Shade below y = -x + 6, below y = 0 and to the right of x = 0.']) says(corner(wrong), 'needsYourLook', undefined, /could not match/);
 +  const step = (title, instruction) => one({ guidedNotes: { steps: [{ title, instruction }] } });
 +  says(step('Worked example', 'Graph y < x. Dashed line, shaded below.'), 'checked', ONE);
 +  says(step('Worked example', 'Graph y < x. Solid line, shaded below.'), 'needsYourLook', ONE, /^A worked example says/);
