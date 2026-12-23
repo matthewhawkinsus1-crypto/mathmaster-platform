@@ -91,7 +91,7 @@ Main now also holds #922, #923, #930 to #933, #937 and #939. The teacher view la
 - **Ran:** every product line read; ledger exit 0 on each and on the six joined (`9aecb51448e2` in my scratch copy); lint exit 0; 823 related tests pass, 0 fail; the six browser checks pass.
 - **Faults of mine:** six, one in each patch, all caught. A seventh, "provisional pacing" shown on every row, was not caught; the patch keeps that rule as main has it, so nothing is owed.
 - **After #928:** five stop at nothing. The first cut of `FAILURE-NOTICES-TITLED-ONCE` stopped at one ledger record.
-- **Still running:** my full suite on every polish patch I have audited in batches five, six, eight, ten and twelve, joined (`b208d25562b8`, ledger exit 0; it holds the first cut of `FAILURE-NOTICES-TITLED-ONCE`), and the lane's on batches seven to twelve.
+- **My full suite has passed** on all 26 polish patches I have audited in batches five, six, eight, ten and twelve, joined on `2e9ff54b9` (`b208d25562b8`, ledger exit 0): 22,197 pass, 0 fail, 2 skipped. It holds the first cut of `FAILURE-NOTICES-TITLED-ONCE`; the lane's run on `909b84592e92` holds the second and is still going.
 - **Not run by me:** first load, the shared walks, a screen reader, combining two accounts against a real server.
 
 ## Polish lane, batch ten (six patches): TAKE all six, with the owner's yes
@@ -146,7 +146,8 @@ Main now also holds #922, #923, #930 to #933, #937 and #939. The teacher view la
 - **Nothing graded or saved changes.** `NO-DATABASE-TEXT` is the one a real student meets: a plain sentence in place of the database's own words. `DEMO-PATH-NAMED` touches the student's session screen, but only the demo sends the name it reads.
 - **Ran:** every product line read; ledger exit 0 on each and on all ten joined (`398e861a0396` in my scratch copy), lint exit 0 on the ten joined; 2,057 related tests pass, 0 fail; all ten browser checks pass; the large-text walk on the teacher's Home passes. With batch eight's four as well: `b33e5bcefb33`, ledger exit 0.
 - **Faults of mine:** six, all caught.
-- **Not run by me:** the full suite (the lane's: 22,271 pass, 0 fail, 2 skipped, on a tree that also holds other patches), first load, a screen reader.
+- **Full suite:** passed, the lane's (22,271 pass, 0 fail, 2 skipped, on a tree that also holds other patches) and mine, on all my polish patches joined (above).
+- **Not run by me:** first load, a screen reader.
 
 ## Polish lane, batch eight (four patches): TAKE all four, with the owner's yes, once the lane's full suite has passed
 
