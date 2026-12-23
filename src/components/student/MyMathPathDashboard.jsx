@@ -32,6 +32,8 @@ export const MyMathPathDashboard = ({
   // dashboard still render — the week is an addition, never a gate.
   weeklyGoal = null,
   weeklyProgress = null,
+  // A teacher's view before the server has answered, or when it cannot: no weekly box, rather than "0 of 4".
+  weeklyCountUnknown = false,
   weeklyCompletions = null,
   completedSlots = [],
   weeklyInProgress = [],
@@ -79,7 +81,7 @@ export const MyMathPathDashboard = ({
           what should I do now — and the skills map, useful as it is, answers a
           different one. It sits directly under the retention banner, above the
           map, because that is the order the student's own attention runs in. */}
-      {weeklyGoal && (
+      {weeklyGoal && !weeklyCountUnknown && (
         <div style={{ margin: '0 0 22px' }}>
           <WeeklyPathGoalPanel
             goal={weeklyGoal}

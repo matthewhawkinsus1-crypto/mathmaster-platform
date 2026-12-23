@@ -10,13 +10,17 @@
  *       that holds controls (Assignments), Tab goes from its tab into the panel;
  *   D4  Right / Left wrap, Home / End jump, Up / Down do not move focus;
  *   D5  moving selects nothing;
- *   D6  Enter and Space select, and the Tab stop, the panel's name and the view under it follow.
+ *   D6  Enter and Space select, and the Tab stop, the panel's name and the view under it follow;
+ *   D7  My Math Path states the count and the "Grade so far" the student's own page states, from the same records (it
+ *       read "0 of 4 sessions complete" and 0 for a student who had done some, by planning the week again), and
+ *       states neither when the server refuses to answer.
  *
  *   TEACHER_HARNESS_PORT=5188 npx vite --config tests/browser/accessibilityAppHarness.vite.config.mjs &
  *   node tests/browser/accessibilityTeacherStudentDetailTabs.mjs
  */
 import { VIEWPORTS } from './accessibilityCertification.mjs';
 import { openStudentDetailView, openTeacherApp } from './accessibilityTeacherScreens.mjs';
+import { weekKeyFor } from '../../functions/shared/weeklyPathGrade.mjs';
 import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
 
 const origins = { app: process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188' };
@@ -42,6 +46,11 @@ const readTabs = (page) => page.evaluate((list) => [...document.querySelectorAll
 const focused = async (page) => (await readTabs(page)).find((tab) => tab.focused)?.name ?? null;
 const selected = async (page) => (await readTabs(page)).find((tab) => tab.selected)?.name ?? null;
 const press = async (page, key) => { await page.keyboard.press(key); await page.waitForTimeout(150); };
+// What a My Math Path overview says of the week, or that it says nothing.
+const weekStated = async (scope) => {
+  const text = (await scope.innerText()).replace(/\s+/g, ' ');
+  return `${text.match(/\d+ of \d+ sessions complete/)?.[0] ?? 'no count'}, grade ${text.match(/grade so far ([\d.]+)/i)?.[1] ?? 'none'}`;
+};
 const panelShows = async (page, name) => (await page.getByRole('tabpanel', { name, exact: true }).count()) === 1
   && (await page.getByRole('tabpanel', { name, exact: true }).getByRole('heading', { name: VIEW_HEADING[name], exact: true }).count()) === 1;
 
@@ -101,6 +110,40 @@ try {
       check(tag, (await selected(page)) === 'Assignments', 'D6 Enter selects Assignments');
       await press(page, 'Tab');
       check(tag, await page.evaluate(() => Boolean(document.activeElement?.closest('[role="tabpanel"]')) && document.activeElement?.getAttribute('role') !== 'tab'), 'D3 Tab goes from the selected tab into its panel');
+
+      // A week of three sessions the server gave this student, two of them finished: 4 of 5 and 3 of 5 right.
+      const weekKey = weekKeyFor(await page.evaluate(() => Date.now()));
+      await page.evaluate((week) => {
+        const store = window.__mmHarnessStore;
+        const sessions = ['A.2A', 'A.3B', 'A.5A'].map((teksCode, index) => ({ slot: index + 1, weeklySlotKey: `given:${index + 1}`, skillId: `teks:${teksCode}`, teksCode, studentLabel: `Given skill ${index + 1}`, purpose: 'currentLearning' }));
+        store.set(`weeklyPathGoalSnapshots/910001__${week}`, { studentId: '910001', classId: store.get('grades/910001').classId, weekKey: week, goalSessions: 3, dueAt: Date.now() + 86_400_000, assignmentState: 'assigned', sessions });
+        [4, 3].forEach((correctQuestions, index) => store.set(`pathSessions/given-${index + 1}`, { studentId: '910001', status: 'completed', completedAt: Date.now(), weekKey: week, weeklySlotKey: `given:${index + 1}`, weeklySlot: index + 1, sessionKind: 'practice', target: { alignmentKey: `teks:${sessions[index].teksCode}` }, summary: { completedQuestions: 5, correctQuestions } }));
+      }, weekKey);
+      // The student's own page, on the same records (the harness keeps them in this browser).
+      const own = await context.newPage();
+      await own.goto(`${origins.app}/tests/browser/teacherWorkflow/index.html?as=student&studentId=910001&questions=real`, { timeout: 180_000 });
+      await own.locator('nav[aria-label="Student navigation"] a').filter({ hasText: 'My Math Path' }).first().evaluate((link) => link.click());
+      await own.getByRole('button', { name: 'Mastery Overview', exact: true }).evaluate((button) => button.click());
+      await own.getByText(/grade so far/i).first().waitFor({ timeout: 30_000 }).catch(() => {});
+      await own.waitForTimeout(1500);
+      const ownWeek = await weekStated(own.locator('body'));
+      await own.close();
+
+      const pathPanel = page.getByRole('tabpanel', { name: 'My Math Path', exact: true });
+      const openPath = async () => { await page.locator(`${LIST} [role="tab"]`, { hasText: 'My Math Path' }).evaluate((tab) => tab.click()); await pathPanel.getByText('TEACHER · READ ONLY').waitFor({ timeout: 60_000 }); };
+      await page.evaluate(() => { window.__mmHarness.weeklyPathFails = false; });
+      await openPath();
+      await pathPanel.getByText(/grade so far/i).first().waitFor({ timeout: 20_000 }).catch(() => {});
+      await page.waitForTimeout(1500);
+      const teacherWeek = await weekStated(pathPanel);
+      check(tag, /^2 of 3 sessions complete, grade [1-9]/.test(ownWeek), `D7 the student's own page states the week they were given (${ownWeek})`);
+      check(tag, teacherWeek === ownWeek, `D7 the teacher's My Math Path states the same (${teacherWeek})`);
+      await page.locator(`${LIST} [role="tab"]`, { hasText: 'Overview' }).evaluate((tab) => tab.click());
+      await page.evaluate(() => { window.__mmHarness.weeklyPathFails = true; });
+      await openPath();
+      await page.waitForTimeout(3000);
+      const refused = await weekStated(pathPanel);
+      check(tag, refused === 'no count, grade none', `D7 and states neither when the server refuses (${refused})`);
       check(tag, pageErrors.length === 0, `no page errors${pageErrors.length ? `: ${pageErrors.join(' | ')}` : ''}`);
     } catch (error) {
       check(tag, false, `could not drive the tabs: ${error.message.split('\n')[0]}`);

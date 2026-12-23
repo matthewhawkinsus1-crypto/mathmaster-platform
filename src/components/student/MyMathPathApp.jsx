@@ -381,8 +381,8 @@ export const MyMathPathExperience = ({
     }
     // A teacher looking at a student's Path (Students → My Math Path) freezes
     // nothing: the callable freezes the CALLER's week and refuses a teacher
-    // (403), so each visit made a refused save. The view shows the week
-    // unfrozen, as it did after that refusal.
+    // (403), so each visit made a refused save. The week the student was given
+    // comes with the teacher's completions below (`givenGoal`).
     if (readOnly) { setAssignedWeeklyGoal(null); return undefined; }
     // The server freezes a week exactly once, so its snapshot is reused for
     // the rest of that week. The proposal is rebuilt whenever the live mastery
@@ -414,7 +414,16 @@ export const MyMathPathExperience = ({
 
   // Until the week is frozen it offers no swaps: the server has agreed to none.
   const unfrozenWeeklyGoal = useMemo(() => mergeWeeklyGoalSnapshot({ proposed: proposedWeeklyGoal }), [proposedWeeklyGoal]);
-  const weeklyGoal = assignedWeeklyGoal || unfrozenWeeklyGoal;
+  // The week this student was given, as the teacher's callable answers it. A
+  // teacher's view that planned the week again matched the student's finished
+  // sessions against slots they were never given, and read "0 of 4 sessions
+  // complete" while the Weekly Path table, which reads the same answer, counted
+  // them. None given yet: the planned week, as before.
+  const [givenGoal, setGivenGoal] = useState(null);
+  const givenWeeklyGoal = useMemo(() => (readOnly && givenGoal && givenGoal.weekKey === proposedWeeklyGoal?.weekKey
+    ? mergeWeeklyGoalSnapshot({ proposed: proposedWeeklyGoal, snapshot: givenGoal })
+    : null), [readOnly, givenGoal, proposedWeeklyGoal]);
+  const weeklyGoal = assignedWeeklyGoal || givenWeeklyGoal || unfrozenWeeklyGoal;
 
   // ONE COMPLETION TRUTH. A slot is done when its Path session is COMPLETED on
   // the server — the rule the teacher's table and the Classroom publisher use
@@ -465,7 +474,10 @@ export const MyMathPathExperience = ({
         // A teacher inspecting a student reads the teacher callable, which uses
         // the same completion rule.
         ? fetchTeacherWeeklyPathCompletions({ classId: studentRecord?.classId || studentProfile?.classId || null, weekKey: weeklyGoalWeekKey })
-          .then((result) => ({ completions: result.byStudentId?.[studentId] || [], inProgress: [] }))
+          .then((result) => {
+            if (!cancelled) setGivenGoal(result.goalsByStudentId?.[studentId] || null);
+            return { completions: result.byStudentId?.[studentId] || [], inProgress: [] };
+          })
         : fetchMyWeeklyPathCompletions({ weekKey: weeklyGoalWeekKey });
     load.then(ready).catch(failed);
     return () => { cancelled = true; };
@@ -473,6 +485,9 @@ export const MyMathPathExperience = ({
   const weeklyCompletions = weeklySessionFacts.weekKey === weeklyGoalWeekKey ? weeklySessionFacts.completions : null;
   const weeklyInProgress = weeklySessionFacts.weekKey === weeklyGoalWeekKey ? weeklySessionFacts.inProgress : [];
   const weeklyFactsStatus = weeklySessionFacts.weekKey === weeklyGoalWeekKey ? weeklySessionFacts.status : 'loading';
+  // A teacher's overview states a count about a student: until the server has
+  // answered, or when it cannot, no count is shown rather than "0 of 4".
+  const countUnknown = readOnly && !weeklyCompletions;
   const retryWeeklyFacts = useCallback(() => setWeeklyRefreshKey((value) => value + 1), []);
   const weeklyProgress = useMemo(
     () => (weeklyGoal && weeklyCompletions ? evaluateWeeklyGoalProgress({ goal: weeklyGoal, completions: weeklyCompletions }) : null),
@@ -894,7 +909,7 @@ export const MyMathPathExperience = ({
           />
         </div>
       )}
-      {activeTab === 'dashboard' && <MyMathPathDashboard studentName={studentName || 'Student'} masteryProfilesByTEKS={masteryData.masteryProfilesByTEKS} retentionSchedulesByTEKS={masteryData.retentionSchedulesByTEKS} retentionReport={retentionReport} skillProgressByTEKS={skillProgressByTEKS} recommendedTeks={recommendedTeks} courseId={courseId} pathOptions={pathOptions} assessmentContext={assessmentContextWithCoverage} weeklyGoal={weeklyGoalWithChoices} weeklyProgress={weeklyProgress} weeklyCompletions={weeklyCompletions} completedSlots={completedSlots} weeklyInProgress={weeklyInProgress} onPracticeAs={({ skillId, framework }) => { const code = teksCodeFromSkillId(skillId); if (code) startSession(code, { framework }); }} onStartSession={startSession} onStartWeeklySession={startWeeklySession} onOpenPath={() => setActiveTab('path')} />}
+      {activeTab === 'dashboard' && <MyMathPathDashboard studentName={studentName || 'Student'} masteryProfilesByTEKS={masteryData.masteryProfilesByTEKS} retentionSchedulesByTEKS={masteryData.retentionSchedulesByTEKS} retentionReport={retentionReport} skillProgressByTEKS={skillProgressByTEKS} recommendedTeks={recommendedTeks} courseId={courseId} pathOptions={pathOptions} assessmentContext={assessmentContextWithCoverage} weeklyGoal={weeklyGoalWithChoices} weeklyCountUnknown={countUnknown} weeklyProgress={weeklyProgress} weeklyCompletions={weeklyCompletions} completedSlots={completedSlots} weeklyInProgress={weeklyInProgress} onPracticeAs={({ skillId, framework }) => { const code = teksCodeFromSkillId(skillId); if (code) startSession(code, { framework }); }} onStartSession={startSession} onStartWeeklySession={startWeeklySession} onOpenPath={() => setActiveTab('path')} />}
       {activeTab === 'progress' && (
         <MyMathPathProgress
           loadMasteryHistory={loadMasteryHistory}
