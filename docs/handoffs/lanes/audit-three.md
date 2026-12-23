@@ -2,6 +2,79 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Late Test answers, four slices: 1, 2 and 4 TAKE; 3 TAKE WITH ONE CHANGE
+
+**Covers:** `claude/lane-review-student-chromebook-day` @ `c0fef5687`, set B (`slice-patches/on-870b3d781/`). Base main `870b3d78159b`. I applied the four in order; every tree there is the lane's. They also apply cleanly to today's main, `5f52032a5c5c`; I built those trees but ran nothing on them.
+
+| Slice | sha256 | Tree | Tree on `5f52032a5c5c` | Verdict |
+|---|---|---|---|---|
+| 1 CALLABLE | `09f18f941a5b` | `f0d193de254b` | `e94ed28220f9` | **TAKE** |
+| 2 TEACHER-ROW | `ae6be49586cf` | `42074991340b` | `175705a20410` | **TAKE**, with one thing to settle before the switch goes on |
+| 3 DEVICE-COPY | `52f8009b78ad` | `b20cf10df968` | `e7b7347f2f88` | **TAKE WITH ONE CHANGE** |
+| 4 STUDENT-WORDS | `9442085ac207` | `a4aa18f06c4b` | `0a1a89a7daa4` | **TAKE** once the owner says yes to the sentences |
+
+**The same code lines as set A: yes.** I compared the changed lines of each pair. Only one file differs, in slices 1 to 3: the ledger record for `testCycleFunctions.js`. Slice 4 is the same file in both sets. Set A's slices 3 and 4 do not go onto `32a5b9bb41f4` alone; slice 3 also needs pull request 916, as its note says.
+
+Everything is behind `lateTestAnswers`, which is off for every district, today's included.
+
+### The one change, slice 3
+`src/components/assessment/SecureExamContainer.jsx:1031`: write `null` in place of `ended.expiresAt`:
+
+`else if (lateAnswersRef.current) keepUnsentAnswers(ended.examSessionId, null, { over: true });`
+
+**Why.** The device's copy is meant to be fixed when the time runs out: "what is typed later does not replace it". It is replaced if the end it was filed under looks different later, and a teacher's pause that begins after the end makes it look different. On the emulator, with a pause after the end, the finish reply gave an end 2.5 seconds later than the real one. The same step on the device copy then swapped "typed in time" for "typed after the end". With `null`, a copy already kept stays, and one is still made if there is none.
+
+I tried it: the 9 device tests and all 15 browser checks pass. **No test catches the fault today**, so the change needs one: a pause after the end, and the first copy stays.
+
+### (1) The callable
+- **Who and what:** only a signed-in student, only for a Test their teacher assigned, only their own sitting, only a question that was in it, and only after its time ran out. Another student is told it is not there. The ownership check is made twice, the second time inside the write.
+- **It cannot change a mark, reopen a Test or add to a finished one.** With a late answer stored I released the results: the summary, the graded answers and the grade were what they were without it, and the student's review did not mention it.
+- **What is stored:** one answer for each question, when it arrived and when the time ran out, beside the question; and a yes/no on the sitting. Two sent at the same moment: one is kept. Its size is held to the same limits as an ordinary answer.
+- **For how long:** until the district's data is deleted, as the data map says. **The data map line is true.** The yes/no on the sitting (`hasLateAnswer`) is not named in the `examSessions` row: raise only.
+
+### (2) The teacher's row
+- Only a teacher who may manage the Test gets the list; another teacher was refused. The answer is on that student's row only, and a sitting the teacher has replaced is not shown.
+- I put 20,000 malformed answers through the code that builds the row: none broke it, and the longest result was 8,700 characters. In a browser, web code typed as an answer is shown as plain text.
+- **To settle before the switch goes on: the row does not say when the question already has a graded answer.** I saved a right answer in time and sent a different one late. The row says "1 answer arrived after time ran out. It is not graded." and nothing about the first, which is in the score. A teacher could give credit twice. One more sentence would do it; the words are the owner's.
+
+### (3) The device copy
+- **What is kept:** the answer, the sitting's id and two times. No name, no question, no key.
+- **When it goes:** when the server has it or refuses it for good, when a later save of that question succeeds, or when the Test did not run out of time. Any copy older than 7 days goes when anyone next opens a Test there with the switch on.
+- **The next student on a shared Chromebook sees nothing of it.** Every read is by the sitting's own id. It does stay in the browser's storage until one of the moments above, and signing out does not clear it.
+- **Raise only:** if the switch is turned off while a copy waits, the device deletes the copy, because the server's "off" reads as a final no.
+
+### (4) The student's words
+| Sentence | True? |
+|---|---|
+| "Your last answer had not reached MathMaster. Reconnect… and keep this page open." | yes; shown only while a copy is on the device |
+| "Your last answer arrived late, so it is not part of your score. Your teacher can see it." | yes, **only with slice 2**, as the lane says |
+| "Your last answer has not reached MathMaster. Tell your teacher." | yes; it changes when the answer arrives |
+
+They agree with the Q215 sentence, "turned in with the answers it has saved".
+
+**Finding 25 is still open, and it leaves one sentence out of date.** A student told "Tell your teacher" who closes the page is told nothing when the Test's card sends the answer later. Nothing false is on the screen, but they may still think it is lost. Not a reason to hold the slice.
+
+### (5) A pause, extra time, a Retest
+- **A pause after the end:** the server keeps the true end. The device did not: the change above.
+- **Added time:** a late answer is refused while the Test runs on.
+- **A Retest:** the same code with its own label. I read this; I did not run one.
+
+### (6) My own breaks, and what I ran
+18 of my 20 faults turned a test red, across all four slices. The other two change nothing, because a second check does the same work: the first of the two ownership checks, and dropping a tool's working notes, which are already gone by then.
+
+- **First load by content, all four slices:** 0 bytes, and no file on it changed.
+- **Emulator suites:** late answers and secure Test navigation, 31 of 31.
+- **Platform tests:** 55 related files, 607 tests, all pass. The ledger passes on each slice.
+- **Browser checks:** 15 of 15 at 1366 by 768, behind my block-and-log rig. 1,774 requests, none to an outside host. No workflow runs this check yet.
+
+**Server functions, by name:** new, `sendLateSecureExamAnswer`; changed, `startSecureExamSession`, `getStudentTestCycle` and `listTeacherTestCycleRecords`. The list of switches they share changes too, with one more entry that is off.
+
+**Not run by me:** the full suite, a Retest, and the teacher's whole Test page (I drew the late-answer block by itself).
+
+**For the owner, before the switch is turned on:**
+1. "A student whose last Test answer missed the end would read one of these: *Your last answer arrived late, so it is not part of your score. Your teacher can see it.* Or: *Your last answer has not reached MathMaster. Tell your teacher.* Or, still offline: *Time is up. Your last answer had not reached MathMaster. Reconnect to the internet so your test can be turned in, and keep this page open.* Yes?"
+2. "When a late answer is for a question that already has a graded answer, should the teacher's row say so?"
+
 ## The block-and-log rig, for any lane
 
 Three small files that keep a browser or emulator run on this machine and write down anything that tries to leave. They are here as text because this branch may hold only this one file.
