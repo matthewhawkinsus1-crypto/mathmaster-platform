@@ -2,6 +2,26 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-23: the Administration claims, for the integrator's order
+
+AD-5 to AD-10 and AD-14 are not cut: those two files are the integrator's and the district admins lane's. Each row has the smallest change that would do. All wait for the owner's yes.
+
+| Row | File and line on main `e9327740c` | Today | Smallest change |
+| --- | --- | --- | --- |
+| AD-5 | `src/components/admin/ClassesAdmin.jsx:383` and `:501` | "under Sign-in access" | "under Accounts & sign-in", the tab's own name, in both places. Words only |
+| AD-6 | `src/SignInAccess.jsx:578` | Teacher accounts after every student | Move the "Teacher accounts" section above "Student accounts" (`:383`). It is a move of one block; other lanes' patches in this file should go in first |
+| AD-7 | `src/SignInAccess.jsx:291` | "Root administration is server-authorized. Manage teacher access, student accounts, permanent erasure, and the administrative audit trail here." | "Manage teacher accounts, student accounts, permanent deletion and the record of what administrators did." |
+| AD-7, second line | `src/SignInAccess.jsx:296` | "the only number grade exports to TEAMS use" | "the only number grade exports use" |
+| AD-7, third line | `src/SignInAccess.jsx:315` and `:325` | "district/SIS student ID", "District/SIS Student ID" | "district student ID", "District student ID" |
+| AD-8 | none | "No PIN yet" beside "Reset PIN" | **TAKEN BACK.** The button is switched off for that student and says why when pointed at. Not a fault |
+| AD-9 | `src/SignInAccess.jsx:670` | the stored name with its underscores removed: "student passcode reset" | A short list of names to words beside the table ("Student PIN reset", "District ID changed"), and the stored name as now for any other. The stored record does not change |
+| AD-10 | `src/SignInAccess.jsx:326-327` | example text in two empty boxes | Example text in two empty boxes uses invented names. **Already cut by the polish fixes lane**, see below |
+| AD-14 | `src/SignInAccess.jsx:328` and `:472` | "Algebra I — Period 1 · Period 1" | Add the period only when the class's name does not already have it |
+
+**AD-6 and AD-11** are findings for the integrator and the owner, not patches.
+
+**AD-10, no patch from this lane.** A two-line patch was cut and is not delivered, because `slice-patches/SAMPLE-NAME-IN-CREATE-ACCOUNT.patch` on `claude/lane-polish-fixes` (`64285ae0e6814dbeb5d30abcb1dd6ee88aef217d42fd8980da42555211a21473`) changes the same two lines and three more files. Tried here on main `e9327740c`: it applies with `git apply --3way`, its 3 tests pass, and 1 of them fails when today's `SignInAccess.jsx` is put back.
+
 ## 2026-12-23: the Administration walk, first round
 
 **How:** the in-memory test school on main `44403d0d1fe9`, as its administrator, at 1366x768, with outside hosts blocked and the block seen working first; no outside request was tried. Fifteen screens opened. **Not walked:** what follows a real save, archive, delete, repair run or AI answer, because the test school has no stand-in for those server calls; combining accounts; the pasted roster (switched off); phone size.
@@ -15,9 +35,9 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 | AD-5 | Administration, Create a class, with no teacher yet | "Add a teacher under Sign-in access before assigning one." No screen has that name: the tab is "Accounts & sign-in". The same at the foot of the page | yes | `src/components/admin/ClassesAdmin.jsx` | Claim: the district admins lane has patches there |
 | AD-6 | Administration, Accounts & sign-in | Teacher accounts come after every student account: about 5,900 pixels down with 28 students. A new administrator adds teachers first | yes | `src/SignInAccess.jsx` | Claim: patches from four lanes there |
 | AD-7 | The same page, top | "Root administration is server-authorized", "permanent erasure", "SIS"; TEAMS named to a district that may not have it | yes | the same | Claim |
-| AD-8 | The same page, a student who never set a PIN | "NO PIN YET" beside a "Reset PIN" button | no | the same | Claim |
+| AD-8 | The same page, a student who never set a PIN | "NO PIN YET" beside a "Reset PIN" button | no | the same | Taken back: the button is switched off for that student |
 | AD-9 | The same page, the audit log | "student passcode reset", "student district id changed", in small letters; the buttons say PIN | no | the same | Claim |
-| AD-10 | The same page, Create student account | The example name in the empty boxes is not an invented one. Kind: a name | yes | the same | Sent to the lead by message |
+| AD-10 | The same page, Create student account | The example name in the empty boxes is not an invented one. Kind: a name | yes | the same | The polish fixes lane has it |
 | AD-11 | Anywhere in Administration | No page for the school or district: its name, time zone, terms or number of periods. The bell schedule is only in the teacher's menu, under Setup | yes | none | Claim: a missing page, not a polish patch |
 | AD-12 | Path content coverage, below the table | "The SAT/ACT/TSIA2 action is atomic", "seed package", release names with long codes | yes | `src/components/teacher/PathCoverageAudit.jsx`, `PathReleaseV2Panel.jsx` | Claim: rows 152 and 160 cover the table only |
 | AD-13 | Administration, first box | "Days are UTC." | no | `src/components/admin/PlatformHealth.jsx` | Claim: wait for row 159, which changes that file |
@@ -30,7 +50,7 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 | `ai-check-plain-words.patch` | AD-1 | `602dee713aababf03802e154d289e04b95d68ae9d132343292ce65dc3e867158` | `9b5abc037ada11035646b7d0889f15a04512430e` |
 | `course-table-says-what-it-does.patch` | AD-2 | `08c86981a1863f02188a122bcc80b579953f6ed8cf006fbd75d04575e58a9a67` | `554fb710716e6d6c231fb9c3ef818a8c424b8b7d` |
 
-Each new test goes red with its fix removed; ledger exit 0 for each; lint and build clean; 0 bytes on the first load. Beside `HONORS-MIX-READS-SECTIONS` (demo evidence lane), `course-table-says-what-it-does` changes other lines of the same file; the pair is not tried yet. The full suite on the two is running.
+Each new test goes red with its fix removed; ledger exit 0 for each; lint and build clean; 0 bytes on the first load. Beside `HONORS-MIX-READS-SECTIONS` (demo evidence lane), `course-table-says-what-it-does` changes other lines of the same file: both orders tried with `git apply --3way`, and only the ledger record `docs/plans/switch-ledger/src/components/teacher/ClassCourseSettings.jsx.json` conflicts (keep both entries). The full suite on the two is running.
 
 **The full suite on the ten patches of the first two sets**, on main `44403d0d1fe9` (tree `25bc08ef5f5280a1a82b5e2bba0e1d5cbf44e45b`), alone, four shards, exit 0 each: 22,177 tests, 22,175 passed, 0 failed, 2 skipped (the two that run only inside the Firestore emulator).
 
@@ -150,7 +170,6 @@ Browser checks: `slice-patches/polish-top-twenty/checks/check.mjs` (red on main,
 | AD-5. Administration, Create a class, with no teacher yet | "Add a teacher under Sign-in access before assigning one." No screen has that name: the tab is "Accounts & sign-in". The same at the foot of the page | yes | administrator | `src/components/admin/ClassesAdmin.jsx` | the in-memory test school |
 | AD-6. Administration, Accounts & sign-in | Teacher accounts come after every student account: about 5,900 pixels down with 28 students. A new administrator adds teachers first | yes | administrator | `src/SignInAccess.jsx` | the in-memory test school |
 | AD-7. The same page, top | "Root administration is server-authorized", "permanent erasure", "SIS"; TEAMS named to a district that may not have it | yes | administrator | the same | the in-memory test school |
-| AD-8. The same page, a student who never set a PIN | "NO PIN YET" beside a "Reset PIN" button | no | administrator | the same | the in-memory test school |
 | AD-9. The same page, the audit log | "student passcode reset", "student district id changed", in small letters; the buttons say PIN | no | administrator | the same | the in-memory test school |
 | AD-10. The same page, Create student account | The example name in the empty boxes is not an invented one. Kind: a name | yes | administrator | the same | the in-memory test school |
 | AD-11. Anywhere in Administration | No page for the school or district: its name, time zone, terms or number of periods. The bell schedule is only in the teacher's menu, under Setup | yes | administrator | none | the in-memory test school |
