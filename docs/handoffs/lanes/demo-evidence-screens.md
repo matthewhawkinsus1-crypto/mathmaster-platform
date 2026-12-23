@@ -2,6 +2,14 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 23 December 2026: CI's browser checks on the twelve patches (part way)
+
+New rule from the lanes lead: run every browser check CI would run for a patch, on `main` alone and with the patch. All twelve together, tree `8c38a1de3e330c0312ba2f98a2da05fe10252063`, on `main` `2e9ff54b9927`.
+
+**Done: 13 teacher checks, exit 0 on `main` and exit 0 with the twelve:** `caseReviewJourneys`, `teacherSignalsJourneys`, `journeys`, `actionCenterReopenJourneys`, `supportEvidenceJourneys`, `walkthroughJourneys`, `districtIdJourneys`, `teamsRemovalJourneys`, `practicePassTeamsJourneys`, `teamsExtraCreditJourneys`, `honorsCcmrJourneys`, `dol2ReviewHonorsJourneys`, `privateControlsJourneys`.
+
+**Not done:** the rest of the 69 browser jobs CI's own planner picks for these files. They run now on the shared runner, teacher screens first. For `main` alone, the leg is CI's green run `51261092933` on that commit.
+
 ## 23 December 2026: the map for decision 69 (B)
 
 **[What changes if every screen counts today's lessons](demo-evidence-screens/lesson-evidence-map.md)**: every caller, every screen, who is told what, what the server uses, and the tests to want first. Nothing is cut.
@@ -159,7 +167,7 @@ The student's own screens, the dark theme, and a phone, except for the two patch
 
 | | |
 | --- | --- |
-| Patch | `slice-patches/CCMR-COUNTS-LESSON-EXAM-QUESTIONS.patch`. **Held:** waits for the lanes lead, the audit and the owner's yes |
+| Patch | `slice-patches/CCMR-COUNTS-LESSON-EXAM-QUESTIONS.patch`. **Held:** audit two CONFIRMED, TAKE; waits for the owner's yes. Best after `EV-1C` |
 | sha256 | `73f6db7969084c67073a5c21b56af8bc72f761fa36c59a5d2c3f6d2476a80bb9`. Replaces `8f80f5ac…` (audit two: TAKE WITH CHANGES, one, made) and `92c27206…`, which failed the full suite |
 | Base, tree after | `main` `e9327740ce0d`, tree `8e035764f06c3e29433e92e13ff4f73512fecf0b` |
 | Files | `src/TexasStandardsDashboard.jsx` (one line), `src/components/teacher/CcmrDashboard.jsx`, `src/platform/teacher/ccmrReadiness.js` (three sentences); new `src/platform/mastery/examStyleTransfer.js`; its test, one moved expectation in `ccmrReadiness.test.mjs`, notes and ledger records |
@@ -574,6 +582,7 @@ No test suite, lint, build of `main`, emulator or first-load measure: no product
 
 ## Verdicts and rulings received
 
+- **23 December 2026, 08:34 UTC, audit two:** `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` `73f6db796908…` is CONFIRMED: TAKE, once the owner says yes, best after `EV-1C`. Nothing of this lane waits with audit two.
 - **23 December 2026, 07:50 UTC, the lanes lead:** map what changes if every screen counts today's lessons. Findings and tests first, no cut; the tests stay unpushed.
 - **23 December 2026, 06:52 to 06:59 UTC, the lanes lead:** the five go to audit three. Its verdicts are above. Cut a second rename for after row 167's phone patch, code unchanged; correct the rename's note; do not widen it.
 - **23 December 2026, 06:32 UTC, the lanes lead:** try the Action Center name and the case review line against the stacks already in flight. `CLASS-PAGE-COUNTS-ALL-SUPPORTS` is held as cut; the lead asks the integrator for the file by name.
