@@ -71,9 +71,48 @@ runs:
 
     # Playwright is not in package.json. CI adds it on top of the lockfile and
     # then proves nothing else moved (tests/platform/ciLockfileInstall.test.mjs).
+    #
+    # Adding those two packages took about 20 s in every browser job, some 86
+    # jobs of a full run (docs/audits/2026-12-23-ci-queue.md). They come from a
+    # cache instead, under a key naming the Playwright version and everything
+    # node_modules is keyed on. The restored copy is used only when both
+    # packages are there at exactly that version with their commands; anything
+    # else is removed and npm adds them as before. The lockfile check ends the
+    # step either way, and its result is the step's.
     - if: inputs.browser == 'true'
+      id: playwright-modules
+      uses: actions/cache/restore@v4
+      with:
+        path: |
+          node_modules/playwright
+          node_modules/playwright-core
+          node_modules/.bin/playwright
+          node_modules/.bin/playwright-core
+        key: playwright-modules-1.55.0-${{ steps.modules-key.outputs.key }}
+    - if: inputs.browser == 'true'
+      id: playwright
       shell: bash
-      run: npm install --no-save playwright@1.55.0 && node scripts/check-lockfile-install.mjs
+      run: |
+        version_of() { node -p "require('./node_modules/$1/package.json').version" 2>/dev/null || true; }
+        if [ "$(version_of playwright)" = "1.55.0" ] && [ "$(version_of playwright-core)" = "1.55.0" ] \
+          && [ -x node_modules/.bin/playwright ] && [ -x node_modules/.bin/playwright-core ]; then
+          echo "Playwright 1.55.0 is in node_modules already (restored from the cache)."
+          exec node scripts/check-lockfile-install.mjs
+        fi
+        rm -rf node_modules/playwright node_modules/playwright-core node_modules/.bin/playwright node_modules/.bin/playwright-core
+        npm install --no-save playwright@1.55.0 && node scripts/check-lockfile-install.mjs
+    # Saved when the key was not there, and only by a job whose step above
+    # passed: the packages npm has just added, checked. A key is written once.
+    - if: inputs.browser == 'true' && steps.playwright-modules.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      continue-on-error: true
+      with:
+        path: |
+          node_modules/playwright
+          node_modules/playwright-core
+          node_modules/.bin/playwright
+          node_modules/.bin/playwright-core
+        key: playwright-modules-1.55.0-${{ steps.modules-key.outputs.key }}
 
     # The cache of Playwright's system packages has a key per runner image, and a
     # new image (they change about weekly) starts from the newest cache for the
