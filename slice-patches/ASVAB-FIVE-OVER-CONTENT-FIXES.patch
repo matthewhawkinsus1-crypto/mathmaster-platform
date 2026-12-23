@@ -1,5 +1,5 @@
 diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
-index 282f47169..4c3afa7a9 100644
+index 282f47169..0b7e82452 100644
 --- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
 +++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
 @@ -29,7 +29,7 @@
@@ -47,14 +47,14 @@ index 282f47169..4c3afa7a9 100644
  {"key":"08ed97b9b445bfa4#50","at":"+27644","box":"d","what":"mm_asvab_mk_6_2E_fraction_as_a_decimal: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"08ed97b9b445bfa4#51","at":"+28468","box":"d","what":"mm_asvab_mk_6_3A_which_division_gives_more: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"08ed97b9b445bfa4#52","at":"+28742","box":"d","what":"mm_asvab_mk_6_3C_counters_after_zero_pairs: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
-@@ -408,6 +408,7 @@
- {"key":"138b9fdc0852f3ff","at":"+133378","box":"d","what":"mm_asvab_mk_7_5C_claim_about_redrawing_at_half_scale: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
- {"key":"1433e35d98bb9473","at":"+69208","box":"d","what":"mm_asvab_mk_8_7A_height_of_a_drum: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story; solutions and feedback that fit the question. No grader changes."},
- {"key":"14579dc23fefff16","at":"+107012","box":"d","what":"mm_asvab_ar_6_4G_bill_with_tip_and_split: the amount was not a whole number and no rounding was asked for. The prompt now asks for the nearest dollar."},
-+{"key":"145b30d165861dbc","at":"+150361","box":"d","what":"mm_asvab_mk_8_8D_third_angle_from_an_exterior_one: a fix: one option is right, and it is the one marked. No grader changes."},
- {"key":"1490ea23b90523d1","at":"+63961","box":"d","what":"mm_asvab_mk_8_5F_is_this_situation_proportional: the option spoke of doubling a number the student never saw. It now names the amount doubled."},
- {"key":"14afb92dc1a15f19","at":"+77197,2","box":"d","what":"mm_asvab_mk_A_2E_parallel_through_a_point: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
- {"key":"14cbcad0932e6705","at":"+146064","box":"d","what":"mm_asvab_mk_8_5I_input_where_a_linear_rule_reaches_zero: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
+@@ -605,6 +605,7 @@
+ {"key":"3de0e2b0acd16461","at":"+54549","box":"d","what":"mm_asvab_mk_7_11C_solving_for_x_in_a_supplementary_pair: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
+ {"key":"3e26007835136482","at":"+3282","box":"d","what":"mm_asvab_ar_6_4E_percent_to_decimal: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"3f4209685e8aab48","at":"+114798","box":"d","what":"mm_asvab_ar_7_4E_litres_needed_to_fill_an_order: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
++{"key":"40986f8e636e3786","at":"+150361","box":"d","what":"mm_asvab_mk_8_8D_third_angle_from_an_exterior_one: a fix: one option is right, and it is the one marked. No grader changes."},
+ {"key":"40a414cb15f27ea8","at":"+21129","box":"d","what":"mm_asvab_ar_7_10C_bill_from_hours: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"40beea1722317bd9","at":"+31664","box":"d","what":"mm_asvab_mk_6_7A_prime_factorization_of_a_number: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"40c0bf739a9ce0a8","at":"+51646","box":"d","what":"mm_asvab_mk_7_10A_equation_for_a_fee_plus_a_rate: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
 @@ -684,6 +685,7 @@
  {"key":"54aa9b01db6f92e3","at":"+167394","box":"d","what":"mm_asvab_mk_A2_7D_claim_about_testing_a_factor: a repeated root broke the key. The prompt now says the root is not repeated."},
  {"key":"54b9f1216dfa5c67","at":"+15220","box":"d","what":"mm_asvab_ar_8_12A_cheaper_of_two_loans: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story; solutions and feedback that fit the question. No grader changes."},
@@ -196,7 +196,7 @@ index 000000000..2952ad2e1
 +- **familyVersion** rises by one; evidence is kept by standard and family id, neither of which moves.
 +- **When a student sees it.** ASVAB practice takes the new question with the next functions deploy, so it waits for the owner.
 diff --git a/drafts/asvab-mk-challenge.json b/drafts/asvab-mk-challenge.json
-index 0585d478c..76110f95e 100644
+index 0585d478c..a1012392a 100644
 --- a/drafts/asvab-mk-challenge.json
 +++ b/drafts/asvab-mk-challenge.json
 @@ -28118,7 +28118,7 @@
@@ -292,7 +292,7 @@ index 0585d478c..76110f95e 100644
     },
     "attemptFeedback": [
 -    "Subtracting the remote angle gives the other remote angle, not the third one."
-+    "Subtracting the remote angle gives the other remote angle, not the one beside the exterior angle."
++    "Subtracting gives the other remote angle, not the one beside the exterior angle."
     ],
     "supportHints": [
      "Ask which vertex the exterior angle belongs to."
@@ -347,7 +347,7 @@ index 1eb1c1bac..29ad71f9e 100644
     },
     "assessmentItemFormat": "multipleChoice",
 diff --git a/drafts/asvab.json b/drafts/asvab.json
-index d0fc7461b..f07c6ee77 100644
+index d0fc7461b..c3cc97d2f 100644
 --- a/drafts/asvab.json
 +++ b/drafts/asvab.json
 @@ -26792,7 +26792,7 @@
@@ -480,7 +480,7 @@ index d0fc7461b..f07c6ee77 100644
        },
        "attemptFeedback": [
 -        "Subtracting the remote angle gives the other remote angle, not the third one."
-+        "Subtracting the remote angle gives the other remote angle, not the one beside the exterior angle."
++        "Subtracting gives the other remote angle, not the one beside the exterior angle."
        ],
        "supportHints": [
          "Ask which vertex the exterior angle belongs to."
@@ -494,7 +494,7 @@ index d0fc7461b..f07c6ee77 100644
      },
      {
 diff --git a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
-index d0fc7461b..f07c6ee77 100644
+index d0fc7461b..c3cc97d2f 100644
 --- a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
 +++ b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
 @@ -26792,7 +26792,7 @@
@@ -627,7 +627,7 @@ index d0fc7461b..f07c6ee77 100644
        },
        "attemptFeedback": [
 -        "Subtracting the remote angle gives the other remote angle, not the third one."
-+        "Subtracting the remote angle gives the other remote angle, not the one beside the exterior angle."
++        "Subtracting gives the other remote angle, not the one beside the exterior angle."
        ],
        "supportHints": [
          "Ask which vertex the exterior angle belongs to."
@@ -641,7 +641,7 @@ index d0fc7461b..f07c6ee77 100644
      },
      {
 diff --git a/scripts/author-asvab-mk-challenge.mjs b/scripts/author-asvab-mk-challenge.mjs
-index 8867b72e0..72a47bf36 100644
+index 8867b72e0..f789335b0 100644
 --- a/scripts/author-asvab-mk-challenge.mjs
 +++ b/scripts/author-asvab-mk-challenge.mjs
 @@ -6233,6 +6233,7 @@ mkc('8.7A', 'space-left-round-a-sphere-in-a-drum', {
@@ -717,7 +717,7 @@ index 8867b72e0..72a47bf36 100644
 +  answerSummary: { headline: 'The two angles at one vertex make a straight line.', text: 'It is ${{answer}}^\\circ$.' },
    hint: 'Ask which vertex the exterior angle belongs to.',
 -  feedback: 'Subtracting the remote angle gives the other remote angle, not the third one.',
-+  feedback: 'Subtracting the remote angle gives the other remote angle, not the one beside the exterior angle.',
++  feedback: 'Subtracting gives the other remote angle, not the one beside the exterior angle.',
  });
  
  mkc('8.8D', 'gap-between-two-partners-of-one-angle', {
@@ -761,7 +761,7 @@ index 7f6f62f27..cbe7326aa 100644
    choices: [
      { label: plain('{{a}} \\div {{b}}'), correct: true },
 diff --git a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
-index d0fc7461b..f07c6ee77 100644
+index d0fc7461b..c3cc97d2f 100644
 --- a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
 +++ b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
 @@ -26792,7 +26792,7 @@
@@ -894,7 +894,7 @@ index d0fc7461b..f07c6ee77 100644
        },
        "attemptFeedback": [
 -        "Subtracting the remote angle gives the other remote angle, not the third one."
-+        "Subtracting the remote angle gives the other remote angle, not the one beside the exterior angle."
++        "Subtracting gives the other remote angle, not the one beside the exterior angle."
        ],
        "supportHints": [
          "Ask which vertex the exterior angle belongs to."

@@ -35,6 +35,10 @@ Findings only. Each is a question its patches change, read in its cut of 01:50 (
 
 - **CONTENT-FIXES-4-EXPLANATIONS**, lesson `L1_Absolute_Value_Transformations_Bridge`, `q_practice-absolute-value-focus_3_8`: the patch gives every student the solution "|−3| = 3 and |6| = 6. The maximum is 6", but each student has their own numbers. `main` is right. [A draft of the fix](../../plans/content-fixes-4-replacement.md): sha256 `bf038aec29b3297cd763b2fa9869c882299c27a92acd02a1188181f389f9ceb4`, tree `7fef553dced1`. Its patches 5 to 13 apply on top unchanged.
 - **HINTS-GRADES-6-TO-8-2 against ADDITIVE-INVERSE-QUESTION**, `gen_6_6_7D_identity-inverse`: the hint says "An inverse brings you back to 1"; the corrected question asks for the additive inverse, which is 0.
+- **Four tests are red on its stack**, with none of my patches on. All pass on its base, `main` `4d3a1e29f`.
+  - From CONTENT-FIXES-6-OWN-POINT: `testPointSubstitution.test.mjs` ("a missing or wrong value is named first") and `toolDirectionsNameKeyboardRoute.test.mjs` ("the lines only a later screen draws").
+  - From CONTENT-FIXES-7-AXIS-STEPS: `writingStandard.test.mjs`, the list of long texts is out of date (`npm run check:writing -- --shrink`). It is right again after 9 and out of date again after 13.
+  - From CONTENT-FIXES-13-EMPTY-BOXES: the same file, one line of 34 words in `m3t2l4-p-12` and `m3t2l4h-p-12`. The limit is 15 for a step.
 - `asvab_mk_7_3A_balance_after_weekly_falls`: both signs are offered, and nothing says which way is negative.
 - `asvab_mk_7_9D_what_the_net_of_a_box_holds`: a cube can be drawn, and then "six rectangles all the same size" is right too.
 - `asvab_mk_8_6A_circumference_used_as_the_base`: radius 2 prints "4π, not the 4π around the outside".

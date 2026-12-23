@@ -1,12 +1,12 @@
 diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
-index 00150e7a2..3cbb8d49b 100644
+index 00150e7a2..38edde221 100644
 --- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
 +++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
 @@ -1,11 +1,15 @@
  [
 -{"key":"08ed97b9b445bfa4","at":"+26771","box":"d","what":"mm_asvab_mk_6_2D_least_of_four_negatives: a fix: the option marked right is now the least of the four. No grader changes."},
 +{"key":"08ed97b9b445bfa4","at":"+150202","box":"d","what":"mm_asvab_mk_8_8D_third_angle_from_an_exterior_one: a fix: the question names the angle it means. No key and no grader changes."},
-+{"key":"145b30d165861dbc","at":"+150226","box":"d","what":"mm_asvab_mk_8_8D_third_angle_from_an_exterior_one: a fix: the question names the angle it means. No key and no grader changes."},
++{"key":"40986f8e636e3786","at":"+150226","box":"d","what":"mm_asvab_mk_8_8D_third_angle_from_an_exterior_one: a fix: the question names the angle it means. No key and no grader changes."},
 +{"key":"54d1ea0c049aca7f","at":"+150218","box":"d","what":"mm_asvab_mk_8_8D_third_angle_from_an_exterior_one: a fix: the question names the angle it means. No key and no grader changes."},
  {"key":"6fd29ff65d3282fd","at":"+147658","box":"d","what":"mm_asvab_mk_8_7A_second_drum_of_the_same_height: a fix: the options carry the pi the question asks with. No grader changes."},
  {"key":"89b0c925520be122","at":"+147668","box":"d","what":"mm_asvab_mk_8_7A_second_drum_of_the_same_height: a fix: the options carry the pi the question asks with. No grader changes."},
@@ -31,7 +31,7 @@ index 000000000..baf35ff3d
 +- **familyVersion** rises by one; evidence is kept by standard and family id, neither of which moves.
 +- **When a student sees it.** With the next functions deploy, so it waits for the owner.
 diff --git a/drafts/asvab-mk-challenge.json b/drafts/asvab-mk-challenge.json
-index 4b83f0e56..f25789aee 100644
+index 4b83f0e56..a24e550ec 100644
 --- a/drafts/asvab-mk-challenge.json
 +++ b/drafts/asvab-mk-challenge.json
 @@ -30723,7 +30723,7 @@
@@ -60,7 +60,7 @@ index 4b83f0e56..f25789aee 100644
     },
     "attemptFeedback": [
 -    "Subtracting the remote angle gives the other remote angle, not the third one."
-+    "Subtracting the remote angle gives the other remote angle, not the one beside the exterior angle."
++    "Subtracting gives the other remote angle, not the one beside the exterior angle."
     ],
     "supportHints": [
      "Ask which vertex the exterior angle belongs to."
@@ -74,7 +74,7 @@ index 4b83f0e56..f25789aee 100644
    },
    {
 diff --git a/drafts/asvab.json b/drafts/asvab.json
-index 1e69fd129..fea263590 100644
+index 1e69fd129..a512af01a 100644
 --- a/drafts/asvab.json
 +++ b/drafts/asvab.json
 @@ -150199,7 +150199,7 @@
@@ -103,7 +103,7 @@ index 1e69fd129..fea263590 100644
        },
        "attemptFeedback": [
 -        "Subtracting the remote angle gives the other remote angle, not the third one."
-+        "Subtracting the remote angle gives the other remote angle, not the one beside the exterior angle."
++        "Subtracting gives the other remote angle, not the one beside the exterior angle."
        ],
        "supportHints": [
          "Ask which vertex the exterior angle belongs to."
@@ -117,7 +117,7 @@ index 1e69fd129..fea263590 100644
      },
      {
 diff --git a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
-index 1e69fd129..fea263590 100644
+index 1e69fd129..a512af01a 100644
 --- a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
 +++ b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
 @@ -150199,7 +150199,7 @@
@@ -146,7 +146,7 @@ index 1e69fd129..fea263590 100644
        },
        "attemptFeedback": [
 -        "Subtracting the remote angle gives the other remote angle, not the third one."
-+        "Subtracting the remote angle gives the other remote angle, not the one beside the exterior angle."
++        "Subtracting gives the other remote angle, not the one beside the exterior angle."
        ],
        "supportHints": [
          "Ask which vertex the exterior angle belongs to."
@@ -160,7 +160,7 @@ index 1e69fd129..fea263590 100644
      },
      {
 diff --git a/scripts/author-asvab-mk-challenge.mjs b/scripts/author-asvab-mk-challenge.mjs
-index e06deada0..76ec1f213 100644
+index e06deada0..56f6078f2 100644
 --- a/scripts/author-asvab-mk-challenge.mjs
 +++ b/scripts/author-asvab-mk-challenge.mjs
 @@ -6764,8 +6764,9 @@ mkc('8.8D', 'gap-between-two-exterior-angles', {
@@ -182,12 +182,12 @@ index e06deada0..76ec1f213 100644
 +  answerSummary: { headline: 'The two angles at one vertex make a straight line.', text: 'It is ${{answer}}^\\circ$.' },
    hint: 'Ask which vertex the exterior angle belongs to.',
 -  feedback: 'Subtracting the remote angle gives the other remote angle, not the third one.',
-+  feedback: 'Subtracting the remote angle gives the other remote angle, not the one beside the exterior angle.',
++  feedback: 'Subtracting gives the other remote angle, not the one beside the exterior angle.',
  });
  
  mkc('8.8D', 'gap-between-two-partners-of-one-angle', {
 diff --git a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
-index 1e69fd129..fea263590 100644
+index 1e69fd129..a512af01a 100644
 --- a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
 +++ b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
 @@ -150199,7 +150199,7 @@
@@ -216,7 +216,7 @@ index 1e69fd129..fea263590 100644
        },
        "attemptFeedback": [
 -        "Subtracting the remote angle gives the other remote angle, not the third one."
-+        "Subtracting the remote angle gives the other remote angle, not the one beside the exterior angle."
++        "Subtracting gives the other remote angle, not the one beside the exterior angle."
        ],
        "supportHints": [
          "Ask which vertex the exterior angle belongs to."
