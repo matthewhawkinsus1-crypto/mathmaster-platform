@@ -17,6 +17,12 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **Running, in order (`$S/ci/chain3.sh`, resumable):** the thirteen (`$S/rc5b`): `g13/progress`, then 85 browser jobs (`progress.tsv`, then `progressN13.tsv`), then 38 emulator suites (`emuN13/progress`). Then the letter pair (`$S/let`): `gL`, 72 browser jobs (`progressNL.tsv`), `emuNL`.
 
+**The lanes lead's ruling, 11:36 UTC:** main is now `5e709c6d28ac` (#940; everything applies there as it is, last tree `37d522ab0396`, letter pair `b3b64e4c847a`).
+1. Finish the run on `c9734b4b6bbe` and label its results with that base.
+2. Then on `5e709c6d28ac`, for both stacks: `tests/tools`, the plain checks, `switchLedger.test.mjs`, and what `functionOperationsMath.mjs` touches, its browser jobs included.
+3. Main's CI runs (51305968648 on `c9734b4b`, 51319766208 on `5e709c6d`) are not to be cited as green until the lead says so.
+4. The words flaw on a reopened finished question ("w is not alone yet" under a board already marked right; `src/StepByStepAlgebraCore.jsx`, the `finalFormProblem` line): mend it in the wider-rule cut if the owner's answer brings one; if not, a cut of its own after the run, to audit two.
+
 **What was finished on `2e9ff54b9927` before the switch:** the thirteen: CI's tool-test job, 21 commands, all exit 0; browser jobs, 25 of 85, 24 exit 0, one the known local result; two more were left to finish. The letter pair: the same tool-test job, all exit 0. The other browser jobs were not started there.
 
 ## THE CHAIN ON MAIN `2e9ff54b9927` (23 Dec 2026): superseded by the chain on `c9734b4b6bbe`
