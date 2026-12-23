@@ -32,6 +32,12 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 | The rig's own server on 5188 (`contrastReview.mjs`, `studentShellLargeText.mjs`, my measures of the line) | Its config allows linked folders, for this reason. Not asked directly | Stand |
 | My two new checks, each with a server of its own on a linked folder | Would probably be refused. Not asked | Stand: neither page draws a formula (searched the files they are drawn from) |
 
+### CR-1's suites are in, 16:50 UTC
+
+**On `dc8f618d28a3`, all five, `CR-1` at `fc6886e5d53a`** (tree `dd1331261c64`), each exit 0: full suite 22,367 tests, 22,365 passed, 0 failed, 2 skipped; `tests/tools` 2,031 passed; 20 other plain checks; rules 481 passed; switched off, the build is `main`'s byte for byte. Sent to the lanes lead and audit three.
+
+**Which browser jobs run on the newest `main`** (the lanes lead, 16:52 by its clock: only those that open Path coverage, use the changed marking code, or read a changed lesson file). None of mine had run on `dc8f618d28a3`, so the whole list runs once on `c31cb695c453`: 43 jobs with the switches on, all 79 with them off.
+
 ### The base changed again, 16:40 UTC
 
 > MAIN MOVED AGAIN at 16:32 UTC. [...] it begins c31cb695c453 [...]. a browser list ALREADY RUNNING finishes on its base; do not restart it. Check now, and tell me only if something changed: (1) does every patch of yours still apply on the new main [...]. Mains with finished green CI: c9734b4b6bbe, 480698680928, 0d0883f236ff. [...] (a) A CHANCE RED IN MAIN'S OWN CHECK: newStudentViewSecureTest.mjs, "a course Test at 1366: trying every way out is as many integrity events as today": on main alone, nothing beside it, two red in three runs. [...] run it again on main alone and report both. (b) The first-page timeout in afterLastMiss.mjs and unansweredChoiceGates.mjs [...]. Not a verdict; alone, on a warmed rig.
