@@ -249,10 +249,10 @@ index 000000000..1d2b8095e
 +};
 diff --git a/tests/platform/worksheetPageFlow.test.mjs b/tests/platform/worksheetPageFlow.test.mjs
 new file mode 100644
-index 000000000..e0956fb45
+index 000000000..cc01fd527
 --- /dev/null
 +++ b/tests/platform/worksheetPageFlow.test.mjs
-@@ -0,0 +1,128 @@
+@@ -0,0 +1,129 @@
 +/*
 + * A QUESTION TALLER THAN A PAGE FLOWS ONTO THE NEXT, and no question stops the
 + * sheet (src/platform/resources/worksheetPageFlow.js). On main, one question a
@@ -357,8 +357,9 @@ index 000000000..e0956fb45
 +const block = (name, height, options) => new Piece(name, height, options);
 +
 +test('a question that fits a page is never cut, and a heading says when it is continued', async () => {
-+  const question = (number, height) => ({ number, blocks: () => [block(`a${number}`, height / 2), block(`b${number}`, height / 2)] });
-+  const pages = await layOut([{ label: 'Practice', questions: [question(1, 80), question(2, 150), question(3, 150)] }], 200);
++  const question = (number, first, second) => ({ number, blocks: () => [block(`a${number}`, first), block(`b${number}`, second)] });
++  // The start of question 2 would fit under question 1, and it still moves whole.
++  const pages = await layOut([{ label: 'Practice', questions: [question(1, 20, 20), question(2, 20, 120), question(3, 75, 75)] }], 200);
 +  assert.deepEqual(pages.map((page) => page.leaves()), [
 +    ['sheet title', '=Practice', '#question 1', 'a1', 'b1'],
 +    ['=Practice · continued', '#question 2', 'a2', 'b2'],
