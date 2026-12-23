@@ -119,9 +119,10 @@ From `claude/lane-content-fixes`, on the exam patches. All need the owner's yes.
 
 **The eight files for pull requests (`PR-1` to `PR-8`), read 23 December.** They replace the patches in this section and the exam ones, on `main` `06dfdc163` with #931.
 
+- **All eight: TAKE, with the owner's yes.** The lane's full run on the last tree: 22,560 tests, 22,558 pass, 0 fail, 2 skipped.
 - All eight trees match, the last `3068b8144`; ledger 0 after each, lint 0.
 - I merged main into the tree I had audited and compared. Besides the ledger and the rebuilt release identity, only two files differ: the lesson above, and its new test. So the verdicts below hold for the eight files.
-- **`PR-3-WORDING-AND-EXPLANATIONS` (`be117d605e63`): TAKE,** once the full run on PR-8 is clean, with the owner's yes. The answer now names the student's own endpoints and maximum.
+- **`PR-3-WORDING-AND-EXPLANATIONS` (`be117d605e63`): TAKE,** with the owner's yes. The answer now names the student's own endpoints and maximum.
 - My own check of every lesson question that draws its numbers: 413 questions, 30 versions each, 12,390 in all. No worked answer is the same for two different answers, all 7,260 sums I could read are true, and no blank is left unfilled. On the old text the same check finds the fault.
 
 | Patch | Verdict |
@@ -132,7 +133,7 @@ From `claude/lane-content-fixes`, on the exam patches. All need the owner's yes.
 | `11-HINTS-SAT-1` `01c1708596c0`, `11-HINTS-SAT-2` `fa018c109685` | **TAKE, only together with 16** |
 | `11-HINTS-SAT-3` `1e028b0f60e2`, `-4` `e2e21190bdd4`, `-5` `551ab87b8dbf` | TAKE |
 | `12-NUMBERS` `805410aeafb7`, `13-EMPTY-BOXES` `5f488a4d4872`, `14-TOOL-TESTS` `5fd4ec307bad` | TAKE |
-| `16-HINT-WORDS` `67dce39eb362`, on 15, tree `fcce8f2f513e` | **TAKE,** once its full run is clean |
+| `16-HINT-WORDS` `67dce39eb362`, on 15, tree `fcce8f2f513e` | **TAKE.** The full run on `PR-8` holds it |
 
 **16 pays what I owed.** The three hints below now fit every number drawn, and so do two I had only raised. Five hints change and nothing else in the questions. The test I asked for is in. Ledger 0.
 
