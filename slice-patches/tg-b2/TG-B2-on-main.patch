@@ -1,0 +1,1286 @@
+From 781d11423cd6b2cf4b41a8ea6e1e6a58d6b81c96 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 03:21:22 +0000
+Subject: [PATCH] Teacher guides B2: the help button, its panel, a search with
+ no AI, and guides in Find, behind the same switch
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
+---
+ .../switch-ledger/notes/teacher-guides.md     |  17 ++
+ .../teacher/TeacherQuickSearch.jsx.json       |   8 +
+ .../teacher/guides/TeacherHelp.jsx.json       |   3 +
+ .../teacher/guides/TeacherHelpPanel.jsx.json  |   3 +
+ .../teacher/guides/guidePictures.js.json      |   3 +
+ .../teacher/guides/openHelp.js.json           |   3 +
+ .../teacher/guides/teacherHelp.css.json       |   3 +
+ .../teacher/guides/useGuidesInFind.js.json    |   3 +
+ .../teacher/next/TeacherTopBar.jsx.json       |   6 +
+ .../teacher/guides/guideSearch.js.json        |   3 +
+ .../teacher/guides/teacherWords.js.json       |   3 +
+ src/components/teacher/TeacherQuickSearch.jsx |  16 +-
+ src/components/teacher/guides/TeacherHelp.jsx |  64 ++++++++
+ .../teacher/guides/TeacherHelpPanel.jsx       | 114 +++++++++++++
+ .../teacher/guides/guidePictures.js           |   8 +
+ src/components/teacher/guides/openHelp.js     |   7 +
+ src/components/teacher/guides/teacherHelp.css |  50 ++++++
+ .../teacher/guides/useGuidesInFind.js         |  38 +++++
+ src/components/teacher/next/TeacherTopBar.jsx |  14 +-
+ src/platform/teacher/guides/guideSearch.js    | 115 +++++++++++++
+ src/platform/teacher/guides/teacherWords.js   |  81 ++++++++++
+ tests/browser/teacherGuides/panel.mjs         | 145 +++++++++++++++++
+ .../fixtures/teacherGuideQuestions.json       | 152 ++++++++++++++++++
+ tests/platform/teacherGuideSearch.test.mjs    | 100 ++++++++++++
+ tests/platform/teacherGuides.test.mjs         |  34 +++-
+ 25 files changed, 986 insertions(+), 7 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/TeacherQuickSearch.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/guides/TeacherHelp.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/guides/TeacherHelpPanel.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/guides/guidePictures.js.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/guides/openHelp.js.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/guides/teacherHelp.css.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/guides/useGuidesInFind.js.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/guides/guideSearch.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/guides/teacherWords.js.json
+ create mode 100644 src/components/teacher/guides/TeacherHelp.jsx
+ create mode 100644 src/components/teacher/guides/TeacherHelpPanel.jsx
+ create mode 100644 src/components/teacher/guides/guidePictures.js
+ create mode 100644 src/components/teacher/guides/openHelp.js
+ create mode 100644 src/components/teacher/guides/teacherHelp.css
+ create mode 100644 src/components/teacher/guides/useGuidesInFind.js
+ create mode 100644 src/platform/teacher/guides/guideSearch.js
+ create mode 100644 src/platform/teacher/guides/teacherWords.js
+ create mode 100644 tests/browser/teacherGuides/panel.mjs
+ create mode 100644 tests/platform/fixtures/teacherGuideQuestions.json
+ create mode 100644 tests/platform/teacherGuideSearch.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-guides.md b/docs/plans/switch-ledger/notes/teacher-guides.md
+index 085a151ed..e97f86abe 100644
+--- a/docs/plans/switch-ledger/notes/teacher-guides.md
++++ b/docs/plans/switch-ledger/notes/teacher-guides.md
+@@ -20,3 +20,20 @@ difference in any of 783 files.
+ 
+ New files only: the guides, their names, the owner's check, the switch and 52
+ pictures. Nothing in the app imports any of them yet.
++
++## Slice B2: every hunk is (b)
++
++- **`src/components/teacher/next/TeacherTopBar.jsx`**: `return (` becomes
++  `const bar = (`, and the one folded return after it. Off, the expression folds
++  to `bar`. A folded `&&` among the bar's children leaves its `false` in the
++  build: tried, do not.
++- **`src/components/teacher/TeacherQuickSearch.jsx`**: a folded statement for the
++  guides' label, the folded results, and two folded tests on a guide result.
++- **New files** under `src/components/teacher/guides/` and
++  `src/platform/teacher/guides/`: reached only from those folds. Off, none is in
++  the build.
++
++`tests/platform/teacherGuides.test.mjs` holds every one of these shapes.
++Switched on, nothing of the guides is fetched until help is opened or something
++is typed in Find (`tests/browser/teacherGuides/panel.mjs`). What is typed goes
++to no address and into no storage (`teacherGuideSearch.test.mjs`, `panel.mjs`).
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TeacherQuickSearch.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeacherQuickSearch.jsx.json
+new file mode 100644
+index 000000000..c3ad0c281
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/TeacherQuickSearch.jsx.json
+@@ -0,0 +1,8 @@
++[
++{"key":"01ed4e8fa74dbbb4","at":"+35,4","box":"b","what":"The teacher help's fold: globalThis.__TEACHER_GUIDES__ is false, so the build keeps only today's branch (two exact builds against main d542afea7, diff -r: no difference). The fold's shape is held by tests/platform/teacherGuides.test.mjs"},
++{"key":"7753df79d55ab5a1","at":"+169","box":"b","what":"The teacher help's fold: globalThis.__TEACHER_GUIDES__ is false, so the build keeps only today's branch (two exact builds against main d542afea7, diff -r: no difference). The fold's shape is held by tests/platform/teacherGuides.test.mjs"},
++{"key":"8ec5345620e49dbe","at":"+89,2","box":"b","what":"The teacher help's fold: globalThis.__TEACHER_GUIDES__ is false, so the build keeps only today's branch (two exact builds against main d542afea7, diff -r: no difference). The fold's shape is held by tests/platform/teacherGuides.test.mjs"},
++{"key":"98fe17d7bf27fe37","at":"+56","box":"b","what":"The teacher help's fold: globalThis.__TEACHER_GUIDES__ is false, so the build keeps only today's branch (two exact builds against main d542afea7, diff -r: no difference). The fold's shape is held by tests/platform/teacherGuides.test.mjs"},
++{"key":"9afd2c3fddeb3d0a","at":"+70,4","box":"b","what":"The teacher help's fold: globalThis.__TEACHER_GUIDES__ is false, so the build keeps only today's branch (two exact builds against main d542afea7, diff -r: no difference). The fold's shape is held by tests/platform/teacherGuides.test.mjs"},
++{"key":"e7d3c1bbd6d9f6ea","at":"+7","box":"b","what":"The teacher help's fold: globalThis.__TEACHER_GUIDES__ is false, so the build keeps only today's branch (two exact builds against main d542afea7, diff -r: no difference). The fold's shape is held by tests/platform/teacherGuides.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/guides/TeacherHelp.jsx.json b/docs/plans/switch-ledger/src/components/teacher/guides/TeacherHelp.jsx.json
+new file mode 100644
+index 000000000..30fc7db9a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/guides/TeacherHelp.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"aff00c8c3c064458","at":"+1,64 (added)","box":"b","what":"New file of the teacher guides, reached only through globalThis.__TEACHER_GUIDES__, which is false; off, it is not in the build (two exact builds against main d542afea7, diff -r: no difference). tests/platform/teacherGuides.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/guides/TeacherHelpPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/guides/TeacherHelpPanel.jsx.json
+new file mode 100644
+index 000000000..a53ca9b4f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/guides/TeacherHelpPanel.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"146d9e8ee144006e","at":"+1,114 (added)","box":"b","what":"New file of the teacher guides, reached only through globalThis.__TEACHER_GUIDES__, which is false; off, it is not in the build (two exact builds against main d542afea7, diff -r: no difference). tests/platform/teacherGuides.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/guides/guidePictures.js.json b/docs/plans/switch-ledger/src/components/teacher/guides/guidePictures.js.json
+new file mode 100644
+index 000000000..93b1f8fbf
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/guides/guidePictures.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d80529fc2b9778eb","at":"+1,8 (added)","box":"b","what":"New file of the teacher guides, reached only through globalThis.__TEACHER_GUIDES__, which is false; off, it is not in the build (two exact builds against main d542afea7, diff -r: no difference). tests/platform/teacherGuides.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/guides/openHelp.js.json b/docs/plans/switch-ledger/src/components/teacher/guides/openHelp.js.json
+new file mode 100644
+index 000000000..5d532ae4b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/guides/openHelp.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c74bc514bc4fe031","at":"+1,7 (added)","box":"b","what":"New file of the teacher guides, reached only through globalThis.__TEACHER_GUIDES__, which is false; off, it is not in the build (two exact builds against main d542afea7, diff -r: no difference). tests/platform/teacherGuides.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/guides/teacherHelp.css.json b/docs/plans/switch-ledger/src/components/teacher/guides/teacherHelp.css.json
+new file mode 100644
+index 000000000..e9b249084
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/guides/teacherHelp.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"6a047fbbea3b8f0b","at":"+1,50 (added)","box":"b","what":"New file of the teacher guides, reached only through globalThis.__TEACHER_GUIDES__, which is false; off, it is not in the build (two exact builds against main d542afea7, diff -r: no difference). tests/platform/teacherGuides.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/guides/useGuidesInFind.js.json b/docs/plans/switch-ledger/src/components/teacher/guides/useGuidesInFind.js.json
+new file mode 100644
+index 000000000..6b16681a5
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/guides/useGuidesInFind.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"491f81d0e005053d","at":"+1,38 (added)","box":"b","what":"New file of the teacher guides, reached only through globalThis.__TEACHER_GUIDES__, which is false; off, it is not in the build (two exact builds against main d542afea7, diff -r: no difference). tests/platform/teacherGuides.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
+new file mode 100644
+index 000000000..86c4a82bf
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"3472682bf4998c8f","at":"+122,5","box":"b","what":"The teacher help's fold: globalThis.__TEACHER_GUIDES__ is false, so the build keeps only today's branch (two exact builds against main d542afea7, diff -r: no difference). The fold's shape is held by tests/platform/teacherGuides.test.mjs"},
++{"key":"503c9e5389cfc469","at":"+15","box":"b","what":"The teacher help's fold: globalThis.__TEACHER_GUIDES__ is false, so the build keeps only today's branch (two exact builds against main d542afea7, diff -r: no difference). The fold's shape is held by tests/platform/teacherGuides.test.mjs"},
++{"key":"5520a2be2260e09e","at":"+22,5","box":"b","what":"The teacher help's fold: globalThis.__TEACHER_GUIDES__ is false, so the build keeps only today's branch (two exact builds against main d542afea7, diff -r: no difference). The fold's shape is held by tests/platform/teacherGuides.test.mjs"},
++{"key":"ccd636cc8f3f424d","at":"+67","box":"b","what":"The teacher help's fold: globalThis.__TEACHER_GUIDES__ is false, so the build keeps only today's branch (two exact builds against main d542afea7, diff -r: no difference). The fold's shape is held by tests/platform/teacherGuides.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/guides/guideSearch.js.json b/docs/plans/switch-ledger/src/platform/teacher/guides/guideSearch.js.json
+new file mode 100644
+index 000000000..db485fbed
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/guides/guideSearch.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"53ab2a2c36d7b8e5","at":"+1,115 (added)","box":"b","what":"New file of the teacher guides, reached only through globalThis.__TEACHER_GUIDES__, which is false; off, it is not in the build (two exact builds against main d542afea7, diff -r: no difference). tests/platform/teacherGuides.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/guides/teacherWords.js.json b/docs/plans/switch-ledger/src/platform/teacher/guides/teacherWords.js.json
+new file mode 100644
+index 000000000..4bdaf32fe
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/guides/teacherWords.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"1c02364a0a11d4f0","at":"+1,81 (added)","box":"b","what":"New file of the teacher guides, reached only through globalThis.__TEACHER_GUIDES__, which is false; off, it is not in the build (two exact builds against main d542afea7, diff -r: no difference). tests/platform/teacherGuides.test.mjs"}
++]
+diff --git a/src/components/teacher/TeacherQuickSearch.jsx b/src/components/teacher/TeacherQuickSearch.jsx
+index f33167c93..a99aca993 100644
+--- a/src/components/teacher/TeacherQuickSearch.jsx
++++ b/src/components/teacher/TeacherQuickSearch.jsx
+@@ -4,6 +4,7 @@ import {
+   RESULT_KIND, RESULT_KIND_LABEL, searchTeacherWorkspace,
+ } from '../../platform/teacher/teacherSearch.js';
+ import { findScreens } from '../../platform/teacher/nextView/teacherPlaces.js';
++import useGuidesInFind, { withGuides } from './guides/useGuidesInFind.js';
+ 
+ /*
+  * ONE BOX, AND THE KEYBOARD.
+@@ -31,6 +32,10 @@ const KIND_TONE = {
+ const SCREEN_KIND = 'screen';
+ const kindLabel = (kind) => (kind === SCREEN_KIND ? 'Screen' : RESULT_KIND_LABEL[kind]);
+ 
++// Help guides among the results of the new teacher view (part B of docs/plans/2026-12-22-built-in-ai-design.md).
++// Off, as shipped (src/platform/teacher/guides/teacherGuidesSwitch.js), the build drops this whole statement.
++if (globalThis.__TEACHER_GUIDES__) KIND_TONE.guide = { bg: 'var(--mm-primary-soft)', fg: 'var(--mm-primary-text)', label: 'Guide' };
++
+ export default function TeacherQuickSearch({
+   open = false,
+   students = [],
+@@ -48,7 +53,7 @@ export default function TeacherQuickSearch({
+   const [cursor, setCursor] = useState(0);
+   const inputRef = useRef(null);
+ 
+-  const results = useMemo(
++  const found = useMemo(
+     () => {
+       const found = searchTeacherWorkspace({ query, students, classes, assignments, standards });
+       if (!withScreens) return found;
+@@ -62,6 +67,10 @@ export default function TeacherQuickSearch({
+     [query, students, classes, assignments, standards, withScreens],
+   );
+ 
++  // The switch is a constant of the build, so the hook is called on every render or on none.
++  // eslint-disable-next-line react-hooks/rules-of-hooks
++  const results = globalThis.__TEACHER_GUIDES__ ? withGuides(found, useGuidesInFind(query, open && withScreens)) : found;
++
+   useEffect(() => { setCursor(0); }, [query]);
+ 
+   // The parent passes a fresh onClose on every render, and the workspace
+@@ -77,7 +86,8 @@ export default function TeacherQuickSearch({
+ 
+   const choose = (result) => {
+     if (!result) return;
+-    onSelect?.(result);
++    if (globalThis.__TEACHER_GUIDES__ && result.open) result.open();
++    else onSelect?.(result);
+     onClose?.();
+   };
+ 
+@@ -156,7 +166,7 @@ export default function TeacherQuickSearch({
+                   }}
+                 >
+                   <span style={{ padding: '2px 8px', borderRadius: 999, background: tone.bg, color: tone.fg, fontSize: 'calc(10.5 * var(--mm-px))', fontWeight: 900, whiteSpace: 'nowrap' }}>
+-                    {kindLabel(result.kind)}
++                    {globalThis.__TEACHER_GUIDES__ && tone.label ? tone.label : kindLabel(result.kind)}
+                   </span>
+                   <span style={{ flex: 1, minWidth: 0 }}>
+                     <span style={{ display: 'block', fontWeight: 800, color: 'var(--mm-text-strong)' }}>{result.title}</span>
+diff --git a/src/components/teacher/guides/TeacherHelp.jsx b/src/components/teacher/guides/TeacherHelp.jsx
+new file mode 100644
+index 000000000..3795c90e7
+--- /dev/null
++++ b/src/components/teacher/guides/TeacherHelp.jsx
+@@ -0,0 +1,64 @@
++/*
++ * THE "?" IN THE TOP BAR (docs/plans/2026-12-22-built-in-ai-design.md, part B).
++ *
++ * Only the button is here. The guides, the search and the panel are fetched
++ * the first time help is opened (TeacherHelpPanel.jsx), and each picture when
++ * it comes near the screen, so a teacher who never asks pays for a button.
++ *
++ * It is drawn beside the top bar rather than in it (TeacherTopBar.jsx says
++ * why), and puts itself between Find and the account menu, where Tab reaches
++ * it in the order it is seen.
++ */
++import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
++import { createPortal } from 'react-dom';
++import { OPEN_GUIDE } from './openHelp.js';
++import './teacherHelp.css';
++
++const TeacherHelpPanel = lazy(() => import('./TeacherHelpPanel.jsx'));
++
++export default function TeacherHelp({ activeTab, activeView = null, onOpenScreen }) {
++  const [place, setPlace] = useState(null);
++  const [open, setOpen] = useState(false);
++  // The guide being read; null is the front of help. Kept while help is closed, so it opens where it was left.
++  const [guideId, setGuideId] = useState(null);
++  const buttonRef = useRef(null);
++
++  useEffect(() => {
++    const menu = document.querySelector('.tn-top__actions .tn-menu');
++    if (!menu) return undefined;
++    const spot = document.createElement('span');
++    spot.className = 'tg-spot';
++    menu.before(spot);
++    setPlace(spot);
++    return () => spot.remove();
++  }, []);
++
++  useEffect(() => {
++    const show = (event) => { setGuideId(event.detail?.guideId || null); setOpen(true); };
++    window.addEventListener(OPEN_GUIDE, show);
++    return () => window.removeEventListener(OPEN_GUIDE, show);
++  }, []);
++
++  // On a wide screen the page makes room, so help never covers what it explains (teacherHelp.css).
++  useEffect(() => {
++    document.documentElement.toggleAttribute('data-teacher-help', open);
++    return () => document.documentElement.removeAttribute('data-teacher-help');
++  }, [open]);
++
++  const close = useCallback(() => { setOpen(false); buttonRef.current?.focus(); }, []);
++
++  return (
++    <>
++      {place && createPortal(
++        <button ref={buttonRef} type="button" className="tg-button" aria-label="Help" title="Help" aria-expanded={open} onClick={() => (open ? close() : setOpen(true))}>
++          <span aria-hidden="true">?</span>
++        </button>, place,
++      )}
++      {open && createPortal(
++        <Suspense fallback={<aside className="tg-panel" aria-label="Help"><p role="status" className="tg-note">Opening help…</p></aside>}>
++          <TeacherHelpPanel guideId={guideId} onGuide={setGuideId} activeTab={activeTab} activeView={activeView} onOpenScreen={onOpenScreen} onClose={close} />
++        </Suspense>, document.body,
++      )}
++    </>
++  );
++}
+diff --git a/src/components/teacher/guides/TeacherHelpPanel.jsx b/src/components/teacher/guides/TeacherHelpPanel.jsx
+new file mode 100644
+index 000000000..c6cf2a911
+--- /dev/null
++++ b/src/components/teacher/guides/TeacherHelpPanel.jsx
+@@ -0,0 +1,114 @@
++/*
++ * HELP: the guides and a plain search over them. No AI, and nothing typed here
++ * leaves the computer (platform/teacher/guides/guideSearch.js).
++ *
++ * A panel and not a dialog: the screen behind stays in use, so a teacher can
++ * read step 3 and do step 3. It never presses anything for them. "Take me
++ * there" opens a screen, and that is all.
++ */
++import { useEffect, useMemo, useRef, useState } from 'react';
++import { GUIDE_CHECKS } from '../../../platform/teacher/guides/guideChecks.js';
++import { guideScreen, guidesForScreen, shownGuides } from '../../../platform/teacher/guides/guideShelf.js';
++import { searchGuides } from '../../../platform/teacher/guides/guideSearch.js';
++import { guidePieces } from '../../../platform/teacher/guides/guideText.js';
++import { tabLabel } from '../../../platform/teacher/nextView/teacherPlaces.js';
++import { PICTURE_SIZE, guidePicture } from './guidePictures.js';
++
++const Words = ({ text }) => guidePieces(text).map((piece, index) => (piece.name ? <b key={index}>{piece.text}</b> : piece.text)); // eslint-disable-line react/no-array-index-key
++const dayWords = (date) => new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
++
++function GuideList({ guides, onOpen }) {
++  return <ul className="tg-list">{guides.map((guide) => <li key={guide.id}><button type="button" className="tg-link" onClick={() => onOpen(guide.id)}>{guide.title}</button></li>)}</ul>;
++}
++
++function Guide({ guide, onOpenScreen }) {
++  const { tabId, view } = guideScreen(guide);
++  const checked = GUIDE_CHECKS[guide.id];
++  return (
++    <article className="tg-guide" data-guide={guide.id}>
++      {!checked && <p className="tg-mark">Draft. This guide has not been checked by a teacher yet.</p>}
++      {guide.notDriven && <p className="tg-mark"><Words text={guide.notDriven} /></p>}
++      <p><Words text={guide.needs} /></p>
++      <button type="button" className="tg-go" onClick={() => onOpenScreen(tabId, view)}>Take me there</button>
++      <ol className="tg-steps">
++        {guide.steps.map((step, index) => {
++          const picture = guidePicture(guide.id, index + 1);
++          return (
++            <li key={step.text}>
++              <p><Words text={step.text} /></p>
++              {picture && (
++                <a href={picture} target="_blank" rel="noreferrer" aria-label={`Open the picture for step ${index + 1} at full size, in a new tab`}>
++                  <img src={picture} alt={step.shows} loading="lazy" {...PICTURE_SIZE} />
++                </a>
++              )}
++            </li>
++          );
++        })}
++      </ol>
++      <p><Words text={guide.after} /></p>
++      <h3>If it does not work</h3>
++      <dl className="tg-wrong">
++        {guide.wrong.map((entry) => <div key={entry.see}><dt><Words text={entry.see} /></dt><dd><Words text={entry.fix} /></dd></div>)}
++      </dl>
++      <h3>In the classic view</h3>
++      <p><Words text={guide.usual} /></p>
++      {checked && <p className="tg-note">Checked on the real screens on {dayWords(checked)}. The people in the pictures are made up.</p>}
++      {!checked && <p className="tg-note">The people in the pictures are made up.</p>}
++    </article>
++  );
++}
++
++export default function TeacherHelpPanel({ guideId, onGuide, activeTab, activeView = null, onOpenScreen, onClose }) {
++  const guides = useMemo(() => shownGuides(globalThis.__TEACHER_GUIDES__), []);
++  const [typed, setTyped] = useState('');
++  const boxRef = useRef(null);
++  const titleRef = useRef(null);
++  const scrollRef = useRef(null);
++  const guide = guides.find((entry) => entry.id === guideId) || null;
++  const here = guidesForScreen(guides, activeTab, activeView);
++  const answer = searchGuides(typed, guides);
++
++  // The search box, or the guide's title: where a teacher starts reading, and where Tab goes on from.
++  // After this turn, because Find gives the focus back to its own opener as it closes.
++  useEffect(() => {
++    if (scrollRef.current) scrollRef.current.scrollTop = 0;
++    const timer = setTimeout(() => (guide ? titleRef.current : boxRef.current)?.focus({ preventScroll: true }), 0);
++    return () => clearTimeout(timer);
++  }, [guide]);
++
++  const go = (tabId, view) => {
++    onOpenScreen(tabId, view);
++    // Where help covers the screen it opened, it steps aside; the guide is kept for the next press of "?".
++    if (!window.matchMedia('(min-width: 1180px)').matches) onClose();
++  };
++
++  return (
++    <aside className="tg-panel" aria-label="Help" onKeyDown={(event) => { if (event.key === 'Escape') { event.stopPropagation(); onClose(); } }}>
++      <div className="tg-head">
++        {guide && <button type="button" className="tg-back" onClick={() => onGuide(null)}>← All help</button>}
++        <button type="button" className="tg-close" aria-label="Close help" onClick={onClose}>×</button>
++        <h2 ref={titleRef} tabIndex={-1}>{guide ? guide.title : 'Help'}</h2>
++      </div>
++      <div className="tg-scroll" ref={scrollRef}>
++        {guide ? <Guide key={guide.id} guide={guide} onOpenScreen={go} /> : (
++          <>
++            <label className="tg-ask">
++              What do you want to do?
++              <input ref={boxRef} type="search" value={typed} placeholder="For example: reopen an exit ticket" autoComplete="off" onChange={(event) => setTyped(event.target.value)} />
++            </label>
++            <p className="tg-note">What you type here stays on this computer.</p>
++            <div role="status">
++              {answer.asked && answer.found.length > 0 && <h3>{answer.found.length === 1 ? 'This guide should help' : 'These guides should help'}</h3>}
++              {answer.asked && !answer.found.length && <p className="tg-none"><strong>I do not have a guide for that.</strong>{answer.near.length ? ' The closest are:' : ' Try other words, or look through the list below.'}</p>}
++            </div>
++            {answer.found.length > 0 && <GuideList guides={answer.found} onOpen={onGuide} />}
++            {answer.near.length > 0 && <GuideList guides={answer.near} onOpen={onGuide} />}
++            {!answer.asked && here.length > 0 && <><h3>For this screen ({tabLabel(activeTab, activeView)})</h3><GuideList guides={here} onOpen={onGuide} /></>}
++            {!answer.found.length && <><h3>All guides</h3><GuideList guides={guides} onOpen={onGuide} /></>}
++            {!guides.length && <p className="tg-note">There are no guides yet.</p>}
++          </>
++        )}
++      </div>
++    </aside>
++  );
++}
+diff --git a/src/components/teacher/guides/guidePictures.js b/src/components/teacher/guides/guidePictures.js
+new file mode 100644
+index 000000000..644a80322
+--- /dev/null
++++ b/src/components/teacher/guides/guidePictures.js
+@@ -0,0 +1,8 @@
++/*
++ * One picture for each step, taken from the real screen with made-up people by
++ * tests/browser/teacherGuides/walk.mjs --pictures. In the source folder and not
++ * in public/, so a build with the switch off has none of them.
++ */
++const PICTURES = import.meta.glob('./pictures/*.webp', { eager: true, query: '?url', import: 'default' });
++export const guidePicture = (guideId, step) => PICTURES[`./pictures/${guideId}-${step}.webp`] || null;
++export const PICTURE_SIZE = Object.freeze({ width: 900, height: 540 });
+diff --git a/src/components/teacher/guides/openHelp.js b/src/components/teacher/guides/openHelp.js
+new file mode 100644
+index 000000000..986f6ac5d
+--- /dev/null
++++ b/src/components/teacher/guides/openHelp.js
+@@ -0,0 +1,7 @@
++/*
++ * Opening a guide from anywhere in the teacher view: Find does it today. The
++ * help button (TeacherHelp.jsx) listens. An event, so that whoever asks needs
++ * none of the help's own code.
++ */
++export const OPEN_GUIDE = 'mathmaster:open-guide';
++export const openGuide = (guideId) => window.dispatchEvent(new CustomEvent(OPEN_GUIDE, { detail: { guideId } }));
+diff --git a/src/components/teacher/guides/teacherHelp.css b/src/components/teacher/guides/teacherHelp.css
+new file mode 100644
+index 000000000..6c2e24e40
+--- /dev/null
++++ b/src/components/teacher/guides/teacherHelp.css
+@@ -0,0 +1,50 @@
++/* Teacher help (TeacherHelp.jsx, TeacherHelpPanel.jsx). Colours are the app's own, so dark mode follows. */
++.tg-spot { display: contents; }
++.tg-button {
++  display: inline-grid; place-items: center; width: 38px; height: 38px; padding: 0; flex: none;
++  border: 1px solid var(--mm-border); border-radius: 50%; background: var(--mm-surface); color: var(--mm-text);
++  font: inherit; font-size: calc(17 * var(--mm-px)); font-weight: 800; cursor: pointer;
++}
++.tg-button[aria-expanded="true"] { background: var(--mm-primary-soft); color: var(--mm-primary-text); border-color: currentColor; }
++.tg-panel {
++  position: fixed; z-index: 60; top: 0; right: 0; bottom: 0; width: min(420px, 100vw); box-sizing: border-box;
++  display: flex; flex-direction: column; background: var(--mm-surface); color: var(--mm-text); border-left: 1px solid var(--mm-border);
++  text-align: left; font-size: calc(15 * var(--mm-px)); line-height: 1.5; box-shadow: -8px 0 24px rgba(0, 0, 0, .12);
++}
++.tg-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 8px 12px 10px 18px; border-bottom: 1px solid var(--mm-border-soft); }
++.tg-head h2 { order: 3; flex: 1 1 100%; margin: 0; font-size: calc(19 * var(--mm-px)); line-height: 1.3; color: var(--mm-text-strong); letter-spacing: normal; }
++.tg-head h2:focus { outline: none; }
++.tg-back, .tg-link, .tg-close { border: 0; background: none; font: inherit; cursor: pointer; }
++.tg-back { min-height: 40px; padding: 0; color: var(--mm-primary-text); font-weight: 700; }
++.tg-close { order: 2; margin-left: auto; width: 40px; height: 40px; padding: 0; border-radius: 8px; color: var(--mm-text); font-size: calc(24 * var(--mm-px)); line-height: 1; }
++.tg-scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 14px 18px 40px; }
++.tg-scroll h3 { margin: 22px 0 6px; font-size: calc(15 * var(--mm-px)); font-weight: 800; color: var(--mm-text-strong); }
++.tg-scroll p { margin: 0 0 10px; }
++.tg-scroll b { color: var(--mm-text-strong); font-weight: 800; }
++.tg-ask { display: grid; gap: 6px; font-weight: 800; color: var(--mm-text-strong); }
++.tg-ask input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--mm-border); border-radius: 9px; background: var(--mm-surface); color: var(--mm-text); font: inherit; font-size: calc(16 * var(--mm-px)); font-weight: 400; }
++.tg-scroll .tg-note { margin: 6px 0 0; color: var(--mm-text-muted); font-size: calc(13 * var(--mm-px)); }
++.tg-scroll .tg-none { margin-top: 18px; }
++.tg-list { list-style: none; margin: 0; padding: 0; }
++.tg-list li { border-bottom: 1px solid var(--mm-border-soft); }
++.tg-link { display: block; width: 100%; min-height: 44px; padding: 9px 0; text-align: left; color: var(--mm-primary-text); font-weight: 700; }
++.tg-link:hover, .tg-back:hover { text-decoration: underline; }
++.tg-go { min-height: 44px; margin: 2px 0 8px; padding: 0 16px; border: 0; border-radius: 9px; background: var(--mm-primary); color: var(--mm-on-primary, #fff); font: inherit; font-weight: 800; cursor: pointer; }
++.tg-scroll .tg-mark { padding: 8px 12px; border-radius: 8px; background: var(--mm-warning-bg); color: var(--mm-warning-text); }
++.tg-steps { margin: 12px 0 16px; padding-left: 26px; }
++.tg-steps li { margin-bottom: 18px; padding-left: 4px; }
++.tg-steps li::marker { font-weight: 800; color: var(--mm-text-strong); }
++.tg-steps li p { margin-bottom: 8px; }
++.tg-steps a { display: block; border-radius: 8px; }
++.tg-steps img { display: block; box-sizing: border-box; width: 100%; height: auto; border: 1px solid var(--mm-border); border-radius: 8px; background: #fff; }
++.tg-wrong { margin: 0; }
++.tg-wrong dt { font-weight: 700; color: var(--mm-text-strong); }
++.tg-wrong dd { margin: 0 0 12px; }
++.tg-panel :is(button, a, input):focus-visible, .tg-button:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
++/* Wide enough for both: the screen moves over, and nothing is covered. */
++@media (min-width: 1180px) {
++  html[data-teacher-help] body { box-sizing: border-box; padding-right: 420px; }
++  .tg-panel { box-shadow: none; }
++}
++@media (max-width: 760px) { .tg-button { width: 44px; height: 44px; } .tg-panel { border-left: 0; } .tg-close, .tg-back { min-height: 44px; } }
++@media print { .tg-panel, .tg-button { display: none; } }
+diff --git a/src/components/teacher/guides/useGuidesInFind.js b/src/components/teacher/guides/useGuidesInFind.js
+new file mode 100644
+index 000000000..f4118e210
+--- /dev/null
++++ b/src/components/teacher/guides/useGuidesInFind.js
+@@ -0,0 +1,38 @@
++/*
++ * Guides among Find's results (TeacherQuickSearch.jsx), in the new teacher view
++ * only. The guides are fetched when something is typed, never before. Typed
++ * words go no further than the search in this browser.
++ */
++import { useEffect, useState } from 'react';
++import { openGuide } from './openHelp.js';
++
++export const GUIDE_KIND = 'guide';
++const load = () => Promise.all([
++  import('../../../platform/teacher/guides/guideSearch.js'),
++  import('../../../platform/teacher/guides/guideShelf.js'),
++]);
++
++/** What Find shows: two guides at most, after the screens and before the people. */
++export const withGuides = (results, guides) => {
++  if (!guides.length) return results;
++  const after = results.filter((entry) => entry.kind === 'screen').length;
++  return [...results.slice(0, after), ...guides, ...results.slice(after)].slice(0, 8);
++};
++
++export default function useGuidesInFind(query, on) {
++  const [search, setSearch] = useState(null);
++  const wanted = on && query.trim().length >= 2;
++  useEffect(() => {
++    if (!wanted || search) return undefined;
++    let closed = false;
++    // A failed fetch leaves Find as it is without guides; the next letter typed tries again.
++    load().then(([{ searchGuides }, { shownGuides }]) => {
++      if (closed) return;
++      const guides = shownGuides(globalThis.__TEACHER_GUIDES__);
++      setSearch(() => (words) => searchGuides(words, guides).found);
++    }).catch(() => {});
++    return () => { closed = true; };
++  }, [wanted, search, query]);
++  if (!wanted || !search) return [];
++  return search(query).slice(0, 2).map((guide) => ({ kind: GUIDE_KIND, id: guide.id, title: guide.title, subtitle: 'How to do it, step by step', open: () => openGuide(guide.id) }));
++}
+diff --git a/src/components/teacher/next/TeacherTopBar.jsx b/src/components/teacher/next/TeacherTopBar.jsx
+index 44bdf2020..3e1ddb213 100644
+--- a/src/components/teacher/next/TeacherTopBar.jsx
++++ b/src/components/teacher/next/TeacherTopBar.jsx
+@@ -12,13 +12,18 @@
+  * where the screen can answer for all of them (app/screenScopes.js
+  * `allowAllClasses`), as the classic class bar.
+  */
+-import { useEffect, useRef } from 'react';
++import { Suspense, lazy, useEffect, useRef } from 'react';
+ import { classToOpenOn, orderClassesForChooser, placeForTab } from '../../../platform/teacher/nextView/teacherPlaces.js';
+ import '../teacherWorkspace.css';
+ import './teacherNext.css';
+ 
+ const ALL = '__all__';
+ 
++// Teacher help (docs/plans/2026-12-22-built-in-ai-design.md, part B): the "?" beside Find and the panel it opens.
++// Declared only while the build's switch is on (src/platform/teacher/guides/teacherGuidesSwitch.js), so with it off
++// the build drops the button, the guides and their pictures, and this bar builds to exactly what it was.
++const TeacherHelp = globalThis.__TEACHER_GUIDES__ ? lazy(() => import('../guides/TeacherHelp.jsx')) : null;
++
+ export default function TeacherTopBar({
+   activeTab, activeView = null, onSelectTab, classes = [], activeClassId = null, onSelectClass, onFind, allowAllClasses = true,
+   userLabel = '', onClassicView, onAdministration = null, onLogout,
+@@ -59,7 +64,7 @@ export default function TeacherTopBar({
+     return () => events.forEach((name) => window.removeEventListener(name, close));
+   }, []);
+ 
+-  return (
++  const bar = (
+     <header className="tn-top">
+       <label className="tn-class">
+         <span className="tw-sr-only">Class</span>
+@@ -114,4 +119,9 @@ export default function TeacherTopBar({
+       </div>
+     </header>
+   );
++  // Folded here, around the whole bar: an `&& <TeacherHelp />` among the bar's children leaves its `false` in the
++  // built file with the switch off. The button puts itself beside Find (../guides/TeacherHelp.jsx).
++  return globalThis.__TEACHER_GUIDES__
++    ? <>{bar}<Suspense fallback={null}><TeacherHelp activeTab={activeTab} activeView={activeView} onOpenScreen={openTab} /></Suspense></>
++    : bar;
+ }
+diff --git a/src/platform/teacher/guides/guideSearch.js b/src/platform/teacher/guides/guideSearch.js
+new file mode 100644
+index 000000000..ed77d958b
+--- /dev/null
++++ b/src/platform/teacher/guides/guideSearch.js
+@@ -0,0 +1,115 @@
++/*
++ * FINDING A GUIDE, WITH NO AI.
++ *
++ * Runs in the browser over the guides and the teachers' words (teacherWords.js).
++ * It reads what was typed and returns; it sends nothing, stores nothing and
++ * logs nothing (tests/platform/teacherGuideSearch.test.mjs holds that this file
++ * and all it imports have no way to). It never makes up an answer: it returns
++ * guides, or none.
++ *
++ * How it scores a guide: a `sure` phrase, a `maybe` phrase, and the guide's own
++ * words, with a word that many guides share counting for less. Below ENOUGH it
++ * has no answer, and says so with the nearest guides.
++ */
++import { GUIDES } from './guides.js';
++import { guideWords } from './guideText.js';
++import { NOT_COVERED, TEACHER_WORDS } from './teacherWords.js';
++
++const FILLER = new Set('a an the i im me my we our you your it its is are was were be been am do does did to of in on at for from with and or but so that this these those there here how what where when why which who can could would should will just get got have has had please want need like about if as not no one some any them they their he him his she her hers thing something somewhere'.split(' '));
++const SAME = Object.freeze({
++  'exit ticket': 'dol', 'exit slip': 'dol', 'ticket out': 'dol', 'ticket out the door': 'dol', 'exit tix': 'dol', 'demonstration of learning': 'dol',
++  'bell ringer': 'warm up', bellringer: 'warm up', 'bell work': 'warm up', bellwork: 'warm up', 'do now': 'warm up', warmup: 'warm up',
++  cant: 'cannot', "can't": 'cannot', 'can not': 'cannot', wont: 'will not', "won't": 'will not', dont: 'do not', "don't": 'do not', doesnt: 'does not', "doesn't": 'does not', didnt: 'did not', "didn't": 'did not', isnt: 'is not', "isn't": 'is not', arent: 'are not', wasnt: 'was not', "wasn't": 'was not', havent: 'have not', "haven't": 'have not', "it's": 'it is', "i'm": 'i am',
++  signin: 'sign in', logon: 'log in', signon: 'sign in', makeup: 'make up', gradebook: 'grade book', 'chat gpt': 'chatgpt', pw: 'password', passwd: 'password', code: 'code', tries: 'try', pupils: 'students', pupil: 'student', children: 'kids', child: 'kid', girl: 'kid', boy: 'kid', boys: 'kids', girls: 'kids', login: 'log in', logins: 'log in',
++});
++
++// One ending off, so "opened", "opens" and "opening" are one word.
++export const stem = (word) => {
++  if (word.length <= 3) return word;
++  const base = word.replace(/'s$/, '').replace(/(ies)$/, 'y').replace(/(ches|shes|sses|xes)$/, (ending) => ending.slice(0, -2));
++  const cut = base.replace(/(ing|ed|s)$/, (ending, _whole, at) => (at >= 3 && !(ending === 's' && base[at - 1] === 's') ? '' : ending));
++  return cut.replace(/([^aeiouls])\1$/, '$1').replace(/e$/, '');
++};
++const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
++const SAME_FIRST = Object.keys(SAME).sort((left, right) => right.length - left.length);
++const SAME_PATTERN = new RegExp(`(?<![a-z0-9'])(${SAME_FIRST.map(escape).join('|')})(?![a-z0-9'])`, 'g');
++
++export const wordsOf = (text) => String(text ?? '').toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/-/g, ' ')
++  .replace(SAME_PATTERN, (found) => SAME[found]).replace(/(?<=[a-z])'(?=[a-z])/g, '').replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(Boolean).map(stem);
++
++// One letter missing, extra or swapped, or (in a longer word) wrong. A short word with a wrong letter is
++// often another word: "create" and "cheat", "change" and "chance".
++const nearly = (left, right) => {
++  if (left === right) return true;
++  if (Math.min(left.length, right.length) < 5 || Math.abs(left.length - right.length) > 1) return false;
++  let at = 0;
++  while (at < left.length && left[at] === right[at]) at += 1;
++  const [restLeft, restRight] = [left.slice(at), right.slice(at)];
++  return (left.length >= 7 && restLeft.slice(1) === restRight.slice(1)) || restLeft.slice(1) === restRight || restLeft === restRight.slice(1)
++    || (restLeft[0] === restRight[1] && restLeft[1] === restRight[0] && restLeft.slice(2) === restRight.slice(2));
++};
++
++/** Whether the phrase's words come in order, with at most two others between each. */
++export const saysPhrase = (typed, phrase) => typed.some((word, start) => {
++  if (!nearly(word, phrase[0])) return false;
++  let from = start;
++  return phrase.slice(1).every((next) => {
++    const at = typed.slice(from + 1, from + 4).findIndex((candidate) => nearly(candidate, next));
++    if (at < 0) return false;
++    from += at + 1;
++    return true;
++  });
++});
++
++const phrases = (list) => list.map(wordsOf).filter((phrase) => phrase.length);
++const CARD = GUIDES.map((guide) => {
++  const words = TEACHER_WORDS[guide.id] || {};
++  const counts = new Map();
++  const add = (text, weight) => new Set(wordsOf(text).filter((word) => !FILLER.has(word) && word.length > 1)).forEach((word) => counts.set(word, Math.max(counts.get(word) || 0, weight)));
++  [...guide.steps.map((step) => step.text), ...guide.wrong.map((entry) => entry.see)].forEach((text) => add(guideWords(text), 0.35));
++  add(guide.also, 1);
++  add(guide.title, 1.4);
++  return { guide, counts, sure: phrases(words.sure || []), maybe: phrases(words.maybe || []), not: phrases(words.not || []) };
++});
++const UNCOVERED = phrases(NOT_COVERED);
++const FILLER_STEMS = new Set([...FILLER].map(stem));
++const rarity = (word) => Math.log(1 + CARD.length / CARD.filter((card) => card.counts.has(word)).length);
++
++export const ENOUGH = 3;
++const SURE = 3;
++const MAYBE = 1;
++const AGAINST = 2;
++
++/** Every guide with its score, best first. */
++export const scoreGuides = (query, guides = GUIDES) => {
++  const typed = wordsOf(query);
++  const told = [...new Set(typed.filter((word) => !FILLER_STEMS.has(word)))];
++  return CARD.filter((card) => guides.includes(card.guide)).map(({ guide, counts, sure, maybe, not }) => {
++    // A longer phrase is a surer sign; the best one leads and the others add a little.
++    const signs = sure.filter((phrase) => saysPhrase(typed, phrase)).map((phrase) => SURE + 0.8 * (phrase.length - 1)).sort((left, right) => right - left);
++    const strong = signs.reduce((total, value, index) => total + (index === 0 ? value : Math.min(1, value / 4)), 0);
++    const weak = Math.min(3, maybe.filter((phrase) => saysPhrase(typed, phrase)).length * MAYBE);
++    const own = told.reduce((total, word) => {
++      const known = counts.has(word) ? word : word.length >= 5 ? [...counts.keys()].find((candidate) => nearly(word, candidate)) : null;
++      return known ? total + counts.get(known) * rarity(known) * 0.5 : total;
++    }, 0);
++    const against = not.filter((phrase) => saysPhrase(typed, phrase)).length * AGAINST;
++    return { guide, score: strong + weak + own - against };
++  }).sort((left, right) => right.score - left.score);
++};
++
++/**
++ * What the panel shows: `{ found, near, asked }`.
++ *   found  the guides that answer, best first (three at most); empty is "I do not have a guide for that"
++ *   near   with nothing found, the closest guides (two at most), which are offered and not claimed
++ *   asked  false until enough is typed to look
++ */
++export const searchGuides = (query, guides = GUIDES) => {
++  const typed = wordsOf(query);
++  if (typed.join('').length < 2) return { asked: false, found: [], near: [] };
++  const scored = scoreGuides(query, guides);
++  const best = scored[0]?.score || 0;
++  const uncovered = UNCOVERED.some((phrase) => saysPhrase(typed, phrase));
++  if (uncovered || best < ENOUGH) return { asked: true, found: [], near: scored.filter((entry) => entry.score > 0.6).slice(0, 2).map((entry) => entry.guide) };
++  return { asked: true, found: scored.filter((entry) => entry.score >= ENOUGH && entry.score >= best * 0.55).slice(0, 3).map((entry) => entry.guide), near: [] };
++};
+diff --git a/src/platform/teacher/guides/teacherWords.js b/src/platform/teacher/guides/teacherWords.js
+new file mode 100644
+index 000000000..a92bac762
+--- /dev/null
++++ b/src/platform/teacher/guides/teacherWords.js
+@@ -0,0 +1,81 @@
++/*
++ * HOW TEACHERS SAY IT.
++ *
++ * The product says "DOL". A teacher types "exit ticket", "ticket out the door"
++ * or "bell work never opened". This list is what lets a plain search find the
++ * guide with no AI. Every line is a guess at how teachers talk: add to it
++ * whenever a question misses.
++ *
++ * A phrase matches when its words come in this order with at most two others
++ * between them, in any ending ("log in", "logs him in", "logging in"). `sure`
++ * phrases point at one guide by themselves. `maybe` phrases need a second sign.
++ * `not` phrases count against a guide that shares words with another subject.
++ */
++export const TEACHER_WORDS = Object.freeze({
++  'first-sign-in': {
++    sure: ['first time', 'first day', 'day one', 'join code', 'class code', 'code for the board', 'code for my class', 'get kids on', 'get students on', 'get everybody on', 'everybody onto', 'everyone signed in', 'everyone logged in', 'class signed in', 'whole class log in', 'set up accounts', 'student accounts', 'kids accounts', 'make a pin', 'new student log in', 'new kid log in', 'never logged in', 'never signed in', 'sign up', 'code not working', 'wrong code', 'invalid code', 'where code', 'their login', 'how kids get in', 'how students get in', 'get in for the first time', 'start of the year', 'start using mathmaster', 'onto mathmaster', 'username', 'student id', 'what id', 'which id', 'new kid', 'new student', 'showed up', 'just enrolled', 'just joined', 'started today', 'what website', 'what link', 'where do they go'],
++    maybe: ['log in', 'sign in', 'login', 'get on', 'get in', 'code', 'account', 'google account', 'new student', 'new kid', 'pin', 'student id', 'id number'],
++    not: ['forgot', 'reset', 'remember', 'locked', 'lost', 'my account', 'myself', 'since'],
++  },
++  'reset-pin': {
++    sure: ['forgot pin', 'forgot password', 'forgot passcode', 'forgot login', 'forgot number', 'forgot code', 'forgot', 'reset pin', 'reset password', 'password reset', 'pin reset', 'pin', 'password', 'passcode', 'locked out', 'cannot remember', 'does not remember', 'lost pin', 'lost password', 'cannot log in', 'cannot sign in', 'cannot get in', 'will not let log in', 'will not take number', 'will not take pin', 'will not log in', 'cannot get back in', 'wrong pin', 'new pin', 'change pin', 'too many tries log in', 'change log in', 'change his log in', 'got into account', 'someone else account', 'knows his pin', 'knows her pin', 'someone knows', 'keeps rejecting', 'rejecting', 'says it is wrong', 'worked last week', 'worked yesterday', 'kicked out'],
++    maybe: ['log in', 'sign in', 'login', 'four number', '4 number', 'account', 'locked', 'reset', 'remember'],
++    not: ['first time', 'my account', 'myself', 'join code', 'first day', 'everybody', 'everyone', 'my password', 'my own password'],
++  },
++  'bell-times': {
++    sure: ['bell schedule', 'bell time', 'class times', 'period times', 'class start', 'start and end', 'time class', 'what time', 'a day', 'b day', 'a b day', 'ab day', 'early release', 'early dismissal', 'late start', 'assembly', 'pep rally', 'half day', 'short day', 'shortened', 'delay', 'different schedule', 'special schedule', 'schedule today', 'schedule wrong', 'wrong schedule', 'schedule changed', 'change schedule', 'my schedule', 'wrong time', 'time wrong', 'never opened', 'never opens', 'not open by itself', 'opens at the wrong', 'open automatically', 'by itself', 'warm up not open', 'warm up did not open', 'warm up did not show', 'warm up not show', 'warm up missing', 'dol did not show', 'block schedule', 'testing block', 'delayed start', 'warm up too early', 'warm up too late', 'not scheduled today', 'no warm up', 'no dol today', 'wrong period', 'thinks it is', 'testing schedule'],
++    maybe: ['schedule', 'bell', 'period', 'time', 'warm up', 'minutes', 'lunch', 'friday'],
++    not: ['faculty', 'meeting', 'more time', 'extra time', 'due', 'before the bell', 'finish', 'shot'],
++  },
++  'assign-saved-lesson': {
++    sure: ['assign', 'assign lesson', 'give to my class', 'give lesson', 'give it to', 'give this to', 'give them the lesson', 'send lesson', 'send to class', 'send to my', 'send out', 'push out', 'post lesson', 'post assignment', 'publish', 'library', 'saved lesson', 'saved one', 'already made', 'already built', 'already have', 'made last year', 'last year', 'same lesson', 'reuse', 'use again', 'another period', 'other period', 'other class', 'my other class', 'get it out', 'get out to', 'do not see the lesson', 'cannot see the lesson', 'cannot see the assignment', 'do not see assignment', 'not showing up for students', 'do not have anything', 'nothing to do', 'nothing shows', 'set due date', 'due date for the lesson', 'someone else lesson', 'shared lesson', 'teacher shared', 'tomorrow lesson', 'so the kids see it', 'so students see it', 'found the one', 'found a lesson', 'share lesson'],
++    maybe: ['lesson', 'assignment', 'saved', 'give', 'due date', 'homework', 'kids', 'class'],
++    not: ['excuse', 'extend', 'extension', 'build', 'create', 'one student', 'grades', 'absent', 'past due', 'make a new', 'one kid', 'exempt', 'delete', 'wrong', 'dol', 'exit ticket', 'print', 'closed', 'due date passed'],
++  },
++  'build-lesson': {
++    sure: ['new lesson', 'new assignment', 'make lesson', 'make assignment', 'make a quiz', 'make a test', 'make my own', 'make a worksheet', 'make a warm up', 'create', 'build', 'write a lesson', 'write my own', 'write questions', 'generate', 'ai', 'chatgpt', 'gemini', 'worksheet', 'turn into a lesson', 'my own question', 'own question', 'add question', 'paste', 'upload', 'import', 'json', 'pdf', 'from scratch', 'word doc', 'google doc', 'edit question', 'change question', 'lesson plan', 'practice problems', 'own problems', 'review sheet', 'study guide', 'check question', 'before kids see', 'before students see', 'look over the questions', 'proofread', 'still working on', 'putting together', 'draft'],
++    maybe: ['lesson', 'question', 'quiz', 'test', 'assignment', 'make', 'write', 'worksheet', 'topic', 'problems', 'type up'],
++    not: ['already', 'print', 'saved', 'up a test', 'make up', 'excuse', 'library', 'grades', 'parent', 'last year'],
++  },
++  'dol-open-close': {
++    sure: ['take the dol', 'needs to take the dol', 'open dol', 'dol open', 'reopen', 'open back up', 'open again', 'open it again', 'start dol', 'start the dol', 'close dol', 'stop dol', 'end dol', 'unlock', 'dol early', 'let them do the dol', 'do the dol', 'dol now', 'dol locked', 'dol closed', 'dol close', 'dol another day', 'dol tomorrow', 'dol later', 'move dol', 'push dol', 'dol to friday', 'dol yesterday', 'did not get to the dol', 'ran out of time', 'more minutes', 'add minutes', 'timer', 'fire drill', 'dol time', 'more time on the dol', 'finish the dol', 'missed the dol', 'dol end', 'cancel dol', 'skip dol', 'no time for the dol', 'dol before', 'dol restart', 'lockdown', 'shut off', 'shut it off', 'turn off', 'lock dol', 'lock it', 'done with dol', 'stop working', 'changing answers', 'end it', 'cut it off'],
++    maybe: ['dol', 'open', 'close', 'before the bell', 'early', 'ended', 'minutes', 'today'],
++    not: ['print', 'attempt', 'shot', 'chance', 'never opens', 'by itself', 'schedule', 'retake', 'redo', 'try', 'grade', 'weakest', 'report', 'late work', 'paper'],
++  },
++  'more-tries': {
++    sure: ['more tries', 'another try', 'one more try', 'extra try', 'try again', 'second try', 'more attempts', 'another attempt', 'extra attempt', 'attempt', 'out of tries', 'used all', 'second chance', 'another chance', 'more chances', 'how many chances', 'second shot', 'another shot', 'one more shot', 'another go', 'one more go', 'retry', 'redo', 'retake', 'do over', 'do it over', 'take it again', 'take the dol again', 'do the dol again', 'start over', 'submitted blank', 'submitted by accident', 'accidentally submitted', 'hit submit', 'bombed', 'reteach and', 'retest on the exit ticket', 'failed the dol', 'reset the dol', 'clear the dol'],
++    maybe: ['dol', 'again', 'tries', 'chance', 'submitted', 'reteach', 'retaught', 'retest'],
++    not: ['log in', 'password', 'pin', 'due', 'try a tool', 'corrections'],
++  },
++  'extra-time': {
++    sure: ['extra time', 'more time', 'extend', 'extension', 'extra day', 'extra days', 'more days', 'few days', 'longer', 'late work', 'turn in late', 'turn it in late', 'past due', 'due date passed', 'missed the deadline', 'deadline', 'absent', 'absence', 'sick', 'out all week', 'was out', 'been out', 'in the hospital', 'suspension', 'iss', 'field trip', 'make up work', 'make up', 'makeup', 'assignment closed', 'assignment is closed', 'closed for one', 'one student finish', 'let one finish', 'let him finish', 'let her finish', 'finish it', 'still finish', 'until monday', 'until tuesday', 'until wednesday', 'until thursday', 'until friday', 'until tomorrow', 'until next week', 'change the due date for one', 'different due date', 'incomplete', 'trip', 'came back', 'came back from', 'everything missed', 'says closed', 'old assignment', 'reopen assignment', 'open an assignment', 'single student'],
++    maybe: ['one student', 'one kid', 'just him', 'just her', 'just one', 'due date', 'time', 'late', 'due', 'closed', 'finish', 'missed'],
++    not: ['excuse', 'exempt', 'whole class', 'fire drill', 'minutes', 'everybody', 'take attendance', 'parent', 'schedule', 'grades due', 'mark absent', 'pass'],
++  },
++  'message-family': {
++    sure: ['parent', 'guardian', 'mom', 'dad', 'mother', 'father', 'grandma', 'grandmother', 'family', 'families', 'email home', 'call home', 'called home', 'text home', 'home about', 'nice home', 'note home', 'message home', 'contact home', 'letter home', 'write home', 'let home know', 'phone call', 'contact log', 'good news', 'schoolstatus', 'conference'],
++    maybe: ['email', 'text', 'message', 'call', 'contact', 'home', 'outlook', 'log'],
++    not: ['log in', 'parent account', 'parent login', 'portal', 'parents see'],
++  },
++  'send-to-teams': {
++    sure: ['teams', 'send grades', 'grades sent', 'push grades', 'sync grades', 'sync', 'export grades', 'transfer grades', 'post grades', 'grades over', 'grades go', 'went over', 'go over', 'grades not showing', 'grades not in', 'grades missing', 'grades into', 'put grades in', 'enter grades', 'type grades', 'district gradebook', 'official gradebook', 'gradebook', 'grade book', 'report card', 'progress report', 'grades due', 'section number', 'grades by hand', 'extension not working', 'extension installed', 'chrome extension', 'grades did not', 'blank in teams'],
++    maybe: ['grades', 'grade', 'export', 'link', 'district', 'extension'],
++    not: ['teams meeting', 'microsoft', 'extension for', 'for one student', 'fix the grade', 'change a grade', 'curve', 'marked wrong', 'wrong but'],
++  },
++});
++
++/*
++ * WHAT NO GUIDE COVERS YET. A question that says one of these is answered with
++ * "I do not have a guide for that", however many other words it shares with a
++ * guide: a wrong guide costs a teacher more than an honest no. When a guide is
++ * written for one of these, take its line out.
++ */
++export const NOT_COVERED = Object.freeze([
++  'calculator', 'read aloud', 'iep', 'accommodation', 'supports', 'late pass', 'practice pass', 'class points', 'reward',
++  'print', 'printer', 'printed', 'excuse', 'excused', 'exempt', 'exempted', 'drop the grade', 'not count',
++  'fix the grade', 'fix her grade', 'fix his grade', 'change a grade', 'change the grade', 'override', 'marked wrong', 'marked her answer wrong', 'marked his answer wrong', 'answer wrong', 'curve', 'regrade',
++  'weakest', 'which teks', 'mastery', 'standards report', 'teks report',
++  'add a student', 'student to my roster', 'not on my roster', 'is not on there', 'remove a student', 'delete a student', 'moved from', 'move a student', 'move him to', 'move her to', 'student to another period', 'switched class', 'change class', 'switch him', 'switch her', 'transfer student', 'new class',
++  'dark mode', 'font', 'my own password', 'my password', 'my account', 'my teacher account', 'log in myself', 'google classroom', 'live challenge', 'play a game', 'review game', 'leaderboard', 'cheating', 'copied', 'tardy', 'dress code', 'discipline', 'referral', 'phone out',
++  'take attendance', 'mark absent', 'faculty', 'staar practice', 'staar results', 'staar review', 'staar scores', 'tsia', 'sat test', 'act test', 'sat practice', 'act practice', 'retest on the test', 'test retest', 'retest day', 'test corrections', 'seating chart', 'substitute login', 'co teacher', 'delete an assignment', 'delete a lesson', 'archive', 'spanish', 'translate', 'weekly path', 'my math path', 'marking period', 'see what students see', 'student view', 'weather', 'lunch menu', 'parent portal', 'parent account', 'parent login',
++]);
+diff --git a/tests/browser/teacherGuides/panel.mjs b/tests/browser/teacherGuides/panel.mjs
+new file mode 100644
+index 000000000..f4bd42e6e
+--- /dev/null
++++ b/tests/browser/teacherGuides/panel.mjs
+@@ -0,0 +1,145 @@
++/*
++ * THE HELP PANEL, BY KEYBOARD, ON A LAPTOP AND A PHONE, LIGHT AND DARK.
++ *
++ *   npx vite --config tests/browser/teacherGuides/vite.config.mjs      (port 5190)
++ *   node tests/browser/teacherGuides/panel.mjs            SHOTS=<folder> keeps pictures
++ *
++ * What holds: nothing of the guides is fetched until help is opened or Find is
++ * typed in; every guide is reached, read and left with the keys alone; the
++ * panel covers nothing at 1366 and fits at 390; axe finds nothing in it, in
++ * either colour scheme; what is typed goes to no address and into no storage.
++ */
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { newSchoolContext } from '../teacherWorkflow/schoolClock.mjs';
++import { GUIDES } from '../../../src/platform/teacher/guides/guides.js';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const axe = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
++const base = process.env.TEACHER_GUIDES_URL || `http://127.0.0.1:${process.env.TEACHER_GUIDES_PORT || 5190}`;
++const SECRET = 'zqxsecret';
++const failures = [];
++const browser = await chromium.launch();
++
++const run = async (name, { width, height, dark }) => {
++  const check = (holds, says) => { if (!holds) failures.push(`${name}: ${says}`); };
++  const context = await newSchoolContext(browser, { viewport: { width, height }, colorScheme: dark ? 'dark' : 'light' });
++  await context.addInitScript(() => localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'));
++  const asked = [];
++  context.on('request', (request) => asked.push(`${request.url()} ${request.postData() || ''}`));
++  const page = await context.newPage();
++  page.setDefaultTimeout(9000);
++  page.on('pageerror', (error) => failures.push(`${name}: the page failed: ${error.message}`));
++  const focused = () => page.evaluate(() => ({ tag: document.activeElement?.tagName, text: document.activeElement?.getAttribute('aria-label') || document.activeElement?.innerText || '', inHelp: Boolean(document.activeElement?.closest('.tg-panel')) }));
++  const shot = (label) => (process.env.SHOTS ? page.screenshot({ path: path.join(process.env.SHOTS, `panel-${name}-${label}.png`) }) : null);
++  const axeClean = async (label) => {
++    const found = await page.evaluate(async () => (await window.axe.run('.tg-panel', { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] })).violations.map((entry) => `${entry.id}: ${entry.nodes[0].target}`));
++    check(!found.length, `axe, ${label}: ${found.join('; ')}`);
++  };
++  const guidePieces = () => asked.filter((url) => /TeacherHelpPanel|guideSearch|guides\/guides\.js|teacherWords|\.webp/.test(url));
++
++  try {
++    await page.goto(`${base}/tests/browser/teacherWorkflow/index.html?reset=1`);
++    await page.locator('.tg-button').waitFor({ timeout: 45000 });
++    if (dark) await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
++    await page.addScriptTag({ path: axe });
++    await page.waitForTimeout(1200);
++    check(!guidePieces().length, `fetched before help was opened: ${guidePieces().slice(0, 3).join(', ')}`);
++
++    // Tab goes Find, ?, account: the order they are seen in.
++    await page.locator('.tn-find').focus();
++    await page.keyboard.press('Tab');
++    check((await focused()).text === 'Help', `Tab after Find reaches "${(await focused()).text}", not Help`);
++    await page.keyboard.press('Enter');
++    await page.locator('.tg-ask input').waitFor();
++    await page.waitForTimeout(200);
++    check((await focused()).tag === 'INPUT', 'help opens with the search box ready');
++    check((await page.locator('.tg-list button').count()) >= GUIDES.length, 'every guide is listed');
++    await axeClean('the front');
++    await shot('front');
++
++    await page.keyboard.type(SECRET);
++    await page.getByText('I do not have a guide for that.').waitFor();
++    await axeClean('no guide');
++    await shot('none');
++    await page.keyboard.press('ControlOrMeta+a');
++    await page.keyboard.type('reopen the exit ticket');
++    await page.getByRole('heading', { name: 'This guide should help' }).waitFor();
++    await page.keyboard.press('Tab');
++    check(/DOL/.test((await focused()).text), 'Tab from the box reaches the first answer');
++    await page.keyboard.press('Enter');
++    await page.locator('[data-guide="dol-open-close"]').waitFor();
++    await page.waitForTimeout(200);
++    check((await focused()).tag === 'H2', 'a guide opens at its title');
++    await axeClean('a guide');
++    await shot('guide');
++    if (width >= 1180) {
++      const { main, panel } = await page.evaluate(() => ({ main: document.querySelector('.tn-top').getBoundingClientRect().right, panel: document.querySelector('.tg-panel').getBoundingClientRect().left }));
++      check(main <= panel + 1, `help covers the screen: it starts at ${panel} and the screen ends at ${main}`);
++    }
++    check((await page.evaluate(() => document.documentElement.scrollWidth)) <= width, 'the page scrolls sideways');
++    const wide = await page.evaluate(() => [...document.querySelectorAll('.tg-panel *')].filter((element) => element.getBoundingClientRect().right > innerWidth + 1).length);
++    check(!wide, `${wide} things stick out of the panel`);
++    const small = await page.evaluate(() => [...document.querySelectorAll('.tg-panel button, .tg-button')].filter((element) => { const box = element.getBoundingClientRect(); return box.height < 38 || box.width < 38; }).map((element) => element.innerText));
++    check(!small.length, `too small to press: ${small.join(', ')}`);
++
++    // "Take me there" opens the screen and presses nothing on it.
++    await page.locator('.tg-go').focus();
++    await page.keyboard.press('Enter');
++    await page.waitForTimeout(700);
++    check((await page.locator('.tn-top__place').innerText()) === 'Class', 'Take me there opens the screen');
++    if (width >= 1180) check(await page.locator('.tg-panel').isVisible(), 'the guide stays while the teacher follows it');
++    else {
++      check(!(await page.locator('.tg-panel').count()), 'on a phone help steps aside');
++      await page.locator('.tg-button').press('Enter');
++    }
++    await page.locator('[data-guide="dol-open-close"]').waitFor();
++    await page.waitForTimeout(150);
++    await page.keyboard.press('Escape');
++    await page.waitForTimeout(150);
++    check(!(await page.locator('.tg-panel').count()), 'Escape closes help');
++    check((await focused()).text === 'Help', `after Escape the keys are on "${(await focused()).text}", not Help`);
++
++    // Find offers a guide and opens it.
++    await page.keyboard.press('ControlOrMeta+k');
++    await page.locator('[role=dialog] input').waitFor();
++    await page.keyboard.type('reset a pin');
++    const offered = page.locator('[role=dialog]').getByText("Reset a student's PIN");
++    await offered.waitFor();
++    await shot('find');
++    await offered.click();
++    await page.locator('[data-guide="reset-pin"]').waitFor();
++    await page.waitForTimeout(200);
++    check((await focused()).inHelp, `from Find the keys are on "${(await focused()).text}", not in help`);
++
++    // Every guide draws, with a picture for every step.
++    for (const guide of GUIDES) {
++      /* eslint-disable no-await-in-loop */
++      await page.locator('.tg-back').click();
++      await page.locator('.tg-list button', { hasText: guide.title }).last().click();
++      await page.locator(`[data-guide="${guide.id}"]`).waitFor();
++      check((await page.locator('.tg-steps img').count()) === guide.steps.length, `${guide.id}: a step has no picture`);
++      check(!/[{}]|undefined/.test(await page.locator('.tg-scroll').innerText()), `${guide.id}: a name is not filled in`);
++      check(await page.getByText('This guide has not been checked by a teacher yet.').isVisible(), `${guide.id}: the draft is not marked`);
++      /* eslint-enable no-await-in-loop */
++    }
++    check(!asked.some((entry) => entry.includes(SECRET)), 'what was typed was sent');
++    check(!(await page.evaluate((secret) => JSON.stringify([{ ...localStorage }, { ...sessionStorage }, location.href, document.cookie]).includes(secret), SECRET)), 'what was typed was kept');
++  } catch (error) {
++    failures.push(`${name}: ${error.message.split('\n').slice(0, 2).join(' ')}`);
++    await shot('fail');
++  }
++  console.log(`done ${name}`);
++  await context.close();
++};
++
++await Promise.all([
++  run('laptop-light', { width: 1366, height: 768 }),
++  run('laptop-dark', { width: 1366, height: 768, dark: true }),
++  run('phone-light', { width: 390, height: 844 }),
++  run('phone-dark', { width: 390, height: 844, dark: true }),
++]);
++await browser.close();
++failures.forEach((failure) => console.log(`  - ${failure}`));
++console.log(`${failures.length} problems.`);
++process.exit(failures.length ? 1 : 0);
+diff --git a/tests/platform/fixtures/teacherGuideQuestions.json b/tests/platform/fixtures/teacherGuideQuestions.json
+new file mode 100644
+index 000000000..4e89fb121
+--- /dev/null
++++ b/tests/platform/fixtures/teacherGuideQuestions.json
+@@ -0,0 +1,152 @@
++[
++  {"question": "i cant log in myself, my teacher account says not connected to a student", "guide": null, "set": "open"},
++  {"question": "I already made the lesson, how do I give it to my class", "guide": "assign-saved-lesson", "set": "open"},
++  {"question": "forgot password", "guide": "reset-pin", "set": "open"},
++  {"question": "assignment is closed but i want to let one girl finish it", "guide": "extra-time", "set": "open"},
++  {"question": "dark mode", "guide": null, "set": "open"},
++  {"question": "what time is the faculty meeting", "guide": null, "set": "open"},
++  {"question": "we have a sub thursday so push the exit ticket to friday", "guide": "dol-open-close", "set": "open"},
++  {"question": "send something nice home about a kid who did great today", "guide": "message-family", "set": "open"},
++  {"question": "student has been logging in fine since august and today it won't take her number", "guide": "reset-pin", "set": "open"},
++  {"question": "where do i put what time my classes start and end", "guide": "bell-times", "set": "open"},
++  {"question": "kid cant remember his 4 numbers", "guide": "reset-pin", "set": "open"},
++  {"question": "extend deadline for one student", "guide": "extra-time", "set": "open"},
++  {"question": "i have a worksheet in word can i turn it into a lesson on here", "guide": "build-lesson", "set": "open"},
++  {"question": "copy paste my own questions in", "guide": "build-lesson", "set": "open"},
++  {"question": "where do I find the join code to put on the board", "guide": "first-sign-in", "set": "open"},
++  {"question": "can i give just him until monday", "guide": "extra-time", "set": "open"},
++  {"question": "parent contact log", "guide": "message-family", "set": "open"},
++  {"question": "how do grades get to teams", "guide": "send-to-teams", "set": "open"},
++  {"question": "I retaught it today and want 7th period to have a second shot at yesterday's exit ticket", "guide": "more-tries", "set": "open"},
++  {"question": "warm up never opened for 2nd period", "guide": "bell-times", "set": "open"},
++  {"question": "another teacher on my team saved a lesson, how do i get it out to my kids", "guide": "assign-saved-lesson", "set": "open"},
++  {"question": "can chatgpt write the lesson and i put it in", "guide": "build-lesson", "set": "open"},
++  {"question": "it says unexpected token not valid JSON when I paste my lesson", "guide": "build-lesson", "set": "open"},
++  {"question": "how do my kids log in the first time", "guide": "first-sign-in", "set": "open"},
++  {"question": "due date passed for a student who was at a UIL meet", "guide": "extra-time", "set": "open"},
++  {"question": "print the exit ticket on paper", "guide": null, "set": "open"},
++  {"question": "text a mom", "guide": "message-family", "set": "open"},
++  {"question": "my student gets a calculator and read aloud on his IEP, where do I put that", "guide": null, "set": "open"},
++  {"question": "getting everybody onto mathmaster", "guide": "first-sign-in", "set": "open"},
++  {"question": "kids say they dont have anything to do but the lesson is right there on my screen in the list of saved ones", "guide": "assign-saved-lesson", "set": "open"},
++  {"question": "my exit ticket never opens by itself, every single day I have to do it by hand, the time must be set wrong somewhere", "guide": "bell-times", "set": "open"},
++  {"question": "add a student to my roster, he isnt on there at all", "guide": null, "set": "open"},
++  {"question": "how many chances do they get on the dol and can i add one", "guide": "more-tries", "set": "open"},
++  {"question": "want to use the same lesson i used last year with this years kids", "guide": "assign-saved-lesson", "set": "open"},
++  {"question": "grades due at 4 today and nothing went over", "guide": "send-to-teams", "set": "open"},
++  {"question": "fire drill in the middle of the exit ticket and it closed on them, can i open it back up for everybody", "guide": "dol-open-close", "set": "open"},
++  {"question": "stop the DOL", "guide": "dol-open-close", "set": "open"},
++  {"question": "it marked her answer wrong but its right, fix the grade", "guide": null, "set": "open"},
++  {"question": "kid was absent", "guide": "extra-time", "set": "open"},
++  {"question": "a student moved from 3rd to 5th period how do I switch him", "guide": null, "set": "open"},
++  {"question": "library", "guide": "assign-saved-lesson", "set": "open"},
++  {"question": "let them do the dol before the bell", "guide": "dol-open-close", "set": "open"},
++  {"question": "which TEKS is my 2nd period weakest on", "guide": null, "set": "open"},
++  {"question": "excuse a kid from one assignment so it doesnt count against him", "guide": null, "set": "open"},
++  {"question": "make a new assignment", "guide": "build-lesson", "set": "open"},
++  {"question": "no warm-up or DOL is scheduled today", "guide": "bell-times", "set": "open"},
++  {"question": "need proof for the ARD that I've been reaching out to the gaurdian", "guide": "message-family", "set": "open"},
++  {"question": "passwrod reset for one student", "guide": "reset-pin", "set": "open"},
++  {"question": "chromebook died and it submitted his dol blank, want to let him try again", "guide": "more-tries", "set": "open"},
++  {"question": "i called home yesterday where do i write that down", "guide": "message-family", "set": "open"},
++  {"question": "set the due date when handing out something from the libary", "guide": "assign-saved-lesson", "set": "sealed 1"},
++  {"question": "who is off task right now", "guide": null, "set": "sealed 1"},
++  {"question": "ran out of time, need to do exit ticket tomorrow instead", "guide": "dol-open-close", "set": "sealed 1"},
++  {"question": "new kid just showed up in 4th period, she's on my roster already, how does she get in", "guide": "first-sign-in", "set": "sealed 1"},
++  {"question": "connect google classroom", "guide": null, "set": "sealed 1"},
++  {"question": "send home a printed report card", "guide": null, "set": "sealed 1"},
++  {"question": "do i have to type all these grades into TEAMS by hand", "guide": "send-to-teams", "set": "sealed 1"},
++  {"question": "it's asking my students to make up a PIN, is that right?", "guide": "first-sign-in", "set": "sealed 1"},
++  {"question": "STAAR testing block schedule, just for tuesday", "guide": "bell-times", "set": "sealed 1"},
++  {"question": "push grades to the district gradebook", "guide": "send-to-teams", "set": "sealed 1"},
++  {"question": "lesson says not assigned to a class", "guide": "assign-saved-lesson", "set": "sealed 1"},
++  {"question": "how do I put in for a sub", "guide": null, "set": "sealed 1"},
++  {"question": "let a kid redo the DOL", "guide": "more-tries", "set": "sealed 1"},
++  {"question": "how to create a leson from scratch on slope intercept form", "guide": "build-lesson", "set": "sealed 1"},
++  {"question": "RESET PIN", "guide": "reset-pin", "set": "sealed 1"},
++  {"question": "retake", "guide": "more-tries", "set": "sealed 1"},
++  {"question": "what does establishing baseline mean", "guide": null, "set": "sealed 1"},
++  {"question": "copier on the 2nd floor is jammed", "guide": null, "set": "sealed 1"},
++  {"question": "post tomorrows lesson to 1st and 5th period", "guide": "assign-saved-lesson", "set": "sealed 1"},
++  {"question": "what do students put for student ID", "guide": "first-sign-in", "set": "sealed 1"},
++  {"question": "class code", "guide": "first-sign-in", "set": "sealed 1"},
++  {"question": "student out 3 days with the flu needs to make up work", "guide": "extra-time", "set": "sealed 1"},
++  {"question": "A day B day", "guide": "bell-times", "set": "sealed 1"},
++  {"question": "it says none yet next to teams", "guide": "send-to-teams", "set": "sealed 1"},
++  {"question": "a boy just got back from ISS and everything is locked for him, how do i open it so he can turn it in", "guide": "extra-time", "set": "sealed 1"},
++  {"question": "start the exit ticket now we finished early", "guide": "dol-open-close", "set": "sealed 1"},
++  {"question": "+1 attempt", "guide": "more-tries", "set": "sealed 1"},
++  {"question": "where do I check the questions are right before kids see it, I'm still putting it together", "guide": "build-lesson", "set": "sealed 1"},
++  {"question": "we are on early release tomorrow and all the periods are 30 minutes", "guide": "bell-times", "set": "sealed 1"},
++  {"question": "take attendance", "guide": null, "set": "sealed 1"},
++  {"question": "gradebook in teams is empty but mathmaster has all the grades", "guide": "send-to-teams", "set": "sealed 1"},
++  {"question": "pep rally schedule friday", "guide": "bell-times", "set": "sealed 1"},
++  {"question": "how do I look up a student's pin", "guide": "reset-pin", "set": "sealed 1"},
++  {"question": "writing my own problems for solving two step equations", "guide": "build-lesson", "set": "sealed 1"},
++  {"question": "kids are done with the exit slip and i want to shut it off so nobody keeps changing answers", "guide": "dol-open-close", "set": "sealed 1"},
++  {"question": "how do i give points", "guide": null, "set": "sealed 1"},
++  {"question": "link my class to teams", "guide": "send-to-teams", "set": "sealed 1"},
++  {"question": "someone got into another kid's account and did his practice, how do i change the login", "guide": "reset-pin", "set": "sealed 1"},
++  {"question": "whole class bombed the exit ticket, can they do it over", "guide": "more-tries", "set": "sealed 1"},
++  {"question": "let a dad know his son is failing", "guide": "message-family", "set": "sealed 1"},
++  {"question": "can kids spend their rewards on a late pass", "guide": null, "set": "sealed 1"},
++  {"question": "start a live game with the class", "guide": null, "set": "sealed 1"},
++  {"question": "email parents", "guide": "message-family", "set": "sealed 1"},
++  {"question": "tomorrow is day one with this program and i have 28 kids with chromebooks and no idea what they are supposed to type, help", "guide": "first-sign-in", "set": "sealed 1"},
++  {"question": "she used up all her attemps on the exit ticket", "guide": "more-tries", "set": "sealed 1"},
++  {"question": "a student locked out says wrong pin", "guide": "reset-pin", "set": "sealed 1"},
++  {"question": "teams still shows the old grade after i fixed it here, how do i send it again", "guide": "send-to-teams", "set": "sealed 1"},
++  {"question": "bell ringer didnt show up today", "guide": "bell-times", "set": "sealed 1"},
++  {"question": "late work", "guide": "extra-time", "set": "sealed 1"},
++  {"question": "not doing the DOL today", "guide": "dol-open-close", "set": "sealed 1"},
++  {"question": "she says somebody changed her pin, can i wipe it and let her pick another", "guide": "reset-pin", "set": "sealed 2"},
++  {"question": "We never got to the exit ticket today bc of a lockdown drill. can it be on tomorrows class instead", "guide": "dol-open-close", "set": "sealed 2"},
++  {"question": "it says no attempts left on his exit ticket", "guide": "more-tries", "set": "sealed 2"},
++  {"question": "a kid got a 0 for cheating on the dol and i want to take that back", "guide": null, "set": "sealed 2"},
++  {"question": "only some of my kids grades showed up in teams", "guide": "send-to-teams", "set": "sealed 2"},
++  {"question": "reteach and retest on the exit ticket", "guide": "more-tries", "set": "sealed 2"},
++  {"question": "progress reports go out friday, how do i get my averages over to the district system", "guide": "send-to-teams", "set": "sealed 2"},
++  {"question": "TEAMS sync", "guide": "send-to-teams", "set": "sealed 2"},
++  {"question": "is there a spanish version of the questions for my newcomers", "guide": null, "set": "sealed 2"},
++  {"question": "change my own password", "guide": null, "set": "sealed 2"},
++  {"question": "reuse a lesson", "guide": "assign-saved-lesson", "set": "sealed 2"},
++  {"question": "unenroll a student who withdrew", "guide": null, "set": "sealed 2"},
++  {"question": "want to let grandma know he hasnt done any practice in two weeks", "guide": "message-family", "set": "sealed 2"},
++  {"question": "found the one I want on systems of equations, now what do i press so the kids see it", "guide": "assign-saved-lesson", "set": "sealed 2"},
++  {"question": "end the exit ticket early", "guide": "dol-open-close", "set": "sealed 2"},
++  {"question": "my student was in the hospital all last week, how do i give her longer on the homework", "guide": "extra-time", "set": "sealed 2"},
++  {"question": "how do I make groups for small group instruction", "guide": null, "set": "sealed 2"},
++  {"question": "pasted my lesson plan in and got an error about an old unsupported format", "guide": "build-lesson", "set": "sealed 2"},
++  {"question": "change my period times", "guide": "bell-times", "set": "sealed 2"},
++  {"question": "documenting a phone call with a guardian", "guide": "message-family", "set": "sealed 2"},
++  {"question": "first time using this w students, whats the steps to get them in", "guide": "first-sign-in", "set": "sealed 2"},
++  {"question": "do kids need an email or google account to get on here or how does it know who they are", "guide": "first-sign-in", "set": "sealed 2"},
++  {"question": "i shut the dol off by accident while theyre still working, undo", "guide": "dol-open-close", "set": "sealed 2"},
++  {"question": "it's running yesterday's schedule, today is a B day", "guide": "bell-times", "set": "sealed 2"},
++  {"question": "clear a pin", "guide": "reset-pin", "set": "sealed 2"},
++  {"question": "can i let my co teacher see my class", "guide": null, "set": "sealed 2"},
++  {"question": "kid turned it in late now it wont let him in", "guide": "extra-time", "set": "sealed 2"},
++  {"question": "wifi is down in the portable", "guide": null, "set": "sealed 2"},
++  {"question": "how to give a kid a new pin number", "guide": "reset-pin", "set": "sealed 2"},
++  {"question": "extra attempts for 5th", "guide": "more-tries", "set": "sealed 2"},
++  {"question": "one of my girls rushed thru the dol and got a 40, i'd like her to do it over", "guide": "more-tries", "set": "sealed 2"},
++  {"question": "the do now stayed locked all class and I have no clue why, clock on the wall said 9:05 and nothing", "guide": "bell-times", "set": "sealed 2"},
++  {"question": "one of mine just came back from a family trip and everything he missed says closed", "guide": "extra-time", "set": "sealed 2"},
++  {"question": "half my 1st period is staring at the login page asking me for a code??", "guide": "first-sign-in", "set": "sealed 2"},
++  {"question": "got a pdf from our curriculum person, need it in here as an assignment", "guide": "build-lesson", "set": "sealed 2"},
++  {"question": "what website do I send them to and what do they click once there", "guide": "first-sign-in", "set": "sealed 2"},
++  {"question": "how do i contact a parent from here", "guide": "message-family", "set": "sealed 2"},
++  {"question": "give a kid a bonus for helping out", "guide": null, "set": "sealed 2"},
++  {"question": "we have an assembly tmrw and 3rd period is cut short, how do i tell it that", "guide": "bell-times", "set": "sealed 2"},
++  {"question": "see how long a student actually spent on the practice", "guide": null, "set": "sealed 2"},
++  {"question": "set up the teams connection for a new section i just picked up", "guide": "send-to-teams", "set": "sealed 2"},
++  {"question": "can parents get a text when their kid is missing work or do I have to write it myself", "guide": "message-family", "set": "sealed 2"},
++  {"question": "reopen an old assignment for a single student", "guide": "extra-time", "set": "sealed 2"},
++  {"question": "how do i put together my own warmup, notes and practice for tomorrow, nothing already in there fits what im teaching", "guide": "build-lesson", "set": "sealed 2"},
++  {"question": "hes typed it like ten times and it keeps rejecting him, swears its right. worked last week", "guide": "reset-pin", "set": "sealed 2"},
++  {"question": "make the text bigger on the projector", "guide": null, "set": "sealed 2"},
++  {"question": "i need monday's lesson out to all three of my algebra classes with it due wednesday night", "guide": "assign-saved-lesson", "set": "sealed 2"},
++  {"question": "where are the premade lessons and how do I send one to 6th period", "guide": "assign-saved-lesson", "set": "sealed 2"},
++  {"question": "they're ready for the dol but it says opens at 10:35", "guide": "dol-open-close", "set": "sealed 2"},
++  {"question": "can I type up my own problems", "guide": "build-lesson", "set": "sealed 2"}
++]
+diff --git a/tests/platform/teacherGuideSearch.test.mjs b/tests/platform/teacherGuideSearch.test.mjs
+new file mode 100644
+index 000000000..9cde6a966
+--- /dev/null
++++ b/tests/platform/teacherGuideSearch.test.mjs
+@@ -0,0 +1,100 @@
++// THE HELP SEARCH: NO AI, NOTHING LEAVES THE COMPUTER, AND ITS SCORE
++// (docs/plans/2026-12-22-built-in-ai-design.md, B3; decision AI-7).
++//
++// tests/platform/fixtures/teacherGuideQuestions.json holds 150 made-up teacher
++// questions, each with the guide that should answer it, or null for none:
++//   open      50 the search was written against
++//   sealed 1  50 kept unread and scored once: 42 right
++//   sealed 2  50 written after that and scored once: 43 right
++// So the honest score, on 100 questions the search had never met, is 85. The
++// misses were then learned from, so all three sets are open now and every one
++// passes. That is a guard against going backwards and NOT a measure: a new
++// claim about how good the search is needs new questions, scored once.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { existsSync, readFileSync } from 'node:fs';
++import { GUIDES } from '../../src/platform/teacher/guides/guides.js';
++import { saysPhrase, searchGuides, wordsOf } from '../../src/platform/teacher/guides/guideSearch.js';
++import { NOT_COVERED, TEACHER_WORDS } from '../../src/platform/teacher/guides/teacherWords.js';
++
++const root = new URL('../../', import.meta.url);
++const QUESTIONS = JSON.parse(readFileSync(new URL('fixtures/teacherGuideQuestions.json', import.meta.url), 'utf8'));
++const first = (question) => searchGuides(question).found[0]?.id ?? null;
++
++test('150 questions a teacher might ask: the right guide first, or none', () => {
++  assert.equal(QUESTIONS.length, 150);
++  assert.equal(new Set(QUESTIONS.map((entry) => entry.question)).size, 150);
++  ['open', 'sealed 1', 'sealed 2'].forEach((set) => {
++    const own = QUESTIONS.filter((entry) => entry.set === set);
++    assert.equal(own.length, 50);
++    assert.equal(own.filter((entry) => entry.guide === null).length, 10);
++    GUIDES.forEach((guide) => assert.ok(own.some((entry) => entry.guide === guide.id), `${set} asks for ${guide.id}`));
++  });
++  const wrong = QUESTIONS.filter((entry) => first(entry.question) !== entry.guide)
++    .map((entry) => `"${entry.question}": wanted ${entry.guide}, got ${first(entry.question)}`);
++  assert.deepEqual(wrong, []);
++});
++
++test('nothing it does not know is answered: no guide, and the nearest are offered as near, not found', () => {
++  for (const question of ['zebra', 'what is for lunch', 'print the exit ticket on paper', 'excuse a student from an assignment']) {
++    const answer = searchGuides(question);
++    assert.equal(answer.asked, true);
++    assert.deepEqual(answer.found, [], question);
++    assert.ok(answer.near.length <= 2);
++  }
++  assert.ok(searchGuides('print the exit ticket on paper').near.length > 0);
++  for (const empty of ['', ' ', 'a', null, undefined, '???', '🙂']) assert.deepEqual(searchGuides(empty), { asked: false, found: [], near: [] });
++});
++
++test('what the audit asked and the search missed', () => {
++  assert.equal(first('absent yesterday needs to take the exit ticket'), 'dol-open-close');
++  assert.equal(first('move a student to another period'), null);
++});
++
++test('it finds only the guides it is given: an unchecked guide is not found and not offered', () => {
++  const without = GUIDES.filter((guide) => guide.id !== 'reset-pin');
++  const answer = searchGuides('reset a pin', without);
++  assert.ok(![...answer.found, ...answer.near].some((guide) => guide.id === 'reset-pin'));
++  assert.deepEqual(searchGuides('reset a pin', []), { asked: true, found: [], near: [] });
++});
++
++test('teachers\' words, endings and a slip of the finger all reach the guide', () => {
++  for (const typed of ['reopen the exit ticket', 'Reopen DOL', 'exit slip needs re-opened', 'repoen the exit ticket']) assert.equal(first(typed), 'dol-open-close', typed);
++  assert.equal(first("can't remember her pin"), first('cannot remember her pin'));
++  assert.equal(saysPhrase(wordsOf('logging him in'), wordsOf('log in')), true);
++  assert.equal(saysPhrase(wordsOf('in the log'), wordsOf('log in')), false, 'words in another order are not the phrase');
++  assert.equal(saysPhrase(wordsOf('changing answers'), wordsOf('chance')), false, 'a short word one letter off is another word');
++  assert.equal(saysPhrase(wordsOf('create a lesson'), wordsOf('cheating')), false);
++});
++
++test('a long paste is answered at once', () => {
++  const before = performance.now();
++  searchGuides('how do i reopen the exit ticket for my third period '.repeat(200));
++  assert.ok(performance.now() - before < 2000);
++});
++
++test('every phrase belongs to a guide that exists', () => {
++  assert.deepEqual(Object.keys(TEACHER_WORDS).sort(), GUIDES.map((guide) => guide.id).sort());
++  Object.entries(TEACHER_WORDS).forEach(([id, lists]) => ['sure', 'maybe', 'not'].forEach((kind) => assert.equal(new Set(lists[kind]).size, lists[kind].length, `${id}: a ${kind} phrase is there twice`)));
++  assert.equal(new Set(NOT_COVERED).size, NOT_COVERED.length);
++});
++
++test('what is typed cannot leave: the search, the panel and Find\'s guides hold no way to send, keep or log it', () => {
++  const seen = new Set();
++  const read = (url) => {
++    if (seen.has(url.href)) return;
++    seen.add(url.href);
++    const source = readFileSync(url, 'utf8');
++    for (const [, from] of source.matchAll(/(?:from|import)\s*\(?\s*'(\.[^']+)'/g)) {
++      const next = new URL(from, url);
++      if (/\.m?jsx?$/.test(next.pathname) && existsSync(next)) read(next);
++    }
++  };
++  read(new URL('src/platform/teacher/guides/guideSearch.js', root));
++  read(new URL('src/components/teacher/guides/TeacherHelp.jsx', root));
++  read(new URL('src/components/teacher/guides/useGuidesInFind.js', root));
++  assert.ok(seen.size >= 10, `${seen.size} files read`);
++  const ways = /\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|httpsCallable|firebase|localStorage|sessionStorage|indexedDB|document\.cookie|console\.|history\.(push|replace)State|new Image\b/;
++  const found = [...seen].filter((href) => ways.test(readFileSync(new URL(href), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')));
++  assert.deepEqual(found.map((href) => href.slice(root.href.length)), []);
++});
+diff --git a/tests/platform/teacherGuides.test.mjs b/tests/platform/teacherGuides.test.mjs
+index 892a7c399..80b871edf 100644
+--- a/tests/platform/teacherGuides.test.mjs
++++ b/tests/platform/teacherGuides.test.mjs
+@@ -1,8 +1,10 @@
+ // TEACHER HELP: ITS SWITCH, THE OWNER'S CHECK, AND THE SHAPE OF A GUIDE
+ // (docs/plans/2026-12-22-built-in-ai-design.md, part B; decisions AI-5, AI-6).
+ //
+-// With the switch off the build must be byte for byte main's. The proof is the
+-// build: each slice's report carries the two-build diff.
++// With the switch off the build must be byte for byte main's. That holds for
++// these shapes of the fold and not for others that look the same (a folded `&&`
++// inside the bar leaves its `false` behind), so the shapes are held here. The
++// proof is still the build: each slice's report carries the two-build diff.
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync, readdirSync } from 'node:fs';
+@@ -15,6 +17,8 @@ import { ALL_TEACHER_PLACES, TEACHER_PLACES, hasScreen } from '../../src/platfor
+ 
+ const root = new URL('../../', import.meta.url);
+ const raw = (file) => readFileSync(new URL(file, root), 'utf8');
++const squash = (text) => text.replace(/\s+/g, ' ');
++const SWITCH = 'globalThis.__TEACHER_GUIDES__';
+ 
+ // 'preview' shows unchecked guides, so it is for the owner's own machine; true needs every guide checked.
+ const mayShip = (value, checks) => value === false || (value === true && Object.values(checks).every(Boolean));
+@@ -40,6 +44,32 @@ test('the owner\'s check has one line for each guide: a date or null', () => {
+   });
+ });
+ 
++test('the help is reached only through the folds that leave nothing behind', () => {
++  const bar = raw('src/components/teacher/next/TeacherTopBar.jsx');
++  const find = raw('src/components/teacher/TeacherQuickSearch.jsx');
++  const code = (source) => source.split('\n').map((line) => line.trim()).filter((line) => line.includes(SWITCH) && !line.startsWith('//'));
++  assert.deepEqual(code(bar), [
++    `const TeacherHelp = ${SWITCH} ? lazy(() => import('../guides/TeacherHelp.jsx')) : null;`,
++    `return ${SWITCH}`,
++  ]);
++  assert.ok(squash(bar).includes(`return ${SWITCH} ? <>{bar}<Suspense fallback={null}><TeacherHelp activeTab={activeTab} activeView={activeView} onOpenScreen={openTab} /></Suspense></> : bar; }`), 'the bar has one folded return, last');
++  assert.deepEqual(code(find), [
++    `if (${SWITCH}) KIND_TONE.guide = { bg: 'var(--mm-primary-soft)', fg: 'var(--mm-primary-text)', label: 'Guide' };`,
++    `const results = ${SWITCH} ? withGuides(found, useGuidesInFind(query, open && withScreens)) : found;`,
++    `if (${SWITCH} && result.open) result.open();`,
++    `{${SWITCH} && tone.label ? tone.label : kindLabel(result.kind)}`,
++  ]);
++  const others = readdirSync(new URL('src', root), { recursive: true })
++    .map((file) => `src/${file}`.replaceAll('\\', '/'))
++    .filter((file) => /\.(jsx?|mjs)$/.test(file) && !/\/guides\//.test(file) && !['src/components/teacher/next/TeacherTopBar.jsx', 'src/components/teacher/TeacherQuickSearch.jsx'].includes(file))
++    .filter((file) => /__TEACHER_GUIDES__|teacher\/guides\/|\/guides\/(TeacherHelp|useGuidesInFind|openHelp)/.test(raw(file)));
++  assert.deepEqual(others, [], 'nothing else in the app reaches the help');
++});
++
++test('a guide the owner has not checked says so, first thing', () => {
++  assert.match(squash(raw('src/components/teacher/guides/TeacherHelpPanel.jsx')), /<article className="tg-guide" data-guide=\{guide\.id\}> \{!checked && <p className="tg-mark">Draft\. /);
++});
++
+ test('every guide has what a teacher in a hurry needs, in short sentences', () => {
+   assert.equal(new Set(GUIDES.map((guide) => guide.id)).size, GUIDES.length);
+   GUIDES.forEach((guide) => {
+-- 
+2.43.0
+

@@ -18,7 +18,7 @@ Every merge is main into the pull request's own branch. Heads: #901 `b73bf72a2`,
 | #925 lands, then into #926 | four ledger records and `student-teacher-journeys.yml` | `3bc2f01c4f129a2d15e711ccbac16b1749fba63e` |
 | #901 and #923 land, then into #926, **with the roster fix** | four ledger records and `fixture.js` | `fa09dba1dff92cf7336e97be00593f69d5e0156c` |
 
-**The resolution of the ledger records** is every record of both sides, in key order. Nothing had to be cut again (`--prune` finds nothing gone). The three import lines all stay: #901's two, then #923's one. The rest is as written below. Each merge's stopped files are in [on-main-44403d0d1](on-main-44403d0d1) as a diff against main and a diff against the pull request, with `SHA256SUMS`. #901 then #923 gives the same tree whether or not #923 was brought up to main first.
+**The resolution of the ledger records** is every record of both sides, in key order. Nothing had to be cut again (`--prune` finds nothing gone). The three import lines all stay: **#901's two first, then #923's one.** `resolve.py` leaves them in git's order, which is the other way round when #901 lands first (tree `665a0933f989`); put them in this order by hand to get the tree above. Audit nine: TAKE for the first four rows. The rest is as written below. Each merge's stopped files are in [on-main-44403d0d1](on-main-44403d0d1) as a diff against main and a diff against the pull request, with `SHA256SUMS`. #901 then #923 gives the same tree whether or not #923 was brought up to main first.
 
 **Checked:**
 
