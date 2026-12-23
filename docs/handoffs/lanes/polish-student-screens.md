@@ -218,6 +218,8 @@ Main moved again, by four files (`functionOperationsMath.mjs`, its ledger record
 
 - **All 26 apply unchanged**, as do LABEL-BY-ITS-BOX alone and GRADES-BOXES-APART-AFTER-CAUGHT-UP on `6882617213ae`. No new cut, no new hash.
 - **All 26 stacked:** tree `69a88669b16e`, ledger exit 0.
+- **The whole stack as one pull request:** `npm run ledger:switches`, as CI runs it, exit 0.
+- **Landing them one after another needs six records joined by hand.** ROW-180, ROW-210, FOCUS-ON-ONE-BOX, WORDS-START-AT-THE-LEFT, BLANK-POWER-RAISED and HINT-LINES-AT-THE-LEFT each write to a ledger record an earlier patch also writes. No code clashes. [`ALL-26-STACKED.patch`](../../../slice-patches/student-screens/ALL-26-STACKED.patch) has them joined: sha256 `e388b4fbfbe05c51c6ef8f280ab71fca6d89a8663128a6a185c7f4ab79f5026f`, one patch on `5e709c6d28ac`, giving exactly tree `69a88669b16e`. It is all or nothing: if the owner says no to any of the 26, do not use it.
 - **Still to run here:** CI's plain checks with `tests/tools`, `switchLedger.test.mjs`, the build and its first-load check, then CI's 82 browser jobs. The browser jobs had not started when main moved, so they run on this base only.
 - **The full platform suite** ran on `c9734b4b6bbe` (stack `ba1a359a8459`), 0 fail. It has not run on this base.
 - Main's own CI run on neither commit is green yet, so neither is cited.
