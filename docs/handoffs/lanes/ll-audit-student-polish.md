@@ -8,7 +8,9 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 Main moved again at 11:21 UTC. Four files changed, all about dividing functions; none of the patches here touches them.
 
-**1. ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE, second cut `a4c127df89bd16fb47f3c2af350e6992556adbb36049def473b0ade605341040`: read right, checks owed. TAKE once the owner says yes and its suite and CI list are in.**
+**1. ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE, second cut `a4c127df89bd16fb47f3c2af350e6992556adbb36049def473b0ade605341040`: TAKE WITH CHANGE, once the owner says yes and its suite and CI list are in.**
+
+- **The change, found after I first wrote "read right" here:** main's `harnessSchoolClock.test.mjs` goes red with either cut, because the new `referenceSheetStrip.mjs` opens the harness without the school clock. In that file, import `newSchoolContext` from `./teacherWorkflow/schoolClock.mjs`, and in `open()` call `newSchoolContext(browser, { …the same options })` in place of `browser.newContext({ … })`. Tried: that test and the strip's own pass, 14 of 14, and the browser check 34 of 34. No product code changes.
 
 - Read as a difference: tree `dfff2c2b9302`, as stated; ledger 0 on its base. The product file changes by my one line and nothing else. The note now says most iPhones get it.
 - Its browser check, run by me: 34 of 34, with a new line that every formula stands clear of its name. Its platform test now also holds the gap, the strip's two marks and the arrow's single step: six faults planted there, five red. The sixth, the list losing its keys and its scroll, is red in the browser check.
@@ -28,7 +30,7 @@ Main moved again at 11:21 UTC. Four files changed, all about dividing functions;
 
 *Question for the owner:* on most iPhones, and on smaller Android phones, the open reference sheet leaves only two or three lines of the question in sight. May it be a strip instead, one formula at a time with arrows, so that the question stays in sight? The cost is that a student cannot see two formulas together. I would say yes.
 
-**2. Row 167 "L", VERDICT-IN-THE-LAST-TRY-LINE: WITHDRAWN by its lane, and my "read right" is void.** Both hashes are dead: `56cf69a7…4bc7` (plain) and `7d769231…0412` (after A). With it, main's `attemptFeedbackAnnounced.test.mjs` goes red: it holds that the closed card announces one shared set of outcome words, and this cut put the verdict beside them. I have run that test on the patch and it is red. **I missed it.** I read that line, and called the patch right before I had run the other tests that read the same file. The lane's full suite found it. A new cut is coming and I will read it fresh. What follows was measured on the dead cut.
+**2. Row 167 "L", VERDICT-IN-THE-LAST-TRY-LINE: WITHDRAWN by its lane, and my "read right" is void.** Both hashes are dead: `56cf69a7…4bc7` (plain) and `7d769231…0412` (after A). With it, main's `attemptFeedbackAnnounced.test.mjs` goes red: it holds that the closed card announces one shared set of outcome words, and this cut put the verdict beside them. I have run that test on the patch and it is red. **I missed it.** I read that line, and called the patch right before I had run the other tests that read the same file. The lane's full suite found it. The lane's third cut, `04c2578aafe2f88518a21b1b1e9fe7054753d4449c3e7d9f522dffeca4ae6e79` (tree `d83e06ab4328`), is being read now; its second, `2850392c…`, had no Spanish for the two words and is withdrawn too. What follows was measured on the dead cut.
 
 - Trees: alone `5a1f616f0a9f`; with A and B, both orders, `635d2d53d568`; both as stated. With A alone `2f07d2796c37`. Ledger 0, lint 0, first load 0 / 0 / 0.
 - **What a student sees:** on the last miss the page stops where it stops today, and the line there now begins "Incorrect." or "Almost." [Main left, L right](ll-audit-student-polish-pictures/verdict-in-the-last-try-line.jpg).
