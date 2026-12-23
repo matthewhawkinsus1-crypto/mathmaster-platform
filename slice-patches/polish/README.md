@@ -31,3 +31,13 @@ Base: main `3c11bfcef` (tree `ea6e56bc51e6`). Every patch is cut on that base an
 **Where the saved bytes come from.** Rows 33, 46 and 48 also remove styles that nothing draws: the sample page this app was started from, an old compact menu, and old algebra effects.
 
 **Left as it was.** Students' pages keep their column (row 33): the exam calculator's place is worked out from it. The administrator's page keeps its strips. The Walkthrough tab still counts students who have not started from the first minute. In a small game the names of the others stay hidden: that is the privacy rule.
+
+## Checks, on all six together
+
+- Lint and build exit 0; switch ledger exit 0 for every patch and for the six together.
+- `npm run test:platform`: 22,122 tests, 22,120 pass, 0 fail, 2 skipped. **Run on the six together only;** each patch by itself ran the tests related to it.
+- 16 teacher browser journeys pass. `assignmentChromeJourneys` stopped once, when a temporary page added to the watched folder reloaded its browser; it passes on a clean second run.
+- Accessibility: landmarks and live-class tabs pass; the teacher screens' sweep has 1,260 passing checks, 0 findings, 0 errors, on laptop and phone, in light, dark and forced colours.
+- Home, usual view, in the first minutes of a class with 30 students and two lessons that day: 8.0 screens become 5.8 on a laptop, and 16.6 become 13.0 on a phone.
+- Against main `870b3d781`: every patch merges without a stop. Against pull requests 901, 925 and 926: stops only in ledger records, and in `tests/browser/teacherWorkflow/fixture.js` with 901 (row 46). Keep both sides.
+- Not checked: a real school's data, a real projector, Safari or Firefox.
