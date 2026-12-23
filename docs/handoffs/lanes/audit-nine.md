@@ -52,6 +52,30 @@ Each changes the usual view, so each also needs the owner's yes.
 - **If #928 is in first,** use the lane's `row-20-with-928` diff `54e2b48539a9` for patch 20.
 - **Passed earlier:** ledger, lint, build, first load unchanged, browser journeys and screen pictures, on main and on top of #926 with #928. My earlier related tests did not include this check, because the base I used was older.
 
+## Polish lane, batch eight (four patches): TAKE all four, with the owner's yes, once the lane's full suite has passed
+
+`claude/lane-polish-fixes` at `ae46d04b6`, `slice-patches/`. Each on main `2e9ff54b9`.
+
+| Patch | sha256 | Tree | Verdict |
+| --- | --- | --- | --- |
+| `WEEKLY-COUNT-AS-SET` | `cd4a1d7caaa2` | `a6b73b1cfc28` | **TAKE** |
+| `LEFT-THE-LESSON` | `21897d53da5c` | `5ab0bc009962` | **TAKE** |
+| `ADMIN-ANSWER-IN-SIGHT` | `9221de0f0fc0` | `903e96c1bd9a` | **TAKE** |
+| `ONE-COLOUR-MENU` | `043c7e945ad7` | `01784fa64f5f` | **TAKE** |
+
+- **For the owner, weekly count:** this one touches a grade. A class set to 5 or 6 sessions now gets a week, and that week is graded out of 5 or 6. Before, those students could not start one. A week already set does not change, and neither does the server or the grade rule. Students may already read this settings page under today's rules.
+- **Weekly count, the case the lane had not tested:** I ran the same planner with the student's settings and with the server's, asking for 6 sessions with 1 to 40 skills open. Both gave the same number every time, also with college readiness or intervention mode on. I used one course and a student with no history.
+- **Left the lesson:** visits to one lesson add up without counting a question twice, because each visit counts only its own finished questions.
+- **Admin answer:** no message shown in the corner holds a PIN or a password.
+- **Raised only:**
+  - A student who only tried a question, without getting it right or running out of tries, still reads "Not started" after leaving. The patch's note says "answered nothing", which is not quite that.
+  - "No assignment open" is longer than "Not started", so a long name is cut shorter on the laptop ("Oakley G…").
+  - By reading: a student's Home still asks for 4 sessions until the student first opens My Math Path that week.
+- **Ran:** every hunk read; trees, ledger and lint exit 0 on each. All four joined, `be8a86b02678` in my scratch copy: lint exit 0, 1,587 related tests pass, 0 fail; the four browser checks, the large-text walk on three student pages, and the accessibility run on those and Administration, all exit 0.
+- **Faults of mine:** five, all caught (one by the platform test only, not by the browser check).
+- **Joining:** each patch adds a line at the same place in `student-teacher-journeys.yml` and `pass3BrowserDriversInCi.test.mjs`; keep every line.
+- **Not run by me:** the full suite, first load, a screen reader.
+
 ## Three patches from our own accessibility report: TAKE all three, with new cuts of two, once a full suite has passed
 
 `claude/lane-accessibility-fixes` at `cdf48eefc`, `slice-patches/report-gaps/`.
@@ -94,7 +118,7 @@ I built the whole stack myself, main into each pull request and then landed, in 
 - **Browser journeys, on the main before** (#929 changes one server file and nothing on a screen): on #925 after #901, twelve journeys and the accessibility check of seven teacher screens pass; on #926 alone, seven pass, among them the new view against the usual one and the district with every option off.
 - **Why CI's run is a condition:** my own full suites on the third and fourth trees are still running. And `secureExamNavigation` on #925 stops here on two checks, on plain main too, because this browser cannot be resized in full screen. CI can.
 - **#926 goes in only with the roster fix** (`after-901/new-home-roster-fix.diff`), and its new-view changes need the owner's yes, as before.
-- **Still running for #928:** browser journeys and the full suite on the fourth tree.
+- **Browser journeys on the fourth tree:** eight, all exit 0 (parity, plain district, colleague's class, full student record, held Recovery, student name, the main journeys, case review). **Still running for #928:** the full suite.
 
 ## Six polish patches read as unaudited: TAKE all six
 
