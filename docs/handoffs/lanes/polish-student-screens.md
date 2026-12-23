@@ -219,6 +219,8 @@ Main moved once more before the switch: #952, six files, `functions/authoringFun
 - **All 26 apply unchanged, same sha256.** Stacked, by `ALL-26-STACKED.patch` or one by one: tree `2e756e409ab7`, `npm run ledger:switches` exit 0. The audit is asked to confirm the tree.
 - **"The newest main" in the section below is this one.** 79 jobs run here, on the rig at `8893149f8`. The three that keep their result on `dc8f618d28a3` all pass.
 - **On `dc8f618d28a3`, in all: 13 jobs finished, 13 pass, 0 red.** Main's own CI run on that commit is green (the runner lane's list), so it is the main-alone leg for them and for the full platform suite there.
+- **Is the browser list complete?** Yes: with no filter the runner names 82 jobs for this stack on this main, the same 82 as mine (79 here, three on `dc8f618d28a3`).
+- **Is the node side complete? No.** `full-platform-suite.yml` runs 38 emulator suites. Until now I had run three: `test:rules`, `test:challenge-finish`, `test:secure-exam-auto-finalize`, all clean on `480698680928`. No patch of mine touches `functions/` or the rules. All 38 are queued behind the browser jobs, with `build:firebase`, which I have not run either.
 - **Not run here yet:** the plain checks, `tests/tools`, the platform tests. They run when the browser jobs end, on whatever main is newest then.
 
 ## Main moved to `c31cb695c453` (16:37 UTC, 23 December)
