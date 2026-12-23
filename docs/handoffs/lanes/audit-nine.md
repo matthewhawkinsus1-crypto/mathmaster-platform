@@ -76,7 +76,7 @@ I rebuilt every row of the lane's list and each tree is the same: main into #926
 | main into #901 (`b73bf72a2`) | `7765751fef71` | **TAKE** |
 | the second one, after the first has landed, either order | `114e95b8b7b4` | **TAKE** |
 
-All rebuilt by me. Ledger, lint, build and first load exit 0 on each. On the two together, #901's journeys C1 to C12 and #923's three pass. **Not finished:** the full platform suite on the two together is running here; on the older main `5f52032a5` it passed.
+All rebuilt by me. Ledger, lint, build and first load exit 0 on each. On the two together, #901's journeys C1 to C12 and #923's three pass. **Full platform suite on the two together** (`114e95b8b7b4`): 22,186 pass, 0 fail, 2 skipped. Not run: the full suite on either one alone.
 If git's order of the three import lines differs, the tree is `665a0933f989` instead; that is only the order of the lines.
 
 ## #926 with #918, #923 and #925, and #901 with #923: the merges can be made this way
