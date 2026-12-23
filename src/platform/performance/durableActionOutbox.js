@@ -1094,6 +1094,7 @@ const emptyTally = () => ({
   duplicate: 0,
   superseded: 0,
   permanentlyInvalid: 0,
+  heldForTeacher: 0,
   needsReview: 0,
   retryable: 0,
   failed: 0,
@@ -1154,6 +1155,7 @@ export const drainDurableActions = ({
           if (normalized.disposition === SUBMISSION_DISPOSITION.ACCEPTED) tally.accepted += 1;
           if (normalized.disposition === SUBMISSION_DISPOSITION.DUPLICATE) tally.duplicate += 1;
           if (normalized.disposition === SUBMISSION_DISPOSITION.SUPERSEDED) tally.superseded += 1;
+          if (normalized.disposition === SUBMISSION_DISPOSITION.HELD_FOR_TEACHER) tally.heldForTeacher += 1;
           if (normalized.disposition === SUBMISSION_DISPOSITION.PERMANENTLY_INVALID) {
             tally.permanentlyInvalid += 1;
             rejected += 1;

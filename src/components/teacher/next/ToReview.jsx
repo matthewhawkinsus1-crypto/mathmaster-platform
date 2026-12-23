@@ -9,6 +9,8 @@
  *                       assignment, where the consequence form is (closed
  *                       until asked for). "Close review" is the classic
  *                       button: the same event Student Support records.
+ *   Late answers        answers that arrived after an assignment closed and
+ *                       wait for the teacher to count them or not.
  *   Questions           what students left outside class ("Ask my teacher"):
  *                       the same panel as Home, with the same rule (a count
  *                       only while a class is in session).
@@ -16,13 +18,14 @@
  *                       folded: its own review and note tools, unchanged.
  *   Restore work        the classic Submission recovery tool, folded.
  *
- * It reads what Home reads (the same props) and asks for nothing new.
+ * It reads what Home reads (the same props); the late answers are asked of the
+ * server, as they are on the classic Home.
  */
 import { useMemo, useState } from 'react';
 // Through the classic Home's module, as the new Home takes it (see NewTeacherHome.jsx).
 import { StudentQuestionsPanel } from '../../../TeacherHome.jsx';
 import StudentSupportDashboard from '../StudentSupportDashboard.jsx';
-import { StudentPersistenceRecoveryPanel } from '../../../app/teacher/teacherPanels.js';
+import { LateAnswersPanel, StudentPersistenceRecoveryPanel } from '../../../app/teacher/teacherPanels.js';
 import { assignmentIsForStudent } from '../../../assignmentLifecycle.js';
 import { classIdsForTeacher, studentsInClass } from '../../../../functions/shared/classModel.mjs';
 import { STUDENT_NAME_UNAVAILABLE, buildStudentIdentityIndex, formatStudentName } from '../../../platform/studentName.js';
@@ -83,6 +86,8 @@ export default function ToReview({ homeProps, onOpenStudentWork, actionItems = [
   // Restore work: the classes this teacher may recover for, as the classic Home lists them.
   const ownClassIds = new Set(classIdsForTeacher(classes, teacherEmail));
   const recoveryClasses = classes.filter((entry) => entry?.classId && entry.status !== 'archived' && (isRootAdmin || ownClassIds.has(entry.classId)));
+  // Late answers: the class in the top bar, or every class of this teacher's own.
+  const lateClassIds = classRecord ? [classRecord.classId] : recoveryClasses.filter((entry) => ownClassIds.has(entry.classId)).map((entry) => entry.classId).slice(0, 30);
   const recoveryClass = recoveryClasses.find((entry) => entry.classId === recoveryClassId) || null;
   const recoveryAssignments = recoveryClass
     ? assignments.filter((assignment) => assignmentIsForStudent(assignment, { classId: recoveryClass.classId }))
@@ -128,6 +133,8 @@ export default function ToReview({ homeProps, onOpenStudentWork, actionItems = [
           ))}
         </ul>
       </section>
+
+      <LateAnswersPanel classIds={lateClassIds} identityIndex={identityIndex} assignments={assignments} />
 
       <section aria-labelledby="tn-review-questions" className="tn-needs">
         <h3 id="tn-review-questions" className="tn-needs__title">Questions from students</h3>

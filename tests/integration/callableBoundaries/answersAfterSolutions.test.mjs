@@ -4,8 +4,9 @@
  * HOW TO RUN: npm run test:callable-boundaries:emulator
  *
  * Signed-in students send answers for a closed assignment to the real
- * ingestStudentSubmissions callable. Work finished before the close and sent
- * late still counts, until that student has opened the solutions.
+ * ingestStudentSubmissions callable. Work sent late, whose answer the server
+ * saved before the close (lateArrivals.test.mjs says why it needs that), still
+ * counts, until that student has opened the solutions.
  * The rule at unit speed: tests/platform/answersAfterSolutions.test.mjs.
  */
 import test, { after, before } from 'node:test';
@@ -65,6 +66,14 @@ before(async () => {
     await db.collection('grades').doc(idOf(name)).set({ displayName: name, classId: CLASS_ID, classPeriod: 'Period 2', status: 'active' });
     await db.collection('studentDirectory').doc(email).set({ studentId: idOf(name) });
     callers[name] = await signedIn({ label: idOf(name), email });
+    // Every answer below, as the server saved it before the close.
+    const draftId = `${idOf(name)}__${ASSIGNMENT_ID}`;
+    await db.collection('studentWorkspaceDrafts').doc(draftId).set({
+      studentId: idOf(name), assignmentId: ASSIGNMENT_ID, classId: CLASS_ID, documentId: draftId, schemaVersion: 1, secure: false, updatedAt: new Date(closedAt - 60_000),
+      entries: Array.from({ length: ROLES.length * 2 }, (_, index) => ({
+        key: `draft:live:${idOf(name)}:${ASSIGNMENT_ID}:${index}:0:literal`, valueJson: '"2x+1"', questionIndex: index, variantIndex: 0, savedAt: closedAt - 60_000,
+      })),
+    });
   }
 });
 after(shutdown);

@@ -2137,7 +2137,7 @@ function App() {
   // What the save line says aloud: only when the student must act.
   const studentSaveLineAnnouncement = studentPersistenceStatus === 'rejected'
     ? 'This change was not accepted because the assignment is no longer available.'
-    : ['offline', 'needs-review'].includes(studentPersistenceStatus) ? studentSaveLine || '' : '';
+    : ['offline', 'needs-review', 'held'].includes(studentPersistenceStatus) ? studentSaveLine || '' : '';
   // From the subject the line shows (the fold's), not the state it last started from.
   const markAnswerSent = () => setStudentSaveSubject((current) => nextSaveSubject(renderFold.from('saveSubject', current), { type: 'answer-sent' }));
   // The line is about this student's work in this assignment: it starts over
