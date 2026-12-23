@@ -56,7 +56,11 @@ Each has a note saying what it does and what its test covers: `docs/plans/switch
 - **LESSON-LINKS.** Pre-Flight's Check step has both panels: the web links first, because they ask for something, then the TEKS list. Seen on the practice copy with the switch on, on a desktop and a phone: no overlap and no sideways scroll, and Remove takes away only the links panel.
 - **The cards.** #946 and #954 mended all three marking faults the cards had shown, so the list of actions marked wrongly is empty. #954 stops a lesson whose data question names no model; the two cards say so. #954 also marks fractions and roots right, so four cards no longer say "marked wrong". They name an answer instead, such as 8^x = 4 gives 2/3, and a new test marks each one.
 
-**Proof so far.** Ledger 0 after every patch. Lint 0, build 0. 8 of 8 new planted faults fail a test. The cards' and Pre-Flight's tests pass after each of the four changed patches. **The full run on the end tree is going. Audit ten has not read the changed lines yet.**
+**Proof so far.** Ledger 0 after every patch. Lint 0, build 0. 8 of 8 new planted faults fail a test. The cards' and Pre-Flight's tests pass after each of the four changed patches. **Full run on the end tree `1b302c7b075a`: clean.** 22,834 tests, 22,832 pass, 0 fail, 2 skipped (the Classroom emulator). With the emulator: My Path 12 of 12, isolation 5 of 5, rules 481 of 481, challenge finish 710 of 710, callable boundaries 132 of 132. **Audit ten: take on all seventeen, switches off.** It did not build `43c7d5b23dbb` itself.
+
+**#954 has one more commit since** (`d7198e8d83ab`): two test files, neither of them in these patches. All seventeen go on unchanged with it; the full run did not have it.
+
+**Before `AUTHORING_CARDS` goes on.** Audit ten found that `exponentialLogBridge` takes any decimal within 0.01 of the value, however small it is. For 5⁻³ = 0.008, "0" and "0.01" are both marked right. That is on `main` today. The card now says the exponent can be below 0, so the next part must add "Keep the value at 1/10 or more", or the marking must be mended first.
 
 **Bytes, against that `main`.** Switches off, first load: sign-in −3, student home −10, teacher home −13. That is no new code; the names of other files changed. Two teacher files grow, loaded when needed: Pre-Flight 46,215 to 47,427, the AI instructions file 22,198 to 28,778. With the two site switches on, Pre-Flight is 47,928 and first load is the same within 10 bytes. The instructions text with the switch off is the same as that `main`'s, letter for letter, for every course. On, it grows by 8,251 letters for Grade 6 and 22,243 for Algebra II.
 
@@ -83,8 +87,8 @@ Each has a note saying what it does and what its test covers: `docs/plans/switch
 | ANSWER-CHECK-6 | `5d902fb2542a` | the same code |
 | ANSWER-CHECK-7 | `f6f5cc79013d` | the same code |
 | ANSWER-CHECK-8 | `b0a9565f9bcd` | third cut; **audit ten: take**; full run clean |
-| ANSWER-CHECK-9 | `e71adc169177` | audit ten: TAKE, once a full run is clean; that run is the one with ANSWER-CHECK-10 |
-| ANSWER-CHECK-10 | `7d7e52669825` | new; with audit ten; **not taken yet** |
+| ANSWER-CHECK-9 | `e71adc169177` | **audit ten: take**; cut again above |
+| ANSWER-CHECK-10 | `7d7e52669825` | **audit ten: take**; cut again above |
 
 **What differs, outside the switch ledger and the notes.** I compared every added and removed line.
 
@@ -335,7 +339,7 @@ It also closes the two narrow gaps audit ten found in ANSWER-CHECK-8: five lette
 
 **Found in the marking, not changed here.** The workshop's `division` view takes its answer as a list of numbers and skips a fraction in it. A student who types 3/2 is marked wrong, and 1.5 is marked right. None of our lesson questions needs a fraction there. The check warns when a question does.
 
-**The proof.** 1,351 changed questions, none stayed checked. 6,000 made-up problems: the marking agreed on 5,528, and the other 472 are the fraction gap above. 47 planted faults, all red. Lint 0, ledger 0. The full run is the one with ANSWER-CHECK-10.
+**The proof.** 1,351 changed questions, none stayed checked. 6,000 made-up problems: the marking agreed on 5,528, and the other 472 are the fraction gap above. 47 planted faults, all red. Lint 0, ledger 0. Full run: clean, on the cut for the queue.
 
 ## ANSWER-CHECK-10 (slice A5, part 10)
 
@@ -350,7 +354,7 @@ It also closes the two narrow gaps audit ten found in ANSWER-CHECK-8: five lette
 
 **In our lesson files.** 351 of 1,826 are checked, two fewer than after part 9, because of a word in their title. None is refused.
 
-**The proof.** The changed questions of parts 8 and 9 were run again: none stayed checked. 23 more planted faults, all red. Lint 0, ledger 0. The full run of all seventeen: going now.
+**The proof.** The changed questions of parts 8 and 9 were run again: none stayed checked. 23 more planted faults, all red. Lint 0, ledger 0. Full run of all seventeen: clean, on the cut for the queue.
 
 ## CARDS-PREDICT (after CARDS-CORRECTIONS)
 
