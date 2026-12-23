@@ -113,7 +113,28 @@ From `claude/lane-polish-fixes` (`1c4b0fd3c`), eight files on main `e9327740c` w
 - My own full run on the last tree, in 12 parts: 22,254 tests, 22,252 pass, 0 fail, 2 skipped.
 - **The set is still not ready to land.** The lane says "The keyboard link is not printed" in file 04, one of audit nine's, fails the large-text browser walk that CI runs. My run has only the platform tests, so it could not show this. The set will be cut again.
 
-### The landing files for polish batches five to twelve, second cut (no switch)
+### The landing files for polish batches five to twelve, third cut (no switch)
+
+`slice-patches/landing-five-to-twelve/` on `claude/lane-polish-fixes` (`1e9160c00`), cut on main `0d0883f236ff`. **TAKE for all eight, in order, with the owner's yes.** Nothing is owed. This is the cut to land.
+
+| File | sha256 | Tree after it | Verdict |
+| --- | --- | --- | --- |
+| `01-BATCH-FIVE` | `6787c4fdecea` | `9ac518298ed2` | **TAKE** |
+| `02-BATCH-SIX` | `e7cdeb87697a` | `541562147511` | **TAKE** |
+| `03-BATCH-SEVEN` | `999b68700b6c` | `d55c26068426` | **TAKE** |
+| `04-BATCH-EIGHT` | `6304fa157d0c` | `03045539fdd1` | **TAKE** |
+| `05-BATCH-NINE` | `e8853793267e` | `7bbabddbc920` | **TAKE** |
+| `06-BATCH-TEN` | `9a80f4a2c4fa` | `b7d84d4cf443` | **TAKE** |
+| `07-BATCH-ELEVEN` | `2228e9246d1f` | `802219a6b9e6` | **TAKE** |
+| `08-BATCH-TWELVE` | `a08ab23b18cf` | `37d0dbd9c2b1` | **TAKE** |
+
+- Every sha256 and tree matches. Ledger 0 after each file, lint 0.
+- **Two lines differ from the second cut:** the attribute moved as I asked, and that hunk's ledger key. #944's test passes, and it was not touched.
+- **Full platform suite, mine: 22,344 tests, 22,342 pass, 0 fail, 2 skipped.** Parts 4, 11 and 12 of 12 ran on this cut. The other nine ran on the second cut. All 754 tests in the files that read the changed screen or its neighbours ran on this cut.
+- What I ran on the second cut, in the next section, holds for this one. The lane ran three of the browser checks again on this cut: all exit 0.
+- **Not run on this cut:** the five shared walks. The lane is running them on this set with later batches on top.
+
+### The landing files for polish batches five to twelve, second cut: void (no switch)
 
 `slice-patches/landing-five-to-twelve/` on `claude/lane-polish-fixes` (`224dadffb`), cut on main `0d0883f236ff`, which has #944. **Not ready to land. File 1: TAKE WITH CHANGES. Files 2 to 8: TAKE, but they stand on file 1, so they need cutting again with it.** I first wrote TAKE for all eight, once my full run was clean. The run found a failure.
 
@@ -137,7 +158,7 @@ This cut replaces the first one, in the next section.
 - **The new part of file 1:** #944 says why nothing was saved, just above the Pre-Flight buttons, and a notice covered it. Now a notice stands above that message while it shows, and above the buttons the rest of the time. I read it and tried it at 1366 by 768, 390 by 844 and 683 by 384 (the page at 200%): the message appearing, a second refusal, a longer message, and a save that goes through. The notice clears the message each time, and once the window closes the corner is back as it was. At the two small sizes I put a notice there myself, because a real one had closed by then.
 - **Faults of mine:** with the lift taken off the message, the lane's check fails at all three sizes. With the lift left on the buttons as well, it passes, because the message's own lift still wins; nothing is owed.
 - **Browser checks:** the set's 41 all pass on this cut, and so do #944's own two on the same tree.
-- **Full platform suite, mine, on `7bc9ed74ba9d`:** 4 of 12 parts done, 1 failure, the one above. The rest is running, to see whether there is another. The shared walks have not been run on this cut.
+- **Full platform suite, mine, on `7bc9ed74ba9d`:** 10 of 12 parts done, 1 failure, the one above. The rest ran on the third cut. The shared walks have not been run on this cut.
 
 ### The landing files for polish batches five to twelve, first cut: void
 
