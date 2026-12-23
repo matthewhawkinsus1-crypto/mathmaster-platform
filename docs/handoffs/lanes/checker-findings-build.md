@@ -104,12 +104,14 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 | B5 | `fbc10cd1d712f6f91c1f169984f878dd34e1e4f6` |
 | B6 | `77f9c2c4036fe59c1da2d90ba0d00e968acca45d` |
 
-- **Running with all ten:** the ledger on the whole stack and patch by patch, the platform tests near the patches, `tests/tools` and CI's plain checks.
+- **Switch ledger, each patch against the one before it:** exit 0 for all ten.
+- **Switch ledger, the whole stack against main: RED, exit 1.** 6 hunks have no box and 16 recorded ones are gone. A1 to A4 together pass against main; it fails from B1 on. Neighbouring edits join into new hunks, as `slice-patches/wip/README.md` already says. It is the same on `c9734b4b6bbe` and `5e709c6d28ac`, so the new main did not cause it. If B1 or later goes into one pull request with the ones before it, the joined hunks need their boxes there.
+- **Running with all ten:** the platform tests near the patches, `tests/tools` and CI's plain checks.
 - **Queued behind the browser jobs on `c9734b4b6bbe`:** the rules suite, the same 12 emulator suites, and nine browser jobs: the six `student-pass3-emulator-journeys`, `live-challenge-option-b`, `radical-server-grading` and `pass3-secure-screens`. They are needed because the patches change the grader the server functions load.
 
 ### 23 December, 11:40 UTC: main moved to `5e709c6d28ac`
 
-**All ten apply unchanged, in order. No re-cut**, so each sha256 stays. #940 touches no file these patches change. Switch ledger exit 0 for each on the one before it.
+**All ten apply unchanged, in order. No re-cut**, so each sha256 stays. #940 touches no file these patches change. Switch ledger exit 0 for each on the one before it. (Corrected 13:05 UTC: the first run of this printed the wrong command's exit code and proved nothing. It was run again with each patch checked out, and passes.)
 
 | Patch | Tree it gives on `5e709c6d28ac`, on top of the ones above it |
 |---|---|
