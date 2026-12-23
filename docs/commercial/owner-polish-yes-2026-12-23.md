@@ -231,15 +231,15 @@ Only screens narrower than 768 pixels change. No words change.
 |---|---|---|---|
 | 413 | In a secure Test, a student draws on the scratchpad, presses "Save & Close", opens it again, and the page is blank. | The drawing is there until the Test ends. **To know:** reloading the page still loses it. | `3b2dc93ef8b0`, audit two |
 | 14 | Practice questions say "y = 1x − 1" or "y = 2x + 0". | "y = x − 1", "y = 2x". | `e6867112f622`, audit eight; then a small patch for the last few |
-| 240 (part) | "Use 0 ≤ t ≤ years because the situation restricts the model…" | "Use 0 ≤ t ≤ 12 because the study covers only that time.", with the question's own number of years. | The same fix as row 14 |
+| 240 | "Use 0 ≤ t ≤ years because the situation restricts the model…", and a choice that reads "26x=66$". | "Use 0 ≤ t ≤ 12 because the study covers only that time.", with the question's own number of years. The choice is drawn as mathematics. | The same fix as row 14 |
 | 271 | ASVAB practice says "programmes", "litres" and "factorisation". | American spelling. | `55da3012f078` and `d12a05502937`, audit eight. Only together |
 
 **For rows 14, 240 and 271:** merging changes nothing a student sees. The new wording reaches My Math Path only after two more steps that need your yes: a deploy, then publishing a new practice release. I looked at examples of these changes, not at every question; the audit drew thousands of them.
 
 ## Left out
 
-- **Rows 51, 52 and 59** (code words and empty explanations after a question): audit eight took the fix, but audit two found that it gives most students a wrong solution in one lesson question. It must be cut again.
-- **Rows 239 and 302** (lesson wording): I did not find their examples in the fixes offered for them.
+- **Rows 51, 52 and 59** (code words and empty explanations after a question): audit two found that the fix gave most students a wrong solution in one lesson question. The lane has corrected it and cut it again. I add them when its full test run is clean.
+- **Rows 239 and 302** (a missing times sign; "1x = 8" and "1 gallons"): fixed by the same lane. I add them with the three above.
 - **Row 341** (Submit ends a student's test without asking): audited, but it must be cut again, because a patch in group 4 moves the same button.
 - **Student screens** (rows 55, 109, 168, 180, 210, 212, 235, 246, 266, 368, 435 and others): audited. I add them when their full test run is clean.
 
@@ -254,4 +254,4 @@ Only screens narrower than 768 pixels change. No words change.
 7. **Groups 10 and 11:** audit eight did not run the full tests itself on group 10 or on rows 23, 26, 58, 86 and 89. The lane's own full run is clean (22,159 passed, none failed).
 8. **Groups 12 to 16:** I did not try these patches on `main` myself. For group 12, audit nine says all four merge cleanly and that no page downloads more. If pull request #928 lands first, row 20 uses the lane's second version of the same patch.
 9. **Where groups 1 to 5 and 7 to 9 stand:** not merged. The files made for landing them are being cut again, for two reasons. The fix for row 153 (group 4) failed a check for large text, so it will hide the line only when printing. And other changes must go in first. Rows 1, 2 and 25 join the new files.
-10. **Groups 17 to 20, test runs:** clean for rows 7, 46, 471, 466, 413, 271 and 14, for the second fix on row 465, and for the Action Center in row 167. Still going at 07:15 UTC for rows 37, 53, 467 and the Bell Schedule, for the first fix on row 465, and for choice B on row 440. For row 49 I found no result written down. The merge should wait for those. I did not try any of these patches on `main` myself. Rows 7 and 46 need a new cut after pull requests #901, #925, #926 and #928.
+10. **Groups 17 to 20, test runs:** clean for rows 7, 46, 471, 466, 413, 271 and 14, for the second fix on row 465, and for the Action Center in row 167. Still going at 07:15 UTC for rows 37, 53, 467 and the Bell Schedule, for the first fix on row 465, and for choice B on row 440. For row 49 I found no result written down. The merge should wait for those. Rows 14 and 240 now share one file with rows 51, 52 and 59, so they wait for that file's run too. I did not try any of these patches on `main` myself. Rows 7 and 46 need a new cut after pull requests #901, #925, #926 and #928.
