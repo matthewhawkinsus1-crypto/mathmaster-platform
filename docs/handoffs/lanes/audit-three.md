@@ -2,6 +2,16 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Private controls, whole, with the double-click cure: passes (23 December 2026, 11:35 UTC)
+
+**Covers:** main `c9734b4b6bbe`, landing files 01 (`af16b8459680`) and 02 (`c3549cfc34b2`), then `QUESTION-TAKES-NO-EARLY-PRESS` (`0361ca9c7f71`). Tree `658757302953`.
+
+CI's `student-teacher-journeys/private-controls` job, whole, at its four sizes: exit 0, 684 seconds. The same job was red with file 02 and without the cure.
+
+**Landing file 02:** my NOT YET is lifted, as long as the cure lands before it or with it. Alone it is still red.
+
+**The cure:** TAKE, once the owner says yes to its 339 bytes. The lane's own checks are still owed, as listed in the section below.
+
 ## A question takes no early press (23 December 2026, 11:23 UTC)
 
 **Covers:** `slice-patches/QUESTION-TAKES-NO-EARLY-PRESS.patch` on `claude/lane-review-accessibility` at `da6325815`, sha256 `0361ca9c7f71`, on main `c9734b4b6bbe`. My tree from scratch is the lane's, `b7d323d97cc1`. With landing files 01 and 02 under it, tree `658757302953`.
