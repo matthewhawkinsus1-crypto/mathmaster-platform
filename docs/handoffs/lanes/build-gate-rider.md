@@ -4,11 +4,21 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 ## State (23 December 2026)
 
+**Audit one's verdict, 23 December, 17:43 UTC: the whole stack reads right; to be taken once the full browser list is in.** In full:
+
+> From audit one: Gate Rider 1 to 9D, TIMING-ENDS bd7687ec, 5 and the join d467b0cf READ RIGHT, with 2 bbee6394 and 3 e10029f6. TAKE when your full CI browser list is in.
+> - On main 6cfea1a5890e: 9C e18d2cfb3fe6, 9D 5541f3853807, all with the join 7f75f46ed7aa. Ledger 0 per patch and for the whole stack.
+> - On dc8f618d2 I get your c9cdf3c3cf82. There, in CI's fonts with the math fonts loading: gateRiderApp.mjs 329 checks, 0 failed; my own repeat 0 bad of 144.
+> - With 9C's noFocus line taken out, my repeat finds 12 of 144 bad and your check fails 3.
+> - One thing to know: "scrolled while the cart was rolling" (OWN, by finger) went red once while my machine was busy, and passed four times when quiet. It is the test's own timing, so a loaded CI machine could trip it. No change asked.
+
+The check it saw go red once is on this lane's record as a known weak point: a red at "scrolled while the cart was rolling" (OWN, by finger) on a busy machine is run again alone before it is believed. It has not gone red here.
+
 **Main at 17:09 UTC is `6cfea1a58`.** Every patch applies there unchanged, tree with the join `7f75f46ed7aa1c0f880bc020bfb18b573772d49d`; 123 of 123 nearby tests. No patch here touches `authoringFunctions.js` or its record.
 
 **This lane's list of emulator suites was short, and is being made whole.** The browser list was not short: 83 is what the runner gives with no filter. But of the suites CI runs on the emulator this lane had run seven, the rules among them, and `full-platform-suite.yml` has 31 more. Those and `build:firebase` run on `6cfea1a58` with the whole stack after the suites on `c31cb695c`. CI's Algebra 1 candidate job, which this lane had not run either, passes there: nine steps at exit 0.
 
-**Main at 16:32 UTC was `c31cb695c`.** Patch 2 is cut again for it (`bbee6394…`), a ledger record only; the whole stack applies, tree with the join `b37f52b75077eca50eff49deb880f0a076d11868`. There so far: nearby tests 261 of 261, this tool's server tests on the emulator 6 of 6. The full suites are queued.
+**Main at 16:32 UTC was `c31cb695c`.** Patch 2 is cut again for it (`bbee6394…`), a ledger record only; the whole stack applies, tree with the join `b37f52b75077eca50eff49deb880f0a076d11868`. There so far: nearby tests 261 of 261, this tool's server tests on the emulator 6 of 6. With the whole stack there: 18 plain checks at exit 0; the off build byte for byte that main's (784 files); first load with the switch on +10 sign-in, +211 student, +219 teacher; `tests/tools` passes; rules 481 of 481; six more emulator suites 858 of 858. The platform suite is running.
 
 **On the main before it, `dc8f618d2`:** plain checks 18 of 18 at exit 0; the off build byte for byte that main's (784 files); first load with the switch on +10 sign-in, +211 student, +219 teacher; `tests/tools` 2,062 of 2,062; rules 481 of 481; six emulator suites, 853 of 853. The full platform suite: 22,383 tests, 22,381 pass, 0 fail, 2 skipped (ended 17:00 UTC). CI's 83 browser jobs are still running; they are now split between the two mains, as the lanes lead agreed at 16:47. Not READY until they end.
 
