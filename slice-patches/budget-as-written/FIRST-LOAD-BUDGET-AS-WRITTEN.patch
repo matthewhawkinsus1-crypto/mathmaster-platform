@@ -1,0 +1,256 @@
+From 367b10acc860a4c8327f1c769604db1978570fe0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 01:53:51 +0000
+Subject: [PATCH] First-load budget: held as written as well as compressed
+
+Claude-Session: https://claude.ai/code/session_01CM3eFiPhKYg7f9JfFLSirY
+---
+ docs/ci.md                              |  2 +
+ scripts/check-first-load-budget.mjs     | 16 ++++---
+ scripts/first-load-baseline.json        | 10 +++--
+ scripts/lib/firstLoadBudget.mjs         | 28 ++++++++++--
+ tests/platform/firstLoadBudget.test.mjs | 58 ++++++++++++++++++++++++-
+ 5 files changed, 101 insertions(+), 13 deletions(-)
+
+diff --git a/docs/ci.md b/docs/ci.md
+index e28ddb544dccdef9c6449dcde72305c703db1229..8c314da20b02856f5c60a1d11f248c22ae5e0396 100644
+--- a/docs/ci.md
++++ b/docs/ci.md
+@@ -239,6 +239,8 @@ whose run of `ci.yml` for its push to main passed.
+ 
+ The first-load budget in CI moves by tens of bytes between builds of the same code (the build stamps its time and commit). To compare two versions exactly, `npm run budget:exact` builds with the stamp held fixed into a temporary directory and runs the same check; it never touches `dist/` or the baseline.
+ 
++The check holds two sizes for each path, and both must pass: gzip (`bytes`, what is downloaded) and as written (`written`, before compression). The written size does not move between builds of the same code, so a ceiling on what one change may add to the first load is stated and compared as written.
++
+ ## Where the rules are
+ 
+ | | File |
+diff --git a/scripts/check-first-load-budget.mjs b/scripts/check-first-load-budget.mjs
+index 5047d72ce4d598bab8eb0bfde5a9d4e93137c33c..9f9e4e41a584991e0e86bdcb2b0a4fe6879f3b80 100644
+--- a/scripts/check-first-load-budget.mjs
++++ b/scripts/check-first-load-budget.mjs
+@@ -12,10 +12,10 @@
+  * the baseline is set from the build CI checks, not from another one.
+  */
+ import './lib/operatorLoadGuard.mjs';
+-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
++import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { gzipSync } from 'node:zlib';
+-import { baselineFrom, compareToBaseline, criticalPaths, measurePaths } from './lib/firstLoadBudget.mjs';
++import { baselineFrom, compareToBaseline, compareWrittenToBaseline, criticalPaths, measurePaths } from './lib/firstLoadBudget.mjs';
+ 
+ const root = process.cwd();
+ const distIndex = process.argv.indexOf('--dist');
+@@ -49,10 +49,10 @@ try {
+   console.error(error.message);
+   process.exit(1);
+ }
+-const measured = measurePaths(paths, sizeOf);
++const measured = measurePaths(paths, sizeOf, (file) => statSync(path.join(dist, file)).size);
+ const kb = (bytes) => `${(bytes / 1024).toFixed(1)} KB`;
+ 
+-for (const [name, value] of Object.entries(measured)) console.log(`${name}: ${kb(value.bytes)} gzip in ${value.files} files`);
++for (const [name, value] of Object.entries(measured)) console.log(`${name}: ${kb(value.bytes)} gzip in ${value.files} files, ${value.written} bytes as written`);
+ if (process.argv.includes('--report')) {
+   for (const [name, files] of Object.entries(paths)) {
+     // A teacher's Home holds the student's, listed above: here, what it adds.
+@@ -76,9 +76,15 @@ if (process.argv.includes('--write-baseline')) {
+ }
+ const result = compareToBaseline({ measured, baseline: previous, allowanceBytes: previous.allowanceBytes });
+ result.reduced.forEach(({ name, bytes, baseline }) => console.log(`${name} is ${kb(baseline - bytes)} below its baseline — lower it with --write-baseline.`));
++// The written sizes, held by the same rule (they do not move between builds of the same code).
++const written = compareWrittenToBaseline({ measured, baseline: previous, allowanceBytes: previous.writtenAllowanceBytes });
++if (!written.ok) {
++  written.over.forEach(({ name, bytes, baseline, growth }) => console.error(`${name}: ${bytes} bytes as written is ${growth} over its baseline of ${baseline} (allowance ${previous.writtenAllowanceBytes}). Something joined the first load: run with --report, and load it lazily.`));
++  written.unknown.forEach((name) => console.error(`${name} has no written baseline.`));
++}
+ if (!result.ok) {
+   result.over.forEach(({ name, bytes, baseline, growth }) => console.error(`${name}: ${kb(bytes)} is ${kb(growth)} over its baseline of ${kb(baseline)} (allowance ${kb(previous.allowanceBytes)}). Something joined the first load: run with --report, and load it lazily.`));
+   result.unknown.forEach((name) => console.error(`${name} has no baseline.`));
+-  process.exit(1);
+ }
++if (!result.ok || !written.ok) process.exit(1);
+ console.log('First-load budget: within baseline.');
+diff --git a/scripts/first-load-baseline.json b/scripts/first-load-baseline.json
+index f7fba862cab8013cea907b8648434875439cb9d3..9da836b8f92fbd3ac52f1ec69a31cf000d469829 100644
+--- a/scripts/first-load-baseline.json
++++ b/scripts/first-load-baseline.json
+@@ -2,18 +2,22 @@
+   "version": 1,
+   "description": "Gzip bytes a student downloads before the sign-in screen (signIn) and before Home (studentHome), and a signed-in teacher before their Home draws (teacherHome), from the production build. Ratchet: may grow by at most allowanceBytes. Regenerate with `node scripts/check-first-load-budget.mjs --write-baseline` only after a deliberate reduction.",
+   "allowanceBytes": 8192,
++  "writtenAllowanceBytes": 24576,
+   "paths": {
+     "signIn": {
+       "bytes": 134803,
+-      "files": 19
++      "files": 19,
++      "written": 431517
+     },
+     "studentHome": {
+       "bytes": 701435,
+-      "files": 190
++      "files": 190,
++      "written": 2176830
+     },
+     "teacherHome": {
+       "bytes": 820484,
+-      "files": 231
++      "files": 231,
++      "written": 2524143
+     }
+   }
+ }
+diff --git a/scripts/lib/firstLoadBudget.mjs b/scripts/lib/firstLoadBudget.mjs
+index a05126c71b2072e237b4be4feeadc003c882f03c..95eb373fedbf41e4deb69a907a5a9d94551367ab 100644
+--- a/scripts/lib/firstLoadBudget.mjs
++++ b/scripts/lib/firstLoadBudget.mjs
+@@ -4,8 +4,9 @@
+  * What a student or a teacher downloads before they can act, measured from
+  * the production build's Vite manifest (dist/.vite/manifest.json): every chunk
+  * and stylesheet a path loads, following static imports only (a dynamic
+- * import is a later download, which is the point). Bytes are gzip-compressed,
+- * the way Hosting serves them.
++ * import is a later download, which is the point). `bytes` are gzip-compressed,
++ * the way Hosting serves them; `written` is the same files as the build wrote
++ * them, before compression.
+  *
+  *   signIn        index.html's entry: what the sign-in screen needs.
+  *   studentHome   signIn plus the app a signed-in student loads to see Home.
+@@ -30,10 +31,17 @@
+  * other work fits; a screen or library dragged onto the critical path does
+  * not. A path below its baseline passes and says the baseline can be lowered
+  * (`--write-baseline`, only after a deliberate reduction).
++ *
++ * The same ratchet holds `written`, by `writtenAllowanceBytes`. The build puts
++ * its commit into the files, which moves the gzip size by tens of bytes for the
++ * same code and the written size by none, so a ceiling on what one change may
++ * add is held as written. A path passes only when both sizes do.
+  */
+ 
+ export const BASELINE_VERSION = 1;
+ export const DEFAULT_ALLOWANCE_BYTES = 8 * 1024;
++// 8 KB of gzip is about 25 KB as written (each path compresses to about a third).
++export const DEFAULT_WRITTEN_ALLOWANCE_BYTES = 24 * 1024;
+ 
+ // The manifest keys of the chunks a teacher's Home asks for before it draws,
+ // beyond App (teacherHome above). A key that disappears (a rename, or a
+@@ -101,10 +109,11 @@ export const criticalPaths = (manifest, { studentAppKey = 'src/App.jsx', teacher
+   };
+ };
+ 
+-export const measurePaths = (paths, sizeOf) => Object.fromEntries(
++export const measurePaths = (paths, sizeOf, writtenOf = null) => Object.fromEntries(
+   Object.entries(paths).map(([name, files]) => [name, {
+     bytes: files.reduce((sum, file) => sum + sizeOf(file), 0),
+     files: files.length,
++    ...(writtenOf ? { written: files.reduce((sum, file) => sum + writtenOf(file), 0) } : {}),
+   }]),
+ );
+ 
+@@ -121,11 +130,22 @@ export const compareToBaseline = ({ measured, baseline, allowanceBytes = DEFAULT
+   return { ok: over.length === 0 && unknown.length === 0, over, reduced, unknown };
+ };
+ 
++/** The same comparison for the written sizes, each path's `written` against its baseline's. */
++export const compareWrittenToBaseline = ({ measured, baseline, allowanceBytes = DEFAULT_WRITTEN_ALLOWANCE_BYTES }) => {
++  const written = (paths) => Object.fromEntries(Object.entries(paths || {}).map(([name, value]) => [name, { bytes: value.written }]));
++  return compareToBaseline({ measured: written(measured), baseline: { paths: written(baseline?.paths) }, allowanceBytes });
++};
++
+ export const BASELINE_DESCRIPTION = 'Gzip bytes a student downloads before the sign-in screen (signIn) and before Home (studentHome), and a signed-in teacher before their Home draws (teacherHome), from the production build. Ratchet: may grow by at most allowanceBytes. Regenerate with `node scripts/check-first-load-budget.mjs --write-baseline` only after a deliberate reduction.';
+ 
+ export const baselineFrom = (measured, previous = null) => ({
+   version: BASELINE_VERSION,
+   description: previous?.description || BASELINE_DESCRIPTION,
+   allowanceBytes: previous?.allowanceBytes ?? DEFAULT_ALLOWANCE_BYTES,
+-  paths: Object.fromEntries(Object.entries(measured).map(([name, value]) => [name, { bytes: value.bytes, files: value.files }])),
++  writtenAllowanceBytes: previous?.writtenAllowanceBytes ?? DEFAULT_WRITTEN_ALLOWANCE_BYTES,
++  paths: Object.fromEntries(Object.entries(measured).map(([name, value]) => [name, {
++    bytes: value.bytes,
++    files: value.files,
++    ...(Number.isFinite(value.written) ? { written: value.written } : {}),
++  }])),
+ });
+diff --git a/tests/platform/firstLoadBudget.test.mjs b/tests/platform/firstLoadBudget.test.mjs
+index fd1babfc23d874c791ebf81257dd914782d2d6cf..2c2ec650dbf50ffeb984a17cd5ff66ecfa3a02d2 100644
+--- a/tests/platform/firstLoadBudget.test.mjs
++++ b/tests/platform/firstLoadBudget.test.mjs
+@@ -6,12 +6,18 @@
+  */
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+-import { readFileSync } from 'node:fs';
++import { spawnSync } from 'node:child_process';
++import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
+ import {
+   DEFAULT_ALLOWANCE_BYTES,
++  DEFAULT_WRITTEN_ALLOWANCE_BYTES,
+   TEACHER_HOME_KEYS,
+   baselineFrom,
+   compareToBaseline,
++  compareWrittenToBaseline,
+   criticalPaths,
+   measurePaths,
+   staticClosure,
+@@ -152,3 +158,53 @@ test('the checked-in baseline holds the measured split, and CI checks it after t
+   const firebase = JSON.parse(readFileSync(new URL('../../firebase.json', import.meta.url), 'utf8'));
+   assert.ok(firebase.hosting.ignore.includes('**/.*'), 'the manifest (dist/.vite) is never deployed');
+ });
++
++// Held as written as well (the owner, 2026-12-23): the build's commit moves the
++// gzip size by tens of bytes for the same code, and the written size by none.
++test('the written size has a ratchet of its own, and either size over its limit fails', () => {
++  const paths = { signIn: ['a', 'b'] };
++  const measure = (written) => measurePaths(paths, () => 100, () => written);
++  const measured = measure(1000);
++  assert.deepEqual(measured, { signIn: { bytes: 200, files: 2, written: 2000 } });
++  const baseline = baselineFrom(measured);
++  assert.equal(baseline.writtenAllowanceBytes, DEFAULT_WRITTEN_ALLOWANCE_BYTES);
++  assert.equal(baseline.paths.signIn.written, 2000);
++  const half = DEFAULT_WRITTEN_ALLOWANCE_BYTES / 2;
++  assert.equal(compareWrittenToBaseline({ measured: measure(1000 + half), baseline }).ok, true, 'growth of exactly the allowance passes');
++  const over = compareWrittenToBaseline({ measured: measure(1001 + half), baseline });
++  assert.equal(over.ok, false);
++  assert.equal(over.over[0].growth, DEFAULT_WRITTEN_ALLOWANCE_BYTES + 2);
++  assert.equal(compareToBaseline({ measured: measure(1001 + half), baseline }).ok, true, 'the gzip size alone would not have said so');
++  const noWritten = { ...baseline, paths: { signIn: { bytes: 200, files: 2 } } };
++  assert.deepEqual(compareWrittenToBaseline({ measured, baseline: noWritten }).unknown, ['signIn'], 'a baseline with no written size fails, never passes unread');
++  const real = JSON.parse(readFileSync(new URL('../../scripts/first-load-baseline.json', import.meta.url), 'utf8'));
++  for (const name of ['signIn', 'studentHome', 'teacherHome']) assert.ok(real.paths[name].written > real.paths[name].bytes, `${name} has a written baseline`);
++});
++
++test('the check itself fails on either size, and prints the written one', (t) => {
++  const root = mkdtempSync(path.join(os.tmpdir(), 'first-load-written-'));
++  t.after(() => rmSync(root, { recursive: true, force: true }));
++  mkdirSync(path.join(root, 'dist/.vite'), { recursive: true });
++  mkdirSync(path.join(root, 'scripts'));
++  const keys = ['index.html', 'src/App.jsx', ...TEACHER_HOME_KEYS];
++  writeFileSync(path.join(root, 'dist/.vite/manifest.json'), JSON.stringify(Object.fromEntries(keys.map((key, index) => [key, { file: `${index}.js`, isEntry: index === 0 }]))));
++  // Repeats compress to almost nothing: the written size grows and the gzip one hardly does.
++  keys.forEach((key, index) => writeFileSync(path.join(root, `dist/${index}.js`), 'x'.repeat(1000)));
++  const check = (change) => {
++    const paths = Object.fromEntries([['signIn', 1], ['studentHome', 2], ['teacherHome', keys.length]].map(([name, count]) => [name, { bytes: 10_000, files: count, written: count * 1000 }]));
++    change(paths);
++    writeFileSync(path.join(root, 'scripts/first-load-baseline.json'), JSON.stringify({ allowanceBytes: 0, writtenAllowanceBytes: 0, paths }));
++    return spawnSync(process.execPath, [fileURLToPath(new URL('../../scripts/check-first-load-budget.mjs', import.meta.url))], { cwd: root, encoding: 'utf8' });
++  };
++  const within = check(() => {});
++  assert.equal(within.status, 0, within.stderr);
++  assert.match(within.stdout, /signIn: .* gzip in 1 files, 1000 bytes as written/);
++  const written = check((paths) => { paths.studentHome.written -= 1; });
++  assert.equal(written.status, 1);
++  assert.match(written.stderr, /studentHome: 2000 bytes as written is 1 over its baseline of 1999/);
++  const gzip = check((paths) => { paths.signIn.bytes = 1; });
++  assert.equal(gzip.status, 1, 'the gzip check still fails on its own');
++  const missing = check((paths) => { delete paths.teacherHome.written; });
++  assert.equal(missing.status, 1);
++  assert.match(missing.stderr, /teacherHome has no written baseline/);
++});
+-- 
+2.43.0
+

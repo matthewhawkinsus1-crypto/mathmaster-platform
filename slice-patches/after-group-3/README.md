@@ -26,7 +26,15 @@ With the redraw cured, TEAMS and today's Grade Export could still open on the cl
 | First load of groups 1, 2, 3 and the fix, measured on one tree against main `32a5b9bb4` | as written: sign-in +1,520, a student's Home +3,983, a teacher's Home +4,824; as downloaded: +398, +1,426, +1,749 |
 | Full `npm run -s test:platform`, on both trees | running |
 
-**About the downloaded figures.** Every build puts its commit into the files, so the same code built three times differed by up to 28 bytes as downloaded, and by 0 as written. The ceilings (395, 1,384, 1,656 as downloaded) were one such build: the same three groups, without the fix, measure 403, 1,452 and 1,768 today with the very same bytes as written. As written is the measure that can hold a ceiling.
+**First load, held as written (the owner's yes, Q256).** All on one tree, against main `32a5b9bb4`:
+
+| Added, in bytes as written | Sign-in | A student's Home | A teacher's Home |
+| --- | --- | --- | --- |
+| Groups 1, 2 and 3: the ceilings | 1,520 | 3,969 | 4,710 |
+| This fix | 0 | 14 | 114 |
+| Together | 1,520 | 3,983 | 4,824 |
+
+The three groups are the same bytes as written as when the owner accepted them (Q227), so the ceilings are those figures. **The fix goes over them by 14 and 114 bytes: that is for the owner to accept.** `slice-patches/budget-as-written/` makes the check in CI read written bytes too.
 
 ## 2. Group 1 and its fix on top of #926
 
