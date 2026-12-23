@@ -1611,6 +1611,34 @@ They run on the fifteen after the present list, on the same main and tree (`c31c
 
 **All 72 now run on `716113f5d045`, tree `cff6f5a84561` (18:25 UTC).** The lead turned the rule round: every finished job runs again unless a search of its driver, helpers and pages shows none of the step tools. Three were to stand (`live-challenge-option-b/browser`, `pass3-test-cycle-lifecycle`, `accommodation-review`). Their drivers and helpers were searched and are clean, but not the pages they open, and together they took about seven minutes, so they run again too, last. 69 started at 18:24; the three follow. The earlier passes stay on this page as evidence for their own mains.
 
+# Part 33: main moved to `7ce89961f5ce` (23 December, 19:18 UTC)
+
+**All fifteen apply unchanged, every sha256 the same.** The merge changes 18 files, step credit in the algebra tools among them; no patch here touches any of them or their ledger records. The ledger exits 0 for every row, and `ledger:switches` exits 0 on the whole stack (full tree `1ac33f7582e7965485a8161752759b58c899973a`).
+
+| Patch | Tree on `7ce89961f5ce` |
+|---|---|
+| TEKS-COURSE-CHOSEN-SAID | `45b3b3a9e69d` |
+| TEKS-PATHWAY-KEEPS-PLACE | `705a6cc22113` |
+| TEKS-PATHWAY-WORDS | `bcb7960fbc9d` |
+| DISCIPLINE-PRESS-SAID | `b98b18206973` |
+| ATTENDANCE-FIRST-MARK-WORDS | `f8cf7440e869` |
+| ADD-A-REWARD-NOT-IN-ERROR | `406a8d313626` |
+| LIVE-ATTENDANCE-KEEPS-PLACE | `ac31a252b1d2` |
+| ATTENDANCE-HISTORY-KEEPS-PLACE | `b59504b9f6b6` |
+| QUESTION-TAKES-NO-EARLY-PRESS | `cfb904f4a514` |
+| STAAR-REFERENCES-WINDOW-FITS-ALONE | `1a0f2561c4bb` |
+| DISCIPLINE-HELD-KEY-ONCE, after PRESS-SAID | `98039db6106a` |
+| DISCIPLINE-UNDO-KEEPS-PLACE, after PRESS-SAID and with its records join | `8b49bedb1cc8` |
+| REWARD-SUGGESTION-KEEPS-PLACE, after ADD-A-REWARD | `5f49f0a7df0e` |
+| TEST-QUESTION, after QUESTION | `0fb54de58b6a` |
+| REPEATED-MESSAGE, after both QUESTION patches | `82d3a7e9c63c` |
+| ATTENDANCE-MARKS-SHARE-ONE-MESSAGE, after those four (the five that land together) | `75ae28d5f93c` |
+| **All fifteen with the two joins** | `1ac33f7582e7` |
+
+**The browser list stays on `716113f5d045`, tree `cff6f5a84561`, until it ends.** At 19:18 UTC 7 of 72 had passed, 0 failed: `browser-accessibility-ratchet`, `-contrast-and-targets`, `-contrast-dark`, `-keyboard-and-names`, `browser-large-text` 1 to 3.
+
+**After it, on the newest main then:** the jobs that the build comparison and the search of drivers, helpers and pages name; the jobs whose server marks a step; and `tests/platform` and the emulator suites once, on all fifteen.
+
 # Comparison, all parts
 
 ## Against the conformance report draft
