@@ -195,7 +195,7 @@ My own measure of the first cut with `npm run budget:exact -- --report`, which r
 | `node scripts/switch-ledger.mjs` | exit 0; 5 hunks, box (d) a fix; notes in `docs/plans/switch-ledger/notes/ci-repair-question-clock.md` |
 | `npm run lint` | passed |
 | On the real student screen, main against the patch | first answer 2 s against 20 s; later answer 16 s both; after a reload 9 s and 8 s (above) |
-| `npm run test:platform`, tool tests | running on the second cut when this was committed; an earlier run on the first cut was killed by a restart at about 21,900 of 22,100 tests with no failure |
+| `npm run test:platform`, tool tests, on the second cut with full history | platform 22,133 tests: 22,131 pass, 0 fail, 2 skipped; tools 2,029 of 2,029 |
 
 Not run: the emulator suites; anything deployed. Client only: no Functions or rules
 change, so it takes effect when the web app is deployed.
