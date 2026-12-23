@@ -1,0 +1,45 @@
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
+index 9698ab7fc..1d1648943 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"3ac3896a2a54e06b","at":"+9","box":"c","what":"moved word for word from src/livePresence.js to the teacher's assignmentProgress.js, with the imports that follow it; nothing changes on any screen, and a student's Home downloads 1,490 bytes less. Tests: livePresence.test.mjs, teacherIdentityArchitecture.test.mjs, singleClassGuard.test.mjs"},
++{"key":"3bcb6a20b35f6101","at":"+80","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: the small label on the same tile says \"Not in a lesson now\" in place of \"Not started\"; it lands with live-room-not-in-a-lesson. Test: livePresence.test.mjs"},
+ {"key":"8f21e9c6b1796d39","at":"+51","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."},
+ {"key":"9ff12d177e2783c9","at":"+7","box":"c","what":"moved word for word from src/livePresence.js to the teacher's assignmentProgress.js, with the imports that follow it; nothing changes on any screen, and a student's Home downloads 1,490 bytes less. Tests: livePresence.test.mjs, teacherIdentityArchitecture.test.mjs, singleClassGuard.test.mjs"},
+ {"key":"bace551b06650263","at":"+660","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."}
+diff --git a/src/components/teacher/LiveClassMonitor.jsx b/src/components/teacher/LiveClassMonitor.jsx
+index 06c142d15..a5b961a71 100644
+--- a/src/components/teacher/LiveClassMonitor.jsx
++++ b/src/components/teacher/LiveClassMonitor.jsx
+@@ -77,7 +77,7 @@ const SEVERITY_STYLE = {
+ 
+ const FLAG_LABEL = {
+   [LIVE_FLAGS.OFFLINE]: 'Offline',
+-  [LIVE_FLAGS.NOT_STARTED]: 'Not started',
++  [LIVE_FLAGS.NOT_STARTED]: 'Not in a lesson now',
+   [LIVE_FLAGS.IDLE]: 'Idle',
+   [LIVE_FLAGS.BEHIND_PACE]: 'Behind pace',
+   [LIVE_FLAGS.STRUGGLING]: 'Low accuracy',
+diff --git a/tests/platform/livePresence.test.mjs b/tests/platform/livePresence.test.mjs
+index 1db285f08..30bd24874 100644
+--- a/tests/platform/livePresence.test.mjs
++++ b/tests/platform/livePresence.test.mjs
+@@ -1,5 +1,6 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
+ import { buildLiveStatus, LIVE_FLAGS, LIVE_SEVERITY, IDLE_AFTER_MS, OFFLINE_AFTER_MS } from '../../src/livePresence.js';
+ import { classifyLiveStudent, countQuestionStates, summarizeLiveClass } from '../../src/platform/teacher/assignmentProgress.js';
+ 
+@@ -234,3 +235,9 @@ test('encodeQuestionStates mirrors the attempt-policy statuses', async () => {
+   assert.equal(encodeQuestionStates(null, [0, 1]), '..');
+   assert.equal(encodeQuestionStates({}, []), '');
+ });
++
++test('the small label on a tile says what its heading says of a student in no lesson', () => {
++  const monitor = readFileSync(new URL('../../src/components/teacher/LiveClassMonitor.jsx', import.meta.url), 'utf8');
++  const label = /\[LIVE_FLAGS\.NOT_STARTED\]: '([^']+)',/.exec(monitor)?.[1];
++  assert.equal(label, classifyLiveStudent(student('s1', null), { nowValue: NOW }).headline);
++});

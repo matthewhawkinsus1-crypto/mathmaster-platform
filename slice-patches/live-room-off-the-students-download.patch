@@ -1,0 +1,821 @@
+diff --git a/docs/plans/switch-ledger/notes/live-room-off-the-students-download.md b/docs/plans/switch-ledger/notes/live-room-off-the-students-download.md
+new file mode 100644
+index 000000000..3db7b2874
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/live-room-off-the-students-download.md
+@@ -0,0 +1,13 @@
++# The teacher's live room leaves the file every student downloads
++
++**All hunks box c: nothing changes for anyone.** No switch and no new words. It goes under the live room patches, which would otherwise add to a student's first load.
++
++**What.** `src/livePresence.js` held two things: what a student's browser sends every 20 seconds, and what a teacher's live room makes of it. Every student downloaded both. The teacher's half is now in `src/platform/teacher/assignmentProgress.js`, **moved word for word** (checked by comparing the text). The student's half is as it was; its two small helpers, `toMillis` and `clampInt`, are exported now.
++
++**Why that file.** The teacher's Home already loads it. A new file cost the teacher's Home 320 bytes more.
++
++**First load, by content**, on `2e9ff54b9927`: sign-in 2 fewer, **the student's Home 1,490 fewer**, the teacher's Home 15 fewer.
++
++**Imports.** Five teacher files import from the new place. Two are in #926: `LiveClassMonitor.jsx` (its import lines, which #926 does not touch) and `nextView/homeModel.js` (line 21, **which #926 changes too, so one of the two needs a hand there**).
++
++**Tests.** Eight files import from the new place. Three guards follow the code by name: `singleClassGuard`, `teacherIdentityArchitecture`, `teacherHomeStudentIdentity`; the last two now watch both files.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
+index 5dab8658d..9698ab7fc 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
+@@ -1,4 +1,6 @@
+ [
++{"key":"3ac3896a2a54e06b","at":"+9","box":"c","what":"moved word for word from src/livePresence.js to the teacher's assignmentProgress.js, with the imports that follow it; nothing changes on any screen, and a student's Home downloads 1,490 bytes less. Tests: livePresence.test.mjs, teacherIdentityArchitecture.test.mjs, singleClassGuard.test.mjs"},
+ {"key":"8f21e9c6b1796d39","at":"+51","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."},
++{"key":"9ff12d177e2783c9","at":"+7","box":"c","what":"moved word for word from src/livePresence.js to the teacher's assignmentProgress.js, with the imports that follow it; nothing changes on any screen, and a student's Home downloads 1,490 bytes less. Tests: livePresence.test.mjs, teacherIdentityArchitecture.test.mjs, singleClassGuard.test.mjs"},
+ {"key":"bace551b06650263","at":"+660","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentSupportDashboard.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentSupportDashboard.jsx.json
+new file mode 100644
+index 000000000..6e5f6aa66
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentSupportDashboard.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"fb06bf1e52fea4a2","at":"+2","box":"c","what":"moved word for word from src/livePresence.js to the teacher's assignmentProgress.js, with the imports that follow it; nothing changes on any screen, and a student's Home downloads 1,490 bytes less. Tests: livePresence.test.mjs, teacherIdentityArchitecture.test.mjs, singleClassGuard.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/livePresence.js.json b/docs/plans/switch-ledger/src/livePresence.js.json
+new file mode 100644
+index 000000000..462b72cbe
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/livePresence.js.json
+@@ -0,0 +1,6 @@
++[
++{"key":"1b2db1b5962a92a5","at":"+57","box":"c","what":"moved word for word from src/livePresence.js to the teacher's assignmentProgress.js, with the imports that follow it; nothing changes on any screen, and a student's Home downloads 1,490 bytes less. Tests: livePresence.test.mjs, teacherIdentityArchitecture.test.mjs, singleClassGuard.test.mjs"},
++{"key":"3e7ed10d24e54450","at":"+176,0","box":"c","what":"moved word for word from src/livePresence.js to the teacher's assignmentProgress.js, with the imports that follow it; nothing changes on any screen, and a student's Home downloads 1,490 bytes less. Tests: livePresence.test.mjs, teacherIdentityArchitecture.test.mjs, singleClassGuard.test.mjs"},
++{"key":"50a1f47fbdeb7e66","at":"+47","box":"c","what":"moved word for word from src/livePresence.js to the teacher's assignmentProgress.js, with the imports that follow it; nothing changes on any screen, and a student's Home downloads 1,490 bytes less. Tests: livePresence.test.mjs, teacherIdentityArchitecture.test.mjs, singleClassGuard.test.mjs"},
++{"key":"c9b601ab8a880d2a","at":"+0,0","box":"c","what":"moved word for word from src/livePresence.js to the teacher's assignmentProgress.js, with the imports that follow it; nothing changes on any screen, and a student's Home downloads 1,490 bytes less. Tests: livePresence.test.mjs, teacherIdentityArchitecture.test.mjs, singleClassGuard.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/assignmentProgress.js.json b/docs/plans/switch-ledger/src/platform/teacher/assignmentProgress.js.json
+new file mode 100644
+index 000000000..5fabb78bb
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/assignmentProgress.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"1b4ebaa89214ac9f","at":"+162,235","box":"c","what":"moved word for word from src/livePresence.js to the teacher's assignmentProgress.js, with the imports that follow it; nothing changes on any screen, and a student's Home downloads 1,490 bytes less. Tests: livePresence.test.mjs, teacherIdentityArchitecture.test.mjs, singleClassGuard.test.mjs"},
++{"key":"fd13af7e0799fe3c","at":"+20,7","box":"c","what":"moved word for word from src/livePresence.js to the teacher's assignmentProgress.js, with the imports that follow it; nothing changes on any screen, and a student's Home downloads 1,490 bytes less. Tests: livePresence.test.mjs, teacherIdentityArchitecture.test.mjs, singleClassGuard.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/liveSeeNext.js.json b/docs/plans/switch-ledger/src/platform/teacher/liveSeeNext.js.json
+new file mode 100644
+index 000000000..da1f5e0d1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/liveSeeNext.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4249f222a0c88645","at":"+56,2","box":"c","what":"moved word for word from src/livePresence.js to the teacher's assignmentProgress.js, with the imports that follow it; nothing changes on any screen, and a student's Home downloads 1,490 bytes less. Tests: livePresence.test.mjs, teacherIdentityArchitecture.test.mjs, singleClassGuard.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
+new file mode 100644
+index 000000000..410625825
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b9e48abcb60f5276","at":"+21,2","box":"c","what":"moved word for word from src/livePresence.js to the teacher's assignmentProgress.js, with the imports that follow it; nothing changes on any screen, and a student's Home downloads 1,490 bytes less. Tests: livePresence.test.mjs, teacherIdentityArchitecture.test.mjs, singleClassGuard.test.mjs"}
++]
+diff --git a/src/components/teacher/LiveClassMonitor.jsx b/src/components/teacher/LiveClassMonitor.jsx
+index 58a862f8c..06c142d15 100644
+--- a/src/components/teacher/LiveClassMonitor.jsx
++++ b/src/components/teacher/LiveClassMonitor.jsx
+@@ -4,8 +4,9 @@ import {
+ } from 'firebase/firestore';
+ import { db } from '../../firebase.js';
+ import {
+-  LIVE_ACTIVITY, LIVE_FLAGS, LIVE_SEVERITY, QUESTION_STATE_CHARS, summarizeLiveClass,
++  LIVE_ACTIVITY, LIVE_FLAGS, LIVE_SEVERITY, QUESTION_STATE_CHARS,
+ } from '../../livePresence';
++import { summarizeLiveClass } from '../../platform/teacher/assignmentProgress.js';
+ import StudentPerformanceBadge from '../common/StudentPerformanceBadge.jsx';
+ // Drawn only while a student presents (a Spotlight they accepted), with MathText and
+ // so MathLive: its code arrives then, or before it with the workspace's idle
+diff --git a/src/components/teacher/StudentSupportDashboard.jsx b/src/components/teacher/StudentSupportDashboard.jsx
+index 3a7039d97..b39799654 100644
+--- a/src/components/teacher/StudentSupportDashboard.jsx
++++ b/src/components/teacher/StudentSupportDashboard.jsx
+@@ -1,5 +1,5 @@
+ import { useMemo, useState } from 'react';
+-import { summarizeLiveClass } from '../../livePresence.js';
++import { summarizeLiveClass } from '../../platform/teacher/assignmentProgress.js';
+ import { compareStudentsByName, formatStudentLabel, formatStudentName, resolveRosterStudentName } from '../../platform/studentName.js';
+ import { rosterStudentLabel, rosterStudentNameForStorage } from '../../platform/teacher/teacherRosterSummary.js';
+ import {
+diff --git a/src/livePresence.js b/src/livePresence.js
+index 6953c7405..133b8c1f4 100644
+--- a/src/livePresence.js
++++ b/src/livePresence.js
+@@ -1,5 +1,3 @@
+-import { STUDENT_NAME_UNAVAILABLE, formatStudentName, studentIdLabel } from './platform/studentName.js';
+-
+ // Live class monitoring, as pure functions so the whole thing is testable
+ // without Firestore.
+ //
+@@ -46,18 +44,7 @@ export const LIVE_FLAGS = Object.freeze({
+   HELP_REQUESTED: 'helpRequested',
+ });
+ 
+-// How far behind the class a student must fall before the tile turns red.
+-export const PACE_QUESTION_GAP = 3;
+-export const ACCURACY_GAP_POINTS = 25;
+-export const MIN_ANSWERED_FOR_ACCURACY = 3;
+-// When most of the room goes quiet together, that is more likely teacher talk,
+-// paper work or a class transition than twenty simultaneous off-task students.
+-// Individual idle alerts are suppressed in that one circumstance.
+-export const CLASSWIDE_QUIET_SHARE = 0.67;
+-// Repeated wrong attempts on the same question is the clearest "come here" signal.
+-export const STUCK_ATTEMPTS = 3;
+-
+-const toMillis = (value) => {
++export const toMillis = (value) => {
+   if (!value) return null;
+   if (typeof value === 'number') return value;
+   // Firestore Timestamp, in either its live or its plain-object form.
+@@ -67,7 +54,7 @@ const toMillis = (value) => {
+   return Number.isNaN(parsed) ? null : parsed;
+ };
+ 
+-const clampInt = (value, min = 0) => {
++export const clampInt = (value, min = 0) => {
+   const number = Math.floor(Number(value));
+   return Number.isFinite(number) ? Math.max(min, number) : min;
+ };
+@@ -187,218 +174,3 @@ export const encodeQuestionStates = (assignmentTracker = {}, questionIndices = [
+     .join('')
+ );
+ 
+-export const countQuestionStates = (questionStates) => {
+-  const text = String(questionStates || '');
+-  const counts = { correct: 0, incorrect: 0, attempted: 0, untouched: 0, notRequired: 0 };
+-  for (const character of text) {
+-    if (character === QUESTION_STATE_CHARS.NOT_REQUIRED) counts.notRequired += 1;
+-    else if (character === QUESTION_STATE_CHARS.CORRECT) counts.correct += 1;
+-    else if (character === QUESTION_STATE_CHARS.INCORRECT) counts.incorrect += 1;
+-    else if (character === QUESTION_STATE_CHARS.ATTEMPTED) counts.attempted += 1;
+-    else counts.untouched += 1;
+-  }
+-  counts.answered = counts.correct + counts.incorrect;
+-  counts.accuracy = counts.answered ? Math.round((counts.correct / counts.answered) * 100) : null;
+-  return counts;
+-};
+-
+-const median = (values) => {
+-  if (!values.length) return 0;
+-  const sorted = [...values].sort((a, b) => a - b);
+-  const middle = Math.floor(sorted.length / 2);
+-  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+-};
+-
+-const mean = (values) => (values.length
+-  ? values.reduce((total, value) => total + value, 0) / values.length
+-  : null);
+-
+-/**
+- * Read one student's live row. `student` is a grades document; `classStats`
+- * comes from summarizeLiveClass and is what makes "behind" mean "behind the
+- * rest of this room" rather than behind an arbitrary number.
+- */
+-export const classifyLiveStudent = (student, { classStats = null, nowValue = Date.now() } = {}) => {
+-  const live = student?.liveStatus && typeof student.liveStatus === 'object' ? student.liveStatus : null;
+-  // The tile's name is the student's NAME, never their id. A student with no
+-  // name on file reads "Name unavailable"; the id travels separately as a
+-  // labelled diagnostic (idLabel) that the teacher view may show beneath it
+-  // and the room view projected to the class never does.
+-  const resolvedName = formatStudentName(student, { lastFirst: false, fallbackToNeutral: false });
+-  const base = {
+-    id: student?.id || '',
+-    name: resolvedName || STUDENT_NAME_UNAVAILABLE,
+-    nameMissing: !resolvedName,
+-    idLabel: studentIdLabel(student),
+-    classPeriod: student?.classPeriod || student?.profile?.classPeriod || '',
+-    live,
+-    flags: [],
+-    severity: LIVE_SEVERITY.OK,
+-  };
+-
+-  if (!live || !live.assignmentId) {
+-    return {
+-      ...base,
+-      isOnline: false,
+-      activityState: LIVE_ACTIVITY.NOT_STARTED,
+-      counts: countQuestionStates(''),
+-      idleMs: null,
+-      flags: [LIVE_FLAGS.NOT_STARTED],
+-      severity: LIVE_SEVERITY.ALERT,
+-      headline: 'Not started',
+-    };
+-  }
+-
+-  const updatedAt = toMillis(live.updatedAt) ?? 0;
+-  const lastInteractionAt = toMillis(live.lastInteractionAt) ?? updatedAt;
+-  const isOnline = nowValue - updatedAt <= OFFLINE_AFTER_MS;
+-  const idleMs = Math.max(0, nowValue - lastInteractionAt);
+-  const counts = countQuestionStates(live.questionStates);
+-  const flags = [];
+-  const activityState = classifyLiveActivity(live, nowValue);
+-
+-  const classwideQuiet = Boolean(
+-    classStats
+-    && classStats.activeCount >= 4
+-    && Number(classStats.idleShare) >= CLASSWIDE_QUIET_SHARE
+-  );
+-
+-  if (!isOnline) flags.push(LIVE_FLAGS.OFFLINE);
+-  else if (activityState === LIVE_ACTIVITY.AWAY && !classwideQuiet) flags.push(LIVE_FLAGS.IDLE);
+-
+-  if (clampInt(live.currentAttempts) >= STUCK_ATTEMPTS) flags.push(LIVE_FLAGS.STUCK);
+-  // A raised hand is "go talk to this student now" (PR #462 review M5: it
+-  // was read only by the Walkthrough tab). Only while the heartbeat is live:
+-  // a closed laptop's last request is not a student waiting.
+-  if (isOnline && (toMillis(live.helpRequestedAt) ?? 0) > 0) flags.unshift(LIVE_FLAGS.HELP_REQUESTED);
+-
+-  if (classStats) {
+-    // A student whose reduced-item-count accommodation omits some items ('n')
+-    // is compared by the share of their OWN items answered, scaled to the
+-    // class's question count; for everyone else this is just `answered`.
+-    const stateCount = String(live.questionStates || '').length;
+-    const requiredCount = stateCount - counts.notRequired;
+-    const paceAnswered = counts.notRequired > 0 && requiredCount > 0
+-      ? (counts.answered / requiredCount) * stateCount
+-      : counts.answered;
+-    if (classStats.medianAnswered >= PACE_QUESTION_GAP
+-      && paceAnswered <= classStats.medianAnswered - PACE_QUESTION_GAP) {
+-      flags.push(LIVE_FLAGS.BEHIND_PACE);
+-    }
+-    if (counts.answered >= MIN_ANSWERED_FOR_ACCURACY
+-      && counts.accuracy !== null
+-      && classStats.meanAccuracy !== null
+-      && counts.accuracy <= classStats.meanAccuracy - ACCURACY_GAP_POINTS) {
+-      flags.push(LIVE_FLAGS.STRUGGLING);
+-    }
+-  }
+-
+-  // Red is reserved for "go talk to this student now". Amber is "keep an eye".
+-  // Offline counts as red: at a 20-second heartbeat, being marked offline means
+-  // four in a row were missed, which is a closed laptop rather than a blip.
+-  const alerting = flags.some((flag) => [
+-    LIVE_FLAGS.HELP_REQUESTED, LIVE_FLAGS.OFFLINE, LIVE_FLAGS.IDLE, LIVE_FLAGS.BEHIND_PACE, LIVE_FLAGS.STRUGGLING,
+-  ].includes(flag));
+-  const severity = alerting
+-    ? LIVE_SEVERITY.ALERT
+-    : flags.length ? LIVE_SEVERITY.WATCH : LIVE_SEVERITY.OK;
+-
+-  return {
+-    ...base,
+-    isOnline,
+-    activityState,
+-    counts,
+-    idleMs,
+-    flags,
+-    severity,
+-    headline: describeLiveStudent({ isOnline, idleMs, flags, counts, live, activityState }),
+-  };
+-};
+-
+-const formatMinutes = (milliseconds) => {
+-  const minutes = Math.floor(milliseconds / 60000);
+-  if (minutes < 1) return 'just now';
+-  return `${minutes} min`;
+-};
+-
+-export const describeLiveStudent = ({ isOnline, idleMs, flags, counts, live, activityState }) => {
+-  if (!isOnline || activityState === LIVE_ACTIVITY.DISCONNECTED) return 'Disconnected';
+-  if (flags.includes(LIVE_FLAGS.HELP_REQUESTED)) return 'Asked for help';
+-  if (activityState === LIVE_ACTIVITY.AWAY) return `Away ${formatMinutes(idleMs)}`;
+-  if (flags.includes(LIVE_FLAGS.STUCK)) return `Stuck on Q${clampInt(live?.questionIndex) + 1}`;
+-  if (flags.includes(LIVE_FLAGS.BEHIND_PACE)) return `Behind — ${counts.answered} answered`;
+-  if (flags.includes(LIVE_FLAGS.STRUGGLING)) return `${counts.accuracy}% correct`;
+-  if (activityState === LIVE_ACTIVITY.WORKING) return `Working · Q${clampInt(live?.questionIndex) + 1}`;
+-  if (activityState === LIVE_ACTIVITY.RECENT) return `Recently active · Q${clampInt(live?.questionIndex) + 1}`;
+-  return `Viewing · Q${clampInt(live?.questionIndex) + 1}`;
+-};
+-
+-/**
+- * Class-level statistics and the roster, sorted so the students who need the
+- * teacher are at the top of the grid rather than in alphabetical limbo.
+- */
+-export const summarizeLiveClass = (students = [], { nowValue = Date.now(), assignmentId = null } = {}) => {
+-  const roster = (Array.isArray(students) ? students : []).filter(Boolean);
+-
+-  const relevant = roster.map((student) => {
+-    const live = student?.liveStatus && typeof student.liveStatus === 'object' ? student.liveStatus : null;
+-    // A student working a *different* assignment is elsewhere and is left out.
+-    // A student working on nothing stays in the grid — "has not started" is the
+-    // single most important thing this screen exists to show.
+-    const onThisAssignment = !assignmentId
+-      || !live?.assignmentId
+-      || live.assignmentId === assignmentId;
+-    return { student, onThisAssignment };
+-  });
+-
+-  // Pace is measured against the students who are actually working. Counting a
+-  // student whose laptop closed ten minutes ago drags the median down and makes
+-  // everyone still in the room look fine.
+-  const activeEntries = relevant
+-    .filter((entry) => {
+-      const live = entry.student?.liveStatus;
+-      if (!entry.onThisAssignment || !live?.assignmentId) return false;
+-      return nowValue - (toMillis(live.updatedAt) ?? 0) <= OFFLINE_AFTER_MS;
+-    });
+-  const active = activeEntries.map((entry) => countQuestionStates(entry.student.liveStatus.questionStates));
+-  const quietCount = activeEntries.filter((entry) => {
+-    const live = entry.student.liveStatus;
+-    const lastInteractionAt = toMillis(live.lastInteractionAt) ?? toMillis(live.updatedAt) ?? nowValue;
+-    return nowValue - lastInteractionAt >= IDLE_AFTER_MS;
+-  }).length;
+-
+-  const classStats = {
+-    medianAnswered: median(active.map((counts) => counts.answered)),
+-    meanAccuracy: mean(active.filter((counts) => counts.answered >= MIN_ANSWERED_FOR_ACCURACY)
+-      .map((counts) => counts.accuracy)),
+-    activeCount: active.length,
+-    idleShare: active.length ? quietCount / active.length : 0,
+-  };
+-  if (classStats.meanAccuracy !== null) classStats.meanAccuracy = Math.round(classStats.meanAccuracy);
+-
+-  const rows = relevant
+-    .filter((entry) => entry.onThisAssignment)
+-    .map((entry) => classifyLiveStudent(entry.student, { classStats, nowValue }));
+-
+-  const severityRank = { [LIVE_SEVERITY.ALERT]: 0, [LIVE_SEVERITY.WATCH]: 1, [LIVE_SEVERITY.OK]: 2 };
+-  // A raised hand first; then within a severity: named students
+-  // alphabetically, then any without a name on file (by id), so they sit
+-  // together where a teacher can spot and fix them.
+-  const asked = (row) => (row.flags.includes(LIVE_FLAGS.HELP_REQUESTED) ? 0 : 1);
+-  rows.sort((a, b) => asked(a) - asked(b)
+-    || severityRank[a.severity] - severityRank[b.severity]
+-    || Number(a.nameMissing) - Number(b.nameMissing)
+-    || a.name.localeCompare(b.name)
+-    || String(a.id).localeCompare(String(b.id)));
+-
+-  return {
+-    rows,
+-    classStats,
+-    counts: {
+-      total: rows.length,
+-      online: rows.filter((row) => row.isOnline).length,
+-      needsAttention: rows.filter((row) => row.severity === LIVE_SEVERITY.ALERT).length,
+-      helpRequests: rows.filter((row) => row.flags.includes(LIVE_FLAGS.HELP_REQUESTED)).length,
+-    },
+-  };
+-};
+diff --git a/src/platform/teacher/assignmentProgress.js b/src/platform/teacher/assignmentProgress.js
+index 6b6a04c04..bea899c8f 100644
+--- a/src/platform/teacher/assignmentProgress.js
++++ b/src/platform/teacher/assignmentProgress.js
+@@ -17,8 +17,13 @@
+  */
+ import { assignmentGradeOverrideFor, canonicalPresentedAssignmentGrade, projectedAssignmentTrackerFor } from '../grading/canonicalGradeProjection.js';
+ import { GRADE_SHAPE, splitGrade } from './gradeEvidence.js';
+-import { classifyLiveStudent, LIVE_ACTIVITY, LIVE_FLAGS } from '../../livePresence.js';
+-import { STUDENT_NAME_UNAVAILABLE, formatStudentLabel } from '../studentName.js';
++import {
++  LIVE_ACTIVITY, LIVE_FLAGS, LIVE_SEVERITY, IDLE_AFTER_MS, OFFLINE_AFTER_MS, QUESTION_STATE_CHARS,
++  clampInt, classifyLiveActivity, toMillis,
++} from '../../livePresence.js';
++import {
++  STUDENT_NAME_UNAVAILABLE, formatStudentLabel, formatStudentName, studentIdLabel,
++} from '../studentName.js';
+ 
+ export const PROGRESS_STATE = Object.freeze({
+   NOT_STARTED: 'notStarted',
+@@ -154,3 +159,238 @@ export const classLiveProgress = ({ assignment, roster = [], presenceById = {},
+     rows,
+   };
+ };
++
++/*
++ * THE LIVE ROOM: what a teacher's tiles say of each student's live record.
++ *
++ * Moved verbatim from src/livePresence.js, which every student downloads to
++ * send their own record. It is here, not in a file of its own, because the
++ * teacher's Home already loads this one: a new file cost it 320 bytes more.
++ */
++
++// How far behind the class a student must fall before the tile turns red.
++export const PACE_QUESTION_GAP = 3;
++export const ACCURACY_GAP_POINTS = 25;
++export const MIN_ANSWERED_FOR_ACCURACY = 3;
++// When most of the room goes quiet together, that is more likely teacher talk,
++// paper work or a class transition than twenty simultaneous off-task students.
++// Individual idle alerts are suppressed in that one circumstance.
++export const CLASSWIDE_QUIET_SHARE = 0.67;
++// Repeated wrong attempts on the same question is the clearest "come here" signal.
++export const STUCK_ATTEMPTS = 3;
++
++export const countQuestionStates = (questionStates) => {
++  const text = String(questionStates || '');
++  const counts = { correct: 0, incorrect: 0, attempted: 0, untouched: 0, notRequired: 0 };
++  for (const character of text) {
++    if (character === QUESTION_STATE_CHARS.NOT_REQUIRED) counts.notRequired += 1;
++    else if (character === QUESTION_STATE_CHARS.CORRECT) counts.correct += 1;
++    else if (character === QUESTION_STATE_CHARS.INCORRECT) counts.incorrect += 1;
++    else if (character === QUESTION_STATE_CHARS.ATTEMPTED) counts.attempted += 1;
++    else counts.untouched += 1;
++  }
++  counts.answered = counts.correct + counts.incorrect;
++  counts.accuracy = counts.answered ? Math.round((counts.correct / counts.answered) * 100) : null;
++  return counts;
++};
++
++const median = (values) => {
++  if (!values.length) return 0;
++  const sorted = [...values].sort((a, b) => a - b);
++  const middle = Math.floor(sorted.length / 2);
++  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
++};
++
++const mean = (values) => (values.length
++  ? values.reduce((total, value) => total + value, 0) / values.length
++  : null);
++
++/**
++ * Read one student's live row. `student` is a grades document; `classStats`
++ * comes from summarizeLiveClass and is what makes "behind" mean "behind the
++ * rest of this room" rather than behind an arbitrary number.
++ */
++export const classifyLiveStudent = (student, { classStats = null, nowValue = Date.now() } = {}) => {
++  const live = student?.liveStatus && typeof student.liveStatus === 'object' ? student.liveStatus : null;
++  // The tile's name is the student's NAME, never their id. A student with no
++  // name on file reads "Name unavailable"; the id travels separately as a
++  // labelled diagnostic (idLabel) that the teacher view may show beneath it
++  // and the room view projected to the class never does.
++  const resolvedName = formatStudentName(student, { lastFirst: false, fallbackToNeutral: false });
++  const base = {
++    id: student?.id || '',
++    name: resolvedName || STUDENT_NAME_UNAVAILABLE,
++    nameMissing: !resolvedName,
++    idLabel: studentIdLabel(student),
++    classPeriod: student?.classPeriod || student?.profile?.classPeriod || '',
++    live,
++    flags: [],
++    severity: LIVE_SEVERITY.OK,
++  };
++
++  if (!live || !live.assignmentId) {
++    return {
++      ...base,
++      isOnline: false,
++      activityState: LIVE_ACTIVITY.NOT_STARTED,
++      counts: countQuestionStates(''),
++      idleMs: null,
++      flags: [LIVE_FLAGS.NOT_STARTED],
++      severity: LIVE_SEVERITY.ALERT,
++      headline: 'Not started',
++    };
++  }
++
++  const updatedAt = toMillis(live.updatedAt) ?? 0;
++  const lastInteractionAt = toMillis(live.lastInteractionAt) ?? updatedAt;
++  const isOnline = nowValue - updatedAt <= OFFLINE_AFTER_MS;
++  const idleMs = Math.max(0, nowValue - lastInteractionAt);
++  const counts = countQuestionStates(live.questionStates);
++  const flags = [];
++  const activityState = classifyLiveActivity(live, nowValue);
++
++  const classwideQuiet = Boolean(
++    classStats
++    && classStats.activeCount >= 4
++    && Number(classStats.idleShare) >= CLASSWIDE_QUIET_SHARE
++  );
++
++  if (!isOnline) flags.push(LIVE_FLAGS.OFFLINE);
++  else if (activityState === LIVE_ACTIVITY.AWAY && !classwideQuiet) flags.push(LIVE_FLAGS.IDLE);
++
++  if (clampInt(live.currentAttempts) >= STUCK_ATTEMPTS) flags.push(LIVE_FLAGS.STUCK);
++  // A raised hand is "go talk to this student now" (PR #462 review M5: it
++  // was read only by the Walkthrough tab). Only while the heartbeat is live:
++  // a closed laptop's last request is not a student waiting.
++  if (isOnline && (toMillis(live.helpRequestedAt) ?? 0) > 0) flags.unshift(LIVE_FLAGS.HELP_REQUESTED);
++
++  if (classStats) {
++    // A student whose reduced-item-count accommodation omits some items ('n')
++    // is compared by the share of their OWN items answered, scaled to the
++    // class's question count; for everyone else this is just `answered`.
++    const stateCount = String(live.questionStates || '').length;
++    const requiredCount = stateCount - counts.notRequired;
++    const paceAnswered = counts.notRequired > 0 && requiredCount > 0
++      ? (counts.answered / requiredCount) * stateCount
++      : counts.answered;
++    if (classStats.medianAnswered >= PACE_QUESTION_GAP
++      && paceAnswered <= classStats.medianAnswered - PACE_QUESTION_GAP) {
++      flags.push(LIVE_FLAGS.BEHIND_PACE);
++    }
++    if (counts.answered >= MIN_ANSWERED_FOR_ACCURACY
++      && counts.accuracy !== null
++      && classStats.meanAccuracy !== null
++      && counts.accuracy <= classStats.meanAccuracy - ACCURACY_GAP_POINTS) {
++      flags.push(LIVE_FLAGS.STRUGGLING);
++    }
++  }
++
++  // Red is reserved for "go talk to this student now". Amber is "keep an eye".
++  // Offline counts as red: at a 20-second heartbeat, being marked offline means
++  // four in a row were missed, which is a closed laptop rather than a blip.
++  const alerting = flags.some((flag) => [
++    LIVE_FLAGS.HELP_REQUESTED, LIVE_FLAGS.OFFLINE, LIVE_FLAGS.IDLE, LIVE_FLAGS.BEHIND_PACE, LIVE_FLAGS.STRUGGLING,
++  ].includes(flag));
++  const severity = alerting
++    ? LIVE_SEVERITY.ALERT
++    : flags.length ? LIVE_SEVERITY.WATCH : LIVE_SEVERITY.OK;
++
++  return {
++    ...base,
++    isOnline,
++    activityState,
++    counts,
++    idleMs,
++    flags,
++    severity,
++    headline: describeLiveStudent({ isOnline, idleMs, flags, counts, live, activityState }),
++  };
++};
++
++const formatMinutes = (milliseconds) => {
++  const minutes = Math.floor(milliseconds / 60000);
++  if (minutes < 1) return 'just now';
++  return `${minutes} min`;
++};
++
++export const describeLiveStudent = ({ isOnline, idleMs, flags, counts, live, activityState }) => {
++  if (!isOnline || activityState === LIVE_ACTIVITY.DISCONNECTED) return 'Disconnected';
++  if (flags.includes(LIVE_FLAGS.HELP_REQUESTED)) return 'Asked for help';
++  if (activityState === LIVE_ACTIVITY.AWAY) return `Away ${formatMinutes(idleMs)}`;
++  if (flags.includes(LIVE_FLAGS.STUCK)) return `Stuck on Q${clampInt(live?.questionIndex) + 1}`;
++  if (flags.includes(LIVE_FLAGS.BEHIND_PACE)) return `Behind — ${counts.answered} answered`;
++  if (flags.includes(LIVE_FLAGS.STRUGGLING)) return `${counts.accuracy}% correct`;
++  if (activityState === LIVE_ACTIVITY.WORKING) return `Working · Q${clampInt(live?.questionIndex) + 1}`;
++  if (activityState === LIVE_ACTIVITY.RECENT) return `Recently active · Q${clampInt(live?.questionIndex) + 1}`;
++  return `Viewing · Q${clampInt(live?.questionIndex) + 1}`;
++};
++
++/**
++ * Class-level statistics and the roster, sorted so the students who need the
++ * teacher are at the top of the grid rather than in alphabetical limbo.
++ */
++export const summarizeLiveClass = (students = [], { nowValue = Date.now(), assignmentId = null } = {}) => {
++  const roster = (Array.isArray(students) ? students : []).filter(Boolean);
++
++  const relevant = roster.map((student) => {
++    const live = student?.liveStatus && typeof student.liveStatus === 'object' ? student.liveStatus : null;
++    // A student working a *different* assignment is elsewhere and is left out.
++    // A student working on nothing stays in the grid — "has not started" is the
++    // single most important thing this screen exists to show.
++    const onThisAssignment = !assignmentId
++      || !live?.assignmentId
++      || live.assignmentId === assignmentId;
++    return { student, onThisAssignment };
++  });
++
++  // Pace is measured against the students who are actually working. Counting a
++  // student whose laptop closed ten minutes ago drags the median down and makes
++  // everyone still in the room look fine.
++  const activeEntries = relevant
++    .filter((entry) => {
++      const live = entry.student?.liveStatus;
++      if (!entry.onThisAssignment || !live?.assignmentId) return false;
++      return nowValue - (toMillis(live.updatedAt) ?? 0) <= OFFLINE_AFTER_MS;
++    });
++  const active = activeEntries.map((entry) => countQuestionStates(entry.student.liveStatus.questionStates));
++  const quietCount = activeEntries.filter((entry) => {
++    const live = entry.student.liveStatus;
++    const lastInteractionAt = toMillis(live.lastInteractionAt) ?? toMillis(live.updatedAt) ?? nowValue;
++    return nowValue - lastInteractionAt >= IDLE_AFTER_MS;
++  }).length;
++
++  const classStats = {
++    medianAnswered: median(active.map((counts) => counts.answered)),
++    meanAccuracy: mean(active.filter((counts) => counts.answered >= MIN_ANSWERED_FOR_ACCURACY)
++      .map((counts) => counts.accuracy)),
++    activeCount: active.length,
++    idleShare: active.length ? quietCount / active.length : 0,
++  };
++  if (classStats.meanAccuracy !== null) classStats.meanAccuracy = Math.round(classStats.meanAccuracy);
++
++  const rows = relevant
++    .filter((entry) => entry.onThisAssignment)
++    .map((entry) => classifyLiveStudent(entry.student, { classStats, nowValue }));
++
++  const severityRank = { [LIVE_SEVERITY.ALERT]: 0, [LIVE_SEVERITY.WATCH]: 1, [LIVE_SEVERITY.OK]: 2 };
++  // A raised hand first; then within a severity: named students
++  // alphabetically, then any without a name on file (by id), so they sit
++  // together where a teacher can spot and fix them.
++  const asked = (row) => (row.flags.includes(LIVE_FLAGS.HELP_REQUESTED) ? 0 : 1);
++  rows.sort((a, b) => asked(a) - asked(b)
++    || severityRank[a.severity] - severityRank[b.severity]
++    || Number(a.nameMissing) - Number(b.nameMissing)
++    || a.name.localeCompare(b.name)
++    || String(a.id).localeCompare(String(b.id)));
++
++  return {
++    rows,
++    classStats,
++    counts: {
++      total: rows.length,
++      online: rows.filter((row) => row.isOnline).length,
++      needsAttention: rows.filter((row) => row.severity === LIVE_SEVERITY.ALERT).length,
++      helpRequests: rows.filter((row) => row.flags.includes(LIVE_FLAGS.HELP_REQUESTED)).length,
++    },
++  };
++};
+diff --git a/src/platform/teacher/liveSeeNext.js b/src/platform/teacher/liveSeeNext.js
+index b63fad10c..88599abe3 100644
+--- a/src/platform/teacher/liveSeeNext.js
++++ b/src/platform/teacher/liveSeeNext.js
+@@ -53,11 +53,8 @@
+  *     "Small-group candidate" and "Parent follow-up", which write support events
+  *     (onSupportAction); the Teacher Action Center reads them.
+  */
+-import {
+-  CLASSWIDE_QUIET_SHARE,
+-  LIVE_FLAGS,
+-  RECENTLY_ACTIVE_AFTER_MS,
+-} from '../../livePresence.js';
++import { LIVE_FLAGS, RECENTLY_ACTIVE_AFTER_MS } from '../../livePresence.js';
++import { CLASSWIDE_QUIET_SHARE } from './assignmentProgress.js';
+ 
+ export const SEE_NEXT_LIMIT = 5;
+ 
+diff --git a/src/platform/teacher/nextView/homeModel.js b/src/platform/teacher/nextView/homeModel.js
+index d49c46dcb..08facdc70 100644
+--- a/src/platform/teacher/nextView/homeModel.js
++++ b/src/platform/teacher/nextView/homeModel.js
+@@ -18,7 +18,8 @@
+  * the bell: all 30 students have not started in the first minute. Until
+  * NOT_STARTED_GRACE_MS of the period has passed it is counted, not listed.
+  */
+-import { LIVE_FLAGS, LIVE_SEVERITY, summarizeLiveClass } from '../../../livePresence.js';
++import { LIVE_FLAGS, LIVE_SEVERITY } from '../../../livePresence.js';
++import { summarizeLiveClass } from '../assignmentProgress.js';
+ import { getPeriodWindow } from '../../../assignmentLifecycle.js';
+ import { studentsInClass } from '../../../../functions/shared/classModel.mjs';
+ import { attendanceByStudentForDay, attendanceIsAbsent } from '../liveAttendance.js';
+diff --git a/tests/platform/feedbackThatTeaches.test.mjs b/tests/platform/feedbackThatTeaches.test.mjs
+index 1aa25e870..1b040d199 100644
+--- a/tests/platform/feedbackThatTeaches.test.mjs
++++ b/tests/platform/feedbackThatTeaches.test.mjs
+@@ -40,7 +40,8 @@ import { similarExampleIsSafe } from '../../src/platform/supports/workedExample/
+ import { buildClosedQuestionReview } from '../../src/platform/supports/review/closedQuestionReview.js';
+ import { helpRequestAfterClose, helpRequestFields, nextHelpRequest } from '../../src/platform/supports/helpRequest.js';
+ import { buildWalkthroughMonitor } from '../../src/platform/teacher/walkthroughMonitor.js';
+-import { buildLiveStatus, classifyLiveStudent, LIVE_FLAGS, LIVE_SEVERITY, summarizeLiveClass } from '../../src/livePresence.js';
++import { buildLiveStatus, LIVE_FLAGS, LIVE_SEVERITY } from '../../src/livePresence.js';
++import { classifyLiveStudent, summarizeLiveClass } from '../../src/platform/teacher/assignmentProgress.js';
+ import { ACTIVITY_ROLES } from '../../functions/shared/activityPolicies.mjs';
+ import { familyInstance } from './helpers/misconceptionFixtures.mjs';
+ import { executableSource, region } from './helpers/sourceContract.mjs';
+diff --git a/tests/platform/livePresence.test.mjs b/tests/platform/livePresence.test.mjs
+index 494818b52..cacb989ec 100644
+--- a/tests/platform/livePresence.test.mjs
++++ b/tests/platform/livePresence.test.mjs
+@@ -1,9 +1,7 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+-import {
+-  buildLiveStatus, classifyLiveStudent, countQuestionStates, summarizeLiveClass,
+-  LIVE_FLAGS, LIVE_SEVERITY, IDLE_AFTER_MS, OFFLINE_AFTER_MS,
+-} from '../../src/livePresence.js';
++import { buildLiveStatus, LIVE_FLAGS, LIVE_SEVERITY, IDLE_AFTER_MS, OFFLINE_AFTER_MS } from '../../src/livePresence.js';
++import { classifyLiveStudent, countQuestionStates, summarizeLiveClass } from '../../src/platform/teacher/assignmentProgress.js';
+ 
+ const NOW = 1_700_000_000_000;
+ const student = (id, liveStatus) => ({ id, name: id, classPeriod: 'Period 1', liveStatus });
+diff --git a/tests/platform/liveSeeNext.test.mjs b/tests/platform/liveSeeNext.test.mjs
+index 5b7049fc9..bfc020d06 100644
+--- a/tests/platform/liveSeeNext.test.mjs
++++ b/tests/platform/liveSeeNext.test.mjs
+@@ -14,7 +14,8 @@ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+ 
+-import { buildLiveStatus, summarizeLiveClass } from '../../src/livePresence.js';
++import { buildLiveStatus } from '../../src/livePresence.js';
++import { summarizeLiveClass } from '../../src/platform/teacher/assignmentProgress.js';
+ import { SEE_NEXT_LIMIT, minutesText, seeNextQueue } from '../../src/platform/teacher/liveSeeNext.js';
+ import { region } from './helpers/sourceContract.mjs';
+ 
+diff --git a/tests/platform/reducedWorkloadTeacherSurfaces.test.mjs b/tests/platform/reducedWorkloadTeacherSurfaces.test.mjs
+index e3edea79f..a2138c518 100644
+--- a/tests/platform/reducedWorkloadTeacherSurfaces.test.mjs
++++ b/tests/platform/reducedWorkloadTeacherSurfaces.test.mjs
+@@ -19,7 +19,8 @@ import { PROGRESS_STATE, studentAssignmentProgress } from '../../src/platform/te
+ import { projectProgressBriefGrades } from '../../src/platform/teacher/parentContactCenter.js';
+ import { QUESTION_OUTCOME, analyzeAssignmentQuestions, summarizeQuestionOutcomes } from '../../src/platform/caseReview/attemptAnalysis.js';
+ import { projectSectionRecoveryForAssignment } from '../../src/platform/grading/sectionRecoveryGrades.js';
+-import { LIVE_FLAGS, classifyLiveStudent, countQuestionStates, encodeQuestionStates } from '../../src/livePresence.js';
++import { LIVE_FLAGS, encodeQuestionStates } from '../../src/livePresence.js';
++import { classifyLiveStudent, countQuestionStates } from '../../src/platform/teacher/assignmentProgress.js';
+ import { WALKTHROUGH_STATUS, buildWalkthroughMonitor } from '../../src/platform/teacher/walkthroughMonitor.js';
+ import { buildTeacherAssignmentWorksheetModel } from '../../src/platform/resources/teacherAssignmentWorksheetExport.js';
+ 
+diff --git a/tests/platform/singleClassGuard.test.mjs b/tests/platform/singleClassGuard.test.mjs
+index db9257e60..73f303850 100644
+--- a/tests/platform/singleClassGuard.test.mjs
++++ b/tests/platform/singleClassGuard.test.mjs
+@@ -164,7 +164,6 @@ const PINNED_FILES = Object.freeze([
+   'src/components/teacher/next/PointsAndPasses.jsx',
+   'src/components/teacher/next/TeacherTopBar.jsx',
+   'src/components/teacher/next/ToReview.jsx',
+-  'src/livePresence.js',
+   'src/masteryEngine.js',
+   'src/platform/assessment/assessmentRecovery.js',
+   'src/platform/assignments/assignmentAvailability.js',
+@@ -202,6 +201,7 @@ const PINNED_FILES = Object.freeze([
+   'src/platform/supportEvidence/supportEvidenceReport.js',
+   'src/platform/supports/askTeacher.js',
+   'src/platform/supports/useAskMyTeacher.js',
++  'src/platform/teacher/assignmentProgress.js',
+   'src/platform/teacher/classLessonControls.js',
+   'src/platform/teacher/dolExtraTimeRoster.js',
+   'src/platform/teacher/liveAttendance.js',
+diff --git a/tests/platform/studentIdentityContract.test.mjs b/tests/platform/studentIdentityContract.test.mjs
+index 20f7945ff..dccd0754b 100644
+--- a/tests/platform/studentIdentityContract.test.mjs
++++ b/tests/platform/studentIdentityContract.test.mjs
+@@ -48,7 +48,7 @@ import {
+   rosterStudentLabel,
+   rosterStudentNameForStorage,
+ } from '../../src/platform/teacher/teacherRosterSummary.js';
+-import { classifyLiveStudent, summarizeLiveClass } from '../../src/livePresence.js';
++import { classifyLiveStudent, summarizeLiveClass } from '../../src/platform/teacher/assignmentProgress.js';
+ import { searchTeacherWorkspace } from '../../src/platform/teacher/teacherSearch.js';
+ import { publicStudentLabel } from '../../src/platform/liveSpotlight.js';
+ import {
+diff --git a/tests/platform/studentLiveLibraryConsistency.test.mjs b/tests/platform/studentLiveLibraryConsistency.test.mjs
+index 9445df407..7d6ca1880 100644
+--- a/tests/platform/studentLiveLibraryConsistency.test.mjs
++++ b/tests/platform/studentLiveLibraryConsistency.test.mjs
+@@ -2,7 +2,7 @@ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import fs from 'node:fs';
+ 
+-import { classifyLiveStudent } from '../../src/livePresence.js';
++import { classifyLiveStudent } from '../../src/platform/teacher/assignmentProgress.js';
+ import { formatStudentName } from '../../src/platform/studentName.js';
+ import { appAndTeacherWorkspaceSource } from './helpers/appScreens.mjs';
+ 
+diff --git a/tests/platform/teacherHomeStudentIdentity.test.mjs b/tests/platform/teacherHomeStudentIdentity.test.mjs
+index d14372576..b298088ac 100644
+--- a/tests/platform/teacherHomeStudentIdentity.test.mjs
++++ b/tests/platform/teacherHomeStudentIdentity.test.mjs
+@@ -39,7 +39,7 @@ import {
+   buildStudentIdentityIndex,
+   resolveStudentDisplayName,
+ } from '../../src/platform/studentName.js';
+-import { classifyLiveStudent, summarizeLiveClass } from '../../src/livePresence.js';
++import { classifyLiveStudent, summarizeLiveClass } from '../../src/platform/teacher/assignmentProgress.js';
+ import { buildWalkthroughMonitor } from '../../src/platform/teacher/walkthroughMonitor.js';
+ import {
+   SUPPORT_EVENT_KIND,
+@@ -396,7 +396,7 @@ test('the identity fix adds no full-grades tab and leaves the full-grades listen
+ });
+ 
+ test('Live View never asks for an id as a name, and never shows one to the class', () => {
+-  assert.doesNotMatch(executableSource(read('src/livePresence.js')), /fallbackToId/);
++  for (const file of ['src/livePresence.js', 'src/platform/teacher/assignmentProgress.js']) assert.doesNotMatch(executableSource(read(file)), /fallbackToId/);
+   const monitor = read('src/components/teacher/LiveClassMonitor.jsx');
+   const tile = region(monitor, 'function StudentTile(', 'function withClassworkStates(', 'Live tile');
+   // The id line is the teacher's; large room tiles (what goes on the
+diff --git a/tests/platform/teacherIdentityArchitecture.test.mjs b/tests/platform/teacherIdentityArchitecture.test.mjs
+index a43d2bec6..c9d0cd39a 100644
+--- a/tests/platform/teacherIdentityArchitecture.test.mjs
++++ b/tests/platform/teacherIdentityArchitecture.test.mjs
+@@ -325,6 +325,7 @@ test('Test F: name resolution is pure — the name modules never reach Firebase,
+     'src/platform/studentName.js',
+     'src/platform/teacher/teacherRosterSummary.js',
+     'src/livePresence.js',
++    'src/platform/teacher/assignmentProgress.js',
+   ];
+   const seen = new Set();
+   const queue = [...roots];
+@@ -599,10 +600,10 @@ test('Test I: every major teacher surface names students through the shared name
+     helpers.forEach((helper) => assert.ok(references(source, helper), `${surface}: ${helper} is imported but never used`));
+   });
+ 
+-  // Live tiles are named by livePresence, which resolves through the shared helper.
++  // Live tiles are named by assignmentProgress's live room, which resolves through the shared helper.
+   const monitor = code('src/components/teacher/LiveClassMonitor.jsx');
+-  assert.ok(importsOf(monitor).some(({ names, specifier }) => names.includes('summarizeLiveClass') && /livePresence/.test(specifier)));
+-  const classify = region(code('src/livePresence.js'), 'export const classifyLiveStudent', 'if (!live || !live.assignmentId)', 'classifyLiveStudent');
++  assert.ok(importsOf(monitor).some(({ names, specifier }) => names.includes('summarizeLiveClass') && /assignmentProgress/.test(specifier)));
++  const classify = region(code('src/platform/teacher/assignmentProgress.js'), 'export const classifyLiveStudent', 'if (!live || !live.assignmentId)', 'classifyLiveStudent');
+   assert.match(classify, /const resolvedName = formatStudentName\(student, \{ lastFirst: false, fallbackToNeutral: false \}\);/);
+   assert.match(classify, /name: resolvedName \|\| STUDENT_NAME_UNAVAILABLE,/);
+ 
+diff --git a/tests/platform/walkthroughMode2.test.mjs b/tests/platform/walkthroughMode2.test.mjs
+index 8565e686c..3eb2f96b5 100644
+--- a/tests/platform/walkthroughMode2.test.mjs
++++ b/tests/platform/walkthroughMode2.test.mjs
+@@ -1,8 +1,7 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+-import {
+-  buildLiveStatus, classifyLiveActivity, classifyLiveStudent, LIVE_ACTIVITY,
+-} from '../../src/livePresence.js';
++import { buildLiveStatus, classifyLiveActivity, LIVE_ACTIVITY } from '../../src/livePresence.js';
++import { classifyLiveStudent } from '../../src/platform/teacher/assignmentProgress.js';
+ import {
+   buildProjectorState, startLiveTeachingSession, advanceLiveTeachingSession,
+   updateWalkthroughTimer, walkthroughTimerRemaining,

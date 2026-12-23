@@ -419,7 +419,9 @@ Ranks 1 and 2 are the ones a visitor meets without pressing anything.
 
 ### What came of the ten (the lead's rulings, 23 December)
 
-**Cut, all HELD for the owner's yes, on main `2e9ff54b9927`:** `live-room-not-in-a-lesson.patch` (P50, the smaller step), `live-room-counts-answers.patch` (P51, on top of it), `bell-schedule-save-words.patch` (P58). Seen in the running app on the made-up class (S76, S77). Gates and sizes: `slice-patches/README.md`.
+**Cut, all HELD for the owner's yes, on main `2e9ff54b9927`:** `live-room-not-in-a-lesson.patch` (P50, the smaller step), `live-room-counts-answers.patch` (P51, on top of it), `bell-schedule-save-words.patch` (P58). The first cuts were seen in the running app on the made-up class (S76, S77). Gates and sizes: `slice-patches/README.md`.
+
+**Cut again the same morning, for size.** The first cuts added 40 bytes to a student's Home, because `src/livePresence.js`, which every student downloads, also held the teacher's side of the live room. `live-room-off-the-students-download.patch` moves that side out, word for word: **a student's Home is 1,490 bytes lighter**, and nothing after it adds to a student's download. `live-room-label.patch` is the one word on the tile. The suggestion is shorter now: "Grades shows any work already done. If they should be working, check the device and the sign-in." A failed save says "Your changes are still here. Save again." These cuts have the same behaviour as the ones in the pictures, by their tests; they were not opened in the running app again.
 
 **P50, the full cure, for the integrator.** Home must know what a student did after they left. Today:
 
@@ -427,7 +429,7 @@ Ranks 1 and 2 are the ones a visitor meets without pressing anything.
 - `src/livePresence.js:239`: no record, so the not-started flag, in red, counted in "need a look".
 - `src/app/teacher/useTeacherPresence.js`: Home listens to `presence` only, and Home's roster is the compact one, with no grade records (`useTeacherRosterData.js:35`).
 - In words: on leaving, keep a small last record (the lesson, how many answered and right, "left at") for the rest of the school day instead of deleting it. The delete is what writes the session's summary on the server, so that has to be kept. Then a tile can say "Left the lesson · 2 of 4 answered", in no red.
-- Until then these still say "Not started": `LiveClassMonitor.jsx:79` (**the small label on the same tile, so P50's patch should land with it**), `:409`, `walkthroughMonitor.js:47`, and the new view's counts (`nextView/homeModel.js:102`, `NewTeacherHome.jsx:157`).
+- Until then these still say "Not started": `LiveClassMonitor.jsx:79` (the small label on the same tile: `live-room-label.patch`), `:409`, `walkthroughMonitor.js:47`, and the new view's counts (`nextView/homeModel.js:102`, `NewTeacherHome.jsx:157`).
 
 **P71, new, the other half of it. SHOWN once (S76).** Cleo finished her Warm-Up and logged out within seconds. Her tile stayed: "Behind — 0 answered", "Behind the class on questions", with a button "Confirm off-task". The last record had gone out before her answer, and the delete at log-out did not take (`App.jsx` says "sign-out races are not worth reporting"). After a minute or so without a heartbeat it should turn to "Disconnected"; I did not wait for that. A teacher could mark a student off-task who had finished.
 
