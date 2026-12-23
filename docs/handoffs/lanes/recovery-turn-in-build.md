@@ -2,6 +2,18 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 18:56 UTC: everything CI runs without a browser is green on main `6cfea1a5890e`; the 80 browser jobs have started on `716113f5d045`
+
+**Base `6cfea1a5890e`, tree `ea40e93129fb`: 69 commands, every exit code 0,** each read at once. The only one not among them is the whole stack's ledger as one change, which is exit 1 as reported.
+
+- **Platform suite:** 22,495 tests, 0 fail, 2 skipped. **tests/tools:** 2,031. All audits, builds, budget and lint.
+- **All 38 server commands of `full-platform-suite.yml`, one at a time,** the largest: `test:challenge-finish` 737 (the 27 turn-in tests among them), `test:rules` 483, callable boundaries 113, student deletion 48, student purge 36, two-district rehearsal 28. Besides: the Recovery files alone 42, grade authority 14, Test Cycle certification 41.
+- **First load there, stack against main, by content with file names held still, compressed:** sign-in 6 bytes smaller, student Home 311, teacher Home 309. Nothing is added.
+
+**Browser jobs:** all 80, one tree, `7f4404b707bf` on `716113f5d045`, rig `5b720c821`, CI's fonts, two at a time. Several rounds, because of my two-hour limit.
+
+**Owed before READY:** the browser jobs; the platform and server suites once on the newest main; the nightly jobs; the owner's yes on 1D and 5 to 11.
+
 ## 2026-12-23, 18:21 UTC: all 80 browser jobs run on main `716113f5d045`; the 9 finished ones run again too
 
 By point 2 of the lanes lead's ruling of 18:25. My 9 finished jobs open screens it names, read from their drivers: the step solver (`ratchet`, `keyboard-and-names`, and the large-text driver, which `contrast-and-targets` runs too), the systems workspace (the same two drivers) and Pre-Flight (`accessibilityTeacherScreens.mjs`, `accessibilityTeacherLandmarks.mjs`). I did not prove it for each of the nine; `contrast-dark` showed no such line of its own. They all run again, so **the whole list of 80 rests on one tree, `7f4404b707bf`.** Their passes on `634e01a55a76` (`dc8f618d28a3`) stay on record.
