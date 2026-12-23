@@ -26,7 +26,7 @@ SV-4-1, 4-2, 4-2b: tree `1494b09497d0a8cc29ecf396fdf16956e0fb32e2`. SV-1c is `d1
 | `05-E-short-window.patch` | `880a2bc7560317782072cd4434805c0807b59ac059bccd5e62af2fa2700a8b55` | D | `a7670bf209a76026666e3aa3f219fa1cbdb39b56` |
 | `05-F-follow-ups.patch` | `13363c8f0505877c448cec5cfa870f5767e22693bf0b262a479fbd33397abfb9` | E | `11412b4f3f4676ce6c066c9a514a4013bc3c2aa7` |
 | `05-H-three-owed-checks.patch`: tests only | `9c54ef192b22330cfbab075883575f04d2af549c34e1d60f216d2fa718311aa3` | F | `7231452dbbd9bdfc9d953e699ff1f69103ad2557` |
-| `05-I-way-on-is-whole.patch`: one style rule and its browser check. **Working, not gated until this line changes** | `6fe081a065a1d10c1210544136be8de63497b5b1709c57299499b759734b1aef` | the places lane's whole landing set as cut at 7c370634e on main `6cfea1a5890e`, tree `cd1c5df6869599a90a0d976ef7e23fd2df35cd72` | `bc3a42675ff54460586ff21836ac01bfab08ec4b` |
+| `05-I-way-on-is-whole.patch`: one style rule and its browser check. **GATED**, at audit eleven | `6fe081a065a1d10c1210544136be8de63497b5b1709c57299499b759734b1aef` | the places lane's whole landing set as cut at 7c370634e on main `6cfea1a5890e`, tree `cd1c5df6869599a90a0d976ef7e23fd2df35cd72` | `bc3a42675ff54460586ff21836ac01bfab08ec4b` |
 | `05-G-larger-text-once.patch` | `8cf91b5470fc3d78d7c0afd78393da2dbadab815e98ca3c287d264b49720d186` | F, and the accessibility lane's A11Y-M | `5ac47fdc1ff5275a59f1dff608cbd98ba4657a69` |
 
 **D and E land together.** On D alone one browser check fails: at 683 by 384 Log Out has to be scrolled to until E (audit seven).
@@ -67,6 +67,9 @@ with none, and the ledger record #900 also makes. In C, a test that the top bar'
   in its own style, for today's wide bar, and the tools column is 168px. In the columns and the stacked layout it now takes a second
   line. The check answers the last question of a lesson and measures the button in six windows, and was red in the columns and in a
   short window before the rule. It lands with or after the slices.
+  Gate, on its resulting tree: full suite 22,582 tests, 22,580 passed, 0 failed, 2 skipped, exit 0; this lane's browser check in CI's fonts 284 of
+  284; switch-off build the same as its base's, 784 files; first load the same as its base's (sign-in 431,827 as written / 136,989 as
+  downloaded, student 2,168,150 / 705,686, teacher 2,515,843 / 819,937); ledger 0; lint 0.
 - **F's Tab order** rests on the browser's `reading-flow` (Chrome 137 or newer). An older browser reaches the tools first.
 - **G is not in the first landing set** (the lead, 2026-12-22). A11Y-M does not apply on F as it stands. Once the accessibility
   lane's group with M is on main, G is cut again on that, as a pair with the frame lane's SV-2e, with a check that measures a
