@@ -49,6 +49,10 @@ The teacher's own question repair runs Pre-Flight on its screen. Its callable do
 
 ## Checks
 
-- Full platform suite: running on this cut with its neighbours; the result will be added here. The earlier cut
+- Full platform suite: run once on all of this lane's patches together: 22,165 tests, 22,158 pass, 2 skipped,
+  5 failed. Four were the older fixtures of DOL-QUIZ-SERVER-MARKED-ONLY, since corrected (tests only): those files
+  now pass on the same combined code, and the whole suite was not run again. The fifth is the order of ledger
+  lines where patches were merged side by side; it passes on each patch alone.
+  The earlier cut
   (combined tree `5290b92e0b01`): 22,117 tests, 22,115 pass, 2 skipped, 0 failed.
 - Its own tests: 18 of 18. Planted faults turned them red. Lint 0, switch ledger 0.

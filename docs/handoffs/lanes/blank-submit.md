@@ -147,6 +147,12 @@ Challenge and blank-answer tests.
   resize the browser refuses. It fails the same way on the untouched base in this container.
 - Planted faults turned the tests red for each patch.
 
+## The server decides every mark it can
+
+`slice-patches/SERVER-DECIDES-EVERY-MARK.md` (box d, a fix). On main the server keeps a device's verdict for
+some work on questions it can mark itself; with it, the server decides those marks. **It needs a Functions
+deploy.** A question the server has no grader or key for is unchanged: whether to change that is the owner's call.
+
 ## A DOL and a Quiz hold only questions MathMaster marks (the owner's Q235)
 
 ![Assignment Review stops two DOL questions and says what to use instead](blank-submit/preflight-dol.png)
