@@ -1,0 +1,131 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..708bee2681fe300078983dc9e40abfb7788a0f71
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json
+@@ -0,0 +1,6 @@
++[
++{"key":"07b81358bf148fd6","at":"+424,0","box":"d","what":"a typed quotient of functions is read in the usual order of operations"},
++{"key":"1a2ebf01d3985014","at":"+260,2","box":"d","what":"a typed quotient of functions is read in the usual order of operations"},
++{"key":"811d9638109a9ffa","at":"+324,10","box":"d","what":"a typed quotient of functions is read in the usual order of operations"},
++{"key":"f8749a0d1d13476d","at":"+358,9","box":"d","what":"a typed quotient of functions is read in the usual order of operations"}
++]
+diff --git a/docs/plans/switch-ledger/notes/function-quotient-keeps-its-order.md b/docs/plans/switch-ledger/notes/function-quotient-keeps-its-order.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..e47c2932a57b078a5423cb3e70f32c35d90522f7
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/function-quotient-keeps-its-order.md
+@@ -0,0 +1,9 @@
++# FUNCTION-QUOTIENT-KEEPS-ITS-ORDER: why the boxes
++
++Box d (always on, a real change): the function operations tool read a quotient typed without its brackets, `x-1/x`, as (x-1)/x, and marked it right when that is the quotient. It is now read in the usual order of operations, x - (1/x), and is wrong. A quotient over a number typed as a sum, `x/2+1` for (x+2)/2, was wrong and is now right.
++
++This was left on purpose on 10 October 2026, when answers in lowest terms were first accepted: the code refused such spellings only for the newly accepted shapes, and said "Shapes it allowed keep their old verdict."
++
++It applies to answers marked from now on. No stored work is marked again and no switch is behind it.
++
++Proof: `tests/tools/functionOperationsQuotientOrder.test.mjs`.
+diff --git a/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs b/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs
+index a4cf51238f5aef01442d7560f94350e0bd5508d7..6efac012e5537f624a66b3e120081049a4c7211e 100644
+--- a/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs
++++ b/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs
+@@ -257,8 +257,8 @@ export const deriveFunctionOperations = ({
+  *
+  * Without the degree check two old guards had to be rebuilt: the answer is
+  * rescaled before the absolute 1e-6 comparison (else 0/0.00000001 matched
+- * every key), and a newly accepted shape must not lean on the slash split
+- * against precedence (x − 1/x is x − (1/x), not (x − 1)/x).
++ * every key), and an answer must not lean on the slash split against
++ * precedence (x − 1/x is x − (1/x), not (x − 1)/x), whatever its shape.
+  */
+ const MAX_RATIONAL_DEGREE = 6;
+ const CROSS_PRODUCT_TOLERANCE = 1e-6;
+@@ -321,6 +321,16 @@ const hasBareSum = (side) => {
+   return false;
+ };
+ 
++// A * outside any brackets.
++const hasBareProduct = (side) => {
++  let depth = 0;
++  return [...side].some((char) => {
++    if (char === '(') depth += 1;
++    else if (char === ')') depth -= 1;
++    return char === '*' && depth === 0;
++  });
++};
++
+ // numerator/denominator at the single top-level slash, as
+ // sameRationalExpression splits them; no slash means a denominator of 1.
+ const rationalInX = (value) => {
+@@ -345,9 +355,15 @@ const rationalInX = (value) => {
+   const denominator = polynomialInX(denominatorText);
+   if (!numerator || !denominator) return null;
+   if (denominator.length === 1 && nearlyZero(denominator[0])) return null;
+-  // The split reads x − 1/x as (x − 1)/x; by precedence it is x − (1/x).
+-  const bracketed = slash < 0 || ![text.slice(0, slash), text.slice(slash + 1)].some(hasBareSum);
+-  return { numerator, denominator, bracketed };
++  // The split reads x − 1/x as (x − 1)/x, and 1/x*(x+1) as 1/(x(x+1)); by
++  // precedence they are x − (1/x) and (1/x)(x+1).
++  const over = [text.slice(0, slash), text.slice(slash + 1)];
++  if (slash >= 0 && (over.some(hasBareSum) || hasBareProduct(over[1]))) {
++    // With only numbers underneath it is a polynomial: x/2 + 1.
++    const whole = polynomialInX(text);
++    return whole && { numerator: whole, denominator: [1] };
++  }
++  return { numerator, denominator };
+ };
+ 
+ const evaluatePolynomial = (coefficients, x) => coefficients.reduce((total, coefficient) => total * x + coefficient, 0);
+@@ -406,12 +422,6 @@ const sameRationalFunctionOnDomain = (submitted, expected, excludedValues = [])
+   const parsedAnswer = rationalInX(submitted);
+   const key = rationalInX(expected);
+   if (!parsedAnswer || !key) return false;
+-  // Shapes the old degree check refused are newly accepted; they must read
+-  // the same under ordinary precedence (x − 1/x is not (x − 1)/x). Shapes it
+-  // allowed keep their old verdict.
+-  const keyShape = parsedAnswer.numerator.length === key.numerator.length
+-    && parsedAnswer.denominator.length === key.denominator.length;
+-  if (!keyShape && !parsedAnswer.bracketed) return false;
+   // The answer is rescaled to the key's leading denominator coefficient, so
+   // the absolute tolerance means the same at any scale: 0 over 0.00000001
+   // must not cross-multiply to "0 = 0.00000001·f within 1e-6".
+diff --git a/tests/tools/functionOperationsQuotientOrder.test.mjs b/tests/tools/functionOperationsQuotientOrder.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..7a4d7be9006a45cde71e645a777f4918baa10188
+--- /dev/null
++++ b/tests/tools/functionOperationsQuotientOrder.test.mjs
+@@ -0,0 +1,34 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { deriveFunctionOperations, functionOperationAnswerMatches } from '../../functions/shared/toolMath/functionOperations/functionOperationsMath.mjs';
++
++const right = (typed, key) => functionOperationAnswerMatches('quotient', typed, key);
++
++test('a quotient typed without its brackets is read in the usual order, whatever its shape', () => {
++  // [key, right, wrong]
++  const cases = [
++    ['(x - 1)/x', ['(x-1)/x', '\\frac{x-1}{x}', '(-1+x)/x', '(2x-2)/(2x)'], ['x-1/x', 'x - 1/x', 'x-\\frac{1}{x}', '-1+x/x']],
++    ['(x + 1)/(x - 2)', ['(x+1)/(x-2)', '\\frac{x+1}{x-2}'], ['x+1/x-2', '(x+1)/x-2', 'x+1/(x-2)']],
++    ['2/(x + 1)', ['2/(x+1)', '\\frac{2}{x+1}'], ['2/x+1', '2/1+x']],
++    ['3/(x^2 + x)', ['3/(x(x+1))', '3/x(x+1)', '3/(x*(x+1))'], ['3/x*(x+1)', '3/x^2+x']],
++    // Only numbers underneath: the usual order gives the quotient itself.
++    ['(x + 2)/2', ['(x+2)/2', 'x/2+1', '1+x/2', '1/2*x+1'], ['x+2/2', 'x/2+2']],
++    ['x + 1', ['x+1', '(2x+2)/2'], ['2x+2/2']],
++  ];
++  for (const [key, good, bad] of cases) {
++    for (const typed of good) assert.equal(right(typed, key), true, `${typed} for ${key}`);
++    for (const typed of bad) assert.equal(right(typed, key), false, `${typed} for ${key}`);
++  }
++});
++
++test("every quotient's own key is right as the lab writes it", () => {
++  const values = [-3, -1, 0, 0.5, 2];
++  let checked = 0;
++  for (const a of values) for (const b of values) for (const c of values) for (const d of values) for (const e of [0, 1]) {
++    if (!c && !d && !e) continue;
++    const { quotient } = deriveFunctionOperations({ f: { type: 'polynomial', coefficients: [1, a, b] }, g: { type: 'polynomial', coefficients: [e, c, d] }, operations: ['quotient'], restrictions: [0] });
++    assert.equal(right(quotient.expression, quotient.expression), true, quotient.expression);
++    checked += 1;
++  }
++  assert.equal(checked, 1225);
++});
