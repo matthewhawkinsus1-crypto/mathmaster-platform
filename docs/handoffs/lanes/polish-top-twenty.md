@@ -8,7 +8,7 @@ CI's own jobs, by `ci.mjs`, which mounts the packages, so the math fonts are not
 
 | Job (`studentShellLargeText.mjs`) | Stack with the recuts | The withdrawn cut alone |
 | --- | --- | --- |
-| `browser-large-text/1` | exit 0 | `no-skip-link-on-paper` `987266f0`: **exit 1**, 25 failures; the first 18 read here, all of them the waiting link past the left edge |
+| `browser-large-text/1` | exit 0 | `no-skip-link-on-paper` `987266f0`: **exit 1**, 25 failures, every one the waiting link past the left edge |
 | `browser-large-text/2`, `/3` | exit 0, exit 0 | not run |
 | `browser-teacher-large-text/1`, `/2` | exit 0, exit 0 | not run |
 | `browser-teacher-large-text/3` | exit 0 | `classes-before-repairs` `83274c2c`: **exit 1**, the same five lines as in Inter |
