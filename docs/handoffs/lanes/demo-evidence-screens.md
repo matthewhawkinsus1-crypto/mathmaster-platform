@@ -2,6 +2,83 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 23 December 2026: the lead's two messages answered
+
+**Still nothing cut.** The shared reader in `src/masteryEngine.js` waits for the lead's word.
+
+### The cause, confirmed on the emulator
+
+A made-up student answered 14 questions in a lesson of today's shape, through the real `ingestStudentSubmissions`. The server marked all 14 right and stored 14 evidence events. Then each reader ran on what was stored:
+
+| | Pieces of evidence | Level | Honors mix | Skills My Math Path sees the class working on |
+| --- | --- | --- | --- | --- |
+| As the product reads it today | 0 | Establishing baseline | 0 questions | 0 |
+| With the sections read | 14 | On level | 14 questions | 3 |
+
+One scratch test, 1 of 1, on the Firestore emulator, project `demo-evidence-screens`. It is not committed.
+
+### What each screen would show with the sections read
+
+The preview's own records, the product's own rules:
+
+| | Algebra II, 30 students: today | With sections | Algebra I Period 1, 12 students: today | With sections |
+| --- | --- | --- | --- | --- |
+| Level (Students, Learning Profile, Weekly Path, Gradebook badge) | 30 baseline | 17 on, 5 below, 8 baseline | 12 baseline | 12 baseline |
+| Readiness groups | 30 not placed | 17 core, 5 targeted, 8 not placed | 12 not placed | 12 not placed |
+| Demand & Complexity, answers at DOK 1, 2, 3 | 0, 0, 0 | 60, 643, 133 | 0, 0, 0 | 0, 33, 0 |
+| A student's Progress tab | empty for 30 | filled for 30 | empty for 12 | filled for 12 |
+| CCMR Readiness, course column | dashes for 30 | shown for 30 | dashes for 12 | shown for 12 |
+
+The coordinator reports lane counted 16, 5 and 9. This preview has more small lessons, which moves one student.
+
+### Every reader of the old list
+
+Searched across `src/`, `functions/` and `functions-path-admin/`.
+
+| Reader | What it feeds | On a lesson of today |
+| --- | --- | --- |
+| `collectStudentEvidence`, `src/masteryEngine.js:168` | The teacher screens above; the student's skill wheel; My Math Path; which level of a question a student gets | Finds nothing. TEKS & Mastery alone is given a corrected copy |
+| `collectAssignmentSkillIds`, `src/platform/path/masteryAdapter.js:178` | What My Math Path thinks the class is working on now | Finds nothing |
+| `buildAssessmentEvidence`, `src/platform/ccmr/assessmentEvidence.js:118` | The student's exam practice pages, and the simulator | Finds nothing |
+| `getDirectAlignmentIndex`, `src/platform/ccmr/assessmentCrosswalk.js:131` | Which exam questions exist for a skill, on the same pages | Finds nothing |
+| `summarizeRigorSequence`, `src/platform/rigor/courseRigor.js:303` | The Honors mix | Finds nothing |
+| `src/components/teacher/PathSimulator.jsx:111`, and the simulator's `SimulatedStudentExperience.jsx:162` and `teacherPathRuntime.js:76` | The Path Simulator only | Finds nothing |
+| `src/components/teacher/PromoteToPathBank.jsx:42` | Nothing: no screen uses this file | Not reachable |
+
+**These read both shapes and are fine:** `liveTeachingSession.js`, `classworkPacing.js`, `assignmentPathLaunch.js`, `latePassNotAllowed.js`, `functions/shared/latePassStore.mjs`, `functions/lib/fullAssignmentRepair.js`.
+
+One more reader, in `functions/shared/`, went to the lead by message.
+
+### If the shared reader were changed: marking and stored records
+
+Read in the code, not driven:
+- **Marking: no.** No grade is computed from it.
+- **The stored mastery record: no.** The server builds it from each graded answer.
+- **Stored weekly plans: yes.** The server's planner (`functions/lib/weeklyPathServerPlan.js`, `favourableMastery.js`) uses the same source, so new plans and the level given to later questions would change, for students too.
+
+So I agree with the coordinator reports lane: correct the teachers' screens (choice B), not the shared reader.
+
+### Seed additions for slices 2 to 4
+
+- **Algebra II:** 8 students would still read "baseline". 6 have 14 to 29 pieces on 2 standards, so they need one more standard. The other 2 have 3 and 10 pieces. Slice 2's Factoring Polynomials (A2.7B) or Radical Expressions (A2.7G) adds the standard, **if the plan has those students do one**.
+- **Algebra I Period 1:** all 12 stay at baseline, with 1 to 8 pieces on 1 or 2 standards. Most need **both** of slice 2's Algebra I lessons.
+- Leave one or two students at baseline on purpose. The rule is right, and a visitor should see it work.
+
+### Which tree has "23"
+
+- **Preview, `adf44521d`:** 13 lessons, six of the demo's own and seven for the student view. **23 is students, not lessons:** the 23 who finished Remainder & Factor Theorems.
+- There is a second 23: `tests/browser/teacherWorkflow/demoSchool.js` says the plain test school holds 23 lessons, which the demo removes. That may be how the number came to mean lessons.
+- I did not open the integrator's `f5ce6a633`.
+
+### Opening the app without a block
+
+**I did, before the rule reached me:** four walks and a few single pages, all on the preview's demo school. No emulator was behind it.
+
+- **What stood in the way:** the demo build swaps `firebase/app`, `auth`, `firestore` and `functions` for in-browser stand-ins, and the built files hold no Firebase host name. **There was no network block and no log**, so I cannot show a record of those runs.
+- **Repeated behind the Safari and Firefox lane's block** (`54edf0f`), with its closed network as the second layer. It refused five real Firebase and Google hosts, and a sixth call with the first layer removed, before the school opened.
+- **Result:** all 88 screen texts are the same as before, clock times apart, and the block had nothing to refuse: no page asked for any other machine.
+- From now on, no page opens without it.
+
 ## 23 December 2026: step 1, why each evidence screen is empty
 
 **Nothing is cut.** This page waits for the lanes lead's word before any patch.
@@ -113,7 +190,8 @@ No test suite, lint, build of `main`, emulator or first-load measure: no product
 
 ## Verdicts and rulings received
 
-None yet.
+- **23 December 2026, 00:56 UTC, the lanes lead:** confirm the cause on the emulator, find every other reader, count each screen with sections read, write the claim. "Do NOT cut the masteryEngine fix until I say". Seed additions go to the lead.
+- **23 December 2026, 01:01 UTC, the lanes lead:** no page of the app opens unless every request to another machine is blocked and logged, and the block has been seen refusing a real Firebase host. "Count what you find and say which tree."
 
 ## Polish notes
 
