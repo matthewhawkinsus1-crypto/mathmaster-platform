@@ -4,7 +4,7 @@ Base: main `e9327740c` (tree `d66b9a01062e`). Every patch stands alone on it. 7,
 
 **Why 7, 46 and the combined one changed:** the teacher guides reached main with #915, after the first cut, and `teacherGuideNames.test.mjs` failed on them (found by audit nine). Row 7: the guides' list of names now points at `teacherTabLabels.js`, where the menu's names moved. Row 46: the title of a folded lesson is written as a plain `<summary>` instead of through a small helper, so the test finds "Earlier lessons"; what is on screen is the same. No test was changed for this.
 
-**Audit nine:** 20, 22, 33 and 48 TAKE; the new 7, 46 and combined cuts are with it.
+**Audit nine: TAKE** for all six and the combined patch. The owner's yes is still needed for each row. Once #901, #925, #926 and #928 are on main, the combined patch stops in `src/TeacherSidebar.jsx` (row 20 with #928, below) and needs a new cut.
 
  **Each one changes what teachers see in the usual view, so each needs the owner's yes by number.** Merge the ones wanted one by one, or all six with the combined patch.
 

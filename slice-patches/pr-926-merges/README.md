@@ -26,7 +26,9 @@ Same heads and same resolutions as on `e9327740c` below. #929 changes five files
 | then into #926, with the roster fix | `c1f607676c97703030f26396eb0732664a1f5ed7` |
 | then into #928 (`14ba2d47c`, see below) | `7b0b29e1d8290929821514d57ef6027d834a322c` |
 
-Audit nine built the first three on its own and has the same trees.
+Audit nine built the first three on its own and has the same trees: TAKE each in that order, if CI's full run passes on the merged branch, and #926 only with the roster fix. The #928 step has no verdict yet.
+
+Checked on the last tree (`7b0b29e1d829`): ledger, lint and build exit 0; 5,148 related tests pass, 0 fail; `fullStudentRecord`, `colleagueClass`, `newTeacherViewParity`, `plainDistrictWalk` and `recoveryHold` (450 checks) pass. `recoveryHold` first failed here on fonts this machine's linked `node_modules` may not serve; served, it has no findings. The full platform suite was not run here; audit nine is running it.
 
 **#928, step by step.** Its head, then `A11Y-GROUP-1-FIX` (`caef2a3e43ea`), then `A11Y-GROUP-1-HELD-RECOVERY-JOURNEY` (`edf04e354ca5`), then main merged in, then `A11Y-GROUP-1-PLAIN-WALK-ON-926` (`2799cb745783`); all four from the accessibility lane. Main stops at five ledger records and at three places in `src/app/teacher/TeacherWorkspace.jsx`. In each, take main's lines and change only `selectTeacherTab` to #928's `openTeacherTab`. That is what the accessibility lane's audited join (`c272fbcd840d`) has; the finished file differs from the join's only in the lines #901 and #925 add. In the ledger record of that file two records go (`a1be6424a71dbf8c`, `d044e0c1f1b9877e`) and two come (`39ade014fa5382c6`, `dac028bf44b35d11`), box (a), in that lane's own words. The finished record is `on-main-2e9ff54b9/TeacherWorkspace.jsx.json`. Without that one file the tree is `262b702ef7162a322700ea106f0476cbeff89590`, to compare with a merge whose wording differs.
 
