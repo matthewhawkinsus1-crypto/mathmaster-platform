@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| Plane Space 7, the lesson: the screen side (Plane Space lane) | `47aaae9acdefa4a4b1a4dd092eba62332d1e3b3a21098bb79c4323264fcd6cde` | Plane Space 6 (`c57f11428ea8`), then the content lane's SYSTEMS-3X3-LESSON (`968f4b89dca5`, applied here, not audited by me) | `952a52b0dfd0` (matches) | Screen side: **TAKE**, switch off. Switch off: 0 bytes, the build is main's. Full suite on this exact tree is the lane's own run as the lane reports it: 22,151 tests, 22,149 pass, 0 fail, 2 skipped; I ran none. It stands on a content patch that is still with its own auditors: if that is cut again, so is this (twenty-fifth round) |
 | SUBMIT-STAYS-READY, polish walk row 499: the screen side (polish fixes lane) | `b04d7e50c85a3b981a314350eeda4f6747c52253f2a486afd7ec322ce874ea8b` | `5e709c6d28ac` | `f7d08c201d6d` (matches) | Screen side: **TAKE when a full suite on this tree is clean**; the lane has not run one yet and nor have I. No switch: it changes today's view for every student, so it waits for the owner's yes. First load: 0 bytes of content (as built: student Home +12, teacher Home +7, sign-in -7, all from hash names). The engine side is audit ten's (twenty-fourth round) |
 | ROW-405, an exit ticket with its timing off stays open: the screen side (screens lane) | `c26a28e85a7391bc7a9d966d788bb83dee31fdfcd59bc6db77a8101795fe4b0f` | main `c9734b4b6bbe` | `7c23ac12197a` (matches) | Screen side: **TAKE**. No switch: it changes what every school gets once the functions are deployed, so it waits for the owner's yes. First load, exact gzip bytes: student Home +16 (702,519 to 702,535; +11 with hash names normalised), teacher Home +19, sign-in -2. Full suite is the lane's own run as the lane reports it: 22,221 tests, 22,219 pass, 0 fail, 2 skipped; I ran none. The server side is audit four's (twenty-third round) |
 | Plane Space 5, the teacher's side: the screen half (Plane Space lane) | `6d081171ab6221ca1c985ca284138c37f6a2ea19432492dc2d3a9fa84051c302` (it replaces `6b5bef1e2bc8`, not read) | Plane Space 4 (`b67f8c7e1896`) | `e43b3cb7b34e` (matches) | Screen half: **TAKE**, switch off, when it lands with patch 6: the one test owed (twenty-second round) is made in patch 6 and checked there. Full suite on this exact tree, the lane's own run as the lane reports it: 22,137 tests, 22,135 pass, 0 fail, 2 skipped; I ran none. Switch off: 0 bytes, the build is main's. The note's words are new for the owner. The other half is audit ten's |
@@ -1503,6 +1504,45 @@ the owner's yes: no switch, and every student in today's view gets it.
 **Not checked:** the new student view (this harness on this base did not draw it); the lane's "shared walks"; other
 question types with their own numbers; the engine side. I ran no full suite on this tree.
 
+## Twenty-fifth round, 23 December: Plane Space 7, the lesson (the screen side)
+
+Stacked here as the lane says: my tree of patch 6, then the content lane's `SYSTEMS-3X3-LESSON.patch` (`968f4b89dca5`,
+checksum matches; applied, not audited by me), then `47aaae9acdef`: tree `952a52b0dfd0`, as the lane says. No tool file.
+The real lesson gains a Plane Space block on two questions (Build it on `3x3-d1-cw-1`, Turn the planes on
+`3x3-d1-pr-4`); a new browser check walks them; the browser page takes `?lesson=<questionId>`; two node test files.
+
+| Check | Result |
+| --- | --- |
+| Ledger against the lesson patch | exit 0 |
+| Lint | exit 0 |
+| Switch-off build against main `32a5b9bb4` | identical, 783 files |
+| First-load budget | within baseline |
+| Node tests (the lesson, the lesson's own file, teacher side off, the teacher's note) | 26 of 26 |
+| The lane's five browser checks on my harness, the lesson one included | all exit 0 |
+
+**Driven in Chromium, switch on, the two real questions, 1366x768 and 390 wide:**
+
+- A student at 1366x768: with the tool scrolled up under the app's bars, every control is inside the room the bars
+  leave (232 to 703), for both questions. No word cut off, nothing sideways, at either size.
+- Keyboard: 17 Tab stops in the tool, focus never lost inside it. One Turn move on the real system made with the
+  keyboard alone (A becomes A - 2C): the preview says the new equation first, the move is logged, focus stays on "Do
+  this move".
+- **The teacher's preview of the Turn question at 1366x768 does not quite fit:** the last 10 px of the teacher's note
+  fall under the bar of support buttons (the note ends at 713, the room at 703). The lane said this might happen. A
+  student is not affected. Polish note below; no change asked.
+
+**Faults planted in the lesson's blocks: 4, all red** in the node tests: the Turn item made a Build item (3 fail); the
+Build item's goal changed (2); a number of the Turn system changed (2); the block renamed so the tool is never drawn (4).
+
+One thing to know: `tests/browser/planeSpaceLesson.mjs`, like the other Plane Space browser checks, is run by hand; no
+workflow runs it. The node tests hold the lesson's blocks; nothing automatic holds the walk.
+
+**Verdict, screen side: TAKE, switch off.** It lands after patch 6 and after the content lane's lesson patch.
+
+**Not checked:** the content lane's lesson patch itself; whether the two questions are the right ones to carry the
+tool, and their words (the owner's and the content lane's); the two written reflections beyond the lane's check; the
+lesson in the signed-in app; a real Chromebook; a screen reader. I ran no full suite on this tree.
+
 ## Polish notes
 
 Raised only; none holds a patch.
@@ -1528,3 +1568,4 @@ Raised only; none holds a patch.
 | An assignment opened from Home or its page, new view (the same before SV-4-4) | After Enter on Continue, keyboard focus is on the page itself, not on the question | A keyboard user starts from the top of the page each time |
 | "This screen could not load" and "MathMaster was just updated" (today's too) | The message appears with focus left on the page; one Tab reaches its button | The message does not take the keyboard to its own button |
 | An assignment opened before its code has arrived, new view (SV-4-4; the question's code does it today) | The whole app, bar and rail included, is replaced by "Loading your MathMaster workspace…" | A short wait looks like the app starting over |
+| Plane Space, the teacher's preview of Turn the planes in the real lesson, 1366x768 | The last 10 px of the "For the teacher" note sit under the bar of support buttons when the tool is scrolled up under the app's bars | twenty-fifth round |
