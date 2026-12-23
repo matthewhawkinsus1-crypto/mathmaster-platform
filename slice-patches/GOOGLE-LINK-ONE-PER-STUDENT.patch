@@ -1,0 +1,250 @@
+From 45f8919b7bb30a0cfc6ed05c0c18ac4423a29e20 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 23:51:56 +0000
+Subject: [PATCH] One student is linked to one Google account
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRqLWksVSx8ADN2sZs
+---
+ .../functions/classroomFunctions.js.json      |   7 +-
+ .../notes/google-link-one-per-student.md      |   8 ++
+ functions/classroomFunctions.js               |  41 +++----
+ .../googleLinkOnePerStudent.test.mjs          | 116 ++++++++++++++++++
+ 4 files changed, 149 insertions(+), 23 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/google-link-one-per-student.md
+ create mode 100644 tests/integration/callableBoundaries/googleLinkOnePerStudent.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/classroomFunctions.js.json b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
+index f65e95ad3..e83889abf 100644
+--- a/docs/plans/switch-ledger/functions/classroomFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
+@@ -1,10 +1,15 @@
+ [
++{"key":"0f9e2dbdfb52b6cb","at":"+463,2","box":"d","what":"one student is linked to one Google account, and a student who signs in with a PIN needs the teacher: both are asked again in the transaction that links. Tests: tests/integration/callableBoundaries/googleLinkOnePerStudent.test.mjs, googleLinkOwnAccount.test.mjs (emulator)"},
+ {"key":"31bae81ddced4318","at":"+3051,8","box":"d","what":"The grade monitor lists only the students the caller teaches, asked by the student ids on the caller's own rows and waiting pushes"},
+ {"key":"5a6715ab5c307c93","at":"+356,2","box":"d","what":"an id not on the roster is counted, with the same code and words. Tests: tests/integration/callableBoundaries/googleLinkOwnAccount.test.mjs (emulator)"},
+ {"key":"5e96f9b349ecf6f1","at":"+3002,22","box":"d","what":"The grade monitor lists only the students the caller teaches, asked by the student ids on the caller's own rows and waiting pushes"},
+ {"key":"75aca5a1bc390077","at":"+3047","box":"d","what":"The grade monitor lists only the students the caller teaches, asked by the student ids on the caller's own rows and waiting pushes"},
+ {"key":"8839fbb3c7b145a8","at":"+454,12","box":"d","what":"the link writes one administrators' audit entry in its own transaction. Tests: tests/integration/callableBoundaries/googleLinkOwnAccount.test.mjs (emulator)"},
+ {"key":"8a3e1cadc162b650","at":"+338,3","box":"c","what":"a comment, brought up to date"},
+-{"key":"961ffba789e4cc82","at":"+412,12","box":"d","what":"linking a Google account to a student who already signs in with a PIN needs the teacher. Visible: one new sentence, for the owner's yes. Tests: tests/integration/callableBoundaries/googleLinkOwnAccount.test.mjs (emulator)"},
++{"key":"99cf04637a25586d","at":"+427,2","box":"d","what":"one student is linked to one Google account, and a student who signs in with a PIN needs the teacher: both are asked again in the transaction that links. Tests: tests/integration/callableBoundaries/googleLinkOnePerStudent.test.mjs, googleLinkOwnAccount.test.mjs (emulator)"},
++{"key":"9ce16a58a8fd3370","at":"+375","box":"d","what":"one student is linked to one Google account, and a student who signs in with a PIN needs the teacher: both are asked again in the transaction that links. Tests: tests/integration/callableBoundaries/googleLinkOnePerStudent.test.mjs, googleLinkOwnAccount.test.mjs (emulator)"},
++{"key":"a647bfa0bad1e0d5","at":"+371,3","box":"d","what":"one student is linked to one Google account, and a student who signs in with a PIN needs the teacher: both are asked again in the transaction that links. Tests: tests/integration/callableBoundaries/googleLinkOnePerStudent.test.mjs, googleLinkOwnAccount.test.mjs (emulator)"},
++{"key":"cd6ce01fb9a3b84b","at":"+430,4","box":"d","what":"one student is linked to one Google account, and a student who signs in with a PIN needs the teacher: both are asked again in the transaction that links. Tests: tests/integration/callableBoundaries/googleLinkOnePerStudent.test.mjs, googleLinkOwnAccount.test.mjs (emulator)"},
++{"key":"d8896e9ea06c8621","at":"+405,9","box":"d","what":"one student is linked to one Google account, and a student who signs in with a PIN needs the teacher: both are asked again in the transaction that links. Tests: tests/integration/callableBoundaries/googleLinkOnePerStudent.test.mjs, googleLinkOwnAccount.test.mjs (emulator)"},
+ {"key":"fcd50f2fa9e574df","at":"+3049","box":"d","what":"The grade monitor lists only the students the caller teaches, asked by the student ids on the caller's own rows and waiting pushes"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/google-link-one-per-student.md b/docs/plans/switch-ledger/notes/google-link-one-per-student.md
+new file mode 100644
+index 000000000..f42f1537f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/google-link-one-per-student.md
+@@ -0,0 +1,8 @@
++# One student is linked to one Google account
++
++On `google-link-own-account.md`'s patch. No switch, no rules, no index, no browser file, no new words. Forward only:
++nothing stored is read over or repaired.
++
++`linkGoogleAccount`, box d: whether the student is linked to another account, and whether a PIN needs the teacher, are
++asked again in the transaction that writes the link, with the same answers and the same counting as before. Test:
++`tests/integration/callableBoundaries/googleLinkOnePerStudent.test.mjs` (emulator).
+diff --git a/functions/classroomFunctions.js b/functions/classroomFunctions.js
+index 72584babe..431da3ce3 100644
+--- a/functions/classroomFunctions.js
++++ b/functions/classroomFunctions.js
+@@ -371,18 +371,11 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
+   // Off: asked where it always was, with today's words, only now counted. With requestDistrictFromAccount on
+   // it is told only to a caller who proved the class code (the audit's SI2b; with several districts, of every
+   // district).
++  const linksOfStudent = db.collection(authLib.DIRECTORY_COLLECTION).where("studentId", "==", studentId).limit(2);
++  const linkedToAnother = (links) => links.docs.some((linkDoc) => linkDoc.id !== email);
++  const studentLinkedElsewhere = "That student ID is already linked to a different Google account. Ask your teacher to unlink it.";
+   const refuseIfLinkedElsewhere = async () => {
+-    const existingForStudent = await db
+-      .collection(authLib.DIRECTORY_COLLECTION)
+-      .where("studentId", "==", studentId)
+-      .limit(1)
+-      .get();
+-    if (!existingForStudent.empty && existingForStudent.docs[0].id !== email) {
+-      throw await refuseAndCount(
+-        "already-exists",
+-        "That student ID is already linked to a different Google account. Ask your teacher to unlink it.",
+-      );
+-    }
++    if (linkedToAnother(await linksOfStudent.get())) throw await refuseAndCount("already-exists", studentLinkedElsewhere);
+   };
+   if (!fromAccount) await refuseIfLinkedElsewhere();
+   const joinMembership = earlyMembership ?? await resolveJoinCodeMembership(db, joinCode);
+@@ -414,16 +407,13 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
+   }
+   // Linking a Google account to a student who already signs in with a PIN needs the teacher: the roster names
+   // this address, or the teacher has reset the PIN. An account already linked to this student is not asked again.
+-  if (knownGoogleEmail !== email) {
+-    const [pin, callerLinkNow] = await db.getAll(db.collection(authLib.CREDENTIALS_COLLECTION).doc(key), directoryRef);
+-    const pinSignsIn = Boolean(pin.data()?.hash && pin.data()?.salt) && pin.data().resetRequired !== true;
+-    if (pinSignsIn && callerLinkNow.data()?.studentId !== studentId) {
+-      throw await refuseAndCount(
+-        "failed-precondition",
+-        "This student ID already signs in with a PIN. To add a Google account, ask your teacher to reset your PIN, then connect again.",
+-      );
+-    }
+-  }
++  const credentialRef = db.collection(authLib.CREDENTIALS_COLLECTION).doc(key);
++  const needsTeacher = "This student ID already signs in with a PIN. To add a Google account, ask your teacher to reset your PIN, then connect again.";
++  const pinNeedsTeacher = (pin, callerLinkNow) => {
++    if (knownGoogleEmail === email || callerLinkNow.data()?.studentId === studentId) return false;
++    return Boolean(pin.data()?.hash && pin.data()?.salt) && pin.data().resetRequired !== true;
++  };
++  if (pinNeedsTeacher(...await db.getAll(credentialRef, directoryRef))) throw await refuseAndCount("failed-precondition", needsTeacher);
+   // Only now, the row proved (its class code, and no other Google account), a first sign-in (a new Google
+   // student: no district, no role yet, KG14) is settled in the district of that row, before anything is
+   // stamped, so the claim is issued below; and only now is the alias written (the audit's SI4: a guess
+@@ -438,8 +428,13 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
+   // (linkClassroomRosterBatch says why).
+   const rosterRef = db.collection("grades").doc(studentId);
+   const outcome = await db.runTransaction(async (transaction) => {
+-    const [rosterNow, callerLink] = await transaction.getAll(rosterRef, directoryRef);
++    const [rosterNow, callerLink, pinNow] = await transaction.getAll(rosterRef, directoryRef, credentialRef);
++    const linksNow = await transaction.get(linksOfStudent);
+     if (!rosterRowAcceptsEffects(rosterNow)) return { gone: true };
++    // The two checks above, asked again here: what was true a moment ago may have changed, and one student is
++    // linked to one Google account.
++    if (linkedToAnother(linksNow)) return { studentLinkedElsewhere: true };
++    if (pinNeedsTeacher(pinNow, callerLink)) return { needsTeacher: true };
+     transaction.set(
+       db.collection(authLib.ALIAS_COLLECTION).doc(key),
+       stamp(authLib.ALIAS_COLLECTION, { key, studentId, createdAt: FieldValue.serverTimestamp() }),
+@@ -469,6 +464,8 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
+     return {};
+   });
+   if (outcome.gone) throw new HttpsError("failed-precondition", notOnRoster);
++  if (outcome.studentLinkedElsewhere) throw await refuseAndCount("already-exists", studentLinkedElsewhere);
++  if (outcome.needsTeacher) throw await refuseAndCount("failed-precondition", needsTeacher);
+   if (outcome.linkedElsewhere) {
+     throw new HttpsError("already-exists", "This Google account is already linked to a different student ID. Ask your teacher to unlink it.");
+   }
+diff --git a/tests/integration/callableBoundaries/googleLinkOnePerStudent.test.mjs b/tests/integration/callableBoundaries/googleLinkOnePerStudent.test.mjs
+new file mode 100644
+index 000000000..6102b78e0
+--- /dev/null
++++ b/tests/integration/callableBoundaries/googleLinkOnePerStudent.test.mjs
+@@ -0,0 +1,116 @@
++/*
++ * ONE STUDENT IS LINKED TO ONE GOOGLE ACCOUNT, WHATEVER ELSE HAPPENS AT THE SAME MOMENT.
++ *
++ * HOW TO RUN: npm run test:callable-boundaries:emulator
++ *
++ * linkGoogleAccount asks its checks again inside the transaction that writes
++ * the link. `meanwhile` runs one other request just before that transaction,
++ * so the order is the same on every run. Signed in for real, called over the
++ * real protocol. Synthetic identities only.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++
++const { adminAuth, db, refusalOf, shutdown, signedIn } = await import('./callableHost.mjs');
++
++const PREFIX = 'gone';
++const CLASS_ID = `${PREFIX}-class`;
++const CODE = 'GNKE34';
++const TEACHER = `${PREFIX}.teacher@example.test`;
++const STUDENTS = ['two', 'pin', 'same', 'pair-0', 'pair-1', 'pair-2'];
++const ACCOUNTS = ['first', 'second', 'with-pin', 'alone', ...[0, 1, 2].flatMap((pair) => [`left-${pair}`, `right-${pair}`])];
++const student = (name) => `${PREFIX}-${name}`;
++const mail = (name) => `${PREFIX}.${name}@example.test`;
++const key = (name) => student(name).toUpperCase();
++
++const removeAccounts = async () => {
++  await Promise.all([TEACHER, ...ACCOUNTS.map(mail)].map((email) => adminAuth.getUserByEmail(email).then((user) => adminAuth.deleteUser(user.uid), () => null)));
++  await Promise.all(STUDENTS.map((name) => adminAuth.deleteUser(`student:${key(name)}`).catch(() => null)));
++};
++let teacher;
++const google = (name) => signedIn({ label: name, email: mail(name) });
++const link = (who, name) => who.call('linkGoogleAccount', { studentId: student(name), classCode: CODE });
++const linksOf = async (name) => (await db.collection('studentDirectory').where('studentId', '==', student(name)).get()).docs.map((entry) => entry.id);
++const roleOf = async (who) => (await adminAuth.getUser(who.uid)).customClaims?.role;
++
++/** Run `other` just before the next transaction `run` starts; answers how `run` was refused, or null. */
++const meanwhile = async (other, run) => {
++  const original = db.runTransaction;
++  let ran = false;
++  db.runTransaction = async function held(...args) {
++    db.runTransaction = original;
++    ran = true;
++    await other();
++    return original.apply(this, args);
++  };
++  try {
++    const refused = await refusalOf(run());
++    assert.equal(ran, true, 'the other request ran in between');
++    return refused;
++  } finally { db.runTransaction = original; }
++};
++
++before(async () => {
++  await removeAccounts();
++  await db.doc(`classes/${CLASS_ID}`).set({ name: 'Linking', course: 'algebra1', period: 'Period 1', teacherOfRecord: TEACHER, status: 'active' });
++  await db.doc(`classJoinCodes/${CODE}`).set({ code: CODE, classId: CLASS_ID, classPeriod: 'Period 1', active: true });
++  await Promise.all(STUDENTS.map((name) => db.doc(`grades/${student(name)}`).set({
++    firstName: 'Made', lastName: 'Up', classId: CLASS_ID, classPeriod: 'Period 1', assignedTeacherEmail: TEACHER, status: 'active', gradesByAssignment: {},
++  })));
++  teacher = await signedIn({ label: 'teacher', email: TEACHER, claims: { role: 'teacher' } });
++});
++
++after(async () => {
++  const audits = await db.collection('adminAuditLog').get();
++  await Promise.all([
++    ...audits.docs.filter((entry) => String(entry.data().target || '').startsWith(`${PREFIX}-`)).map((entry) => entry.ref.delete()),
++    ...STUDENTS.flatMap((name) => [`grades/${student(name)}`, `studentAliases/${key(name)}`, `studentCredentials/${key(name)}`].map((path) => db.doc(path).delete())),
++    ...ACCOUNTS.map((name) => db.doc(`studentDirectory/${mail(name)}`).delete()),
++    db.doc(`classes/${CLASS_ID}`).delete(),
++    db.doc(`classJoinCodes/${CODE}`).delete(),
++  ]);
++  await removeAccounts();
++  await shutdown();
++});
++
++test('another account linked in between: the second is refused, counted, and given no role', async () => {
++  const [first, second] = [await google('first'), await google('second')];
++  const refused = await meanwhile(() => link(first, 'two'), () => link(second, 'two'));
++  assert.equal(refused?.code, 'functions/already-exists');
++  assert.match(refused.message, /already linked to a different Google account/);
++  assert.deepEqual(await linksOf('two'), [mail('first')]);
++  assert.equal((await db.doc(`grades/${student('two')}`).get()).data().linkedEmail, mail('first'));
++  assert.equal(await roleOf(second), undefined);
++  assert.equal((await db.doc(`authThrottle/googleLink_${second.uid}`).get()).data()?.failures, 1);
++});
++
++test('the student chose a PIN in between: linking needs the teacher', async () => {
++  const account = await google('with-pin');
++  const refused = await meanwhile(
++    () => teacher.call('studentSignIn', { studentId: student('pin'), classCode: CODE, passcode: '8317' }),
++    () => link(account, 'pin'),
++  );
++  assert.equal(refused?.code, 'functions/failed-precondition');
++  assert.match(refused.message, /already signs in with a PIN/);
++  assert.deepEqual(await linksOf('pin'), []);
++  assert.equal(await roleOf(account), undefined);
++  assert.equal((await db.doc(`authThrottle/googleLink_${account.uid}`).get()).data()?.failures, 1);
++});
++
++test('the same account sent twice at once is linked, and is refused nothing', async () => {
++  const account = await google('alone');
++  assert.equal(await meanwhile(() => link(account, 'same'), () => link(account, 'same')), null);
++  assert.deepEqual(await linksOf('same'), [mail('alone')]);
++});
++
++test('two accounts pressing together: exactly one is linked', async () => {
++  for (const pair of [0, 1, 2]) {
++    // eslint-disable-next-line no-await-in-loop
++    const both = [await google(`left-${pair}`), await google(`right-${pair}`)];
++    // eslint-disable-next-line no-await-in-loop
++    const refusals = await Promise.all(both.map((who) => refusalOf(link(who, `pair-${pair}`))));
++    assert.deepEqual(refusals.map((refused) => refused?.code ?? 'linked').sort(), ['functions/already-exists', 'linked'], `pair ${pair}`);
++    // eslint-disable-next-line no-await-in-loop
++    assert.equal((await linksOf(`pair-${pair}`)).length, 1);
++  }
++});
+-- 
+2.43.0
+
