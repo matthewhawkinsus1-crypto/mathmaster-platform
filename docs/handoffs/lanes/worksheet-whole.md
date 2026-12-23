@@ -2,6 +2,12 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-23 (UTC): 9.R10 withdrawn, 9.R11; 1 to 4E green
+
+- **1 to 4E are green** on `0d0883f236ff`: the whole platform suite, `tests/tools` and the plain checks. CI's browser jobs on them still run.
+- **9.R10 broke a test of `main`'s** (`mathLiveCompat`), found by the audit. It named a class of MathLive's; the near tests run here did not include that file. 9.R11 measures the formula instead. From now on the whole platform suite runs before anything is sent.
+- In trying it, a first form measured before the maths fonts had come and gave 709 or 763 lines air by chance. It now waits for them, as the page's own measuring does: 763 in every run, in three font settings.
+
 ## 2026-12-23 (UTC): CI's fonts; 4B on the new shuffle pair
 
 - The browser jobs so far were drawn in the wrong font and are not counted. All 63 run again for 1 to 4E, in CI's fonts, on `0d0883f236ff`. The printed sheet's words are in the machine's fonts too: Arial's widths for the body in both, but its headings were in Inter. Counted again in CI's fonts: same pages. Proof and a trial in a wider font: `slice-patches/README.md`, under Fonts.

@@ -39,32 +39,38 @@ index e24e931d1ed283a8e3a45c2b48efca963b585a41..06973d62c90cbaf3bbd3d06d30b323ee
 +{"key":"f967488086acff54","at":"+19","box":"d","what":"Worksheet lane, patch 9: the printed key in a reader's words, its figures named as on the sheet. Paper only. Test: answerLineWords.test.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
-index de0599435308b700b1557fa96ea89337d7cb4019..863c7615ac94eace43afdb4f07ba8c9fc8f6620b 100644
+index de0599435308b700b1557fa96ea89337d7cb4019..d1468167105ba3b74e77186b72d5e374b24e89bc 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
 +++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
-@@ -1,7 +1,9 @@
- [
+@@ -2,6 +2,7 @@
  {"key":"000633997ba41c59","at":"+266,2","box":"d","what":"Worksheet lane, patch 4E: the sheet's title sets its own colour, so it no longer prints near white in the dark theme, and an exponent to find, x^?, is raised. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetOnWhitePaper.test.mjs."},
-+{"key":"015c64caa6946cf0","at":"+82,7","box":"d","what":"Worksheet lane, patch 9: the printed key in a reader's words, its figures named as on the sheet. Paper only. Test: answerLineWords.test.mjs."},
  {"key":"01a009664ed95347","at":"+229,18","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
  {"key":"058eb507c981cc1e","at":"+257,38","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
 +{"key":"07746fe14c049cec","at":"+9","box":"d","what":"Worksheet lane, patch 9: the printed key in a reader's words, its figures named as on the sheet. Paper only. Test: answerLineWords.test.mjs."},
  {"key":"0da64941fc16de07","at":"+179","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
  {"key":"176ae6a137fec7d1","at":"+94","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
  {"key":"1d4258ec21df79e1","at":"+340,8","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
-@@ -37,10 +39,12 @@
- {"key":"868415eba2a287c0","at":"+368","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
- {"key":"93da4d3f8e75b8be","at":"+103,16","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
- {"key":"9584150c1a16dccf","at":"+210,10","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
-+{"key":"a60e3425a66403a0","at":"+396,7","box":"d","what":"Worksheet lane, patch 9: the printed key in a reader's words, its figures named as on the sheet. Paper only. Test: answerLineWords.test.mjs."},
- {"key":"af7d62ed935dcbfd","at":"+9","box":"d","what":"Worksheet lane, patch 6: a page waits for its fonts, and for the regular weight html2canvas stands letters on, so the first PDF's mathematics is not drawn low like a subscript. 8 seconds at most. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+@@ -14,8 +15,10 @@
+ {"key":"2cb2872953276883","at":"+180","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
+ {"key":"31c0b2c7dde1e65d","at":"+378","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"35b2bb002298f918","at":"+193,2","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
++{"key":"35b3726f607af8ef","at":"+521","box":"d","what":"Worksheet lane, patch 9: the printed key in a reader's words, its figures named as on the sheet. Paper only. Test: answerLineWords.test.mjs."},
+ {"key":"3d34a430c7cb6e7a","at":"+182","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"3d9d2b520d176855","at":"+47,2","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
++{"key":"3eb8e72a3e705214","at":"+82,17","box":"d","what":"Worksheet lane, patch 9: the printed key in a reader's words, its figures named as on the sheet. Paper only. Test: answerLineWords.test.mjs."},
+ {"key":"3f4d5e5574228de4","at":"+240,3","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+ {"key":"404214e2a6502639","at":"+213,4","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+ {"key":"406e15fa387a6a9d","at":"+161,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+@@ -41,7 +44,9 @@
  {"key":"b00f73f697917137","at":"+17,3","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
  {"key":"b4f1298992762f2b","at":"+327,2","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
  {"key":"bccf6369f18618bb","at":"+2","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
 +{"key":"c5345073d9ab46e9","at":"+61,3","box":"d","what":"Worksheet lane, patch 9: the printed key in a reader's words, its figures named as on the sheet. Paper only. Test: answerLineWords.test.mjs."},
  {"key":"d1ee7b511700b2c9","at":"+8","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
++{"key":"d4e03c7d3e15d56e","at":"+406,7","box":"d","what":"Worksheet lane, patch 9: the printed key in a reader's words, its figures named as on the sheet. Paper only. Test: answerLineWords.test.mjs."},
  {"key":"d9fae6b329e7a42c","at":"+328,2","box":"d","what":"Worksheet lane, patch 6: a page waits for its fonts, and for the regular weight html2canvas stands letters on, so the first PDF's mathematics is not drawn low like a subscript. 8 seconds at most. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
  {"key":"dbc7666f2fe4a2e8","at":"+119","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+ {"key":"df7dd9c337adb1cf","at":"+276,3","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
 index 03a83aca66c830a9a29a4751f3f504a753d3e650..11e4061e5f122a6993e102e105a32d772429e7e5 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
@@ -200,7 +206,7 @@ index 7a4788682e383cd3c8ed2fdb1f474551f1dd0fe2..bf063e60d9e80614c5772cb4ac0bacf5
  });
  
 diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
-index 05a8f4f463427b2f5cf6708d4168f1a679130340..4d2b3f37dcfad05d79e87c3801e169417a17d5c5 100644
+index 05a8f4f463427b2f5cf6708d4168f1a679130340..8d72ef17b345f068791d236b6896fd0f8f6e0284 100644
 --- a/src/platform/resources/assignmentWorksheetPdf.js
 +++ b/src/platform/resources/assignmentWorksheetPdf.js
 @@ -6,6 +6,7 @@ import { braceScriptGroups, latexEllipsis, latexFunctionNames, resolveMathDispla
@@ -222,21 +228,31 @@ index 05a8f4f463427b2f5cf6708d4168f1a679130340..4d2b3f37dcfad05d79e87c3801e16941
      line.appendChild(span);
    });
    parent.appendChild(line);
-@@ -76,6 +79,13 @@ const appendPrinted = (parent, { text, format } = {}, style) => {
+@@ -76,6 +79,23 @@ const appendPrinted = (parent, { text, format } = {}, style) => {
    return appendRichText(parent, `$${kind === 'latex' ? markup : convertAsciiMathToLatex(markup)}$`, style);
  };
  
-+// MathLive states how far it draws above and below the line, in ems. A letter with a power reaches 0.87 up and
-+// 0.25 down; a root, a fraction or a power on a power goes past that, and would touch the line above or below.
-+const DRAWN = /ML__strut" style="height:([\d.]+)em"><\/span>(?:<span class="ML__strut--bottom" style="height:[\d.]+em;vertical-align:-([\d.]+)em)?/g;
-+const drawnTall = (row) => [...row.children].some((piece) => [...piece.children].some((maths) => (
-+  [...maths.innerHTML.matchAll(DRAWN)].some(([, up, down = 0]) => up > 0.9 || down > 0.3)
-+)));
++// A root, a fraction or a power on a power reaches past its line and would touch the one above or below. The line's box
++// does not tell: a root's is as high as a plain line's. With no line height a formula is as high as it is drawn, so it
++// is measured so. A letter with a power is 1.12 of its type size at most, a root 1.21; a product of brackets can
++// measure that too, and has air it could do without. Called once the card is on its page and its fonts are here.
++const airTallLines = (content) => {
++  const rows = [...content.querySelectorAll('[data-answer-line]')].map((row) => {
++    delete row.dataset.answerLine;
++    // MathLive's own element sets a line height too.
++    return { row, formulas: [...row.children].flatMap((piece) => [...piece.children]).map((formula) => ({ formula, set: [formula, formula.firstElementChild].filter(Boolean) })) };
++  });
++  const each = (height) => rows.forEach(({ formulas }) => formulas.forEach(({ set }) => set.forEach((node) => { node.style.lineHeight = height; })));
++  each('0');
++  const tall = rows.map(({ formulas }) => formulas.some(({ formula }) => formula.getBoundingClientRect().height > 1.15 * parseFloat(formula.style.fontSize)));
++  each('');
++  rows.forEach(({ row }, index) => { if (tall[index]) row.style.padding = '2px 0'; });
++};
 +
  const choiceList = (list, several = false) => {
    const short = list.every((choice) => String(choice.text).length <= 34);
    const choices = el('div', { display: 'grid', gap: '7px 16px', marginTop: '9px', gridTemplateColumns: short && list.length > 1 ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)' });
-@@ -383,7 +393,13 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
+@@ -383,7 +403,13 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
      });
      answerBox.dataset.flowLead = '1';
      answerBox.appendChild(el('div', { fontWeight: '900', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '5px' }, 'Answer'));
@@ -244,13 +260,21 @@ index 05a8f4f463427b2f5cf6708d4168f1a679130340..4d2b3f37dcfad05d79e87c3801e16941
 +    const decimals = worksInDecimals({ ...question, answerLines });
 +    answerLines.forEach((line) => {
 +      const row = el('div', { fontSize: '13px', lineHeight: '1.45' });
++      row.dataset.answerLine = '1';
 +      answerLinePieces(line, { decimals }).forEach((piece) => { appendPrinted(row, piece, { size: 13, weight: 700 }).style.display = 'inline'; });
-+      row.style.padding = drawnTall(row) ? '2px 0' : '0';
 +      answerBox.appendChild(row);
 +    });
      withAnswer.appendChild(answerBox);
    }
    if (solutionLines.length) {
+@@ -492,6 +518,7 @@ const buildPages = async (model) => {
+         await waitForPaint();
+         // Painting a card asks for its fonts; it is measured, and later drawn, once they are here.
+         if (waitForFonts) waitForFonts = await fontsArrived(document.fonts);
++        airTallLines(current.content);
+         return current.content.getBoundingClientRect().bottom > current.page.getBoundingClientRect().top + CONTENT_BOTTOM;
+       },
+     });
 diff --git a/src/platform/resources/assignmentWorksheetPdfModel.js b/src/platform/resources/assignmentWorksheetPdfModel.js
 index 7141b711d72fee930293dbe04d0c5dbcbe148b98..506225d2f0fbd532710a8a4e0704f51ee5ee1c33 100644
 --- a/src/platform/resources/assignmentWorksheetPdfModel.js
@@ -394,10 +418,42 @@ index 0000000000000000000000000000000000000000..06a397fc63609f6adad8020c19ac66d2
 +  ]) assert.equal(to(place, value), expected, `${value} to the nearest ${place}`);
 +});
 diff --git a/tests/platform/worksheetPagesAsRead.test.mjs b/tests/platform/worksheetPagesAsRead.test.mjs
-index 22271a331207f69d1c7f2ede53c5c31f012f7c91..48ea225682919cb0e1b0b29a8c8bb5814044b26f 100644
+index 22271a331207f69d1c7f2ede53c5c31f012f7c91..03512197b780c4825aeb8088956ef89aad4ce035 100644
 --- a/tests/platform/worksheetPagesAsRead.test.mjs
 +++ b/tests/platform/worksheetPagesAsRead.test.mjs
-@@ -169,3 +169,34 @@ test('small graphs share a row', async () => {
+@@ -21,9 +21,16 @@ const undo = [];
+ 
+ const isElement = (node) => node.nodeType === 1;
+ const px = (value) => (/^\d+(\.\d+)?px$/.test(value ?? '') ? parseFloat(value) : null);
++const drawnEms = (html) => {
++  const struts = [...html.matchAll(/ML__strut(?:--bottom)?" style="height:([\d.]+)em/g)].map(([, height]) => Number(height));
++  assert.ok(struts.length, `MathLive no longer states how high it draws: ${html.slice(0, 120)}`);
++  return Math.max(...struts);
++};
+ const heightOf = (node) => {
+   if (!isElement(node)) return node.nodeValue?.trim() ? 20 : 0;
+   if (node.dataset.worksheetFooter) return footHeight;
++  // With no line height a formula is as high as MathLive draws it, which its markup states in ems of the type size.
++  if (node.html && node.style.lineHeight === '0') return drawnEms(node.html) * parseFloat(node.style.fontSize);
+   if (node.localName === 'svg') return Number(node.getAttribute('height'));
+   if (px(node.style.height)) return px(node.style.height);
+   const kids = node.childNodes.filter((kid) => !(isElement(kid) && kid.style.float === 'left'));
+@@ -44,6 +51,14 @@ before(async () => {
+   const give = (name, how) => { const old = Object.getOwnPropertyDescriptor(element, name); undo.push(() => (old ? Object.defineProperty(element, name, old) : delete element[name])); Object.defineProperty(element, name, { configurable: true, ...how }); };
+   give('getBoundingClientRect', { value() { const height = heightOf(this); return { top: 0, left: 0, right: 0, width: 0, height, bottom: 50 + height }; } });
+   give('offsetHeight', { get() { return heightOf(this); } });
++  // The stand-in page finds by tag name alone; the drawing also finds by "[data-…]".
++  const byTag = element.querySelectorAll;
++  give('querySelectorAll', { value(selector) {
++    const [, name] = /^\[data-([\w-]+)\]$/.exec(selector) ?? [];
++    if (!name) return byTag.call(this, selector);
++    const key = name.replace(/-(\w)/g, (_, letter) => letter.toUpperCase());
++    return all(this).filter((node) => node.dataset[key] !== undefined);
++  } });
+   give('lastElementChild', { get() { return this.children.at(-1) ?? null; } });
+   give('cloneNode', { value(deep) {
+     const copy = this.ownerDocument.createElementNS(this.namespaceURI, this.localName);
+@@ -169,3 +184,34 @@ test('small graphs share a row', async () => {
      .flatMap((page) => all(page)).find(({ style }) => /^repeat\(/.test(style.gridTemplateColumns ?? '')).style.gridTemplateColumns;
    assert.deepEqual([await rowOf(3), await rowOf(4), await rowOf(6)], ['repeat(3, minmax(0, 1fr))', 'repeat(2, minmax(0, 1fr))', 'repeat(3, minmax(0, 1fr))']);
  });
@@ -413,12 +469,12 @@ index 22271a331207f69d1c7f2ede53c5c31f012f7c91..48ea225682919cb0e1b0b29a8c8bb581
 +
 +test('an answer line drawn taller than its type has air, whatever makes it tall', async () => {
 +  // Air round every line took 20 pages of the keys. Without it a root's bar touches the line above: √y over √(15a) read as y over 15a.
-+  const tall = { fraction: '$\\frac{1}{8}$', root: '$4ab^2\\sqrt{15a}$', 'root of a number': '$\\sqrt{30}$', 'root of a fraction': '$\\sqrt{\\frac{1}{2}}$', 'power on a power': '$x^{y^{2}}$', 'power that is a fraction': '$27^{\\frac{1}{3}}$', 'fraction typed with a slash': 'y = 3/4' };
-+  const plain = { number: 'x = 2', power: '$x^2 - 4$', 'power of a tall letter': '$y^2 + b^3$', words: 'yes and/or no', root: 'the root √2 in words' };
++  const tall = { fraction: '$\\frac{1}{8}$', root: '$4ab^2\\sqrt{15a}$', 'root of a number': '$\\sqrt{30}$', 'root of a fraction': '$\\sqrt{\\frac{1}{2}}$', 'power on a power': '$(x + 1)^{y^{2}}$', 'power that is a fraction': '$27^{\\frac{1}{3}}$', 'fraction typed with a slash': 'y = 3/4' };
++  const plain = { number: 'x = 2', power: '$x^2 - 4$', 'power of a tall letter': '$y^2 + b^3$', 'brackets and a power': '$3(4)^x$', words: 'yes and/or no', root: 'the root √2 in words' };
 +  const model = await modelOf([], PRINT_OUTPUT_MODES.ANSWER_KEY);
 +  const paddingOf = async (line) => {
 +    const pages = await print({ ...model, sections: [{ label: 'Practice', questions: [{ number: 1, type: 'multiAnswer', prompt: 'Find x.', answerLines: [line] }] }] });
-+    return pages.flatMap((page) => all(page)).find(({ children, style }) => style.lineHeight === '1.45' && children[0]?.style.display === 'inline').style.padding;
++    return pages.flatMap((page) => all(page)).find(({ children, style }) => style.lineHeight === '1.45' && children[0]?.style.display === 'inline').style.padding ?? '0';
 +  };
 +  for (const [kind, line] of Object.entries(tall)) assert.equal(await paddingOf(line), '2px 0', kind);
 +  for (const [kind, line] of Object.entries(plain)) assert.equal(await paddingOf(line), '0', kind);

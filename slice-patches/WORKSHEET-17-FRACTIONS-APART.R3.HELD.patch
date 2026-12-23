@@ -1,0 +1,48 @@
+diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
+index 580d712465fad78fab84eb5a6be816c20d2eccd3..f3f53ce2fe8c9158ebd972fbedbf19a800e05b01 100644
+--- a/docs/plans/switch-ledger/notes/worksheet-whole.md
++++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
+@@ -90,3 +90,5 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
+ **Patch 15, a system already graphed** (on top of patch 14). Every hunk is box (d) and **waits for the owner's yes**. `assignmentWorksheetWorkspaces.js`: where a system of inequalities is graphed for the student and no step of the graph is left to them, the sheet prints its lines, both shaded sides and the marked point, from the inequalities the question states, never from its key. It printed an empty plane. Two built-in questions change. Held by `tests/platform/worksheetGivesRoomToDraw.test.mjs`.
+ 
+ **Patch 16, fewer pages** (on top of patch 15). Every hunk is box (d) and **waits for the owner's yes**. `assignmentWorksheetPdf.js`: a graph by itself stands beside the room for the work, or the answer, as one with parts does. `assignmentWorksheetVisuals.js`: no heading that says only "Graph" or "Graphing workspace". `assignmentWorksheetPdfModel.js`: an answer key prints no empty plane. Held by `tests/platform/worksheetPagesAsRead.test.mjs`.
++
++**Patch 17, air between stacked fractions** (on top of patch 16). The one hunk is box (d) and **waits for the owner's yes**. `assignmentWorksheetPdf.js`: an answer line drawn taller than its type, by a fraction or a root, has 4 px above and below, where it had 2, so 1/8 over 1/x⁹ no longer reads as one tall fraction. Held by `tests/platform/worksheetPagesAsRead.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+index 6c9da9235d5c30117935576a8f625319eca433ca..013ac39af154cd1a1994828e0c1facbbd33f923f 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+@@ -60,6 +60,7 @@
+ {"key":"868415eba2a287c0","at":"+368","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"8b65ffab16c30a1c","at":"+497,2","box":"d","what":"Worksheet lane, patch 14: no empty working box under a printed answer. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"93da4d3f8e75b8be","at":"+103,16","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
++{"key":"954b5a1cfa4bce83","at":"+144","box":"d","what":"Worksheet lane, patch 17: on the answer key, a line drawn taller than its type, by a fraction or a root, has a little more air, so two fractions one under the other do not read as one. Waits for the owner's yes. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"9584150c1a16dccf","at":"+210,10","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"99748e113d718807","at":"+507","box":"d","what":"Worksheet lane, patch 11: the printed page's foot stands clear of the printer's edge, and a question ends above it. Paper only. Tests: worksheetPageFlow.test.mjs, worksheetPagesAsRead.test.mjs."},
+ {"key":"9e39898c909e791f","at":"+294","box":"d","what":"Worksheet lane, patch 11: the printed page's foot stands clear of the printer's edge, and a question ends above it. Paper only. Tests: worksheetPageFlow.test.mjs, worksheetPagesAsRead.test.mjs."},
+diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
+index 48a09109ba24ed4c2474ba7fe3431df96230be09..fbc72deead28a17d168623e9b62e78a00974fb52 100644
+--- a/src/platform/resources/assignmentWorksheetPdf.js
++++ b/src/platform/resources/assignmentWorksheetPdf.js
+@@ -141,7 +141,7 @@ const airTallLines = (content) => {
+   each('0');
+   const tall = rows.map(({ formulas }) => formulas.some(({ formula }) => formula.getBoundingClientRect().height > 1.15 * parseFloat(formula.style.fontSize)));
+   each('');
+-  rows.forEach(({ row }, index) => { if (tall[index]) row.style.padding = '2px 0'; });
++  rows.forEach(({ row }, index) => { if (tall[index]) row.style.padding = '4px 0'; });
+ };
+ 
+ const choiceList = (list, several = false) => {
+diff --git a/tests/platform/worksheetPagesAsRead.test.mjs b/tests/platform/worksheetPagesAsRead.test.mjs
+index 11c80423e696a1419bd263b44c26c6d393b50c41..ad1f7f367b8b4373d149048350eb7650c9d9ec79 100644
+--- a/tests/platform/worksheetPagesAsRead.test.mjs
++++ b/tests/platform/worksheetPagesAsRead.test.mjs
+@@ -204,7 +204,7 @@ test('an answer line drawn taller than its type has air, whatever makes it tall'
+     const pages = await print({ ...model, sections: [{ label: 'Practice', questions: [{ number: 1, type: 'multiAnswer', prompt: 'Find x.', answerLines: [line] }] }] });
+     return pages.flatMap((page) => all(page)).find(({ children, style }) => style.lineHeight === '1.45' && children[0]?.style.display === 'inline').style.padding ?? '0';
+   };
+-  for (const [kind, line] of Object.entries(tall)) assert.equal(await paddingOf(line), '2px 0', kind);
++  for (const [kind, line] of Object.entries(tall)) assert.equal(await paddingOf(line), '4px 0', kind);
+   for (const [kind, line] of Object.entries(plain)) assert.equal(await paddingOf(line), '0', kind);
+ });
+ 

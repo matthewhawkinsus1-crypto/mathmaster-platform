@@ -1,9 +1,9 @@
 diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
-index 1d4d788bd0fa2554abcb6531ce710795f0a90d25..44f5e79aae361c9a574b7dbc147eda06c9f3f277 100644
+index 430cdfa6dad74e538c310d10b5632fc3823e1c4d..25502dab1205d50e6b9d58916636c311054705ac 100644
 --- a/docs/plans/switch-ledger/notes/worksheet-whole.md
 +++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
 @@ -86,3 +86,5 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
- **Patch 12, graphs to choose from** (on top of patch 11). Every hunk is box (d) and **waits for the owner's yes**. The sheet orders and names a question's candidate graphs as its screen does. No built-in question is changed. Held by `tests/platform/worksheetGivesRoomToDraw.test.mjs`.
+ **Patch 12T, a test for patch P** (on top of patch 12). A test only, so no hunk needs a box. The audit showed that a load left off the build's list adds to the first load with nothing red. `tests/platform/printLoadsAreListed.test.mjs` names every load of the sheet's three files.
  
  **Patch 14, no empty box under a printed answer** (on top of patch 12). By itself, for the owner to take or leave: `main` prints the box too. Every hunk is box (d) and **waits for the owner's yes**. `assignmentWorksheetPdf.js` leaves the room for the work out of a copy that prints the answer. Held by `tests/platform/worksheetPagesAsRead.test.mjs`.
 +
