@@ -95,7 +95,9 @@ Asked for by the lead after GRADES-CAUGHT-UP. I took the 29 patches that hold a 
 
 **Not run, only read:** `testCycleLifecycleQa.mjs`, because it needs the emulator. Its one change is the name of a button to press, "Start practicing", so it stops if the word is wrong. B2's copy of the opener line was broken on B only.
 
-**One gap on main, not from any patch:** in `liveChallengeGameRender.test.mjs` the points are read safely in two places and the test is content with one, so taking the safety off one of them does not turn it red.
+**One gap on main, not from any patch:** in `liveChallengeGameRender.test.mjs` the points are read safely in two places and the test is content with one, so taking the safety off one of them does not turn it red. The lead asked whether this gap is main's or comes from ROW-109 taking the score off that list. **It is main's, and about the points, not the score.** On plain main, one points reading made unsafe passes and both made unsafe go red; with ROW-109 it is the same. The score made unsafe goes red on main and with ROW-109 alike.
+
+**ROW-212's two browser checks that stop at the first old spelling, read beyond the spelling lines.** In `afterLastMiss.mjs` the patch changes three button names and one comment, and in `testCycleLifecycleQa.mjs` one button name. Every other line is main's. So nothing after the first stop is looser. I ran the patch's copy of `afterLastMiss` to its end: 328 checks pass. `testCycleLifecycleQa` I could only read, because it needs the emulator: the steps after that button are main's, but I have not seen them run with the new spelling.
 
 ### GRADES-CAUGHT-UP, third cut (teacher first hour lane), read 2026-12-23: TAKE, once the owner says yes and the lane's full gates on this cut are in
 
