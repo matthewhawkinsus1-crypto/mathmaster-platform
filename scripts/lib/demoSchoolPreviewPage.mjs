@@ -63,6 +63,7 @@ ${studentButtons(PREVIEW_STUDENTS[0])}</section>
 <li><b>Grading</b> → <b>Gradebook</b> → choose Everything in One Lesson.</li>
 <li>Choose Algebra II, Period 3 at the top, then <b>Remainder &amp; Factor Theorems</b>: a whole class's grades for last week's lesson, with work finished, part done and late, and one Recovery (marked R).</li>
 <li><b>Grading</b> → <b>Mastery</b>, and <b>Students</b> → Devon Hale.</li>
+<li><b>Waiting for your yes, not in MathMaster:</b> <b>Students</b> → search Tran → <b>Open</b> → <b>My Math Path</b>. It counts the two sessions Quinn Tran has done this week, and no longer greets you as the student.</li>
 <li><b>Grading</b> → <b>Mastery</b> → <b>Goals</b>: the goals a class set. That class is made up and the same whichever class you choose. It does not include Devon, Yael or Oakley, or a goal you set as one of them.</li>
 </ol>
 ${teacherButtons}</section>

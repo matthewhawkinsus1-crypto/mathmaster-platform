@@ -2,6 +2,20 @@
 
 **This is a preview, for looking at and trying.** It is not finished, and **some of what is in it has not been audited, and it has never been audited all together** (the table at the end says which): expect rough edges. It is never merged and never put on the real MathMaster. Everyone in it is made up, it runs only inside your own Cloud Shell and browser, and it cannot reach any MathMaster project.
 
+## In the preview, not on main, waiting for the owner's yes
+
+These three are **not in MathMaster**. They are here so you can try them before you say yes or no. They have no off switch: a yes changes what every teacher sees. Open **Students** → search **Tran** → **Open** beside Quinn Tran, who has done two of this week's three sessions.
+
+| Where | In MathMaster now | Here |
+| --- | --- | --- |
+| **My Math Path** → Mastery Overview, the week's count | "0 of 4 sessions complete" for a student who has done some (the goal setting lane found this) | "2 of 3 sessions complete", the same as on Quinn's own Home |
+| **My Math Path** → Mastery Overview, the heading | "Welcome back, Tran, Quinn!", as if the teacher were the student | "Tran, Quinn" |
+| **Learning Profile**, the list of sessions | Called "This week", though it is a new plan and not what the student was given | Called "Planned from today's evidence", with a line saying the student's own sessions can be different |
+
+Still in the student's words on that page: "Your weekly target", "This goes to your teacher", "Your skills map". These corrections do not change those.
+
+![](laptop-teacher-sees-the-given-week.jpg)
+
 ## Start it
 
 Open [shell.cloud.google.com](https://shell.cloud.google.com) and type these lines, one at a time.
@@ -48,6 +62,7 @@ Web Preview's address starts `https://8080-` and ends `cloudshell.dev`. Put one 
 | Devon Hale, today's view | `/tests/browser/teacherWorkflow/index.html?fullClass=1&demo=1&questions=systems&states=1&as=student&studentId=910029&classic=1` |
 | Oakley Garza, new view | `/tests/browser/teacherWorkflow/index.html?fullClass=1&demo=1&questions=systems&states=1&as=student&studentId=910002&studentView=new` |
 | Oakley Garza, today's view | `/tests/browser/teacherWorkflow/index.html?fullClass=1&demo=1&questions=systems&states=1&as=student&studentId=910002&classic=1` |
+| Quinn Tran, new view | `/tests/browser/teacherWorkflow/index.html?fullClass=1&demo=1&questions=systems&states=1&as=student&studentId=910013&studentView=new` |
 
 ## The first hour
 
@@ -115,6 +130,7 @@ The full list of what a student meets, and what works, is in [elements.md](eleme
 
 - On a laptop, opening References squeezes the work, and Open Work View covers the question's title.
 - On a phone, pop-ups can cover the question.
+- On the panel that opens when you click a student's name, **Open full student record** only closes the panel. Use the **Open** button at the end of the student's row. MathMaster itself does this too.
 - On a Test Cycle page, **Assignments** in the menu does nothing. The back button works. The lane knows.
 
 ## Pictures
@@ -162,6 +178,7 @@ Devon's Home in today's view, to compare: ![](laptop-devon-6-home-in-todays-view
 | Home, Assignments, one assignment, the question page, Grades, Late Passes, the top bar and More, My Path, Rewards, Tests, Recovery | the places lane's nine groups ready to merge (`235de3542`), exactly as they would merge | yes; for group 9 (Home's loading, "Practice this skill") one more test is still to be written |
 | Moving examples, fill-in notes, and "Tips" | now in MathMaster's own code (`main`, #923), still switched off there | yes |
 | My goal, and the teacher's page of goals | goal setting lane, S1 corrections, E1, E2, E3, small numbers and its wording | the lane says E1 and E2 were; not checked here |
+| Three corrections to a teacher's view of one student (the section at the top) | goal setting lane | no; **waiting for the owner's yes** |
 | The new teacher view | teacher view lane, the iPad fix (T1) and P1 to P25 | no |
 | The ten teacher guides and the "?" | teacher guides lane; the "?" cut again by the teacher view lane to fit the new view | yes |
 | Live Challenge sound (not listened to by the script) | Live Challenge sound lane | see that lane |

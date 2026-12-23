@@ -18,7 +18,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PREVIEW_CLASSMATE, PREVIEW_STUDENTS, studentQuery, teacherQuery } from './lib/demoSchoolPreviewPage.mjs';
 import { DEMO_ASSIGNMENTS } from '../tests/browser/teacherWorkflow/demoSchool.js';
-import { STATES_ASSIGNMENTS } from '../tests/browser/teacherWorkflow/demoSchoolStates.js';
+import { STATES_ASSIGNMENTS, STATES_WEEKLY_PATH_STUDENT_ID } from '../tests/browser/teacherWorkflow/demoSchoolStates.js';
 import { balancedMove, cancelFactor, cancelTerm, settle, simplifySide } from '../tests/browser/stepAlgebraDriver.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -112,6 +112,27 @@ const others = [
     await context.close();
   })),
 ];
+
+// Waiting for the owner's yes: a teacher's My Math Path counts the week the student was given, as the student's page does.
+others.push(run('The week Quinn was given', async () => {
+  const context = await newSession({ viewport: { width: 1366, height: 768 } });
+  const counted = /2 of 3 sessions/;
+  const teacher = await open(context, teacherQuery(), 'nav');
+  await teacher.locator('nav button, aside button').filter({ hasText: /^\W*Students\s*$/ }).first().click();
+  await teacher.getByPlaceholder('Search student or class').fill('Tran');
+  await teacher.locator('tbody tr').filter({ hasText: 'Tran, Quinn' }).getByRole('button', { name: 'Open', exact: true }).click();
+  await teacher.getByRole('tab', { name: 'Learning Profile' }).click();
+  await teacher.getByText('Planned from today').first().waitFor();
+  await teacher.getByRole('tab', { name: 'My Math Path' }).click();
+  const panel = teacher.getByRole('tabpanel').first();
+  await panel.getByText(counted).first().waitFor();
+  if (/Welcome back/.test(await panel.innerText())) failures.push('My Math Path greets the teacher as the student');
+  await panel.getByRole('heading', { name: 'Tran, Quinn', exact: true }).first().evaluate((heading) => heading.scrollIntoView({ block: 'start' }));
+  await look(teacher, 'laptop-teacher-sees-the-given-week');
+  const quinn = await open(context, studentQuery(STATES_WEEKLY_PATH_STUDENT_ID, 'new'), `${FRAME}:visible`);
+  await quinn.getByText(counted).first().waitFor();
+  await context.close();
+}));
 
 // The front page's own "Teacher: new view" button, then the screens the teacher-view lane's patches change.
 others.push(...SIZES.map(([size, options]) => run(`The teacher's new view, ${size}`, async () => {

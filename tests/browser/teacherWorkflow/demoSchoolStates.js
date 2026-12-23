@@ -14,16 +14,22 @@
  * holds. Each student has two Late Passes. Period 1 is in class now, as Period
  * 3 is, so Devon's Warm-Up is open and the exit ticket opens after it. Everything is invented; the lessons are compiled as a teacher's
  * import is (demoSchoolLessons.js).
+ *
+ * And one week of My Math Path for a third student, Quinn Tran: three sessions
+ * given, two of them finished, so the count a teacher reads can be compared
+ * with the one the student reads.
  */
 import { compileLesson } from './demoSchoolLessons.js';
 import { dateKey, previousSchoolDay } from './fixture.js';
 import { DEMO_ALGEBRA1_CLASS, DEMO_ALGEBRA2_CLASS, DEMO_ASSIGNMENTS } from './demoSchool.js';
+import { weekKeyFor } from '../../../functions/shared/weeklyPathGrade.mjs';
 import { captureAutomaticGradingEvidence, responseInspectionEvidenceDocumentId } from '../../../functions/shared/responseInspector.mjs';
 import { QUESTION_FORMATS_LESSON } from './questionFormatsLesson.js';
 
 const DAY = 86_400_000;
 const PASSES_EACH = 2;
 export const STATES_STUDENT_IDS = Object.freeze(['910029', '910002']);
+export const STATES_WEEKLY_PATH_STUDENT_ID = '910013';
 export const STATES_ASSIGNMENTS = Object.freeze({
   toDo: 'Fv3nQ8rTz1WmK6hXc5Lb',
   upcoming: 'Gp7dS2yBv9NjR4kMw8Ha',
@@ -103,6 +109,31 @@ const toDoLesson = (moving) => ({
   sections: QUESTION_FORMATS_LESSON.sections.map((entry) => (['classwork', 'practice'].includes(entry.role)
     ? { ...entry, questions: [...questionsOf(moving.lesson, entry.role), ...entry.questions] } : entry)),
 });
+
+const GIVEN_WEEK = [
+  { teksCode: 'A.2A', studentLabel: 'Domain and range of a line' },
+  { teksCode: 'A.3B', studentLabel: 'Rate of change' },
+  { teksCode: 'A.5A', studentLabel: 'Solving linear equations' },
+];
+const addWeeklyPath = (fixture, now) => {
+  const studentId = STATES_WEEKLY_PATH_STUDENT_ID;
+  const weekKey = weekKeyFor(now);
+  const sundayNight = new Date(now);
+  sundayNight.setDate(sundayNight.getDate() + ((7 - sundayNight.getDay()) % 7));
+  sundayNight.setHours(23, 59, 0, 0);
+  const sessions = GIVEN_WEEK.map((skill, index) => ({
+    ...skill, slot: index + 1, weeklySlotKey: `given:${index + 1}`, skillId: `teks:${skill.teksCode}`, purpose: 'currentLearning',
+  }));
+  fixture[`weeklyPathGoalSnapshots/${studentId}__${weekKey}`] = {
+    studentId, classId: fixture[`grades/${studentId}`].classId, weekKey, goalSessions: sessions.length, dueAt: sundayNight.getTime(), assignmentState: 'assigned', sessions,
+  };
+  [4, 3].forEach((correctQuestions, index) => {
+    fixture[`pathSessions/demo-${studentId}-${index + 1}`] = {
+      studentId, status: 'completed', completedAt: now, weekKey, weeklySlotKey: sessions[index].weeklySlotKey, weeklySlot: index + 1,
+      sessionKind: 'practice', target: { alignmentKey: sessions[index].skillId }, summary: { completedQuestions: 5, correctQuestions },
+    };
+  });
+};
 
 const correct = { status: 'correct', totalAttempts: 1, timeSpent: 40 };
 const missed = { status: 'expired', partialCredit: 0, totalAttempts: 1, timeSpent: 60 };
@@ -194,5 +225,6 @@ export const addDemoSchoolStates = ({ fixture, now, moving }) => {
       };
     }
   });
+  addWeeklyPath(fixture, now);
   return fixture;
 };

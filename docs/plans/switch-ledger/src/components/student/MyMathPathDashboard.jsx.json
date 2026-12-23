@@ -1,0 +1,5 @@
+[
+{"key":"78d88c50dccd2992","at":"+84","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+{"key":"7a3a9ed85f97781f","at":"+76,2","box":"d","what":"A teacher reading a student's My Math Path sees the student's name and the course, not the student's own greeting. The student's page is unchanged."},
+{"key":"d730ef503631526e","at":"+35,4","box":"d","what":"A teacher reading a student's My Math Path sees the student's name and the course, not the student's own greeting. The student's page is unchanged."}
+]

@@ -7,9 +7,11 @@ import { readFileSync } from 'node:fs';
 
 globalThis.window = { location: { search: '?demo=1&states=1' } };
 const { buildTeacherWorkflowFixture } = await import('../browser/teacherWorkflow/fixture.js');
-const { STATES_ASSIGNMENTS, STATES_STUDENT_IDS, addDemoSchoolStates } = await import('../browser/teacherWorkflow/demoSchoolStates.js');
+const { STATES_ASSIGNMENTS, STATES_STUDENT_IDS, STATES_WEEKLY_PATH_STUDENT_ID, addDemoSchoolStates } = await import('../browser/teacherWorkflow/demoSchoolStates.js');
 const { DEMO_FORBIDDEN_WORDS } = await import('../browser/teacherWorkflow/demoSchool.js');
 delete globalThis.window;
+const { collectWeeklyPathSessions } = await import('../../functions/shared/weeklyPathCompletion.mjs');
+const { weekKeyFor } = await import('../../functions/shared/weeklyPathGrade.mjs');
 const { getAssignmentLifecycle } = await import('../../src/assignmentLifecycle.js');
 const { latePassCandidates } = await import('../../src/platform/rewards/latePassCandidates.js');
 const { assignmentHasHeldTeacherFeedback } = await import('../../src/app/student/assignmentRuntimeHelpers.js');
@@ -74,6 +76,17 @@ test('the one closed for the whole class has a right answer, a wrong one and a b
   const typed = Object.entries(fixture).filter(([path]) => path.startsWith(`grades/${devon}/responseInspectionEvidence/`)).map(([, entry]) => entry)
     .filter((entry) => entry.assignmentId === STATES_ASSIGNMENTS.closed);
   assert.equal(typed.length, 2);
+});
+
+test('a third student was given three weekly Path sessions and finished two, by the server\'s own rule', () => {
+  const weekKey = weekKeyFor(now);
+  assert.equal(STATES_STUDENT_IDS.includes(STATES_WEEKLY_PATH_STUDENT_ID), false);
+  const given = fixture[`weeklyPathGoalSnapshots/${STATES_WEEKLY_PATH_STUDENT_ID}__${weekKey}`];
+  assert.equal(given.sessions.length, 3);
+  assert.equal(new Date(given.dueAt).getDay(), 0);
+  const sessions = Object.entries(fixture).filter(([path]) => path.startsWith('pathSessions/')).map(([path, data]) => ({ id: path.split('/').pop(), data }));
+  assert.ok(sessions.every(({ data }) => data.studentId === STATES_WEEKLY_PATH_STUDENT_ID));
+  assert.equal(collectWeeklyPathSessions({ sessions, weekKey }).completions.length, 2);
 });
 
 test('nothing a student reads in them says test, sample or the like', () => {

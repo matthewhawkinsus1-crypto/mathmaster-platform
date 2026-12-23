@@ -8,7 +8,11 @@
 const refuses = (name) => async () => { throw new Error(`${name} was called under appModuleLoader: nothing is connected.`); };
 const handle = () => ({});
 
-export const httpsCallable = (_functions, name) => (data) => (globalThis.__appModuleCallables?.[name] || refuses(`The callable ${name}`))(data);
+// A test that is about what a screen does with a callable's answer makes that answer up here, by name.
+export const callableAnswers = new Map();
+export const httpsCallable = (_functions, name) => async (data) => (callableAnswers.has(name)
+  ? { data: await callableAnswers.get(name)(data) }
+  : (globalThis.__appModuleCallables?.[name] || refuses(`The callable ${name}`))(data));
 export const getFunctions = handle;
 export const getFirestore = handle;
 export const initializeFirestore = handle;
