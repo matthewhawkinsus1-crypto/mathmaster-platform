@@ -14,7 +14,9 @@ Branch `claude/lane-demo-sample-work` at `5ac5f6ef7`. The eight below keep the h
 | `HELD-DEMO-LAST-TWO` | `b1c80469451d13c7cf997277d2fb7603de09f94181da950fecd8b8a9b51699c2` | `fe5bad927363f784bc448e7adbc8a6cefe3c8a35` | **TAKE**. It is my `CHANGE-3-LAST-TWO.patch`, line for line, so `HELD-DEMO-WORDS` has the change it needed |
 | `DEMO-KEEP-ON-RELOAD` | `3d585217b815671e3770ea3ef0477f2855303b5f71b2db8a2711ab59c3110813` | `d69e00384b0c3342a598742b9bc9b81ea01855ab` | **TAKE** |
 
-**Take all ten together, in the lane's order. Nothing I asked for is left.**
+**Changed at 09:45 UTC, after the look-back below: `DEMO-WORK` and `DEMO-FULL-CLASS` are now TAKE WITH CHANGE.** The change is `CHANGE-4-TWO-CHECKS.patch`, two test files only, put on last. What a visitor sees does not change. The other eight stay TAKE.
+
+**Take all ten together, in the lane's order, with that patch on.**
 
 **`DEMO-KEEP-ON-RELOAD`, on screen.** Started from the start page's own button, a goal set as Devon, then the teacher's tab:
 
@@ -31,6 +33,24 @@ Branch `claude/lane-demo-sample-work` at `5ac5f6ef7`. The eight below keep the h
 **Asked by the lanes lead, and checked in a browser:** Back inside the app does not bring the reset back; a link copied after starting has no reset in it, and nobody who opens it loses work.
 
 **Which files need the integrator's word.** `DEMO-KEEP-ON-RELOAD` changes nothing a product screen shows. But it changes `tests/browser/teacherWorkflow/fakeFirestore.js`, which the lanes lead has asked the integrator for, and I found no go-ahead recorded. `DEMO-WORK` changes it too, with `demoSchoolAlgebraTwo.js`, on the same ask, and four I found on no list: `demoSchoolSeed.js`, `movingNotesLesson.js`, `schoolClock.mjs` and the harness's `vite.config.mjs`.
+
+**The look-back: every check these patches edit** (asked 09:27 UTC). Two were weaker than they need be. [`CHANGE-4-TWO-CHECKS.patch`](ll-audit-demo-school/CHANGE-4-TWO-CHECKS.patch) tightens both, sha256 `284f5044b04076a39b4220ee55278449cb3536088d2ce9abe0e175b1c3ce2d95`, on last: `eea9762b1497f169bdefeab6925d15003c7e6a73` on `e8dc866bb`.
+
+| Check, already on the preview | Old and new | The preview's own copy, on the patched tree | Broken by itself |
+| --- | --- | --- | --- |
+| `harnessSchoolClock.test.mjs`, `OWN_CLOCK` (`DEMO-WORK`, `d3ad1cbdef0c`) | Every driver uses the school clock. New: `demoEveryScreen.mjs` is let off, if its source holds the words of its own clock check | Red, exit 1, on `demoEveryScreen.mjs` only. **The lane's page does not say so** | **Lets three faults through:** the stop turned into a message, commented out, or never true. Red only when the line is deleted. The old rule is as loose: an import commented out, or not used, passes it. Tightened: all three red |
+| `preview-new-student-view-drive.mjs`, line 170 (`HELD-DEMO-WORDS`) | "13 lessons", exact. New: "19 lessons", exact | Not run by me; it waits for 13 and the Library shows 19. The lane's page says so | As strict: one exact number |
+| `DEMO_FORBIDDEN_WORDS` in `demoSchool.js`, read by five test files and two drivers (`DEMO-TRUE-SCREENS-2`) | One word added, "placeholder" | Passes | Stricter |
+| `DRIVER_LESSONS` in `ciAreas.mjs` (`HELD-DEMO-CI-LIST`) | Four lessons added | Without them `ciPlan.test.mjs` is red | Wider: more changes start the browser checks |
+
+`schoolClock.mjs` only exports a function it already had. No other test, driver or workflow that was on the preview is edited.
+
+| Check new in this set, edited by a later patch of it | Finding |
+| --- | --- |
+| `demoSchoolWork` and `demoSchoolClassroom` (`DEMO-FULL-CLASS`, `d959bfb9f6b0`) | **One thing lost.** The first cut checked the tries the live room shows; the edit dropped it. With every student shown on 7 tries, both files pass. The patch puts it back, for both classes: red at 7 and at 0. A class that has not met shown at work is still caught |
+| `demoSchoolWork` (`DEMO-CLASSROOM`) | As strict: everyone but the Lab class, by name |
+| `demoSchoolClock` (`DEMO-KEEP-ON-RELOAD`) | Only adds |
+| `demoEveryScreen.mjs` (four patches) | By reading only: screens leave the "waiting" list as they fill, and two untruths are added. Not broken one by one |
 
 **CI's browser checks: running.** No workflow opens the demo school itself, but many load the test school files these patches change. The shared runner is replaying the 22 jobs of `student-teacher-journeys` first. My full suite on the ten follows. Results go here.
 

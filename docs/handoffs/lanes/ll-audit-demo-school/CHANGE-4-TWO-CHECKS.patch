@@ -1,0 +1,26 @@
+diff --git a/tests/platform/demoSchoolClassroom.test.mjs b/tests/platform/demoSchoolClassroom.test.mjs
+index b4bf56270..9e866523b 100644
+--- a/tests/platform/demoSchoolClassroom.test.mjs
++++ b/tests/platform/demoSchoolClassroom.test.mjs
+@@ -69,6 +69,8 @@ test('one teacher is in one room at a time, and it is the class of thirty as the
+   assert.deepEqual(times.filter(([start, end]) => start <= '11:00' && end > '11:00').map(([, , period]) => period), ['Period 3']);
+   const inRoom = under('presence/').map(([place, live]) => ({ student: school[`grades/${place.split('/')[1]}`], live }));
+   assert.ok(inRoom.filter(({ student }) => student.classId === 'c-alg2-p3').length >= 24);
++  // The tries shown are the student's own, on the question they are at.
++  inRoom.forEach(({ student, live }) => assert.equal(live.currentAttempts, student.gradesByAssignment[live.assignmentId][live.questionIndex]?.attemptCount || 0));
+   inRoom.forEach(({ student, live }) => assert.deepEqual(
+     [...live.questionStates].flatMap((state, index) => (state === '.' ? [] : [`${index} ${state}`])),
+     Object.entries(student.gradesByAssignment[live.assignmentId]).map(([index, mark]) => `${index} ${{ correct: 'c', attempted: 'a', expired: 'x' }[mark.status]}`),
+diff --git a/tests/platform/harnessSchoolClock.test.mjs b/tests/platform/harnessSchoolClock.test.mjs
+index ccf9f9b53..ccde02538 100644
+--- a/tests/platform/harnessSchoolClock.test.mjs
++++ b/tests/platform/harnessSchoolClock.test.mjs
+@@ -30,7 +30,7 @@ const OWN_CLOCK = {
+   'tests/browser/teacherWorkflow/warmupReopenJourneys.mjs': /clock\.(install|setSystemTime|setFixedTime|fastForward|runFor)/,
+   // It opens the preview, whose own page sets the school's clock (demoWork/pageClock.js), as a visitor does on any
+   // date: the check stops unless the page reads a Wednesday at 11 without a clock from here.
+-  'tests/browser/teacherWorkflow/demoEveryScreen.mjs': /clock\.weekday !== 3 \|\| clock\.hour !== 11/,
++  'tests/browser/teacherWorkflow/demoEveryScreen.mjs': /\n {2}if \(clock\.weekday !== 3 \|\| clock\.hour !== 11\) throw new Error\(/,
+ };
+ 
+ const walk = (dir) => readdirSync(dir).flatMap((name) => {
