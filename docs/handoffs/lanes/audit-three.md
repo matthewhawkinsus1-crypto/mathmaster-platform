@@ -2,6 +2,27 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## The Action Center's missing rows, re-cut: TAKE WITH ONE CHANGE
+
+**Covers:** `claude/lane-polish-fixes-teacher-data` @ `b89ecd4a5`, `ACTION-CENTER-STILL-CHECKING` `0a86780e50a9`, on main `44403d0d1fe9` after `ACTION-CENTER-TABLE` and `ACTION-CENTER-EMPTY-WORDS`. My tree is the lane's: `5d977e0ed270`.
+
+My change is in: a Test two teachers' classes share gets its own sentence, said last. 40 tests and the ledger pass.
+
+**The lane's addition brings the old fault back in one case.** When every class on the Test is this teacher's and the server still refuses it, the page says "Some actions could not be loaded. Reload the page to try again." The lane took that for a failure that will pass. It is not: the server also refuses a Test, every time, when its first student work was done in another teacher's class, whatever classes it has now. The server's own test holds that rule (`tests/integration/testCycleOtherTeacher.test.mjs`; I ran it on the emulator, 14 of 14). So the teacher would again be told to reload, for good, and reloading would never help.
+
+The lane is right that "is also given to another teacher's class" would be untrue there. So one sentence should fit both cases:
+
+1. `src/platform/teacher/actionCenterReads.js`: a refused Test with any class of this teacher's is `'shared'`: `return (assignment.assignedClassIds || []).some((classId) => mine.has(classId)) ? 'shared' : 'ready';`
+2. `src/components/teacher/TeacherActionCenter.jsx`: **"Retests are not shown here for a Test that another teacher’s class has, or has already worked on."**
+3. `tests/platform/actionCenterStillChecking.test.mjs`: the new sentence, and the case where every class is this teacher's expects it.
+4. The note's table and paragraph, and the ledger records.
+
+Any refusal that is not one of those two answers still says "could not be loaded". Tried 1 to 3: 40 tests pass.
+
+**Not run:** this re-cut on a screen, its first load, and the whole suite, which the lane is running.
+
+**For the owner, in place of the shared-Test sentence I gave before:** "For a Test another teacher's class has, or has already worked on, may the Action Center say *Retests are not shown here for a Test that another teacher’s class has, or has already worked on.*?"
+
 ## Coordinator reports, held and switched off: EV-1, EV-1C and CR-1
 
 **Covers:** `claude/lane-coordinator-reports-design` @ `299157891`, on main `e9327740c`. Every sha256 and tree I rebuilt is the lane's, but for `EV-1C` with `EV-1-VITE`, whose joint tree the lane does not give (mine: `17636fdafb9d`).
