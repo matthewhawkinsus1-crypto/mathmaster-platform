@@ -1,6 +1,6 @@
-From 6cbee786cf64390a904b31a85d72913132fbfd1a Mon Sep 17 00:00:00 2001
+From b5dbbcc174b4086b74afdfdefc752966836cd8a2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 09:39:12 +0000
+Date: Wed, 23 Dec 2026 11:01:36 +0000
 Subject: [PATCH 1/2] STAAR view: every word takes the student's colour choice
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
@@ -328,11 +328,11 @@ index 393b9785e..2c4998665 100644
 2.43.0
 
 
-From 48cf7e9092c96abee53ae7d6d39a20efaf956ad7 Mon Sep 17 00:00:00 2001
+From 4eb552dbe96eeebc38d974d223bff11ebbe267f1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 09:39:13 +0000
-Subject: [PATCH 2/2] Ledger: STAAR view: every word takes the colour choice,
- box a
+Date: Wed, 23 Dec 2026 11:01:38 +0000
+Subject: [PATCH 2/2] Ledger: STAAR view: every word takes the student's colour
+ choice, box a
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---

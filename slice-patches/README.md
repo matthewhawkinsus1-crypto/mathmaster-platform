@@ -199,12 +199,12 @@ Each ran with its patch and on main, at 1366 by 768 and, where height matters, 6
 
 ## Two held patches: STAAR view's colour choices
 
-**Held, each for the owner's own yes. Not for audit yet:** the full suite and the first-load count are still to run. Base: main `2e9ff54b9927`. The second goes on top of the first; the first can land by itself.
+**Held, each for the owner's own yes. Not for audit yet:** the test folders, CI's browser jobs and the first-load count are still to run. Base: main `c9734b4b6bbe`. The second goes on top of the first; the first can land by itself. On each of these cuts, `switchLedger.test.mjs`, `staarShell.test.mjs` and `audit:theme-colors` exit 0. **The browser results below are from the cuts on main `2e9ff54b9927`;** the patches' own lines are the same.
 
 | Patch | What a student sees | sha256 | Tree |
 | --- | --- | --- | --- |
-| `STAAR-ANSWER-BOX-COLOURS` | What they type in an answer box takes their colour choice. On main it is 1.01 to 1.61 to 1 in the three dark choices, where words need 4.5 | `36798527307846ffb1cd18ccc1e6a8093a0a7fec22effc328bf34a3e50bbd825` | `0b63f5a468fd53cf66df92957cb7a7ee4add7ac0` |
-| `STAAR-EVERY-WORD-COLOURS` | Every other word on the screen does too, and the Settings, Notepad, references and Work View windows | `952a7c1d2b68895b50b3dadf9935fac47bb266d74dc8ef21cd1734a5df331700` | `589535aca93e38b35413a56b5704a8488ea1ce63` |
+| `STAAR-ANSWER-BOX-COLOURS` | What they type in an answer box takes their colour choice. On main it is 1.01 to 1.61 to 1 in the three dark choices, where words need 4.5 | `3c7a8f2ddc20af10d52e3ebe5be068b3fccf0169bf2f01a7398ecf1f19c30263` | `1975cd40bd36921031d638f3cda29b37b26ca85d` |
+| `STAAR-EVERY-WORD-COLOURS` | Every other word on the screen does too, and the Settings, Notepad, references and Work View windows | `7b02d4aa3a051450d23ccad40514315f900a6868d7d61d4be79dd79ea7623c69` | `9f09b6cbcbcdb9b9f367ed37bc532e3482ffce9c` |
 
 **For the owner: in a colour choice, right and wrong are no longer green and red.** They are told by words and marks. Wrong on the left, right on the right:
 
