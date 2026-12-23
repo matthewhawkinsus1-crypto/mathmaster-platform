@@ -39,7 +39,7 @@ Smaller things seen, not patched:
 
 - **Music:** only on the teacher's computer. Correct.
 - **Effects:** only on students' computers. Correct.
-- **The announcer at the end of a round plays on the teacher's computer, not the students'.** `docs/handoffs/lanes/live-challenge-sound.md` records that the owner chose this. The newest instruction says students' computers. **The owner should say which.** Nothing was changed.
+- **The announcer at the end of a round plays on the teacher's computer.** Correct: the owner confirmed it on 23 December (Q325, through the integrator). Nothing changes.
 
 ## What was played
 
@@ -58,7 +58,7 @@ In the order recommended:
 | D-1 | **A small class gets a real show.** With 2 to 5 students, setup suggests Full standings. The teacher still chooses. (The podium itself is settled: the owner's Q180 says it is never empty.) | The first game a visitor sees is a small one, and today it hides the race. | Small |
 | D-2 | **Fill the empty half of the class screen in a Standard round** with the race: a lane for each student, moving as answers lock. The rushes already have one. | Standard looks plain beside the rushes. | Medium |
 | D-3 | **A round-end moment.** Points count up, places slide, then the standings settle. | Today the numbers simply change. | Medium |
-| D-4 | **Use the announcer recordings we already have:** round 1 to 3, final question, tied up, winner. | It costs no new recording and sounds like a game show. The owner chooses which, and on which computer. | Small |
+| D-4 | **Use the announcer recordings we already have:** round 1 to 3, final question, tied up, winner. | It costs no new recording and sounds like a game show. They would play on the teacher's computer, as the announcer does (Q325). The owner chooses which. | Small |
 | D-5 | **A class goal beside the race:** "The class has solved 18 of 24." | Every student adds to it, so nobody is only losing. | Small |
 | D-6 | **Race-friendly questions for Algebra II:** pick those with one or two answer boxes, or give more time. | Seven boxes in 25 seconds is not a race. | Medium |
 | D-7 | **Name what went well on the finish screen:** "Most improved round", "Longest streak". Shown, never paid (LC-5), and no places named below the top 3 (LC-6). | More students leave with something. Names only what is good. | Small |
