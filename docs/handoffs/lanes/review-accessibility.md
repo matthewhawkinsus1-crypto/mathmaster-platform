@@ -1025,6 +1025,32 @@ First load by content, measured before the re-cut: the same 740 files, budgets m
 | --- | --- | --- | --- | --- | --- |
 | F63 | MINOR | 2.4.11 (WCAG 2.2) | **SHOWN** with the two patches on; the message is main's own and they do not touch it. The message after each attendance mark lies over the top right of the page for five seconds, and on a phone over the top. A teacher moving on by keyboard meets buttons under it: Present, Late, Excused and Unexcused on Attendance History, "Close Classwork" in Live Classroom | Keyboard teachers | Not cut: `src/ui/Toast.jsx` is every screen's. A place that covers no controls, or none for a mark already shown in its row |
 
+# Part 17: main moved to `c9734b4b6bbe` (23 December)
+
+**All eleven held patches apply to `c9734b4b6bbe` unchanged. None needs a re-cut.** The merges changed 137 files since `2e9ff54b9927`; none is a file a patch here touches. The STAAR patches touch none of the 137 either, but were not applied again for this check.
+
+| Patch | Applied on | Tree on `c9734b4b6bbe` |
+|---|---|---|
+| TEKS-COURSE-CHOSEN-SAID | main alone | `211d59cefa3b` |
+| TEKS-PATHWAY-KEEPS-PLACE | main alone | `98b28fccdd2a` |
+| TEKS-PATHWAY-WORDS | main alone | `72ec9db7bc39` |
+| DISCIPLINE-PRESS-SAID | main alone | `ecbadc8551df` |
+| DISCIPLINE-HELD-KEY-ONCE-AFTER-PRESS-SAID | after PRESS-SAID | `3a3659430cc7` |
+| DISCIPLINE-UNDO-KEEPS-PLACE-AFTER-PRESS-SAID | after PRESS-SAID | `3562f276e7e6` |
+| ATTENDANCE-FIRST-MARK-WORDS | main alone | `7a185649d9a2` |
+| ADD-A-REWARD-NOT-IN-ERROR | main alone | `927a4bb23d45` |
+| REWARD-SUGGESTION-KEEPS-PLACE-AFTER-ADD-A-REWARD | after ADD-A-REWARD | `ebeecc08e41e` |
+| LIVE-ATTENDANCE-KEEPS-PLACE | main alone | `518c67e2eb6c` |
+| ATTENDANCE-HISTORY-KEEPS-PLACE | main alone | `db28af841bf2` |
+
+**All eleven together** on `c9734b4b6bbe`: tree `dabf73bac19f65664b58b370f0ede702ca6eb097`. `switch-ledger.mjs --base c9734b4b6bbe` exit 0, `npm run lint` exit 0, `audit-theme-colors.mjs` exit 0. When they go in together, the ledger's own record files collide for TEKS-PATHWAY-KEEPS-PLACE, TEKS-PATHWAY-WORDS and DISCIPLINE-UNDO-KEEPS-PLACE: the code applies, and the records are written again by the script.
+
+**CI's browser jobs.** All 27 jobs chosen for these patches load a file that moved (traced through each check's imports: `App.jsx`, `TeacherWorkspace.jsx`, the shared graders or the switches file), so all 27 are owed again on `c9734b4b6bbe`. The run in progress is on `2e9ff54b9927` and is evidence for that commit only.
+
+**Still owed on `c9734b4b6bbe`, so no patch here is READY yet:** the 27 browser jobs, `tests/platform`, `tests/tools`, CI's other plain checks, and the first load by content.
+
+**For the owner, with ATTENDANCE-HISTORY-KEEPS-PLACE:** on Attendance History, a student's buttons no longer turn gray for the moment a mark saves. They still take no second press until it is saved.
+
 # Comparison, all parts
 
 ## Against the conformance report draft
