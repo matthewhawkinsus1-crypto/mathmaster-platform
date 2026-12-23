@@ -2,6 +2,33 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Records for stacked patches, and late-answer slice 3 re-cut (23 December 2026)
+
+**The rule from the lanes lead, from now on:** for patches that land in one pull request, the switch ledger is run on the whole stack against main as well as on each patch.
+
+**`LEDGER-EXIT-TICKET-PAIR-TOGETHER`: TAKE.** Branch `claude/lane-polish-fixes-assignments-library` at `5f9c38f68`, sha256 `645afa01a87c`, on main `c9734b4b6bbe` after `EXIT-TICKET-TIMING-ENDS` (`ec991bd71a07`) and `EXIT-TICKET-BACK-UNTIMED` (`6b1f5f8e345f`). Trees `efa091c98108`, `e35e0f26dc97`, `3115bc57a438`; the last is the lane's. It changes one record file and no code. Without it the ledger on the pair is exit 1 (2 changes with no record, 4 records gone); with it, exit 0. Its words name both changes. It is only for landing the two in one pull request.
+
+**Every stack I have confirmed, whole, on main `5e709c6d28ac`:**
+
+| Stack | Ledger on the whole |
+| --- | --- |
+| Solver support, thirteen, as they are | **exit 1** |
+| The same with `ALTERNATIVE-ONE-PULL-REQUEST-LEDGER-RECORDS` | exit 0 |
+| Discipline: press said, then undo keeps place | **exit 1**: needs joined records if both go in one pull request |
+| Discipline: press said, then held key once | exit 0 |
+| Add a reward, then reward suggestion | exit 0 |
+| `EV-1` pair; with `EV-1C`; `CR-1` pair; all five | exit 0 each |
+| The live room four | exit 0 |
+| Landing 01 and 02; 02 with the double-click cure | exit 0 each |
+
+**`LATE-TEST-ANSWERS-3-DEVICE-COPY`, re-cut: CONFIRMED.** Branch `claude/lane-review-student-chromebook-day` at `764244359`, sha256 `b16f67cff3ed`. Trees of slices 1 to 4 on `c9734b4b6bbe`: `9c50dfcdb07e`, `1bec825916c6`, `4acc4b87153a`, `da00458d157a`; on `5e709c6d28ac`: `e8da516745ba`, `84d20abfe11a`, `e3f0f70ce8a1`, `5136b261bdcd`. All are the lane's. Slices 1, 2 and 4 are the files I had confirmed.
+
+- **What was wrong, and I had missed it:** three stand-ins that browser checks use in place of the exam service lacked a function the slice adds, so `secureResults.mjs` never loaded. I confirmed the slice without running that check. It passes now, 350.
+- **What changed:** that function in the three stand-ins, and a new test. No line of `src/`.
+- **The new test finds the stand-ins by search,** in the checks' own configurations, not by a list. It finds all four of today's. I took the function out of each of the three in turn: red each time, naming the file. Its limit: a future check that swaps the service in some other way than these configurations do is not seen (I tried one; it stays green).
+- **What I ran on `5e709c6d28ac`,** with the held save patch on top: 2,125 related tests, 0 fail, 0 skipped; CI's `pass3-secure-screens` job, everything green except the known resize failure, whose journey then ran to its end by the way described to the lead.
+- **Owed by the lane:** the full suite and CI's other browser jobs.
+
 ## Main moved to `5e709c6d28ac`: what still applies (23 December 2026, 11:40 UTC)
 
 Main differs from `c9734b4b6bbe` in four files, all about the order of a quotient of functions. None of the patches below names that code. Each patch file is unchanged and applies clean from scratch; the verdicts stand. **Applied only:** I ran no test on this main yet.
