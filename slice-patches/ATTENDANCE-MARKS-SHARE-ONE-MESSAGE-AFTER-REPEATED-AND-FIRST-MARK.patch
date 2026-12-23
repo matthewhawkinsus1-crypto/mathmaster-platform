@@ -1,12 +1,12 @@
 diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json
-index cff10de2f..6f21577e1 100644
+index cff10de2f..d8f143115 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json
 @@ -1,4 +1,4 @@
  [
  {"key":"285ec4e018822bf7","at":"+253","box":"a","what":"The first attendance mark of a day is not called a correction (accessibility review, P58). Words only; waits for the owner's yes; notes/attendance-first-mark-words.md"},
 -{"key":"dc024cb31fb3f5c1","at":"+256,4","box":"a","what":"The first attendance mark of a day is not called a correction (accessibility review, P58). Words only; waits for the owner's yes; notes/attendance-first-mark-words.md"}
-+{"key":"a8f4d5d15d34ee34","at":"+256,6","box":"a","what":"The first attendance mark of a day is not called a correction (P58; waits for the owner's yes; notes/attendance-first-mark-words.md). Merged with: A first attendance mark and a correction share one message instead of leaving two up (accessibility review, F63). Errors and an extension that needs a look keep their own."}
++{"key":"99a5b13d19092dcd","at":"+256,7","box":"a","what":"The first attendance mark of a day is not called a correction (P58; waits for the owner's yes; notes/attendance-first-mark-words.md). Merged with: a first mark and a correction share one message instead of leaving two up (accessibility review, F63). Errors, and each extension that needs a look, keep their own."}
  ]
 diff --git a/docs/plans/switch-ledger/src/ui/Toast.jsx.json b/docs/plans/switch-ledger/src/ui/Toast.jsx.json
 index a41dea555..f08e01191 100644
@@ -24,15 +24,16 @@ index a41dea555..f08e01191 100644
  {"key":"c964b7a3c742f85f","at":"+5","box":"d","what":"A question the app asks (are you sure?) is no longer answered by the press that asked it: the second press of a double-click or double tap, a held Enter, or a finger already down."}
  ]
 diff --git a/src/app/teacher/controls/attendanceExtensionControls.js b/src/app/teacher/controls/attendanceExtensionControls.js
-index 1634ba004..3e7a4e769 100644
+index 1634ba004..6078695dd 100644
 --- a/src/app/teacher/controls/attendanceExtensionControls.js
 +++ b/src/app/teacher/controls/attendanceExtensionControls.js
-@@ -257,6 +257,8 @@ export function createAttendanceExtensionControls(
+@@ -257,6 +257,9 @@ export function createAttendanceExtensionControls(
                : event.evidence?.priorMark
                  ? 'The prior mark stays in the record; any earned extension was reconciled.'
                  : 'Any earned extension was reconciled.',
-+            // Marks one after another share one message (ui/Toast.jsx); one that needs a look keeps its own.
-+            ...(reviewCount > 0 ? [] : ['attendance']),
++            // Marks one after another share one message (ui/Toast.jsx). Each that needs a look keeps its own: two students'
++            // read alike, and the second must not hide the first.
++            reviewCount > 0 ? `review ${record?.id}` : 'attendance',
            );
          }
          return record;
@@ -71,10 +72,10 @@ index c561e3bb0..92023a238 100644
      toastInfo: (title, message) => showToast({ tone: 'info', title, message }),
      toastWarning: (title, message) => showToast({ tone: 'warning', title, message }),
 diff --git a/tests/browser/teacherWorkflow/privateControlsJourneys.mjs b/tests/browser/teacherWorkflow/privateControlsJourneys.mjs
-index df9306a87..17c5bf551 100644
+index f3934fe0c..1ec28cb68 100644
 --- a/tests/browser/teacherWorkflow/privateControlsJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/privateControlsJourneys.mjs
-@@ -699,10 +699,16 @@ const attendanceMessageJourney = async (viewport) => {
+@@ -701,10 +701,16 @@ const attendanceMessageJourney = async (viewport) => {
    expect(label, (await saved()) === before + 4, `four marks saved (${await saved() - before})`);
    expect(label, most === 1, `one message up at a time (${most})`);
    expect(label, (await page.evaluate(() => window.__mmSaid)) === 4, `each was said (${await page.evaluate(() => window.__mmSaid)})`);
@@ -117,10 +118,10 @@ index 7d67dc5dc..f70722d3b 100644
  test('a quiet record still says nothing', async () => {
 diff --git a/tests/platform/attendanceMarksShareOneMessage.test.mjs b/tests/platform/attendanceMarksShareOneMessage.test.mjs
 new file mode 100644
-index 000000000..536487477
+index 000000000..1a81211bc
 --- /dev/null
 +++ b/tests/platform/attendanceMarksShareOneMessage.test.mjs
-@@ -0,0 +1,98 @@
+@@ -0,0 +1,109 @@
 +// A FIRST MARK AND A CORRECTION SHARE ONE MESSAGE (accessibility review, F63; src/ui/Toast.jsx).
 +//
 +// They say different things, so neither took the other's place and two lay over the students still to mark. What needs
@@ -173,7 +174,8 @@ index 000000000..536487477
 +const FIRST = ['Attendance recorded', 'Any earned extension was reconciled.'];
 +const CORRECTION = ['Attendance correction saved', 'The prior mark stays in the record; any earned extension was reconciled.'];
 +/** One mark, saved through the app's own handler and said through its own messages. */
-+const mark = (priorMark, save = async ({ event }) => ({ ...event, id: 'e1' })) => {
++let saved = 0;
++const mark = (priorMark, save = async ({ event }) => { saved += 1; return { ...event, id: `e${saved}` }; }) => {
 +  const api = view.output.props.value;
 +  const [, , record] = controls(
 +    (...words) => api.toastError(...words), (...words) => api.toastSuccess(...words), { role: 'teacher', email: 'pat@school.example' },
@@ -218,4 +220,14 @@ index 000000000..536487477
 +  await mark(null);
 +  await mark('present');
 +  assert.deepEqual(shown(), [['Attendance correction saved', '1 extension would have shortened — review before changing.'], CORRECTION]);
++});
++
++test('two students who each need a look are said twice, though the words are the same', async () => {
++  globalThis.__wouldShorten = 1;
++  await mark('present');
++  await mark('present');
++  globalThis.__wouldShorten = 0;
++  await mark('present');
++  const review = ['Attendance correction saved', '1 extension would have shortened — review before changing.'];
++  assert.deepEqual(shown(), [review, review, CORRECTION]);
 +});

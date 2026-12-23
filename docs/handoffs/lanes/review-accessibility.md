@@ -1254,7 +1254,7 @@ sha256 `980fc0664d755b8becd028b82e1c85d44d1a2e09199206923fb2c65e0fbe16f4`, tree 
 - **No message when the save went through:** nothing is covered. The teacher relies on the row. A failure, or an extension that needs a look, would still be said. A screen reader would then need to hear the change from the row, which must be built with it.
 - **If it is kept, a smaller question (audit three's):** the box no longer moves when the same message comes again, so a teacher watching it sees no sign of the second save. The words could fade in each time, except for people who ask for less motion. Not cut.
 
-**Audit three: TAKE once the owner says yes** (tree `459c2efc6335` on `480698680928`).
+**Audit three: TAKE once the owner says yes** (tree `459c2efc6335` on `480698680928`), **but only together with part 25's patch.**
 
 # Part 22: main moved to `474dd9eef5ed` (23 December)
 
@@ -1373,19 +1373,23 @@ The 38 run on the fourteen and today's main, not again on the eleven and `c9734b
 
 **`slice-patches/ATTENDANCE-MARKS-SHARE-ONE-MESSAGE-AFTER-REPEATED-AND-FIRST-MARK.patch`** (F63, box a: it needs the first-mark words, which wait for the owner). **HELD**, for the integrator's word on `src/ui/Toast.jsx` too.
 
-sha256 `599561a5ff3921643bf0cff54aa9bba589429cc3a8a4e142e74bef6961a59f69`. On main `0d0883f236ff` with the two question patches, REPEATED-MESSAGE and ATTENDANCE-FIRST-MARK-WORDS under it: tree `db2936005a14`, ledger exit 0. On all fourteen with the two joins: tree `567bf9c701b632fa2d7a232a1a3bea8bcc1a3d9c`, `ledger:switches` exit 0. Neither patch under it was cut again.
+sha256 `6fa67f91f0073ca18e9585aadf4b7bd9653a660f4a44422fe1748de13b4945f5` (second cut; the first was `599561a5ff39`). On main `0d0883f236ff` with the two question patches, REPEATED-MESSAGE and ATTENDANCE-FIRST-MARK-WORDS under it: tree `c054fe843d82`. On all fourteen with the two joins: tree `fba3fabdb622ba30fece5cea6ceda40349a0f222`, `ledger:switches` exit 0.
 
-**What changes.** A plain "saved" message about attendance takes the place of the last one, whatever its words. **What keeps its own message:** a mark that failed to save, every time it fails, and "1 extension would have shortened — review before changing", which the next mark does not push away.
+**What the first cut got wrong, found by audit three:** two students who each have an extension that needs a look give the very same words, so the second message took the first one's place and a teacher could miss a student. The fault comes from REPEATED-MESSAGE (`980fc0664d75`); each such message now has a place of its own.
+
+**So `980fc0664d75` must not land without this patch.** The two question patches, REPEATED-MESSAGE, ATTENDANCE-FIRST-MARK-WORDS and this one land together: the ledger is exit 0 for the five against main, and exit 1 for this one against its parent alone.
+
+**What changes.** A plain "saved" message about attendance takes the place of the last one, whatever its words. **What keeps its own message:** a mark that failed to save, every time it fails, and every "1 extension would have shortened — review before changing", one for each mark, which no later mark pushes away.
 
 **An existing test is edited, named here as the rule asks:** `tests/platform/attendanceFirstMarkWords.test.mjs` (this lane's own, from the patch under it), three expected values. The first mark, the correction and the Live Classroom mark each now also expect a third word, `'attendance'`, the place they share. The words a teacher reads are expected exactly as before, so it is stricter. Its old copy against this change is red at those three places and no other.
 
-**Checked.** New unit test 4 of 4, through the app's own handler; without the change 3 are red. 9 deliberate breaks, all caught. Journey P9 has one check more, a first mark and then a correction: without the change two messages at 1440, 1366, 820 and 390 (exit 1), with it one (exit 0, 24 checks). Lint and theme colors exit 0.
+**Checked.** New unit test 5 of 5, through the app's own handler; the new one, two marks that each need a look, is red on the first cut. 12 deliberate breaks, all caught. Journey P9 has one check more, a first mark and then a correction: without the change two messages at 1440, 1366, 820 and 390 (exit 1), with it one (exit 0, 24 checks). Lint and theme colors exit 0.
 
 | First load, compressed, by content | Sign-in | Student Home | Teacher Home |
 |---|---|---|---|
-| This patch adds | +20 | +20 | +32 |
+| This patch adds | +20 | +20 | +33 |
 | All fourteen | +210 | +215 | +218 |
-| **All fifteen** | **+230** | **+235** | **+250** |
+| **All fifteen** | **+230** | **+235** | **+251** |
 
 After the 38 browser jobs on the fourteen, the jobs that load `Toast.jsx` or the attendance controls are run again with this one.
 
@@ -1401,7 +1405,7 @@ After the 38 browser jobs on the fourteen, the jobs that load `Toast.jsx` or the
 | Corrected check, with the patch | exit 0, 76 checks |
 | Corrected check, main's Test screen | exit 1, 16 findings at every size |
 
-The patches on top of it apply unchanged (REPEATED-MESSAGE: tree `8882342da072`). **All fifteen with the two joins: tree `cb0882fb269fdd66b00e4b50a026c487bc2c2dae`,** ledger and lint exit 0; it replaces `567bf9c701b6`, from which only P8's check differs. (For one commit, `141e7c2c7`, this line named the wrong tree, `b940d306960b`.)
+The patches on top of it apply unchanged (REPEATED-MESSAGE: tree `8882342da072`). **All fifteen with the two joins: tree `cb0882fb269fdd66b00e4b50a026c487bc2c2dae`,** ledger and lint exit 0 (since then `fba3fabdb622`, part 25); it replaces `567bf9c701b6`, from which only P8's check differs. (For one commit, `141e7c2c7`, this line named the wrong tree, `b940d306960b`.)
 
 **The 38 jobs run on the fourteen with the old check,** so private-controls is expected to be red there at that one line. It is run again on the fifteen.
 
