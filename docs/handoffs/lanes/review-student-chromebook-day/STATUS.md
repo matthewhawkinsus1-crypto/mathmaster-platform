@@ -1,12 +1,16 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-23 18:20 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
+As of 2026-12-23 19:18 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
 applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answer slices **CONFIRMED** as cut on `480698680928` (`on-0d0883f2/` differs by ledger rows and one note paragraph).
 
 **`main` is `0d0883f236ff`** (from `git ls-remote`), after `480698680928` (#902, #943) and `474dd9eef5ed` (#942). The held retry draft, the join, the
 Q215 words and the own-numbers fix apply to all three unchanged. The late-answer slices did not: their rows in one ledger file met #943's. They are cut
 again in `on-0d0883f2/`: ledger rows, and a paragraph in the note on a Test on hold; no line of code or test. Everything together
 on `0d0883f236ff`: tree `27e6e5c4f89a`, ledger 0.
+
+**`main` moved to `7ce89961f5ce` at 19:13 UTC** (#951). Every patch applies with the same sha256; none touches a file it changed; ledger 0 for each alone and all together: `c5dee79c2e1d`, with the Warm-Up and
+bell words `81037c269e52`. Slices 1 to 4 in order `cf21863c6407`, `22287684ac0b`, `6871a8e34fdd`, `63685fc0cdf1`; own numbers `7254dfbc9e40`, retry filled in `0d7b221ef960`, Q215 `2ba3317c18d9`,
+Warm-Up `efb96f56022e`, bell `a9e8477ba06e`. The run below stays on `716113f5d045`; what it owes the newest `main` runs after it.
 
 **`main` moved to `716113f5d045` at 18:02 UTC** (#949). Every patch applies unchanged; ledger 0 for each alone and all together: `1870b6bb1d43`, with the Warm-Up and bell words `3ce8549a5e10`. Slices 1 to 4
 in order `42d5e243bc8c`, `abf309beb28f`, `facb540cc381`, `22fafe86e1f6`; own numbers `318e28af9df3`, retry filled in `b5161d8396e0`, Q215 `b9d8afef352b`, Warm-Up `7823be2caf53`, bell `9ad9b54101ff`. Its
