@@ -2,6 +2,16 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## The Action Center's missing rows, second re-cut: CONFIRMED
+
+**Covers:** `claude/lane-polish-fixes-teacher-data` @ `fb8f98660`, `ACTION-CENTER-STILL-CHECKING` `4a9b612bf4de`, on main `44403d0d1fe9` after `ACTION-CENTER-TABLE` and `ACTION-CENTER-EMPTY-WORDS`. My tree is the lane's: `3f8c72d73c07`.
+
+The difference is what I asked for: any refused Test with a class of this teacher's says the one sentence, the test expects it, and the note and a comment say why. 40 tests and the ledger pass. When I make such a Test say "could not be loaded" again, two tests go red.
+
+**Not run on this re-cut:** a screen, first load, the whole suite. The lane saw both cases on a screen.
+
+**For the owner:** the questions in the verdicts below, with this sentence for a Test another teacher's class has or has worked on: *Retests are not shown here for a Test that another teacher’s class has, or has already worked on.*
+
 ## Grade Export's "Select all" words, re-cut: CONFIRMED
 
 **Covers:** `claude/lane-polish-fixes-teacher-data` @ `8bd2f0b2d`, `GRADE-EXPORT-SELECT-WORDS` `d5bbdeb39b52`, on main `e9327740c`. My tree is the lane's: `18a5240aa393`.
