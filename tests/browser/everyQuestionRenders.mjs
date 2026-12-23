@@ -43,6 +43,7 @@ import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { holdDevServerSocket } from './support/devServerSocket.mjs';
 import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -292,6 +293,8 @@ const openPage = async (device, { textScale = 1 } = {}) => {
     hasTouch: device.hasTouch || false,
     reducedMotion: 'reduce',
   });
+  // No reload from the dev server under the driver (support/devServerSocket.mjs).
+  await holdDevServerSocket(context, ORIGIN);
   const page = await context.newPage();
   page.setDefaultTimeout(15000);
   const state = { errors: [], current: null };
