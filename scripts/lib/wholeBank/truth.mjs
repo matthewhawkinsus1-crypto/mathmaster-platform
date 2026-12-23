@@ -13,6 +13,7 @@
  */
 import { compareExpressions, holds, near, numberIn, numbersIn, readMath, splitRelations } from './reader.mjs';
 import { segmentsOf } from './texts.mjs';
+import { missingLetter, workedAnswer } from './wordRules.mjs';
 
 export const labelOf = (choice) => String(choice?.label ?? choice?.text ?? choice?.value ?? choice ?? '').trim();
 export const idOf = (choice, index) => String(choice?.id ?? choice?.value ?? index);
@@ -170,6 +171,20 @@ const RULES = [
     if (new Set(equations.flatMap((equation) => equation.names)).size !== 2) return null;
     return (label) => { const pair = pairOf(label); return pair ? equations.every((equation) => solves(equation, { x: pair[0], y: pair[1] })) : null; };
   }],
+  ['the largest or the least of the options', ({ prompt, options }) => {
+    const asked = /^Which (?:of (?:these|the)(?: \w+){0,4}|expression) (?:is|has) the (least|smallest|lowest|greatest|largest|highest)(?: value)?\s*\?$/i.exec(prompt.trim());
+    const amounts = asked && options?.map((option) => amountOf(option.label));
+    if (!amounts || amounts.includes(null)) return null;
+    const wanted = (/least|smallest|lowest/i.test(asked[1]) ? Math.min : Math.max)(...amounts);
+    return (label) => near(amountOf(label), wanted);
+  }],
+  ['pairs in proportion', ({ prompt, options }) => {
+    if (!options || NEGATED.test(prompt) || !/^Which (?:two records share a single constant of proportionality|pair of records could come from a proportional relationship)\s*\?$/i.test(prompt.trim())) return null;
+    return (label) => {
+      const pairs = String(label).replace(/\\?\$/g, '').split(/\\text\{\s*and\s*\}|\band\b/).map((piece) => pairOf(piece.trim()));
+      return pairs.length === 2 && !pairs.includes(null) ? near(pairs[0][1] * pairs[1][0], pairs[1][1] * pairs[0][0]) : null;
+    };
+  }],
   ['on the graph', ({ prompt, math }) => {
     const words = wordsOf(prompt);
     if (math.length !== 1 || NEGATED.test(words) || !/\bwhich\b.*\b(?:point|ordered pair)\b.*\b(?:on|lies|solution|satisf)/i.test(words)) return null;
@@ -201,16 +216,40 @@ const RULES = [
   }],
 ];
 
+/** A worked answer as a test of an option or a typed key: right, wrong, or null when it cannot be read as one. */
+const fits = ({ number, percent, point, line, expression }) => (label) => {
+  const text = bare(label);
+  if (point) { const pair = pairOf(label); return pair ? near(pair[0], point[0]) && near(pair[1], point[1]) : null; }
+  if (line || expression) {
+    const { sides, signs } = splitRelations(text);
+    if (line) {
+      const relation = signs.length === 1 ? equationOf(text) : null;
+      if (!relation || relation.names.some((name) => !['x', 'y'].includes(name))) return null;
+      return [-3.1, 0.4, 2.7].every((x) => solves(relation, { x, y: line[0] * x + line[1] })) && !solves(relation, { x: 1.3, y: line[0] * 1.3 + line[1] + 5 });
+    }
+    const same = compareExpressions(expression, signs.length ? sides.at(-1) : text);
+    return same === 'unknown' ? null : same === 'same';
+  }
+  const amount = amountOf(label);
+  if (amount === null) return null;
+  const close = (wanted) => near(wanted, amount) || (/\.\d/.test(text) && !/%/.test(text) && Math.abs(wanted - amount) <= 0.5 * 10 ** -(text.match(/\.(\d+)/)[1].length) + 1e-9);
+  return close(number) || (percent === true && close(number / 100) && /%/.test(text));
+};
+
 /** Judge every answer box of a filled question. */
 export const judge = (question) => {
   const prompt = String(question?.prompt ?? '');
   const math = mathOf(prompt);
   const answers = answersOf(question);
   const out = [];
+  const letter = missingLetter(question);
+  if (letter) return [{ rule: 'the letter asked for', field: answers[0]?.id ?? null, faults: [{ kind: 'asks for something it never shows', detail: `it asks for ${letter}, which is nowhere in the question` }] }];
   if (answers.length !== 1) return out;
   const [answer] = answers;
   if (answer.key === undefined || answer.key === null) return out;
-  for (const [rule, build] of RULES) {
+  const worked = answers.length === 1 ? workedAnswer(prompt) : null;
+  const rules = worked ? [[worked.rule, () => fits(worked.answer)], ...RULES] : RULES;
+  for (const [rule, build] of rules) {
     const isRight = build({ prompt, math, options: answer.options });
     if (!isRight) continue;
     if (!answer.options) {

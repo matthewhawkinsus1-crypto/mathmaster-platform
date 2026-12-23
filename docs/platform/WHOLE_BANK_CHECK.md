@@ -14,7 +14,8 @@ They are listed only because they use `scripts/lib/pathBankAnswerSweep.mjs` and 
 
 ## What it cannot see
 
-- **A wrong key that is already there, in most questions.** It can work out the answer from the question's words for only about 250 of the 3,573 Path and exam rows. For about 1,500 more it compares the solution's last line with the marked answer, which finds a slip but not a mistake made in both.
+- **A wrong key that is already there, in most questions.** It can work out the answer from the question's words for only 369 of the 3,573 Path and exam rows. For about 1,500 more it compares the solution's last line with the marked answer, which finds a slip but not a mistake made in both.
+- **So the rest were read.** On 23 December, 3,061 rows were solved one by one by readers who were not told the checker's findings. 70 wrong keys had been hidden among them, and all 70 were caught. One version of each row was read. `scripts/whole-bank-key-record.json` holds the answers as they stood, so any later change to one must be read before it passes.
 - What a figure shows, and algebra with letters in a solution.
 - Whether a sentence is true, except where a rule was written for that question (`familyTruths.mjs`).
 - Answers given in a tool that works its key out from the question's own numbers. Those are read as text only.

@@ -19,6 +19,7 @@ import { compareExpressions, numbersIn } from '../../scripts/lib/wholeBank/reade
 import { arithmeticFaults, bracketFaults, runTogetherFaults, signFaults } from '../../scripts/lib/wholeBank/texts.mjs';
 import { judge, solutionFaults, twinFaults } from '../../scripts/lib/wholeBank/truth.mjs';
 import { compileRule, versionsOf } from '../../scripts/lib/wholeBank/versions.mjs';
+import { missingLetter, workedAnswer } from '../../scripts/lib/wholeBank/wordRules.mjs';
 
 const AUDITED = JSON.parse(fs.readFileSync(new URL('./fixtures/wholeBankAuditedFaults.json', import.meta.url), 'utf8'));
 const seed = (bank) => JSON.parse(fs.readFileSync(new URL(`../../functions/seeds/pathQuestionBank/${bank}_pathQuestionBank_seed.json`, import.meta.url), 'utf8')).documents;
@@ -159,4 +160,35 @@ test('the server marks every option, and a key that names none is found', async 
   const { faults, rows } = await checkPathDocument(document, { bank: 'asvab', cap: 50, graded: 1 });
   assert.equal(rows[0].optionsMarked, 4);
   assert.deepEqual(new Set(faults.map((entry) => entry.kind)), new Set(['key names no option', 'no right option']));
+});
+
+/** A question with four options, the first marked. */
+const asked = (prompt, labels) => ({ prompt, choices: labels.map((label, index) => ({ id: `o${index}`, label })), responseFields: [{ id: 'answer', inputProfile: 'choice', expected: 'o0' }] });
+const kinds = (question) => judge(question).flatMap((entry) => entry.faults.map((fault) => fault.kind));
+
+test('a question asked in words is worked from its words, and only when every word is understood', () => {
+  const crew = 'A team of 5 would finish a job in 14 hours. After 2 hours, 2 more people join. How many more hours does it take?';
+  assert.ok(Math.abs(workedAnswer(crew).answer.number - 60 / 7) < 1e-9);
+  assert.equal(workedAnswer(`${crew} Round to the nearest hour.`), null);
+  assert.equal(workedAnswer('What is the opposite of -9?').answer.number, 9);
+  assert.deepEqual(kinds(asked('What is the opposite of -9?', ['$9$', '$-9$', '$0$', '$18$'])), []);
+  assert.deepEqual(kinds(asked('What is the opposite of -9?', ['$-9$', '$9$', '$0$', '$18$'])), ['wrong key']);
+});
+
+test('the least of the options is found from the options', () => {
+  const prompt = 'Which of these negative values is the least?';
+  assert.deepEqual(kinds(asked(prompt, ['$-\\frac{303}{4}$', '$-76$', '$-47$', '$-13$'])), ['wrong key']);
+  assert.deepEqual(kinds(asked(prompt, ['$-\\frac{305}{4}$', '$-76$', '$-47$', '$-13$'])), []);
+});
+
+test('two pairs in proportion the other way round are still in proportion', () => {
+  const prompt = 'Which two records share a single constant of proportionality?';
+  const pair = (a, b, c, d) => `$(${a}, ${b}) \\text{ and } (${c}, ${d})$`;
+  assert.deepEqual(kinds(asked(prompt, [pair(3, 12, 5, 20), pair(12, 3, 20, 5), pair(3, 12, 5, 23), pair(3, 12, 3, 16)])), ['two right options']);
+  assert.deepEqual(kinds(asked(prompt, [pair(3, 12, 5, 20), pair(3, 12, 20, 5), pair(3, 12, 5, 23), pair(3, 12, 3, 16)])), []);
+});
+
+test('a question that asks for a letter it never shows is found, however the letter is written', () => {
+  assert.equal(missingLetter({ prompt: 'A line passes through $(2,-10)$ and has slope -5. What is the value of $k$?' }), 'k');
+  for (const prompt of ['The solution of the system kx + 3y = 6 is (1, 1). What is the value of k?', 'If $3k = 12$, what then? What is the value of $k$?', 'Here k is a constant. What is the value of $k$?']) assert.equal(missingLetter({ prompt }), null, prompt);
 });

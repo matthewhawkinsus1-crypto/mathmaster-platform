@@ -22,12 +22,14 @@
 import './lib/operatorLoadGuard.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { effectivePathVariants, substitutePlaceholders } from '../functions/shared/pathQuestionGeneration.mjs';
 import { compareRecord, recordFor, rowKey, workedRows } from './lib/wholeBank/keyRecord.mjs';
 import { MODES, ROOT, faultKey, isNote, pathBanks, runWholeBank, summarize } from './lib/wholeBank/run.mjs';
 import { answersOf } from './lib/wholeBank/truth.mjs';
 import { versionsOf } from './lib/wholeBank/versions.mjs';
 
+if (process.argv.includes('--help')) { console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('*/')[0].split('\n').slice(2).map((line) => line.replace(/^ \* ?/, '')).join('\n')); process.exit(0); }
 const argOf = (name) => { const index = process.argv.indexOf(name); return index >= 0 ? process.argv[index + 1] : null; };
 const mode = argOf('--mode') || 'standard';
 if (!MODES[mode]) { console.error(`--mode is one of ${Object.keys(MODES).join(', ')}`); process.exit(2); }
