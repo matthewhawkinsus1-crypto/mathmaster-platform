@@ -28,7 +28,7 @@ On main `0d0883f236ff`. Each patch stands alone and waits for the owner's yes. N
 
 First load as written is the same as main for each. Each has its own browser check, which passes with the patch, fails on main, and is in the workflow. Six planted faults, one or two in each patch, are red. Ledger exit 0 and lint clean on each. No existing test was changed.
 
-The full run and the shared walks on a tree with every batch from five to seventeen (`c97f751b267b`) are still to do.
+The full run and the shared walks on a tree with every batch from five to seventeen (`fe1fadceb08c`) are still to do.
 
 **A very long projector title** still ends in "…" on a wide screen, so that the round below keeps its height.
 
