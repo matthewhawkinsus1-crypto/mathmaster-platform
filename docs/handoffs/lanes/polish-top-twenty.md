@@ -2,6 +2,19 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-23, 22:25 UTC: two reds in the browser list, both green when run alone
+
+Main `7ce89961f5ce`, stack tree `8dc0fc27bab5`, rig `5b720c821`, CI's fonts. Main `5083a3cd6aac` is still the newest. No patch and no check was changed.
+
+| Job and driver | With the stack, two jobs at a time | With the stack, alone | Main `7ce89961f5ce`, alone |
+| --- | --- | --- | --- |
+| `pass3-live-challenge-shell`, `liveChallengeShellQa.mjs` | **exit 1**, one finding: `phone-round: shell-qa-p4-s01: back mid-round 3, not told that round 2 closed while it was away` | exit 0 | exit 0 |
+| `pass3-graph-feature-rush`, `graphFeatureRushGame.mjs` | **exit 1**, one finding: `tap-latency: tap feedback p95 207ms on a 4× slower CPU` (limit 150) | exit 0, p95 52 ms | exit 0, p95 54 ms |
+
+The two jobs were running side by side when both went red. The tap time is settled: alone, the stack and main measure the same. The missed-round line is one red in two runs with the stack and none in one run of main; main was not run under the same load, so load is the likely cause, not a proven one. The notice is drawn in `LiveChallengeStudent.jsx`, which no patch changes. CI's own run on a pull request decides.
+
+**The group of 41:** 17 done, each with exit 0 (these two on their second run). The other 24 are running, two at a time.
+
 ## 2026-12-23: main is now `5083a3cd6aac`: nothing recut. The browser list is split in two
 
 **The patch files and their sha256 are unchanged,** and no patch shares a file or a ledger record with this move. Each alone: ledger exit 0, its own changed platform tests exit 0. The stack with P18's `MathToolsLab.jsx` is tree `2c15d3882920c2e090db3dc8cd9fd3b9dbc0a11f`, ledger exit 0 above the P18 commit. The two platform test files main changed or added pass on it, 15 of 15. Not run on this main: the full platform suite, the browser jobs.
