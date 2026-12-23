@@ -1,0 +1,26 @@
+# Known local results: checks that go red in this kind of container and pass on CI
+
+You may cite a row instead of proving it again, **if your failure is exactly the one described**: the same check, the same message, and nothing else red in it. Add a row only with your own proof: that it fails on `main` alone here, and that CI passed it.
+
+## Main alone
+
+`main` at `2e9ff54b9927`: CI run `51261092933`, 101 jobs passed, 0 failed, 3 skipped. The three are nightly jobs of `student-teacher-journeys.yml` (`teacher-nightly-warmup`, `teacher-nightly-held-recovery`, `teacher-nightly-endurance`), which no pull request or push runs. That is the main-alone leg for a patch cut on that commit.
+
+## Red here, green on CI
+
+| Check | The failure, exactly | Why, and the proof |
+|---|---|---|
+| `node tests/browser/graphFeatureRushGame.mjs`, scenario `inequality-phones` only | `rush-qa-phones-s02 (phone360): no prompt of one line and one of two came`, every item `"lines":1` | The check needs one prompt that wraps to two lines at 360 px. Here none does, probably a font difference (not proved). Failed three times of three here on the source of `main` `5f52032`, once with plain Playwright and no rig file. The nightly passed on `main` `c874fbe1d` |
+| `node tests/browser/secureExamNavigation.mjs`, `backtrackJourney` only, chromebook and phone | `page.setViewportSize: Protocol error (Browser.setWindowBounds): To resize minimized/maximized/fullscreen window, restore it to normal state first.` | The browser refuses the resize; the app is not asked anything. CI uses Playwright 1.55.0 with its own Chromium, the container a newer pair. Failed three times of three here on the source of `main` `5f52032`, once with plain Playwright. CI passed at `e9327740c`. **The steps after the resize did not run here**, so a patch that touches the secure Test's question list needs CI for them |
+| `node tests/browser/teamsEmailPage.mjs` and `node tests/browser/teamsReportCardPage.mjs` | Exit 9, with `!!! REACHED` lines and every check of the driver `ok` | Nothing got out. The drivers answer the outside address themselves, inside the browser (`page.route` with `fulfill`), and the rig's block cannot tell that from a real answer. Any other driver that prints `REACHED`: stop, and find out why, before anything else |
+| `tests/platform/testsAffected.test.mjs` (the platform suite, not run by `ci.mjs`) | `over past pull requests, the affected set includes every test changed alongside the code (known gaps named)` | It reads past pull requests from git, and this checkout's history is short. Red on `main` alone here |
+
+## Not the container's fault, but it looks like it
+
+- **Memory.** Two jobs at once are safe on 16 GB, if nothing else runs. With more, sound checks fail or pass their time limit. Before you believe a red, run that job again alone.
+- **`curl: (22)` or `Connection refused` in a log, before a driver starts,** is CI's own step waiting for its server.
+- **`403` from `MetadataLookupWarning`** is the emulator asking whether it runs in the cloud, and being refused.
+
+## The 17 commands first left out of the Chromium control
+
+Every one is in `accessibility-certification.yml` or `theme-certification.yml`: accessibility, contrast, large text, colour alone and forced colours. They were left out for time only: they were not going to be compared between browser engines. They are being run on `main` `2e9ff54b9927` with `ci.mjs`; the result goes here.

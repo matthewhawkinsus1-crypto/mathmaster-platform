@@ -2,6 +2,10 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-23, 08:18 UTC: a shared runner for CI's browser checks
+
+`rig/ci.mjs`, for any lane: it runs, behind the seal, the browser jobs CI would run for a checkout's changes, as the workflows write them. How to use it is in `rig/README.md`; the checks that are red in this container only are in `rig/KNOWN-LOCAL-RESULTS.md`. The 17 commands I had left out are running on `main` `2e9ff54b9927`.
+
 ## 2026-12-23, 08:10 UTC: the Chromium control over the repository's drivers is complete
 
 **191 of 193 pass here. The other two fail in this container and pass on CI. None of it points at the app.** CI has 210 browser commands; I left out 17 (accessibility, contrast, theme, large text, speed). This is the control for Firefox and WebKit, not a Safari result. Most ran on `main` `5f52032`; those that start their own server ran on this branch, which has the same source.

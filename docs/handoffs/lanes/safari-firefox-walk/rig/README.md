@@ -14,6 +14,28 @@ bash start.sh stop
 
 In your script, instead of Playwright: `import { chromium } from '<this folder>/engine.mjs'`. For a repository driver: `PLAYWRIGHT_MODULE=<this folder>/engine.mjs`. The app is at `http://127.0.0.1:5410/`; `school.json` in `$RIG_WORK` has the made-up teacher and the class code. `RIG_TREE=<checkout>` tests another checkout. `SCHOOL=1 RIG_SCHOOL_TREE=<checkout with the demo school's files>` also serves the demo school on 5420. `PREVIEW=1 RIG_SCHOOL_TREE=<checkout of claude/preview-new-student-view>` runs the preview by its own command, unchanged, behind the same seal, on 5430; the first start waits for its build. `DRIVERS=1` also starts the dev servers the drivers use, on 5188 and 5199.
 
+## Running CI's browser checks on your patch
+
+`ci.mjs` needs no `start.sh`. It reads your checkout's own `.github/workflows/`, asks the repository's own planner what CI would run for your changes, and runs those jobs' steps as the workflow writes them, with the servers and emulators CI starts.
+
+```
+git fetch origin claude/lane-safari-firefox-walk && git worktree add --detach /some/scratch/rig FETCH_HEAD
+cd /some/scratch/rig/docs/handoffs/lanes/safari-firefox-walk/rig; export RIG_WORK=/some/scratch/work
+node ci.mjs <your checkout> --base origin/main --list          # what CI would run, and why. Runs nothing
+node ci.mjs <your checkout> --base origin/main                 # run it. Start it in the background: whole workflows take hours
+node ci.mjs <your checkout> --base origin/main --only 'work-view|liveChallengeShellQa'      # by job name or command
+node ci.mjs <your checkout> --base origin/main --report        # exit code, seconds and command, for each
+```
+
+- **Your checkout needs `node_modules` and `functions/node_modules`** (links are fine). It is never written to: each job works in a copy of the files as they are at that moment, uncommitted ones too.
+- **Stopped? Run the same line again.** What passed on exactly these files is not run again. Change one file and everything is new, on purpose.
+- **Each job has its own sealed network, `/tmp` and set of programs,** all gone when it ends, so jobs cannot meet on a port. Before its first step a job proves that an outside address is refused, by the network and by the page block. If not, it runs nothing.
+- One job at a time unless you say `--shards 2`. A command is stopped at CI's own limit for its job; `--limit 90` gives it 90 minutes.
+- **Read `KNOWN-LOCAL-RESULTS.md` before you call a red yours, or the container's.**
+- It does not run the jobs that open no browser (the platform suite, lint, build, the emulator suites); `--list` names them. The browser here is the container's, not CI's, so a pass here is strong evidence and CI still decides.
+
+How it was checked, on `main` `2e9ff54b9927`: a changed sentence in the app turned its check red; a command over its limit is reported so; what passed was not run twice; the checkout stayed clean; with a page block that lets requests on, no step ran; and for a changed file it chose the workflows the repository's planner chose, less one that opens no browser.
+
 ## Rules
 
 - **Use the sealed network and the page block. Never rely on a browser switch.** The Chromium installed in these containers is a wrapper that sends traffic through the machine's proxy: another lane turned off outside name lookup in Chromium, and five requests still got out.
