@@ -28,3 +28,7 @@ ROW-324 is not here: it goes after LATE-ARRIVALS. A file whose sha256 differs fr
 | `17-ROW-322.patch` | `b464622fabb0` | `60316de1c16e` |
 | `18-ROW-388.patch` | `78812785f0b0` | `af49c7e10952` |
 | `19-ROW-412.patch` | `a97d41b599ea` | `043318b28963` |
+
+**The full run**, on tree `043318b28963`: 22,553 platform tests, 0 fail, 2 skipped; tool tests, every release and bank gate, and lint 0; both builds 0; emulator 710 of 710. First load is within its baseline, unchanged: sign-in 133.9 KB, student Home 689.6, teacher Home 801.2.
+
+**On main `6cfea1a5890e`** (#952, which shares no file with #954 or this series): the same files apply unchanged. With #954 under it `c61cab91dbae`, final `e621affc57c4`; the ledger exits 0 both ways at the end, and #952's three test files pass. The full run was not repeated there.
