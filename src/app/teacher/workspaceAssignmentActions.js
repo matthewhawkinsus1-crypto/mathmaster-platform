@@ -21,6 +21,7 @@ import { addDoc, collection, deleteField, doc, runTransaction, updateDoc, writeB
 import { joinTrackerOutsideTransaction, writeTrackerWhole } from '../../platform/grades/responseDetailStore.js';
 import { db } from '../../firebase';
 import { classDolFieldPatch } from '../../platform/assessment/dolAttemptGrantClient.js';
+import { exitTicketTimingSaved } from '../../platform/assessment/exitTicketTimingSetting.js';
 import { updateAssignmentClassroomPublications } from '../../classroomApi';
 import { districtScreenOn } from '../../platform/district/districtProfile.js';
 import { emptyQuestionRecord } from '../../attemptPolicy';
@@ -856,7 +857,7 @@ export function createAssignmentActions(scope) {
       },
       dol: {
         ...(existing.dol || {}),
-        enabled: hasDOL && draft.dolEnabled === true,
+        ...exitTicketTimingSaved(existing.dol, { hasExitTicket: hasDOL, ticked: draft.dolEnabled }),
         minutesBeforeEnd: Math.max(1, Number(draft.dolMinutesBeforeEnd) || 10),
         closeMinutesBeforeEnd: Math.max(0, Number(draft.dolCloseMinutesBeforeEnd ?? existing.dol?.closeMinutesBeforeEnd ?? 5)),
         instructionDate: draft.dolInstructionDate || existing.dol?.instructionDate || null,
