@@ -2,6 +2,23 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 11:10 UTC: a damaged saved answer, seen in Recovery's own emulator run; what the student and teacher read
+
+**The test-only patch has a new form; use this one.** `slice-patches/held/TEST-ONLY-damaged-saved-answer-is-held-AFTER-CUT-1C.patch`, sha256 `15a51eaa2a0036ddeea2f5a8d92153a424e9929bade3e2ca20d29898cb5c3563`. Tests only, last in the stack. Final tree on `c9734b4b6bbe`: **`6b48a610d996f863b427f0759ad3c6f169edf7ee`**. One patch at a time (cut 1, 1C, 1D, then this): `3218d7229533`. The first form is in `held/older-form/`: its "too long" case passed on the old main too, so it did not test #939's change.
+
+- **In the emulator** (`tests/integration/sectionRecoveryTurnIn.test.mjs`): a Complex Plane Lab lesson, Recovery started, the answer saved as the page saves it, the final date passed, the real one-minute job run. Cut short: held, no score, reason `unreadable-response`. Too long: held, no score, `oversize-response`. Whole: completed, 100. With `toolResponseContract.mjs` from before #939, the first two are red and the third green. The new cases run alone: 3 pass; the whole file is running.
+- **In the platform test:** the same two, and one the device already marked as too long. Each was run alone and seen red: the first two on the file from before #939, the third with the mark dropped.
+- **Old tests in those two files:** nothing they assert is changed; the emulator file's `lesson` and `begin` helpers now take the questions to use.
+
+**What they read, with cuts 1 to 11 on, after the close** (printed from the app's own models; the sentence in the page's panel is read from `SectionRecoveryRunner.jsx`; not seen on screen):
+
+- **Student:** badge "Under review"; heading "Recovery submitted."; "Your completed Recovery work has been saved. MathMaster could not grade one or more required questions, so your Recovery is being held for review."; "Nothing you did caused this, and nothing MathMaster could not grade will count against you. Your teacher will let you know what happens next."
+- **Teacher:** "Held for review — MathMaster could not grade one or more questions"; "MathMaster has work from the student that it could not grade."; DOL Q1 "Needs your review — not counted against the student", "MathMaster could not read the student's saved answer."; "Review it, then extend the student's final submission date (it has passed, so they could not answer one) and then issue a replacement question, or keep the original score. Until then no Recovery score counts, and Classroom and Grade Export wait."
+- **Whose words:** only "Classroom and Grade Export wait." is mine (cut 11). The rest is main's.
+- **One thing to weigh, nothing changed:** "Recovery submitted." and "Your completed Recovery work" are said to a student who never pressed Submit: time ended, and the server turned it in. True enough to stand, but not exact.
+
+**Two more of main's changes reach Recovery** through the shared graders, #930 and #932. From audit one, not run by me: of 931,993 answers on shipped boxes 14 change, all bracketed unfinished sums now refused, as #932 intends. In `literalWorkspace.mjs` (#939) only the reason stored with a held answer differs.
+
 ## 2026-12-23, 11:00 UTC: CORRECTION: the two re-cuts of 10:35 are wrong in row order; take the ones below. One small test added
 
 **What was wrong.** I put my 19 ledger rows above main's two instead of in key order. The ledger's own check exits 0 on that, and audit one confirmed the files, but `tests/platform/switchLedger.test.mjs` is red ("one entry per line, sorted by key"). The full platform suite caught it. Main's two rows are still word for word the same. The wrong files are in `held/older-form/DO-NOT-USE-…`.

@@ -1,0 +1,150 @@
+diff --git a/tests/integration/sectionRecoveryTurnIn.test.mjs b/tests/integration/sectionRecoveryTurnIn.test.mjs
+index 3185eb180..3c579a48a 100644
+--- a/tests/integration/sectionRecoveryTurnIn.test.mjs
++++ b/tests/integration/sectionRecoveryTurnIn.test.mjs
+@@ -23,6 +23,7 @@ import {
+ import { reproduceFamilyQuestionFromPin } from '../../functions/shared/questionFamilyInstance.mjs';
+ import { planSeatAdditions } from '../../functions/shared/questionGenerationIdentity.mjs';
+ import { RECOVERY_TURN_IN_BUDGET_MS, recoveryTurnInRowId } from '../../functions/shared/sectionRecoveryTurnIn.mjs';
++import { gradeToolWork } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
+ import { getStoredAssignmentQuestions } from '../../src/platform/contract/storedAssignmentV5.js';
+ import {
+   applyRecoveryAnswerPatch, buildRecoveryAnswerValue, buildRecoveryDraftPatch, recoveryAnswerKey, recoveryDraftDocumentId,
+@@ -47,7 +48,7 @@ const names = ['oneSaved', 'missing', 'nothing', 'extended', 'lateSave', 'change
+ const S = Object.fromEntries(names.map((name) => [name, `${P}${name}`]));
+ const HELD = `${P}heldStudent`;
+ // Each of these has a lesson of its own, so its dates move without the others'.
+-const own = ['again', 'personal', 'personalCopy', 'movedOut', 'secure', 'lateSaved', 'lateChanged', 'twoReads', 'settledMeanwhile', 'givenUp', 'outGivenUp', 'noDate', 'silent'];
++const own = ['again', 'personal', 'personalCopy', 'movedOut', 'secure', 'lateSaved', 'lateChanged', 'twoReads', 'settledMeanwhile', 'givenUp', 'outGivenUp', 'noDate', 'silent', 'cutShort', 'tooLong', 'wholeLab'];
+ const O = Object.fromEntries(own.map((name) => [name, `${P}${name}`]));
+ const lessonOf = (name) => `${P}lesson-${name}`;
+ const STUDENTS = [...Object.values(S), HELD, ...Object.values(O)];
+@@ -58,12 +59,18 @@ const DOL = [
+   slot('d2', 3, 'multiAnswer', 'functions.identifyZeros'),
+   slot('d3', 3, 'multiAnswer', 'functions.identifyIntercepts'),
+ ];
+-const lesson = (id) => {
++// A tool question: its saved answer is the tool's work as JSON, which can arrive damaged.
++const LAB = [{
++  questionId: 'd1', type: 'complexPlaneLab', toolId: 'complexPlaneLab', mode: 'operations', operation: 'add',
++  prompt: 'Add ({{a}} + {{b}}i) and (2 - i).', z: { re: '{{a}}', im: '{{b}}' }, w: { re: 2, im: -1 }, questionFamily: { scope: 'assignment' },
++  generator: { parameters: { a: { type: 'int', min: 1, max: 9 }, b: { type: 'int', min: 1, max: 9 } } },
++}];
++const lesson = (id, questions = DOL) => {
+   const assignment = {
+     id, title: `Turn in ${id}`, schemaVersion: 5, assignedClassIds: [CLASS],
+     releaseAt: iso(NOW - 10 * DAY), dueAt: iso(NOW - 3 * DAY), lateDueAt: iso(NOW + 5 * DAY),
+     dol: { instructionDate: dateKey(NOW - 3 * DAY) },
+-    sections: [{ id: 'dol', role: 'dol', title: 'DOL', questions: DOL }],
++    sections: [{ id: 'dol', role: 'dol', title: 'DOL', questions }],
+   };
+   assignment.generationSeats = { version: 1, byClassId: { [CLASS]: planSeatAdditions({ assignment, classId: CLASS, studentIds: STUDENTS }) } };
+   const { id: _id, ...stored } = assignment;
+@@ -80,6 +87,9 @@ const correctResponse = async (id, item) => {
+   });
+   assert.equal(error ?? null, null);
+   if (question.type === 'stepAlgebra') return { kind: 'opaque', type: 'stepAlgebra', value: `${question.variable || 'x'}=${question.generatedAnswer}`, fields: [] };
++  if (question.type === 'complexPlaneLab') {
++    return gradeToolWork({ toolId: 'complexPlaneLab', question, work: { real: String(Number(question.z.re) + 2), imaginary: String(Number(question.z.im) - 1) } }).toolResponse;
++  }
+   const { answer } = instance;
+   const values = answer.kind === 'set' ? answer.value.map(String)
+     : answer.kind === 'points' ? [`(${answer.value.xIntercept.join(', ')})`, `(${answer.value.yIntercept.join(', ')})`]
+@@ -130,11 +140,11 @@ const closeSoon = async (id, inMs) => {
+ };
+ 
+ /** One student, their own lesson, a started Recovery with nothing saved. */
+-const begin = async (name) => {
++const begin = async (name, questions = DOL) => {
+   const id = lessonOf(name);
+-  await db.collection('assignments').doc(id).set(lesson(id));
++  await db.collection('assignments').doc(id).set(lesson(id, questions));
+   await db.collection('grades').doc(O[name]).set({
+-    displayName: O[name], classId: CLASS, classPeriod: 'Period 3', assignedTeacherEmail: TEACHER, status: 'active', gradesByAssignment: { [id]: THIRTY },
++    displayName: O[name], classId: CLASS, classPeriod: 'Period 3', assignedTeacherEmail: TEACHER, status: 'active', gradesByAssignment: { [id]: questions === DOL ? THIRTY : { 0: answered('expired') } },
+   });
+   const record = await start(O[name], id);
+   const first = record.plan.items[0];
+@@ -529,6 +539,30 @@ test('a replacement the student never answers: still held, with no 0 for it', as
+   assert.equal((await rowOf(O.silent, id)).reason, 'no-finished-answer-saved');
+ });
+ 
++// Read as empty, a damaged answer would be an unanswered question: worth 0.
++for (const [name, damage, reason] of [
++  ['cutShort', (response) => ({ ...response, value: response.value.slice(0, -3) }), 'unreadable-response'],
++  ['tooLong', (response) => ({ ...response, value: response.value.padEnd(30_000) }), 'oversize-response'],
++  ['wholeLab', (response) => response, null],
++]) {
++  test(`a saved tool answer, ${name}: ${reason ? 'held for the teacher at the close, never a 0' : 'marked as usual'}`, async () => {
++    const { id, studentId, record: begun, save: saveFirst } = await begin(name, LAB);
++    const [item] = begun.plan.items;
++    await saveFirst(damage(await correctResponse(id, item)));
++    await closeSoon(id, 500);
++    await wait(900);
++    await runJob();
++    const record = await recordOf(studentId, id);
++    if (!reason) {
++      assert.deepEqual([record.status, record.rawScore], ['completed', 100]);
++      return;
++    }
++    assert.equal(record.status, 'held');
++    assert.equal(record.rawScore ?? null, null, 'no score is given');
++    assert.deepEqual([record.results[item.itemId].status, record.results[item.itemId].reason], ['needs-review', reason]);
++  });
++}
++
+ test('when the Recovery half has used its time, the exit tickets still run and the next Recovery waits a minute', async () => {
+   const waiting = [S.oneSaved, S.missing];
+   await Promise.all(waiting.map((studentId) => rowRef(studentId).update({ status: 'recovery-open', candidateFinalizeAt: new Date(0) })));
+diff --git a/tests/platform/recoveryToolFamilyServerGrading.test.mjs b/tests/platform/recoveryToolFamilyServerGrading.test.mjs
+index e9abbd894..7f8b3bf9c 100644
+--- a/tests/platform/recoveryToolFamilyServerGrading.test.mjs
++++ b/tests/platform/recoveryToolFamilyServerGrading.test.mjs
+@@ -17,7 +17,8 @@ import {
+   nextRecoveryPracticeItem,
+ } from '../../functions/shared/sectionRecoveryService.mjs';
+ import { RECOVERY_STATE } from '../../functions/shared/sectionRecoveryEligibility.mjs';
+-import { runSectionRecoveryAction } from '../../functions/shared/sectionRecoveryActions.mjs';
++import { runSectionRecoveryAction, submitRecoveryAnswers } from '../../functions/shared/sectionRecoveryActions.mjs';
++import { recoveryAnswerKey, savedRecoveryResponses } from '../../functions/shared/recoveryAnswerDraft.mjs';
+ import { assessSectionRecoveryReadiness } from '../../functions/shared/sectionRecoveryReadiness.mjs';
+ import { reproduceFamilyQuestionFromPin } from '../../functions/shared/questionFamilyInstance.mjs';
+ import { planSeatAdditions } from '../../functions/shared/questionGenerationIdentity.mjs';
+@@ -176,3 +177,37 @@ test('mastery unlocks Recovery, and the Recovery item is graded from its pin by
+   const failed = runSectionRecoveryAction({ context: contextFor({ assignment, record: started }), action: RECOVERY_ACTION.SUBMIT, payload: { responses: wrongResponses }, at: NOW + 3_700_000 });
+   assert.equal(failed.response.rawScore, 0);
+ });
++
++test('time ends: a saved lab answer that is cut short or too long is held for a teacher, never scored 0', () => {
++  const assignment = buildAssignment();
++  let record = null;
++  for (let step = 0; contextFor({ assignment, record }).eligibility.state === RECOVERY_STATE.LOCKED && step < 12; step += 1) {
++    const context = contextFor({ assignment, record });
++    const item = nextRecoveryPracticeItem(context);
++    record = runSectionRecoveryAction({ context, action: RECOVERY_ACTION.PRACTICE, payload: { pin: item.pin, practiceIndex: item.practiceIndex, response: labResponse(assignment, item) }, at: NOW + step * 60_000 }).record;
++  }
++  const started = runSectionRecoveryAction({ context: contextFor({ assignment, record }), action: RECOVERY_ACTION.START, at: NOW + 3_600_000 }).record;
++  const [item] = started.plan.items;
++  const whole = labResponse(assignment, item);
++  // Saved on the server, read back and turned in, as when time ends.
++  const turnedIn = (response) => {
++    const entry = {
++      key: recoveryAnswerKey({ section: 'dol', opportunity: started.plan.opportunity, itemId: item.itemId }), savedAt: 1, revision: 1,
++      valueJson: JSON.stringify({ v: 1, itemId: item.itemId, fingerprint: item.pin?.fingerprint || '', response }),
++    };
++    const { responses } = savedRecoveryResponses({ document: { entries: [entry] }, section: 'dol', opportunity: started.plan.opportunity, items: started.plan.items });
++    assert.ok(responses[item.itemId], 'the saved answer reaches the marking');
++    return submitRecoveryAnswers({ context: contextFor({ assignment, record: started }), responses, turnedIn: { closedAt: NOW + 3_700_000 }, at: NOW + 3_700_000 }).record;
++  };
++
++  assert.equal(turnedIn(whole).status, 'completed', 'a whole answer is marked');
++  for (const [name, response, reason] of [
++    ['cut short', { ...whole, value: whole.value.slice(0, -3) }, 'unreadable-response'],
++    ['too long', { ...whole, value: whole.value.padEnd(30_000) }, 'oversize-response'],
++    ['too long, marked so by the device', { ...whole, value: '', oversize: true }, 'oversize-response'],
++  ]) {
++    const held = turnedIn(response);
++    assert.equal(held.status, 'held', name);
++    assert.match(JSON.stringify(held), new RegExp(`"reason":"${reason}"`), name);
++  }
++});
