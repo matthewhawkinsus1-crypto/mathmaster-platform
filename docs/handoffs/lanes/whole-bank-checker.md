@@ -14,7 +14,7 @@
 
 **The base is now `main` `6cfea1a58` (23 December, 17:09).** Every patch here applies on it as it is, except ASVAB-FIVE-OVER-CONTENT-FIXES, which was already waiting. No patch here touches a lesson file, the Path bank's course questions, the release identity or `fakeServer.js`. The ASVAB patches change the ASVAB bank, which did not move. The trees are in [the patch table](../../../slice-patches/README.md).
 
-**The checker did its job on `main` for the first time.** #941 changed 132 course answers that no rule can work out, and the check went red until somebody read them. They have been read, by one AI session, and no fault was found. Whoever lands a patch that changes questions will meet the same thing.
+**The checker did its job on `main` for the first time.** #941 changed 132 course answers that no rule can work out, and the check went red until somebody read them. They have been read twice, by this lane and by audit two, both AI sessions, and no fault was found. Whoever lands a patch that changes questions will meet the same thing.
 
 **Gated.** On `main` `e9327740c` with all of it on: 22,213 tests, 22,211 pass, 0 fail, 2 skipped, all four shards in one run. Lint and build exit 0, and the first load does not change by a byte. What was and was not run is in [the patch table](../../../slice-patches/README.md).
 
