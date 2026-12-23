@@ -1,0 +1,260 @@
+From ddcf6ad8ee47cb5c71bc9619cae14f63bc5c705e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 06:09:27 +0000
+Subject: [PATCH 1/2] A finished Recovery says its limit
+
+100% recorded as 90% was not explained.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../notes/recovery-says-the-cap.md            | 11 +++
+ .../recovery/teacherRecoveryRoster.js         | 23 +++++-
+ .../recoverySaysTheCapJourneys.mjs            | 72 +++++++++++++++++++
+ .../finishedRecoverySaysItsLimit.test.mjs     | 25 +++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 6 files changed, 136 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/recovery-says-the-cap.md
+ create mode 100644 tests/browser/teacherWorkflow/recoverySaysTheCapJourneys.mjs
+ create mode 100644 tests/platform/finishedRecoverySaysItsLimit.test.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16aa0b1c8ec47cd59677f9e9100bdde23..48ab1dfbd0cac6a58c1c335a642ef348558fd9ec 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: A finished Recovery says its limit
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/recoverySaysTheCapJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/recovery-says-the-cap.md b/docs/plans/switch-ledger/notes/recovery-says-the-cap.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..e1339a21ecddf9e524a549917f079fcd58cf2e81
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/recovery-says-the-cap.md
+@@ -0,0 +1,11 @@
++# A finished Recovery says its limit (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** a student scored 100% on a Recovery and 90% was recorded, because a Recovery counts up to a limit. Assignment details said only "The higher of the original and the Recovery is recorded", so the 90% looked like a mistake.
++
++**What changes, for a teacher:** the line gives the numbers and the reason: "Finished. Recovery 100% recorded at the 90% recovery cap (original 30%)." The sentence is the server's own.
++
++**What does not:** every score, the limit, and what is recorded. Where a teacher kept the original, the line is as it was.
++
++Held by `tests/browser/teacherWorkflow/recoverySaysTheCapJourneys.mjs` and `tests/platform/finishedRecoverySaysItsLimit.test.mjs`.
+diff --git a/src/platform/recovery/teacherRecoveryRoster.js b/src/platform/recovery/teacherRecoveryRoster.js
+index 93501fe35f91915bbe1ddad18a4a39f5a60526cb..146ba3944b8d9e0674d8555d2e71364a686923b5 100644
+--- a/src/platform/recovery/teacherRecoveryRoster.js
++++ b/src/platform/recovery/teacherRecoveryRoster.js
+@@ -30,6 +30,7 @@
+ import { projectTeacherOverridesForDisplay } from '../grading/canonicalGradeProjection.js';
+ import { formatStudentLabel } from '../studentName.js';
+ import { RECOVERY_STATE } from '../../../functions/shared/sectionRecoveryService.mjs';
++import { buildSectionRecoveryGradeState } from '../../../functions/shared/sectionRecoveryGrade.mjs';
+ import { studentRecoveryContexts } from './studentRecoveryModel.js';
+ 
+ export const RECOVERY_ROSTER_GROUP = Object.freeze({
+@@ -138,6 +139,23 @@ export const recoveryRosterReason = (reason, { mastery = null } = {}) => {
+   }
+ };
+ 
++// A finished Recovery in its own numbers, in the server's own sentence, the
++// limit included: 100% recorded as 90% is said, not left to look like a
++// mistake. Null when a teacher kept the original, so there is no score to say.
++const finishedText = ({ section, original, context }) => {
++  const { record, policy } = context;
++  const score = buildSectionRecoveryGradeState({
++    section,
++    originalScore: original?.total ? original.score : null,
++    originalAttempted: (original?.attempted || 0) > 0,
++    rawRecoveryScore: record?.rawScore,
++    type: record?.type,
++    capOverride: record?.cap,
++    policy,
++  });
++  return score.rawRecoveryScore === null ? null : `Finished. ${score.reason}`;
++};
++
+ const emptyGroups = () => Object.fromEntries(RECOVERY_ROSTER_GROUP_ORDER.map((group) => [group, []]));
+ 
+ /**
+@@ -186,7 +204,7 @@ export const buildTeacherRecoveryRoster = ({
+       return;
+     }
+     const entry = { id: student.id, name: nameOf(student) };
+-    decided.sections.forEach(({ section, context }) => {
++    decided.sections.forEach(({ section, original, context }) => {
+       const { state, reason } = context.eligibility;
+       const group = recoveryRosterGroup(state, reason);
+       if (!group) return;
+@@ -196,7 +214,8 @@ export const buildTeacherRecoveryRoster = ({
+         group,
+         state,
+         reason,
+-        reasonText: recoveryRosterReason(reason, { mastery: context.mastery }),
++        reasonText: (reason === 'recovery-completed' && finishedText({ section, original, context }))
++          || recoveryRosterReason(reason, { mastery: context.mastery }),
+       };
+       sections[section] ||= { groups: emptyGroups(), counts: {} };
+       sections[section].groups[group].push(row);
+diff --git a/tests/browser/teacherWorkflow/recoverySaysTheCapJourneys.mjs b/tests/browser/teacherWorkflow/recoverySaysTheCapJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..82f4150d2a40eb28c03739167fea3de56e5c4fff
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/recoverySaysTheCapJourneys.mjs
+@@ -0,0 +1,72 @@
++// A FINISHED RECOVERY SAYS ITS LIMIT.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/recoverySaysTheCapJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// A student finished a Recovery with 100%, and the grade recorded is 90%: the most
++// a Recovery counts for. Assignment details said "The higher of the original and
++// the Recovery is recorded", which is not what the numbers show.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++import { RECOVERY_SHARED_ASSIGNMENT_TITLE } from './recoveryFixture.js';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++const open = async (page, name) => {
++  const item = page.locator('nav, aside').getByRole('button', { name }).first();
++  if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++  await item.click();
++};
++
++
++const hubOf = async (page) => {
++  await page.goto(`${PAGE}?reset=1&recovery=p0&weeklyPath=ok`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++};
++const details = async (page) => {
++  await open(page, /Assignments/);
++  await page.locator('#root').getByText(RECOVERY_SHARED_ASSIGNMENT_TITLE).first().waitFor();
++  await page.locator('#root').getByText(RECOVERY_SHARED_ASSIGNMENT_TITLE).first().click();
++  const hub = page.locator('[data-assignment-hub]');
++  await hub.waitFor();
++  return hub;
++};
++
++for (const [width, height] of [[1366, 768], [390, 844]]) {
++  const label = width > 640 ? 'laptop' : 'phone';
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await hubOf(page);
++  const hub = await details(page);
++  await hub.getByRole('button', { name: /^Show who can recover/ }).click();
++  const completed = hub.locator('.tw-stat').filter({ hasText: 'Completed' }).last();
++  await completed.click();
++  const text = (await hub.locator('[data-assignment-hub-recovery]').innerText()).replace(/\s+/g, ' ');
++  check(/Finished\. Recovery 100% recorded at the 90% recovery cap \(original \d+%\)\./.test(text), `${label}: 100% recorded as 90% is explained`, text.slice(-260));
++  check(!/The higher of the original and the Recovery is recorded/.test(text), `${label}: it does not say the higher score was recorded`);
++  await completed.scrollIntoViewIfNeeded();
++  await shot(page, `cap-${label}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nA finished Recovery says why it counts for 90%.');
+diff --git a/tests/platform/finishedRecoverySaysItsLimit.test.mjs b/tests/platform/finishedRecoverySaysItsLimit.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..79d3694fc8092649fbce177ab37d408d9c7581b6
+--- /dev/null
++++ b/tests/platform/finishedRecoverySaysItsLimit.test.mjs
+@@ -0,0 +1,25 @@
++/*
++ * A finished Recovery is explained by the server's own grade sentence, so the
++ * limit is said wherever it was applied (teacherRecoveryRoster.js).
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { buildSectionRecoveryGradeState } from '../../functions/shared/sectionRecoveryGrade.mjs';
++import { recoveryRosterReason } from '../../src/platform/recovery/teacherRecoveryRoster.js';
++
++const score = (original, raw) => buildSectionRecoveryGradeState({ section: 'dol', originalScore: original, rawRecoveryScore: raw, capOverride: 90 });
++
++test('the sentence names the limit only where it was applied', () => {
++  assert.equal(score(30, 100).reason, 'Recovery 100% recorded at the 90% recovery cap (original 30%).');
++  assert.equal(score(30, 70).reason, 'Recovery 70% replaced the original (30%).');
++  assert.equal(score(95, 100).recordedScore, 95);
++  assert.match(score(95, 100).reason, /Original kept\.$/);
++});
++
++test('the class list reads it from the student\'s own record, and keeps its old words where a teacher kept the original', () => {
++  const source = readFileSync(new URL('../../src/platform/recovery/teacherRecoveryRoster.js', import.meta.url), 'utf8');
++  assert.match(source, /capOverride: record\?\.cap,/, 'the limit the student was given, not today\'s');
++  assert.match(source, /score\.rawRecoveryScore === null \? null : `Finished\. \$\{score\.reason\}`/);
++  assert.equal(recoveryRosterReason('recovery-completed'), 'Finished. The higher of the original and the Recovery is recorded.');
++});
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871eed9985f8c60028db78f950409fc81ee..96ff6fe4e1d49a6cf3855f4d8c1c7ee7c021d0a3 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // A finished Recovery says its limit
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/recoverySaysTheCapJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From 6f33d63c8a9660fc3dc3bac5d6a4edb90d529ff4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 06:09:28 +0000
+Subject: [PATCH 2/2] Ledger: A finished Recovery says its limit, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../src/platform/recovery/teacherRecoveryRoster.js.json     | 6 ++++++
+ 1 file changed, 6 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/platform/recovery/teacherRecoveryRoster.js.json
+
+diff --git a/docs/plans/switch-ledger/src/platform/recovery/teacherRecoveryRoster.js.json b/docs/plans/switch-ledger/src/platform/recovery/teacherRecoveryRoster.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..7e0f474304af662ab03af2f6015c7b4818ca7f26
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/recovery/teacherRecoveryRoster.js.json
+@@ -0,0 +1,6 @@
++[
++{"key":"09c130c0a3aa7cb5","at":"+217,2","box":"a","what":"A finished Recovery says its limit, for the owner's yes (notes/recovery-says-the-cap.md)"},
++{"key":"1753f4bffad826e1","at":"+142,17","box":"a","what":"A finished Recovery says its limit, for the owner's yes (notes/recovery-says-the-cap.md)"},
++{"key":"599b769566850268","at":"+33","box":"a","what":"A finished Recovery says its limit, for the owner's yes (notes/recovery-says-the-cap.md)"},
++{"key":"db1eff53d48c089b","at":"+207","box":"a","what":"A finished Recovery says its limit, for the owner's yes (notes/recovery-says-the-cap.md)"}
++]
+-- 
+2.43.0
+

@@ -1,0 +1,343 @@
+From 1eef45e8d9a3612de42e92fe2d4b692b2f2881fd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 06:58:25 +0000
+Subject: [PATCH 1/2] Administration answers where the person is
+
+The box that says what happened is at the top of a long page: a refused Delete on a class looked like nothing at all.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../notes/admin-answer-in-sight.md            | 15 ++++
+ src/SignInAccess.jsx                          | 20 ++++-
+ src/components/admin/ClassesAdmin.jsx         | 20 ++++-
+ .../adminAnswerInSightJourneys.mjs            | 89 +++++++++++++++++++
+ .../browser/teacherWorkflow/fakeFunctions.js  | 19 ++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 7 files changed, 164 insertions(+), 6 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/admin-answer-in-sight.md
+ create mode 100644 tests/browser/teacherWorkflow/adminAnswerInSightJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16aa0b1c8ec47cd59677f9e9100bdde23..473705d7902cf62b0e134d0d46e803605cfde424 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: An administration answer is on the screen
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/adminAnswerInSightJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/admin-answer-in-sight.md b/docs/plans/switch-ledger/notes/admin-answer-in-sight.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..699713b32174ef829c162b07b11ad3c9e88f37b4
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/admin-answer-in-sight.md
+@@ -0,0 +1,15 @@
++# Administration's answer to a press is seen (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What changes.** On Administration → Classes & rosters and Accounts & sign-in (and a teacher's Student Access), the page says what happened in a box at the top. These pages are long. When that box is out of sight, the same words now also come in the corner notice the app already uses. When the box is in sight, nothing more is said.
++
++**Why.** Pressing Delete on a class with students was refused more than 2,500 pixels above the window, so the button seemed to do nothing. The same was true of a class archived and a name saved.
++
++**What does not change.** Every word, the box itself, and what each button does. No new sentence. A student's screens are not touched.
++
++**One thing to know.** A screen reader may read the answer twice when it comes in both places.
++
++**The picture.** Delete pressed on a class that has students: before, nothing; after, the reason.
++
++Held by `tests/browser/teacherWorkflow/adminAnswerInSightJourneys.mjs`.
+diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
+index 3ce29028716f1e44d17885f29242bed882d12d16..5403e17aa824e869751b7a93ef821e06c5e9c476 100644
+--- a/src/SignInAccess.jsx
++++ b/src/SignInAccess.jsx
+@@ -1,4 +1,4 @@
+-import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
++import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+ import { describeAuthError, teacherAdmin } from './auth/authService';
+ import { validateStudentNameInput } from '../functions/shared/studentIdentity.mjs';
+ import {
+@@ -18,6 +18,7 @@ import DistrictIdEditor from './components/teacher/DistrictIdEditor.jsx';
+ import { checkNewStudentAccount } from './platform/admin/newStudentAccountInput.js';
+ import { PASTED_LIST_ROSTERING } from './platform/admin/pastedRosterSwitch.js';
+ import Dialog from './ui/Dialog.jsx';
++import { useToast } from './ui/Toast.jsx';
+ 
+ // Root administrator only, and rarely: loaded when it is opened.
+ const CombineAccountsDialog = lazy(() => import('./components/admin/CombineAccountsDialog.jsx'));
+@@ -95,6 +96,19 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+   const [loading, setLoading] = useState(true);
+   const [error, setError] = useState(null);
+   const [status, setStatus] = useState(null);
++  // THE ANSWER IS SEEN WHERE THE PERSON IS. The box that says what happened is
++  // at the top of a long page: after "Reset PIN" or a teacher's grant it was hundreds of
++  // pixels up.
++  // When it is out of sight the same words also come in the corner notice; in
++  // sight, nothing more is said. (ClassesAdmin.jsx does the same.)
++  const answerRef = useRef(null);
++  const { showToast } = useToast();
++  const answer = error || status;
++  const answerTone = error ? 'error' : 'success';
++  useEffect(() => {
++    const box = answerRef.current?.getBoundingClientRect();
++    if (answer && box && (box.top < 0 || box.bottom > window.innerHeight)) showToast({ tone: answerTone, message: answer });
++  }, [answer, answerTone, showToast]);
+   const [pendingAction, setPendingAction] = useState(null);
+   const [search, setSearch] = useState('');
+   const [teacherEmail, setTeacherEmail] = useState('');
+@@ -300,12 +314,12 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+       {adminMode && !loading && !isRootAdmin && <div role="alert" style={{ ...card, background: 'var(--mm-warning-soft)', borderColor: '#f9ab00', color: 'var(--mm-warning-text)' }}><strong>Administration is visible, but server authorization is not active yet.</strong> The signed-in session does not currently carry the root-admin claim. Deploy the matching Functions build, then sign out and back in so the token refreshes. No privileged action is enabled until the server confirms root authority.</div>}
+ 
+       {error && (
+-        <div role="alert" style={{ ...card, background: 'var(--mm-error-bg)', borderColor: '#d93025', color: 'var(--mm-error-text)' }}>
++        <div ref={answerRef} role="alert" style={{ ...card, background: 'var(--mm-error-bg)', borderColor: '#d93025', color: 'var(--mm-error-text)' }}>
+           <strong>Could not complete that.</strong> {error}
+         </div>
+       )}
+       {status && !error && (
+-        <div role="status" style={{ ...card, background: 'var(--mm-success-bg)', borderColor: '#137333', color: 'var(--mm-success-text)' }}>
++        <div ref={answerRef} role="status" style={{ ...card, background: 'var(--mm-success-bg)', borderColor: '#137333', color: 'var(--mm-success-text)' }}>
+           {status}
+         </div>
+       )}
+diff --git a/src/components/admin/ClassesAdmin.jsx b/src/components/admin/ClassesAdmin.jsx
+index 8f1cc49d81f1f1235b24ee5f605cd620630d414a..4b7e8be57a2aa39ae8cbd49cce1006307f346027 100644
+--- a/src/components/admin/ClassesAdmin.jsx
++++ b/src/components/admin/ClassesAdmin.jsx
+@@ -1,4 +1,4 @@
+-import React, { useCallback, useEffect, useMemo, useState } from 'react';
++import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+ import { describeAuthError, teacherAdmin } from '../../auth/authService';
+ import { compareStudentsByName, formatStudentLabel, formatStudentName, studentIdentityIndexFor } from '../../platform/studentName';
+ import {
+@@ -7,6 +7,7 @@ import {
+ } from '../../../functions/shared/classModel.mjs';
+ import StudentControlsMigrationCard from './StudentControlsMigrationCard.jsx';
+ import { accountStatusMessage } from './accountStatusMessage.js';
++import { useToast } from '../../ui/Toast.jsx';
+ 
+ // Where an administrator establishes the school: classes, who teaches them,
+ // what course they are, and who is in them.
+@@ -34,6 +35,19 @@ export default function ClassesAdmin() {
+   const [busy, setBusy] = useState(null);
+   const [error, setError] = useState(null);
+   const [status, setStatus] = useState(null);
++  // THE ANSWER IS SEEN WHERE THE PERSON IS. The box that says what happened is
++  // at the top of a long page: after "Create class" it was 2,500 pixels up, and a
++  // refused Delete looked like nothing at all.
++  // When it is out of sight the same words also come in the corner notice; in
++  // sight, nothing more is said. (SignInAccess.jsx does the same.)
++  const answerRef = useRef(null);
++  const { showToast } = useToast();
++  const answer = error || status;
++  const answerTone = error ? 'error' : 'success';
++  useEffect(() => {
++    const box = answerRef.current?.getBoundingClientRect();
++    if (answer && box && (box.top < 0 || box.bottom > window.innerHeight)) showToast({ tone: answerTone, message: answer });
++  }, [answer, answerTone, showToast]);
+   const [draft, setDraft] = useState(EMPTY_CLASS);
+   const [selectedClassId, setSelectedClassId] = useState('');
+   const [confirming, setConfirming] = useState(null);
+@@ -130,8 +144,8 @@ export default function ClassesAdmin() {
+ 
+   return (
+     <div>
+-      {error && <div role="alert" style={{ ...card, background: 'var(--mm-error-bg)', borderColor: 'var(--mm-error-border-soft)', color: 'var(--mm-error-text)', marginBottom: 14 }}>{error}</div>}
+-      {status && <div role="status" style={{ ...card, background: 'var(--mm-success-bg)', borderColor: 'var(--mm-success-border)', color: 'var(--mm-success-text)', marginBottom: 14 }}>{status}</div>}
++      {error && <div ref={answerRef} role="alert" style={{ ...card, background: 'var(--mm-error-bg)', borderColor: 'var(--mm-error-border-soft)', color: 'var(--mm-error-text)', marginBottom: 14 }}>{error}</div>}
++      {status && <div ref={answerRef} role="status" style={{ ...card, background: 'var(--mm-success-bg)', borderColor: 'var(--mm-success-border)', color: 'var(--mm-success-text)', marginBottom: 14 }}>{status}</div>}
+ 
+       {/* The migration is the deployment gate for the scoped security rule, so
+           it reports rather than just runs, and it can be re-run safely. */}
+diff --git a/tests/browser/teacherWorkflow/adminAnswerInSightJourneys.mjs b/tests/browser/teacherWorkflow/adminAnswerInSightJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..6920da198619f91ac22c9603a5e1b84cdd7eb72a
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/adminAnswerInSightJourneys.mjs
+@@ -0,0 +1,89 @@
++// AN ADMINISTRATION ANSWER IS SEEN WHERE THE PERSON IS.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/adminAnswerInSightJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// Classes & rosters and Accounts & sign-in say what happened in a box at the top
++// of a long page. Pressing Delete on a class with students was refused 2,500
++// pixels up: the button seemed to do nothing. Here: a refusal, a save and a saved
++// name are each on the screen after the press, and an answer whose box is already
++// in sight is not said twice.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++
++const inSight = (page, words) => page.evaluate((text) => [...document.querySelectorAll('[role="alert"], [role="status"], .mm-toast')]
++  .filter((node) => node.textContent.includes(text))
++  .map((node) => ({ corner: node.classList.contains('mm-toast'), ...(({ top, bottom }) => ({ top, bottom }))(node.getBoundingClientRect()) }))
++  .map((box) => ({ ...box, seen: box.top >= 0 && box.bottom <= window.innerHeight })), words);
++for (const [label, width, height] of [['laptop', 1366, 768], ['tablet', 820, 1180], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1&rootAdmin=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const admin = page.getByRole('button', { name: /^Administration$/ });
++  if (!(await admin.first().isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++  await admin.first().click();
++  const press = async (name, words) => {
++    const button = page.getByRole('button', { name, exact: true }).first();
++    await button.waitFor({ timeout: 60000 });
++    await button.evaluate((node) => node.scrollIntoView({ block: 'center' }));
++    await button.click();
++    await page.waitForFunction((text) => [...document.querySelectorAll('[role="alert"], [role="status"]')].some((node) => node.textContent.includes(text)), words, { timeout: 20000 });
++    await page.waitForTimeout(700);
++    return inSight(page, words);
++  };
++  const refused = await press('Delete', 'still in this class');
++  check(refused.some((box) => box.seen), `${label}: a refused Delete says why on the screen`, JSON.stringify(refused));
++  await shot(page, `refused-${label}`);
++  const archived = await press('Archive', 'archived. Its roster and history are kept.');
++  check(archived.some((box) => box.seen), `${label}: a class archived says so on the screen`, JSON.stringify(archived));
++  await page.getByRole('tab', { name: /Accounts/ }).evaluate((node) => { node.scrollIntoView({ block: 'center' }); node.click(); });
++  const edit = page.getByRole('button', { name: /^Edit name for / }).last();
++  await edit.waitFor({ timeout: 60000 });
++  await edit.evaluate((node) => { node.scrollIntoView({ block: 'center' }); node.click(); });
++  await page.getByLabel('First name').last().fill('Zara');
++  const named = await press('Save name', 'Name saved');
++  check(named.some((box) => box.seen), `${label}: a saved name says so on the screen`, JSON.stringify(named));
++  await shot(page, `named-${label}`);
++  // In sight already: once.
++  await page.locator('.mm-toast').first().waitFor({ state: 'detached', timeout: 30000 }).catch(() => {});
++  await page.waitForFunction(() => !document.querySelector('.mm-toast'), null, { timeout: 30000 });
++  await page.getByRole('tab', { name: /Classes/ }).evaluate((node) => { node.scrollIntoView({ block: 'center' }); node.click(); });
++  const restoreShown = page.getByRole('checkbox', { name: 'Show archived' });
++  await restoreShown.waitFor({ timeout: 60000 });
++  await restoreShown.evaluate((node) => node.click());
++  const restore = page.getByRole('button', { name: 'Restore', exact: true }).first();
++  await restore.waitFor({ timeout: 20000 });
++  await page.locator('h3', { hasText: /No classes exist yet|Roster migration check/ }).first().evaluate((node) => node.scrollIntoView({ block: 'center' }));
++  await restore.evaluate((node) => node.click());
++  await page.getByText(/ restored\.$/).first().waitFor({ timeout: 20000 });
++  await page.waitForTimeout(700);
++  const once = await inSight(page, ' restored.');
++  check(once.length === 1 && !once[0].corner && once[0].seen, `${label}: an answer already in sight is said once`, JSON.stringify(once));
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nEvery administration answer is on the screen after the press.');
+diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
+index 0e03b0fd38f2c419b8bce731ce3d2a4af85b9fb5..a72f6df7c03dc256d441f8a921ff65ac0954988b 100644
+--- a/tests/browser/teacherWorkflow/fakeFunctions.js
++++ b/tests/browser/teacherWorkflow/fakeFunctions.js
+@@ -690,6 +690,25 @@ const handlers = {
+       bootstrapTeachers: [],
+     };
+   },
++  // setClassStatus (functions/accountsFunctions.js): a root admin archives or
++  // restores a class, or deletes an empty one; one with students is refused in
++  // the real function's words.
++  setClassStatus: ({ classId: rawId, action = 'archive' } = {}) => {
++    if (harness.rootAdmin !== true) throw callableError('permission-denied', 'Root administrator access is required.');
++    const classId = String(rawId || '').trim();
++    if (!classId) throw callableError('invalid-argument', 'classId is required.');
++    const path = `classes/${classId}`;
++    if (!harnessStore.get(path)) throw callableError('not-found', 'That class no longer exists.');
++    const memberCount = rosterPaths().filter((where) => harnessStore.get(where).classId === classId).length;
++    if (action === 'delete') {
++      if (memberCount) throw callableError('failed-precondition', `${memberCount} student${memberCount === 1 ? ' is' : 's are'} still in this class. Move them to another class first, or archive this one instead — archiving keeps the record and the history.`);
++      harnessStore.delete(path);
++      return { classId, deleted: true, memberCount: 0 };
++    }
++    const status = action === 'restore' ? 'active' : 'archived';
++    harnessStore.update(path, { status, updatedAt: Timestamp.now() });
++    return { classId, status, memberCount };
++  },
+   // setStudentName (functions/index.js): the same authorization (root admin,
+   // the roster teacher, or the class's teacher of record), the same field-mask
+   // read, the same validation against both ids, and the same write — the three
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871eed9985f8c60028db78f950409fc81ee..85e4d8cd79e8c267b5c767f389cdeda69bd84dcc 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // A refused Delete said why 2,500 pixels above the window.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/adminAnswerInSightJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From 690fbaee1921686c983a6d2e9ec7280f6703973c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 06:58:26 +0000
+Subject: [PATCH 2/2] Ledger: An administration answer whose box is out of
+ sight also comes in the corner notice, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ docs/plans/switch-ledger/src/SignInAccess.jsx.json         | 7 +++++++
+ .../src/components/admin/ClassesAdmin.jsx.json             | 6 ++++++
+ 2 files changed, 13 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/SignInAccess.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b8f3d4d85bbd7e70def125ede3615e9de83fb0fb
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+@@ -0,0 +1,7 @@
++[
++{"key":"2779dfa281c83089","at":"+322","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
++{"key":"42573bf5e308dd05","at":"+317","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
++{"key":"477bb28a2889dd44","at":"+1","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
++{"key":"4f7e5de7384c1383","at":"+21","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
++{"key":"7e0b3e01846f4bc6","at":"+99,13","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..4e4255a4f2ba3ba8e6606e3d1a84cac3a9983860
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"39d02beab859cbc5","at":"+1","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
++{"key":"4be28cd10d761434","at":"+10","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
++{"key":"a57140446ded0c34","at":"+38,13","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
++{"key":"f203c06c86b37078","at":"+147,2","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"}
++]
+-- 
+2.43.0
+

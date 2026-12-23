@@ -1,6 +1,6 @@
 # Polish fixes
 
-- **State (2026-12-23, 06:00 UTC):** the owner said yes to polish groups 1 to 5 and 7 to 9. The landing set for them, eight files in order, is in `slice-patches/landing/`; its full test run is going and audits eight and nine are asked to confirm it. Fourteen of this lane's patches are pull request #925. Batch four: audit eight says "take" to all but `LIVE-TILE-MATH`, which is cut again as it asked. Batches five and six, ten patches, wait for their full run.
+- **State (2026-12-23, 07:30 UTC):** the owner said yes to polish groups 1 to 5 and 7 to 9. The landing set for them, `slice-patches/landing/`, is **not to be landed as it is**: it is cut again after pull requests #901, #925, #926, #928 and finding 57, and one patch in file 04 fails the large-text walk. Audit eight takes batches three and four, second cuts included. Batches five to eight, seventeen patches, wait for their full runs and audits.
 - **Where:** `slice-patches/README.md` has each patch, its picture, its numbers and its checks.
 - **Before a batch goes to the lead:** the full test run, and the shared walks (forced colors, accessibility, large text) on everything together.
 - **Next:** rows no other lane holds, checked first against `docs/handoffs/lanes/polish-from-lanes-lead.md` on `claude/lanes-lead`.
@@ -63,6 +63,16 @@
 | 380 | ACCOUNTS-TAB-NAMED | Batch six, the tab's name only: full run going |
 | 241 | NO-DATABASE-TEXT | Batch six: full run going |
 | 55, 246 | | Dropped: the student screens lane has them |
+| 420 | RECOVERY-SAYS-THE-CAP | Batch seven: full run going |
+| N62 | TEAMS-TAB-WITHOUT-CLASSES | Batch seven: full run going |
+| 419 | CLOSED-RECOVERY-NOT-READY | Batch seven: full run going |
+| N65 | | Dropped: the grades 6 to 8 tools lane has a fuller fix |
+| 416 | | Not worth a patch: it would save about 30 pixels, and the new student view replaces that header |
+| 436 | WEEKLY-COUNT-AS-SET | Batch eight: full run going |
+| 406 | LEFT-THE-LESSON | Batch eight: full run going |
+| 449 | ADMIN-ANSWER-IN-SIGHT | Batch eight: full run going |
+| 164 | ONE-COLOUR-MENU | Batch eight: full run going |
+| 415 | | Waits for the lead: three tests hold the card that would go |
 | 371 | | For the owner, below |
 
 ### Landing order in the gradebook
@@ -80,6 +90,10 @@ My Math Path's weekly plan can ask for a skill with no published practice. The s
 ### Only Texas standards (row 371)
 
 A visitor from another state finds only the Texas standards. No other state's standards are built in, and no screen says so. What should the product say to that visitor? The words are the owner's, so nothing is built.
+
+### Weekly Path settings that never reach a student (rows 417, 436)
+
+A teacher can set a class's due day, turn on "You select every session", and turn on college readiness. A student's app reads none of them. `WEEKLY-COUNT-AS-SET` passes on only the number of sessions and the day the week starts, because without those a week set to 5 or 6 cannot be started. The rest change what is given or what counts as late, and "You select every session" would leave a week empty, because there is nowhere to select them. Should a student's app follow them, or should they come off the teacher's page until it does?
 
 ### New sentences for the owner to read before they ship
 

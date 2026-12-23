@@ -1,0 +1,236 @@
+From 8d983c334d2782271bb04914bec904db7b963a63 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:00:53 +0000
+Subject: [PATCH 1/2] The student menu has one look
+
+Six menu buttons in six solid colors meant nothing and outshone the page's one main button.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../switch-ledger/notes/one-colour-menu.md    | 13 ++++
+ src/components/student/StudentGlobalNav.jsx   | 31 ++------
+ .../teacherWorkflow/oneColourMenuJourneys.mjs | 78 +++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 5 files changed, 104 insertions(+), 25 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/one-colour-menu.md
+ create mode 100644 tests/browser/teacherWorkflow/oneColourMenuJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16aa0b1c8ec47cd59677f9e9100bdde23..a8bd5b11060691b6179402630347f72b902fc688 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: The student menu has one look
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/oneColourMenuJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/one-colour-menu.md b/docs/plans/switch-ledger/notes/one-colour-menu.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..9794747fab84a589bbae15af82956ad2f7a083f3
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/one-colour-menu.md
+@@ -0,0 +1,13 @@
++# The student menu has one look (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** the menu on every student page was six buttons in six solid colors. The colors meant nothing, and they drew the eye before the page's one main button.
++
++**What changes, for a student:** the five places they are not on look alike: white, with a grey edge, as the phone's own "More" button already looks. The place they are on is blue. In dark mode, the same in dark colors.
++
++**What does not:** the names, their order, their size, where the menu sits, and what each one opens. The count of late or missing work stays on Assignments. The new student view has its own menu and is not touched.
++
++**Not covered:** the menu still sits in a different place on some pages.
++
++Held by `tests/browser/teacherWorkflow/oneColourMenuJourneys.mjs`.
+diff --git a/src/components/student/StudentGlobalNav.jsx b/src/components/student/StudentGlobalNav.jsx
+index 7f976b6deac344d3f934b045c60a2937a07edbe5..ba048bc06c683c99036faa86f70f84f812aefdf9 100644
+--- a/src/components/student/StudentGlobalNav.jsx
++++ b/src/components/student/StudentGlobalNav.jsx
+@@ -67,27 +67,6 @@ const destinationHref = (destination) => studentPathFor({ dashboardMode: STUDENT
+ // same place, rather than reaching past it into the navigation model.
+ export { STUDENT_DESTINATION, STUDENT_DESTINATION_LABEL, STUDENT_DESTINATION_ORDER };
+ 
+-const TONE = Object.freeze({
+-  [STUDENT_DESTINATION.HOME]: '#174ea6',
+-  [STUDENT_DESTINATION.ASSIGNMENTS]: '#1a73e8',
+-  [STUDENT_DESTINATION.GRADES]: '#12633a',
+-  [STUDENT_DESTINATION.REWARDS]: '#6a1b9a',
+-  [STUDENT_DESTINATION.MATH_PATH]: '#5b21b6',
+-  [STUDENT_DESTINATION.SECURE_EXAMS]: '#3c4043',
+-});
+-
+-// The CURRENT destination is drawn as text on the surface, so it needs the
+-// themed text color of the same hue — the saturated TONE above (a fill behind
+-// white text) is too dark to read on a dark surface.
+-const ACTIVE_TEXT = Object.freeze({
+-  [STUDENT_DESTINATION.HOME]: 'var(--mm-primary-text)',
+-  [STUDENT_DESTINATION.ASSIGNMENTS]: 'var(--mm-primary)',
+-  [STUDENT_DESTINATION.GRADES]: 'var(--mm-success-text)',
+-  [STUDENT_DESTINATION.REWARDS]: 'var(--mm-accent-text)',
+-  [STUDENT_DESTINATION.MATH_PATH]: 'var(--mm-accent-text)',
+-  [STUDENT_DESTINATION.SECURE_EXAMS]: 'var(--mm-text)',
+-});
+-
+ export default function StudentGlobalNav({
+   current = null,
+   onNavigate = null,
+@@ -123,7 +102,6 @@ export default function StudentGlobalNav({
+     >
+       {STUDENT_DESTINATION_ORDER.map((destination) => {
+         const active = current === destination;
+-        const tone = TONE[destination];
+         const folded = groups.folded.includes(destination);
+         return (
+           <a
+@@ -150,9 +128,12 @@ export default function StudentGlobalNav({
+               minHeight: MIN_TOUCH_TARGET_PX,
+               padding: dense ? '9px 12px' : '10px 15px',
+               borderRadius: 9,
+-              border: active ? `2px solid ${tone}` : '2px solid transparent',
+-              background: active ? 'var(--mm-surface)' : tone,
+-              color: active ? ACTIVE_TEXT[destination] : '#fff',
++              // One look for every place, the "More" button's own. Six solid
++              // colors meant nothing, and outshone the page's one main button.
++              // Blue marks where the student is, and nothing else.
++              border: active ? '2px solid var(--mm-primary-text)' : '2px solid var(--mm-border)',
++              background: active ? 'var(--mm-primary-soft)' : 'var(--mm-surface)',
++              color: active ? 'var(--mm-primary-text)' : 'var(--mm-text)',
+               fontWeight: 900, fontSize: dense ? 'calc(13 * var(--mm-px))' : 'calc(14 * var(--mm-px))',
+               cursor: active ? 'default' : 'pointer',
+               overflowWrap: 'anywhere',
+diff --git a/tests/browser/teacherWorkflow/oneColourMenuJourneys.mjs b/tests/browser/teacherWorkflow/oneColourMenuJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..63953f58f59903e8c4094ffc95a75a41cc845e0c
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/oneColourMenuJourneys.mjs
+@@ -0,0 +1,78 @@
++// THE STUDENT MENU HAS ONE LOOK, AND BLUE MARKS WHERE YOU ARE.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/oneColourMenuJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// Six menu buttons were six solid colours that meant nothing, and outshone the
++// page's one main button. Here, on each student page, in light and dark: every
++// place but the current one looks the same, none is a solid block of color, the
++// current one stands apart, and each name can be read (4.5 to 1).
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++
++const STUDENT = '910002';
++const read = (page) => page.evaluate(() => {
++  const rgb = (text) => (text.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
++  const light = (color) => { const [r, g, b] = rgb(color).map((v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
++  const ratio = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
++  const surface = getComputedStyle(document.documentElement).getPropertyValue('--mm-surface').trim();
++  return [...document.querySelectorAll('.mm-student-nav > a')].filter((node) => node.offsetParent).map((node) => {
++    const style = getComputedStyle(node);
++    return { name: node.firstChild.textContent, current: node.getAttribute('aria-current') === 'page', look: `${style.backgroundColor} ${style.color} ${style.borderColor}`, ratio: ratio(style.backgroundColor, style.color), surface };
++  });
++});
++for (const [label, width, height] of [['laptop', 1366, 768], ['tablet', 820, 1180], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1&as=student&studentId=${STUDENT}`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText(/Welcome,/).first().waitFor({ timeout: 90000 });
++  for (const place of ['Home', 'Assignments', 'Grades', 'My Rewards', 'My Math Path', 'Tests & Exams']) {
++    const link = page.locator('.mm-student-nav > a').filter({ hasText: place }).first();
++    if (place !== 'Home') {
++      if (!(await link.isVisible())) await page.locator('.mm-student-nav__more').first().click();
++      await link.click();
++    }
++    await page.locator('.mm-student-nav > a[aria-current="page"]').filter({ hasText: place }).first().waitFor({ timeout: 60000 });
++    const more = page.locator('.mm-student-nav__more').first();
++    if (await more.isVisible() && await more.getAttribute('aria-expanded') !== 'true') await more.click();
++    for (const theme of ['light', 'dark']) {
++      await page.evaluate((name) => { document.documentElement.dataset.theme = name; }, theme);
++      await page.waitForTimeout(400);
++      const links = await read(page);
++      const others = links.filter((entry) => !entry.current);
++      const looks = new Set(others.map((entry) => entry.look));
++      const here = links.filter((entry) => entry.current);
++      check(links.length === 6 && looks.size === 1, `${label}, ${place}, ${theme}: the other five look the same`, `${links.length} links, ${looks.size} looks`);
++      check(here.length === 1 && here[0].name === place && !looks.has(here[0].look), `${label}, ${place}, ${theme}: ${place} stands apart`, JSON.stringify(here));
++      check(links.every((entry) => entry.ratio >= 4.5), `${label}, ${place}, ${theme}: each name can be read`, links.map((entry) => `${entry.name} ${entry.ratio.toFixed(1)}`).join(', '));
++      if (place === 'Home' || place === 'Grades') await shot(page, `menu-${place}-${theme}-${label}`);
++    }
++    await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
++  }
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nOne look for the menu, and blue for where the student is.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871eed9985f8c60028db78f950409fc81ee..01ee2f612c550890eeacc323c92c114b7191eefe 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // Six solid colors that meant nothing.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/oneColourMenuJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From 34b97d5957cd983cc7bb92d5e6e9e713ddfcc66f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:00:54 +0000
+Subject: [PATCH 2/2] Ledger: The student menu's places look alike, and the one
+ the student is on is blue, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../src/components/student/StudentGlobalNav.jsx.json         | 5 +++++
+ 1 file changed, 5 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/student/StudentGlobalNav.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentGlobalNav.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentGlobalNav.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..e665361191acb0948a8dba764bbd00e66ce87540
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/StudentGlobalNav.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"c87dd9200f706c5f","at":"+69,0","box":"a","what":"The student menu's places look alike, and the one the student is on is blue, for the owner's yes (notes/one-colour-menu.md)"},
++{"key":"ecc542db2188488e","at":"+131,6","box":"a","what":"The student menu's places look alike, and the one the student is on is blue, for the owner's yes (notes/one-colour-menu.md)"},
++{"key":"f136b584f0a39908","at":"+104,0","box":"a","what":"The student menu's places look alike, and the one the student is on is blue, for the owner's yes (notes/one-colour-menu.md)"}
++]
+-- 
+2.43.0
+

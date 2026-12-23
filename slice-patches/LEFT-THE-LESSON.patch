@@ -1,0 +1,533 @@
+From bbd88b9177c5030d66721a658d7d6e0442173e8a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:05:44 +0000
+Subject: [PATCH 1/2] Worked and left is not "Not started"
+
+Home called a student who had worked and left "Not started", in red.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../switch-ledger/notes/left-the-lesson.md    | 15 ++++
+ src/TeacherHome.jsx                           |  6 +-
+ src/components/teacher/LiveClassMonitor.jsx   |  2 +-
+ .../teacher/next/NewTeacherHome.jsx           |  7 +-
+ src/livePresence.js                           |  2 +
+ src/platform/teacher/leftTheLesson.js         | 45 ++++++++++
+ src/platform/teacher/liveCoaching.js          |  2 +-
+ src/platform/teacher/nextView/homeModel.js    |  5 +-
+ src/platform/teacher/walkthroughMonitor.js    |  5 +-
+ .../teacherWorkflow/leftTheLessonJourneys.mjs | 86 +++++++++++++++++++
+ tests/platform/leftTheLesson.test.mjs         | 48 +++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 13 files changed, 219 insertions(+), 11 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/left-the-lesson.md
+ create mode 100644 src/platform/teacher/leftTheLesson.js
+ create mode 100644 tests/browser/teacherWorkflow/leftTheLessonJourneys.mjs
+ create mode 100644 tests/platform/leftTheLesson.test.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16aa0b1c8ec47cd59677f9e9100bdde23..5a7d3f499acee2c067a45423211339f48e3a52e1 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: Worked and left is not "Not started"
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/leftTheLessonJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/left-the-lesson.md b/docs/plans/switch-ledger/notes/left-the-lesson.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..29f0358df4cca3249274ff3696793f65f1cc1b6b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/left-the-lesson.md
+@@ -0,0 +1,15 @@
++# Worked and left is not "Not started" (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** a student who answered questions in class and then left the lesson, finished or not, read "Not started" on Home, in red, with "Check the device and the sign-in".
++
++**What changes, for a teacher:** the student's box reads "No assignment open", in amber, with the lesson and the number answered: "Systems of Equations — Lesson 3 · 2 answered". They are not counted among the students who need a look. In the new view the row reads "No assignment open · 2 answered", listed under "all here". Every word is already on this screen.
++
++Their box also loses its four buttons (Watch Practice, Adjust Path, Small-group candidate, Parent follow-up): Home shows those only for a student it has flagged, so a student who is working has none either.
++
++**What does not:** a student who answered nothing in this class still reads "Not started", with the same advice. Work from another time of day does not count. No grade, no stored data and nothing new is read: Home already holds each visit's summary.
++
++**Not covered:** the number is what was answered in this class, not the whole lesson, and the box cannot say "finished": Home does not hold grades while a class is on.
++
++Held by `tests/browser/teacherWorkflow/leftTheLessonJourneys.mjs` and `tests/platform/leftTheLesson.test.mjs`.
+diff --git a/src/TeacherHome.jsx b/src/TeacherHome.jsx
+index 73c6a439ddebc2e86b0fdc73407f0d68fe01cc76..319be186f453a5ba75d582bbace609a3b2b6c346 100644
+--- a/src/TeacherHome.jsx
++++ b/src/TeacherHome.jsx
+@@ -1,4 +1,5 @@
+ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
++import { withLeftLessons } from './platform/teacher/leftTheLesson.js';
+ import { setRoomProjected as shareRoomProjected } from './platform/teacher/roomProjection.js';
+ import {
+   CLASS_PERIODS,
+@@ -147,10 +148,11 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+   // presence document still appears, as "Not started".
+   // Memoized so the identity lookups below (studentIdentityIndexFor caches one
+   // index per roster array) are not rebuilt on renders that changed nothing.
+-  const monitoredStudents = useMemo(() => allStudents.map((student) => ({
++  const classStartMs = currentClass?.window ? currentClass.window.start.getTime() : null;
++  const monitoredStudents = useMemo(() => withLeftLessons(allStudents.map((student) => ({
+     ...student,
+     liveStatus: presenceById[student.id] || null,
+-  })), [allStudents, presenceById]);
++  })), studentSessionSummaries, classStartMs), [allStudents, presenceById, studentSessionSummaries, classStartMs]);
+   const hasClassInSession = Boolean(currentClass);
+   const supportRoster = useMemo(() => (hasClassInSession
+     ? studentsInClass({
+diff --git a/src/components/teacher/LiveClassMonitor.jsx b/src/components/teacher/LiveClassMonitor.jsx
+index 58a862f8c8ce991f735b8d40ac5c59cb31211bc6..877593a3b4cb8e9ae21d086be0cef5d81d0ff851 100644
+--- a/src/components/teacher/LiveClassMonitor.jsx
++++ b/src/components/teacher/LiveClassMonitor.jsx
+@@ -289,7 +289,7 @@ function StudentTile({
+           )}
+         </>
+       ) : (
+-        <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>No assignment open</div>
++        <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{row.leftLesson ? [row.leftLesson.assignmentTitle, `${row.leftLesson.answered} answered`].filter(Boolean).join(' · ') : 'No assignment open'}</div>
+       )}
+ 
+       {suggestion && (
+diff --git a/src/components/teacher/next/NewTeacherHome.jsx b/src/components/teacher/next/NewTeacherHome.jsx
+index dbf268a49686c827e46cede276fac9f36e264b98..7cc3951d9be8479371343da578884c1bca721c86 100644
+--- a/src/components/teacher/next/NewTeacherHome.jsx
++++ b/src/components/teacher/next/NewTeacherHome.jsx
+@@ -30,6 +30,7 @@ import { STUDENT_NAME_UNAVAILABLE, formatStudentName } from '../../../platform/s
+ import {
+   ROOM_FILTER, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, gradingWaiting, needsYouEmptyLine, roomRowsFor,
+ } from '../../../platform/teacher/nextView/homeModel.js';
++import { withLeftLessons } from '../../../platform/teacher/leftTheLesson.js';
+ import { teamsHomeSummary } from '../../../platform/teacher/nextView/teamsHomeModel.js';
+ import { DISTRICT_WORDS } from '../../../platform/teacher/nextView/districtWords.js';
+ import { districtSwitchOn, isTestClass } from '../../../platform/teacher/nextView/teacherPlaces.js';
+@@ -51,7 +52,7 @@ const NEEDS_YOU_SHOWN = 5;
+ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork }) {
+   const {
+     allStudents = [], assignments = [], classes = [], classSchedule, nowValue = Date.now(), presenceById = {},
+-    needsAttention = [], needsAttentionAcademicCoverage = false, studentSupportEvents = [], activeClassId = null, teacherEmail = '', liveFocus = null,
++    needsAttention = [], needsAttentionAcademicCoverage = false, studentSupportEvents = [], studentSessionSummaries = [], activeClassId = null, teacherEmail = '', liveFocus = null,
+     onOpenStudent, onOpenAssignment, onSelectClass,
+     onToggleWarmup, onToggleSectionAccess, onUnlockDOL, onGrantDOLAttempt, onDolControl,
+     warmupControlBusyKey, sectionAccessBusyKey, dolUnlockBusyKey, dolAttemptGrantBusyKey, dolControlBusyKey,
+@@ -71,8 +72,8 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+   );
+   const current = classInSession(day, activeClassId);
+   const monitored = useMemo(
+-    () => allStudents.map((student) => ({ ...student, liveStatus: presenceById[student.id] || null })),
+-    [allStudents, presenceById],
++    () => withLeftLessons(allStudents.map((student) => ({ ...student, liveStatus: presenceById[student.id] || null })), studentSessionSummaries, current?.startMs),
++    [allStudents, presenceById, studentSessionSummaries, current?.startMs],
+   );
+   const roomModel = useMemo(
+     () => buildHomeRoom({ students: monitored, classes, classEntry: current, supportEvents: studentSupportEvents, nowValue }),
+diff --git a/src/livePresence.js b/src/livePresence.js
+index 6953c7405acc92d6e9a33c3ab88ed3e70baeabf2..322495c1d9c33cfb2d9461e9401ef9bf87f3f21c 100644
+--- a/src/livePresence.js
++++ b/src/livePresence.js
+@@ -246,6 +246,8 @@ export const classifyLiveStudent = (student, { classStats = null, nowValue = Dat
+       flags: [LIVE_FLAGS.NOT_STARTED],
+       severity: LIVE_SEVERITY.ALERT,
+       headline: 'Not started',
++      // Worked in this class and left the lesson (platform/teacher/leftTheLesson.js).
++      ...student?.leftRow,
+     };
+   }
+ 
+diff --git a/src/platform/teacher/leftTheLesson.js b/src/platform/teacher/leftTheLesson.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..258a8967795ff1af84d999d13c3d627b0af5c1bf
+--- /dev/null
++++ b/src/platform/teacher/leftTheLesson.js
+@@ -0,0 +1,45 @@
++/*
++ * A STUDENT WHO WORKED, THEN LEFT THE LESSON.
++ *
++ * A student's live record is deleted when they leave a lesson, so on Home and
++ * in the live room one who had finished read "Not started", in red, with the
++ * advice to check their device. The server keeps a short summary of each visit
++ * (studentSessionSummaries), and Home already reads them. This puts the work of
++ * this class beside a student with nothing open, as
++ *
++ *   leftRow: what classifyLiveStudent (livePresence.js) says of them instead
++ *   of "Not started", with leftLesson: { assignmentTitle, answered }
++ *
++ * only when they answered something since the class began. Opening a lesson and
++ * closing it is still "Not started", and so is work from another time of day.
++ * A student with a lesson open is untouched.
++ */
++import { LIVE_SEVERITY } from '../../livePresence.js';
++
++// The Warm-Up opens a few minutes before class (minutesBeforeClass), so work
++// done then belongs to this class.
++const BEFORE_CLASS_MS = 10 * 60 * 1000;
++
++export const withLeftLessons = (students, sessionSummaries, classStartMs) => {
++  if (!classStartMs || !sessionSummaries?.length) return students;
++  const since = classStartMs - BEFORE_CLASS_MS;
++  const byStudent = new Map();
++  sessionSummaries.forEach((visit) => {
++    if (!(Number(visit?.endedAt) >= since) || !(Number(visit.answered) > 0)) return;
++    if (!byStudent.has(visit.studentId)) byStudent.set(visit.studentId, []);
++    byStudent.get(visit.studentId).push(visit);
++  });
++  if (!byStudent.size) return students;
++  return students.map((student) => {
++    const visits = byStudent.get(student.id);
++    if (!visits || student.liveStatus?.assignmentId) return student;
++    const last = visits.reduce((latest, visit) => (Number(visit.endedAt) > Number(latest.endedAt) ? visit : latest));
++    // A visit counts what was answered in it, so visits to one lesson add up.
++    const answered = visits.filter((visit) => visit.assignmentId === last.assignmentId)
++      .reduce((total, visit) => total + Number(visit.answered), 0);
++    return {
++      ...student,
++      leftRow: { flags: [], severity: LIVE_SEVERITY.WATCH, headline: 'No assignment open', leftLesson: { assignmentTitle: last.assignmentTitle || '', answered } },
++    };
++  });
++};
+diff --git a/src/platform/teacher/liveCoaching.js b/src/platform/teacher/liveCoaching.js
+index 42a75d23d2b22e5956dfda2b738b1b30441c1379..17037c9f09a571c4a3a980c6ebd0c105ff22a656 100644
+--- a/src/platform/teacher/liveCoaching.js
++++ b/src/platform/teacher/liveCoaching.js
+@@ -52,7 +52,7 @@ export const suggestMove = ({ row = null, profile = null } = {}) => {
+ 
+   // Not a teaching problem. A student who is not in the room does not need a
+   // different question; they need to be here.
+-  if (has(row, LIVE_FLAGS.OFFLINE)) return null;
++  if (has(row, LIVE_FLAGS.OFFLINE) || row.leftLesson) return null;
+ 
+   if (has(row, LIVE_FLAGS.NOT_STARTED)) {
+     return {
+diff --git a/src/platform/teacher/nextView/homeModel.js b/src/platform/teacher/nextView/homeModel.js
+index d49c46dcb5c548c7664f16a8573b68c1ac9264fb..a967d093c2d0787f8c303061f1db8a80e7dda959 100644
+--- a/src/platform/teacher/nextView/homeModel.js
++++ b/src/platform/teacher/nextView/homeModel.js
+@@ -103,12 +103,13 @@ export const buildHomeRoom = ({
+     const asked = row.flags.includes(LIVE_FLAGS.HELP_REQUESTED);
+     const stuck = row.flags.includes(LIVE_FLAGS.STUCK);
+     const needsYou = asked || stuck || (row.severity === LIVE_SEVERITY.ALERT && !(notStarted && inGrace));
+-    const group = needsYou ? ROOM_FILTER.NEEDS_YOU : notStarted ? ROOM_FILTER.NOT_STARTED : ROOM_FILTER.WORKING;
++    // Worked in this class and left the lesson: neither working nor not started, so only "all" lists them.
++    const group = needsYou ? ROOM_FILTER.NEEDS_YOU : notStarted ? ROOM_FILTER.NOT_STARTED : row.leftLesson ? ROOM_FILTER.ALL : ROOM_FILTER.WORKING;
+     return {
+       id: row.id,
+       name: row.name,
+       nameMissing: row.nameMissing,
+-      status: row.headline,
++      status: row.leftLesson ? `${row.headline} · ${row.leftLesson.answered} answered` : row.headline,
+       tone: asked || (needsYou && !stuck) ? 'danger' : needsYou || row.severity === LIVE_SEVERITY.WATCH ? 'warning' : 'ok',
+       group,
+       asked,
+diff --git a/src/platform/teacher/walkthroughMonitor.js b/src/platform/teacher/walkthroughMonitor.js
+index 565503554d7b0825e95fdf689a2df94506688685..4febebe6d14a6cfee9b9b55f7692525ec4ce0b7e 100644
+--- a/src/platform/teacher/walkthroughMonitor.js
++++ b/src/platform/teacher/walkthroughMonitor.js
+@@ -35,7 +35,7 @@ const stateAt = (live, teacherQuestionIndex) => (
+   String(live?.classworkQuestionStates || '')[teacherQuestionIndex] || '.'
+ );
+ 
+-const reasonFor = ({ status, behindBy, inactive, offline, live, attendance, questionState = '.' }) => {
++const reasonFor = ({ student = null, status, behindBy, inactive, offline, live, attendance, questionState = '.' }) => {
+   if (live?.helpRequestedAt || live?.helpRequested) return 'Help requested';
+   if (status === WALKTHROUGH_STATUS.DONE) {
+     return questionState === 'n' ? 'Not required for this student (fewer items)' : 'Teacher question completed';
+@@ -44,6 +44,7 @@ const reasonFor = ({ status, behindBy, inactive, offline, live, attendance, ques
+   if (status === WALKTHROUGH_STATUS.AHEAD) return attendance.mark === 'late' ? 'Late arrival · working ahead' : 'Working ahead';
+   if (status === WALKTHROUGH_STATUS.ELSEWHERE) return 'Working another assignment';
+   if (status !== WALKTHROUGH_STATUS.NEEDS_CHECK) return '';
++  if (!live?.assignmentId && student?.leftRow) return 'No assignment open';
+   if (!live?.assignmentId) return attendance.mark === 'late' ? 'Late arrival · not started' : 'Not started';
+   const latePrefix = attendance.mark === 'late' ? 'Late arrival · ' : '';
+   if (offline) return `${latePrefix}${behindBy || 0} behind · connection inactive`;
+@@ -130,7 +131,7 @@ export function buildWalkthroughMonitor({
+       helpRequested: Boolean(live?.helpRequestedAt || live?.helpRequested),
+       reason: '',
+     };
+-    row.reason = reasonFor({ status, behindBy, inactive, offline, live, attendance, questionState });
++    row.reason = reasonFor({ student, status, behindBy, inactive, offline, live, attendance, questionState });
+     all.push(row);
+   }
+ 
+diff --git a/tests/browser/teacherWorkflow/leftTheLessonJourneys.mjs b/tests/browser/teacherWorkflow/leftTheLessonJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..9ca953618d704e2dac9e94bc9755527a1e1222a8
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/leftTheLessonJourneys.mjs
+@@ -0,0 +1,86 @@
++// WORKED, THEN LEFT: NOT "NOT STARTED".
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/leftTheLessonJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// A student who answered in class and left the lesson read "Not started" on Home,
++// in red, with "Check the device and the sign-in". Their live record is deleted
++// when they leave; the visit's summary (the server's own function writes it here)
++// is what Home already holds. One with no work still reads "Not started".
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++
++const { buildMergedSessionSummary } = createRequire(import.meta.url)('../../../functions/lib/studentSessionSummary.js');
++const STORE = 'mm-teacher-workflow-harness-db-v1';
++for (const [width, height] of [[1366, 768], [390, 844]]) {
++  const label = width > 640 ? 'laptop' : 'phone';
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++  const db = await page.evaluate((key) => Object.fromEntries(JSON.parse(localStorage.getItem(key))), STORE);
++  const inClass = Object.entries(db).filter(([where, data]) => /^grades\/[^/]+$/.test(where) && data.classId === 'c-alg2-p3').map(([where, data]) => ({ id: where.split('/')[1], ...data }));
++  const left = inClass.filter((student) => db[`presence/${student.id}`]?.answeredCount === 2 && !db[`presence/${student.id}`].currentAttempts)[0];
++  const never = inClass.find((student) => !db[`presence/${student.id}`]);
++  const nameOf = (student) => [student.firstName, student.lastName].filter(Boolean).join(' ') || student.name;
++  // They leave: the browser deletes the live record, and the server keeps the visit.
++  const live = db[`presence/${left.id}`];
++  const visit = { ...buildMergedSessionSummary({ live, gradeData: left, studentId: left.id, observedAt: live.updatedAt }), authorizedTeacherEmails: [left.assignedTeacherEmail || Object.values(db).find((data) => data?.teacherOfRecord)?.teacherOfRecord].filter(Boolean) };
++  await page.addInitScript(([key, id, summary]) => {
++    const rows = JSON.parse(localStorage.getItem(key) || 'null');
++    if (rows) localStorage.setItem(key, JSON.stringify([...rows.filter(([where]) => where !== `presence/${id}` && where !== 'studentSessionSummaries/left'), ['studentSessionSummaries/left', summary]]));
++  }, [STORE, left.id, visit]);
++  await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
++  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++  const tile = (student) => page.locator(`[data-live-tile="${student.id}"]`);
++  await tile(left).waitFor({ timeout: 60000 });
++  await page.waitForTimeout(3000);
++  const said = (await tile(left).innerText()).replace(/\s+/g, ' ');
++  check(/No assignment open/.test(said) && /Lesson 3: Elimination · 2 answered/.test(said), `${label}: ${nameOf(left)} worked and left: the tile says so`, said);
++  check(!/Not started|Has not started|Check the device/.test(said), `${label}: it does not say "Not started"`, said);
++  const other = (await tile(never).innerText()).replace(/\s+/g, ' ');
++  check(/Not started/.test(other) && /Has not started/.test(other), `${label}: ${nameOf(never)}, who did not work, still reads "Not started"`, other);
++  await tile(left).scrollIntoViewIfNeeded();
++  await shot(page, `left-${label}`);
++  const newView = page.getByRole('button', { name: 'Try the new teacher view' });
++  await newView.scrollIntoViewIfNeeded();
++  await newView.click();
++  await page.locator('.tn-roster').waitFor({ timeout: 60000 });
++  await page.waitForTimeout(2500);
++  const count = async (name) => Number(await page.locator('.tn-count').filter({ hasText: name }).locator('.tn-count__value').innerText());
++  await page.locator('.tn-count').filter({ hasText: 'need you' }).click();
++  check(!(await page.locator('.tn-roster').innerText()).includes(nameOf(left)), `${label}: the new Home does not list them under "need you"`);
++  const working = await count('working');
++  await page.locator('.tn-count').filter({ hasText: 'all here' }).click();
++  const row = (await page.locator('.tn-roster').innerText()).split(nameOf(left))[1]?.slice(0, 60).replace(/\s+/g, ' ');
++  check(/^ ?No assignment open · 2 answered/.test(row || ''), `${label}: under "all here" it says the same`, row);
++  check(working === 2, `${label}: and they are not counted as working`, String(working));
++  await shot(page, `left-new-${label}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nA student who worked and left is not called "Not started".');
+diff --git a/tests/platform/leftTheLesson.test.mjs b/tests/platform/leftTheLesson.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..71c217e0d28db7cea9d7ba43fded74b2e611250c
+--- /dev/null
++++ b/tests/platform/leftTheLesson.test.mjs
+@@ -0,0 +1,48 @@
++/*
++ * A student who worked in this class and left the lesson is not "Not started"
++ * (leftTheLesson.js; livePresence.js, homeModel.js, walkthroughMonitor.js).
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { classifyLiveStudent, LIVE_FLAGS, LIVE_SEVERITY, summarizeLiveClass } from '../../src/livePresence.js';
++import { withLeftLessons } from '../../src/platform/teacher/leftTheLesson.js';
++import { suggestMove } from '../../src/platform/teacher/liveCoaching.js';
++import { buildWalkthroughMonitor } from '../../src/platform/teacher/walkthroughMonitor.js';
++
++const START = Date.parse('2026-12-16T17:00:00Z');
++const MIN = 60_000;
++const student = { id: 's1', firstName: 'Sample', lastName: 'Student', liveStatus: null };
++const visit = (changes = {}) => ({ studentId: 's1', assignmentId: 'a1', assignmentTitle: 'Lesson 3', endedAt: START + 20 * MIN, answered: 3, ...changes });
++const read = (visits, one = student) => classifyLiveStudent(withLeftLessons([one], visits, START)[0], { nowValue: START + 30 * MIN });
++
++test('work in this class, then nothing open: said so, in amber, with no advice about the device', () => {
++  const row = read([visit(), visit({ endedAt: START + 5 * MIN, answered: 2 }), visit({ assignmentId: 'a0', endedAt: START + MIN, answered: 9 })]);
++  assert.equal(row.headline, 'No assignment open');
++  assert.equal(row.severity, LIVE_SEVERITY.WATCH);
++  assert.deepEqual(row.leftLesson, { assignmentTitle: 'Lesson 3', answered: 5 });
++  assert.equal(row.isOnline, false);
++  assert.equal(suggestMove({ row }), null);
++});
++
++test('still "Not started": nothing answered, work before class, or no visit at all', () => {
++  for (const visits of [[], [visit({ answered: 0 })], [visit({ endedAt: START - 3 * 60 * MIN })], [visit({ studentId: 's2' })]]) {
++    const row = read(visits);
++    assert.equal(row.headline, 'Not started');
++    assert.deepEqual(row.flags, [LIVE_FLAGS.NOT_STARTED]);
++    assert.equal(suggestMove({ row }).headline, 'Has not started');
++  }
++  assert.equal(read([visit({ endedAt: START - 5 * MIN })]).headline, 'No assignment open', 'the Warm-Up opens before the bell');
++});
++
++test('a lesson that is open wins over a visit that ended', () => {
++  const live = { assignmentId: 'a2', updatedAt: START + 30 * MIN, lastInteractionAt: START + 30 * MIN, questionStates: '...', questionIndex: 0 };
++  assert.match(read([visit()], { ...student, liveStatus: live }).headline, /^Working/);
++});
++
++test('the class count of students to look at leaves them out, and the walkthrough says the same', () => {
++  const students = withLeftLessons([student, { ...student, id: 's2' }], [visit()], START);
++  assert.equal(summarizeLiveClass(students, { nowValue: START + 30 * MIN }).counts.needsAttention, 1);
++  const monitor = buildWalkthroughMonitor({ students, assignmentId: 'a1', nowValue: START + 30 * MIN });
++  const reasons = JSON.stringify(monitor);
++  assert.ok(reasons.includes('No assignment open') && reasons.includes('Not started'));
++});
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871eed9985f8c60028db78f950409fc81ee..c70f52cb9bd35112096f1a0af393693373717e90 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // Home told the teacher to check the device of a student who had finished.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/leftTheLessonJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From 2fd7ea0c414ad1f7a8586ed0c10a20b61792569d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:05:46 +0000
+Subject: [PATCH 2/2] Ledger: A student who answered in this class and left the
+ lesson reads No assignment open with the number answered, not Not started,
+ box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ docs/plans/switch-ledger/src/TeacherHome.jsx.json            | 5 +++++
+ .../src/components/teacher/LiveClassMonitor.jsx.json         | 1 +
+ .../src/components/teacher/next/NewTeacherHome.jsx.json      | 5 +++++
+ docs/plans/switch-ledger/src/livePresence.js.json            | 3 +++
+ .../switch-ledger/src/platform/teacher/leftTheLesson.js.json | 3 +++
+ .../switch-ledger/src/platform/teacher/liveCoaching.js.json  | 3 +++
+ .../src/platform/teacher/nextView/homeModel.js.json          | 4 ++++
+ .../src/platform/teacher/walkthroughMonitor.js.json          | 5 +++++
+ 8 files changed, 29 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/TeacherHome.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/livePresence.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/leftTheLesson.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/liveCoaching.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/walkthroughMonitor.js.json
+
+diff --git a/docs/plans/switch-ledger/src/TeacherHome.jsx.json b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..6541990e248f7095c5b38a3bb972c68b12a3a1d5
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"135512eb64c1085f","at":"+155","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
++{"key":"6355fb2f90cb0744","at":"+2","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
++{"key":"a587b20acc003a6a","at":"+151,2","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
+index 5dab8658d3d40c0c72458c16599aabefeb339578..026357a4fc6f766fa03e9d31d244ad3efae0023e 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"53331d24f5cb7ac6","at":"+292","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
+ {"key":"8f21e9c6b1796d39","at":"+51","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."},
+ {"key":"bace551b06650263","at":"+660","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..76ac0006982742a70eb11237d97ffb87dd9ec642
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"243a2e7a4468f500","at":"+75,2","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
++{"key":"6036ac42cb1a8c5f","at":"+55","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
++{"key":"8577a14a437b459b","at":"+33","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/livePresence.js.json b/docs/plans/switch-ledger/src/livePresence.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..24ca70ee3c03feb36cf4c8d95b1db29e0da27211
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/livePresence.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"82774f0ee92a44af","at":"+249,2","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/leftTheLesson.js.json b/docs/plans/switch-ledger/src/platform/teacher/leftTheLesson.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a40f1bfc3398384cae859a480daed31d59dca510
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/leftTheLesson.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4465b6f16be01919","at":"+1,45 (added)","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/liveCoaching.js.json b/docs/plans/switch-ledger/src/platform/teacher/liveCoaching.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..e42652397524b2fa60024732d1e21e1a6ffcd671
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/liveCoaching.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"8d66bb656e99bc1a","at":"+55","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c7457792053b77ff57fd4713137e3fa666378e1a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"5e2377670d85ae36","at":"+112","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
++{"key":"6960b8c6b6add3d1","at":"+106,2","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/walkthroughMonitor.js.json b/docs/plans/switch-ledger/src/platform/teacher/walkthroughMonitor.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..45aed1111955b8b430f9fe9708cbc41fe7e9d4b2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/walkthroughMonitor.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"3951ee122eccb5a0","at":"+38","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
++{"key":"806d094d15a81b42","at":"+47","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
++{"key":"d01da7fb2ac10f81","at":"+134","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"}
++]
+-- 
+2.43.0
+

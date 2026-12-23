@@ -2,6 +2,110 @@
 
 **Every patch here changes what people see today, so each needs the owner's own yes before it merges** (box (a) in the switch ledger). Each stands alone on its base. Apply with `git am`, or `git am -3` where another patch here is already in.
 
+## Batch eight
+
+Four patches on main `2e9ff54b9927`. Every word in them is already in the product.
+
+| Patch | Walk row | What a person sees change | Who sees it |
+| --- | --- | --- | --- |
+| `WEEKLY-COUNT-AS-SET` | 436 | In a class set to 5 or 6 sessions a week, a student is asked for 5 or 6 and can start the week. Before, the week asked for 4 and could not be started. | Students, laptop and phone |
+| `LEFT-THE-LESSON` | 406 | A student who worked in class and left the lesson reads "No assignment open", with the lesson and the number answered, not "Not started" in red. | Teachers, both views, laptop and phone |
+| `ADMIN-ANSWER-IN-SIGHT` | 449 | On Classes & rosters, Accounts & sign-in and Student Access, the answer to a press shows in the corner notice when its box is out of sight. | Administrators, and teachers on Student Access; laptop, tablet and phone |
+| `ONE-COLOUR-MENU` | 164 | The student menu is one plain set of buttons, and the page the student is on is blue. Before, six solid colors. | Students, today's view, light and dark, laptop, tablet and phone |
+
+| Patch | sha256 | Tree it gives on `2e9ff54b9927` |
+| --- | --- | --- |
+| `WEEKLY-COUNT-AS-SET` | `cd4a1d7caaa240fce8b73455dd89a78942d7c5470700de8e543bbdfc9353ac21` | `a6b73b1cfc2893c76122785458b4edd8e700764e` |
+| `LEFT-THE-LESSON` | `21897d53da5c9ca9e6cab4c3a89ee10af334a656add7a2d21736d68bf2dd3462` | `5ab0bc00996255a3e7e0cb92872e8ed3668c3435` |
+| `ADMIN-ANSWER-IN-SIGHT` | `9221de0f0fc0808fc1cf2d18f512ec39fd636804a2768dff9a31ebbce255a648` | `903e96c1bd9acb8a480dd54ea2bfcd0121386fe1` |
+| `ONE-COLOUR-MENU` | `043c7e945ad76b77c021cb9c9e7891fd093cb90211ee7c1bc18dd42ebe746efe` | `01784fa64f5fcb828d86764cd83056155f92f955` |
+
+| Check, on batches seven and eight together, on main `2e9ff54b9927` (tree `0b69b912b48b`) | Result |
+| --- | --- |
+| Platform tests | Running |
+| Lint, build, switch ledger | Clean; built; exit 0 |
+| Browser checks | Each patch's own passes and failed on the old code. Each but `TEAMS-TAB-WITHOUT-CLASSES` also failed on a planted fault |
+| Shared walks (forced colors, large text, teacher screens, accessibility) | Running |
+
+| First load, bytes as written | Student home | Teacher home |
+| --- | --- | --- |
+| `WEEKLY-COUNT-AS-SET` | +17 | +17 |
+| `LEFT-THE-LESSON` | +14 | +876 |
+| `ADMIN-ANSWER-IN-SIGHT` | 0 | 0 |
+| `ONE-COLOUR-MENU` | -322 | -322 |
+| All four | -291 | +571 |
+
+Sign-in does not change. Batch seven adds nothing to any of them.
+
+**Not fixed by `WEEKLY-COUNT-AS-SET`:** a student's app still does not read the due day, "You select every session" or college readiness. They change what is given or what counts as late, so they are the owner's to decide. The page also reads one more settings record when My Math Path opens.
+
+**`ADMIN-ANSWER-IN-SIGHT`:** a screen reader may read an answer twice when it shows in both places.
+
+**Row 415** (two "Next question" buttons) is not here: three existing tests hold the card that would go, so it waits for the lead.
+
+| Patch | Browser check |
+| --- | --- |
+| `WEEKLY-COUNT-AS-SET` | `weeklyCountAsSetJourneys.mjs` |
+| `LEFT-THE-LESSON` | `leftTheLessonJourneys.mjs` |
+| `ADMIN-ANSWER-IN-SIGHT` | `adminAnswerInSightJourneys.mjs` |
+| `ONE-COLOUR-MENU` | `oneColourMenuJourneys.mjs` |
+
+**WEEKLY-COUNT-AS-SET**
+
+![In a class set to 5 or 6 sessions a week, a student is asked for 5 or 6 and can start the week. Before, the week asked for 4 and could not be started](pictures/weekly-count-as-set.jpg)
+
+**LEFT-THE-LESSON**
+
+![A student who worked in class and left the lesson reads "No assignment open", with the lesson and the number answered, not "Not started" in red](pictures/left-the-lesson.jpg)
+
+**ADMIN-ANSWER-IN-SIGHT**
+
+![On Classes & rosters, Accounts & sign-in and Student Access, the answer to a press shows in the corner notice when its box is out of sight](pictures/admin-answer-in-sight.jpg)
+
+**ONE-COLOUR-MENU**
+
+![The student menu is one plain set of buttons, and the page the student is on is blue. Before, six solid colors](pictures/one-colour-menu.jpg)
+
+
+## Batch seven
+
+Three patches on main `e9327740c`; they also apply on `2e9ff54b9927`.
+
+| Patch | Walk row | What a person sees change | Who sees it |
+| --- | --- | --- | --- |
+| `RECOVERY-SAYS-THE-CAP` | 420 | When a Recovery scored above its limit, Assignment details gives the reason: "Finished. Recovery 100% recorded at the 90% recovery cap (original 30%)." Before, the 90% looked like a mistake. | Teachers, both views, laptop and phone |
+| `TEAMS-TAB-WITHOUT-CLASSES` | N62 | In TEAMS, a teacher with no class yet reads "You have no classes yet." Before, the page was empty under its title. | Teachers, new view, laptop and phone |
+| `CLOSED-RECOVERY-NOT-READY` | 419 | Past a lesson's final date, the Recovery box says "Closed", not a green "Ready". | Teachers, both views, laptop and phone |
+
+| Patch | sha256 | Tree it gives on `e9327740c` |
+| --- | --- | --- |
+| `RECOVERY-SAYS-THE-CAP` | `2388f236dbd7dbec50abbe8aa0815188c5783d5d19fd5a232888385cd8cd7243` | `ce9423fb8a350e9d8acea043aca255ea5735b01e` |
+| `TEAMS-TAB-WITHOUT-CLASSES` | `4647690e33571f226b542b34217c7f7be15ddd7f2bf26012ca612d9ed4eaf6ea` | `37066a93d6c48fb15b2c61eb3a3c116110c64bba` |
+| `CLOSED-RECOVERY-NOT-READY` | `3c2cfda8d2c90cb2859cb976ddb719a48f8ffe4227f87a2f8072c2884b57c9eb` | `7c90effeb03fa43eb434199f4adf5817fa53ca4b` |
+
+Checked together with batch eight; the numbers are there.
+
+A fourth, `POINTS-NAME-THE-STUDENT`, was dropped: the grades 6 to 8 tools lane has a fuller fix, already audited.
+
+| Patch | Browser check |
+| --- | --- |
+| `RECOVERY-SAYS-THE-CAP` | `recoverySaysTheCapJourneys.mjs` |
+| `TEAMS-TAB-WITHOUT-CLASSES` | `teamsTabWithoutClassesJourneys.mjs` |
+| `CLOSED-RECOVERY-NOT-READY` | `closedRecoveryNotReadyJourneys.mjs` |
+
+**RECOVERY-SAYS-THE-CAP**
+
+![When a Recovery scored above its limit, Assignment details gives the reason: "Finished. Recovery 100% recorded at the 90% recovery cap (original 30%)." Before, the 90% looked like a mistake](pictures/recovery-says-the-cap.jpg)
+
+**TEAMS-TAB-WITHOUT-CLASSES**
+
+![In TEAMS, a teacher with no class yet reads "You have no classes yet." Before, the page was empty under its title](pictures/teams-tab-without-classes.jpg)
+
+**CLOSED-RECOVERY-NOT-READY**
+
+![Past a lesson's final date, the Recovery box says "Closed", not a green "Ready"](pictures/closed-recovery-not-ready.jpg)
+
+
 ## Batch six
 
 Four patches on main `e9327740c`. No new sentence: "Question 1", "For example:", "VIEW AS DEMO STUDENT" and both "unavailable" sentences are already in the product or in a patch here.

@@ -1,0 +1,413 @@
+From 748114c9ec95c64f7d7707d5ee876c565651c19e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 06:57:33 +0000
+Subject: [PATCH 1/2] A class starts the week its teacher set
+
+A class set to 5 or 6 sessions could not start its week: the student app planned 4 and the server refused it.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../notes/weekly-count-as-set.md              | 13 +++
+ src/App.jsx                                   |  1 +
+ src/components/student/MyMathPathApp.jsx      | 25 +++++-
+ src/platform/path/weekShapeByClass.js         | 13 +++
+ .../browser/teacherWorkflow/fakeFirestore.js  |  2 +
+ .../browser/teacherWorkflow/fakeFunctions.js  | 25 ++++++
+ .../weeklyCountAsSetJourneys.mjs              | 85 +++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ tests/platform/weekShapeByClass.test.mjs      | 36 ++++++++
+ 10 files changed, 204 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/weekly-count-as-set.md
+ create mode 100644 src/platform/path/weekShapeByClass.js
+ create mode 100644 tests/browser/teacherWorkflow/weeklyCountAsSetJourneys.mjs
+ create mode 100644 tests/platform/weekShapeByClass.test.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16aa0b1c8ec47cd59677f9e9100bdde23..566bfc04eee8303326f9f6a4043c95a3394d5c64 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: A class starts the week its teacher set
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/weeklyCountAsSetJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/weekly-count-as-set.md b/docs/plans/switch-ledger/notes/weekly-count-as-set.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..cfb6bd1498e7a5dec657c8d252305d5d57462b6d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/weekly-count-as-set.md
+@@ -0,0 +1,13 @@
++# A class starts the week its teacher set (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** a teacher set Weekly Path to 5 or 6 sessions for a regular class. Every student whose week was not set yet was stopped: "This skill could not start. This weekly commitment has not been assigned yet." The student's app never read the teacher's number. It planned 4, and the server, which asks for the teacher's number, refused the week.
++
++**What changes, for a student:** My Math Path reads the class's number before it plans the week, so the week has the sessions the teacher set and starts.
++
++**What does not:** weeks already set, classes with nothing set (4, or 5 for Honors), the server, and the grade rule. The due day, "You select every session", college readiness and intervention mode still do not reach a student's app: each would change what counts or what is given, so each is a decision for the owner.
++
++**One read more:** opening My Math Path reads the settings page once.
++
++Held by `tests/browser/teacherWorkflow/weeklyCountAsSetJourneys.mjs` and `tests/platform/weekShapeByClass.test.mjs`.
+diff --git a/src/App.jsx b/src/App.jsx
+index ef6128ea5debe59fa3360fe12ceb56b51a703982..bc3f0c6b2e135c5dda536481741e588d947347ae 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -4402,6 +4402,7 @@ function App() {
+           initialSessionConfig={mathPathArrival?.sessionConfig || null}
+           pathOptions={studentPathOptionsNow()}
+           weeklyGoalConfig={studentWeeklyGoalConfig}
++          onWeeklyGoals={setWeeklyGoalsByClass}
+           weeklyPathFacts={studentWeeklyPathFacts}
+           courseId={studentCourseId}
+           studentRecord={studentRecord}
+diff --git a/src/components/student/MyMathPathApp.jsx b/src/components/student/MyMathPathApp.jsx
+index 4ab777c4d0dee3bc18577396ee92ac44f549beaa..eff817ab184261f249cb1f4515b422a9df7412e4 100644
+--- a/src/components/student/MyMathPathApp.jsx
++++ b/src/components/student/MyMathPathApp.jsx
+@@ -25,7 +25,8 @@ import { buildStudentLearningProfile } from '../../platform/profile/studentLearn
+ import { buildWeeklyPathPlan } from '../../platform/path/weeklyPathPlan.js';
+ import { createWeeklyFreezeAttempts } from '../../platform/path/weeklyFreezeAttempts.js';
+ import { buildWeeklyGoal, evaluateWeeklyGoalProgress, matchWeeklyGoalCompletions, weeklyPlanClassInputs } from '../../platform/path/weeklyPathGoal.js';
+-import { fetchMyWeeklyPathCompletions, fetchMyWeeklyPathHistory, fetchTeacherWeeklyPathCompletions, resolveWeeklyPathGoalSnapshot } from '../../platform/path/pathStore.js';
++import { weekShapeByClass } from '../../platform/path/weekShapeByClass.js';
++import { fetchMyWeeklyPathCompletions, fetchMyWeeklyPathHistory, fetchTeacherWeeklyPathCompletions, fetchWeeklyGoalSettings, resolveWeeklyPathGoalSnapshot } from '../../platform/path/pathStore.js';
+ import { collectWeeklyPathSessions } from '../../../functions/shared/weeklyPathCompletion.mjs';
+ import { describeWeeklySessionEnd, sessionLaunchKey } from '../../platform/path/pathSessionEnd.js';
+ import { buildWeeklyPathHistory } from '../../../functions/shared/weeklyPathHistory.mjs';
+@@ -145,6 +146,8 @@ export const MyMathPathExperience = ({
+   ccmrPlan = null,
+   ccmrPlanLoaded = true,
+   ccmrPlanSettled = true,
++  // The class's sessions per week has been read, or plainly cannot be: the week waits for it too.
++  weekShapeSettled = true,
+   ccmrPlanError = null,
+   onSaveCcmrPlan = null,
+   // Injected by the Teacher Path Simulator so a practice session runs against
+@@ -342,9 +345,9 @@ export const MyMathPathExperience = ({
+     ccmrPlan,
+   }) : null), [pathOptions, ccmrPlanSettled, courseId, learningProfile, masteryData, evidenceEvents, honors, weeklyGoalConfig, coverage, ccmrPlan]);
+ 
+-  const proposedWeeklyGoal = useMemo(() => (weeklyPlan ? buildWeeklyGoal({
++  const proposedWeeklyGoal = useMemo(() => (weeklyPlan && weekShapeSettled ? buildWeeklyGoal({
+     plan: weeklyPlan, config: weeklyGoalConfig || {}, honors, studentId, courseId,
+-  }) : null), [weeklyPlan, weeklyGoalConfig, honors, studentId, courseId]);
++  }) : null), [weeklyPlan, weekShapeSettled, weeklyGoalConfig, honors, studentId, courseId]);
+   const [assignedWeeklyGoal, setAssignedWeeklyGoal] = useState(null);
+   const frozenWeeklySnapshotRef = useRef(null);
+   // One try at a time to freeze the week, none for a minute after one fails
+@@ -1058,6 +1061,21 @@ export const MyMathPathApp = (props) => {
+   // one — so the week waits for the server. It stops waiting after a few
+   // seconds, so an offline Chromebook still shows its week.
+   const [ccmrPlanWaitExpired, setCcmrPlanWaitExpired] = useState(false);
++  // THE CLASS'S SESSIONS PER WEEK. The server sets the week the teacher asked
++  // for, so a week proposed before the setting is read is refused, and not
++  // tried again for a minute. The week waits for it as it waits for the plan
++  // above, and for no longer.
++  const { onWeeklyGoals } = props;
++  const [weekShapeKnown, setWeekShapeKnown] = useState(!onWeeklyGoals);
++  useEffect(() => {
++    if (!onWeeklyGoals) return undefined;
++    let cancelled = false;
++    fetchWeeklyGoalSettings()
++      .then((goals) => { if (!cancelled) onWeeklyGoals(weekShapeByClass(goals)); })
++      .catch((caught) => console.error('Could not load the weekly Path settings:', caught))
++      .then(() => { if (!cancelled) setWeekShapeKnown(true); });
++    return () => { cancelled = true; };
++  }, [studentId, onWeeklyGoals]);
+   useEffect(() => {
+     setCcmrPlanWaitExpired(false);
+     const timer = setTimeout(() => setCcmrPlanWaitExpired(true), 8000);
+@@ -1082,6 +1100,7 @@ export const MyMathPathApp = (props) => {
+       ccmrPlan={ccmrView.plan}
+       ccmrPlanLoaded={ccmrView.editable}
+       ccmrPlanSettled={ccmrView.settled}
++      weekShapeSettled={weekShapeKnown || ccmrPlanWaitExpired}
+       ccmrPlanError={ccmrView.error}
+       onSaveCcmrPlan={readOnly ? null : saveCcmrPlan}
+     />
+diff --git a/src/platform/path/weekShapeByClass.js b/src/platform/path/weekShapeByClass.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..acf5edb52138adde43b9ba8cedd0c5606925f530
+--- /dev/null
++++ b/src/platform/path/weekShapeByClass.js
+@@ -0,0 +1,13 @@
++/**
++ * What a student's own app takes from the classes' weekly settings: how many
++ * sessions the week holds and the day it starts. The server checks a proposed
++ * week against exactly these two (weeklySessionsForClass, weekStartsOn in
++ * functions/shared/weeklyPathSlotAuthority.mjs), so a browser that does not
++ * know them has its week refused. The other settings (due day, who selects,
++ * college readiness) do not reach a student yet: a due day decides what counts
++ * as late, and "You select every session" with nothing selected is an empty
++ * week, so each is a decision of its own.
++ */
++export const weekShapeByClass = (goalsByClass) => Object.fromEntries(
++  Object.entries(goalsByClass || {}).map(([classId, { sessions, weekStartsOn }]) => [classId, { sessions, weekStartsOn }]),
++);
+diff --git a/tests/browser/teacherWorkflow/fakeFirestore.js b/tests/browser/teacherWorkflow/fakeFirestore.js
+index e1566194c7e4cd6b929cde24cb1bd0e4d2a7a5a4..5997993b0d4785d54ba9e41c3c7888fbf49520c7 100644
+--- a/tests/browser/teacherWorkflow/fakeFirestore.js
++++ b/tests/browser/teacherWorkflow/fakeFirestore.js
+@@ -460,6 +460,8 @@ const isStudentControlsQuery = (target) => target?.type === 'query' && target.co
+ export const getDoc = async (ref) => {
+   traceCall('getDoc', ref.path);
+   await draftNetwork(ref.path);
++  // `?weeklySettingsMs=N`: the class's weekly Path settings answer late (weeklyCountAsSetJourneys.mjs).
++  if (ref.path === 'settings/weeklyPathGoals') await new Promise((done) => { setTimeout(done, Number(harnessParams.get('weeklySettingsMs')) || 0); });
+   bump(stats.reads, ref.path);
+   if (servedByOpenListener(ref)) bump(stats.readsServedByListener, ref.path);
+   else billDocuments(ref.path, [ref.path]);
+diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
+index 0e03b0fd38f2c419b8bce731ce3d2a4af85b9fb5..921631f39a264fff7147d925b7165606e0c1d3b1 100644
+--- a/tests/browser/teacherWorkflow/fakeFunctions.js
++++ b/tests/browser/teacherWorkflow/fakeFunctions.js
+@@ -126,6 +126,7 @@ import {
+ } from '../../../functions/shared/studentDistrictId.mjs';
+ import { runSectionRecoveryAction } from '../../../functions/shared/sectionRecoveryActions.mjs';
+ import { collectWeeklyPathSessions, weeklyCompletionWindow } from '../../../functions/shared/weeklyPathCompletion.mjs';
++import { freezeWeeklyPathGoalProposal, weeklySessionsForClass } from '../../../functions/shared/weeklyPathSlotAuthority.mjs';
+ import { buildWeeklyPathHistory } from '../../../functions/shared/weeklyPathHistory.mjs';
+ import {
+   HELD_RECOVERY_ACTION, applyHeldRecoveryResolution, heldRecoveryActionsFor, heldRecoveryItemIds, isHeldRecoveryAction,
+@@ -1453,6 +1454,30 @@ const handlers = {
+     }
+     return { success: true, goal: harnessStore.get(`weeklyPathGoalSnapshots/${studentId}__${key}`) || null };
+   },
++  // Setting a student's week (functions/mathPathFunctions.js), only for a
++  // journey that asks for it with `weekFreeze=1`: every other journey's week
++  // stays unset, as before. The refusal and the count are the server's own
++  // (functions/shared/weeklyPathSlotAuthority.mjs).
++  ...(new URLSearchParams(window.location.search).get('weekFreeze') === '1' ? {
++    resolveWeeklyPathGoalSnapshot: ({ goal } = {}) => {
++      const studentId = requireStudent();
++      const path = `weeklyPathGoalSnapshots/${studentId}__${goal?.weekKey}`;
++      if (harnessStore.get(path)) return { success: true, goal: harnessStore.get(path) };
++      const student = harnessStore.get(`grades/${studentId}`);
++      const classRecord = harnessStore.get(`classes/${student.classId}`);
++      const config = harnessStore.get('settings/weeklyPathGoals')?.byClass?.[student.classId] || null;
++      const honors = String(classRecord?.courseLevel || '').toLowerCase() === 'honors';
++      let frozen;
++      try {
++        frozen = freezeWeeklyPathGoalProposal(goal, {
++          studentId, classId: student.classId, courseId: goal?.courseId, now: Date.now(),
++          requestedSessions: weeklySessionsForClass({ config, honors }), weekStartsOn: config?.weekStartsOn ?? 1,
++        });
++      } catch (error) { throw rejection(error.code || 'internal', error.message); }
++      harnessStore.set(path, { ...frozen, assignmentState: 'assigned' });
++      return { success: true, goal: harnessStore.get(path) };
++    },
++  } : {}),
+   // A student entering a Live Challenge they were invited to (functions/index.js
+   // joinLiveChallenge), as far as a lobby needs it: only the room on their own
+   // invite; their row is marked joined and the invite says joined (running
+diff --git a/tests/browser/teacherWorkflow/weeklyCountAsSetJourneys.mjs b/tests/browser/teacherWorkflow/weeklyCountAsSetJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..ff3158faca56e3af84ef01dc7fd6d48e19f2eb28
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/weeklyCountAsSetJourneys.mjs
+@@ -0,0 +1,85 @@
++// A CLASS SET TO 5 OR 6 SESSIONS CAN START ITS WEEK.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/weeklyCountAsSetJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// A teacher set Weekly Path to 5 sessions. Each student's app still planned 4, the
++// server refused the week, and "Start session 1" answered "This weekly commitment
++// has not been assigned yet." The student's app now reads the class's number, and
++// its first try waits for it. The teacher's own clicks set the number here; the
++// refusal and the count are the server's rule (weeklyPathSlotAuthority.mjs).
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++const open = async (page, name) => {
++  const item = page.locator('nav, aside').getByRole('button', { name }).first();
++  if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++  await item.click();
++};
++
++const STORE = 'mm-teacher-workflow-harness-db-v1';
++const STUDENT = '910002';
++const stored = (page) => page.evaluate((key) => Object.fromEntries(JSON.parse(localStorage.getItem(key))), STORE);
++for (const [count, width, height] of [[5, 1366, 768], [6, 390, 844], [3, 1366, 768], [null, 1366, 768]]) {
++  const label = `${count ? `set to ${count}` : 'nothing set'}, ${width > 640 ? 'laptop' : 'phone'}`;
++  const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  const refused = [];
++  page.on('console', (message) => { if (/Could not freeze/.test(message.text())) refused.push(message.text().split('\n')[0]); });
++  await page.goto(`${PAGE}?reset=1&weeklyPath=ok`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++  const classId = (await stored(page))[`grades/${STUDENT}`].classId;
++  if (count) {
++    await open(page, /Weekly Path/);
++    await page.getByRole('heading', { name: 'Weekly Path goal' }).waitFor({ timeout: 60000 });
++    await page.locator('button[aria-pressed]').filter({ hasText: new RegExp(`^${count}$`) }).click();
++    const save = page.getByRole('button', { name: /^Save/ });
++    if (await save.count()) await save.first().click();
++    await page.waitForFunction(([key, id, sessions]) => {
++      const goals = Object.fromEntries(JSON.parse(localStorage.getItem(key)))['settings/weeklyPathGoals'];
++      return goals?.byClass?.[id]?.sessions === sessions;
++    }, [STORE, classId, count], { timeout: 20000 });
++  }
++  await page.setViewportSize({ width, height });
++  await page.goto(`${PAGE}?weeklyPath=ok&weekFreeze=1&weeklySettingsMs=2500&as=student&studentId=${STUDENT}`, { waitUntil: 'domcontentloaded' });
++  await page.getByText(/Welcome,/).first().waitFor({ timeout: 60000 });
++  const path = page.getByRole('tab', { name: /My Math Path/ }).or(page.getByRole('link', { name: /My Math Path/ })).or(page.getByRole('button', { name: /My Math Path/ })).or(page.getByRole('menuitem', { name: /My Math Path/ })).first();
++  if (!(await path.isVisible())) await page.getByRole('button', { name: /More/ }).first().click();
++  await path.click();
++  await page.getByText('Your Weekly Math Path').waitFor({ timeout: 60000 });
++  // The setting answers 2.5 seconds late: the week waits for it.
++  const asked = count || 4;
++  const text = async () => (await page.locator('#root').innerText()).replace(/\s+/g, ' ');
++  for (let i = 0; i < 60 && !Object.keys(await stored(page)).some((where) => where.startsWith(`weeklyPathGoalSnapshots/${STUDENT}__`)); i += 1) await page.waitForTimeout(250);
++  const week = Object.entries(await stored(page)).find(([where]) => where.startsWith(`weeklyPathGoalSnapshots/${STUDENT}__`))?.[1];
++  check(week?.sessions?.length === asked, `${label}: the week is set, with ${asked} sessions`, week ? `${week.sessions.length} sessions` : `not set. ${refused[0] || ''}`);
++  check(refused.length === 0, `${label}: the server refused nothing`, refused[0]);
++  const said = await text();
++  check(new RegExp(`0 of ${asked} done`, 'i').test(said), `${label}: the student is asked for ${asked}`, said.match(/\d of \d done/i)?.[0]);
++  await shot(page, `week-${count || 'none'}-${width > 640 ? 'laptop' : 'phone'}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nA class starts the week its teacher set.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871eed9985f8c60028db78f950409fc81ee..e9167ff51e52a1f1afaefb6213cbfff11e577890 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // Set to 5 or 6, no student could start the week.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/weeklyCountAsSetJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+diff --git a/tests/platform/weekShapeByClass.test.mjs b/tests/platform/weekShapeByClass.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..318eb7d4796ab098bdd815a3de73c9b59ff46c64
+--- /dev/null
++++ b/tests/platform/weekShapeByClass.test.mjs
+@@ -0,0 +1,36 @@
++/*
++ * A student's app plans the number of sessions the server will ask for
++ * (weekShapeByClass.js, MyMathPathApp.jsx).
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { weekShapeByClass } from '../../src/platform/path/weekShapeByClass.js';
++import { normalizeWeeklyGoalConfig, weeklyPlanClassInputs } from '../../src/platform/path/weeklyPathGoal.js';
++import { weeklySessionsForClass } from '../../functions/shared/weeklyPathSlotAuthority.mjs';
++
++const stored = (changes) => ({ c1: normalizeWeeklyGoalConfig(changes) });
++
++test('the student plans the count the server asks for, at every number a teacher can choose', () => {
++  for (const sessions of [3, 4, 5, 6]) {
++    const goals = stored({ sessions });
++    assert.equal(weeklyPlanClassInputs({ config: weekShapeByClass(goals).c1 }).sessions, weeklySessionsForClass({ config: goals.c1 }));
++  }
++});
++
++test('only the count and the day the week starts reach the student', () => {
++  const goals = stored({ sessions: 5, weekStartsOn: 0, dueDayOfWeek: 5, selectionMode: 'teacherSelected', ccmrExpectation: 'required', interventionMode: true });
++  assert.deepEqual(weekShapeByClass(goals), { c1: { sessions: 5, weekStartsOn: 0 } });
++  const read = normalizeWeeklyGoalConfig(weekShapeByClass(goals).c1);
++  assert.equal(read.dueDayOfWeek, 0, 'no change to when work counts as late');
++  assert.equal(read.selectionMode, 'automatic', 'never an empty week');
++  assert.deepEqual(weekShapeByClass(null), {});
++});
++
++test('the week waits for the setting, and a failed read does not hold it', () => {
++  const path = readFileSync(new URL('../../src/components/student/MyMathPathApp.jsx', import.meta.url), 'utf8');
++  assert.match(path, /weeklyPlan && weekShapeSettled \? buildWeeklyGoal/);
++  assert.match(path, /weekShapeSettled=\{weekShapeKnown \|\| ccmrPlanWaitExpired\}/);
++  const app = readFileSync(new URL('../../src/App.jsx', import.meta.url), 'utf8');
++  assert.match(app, /onWeeklyGoals=\{setWeeklyGoalsByClass\}/);
++});
+-- 
+2.43.0
+
+
+From 78edab9189c692ab02cc11226ad46e6e67cd9277 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 06:57:35 +0000
+Subject: [PATCH 2/2] Ledger: A student app reads the class's sessions per week
+ and the day the week starts, so the week is set as the teacher asked, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ docs/plans/switch-ledger/src/App.jsx.json                 | 3 ++-
+ .../src/components/student/MyMathPathApp.jsx.json         | 8 ++++++++
+ .../src/platform/path/weekShapeByClass.js.json            | 3 +++
+ 3 files changed, 13 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/path/weekShapeByClass.js.json
+
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index 7b13d96476a6a3672fbd16492c19b254da188d2a..307a7b711cbc1f68cc6071c50c5906eaddea046d 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"}
++{"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"},
++{"key":"a18a093f97097426","at":"+4405","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..32c014febaba96129d3afe24e37b28421d79b043
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+@@ -0,0 +1,8 @@
++[
++{"key":"0a76de6d92eff7b3","at":"+348","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
++{"key":"24f184c81e679bf9","at":"+1064,15","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
++{"key":"36a4a1894ae8502d","at":"+149,2","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
++{"key":"3eedbb9bd80f30cc","at":"+350","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
++{"key":"45dc151f5d7fcc55","at":"+1103","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
++{"key":"fc848b6fd65e6c1f","at":"+28,2","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/path/weekShapeByClass.js.json b/docs/plans/switch-ledger/src/platform/path/weekShapeByClass.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b344deed60aaf7069a25131fe61bc9a75266c41a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/path/weekShapeByClass.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"3b659c42554e8e95","at":"+1,13 (added)","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"}
++]
+-- 
+2.43.0
+
