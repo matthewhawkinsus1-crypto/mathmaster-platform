@@ -1,0 +1,466 @@
+diff --git a/.github/actions/setup/action.yml b/.github/actions/setup/action.yml
+index d8d102659..fc7fca535 100644
+--- a/.github/actions/setup/action.yml
++++ b/.github/actions/setup/action.yml
+@@ -71,9 +71,48 @@ runs:
+ 
+     # Playwright is not in package.json. CI adds it on top of the lockfile and
+     # then proves nothing else moved (tests/platform/ciLockfileInstall.test.mjs).
++    #
++    # Adding those two packages took about 20 s in every browser job, some 86
++    # jobs of a full run (docs/audits/2026-12-23-ci-queue.md). They come from a
++    # cache instead, under a key naming the Playwright version and everything
++    # node_modules is keyed on. The restored copy is used only when both
++    # packages are there at exactly that version with their commands; anything
++    # else is removed and npm adds them as before. The lockfile check ends the
++    # step either way, and its result is the step's.
+     - if: inputs.browser == 'true'
++      id: playwright-modules
++      uses: actions/cache/restore@v4
++      with:
++        path: |
++          node_modules/playwright
++          node_modules/playwright-core
++          node_modules/.bin/playwright
++          node_modules/.bin/playwright-core
++        key: playwright-modules-1.55.0-${{ steps.modules-key.outputs.key }}
++    - if: inputs.browser == 'true'
++      id: playwright
+       shell: bash
+-      run: npm install --no-save playwright@1.55.0 && node scripts/check-lockfile-install.mjs
++      run: |
++        version_of() { node -p "require('./node_modules/$1/package.json').version" 2>/dev/null || true; }
++        if [ "$(version_of playwright)" = "1.55.0" ] && [ "$(version_of playwright-core)" = "1.55.0" ] \
++          && [ -x node_modules/.bin/playwright ] && [ -x node_modules/.bin/playwright-core ]; then
++          echo "Playwright 1.55.0 is in node_modules already (restored from the cache)."
++          exec node scripts/check-lockfile-install.mjs
++        fi
++        rm -rf node_modules/playwright node_modules/playwright-core node_modules/.bin/playwright node_modules/.bin/playwright-core
++        npm install --no-save playwright@1.55.0 && node scripts/check-lockfile-install.mjs
++    # Saved when the key was not there, and only by a job whose step above
++    # passed: the packages npm has just added, checked. A key is written once.
++    - if: inputs.browser == 'true' && steps.playwright-modules.outputs.cache-hit != 'true'
++      uses: actions/cache/save@v4
++      continue-on-error: true
++      with:
++        path: |
++          node_modules/playwright
++          node_modules/playwright-core
++          node_modules/.bin/playwright
++          node_modules/.bin/playwright-core
++        key: playwright-modules-1.55.0-${{ steps.modules-key.outputs.key }}
+ 
+     # The cache of Playwright's system packages has a key per runner image, and a
+     # new image (they change about weekly) starts from the newest cache for the
+diff --git a/docs/audits/2026-12-23-ci-queue.md b/docs/audits/2026-12-23-ci-queue.md
+new file mode 100644
+index 000000000..5a76a9a8e
+--- /dev/null
++++ b/docs/audits/2026-12-23-ci-queue.md
+@@ -0,0 +1,218 @@
++# The checks queue, 2026-12-23
++
++Why a pull request waits more than an hour for its checks with eleven open, and what can
++be done about it without dropping a test or loosening a gate. From lane
++`claude/lane-ci-repair`, for the integrator.
++
++Every figure is **measured** from the GitHub Actions API, read-only (the runs, jobs and
++steps of `ci.yml`, and seventeen job logs), unless it is marked **estimated**, with the
++working shown. The window is 21 December 12:00 UTC to 23 December 14:00 UTC: 49.6 hours,
++208 runs of CI, 9,979 finished jobs, 82,640 runner-minutes (1,377 runner-hours).
++
++## Summary
++
++- **The queue is the runner ceiling, and nothing else.** The account runs **40 jobs at
++  once**. Of 2,933 jobs of main that waited two minutes or more for a runner, 2,143 waited
++  while exactly 40 were running. CI sat at that ceiling for **28.3 of the 49.6 hours
++  (57%)**; another 11.9 hours were nights with almost nothing running. `docs/ci.md` and the
++  28 November audit still say 20.
++- **It is not the lanes.** Pull-request browser jobs waited 6,434 job-hours in all. Only 16
++  of those (0.2%) were spent while a runner stood free that main was not waiting for. A
++  third lane would change the order of the line, not its length.
++- **So only runner-minutes count.** A full run is about 842 runner-minutes (101 jobs) and
++  its longest job is 21 minutes, so on free runners a run takes about 25 minutes. Full
++  pull-request runs took **136 minutes (median)** and 399 (worst tenth). Main's took 60.
++- **Almost everything on the integrator's list is already in place, and measured here to
++  be working**: superseded runs are cancelled, a draft runs no browser workflow, each
++  workflow runs only when its area changed, dependencies and browsers come from caches.
++  What is left in each is small (section 5).
++- **One code change is worth making now**: Playwright's two packages from a cache. It
++  saves about **24 runner-minutes of every full run (2.8%)**, measured from job logs, and
++  runs every test as before. It is the patch `setup-playwright-packages-cache` (in
++  `slice-patches/` on the lane's branch), which also carries this page.
++- **The large savings are not code.** Every merge runs everything again on main: 40 whole
++  runs, **41% of all runner time**. A merge made while main's run is still going, and
++  followed by another, costs nothing (24 of 65 pushes went that way). And nine full runs of
++  a pull request were followed by another full run of the same pull request: **6,915
++  runner-minutes, 8.4% of everything**.
++
++## 1. Where the runner time went
++
++| | Runs | Runner-minutes | Share |
++| --- | ---: | ---: | ---: |
++| Pull requests, passed | 68 | 38,183 | 46.2% |
++| Main, passed (every workflow, whole) | 39 | 32,819 | 39.7% |
++| Pull requests, failed | 20 | 5,581 | 6.8% |
++| Pull requests, cancelled by a newer push | 44 | 2,804 | 3.4% |
++| Still running when read | 13 | 3,253 | 3.9% |
++| Main, replaced while waiting | 24 | 0 | 0% |
++
++By workflow, on main (39 whole runs; a pull request's shares are about the same):
++
++| Workflow | Jobs | Runner-minutes a run | Share |
++| --- | ---: | ---: | ---: |
++| Accessibility Certification | 24 | 257 | 30.6% |
++| Student and Teacher Journeys | 21 | 166 | 19.8% |
++| Student Runtime Browser Gates | 12 | 121 | 14.5% |
++| Full Platform Test Suite | 12 | 101 | 12.1% |
++| Interactive Capability Certification | 3 | 47 | 5.5% |
++| Theme Readability Certification | | 36 | 4.2% |
++| Student Pass 3 Emulator Journeys | | 35 | 4.1% |
++| The other eight | | 77 | 9.3% |
++
++The longest jobs (median minutes, main): `pass3-student-screens-2` 20.3,
++`student-runtime-2` 19.6, `browser-accessibility-contrast-and-targets` 18.5,
++`browser-teacher-large-text (2/3)` 18.0, `pass3-student-journeys` 17.8,
++`certify (capabilities)` 17.3, `student-teaching` 16.6, `work-view-opener-cover` 16.0. The
++four platform-test shards are 12 to 13 minutes each.
++
++The largest single steps over the window: the platform tests (6,997 runner-minutes, 8.5%),
++the keyboard sweep (5,458, 6.6%), the shared setup (5,175, 6.3%, 34 s a job), teacher
++screens at large text (3,919, 4.8%), the capability certification (2,482, 3.0%), checkout
++(1,563, 1.9%, 10 s a job).
++
++## 2. How long jobs wait
++
++| | Median | Worst tenth | Longest |
++| --- | ---: | ---: | ---: |
++| A pull request's job, from created to started | 53.8 min | 188 min | 356 min |
++| A job of main | 10.8 min | 31.4 min | 70 min |
++| A full pull-request run, start to last job | 136 min | 399 min | |
++| A run of main, start to gate | 59.5 min | 113 min | 179 min |
++
++The first, second and fourth rows are from the last 30 finished runs of each kind; the
++third from all 47 full pull-request runs in the window that passed first time.
++
++A pull request's first job ("Changed areas", five seconds of work) itself finished 9.4
++minutes after the run began (median): it was waiting for a runner too. On main the run
++first waits for the run before it (12.4 minutes, median), which is by design.
++
++## 3. What runs twice
++
++- **A pull request's change, then main.** The pull request runs the workflows its files
++  reach; the merge then runs all of them, whole. 40 whole runs of main, 33,670
++  runner-minutes, 40.7% of everything. This is the owner's rule for what may be deployed,
++  and nothing here changes it.
++- **A draft, then the same commit marked ready.** 15 commits. The draft's run is the
++  platform suite only (101 runner-minutes); the ready run repeats it. 1,292 runner-minutes,
++  1.6%.
++- **A full run, then another full run of the same pull request.** 8 pull requests, 9 extra
++  full runs, 6,915 runner-minutes, 8.4%. The causes are not in the data (a new commit after
++  it was ready, main merged in for fresh checks, a new commit to get past a random
++  failure).
++- **A run cancelled by a newer push** had used 2,804 runner-minutes (3.4%) before it was
++  cancelled. 54 of the 68 cancelled runs had used none.
++
++## 4. What a small change still runs
++
++From the repository's own plan (`scripts/lib/ciAreas.mjs`), on a pull request:
++
++| Change | Runs | Runner-minutes |
++| --- | --- | ---: |
++| Documents only | the suite without its five emulator jobs | about 63 |
++| A platform or integration test only | the suite, whole | about 101 |
++| One lesson | the suite without its five emulator jobs, the answer audit, "every question renders" | about 68 |
++| A browser driver | the suite and the workflows that run that driver | 101 and up |
++| One `src` component, as a draft | the suite | about 101 |
++| One `src` component, ready | the suite and six browser workflows | about 760 |
++| Anything under `.github/` | everything | about 842 |
++
++Then, once merged, **every one of them runs everything on main: 842**. Of the 82 pull
++requests in the window, the files of 11 reached no browser workflow at all (tests,
++documents and scripts). Their own checks cost about 101 runner-minutes; their merges cost
++842 each.
++
++## 5. What is already in place, and what is left in it
++
++| Asked for | State | What is left |
++| --- | --- | --- |
++| Cancel superseded runs | In place for pull requests (`concurrency`, `cancel-in-progress`). On main the newest waiting run replaces the older waiting one. | Nothing: 3.4% is what the cancelled runs had used already. |
++| Runs of a closed pull request | `ci-queue.yml` is meant to cancel them. Its trigger is blocked: **41 of the last 200 workflow runs are its "startup failure"**. | The patch `ci-repair-queue` (audited: take; waits for the owner's yes). It costs no runner time today. |
++| No full run on drafts | In place: a draft runs no browser workflow. | The draft still runs the whole suite: 22 runs, 2,173 runner-minutes (2.6%). Leaving the five emulator jobs for the ready run would save 35 minutes a draft run, 781 in the window (0.9%), and delay that feedback. **Not proposed.** |
++| Path filters | In place, per workflow, with tests that hold the map to the files. | See section 7: nothing provably safe that is worth its risk. |
++| Shard balance | The longest job is 21 minutes; a full run waits 136. | **No gain while the ceiling binds**: splitting a job adds about 45 s of setup and saves no runner time. |
++| Caching | `node_modules`, the browser builds and the system packages are cached. Setup is 34 s a job. | **20 s of the browser jobs' setup is one `npm install` of Playwright**: the patch below. |
++
++## 6. Proposals, most saved for least risk first
++
++**1. Playwright's packages from a cache.** A change to the shared setup action
++(`.github/actions/setup/action.yml`), so it needs the owner's yes. The patch
++`setup-playwright-packages-cache`.
++
++- Measured: in 14 browser jobs picked at random the step took 15.5 to 25.6 s, mean
++  20.3 s. It adds two packages, 12.5 MB. 7,225 jobs in the window ran the browser setup;
++  77 a full run.
++- With the patch, measured here on real files: 0.15 s when the cache holds them. The
++  restore itself is not measured on a runner; the 20 MB system-package cache beside it
++  restores in under a second.
++- **Estimated saving: 18.5 s × 77 = about 24 runner-minutes a full run (2.8%); about
++  2,230 runner-minutes over the window.**
++- Risk: low. The key names the Playwright version and everything `node_modules` is keyed
++  on. A restored copy is used only if both packages are at exactly that version with
++  their commands; otherwise it is removed and npm installs as today. The lockfile check
++  still ends the step on both paths. A miss is today's behaviour.
++
++**2. Merge green pull requests together, not as each turns green.** No code. The
++integrator's choice under Q288.
++
++- Measured: a whole run of main is 842 runner-minutes, 14 runner-hours. Main keeps only
++  the newest waiting run, so a merge made while a run of main is going, and followed by
++  another merge, is never run on its own: 24 of 65 pushes went that way, at no cost. The
++  median gap between pushes was 31 minutes; a run of main takes 60.
++- **Each further merge folded in saves 842 runner-minutes, 1% of the window's total.**
++  Merging in pairs would have saved up to 20 runs, 16,840 runner-minutes, 20%
++  (estimated: 40 whole runs halved).
++- Risk: the commit between the two is not checked on its own, and a red main then covers
++  two merges. That is already true of every burst today. The last commit is always
++  checked whole, and only a commit whose gate passed can be deployed.
++
++**3. One full run per pull request.** No code. Push while it is a draft (101
++runner-minutes a push) and mark it ready once; merging main into a ready pull request
++costs a full run (about 560 to 840).
++
++- Measured: 9 extra full runs, 6,915 runner-minutes, 8.4%.
++
++**4. The random failures.** Each one costs a new commit and so another run. Three fixes
++are with audit four, tests only: the patches `every-question-holds-dev-server-socket`,
++`keyboard-sweep-waits-for-panel-focus` and `launch-finish-waits-for-standings`.
++
++- Measured: 20 failed pull-request runs used 5,581 runner-minutes (6.8%). The jobs that
++  failed most: the 4/4 emulator shard 8 times, the finish suite 2, "every question
++  renders" 2, the keyboard sweep 1. How many of the 20 were random is not in the data.
++
++**5. The ceiling itself.** The owner's decision; it is the account's plan, not a file.
++At 40 the runners were full 57% of the time. Nothing above removes the ceiling; each
++only shortens the line in front of it.
++
++## 7. Looked at and not proposed
++
++- **Main running only the changed areas.** It would save about 740 runner-minutes on each
++  merge whose files reach no browser workflow (11 of 82 pull requests). It also removes the one run
++  that does not trust the area map, on the commit that is deployed. Not safe to call
++  provable.
++- **Reusing the draft's suite result when the same commit is marked ready.** 1.6%. The
++  two runs can be against different commits of main, and the gate would be trusting a
++  result from another run.
++- **A wider "light change".** A pull request that changes only platform tests and
++  documents still runs the five emulator jobs (35 runner-minutes). Extending the rule
++  needs the same proof the lessons-and-documents rule has. About 0.5% (estimated).
++- **Fewer, larger jobs.** 22 jobs of a full run take under three minutes, 38
++  runner-minutes together, 15 of them setup. Merging them saves at most those 15 (1.8%)
++  and gives up their separate names and reports.
++- **More lanes for pull requests.** Measured above: not what holds the line.
++- **A cache for `functions/node_modules`.** `npm --prefix functions ci` is 5 s in 2,712
++  jobs: 204 runner-minutes, 0.2%.
++
++- **The platform tests on every core.** Node runs three test files at once on a four-core
++  runner; the job could ask for four. Timed here on four cores, one shard, all 5,812 tests
++  passing each time: three at once 536, 591 and 697 s; four at once 564 and 566 s. The
++  machine's own drift is larger than any gain. **No measured saving, so no patch.**
++
++## 8. Not measured
++
++- Nothing was run on a GitHub runner: the patch's saving is the measured cost of the step
++  it replaces, less its own measured cost here. Its first run on main saves nothing (it
++  fills the cache); a pull request reads main's cache from then on.
++- Why a pull request had a second full run, and which failed runs were random.
++- Jobs of the nightly and on-demand workflows: they are outside `ci.yml` and were not
++  counted against the ceiling (one or two a night).
+diff --git a/tests/platform/ciDependencyCache.test.mjs b/tests/platform/ciDependencyCache.test.mjs
+index 042e9a1a0..023a9ed2e 100644
+--- a/tests/platform/ciDependencyCache.test.mjs
++++ b/tests/platform/ciDependencyCache.test.mjs
+@@ -21,11 +21,18 @@
+  *   3. `npm ci` on every miss, and the tree saved straight after it, before
+  *      Playwright is added on top;
+  *   4. the browser builds keyed on the Playwright version, restored before
+- *      install-chromium.sh, which still runs `npx playwright install chromium`.
++ *      install-chromium.sh, which still runs `npx playwright install chromium`;
++ *   5. Playwright's own two packages, which took about 20 s to add in every
++ *      browser job (docs/audits/2026-12-23-ci-queue.md), restored
++ *      under a key naming that version and everything node_modules is keyed
++ *      on, and used only when both are there at exactly that version with
++ *      their commands; anything else is removed and npm installs them as
++ *      before. The lockfile check runs either way, and a failed job saves
++ *      nothing (run here, on real trees with a stand-in npm).
+  */
+ import assert from 'node:assert/strict';
+ import { execFileSync, spawnSync } from 'node:child_process';
+-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
++import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+ import os from 'node:os';
+ import path from 'node:path';
+ import test from 'node:test';
+@@ -160,3 +167,162 @@ test('a restored tree that is not the lockfile\'s is deleted, and the step says
+     assert.match(run.stdout, /not the lockfile's: installing it again/);
+   }
+ });
++
++/* --- Playwright's packages from a cache ---------------------------------- */
++
++const PLAYWRIGHT_PATHS = ['node_modules/playwright', 'node_modules/playwright-core', 'node_modules/.bin/playwright', 'node_modules/.bin/playwright-core'];
++const pathsOf = (step) => step.split(/^ {8}path: \|\n/m)[1].split('\n').filter((line) => /^ {10}\S/.test(line)).map((line) => line.trim());
++const keyOf = (step) => /^ {8}key: (.*)$/m.exec(step)?.[1];
++
++test('Playwright\'s packages are restored under a key naming its version and everything node_modules is keyed on, just before the step that uses or installs them', () => {
++  const restore = indexOf(/id: playwright-modules\n/, 'restoring Playwright\'s packages');
++  const use = indexOf(/id: playwright\n/, 'using or installing Playwright');
++  assert.equal(use, restore + 1, 'nothing runs between the restore and the decision');
++  assert.match(steps[restore], /if: inputs\.browser == 'true'\n/);
++  assert.match(steps[restore], /uses: actions\/cache\/restore@v4/);
++  assert.deepEqual(pathsOf(steps[restore]), PLAYWRIGHT_PATHS);
++  // An exact key only: a copy for another version or another lockfile is never a starting point.
++  assert.doesNotMatch(steps[restore], /restore-keys/);
++  const key = keyOf(steps[restore]);
++  const version = /^playwright-modules-(\d+\.\d+\.\d+)-\$\{\{ steps\.modules-key\.outputs\.key \}\}$/.exec(key)?.[1];
++  assert.ok(version, `the key is the version and the node_modules key: ${key}`);
++  // One version everywhere: the key, what the script accepts and what npm installs.
++  assert.deepEqual([...new Set(action.match(/\b\d+\.\d+\.\d+\b/g))], [version], 'every version named in the action is the one in the key');
++  assert.match(steps[use], new RegExp(`npm install --no-save playwright@${version.replaceAll('.', '\\.')} `));
++  // The node_modules tree is settled first: restored and checked, or installed and saved.
++  const saveModules = indexOf(/uses: actions\/cache\/save@v4\n(?:.*\n)*?\s+path: node_modules\n/, 'saving node_modules');
++  assert.ok(saveModules < restore, 'after node_modules is saved without Playwright');
++});
++
++test('the packages are saved under the same key and paths, only when the key was not there, and only by a job that got past the install and the lockfile check', () => {
++  const restore = stepWith(/id: playwright-modules\n/, 'restoring Playwright\'s packages');
++  const use = indexOf(/id: playwright\n/, 'using or installing Playwright');
++  const save = indexOf(/uses: actions\/cache\/save@v4\n(?:.*\n)*?\s+node_modules\/playwright\n/, 'saving Playwright\'s packages');
++  assert.equal(save, use + 1);
++  assert.deepEqual(pathsOf(steps[save]), PLAYWRIGHT_PATHS);
++  assert.equal(keyOf(steps[save]), keyOf(restore));
++  assert.match(steps[save], /if: inputs\.browser == 'true' && steps\.playwright-modules\.outputs\.cache-hit != 'true'\n/);
++  // No always() or failure(): after a step that failed (npm, or the lockfile check) nothing is saved.
++  assert.doesNotMatch(steps[save], /always\(\)|failure\(\)|cancelled\(\)/);
++  assert.doesNotMatch(steps[use], /continue-on-error/);
++  assert.match(steps[save], /continue-on-error: true/);
++  // On both paths the lockfile check is the last command, so its result is the
++  // step's: the restored path hands over to it, and the install is one list
++  // with it, the script's last line (a failure earlier in a list would not
++  // stop a script that went on).
++  const script = steps[use].split(/^ {6}run: \|\n/m)[1].split('\n').filter((line) => /^ {8}/.test(line)).map((line) => line.trim());
++  assert.equal(script.at(-1), 'npm install --no-save playwright@1.55.0 && node scripts/check-lockfile-install.mjs');
++  assert.deepEqual(script.slice(script.indexOf('fi') - 1, script.indexOf('fi') + 1), ['exec node scripts/check-lockfile-install.mjs', 'fi']);
++});
++
++// The `run:` of the Playwright step, with the lockfile check taken from this
++// repository and a stand-in `npm` first on PATH: it records its arguments and
++// does what `npm install --no-save playwright@X` leaves behind (or fails).
++const playwrightScript = () => stepWith(/id: playwright\n/, 'using or installing Playwright')
++  .split(/^ {6}run: \|\n/m)[1]
++  .split('\n')
++  .map((line) => line.replace(/^ {8}/, ''))
++  .join('\n')
++  .replaceAll('node scripts/check-lockfile-install.mjs', `node ${JSON.stringify(path.join(root, 'scripts/check-lockfile-install.mjs'))}`);
++
++const addPlaywright = (dir, { playwright = '1.55.0', core = '1.55.0', bins = ['playwright', 'playwright-core'], mode = 0o755 } = {}) => {
++  if (playwright) install(dir, 'playwright', playwright);
++  if (core) install(dir, 'playwright-core', core);
++  mkdirSync(path.join(dir, 'node_modules/.bin'), { recursive: true });
++  for (const bin of bins) {
++    writeFileSync(path.join(dir, 'node_modules/.bin', bin), '#!/bin/sh\n');
++    chmodSync(path.join(dir, 'node_modules/.bin', bin), mode);
++  }
++};
++const runPlaywrightStep = (dir, { npmFails = false } = {}) => {
++  const bin = path.join(dir, 'stand-in-bin');
++  mkdirSync(bin, { recursive: true });
++  const calls = path.join(dir, 'npm-calls');
++  writeFileSync(calls, '');
++  writeFileSync(path.join(bin, 'npm'), [
++    '#!/bin/bash',
++    `echo "$*" >> ${JSON.stringify(calls)}`,
++    npmFails ? 'echo "npm ERR! network" >&2; exit 1' : [
++      'version="${3#playwright@}"',
++      'for name in playwright playwright-core; do',
++      '  mkdir -p "node_modules/$name" node_modules/.bin',
++      '  echo "{\\"name\\":\\"$name\\",\\"version\\":\\"$version\\"}" > "node_modules/$name/package.json"',
++      '  printf "#!/bin/sh\\n" > "node_modules/.bin/$name"; chmod 755 "node_modules/.bin/$name"',
++      'done',
++    ].join('\n'),
++    '',
++  ].join('\n'));
++  chmodSync(path.join(bin, 'npm'), 0o755);
++  // As GitHub runs a composite step's `shell: bash`.
++  const run = spawnSync('bash', ['--noprofile', '--norc', '-e', '-o', 'pipefail', '-c', playwrightScript()], {
++    cwd: dir, encoding: 'utf8', env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
++  });
++  return { status: run.status, npm: readFileSync(calls, 'utf8').trim(), stdout: run.stdout, stderr: run.stderr };
++};
++const versionAt = (dir, name) => JSON.parse(readFileSync(path.join(dir, 'node_modules', name, 'package.json'), 'utf8')).version;
++const lockedTree = (t) => {
++  const dir = repoWithLock(t);
++  install(dir, 'react', '19.2.8');
++  install(dir, 'react-dom', '19.2.8');
++  return dir;
++};
++
++test('restored packages at exactly the version, with their commands, are used as they are: npm is not run, and the lockfile check is', (t) => {
++  const dir = lockedTree(t);
++  addPlaywright(dir);
++  const run = runPlaywrightStep(dir);
++  assert.equal(run.status, 0, run.stderr);
++  assert.equal(run.npm, '', 'npm was not run');
++  assert.match(run.stdout, /restored from the cache/);
++  assert.match(run.stdout, /node_modules matches package-lock\.json/);
++});
++
++test('with nothing restored, or anything short of both packages at that version with both commands, the leftovers are removed and npm installs them as before', (t) => {
++  for (const [label, restored] of [
++    ['nothing restored', null],
++    ['another version of playwright', { playwright: '1.54.0' }],
++    ['another version of playwright-core', { core: '1.56.1' }],
++    ['playwright-core missing', { core: null }],
++    ['playwright missing', { playwright: null }],
++    ['the playwright command missing', { bins: ['playwright-core'] }],
++    ['the playwright-core command missing', { bins: ['playwright'] }],
++    ['commands that cannot be run', { mode: 0o644 }],
++  ]) {
++    const dir = lockedTree(t);
++    if (restored) addPlaywright(dir, restored);
++    // Something only a rejected copy holds: the stand-in npm, like npm on a
++    // package folder it thinks it knows, would leave it where it is.
++    const leftovers = ['playwright', 'playwright-core'].map((name) => path.join(dir, 'node_modules', name, 'from-the-rejected-copy.js')).filter((file) => existsSync(path.dirname(file)));
++    for (const file of leftovers) writeFileSync(file, '');
++    const run = runPlaywrightStep(dir);
++    assert.equal(run.status, 0, `${label}: ${run.stderr}`);
++    for (const file of leftovers) assert.equal(existsSync(file), false, `${label}: the rejected copy is removed before npm adds the packages`);
++    assert.equal(run.npm, 'install --no-save playwright@1.55.0', label);
++    assert.deepEqual([versionAt(dir, 'playwright'), versionAt(dir, 'playwright-core')], ['1.55.0', '1.55.0'], label);
++    assert.match(run.stdout, /node_modules matches package-lock\.json/, label);
++  }
++});
++
++test('the step fails when the lockfile check fails, from the cache as much as from npm, and when npm fails', (t) => {
++  // A tree that is not the lockfile's, with Playwright restored: the cached path must not skip the check.
++  const drifted = repoWithLock(t);
++  install(drifted, 'react', '19.3.1');
++  install(drifted, 'react-dom', '19.2.8');
++  addPlaywright(drifted);
++  const fromCache = runPlaywrightStep(drifted);
++  assert.equal(fromCache.npm, '');
++  assert.notEqual(fromCache.status, 0, 'the restored path ran the check and failed on it');
++  assert.match(fromCache.stderr, /does not match package-lock\.json/);
++
++  const driftedInstall = repoWithLock(t);
++  install(driftedInstall, 'react', '19.2.8');
++  const fromNpm = runPlaywrightStep(driftedInstall);
++  assert.equal(fromNpm.npm, 'install --no-save playwright@1.55.0');
++  assert.notEqual(fromNpm.status, 0);
++
++  const offline = lockedTree(t);
++  const failed = runPlaywrightStep(offline, { npmFails: true });
++  assert.equal(failed.npm, 'install --no-save playwright@1.55.0');
++  assert.notEqual(failed.status, 0, 'npm failing fails the step, so nothing after it saves a cache');
++  assert.doesNotMatch(failed.stdout, /node_modules matches/, 'and the check is not reached');
++});

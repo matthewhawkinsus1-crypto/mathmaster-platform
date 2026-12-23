@@ -481,6 +481,21 @@ The four patches still apply unchanged, same sha256s. Trees after, applied in or
 On the last tree: the same 81 platform tests pass, lint passes. To be opened only once audit
 four has given its verdicts on 2, 3 and 4.
 
+## 14. The checks queue, measured (23 December 2026)
+
+The integrator's job: why a pull request waits over an hour with eleven open, and what to
+change without dropping a test. The page is `docs/audits/2026-12-23-ci-queue.md`. In short:
+
+- The queue is the account's ceiling of **40 jobs at once**; CI was at it 57% of 49.6 hours.
+  It is not the lanes (0.2% of the waiting had a free runner).
+- Superseded runs, drafts, path filters and caches are already in place and working.
+- One change worth making: `slice-patches/setup-playwright-packages-cache.patch`, about 24
+  runner-minutes of every full run (2.8%). It changes the setup action, so the owner's yes.
+- The large savings are how runs are spent, not code: each merge is a whole run of main (842
+  runner-minutes, 41% of everything), and a merge made while main's run is going and followed
+  by another costs nothing; nine repeat full runs of a pull request cost 8.4%.
+- Tried and dropped: four test files at once in the platform-test jobs (no reliable gain here).
+
 ## Where each patch stands (23 December 2026, 01:27 UTC): six taken, one held
 
 | Patch (`slice-patches/`) | sha256 | Audit |
@@ -497,6 +512,7 @@ four has given its verdicts on 2, 3 and 4.
 | `every-question-holds-dev-server-socket.patch` | `bade7060…` | at audit four |
 | `every-question-server-log-on-failure.patch` | `5d58dcd9…` | at audit four; a workflow change, owner's yes needed |
 | `lifecycle-test-seeds-findable-questions.patch` | `0814c362…` | at audit four |
+| `setup-playwright-packages-cache.patch` | `f1a34f8e…` | at audit four; changes the setup action, owner's yes needed |
 
 Nothing is on main. Each reaches main only as a pull request the integrator opens on the owner's
 yes; the queue patch changes a workflow, and the counts patch needs a Functions deploy to count.
