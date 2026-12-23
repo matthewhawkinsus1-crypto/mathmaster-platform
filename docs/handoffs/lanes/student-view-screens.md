@@ -19,8 +19,8 @@ Branch `claude/lane-student-view-screens`, from `main` `c874fbe1d87f`. Everythin
 | 459 | Reproduced in both teacher views | Cut: `ROW-459-morning-after-a-lesson.patch` (`2ab1ca74`). Full suite queued. Then audit eleven and the owner's yes |
 | 163 | Does not reproduce as written: with the switches off, both menus hide what they should. Read in the code: the browser has one fixed copy of the switches, so a second district gets the first one's menu | Nothing cut. It is row 334's missing piece, which the integrator holds |
 | 500, 480 | 480 reproduced, and worse: four of the five search examples find nothing. Of 500, the untrue "not part of ASVAB" sentence reproduced; the refused practice is the whole-bank checker lane's | Browser part cut: `ROW-500-college-and-career-words.patch` (`58bdf663`). Full suite queued. Then audit eleven and the owner's yes |
-| 232 | Being reproduced | |
-| 494 | Next | |
+| 232 | Reproduced, and worse: an exit ticket nobody answered reads "All submitted" | Cut: `ROW-232-closed-unanswered.patch` (`fc844bfe`). Full suite queued. Then audit eleven and the owner's yes |
+| 494 | Being reproduced | |
 
 The integrator, 11:28 UTC: 405 stands as cut (the lesson's own deadline still closes it, as for Classwork). 459 lands after `LEFT-THE-LESSON` and `POLISH-48`; a joined cut on those two follows once the polish fixes lane publishes them on main `5e709c6d28ac`. 163 is accepted as not reproduced.
 

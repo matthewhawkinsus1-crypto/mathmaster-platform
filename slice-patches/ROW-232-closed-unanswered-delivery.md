@@ -1,0 +1,49 @@
+# ROW-232: a Warm-Up or exit ticket that closed unanswered
+
+Polish walk row 232. Waits for the owner's yes. No server change.
+
+**For the owner:** when a Warm-Up or exit ticket closes and a student answered nothing, the student now reads "No answer can be turned in now" and "0 of 1 done", instead of "Your saved response is available for review" and "All submitted".
+
+| | |
+| --- | --- |
+| Patch | `ROW-232-closed-unanswered.patch` |
+| sha256 | `fc844bfe95511cdfa7cf5e2c39b699f3b0871be942924618c483b341d8ff04ea` |
+| Base | `main` `5e709c6d28ac` |
+| Resulting tree | `c29b25e82a7a830e2c5321216189f058f1175733` |
+| Changed | `assignmentWorkspaceView.jsx`, `assignmentNavigator.js`, `dolCloseCopy.js` |
+
+## What the student sees (made-up school, nothing answered, both closed)
+
+| | main | with the patch |
+| --- | --- | --- |
+| Overview, Warm-Up | "1 of 1 done", "0/1 answered", "Closed · not started" | "0 of 1 done", "0/1 answered", "Closed · not started" |
+| Overview, exit ticket | "All submitted", "Closed · not started" | "0 of 1 done", "Closed · not started" |
+| The exit ticket | "Time is up for this exit ticket. Your saved response is available for review, but no new submission is allowed." | "Time is up for this exit ticket. No answer can be turned in now." |
+| The Warm-Up | "Your teacher closed the Warm-Up for this class. Your saved work is available for review, ..." | "The Warm-Up is closed for this class. No answer can be turned in now." |
+
+A phone has no overview; there the two sentences change. A question with an answer in it reads as before. Pictures: `ROW-232-shots/`.
+
+The words do not say "you did not answer", because just after the bell the server may still be turning in the student's latest completed answer. When it does, the count and the sentence follow.
+
+## Checks
+
+- `tests/platform/closedUnanswered.test.mjs`: 3 pass; with main's code put back, 3 fail.
+- `tests/browser/teacherWorkflow/closedUnansweredJourneys.mjs`: 16 checks, no findings, 1366 and 390. On main's code: 10 findings.
+- Ledger exit 0, its test 14 of 14, lint 0.
+- First load, compressed / written: student Home +150 / +376 bytes (6,969 left under the limit), teacher Home +143 / +376, sign-in -5 / 0.
+- Full platform suite: see the lane's status page.
+- Firestore reads added: none.
+
+## Meets other patches
+
+`WARMUP-CLOSED-WORDS` and `BELL-OFFLINE-ANSWER-WORDS`: source applies cleanly, one ledger record each conflicts. `VERDICT-IN-THE-STRIP`: applies cleanly. Pull requests #925 and #934 were not tried. `QuestionEngine.jsx` is not touched: its own fallback sentence is never reached from an assignment.
+
+## Not checked, or not covered
+
+- Dark mode, a real server, a screen reader; the moment the server turns in an answer after the bell.
+- The words when the teacher closes the exit ticket by hand: unit test only.
+- The browser driver is not in the CI workflow.
+
+## Seen on main, not changed
+
+After the close, the question still shows an answer box and "Draft saved on this device. You may keep working."

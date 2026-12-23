@@ -1,0 +1,330 @@
+From 7d11c3246a8a53dece676c7fc7301d63ad1eea38 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 11:55:53 +0000
+Subject: [PATCH] A Warm-Up or exit ticket that closed unanswered says one true
+ thing (polish walk row 232)
+
+It is not counted as done or submitted, and no saved response is claimed. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
+---
+ .../switch-ledger/notes/closed-unanswered.md  | 13 +++
+ .../student/assignmentWorkspaceView.jsx.json  |  6 +-
+ .../platform/assessment/dolCloseCopy.js.json  |  6 ++
+ .../student/assignmentNavigator.js.json       |  6 ++
+ src/app/student/assignmentWorkspaceView.jsx   |  8 +-
+ src/platform/assessment/dolCloseCopy.js       | 12 ++-
+ src/platform/student/assignmentNavigator.js   | 10 ++-
+ .../closedUnansweredJourneys.mjs              | 83 +++++++++++++++++++
+ tests/platform/closedUnanswered.test.mjs      | 35 ++++++++
+ 9 files changed, 171 insertions(+), 8 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/closed-unanswered.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/assessment/dolCloseCopy.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/student/assignmentNavigator.js.json
+ create mode 100644 tests/browser/teacherWorkflow/closedUnansweredJourneys.mjs
+ create mode 100644 tests/platform/closedUnanswered.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/closed-unanswered.md b/docs/plans/switch-ledger/notes/closed-unanswered.md
+new file mode 100644
+index 000000000..78ec192ef
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/closed-unanswered.md
+@@ -0,0 +1,13 @@
++# A Warm-Up or exit ticket that closed unanswered says one true thing (polish walk row 232)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong, for a student who answered nothing before it closed:** the question said "Your saved response is available for review". The overview said "1 of 1 done" beside "0/1 answered" and "Closed · not started", and for an exit ticket "All submitted".
++
++**What changes:** the overview counts it as not done ("0 of 1 done"). The question says "Time is up for this exit ticket. No answer can be turned in now.", or that the teacher closed it, or "The Warm-Up is closed for this class. No answer can be turned in now."
++
++**Why it does not say "you did not answer":** for a moment after the bell the server may still be turning in the student's latest completed answer.
++
++**What does not:** a question with an answer in it reads as before. Grades, tries, what opens and when, and what the teacher sees. Nothing new is read.
++
++Held by `tests/platform/closedUnanswered.test.mjs` and `tests/browser/teacherWorkflow/closedUnansweredJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+index 8ab21295a..1ebb43862 100644
+--- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+@@ -1,5 +1,9 @@
+ [
++{"key":"233415955119fd27","at":"+190","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
+ {"key":"af863de14e6cd7be","at":"+13,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): -import { buildQuestionDraftKey } from '../../questionDraftStorage';"},
+ {"key":"b8ac53a411643298","at":"+833,18","box":"b","what":"CLASSWORK_NOTES (off as shipped): +    const classworkNotes = globalThis.__CLASSWORK_NOTES__ ? renderMemo('classworkNotes', ["},
+-{"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"}
++{"key":"b9342d27cd91c6ef","at":"+1529","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
++{"key":"bf1d29290f1cd4c2","at":"+194","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
++{"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"},
++{"key":"e99d4a5d7b8c365a","at":"+196,4","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/assessment/dolCloseCopy.js.json b/docs/plans/switch-ledger/src/platform/assessment/dolCloseCopy.js.json
+new file mode 100644
+index 000000000..84e29bd1b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/assessment/dolCloseCopy.js.json
+@@ -0,0 +1,6 @@
++[
++{"key":"033f680ec8db0906","at":"+113","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
++{"key":"06d3b95ea659e52f","at":"+85,7","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
++{"key":"20b770dbe0c59c58","at":"+31","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
++{"key":"af41301df3fdd850","at":"+94","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/student/assignmentNavigator.js.json b/docs/plans/switch-ledger/src/platform/student/assignmentNavigator.js.json
+new file mode 100644
+index 000000000..e1f9ec6a3
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/assignmentNavigator.js.json
+@@ -0,0 +1,6 @@
++[
++{"key":"5adffe0a6c3e0e98","at":"+92","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
++{"key":"71ee4294d6c88645","at":"+142,2","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
++{"key":"b575343779240270","at":"+188","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
++{"key":"cbb9df0944040c65","at":"+178,2","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"}
++]
+diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
+index f2aced2c5..66c143d26 100644
+--- a/src/app/student/assignmentWorkspaceView.jsx
++++ b/src/app/student/assignmentWorkspaceView.jsx
+@@ -187,11 +187,16 @@ export function createAssignmentWorkspaceView(
+     const runtimeActivityRole = !preview && lifecycle.isPracticeOnly ? 'practice' : activeQuestionRole;
+     const runtimeActivityPolicy = getEffectiveActivityPolicy(runtimeActivityRole, assignment);
+     const currentCheckpointOutcome = preview ? null : checkpointOutcomes[currentQuestionIndex] || null;
++    const currentAnswered = questionRecordView(workingTracker?.[currentQuestionIndex]).totalAttempts > 0;
+     // The DOL's lock message, open notice and close receipt: a teacher's
+     // "Close now" never reads as the timer, and "when time ends" only while it is open.
+     const currentDolCopy = currentIsDOL && !preview
+-      ? describeDolClose({ status: dolState.status, teacherClosed: dolState.teacherClosed, outcome: currentCheckpointOutcome, extendedTime: dolState.extendedTime, endsAt: dolState.endsAt })
++      ? describeDolClose({ status: dolState.status, teacherClosed: dolState.teacherClosed, outcome: currentCheckpointOutcome, extendedTime: dolState.extendedTime, endsAt: dolState.endsAt, answered: currentAnswered })
+       : null;
++    // A closed Warm-Up with no answer in it has no saved work to look over.
++    const closedUnansweredWarmup = !preview && currentIsWarmup && warmupState.status === 'closed' && !currentAnswered
++      ? 'The Warm-Up is closed for this class. No answer can be turned in now.'
++      : '';
+     const currentQuestionBlueprint = questions[currentQuestionIndex];
+     const currentReplacementAllowed = resolveQuestionReplacementAllowed({
+       question: currentQuestionBlueprint,
+@@ -1521,6 +1526,7 @@ export function createAssignmentWorkspaceView(
+               assignmentLocked={!preview && ((currentIsDOL && dolState.status === 'ended') || (currentIsWarmup && warmupState.status !== 'active') || currentSectionManuallyLocked)}
+               assignmentLockedMessage={!preview && currentIsDOL && dolState.status === 'ended'
+                 ? currentDolCopy.lockMessage
++                : closedUnansweredWarmup ? closedUnansweredWarmup
+                 : !preview && currentIsWarmup && warmupState.status === 'closed'
+                   ? 'Your teacher closed the Warm-Up for this class. Your saved work is available for review, but no new submission is allowed.'
+                   : !preview && currentIsWarmup && warmupState.status === 'ended'
+diff --git a/src/platform/assessment/dolCloseCopy.js b/src/platform/assessment/dolCloseCopy.js
+index ce996f47f..a4a39b759 100644
+--- a/src/platform/assessment/dolCloseCopy.js
++++ b/src/platform/assessment/dolCloseCopy.js
+@@ -28,6 +28,7 @@
+  *   extendedTime  getDOLState().extendedTime — the student's own extra time
+  *                 (decision D7) keeps their exit ticket open past the class's
+  *   endsAt        getDOLState().endsAt — the student's own close
++ *   answered      false when the question's record holds no attempt
+  *
+  * Output: { state, lockMessage, openNotice, closeReceipt, extraTimeNotice } —
+  * every string is '' when that line should not render. lockMessage is what
+@@ -81,9 +82,16 @@ const LOCK_TEXT = {
+   timer: 'Time is up for this exit ticket. Your saved response is available for review, but no new submission is allowed.',
+ };
+ 
++// Nothing was turned in (yet: the server may still be turning in the latest
++// completed answer), so nothing is said to be saved, and nothing to be missing.
++const LOCK_TEXT_UNANSWERED = {
++  teacher: 'Your teacher closed this exit ticket. No answer can be turned in now.',
++  timer: 'Time is up for this exit ticket. No answer can be turned in now.',
++};
++
+ const PENDING_RECEIPT = 'Checking whether your latest completed response was recorded.';
+ 
+-export const describeDolClose = ({ status, teacherClosed = false, outcome = null, extendedTime = false, endsAt = null } = {}) => {
++export const describeDolClose = ({ status, teacherClosed = false, outcome = null, extendedTime = false, endsAt = null, answered = true } = {}) => {
+   if (status === 'active') {
+     const extraTimeNotice = dolExtraTimeNotice({ extendedTime, endsAt });
+     return {
+@@ -102,7 +110,7 @@ export const describeDolClose = ({ status, teacherClosed = false, outcome = null
+   const receipt = RECEIPT_TEXT[closedBy][String(outcome || '')] || PENDING_RECEIPT;
+   return {
+     state: closedBy === 'teacher' ? 'closed-by-teacher' : 'closed-by-timer',
+-    lockMessage: LOCK_TEXT[closedBy],
++    lockMessage: (answered ? LOCK_TEXT : LOCK_TEXT_UNANSWERED)[closedBy],
+     openNotice: '',
+     closeReceipt: receipt,
+     extraTimeNotice: '',
+diff --git a/src/platform/student/assignmentNavigator.js b/src/platform/student/assignmentNavigator.js
+index 023ef8c12..41e006b1c 100644
+--- a/src/platform/student/assignmentNavigator.js
++++ b/src/platform/student/assignmentNavigator.js
+@@ -89,7 +89,7 @@ const triesText = (count) => (attemptsAreUnlimited(count) ? 'unlimited tries' :
+  *   False while the rules that say whether a question can vary are still
+  *   loading (they arrive with the family engine) and its policy would offer a
+  *   new version.
+- * @returns {{ status: string, spoken: string, label: string, triesLeft: number|null }}
++ * @returns {{ status: string, spoken: string, label: string, triesLeft: number|null, missed?: boolean }}
+  *   `triesLeft` is null while the tries are not known.
+  */
+ export const describeNavigatorQuestion = ({
+@@ -139,7 +139,8 @@ export const describeNavigatorQuestion = ({
+   }
+   // A closed section overrides "tries left": nothing more can be submitted.
+   if (sectionClosed) {
+-    return finish(QUESTION_STATUS.CLOSED, answered ? 'Closed' : 'Closed · not started', answered ? 'closed' : 'closed, not started');
++    if (answered) return finish(QUESTION_STATUS.CLOSED, 'Closed', 'closed');
++    return { ...finish(QUESTION_STATUS.CLOSED, 'Closed · not started', 'closed, not started'), missed: true };
+   }
+   if (answered) {
+     const credit = getQuestionCredit(normalized);
+@@ -174,7 +175,8 @@ export const outcomeWithheld = ({ feedbackMode = 'immediate', released = false,
+ /**
+  * A section tab's words. `questions` are describeNavigatorQuestion results.
+  * "✓ Complete" means every answer is right, so a held section never says it:
+- * once all are in it says "All submitted".
++ * once all are in it says "All submitted". One that closed unanswered is
++ * `missed`: nothing was done or submitted, so it is in neither count.
+  *
+  * While one of its questions is PENDING the section's count is not known
+  * either (that question may be done or not), so `pending` is set, the label is
+@@ -183,7 +185,7 @@ export const outcomeWithheld = ({ feedbackMode = 'immediate', released = false,
+ export const describeNavigatorSectionProgress = ({ questions = [], feedbackHeld = false } = {}) => {
+   const total = questions.length;
+   const pending = questions.some((question) => question.status === QUESTION_STATUS.PENDING);
+-  const done = pending ? null : questions.filter((question) => TERMINAL.has(question.status)).length;
++  const done = pending ? null : questions.filter((question) => TERMINAL.has(question.status) && !question.missed).length;
+   const allCorrect = total > 0 && !feedbackHeld && questions.every((question) => question.status === QUESTION_STATUS.CORRECT);
+   const allSubmitted = total > 0 && feedbackHeld && done === total;
+   return {
+diff --git a/tests/browser/teacherWorkflow/closedUnansweredJourneys.mjs b/tests/browser/teacherWorkflow/closedUnansweredJourneys.mjs
+new file mode 100644
+index 000000000..8be5196ff
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/closedUnansweredJourneys.mjs
+@@ -0,0 +1,83 @@
++// A WARM-UP AND AN EXIT TICKET THAT CLOSED UNANSWERED (polish walk row 232).
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/closedUnansweredJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN=<origin> if not http://127.0.0.1:5188;
++//    SCREENSHOT_DIR=<dir> to keep the pictures.)
++//
++// Period 3 is minutes from its bell, so today's Warm-Up and exit ticket are
++// both closed. 910007 answered neither; 910003 answered the Warm-Up. For
++// 910007 the overview (on a phone, the section tabs) counts nothing as done and
++// never says "All submitted", and neither question speaks of a saved response. For 910003 the Warm-Up is
++// complete, as before. Exit code 1 on any finding.
++
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const SHOTS = process.env.SCREENSHOT_DIR || '';
++const SCENARIO = 'd7=1&p3StartMin=40&p3EndMin=3&questions=real';
++const launchOptions = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launchOptions);
++const findings = [];
++let checks = 0;
++const expect = (condition, detail) => { checks += 1; if (!condition) findings.push(detail); };
++const squash = (value) => String(value || '').replace(/\s+/g, ' ').trim();
++
++for (const viewport of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
++  const at = `${viewport.width}:`;
++  const context = await newSchoolContext(browser, { viewport, deviceScaleFactor: 2 });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => findings.push(`${at} page error: ${error.message}`));
++  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&${SCENARIO}`, { timeout: 180_000 });
++  await page.getByText(/IN SESSION NOW/i).first().waitFor({ state: 'attached', timeout: 90_000 });
++  const shot = async (name) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}-${viewport.width}.png` }); };
++
++  // The Overview is a laptop's; a phone has the section tabs, behind "Show progress".
++  const phone = viewport.width < 600;
++  const home = phone ? '.mathmaster-section-tab' : '.mathmaster-question-navigation section[aria-label$="questions"]';
++  const show = async () => {
++    if (await page.locator(home).first().isVisible().catch(() => false)) return;
++    await (phone ? page.getByRole('button', { name: 'Show progress' }) : page.locator('.mathmaster-overview-button')).first().click();
++    await page.locator(home).first().waitFor({ timeout: 20_000 });
++    await page.waitForTimeout(500);
++  };
++  const section = (name) => page.locator(home).filter({ hasText: name }).first();
++  const open = async (studentId) => {
++    await page.goto(`${ORIGIN}/assignments/a-today/classwork/1?${SCENARIO}&as=student&studentId=${studentId}`, { timeout: 180_000 });
++    await page.locator('.mathmaster-assignment-unified-nav').first().waitFor({ timeout: 90_000 });
++    await page.waitForTimeout(1500);
++    await show();
++  };
++
++  await open('910007');
++  await shot('sections');
++  for (const [name, file, closed] of [
++    [/^Warm-Up/i, 'warmup', /^The Warm-Up is closed for this class\./],
++    [/^Exit ticket/i, 'exit-ticket', /^(Time is up for|Your teacher closed) this exit ticket\./],
++  ]) {
++    await show();
++    const counted = squash(`${await section(name).innerText()} ${await section(name).getAttribute('title') || ''}`);
++    expect(!/all submitted|1 of 1 done|1\/1/i.test(counted), `${at} ${file}: counted as done: ${counted}`);
++    if (!phone) expect(/0 of 1 done/i.test(counted) && /not started/i.test(counted), `${at} ${file}: ${counted}`);
++    await (phone ? section(name) : section(name).getByRole('button', { name: /question 1/i }).first()).click();
++    const strip = page.locator('.mathmaster-question-attempt-strip').first();
++    await strip.waitFor({ timeout: 60_000 });
++    await page.waitForTimeout(800);
++    const reason = squash(await strip.innerText());
++    expect(closed.test(reason), `${at} ${file}: the reason is not first: ${reason}`);
++    expect(!/saved (response|work) is available/i.test(squash(await page.locator('body').innerText())), `${at} ${file}: a saved response is claimed`);
++    await shot(file);
++  }
++
++  await open('910003');
++  const answered = squash(await section(/Warm-Up/i).innerText());
++  expect(/✓|complete/i.test(answered), `${at} an answered Warm-Up is no longer complete: ${answered}`);
++  await context.close();
++}
++await browser.close();
++console.log(JSON.stringify({ checks, findings }, null, 2));
++if (findings.length) process.exitCode = 1;
+diff --git a/tests/platform/closedUnanswered.test.mjs b/tests/platform/closedUnanswered.test.mjs
+new file mode 100644
+index 000000000..fcd880d01
+--- /dev/null
++++ b/tests/platform/closedUnanswered.test.mjs
+@@ -0,0 +1,35 @@
++// A Warm-Up or exit ticket that closed unanswered (polish walk row 232).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { describeNavigatorQuestion, describeNavigatorSectionProgress } from '../../src/platform/student/assignmentNavigator.js';
++import { describeDolClose } from '../../src/platform/assessment/dolCloseCopy.js';
++
++const never = null;
++const missedOnce = { status: 'attempted', attemptCount: 1, totalAttempts: 1 };
++const closed = (record, feedbackHeld = false) => describeNavigatorQuestion({ record, maximumAttempts: 3, sectionClosed: true, feedbackHeld });
++const section = (records, feedbackHeld = false) => describeNavigatorSectionProgress({
++  questions: records.map((record) => closed(record, feedbackHeld)), feedbackHeld,
++});
++
++test('a question that closed unanswered is not counted as done', () => {
++  assert.equal(closed(never).label, 'Closed · not started');
++  assert.deepEqual([section([never]).done, section([never]).label], [0, '0/1']);
++  assert.equal(section([never, missedOnce]).done, 1, 'an answered one that closed still is');
++});
++
++test('an exit ticket nobody answered is not "All submitted"', () => {
++  assert.equal(section([never], true).label, '0/1');
++  assert.equal(section([never, missedOnce], true).label, '1/2');
++  assert.equal(section([missedOnce, missedOnce], true).label, 'All submitted');
++});
++
++test('a closed exit ticket speaks of a saved response only when there is one', () => {
++  for (const teacherClosed of [true, false]) {
++    const say = (answered) => describeDolClose({ status: 'ended', teacherClosed, answered }).lockMessage;
++    assert.match(say(true), /Your saved response is available for review/);
++    assert.doesNotMatch(say(false), /saved|review|submitted/i);
++    assert.match(say(false), /No answer can be turned in now\.$/);
++    assert.match(say(false), teacherClosed ? /^Your teacher closed/ : /^Time is up/);
++  }
++});
+
+base-commit: 5e709c6d28acea39ecb569e95f1e38ff8e7d5273
+-- 
+2.43.0
+
