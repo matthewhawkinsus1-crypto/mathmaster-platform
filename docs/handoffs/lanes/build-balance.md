@@ -4,6 +4,18 @@ Branch `claude/lane-build-balance`, cut from main `3c11bfcefb1f3108f362378d71496
 
 **Kept out of Exit Tickets, Quizzes and Tests** (the owner's decision, Q257, 23 December 2026). Pre-Flight allows a Balance question in Warm-Up, Classwork and Practice sections and nowhere else. `balanceScaleKeptOutOfTests.test.mjs` fails if one can be added to any of the three. What it tries, and what it does not cover: `slice-patches/wip/held-for-the-integrator/README.md`.
 
+## Which browser results count (23 December 2026)
+
+**The lead's ruling (14:12 UTC):** these containers draw text in Inter; CI draws it in DejaVu Sans, which is wider. A layout result made in Inter is **not counted**, pass or fail, and is run again in CI's fonts (`tests/browser/support/ciFonts.conf`). A check that only reads behaviour or data keeps its result, labelled. Pictures taken so far are in Inter.
+
+This lane's runner did not set the fonts. It does now, and refuses to run a step without them.
+
+- **Not counted, every one below that measures text, size or position:** the Lab's accessibility and contrast jobs, forced colours, Work View stage 4, the Work View matrix, the opener check, student-runtime and student-runtime-2. All run again on `0d0883f236ff`.
+- **Kept, drawn in Inter, behaviour only:** Certify interactive capabilities, 0 off and 0 on (`5e709c6d28ac`); `toolFocusAndUndo.mjs` and `composedOutcomePolicy.mjs`, 18 of 18 (`c9734b4b6bbe`).
+- **In CI's fonts so far, on `0d0883f236ff`:** the tool's own browser check, 10 of 10 at 1366 by 768.
+
+**Open red, switch on only:** `test:draft-persistence` on `0d0883f236ff`, one finding, "a single draft write took 4.40ms (budget 4ms)". All 16 families keep their work. It is a timing, and two jobs ran side by side; the cause is not shown. It runs three times each on main alone, switch off and switch on, one at a time.
+
 ## CI's browser checks (23 December 2026, being run)
 
 **The lead's rule (07:46 UTC):** run, on main alone and with the patches (switch off, and switch on in the rig), every browser check CI runs that touches a file they change, and send each check's name with its exit code. A check that turns red is never edited to pass.
@@ -78,7 +90,7 @@ The lead's rulings (12:55 and 13:16 UTC): the same shape each time, finish what 
 
 The assignments lane, by the lead's order (13:50 UTC): EXIT-TICKET-TIMING-ENDS is cut again, `bd7687ecd7ad186b260c2be27496e35568110e2df8973f2d10eba41c84793fe3`, for this main; only ledger JSON differs. All five Balance patches apply with the same bytes. Trees after 1 to 4: `e903f59ed8404820226615f25b5f8f200fea96ed`, `98cc617c4afb0276e70d17cc411a026b5f405190`, `9a90e6a769dfc2000d6d873f6df417a2c7174d2f`, `64c2f6dbc8a48ef93b984f49f8bd54d63d558124`; after EXIT-TICKET-TIMING-ENDS `06320659c6486a45f497783ef2eaafc55aa1004f`; after patch 5 `a7dc9d8cfe8728cf293a63cbb7230b52b12ebc79`. `switchLedger.test.mjs` 0 after each; `npm run ledger:switches` 0 on the whole stack against main; the tool's platform tests with that patch's, 46 pass.
 
-Still to come: the tools tests, plain checks and near tests on `474dd9eef5ed` (running) and on `0d0883f236ff`; the rest of CI's browser jobs, switch off and on, on `0d0883f236ff`.
+**Ran on `474dd9eef5ed`:** the tools tests, 2,053 pass; the near platform tests, 1,722 pass; the 16 plain checks, lint and the ledger, exit 0. Still to come on `0d0883f236ff`: the same three, and CI's browser jobs, switch off and on.
 
 ## Where it stands (23 December 2026)
 
