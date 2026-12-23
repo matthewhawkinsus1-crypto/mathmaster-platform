@@ -2,6 +2,49 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Five demo evidence patches: four TAKE, one TAKE WITH ONE CHANGE
+
+**Covers:** `claude/lane-demo-evidence-screens` @ `ddf1a317b`, each alone on main `2e9ff54b9927`. Every sha256 is the one I was sent. The trees below are mine; I had none of the lane's to compare.
+
+**The full suite is the lane's and was still running when I wrote this.** Each verdict waits for it, and then for the owner's yes.
+
+| Patch | sha256 | Tree | Verdict |
+|---|---|---|---|
+| `CLASS-PAGE-COUNTS-ALL-SUPPORTS` | `f260c7b2afe4` | `2cf60cced9f4` | **TAKE** |
+| `CASE-REVIEW-NOT-OPEN-YET` | `e0e46bc785b5` | `03573112de24` | **TAKE** |
+| `ACTION-CENTER-GRADE-EXPORT-NAME` | `a90a614c83af` | `1770717e1ce1` | **TAKE** |
+| `GRADE-EXPORT-ALREADY-EXPORTED` | `8b58c8910835` | `ed58085514dd` | **TAKE**, but not together with `GRADE-EXPORT-SELECT-WORDS` |
+| `MASTERY-MATRIX-SAYS-WEIGHTED` | `c1788663ed68` | `996cfe389a8c` | **TAKE WITH ONE CHANGE** |
+
+### MASTERY-MATRIX-SAYS-WEIGHTED: "tests" is not true of the Tests teachers give
+The sentence says "DOLs, tests, harder questions and newer work count for more". I ran the engine that makes these percentages:
+
+- **A secure Test's answers are not in them at all.** The engine reads ordinary lesson answers only. A student with only a released Test score gets nothing in the matrix. The next sentence on the same screen says so itself: the MathMaster record differs because it counts "released tests". Only a "test" section answered as an ordinary lesson would weigh more, which is not what a teacher means by a test.
+- **Quizzes do count for more**, and are not named. One right and one wrong answer, with the wrong one in Classwork: 58.1% when the right one is a DOL, 60% when it is a quiz, 50% when both are Classwork.
+- **"Harder"** is really depth (DOK), which the product keeps apart from difficulty everywhere else.
+- **"Newer"** means the last 45 days; within them, new and old weigh the same.
+- **"Each percentage"** also takes in the "Record" percentages in the same boxes, which the server works out.
+
+**The change,** `MATRIX_SCORE_NOTE` in `src/platform/mastery/serverMasteryRecord.js`, and the note: **"Each assignment percentage is weighted: DOLs, quizzes, higher DOK questions and work from the last 45 days count for more, and work done with help counts for less. It can differ from the share of questions right shown elsewhere."** In `masteryMatrixSaysWeighted.test.mjs`, the "test" line becomes a "quiz" line. Tried: both tests pass.
+
+### The class page
+- **One count and its label change, nothing else.** The class list, how it is fetched and sorted, and the INCLUSION mark beside a name are main's lines. No name gains a mark. The number on the tile can now be higher, and this page may be on a projector.
+- **It agrees with the Students list always,** word for word the same rule. Analytics would also count a student marked for a program with no support listed; nothing in the product fills in those marks today, so the two agree.
+
+### Grade Export: two patches for one fault
+`GRADE-EXPORT-SELECT-WORDS`, which I confirmed, cures the same line another way. With both in, this patch's third test goes red, because it holds the button's old words, and a class would read "1 already exported, can be exported again" beside "Select all 1 already exported". **Take one.** I would take this one: it also explains the mixed case ("Select all 3 exportable" beside "To export 2"), where the other says nothing.
+
+One comment is not quite true: "the two numbers differ by exactly this many" (`gradeTransferHistory.js`). A lesson not due yet with one final grade can be exported too, and is in neither number. Say "for the most part"; no screen changes.
+
+### The other two
+- **`CASE-REVIEW-NOT-OPEN-YET`:** true for every kind of unfinished work. Missing work never says "still open", and in-progress and not-started work still do.
+- **`ACTION-CENTER-GRADE-EXPORT-NAME`:** right, and the name matches the menu and the page. Its note says "Grade Transfer" is "a name on no screen", which is not so: it is still in the Recovery audit's sentences, two sync errors, a gradebook line, the question editor and two reward messages. Those are a row of their own.
+
+### What I ran
+Each patch's own tests and its ledger pass. Five breaks, one in each, all red. 128 related Action Center and teacher view tests pass. On screen in the made-up school at 1366 by 768, behind my network block, all five together: the class tile reads "Students with supports 2", the matrix shows its note, and the Action Center button says "Open Grade Export". That school has nothing exported already, so I did not see that line drawn, nor the case review's. First load by content, all five together: 0, no file changed.
+
+**For the owner:** the four tables in the patches' notes, the matrix sentence as changed above, and: "For a class whose lessons were all exported, which do you want: the class line saying *1 already exported, can be exported again*, or the button saying *Select all 1 already exported*?"
+
 ## The solver as a support: 5F TAKE; 3A and the one-pull-request records CONFIRMED
 
 **Covers:** `claude/lane-solver-anywhere-design` @ `464f8c3e1`, `slice-patches/restack-2e9ff54b/`, on main `2e9ff54b9927`. I applied all thirteen in the README's order. Every tree is the lane's.
