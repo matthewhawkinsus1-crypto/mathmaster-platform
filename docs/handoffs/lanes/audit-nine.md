@@ -52,23 +52,24 @@ Each changes the usual view, so each also needs the owner's yes.
 - **If #928 is in first,** use the lane's `row-20-with-928` diff `54e2b48539a9` for patch 20.
 - **Passed earlier:** ledger, lint, build, first load unchanged, browser journeys and screen pictures, on main and on top of #926 with #928. My earlier related tests did not include this check, because the base I used was older.
 
-## Three patches from our own accessibility report: TAKE one, TAKE WITH CHANGES two
+## Three patches from our own accessibility report: TAKE all three, with new cuts of two, once a full suite has passed
 
-`claude/lane-accessibility-fixes` at `0783c8675`, `slice-patches/report-gaps/`.
+`claude/lane-accessibility-fixes` at `cdf48eefc`, `slice-patches/report-gaps/`.
 
 | Patch | sha256 | On main `e9327740c` | Verdict |
 | --- | --- | --- | --- |
-| `A11Y-REPORT-GAPS` | `8a124668ba27` | `5704683024b4` | **TAKE**, with the owner's yes, once a full suite has passed on it |
-| `A11Y-CERTIFY-SIGN-IN` | `da0a73f7a9cc` | `fe49677f3233` | **TAKE WITH CHANGES**: it breaks a platform test |
-| `A11Y-LESSON-NOTES-PDF-TEXT` | `fafba95c3dce` | `e4bfa99ba707` | **TAKE WITH CHANGES**: its font is not in the file |
+| `A11Y-REPORT-GAPS` | `8a124668ba27` | `5704683024b4` | **TAKE**, with the owner's yes |
+| `A11Y-CERTIFY-SIGN-IN`, second cut | `c549086bb10b` | `f32a0cac358b` | **TAKE** |
+| `A11Y-LESSON-NOTES-PDF-TEXT`, second cut | `5e705836ee25` | `598e3336480f` | **TAKE**, with the owner's yes |
 
-- **Sign-in, what is wrong:** `accessibilityCertificationContract.test.mjs` now imports `studentShellLargeText.mjs`. That file is a script: importing it starts a browser and its whole walk. With no page server running the test file dies: 0 pass, 1 fail; on plain main, 26 pass. CI's platform job would go red. It can look fine on a machine where the server on port 5188 is up. Read that file as text, as the other tests that name it do, or let it run only when started directly.
+- **The second cuts** replace `da0a73f7a9cc` and `fafba95c3dce`, and fix both faults below. I read every line that changed. All three together on `2e9ff54b9`: `1ba53f0976e3`; ledger exit 0 on each, lint exit 0; 267 tests around the two new cuts pass, 0 fail, with no page server running. The PDF's browser check passes, `pdffonts` now shows the font as in the file, and accents and an emoji read back whole.
+- **Sign-in, what was wrong in the first cut:** `accessibilityCertificationContract.test.mjs` now imports `studentShellLargeText.mjs`. That file is a script: importing it starts a browser and its whole walk. With no page server running the test file dies: 0 pass, 1 fail; on plain main, 26 pass. CI's platform job would go red. It can look fine on a machine where the server on port 5188 is up. Read that file as text, as the other tests that name it do, or let it run only when started directly.
 - **Sign-in, what is right:** the six states pass axe and the Tab walk on laptop and phone, and the large-text run.
-- **PDF, what is wrong:** the hidden text uses a font, `MathMasterText`, that is named but not included; `pdffonts` shows it as not embedded. As I know the PDF standard, this encoding (`Identity-H`) must not be used with a font left out, and Acrobat may warn about a missing font when a teacher or student opens the notes. I have no Acrobat here and did not see the warning. Include a small empty font, as scanning programs do, or have a person open the file in Acrobat first.
+- **PDF, what was wrong in the first cut:** the hidden text uses a font, `MathMasterText`, that is named but not included; `pdffonts` shows it as not embedded. As I know the PDF standard, this encoding (`Identity-H`) must not be used with a font left out, and Acrobat may warn about a missing font when a teacher or student opens the notes. I have no Acrobat here and did not see the warning. Include a small empty font, as scanning programs do, or have a person open the file in Acrobat first.
 - **PDF, what is right:** its browser check passes. Notes with accents, an emoji, an empty formula and broken formulas are all made without an error, and pypdf reads them in strict mode.
 - **PDF, raised only:** the file always says its language is English, so Spanish notes would be read with an English voice.
 - **Report gaps:** every hunk read. Nothing saved, sent or graded changes. The area model names in words only the cells already edged in red. The three browser cases pass.
-- **Ran:** trees, all three together `33ce40e2d62c` on `2e9ff54b9`, ledger on each, lint; 1,195 related tests pass, and the 1 failure is the one above.
+- **Ran on the first cuts:** trees, all three together `33ce40e2d62c` on `2e9ff54b9`, ledger on each, lint; 1,195 related tests pass, and the 1 failure is the one above.
 - **Faults of mine:** five, all caught.
 - **After the four pull requests:** the first two go in clean. Report gaps stops at the accessibility workflow and two ledger records; keep both sides.
 - **Not run by me:** the full suite, first load, a screen reader.
@@ -117,7 +118,11 @@ The integrator has no page by audit one either, so I read these from the start. 
 - **Raised only:** a class working on another course's standards now opens on "0 question records" until the teacher presses that course. In the test school the Algebra II class does exactly this.
 - **After the four pull requests:** the first three stop at one ledger record each, the fifth at nothing. `SECURE-EXAMS-BUTTONS` stops in `ProctorLiveMonitor.jsx` once 57 is in.
 
-## Landing set of the polish fixes lane (eight files): CONFIRMED, once a full suite has passed on the last tree
+## Landing set of the polish fixes lane (eight files): file 04 DO NOT TAKE; the other seven equal their patches
+
+**A fault found by the lane, which I repeated.** `no-skip-link-on-paper` (`987266f006db`, in file 04) hides the "Skip to main content" link 600 px to the left instead of above the page. The large-text walk, which CI runs, then fails: on the student's Home alone, exit 1 with the patch and exit 0 on plain main. Audit three took that patch; I had only checked that file 04 equals its patches. The lane will add one print rule instead and cut file 04 again. A full platform suite does not run this walk, so the new set needs `studentShellLargeText.mjs` as well.
+
+What follows was written before that.
 
 `claude/lane-polish-fixes` at `1c4b0fd3c`, `slice-patches/landing/`, on main `e9327740c` with #937 (tree `a22517f78a15`). My question here was only whether each file is what the other audits took. I did not audit the 36 patches again.
 
