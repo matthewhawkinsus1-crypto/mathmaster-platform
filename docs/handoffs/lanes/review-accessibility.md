@@ -1186,6 +1186,10 @@ Found by audit three: PRESS-SAID and UNDO-KEEPS-PLACE each leave the switch ledg
 
 Two changes in the discipline joins mix words waiting for the owner (each Undo's spoken name) with the fix that keeps the keyboard's place, so they are in box a.
 
+**All thirteen as one pull request,** with the patches' own records: `npm run ledger:switches` exit 1 with no join, **exit 0** with TEKS-ALL-THREE and PRESS-SAID+HELD-KEY+UNDO applied last. Tree `f129c663714515f3e9c7bd7787862ca58672fbe1`. It replaces tree `15a4aa4416e2` above, whose code is the same but whose records were placeholders for the checks.
+
+**The joins are not audited yet.**
+
 **No join needed** (ledger exit 0 together): PRESS-SAID with HELD-KEY-ONCE; ADD-A-REWARD with REWARD-SUGGESTION; the two QUESTION patches.
 
 # Comparison, all parts
