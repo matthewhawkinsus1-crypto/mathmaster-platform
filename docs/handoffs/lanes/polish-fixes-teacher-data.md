@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-23, 11:40 UTC: main moved again, to `5e709c6d28ac`; every patch still applies
+
+- **Ruling, lanes lead, 11:36 UTC:** "MAIN MOVED AGAIN: it is 5e709c6d28ac (#940, merged 11:21 UTC). Only four files differ from c9734b4b6bbe: functionOperationsMath.mjs, its switch-ledger file, one note and one new tools test. RULING: do not restart a run that is in progress on c9734b4b6bbe. Finish it and label every result with that base. When it ends (or now, if you are idle): re-apply your patches on 5e709c6d28ac, record the new final tree, and run there the tools tests, CI's plain checks, tests/platform/switchLedger.test.mjs, and anything of yours that functionOperationsMath.mjs touches. If a patch no longer applies, re-cut it and send the new sha256 to your audit. Main's own CI run on 5e709c6d28ac is 51319766208, pending at 11:34; the run on c9734b4b6bbe had not finished: cite neither as green. Write this base change in your status file."
+- **No re-cut, no new sha256.** None of these patches touches a file that #940 changed.
+- **Joined trees on `5e709c6d28ac`, ledger exit 0 for both:** the 18 fixes `4abff962f81b5a2364a43dc48791fbb0e01e6fc6`; the fixes and the wording patches `6e38ae40520142f84f7c1528c6bc60b5b826dc0e`. Against main, each is the same change as on `c9734b4b6bbe`, line for line, ledger records aside.
+- **Queued on the new trees:** `tests/tools`, the plain checks and the ledger test on both, and `tests/platform` in full on the second.
+- **Browser jobs, on `c9734b4b6bbe`, tree `ecfa0ee6b670`:** the first three finished pass: the ratchet, contrast and targets, contrast in the dark. All three failed before patch N carried its new heading, so N was their cause.
+
 ## 2026-12-23, 11:10 UTC: the 18 fixes pass the full suite and CI's plain checks on the new main
 
 Tree `435ce30a5de3934bd12b8ac19ef767a2a4b74ddc`, on main `c9734b4b6bbe`: every patch that is not a wording patch B to N, in its first form.
