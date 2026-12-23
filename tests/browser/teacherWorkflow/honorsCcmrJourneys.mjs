@@ -200,7 +200,7 @@ const checkLayout = async (page, label) => {
 };
 
 /** Import the lesson, add Honors depth, select a Standard and an Honors class. */
-const openHonorsReview = async (page) => {
+const openHonorsReview = async (page, label = null) => {
   await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
   await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
   await page.waitForTimeout(600);
@@ -216,6 +216,17 @@ const openHonorsReview = async (page) => {
     await reviewDialog(page).locator('label', { hasText: entry.name }).locator('input[type="checkbox"]').check();
   }
   await honorsPanel(page).waitFor({ timeout: 20000 });
+  if (label) {
+    // This lesson has no ready-made Honors question: said once, in a teacher's words, with no button that cannot work (polish walk row 518).
+    const none = reviewDialog(page).getByText('MathMaster has no ready-made Honors question for this lesson yet. Your lesson was left unchanged.', { exact: true });
+    const told = await none.waitFor({ timeout: 10000 }).then(() => true, () => false);
+    expect(label, told, 'Review says there is no ready-made Honors question yet');
+    const said = await textOf(reviewDialog(page).locator('fieldset', { hasText: 'Course rigor destinations' }));
+    expect(label, !/turned off|tool:|generator|\b[a-z]+[A-Z]?[a-z]*\.[a-z]+[A-Z][A-Za-z]+/.test(said), 'and no switch, tool or question family name is in the Honors box');
+    expect(label, await reviewDialog(page).getByRole('button', { name: /Add built-in Honors extension/ }).count() === 0, 'and no button offers a question that is not there');
+    await (told ? none : reviewDialog(page).locator('[data-honors-ai-builder="off"]')).scrollIntoViewIfNeeded();
+    await page.screenshot({ path: path.join(ARTIFACTS, `${label}-0-no-ready-made-question.png`), fullPage: false });
+  }
   await reviewDialog(page).locator('input[type="file"][accept=".json,application/json"]').setInputFiles(honorsDepthFile);
   await reviewDialog(page).getByText(/repaired the Honors depth requirements/).waitFor({ timeout: 30000 });
 };
@@ -238,7 +249,7 @@ const auditedIdsOf = (assignment) => questionsOf(assignment).filter((question) =
 
 const SCENARIOS = {
   async ready(page, device, server, label) {
-    await openHonorsReview(page);
+    await openHonorsReview(page, label);
     await waitForHonorsState(page, ['ready', 'needsDecision', 'error', 'invalid']);
     expect(label, (await honorsState(page)) === 'ready', `the Honors version is ready (${await honorsState(page)}): ${(await textOf(honorsPanel(page))).slice(0, 300)}`);
     const first = await sourcedIds(page);

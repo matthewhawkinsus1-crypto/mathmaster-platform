@@ -1630,26 +1630,28 @@ export const LessonPreflightModal = ({
           <div style={{ marginTop: 12, display: 'grid', gap: 10 }}>
             {honorsReport.checks.coreTeks && (
               <div style={{ padding: '10px 11px', borderRadius: 9, background: 'var(--mm-surface-tint)', border: '1px solid var(--mm-tint-border)' }}>
-                <strong style={{ color: 'var(--mm-primary-text)' }}>Fastest option — no AI required</strong>
+                <strong style={{ color: 'var(--mm-primary-text)' }}>{localHonorsRecipe.status === 'ready' ? 'Fastest option — no AI required' : 'No ready-made Honors question'}</strong>
                 <div style={{ marginTop: 4, color: 'var(--mm-text-muted)', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.5 }}>
                   {localHonorsRecipe.status === 'ready'
                     ? describeHonorsRecipeForTeacher(localHonorsRecipe)
                     : localHonorsRecipe.teacherMessage}
                 </div>
-                <button
-                  type="button"
-                  disabled={!allowQuestionRepair || honorsAiBusy || localHonorsRecipe.status !== 'ready'}
-                  onClick={addLocalHonorsDepth}
-                  style={{ marginTop: 8, minHeight: 44, padding: '8px 13px', border: '1px solid #6f2da8', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900, cursor: !allowQuestionRepair || honorsAiBusy || localHonorsRecipe.status !== 'ready' ? 'not-allowed' : 'pointer' }}
-                >
-                  Add built-in Honors extension (no AI)
-                </button>
+                {localHonorsRecipe.status === 'ready' && (
+                  <button
+                    type="button"
+                    disabled={!allowQuestionRepair || honorsAiBusy}
+                    onClick={addLocalHonorsDepth}
+                    style={{ marginTop: 8, minHeight: 44, padding: '8px 13px', border: '1px solid #6f2da8', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900, cursor: !allowQuestionRepair || honorsAiBusy ? 'not-allowed' : 'pointer' }}
+                  >
+                    Add built-in Honors extension (no AI)
+                  </button>
+                )}
               </div>
             )}
 
             {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && (
               <div data-honors-ai-builder="off" style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.5 }}>
-                <strong>Building Honors depth with MathMaster AI is turned off.</strong> You can still write the Honors questions yourself. You can also copy the request below into an AI tool you use, then paste or upload what it gives you.
+                You can write the Honors questions yourself. Or copy the request below into an AI tool you use, then paste or upload what it gives you.
               </div>
             )}
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
