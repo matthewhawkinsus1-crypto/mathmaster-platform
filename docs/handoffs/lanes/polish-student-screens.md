@@ -223,6 +223,15 @@ These containers drew text in Inter. CI draws it in DejaVu Sans, which is wider,
 - **Withdrawn:** calling the Graph Feature Rush red a "known local row". It was the font.
 - **Not affected,** because they draw nothing: the platform suite, `tests/tools`, the plain checks, the rules and emulator suites, first-load bytes.
 
+### My patches' own checks in CI's fonts (14:28 UTC)
+
+On `0d0883f236ff`: the stack of 26 (tree `835fc339357f`), and main's own `src` with the stack's checks. **All 16 are exit 0 on the stack and exit 1 on main**, red at the faults the patches cure: `submitAndFinishJourneys`, `findWorkJourneys`, `innerScreenBackJourneys`, `keyboardPhoneJourneys`, `studentHomeToday`, `studentGradesRaise`, `radicalWorkshop`, `mathSpeech`, `showTheStep`, `liveChallengeChoiceKeyboard`, `pathSessionEnd`, `afterLastMiss`, `myMathPathProgress`, `myMathPathLandmarks`, `pathTopicBrowser`, `literalAnswerRow`. CI does not run `keyboardPhoneJourneys` or `literalAnswerRow`.
+
+- **Measured on main in CI's fonts:** the two Grades boxes 0px apart; "y =" 249px from its box at 1366 and 227px at 1024; the My Math Path menu 98px in on a phone; the task's fraction 3px under the button; a waiting button's words at contrast 1.37. These take the place of the pixels quoted further down.
+- `afterLastMiss` first timed out on both trees, opening its first page on a cold server (8 s limit). On a warm one: exit 0 on the stack, exit 1 on main at the old spelling.
+- Checked on the stack as a whole, not patch by patch. F57's own check reads focus, not layout, and was not run again here; CI's `restored-draft-focus` job has it.
+- **All 82 of CI's browser jobs started again at 14:30 UTC**, in CI's fonts, from the start.
+
 ## Main moved a fourth and fifth time: `474dd9eef5ed`, then `0d0883f236ff` (13:22 UTC, 23 December)
 
 - **All 26 apply unchanged on `0d0883f236ff`**, no new hash. Stacked: tree `835fc339357f`, `npm run ledger:switches` exit 0. `ALL-26-STACKED.patch` gives the same tree.
