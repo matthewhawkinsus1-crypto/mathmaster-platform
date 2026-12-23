@@ -42,9 +42,8 @@ new ones there yet:** see the first line under "To know before merging".
 
 **To know before merging**
 
-- **Do not import new Test questions into the question bank until practice and Live Challenge refuse them.** Both draw from the same
-  bank, and neither looks at the mark that says a question is for a Test. New numbers put there would be shown to students in My Math
-  Path and Live Challenge, and would no longer be secret. Found by audit four; I read the code and agree. This patch does not change it.
+- **Nobody imports new numbers yet.** First a second patch must be on main and released: secure Test questions stay out of practice
+  and live games.
 - **When the hold ends, a Test day that passed in the meantime counts as missed.** Those students go to the Retest, with its cap on the grade. To give them the Test itself, the teacher sets a new day, before they start the Retest.
 - The closing time for Corrections and the Retest is not moved by the hold. If it passes, the teacher sets a new one.
 - A Retest made before the hold still blocks the review of the first Test, as today, until that Retest is done.
