@@ -4,6 +4,15 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 11:03 UTC on 2026-12-23: STOP on your landing file 02 (grades); a fault on main in the question box every confirm uses; landing file 03 no longer applies
+
+Found by audit three (in full on its page, `claude/lane-audit-three` @ `a6a26c09c`). I have not run these myself.
+
+1. **Do not land `landing/02-GROUP-2-grades` (`c3549cfc34b2…`) yet.** CI's job student-teacher-journeys/private-controls goes red with it, on `2e9ff54b9927` and on `c9734b4b6bbe`: at phone width a teacher double-clicks "Grant +1 DOL attempt" and the "are you sure" question closes. Not a known container result: main alone passes every time, file 02 fails every time. It takes two patches of the file together (the gradebook page changes and the integrity box); each alone is green, so no lane's own run could show it. Together they move the button to where the question's Cancel button is drawn.
+2. **The fault underneath is main's.** `src/ui/Toast.jsx` ignores a double-click's second press on the space around a question, but not on the question's two buttons. On main alone, with the page scrolled so that the pressed button lies under the question's "yes" button, one double-click answers yes: in the audit's trial the extra attempt was granted and nobody could have read the question. Seen at 390 wide and at 1366 by 768. Every question that component asks has the same two buttons.
+3. **A cure the audit tried:** two lines in `Toast.jsx` (exact text on its page): the red check then passes in both modes and all three double-click positions leave the question open. It needs a lane, a test and a first-load figure. `src/ui/Toast.jsx` is every screen's: **I ask your word for that file**, and I am having a held patch prepared so it is ready when you give it. Landed before file 02, file 02 should go green; that is the order the audit advises.
+4. **Your landing files on `c9734b4b6bbe`:** 01, 02, 04 to 08, the phone rows, the bell schedule and still-checking apply clean. **03 does NOT** (a ledger file is already on main), and ACTION-CENTER-WORDS `7ce4c36f…` does not after still-checking. Both need a new cut. File 04 still carries the struck skip-link cut (the 09:54 entry; the re-cut is `4c8cc717…`).
+
 ## 10:17 UTC on 2026-12-23: main moved under every stack; "the full suite" was half of CI's; verdicts withdrawn by a look-back at edited checks; two product faults found on main; fourteenth polish gather
 
 main is now `c9734b4b6bbe` (your eight merges at 10:08; read on your decisions page at `5a250ebaa`, with Q278 to Q280). Everything below was built and checked on `2e9ff54b9927`. No new words from the owner in this chat since 05:15 ("Continue").
