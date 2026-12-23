@@ -12,7 +12,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 | --- | --- | --- | --- | --- |
 | LC-DEMO-01-UNTOUCHED-PAYS-NOTHING (Live Challenge lane) | `b8d556ac158ca98ba561903513eba703315e7ed3201e5a671fc68fbbf9842789` | main `0d0883f236ff`, alone | `89fc1da8e8f5` (matches) | **TAKE**. It changes what a Solver Race pays (untouched work earns 0), so it needs the owner's yes. First load: student Home +17, teacher Home +17 gzip bytes of content, sign-in 0 (forty-second round). No switch. Not seen in a browser by me |
 | LC-DEMO-02-QUESTION-MATERIAL (Live Challenge lane) | `29108cb4897a92e2405b9f7e0813513fd82df3678c908d7b82088ba8b834f648` | main `0d0883f236ff`, alone | `3fb75d8f256c` (matches) | **TAKE**. As read, nothing reaches the class screen that every student's device does not already hold (forty-second round). No switch. Not seen in a browser by me |
-| LC-DEMO-03-NEW-LEADER (Live Challenge lane) | `f98dc07e7d9465dbe6b0bb9308f0eec615af80297c97248dea5eb6d149d3382c` | main `0d0883f236ff`, alone | `43f91edf12be` (matches) | **TAKE WITH CHANGES**: one test owed. With the "with points" check taken out, a lone student on 0 is called the leader and the patch's test still passes (forty-second round). No switch. Not seen in a browser by me |
+| LC-DEMO-03-NEW-LEADER, second cut (Live Challenge lane) | `5ae6a026be2a8e09fb7c98caa0b095dbcb8507065d8faee89001467b2fcaccf2` (first cut `f98dc07e7d94`, TAKE WITH CHANGES) | main `0d0883f236ff`, alone | `9178aa6c63f0` (matches; first cut `43f91edf12be`) | **TAKE**. The test owed is made: the second cut differs from the first only in its test file (+9), and my fault is now red, 1 of 3 (forty-second round). No switch. The lane has not run a full suite again for the one added test; the landing file will get one. Not seen in a browser by me |
 | LC-DEMO-04-PROJECTOR-DIALOG (Live Challenge lane) | `3e85090f5252b97e7ddfcb9375a1638c41d1719b4820033a39d77556b68dde4b` | main `0d0883f236ff`, alone | `8144904c554a` (matches) | **TAKE** (forty-second round). No switch. Not seen in a browser by me |
 | LC-DEMO-05-STUDENT-SCENE-TOP (Live Challenge lane) | `4f570254b5ab338ba3e2d7e7a0e34b36e75d27a08db2d73b0dfe58da8c429128` | main `0d0883f236ff`, alone | `364b3f138566` (matches) | **TAKE** (forty-second round). No switch. Not seen in a browser by me |
 | LC-DEMO-06-COUNTDOWN-CARD (Live Challenge lane) | `5c44ba133368ea1e13a773fba63db30be8d8d2b213a67dce58bd2fdd1de328b4` | main `0d0883f236ff`, alone | `a4b05c0a6607` (matches) | **TAKE** (forty-second round). No switch. Not seen in a browser by me |
@@ -2514,9 +2514,13 @@ student on 0 points as the leader, and names the first of two students on 0 when
 tests still pass. The lane's own words for this patch are "only when one student is in front, with points".
 **Owed: a test that a first row with 0 points and nobody sharing its rank is not a leader.**
 
+**Second cut of patch 3:** `5ae6a026be2a` gives tree `9178aa6c63f0`, as the lane says; ledger exit 0. Against
+the first cut, one file changed: `liveChallengeNewLeader.test.mjs`, +9 lines. Its test: 3 of 3; with my fault, 1
+fails. **TAKE.**
+
 ### Verdicts
 
-Ten TAKE; patch 3 TAKE WITH CHANGES (the one test). Full suite: the lane's own run on all eleven stacked on the two
+Ten TAKE at once; patch 3 TAKE WITH CHANGES (the one test), and TAKE at its second cut. Full suite: the lane's own run on all eleven stacked on the two
 landing files (main `dc8f618d28a3`, tree `443021df0e3e`), as the lane reports it: 22,413 tests, 22,411 pass, 0
 fail, 2 skipped. I did not rebuild that tree and ran no suite. The lane will cut one landing file when the integrator
 names the main; that cut needs its tree confirmed.
@@ -2525,7 +2529,12 @@ names the main; that cut needs its tree confirmed.
 
 - **No browser.** Patches 4, 5, 6, 10 and 11 are about what is on the screen, and their tests only read the source or
   the style. I tried the game's own browser harness (`tests/browser/liveChallengeGame.mjs`): here it fails the same
-  5 of 10 scenes on plain main as on the eleven joined, so it shows nothing either way. The lane says it measured 4,
+  5 of 10 scenes on plain main as on the eleven joined, so it shows nothing either way. The five on plain main
+  `0d0883f236ff`: `round-1-future-start` ("question/countdown was not rendered before startsAt"),
+  `round-1-authoritative-start` ("missing: Round 1 of 2", where the page reads "ROUND 1 OF 2"),
+  `round-1-pending-after-disconnect`, `round-2-open` ("missing: Round 2 of 2"), `finished` ("missing: Final
+  Standings", where the page reads "FINAL STANDINGS" and "Loading your final place…"). It looks as if the harness
+  reads the page's text as drawn, in capitals, and expects it as written; I did not dig further. Sent to the lane. The lane says it measured 4,
   5, 6, 11 and the title in 10 in a browser; I have only its word.
 - Keyboard only at 1366x768 and 390 wide; the new card with large text; two graphs in one question.
 - Patch 5 with a keyboard: the page scrolls but focus is not moved (as read).
