@@ -2,6 +2,30 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Look-back at edited checks, part two: finished (23 December 2026)
+
+**The solver 5B edit in part one is still the only weaker one.** Everything part one left owed is done.
+
+**Browser checks**, 1366 by 768 where a size is named, outside network blocked. "Earlier copy" is the check as it stood before the patch.
+
+| Patch | Edited check | Earlier copy on the patched app | The edited one, with a fault planted |
+| --- | --- | --- | --- |
+| `ACTION-CENTER-EMPTY-WORDS` `2e02a29506c3` | `actionCenterReopenJourneys` | green | Red when the empty sentence always shows. **The earlier copy stays green**, so the edit is needed |
+| `math-tools-opens-on-its-list` `b3b610b65dee` | `accessibilityTeacherScreens`, the Math Tools screen | green | Red for a picture with no words in the folded part. **The earlier copy stays green**: it never opens a tool |
+| the same | `workViewOpenerCover`, the Lab | 1 red: no Work View button to read, as the Lab opens on its list | not planted; the edited one reads one Work View button more than the earlier |
+| Save retry version 8, after late answers | `secureLateAnswer` | 1 red, the finished screen's sentence | Red when the student is not told at the end |
+
+One fault I planted first in the Action Center, the empty sentence showing while grade exports are still checked, passed both copies of the browser check. `actionCenterSpeed` catches it.
+
+**Platform tests broken by themselves, all red:**
+
+- `LATE-TEST-ANSWERS-1`: the new function outside the wrapper; its switch not asked; asked before the role; the function not listed.
+- `DEACT-2`: the sign-out at a refused start dropped.
+- `path-coverage-words`: a table that no longer scrolls. I did not break its other edit, which only follows a new heading.
+- Solver 5C and 5D: the setting handed on unread; the off form changed. Solver 5F `a479e78c0548`: the student's own record handed to the board. The copy before 5F is red in that one test only.
+- `ACTION-CENTER-EMPTY-WORDS`, `PASTED-QUESTION`, `TEST-TIME-WARNING-WORDS`, `TEST-QUESTION-KEEPS-READABLE-WIDTH`: six breaks.
+
+**Content patches: read, not broken.** I compared the kinds of assertion each edited test holds before and after, by script, and read the ones where any kind became fewer or looser. All are as strict or stricter; several now mark by the nearest tenth or hundredth where they allowed one step either way. One count goes down: `algebra2HonorsRadicalsKeys` asks for at least 40 versions of a question where it asked for 50, because some lengths are no longer drawn; the reason stands beside it. I did not run the earlier copies of these against the patched lessons.
 ## Look-back at edited checks, part one: app patches (23 December 2026)
 
 The lane rules now ask that every edit to an existing check be read and broken by itself. This looks back at patches I passed earlier. **One edit is weaker than what it replaced.**
