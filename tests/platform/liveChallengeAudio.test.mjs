@@ -30,7 +30,7 @@ test('round end stops music, cues once, and the next synchronized round restarts
     pause() {}
   }
   const { LiveChallengeAudioDirector } = await loadAudio();
-  const director = new LiveChallengeAudioDirector({
+  const director = new LiveChallengeAudioDirector({ hostEffects: true,
     AudioClass: FakeAudio,
     fetchImpl: async () => ({ ok: false }),
   });
@@ -122,7 +122,7 @@ test('no sound is made that cannot be heard, and a burst of effects stays bounde
   }
   const { LiveChallengeAudioDirector, MAX_LIVE_SOUNDS } = await loadAudio();
   let clock = 0;
-  const director = new LiveChallengeAudioDirector({ AudioClass: FakeAudio, fetchImpl: async () => ({ ok: false }), now: () => clock });
+  const director = new LiveChallengeAudioDirector({ hostEffects: true, AudioClass: FakeAudio, fetchImpl: async () => ({ ok: false }), now: () => clock });
   const room = (round) => ({ roomId: 'r1', status: 'running', currentRound: round, roundCount: 5, roundEndsAt: { seconds: round } });
   const board = (flip) => [
     { playerKey: 'a', alias: 'A', rank: flip ? 2 : 1, score: 10, streak: 4 },
@@ -180,7 +180,7 @@ test('the music stays down through a round\'s results, and returns with the next
 
   class FakeAudio { constructor(src) { this.src = src; } addEventListener() {} play() { return Promise.resolve(); } pause() {} }
   const { LiveChallengeAudioDirector } = await loadAudio();
-  const director = new LiveChallengeAudioDirector({ AudioClass: FakeAudio, fetchImpl: async () => ({ ok: false }) });
+  const director = new LiveChallengeAudioDirector({ hostEffects: true, AudioClass: FakeAudio, fetchImpl: async () => ({ ok: false }) });
   await director.prime();
   director.sync({ room: base, remainingMs: cueRemainingMs(base, 25_000) });
   assert.equal(director.musicKey, 'round');
@@ -196,7 +196,7 @@ test('LC16: the host hears 3, 2, 1 and GO off the round\'s startsAt — and noth
   const { cueCountdownStep, cueRemainingMs } = await import(`${pathToFileURL(path.resolve('src/platform/liveChallenge/challengeShellModel.js')).href}?test=${Date.now()}`);
   class FakeAudio { constructor(src) { this.src = src; } addEventListener() {} play() { return Promise.resolve(); } pause() {} }
   const { LiveChallengeAudioDirector } = await loadAudio();
-  const director = new LiveChallengeAudioDirector({ AudioClass: FakeAudio, fetchImpl: async () => ({ ok: false }) });
+  const director = new LiveChallengeAudioDirector({ hostEffects: true, AudioClass: FakeAudio, fetchImpl: async () => ({ ok: false }) });
   await director.prime();
   const heard = [];
   const playSfx = director.playSfx.bind(director);

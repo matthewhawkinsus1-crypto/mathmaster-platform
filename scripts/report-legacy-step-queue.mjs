@@ -4,16 +4,15 @@
  * A READ-ONLY REPORT (SI11, B-114).
  *
  * A Step Algebra step sent without its raw work (`stepWork`) — queued by a
- * client built before step work existed (b3b80f41, 2026-10-01) — still takes
- * the legacy, sanitized ingestion path (functions/shared/submissionIngestion.mjs,
- * "RETIRING THE LEGACY PATH"). `settings/serverGrading.requireStepWork` retires
- * that path once the old queues have drained. This report gathers what the
- * owner needs to decide when; it changes nothing and turns nothing on.
+ * client built before step work existed (b3b80f41, 2026-10-01) — earns nothing
+ * (functions/shared/submissionIngestion.mjs, buildIngestedAttempt). Before that
+ * was the only rule, `settings/serverGrading.requireStepWork` chose it; it is
+ * no longer read. This report says how many such steps may still be waiting;
+ * it changes nothing and turns nothing on.
  *
  *   node scripts/report-legacy-step-queue.mjs --project <id> [--step-work-since YYYY-MM-DD] [--page-size <n>]
  *
  * It reports:
- *   - the switch as it stands (`settings/serverGrading.requireStepWork`);
  *   - QUEUED: every Step Algebra step still waiting in a device's outbox, as
  *     the devices last reported their queues (`studentDevicePersistenceReports`:
  *     `queuedByKind.stepSubmission`, per assignment where the device says),
@@ -22,15 +21,15 @@
  *     does not say whether a queued step carries step work, so the first is
  *     an upper bound and the second the devices that certainly hold old work;
  *   - ARRIVING: every question whose canonical record was last written by a
- *     step without step work (`gradedBy: 'client'` with
- *     `serverGradingReason: 'kind:stepSubmission'`), with when it arrived
+ *     step without step work (LEGACY_STEP_STAMPS: how ingestion stamps one
+ *     now, and how it did before), with when it arrived
  *     (`ingestedAt`). A record keeps only its last write, so this shows the
  *     latest such arrivals, not every one.
- *   - `readyToRequireStepWork`: no device holding work from before step work
+ *   - `noneSeen`: no device holding work from before step work
  *     with a queued step, and no step without step work arrived in the last
- *     14 days. A signal for the owner, not a decision.
+ *     14 days.
  *
- * READS. `settings/serverGrading`; `studentDevicePersistenceReports` and
+ * READS. `studentDevicePersistenceReports` and
  * `grades`, paged by id, each through a field mask (FIELDS below), so no
  * name and no support profile is read. A mask cannot reach inside
  * `gradesByAssignment` (its keys are assignment ids), so each question record
@@ -60,8 +59,10 @@ export const PAGE_SIZE = 200;
 // The first day a client could send step work (b3b80f41).
 export const STEP_WORK_SINCE = '2026-10-01';
 export const STEP_KIND = 'stepSubmission';
-// What the ingestion stamps on a record written by a step without step work.
+// What ingestion stamps on a record written by a step without step work: the
+// first while a device's record could still be kept for one, the second now.
 export const LEGACY_STEP_REASON = 'kind:stepSubmission';
+export const LEGACY_STEP_STAMPS = Object.freeze({ client: LEGACY_STEP_REASON, server: 'step-work-required' });
 export const RECENT_DAYS = 14;
 const DAY_MS = 86_400_000;
 
@@ -112,7 +113,7 @@ export const legacyStepRecords = (gradesByAssignment = {}) => {
     Object.values(isObject(tracker) ? tracker : {}).forEach((record) => {
       if (!isObject(record)) return;
       read += 1;
-      if (record.gradedBy === 'client' && record.serverGradingReason === LEGACY_STEP_REASON) {
+      if (Object.hasOwn(LEGACY_STEP_STAMPS, String(record.gradedBy)) && record.serverGradingReason === LEGACY_STEP_STAMPS[record.gradedBy]) {
         found.push({ assignmentId, ingestedAtMs: millis(record.ingestedAt) });
       }
     });
@@ -142,8 +143,6 @@ export const runLegacyStepQueueReport = async ({
 } = {}) => {
   const startedMs = now();
   const stepWorkSinceMs = Date.parse(`${stepWorkSince}T00:00:00Z`);
-  const settings = await db.collection('settings').doc('serverGrading').get();
-  const requireStepWork = settings.exists ? settings.data()?.requireStepWork === true : false;
 
   const queued = {
     devicesRead: 0, devicesWithQueuedSteps: 0, queuedSteps: 0,
@@ -202,16 +201,15 @@ export const runLegacyStepQueueReport = async ({
     readOnly: true,
     startedAt: iso(startedMs),
     stepWorkSince,
-    requireStepWork,
     queued,
     arriving,
-    readyToRequireStepWork: queued.devicesHoldingWorkFromBeforeStepWork === 0
+    noneSeen: queued.devicesHoldingWorkFromBeforeStepWork === 0
       && arriving[`legacyStepRecordsInLast${RECENT_DAYS}Days`] === 0,
     notes: [
       'queued.queuedSteps counts every Step Algebra step a device last reported as waiting; a device report does not say whether a step carries step work, so it is an upper bound.',
       `queued.devicesHoldingWorkFromBeforeStepWork: devices whose oldest waiting action was captured before ${stepWorkSince}, when no client sent step work.`,
-      `arriving: question records whose last write was a step without step work (gradedBy 'client', serverGradingReason '${LEGACY_STEP_REASON}'). A record keeps only its last write.`,
-      `readyToRequireStepWork: no device holding pre-step-work items with a queued step, and no such step arrived in the last ${RECENT_DAYS} days. A signal for the owner; this report changes no setting.`,
+      `arriving: question records whose last write was a step without step work (serverGradingReason '${Object.values(LEGACY_STEP_STAMPS).join("' or '")}'). A record keeps only its last write.`,
+      `noneSeen: no device holding pre-step-work items with a queued step, and no such step arrived in the last ${RECENT_DAYS} days.`,
       'Only the fields in FIELDS were read (field masks); question records inside gradesByAssignment are read whole, but only gradedBy, serverGradingReason and ingestedAt are used. No student id, name or answer is in this report.',
     ],
   };
@@ -222,8 +220,7 @@ export const runLegacyStepQueueReport = async ({
 const USAGE = `Usage: node scripts/report-legacy-step-queue.mjs --project <id> [options]
 
 Read-only. Reports Step Algebra steps without step work still waiting in
-device queues or still arriving, and whether settings/serverGrading.requireStepWork
-is on. Changes nothing. Writes one JSON file to ${REPORT_DIR}/ (gitignored).
+device queues or still arriving. Changes nothing. Writes one JSON file to ${REPORT_DIR}/ (gitignored).
 
   --project <id>               Firebase project (Application Default Credentials; a viewer role is enough)
   --step-work-since YYYY-MM-DD the first day clients sent step work (default ${STEP_WORK_SINCE})
@@ -256,7 +253,6 @@ export const reportFilePath = (startedAt) => path.join(repoRoot, REPORT_DIR, `le
 const printCounts = (report) => {
   const lines = [];
   const line = (label, value) => lines.push(`  ${label.padEnd(60)} ${value}`);
-  line('settings/serverGrading.requireStepWork', report.requireStepWork ? 'on' : 'off');
   line('device queue reports read', report.queued.devicesRead);
   line('Step Algebra steps waiting on devices (upper bound)', report.queued.queuedSteps);
   line(`  devices among them holding work from before ${report.stepWorkSince}`, report.queued.devicesHoldingWorkFromBeforeStepWork);
@@ -266,7 +262,7 @@ const printCounts = (report) => {
   line('questions last written by a step without step work', report.arriving.legacyStepRecords);
   line(`  of them in the last ${RECENT_DAYS} days`, report.arriving[`legacyStepRecordsInLast${RECENT_DAYS}Days`]);
   line('latest such arrival', report.arriving.latestLegacyStepArrivedAt || '—');
-  line('ready to require step work (signal)', report.readyToRequireStepWork ? 'yes' : 'not yet');
+  line(`none waiting, none in the last ${RECENT_DAYS} days`, report.noneSeen ? 'yes' : 'not yet');
   console.log(lines.join('\n'));
 };
 

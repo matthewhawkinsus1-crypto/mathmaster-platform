@@ -720,10 +720,14 @@ test('the Hint panel loads the player on demand, and draws nothing of it with no
   // and nothing in the question's chunk imports those slides. (Shared modules are split out by the build, and some
   // of that reached the first load: scripts/check-first-load-budget.mjs.)
   const playerImports = [...read('src/platform/supports/workedExample/WorkedExamplePlayer.jsx').matchAll(/^import [^;]*? from '([^']+)';/gms)].map((match) => match[1]);
-  assert.deepEqual(playerImports, ['react', './exampleSlides.js']);
+  assert.deepEqual(playerImports, ['react', './exampleSlides.js', './MovingBoard.jsx']);
+  // The moving picture is the chunk's own too: React and its plan, which imports nothing, and only the player loads it.
+  const movingImports = [...read('src/platform/supports/workedExample/MovingBoard.jsx').matchAll(/^import [^;]*? from '([^']+)';/gms)].map((match) => match[1]);
+  assert.deepEqual(movingImports, ['react', './movingPlan.js']);
+  assert.doesNotMatch(read('src/platform/supports/workedExample/movingPlan.js'), /^import /m);
   assert.doesNotMatch(read('src/platform/supports/workedExample/exampleSlides.js'), /^import /m);
   for (const file of ['src/QuestionEngine.jsx', 'src/platform/supports/hints/HintPanel.jsx', 'src/platform/supports/workedExample/examplePlayer.js', 'src/platform/supports/workedExample/yourTurnFocus.js']) {
-    assert.doesNotMatch(executableSource(read(file)), /exampleSlides/, `${file} does not import the player's slides`);
+    assert.doesNotMatch(executableSource(read(file)), /exampleSlides|MovingBoard|movingPlan/, `${file} does not import the player's slides or its moving picture`);
   }
   // The assignment screen is in Home's first load: it hands the lesson over and imports none of the example's code
   // (its rules reach the question families and their graders).

@@ -104,3 +104,17 @@ imports).
   off. The off build is still `main` `e281c2f33`'s by `diff -r`.
   Held by `newStudentViewFrameStyles.test.mjs` test 7, and measured in a
   browser by `tests/browser/newStudentViewBarText.mjs`.
+- **A running secure Test takes the frame away (SV-1b-secure-test, the
+  Chromebook review's finding 24).** One condition in `StudentFrameChrome.js`,
+  which is not emitted while the switch is off: box (b). The off build is
+  `main` `4d3a1e29f`'s by `diff -r`. The rest of the slice is tests: a browser
+  driver (`tests/browser/newStudentViewSecureTest.mjs`), the harness it starts,
+  and an open Test for the harness's Test Cycle card.
+- **No navigation over a practice test in progress (today's view, Q189).**
+  Box (a), the owner's yes on 22 December: one condition around
+  `StudentGlobalNav` in App.jsx's Tests & Exams. A student in a SAT, ACT,
+  TSIA2 or ASVAB practice test no longer sees Home, Assignments, Grades, My
+  Rewards, My Math Path and Tests & Exams above it, until it is turned in.
+  It stays hidden while a teacher has paused the test, which is still in
+  progress then, and returns when the test is turned in. The navigation
+  had been there since `5b3c74387` (7 October). No stored work is touched.

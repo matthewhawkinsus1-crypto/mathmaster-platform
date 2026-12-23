@@ -61,7 +61,8 @@ import {
   resolveQuestionMaximumAttempts,
   resolveTeacherGrantedExtraAttempts,
 } from './attemptPolicy.mjs';
-import { stepCreditContext, unverifiedStep, verifyStepAlgebraStep } from './serverGrading/stepAlgebraStepVerification.mjs';
+import { STEP_CREDIT_SURFACES, stepCreditContext, unverifiedStep, verifyStepAlgebraStep } from './serverGrading/stepAlgebraStepVerification.mjs';
+import { GRADING_AUTHORITY } from './serverGrading/gradingAuthority.mjs';
 import { getEffectiveActivityPolicy } from './activityPolicies.mjs';
 import { buildAttemptEvidenceEvent } from './attemptEvidenceEvent.mjs';
 import {
@@ -113,6 +114,8 @@ const finite = (value, fallback = 0) => (Number.isFinite(Number(value)) ? Number
 // A grader's refusal that means "this surface is graded on the device", not
 // "this work could not be graded".
 const DEVICE_GRADED_REASON = /^mode-not-server-gradable(?::|$)/;
+// A surface that produces no academic result, so none can be claimed for it.
+const NEVER_GRADED_REASON = /^non-graded(?::|$)/;
 
 /** The Warm-Up window the browser recorded, judged against the capture time. */
 export const warmupWasActiveAtCapture = (timedSectionAccess, capturedAt) => {
@@ -504,12 +507,38 @@ export const sanitizeClientAttemptRecord = ({
 };
 
 /**
+ * MAY THE DEVICE'S OWN VERDICT BE RECORDED FOR THIS SUBMISSION?
+ *
+ * Only for a question the server holds and has no grader or key for
+ * (serverResponseGradingSupport: generated per student, a variant pool, a
+ * type no shared grader covers). For every other question the server decides,
+ * so work it cannot read is held for a teacher: nothing is written, no try is
+ * spent and the device keeps the work. Returns why it is held, or null.
+ *
+ * A step is no answer: it is judged by the server or earns nothing
+ * (buildIngestedAttempt), and only a question that opens the Step Algebra
+ * workspace has any.
+ */
+export const deviceVerdictRefusal = ({ kind, question, family = null, regradeReason = null }) => {
+  if (kind === 'questionReplacement') return null;
+  if (family?.familyBacked && !family.question) return family.reason || 'family-delivery-missing';
+  const support = serverResponseGradingSupport(question);
+  if (support.authority === GRADING_AUTHORITY.NON_GRADED || NEVER_GRADED_REASON.test(text(support.reason))) return support.reason;
+  if (kind === 'stepSubmission') {
+    if (!STEP_CREDIT_SURFACES.includes(support.surfaceId)) return 'step-not-offered';
+    return support.supported ? 'step-not-checked' : null;
+  }
+  if (!support.supported || DEVICE_GRADED_REASON.test(text(regradeReason))) return null;
+  return regradeReason || 'response-not-graded';
+};
+
+/**
  * Can the server mark this submission itself?
  *
  * When it can, the browser's verdict is not consulted at all. A step submission
  * is not a final answer and is never re-graded here: a Step Algebra step that
  * carries its raw work is credited by verifyStepAlgebraStep in
- * buildIngestedAttempt, and any other step record is sanitized.
+ * buildIngestedAttempt, and one that does not earns nothing.
  */
 export const serverCanRegradeEnvelope = ({ envelope, question }) => {
   if (envelope?.kind !== 'ordinarySubmission') return { regrade: false, reason: `kind:${envelope?.kind || 'unknown'}` };
@@ -520,9 +549,8 @@ export const serverCanRegradeEnvelope = ({ envelope, question }) => {
   // by a shared structured grader) can only be marked from its structured
   // work. A response captured by a client built BEFORE that contract existed
   // — still sitting in a Chromebook's offline queue — carries only an opaque
-  // string. It is not lost and not blocked: it takes the same sanitized,
-  // attempt-bounded path every such submission took before, and the record
-  // says why (`serverGradingReason`). See docs/architecture/
+  // string. It is not lost: it is held for a teacher, unmarked, and the device
+  // keeps it (deviceVerdictRefusal). See docs/architecture/
   // SERVER_GRADING_COVERAGE.md "Legacy-shaped responses".
   if (usesToolResponse(question) && !isToolResponse(envelope.response)) {
     return { regrade: false, reason: 'legacy-unstructured-response' };
@@ -559,10 +587,6 @@ export const buildIngestedAttempt = ({
   // names (modelingLabGrading.mjs selectModelingLabMarker), read by the
   // caller inside the same transaction. Never anything the browser sent.
   modelingLabMarker = null,
-  // settings/serverGrading.requireStepWork (functions/index.js): once queues
-  // from clients built before step work existed have drained, the platform
-  // retires the legacy step path below. Off unless the setting says so.
-  requireStepWork = false,
   // The student's private override record (studentAssignmentOverrides.mjs),
   // read by the caller inside the same transaction: their own DOL attempt
   // grant. The envelope is never consulted for it.
@@ -637,6 +661,18 @@ export const buildIngestedAttempt = ({
   if (envelope.kind !== 'questionReplacement' && questionIsFinal(canonical, maximumAttempts)) {
     return { blocked: false, final: true, reason: 'question-already-final', record: canonical, gradedBy: null };
   }
+  /*
+   * A REPLACEMENT EITHER STARTS A NEW VERSION OR RECORDS NOTHING.
+   *
+   * It carries no answer, so there is nothing in it to grade. When the
+   * server's own record does not authorize the reset, the server's record
+   * stands exactly as it is and the delivery is retired like one for a
+   * finished question. An honest device loses nothing: the record it sends
+   * then is a copy of what its earlier submissions already delivered.
+   */
+  if (envelope.kind === 'questionReplacement' && !envelopeResetsRecord({ envelope, canonicalRecord })) {
+    return { blocked: false, final: true, reason: 'replacement-not-authorized', record: canonical, gradedBy: null };
+  }
   let regrade = family.familyBacked && !family.question
     ? { regrade: false, reason: family.reason }
     : serverCanRegradeEnvelope({ envelope, question: gradingQuestion });
@@ -700,29 +736,28 @@ export const buildIngestedAttempt = ({
    * not charged here. recordQuestionStep never completes a question.
    *
    * A step without stepWork — queued by a client built before step work
-   * existed — keeps the sanitized path below, unchanged. So does a step whose
-   * states are plain algebra but beyond the server's complexity budget
-   * (STEP_BEYOND_SERVER_BUDGET): an honest student can outgrow it, and
-   * recording that step as unverified would strand every later step. That is
-   * no more open than leaving stepWork out; the two retire together.
-   *
-   * RETIRING THE LEGACY PATH. Leaving stepWork out is how a forged step
-   * envelope still reaches the sanitized path (up to 90%). With
-   * `requireStepWork` on, a step without stepWork, on a question whose steps
-   * the server can verify, is recorded as an unverified step that earns
-   * nothing and spends no attempt.
+   * existed — is recorded as an unverified step that earns nothing and spends
+   * no attempt; the final answer is marked as always. A step whose states are
+   * plain algebra but beyond the server's complexity budget
+   * (STEP_BEYOND_SERVER_BUDGET) earns nothing either, but the state it reached
+   * is recorded: an honest student can outgrow the budget. The steps after it
+   * earn nothing either until the work is back on a state the server checked.
    */
   const stepQuestionVerifiable = envelope.kind === 'stepSubmission' && !(family.familyBacked && !family.question);
-  const legacyStepRefused = requireStepWork === true
-    && stepQuestionVerifiable
-    && !envelope.stepWork
-    && stepCreditContext(gradingQuestion).supported;
-  const stepVerification = stepQuestionVerifiable && envelope.stepWork
-    ? verifyStepAlgebraStep({ question: gradingQuestion, record: canonical, stepWork: envelope.stepWork })
-    : legacyStepRefused
-      ? unverifiedStep(null, 'step-work-required')
-      : null;
-  const serverStep = stepVerification?.eligible === true ? stepVerification : null;
+  const stepContext = stepQuestionVerifiable ? stepCreditContext(gradingQuestion) : null;
+  let stepVerification = null;
+  if (stepContext?.supported) {
+    stepVerification = envelope.stepWork
+      ? verifyStepAlgebraStep({ question: gradingQuestion, record: canonical, stepWork: envelope.stepWork })
+      : unverifiedStep(null, 'step-work-required');
+    if (stepVerification.eligible !== true) {
+      stepVerification = {
+        ...unverifiedStep(stepVerification.action || null, stepVerification.reason),
+        ...(stepVerification.unchecked || {}),
+      };
+    }
+  }
+  const serverStep = stepVerification;
   if (serverStep) {
     const outcome = recordQuestionStep({
       record: canonical,
@@ -808,6 +843,11 @@ export const buildIngestedAttempt = ({
       && gradingQuestion?.activityRole === 'review' && envelope.kind !== 'questionReplacement') {
       return { blocked: true, reason: 'mastery-review-requires-server-grading' };
     }
+    // The server decides every mark it can (deviceVerdictRefusal above).
+    const refusal = deviceVerdictRefusal({
+      kind: envelope.kind, question: gradingQuestion, family, regradeReason: regrade.reason,
+    });
+    if (refusal) return { blocked: true, reason: refusal };
     record = sanitizeClientAttemptRecord({
       envelope,
       canonicalRecord: canonical,
@@ -849,13 +889,13 @@ export const buildIngestedAttempt = ({
     submissionOrigin: 'server-ingestion',
     gradedBy,
     // A server-credited step names why it earned nothing, when it did not; a
-    // step whose work the server could not credit (a question it does not
-    // hold as delivered) names why it was sanitized instead.
+    // step with work on a question the server does not hold as delivered names
+    // why the server could not check it.
     serverGradingReason: serverStep
       ? (serverStep.verified ? null : serverStep.reason)
-      : stepVerification
-        ? stepVerification.reason
-        : regrade.regrade || modelingLab ? null : regrade.reason,
+      : stepContext && envelope.stepWork
+        ? stepContext.reason
+      : regrade.regrade || modelingLab ? null : regrade.reason,
     ...(modelingLab ? { modelingLabSubmissionId: text(modelingLabMarker.submissionId) || null } : {}),
     // The audit trail for a delayed recovery: the record reads as the day the
     // student worked, and says separately when it actually arrived.

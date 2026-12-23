@@ -144,7 +144,8 @@ test('after Prepare Recovery adds everything, closing it leaves focus on the Rec
 test('who can recover is read when the teacher asks, from the class\'s grade records, with the server\'s reasons', () => {
   const section = region(hub, 'function AssignmentRecoverySection({', '\nexport default function AssignmentHub', 'hub Recovery section');
   const read = region(section, 'const readRoster = async () => {', '\n  };', 'read roster');
-  assert.match(read, /const students = gradeStudents \|\| \(onLoadClassGrades \? await onLoadClassGrades\(classContext\.classId\) : null\);/);
+  assert.match(read, /const loaded = gradeStudents \? \{ students: gradeStudents, notOpened \} : onLoadClassGrades \? await onLoadClassGrades\(classContext\.classId\) : null;/);
+  assert.match(read, /const students = loaded\?\.students;/);
   assert.match(read, /buildTeacherRecoveryRoster\(\{/);
   assert.match(section, /<NameList rows=\{openRoster\.rows\} detail=\{\(row\) => row\.reasonText\} onOpenStudent=\{onOpenStudent\} \/>/);
   assert.match(section, /As of \{clock\(snapshot\.at\)\}/, 'it says how fresh it is');

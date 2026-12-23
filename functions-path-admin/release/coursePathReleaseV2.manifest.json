@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "compilerSchemaVersion": 2,
   "releaseLine": "course",
-  "releaseId": "course-path-v2-ae29536d56d74986",
-  "contentHash": "ae29536d56d749864e498d8e68de047eefd92b5e3595a1d96829261e44849862",
+  "releaseId": "course-path-v2-f790fd270f1f6373",
+  "contentHash": "f790fd270f1f6373d38a8a3356f96c61da15902a089fba1d2be06b7f8866606e",
   "questionCount": 1161,
   "courses": [
     "grade6",
@@ -24,8 +24,8 @@
     {
       "courseId": "grade6",
       "file": "grade6_pathQuestionBank_seed.json",
-      "sha256": "4f2826389fd4f362e0c6633e03a1931dd261dea01fd067546b8634311c1a17ec",
-      "bytes": 470653
+      "sha256": "7c4baf24288371959dccb916caca8d6a9ead946f5f66ede81440ebbb27e8b947",
+      "bytes": 470626
     },
     {
       "courseId": "grade7",
@@ -4845,7 +4845,7 @@
       "id": "mm_gen_6_6_7D_identity-inverse",
       "familyId": "mathmaster:6.7D:gen-identity-inverse",
       "courseId": "grade6",
-      "contentHash": "59d732183e865392e746f29473d2f854dc1d4e68865f2e3f719fa5c6f550a2c5",
+      "contentHash": "e24d9559d1a66a3bba2791e3d3455b9d1746e9252cb8a6ce36f6968084909eac",
       "samples": 12
     },
     {
@@ -8182,10 +8182,10 @@
     }
   ],
   "build": {
-    "builtAt": "2026-12-21T10:22:26.669Z",
+    "builtAt": "2026-12-23T00:09:06.686Z",
     "builtBy": "scripts/build-course-path-release-v2.mjs",
-    "gitCommit": "f3156b0b3927023562dc2a7988ade0728235befc",
-    "nodeVersion": "v22.23.5",
-    "certificationMs": 1598
+    "gitCommit": "20dc061e38fcba41230fe0e5f0ab0d8d83e42ac2",
+    "nodeVersion": "v22.24.0",
+    "certificationMs": 968
   }
 }

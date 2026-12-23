@@ -16,6 +16,7 @@ import {
 } from './algebraicForm.mjs';
 import { editorProductsAsTyped, stackDivisions } from './stackDivisions.mjs';
 import { exactConstantValue } from './exactConstantValue.mjs';
+import { functionNamesAsLetters } from './functionNameForms.mjs';
 import { sameExpandedPolynomialExpression } from './expandedPolynomialExpressionEquivalence.mjs';
 import { sameMonomialQuotient } from './monomialQuotientEquivalence.mjs';
 import { sameLinearInequality } from './linearInequalityEquivalence.mjs';
@@ -2351,6 +2352,22 @@ const turnedAbsoluteValueInequality = (value) => {
 };
 
 /*
+ * `\sin x` for the key `sin(x)`, `\frac{\ln5}{\ln2}` for `ln(5)/ln(2)`: the
+ * same answer with its functions' names written another way
+ * (functionNameForms.mjs). Compared as written, terms and factors in any
+ * order, and never by the polynomial reader. A typed answer only: an option
+ * that says the same another way is a wrong option.
+ */
+const sameWrittenText = (left, right) => sameText(left, right) || sameFormPreservingExpression(left, right);
+const sameFunctionNames = (left, right, { sidesAsKeyed = false } = {}) => {
+  const read = functionNamesAsLetters(typedAsEditorSpelling(left), typedAsEditorSpelling(right), sameWrittenText);
+  if (!read) return false;
+  if (sameWrittenText(...read) || sameFormPreservingEquation(...read)) return true;
+  const sides = !sidesAsKeyed && !hasInequalitySymbol(read[0]) && splitEquationSides(read[0]);
+  return Boolean(sides) && sameFormPreservingEquation(`${sides.right}=${sides.left}`, read[1]);
+};
+
+/*
  * `sidesAsKeyed` (GR17): an equation's sides must stand as the key's do. Off
  * by default: everywhere else `2x + 1 = y` is right for `y = 2x + 1` (Job P).
  * A field opts in with gradingMode 'sidesAsKeyed' (answerUtils.mjs), for a
@@ -2421,6 +2438,7 @@ export const sameValue = (typedValue, right, tolerance = 1e-6, { thousandsSepara
   if (samePointSlopeLine(left, right, tolerance, { sidesAsKeyed })) return true;
   if (sameStandardFormMultiple(left, right, { sidesAsKeyed })) return true;
   if (sameCompoundInequality(left, right, tolerance)) return true;
+  if (typed && sameFunctionNames(left, right, { sidesAsKeyed })) return true;
   // A field that keeps the key's sides (GR17) stops here.
   if (sidesAsKeyed) return false;
   // Q30b: an absolute-value inequality with its sides swapped and its

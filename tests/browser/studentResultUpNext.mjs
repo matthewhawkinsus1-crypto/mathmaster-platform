@@ -287,6 +287,7 @@ for (const viewport of VIEWPORTS) {
     expect(problems, (await lastCall())?.type === 'practice', 'Try these questions again did not reopen the assignment');
     expect(problems, await clickButton(page, 'Practice this skill') === 'ok', 'Practice this skill not clickable');
     expect(problems, (await lastCall())?.type === 'practiceSkill', 'Practice this skill did not open skill practice');
+    expect(problems, (await lastCall())?.args?.[0] === 'A.5A', 'Practice this skill opened something other than the skill the lesson teaches');
     expect(problems, await clickButton(page, '← Home') === 'ok', '← Home not clickable');
     expect(problems, (await lastCall())?.type === 'home', '← Home did not go Home');
   });

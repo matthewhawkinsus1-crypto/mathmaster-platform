@@ -1,8 +1,8 @@
 /*
  * THE CLIENT-RECORD SANITIZER HOLDS THE LINES ITS OWN CONTRACT PROMISES.
  *
- * For a surface the server still cannot mark (a client-graded tool mode, or a
- * response captured by an old client), ingestion keeps the browser's attempt
+ * For a question the server still cannot mark (a client-graded tool mode, one
+ * generated on the device), ingestion keeps the browser's attempt
  * record — but only after rebuilding it from the server's canonical read. The
  * Phase 1 audit (docs/architecture/SERVER_GRADING_COVERAGE.md, "Sanitizer
  * gaps") probed three ways a crafted envelope got through anyway. Each is
@@ -186,19 +186,19 @@ test('withholding the raw response for a question the server can mark does not b
   const graded = ingest({ question: LITERAL, response: { kind: 'scalar', type: 'literal', value: 'WRONG', fields: [] } });
   assert.equal(graded.gradedBy, 'server');
   assert.equal(graded.record.status, 'attempted');
-  // Without it, the claim is kept only as far as it could be legitimate.
+  // Without it there is nothing to mark, so nothing is recorded.
   const withheld = ingest({ question: LITERAL, response: null });
-  assert.equal(withheld.gradedBy, 'client');
-  assert.equal(withheld.record.serverGradingReason, 'no-raw-response');
-  assert.equal(withheld.record.status, 'attempted');
-  assert.ok(getQuestionCredit(withheld.record) < 1);
+  assert.deepEqual([withheld.blocked, withheld.reason, withheld.record], [true, 'no-raw-response', undefined]);
 });
 
 test('a step submission cannot complete a question, whatever record it carries', () => {
   const step = ingest({ kind: 'stepSubmission', question: LITERAL, response: { kind: 'scalar', type: 'literal', value: 'WRONG', fields: [] } });
-  assert.equal(step.gradedBy, 'client');
-  assert.equal(step.record.status, 'attempted');
-  assert.ok(getQuestionCredit(step.record) < 1);
+  assert.deepEqual([step.blocked, step.reason, step.record], [true, 'step-not-offered', undefined]);
+  // On a workspace the server cannot check, it is still never a "correct".
+  const generated = ingest({ kind: 'stepSubmission', question: { questionId: 'q-steps', type: 'stepAlgebra', prompt: 'Solve.', generator: { kind: 'stepLinearEquation' } } });
+  assert.equal(generated.gradedBy, 'client');
+  assert.equal(generated.record.status, 'attempted');
+  assert.ok(getQuestionCredit(generated.record) < 1);
 });
 
 test('a question the server cannot reproduce keeps its client verdict, bounded', () => {

@@ -23,6 +23,13 @@ async function pathGeneration() {
   return generationModule;
 }
 
+// Where the options a box holds for itself stand on the screen.
+let boxOptionOrderModule = null;
+async function boxOptionOrder() {
+  if (!boxOptionOrderModule) boxOptionOrderModule = await import('../shared/boxOptionOrder.mjs');
+  return boxOptionOrderModule;
+}
+
 /**
  * The question a student is actually given, from the family that was selected.
  *
@@ -31,19 +38,24 @@ async function pathGeneration() {
  * graded. A question with no generator is returned unchanged, which is every
  * question in the bank today — this is additive, and nothing that works now
  * changes shape.
+ *
+ * Either way, a box with its own options is given the order to show them in,
+ * from the same seed (shared/boxOptionOrder.mjs). Grading does not read it.
  */
 async function instantiateQuestion(question, seedKey, {
   preferredDok = null,
   preferredDifficultyBand = null,
 } = {}) {
   const generation = await pathGeneration();
+  const { withBoxOptionOrder } = await boxOptionOrder();
   if (!generation.hasPathGenerator(question) && !generation.hasPathVariants(question)) {
-    return { question, parameters: null, reason: null };
+    return { question: withBoxOptionOrder(question, seedKey), parameters: null, reason: null };
   }
-  return generation.generatePathInstanceWithRetries(question, seedKey, 4, {
+  const drawn = generation.generatePathInstanceWithRetries(question, seedKey, 4, {
     preferredDok,
     preferredDifficultyBand,
   });
+  return { ...drawn, question: withBoxOptionOrder(drawn.question, seedKey) };
 }
 
 /**
@@ -123,7 +135,7 @@ async function lineFormPolicy() {
 // (fieldUnits.mjs): `60 mph` in "Speed, in miles per hour" is 60.
 let fieldUnitsModule = null;
 async function fieldUnitPolicy() {
-  if (!fieldUnitsModule) fieldUnitsModule = await import('../shared/fieldUnits.mjs');
+  if (!fieldUnitsModule) fieldUnitsModule = await import('../shared/fieldUnitReading.mjs');
   return fieldUnitsModule;
 }
 
@@ -342,6 +354,16 @@ function normalizeChoices(choices, question = {}, sourceKey = 'question', { keep
   })).filter((choice) => choice.label !== '');
 }
 
+// A box's options in the order its item was issued with (`choiceOrder`,
+// shared/boxOptionOrder.mjs). Their ids are already made, so only their places
+// change. An item issued without an order, or with one that does not fit its
+// options, is shown as the author wrote it.
+function inIssuedOrder(choices, order) {
+  const fits = Array.isArray(order) && order.length === choices.length
+    && new Set(order).size === order.length && order.every((place) => choices[place]);
+  return fits ? order.map((place) => choices[place]) : choices;
+}
+
 function normalizeResponseFields(fields = [], question = {}, { keepIssued = false } = {}) {
   const safeSymbols = (value) => (Array.isArray(value) ? value : [])
     .map((symbol) => String(symbol || '').trim())
@@ -372,7 +394,7 @@ function normalizeResponseFields(fields = [], question = {}, { keepIssued = fals
       // that has one carries it.
       ...answerFormOf(field),
       placeholder: field?.placeholder ? String(field.placeholder).slice(0, 60) : null,
-      ...(Array.isArray(field?.choices) ? { choices: normalizeChoices(field.choices, question, `field:${String(field?.id || `response-${index + 1}`)}`, { keepIssued }) } : {}),
+      ...(Array.isArray(field?.choices) ? { choices: inIssuedOrder(normalizeChoices(field.choices, question, `field:${String(field?.id || `response-${index + 1}`)}`, { keepIssued }), field.choiceOrder) } : {}),
       // SP-3: the parts this field's label builds on, so the screen writes the
       // student's own values into it. Never the follow-through answer: a key.
       ...(publicFollowThrough(field) ? { followThrough: publicFollowThrough(field) } : {}),

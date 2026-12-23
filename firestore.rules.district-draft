@@ -726,7 +726,8 @@ service cloud.firestore {
      *
      * The canonical name (firstName, lastName, displayName), every legacy and
      * Google Classroom copy the name resolver reads, the Google identity a
-     * Classroom link copies, and the provenance of a correction or backfill are
+     * Classroom link copies, the address the student signs in with (`linkedEmail`: a
+     * permanent deletion removes the sign-in account it names), and the provenance of a correction or backfill are
      * written only by audited Admin SDK callables (createStudentAccount,
      * setStudentName, the Classroom link callables, the identity backfill),
      * which bypass these rules. A browser that could rewrite them could rename
@@ -740,7 +741,7 @@ service cloud.firestore {
     function serverOwnedIdentityFields() {
       return [
         'firstName', 'lastName', 'displayName', 'googleName', 'name', 'studentName',
-        'googleEmail', 'googleUserId', 'identityBackfill', 'nameUpdatedAt', 'nameUpdatedBy'
+        'googleEmail', 'googleUserId', 'linkedEmail', 'identityBackfill', 'nameUpdatedAt', 'nameUpdatedBy'
       ];
     }
 

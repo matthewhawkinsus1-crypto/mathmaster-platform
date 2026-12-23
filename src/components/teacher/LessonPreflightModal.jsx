@@ -42,6 +42,7 @@ import {
   assignmentAiFailureMessage,
   assignmentAiFallbackRecommended,
   AI_BUILD_OFFERED,
+  HONORS_AI_BUILD_OFFERED,
   AI_REPAIR_OFFERED,
   buildAssignmentWithAI,
   repairQuestionWithAI,
@@ -97,6 +98,7 @@ import {
   replaceQuestionAtFlatIndex,
 } from '../../platform/preflight/preflightQuestionRepair.js';
 import { scrollMotion } from '../../motionPreference.js';
+import ClassworkNotesSetup from './ClassworkNotesSetup.jsx';
 
 // The full student preview of a Test Cycle mounts the secure question player
 // and every Rich Tool, so it loads only when a teacher opens it.
@@ -1625,8 +1627,13 @@ export const LessonPreflightModal = ({
               </div>
             )}
 
+            {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && (
+              <div data-honors-ai-builder="off" style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.5 }}>
+                <strong>Building Honors depth with MathMaster AI is turned off.</strong> You can still write the Honors questions yourself. You can also copy the request below into an AI tool you use, then paste or upload what it gives you.
+              </div>
+            )}
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              {AI_BUILD_OFFERED && (
+              {HONORS_AI_BUILD_OFFERED && (
                 <button
                   type="button"
                   onClick={buildHonorsDepthWithAi}
@@ -1791,6 +1798,18 @@ export const LessonPreflightModal = ({
           Student IEP/504/EB access supports remain automatic and server-resolved. Changing an output does not change the assessed standard.
         </div>
       </fieldset>
+
+      {globalThis.__CLASSWORK_NOTES__ && activityRoles.includes('classwork') ? (
+        <ClassworkNotesSetup
+          value={draft.classworkNotes}
+          onChange={(classworkNotes) => setDraft((current) => ({ ...current, classworkNotes }))}
+          questions={(workingAssignmentV5?.sections || []).filter((section) => section.role === 'classwork').flatMap((section) => section.questions || [])}
+          legendStyle={legendStyle}
+          fieldsetStyle={fieldsetStyle}
+          inputStyle={inputStyle}
+          buttonStyle={{ minHeight: 44, padding: '8px 14px', borderRadius: 8, border: '1px solid var(--mm-primary-border)', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 800, cursor: 'pointer' }}
+        />
+      ) : null}
 
       {activityRoles.some((role) => ['classwork', 'practice'].includes(role)) && (
         <fieldset style={fieldsetStyle}>
