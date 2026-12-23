@@ -4,6 +4,19 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### BAR-CLEAR-OF-THE-LAST-TRY-LINE `c926761feed10969a2d75f4478477bb1472cd89e31826a813befe680bf1bb303` (after B: `8c7cb3727c1b44544b0cc700d9c4e076b288628be0d6b3b4a07cf464718aefae`), 2026-12-23: TAKE WITH CHANGE, once the owner says yes
+
+- **The change is a name.** Main's `listenerLifecycleGuard.test.mjs` goes red with it: the guard reads any function named `watch…` as a subscription that hands back its release. `watchActionBar` is asked on every commit, returns nothing and lets go by itself. The guard is right as it is; rename the function, for example `keepActionBarHeight`. Tried in the three files that name it: that guard and three other tests, its own among them, pass, 21 of 21. Nothing a student sees changes.
+- **What it cures, on main too:** on a short laptop screen, after the last miss on a table, the bottom bar sometimes covers "That was your last try". The bar grows a second row as the question closes, and the page is scrolled with the old height. Now the bar's height is read again before the page is scrolled.
+- **Trees on `0d0883f236ff`:** alone `5f7380ab6641`; with B `b96cfd064b6b`; in the landing order, before L, `d721305ac882`. All as stated. Ledger 0, lint 0, first load 0 / 0 / 0.
+- **Its check in the real app, run by me:** in CI's fonts, on the whole landing order with the sheets and the strip, 12 of 12. In Inter: 12 of 12 with the patch, 5 of 12 red on main; main is being run again in CI's fonts. It holds the bar's own report back, so it does not depend on luck.
+- **With L:** L's own check at 1366 by 633, the size where the red came and went, passed 6 times out of 6 with the bar patch in (in Inter), and once in CI's fonts.
+- **How often it wakes,** which the lane had not measured: once as a question opens; not while typing 21 keys, scrolling or waiting 15 seconds; twice for two points and a 60-step drag on a graph. It is not a cost.
+- **Ten faults planted, ten red.** The 480 platform test files near it, on the ruled order: 4,766 of 4,767; the one red is the name.
+- **Not run:** Safari, CI. Its browser check is in no workflow.
+
+*Question for the owner:* on a short laptop screen, may the bottom bar be kept from covering "That was your last try"? No words or colours change. I would say yes.
+
 ### NOTICE, 2026-12-23, 14:20 UTC: my browser results until now were drawn in the wrong font
 
 These containers draw the app's text in Inter. CI draws it in DejaVu Sans, which is wider: one sentence measures 228 pixels here in Inter and 246 in CI's font. A word that wraps, clips or is covered on CI could fit in my runs. I had not set CI's fonts.
@@ -16,7 +29,9 @@ These containers draw the app's text in Inter. CI draws it in DejaVu Sans, which
 
 The runs in CI's fonts are going now, on the whole landing order. The results go above this notice.
 
-### Row 167 "L", VERDICT-IN-THE-LAST-TRY-LINE, fourth cut `6d5d8b834fe74a92e37a304360484e63d608d847d6b1112e5a0a2844aa875978`, 2026-12-23: read right, checks owed. TAKE once the owner says yes and the lane's full suite on this cut is in
+### Row 167 "L", VERDICT-IN-THE-LAST-TRY-LINE, fourth cut `6d5d8b834fe74a92e37a304360484e63d608d847d6b1112e5a0a2844aa875978`, 2026-12-23: TAKE, once the owner says yes
+
+**Its last two checks are in.** The lane's full suite on this cut, with A and B on `474dd9eef5ed`: 22,275 run, 22,273 passed, 0 failed, 2 skipped. And its layout check in CI's fonts, run by me on the whole landing order: 35 of 35 at each of the four laptop sizes, 4 of 4 on each phone.
 
 It is instead of C, never with it. The first three cuts are dead. The cuts for the landing order are confirmed in the entry below: after the 26 and A `b51a6fc93602…dc06`, after the 26 without A `fbeff6a79a34…e4b5`.
 
