@@ -146,7 +146,7 @@ test('a device that comes back is told which rounds closed without its answer', 
   const effect = region(main, '  useEffect(() => {\n    if (roomFromCache) watchingRef.current = null;', '}, [roomId, playerKey,', 'missed rounds effect');
   // Only the server's copy of the room counts; a cached one is not a return.
   assert.match(effect, /roomFromCache \|\| !everInSync\) return;/);
-  assert.match(effect, /const lastSeen = readLastSeenRound\(storage, roomId\);\s*writeLastSeenRound\(storage, roomId, now\);/);
+  assert.match(effect, /const seenKey = deviceRoomKey\(roomId, studentId\);\s*const lastSeen = readLastSeenRound\(storage, seenKey\);\s*writeLastSeenRound\(storage, seenKey, now\);/);
   assert.match(effect, /roundsClosedWhileAway\(\{ lastSeen, now, joinedAtRound, finished: room\.status === 'finished', present \}\)/);
   // From the student's OWN summary: the class's copy of a round lists only
   // its top rows, so it cannot say whether this student answered.

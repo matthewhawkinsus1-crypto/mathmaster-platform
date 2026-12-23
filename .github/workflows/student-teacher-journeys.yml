@@ -1185,6 +1185,11 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/studentNameJourneys.mjs
+      - name: A colleague's class is not on a teacher's screens
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/colleagueClassJourneys.mjs
       - name: The proctor monitor asks before it submits a student's test
         if: ${{ !cancelled() }}
         env:

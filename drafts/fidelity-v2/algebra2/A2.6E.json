@@ -164,7 +164,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6E:v2-scaled-linear-inside",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -255,7 +255,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student correctly isolates $|2x{{b|signed}}|={{D}}$ but then writes the positive case twice, so both branches are $2x{{b|signed}}={{D}}$. Diagnose the reasoning error, write the correct positive and negative cases, and finish both real solutions.",
+          "prompt": "A student solving ${{a}}|2x{{b|signed}}|{{k|signed}}={{y}}$ isolates the absolute value correctly but then writes the positive case twice. Diagnose the reasoning error, write the isolated equation and the correct positive and negative cases, and finish both real solutions.",
           "responseFields": [
             {
               "id": "isolated",
@@ -271,11 +271,11 @@
               "choices": [
                 {
                   "id": "negative-branch",
-                  "label": "The second branch must set the inside expression equal to -{{D}}, not +{{D}} again."
+                  "label": "The second branch must set the inside expression equal to the opposite number, not the same number again."
                 },
                 {
                   "id": "same",
-                  "label": "Both branches should use +{{D}}."
+                  "label": "Both branches should use the same positive number."
                 },
                 {
                   "id": "none",
@@ -335,13 +335,27 @@
                 "type": "int",
                 "min": 1,
                 "max": 6
+              },
+              "a": {
+                "type": "int",
+                "min": 2,
+                "max": 4
+              },
+              "k": {
+                "type": "int",
+                "min": -5,
+                "max": 5,
+                "exclude": [
+                  0
+                ]
               }
             },
             "derived": {
               "b": "-2*h",
               "D": "2*s",
               "left": "h-s",
-              "right": "h+s"
+              "right": "h+s",
+              "y": "a*D+k"
             }
           }
         }

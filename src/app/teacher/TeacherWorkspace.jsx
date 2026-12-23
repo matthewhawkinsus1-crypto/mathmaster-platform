@@ -26,6 +26,7 @@ import '../../components/teacher/supportEvidence.css';
 import '../../components/teacher/teacherWorkspace.css';
 import { db } from '../../firebase';
 import { CLASS_PERIODS, assignmentIsForStudent } from '../../assignmentLifecycle';
+import { teachesNoClass } from '../../platform/teacher/teacherScreenClasses.js';
 import { matchesSmartView } from '../../assignmentSmartViews';
 import { assignmentFolderMatches, titleOrFolderMatches } from '../../assignmentFolders';
 import { isLibraryAssignment } from '../../assignmentDestinations';
@@ -96,6 +97,7 @@ export default function TeacherWorkspace({
   classEvidenceByStudentId,
   classEvidenceLoading,
   classSchedule,
+  allClasses,
   classes,
   classesById,
   classroomManagerAssignmentId,
@@ -372,7 +374,8 @@ export default function TeacherWorkspace({
     assignments,
     authoringKit,
     autoPublishAssignmentPackageToClassroom,
-    classes,
+    // Every class: a lesson two teachers share is saved with both.
+    classes: allClasses,
     confirmAction,
     editingAssignmentDates,
     fetchAssignments,
@@ -528,6 +531,8 @@ export default function TeacherWorkspace({
     evidenceByStudentId: classEvidenceByStudentId,
     assignmentId: selectedAssignment?.id || null,
   });
+  // No class of their own, in a school that has classes: the class screens say so, and never fall back to periods.
+  const noClassOfTheirs = teachesNoClass({ classes, allClasses });
   const selectedGradebookClass = classes.find((entry) => entry.classId === gradebookFilter.classId) || null;
   const selectedGradebookPeriod = selectedGradebookClass?.period || gradebookFilter.classPeriod || '';
   const selectedClassStudents = allStudents.filter((student) => (
@@ -701,6 +706,8 @@ export default function TeacherWorkspace({
       learningProfilesByStudentId={teacherLearningProfiles}
       activeClassId={activeClass.classId}
       classes={classes}
+      allClasses={allClasses}
+      noClassOfTheirs={noClassOfTheirs}
       teacherUid={auth.session?.uid || user.uid || ''}
       teacherEmail={user.email || ''}
       teacherLabel={user.displayName || user.name || user.email || 'Your teacher'}
@@ -902,6 +909,7 @@ export default function TeacherWorkspace({
           ON TOP of it (closing the student returns to the assignment). */}
       <StudentProfileDrawer
         page={studentPage}
+        isRootAdmin={rootAdminUiEligible}
         open={Boolean(profileDrawerStudent)}
         studentId={profileDrawerStudent?.id || null}
         studentName={profileDrawerStudent ? formatStudentName(profileDrawerStudent) : ''}
@@ -1084,6 +1092,8 @@ export default function TeacherWorkspace({
             initialDraft={assignmentPreflight.initialDraft}
             classPeriods={CLASS_PERIODS}
             classes={classes}
+            allClasses={allClasses}
+            isRootAdmin={rootAdminUiEligible}
             courseProfiles={courseProfiles}
             sourceLabel={assignmentPreflight.sourceLabel}
             sourceQuestions={assignmentPreflight.questions}
@@ -1141,6 +1151,9 @@ export default function TeacherWorkspace({
             <div style={{ marginBottom: 20 }}>
               <ClassContextBar
                 classes={classes}
+                allClasses={allClasses}
+                noClassOfTheirs={noClassOfTheirs}
+                isRootAdmin={rootAdminUiEligible}
                 students={allStudents}
                 activeClassId={activeClass.classId}
                 onSelectClass={setActiveClass}
@@ -1165,7 +1178,7 @@ export default function TeacherWorkspace({
             </Suspense>
           )}
 
-          {teacherTab === 'weeklyPath' && (
+          {teacherTab === 'weeklyPath' && !noClassOfTheirs && (
             <WeeklyPathControls
               classes={classes}
               selectedClassId={activeClass.classId || classes[0]?.classId || null}
@@ -1187,7 +1200,7 @@ export default function TeacherWorkspace({
             />
           )}
 
-          {teacherTab === 'pacing' && (
+          {teacherTab === 'pacing' && !noClassOfTheirs && (
             <PacingControls
               classes={classes}
               assignments={assignments}
@@ -1248,6 +1261,7 @@ export default function TeacherWorkspace({
             beginEditAssignmentSetup,
             beginTeacherWorksheetExport,
             bulkBusy,
+            allClasses,
             classes,
             classesById,
             clearAssignmentSelection,
@@ -1420,7 +1434,7 @@ export default function TeacherWorkspace({
             />
           )}
 
-          {teacherTab === 'classesWorkspace' && (
+          {teacherTab === 'classesWorkspace' && !noClassOfTheirs && (
             <ClassesWorkspace
               classes={classes}
               allStudents={allStudents}
@@ -1527,6 +1541,7 @@ export default function TeacherWorkspace({
                 classes,
                 classesById,
                 classEvidenceByStudentId,
+                noClassOfTheirs,
                 classEvidenceLoading,
                 classSchedule,
                 dolAttemptGrantBusyKey,

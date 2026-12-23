@@ -2165,10 +2165,12 @@
           "responses": [
             {
               "id": "grouped",
-              "label": "After grouping: (x² − 3x + 2)(…) =",
-              "answer": "(x^2-3x+2)(y^3+z^3)",
+              "label": "After grouping: (x² − 3x + 2)(…), with … =",
+              "answer": "y^3+z^3",
               "inputProfile": "expression",
-              "gradingMode": "factoredForm"
+              "acceptedAnswers": [
+                "(x^2-3x+2)(y^3+z^3)"
+              ]
             },
             {
               "id": "factored",

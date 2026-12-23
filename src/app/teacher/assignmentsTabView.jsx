@@ -16,6 +16,7 @@
  * `scope` too: ../lazyScreens.js imported here as well would leave App's chunk
  * for a chunk of its own on every student's first load.
  */
+import { otherTeachersClasses, otherTeachersClassesSentence } from '../../platform/teacher/teacherScreenClasses.js';
 import { getAssignmentLifecycle, getCurrentContentQuestionIndices } from '../../assignmentLifecycle';
 import { resolveQuestionActivityRole } from '../../platform/policies/activityPolicies';
 import { SMART_VIEWS } from '../../assignmentSmartViews';
@@ -49,6 +50,7 @@ export function renderAssignmentsTab(scope) {
     beginEditAssignmentSetup,
     beginTeacherWorksheetExport,
     bulkBusy,
+    allClasses,
     classes,
     classesById,
     clearAssignmentSelection,
@@ -211,6 +213,8 @@ export function renderAssignmentsTab(scope) {
                 const isSelected = selectedAssignmentIds.has(assignment.id);
                 const canonicalQuestions = getStoredAssignmentQuestions(assignment);
                 const includedQuestionIndices = getCurrentContentQuestionIndices(assignment);
+                const otherTeachersHere = editingAssignmentId === assignment.id
+                  ? otherTeachersClasses({ assignedClassIds: editingAssignmentDates.assignedClassIds, classes, allClasses }) : [];
                 const hasDOL = Boolean(assignment?.dol?.enabled || canonicalQuestions.some((question) => resolveQuestionActivityRole({ question, assignment }) === 'dol'));
                 const assignmentType = getStoredAssignmentTypeProjection(assignment);
                 const assignmentVariantMode = getStoredAssignmentVariantMode(assignment);
@@ -344,12 +348,13 @@ export function renderAssignmentsTab(scope) {
                                   const ids = current.assignedClassIds?.includes(classRecord.classId)
                                     ? current.assignedClassIds.filter((item) => item !== classRecord.classId)
                                     : [...(current.assignedClassIds || []), classRecord.classId];
-                                  const periods = [...new Set(classes.filter((entry) => ids.includes(entry.classId)).map((entry) => entry.period).filter(Boolean))];
+                                  const periods = [...new Set(allClasses.filter((entry) => ids.includes(entry.classId)).map((entry) => entry.period).filter(Boolean))];
                                   return { ...current, assignedClassIds: ids, assignedClassPeriods: periods };
                                 })} /> {classRecord.name || classRecord.period}{classRecord.name && classRecord.name !== classRecord.period ? ` · ${classRecord.period}` : ''}
                               </label>
                             );
                           })}
+                          {otherTeachersHere.length > 0 && <p style={{ flex: '1 1 100%', margin: 0, fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{otherTeachersClassesSentence(otherTeachersHere)}</p>}
                         </div>
                         <button onClick={() => handleSaveAssignmentDates(assignment.id)} style={{ padding: '10px 15px', background: '#188038', color: '#fff', border: 0, borderRadius: '7px', fontWeight: 'bold' }}>Save Dates</button>
                         <button onClick={() => setEditingAssignmentId(null)} style={{ padding: '10px 15px', background: 'var(--mm-surface)', border: '1px solid var(--mm-border)', borderRadius: '7px', fontWeight: 'bold' }}>Cancel</button>

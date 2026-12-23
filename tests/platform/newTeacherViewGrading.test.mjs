@@ -524,6 +524,19 @@ test('parity: Home says who is on no class roster, and offers Administration onl
   assert.equal(rowFor({ students: [students[0], students[3]] }), undefined);
 });
 
+test('a student no roster can claim is named when the other class of their period is a colleague\'s, and nothing else of the colleague\'s is', () => {
+  const own = [{ classId: 'c', name: 'Mine', period: 'Period 5', sharesPeriod: true }];
+  const allClasses = [...own, { classId: 'z', name: 'Theirs', period: 'Period 5' }];
+  const students = [{ id: '1', classId: 'c' }, { id: '2', classPeriod: 'Period 5' }, { id: '9', classId: 'z' }];
+  const owed = (id, classId) => ({ id: `f${id}`, kind: 'parentFollowUp', stage: 'teacherConfirmed', studentId: id, classId, summary: 'Parent follow-up is due.', dueAt: '2026-12-01T15:00:00.000Z', createdAt: '2026-11-28T15:00:00.000Z' });
+  const rows = (extra) => buildNeedsYou({ students, classes: own, supportEvents: [owed('1', 'c'), owed('9', 'z')], ...extra });
+  const roster = rows({ allClasses }).find((row) => row.kind === NEEDS_YOU_KIND.ROSTER);
+  assert.deepEqual(roster?.studentIds, ['2']);
+  const others = (list) => list.filter((row) => row.kind !== NEEDS_YOU_KIND.ROSTER);
+  assert.ok(others(rows()).length > 0, 'the follow-ups are read');
+  assert.deepEqual(others(rows({ allClasses })), others(rows()), 'every class is read for that one row only');
+});
+
 test('held Recoveries: the ones waiting for the teacher, by class, and none the teacher already decided', () => {
   const hold = (more = {}) => ({ status: 'held', hold: { reason: 'needs-review', ...more } });
   const classes = [{ classId: 'c1', name: 'Algebra I', period: '1st Period' }, { classId: 'c2', name: 'Algebra II', period: '2nd Period' }];

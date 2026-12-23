@@ -551,9 +551,9 @@ const unit3 = unit(3, 'Inverses, operations on functions and composition', U3, [
     prompt: 'Let $f(x) = 2x - 3$ and $g(x) = x^2 + 1$. Find the rules for $f(g(x))$ and $g(f(x))$, one step at a time.',
     tool: {
       responses: [
-        expression('inside', 'f(g(x)): put x² + 1 in place of x in 2x − 3. Before simplifying, 2(x² + 1) − 3 = 2x² + 2 − 3. Simplified, f(g(x)) =', '2x^2-1'),
-        expression('square', 'g(f(x)) = (2x − 3)² + 1. First expand (2x − 3)² =', '4x^2-12x+9'),
-        expression('outside', 'Then add 1. g(f(x)) =', '4x^2-12x+10', builtOn(['square'], '{square}+1')),
+        expression('inside', 'f(g(x)): put x² + 1 in place of x in 2x − 3. Before simplifying, 2(x² + 1) − 3 = 2x² + 2 − 3. Simplified, f(g(x)) =', '2x^2-1', { gradingMode: 'simplestRadicalForm' }),
+        expression('square', 'g(f(x)) = (2x − 3)² + 1. First expand (2x − 3)² =', '4x^2-12x+9', { gradingMode: 'simplestRadicalForm' }),
+        expression('outside', 'Then add 1. g(f(x)) =', '4x^2-12x+10', { ...builtOn(['square'], '{square}+1'), gradingMode: 'simplestRadicalForm' }),
       ],
     },
     example: U3.composeRule,
@@ -759,7 +759,7 @@ const unit4 = unit(4, 'Absolute value: graphs, equations and inequalities', U4, 
       responses: [
         number('center', 'The setting (the center)', 37),
         number('distance', 'How far from the setting, in degrees', 3),
-        { id: 'equation', label: 'An absolute value equation for the two temperatures T', answer: '|T-37|=3', acceptedAnswers: ['|37-T|=3', '|-T+37|=3'], inputProfile: 'equation', ...builtOn(['center', 'distance'], '|T-{center}|={distance}') },
+        { id: 'equation', label: 'An absolute value equation for the two temperatures T', answer: '|T-37|=3', acceptedAnswers: ['|37-T|=3', '|-T+37|=3', '|-37+T|=3'], inputProfile: 'equation', ...builtOn(['center', 'distance'], '|T-{center}|={distance}') },
         number('coldest', 'Coldest temperature (°F)', 34),
         number('warmest', 'Warmest temperature (°F)', 40),
       ],

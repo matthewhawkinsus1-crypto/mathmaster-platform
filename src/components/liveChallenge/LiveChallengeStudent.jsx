@@ -13,6 +13,7 @@ import { CHALLENGE_STAGE, GO_FLASH_MS, LOCKED_WAIT_NOTICE_MS, QUESTION_SET_GAME,
 import { countdownCue, createPlayerSound, cueForFeedback, cueForGrading } from '../../platform/liveChallenge/liveChallengePlayerSound.js';
 import { speakAloud, speechAvailable, stopSpeaking } from '../../platform/language/speechText.js';
 import { projectionBoardRows, rewardSummaryLines, roundResultsView, scorePresentation, standingsRows } from '../../platform/liveChallenge/challengeStandingsModel.js';
+import { deviceRoomKey, isAnotherStudentsKey } from '../../platform/liveChallenge/challengeDeviceKeys.js';
 import { readLastSeenRound, roundsClosedWhileAway, seenRoundOf, missedRoundsNotice, writeLastSeenRound } from '../../platform/liveChallenge/challengeMissedRounds.js';
 import { normalizeMatchRecap, recapHighlights, withOwnAnswers } from '../../platform/liveChallenge/challengeRecapModel.js';
 import { keepOwnAnswer, recallOwnAnswers } from '../../platform/liveChallenge/challengeOwnAnswers.js';
@@ -240,6 +241,8 @@ export function ChallengeRound({
   // A live room keeps the server's answer across a refresh. A rehearsal does
   // not: a teacher revisiting a dry-run round should be able to answer again.
   persistResult = false,
+  // Whose round this is, for what it keeps on the device. A rehearsal has none.
+  studentId = null,
   // What a live round says comes next (its results); a rehearsal keeps its own words.
   liveShell = false,
   // Told, once the server has confirmed an answer THIS device sent, what was
@@ -282,9 +285,10 @@ export function ChallengeRound({
   // the server's sweep is closing it (LC20, challengeShellModel.js).
   const lockedLong = !roundClosed && endsAtMs > 0 && elapsedMs - personalClock.durationMs >= LOCKED_WAIT_NOTICE_MS;
   const urgent = !expired && remainingMs <= 10000;
-  const resultKey = persistResult ? challengeResultKey(room.roomId, roundIndex, room.roundVersion) : null;
+  const deviceRoom = deviceRoomKey(room.roomId, studentId);
+  const resultKey = persistResult ? challengeResultKey(deviceRoom, roundIndex, room.roundVersion) : null;
   const [result, setResult] = useState(() => readStoredResult(resultKey));
-  const pendingKey = `live-challenge-pending-${room.roomId}-${roundIndex}-${room.roundVersion || 0}`;
+  const pendingKey = `live-challenge-pending-${deviceRoom}-${roundIndex}-${room.roundVersion || 0}`;
   const [pending, setPending] = useState(() => readStoredPending(pendingKey, { roomId: room.roomId, roundIndex, roundVersion: room.roundVersion }));
   // The student's own public row says whether the server already holds their
   // answer for this round — true after a refresh on this device or a switch to
@@ -720,7 +724,7 @@ export function ChallengeRound({
             activityRole="practice"
             assignmentLocked={locked || expired || !roundStarted}
             assignmentLockedMessage={!roundStarted ? 'The synchronized round is about to start.' : expired && !answerRecorded ? 'Time is up for this Live Challenge round.' : 'Your answer is locked in for this round.'}
-            draftKey={`live-challenge-${room.roomId}-${roundIndex}`}
+            draftKey={`live-challenge-${deviceRoom}-${roundIndex}`}
             serverGrading={{
               pathToolId: question.pathToolId,
               submit: async (rawWork) => submit({ raw: rawWork }),
@@ -967,7 +971,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
   const collectLaunchEvent = (launchEvent, observedRoom = room) => {
     if (!roomId) return;
     if (launchDiagnosticsRef.current.roomId !== roomId) {
-      launchDiagnosticsRef.current = { roomId, ...readLaunchDiagnostics(roomId) };
+      launchDiagnosticsRef.current = { roomId, ...readLaunchDiagnostics(deviceRoomKey(roomId, studentId)) };
     }
     // One bounded entry per event. First observation is the useful one.
     if (launchDiagnosticsRef.current.milestones[launchEvent] || launchDiagnosticsRef.current.reported[launchEvent]) return;
@@ -976,13 +980,13 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
       roomStatus: observedRoom?.status || null,
       roundIndex: Number.isInteger(Number(observedRoom?.currentRound)) ? Number(observedRoom.currentRound) : null,
     };
-    writeLaunchDiagnostics(roomId, launchDiagnosticsRef.current);
+    writeLaunchDiagnostics(deviceRoomKey(roomId, studentId), launchDiagnosticsRef.current);
   };
   const sendLaunchDiagnostics = async (extra = {}) => {
     if (!roomId || launchDiagnosticInFlightRef.current) return null;
     const pending = launchDiagnosticsRef.current.roomId === roomId
       ? launchDiagnosticsRef.current.milestones
-      : readLaunchDiagnostics(roomId).milestones;
+      : readLaunchDiagnostics(deviceRoomKey(roomId, studentId)).milestones;
     if (!Object.keys(pending).length) {
       return extra.quality ? calibrateLiveChallengeClock({ roomId, sessionId, ...extra }) : null;
     }
@@ -996,7 +1000,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
           delete launchDiagnosticsRef.current.milestones[event];
         }
       }
-      writeLaunchDiagnostics(roomId, launchDiagnosticsRef.current);
+      writeLaunchDiagnostics(deviceRoomKey(roomId, studentId), launchDiagnosticsRef.current);
       return reply;
     } finally {
       launchDiagnosticInFlightRef.current = false;
@@ -1016,7 +1020,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
     setMissedNotice('');
     setRecap(null);
     if (!roomId) return undefined;
-    launchDiagnosticsRef.current = { roomId, ...readLaunchDiagnostics(roomId) };
+    launchDiagnosticsRef.current = { roomId, ...readLaunchDiagnostics(deviceRoomKey(roomId, studentId)) };
     collectLaunchEvent('listener_attached', null);
     return watchLiveChallengeRoom(roomId, (next, { fromCache = false } = {}) => {
       const phase = challengePhaseAt({
@@ -1253,11 +1257,14 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
 
   useEffect(() => {
     if (!roomId || activeRound == null) return;
-    const currentPrefix = `live-challenge-pending-${roomId}-${activeRound}-${room?.roundVersion || 0}`;
-    const currentResult = challengeResultKey(roomId, activeRound, room?.roundVersion);
+    const deviceRoom = deviceRoomKey(roomId, studentId);
+    const currentPrefix = `live-challenge-pending-${deviceRoom}-${activeRound}-${room?.roundVersion || 0}`;
+    const currentResult = challengeResultKey(deviceRoom, activeRound, room?.roundVersion);
     for (let index = window.localStorage.length - 1; index >= 0; index -= 1) {
       const key = window.localStorage.key(index);
-      if (key?.startsWith(`live-challenge-pending-${roomId}-`) && key !== currentPrefix) {
+      // Another student's answer may still be waiting to be sent: theirs to send, not this one's to drop.
+      if (isAnotherStudentsKey(key, studentId)) continue;
+      if ([`live-challenge-pending-${roomId}-`, `live-challenge-pending-${deviceRoom}-`].some((prefix) => key?.startsWith(prefix)) && key !== currentPrefix) {
         window.localStorage.removeItem(key);
       }
       // A kept result only matters for the round on screen, in any room.
@@ -1265,7 +1272,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
         window.localStorage.removeItem(key);
       }
     }
-  }, [roomId, activeRound, room?.roundVersion]);
+  }, [roomId, activeRound, room?.roundVersion, studentId]);
 
   useEffect(() => {
     if (!roomId || joining || !room || room.roomId !== roomId || !['lobby', 'running'].includes(room.status)) return;
@@ -1345,8 +1352,9 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
     const present = watchingRef.current === roomId;
     watchingRef.current = typeof document !== 'undefined' && document.visibilityState === 'hidden' ? null : roomId;
     const storage = tabStorage();
-    const lastSeen = readLastSeenRound(storage, roomId);
-    writeLastSeenRound(storage, roomId, now);
+    const seenKey = deviceRoomKey(roomId, studentId);
+    const lastSeen = readLastSeenRound(storage, seenKey);
+    writeLastSeenRound(storage, seenKey, now);
     const rounds = roundsClosedWhileAway({ lastSeen, now, joinedAtRound, finished: room.status === 'finished', present });
     if (!rounds.length) return;
     const scheduledRoundCount = Number(room.scheduledRoundCount || room.roundCount) || 0;
@@ -1530,6 +1538,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
             <GraphFeatureRushRound
               key={`${room.roomId}-${room.currentRound}-${room.roundVersion}`}
               room={{ ...room, connectionQuality: clock.quality, serverNowAtRender: Date.now() + clock.offsetMs }}
+              studentId={studentId}
               alias={invite.alias}
               onExit={onExit}
               exitLabel="Exit"
@@ -1543,6 +1552,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
             <LineGraphRound
               key={`${room.roomId}-${room.currentRound}-${room.roundVersion}`}
               room={{ ...room, connectionQuality: clock.quality, serverNowAtRender: Date.now() + clock.offsetMs }}
+              studentId={studentId}
               alias={invite.alias}
               onExit={onExit}
               exitLabel="Exit"
@@ -1559,6 +1569,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
             alias={invite.alias}
             selfEntry={selfEntry}
             studentProfile={studentProfile}
+            studentId={studentId}
             persistResult
             liveShell
             onOwnAnswer={keepAnswerHere}

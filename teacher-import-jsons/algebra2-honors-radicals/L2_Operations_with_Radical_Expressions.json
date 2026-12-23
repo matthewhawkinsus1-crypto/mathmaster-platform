@@ -278,7 +278,7 @@
               "label": "(x + {{a}})(x − {{a}}) =",
               "answer": "x^2-{{a2}}",
               "inputProfile": "expression",
-              "gradingMode": "equivalentExpression"
+              "gradingMode": "simplestRadicalForm"
             },
             {
               "id": "radicals",
@@ -1017,7 +1017,8 @@
               "id": "radicand",
               "label": "100a² · 10a =",
               "answer": "1000a^3",
-              "inputProfile": "expression"
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
             },
             {
               "id": "first",
@@ -1800,7 +1801,8 @@
               "id": "radicand",
               "label": "{{u}}a² · {{w}}a =",
               "answer": "{{w3}}a^3",
-              "inputProfile": "expression"
+              "inputProfile": "expression",
+              "gradingMode": "simplestRadicalForm"
             },
             {
               "id": "product",
@@ -1884,7 +1886,7 @@
           ],
           "dok": 2,
           "difficultyBand": 3,
-          "prompt": "Simplify $({{p}} + {{q|coef}}\\sqrt{ {{m}} })({{r}} + {{s|coef}}\\sqrt{ {{m}} })$.",
+          "prompt": "Multiply and simplify $({{p}} + {{q|coef}}\\sqrt{ {{m}} })({{r}} + {{s|coef}}\\sqrt{ {{m}} })$.",
           "directionSteps": [
             "Find the four products.",
             "Combine the whole numbers and the like radicals."
@@ -2898,14 +2900,14 @@
               "label": "For L = 2: ∛M = 2 ÷ 0.46 ≈ (nearest thousandth)",
               "answer": "4.348",
               "inputProfile": "number",
-              "numericTolerance": 0.001
+              "numericTolerance": 0.0005
             },
             {
               "id": "mass",
               "label": "M ≈ (kilograms, nearest tenth)",
               "answer": "82.2",
               "inputProfile": "number",
-              "numericTolerance": 0.1
+              "numericTolerance": 0.05
             }
           ],
           "hints": [

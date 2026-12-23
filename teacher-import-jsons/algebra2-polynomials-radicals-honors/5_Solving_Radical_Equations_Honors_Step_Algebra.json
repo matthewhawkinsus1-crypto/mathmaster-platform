@@ -654,7 +654,7 @@
           "responses": [
             {
               "id": "sq1",
-              "label": "Isolate √(2x + 3) and square: 2x + 3 = (1 + √(x + 1))² =",
+              "label": "Isolate √(2x + 3) and square. Combine like terms: 2x + 3 = (1 + √(x + 1))² =",
               "answer": "x+2+2√(x+1)",
               "inputProfile": "expression",
               "gradingMode": "simplestRadicalForm"

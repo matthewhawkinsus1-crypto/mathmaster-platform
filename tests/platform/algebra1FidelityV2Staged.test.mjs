@@ -152,9 +152,11 @@ test('A.3G makes graphical estimation the primary act in real-world system famil
     assert.equal(doc.type, 'systemsWorkspace');
     assert.equal(doc.mode, 'linear');
     assert.match(String(doc.prompt), /graph|estimate|workspace/i);
-    assert.ok(Number(doc.numericTolerance) >= 0.1 && Number(doc.numericTolerance) <= 0.2);
     assert.ok(doc.generator?.parameters?.xstar?.values?.some((value) => !Number.isInteger(value)));
   }
+  // "Within 0.2" takes an estimate exactly 0.2 away, which on a computer can be
+  // a hair more than 0.2 (contentFixesPathMarking.test.mjs types both edges).
+  assert.deepEqual(entry.documents.map((doc) => doc.numericTolerance), [0.2001, 0.2001, 0.2001, 0.2001, 0.15]);
   assert.ok(entry.documents.some((doc) => doc.taskType === 'errorAnalysis'));
   assert.ok(entry.documents.some((doc) => doc.dok === 3));
 });

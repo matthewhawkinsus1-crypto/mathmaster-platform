@@ -213,7 +213,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2B:v2-table-to-slope-intercept",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -251,7 +251,10 @@
           "id": "equation",
           "label": "Slope-intercept equation",
           "inputProfile": "equation",
-          "expected": "y={{m}}x{{b|signed}}"
+          "expected": "y={{m}}x{{b|signed}}",
+          "accepted": [
+            "f(x)={{m}}x{{b|signed}}"
+          ]
         }
       ],
       "solutionReview": {

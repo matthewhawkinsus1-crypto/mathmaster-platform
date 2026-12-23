@@ -182,7 +182,7 @@ export const attentionRows = (queue) => list(queue).filter((alert) => !SAID_ON_H
  * (the newest 750 events of every kind) is not what is counted here: an older
  * open review or follow-up was in neither the count nor the rows.
  */
-export const buildNeedsYou = ({ supportEvents = [], parentContacts = [], needsAttention = [], students = [], classes = [], isRootAdmin = false } = {}) => {
+export const buildNeedsYou = ({ supportEvents = [], parentContacts = [], needsAttention = [], students = [], classes = [], allClasses = classes, isRootAdmin = false } = {}) => {
   const events = list(supportEvents);
   const classIdOf = (studentId) => list(students).find((student) => student?.id === studentId)?.classId || null;
   const classNameOf = (classId) => list(classes).find((entry) => entry?.classId === classId)?.name || '';
@@ -216,7 +216,8 @@ export const buildNeedsYou = ({ supportEvents = [], parentContacts = [], needsAt
   });
 
   // Students on no roster (their period belongs to two classes): no screen lists them, so this row is the only word of them.
-  const unplacedIds = unplaceableStudents({ students, classes }).map((student) => student.id);
+  // Told by every class of the school: the other class may be a colleague's. The rows above are of this teacher's own classes.
+  const unplacedIds = unplaceableStudents({ students, classes: allClasses }).map((student) => student.id);
   const unplaced = unplacedIds.length;
   if (unplaced) {
     rows.push({

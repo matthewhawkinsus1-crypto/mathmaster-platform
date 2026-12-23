@@ -121,6 +121,8 @@ Start as **Devon Hale**, who has work in every state. Oakley Garza has extra tim
    - **Email or text a family**: do not send anything. The families are made up.
 
 13. **A lesson students have worked in is protected** (now in MathMaster, not released yet). **Teacher: new view** → **Plan** → **Assignments** → the **⋯** beside "Two-Step Equations on the Balance" → **Review / Edit Setup**. Change the calculator and press **Save Setup**: it is refused, and says why. A new title or due date is still saved.
+14. **Credit for steps** (now in MathMaster, not released yet). A step that is correct but gets no closer to the answer, like writing 21 as 20 + 1, is accepted and earns nothing. It is in the preview, but nothing here shows it yet: the balance questions do not let you retype a side.
+15. **A teacher sees only the classes they teach** (now in MathMaster, not released yet). Nothing looks different here, because the demo teacher teaches every class in the school.
 
 The full list of what a student meets, and what works, is in [elements.md](elements.md).
 
@@ -186,6 +188,6 @@ Devon's Home in today's view, to compare: ![](laptop-devon-6-home-in-todays-view
 | The ten teacher guides and the "?" | teacher guides lane; the "?" cut again by the teacher view lane to fit the new view | yes |
 | Live Challenge sound (not listened to by the script) | Live Challenge sound lane | see that lane |
 
-All of it sits on `main` at `0d0883f23`. The one thing left out is the teacher lane's switch that would make the new view the default.
+All of it sits on `main` at `5083a3cd6`. The one thing left out is the teacher lane's switch that would make the new view the default.
 
 (For whoever updates this: `node scripts/preview-new-student-view-drive.mjs`, with the school running, tries all of the above and retakes the pictures; `node scripts/preview-elements-walk.mjs` does the same for elements.md (run it again with `--phone`).)

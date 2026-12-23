@@ -592,7 +592,7 @@ const SUBMISSION_RECEIPT_COLLECTION = "studentSubmissionReceipts";
 async function ingestOneSubmission({ db, studentId, envelope, now, serverGradingSettings = {}, hints = null, historySource = "submission" }) {
   const ingestion = await submissionIngestion();
   const dispositions = await submissionDisposition();
-  const { assignmentFinalCloseAt } = await import("./shared/sectionDeadline.mjs");
+  const { assignmentFinalCloseAt, teacherHadWarmupOpenAt } = await import("./shared/sectionDeadline.mjs");
 
   const gradeRef = db.collection("grades").doc(studentId);
   const assignmentRef = db.collection("assignments").doc(envelope.assignmentId);
@@ -711,6 +711,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       liveSectionAccess: assignment
         ? ingestion.resolveLiveSectionAccess({ assignment, activityRole, classId })
         : null,
+      teacherHadWarmupOpen: teacherHadWarmupOpenAt({ assignment, classId, atMs: envelope.capturedAt || now }),
       question,
       canonicalRecord,
       deliveryAttempts: envelope.deliveryAttempts || 0,

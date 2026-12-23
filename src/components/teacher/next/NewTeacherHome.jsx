@@ -58,7 +58,7 @@ const StudentQuestionsPanel = drawnPanel(() => classicHome().then((module) => ({
 
 export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork }) {
   const {
-    allStudents = [], assignments = [], classes = [], classSchedule, nowValue = Date.now(), presenceById = {},
+    allStudents = [], assignments = [], classes = [], allClasses = classes, classSchedule, nowValue = Date.now(), presenceById = {},
     needsAttention = [], needsAttentionAcademicCoverage = false, studentSupportEvents = [], activeClassId = null, teacherEmail = '', isRootAdmin = false, liveFocus = null,
     onOpenStudent, onOpenAssignment, onSelectClass, onOpenAdministration, onOpenWeeklyPath, needsAttentionCompletionCoverage,
     onToggleWarmup, onToggleSectionAccess, onUnlockDOL, onGrantDOLAttempt, onDolControl,
@@ -90,8 +90,8 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
   // integrity review and every family follow-up owed, of any age. The live support history is laid over it.
   const waiting = useWaitingRead({ teacherEmail, liveEvents: studentSupportEvents, withQuestions: true });
   const needsYou = useMemo(
-    () => buildNeedsYou({ supportEvents: waiting.events, parentContacts: waiting.contacts, needsAttention, students: allStudents, classes, isRootAdmin }),
-    [waiting.events, waiting.contacts, needsAttention, allStudents, classes, isRootAdmin],
+    () => buildNeedsYou({ supportEvents: waiting.events, parentContacts: waiting.contacts, needsAttention, students: allStudents, classes, allClasses, isRootAdmin }),
+    [waiting.events, waiting.contacts, needsAttention, allStudents, classes, allClasses, isRootAdmin],
   );
   // How many questions students left, live, for the Grading card, once the server has confirmed the count
   // (a first answer from the device's cache is not one). The panel below holds the questions themselves: it

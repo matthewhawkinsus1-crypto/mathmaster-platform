@@ -42,6 +42,8 @@ import { exactRationalFromNode } from '../algebra/algebraExactRational.mjs';
 import {
   relationStateContainsAbsoluteValue,
   verifyRelationCandidate,
+  withRealOddRoots,
+  withRealOddRootsState,
 } from '../toolMath/algebra-relations/algebraRelationFoundation.mjs';
 
 const CONSTANT_NAMES = new Set(['e', 'pi']);
@@ -326,6 +328,17 @@ export const compareIdentically = (leftNode, rightNode) => {
  */
 export const identicallyEqual = (leftNode, rightNode) => compareIdentically(leftNode, rightNode) === IDENTITY.EQUAL;
 
+/**
+ * With `value` in place of `variable`, are the sides equal for every value of the other letters? As written, or with odd
+ * roots read as real roots (withRealOddRoots): x^(1/3) = -2 holds at -8. Either is enough, because each reading leaves out
+ * points the other judges: x = y^(2/3) solves x^(3/2) = y only where y is not negative.
+ */
+const holdsIdentically = (sides, variable, value) => {
+  const put = sides.map((side) => substitute(side, variable, value));
+  const equal = (nodes) => nodes.slice(0, -1).every((node, index) => identicallyEqual(node, nodes[index + 1]));
+  return equal(put) || equal(put.map((node) => parseNode(withRealOddRoots(node.toString()))));
+};
+
 // --- Equations ----------------------------------------------------------------------
 
 const isolatedSide = (equation, variable) => {
@@ -395,7 +408,7 @@ export const equationMatchesOriginal = ({ original, final, objective = {}, varia
   const right = parseNode(original.right);
   if (!value || !left || !right) return false;
   if (freeSymbols(value).includes(target)) return false;
-  return identicallyEqual(substitute(left, target, value), substitute(right, target, value));
+  return holdsIdentically([left, right], target, value);
 };
 
 /** The isolated side's numeric value (no letters), or null. */
@@ -757,55 +770,6 @@ const constantRelationHolds = ({ k, relation }) => {
 const FINE_WINDOW = SCAN_WINDOWS.find((window) => window.fine);
 
 /*
- * A REAL ROOT IS NOT A HOLE. In school mathematics (x^3)^(1/3) is the real cube root, -2 at
- * x = -8; mathjs takes a negative base to a fractional power as the complex principal root
- * (4 + 6.93i), which is not a real number and would read as a hole. For "All real numbers" the
- * original is therefore judged with every power whose exponent is a constant rational p/q in
- * lowest terms with q ODD (q > 1) written as nthRoot(base, q)^p, which mathjs evaluates as the
- * real root, so both the hole check and the region scan see its real VALUE (and (x^3)^(1/3) = |x|
- * is still refused on the negatives). An even q (x^(1/2)) is left as it is: no real root of a
- * negative, a hole.
- */
-const oddRootPower = (node) => {
-  if (!node?.isOperatorNode || node.fn !== 'pow' || node.args?.length !== 2) return null;
-  let exponent = node.args[1];
-  while (exponent?.isParenthesisNode) exponent = exponent.content;
-  if (!exponent || exponent.isConstantNode || freeSymbols(exponent).length) return null;
-  const rational = exactRationalFromNode(exponent);
-  if (!rational || rational.d === 1 || rational.d % 2 === 0) return null;
-  return { base: node.args[0], numerator: rational.n, index: rational.d };
-};
-
-// Bottom-up: a power's base and exponent are rewritten before the power itself, so a power
-// inside a power ((x^(1/3))^(1/3)) is read as a real root too (mathjs's transform does not walk
-// into the node it returns).
-const realOddRootNode = (node) => {
-  const inner = node.map((child) => realOddRootNode(child));
-  const power = oddRootPower(inner);
-  if (!power) return inner;
-  return parse(`nthRoot(${power.base.toString()}, ${power.index}) ^ (${power.numerator})`);
-};
-
-const withRealOddRoots = (expression) => {
-  const node = parseNode(expression);
-  if (!node) return expression;
-  try {
-    const rewritten = realOddRootNode(node).toString();
-    return rewritten === node.toString() ? expression : rewritten;
-  } catch {
-    return expression;
-  }
-};
-
-const withRealOddRootsState = (state) => ({
-  ...state,
-  branches: (state?.branches || []).map((branch) => ({
-    ...branch,
-    expressions: (branch?.expressions || []).map(withRealOddRoots),
-  })),
-});
-
-/*
  * OVERFLOW IS NOT A HOLE. 10^(x^2) - 10^(x^2) is 0 everywhere, but past |x| = 17.56 10^(x^2) is
  * Infinity in floating point and Infinity - Infinity is not a number. Where an expression is not
  * finite at a point, its parts are evaluated bottom-up and the point is a hole only when some
@@ -898,8 +862,8 @@ const originalHasHole = (original, variable) => {
  */
 export const relationMatchesOriginal = ({ original: given, final, summary } = {}) => {
   if (!given || !final || !summary?.solved) return false;
-  // "All real numbers" is judged with odd roots as real roots (withRealOddRoots).
-  const original = summary.kind === 'special' && summary.special === 'allReals' ? withRealOddRootsState(given) : given;
+  // Judged with odd roots as real roots (withRealOddRoots): x^(1/3) = -2 has the solution -8.
+  const original = withRealOddRootsState(given);
   const variable = String(original.variable || 'x');
   const hasAbsolute = relationStateContainsAbsoluteValue(original);
 
@@ -911,17 +875,14 @@ export const relationMatchesOriginal = ({ original: given, final, summary } = {}
     // holds only for k >= 0, so the original itself never holds identically.
     if (summary.kind !== 'exactValues') return false;
     if ((original.branches || []).length !== 1) return false;
-    const [branch] = original.branches;
+    const [branch] = given.branches;
     const nodes = (branch.expressions || []).map(parseNode);
     if (nodes.some((node) => !node) || (branch.relations || []).some((relation) => relation !== '=')) return false;
     const signBranches = hasAbsolute ? absoluteSignBranches(nodes) : [];
     return summary.exactValues.every((expression) => {
       const value = parseNode(expression);
       if (!value || freeSymbols(value).includes(variable)) return false;
-      const holds = (sides) => sides.slice(0, -1).every((node, index) => identicallyEqual(
-        substitute(node, variable, value),
-        substitute(sides[index + 1], variable, value),
-      ));
+      const holds = (sides) => holdsIdentically(sides, variable, value);
       return holds(nodes) || signBranches.some(holds);
     });
   }
@@ -930,7 +891,7 @@ export const relationMatchesOriginal = ({ original: given, final, summary } = {}
     const values = summary.kind === 'values'
       ? summary.values
       : summary.exactValues.map((expression) => {
-        const node = parseNode(expression);
+        const node = parseNode(withRealOddRoots(expression));
         return node && !freeSymbols(node).length ? valueAt(compiled(node), {}) : null;
       });
     if (!values.length || !values.every(withinScan)) return false;

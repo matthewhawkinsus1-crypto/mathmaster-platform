@@ -430,6 +430,7 @@ const STATED = {
   'rfh-cw-9': { factored: 'x^3+2x^2+3x-6' },
   'rfh-p-6': { factored: '2x^3-x^2-7x+6' },
   'rxh-cw-4': { numerator: '(√5+√3)^2' },
+  'rxh-p-9': { sq: '(3-√5)^2' },
   'rxh-cw-10': { sq: '((1+√5)/2)^2', recip: '2/(1+√5)' },
   'rxh-p-13': { area: 'sqrt(9*4*3*2)' },
   'reh-p-7': { num: '(x^(1/2)*y^(-2/3))^6' },

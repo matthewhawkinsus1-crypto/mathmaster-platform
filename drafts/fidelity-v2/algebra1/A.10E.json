@@ -83,7 +83,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.10E:v2-factor-perfect-square",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -98,7 +98,10 @@
           "id": "answer",
           "label": "Complete expression",
           "inputProfile": "expression",
-          "expected": "(x{{p|signed}})^2"
+          "expected": "(x{{p|signed}})^2",
+          "accepted": [
+            "(x{{p|signed}})(x{{p|signed}})"
+          ]
         }
       ],
       "solutionReview": {

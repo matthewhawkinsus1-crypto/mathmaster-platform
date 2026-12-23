@@ -649,7 +649,12 @@ const updatePayload = (args) => (args[0] instanceof FieldPath || typeof args[0] 
   : args[0] || {});
 
 export const setDoc = async (ref, data, options) => { recordClientWrite('set', ref.path, data); writeSet(ref, data, options); notify(); };
-export const updateDoc = async (ref, ...args) => { recordClientWrite('update', ref.path, updatePayload(args)); writeUpdate(ref, args); notify(); };
+// harnessStore.refuseNextUpdate: the next updateDoc is refused, as the rules refuse one.
+let refuseUpdate = false;
+export const updateDoc = async (ref, ...args) => {
+  if (refuseUpdate) { refuseUpdate = false; throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' }); }
+  recordClientWrite('update', ref.path, updatePayload(args)); writeUpdate(ref, args); notify();
+};
 export const addDoc = async (collectionRef, data) => { const ref = doc(collectionRef); recordClientWrite('add', ref.path, data); writeSet(ref, data); notify(); return ref; };
 export const deleteDoc = async (ref) => { recordClientWrite('delete', ref.path); remove(ref.path); notify(); };
 
@@ -727,6 +732,7 @@ export const harnessStore = {
     };
   },
   resetStats: () => { Object.values(stats).forEach((map) => map.clear()); clientWrites.length = 0; },
+  refuseNextUpdate: () => { refuseUpdate = true; },
   failNextBatchCommit: (message = 'The harness rejected this batch.', code = 'unavailable') => {
     failingBatchCommits.push(Object.assign(new Error(message), { code }));
     return failingBatchCommits.length;

@@ -221,7 +221,7 @@ const PINNED_FILES = Object.freeze([
 /** path -> grades queries filtered by classId, classPeriod or assignedTeacherEmail. May only shrink. */
 const PINNED_QUERIES = Object.freeze({
   'functions/accountsFunctions.js': 2,
-  'functions/authoringFunctions.js': 5,
+  'functions/authoringFunctions.js': 4,
   'functions/classroomFunctions.js': 1,
   'functions/classroomSectionEntry.js': 1,
   'functions/classroomSectionForceEntry.js': 1,
@@ -239,7 +239,7 @@ const PINNED_QUERIES = Object.freeze({
 });
 
 /** The sum of PINNED_QUERIES. May only go down. Was 30 in 16 files on 2026-12-10 (29 on the server, 1 in the browser). */
-const PINNED_QUERY_TOTAL = 30;
+const PINNED_QUERY_TOTAL = 29;
 const FILES_STARTED_AT = 171;
 const QUERIES_STARTED_AT = 30;
 

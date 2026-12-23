@@ -1504,7 +1504,7 @@
             },
             {
               "id": "intercept",
-              "label": "y-intercept",
+              "label": "y-intercept, b",
               "answer": "-5",
               "inputProfile": "number"
             },
@@ -1869,7 +1869,7 @@
             },
             {
               "id": "intercept",
-              "label": "y-intercept",
+              "label": "y-intercept, b",
               "answer": "100",
               "inputProfile": "number"
             },
@@ -3643,7 +3643,7 @@
             },
             {
               "id": "intercept",
-              "label": "y-intercept",
+              "label": "y-intercept, b",
               "answer": "3",
               "inputProfile": "number"
             },

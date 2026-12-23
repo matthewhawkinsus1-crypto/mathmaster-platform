@@ -202,7 +202,7 @@ export const REVIEW_TASKS = [
     prompt: 'Let $P(x) = 2x^{3} - 5x^{2} - 4x + 3$. List the possible rational zeros, show that $x = 3$ is a zero, then factor $P(x)$ completely and list all of its zeros.',
     responses: [
       set('candidates', 'Possible rational zeros p/q, as a set', '{±1, ±3, ±1/2, ±3/2}'),
-      expression('quotient', 'Quotient after dividing by x − 3', '2x^2+x-1'),
+      expression('quotient', 'Quotient after dividing by x − 3', '2x^2+x-1', { gradingMode: 'equivalentExpression' }),
       factored('complete', 'P(x) factored completely', '(x-3)(2x-1)(x+1)'),
       set('zeros', 'All zeros of P(x), as a set', '{-1, 1/2, 3}'),
     ],
@@ -329,7 +329,7 @@ export const REVIEW_TASKS = [
   task({
     id: 11,
     standard: 'A2.7G',
-    prompt: 'Simplify. (a) $(2\\sqrt{3} - \\sqrt{5})(\\sqrt{3} + 4\\sqrt{5})$ (b) $(3 - 2\\sqrt{2})^{2}$',
+    prompt: 'Multiply and simplify. (a) $(2\\sqrt{3} - \\sqrt{5})(\\sqrt{3} + 4\\sqrt{5})$ (b) $(3 - 2\\sqrt{2})^{2}$',
     responses: [
       simplest('product', '(a) Simplest form', '7√15-14'),
       simplest('square', '(b) Simplest form', '17-12√2'),

@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5A:v2-exponential-reflected-graph-attributes",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -103,6 +103,14 @@
           "responseMode": "text",
           "expected": [
             "decreasing"
+          ],
+          "acceptedAnswers": [
+            "decreasing",
+            "decreases",
+            "always decreasing",
+            "it is decreasing",
+            "it decreases",
+            "strictly decreasing"
           ]
         }
       ],
@@ -151,7 +159,10 @@
           "yleft": "k+a/base",
           "yanchor": "k+a",
           "yright": "k+a*base"
-        }
+        },
+        "constraints": [
+          "yright>=-14"
+        ]
       },
       "variants": [
         {
@@ -219,7 +230,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5A:v2-logarithmic-scaled-graph-attributes",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -310,6 +321,14 @@
           "responseMode": "text",
           "expected": [
             "increasing"
+          ],
+          "acceptedAnswers": [
+            "increasing",
+            "increases",
+            "always increasing",
+            "it is increasing",
+            "it increases",
+            "strictly increasing"
           ]
         }
       ],
