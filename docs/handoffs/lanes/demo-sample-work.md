@@ -2,6 +2,18 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 23 December 2026, 20:05 UTC: `main` `5083a3cd6aac` (#901) and these patches
+
+**All twenty-one patches apply with the same sha256, but only after `main` and the preview are joined, and that join does not go through by itself.**
+
+- **The clash is between the preview and `main`, with or without these patches.** Laying `main`'s changes on the bare preview (`53f3d9fc310c`) stops in `tests/browser/teacherWorkflow/fixture.js`, in two places, and in five switch-ledger records: `App.jsx`, `TeacherHome.jsx`, `TeacherWorkspace.jsx`, `assignmentsTabView.jsx`, `LessonPreflightModal.jsx`.
+- **How `fixture.js` joins:** both sides stay. Keep the preview's `TEACHER_EMAIL` line (it knows the demo teacher), not `main`'s, and add `main`'s `COLLEAGUE_CLASS` under it. In the second place keep the preview's `parity` block and `main`'s `colleague` block.
+- **Files shared with #901:** DEMO-TRUE-SCREENS-2 (`fixture.js`); DEMO-WORK and DEMO-KEEP-ON-RELOAD (`fakeFirestore.js`, which joins by itself). No patch here touches the five records or a class list.
+- **Tried in scratch on that join:** tree `fae5ad1f2ae1f8450a1faaba2999ed68ace6c92a`; all 21 apply in order; the demo school's own test files, 83 tests, 83 pass.
+- **Not run there:** `ledger:switches` (the five records were left as the preview has them, so its answer would mean nothing), the full suite, any browser job. The real join is the integrator's; if it writes `fixture.js` differently near `TEACHER_EMAIL`, DEMO-TRUE-SCREENS-2 is cut again from that file and goes back to the audit.
+
+**The 31 browser jobs** run on tree `93711aa2e37c` (the twenty with `main` `7ce89961f5ce`), begun 19:39 UTC. One is in: student-runtime, pass. Ten more passed before that on `66fc479d4302`; they run again so that all 31 are on one tree.
+
 ## 23 December 2026, 18:05 UTC: CI's browser jobs for the twenty, shared with the audit
 
 **The lanes lead, 17:23 UTC:** "CI's browser jobs for the demo set are yours to carry, not only your audit's. Unfiltered, CI would run 84 for the twenty ... Nothing of the demo set is ready before all 84 are in." So the twenty are not ready yet.
