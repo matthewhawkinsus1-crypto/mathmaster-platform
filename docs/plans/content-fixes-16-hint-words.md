@@ -19,4 +19,4 @@ The patch also adds the test audit eight asked for on 6-OWN-POINT. It holds the 
 
 ## Gates
 
-Not yet gated: its full run is queued. Lint and the switch ledger exit 0, and 301 hint, exam and own-point tests pass.
+One full run on the tree of `PR-8-NUMBERS-AND-BOXES`, which holds this patch: 22,560 tests, 22,558 pass, 0 fail, 2 skipped as on `main`. Lint, build and the switch ledger exit 0.

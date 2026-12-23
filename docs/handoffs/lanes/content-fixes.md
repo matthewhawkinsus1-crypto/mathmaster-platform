@@ -30,12 +30,12 @@ Every patch is on this branch. [`slice-patches/README.md`](../../../slice-patche
 | CONTENT-FIXES-13-EMPTY-BOXES | sample answers out of 40 empty boxes in Algebra 1 M3 T2 Lessons 4 and 5 (polish row 13) | gated; passed by audit eight |
 | CONTENT-FIXES-14-TOOL-TESTS | the test audit ten asked for on 7, and one on 6 | gated; passed by audit ten |
 | CONTENT-FIXES-15-MARKED-POINT | the marked point is refused as a student's own point | gated; passed by audit ten |
-| CONTENT-FIXES-16-HINT-WORDS | five exam hints that did not fit every number drawn, and a test, both from audit eight | passed by audit eight; its full run is the one on PR-8 |
+| CONTENT-FIXES-16-HINT-WORDS | five exam hints that did not fit every number drawn, and a test, both from audit eight | passed by audit eight; gated |
 | PR-1 to PR-4 | marking, 2-COURSE, 3 with 4, and 5, cut again for pull requests on `main` with #931 | gated: one full run on the last, which holds all four |
-| **PR-3 and PR-7, cut again** | a worked answer in one Algebra 2 Honors question used one set of numbers for every student; found by audit two | fixed, with a test over every lesson question that draws its numbers; one full run on all eight files is going |
+| **PR-3 and PR-7, cut again** | a worked answer in one Algebra 2 Honors question used one set of numbers for every student; found by audit two | fixed, with a test over every lesson question that draws its numbers; gated: one full run on all eight files is clean |
 | PR-5-TEST-PREP | 2-EXAM and 3-TO-5-EXAM as one file, on PR-4 | gated: its own full run is clean |
-| PR-6-TOOLS | 6, 7, 8, 14 and 15 as one file, on PR-5 | passed by audits eight and ten as separate patches; its own full run is going |
-| PR-7-HINTS, PR-8-NUMBERS-AND-BOXES | 9, 10, 11 and 16 as one file; 12 and 13 as another | passed by audit eight as separate patches; one full run is queued |
+| PR-6-TOOLS | 6, 7, 8, 14 and 15 as one file, on PR-5 | passed by audits eight and ten; gated |
+| PR-7-HINTS, PR-8-NUMBERS-AND-BOXES | 9, 10, 11 and 16 as one file; 12 and 13 as another | passed by audit eight; gated |
 | HINTS-GRADES-6-TO-8, six patches | a hint of its own for 649 grade 6 to 8 families; the note says why not 676 | not yet gated; cut again once the grades 6 to 8 lane's three patches are on `main` |
 
 **Ruled by the lead (22 December).** (1) A one-try SAT, ACT, TSIA2 or ASVAB simulation counts as a test already given. Corrections go forward only, in new versions, as their own patches. No stored attempt, score or review is changed. (2) This lane writes specific hints for the grade 6 to 8 families that share generic ones, about 100 to a patch. Up to three of those patches may share one full run.
@@ -164,3 +164,4 @@ Raised only.
 - Row 70: the leak check flags hints that use a number only as an instruction ("move 1 unit right").
 - **8-ROW-ORDER:** an interval recorded before the deploy still lists as "Row 4 → Row 1", while its panel says "Row 1 → Row 4" when edited.
 - **12-NUMBERS:** the new wrong option in `mm_asvab_mk_A_2D_constant_taken_upside_down` still has the error label `ratioReversed`.
+- **`lessonDrawnNumbers.test.mjs`** reads worked answers in lessons only. It does not read headlines, common errors, hints, feedback or the question banks. It also misses a line that mixes a drawn number with a wrong fixed one. Audits seven and eight looked wider by hand and found no such fault today.

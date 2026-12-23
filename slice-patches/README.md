@@ -36,7 +36,7 @@ Each patch's ledger is exact on its own base. Put several in one pull request an
 | `CONTENT-FIXES-13-EMPTY-BOXES.patch` | `CONTENT-FIXES-12-NUMBERS` (`5f31f694e`) | `3d705352a` | `426fd3b94` | `5f488a4d487262f088c46cef7f4fc185eefe77f7cd92d01f2904212a08aecc86` | gated | `docs/plans/content-fixes-13-empty-boxes.md` |
 | `CONTENT-FIXES-14-TOOL-TESTS.patch` | `CONTENT-FIXES-13-EMPTY-BOXES` (`3d705352a`) | `145d09011` | `dbbc2e6c4` | `5fd4ec307badf068dc962f5cabae1bcf9886e6e8492e0d18ddf27c5a644bb21f` | tests only; gated; passed by audit ten | `docs/plans/content-fixes-14-tool-tests.md` |
 | `CONTENT-FIXES-15-MARKED-POINT.patch` | `CONTENT-FIXES-14-TOOL-TESTS` (`145d09011`) | `af458f042` | `5ad87d239` | `b17f68882a362cf9d5b9ae178e5f3b7ab14d3bbfafeda53cfcf361925213237d` | gated; passed by audit ten | `docs/plans/content-fixes-15-marked-point.md` |
-| `CONTENT-FIXES-16-HINT-WORDS.patch` | `CONTENT-FIXES-15-MARKED-POINT` (`af458f042`) | `ab265828f` | `fcce8f2f5` | `67dce39eb36208f2633765be5bc4a5e41b63dbae390b9608ea8b57de511d1337` | not yet gated; covered by the run on PR-8 | `docs/plans/content-fixes-16-hint-words.md` |
+| `CONTENT-FIXES-16-HINT-WORDS.patch` | `CONTENT-FIXES-15-MARKED-POINT` (`af458f042`) | `ab265828f` | `fcce8f2f5` | `67dce39eb36208f2633765be5bc4a5e41b63dbae390b9608ea8b57de511d1337` | gated by the run on PR-8; passed by audit eight | `docs/plans/content-fixes-16-hint-words.md` |
 | `HINTS-GRADES-6-TO-8-1.patch` | `CONTENT-FIXES-8-ROW-ORDER` (`0fee722e9`) | `6d4040013` | `f18f6d013` | `00d4858859aeacb2fd40366d7f3939cb0f5d000c45942b31799099c2401d2a4f` | will be cut again on the new patch 3 | `docs/plans/hints-grades-6-to-8.md` |
 | `HINTS-GRADES-6-TO-8-2.patch` | `HINTS-GRADES-6-TO-8-1` (`6d4040013`) | `1db7e906b` | `cdf6d680a` | `08c66bc240262c3afb2c2fd1c3af642f289121c76c162894a3d8371f7f370723` | will be cut again on the new patch 3 | `docs/plans/hints-grades-6-to-8.md` |
 | `HINTS-GRADES-6-TO-8-3.patch` | `HINTS-GRADES-6-TO-8-2` (`1db7e906b`) | `3348516f5` | `c8f2a9a76` | `bf83e5865e2a5a68104d3dfc95875d22402b30a7c7b327dd4fa27fa49bcc0de5` | will be cut again on the new patch 3 | `docs/plans/hints-grades-6-to-8.md` |
@@ -61,10 +61,10 @@ Apply these in this order on `main` `06dfdc163` with pull request 931 merged. Ea
 
 **PR-3 was cut again.** Its first cut, `c35b4dc3fc75`, must not land. In the Absolute Value Transformations Bridge lesson, practice question 8 gives each student their own numbers, but the worked answer was written for one set. It was wrong for 33 of 40 students. Audit two found it. PR-7 was cut again too, for line positions only; PR-4, 5, 6 and 8 are the same files. `CONTENT-FIXES-4-EXPLANATIONS` in the first list still has the fault: land PR-3, not that file.
 
-**Gates.** The full runs below were on the trees before that change, which is one lesson and one new test file:
+**Gates.** The first two runs below were on the trees before that change, which is one lesson and one new test file:
 
 - PR-1 to PR-4: 22,348 tests, 0 fail.
 - PR-5: 22,440 tests, 0 fail.
-- One full run on the new tree of PR-8, which holds all eight files, is going. Wait for it before you merge PR-3 or anything after it.
+- PR-3 to PR-8 as they are now: one full run on the tree of PR-8, which holds all eight. 22,560 tests, 22,558 pass, 0 fail, 2 skipped as on `main`. Lint and build exit 0, and first load is within the baseline.
 
 The ledger and the writing check exit 0 for each file.
