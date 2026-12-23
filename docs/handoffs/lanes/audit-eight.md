@@ -113,6 +113,17 @@ From `claude/lane-polish-fixes` (`1c4b0fd3c`), eight files on main `e9327740c` w
 - My own full run on the last tree, in 12 parts: 22,254 tests, 22,252 pass, 0 fail, 2 skipped.
 - **The set is still not ready to land.** The lane says "The keyboard link is not printed" in file 04, one of audit nine's, fails the large-text browser walk that CI runs. My run has only the platform tests, so it could not show this. The set will be cut again.
 
+### New courses: a check of the printed key (`PRECALCULUS-F3B-KEY-CHECK`, tests only)
+
+sha256 `8cae62057c6a`, on `810158ec519c` (the head of `PRECALCULUS-F3-CIRCLE-ON-PAPER`), tree `43b0f51a0b76`. **TAKE.** Nothing is owed. It settles the one thing I asked for on that patch before the switch goes on.
+
+- It changes two files, both in `tests/browser`. No file of the app changes, so I did not build it again.
+- Each printed circle is found by its own question and measured from the drawing: which marks are filled, where the side ends, how far and which way the curve turns, and where the arrow points. The answers it compares with are worked by hand, and I agree with all seven. A student's circle must have none of these, and no empty box under it.
+- `newCourseWorksheet` exits 0 in GitHub's font, for the student, key and teacher copies.
+- **Seven faults of mine, all red:** the four that were green on the patch before, and three new ones (a whole turn lost, the arrow pointing back, the drawing upside down). Each failed for its own reason.
+- Ledger 0 against main `32a5b9bb41f4`; lint 0. The workflow files parse, with the same 99 jobs and steps as its base.
+- Not run by me: the full suite on this tree (the lane's: 22,318 tests, 22,316 pass, 0 fail, 2 skipped).
+
 ### New courses: the Unit Circle on paper (`PRECALCULUS-F3-CIRCLE-ON-PAPER`, switch off)
 
 sha256 `ef18be474a7c`, on `5d537ebc6b1b` (the head of `PRECALCULUS-F2-UNIT-CIRCLE-FIXES`), tree `6ca81088ff08`. **TAKE while the switch is off. One thing is owed before `NEW_COURSES` goes on.** Nothing I saw printed is wrong.
