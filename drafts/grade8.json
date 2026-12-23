@@ -1863,7 +1863,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.3B:gen-coordinate-image",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -1871,78 +1871,72 @@
       "calculatorPolicy": "inherit",
       "assessedConstruct": "8.3B",
       "taskType": "procedural",
-      "representation": "orderedPairs",
+      "representation": "verbal",
       "authoring": {
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A point $({{x}},{{y}})$ is dilated from the origin by scale factor {{k}}. Which image is correct?",
-      "choices": [
-        {
-          "id": "scaledPoint",
-          "label": "$({{xk}},{{yk}})$"
-        },
-        {
-          "id": "translated",
-          "label": "$({{xplus}},{{yplus}})$"
-        }
-      ],
+      "prompt": "Triangle $ABC$ is dilated by a scale factor of {{k}}. Side $AB$ is {{s}} units long and angle $A$ measures {{d}}°. Which statement about the image is true?",
       "responseFields": [
         {
           "id": "answer",
           "label": "Choose the correct answer",
           "inputProfile": "choice",
-          "expected": "scaledPoint"
+          "expected": "both"
         }
       ],
       "solutionReview": {
-        "headline": "A dilation from the origin multiplies both coordinates by the scale factor.",
+        "headline": "A dilation multiplies every length by the scale factor and keeps every angle.",
         "reasoning": [
-          "Multiply the $x$-coordinate by {{k}}.",
-          "Multiply the $y$-coordinate by {{k}} as well."
+          "The image of side $AB$ is ${{s}}\\times{{k}}={{sk}}$ units long.",
+          "Angles do not change, so the image of angle $A$ still measures {{d}}°."
         ],
-        "answerSummary": "$({{xk}},{{yk}})$"
+        "answerSummary": "Side $A'B'$ is {{sk}} units long and angle $A'$ measures {{d}}°."
       },
       "attemptFeedback": [
-        "Recheck the relationship and your operation before trying again."
+        "A dilation keeps the shape. What does that say about the angles?"
       ],
       "supportHints": [
-        "Use the quantities and relationships shown; then check your result."
+        "Think about lengths and angles separately. Which one does a dilation change?"
       ],
       "generator": {
         "parameters": {
-          "x": {
+          "s": {
             "type": "int",
-            "min": -8,
-            "max": 8,
-            "exclude": [
-              0
-            ]
+            "min": 3,
+            "max": 12
           },
-          "y": {
+          "d": {
             "type": "int",
-            "min": -8,
-            "max": 8,
-            "exclude": [
-              0
-            ]
+            "min": 15,
+            "max": 35
           },
           "k": {
             "type": "int",
             "min": 2,
-            "max": 6
+            "max": 5
           }
         },
         "derived": {
-          "xk": "x*k",
-          "yk": "y*k",
-          "xplus": "x+k",
-          "yplus": "y+k"
+          "sk": "s*k",
+          "dk": "d*k",
+          "sp": "s+k"
+        }
+      },
+      "choices": [
+        {
+          "id": "both",
+          "label": "Side $A'B'$ is {{sk}} units long and angle $A'$ measures {{d}}°."
         },
-        "constraints": [
-          "k!=2 || x!=2 || y!=2"
-        ]
-      }
+        {
+          "id": "angles",
+          "label": "Side $A'B'$ is {{sk}} units long and angle $A'$ measures {{dk}}°."
+        },
+        {
+          "id": "added",
+          "label": "Side $A'B'$ is {{sp}} units long and angle $A'$ measures {{d}}°."
+        }
+      ]
     },
     {
       "id": "mm_gen_8_8_3B_angle-preserved",
@@ -2027,7 +2021,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.3B:gen-table-coordinate",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -2040,59 +2034,40 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Complete the coordinate table for a dilation by factor {{k}} from the origin. Find the image $x$-coordinate of $({{x}},{{y}})$.",
-      "stimulus": {
-        "table": {
-          "headers": [
-            "Point",
-            "Original",
-            "Image"
-          ],
-          "rows": [
-            [
-              "P",
-              "({{x}}, {{y}})",
-              "(?, {{yk}})"
-            ]
-          ]
-        }
-      },
+      "prompt": "A figure is dilated. The table shows side lengths before and after. Find the missing length.",
       "responseFields": [
         {
           "id": "answer",
           "label": "Answer",
           "inputProfile": "number",
-          "expected": "{{xk}}"
+          "expected": "{{bk}}"
         }
       ],
       "solutionReview": {
-        "headline": "Coordinate dilation multiplies each coordinate by the same factor.",
+        "headline": "Every side of the image is the same number of times as long.",
         "reasoning": [
-          "The $x$ coordinate is {{x}}.",
-          "${{x}}({{k}})={{xk}}$."
+          "Side $AB$ gives the scale factor: ${{ak}}\\div{{a}}={{k}}$.",
+          "So the missing side is ${{b}}\\times{{k}}={{bk}}$ units."
         ],
-        "answerSummary": "{{xk}}"
+        "answerSummary": "{{bk}}"
       },
       "attemptFeedback": [
-        "Recheck the relationship and your operation before trying again."
+        "Divide an image length by its original length. Use that number on the other side."
       ],
       "supportHints": [
-        "Use the quantities and relationships shown; then check your result."
+        "Use the side whose two lengths you know to find the scale factor."
       ],
       "generator": {
         "parameters": {
-          "x": {
+          "a": {
             "type": "int",
-            "min": -10,
-            "max": 10,
-            "exclude": [
-              0
-            ]
-          },
-          "y": {
-            "type": "int",
-            "min": -10,
+            "min": 2,
             "max": 10
+          },
+          "b": {
+            "type": "int",
+            "min": 3,
+            "max": 12
           },
           "k": {
             "type": "int",
@@ -2101,8 +2076,32 @@
           }
         },
         "derived": {
-          "xk": "x*k",
-          "yk": "y*k"
+          "ak": "a*k",
+          "bk": "b*k"
+        },
+        "constraints": [
+          "a!=b"
+        ]
+      },
+      "stimulus": {
+        "table": {
+          "headers": [
+            "Side",
+            "Original length",
+            "Image length"
+          ],
+          "rows": [
+            [
+              "$AB$",
+              "{{a}}",
+              "{{ak}}"
+            ],
+            [
+              "$BC$",
+              "{{b}}",
+              "?"
+            ]
+          ]
         }
       }
     },
@@ -2114,7 +2113,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.3B:gen-reverse-factor",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -2127,7 +2126,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A point $({{x}},{{y}})$ maps to $({{xk}},{{yk}})$ under a dilation from the origin. What is the scale factor?",
+      "prompt": "A side of a triangle is {{x}} units long. After a dilation, the matching side of the image is {{xk}} units long. What is the scale factor?",
       "responseFields": [
         {
           "id": "answer",
@@ -2137,30 +2136,25 @@
         }
       ],
       "solutionReview": {
-        "headline": "Compare corresponding coordinates to recover the scale factor.",
+        "headline": "The scale factor compares an image length with its original length.",
         "reasoning": [
-          "${{xk}}/{{x}}={{k}}$.",
-          "The same ratio appears in the $y$-coordinates."
+          "Divide the image length by the original length: ${{xk}}\\div{{x}}={{k}}$.",
+          "Check: ${{x}}\\times{{k}}={{xk}}$."
         ],
         "answerSummary": "{{k}}"
       },
       "attemptFeedback": [
-        "Recheck the relationship and your operation before trying again."
+        "Compare the two lengths by dividing, not by subtracting."
       ],
       "supportHints": [
-        "Use the quantities and relationships shown; then check your result."
+        "How many times as long is the image side as the original side?"
       ],
       "generator": {
         "parameters": {
           "x": {
             "type": "int",
-            "min": 1,
-            "max": 8
-          },
-          "y": {
-            "type": "int",
-            "min": 1,
-            "max": 8
+            "min": 2,
+            "max": 12
           },
           "k": {
             "type": "int",
@@ -2169,8 +2163,7 @@
           }
         },
         "derived": {
-          "xk": "x*k",
-          "yk": "y*k"
+          "xk": "x*k"
         }
       }
     },
@@ -11643,7 +11636,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.10A:gen-translate-point",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -11656,40 +11649,35 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Point $({{x}},{{y}})$ is translated {{dx}} unit{{dx|plural}} right and {{dy}} unit{{dy|plural}} up. What is the $x$-coordinate of its image?",
+      "prompt": "A segment {{L}} units long is translated {{dx}} unit{{dx|plural}} right and {{dy}} unit{{dy|plural}} up. How many units long is its image?",
       "responseFields": [
         {
           "id": "answer",
           "label": "Answer",
           "inputProfile": "number",
-          "expected": "{{xp}}"
+          "expected": "{{L}}"
         }
       ],
       "solutionReview": {
-        "headline": "A translation adds the same displacement to every point.",
+        "headline": "A translation moves a figure without changing its size.",
         "reasoning": [
-          "Add {{dx}} to the original $x$-coordinate {{x}}.",
-          "The image $x$-coordinate is {{xp}}."
+          "Every point of the segment moves the same distance in the same direction.",
+          "So the image has the same length as the original, {{L}} units."
         ],
-        "answerSummary": "{{xp}}"
+        "answerSummary": "{{L}}"
       },
       "attemptFeedback": [
-        "Recheck the relationship and your operation before trying again."
+        "The moves right and up tell where the segment goes, not how long it is."
       ],
       "supportHints": [
-        "Use the quantities and relationships shown; then check your result."
+        "Does sliding a segment stretch it?"
       ],
       "generator": {
         "parameters": {
-          "x": {
+          "L": {
             "type": "int",
-            "min": -10,
-            "max": 10
-          },
-          "y": {
-            "type": "int",
-            "min": -10,
-            "max": 10
+            "min": 3,
+            "max": 20
           },
           "dx": {
             "type": "int",
@@ -11702,10 +11690,9 @@
             "max": 8
           }
         },
-        "derived": {
-          "xp": "x+dx",
-          "yp": "y+dy"
-        }
+        "constraints": [
+          "L!=dx+dy"
+        ]
       }
     },
     {
@@ -11783,7 +11770,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.10A:gen-rotation-table",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -11796,67 +11783,62 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A point $({{x}},{{y}})$ is rotated $180^\\circ$ about the origin. Find the image $y$-coordinate.",
-      "stimulus": {
-        "table": {
-          "headers": [
-            "Transformation",
-            "Original",
-            "Image"
-          ],
-          "rows": [
-            [
-              "180° rotation",
-              "({{x}}, {{y}})",
-              "({{nx}}, ?)"
-            ]
-          ]
-        }
-      },
+      "prompt": "A triangle is rotated 180°. The table compares its angles before and after. Find the missing measure, in degrees.",
       "responseFields": [
         {
           "id": "answer",
           "label": "Answer",
           "inputProfile": "number",
-          "expected": "{{ny}}"
+          "expected": "{{b}}"
         }
       ],
       "solutionReview": {
-        "headline": "A 180-degree rotation negates both coordinates.",
+        "headline": "A rotation keeps every angle measure.",
         "reasoning": [
-          "The rule is $(x,y)\\to(-x,-y)$.",
-          "So $y={{y}}$ becomes {{ny}}."
+          "Angle $A$ measures {{a}}° before and after the turn.",
+          "Angle $B$ stays {{b}}° in the same way."
         ],
-        "answerSummary": "{{ny}}"
+        "answerSummary": "{{b}}"
       },
       "attemptFeedback": [
-        "Recheck the relationship and your operation before trying again."
+        "A turn changes the position of the triangle. Look at what stays the same for angle A."
       ],
       "supportHints": [
-        "Use the quantities and relationships shown; then check your result."
+        "What happens to the size of a figure when it turns?"
       ],
       "generator": {
         "parameters": {
-          "x": {
+          "a": {
             "type": "int",
-            "min": -10,
-            "max": 10,
-            "exclude": [
-              0
-            ]
+            "min": 25,
+            "max": 60
           },
-          "y": {
+          "b": {
             "type": "int",
-            "min": -10,
-            "max": 10,
-            "exclude": [
-              0
-            ]
+            "min": 61,
+            "max": 95
           }
-        },
-        "derived": {
-          "nx": "-x",
-          "ny": "-y"
+        }
+      },
+      "stimulus": {
+        "table": {
+          "headers": [
+            "Angle",
+            "Before",
+            "After"
+          ],
+          "rows": [
+            [
+              "$A$",
+              "{{a}}°",
+              "{{a}}°"
+            ],
+            [
+              "$B$",
+              "{{b}}°",
+              "?"
+            ]
+          ]
         }
       }
     },
@@ -11868,7 +11850,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.10A:gen-reverse-translation",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -11881,60 +11863,56 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A point $({{x}},{{y}})$ becomes $({{xp}},{{yp}})$ after a translation. What number was added to the $x$-coordinate? Use a negative number for a move left.",
+      "prompt": "The vertices $A$, $B$, $C$ of a triangle go clockwise. One transformation makes an image of the same size, and $A'$, $B'$, $C'$ go counterclockwise. The image of a side {{n}} units long is {{n}} units long. Which transformation could it be?",
       "responseFields": [
         {
           "id": "answer",
-          "label": "Answer",
-          "inputProfile": "number",
-          "expected": "{{dx}}"
+          "label": "Choose the correct answer",
+          "inputProfile": "choice",
+          "expected": "reflection"
         }
       ],
       "solutionReview": {
-        "headline": "Subtract original coordinates from image coordinates to recover a translation.",
+        "headline": "Only a reflection reverses orientation and keeps size.",
         "reasoning": [
-          "Horizontal displacement is ${{xp}}-{{x}}$.",
-          "That difference is {{dx}}."
+          "The side is still {{n}} units long, so the image is congruent. That rules out the dilation.",
+          "The order of the vertices changed from clockwise to counterclockwise. A translation and a rotation keep the order, and a reflection reverses it."
         ],
-        "answerSummary": "{{dx}}"
+        "answerSummary": "A reflection"
       },
       "attemptFeedback": [
-        "Recheck the relationship and your operation before trying again."
+        "Check two facts: the size stayed the same, and the order of the vertices changed."
       ],
       "supportHints": [
-        "Use the quantities and relationships shown; then check your result."
+        "Which transformation gives a mirror image?"
       ],
       "generator": {
         "parameters": {
-          "x": {
+          "n": {
             "type": "int",
-            "min": -10,
-            "max": 10
-          },
-          "y": {
-            "type": "int",
-            "min": -10,
-            "max": 10
-          },
-          "dx": {
-            "type": "int",
-            "min": -8,
-            "max": 8,
-            "exclude": [
-              0
-            ]
-          },
-          "dy": {
-            "type": "int",
-            "min": -8,
-            "max": 8
+            "min": 3,
+            "max": 20
           }
-        },
-        "derived": {
-          "xp": "x+dx",
-          "yp": "y+dy"
         }
-      }
+      },
+      "choices": [
+        {
+          "id": "reflection",
+          "label": "A reflection"
+        },
+        {
+          "id": "translation",
+          "label": "A translation"
+        },
+        {
+          "id": "rotation",
+          "label": "A rotation"
+        },
+        {
+          "id": "dilation",
+          "label": "A dilation by factor 2"
+        }
+      ]
     },
     {
       "id": "mm_gen_8_8_10A_dilation-contrast",
@@ -13138,7 +13116,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.11A:gen-trend-predict",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -13151,51 +13129,64 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A scatterplot trend is modeled by $y={{m|coef}}x+{{b}}$. What value does it predict at $x={{x}}$?",
+      "prompt": "A class plots practice time on the $x$-axis and quiz score on the $y$-axis. A student who practiced {{x}} hours scored {{y}}. Which point shows this student on the scatterplot?",
       "responseFields": [
         {
           "id": "answer",
-          "label": "Answer",
-          "inputProfile": "number",
-          "expected": "{{y}}"
+          "label": "Choose the correct answer",
+          "inputProfile": "choice",
+          "expected": "point"
         }
       ],
       "solutionReview": {
-        "headline": "A fitted linear trend can be used to estimate values.",
+        "headline": "Each point of a scatterplot shows both facts about one student.",
         "reasoning": [
-          "Substitute $x={{x}}$.",
-          "The model gives $y={{y}}$."
+          "Practice time is on the $x$-axis, so {{x}} comes first.",
+          "The score is on the $y$-axis, so {{y}} comes second."
         ],
-        "answerSummary": "{{y}}"
+        "answerSummary": "$({{x}},{{y}})$"
       },
       "attemptFeedback": [
-        "Recheck the relationship and your operation before trying again."
+        "Write the $x$-axis number first and the $y$-axis number second."
       ],
       "supportHints": [
-        "Use the quantities and relationships shown; then check your result."
+        "Which fact goes on the $x$-axis?"
       ],
       "generator": {
         "parameters": {
-          "m": {
-            "type": "int",
-            "min": 1,
-            "max": 8
-          },
-          "b": {
-            "type": "int",
-            "min": 1,
-            "max": 30
-          },
           "x": {
             "type": "int",
             "min": 2,
             "max": 12
+          },
+          "y": {
+            "type": "int",
+            "min": 60,
+            "max": 100
           }
         },
         "derived": {
-          "y": "m*x+b"
+          "sum": "x+y"
         }
-      }
+      },
+      "choices": [
+        {
+          "id": "point",
+          "label": "$({{x}},{{y}})$"
+        },
+        {
+          "id": "swap",
+          "label": "$({{y}},{{x}})$"
+        },
+        {
+          "id": "sum",
+          "label": "$({{x}},{{sum}})$"
+        },
+        {
+          "id": "zero",
+          "label": "$(0,{{y}})$"
+        }
+      ]
     },
     {
       "id": "mm_gen_8_8_11A_table-pattern",

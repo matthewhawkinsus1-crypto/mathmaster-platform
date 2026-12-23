@@ -86,7 +86,7 @@ const U5 = {
 
 const unit5 = unit(5, '3×3 systems and matrices', U5, [
   item('tgp-u5-1', {
-    standards: ['A2.3B'], dok: 2, band: 1, actions: ['solveSystem'],
+    standards: ['A.5C'], dok: 2, band: 1, actions: ['solveSystem'],
     prompt: 'Solve the system $2x + y = 11$ and $x - y = 1$ by elimination. Check your ordered pair in both equations.',
     tool: { method: 'elimination', equations: ['2x + y = 11', 'x - y = 1'], variables: ['x', 'y'], requireVerification: true },
     example: U5.twoByTwo,
@@ -728,7 +728,7 @@ const unit8 = unit(8, 'Factoring', U8, [
     ], '3x²(2x + 3)', 'Taking out only 3 or only x²: the GCF has both the number and the variable part.'],
   }),
   item('tgp-u8-2', {
-    standards: ['A2.7E'], dok: 1, band: 1, actions: ['factorPolynomial'],
+    standards: ['A.10E'], dok: 1, band: 1, actions: ['factorPolynomial'],
     prompt: 'Factor $x^2 + 7x + 12$. Find two numbers that multiply to 12 and add to 7.',
     tool: { polynomial: { coefficients: [1, 7, 12] } },
     example: U8.trinomial,
@@ -747,7 +747,7 @@ const unit8 = unit(8, 'Factoring', U8, [
     ], '(x + 3)(x + 4)', 'Choosing 2 and 6 because they multiply to 12: the pair also has to add to 7.'],
   }),
   item('tgp-u8-3', {
-    standards: ['A2.7E'], dok: 2, band: 2, actions: ['factorPolynomial'],
+    standards: ['A.10E'], dok: 2, band: 2, actions: ['factorPolynomial'],
     prompt: 'Factor $x^2 - 2x - 15$. Find two numbers that multiply to $-15$ and add to $-2$.',
     tool: { polynomial: { coefficients: [1, -2, -15] } },
     example: U8.signs,
@@ -766,7 +766,7 @@ const unit8 = unit(8, 'Factoring', U8, [
     ], '(x + 3)(x − 5)', 'Writing (x − 3)(x + 5): that multiplies out to x² + 2x − 15, with the wrong sign on the middle term.'],
   }),
   item('tgp-u8-4', {
-    standards: ['A2.7E'], dok: 2, band: 2, actions: ['factorPolynomial'],
+    standards: ['A.10F'], dok: 2, band: 2, actions: ['factorPolynomial'],
     prompt: 'Factor $x^2 - 49$. Its middle term is $0x$, so find two numbers that multiply to $-49$ and add to 0.',
     tool: { polynomial: { coefficients: [1, 0, -49] } },
     example: U8.squares,
@@ -809,7 +809,7 @@ const unit8 = unit(8, 'Factoring', U8, [
     ], 'GCF: 5x² + 10x, 7x³ − 21x. Squares: x² − 36, 4x² − 9. Trinomial: x² + 9x + 20, x² − 4x − 12. Cubes: x³ + 8, 27x³ − 1', 'Putting x³ + 8 with the squares: 8 is 2³, a cube, and a sum of squares would not factor anyway.'],
   }),
   item('tgp-u8-6', {
-    standards: ['A2.7E'], dok: 2, band: 3, actions: ['multipleResponses'],
+    standards: ['A.10E'], dok: 2, band: 3, actions: ['multipleResponses'],
     prompt: 'Factor $3x^2 + 8x + 4$ with the $ac$ method, one step at a time.',
     tool: {
       responses: [

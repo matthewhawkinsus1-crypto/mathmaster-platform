@@ -2499,7 +2499,7 @@
       },
       {
        "framework": "teks",
-       "code": "A2.6B",
+       "code": "A2.4F",
        "role": "secondary"
       }
      ],
@@ -4153,11 +4153,6 @@
        "framework": "teks",
        "code": "A2.7G",
        "role": "primary"
-      },
-      {
-       "framework": "teks",
-       "code": "A2.6B",
-       "role": "secondary"
       }
      ],
      "questionWeight": 2.75,
@@ -4756,11 +4751,6 @@
        "framework": "teks",
        "code": "A2.7G",
        "role": "primary"
-      },
-      {
-       "framework": "teks",
-       "code": "A2.6B",
-       "role": "secondary"
       }
      ],
      "questionWeight": 1.5,

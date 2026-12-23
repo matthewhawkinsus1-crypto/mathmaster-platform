@@ -9962,24 +9962,24 @@
       "id": "mm_gen_7_7_10A_reverse-total",
       "active": true,
       "alignmentKeys": [
-        "texas:7.10A"
+        "texas:7.11A"
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.10A:gen-reverse-total",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
       "dok": 2,
       "calculatorPolicy": "inherit",
-      "assessedConstruct": "7.10A",
+      "assessedConstruct": "7.11A",
       "taskType": "reverseReasoning",
       "representation": "symbolic",
       "authoring": {
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A situation is modeled by ${{m}}x-{{b}}={{total}}$. Write the equivalent condition after adding {{b}} to both sides.",
+      "prompt": "Add {{b}} to both sides of ${{m}}x-{{b}}={{total}}$. Write the new equation.",
       "responseFields": [
         {
           "id": "answer",
@@ -9989,10 +9989,10 @@
         }
       ],
       "solutionReview": {
-        "headline": "Equivalent equations preserve the constraint while undoing one operation.",
+        "headline": "Adding the same number to both sides keeps the equation true.",
         "reasoning": [
           "Add {{b}} to each side.",
-          "The equivalent condition is ${{m}}x={{rhs}}$."
+          "The new equation is ${{m}}x={{rhs}}$."
         ],
         "answerSummary": "{{m}}x={{rhs}}"
       },

@@ -1762,7 +1762,7 @@
             },
             {
               "framework": "teks",
-              "code": "A2.6B",
+              "code": "A2.4F",
               "role": "secondary"
             }
           ],
@@ -2972,11 +2972,6 @@
               "framework": "teks",
               "code": "A2.7G",
               "role": "primary"
-            },
-            {
-              "framework": "teks",
-              "code": "A2.6B",
-              "role": "secondary"
             }
           ],
           "studentActions": [
@@ -3539,11 +3534,6 @@
               "framework": "teks",
               "code": "A2.7G",
               "role": "primary"
-            },
-            {
-              "framework": "teks",
-              "code": "A2.6B",
-              "role": "secondary"
             }
           ],
           "studentActions": [

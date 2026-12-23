@@ -532,8 +532,8 @@ export const REVIEW_TASKS = [
   }),
   task({
     id: 18,
-    standard: 'A2.7H',
-    secondary: ['A2.7G'],
+    standard: 'A2.4F',
+    secondary: ['A2.7H'],
     prompt: 'Model a real-world scenario. Accident investigators estimate a car’s speed from its skid marks with the model $s = \\sqrt{24d}$, where $s$ is the speed in miles per hour and $d$ is the length of the skid in feet. (a) A car left a 150-foot skid. How fast was it going? (b) A driver says they were going 36 mph. How long a skid does the model predict? (c) To double the speed, how many times as long is the skid?',
     responses: [
       number('speed', '(a) Speed, in miles per hour', 60),

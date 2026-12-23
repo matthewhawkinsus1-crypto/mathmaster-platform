@@ -93,15 +93,15 @@ test('it compiles as the Assignment Creator compiles it, and Pre-Flight shows a 
 
 const UNIT_PLAN = [
   ['Unit 1 — Interval notation, domain and range', 6, ['A2.7I']],
-  ['Unit 2 — Parent functions and transformations', 6, ['A2.2A']],
-  ['Unit 3 — Inverses, operations on functions and composition', 7, ['A2.2B', 'A2.2D']],
+  ['Unit 2 — Parent functions and transformations', 6, ['A.7A', 'A.7C', 'A2.2A', 'A2.4C', 'A2.6A']],
+  ['Unit 3 — Inverses, operations on functions and composition', 7, ['A2.2B', 'A2.2D', 'A2.7B']],
   ['Unit 4 — Absolute value: graphs, equations and inequalities', 8, ['A2.6C', 'A2.6D', 'A2.6E', 'A2.6F']],
-  ['Unit 5 — 3×3 systems and matrices', 7, ['A2.3A', 'A2.3B']],
+  ['Unit 5 — 3×3 systems and matrices', 7, ['A.5C', 'A2.3A', 'A2.3B']],
   ['Unit 6 — Operations on polynomials', 5, ['A2.7B']],
   ['Unit 7 — Dividing polynomials; the Remainder and Factor Theorems', 8, ['A2.7C', 'A2.7D']],
-  ['Unit 8 — Factoring', 7, ['A2.7E']],
+  ['Unit 8 — Factoring', 7, ['A.10E', 'A.10F', 'A2.7E']],
   ['Unit 9 — nth roots and operations with radical expressions', 7, ['A2.7G']],
-  ['Unit 10 — Rational exponents', 5, ['A2.7G']],
+  ['Unit 10 — Rational exponents', 5, ['A.11B', 'A2.7G']],
   ['Unit 11 — Solving radical equations', 6, ['A2.4G', 'A2.6B', 'A2.7H']],
 ];
 

@@ -175,12 +175,17 @@
         },
         {
           "questionId": "fp-wu-3",
-          "standard": "A2.7E",
+          "standard": "A.10E",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A2.7E",
+              "code": "A.10E",
               "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A2.7E",
+              "role": "secondary"
             }
           ],
           "studentActions": [
@@ -488,12 +493,17 @@
         },
         {
           "questionId": "fp-cw-4",
-          "standard": "A2.7E",
+          "standard": "A.10E",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A2.7E",
+              "code": "A.10E",
               "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A2.7E",
+              "role": "secondary"
             }
           ],
           "studentActions": [
@@ -1433,12 +1443,17 @@
         },
         {
           "questionId": "fp-p-5",
-          "standard": "A2.7E",
+          "standard": "A.10E",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A2.7E",
+              "code": "A.10E",
               "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A2.7E",
+              "role": "secondary"
             }
           ],
           "studentActions": [
@@ -1494,12 +1509,17 @@
         },
         {
           "questionId": "fp-p-6",
-          "standard": "A2.7E",
+          "standard": "A.10E",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A2.7E",
+              "code": "A.10E",
               "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A2.7E",
+              "role": "secondary"
             }
           ],
           "studentActions": [
@@ -1556,12 +1576,17 @@
         },
         {
           "questionId": "fp-p-7",
-          "standard": "A2.7E",
+          "standard": "A.10E",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A2.7E",
+              "code": "A.10E",
               "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A2.7E",
+              "role": "secondary"
             }
           ],
           "studentActions": [
@@ -1658,12 +1683,17 @@
         },
         {
           "questionId": "fp-p-8",
-          "standard": "A2.7E",
+          "standard": "A.10E",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A2.7E",
+              "code": "A.10E",
               "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A2.7E",
+              "role": "secondary"
             }
           ],
           "studentActions": [

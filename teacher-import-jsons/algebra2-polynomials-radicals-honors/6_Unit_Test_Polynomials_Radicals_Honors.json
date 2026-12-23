@@ -1538,16 +1538,16 @@
         },
         {
           "questionId": "a2h-prt-review-18",
-          "standard": "A2.7H",
+          "standard": "A2.4F",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A2.7H",
+              "code": "A2.4F",
               "role": "primary"
             },
             {
               "framework": "teks",
-              "code": "A2.7G",
+              "code": "A2.7H",
               "role": "secondary"
             }
           ],

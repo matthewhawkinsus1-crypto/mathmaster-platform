@@ -29,12 +29,17 @@
       "questions": [
         {
           "questionId": "fph-wu-1",
-          "standard": "A2.7E",
+          "standard": "A.10E",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A2.7E",
+              "code": "A.10E",
               "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A2.7E",
+              "role": "secondary"
             }
           ],
           "studentActions": [
@@ -202,12 +207,17 @@
         },
         {
           "questionId": "fph-wu-3",
-          "standard": "A2.7E",
+          "standard": "A.10E",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A2.7E",
+              "code": "A.10E",
               "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A2.7E",
+              "role": "secondary"
             }
           ],
           "studentActions": [

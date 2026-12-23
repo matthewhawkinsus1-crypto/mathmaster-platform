@@ -2234,11 +2234,11 @@
       "questions": [
         {
           "questionId": "tgp-u2-1",
-          "standard": "A2.2A",
+          "standard": "A.7A",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A2.2A",
+              "code": "A.7A",
               "role": "primary"
             }
           ],
@@ -2346,11 +2346,11 @@
         },
         {
           "questionId": "tgp-u2-3",
-          "standard": "A2.2A",
+          "standard": "A.7C",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A2.2A",
+              "code": "A.7C",
               "role": "primary"
             }
           ],
@@ -2408,11 +2408,11 @@
         },
         {
           "questionId": "tgp-u2-4",
-          "standard": "A2.2A",
+          "standard": "A2.4C",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A2.2A",
+              "code": "A2.4C",
               "role": "primary"
             }
           ],
@@ -2471,11 +2471,11 @@
         },
         {
           "questionId": "tgp-u2-5",
-          "standard": "A2.2A",
+          "standard": "A.7C",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A2.2A",
+              "code": "A.7C",
               "role": "primary"
             }
           ],
@@ -2538,11 +2538,11 @@
         },
         {
           "questionId": "tgp-u2-6",
-          "standard": "A2.2A",
+          "standard": "A2.6A",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A2.2A",
+              "code": "A2.6A",
               "role": "primary"
             }
           ],
@@ -2791,11 +2791,11 @@
         },
         {
           "questionId": "tgp-u3-4",
-          "standard": "A2.2D",
+          "standard": "A2.7B",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A2.2D",
+              "code": "A2.7B",
               "role": "primary"
             }
           ],
@@ -2850,11 +2850,11 @@
         },
         {
           "questionId": "tgp-u3-5",
-          "standard": "A2.2D",
+          "standard": "A2.7B",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A2.2D",
+              "code": "A2.7B",
               "role": "primary"
             }
           ],
@@ -3609,11 +3609,11 @@
       "questions": [
         {
           "questionId": "tgp-u5-1",
-          "standard": "A2.3B",
+          "standard": "A.5C",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A2.3B",
+              "code": "A.5C",
               "role": "primary"
             }
           ],
@@ -4959,11 +4959,11 @@
         },
         {
           "questionId": "tgp-u8-2",
-          "standard": "A2.7E",
+          "standard": "A.10E",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A2.7E",
+              "code": "A.10E",
               "role": "primary"
             }
           ],
@@ -5020,11 +5020,11 @@
         },
         {
           "questionId": "tgp-u8-3",
-          "standard": "A2.7E",
+          "standard": "A.10E",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A2.7E",
+              "code": "A.10E",
               "role": "primary"
             }
           ],
@@ -5081,11 +5081,11 @@
         },
         {
           "questionId": "tgp-u8-4",
-          "standard": "A2.7E",
+          "standard": "A.10F",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A2.7E",
+              "code": "A.10F",
               "role": "primary"
             }
           ],
@@ -5283,11 +5283,11 @@
         },
         {
           "questionId": "tgp-u8-6",
-          "standard": "A2.7E",
+          "standard": "A.10E",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A2.7E",
+              "code": "A.10E",
               "role": "primary"
             }
           ],
@@ -6287,11 +6287,11 @@
         },
         {
           "questionId": "tgp-u10-2",
-          "standard": "A2.7G",
+          "standard": "A.11B",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A2.7G",
+              "code": "A.11B",
               "role": "primary"
             }
           ],
@@ -6360,11 +6360,11 @@
         },
         {
           "questionId": "tgp-u10-3",
-          "standard": "A2.7G",
+          "standard": "A.11B",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A2.7G",
+              "code": "A.11B",
               "role": "primary"
             }
           ],

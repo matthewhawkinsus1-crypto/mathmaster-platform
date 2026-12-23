@@ -113,11 +113,11 @@
         },
         {
           "questionId": "srh-wu-2",
-          "standard": "A2.4F",
+          "standard": "A2.7B",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A2.4F",
+              "code": "A2.7B",
               "role": "primary"
             }
           ],

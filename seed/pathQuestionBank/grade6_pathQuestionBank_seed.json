@@ -16056,17 +16056,17 @@
       "id": "mm_gen_6_6_9A_which-operation-undoes-it",
       "active": true,
       "alignmentKeys": [
-        "texas:6.9A"
+        "texas:6.10A"
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.9A:gen-which-operation-undoes-it",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 3,
       "dok": 3,
       "calculatorPolicy": "inherit",
-      "assessedConstruct": "6.9A",
+      "assessedConstruct": "6.10A",
       "authoring": {
         "source": "MathMaster generative Path authoring",
         "kit": 4

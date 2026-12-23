@@ -3020,11 +3020,11 @@
         },
         {
           "questionId": "tg-u5-q3",
-          "standard": "A.2F",
+          "standard": "A.2E",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A.2F",
+              "code": "A.2E",
               "role": "primary"
             },
             {
