@@ -124,6 +124,19 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 
 ## Latest, newest first
 
+### 23 December, 20:59 UTC: every check with no browser is green on `5083a3cd6aac`
+
+Main was still `5083a3cd6aac` at 20:58. All on tree `6c7196092922`: the ten patches and join A1 to B6.
+
+| Check | Result |
+|---|---|
+| Whole platform suite, four shards | exit 0 each; 22,532 tests, 0 fail, 2 skipped |
+| `tests/tools` | exit 0; 2,031 tests, 0 fail |
+| Emulator suites: CI's 38 and this lane's four more | 42 of 42 exit 0 |
+| Plain checks, both builds, first-load budget, lint, real-item audit, interactive capabilities | 22 of 22 exit 0 |
+
+**Running:** the 70 browser jobs, begun 20:58, two at a time. None has a result yet.
+
 ### 23 December, 19:41 UTC: the last stage begins, on `5083a3cd6aac`
 
 **Browser results on `716113f5d045`, tree `e7389616e22f`, CI's fonts, rig `5b720c821`: 12 passed, 1 red that is the rig's own, 2 with no result.**
