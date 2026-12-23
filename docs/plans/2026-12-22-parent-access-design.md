@@ -315,7 +315,7 @@ A web page of its own, made for a phone first. Example, with made-up names:
 1. The district loads its list: the parent's name and email, the child's district number, **access yes or no**, and an optional end date.
 2. The parent goes to the families page and types their email. **The page always gives the same answer, in the same time,** and sends the email afterwards. So nobody can use it to find out who is on the list.
 3. The link works once, for a short time.
-4. The server checks the link or the Google sign-in, then checks the list. It starts a session for a **parent identity that the server itself makes, with no email in it.** It is never the student's account or a teacher's. This matters because the sign-in provider normally keeps one account for one email, so a teacher who is also a parent would otherwise land in their teacher account. The email stays only on our own parent record.
+4. The server checks the link or the Google sign-in, then checks the list. It starts a session for a **parent identity that the server itself makes, with no email in it.** It is never the student's account or a teacher's. This matters because the sign-in provider normally keeps one account for one email, so a teacher who is also a parent would otherwise land in their teacher account. On our side, the email is only on our own parent record. **The sign-in provider also keeps an ordinary account of its own for that address,** made when the parent uses its emailed link or Google. We give that account no role, and we remove it when the parent leaves.
 5. **Every page asks the list again.** When the district says no, the next page refuses.
 
 ### Who runs the list
@@ -330,20 +330,22 @@ A web page of its own, made for a phone first. Example, with made-up names:
 | Change | What happens |
 | --- | --- |
 | The child moves to another class | The parent sees the new class. The tie is to the child, and the class is looked up each time. |
-| The child leaves, or their account is turned off | Access ends. |
+| The child leaves, or their account is turned off | Access ends. If no other child is tied to the parent, their provider account is removed too (see below). |
 | A court order, or a guardian changes | The district sets **no**. The next page refuses. We store no reason. |
 | The student turns 18 | The district decides and sends **no** or an end date. We hold no birth date. |
 | Two student accounts are combined | The ties move to the account that is kept. |
-| A student is deleted | Their ties go too. A parent account with no child left is deleted. |
+| A student is deleted | Their ties go too. A parent account with no child left is deleted, and so is its provider account (see below). |
 | The school year ends | Stays open until 30 days after, unless the district ends it sooner. |
-| The district's contract ends | Parent records leave with the district's export and are deleted with its data. |
+| The district's contract ends | Parent records leave with the district's export and are deleted with its data. The provider accounts are removed in the same step (see below). |
+
+**Removing the provider account:** only when that address belongs to nobody else on the platform. If a teacher, a student, or a parent in another district uses the same address, the account stays, because removing it would lock that person out.
 
 ### How it is kept safe
 
 1. **We name who is let in, not who is kept out.** A parent may use only the functions on a short list. Teachers, students and administrators keep what they have. An account with no role yet gets no more than it needs to finish signing in.
    - **Size:** the audit counted 252 server functions that a browser can call, and 4 more administrator functions in `functions-path-admin/`. Scheduled jobs are extra.
    - **Where the check goes:** the one wrapper in `functions/lib/districtRequest.js`. **That wrapper is written never to refuse anyone,** with one exception behind a switch, so refusing there changes its rule. **It needs the integrator's yes by name.**
-   - **Outside the wrapper:** three web addresses (`oauthCallback`, `resolveLaunchToken`, `resolveClassroomSectionLaunchToken`) and the 4 administrator functions. Each needs its own check. A test already lists what sits outside (`tests/platform/districtRequestCoverage.test.mjs`), and L1 builds on it.
+   - **Outside the wrapper:** three web addresses (`oauthCallback`, `resolveLaunchToken`, `resolveClassroomSectionLaunchToken`) and the 4 administrator functions. Each is tested on its own. A test already lists what sits outside (`tests/platform/districtRequestCoverage.test.mjs`), and L1 builds on it.
 2. **A parent's browser reads nothing from the database.** The rules are narrowed first, in **both** rules files.
 3. **The server sends only what is on a list of allowed fields.** The allowed fields are named for **each type of question**. It does not take a lesson and strip the answers out, because a field someone adds later could slip through. Anything it does not recognize is not sent; the parent reads "This question can't be shown here yet. The school can show it to you."
 4. **Three things a list of fields cannot catch alone:**
@@ -364,7 +366,7 @@ This is built on that work, not beside it.
 | A sign-in without a district is refused | Built, off (`claimRequired`) |
 | The two-district rules are enforced | Planned, `docs/plans/2026-12-14-january-switch-order.md`, step 6 |
 
-**The parent switch refuses to turn on until all four are on.** The district comes from the sign-in and must match the child's record, or the request is refused. A parent with children in two districts has one login in each.
+**The parent switch refuses to turn on until all four are on.** The district comes from the sign-in and must match the child's record, or the request is refused. A parent with children in two districts has one login in each, with the same email. The families page asks which district **only after the link is opened**, never before, so it does not reveal that the address is known.
 
 ### What it would touch: the list for the integrator
 
@@ -390,7 +392,7 @@ Nothing below has been touched. New names are suggestions.
 | `finishParentSignIn` | Anyone with a link, a Google sign-in or an office code | A parent session, or "that did not work" |
 | `listParentClasses` | Parent | Course, teacher and period, with lesson titles and due dates. **Not** the class's own name. |
 | `getParentLesson` | Parent | One lesson and its notes, in one fixed version, from the named fields |
-| `getParentPathSkills` | Parent | The course's skills, and one fixed example when a skill is opened |
+| `getParentPathSkills` | Parent | The course's skills, and one fixed example when a skill is opened. The example is written for this page and is never given to a student. |
 
 A lesson title is also typed by a teacher, so the same warning about names applies to it.
 

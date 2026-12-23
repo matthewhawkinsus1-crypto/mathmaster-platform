@@ -2,6 +2,13 @@
 
 Branch `claude/lane-parent-access-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 2026-12-23 UTC: audit two's last points are in
+
+- **Verdict received** on `390fbba45cc5`: "**CONFIRMED but for two sentences**" (`docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two` at `9f7218ce69cd`). It covers the page before the count was added.
+- **Both sentences fixed:** the sign-in provider's own account for a parent's address, with its removal; and "Each is tested on its own."
+- **Its three smaller points:** two accepted (two districts with one email; the My Math Path example is written for this page). The third, days for L0, no longer matters because L0 is done.
+- **Added by me:** the provider account is removed only when nobody else on the platform uses that address.
+
 ## 2026-12-23 UTC: the count (L0) is done
 
 - **Asked by:** the lanes lead ("YES, do the L0 count now: read-only, in scratch, over the 1,729 built-in questions").
