@@ -1,0 +1,363 @@
+diff --git a/docs/plans/switch-ledger/notes/import-keeps-every-number.md b/docs/plans/switch-ledger/notes/import-keeps-every-number.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..a9f86cde7f1a27bc1dc6050033ddcb55bc322add
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/import-keeps-every-number.md
+@@ -0,0 +1,3 @@
++# IMPORT-KEEPS-EVERY-NUMBER: why the boxes
++
++Box d (always on, a real change): a line written a(x - h) + k is imported as that line, where the import used to drop h. It runs only when a lesson is imported. No stored question is read or changed by it, no switch is behind it, and every committed lesson compiles as before. Proof: `tests/platform/importKeepsEveryNumber.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..8bbe97e6239ad8c1c34e0e1fd2a2feae92b05306
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
+@@ -0,0 +1,7 @@
++[
++{"key":"184aca8d5e7bc955","at":"+1526,9","box":"d","what":"IMPORT-KEEPS-EVERY-NUMBER: a line written a(x - h) + k is imported as that line (h was dropped); numbers that do not settle one line are refused. Always on, at import only: no stored lesson changes, and every committed lesson compiles as before. Tests: tests/platform/importKeepsEveryNumber.test.mjs."},
++{"key":"a9e26bc63f0d6f93","at":"+340,30","box":"d","what":"IMPORT-KEEPS-EVERY-NUMBER: a line written a(x - h) + k is imported as that line (h was dropped); numbers that do not settle one line are refused. Always on, at import only: no stored lesson changes, and every committed lesson compiles as before. Tests: tests/platform/importKeepsEveryNumber.test.mjs."},
++{"key":"cbf89efa827de67d","at":"+372,5","box":"d","what":"IMPORT-KEEPS-EVERY-NUMBER: a line written a(x - h) + k is imported as that line (h was dropped); numbers that do not settle one line are refused. Always on, at import only: no stored lesson changes, and every committed lesson compiles as before. Tests: tests/platform/importKeepsEveryNumber.test.mjs."},
++{"key":"ed9514f521e6fd60","at":"+380,3","box":"d","what":"IMPORT-KEEPS-EVERY-NUMBER: a line written a(x - h) + k is imported as that line (h was dropped); numbers that do not settle one line are refused. Always on, at import only: no stored lesson changes, and every committed lesson compiles as before. Tests: tests/platform/importKeepsEveryNumber.test.mjs."},
++{"key":"f0f7b7243b0b4e5d","at":"+384","box":"d","what":"IMPORT-KEEPS-EVERY-NUMBER: a line written a(x - h) + k is imported as that line (h was dropped); numbers that do not settle one line are refused. Always on, at import only: no stored lesson changes, and every committed lesson compiles as before. Tests: tests/platform/importKeepsEveryNumber.test.mjs."}
++]
+diff --git a/src/platform/contract/authoringIntentV5Core.js b/src/platform/contract/authoringIntentV5Core.js
+index 3d6fd90344d2eb4a16dda0da5f251657ad50e07b..3f4a4f9b0219fc1e533c715d67f6bb7ee5dc7fbf 100644
+--- a/src/platform/contract/authoringIntentV5Core.js
++++ b/src/platform/contract/authoringIntentV5Core.js
+@@ -337,13 +337,51 @@ const hasGraphOrFunctionIntent = (q = {}) => (
+   || isObject(q.visual?.graph)
+ );
+ 
++/*
++ * A LINE KEEPS EVERY NUMBER ITS AUTHOR WROTE.
++ *
++ * A stored line is a slope and an intercept, so y = a(x − h) + k is worked out
++ * to y = ax + (k − ah): the same line. `h` used to be dropped, and 2(x − 3) + 5
++ * was drawn and marked as 2x + 5. Numbers that cannot be worked out (`b` beside
++ * a shift, or a family's {{h}}) are refused, naming them, never dropped.
++ */
++class FunctionNumbersError extends Error {}
++const isZero = (value) => value == null || value === '' || Number(value) === 0;
++const linearIntercept = (f, m) => {
++  const constant = f.b ?? f.intercept;
++  if (constant != null) {
++    const name = f.b != null ? 'b' : 'intercept';
++    const extra = ['h', 'k'].filter((key) => !isZero(f[key]) && !(key === 'k' && isZero(f.h) && String(f.k) === String(constant)));
++    if (extra.length) {
++      throw new FunctionNumbersError(`the linear function gives \`${name}\` and also ${extra.map((key) => `\`${key}\``).join(' and ')}, so its line is not certain. `
++        + 'Write it with `a`, `h` and `k`, or with `m` and `b`.');
++    }
++    return numberOrTemplateToken(constant);
++  }
++  const k = numberOrTemplateToken(f.k ?? 0);
++  if (isZero(f.h)) return k;
++  const shifted = Number(k) - Number(m) * Number(f.h);
++  if (!Number.isFinite(shifted)) {
++    throw new FunctionNumbersError('the linear function gives `h`, and its intercept cannot be worked out from these values. Write it with `m` and `b`.');
++  }
++  return Number(shifted.toFixed(10)) || 0;
++};
++
+ const coreFunctionSpec = (raw = {}) => {
+   const f = isObject(raw) ? raw : {};
++  // a, h, k and a base belong to every family, so they do not say which. m or
++  // b says a line, and a function with no numbers yet is one, as it was.
++  if (!clean(f.family || f.type) && ['a', 'h', 'k', 'base'].some((key) => f[key] != null) && ['m', 'slope', 'b', 'intercept'].every((key) => f[key] == null)) {
++    throw new FunctionNumbersError('the function gives numbers but no `family`, so its graph is not certain. Write `family`, such as "linear" or "quadratic".');
++  }
+   const family = clean(f.family || f.type || 'linear');
+   const type = family === 'line' ? 'linear' : family;
+   if (type === 'linear') {
++    // Number('') is 0: a blank slope would be a level line.
++    const blank = ['a', 'm', 'slope', 'b', 'intercept', 'h', 'k'].find((key) => typeof f[key] === 'string' && !f[key].trim());
++    if (blank) throw new FunctionNumbersError(`the linear function's \`${blank}\` is blank. Write its number, or leave \`${blank}\` out.`);
+     const m = numberOrTemplateToken(f.m ?? f.slope ?? f.a ?? 1);
+-    const b = numberOrTemplateToken(f.b ?? f.intercept ?? f.k ?? 0);
++    const b = linearIntercept(f, m);
+     return { type: 'linear', m, b, ...(f.domain ? { domain: f.domain } : {}) };
+   }
+   const out = { type };
+@@ -1485,6 +1523,15 @@ const stampWorkflowProvenance = (out, source) => {
+ };
+ 
+ const compileOne = (q, index, repairs) => {
++  try {
++    return compileIntent(q, index, repairs);
++  } catch (error) {
++    if (error instanceof FunctionNumbersError) throw new Error(`V5 question ${index + 1}: ${error.message}`);
++    throw error;
++  }
++};
++
++const compileIntent = (q, index, repairs) => {
+   if (!isObject(q)) throw new Error(`V5 question ${index + 1} must be an object.`);
+   // Assignment V5 is the only authoring contract. Renderer types remain an
+   // internal compiler decision and may never substitute for mathematical intent.
+diff --git a/tests/platform/fixtures/toolActionData.mjs b/tests/platform/fixtures/toolActionData.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..153efbd4f532dd2d9e4d79fdb510292ebc38ee3e
+--- /dev/null
++++ b/tests/platform/fixtures/toolActionData.mjs
+@@ -0,0 +1,135 @@
++/*
++ * ONE COMPLETE QUESTION FOR EVERY STUDENT ACTION, AND THE DATA IT CANNOT DO
++ * WITHOUT (TOOL-SAMPLE-NEVER-GRADED).
++ *
++ * `question` is what an author writes (Assignment V5 names). `needs` lists the
++ * fields that carry the question's own mathematics, as paths into it: take one
++ * away and the question that is left is not the author's any more. The tests
++ * remove them all, remove each one, and rename each one, and hold what the
++ * author, the student and the server get each time.
++ *
++ * tests/platform/toolSampleNeverGraded.test.mjs fails when an action in
++ * AUTHORING_INTENT_V5_ACTIONS has no row here.
++ */
++const PARABOLA = Object.freeze({ family: 'quadratic', a: 2, h: 2, k: -8 });
++const WINDOW = Object.freeze({ xMin: -10, xMax: 10, yMin: -10, yMax: 10 });
++const LINEAR_SYSTEM = Object.freeze(['x + 2y = 5', '3x - y = 1']);
++const GRAPHS = Object.freeze([
++  { id: 'g1', label: 'Graph 1', functionSpec: { family: 'linear', a: 2, h: 0, k: 1 } },
++  { id: 'g2', label: 'Graph 2', functionSpec: { family: 'linear', a: -1, h: 0, k: 4 } },
++]);
++const SETS = Object.freeze([
++  { id: 'a', equation: 'y=2x+1', table: '(0,1), (1,3), (2,5)', context: 'Starts at 1 and gains 2 each step.', graphSpec: { type: 'linear', a: 2, h: 0, k: 1 } },
++  { id: 'b', equation: 'y=3x-4', table: '(0,-4), (1,-1), (2,2)', context: 'Starts at -4 and gains 3 each step.', graphSpec: { type: 'linear', a: 3, h: 0, k: -4 } },
++]);
++const PAIRS = Object.freeze([[1, 4], [2, 6], [3, 8]]);
++const POINTS = Object.freeze([[1, 5], [2, 9], [3, 12], [4, 17], [5, 20]]);
++const row = (question, needs, extra = {}) => Object.freeze({ question: Object.freeze(question), needs: Object.freeze(needs), ...extra });
++const functionRow = (extra = {}) => row({ function: PARABOLA, ...extra }, ['function']);
++const sequence = (extra = {}, needs = []) => row({ sequence: { kind: 'arithmetic', first: 5, difference: 3 }, ...extra }, ['sequence.first', 'sequence.difference', ...needs]);
++
++export const TOOL_ACTION_DATA = Object.freeze({
++  solveEquation: row({ equation: '2x + 3 = 11' }, ['equation']),
++  solveStepByStep: row({ equation: '2x + 3 = 11' }, ['equation']),
++  fractionAnswer: row({ answer: '3/4' }, ['answer']),
++  chooseNumberLine: row({ choices: [-3, 2, 7, 12, 17], answer: 7 }, ['choices', 'answer']),
++  constructInterval: row({ inequalityText: '-3 < x <= 5', intervals: [{ min: -3, max: 5, minClosed: false, maxClosed: true }] }, ['intervals']),
++  writeInterval: row({ inequalityText: '-3 < x <= 5', intervals: [{ min: -3, max: 5, minClosed: false, maxClosed: true }] }, ['intervals']),
++  readGraph: row({ graph: { ...WINDOW, functions: [{ type: 'quadratic', a: 1, h: 2, k: -9 }] }, responses: [{ id: 'v', label: 'Vertex', answer: '(2, -9)' }] }, ['graph', 'responses']),
++  constructGraph: functionRow({ graph: WINDOW }),
++  investigateFunction: functionRow(),
++  analyzeDomain: functionRow(),
++  analyzeRange: functionRow(),
++  analyzeIncreasing: functionRow(),
++  analyzeDecreasing: functionRow(),
++  analyzeConstant: functionRow(),
++  analyzePositive: functionRow(),
++  analyzeNegative: functionRow(),
++  findVertex: functionRow(),
++  findXIntercepts: functionRow(),
++  findYIntercept: functionRow(),
++  findMaximum: functionRow(),
++  findMinimum: functionRow(),
++  solveLiteral: row({ equation: 'A = l*w', solveFor: 'w', answer: 'A/l' }, ['equation', 'solveFor', 'answer']),
++  solveSystem: row({ equations: LINEAR_SYSTEM, variables: ['x', 'y'], method: 'elimination' }, ['equations']),
++  graphSystem: row({ system: { m1: 3, b1: -2, m2: -1, b2: 6 } }, ['system']),
++  solveInequalitySystem: row({ inequalities: [{ m: 1, b: 2, relation: '>=' }, { m: -2, b: 5, relation: '<' }], testPoint: { x: 0, y: 3 } }, ['inequalities', 'testPoint']),
++  rowReduce: row({ matrix: { a11: 1, a12: 2, b1: 5, a21: 3, a22: -1, b2: 1 } }, ['matrix']),
++  completeTable: row({ table: { columns: [{ key: 'x', label: 'x' }, { key: 'y', label: 'y' }], rows: [{ x: 1, y: '' }, { x: 2, y: '' }], answers: { '0:y': '4', '1:y': '6' } } }, ['table']),
++  stateOrderedPair: row({ answer: [2, 3] }, ['answer']),
++  multipleResponses: row({ responses: [{ id: 'a', label: 'Slope', answer: '3' }, { id: 'b', label: 'Intercept', answer: '-2' }] }, ['responses']),
++  identifyQuantities: row({ scenario: 'A taxi charges $3 plus $2 a mile.', quantities: [{ id: 'miles', label: 'Miles', unit: 'mi' }, { id: 'cost', label: 'Cost', unit: '$' }], correctIndependentId: 'miles', correctDependentId: 'cost' }, ['quantities', 'correctIndependentId', 'correctDependentId']),
++  configureAxes: row({ scenario: 'A taxi charges $3 plus $2 a mile.', quantities: [{ id: 'miles', label: 'Miles', unit: 'mi' }, { id: 'cost', label: 'Cost', unit: '$' }], correctIndependentId: 'miles', correctDependentId: 'cost' }, ['quantities', 'correctIndependentId', 'correctDependentId'], { with: ['identifyQuantities'] }),
++  writeEquation: row({ scenario: 'A taxi charges $3 plus $2 a mile.', quantities: [{ id: 'miles', label: 'Miles', unit: 'mi' }, { id: 'cost', label: 'Cost', unit: '$' }], correctIndependentId: 'miles', correctDependentId: 'cost', correctEquation: 'y = 2x + 3' }, ['correctEquation'], { with: ['identifyQuantities'] }),
++  classifyContinuity: row({ scenario: 'A taxi charges $3 plus $2 a mile.', quantities: [{ id: 'miles', label: 'Miles', unit: 'mi' }, { id: 'cost', label: 'Cost', unit: '$' }], correctIndependentId: 'miles', correctDependentId: 'cost', relationshipType: 'continuous' }, ['relationshipType'], { with: ['identifyQuantities'] }),
++  matchGraphsToStories: row({ scenarios: [{ id: 's1', description: 'Rises from 1.' }, { id: 's2', description: 'Falls from 4.' }], graphs: GRAPHS, correctMatches: { s1: 'g1', s2: 'g2' } }, ['scenarios', 'graphs', 'correctMatches']),
++  compareGraphs: row({ graphs: GRAPHS, fields: [{ id: 'steeper', label: 'Which is steeper?', answer: 'Graph 1' }] }, ['graphs', 'fields']),
++  writeGraphStory: row({ function: { family: 'linear', a: 2, k: 1 }, graph: WINDOW }, ['function']),
++  interpretPointInContext: row({ scenario: 'A taxi charges $3 plus $2 a mile.', quantities: { x: { label: 'Miles', unit: 'mi' }, y: { label: 'Cost', unit: '$' } }, point: [2, 7], graph: { ...WINDOW, functions: [{ type: 'line', m: 2, b: 3 }] } }, ['point']),
++  buildMapping: row({ pairs: PAIRS }, ['pairs']),
++  plotRelation: row({ pairs: PAIRS }, ['pairs']),
++  classifyFunction: row({ pairs: PAIRS }, ['pairs']),
++  analyzeSequence: sequence({ targetN: 10 }, ['targetN']),
++  findSequenceTerm: sequence({ targetN: 10 }, ['targetN']),
++  findMissingTerm: sequence({ missingIndex: 4 }, ['missingIndex']),
++  writeRecursive: sequence(),
++  writeExplicit: sequence(),
++  compareSequences: row({ left: { kind: 'arithmetic', first: 5, difference: 6 }, right: { kind: 'geometric', first: 2, ratio: 3 }, compareN: 5 }, ['left.first', 'left.difference', 'right.first', 'right.ratio', 'compareN']),
++  partialSum: sequence({ sumN: 8 }, ['sumN']),
++  buildSequenceTable: sequence(),
++  plotSequence: sequence(),
++  connectRepresentations: row({ sets: SETS, targetId: 'b' }, ['sets', 'targetId']),
++  findRepresentationMismatch: row({ sets: SETS, targetId: 'a', mixedSet: { equationId: 'a', tableId: 'b', contextId: 'a' } }, ['sets', 'targetId', 'mixedSet']),
++  sortIntoOwnGroups: row({ items: ['a', 'b', 'c', 'd'].map((id) => ({ id, label: `Card ${id}` })), validSchemes: [{ id: 's', label: 'Letters', groups: [{ itemIds: ['a', 'b'] }, { itemIds: ['c', 'd'] }] }] }, ['items', 'validSchemes']),
++  sortIntoCategories: row({ items: ['a', 'b', 'c', 'd'].map((id) => ({ id, label: `Card ${id}` })), categories: [{ id: 'one', label: 'One' }, { id: 'two', label: 'Two' }], validSchemes: [{ id: 's', groups: [{ categoryId: 'one', itemIds: ['a', 'b'] }, { categoryId: 'two', itemIds: ['c', 'd'] }] }] }, ['items', 'categories', 'validSchemes']),
++  buildFunctionFromConstraints: row({ constraints: [{ id: 'y', kind: 'yIntercept', value: 4, label: 'y-intercept 4' }, { id: 'x', kind: 'xIntercept', value: 2, label: 'x-intercept 2' }], allowedFamilies: ['linear'] }, ['constraints']),
++  analyzeData: row({ data: { points: POINTS } }, ['data.points']),
++  fitDataModel: row({ data: { points: POINTS } }, ['data.points']),
++  predictFromModel: row({ data: { points: POINTS, predictionX: 8 } }, ['data.points', 'data.predictionX']),
++  calculateCorrelation: row({ data: { points: POINTS } }, ['data.points']),
++  findInverse: row({ function: { family: 'linear', a: 3, h: 2, k: -7 } }, ['function']),
++  composeFunctions: row({ f: { family: 'linear', a: 2, h: 3, k: 5 }, g: { family: 'linear', a: 3, h: 1, k: -4 }, x: 6 }, ['f', 'g', 'x']),
++  analyzeParabolaGeometry: row({ parabola: { h: 2, k: 3, p: 2 } }, ['parabola.h', 'parabola.k', 'parabola.p']),
++  factorPolynomial: row({ coefficients: [1, 7, 12] }, ['coefficients']),
++  dividePolynomial: row({ dividend: [1, 5, 6], divisor: [1, 2] }, ['dividend', 'divisor']),
++  longDivision: row({ dividend: 'x^2+5x+7', divisor: 'x+2' }, ['dividend', 'divisor']),
++  syntheticDivision: row({ dividend: [1, -4, 6, -4], candidateRoot: 2 }, ['dividend', 'candidateRoot']),
++  multiplyPolynomials: row({ leftBinomial: [1, 4], rightBinomial: [1, -7] }, ['leftBinomial', 'rightBinomial']),
++  addSubtractPolynomials: row({ operation: 'add', firstPolynomial: '3x^2+2x-5', secondPolynomial: 'x^2-4x+9' }, ['operation', 'firstPolynomial', 'secondPolynomial']),
++  solveInequality: row({ factors: [{ root: -4, multiplicity: 1 }, { root: 5, multiplicity: 1 }], relation: '<' }, ['factors', 'relation']),
++  solveRadicalEquation: row({ radicalEquation: { radicand: { m: 2, b: 7 }, rhs: { m: 1, b: 2 } } }, ['radicalEquation']),
++  complexOperations: row({ complex: { z: { re: 4, im: 5 }, w: { re: 2, im: -3 }, operation: 'add' } }, ['complex.z', 'complex.w', 'complex.operation']),
++  analyzeComplex: row({ complex: { z: { re: 6, im: 8 } } }, ['complex.z']),
++  exponentialLogBridge: row({ base: 5, exponent: 2 }, ['base', 'exponent']),
++  solveExponential: row({ equation: { base: 3, m: 1, c: 2, rhs: 81 } }, ['equation.base', 'equation.m', 'equation.c', 'equation.rhs']),
++  solveLogarithmic: row({ equation: { base: 2, m: 3, c: 2, result: 5 } }, ['equation.base', 'equation.m', 'equation.c', 'equation.result']),
++  analyzeTransformations: row({ function: { family: 'quadratic', a: 2, h: 3, k: -1 } }, ['function']),
++  constructLine: row({ line: { m: 2, b: -3 } }, ['line.m', 'line.b']),
++  modelingLab: row({ labDefinition: { scenario: 'Explore growth.', parameters: [{ id: 'r', label: 'Rate', min: 1, max: 3, step: 1 }] } }, ['labDefinition']),
++  proveConstantRate: row({ rows: [{ x: 0, y: 5 }, { x: 1, y: 8 }, { x: 2, y: 11 }, { x: 3, y: 14 }] }, ['rows']),
++  interpretExpressionMeaning: row({
++    expressions: [
++      { id: 'rate', expression: '15', unit: 'dollars per shirt', contextMeaning: 'price of one shirt', mathRole: 'slope' },
++      { id: 'constant', expression: '-45', unit: 'dollars', contextMeaning: 'value of the shirts given away', mathRole: 'y-intercept' },
++    ],
++    choiceBanks: { units: ['dollars per shirt', 'dollars'], contextMeanings: ['price of one shirt', 'value of the shirts given away'], mathRoles: ['slope', 'y-intercept'] },
++  }, ['expressions', 'choiceBanks']),
++  connectLinearRepresentations: row({
++    source: { kind: 'table', rows: [{ x: 0, y: -20 }, { x: 2, y: -10 }, { x: 4, y: 0 }, { x: 6, y: 10 }] },
++    context: { inputLabel: 'items sold', outputLabel: 'profit', inputUnit: 'items', outputUnit: 'dollars', rateUnit: 'dollars per item', rateMeaning: 'profit for each item sold', yInterceptMeaning: 'starting profit', zeroMeaning: 'items to break even' },
++    requiredStages: ['generalForm', 'factoredForm'], graphBounds: { xMin: -2, xMax: 8, yMin: -25, yMax: 15 },
++  }, ['source']),
++  locateMatrixElements: row({ matrices: { A: { rows: [[1, 2], [3, 4]] } }, matrix: 'A', targets: [{ id: 't', kind: 'tap', row: 1, col: 2 }] }, ['matrices', 'targets']),
++  operateOnMatrices: row({ matrices: { A: { rows: [[1, 2], [3, 4]] }, B: { rows: [[5, 6], [7, 8]] } }, operation: 'add', left: 'A', right: 'B' }, ['matrices', 'operation', 'left', 'right']),
++  writeMatrixEquation: row({ equations: LINEAR_SYSTEM, variables: ['x', 'y'] }, ['equations']),
++  solveMatrixEquation: row({ equations: LINEAR_SYSTEM, variables: ['x', 'y'] }, ['equations']),
++  completeSingularSystem: row({ equations: ['x + y + z = 5', '2x - y + z = 1'], variables: ['x', 'y', 'z'], targets: [{ id: 'none', classification: 'none' }] }, ['equations', 'targets']),
++  simplifyRadical: row({ radical: { index: 2, radicand: '72x^5' } }, ['radical.radicand']),
++  radicalToExponent: row({ radical: { index: 3, base: 'x', power: 5 } }, ['radical.base', 'radical.power', 'radical.index']),
++  exponentToRadical: row({ rationalExponent: { base: 'x', numerator: 2, denominator: 3 } }, ['rationalExponent.base', 'rationalExponent.numerator', 'rationalExponent.denominator']),
++  selectMultiple: row({ options: ['2', '4', '5', '9'].map((label, index) => ({ id: `o${index}`, label })), correctChoices: ['o0', 'o1'] }, ['options', 'correctChoices']),
++  chooseFromDropdown: row({ sentence: 'The slope is [[s]].', dropdowns: [{ id: 's', label: 'Slope', options: ['2', '3'], correctOption: '2' }] }, ['sentence', 'dropdowns']),
++  placeTiles: row({ tiles: ['2', '5', '7'], lines: ['y = [[a]]x + [[b]]'], boxes: [{ id: 'a', label: 'Slope', correctTile: '2' }, { id: 'b', label: 'Constant', correctTile: '5' }] }, ['tiles', 'lines', 'boxes']),
++  matchTableGrid: row({ columns: ['Linear', 'Quadratic'], rows: [{ id: 'r1', label: '$y = 2x$', correctColumn: 'Linear' }, { id: 'r2', label: '$y = x^2$', correctColumn: 'Quadratic' }] }, ['columns', 'rows']),
++  operateOnFunctions: row({ f: { family: 'linear', a: 2, h: 3, k: 1 }, g: { family: 'linear', a: 4, h: 1, k: -3 }, operations: ['sum'] }, ['f', 'g', 'operations']),
++});
+diff --git a/tests/platform/importKeepsEveryNumber.test.mjs b/tests/platform/importKeepsEveryNumber.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..7679fff040fa7f10fc82d0bf107e1554627a253c
+--- /dev/null
++++ b/tests/platform/importKeepsEveryNumber.test.mjs
+@@ -0,0 +1,121 @@
++/*
++ * IMPORT-KEEPS-EVERY-NUMBER: a line written y = a(x − h) + k reaches the
++ * student as that line, or import refuses it by name. `h` used to be dropped,
++ * and 2(x − 3) + 5 was drawn and marked as 2x + 5.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { AUTHORING_INTENT_V5_ACTIONS } from '../../src/platform/contract/authoringIntentV5.js';
++import { parseAssignmentBlueprintText, validateAssignmentQuestions } from '../../src/assignmentBlueprint.js';
++import { TOOL_ACTION_DATA } from './fixtures/toolActionData.mjs';
++
++const HOLDERS = ['function', 'f', 'g'];
++const SHIFTED = { family: 'linear', a: 2, h: 3, k: 5 };
++const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
++
++const compile = (action, fields, before = []) => parseAssignmentBlueprintText(JSON.stringify({
++  schemaVersion: 5, assignment: { title: 'Probe', courseId: 'algebra2', instructionalPurpose: 'lesson', gradingPurpose: 'classwork' },
++  sections: [{ role: 'classwork', title: 'Classwork', questions: [{ prompt: 'Work this problem.', primaryStandard: 'A2.7E', dok: 2, difficultyBand: 2, studentActions: [...before, action], ...fields }] }],
++})).questions[0];
++
++/** Every linear function anywhere in what a student is given. */
++const linesIn = (value) => {
++  if (Array.isArray(value)) return value.flatMap(linesIn);
++  if (!isObject(value)) return [];
++  const own = ['linear', 'line'].includes(value.type || value.family) && ['a', 'm', 'h', 'k'].some((key) => key in value) ? [value] : [];
++  return [...own, ...Object.values(value).flatMap(linesIn)];
++};
++const at = (line, x) => (line.m ?? line.a ?? 1) * (x - (line.h ?? 0)) + (line.k ?? line.b ?? 0);
++
++const takesFunctions = AUTHORING_INTENT_V5_ACTIONS.filter((action) => HOLDERS.some((name) => isObject(TOOL_ACTION_DATA[action].question[name])));
++
++test('the actions that take a function are found from their data, not from a list kept here', () => {
++  assert.ok(takesFunctions.length >= 15, takesFunctions.join(', '));
++  for (const action of ['constructGraph', 'findXIntercepts', 'findInverse', 'composeFunctions', 'writeGraphStory', 'investigateFunction', 'analyzeTransformations', 'operateOnFunctions']) assert.ok(takesFunctions.includes(action), action);
++});
++
++for (const action of takesFunctions) {
++  test(`${action}: 2(x − 3) + 5 reaches the student as that line, with its family written or left out`, () => {
++    const { question, with: before } = TOOL_ACTION_DATA[action];
++    for (const line of [SHIFTED, { a: 2, h: 3, k: 5 }]) {
++      const fields = { ...structuredClone(question) };
++      for (const name of HOLDERS) if (isObject(fields[name])) fields[name] = line;
++      let compiled;
++      try { compiled = compile(action, fields, before); } catch (error) {
++        // A tool that needs the family written may say so; it never takes another line.
++        assert.equal(line.family, undefined, error.message);
++        continue;
++      }
++      const lines = linesIn(compiled);
++      if (line.family) assert.ok(lines.length, 'the line is in the question');
++      for (const found of lines) assert.deepEqual([at(found, 0), at(found, 3)], [-1, 5], JSON.stringify(found));
++    }
++  });
++}
++
++for (const action of ['compareGraphs', 'matchGraphsToStories']) {
++  test(`${action}: a line on a graph card is the line its author wrote`, () => {
++    const { question } = TOOL_ACTION_DATA[action];
++    for (const key of ['function', 'functionSpec']) {
++      const graphs = question.graphs.map(({ function: written, functionSpec, ...card }) => ({ ...card, [key]: SHIFTED }));
++      const lines = linesIn(compile(action, { ...question, graphs }).graphs);
++      assert.equal(lines.length, graphs.length);
++      for (const found of lines) assert.deepEqual([at(found, 0), at(found, 3)], [-1, 5], JSON.stringify(found));
++    }
++  });
++}
++
++const kept = (fn) => {
++  const { m, b, a, h, k } = compile('constructGraph', { function: fn }).functionSpec;
++  return { slope: m ?? a, intercept: b ?? k, h: h ?? 0 };
++};
++
++test('a line written any other way is what it was', () => {
++  assert.deepEqual(kept({ family: 'linear', m: 2, b: 5 }), { slope: 2, intercept: 5, h: 0 });
++  assert.deepEqual(kept({ family: 'linear', slope: 2, intercept: 5 }), { slope: 2, intercept: 5, h: 0 });
++  assert.deepEqual(kept({ family: 'linear', a: 2, k: 5 }), { slope: 2, intercept: 5, h: 0 });
++  assert.deepEqual(kept({ family: 'linear', a: 2, h: 0, k: 0, b: 5 }), { slope: 2, intercept: 5, h: 0 });
++  assert.deepEqual(kept({ family: 'linear', a: 2 }), { slope: 2, intercept: 0, h: 0 });
++  assert.deepEqual(kept({ family: 'linear', a: 0.1, h: 3, k: 0.3 }), { slope: 0.1, intercept: 0, h: 0 }, 'no rounding dust');
++  assert.deepEqual(kept({ family: 'linear', a: 2, h: '3', k: '5' }), { slope: 2, intercept: -1, h: 0 });
++});
++
++test('numbers that do not settle one line are refused, by name', () => {
++  assert.throws(() => kept({ family: 'linear', m: 2, b: 5, h: 3 }), /V5 question 1: the linear function gives `b` and also `h`, so its line is not certain\. Write it with `a`, `h` and `k`, or with `m` and `b`\./);
++  assert.throws(() => kept({ family: 'linear', m: 2, b: 5, k: 7 }), /gives `b` and also `k`/);
++  assert.throws(() => kept({ family: 'linear', m: 2, intercept: 5, h: 3, k: 7 }), /gives `intercept` and also `h` and `k`/);
++  assert.throws(() => kept({ family: 'linear', a: '{{a}}', h: 3, k: 5 }), /gives `h`, and its intercept cannot be worked out/);
++  assert.throws(() => kept({ family: 'linear', a: 2, h: 'three', k: 5 }), /cannot be worked out/);
++  assert.deepEqual(kept({ family: 'linear', m: 2, b: 5, k: 5 }), { slope: 2, intercept: 5, h: 0 }, 'the same constant twice is one line');
++});
++
++test('a line stretched along x keeps its b and its h where the transformation is the question', () => {
++  const { function: line } = compile('analyzeTransformations', { function: { family: 'linear', a: 2, b: 1, h: -1, k: 0 } });
++  assert.deepEqual([line.a, line.b, line.h, line.k], [2, 1, -1, 0]);
++});
++
++test('a function with numbers and no family is refused in every action, never stored as a line', () => {
++  const withoutFamily = ({ family, type, ...rest }) => rest;
++  let judged = 0;
++  for (const [action, { question, with: beside = [] }] of Object.entries(TOOL_ACTION_DATA)) {
++    const changes = [
++      ...['function', 'f', 'g'].filter((name) => question[name]?.family).map((name) => ({ [name]: { ...withoutFamily(question[name]), h: 3 } })),
++      ...(question.graphs?.[0]?.functionSpec ? [{ graphs: question.graphs.map((graph) => ({ ...graph, functionSpec: withoutFamily(graph.functionSpec) })) }] : []),
++    ];
++    for (const change of changes) {
++      judged += 1;
++      assert.throws(() => validateAssignmentQuestions(parseAssignmentBlueprintText(JSON.stringify({
++        schemaVersion: 5, assignment: { title: 'P', courseId: 'algebra2' },
++        sections: [{ role: 'classwork', title: 'C', questions: [{ prompt: 'P', primaryStandard: 'A2.7E', studentActions: [...beside, action], ...question, ...change }] }],
++      })).questions), /no `family`|`family` is missing|\.type` (?:is|and .* are) missing|type must be/, `${action} ${Object.keys(change)}`);
++    }
++  }
++  assert.ok(judged >= 20, `${judged} judged`);
++  assert.deepEqual(kept({ m: 2, b: 5 }), { slope: 2, intercept: 5, h: 0 }, 'm and b say a line');
++  assert.deepEqual(kept({ a: 2, b: 5 }), { slope: 2, intercept: 5, h: 0 });
++});
++
++test('a blank number in a line is refused by name, not read as 0', () => {
++  for (const name of ['a', 'h', 'k']) for (const blank of ['', ' ']) assert.throws(() => kept({ family: 'linear', a: 2, h: 3, k: 5, [name]: blank }), new RegExp(`\`${name}\` is blank`));
++  assert.throws(() => kept({ family: 'linear', m: 2, b: ' ' }), /`b` is blank/);
++});
