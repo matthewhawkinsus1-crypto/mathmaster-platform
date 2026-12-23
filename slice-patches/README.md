@@ -21,6 +21,22 @@ Each row goes on the one before it. The trees were made by applying these files 
 - **Why row 7's second patch changed.** Its own test, `tests/platform/choiceBoxKeysAreOptions.test.mjs`, said the banks hold exactly 3,258 choice boxes. #941 rewrote three questions and there are more now, so the patch would have turned CI red on any main since. No box was wrong.
   - Old: `assert.equal(boxes, 3258)`, one number for every bank together.
   - New: an exact number for each of the eleven bank files, counted on main `716113f5d`, 3,260 in all. Whoever changes a bank's choice boxes on purpose changes that bank's one line.
+  - **For the integrator: a landing that adds or removes a choice box must change that bank's line in the same landing,** or CI goes red. Every count was taken on main `716113f5d` with rows 1 to 7 applied:
+
+    | Bank file | Choice boxes |
+    | --- | --- |
+    | `algebra1_district_dol2.json` | 576 |
+    | `algebra2_honors_polynomials_radicals_test.json` | 96 |
+    | `act_…` | 136 |
+    | `algebra1_…` | 109 |
+    | `algebra2_…` | 209 |
+    | `asvab_…` | 1,176 |
+    | `digitalSAT_…` | 497 |
+    | `grade6_…` | 85 |
+    | `grade7_…` | 80 |
+    | `grade8_…` | 96 |
+    | `tsia2_…` | 200 |
+
   - Broken on purpose: one box deleted from each bank in turn, all eleven red, naming the bank; the bank without the fix (96 boxes) red.
   - A cut in between, `d7feac5a…`, only asked for at least 3,000 boxes. It was looser than the old test and is withdrawn.
   - Nothing else in the patch changed. It replaces `8a5b8b37…`.
