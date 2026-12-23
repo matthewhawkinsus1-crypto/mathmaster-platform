@@ -10,7 +10,9 @@ Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest firs
 ## 2026-12-23 (UTC): browser runs, and the answer key at 0 bytes
 
 - **Browser runs before 01:15 UTC had no network block.** Chromium opened a scratch page of mine, never the app. Its code is 40 files of worksheet and mathematics code, with no Firebase, sign-in or app shell among them, so it had no way to reach the live system. Requests were not logged at the time; that is read from the import graph. Runs since then use the block-and-log guard from the Safari and Firefox lane.
-- **The answer key adds 0 bytes to the first load.** Its answers are worked out in a worker of their own.
+- **The answer key adds 0 bytes to the first load.** Its answers are worked out in the worker Pre-Flight already ships.
+
+![The dialog: loading, done, and unable to load](worksheet-whole/2026-12-23-key-dialog.png)
 
 ## 2026-12-23 (UTC): patch 1 is delivered
 
@@ -123,3 +125,4 @@ Authors often write the right choice first. The screen shuffles choices for that
 | Worksheet PDF, steep exponential graph | Axis numbers such as 42.333333 | yes | student, teacher | `src/platform/resources/assignmentWorksheetVisuals.js`, `ticks` | same |
 | Worksheet PDF, matrices | Each row of numbers sits in a full box, not between brackets | no | student, teacher | same file, `matrixNode` | same |
 | Answer Key and Teacher Copy export, Systems of Linear Inequalities (T2_L5) and its honors version; Teacher Copy also for Graphing Inequalities in Two Variables (T2_L4) and its honors version | No PDF: a message that a question is taller than one printable page | yes | teacher | `src/platform/resources/assignmentWorksheetPdf.js`, `buildPages` | same |
+| Print Assignment dialog, while a PDF is being built | "Building PDF…" is pale grey on grey and hard to read | no | teacher | `src/components/teacher/TeacherAssignmentPdfDialog.jsx`, the export button | made-up student "Sample Student" |

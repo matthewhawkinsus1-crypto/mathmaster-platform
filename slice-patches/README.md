@@ -5,7 +5,7 @@ Every patch here **waits for the owner's yes**.
 | Patch | State | Base | Tree after | sha256 |
 | --- | --- | --- | --- | --- |
 | `WORKSHEET-1-NUMBER-LINE.patch` | **Delivered 2026-12-23 (UTC). Waits for the owner's yes.** | `870b3d78159b` | `1ac30618f296e25a8c0f7f2520fe41dc3e5a0f00` | `2852ebe6b9d3aa278e772b0aca752aeb66c26d1af344f603cf18517fa15dafae` |
-| `WORKSHEET-2-ANSWER-KEY.patch` | **Not delivered yet: the full platform suite is running on it.** | `main` `5f52032a5c5c` with patch 1 (tree `b473c6fd9c059978141b9a03f6efbe52475f8aac`) | `b280235f36c66ffb755ad1b6484a11eb10d66ef2` | `dc2da6bc0229216f3653563c53ab21989fff06989473f70c1720962e0402b75d` |
+| `WORKSHEET-2-ANSWER-KEY.patch` | **Not delivered yet: the full platform suite is running on it.** | `main` `5f52032a5c5c` with patch 1 (tree `b473c6fd9c059978141b9a03f6efbe52475f8aac`) | `3ec45359f522634145393d1f12661377d59741c6` | `fe6e3830ce8867e4b944eae84e97e91c7d221ec7695d1015756d26ad4659f25e` |
 
 Patch 1 applies unchanged to `main` at `5f52032a5c5c`: the tree there is `b473c6fd9c059978141b9a03f6efbe52475f8aac`. Its full suite ran on the older base above.
 
@@ -22,10 +22,20 @@ Patch 1 applies unchanged to `main` at `5f52032a5c5c`: the tree there is `b473c6
 **Worksheet 2.** The teacher's answer key prints an answer in words for every built-in question. On `main`, 674 of 1,729 print none.
 
 - Server functions touched: none.
-- Run so far: its own 7 tests; eight mutations, each turning the right test red; lint, build, first-load budget and switch ledger (against patch 1) exit 0.
-- **First load, by content with file names held still: 0 bytes** on sign-in, student Home and teacher Home. The answers are worked out in a worker, bundled on its own as Pre-Flight's is. It is 704 KB compressed, fetched only when a teacher asks for a copy with answers. An earlier version loaded by the page added 42 and 54 bytes of file names; no logic was copied to remove them.
-- **If the worker cannot load,** the export says so and makes no PDF. A key is never printed without its answers.
-- **Tried in a browser** (Chromium, local only, every other address blocked and logged): two lessons from file to PDF, 13 of 13 and 41 of 41 questions answered; the student copy starts no worker.
+- Run so far: its own 8 tests; eleven mutations, each turning the right test red; lint, build, first-load budget and switch ledger (against patch 1) exit 0.
+- **First load, by content with file names held still: 0 bytes** on sign-in, student Home and teacher Home.
+- **The worker.** The answers are worked out in the worker Pre-Flight already ships, not in one of their own. It holds the question families, the tool reviews, the shared graders and the mathjs library.
+
+  | | Its own worker | **Pre-Flight's (chosen)** |
+  | --- | --- | --- |
+  | First key, compressed download | 703 KB | 1,013 KB, or nothing if this teacher has already opened the question editor on this version |
+  | Added to the site on disk | 2,320,070 bytes | **14,304 bytes** (47,160,701 to 47,175,005) |
+  | Added to Pre-Flight's own download | 0 | 3,358 bytes compressed |
+
+- **What the teacher sees** (`docs/handoffs/lanes/worksheet-whole/2026-12-23-key-dialog.png`, tried in Chromium with every outside address blocked). While it loads: "Building PDF…", with the choices and Cancel held. If it cannot load, or takes over two minutes: "Could not export PDF. The answers could not be worked out, so no PDF was made. Check your connection and try again.", and the dialog stays open.
+- **A slow load cannot leave a half-made PDF.** The file is built only after every answer has arrived, and saved only once it is whole. With the worker held for 6 seconds, nothing was downloaded until the end, then one file.
+- **Which screens can start it:** the teacher's Assignments tab ("Print / Answer Key") and the teacher's assignment page, both in the teacher workspace, and the question editor for Pre-Flight as before. No student screen can: a test follows every import from the worker to the screen, and `App.jsx` loads the teacher kit only for the teacher role. This is about the screens. A signed-in student's browser can still ask the site for any of its public code files, as today; the worker's code holds no lesson's answers.
+- **Two existing tests changed.** They pinned Pre-Flight's worker to one starter and one exact body. They now name both starters and both answers, and are as strict as before; the mutation that breaks Pre-Flight's answer still turns one red.
 - **Checked by marking:** questions in parts (965), card sorts (20), step-by-step algebra (119). **Not marked again by this test:** the other kinds, where the key prints what the platform's own review states.
 - **If patches 1 and 2 go into one pull request,** the switch ledger needs `--write-pending --prune` once, because patch 2 rewrites a line patch 1 adds. One after the other, both pass as they are.
 - **Not fixed here, and on `main` today:** two lessons cannot produce an Answer Key and four cannot produce a Teacher Copy, because one question is taller than a page. All 57 student sheets print.
