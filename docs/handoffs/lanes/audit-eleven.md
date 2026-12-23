@@ -3146,7 +3146,7 @@ of `e184ca11b56d`. Patches 2 to 8 and the content lesson patch `968f4b89dca5` ar
 my earlier rounds.
 
 **Patch 1 against the one I audited.** Outside `docs/plans/switch-ledger/` every added and removed line is the
-same (1,580 lines compared). It now also writes two record files that main writes too: `MathToolsLab.jsx.json`
+same (1,466 lines compared). It now also writes two record files that main writes too: `MathToolsLab.jsx.json`
 (4 entries on the base, 6 after) and `submissionIngestion.mjs.json` (15, then 17). No base entry is lost and none
 is doubled in either.
 
