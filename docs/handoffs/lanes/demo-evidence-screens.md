@@ -71,7 +71,7 @@ The student's own screens, the dark theme, and a phone, except for the two patch
 
 ### CCMR Readiness counts the exam-style questions a class answered in its lessons
 
-**Best landed with or after EV1.** If it lands first, the transfer and exam question columns fill, but the course column stays a dash, and a student with five or more exam-style answers still reads "Too little exam-style evidence".
+**Best order: `EV-1`, `EV-1C`, then this.** `EV-1C` (the coordinator reports lane, held) is what fills the course column, not `EV-1`, and only with its switch on. **The owner has not been asked about it yet.** The patch's own note still says "with or after EV1"; it is corrected here and not there, so the audited hash stays. If this lands first, the transfer and exam question columns fill, but the course column stays a dash, and a student with five or more exam-style answers still reads "Too little exam-style evidence".
 
 **For the owner, in one sentence:** CCMR Readiness said no student had met an exam-style question even when they had answered some in class; it now counts them, and says plainly that practice tests and My Math Path are not counted there.
 
@@ -91,9 +91,11 @@ The student's own screens, the dark theme, and a phone, except for the two patch
 
 **Cut another way than my first claim said.** The claim put the exam's name on the shared evidence row. A student's plan and week read that row, so it would have changed them. The figures are now worked out for this one view.
 
-**Does it meet the coordinator lane's EV1 build?** Its branch holds no build yet, so this is from its design:
+**Does it meet the coordinator lane's EV1 build?** Written from its design. **The build is there now, and the course column became its own patch, `EV-1C`** (`1d096b288aa3…`). Either of `EV-1C` and this can land first. The second is joined by hand at `<CcmrDashboard>` in `src/TexasStandardsDashboard.jsx`: keep this patch's `assignments=` line and `EV-1C`'s `profilesByStudentId=` line. That lane joined them so in scratch, and both patches' tests passed, 34 of 34; I have not repeated it.
+
+From the design:
 - **One file in common:** `src/TexasStandardsDashboard.jsx`. That build gives Demand & Complexity, and likely CCMR Readiness, new profiles there. Mine wraps whatever profiles CCMR Readiness is given, so theirs go in where `learningProfilesByStudentId` stands now.
-- **It is better after EV1.** Until then the course column is a dash, and a student with six exam-style answers still reads "Too little exam-style evidence", because there is nothing to compare them with.
+- **It is better after `EV-1C`, switched on.** Until then the course column is a dash, and a student with six exam-style answers still reads "Too little exam-style evidence", because there is nothing to compare them with.
 - The SAT, ACT and TSIA2 cards (EV2) are on another screen and are not touched.
 
 | Check | Result |
@@ -484,6 +486,7 @@ No test suite, lint, build of `main`, emulator or first-load measure: no product
 
 ## Verdicts and rulings received
 
+- **23 December 2026, 05:38 UTC, the coordinator reports lane:** `EV-1` does not fill CCMR Readiness's course column; `EV-1C` does. When `TEKS-COUNTS-SUBMITTED-WORK` lands with `EV-1`, `studentAsTeksDashboardReads` in `src/platform/mastery/lessonEvidenceProfiles.js` must hand the student through `teksDashboardStudents`.
 - **23 December 2026, 05:24 UTC, the lanes lead:** the "Opens" row: one patch for one fault, so mine is withdrawn. The other two go to audit two with the suite. Home's card, the inclusion count and the course default go on the lead's board, Home first. Before any further cut, search the other lanes' patches for the row.
 - **23 December 2026, 04:11 UTC, the lanes lead:** the class page's button stays a finished draft, unchanged unless the integrator asks. Counts to the lead, CCMR to audit two. Then the second walk, with a polish row for anything still empty or contradicting another screen.
 - **23 December 2026, 04:03 UTC, the lanes lead:** the integrator builds the class page's button itself, so way 2 is not mine to cut; the finding is offered above. New work: walk the evidence screens again on `e9327740ce0d` as a visiting coordinator.
