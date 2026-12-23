@@ -423,7 +423,7 @@ The sheets are already being tested as they would land, so the secure Test patch
 
 Against main each exits 1, as the strip under them does: they are pull requests one after another.
 
-**What differs from the audited files:** no line under `src/`. File 2 redoes one ledger record, leaves out test-page lines the sheets already add, and carries the edit to `secureExamToolRoom.mjs` described under "Landing them". File 3 leaves out test-page lines that step 1 already adds. The audit has not read these two files.
+**What differs from the audited files:** no line under `src/`. File 2 redoes one ledger record, leaves out test-page lines the sheets already add, and carries the edit to `secureExamToolRoom.mjs` described under "Landing them". File 3 leaves out test-page lines that step 1 already adds. The audit has confirmed both: form 2's TAKE carries over, and file 3 has the same product lines as before.
 
 **If the owner refuses the strip,** step 2 needs one more cut for the four alone, because the record is another one.
 
@@ -448,7 +448,7 @@ Main is `dc8f618d28a3`. No file these patches touch changed since they were cut.
 | `ASSIGNMENT-SHEET-FORMULAS-FIT`, on the three above | `3fd46b4a2708` |
 | `ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE`, on the four above | `6d2552d01fcf` |
 
-**All eight together on main alone** (tree `458b8924ecb7`; one ledger record redone, and form 2's check edited as under "Landing them", because it goes red beside the strip): ledger exit 0; the five hand-run browser checks all pass, form 2's 380 of 380 among them; 39 platform tests nearest the patches pass. The scratchpad patch goes in after the first two only with `git apply --3way`: both add a scenario to the test page `secureExamNavigationMain.jsx`. Nothing is left to resolve by hand.
+**All eight together on main alone** (tree `458b8924ecb7`; one ledger record redone, and form 2's check edited as under "Landing them", because it goes red beside the strip): ledger exit 0; the five hand-run browser checks all pass, form 2's 380 of 380 among them (the plain run, no still-window setting; the audit's container cannot resize a full-screen window and needed that setting for its own 380); 39 platform tests nearest the patches pass. The scratchpad patch goes in after the first two only with `git apply --3way`: both add a scenario to the test page `secureExamNavigationMain.jsx`. Nothing is left to resolve by hand.
 
 That tree can be rebuilt from `checking-only/ALL-EIGHT-JOINED.patch` on `dc8f618d28a3` (sha256 `9381f5a9a010c7a7fea2d90c84fe2787e4da4e211edc11f8fa5af93edd5c4007`). **It is for checking only, not for landing:** the patches land one by one, each on its own yes.
 
