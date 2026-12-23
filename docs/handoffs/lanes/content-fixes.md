@@ -10,6 +10,7 @@ Every patch is on this branch. [`slice-patches/README.md`](../../../slice-patche
 
 | Patch | What it fixes | State |
 |---|---|---|
+| ADDITIVE-INVERSE-QUESTION | a Grade 6 question with no right choice, live today (polish walk row 351) | to audit ten; its full run is going |
 | CONTENT-FIXES-1-MARKING-COMBINED | the next three as one patch on `main` `3c11bfcef`, with one set of ledger records | for the integrator; not a new audit |
 | CONTENT-FIXES-1-LESSON-MARKING | lessons that marked a right answer wrong, or a wrong one right | passed by audit six |
 | CONTENT-FIXES-1-PATH-MARKING | the same in My Math Path, grades 6 to 8 and Algebra | passed by audit six |
@@ -18,9 +19,9 @@ Every patch is on this branch. [`slice-patches/README.md`](../../../slice-patche
 | LESSON-FILES-NO-DISTRICT-NAME | a real district's name out of 2 lesson files, 3 lesson pages and 1 builder | passed by audit eight; re-import needs the owner's yes |
 | SYSTEMS-3X3-LESSON-TEST | that lesson's test checks every worked line, as audits ten and eight asked | pushed 22 December; test file only |
 | CONTENT-FIXES-2-COURSE | one right answer and one way to read the question: lessons and course banks | passed by audit ten for its keys |
-| CONTENT-FIXES-3-WORDING | wording and number formats in the course banks | gated; to audit eight |
-| CONTENT-FIXES-4-EXPLANATIONS | solutions, hints and feedback: lessons and course banks | gated; to audit eight |
-| CONTENT-FIXES-5-TAGS | tags that name the standard asked: lessons and course banks; seven Grade 8 questions rewritten, with new keys | gated; to audit ten |
+| CONTENT-FIXES-3-WORDING | wording and number formats in the course banks | audit eight: do not take this cut. A right answer is marked wrong at k = 0, and some signs double; being cut again |
+| CONTENT-FIXES-4-EXPLANATIONS | solutions, hints and feedback: lessons and course banks | audit eight: take with one line changed; being cut again |
+| CONTENT-FIXES-5-TAGS | tags that name the standard asked: lessons and course banks; seven Grade 8 questions rewritten, with new keys | keys passed by audit ten; cut again on the new patch 3 |
 | CONTENT-FIXES-2-EXAM and 3-TO-5-EXAM | the same four groups in SAT, ACT, TSIA2 and ASVAB | gated; 2-EXAM to audit ten, 3-TO-5-EXAM to audits ten and eight |
 | CONTENT-FIXES-6-OWN-POINT, 7-AXIS-STEPS, 8-ROW-ORDER | rows 7, 43 and 26: tool code | not yet gated; tried in a browser; the run is going |
 | CONTENT-FIXES-9-HINTS-ALGEBRA | a hint of its own for 113 Algebra families | not yet gated |
