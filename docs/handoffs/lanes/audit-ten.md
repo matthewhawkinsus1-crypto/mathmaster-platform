@@ -29,7 +29,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Tool-sample 8, count of fraction-sum keys `14dcf0f94d66…` | What it counts is right. Whether it may be run is audit four's verdict |
 | GEOMETRY-A6-SHAPES-SWITCH `5fc176f828f8…`, on GEOMETRY-B2 | **TAKE** for the marking, both switches off |
 | GEOMETRY-A7-PRINT `99d77211a4a6…`, on GEOMETRY-A6 | **TAKE WITH CHANGES**: no student copy shows an answer, but some "put in order" keys leave lines without a number. The lane says the fix is in PRECALCULUS-E2-AUDIT-FIXES, which I have not seen yet. A7 is switched off, so it may land first; its switch must stay off until E2 is in |
-| PLANE-SPACE-2 to 7, cut again (`48956ac12a21…`, `2b40f5313213…`, `f2e2618de3be…`, `6b5bef1e2bc8…`, `f2c966955c89…`, `0412110b0709…`) | **TAKE** for the marking, switch off, each once its full run is clean. **Patches 2 and 3 are final**: the lane reports 22,117 tests, 0 fail, 2 skipped on each (their runs, not mine). 4 to 7 were cut again for the screens; every line they change in server code and emulator tests is the same as in the cut I read. The owed change is made: the off build is main's, file for file. The screens are audit eight's |
+| PLANE-SPACE-2 to 7, cut again (`48956ac12a21…`, `2b40f5313213…`, `f2e2618de3be…`, `6b5bef1e2bc8…`, `f2c966955c89…`, `0412110b0709…`) | **TAKE** for the marking, switch off, each once its full run is clean. **Patches 2, 3 and 4 are final**: the lane reports 22,117 tests, 0 fail, 2 skipped on each (their runs, not mine). 4 to 7 were cut again for the screens; every line they change in server code and emulator tests is the same as in the cut I read. The owed change is made: the off build is main's, file for file. The screens are audit eight's |
 | ADDITIVE-INVERSE-QUESTION `fbce7ccd2416…`, on main `870b3d781` | **TAKE**, final: the lane reports a clean full run (22,112 tests, 0 fail) |
 | ANSWER-CHECK `97d5c7d44137…` and ANSWER-CHECK-2 `9134298edc59…` | **TAKE** both: nothing loads them. What was owed is in ANSWER-CHECK-3 |
 | ANSWER-CHECK-3 `f255823de046…`, after ANSWER-CHECK-2 | **TAKE**: nothing loads it. Two things are owed before any screen shows "checked": guided notes, and hints that name a wrong answer in words |
@@ -38,7 +38,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | CONTENT-FIXES-3-WORDING, recut `e6867112f622…`, and 5-TAGS, recut `9f0936baad55…` | **TAKE** for the keys, final: the lane reports a clean full run (22,290 pass, 0 fail, 2 skipped). **My TAKE on the earlier cut of 3-WORDING was wrong:** it broke a key. Do not use `fcf3825ec402…` |
 | CONTENT-FIXES-2-EXAM `55da3012f078…` and CONTENT-FIXES-3-TO-5-EXAM, recut `d12a05502937…` | **TAKE**, final for the keys: the lane's full run is clean (22,460 tests, 0 failed) |
 | CONTENT-FIXES-6-OWN-POINT `e163e8e30a12…`, on 3-TO-5-EXAM | **TAKE**. It changes marks from the deploy on: a point that is asked for and not placed now costs marks |
-| CONTENT-FIXES-7-AXIS-STEPS `7636f45679b1…`, on patch 6 | **TAKE**. One test is owed and may follow: nothing fails if the tool stops passing the y step to the graph |
+| CONTENT-FIXES-7-AXIS-STEPS `7636f45679b1…`, on patch 6 | **TAKE**. The test it owed is in patch 14 |
+| CONTENT-FIXES-14-TOOL-TESTS `5fd4ec307bad…`, on patch 13, tests only | **TAKE**, once a full run is clean |
 | CONTENT-FIXES-8-ROW-ORDER `15c990d873d0…`, on patch 7 | **TAKE** |
 | CONTENT-FIXES-12-NUMBERS `805410aeafb7…`, the one replaced option only | **TAKE** for that option |
 | IMPORT-KEEPS-EVERY-NUMBER `f56dbc08b00d…`, on main `3c11bfcef` | **TAKE**. Not covered, and already on main: a line's slope or intercept typed as a fraction is lost at import |
@@ -981,7 +982,7 @@ Rebuilt from main `4d3a1e29f` through every patch before them. Each tree is the 
 
 **7, a step for each axis.** After import, only the two steps differ in nine questions; the tenth also has its shorter y-axis, one hint and one line of its worked answer. No key changes. The steps reach the student's copy. By reading, a graph without the new fields behaves as before.
 
-- **Owed:** I removed the line that hands the y step to the graph (`SystemsWorkspace.jsx`), and 531 tests stayed green. The fault this patch fixes would be back with nothing to say so.
+- **Owed:** I removed the line that hands the y step to the graph (`SystemsWorkspace.jsx`), and 531 tests stayed green. The fault this patch fixes would be back with nothing to say so. **Patch 14 pays it** (tree `dbbc2e6c45d9`, ledger 0, lint 0): 6 of 6 faults of mine turn it red, among them each step left out, the two swapped, the grid lines, the keyboard help, and the review's example point.
 
 **8, row order.** The title now follows the order the grader reads, also for a table written from the largest x down. **To know:** an interval recorded before the deploy is still listed as "Row 4 → Row 1"; opened for editing, its panel says "Row 1 → Row 4".
 
