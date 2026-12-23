@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/set-typed-as-shown.md b/docs/plans/switch-ledger/notes/set-typed-as-shown.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..d73bfcafcc6dd363b097760a50ab84eb5bb259ed
+index 0000000000000000000000000000000000000000..8dcd32d74b816bf016675b5e4cf434ced605ec9e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/set-typed-as-shown.md
 @@ -0,0 +1,7 @@
@@ -8,44 +8,60 @@ index 0000000000000000000000000000000000000000..d73bfcafcc6dd363b097760a50ab84eb
 +
 +Box **a**: a visible change with no switch. **It waits for the owner's yes** to merge.
 +
-+`{3, 1/2, -2}` typed with its spaces was marked wrong: the space stepped out of the braces and the slash took `{3,}1` as its numerator. A `}` typed after a fraction, a power or a root went inside it. A space now stays in braces, and in a bracket that holds a list; a `}` first leaves whatever was opened inside its braces, from the keyboard or the on-screen keypad. The marking is unchanged, and no stored work is marked again. An example with braces is drawn with them.
++`{3, 1/2, -2}` typed with its spaces was marked wrong: the space stepped out of the braces and the slash took `{3,}1` as its numerator. A `}` typed after a fraction, a power or a root went inside it. A space now stays in braces, and in a bracket after a comma or an operator, where the item cannot be over; after a finished item it still closes the bracket, as it always has; a `}` first leaves whatever was opened inside its braces, from the keyboard or the on-screen keypad. The marking is unchanged, and no stored work is marked again. An example with braces is drawn with them.
 +
 +**Held by:** `typedSetEntry.test.mjs`, and `mathEntryContract.mjs` typed into the real box.
 diff --git a/docs/plans/switch-ledger/src/MathInput.jsx.json b/docs/plans/switch-ledger/src/MathInput.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..1a83044b743e19ada5d9e772575eb4b7fd9c1bdb
+index 0000000000000000000000000000000000000000..02fa47ca224800158472a69e8ff2fbad52028436
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/MathInput.jsx.json
-@@ -0,0 +1,7 @@
+@@ -0,0 +1,13 @@
 +[
-+{"key":"00837c9a22f89840","at":"+648,2","box":"a","what":"A set typed as the box shows it is read as one set, and its example keeps its braces (polish walk rows 533, 534); waits for the owner's yes; notes/set-typed-as-shown.md"},
-+{"key":"2357e6a85be95e36","at":"+26","box":"a","what":"A set typed as the box shows it is read as one set, and its example keeps its braces (polish walk rows 533, 534); waits for the owner's yes; notes/set-typed-as-shown.md"},
++{"key":"0284d08d3c050b0d","at":"+846","box":"a","what":"A set typed as the box shows it is read as one set, and its example keeps its braces (polish walk rows 533, 534); waits for the owner's yes; notes/set-typed-as-shown.md"},
++{"key":"1ea9640b0470960e","at":"+714","box":"a","what":"A set typed as the box shows it is read as one set, and its example keeps its braces (polish walk rows 533, 534); waits for the owner's yes; notes/set-typed-as-shown.md"},
++{"key":"1ea9640b0470960e#2","at":"+748","box":"a","what":"A set typed as the box shows it is read as one set, and its example keeps its braces (polish walk rows 533, 534); waits for the owner's yes; notes/set-typed-as-shown.md"},
++{"key":"1ea9640b0470960e#3","at":"+833","box":"a","what":"A set typed as the box shows it is read as one set, and its example keeps its braces (polish walk rows 533, 534); waits for the owner's yes; notes/set-typed-as-shown.md"},
++{"key":"45b97bbeaed7e9be","at":"+26","box":"a","what":"A set typed as the box shows it is read as one set, and its example keeps its braces (polish walk rows 533, 534); waits for the owner's yes; notes/set-typed-as-shown.md"},
++{"key":"64d59839599234d0","at":"+318,3","box":"a","what":"A set typed as the box shows it is read as one set, and its example keeps its braces (polish walk rows 533, 534); waits for the owner's yes; notes/set-typed-as-shown.md"},
++{"key":"8ab362946c88dac2","at":"+652,4","box":"a","what":"A set typed as the box shows it is read as one set, and its example keeps its braces (polish walk rows 533, 534); waits for the owner's yes; notes/set-typed-as-shown.md"},
 +{"key":"99406473b82f2338","at":"+545","box":"a","what":"A set typed as the box shows it is read as one set, and its example keeps its braces (polish walk rows 533, 534); waits for the owner's yes; notes/set-typed-as-shown.md"},
-+{"key":"df35aa7cd93526a5","at":"+668,6","box":"a","what":"A set typed as the box shows it is read as one set, and its example keeps its braces (polish walk rows 533, 534); waits for the owner's yes; notes/set-typed-as-shown.md"},
++{"key":"a3b8aec69e10a8a6","at":"+679,4","box":"a","what":"A set typed as the box shows it is read as one set, and its example keeps its braces (polish walk rows 533, 534); waits for the owner's yes; notes/set-typed-as-shown.md"},
++{"key":"ea94dc13d9eaabb8","at":"+586","box":"a","what":"A set typed as the box shows it is read as one set, and its example keeps its braces (polish walk rows 533, 534); waits for the owner's yes; notes/set-typed-as-shown.md"},
 +{"key":"f5c7d6e37135f7b3","at":"+854,3","box":"a","what":"A set typed as the box shows it is read as one set, and its example keeps its braces (polish walk rows 533, 534); waits for the owner's yes; notes/set-typed-as-shown.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/math/typedSetEntry.js.json b/docs/plans/switch-ledger/src/platform/math/typedSetEntry.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..af45f6a17adb00f57fedddbe3bdc2be23ee62a30
+index 0000000000000000000000000000000000000000..f7394b938e92759a0c172273b8ec7a106842501d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/math/typedSetEntry.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"02f257337a53bbe3","at":"+1,63 (added)","box":"a","what":"A set typed as the box shows it is read as one set, and its example keeps its braces (polish walk rows 533, 534); waits for the owner's yes; notes/set-typed-as-shown.md"}
++{"key":"71789af7ea366bb1","at":"+1,104 (added)","box":"a","what":"A set typed as the box shows it is read as one set, and its example keeps its braces (polish walk rows 533, 534); waits for the owner's yes; notes/set-typed-as-shown.md"}
 +]
 diff --git a/src/MathInput.jsx b/src/MathInput.jsx
-index 04e3d2386cf8349c1086ba9f150de2771a2bedbd..da35c9fb8f14d41352e1a544425e61f5e5ae63f9 100644
+index 04e3d2386cf8349c1086ba9f150de2771a2bedbd..f5800e31a58ff3a42d8589b1dc971201649b6465 100644
 --- a/src/MathInput.jsx
 +++ b/src/MathInput.jsx
 @@ -23,6 +23,7 @@ import {
    typedFractionKeyStep,
    typedFractionValueStep,
  } from './platform/math/typedFractionEntry.js';
-+import { leaveForClosingBrace, listItemBefore, placeholderLatex, returnToList } from './platform/math/typedSetEntry.js';
++import { leaveForClosingBrace, placeholderLatex, stayInList } from './platform/math/typedSetEntry.js';
  import { climbToDepth, typedRootCommandStep, typedRootKeyStep } from './platform/math/typedRootEntry.js';
  import { insertIntoPower, rejoinDigitExponent, typedExponentCommandStep, typedExponentKeyStep } from './platform/math/typedExponentEntry.js';
  import { replaceWithCommonLog, typedSubscriptCommandStep, typedSubscriptKeyStep } from './platform/math/typedSubscriptEntry.js';
-@@ -541,7 +542,7 @@ export default function MathInput({
+@@ -314,6 +315,9 @@ export default function MathInput({
+   // A space typed after a whole number, waiting to see whether a mixed number
+   // follows (GR33, typedFractionEntry.js mixedNumberKeyStep).
+   const mixedNumberRef = useRef(null);
++  // A space typed in a bracket inside a set's braces: a comma next ends the
++  // bracket (typedSetEntry.js stayInList).
++  const commaLeavesRef = useRef(false);
+   // A root the student opened by typing `sqrt` or `cbrt`, and its bracket
+   // (typedRootEntry.js, F-RADICAL-TYPING).
+   const typedRootRef = useRef(null);
+@@ -541,7 +545,7 @@ export default function MathInput({
      // equations and expressions, where fence style carries no meaning.
      mathField.smartFence = toolProfile !== 'interval' && toolProfile !== 'orderedPair';
      mathField.smartSuperscript = true;
@@ -54,34 +70,69 @@ index 04e3d2386cf8349c1086ba9f150de2771a2bedbd..da35c9fb8f14d41352e1a544425e61f5
      window.mathVirtualKeyboard?.hide?.();
  
      const handleInput = () => {
-@@ -644,6 +645,8 @@ export default function MathInput({
+@@ -579,6 +583,7 @@ export default function MathInput({
+         event.stopPropagation();
+         typedFractionRef.current = null;
+         mixedNumberRef.current = null;
++        commaLeavesRef.current = false;
+         typedSubscriptRef.current = null;
+         // A root typed as `sqrt(` stays watched: its `)` must still close it,
+         // so sqrt(x^10)/2 is √(x¹⁰)/2, not √(x¹⁰/2). A digit put in the power
+@@ -644,6 +649,10 @@ export default function MathInput({
        }
        if (subscriptStep.commonLog) replaceWithCommonLog(mathField);
        if (subscriptStep.climbTo !== null) climbToDepth(mathField, subscriptStep.climbTo);
 +      // {3, 1/2} closes after the fraction, not inside it (typedSetEntry.js).
 +      if (event.key === '}' && !event.isComposing) leaveForClosingBrace(mathField);
++      if (event.key === ',' && commaLeavesRef.current) mathField.executeCommand('moveAfterParent');
++      if (event.key !== 'Shift') commaLeavesRef.current = false;
        if (event.key === 'Enter' && onSubmit && !event.isComposing && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
          event.preventDefault();
          event.stopPropagation();
-@@ -662,11 +665,12 @@ export default function MathInput({
-         event.stopPropagation();
-         const before = mathField.position;
-         mathField.executeCommand?.('moveAfterParent');
--        // Only a space at the top level can start a mixed number: one inside
--        // a power or a fraction leaves it, as it always has.
--        mixedNumberRef.current = mathField.position === before
--          ? mixedNumberSpaceStep(mathField.getValue?.(0, mathField.position, 'latex'))
--          : null;
-+        // Between the items of a list a space is only a space: {3, 1/2, -2}.
-+        const inList = returnToList(mathField, before);
-+        // Only a space at the top level, or in a list, can start a mixed
-+        // number: one inside a power or a fraction leaves it, as it always has.
-+        const typed = mathField.position === before ? mathField.getValue?.(0, before, 'latex') : null;
-+        mixedNumberRef.current = typed === null ? null : mixedNumberSpaceStep(inList ? listItemBefore(typed) : typed);
+@@ -667,6 +676,10 @@ export default function MathInput({
+         mixedNumberRef.current = mathField.position === before
+           ? mixedNumberSpaceStep(mathField.getValue?.(0, mathField.position, 'latex'))
+           : null;
++        // In a list a space is only a space: {3, 1/2, -2} (typedSetEntry.js).
++        const list = stayInList(mathField, before);
++        if (list) mixedNumberRef.current = mixedNumberSpaceStep(list.typed);
++        commaLeavesRef.current = Boolean(list?.commaLeaves);
          emit(mathField.value);
          stabilizeMobileViewport();
          return;
-@@ -847,7 +851,9 @@ export default function MathInput({
+@@ -698,6 +711,7 @@ export default function MathInput({
+       typedFractionRef.current = null;
+       typedExponentRef.current = null;
+       mixedNumberRef.current = null;
++      commaLeavesRef.current = false;
+       typedRootRef.current = null;
+       typedSubscriptRef.current = null;
+     };
+@@ -731,6 +745,7 @@ export default function MathInput({
+       typedFractionRef.current = null;
+       typedExponentRef.current = null;
+       mixedNumberRef.current = null;
++      commaLeavesRef.current = false;
+       typedRootRef.current = null;
+       typedSubscriptRef.current = null;
+       // And so is the field's own undo history. MathLive keeps one per field,
+@@ -815,6 +830,7 @@ export default function MathInput({
+     if (action) {
+       typedFractionRef.current = null;
+       mixedNumberRef.current = null;
++      commaLeavesRef.current = false;
+       typedRootRef.current = null;
+       typedSubscriptRef.current = null;
+       mathField.executeCommand?.(action);
+@@ -827,6 +843,7 @@ export default function MathInput({
+     const fractionStep = typedFractionCommandStep(typedFractionRef.current, command, mathField.value);
+     typedFractionRef.current = fractionStep.state;
+     mixedNumberRef.current = null;
++    commaLeavesRef.current = false;
+     if (fractionStep.leaveFraction) mathField.executeCommand?.('moveAfterParent');
+     // The same for a typed root: a keypad `)` closes it like the key, and
+     // after its `)` a keypad key goes after the root (x² squares the root).
+@@ -847,7 +864,9 @@ export default function MathInput({
      if (subscriptStep.swallow) return;
      if (subscriptStep.commonLog) replaceWithCommonLog(mathField);
      if (subscriptStep.climbTo !== null) climbToDepth(mathField, subscriptStep.climbTo);
@@ -94,10 +145,10 @@ index 04e3d2386cf8349c1086ba9f150de2771a2bedbd..da35c9fb8f14d41352e1a544425e61f5
      });
 diff --git a/src/platform/math/typedSetEntry.js b/src/platform/math/typedSetEntry.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..3f826da2d1ebd7bd1d1a5437e9b74c2e8c850766
+index 0000000000000000000000000000000000000000..2f85db40a9c65024584d8bbbf480eed97d02ef56
 --- /dev/null
 +++ b/src/platform/math/typedSetEntry.js
-@@ -0,0 +1,63 @@
+@@ -0,0 +1,104 @@
 +/*
 + * A SET IS TYPED THE WAY IT IS WRITTEN: {3, 1/2, -2} (polish rows 533, 534).
 + *
@@ -106,10 +157,15 @@ index 0000000000000000000000000000000000000000..3f826da2d1ebd7bd1d1a5437e9b74c2e
 + * "{3,}1" as its numerator; and a `}` typed after a fraction, a power or a
 + * root went inside it. A right set was marked wrong either way.
 + *
-+ * So a space stays inside braces, and inside a round or square bracket that
-+ * holds a list, (3, 1/2): those have a closing key of their own. A `}` first
-+ * leaves whatever was opened inside its braces. With no open brace to close,
-+ * nothing here changes.
++ * So a space stays inside braces, which have a closing key of their own. In a
++ * round or square bracket it stays only where the item cannot be over, after a
++ * comma or an operator: (3, 1/2). After a finished item it still leaves, so
++ * "(1,2 ,(3,4" closes each point as it always has. Inside braces MathLive
++ * loses the brace when a bracket is closed from outside it, {3, 2(x +1)}, so
++ * there a space stays in the bracket, and a comma that ends the item leaves it.
++ *
++ * A `}` first leaves whatever was opened inside its braces. With no open brace
++ * to close, nothing here changes.
 + *
 + * `field` is the MathLive element.
 + */
@@ -117,19 +173,55 @@ index 0000000000000000000000000000000000000000..3f826da2d1ebd7bd1d1a5437e9b74c2e
 +const OPENS_BRACKET = /^\\left\s*(?:\(|\[|\\lbrack)/;
 +const OPEN_BRACES = /\\lbrace(?![A-Za-z])|\\\{/g;
 +const CLOSE_BRACES = /\\rbrace(?![A-Za-z])|\\\}/g;
++const ITEM_UNFINISHED = /(?:[,+\-−*=<>≤≥]|\\(?:cdot|times|div|leq?|geq?|neq?))\s*$/;
 +
 +const latexLeftOfCaret = (field) => String(field.getElementInfo?.(field.position)?.latex ?? '');
-+const isList = (latex) => OPENS_SET.test(latex) || (OPENS_BRACKET.test(latex) && latex.includes(','));
 +
-+/** The caret has just left a group: put it back at `before` when that group is a list. */
-+export const returnToList = (field, before) => {
-+  if (field.position === before || !isList(latexLeftOfCaret(field))) return false;
-+  field.position = before;
-+  return true;
++/** Is the caret, wherever it is, somewhere inside a set's braces? It is not moved. */
++const insideSet = (field) => {
++  const start = field.position;
++  let found = false;
++  for (let guard = 0; guard < 12 && !found; guard += 1) {
++    const before = field.position;
++    field.executeCommand('moveAfterParent');
++    if (field.position === before) break;
++    found = OPENS_SET.test(latexLeftOfCaret(field));
++  }
++  field.position = start;
++  return found;
 +};
 +
-+/** The list item being typed: what follows the last comma or opening bracket. */
-+export const listItemBefore = (latex) => String(latex ?? '').split(/,|\\lbrace(?![A-Za-z])|\\\{|\\lbrack(?![A-Za-z])|[([]/).pop().trim();
++/**
++ * Would a comma typed next end the bracket whose latex is `bracket`? Not in a
++ * point with one coordinate, {(1 , 2)}. It would after two, or in a product,
++ * {2(x+1 , 3}. The caret is just after the bracket.
++ */
++const commaEndsBracket = (field, bracket) => {
++  if (bracket.includes(',')) return true;
++  const upTo = String(field.getValue(0, field.position, 'latex') ?? '').trimEnd();
++  return !(upTo.endsWith(bracket) && /(?:^|,)\s*$/.test(upTo.slice(0, -bracket.length)));
++};
++
++/**
++ * A space has just taken the caret out of a group it was in at `before`. When
++ * that group is a list still being typed, the caret goes back, and the answer
++ * is what is typed so far and whether a comma next would end it. Else null.
++ */
++export const stayInList = (field, before) => {
++  if (field.position === before) return null;
++  const left = latexLeftOfCaret(field);
++  const typed = String(field.getValue(0, before, 'latex') ?? '');
++  let commaLeaves = false;
++  if (!OPENS_SET.test(left)) {
++    if (!OPENS_BRACKET.test(left)) return null;
++    if (!ITEM_UNFINISHED.test(typed)) {
++      if (!insideSet(field)) return null;
++      commaLeaves = commaEndsBracket(field, left);
++    }
++  }
++  field.position = before;
++  return { typed, commaLeaves };
++};
 +
 +/**
 + * Before a `}`: leave the fraction, power or root it was typed in, up to its
@@ -162,21 +254,25 @@ index 0000000000000000000000000000000000000000..3f826da2d1ebd7bd1d1a5437e9b74c2e
 +  return `\\text{${/[\\^_$]/.test(text) ? text : text.replace(/[{}]/g, '\\$&')}}`;
 +};
 diff --git a/tests/browser/mathEntryContract.mjs b/tests/browser/mathEntryContract.mjs
-index e0c1cca4d63c9768bab416bfff1ee262fde6c501..7292ff934a2d6fef9af8d29386b03dafa7738edb 100644
+index e0c1cca4d63c9768bab416bfff1ee262fde6c501..49268f71770d5421200a26afbead5de8c771ab69 100644
 --- a/tests/browser/mathEntryContract.mjs
 +++ b/tests/browser/mathEntryContract.mjs
-@@ -128,6 +128,26 @@ const ANSWER_CASES = [
+@@ -128,6 +128,42 @@ const ANSWER_CASES = [
    ['cbrt(x^12)/3', '\\frac{\\sqrt[3]{\\left(x^{12}\\right)}}{3}'],
    ['1/x^10+1', '\\frac{1}{x^{10}+1}'],
    ['x^10/2', '\\frac{x^{10}}{2}'],
 +  // A list in brackets keeps what is typed after a space (typedSetEntry.js).
 +  ['(3, 1/2)', '\\left(3,\\frac12\\right)'],
 +  ['(x + 1/2)', '\\left(x+\\frac12\\right)'],
++  // A space after a finished item still closes a bracket nobody closes.
++  ['(1,2 ,(3,4', '\\left(1,2\\right),\\left(3,4\\right)'],
++  ['(1, 2 , (3, 4', '\\left(1,2\\right),\\left(3,4\\right)'],
++  ['(-3,1 U (2,5', '\\left(-3,1\\right)U\\left(2,5\\right)'],
 +];
 +
 +// A set typed the way the box shows it, with spaces and with fractions, powers
 +// and roots in it, is held as one set and marked right; a set with a wrong
-+// member stays wrong (polish row 533). [key, typed, latex held, right?]
++// member stays wrong (polish row 533). [key, typed, latex held, right? or null]
 +const SET_ANSWERS = [
 +  ['{3,1/2,-2}', '{3, 1/2, -2}', '\\left\\lbrace3,\\frac12,-2\\right\\rbrace', true],
 +  ['{3,1/2,-2}', '{3,1/2,-2}', '\\left\\lbrace3,\\frac12,-2\\right\\rbrace', true],
@@ -189,10 +285,22 @@ index e0c1cca4d63c9768bab416bfff1ee262fde6c501..7292ff934a2d6fef9af8d29386b03daf
 +  ['{3,-2,1}', '{3, -2, 1}', '\\left\\lbrace3,-2,1\\right\\rbrace', true],
 +  ['{1,1/x}', '{1, 1/x}', '\\left\\lbrace1,\\frac{1}{x}\\right\\rbrace', true],
 +  ['{1,sqrt(2)}', '{1, sqrt 2}', '\\left\\lbrace1,\\sqrt2\\right\\rbrace', true],
++  // A mixed number in a set is one number (GR33), not 31/2. What the box holds:
++  // the set's marking does not read a mixed number yet.
++  ['{3 1/2,1}', '{3 1/2, 1}', '\\left\\lbrace3\\frac12,1\\right\\rbrace', null],
++  ['{3 1/2,1}', '{1, 3 1/2}', '\\left\\lbrace1,3\\frac12\\right\\rbrace', null],
++  // Brackets inside a set, with spaces, and points left open by a space
++  // (audit ten, 2026-12-23).
++  ['{2(x+1),3}', '{3, 2(x +1)}', '\\left\\lbrace3,2\\left(x+1\\right)\\right\\rbrace', true],
++  ['{2(x+1),3}', '{3, 2(x + 1)}', '\\left\\lbrace3,2\\left(x+1\\right)\\right\\rbrace', true],
++  ['{(1,2),(3,4)}', '{(1, 2), (3, 4)}', '\\left\\lbrace\\left(1,2\\right),\\left(3,4\\right)\\right\\rbrace', true],
++  ['{(1,2),(3,4)}', '{ ( 1 , 2 ) , ( 3 , 4 ) }', '\\left\\lbrace\\left(1,2\\right),\\left(3,4\\right)\\right\\rbrace', true],
++  ['{(1,2),(3,4)}', '{(1,2 ,(3,4 }', '\\left\\lbrace\\left(1,2\\right),\\left(3,4\\right)\\right\\rbrace', true],
++  ['{(1+sqrt(5))/2,(1-sqrt(5))/2}', '{(1 + sqrt(5))/2, (1 - sqrt(5))/2}', '\\left\\lbrace\\frac{\\left(1+\\sqrt{\\left(5\\right)}\\right)}{2},\\frac{\\left(1-\\sqrt{\\left(5\\right)}\\right)}{2}\\right\\rbrace', true],
  ];
  
  // An ordered pair types its brackets as characters (no smart fences): the
-@@ -304,6 +324,37 @@ for (const [key, inputProfile, typed, expected] of SPELLING_ANSWERS) {
+@@ -304,6 +340,37 @@ for (const [key, inputProfile, typed, expected] of SPELLING_ANSWERS) {
    console.log(`${verdict === expected ? 'ok  ' : 'FAIL'} spelling    ${typed.padEnd(14)} -> ${held}  (key ${key}: ${verdict ? 'right' : 'wrong'})`);
  }
  
@@ -201,8 +309,8 @@ index e0c1cca4d63c9768bab416bfff1ee262fde6c501..7292ff934a2d6fef9af8d29386b03daf
 +  const held = await page.evaluate(() => document.querySelector('[data-entry="set"] math-field').value);
 +  const field = { id: 'answer', label: 'Solution set', answer: key, type: 'set', toolProfile: 'set' };
 +  const verdict = gradeMultiAnswerResponse({ ...spellingQuestion(key, 'set'), answerFields: [field] }, { answer: held }).parts[0].isCorrect === true;
-+  if (held !== expected || verdict !== right) failures.push(`set "${typed}" for the key ${key}: held as ${held} (expected ${expected}), graded ${verdict ? 'right' : 'wrong'}`);
-+  console.log(`${held === expected && verdict === right ? 'ok  ' : 'FAIL'} set         ${typed.padEnd(14)} -> ${held}  (key ${key}: ${verdict ? 'right' : 'wrong'})`);
++  if (held !== expected || (right !== null && verdict !== right)) failures.push(`set "${typed}" for the key ${key}: held as ${held} (expected ${expected}), graded ${verdict ? 'right' : 'wrong'}`);
++  console.log(`${held === expected && (right === null || verdict === right) ? 'ok  ' : 'FAIL'} set         ${typed.padEnd(14)} -> ${held}  (key ${key}: ${verdict ? 'right' : 'wrong'})`);
 +}
 +
 +// The on-screen keypad's braces, with a typed fraction before the closing one.
@@ -254,14 +362,14 @@ index 448aac67cb1d76e3b6348e60beefd8c0de83083c..3d0fe2e92073b1cfde1cbd202cb6c0a4
        </div>
 diff --git a/tests/platform/typedSetEntry.test.mjs b/tests/platform/typedSetEntry.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..77cc5686707962f00b91fb773bd71513c3db4192
+index 0000000000000000000000000000000000000000..c58125c103698010165ce98bd5fa7806513879d1
 --- /dev/null
 +++ b/tests/platform/typedSetEntry.test.mjs
-@@ -0,0 +1,69 @@
+@@ -0,0 +1,79 @@
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { readFileSync } from 'node:fs';
-+import { leaveForClosingBrace, listItemBefore, placeholderLatex, returnToList } from '../../src/platform/math/typedSetEntry.js';
++import { leaveForClosingBrace, placeholderLatex, stayInList } from '../../src/platform/math/typedSetEntry.js';
 +
 +// A right set typed the way the box shows it, {3, 1/2, -2}, was marked wrong,
 +// and the box showed its example without the braces (polish rows 533 and 534).
@@ -277,19 +385,33 @@ index 0000000000000000000000000000000000000000..77cc5686707962f00b91fb773bd71513
 +  getValue() { return top; },
 +});
 +
-+test('a space stays in braces and in a bracket that holds a list, and still leaves a sum in brackets', () => {
-+  for (const [latex, stays] of [
-+    ['\\left\\lbrace3,\\right\\rbrace', true], ['\\left\\lbrace3\\right\\rbrace', true], ['\\left\\{3\\right\\}', true],
-+    ['\\left(3,\\right)', true], ['\\left\\lbrack-2,\\right\\rbrack', true],
-+    ['\\left(x+1\\right)', false], ['\\frac{3}{4}', false], ['x^{2}', false], ['\\sqrt{2,3}', false],
-+  ]) {
-+    const field = fieldIn([latex]);
-+    field.position = 9;
-+    assert.equal(returnToList(field, 10), stays, latex);
-+    assert.equal(field.position, stays ? 10 : 9, latex);
-+  }
-+  const still = fieldIn([]);
-+  assert.equal(returnToList(still, 0), false, 'the caret did not move: nothing was left');
++// `typed` is what the innermost group holds before the caret, `upTo` what is
++// written up to the end of that group.
++const spaceIn = (groups, typed, upTo = groups[0]) => {
++  const field = fieldIn(groups);
++  field.getValue = (from, to) => (to === 10 ? typed : upTo);
++  field.position = 9;
++  const list = stayInList(field, 10);
++  assert.equal(field.position, list ? 10 : 9, 'the caret goes back only to stay');
++  return list;
++};
++const BRACES = '\\left\\lbrace3,\\left(x\\right)\\right\\rbrace';
++
++test('a space stays in braces, and in a bracket only where the item cannot be over', () => {
++  assert.deepEqual(spaceIn(['\\left\\lbrace3\\right\\rbrace'], '3'), { typed: '3', commaLeaves: false });
++  assert.deepEqual(spaceIn(['\\left\\{3\\right\\}'], '3'), { typed: '3', commaLeaves: false });
++  for (const typed of ['3,', 'x+', '-', '2\\cdot', 'x\\le']) assert.ok(spaceIn([`\\left(${typed}\\right)`], typed), `(${typed}`);
++  for (const typed of ['1,2', 'x', '3', 'x+1', '']) assert.equal(spaceIn([`\\left(${typed}\\right)`], typed), null, `(${typed} leaves, as it always has`);
++  for (const other of ['\\frac{3}{4}', 'x^{2}', '\\sqrt{2,}']) assert.equal(spaceIn([other], '3,'), null, other);
++  assert.equal(stayInList(fieldIn([]), 0), null, 'the caret did not move: nothing was left');
++});
++
++test('in a bracket inside braces a space stays, and a comma next ends the bracket unless it is a point with one coordinate', () => {
++  const comma = (bracket, upTo) => spaceIn([bracket, BRACES], 'x', upTo).commaLeaves;
++  assert.equal(comma('\\left(1\\right)', '\\left(1\\right)'), false, '{(1 , 2)}');
++  assert.equal(comma('\\left(3\\right)', '\\left(1,2\\right),\\left(3\\right)'), false, '{(1,2), (3 , 4)}');
++  assert.equal(comma('\\left(1,2\\right)', '\\left(1,2\\right)'), true, '{(1,2 , (3,4}');
++  assert.equal(comma('\\left(x+1\\right)', '3,2\\left(x+1\\right)'), true, '{3, 2(x+1 , 5}');
 +});
 +
 +test('a closing brace leaves the fraction, power or root typed inside its own braces, and nothing else', () => {
@@ -303,12 +425,6 @@ index 0000000000000000000000000000000000000000..77cc5686707962f00b91fb773bd71513
 +  assert.equal(caretAfter(['\\frac12'], { top: '\\lbrace3,\\frac12' }), 9, 'a brace from the keypad is a plain character');
 +  assert.equal(caretAfter(['\\frac12'], { top: '3,\\frac12' }), 10, 'no brace is open: left as it was');
 +  assert.equal(caretAfter(['\\frac12'], { top: '\\lbrace3\\rbrace,\\frac12' }), 10, 'the only brace is closed: left as it was');
-+});
-+
-+test('a mixed number in a list is read from its own item', () => {
-+  assert.equal(listItemBefore('\\left\\lbrace3'), '3');
-+  assert.equal(listItemBefore('\\left\\lbrace-2,3'), '3');
-+  assert.equal(listItemBefore('\\left(1,x'), 'x');
 +});
 +
 +test('an example keeps its braces; words that are already LaTeX are not touched', () => {
@@ -325,5 +441,7 @@ index 0000000000000000000000000000000000000000..77cc5686707962f00b91fb773bd71513
 +  assert.match(box, /mathField\.placeholder = placeholderLatex\(placeholder\);/);
 +  assert.match(box, /if \(event\.key === '\}' && !event\.isComposing\) leaveForClosingBrace\(mathField\);/);
 +  assert.match(box, /if \(command === '\\\\rbrace' && leaveForClosingBrace\(mathField\)\) mathField\.executeCommand\('moveAfterParent'\);\s+else mathField\.insert\(command/);
-+  assert.match(box, /executeCommand\?\.\('moveAfterParent'\);[^;]*?const inList = returnToList\(mathField, before\);/);
++  assert.match(box, /const list = stayInList\(mathField, before\);\s+if \(list\) mixedNumberRef\.current = mixedNumberSpaceStep\(list\.typed\);\s+commaLeavesRef\.current = Boolean\(list\?\.commaLeaves\);/);
++  assert.match(box, /if \(event\.key === ',' && commaLeavesRef\.current\) mathField\.executeCommand\('moveAfterParent'\);/);
++  assert.ok((box.match(/commaLeavesRef\.current = false;/g) || []).length >= 5, 'a click, a keypad press and a reset forget it');
 +});

@@ -103,10 +103,12 @@ Not repeated here: the smaller hover and error texts of 342 and 426; they are in
 
 ## Rows 533 and 534: a set typed the way the box shows it
 
-`ROW-533-534.patch` (`55b685d7d8e8`), one patch, on main `6cfea1a5890e` (tree `d7e66a9daa4a`; on main with #954 under it `99e9a8e46c48`). **It waits for the owner's yes.** No switch, no Functions deploy.
+`ROW-533-534.patch` (`52bb841b56bb`, the second cut), one patch, on main `716113f5d045` (tree `2645da491ac0`; with #954 under it `a0fd413be37a`). **It waits for the owner's yes.** No switch, no Functions deploy.
 
 - **533 is true on main, and #954 does not fix it.** `{3, 1/2, -2}` typed with spaces was held as `{3,}1` over 2, then `−2}`, and marked wrong. Without spaces, a set ending in a fraction got a second closing brace. The on-screen keypad's `}` went inside the fraction. `(3, 1/2)` broke the same way in a box that takes any expression.
 - **534 is true on main, and #954 cures it for the built-in lessons,** whose example it moves above the box. What is left is a hint an author writes with braces, which wins over the example and is still drawn in the box without them. The patch cures that in the box itself. No built-in lesson has such a hint. (Corrected: an earlier version said two secure tests show `{value, value, …}` without braces. The secure test's math box is never given that hint.)
 - **The fix is only in what the box holds.** No grader changes, and no stored work is marked again. A set with a wrong member is still wrong.
 - **Not changed, for the owner to choose:** `3, 1/2, -2` with no braces is still marked wrong.
-- **Seen, not fixed:** a mixed number inside a set, `{3 1/2, 2}`, is now held correctly and still marked wrong for a key of `{3.5, 2}`. A set written with a bar, `{x | x > 3}`, typed on a keyboard, loses the bar; no built-in answer is written so.
+- **The second cut** answers audit ten, who found five answers the first cut broke. A space now stays in a round or square bracket only after a comma or an operator, so `(1,2 ,(3,4` still closes each point. Inside braces it stays in the bracket, which also cures `{3, 2(x +1)}` and `{(1 + sqrt(5))/2, (1 - sqrt(5))/2}`.
+- **Typed into the real box on main and on the patch:** 250 of the built-in answers with brackets, 1,561 ways of spacing them: 26 go from wrong to right, none from right to wrong. Another 277 of my own: 39 and none. In a box for a point or an interval nothing changes in marking.
+- **Seen, not fixed:** a mixed number inside a set, `{3 1/2, 2}`, is now held correctly and still marked wrong for a key of `{3.5, 2}`; `{-1 / 2, 3 / 4}`, with spaces round the slash, is still broken, as it is on main. A set written with a bar, `{x | x > 3}`, typed on a keyboard, loses the bar; no built-in answer is written so.
