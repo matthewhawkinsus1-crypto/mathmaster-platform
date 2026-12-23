@@ -15,16 +15,25 @@ git -C "$repo" diff --binary $base $from -- tests/browser/teacherWorkflow script
   scripts/lib/previewReviewMyWork.mjs scripts/lib/studentHomeOnDemand.mjs \
   scripts/lib/previewLiveChallenge.mjs scripts/lib/demoSchoolPreviewPage.mjs > "$co.overlay.patch"
 git -C "$co" apply --3way "$co.overlay.patch" || {
-  # main and the preview each added a stand-in at the same place (since #944): keep both.
-  python3 - "$co/tests/browser/teacherWorkflow/fakeFunctions.js" <<'PY'
+  # main and the preview each added a stand-in at the same place (#944, #901): keep both. Where both declare
+  # the same exported name, the preview's line wins (it falls back to main's value outside the demo school).
+  for f in $(git -C "$co" diff --name-only --diff-filter=U); do
+    case $f in tests/browser/teacherWorkflow/fakeFunctions.js|tests/browser/teacherWorkflow/fixture.js) ;; *) echo "overlay clash in $f" >&2; exit 1 ;; esac
+    python3 - "$co/$f" <<'PY'
 import re, sys
 path = sys.argv[1]
-text, count = re.subn(r'^<<<<<<< ours\n(.*?)^=======\n(.*?)^>>>>>>> theirs\n', lambda m: m[1] + ('  },\n' if m[1].strip() and not m[1].rstrip().endswith('},') else '') + m[2], open(path).read(), flags=re.S | re.M)
+def both(match):
+    ours, theirs = match[1], match[2]
+    for name in re.findall(r'^export const (\w+)', theirs, re.M):
+        ours = re.sub(r'^export const %s\b.*\n' % name, '', ours, flags=re.M)
+    open_entry = ours.strip() and not re.search(r'(\},|\}|;)\s*$', ours) and re.search(r'=>\s*\{', ours)
+    return ours + ('  },\n' if open_entry else '') + theirs
+text, count = re.subn(r'^<<<<<<< ours\n(.*?)^=======\n(.*?)^>>>>>>> theirs\n', both, open(path).read(), flags=re.S | re.M)
 open(path, 'w').write(text)
-sys.exit(0 if count == 1 else 1)
+sys.exit(0 if count else 1)
 PY
-  test -z "$(git -C "$co" diff --name-only --diff-filter=U | grep -v fakeFunctions.js)"
-  node --check "$co/tests/browser/teacherWorkflow/fakeFunctions.js"
+    node --check "$co/$f"
+  done
 }
 # main's own switch config for the new view, not the preview's.
 git -C "$co" checkout -q HEAD -- tests/browser/teacherWorkflow/newStudentView.vite.config.mjs
