@@ -2,7 +2,7 @@
 
 **What the checker cannot see.** It can work out the answer from the question's own words in only 369 of the 3,573 Path and exam rows. In the rest it cannot tell that a key which is *already* wrong is wrong. It also cannot see what a figure shows, and it cannot tell whether a sentence is true, except where a rule was written for that question.
 
-**So the rest were read.** The 3,061 rows it could not work out at the time were solved one by one by readers who were not told its findings. 70 wrong keys were hidden among them, and all 70 were caught. The 774 answers that the content-fixes patches change were read the same way: 32 hidden, 32 caught. One version of each row was read, and what a figure shows was not. 163 rows answered only in a tool were not read.
+**So the rest were read.** The 3,061 rows it could not work out at the time were solved one by one by separate AI sessions, not by people, that were not told its findings. 70 wrong keys were hidden among them, and all 70 were caught. The 774 answers that the content-fixes patches change were read the same way: 32 hidden, 32 caught. One version of each row was read, and what a figure shows was not. 163 rows answered only in a tool were not read.
 
 - **Branch:** `claude/lane-whole-bank-checker`. Patches: [`slice-patches/README.md`](../../../slice-patches/README.md).
 - **Job:** mark every option of every question through the server's own grader, work the sums in every explanation, and find doubled signs and broken brackets, in every version.
@@ -10,7 +10,7 @@
 
 ## Where it stands
 
-**Not gated yet.** The full platform suite is running; the build, the first load and the final checksums come after it.
+**Gated.** Full suite on `main` with all of it on: 22,195 tests, 22,193 pass, 0 fail, 2 skipped. Lint and build exit 0, and the first load does not change by a byte. What was and was not run is in [the patch table](../../../slice-patches/README.md).
 
 | Delivered | What | State |
 |---|---|---|
@@ -109,7 +109,7 @@ One question can have two kinds. No bracket is unbalanced on `main`. No typed ke
 
 - **Every version** where a row has 4,000 number combinations or fewer. Above that, 4,000 allowed versions each: half stepped evenly through the whole range, half drawn at random. Options are compared with each other in all of them.
 - **The server's own grader** marked every option and every typed key in 6 versions of each row (one for each secure version, up to 4 seats for a lesson question, 60 draws of each setting for a family). The mark goes by an option's id, so more versions add little; whether two options *mean* the same is compared in every version.
-- **The answer worked again from the question's words** for 1,315 of 9,161 rows. **Of the 3,573 Path and exam rows it was only 246**; it is 369 now. In 1,506 more, the solution's last line was compared with the marked answer, which finds a slip but not a mistake made in both. The rest were then read by hand: see the top.
+- **The answer worked again from the question's words** for 1,315 of 9,161 rows. **Of the 3,573 Path and exam rows it was only 246**; it is 369 now. In 1,506 more, the solution's last line was compared with the marked answer, which finds a slip but not a mistake made in both. The rest were then read one by one: see the top.
 - **Not checked:** what a figure shows; algebra with letters in a solution; whether a sentence is true, except where a rule was written for it. 705 of the 1,766 lesson questions, and 8 of the 82 families, are answered in a tool that works its key out from the question's numbers; those were read as text only. Eleven old sample files, one calculator lesson draft and the demo bank are not in the current lesson format, so the check does not read them. The 515 questions under `seed/pathQuestionBank/legacy` are not read either.
 - **Worth a look, not counted as faults: 74 notes, drafts included.** For example a wrong option printed "211x = 55".
 

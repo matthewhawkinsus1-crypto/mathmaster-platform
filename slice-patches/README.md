@@ -4,7 +4,7 @@ Bases: `main` is `06dfdc163`. Hashes are sha256. Nothing here is ready to merge 
 
 | Patch | Base (tree) | Tree after | sha256 | State |
 |---|---|---|---|---|
-| `WHOLE-BANK-CHECKER.patch` | main (`27839cff8fbb`) | `2cbc9ce13ad4` | `17f769e2ece2a95ee8a16d05bad4a65df281b7631e377199699e4b254b1a21b2` | Nothing visible changes. **It adds five names to a safety test's list, so it needs a yes that is not this lane's** |
+| `WHOLE-BANK-CHECKER.patch` | main (`27839cff8fbb`) | `56c75be27f45` | `1ec5a6f52ad0eb21f280b634fcaa38ed72dcea10b0b375e47a8908db2b438622` | Nothing visible changes. **It adds five names to a safety test's list, so it needs a yes that is not this lane's** |
 | `ASVAB-1-ACROSS-A-BRACKET.patch` | main (`27839cff8fbb`) | `80be2204e834` | `cd2942f8bb35a7c41f63bcab22dbb9850d99c06aa35b81d8e987be163332eee7` | waits for the owner's yes |
 | `ASVAB-2-SECOND-DRUM.patch` | on ASVAB-1 | `93b73c66b6e2` | `66ace9a426a9c30a2eb3eeeec105082e3a9c6ae297aac2bee077f4f4075bc4a0` | waits for the owner's yes |
 | `ASVAB-3-FRACTION-QUOTIENT.patch` | on ASVAB-2 | `9b4657e5fcf4` | `c03350d075084adc9f3929596e322090fe7fde31f3aa7fc14a35b485a933540a` | waits for the owner's yes |
@@ -21,4 +21,19 @@ There is no ASVAB-4: those questions belong to the content-fixes lane.
 
 ## What ran
 
-The full run is finishing. This section is filled in when it does.
+Tree A is `main` with the five ASVAB patches and the checker on. Tree B is the content-fixes stack with ASVAB-FIVE-OVER-CONTENT-FIXES on, without the checker.
+
+| Gate | Tree A | Tree B |
+|---|---|---|
+| Full platform suite, four shards | **22,195 tests, 22,193 pass, 0 fail, 2 skipped** | 22,466 tests, 22,459 pass, 5 fail, 2 skipped |
+| Lint | exit 0 | exit 0 |
+| Build | exit 0 | not run |
+| First load, names held still | sign-in, student home and teacher home: 0 bytes, no file changed. Within the baseline | not run |
+| Switch ledger | exit 0 for each patch on its own base | exit 0 |
+
+- **Tree A took two goes.** The first run had two failures. One was mine: a 16-word sentence in ASVAB-6, where the limit is 15. It is shorter now. The other was this clone's short git history, which I fetched. Shards 2 and 4 were run again in full, and are the counts above. Shards 1 and 3 were not run again after that one sentence changed.
+- **Tree B's five.** One was the history. The other four fail the same way on the content-fixes stack without my patch. They are listed for that lane on [the status page](../docs/handoffs/lanes/whole-bank-checker.md). The long sentence was in this run too, inside one of those four. After it was shortened I ran those four test files and the ASVAB tests, not the whole suite.
+- **Each patch's own test was run without its fix, and was red.**
+- **The checker by itself on `main`:** `--mode ci` exits 0, with every fault it finds on the known list. On the content-fixes stack it exits 1, for two faults of that lane's: patch 4's solution and `7_3A`.
+- **Not done:** nothing was tried in a browser, and nothing was read from production. The draft for content-fixes has had its own test and the lesson tests, not the full suite.
+- **After the runs, one line of the checker's page changed** (it says who did the reading). No code and no test changed with it.
