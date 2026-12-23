@@ -1,0 +1,266 @@
+diff --git a/docs/plans/switch-ledger/notes/write-it-as-a-root.md b/docs/plans/switch-ledger/notes/write-it-as-a-root.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..bab308d150731a36c58b68583f2a359b46e27ddd
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/write-it-as-a-root.md
+@@ -0,0 +1,8 @@
++# Pre-Flight says "write it as a root"
++
++The step solver has no tool that undoes a power written as a fraction, so a student given x^(1/3) = -2 gets stuck. Pre-Flight now warns
++the teacher, and quotes the same equation written as a root. When a root would be stuck too, it says to ask the question another way.
++
++- A warning, never a refusal. Nothing stored, delivered or graded changes. No switch.
++- Not covered: a formula with several letters, an inequality, an absolute value, and a question made by a generator.
++- The sentence needs the owner's yes.
+diff --git a/docs/plans/switch-ledger/src/platform/contract/fractionPowerEquations.js.json b/docs/plans/switch-ledger/src/platform/contract/fractionPowerEquations.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..1c4e7e86e54208a7f9ca640bb55a6d4a1e96b2bc
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/contract/fractionPowerEquations.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"db9fca43f92db5d7","at":"+1,101 (added)","box":"a","what":"Pre-Flight warns that the step solver cannot undo a power written as a fraction; a warning only, nothing stored or graded changes. The sentence waits for the owner's yes (notes/write-it-as-a-root.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/semanticValidation.js.json b/docs/plans/switch-ledger/src/platform/contract/semanticValidation.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..abd7b9bf534a65f7903f338d0a1f39522ef395b2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/contract/semanticValidation.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"674a4f2d8b3497de","at":"+17","box":"a","what":"Pre-Flight warns that the step solver cannot undo a power written as a fraction; a warning only, nothing stored or graded changes. The sentence waits for the owner's yes (notes/write-it-as-a-root.md)"},
++{"key":"e7675f487e217187","at":"+565,4","box":"a","what":"Pre-Flight warns that the step solver cannot undo a power written as a fraction; a warning only, nothing stored or graded changes. The sentence waits for the owner's yes (notes/write-it-as-a-root.md)"}
++]
+diff --git a/src/platform/contract/fractionPowerEquations.js b/src/platform/contract/fractionPowerEquations.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..19898d81fea15de9c19610d0e8033aff8dc7879c
+--- /dev/null
++++ b/src/platform/contract/fractionPowerEquations.js
+@@ -0,0 +1,101 @@
++/*
++ * AN EQUATION WITH A POWER WRITTEN AS A FRACTION CANNOT BE FINISHED IN THE STEP SOLVER.
++ *
++ * x^{\frac{1}{3}} = -2: neither workspace has a tool that undoes the power, so
++ * a student gets stuck. Written as a root, \sqrt[3]{x} = -2, the import opens
++ * it in the relation workspace, where "Raise both sides to a power" finishes
++ * it. That holds only for the one root the workspace verifies
++ * (radicalEquationShape.mjs), so x^{\frac{2}{3}} = 25 is stuck either way.
++ *
++ * Pre-Flight (validateQuestionSemantics) warns, never refuses, as it does for
++ * an equation whose variable cancels (specialCaseEquations.js). Nothing stored
++ * or graded changes.
++ *
++ * Read from the text, as the teacher wrote it, so that the root can be quoted
++ * in the same writing. Pure and light (no mathjs).
++ */
++import { relationSourceFromQuestion } from '../../../functions/shared/serverGrading/stepAlgebraRouting.mjs';
++import { isSupportedRadicalEquation, parseRadicalEquation } from '../../../functions/shared/toolMath/algebra-relations/radicalEquationShape.mjs';
++
++const NUMBER = String.raw`(?:\d+(?:\.\d+)?|\.\d+)`;
++const FRACTION = String.raw`[-−]?\s*(?:\\[dt]?frac\s*(?:\{\s*[-−]?${NUMBER}\s*\}\s*\{\s*${NUMBER}\s*\}|\d\s*\d)|${NUMBER}(?:\s*/\s*${NUMBER})?)`;
++const EXPONENT = new RegExp(String.raw`^\s*\^\s*(?:\{\s*\(?\s*(${FRACTION})\s*\)?\s*\}|\(\s*(${FRACTION})\s*\)|(\\[dt]?frac\s*\{\s*\d+\s*\}\s*\{\s*\d+\s*\}))`);
++
++/** An exponent's value as { numerator, index } in lowest terms, or null when it is a whole number. */
++const fractionOf = (text) => {
++  const negative = /^[-−]|\{\s*[-−]/.test(text);
++  const parts = text.replace(/\\[dt]?frac\s*(\d)\s*(\d)$/, '$1/$2').match(new RegExp(NUMBER, 'g')).map(Number);
++  // A decimal is read as its fraction: 0.5 is 1/2. Thirds have no exact decimal.
++  let top = Math.round(parts[0] * 1e6);
++  let bottom = Math.round((parts[1] ?? 1) * 1e6);
++  if (!bottom) return null;
++  let [a, b] = [top, bottom];
++  while (b) [a, b] = [b, a % b];
++  top /= a || 1;
++  bottom /= a || 1;
++  return bottom === 1 ? null : { numerator: negative ? -top : top, index: bottom };
++};
++
++/** Where the base that ends just before `end` starts: a letter, or a bracket and what it holds. */
++const baseStart = (text, end) => {
++  const close = text[end - 1];
++  if (/[A-Za-z]/.test(close || '')) return /\\[A-Za-z]*$/.test(text.slice(0, end)) ? -1 : end - 1;
++  const open = { ')': '(', '}': '{' }[close];
++  if (!open) return -1;
++  let depth = 0;
++  for (let index = end - 1; index >= 0; index -= 1) {
++    if (text[index] === close) depth += 1;
++    else if (text[index] === open) depth -= 1;
++    if (depth === 0) return index;
++  }
++  return -1;
++};
++
++/** The equation with each power 1/n of `variable` written as a root, and the powers it found. */
++const powersAsRoots = (source, variable) => {
++  let text = source.replace(/\\left\s*\(/g, '(').replace(/\\right\s*\)/g, ')');
++  const powers = [];
++  for (let at = text.indexOf('^'); at >= 0; at = text.indexOf('^', at + 1)) {
++    const match = EXPONENT.exec(text.slice(at));
++    const power = match && fractionOf(match[1] ?? match[2] ?? match[3]);
++    if (power) {
++      const end = text.slice(0, at).trimEnd().length;
++      const start = baseStart(text, end);
++      const base = start < 0 ? '' : text.slice(start, end);
++      if (base.replace(/\\[A-Za-z]+/g, '').includes(variable)) {
++        powers.push(power);
++        const radicand = /^[({]/.test(base) ? base.slice(1, -1).trim() : base;
++        const root = `\\sqrt${power.index === 2 ? '' : `[${power.index}]`}{${radicand}}`;
++        text = `${text.slice(0, start)}${root}${text.slice(at + match[0].length)}`;
++        at = start;
++      }
++    }
++  }
++  return { text, powers };
++};
++
++/**
++ * { equation, root } when a student could get stuck on a fraction power, else null.
++ * `root` is the same equation written with a root the step solver can finish, or null when there is none.
++ */
++export const fractionPowerProblem = (question = {}) => {
++  if (question.questionFamily || question.generator || question.mode === 'linearIntercepts' || question.targetForm) return null;
++  if ((question.objective?.kind || 'isolate') !== 'isolate') return null;
++  const equation = String(relationSourceFromQuestion(question) ?? '').replace(/\$/g, '').trim();
++  // An inequality or an absolute value is another kind of question, and a template has no equation yet.
++  if (!equation.includes('^') || /\{\{|[|<>≤≥]|\\(?:leq?|geq?|lt|gt)(?![A-Za-z])/.test(equation) || equation.split('=').length !== 2) return null;
++  const letters = new Set(equation.replace(/\\[A-Za-z]+/g, ' ').match(/[A-Za-z]/g) || []);
++  if (letters.size !== 1) return null;
++  const [variable] = letters;
++  const { text, powers } = powersAsRoots(equation, variable);
++  if (!powers.length) return null;
++  const asRoot = parseRadicalEquation(text, { variable });
++  if (asRoot.reason === 'cancelled-radical') return null; // The power goes away by itself.
++  const finishes = powers.every(({ numerator }) => numerator === 1) && isSupportedRadicalEquation(text, { variable });
++  return { equation, root: finishes ? text : null };
++};
++
++/** What Pre-Flight says about it, after the question's name. */
++export const fractionPowerWarning = ({ equation, root }) => `has a power written as a fraction in its equation, "${equation}". The step solver has no tool that undoes such a power, so a student can get stuck. ${root
++  ? `Write it as a root instead: "${root}". Then import the lesson again, or add "relationWorkspace": true.`
++  : 'Writing it as a root would not help with this one. Ask it another way, such as with an answer box.'}`;
+diff --git a/src/platform/contract/semanticValidation.js b/src/platform/contract/semanticValidation.js
+index a9bf43f317839a7dae744033586815a00e3c6f41..f63efb3940ecd6407a3689bda9e14b461a22315f 100644
+--- a/src/platform/contract/semanticValidation.js
++++ b/src/platform/contract/semanticValidation.js
+@@ -14,6 +14,7 @@ import {
+ import { inequalitySolutionRepresentationStages } from '../../../functions/shared/toolMath/algebra-relations/inequalityRepresentationPolicy.mjs';
+ import { relationSourceFromQuestion, usesRelationWorkspace } from '../../../functions/shared/serverGrading/stepAlgebraRouting.mjs';
+ import { radicalAuthoringProblem } from './radicalEquationIntent.js';
++import { fractionPowerProblem, fractionPowerWarning } from './fractionPowerEquations.js';
+ import { relationGivenProductProblem } from './relationGivenProducts.js';
+ import { specialCaseConclusion, specialCaseOnBalanceWorkspace } from './specialCaseEquations.js';
+ 
+@@ -561,6 +562,10 @@ const validateBuiltQuestionSemantics = (question = {}, { label = 'Question' } =
+   if (specialCase) {
+     warnings.push(`${label} (${type}) has an equation whose variable cancels, "${relationSourceFromQuestion(question)}": ${specialCase === 'noSolution' ? 'no number is a solution' : 'every number is a solution'}. On the balance workspace a student's own steps reach a statement with no variable, and the question can never be finished. Add "relationWorkspace": true, so it opens in the relation workspace, where the student concludes "${specialCaseConclusion(specialCase)}" once their steps reach that statement (importing the lesson again does this). Give the one-solution equations beside it "relationWorkspace": true as well, so the workspace does not tell students which equations are the special cases.`);
+   }
++  // A power written as a fraction, x^(1/3) = -2, has no tool that undoes it.
++  // As a root it can be finished (fractionPowerEquations.js). Warned about, never refused.
++  const fractionPower = ['stepAlgebra', 'algebra'].includes(String(type)) ? fractionPowerProblem(question) : null;
++  if (fractionPower) warnings.push(`${label} (${type}) ${fractionPowerWarning(fractionPower)}`);
+   // Once a question has a workflow, the workflow is the renderer contract.
+   // Applying legacy type-required fields on top of it recreates the exact V5
+   // bug this layer is meant to prevent (for example, a functionGraph workflow
+diff --git a/tests/platform/fractionPowerPreflight.test.mjs b/tests/platform/fractionPowerPreflight.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..ac2a166da5ab7e271879cc00c2761ad9d2dd9463
+--- /dev/null
++++ b/tests/platform/fractionPowerPreflight.test.mjs
+@@ -0,0 +1,97 @@
++/*
++ * PRE-FLIGHT SAYS "WRITE IT AS A ROOT" (src/platform/contract/fractionPowerEquations.js).
++ *
++ * The step solver has no tool that undoes a power written as a fraction, so a student given x^(1/3) = -2 gets stuck. The root is
++ * offered only when the step solver can really finish it: each one offered here is imported and its tools are asked for.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++import { fractionPowerProblem } from '../../src/platform/contract/fractionPowerEquations.js';
++import { validateQuestionSemantics } from '../../src/platform/contract/semanticValidation.js';
++import { relationToolsOffered } from '../../functions/shared/serverGrading/stepAlgebraStepVerification.mjs';
++import { parseRelationSource } from '../../functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs';
++import { compileTeacherImport } from '../../scripts/check-teacher-import.mjs';
++
++const ask = (equationLatex, more = {}) => ({ type: 'stepAlgebra', prompt: 'Solve.', equationLatex, solveFor: 'x', ...more });
++const warningsFor = (question) => validateQuestionSemantics(question, { label: 'Question 3' }).warnings.filter((warning) => /power written as a fraction/.test(warning));
++
++// As a teacher writes it, and the root that can be finished.
++const ROOTS = [
++  ['x^{\\frac{1}{3}} = -2', '\\sqrt[3]{x} = -2'],
++  ['x^{\\frac{1}{2}} = 5', '\\sqrt{x} = 5'],
++  ['x^{1/3} = -2', '\\sqrt[3]{x} = -2'],
++  ['x^(1/4) = 3', '\\sqrt[4]{x} = 3'],
++  ['x^{0.5} = 5', '\\sqrt{x} = 5'],
++  ['x^{\\frac12} = 5', '\\sqrt{x} = 5'],
++  ['x^\\frac{1}{5} = 2', '\\sqrt[5]{x} = 2'],
++  ['x^{\\frac{2}{4}} = 5', '\\sqrt{x} = 5'],
++  ['2(x - 1)^{\\frac{1}{3}} + 1 = 7', '2\\sqrt[3]{x - 1} + 1 = 7'],
++  ['2\\left(x - 1\\right)^{\\frac{1}{3}} + 1 = 7', '2\\sqrt[3]{x - 1} + 1 = 7'],
++  ['7 = (3x + 1)^{\\frac{1}{2}}', '7 = \\sqrt{3x + 1}'],
++];
++// Stuck as a root too: the step solver undoes one square, cube, 4th or 5th root of a simple expression.
++const NO_ROOT = ['x^{\\frac{2}{3}} = 25', 'x^{\\frac{3}{2}} = 1000', 'x^{-\\frac{1}{2}} = 4', 'x^{\\frac{-1}{2}} = 4', 'x^{\\frac{1}{6}} = 2', 'x^{\\frac{1}{3}} = x', '(x^2 + 1)^{\\frac{1}{2}} = 5', 'x^{\\frac{1}{2}} + x^{\\frac{1}{3}} = 6'];
++
++test('the warning names the equation and the root to write', () => {
++  assert.deepEqual(warningsFor(ask('x^{\\frac{1}{3}} = -2')), [
++    'Question 3 (stepAlgebra) has a power written as a fraction in its equation, "x^{\\frac{1}{3}} = -2". The step solver has no tool that undoes such a power, so a student can get stuck. Write it as a root instead: "\\sqrt[3]{x} = -2". Then import the lesson again, or add "relationWorkspace": true.',
++  ]);
++  for (const [equation, root] of ROOTS) assert.equal(fractionPowerProblem(ask(equation))?.root, root, equation);
++});
++
++test('each root it offers opens the tool that undoes it, and the power does not', () => {
++  const tools = (equation) => relationToolsOffered(ask(equation), parseRelationSource(equation, 'x')).map(({ id }) => id);
++  for (const [equation, root] of ROOTS) {
++    assert.ok(tools(root).includes('raisePower'), root);
++    assert.deepEqual(tools(equation), [], equation);
++  }
++});
++
++test('where a root would be stuck too, it says to ask another way', () => {
++  for (const equation of NO_ROOT) {
++    const [warning] = warningsFor(ask(equation));
++    assert.match(warning || '', /Writing it as a root would not help with this one\. Ask it another way, such as with an answer box\.$/, equation);
++  }
++});
++
++test('nothing is said where no student is stuck on a fraction power', () => {
++  for (const question of [
++    ask('\\sqrt[3]{x} = -2', { relationWorkspace: true }),
++    ask('x^2 = 25'), ask('x^{2} = 25'), ask('x^{\\frac{4}{2}} = 25'), ask('x^{2.0} = 25'),
++    ask('x^1/3 = 2'), // (x^1)/3
++    ask('\\frac{1}{3}x + 2 = 7'),
++    ask('8^{\\frac{1}{3}} + x = 7'), // a number, which the student simplifies
++    ask('2^{\\frac{x}{3}} = 8'), // the letter is in the power
++    ask('x^{\\frac{1}{2}} - x^{\\frac{1}{2}} + x = 4'), // it cancels
++    ask('x^{\\frac{1}{2}} < 5'), ask('x^{1/2} <= 5'), ask('x^{\\frac{1}{2}} \\le 5'), ask('|x^{\\frac{1}{2}}| = 5'),
++    ask('x^{\\frac{1}{{{n}}}} = 5'),
++    ask('V = s^{\\frac{3}{2}}', { solveFor: 's' }), ask('s^{\\frac{3}{2}} = V', { solveFor: 's' }), // a formula
++    ask('x^{\\frac{1}{2}} = 5', { targetForm: 'slopeIntercept' }),
++    ask('x^{\\frac{1}{2}} = 5', { questionFamily: { id: 'any' } }),
++    { type: 'multiAnswer', prompt: 'Solve $x^{\\frac{1}{3}} = -2$.', equationLatex: 'x^{\\frac{1}{3}} = -2', answerFields: [{ id: 'a', label: 'x', answer: '-8' }] },
++  ]) assert.deepEqual(warningsFor(question), [], JSON.stringify(question));
++  // A generated question's own equation is not known here.
++  assert.equal(fractionPowerProblem(ask('x^{\\frac{1}{2}} = 5', { questionFamily: { id: 'any' } })), null);
++  assert.equal(fractionPowerProblem(ask('x^{\\frac{1}{2}} = 5', { generator: { id: 'any' } })), null);
++});
++
++test('a teacher\'s import is warned once and still imports; written as the root, it opens where it can be finished', () => {
++  const base = JSON.parse(readFileSync(new URL('../../teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json', import.meta.url), 'utf8'));
++  const practice = base.sections.find((section) => section.role === 'practice');
++  base.sections = [practice];
++  const lesson = (equation) => {
++    practice.questions = [{
++      questionId: 'typed-power', standard: 'A.5A', alignments: [{ framework: 'teks', code: 'A.5A', role: 'primary' }], dok: 2, difficultyBand: 2,
++      studentActions: ['solveStepByStep'], prompt: `Solve $${equation}$.`, equation,
++    }];
++    const { model, questions } = compileTeacherImport(JSON.stringify(base));
++    return { model, question: questions[0], said: model.warnings.filter((warning) => /power written as a fraction/.test(warning)) };
++  };
++  const power = lesson('x^{\\frac{1}{3}} = -2');
++  assert.equal(power.model.isValid, true, power.model.errors.join('\n'));
++  assert.equal(power.said.length, 1);
++  const root = lesson('\\sqrt[3]{x} = -2');
++  assert.deepEqual([root.model.isValid, root.said, root.question.relationWorkspace], [true, [], true]);
++});

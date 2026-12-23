@@ -49,7 +49,7 @@ differently**.
 - **A student cannot finish such a question on the screen.** Neither workspace has a tool that undoes a power written as a fraction,
   and "No solution" is refused there. So the wrong mark could be given only by the server. If a teacher writes one, the student is
   stuck. Two ways to close it: let the root tools take the power form, or have the check before publishing say "write it as a root".
-  I would do the second first.
+  I would do the second first. **Built since:** `write-it-as-a-root/`.
 - On the balance, x^(2/3) = 25 takes 125 alone or -125 alone, because that screen holds one value.
 
 **Checks.** 8 tests of its own, 16 of 16 planted faults red, 991 related tests pass. Ledger 0, lint 0. First load: a student's Home is
