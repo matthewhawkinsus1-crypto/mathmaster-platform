@@ -37,6 +37,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Tool-sample 13b `f561f90a612f…`, in place of 13 on a main with #944 | **TAKE**. The same lines as 13 outside the ledger records. On main `0d0883f23` with #946: ledger 0 after each of 12, 13b, 14 and 15, lint 0. **Full run** of 2, 6, 10 to 12, 13b, 14 and 15 on that main, tree `0ef74fe77a54`: 22,382 tests, 0 fail, 2 skipped; tool tests 2,047 of 2,047 |
 | Tool-sample 14, EMPTY-BOX-IS-EMPTY, second cut `1f2faadd45e9…`, on 13 | **TAKE only with its checks**: use 14b, the next row. My earlier TAKE missed two browser checks that this cut turns red. The lane's full run on tree `67803533c5dc` is clean, 22,313 tests, 0 fail, and 704 of 704 on the emulator. The older test is brought up to date and is no looser. The look of the screens is for audit eight. Replaces `c00a766f7982…` |
 | Tool-sample 14b `becf86958ff5…` in place of 14, or `9c3e72f1a798…` on top of #954; tree `e4f8b7afb528` | **TAKE**, final. Tests only, over 14. My full run on this tree is clean: 22,387 tests, 22,385 pass, 0 fail, 2 skipped. The line it owed is 14-FOLLOW-UP `363a592a43fd…`, tree `e99aeb9b904e`: **TAKE**, the same line I tested |
+| ROW-533-534 `55b685d7d8e8…`, on main `6cfea1a5890e`, tree `d7e66a9daa4a` | **TAKE WITH CHANGES**: a right answer in braces must not turn wrong, one platform test is red, and one test is owed. Hosting only |
 | Tool-sample 15, INVERSE-SAME-ALGEBRA `4be44ebf47ec…`, on 14 | **TAKE**, final. The lane reports the owner's yes (Q284), and the same full run is clean. It adds no wrong one |
 | Tool-sample 9, `81ffd12b78d2…`, on main `c9734b4b6bbe` and 7 | **TAKE**, final: the lane's full run is clean, 22,284 tests, 0 fail, and 704 of 704 on the emulator. The seventh cut, `6af33460aad5…`, with its ledger records written for the new main |
 | Tool-sample 4b, sixth cut `ed812357b79c…`, on 9, 1 and 3 | **TAKE**, final: the lane's full run is clean, 22,284 tests, 0 fail, and 704 of 704 on the emulator. The same file goes on the new main |
@@ -46,7 +47,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | GEOMETRY-B3-AUDIT-FIXES `09db71c6c847…`, on GEOMETRY-A7 | **TAKE** (the grading half), final: the lane's full run is clean, 22,250 tests, 0 fail. Its switch stays off |
 | PRECALCULUS-E2-AUDIT-FIXES `6095c64cbea3…`, on GEOMETRY-B3 | **TAKE** (the marking half), final: the lane's full run is clean, 22,261 tests, 0 fail. Switch off |
 | PLANE-SPACE-2 to 7, cut again (`48956ac12a21…`, `2b40f5313213…`, `f2e2618de3be…`, `6d081171ab62…`, `1cba3a22311e…`, `47aaae9acdef…`) | **TAKE** for the marking, switch off. **All six are final** (5: 22,137 tests, 0 fail; 6: 22,140 tests, 0 fail; 7: 22,151 tests, 0 fail; 6 and 7 each 26 of 26 on the emulator, by the lane): the lane reports 22,117 tests, 0 fail, 2 skipped on each (their runs, not mine). 4 to 7 were cut again for the screens; every line they change in server code and emulator tests is the same as in the cut I read. The owed change is made: the off build is main's, file for file. The screens are audit eight's |
-| PLANE-SPACE-1 to 7 for main `0d0883f23` (`e184ca11b56d…`, `f6e876cf80ad…`, `14ee94e7a328…`, `72b11d6a8943…`, `15597f51272e…`, `c75a56d51eda…`, `0b78e0074698…`) | **TAKE** for the marking, switch off, each once its suite on the new main is clean. **1, 2, 3 and 6 are final** (the lane's runs: 22,398 tests on each of 1, 2 and 3, and 22,426 on 6, 0 fail); 4, 5 and 7 are running. I built every tree the lane names. Outside the docs, the whole set changes exactly the same 6,464 lines as the set I made final; the blank rule only moved from 6 to 1. 102 of 102 Plane Space tests, lint 0. Apply with `git am` |
+| PLANE-SPACE-1 to 7 for main `0d0883f23` (`e184ca11b56d…`, `f6e876cf80ad…`, `14ee94e7a328…`, `72b11d6a8943…`, `15597f51272e…`, `c75a56d51eda…`, `0b78e0074698…`) | **TAKE** for the marking, switch off, each once its suite on the new main is clean. **1, 2, 3, 6 and 7 are final** (the lane's runs: 22,398 tests on each of 1, 2 and 3, 22,426 on 6 and 22,437 on 7, 0 fail); 4 and 5 are running. I built every tree the lane names. Outside the docs, the whole set changes exactly the same 6,464 lines as the set I made final; the blank rule only moved from 6 to 1. 102 of 102 Plane Space tests, lint 0. Apply with `git am` |
 | PLANE-SPACE-6-SERVER, the earlier cut `1cb4d9daacbb…` | **DO NOT LAND.** It carried eight files that are not part of the tool. Use `1cba3a22311e…`, which also replaces `66a7e73b4ef2…` |
 | ADDITIVE-INVERSE-QUESTION `fbce7ccd2416…`, on main `870b3d781` | **TAKE**, final: the lane reports a clean full run (22,112 tests, 0 fail) |
 | ANSWER-CHECK `97d5c7d44137…` and ANSWER-CHECK-2 `9134298edc59…` | **TAKE** both: nothing loads them. What was owed is in ANSWER-CHECK-3 |
@@ -111,6 +112,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Content fixes that change marking (`5631867f97b1`, `6be120570aec`) | Audit six has them |
 
 ## Polish notes
+
+- Typing a set, on main and with ROW-533-534: a sum in brackets inside braces, typed with spaces, is still wrong: `{(1 + sqrt(5))/2, (1 - sqrt(5))/2}`, `{(x - 2), (x + 5)}`. So are spaces round a slash: `{-1 / 2, 3 / 4}`.
 
 - The Unit Circle writes the four quarter turns around the circle by default. Asked to turn to π/2, π or 3π/2, a student can read the answer there. Pre-Flight refuses that for the full set of labels; it could for these too.
 
@@ -1240,6 +1243,15 @@ A test compares what four server calls answer, read and write with a recording m
 - **The second cut** (`95d7958ae83c…`, tree `671dfbf906f6`): `src` is the same; only the test page and its driver changed. Both faults that stayed green are now red, on a laptop and a phone.
 - **Collision:** PLANE-SPACE-6 and 7 and this one both change the ledger record `src/QuestionEngine.jsx.json`; whoever lands second writes it again. The tool-sample, built-in AI and blank-submit sets take it as it is.
 - **Not shown:** my try at a change from another device did not reach the open page.
+
+## ROW-533-534 (`55b685d7d8e8…`, typing a set): TAKE WITH CHANGES
+
+- **How I tried it:** 328 answers typed into the real box, on main and with the patch, and what each box held marked by the shared grader (20 were only compared). 75 go from wrong to right, 5 from right to wrong.
+- **Owed 1:** `{3, 2(x +1)}`, typed in full, is right on main and wrong with the patch: the braces close inside the bracket. `{1, (x + 1)}` breaks the same way.
+- **Owed 2:** the other four leave a bracket with a space and never type `)`: `(1,2 ,(3,4`; the same with a space after the comma; `{(1,2 ,(3,4 }`; and `(-3,1 U (2,5` in a box for any expression. Interval boxes are not touched. Keep these right, or tell the owner they change.
+- **Owed 3:** `tests/platform/mixedNumberTyping.test.mjs` is red with the patch and green on main. It looks for the old line.
+- **Owed 4:** a test for a mixed number in a list. With `listItemBefore` left out, its unit tests and its browser check stay green. My other three faults are red.
+- Its browser check passes, and fails 11 lines on main's box. Ledger 0, lint 0; 939 of 940 nearby tests.
 
 ## The fourteen built-in AI patches, cut again on main `6cfea1a5890e`: TAKE, switches off
 
