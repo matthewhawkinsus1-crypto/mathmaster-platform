@@ -1061,7 +1061,7 @@ Two held patches, on main `5e709c6d28ac`. **F64 waits for the integrator's word 
 | Patch in `slice-patches/` | Finding | sha256 | Tree |
 |---|---|---|---|
 | `QUESTION-TAKES-NO-EARLY-PRESS.patch` (third cut) | F64 | `6b7eff81b5ac1d5fd1f9a8b20e29d597405e7eedcc14bd434e958cd58a28241a` | `39996815c197` |
-| `TEST-QUESTION-TAKES-NO-EARLY-PRESS-AFTER-QUESTION.patch`, on the one above | F65 | `2bece80ad57974126969fe699a252006bbd782a2b99ce893b4cb789a9a845901` | `0084c7c9bbeb` |
+| `TEST-QUESTION-TAKES-NO-EARLY-PRESS-AFTER-QUESTION.patch`, on the one above | F65 | `024987bce24c013e9da85fbb89d6f05f0e2080ec6030893c3d3d616620c31c75` | on `0d0883f236ff`: `b940d306960b` (cut again, part 26) |
 
 Two earlier cuts of F64 are withdrawn: `0361ca9c7f71` (more bytes) and `54c384f925ba`. **What was wrong with the second, found by audit three:** after one refused tap, tapping Cancel every 300 ms was refused again and again, because the browser went on counting one long double tap; it took 4 taps. Now only a mouse's count is read. The Test patch changed only because it sits on top.
 
@@ -1218,7 +1218,7 @@ Two changes in the discipline joins mix words waiting for the owner (each Undo's
 | What | On main | Result |
 |---|---|---|
 | Main alone | `c9734b4b6bbe` | exit 0, 872 checks |
-| Main with landing file 02 | `c9734b4b6bbe` | **exit 1, 4 findings** |
+| Main with landing file 02 | `c9734b4b6bbe` | exit 1, 4 findings, **in Inter only: see part 26** |
 | The question patch alone (third cut) | `5e709c6d28ac` | exit 0, 936 checks |
 | **The question patch with landing file 02** | `5e709c6d28ac` | **exit 0, 936 checks** |
 | Both question patches | `5e709c6d28ac` | exit 0, 1,012 checks |
@@ -1388,6 +1388,24 @@ sha256 `599561a5ff3921643bf0cff54aa9bba589429cc3a8a4e142e74bef6961a59f69`. On ma
 | **All fifteen** | **+230** | **+235** | **+250** |
 
 After the 38 browser jobs on the fourteen, the jobs that load `Toast.jsx` or the attendance controls are run again with this one.
+
+# Part 26: the Test patch's own check corrected (23 December)
+
+**`TEST-QUESTION-TAKES-NO-EARLY-PRESS-AFTER-QUESTION.patch` is cut again: sha256 `024987bce24c013e9da85fbb89d6f05f0e2080ec6030893c3d3d616620c31c75`**, tree `b940d306960b` on main `0d0883f236ff` (was `2bece80ad579`). **Nothing in the app changes; only its check, P8.** Found by audit three in CI's fonts.
+
+**What was wrong.** At 390, "Close retest" and "yes" overlap by 8 by 2 px at a rounded corner. P8 took that for "yes is under the button" and tapped it; the tap missed both. **An edit to the check, named:** `privateControlsJourneys.mjs`, `testQuestionJourney`: the overlap counts only if the button itself is what lies at that point; if not, the button is brought under "yes", as for the others. Every question is still pressed.
+
+| P8, in CI's fonts, at 1440, 1366, 820 and 390 | Result |
+|---|---|
+| Old check, 390 | exit 1, that one line |
+| Corrected check, with the patch | exit 0, 76 checks |
+| Corrected check, main's Test screen | exit 1, 16 findings at every size |
+
+The patches on top of it apply unchanged (REPEATED-MESSAGE: tree `8882342da072`). **All fifteen with the two joins: tree `b940d306960b6767251fc2a1b2793904f155b7e1`,** ledger and lint exit 0; it replaces `567bf9c701b6`.
+
+**The 38 jobs run on the fourteen with the old check,** so private-controls is expected to be red there at that one line. It is run again on the fifteen.
+
+**A correction to parts 18 and 20: landing file 02 does not need the question patch.** Audit three: in CI's fonts, main with 02 passes private-controls by itself. The red both of us saw came from this container's font. The fault it led us to is real, on main, in CI's fonts too.
 
 # Comparison, all parts
 
