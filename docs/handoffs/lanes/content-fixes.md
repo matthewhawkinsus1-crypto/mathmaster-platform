@@ -17,12 +17,12 @@ Every patch is on this branch. [`slice-patches/README.md`](../../../slice-patche
 | SYSTEMS-3X3-LESSON | four fixes to the 3×3 Systems lesson (V13, V19, V32) | passed by audits ten (keys) and eight (words); re-import needs the owner's yes |
 | LESSON-FILES-NO-DISTRICT-NAME | a real district's name out of 2 lesson files, 3 lesson pages and 1 builder | passed by audit eight; re-import needs the owner's yes |
 | SYSTEMS-3X3-LESSON-TEST | that lesson's test checks every worked line, as audits ten and eight asked | pushed 22 December; test file only |
-| CONTENT-FIXES-2-COURSE | one right answer and one way to read the question: lessons and course banks | gated; with audit ten |
+| CONTENT-FIXES-2-COURSE | one right answer and one way to read the question: lessons and course banks | passed by audit ten for its keys |
 | CONTENT-FIXES-3-WORDING | wording and number formats in the course banks | gated; to audit eight |
 | CONTENT-FIXES-4-EXPLANATIONS | solutions, hints and feedback: lessons and course banks | gated; to audit eight |
 | CONTENT-FIXES-5-TAGS | tags that name the standard asked: lessons and course banks; seven Grade 8 questions rewritten, with new keys | gated; to audit ten |
-| CONTENT-FIXES-2-EXAM and 3-TO-5-EXAM | the same four groups in SAT, ACT, TSIA2 and ASVAB | not yet gated; its run is going |
-| CONTENT-FIXES-6-OWN-POINT, 7-AXIS-STEPS, 8-ROW-ORDER | rows 7, 43 and 26: tool code | not yet gated; tried in a browser |
+| CONTENT-FIXES-2-EXAM and 3-TO-5-EXAM | the same four groups in SAT, ACT, TSIA2 and ASVAB | gated; 2-EXAM to audit ten, 3-TO-5-EXAM to audits ten and eight |
+| CONTENT-FIXES-6-OWN-POINT, 7-AXIS-STEPS, 8-ROW-ORDER | rows 7, 43 and 26: tool code | not yet gated; tried in a browser; the run is going |
 | CONTENT-FIXES-9-HINTS-ALGEBRA | a hint of its own for 113 Algebra families | not yet gated |
 | CONTENT-FIXES-10 and 11, six patches | a hint of its own for 723 SAT, ACT and TSIA2 families | not yet gated |
 | HINTS-GRADES-6-TO-8, six patches | a hint of its own for 649 grade 6 to 8 families; the note says why not 676 | not yet gated; cut again once the grades 6 to 8 lane's three patches are on `main` |

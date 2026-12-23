@@ -38,7 +38,7 @@ This patch had a full run of its own, on its own tree (`9a4e568d9`), which also 
 
 | Question | Review row | Where | Before | After | Why |
 |---|---|---|---|---|---|
-| seven graph questions (no ids) | 44 | correctDomain | `all real numbers` | `["all real numbers", "-∞<x<∞"]` | the same set in inequality form was refused. |
+| the gym graph question (no id) |  | prompt | `A gym charges a one-time sign-up fee plus a fixed cost per visit. The graph shows the total cost for a reasonable number of visits.` | `A studio charges a one-time sign-up fee plus a fixed cost per hour. The graph shows the total cost for 0 to 10 hours, including parts of an hour.` | visits are whole numbers, and the graph is a solid line; hours fit it. |
 
 ### `teacher-import-jsons/algebra1-module2-topic2/L2_Vertical_and_Horizontal_Transformations_of_Linear_Functions.json`
 

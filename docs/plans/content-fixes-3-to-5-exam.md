@@ -9,6 +9,8 @@
 
 On the finished stack every bank was drawn 83,425 times in all, and every draw gave a complete question. In ASVAB, the right answer stands in no position more often than chance allows.
 
+All 585 changed questions were also issued and marked by the server's own grader, on 4 draws each. The right answer was marked right all 2,340 times. Every wrong option, or a set of wrong numbers for a number box, was refused: 7,017 refusals and no wrong answer accepted. No question showed the same option twice.
+
 ## familyVersion and a student's stored mastery
 
 `familyVersion` goes up in the 585 families whose questions change. That changes no student's stored mastery, deletes nothing and marks nothing again. Mastery is stored and scored by standard and `familyId` (`functions/shared/masteryScoring.mjs`), never by version. One place reads the version: the session recap (`functions/shared/pathRecapWithheld.mjs`), to decide whether it may show the answer.
@@ -33,7 +35,12 @@ A test already given is left alone: no stored attempt, score or review is marked
 
 ## Gates
 
-Not yet gated: the full run, lint, build and first load are still to come. The switch ledger passes, and so do the tests that read the changed files.
+One run covered both exam patches together, on tree `51f801c67`, which is the two in order. The ledger was run for this patch alone, on its own base.
+
+- `npm run -s test:platform`: 22,360 tests, 22,358 pass, 0 fail, 2 skipped. The two skipped run only against an emulator, and are skipped on `main` too.
+- `npm run lint` and `npm run build` exit 0.
+- First load is within the baseline: sign-in 133.7 KB, student home 691.0 KB, teacher home 802.1 KB.
+- `node scripts/switch-ledger.mjs --base 5e07faa5a --head HEAD` exits 0.
 
 ## Before and after
 

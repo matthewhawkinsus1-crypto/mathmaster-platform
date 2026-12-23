@@ -7,7 +7,7 @@
 
 ## Proof
 
-`contentFixesOneAnswerExams` grades every changed question with the server's own grader.
+`contentFixesOneAnswerExams` grades every changed question with the server's own grader. A separate check of all 86, on 4 draws each, marked the right answer right 344 times and refused 1,032 wrong options.
 
 ## familyVersion and a student's stored mastery
 
@@ -27,7 +27,12 @@ A test already given is left alone: no stored attempt, score or review is marked
 
 ## Gates
 
-Not yet gated: the full run, lint, build and first load are still to come. The switch ledger passes, and so do the tests that read the changed files.
+One run covered both exam patches together, on tree `51f801c67`, which is the two in order. The ledger was run for this patch alone, on its own base.
+
+- `npm run -s test:platform`: 22,360 tests, 22,358 pass, 0 fail, 2 skipped. The two skipped run only against an emulator, and are skipped on `main` too.
+- `npm run lint` and `npm run build` exit 0.
+- First load is within the baseline: sign-in 133.7 KB, student home 691.0 KB, teacher home 802.1 KB.
+- `node scripts/switch-ledger.mjs --base 4b94b26e7 --head HEAD` exits 0.
 
 ## Before and after
 
