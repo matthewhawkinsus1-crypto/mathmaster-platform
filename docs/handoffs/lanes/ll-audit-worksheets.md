@@ -4,7 +4,28 @@ Branch `claude/lane-ll-audit-worksheets`. The patches are on `claude/lane-worksh
 
 All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Every sha256 matched, and each tree from patch 4 on is the one the lane's README names.
 
-## Newest: 9.R10 is withdrawn, 23 December (read this first)
+## Newest: 9.R12 on `main` `c31cb695c453`, 23 December: everything but the full suite (read this first)
+
+**9-KEY-WORDS.R12, and 10 to 18, 13, 4D, 4B.R9 and 4C laid on it (`8bef0cdbf`): NOT YET, only because the full platform suite is still running here, after 18 and after 4C.** All else below is through and speaks for TAKE. 1 to 8, P.R5 and PT: TAKE stands.
+
+- **Rebuilt on `c31cb695c453`:** every file applies strictly, same sha256; after 16 `be16553e9f17`, after 18 `2ac66dcc6040`, after 4C `d48641082d26`. On `dc8f618d28a3`, the lane's base, the trees are the README's.
+- **Only 9 has new code.** It measures how high each formula of an answer line is drawn, once the page's fonts are here, and names nothing of MathLive's. The others carry the same lines as before; 10 and 17 meet 9's lines and hold the same rule.
+- **Seven faults planted in the rule, six red:** never measured, the limit too high or too low, measured with a line height, no air, air for all. Not caught: the line height left at 0 after measuring. It showed nothing on paper; a note, not a condition.
+- **On every cut from 1 to 4C:** `audit:theme-colors`, the ledger against the patch before, `switchLedger.test.mjs` and `mathLiveCompat.test.mjs` exit 0. Whole stack with each of the three joins: exit 0.
+- **Worksheet tests** after 9: 271 of 271; after 4D: 296 of 296. **`tests/tools`** 2,031 of 2,031 and CI's plain checks exit 0 on 1 to 16 with its join, and after 18 but for the whole-stack ledger, which has no join there.
+- **First load by content:** 0 bytes after 4E, 16 and 18; +1 on each Home after 4C, the shuffle pair's. Build, budget, lint exit 0.
+
+| All 171 sheets, CI's fonts, real titles, this `main` | Student | Teacher | Key | Cannot be printed | Box at or over the foot's line |
+| --- | --- | --- | --- | --- | --- |
+| `main` | 751 | 902 | 627 | 8 | 0 |
+| after 4E | 1034 | 1441 | 789 | 0 | 0 |
+| after 16, and after 4C | 1087 | 1285 | 738 | 0 | 0 |
+| after 18 | 1087 | 1287 | 740 | 0 | 0 |
+
+- **Between answer lines,** from the ink of the 57 printed keys after 16: 3,833 pairs, one under 3 pixels, the harmless one named below. √15a stands clear of √y on paper. The formulas' fonts were asked of the browser: loaded.
+- **18's graph lines** were compared again with the changed lessons, by my own arithmetic: all 42 right, 36 different answers.
+
+## 9.R10 is withdrawn, earlier the same day
 
 **9-KEY-WORDS.R10: NOT YET. I gave it TAKE before my full suite had ended, and it is red.** `main`'s own test "no module outside the adapter reaches into MathLive internals" (`tests/platform/mathLiveCompat.test.mjs`) fails: 9's rule reads MathLive's markup in `assignmentWorksheetPdf.js`, which only `src/platform/math/mathLiveCompat.js` may do. Exit 0 on `main`, on 8 and on 9.R9; exit 1 on 9.R10 and all above it. **Nothing from 9 up can land on this cut.** The code of 10 to 18, 13, 4D, 4B and 4C stays as read; they need laying again on a new 9.
 
