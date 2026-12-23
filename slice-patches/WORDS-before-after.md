@@ -150,7 +150,7 @@ What the button selects does not change. In the new teacher view it is under TEA
 
 | | Patch | sha256 | Tree on main `5f52032a5` | Meets, of the seven looks and behaviour patches |
 | --- | --- | --- | --- | --- |
-| B | `TEKS-WORDS` | `218a0bf665f99a30df91a491346733933a32b90683f399eb79c2f4b8b03739a3` | `e9801494aef8b72b13ab5fc799b27843a5d97b2e` | `TEKS-ROW-4-BOTH` (product lines), `TEKS-ITEM-ANALYSIS-NO-FALSE-ZERO` (ledger or tests only) |
+| B | `TEKS-WORDS` | `b5572f5204e4a10e9b11de1f4e5b7bb8d718f4504dac1199f36c66dab1e6c9f0` | `e9c850fbf6cf98e67ea7cf1a7f9bad24572eca4d` on main `474dd9eef5ed` (cut again 23 December, 13:22 UTC: see "Cut again" at the end) | `TEKS-ROW-4-BOTH` (product lines), `TEKS-ITEM-ANALYSIS-NO-FALSE-ZERO` (ledger or tests only) |
 | C | `STUDENT-PROFILE-WORDS` | `17dd8e1bb26ed0957d15b9388e0d5b9f7144e551daa0c09a619b5814f2fb5d3b` | `c9cd7c9f0a07adf5e9d0726fa85b89ebb310aa95` | none |
 | D | `NOT-ENOUGH-WORK-YET-WORDS` | `0cfa2335fc7053785596b88e5a1841bc831467529aff0db74aea645375bb35f8` | `49ba499783eac93a1413aab8a2407559336d873a` | none |
 | E | `STUDENTS-INTRO-WORDS` | `53561c8f5c36639f66e43b04a2c0093c60e384db06ee473bc891b80754f9f3d9` | `2d6cd1f7eacc54ccd68783b3b70980f407a3a447` | `STUDENTS-LIST-READS-CLEAR` (ledger or tests only) |
@@ -162,7 +162,7 @@ What the button selects does not change. In the new teacher view it is under TEA
 | K | `GRADE-EXPORT-REASON-WORDS` | `a0e649c3ebc6f47ac6a9686e2d94c39975603380c2395dee97057634d62eaca7` | `f1349b002cdb5164c1e9840751d501d6550bc344` | none |
 | L | `PROCTOR-MONITOR-WORDS` | `a700ccf2740f8fe27c3d586894a7c4132e350adb71602fcefd671c5fa0bfe5d9` | `41f8e7b170df96d53d30ea45163b084bf7e13df8` | `SECURE-EXAMS-BUTTONS` (product lines) |
 | M | `PARENT-CONTACTS-WORDS` | `3ae5370f92a24cd663280d2799fa21208f0029092e3cacb0b2f432c9eecea6bf` | `d9c07b93356a2296373d85014013cfd0fa9741b1` | none of the seven; `PARENT-CONTACTS-FORM` of batch three (product lines) |
-| N | `GRADES-DETAILS-WORDS` | `4e2ffd56382ea836141230bb0ce5527fa8ba02b31148e13115da8dfa5a40e1cb` | `1a93f5a7a0457e770ecf5e0e49fdbf72e6c0ae46` on main `2e9ff54b9` (cut again: two browser checks look for the new heading; product the same) | none of the seven; `GRADES-DETAILS-QUESTION-TEXT` (product lines); B (one ledger record) |
+| N | `GRADES-DETAILS-WORDS` | `88bd34d6c2b871913a9581e4e979434541a45d8586ade9da87d55e9c1e805a8b` | `183a6c918f76e8d437021ac0d8f63fb768dfa305` on main `474dd9eef5ed` (cut again 23 December, 13:22 UTC: see "Cut again" at the end) | none of the seven; `GRADES-DETAILS-QUESTION-TEXT` (product lines); B (one ledger record) |
 | O | `ACTION-CENTER-EMPTY-WORDS` | `2e02a29506c3dd829340e8d8a22796ec547364e42e160fab5e40dea96a093c18` | `be20cbc8c2e8b00d054c84db9d339366a7ce43d3`, on `44403d0d1` after `ACTION-CENTER-TABLE` | It goes on top of `ACTION-CENTER-TABLE` (product line) |
 | ~~P~~ | `GRADE-EXPORT-SELECT-WORDS`, **withdrawn** | `d5bbdeb39b524d1eea6bb91d629de3f37a267860db1be63deebc2a6ab047f530` | `18a5240aa393cee75c4655229f0dd2bc2e94a1a9`, on `e9327740c` | none; K (one ledger record) |
 
@@ -236,7 +236,7 @@ D's label is in files a student's page also loads. Its text is shorter; it compr
 
 **The build tool's caution.** With `includeDependenciesRecursively: false` it warns of circular files. The small file imports nothing, so it cannot close a circle; N's test holds that.
 
-**The second form, if the answer is no:** `GRADES-DETAILS-WORDS-NO-BUILD-SETTING`, sha256 `74ff2e9e314e44adb3000a09e4a98743b0db486940dfc4f9b1befa25171d6a48`, tree `2f4b5ed1c05a0373a8f8bce309966108eef663b6` on main `2e9ff54b9` (cut again, for the same two checks). It is N as first cut: the same words on screen, without the setting. Alone it adds 0 bytes, its 2 tests pass, and the ledger exits 0. **It must not land with B**, which would then wait: together they add the 8 and 21 bytes. Land one form of N, never both.
+**The second form, if the answer is no:** `GRADES-DETAILS-WORDS-NO-BUILD-SETTING`, sha256 `334d549ebc1898b1987d14dd87b2b1a2ac5d06b281e031c5339b2bd8ea2e81eb`, tree `bf686df4ac24ab5e1ea76d1d51c2b348b5c16a36` on main `474dd9eef5ed` (cut again, as N was). It is N without the setting: the same words on screen. Its 3 tests pass and the ledger exits 0. Alone it added 0 bytes as first cut; this cut is not measured yet. **It must not land with B**, which would then wait: together they add the 8 and 21 bytes. Land one form of N, never both.
 
 ### O, checked by itself
 
@@ -317,4 +317,30 @@ Each says the same words as its first form, cut to go on top of the fix it meets
 | Letter | Patch | On top of | sha256 | Tree |
 | --- | --- | --- | --- | --- |
 | G | `ACTION-CENTER-WORDS-AFTER-TABLE` | `ACTION-CENTER-TABLE` | `42be09241860aa4763e37ec702157d3277dba23ed2676cadcf16015853cd5f0a` | `16b924cc7429e44c08f671de0b5e5542bf84598f` |
-| B | `TEKS-WORDS-AFTER-ROW-4-BOTH` | `TEKS-ROW-4-BOTH` | `41181e274bb70289df17ce5c2aad2eb8a6078568db29f44fde0dfdc5fc378729` | `453a77598539f0058bf718db400ef697feed4748` |
+| B | `TEKS-WORDS-AFTER-ROW-4-BOTH` | `TEKS-ROW-4-BOTH` | `b981e3e7108d5b1dfe9388e5133d456d6138176c916ac26b5ce0bd677f106ccb` | `e3c6c0c2219a0fecbab99e33bdf280924c272f6b`, on `474dd9eef5ed` (cut again) |
+
+## Cut again, 23 December, on main `474dd9eef5ed`: N, its second form, B and its second form
+
+**1. A number no teacher should see.** A kind with no words of its own is its stored name spelled out. Two stored names end in a build number, and the first cuts would have shown it. This is for the owner to see with N and B: the rule is the same, the number is left out.
+
+| Stored | First cut | Now |
+| --- | --- | --- |
+| `graphing2` | Graphing2 | Graphing |
+| `stepAlgebra2` | Step algebra2 | Step algebra |
+
+Held by a new test in `gradesDetailsWords.test.mjs` (N) and two lines in `teksWords.test.mjs` (B). Each is red with the number put back. The four patches carry the same file, so take N and B from the same cut.
+
+**2. A third browser check that opens a card by its heading (N and its second form).** `tests/browser/teacherWorkflow/responseInspectorJourneys.mjs`, CI's job `teacher-case-review`. It was missed when the first two were changed.
+
+| Line | Main | Now |
+| --- | --- | --- |
+| 136 | `Question ${number} · ${type}` | `Question ${number} · ${kind} · Counts` |
+| 143, 144 | `multiAnswer` | `Several answers` |
+| 145 | `graphing2` | `Graphing` |
+| 146 | `table` | `Table` |
+| 147 | `stepAlgebra` | `Step algebra` |
+| 150 | `entry.type` | `entry.kind` |
+
+- **Main's own copy on the patched app exits 1:** its journey R1 finds no card, at both sizes. R2, which does not use the heading, passes.
+- **As strict:** the same five cards and the same checks inside each. The heading is now held one word further.
+- **Not run yet:** the changed check on the patched app. It is next in the queue.

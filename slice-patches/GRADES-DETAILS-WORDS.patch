@@ -1,4 +1,4 @@
-From 78128be32828c84ba3c915cf9b864f83bff7b571 Mon Sep 17 00:00:00 2001
+From 5acae9db7d68f69b58e1514a427a1e8a8acbd61f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 01:31:50 +0000
 Subject: [PATCH 1/3] Grades says "Not answered", and a question's kind in
@@ -6,12 +6,12 @@ Subject: [PATCH 1/3] Grades says "Not answered", and a question's kind in
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 ---
- .../notes/grades-details-words.md             | 18 +++++
+ .../notes/grades-details-words.md             | 18 ++++
  src/app/teacher/gradebookTabView.jsx          |  3 +-
- src/platform/question/questionKindWords.js    | 13 +++
- tests/platform/gradesDetailsWords.test.mjs    | 80 +++++++++++++++++++
+ src/platform/question/questionKindWords.js    | 14 +++
+ tests/platform/gradesDetailsWords.test.mjs    | 87 +++++++++++++++++++
  vite.config.js                                | 12 +++
- 5 files changed, 125 insertions(+), 1 deletion(-)
+ 5 files changed, 133 insertions(+), 1 deletion(-)
  create mode 100644 docs/plans/switch-ledger/notes/grades-details-words.md
  create mode 100644 src/platform/question/questionKindWords.js
  create mode 100644 tests/platform/gradesDetailsWords.test.mjs
@@ -63,29 +63,30 @@ index bf0fda6a9..680133806 100644
                  Settings and the separate weekly Path grade stay one click
 diff --git a/src/platform/question/questionKindWords.js b/src/platform/question/questionKindWords.js
 new file mode 100644
-index 000000000..6620a2076
+index 000000000..0d9e995cc
 --- /dev/null
 +++ b/src/platform/question/questionKindWords.js
-@@ -0,0 +1,13 @@
+@@ -0,0 +1,14 @@
 +/*
 + * A QUESTION'S KIND, IN WORDS. The stored type ("freeResponse") is a name for
 + * programmers. One with no words here is its own name spelled out: "stepAlgebra"
-+ * reads "Step algebra".
++ * reads "Step algebra". A number at the end only tells two builds of one tool
++ * apart, so it is left out: "graphing2" reads "Graphing".
 + */
 +const WORDS = Object.freeze({ freeResponse: 'Typed answer', multiAnswer: 'Several answers', multipleChoice: 'Multiple choice' });
 +
 +export const questionKindWords = (type) => {
 +  const kind = String(type ?? '').trim();
 +  if (Object.hasOwn(WORDS, kind)) return WORDS[kind];
-+  const spelled = kind.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').toLowerCase();
++  const spelled = kind.replace(/\d+$/, '').replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').toLowerCase();
 +  return spelled ? spelled[0].toUpperCase() + spelled.slice(1) : 'Question';
 +};
 diff --git a/tests/platform/gradesDetailsWords.test.mjs b/tests/platform/gradesDetailsWords.test.mjs
 new file mode 100644
-index 000000000..97c3a66e7
+index 000000000..8d3bdec56
 --- /dev/null
 +++ b/tests/platform/gradesDetailsWords.test.mjs
-@@ -0,0 +1,80 @@
+@@ -0,0 +1,87 @@
 +// A STUDENT'S PAGE IN GRADES: A QUESTION NOBODY ANSWERED SAYS SO, AND A QUESTION'S KIND IS WORDS.
 +//
 +// An unanswered question read "0% credit", the words of a wrong answer, under "freeResponse" and "Grade ×1".
@@ -149,6 +150,13 @@ index 000000000..97c3a66e7
 +  assert.match(heads[1], /^Question 2 · Several answers · Counts [\d.]+×$/);
 +});
 +
++test('a kind whose name ends in a build number is shown without it', async () => {
++  const drawn = await cards([{ type: 'graphing2', prompt: 'Graph.' }, { type: 'stepAlgebra2', prompt: 'Solve.' }], {});
++  const heads = drawn.map((card) => words(all(card, (element) => element.type === 'strong')[0]));
++  assert.match(heads[0], /^Question 1 · Graphing · Counts 1×$/);
++  assert.match(heads[1], /^Question 2 · Step algebra · Counts 1×$/);
++});
++
 +// With TEKS & Mastery using the same words, the build would give them a file of their own, and every first load would
 +// list its name (8 compressed bytes for a student, 21 for a teacher, measured 2026-12-23).
 +test('the words ship in the file that carries the name link, and nothing else moves with them', async () => {
@@ -167,10 +175,10 @@ index 000000000..97c3a66e7
 +  assert.doesNotMatch(readFileSync(new URL(`../../${files[1]}`, import.meta.url), 'utf8'), /^import /m);
 +});
 diff --git a/vite.config.js b/vite.config.js
-index 06c878d4c..6d6344bd6 100644
+index 16c5e9072..8e26b276e 100644
 --- a/vite.config.js
 +++ b/vite.config.js
-@@ -65,6 +65,18 @@ export default defineConfig(() => {
+@@ -71,6 +71,18 @@ export default defineConfig(() => {
        // first-load budget (scripts/check-first-load-budget.mjs). Hosting ignores
        // dot-directories, so it is never deployed.
        manifest: true,
@@ -193,9 +201,9 @@ index 06c878d4c..6d6344bd6 100644
 2.43.0
 
 
-From 97ae4c680edfc51396ba132c30bf0d8bff8375cb Mon Sep 17 00:00:00 2001
+From 09a115b07bd45f8a79341c0706f54d2cd1370266 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 01:31:51 +0000
+Date: Wed, 23 Dec 2026 13:21:37 +0000
 Subject: [PATCH 2/3] Ledger: Grades says "Not answered", and a question's kind
  in words
 
@@ -219,32 +227,33 @@ index 000000000..d24987869
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/question/questionKindWords.js.json b/docs/plans/switch-ledger/src/platform/question/questionKindWords.js.json
 new file mode 100644
-index 000000000..d61063738
+index 000000000..1afd6cbcb
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/question/questionKindWords.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"9ae1274aa8189899","at":"+1,13 (added)","box":"a","what":"Grades says \"Not answered\", and a question's kind in words, for the owner's yes (notes/grades-details-words.md)"}
++{"key":"87723d8ee74edead","at":"+1,14 (added)","box":"a","what":"Grades says \"Not answered\", and a question's kind in words, for the owner's yes (notes/grades-details-words.md)"}
 +]
 -- 
 2.43.0
 
 
-From 279ff2ddea324d266baf3b30d15bbac69bb4d190 Mon Sep 17 00:00:00 2001
+From 9b071a3f1edf3480f9ced2897e871b3a2a8ed397 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 09:54:04 +0000
-Subject: [PATCH 3/3] The two checks that open a card in Grades look for its
+Subject: [PATCH 3/3] The three checks that open a card in Grades look for its
  new heading
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 ---
- docs/plans/switch-ledger/notes/grades-details-words.md | 2 ++
- tests/browser/accessibilityTeacherScreens.mjs          | 2 +-
- tests/browser/teacherScreensA11ySweep.mjs              | 2 +-
- 3 files changed, 4 insertions(+), 2 deletions(-)
+ .../switch-ledger/notes/grades-details-words.md    |  2 ++
+ tests/browser/accessibilityTeacherScreens.mjs      |  2 +-
+ tests/browser/teacherScreensA11ySweep.mjs          |  2 +-
+ .../teacherWorkflow/responseInspectorJourneys.mjs  | 14 +++++++-------
+ 4 files changed, 11 insertions(+), 9 deletions(-)
 
 diff --git a/docs/plans/switch-ledger/notes/grades-details-words.md b/docs/plans/switch-ledger/notes/grades-details-words.md
-index df34123ef..e2e78e081 100644
+index df34123ef..1f0d6412c 100644
 --- a/docs/plans/switch-ledger/notes/grades-details-words.md
 +++ b/docs/plans/switch-ledger/notes/grades-details-words.md
 @@ -16,3 +16,5 @@ Line 246 of the gradebook is also changed by A11Y-D-GRADEBOOK and Recovery cut 2
@@ -252,7 +261,7 @@ index df34123ef..e2e78e081 100644
  
  Held by `tests/platform/gradesDetailsWords.test.mjs`.
 +
-+**Two browser checks find the card by its heading, so they carry the new heading** (what they check is the same, and the words are as exact): `tests/browser/accessibilityTeacherScreens.mjs:844` and `tests/browser/teacherScreensA11ySweep.mjs:252`, from `Question 2 · multiAnswer` to `Question 2 · Several answers`.
++**Three browser checks find the card by its heading, so they carry the new heading** (what they check is the same, and the words are as exact): `tests/browser/accessibilityTeacherScreens.mjs:844` and `tests/browser/teacherScreensA11ySweep.mjs:252`, from `Question 2 · multiAnswer` to `Question 2 · Several answers`. The third, `tests/browser/teacherWorkflow/responseInspectorJourneys.mjs:136` and `143` to `150`, opened five cards by the stored code (`multiAnswer` twice, `graphing2`, `table`, `stepAlgebra`) and now opens them by the words (`Several answers` twice, `Graphing`, `Table`, `Step algebra`), with ` · Counts` after them, so a longer kind cannot pass for a shorter one.
 diff --git a/tests/browser/accessibilityTeacherScreens.mjs b/tests/browser/accessibilityTeacherScreens.mjs
 index 0941d2f9c..0feb07493 100644
 --- a/tests/browser/accessibilityTeacherScreens.mjs
@@ -279,6 +288,39 @@ index f5deddb6b..8d63d002a 100644
      { ...reused('teacher-response-inspector', ['live'])[0], dialog: { selector: INSPECTOR, close: closeButton, opener: (page) => page.locator(`[data-live-inspect="${RESULTS_STUDENT}"]`).first() } },
    ] },
    { id: 'preflight', scenes: [
+diff --git a/tests/browser/teacherWorkflow/responseInspectorJourneys.mjs b/tests/browser/teacherWorkflow/responseInspectorJourneys.mjs
+index 1251affb4..31676f970 100644
+--- a/tests/browser/teacherWorkflow/responseInspectorJourneys.mjs
++++ b/tests/browser/teacherWorkflow/responseInspectorJourneys.mjs
+@@ -133,21 +133,21 @@ const openStudentWork = async (page) => {
+   await drawer.locator('li', { hasText: LESSON }).getByRole('button', { name: 'Work' }).click();
+   await page.getByRole('button', { name: 'Inspect Response / Override Grade' }).first().waitFor({ timeout: 60_000 });
+ };
+-const inspectQuestion = (page, number, type) => page.locator('article', { hasText: `Question ${number} · ${type}` })
++const inspectQuestion = (page, number, kind) => page.locator('article', { hasText: `Question ${number} · ${kind} · Counts` })
+   .getByRole('button', { name: 'Inspect Response / Override Grade' });
+ 
+ const journeys = {
+   async R1(page, viewport) {
+     await openStudentWork(page);
+     const cases = [
+-      { number: 2, type: 'multiAnswer', name: 'typed-boxes', reason: 'Read differently from how it was typed', shows: ['0,49', 'The grader does not read a comma as a decimal point.', 'To accept it, use Grant Credit for r² under Grading Actions.'] },
+-      { number: 3, type: 'multiAnswer', name: 'factored-form', reason: 'Same value as the key, but not accepted', shows: ['x^2+5x+6', 'this box asks for factored form.'] },
+-      { number: 4, type: 'graphing2', name: 'graph', heading: 'The submitted work', shows: ['(0, 1), (2, 5)', 'y = 2x + 1'] },
+-      { number: 5, type: 'table', name: 'table', shows: ['y, row 2 (x = 0)', 'y, row 4 (x = 2)'] },
+-      { number: 6, type: 'stepAlgebra', name: 'step-algebra', heading: 'Steps the student took', shows: ['Subtract 3 from both sides', '2 x + 3 = 7', 'Divide both sides by 2', 'Final equation'] },
++      { number: 2, kind: 'Several answers', name: 'typed-boxes', reason: 'Read differently from how it was typed', shows: ['0,49', 'The grader does not read a comma as a decimal point.', 'To accept it, use Grant Credit for r² under Grading Actions.'] },
++      { number: 3, kind: 'Several answers', name: 'factored-form', reason: 'Same value as the key, but not accepted', shows: ['x^2+5x+6', 'this box asks for factored form.'] },
++      { number: 4, kind: 'Graphing', name: 'graph', heading: 'The submitted work', shows: ['(0, 1), (2, 5)', 'y = 2x + 1'] },
++      { number: 5, kind: 'Table', name: 'table', shows: ['y, row 2 (x = 0)', 'y, row 4 (x = 2)'] },
++      { number: 6, kind: 'Step algebra', name: 'step-algebra', heading: 'Steps the student took', shows: ['Subtract 3 from both sides', '2 x + 3 = 7', 'Divide both sides by 2', 'Final equation'] },
+     ];
+     for (const entry of cases) {
+-      const opener = inspectQuestion(page, entry.number, entry.type);
++      const opener = inspectQuestion(page, entry.number, entry.kind);
+       await opener.scrollIntoViewIfNeeded();
+       await opener.click();
+       const dialog = await openedInspector(page);
 -- 
 2.43.0
 

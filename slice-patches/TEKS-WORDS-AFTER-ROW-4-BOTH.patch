@@ -1,4 +1,4 @@
-From e8e0d3f624e7a6494a9b46e974f0002d409ad27d Mon Sep 17 00:00:00 2001
+From 3c2ac6cfa63ee02cfe1c2852a3c7938161f5c357 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 01:02:44 +0000
 Subject: [PATCH 1/3] TEKS & Mastery speaks a teacher's words
@@ -9,9 +9,9 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 ---
  docs/plans/switch-ledger/notes/teks-words.md | 17 ++++++
  src/TexasStandardsDashboard.jsx              | 18 +++---
- src/platform/question/questionKindWords.js   | 13 ++++
- tests/platform/teksWords.test.mjs            | 62 ++++++++++++++++++++
- 4 files changed, 103 insertions(+), 7 deletions(-)
+ src/platform/question/questionKindWords.js   | 14 +++++
+ tests/platform/teksWords.test.mjs            | 64 ++++++++++++++++++++
+ 4 files changed, 106 insertions(+), 7 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/teks-words.md
  create mode 100644 src/platform/question/questionKindWords.js
  create mode 100644 tests/platform/teksWords.test.mjs
@@ -100,29 +100,30 @@ index 3e02554ad..159b618e4 100644
                    <td style={{ padding: '10px' }}>{pct(row.eventualCorrectRate)}</td>
 diff --git a/src/platform/question/questionKindWords.js b/src/platform/question/questionKindWords.js
 new file mode 100644
-index 000000000..6620a2076
+index 000000000..0d9e995cc
 --- /dev/null
 +++ b/src/platform/question/questionKindWords.js
-@@ -0,0 +1,13 @@
+@@ -0,0 +1,14 @@
 +/*
 + * A QUESTION'S KIND, IN WORDS. The stored type ("freeResponse") is a name for
 + * programmers. One with no words here is its own name spelled out: "stepAlgebra"
-+ * reads "Step algebra".
++ * reads "Step algebra". A number at the end only tells two builds of one tool
++ * apart, so it is left out: "graphing2" reads "Graphing".
 + */
 +const WORDS = Object.freeze({ freeResponse: 'Typed answer', multiAnswer: 'Several answers', multipleChoice: 'Multiple choice' });
 +
 +export const questionKindWords = (type) => {
 +  const kind = String(type ?? '').trim();
 +  if (Object.hasOwn(WORDS, kind)) return WORDS[kind];
-+  const spelled = kind.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').toLowerCase();
++  const spelled = kind.replace(/\d+$/, '').replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').toLowerCase();
 +  return spelled ? spelled[0].toUpperCase() + spelled.slice(1) : 'Question';
 +};
 diff --git a/tests/platform/teksWords.test.mjs b/tests/platform/teksWords.test.mjs
 new file mode 100644
-index 000000000..3a8454212
+index 000000000..c89b83cfa
 --- /dev/null
 +++ b/tests/platform/teksWords.test.mjs
-@@ -0,0 +1,62 @@
+@@ -0,0 +1,64 @@
 +// TEKS & MASTERY SPEAKS A TEACHER'S WORDS.
 +//
 +// The words on the screen, as the code writes them (comments left out). The old ones are gone from the same places.
@@ -183,13 +184,15 @@ index 000000000..3a8454212
 +  assert.equal(questionKindWords('freeResponse'), 'Typed answer');
 +  assert.equal(questionKindWords('multiAnswer'), 'Several answers');
 +  assert.equal(questionKindWords('stepAlgebra'), 'Step algebra');
++  assert.equal(questionKindWords('stepAlgebra2'), 'Step algebra');
++  assert.equal(questionKindWords('graphing2'), 'Graphing');
 +  assert.equal(questionKindWords(''), 'Question');
 +});
 -- 
 2.43.0
 
 
-From 99267d63f87221a095643aa9f25154d674164acd Mon Sep 17 00:00:00 2001
+From feca37480cdd0ee0b4f3250bcb191bd3c0486082 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:25:58 +0000
 Subject: [PATCH 2/3] The buttons' test looks for the export by its new name
@@ -227,9 +230,9 @@ index baaf04870..786e7e5cd 100644
 2.43.0
 
 
-From 95d66a87b25984bd70c61802dcbdefecd3601048 Mon Sep 17 00:00:00 2001
+From 0086ab95f57131af0fb13b6da35dabf2b9c0e541 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 10:26:00 +0000
+Date: Wed, 23 Dec 2026 13:21:51 +0000
 Subject: [PATCH 3/3] Ledger: TEKS & Mastery speaks a teacher's words
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
@@ -268,12 +271,12 @@ index f6abb85ac..e2918a5bb 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/question/questionKindWords.js.json b/docs/plans/switch-ledger/src/platform/question/questionKindWords.js.json
 new file mode 100644
-index 000000000..b34c6764a
+index 000000000..ffa96979b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/question/questionKindWords.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"9ae1274aa8189899","at":"+1,13 (added)","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"}
++{"key":"87723d8ee74edead","at":"+1,14 (added)","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"}
 +]
 -- 
 2.43.0

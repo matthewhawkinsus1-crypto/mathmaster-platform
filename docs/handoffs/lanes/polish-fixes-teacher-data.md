@@ -2,6 +2,25 @@
 
 Newest first.
 
+## 2026-12-23, 13:27 UTC: patch N had broken a third browser check; N and B are cut again
+
+**`teacher-case-review` is red with the patches, and it was this lane's fault.** On tree `ecfa0ee6b670`, base `c9734b4b6bbe`: exit 1 here, exit 0 on main alone (CI run 51305968648). One step of three is red, `responseInspectorJourneys.mjs`: its journey R1 opens a question's card by the heading `Question 2 · multiAnswer`, which N (`GRADES-DETAILS-WORDS`) changes. The case review and Held Recovery steps pass.
+
+- **It should have been found on 23 December in the morning,** when the same heading broke two other checks. The search then was for the exact words, and this check builds them from two parts. All of `tests/` has now been searched for the heading in both forms: no other check reads it.
+- **A second fault, found on the way:** N and B would have shown "Graphing2" and "Step algebra2". The number is now left out.
+- **Four patches cut again on `474dd9eef5ed`,** ledger exit 0, lint exit 0, each new test red without the change. The old sha256 are dead.
+
+| Patch | sha256 | Tree |
+| --- | --- | --- |
+| N, `GRADES-DETAILS-WORDS` | `88bd34d6c2b871913a9581e4e979434541a45d8586ade9da87d55e9c1e805a8b` | `183a6c918f76e8d437021ac0d8f63fb768dfa305` |
+| N's second form, `GRADES-DETAILS-WORDS-NO-BUILD-SETTING` | `334d549ebc1898b1987d14dd87b2b1a2ac5d06b281e031c5339b2bd8ea2e81eb` | `bf686df4ac24ab5e1ea76d1d51c2b348b5c16a36` |
+| B, `TEKS-WORDS` | `b5572f5204e4a10e9b11de1f4e5b7bb8d718f4504dac1199f36c66dab1e6c9f0` | `e9c850fbf6cf98e67ea7cf1a7f9bad24572eca4d` |
+| B's second form, `TEKS-WORDS-AFTER-ROW-4-BOTH` | `b981e3e7108d5b1dfe9388e5133d456d6138176c916ac26b5ce0bd677f106ccb` | `e3c6c0c2219a0fecbab99e33bdf280924c272f6b` (on `TEKS-ROW-4-BOTH`) |
+
+- **The edited check, line by line,** is at the end of `slice-patches/WORDS-before-after.md`. Audit three has not read it.
+- **The joined tree with the wording patches is now `e9f8390d364522e6c9f548955b99aa7a0d5bc042`** on `474dd9eef5ed`, ledger exit 0; the tests the patches touch pass, 381 of 381. The tree of the 18 fixes is the same as in the entry below.
+- **Not run yet:** the changed check on the patched app. It runs first when the browser jobs in progress end, then the ratchet and the sweep's second part, which carry N's other two edits, are run again on the new tree.
+
 ## 2026-12-23, 13:18 UTC: main moved to `474dd9eef5ed`; every patch applies, patch N in `vite.config.js` among them
 
 - **Ruling, lanes lead, 13:16 UTC, in full:** "MAIN MOVED A FOURTH TIME, verified by me from git: it is 474dd9eef5ed02152dbe2b71477019801cc1e3ea (short 474dd9eef5ed), since 13:05 UTC (#942, the new student view's first group). Take the hash from `git ls-remote origin main`, not from any message. 32 files differ from 480698680928: new files under src/app/student/next, src/components/student/next and src/platform/student/nextView; src/app/lazyScreens.js; TWO LINES in src/App.jsx; vite.config.js; scripts/lib/ciAreas.mjs; ledger records; tests under tests/platform. Its CI run is 51339391574, pending; the run on 480698680928 (51336252151) reads queued and may be cancelled: cite neither. The only green main to cite remains c9734b4b6bbe (run 51305968648). RULING, same shape: do not restart a run in progress; finish it and label it by its base. Then on 474dd9eef5ed: re-apply, record the new tree, run tests/tools, CI's plain checks, `npm run ledger:switches` on the whole stack against main, the first-load check by content (the app shell and the lazy screens list changed), and the platform tests near your patches. If any patch of yours touches src/App.jsx, src/app/lazyScreens.js or vite.config.js, tell me at once whether it still applies. Write the base change in your status file. No reply needed unless something does not apply or goes red."
