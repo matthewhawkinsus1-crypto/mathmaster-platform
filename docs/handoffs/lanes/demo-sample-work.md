@@ -2,6 +2,58 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first. Documents and pictures only so far.
 
+## 23 December 2026, 03:25 UTC: what audit two asked for on slice 1
+
+**Verdict:** TAKE, for the preview branch (`claude/lane-audit-two`, first row for `b16400051eec`).
+
+### 1. The failing test put down to a built demo folder
+
+- **File:** `tests/platform/deploymentVouches.test.mjs`
+- **Name:** "the places this repository ignores are the allowed ones: a checkout as built here has nothing else ignored"
+- **Why:** the folder `dist-demo-school/`, which `npm run demo:school` builds, is in `.gitignore` but not in that test's allowed list (`IGNORED_PLACES`). The folder must be at the root of the same checkout, with files in it.
+
+Run again now, that one test only:
+
+| Checkout | `dist-demo-school/` there | Folder moved away |
+| --- | --- | --- |
+| Untouched base `adf44521d` | **fails**, naming `dist-demo-school/` | passes |
+| With slice 1 | **fails**, the same way | passes |
+
+The other two failures, for the record: `tests/platform/ciPlan.test.mjs`, "every lesson a browser driver, fixture or helper names is in DRIVER_LESSONS" (fails on the base too, a real fault, raised for the integrator); and `tests/platform/testsAffected.test.mjs`, "over past pull requests, the affected set includes every test changed alongside the code (known gaps named)" (fails on the base in a short clone, passes with a longer history).
+
+### 2. New words, to apply together with the patch
+
+Line numbers are the preview's at `671bd33de829`. **These are true until slice 3,** when students have goals. They change again then.
+
+**`scripts/lib/demoSchoolPreviewPage.mjs`, line 66.** Today:
+
+```
+<li><b>Grading</b> → <b>Mastery</b> → <b>Goals</b>: the goals a class set. That class is made up and the same whichever class you choose. It does not include Devon, Yael or Oakley, or a goal you set as one of them.</li>
+```
+
+New:
+
+```
+<li><b>Grading</b> → <b>Mastery</b> → <b>Goals</b>: where a teacher sees the goals a class set. No student in this school has one yet, and a goal you set as Devon, Yael or Oakley does not show here.</li>
+```
+
+**`docs/preview/README.md`, line 97, the last sentence.** Today:
+
+```
+The teacher's page of goals (**Grading** → **Mastery** → **Goals**) shows a different made-up class, the same whichever class you choose.
+```
+
+New:
+
+```
+The teacher's page of goals (**Grading** → **Mastery** → **Goals**) shows the class you choose. No student has a goal there yet, and one you set as a student does not reach it.
+```
+
+**Also out of date, not asked for:**
+
+- `docs/preview/README.md`, line 65. Today: `The goals a class set (Mastery → Goals)`. New: `The teacher's page of goals, with none set yet (Mastery → Goals)`. **Its picture, `laptop-first-hour-6-goals.jpg`, shows the old class** and needs taking again; `after-2-goals.jpg` beside this lane's design is the page as it is now.
+- `docs/preview/elements.md`, line 50. Today: `The teacher's page is in: Grading → Mastery → Goals, on a made-up class of its own.` New: `The teacher's page is in: Grading → Mastery → Goals, for the class you choose. No student has a goal yet.`
+
 ## 23 December 2026: slice 1 is ready for audit
 
 **What it does.** The demo school stops showing four of its five untrue things. The fifth, Attendance in the school break, is left for the owner (question 2).
@@ -118,6 +170,7 @@ The last two show nothing until product fixes land: the evidence lane's patches 
 
 ## Verdicts and rulings received
 
+- **23 December 2026, 03:21 UTC, the lanes lead:** "Audit two on DEMO-TRUE-SCREENS (b1640005…1a17): TAKE, for the preview branch (claude/lane-audit-two @ 39570c37a). Two things: (1) name the third failing suite test, the one you put down to a built demo folder […] (2) The preview's start page (scripts/lib/demoSchoolPreviewPage.mjs line 66) and docs/preview/README.md still say Goals shows a made-up class, which your patch makes untrue; those are the integrator's files, so write the exact new words for both in your status file for me to offer with the patch."
 - **23 December 2026, 01:11 UTC, the lanes lead, passing on the integrator's page (State, 01:10 UTC):** "YES to the listed files under tests/browser/teacherWorkflow/, package.json and demoEveryScreen.mjs. One condition from it: #901 also changes fixture.js; keep both blocks (never take a whole file from either side: main's file and a diff on top). Build slice 1 on main 5f52032a5c5c; any browser run only behind the block-and-log rig (branch claude/lane-safari-firefox-walk), even with the fake modules. Deliver patch, sha256, trees, what ran; it goes to an audit. Slice 2's three files under scripts/ are not yet answered; I ask again."
 - **23 December 2026, 01:05 UTC, the lanes lead:** "Take its three additions into slice 2 (they are on its page): evidence events kept for all 30 students; one lesson with SAT-style questions (CCMR Readiness says "met no exam-style question" even for a student who answered six, a product fault held for EV1, but the school still needs such a lesson); and one Honors class, which is the owner's call: mark it "waits for the owner"."
 - **22 December 2026, 23:18 UTC, the lanes lead:** passes on the teacher-data polish lane's list ("Add Algebra II sample work to your slice plan and tell me where it sits"), and two faults from together-tester two: "Those two are in the integrator's demo school files: note them in your design, do not fix them."
