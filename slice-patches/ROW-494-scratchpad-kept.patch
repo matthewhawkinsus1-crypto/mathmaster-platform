@@ -1,10 +1,10 @@
-From 25c59535989e900ac22a998f05d8948e4f74f696 Mon Sep 17 00:00:00 2001
+From 955b1df46ff26b49f569db3024a49352db69d116 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 12:10:52 +0000
+Date: Wed, 23 Dec 2026 16:42:48 +0000
 Subject: [PATCH] My Math Path, Corrections and Recovery keep a scratchpad
  drawing (polish walk row 494)
 
-What Save & Close saved is there when the scratchpad opens again; the next question starts clean. In memory only. Waits for the owner's yes.
+What Save & Close saved is there when the scratchpad opens again; the next question starts clean. In memory only.
 
 Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
 ---
@@ -27,13 +27,13 @@ Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
 
 diff --git a/docs/plans/switch-ledger/notes/scratchpad-kept.md b/docs/plans/switch-ledger/notes/scratchpad-kept.md
 new file mode 100644
-index 000000000..2bbb7da14
+index 000000000..99d4c777e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/scratchpad-kept.md
 @@ -0,0 +1,11 @@
 +# My Math Path, Corrections and Recovery keep a scratchpad drawing (polish walk row 494)
 +
-+Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++Box **a**, a visible change with no switch. Owner's yes: Q319, 23 December.
 +
 +**What was wrong, for a student:** they drew on the scratchpad, pressed "Save & Close", opened it again, and the page was blank.
 +
@@ -43,33 +43,33 @@ index 000000000..2bbb7da14
 +
 +Held by `tests/platform/scratchpadKept.test.mjs` and `tests/browser/scratchpadKept.mjs`.
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index eea6d80e9..e1b80c4f1 100644
+index eea6d80e9..71ca26705 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 @@ -1,9 +1,12 @@
  [
-+{"key":"05eab18ef1c8e382","at":"+747","box":"a","what":"NEEDS THE OWNER'S YES: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md)"},
++{"key":"05eab18ef1c8e382","at":"+747","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
  {"key":"0795f0fe0c927f5f","at":"+208,4","box":"b","what":"Classwork notes: +const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')"},
  {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
  {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
  {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
  {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
  {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
-+{"key":"9f332d67cfc56a69","at":"+2152","box":"a","what":"NEEDS THE OWNER'S YES: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md)"},
-+{"key":"c46347f56f433397","at":"+2128,5","box":"a","what":"NEEDS THE OWNER'S YES: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md)"},
++{"key":"9f332d67cfc56a69","at":"+2152","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
++{"key":"c46347f56f433397","at":"+2128,5","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
  {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json b/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json
 new file mode 100644
-index 000000000..79c3680f8
+index 000000000..aaab76404
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json
 @@ -0,0 +1,6 @@
 +[
-+{"key":"4a145e58ce48d6c7","at":"+900","box":"a","what":"NEEDS THE OWNER'S YES: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md)"},
-+{"key":"5278056f8de5d82b","at":"+267,2","box":"a","what":"NEEDS THE OWNER'S YES: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md)"},
-+{"key":"663b96c66e97aba0","at":"+219,3","box":"a","what":"NEEDS THE OWNER'S YES: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md)"},
-+{"key":"766816d0dbfae0d5","at":"+593","box":"a","what":"NEEDS THE OWNER'S YES: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md)"}
++{"key":"4a145e58ce48d6c7","at":"+900","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
++{"key":"5278056f8de5d82b","at":"+267,2","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
++{"key":"663b96c66e97aba0","at":"+219,3","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
++{"key":"766816d0dbfae0d5","at":"+593","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"}
 +]
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
 index 743d586d3..23e6ed172 100644
@@ -366,7 +366,7 @@ index 000000000..34294631c
 +  assert.match(region(runner, 'function AssessmentRunner(', 'const submittedIds', 'the runner'), /const scratchpads = useRef\(\{\}\);/);
 +});
 
-base-commit: 5e709c6d28acea39ecb569e95f1e38ff8e7d5273
+base-commit: c31cb695c453567423cecdfc0fd260ceb12fc8c8
 -- 
 2.43.0
 

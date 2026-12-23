@@ -1,29 +1,31 @@
-From 9e4a95ba9eb2b624027dd3b3a2a5734a1da755bc Mon Sep 17 00:00:00 2001
+From 1d7b47b9329b9bab19375a2dfcc9d7f9353b31b9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 11:17:22 +0000
+Date: Wed, 23 Dec 2026 16:43:22 +0000
 Subject: [PATCH] An exit ticket whose timing is off closes with its lesson,
  not before the bell
 
+The server closed it five minutes before the bell, and handed in what was chosen. Waits for the owner's yes, and needs a functions deploy.
+
 Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
 ---
- .../functions/shared/sectionDeadline.mjs.json |  3 +
+ .../functions/shared/sectionDeadline.mjs.json |  3 +-
  .../notes/exit-ticket-timing-off.md           | 11 +++
  functions/shared/sectionDeadline.mjs          |  4 +-
- .../exitTicketTimingOffClose.test.mjs         | 97 +++++++++++++++++++
- 4 files changed, 114 insertions(+), 1 deletion(-)
- create mode 100644 docs/plans/switch-ledger/functions/shared/sectionDeadline.mjs.json
+ .../exitTicketTimingOffClose.test.mjs         | 99 +++++++++++++++++++
+ 4 files changed, 115 insertions(+), 2 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/exit-ticket-timing-off.md
  create mode 100644 tests/platform/exitTicketTimingOffClose.test.mjs
 
 diff --git a/docs/plans/switch-ledger/functions/shared/sectionDeadline.mjs.json b/docs/plans/switch-ledger/functions/shared/sectionDeadline.mjs.json
-new file mode 100644
-index 000000000..64f339828
---- /dev/null
+index 3b6c799c6..09f6949d0 100644
+--- a/docs/plans/switch-ledger/functions/shared/sectionDeadline.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/sectionDeadline.mjs.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"9b6a69ddf555b40e","at":"+584,3","box":"a","what":"An exit ticket whose timing is off is not closed before the bell (docs/plans/switch-ledger/notes/exit-ticket-timing-off.md): it closes when the lesson does. Touches what counts; waits for the owner's yes."}
-+]
+@@ -1,3 +1,4 @@
+ [
+-{"key":"459adecf4c61d6d3","at":"+261,24","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"}
++{"key":"459adecf4c61d6d3","at":"+261,24","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
++{"key":"9b6a69ddf555b40e","at":"+608,3","box":"a","what":"NEEDS THE OWNER'S YES: An exit ticket whose timing is off is not closed before the bell: it closes when the lesson does. Touches what counts (notes/exit-ticket-timing-off.md)"}
+ ]
 diff --git a/docs/plans/switch-ledger/notes/exit-ticket-timing-off.md b/docs/plans/switch-ledger/notes/exit-ticket-timing-off.md
 new file mode 100644
 index 000000000..06fd7c6d8
@@ -42,10 +44,10 @@ index 000000000..06fd7c6d8
 +
 +Held by `tests/platform/exitTicketTimingOffClose.test.mjs`.
 diff --git a/functions/shared/sectionDeadline.mjs b/functions/shared/sectionDeadline.mjs
-index b0c0386cb..47b38a186 100644
+index 9038e3264..27ecfa4d9 100644
 --- a/functions/shared/sectionDeadline.mjs
 +++ b/functions/shared/sectionDeadline.mjs
-@@ -581,7 +581,9 @@ export const resolveAuthoritativeClose = ({
+@@ -605,7 +605,9 @@ export const resolveAuthoritativeClose = ({
      }
      const timeMultiplier = dolExtendedTimeMultiplier(studentProfile, { nowValue, timeZone });
      const dol = resolveDolWindow({ assignment, window, classId, todayKey, timeMultiplier, capAtMs: finalCloseAtMs });
@@ -58,10 +60,10 @@ index b0c0386cb..47b38a186 100644
          reason: dol.teacherClosed ? 'teacher-dol-close' : dol.teacherRecovery ? 'teacher-dol-recovery-close' : 'dol-close',
 diff --git a/tests/platform/exitTicketTimingOffClose.test.mjs b/tests/platform/exitTicketTimingOffClose.test.mjs
 new file mode 100644
-index 000000000..e8359201e
+index 000000000..e92cce103
 --- /dev/null
 +++ b/tests/platform/exitTicketTimingOffClose.test.mjs
-@@ -0,0 +1,97 @@
+@@ -0,0 +1,99 @@
 +// AN EXIT TICKET WHOSE TIMING IS OFF HAS NO CLOSING TIME OF ITS OWN.
 +//
 +// The student's page showed none, but the server's rule never asked: at the
@@ -154,13 +156,15 @@ index 000000000..e8359201e
 +  const longer = pressed(buildDolExtension({ ...how, currentEndsAtMs: at('10:45'), minutes: 3, now: at('10:40') }).dol);
 +  assert.deepEqual([clock(closeOf(longer, at('10:46')).closesAtMs), closeOf(longer, at('10:46')).reason], ['9/14, 10:48 AM', 'teacher-dol-recovery-close']);
 +  for (const { dol } of [closed, early, reopened, longer]) assert.equal(dol.enabled, true, 'each turns the timing on, so "off" is always the later choice');
-+  // Turned off again after that: no window, on the page or here.
-+  const offAgain = pressed({ ...closed.dol, enabled: false });
-+  assert.equal(getDOLState({ assignment: offAgain, schedule, ...WHO, nowValue: new Date(at('10:46')) }).status, 'unavailable');
-+  assert.equal(closeOf(offAgain, at('10:46')).reason, 'assignment-final-deadline');
++  // Turned off again after a close, or after a reopening: no window, on the page or here.
++  for (const [name, { dol }, time] of [['closed', closed, '10:46'], ['reopened', reopened, '11:41']]) {
++    const offAgain = pressed({ ...dol, enabled: false });
++    assert.equal(getDOLState({ assignment: offAgain, schedule, ...WHO, nowValue: new Date(at(time)) }).status, 'unavailable', name);
++    assert.equal(closeOf(offAgain, at(time)).reason, 'assignment-final-deadline', name);
++  }
 +});
 
-base-commit: c9734b4b6bbe8f636b7e0d7e190248f4752cd60f
+base-commit: c31cb695c453567423cecdfc0fd260ceb12fc8c8
 -- 
 2.43.0
 

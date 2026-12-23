@@ -1,18 +1,18 @@
 # Exit ticket timing nobody set
 
-From audit four on ROW-405. Lands with ROW-405 or before it. Waits for the owner's yes. No server change.
+From audit four on ROW-405. Lands with ROW-405 or before it. No server change.
 
 **For the owner:** on an older lesson where nobody ever set the exit ticket's timing, Assignment Review now shows the timing as on, which is how it already runs. Saving no longer turns it off by itself.
 
 | | |
 | --- | --- |
 | Patch | `EXIT-TICKET-TIMING-NEVER-SET.patch` |
-| sha256 | `dc9a58d714733384f597aea1fd2b515adc5a548bee7df86d9dc392caf9924d88` |
-| Base | `main` `dc8f618d28a3` |
-| Resulting tree | `f09122c2f61805acd8ad100724f52ab1fdc79151` |
+| sha256 | `b6f7905ccd434aa9ea78e262222680bebd8541f6c016d711441bdeb05a708145` |
+| Base | `main` `c31cb695c453` |
+| Resulting tree | `50dac958dcdd387bc918b827d6ab931b862a0866` |
 | Changed | `TeacherWorkspace.jsx`, `workspaceAssignmentActions.js`, new `src/platform/assessment/exitTicketTimingSetting.js` |
 
-**Cut again** from `75c30ecd` (base `5e709c6d28ac`), which audit four took. Main's Review guard (Q280) changed two switch-ledger records it writes to, so it no longer applied. Every changed line of code, test, workflow and note is the same; only the ledger records were made again. The integrator, 16:29 UTC: the owner said yes (Q315). The ledger records still say "NEEDS THE OWNER'S YES".
+**Cut again** from `75c30ecd` (base `5e709c6d28ac`), which audit four took. Main's Review guard (Q280) changed two switch-ledger records it writes to, so it no longer applied. Every changed line of code, test, workflow and note is the same; only the ledger records were made again. The integrator, 16:29 UTC: the owner said yes (Q315), which is now in the ledger records and the note. Its bytes grew a little on the new main, and are asked again as Q320.
 
 ## Never set stays never set
 
@@ -36,7 +36,7 @@ A lesson published without an exit ticket stores "off", and would keep it if it 
 - `tests/browser/teacherWorkflow/exitTicketTimingNeverSet.mjs`, the real Review at 1366 and 390: 16 checks pass. With main's two files back: 10 findings.
 - Audit four asked for the browser driver to run in CI: it is now a step in `student-teacher-journeys.yml`, the only change since `617aea7a`.
 - On the new base: 1,198 related tests pass, the browser check above passes, and so does the Review guard's own (`setupGuardJourneys.mjs`). Ledger exit 0, lint 0.
-- First load, compressed / written: student Home +36 / +98 bytes (3,880 left), teacher Home +329 / +496, sign-in 0 / 0. On the old base it was +32 and +295.
+- First load, compressed / written: on main `c31cb695c453`, student Home +75 / +98 bytes (3,866 left), teacher Home +368 / +496, sign-in +3 / 0. The written bytes have been the same on every base; the compressed ones were +32 and +295, then +36 and +329, because the names of the built files change.
 - Full platform suite, on the earlier cut: 22,221 tests, 22,219 pass, 0 fail, 2 skipped (the two always skipped).
 - Firestore reads added: none. No stored lesson is changed.
 - ROW-405 as now cut, ROW-480 and the count script all apply on top.
