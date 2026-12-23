@@ -22,7 +22,7 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 **What the first full run found.** Four failures. Three were this tool's, and are fixed in the tool: it drew its own Undo button (the work bar's is now the only one), three font sizes were in px, and the draft sweep had no scene for it. The fourth, `testsAffected.test.mjs`, failed the same way on main without this change, because this clone had too little history; it passes with more fetched.
 
-**The lead's three conditions.** (1) `tests/platform/gateRiderNothingGivenAway.test.mjs` finds every right track of two lessons and searches the stored assignment, the compiled question and the split assignment for them, in numbers and in words, and for any key. It also holds that the student's screen never loads the search that finds a right track. That search was in the student's code until this test was written; it now sits apart, for Pre-Flight only. (2) The emulator test shows the recorded mark is the server's. (3) Pre-Flight refuses the tool everywhere but Warm-Up, Classwork and Practice (first delivered with three gaps, closed on 23 December; see the patches' README).
+**The lead's three conditions.** (1) `tests/platform/gateRiderNothingGivenAway.test.mjs` finds every right track of two lessons and searches the stored assignment, the compiled question and the split assignment for them, in numbers and in words, and for any key. It also holds that the student's screen never loads the search that finds a right track. That search was in the student's code until this test was written; it now sits apart, for Pre-Flight only. (2) The emulator test shows the recorded mark is the server's. (3) Pre-Flight refuses the tool everywhere but Warm-Up, Classwork and Practice (delivered twice with gaps, all closed on 23 December; see the patches' README).
 
 **With other lanes.** Merged with Plane Space's branch it conflicts in the shared lists, and with Grab the Graph's only in the switch table. Whichever lands second is re-cut.
 
@@ -117,6 +117,10 @@ Plane Space's patches edit 1 to 3 and 5 to 13 too. Whichever lands second may ne
 **23 December, 01:58 UTC, the lanes lead, in full:**
 
 > Lanes lead. Four received; they are with audit one. Two things. (1) Owner's answer Q257 (decisions page at fd7cd6105754): keep The Balance That Breaks and Gate Rider OUT of Exit Tickets, Quizzes and Tests for now; practice and classwork first. Say in your README which of the four patches lets a Gate Rider question into an Exit Ticket, Quiz or Test, if any, and cut the change that keeps it out, with a test that fails if one can be added to those three; new hashes to me and audit one. (2) main is 06dfdc16382a: re-cut there once after (1), and test it there, not only merge. Your note about the unblocked runs of 22 December is logged; thank you for saying it.
+
+**23 December, 02:09 UTC, the lanes lead, in full:**
+
+> Lanes lead. The Balance lane ran your current patches 1 to 3 (c40343e96, main 06dfdc16382a) and got a Gate Rider question past Pre-Flight two more ways: (1) a section with a role the platform does not know ("exitTicket") whose question says "classwork" — Pre-Flight rewrites the section's role to classwork before your check sees it, and your test sets both roles to the odd word so it misses this; Balance's fix passes the check the sections as handed in (input.sections); (2) an assignment whose instructional purpose is "assessment", a choice on the set-up screen; your refused words are quiz, test and exam. Its test is balanceScaleKeptOutOfTests.test.mjs on claude/lane-build-balance @ 4e6b29cc0. Close both, add both cases, re-cut patch 3, restart the suite, and send me the new hash; I tell audit one. Also say whether "Repair from the library" can save one without asking Pre-Flight.
 
 ## Questions for the owner
 
