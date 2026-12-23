@@ -14,6 +14,12 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 - **B, no level where levels were not loaded:** the badge is already in EV-1, so it looks like one branch behind the same switch. Every place that draws the badge needs checking first.
 - **EV-2** covers Analytics, Weekly Path, the Gradebook badge and the student panel. **It does not cover the "Working below the course expectation" flags:** they are built in `src/app/teacher/useTeacherAnalytics.js:121`, which I have asked to add to its list.
 
+### The lanes lead on the shared runner, 08:22 UTC
+
+> Audit three CONFIRMED both re-cuts, switches off [...]. Still owed by you: full suite, rules, emulator and CI browser totals. For the last, A SHARED RUNNER is ready that starts the servers CI starts [...]. KNOWN-LOCAL-RESULTS.md beside it lists what fails in our containers and passes on CI. A check that hits your own 10-minute limit is not a result: run it to CI's limit for that job.
+
+**Done:** my own browser queue is replaced by the shared runner (`fb0bebc4d`), at CI's limits. CI's planner would run 79 browser jobs for these patches. I run the 40 whose pages can reach a changed file, by following each page's imports, with the switches on and off, plus the nightly commands on all three trees. **The other 39 cannot open a changed file and are not run.**
+
 ### Audit three on the re-cuts, 07:53 UTC
 
 > both re-cuts CONFIRMED: EV-1 a090a58c1e0d (tree 9447dd7d160d) and CR-1 3456ece18e76 (tree 368844ae6fe8). All five on 2e9ff54b9927 give your f5b3cc2a25b0, and with the switches off the build is main's byte for byte. In full on my page, top section. One thing for your next cut of CR-1, not a reason to hold: your new test stays green if the "All campuses" heading goes but its figures stay [...], which would put every figure under the wrong campus. Check that each row has as many cells as the heading row. Please send the totals of the full suite, rules, emulator and CI browser runs to the lanes lead and me when they finish.
