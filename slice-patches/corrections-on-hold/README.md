@@ -44,5 +44,4 @@ student's own start writes that time. An answer on the Test also counts. Those s
 - 13 of 13 planted faults red.
 - The emulator tests of the Test, Retest, exam and rewards screens: 179 pass, 0 fail, with the first fault put right. After the second,
   this patch's own 6 and the district isolation test, 5 of 5.
-- Ledger 0, lint 0. No browser file changes. Every platform test that reads the changed file passes. Full run: going now, in the one
-  run of all these patches together.
+- Ledger 0, lint 0. No browser file changes. Every platform test that reads the changed file passes. Full run: clean on 23 December, with all these patches together (the fourteen, SECURE-TEST-ON-HOLD, CORRECTIONS-ON-HOLD, ODD-ROOT-POWERS, WRITE-IT-AS-A-ROOT and TEST-QUESTIONS-APART), tree `ae21f48092f3`: 22,350 tests, 22,348 pass, 0 fail, 2 skipped (the Classroom emulator).

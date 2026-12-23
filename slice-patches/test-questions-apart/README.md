@@ -24,4 +24,4 @@ Secure Test questions stay out of practice and live games. Asked for by the inte
   suite CI already has for My Math Path, so no workflow line is needed.
 - 6 new unit tests. 8 of 8 planted faults red on the emulator, and each red in the unit tests too.
 - Ledger 0, lint 0, build 0. First load: at most 37 bytes different.
-- Full run: going now, in the one run of all these patches together.
+- Full run: clean on 23 December, with all these patches together (the fourteen, SECURE-TEST-ON-HOLD, CORRECTIONS-ON-HOLD, ODD-ROOT-POWERS, WRITE-IT-AS-A-ROOT and TEST-QUESTIONS-APART), tree `ae21f48092f3`: 22,350 tests, 22,348 pass, 0 fail, 2 skipped (the Classroom emulator).

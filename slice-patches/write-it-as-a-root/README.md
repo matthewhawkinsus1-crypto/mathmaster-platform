@@ -39,4 +39,4 @@ expression. For the others the end is different:
   same three written as roots have it.
 - 19 of 19 planted faults red. Ledger 0, lint 0, build 0. First load: at most 25 bytes different, no code added.
 - I did not look at the warning itself in a browser. It uses the list that is there today. The 224 test files that read Pre-Flight: 2,535 tests, 0 fail
-  (before three more cases were added to its own test). Full run: queued.
+  (before three more cases were added to its own test). Full run: clean on 23 December, with all these patches together (the fourteen, SECURE-TEST-ON-HOLD, CORRECTIONS-ON-HOLD, ODD-ROOT-POWERS, WRITE-IT-AS-A-ROOT and TEST-QUESTIONS-APART), tree `ae21f48092f3`: 22,350 tests, 22,348 pass, 0 fail, 2 skipped (the Classroom emulator).

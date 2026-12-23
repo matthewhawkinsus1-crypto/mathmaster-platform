@@ -48,7 +48,7 @@ HONORS-BUILDER-OFF is on `main`, so the other fourteen were cut again on `main` 
 **No line of code, test or note differs from the cuts the audit read.** I compared every added and removed line of the fourteen
 together, old against new. The only difference is three removed lines: `main` now holds HONORS-BUILDER-OFF, and PROVIDER-MOVE
 changes three of its lines. The rest of the change is in the switch ledger's own lists. After each patch the ledger exits 0 with
-nothing left without a box. Lint 0. Full run of all fourteen: going now.
+nothing left without a box. Lint 0. Full run of all fourteen: clean on 23 December, with all these patches together (the fourteen, SECURE-TEST-ON-HOLD, CORRECTIONS-ON-HOLD, ODD-ROOT-POWERS, WRITE-IT-AS-A-ROOT and TEST-QUESTIONS-APART), tree `ae21f48092f3`: 22,350 tests, 22,348 pass, 0 fail, 2 skipped (the Classroom emulator).
 
 The three patches that are not about AI and wait beside these (SECURE-TEST-ON-HOLD, CORRECTIONS-ON-HOLD, ODD-ROOT-POWERS) also
 apply on top of all fourteen, and the ledger exits 0.
