@@ -17,7 +17,10 @@ on `0d0883f236ff`: tree `27e6e5c4f89a`, ledger 0.
 suites were short too: all of `full-platform-suite.yml`'s now run, on `6cfea1a5890e`. The browser list goes before the full suites of single patches.
 
 **Full suite, all patches together, on `dc8f618d28a3` (tree `4b453f63da95`): exit 0, 22,363 tests, 22,361 pass, 0 failed, 2 skipped.** Emulators there so far, all exit 0: late answers 5, a late answer to a
-Test that went on hold 2, the hold's own 6, rules 481, Test Cycle 41, secure navigation 26.
+Test that went on hold 2, the hold's own 6, rules 481, Test Cycle 41, secure navigation 26, callable isolation 5, automatic turn-in 11, callable boundaries 108, two-district rehearsal 28, student purge 36.
+
+**`LATE-TEST-ANSWERS-ON-HOLD-TEST.patch`**, a test only, on top of the four slices (audit three asked for it apart): `e5b743a749f597261d5eb19ebc5ded0a1b895abfa4e771762dd9829142f49d8c`, on `6cfea1a5890e`, tree
+`eb73d9013b4c`. 2 of 2; both red when a late answer is refused during a hold, and both red when a new Test is allowed. `npm run test:challenge-finish`, which CI runs, picks it up.
 
 **`main` moved to `c31cb695c453` at 16:32 UTC** (#948, #941). Every patch applies unchanged, same files; no file overlaps; ledger 0 for each and for all together: `bd86823c495f`, with the
 Warm-Up and bell words `8d1f936c4d1f`. Slices 1 to 4 in order `2fce1cc9cf4b`, `d9ec989c7cc9`, `e4fad3a772be`, `65356bae0f28`; alone: own numbers `8d7556fa488c`, retry filled in
