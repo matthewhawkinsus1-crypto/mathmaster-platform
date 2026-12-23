@@ -10,7 +10,7 @@ Patches 1 to 6 are one step each, behind a switch, off as shipped. `LC-SHARED-DE
 | 4 | `LC-23-GAME-LENGTH.patch` | `LIVE_CHALLENGE_PACE` | step 3 | `17a1359e4d60` | `0ce3159028a3` | `a1e514141891…` | audit eleven: TAKE when its full suite ends |
 | 5 | `LC-19-STEP-2-FOLLOW-UP.patch` | `LIVE_CHALLENGE_FAIR_GUESSING` | LC-23 | `898eda746da9` | `a2fb415cde72` | `b914c3bf6f3d…` | audit eleven: TAKE when its full suite ends |
 | 6 | `LC-19-STEP-3-FOLLOW-UP.patch` | `LIVE_CHALLENGE_PACE` | patch 5 | `1a70de9ed926` | `8c1dbcdfa54c` | `ab1da3dff3c1…` | audit eleven's two changes; full suite to run |
-| alone | `LC-SHARED-DEVICE.patch` | none: a fix | main `06dfdc163` | `a158a9f81eb0` | `ac97d83bd372` | `139ed7d82d56…` | audit eleven: TAKE when a full suite ends; suite running |
+| alone | `LC-SHARED-DEVICE.patch` | none: a fix | main `06dfdc163` | `a158a9f81eb0` | `ac97d83bd372` | `139ed7d82d56…` | audit eleven: TAKE when a full suite ends; it has, clean |
 
 Full hashes are in the notes.
 

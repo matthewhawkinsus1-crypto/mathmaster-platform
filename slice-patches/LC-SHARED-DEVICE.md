@@ -61,10 +61,8 @@ One command plays all five, about three minutes. It starts its own emulator, ser
 - **With the five LC-19 patches:** the code merges with no clash. The clashes are three ledger files and the known line in `vite.config.js`.
 - **Three older tests changed:** the pins that named the old keys, in `liveChallengeRepeatedMatch`, `liveChallengeLaunchCertificationMirror` and `liveChallengeStudentScreen`. None is looser.
 
-## Still running when this was sent
-
-- **The full platform suite.** The first run was cut off by a machine restart after 21,945 passing tests and one failure, so it does not count. That failure was the emulator's log my browser runs had left in the tree (`deploymentVouches`). It is being run again from the start.
-- The repository's whole-game drivers (standard, rush, line, teaching).
+- **Full platform suite, on this head:** 22,157 tests, 22,155 pass, 0 fail, 2 skipped. Two earlier runs do not count: one was cut off by a restart, and one failed only on a log my own browser runs had left in the tree.
+- **The repository's whole-game drivers, on main and on this patch, one after the other:** the same result on both. Graph the Line passes. The other three stop on the same errors on main: three console messages of a refused file (teaching), five checks of the older standard driver, and one missing two-line prompt on a phone (rush). None is from this patch, and I did not look into them.
 
 ## Not driven
 
