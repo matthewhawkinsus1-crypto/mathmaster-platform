@@ -23,7 +23,16 @@ Full hash `7ce89961f5ce50c0ca5306495a7dc7b5bd30cfa0`. **All twelve apply unchang
 
 **The browser list in progress stays on `716113f5d045`** (tree `640c047b20f6`). At 19:14 UTC 12 had finished and 12 pass: keyboard sweep, phone parts 2 and 3; math tools lab; math tools lab contrast; interactive capabilities; test cycle rich tools; test cycle lifecycle; Live Challenge shell; systems rush screens; graph feature rush; graph the line; `student-runtime`.
 
-**Still owed on whatever `main` is newest when that list ends:** the browser jobs a build comparison names, and the jobs that mark a step through a server (the step-algebra family again); the full platform suite once; CI's 38 emulator suites once. The emulator suites were next on `716113f5d045`; they have not started, so they wait and run once, there.
+**What moved to the newest `main`, by the lead's rulings of 19:24 and 19:28.** The move changes what three built files do: the step solver, multi-relation algebra and the question engine's linear intercepts screen. I searched each job's drivers, helpers, pages and fixtures, ignoring case, for: step algebra, step by step algebra, multi relation, linear intercepts, `equationWorkspacePlanner`, radical.
+
+| Where | Jobs |
+| --- | --- |
+| Stand on `716113f5d045`, finished: the search finds nothing | graph feature rush; graph the line; systems rush screens |
+| Finish on `716113f5d045`: the search finds nothing | `teacher`; `teacher-drafts`; `honors-ccmr`; `submit-and-finish`; `restored-draft-focus`; `accommodation-review`; `teams-family-emails` |
+| Finish on `716113f5d045`: the search finds only a comment, or the name of a topic in a list | `private-controls`; `app-urls`; `response-formats` (comments); `student-grade-journeys` (a comment and a topic name) |
+| Run on the newest `main`, each once, whether or not it finished before | The other 71 of the 85 browser jobs, the push-only ones among them |
+
+The full platform suite and CI's 38 emulator suites also run once there. The emulator suites were next on `716113f5d045` but had not started.
 
 ## 23 December 2026, 18:30 UTC: `main` moved a ninth time, to `716113f5d045`
 
