@@ -62,7 +62,12 @@ Each changes the usual view, so each also needs the owner's yes.
 
 ## The landing order on main `c9734b4b6bbe`: #901, #925, #926 and #928 TAKE, in that order, once CI's full run passes on each
 
-**Main has moved once more, to `5e709c6d28ac`: #940, four files that none of the four pull requests touch.** #901's pushed join (`8de344754a92`) has the tree below, and need not be joined again. The trees to expect are the confirmed ones plus exactly those four files, ledger exit 0 at each step: after #901 `8ebaa942188a`, then #925 `617d7ba55ae9`, then #926 `d13e79ebac1d`, then #928 `13d12254167b`. 301 tests around #901 and #940 pass on the last one, 0 fail.
+**Newest: main `480698680928` (it also holds #943 and #902). These are the trees that count now:** after #901, as pushed, `ce5c8691cc16`; then #925 `5228a8229fc5`; then #926 `fb0b385ee6d2`; then #928 `0a926e2152fb`. Nothing stops in git, no file is shared, and the ledger exits 0 at each step. On the last one lint exits 0 and 1,703 related tests pass, 0 fail; my full suite on it is running.
+
+- **#902 and #901 agree.** #902's rule lets only the teacher of a lesson's first class change which classes have it. #901 keeps the first class first when a teacher unticks and ticks it again, and says why a save was refused. The other three add no assignment saves.
+- **Raised:** #902's rules should not go live before #901's app code. Without it, a teacher whose save is refused is not told why.
+
+**Replaced by the lines above:** main `5e709c6d28ac`, with #940, four files that none of the four pull requests touch. #901's pushed join (`8de344754a92`) has the tree below, and need not be joined again. The trees to expect are the confirmed ones plus exactly those four files, ledger exit 0 at each step: after #901 `8ebaa942188a`, then #925 `617d7ba55ae9`, then #926 `d13e79ebac1d`, then #928 `13d12254167b`. 301 tests around #901 and #940 pass on the last one, 0 fail.
 
 Main now also holds #922, #923, #930 to #933, #937 and #939. The teacher view lane made the four joins again (`327f7e118`, `slice-patches/pr-926-merges/README.md`). I did not repeat its steps: I merged the new main into my own four audited trees. All four come out the same as the lane's.
 
