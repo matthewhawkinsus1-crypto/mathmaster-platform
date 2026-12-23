@@ -1,0 +1,150 @@
+From bd6b217fea4597b416cec660f6a727a85ed45a4d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 10:22:23 +0000
+Subject: [PATCH 1/2] Live Challenge: a Pace Race clock is named by the time
+ elapsed until it has a deadline
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../liveChallenge/LiveChallengeStudent.jsx    |  2 +-
+ tests/platform/axeNeedsReviewRoles.test.mjs   |  2 +-
+ .../liveChallengePaceRaceClockName.test.mjs   | 46 +++++++++++++++++++
+ .../liveChallengeQuestionStyle.test.mjs       |  2 +-
+ 4 files changed, 49 insertions(+), 3 deletions(-)
+ create mode 100644 tests/platform/liveChallengePaceRaceClockName.test.mjs
+
+diff --git a/src/components/liveChallenge/LiveChallengeStudent.jsx b/src/components/liveChallenge/LiveChallengeStudent.jsx
+index c714799c3..616500d5b 100644
+--- a/src/components/liveChallenge/LiveChallengeStudent.jsx
++++ b/src/components/liveChallenge/LiveChallengeStudent.jsx
+@@ -641,7 +641,7 @@ export function ChallengeRound({
+           </div>
+           <div
+             role="timer"
+-            aria-label={roundStarted ? `${Math.ceil(remainingMs / 1000)} seconds left` : `Round starts in ${Math.ceil(startsInMs / 1000)} seconds`}
++            aria-label={roundStarted ? (endsAtMs > 0 ? `${Math.ceil(remainingMs / 1000)} seconds left` : `${Math.ceil(elapsedMs / 1000)} seconds elapsed`) : `Round starts in ${Math.ceil(startsInMs / 1000)} seconds`}
+             style={{
+               fontSize: 'calc(40 * var(--mm-px))',
+               fontWeight: 1000,
+diff --git a/tests/platform/axeNeedsReviewRoles.test.mjs b/tests/platform/axeNeedsReviewRoles.test.mjs
+index d0267ce5d..b3bb9cd33 100644
+--- a/tests/platform/axeNeedsReviewRoles.test.mjs
++++ b/tests/platform/axeNeedsReviewRoles.test.mjs
+@@ -17,5 +17,5 @@ test('Step Algebra: the balance stage is a named group, its "=" an image named "
+ 
+ test('Live Challenge: the round clock is a timer', () => {
+   const live = read('src/components/liveChallenge/LiveChallengeStudent.jsx');
+-  assert.match(live, /<div\s+role="timer"\s+aria-label=\{roundStarted \? `\$\{Math\.ceil\(remainingMs \/ 1000\)\} seconds left`/);
++  assert.match(live, /<div\s+role="timer"\s+aria-label=\{roundStarted \? \(endsAtMs > 0 \? `\$\{Math\.ceil\(remainingMs \/ 1000\)\} seconds left`/);
+ });
+diff --git a/tests/platform/liveChallengePaceRaceClockName.test.mjs b/tests/platform/liveChallengePaceRaceClockName.test.mjs
+new file mode 100644
+index 000000000..3a99aba9c
+--- /dev/null
++++ b/tests/platform/liveChallengePaceRaceClockName.test.mjs
+@@ -0,0 +1,46 @@
++// WHAT A SCREEN READER SAYS FOR THE ROUND'S CLOCK IS WHAT THE CLOCK SHOWS.
++// A Pace Race has no deadline until a closing countdown is set. The student's
++// clock showed the time elapsed and was named "0 seconds left" from GO.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++
++let server = null;
++let ChallengeRound = null;
++before(async () => {
++  server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  ({ ChallengeRound } = await server.ssrLoadModule('/src/components/liveChallenge/LiveChallengeStudent.jsx'));
++});
++after(async () => { await server?.close(); });
++
++const NOW = 1_800_000_000_000;
++// A round `since` ms after GO; `left` is its deadline, null for none.
++const clock = (timingMode, left, since = 30_500) => {
++  const html = renderToStaticMarkup(React.createElement(ChallengeRound, {
++    room: {
++      roomId: 'r', currentRound: 0, roundVersion: 1, roundCount: 5, status: 'running', roundState: 'active', timingMode,
++      serverNowAtRender: NOW, startsAt: NOW - since, ...(left === null ? {} : { roundEndsAt: NOW + left, endsAt: NOW + left }),
++      currentQuestion: { prompt: 'What is 2 + 2?', questionInstanceId: 'q', responseType: 'number' },
++    },
++    alias: 'A', playerKey: 'p', studentProfile: {}, liveShell: true, beforeQuestion: null,
++  }));
++  const timers = [...html.matchAll(/<div role="timer" aria-label="([^"]*)"[^>]*>([^<]*)</g)];
++  assert.equal(timers.length, 1, 'one clock');
++  return { named: timers[0][1], shown: timers[0][2] };
++};
++
++test('a Pace Race with no deadline is named by the time elapsed, as it shows', () => {
++  assert.deepEqual(clock('pace', null), { named: '31 seconds elapsed', shown: 'Elapsed: 0:31' });
++});
++
++test('once a closing countdown is set, the name is the time left', () => {
++  assert.equal(clock('pace', 24_500).named, '25 seconds left');
++});
++
++test('a timed round, and the wait for GO, are named as they were', () => {
++  assert.deepEqual(clock('timed', 44_500), { named: '45 seconds left', shown: '0:45' });
++  assert.equal(clock('timed', -2_000).named, '0 seconds left');
++  assert.equal(clock('pace', null, -2_500).named, 'Round starts in 3 seconds');
++});
+diff --git a/tests/platform/liveChallengeQuestionStyle.test.mjs b/tests/platform/liveChallengeQuestionStyle.test.mjs
+index 119808475..6fc5c2ff7 100644
+--- a/tests/platform/liveChallengeQuestionStyle.test.mjs
++++ b/tests/platform/liveChallengeQuestionStyle.test.mjs
+@@ -171,7 +171,7 @@ test('the round bar shows standing, not just instructions', () => {
+ test('the countdown is announced to a screen reader, not only coloured', () => {
+   assert.match(
+     student,
+-    /aria-label=\{roundStarted \? `\$\{Math\.ceil\(remainingMs \/ 1000\)\} seconds left` : `Round starts in \$\{Math\.ceil\(startsInMs \/ 1000\)\} seconds`\}/,
++    /aria-label=\{roundStarted \? \(endsAtMs > 0 \? `\$\{Math\.ceil\(remainingMs \/ 1000\)\} seconds left` : `\$\{Math\.ceil\(elapsedMs \/ 1000\)\} seconds elapsed`\) : `Round starts in \$\{Math\.ceil\(startsInMs \/ 1000\)\} seconds`\}/,
+     'the live region must announce both the authoritative pre-round countdown and active time remaining',
+   );
+   assert.match(student, /aria-live="polite"/);
+
+base-commit: c9734b4b6bbe8f636b7e0d7e190248f4752cd60f
+-- 
+2.43.0
+
+
+From 2a9b6fcdcb1322252e4991dce258d7c2c70c2fb1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 10:22:26 +0000
+Subject: [PATCH 2/2] Switch ledger: the Pace Race clock's name
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../notes/live-challenge-pace-race-clock-name.md          | 8 ++++++++
+ .../liveChallenge/LiveChallengeStudent.jsx.json           | 1 +
+ 2 files changed, 9 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/live-challenge-pace-race-clock-name.md
+
+diff --git a/docs/plans/switch-ledger/notes/live-challenge-pace-race-clock-name.md b/docs/plans/switch-ledger/notes/live-challenge-pace-race-clock-name.md
+new file mode 100644
+index 000000000..dc374dd7d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/live-challenge-pace-race-clock-name.md
+@@ -0,0 +1,8 @@
++# The Pace Race clock's name (lane `claude/lane-live-challenge-game-design`)
++
++One hunk, **(d), a fix**, with no switch. Nothing on the screen changes; a screen reader hears it.
++A Pace Race has no deadline until its closing countdown is set. The student's clock showed the time
++elapsed and was named "0 seconds left" from GO. It is named "31 seconds elapsed" now, and the time
++left once there is a deadline. A timed round is as it was.
++
++Held by `tests/platform/liveChallengePaceRaceClockName.test.mjs`, which draws the clock.
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+index cc0cfea63..011edc7bb 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"04b31b019fad7f0a","at":"+1172,20","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
++{"key":"1d532f9674120f3c","at":"+644","box":"d","what":"A Pace Race with no deadline names its clock by the time elapsed, as it shows, not '0 seconds left' (screen readers); a timed round is as it was. Test: tests/platform/liveChallengePaceRaceClockName.test.mjs."},
+ {"key":"4f6e8589b37c6199","at":"+80,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound only from student computers); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"8cdcea0a2d1ef0b0","at":"+1565","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"a21d40b28d75aa7a","at":"+30,3","box":"d","what":"a fix: the imports of the final standings repair (challengeFinalRepair.js), its one server read (challengeFinalStandingsRead.js) and the app's database it reads with; owner's yes of 2026-12-21 (the lead's Q110, build only); tests/platform/liveChallengeFinalStandingsRepair.test.mjs"},
+-- 
+2.43.0
+

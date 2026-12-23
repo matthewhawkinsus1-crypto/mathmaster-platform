@@ -1,6 +1,6 @@
 # Live Challenge patches (LC-19)
 
-Patches 1 to 6 are one step each, behind a switch, off as shipped. The two marked alone are fixes with no switch, each on its own base. Nothing here is merged or deployed. Read the delivery note beside each patch.
+Patches 1 to 6 are one step each, behind a switch, off as shipped. The three marked alone are fixes with no switch, each on its own base. Nothing here is merged or deployed. Read the delivery note beside each patch.
 
 | Order | Patch | Switch | Base | Head commit | Tree | sha256 | State |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -13,6 +13,7 @@ Patches 1 to 6 are one step each, behind a switch, off as shipped. The two marke
 | alone | `LC-SHARED-DEVICE.patch` | none: a fix | main `06dfdc163` | `a158a9f81eb0` | `ac97d83bd372` | `139ed7d82d56…` | audit eleven: TAKE; #936 |
 | on #936 | `LC-SHARED-DEVICE-CI-FIX.patch` | none: a test only | #936 head `a2a7c7f78` | `ed255d2a4996` | `4873b50e687f` | `a159f8733974…` | #936's red accessibility check; sent to the integrator |
 | alone | `LC-PACE-RACE-BANNER.patch` | none: a fix students see | main `2e9ff54b9` | `e5013ae5db3a` | `ef8bf3c00af5` | `b3c771e83b68…` | full suite clean; at audit |
+| alone | `LC-PACE-RACE-CLOCK-NAME.patch` | none: a fix a screen reader hears | main `c9734b4b6` | `2a9b6fcdcb13` | `c7b9e64b53d4` | `10c0ce8a5783…` | full suite to run |
 
 Full hashes are in the notes.
 

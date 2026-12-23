@@ -17,6 +17,8 @@ A small fault on main, fixed on the integrator's word. **No switch, and students
 
 - **The banner, drawn:** five states of a deadline and a closed round, from the real screen, in `tests/platform/liveChallengePaceRaceBanner.test.mjs`. Without the fix it is red.
 - **Planted faults:** 3, all red.
+- **In a browser, the real app in memory, a made-up student:** on main the bar is red and pulsing with no deadline. With this it is calm with no deadline and with 14 seconds left, and red with 8 seconds left. Every request went to this machine; none was refused.
+- **The driver that was red on #936** (`liveChallengeChoiceKeyboard`): 42 of 42.
 - **Older test changed:** one pin of the changed line, in `liveChallengeQuestionStyle`. It is as strict as it was.
 - **Size:** one file, `LiveChallengeStudent`, +6 bytes. It is not in anyone's first load.
 - **Switch ledger:** exit 0; box (d), a fix. **Lint:** exit 0.
@@ -29,5 +31,4 @@ A small fault on main, fixed on the integrator's word. **No switch, and students
 
 ## Not done
 
-- A look in a browser. The red bar was seen in one with the pace switch on; the calm one is only drawn by the test.
-- By reading, on main: a screen reader that lands on that clock in a Pace Race hears "0 seconds left". It has the same cause. It is not changed here, because the ask was the alarm look only.
+- The clock's name for a screen reader, which has the same cause: `LC-PACE-RACE-CLOCK-NAME.patch`.
