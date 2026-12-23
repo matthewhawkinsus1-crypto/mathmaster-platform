@@ -15,7 +15,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | SOLVELITERAL-KEEPS-ITS-KEY `c191d80d85c5…` | **TAKE**. Its count tool is with audit four |
 | PRECALCULUS-E-EXACT-ANSWERS `be561ffd8fba…` | **TAKE WITH CHANGES**, switch off: two ways a wrong answer is marked right |
 | GEOMETRY-B2-PROOF-LINES `03cce235b997…` | **TAKE** for the marking, switch off |
-| Tool-sample 3 `e16f4b2a35d3…`, 4 `59add86ed9e4…`, 5 `8e2a95de0e18…`, 7 `07c0d108f9d5…` | **TAKE**, once a full run is clean. 5: count stored keys first. 7: the owner decides |
+| Tool-sample 3 `e16f4b2a35d3…`, 4 `48b6d2a6d1f6…`, 5 `8e2a95de0e18…`, 7 `07c0d108f9d5…` | **TAKE**, once a full run is clean. 5: count stored keys first. 7: the owner decides |
 | Tool-sample 6, IMPORT-REFUSES-ANOTHER-CURVE `5cd569f9e43c…` | **TAKE WITH CHANGES**: `vertex` and `expression` are still dropped |
 | PLANE-SPACE-2 to 7, cut again (`48956ac12a21…`, `2b40f5313213…`, `5a6ddfab4c1d…`, `c1be1b5c512b…`, `cbbc5ef232f6…`, `4ea6183fb1ee…`) | **TAKE** for the marking, switch off, each once its full run is clean. **Patch 2 is final**: the lane reports 22,117 tests, 0 fail, 2 skipped (their run, not mine). The owed change is made: the off build is main's, file for file. The screens are audit eight's |
 | ADDITIVE-INVERSE-QUESTION `fbce7ccd2416…`, on main `870b3d781` | **TAKE**, final: the lane reports a clean full run (22,112 tests, 0 fail) |
@@ -750,7 +750,7 @@ None has a switch, and none marks stored work again. The lane's full runs had no
 | Patch | Verdict |
 |---|---|
 | 3 LITERAL-SAME-ALGEBRA, second cut `e16f4b2a35d3…` | **TAKE**, once a full run is clean |
-| 4 CAPITALS-COUNT, second cut `59add86ed9e4…`, needs 3 | **TAKE**, once a full run is clean |
+| 4 CAPITALS-COUNT, third cut `48b6d2a6d1f6…`, needs 3 | **TAKE**, once a full run is clean |
 | 5 FRACTION-SUMS-KEEP-THEIR-ORDER `8e2a95de0e18…` | **TAKE**, once a full run is clean and the stored keys are counted |
 | 6 IMPORT-REFUSES-ANOTHER-CURVE `5cd569f9e43c…`, needs 2 | **TAKE WITH CHANGES** |
 | 7 FUNCTION-QUOTIENT-KEEPS-ITS-ORDER `07c0d108f9d5…` | **TAKE**, once a full run is clean and the owner says yes |
@@ -778,3 +778,20 @@ None has a switch, and none marks stored work again. The lane's full runs had no
 - **Gates here:** ledger 0 from main, lint 0, 28 of 28. The lane reports a clean full run (22,220 pass, 0 fail, 2 skipped).
 - **Not checked by me:** that the setting is locked once a student has started, and the screens, which are audit eight's.
 - It sits on PRECALCULUS-E, so it cannot be switched on before PRECALCULUS-E2-AUDIT-FIXES.
+
+### The same patches on the new main `06dfdc16382a`
+
+- **5** is the same file; tree `33bb10452acb`. Ledger 0, lint 0, 456 tests pass, and the 20,000 random keys give the same result beside GRADER-FUNCTION-NAME-FORMS. **TAKE** stands, on the same two conditions.
+- **4** is a new file, `48b6d2a6d1f6…`; trees `ec11933514de`, then `5a9c1ec4f4e4`. It replaces `59add86ed9e4…`. The one change in its reader is the list of function names. `sec(r)-sec(R)` for `sec(R)-sec(r)` is wrong now, for each of the function names I tried. Ledger 0 from main, lint 0, 649 tests pass. **TAKE** stands.
+  - Raised, as on main: three letters written together inside a fraction are still read as a word, so `\frac{RRh}{3}` is right for `\frac{Rrh}{3}`.
+  - Taking `exp` out of the list turns no test red.
+- **4 and 5 still collide** in one ledger record, `equivalentExpression.mjs.json`. Whoever lands second writes it again.
+
+## On main, in no patch: `f(-x)` and `-f(x)` are marked the same
+
+- **What happens:** `sameRationalExpression` reads `f(-x)` as f times -x. For a typed key `f(-x)`, the answer `-f(x)` is right; for `f(4x)`, so is `4f(x)`; and the other way round. Shown through the server's grader, with the text the math box sends.
+- **Why it matters:** in a lesson on transformations, that is the mistake the question is there to find.
+- **With `sin`, `cos`, `ln` and the like:** only when key and answer both have no backslash, `2sin(3x)` for the key `3sin(2x)`. What the math box sends for these, `2\sin\left(3x\right)`, is marked wrong, as it should be.
+- **Not affected:** `f(x+3)` against `f(x)+3`, and multiple choice. I put every option of 827 choice boxes in the committed lessons through the server: none has a second right option.
+- **Committed lessons:** none has a typed key of this kind. Teachers' own questions were not looked at.
+- It is older than the function-name patch: `e56f41cce` does the same with `sin`.
