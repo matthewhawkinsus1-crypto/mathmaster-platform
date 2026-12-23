@@ -11,3 +11,4 @@ trap 'kill $emu $app 2>/dev/null' EXIT
 for i in $(seq 1 90); do grep -q "All emulators ready" "$out.emulators.log" && break; sleep 2; done
 node "$here/seed.mjs" "$co"
 node "$here/teachers.mjs" "$co" "$out"
+node "$here/rigor.mjs" "$co" "$out"

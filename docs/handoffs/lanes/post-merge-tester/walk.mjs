@@ -8,6 +8,8 @@ import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
 
 const [checkout, shots, only] = process.argv.slice(2);
 const { newSchoolContext } = await import(pathToFileURL(path.resolve(checkout, 'tests/browser/teacherWorkflow/schoolClock.mjs')).href);
+const outside = [];
+const hosts = {};
 fs.mkdirSync(shots, { recursive: true });
 const TODAY = 'http://127.0.0.1:8080';
 const NEW = 'http://127.0.0.1:8081';
@@ -35,6 +37,9 @@ const soundProbe = () => {
 
 const school = async (width = 1366) => {
   const context = await newSchoolContext(browser, { viewport: { width, height: width < 500 ? 844 : 768 } });
+  // Local only: anything addressed elsewhere is refused, and recorded.
+  await context.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (route) => { outside.push(route.request().url().slice(0, 120)); return route.abort(); });
+  context.on('request', (request) => { const u = new URL(request.url()); if (/^https?:$/.test(u.protocol)) hosts[u.host] = (hosts[u.host] || 0) + 1; });
   await context.addInitScript(soundProbe);
   context.setDefaultTimeout(12000);
   return context;
@@ -119,6 +124,10 @@ await group('T1', async (context) => {
     await see(page, /In session now/i);
     await see(page, /Algebra II — Period 3/);
     await see(page, /Live Class/);
+  });
+  await step('T111', 'teacher guides are switched off: no help button or guide on Home', page, async () => {
+    const help = await page.getByRole('button', { name: /^(\?|Help|Guides?)$|Teacher help|How do I/i }).count();
+    if (help) throw new Error(`${help} help control(s) on screen`);
   });
   await step('T103', 'open a class by keyboard (Classes, then Algebra I Period 1)', page, async () => {
     await nav(page, 'Classes');
@@ -274,6 +283,26 @@ await group('T2', async (context) => {
     const dialog = teacher.getByRole('dialog').last();
     const text = await dialog.innerText();
     if (!(await dialog.locator('img, canvas').count())) throw new Error(`the scratchpad dialog has no picture; it says: ${text.replace(/\s+/g, ' ').slice(0, 160)}`);
+  });
+  const openScratchpad = async (index) => {
+    await teacher.keyboard.press('Escape');
+    const close = teacher.getByRole('dialog').last().getByRole('button', { name: /^(Close|×|✕)/ });
+    if (await close.count()) await close.first().click().catch(() => {});
+    await settle(teacher, 800);
+    await teacher.getByRole('button', { name: /View Student Work/ }).nth(index).click();
+    await settle(teacher, 2500);
+    return (await teacher.getByRole('dialog').last().innerText()).replace(/\s+/g, ' ');
+  };
+  await step('T204', 'scratchpad dialog: a question with no saved scratchpad says so', teacher, async () => {
+    const text = await openScratchpad(0);
+    if (!/No saved scratchpad is available/.test(text)) throw new Error(`the dialog says: ${text.slice(0, 160)}`);
+  });
+  await step('T205', 'scratchpad dialog: a read that fails says it is not known whether work was saved', teacher, async () => {
+    await teacher.evaluate(() => { window.__mmFailRead = '/scratchpads/'; });
+    const text = await openScratchpad(1);
+    await teacher.evaluate(() => { window.__mmFailRead = null; });
+    if (!/could not be opened, so it is not known whether/.test(text)) throw new Error(`the dialog says: ${text.slice(0, 160)}`);
+    await teacher.screenshot({ path: path.join(shots, 'T205-read-failed.png') });
   });
 });
 
@@ -531,6 +560,7 @@ const secure = async (prefix, width) => group(prefix, async (context) => {
 await secure('X1', 1366);
 await secure('X2', 390);
 
+fs.writeFileSync(path.join(shots, 'network.json'), JSON.stringify({ hosts, refusedOutside: outside }, null, 1));
 fs.writeFileSync(path.join(shots, `results${only ? `-${only.replace(/,/g, '-')}` : ''}.json`), JSON.stringify(results, null, 1));
 console.log(`${results.filter((r) => r.result === 'FAULT').length} FAULT of ${results.length}`);
 await browser.close();

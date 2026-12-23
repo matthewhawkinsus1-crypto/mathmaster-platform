@@ -21,4 +21,7 @@ git -C "$co" checkout -q HEAD -- tests/browser/teacherWorkflow/newStudentView.vi
 sed -i "s/const sharedByTabs = new URLSearchParams(window.location.search).get('states') === '1';/const sharedByTabs = ['states', 'together'].some((key) => new URLSearchParams(window.location.search).get(key) === '1');/" \
   "$co/tests/browser/teacherWorkflow/fakeFirestore.js"
 grep -q "'states', 'together'" "$co/tests/browser/teacherWorkflow/fakeFirestore.js"
+# &together walk only: a read whose path holds window.__mmFailRead fails, to see the screens' error words.
+sed -i "/^export const getDoc = async (ref) => {/a\\  if (globalThis.__mmFailRead \&\& ref.path.includes(globalThis.__mmFailRead)) throw new Error('harness: read failed');" "$co/tests/browser/teacherWorkflow/fakeFirestore.js"
+grep -q "__mmFailRead" "$co/tests/browser/teacherWorkflow/fakeFirestore.js"
 (cd "$co" && npm ci --no-audit --no-fund >/dev/null)
