@@ -1,0 +1,374 @@
+From 43897499833e27ef730437fc14d94b679a78a052 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 04:26:28 +0000
+Subject: [PATCH] A student's first load: the exam list and the skill lookup
+ leave it
+
+Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
+---
+ .../switch-ledger/notes/student-first-load.md | 13 ++++
+ docs/plans/switch-ledger/src/App.jsx.json     |  7 ++-
+ .../student/StudentAssignmentResult.jsx.json  |  6 ++
+ .../src/platform/ccmr/frameworkLabels.js.json |  4 ++
+ src/App.jsx                                   | 17 +++---
+ .../student/StudentAssignmentResult.jsx       | 14 +++--
+ src/platform/ccmr/frameworkLabels.js          | 14 +++--
+ tests/browser/studentResultUpNext.mjs         |  1 +
+ tests/browser/studentResultUpNextMain.jsx     |  5 +-
+ tests/platform/assignmentPathLaunch.test.mjs  | 60 +++++++++++++++----
+ .../firstLoadFrameworkLabels.test.mjs         | 11 ++++
+ tests/platform/studentOpenPaths.test.mjs      |  2 +-
+ 12 files changed, 119 insertions(+), 35 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-first-load.md
+ create mode 100644 docs/plans/switch-ledger/src/components/student/StudentAssignmentResult.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/ccmr/frameworkLabels.js.json
+
+diff --git a/docs/plans/switch-ledger/notes/student-first-load.md b/docs/plans/switch-ledger/notes/student-first-load.md
+new file mode 100644
+index 000000000..246c75047
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-first-load.md
+@@ -0,0 +1,13 @@
++# A student's first load: the exam list leaves it
++
++Every hunk is (c). Nothing here is behind a switch, and nothing on a screen changes.
++
++- **`src/platform/ccmr/frameworkLabels.js`**: the four exam names' keys are
++  written out, where they were read from `examDomainRegistry.js`, which brought
++  every exam's domains to Home. The names are the same object as before, and
++  `firstLoadFrameworkLabels.test.mjs` holds the keys to the registry's.
++- **`src/App.jsx`, `src/components/student/StudentAssignmentResult.jsx`**: the
++  result page works out the skill "Practice this skill" opens, where App did
++  and handed it over. Same rule (`assignmentPathLaunch.js`), same assignment,
++  question and section; the button is there for the same assignments. Its code
++  now comes with the result page, which Home fetches while the browser is idle.
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index 7b13d9647..b9272e9b5 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -1,3 +1,8 @@
+ [
+-{"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"}
++{"key":"02068fe1da291af7","at":"+4691","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
++{"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"},
++{"key":"6e5bb387d019a081","at":"+4685,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
++{"key":"a964f23d4c64b8e3","at":"+4754","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
++{"key":"a9c352cfe3a2a778","at":"+173,0","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
++{"key":"e5694fa1e5a9e35a","at":"+4750,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentAssignmentResult.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentAssignmentResult.jsx.json
+new file mode 100644
+index 000000000..1199ce46d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/StudentAssignmentResult.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"6ef64cbd63d596f2","at":"+127","box":"c","what":"the result page works out the skill \"Practice this skill\" opens, with the rule App used: the same button for the same assignments"},
++{"key":"91d9ed8193fd6d55","at":"+407,2","box":"c","what":"the result page works out the skill \"Practice this skill\" opens, with the rule App used: the same button for the same assignments"},
++{"key":"961b1368661d81f7","at":"+75,6","box":"c","what":"the result page works out the skill \"Practice this skill\" opens, with the rule App used: the same button for the same assignments"},
++{"key":"bb982b74f521dfc3","at":"+10","box":"c","what":"the result page works out the skill \"Practice this skill\" opens, with the rule App used: the same button for the same assignments"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/ccmr/frameworkLabels.js.json b/docs/plans/switch-ledger/src/platform/ccmr/frameworkLabels.js.json
+new file mode 100644
+index 000000000..ba4489ac8
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/ccmr/frameworkLabels.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"be556877627494c0","at":"+10,4","box":"c","what":"the four exam names' keys written out instead of read from examDomainRegistry.js: the same names, and the exam list leaves a student's first load"},
++{"key":"dc189c5b05f0b113","at":"+16,4","box":"c","what":"the four exam names' keys written out instead of read from examDomainRegistry.js: the same names, and the exam list leaves a student's first load"}
++]
+diff --git a/src/App.jsx b/src/App.jsx
+index ef6128ea5..63dbd866d 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -171,7 +171,6 @@ import {
+ 
+ import { teksCodeFromSkillId } from './platform/path/skillGraph.js';
+ import { buildStudentPathOptions } from './platform/path/studentPathOptions.js';
+-import { resolveAssignmentPathLaunch } from './platform/path/assignmentPathLaunch.js';
+ import { LEVEL as NAV_LEVEL, resolveBack } from './platform/student/navigationModel.js';
+ import { splitGrade } from './platform/teacher/gradeEvidence.js';
+ import { projectTeacherOverridesForDisplay } from './platform/grading/canonicalGradeProjection.js';
+@@ -4686,14 +4685,13 @@ function App() {
+     const resultSectionLabel = assignmentResultRoute.sectionKey && assignmentResultRoute.sectionKey !== 'whole'
+       ? assignmentResultRoute.sectionLabel || assignmentResultRoute.sectionKey
+       : null;
+-    // The skill this assignment teaches, for "Practice this skill" (NAV-8).
+-    // A split Classroom post's section, a Test Cycle and an assignment with no
+-    // Path skill have none.
+-    const resultPathLaunch = resolveAssignmentPathLaunch({
++    // What "Practice this skill" (NAV-8) is worked out from. The result page
++    // works it out (assignmentPathLaunch.js), so its code comes with the page.
++    const resultPracticeSkillFor = {
+       assignment: recoveryAssignment,
+       questionIndex: assignmentResultRoute.questionIndex,
+       sectionKey: resultSectionLabel ? assignmentResultRoute.sectionKey : null,
+-    });
++    };
+     const openRecoveryEntry = recoverySession?.assignmentId === assignmentResultRoute.assignmentId
+       ? studentRecoverySummary.find((entry) => entry.section === recoverySession.section) || null
+       : null;
+@@ -4752,10 +4750,11 @@ function App() {
+             returnToResult: true,
+             origin: assignmentResultRoute.origin,
+           })}
+-          onPracticeSkill={resultPathLaunch ? () => {
+-            setPathLaunchTeks(resultPathLaunch.teksCode);
++          practiceSkillFor={resultPracticeSkillFor}
++          onPracticeSkill={(teksCode) => {
++            setPathLaunchTeks(teksCode);
+             openStudentDashboardMode('mathPath');
+-          } : null}
++          }}
+           notice={assignmentResultRoute.notice || null}
+           changes={whatChangedItems.filter((item) => item.assignmentId === assignmentResultRoute.assignmentId)}
+           extensionWords={extensionWords[assignmentResultRoute.assignmentId] || null}
+diff --git a/src/components/student/StudentAssignmentResult.jsx b/src/components/student/StudentAssignmentResult.jsx
+index 0cc635dd4..97a9370f9 100644
+--- a/src/components/student/StudentAssignmentResult.jsx
++++ b/src/components/student/StudentAssignmentResult.jsx
+@@ -7,6 +7,7 @@ import { describeClassroomReceipt } from '../../platform/classroom/classroomRece
+ import { MIN_TOUCH_TARGET_PX } from '../../platform/mobile/mobileInteractionFoundation.js';
+ import { LEVEL, resolveBack } from '../../platform/student/navigationModel.js';
+ import { PRACTICE_SKILL_LABEL, RESULT_STEP, describeResultNextStep, resultTryAgainLabel } from '../../platform/student/studentResultNextStep.js';
++import { resolveAssignmentPathLaunch } from '../../platform/path/assignmentPathLaunch.js';
+ import { OPEN_NOTICE, describeOpenNotice } from '../../platform/student/studentOpenGate.js';
+ import { formatDateTime, studentDueText } from '../../assignmentLifecycle';
+ import ExtensionNote from './ExtensionNote.jsx';
+@@ -71,8 +72,12 @@ export default function StudentAssignmentResult({
+   onReviewWork = null,
+   // "Try these questions again — no credit": reopens this assignment.
+   onPractice = null,
+-  // "Practice this skill": My Math Path on the skill it teaches, or null when
+-  // it teaches none (NAV-8).
++  // "Practice this skill" (NAV-8): opens My Math Path on the skill the
++  // assignment teaches, given its TEKS code. Offered only when there is one:
++  // a split Classroom post's section, a Test Cycle and an assignment with no
++  // Path skill have none (assignmentPathLaunch.js reads practiceSkillFor:
++  // { assignment, questionIndex, sectionKey }).
++  practiceSkillFor = null,
+   onPracticeSkill = null,
+   // Why a start landed here instead of opening (studentOpenGate.js:
+   // { kind, title, text }), shown where the page says what opens when.
+@@ -119,6 +124,7 @@ export default function StudentAssignmentResult({
+   nowValue = undefined,
+ }) {
+   const cameFromGrades = origin === LEVEL.GRADES;
++  const practiceSkill = onPracticeSkill && practiceSkillFor ? resolveAssignmentPathLaunch(practiceSkillFor) : null;
+   // The label comes from the navigation model, which owns the rule that a Back
+   // control names its destination rather than its direction.
+   const back = resolveBack(LEVEL.ASSIGNMENT_RESULT, { origin });
+@@ -398,8 +404,8 @@ export default function StudentAssignmentResult({
+               {resultTryAgainLabel(sectionLabel)}
+             </button>
+           )}
+-          {entry.practiceAvailable && step.kind !== RESULT_STEP.EXCUSED && onPracticeSkill && (
+-            <button type="button" data-result-practice-skill style={actionStyle(false)} onClick={() => onPracticeSkill()}>
++          {entry.practiceAvailable && step.kind !== RESULT_STEP.EXCUSED && practiceSkill && (
++            <button type="button" data-result-practice-skill style={actionStyle(false)} onClick={() => onPracticeSkill(practiceSkill.teksCode)}>
+               {PRACTICE_SKILL_LABEL}
+             </button>
+           )}
+diff --git a/src/platform/ccmr/frameworkLabels.js b/src/platform/ccmr/frameworkLabels.js
+index 6f5cc926f..a651428ee 100644
+--- a/src/platform/ccmr/frameworkLabels.js
++++ b/src/platform/ccmr/frameworkLabels.js
+@@ -7,12 +7,14 @@
+ // carried it in front of every student's Home. assessmentCrosswalk.js
+ // re-exports this object, so every caller reads the same one; the crosswalk
+ // loads with My Math Path, the question screen and the teacher's tools.
+-
+-import { EXAM_TYPES } from '../assessment/examDomainRegistry.js';
++//
++// The keys are EXAM_TYPES' values (examDomainRegistry.js), written out: that
++// file's list of every exam's domains came to Home for these four words.
++// tests/platform/firstLoadFrameworkLabels.test.mjs holds the two the same.
+ 
+ export const FRAMEWORK_LABELS = Object.freeze({
+-  [EXAM_TYPES.DIGITAL_SAT]: 'Digital SAT',
+-  [EXAM_TYPES.ACT]: 'ACT',
+-  [EXAM_TYPES.TSIA2]: 'TSIA2',
+-  [EXAM_TYPES.ASVAB]: 'ASVAB',
++  digitalSAT: 'Digital SAT',
++  act: 'ACT',
++  tsia2: 'TSIA2',
++  asvab: 'ASVAB',
+ });
+diff --git a/tests/browser/studentResultUpNext.mjs b/tests/browser/studentResultUpNext.mjs
+index cce1ab4a5..f9f73c788 100644
+--- a/tests/browser/studentResultUpNext.mjs
++++ b/tests/browser/studentResultUpNext.mjs
+@@ -287,6 +287,7 @@ for (const viewport of VIEWPORTS) {
+     expect(problems, (await lastCall())?.type === 'practice', 'Try these questions again did not reopen the assignment');
+     expect(problems, await clickButton(page, 'Practice this skill') === 'ok', 'Practice this skill not clickable');
+     expect(problems, (await lastCall())?.type === 'practiceSkill', 'Practice this skill did not open skill practice');
++    expect(problems, (await lastCall())?.args?.[0] === 'A.5A', 'Practice this skill opened something other than the skill the lesson teaches');
+     expect(problems, await clickButton(page, '← Home') === 'ok', '← Home not clickable');
+     expect(problems, (await lastCall())?.type === 'home', '← Home did not go Home');
+   });
+diff --git a/tests/browser/studentResultUpNextMain.jsx b/tests/browser/studentResultUpNextMain.jsx
+index 50bec7416..263d679b5 100644
+--- a/tests/browser/studentResultUpNextMain.jsx
++++ b/tests/browser/studentResultUpNextMain.jsx
+@@ -32,6 +32,9 @@ const record = (type) => (...args) => {
+   )))) });
+ };
+ 
++// A lesson My Math Path has a skill for, so "Practice this skill" is offered.
++const TEACHES_A_SKILL = { id: 'closed', questions: [{ prompt: 'x', alignments: [{ framework: 'teks', code: 'A.5A', role: 'primary' }] }] };
++
+ const result = (id, extra = {}) => (
+   <StudentAssignmentResult
+     entry={screens.gradeEntryOf(id)}
+@@ -85,7 +88,7 @@ const SCENES = {
+   }),
+   resultExcused: () => result('excused'),
+   // NAV-8 and NAV-9: opened from Home, a closed lesson that teaches a Path skill.
+-  resultClosedFromHome: () => result('closed', { origin: 'home', onPracticeSkill: record('practiceSkill') }),
++  resultClosedFromHome: () => result('closed', { origin: 'home', practiceSkillFor: { assignment: TEACHES_A_SKILL }, onPracticeSkill: record('practiceSkill') }),
+   // NAV-4: a start on a paused lesson landed here.
+   resultPaused: () => result('closed', { origin: 'grades', onPracticeSkill: null, notice: describeOpenNotice({ kind: 'paused' }) }),
+   // Review fix 3: reached from Grades' View Results — no bounced start, only the entry says it is paused.
+diff --git a/tests/platform/assignmentPathLaunch.test.mjs b/tests/platform/assignmentPathLaunch.test.mjs
+index bd1f001cd..1fd433275 100644
+--- a/tests/platform/assignmentPathLaunch.test.mjs
++++ b/tests/platform/assignmentPathLaunch.test.mjs
+@@ -6,9 +6,13 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
++import { createElement } from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
+ 
+ import { pathSkillForTeks, resolveAssignmentPathLaunch } from '../../src/platform/path/assignmentPathLaunch.js';
+ import { executableSource, region } from './helpers/sourceContract.mjs';
++import { buildScreens } from './fixtures/studentTodayScreens.mjs';
+ import { appFactorySeam, appFactorySource } from './helpers/appScreens.mjs';
+ 
+ const app = readFileSync(new URL('../../src/App.jsx', import.meta.url), 'utf8');
+@@ -149,16 +153,45 @@ test('a Path skill is a non-process standard the skill graph knows, from any cou
+ 
+ /* ---------------------------------------------------------------- wiring */
+ 
+-test('App imports the resolver it calls on the assignment result', () => {
+-  // App.jsx is JSX: no test imports it and the build does not resolve free
+-  // identifiers, so a call without its import is a runtime ReferenceError on
+-  // the button. The import is asserted next to the call.
+-  assert.match(
+-    executableSource(app),
+-    /import \{ resolveAssignmentPathLaunch \} from '\.\/platform\/path\/assignmentPathLaunch\.js';/,
+-  );
+-  const route = region(app, "if (user.role === 'student' && activeView === 'assignmentResult' && assignmentResultRoute) {", 'return renderStudentIdentityShell(', 'assignment result route');
+-  assert.match(executableSource(route), /const resultPathLaunch = resolveAssignmentPathLaunch\(\{/);
++test('the result page imports the resolver it calls, and App does not carry it', () => {
++  // The page is JSX: the build does not resolve free identifiers, so a call
++  // without its import is a runtime ReferenceError on the page. App asks on no
++  // screen of its own, and the resolver's code must not come with Home.
++  const page = executableSource(readFileSync(new URL('../../src/components/student/StudentAssignmentResult.jsx', import.meta.url), 'utf8'));
++  assert.match(page, /import \{ resolveAssignmentPathLaunch \} from '\.\.\/\.\.\/platform\/path\/assignmentPathLaunch\.js';/);
++  assert.match(page, /resolveAssignmentPathLaunch\(practiceSkillFor\)/);
++  assert.doesNotMatch(executableSource(app), /assignmentPathLaunch\.js'|resolveAssignmentPathLaunch\(/);
++});
++
++test('"Practice this skill" is on the page only when the assignment teaches a Path skill, and opens that skill', async () => {
++  const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'silent' });
++  try {
++    const { default: Page } = await server.ssrLoadModule('/src/components/student/StudentAssignmentResult.jsx');
++    const screens = buildScreens();
++    const opened = [];
++    const buttonFor = (props) => {
++      let found = null;
++      const Watch = () => {
++        const walk = (node) => {
++          if (Array.isArray(node)) return node.forEach(walk);
++          if (!node?.props) return undefined;
++          if ('data-result-practice-skill' in node.props) found = node;
++          return walk(node.props.children);
++        };
++        const page = Page({ entry: screens.gradeEntryOf('closed'), onPracticeSkill: (code) => opened.push(code), ...props });
++        walk(page);
++        return page;
++      };
++      renderToStaticMarkup(createElement(Watch));
++      return found;
++    };
++    buttonFor({ practiceSkillFor: { assignment: LESSON, questionIndex: 0, sectionKey: null } }).props.onClick({ type: 'click' });
++    assert.deepEqual(opened, ['A.5A'], 'the skill, and never the press itself');
++    assert.equal(buttonFor({ practiceSkillFor: { assignment: LESSON, questionIndex: 0, sectionKey: 'practice' } }), null, 'a split post\'s section');
++    assert.equal(buttonFor({ practiceSkillFor: { assignment: { questions: [{ prompt: 'x' }] } } }), null, 'no Path skill');
++    assert.equal(buttonFor({ practiceSkillFor: { assignment: null } }), null, 'the assignment is gone');
++    assert.equal(buttonFor({}), null);
++  } finally { await server.close(); }
+ });
+ 
+ /*
+@@ -173,7 +206,7 @@ test('the result offers the resolved skill as its own button, and its retry reop
+   // The resolver reads THIS assignment, at the route's question, scoped to the
+   // same section the retry is scoped to — so a split section post resolves to
+   // nothing and keeps only its section retry.
+-  const call = region(route, 'const resultPathLaunch = resolveAssignmentPathLaunch({', '});', 'resolver call');
++  const call = region(route, 'const resultPracticeSkillFor = {', '};', 'what the skill is read from');
+   assert.match(call, /assignment: recoveryAssignment,/);
+   assert.match(route, /const recoveryAssignment = assignments\.find\(\(item\) => item\.id === assignmentResultRoute\.assignmentId\) \|\| null;/);
+   assert.match(call, /questionIndex: assignmentResultRoute\.questionIndex/);
+@@ -181,8 +214,9 @@ test('the result offers the resolved skill as its own button, and its retry reop
+ 
+   const result = region(route, '<StudentAssignmentResult', '\n        />', 'Assignment Result render');
+   // "Practice this skill": launches the Path on the skill, or is not offered.
+-  const skill = region(result, 'onPracticeSkill={resultPathLaunch ? () => {', '} : null}', 'skill handler');
+-  assert.match(skill, /setPathLaunchTeks\(resultPathLaunch\.teksCode\);/);
++  assert.match(result, /practiceSkillFor=\{resultPracticeSkillFor\}/);
++  const skill = region(result, 'onPracticeSkill={(teksCode) => {', '}}', 'skill handler');
++  assert.match(skill, /setPathLaunchTeks\(teksCode\);/);
+   assert.match(skill, /openStudentDashboardMode\('mathPath'\);/);
+   // "Try these questions again": reopens the assignment, scoped and returning here; never the Path.
+   const retry = region(result, 'onPractice={(assignmentId) => startAssignment(assignmentId, assignmentResultRoute.questionIndex, {', '})}', 'retry handler');
+diff --git a/tests/platform/firstLoadFrameworkLabels.test.mjs b/tests/platform/firstLoadFrameworkLabels.test.mjs
+index beb44b9a6..079e18d2c 100644
+--- a/tests/platform/firstLoadFrameworkLabels.test.mjs
++++ b/tests/platform/firstLoadFrameworkLabels.test.mjs
+@@ -18,6 +18,7 @@ import assert from 'node:assert/strict';
+ import { existsSync } from 'node:fs';
+ import path from 'node:path';
+ import { chainTo, firstLoadGraph, repo } from './helpers/firstLoadGraph.mjs';
++import { EXAM_TYPES } from '../../src/platform/assessment/examDomainRegistry.js';
+ import * as crosswalk from '../../src/platform/ccmr/assessmentCrosswalk.js';
+ import * as names from '../../src/platform/ccmr/frameworkLabels.js';
+ import { TRANSFER_FRAMEWORK_REASON, transferExplanationFor } from '../../src/platform/path/weeklyTransferFramework.js';
+@@ -41,6 +42,16 @@ test('assessmentCrosswalk.js is not in the first load: Home reads only the names
+   assert.ok(!graph.has(key), `assessmentCrosswalk.js is in the first load: ${graph.has(key) ? chainTo(graph, key) : ''}`);
+ });
+ 
++test('the exam list and what "Practice this skill" reads are not in the first load', () => {
++  // Home shows neither. The names alone, and the result page's own code, keep them out.
++  for (const name of ['src/platform/assessment/examDomainRegistry.js', 'src/platform/assessment/teksExamCrosswalk.js', 'src/platform/contract/alignments.js', 'src/platform/path/assignmentPathLaunch.js']) {
++    assert.ok(existsSync(file(name)), `${name} no longer exists: point this test at the module that took its place`);
++    assert.ok(!graph.has(file(name)), `${name} is in the first load: ${graph.has(file(name)) ? chainTo(graph, file(name)) : ''}`);
++  }
++  // Written out in frameworkLabels.js: exactly the registry's exams.
++  assert.deepEqual(Object.keys(names.FRAMEWORK_LABELS).sort(), Object.values(EXAM_TYPES).sort());
++});
++
+ test('every caller reads the same names: the crosswalk re-exports the one object', () => {
+   assert.equal(crosswalk.FRAMEWORK_LABELS, names.FRAMEWORK_LABELS);
+   assert.ok(Object.isFrozen(names.FRAMEWORK_LABELS));
+diff --git a/tests/platform/studentOpenPaths.test.mjs b/tests/platform/studentOpenPaths.test.mjs
+index d6bd36abf..860f25dcc 100644
+--- a/tests/platform/studentOpenPaths.test.mjs
++++ b/tests/platform/studentOpenPaths.test.mjs
+@@ -185,7 +185,7 @@ test('NAV-8: the result page names its two practices apart', () => {
+   assert.equal(PRACTICE_SKILL_LABEL, 'Practice this skill');
+   const page = executableSource(read('src/components/student/StudentAssignmentResult.jsx'));
+   assert.match(page, /data-result-try-again[^>]*onClick=\{\(\) => onPractice\?\.\(entry\.assignmentId\)\}>\s*\{resultTryAgainLabel\(sectionLabel\)\}/);
+-  assert.match(page, /onPracticeSkill && \(\s*<button[^>]*data-result-practice-skill[^>]*onClick=\{\(\) => onPracticeSkill\(\)\}>\s*\{PRACTICE_SKILL_LABEL\}/);
++  assert.match(page, /practiceSkill && \(\s*<button[^>]*data-result-practice-skill[^>]*onClick=\{\(\) => onPracticeSkill\(practiceSkill\.teksCode\)\}>\s*\{PRACTICE_SKILL_LABEL\}/);
+   // A paused lesson offers nothing that would bounce straight back.
+   assert.match(page, /entry\.practiceAvailable && step\.kind !== RESULT_STEP\.EXCUSED && !closedByTeacher && \(/);
+   // Back names and opens the same place.
+
+base-commit: e9327740ce0d4e8ab2805dd6f0a304740c2a7eb0
+-- 
+2.43.0
+

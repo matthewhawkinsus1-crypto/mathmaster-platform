@@ -1,6 +1,6 @@
 # Delivery: the new student Home under the first-load ceiling (SV-4-4)
 
-**Browser walks and full suite running on this cut; the counts go in at "Checks".** Behind `NEW_STUDENT_VIEW`, off.
+**This page describes the first cut, `8d28565b` (at `f6710b8f2`). The patch file is now `e2e29aa2154d`, cut again on `FL-1`: 684.7 KB, not yet walked or run through the full suite. This page is brought up to date when it is.** Behind `NEW_STUDENT_VIEW`, off.
 
 With the switch on, the student Home downloaded 720.9 KB first; the ceiling is 693.0 KB (the 685.0 KB baseline and its 8 KB allowance). With this patch it is **684.8 KB**. With Shapes and Plane Space on as well (the tester's +4.9 KB) it comes to about **689.6 KB**, by adding up: they are not on this tree, so that build was not made. Nothing is changed in what a student sees; two moments come slightly differently, below.
 
