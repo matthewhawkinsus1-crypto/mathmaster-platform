@@ -2,6 +2,17 @@
 
 Branch `claude/lane-ll-audit-answers-measure`. This lane builds and fixes nothing. This page holds counts only. Newest on top.
 
+## 2026-12-23, 04:46 UTC: final verdict
+
+**CONFIRMED** at `98c1c89617a9` of `claude/lane-answer-keys-design`. It replaces the verdict below.
+
+- 5 of the 5 corrections are closed.
+- 0 measured figures changed. 0 product files changed.
+- The 4 owner's sentences match what was measured, and sentence 4 says which part was not.
+- These remain emulator times. They are not classroom waits.
+
+**Not run for this read-back:** any test, the emulators, the browser. Only words changed.
+
 ## 2026-12-23, 04:45 UTC: the corrections, read back
 
 **Read:** `claude/lane-answer-keys-design` at `b1a6b8543e4d`. **The verdict stands: CONFIRMED WITH CORRECTIONS.** 4 of the 5 are closed. 1 is open in part.
