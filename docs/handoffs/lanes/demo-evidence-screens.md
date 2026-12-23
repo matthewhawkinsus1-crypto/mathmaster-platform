@@ -29,7 +29,7 @@ Five new ones, one for each fault the second walk found that is in a file I may 
 | Ledger, lint, build, first-load check | Exit 0 for each |
 | First load, by content, names held still | 0 bytes for each, and for all twelve together: 135,293, 698,445 and 809,011 |
 | On screen, behind the block | All five, on `main` with the made-up school's files. The class count and the export line rest on the school's data: the faults were seen on the preview's own build, the cures were not |
-| Full platform suite | One run on all twelve patches together, tree `8c38a1de3e330c0312ba2f98a2da05fe10252063`: **still running** |
+| Full platform suite | One run on all twelve patches together, tree `8c38a1de3e330c0312ba2f98a2da05fe10252063`: **22,213 run, 22,211 pass, 0 fail, 2 skipped**, exit 0 for each shard. The two skipped need an emulator. Run on the twelve together, not on each alone |
 
 **For the integrator:** `CLASS-PAGE-COUNTS-ALL-SUPPORTS` is in `src/ClassesWorkspace.jsx`, by the lanes lead's word. It changes one count and its label. No class list and no student is fetched, filtered or marked another way. Only the count changes, and not the names: the page can be on a projector.
 
@@ -40,7 +40,7 @@ Five new ones, one for each fault the second walk found that is in a file I may 
 - Row 167's browser check now finds that button under either name, so either can land first as far as tests go. **If the rename lands after that patch, use the second cut,** `slice-patches/after-row-167/ACTION-CENTER-GRADE-EXPORT-NAME.patch`, sha256 `d79c8e1add14fca84058641d53a3fc3ba7a6fb556fd0f2c2e9837a6ed6784224`. It goes on `main` `2e9ff54b9927`, landing file 04, then `ACTION-CENTER-PHONE-ROWS-AFTER-GROUP-4` (`c74ca7383ddc…`), tree after `7941b8f71c5b526cb88d01e470e11299c588abb3`. The code, test and note are the same; only its ledger record differs. Ledger 0 on that parent; its test and that stack's own unit tests pass, 27 of 27. No full suite ran on that stack here.
 - **`GRADE-EXPORT-ALREADY-EXPORTED` and the teacher data lane's `GRADE-EXPORT-SELECT-WORDS` (`d5bbdeb3…`) cure one line two ways. Take one, not both:** with both in, my test goes red and the class says it twice. The owner's choice, on the lanes lead's board.
 
-**Audit three** (`claude/lane-audit-three`), on the five. Each verdict waits for the suite's counts.
+**Audit three** (`claude/lane-audit-three`), on the five. The suite's counts they waited for are in, above, and sent. Both re-cuts are **CONFIRMED** (06:52 UTC).
 
 | Patch | Verdict |
 | --- | --- |
