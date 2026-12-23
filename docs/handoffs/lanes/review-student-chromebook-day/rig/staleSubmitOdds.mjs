@@ -4,10 +4,12 @@
 // real keyboard's. `draft`: the box holds an earlier 1/9. `second`: 1/9 was submitted and missed. `first`: empty box.
 // `stall` blocks the page's main thread starting just before the LAST key (0: none).
 import { chromium } from './lib.mjs';
+import { guard } from './block.mjs';
 const [origin, tries, cpu, mode, how, stall, gap] = process.argv.slice(2);
 const browser = await chromium.launch({ args: ['--no-sandbox'] });
 const sleep = (ms) => new Promise((r) => setTimeout(r, Number(ms)));
-const page = await (await browser.newContext({ viewport: { width: 1366, height: 768 }, timezoneId: 'America/Chicago' })).newPage();
+const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 1366, height: 768 }, timezoneId: 'America/Chicago' }); await guard(context);
+const page = await context.newPage();
 const cdp = await page.context().newCDPSession(page);
 const url = `${origin}/tests/browser/teacherWorkflow/index.html?as=student&studentId=910004&questions=real&server=1&p3StartMin=30&reset=1`;
 const count = {};

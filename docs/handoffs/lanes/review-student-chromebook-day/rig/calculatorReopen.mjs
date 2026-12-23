@@ -2,9 +2,11 @@
 // teacher-workflow harness (production build), today's STAAR review.
 //   node calculatorReopen.mjs <origin> <staar|ordinary> [cpu slowdown] [reopens]
 import { chromium } from './lib.mjs';
+import { guard } from './block.mjs';
 const [origin, screen, cpu = '1', reopens = '10'] = process.argv.slice(2);
 const browser = await chromium.launch({ args: ['--no-sandbox'] });
-const page = await (await browser.newContext({ viewport: { width: 1366, height: 768 }, timezoneId: 'America/Chicago' })).newPage();
+const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 1366, height: 768 }, timezoneId: 'America/Chicago' }); await guard(context);
+const page = await context.newPage();
 const AS = 'as=student&studentId=910004&questions=staar&p3StartMin=30&reset=1';
 const H = `${origin}/tests/browser/teacherWorkflow/index.html`;
 await page.goto(`${H}?${AS}`); await page.getByText('Log Out').first().waitFor();

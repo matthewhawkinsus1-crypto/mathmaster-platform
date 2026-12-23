@@ -3,6 +3,7 @@
 import { createRequire } from 'node:module';
 import path from "node:path"; import { mkdirSync } from "node:fs";
 import { fileURLToPath } from 'node:url';
+import { guard } from './block.mjs';
 const require = createRequire(import.meta.url);
 export const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 export const ORIGIN = process.env.RIG_ORIGIN || 'http://127.0.0.1:5300';
@@ -11,7 +12,8 @@ export const browser = await chromium.launch({ args: ['--no-sandbox'] });
 const t0 = Date.now();
 export const log = (...a) => console.log(`[${((Date.now() - t0) / 1000).toFixed(1)}s]`, ...a);
 export const device = async ({ height = 768, storageState } = {}) => {
-  const context = await browser.newContext({ viewport: { width: 1366, height }, hasTouch: false, isMobile: false, timezoneId: 'America/Chicago', locale: 'en-US', ...(storageState ? { storageState } : {}) });
+  const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 1366, height }, hasTouch: false, isMobile: false, timezoneId: 'America/Chicago', locale: 'en-US', ...(storageState ? { storageState } : {}) });
+  await guard(context); // every non-local request is refused and logged
   return context;
 };
 export const tab = async (context, name = 'A') => {
