@@ -27,6 +27,7 @@ The real scheduled job (`finalizeStudentResponseCheckpoints`) on the Firestore e
 - Ledger exit 0; lint 0.
 - First load, compressed / written: student Home +11 / +22 bytes (3,930 left), teacher Home +13 / +22, sign-in +3 / 0.
 - 264 related tests pass on this cut.
+- Full platform suite, this cut with row 494, the CI check and the timing patch, tree `0aa998792886`: 22,459 tests, 22,457 pass, 0 fail, 2 skipped. Audit four ran the emulator files: 159 of 159.
 - Full platform suite, on the earlier cut: 22,221 tests, 22,219 pass, 0 fail, 2 skipped (the two always skipped).
 
 ## To know

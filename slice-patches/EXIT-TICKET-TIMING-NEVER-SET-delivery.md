@@ -37,6 +37,7 @@ A lesson published without an exit ticket stores "off", and would keep it if it 
 - Audit four asked for the browser driver to run in CI: it is now a step in `student-teacher-journeys.yml`, the only change since `617aea7a`.
 - On the new base: 1,198 related tests pass, the browser check above passes, and so does the Review guard's own (`setupGuardJourneys.mjs`). Ledger exit 0, lint 0.
 - First load, compressed / written: on main `c31cb695c453`, student Home +75 / +98 bytes (3,866 left), teacher Home +368 / +496, sign-in +3 / 0. The written bytes have been the same on every base; the compressed ones were +32 and +295, then +36 and +329, because the names of the built files change.
+- Full platform suite, this cut with row 494 and the CI check, tree `f4473536bb5f`: 22,455 tests, 22,453 pass, 0 fail, 2 skipped.
 - Full platform suite, on the earlier cut: 22,221 tests, 22,219 pass, 0 fail, 2 skipped (the two always skipped).
 - Firestore reads added: none. No stored lesson is changed.
 - ROW-405 as now cut, ROW-480 and the count script all apply on top.
