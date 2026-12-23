@@ -4,7 +4,16 @@ Branch `claude/lane-ll-audit-worksheets`. The patches are on `claude/lane-worksh
 
 All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Every sha256 matched, and each tree from patch 4 on is the one the lane's README names.
 
-## Newest: P cut again, on `main` `0d0883f236ff`, 23 December (read this first)
+## Newest: two roots under each other on the key, 23 December (read this first)
+
+**9.R9 (`5c020f2b`): TAKE WITH CHANGES.** I passed it from its fractions and missed its roots. It takes all the air from a line without a fraction, and a square root is tall too.
+
+- **What is seen:** 3 Radical Expressions, practice question 2, answer key. The answers 4x²y⁵√y and 4ab²√15a stand on two lines, and the bar over 15a touches the root sign of √y above it, so it reads like y over 15a. It nearly touched in the cut before; `main` types these roots out in one line of text and has no such place.
+- **How many:** 187 pairs of neighbouring lines without a fraction whose lower line holds a root, 100 questions, 16 keys. How many of them stand right under each other and touch was not measured.
+- **Change asked:** the same 2 pixels for a line that holds a root, and the test to hold that. Tried here on the tree after 16: the keys go from 738 to 742 pages, none stopped. Teacher copies were not laid out with it.
+- **The lead's question, can two stacked fractions be taken for one tower at 2 pixels, on the three tightest keys (L3 Rational Exponents, 3 Radical Expressions and its Honors): no.** Read on my own prints: each fraction has its bar and stands on its own line behind its own "=". The closest call is L3 warm-up 2, and there too the two lines are seen apart. So 17 stays the owner's choice.
+
+## P cut again, on `main` `0d0883f236ff`, earlier the same day
 
 **P-PRINT-CODE-APART.R5 (`dbe2aafd`): TAKE, with the integrator's yes to `vite.config.js`.** With it, every patch in the lane's README at `3183e2bd2` is TAKE again, under the conditions in the sections below. The lane has set 17 aside, outside the order; its verdict stands if it comes back.
 
@@ -378,6 +387,7 @@ The check passes at every step. As built, `main` is 934 bytes under the failing 
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| Teacher > Assignments > Library copies > ⋯ > Print / Answer Key, answer key, 3 Radical Expressions, practice question 2, with patch 9.R9 | The bar of √15a touches √y on the line above: it reads like y over 15a | yes | teacher | `src/platform/resources/assignmentWorksheetPdf.js`, the rows of the answer box | built-in lesson, "Sample Student" |
 | Teacher > Assignments > Library copies > ⋯ > Print / Answer Key, answer key, Algebra 2 Honors L3 Rational Exponents, warm-up 2 | Two answers that are fractions stand almost on each other: 1/8 over 1/x⁸ reads as one tower. Tighter still on `main`. 50 questions on 26 keys | yes | teacher | `src/platform/resources/assignmentWorksheetPdf.js`, the rows of the answer box | built-in lesson, "Sample Student" |
 | Teacher > Assignments > Library copies > ⋯ > Print / Answer Key, student sheet, T1 L3 classwork 12 and DOL3 Review 2, with the stack | "Build the graph of the relationship" on a page with no plane; the plane is on the page before and nothing says so | no | student, teacher | `src/platform/resources/assignmentWorksheetPdf.js`, `continuedCard` | built-in lesson, "Sample Student" |
 | The same, Algebra 2 Honors T2 L3, classwork 1 and 3, live on `main` | Paper says "click or tap it, or Tab to it and press Enter" | yes | student, teacher | lesson wording | built-in lesson, "Sample Student" |
