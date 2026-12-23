@@ -129,6 +129,8 @@ Done for every patch I hold: ten changed files, all read, no job lost. The same 
 
 ## Polish notes
 
+- **On main, marking:** `exponentialLogBridge` takes a decimal within 0.01 of the value, however small the value. For 5⁻³ (0.008) both `0` and `0.01` are marked right; the same for 10⁻³ and 2⁻⁷. I found no question in the lesson files with an exponent below 0. No lane has it.
+
 - **Set rules as a key in an assignment:** for the key `{x|x>1}` a boxes question refuses what the answer box writes for it. My Math Path marks it right, because its fields say `setBuilder`. I found no such key in the lesson files, so it matters only for a question a teacher makes.
 
 - **On main, marking:** in the polynomial workshop's `division` view, `3/2, -1/4` for the quotient is marked wrong and `1.5, -0.25` right, for (3x² + x + 1) ÷ (2x + 1); the remainder box is the same. Its lists are read with `Number()`. Found by the built-in AI lane; I ran it on `5083a3cd6`. I found no question in the lesson files that uses this view. ROW-554 mends it.
@@ -1336,6 +1338,16 @@ Five lines of test are new and no code. The test is red without the filter.
 
 - **Cause, reproduced:** #959 rewords one question, and `composedStageReasonAllowlist.test.mjs` found it by the old words. 16 of 17 pass before, 17 of 17 after. The whole tool-test job: 2,031 tests, 0 fail. Ledger 0.
 - **It still guards:** with the reason shown on a graph-feature step, and then on a point step, four tests go red each time, this one among them.
+
+## The seventeen AI patches, cut again for the queue (tree `43c7d5b23dbb`): TAKE
+
+All switches off, once the lane's one full run on the end tree `1b302c7b075a`, with the emulator suites, is clean. That run is enough for all seventeen.
+
+- Thirteen files are byte for byte what I passed. LESSON-LINKS (`5b162050df6f…`) has the same lines in another place. CARDS-PREDICT (`56cb68c043c7…`) loses only its notes and list entry.
+- AUTHORING-CARDS (`128a482e4a7e…`) and CARDS-CORRECTIONS (`a1ba74882036…`): I read every changed line. The two data cards name the model. Four cards say an answer can be a fraction or a root, which needs #954.
+- I put them on #954 joined with main, where I could build them, with the older links file: 560 of 560 nearby tests, lint 0. Of 39 answers of my own on those four tools, 37 are marked as they should be; the other two are the fault below. Without #954, 17 are wrong, so the cards must not land before it.
+- **Before `AUTHORING_CARDS` goes on:** the card for `exponentialLogBridge` now invites exponents below 0, and that tool marks 0 right for 5⁻³. Have the card keep the value at 1/10 or more, or mend the marking first.
+- Not done by me: the tree `43c7d5b23dbb`, its ledger, the build and the bytes. Three of its pull requests I have not looked at.
 
 ## ANSWER-CHECK-10 (`c6c0364ecce2…`): TAKE
 
