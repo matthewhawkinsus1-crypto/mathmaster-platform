@@ -129,8 +129,9 @@ The combined fix is commit `ffb0148502af`, base `3c11bfcef`, sha256 `ba00b6810b1
 | `3-literal-same-algebra.patch` | tree `b51925aa4c6c` (patch 1 on main `06dfdc163`) | `ec11933514de` | `e16f4b2a35d3c64524e093ef9e0ad87f3fdda729c4b16e2b2efd3fd0b6042906` | second cut, with the sign point audit ten raised; full gates queued; owner's yes (Q247) |
 | `4-capitals-count-in-every-answer.patch` | tree `ec11933514de` (patch 3 applied) | `5a9c1ec4f4e4` | `48b6d2a6d1f68551913b1d2bf79509f4ea00026e6b6176191227aea819703e8a` | third cut: audit ten's three changes, cut again on GRADER-FUNCTION-NAME-FORMS, every function name kept whole; full gates queued; owner's yes (Q248, Q249) |
 | `5-fraction-sums-keep-their-order.patch` | main `06dfdc163` | `33bb10452acb` | `8e2a95de0e180d0855b21ab4dcd863275ee2b32c5a33d7a37d75898e14286133` | full gates running; adds and removes marks; owner's yes (Q260) |
-| `6-import-refuses-another-curve.patch` | tree `4b4ef3b5c89a` (patch 2 applied) | `cbaf4286dd13` | `5cd569f9e43c8613f2e6cc943b992047a77c35693e258079caebef5f23ebbf82` | full gates queued |
+| `6-import-refuses-another-curve.patch` | tree `817d842f8014` (patch 2 on main `06dfdc163`) | `770c73972df4` | `8070c04f596f1d3e42eae9620a2cf47f81b40bcc3aeee386f03dd7640a3db6ff` | second cut, with audit ten's two changes; full gates queued |
 | `7-function-quotient-keeps-its-order.patch` | main `06dfdc163` | `fd62379c5aaf` | `07c0d108f9d589ec0cd05db036f0ceb98a56477be727b36debe3606d4e2bdda2` | full gates queued; changes marks: **needs the owner's yes** |
+| `8-count-of-fraction-sum-keys.patch` | tree `33bb10452acb` (patch 5 applied) | `63b344247eeb` | `14dcf0f94d669ca305a83933d47da3b430104159bbfbcc0e67f254d401b24792` | read-only count for the owner's own terminal, asked for by audit ten: stored keys patch 5 reads differently; never run on a real project; full gates queued |
 
 Built, gates still to finish, not here yet: `analyzeData` keeps its named model; Pre-Flight asks for the model (needs the one before it); exact fractions and square roots are right; empty answer boxes hold no sample; the import keeps four marking fields; an equal inverse function is right however it is written (it adds marks and waits for the owner's yes).
 
@@ -141,6 +142,8 @@ Patch 5 fixes a fault on main: in a box graded as an expression (`equivalentExpr
 Patch 7 fixes the same fault in the function operations tool. It was left on purpose on 10 October 2026 (`61c6eae33`): "Shapes it allowed keep their old verdict." `1-1/x` stays wrong for (x-1)/x, although equal.
 
 No lesson committed here uses `solveLiteral`. Its authoring card must stay off until the equal-formula patch is on main.
+
+Land 3 with 4, and 2 with 6: the ledger counts from main, so one of a pair alone leaves the other's records to be written again.
 
 Several of these write the same switch-ledger record file, so whichever lands second must have it regenerated.
 

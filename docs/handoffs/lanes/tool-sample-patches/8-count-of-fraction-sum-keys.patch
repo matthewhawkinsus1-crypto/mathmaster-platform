@@ -1,0 +1,425 @@
+diff --git a/scripts/lib/fractionSumKeysReport.mjs b/scripts/lib/fractionSumKeysReport.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..4d8db99663c1c3215e611011ba1d442376aa0414
+--- /dev/null
++++ b/scripts/lib/fractionSumKeysReport.mjs
+@@ -0,0 +1,183 @@
++/*
++ * WHAT report-fraction-sum-keys COUNTS (scripts/report-fraction-sum-keys.mjs).
++ *
++ * The keys of boxes graded as an expression that hold a fraction in a sum or a
++ * product, such as `2/x+1`. Until FRACTION-SUMS-KEEP-THEIR-ORDER such a key
++ * was split at its slash. Two kinds, never added together:
++ *   turned     it was read as one fraction, 2/(x+1). An author who meant that,
++ *              and left out the brackets, now has a key that says otherwise.
++ *              One who meant 2/x + 1 has a key that is now marked rightly.
++ *              Only the author can say which;
++ *   unread     it was not readable at all, so no answer was right.
++ *
++ * Every version of a lesson's question a student can be given is read. Counts
++ * only: no title, no id, no key, no person. Pure but for the reads of the
++ * database it is handed.
++ */
++import { normalizeAlgebraicText, parsePolynomial } from '../../functions/shared/algebraicForm.mjs';
++import { answerCandidatesForField } from '../../functions/shared/answerUtils.mjs';
++import { sameFractionSum } from '../../functions/shared/fractionSums.mjs';
++import { studentQuestionVersions } from '../../src/platform/question/studentQuestionVersions.js';
++
++export const SOURCES = Object.freeze({
++  lessons: Object.freeze({ collection: 'assignments', fields: Object.freeze(['district', 'assignedClassIds', 'archived', 'sections', 'questions']) }),
++  // A draft keeps its lesson as JSON text (incompleteAssignmentDraft.js).
++  drafts: Object.freeze({ collection: 'assignmentAuthoringDrafts', fields: Object.freeze(['district', 'authoringDraft.canonicalJson']) }),
++  bank: Object.freeze({ collection: 'pathQuestionBank', fields: Object.freeze(['responseFields', 'variants']) }),
++});
++export const DEFAULT_PAGE_SIZE = 100;
++export const NO_DISTRICT = '(no district on the record)';
++export const BANK = 'Weekly Path bank (shared by every district)';
++
++const list = (value) => (Array.isArray(value) ? value : []);
++
++const slashesOutsideBrackets = (text) => {
++  const found = [];
++  let depth = 0;
++  for (let index = 0; index < text.length; index += 1) {
++    if (text[index] === '(') depth += 1;
++    else if (text[index] === ')') depth -= 1;
++    else if (text[index] === '/' && depth === 0) found.push(index);
++    if (depth < 0) return null;
++  }
++  return found;
++};
++
++/** The one fraction the old reading took the whole key for, split at its only bare slash, or null. */
++const oldFraction = (key) => {
++  let text = normalizeAlgebraicText(key);
++  while (text.startsWith('(') && text.endsWith(')') && slashesOutsideBrackets(text.slice(1, -1))) text = text.slice(1, -1);
++  const slashes = slashesOutsideBrackets(text);
++  if (slashes?.length !== 1) return null;
++  const [over, under] = [text.slice(0, slashes[0]), text.slice(slashes[0] + 1)];
++  return parsePolynomial(over) && parsePolynomial(under) ? `(${over})/(${under})` : null;
++};
++
++/** 'turned', 'unread', or null for a key whose reading did not change. `path`: a My Math Path box. */
++export const keyReading = (key, { path = false } = {}) => {
++  if (sameFractionSum(key, key) === undefined) return null;
++  const fraction = oldFraction(key);
++  // A lesson's box first tries both sides as polynomials, in order. Such a key
++  // was turned only against an answer that is not one: `x/3*x` took 'x/(3x)'.
++  if (!path && parsePolynomial(key)) return fraction && !parsePolynomial(fraction) ? 'turned' : null;
++  return fraction ? 'turned' : 'unread';
++};
++
++const boxesIn = (value, isBox, found = []) => {
++  if (Array.isArray(value)) value.forEach((entry) => boxesIn(entry, isBox, found));
++  else if (value && typeof value === 'object') {
++    if (isBox(value)) found.push(value);
++    Object.values(value).forEach((entry) => boxesIn(entry, isBox, found));
++  }
++  return found;
++};
++const readingsOf = (value, path) => {
++  const isBox = path ? (field) => field.equivalence === 'rationalExpression' : (field) => field.gradingMode === 'equivalentExpression';
++  const keys = boxesIn(value, isBox).flatMap((field) => answerCandidatesForField(field)).filter((key) => typeof key === 'string');
++  return { boxes: keys.length > 0, readings: new Set(keys.map((key) => keyReading(key, { path })).filter(Boolean)) };
++};
++
++/** One lesson question: whether it has such a box, how its keys read, or that it could not be built. */
++export const questionKeys = (question) => {
++  try {
++    const built = studentQuestionVersions(question);
++    if (built.error) return { unbuilt: true, boxes: false, readings: new Set() };
++    return { unbuilt: false, ...readingsOf(built.versions.map((version) => version.question), false) };
++  } catch {
++    return { unbuilt: true, boxes: false, readings: new Set() };
++  }
++};
++
++/** One Weekly Path bank record. */
++export const bankKeys = (record) => ({ unbuilt: false, ...readingsOf(record, true) });
++
++const emptyTally = () => ({ records: 0, unreadable: 0, questions: 0, unbuilt: 0, boxes: 0, turned: 0, unread: 0, turnedAssigned: 0 });
++
++const lessonOf = (kind, record) => {
++  if (kind !== 'drafts') return record;
++  try {
++    const lesson = JSON.parse(record.authoringDraft.canonicalJson);
++    return lesson && typeof lesson === 'object' ? lesson : null;
++  } catch {
++    return null;
++  }
++};
++const storedQuestions = (lesson) => {
++  const inSections = list(lesson.sections).flatMap((section) => list(section?.questions));
++  // A record that holds both keeps its flat list as a copy of its sections.
++  return inSections.length ? inSections : list(lesson.questions);
++};
++
++const countKeys = (tally, read, assigned) => {
++  tally.questions += 1;
++  if (read.unbuilt) tally.unbuilt += 1;
++  if (read.boxes) tally.boxes += 1;
++  if (read.readings.has('turned')) {
++    tally.turned += 1;
++    if (assigned) tally.turnedAssigned += 1;
++  }
++  if (read.readings.has('unread')) tally.unread += 1;
++};
++
++async function* pagedDocuments(query, pageSize) {
++  let last = null;
++  for (;;) {
++    // eslint-disable-next-line no-await-in-loop
++    const { docs } = await (last ? query.limit(pageSize).startAfter(last) : query.limit(pageSize)).get();
++    yield* docs;
++    if (docs.length < pageSize) return;
++    last = docs[docs.length - 1];
++  }
++}
++
++/** Reads the three collections: `{ [district or BANK]: { [lessons|drafts|bank]: tally } }` */
++export const gatherFractionSumKeys = async ({ db, documentIdField = '__name__', pageSize = DEFAULT_PAGE_SIZE }) => {
++  const groups = {};
++  for (const [kind, { collection, fields }] of Object.entries(SOURCES)) {
++    const query = db.collection(collection).orderBy(documentIdField).select(...fields);
++    // eslint-disable-next-line no-await-in-loop
++    for await (const doc of pagedDocuments(query, pageSize)) {
++      const record = doc.data() || {};
++      const group = kind === 'bank' ? BANK : (typeof record.district === 'string' && record.district) || NO_DISTRICT;
++      groups[group] ??= {};
++      groups[group][kind] ??= emptyTally();
++      const tally = groups[group][kind];
++      tally.records += 1;
++      if (kind === 'bank') countKeys(tally, bankKeys(record), false);
++      else {
++        const lesson = lessonOf(kind, record);
++        if (!lesson) tally.unreadable += 1;
++        else {
++          const assigned = kind === 'lessons' && list(lesson.assignedClassIds).length > 0 && lesson.archived !== true;
++          // An excluded question is kept for history and never delivered.
++          storedQuestions(lesson).filter((question) => question && question.teacherExcluded !== true)
++            .forEach((question) => countKeys(tally, questionKeys(question), assigned));
++        }
++      }
++    }
++  }
++  return groups;
++};
++
++const line = (label, value) => `  ${label.padEnd(66)} ${value}`;
++const NAMES = Object.freeze({ lessons: 'lessons', drafts: 'authoring drafts', bank: 'records' });
++const linesOf = (kind, tally) => [
++  line(`${NAMES[kind]} read`, tally.records),
++  ...(kind === 'bank' ? [] : [line('  questions read', tally.questions)]),
++  line('  questions with a box graded as an expression', tally.boxes),
++  line('  LOOK AT: a key read as one fraction before, and in order now', tally.turned),
++  ...(kind === 'lessons' ? [line('    of these, in a lesson assigned and not archived', tally.turnedAssigned)] : []),
++  line('  a key no answer could match before', tally.unread),
++  ...(kind === 'drafts' ? [line('  drafts whose saved lesson could not be read, so not judged', tally.unreadable)] : []),
++  ...(kind === 'bank' ? [] : [line('  questions that could not be built, so not judged', tally.unbuilt)]),
++];
++
++export const countLines = (groups) => {
++  const names = Object.keys(groups).sort((a, b) => (a === BANK) - (b === BANK) || (a < b ? -1 : 1));
++  if (!names.length) return ['No stored question was found.'];
++  return names.flatMap((name) => [
++    name === BANK ? name : `District: ${name}`,
++    ...Object.keys(SOURCES).filter((kind) => groups[name][kind]).flatMap((kind) => linesOf(kind, groups[name][kind])),
++    '',
++  ]);
++};
+diff --git a/scripts/report-fraction-sum-keys.mjs b/scripts/report-fraction-sum-keys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..510cdd8f72846c405fbceb3be3cf0e4f08d30ba5
+--- /dev/null
++++ b/scripts/report-fraction-sum-keys.mjs
+@@ -0,0 +1,59 @@
++#!/usr/bin/env node
++/*
++ * COUNT THE STORED KEYS WITH A FRACTION IN A SUM OR A PRODUCT. READ ONLY.
++ * (FRACTION-SUMS-KEEP-THEIR-ORDER; scripts/lib/fractionSumKeysReport.mjs)
++ *
++ * In a box graded as an expression, the key `2/x+1` was read as 2/(x+1). It is
++ * now read as written, in the usual order of operations. An author who typed
++ * `2/x+1` and meant 2/(x+1) has a key that now refuses 2/(x+1): this counts the
++ * keys that could be so. It cannot tell what the author meant.
++ *
++ *   node scripts/report-fraction-sum-keys.mjs --project <project-id> --confirm-project <project-id>
++ *       # Reads the stored lessons (assignments), the unfinished authoring
++ *       # drafts and the Weekly Path bank, only the fields that hold questions.
++ *       # Prints COUNTS ONLY, by district: no title, no id, no key, no question
++ *       # text, no person. No student record is read.
++ *
++ *   [--page-size <n>]   records read at a time (default 100, at most 500)
++ *
++ * It writes nothing, to the database or to a file, in any form of the command:
++ * there is no --execute and no --out.
++ *
++ * Run only by the owner, or the one person the owner names.
++ */
++import './lib/operatorLoadGuard.mjs';
++import { firestoreValues, openDatabase, readArguments } from './lib/districtDataCli.mjs';
++import { DEFAULT_PAGE_SIZE, countLines, gatherFractionSumKeys } from './lib/fractionSumKeysReport.mjs';
++
++const HELP = 'See the top of scripts/report-fraction-sum-keys.mjs for this command. It only reads.';
++if (process.argv.includes('--help')) {
++  console.log(HELP);
++  process.exit(0);
++}
++const args = readArguments(process.argv.slice(2), { values: ['--project', '--confirm-project', '--page-size'] });
++const project = args.values['--project'] ?? '';
++const problems = [...args.problems];
++if (!project) problems.push('--project <project-id> is needed, typed out.');
++if (project && args.values['--confirm-project'] !== project) problems.push('--confirm-project <project-id> is needed: the same project typed a second time. This reads every stored lesson, draft and Weekly Path question of it.');
++let pageSize = DEFAULT_PAGE_SIZE;
++if (args.values['--page-size'] !== undefined) {
++  if (!/^\d+$/.test(args.values['--page-size']) || Number(args.values['--page-size']) < 1 || Number(args.values['--page-size']) > 500) problems.push('--page-size must be a whole number from 1 to 500.');
++  else pageSize = Number(args.values['--page-size']);
++}
++if (problems.length) {
++  problems.forEach((problem) => console.error(problem));
++  console.error(`\nNothing was read or written. ${HELP}`);
++  process.exit(2);
++}
++
++try {
++  const { db } = openDatabase(project);
++  const report = await gatherFractionSumKeys({ db, documentIdField: firestoreValues().FieldPath.documentId(), pageSize });
++  console.log(`READ ONLY. Stored lessons, drafts and the Weekly Path bank of project "${project}". Nothing was written.\n`);
++  countLines(report).forEach((text) => console.log(text));
++  process.exit(0);
++} catch (error) {
++  console.error(`Stopped: ${error.message}`);
++  console.error('Nothing was written. No count was finished.');
++  process.exit(1);
++}
+diff --git a/tests/integration/fractionSumKeysReport.test.mjs b/tests/integration/fractionSumKeysReport.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..b2a371efe380309e0c65ac5189f55f78e58df33a
+--- /dev/null
++++ b/tests/integration/fractionSumKeysReport.test.mjs
+@@ -0,0 +1,77 @@
++// The count of stored keys with a fraction in a sum or a product
++// (scripts/report-fraction-sum-keys.mjs), run as the command an operator types
++// against a seeded Firestore emulator. Never a real project.
++//
++//   npm run test:challenge-finish    (globs tests/integration/*.test.mjs)
++//
++// What is counted is proven in tests/platform/fractionSumKeysCount.test.mjs.
++import test, { after } from 'node:test';
++import assert from 'node:assert/strict';
++import { execFile } from 'node:child_process';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { promisify } from 'node:util';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Run this inside the Firestore emulator (npm run test:challenge-finish), never against a real project.');
++
++// Its own demo- project, so another suite's lessons are never in its counts.
++const PROJECT = 'demo-fraction-sum-keys';
++const admin = createRequire(import.meta.url)(path.join(repo, 'functions/node_modules/firebase-admin'));
++const app = admin.initializeApp({ projectId: PROJECT }, 'fraction-sum-keys-report-test');
++const db = app.firestore();
++
++const question = (answer) => ({ type: 'multiAnswer', prompt: 'SECRET-PROMPT', questionId: 'SECRET-QUESTION', answerFields: [{ id: 'a', label: 'SECRET-LABEL', answer, gradingMode: 'equivalentExpression' }] });
++const lesson = (answers, extra = {}) => ({ title: 'SECRET-TITLE', sections: [{ id: 'cw', role: 'classwork', questions: answers.map(question) }], ...extra });
++const SEED = {
++  'assignments/a-assigned': lesson(['2/x+1', '2/(x+1)', '\\frac{2}{x}+1'], { district: 'north', assignedClassIds: ['SECRET-CLASS'] }),
++  'assignments/b-unassigned': lesson(['x-1/x'], { district: 'north' }),
++  'assignments/c-sound': lesson(['2/(x+1)'], { district: 'south' }),
++  'assignmentAuthoringDrafts/d-draft': { district: 'south', authoringReview: { ownerUid: 'SECRET-OWNER' }, authoringDraft: { canonicalJson: JSON.stringify(lesson(['2/x+1'])) } },
++  'assignmentAuthoringDrafts/e-damaged': { district: 'south', authoringDraft: { canonicalJson: '{' } },
++  'pathQuestionBank/f-item': { responseFields: [{ id: 'a', expected: '2/x+1', equivalence: 'rationalExpression' }] },
++  'pathQuestionBank/g-item': { responseFields: [{ id: 'a', expected: '2/(x+1)', equivalence: 'rationalExpression' }] },
++  'grades/SECRET-STUDENT': { displayName: 'SECRET-NAME' },
++};
++
++const everything = async () => {
++  const rows = {};
++  for (const collection of await db.listCollections()) {
++    // eslint-disable-next-line no-await-in-loop
++    (await collection.get()).docs.forEach((doc) => { rows[doc.ref.path] = { data: doc.data(), updated: doc.updateTime.toMillis() }; });
++  }
++  return rows;
++};
++const run = (args) => promisify(execFile)(process.execPath, ['scripts/report-fraction-sum-keys.mjs', ...args], { cwd: repo, env: process.env });
++
++after(async () => {
++  await Promise.all(Object.keys(SEED).map((docPath) => db.doc(docPath).delete()));
++  await app.delete();
++});
++
++test('the command counts by district, prints no name, id, key or question, and changes nothing', async () => {
++  await Promise.all(Object.entries(SEED).map(([docPath, data]) => db.doc(docPath).set(data)));
++  const before = await everything();
++  assert.equal(Object.keys(before).length, Object.keys(SEED).length);
++
++  const { stdout } = await run(['--project', PROJECT, '--confirm-project', PROJECT, '--page-size', '1']);
++  const numbers = (heading) => [...(stdout.split('\n\n').find((text) => text.startsWith(`${heading}\n`)) || '').matchAll(/ (\d+)$/gm)].map((match) => Number(match[1]));
++  assert.match(stdout, /^READ ONLY\./);
++  // Lessons read, questions, with such a box, turned, assigned, unread, not built.
++  assert.deepEqual(numbers('District: north'), [2, 4, 4, 2, 1, 1, 0]);
++  // ... then drafts read, questions, with such a box, turned, unread, damaged, not built.
++  assert.deepEqual(numbers('District: south'), [1, 1, 1, 0, 0, 0, 0, 2, 1, 1, 1, 0, 1, 0]);
++  // Records read, with such a box, turned, unread.
++  assert.deepEqual(numbers('Weekly Path bank (shared by every district)'), [2, 2, 1, 0]);
++  assert.doesNotMatch(stdout, /SECRET|2\/x|a-assigned|d-draft|f-item/);
++
++  assert.deepEqual(await everything(), before, 'every document is exactly as it was');
++});
++
++test('it runs only on a project typed twice', async () => {
++  for (const args of [[], ['--project', PROJECT], ['--project', PROJECT, '--confirm-project', 'demo-other'], ['--project', PROJECT, '--confirm-project', PROJECT, '--execute']]) {
++    // eslint-disable-next-line no-await-in-loop
++    await assert.rejects(run(args), (error) => error.code === 2 && /Nothing was read or written/.test(error.stderr) && error.stdout === '');
++  }
++});
+diff --git a/tests/platform/fractionSumKeysCount.test.mjs b/tests/platform/fractionSumKeysCount.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..6b16ead920719dd002951e2d3bc96eaf7f3a5b8f
+--- /dev/null
++++ b/tests/platform/fractionSumKeysCount.test.mjs
+@@ -0,0 +1,70 @@
++// What scripts/report-fraction-sum-keys.mjs counts. The command itself, on a
++// Firestore emulator, is tests/integration/fractionSumKeysReport.test.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { BANK, countLines, gatherFractionSumKeys, keyReading, questionKeys } from '../../scripts/lib/fractionSumKeysReport.mjs';
++import { readOnlyStore } from './helpers/readOnlyFirestore.mjs';
++
++test('a key is counted by how it was read before', () => {
++  for (const key of ['2/x+1', '(2/x+1)', '(x+1)/x-2', 'x-1/x', '2/x*(x+1)', '(x+1)/3*x', 'x/2+x']) {
++    assert.equal(keyReading(key), 'turned', key);
++    assert.equal(keyReading(key, { path: true }), 'turned', key);
++  }
++  for (const key of ['\\frac{2}{x}+1', '1/x+1/(x+2)', '2/x+1/3', '(2/x+1)/x+1']) assert.equal(keyReading(key), 'unread', key);
++  for (const key of ['2/(x+1)', '\\frac{2}{x+1}', '(x+1)/(x-2)', 'x+1', 'y=2/x+1', '', '5/xy', 'All real numbers']) {
++    assert.equal(keyReading(key), null, key);
++    assert.equal(keyReading(key, { path: true }), null, key);
++  }
++  // Only numbers underneath: a lesson always read it in order, My Math Path did not.
++  assert.equal(keyReading('x/2+1'), null);
++  assert.equal(keyReading('x/2+1', { path: true }), 'turned');
++});
++
++const box = (answer, extra = {}) => ({ id: 'a', label: 'Answer', answer, gradingMode: 'equivalentExpression', ...extra });
++const question = (...answerFields) => ({ type: 'multiAnswer', prompt: 'SECRET', questionId: 'SECRET', answerFields });
++
++test('every accepted answer, field and variant is read, and only in boxes graded as an expression', () => {
++  const readings = (value) => [...questionKeys(value).readings].sort();
++  assert.deepEqual(readings(question(box('2/x+1'))), ['turned']);
++  assert.deepEqual(readings(question(box('2/(x+1)'), box('3', { id: 'b' }), box('x', { id: 'c', acceptedAnswers: ['1/x+1/(x+2)', '2/x+1'] }))), ['turned', 'unread']);
++  assert.deepEqual(readings({ ...question(box('2/(x+1)')), variants: [{ answerFields: [box('2/(x+1)')] }, { answerFields: [box('2/x+1')] }] }), ['turned']);
++  // The question's own box, which both of its variants replace, is never given to a student.
++  assert.deepEqual(readings({ ...question(box('2/x+1')), variants: [{ answerFields: [box('2/(x+1)')] }, { answerFields: [box('3/(x+1)')] }] }), []);
++  assert.deepEqual(readings(question(box('2/x+1', { gradingMode: undefined }))), []);
++  assert.equal(questionKeys(question(box('2/x+1', { gradingMode: undefined }))).boxes, false);
++  assert.equal(questionKeys(question(box('5'))).boxes, true);
++});
++
++test('counts by district, assigned lessons apart, reads three collections by field and writes nothing', async () => {
++  const lesson = (questions, extra) => ({ title: 'SECRET', sections: [{ id: 'cw', role: 'classwork', questions }], ...extra });
++  const store = readOnlyStore(new Map(Object.entries({
++    'assignments/a': lesson([question(box('2/x+1')), question(box('2/(x+1)')), { ...question(box('2/x+1')), teacherExcluded: true }], { district: 'north', assignedClassIds: ['c'] }),
++    'assignments/b': lesson([question(box('2/x+1'))], { district: 'north', assignedClassIds: ['c'], archived: true }),
++    'assignments/c': { questions: [question(box('\\frac{2}{x}+1'))] },
++    'assignmentAuthoringDrafts/d': { district: 'north', authoringDraft: { canonicalJson: JSON.stringify(lesson([question(box('x-1/x'))])) } },
++    'assignmentAuthoringDrafts/e': { district: 'north', authoringDraft: { canonicalJson: '{' } },
++    'pathQuestionBank/f': { responseFields: [{ id: 'a', expected: '2/(x+1)', equivalence: 'rationalExpression' }], variants: [{ responseFields: [{ id: 'a', expected: '2/x+1', equivalence: 'rationalExpression' }] }] },
++    'pathQuestionBank/g': { responseFields: [{ id: 'a', expected: '2/x+1' }] },
++    'grades/s': { displayName: 'SECRET' },
++  })));
++  const groups = await gatherFractionSumKeys({ db: store.db, pageSize: 1 });
++  const zero = { records: 0, unreadable: 0, questions: 0, unbuilt: 0, boxes: 0, turned: 0, unread: 0, turnedAssigned: 0 };
++  assert.deepEqual(groups, {
++    north: { lessons: { ...zero, records: 2, questions: 3, boxes: 3, turned: 2, turnedAssigned: 1 }, drafts: { ...zero, records: 2, unreadable: 1, questions: 1, boxes: 1, turned: 1 } },
++    '(no district on the record)': { lessons: { ...zero, records: 1, questions: 1, boxes: 1, unread: 1 } },
++    [BANK]: { bank: { ...zero, records: 2, questions: 2, boxes: 1, turned: 1 } },
++  });
++  assert.deepEqual(store.attempts, []);
++  assert.deepEqual([...new Set(store.reads)].sort(), ['assignmentAuthoringDrafts', 'assignments', 'pathQuestionBank']);
++  assert.doesNotMatch(countLines(groups).join('\n'), /SECRET|2\/x/);
++  assert.deepEqual(countLines({}), ['No stored question was found.']);
++});
++
++test('no key committed to the Weekly Path bank is counted', async () => {
++  const seed = JSON.parse(readFileSync(new URL('../../functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json', import.meta.url), 'utf8'));
++  const store = readOnlyStore(new Map(seed.documents.map((record, index) => [`pathQuestionBank/${index}`, record])));
++  const { bank } = (await gatherFractionSumKeys({ db: store.db }))[BANK];
++  assert.ok(bank.boxes > 0, 'it has such boxes');
++  assert.deepEqual([bank.turned, bank.unread], [0, 0]);
++});
+diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
+index 201729e7e4d09e2104f47142623fdc0cad3d6ad4..74df31951272c044d8eae79fe67376e04a8d00cf 100644
+--- a/tests/platform/operatorToolDefaults.test.mjs
++++ b/tests/platform/operatorToolDefaults.test.mjs
+@@ -60,6 +60,7 @@ export const OPERATOR_TOOLS = Object.freeze({
+   'scripts/report-assignment-calculator-settings.mjs': 'refuses',
+   'scripts/report-assignment-key-exposure.mjs': 'refuses',
+   'scripts/report-classroom-regrade-candidates.mjs': 'refuses',
++  'scripts/report-fraction-sum-keys.mjs': 'refuses',
+   'scripts/report-grader-gaps-2-regrade.mjs': 'refuses',
+   'scripts/report-legacy-step-queue.mjs': 'refuses',
+   'scripts/report-live-path-bank-drift.mjs': 'refuses',

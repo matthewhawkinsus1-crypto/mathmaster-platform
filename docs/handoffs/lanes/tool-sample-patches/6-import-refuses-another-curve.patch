@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/import-refuses-another-curve.md b/docs/plans/switch-ledger/notes/import-refuses-another-curve.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..26d1aa4d2e85ad342d7c6a330d7e3485ce4b4140
+index 0000000000000000000000000000000000000000..3c1481e2d1d5f9a50f353dab3eefb1a9e2f2e7fb
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/import-refuses-another-curve.md
 @@ -0,0 +1,12 @@
@@ -8,16 +8,29 @@ index 0000000000000000000000000000000000000000..26d1aa4d2e85ad342d7c6a330d7e3485
 +
 +Box d (always on, a real change): a lesson is refused at import, naming the field, where the import used to drop what an author wrote and give students something else:
 +
-+- a function written with `coefficients`, `roots`, or `b` and `c` (x² + 2x + 3 was drawn and marked as x²), including a representation card's graph and a transformation's function;
-+- `mode` written inside `data`, `polynomial`, `radical` or `rationalExponent`, and `relationshipType` written inside `relationship` or `model`. Each is read beside the object, not inside it.
++- a function written with `coefficients`, `roots`, `zeros`, `factors`, `vertex`, `expression`, `equation`, `formula` or `d`, or with `b` and `c` (x² + 2x + 3 was drawn and marked as x²), including a representation card's graph and a transformation's function;
++- `mode` written inside `polynomial`, `radical` or `rationalExponent`, one of the data tools' own mode names written inside `data`, and `relationshipType` written inside `relationship` or `model`. Each is read beside the object, not inside it. A data set's own `mode`, its commonest value, is left alone.
 +
-+A graph written as a graph (`graph.functions`) still reads a, b and c, and function operations still reads coefficients.
++A graph written as a graph (`graph.functions`) still reads a, b and c, and function operations still works from `coefficients` where it is given them.
 +
 +It runs only when a lesson is imported. No stored question is read or changed, no mark changes, and no switch is behind it. No committed question file writes any of these where it is now refused.
 +
 +Proof: `tests/platform/importRefusesAnotherCurve.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..4bee580bfcff411d0e07ab90dead9e8a75694110
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5.js.json
+@@ -0,0 +1,7 @@
++[
++{"key":"1188532ee17f6696","at":"+116,8","box":"d","what":"the import refuses a curve or mode it would lose"},
++{"key":"4543e2b1a33152fd","at":"+176","box":"d","what":"the import refuses a curve or mode it would lose"},
++{"key":"a1f3b8b9fcb13b00","at":"+4","box":"d","what":"the import refuses a curve or mode it would lose"},
++{"key":"a6765562c6835fff","at":"+81,4","box":"d","what":"the import refuses a curve or mode it would lose"},
++{"key":"d7ef07d477e249da","at":"+112","box":"d","what":"the import refuses a curve or mode it would lose"}
++]
 diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
-index 8bbe97e6239ad8c1c34e0e1fd2a2feae92b05306..5d42ee095284b02b277dad76c7c6a09cfd2e85d4 100644
+index 8bbe97e6239ad8c1c34e0e1fd2a2feae92b05306..26ba55ed678b39b8631ed732fe318586ecf66fb3 100644
 --- a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
 +++ b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
 @@ -1,7 +1,11 @@
@@ -26,20 +39,73 @@ index 8bbe97e6239ad8c1c34e0e1fd2a2feae92b05306..5d42ee095284b02b277dad76c7c6a09c
 -{"key":"a9e26bc63f0d6f93","at":"+340,30","box":"d","what":"IMPORT-KEEPS-EVERY-NUMBER: a line written a(x - h) + k is imported as that line (h was dropped); numbers that do not settle one line are refused. Always on, at import only: no stored lesson changes, and every committed lesson compiles as before. Tests: tests/platform/importKeepsEveryNumber.test.mjs."},
 -{"key":"cbf89efa827de67d","at":"+372,5","box":"d","what":"IMPORT-KEEPS-EVERY-NUMBER: a line written a(x - h) + k is imported as that line (h was dropped); numbers that do not settle one line are refused. Always on, at import only: no stored lesson changes, and every committed lesson compiles as before. Tests: tests/platform/importKeepsEveryNumber.test.mjs."},
 +{"key":"3876c41e92e2e53d","at":"+391,6","box":"d","what":"the import refuses a curve or mode it would lose"},
++{"key":"3e59d9a8d0febcfd","at":"+1546,27","box":"d","what":"the import refuses a curve or mode it would lose"},
++{"key":"4fa3b3a3926943de","at":"+1574,12","box":"d","what":"the import refuses a curve or mode it would lose"},
 +{"key":"71dc7db0fd506beb","at":"+2352","box":"d","what":"the import refuses a curve or mode it would lose"},
 +{"key":"8b12ff7126f0bdc2","at":"+478","box":"d","what":"the import refuses a curve or mode it would lose"},
-+{"key":"8bc6178f9585f97b","at":"+1545,14","box":"d","what":"the import refuses a curve or mode it would lose"},
 +{"key":"a532e10ad17f8961","at":"+2332","box":"d","what":"the import refuses a curve or mode it would lose"},
-+{"key":"d0bdd207c06c4e58","at":"+340,50","box":"d","what":"the import refuses a curve or mode it would lose"},
-+{"key":"e6bceb459c6f0527","at":"+1560,11","box":"d","what":"the import refuses a curve or mode it would lose"},
  {"key":"ed9514f521e6fd60","at":"+380,3","box":"d","what":"IMPORT-KEEPS-EVERY-NUMBER: a line written a(x - h) + k is imported as that line (h was dropped); numbers that do not settle one line are refused. Always on, at import only: no stored lesson changes, and every committed lesson compiles as before. Tests: tests/platform/importKeepsEveryNumber.test.mjs."},
- {"key":"f0f7b7243b0b4e5d","at":"+384","box":"d","what":"IMPORT-KEEPS-EVERY-NUMBER: a line written a(x - h) + k is imported as that line (h was dropped); numbers that do not settle one line are refused. Always on, at import only: no stored lesson changes, and every committed lesson compiles as before. Tests: tests/platform/importKeepsEveryNumber.test.mjs."}
+-{"key":"f0f7b7243b0b4e5d","at":"+384","box":"d","what":"IMPORT-KEEPS-EVERY-NUMBER: a line written a(x - h) + k is imported as that line (h was dropped); numbers that do not settle one line are refused. Always on, at import only: no stored lesson changes, and every committed lesson compiles as before. Tests: tests/platform/importKeepsEveryNumber.test.mjs."}
++{"key":"f0f7b7243b0b4e5d","at":"+384","box":"d","what":"IMPORT-KEEPS-EVERY-NUMBER: a line written a(x - h) + k is imported as that line (h was dropped); numbers that do not settle one line are refused. Always on, at import only: no stored lesson changes, and every committed lesson compiles as before. Tests: tests/platform/importKeepsEveryNumber.test.mjs."},
++{"key":"f5dcfc26ca27cefc","at":"+340,51","box":"d","what":"the import refuses a curve or mode it would lose"}
  ]
+diff --git a/src/platform/contract/authoringIntentV5.js b/src/platform/contract/authoringIntentV5.js
+index 9d131bb944ca73a264514a8ddfaf1be70a14fed9..280e7a386943e1b77cd6c3a9b80abf15e29c377a 100644
+--- a/src/platform/contract/authoringIntentV5.js
++++ b/src/platform/contract/authoringIntentV5.js
+@@ -1,6 +1,7 @@
+ import {
+   AUTHORING_INTENT_V5_ACTIONS as CORE_AUTHORING_INTENT_V5_ACTIONS,
+   compileAuthoringIntentV5 as compileAuthoringIntentV5Core,
++  refuseOtherForms,
+ } from './authoringIntentV5Core.js';
+ import { validateToolQuestion } from '../../tools/toolSchemas.js';
+ import { allocateAssignmentQuestionValues } from '../../../functions/shared/questionValue.mjs';
+@@ -77,6 +78,10 @@ const prepareQuestionForCore = (question = {}) => {
+     prepared.toolHint = 'functionGraph';
+     prepared.studentActions = ['constructGraph'];
+     prepared.function = { family: 'linear', a: 1, h: 0, k: 0 };
++    // Read from the author's question instead (compileFunctionOperationsQuestion).
++    delete prepared.functionSpec;
++    delete prepared.f;
++    delete prepared.g;
+   }
+ 
+   return prepared;
+@@ -104,10 +109,18 @@ const normalizeOperations = (value) => [...new Set(
+     .filter(Boolean),
+ )];
+ 
+-const compileFunctionOperationsQuestion = (source = {}, placeholder = {}) => {
++const compileFunctionOperationsQuestion = (source = {}, placeholder = {}, questionIndex = 0) => {
+   const intent = isObject(source.functionOperations) ? source.functionOperations : {};
+   const f = normalizeFunctionSpec(source.f || source.functions?.f || intent.f);
+   const g = normalizeFunctionSpec(source.g || source.functions?.g || intent.g);
++  // This tool works from `coefficients` where it is given them.
++  [f, g].filter((spec) => isObject(spec) && !Array.isArray(spec.coefficients)).forEach((spec) => {
++    try {
++      refuseOtherForms(spec);
++    } catch (error) {
++      throw new Error(`V5 question ${questionIndex + 1}: ${error.message}`);
++    }
++  });
+   const operations = normalizeOperations(source.operations || intent.operations || source.operation);
+   const composeOrder = source.composeOrder || intent.composeOrder;
+   const restrictions = source.restrictions || source.domainRestrictions || intent.restrictions;
+@@ -160,7 +173,7 @@ const applyFacadeContracts = (source, compiledResult) => {
+       }
+ 
+       if (!isFunctionOperationsIntent(sourceQuestion)) return;
+-      compiledSection.questions[questionIndex] = compileFunctionOperationsQuestion(sourceQuestion, compiledQuestion);
++      compiledSection.questions[questionIndex] = compileFunctionOperationsQuestion(sourceQuestion, compiledQuestion, questionIndex);
+       functionOperationCount += 1;
+ 
+       const decision = asArray(compiledResult.decisions).find((entry) => (
 diff --git a/src/platform/contract/authoringIntentV5Core.js b/src/platform/contract/authoringIntentV5Core.js
-index 3f4a4f9b0219fc1e533c715d67f6bb7ee5dc7fbf..ba559200edcf72afff88b8419d95d27fe5c5945c 100644
+index 3f4a4f9b0219fc1e533c715d67f6bb7ee5dc7fbf..b2be01443a7cfdd24273e4693ec276942de43fbd 100644
 --- a/src/platform/contract/authoringIntentV5Core.js
 +++ b/src/platform/contract/authoringIntentV5Core.js
-@@ -367,8 +367,28 @@ const linearIntercept = (f, m) => {
+@@ -367,8 +367,29 @@ const linearIntercept = (f, m) => {
    return Number(shifted.toFixed(10)) || 0;
  };
  
@@ -51,9 +117,10 @@ index 3f4a4f9b0219fc1e533c715d67f6bb7ee5dc7fbf..ba559200edcf72afff88b8419d95d27f
 + * written in otherwise used to be dropped, and x² + 2x + 3 was drawn and marked
 + * as x². Those are refused, naming them.
 + */
-+const refuseOtherForms = (f, { readsB = false } = {}) => {
-+  const lost = ['coefficients', 'roots'].filter((key) => (Array.isArray(f[key]) ? f[key].length : f[key] != null && f[key] !== ''));
-+  if (!isZero(f.c)) lost.push('c');
++const OTHER_FORMS = ['coefficients', 'roots', 'zeros', 'factors', 'vertex', 'expression', 'equation', 'formula'];
++export const refuseOtherForms = (f, { readsB = false } = {}) => {
++  const lost = OTHER_FORMS.filter((key) => (Array.isArray(f[key]) ? f[key].length : f[key] != null && f[key] !== ''));
++  lost.push(...['c', 'd'].filter((key) => !isZero(f[key])));
 +  // Beside h or k, a quadratic's b is not the b of ax² + bx + c. A drawn graph
 +  // and the transformations tool read a lone b themselves (`readsB`).
 +  if ((!readsB || !isZero(f.c)) && clean(f.family || f.type) === 'quadratic' && !isZero(f.b) && f.h == null && f.k == null) lost.unshift('b');
@@ -69,7 +136,7 @@ index 3f4a4f9b0219fc1e533c715d67f6bb7ee5dc7fbf..ba559200edcf72afff88b8419d95d27f
    // a, h, k and a base belong to every family, so they do not say which. m or
    // b says a line, and a function with no numbers yet is one, as it was.
    if (!clean(f.family || f.type) && ['a', 'h', 'k', 'base'].some((key) => f[key] != null) && ['m', 'slope', 'b', 'intercept'].every((key) => f[key] == null)) {
-@@ -455,7 +475,7 @@ const exponentialLogFunctionWarnings = (question = {}, label = 'question') => {
+@@ -455,7 +476,7 @@ const exponentialLogFunctionWarnings = (question = {}, label = 'question') => {
  
  const staticFunctionSpec = (raw = {}) => {
    if (!hasFunctionIntent(raw)) return null;
@@ -78,10 +145,20 @@ index 3f4a4f9b0219fc1e533c715d67f6bb7ee5dc7fbf..ba559200edcf72afff88b8419d95d27f
    if (core.type === 'linear') return { type: 'line', m: core.m, b: core.b, ...(core.domain ? { domain: core.domain } : {}) };
    return core;
  };
-@@ -1522,9 +1542,25 @@ const stampWorkflowProvenance = (out, source) => {
+@@ -1522,9 +1543,39 @@ const stampWorkflowProvenance = (out, source) => {
    };
  };
  
++// A function given only another way holds nothing the import knows for one, so
++// it never reaches coreFunctionSpec.
++const refuseUnreadFunctions = (q) => {
++  ['function', 'functionSpec', 'f', 'g'].forEach((name) => { if (isObject(q?.[name])) refuseOtherForms(q[name], { readsB: true }); });
++};
++
++// The modes of the data tools. A data set's own `mode` is its commonest value.
++const DATA_TOOL_MODES = new Set(['full', 'association', 'correlation', 'lineFit', 'linearFit', 'quadraticFit', 'exponentialFit', 'prediction',
++  'linearFitPrediction', 'quadraticFitPrediction', 'exponentialFitPrediction', 'squareRootFitPrediction', 'modelCompare']);
++
 +// `mode` and `relationshipType` are read beside these objects, not inside them.
 +// Inside, they were lost, and the tool ran in the mode it has by default.
 +const refuseMisplacedFields = (q, out) => {
@@ -92,20 +169,24 @@ index 3f4a4f9b0219fc1e533c715d67f6bb7ee5dc7fbf..ba559200edcf72afff88b8419d95d27f
 +  const refuse = (holder, name) => {
 +    throw new FunctionNumbersError(`\`${holder}.${name}\` is not read there. Write \`${name}\` beside \`${holder}\`, not inside it.`);
 +  };
-+  ['data', 'polynomial', 'radical', 'rationalExponent'].forEach((holder) => { if (out?.mode !== undefined && misplaced(holder, 'mode')) refuse(holder, 'mode'); });
++  if (out?.mode !== undefined) {
++    if (misplaced('data', 'mode') && DATA_TOOL_MODES.has(q.data.mode)) refuse('data', 'mode');
++    ['polynomial', 'radical', 'rationalExponent'].forEach((holder) => { if (misplaced(holder, 'mode')) refuse(holder, 'mode'); });
++  }
 +  ['relationship', 'model'].forEach((holder) => { if (misplaced(holder, 'relationshipType')) refuse(holder, 'relationshipType'); });
 +};
 +
  const compileOne = (q, index, repairs) => {
    try {
 -    return compileIntent(q, index, repairs);
++    refuseUnreadFunctions(q);
 +    const out = compileIntent(q, index, repairs);
 +    refuseMisplacedFields(q, out);
 +    return out;
    } catch (error) {
      if (error instanceof FunctionNumbersError) throw new Error(`V5 question ${index + 1}: ${error.message}`);
      throw error;
-@@ -2293,6 +2329,7 @@ const compileIntent = (q, index, repairs) => {
+@@ -2293,6 +2344,7 @@ const compileIntent = (q, index, repairs) => {
        const transformationFunction = q.function
          ? { ...q.function, type: q.function.type || q.function.family }
          : t.function;
@@ -113,7 +194,7 @@ index 3f4a4f9b0219fc1e533c715d67f6bb7ee5dc7fbf..ba559200edcf72afff88b8419d95d27f
        out = copyCommon(q, {
          type,
          mode: q.mode || t.mode || 'identify',
-@@ -2312,6 +2349,7 @@ const compileIntent = (q, index, repairs) => {
+@@ -2312,6 +2364,7 @@ const compileIntent = (q, index, repairs) => {
      }
      case 'representationMatch': {
        const r = q.representations || {};
@@ -123,10 +204,10 @@ index 3f4a4f9b0219fc1e533c715d67f6bb7ee5dc7fbf..ba559200edcf72afff88b8419d95d27f
      }
 diff --git a/tests/platform/importRefusesAnotherCurve.test.mjs b/tests/platform/importRefusesAnotherCurve.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..8f940ee3ec1db82c2126cce9279776bcfe9c2056
+index 0000000000000000000000000000000000000000..a8d4b38d4b1d0166ff6ef3891c507561db81210c
 --- /dev/null
 +++ b/tests/platform/importRefusesAnotherCurve.test.mjs
-@@ -0,0 +1,98 @@
+@@ -0,0 +1,126 @@
 +/*
 + * IMPORT-REFUSES-ANOTHER-CURVE: a function written in a form the import does
 + * not read, and a mode written where it is not read, are refused by name. They
@@ -155,6 +236,13 @@ index 0000000000000000000000000000000000000000..8f940ee3ec1db82c2126cce9279776bc
 +    [{ family: 'quadratic', roots: [1, 3] }, '`roots`'],
 +    [{ family: 'quadratic', a: 1, h: 0, k: 0, roots: '1, 3' }, '`roots`'],
 +    [{ family: 'polynomial', coefficients: [1, 0, 0, 1], roots: [-1] }, '`coefficients` and `roots`'],
++    [{ type: 'quadratic', a: 1, vertex: [2, 3] }, '`vertex`'],
++    [{ type: 'quadratic', a: 1, vertex: { x: 2, y: 3 } }, '`vertex`'],
++    [{ expression: 'x^2+2x+3' }, '`expression`'],
++    [{ type: 'quadratic', a: 1, equation: 'y=x^2+2x+3' }, '`equation`'],
++    [{ formula: 'x^2' }, '`formula`'], [{ type: 'quadratic', zeros: [1, 3] }, '`zeros`'], [{ type: 'quadratic', factors: ['x-1', 'x-3'] }, '`factors`'],
++    [{ type: 'cubic', a: 1, d: 4 }, '`d`'],
++    [{ type: 'cubic', a: 1, b: 0, c: 2, d: 4 }, '`c` and `d`'],
 +  ]) {
 +    assert.throws(() => graph(fn), (error) => error.message.startsWith(`V5 question 1: the function gives ${names}, which MathMaster does not read here`)
 +      && error.message.includes(`leave ${names} out`), JSON.stringify(fn));
@@ -166,20 +254,41 @@ index 0000000000000000000000000000000000000000..8f940ee3ec1db82c2126cce9279776bc
 +  assert.deepEqual(graph({ family: 'quadratic', a: 1, b: 2, h: 3 }).functionSpec, { type: 'quadratic', a: 1, b: 2, h: 3 });
 +  assert.deepEqual(graph({ family: 'quadratic', a: 1, b: 2, k: 4 }).functionSpec, { type: 'quadratic', a: 1, b: 2, k: 4 });
 +  assert.deepEqual(graph({ family: 'absolute', a: 1, b: 2 }).functionSpec, { type: 'absolute', a: 1, b: 2 });
-+  assert.deepEqual(graph({ family: 'linear', m: 2, b: 1, c: 0, roots: [], coefficients: '' }).functionSpec, { type: 'linear', m: 2, b: 1 });
++  assert.deepEqual(graph({ family: 'linear', m: 2, b: 1, c: 0, roots: [], coefficients: '', vertex: [], expression: '', d: 0 }).functionSpec, { type: 'linear', m: 2, b: 1 });
 +});
 +
 +test('every action that takes a function refuses one given by its roots', () => {
 +  let tried = 0;
 +  for (const [action, { question }] of Object.entries(TOOL_ACTION_DATA)) {
 +    for (const field of ['function', 'functionSpec', 'f', 'g']) {
-+      // Function operations reads coefficients and roots of its own.
-+      if (!question[field] || typeof question[field] !== 'object' || action === 'operateOnFunctions') continue;
++      if (!question[field] || typeof question[field] !== 'object') continue;
 +      tried += 1;
 +      assert.throws(() => imported(action, { ...question, [field]: { ...question[field], roots: [1, 3] } }), /the function gives `roots`/, `${action}: ${field}`);
++      assert.throws(() => imported(action, { ...question, [field]: { ...question[field], vertex: [2, 3] } }), /the function gives `vertex`/, `${action}: ${field}`);
 +    }
 +  }
-+  assert.ok(tried >= 19, `${tried} functions`);
++  assert.ok(tried >= 21, `${tried} functions`);
++});
++
++test('function operations keeps the coefficients it reads, and nothing it does not', () => {
++  const { question } = TOOL_ACTION_DATA.operateOnFunctions;
++  const f = (fn) => imported('operateOnFunctions', { ...question, f: fn }).f;
++  assert.deepEqual(f({ type: 'polynomial', coefficients: [1, 2, 3] }).coefficients, [1, 2, 3]);
++  assert.deepEqual(f({ type: 'quadratic', a: 1, b: 2, c: 3, coefficients: [1, 2, 3] }).coefficients, [1, 2, 3]);
++  assert.deepEqual(imported('operateOnFunctions', { ...question, g: { type: 'polynomial', coefficients: [1, 5] } }).g.coefficients, [1, 5]);
++  assert.throws(() => f({ type: 'quadratic', a: 1, b: 2, c: 3 }), /^V5 question 1: the function gives `b` and `c`/);
++  assert.throws(() => f({ type: 'quadratic', a: 1, b: 2 }), /the function gives `b`/);
++  assert.throws(() => f({ type: 'cubic', a: 1, d: 4 }), /the function gives `d`/);
++});
++
++test("a data set's own mode is its commonest value, never the tool's", () => {
++  const { question } = TOOL_ACTION_DATA.analyzeData;
++  const data = (mode) => imported('analyzeData', { ...question, data: { ...question.data, mode } });
++  for (const mode of [5, 0, [2, 5], 'blue', '5']) assert.ok(data(mode), JSON.stringify(mode));
++  for (const mode of ['association', 'correlation', 'lineFit', 'linearFit', 'quadraticFit', 'exponentialFit', 'prediction', 'linearFitPrediction', 'quadraticFitPrediction', 'exponentialFitPrediction', 'squareRootFitPrediction', 'modelCompare']) {
++    assert.throws(() => data(mode), /`data\.mode` is not read there/, mode);
++  }
++  assert.throws(() => imported('fitDataModel', { ...TOOL_ACTION_DATA.fitDataModel.question, data: { ...TOOL_ACTION_DATA.fitDataModel.question.data, mode: 'full' } }), /`data\.mode`/);
 +});
 +
 +test('a card, a transformation and a drawn graph are held to it too, and a lone b they read is kept', () => {
