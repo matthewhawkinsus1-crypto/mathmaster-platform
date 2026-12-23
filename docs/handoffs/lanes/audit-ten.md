@@ -20,11 +20,12 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | ADDITIVE-INVERSE-QUESTION `fbce7ccd2416…`, on main `870b3d781` | **TAKE**, once the lane's full run is clean |
 | ANSWER-CHECK `97d5c7d44137…` | **TAKE**: nothing loads it. Four things owed before any screen shows its "checked" |
 | CARDS-CORRECTIONS `e8d9de5d46ad…` | **TAKE**, switch off. One action to add to its list of faults before the switch goes on |
-| CONTENT-FIXES-2-EXAM `55da3012f078…` and CONTENT-FIXES-3-TO-5-EXAM `3fdced84e4c9…` | **TAKE** for the keys. They will be recut with patch 3 of that lane; this carries over if the questions are the same |
+| CONTENT-FIXES-3-WORDING, recut `e6867112f622…`, and 5-TAGS, recut `1adaa33aafc0…` | **TAKE** for the keys, once the lane's full run is clean. **My TAKE on the earlier cut of 3-WORDING was wrong:** it broke a key. Do not use `fcf3825ec402…` |
+| CONTENT-FIXES-2-EXAM `55da3012f078…` and CONTENT-FIXES-3-TO-5-EXAM, recut `cb8cab550dcc…` | **TAKE** for the keys, once the lane's full run on the new base is clean |
 | IMPORT-KEEPS-EVERY-NUMBER `f56dbc08b00d…`, on main `3c11bfcef` | **TAKE**. Not covered, and already on main: a line's slope or intercept typed as a fraction is lost at import |
 | GEOMETRY-B-PROOF-BUILDER `0db07ae4ef65…`, on GEOMETRY-A2 | **TAKE**, switch off. One thing owed before the switch goes on: a blank row makes the message name the wrong line |
 | CONTENT-FIXES-2-COURSE `70b131577ec0…`, answer keys | **TAKE**. Its note lists one change that is not in the patch |
-| CONTENT-FIXES-5-TAGS `8adae35af667…`, and the answer keys in CONTENT-FIXES-3-WORDING `fcf3825ec402…` | **TAKE** for the keys. No test holds a new key; one is suggested |
+| CONTENT-FIXES-5-TAGS `8adae35af667…`, CONTENT-FIXES-3-WORDING `fcf3825ec402…` | Replaced by the recuts above |
 | SYSTEMS-3X3-LESSON-TEST `f93f0a3a6134…` | **TAKE**. Test file only |
 | HONORS-BUILDER-OFF | **TAKE**; full run clean |
 | GRADER-FUNCTION-NAME-FORMS | **TAKE**; full run clean |
@@ -217,6 +218,22 @@ The rest of this section is the first cut, `8164a218e821…`.
 - INSTRUCTION-ALARMS: a new action, a new name for one, a new question field, a new tool and a new section role each turn it red, 5 of 5.
 - TEST-NETWORK-GUARD: 2 planted faults, 1 red. The green one lets a connection that names both a socket file and a port through; raised, not owed.
 
+## CONTENT-FIXES-3-WORDING, 5-TAGS and 3-TO-5-EXAM, recut (`e6867112f622…`, `1adaa33aafc0…`, `cb8cab550dcc…`): TAKE for the keys
+
+**A correction first.** I passed the cut of 3-WORDING before this one and wrote "no key is wrong". One was, and audit eight found it, not me. In `mm_A2_2B_v2_restricted-quadratic-inverse` the key read `sqrtx` whenever k was 0, so the right inverse was marked wrong. Main has that key right, so the patch would have broken a working question. I missed it twice over: I read only the keys of the answer boxes, and this one belongs to a graph tool; and I sent each key back to its own marker, which a garbled key passes.
+
+**What I ran this time, on patches 3, 4, 5, 2-EXAM and 3-TO-5-EXAM applied in order (trees `f03cd40c3`, `b45030837`, `6139c1f56`, `20454c7fa`, `8b9c28c1b`):**
+
+- **Every stored key in every field, not only the boxes:** 214,380 drawn questions across every Path bank. No key runs a function into its letter, none has two signs in a row, and none has a blank left in it. The old cut fails this check on that one question.
+- **The five questions that ask for an inverse:** 252 functions, answers I worked out from the function, typed in forms of my own. All 7 answers the old cut lost are back, and the result is the same as before patch 3. No wrong answer is taken.
+- **The other graph keys:** every one of 31,000 plotted points is on its function. In the tool questions, patches 3 to 5 change marked values in seven versions: five are the same inverse written more plainly, and two number lines draw new numbers. Those two agree with their prompts, 400 of 400 draws.
+- **Between the cuts,** eleven questions differ. Ten change words, signs or the numbers drawn. The eleventh is the key above.
+- **Planted faults:** 5 of 6 red, the old key among them. Green: a wrong key in `linear-reflection-write`, in the ten test files that name these questions or run the answer sweep. **Suggested, not a condition:** the new test on typed inverses should cover all five questions, not one.
+- **Gates here:** five ledgers 0, each on its own base; lint 0; 418 of 418. **Not run by me:** the full suite. The lane's is queued.
+- **39 or 49 versions:** my 39 came from 25 draws of each version, comparing each box's stored key. With 40 draws the same count gives 41 on the old cut and 42 on this one. The lane's 49 must compare something more; both are counts of new numbers or spelling, not of wrong keys.
+
+**Already on main, not from these patches:** the inverse box refuses some right answers in another form: `x^2-6x+6` for `(x-3)^2-3`, `1+2/x` for `2/x+1`, and `(x-3)^(1/2)+2` for a root. An answer that starts `y=` is refused too, but the question asks for f⁻¹(x) notation.
+
 ## IMPORT-KEEPS-EVERY-NUMBER (sha256 `f56dbc08b00d…`, on main `3c11bfcef`, tree `4b4ef3b5c89a`): TAKE
 
 One source file, used only when a lesson is imported. No switch.
@@ -361,7 +378,7 @@ I compared it line by line with the cut in the next section. In the server's cod
 - **Gates here:** trees and sha256s match for all three patches; ledger from main 0, lint 0, build 0, first load within its limit. 50 of 50 emulator tests in the files that name blank answers. Its browser check passes. **Not run by me:** the full platform suite on this cut. The lane's is clean (22,133 pass, 2 skipped).
 - The two patches behind it have the same lines as before, apart from their ledger records.
 
-## CONTENT-FIXES-5-TAGS (sha256 `8adae35af667…`, tree `ba618da98`), and the keys in CONTENT-FIXES-3-WORDING (sha256 `fcf3825ec402…`, tree `bf18bda3c`): TAKE for the answer keys
+## CONTENT-FIXES-5-TAGS (sha256 `8adae35af667…`, tree `ba618da98`), and the keys in CONTENT-FIXES-3-WORDING (sha256 `fcf3825ec402…`, tree `bf18bda3c`): replaced; the TAKE on 3-WORDING was wrong
 
 The words are with audit eight. I applied patches 3, 4 and 5 in order; all three trees match, and each one's ledger is 0 on its own base.
 
@@ -369,7 +386,7 @@ The words are with audit eight. I applied patches 3, 4 and 5 in order; all three
 - **Every question patches 3 to 5 touch:** 14,774 draws. No typed or chosen key is refused. 34 "wrong" tries were accepted, and all of those I looked at are the same answer in another form, such as `x` for `x^1`.
 - **The intercepts question that is now plotted:** 150 draws. The right plot is right every time; swapped points, swapped coordinates, a wrong sign and a blank are wrong every time.
 - **The ladder and the discount:** worked by hand, right.
-- **To correct in the note for patch 3:** it says the key changes in seven families. With the same draws, the key changes in 39 versions. In most, the rule is the same and only the numbers drawn are new, because zero terms are now left out or tax rates are more real. No key is wrong. The words "in seven" are. Patch 4 also changes the numbers of one, `mm_gen_6_6_4G_fraction-money`; the rule is the same.
+- **To correct in the note for patch 3:** it says the key changes in seven families. With the same draws, the key changes in 39 versions. In most, the rule is the same and only the numbers drawn are new, because zero terms are now left out or tax rates are more real. ~~No key is wrong.~~ One key was wrong; see the recut above. The words "in seven" are wrong too. Patch 4 also changes the numbers of one, `mm_gen_6_6_4G_fraction-money`; the rule is the same.
 - **Planted faults:** I broke seven of the new keys at once (a triangle's angle, a segment's length, a reflection called a rotation, the ladder, the discount and two more) and ran the 102 test files that read the question bank. Three went red, and only because the files' bytes had changed. Rebuild the copies and nothing would be red. **Suggested, not a condition:** one test that works out each new key from the question's own numbers.
 - **Work in progress:** not checked by running. The questions' ids and families do not move.
 - 463 of 463 in the test files the three patches change; lint 0. **Not run by me:** the full platform suite. The lane's is clean on this tree.
