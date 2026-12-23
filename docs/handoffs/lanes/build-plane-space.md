@@ -314,7 +314,24 @@ finished 04:58:53Z
 
 ### PLANE-SPACE-5-TEACHER
 
-The gates for this patch have not finished yet. This page is updated when they do.
+```
+PATCH PLANE-SPACE-5-TEACHER  head 30eb5ff9baa3ab3d6585f68a0b4a4c00dd781bdd  tree e43b3cb7b34e9bc8bb85e7f45b164a0848d39b4e
+started 06:14:49Z
+lint: exit 0 ; lines naming planeSpace: 0
+tests/tools: exit 0 ; # tests 2081 # pass 2081 # fail 0 # skipped 0 
+off build: exit 0 ; files 783
+off build against main's, every file: diff exit 0 ; lines of difference 0
+first load, off: exit 0 ; signIn: 133.7 KB gzip in 19 files studentHome: 691.0 KB gzip in 193 files teacherHome: 802.0 KB gzip in 232 files First-load budget: within baseline. 
+on build: exit 0 ; files 789
+first load, on: exit 0 ; signIn: 133.7 KB gzip in 19 files studentHome: 691.2 KB gzip in 194 files teacherHome: 802.3 KB gzip in 233 files First-load budget: within baseline. 
+on build, files naming the tool: 5 ; PlaneSpace-C76a_Jme.css 5420B PlaneSpace-DuPfc-_H.js 26024B planeSpace-BGfJAenb.js 1938B planeSpace-DzU5UBiK.js 221B planeSpaceMath-BB2tU0wm.js 10137B 
+build:firebase: exit 0
+functions manifest against main: exit 0 ; functions: 280 function(s) at origin/main, 280 in this checkout. Every function's definition is identical. 
+check:writing: exit 0 ; Every text over a limit is on the list (7899 lines).
+audit:theme-colors: exit 0 ; Theme color audit passed (133 black/white, 82 light-palette and 41 indirect legacy groups; reductions are allowed).
+test:platform: exit 0 ; # tests 22137 # pass 22135 # fail 0 # cancelled 0 # skipped 2 # todo 0  ; real	62m53.493s
+finished 07:23:20Z
+```
 
 ### PLANE-SPACE-6-SERVER
 
