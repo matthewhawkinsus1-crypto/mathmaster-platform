@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/ci-repair-question-clock.md b/docs/plans/switch-ledger/notes/ci-repair-question-clock.md
 new file mode 100644
-index 000000000..936784732
+index 000000000..d79bfbb5b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/ci-repair-question-clock.md
 @@ -0,0 +1,31 @@
@@ -19,7 +19,7 @@ index 000000000..936784732
 +The same happened, less often, once something was saved: a new copy of the records put the clock back to the
 +stored time and dropped the seconds since.
 +
-+**The fix.** `src/app/student/activeTimeCarry.js`: another question or lesson takes its stored time; a stored
++**The fix.** `src/app/student/activeTimeCarry.js`: another question, lesson or student takes its stored time; a stored
 +time that went down is a reset (a teacher's reset writes an empty record) and is followed; otherwise the larger
 +of the clock and the stored time stands.
 +
@@ -37,31 +37,31 @@ index 000000000..936784732
 +kept from draw to draw.
 diff --git a/docs/plans/switch-ledger/src/app/student/activeTimeCarry.js.json b/docs/plans/switch-ledger/src/app/student/activeTimeCarry.js.json
 new file mode 100644
-index 000000000..775c37bab
+index 000000000..8e340a9b0
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/student/activeTimeCarry.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"7aa72721db653fdb","at":"+1,34 (added)","box":"d","what":"a fix (it needs the owner's yes, asked through the integrator on 23 December 2026: a student's time on a question is saved larger than before): new, imported only by useActiveTimeClock.js: what the question clock reads after a draw: another question or lesson takes its stored time, a stored time that went down is a reset, otherwise the larger of the clock and the stored time; tests/platform/studentQuestionClockKeepsCounting.test.mjs"}
++{"key":"93398b0d9f1a03cf","at":"+1,35 (added)","box":"d","what":"a fix (it needs the owner's yes, asked through the integrator on 23 December 2026: a student's time on a question is saved larger than before): new, imported only by useActiveTimeClock.js: what the question clock reads after a draw: another question, lesson or student takes its stored time, a stored time that went down is a reset, otherwise the larger of the clock and the stored time; tests/platform/studentQuestionClockKeepsCounting.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/student/useActiveTimeClock.js.json b/docs/plans/switch-ledger/src/app/student/useActiveTimeClock.js.json
 new file mode 100644
-index 000000000..f2f39e739
+index 000000000..a80de288d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/student/useActiveTimeClock.js.json
 @@ -0,0 +1,6 @@
 +[
++{"key":"69a1a0a28077edcd","at":"+18,2","box":"d","what":"a fix (it needs the owner's yes, asked through the integrator on 23 December 2026: a student's time on a question is saved larger than before): a ref holding what the last draw saw (whose question, which one, and its stored time); tests/platform/studentQuestionClockKeepsCounting.test.mjs"},
 +{"key":"988124f017ebf0bb","at":"+21,2","box":"d","what":"a fix (it needs the owner's yes, asked through the integrator on 23 December 2026: a student's time on a question is saved larger than before): comment only: why the stored time is not simply taken on each new records object; tests/platform/studentQuestionClockKeepsCounting.test.mjs"},
-+{"key":"de1a06197e0bd2d0","at":"+24,8","box":"d","what":"a fix (it needs the owner's yes, asked through the integrator on 23 December 2026: a student's time on a question is saved larger than before): the clock no longer goes back to the stored time (0 while nothing is saved) on every redraw; it asks activeTimeCarry.js, so the seconds since the question was shown are kept. The effect runs when it did; tests/platform/studentQuestionClockKeepsCounting.test.mjs"},
-+{"key":"e443f4e5d11db8b3","at":"+18,2","box":"d","what":"a fix (it needs the owner's yes, asked through the integrator on 23 December 2026: a student's time on a question is saved larger than before): a ref holding what the last draw saw (which question, and its stored time); tests/platform/studentQuestionClockKeepsCounting.test.mjs"},
++{"key":"a3a951cc4dc4af1c","at":"+24,9","box":"d","what":"a fix (it needs the owner's yes, asked through the integrator on 23 December 2026: a student's time on a question is saved larger than before): the clock no longer goes back to the stored time (0 while nothing is saved) on every redraw; it asks activeTimeCarry.js, so the seconds since the question was shown are kept. The effect runs when it did, and when the student changes; tests/platform/studentQuestionClockKeepsCounting.test.mjs"},
 +{"key":"eaa0dc04d8a4485f","at":"+10","box":"d","what":"a fix (it needs the owner's yes, asked through the integrator on 23 December 2026: a student's time on a question is saved larger than before): the import of the rule; tests/platform/studentQuestionClockKeepsCounting.test.mjs"}
 +]
 diff --git a/src/app/student/activeTimeCarry.js b/src/app/student/activeTimeCarry.js
 new file mode 100644
-index 000000000..f9a3257d6
+index 000000000..731584407
 --- /dev/null
 +++ b/src/app/student/activeTimeCarry.js
-@@ -0,0 +1,34 @@
+@@ -0,0 +1,35 @@
 +/*
 + * WHAT A STUDENT'S CLOCK ON A QUESTION READS AFTER THE PAGE IS DRAWN.
 + *
@@ -73,7 +73,8 @@ index 000000000..f9a3257d6
 + * the last draw.
 + *
 + * The rule, in order:
-+ *   - another question or another lesson is on screen: its stored time;
++ *   - another question, another lesson or another student is on screen: its
++ *     stored time;
 + *   - the stored time for this question went down since the last draw: the
 + *     record was started again (a teacher's reset, the preview clearing its
 + *     own): the stored time;
@@ -97,7 +98,7 @@ index 000000000..f9a3257d6
 +  };
 +};
 diff --git a/src/app/student/useActiveTimeClock.js b/src/app/student/useActiveTimeClock.js
-index 537f865e1..bc171faaa 100644
+index 537f865e1..e2cd79178 100644
 --- a/src/app/student/useActiveTimeClock.js
 +++ b/src/app/student/useActiveTimeClock.js
 @@ -7,6 +7,7 @@
@@ -108,34 +109,36 @@ index 537f865e1..bc171faaa 100644
  
  export function useActiveTimeClock({
    user, activeView, activeAssignmentId, currentQuestionIndex, lastActivityRef, liveSessionActiveSecondsRef,
-@@ -14,9 +15,20 @@ export function useActiveTimeClock({
+@@ -14,10 +15,21 @@ export function useActiveTimeClock({
  }) {
    const [isIdle, setIsIdle] = useState(false);
    const lastPointerRef = useRef(null);
-+  // What the last draw saw: which question, and the time stored for it.
++  // What the last draw saw: whose question, which one, and the time stored for it.
 +  const lastDrawRef = useRef(null);
  
 +  // The records are a new object on many draws (always, while nothing is
 +  // saved), so the stored time is not simply taken: activeTimeCarry.js.
    useEffect(() => {
 -    activeTimeRef.current = getModuleTime(activeWorkingTracker, currentQuestionIndex);
+-  }, [activeAssignmentId, currentQuestionIndex, activeWorkingTracker]);
 +    const next = activeTimeAfterDraw({
-+      shown: `${activeAssignmentId}|${currentQuestionIndex}`,
++      shown: `${user?.id}|${activeAssignmentId}|${currentQuestionIndex}`,
 +      stored: getModuleTime(activeWorkingTracker, currentQuestionIndex),
 +      clock: activeTimeRef.current,
 +      last: lastDrawRef.current,
 +    });
 +    lastDrawRef.current = next.last;
 +    activeTimeRef.current = next.clock;
-   }, [activeAssignmentId, currentQuestionIndex, activeWorkingTracker]);
++  }, [user?.id, activeAssignmentId, currentQuestionIndex, activeWorkingTracker]);
  
    useEffect(() => {
+     if (user?.role !== 'student' || activeView !== 'assignment') {
 diff --git a/tests/platform/studentQuestionClockKeepsCounting.test.mjs b/tests/platform/studentQuestionClockKeepsCounting.test.mjs
 new file mode 100644
-index 000000000..5890fb164
+index 000000000..96947878c
 --- /dev/null
 +++ b/tests/platform/studentQuestionClockKeepsCounting.test.mjs
-@@ -0,0 +1,180 @@
+@@ -0,0 +1,195 @@
 +// A STUDENT'S CLOCK ON A QUESTION COUNTS FROM WHEN THE QUESTION IS FIRST SHOWN.
 +//
 +// The clock (src/app/student/useActiveTimeClock.js) took its start from the
@@ -194,7 +197,7 @@ index 000000000..5890fb164
 +    pendingAssignmentSecondsRef: { current: 0 },
 +  };
 +  const propsFor = (next) => ({
-+    user: student,
++    user: next.user ?? student,
 +    activeView: 'assignment',
 +    activeAssignmentId: next.assignmentId ?? assignmentId,
 +    currentQuestionIndex: next.index ?? index,
@@ -278,6 +281,21 @@ index 000000000..5890fb164
 +  page.close();
 +});
 +
++test('another student on the same question of the same lesson starts from their own stored time', () => {
++  // A sign-in that changes the student with the lesson still open, and nothing saved for either.
++  const page = open({ tracker: {} });
++  page.seconds(9);
++  page.draw({ tracker: {}, user: { role: 'student', id: 's-another-made-up' } });
++  assert.equal(page.clock(), 0, 'the next student does not inherit 9 seconds');
++  page.seconds(2);
++  page.draw({ tracker: {}, user: { role: 'student', id: 's-another-made-up' } });
++  assert.equal(page.clock(), 2);
++  // The same student as a new object (the profile was read again) is the same student.
++  page.draw({ tracker: {}, user: { role: 'student', id: 's-another-made-up', profile: {} } });
++  assert.equal(page.clock(), 2);
++  page.close();
++});
++
 +test('a stored time that goes down is a reset, and the clock follows it', () => {
 +  // A teacher's reset of the question, or the preview's own clearing: the record starts again.
 +  const page = open({ tracker: { 0: { timeSpent: 300 } } });
@@ -312,7 +330,7 @@ index 000000000..5890fb164
 +  const clock = readFileSync(new URL('../../src/app/student/useActiveTimeClock.js', import.meta.url), 'utf8');
 +  assert.match(clock, /import \{ activeTimeAfterDraw \} from '\.\/activeTimeCarry\.js';/);
 +  assert.doesNotMatch(clock, /activeTimeRef\.current = getModuleTime\(activeWorkingTracker, currentQuestionIndex\);/, 'the stored time is no longer taken on every new tracker object');
-+  assert.match(clock, /\}, \[activeAssignmentId, currentQuestionIndex, activeWorkingTracker\]\);/, 'the effect runs when it did');
++  assert.match(clock, /\}, \[user\?\.id, activeAssignmentId, currentQuestionIndex, activeWorkingTracker\]\);/, 'the effect runs when it did, and when the student changes');
 +  const app = readFileSync(new URL('../../src/App.jsx', import.meta.url), 'utf8');
 +  assert.match(app, /: tracker\[activeAssignmentId\] \|\| \{\};/, 'App still makes a new empty object when nothing is saved: the clock must not depend on its identity');
 +});

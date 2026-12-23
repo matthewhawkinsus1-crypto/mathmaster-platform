@@ -347,7 +347,15 @@ repaired. Read by: the gradebook's "Time:" per question, the "rapid correct" cou
 "unusually fast" in the live monitor, support dashboard and student drawer, and "viewed" in
 case review.
 
-**First load.** The main `App` chunk grows about 0.14 kB gzip; sign-in is unchanged.
+**On the real student screen** (Chromium, the teacher-workflow harness, a made-up student):
+thinking, typing a first try, correcting it and submitting after 19 seconds saved 1 second on
+main and 17 with the patch; after 35 seconds, 2 against 35. The time is lost at each keystroke.
+
+**First load** (audit eleven's exact count, first cut, gzip bytes): sign-in 8 fewer, student
+133 more, teacher 128 more.
+
+**Second cut.** Audit eleven asked for the browser run; the student is also now part of what
+tells one question from another.
 
 **It needs the owner's yes** (the sentence for him is at the top of the patch's `.md`), and it
 is at audit eleven.
@@ -369,7 +377,7 @@ as a pull request the integrator opens. At audit four.
 | `browser-driver-page-trail.patch` | `33ebcaef…` | audit four: take |
 | `browser-driver-page-trail-2.patch` | `f185ff74…` | audit four: take |
 | `tests-affected-shallow-clone.patch` (second cut) | `89212a65…` | audit four: take |
-| `question-clock-counts-in-full.patch` | `82ea56b1…` | at audit eleven; needs the owner's yes |
+| `question-clock-counts-in-full.patch` (second cut) | `a8a33341…` | at audit eleven again (first cut: take with changes); needs the owner's yes |
 | `platform-tests-full-history.patch` | `dda6c5aa…` | at audit four; owner's yes given (Q255) |
 
 Nothing is on main. Each reaches main only as a pull request the integrator opens on the owner's
