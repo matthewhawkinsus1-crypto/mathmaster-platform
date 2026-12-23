@@ -261,7 +261,7 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
             {turning ? (
               <>
                 <strong>Where you are</strong>
-                <span>{said || (tellsHowTheyMeet ? 'All three planes meet in one point. Each move keeps that point where it is.' : 'Choose a plane and make a move.')} </span>
+                <span>{said || 'All three planes meet in one point. Each move keeps that point where it is.'} </span>
                 <span data-plane-space-alone={tellsHowTheyMeet ? alone : undefined}>{said || !tellsHowTheyMeet ? '' : `${alone} of 3 equations ${alone === 1 ? 'names' : 'name'} one letter alone.`}</span>
               </>
             ) : (

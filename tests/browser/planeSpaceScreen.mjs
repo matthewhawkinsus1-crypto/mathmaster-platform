@@ -269,14 +269,18 @@ for (const role of ['practice', 'dol', 'test']) {
   const withheld = role !== 'practice';
   const region = page.locator('[data-plane-space-description]');
   const COUNT = /of 3 equations/;
+  // The task's premise is said in every role: it is true of every system given here and is no verdict
+  // on the student's work (the integrator's ruling). What is held back is whatever changes with the work.
+  const PREMISE = 'All three planes meet in one point. Each move keeps that point where it is.';
+  assert.ok((await region.innerText()).includes(PREMISE), `${role}: the premise is said before the first move`);
+  const changing = async () => (await toolWords(page)).replace(PREMISE, '');
   // Before any move.
   if (withheld) {
-    assert.doesNotMatch(await toolWords(page), TELLS, `${role}, before a move: nothing tells how the planes meet`);
+    assert.doesNotMatch(await changing(), TELLS, `${role}, before a move: nothing else tells how the planes meet`);
     assert.doesNotMatch(await toolWords(page), COUNT, `${role}, before a move: no count of letters alone`);
     assert.equal(await page.locator('[data-plane-space-alone]').count(), 0, 'the count is not in the page at all');
     assert.equal(await page.locator(ROOT).getAttribute('data-plane-space-meeting'), 'withheld');
   } else {
-    assert.match(await region.innerText(), /All three planes meet in one point\./);
     assert.match(await region.innerText(), COUNT);
   }
   // After a move, by keyboard.
