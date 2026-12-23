@@ -1,0 +1,174 @@
+From 82a78017aeae0e8ad048b7ad649750c87de35673 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 22:46:04 +0000
+Subject: [PATCH] Home asks for a class only when there is one to choose
+
+A teacher who teaches none of the school's classes was told to "Choose a
+class above", with none to choose. The sentence is left out for them.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../switch-ledger/notes/no-class-to-choose.md | 11 +++
+ .../switch-ledger/src/TeacherHome.jsx.json    |  1 +
+ src/TeacherHome.jsx                           |  3 +-
+ .../noClassToChooseJourneys.mjs               | 75 +++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 6 files changed, 96 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/no-class-to-choose.md
+ create mode 100644 tests/browser/teacherWorkflow/noClassToChooseJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 660c428bb80036e0e332a38c7aee591ce788a04a..725842daa52b4d049cdb37c5536c555b0ea01802 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -1052,6 +1052,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/repairAnswerBesideButtonJourneys.mjs
++      - name: Home asks for a class only when there is one to choose
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/noClassToChooseJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/no-class-to-choose.md b/docs/plans/switch-ledger/notes/no-class-to-choose.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..a5a7f29e2cb539284ae7cb0e67ba788d3e4a2c0e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/no-class-to-choose.md
+@@ -0,0 +1,11 @@
++# Home asks for a class only when there is one (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** a teacher who teaches none of the school's classes read, on Home, "Choose a class above to include this week's learning-path completion." The class bar above said "No classes yet."
++
++**What changes:** that sentence is left out for a teacher who has no class of their own. No new words.
++
++**What does not:** Home for any teacher with a class, and the rest of the card.
++
++Held by `tests/browser/teacherWorkflow/noClassToChooseJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/TeacherHome.jsx.json b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
+index 5e586722781de3cae494febd24a1e9833f7b16eb..c9ae0b92ac409a7be0bb061c707f754d657fdcf8 100644
+--- a/docs/plans/switch-ledger/src/TeacherHome.jsx.json
++++ b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"106085f8b6d38ecd","at":"+191,2","box":"a","what":"Home asks for a class only when there is one, for the owner's yes (notes/no-class-to-choose.md)"},
+ {"key":"135512eb64c1085f","at":"+155","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
+ {"key":"205b59fcf03ee441","at":"+267","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach, and is told to ask the administrator instead of being sent to a screen they do not have. For everyone, Home says so when its controls are for the class in session and not the class chosen."},
+ {"key":"25a90a146dab0679","at":"+351","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
+diff --git a/src/TeacherHome.jsx b/src/TeacherHome.jsx
+index 262eac7e918f54b691de872761a4bc99ed399621..5c6b5b90686deb93d1aaf57a6acda3d306682851 100644
+--- a/src/TeacherHome.jsx
++++ b/src/TeacherHome.jsx
+@@ -193,7 +193,8 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+   const attentionQueue = (
+     <NeedsAttentionQueue
+       queue={needsAttention}
+-      completionCoverage={needsAttentionCompletionCoverage}
++      // With no class of their own there is no path completion to wait for, and no class to choose.
++      completionCoverage={needsAttentionCompletionCoverage || noClassOfTheirs}
+       academicCoverage={needsAttentionAcademicCoverage}
+       onOpenStudent={onOpenStudent}
+       onOpenWeeklyPath={onOpenWeeklyPath}
+diff --git a/tests/browser/teacherWorkflow/noClassToChooseJourneys.mjs b/tests/browser/teacherWorkflow/noClassToChooseJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..b0453cb9430562027567e8f059dcf1d0b60ddc67
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/noClassToChooseJourneys.mjs
+@@ -0,0 +1,75 @@
++// HOME ASKS A TEACHER TO CHOOSE A CLASS ONLY WHEN THERE IS ONE TO CHOOSE.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/noClassToChooseJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// Home's attention card ended "Choose a class above to include this week's
++// learning-path completion" for a teacher whose class bar says "No classes
++// yet." On a laptop and a phone: a teacher with classes still reads it; a
++// teacher who teaches none of the school's classes does not, and the card itself
++// stays. In a school with no class at all the card lists that as an alert and
++// never asked; it is held here so that it never does.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label) => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}`);
++  if (!ok) failures.push(label);
++};
++const STORE = 'mm-teacher-workflow-harness-db-v1';
++const ASKED = 'Choose a class above to include this week’s learning-path completion.';
++
++for (const [width, height] of [[1366, 768], [390, 844]]) {
++  const label = width > 640 ? 'laptop' : 'phone';
++  const open = async (query) => {
++    const context = await newSchoolContext(browser, { viewport: { width, height } });
++    const page = await context.newPage();
++    page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++    await page.goto(`${PAGE}?reset=1${query}`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++    return { context, page };
++  };
++  const card = (page) => page.locator('section').filter({ has: page.getByRole('heading', { name: /^(Live classroom ready|Needs your attention)$/ }) }).last();
++  const read = async (page, name) => {
++    await card(page).waitFor({ timeout: 60000 });
++    await page.waitForTimeout(2500);
++    await card(page).scrollIntoViewIfNeeded();
++    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${name}-${label}.png`) });
++    return card(page).innerText();
++  };
++
++  const school = await open('');
++  await school.page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++  check((await read(school.page, 'with-classes')).includes(ASKED), `${label}: a teacher with classes is asked to choose one`);
++  // The same school before it has a class.
++  await school.page.addInitScript((key) => {
++    const saved = localStorage.getItem(key);
++    if (saved) localStorage.setItem(key, JSON.stringify(JSON.parse(saved).filter(([where]) => !/^(classes|users|students|grades|assignments|livePresence|presence)\//.test(where))));
++  }, STORE);
++  await school.page.goto(PAGE, { waitUntil: 'domcontentloaded' });
++  await school.page.getByText('No classes yet.').waitFor({ timeout: 60000 });
++  check(!(await read(school.page, 'no-class-at-all')).includes('Choose a class'), `${label}: with no class in the school, nobody is asked to choose one`);
++  await school.context.close();
++
++  const theirs = await open('&colleague=all');
++  await theirs.page.getByText('No classes yet.').waitFor({ timeout: 60000 });
++  check(!(await read(theirs.page, 'none-of-theirs')).includes('Choose a class'), `${label}: a teacher who teaches none of the classes is not asked to choose one`);
++  await theirs.context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nHome asks for a class only when there is one to choose.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index 8dfd8384e1a0ded32b5a1f02d3051890cd37f5d0..6742a9d7854fbcd5279b491a193fd69a7623c4a6 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -177,6 +177,8 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/combineSameNumberJourneys']],
+   // Teacher review: what staging says is under its button.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/repairAnswerBesideButtonJourneys']],
++  // Row 550: Home asks for a class only when there is one to choose
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/noClassToChooseJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   // A saved scratchpad drawing is there when it is opened again (polish walk row 494).
+-- 
+2.43.0
+

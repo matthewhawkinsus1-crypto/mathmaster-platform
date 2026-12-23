@@ -1,0 +1,845 @@
+From 82e62d0b51a0a44d617f1e2eb4599f7bf33a6cac Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 20:10:13 +0000
+Subject: [PATCH] Polish batch eleven
+
+One commit for these patches of the polish fixes lane, each audited on its own:
+- SESSIONS-PER-WEEK-NAMED (17cf9bfd0aa0)
+- BELL-TIMES-FOLLOW-THE-DAY (08e235ba3fb2)
+- AWARD-BUTTON-SAYS-AWARD (a6dbbea1e9be)
+- CONVERSATION-NAMES-THE-STUDENT (d2e0e45f45be)
+- STATUS-UNDER-ITS-HEADING (5fb38ff024f3)
+- PREVIEW-SECTION-NAMED (f7a3e1b3a1fa)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    | 30 ++++++++
+ .../notes/award-button-says-award.md          | 11 +++
+ .../notes/bell-times-follow-the-day.md        | 11 +++
+ .../notes/conversation-names-the-student.md   | 11 +++
+ .../notes/preview-section-named.md            | 11 +++
+ .../notes/sessions-per-week-named.md          | 11 +++
+ .../notes/status-under-its-heading.md         | 11 +++
+ .../src/ClassroomManagerV2.jsx.json           |  1 +
+ .../teacher/ClassPointsAwardDialog.jsx.json   |  6 ++
+ .../teacher/ClassScheduleSettings.jsx.json    |  3 +-
+ .../teacher/LessonPreflightModal.jsx.json     |  1 +
+ .../teacher/WeeklyPathControls.jsx.json       |  6 ++
+ .../teacher/WorthAConversation.jsx.json       |  4 ++
+ src/ClassroomManagerV2.jsx                    |  2 +-
+ .../teacher/ClassPointsAwardDialog.jsx        |  6 +-
+ .../teacher/ClassScheduleSettings.jsx         |  9 ++-
+ .../teacher/LessonPreflightModal.jsx          |  4 +-
+ src/components/teacher/WeeklyPathControls.jsx |  9 ++-
+ src/components/teacher/WorthAConversation.jsx |  3 +-
+ .../awardButtonSaysAwardJourneys.mjs          | 68 +++++++++++++++++++
+ .../bellTimesFollowTheDayJourneys.mjs         | 65 ++++++++++++++++++
+ .../conversationNamesTheStudentJourneys.mjs   | 53 +++++++++++++++
+ .../previewSectionNamedJourneys.mjs           | 67 ++++++++++++++++++
+ .../sessionsPerWeekNamedJourneys.mjs          | 66 ++++++++++++++++++
+ .../statusUnderItsHeadingJourneys.mjs         | 56 +++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs | 12 ++++
+ 26 files changed, 527 insertions(+), 10 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/award-button-says-award.md
+ create mode 100644 docs/plans/switch-ledger/notes/bell-times-follow-the-day.md
+ create mode 100644 docs/plans/switch-ledger/notes/conversation-names-the-student.md
+ create mode 100644 docs/plans/switch-ledger/notes/preview-section-named.md
+ create mode 100644 docs/plans/switch-ledger/notes/sessions-per-week-named.md
+ create mode 100644 docs/plans/switch-ledger/notes/status-under-its-heading.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/ClassPointsAwardDialog.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/WorthAConversation.jsx.json
+ create mode 100644 tests/browser/teacherWorkflow/awardButtonSaysAwardJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/bellTimesFollowTheDayJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/conversationNamesTheStudentJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/previewSectionNamedJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/sessionsPerWeekNamedJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/statusUnderItsHeadingJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 7e35ccc358c4e4cd2bad06f7e4f6aab54968d81b..0918db96ad83aa3b70f505dd748d073a3b2ec79a 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -992,6 +992,36 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/periodOnceInChoicesJourneys.mjs
++      - name: Sessions per week, each button says its own number
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/sessionsPerWeekNamedJourneys.mjs
++      - name: The bell times follow the day just chosen
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/bellTimesFollowTheDayJourneys.mjs
++      - name: The award button says what it does
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/awardButtonSaysAwardJourneys.mjs
++      - name: Worth a conversation names the student as a person would
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/conversationNamesTheStudentJourneys.mjs
++      - name: The Google Classroom status stands under its heading
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/statusUnderItsHeadingJourneys.mjs
++      - name: The Section menu of the student preview has a name
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/previewSectionNamedJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/award-button-says-award.md b/docs/plans/switch-ledger/notes/award-button-says-award.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..666fc2e38b4704df3b7b7fe899b39fc788927692
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/award-button-says-award.md
+@@ -0,0 +1,11 @@
++# The award button says what it does (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** in "+ Points", pressing "Award +1" with no reason chosen turned the button into "Retry", though nothing had been sent.
++
++**What changes, for a teacher giving Class Points:** the button still says "Award +1" beside the message that asks for a reason.
++
++**What does not:** after a send that did fail, the button says "Retry", as before. How points are sent and counted is the same.
++
++Held by `tests/browser/teacherWorkflow/awardButtonSaysAwardJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/bell-times-follow-the-day.md b/docs/plans/switch-ledger/notes/bell-times-follow-the-day.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..a89a213b398b0b0e132b96eb916974b6b37ad560
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/bell-times-follow-the-day.md
+@@ -0,0 +1,11 @@
++# The bell times follow the day just chosen (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** on Class & Bell Schedule, after "Use B Day Today" the times below stayed on A Day, so B Day times could be typed into A Day.
++
++**What changes, for a teacher setting bell times:** the times below move to the day just chosen. After "Clear Today Override" they go back to the day the week's pattern gives.
++
++**What does not:** the teacher can still press either tab. What is saved is the same.
++
++Held by `tests/browser/teacherWorkflow/bellTimesFollowTheDayJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/conversation-names-the-student.md b/docs/plans/switch-ledger/notes/conversation-names-the-student.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..2d93bf1b0cc5a1a4382ffdf97ff1627e3a54ccc7
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/conversation-names-the-student.md
+@@ -0,0 +1,11 @@
++# Worth a conversation names the student as a person would (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** for a student with nothing to look at, "Worth a conversation" read "Nothing from Ellis, Gray's attempts needs attention."
++
++**What changes, for a teacher who opens a student from Home or Grades:** it reads "Nothing from Gray Ellis's attempts needs attention."
++
++**What does not:** lists and headings still write the last name first.
++
++Held by `tests/browser/teacherWorkflow/conversationNamesTheStudentJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/preview-section-named.md b/docs/plans/switch-ledger/notes/preview-section-named.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..8eda711d9f348ac8179f638c22b8d5a7a084c744
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/preview-section-named.md
+@@ -0,0 +1,11 @@
++# The Section menu of the student preview has a name (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** in the review before assigning, the word "Section" stood above the preview's menu but was not tied to it, so the menu had no name for a screen reader.
++
++**What changes, for a teacher who uses a screen reader, or presses the word:** the menu is named "Section", and a press on the word goes to it.
++
++**What does not:** nothing looks different, and the preview shows the same.
++
++Held by `tests/browser/teacherWorkflow/previewSectionNamedJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/sessions-per-week-named.md b/docs/plans/switch-ledger/notes/sessions-per-week-named.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..da76252475e84e702905a1aca7357c6c486cefb2
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/sessions-per-week-named.md
+@@ -0,0 +1,11 @@
++# Sessions per week: each button says its own number (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** on Weekly Path, a press on the words "Sessions per week" set the class to 3 sessions, and that was saved at once. A screen reader also read the first button, 3, as "Sessions per week" and the sentence below it.
++
++**What changes, for a teacher setting a class's week:** a press on the words does nothing. Each button is read as its number, in a group named "Sessions per week".
++
++**What does not:** nothing looks different. The buttons choose what they did, and are saved as they were.
++
++Held by `tests/browser/teacherWorkflow/sessionsPerWeekNamedJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/status-under-its-heading.md b/docs/plans/switch-ledger/notes/status-under-its-heading.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..36fc1a43843e75b23f35af6d04501b1394715470
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/status-under-its-heading.md
+@@ -0,0 +1,11 @@
++# The Google Classroom status stands under its heading (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** on Google Classroom, step 1, "Not connected" was centered under a longer heading, so it looked indented.
++
++**What changes, for a teacher:** the status starts where its heading starts.
++
++**What does not:** the words, the button and the connection are the same.
++
++Held by `tests/browser/teacherWorkflow/statusUnderItsHeadingJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json b/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json
+index 539d4456889850f67d6c13cc7c22cd86b1c320d3..f312e46c651df641b7f5f6421d3742ef8b653392 100644
+--- a/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json
++++ b/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json
+@@ -11,6 +11,7 @@
+ {"key":"73b9c3b96a84b066","at":"+1154","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
+ {"key":"7582c69ae1b0b13d","at":"+542","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
+ {"key":"87bd14ead62f2b7e","at":"+1267","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
++{"key":"93d0e4e0f244f30c","at":"+639","box":"a","what":"Not connected starts where its heading starts, for the owner's yes (notes/status-under-its-heading.md)"},
+ {"key":"96d91fce60ec933c","at":"+408,2","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
+ {"key":"a4960341f28d16e9","at":"+378","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
+ {"key":"b77184d094f39fbd","at":"+630","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassPointsAwardDialog.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassPointsAwardDialog.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..d82d0e8da9c2aa442fe7636aa1c8c1359c72299b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/ClassPointsAwardDialog.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"31cf1f15ee2ddd1f","at":"+115","box":"a","what":"The award button says Retry only after a send that failed, for the owner's yes (notes/award-button-says-award.md)"},
++{"key":"b1215cd0105d2d1f","at":"+51,2","box":"a","what":"The award button says Retry only after a send that failed, for the owner's yes (notes/award-button-says-award.md)"},
++{"key":"f6b8a7e6d1b01622","at":"+221","box":"a","what":"The award button says Retry only after a send that failed, for the owner's yes (notes/award-button-says-award.md)"},
++{"key":"ffeb2c05d4541d23","at":"+87","box":"a","what":"The award button says Retry only after a send that failed, for the owner's yes (notes/award-button-says-award.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
+index 4308feaae8fdc3a57bb21e9a25e95bb39db5c5bc..d5737c939f5fe96d09c2bf25abeb2b06213035ba 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"6f7729eee401e564","at":"+87,8","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
+ {"key":"a34ba8d9a0656373","at":"+10","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
+-{"key":"ae68364b1e11e859","at":"+250,2","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"}
++{"key":"ae68364b1e11e859","at":"+250,2","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
++{"key":"de866f5cb241a677","at":"+91,8","box":"a","what":"After Use B Day Today the times shown are for B Day, for the owner's yes (notes/bell-times-follow-the-day.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index 9b740629f42d379507b4fd5b258e3a9b1095d247..cebe37330e7d21d53446af41a104b67a8be0c2bf 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -6,6 +6,7 @@
+ {"key":"1f0d5567bc507b44","at":"+100,2","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
+ {"key":"24c86f7f7c825cc5","at":"+1635","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): -              {AI_BUILD_OFFERED && ("},
+ {"key":"3752c7af000c21d3","at":"+2124,15","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
++{"key":"39112a225d7e474e","at":"+1988,2","box":"a","what":"The Section menu is tied to its word, for the owner's yes (notes/preview-section-named.md)"},
+ {"key":"3fba6a4d365c4c23","at":"+534,3","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"406abfcfe95e92df","at":"+940","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"4aec79ea1f105a18","at":"+2778","box":"a","what":"A notice sits above a dialog's buttons, and above the reason a save was refused, for the owner's yes (notes/notices-above-the-buttons.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..669b5314870ff86f27d9d1783ad562c385c5e19e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"63ca2f7349a74852","at":"+62","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"},
++{"key":"7d8f97e84fc4c138","at":"+54,3","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"},
++{"key":"8b9884083a3fa35c","at":"+58","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"},
++{"key":"f20dad21878fa5ab","at":"+140","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/WorthAConversation.jsx.json b/docs/plans/switch-ledger/src/components/teacher/WorthAConversation.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..5a4493594834736eb14b409031ef3577325f3249
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/WorthAConversation.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"14884970c93bf939","at":"+140","box":"a","what":"The sentence reads the first name first, for the owner's yes (notes/conversation-names-the-student.md)"},
++{"key":"1f982cbadcc8608a","at":"+3","box":"a","what":"The sentence reads the first name first, for the owner's yes (notes/conversation-names-the-student.md)"}
++]
+diff --git a/src/ClassroomManagerV2.jsx b/src/ClassroomManagerV2.jsx
+index 1ca716bcd15eb581e2beda2b3e71e343ec093489..60feb40186617009ce1a0ed6a4e1b5d57f31836f 100644
+--- a/src/ClassroomManagerV2.jsx
++++ b/src/ClassroomManagerV2.jsx
+@@ -636,7 +636,7 @@ export default function ClassroomManagerV2({
+ 
+       <section style={card}>
+         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+-          <div>
++          <div style={{ textAlign: 'left' }}>
+             <h3 style={sectionTitle}>1. Classroom connection</h3>
+             <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', marginTop: 4 }}>
+               {connection.connected ? 'Connected' : 'Not connected'}
+diff --git a/src/components/teacher/ClassPointsAwardDialog.jsx b/src/components/teacher/ClassPointsAwardDialog.jsx
+index 971f29c89fe154136005a6af65b44127d5d40fb5..77d546c609211f3f15f7da4312d100ac00961432 100644
+--- a/src/components/teacher/ClassPointsAwardDialog.jsx
++++ b/src/components/teacher/ClassPointsAwardDialog.jsx
+@@ -48,6 +48,8 @@ export default function ClassPointsAwardDialog({ student, classId, teacherEmail,
+   const [announce, setAnnounce] = useState(false);
+   const [submitting, setSubmitting] = useState(false);
+   const [error, setError] = useState('');
++  // Only a send that failed is retried; a missing reason is not.
++  const [sendFailed, setSendFailed] = useState(false);
+   const [result, setResult] = useState(null);
+ 
+   const requestControllerRef = useRef(createRequestIdController());
+@@ -82,6 +84,7 @@ export default function ClassPointsAwardDialog({ student, classId, teacherEmail,
+   const submit = async () => {
+     if (submitting) return; // guards a rapid double click on top of the disabled button below
+     setError('');
++    setSendFailed(false);
+ 
+     let payload;
+     try {
+@@ -109,6 +112,7 @@ export default function ClassPointsAwardDialog({ student, classId, teacherEmail,
+       // Do NOT reset the requestId here — an uncertain network/callable
+       // failure must retry as the SAME intended action, per the idempotency
+       // contract. The teacher's Retry button below reuses it.
++      setSendFailed(true);
+       setError(callError?.message || 'Could not award Class Points. Check the connection and try again.');
+     } finally {
+       setSubmitting(false);
+@@ -214,7 +218,7 @@ export default function ClassPointsAwardDialog({ student, classId, teacherEmail,
+                 onClick={submit}
+                 style={{ padding: '9px 15px', borderRadius: 8, border: '1px solid #188038', background: submitting ? '#9fc9ac' : '#188038', color: '#fff', fontWeight: 900, cursor: submitting ? 'wait' : 'pointer' }}
+               >
+-                {submitting ? (error ? 'Retrying…' : 'Awarding…') : error ? 'Retry' : `Award${Number.isFinite(effectiveAmount) && effectiveAmount > 0 ? ` +${effectiveAmount}` : ''}`}
++                {submitting ? (error ? 'Retrying…' : 'Awarding…') : sendFailed ? 'Retry' : `Award${Number.isFinite(effectiveAmount) && effectiveAmount > 0 ? ` +${effectiveAmount}` : ''}`}
+               </button>
+             </div>
+             <div style={{ fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-subtle)' }}>Signed in as {teacherEmail || 'your teacher account'}</div>
+diff --git a/src/components/teacher/ClassScheduleSettings.jsx b/src/components/teacher/ClassScheduleSettings.jsx
+index 8a7f0297dac695e817f22c815ffb1663040376fe..64ba5d37c3bc9bb06f80a6b8c4caf59377ab6087 100644
+--- a/src/components/teacher/ClassScheduleSettings.jsx
++++ b/src/components/teacher/ClassScheduleSettings.jsx
+@@ -97,7 +97,14 @@ export default function ClassScheduleSettings({
+ 
+   const push = (next) => onChange?.(normalizeSchedule(next));
+ 
+-  const setTodayDayType = (dayType) => push(setScheduleDayTypeOverride(schedule, today, dayType));
++  // The times below follow the day today now is, so they are not typed into the other day. Clear goes back to the
++  // week's pattern; a day with none (a Friday) leaves them where they are.
++  const setTodayDayType = (dayType) => {
++    const next = setScheduleDayTypeOverride(schedule, today, dayType);
++    push(next);
++    const now = getScheduleDayType(next, today).dayType;
++    if (now) setEditingDayType(now);
++  };
+ 
+   const updateDayPeriod = (period, field, value) => {
+     push({
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index ce37fbad92fd52fa515e04e4299e52667dc70e56..ef7cfcd98d55fd946404c8754ff90b8ca0463457 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -2037,8 +2037,8 @@ export const LessonPreflightModal = ({
+ 
+   const demoControls = (
+     <>
+-      <label style={{ display: 'block', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, marginBottom: 4 }}>Section</label>
+-      <select value={demoActivityIndex} onChange={(event) => { setDemoActivityIndex(Number(event.target.value)); setDemoQuestionIndex(0); }} style={{ ...inputStyle, marginBottom: 14 }}>
++      <label style={{ display: 'block', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, marginBottom: 4 }} htmlFor="preview-section">Section</label>
++      <select id="preview-section" value={demoActivityIndex} onChange={(event) => { setDemoActivityIndex(Number(event.target.value)); setDemoQuestionIndex(0); }} style={{ ...inputStyle, marginBottom: 14 }}>
+         {previewActivities.map((activity, index) => <option key={activity.id || activity.sectionId} value={index}>{activity.title} ({activity.role.toUpperCase()})</option>)}
+       </select>
+       {currentPolicy && (
+diff --git a/src/components/teacher/WeeklyPathControls.jsx b/src/components/teacher/WeeklyPathControls.jsx
+index 3ace89d854747baa4553480a8029dcf0e014052e..c5dcd03ff77b57a264a9a518079d43d7c8e7ea48 100644
+--- a/src/components/teacher/WeeklyPathControls.jsx
++++ b/src/components/teacher/WeeklyPathControls.jsx
+@@ -51,13 +51,15 @@ const CCMR_LABEL = {
+   [CCMR_EXPECTATION.REQUIRED]: 'Required',
+ };
+ 
+-function Field({ label, hint, children }) {
++// `group`: a row of buttons is named by the words above it. A <label> would name, and press, its first button.
++function Field({ label, hint, children, group = false }) {
++  const Tag = group ? 'div' : 'label';
+   return (
+-    <label style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 5 }}>
++    <Tag {...(group ? { role: 'group', 'aria-label': label } : null)} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 5 }}>
+       <span style={{ fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text)' }}>{label}</span>
+       {children}
+       {hint && <span style={{ fontSize: 'calc(11.5 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.5 }}>{hint}</span>}
+-    </label>
++    </Tag>
+   );
+ }
+ 
+@@ -135,6 +137,7 @@ export default function WeeklyPathControls({
+ 
+         <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))' }}>
+           <Field
++            group
+             label="Sessions per week"
+             hint="A commitment about the student's time. It is not a number of standards — a standard is never used up."
+           >
+diff --git a/src/components/teacher/WorthAConversation.jsx b/src/components/teacher/WorthAConversation.jsx
+index e8f36aded58b5bf05cf2abdcbc420085158ff2a0..5a6ed8e6a7c2e52280f163f127e6300e943be2c4 100644
+--- a/src/components/teacher/WorthAConversation.jsx
++++ b/src/components/teacher/WorthAConversation.jsx
+@@ -1,5 +1,6 @@
+ import { useEffect, useMemo, useState } from 'react';
+ import { db } from '../../firebase.js';
++import { formatStudentName } from '../../platform/studentName.js';
+ import { reviewAttemptSignal, watchAttemptSignals } from '../../platform/teacher/attemptSignalsStore.js';
+ import {
+   NOT_CONCLUSIVE, REVIEW_NOTE_MAX, TEACHER_NOTE_HEADING, WORTH_A_CONVERSATION, WORTH_A_CONVERSATION_NOTE, describeAttemptSignals,
+@@ -136,7 +137,7 @@ export default function WorthAConversation({
+   const open = all.filter((signal) => !signal.reviewed);
+   const reviewed = all.filter((signal) => signal.reviewed);
+ 
+-  const who = studentName || 'this student';
++  const who = studentName ? formatStudentName({ name: studentName }, { lastFirst: false }) : 'this student';
+   const card = (signal) => (
+     <li key={signal.id} data-attempt-signal={signal.kind} style={cardStyle}>
+       <SignalFacts signal={signal} />
+diff --git a/tests/browser/teacherWorkflow/awardButtonSaysAwardJourneys.mjs b/tests/browser/teacherWorkflow/awardButtonSaysAwardJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..783d8468a9c8cf5be948e30c535554987c05cf3e
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/awardButtonSaysAwardJourneys.mjs
+@@ -0,0 +1,68 @@
++// THE AWARD BUTTON SAYS WHAT IT DOES.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/awardButtonSaysAwardJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// Class Points, "+ Points". Pressing "Award +1" with no reason chosen turned the
++// button into "Retry", though nothing had been sent. Here: it still says
++// "Award +1" beside the message; after a send that did fail it says "Retry", and
++// a press sends it again. (The harness has no server for this call, so the award
++// itself is not checked here.)
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const open = async (name) => {
++    const item = page.locator('nav, aside').getByRole('button', { name }).first();
++    if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++    await item.click();
++  };
++  await page.getByRole('button', { name: /Class Points/ }).first().click();
++  await page.getByRole('button', { name: '+ Points' }).first().click();
++  const dialog = page.getByRole('dialog').filter({ has: page.locator('#class-points-award-title') });
++  await dialog.waitFor({ timeout: 60000 });
++  const send = dialog.getByRole('button', { name: /^(Award \+1|Retry)$/ });
++  await send.click();
++  await dialog.getByRole('alert').waitFor({ timeout: 10000 });
++  const sent = () => page.evaluate(() => window.__mmHarness.calls.filter((call) => call.name === 'awardClassPoints').length);
++  check(await sent() === 0, `${label}: with no reason chosen nothing is sent`, String(await sent()));
++  check((await send.innerText()).trim() === 'Award +1', `${label}: with no reason chosen the button still says "Award +1"`, await send.innerText());
++  await shot(page, `award-${label}`);
++  await dialog.locator('select').first().selectOption({ index: 1 });
++  await page.evaluate(() => { window.__mmHarness.failCallables = { awardClassPoints: 1 }; });
++  await send.click();
++  await dialog.getByRole('button', { name: 'Retry', exact: true }).waitFor({ timeout: 10000 }).catch(() => {});
++  check((await send.innerText().catch(() => 'gone')).trim() === 'Retry', `${label}: after a send that failed it says "Retry"`, await dialog.innerText());
++  await send.click();
++  await page.waitForTimeout(800);
++  check(await sent() === 2, `${label}: and a press sends it again`, String(await sent()));
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nThe award button says what it does.');
+diff --git a/tests/browser/teacherWorkflow/bellTimesFollowTheDayJourneys.mjs b/tests/browser/teacherWorkflow/bellTimesFollowTheDayJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..7bb394cfab64832ff09b5cf1601c2d4784db985b
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/bellTimesFollowTheDayJourneys.mjs
+@@ -0,0 +1,65 @@
++// THE BELL TIMES FOLLOW THE DAY JUST CHOSEN.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/bellTimesFollowTheDayJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// Class & Bell Schedule: after "Use B Day Today" the times below stayed on A Day, so
++// they could be typed into the wrong day. Here: they follow the day just chosen,
++// go back to the week's pattern after "Clear Today Override", and
++// a teacher can still pick either tab.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const open = async (name) => {
++    const item = page.locator('nav, aside').getByRole('button', { name }).first();
++    if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++    await item.click();
++  };
++  const day = (name) => page.getByRole('button', { name: `${name} Day`, exact: true });
++  const shown = async () => page.evaluate(() => [...document.querySelectorAll('button')].filter((button) => /^[AB] Day$/.test(button.innerText.trim()) && getComputedStyle(button).borderTopWidth === '2px').map((button) => button.innerText.trim()).join(' '));
++  await open(/Class & Bell/);
++  await day('A').waitFor({ timeout: 60000 });
++  for (const [today, other] of [['B', 'A'], ['A', 'B']]) {
++    await day(other).click();
++    check(await shown() === `${other} Day`, `${label}: a tab the teacher picks is shown`, await shown());
++    await page.getByRole('button', { name: `Use ${today} Day Today` }).click();
++    await page.waitForTimeout(400);
++    check(await shown() === `${today} Day`, `${label}: after "Use ${today} Day Today" the times are for ${today} Day`, await shown());
++    if (today === 'B') { await day('B').evaluate((node) => node.scrollIntoView({ block: 'center' })); await shot(page, `bell-${label}`); }
++  }
++  // The harness's today is a Wednesday: the week's pattern says A Day.
++  await page.getByRole('button', { name: 'Use B Day Today' }).click();
++  await page.getByRole('button', { name: 'Clear Today Override' }).click();
++  await page.waitForTimeout(400);
++  check(await page.getByText(/Wednesday.*: A Day/).count() > 0 && await shown() === 'A Day', `${label}: after "Clear Today Override" the times are for A Day again`, await shown());
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nThe times follow the day.');
+diff --git a/tests/browser/teacherWorkflow/conversationNamesTheStudentJourneys.mjs b/tests/browser/teacherWorkflow/conversationNamesTheStudentJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..31901716f91ec8486880738ef69459f778f3d83e
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/conversationNamesTheStudentJourneys.mjs
+@@ -0,0 +1,53 @@
++// "WORTH A CONVERSATION" NAMES A STUDENT AS A PERSON WOULD.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/conversationNamesTheStudentJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// A student with nothing to look at read "Nothing from Ellis, Gray's attempts needs
++// attention." Here: "Nothing from Gray Ellis's attempts needs attention."
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const open = async (name) => {
++    const item = page.locator('nav, aside').getByRole('button', { name }).first();
++    if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++    await item.click();
++  };
++  await page.locator('[data-live-tile="910008"]').first().getByRole('button').first().click();
++  const line = page.locator('[data-student-profile-drawer="910008"] [data-worth-a-conversation]').getByText(/^Nothing from/);
++  await line.waitFor({ timeout: 60000 });
++  const said = (await line.innerText()).trim();
++  check(said === "Nothing from Gray Ellis's attempts needs attention.", `${label}: the name reads first name first`, said);
++  await line.evaluate((node) => node.scrollIntoView({ block: 'center' }));
++  await shot(page, `conversation-${label}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nIt names the student as a person would.');
+diff --git a/tests/browser/teacherWorkflow/previewSectionNamedJourneys.mjs b/tests/browser/teacherWorkflow/previewSectionNamedJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..2d3a6c60d30632559b8dc82977707c6c4d63145f
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/previewSectionNamedJourneys.mjs
+@@ -0,0 +1,67 @@
++// THE STUDENT PREVIEW'S SECTION MENU HAS A NAME.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/previewSectionNamedJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// The review before assigning, student preview: the word "Section" stood above its
++// menu but was not tied to it, so a screen reader read the menu with no name. Here:
++// the menu is named "Section", a press on the word goes to it, and it still works.
++//
++// Exit code 1 on any finding.
++import { mkdirSync, readFileSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++const LESSON = readFileSync(new URL('../../../teacher-import-jsons/algebra2-honors-module1/L1_Day1_Interval_Domain_Range.json', import.meta.url));
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const open = async (name) => {
++    const item = page.locator('nav, aside').getByRole('button', { name }).first();
++    if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++    await item.click();
++  };
++  await open(/Assignments/);
++  const creator = page.locator('summary', { hasText: 'Create and Assign' }).first();
++  if (!(await creator.evaluate((summary) => summary.parentElement.open))) await creator.click();
++  await page.locator('input[type="file"][accept="application/json,.json"]').setInputFiles({ name: 'lesson.json', mimeType: 'application/json', buffer: LESSON });
++  const review = page.locator('[aria-label="Lesson pre-flight review"]');
++  await review.waitFor({ timeout: 300000 });
++  await review.getByRole('navigation', { name: 'Review steps' }).getByRole('button', { name: /Check/ }).click();
++  const more = review.getByRole('button', { name: /Preview controls/ });
++  const words = review.getByText('Section', { exact: true });
++  await review.getByRole('button', { name: /Open the student preview/ }).click();
++  if (width < 700) await more.click();
++  await words.waitFor({ timeout: 60000 });
++  const menu = review.getByRole('combobox', { name: 'Section', exact: true });
++  check(await menu.count() === 1, `${label}: the menu is named "Section"`);
++  await words.click();
++  check(await page.evaluate(() => document.activeElement.tagName) === 'SELECT', `${label}: a press on the word goes to the menu`);
++  await words.locator('xpath=following-sibling::select[1]').selectOption({ index: 1 });
++  check(await words.locator('xpath=following-sibling::select[1]').inputValue() === '1', `${label}: another section can be chosen`);
++  await shot(page, `preview-${label}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nThe section menu has a name.');
+diff --git a/tests/browser/teacherWorkflow/sessionsPerWeekNamedJourneys.mjs b/tests/browser/teacherWorkflow/sessionsPerWeekNamedJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..645b32c778afb348556b94abbafcc7f690b3e7b6
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/sessionsPerWeekNamedJourneys.mjs
+@@ -0,0 +1,66 @@
++// SESSIONS PER WEEK: EACH BUTTON SAYS ITS OWN NUMBER.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/sessionsPerWeekNamedJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// Weekly Path. The words "Sessions per week" were a label around the row of
++// buttons, so a screen reader read the first button, 3, as the whole label, and a
++// press on the words chose 3, saved at once for the class. Here: each button is named by its number, the row is
++// named "Sessions per week", and a press on the words changes nothing.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const open = async (name) => {
++    const item = page.locator('nav, aside').getByRole('button', { name }).first();
++    if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++    await item.click();
++  };
++  await open(/Weekly Path/);
++  const words = page.getByText('Sessions per week', { exact: true }).first();
++  await words.waitFor({ timeout: 60000 });
++  const row = words.locator('xpath=..').getByRole('button');
++  const pressed = () => row.evaluateAll((buttons) => buttons.filter((button) => button.getAttribute('aria-pressed') === 'true').map((button) => button.innerText.trim()).join(' '));
++  check(await page.getByRole('button', { name: '3', exact: true }).count() === 1, `${label}: the first button is named "3"`);
++  check(await page.getByRole('group', { name: 'Sessions per week' }).count() === 1, `${label}: the row is named "Sessions per week"`);
++  await row.last().click();
++  const chosen = await pressed();
++  await page.waitForTimeout(800);
++  const saves = () => page.evaluate(() => window.__mmHarnessStore.stats().clientWrites.filter((write) => JSON.stringify(write).includes('sessions')).length);
++  const before = await saves();
++  await words.click();
++  check(chosen !== '3' && await pressed() === chosen, `${label}: a press on the words changes nothing`, `${chosen} became ${await pressed()}`);
++  await page.waitForTimeout(800);
++  check(before > 0 && await saves() === before, `${label}: and saves nothing`, `${before} saves became ${await saves()}`);
++  await words.evaluate((node) => node.scrollIntoView({ block: 'center' }));
++  await shot(page, `sessions-${label}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nEach button says its own number.');
+diff --git a/tests/browser/teacherWorkflow/statusUnderItsHeadingJourneys.mjs b/tests/browser/teacherWorkflow/statusUnderItsHeadingJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..36aac212325ca05070c8da7da12b8d30698dadf4
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/statusUnderItsHeadingJourneys.mjs
+@@ -0,0 +1,56 @@
++// THE GOOGLE CLASSROOM STATUS STANDS UNDER ITS HEADING.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/statusUnderItsHeadingJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// Google Classroom, step 1: "Not connected" was centred under a longer heading, so
++// it looked indented. Here: both start at the same place, at both widths.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const open = async (name) => {
++    const item = page.locator('nav, aside').getByRole('button', { name }).first();
++    if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++    await item.click();
++  };
++  await open(/Google Classroom/);
++  const heading = page.getByRole('heading', { name: '1. Classroom connection' });
++  await heading.waitFor({ timeout: 60000 });
++  const starts = await heading.evaluate((node) => {
++    const at = (element) => { const range = document.createRange(); range.selectNodeContents(element); return Math.round(range.getBoundingClientRect().left); };
++    return [at(node), at(node.nextElementSibling), node.nextElementSibling.innerText];
++  });
++  check(/^(Not connected|Connected)/.test(starts[2]), `${label}: the status is the line under the heading`, starts[2]);
++  check(starts[0] === starts[1], `${label}: both start at the same place`, starts.join(' '));
++  await shot(page, `status-${label}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nThe status stands under its heading.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index 9a1265083e01a959e7f289da3964c3930e5fe34b..24a60ac8f42811fed4d0bbceb2e2e163ed283203 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -152,6 +152,18 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/findKeyForThisComputerJourneys']],
+   // "Algebra II — Period 3 · Period 3"
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/periodOnceInChoicesJourneys']],
++  // A press on the words saved 3 sessions.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/sessionsPerWeekNamedJourneys']],
++  // The times stayed on the other day.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/bellTimesFollowTheDayJourneys']],
++  // Award turned into Retry when nothing had been sent.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/awardButtonSaysAwardJourneys']],
++  // "Nothing from Ellis, Gray's attempts"
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/conversationNamesTheStudentJourneys']],
++  // The status looked indented.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/statusUnderItsHeadingJourneys']],
++  // A menu with no name.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/previewSectionNamedJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   // A saved scratchpad drawing is there when it is opened again (polish walk row 494).
+-- 
+2.43.0
+
