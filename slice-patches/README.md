@@ -61,7 +61,12 @@ Each has a note saying what it does and what its test covers: `docs/plans/switch
 - **AUTHORING-CARDS and CARDS-CORRECTIONS:** `main` now marks `solveLiteral` correctly (#946), so it is off the list of actions marked
   wrongly today. The test asked for that. **`analyzeData` and `predictFromModel` are still on the list, so `AUTHORING_CARDS` stays off.**
 
-After each patch the ledger exits 0 with nothing left without a box. Lint 0, build 0. First load: no bytes added.
+After each patch the ledger exits 0 with nothing left without a box. Lint 0, build 0.
+
+**A correction.** This page said "First load: no bytes added". Measured again on `5083a3cd6`, all fifteen, switches off: sign-in +6 bytes, student home +36, teacher home +40. It is not new code; the names of other files changed. So the build is **not** byte for byte the same as `main`. Two files differ in content, both for teachers and loaded when needed: Pre-Flight (45,386 to 46,591 bytes) and the AI instructions file (22,200 to 28,790). No screen changes.
+
+**A recut is coming.** Pull requests #926, #954 and #960 touch the same files. After them, LESSON-LINKS clashes with #926's TEKS panel (both stay), and #954 mends `analyzeData` and `predictFromModel`, so they come off the list of actions marked wrongly. #954 also marks fractions and roots right, so four cards need new words.
+
 **Full run of all fifteen on today's `main` `5083a3cd6` (tree `b0a9565f9bcd`): clean.** 22,614 tests, 22,612 pass, 0 fail, 2 skipped (the Classroom emulator). With the emulator: My Path 12 of 12, isolation 5 of 5, rules 481 of 481, challenge finish 710 of 710, callable boundaries 113 of 113. Lint 0, build 0. Audit ten's yes on all fifteen waited only for this run.
 
 Full run of all fourteen on tree `43ef899d2094`: clean. 22,559 tests, 22,557 pass, 0 fail, 2 skipped (the Classroom emulator). With the emulator: My Path 12 of 12, isolation 5 of 5, rules 481 of 481, challenge finish 710 of 710, callable boundaries 113 of 113. Audit ten: take, switches off, once this run was clean.
