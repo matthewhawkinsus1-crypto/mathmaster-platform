@@ -394,8 +394,29 @@ const linearIntercept = (f, m) => {
   return Number(shifted.toFixed(10)) || 0;
 };
 
-const coreFunctionSpec = (raw = {}) => {
+/*
+ * A CURVE IS NEVER REPLACED BY ANOTHER (IMPORT-REFUSES-ANOTHER-CURVE).
+ *
+ * A stored curve is a, h and k, and a base for an exponential. What it is
+ * written in otherwise used to be dropped, and x² + 2x + 3 was drawn and marked
+ * as x². Those are refused, naming them.
+ */
+const OTHER_FORMS = ['coefficients', 'roots', 'zeros', 'factors', 'vertex', 'expression', 'equation', 'formula'];
+export const refuseOtherForms = (f, { readsB = false } = {}) => {
+  const lost = OTHER_FORMS.filter((key) => (Array.isArray(f[key]) ? f[key].length : f[key] != null && f[key] !== ''));
+  lost.push(...['c', 'd'].filter((key) => !isZero(f[key])));
+  // Beside h or k, a quadratic's b is not the b of ax² + bx + c. A drawn graph
+  // and the transformations tool read a lone b themselves (`readsB`).
+  if ((!readsB || !isZero(f.c)) && clean(f.family || f.type) === 'quadratic' && !isZero(f.b) && f.h == null && f.k == null) lost.unshift('b');
+  if (!lost.length) return;
+  const names = lost.map((key) => `\`${key}\``).join(' and ');
+  throw new FunctionNumbersError(`the function gives ${names}, which MathMaster does not read here, so students would get another graph. `
+    + `Write the function with \`a\`, \`h\` and \`k\` (and \`base\` for an exponential, or \`m\` and \`b\` for a line), and leave ${names} out.`);
+};
+
+const coreFunctionSpec = (raw = {}, reader = {}) => {
   const f = isObject(raw) ? raw : {};
+  refuseOtherForms(f, reader);
   // a, h, k and a base belong to every family, so they do not say which. m or
   // b says a line, and a function with no numbers yet is one, as it was.
   if (!clean(f.family || f.type) && ['a', 'h', 'k', 'base'].some((key) => f[key] != null) && ['m', 'slope', 'b', 'intercept'].every((key) => f[key] == null)) {
@@ -482,7 +503,7 @@ const exponentialLogFunctionWarnings = (question = {}, label = 'question') => {
 
 const staticFunctionSpec = (raw = {}) => {
   if (!hasFunctionIntent(raw)) return null;
-  const core = coreFunctionSpec(raw);
+  const core = coreFunctionSpec(raw, { readsB: true });
   if (core.type === 'linear') return { type: 'line', m: core.m, b: core.b, ...(core.domain ? { domain: core.domain } : {}) };
   return core;
 };
@@ -1549,9 +1570,39 @@ const stampWorkflowProvenance = (out, source) => {
   };
 };
 
+// A function given only another way holds nothing the import knows for one, so
+// it never reaches coreFunctionSpec.
+const refuseUnreadFunctions = (q) => {
+  ['function', 'functionSpec', 'f', 'g'].forEach((name) => { if (isObject(q?.[name])) refuseOtherForms(q[name], { readsB: true }); });
+};
+
+// The modes of the data tools. A data set's own `mode` is its commonest value.
+const DATA_TOOL_MODES = new Set(['full', 'association', 'correlation', 'lineFit', 'linearFit', 'quadraticFit', 'exponentialFit', 'prediction',
+  'linearFitPrediction', 'quadraticFitPrediction', 'exponentialFitPrediction', 'squareRootFitPrediction', 'modelCompare']);
+
+// `mode` and `relationshipType` are read beside these objects, not inside them.
+// Inside, they were lost, and the tool ran in the mode it has by default.
+const refuseMisplacedFields = (q, out) => {
+  const misplaced = (holder, name) => {
+    const value = isObject(q?.[holder]) ? q[holder][name] : undefined;
+    return value != null && value !== '' && ![out?.[name], out?.continuity].includes(value);
+  };
+  const refuse = (holder, name) => {
+    throw new FunctionNumbersError(`\`${holder}.${name}\` is not read there. Write \`${name}\` beside \`${holder}\`, not inside it.`);
+  };
+  if (out?.mode !== undefined) {
+    if (misplaced('data', 'mode') && DATA_TOOL_MODES.has(q.data.mode)) refuse('data', 'mode');
+    ['polynomial', 'radical', 'rationalExponent'].forEach((holder) => { if (misplaced(holder, 'mode')) refuse(holder, 'mode'); });
+  }
+  ['relationship', 'model'].forEach((holder) => { if (misplaced(holder, 'relationshipType')) refuse(holder, 'relationshipType'); });
+};
+
 const compileOne = (q, index, repairs) => {
   try {
-    return compileIntent(q, index, repairs);
+    refuseUnreadFunctions(q);
+    const out = compileIntent(q, index, repairs);
+    refuseMisplacedFields(q, out);
+    return out;
   } catch (error) {
     if (error instanceof FunctionNumbersError) throw new Error(`V5 question ${index + 1}: ${error.message}`);
     throw error;
@@ -2320,6 +2371,7 @@ const compileIntent = (q, index, repairs) => {
       const transformationFunction = q.function
         ? { ...q.function, type: q.function.type || q.function.family }
         : t.function;
+      if (isObject(transformationFunction)) refuseOtherForms(transformationFunction, { readsB: true });
       out = copyCommon(q, {
         type,
         mode: q.mode || t.mode || 'identify',
@@ -2339,6 +2391,7 @@ const compileIntent = (q, index, repairs) => {
     }
     case 'representationMatch': {
       const r = q.representations || {};
+      asArray(q.sets || r.sets).forEach((set) => { if (isObject(set?.graphSpec)) refuseOtherForms(set.graphSpec); });
       out = copyCommon(q, { type, mode: q.mode || r.mode || (actions.includes('findRepresentationMismatch') ? 'findMismatch' : 'completeSet'), task: q.task || r.task, targetId: q.targetId || r.targetId, sets: q.sets || r.sets, mixedSet: q.mixedSet || r.mixedSet, cardKinds: q.cardKinds || r.cardKinds, groupNoun: q.groupNoun || r.groupNoun, mismatchSetId: q.mismatchSetId || r.mismatchSetId, correctionOptions: q.correctionOptions || r.correctionOptions, correctionAnswerId: q.correctionAnswerId || r.correctionAnswerId, function: q.function ? toolFunctionSpec(q.function) : r.function, rows: q.rows || r.rows, graphBounds: q.graphBounds || r.graphBounds });
       break;
     }
