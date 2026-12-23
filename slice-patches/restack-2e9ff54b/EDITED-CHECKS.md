@@ -19,7 +19,7 @@ All in `tests/platform/` unless a path is given.
 | 5C | `assignmentCalculatorSetting.test.mjs` 256 | the question screen passes `assignmentCalculatorMode` on as it came | passes it on as it came when the button is not in the build; else reads the mode out of the settings. The whole expression is pinned | exit 1: 28 pass, 1 fails, that test | the line it reads was changed |
 | 5D | `assignmentCalculatorSetting.test.mjs` 251 (5C edited line 256 of this file) | the lesson passes the calculator setting | the same when the button is not in the build; else all the tool settings. Whole expression pinned | exit 1: 28 pass, 1 fails, that test | same |
 | 5D | `graphingCalculatorPromptPreflight.test.mjs` 230 | as the row above | as the row above | exit 1: 7 pass, 1 fails, that test | same |
-| 5E | `tests/browser/teacherWorkflow/fakeServer.js` 28, 120 | | an import and one argument added: the made-up server passes the district's switch, off as shipped | running | the made-up server does as the real one does |
+| 5E | `tests/browser/teacherWorkflow/fakeServer.js` 28, 120 | | an import and one argument added: the made-up server passes the district's switch, off as shipped | exit 1 with 5F's browser check, main's copy put back: it stops at "the mark on the first attempt", because main's made-up server never says the district is on, so it records no mark. No check of main's reads that line | the made-up server does as the real one does |
 
 Each is as strict as before: a list gains one name and still refuses every other, or a whole expression is still pinned.
 
@@ -35,7 +35,7 @@ Each is as strict as before: a list gains one name and still refuses every other
 | 5B | `solverSupportSetupCheck.test.mjs` 197, 201 | `y=2f(x)` is a product | `y=2f(x)` and `2f(x)=10` are function notation, and refused | exit 1: 26 pass, 1 fails, that test | **a changed behaviour, not only a check:** `2f(x)` most likely means two times f at x, and as a product the board would open on f times x. The cost, named by audit three: `S = 2h(w)` meant as a product is refused too; `S = 2h(l + w)` still opens |
 | 5D | `solverSupportButtonGate.test.mjs` | | 25 lines added | exit 0: 5 pass | new checks |
 | 5F | `solverSupportButton.test.mjs` 196 | the panel's code may not hold the word `questionRecord` | it may hold it once, as `questionRecord={boardRecord}`, and `boardRecord` is pinned whole: the panel's own equation. The other banned words stay banned | exit 1: 9 pass, 1 fails, that test | the board needs it to go on from kept work. **This rule lets one thing through that the old one refused, on purpose** |
-| 5F | `tests/browser/solverSupportNewStudentView.mjs` 58 | | 125 lines added; one helper takes a text size | running | new scenes |
+| 5F | `tests/browser/solverSupportNewStudentView.mjs` 58 | | 125 lines added; one helper takes a text size | exit 0 in the sealed rig: all 12 of its scenes. The new copy exits 0 with 16 | new scenes |
 
 ## The letter-alone pair
 
