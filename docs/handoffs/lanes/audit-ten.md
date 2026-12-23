@@ -25,7 +25,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Tool-sample 7 `07c0d108f9d5…`, on #932, tree `3142aea81a79` | **TAKE** stands, once a full run is clean. The lane reports the owner's yes |
 | Tool-sample 4, fourth cut `eddb344e3fb7…`, on 1 and 3 on #932, tree `01221f4bb819` | **TAKE**, once a full run is clean. Replaces `48b6d2a6d1f6…` where patch 5 lands first |
 | Tool-sample 6, IMPORT-REFUSES-ANOTHER-CURVE, third cut `595d09836d78…` | **TAKE**, once a full run is clean. Only the one test line changed; 7 of 7 pass |
-| Tool-sample 9, FUNCTION-NOTATION-IS-NOT-A-PRODUCT `fc03a2592fe8…`, on patch 5 | **DO NOT TAKE** this cut: it marks right answers wrong, and four existing tests fail |
+| Tool-sample 9, second cut `14c0f230cc67…`, on #932, tree `9a945d8eebdc` | **TAKE WITH CHANGES**: `\log(x)f(x)` for `f(x)\log(x)` was right and is now wrong, and the same for sin, cos, tan and ln. Replaces `fc03a2592fe8…` |
+| Tool-sample 4b `ff222d365bc7…`, on 9, 1 and 3, tree `5855e5f0960d` | **TAKE** after 9 is recut, once a full run is clean. It takes the place of 4 where 9 lands first |
 | Tool-sample 8, count of fraction-sum keys `14dcf0f94d66…` | What it counts is right. Whether it may be run is audit four's verdict |
 | GEOMETRY-A6-SHAPES-SWITCH `5fc176f828f8…`, on GEOMETRY-B2 | **TAKE** for the marking, both switches off |
 | GEOMETRY-A7-PRINT `99d77211a4a6…`, on GEOMETRY-A6 | **TAKE WITH CHANGES**: no student copy shows an answer, but some "put in order" keys leave lines without a number. The lane says the fix is in PRECALCULUS-E2-AUDIT-FIXES, which I have not seen yet. A7 is switched off, so it may land first; its switch must stay off until E2 is in |
@@ -989,3 +990,28 @@ Rebuilt from main `4d3a1e29f` through every patch before them. Each tree is the 
 **12, one option.** "The constant is right, but it should be added to x, not multiplied" is wrong for every draw, and the keyed option is the only right one. Its error label still says the ratio was reversed, which was the old option's error; no code I found shows it to anyone.
 
 **Faults:** 20 of mine, 11 red. Of the nine others, the one above matters. Two change nothing the screen can send. The other six are words or drawing with no test: the screen's sentence for a point that is no solution, the review's words about the student's own point and its example point, the grid lines, the keyboard help and the spoken description.
+
+## Tool-sample 9, second cut (`14c0f230cc67…`, on #932, tree `9a945d8eebdc`): TAKE WITH CHANGES
+
+The first cut's faults are gone: every right answer I listed there is right again, through the server too.
+
+- **Owed: a function's value times a named function, written the other way round.** All of these were right before in every box but the equivalent-expression one, and are wrong now:
+
+| Key | Answer |
+| --- | --- |
+| `f(x)\log(x)` | `\log(x)f(x)` |
+| `f(x)\sin(x)` | `\sin(x)\cdot f(x)` |
+| `f(x)\cos(x)+1` | `1+\cos(x)f(x)` |
+| `f(\sin(x))\cos(x)` | `\cos(x)f(\sin(x))` |
+| `\log(f(x))g(x)` | `g(x)\log(f(x))` |
+
+  The cause: on main, `k\log(x)` and `\log(x)k` are not the same to these boxes, and the patch puts such a letter in place of `f(x)`. Products like these belong to Precalculus and Calculus.
+- 117 cases of my own, in 8 readers: 29 wrong answers that were right are now wrong, and none became right. The one right answer lost is the kind above. Of 1,518 reordered pairs, 78 lost a right verdict, all of that kind; 6 more are not real answers.
+- **Still right, and wrong mathematics:** `2(f+g)(x)` for `(f+g)(2x)`, in one box, as on main; `-P(t)+p` for `P(-t)+p`; and a product taken out of the brackets of `V(3r)`, `C(2n)` or `k(-x)`. The lane lists all but the first.
+- 10 of 10 faults of mine in the new file are red, and 8 of 8 with one reader's call taken out. Nested and long answers take milliseconds. The ledger exits 0 against main, and lint exits 0. **Not run:** the full suite (the lane reports 22,165 tests, 0 failed), the build, the emulator.
+
+## Tool-sample 4b (`ff222d365bc7…`, on 9, 1 and 3, tree `5855e5f0960d`): TAKE after 9 is recut, once a full run is clean
+
+- `-F(x)+f(x)` for `F(-x)+f(x)` is wrong, and `f(x)+F(-x)` right.
+- Against patch 4 on the same base: 20,000 reordered pairs of mine. No wrong answer became right. 93 lost a right verdict, every one with a function written behind its bracket, `(x+1)f` for `f(x+1)`, which 9 refuses on purpose. Of the pairs with capitals swapped, 9 more are refused and none is newly right.
+- The ledger exits 0 against main, and lint exits 0. **Not run:** the full suite.
