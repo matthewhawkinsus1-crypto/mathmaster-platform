@@ -59,7 +59,7 @@ Today the sheet takes styles from the app around it. So the title turns almost w
 
 What still differs by a dot is a character none of our fonts has, such as ∛, because the device's own font draws it. No page break moved for it.
 
-The frame holds the sheet's own colours, letter spacing and line heights, copied from what the app gives it today. **The four longer sheets are explained and gone.** The frame set lines more finely than an ordinary screen does, so four sheets gained a page. Today's way does the same on a dense screen, such as an iPad's: 10 pages more over the 171 sheets. The frame now sets lines as an ordinary screen does. One more sheet was longer because I had left the letter-pair spacing out of our font; it is back in. On the worksheet lane's patches 1 to 11, 170 of 171 sheets then broke exactly as today at density 1, and the last one does since the font was mended (90 sheets run again, that one among them).
+The frame holds the sheet's own colours, letter spacing and line heights, copied from what the app gives it today. **The four longer sheets are explained and gone.** The frame set lines more finely than an ordinary screen does, so four sheets gained a page. Today's way does the same on a dense screen, such as an iPad's: 10 pages more over the 171 sheets. The frame now sets lines as an ordinary screen does. One more sheet was longer because I had left the letter-pair spacing out of our font; it is back in. On the worksheet lane's stack to patch 12, **all 171 sheets break exactly as today** at density 1.
 
 ### The title and headings: the owner's choice
 
@@ -78,7 +78,7 @@ The code asks for ruled lines in the work boxes, and today's PDF prints the boxe
 | A character no font has (∛, a name in another script) | That word as a small sharp picture, with its real text | Yes: ∛, and Chinese and Arabic names; also beside formulas and in a table |
 | A font does not arrive | Its words as small pictures, with their real text | Yes: with one font missing, and with all of them missing |
 | A page holds a drawing the reader does not know | **That page as today's image; the others as real text** | Yes, with one page made to fail |
-| The new way fails altogether | Today's image PDF, whole | Not yet |
+| The new way fails altogether | Today's image PDF, whole | Yes, on one lesson: with no frame, and with the writer broken |
 
 Nothing stops the file, and nothing is left blank. The image way stays until the new way has had real use.
 
@@ -120,7 +120,7 @@ I ran the audit's checker, which takes the answers from the stored questions, ov
 - the hidden words ("minus", "negative", "the power", "the square root", "the cube root") are the spoken form of formulas drawn on the page;
 - the model's two are the word "continuous", which it did not report in the PDF. I did not trace these.
 
-The checker was written for `main`'s sheets, and also reports many lines about question parts and "Question · continued". The audit then taught it the parts. Run again on 57 student sheets of the worksheet lane's patches 1 to 11, it names 31 lines and **I found no leak and no lost word among them**: spoken forms of answer choices that are printed, a sentence that is both prompt and story and is printed once, and ∞, φ and π copied by name. It will exit 0 only when those are taught or mended.
+The checker was written for `main`'s sheets, and also reports many lines about question parts and "Question · continued". The audit then taught it the parts. Run on the 57 student sheets of the worksheet lane's stack to patch 12, it names 13 lines, and **I found no leak and no lost word among them**: the spoken form of a printed answer choice (4), a sentence that is both prompt and story and is printed once (8), and a fraction copied on one line (1). It exits 0 once it is taught those.
 
 ## The exports that fail today
 

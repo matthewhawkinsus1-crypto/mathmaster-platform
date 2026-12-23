@@ -2,7 +2,8 @@
 
 | Patch | State | Cut on | Tree after | sha256 |
 | --- | --- | --- | --- | --- |
-| `PAPER-1-WRITER.patch` | **To the audit. Its full suite is running.** Changes nothing a person sees. | `main` `2e9ff54b9927` | `841d2a327cc6bedcad5bcac0002dacb77e92ecee` | `d1921eaaa4466c5d0e161b9232e7d65404c7b1458db09a390529c1a28fc093c3` |
+| `PAPER-1-WRITER.R2.patch` | **To the audit. Its full suite is running.** Changes nothing a person sees. | `main` `2e9ff54b9927` | `4fff3dbd169b77f0647a3af66d489c1a4a303e8f` | `64dd7fcb978956751cab3c3c9b134b1cc41052fb36dd8e8f6afb74cb366775eb` |
+| `PAPER-1-WRITER.patch` | **WITHDRAWN, do not use.** Audit: TAKE WITH CHANGES. Chrome's reader could not read words drawn as a picture. | `main` `2e9ff54b9927` | `841d2a327cc6bedcad5bcac0002dacb77e92ecee` | `d1921eaaa4466c5d0e161b9232e7d65404c7b1458db09a390529c1a28fc093c3` |
 
 ## PAPER-1: the PDF writer and its fonts, called by nothing
 
@@ -10,8 +11,8 @@
 
 | What ran, on exactly this tree | Result |
 | --- | --- |
-| Its own tests | 34 pass, 0 fail |
-| Planted faults, each in a copy | 62 of 62 turn a test red, among them the audit's list from its first read |
+| Its own tests | 35 pass, 0 fail |
+| Planted faults, each in a copy | 66 of 66 turn a test red, among them the audit's |
 | `npx oxlint` | exit 0 |
 | `node scripts/switch-ledger.mjs --base origin/main` | exit 0; every hunk in box (c), no behaviour change |
 | `vite build`, against `main` built the same way | the same site, file for file |
@@ -22,6 +23,8 @@
 Server functions touched: none.
 
 **When it is called (tried in scratch, on `main` at `e9327740ce0d`):** imported straight into `assignmentWorksheetPdf.js` it added 21 bytes to the teacher's Home, because a file there lists what loads next. Fetched by an `import()` inside that file, it adds 0 bytes on all three. The switch will do the second.
+
+**R2, from the audit's verdict on the first cut:** letters behind a picture use codes 33 to 122, which PDFium, Poppler and pypdf all read back (tried on one sheet, a name and a table cell in Chinese). Tests now hold those codes, letters with a two-byte number, and a tag for each part of a font.
 
 **What the audit's first read asked for** (at `723433dfe721`)
 

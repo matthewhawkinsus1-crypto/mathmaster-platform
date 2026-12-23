@@ -15,7 +15,9 @@ Design: `docs/plans/2026-12-23-worksheet-real-text.md`. Measurements: `worksheet
 
 | Patch | Cut on | Tree after | sha256 | What ran |
 | --- | --- | --- | --- | --- |
-| `slice-patches/PAPER-1-WRITER.patch`, the PDF writer and its fonts, called by nothing | `main` `2e9ff54b9927` | `841d2a327cc6bedcad5bcac0002dacb77e92ecee` | `d1921eaaa4466c5d0e161b9232e7d65404c7b1458db09a390529c1a28fc093c3` | In `slice-patches/README.md`. **The full suite is still running** |
+| `slice-patches/PAPER-1-WRITER.R2.patch`, the PDF writer and its fonts, called by nothing | `main` `2e9ff54b9927` | `4fff3dbd169b77f0647a3af66d489c1a4a303e8f` | `64dd7fcb978956751cab3c3c9b134b1cc41052fb36dd8e8f6afb74cb366775eb` | In `slice-patches/README.md`. **The full suite is still running** |
+
+**In scratch, on the worksheet lane's tree `ac2f9de250e4` (patch 12):** all 171 sheets break exactly as today, with no page falling back. The whole-file fallback was tried on one lesson, once with no frame and once with the writer broken: today's 12-page image PDF came out both times.
 
 Next, in scratch until the integrator has checked the design: the frame and the page reader.
 
@@ -26,6 +28,7 @@ Next, in scratch until the integrator has checked the design: the frame and the 
 - **05:42, audit, version 2 (`bc42c6f84d9a`):** CONFIRMED WITH GAPS. The lead: red tests and the unwired writer may start; nothing is wired or offered until version 3 is checked.
 - **06:15, audit, version 3 (`85280679dab8`):** CONFIRMED, with four things the patches must show.
 - **06:18, audit, the writer (`723433dfe721`), first read:** leaning TAKE WITH CHANGES. All its points are in PAPER-1.
+- **06:58, audit, `PAPER-1-WRITER.patch` (`d1921eaa`):** TAKE WITH CHANGES, one fault. Mended in R2.
 
 ## Polish notes
 
