@@ -4,7 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
-| REPORT-SAVED-PATH-SETTINGS, re-cut `284027e227e1…` | **CONFIRMED: TAKE** |
+| REPORT-SAVED-PATH-SETTINGS, third cut `863832375560…` | **TAKE WITH CHANGES** (one test, tried). The tool itself is right |
+| The same patch, second cut `284027e227e1…` | CONFIRMED; replaced by the third cut |
 | PATH-A-SKILL-READS-WHOLE `7c7bd8aebab0…` | **TAKE**, on the integrator's word and the owner's yes |
 | PATH-B-EXAM-INDEX `fd87beebdfc9…`, only after PATH-A | **TAKE**, on the integrator's word and the owner's yes (it opens exam practice) |
 | EXAM-PRACTICE-COMES-LATER `4735afb9e206…` | **TAKE**, once the owner says yes to the sentence |
@@ -92,6 +93,46 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## REPORT-SAVED-PATH-SETTINGS, the third cut: TAKE WITH CHANGES, one test
+
+**Covers:** `claude/lane-whole-bank-checker`, `slice-patches/REPORT-SAVED-PATH-SETTINGS.patch`, sha256 `863832375560239bd0b044f35aa0236ff5cfba14790e119e3891758fe3489810`, on main `0d0883f236ff`. My tree is `75c5d3a8ba72`, the lane's.
+
+- **The tool is right.** Against the second cut one line of it differs: "1 other choices changed" now reads "1 other choice changed".
+- **The three cases are three tests**, and each is red on the first cut's code, as the lane says.
+- **The split let something go.** The one test it replaces also held that "teacher selects" and a saved week start are counted as choices. Now either can be taken out of the count and all nine tests pass. The college readiness choice and the test picked were never held at all.
+- **The change, tried:** one test for all six choices, and the raised class's line checked to its full stop, which closes the small gap I named on the second cut. With it ten of ten pass, and each of the six choices taken out, or the week-start reason shown for every lock, goes red.
+
+```diff
+diff --git a/tests/platform/savedPathSettingsReport.test.mjs b/tests/platform/savedPathSettingsReport.test.mjs
+index 7faebc384..e6fc2e9ae 100644
+--- a/tests/platform/savedPathSettingsReport.test.mjs
++++ b/tests/platform/savedPathSettingsReport.test.mjs
+@@ -82,7 +82,7 @@ test('each kind of saved setting is described, and what it would do', async () =
+   assert.match(lines, /Class moved \(grade8\)\n {2}position: window 5 of 8\. Would start to work\.\n {2}skills: 2 hidden, 1 made a priority, oldest from 2026-08-20, 1 past their end date\. Would start to work\./);
+   assert.match(lines, /Class algebra \(algebra1\)\n {2}position: window 3 of 8\. No effect: this course follows the district calendar\./);
+   assert.match(lines, /Class byPeriod \(grade6\)\n {2}position: window 2 of 8/, 'a setting kept under the class\'s period is that class\'s');
+-  assert.match(lines, /Class raised \(grade7, ARCHIVED\)\n {2}weekly goal: 6, where the default is 4\. LOCKS STUDENTS OUT/);
++  assert.match(lines, /Class raised \(grade7, ARCHIVED\)\n {2}weekly goal: 6, where the default is 4\. LOCKS STUDENTS OUT of each new week today\./);
+   assert.match(lines, /Class honors \(algebra1, Honors\)\n {2}weekly goal: 5, where the default is 5\. Already in use\./);
+   assert.match(lines, /Class lowered \(grade8\)\n {2}weekly goal: 3, where the default is 4\. Already in use\. Also 2 skills chosen by the teacher/);
+   assert.match(lines, /Saved for EVERY class: skills: 1 opened, oldest from 2026-10-05\./);
+@@ -105,6 +105,12 @@ test('a due day or Intervention mode saved alone is listed as something that wou
+   }
+ });
+ 
++test('each weekly choice a class can have saved is counted', () => {
++  for (const saved of [{ selectionMode: 'hybrid' }, { ccmrExpectation: 'recommended' }, { framework: 'act' }, { dueDayOfWeek: 5 }, { weekStartsOn: 0 }, { interventionMode: true }]) {
++    assert.equal(oneGoal(saved).goal.otherChoices, 1, JSON.stringify(saved));
++  }
++});
++
+ test('a class whose teacher chooses every session is not called locked out: the server takes its shorter week', () => {
+   const { goal, line } = oneGoal({ sessions: 6, selectionMode: 'teacherSelected' });
+   assert.equal(goal.locksOutToday, false);
+```
+
+**Run on this tree:** ledger 0; 50 platform tests of the report, the operator tools and the ledger, 0 fail; the real command in the emulator, every document unchanged; `tests/tools` and the 16 plain checks, all 0. Once this change is in, I will read the new cut only as a difference from this one.
 
 ## REPORT-SAVED-PATH-SETTINGS, the re-cut: CONFIRMED, TAKE
 
