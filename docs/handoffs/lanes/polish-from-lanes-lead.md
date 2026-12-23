@@ -12,6 +12,15 @@ Made-up demo school and local builds only; no real name of a district, school or
 
 All 25 lanes with a pushed page now have the heading `## Polish notes` spelled exactly, and every row below is in the one shape: 232 rows from 24 lanes (together-tester two has the heading and no row yet), plus six sent by my first audit by message, whose verdict file is not pushed. **Most lanes rewrote their earlier notes into the shape, so this gather REPLACES the first gather's copy of the same lane** rather than adding to it: where a lane appears here, read it here and not below. Rows new since the first gather are not marked apart; each section carries the lane's commit. I have struck nothing and added no judgement.
 
+## Twenty-fifth gather, 21:16 UTC on 2026-12-23: 2 rows new since the twenty-fourth gather
+
+### lane-polish-fixes-teacher-data @ `a1b9d732e` (2 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Home, the class summary (audit three, 23 December, from the code) | "3 students are still establishing a baseline", when other screens would say "Not enough work yet" | no | teacher | `src/platform/teacher/classOverview.js` 211 | none: read in code |
+| Weekly Path, the table (audit three, 23 December) | The label can stand twice in one cell: "Not enough work yet · Not enough work yet"; today "Establishing baseline" does the same | not judged | teacher | not given | none: read in code |
+
 ## Twenty-fourth gather, 20:17 UTC on 2026-12-23: 3 rows new since the twenty-third gather
 
 ### lane-answer-checker-survey @ `78d2d2393` (2 new)
