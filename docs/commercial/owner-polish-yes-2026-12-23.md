@@ -1,6 +1,6 @@
 # Small polish fixes waiting for your yes
 
-23 December 2026, 08:30 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 22, 84 rows.** Groups 17 to 22 are new; 21 and 22 were added at 08:30. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
+23 December 2026, 09:30 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 24, 94 rows.** Groups 17 to 24 are new; 23 and 24 were added at 09:30. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
 
 **To answer:** "Yes to polish group 1", or "Yes to polish group 1, but not row 38". Words in quotes are new words on the screen. Where no words are quoted, only the look changes.
 
@@ -28,6 +28,8 @@
 | 20 | New: a Test's scratchpad, and the wording of practice questions | 9 | not looked up |
 | 21 | New: screens students use | 19 | nothing, or 1 byte |
 | 22 | New: small fixes for teachers and administrators | 12 | not looked up |
+| 23 | New: the class page, the student menu, the weekly count, Administration | 9 | row 436: 17 bytes; row 164: 322 fewer; the rest: nothing, or not looked up |
+| 24 | New: the width of student pages, and the reference sheet on a phone | 2 | 27 bytes less on Home |
 
 For size: a teacher's first page is about 800,000 bytes, a student's about 690,000. The student's page has only about 1,000 bytes left before our own size check fails, so the four sign-in fixes use a sixth of that.
 
@@ -185,7 +187,7 @@ Merging these changes nothing a class sees. **Your yes also covers bringing the 
 | Row | Today | After | Check |
 |---|---|---|---|
 | 409 | In a browser that blocks all site data, pressing Sign in does nothing. | The person gets in, and reads: "This browser is not keeping you signed in. You will need to sign in again if you close or reload this tab." Goes in after two other sign-in patches. | `be522d92`, audit one |
-| 411 | On an upright tablet, the reference sheet covers half the question. | The question and the sheet stand side by side. **To know:** it now lands only together with the phone version of the same change, which has not been audited yet. | `d64ab76431fa`, the squeeze lane's audit |
+| 411 | On an upright tablet, the reference sheet covers half the question. | The question and the sheet stand side by side. **To know:** it is merged only together with two more sheet fixes: the phone version (group 24), and one for Work View whose test run is not done. | `d64ab76431fa`, the squeeze lane's audit |
 | 420 (part) | A Recovery shows 100%, then a final 90%, with no reason. | The student reads "A Recovery counts up to 90%." when the limit lowered the score. The teacher's list has the same gap and is not mended here. | `85d523712414`, audit one |
 
 ## Group 16 (new): printed worksheets and answer keys
@@ -283,10 +285,33 @@ The student screens lane tested every row but the last together: no failures.
 | 469 | A student's first attendance mark says "Attendance correction saved. The prior mark stays in the record". | "Attendance recorded". A real correction keeps today's words. | `bf6d36f7ae73`, audit three |
 | N78 | In the new teacher view, "Add a reward" opens with a red error before anything is typed. | The sentence is in a plain color until the name is left empty. | `2aa3e0ded34d`, audit three |
 
+## Group 23 (new): the class page, the student menu, the weekly count, Administration
+
+The polish fixes lane ran the whole test suite on these: no failures. "Audit" is audit eight or nine, written per batch on the lane's page.
+
+| Row | Today | After | Check |
+|---|---|---|---|
+| 447, N5 | On Classes, choosing a class in the bar at the top does nothing. The page still lists every class. | The page shows the class you choose, and "All classes" goes back to the list. | `0ba8571d9c2e` |
+| 164 | The student menu is six buttons in six solid colors that mean nothing. | The page the student is on is blue. The other five are white with a gray edge. | `043c7e945ad7` |
+| 436 | **This one touches a grade.** You set a regular class to 5 or 6 sessions a week. The student's app plans 4, the server refuses that week, and the student cannot start. | The app reads your number, so the week has 5 or 6 sessions and starts. **To know:** the week is then graded out of 5 or 6, as you set it. Weeks already set do not change. The due day, "You select every session" and intervention mode still do not reach the student's app; each is a separate decision. | `cd4a1d7caaa2` |
+| 444 | A teacher who opens a student's My Math Path reads "Welcome back, Garza, Oakley!" (made-up name). | "Welcome back, Oakley Garza!" | `747a3a769da1` |
+| 449 | On Administration's long pages, the answer to a press is far above the window, so Delete seems to do nothing. | The same words also come in the corner notice when that box is out of sight. | `9221de0f0fc0` |
+| N59 | A teacher with no students yet reads "No students match that search", though nothing was searched. | That line comes only after a search. | `98bc248c2ffa` |
+| N62 | In the new teacher view, TEAMS is a blank page for a teacher with no class. | "You have no classes yet." | `4647690e3357` |
+| N75 | In the new teacher view, Find answers "Nothing matches that." to "TEKS & Mastery". | It finds the page. | `f5154e7e89d1` |
+
+## Group 24 (new): the width of student pages, and the reference sheet on a phone
+
+| Row | Today | After | Check |
+|---|---|---|---|
+| 33 (rest) | On a laptop, student pages sit in a middle column with blank strips down both sides. | They fill the window. The words stay in the middle at about today's width. **To know:** on a very wide screen, My Math Path's title and buttons move out to the two edges. It goes in only on top of row 33 in group 12. | `b259d26e7eb0`, the student polish audit |
+| 496 | On a phone, the reference sheet covers the whole question. | It takes the lower part of the screen, or the right half when the phone is held sideways, and the question stays in sight. It goes in only with row 411 in group 15. | `0ee4b1bc550c`, the student polish audit |
+
 ## Left out
 
 - **Row 341** (Submit ends a student's test without asking): audited, but it must be cut again, because a patch in group 4 moves the same button.
-- **Next, when their full test run is clean:** rows 164, 436, 444, 447, 449, N5, N59, N62 and N75, all audited. Row 436 touches a grade, so it will be explained there.
+- **Next, when their full test run is clean, all audited:** rows 92, 96, 179, 190, 200, 220, 309, 310, 429, 434, 457, 475, 495 and N66, and nine small ones on the question screen (85, 88, 148, 229, 285, 295, 326, 346, 356).
+- **Row 476 will be a choice.** On a phone, a question that closes on a miss scrolls past "Incorrect". Either the page stops where the student sees it, or the bar at the top says it too. The audit would pick the first.
 - **Two fixes for one fault, and the lead must pick:** rows 406, 414, 419, 441, and the teacher's list in row 420.
 
 ## Notes
@@ -302,6 +327,6 @@ The student screens lane tested every row but the last together: no failures.
 9. **Where groups 1 to 5 and 7 to 9 stand:** not merged. The files made for landing them are being cut again, for two reasons. The fix for row 153 (group 4) failed a check for large text, so it will hide the line only when printing. And other changes must go in first. Rows 1, 2 and 25 join the new files.
 10. **Groups 17 to 20, test runs:** clean for every row but 49, where I found no result written down. I did not try any of these patches on `main` myself. Rows 7 and 46 need a new cut after pull requests #901, #925, #926 and #928.
 11. **The wording rows:** an earlier version gave most students a wrong solution in one lesson question. Audit two found it. The version named here has it put right, and both audits checked that. For row 239 I am going by the lane's account of which fix holds it.
-12. **Test runs for groups 21 and 22:** clean for all. For row 438 the clean run was on the version before a small last correction. I did not try these patches on `main` myself.
+12. **Test runs for groups 21 to 24:** clean for all. For row 438 the clean run was on an earlier version. Its words and its code are settled; a stricter check inside it goes back to its audit, so its number may change. I did not try these patches on `main` myself.
 13. **Rows 57 and 115** need a new cut after pull requests #901, #925, #926 and #928.
 14. **A new rule since 07:46 UTC, for every fix on this page.** The lanes must also run the browser checks that GitHub runs, before a fix is merged. Those runs are going on now, and a few fixes may need a change. Your yes can come first.
