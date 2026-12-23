@@ -2,6 +2,11 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-23 (UTC): 17, air between stacked fractions; the full suite is green on 1 to 4E
+
+- **17, new, held, on 16.** On the key, 1/8 right above 1/x⁹ could be read as one tall fraction. The gap is 8.5 px now and was 4.5. It costs 4 key pages of 738 and 8 teacher pages of 1,280; the student sheet does not change. Picture: `worksheet-whole/fractions-apart.png`.
+- **1 to 4E:** the platform suite, `tests/tools` and the plain checks pass on `main` `5e709c6d28ac`. CI's browser jobs are running on the same tree; those finished pass. Still to do: the short list on `480698680928`.
+
 ## 2026-12-23 (UTC): `main` is `480698680928`; everything is laid on it
 
 Every patch file applies there. The 21 files that moved are server functions, rules and their tests; none is ours.
