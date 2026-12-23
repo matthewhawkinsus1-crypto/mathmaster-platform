@@ -1,5 +1,5 @@
 diff --git a/tests/platform/demoSchoolSupportWords.test.mjs b/tests/platform/demoSchoolSupportWords.test.mjs
-index 510fa226a14a0fc0b781f6e913b501d6a856f7e1..3e924360c7bed654df6fbd77dff7d2df9f249cb5 100644
+index 510fa226a14a0fc0b781f6e913b501d6a856f7e1..dc0889c444dafd5e196f1d5b26ecf6b89c58d98a 100644
 --- a/tests/platform/demoSchoolSupportWords.test.mjs
 +++ b/tests/platform/demoSchoolSupportWords.test.mjs
 @@ -39,6 +39,10 @@ test('the words a visitor reads for something the demo does not have are a sente
@@ -7,8 +7,8 @@ index 510fa226a14a0fc0b781f6e913b501d6a856f7e1..3e924360c7bed654df6fbd77dff7d2df
  // meant to change, he says so first, and this number moves with his words beside it.
  const VIDEO_SCHOOL = '702 4e145dc1cb2987e888a473fbe955b7a852e45f70c8044cb652a4cd3075070c6e';
 +// Since `main` 7ce89961f5ce (step credit is for progress toward the answer) the product's own grader keeps one more field
-+// on a step-by-step answer, `algebraState.progress`: 25 answers in 11 of these records. No screen reads it. So both are
-+// held: the records with it, and the records without it, which are still the ones above to the byte.
++// on a step-by-step answer, `algebraState.progress`: 25 answers in 11 of these records. No screen shows it; the step
++// solver uses it to credit the next step. So both are held: the records with it, and the records without it, which are still the ones above to the byte.
 +const WITH_STEP_PROGRESS = '702 0a6112725da4ffbca7707118d5c92aaa0c78f6d826ee18256923abb62c4994c6';
  test('the video school keeps every record it had', () => {
    const made = execFileSync(process.execPath, ['--input-type=module', '-e', `
