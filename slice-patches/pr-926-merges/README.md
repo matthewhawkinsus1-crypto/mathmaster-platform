@@ -1,6 +1,25 @@
 # Bringing main into pull request 926
 
-**Read this part first: main `2e9ff54b9` (it holds #929).** The parts below it are earlier rehearsals on older mains, kept for their reasons.
+**Read this part first: main `c9734b4b6bbe` (it holds #922, #923, #930 to #933, #937 and #939).** The parts below it are earlier rehearsals on older mains, kept for their reasons.
+
+## On main `c9734b4b6bbe`, 23 December: the landing order
+
+Heads: #901 `42522b455`, #925 `9daec8848`, #926 `f22aa60c6`, #928 `14ba2d47c`. Ledger exit 0 at each step.
+
+| Step | Git stops at | Tree here | Tree audit nine took on `2e9ff54b9` |
+|---|---|---|---|
+| main into #901 | five ledger records; the import lines in `LessonPreflightModal.jsx` | `c45706868fa946d34ed2281a35563f0145944c4c` | `b41ea6b087eb` |
+| then into #925 | five ledger records; `student-teacher-journeys.yml` | `bea343c6192d16692516addd18301c9c2b3d495e` | `3966c590e1eb` |
+| then into #926, with the roster fix | five ledger records; `fixture.js`; `student-teacher-journeys.yml` | `e7078116e83dd30aaaa0e1450933d91dd1496e21` | `c1f607676c97` |
+| then into #928, with its three patches | five ledger records; `TeacherWorkspace.jsx` in three places | `3f1b0f74da7eb74470bdc287e178a3f1e4255c25` | `7b0b29e1d829` |
+
+**What differs from the trees audit nine took:** only the 137 files main changed between `2e9ff54b9` and `c9734b4b6bbe`. Each step changes the same files (40, 98, 137, 44) with the same lines added and removed, and adds the same ledger records (65, 116, 247, 56). In seven ledger files the raw diff looks different, because the new records now sit between other neighbours.
+
+**The one new stop** is in #901: #923 has landed, and both add import lines at the same place in `src/components/teacher/LessonPreflightModal.jsx`. All three stay, #901's two first, then #923's: the order audit nine took before. Everything else is resolved as in the parts below. For #928, the two patches `caef2a3e43ea` and `edf04e354ca5` go on its head before the merge, `2799cb745783` after it, and the finished `TeacherWorkspace.jsx.json` is in `on-main-c9734b4b6/` (without that file the tree is `808a8f6be0f48feb066b26341c9e7f5f122ac00d`).
+
+**Checked:** lint, build, the full platform suite on the last tree and its browser journeys are running.
+
+**Main `2e9ff54b9` (it holds #929).**
 
 ## On main `2e9ff54b9`, 23 December
 
