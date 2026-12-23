@@ -114,7 +114,7 @@
 | 442 | ONE-UNIQUE-STUDENT | Batch fourteen: audited, TAKE once a full run is clean. The table is in landing group 1. The program words need the owner |
 | 462 | INSPECTOR-SAYS-WHO-GRADED | Batch fourteen: audited, TAKE once a full run is clean |
 | 378 | CONDUCT-FORM-WORDS, GRADE-EXPORT-WORDS | Batch sixteen: the owner's words (Q292, Q293); audited, TAKE once a full run is clean |
-| 254 | TEKS-AND-TEST-BUTTONS-ON-ROW-509 | Batch fifteen: the first file is audited; this one, for after row 509, is with the audit. To be cut again once the tool-sample lane's series is on main |
+| 254 | TEKS-AND-TEST-BUTTONS-ON-ROW-509 | Batch fifteen: the first file is audited; this one, for after row 509: audited, TAKE once a full run is clean and `ROW-509` is on main. To be cut again once the tool-sample lane's series is on main |
 | 252 | TOOL-BENCH-TITLE | Batch fifteen: audited, TAKE once a full run is clean |
 | 127, 390 | TIMERS-NAME-THEIR-LESSONS | Batch fifteen: audited, TAKE once a full run is clean |
 | 248 | LOWEST-DOLS-BELOW-FULL | Batch fifteen: audited, TAKE once a full run is clean. Two sentences for the owner |
