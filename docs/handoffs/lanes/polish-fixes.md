@@ -1,6 +1,6 @@
 # Polish fixes
 
-- **State (2026-12-23, 10:00 UTC):** the owner said yes to polish groups 1 to 5 and 7 to 9. The landing set for them, `slice-patches/landing/`, is **not to be landed as it is**: it is cut again after pull requests #901, #925, #926, #928 and finding 57, and one patch in file 04 fails the large-text walk. Audit eight takes batches three and four, second cuts included. Batches five to nine, twenty-three patches, are audited; seven to nine, and batches ten and eleven, twelve patches, are audited too. All passed their full run and wait for the shared walks. Batch twelve is with audit nine.
+- **State (2026-12-23, 10:14 UTC):** the owner said yes to polish groups 1 to 5 and 7 to 9. The landing set for them, `slice-patches/landing/`, is **not to be landed as it is**: it is cut again after pull requests #901, #925, #926, #928 and finding 57, and one patch in file 04 fails the large-text walk. Audit eight takes batches three and four, second cuts included. Batches five to nine, twenty-three patches, are audited; seven to nine, and batches ten and eleven, twelve patches, are audited too. All passed their full run and wait for the shared walks. Audit nine takes five of batch twelve, and has a second cut of the sixth.
 - **Where:** `slice-patches/README.md` has each patch, its picture, its numbers and its checks.
 - **Before a batch goes to the lead:** the full test run, and the shared walks (forced colors, accessibility, large text) on everything together.
 - **Next:** rows no other lane holds, checked first against `docs/handoffs/lanes/polish-from-lanes-lead.md` on `claude/lanes-lead`.
@@ -90,12 +90,12 @@
 | 434 | CONVERSATION-NAMES-THE-STUDENT | Batch eleven: audited, TAKE; full run clean; walks going |
 | 309 | STATUS-UNDER-ITS-HEADING | Batch eleven: audited, TAKE; full run clean; walks going |
 | 310 | PREVIEW-SECTION-NAMED | Batch eleven: audited, TAKE; full run clean; walks going |
-| 400 | QUESTION-ARROWS-IN-SECTION | Batch twelve: with audit nine; full run going |
-| N67 | PACING-PREVIEW-IN-WORDS | Batch twelve: with audit nine; full run going |
-| 202 | FAILURE-NOTICES-TITLED-ONCE | Batch twelve: with audit nine; full run going |
-| 249 | GRADES-TABLE-FITS | Batch twelve: with audit nine; full run going |
-| 453 | COMBINE-SAME-NUMBER | Batch twelve: with audit nine; full run going |
-| 431 | REPAIR-ANSWER-BESIDE-BUTTON | Batch twelve: with audit nine; full run going |
+| 400 | QUESTION-ARROWS-IN-SECTION | Batch twelve: audited, TAKE; full run going |
+| N67 | PACING-PREVIEW-IN-WORDS | Batch twelve: audited, TAKE; full run going |
+| 202 | FAILURE-NOTICES-TITLED-ONCE | Batch twelve, second cut: back with audit nine; full run going |
+| 249 | GRADES-TABLE-FITS | Batch twelve: audited, TAKE; full run going |
+| 453 | COMBINE-SAME-NUMBER | Batch twelve: audited, TAKE; full run going |
+| 431 | REPAIR-ANSWER-BESIDE-BUTTON | Batch twelve: audited, TAKE; full run going |
 | 469, N78 | | Left: the accessibility review lane has patches |
 | 460, 462 | | Left: other lanes have patches on those files |
 | 439 | | Left: it chooses which lesson opens, so it is not only polish |

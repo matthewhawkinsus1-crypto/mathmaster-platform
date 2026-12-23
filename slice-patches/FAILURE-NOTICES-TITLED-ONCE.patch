@@ -1,19 +1,22 @@
-From b86b4088c5b6e3428cf7f5906970c3026fd1c00a Mon Sep 17 00:00:00 2001
+From 98605e21f6f6f17201aad8f8f3802bde19ebcd2b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 09:54:51 +0000
+Date: Wed, 23 Dec 2026 10:13:13 +0000
 Subject: [PATCH 1/2] Failure notices has one title
 
-The new view drew Failure notices' own title under the page's. The page's stays; the inner one is kept only as the part's name.
+The new view drew Failure notices' own title under the page's. The page's stays; the inner one is kept only as the part's name, and the headings under it go up one level so that none is skipped. Today's view does not change.
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
 ---
  .../workflows/student-teacher-journeys.yml    |  5 ++
- .../notes/failure-notices-titled-once.md      | 11 ++++
- src/components/teacher/next/teacherNext.css   |  2 +
- .../failureNoticesTitledOnceJourneys.mjs      | 54 +++++++++++++++++++
+ .../notes/failure-notices-titled-once.md      | 11 +++
+ .../teacher/TeamsFailureNotices.jsx           | 19 ++---
+ .../teacher/next/FamiliesFailureNotices.jsx   |  3 +-
+ src/components/teacher/pageSaysTheTitle.js    |  8 +++
+ .../failureNoticesTitledOnceJourneys.mjs      | 72 +++++++++++++++++++
  .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
- 5 files changed, 74 insertions(+)
+ 7 files changed, 111 insertions(+), 9 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/failure-notices-titled-once.md
+ create mode 100644 src/components/teacher/pageSaysTheTitle.js
  create mode 100644 tests/browser/teacherWorkflow/failureNoticesTitledOnceJourneys.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
@@ -34,7 +37,7 @@ index 791125b16aa0b1c8ec47cd59677f9e9100bdde23..78813d1d9756b144b77d6ae0d478187a
        # says what it can still earn and until when ("Reopened: earn up to 50
 diff --git a/docs/plans/switch-ledger/notes/failure-notices-titled-once.md b/docs/plans/switch-ledger/notes/failure-notices-titled-once.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..5eab4f58c795deba3307288a09845fa9a69cab45
+index 0000000000000000000000000000000000000000..6d545c5b918df5df2d0de0cdd0fe2c9b817d6747
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/failure-notices-titled-once.md
 @@ -0,0 +1,11 @@
@@ -46,28 +49,136 @@ index 0000000000000000000000000000000000000000..5eab4f58c795deba3307288a09845fa9
 +
 +**What changes, for teachers and coordinators in the new view:** the title shows once, at the top of the page.
 +
-+**What does not:** The usual view's Parent Contacts keeps its title, because it has no other. The notices, the switch and what can be sent are the same, and a screen reader still names that part of the page "Failure notices". No new words.
++**What does not:** The usual view's Parent Contacts keeps its title, because it has no other. The notices, the switch and what can be sent are the same, and a screen reader still names that part of the page "Failure notices". Its headings go up one level in the new view, so that no level is skipped; they look the same. No new words.
 +
 +Held by tests/browser/teacherWorkflow/failureNoticesTitledOnceJourneys.mjs.
-diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
-index d05cd1071b8551b5bda519dc29ffe24c24b6a1cf..f682507e5adb60f0b1df862f3b4e62128de0423d 100644
---- a/src/components/teacher/next/teacherNext.css
-+++ b/src/components/teacher/next/teacherNext.css
-@@ -125,6 +125,8 @@ html[data-teacher-view='new'] { scroll-padding-top: 80px; }
- .tn-home { text-align: left; display: grid; gap: 14px; }
- .tn-home__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
- .tn-home__title { margin: 0; font-size: calc(22 * var(--mm-px)); color: var(--mm-text-strong); }
-+/* Families > Failure notices: the page has said the title. The notices keep theirs as their name only. */
-+.tn-home__head ~ [data-teams-notices] #teams-notices-heading { display: none; }
- .tn-day { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
- .tn-day__class {
-   flex: 1 1 0; min-width: 118px; min-height: 52px; padding: 6px 10px; display: grid; gap: 1px; text-align: left;
+diff --git a/src/components/teacher/TeamsFailureNotices.jsx b/src/components/teacher/TeamsFailureNotices.jsx
+index 81fc64e4e31b97e3e8a4f5c6ecfcb09b956f0ff1..cc8659ceec23243cffa4bcc9d9ffaaa02743a169 100644
+--- a/src/components/teacher/TeamsFailureNotices.jsx
++++ b/src/components/teacher/TeamsFailureNotices.jsx
+@@ -17,7 +17,7 @@
+ //
+ // The browser only offers: the server rebuilds the list from its own TEAMS
+ // reading and checks every student, the text and the confirmed count.
+-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
++import { useContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+ import {
+   NOTICE_KIND_LABEL, defaultTicked, isNoticeInFlight, noticeActions, noticeBatches, noticeConfirm, noticeRows, noticeStateTone, noticeStateWords,
+   shortDate, shortDateTime, skippedLine, skippedStudentsLine,
+@@ -26,12 +26,15 @@ import { TEAMS_NOTICE_CHANGED_EVENT } from '../../platform/teacher/teamsNoticeBr
+ import Dialog from '../../ui/Dialog.jsx';
+ import { SR_ONLY_STYLE } from '../../ui/srOnly.js';
+ import './teamsFailureNotices.css';
++import { PageSaysTheTitle } from './pageSaysTheTitle.js';
+ 
+ const loadStore = () => import('../../platform/teacher/teamsNoticeStore.js');
+ const POLL_MS = 4000;
+ const message = (reason) => String(reason?.message || reason || 'Something went wrong.').replace(/^FirebaseError:\s*/, '');
+ 
+ export default function TeamsFailureNotices({ classes = [], contacts = [], api = null, nowValue = Date.now() }) {
++  const titled = useContext(PageSaysTheTitle);
++  const level = titled ? 3 : undefined;
+   const store = useRef(api ? Promise.resolve(api) : null);
+   const storeApi = useCallback(() => { store.current = store.current || loadStore(); return store.current; }, []);
+   const myClasses = useMemo(() => (classes || []).map((entry) => ({ classId: entry.classId || entry.id, label: entry.period || entry.name || entry.classId || entry.id, name: entry.name || '' })).filter((entry) => entry.classId), [classes]);
+@@ -190,9 +193,9 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
+     try { await question.run(); } finally { setBusy(false); setAsking(null); }
+   };
+ 
+-  return <section className="mm-notices" aria-labelledby="teams-notices-heading" data-teams-notices>
++  return <section className="mm-notices" aria-labelledby={titled ? undefined : 'teams-notices-heading'} aria-label={titled ? 'Failure notices' : undefined} data-teams-notices>
+     <div>
+-      <h3 id="teams-notices-heading">Failure notices</h3>
++      {!titled && <h3 id="teams-notices-heading">Failure notices</h3>}
+       <p className="mm-notices__lede">Email families through TEAMS. TEAMS attaches each student&apos;s own grade. Each email is saved in Parent Contacts.</p>
+     </div>
+     <div className="mm-notices__controls">
+@@ -220,7 +223,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
+ 
+     {prepared && prepared.linked && <div className="mm-notices__panel">
+       <div className="mm-notices__head">
+-        <h4>{kind === 'failure' ? `Below ${prepared.failingBelow || 70} in TEAMS` : 'Every family'} · {sendable.length} student{sendable.length === 1 ? '' : 's'}</h4>
++        <h4 aria-level={level}>{kind === 'failure' ? `Below ${prepared.failingBelow || 70} in TEAMS` : 'Every family'} · {sendable.length} student{sendable.length === 1 ? '' : 's'}</h4>
+         <div className="mm-notices__buttons">
+           <button type="button" className="mm-notices__button" onClick={() => setTicked(defaultTicked(rows))}>Tick all</button>
+           <button type="button" className="mm-notices__button" onClick={() => setTicked(new Set())}>Untick all</button>
+@@ -244,7 +247,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
+     </div>}
+ 
+     {prepared && prepared.linked && <div className="mm-notices__panel mm-notices__message">
+-      <h4>Message</h4>
++      <h4 aria-level={level}>Message</h4>
+       <p className="mm-notices__meta">{kind === 'failure' ? 'One message for every family. TEAMS attaches each student\'s own grade, so do not put a grade or a name here.' : 'One message for every family. No grade is attached.'}</p>
+       {/* Empty keeps TEAMS's own subject, which names you, the course and the section (the owner kept it on every real send). */}
+       <label>Subject (leave empty to keep TEAMS&apos;s own)<input value={subject} maxLength={150} placeholder="TEAMS's subject: From: you, Course: the course and section" onChange={(event) => setSubject(event.target.value)} /></label>
+@@ -262,7 +265,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
+     </div>}
+ 
+     {jobs.length > 0 && <div className="mm-notices__status" aria-live="polite">
+-      <h4>Sent from this class (last 2 weeks)</h4>
++      <h4 aria-level={level}>Sent from this class (last 2 weeks)</h4>
+       {noticeBatches(jobs).map((batch) => <div key={batch.id} className="mm-notices__batch">
+         <strong>{NOTICE_KIND_LABEL[batch.jobs[0].kind] || 'Message'} · {shortDateTime(batch.queuedAtMs)}</strong>
+         {batch.jobs.map((job) => <div key={job.id} className="mm-notices__job" data-tone={noticeStateTone(job.state)} data-state={job.state}>
+@@ -279,7 +282,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
+     {confirming && <div className="mm-notices__dialog-backdrop">
+       {/* The shared accessible dialog: focus trap, Escape (not while queueing), focus back. Cancel has the focus first. */}
+       <Dialog role="alertdialog" className="mm-notices__dialog" aria-labelledby="teams-notice-confirm" onClose={() => setConfirming(null)} closeOnEscape={!busy} initialFocusRef={cancelRef}>
+-        <h4 id="teams-notice-confirm">{confirming.title}</h4>
++        <h4 aria-level={level} id="teams-notice-confirm">{confirming.title}</h4>
+         {confirming.lines.map((line) => <p key={line}>{line}</p>)}
+         <div className="mm-notices__buttons">
+           <button ref={cancelRef} type="button" className="mm-notices__button" onClick={() => setConfirming(null)} disabled={busy}>Cancel</button>
+@@ -290,7 +293,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
+ 
+     {asking && <div className="mm-notices__dialog-backdrop">
+       <Dialog role="alertdialog" className="mm-notices__dialog" aria-labelledby="teams-notice-ask" onClose={() => setAsking(null)} closeOnEscape={!busy} initialFocusRef={askCancelRef}>
+-        <h4 id="teams-notice-ask">{asking.title}</h4>
++        <h4 aria-level={level} id="teams-notice-ask">{asking.title}</h4>
+         {asking.lines.map((line) => <p key={line}>{line}</p>)}
+         <div className="mm-notices__buttons">
+           <button ref={askCancelRef} type="button" className="mm-notices__button" onClick={() => setAsking(null)} disabled={busy}>Cancel</button>
+diff --git a/src/components/teacher/next/FamiliesFailureNotices.jsx b/src/components/teacher/next/FamiliesFailureNotices.jsx
+index 36a2836eccac44b9bba8c7ef6d9790cb1a25d1d7..1d1576142457c046860bb3ee66b4e198c9df8d22 100644
+--- a/src/components/teacher/next/FamiliesFailureNotices.jsx
++++ b/src/components/teacher/next/FamiliesFailureNotices.jsx
+@@ -10,6 +10,7 @@
+  */
+ import { Suspense, lazy, useMemo } from 'react';
+ import { noticeClasses } from '../../../platform/teacher/nextView/familiesModel.js';
++import { PageSaysTheTitle } from '../pageSaysTheTitle.js';
+ import '../teacherWorkspace.css';
+ import './teacherNext.css';
+ 
+@@ -38,7 +39,7 @@ export default function FamiliesFailureNotices({ classes = [], contacts = [], ac
+       {offered.classes.length === 0
+         ? <p className="tn-empty">You have no class to send notices for.</p>
+         // Opens on the first class it is given: the top bar's. A change of class starts it afresh.
+-        : <Suspense fallback={<p role="status" className="tn-empty">Loading…</p>}><TeamsFailureNotices key={offered.opensOn.classId} classes={offered.classes} contacts={contacts} nowValue={nowValue} /></Suspense>}
++        : <PageSaysTheTitle.Provider value><Suspense fallback={<p role="status" className="tn-empty">Loading…</p>}><TeamsFailureNotices key={offered.opensOn.classId} classes={offered.classes} contacts={contacts} nowValue={nowValue} /></Suspense></PageSaysTheTitle.Provider>}
+     </div>
+   );
+ }
+diff --git a/src/components/teacher/pageSaysTheTitle.js b/src/components/teacher/pageSaysTheTitle.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..710966d2462987a25652234b62f239ee92e5894d
+--- /dev/null
++++ b/src/components/teacher/pageSaysTheTitle.js
+@@ -0,0 +1,8 @@
++import { createContext } from 'react';
++
++/**
++ * True under a page that already shows this screen's title as its own level-2
++ * heading (the new view's Families > Failure notices). The screen then draws no
++ * title, keeps it as the part's name, and its headings go up one level.
++ */
++export const PageSaysTheTitle = createContext(false);
 diff --git a/tests/browser/teacherWorkflow/failureNoticesTitledOnceJourneys.mjs b/tests/browser/teacherWorkflow/failureNoticesTitledOnceJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..e0f49042b6818d246aea58c03da81786abf81fe1
+index 0000000000000000000000000000000000000000..5469bd42f92a2eb4fec17eaf52eca70a08c7a720
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/failureNoticesTitledOnceJourneys.mjs
-@@ -0,0 +1,54 @@
+@@ -0,0 +1,72 @@
 +// FAILURE NOTICES HAS ONE TITLE.
 +//
 +//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
@@ -77,8 +188,8 @@ index 0000000000000000000000000000000000000000..e0f49042b6818d246aea58c03da81786
 +//   SHOTS=<dir> keeps the pictures.)
 +//
 +// The new view, Families, Failure notices: the title stood twice, one above the
-+// other. Here: once, the screen's own part is still named by it, and the usual
-+// view's Parent Contact keeps its title.
++// other. Here: once, the screen's own part is still named by it, no heading level
++// is skipped, and the usual view's Parent Contacts keeps its title and levels.
 +//
 +// Exit code 1 on any finding.
 +import { mkdirSync } from 'node:fs';
@@ -116,8 +227,26 @@ index 0000000000000000000000000000000000000000..e0f49042b6818d246aea58c03da81786
 +  const titles = page.getByRole('heading', { name: 'Failure notices', exact: true });
 +  check(await titles.count() === 1, `${label}: one title`, String(await titles.count()));
 +  check(await page.getByRole('region', { name: 'Failure notices' }).count() === 1, `${label}: the part is still named by it`);
++  await part.getByRole('heading', { name: /^Below / }).waitFor({ timeout: 30000 });
++  const levels = await page.getByRole('heading').evaluateAll((nodes) => nodes.map((node) => Number(node.getAttribute('aria-level') || node.tagName[1])));
++  const skipped = levels.filter((level, index) => level > (index ? levels[index - 1] : 0) + 1);
++  check(levels.length > 3 && !skipped.length, `${label}: no heading level is skipped`, levels.join(' '));
 +  await shot(page, `notices-${label}`);
 +  await context.close();
++
++  // Today's view has no other title: the screen keeps its own, a level above its parts.
++  const usual = await newSchoolContext(browser, { viewport: { width, height } });
++  const today = await usual.newPage();
++  await today.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await today.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const item = today.locator('nav, aside').getByRole('button', { name: /Parent Contacts/ }).first();
++  if (!(await item.isVisible())) await today.getByRole('button', { name: /menu/i }).first().click();
++  await item.click();
++  await today.getByRole('button', { name: 'Failure notices', exact: true }).or(today.getByRole('tab', { name: 'Failure notices', exact: true })).first().click();
++  const region = today.getByRole('region', { name: 'Failure notices' });
++  check(await region.getByRole('heading', { name: 'Failure notices', level: 3 }).waitFor({ timeout: 30000 }).then(() => true, () => false), `${label}: today's view keeps the title`);
++  check(await region.getByRole('heading', { name: /^Below /, level: 4 }).waitFor({ timeout: 30000 }).then(() => true, () => false), `${label}: and its parts stay a level under it`);
++  await usual.close();
 +}
 +await browser.close();
 +if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
@@ -139,25 +268,57 @@ index d7a4a871eed9985f8c60028db78f950409fc81ee..8e967aa1eb286066eef21cf6149e9d4a
 2.43.0
 
 
-From 2412d09d1061ddee446671605da37f3e36098aa6 Mon Sep 17 00:00:00 2001
+From 4dad67991fb94ba480f5e5557e32f205121154b0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 09:54:52 +0000
+Date: Wed, 23 Dec 2026 10:13:15 +0000
 Subject: [PATCH 2/2] Ledger: Batch twelve, box a
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
 ---
- .../src/components/teacher/next/teacherNext.css.json           | 3 +++
- 1 file changed, 3 insertions(+)
- create mode 100644 docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+ .../components/teacher/TeamsFailureNotices.jsx.json  | 12 ++++++++++++
+ .../teacher/next/FamiliesFailureNotices.jsx.json     |  4 ++++
+ .../src/components/teacher/pageSaysTheTitle.js.json  |  3 +++
+ 3 files changed, 19 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/TeamsFailureNotices.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/next/FamiliesFailureNotices.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/pageSaysTheTitle.js.json
 
-diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TeamsFailureNotices.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeamsFailureNotices.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..3c826114afbd47380c89b5857749b206fdabd3b4
+index 0000000000000000000000000000000000000000..1debf8cdbe1381d18ee47068068ec6402ffb470f
 --- /dev/null
-+++ b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
++++ b/docs/plans/switch-ledger/src/components/teacher/TeamsFailureNotices.jsx.json
+@@ -0,0 +1,12 @@
++[
++{"key":"150e288bc5f5365e","at":"+296","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
++{"key":"1a38f4b047f54ba1","at":"+36,2","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
++{"key":"35834fa86ed794df","at":"+20","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
++{"key":"46dc3fa88b840c46","at":"+226","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
++{"key":"586e9d0074b590f3","at":"+196","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
++{"key":"b5d5bcbada6dae99","at":"+285","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
++{"key":"bf7e258ee2eb906f","at":"+250","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
++{"key":"c4a9b3e11b975445","at":"+268","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
++{"key":"cedfbf3c1ad67dd8","at":"+198","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
++{"key":"d76fb9bb89dda0a1","at":"+29","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/FamiliesFailureNotices.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/FamiliesFailureNotices.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..6cb384547d9434d9ee730d241617c01cd4de5279
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/next/FamiliesFailureNotices.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"4c242600e43db7cd","at":"+13","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
++{"key":"ab4cc4d3b56013e8","at":"+42","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/pageSaysTheTitle.js.json b/docs/plans/switch-ledger/src/components/teacher/pageSaysTheTitle.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..40ec0dad0cbcbdb0ccd34d0ddb1f51de873a9238
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/pageSaysTheTitle.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"bc608d169df61141","at":"+128,2","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"}
++{"key":"02670dd782b26ccf","at":"+1,8 (added)","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"}
 +]
 -- 
 2.43.0

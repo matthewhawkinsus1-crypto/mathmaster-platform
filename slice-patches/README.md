@@ -19,12 +19,12 @@ Six patches on main `2e9ff54b9927`. No new words.
 | --- | --- | --- |
 | `QUESTION-ARROWS-IN-SECTION` | `3213d91e5aa663a804b7b86959aa2f211d6da1271943c6fb307e7a4f2f2a2425` | `8f6761b50d55914aaca333381a133a108f36fb73` |
 | `PACING-PREVIEW-IN-WORDS` | `17c1855303f4eb58544ccdca6da917bf93e964929462131e7e6833c62f792958` | `8e479055d5edf8dda9cf02b7ee309c6a15f237e9` |
-| `FAILURE-NOTICES-TITLED-ONCE` | `4fe8d0ac55cc06f3e22331a28bb2b32d84556f01b9e1bc111d5933ab0e138912` | `6c5758b3aa32455cdb090b277110d52fb6ede8ce` |
+| `FAILURE-NOTICES-TITLED-ONCE` | `40e2513b2fd5e0c0a4f0ffb4d62338be958cb5f1a41e059eea66e75ddaa49da3` | `da491988ded0a15db12436f606763f52bf58b904` |
 | `GRADES-TABLE-FITS` | `050f2a63625be67bf50eefc308fdc3b94787f9d2d70f21259f7bba040fd0c1b6` | `273004cff1956c3d5298032eb8eee61ca8464def` |
 | `COMBINE-SAME-NUMBER` | `690b15a16819b4ab6da3dc8bfe24dcbb1554ac87dc089c75deaa09588c82c180` | `c0c2b25388368b8a4905f31a4cc85113f02ed233` |
 | `REPAIR-ANSWER-BESIDE-BUTTON` | `cce791e14a73dbe24b2ea071fd552e02ed7bab75757915c6b1a3779ce7063528` | `6da18414bb5028640683a06f41bcdc8fecd641e0` |
 
-| Check, on batches seven to twelve together, on main `2e9ff54b9927` (tree `5e5fa0d531d8`) | Result |
+| Check, on batches seven to twelve together, on main `2e9ff54b9927` (tree `909b84592e92`) | Result |
 | --- | --- |
 | Platform tests | Running |
 | Lint, build, switch ledger | Clean; built; exit 0 |
@@ -35,7 +35,7 @@ Six patches on main `2e9ff54b9927`. No new words.
 
 **`QUESTION-ARROWS-IN-SECTION`:** a question could never be moved to another section here, and still cannot; nothing on the screen says so. A sentence that did would be the owner's to write.
 
-**`FAILURE-NOTICES-TITLED-ONCE`:** the row also names the red box and "Tick all / Untick all". They are not changed. Under the page's title (level 2) the next headings are level 4, where a level 3 stood before.
+**`FAILURE-NOTICES-TITLED-ONCE`:** the row also names the red box and "Tick all / Untick all". They are not changed. This is a second cut, as audit nine asked: in the new view the headings under the title are now level 3, so no level is skipped, and the check holds that. The first cut is void.
 
 **`COMBINE-SAME-NUMBER`:** only that part of the row. Deleting an empty class on one press, and "was moved" when nothing changed, are not touched. The test school has no server for combining, so the check answers for it.
 
@@ -170,7 +170,7 @@ Six patches on main `2e9ff54b9927`. No new sentences: "Ctrl K" is what the new t
 | Platform tests | 22,206 run, 22,204 passed, 0 failed, 2 skipped |
 | Lint, build, switch ledger | Clean; built; exit 0 |
 | Browser checks | Each patch's own passes, failed on the old code, and failed on a planted fault |
-| Shared walks (forced colors, large text, teacher screens, accessibility) | Teacher screens: exit 0, 1,260 checks. Accessibility: exit 0, no new violations. Large text on student screens (batches seven to ten): exit 0. Large text on teacher screens, and forced colors: running |
+| Shared walks (forced colors, large text, teacher screens, accessibility) | Teacher screens: exit 0, 1,260 checks. Accessibility: exit 0, no new violations. Large text on student screens (batches seven to ten): exit 0. Large text on teacher screens: exit 0. Forced colors: running |
 
 This tree holds the second cuts of `CLOSED-RECOVERY-NOT-READY`, `ATTENDANCE-KEEPS-PLACE` and `BELL-TIMES-FOLLOW-THE-DAY`.
 
