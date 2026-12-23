@@ -5938,7 +5938,7 @@ index 000000000..395e4a3ac
 +console.log(`${checks - failures.length} of ${checks} checks passed`);
 +process.exit(failures.length ? 1 : 0);
 diff --git a/tests/browser/teacherWorkflow/fakeFirestore.js b/tests/browser/teacherWorkflow/fakeFirestore.js
-index e1566194c..9d4c6c2a3 100644
+index 163d4ed2a..576b642b7 100644
 --- a/tests/browser/teacherWorkflow/fakeFirestore.js
 +++ b/tests/browser/teacherWorkflow/fakeFirestore.js
 @@ -249,7 +249,9 @@ const lessonFixtures = ['matrices', 'dividing', 'radicals'].includes(requestedLe
@@ -5953,10 +5953,10 @@ index e1566194c..9d4c6c2a3 100644
  // `&inspector=1`: today's lesson answered and graded, for the Response
  // Inspector (inspectorFixture.js). Loaded only then: it pulls in every grader.
 diff --git a/tests/browser/teacherWorkflow/fixture.js b/tests/browser/teacherWorkflow/fixture.js
-index d57b26c50..031c95470 100644
+index 934e1423d..b8d680773 100644
 --- a/tests/browser/teacherWorkflow/fixture.js
 +++ b/tests/browser/teacherWorkflow/fixture.js
-@@ -243,7 +243,7 @@ export const DISTRICT_ID_CORRECTION = Object.freeze({
+@@ -245,7 +245,7 @@ export const DISTRICT_ID_CORRECTION = Object.freeze({
  // `compiledSections`: the lesson compiled by lessonFixtures.js, which the page
  // loads (fakeFirestore.js) only for `?questions=matrices`, `=dividing` or
  // `=radicals` (and by studentRuntimeLesson.js for `=runtime`, textRoomLesson.js
@@ -5965,7 +5965,7 @@ index d57b26c50..031c95470 100644
  export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, params = null, compiledSections = null } = {}) => {
    const questionSet = params?.get?.('questions');
    const sectionsFor = questionSet === 'real' ? realLessonSections
-@@ -252,6 +252,8 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
+@@ -254,6 +254,8 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
      : questionSet === 'lmr' ? lmrLessonSections
        : questionSet === 'systems' ? systemsLessonSections
          : ['matrices', 'dividing', 'radicals', 'runtime', 'room'].includes(questionSet) && compiledSections ? compiledSections
