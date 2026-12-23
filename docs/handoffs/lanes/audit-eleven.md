@@ -10,6 +10,11 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| ROW-517, Assign needs a class (screens lane) | `de315e7f53ccaefd64e4501b44c6a7fdb5f2d266d0ff90165004e431f5d1076c` | main `0d0883f236ff`, alone | `29a3171f5681` (matches) | **TAKE WITH CHANGES**: one test owed, which may follow. The lane's full suite on the five joined (tree `b94739cc9704`) is not run yet, and I ran none. No switch; waits for the owner's yes. First load: 0 bytes of content (thirty-third round) |
+| ROW-194, the notice when a class is not linked to Google Classroom (screens lane) | `356d05cca01d654538c2f4cf813f7a04e90ff85042d01bc79c96b78d988a8465` | main `0d0883f236ff`, alone | `a196349a467c` (matches) | **TAKE when a full suite is clean**. It clashes with PUBLISHED-COMES-FIRST, as the lane says; I checked no join. The lane's full suite on the five joined (tree `b94739cc9704`) is not run yet, and I ran none. No switch; waits for the owner's yes. First load: 0 bytes of content (thirty-third round) |
+| ROW-518, Honors with no program words (screens lane) | `5b3783e1c8d23fc1647e9ff5c1e229e53eb819551f149b82082edcff201a271c` | main `0d0883f236ff`, alone | `ec5418b9f325` (matches) | **TAKE WITH CHANGES**: one test owed, which may follow. The three rewritten tests are not loosened. The lane's full suite on the five joined (tree `b94739cc9704`) is not run yet, and I ran none. No switch; waits for the owner's yes. First load: 0 bytes of content (thirty-third round) |
+| ROW-519, a Test on hold says so to the teacher (screens lane) | `6231a3bf87ddc21dcdf765e4dc30a702c887b0457901f50f174c0544e8777f40` | main `0d0883f236ff`, alone | `73a8d2303b07` (matches) | **TAKE when a full suite is clean**. Held by a browser check only. The lane's full suite on the five joined (tree `b94739cc9704`) is not run yet, and I ran none. No switch; waits for the owner's yes. First load: 0 bytes of content (thirty-third round) |
+| ROW-520, a paused test says so (screens lane) | `b9f1d97ea0c33e89941015a9b94d9bbe4e6c79036f4c092cb0e7fcca5f5cb4a2` | main `0d0883f236ff`, alone | `f2c6072de7c5` (matches) | **TAKE when a full suite is clean**. The lane's full suite on the five joined (tree `b94739cc9704`) is not run yet, and I ran none. No switch; waits for the owner's yes. First load: 0 bytes of content (thirty-third round) |
 | LC-LANDING-1-PACE-RACE, the banner and the clock's name as one file (Live Challenge lane) | `ea39804400153ca91c4cf0e20d31b5ccc8489bf97cf79566ad67125bb2460b0f` | main `dc8f618d28a3` | `27be123cfb7d` (matches, by `git am`) | **TAKE when the lane's full suite is clean** (queued, not run). The two patches I passed, the same lines (thirty-second round). No switch: two fixes. First load: 0 bytes of content |
 | LC-LANDING-2-CLOCKS, the seven LC-19 and LC-23 patches and two closing commits (Live Challenge lane) | `e96ba943439ff30870b31174c4989ef63345ce306c0db65c1399d9db99f076a7` | file 1 on main `dc8f618d28a3` | `e5a335de70a7` (matches, by `git am`) | **TAKE when the lane's full suite is clean** (queued, not run). It lands after file 1; its ledger is exit 0 only against file 1's head. The closing commit loosens nothing (thirty-second round). Switches off: the build is file 1's, 0 of 784 files differ |
 | ROW-232, a section that closed with nothing answered (screens lane) | second cut `b827124008e5956ac2eb0ffcf18601168d0872f3a91a7bcc4debb2eb52341f10` (first cut `fc844bfe9551`) | main `5e709c6d28ac` | `c4c5aab39705` (matches; first cut `c29b25e82a7a`) | **TAKE**. The test owed is made in the second cut (thirty-first round). No switch; the new words need the owner's yes. First load, exact gzip bytes: student Home +150 (702,508 to 702,658; +132 with hash names normalised), teacher Home +143 (+132), sign-in -5 (0); the lane reports the owner accepted these (Q304, which I did not see). Full suite is the lane's own run on the first cut, as the lane reports it: 22,220 tests, 22,218 pass, 0 fail, 2 skipped; not run again on the second, and I ran none |
@@ -1890,6 +1895,107 @@ I ran none.
 **Not checked:** a browser on these trees (the screen lines are the ones I drove before); the emulator suites; the
 ten demo fixes in `LC-DEMO.md`, which the lane asked me to wait on; a full suite.
 
+## Thirty-third round, 23 December: five polish-walk rows from the screens lane (517, 194, 518, 519, 520)
+
+Each applied alone on main `0d0883f236ff`: five checksums and five trees as the lane says, ledger exit 0 on each. All
+five together give tree `b94739cc9704`, as the lane says: ledger exit 0, lint exit 0. The tests below ran on that
+joined tree; for each red run only that row's own product files were put back to main's.
+
+| Row | What changes | Node tests (559 in 54 files that touch these modules) | Browser check, patched | With main's files |
+| --- | --- | --- | --- | --- |
+| 517 | Save Dates on a Library lesson with no class ticked now says so and saves nothing | 559 pass; 2 fail on main's file | journey L exit 0 at both sizes | exit 1 |
+| 194 | "needs a mapping" warning becomes a plain notice | none of its own | Honors journeys exit 0, 9 of 9 | exit 1 |
+| 518 | Honors messages name no recipe, family or switch; no button for a question that is not there | 4 fail on main's files | the same journeys, exit 0 | exit 1 |
+| 519 | A Test on hold says so on the teacher's card | none of its own (559 pass on main's file) | every hold check passes | 28 fail |
+| 520 | A paused test says who paused it and offers "Open paused test", not "Resume" | 1 fails on main's files | every pause check passes | 6 fail |
+
+**The two secure Test checks exit 1 in my worktree with and without the patches**, on "no console errors" lines only:
+40 in `secureResults.mjs` and 33 in `secureExamNavigation.mjs`, every one a 403. The lane saw the same and put it down
+to a linked `node_modules`; mine is linked too. **I could not confirm that a clean checkout shows none.** No other
+check fails patched.
+
+**As read.**
+
+- 519 and 520 touch the secure Test's screens. 519 is on the teacher's card only and reads what the server's preflight
+  already returned. 520 changes a status word, one line and a button's label and colours on the student's list and
+  start screen; the button calls the same `start`, and nothing is added inside a running test. I see no new way out.
+- 518's three rewritten tests (the lane asked me to look hardest): each held the old words and now holds the new ones;
+  where a test proved the teacher read the audit's reason, it now proves the result carries it (`result.reason`), and
+  two assertions are added that no family id or program word is in the message. Not loosened. **For the owner to
+  know:** a teacher no longer reads why a concept has no Honors question, and the sentence "Write the Honors question
+  yourself, or use the outside-AI Honors repair instead" is gone from that message.
+- 517 saves nothing and returns; grading and stored work are untouched.
+
+**Looked at:** the on-hold card at 1366 and 390 wide. The notice is the first thing under the Test's name.
+
+**Faults planted: 9 against the node tests, 7 red.**
+
+| Fault | Result |
+| --- | --- |
+| 517: an archived class counts as a class | red, 1 |
+| 517: it says so but saves anyway | red, 2 |
+| **517: the stop also fires for a lesson that is not from the Library** | **green** |
+| 518: the audit's reason is dropped | red, 1 |
+| **518: the wrong-course message says "recipes" again** | **green** |
+| 520: a teacher's pause still reads "In progress" | red, 1 |
+| 520: the two pause sentences swapped | red, 1 |
+| 520: the time kept at the pause is ignored | red, 1 |
+| 520: an integrity pause says the timer is stopped | red, 2 |
+
+**Changes owed, each of which may follow.**
+
+1. **517: a test that a lesson already assigned (not a Library copy) still saves its dates with no class ticked.**
+   An older lesson given by period has no class ids, so widening the new stop would lock its dates, and nothing fails.
+2. **518: hold the other messages to the same rule.** The no-program-words assertions cover the "none yet" message;
+   the wrong-course, course-and-TEKS and cannot-tell-the-course messages can say "recipes" again unseen.
+
+**Exact first-load bytes (gzip), hash names normalised, main to all five together:** 0 on sign-in, student Home and
+teacher Home (as built: -4, -8, -30).
+
+**Not checked:** a full suite; my own keyboard drive of these five (the lane's checks and the pictures only); the
+journeys of each driver other than the ones named; the 194 and PUBLISHED-COMES-FIRST join; dark theme; a screen
+reader; a real server; the patches on main `dc8f618d28a3`.
+
+## Thirty-fourth round, 23 December: Plane Space, all seven cut again on the base the integrator chose
+
+Base: main `0d0883f236ff`, pull request 946 (`4b07fd7176`) merged in, then the tool-sample lane's patches 2, 6, 10,
+11, 12, 13b, 14, 15 (from `9a078e256`). I built it myself: tree `0ef74fe77a54`, as the lane says.
+
+| Patch | sha256 starts | Tree | Ledger against the patch before |
+| --- | --- | --- | --- |
+| 1 SWITCH | `e184ca11b56d4b2c` | `090a5dc81d` (matches) | exit 0 |
+| 2 BUILD | `f6e876cf80ad7fd0` | `6ac72992d2` (matches) | exit 0 |
+| 3 TURN | `14ee94e7a3288699` | `b85bc88cd2` (matches) | exit 0 |
+| 4 FIT | `72b11d6a89430abc` | `d91bf3b052` (matches) | exit 0 |
+| 5 TEACHER | `15597f51272e103f` | `e8639b37bd` (matches) | exit 0 |
+| 6 SERVER | `c75a56d51eda2127` | `b6a2484874` (matches) | exit 0 |
+| 7 LESSON, after the content lane's `968f4b89dca5` | `0b78e0074698a723` | `6d5cac571c` (matches) | exit 0 |
+
+**Apply them with `git am`, as the lane's page says.** `git apply` on the files gives the lane's trees for 1 to 5 but a
+different tree for 6 (one ledger record file differs by 5 lines), and so for 7.
+
+**Is it the same work?** The seven change 30 files outside `docs/` and `tests/`, and 31 test files. Against the cut I
+audited: all 31 test files are byte for byte the same; 25 of the 30 are byte for byte the same; the other 5
+(`learningDesignSwitches.mjs`, `submissionIngestion.mjs`, `authoringIntentV5Core.js`, `assignmentV5PreflightModel.js`,
+`vite.config.js`) differ only because main moved under them: in each, the lines the patches add and remove are
+exactly the ones I read before.
+
+| Check on the new trees | Result |
+| --- | --- |
+| Build with the switch off, patches 1 to 6 against the base | 0 files differ |
+| Build with the switch off, patch 7 against the content patch alone | 0 files differ |
+| First-load budget, patch 7's tree | within baseline |
+| Lint, patch 7's tree | exit 0 |
+| `tests/tools` and `tests/platform/planeSpace*`, patch 7's tree | 2,103 of 2,103 and 46 of 46 |
+| The lane's five browser checks at 1366x768, patch 7's tree | all exit 0 |
+
+**Verdicts: each patch keeps the verdict it had** (rows above; 5 goes with 6, 7 is the screen side only and waits on
+the content patch). Full suite on the new trees: patch 1 is the lane's own run as the lane reports it, 22,398 tests,
+22,396 pass, 0 fail, 2 skipped; **2 to 7 were still running when I wrote this**, and I ran none.
+
+**Not checked on the new cut:** my own keyboard drive and my planted faults (the lines are the same; I did not repeat
+them); the browser checks on the trees of 2 to 6 one by one; the switch-on build's bytes; the emulator suites.
+
 ## Polish notes
 
 Raised only; none holds a patch.
@@ -1918,3 +2024,5 @@ Raised only; none holds a patch.
 | Plane Space, the teacher's preview of Turn the planes in the real lesson, 1366x768 | The last 10 px of the "For the teacher" note sit under the bar of support buttons when the tool is scrolled up under the app's bars | twenty-fifth round |
 | Live Challenge, "Offline — reconnecting…" on a phone (after OFFLINE-WORDS-CLEAR-OF-BUTTONS) | The line covers no word now but still lies across the bottom outline of "Sound on" and "Back to Home" | thirtieth round |
 | A question opened from the Overview by keyboard, today's view (the same before ROW-232) | After Enter on a question's button, keyboard focus is on the page itself, not on the question | thirty-first round |
+| Teacher, My Course Tests at 390 wide (the same before ROW-519) | The student table and the Live proctor monitor run off the right edge; "No secure exam sessions yet" is cut off | thirty-third round |
+| Teacher, a Test on hold (after ROW-519) | The red box still shows a tick and "The secure blueprint is published" under "Cannot be assigned while it is on hold": a passed check inside an error box | thirty-third round |
