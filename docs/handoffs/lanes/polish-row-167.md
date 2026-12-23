@@ -21,6 +21,30 @@
 
 All were applied with `git am` to a fresh checkout and gave these trees. Withdrawn: `a65e7964`, `ab7a3fc6`, `a801cfef`, `153c5979`, `dd0e1cd4` and, for the bell schedule, `bb009332`. Server functions: none. No rules, nothing under `.github/`.
 
+## The newest main, `dc8f618d28a3abd9c4eacbcfd8cffc52409ca311` (15:09 on 23 December)
+
+**Every patch here still applies as it is, with the same sha256.** None touches a file that main changed. `npm run ledger:switches` exits 0 on each.
+
+| Patches, on that main | Tree |
+| --- | --- |
+| A | `6d5f80121282` |
+| B | `640a097677a6` |
+| B2 | `eff21939152a` |
+| C | `cbf849264c48` |
+| L | `b71ca400d5df` |
+| The bar patch | `fc063006802d` |
+| A, B | `84d0cf7d4ff8` |
+| B, the bar patch (`-AFTER-B`) | `77516158c1c2` |
+| A, B, the bar patch, L (`-AFTER-A`) | `e2182ebb9d15` |
+| Bell schedule | `d301cdb1caf3` |
+| Action Center, `-ON-MAIN` | `85526ced6271` |
+
+**The student screens lane's 26 (`ALL-26-STACKED`, `e388b4fbfbe0`) no longer apply there:** they clash in `LiveChallengeStudent.jsx`, its ledger record and `liveChallengeChoiceKeyboard.mjs`. That file is that lane's to cut again. Until it is, the three `-AFTER-STUDENT-26` cuts cannot be checked on this main, and the 51 browser jobs, which run on the 26 with A and B, wait. None had run.
+
+**Running on this main** with A, B, the bar patch and L, without the 26: the nearby platform tests, `tests/tools`, the plain checks and the first load.
+
+**Finished on the main before it, `0d0883f236ff`: the whole ruled order** (the 26, A, B, the bar patch, L; tree `8d23f7e31d43`). Platform suite 22,323 run, 22,321 pass, 0 fail, 2 skipped. `tests/tools` 2,031 of 2,031. The 22 plain checks exit 0. Bar check 12 of 12. First load of the bar patch 0 bytes, no file changed.
+
 ## Which browser results count: run again in CI's fonts, 14:14 to 14:41 on 23 December
 
 These containers draw `system-ui` in Inter; CI draws it in DejaVu Sans, which is wider. By the lead's ruling a layout result drawn in Inter is not counted. **Run again in CI's fonts, no patch went red and no standing changed.** Shared rig at `933dde7ac`, `tests/browser/support/ciFonts.conf`. The numbers in this table replace the older ones further down.
@@ -182,7 +206,7 @@ There is no cut of L for after A and B2: it clashes there in that record only, a
 
 **On `474dd9eef5ed` with A and B:** `tests/tools` 2,031 of 2,031 and the other 21 plain commands, each exit 0.
 
-**What is still running:** the full suite and plain checks on the whole ruled order with the bar patch cut again and L (tree `8d23f7e31d433871ba742ab443f326a8a5f153b7`). Then the browser jobs below. On `474dd9eef5ed` with A, B and L everything is done and passes.
+**What is still running** is at the top, under the newest main.
 
 **Browser jobs: which run here, and which are cited.** The planner names 82 for the tree that would land: main `0d0883f236ff`, the 26, A and B, tree `262bfe43162e0c8b7853c69d6a15ccc31269da55`. The bar patch gets the jobs near it after its audit, and L after that. The student screens lane runs all 82 on its 26 alone (`ALL-26-STACKED` `e388b4fbfbe0`, tree `835fc339357f`). By the lead's ruling this lane runs only the jobs that load a file these patches change, and cites that lane for the rest, each job only once that lane has sent its result.
 
@@ -246,7 +270,7 @@ The three questions, asked of each of the 28: does any step (1) close a question
 
 **How often its watcher wakes,** measured by the audit: once as a question opens, 2 in all for two points and a long drag on a graph, and none while typing, scrolling or idle.
 
-**The second cut, `e8004ab9`:** the audit reads it right, take on the owner's yes once the full suite is in. Its browser check on the whole ruled order (tree `8d23f7e31d43`), in CI's fonts: 12 of 12. **The full suite is running.** The new browser check is in no workflow. Chromium only.
+**The second cut, `e8004ab9`:** the audit reads it right, take on the owner's yes once the full suite is in, and it is in, with 0 fail (top of this page). Its browser check on the whole ruled order (tree `8d23f7e31d43`), in CI's fonts: 12 of 12. The new browser check is in no workflow. Chromium only.
 
 ### What a student sees change
 
