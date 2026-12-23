@@ -25,7 +25,16 @@ Hash from `git ls-remote`. It changes how answers are compared, the Live Challen
 | Reward pair; discipline pair with its join | `8d33e2336f98`; `1354aeacb05d` |
 | Grades caught up; bell schedule words; live room four | `5ce1070f63e1`; `983ac98243ac`; `70986358999e` |
 
-**Run here on this main so far:** solver support's related tests, with those of the answer comparison main changed: 2,231 pass, 0 fail, 0 skipped. More are running and will be added.
+**Related tests on this main, 0 fail and 0 skipped in each:**
+
+| Patches | Tests |
+| --- | --- |
+| Solver support, with the answer comparison main changed | 2,231 |
+| Own numbers, the answer box and the cursor, together | 2,720 |
+| Late answers, the save patch and their join | 437 |
+| The five that land together | 261 |
+
+The full suites, emulators and browser jobs on this main are the lanes'.
 
 **My browser jobs in CI's fonts** finish on the mains they began on and are labelled by them. Of the eight for the keyboard link, five have passed; of the three for the answer box, two.
 
