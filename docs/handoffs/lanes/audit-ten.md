@@ -129,7 +129,7 @@ Done for every patch I hold: ten changed files, all read, no job lost. The same 
 
 ## Polish notes
 
-- **On main, marking:** `exponentialLogBridge` takes a decimal within 0.01 of the value, however small the value. For 5⁻³ (0.008) both `0` and `0.01` are marked right; the same for 10⁻³ and 2⁻⁷. I found no question in the lesson files with an exponent below 0. No lane has it.
+- **On main, marking:** `exponentialLogBridge` takes a decimal within 0.01 of the value, however small the value. For 5⁻³ (0.008) `0`, `0.01` and even `-0.001` are marked right. I found no question in the lesson files with an exponent below 0. The tool-sample lane has it, with my table and a suggested rule: within 0.01 or 5% of the value, whichever is smaller. Ten other tool markers name a fixed 0.01 or a tolerance; I have not tried them on small values.
 
 - **Set rules as a key in an assignment:** for the key `{x|x>1}` a boxes question refuses what the answer box writes for it. My Math Path marks it right, because its fields say `setBuilder`. I found no such key in the lesson files, so it matters only for a question a teacher makes.
 
