@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| STANDARDS-TEXT-AFTER-FIRST-PAINT, second cut (screens lane) | `8dbf62a00b6de8ac4b67e44b963d2595db6e4b5e75414a34a4494599843e9a51` | main `6cfea1a5890e` | `9d302dac05a4` (matches) | **TAKE when the lane's full suite is clean, and with the owner's yes by number.** The owed test is in: my fault that stayed green is now red, 2 fail. Only the one test file differs from the first cut, so the bytes are the same: student Home -7,214, teacher Home -7,100, sign-in -7. Replaces the row below |
 | LC-GAME-HARNESS, the two Live Challenge browser scripts brought up to date (Live Challenge lane) | `3958063a8c19f0c9dc35959dd15587d460a18c23c1fa8efff304ef2bac59f312` | main `6cfea1a5890e` | `b823c9b58b87` (matches) | **TAKE** (forty-sixth round). Two test scripts only, no product file. 10 of 10 scenes on main with it (5 of 10 without); my planted fault red. No full suite by anyone |
 | STANDARDS-TEXT-AFTER-FIRST-PAINT, the standards' sentences load after Home (screens lane) | `e0a0c2e54e28879ab4df5b021dc9e3a2faf2a1bfc5eb81b70693944b52d9777d` | main `6cfea1a5890e` | `db407208180d` (matches) | **TAKE WITH CHANGES**: one test owed (forty-fourth round): the teacher's search needs its new import of the wording and no test notices when it is taken out. Also waits for the lane's full suite (queued) and the owner's yes by number. First load, exact gzip bytes as built: student Home **-7,214**, teacher Home **-7,100**, sign-in -7. No switch. The baseline is lowered, not raised |
 | PLANE-SPACE-8-LEDGER, records only, so the seven can sit in one branch (Plane Space lane) | `169034dd8a623a8a219b294928dbfa0fdebdfe03fc802f322d9a813d531add0c` | #954's head `96ae078d0775`, patches 1 to 6, the content lesson patch, patch 7, then main `6cfea1a5890e` merged in (tree `160415587fb9`) | `d37c94959a57` (matches) | **TAKE**: records only, and the ledger exits 0 for the whole branch (forty-third round). No build, suite or browser on the final tree by the lane or by me |
@@ -2679,6 +2680,17 @@ Chromium, the dev server of each tree, main beside patched:
 **TAKE WITH CHANGES**: the one test. Then it waits for the lane's full suite and the owner's yes by number. I found
 no fault in what a person sees or in what is stored.
 
+### The second cut `8dbf62a00b6d`
+
+Tree `9d302dac05a4` on the same base, as the lane says. Against the first cut, one file differs:
+`tests/platform/standardsTextAfterFirstPaint.test.mjs`, 14 lines added and 1 removed. No product file, so the
+bytes above stand. Ledger exit 0. Its tests: 9 of 9. **My green fault again** (the teacher's search loses its
+import of the wording): red now, 2 fail (the reader test, and a new test that loads the search by itself and must
+find a standard by a word from its sentence). The change asked for is done.
+
+The lane also reports, on a harness built as for production: the wording held back four seconds, the panel drew
+once and whole; refused, the panel showed the short names. Its word, not mine.
+
 **Not checked:** the production build in a browser (mine was the dev server, where a page's files load one by one);
 the panel drawing once, not twice, while the sentences are on their way, and the sentences refused (the harness
 page loads them itself, so I could not hold them back from the panel alone: the lane's word only); PacingControls,
@@ -2762,6 +2774,14 @@ its layout results not be counted yet. Mine were drawn in Inter too. I ran batch
 So my four verdicts on batch seventeen hold in CI's font. **Not redone in CI's font:** my browser work on batches
 fourteen to sixteen and on any other lane's patch; the mutations; the lane's own rerun on tree `f7b45131beae`,
 which I wait for.
+
+### Plane Space patch 7, the lane's counts (forty-third round)
+
+Recorded as the lane reports them, on #954 at `84647eb8e5` with the content lesson patch before it, tree after
+`1da47e609053`, file checksum unchanged: lint 0; tools 2,103 of 2,103; off build 787 files, none different from
+#954's own build; first load within baseline off and on; `test:platform` 22,437 tests, 22,435 pass, 0 fail, 2
+skipped; emulator 26 of 26. I have not rebuilt that tree (the head of #954 moved from the one I applied on).
+Patches 4 and 5 are running.
 
 ## Polish notes
 
