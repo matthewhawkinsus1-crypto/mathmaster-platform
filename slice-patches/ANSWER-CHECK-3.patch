@@ -1,0 +1,487 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
+index 3c12a8c25..e8971d7b9 100644
+--- a/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"eb62b057583d0bc3","at":"+1,458 (added)","box":"b","what":"the check of a lesson's answer key; nothing loads it yet (notes/lesson-answer-check.md)"}
++{"key":"6e941714ca6c0e13","at":"+1,550 (added)","box":"b","what":"Nothing loads the answer check yet; its result screen comes later behind AI_DRAFT_CHECKS (notes/lesson-answer-check.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/lessonSecondWay.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonSecondWay.mjs.json
+index 0a1016f9d..08ae05032 100644
+--- a/docs/plans/switch-ledger/functions/shared/lessonSecondWay.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/lessonSecondWay.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"f05bd592f5e30cd7","at":"+1,196 (added)","box":"b","what":"the check of a lesson's answer key; nothing loads it yet (notes/lesson-answer-check.md)"}
++{"key":"eaebd9dd63beaaa2","at":"+1,207 (added)","box":"b","what":"Nothing loads the answer check yet; its result screen comes later behind AI_DRAFT_CHECKS (notes/lesson-answer-check.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/lesson-answer-check.md b/docs/plans/switch-ledger/notes/lesson-answer-check.md
+index 87c6bb0c9..a52c86f63 100644
+--- a/docs/plans/switch-ledger/notes/lesson-answer-check.md
++++ b/docs/plans/switch-ledger/notes/lesson-answer-check.md
+@@ -10,7 +10,11 @@
+ 
+ **What it can solve so far** (`functions/shared/lessonSecondWay.mjs`, which shares no solving code with the tools or their marking). Straight-line equations and inequalities in the step solver, with absolute values if there are any. Systems of two or three linear equations, and lines on the graph screen. An inequality to graph on a number line, read from the words of the question. It plays back answer boxes, tables, pairs, typed systems and formulas. It says every other kind is not read yet.
+ 
+-**"Checked" needs plain words too.** The sentence may ask for more than the mathematics does ("what is x + 10?"). So a question is checked only when its sentence is a plain "solve" or "graph", made of words on a short list, and its mathematics is the question's own. Any other sentence needs a look. A story always does. Every answer written on the question is compared as well, wherever it is written.
++**"Checked" needs plain words too.** The sentence may ask for more than the mathematics does ("what is x + 10?", "triple the answer"). So a question is checked only when every part of its sentence is a whole phrase on a short list, and its mathematics is the question's own. Any other sentence needs a look. A story always does.
++
++**What else the question carries.** Every answer written on the question is compared, wherever it is written, and both answers when a line gives two. Its context and directions must be plain too. A hint or a worked step that ends in another value needs a look. So does a label beside a line that is not that line's equation. A part of the question this check was never taught to read is named, not passed over.
++
++**Dividing by the unknown is not read.** (x² − 49)/(x − 7) is a straight line with a hole at 7, and the check could not see the hole.
+ 
+ **A question that differs for each student.** Six versions are built and each is checked. The worst one speaks for all. "Checked" then says that six were tried and the others were not.
+ 
+diff --git a/functions/shared/lessonAnswerCheck.mjs b/functions/shared/lessonAnswerCheck.mjs
+index b17bd1fef..d5ee8aeff 100644
+--- a/functions/shared/lessonAnswerCheck.mjs
++++ b/functions/shared/lessonAnswerCheck.mjs
+@@ -151,44 +151,70 @@ const SIGN = /<=|>=|<|>|=/;
+ 
+ /*
+  * THE WORDS. MathMaster solves the mathematics it holds; the student reads a sentence. The sentence may ask for something else
+- * ("What is x + 10?", "Is x = 5 a solution?"), and no list of forbidden words would be complete. So this is a list of allowed
+- * ones: a prompt made only of these, and of the question's own mathematics, asks for the solution and nothing more. Any other
+- * word, number or expression means a person must read it. A story always does.
++ * ("What is x + 10?", "Write the first step", "Triple the answer"), and no list of forbidden words would be complete. A list of
++ * allowed single words is not enough either: plain words make sentences that are not. So these are whole phrases, and every part
++ * of the prompt must be one. ¤ stands for a relation (2x + 3 = 7) and u for the question's own unknown. Any other phrase, number
++ * or expression means a person must read it. A story always does.
+  */
+-const PLAIN_WORDS = new Set(`a absolute algebraic algebraically all an and answer answers any as back both by candidate challenge check choice choose clear complete decide
+-  different distribute divide each efficient either eliminate elimination equation equations every exact exactly extraneous first for form fraction fractions fractional from
+-  give graph has have honors how if in independently inequality infinitely interval into isolate it its keep like line many mark method no notation of on one or
+-  ordered original own pair pairs path possible reduce resulting same set show sides so solution solutions solve split step steps strategy
+-  substitute substitution system systems tell the then there this three to triple two use using variable verify whether with work workspace write
+-  yes you your`.split(/\s+/));
+-/** Whole phrases that are plain, though a word in them alone is not. */
+-const PLAIN_PHRASES = /if no value (?:of (?:the variable|[a-z]) )?makes the equation true, or every value does, say so|\b[23]\s*[×x]\s*[23]\b|do the same thing to both sides|one step at a time|if (?:there is|it has) exactly one|get the absolute value alone|\babsolute value\b|on the number line|with your teacher|hey, i remember this!/gi;
+-
+-/** The mathematics in the sentence, and whether everything beside it is plain. */
++const SYSTEM = String.raw`(?:the |this )?(?:resulting |reduced |sized )?(?:system|equations)(?: of equations)?`;
++const RELATIONS = '¤(?: and ¤| or ¤|, ¤)*';
++const HOW = String.raw`(?: (?:for u(?: and u)*|by (?:elimination|substitution)|using (?:elimination|substitution)|algebraically|independently|step by step|with your teacher|on your own|with either strategy))*`;
++const phrase = (...sources) => sources.map((source) => new RegExp(`^(?:${source})$`));
++/** The parts that ask for the solution. A question must have one of its kind; a graph alone does not ask to solve. */
++const ASKS_TO_SOLVE = phrase(
++  `solve(?: it| (?:the|this|each) (?:equation|inequality)| ${SYSTEM})?(?: ${RELATIONS})?${HOW}`,
++  `use (?:elimination|substitution) to solve ${SYSTEM}`,
++);
++const ASKS_TO_GRAPH = phrase(
++  `graph ${RELATIONS}(?: on the number line)?`, `graph (?:${SYSTEM}(?: ${RELATIONS})?|(?:both|the) equations(?: of the system)?(?: ${RELATIONS})?)`,
++  'graph (?:the|its|your) solution(?: set)?(?: on the number line)?', 'graph (?:the|this) inequality(?: ¤)?(?: on the number line)?',
++);
++/** The parts that ask for nothing new: how to work, how to write the same answer, and what to do when there is none. */
++const ASKS_NO_MORE = phrase(
++  `${RELATIONS}${HOW}`, 'hey', 'honors', 'i remember this', 'one step at a time', 'your choice', 'do the same thing to both sides', 'use the workspace to do the same thing to both sides',
++  '(?:clear|distribute|clear the fractions?)(?: or distribute)? first(?: if you like)?', 'divide both sides first', 'clear the fractions?', 'get the absolute value alone(?: first)?', 'isolate the absolute value(?: first)?',
++  'split', 'split it into two equations', 'check both answers', 'show your work', 'show your steps', 'keep your work in the systems workspace',
++  'choose (?:elimination or substitution|substitution or elimination|an efficient elimination or substitution path)', 'eliminate the same variable from two pairs of equations', 'back-substitute', 'reduce (?:it )?to a sized system',
++  '(?:keep|give|write) (?:the|your|any) (?:answer|solution) exact', 'write a fractional answer as a fraction',
++  'give (?:it|the solution|the answer|your answer)', 'give the solution if there is exactly one', 'write (?:it|the solution|the solution set|the interval|your answer)(?: in interval notation)?',
++  '(?:check|verify) (?:it|the solution|your solution|your answer|(?:the|your) ordered (?:pair|triple))(?: in (?:both|all three|the|the original|both original|all three original) equations?)?',
++  '(?:decide|tell) how many solutions (?:it|the system) has', 'decide whether it has one solution', 'if it has exactly one',
++  'no solution', 'infinitely many solutions',
++  'if no value(?: of (?:the variable|u))? makes the equation true', 'every value does', 'say so',
++);
++const fits = (phrases, part) => phrases.some((one) => one.test(part));
++/** One part of a sentence: a phrase above, or two of them joined by "and", "then" or "or". */
++const isPlainPart = (part) => fits([...ASKS_NO_MORE, ...ASKS_TO_SOLVE, ...ASKS_TO_GRAPH], part)
++  || [...part.matchAll(/ and then | and | then | or /g)].some(({ index, 0: joint }) => isPlainPart(part.slice(0, index)) && isPlainPart(part.slice(index + joint.length)));
++
++/** The mathematics in the sentence, its parts, and whether every part is plain. */
+ const readWords = (prompt, unknowns) => {
+   const relations = [];
+-  let plainWords = true;
+-  const beside = (piece) => { // What stands between words and is no relation: punctuation, an unknown by name, or something more.
+-    const left = piece.replace(/[\s∪.,;:!'’"“”—–-]+/g, ' ').trim();
+-    if (left && !left.split(' ').every((one) => unknowns.includes(one) || one === 'a')) plainWords = false;
++  let readable = true;
++  const mathematics = (piece) => {
++    if (!piece.trim()) return ' ';
++    if (SIGN.test(piece)) { relations.push(piece.replace(/\s*∪\s*/g, ' or ').trim()); return ' ¤ '; }
++    return ` ${piece.trim().split(/\s+/).map((one) => (unknowns.includes(one) ? 'u' : one)).join(' ')} `;
+   };
+-  const take = (piece) => (SIGN.test(piece) ? relations.push(piece.replace(/\s*∪\s*/g, ' or ')) : beside(piece));
+-  const sentence = (words) => words.split(/[.,;:?!](?=\s|$)/).forEach((part) => part.replace(/\bor\b/g, '∪').split(/([A-Za-z]{2,})/).forEach((piece, index) => {
+-    if (index % 2) { if (!PLAIN_WORDS.has(piece.toLowerCase())) plainWords = false; } else take(piece.replace(/^[\s∪]+|[\s∪]+$/g, ''));
+-  }));
+-  const words = text(prompt).replace(PLAIN_PHRASES, ' ');
+-  if (words.includes('?')) plainWords = false;
+-  // "Solve … for y" asks for y, whatever the equation holds.
+-  if ([...words.matchAll(/\bfor \$?([a-z])\b/gi)].some(([, name]) => !unknowns.includes(name))) plainWords = false;
++  // Prose with no dollar signs: words of two letters or more are words, and what stands between them may be mathematics.
++  const sentence = (words) => words.split(/([.,;:?!](?=\s|$)|\s[—–](?=\s))/).map((part, at) => (at % 2 ? part.trim() : part.replace(/\bor\b/g, '∪').split(/([A-Za-z]{2,}(?:-[a-z]{2,})?)/)
++    .map((piece, index) => {
++      if (index % 2) return ` ${piece} `;
++      const [, before, inner, after] = /^([\s∪]*)(.*?)([\s∪]*)$/s.exec(piece);
++      return `${before.replace(/∪/g, ' or ')}${mathematics(inner)}${after.replace(/∪/g, ' or ')}`;
++    }).join(''))).join(' ');
++  const words = text(prompt).replace(/\b[23]\s*[×x]\s*[23]\b/g, 'sized');
++  let read = '';
+   if (words.includes('$')) {
+     words.split('$').forEach((piece, index) => {
+-      if (index % 2) take(plainRelation(piece));
+-      else if (SIGN.test(plainRelation(piece))) plainWords = false; // Mathematics outside the dollar signs is not read.
+-      else sentence(piece);
++      if (index % 2) read += mathematics(plainRelation(piece));
++      else if (SIGN.test(plainRelation(piece))) readable = false; // Mathematics outside the dollar signs is not read.
++      else read += sentence(piece);
+     });
+-  } else if (words.includes('\\')) plainWords = false; // LaTeX with no dollar signs: cutting it up would misread it.
+-  else sentence(plainRelation(words));
+-  return { relations, plainWords };
++  } else if (words.includes('\\')) readable = false; // LaTeX with no dollar signs: cutting it up would misread it.
++  else read = sentence(plainRelation(words));
++  const parts = read.toLowerCase().split(/[.,;:!—–]/).map((part) => part.replace(/\s+/g, ' ').trim().replace(/^(?:and then|and|then|or) /, '')).filter(Boolean);
++  return { relations, plainWords: readable && parts.every(isPlainPart), asks: (phrases) => parts.some((part) => part.split(/ and then | and /).some((one) => fits(phrases, one)) || fits(phrases, part)) };
+ };
+ /** "x = 7" or "x > 0" by itself: what someone claims, or a limit. It is not the question to solve. */
+ const isClaim = (relation, unknown) => {
+@@ -199,34 +225,36 @@ const THE_WORDS_DISAGREE = 'The words of the question and its mathematics do not
+ const READ_THE_WORDS = 'MathMaster solved the mathematics of this question. Its words may ask for something more, so please read them.';
+ 
+ /** null when the words plainly ask for this one unknown's solution set; or the row that says why not. */
+-const wordsProblem = (prompt, unknown, pieces, answer, verb = /\bsolve\b/i) => {
+-  const { relations, plainWords } = readWords(prompt, [unknown]);
++const wordsProblem = (prompt, unknown, pieces, answer, asked = ASKS_TO_SOLVE) => {
++  const { relations, plainWords, asks } = readWords(prompt, [unknown]);
+   const solved = relations.map((relation) => ({ relation, ...solveRelation(relation) }));
+   const same = (one) => one.unknown === unknown && sameSolutionSet(one.pieces, pieces);
+   const toSolve = solved.filter((one) => one.unknown === unknown && !isClaim(one.relation, unknown));
+   if (toSolve.length && !toSolve.some(same)) return REFUSED(THE_WORDS_DISAGREE, answer);
+-  return plainWords && verb.test(text(prompt)) && solved.every(same) ? null : LOOK(READ_THE_WORDS, answer);
++  return plainWords && asks(asked) && solved.every(same) ? null : LOOK(READ_THE_WORDS, answer);
+ };
+ /** The same for a system: the equations in the words are the question's own, all of them, or the words hold none. */
+-const systemWordsProblem = (prompt, equations, unknowns, answer, verb = /\bsolve\b/i) => {
+-  const { relations, plainWords } = readWords(prompt, unknowns);
++const systemWordsProblem = (prompt, equations, unknowns, answer, asked = ASKS_TO_SOLVE) => {
++  const { relations, plainWords, asks } = readWords(prompt, unknowns);
+   const same = relations.length ? sameEquations(relations, equations, unknowns) : true;
+   // "Dana says x = 3 and y = 2" is a claim, not a system. A person reads it.
+   const claims = relations.some((relation) => unknowns.some((unknown) => isClaim(relation, unknown) && readNumber(relation.split('=').find((side) => side.trim() !== unknown)) !== null));
+   if (same === false && !claims && relations.length === equations.length) return REFUSED(THE_WORDS_DISAGREE, answer);
+-  return plainWords && verb.test(text(prompt)) && same ? null : LOOK(READ_THE_WORDS, answer);
++  return plainWords && asks(asked) && same ? null : LOOK(READ_THE_WORDS, answer);
+ };
+ 
+ /*
+  * EVERY ANSWER WRITTEN ON THE QUESTION. The marking of a workspace reads none of these, and a teacher and a student may. A
+  * wrong one is still a wrong answer. `compare` says 'same', 'different', or null for one it cannot read.
+  */
+-const answersWrittenOn = (question) => [question.answer, question.solution, question.correctAnswer, question.expectedAnswer, question.solutionKey?.display, question.solutionReview?.answerSummary, ...list(question.acceptedAnswers)]
++const answersWrittenOn = (question) => [question.answer, question.solution, question.correctAnswer, question.expectedAnswer, question.solutionKey?.display ?? question.solutionKey?.value,
++  question.solutionReview?.answerSummary, question.solutionReview?.finalAnswer, ...list(question.acceptedAnswers)]
+   .filter((said) => said !== undefined && said !== null && said !== '');
+ const writtenAnswerProblem = (question, compare, answer) => {
+   const problems = answersWrittenOn(question).flatMap((said) => {
+     const words = typeof said === 'object' ? JSON.stringify(said) : String(said);
+-    const verdict = compare(said);
++    const verdicts = sayings(said).map(compare);
++    const verdict = ['different', null, 'same'].find((one) => verdicts.includes(one));
+     if (verdict === 'different') return [REFUSED(`It came with the answer ${words}. MathMaster solved it and got a different one.`, answer)];
+     return verdict ? [] : [LOOK(`It came with the answer ${words}, which MathMaster could not read.`, answer)];
+   });
+@@ -235,13 +263,22 @@ const writtenAnswerProblem = (question, compare, answer) => {
+ const verdictOf = (same) => (same ? 'same' : 'different');
+ const NO_SOLUTION = /^no (?:real )?solutions?\.?$/i;
+ const EVERY_VALUE = /^(?:all real numbers|infinitely many solutions?|every value(?: of [a-z])?)\.?$/i;
+-/** The answer's own words, without what is said after it: "x = 6 (x = −9 is extraneous)", "−5 < x < 3, written (−5, 3)". */
+-const beforeRemark = (said) => said.replace(/^\$|\$$/g, '').replace(/,\s*(?:written|or)\s.*$/i, '').replace(/(.)\s+\(.*$/, '$1').trim();
++/**
++ * The answers one line gives. "−5 < x < 3, written (−5, 3)" and "x < 7, or (−∞, 7)" say it twice, and each is compared.
++ * "x = 6 (x = −9 is extraneous)" says it once. A remark that is not one of these stays, and then the line is not read.
++ */
++const sayings = (said) => {
++  if (typeof said === 'object') return [said];
++  const words = String(said).replace(/\$/g, '').trim().replace(/\s*\((?:and )?[a-z] = \S+ is extraneous\)$|\s*\(check it\)$/i, '').trim();
++  const twice = /^([^,]*[^,\s]),\s*(?:written|or)\s+([[(].*)$/i.exec(words);
++  return twice ? twice.slice(1) : [words];
++};
+ const isPoint = (piece) => piece.min !== null && piece.min === piece.max;
+ const compareSet = (unknown, pieces) => (stated) => {
+   if (typeof stated === 'object') return null;
+-  let said = beforeRemark(String(stated));
++  let said = String(stated);
+   if (pieces.every(isPoint)) said = said.replace(/\s+and\s+|,\s*(?=[a-z]\s*=)/gi, ' or '); // "x = 4 and x = −6" names two solutions.
++  said = said.replace(/,\s*(?=(?:or|and)\s)/gi, ' ');
+   if (NO_SOLUTION.test(said)) return verdictOf(!pieces.length);
+   if (EVERY_VALUE.test(said)) return verdictOf(sameSolutionSet(pieces, [{ min: null, max: null, minClosed: false, maxClosed: false }]));
+   const number = readNumber(said.replace(/−/g, '-'));
+@@ -252,7 +289,7 @@ const compareSet = (unknown, pieces) => (stated) => {
+   return intervals?.length ? verdictOf(sameIntervals(intervals, pieces)) : null;
+ };
+ const compareSystem = ({ unknowns, kind, solution }) => (stated) => {
+-  const said = typeof stated === 'object' ? '' : beforeRemark(String(stated)).replace(/−/g, '-');
++  const said = typeof stated === 'object' ? '' : String(stated).replace(/−/g, '-');
+   if (NO_SOLUTION.test(said)) return verdictOf(kind === 'none');
+   if (EVERY_VALUE.test(said)) return verdictOf(kind === 'infinite');
+   let values = null;
+@@ -267,6 +304,44 @@ const compareSystem = ({ unknowns, kind, solution }) => (stated) => {
+   if (numbers.length !== unknowns.length || numbers.some((value) => value === null)) return null;
+   return verdictOf(kind === 'one' && unknowns.every((name, index) => Math.abs(solution[name] - numbers[index]) <= 1e-9 * Math.max(1, Math.abs(numbers[index]))));
+ };
++/*
++ * WHAT ELSE THE QUESTION CARRIES. The import keeps more than this check solves. Other words the student reads must be plain too.
++ * A hint or a worked step that ends in another value ("so x = 5") is read by a person. And a part nobody taught this check to
++ * read is named, not passed over.
++ */
++const OTHER_WORDS = ['context', 'instructions', 'directions', 'taskDirections'];
++const READ_OR_HARMLESS = new Set([
++  // Read here, or by the marking this check runs.
++  'type', 'prompt', ...OTHER_WORDS, 'answer', 'solution', 'correctAnswer', 'expectedAnswer', 'acceptedAnswers', 'generatedAnswer', 'solutionKey', 'solutionReview', 'hints', 'attemptFeedback',
++  'equation', 'equationLatex', 'leftExpression', 'rightExpression', 'inequalityText', 'solveFor', 'variable', 'variables', 'objective', 'algebraPrompts', 'relationWorkspace', 'equations', 'mode', 'method',
++  'requireVerification', 'system', 'equationLabels', 'interaction', 'intervals', 'ask', 'graph', 'min', 'max', 'step', 'snapStep', 'autoViewport',
++  // How the workspace helps, and where the question sits. None changes what is asked or what is right.
++  'scaffold', 'guidedNotes', 'example', 'workspaceDifficulty', 'microQuestions', 'allowModeToggle', 'askEfficiency', 'exactSolution', 'representSolution', 'purpose',
++  'standard', 'primaryStandard', 'alignments', 'activityRole', 'dok', 'difficultyBand', 'studentActions', 'questionId', 'questionWeight', 'questionWeightBasis', 'sectionId', 'sectionTitle',
++  'familyId', 'familyVersion', 'familyInstance', 'questionFamily',
++]);
++const isEmpty = (value) => value === undefined || value === null || value === false || value === '' || (typeof value === 'object' && !Object.keys(value).length);
++const textsIn = (value) => (typeof value === 'string' ? [value] : value && typeof value === 'object' ? Object.values(value).flatMap(textsIn) : []);
++
++/** "x = 5" or "x < 5" where a line of work ends in it; not "x + y = 5", "x = 3 + 3", "2x = 10" or "−1 < x < 5". */
++const claimsIn = (words, unknowns) => [...plainRelation(words.replace(/\$/g, ' ')).matchAll(/(^|.)\s*(?<![\w)])([a-z])\s*(<=|>=|=|<|>)\s*(-?\d+(?:\.\d+)?(?:\/\d+)?)(?=\s*(?:[.,;:!)]|$|\s(?:and|or|so|gives|checks|is)\b))/g)]
++  .filter(([, before, name]) => !/[-+*/^×÷·=<>]/.test(before) && unknowns.includes(name)).map(([, , name, sign, value]) => ({ name, sign, value }));
++const otherPartsProblem = (question, unknowns, isRightValue, answer) => {
++  const unread = Object.keys(question).filter((key) => !READ_OR_HARMLESS.has(key) && !isEmpty(question[key]));
++  if (unread.length) return LOOK(`MathMaster solved this. The question also has "${unread[0]}", which MathMaster does not read here. Please read it.`, answer);
++  if (OTHER_WORDS.some((key) => textsIn(question[key]).some((words) => { const read = readWords(words, unknowns); return !read.plainWords || read.relations.length; }))) return LOOK(READ_THE_WORDS, answer);
++  const { commonError: _aWrongValueOnPurpose, answerSummary: _read, finalAnswer: _readToo, ...review } = question.solutionReview || {};
++  const claim = textsIn([question.hints, question.attemptFeedback, review]).flatMap((words) => claimsIn(words, unknowns)).find(({ name, sign, value }) => !isRightValue(name, readNumber(value), sign));
++  return claim ? LOOK(`A hint or a worked step says ${claim.name} ${claim.sign} ${claim.value}. That is not the solution, so please read it.`, answer) : null;
++};
++const near = (one, other) => Math.abs(one - other) <= 1e-9 * Math.max(1, Math.abs(one));
++/** Is what a hint says one of the solutions, or one side of the interval? For an interval, "x = 3" is a value to try, not an answer. */
++const inSet = (pieces) => (_, value, sign) => {
++  if (sign === '=') return pieces.some((piece) => !isPoint(piece)) || pieces.some((piece) => near(piece.min, value));
++  const [end, closed] = sign[0] === '<' ? ['max', 'maxClosed'] : ['min', 'minClosed'];
++  return pieces.some((piece) => piece[end] !== null && near(piece[end], value) && piece[closed] === (sign.length === 2));
++};
++const inSolution = ({ solution = {} }) => (name, value, sign) => sign === '=' && name in solution && near(solution[name], value);
+ const justTheValue = (value) => [{ min: value, max: value, minClosed: true, maxClosed: true }];
+ 
+ const solveEquationQuestion = (question) => {
+@@ -276,7 +351,11 @@ const solveEquationQuestion = (question) => {
+   if (solved.value === undefined) return LOOK(`MathMaster could not solve it: ${solved.reason}.`);
+   const answer = `${solved.unknown} = ${typedNumber(solved.value)}`;
+   const set = justTheValue(solved.value);
+-  const problem = writtenAnswerProblem(question, compareSet(solved.unknown, set), answer) || wordsProblem(question.prompt, solved.unknown, set, answer);
++  // The second reading refuses what the first one cannot see, such as a value that makes a denominator zero.
++  const again = solveRelation(plain(question.equation || question.equationLatex));
++  if (again.reason) return LOOK(`MathMaster could not solve it: ${again.reason}.`);
++  const problem = writtenAnswerProblem(question, compareSet(solved.unknown, set), answer) || wordsProblem(question.prompt, solved.unknown, set, answer)
++    || otherPartsProblem(question, [solved.unknown], inSet(set), answer);
+   if (problem) return problem;
+   const work = (value) => ({ equation: { left: solved.unknown, right: typedNumber(value) }, promptAnswers: [] });
+   return solveAndMark({ question, toolId: 'stepAlgebra', right: work(solved.value), wrong: work(solved.value + 1), answer });
+@@ -288,7 +367,8 @@ const solveAlgebraicSystem = (question) => {
+   if (!solved.kind) return LOOK(`MathMaster could not solve it: ${solved.reason}.`);
+   const { unknowns, solution, kind } = solved;
+   const answer = kind === 'one' ? unknowns.map((name) => `${name} = ${typedNumber(solution[name])}`).join(', ') : { none: 'no solution', infinite: 'infinitely many solutions' }[kind];
+-  const problem = writtenAnswerProblem(question, compareSystem(solved), answer) || systemWordsProblem(question.prompt, equations, unknowns, answer);
++  const problem = writtenAnswerProblem(question, compareSystem(solved), answer) || systemWordsProblem(question.prompt, equations, unknowns, answer)
++    || otherPartsProblem(question, unknowns, inSolution(solved), answer);
+   if (problem) return problem;
+   const mark = (right, wrong) => solveAndMark({ question, toolId: 'systemsWorkspace', answer, right, wrong });
+   if (kind !== 'one') {
+@@ -307,6 +387,13 @@ const solveAlgebraicSystem = (question) => {
+   return mark(work({ ...solution }), work({ ...solution, [unknowns[0]]: solution[unknowns[0]] + 1 }));
+ };
+ 
++/** The equations written beside the two lines. Each must be its own line's: the student reads them, and the marking does not. */
++const labelsProblem = (labels, lines, answer) => {
++  const wrong = list(labels).findIndex((label, index) => !lines[index] || sameEquations([plain(text(label).replace(/\$/g, ''))], [lines[index]], ['x', 'y']) !== true);
++  if (wrong < 0) return null;
++  return LOOK(`MathMaster could not match the label "${text(labels[wrong])}" to line ${wrong + 1}. Please read it.`, answer);
++};
++
+ const solveGraphedSystem = (question) => {
+   const { m1, b1, m2, b2 } = question.system || {};
+   // Real numbers only: an empty value reads as 0, and the tool's own sample is not this question.
+@@ -314,11 +401,14 @@ const solveGraphedSystem = (question) => {
+   const on = (m, b, x) => ({ x, y: m * x + b });
+   const construction = [[m1, b1], [m2, b2]].map(([m, b]) => ({ points: [on(m, b, 0), on(m, b, 1)] }));
+   const drawn = question.interaction === 'construct' ? { construction } : {};
++  const lines = [`y = (${m1})*x + (${b1})`, `y = (${m2})*x + (${b2})`];
+   const x = (b2 - b1) / (m1 - m2);
+   const solved = m1 === m2 ? { unknowns: ['x', 'y'], kind: b1 === b2 ? 'infinite' : 'none' } : { unknowns: ['x', 'y'], kind: 'one', solution: { x, y: m1 * x + b1 } };
+   const answer = { one: `(${typedNumber(x)}, ${typedNumber(m1 * x + b1)})`, none: 'no solution', infinite: 'infinitely many solutions' }[solved.kind];
+   const problem = writtenAnswerProblem(question, compareSystem(solved), answer)
+-    || systemWordsProblem(question.prompt, [`y = (${m1})*x + (${b1})`, `y = (${m2})*x + (${b2})`], ['x', 'y'], answer, /\b(?:solve|graph)\b/i);
++    || labelsProblem(question.equationLabels, lines, answer)
++    || systemWordsProblem(question.prompt, lines, ['x', 'y'], answer, [...ASKS_TO_SOLVE, ...ASKS_TO_GRAPH])
++    || otherPartsProblem(question, ['x', 'y'], inSolution(solved), answer);
+   if (problem) return problem;
+   if (solved.kind !== 'one') {
+     const classify = (classification) => ({ ...drawn, classification });
+@@ -371,7 +461,8 @@ const solveRelationQuestion = (question) => {
+   const { unknown, pieces, equation, reason } = solveRelation(relationSourceFromQuestion(withPromptRelationSource(question)));
+   if (reason) return LOOK(`MathMaster could not solve it: ${reason}.`);
+   const answer = setText(unknown, pieces);
+-  const problem = writtenAnswerProblem(question, compareSet(unknown, pieces), answer) || wordsProblem(question.prompt, unknown, pieces, answer);
++  const problem = writtenAnswerProblem(question, compareSet(unknown, pieces), answer) || wordsProblem(question.prompt, unknown, pieces, answer)
++    || otherPartsProblem(question, [unknown], inSet(pieces), answer);
+   if (problem) return problem;
+   const work = (set) => ({
+     relation: finishedRelation(unknown, set),
+@@ -390,7 +481,8 @@ const solveNumberLine = (question) => {
+   const [{ pieces }] = said;
+   if (!pieces.length || pieces.some(isPoint)) return LOOK('MathMaster cannot check a graph like this one yet. Please solve it yourself.', setText(unknown, pieces));
+   const answer = setText(unknown, pieces);
+-  const problem = writtenAnswerProblem(question, compareSet(unknown, pieces), answer) || wordsProblem(question.prompt, unknown, pieces, answer, /\bgraph\b/i);
++  const problem = writtenAnswerProblem(question, compareSet(unknown, pieces), answer) || wordsProblem(question.prompt, unknown, pieces, answer, ASKS_TO_GRAPH)
++    || otherPartsProblem(question, [unknown], inSet(pieces), answer);
+   if (problem) return problem;
+   return solveAndMark({
+     question, toolId: 'intervalNumberLine', answer,
+diff --git a/functions/shared/lessonSecondWay.mjs b/functions/shared/lessonSecondWay.mjs
+index 611c451e5..da8365dad 100644
+--- a/functions/shared/lessonSecondWay.mjs
++++ b/functions/shared/lessonSecondWay.mjs
+@@ -20,6 +20,15 @@ export const plainRelation = (value) => String(value ?? '')
+   .replace(/\\lor(?![a-z])|\\(?:text|mathrm)\s*\{\s*or\s*\}/g, ' or ').replace(/\\land(?![a-z])|\\(?:text|mathrm)\s*\{\s*and\s*\}/g, ' and ')
+   .replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/−/g, '-').replace(/\\[,;: ]/g, ' ');
+ 
++/*
++ * Dividing by the unknown is not read: (x² − 49)/(x − 7) is a straight line everywhere except at 7, where it is nothing at all,
++ * and points between the marks would never notice. The same for a power other than 1, 2, 3 … of the unknown.
++ */
++const SIGNS = new Set(['+', '-', '*', '/', '^']);
++const holdsUnknown = (node) => node.filter((one) => one.type === 'SymbolNode' && one.name !== 'pi').length > 0;
++const isPositiveWhole = (node) => node.type === 'ConstantNode' && Number.isInteger(node.value) && node.value > 0;
++const hasAHole = ({ op, args }) => (op === '/' && holdsUnknown(args[1])) || (op === '^' && args.some(holdsUnknown) && !isPositiveWhole(args[1]));
++
+ const ALLOWED = new Set(['OperatorNode', 'ParenthesisNode', 'ConstantNode', 'SymbolNode', 'FunctionNode']);
+ 
+ /** A side of a relation: its value at a number, its unknowns, and what stands inside each absolute value, innermost first. */
+@@ -33,6 +42,7 @@ const readSide = (source) => {
+   let readable = true;
+   tree.traverse((node, path, parent) => {
+     if (!ALLOWED.has(node.type)) readable = false;
++    if (node.type === 'OperatorNode' && (!SIGNS.has(node.op) || hasAHole(node))) readable = false;
+     if (node.type === 'FunctionNode') {
+       if (node.fn?.name === 'abs' && node.args.length === 1) insides.unshift(node.args[0]);
+       else readable = false;
+@@ -110,7 +120,8 @@ export const solveRelation = (source) => {
+     if (a === null || b === null) return null;
+     return close(a, b) ? 0 : a - b;
+   };
+-  let marks = bends;
++  // A bend needs no mark of its own: the answer can change only where two sides are equal.
++  let marks = [];
+   for (const one of tests.flat()) {
+     const zeros = zerosOf((x) => difference(one, x), bends);
+     if (!zeros) return NOT_STRAIGHT;
+diff --git a/tests/platform/lessonAnswerCheck.test.mjs b/tests/platform/lessonAnswerCheck.test.mjs
+index dfc3b69d1..e7175dcd3 100644
+--- a/tests/platform/lessonAnswerCheck.test.mjs
++++ b/tests/platform/lessonAnswerCheck.test.mjs
+@@ -41,6 +41,10 @@ test('an equation it cannot solve is never called checked', () => {
+   says(solve('x + 1 = x + 2'), 'needsYourLook', '', /no value solves/);
+   says(solve('2x + 2 = 2(x + 1)'), 'needsYourLook', '', /every value solves/);
+   says(solve('x*x*x - 3x*x + 3x = 5'), 'needsYourLook', '', /not linear/);
++  // A straight line with a hole in it: 7 makes the denominator zero, so x = 7 is no solution.
++  says(solve('(x^2 - 49)/(x - 7) = 14'), 'needsYourLook', '', /straight-line/);
++  says(solve('(x*x - 49)/(x - 7) = 14'), 'needsYourLook', '', /straight-line/);
++  says(relation('(x^2 - 49)/(x - 7) >= 3'), 'needsYourLook', '', /straight-line/);
+   says(solve(''), 'needsYourLook');
+   says({ ...solve('3x + 6 = 21'), algebraPrompts: [{ id: 'a', prompt: 'What is 3x?', acceptedExpressions: ['15'] }] }, 'needsYourLook', '', /more than the solution/);
+   says({ ...solve('y = 2(x + 3)'), objective: { kind: 'rewriteLinearForm' } }, 'needsYourLook');
+@@ -119,6 +123,57 @@ test('a sentence that asks for something else is never called checked', () => {
+   says(asks('Solve 2x + 3 < 9.'), 'couldNotBeUsed', undefined, /do not have the same answer/);
+ });
+ 
++test('plain words can make a sentence that is not plain: whole phrases are read', () => {
++  const asks = (rest) => solve('2x + 3 = 7', `Solve 2x + 3 = 7${rest}`);
++  for (const rest of [
++    '.', '. Clear the fractions first if you like.', '. Distribute first, or divide both sides first — your choice.', ' and check your solution.', '. If no value of x makes the equation true, or every value does, say so.',
++    ', then give the solution.', '. Do the same thing to both sides, one step at a time.', ' for x. Keep the answer exact.',
++  ]) says(asks(rest), 'checked', 'x = 2');
++  for (const rest of [
++    ', then divide the answer by three.', '. Give the absolute value of the solution.', '. Triple the answer.', '. Reduce the answer by one.', '. Write the first step.', '. Write a different equation with the same solution.',
++    '. Split the answer into two.', '. Give the answer to the system.', '. Give a fraction with the same answer.', '. Give 3 solutions.', '. Give x', '. Write x.', ' and choose the equation.', ' in two steps', ' or not.', '. No.', '. Clear.',
++    '. Multiply both sides first.', '; give the opposite.', ' (give the opposite).', '. Give the solution to both.', '. Halve it and check your solution.', '. Then graph 2x + 3 = 7, then divide.',
++  ]) says(asks(rest), 'needsYourLook', 'x = 2', /read them/);
++  const lines = (prompt) => graphed(1, 2, -1, 4, { prompt });
++  says(lines('Graph the system.'), 'checked', '(1, 3)');
++  says(lines('Graph the system, then divide y by x.'), 'needsYourLook', '(1, 3)', /read them/);
++  says(solve('2x + 3 = 7', 'Explain how to solve 2x + 3 = 7.'), 'needsYourLook', 'x = 2', /read them/);
++  says(algebraic(['x + y = 5', 'x - y = 1'], { prompt: 'Graph the system.' }), 'needsYourLook', 'x = 3, y = 2', /read them/);
++  // A graph alone does not ask to solve, and to solve does not ask for a graph.
++  says(solve('2x + 3 = 7', 'Graph 2x + 3 = 7.'), 'needsYourLook', 'x = 2', /read them/);
++  says({ type: 'intervalNumberLine', ask: ['graph'], prompt: 'Solve x ≥ −2.', intervals: [{ min: -2, max: null, minClosed: true, maxClosed: false }] }, 'needsYourLook', 'x ≥ -2', /read them/);
++});
++
++test('what else the question carries is read, or named', () => {
++  const holds = (rest) => solve('2x + 3 = 7', 'Solve 2x + 3 = 7.', rest);
++  says(holds({ context: 'Find x + 10.' }), 'needsYourLook', 'x = 2', /read them/);
++  says(holds({ context: { scenario: 'A pen costs x dollars.' } }), 'needsYourLook', 'x = 2', /read them/);
++  says(holds({ directions: 'Show your work.', context: '' }), 'checked');
++  for (const key of ['instructions', 'directions', 'taskDirections']) says(holds({ [key]: 'Double it.' }), 'needsYourLook', 'x = 2', /read them/);
++  says(holds({ directions: 'Solve 9x = 9.' }), 'needsYourLook', 'x = 2', /read them/);
++  says(holds({ followUp: 'Now find x + 10.' }), 'needsYourLook', 'x = 2', /also has "followUp"/);
++  says(graphed(1, 2, -1, 4, { context: 'Find y + 10.' }), 'needsYourLook', '(1, 3)', /read them/);
++  says({ type: 'intervalNumberLine', ask: ['graph'], prompt: 'Graph x ≥ −2.', context: 'Double it.', intervals: [{ min: -2, max: null, minClosed: true, maxClosed: false }] }, 'needsYourLook', 'x ≥ -2', /read them/);
++  says(holds({ followUp: '', other: [], more: null }), 'checked');
++  // A hint or a worked step that ends in another value.
++  for (const rest of [{ hints: ['Undo the adding.', 'So x = 5.'] }, { solutionReview: { steps: ['2x = 4', 'x = 5'] } }, { solutionReview: { reasoning: 'Divide by 2: $x = 5$.' } }, { attemptFeedback: ['x = 5 is right.'] }]) says(holds(rest), 'needsYourLook', 'x = 2', /says x = 5\. That is not the solution/);
++  says(holds({ solutionReview: { finalAnswer: 'x = 5' } }), 'couldNotBeUsed', 'x = 2', /got a different one/);
++  says(holds({ hints: ['2x = 4, so x = 2.', 'Not x = 3 + 3.', '3 + x = 9'], solutionReview: { finalAnswer: 'x = 2', steps: ['2x + 3 = 7', '2x = 4', 'x = 2'], commonError: 'Adding 3: x = 5.' } }), 'checked');
++  says(algebraic(['x + y = 5', 'x - y = 1'], { hints: ['Add: 2x = 6, so x = 3.', 'x + y = 5 gives y = 2.'] }), 'checked');
++  says(algebraic(['x + y = 5', 'x - y = 1'], { hints: ['So y = 3.'] }), 'needsYourLook', undefined, /says y = 3/);
++  // For an inequality a hint may try a value. The side it gives must be the solution's.
++  const below = (hint) => ({ type: 'stepAlgebra', relationWorkspace: true, prompt: 'Solve.', equation: '2x + 3 < 9', hints: [hint] });
++  says(below('Try x = 1. Then x < 3.'), 'checked', 'x < 3');
++  for (const hint of ['So x > 3.', 'So x ≤ 3.', 'So x < 4.']) says(below(hint), 'needsYourLook', 'x < 3', /That is not the solution/);
++});
++
++test('the label beside a line is that line\'s own equation', () => {
++  const lines = (...equationLabels) => graphed(1, 2, -1, 4, { equationLabels });
++  says(lines('y = x + 2', 'y = −x + 4'), 'checked', '(1, 3)');
++  says(lines('$y = x + 2$', 'x + y = 4'), 'checked', '(1, 3)');
++  for (const labels of [['y = x + 2', 'y = −x + 6'], ['y = −x + 4', 'y = x + 2'], ['y = x + 2', 'the second line']]) says(lines(...labels), 'needsYourLook', '(1, 3)', /could not match the label/);
++});
++
+ test('the words of a system must be its equations', () => {
+   const system = (prompt, rest = {}) => algebraic(['x + y = 5', 'x - y = 1'], { prompt, ...rest });
+   for (const prompt of ['Solve the system.', 'Solve the system x + y = 5 and x − y = 1 by elimination.', 'Solve $2x + 2y = 10$ and $x - y = 1$.']) says(system(prompt), 'checked', 'x = 3, y = 2');
+@@ -169,6 +224,13 @@ test('an inequality, and an absolute value, in the step solver', () => {
+   says(relation('x - 4 < 3', { answer: '(−∞, 7)', solution: 'x < 7, written (−∞, 7)' }), 'checked');
+   says(relation('|x + 1| = 5', { answer: 'x = 4 and x = −6' }), 'checked');
+   says(relation('|x + 1| = 5', { answer: 'x = 4' }), 'couldNotBeUsed');
++  for (const answer of ['x = 4, or x = -6', 'x = 4, x = -6', '$x = 4$ or $x = -6$', 'x = -6, and x = 4']) says(relation('|x + 1| = 5', { answer }), 'checked');
++  says(relation('2x + 3 < 9', { answer: 'x < 3, or x > 10' }), 'couldNotBeUsed', 'x < 3', /got a different one/);
++  // Said twice: both are compared. A remark nobody can place is not passed over.
++  says(relation('2x + 3 < 9', { answer: 'x < 3, or (−∞, 3)' }), 'checked');
++  for (const answer of ['x < 3, written (−∞, 8)', 'x < 8, written (−∞, 3)']) says(relation('2x + 3 < 9', { answer }), 'couldNotBeUsed', 'x < 3');
++  says(relation('|x + 1| = 5', { answer: 'x = 4 or x = -6 (x = 9 is extraneous)' }), 'checked');
++  says(relation('2x + 3 < 9', { answer: 'x < 3 (or x > 10)' }), 'needsYourLook', 'x < 3', /could not read/);
+   says(relation('x - 4 < 3', { answer: 'all of them' }), 'needsYourLook', undefined, /could not read/);
+   says(relation('x - 4 < 3', { algebraPrompts: [{ id: 'a' }] }), 'needsYourLook', '', /more than the solution/);
+ });
+diff --git a/tests/platform/lessonSecondWay.test.mjs b/tests/platform/lessonSecondWay.test.mjs
+index 7514bde45..e2042b823 100644
+--- a/tests/platform/lessonSecondWay.test.mjs
++++ b/tests/platform/lessonSecondWay.test.mjs
+@@ -38,6 +38,9 @@ test('absolute values, with false solutions left out', () => {
+   gives('|x| > 0', [piece(null, false, 0, false), piece(0, false, null, false)]);
+   gives('|x - 3| <= 0', [at(3)]);
+   gives('|x| >= 0', ALL);
++  gives('x/2 + (x + 1)^1/4 < 1', [piece(null, false, 1, false)]);
++  gives('|x| + |x - 1| = 1', [piece(0, true, 1, true)]); // Equal along a whole stretch.
++  gives('|x| = x', [piece(0, true, null, false)]);
+   gives('|x| = -3', []);
+   gives('abs(abs(x) - 3) = 1', [at(-4), at(-2), at(2), at(4)]);
+ });
+@@ -47,6 +50,8 @@ test('what it cannot solve has a reason, and no answer', () => {
+   cannot('x^3 - 3x^2 + 3x = 5', /straight-line/);
+   cannot('1/x > 2', /straight-line/);
+   cannot('sqrt(x) = 2', /straight-line/);
++  for (const hole of ['(x^2 - 49)/(x - 7) >= 3', 'x*(x - 7)/(x - 7) = 7', '(x - 7)*(x - 7)^(-1) + x = 8', '(x - 7)^0 + x = 8', 'x + 1^x = 3', '|x|/|x| + x = 1']) cannot(hole, /straight-line/); // Nothing at all at one value.
++  cannot('x + 3! = 7', /straight-line/);
+   cannot('||x| - 3| = 1', /straight-line/); // Bars inside bars are not read.
+   cannot('y = 2x + 1', /more than one unknown/);
+   cannot('3 < 5', /no unknown/);

@@ -14,6 +14,7 @@ From `claude/lane-built-in-ai-design`, cut on `main` `d542afea7b2f`. All five al
 | ANSWER-CHECK (slice A5, part 1) | `main` `3c11bfcef`, alone or after the others | none: nothing loads it yet | No |
 | ANSWER-CHECK-2 (slice A5, part 2) | ANSWER-CHECK | none: nothing loads it yet | No |
 | CARDS-PREDICT | CARDS-CORRECTIONS | the same as AUTHORING-CARDS | No |
+| ANSWER-CHECK-3 (slice A5, part 3) | ANSWER-CHECK-2 | none: nothing loads it yet | No |
 
 **Not about AI, given to this lane by the integrator:** [`test-warning-after-added-time/`](test-warning-after-added-time/README.md), one patch on `main` `5f52032a5c5c` for a fault students meet in a Test.
 
@@ -137,6 +138,21 @@ It also mends a false alarm. ANSWER-CHECK refused some right questions: one with
 
 **Gates.** After ANSWER-CHECK on `main` `3c11bfcef`: tree `0a0b2efad778`. Ledger 0, lint 0, build 0; no code added to any page. 48 of 49 planted faults fail a test. The one that does not is the same guard as before.
 
+## ANSWER-CHECK-3 (slice A5, part 3)
+
+Audit ten passed ANSWER-CHECK-2 and showed four ways to fool it. All four are closed. On the same 1,826 questions nothing changes: **146 checked, 1,680 need a look, none refused.**
+
+1. **What is asked.** "Triple the answer" and "Write the first step" were made of plain words, so they passed. Now every part of the sentence must be a whole phrase on the list. Your lessons' own "divide both sides first" is one.
+2. **An answer with ", or" in it.** "x = 4, or x = −6" is read whole. An answer said twice ("x < 7, written (−∞, 7)") has both compared. A remark the check cannot place needs a look.
+3. **What else the question carries.** The context and directions must be plain too. A hint or a worked step that ends in another value needs a look. A part the check was never taught to read is named.
+4. **A line with a hole.** (x² − 49)/(x − 7) is a straight line with nothing at 7. Dividing by the unknown now needs a look.
+
+**One more, found here:** the label beside a line on the graph screen was not read. A label that is not its own line's equation now needs a look.
+
+**Gates.** Ledger 0, lint 0, build 0, first load within its limit; the check is in no page. 86 of 87 planted faults fail a test, both of audit ten's among them. The one that does not is the guard no question reaches.
+
+**All eleven together** on `main` `3c11bfcef`: tree `50856a9704bd`. The full run is going now; its numbers will stand here.
+
 ## CARDS-PREDICT (after CARDS-CORRECTIONS)
 
 Audit ten found that the `predictFromModel` example passed only because its data is nearly straight. The example now uses audit ten's own scattered points, and the line's 22.3 is marked wrong on `main`. So the action joins `solveLiteral` and `analyzeData` on the list that must be empty before `AUTHORING_CARDS` goes on. The import fault behind it is the one the tool-sample lane is mending. With the switch off, nothing changes.
@@ -180,6 +196,7 @@ e8d9de5d46ad5fcadb71150142a883ce34a331a61369357c463dbb712ba27bb2  CARDS-CORRECTI
 97d5c7d44137645b7571e97c642c70208563e024bf29a601dcfaba6b2a29407b  ANSWER-CHECK.patch
 9134298edc59916e28eeb143386eb6edaa015864d7e9228010732ed344f70d57  ANSWER-CHECK-2.patch
 70076406cdfa064df32768e19789d58322b91b529e4aeec2ba185c69f3db37eb  CARDS-PREDICT.patch
+f255823de046f07acd03f92394775b9c09f37c5dba7215e2571c8c1609cfc2c6  ANSWER-CHECK-3.patch
 ```
 
 **The build, compared by file size (783 files).**
