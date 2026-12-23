@@ -2,6 +2,16 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 19:22 UTC: the browser list moves to main `7ce89961f5ce`, tree `e4a6e0aae7cf`; two running jobs finish first
+
+By the lanes lead's rulings of 19:24 and 19:28: a job not started that opens the step solver, multi-relation algebra or linear intercepts, or marks through a server, runs once on the newest main.
+
+**The search,** over each job's drivers, their helpers and the pages they open, ignoring case: step algebra, algebra step, multi-relation, linear intercepts, `equationWorkspacePlanner`, `stepAlgebraDriver`, radical, worked example, step-by-step; and for (b) `fakeServer`, `gradingFunctions`, emulator. **79 of the 80 jobs match; only `student-teacher-journeys/teams-family-emails` does not.** The search is wide: many jobs share a helper that names a page with those words, and I did not read each to see whether the job truly opens it. By the 18:31 rule, in doubt a job runs.
+
+- **On `716113f5d045`, tree `7f4404b707bf`:** `ratchet`, `contrast-and-targets`, `contrast-dark`: pass. `keyboard-and-names` and `large-text/1` were running and are left to finish; no other job starts there. These results stay as evidence for that main.
+- **On `7ce89961f5ce`, tree `e4a6e0aae7cf`:** all 80 from the start, the five above included since they match the search, and `teams-family-emails` too so that the list rests on one tree. Rig `5b720c821`, CI's fonts, two at a time.
+- **After them, on the newest main:** the platform and server suites once, then the nightly jobs.
+
 ## 2026-12-23, 19:18 UTC: main is now `7ce89961f5ce`: every patch applies unchanged; the browser list stays where it is
 
 `7ce89961f5ce50c0ca5306495a7dc7b5bd30cfa0` (#951). **No patch of mine touches a file it changes or a ledger record of one.** Every apply exit 0, nothing re-cut, no sha256 changed:
