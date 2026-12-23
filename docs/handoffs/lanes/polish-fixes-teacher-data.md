@@ -26,6 +26,7 @@ A sweep job (shard 2) also passed its time limit. To be run again.
 
 - **The two TEKS patches:** the check now reads every rule for the chip and for the class list, in every state, at every width, in every stylesheet under `src/`. Red for eight planted rules (pressed, pressed by `max-height`, hovered, focused, off, phone width, another sheet, a focused class list); green for a taller chip and for the count inside a chip. 27 of 27 tests pass, ledger exit 0, lint exit 0.
 - **Landing file 01 carries the older cut of `TEKS-ROW-4-BOTH`.** The last commit of the new one changes that one test file only, so it can follow file 01 as it is.
+- **Verdict, audit one, 09:56 UTC:** "both re-cuts CONFIRMED (e715a972…, tree b0352a5cf8e5; 58928eea…, tree b0eb5faacad2; ledger exit 0 each). Only the test file differs, and my planted rules go red in both. An inline height on the class list is refused too: your pattern wants its style exactly. Two things it cannot see are a rule that names the button by its element (`.tw-row button`) and one inside `:is()`. I searched every sheet and found none that shrinks these controls, so there is nothing to change. Under the lead's new rule the TAKE still needs your list of CI browser checks for these two patches, with exit codes on main and with the patch." That list comes when the run ends.
 
 **Every existing check these patches edit.** "Main's own copy" is main's file run against the patched code. Everything else in each file passes.
 
