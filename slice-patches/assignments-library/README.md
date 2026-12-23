@@ -52,7 +52,37 @@
 
 **On main `2e9ff54b9` (with #929):** all fifteen apply by plain `git am` as they are, each checked alone (`EXIT-TICKET-BACK-UNTIMED` and `REPAIR-IMPORT-KEEPS-SECTION` on the one they sit on), with the ledger at 0. The two Library patches together meet in one ledger record: the second needs it joined by hand, every entry kept.
 
-## On main `480698680928` (23 December, 12:49 UTC), the base now
+## On main `474dd9eef5ed` (23 December, 13:05 UTC), the base now
+
+#942 changed 32 files, none of them ours. **Every patch applies as it is; no hash changes.** Columns as in the next sections.
+
+| Patch | Tree | Ledger | Test |
+| --- | --- | --- | --- |
+| ASSIGNMENT-MENU-FITS | `8910b25bf132` | 0 | 0 |
+| ASSIGNMENT-MENU-EDIT-QUESTIONS | `9c9ad4ab5ccb` | 0 | 0 |
+| REVIEW-FIRST-BOX-QUIET | `a9b298c01087` | 0 | 0 |
+| REVIEW-FIRST-BOX-WORDS | `cb62acc07d0a` | 0 | 0 |
+| PACING-PLAIN-WORDS | `32011299814a` | 0 | 0 |
+| REVIEW-ASKS-FIRST | `cc5dadce7ab5` | 0 | 0 |
+| OLDER-LESSON-WORDS | `0d53bd272b9a` | 0 | 0 |
+| REVIEW-TITLE-ONCE | `1e5cabe9cfd0` | 0 | 0 |
+| EXIT-TICKET-TIMING-ENDS | `3fcb4bbe22eb` | 0 | 0 |
+| EXIT-TICKET-BACK-UNTIMED | `a53670c8fb10` | 0 | 0 |
+| HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE | `808494378b83` | 0 | 0 |
+| PASTED-QUESTION-KEEPS-ITS-SECTION | `8667ed8aa6d2` | 0 | 0 |
+| REPAIR-IMPORT-KEEPS-SECTION | `6c95b2f1f712` | 0 | 0 |
+| LIBRARY-FILTERS-SAID | `940d8fd31c1d` | 0 | 0 |
+| HELD-LIBRARY-OPENS-ITS-LESSON | `e2bcea508262` | 0 | 0 |
+| HELD-EDITOR-SHOWS-THE-QUESTION | `9a1300958606` | 0 | 0 |
+| HELD-CLIPBOARD-REFUSED-IN-WORDS | `af8158a59013` | 0 | 0 |
+| HELD-REPAIR-SAYS-WHAT-CHANGED | `37cfb35ebd65` | 0 | 0 |
+| HELD-REPAIR-CENTER-PLAIN-WORDS | `85863b7e5918` | 0 | 0 |
+| HELD-EDITOR-COUNTS-QUESTIONS | `dcef5094c232` | 0 | 0 |
+| HELD-EDITOR-NAMES-GRADE-EXPORT | `bc5f9f665473` | 0 | 0 |
+
+The two pairs with their ledger join, against main itself: exit 0 both; trees `02b18bed455d` (repair pair) and `fc24ea81266d` (exit ticket pair). All twenty-one with the two joins: tree `a616c77311fa`, `ledger:switches` exit 0, the test exit 0.
+
+## On main `480698680928` (23 December, 12:49 UTC)
 
 #943 and #902 changed 21 files, none of them ours. **Every patch applies as it is; no hash changes.** Columns as in the next section.
 
