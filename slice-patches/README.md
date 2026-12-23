@@ -40,7 +40,7 @@ The full run and the walks are at the top of this page.
 
 **A very long projector title** still ends in "…" on a wide screen, so that the round below keeps its height.
 
-**Audit eleven:** the first three TAKE once a full run is clean. `PROJECTOR-LOBBY-START` is a second cut and is back with the audit. In the first, Tab skipped "Start Challenge" where the words above it scroll. Now Tab stops once on those words, at every text size, then on the button. The browser check also presses the button by keyboard alone.
+**Audit eleven:** the first three TAKE once a full run is clean. `PROJECTOR-LOBBY-START`, second cut: TAKE once a full run that holds it is clean. In the first cut, Tab skipped "Start Challenge" where the words above it scroll. Now Tab stops once on those words, at every text size, then on the button. The browser check also presses the button by keyboard alone.
 
 **Row 116 waits.** The notice "Choose the class and dates" belongs in the form it covers, in the same words. `A11Y-W-ASSIGN-FROM-LIBRARY` and `assign-to-class-focus` (two other lanes) change that form, and one checks the notice. It is to be built once they land.
 
