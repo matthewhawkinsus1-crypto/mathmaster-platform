@@ -188,6 +188,7 @@ P20 and P21 were also seen to be gone on the preview (no "Content V1", no large 
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| P60. Attendance History, or Home, Live Classroom, Attendance: mark a student | A message covers the attendance buttons of students further down. It is 420 px wide and about 99 px tall at the bottom right (at 390: 366 by 96 at the top), and stays 5 seconds. **Marks made one after another stack:** four in three seconds cover half or more of the buttons of all five students in view at 1366, so the teacher must wait or close them one by one ([picture](review-accessibility/f63-four-marks-in-a-row.png)). At 820 one message covers nothing; four do | yes | teacher | `src/ui/Toast.jsx:23`, `src/ui/uiKit.css:15`; not fixed, every screen uses it (F63) | the repository's plain test school, main `480698680928` |
 | P57. New teacher view, Families, Points & passes, "Add a reward" | The new form opens already showing a red error, "Give the reward a name.", before anything is typed, and the button that was pressed slides out of sight below (F61). Held patch: `ADD-A-REWARD-NOT-IN-ERROR.patch`. | yes | teacher, visitor | src/components/rewards/ClassRewardCatalogEditor.jsx:248 | the made-up demo school, the preview's own build |
 | P58. New teacher view, Class, Attendance, the first mark of the day | "Attendance correction saved. The prior mark stays in the record; any earned extension was reconciled." There was no prior mark: the student was "Not marked". It comes up for every student marked. Held patch, waiting for the owner's words: `ATTENDANCE-FIRST-MARK-WORDS.patch`. | yes | teacher, visitor | src/app/teacher/controls/attendanceExtensionControls.js:253-256 | the made-up demo school, the preview's own build |
 | P59. Class page and TEAMS, Files (CSV) | A column of buttons that all read the same: "View Grades" for each of 12 students, "Open grades" for each of 17 lessons. | no | teacher | src/ClassesWorkspace.jsx:281; src/components/teacher/GradeTransferCenter.jsx:194 | the made-up demo school, the preview's own build |
@@ -258,7 +259,7 @@ P20 and P21 were also seen to be gone on the preview (no "Content V1", no large 
 - On the ten screens there is no BLOCKER. Every task tried could be finished with the keyboard alone: sign in, open a
   lesson, type a math answer, submit, sit a secure test, answer a Live Challenge round, answer a Path question, read
   a grade, review a lesson before assigning it.
-- **Twenty-two SERIOUS findings, 41 MINOR**, all parts together. The automated rules find none of those on the ten screens: axe reports 0 failures on all the
+- **Twenty-three SERIOUS findings, 40 MINOR**, all parts together. The automated rules find none of those on the ten screens: axe reports 0 failures on all the
   scenes re-run here. They appear only when a key is pressed, a colour is compared with what is behind it, or the
   page is zoomed.
 - **The conformance report draft overclaims at the level on six criteria** (2.4.3, 2.4.7, 3.2.2, 3.3.1, 1.4.4 and
@@ -1023,7 +1024,7 @@ First load by content, measured before the re-cut: the same 740 files, budgets m
 
 | # | Severity | WCAG 2.1 | How it is known | Who is affected | Smallest fix |
 | --- | --- | --- | --- | --- | --- |
-| F63 | MINOR | 2.4.11 (WCAG 2.2) | **SHOWN** with the two patches on; the message is main's own and they do not touch it. The message after each attendance mark lies over the top right of the page for five seconds, and on a phone over the top. A teacher moving on by keyboard meets buttons under it: Present, Late, Excused and Unexcused on Attendance History, "Close Classwork" in Live Classroom | Keyboard teachers | Not cut: `src/ui/Toast.jsx` is every screen's. A place that covers no controls, or none for a mark already shown in its row |
+| F63 | **SERIOUS** (raised from MINOR, 23 December) | 2.4.11 (WCAG 2.2) | **SHOWN and measured on main `480698680928`.** The message after each mark lies over the page for five seconds: bottom right at 1366 and 820, over the top at 390. (This row first said "top right"; that was wrong.) One mark, at 1366: it covers 51% to 84% of two students' buttons on Attendance History, and all of one student's in Live Classroom; at 820, nothing; at 390, the menu at the top. **Four marks in three seconds stack four messages:** at 1366 they cover 51% to 100% of five students' buttons, at 820 76% to 100% of four students' on Attendance History | Any teacher taking attendance quickly, by mouse, touch or keyboard | Not cut: `src/ui/Toast.jsx` is every screen's. One message at a time for a repeated action, or none for a mark its own row already shows |
 
 # Part 17: main moved to `c9734b4b6bbe` (23 December)
 
@@ -1220,7 +1221,7 @@ Two changes in the discipline joins mix words waiting for the owner (each Undo's
 | Main with landing file 02 | `c9734b4b6bbe` | **exit 1, 4 findings** |
 | The question patch alone (third cut) | `5e709c6d28ac` | exit 0, 936 checks |
 | **The question patch with landing file 02** | `5e709c6d28ac` | **exit 0, 936 checks** |
-| Both question patches | `5e709c6d28ac` | running |
+| Both question patches | `5e709c6d28ac` | exit 0, 1,012 checks |
 
 **One change on main that meets F65:** the server now refuses to reset a Test, or unlock a retest, whose questions are on hold (`assertTestIsNotOnHold`). For any other Test the finding stands.
 
