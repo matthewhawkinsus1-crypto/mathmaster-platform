@@ -325,7 +325,7 @@ them (twelve hunks, box (a), Q229) and the ledger notes; code and tests are unch
 integrator).** For the second cut (`54b8d9e0…`), as audit eleven measured it in exact gzip bytes:
 sign-in 5 more, student 21 fewer, teacher 38 fewer, and the lazy Live Challenge chunk 69 more.
 
-## Where each patch stands (23 December 2026, 01:25 UTC)
+## Where each patch stands (23 December 2026, 01:27 UTC): all five taken
 
 | Patch (`slice-patches/`) | sha256 | Audit |
 | --- | --- | --- |
@@ -333,7 +333,7 @@ sign-in 5 more, student 21 fewer, teacher 38 fewer, and the lazy Live Challenge 
 | `final-repair-count.patch` (second cut) | `54b8d9e0…` | audit eleven: take, final |
 | `browser-driver-page-trail.patch` | `33ebcaef…` | audit four: take |
 | `browser-driver-page-trail-2.patch` | `f185ff74…` | audit four: take |
-| `tests-affected-shallow-clone.patch` (second cut) | `89212a65…` | audit four: three changes asked and made; verdict on the second cut awaited |
+| `tests-affected-shallow-clone.patch` (second cut) | `89212a65…` | audit four: take |
 
 Nothing is on main. Each reaches main only as a pull request the integrator opens on the owner's
 yes; the queue patch changes a workflow, and the counts patch needs a Functions deploy to count.
