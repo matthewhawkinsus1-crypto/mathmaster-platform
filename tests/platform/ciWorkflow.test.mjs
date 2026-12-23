@@ -111,6 +111,20 @@ test('the changed-areas job diffs the merge against its base and hands the areas
   }
 });
 
+test('the platform shards check out the whole history, so the test over past pull requests runs in CI', () => {
+  // With one commit, tests/platform/testsAffected.test.mjs has no past pull
+  // request to read and skips its history test: CI then never runs it.
+  const suite = readWorkflow('full-platform-suite.yml');
+  const shards = jobsOf(suite)['platform-tests'];
+  assert.match(shards, /^ {6}- uses: actions\/checkout@v\d+\n {8}with:\n {10}fetch-depth: 0\n {6}- uses: \.\/\.github\/actions\/setup$/m, 'the checkout step itself asks for every commit');
+  assert.equal(shards.match(/fetch-depth:/g).length, 1);
+  assert.match(shards, /^ {8}run: npm run test:platform -- --test-shard=\$\{\{ matrix\.shard \}\}\/4$/m, 'and the shards still run every platform test');
+  // The history test still names a clone without the history, so a checkout made shallow again is seen.
+  const history = readFileSync(path.join(repo, 'tests/platform/testsAffected.test.mjs'), 'utf8');
+  assert.match(history, /over past pull requests/);
+  assert.match(history, /shallow checkout/);
+});
+
 test('no called workflow sets its own concurrency (it would cancel a nightly, or main\'s run, from inside ci.yml)', () => {
   for (const { workflow } of Object.values(calls)) {
     assert.doesNotMatch(readWorkflow(workflow), /^concurrency:/m, workflow);

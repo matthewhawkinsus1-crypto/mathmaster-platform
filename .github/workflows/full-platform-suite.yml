@@ -36,7 +36,13 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4]
     steps:
+      # The whole history, not one commit: tests/platform/testsAffected.test.mjs
+      # checks the affected-tests command against past pull requests, and with
+      # one commit it has nothing to read and is skipped. Measured on the
+      # ledger job, the fuller checkout costs about 8 seconds a shard.
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
       - uses: ./.github/actions/setup
       # The Live Challenge integration suite loads functions/index.js and the
       # Admin SDK, and firebase-admin lives only in functions/. Without this the
@@ -575,7 +581,7 @@ jobs:
   # every hunk under functions/ and src/ that differs from main has a box in
   # its file under docs/plans/switch-ledger/, and none is unexplained. It diffs
   # against the merge base with main, so it needs the whole history (its own
-  # job, so the platform shards keep their shallow checkout). It runs on every
+  # job, so one failure names the ledger and not a test shard). It runs on every
   # pull request and on every push to main, where it must be clean too: there
   # the records of a merged pull request are main's own, listed to move to
   # on-main/, never a failure. It writes the branch's answer (the counts in
