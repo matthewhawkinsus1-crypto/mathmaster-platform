@@ -4,9 +4,11 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 ## State (23 December 2026)
 
+**Main at 13:30 UTC is `0d0883f23`.** Patches 1 to 9D and the join apply there unchanged; EXIT-TICKET-TIMING-ENDS does not and needs its own lane's new cut, which patch 5 waits for. The full checks are running on the main before it, `474dd9eef`. Not READY yet.
+
 **The nine faults of the walk that are this lane's to fix are fixed in 9A, 9B and 9C, held, switch off.** 9A corrects patch 6, which had been audited: patch 6 must not go in without it. 9D corrects the note and test of patch 8, as ruled. Row 1, the worked solution, waits for the integrator. The lanes lead's record stands: with patches 1 to 8 alone Gate Rider is not fit to switch on for a visit. Whether it is with 9A to 9C is the leads' and the owner's to say.
 
-- **Checked in the real app from the first try, at all five sizes,** with the reference sheet, 200% text and reduced motion: 299 checks, 0 failed. How the page was reached, the mutations, the hashes and what was not run: [the patches' README](../../../slice-patches/gate-rider/README.md#patches-9a-to-9d-what-the-walk-in-the-real-app-found).
+- **Checked in the real app from the first try, at all five sizes,** with the reference sheet, 200% text, reduced motion and no connection: 329 checks, 0 failed, ten times. How the page was reached, the mutations, the hashes and what was not run: [the patches' README](../../../slice-patches/gate-rider/README.md#patches-9a-to-9d-what-the-walk-in-the-real-app-found).
 - **Limits left, on a phone held sideways:** the lesson's bars leave about 150 to 175 pixels, so the closed card and the "Show a hint" box show from their first line and the rest needs a scroll.
 - **No new words for the owner.** Submit with nothing moved says the sentence it always had, now brought into view.
 - After the change: [laptop](build-gate-rider-walk/after-laptop.png), [phone](build-gate-rider-walk/after-phone.png), [phone held sideways](build-gate-rider-walk/after-phone-sideways.png).
@@ -262,7 +264,7 @@ It exits 1. The join is cut, `GATE-RIDER-JOIN-RECORDS.patch`, and with it the wh
 **The two landing routes.**
 
 1. **One patch at a time:** 1, 2, 3, 4, 6, 7, 8, 9A, 9B, 9C, 9D, EXIT-TICKET-TIMING-ENDS, 5, with the cuts the README names. No join. `ledger:switches` exits 0 at each step.
-2. **As one pull request:** the same, then `GATE-RIDER-JOIN-RECORDS.patch` (`2df2c602…`) last. `ledger:switches` exits 1 without it and 0 with it.
+2. **As one pull request:** the same, then `GATE-RIDER-JOIN-RECORDS.patch` (`d467b0cf…`) last. `ledger:switches` exits 1 without it and 0 with it.
 
 `switchLedger.test.mjs` exits 0 both with the join and without it: it does not see this fault. Only `ledger:switches` does.
 
@@ -293,13 +295,41 @@ It exits 1. The join is cut, `GATE-RIDER-JOIN-RECORDS.patch`, and with it the wh
 
 > From the lanes lead, 12:16 UTC 23 Dec. Audit one's verdict: 9A, 9B, 9D read right; 9C is TAKE WITH ONE CHANGE; the join 2df2c602… is CONFIRMED for one pull request but must be cut again after 9C changes. The fault: in the real app, sealed, gateRiderApp.mjs gave the audit 299 checks, 3 FAILED, exit 1, where you reported 0 failed. On a phone with reduced motion the words after a miss end off screen (390x844: 4 of 8 bad; 844x390: 8 of 8), because the phone layout scrolls back to Submit one frame after it takes the focus and 9C puts the page back only while a cart rides. The audit's change (listen with the same afterFocus while the page settles on the words; 0 of 48 bad) is with you. DO, in this order: (1) STOP the 83 browser jobs: they are on a tree that will change, and have only just begun. (2) Find out why your machine passes that file and the audit's does not (repeat those cases 8 times each at both sizes with reduced motion, and at a slowed processor); tell me the cause; a check that passes by timing luck is a broken check. (3) Cut 9C again with the change, re-lay 9D, cut the join again, run gateRiderApp.mjs ten times, send hashes and trees to audit one and me, then start the browser jobs on the new tree. Also note the audit's two polish rows (empty space while the cart rides; the same answer using a second try with no warning) in your Polish notes.
 
+**23 December, 12:27 UTC (headed 12:29), the lanes lead, in full:**
+
+> From the lanes lead, 12:29 UTC 23 Dec. Good: cause found (the check's browser said it was offline) and the check now runs online with a no-connection case. On carrying the browser jobs on: allowed on ONE condition you must show, not assert: build the old tree and the new tree and list the built files that differ; if the difference is confined to Gate Rider's own chunk(s) and its ledger records, the other jobs' results on the old tree count and are labelled with both trees; if any shared file differs (the app shell, shared tool code, a stylesheet other screens load), stop and restart on the new tree. Send that list with the hashes. Then: 9C e5147cd0…, 9D re-laid, the join d467b0cf… to audit one; gateRiderApp.mjs ten times on the new tree, online and no-connection; its CI job again. Ask yourself the same question of every other real-app check of yours: does any of them run offline without meaning to?
+
+Nothing is carried over: the jobs were already stopped. One other check ran offline, `gateRider.mjs`; online it gives the same 828 checks, 0 failed. CI's jobs went through the shared rig, whose browser is online.
+
 **The fault is real, and the cause of this lane's false pass is a wrong condition, not timing.** In a sealed network the browser says it is offline, so the lesson draws "Waiting for connection". On a phone that line makes the work area shorter, which makes 9C scroll the words into view once more, after the lesson's own scroll to Submit. A student online has no such line. With the page told it is online, the old cut fails in the audit's exact three places.
 
-**Do not take 9C `2bc0e322…` or the join `2df2c602…`.** New cuts are made and still being tested; they are pushed when the repeats and ten full runs end. The 83 browser jobs were stopped, with one passed.
+The old and new cuts were then tried 64 lessons each, at both sizes, online and not, at normal speed and four times slower. Old: 40 of 64 looks wrong online, 2 of 64 with no connection (both with the slow processor, so timing did play a small part). New: 0 of 128. **The new cuts are 9C `e5147cd0…` and the join `d467b0cf…`; do not take 9C `2bc0e322…` or the join `2df2c602…`.** Ten full runs of the real-app check: 329 checks, 0 failed, each time. The 83 browser jobs were stopped, with one passed, and start again on the new tree.
+
+**23 December, 12:54 UTC (headed 12:55), the lanes lead, in full:**
+
+> From the lanes lead, 12:55 UTC 23 Dec, to every lane. Two things, both verified by me.
+> (1) CI IS GREEN ON c9734b4b6bbe: main's own run 51305968648 finished 12:51 UTC, 101 jobs passed, 0 failed, 3 skipped (the three nightly jobs no push runs). You may now cite it as the main-alone leg for anything cut and run on that commit.
+> (2) MAIN MOVED A THIRD TIME: it is 48069868092b since 12:49 UTC (#943 and #902). 21 files differ from 5e709c6d28ac: functions/functionsCommon.js, functions/testCycleFunctions.js, a new functions/shared/heldSecureQuestions.mjs, firestore.rules and its district draft, their ledger records and a note, and tests under tests/integration, tests/platform and tests/rules. Nothing under src/, tests/browser or .github. 5e709c6d28ac will never have a CI result: its run was cancelled before it started. The run on 48069868092b is 51336252151, queued: do not cite it.
+> RULING, same shape as 11:36: do not restart a run in progress; finish it and label every result with its base. Then on 48069868092b: re-apply, record the new tree, run tests/tools, CI's plain checks, `npm run ledger:switches` on the whole stack against main, and the platform tests near your patches. In addition, because server functions and rules changed: if your patches touch functions/, a Test Cycle or secure Test screen, or anything that reads those callables, run the rules suite, the emulator suites that read a changed file, and the emulator-backed browser jobs nearest your patches again on the new base; a src-only lane says so in one line and names which emulator-backed jobs it re-ran. If a patch touches functions/functionsCommon.js, functions/testCycleFunctions.js or firestore.rules, tell me at once whether it still applies. Write the base change in your status file. No reply needed unless something does not apply or goes red.
+
+All apply unchanged, the join too (tree `ccc846d12275e884ff573a533202290cf2c05063`). No patch touches the three files named. The runs asked for are under way.
+
+**23 December, 12:57 UTC (headed 12:59), the lanes lead, in full:**
+
+> From the lanes lead, 12:59 UTC 23 Dec, to every lane. CORRECTION, my error: the new main in my 12:55 message was mistyped. "48069868092b" matches no commit. The real one is 48069868092857b38a79a375f80ecead12663f8c, short 480698680928 (#943 and #902, the same 21 files). Everything else in that message stands. If you recorded the wrong hash in a status file, correct it with a forward commit. Thanks to the row 167 lane for catching it.
+
+This lane took the commit from the repository itself, so its trees stand on the right one. The mistyped hash is only in the message quoted above.
+
+**23 December, 13:14 UTC (headed 13:16), the lanes lead, in full:**
+
+> From the lanes lead, 13:16 UTC 23 Dec, to every lane. MAIN MOVED A FOURTH TIME, verified by me from git: it is 474dd9eef5ed02152dbe2b71477019801cc1e3ea (short 474dd9eef5ed), since 13:05 UTC (#942, the new student view's first group). Take the hash from `git ls-remote origin main`, not from any message. 32 files differ from 480698680928: new files under src/app/student/next, src/components/student/next and src/platform/student/nextView; src/app/lazyScreens.js; TWO LINES in src/App.jsx; vite.config.js; scripts/lib/ciAreas.mjs; ledger records; tests under tests/platform. Its CI run is 51339391574, pending; the run on 480698680928 (51336252151) reads queued and may be cancelled: cite neither. The only green main to cite remains c9734b4b6bbe (run 51305968648).
+> RULING, same shape: do not restart a run in progress; finish it and label it by its base. Then on 474dd9eef5ed: re-apply, record the new tree, run tests/tools, CI's plain checks, `npm run ledger:switches` on the whole stack against main, the first-load check by content (the app shell and the lazy screens list changed), and the platform tests near your patches. If any patch of yours touches src/App.jsx, src/app/lazyScreens.js or vite.config.js, tell me at once whether it still applies. Write the base change in your status file. No reply needed unless something does not apply or goes red.
+
+Patch 1 touches `vite.config.js` and patch 4 touches `scripts/lib/ciAreas.mjs`. Neither applied, both are cut again, and the lead was told at once. The rest apply unchanged. Hashes and trees: the README.
 
 ## CI's browser checks
 
-**Main `5e709c6d2`: running.** All 83 browser jobs CI would run for this stack, the join included (tree `36f0e946519a1d798822cf6a6cc0b02e1286f807`), through the shared runner `ci.mjs`. The result goes here.
+**Main `474dd9eef`: to run.** All the browser jobs CI would run for this stack, the join included (tree `45d1775a9e3777972483c0137c69e971244d83b0`), through the shared runner `ci.mjs`. The result goes here.
 
 **Main `2e9ff54b9`: 50 of 65 jobs done, then stopped, because main moved.** The list is every CI check whose own page or driver imports or names a file the patches change. The first 23 jobs ran on plain main and on that main with patches 1 to 8, EXIT-TICKET-TIMING-ENDS and 5. The others ran with 9A to 9D as well; for their main side this page cites CI's own run on that commit, 51261092933, which passed. No check but `gateRider.mjs` opens a file 9A to 9D change.
 

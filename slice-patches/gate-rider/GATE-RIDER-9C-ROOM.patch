@@ -9,12 +9,13 @@ index 2516929e6..05ad89cc6 100644
 +
 +**9C, room.** The layout follows the tool's own width and the student's text size, not the window's: beside an open reference sheet, on a phone on its side and with text at 200% no name is cut and every button can be pressed. With little width the result stands under the picture, over the controls; on a phone on its side it stands beside it. While the cart rides, the picture is brought clear of the lesson's bars (`rideRoom.js`), and stays there on a phone, where the lesson scrolls to whatever takes the focus. After any miss the page then moves on to all that the platform says. "Nothing has been moved yet. Slide a peg or change the stretch first." is the same sentence as before; it is now brought into view each time.
 diff --git a/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json b/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
-index 3a8830081..8f5367a1e 100644
+index 3a8830081..7b9f4067d 100644
 --- a/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
 +++ b/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
 @@ -1,28 +1,50 @@
  [
 +{"key":"010d9d1707f1afea","at":"+225,3","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"04d9211de3cb90bf","at":"+231,7","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
  {"key":"0b2f0a2b20def308","at":"+310,2","box":"b","what":"No dead \"Skip the ride\" on a closed question, and no focus lost with it, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
  {"key":"147cb2c4eff51712","at":"+143,8","box":"b","what":"The page goes on to the closed question's result, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
 +{"key":"14995d881742f754","at":"+111,8","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
@@ -37,8 +38,7 @@ index 3a8830081..8f5367a1e 100644
 +{"key":"83b531b3ee1b220d","at":"+29","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
  {"key":"8e9594e8ec7d5b9f","at":"+240","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
 +{"key":"912c9a13a197670a","at":"+187,8","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
-+{"key":"92a2ae25232647f0","at":"+231,5","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
-+{"key":"973ae7307c4d8d28","at":"+363","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"973ae7307c4d8d28","at":"+365","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
 +{"key":"9937cbfd6d87c458","at":"+105","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
  {"key":"9ad400e27f1395c0","at":"+185,2","box":"b","what":"The page goes on to the closed question's result, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
 +{"key":"9d38a08ef5fe3b34","at":"+223","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
@@ -46,10 +46,10 @@ index 3a8830081..8f5367a1e 100644
  {"key":"a8bbcfc93d206024","at":"+92","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
  {"key":"b404f79fc5fd42e8","at":"+336,5","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
  {"key":"ba03272289479fcb","at":"+62,2","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
-+{"key":"bd7792931fe29161","at":"+262,3","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"bd7792931fe29161","at":"+264,3","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
  {"key":"c38fab3979b37dde","at":"+158","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
  {"key":"c3d794229710cb09","at":"+1,269 (added)","box":"b","what":"New file of the tool itself, reached only through the switched loader or the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
-+{"key":"cbf59cb9efd8db63","at":"+286","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"cbf59cb9efd8db63","at":"+288","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
  {"key":"d50e831297439a86","at":"+133,57","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
 +{"key":"d646e0328f100d2d","at":"+155,4","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
  {"key":"dd39688b1fd9e5db","at":"+261","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
@@ -58,7 +58,7 @@ index 3a8830081..8f5367a1e 100644
  {"key":"e361208a814a9e0a","at":"+107","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
  {"key":"f114d86c4d2acc63","at":"+222,0","box":"b","what":"No dead \"Skip the ride\" on a closed question, and no focus lost with it, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
 +{"key":"f288b95eddd2843f","at":"+198,2","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
-+{"key":"f7c02e1a0a8413c2","at":"+383","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"f7c02e1a0a8413c2","at":"+385","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
 +{"key":"f8981e6ebfb57c6d","at":"+204,2","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
  {"key":"ff4c5f6c6cd9b36e","at":"+224,2","box":"b","what":"No dead \"Skip the ride\" on a closed question, and no focus lost with it, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
  {"key":"ff5ddb0039b942f5","at":"+237","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
@@ -99,7 +99,7 @@ index 000000000..2a11ab7e1
 +{"key":"c12d08c60b4cdfbf","at":"+1,29 (added)","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
 +]
 diff --git a/src/tools/gateRider/GateRider.jsx b/src/tools/gateRider/GateRider.jsx
-index 4bd275d3a..e40486513 100644
+index 4bd275d3a..c58051754 100644
 --- a/src/tools/gateRider/GateRider.jsx
 +++ b/src/tools/gateRider/GateRider.jsx
 @@ -26,6 +26,7 @@ import {
@@ -213,7 +213,7 @@ index 4bd275d3a..e40486513 100644
      window.addEventListener('wheel', own, { passive: true });
      window.addEventListener('touchmove', own, { passive: true });
      window.addEventListener('keydown', own);
-@@ -191,14 +220,19 @@ export default function GateRider({ questionData = {}, onAction }) {
+@@ -191,14 +220,21 @@ export default function GateRider({ questionData = {}, onAction }) {
    // growing when it first shows (its mathematics is set a moment later), so it is followed until it settles.
    useEffect(() => {
      const target = movedOn === 'result' ? document.querySelector('[data-closed-question-card]') || document.querySelector('[data-attempt-results] [data-attempt-result-focus]')
@@ -231,13 +231,15 @@ index 4bd275d3a..e40486513 100644
 -    return () => { growth.disconnect(); clearTimeout(settled); };
 +    // A line under the work area ("Waiting for connection") makes it shorter.
 +    growth.observe(scrollerOf(target));
-+    const done = () => { growth.disconnect(); };
++    // On a phone the focus goes back to Submit as the verdict comes, and the lesson scrolls to it one frame later (above).
++    const noFocus = afterFocus(() => { if (!movedSelf()) show(); });
++    const done = () => { growth.disconnect(); noFocus(); };
 +    const settled = setTimeout(done, SETTLE_MS);
 +    return () => { done(); clearTimeout(settled); };
    }, [movedOn]);
  
    if (gateRiderQuestionProblems(questionData).length) {
-@@ -225,9 +259,9 @@ export default function GateRider({ questionData = {}, onAction }) {
+@@ -225,9 +261,9 @@ export default function GateRider({ questionData = {}, onAction }) {
  
    const check = () => {
      const result = gradeToolCheck(gateRiderGrader(), questionData, work);
@@ -250,7 +252,7 @@ index 4bd275d3a..e40486513 100644
      const sent = submit({ isCorrect: result.isCorrect, score: result.score }, work, { parts: result.parts });
      if (verdictsWithheld) return;
      const missed = gates.findIndex((gate, index) => sent.metadata.parts[index]?.isCorrect !== true);
-@@ -249,6 +283,7 @@ export default function GateRider({ questionData = {}, onAction }) {
+@@ -249,6 +285,7 @@ export default function GateRider({ questionData = {}, onAction }) {
    return (
      <ToolShell title="Gate Rider" subtitle="A track shaped by a polynomial. Each fact about the polynomial is a gate the track must pass." badge="Build the track" widthProfile="wide">
        <TaskCard question={questionData} task={TASK} steps={STEPS} stepsAreControls />
@@ -258,7 +260,7 @@ index 4bd275d3a..e40486513 100644
        <div ref={toolRef} className="mm-gate-rider" data-gate-rider="" data-gate-rider-track-now={JSON.stringify(shown)}>
          <GateRiderPicture
            track={shown}
-@@ -325,7 +360,7 @@ export default function GateRider({ questionData = {}, onAction }) {
+@@ -325,7 +362,7 @@ export default function GateRider({ questionData = {}, onAction }) {
              {ride?.moving && !locked ? <button type="button" data-gate-rider-skip="" onClick={() => endRide()}>Skip the ride</button> : null}
            </div>
            <p className="gr-sr" role="status" aria-live="polite" data-gate-rider-said="">{said}</p>
@@ -267,7 +269,7 @@ index 4bd275d3a..e40486513 100644
            {teacherView ? (
              <p className="gr-teacher" data-gate-rider-teacher-note="">
                <strong>For the teacher. </strong>
-@@ -345,6 +380,7 @@ export default function GateRider({ questionData = {}, onAction }) {
+@@ -345,6 +382,7 @@ export default function GateRider({ questionData = {}, onAction }) {
            </div>
          ) : null}
        </div>
@@ -411,7 +413,7 @@ index 000000000..208588d82
 +  return () => { window.removeEventListener('focusin', taken); cancelAnimationFrame(frame); };
 +};
 diff --git a/tests/browser/gateRiderApp.mjs b/tests/browser/gateRiderApp.mjs
-index a08f767e7..488ce8885 100644
+index a08f767e7..e71181e8d 100644
 --- a/tests/browser/gateRiderApp.mjs
 +++ b/tests/browser/gateRiderApp.mjs
 @@ -7,7 +7,7 @@
@@ -433,7 +435,7 @@ index a08f767e7..488ce8885 100644
   *   KEYS      the focus is never lost with "Skip the ride", and a question
   *             closed from the keyboard leaves it on what comes next
   */
-@@ -61,7 +64,8 @@ const guard = async (context) => {
+@@ -61,16 +64,20 @@ const guard = async (context) => {
    refused.length = 0;
  }
  
@@ -443,16 +445,21 @@ index a08f767e7..488ce8885 100644
  const wrong = [];
  let checks = 0;
  const expect = (value, message) => { checks += 1; if (!value) { wrong.push(message); console.error(`  no: ${message}`); } };
-@@ -69,7 +73,7 @@ const shot = async (page, name) => { if (shots) await page.screenshot({ path: pa
+ const shot = async (page, name) => { if (shots) await page.screenshot({ path: path.join(shots, `${name}.png`) }); };
  
  /** A student signed in, on the first Gate Rider question of today's lesson. */
- const openLesson = async ([width, height], { media = {}, style = '' } = {}) => {
+-const openLesson = async ([width, height], { media = {}, style = '' } = {}) => {
 -  const context = await newSchoolContext(browser, { viewport: { width, height }, hasTouch: width < 1366, serviceWorkers: 'block', ...media });
++const openLesson = async ([width, height], { media = {}, style = '', connected = true } = {}) => {
 +  const context = await newSchoolContext(browser, { viewport: { width, height }, hasTouch: width < 1366, isMobile: Math.min(width, height) < 500, serviceWorkers: 'block', ...media });
    await guard(context);
++  // In a sealed network the browser says it is offline, and the lesson then draws a "Waiting for connection" line that a
++  // student in class does not have. It moves the page, and that hid a fault once (audit one): so it says which it is.
++  await context.addInitScript((online) => { Object.defineProperty(Navigator.prototype, 'onLine', { get: () => online }); }, connected);
    const page = await context.newPage();
    page.setDefaultTimeout(20_000);
-@@ -119,17 +123,27 @@ const seen = (page, selector) => page.evaluate((wanted) => {
+   page.on('pageerror', (error) => wrong.push(`${width}x${height}: page error ${error.message}`));
+@@ -119,17 +126,27 @@ const seen = (page, selector) => page.evaluate((wanted) => {
    for (let around = element; around; around = around.parentElement) if (Number(getComputedStyle(around).opacity) < 0.1) return { share: 0, there: true };
    const rows = 60;
    let shown = 0;
@@ -482,11 +489,18 @@ index a08f767e7..488ce8885 100644
  const HINT = '.mathmaster-tool-attempt-outcome button:has-text("Show a hint")';
  const focused = (page) => page.evaluate(() => { const at = document.activeElement; return !at || at === document.body ? 'nothing' : `${at.tagName} ${at.getAttribute('aria-label') || at.textContent.trim().slice(0, 40)}`; });
  const place = (page) => page.evaluate((picture) => Math.round(document.querySelector(picture).getBoundingClientRect().top), PICTURE);
-@@ -150,17 +164,21 @@ sections.push(['CLOSED', async () => {
+@@ -146,21 +163,25 @@ const sections = [];
+ 
+ /* -------------------------------------------------------------------- CLOSED */
+ sections.push(['CLOSED', async () => {
+-  for (const reducedMotion of ['no-preference', 'reduce']) {
++  for (const [reducedMotion, connected] of [['no-preference', true], ['reduce', true], ['reduce', false]]) {
      for (const size of SIZES) {
-       const label = `${size.join('x')}${reducedMotion === 'reduce' ? ', reduced motion' : ''}`;
-       const { page, close } = await openLesson(size, { media: { reducedMotion } });
+-      const label = `${size.join('x')}${reducedMotion === 'reduce' ? ', reduced motion' : ''}`;
+-      const { page, close } = await openLesson(size, { media: { reducedMotion } });
 -      for (const number of [1, 2, 3]) { await miss(page, number); await settled(page); }
++      const label = `${size.join('x')}${reducedMotion === 'reduce' ? ', reduced motion' : ''}${connected ? '' : ', no connection'}`;
++      const { page, close } = await openLesson(size, { media: { reducedMotion }, connected });
 +      for (const number of [1, 2, 3]) {
 +        await miss(page, number);
 +        await settled(page);
@@ -507,7 +521,7 @@ index a08f767e7..488ce8885 100644
        await shot(page, `right-${label.replace(/\W+/g, '-')}`);
        await close();
      }
-@@ -180,7 +198,7 @@ sections.push(['RIDING', async () => {
+@@ -180,7 +201,7 @@ sections.push(['RIDING', async () => {
        const during = [await seen(page, PICTURE), await seen(page, RESULT)];
        const focus = await focused(page);
        expect(await rolling(page), `${label}: looked at while the cart was rolling`);
@@ -516,7 +530,7 @@ index a08f767e7..488ce8885 100644
        expect(during[1].there && during[1].share === 0, `${label}: the result's words are not seen while the cart rolls (${during[1].share}%)`);
        expect(/The cart stopped|Every gate cleared/.test(await page.locator(RESULT).innerText()), `${label}: but a screen reader has them at once`);
        expect(await page.locator('[data-gate-rider-skip]').count() === (before === 2 || section ? 0 : 1), `${label}: "Skip the ride" is there only while the question is open`);
-@@ -188,10 +206,12 @@ sections.push(['RIDING', async () => {
+@@ -188,10 +209,12 @@ sections.push(['RIDING', async () => {
        await page.locator('[data-gate-rider-result]:not([data-waiting])').waitFor({ timeout: 6000 });
        await page.waitForTimeout(250);
        const stopped = [await seen(page, PICTURE), await seen(page, RESULT)];
@@ -531,7 +545,7 @@ index a08f767e7..488ce8885 100644
        expect(await focused(page) === focus, `${label}: the focus stays on "${focus}", not "${await focused(page)}"`);
        await close();
      }
-@@ -215,7 +235,7 @@ const scrolls = [
+@@ -215,7 +238,7 @@ const scrolls = [
  sections.push(['OWN', async () => {
    for (const [by, scroll] of scrolls) {
      for (const [name, before] of [['a second miss', 1], ['a last miss', 2]]) {
@@ -540,7 +554,7 @@ index a08f767e7..488ce8885 100644
        await missesBefore(page, before);
        await miss(page, before + 1);
        await page.waitForTimeout(450);
-@@ -238,7 +258,7 @@ sections.push(['OWN', async () => {
+@@ -238,7 +261,7 @@ sections.push(['OWN', async () => {
    }
    {
      // Left alone, the page does follow the card while it settles, in one step under reduced motion.
@@ -549,7 +563,7 @@ index a08f767e7..488ce8885 100644
      await page.evaluate(() => { window.__smooth = 0; const real = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = function scrollIntoView(how) { if (how?.behavior === 'smooth') window.__smooth += 1; return real.call(this, how); }; });
      await missesBefore(page, 2);
      await miss(page, 3);
-@@ -253,10 +273,72 @@ sections.push(['OWN', async () => {
+@@ -253,10 +276,72 @@ sections.push(['OWN', async () => {
    }
  }]);
  
@@ -623,7 +637,7 @@ index a08f767e7..488ce8885 100644
      await miss(page, 1);
      // The platform gives the focus back to Submit once the try has been sent.
      await page.waitForTimeout(500);
-@@ -267,7 +349,7 @@ sections.push(['KEYS', async () => {
+@@ -267,7 +352,7 @@ sections.push(['KEYS', async () => {
      await close();
    }
    for (const [name, before, section, next] of [['a last miss', 2, null, /Closed question review/], ['a right answer', 0, 'Practice', /Next/]]) {
