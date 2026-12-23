@@ -48,6 +48,8 @@
 
 **What the runs below were on:** the student's screens for the paste, the paste in the question editor, the Repair Center and the upgrade screen were all done again on the final cuts on `44403d0d1`. `EXIT-TICKET-BACK-UNTIMED` was seen on its cut on `06dfdc163`, whose product lines are the same.
 
+**On main `2e9ff54b9` (with #929):** all fifteen apply by plain `git am` as they are, each checked alone (`EXIT-TICKET-BACK-UNTIMED` and `REPAIR-IMPORT-KEEPS-SECTION` on the one they sit on), with the ledger at 0. The two Library patches together meet in one ledger record: the second needs it joined by hand, every entry kept.
+
 ## `LIBRARY-FILTERS-SAID` and `HELD-LIBRARY-OPENS-ITS-LESSON`
 
 Both on main `e9327740c`, seen first on that main and then with each patch: the real app on the sealed rig, today's teacher view, 1366 and 1024 by 768. A made-up school with two classes and seven lessons. The new teacher view, where the accessibility review found them, was not opened. The two change different lines of `src/AssignmentLibraryBase.jsx`; the second of them to land meets the first in the ledger record only.

@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-23, 06:25 UTC: audit three confirms the repair import
+
+The lead, in full: "Audit three: REPAIR-IMPORT-KEEPS-SECTION d1f79850bc56 over PASTED cc5b33397b99 CONFIRMED (its tree 19567d5bdb7d on 44403d0d1fe9), then the owner's yes to its words. It did not run the full suite, a screen or first load on this cut: send me your full-suite numbers on the final pair and first load by content when in, and say whether the pair and the two Library patches apply unchanged on main 2e9ff54b9927 with ledger 0. Has audit one confirmed PASTED cc5b3339 yet? If not sent, send it the difference now."
+
+- All fifteen apply unchanged on `2e9ff54b9`, ledger 0. The difference in PASTED went to audit one at 06:26 UTC. The full suite is going.
+
 ## 2026-12-23, 06:07 UTC: audit one on the difference in PASTED-QUESTION-KEEPS-ITS-SECTION
 
 In full: "PASTED-QUESTION-KEEPS-ITS-SECTION a22b23cd…: TAKE WITH ONE SMALL CHANGE. The full verdict is with the lanes lead. In `inItsPlace`, a lesson whose sections have no ids matches the first section, because undefined === undefined. Two Quiz sections and an exit ticket, no ids: the exit ticket question with a reply saying "quiz" is accepted and saved in the Quiz. eea34531… refused it. Use `section.id && section.id === existing.sectionId`, and add that case to the test. I tried it: refused again, your tests pass. Everything else in the difference is right: the mark is mended, a third role and another section's id are refused, a silent reply leaves the mark, and a live question's role still cannot change."
