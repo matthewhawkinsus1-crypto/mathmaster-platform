@@ -2,6 +2,46 @@
 
 Newest first.
 
+## 2026-12-23, 07:15 UTC: the lead's next order; the repair pair on screen once more; the ranked list
+
+The lead, 06:49 UTC, in full: "Received: suite green on the fifteen; the repair pair is audited and waits for the owner. Next, so you are not idle: (1) Drive the repair pair's screens once more on the FINAL cuts (after audit one's guard) behind the rig on main 2e9ff54b9927, and say so on your page; one line to me. (2) From the polish page (docs/handoffs/lanes/polish-from-lanes-lead.md on claude/lanes-lead, newest gather first) and your own notes, list every row marked embarrassing "yes" that a teacher meets in Assignments, the review before assigning, the import and repair screens or the Library and that has NO held or audited patch yet; check each still stands on main 2e9ff54b9927; send me the list ranked, with file and holder. Then cut held patches for the top five that are in files no other lane has in flight and that are not the integrator's (one fault each, red test mutation-checked, first load by content, exact new words for the owner), to audit three. (3) One known row for that list: "Grade Transfer" is still said in about seven places though the screen is called Grade Export (audit three found it); say which of the seven are in your files."
+
+### (1) The repair pair, on its final cuts
+
+`PASTED-QUESTION-KEEPS-ITS-SECTION` `cc5b33397b99` with `REPAIR-IMPORT-KEEPS-SECTION` `d1f79850bc56`, on main `2e9ff54b9927`, a production build behind the sealed rig, at 1366 by 768 (the refusal also at 1024 by 768). Sign-in, then Assignments, the lesson's ⋮, Edit Questions.
+
+- Paste in the editor: a reply that says "practice" is refused. One that names no part is taken, and the question stays in its quiz. A copied question stays last.
+- A student in the saved quiz sees "Feedback opens later", as a quiz should.
+- A question whose own mark was wrong: a reply for its real part is taken and puts the mark right; a reply for another part is refused.
+- **Audit one's guard:** in a lesson whose sections carry no ids, a reply that moves an exit ticket question to a quiz is refused, and nothing changed after Save.
+- The Repair Center's import, and an unfinished upload restored from its history: the same refusals, the same plain takes.
+- The browser asked for nothing outside: every blocked line in the five logs is one of the rig's own ten proof calls.
+
+### (2) Rows marked "yes" with no patch yet, ranked
+
+Each seen on main `2e9ff54b9927` at 1366 by 768: row 2 in the demo school, row 10 read in the code, the rest in the real app behind the rig.
+
+| | What a teacher sees | File | Holder |
+| --- | --- | --- | --- |
+| 1 | Edit Questions: 37 questions in a built-in lesson, most of them reading "Solve {{equation}}." beside a code word such as "stepAlgebra". A teacher cannot tell which question they are changing | `src/AssignmentQuestionEditorBase.jsx` | free (mine); **to cut** |
+| 2 | Assignments, press the lesson in session: "0 working now, 30 not signed in". Home at the same moment: 22 of 30 working | `src/app/teacher/useTeacherPresence.js:42`, `src/components/teacher/AssignmentHub.jsx:394` | not free: the hub is the Recovery build lane's, and the hook is in the first load |
+| 3 | Unfinished uploads, the repair page: "runtimeContract.94528b95", "Stable ID: q1 · status: needsRepair", "0 technical 1 quality 0 platform" | `src/components/teacher/IncompleteAssignmentRepairCenter.jsx` | free; **to cut** |
+| 4 | Repair Center, a good reply: "Question ID q1 · 4 changed fields · activityRole · prompt · sectionId · sectionTitle", the names twice | `src/AssignmentQuestionEditor.jsx` | free; **to cut** |
+| 5 | Edit Questions, a paste while the browser blocks the clipboard: "Failed to execute 'readText' on 'Clipboard': Read permission denied." | `src/AssignmentQuestionEditorBase.jsx` | free (mine); **to cut** |
+| 6 | Edit Questions, the first line: "37 included · 0 excluded · 37 stored · 59.5 total grade-weight units" | `src/AssignmentQuestionEditorBase.jsx:666` | free (mine); **to cut** |
+| 7 | The review with no class chosen: "These reviewed choices are what MathMaster will publish" beside "saved unassigned" | `src/platform/grading/gradingContract.js:42`, `src/assignmentDestinations.js:41` | the first is in the answer-checker lane's shape guard patch |
+| 8 | The review's bottom bar: "Back to Creator" is a plain grey browser button beside a styled blue one | `src/components/teacher/LessonPreflightModal.jsx:2762` | not free: several lanes and #901, #923, #926, #928 |
+| 9 | "Grade Transfer", where the screen says Grade Export | see (3) | several |
+| 10 | "not a kind of question any certified Recovery family can recognize yet" | `functions/shared/recoveryContentPlan.mjs:334` | the Recovery build lane |
+
+Left off because a patch or an open pull request has them: the intake page's words (#925, CREATE-AND-ASSIGN-PLAIN-WORDS), "Content V1", "onTime" and the Library's Repair Center first (#926), "Classroom needs a mapping" (PUBLISHED-COMES-FIRST), the upgrade screen (UPGRADE-SAYS-IT-ONCE, UPGRADE-NAMES-THE-QUESTION), messages over buttons (NOTICES-ABOVE-THE-BUTTONS), the Library's title and Assign button. The review's preview table with raw codes is the integrator's.
+
+For row 2, a design for its holder: the hub listens to its own class's students while it is open and the screen behind it streams nobody. It is a separate chunk, so nothing joins the first load, and a teacher who only stands on Assignments costs no reads.
+
+### (3) "Grade Transfer"
+
+One is in my files: `src/AssignmentQuestionEditorBase.jsx:637`, the message before live grades are worked out again. The rest: `src/app/teacher/gradebookTabView.jsx:213`; `TeacherActionCenter.jsx:20` and `teacherActionCenter.js:188` (already in ACTION-CENTER-GRADE-EXPORT-NAME); `teamsSyncBridge.js:64, 104, 105`; `teacherRecoveryAudit.js:169, 170, 187, 321` (the Recovery build lane); on the server `gradingFunctions.js:3856, 3917, 3924` and `rewardGrants.mjs:111, 140`.
+
 ## 2026-12-23, 06:50 UTC: the full run is green; where everything stands
 
 All fifteen patches on main `e9327740c`, alone: 22,220 run, **22,218 pass, 0 fail, 2 skipped** (main's own). First load 0 bytes for the repair pair and both Library patches.

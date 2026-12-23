@@ -48,6 +48,8 @@
 
 **What the runs below were on:** the student's screens for the paste, the paste in the question editor, the Repair Center and the upgrade screen were all done again on the final cuts on `44403d0d1`. `EXIT-TICKET-BACK-UNTIMED` was seen on its cut on `06dfdc163`, whose product lines are the same.
 
+**The repair pair on screen, on its final cuts and main `2e9ff54b9927`:** driven again behind the sealed rig, 23 December, 06:50 to 06:56 UTC, at 1366 by 768; what was seen is on the lane's page.
+
 **On main `2e9ff54b9` (with #929):** all fifteen apply by plain `git am` as they are, each checked alone (`EXIT-TICKET-BACK-UNTIMED` and `REPAIR-IMPORT-KEEPS-SECTION` on the one they sit on), with the ledger at 0. The two Library patches together meet in one ledger record: the second needs it joined by hand, every entry kept.
 
 ## `LIBRARY-FILTERS-SAID` and `HELD-LIBRARY-OPENS-ITS-LESSON`
