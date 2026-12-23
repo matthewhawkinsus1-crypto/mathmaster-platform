@@ -4,7 +4,24 @@ Branch `claude/lane-ll-audit-worksheets`. The patches are on `claude/lane-worksh
 
 All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Every sha256 matched, and each tree from patch 4 on is the one the lane's README names.
 
-## Newest: 9.R12 on `main` `c31cb695c453`, 23 December: everything but the full suite (read this first)
+## Verdicts now: the whole order is TAKE, 23 December (read this first)
+
+**9-KEY-WORDS.R12: TAKE. With it every patch in the lane's README at `f3bd3841b` is TAKE:** 1, 2.R2, 2B, 3, 4.R2, 6, 4T, 4E.R3; P.R5 and PT; 5.R6, 5B.R7, 7.R6, 7G.R3, 8.R7, 9.R12, 10.R12, 11.R12, 12.R11, 14.R9, 15.R8, 16.R7; 13.ON-16.R11, 17.R4, 18.R4, 4D.ON-16.R9, 4B.ON-16.R9 and 4C.ON-4B-16.R6; and the joins to 4E, 15 and 16.
+
+**Conditions, unchanged:** the owner's yes for all of it, and one by one for 13, 14, 15, 17 and 18; the integrator's for P (`vite.config.js`) and 4C (`src/app/student/studentWorksheetExport.js`); 4D only with the interval patch; 4B and 4C only with the shuffle pair 1 + 2C-MIN, which another audit reads. 13, 17, 18, 4D and 4B each stand on 16: the second to land has its ledger notes cut again.
+
+**READY is not mine to say yet. Not run by me:** CI's browser jobs, the emulator suites, `test:rules`, `build:firebase`.
+
+| Full platform suite, on `main` `c31cb695c453` | Tests | Pass | Fail | Skipped |
+| --- | --- | --- | --- | --- |
+| after 18 (1 to 16 and 18) | 22,549 | 22,547 | 0 | 2 |
+| after 4C (1 to 16, the shuffle pair, 4B, 4C) | 22,565 | 22,563 | 0 | 2 |
+
+- **`main` has moved to `6cfea1a5890e`.** Every file applies strictly there and every tree is the README's; the product code laid on it is the same. The three tests that `main` changed, `switchLedger.test.mjs` and `mathLiveCompat.test.mjs`: 54 of 54 after 18 and after 4C. Whole stack with each join: exit 0.
+- **13 and 17 were in neither full suite.** On `6cfea1a5890e` their worksheet tests pass, 295 of 295 and 294 of 294. 4D was not either; its worksheet tests passed on `c31cb695c453`, 296 of 296.
+- What was read, printed and planted is in the next section.
+
+## 9.R12 on `main` `c31cb695c453`, earlier the same day: before the full suite had ended
 
 **9-KEY-WORDS.R12, and 10 to 18, 13, 4D, 4B.R9 and 4C laid on it (`8bef0cdbf`): NOT YET, only because the full platform suite is still running here, after 18 and after 4C.** All else below is through and speaks for TAKE. 1 to 8, P.R5 and PT: TAKE stands.
 
