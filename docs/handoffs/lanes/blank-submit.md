@@ -327,7 +327,7 @@ its own:
 | `COUNT-LATE-ARRIVALS` | A read-only count for the owner's own terminal. Run by nobody yet. | none needed to merge a tool; running it is the owner's |
 | `REOPENED-WARM-UP` | A fix. When a teacher opens a Warm-Up again after the assignment closed, the server reads that from the assignment. | Q289, yes; open as #948 |
 | `ANSWERS-AFTER-SOLUTIONS` | After a student opens the solutions of closed work, a later answer for it is not counted. | Q278, yes |
-| `LATE-ARRIVALS` | Work that arrives after the close waits for the teacher, unless the server saved the same answer before the close. | Q276 and Q278, yes |
+| `LATE-ARRIVALS` | Work that arrives after the close waits for the teacher, unless the server saved the same answer before the close. | Q276, Q278 and Q307 (merge it third), yes |
 
 The last three need a Functions deploy, before Hosting. `LATE-ARRIVALS` adds one function, `reviewLateAnswers`.
 The count: `node scripts/count-late-arrivals.mjs --project <id> --confirm-project <id>`. It prints numbers only.
