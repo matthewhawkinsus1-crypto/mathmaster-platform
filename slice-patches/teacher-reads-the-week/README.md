@@ -17,6 +17,7 @@ Confirmed on main `5e709c6d28ac`, Students, a student, My Math Path. The goals l
 
 | base | what to apply | tree |
 |---|---|---|
+| main `474dd9eef` (newest) | all three, then this | `c01736fc187a1ad2f3b15c481ec8d82aea969c1a` |
 | main `5e709c6d28ac` | given week + greeting, then this | `0d66dcd6f1db6e00f4a85d3a76af999eea8cb005` |
 | main `5e709c6d28ac` | all three, then this | `7e1f052f080b932fa89bb045d492b884aabebb7b` |
 | main + #901, #925, #926, #928 (`13d12254167b`) | `GOALS-THREE-on-the-four.patch`, giving `c864febec431`, then this | `9f36871a1db5086f0992e33147447ea16ef16d5a` |

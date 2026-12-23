@@ -1,5 +1,13 @@
 # Bringing main into pull request 926
 
+## #901 on main `474dd9eef` (after #943, #902, #942)
+
+Those merges put #901 in conflict with main, in one file: `docs/plans/switch-ledger/src/App.jsx.json`. Keep every record from both sides, sorted by key (15 records). `on-main-474dd9eef/901-App.jsx.json.diff` (`dc512cf87ed6`) is that file, as a diff on main's.
+
+#901's head `8de344754a92` merged with main `474dd9eef` this way gives tree `dba60eb6b831ab8bf5c8b81ec7645b3c2fc6e2b0`. Ledger exit 0, lint 0, build 0, 3,969 related tests pass, 0 fail. The full suite was not run on it. For audit nine to read.
+
+#925, #926 and #928 meet the same file. **Their trees below are for main `c9734b4b6bbe` and are out of date**; they are made again as each one's turn comes.
+
 **Read this part first: main `c9734b4b6bbe` (it holds #922, #923, #930 to #933, #937 and #939).** The parts below it are earlier rehearsals on older mains, kept for their reasons.
 
 ## On main `c9734b4b6bbe`, 23 December: the landing order
