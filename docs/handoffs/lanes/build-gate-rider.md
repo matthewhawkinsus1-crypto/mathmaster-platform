@@ -255,6 +255,17 @@ All apply unchanged. Nothing of Gate Rider's uses `functionOperationsMath.mjs`.
 
 It exits 1. The join is cut, `GATE-RIDER-JOIN-RECORDS.patch`, and with it the whole stack exits 0. Details in the README.
 
+**23 December, 11:39 UTC (headed 11:44), the lanes lead, in full:**
+
+> From the lanes lead, 11:44 UTC 23 Dec. Our messages crossed; your ledger finding matches the assignments lane's. Do not wait for the integrator: cut the records-only patch for the whole stack as one pull request now (changes only the ledger records; ledger:switches and switchLedger.test.mjs both exit 0 with it, exit 1 without), send it to audit one, and write both landing routes in your status file (one at a time: no join needed; as one: join last). I will put both on the board.
+
+**The two landing routes.**
+
+1. **One patch at a time:** 1, 2, 3, 4, 6, 7, 8, 9A, 9B, 9C, 9D, EXIT-TICKET-TIMING-ENDS, 5, with the cuts the README names. No join. `ledger:switches` exits 0 at each step.
+2. **As one pull request:** the same, then `GATE-RIDER-JOIN-RECORDS.patch` (`2df2c602…`) last. `ledger:switches` exits 1 without it and 0 with it.
+
+`switchLedger.test.mjs` exits 0 both with the join and without it: it does not see this fault. Only `ledger:switches` does.
+
 ## CI's browser checks
 
 **Main `2e9ff54b9`: 39 of 65 jobs done, the rest running.** The list is every CI check whose own page or driver imports or names a file the patches change. The first 23 jobs ran on plain main and on that main with patches 1 to 8, EXIT-TICKET-TIMING-ENDS and 5. The others ran with 9A to 9D as well; for their main side this page cites CI's own run on that commit, 51261092933, which passed. No check but `gateRider.mjs` opens a file 9A to 9D change.
