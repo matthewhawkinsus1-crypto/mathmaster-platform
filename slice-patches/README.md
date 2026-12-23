@@ -1,5 +1,7 @@
 # Worksheet lane: patches
 
+**NOT READY: 9.R11 and everything laid on it (10 to 18, 4B, 4C, 4D, joins 15 and 16). The whole platform suite is still running on them; do not take them until this line is gone.**
+
 **Every patch here waits for the owner's yes.** Laid in this order on `main` `0d0883f236ff`; each tree was made again from these files, strictly, and matches. Server functions touched: none. Earlier cuts and how they were checked: `EARLIER-CUTS.md`.
 
 **None is ready yet.** What has run on this `main`, and what has not, is under the tables.
