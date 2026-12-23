@@ -100,3 +100,13 @@ Not repeated here: the smaller hover and error texts of 342 and 426; they are in
 - Row by row against open pull requests #925, #926, #928 and #947: 424, 485, N57 and N69 clash only in switch-ledger files.
 - 424 is quoted as surrounding text by the teacher-view lane's P20-titles: the second to land may need a small recut.
 - 324 after LATE-ARRIVALS clashes in `src/App.jsx` and `saveStatusModel.js`: keep both sides. That lane expects to land first and will recut its own if not.
+
+## Rows 533 and 534: a set typed the way the box shows it
+
+`ROW-533-534.patch` (`55b685d7d8e8`), one patch, on main `6cfea1a5890e` (tree `d7e66a9daa4a`; on main with #954 under it `99e9a8e46c48`). **It waits for the owner's yes.** No switch, no Functions deploy.
+
+- **533 is true on main, and #954 does not fix it.** `{3, 1/2, -2}` typed with spaces was held as `{3,}1` over 2, then `−2}`, and marked wrong. Without spaces, a set ending in a fraction got a second closing brace. The on-screen keypad's `}` went inside the fraction. `(3, 1/2)` broke the same way in a box that takes any expression.
+- **534 is true on main.** The box lost the braces of its example. #954 cures it for the platform's own examples, which it moves above the box. It does not for an author's own hint: `{value, value, …}`, stored 1,133 times in two built-in secure tests, still shows without braces. The patch cures it in the box itself.
+- **The fix is only in what the box holds.** No grader changes, and no stored work is marked again. A set with a wrong member is still wrong.
+- **Not changed, for the owner to choose:** `3, 1/2, -2` with no braces is still marked wrong.
+- **Seen, not fixed:** a mixed number inside a set, `{3 1/2, 2}`, is now held correctly and still marked wrong for a key of `{3.5, 2}`. A set written with a bar, `{x | x > 3}`, typed on a keyboard, loses the bar; no built-in answer is written so.
