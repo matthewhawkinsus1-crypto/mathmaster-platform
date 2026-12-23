@@ -29,7 +29,7 @@ Patch 1 is a run of commits on the branch as it stands. Patches 2 to 7 are in de
 | `PLANE-SPACE-1-SWITCH.patch` | main `32a5b9bb41f4` | `32a5b9bb4..44bf2ffac` | `e8efa1fd451f36cc603946b3c32e532d391bafce` | `ac8ac5406d41c424407f1dfae4db536bc5e41ce54acb78ec139ea52e7922fa6f` | 3 | 22117 tests, 22115 pass, 0 fail, 2 skipped |
 | `PLANE-SPACE-2-BUILD.patch` | `PLANE-SPACE-1-SWITCH` | `44bf2ffac..c23c7e352`, `b3a9f836c`, `5291bf28d` , `ebe544735` and `0acface7f` (the parts for this patch) | `11d8a5fbacbd621b35757bc20cea50a9f2c55e15` | `48956ac12a216f3c5b964f997b8c95c104c1ead996e611ec5cb71bf2e99e69ee` | 6 | 22117 tests, 22115 pass, 0 fail, 2 skipped |
 | `PLANE-SPACE-3-TURN.patch` | `PLANE-SPACE-2-BUILD` | `c23c7e352..e16b6aee6`, `5291bf28d` , `ebe544735` and `0acface7f` (the parts for this patch) | `28279800e92f40af13946b4d70b1f0c797a2dc12` | `2b40f53132135d3d0b4e3373d3ba072a8808883b58928ea277f8f5e94eb18048` | 3 | 22117 tests, 22115 pass, 0 fail, 2 skipped |
-| `PLANE-SPACE-4-FIT.patch` | `PLANE-SPACE-3-TURN` | `e16b6aee6..eee58c04d` | `8c4224aa3c085128b62077a7b5e83ee3cffc127a` | `1a335c55f882267a0fb6f4098ecda0dc733fcb469915eea42b4872cd64f2a8c7` | 4 | not run yet |
+| `PLANE-SPACE-4-FIT.patch` | `PLANE-SPACE-3-TURN` | `e16b6aee6..eee58c04d` | `b67f8c7e1896d3ea3882a0c19a916109347600fa` | `f2e2618de3be84afdf05375f06a0306e9014172452071f2cc51abb354b9a90f8` | 4 | not run yet |
 
 Patches 1 to 6 are the tool and its tests. Patch 7 is the lesson, lands last, and can be left out: the tool lands without it.
 
@@ -183,10 +183,12 @@ A polish note the auditor sent on, which is right: on a phone-width screen (390 
 
 ## From the screen audit of patch 4
 
+The integrator's word on landing: **patches 2, 3 and 4 land together, with the switch off.**
+
 Audit eleven took patch 4 for the screen with the switch off, and closed the focus changes it had asked of patches 2 and 3. It asked two changes, both now in patch 4:
 
 1. **Turn the planes driven where verdicts are withheld.** The check drives it as practice, an exit ticket and a test: before any move and after one, no count of letters standing alone, no word of how the planes meet, the label silent, the dot off. Practice keeps the count and the words. Red on a fault planted for each of the auditor's two (the count said after a move; the count shown before one).
-2. **The opening sentence.** Before the first move a Test or exit ticket still read "All three planes meet in one point. Each move keeps that point where it is." It is the task's premise, not a verdict, and the auditor asked the integrator. I have held it back there in the meantime ("Choose a plane and make a move."), since the ruling said everything. If the answer is that the premise may stay, that is one line to put back. Red on the fault planted for it.
+2. **The opening sentence.** Before the first move a Test or exit ticket reads "All three planes meet in one point. Each move keeps that point where it is." The auditor asked the integrator, who ruled that it **stays**: it is the task's premise, true of every system given, and no verdict on the student's work. What is held back is whatever changes with what the student has done. For about half an hour one cut of patch 4 held the sentence back; that cut is superseded. The check asserts the premise in every role.
 
 Smaller, left to my judgement: a fit check at a shorter window. Measured by hand, not added as a check: the tool shrinks with the window (430 pixels tall at 768, 412 at 700, 380 at 657 and at 620), and at each of those heights it is shorter than the room under the app's bars. A Chromebook's browser shows less than 768 pixels of page, so this matters, and the automated fit check still runs only at 1366 by 768.
 
