@@ -2,6 +2,30 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Main `6cfea1a5890e` (#952): every taken stack applies; one held patch needs a re-cut (23 December 2026, 17:20 UTC)
+
+**Covers:** every stack I have taken, applied from scratch on main `6cfea1a5890e` (hash from git), each whole stack through the switch ledger: all exit 0. No verdict changes. Main changed `functions/authoringFunctions.js`, its ledger record, a note and three tests; those tests pass on main and on the five stacks I ran them on (solver, late answers, exit tickets, EV-1 with CR-1, live room), 29 of 29 each.
+
+**Needs a re-cut: `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` `9fd427358d3c`,** held and not in any landing. Only its ledger record of `authoringFunctions.js` clashes; its code applies. With main's 21 rows kept and its 3 added, in scratch, the tree is `d65ed06f6e20`, ledger 0, and its own test with the three changed ones passes, 36 of 36.
+
+| Stack | Tree on `6cfea1a5890e` |
+| --- | --- |
+| solver set with the ALTERNATIVE | `e39ded85fd25` |
+| EV-1 and CR-1, all five | `3ebf9cdbf40c` |
+| the five that land together | `6177aae2cdad` |
+| landing 01 + 02; with the five | `cbbbd0494083`; `a816bc0f7489` |
+| keyboard link | `1d73a323ee13` |
+| late answers, four slices | `a485fa8d2451` |
+| exit tickets and join | `75b61615832c` |
+| failure notices; needs review; open grades names | `d965cdbce4d8`; `e1e3750f20f6`; `d18ee28267ba` |
+| attendance: keeps place; history; first mark | `8aa82afb1cbb`; `f0c4252cd0ce`; `87f9c8059178` |
+| grades caught up; bell schedule words; live room four | `2e2a69620033`; `e2787c6989da`; `bae4080ba1aa` |
+| rewards two; discipline with records join | `f515569c4597`; `a2ae3c21e0c2` |
+| answer box; step keeps the cursor; own numbers | `9e5d7c7eaa84`; `e0573885c23b`; `989813de0b2a` |
+| classes before repairs; teacher data N; B | `3d70b10f6528`; `4cc4ec5e1898`; `b46772d6059d` |
+
+**Not run on this main:** full suites, emulators, browser jobs, builds.
+
 ## The solver set re-cut, and the sample district tab: both CONFIRMED (held off) on `c31cb695c453` (23 December 2026, 17:02 UTC)
 
 ### SOLVER-SUPPORT, three re-cut patches: CONFIRMED
