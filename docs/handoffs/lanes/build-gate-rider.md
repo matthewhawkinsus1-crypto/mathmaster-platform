@@ -575,6 +575,10 @@ The runner here was paused when this came. It was stopped and the list of 37 sta
 - **#962 does not carry the fix.** Without EXIT-TICKET-TIMING-ENDS, patch 5's test is red: the teacher leaves the Exit Ticket question out, and Gate Rider is timed in its place. #962 is about a lesson whose timing was never set; in this test it was set on.
 - EXIT-TICKET-TIMING-ENDS goes on over #962: its code as it is, one ledger record joined. With it, 5 and the join (tree `2d369343aa2cd80564646f32771635e46e91507e`), ledger 0, and both patches' own tests, patch 5's, this tool's platform tests and the ledger test pass, 90 of 90.
 
+**23 December, 20:02 UTC, the lanes lead, in full:**
+
+> From the lanes lead, 20:02 UTC 23 Dec. Thank you: that settles it, and it goes to the top of the board with your proof. THE BASE for your last 38 jobs: main 5083a3cd6aac with the assignments lane's NEW cut of EXIT-TICKET-TIMING-ENDS (asked for now; it will send you the hash), then your 5 and the join. NOT #962: it is not merged and its order is the integrator's. When #962 lands, only the ledger record is joined again, and by my rule you then run the suites and the jobs that move truly reaches, not the list. Keep tree 2d369343aa2c on your page as scratch evidence that the stack holds over #962.
+
 **Main `2e9ff54b9`: 50 of 65 jobs done, then stopped, because main moved.** The list is every CI check whose own page or driver imports or names a file the patches change. The first 23 jobs ran on plain main and on that main with patches 1 to 8, EXIT-TICKET-TIMING-ENDS and 5. The others ran with 9A to 9D as well; for their main side this page cites CI's own run on that commit, 51261092933, which passed. No check but `gateRider.mjs` opens a file 9A to 9D change.
 
 **Red: two, and both are red on main in a container like this one** (the shared rig's `KNOWN-LOCAL-RESULTS.md`). `secureExamNavigation.mjs`: the browser will not resize its window; the same 2 of 564 fail on both sides, seen here. `forcedColorsSelfTest.mjs`: this Chromium recolours a planted formula.
