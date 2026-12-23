@@ -25,19 +25,16 @@ There is no ASVAB-4: those questions belong to the content-fixes lane.
 
 ## What ran
 
-Tree A is `main` with the five ASVAB patches and the checker on. Tree B is the content-fixes stack with ASVAB-FIVE-OVER-CONTENT-FIXES on, without the checker.
+The final tree is `main` `e9327740c`, the two SECURE-TEST patches, WHOLE-BANK-CHECKER, the five ASVAB patches and the key record written again (tree `074b0b7ae0d7`). Everything below ran on it, in one go.
 
-| Gate | Tree A | Tree B |
-|---|---|---|
-| Full platform suite, four shards | **22,195 tests, 22,193 pass, 0 fail, 2 skipped** | 22,466 tests, 22,459 pass, 5 fail, 2 skipped |
-| Lint | exit 0 | exit 0 |
-| Build | exit 0 | not run |
-| First load, names held still | sign-in, student home and teacher home: 0 bytes, no file changed. Within the baseline | not run |
-| Switch ledger | exit 0 for each patch on its own base | exit 0 |
+| Gate | Result |
+|---|---|
+| Full platform suite, all four shards | **22,213 tests, 22,211 pass, 0 fail, 2 skipped** |
+| Lint and build | exit 0 |
+| First load, names held still, against `main` | sign-in, student home and teacher home: 0 bytes, no file changed. Within the baseline |
+| Switch ledger | exit 0 for the checker on its base; exit 0 for each ASVAB patch when it was cut, on `06dfdc163` |
 
-- **Tree A took two goes.** The first run had two failures. One was mine: a 16-word sentence in ASVAB-6, where the limit is 15. It is shorter now. The other was this clone's short git history, which I fetched. Shards 2 and 4 were run again in full, and are the counts above. Shards 1 and 3 were not run again after that one sentence changed.
-- **Tree B's five.** One was the history. The other four fail the same way on the content-fixes stack without my patch. They are listed for that lane on [the status page](../docs/handoffs/lanes/whole-bank-checker.md). The long sentence was in this run too, inside one of those four. After it was shortened I ran those four test files and the ASVAB tests, not the whole suite.
-- **Each patch's own test was run without its fix, and was red.**
-- **The checker by itself on `main`:** `--mode ci` exits 0, with every fault it finds on the known list. On the content-fixes stack it exits 1, for two faults of that lane's: patch 4's solution and `7_3A`.
+- **Each patch's own test was run without its fix, and was red.** So were the checker's new tests.
+- **A changed secure Test question** turns the check and its test red, and neither log names the Test or the question. I tried it.
+- **ASVAB-FIVE-OVER-CONTENT-FIXES** was run through the full suite on that lane's stack before one sentence was shortened: 22,466 tests, 5 fail. One was my long sentence's file, which also fails without it, and one was this clone's short history. After the change I ran the four affected files and the ASVAB tests: four tests fail, and the same four fail on that stack without my patch. They are on [the status page](../docs/handoffs/lanes/whole-bank-checker.md).
 - **Not done:** nothing was tried in a browser, and nothing was read from production. The draft for content-fixes has had its own test and the lesson tests, not the full suite.
-- **After the runs, one line of the checker's page changed** (it says who did the reading). No code and no test changed with it.
