@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| ROW-405 and STANDARDS-TEXT: the lane's whole runs (received 22:37 UTC) | `927103a74336…`; `2a5a1e97e9d6…` | as their rows below | ROW-405 lands as `312020a39693` on #954's mended join | **TAKE, both** (each with the owner's yes as its own row says). The screens lane's runs, not mine: ROW-405 on `94cf1346fc16` 22,697 tests, 22,695 pass, 0 fail, 2 skipped; STANDARDS-TEXT on `466d6e333acb` 22,494 tests, 22,492 pass, 0 fail, 2 skipped, so a whole clean run of that tree now exists. ROW-405's run is on the base before #954's tests-only mend; the tree that lands differs in three test files |
 | 05-I, the way on is whole (question frame lane; polish walk row N72) | `6fe081a065a1d10c1210544136be8de63497b5b1709c57299499b759734b1aef` | places set on main `6cfea1a5890e`, tree `cd1c5df68695` (a withdrawn base); also applies on the current places end `e07de29714c8`, giving `97e3548bc606` | `bc3a42675ff5` (matches) | **TAKE**, to be cut on the base that lands. One CSS rule behind the switch; switched-off build identical, 0 bytes on the first load; fault red in a browser (fifty-fourth round). Full suite is the lane's, on `bc3a42675ff5` |
 | ROW-405, cut on the three joins (screens lane) | `927103a743360516b0967160e371cd441d9db4abc7035279aad45322112d6b67` | `6ef1fced69ab` (main after #954, with #934, #960, #962 joined) | `f787b9ade55b` (matches) | **TAKE when the lane's full suite on this tree is clean.** Code and tests line for line the cut I passed (`aeb621c6f082`); only the record and its note changed, to carry the owner's yes (Q327, as the integrator reports it; I have not seen it myself). First load as built: sign-in +7, student Home +7, teacher Home +8 gzip bytes (fifty-third round) |
 | STANDARDS-TEXT-AFTER-FIRST-PAINT, third cut: the suite (screens lane) | `2a5a1e97e9d6bb27a0f1176bbb8982a45a5a3fa9cd5d6acb6497438fd346f1b1` | main `5083a3cd6aac` | `466d6e333acb` | **TAKE, with the owner's yes by number** (student Home -7,281 gzip bytes, teacher Home -7,176, sign-in -7). The lane's full run on this tree: 22,494 tests, 22,491 pass, **1 fail**, 2 skipped. The one fail is a leftover log file in the lane's copy, not the patch: I reproduced it and its absence (forty-fourth round, "The suite on the third cut"). The lane did not rerun the whole suite; I say so plainly |
@@ -3267,6 +3268,9 @@ The same downstream files again, applied by me on `6d49b3ce52b6`, all unchanged 
 | #962 joined | `7b4ef527d9bd` |
 | All three joined (no conflict; ledger exit 0) | `0a61547b01f9` |
 | ROW-405 on the three | `312020a39693` |
+
+The screens lane (page at `f16db5d44`) and the polish fixes lane sent the same ids for the three joins, all three
+together and ROW-405: they match these.
 
 The ids in the table above this one are withdrawn with their base. Nothing built or tested on the new ones.
 
