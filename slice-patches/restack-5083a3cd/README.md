@@ -10,4 +10,13 @@ Trees and full hashes: `ROWS.txt`. Last trees: thirteen `ea19c4e3a6cd`; with the
 
 Order and landing forms: `../restack-c9734b4b/README.md`. The setting once students have work: `../restack-0d0883f2/README.md`. Existing checks the cuts edit: `../restack-2e9ff54b/EDITED-CHECKS.md`.
 
-Finished on this main so far: our own platform tests, the switch-ledger test, #901's two and the neighbours of cut 4, 208 pass, 0 fail.
+## Results on this main
+
+| Check | The thirteen (`ea19c4e3a6cd`) | The letter pair on main (`427f3f89461f`) |
+|---|---|---|
+| Near tests, with main's own changed ones | 399 pass, 0 fail | 174 pass, 0 fail |
+| CI's tool-test job, the first-load budget among it | 21 of 21 commands exit 0 | 21 of 21 commands exit 0 |
+| First load by content against this main, switch off | 0 files differ on all three pages | 0 files differ on all three pages |
+| Our own check in the new student view, CI's fonts | exit 0 (20:09) | does not apply |
+
+Running: CI's browser list. Then the 38 emulator suites and the platform suite, for each stack.

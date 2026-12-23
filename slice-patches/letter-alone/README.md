@@ -2,6 +2,20 @@
 
 > **On main `7ce89961f5ce` (#951, step credit is for progress; 23 December, 19:25 UTC): the words patch is cut again.** `SOLVED-BOARD-WORDS-AFTER-LETTER-ALONE` is now sha256 `997881f8c412867524fb6c5b35095fb66d7a0238575fadd8ba825cad604f4f37` (it replaces `8ca1e400c053`). Main created the ledger record this patch also created; its rows and ours are joined. No other line of ours changed. `LETTER-ALONE-FINISHES` is the same file, `cebaa97c8c26`. Trees: on main `8ad221f1845a`, on the thirteen `248e14227899`; ledger exit 0. The table below is for the older main.
 >
+> **Audit two CONFIRMED both files, TAKE, 23 December 20:05 UTC**, once the owner says yes to the wider rule and CI's browser jobs are in. About 6,000 random equations gave 217 boards the rule holds open; the last Simplify earns credit on all 217. The files also apply on main `5083a3cd6aac`: tree `427f3f89461f`.
+>
+> **Clicked through in the browser** (what audit two asked for; main `5083a3cd6aac`, CI's fonts, made-up student, `click-through.mjs`): `3w + 9 = 2w − 16`, take away 9, take away 2w, cross out the pair on the right.
+>
+> | | With this rule | Main today |
+> |---|---|---|
+> | Board `−2w + 3w = −9 − 16` | "w is not alone yet: the left side is −(2w) + (3w). Use Simplify to finish that side." (`board-laptop.png`) | "The requested variable is isolated. The equation is solved; further simplification is optional." (`board-laptop-today.png`) |
+> | Credit there | 67% | 67% |
+> | After combining to `w = −9 − 16` | 83%, the step earns 1 of 1, no try spent | the same |
+>
+> Both credits were stored by the made-up server, which runs the real marking code.
+>
+> **A small flaw in our words, seen here:** the message writes the side as "−(2w) + (3w)", the board as "−2w + 3w". The brackets come from how a placed move is stored. Not mended; it is in `finalFormIssueMessage`, and belongs with the other words flaw (a finished question opened again).
+>
 > **Does #951 meet the rule here?** It pays a step for progress; we decide when a board is finished. They meet at the last Simplify our rule asks for, and **that step earns credit**: `3w − 2w` to `w`, `(−3w + 5w)/2` to `w`, `(1)(w)` to `w`, and in a formula `(1)(h)` to `h`. Read from main's own `stepProgress` with our `isSolvedEquation` (`step-credit-probe.mjs`, run from a checkout with both). Tests, main's six changed files with ours: 204 pass, 0 fail.
 
 
@@ -118,4 +132,4 @@ Read, not run, except where it says tested. Secure tests were looked at for a se
 - On the earlier cut, same code: the 289 test files nearest the rule, 3,070 of 3,070; first load by content 0 / 0 / 0; in a browser behind a network block, the two equations at 1366 and 390 and the race rounds. The race page tried `apis.google.com` four times; all refused.
 - **The long suites, on `44403d0d` with both patches (tree `7757206b5b9a`), 03:21 to 04:15 UTC on 23 December: every one exit 0.** Lint, manifest (280 = 280, identical), build, first-load budget; first load by content, no file changed; platform 22,168 tests, 22,166 pass, 0 fail, 2 skipped (the two real-callable tests that skip on main too); grade authority 14 of 14; canonical persistence 35 of 35; classroom regrade 7 of 7; path release 4 of 4; challenge finish 699 of 699. Not run with patch 1 alone, nor on a newer main.
 
-**The pictures here were drawn in Inter, not in CI's wider font** (DejaVu Sans). They show the words and the order of things; they are no proof that anything fits. To be taken again.
+**Pictures:** `board-laptop.png` and `board-laptop-today.png` are drawn in CI's fonts. `finishing-a-side-phone.png` is older and drawn in Inter: it shows the words, and is no proof that anything fits.
