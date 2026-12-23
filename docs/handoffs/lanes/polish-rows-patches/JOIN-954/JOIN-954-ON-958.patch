@@ -21,7 +21,7 @@ index 986124b72c9b60eecd1ab1af8fd49603ef19e55b..e0ab3d2c48c05c6ab36d5ad7b3e6484e
  {"key":"c50b89d28ee1ccf6","at":"+881,2","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
  {"key":"d2f6ad3fa92e76df","at":"+2694,0","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index 18e2a3cf6cbc64b3000b6e784593dd24f2a15656..6c762dd1beea758e1193d1f15d0d0ab3c2340acf 100644
+index 4f9d44223ba101a86f842e84bc2cc12b70ed64e9..d099f93eefcbd67c5f3228fa8d89ca1b7ca656d1 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
 @@ -2,6 +2,7 @@
@@ -32,7 +32,7 @@ index 18e2a3cf6cbc64b3000b6e784593dd24f2a15656..6c762dd1beea758e1193d1f15d0d0ab3
  {"key":"244973b6d2af11bf","at":"+373","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
  {"key":"3a2e1f6491a06a31","at":"+3405","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
  {"key":"3ade5f269504c4f9","at":"+296","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
-@@ -12,6 +13,7 @@
+@@ -13,6 +14,7 @@
  {"key":"8788803bf1aad485","at":"+3749","box":"a","what":"The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"},
  {"key":"a964f23d4c64b8e3","at":"+4754","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
  {"key":"a9c352cfe3a2a778","at":"+173,0","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
@@ -178,6 +178,17 @@ index 3d5cb4c44a1acf66dbd6c2743d563ee5409c10f4..16d4fb9eba61d1428a4d941b64d47e75
  {"key":"e6b993c5f4c14ee4","at":"+38,3","box":"a","what":"The new view only: work not due yet is the score so far, not below passing"},
  {"key":"fed3674467eaba66","at":"+13","box":"a","what":"The new view only: work not due yet is the score so far, not below passing"}
  ]
+diff --git a/docs/plans/switch-ledger/src/platform/student/saveStatusModel.js.json b/docs/plans/switch-ledger/src/platform/student/saveStatusModel.js.json
+index 39f5c2a7eff4dec82ff2ddfda53f95fd1ce0e782..f92c67dfbc161228ec2d167e365007fde51838eb 100644
+--- a/docs/plans/switch-ledger/src/platform/student/saveStatusModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/student/saveStatusModel.js.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"37478eba8565e71d","at":"+310,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"44bf8ce7e2027a2a","at":"+314,3","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+ {"key":"56800e9d5043807e","at":"+95,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"5c066beae4936429","at":"+14,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"6ea2fc6e4392211d","at":"+282","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherPlaces.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherPlaces.js.json
 index f2df391c839b4b79996fe2e95aa91684e8d5d411..478c0bfa40db6dda7a0616bee8898f72af4b6688 100644
 --- a/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherPlaces.js.json

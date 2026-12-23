@@ -1,8 +1,8 @@
-# #954 joined with main after #925 and #926
+# #954 joined with main after #925, #926 and #958
 
-Head `96ae078d0775` merged with main-with-#926 (tree `74a92766b67d`; #925 at `4d98568f4bc8`, #926 at `5b741a6d9f5f`, on main `5083a3cd6aac`). **Wait for #925 and #926 to merge first.**
+Head `96ae078d0775` merged with main once those three are on it (tree `272a602a8726`). **Wait for them to merge first.** This replaces the join cut on main with #926 only (`cab1ff4b3862`).
 
-Thirteen files conflict, all switch-ledger records (`docs/plans/switch-ledger/`). No source or test file conflicts; every other file is git's own merge.
+Fourteen files conflict, all switch-ledger records (`docs/plans/switch-ledger/`). No source or test file conflicts; every other file is git's own merge.
 
 - `functions/shared/classModel.mjs.json`
 - `src/App.css.json`
@@ -16,13 +16,14 @@ Thirteen files conflict, all switch-ledger records (`docs/plans/switch-ledger/`)
 - `src/app/teacher/workspaceAssignmentActions.js.json`
 - `src/components/teacher/AdaptivePreview.jsx.json`
 - `src/components/teacher/next/GradebookGrid.jsx.json`
+- `src/platform/student/saveStatusModel.js.json`
 - `src/platform/teacher/nextView/teacherPlaces.js.json`
 
 1. On #954's head, `git merge --no-commit --no-ff <main>`.
-2. Take main's side of the thirteen (`git checkout --theirs`), `git add` them.
-3. `git apply --index JOIN-954-ON-926.patch` (`cab1ff4b3862`). It adds back #954's own entries.
-4. The tree must be `333b426d7e9e`. The ledger is 0, lint 0.
+2. Take main's side of the fourteen (`git checkout --theirs`), `git add` them.
+3. `git apply --index JOIN-954-ON-958.patch` (`563c4c1b4a73`). It adds back #954's own entries.
+4. The tree must be `29a1c4f6fc05`. The ledger is 0 against that main, lint 0. Against a main without #926 and #958 the ledger exits 1.
 
 If main has anything else in it by then, the tree will differ and the join must be cut again.
 
-`ROW-533-534.patch` and `ROW-546.patch` apply to this tree unchanged, in that order: `0d6b8f3441c7`.
+`ROW-533-534.patch` and `ROW-546.patch` apply to this tree unchanged, in that order: `a4829086506c`.
