@@ -26,6 +26,8 @@ So with the lane's pattern 14 students would pass as 15. With mine on, the check
 
 **Checked.** Every line read: nine files, all under `tests/`. The video school's 702 records are unchanged. Eleven test files, 81 of 81. Five faults of mine: four red. The fifth, every student planned to do the whole week, passes: the "real mix" test is weak, and I do not make it a condition. The server's own answer and the page's are held equal by a test, and I broke that twice: red both times. The rebuild for every school Wednesday is running: 7 so far, 0 failed. **Not run:** the full suite with it, Firefox, Safari, phone sizes, and starting a session as a student.
 
+**10:15 UTC: the lane has taken change 5, byte for byte, as the thirteenth patch, `DEMO-COUNT-STUDENTS`** (`db9029354be7…`), so `DEMO-PATH` has the change it needed. Change 6, below, is still to be taken.
+
 **The lanes lead's two further questions** (answered 10:20 UTC).
 
 *Is the edited Discipline check in `DEMO-CLASSROOM` (`052b5a1bee4b`) as strict?* **No: it is weaker.** It wants "2 violations" and one "Tardy 1" somewhere after. On the screen's own text, in both views, it passes:
