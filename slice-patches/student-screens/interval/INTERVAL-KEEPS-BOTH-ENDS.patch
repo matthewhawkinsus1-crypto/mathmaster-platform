@@ -1,6 +1,6 @@
-From fdb176e8ca7c41d4293edad5a89e42b8e6ed0d0c Mon Sep 17 00:00:00 2001
+From 7aeefb4e2cbbef749d4858ff4df4646d25d8d2e7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 05:33:55 +0000
+Date: Wed, 23 Dec 2026 05:36:30 +0000
 Subject: [PATCH] An interval is drawn with both its ends
 
 Found by the worksheet audit. Waits for the owner's yes.
@@ -9,13 +9,13 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
 ---
  .../notes/student-screens-interval-ends.md    | 17 ++++++
  .../switch-ledger/src/MathDisplay.jsx.json    |  4 ++
- .../src/mathDisplayFormat.js.json             |  3 ++
+ .../src/mathDisplayFormat.js.json             |  3 +
  src/MathDisplay.jsx                           |  4 +-
- src/mathDisplayFormat.js                      | 30 +++++++++++
+ src/mathDisplayFormat.js                      | 30 ++++++++++
  tests/browser/mathSpeech.mjs                  |  8 +++
- tests/browser/mathSpeechMain.jsx              |  3 ++
- tests/platform/intervalEndsDisplay.test.mjs   | 52 +++++++++++++++++++
- 8 files changed, 119 insertions(+), 2 deletions(-)
+ tests/browser/mathSpeechMain.jsx              |  3 +
+ tests/platform/intervalEndsDisplay.test.mjs   | 56 +++++++++++++++++++
+ 8 files changed, 123 insertions(+), 2 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/student-screens-interval-ends.md
  create mode 100644 docs/plans/switch-ledger/src/MathDisplay.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/mathDisplayFormat.js.json
@@ -46,13 +46,13 @@ index 000000000..82b47cd21
 +Held by `tests/platform/intervalEndsDisplay.test.mjs` and `tests/browser/mathSpeech.mjs`.
 diff --git a/docs/plans/switch-ledger/src/MathDisplay.jsx.json b/docs/plans/switch-ledger/src/MathDisplay.jsx.json
 new file mode 100644
-index 000000000..285ddd0ab
+index 000000000..9860f4124
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/MathDisplay.jsx.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"d5e0dae83e7766b1","at":"+5","box":"a","what":"NEEDS THE OWNER'S YES: an interval such as [0, ∞) is drawn with both its ends (notes/student-screens-interval-ends.md)"},
-+{"key":"d8804e62397066b0","at":"+101","box":"a","what":"NEEDS THE OWNER'S YES: an interval such as [0, ∞) is drawn with both its ends (notes/student-screens-interval-ends.md)"}
++{"key":"58bd3959a66187d1","at":"+101","box":"a","what":"NEEDS THE OWNER'S YES: an interval such as [0, ∞) is drawn with both its ends (notes/student-screens-interval-ends.md)"},
++{"key":"d5e0dae83e7766b1","at":"+5","box":"a","what":"NEEDS THE OWNER'S YES: an interval such as [0, ∞) is drawn with both its ends (notes/student-screens-interval-ends.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/mathDisplayFormat.js.json b/docs/plans/switch-ledger/src/mathDisplayFormat.js.json
 new file mode 100644
@@ -64,7 +64,7 @@ index 000000000..211efaee7
 +{"key":"af39dd92e55e37b4","at":"+204,30","box":"a","what":"NEEDS THE OWNER'S YES: an interval such as [0, ∞) is drawn with both its ends (notes/student-screens-interval-ends.md)"}
 +]
 diff --git a/src/MathDisplay.jsx b/src/MathDisplay.jsx
-index 95266c68b..68292958d 100644
+index 95266c68b..0e0795c28 100644
 --- a/src/MathDisplay.jsx
 +++ b/src/MathDisplay.jsx
 @@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
@@ -81,7 +81,7 @@ index 95266c68b..68292958d 100644
    // two italic letters. MathLive reads Unicode sub- and superscripts (a₄, x¹⁸,
    // ⁶√) as neither (mathDisplayFormat.js).
 -  const typesetValue = latexEllipsis(latexFunctionNames(braceScriptGroups(unicodeSuperscriptsToMathMarkup(unicodeSubscriptsToMathMarkup(cleanValue, resolvedFormat), resolvedFormat), resolvedFormat), resolvedFormat), resolvedFormat);
-+  const typesetValue = latexEllipsis(latexFunctionNames(braceScriptGroups(unicodeSuperscriptsToMathMarkup(unicodeSubscriptsToMathMarkup(intervalEndsToMathMarkup(cleanValue, resolvedFormat), resolvedFormat), resolvedFormat), resolvedFormat), resolvedFormat), resolvedFormat);
++  const typesetValue = intervalEndsToMathMarkup(latexEllipsis(latexFunctionNames(braceScriptGroups(unicodeSuperscriptsToMathMarkup(unicodeSubscriptsToMathMarkup(cleanValue, resolvedFormat), resolvedFormat), resolvedFormat), resolvedFormat), resolvedFormat), resolvedFormat);
    const Element = inline ? 'math-span' : 'math-div';
    // ONE SPOKEN COPY. MathLive exposes the LaTeX source and its own MathML
    // under whatever label it is given, so a screen reader announced every
@@ -168,10 +168,10 @@ index 37d77ae02..995abdd86 100644
  
 diff --git a/tests/platform/intervalEndsDisplay.test.mjs b/tests/platform/intervalEndsDisplay.test.mjs
 new file mode 100644
-index 000000000..082f0517e
+index 000000000..734820ad4
 --- /dev/null
 +++ b/tests/platform/intervalEndsDisplay.test.mjs
-@@ -0,0 +1,52 @@
+@@ -0,0 +1,56 @@
 +// An interval is drawn with both its ends. MathLive's plain-text reader wants matching pairs: the choice "[0, ∞)" was
 +// drawn "0, ∞)" and "(−∞, 1]" as "(−∞, 1])" on the domain and range questions. This reads what MathLive itself makes of
 +// the markup MathDisplay hands it. The page is read by tests/browser/mathSpeech.mjs.
@@ -223,6 +223,10 @@ index 000000000..082f0517e
 +test('the words beside it say the same ends', () => {
 +  assert.equal(mathSpeechLabel({ value: '[0, ∞)' }), 'the interval from 0 to infinity, including 0');
 +  assert.equal(mathSpeechLabel({ value: '(−∞, 1]' }), 'the interval from negative infinity to 1, including 1');
++});
++
++test('MathDisplay mends the ends of what it typesets, after every other step', () => {
++  assert.match(readFileSync(new URL('../../src/MathDisplay.jsx', import.meta.url), 'utf8'), /const typesetValue = intervalEndsToMathMarkup\([^;\n]*\(cleanValue, resolvedFormat\)[^;\n]*, resolvedFormat\);/);
 +});
 -- 
 2.43.0

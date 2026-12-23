@@ -4,7 +4,7 @@ Lane of the lanes lead. Branch `claude/lane-polish-student-screens`. Rules: `doc
 
 ## Ready for audit, 23 December: INTERVAL-KEEPS-BOTH-ENDS, HELD for the owner's yes
 
-A student is shown wrong mathematics on main today. `slice-patches/student-screens/interval/INTERVAL-KEEPS-BOTH-ENDS.patch`, base main `e9327740ce0d`, sha256 `679fe2840da00bd15345293121265e1e4aa370a4c0478d7ac46d760f33e87f67`, tree after `b2c1bd1618cc8ff91036543cbc490e49643ba876`. Found by the worksheet audit.
+A student is shown wrong mathematics on main today. `slice-patches/student-screens/interval/INTERVAL-KEEPS-BOTH-ENDS.patch`, base main `e9327740ce0d`, sha256 `42d5776bb0750c4d1e775e1ccb8b0d794fae217f0e78ee3b7bc3184da89a3228`, tree after `01ea5eedf103f21079608359af04fec643775d72`. (`679fe284…7f67`, pushed at `0685f30e8`, was the first cut: withdrawn). Found by the worksheet audit.
 
 | Written in the lesson | Drawn on main | With the patch |
 | --- | --- | --- |
