@@ -1,0 +1,2073 @@
+[
+ {
+  "fault": "the marked answer is the wrong property",
+  "kind": "wrong key",
+  "place": "key",
+  "bank": "grade6",
+  "document": {
+   "id": "mm_gen_6_6_7D_identity-inverse",
+   "active": true,
+   "courseId": "grade6",
+   "familyId": "mathmaster:6.7D:gen-identity-inverse",
+   "familyVersion": 1,
+   "questionType": "response",
+   "activityRole": "practice",
+   "difficultyBand": 4,
+   "dok": 2,
+   "calculatorPolicy": "inherit",
+   "assessedConstruct": "6.7D",
+   "taskType": "comparison",
+   "representation": "symbolic",
+   "prompt": "For the nonzero number {{a}}, which statement shows the multiplicative inverse property?",
+   "choices": [
+    {
+     "id": "inverse",
+     "label": "${{a}}+(-{{a}})=0$"
+    },
+    {
+     "id": "identity",
+     "label": "${{a}}+0={{a}}$"
+    },
+    {
+     "id": "comm",
+     "label": "${{a}}+x=x+{{a}}$"
+    }
+   ],
+   "responseFields": [
+    {
+     "id": "answer",
+     "label": "Choose the correct answer",
+     "inputProfile": "choice",
+     "expected": "inverse"
+    }
+   ],
+   "solutionReview": {
+    "headline": "Additive inverses combine to zero.",
+    "reasoning": [
+     "${{a}}$ and $-{{a}}$ are opposites, so their sum is zero.",
+     "Put both quantities in the same form or use the same measure before deciding which is greater."
+    ],
+    "answerSummary": "${{a}}+(-{{a}})=0$"
+   },
+   "attemptFeedback": [
+    "Check the relationship in the question before trying again."
+   ],
+   "supportHints": [
+    "Identify the quantities that are connected, then use that connection."
+   ],
+   "generator": {
+    "parameters": {
+     "a": {
+      "type": "int",
+      "min": 2,
+      "max": 30
+     }
+    }
+   }
+  }
+ },
+ {
+  "fault": "sqrtx when k is 0: one version in seven",
+  "kind": "broken key",
+  "place": "key",
+  "bank": "algebra2",
+  "document": {
+   "id": "mm_A2_2B_v2_restricted-quadratic-inverse",
+   "active": true,
+   "courseId": "algebra2",
+   "familyId": "mathmaster:A2.2B:v2-restricted-quadratic-inverse",
+   "familyVersion": 6,
+   "questionType": "response",
+   "activityRole": "practice",
+   "calculatorPolicy": "inherit",
+   "assessedConstruct": "A2.2B",
+   "type": "functionInvestigation",
+   "representation": "graph",
+   "difficultyBand": 4,
+   "dok": 3,
+   "taskType": "reverseReasoning",
+   "prompt": "The quadratic is restricted to $x\\ge {{h}}$ so that it is one-to-one. Construct the restricted graph of $f(x)={{h|xshift}}^2{{k|term}}$, reflect it across $y=x$, then write $f^{-1}(x)$.",
+   "functionSpec": {
+    "type": "quadratic",
+    "a": 1,
+    "h": "{{h}}",
+    "k": "{{k}}",
+    "domain": {
+     "min": "{{h}}",
+     "minInclusive": true
+    }
+   },
+   "graph": {
+    "xMin": -7,
+    "xMax": 9,
+    "yMin": -7,
+    "yMax": 12,
+    "xStep": 1,
+    "yStep": 1,
+    "snapStep": 0.5
+   },
+   "pointTasks": [
+    {
+     "id": "vertex",
+     "label": "Plot the restricted endpoint / vertex",
+     "x": "{{h}}",
+     "expected": [
+      "{{h}}",
+      "{{k}}"
+     ]
+    },
+    {
+     "id": "q1",
+     "label": "Plot one unit to the right of the vertex",
+     "x": "{{h1}}",
+     "expected": [
+      "{{h1}}",
+      "{{k1}}"
+     ]
+    },
+    {
+     "id": "q2",
+     "label": "Plot two units to the right of the vertex",
+     "x": "{{h2}}",
+     "expected": [
+      "{{h2}}",
+      "{{k4}}"
+     ]
+    }
+   ],
+   "inverseReflection": {
+    "enabled": true,
+    "sourceTaskIds": [
+     "vertex",
+     "q1",
+     "q2"
+    ],
+    "requireInverseSketch": true,
+    "requireInverseEquation": true,
+    "expectedEquation": "f^-1(x)=sqrt{{k|xshift}}+{{h}}",
+    "equationLabel": "Write the inverse equation using $f^{-1}(x)$ notation.",
+    "inverseLineLabel": "Draw the inverse square-root graph through the reflected points."
+   },
+   "solutionReview": {
+    "headline": "The restricted quadratic reflects to a square-root inverse.",
+    "reasoning": [
+     "The domain restriction keeps only one side of the parabola, so the original function is one-to-one.",
+     "Reflecting that branch across $y=x$ produces a square-root graph."
+    ],
+    "answerSummary": "$f^{-1}(x)=\\sqrt{x{{neg_k|term}}}{{h|term}}$"
+   },
+   "attemptFeedback": [
+    "Do not reflect the missing half of the parabola; the domain restriction is part of the function."
+   ],
+   "supportHints": [
+    "A restricted upward quadratic on the right side of its vertex inverts to the principal square root."
+   ],
+   "generator": {
+    "parameters": {
+     "h": {
+      "type": "int",
+      "min": -3,
+      "max": 3
+     },
+     "k": {
+      "type": "int",
+      "min": -3,
+      "max": 3
+     }
+    },
+    "derived": {
+     "h1": "h+1",
+     "h2": "h+2",
+     "k1": "k+1",
+     "k4": "k+4",
+     "neg_k": "-k"
+    }
+   },
+   "variants": [
+    {
+     "coverageKey": "core-d3b4",
+     "dok": 3,
+     "difficultyBand": 4
+    }
+   ]
+  }
+ },
+ {
+  "fault": "x^2--x=0",
+  "kind": "doubled sign",
+  "place": "prompt",
+  "bank": "algebra1",
+  "document": {
+   "id": "mm_A_8A_v2_solve-by-factoring",
+   "active": true,
+   "courseId": "algebra1",
+   "familyId": "mathmaster:A.8A:v2-solve-by-factoring",
+   "familyVersion": 4,
+   "questionType": "response",
+   "activityRole": "practice",
+   "difficultyBand": 2,
+   "dok": 1,
+   "calculatorPolicy": "inherit",
+   "assessedConstruct": "A.8A",
+   "taskType": "procedural",
+   "representation": "symbolic",
+   "prompt": "Solve $x^2{{B|xterm}}{{C|term}}=0$ by FACTORING. Write the complete solution set.",
+   "responseFields": [
+    {
+     "id": "answer",
+     "label": "Solution set",
+     "inputProfile": "set",
+     "expected": "{ {{r1}}, {{r2}} }"
+    }
+   ],
+   "solutionReview": {
+    "headline": "Factoring turns one quadratic equation into two linear equations.",
+    "reasoning": [
+     "The quadratic factors as ${{r1|xshift}}{{r2|xshift}}=0$.",
+     "Set each factor equal to zero to get $x={{r1}}$ and $x={{r2}}$."
+    ],
+    "answerSummary": "$\\{ {{r1}}, {{r2}} \\}$"
+   },
+   "attemptFeedback": [
+    "Find two integers whose sum matches the middle coefficient and whose product matches the constant."
+   ],
+   "supportHints": [
+    "After factoring, apply the zero-product property to both factors."
+   ],
+   "generator": {
+    "parameters": {
+     "r1": {
+      "type": "int",
+      "min": -8,
+      "max": 2
+     },
+     "span": {
+      "type": "int",
+      "min": 1,
+      "max": 8
+     }
+    },
+    "derived": {
+     "r2": "r1+span",
+     "B": "-(r1+r2)",
+     "C": "r1*r2"
+    }
+   },
+   "variants": [
+    {
+     "coverageKey": "challenge-d3b4-dividing-by-variable-loses-root",
+     "dok": 3,
+     "difficultyBand": 4,
+     "taskType": "errorAnalysis",
+     "representation": "verbal",
+     "prompt": "A student solves $x^2-{{r|coef}}x=0$ by dividing both sides by x and reports only x={{r}}. Diagnose why that division can lose a valid solution, solve the original quadratic by factoring, and verify both roots in the original equation.",
+     "responseFields": [
+      {
+       "id": "diagnosis",
+       "label": "Why can dividing by x lose a solution?",
+       "inputProfile": "choice",
+       "choices": [
+        {
+         "id": "zero-case",
+         "label": "Dividing by x assumes x is nonzero, so it discards the possible solution x=0."
+        },
+        {
+         "id": "always-safe",
+         "label": "Dividing by a variable is always safe, even when the variable may equal 0."
+        }
+       ],
+       "expected": "zero-case"
+      },
+      {
+       "id": "factorization",
+       "label": "Factored equation",
+       "inputProfile": "equation",
+       "expected": "x(x-{{r}})=0"
+      },
+      {
+       "id": "solution-set",
+       "label": "Complete solution set",
+       "inputProfile": "expression",
+       "expected": "{ 0, {{r}} }"
+      },
+      {
+       "id": "check-zero",
+       "label": "Original left side at x=0",
+       "inputProfile": "number",
+       "expected": "0"
+      },
+      {
+       "id": "check-r",
+       "label": "Original left side at x={{r}}",
+       "inputProfile": "number",
+       "expected": "0"
+      }
+     ],
+     "solutionReview": {
+      "headline": "An algebraic step is not equivalent if it silently assumes a possible solution is nonzero.",
+      "reasoning": [
+       "$x^2-{{r|coef}}x=x{{r|xshift}}$.",
+       "The zero-product property gives x=0 or x={{r}}.",
+       "Dividing by x before separating the zero case removes x=0, even though substitution verifies that it is a root."
+      ],
+      "answerSummary": "Solution set {0, {{r}}}."
+     },
+     "attemptFeedback": [
+      "Before dividing by a variable expression, ask whether that expression could equal zero."
+     ],
+     "supportHints": [
+      "Factor the common x instead of canceling it from an equation equal to zero."
+     ],
+     "generator": {
+      "parameters": {
+       "r": {
+        "type": "int",
+        "min": -9,
+        "max": 9,
+        "exclude": [
+         0
+        ]
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "fault": "5x^2+-x^2",
+  "kind": "doubled sign",
+  "place": "prompt",
+  "bank": "algebra1",
+  "document": {
+   "id": "mm_A_10C_v2_reverse-quotient-structure",
+   "active": true,
+   "courseId": "algebra1",
+   "familyId": "mathmaster:A.10C:v2-reverse-quotient-structure",
+   "familyVersion": 4,
+   "questionType": "response",
+   "activityRole": "practice",
+   "difficultyBand": 4,
+   "dok": 2,
+   "calculatorPolicy": "inherit",
+   "assessedConstruct": "A.10C",
+   "taskType": "transfer",
+   "representation": "verbal",
+   "prompt": "The polynomial ${{A|coef}}x^3{{B|xterm}}^2{{C|xterm}}$ is divided by ${{d|coef}}x$ to model an amount per unit. Write the complete quotient, then use multiplication by ${{d|coef}}x$ to check that all three original terms are recovered.",
+   "responseFields": [
+    {
+     "id": "answer",
+     "label": "Complete expression",
+     "inputProfile": "expression",
+     "expected": "{{a}}x^2{{b|signed}}x{{c|signed}}"
+    }
+   ],
+   "solutionReview": {
+    "headline": "Use division and multiplication as inverse operations.",
+    "reasoning": [
+     "Multiplying the proposed quotient by ${{d|coef}}x$ reproduces the three dividend coefficients {{A}}, {{B}}, and {{C}}.",
+     "Dividing the supplied dividend by ${{d|coef}}x$ therefore returns the complete quotient."
+    ],
+    "answerSummary": "${{a|coef}}x^2{{b|xterm}}{{c|term}}$"
+   },
+   "attemptFeedback": [
+    "Write the full quotient first; then check every term by multiplying it back by the divisor."
+   ],
+   "supportHints": [
+    "Each dividend coefficient should be divisible by {{d}}."
+   ],
+   "generator": {
+    "parameters": {
+     "d": {
+      "type": "int",
+      "min": 2,
+      "max": 7
+     },
+     "a": {
+      "type": "int",
+      "min": 2,
+      "max": 6
+     },
+     "b": {
+      "type": "int",
+      "min": -7,
+      "max": 7,
+      "exclude": [
+       0
+      ]
+     },
+     "c": {
+      "type": "int",
+      "min": -9,
+      "max": 9,
+      "exclude": [
+       0
+      ]
+     }
+    },
+    "derived": {
+     "A": "d*a",
+     "B": "d*b",
+     "C": "d*c"
+    },
+    "constraints": [
+     "B!=0"
+    ]
+   },
+   "variants": [
+    {
+     "coverageKey": "adaptive-d3b3-quotient-multiplication-check",
+     "dok": 3,
+     "difficultyBand": 3,
+     "taskType": "errorAnalysis",
+     "representation": "verbal",
+     "prompt": "A student divides ${{A|coef}}x^3+{{B|coef}}x^2{{C|xterm}}$ by {{d|coef}}x and claims the quotient is ${{a|coef}}x^2+{{b|coef}}x^2{{c|term}}$. Diagnose the exponent error, write the correct quotient, then verify the middle term by multiplying your middle quotient term by {{d|coef}}x.",
+     "responseFields": [
+      {
+       "id": "diagnosis",
+       "label": "What is the error?",
+       "inputProfile": "choice",
+       "choices": [
+        {
+         "id": "power",
+         "label": "Dividing x² by x leaves x¹, not x²."
+        },
+        {
+         "id": "none",
+         "label": "The student's middle exponent is correct."
+        }
+       ],
+       "expected": "power"
+      },
+      {
+       "id": "answer",
+       "label": "Correct quotient",
+       "inputProfile": "expression",
+       "expected": "{{a}}*x^2+({{b}})*x+({{c}})"
+      },
+      {
+       "id": "verify-middle",
+       "label": "Recovered middle term coefficient",
+       "inputProfile": "number",
+       "expected": "{{B}}"
+      }
+     ],
+     "solutionReview": {
+      "headline": "A quotient can be verified by multiplying it back by the divisor.",
+      "reasoning": [
+       "The middle quotient term is {{b|coef}}x because x²/x=x.",
+       "Multiplying {{b|coef}}x by {{d|coef}}x recovers coefficient {{B}} on x²."
+      ],
+      "answerSummary": "Correct quotient verified by multiplication."
+     },
+     "attemptFeedback": [
+      "Track both coefficients and exponents term by term."
+     ],
+     "supportHints": [
+      "After dividing, multiply the quotient by the divisor to test the result."
+     ],
+     "generator": {
+      "parameters": {
+       "d": {
+        "type": "int",
+        "min": 2,
+        "max": 6
+       },
+       "a": {
+        "type": "int",
+        "min": 1,
+        "max": 5
+       },
+       "b": {
+        "type": "int",
+        "min": -5,
+        "max": 5,
+        "exclude": [
+         0
+        ]
+       },
+       "c": {
+        "type": "int",
+        "min": -6,
+        "max": 6
+       }
+      },
+      "derived": {
+       "A": "d*a",
+       "B": "d*b",
+       "C": "d*c"
+      },
+      "constraints": [
+       "B!=0"
+      ]
+     }
+    }
+   ]
+  }
+ },
+ {
+  "fault": "f(n)=-2+-n",
+  "kind": "doubled sign",
+  "place": "prompt",
+  "bank": "algebra1",
+  "document": {
+   "id": "mm_A_12D_v2_nonconsecutive-terms-to-formula",
+   "active": true,
+   "courseId": "algebra1",
+   "familyId": "mathmaster:A.12D:v2-nonconsecutive-terms-to-formula",
+   "familyVersion": 5,
+   "questionType": "response",
+   "activityRole": "practice",
+   "difficultyBand": 4,
+   "dok": 2,
+   "calculatorPolicy": "inherit",
+   "assessedConstruct": "A.12D",
+   "taskType": "reverseReasoning",
+   "representation": "verbal",
+   "prompt": "An arithmetic sequence has $f(4)={{t4}}$ and $f(9)={{t9}}$. Determine an explicit formula for $f(n)$. Enter the right-hand side only.",
+   "responseFields": [
+    {
+     "id": "formula",
+     "label": "$f(n)=$",
+     "inputProfile": "expression",
+     "expected": "{{a}} {{d|signed}}(n-1)",
+     "accepted": [
+      "{{d}}n {{b|signed}}",
+      "{{d}}(n-1) {{a|signed}}"
+     ]
+    }
+   ],
+   "solutionReview": {
+    "headline": "Use the distance between term numbers as well as the distance between term values.",
+    "reasoning": [
+     "From term 4 to term 9 there are 5 equal steps. The output changes by ${{change}}$, so the common difference is ${{change}}/5={{d}}$.",
+     "Move back three differences from term 4 to term 1: ${{t4}}-3({{d}})={{a}}$.",
+     "Therefore $f(n)={{a}} {{d|signed}}(n-1)$."
+    ],
+    "answerSummary": "$f(n)={{a}} {{d|signed}}(n-1)$"
+   },
+   "attemptFeedback": [
+    "There are five sequence steps between term 4 and term 9. Use that to find the common difference first."
+   ],
+   "supportHints": [
+    "After finding the common difference, work backward from term 4 to term 1 before writing the formula."
+   ],
+   "generator": {
+    "parameters": {
+     "a": {
+      "type": "int",
+      "min": -12,
+      "max": 20
+     },
+     "d": {
+      "type": "int",
+      "min": -6,
+      "max": 6,
+      "exclude": [
+       0
+      ]
+     }
+    },
+    "derived": {
+     "t4": "a+3*d",
+     "t9": "a+8*d",
+     "change": "t9-t4",
+     "b": "a-d"
+    },
+    "constraints": [
+     "abs(t4) <= 50",
+     "abs(t9) <= 70"
+    ]
+   },
+   "variants": [
+    {
+     "coverageKey": "adaptive-d3b3-n-minus-one-formula-audit",
+     "dok": 3,
+     "difficultyBand": 3,
+     "taskType": "errorAnalysis",
+     "representation": "table",
+     "prompt": "The arithmetic sequence has first term {{a}} and common difference {{d}}. A student writes $f(n)={{a}}+{{d|coef}}n$. Diagnose why the rule misses the first term, write the correct explicit formula, and verify both f(1) and f(4).",
+     "stimulus": {
+      "kind": "table",
+      "table": {
+       "headers": [
+        "n",
+        "f(n)"
+       ],
+       "rows": [
+        [
+         1,
+         "{{a}}"
+        ],
+        [
+         2,
+         "{{t2}}"
+        ],
+        [
+         3,
+         "{{t3}}"
+        ],
+        [
+         4,
+         "{{t4}}"
+        ]
+       ]
+      }
+     },
+     "responseFields": [
+      {
+       "id": "diagnosis",
+       "label": "Why is n-1 needed?",
+       "inputProfile": "choice",
+       "choices": [
+        {
+         "id": "zero-steps",
+         "label": "At n=1, zero common-difference steps have occurred, so the multiplier must be n-1."
+        },
+        {
+         "id": "one-step",
+         "label": "At n=1, one full common-difference step has already occurred."
+        }
+       ],
+       "expected": "zero-steps"
+      },
+      {
+       "id": "formula",
+       "label": "Correct right-hand side of f(n)",
+       "inputProfile": "expression",
+       "expected": "{{a}}+({{d}})*(n-1)",
+       "accepted": [
+        "({{d}})*(n-1)+{{a}}",
+        "{{d}}n {{b|signed}}"
+       ]
+      },
+      {
+       "id": "check1",
+       "label": "f(1)",
+       "inputProfile": "number",
+       "expected": "{{a}}"
+      },
+      {
+       "id": "check4",
+       "label": "f(4)",
+       "inputProfile": "number",
+       "expected": "{{t4}}"
+      }
+     ],
+     "solutionReview": {
+      "headline": "The n-1 structure counts how many recursive steps occur after the first term.",
+      "reasoning": [
+       "At term 1, no common-difference step has occurred.",
+       "So the explicit rule is ${{a}}+{{d}}(n-1)$.",
+       "It gives f(1)={{a}} and f(4)={{t4}}, matching the table."
+      ],
+      "answerSummary": "$f(n)={{a}}+{{d}}(n-1)$"
+     },
+     "attemptFeedback": [
+      "Test any proposed explicit rule at n=1 before accepting it."
+     ],
+     "supportHints": [
+      "The first term should use zero copies of the common difference."
+     ],
+     "generator": {
+      "parameters": {
+       "a": {
+        "type": "int",
+        "min": -8,
+        "max": 12
+       },
+       "d": {
+        "type": "int",
+        "min": -6,
+        "max": 6,
+        "exclude": [
+         0
+        ]
+       }
+      },
+      "derived": {
+       "t2": "a+d",
+       "t3": "a+2*d",
+       "t4": "a+3*d",
+       "b": "a-d"
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "fault": "3--x^3",
+  "kind": "doubled sign",
+  "place": "*",
+  "bank": "algebra2",
+  "document": {
+   "id": "mm_A2_7B_v2_subtraction-sign-error-full-repair",
+   "active": true,
+   "courseId": "algebra2",
+   "familyId": "mathmaster:A2.7B:v2-subtraction-sign-error-full-repair",
+   "familyVersion": 6,
+   "questionType": "response",
+   "activityRole": "practice",
+   "calculatorPolicy": "inherit",
+   "assessedConstruct": "A2.7B",
+   "representation": "verbal",
+   "difficultyBand": 4,
+   "dok": 3,
+   "taskType": "errorAnalysis",
+   "prompt": "A student subtracts $Q(x)={{e|coef}}x^3{{f|xterm}}^2{{g|xterm}}{{h|term}}$ from $P(x)={{a|coef}}x^3{{b|xterm}}^2{{c|xterm}}{{d|term}}$, but changes the sign of only the leading term of Q. Diagnose the distribution error, compute every corrected coefficient, and write $P(x)-Q(x)$ in expanded form.",
+   "stimulus": {
+    "kind": "steps",
+    "title": "Student error",
+    "steps": [
+     {
+      "id": "wrong",
+      "label": "Incorrect rewrite",
+      "work": "$P(x)-Q(x)={{a|coef}}x^3{{b|xterm}}^2{{c|xterm}}{{d|term}}-{{e|coef}}x^3{{f|xterm}}^2{{g|xterm}}{{h|term}}$"
+     }
+    ]
+   },
+   "responseFields": [
+    {
+     "id": "diagnosis",
+     "label": "What is the error?",
+     "inputProfile": "choice",
+     "choices": [
+      {
+       "id": "all-signs",
+       "label": "The subtraction sign must change every term of Q, not only its leading term."
+      },
+      {
+       "id": "leading-only",
+       "label": "Only the leading term of Q should change sign."
+      },
+      {
+       "id": "powers",
+       "label": "The exponents of Q should all be reduced by 1."
+      }
+     ],
+     "expected": "all-signs"
+    },
+    {
+     "id": "coef-3",
+     "label": "Correct x^3 coefficient",
+     "inputProfile": "number",
+     "expected": "{{A3}}"
+    },
+    {
+     "id": "coef-2",
+     "label": "Correct x^2 coefficient",
+     "inputProfile": "number",
+     "expected": "{{A2}}"
+    },
+    {
+     "id": "coef-1",
+     "label": "Correct x coefficient",
+     "inputProfile": "number",
+     "expected": "{{A1}}"
+    },
+    {
+     "id": "coef-0",
+     "label": "Correct constant",
+     "inputProfile": "number",
+     "expected": "{{A0}}"
+    },
+    {
+     "id": "answer",
+     "label": "Correct expanded difference",
+     "inputProfile": "expression",
+     "expected": "{{A3}}*x^3+({{A2}})*x^2+({{A1}})*x+({{A0}})"
+    }
+   ],
+   "solutionReview": {
+    "headline": "Subtracting a polynomial means distributing -1 to every term.",
+    "reasoning": [
+     "Rewrite -Q as -{{e|coef}}x^3-({{f}})x^2-({{g}})x{{neg_h|term}}.",
+     "Then combine like powers to get coefficients {{A3}}, {{A2}}, {{A1}}, and {{A0}}.",
+     "The corrected difference is the expanded polynomial shown in the answer."
+    ],
+    "answerSummary": "$P(x)-Q(x)={{A3|coef}}x^3{{A2|xterm}}^2{{A1|xterm}}{{A0|term}}$"
+   },
+   "attemptFeedback": [
+    "Repair the distribution of the negative sign before combining any coefficients."
+   ],
+   "supportHints": [
+    "Think of P-Q as P+(-Q). Every coefficient in Q changes sign."
+   ],
+   "generator": {
+    "parameters": {
+     "a": {
+      "type": "int",
+      "min": -7,
+      "max": 7,
+      "exclude": [
+       0
+      ]
+     },
+     "b": {
+      "type": "int",
+      "min": -7,
+      "max": 7
+     },
+     "c": {
+      "type": "int",
+      "min": -7,
+      "max": 7
+     },
+     "d": {
+      "type": "int",
+      "min": -7,
+      "max": 7
+     },
+     "e": {
+      "type": "int",
+      "min": -7,
+      "max": 7,
+      "exclude": [
+       0
+      ]
+     },
+     "f": {
+      "type": "int",
+      "min": -7,
+      "max": 7
+     },
+     "g": {
+      "type": "int",
+      "min": -7,
+      "max": 7
+     },
+     "h": {
+      "type": "int",
+      "min": -7,
+      "max": 7
+     }
+    },
+    "derived": {
+     "A3": "a-e",
+     "A2": "b-f",
+     "A1": "c-g",
+     "A0": "d-h",
+     "neg_h": "-h"
+    },
+    "constraints": [
+     "A2!=0",
+     "b!=0",
+     "f!=0",
+     "A3!=0"
+    ]
+   },
+   "variants": [
+    {
+     "coverageKey": "core-d3b4",
+     "dok": 3,
+     "difficultyBand": 4
+    }
+   ]
+  }
+ },
+ {
+  "fault": "x^3+-x^2",
+  "kind": "doubled sign",
+  "place": "solution",
+  "bank": "algebra1",
+  "document": {
+   "id": "mm_A_10B_v2_linear-times-quadratic",
+   "active": true,
+   "courseId": "algebra1",
+   "familyId": "mathmaster:A.10B:v2-linear-times-quadratic",
+   "familyVersion": 5,
+   "questionType": "response",
+   "activityRole": "practice",
+   "difficultyBand": 4,
+   "dok": 3,
+   "calculatorPolicy": "inherit",
+   "assessedConstruct": "A.10B",
+   "taskType": "transfer",
+   "representation": "symbolic",
+   "prompt": "Multiply and simplify completely: $(x{{p|term}})(x^2{{q|xterm}}{{r|term}})$. Keep the answer in descending powers of $x$.",
+   "responseFields": [
+    {
+     "id": "answer",
+     "label": "Expanded polynomial",
+     "inputProfile": "expression",
+     "expected": "x^3{{A|signed}}x^2{{B|signed}}x{{C|signed}}"
+    }
+   ],
+   "solutionReview": {
+    "headline": "A linear factor distributes across a quadratic factor.",
+    "reasoning": [
+     "The $x$ produces $x^3+{{q|coef}}x^2{{r|xterm}}$, while {{p}} produces ${{p|coef}}x^2{{pq|xterm}}{{C|term}}$.",
+     "Combine the like $x^2$ and $x$ terms to get coefficients {{A}} and {{B}}."
+    ],
+    "answerSummary": "$x^3{{A|xterm}}^2{{B|xterm}}{{C|term}}$"
+   },
+   "attemptFeedback": [
+    "Distribute both terms of the linear factor across all three terms of the quadratic."
+   ],
+   "supportHints": [
+    "Write the two partial products on separate lines, then combine like powers."
+   ],
+   "generator": {
+    "parameters": {
+     "p": {
+      "type": "int",
+      "min": -5,
+      "max": 5,
+      "exclude": [
+       0
+      ]
+     },
+     "q": {
+      "type": "int",
+      "min": -6,
+      "max": 6,
+      "exclude": [
+       0
+      ]
+     },
+     "r": {
+      "type": "int",
+      "min": -8,
+      "max": 8,
+      "exclude": [
+       0
+      ]
+     }
+    },
+    "derived": {
+     "A": "q+p",
+     "pq": "p*q",
+     "B": "r+p*q",
+     "C": "p*r"
+    },
+    "constraints": [
+     "A!=0",
+     "B!=0"
+    ]
+   },
+   "variants": [
+    {
+     "coverageKey": "core-d3b4",
+     "dok": 3,
+     "difficultyBand": 4
+    }
+   ]
+  }
+ },
+ {
+  "fault": "+-(x + 3)",
+  "kind": "doubled sign",
+  "place": "solution",
+  "bank": "algebra2",
+  "document": {
+   "id": "mm_A2_7F_v2_sum-rational-degree-variants",
+   "active": true,
+   "courseId": "algebra2",
+   "familyId": "mathmaster:A2.7F:v2-sum-rational-degree-variants",
+   "familyVersion": 5,
+   "questionType": "response",
+   "activityRole": "practice",
+   "calculatorPolicy": "inherit",
+   "assessedConstruct": "A2.7F",
+   "taskType": "procedural",
+   "representation": "multipleRepresentation",
+   "dok": 2,
+   "difficultyBand": 3,
+   "variants": [
+    {
+     "coverageKey": "sum-degree1",
+     "difficultyBand": 2,
+     "prompt": "Add $\\frac{{{A}}}{x{{neg_r|term}}}+\\frac{{{B}}}{x{{neg_s|term}}}$. Use the least common denominator, combine the numerators, simplify completely, and preserve every original restriction.",
+     "responseFields": [
+      {
+       "id": "combined-numerator",
+       "label": "Combined numerator over the LCD",
+       "inputProfile": "expression",
+       "expected": "{{N1}}*x+({{N0}})"
+      },
+      {
+       "id": "restrictions",
+       "label": "All restrictions from the original expressions, in set-builder notation",
+       "inputProfile": "expression",
+       "equivalence": "setBuilder",
+       "expected": "{x|x!={{r}} and x!={{s}}}",
+       "answerFormat": "set-builder",
+       "requiredSymbols": [
+        "{",
+        "|",
+        "}",
+        "≠"
+       ],
+       "responseHint": "Write a set-builder statement, for example {x | x ≠ 2 and x ≠ 5}."
+      },
+      {
+       "id": "answer",
+       "label": "Simplified rational expression",
+       "inputProfile": "expression",
+       "equivalence": "rationalExpression",
+       "expected": "({{N1}}*x+({{N0}}))/((x-({{r}}))*(x-({{s}})))"
+      }
+     ],
+     "solutionReview": {
+      "headline": "Rewrite both fractions over the LCD ${{r|xshift}}{{s|xshift}}$, add the numerators, and keep both original restrictions.",
+      "reasoning": [
+       "The denominators $x{{neg_r|term}}$ and $x{{neg_s|term}}$ share no factor, so the LCD is their product ${{r|xshift}}{{s|xshift}}$.",
+       "Give each numerator the factor its denominator is missing: $\\frac{{{A}}}{x{{neg_r|term}}}+\\frac{{{B}}}{x{{neg_s|term}}}=\\frac{{{A}}{{s|xshift}}+{{B|coef}}{{r|xshift}}}{{{r|xshift}}{{s|xshift}}}$.",
+       "Expand and combine like terms: ${{A}}{{s|xshift}}+{{B|coef}}{{r|xshift}}={{A|coef}}x{{mAs|term}}{{B|xterm}}{{mBr|term}}={{N1|coef}}x{{N0|term}}$.",
+       "At $x={{r}}$ only ${{A}}{{s|xshift}}$ survives, giving {{atR}}; at $x={{s}}$ only ${{B}}{{r|xshift}}$ survives, giving {{atS}}. Neither is 0, so nothing cancels; the original denominators still give $x\\ne{{r}}$ and $x\\ne{{s}}$."
+      ],
+      "commonError": "Adding numerators and denominators straight across, or forgetting to multiply ${{B}}$ by $x{{neg_r|term}}$ before combining like terms.",
+      "answerSummary": "Numerator ${{N1|coef}}x{{N0|term}}$; answer $\\frac{{{N1|coef}}x{{N0|term}}}{{{r|xshift}}{{s|xshift}}}$ with $x\\ne{{r}}$ and $x\\ne{{s}}$."
+     },
+     "attemptFeedback": [
+      "Do not add denominators; rewrite both fractions over the LCD first."
+     ],
+     "supportHints": [
+      "For two different linear denominators, the LCD contains both factors."
+     ],
+     "generator": {
+      "parameters": {
+       "A": {
+        "type": "int",
+        "min": -7,
+        "max": 7,
+        "exclude": [
+         0
+        ]
+       },
+       "B": {
+        "type": "int",
+        "min": -7,
+        "max": 7,
+        "exclude": [
+         0
+        ]
+       },
+       "r": {
+        "type": "int",
+        "min": -6,
+        "max": 6,
+        "exclude": [
+         0
+        ]
+       },
+       "s": {
+        "type": "int",
+        "min": -6,
+        "max": 6,
+        "exclude": [
+         0
+        ]
+       }
+      },
+      "derived": {
+       "N1": "A+B",
+       "N0": "-A*s-B*r",
+       "mAs": "-A*s",
+       "mBr": "-B*r",
+       "atR": "A*(r-s)",
+       "atS": "B*(s-r)",
+       "neg_r": "-r",
+       "neg_s": "-s"
+      },
+      "constraints": [
+       "r!=s",
+       "N1!=0"
+      ]
+     }
+    }
+   ]
+  }
+ },
+ {
+  "fault": "a third of the height is right too",
+  "kind": "two right options",
+  "place": "option",
+  "bank": "asvab",
+  "document": {
+   "id": "mm_asvab_mk_8_6B_thirding_the_radius",
+   "active": true,
+   "courseId": "grade8",
+   "familyId": "mathmaster:asvab:mk:8.6B:thirding-the-radius",
+   "familyVersion": 2,
+   "questionType": "multipleChoice",
+   "activityRole": "practice",
+   "difficultyBand": 3,
+   "dok": 3,
+   "calculatorPolicy": "none",
+   "examCalculatorMode": "none",
+   "assessedConstruct": "8.6B",
+   "taskType": "errorAnalysis",
+   "representation": "verbal",
+   "prompt": "For a cone a student divides the radius by three and then uses the cylinder formula. What is wrong?",
+   "solutionReview": {
+    "headline": "Divide the volume by three, not one of the lengths.",
+    "reasoning": [
+     "A radius of ${{r}}$ cut to ${{third}}$ is squared, so the base shrinks nine times over rather than three.",
+     "The third belongs at the end, to the finished volume."
+    ],
+    "answerSummary": "The volume is ${{right}}\\pi$."
+   },
+   "attemptFeedback": [
+    "Dividing the radius by three divides the base by nine."
+   ],
+   "supportHints": [
+    "What does squaring do to a thirded radius?"
+   ],
+   "generator": {
+    "parameters": {
+     "r": {
+      "type": "int",
+      "min": 3,
+      "max": 12,
+      "step": 3
+     },
+     "e": {
+      "type": "int",
+      "min": 1,
+      "max": 6
+     }
+    },
+    "derived": {
+     "h": "3*e",
+     "right": "r*r*e",
+     "wrong": "r*r*e/3",
+     "third": "r/3"
+    },
+    "constraints": []
+   },
+   "assessmentItemFormat": "multipleChoice",
+   "choices": [
+    {
+     "id": "choice-a",
+     "label": "The radius should be divided by nine, because it is squared.",
+     "error": "exponentError"
+    },
+    {
+     "id": "choice-b",
+     "label": "The thirding applies to the volume, not the radius: that gives ${{wrong}}\\pi$ instead of ${{right}}\\pi$."
+    },
+    {
+     "id": "choice-c",
+     "label": "Nothing is wrong, because dividing the radius divides the volume too.",
+     "error": "operationInverted"
+    },
+    {
+     "id": "choice-d",
+     "label": "The height should be divided by three instead of the radius.",
+     "error": "partialTotal"
+    }
+   ],
+   "responseFields": [
+    {
+     "id": "answer",
+     "label": "Choose the correct answer",
+     "inputProfile": "choice",
+     "expected": "choice-b"
+    }
+   ],
+   "ccmrChallengeTier": 1,
+   "ccmrFamilyRole": "direct"
+  }
+ },
+ {
+  "fault": "a cube",
+  "kind": "two right options",
+  "place": "option",
+  "bank": "asvab",
+  "document": {
+   "id": "mm_asvab_mk_7_9D_what_the_net_of_a_box_holds",
+   "active": true,
+   "courseId": "grade7",
+   "familyId": "mathmaster:asvab:mk:7.9D:what-the-net-of-a-box-holds",
+   "familyVersion": 2,
+   "questionType": "multipleChoice",
+   "activityRole": "practice",
+   "difficultyBand": 2,
+   "dok": 2,
+   "calculatorPolicy": "none",
+   "examCalculatorMode": "none",
+   "assessedConstruct": "7.9D",
+   "taskType": "interpretation",
+   "representation": "verbal",
+   "prompt": "A net of a rectangular prism is laid flat. What does it show?",
+   "solutionReview": {
+    "headline": "A box net is three pairs of matching rectangles.",
+    "reasoning": [
+     "Opposite faces of a box match, so the six rectangles form three pairs.",
+     "Between them they cover ${{total}}$ square cm."
+    ],
+    "answerSummary": "Six faces, three pairs, ${{total}}$ square cm."
+   },
+   "attemptFeedback": [
+    "All six would only match on a cube."
+   ],
+   "supportHints": [
+    "Which faces of a box are the same as each other?"
+   ],
+   "generator": {
+    "parameters": {
+     "l": {
+      "type": "int",
+      "min": 2,
+      "max": 10
+     },
+     "w": {
+      "type": "int",
+      "min": 2,
+      "max": 10
+     },
+     "h": {
+      "type": "int",
+      "min": 2,
+      "max": 10
+     }
+    },
+    "derived": {
+     "faces": "l*w+l*h+w*h",
+     "total": "2*(l*w+l*h+w*h)"
+    },
+    "constraints": []
+   },
+   "assessmentItemFormat": "multipleChoice",
+   "choices": [
+    {
+     "id": "choice-a",
+     "label": "Three rectangles in all, covering ${{faces}}$ square cm.",
+     "error": "forgotFinalStep"
+    },
+    {
+     "id": "choice-b",
+     "label": "Four rectangles and two squares, whatever the measurements.",
+     "error": "operationInverted"
+    },
+    {
+     "id": "choice-c",
+     "label": "Six rectangles in three matching pairs, covering ${{total}}$ square cm."
+    },
+    {
+     "id": "choice-d",
+     "label": "Six rectangles all the same size, covering ${{total}}$ square cm.",
+     "error": "partialTotal"
+    }
+   ],
+   "responseFields": [
+    {
+     "id": "answer",
+     "label": "Choose the correct answer",
+     "inputProfile": "choice",
+     "expected": "choice-c"
+    }
+   ],
+   "ccmrChallengeTier": 1,
+   "ccmrFamilyRole": "direct"
+  }
+ },
+ {
+  "fault": "nothing says below is negative",
+  "kind": "two right options",
+  "place": "option",
+  "bank": "asvab",
+  "document": {
+   "id": "mm_asvab_mk_7_3A_balance_after_weekly_falls",
+   "active": true,
+   "courseId": "grade7",
+   "familyId": "mathmaster:asvab:mk:7.3A:balance-after-weekly-falls",
+   "familyVersion": 3,
+   "questionType": "multipleChoice",
+   "activityRole": "practice",
+   "difficultyBand": 3,
+   "dok": 2,
+   "calculatorPolicy": "none",
+   "examCalculatorMode": "none",
+   "assessedConstruct": "7.3A",
+   "taskType": "application",
+   "representation": "context",
+   "prompt": "A water level is ${{b}}$ cm above a mark and falls ${{fall}}$ cm a week for ${{w}}$ weeks. Where is it now, in cm from the mark?",
+   "solutionReview": {
+    "headline": "Work out the total loss, then take it off the start.",
+    "reasoning": [
+     "${{w}}$ weeks at ${{fall}}$ cm lower the level by ${{lost}}$ cm.",
+     "Starting from ${{b}}$ that leaves ${{answer}}$."
+    ],
+    "answerSummary": "It is at ${{answer}}$ cm. A negative value is below the mark."
+   },
+   "attemptFeedback": [
+    "The distance it fell is not where it ends."
+   ],
+   "supportHints": [
+    "How far does it fall in total?"
+   ],
+   "generator": {
+    "parameters": {
+     "b": {
+      "type": "int",
+      "min": 10,
+      "max": 50
+     },
+     "q": {
+      "type": "int",
+      "min": 11,
+      "max": 99
+     },
+     "w": {
+      "type": "int",
+      "min": 2,
+      "max": 9
+     }
+    },
+    "derived": {
+     "fall": "q/10",
+     "lost": "q*w/10",
+     "answer": "(10*b-q*w)/10",
+     "d_signError": "(10*b+q*w)/10",
+     "d_forgotFinalStep": "(0-q*w)/10",
+     "d_ratioReversed": "(q*w-10*b)/10"
+    },
+    "constraints": [
+     "answer!=d_signError",
+     "answer!=d_forgotFinalStep",
+     "answer!=d_ratioReversed",
+     "d_signError!=d_forgotFinalStep",
+     "d_signError!=d_ratioReversed",
+     "d_forgotFinalStep!=d_ratioReversed"
+    ]
+   },
+   "assessmentItemFormat": "multipleChoice",
+   "choices": [
+    {
+     "id": "choice-a",
+     "label": "${{d_forgotFinalStep}}$",
+     "error": "forgotFinalStep"
+    },
+    {
+     "id": "choice-b",
+     "label": "${{d_signError}}$",
+     "error": "signError"
+    },
+    {
+     "id": "choice-c",
+     "label": "${{answer}}$"
+    },
+    {
+     "id": "choice-d",
+     "label": "${{d_ratioReversed}}$",
+     "error": "ratioReversed"
+    }
+   ],
+   "responseFields": [
+    {
+     "id": "answer",
+     "label": "Choose the correct answer",
+     "inputProfile": "choice",
+     "expected": "choice-c"
+    }
+   ],
+   "ccmrChallengeTier": 1,
+   "ccmrFamilyRole": "direct"
+  }
+ },
+ {
+  "fault": "4π, not the 4π",
+  "kind": "arithmetic does not hold",
+  "place": "option",
+  "bank": "asvab",
+  "document": {
+   "id": "mm_asvab_mk_8_6A_circumference_used_as_the_base",
+   "active": true,
+   "courseId": "grade8",
+   "familyId": "mathmaster:asvab:mk:8.6A:circumference-used-as-the-base",
+   "familyVersion": 2,
+   "questionType": "multipleChoice",
+   "activityRole": "practice",
+   "difficultyBand": 3,
+   "dok": 3,
+   "calculatorPolicy": "none",
+   "examCalculatorMode": "none",
+   "assessedConstruct": "8.6A",
+   "taskType": "errorAnalysis",
+   "representation": "verbal",
+   "prompt": "A student puts the distance round the base in for $B$ in $V = Bh$. What is wrong?",
+   "solutionReview": {
+    "headline": "Check the units before checking the arithmetic.",
+    "reasoning": [
+     "A length times a height gives an area, not a volume: ${{wrong}}\\pi$ is the curved surface.",
+     "Using the base area ${{rsq}}\\pi$ gives the volume ${{vol}}\\pi$."
+    ],
+    "answerSummary": "$B$ is the base area."
+   },
+   "attemptFeedback": [
+    "Describing the same circle does not make two measurements interchangeable."
+   ],
+   "supportHints": [
+    "What does a length times a height measure?"
+   ],
+   "generator": {
+    "parameters": {
+     "r": {
+      "type": "int",
+      "min": 2,
+      "max": 12
+     },
+     "h": {
+      "type": "int",
+      "min": 3,
+      "max": 20
+     }
+    },
+    "derived": {
+     "rsq": "r*r",
+     "twoR": "2*r",
+     "vol": "r*r*h",
+     "wrong": "2*r*h"
+    },
+    "constraints": []
+   },
+   "assessmentItemFormat": "multipleChoice",
+   "choices": [
+    {
+     "id": "choice-a",
+     "label": "The distance round is right but should be halved first.",
+     "error": "partialTotal"
+    },
+    {
+     "id": "choice-b",
+     "label": "Nothing is wrong, because both describe the base.",
+     "error": "operationInverted"
+    },
+    {
+     "id": "choice-c",
+     "label": "$B$ must be an area: ${{rsq}}\\pi$, not the ${{twoR}}\\pi$ round the outside."
+    },
+    {
+     "id": "choice-d",
+     "label": "The height should be squared instead, to make up the difference.",
+     "error": "exponentError"
+    }
+   ],
+   "responseFields": [
+    {
+     "id": "answer",
+     "label": "Choose the correct answer",
+     "inputProfile": "choice",
+     "expected": "choice-c"
+    }
+   ],
+   "ccmrChallengeTier": 1,
+   "ccmrFamilyRole": "direct"
+  }
+ },
+ {
+  "fault": "at 90 degrees",
+  "kind": "two options alike",
+  "place": "option",
+  "bank": "asvab",
+  "document": {
+   "id": "mm_asvab_mk_8_8D_angles_on_a_transversal",
+   "active": true,
+   "courseId": "grade8",
+   "familyId": "mathmaster:asvab:mk:8.8D:angles-on-a-transversal",
+   "familyVersion": 2,
+   "questionType": "multipleChoice",
+   "activityRole": "practice",
+   "difficultyBand": 2,
+   "dok": 2,
+   "calculatorPolicy": "none",
+   "examCalculatorMode": "none",
+   "assessedConstruct": "8.8D",
+   "taskType": "conceptual",
+   "representation": "verbal",
+   "prompt": "Parallel lines are cut by a transversal and one angle measures ${{a}}^\\circ$. Which statement is true?",
+   "solutionReview": {
+    "headline": "Corresponding angles match; co-interior angles make a straight line.",
+    "reasoning": [
+     "Sliding along the transversal carries an angle onto its corresponding partner unchanged.",
+     "A co-interior angle sits beside that partner on a straight line, so it makes up ${{supp}}$."
+    ],
+    "answerSummary": "${{a}}^\\circ$ and ${{supp}}^\\circ$."
+   },
+   "attemptFeedback": [
+    "The eight angles come in two sizes, not one."
+   ],
+   "supportHints": [
+    "Which pairs are equal and which pairs add to a straight line?"
+   ],
+   "generator": {
+    "parameters": {
+     "a": {
+      "type": "int",
+      "min": 25,
+      "max": 155
+     }
+    },
+    "derived": {
+     "supp": "180-a",
+     "twice": "2*a"
+    },
+    "constraints": []
+   },
+   "assessmentItemFormat": "multipleChoice",
+   "choices": [
+    {
+     "id": "choice-a",
+     "label": "Every angle formed is ${{a}}^\\circ$, because the lines are parallel.",
+     "error": "partialTotal"
+    },
+    {
+     "id": "choice-b",
+     "label": "Each corresponding angle is ${{twice}}^\\circ$, twice the one given.",
+     "error": "operationInverted"
+    },
+    {
+     "id": "choice-c",
+     "label": "Each corresponding angle is ${{supp}}^\\circ$, and each co-interior angle is ${{a}}^\\circ$.",
+     "error": "ratioReversed"
+    },
+    {
+     "id": "choice-d",
+     "label": "Each corresponding angle is also ${{a}}^\\circ$, and each co-interior angle is ${{supp}}^\\circ$."
+    }
+   ],
+   "responseFields": [
+    {
+     "id": "answer",
+     "label": "Choose the correct answer",
+     "inputProfile": "choice",
+     "expected": "choice-d"
+    }
+   ],
+   "ccmrChallengeTier": 1,
+   "ccmrFamilyRole": "direct"
+  }
+ },
+ {
+  "fault": "180, not 180",
+  "kind": "arithmetic does not hold",
+  "place": "option",
+  "bank": "asvab",
+  "document": {
+   "id": "mm_asvab_mk_8_8D_corresponding_called_supplementary",
+   "active": true,
+   "courseId": "grade8",
+   "familyId": "mathmaster:asvab:mk:8.8D:corresponding-called-supplementary",
+   "familyVersion": 2,
+   "questionType": "multipleChoice",
+   "activityRole": "practice",
+   "difficultyBand": 3,
+   "dok": 3,
+   "calculatorPolicy": "none",
+   "examCalculatorMode": "none",
+   "assessedConstruct": "8.8D",
+   "taskType": "errorAnalysis",
+   "representation": "verbal",
+   "prompt": "A student says corresponding angles on a transversal add to $180^\\circ$. What is wrong?",
+   "solutionReview": {
+    "headline": "Equal and supplementary are different relationships.",
+    "reasoning": [
+     "Corresponding angles sit in matching positions and are equal.",
+     "The pairs that add to $180^\\circ$ are the co-interior ones, ${{a}}$ with ${{supp}}$."
+    ],
+    "answerSummary": "Corresponding angles are equal."
+   },
+   "attemptFeedback": [
+    "Only some of the pairs are supplementary."
+   ],
+   "supportHints": [
+    "Which pair sits on a straight line together?"
+   ],
+   "generator": {
+    "parameters": {
+     "a": {
+      "type": "int",
+      "min": 25,
+      "max": 155
+     }
+    },
+    "derived": {
+     "supp": "180-a",
+     "twiceA": "2*a"
+    },
+    "constraints": []
+   },
+   "assessmentItemFormat": "multipleChoice",
+   "choices": [
+    {
+     "id": "choice-a",
+     "label": "They add to $360^\\circ$, because there are two lines.",
+     "error": "arithmeticSlip"
+    },
+    {
+     "id": "choice-b",
+     "label": "They are equal only when the transversal is perpendicular.",
+     "error": "partialTotal"
+    },
+    {
+     "id": "choice-c",
+     "label": "Corresponding angles are equal: two of ${{a}}^\\circ$ total ${{twiceA}}^\\circ$, not $180^\\circ$."
+    },
+    {
+     "id": "choice-d",
+     "label": "Nothing is wrong, because all angle pairs on a transversal are supplementary.",
+     "error": "operationInverted"
+    }
+   ],
+   "responseFields": [
+    {
+     "id": "answer",
+     "label": "Choose the correct answer",
+     "inputProfile": "choice",
+     "expected": "choice-c"
+    }
+   ],
+   "ccmrChallengeTier": 1,
+   "ccmrFamilyRole": "direct"
+  }
+ },
+ {
+  "fault": "a bracket is lost",
+  "kind": "unbalanced bracket",
+  "place": "*",
+  "bank": "digitalSAT",
+  "document": {
+   "id": "mm_sat_A_10A_challenge_2_equivalent-sum-parameter_v21",
+   "active": true,
+   "courseId": "algebra1",
+   "familyId": "mathmaster:sat:A.10A:ccmr-challenge-equivalent-sum-parameter",
+   "familyVersion": 2,
+   "questionType": "response",
+   "activityRole": "practice",
+   "difficultyBand": 4,
+   "dok": 2,
+   "calculatorPolicy": "graphing",
+   "assessedConstruct": "A.10A",
+   "taskType": "parameterReasoning",
+   "representation": "symbolic",
+   "ccmrChallengeTier": 2,
+   "ccmrFamilyRole": "challenge",
+   "prompt": "For all values of $x$, $({{p|coef}}x{{r|term}}){{q|xterm}}{{s|term}})=kx{{constant|term}}$. What is the value of $k$?",
+   "generator": {
+    "parameters": {
+     "p": {
+      "type": "int",
+      "min": -10,
+      "max": 10,
+      "exclude": [
+       -1,
+       0,
+       1
+      ]
+     },
+     "r": {
+      "type": "int",
+      "min": 1,
+      "max": 9
+     },
+     "q": {
+      "type": "int",
+      "min": -9,
+      "max": 9,
+      "exclude": [
+       -1,
+       0,
+       1
+      ]
+     },
+     "s": {
+      "type": "int",
+      "min": 1,
+      "max": 9
+     }
+    },
+    "derived": {
+     "constant": "r+s",
+     "k": "p+q",
+     "dSubtracted": "p-q",
+     "dFirstOnly": "p",
+     "dSecondOnly": "q"
+    },
+    "constraints": [
+     "p!=q",
+     "p!=2*q",
+     "constant!=0"
+    ]
+   },
+   "attemptFeedback": [
+    "Use the algebraic structure of the expression and preserve equivalence."
+   ],
+   "supportHints": [
+    "Combine like terms, distribute, factor, or simplify the radical structure as appropriate."
+   ],
+   "solutionReview": {
+    "headline": "Match coefficients on each side.",
+    "reasoning": [
+     "The $x$-terms combine to $({{p}}){{q|term}}={{k}}$.",
+     "Equivalence for all $x$ forces $k={{k}}$."
+    ],
+    "answerSummary": "$k={{k}}$"
+   },
+   "assessmentItemFormat": "multipleChoice",
+   "responseFields": [
+    {
+     "id": "answer",
+     "label": "Choose the correct answer",
+     "inputProfile": "choice",
+     "expected": "choice-c"
+    }
+   ],
+   "choices": [
+    {
+     "id": "choice-c",
+     "label": "{{k}}"
+    },
+    {
+     "id": "choice-d",
+     "label": "{{dSubtracted}}"
+    },
+    {
+     "id": "choice-a",
+     "label": "{{dFirstOnly}}"
+    },
+    {
+     "id": "choice-b",
+     "label": "{{dSecondOnly}}"
+    }
+   ]
+  }
+ },
+ {
+  "fault": "undo the addition, of a subtraction",
+  "kind": "hint points the wrong way",
+  "place": "hint",
+  "bank": "grade7",
+  "document": {
+   "id": "mm_gen_7_7_10B_equation-point",
+   "active": true,
+   "courseId": "grade7",
+   "familyId": "mathmaster:7.10B:gen-equation-point",
+   "familyVersion": 2,
+   "questionType": "response",
+   "activityRole": "practice",
+   "difficultyBand": 4,
+   "dok": 2,
+   "calculatorPolicy": "inherit",
+   "assessedConstruct": "7.10B",
+   "taskType": "representationTranslation",
+   "representation": "symbolic",
+   "prompt": "Solve the symbolic equation ${{m}}x+{{b}}={{rhs}}$. Which coordinate would be the single solution point on a number line?",
+   "responseFields": [
+    {
+     "id": "answer",
+     "label": "Answer",
+     "inputProfile": "number",
+     "expected": "{{v}}"
+    }
+   ],
+   "solutionReview": {
+    "headline": "An equation with one solution is represented by one point on the number line.",
+    "reasoning": [
+     "Undo the operations to isolate $x={{v}}$.",
+     "The solution set contains only the point {{v}}."
+    ],
+    "answerSummary": "{{v}}"
+   },
+   "attemptFeedback": [
+    "Recheck the relationship and your operation before trying again."
+   ],
+   "supportHints": [
+    "Undo the addition first. Then undo the multiplication."
+   ],
+   "generator": {
+    "parameters": {
+     "m": {
+      "type": "int",
+      "min": 2,
+      "max": 10
+     },
+     "b": {
+      "type": "int",
+      "min": -10,
+      "max": 10
+     },
+     "v": {
+      "type": "int",
+      "min": -10,
+      "max": 10
+     }
+    },
+    "derived": {
+     "rhs": "m*v+b"
+    }
+   }
+  }
+ },
+ {
+  "fault": "compare the hundredths of 3.60 and 3.14",
+  "kind": "hint points the wrong way",
+  "place": "hint",
+  "bank": "grade8",
+  "document": {
+   "id": "mm_gen_8_8_2B_pi-comparison",
+   "active": true,
+   "courseId": "grade8",
+   "familyId": "mathmaster:8.2B:gen-pi-comparison",
+   "familyVersion": 4,
+   "questionType": "response",
+   "activityRole": "practice",
+   "difficultyBand": 4,
+   "dok": 2,
+   "calculatorPolicy": "inherit",
+   "assessedConstruct": "8.2B",
+   "taskType": "comparison",
+   "representation": "multipleRepresentation",
+   "prompt": "Use $\\pi\\approx3.14$ to compare $\\pi$ with ${{n}}/100$. Which statement is true?",
+   "choices": [
+    {
+     "id": "piSmaller",
+     "label": "$\\pi<{{n}}/100$"
+    },
+    {
+     "id": "piLarger",
+     "label": "$\\pi>{{n}}/100$"
+    }
+   ],
+   "responseFields": [
+    {
+     "id": "answer",
+     "label": "Choose the correct answer",
+     "inputProfile": "choice",
+     "expected": "piSmaller"
+    }
+   ],
+   "solutionReview": {
+    "headline": "A rational decimal approximation lets you compare $\\pi$ with nearby rational numbers.",
+    "reasoning": [
+     "Use $\\pi\\approx3.14$.",
+     "Because {{n}}/100 is greater than 3.14, $\\pi$ is smaller."
+    ],
+    "answerSummary": "$\\pi<{{n}}/100$"
+   },
+   "attemptFeedback": [
+    "Recheck the relationship and your operation before trying again."
+   ],
+   "supportHints": [
+    "Write both numbers as decimals with two places. Then compare the hundredths."
+   ],
+   "generator": {
+    "parameters": {
+     "n": {
+      "type": "int",
+      "min": 315,
+      "max": 390
+     },
+     "scale": {
+      "type": "int",
+      "min": 100,
+      "max": 100
+     }
+    },
+    "constraints": [
+     "n>314"
+    ]
+   }
+  }
+ },
+ {
+  "fault": "undo the addition, of a subtraction",
+  "kind": "hint points the wrong way",
+  "place": "hint",
+  "bank": "grade8",
+  "document": {
+   "id": "mm_gen_8_8_5I_reverse-rate",
+   "active": true,
+   "courseId": "grade8",
+   "familyId": "mathmaster:8.5I:gen-reverse-rate",
+   "familyVersion": 2,
+   "questionType": "response",
+   "activityRole": "practice",
+   "difficultyBand": 3,
+   "dok": 2,
+   "calculatorPolicy": "inherit",
+   "assessedConstruct": "8.5I",
+   "taskType": "reverseReasoning",
+   "representation": "symbolic",
+   "prompt": "A line is $y=mx+{{b}}$ and passes through $({{x}},{{y}})$. Find the slope $m$.",
+   "responseFields": [
+    {
+     "id": "answer",
+     "label": "Answer",
+     "inputProfile": "number",
+     "expected": "{{m}}"
+    }
+   ],
+   "solutionReview": {
+    "headline": "Subtract the intercept and divide by the input to recover the slope.",
+    "reasoning": [
+     "${{y}}-{{b}}={{mx}}$.",
+     "Divide by {{x}} to obtain $m={{m}}$."
+    ],
+    "answerSummary": "{{m}}"
+   },
+   "attemptFeedback": [
+    "Recheck the relationship and your operation before trying again."
+   ],
+   "supportHints": [
+    "Put the point into the equation. Undo the addition first, then the multiplication."
+   ],
+   "generator": {
+    "parameters": {
+     "m": {
+      "type": "int",
+      "min": -8,
+      "max": 8,
+      "exclude": [
+       0
+      ]
+     },
+     "b": {
+      "type": "int",
+      "min": -15,
+      "max": 15
+     },
+     "x": {
+      "type": "int",
+      "min": 2,
+      "max": 8
+     }
+    },
+    "derived": {
+     "y": "m*x+b",
+     "mx": "m*x"
+    }
+   }
+  }
+ },
+ {
+  "fault": "past the ground floor",
+  "kind": "hint points the wrong way",
+  "place": "hint",
+  "bank": "grade6",
+  "document": {
+   "id": "mm_gen_6_6_3C_elevator-subtraction",
+   "active": true,
+   "courseId": "grade6",
+   "familyId": "mathmaster:6.3C:gen-elevator-subtraction",
+   "familyVersion": 2,
+   "questionType": "response",
+   "activityRole": "practice",
+   "difficultyBand": 2,
+   "dok": 1,
+   "calculatorPolicy": "inherit",
+   "assessedConstruct": "6.3C",
+   "taskType": "application",
+   "representation": "multipleRepresentation",
+   "prompt": "An elevator starts on floor ${{start}}$ and moves down ${{drop}}$ floors. The move is modeled by ${{start}}-{{drop}}$. What floor does it reach?",
+   "responseFields": [
+    {
+     "id": "answer",
+     "label": "Answer",
+     "inputProfile": "number",
+     "expected": "{{end}}"
+    }
+   ],
+   "solutionReview": {
+    "headline": "Moving down is modeled by subtracting a positive integer.",
+    "reasoning": [
+     "Compute ${{start}}-{{drop}}={{end}}$.",
+     "The model must preserve both the quantities and the operation described in the situation."
+    ],
+    "answerSummary": "Floor ${{end}}$"
+   },
+   "attemptFeedback": [
+    "Check the relationship in the question before trying again."
+   ],
+   "supportHints": [
+    "Start at the first floor on a number line. Count down one floor at a time, past the ground floor."
+   ],
+   "generator": {
+    "parameters": {
+     "start": {
+      "type": "int",
+      "min": -3,
+      "max": 12
+     },
+     "drop": {
+      "type": "int",
+      "min": 2,
+      "max": 15
+     }
+    },
+    "derived": {
+     "end": "start-drop"
+    }
+   }
+  }
+ },
+ {
+  "fault": "back to 1, for 20+(-20)=0",
+  "kind": "hint points the wrong way",
+  "place": "hint",
+  "bank": "grade6",
+  "document": {
+   "id": "mm_gen_6_6_7D_identity-inverse",
+   "active": true,
+   "courseId": "grade6",
+   "familyId": "mathmaster:6.7D:gen-identity-inverse",
+   "familyVersion": 2,
+   "questionType": "response",
+   "activityRole": "practice",
+   "difficultyBand": 4,
+   "dok": 2,
+   "calculatorPolicy": "inherit",
+   "assessedConstruct": "6.7D",
+   "taskType": "comparison",
+   "representation": "symbolic",
+   "prompt": "For the nonzero number {{a}}, which statement shows the multiplicative inverse property?",
+   "choices": [
+    {
+     "id": "inverse",
+     "label": "${{a}}+(-{{a}})=0$"
+    },
+    {
+     "id": "identity",
+     "label": "${{a}}+0={{a}}$"
+    },
+    {
+     "id": "comm",
+     "label": "${{a}}+x=x+{{a}}$"
+    }
+   ],
+   "responseFields": [
+    {
+     "id": "answer",
+     "label": "Choose the correct answer",
+     "inputProfile": "choice",
+     "expected": "inverse"
+    }
+   ],
+   "solutionReview": {
+    "headline": "Additive inverses combine to zero.",
+    "reasoning": [
+     "${{a}}$ and $-{{a}}$ are opposites, so their sum is zero.",
+     "Put both quantities in the same form or use the same measure before deciding which is greater."
+    ],
+    "answerSummary": "${{a}}+(-{{a}})=0$"
+   },
+   "attemptFeedback": [
+    "Check the relationship in the question before trying again."
+   ],
+   "supportHints": [
+    "Multiplicative tells you the operation. An inverse brings you back to 1."
+   ],
+   "generator": {
+    "parameters": {
+     "a": {
+      "type": "int",
+      "min": 2,
+      "max": 30
+     }
+    }
+   }
+  }
+ }
+]

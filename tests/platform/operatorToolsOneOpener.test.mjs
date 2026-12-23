@@ -147,6 +147,11 @@ export const REACHES_A_COMPUTED_LOADER = Object.freeze({
   'scripts/sweep-systems-steps.mjs': 'sweeps Systems steps (realItems)',
   'scripts/switch-ledger.mjs': 'the switch ledger: lists the functions codebase (functionsInventory)',
   'scripts/verify-callable-access.mjs': 'checks callable access over the functions codebase (functionsInventory)',
+  'scripts/check-whole-bank.mjs': 'reads the banks and marks them, through lib/pathBankAnswerSweep.mjs and the parity audit\'s lesson list',
+  'scripts/lib/wholeBank/lessonItems.mjs': 'the parity audit\'s list of lesson files',
+  'scripts/lib/wholeBank/pathRows.mjs': 'issues and marks a question through lib/pathBankAnswerSweep.mjs',
+  'scripts/lib/wholeBank/run.mjs': 'the whole-bank check: the two files above',
+  'scripts/lib/wholeBank/worker.mjs': 'the whole-bank check: the two files above',
 });
 
 const scriptFiles = () => codeFilesUnder(repoRoot, 'scripts');
