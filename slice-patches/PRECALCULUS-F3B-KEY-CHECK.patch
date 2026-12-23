@@ -1,0 +1,135 @@
+From fa77132fac405d747a5b2ff8f241989a78ed97b3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 20:55:14 +0000
+Subject: [PATCH] The printed circle's key is compared with its own question
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ tests/browser/newCourseWorksheet.mjs     | 38 +++++++++++++++++++-----
+ tests/browser/newCourseWorksheetMain.jsx | 31 ++++++++++++++-----
+ 2 files changed, 54 insertions(+), 15 deletions(-)
+
+diff --git a/tests/browser/newCourseWorksheet.mjs b/tests/browser/newCourseWorksheet.mjs
+index f18dedc9b..e949643c0 100644
+--- a/tests/browser/newCourseWorksheet.mjs
++++ b/tests/browser/newCourseWorksheet.mjs
+@@ -8,7 +8,8 @@
+  * proofs, and a proof with the most statements and long words, in each of the
+  * three printed copies: the PDF is made (a question taller than a page stops
+  * it), no word of a table is cut off, every corner is named inside its grid,
+- * and a grid's numbers are whole and apart.
++ * and a grid's numbers are whole and apart. A student's circles are empty;
++ * on a key each is compared with its own question, worked by hand here.
+  * What the lines say is tests/platform/newCourseWorksheet.test.mjs.
+  */
+ import assert from 'node:assert/strict';
+@@ -24,21 +25,42 @@ else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw
+ const browser = await chromium.launch(launchOptions);
+ if (shots) mkdirSync(shots, { recursive: true });
+ 
++// What each question's key must show, worked by hand: a turn in marks of 15° or the marks to fill in.
++const CIRCLES = {
++  'Turn the terminal side to 5π/6.': { turn: 10 },
++  'Turn the terminal side to −405°.': { turn: -27 },
++  'A wheel turns clockwise through one and a quarter turns.': { turn: -30 },
++  'Draw any angle coterminal with 7π/4.': { turn: 21 },
++  'Turn the terminal side to 6π.': { turn: 72 },
++  '0 ≤ θ < 2π, where sin θ': { marks: [14, 22] },
++  '0 ≤ θ < 2π, with reference angle π/3.': { marks: [4, 8, 16, 20] },
++};
++
+ for (const mode of ['student', 'answerKey', 'teacher']) {
+   const page = await browser.newPage({ viewport: { width: 900, height: 1100 } });
+   await page.goto(`${origin}/tests/browser/newCourseWorksheet.html?mode=${mode}`);
+   await page.waitForFunction(() => window.__mmPrinted || window.__mmPrintError, null, { timeout: 240000 });
+   assert.equal(await page.evaluate(() => window.__mmPrintError || ''), '', mode);
+-  const { questions, pageCount, gridNumbers, wrong, corners, circles } = await page.evaluate(() => window.__mmPrinted);
++  const { questions, pageCount, gridNumbers, wrong, corners, drawings } = await page.evaluate(() => window.__mmPrinted);
+   assert.deepEqual(wrong, [], mode);
+   assert.ok(gridNumbers > 50, `${mode}: ${gridNumbers} numbers on the grids`);
+   assert.ok(['A', 'B', 'C', 'A′', 'B′', 'C′', 'A′′'].every((name) => name === 'A′′' ? corners.includes(name) === (mode !== 'student') : corners.includes(name)), `${mode}: the corners named are ${corners.join(' ')}`);
+-  // Seven circles. A student's is empty; the key fills one mark for a turn, and every angle that fits.
+-  const filled = circles.map((circle) => circle.filled).sort();
+-  if (mode === 'student') assert.ok(filled.length >= 3 && filled.every((count) => count === 0), `a student's circles are empty: ${filled}`);
+-  else assert.deepEqual(filled, [1, 1, 1, 1, 1, 2, 4], `${mode}: marks filled in`);
+-  assert.equal(circles.some(({ side }) => side), mode !== 'student', `${mode}: a turn is drawn on the key alone`);
+-  circles.forEach(({ width }) => assert.ok(width >= 300, `${mode}: a circle ${width}px wide`));
++  // Every circle, found by its question's own words.
++  assert.equal(drawings.length, Object.keys(CIRCLES).length, `${mode}: a drawing for each question`);
++  const showing = (prompt) => { const found = drawings.filter(({ says }) => says.includes(prompt)); assert.equal(found.length, 1, `${mode}: ${prompt}`); return found[0]; };
++  drawings.forEach(({ says, width, lines }) => { assert.ok(width >= 300, `${mode}: ${width}px wide: ${says}`); assert.equal(lines, 0, `${mode}: the drawing is the place to answer, with no empty box under it: ${says}`); });
++  for (const [prompt, { turn, marks }] of Object.entries(CIRCLES)) {
++    const { filled, side, turn: drawn, tip, points } = showing(prompt);
++    if (mode === 'student') assert.deepEqual([filled, side, drawn, points], [[], null, null, null], `a student's circle is empty: ${prompt}`);
++    else if (marks) assert.deepEqual([filled, side, drawn, points], [marks, null, null, null], `${mode}: ${prompt}`);
++    else {
++      const ends = ((turn % 24) + 24) % 24;
++      assert.deepEqual(filled, [ends], `${mode}: the mark filled in: ${prompt}`);
++      assert.ok(Math.abs((((side - ends) % 24) + 36) % 24 - 12) < 0.01, `${mode}: the side is drawn at ${side}, not ${ends}: ${prompt}`);
++      assert.ok(Math.abs(drawn - turn) < 0.05, `${mode}: the curve turns ${drawn} marks, not ${turn}: ${prompt}`);
++      assert.ok(tip < 0.1 && points === Math.sign(turn), `${mode}: the arrow is at the curve's end and points the way it turns: ${prompt}`);
++    }
++  }
+   const pages = page.locator('img[data-printed-page]');
+   assert.equal(await pages.count(), pageCount);
+   if (shots) for (let index = 0; index < pageCount; index += 1) await pages.nth(index).screenshot({ path: path.join(shots, `${mode}-${index + 1}.png`) });
+diff --git a/tests/browser/newCourseWorksheetMain.jsx b/tests/browser/newCourseWorksheetMain.jsx
+index f8cd0d839..714970eed 100644
+--- a/tests/browser/newCourseWorksheetMain.jsx
++++ b/tests/browser/newCourseWorksheetMain.jsx
+@@ -28,7 +28,25 @@ const questions = [...Object.values(PROOF_ITEMS), twelve, { ...twelve, mode: 'li
+   const wrong = new Set();
+   const corners = new Set();
+   let gridNumbers = 0;
+-  const circles = new Map();
++  // What each circle shows, by the words on its question's card.
++  const drawings = new Map();
++  const spots = (line) => line.getAttribute('points').split(' ').map((pair) => pair.split(',').map(Number));
++  /** Marks (15°) counterclockwise from the positive x-axis, of a place on the circle's drawing, 400 wide. */
++  const markOf = ([x, y]) => (Math.atan2(200 - y, x - 200) * 12) / Math.PI;
++  /** The marks gone through from place to place, whole turns and direction counted. */
++  const turned = (places) => places.slice(1).reduce((sum, place, index) => { const by = markOf(place) - markOf(places[index]); return sum + (by > 12 ? by - 24 : by < -12 ? by + 24 : by); }, 0);
++  const circleShows = (svg) => {
++    const side = svg.querySelector('[data-circle-side]');
++    const [curve, arrow] = [...svg.querySelectorAll('polyline')].map(spots);
++    return {
++      filled: [...svg.querySelectorAll('[data-circle-mark]')].filter((node) => node.getAttribute('fill') === '#202124').map((node) => Math.round(((markOf([Number(node.getAttribute('cx')), Number(node.getAttribute('cy'))]) + 24) % 24) * 100) / 100),
++      side: side ? markOf(['x2', 'y2'].map((name) => Number(side.getAttribute(name)))) : null,
++      turn: curve ? turned(curve) : null,
++      // From the curve's start to the arrow's tip, and from the arrow's tail to its tip: the way it points.
++      tip: arrow ? Math.hypot(arrow[1][0] - curve.at(-1)[0], arrow[1][1] - curve.at(-1)[1]) : null,
++      points: arrow ? Math.sign(turned([arrow[0], arrow[1]]) + turned([arrow[2], arrow[1]])) : null,
++    };
++  };
+   const watch = setInterval(() => {
+     document.querySelectorAll('article td, article th').forEach((cell) => { if (cell.scrollWidth > cell.clientWidth + 1) wrong.add(`cut off: ${cell.textContent}`); });
+     document.querySelectorAll('article svg').forEach((svg) => {
+@@ -42,12 +60,11 @@ const questions = [...Object.values(PROOF_ITEMS), twelve, { ...twelve, mode: 'li
+         if (over) wrong.add(`printed over each other: ${says} and ${over.says}`);
+       });
+       const labels = [...svg.querySelectorAll('[data-circle-label]')].map((node) => ({ says: node.textContent, box: node.getBoundingClientRect() }));
+-      if (svg.getAttribute('aria-label') === 'Unit circle' && board.width) {
+-        const filled = svg.querySelectorAll('[data-circle-mark][fill="#202124"]').length;
+-        circles.set(svg.outerHTML, { labels: labels.length, filled, side: Boolean(svg.querySelector('[data-circle-side]')), width: Math.round(board.width) });
+-      }
++      const shows = svg.getAttribute('aria-label') === 'Unit circle' && circleShows;
++      const card = svg.closest('article');
++      if (shows && card && board.width) drawings.set(card.textContent, { says: card.textContent, width: Math.round(board.width), lines: [...card.querySelectorAll('div')].filter((node) => node.style.backgroundImage.startsWith('repeating-linear-gradient')).length, ...shows(svg) });
+       labels.forEach(({ says, box }, index) => {
+-        if (box.left < board.left || box.right > board.right || box.top < board.top || box.bottom > board.bottom) wrong.add(`outside the circle's drawing: ${says}`);
++        if (box.left < board.left || box.right > board.right || box.top < board.top || box.bottom > board.bottom) wrong.add(`outside its drawing: ${says}`);
+         const over = labels.slice(index + 1).find(({ box: other }) => box.left < other.right && other.left < box.right && box.top + 3 < other.bottom - 3 && other.top + 3 < box.bottom - 3);
+         if (over) wrong.add(`printed over each other: ${says} and ${over.says}`);
+       });
+@@ -71,5 +88,5 @@ const questions = [...Object.values(PROOF_ITEMS), twelve, { ...twelve, mode: 'li
+     document.body.append(page);
+     await page.decode();
+   }
+-  window.__mmPrinted = { questions: questions.length, pageCount, gridNumbers, wrong: [...wrong], corners: [...corners].sort(), circles: [...circles.values()] };
++  window.__mmPrinted = { questions: questions.length, pageCount, gridNumbers, wrong: [...wrong], corners: [...corners].sort(), drawings: [...drawings.values()] };
+ })().catch((error) => { window.__mmPrintError = String(error); });
+
+base-commit: 810158ec519c3a364a6de018bbc5c5d579ff69cf
+-- 
+2.43.0
+
