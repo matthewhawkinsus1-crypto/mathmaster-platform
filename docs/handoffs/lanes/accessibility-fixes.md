@@ -168,3 +168,4 @@ Three patches in `slice-patches/report-gaps/`: the sign-in screen in the automat
 - The support line on an assignment (a row of short chips) and the case review's per-assignment line say "provided" without the words of patch R (audit six). A shorter form would be new wording for the owner.
 - With "Decluttered interface" the points go from every student screen, a little wider than the owner's list (a question and Home): one bar draws them.
 - On a question the page opens scrolled a little, so the lesson's due date can stand just above the window, with or without this support. Main does the same.
+- The lesson-notes PDF says its language is English. Notes written in Spanish would be read with English sounds (WCAG 3.1.1; audit nine). Notes have no language of their own to read it from yet.
