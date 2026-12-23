@@ -1569,6 +1569,34 @@ They run on the fifteen after the present list, on the same main and tree (`c31c
 
 **The emulator suites were short too.** `full-platform-suite.yml` runs 38 emulator commands besides the platform tests; this lane ran `test:rules` and `test:callable-isolation`, and `test-cycle-certification` by itself. By their imports, none of the 38 loads a file the fifteen change (all are screens, their styles and tests), so a red there would not come from them. The rest are run after the browser jobs, one at a time.
 
+# Part 32: main moved to `716113f5d045` (23 December, 18:18 UTC)
+
+**All fifteen apply unchanged, every sha256 the same.** The merge changes two marking files under `functions/shared`, their ledger records, a note and one new test; no patch here touches them. The new test passes on the fifteen: 8 of 8, exit 0. The ledger exits 0 for every row, and `ledger:switches` exits 0 on the whole stack (full tree `cff6f5a84561dee0cf7e00c2c3d2ff2c75347a4c`).
+
+| Patch | Tree on `716113f5d045` |
+|---|---|
+| TEKS-COURSE-CHOSEN-SAID | `44bfddd1d8bf` |
+| TEKS-PATHWAY-KEEPS-PLACE | `b05bb7421efc` |
+| TEKS-PATHWAY-WORDS | `a41f2aa57e86` |
+| DISCIPLINE-PRESS-SAID | `f29c9db0b2cb` |
+| ATTENDANCE-FIRST-MARK-WORDS | `20125eed04de` |
+| ADD-A-REWARD-NOT-IN-ERROR | `d5d598904d12` |
+| LIVE-ATTENDANCE-KEEPS-PLACE | `8d9a7e130658` |
+| ATTENDANCE-HISTORY-KEEPS-PLACE | `eb622a696179` |
+| QUESTION-TAKES-NO-EARLY-PRESS | `f09f881b483b` |
+| STAAR-REFERENCES-WINDOW-FITS-ALONE | `44d7c4bebc31` |
+| DISCIPLINE-HELD-KEY-ONCE, after PRESS-SAID | `8b54f7541241` |
+| DISCIPLINE-UNDO-KEEPS-PLACE, after PRESS-SAID and with its records join | `43de71680c7d` |
+| REWARD-SUGGESTION-KEEPS-PLACE, after ADD-A-REWARD | `9e106ffd494e` |
+| TEST-QUESTION, after QUESTION | `f4e5f13d4d96` |
+| REPEATED-MESSAGE, after both QUESTION patches | `e37c94db313c` |
+| ATTENDANCE-MARKS-SHARE-ONE-MESSAGE, after those four (the five that land together) | `9658116f353a` |
+| **All fifteen with the two joins** | `cff6f5a84561` |
+
+**Browser jobs: 21 of CI's 72 passed, 0 failed (18:18 UTC).** Six on `dc8f618d28a3` (part 30) and 15 on `c31cb695c453`, tree `d9d1fb5622dc`: `browser-teacher-large-text/3`, `browser-teacher-a11y-sweep` 1 to 3, `browser-accessibility-math-tools-lab-contrast-dark`, `browser-accessibility-new-teacher-view`, `live-challenge-option-b/browser`, both `pass3-test-cycle` jobs, `student-runtime` 1 to 4, `pass3-student-screens`, `accommodation-review`.
+
+The list goes on where it is until its time limit, about 18:55. **What has not finished by then runs once on `716113f5d045`,** the 34 jobs of part 31 among them. If `radical-server-grading` finishes before that, it is run again there, because it marks through the changed files.
+
 # Comparison, all parts
 
 ## Against the conformance report draft
