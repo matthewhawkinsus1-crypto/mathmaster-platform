@@ -15,12 +15,12 @@ index 4ec78c60b..1d1c80aca 100644
    # The secure screens (results, navigation, access parity, the tools' Tab
    # round) against stubbed services. secureResults and secureExamNavigation
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
-index 342c8073a..55b6a8266 100644
+index 6927b4cfe..fe4f653fa 100644
 --- a/scripts/lib/ciAreas.mjs
 +++ b/scripts/lib/ciAreas.mjs
-@@ -315,6 +315,8 @@ export const CI_AREAS = {
-     'tests/browser/teacherWorkflow/fakeTestCycleService.js',
-     'tests/browser/teacherWorkflow/innerScreensFixture.js',
+@@ -317,6 +317,8 @@ export const CI_AREAS = {
+     // Its Assignments list and assignment page (slice 3), on the same harness.
+     'tests/browser/newStudentViewScreens.mjs',
      'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
 +    // The Balance: the driver, its page and its config, the switch forced on.
 +    'tests/browser/balanceScale*',

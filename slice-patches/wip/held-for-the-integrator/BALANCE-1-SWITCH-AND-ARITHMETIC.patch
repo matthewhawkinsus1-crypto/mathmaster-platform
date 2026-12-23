@@ -1,5 +1,5 @@
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index fe7fdb22c..48ce4831e 100644
+index 68b37079f..192e6f92a 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -165,6 +165,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
@@ -484,13 +484,13 @@ index 000000000..95aed4207
 +  assert.equal(moveText({ op: 'divide', n: -3 }), 'divide by −3');
 +});
 diff --git a/vite.config.js b/vite.config.js
-index d8a474b91..36da88548 100644
+index 16c5e9072..77b6ba862 100644
 --- a/vite.config.js
 +++ b/vite.config.js
-@@ -10,6 +10,7 @@ import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitc
+@@ -10,6 +10,7 @@ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platfor
+ import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
+ import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
  import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
- import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
- import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
 +import { BALANCE_THAT_BREAKS } from './functions/shared/balanceScaleSwitch.mjs'
  
  /*

@@ -61,7 +61,16 @@ All five patches apply there with the same bytes. Trees after 1 to 4: `12f7a0470
 
 **The ledger as CI runs it** (asked at 11:40 UTC), on the whole stack as one commit: `npm run ledger:switches` exit 0, for patches 1 to 4 and with EXIT-TICKET-TIMING-ENDS and patch 5. No join patch is needed.
 
-Running there, in turn: the plain checks and tools tests, the full platform suite, then CI's browser jobs with the switch off and on.
+**Ran on `5e709c6d28ac`**, patches 1 to 4, switch off: the full platform suite, 22,250 tests, 22,248 pass, 0 fail, 2 skipped; `tests/tools`, 2,053 pass; CI's 16 plain checks, lint and the ledger, exit 0; the tool's emulator tests, 6 pass; the tool's own browser check, 10 of 10. **Certify interactive capabilities:** switch off 0, switch on 0.
+
+### Main moved a third and a fourth time
+
+The lead's rulings (12:55 and 13:16 UTC): the same shape each time, finish what runs and label it; then apply, record the tree, and run the tools tests, the plain checks, the ledger on the whole stack, the near platform tests; on the third also the rules suite and the emulator suites that read a changed file; on the fourth the first load by content. CI's run on `c9734b4b6bbe` (51305968648) is green, 101 passed, 0 failed, 3 skipped, and is the only later main that may be cited.
+
+- **`480698680928`:** all five applied with the same bytes (final tree `4631f5ab8929068866245afbc756f914b66dd468`). None touches `functionsCommon.js`, `testCycleFunctions.js` or the rules.
+- **`474dd9eef5ed`:** `vite.config.js` and `ciAreas.mjs` moved, so **patches 1 and 4 are re-placed**, with the same added lines. Hashes and trees: the held folder's README. Ledger on the whole stack: 0. Off build: 784 files the same as main's by content, first load 0 bytes. On: +13, +247, +259.
+
+Still to come: on `480698680928`, the plain checks, the near platform tests, the rules suite and seven emulator suites (running); then the tools tests, plain checks and near tests on `474dd9eef5ed`; and CI's browser jobs with the switch off and on, which run on `474dd9eef5ed` once the Lab job now running has ended.
 
 ## Where it stands (23 December 2026)
 
