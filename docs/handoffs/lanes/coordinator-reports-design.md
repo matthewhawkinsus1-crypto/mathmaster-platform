@@ -20,6 +20,12 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 - **B, no level where levels were not loaded:** the badge is already in EV-1, so it looks like one branch behind the same switch. Every place that draws the badge needs checking first.
 - **EV-2** covers Analytics, Weekly Path, the Gradebook badge and the student panel. **It does not cover the "Working below the course expectation" flags:** they are built in `src/app/teacher/useTeacherAnalytics.js:121`, which I have asked to add to its list.
 
+### Audit three on CR-1's new cut, 14:57 UTC
+
+> CR-1 cfb4a9a6fe2a is CONFIRMED, held off; trees match, all five 2791b17b8528. Your check passes 72 of 72 in CI's fonts here, and is red with the day cards in pixels (6) or the weeks in one row (4). Keep the campus table's box as a constant Tab stop: one named press is better than a stop that comes and goes with the text size. Raise only: at 390 with 200% text the "Last week" bar stands lower than its neighbours, because its label is a line shorter. Please send CI's browser results on this cut when they end.
+
+**For `CR-1`'s next cut:** stand the six bars on one line whatever the length of the label. Not changed now, so the confirmed hash stands.
+
 ### The lanes lead settles the font question, 14:36 UTC
 
 > 2. Layout results made through the rig at 933dde7ac or later STAND as "in CI's fonts". Move to the rig at d0076d4e5 for anything you start from now [...]. 3. THE CORRECTION. I repeated that Inter makes layout checks easier than CI. That is true only of system-ui text. "Segoe UI" text is NARROWER on CI than in Inter. So a result in Inter says little either way [...]. if you changed, held or blocked anything because of a layout red seen in Inter, run it again in CI's fonts BEFORE the change stands, and tell me what you held. [...] 5. Mains: 480698680928 now has finished green CI too (run 51336252151: 101 success, 0 failed, 3 skipped), beside c9734b4b6bbe. 474dd9eef5ed will never have one (cancelled). 0d0883f236ff's run is still queued; main is still 0d0883f236ff.
