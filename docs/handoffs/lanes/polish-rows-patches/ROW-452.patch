@@ -190,10 +190,10 @@ index 0000000000000000000000000000000000000000..c5ff1c560b12a94357e8e31300f25f46
 +});
 diff --git a/tests/platform/classTwinAndBellTimes.test.mjs b/tests/platform/classTwinAndBellTimes.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..3193e7de23da298ad2c6e1cc21f3ea20ec26aee5
+index 0000000000000000000000000000000000000000..6634b4ef0da2a057ea81950e3b4ce5b6699f4ef4
 --- /dev/null
 +++ b/tests/platform/classTwinAndBellTimes.test.mjs
-@@ -0,0 +1,54 @@
+@@ -0,0 +1,64 @@
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { readFileSync } from 'node:fs';
@@ -230,6 +230,16 @@ index 0000000000000000000000000000000000000000..3193e7de23da298ad2c6e1cc21f3ea20
 +  assert.match(check(withA({ enabled: true, start: '09:00', end: '09:00' })), /after its start time/);
 +  const today = { ...withA({ enabled: true, start: '09:00', end: '' }), modifiedSchedules: { '2026-10-06': { periods: { 'Period 1': { enabled: true, start: '08:00' } } } } };
 +  assert.equal(check(today), 'Not saved. Period 2 has no end time on A Day. Period 1 has no end time in today’s special times. Fix these, then save again.');
++});
++
++// Each on its own, so that a list which leaves one of them out cannot pass.
++test('half-filled times are refused on B Day, and in today’s special times', () => {
++  const half = { enabled: true, start: '09:00', end: '' };
++  const onB = normalizeSchedule({ daySchedules: { A: { periods: {} }, B: { periods: { 'Period 2': half } } } });
++  assert.equal(check(onB), 'Not saved. Period 2 has no end time on B Day. Fix this, then save again.');
++  const special = (date) => ({ ...normalizeSchedule(null), modifiedSchedules: { [date]: { periods: { 'Period 2': half } } } });
++  assert.equal(check(special('2026-10-06')), 'Not saved. Period 2 has no end time in today’s special times. Fix this, then save again.');
++  assert.equal(check(special('2026-10-07')), '', 'another day’s special times are not on this screen');
 +});
 +
 +test('whole times, a period that does not meet, and an untouched schedule save as before', () => {

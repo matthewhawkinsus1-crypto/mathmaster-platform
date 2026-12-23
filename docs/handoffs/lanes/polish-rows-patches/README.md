@@ -6,7 +6,7 @@ All cut for main `0d0883f236ff`; row numbers are the polish walk's. **Every one 
 | --- | --- | --- | --- | --- |
 | 509 | Proctor monitor offers only the buttons the server accepts | none | – | `74f4a8f3afd0` |
 | 472 | Administration checks name the right next step and give plain times | yes | functions | `70b2f505b945` |
-| 452 | A second class of one name and period is asked about; half-filled bell times are not saved | yes | – | `ab180192a8d8` |
+| 452 | A second class of one name and period is asked about; half-filled bell times are not saved | yes | – | `e13775cbed63` |
 | 450 | Roster check makes a class only for a period a student is in | none | functions | `ec15be95fdf4` |
 | N57 | Find takes “goals” to Weekly Path (new teacher view) | none | – | `b446c5487093` |
 | 424 | Administration says what it is for | yes | – | `f2936cee87ba` |
@@ -27,7 +27,22 @@ All cut for main `0d0883f236ff`; row numbers are the polish walk's. **Every one 
 
 **Joining them.** No code clashes. Five switch-ledger files do (`ClassesAdmin.jsx.json`, `App.jsx.json`, `assignmentWorkspaceView.jsx.json`, `saveStatusModel.js.json` and `App.css.json`): keep both sides' entries.
 
-**First load**, each patch built alone on main `0d0883f236ff` (sign-in 133.6 KB, student Home 686.1, teacher Home 797.7): 238, 237 and 322 add 0.1 KB to student Home; 237 and 322 add 0.1 KB to teacher Home; every other patch adds 0.0 to both. Sign-in reads 133.6 or 133.7 throughout. No baseline is raised.
+**First load**, audit eleven's exact gzip bytes (hash names made the same), each patch built alone on main `0d0883f236ff`. Seven rows add bytes, and **each of the seven needs the owner's yes by number**; my earlier tenths of a KB hid four of them and the sign-in share:
+
+| Row | Sign-in | Student Home | Teacher Home |
+| --- | --- | --- | --- |
+| 237 | 0 | +103 | +103 |
+| 322 | +49 | +92 | +92 |
+| 238 | +24 | +61 | +61 |
+| 324 | 0 | +31 | +31 |
+| 485 | 0 | +14 | +22 |
+| 231 | 0 | +19 | +19 |
+| 412 | 0 | +3 | +3 |
+| all twenty joined | +73 | +297 | +305 |
+
+The other thirteen add nothing (426 takes 1 byte off). No baseline is raised.
+
+**Audit eleven** (thirty-fifth round): nineteen TAKE; 452 TAKE WITH CHANGES, for one test. 452 is recut as `e13775cbed63` with that test: half-filled times on B Day, and in today's special times, each on its own. Taking either line out of `bellTimesToFix` now fails it. No source change. **For the owner to know: 450 changes what the roster migration writes (fewer classes).**
 
 **Looked at in a browser with the made-up school:** 231, 234, 237, 238, 322, 388, 412 and 485 (the review; not the live tile). **Not looked at with the fix in:** 454, 324 and N69, which rest on their tests.
 
@@ -80,6 +95,7 @@ Not repeated here: the smaller hover and error texts of 342 and 426; they are in
 
 - 322: the closed message is no longer hidden, and the box already refused typing. Only its look and the line under it were wrong.
 - 412: at 200% text the answer can be read at 1366 by 768, 1280 by 600 and 390 by 844. The bar still covers the lower edge of the answer box at 1366 by 768. Only “Show progress” is changed.
+- 509 and the polish fixes lane's TEKS-AND-TEST-BUTTONS rewrite the same line of the proctor monitor: the second to land needs a recut.
 - Near other lanes' patches: 452 (BELL-TIMES-FOLLOW-THE-DAY), 324 (LATE-ARRIVALS, the same line), 342 (one line of the authoring contract), 485 (LIVE-TILE-MATH, NOTICES-ABOVE-THE-BUTTONS, and accessibility group 1 in `AdaptivePreview.jsx`), N57 and N69 (#926 and the teacher-view lane).
 - Row by row against open pull requests #925, #926, #928 and #947: 424, 485, N57 and N69 clash only in switch-ledger files.
 - 424 is quoted as surrounding text by the teacher-view lane's P20-titles: the second to land may need a small recut.
