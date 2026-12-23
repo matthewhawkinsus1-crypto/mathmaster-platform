@@ -21,7 +21,13 @@
 
 All were applied with `git am` to a fresh checkout and gave these trees. Withdrawn: `a65e7964`, `ab7a3fc6`, `a801cfef`, `153c5979`, `dd0e1cd4` and, for the bell schedule, `bb009332`. Server functions: none. No rules, nothing under `.github/`.
 
-## The newest main, `7ce89961f5ce50c0ca5306495a7dc7b5bd30cfa0` (19:13 on 23 December)
+## The newest main, `5083a3cd6aac95c48951c8bc15d2cf4bf755cd4c` (19:27 on 23 December)
+
+**Every patch still applies, same sha256, the Action Center and bell schedule ones too; none shares a file or a ledger record with what main changed; ledger exits 0 on each and on the whole stack.** On the whole order `switchLedger` and the two platform tests main brought (`feedbackReleaseHold`, `teacherScreenClasses`) pass, 29 of 29. Trees: A `4e4f0d1fda6d`, B `4b5118ce436c`, B2 `4b8e99710f33`, C `11c918cf3666`, the bar patch `759cd86180ef`, L `3c222fc42efb`; A, B, bar, L `6eab46b1dc8d`; **the whole ruled order `494627bb618f`**; bell schedule `616d48c24ed1`, Action Center `2535d0b6333f`.
+
+**The browser list below is the last full pass** (the lead, 19:45). After it, on the main that is newest then: only the jobs this move truly reaches, for us the demo-school ones, whose `fixture.js` and `fakeFirestore.js` changed; then one platform suite and one set of emulator suites on the top of the order.
+
+## The main the browser list runs on, `7ce89961f5ce50c0ca5306495a7dc7b5bd30cfa0` (19:13 on 23 December)
 
 **Every patch still applies, same sha256; none touches a file main changed, or its ledger record; ledger exits 0 on each and on the whole stack.** On the whole order `switchLedger` and the five step-algebra platform tests main changed pass, 97 of 97. Trees: A `d2ec9ed934be`, B `c358a7b9cba4`, B2 `0f235c5c3e67`, C `2fed95b10bb3`, the bar patch `638c810645e3`, L `0a959bcf5fe8`; A, B, bar, L `841e5656bcb4`; **the whole ruled order `191d9e97daca`**; bell schedule `60e4ec75e849`, Action Center `52fcaf02b02c`.
 
@@ -33,7 +39,7 @@ All were applied with `git am` to a fresh checkout and gave these trees. Withdra
 
 **Owed after them:** one platform suite and one set of emulator suites on the top of the order.
 
-## The main the browser list runs on, `716113f5d0452951832e8eec3ae37fb07db82e22` (18:02 on 23 December)
+## The main before it, `716113f5d0452951832e8eec3ae37fb07db82e22` (18:02 on 23 December)
 
 **Every patch still applies, same sha256; none touches a file main changed; ledger exits 0 on each and on the whole stack.** Main's new test, `stepAlgebraOddRootPowers`, and `switchLedger` pass on the whole order, 22 of 22. Trees: A `00ba2e916a2f`, B `26ad6bf1d4fe`, B2 `2a5c3635f8d4`, C `32f32d1c8171`, the bar patch `3b888e20d3fa`, L `3a2bed77e107`; A, B, bar, L `760bb44c12be`; **the whole ruled order `74b60151db11`**; bell schedule `af75bd68ae54`, Action Center `e71131704a67`.
 
