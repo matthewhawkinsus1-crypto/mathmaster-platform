@@ -48,7 +48,9 @@ The four Grab the Graph patches are re-cut on this main. Only the first changed;
 | 5 | `lab-equal-units/LAB-EQUAL-UNITS-after-grab.patch` | `a28611430eb58487f46acbc033b75d13be248550f7f3f24cc6b15d5564f1f2df` | `0afa3ff2e52a7d222ecbe33a85ff5159e7074869` |
 | 6 | `05-grab-the-graph-equal-units.patch` | `0efda4d7e61a8b64f7b9394ac25d9eab370e4a78b16c189796c27cd682cbd0f0` | `ae215adec27189fecdac18226ddbd80400fdfdfa` |
 
-Patch A comes in two forms, because it and patch 1 both start the lab's switch ledger record. The code is the same. Use the first on main and the second after the four Grab the Graph patches. Patch 1 does not apply after the first form; if A merges first, I re-cut it. Patch 5 of Grab the Graph needs A.
+Patch A comes in two forms, because it and patch 1 both start the lab's switch ledger record. The code is the same. Use the first on main and the second after the four Grab the Graph patches. Patch 1 does not apply after the first form; if A merges first, I re-cut it. `05-grab-the-graph-equal-units.patch` needs A.
+
+Main has since moved to `44403d0d1`. A still applies there. Patch 1 needs a small re-cut in one table of `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`; no code conflicts.
 
 ## Checks
 
@@ -65,11 +67,11 @@ Patch A comes in two forms, because it and patch 1 both start the lab's switch l
 | Accessibility and forced colours walks (Math Tools Lab and its Work View, assignment tools) | Pass, nothing new |
 | Large text walk (assignment tools) | Passes; it has no scene with this lab |
 | Work View matrix, tool focus and Undo | Pass; both open this lab |
-| Keyboard sweep | Both scenes of this lab pass. My 25-minute limit stopped the run before its last scenes, all of other tools |
+| Keyboard sweep | Both scenes of this lab pass. 18 scenes of other question types did not open in my run; I did not find out why or compare with main. The run ended at my 25-minute limit, after its report was written |
 | Work View opener walk (Math Tools Lab, assignment) | Passes, on a phone and a laptop |
 | My own check in the made-up school: light, dark, forced colours, 200% text | axe finds nothing before or after; no sideways scroll; a click still plots on its grid point; every request stayed on this machine |
 
-**Not checked:** a real Chromebook, phone or screen reader; dragging by touch; the emulator suites (no server file changes); the full platform suite on A alone or on the four alone; the last scenes of the keyboard sweep (other tools).
+**Not checked:** a real Chromebook, phone or screen reader; dragging by touch; the emulator suites (no server file changes); the full platform suite on A alone or on the four alone; the 18 keyboard sweep scenes that did not open.
 
 ## Polish notes
 
