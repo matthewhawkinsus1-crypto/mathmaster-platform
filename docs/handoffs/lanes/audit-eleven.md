@@ -2026,8 +2026,19 @@ exactly the ones I read before.
 **Verdicts: each patch keeps the verdict it had** (rows above; 5 goes with 6, 7 is the screen side only and waits on
 the content patch). Full suite on the new trees, the lane's own runs as the lane reports them: patches 1, 2 and 3 each 22,398 tests,
 22,396 pass, 0 fail, 2 skipped; 4 to 7 still to come, and I ran none. The lane then says main is `dc8f618d28a3` with
-the tool-sample patches as #954, that its seven files apply there unchanged, and that it gates 4 to 7 on that tree. **I
-have not rebuilt the seven on that newer base.**
+the tool-sample patches as #954, that its seven files apply there unchanged, and that it gates 4 to 7 on that tree. See below.
+
+### The seven on main `dc8f618d28a3` with #954
+
+#954 at `f75997e79` (tree `489c6fcbcb86`, the commit the lane used) already holds main. The seven, by `git am` in
+order, with the content patch before 7, give exactly the lane's trees: `df42b43f5d0e`, `6927fb4acbd7`, `f1205d48eec5`,
+`60353d92c2a3`, `29c15498e3d3`, `1345e2f40c07`, `af00c079df48`. For all 61 files outside `docs/` the seven's own
+added and removed lines are the same as on `0ef74fe77a54`.
+
+**#954 then gained one commit** (`84647eb8e`, 16:19Z: four files, tests and test support only). On that head (tree
+`e4f8b7afb528`) the seven still apply unchanged, ledger exit 0 patch to patch, with trees `5b870b91cc0f`,
+`1f627216f88a`, `cfd2e64d5826`, `82aa855720ce`, `dd4060a919b6`, `82e5ffc07c24`, `1da47e609053`. So the trees the lane
+gates 4 to 7 on are one commit behind #954's head. I built and tested nothing on either of these two bases.
 
 **Not checked on the new cut:** my own keyboard drive and my planted faults (the lines are the same; I did not repeat
 them); the browser checks on the trees of 2 to 6 one by one; the switch-on build's bytes; the emulator suites.
