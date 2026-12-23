@@ -2,6 +2,30 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 23 December 2026, 10:40 UTC: the whole set of FOURTEEN, and CI's other checks
+
+**The set, in order:** the ten in the 08:05 table, `DEMO-TWO-CHECKS`, `DEMO-PATH`, `DEMO-COUNT-STUDENTS`, `DEMO-REAL-MIX`.
+
+| Last two | sha256 | Tree on `19a69d6ac337` | Tree on `e8dc866bb163` |
+| --- | --- | --- | --- |
+| `DEMO-COUNT-STUDENTS` | `db9029354be789f731cfcfe10778869cacbfb5aa5c9148a8c66ce9e7b6bf3769` | `7aafc730a7ec9233b4b8bc690793d29b15798c70` | `9ef0162130065145bcf0763d0be4f42d81387cfe` |
+| `DEMO-REAL-MIX` | `da4b916796e7884eb7db592a1ccc9a55f293abd48e5f053233b7ed409150e8f4` | `430e4e749fd52f212be6e2fb2a9db34f1dac98d7` | `48d2c15d0ba6e75a1e369b9498934218481b42e8` |
+
+`DEMO-REAL-MIX` is the audit's fifth fault, cured now and not in the practice tests patch: two lines of `demoSchoolPath.test.mjs`, and it only adds. At least five students must have done just one session. Every student planned the whole week: red.
+
+**Ran on all fourteen** (base `19a69d6ac337`, on UTC as CI does):
+
+| Check | Result |
+| --- | --- |
+| `node --test tests/tools/*.test.mjs` | exit 0: 2,029 tests, 2,029 pass |
+| `release:path:verify`, and the ten seed and release checks of `full-platform-suite.yml` (lines 493 to 531) | exit 0, each |
+| `validate:authoring-v5`, `audit:assignment-authoring-boundary`, `audit:legacy-assignment-source`, `audit:answer-acceptance`, `lint`, `ledger:switches` | exit 0, each |
+| `audit:theme-colors` | **exit 1, and exit 1 without these patches too,** on `19a69d6ac` and on `e8dc866bb`, with the same lines: fixed colours in `GoalEvidencePage.jsx` and `teacherHelp.css`. It is the preview's own. No patch here touches either file |
+| `demoEveryScreen.mjs`, 1366 by 768, with the audit's name pattern | exit 0, 62 screens |
+| Full platform suite | running now. The separate run on the eleven was stopped for this one |
+
+**Not run by me:** CI's browser jobs and its emulator suites. For these files CI's planner names 84 browser jobs, because `ciAreas.mjs` changes. The audit is replaying the 22 of `student-teacher-journeys` first.
+
 ## 23 December 2026, 10:15 UTC: `DEMO-COUNT-STUDENTS`, the audit's change to `DEMO-PATH`
 
 **Verdict, in full:** "DEMO-PATH f94466040286 is TAKE WITH CHANGE, for the pattern you asked me to break. You were right to doubt it: the false count is the 'Sessions per week' buttons, '4' then '5'. With them, 14 students pass as 15. My patch puts a student's name before the 4: it counts 0 with no sessions and 21 here, and the check is green in both views. CHANGE-5-COUNT-STUDENTS.patch, sha256 db9029354be7, put on last. Not a condition: your 'real mix' test still passes when every student is planned to do the whole week. I confirm the My Math Path tab fault on screen, and have told the lanes lead it is the product's."

@@ -1,0 +1,13 @@
+diff --git a/tests/platform/demoSchoolPath.test.mjs b/tests/platform/demoSchoolPath.test.mjs
+index e8b6a9f7b8cd93150258d289f37811c9509bf788..add8e62c4a2280f81efc17c43ca7505d30881121 100644
+--- a/tests/platform/demoSchoolPath.test.mjs
++++ b/tests/platform/demoSchoolPath.test.mjs
+@@ -32,6 +32,8 @@ test('a class shows a real mix: some have done the week, some part of it, some n
+   const done = Object.values(classPathWeek({ school: pageSchool, classId: 'c-alg2-p3', weekKey: THIS_WEEK }).byStudentId).map((rows) => rows.length);
+   assert.ok(done.filter(Boolean).length >= 18, `${done.filter(Boolean).length} students with a session`);
+   assert.ok(done.includes(0) && new Set(done).size >= 3, done.join());
++  // Not everyone was given the same: a school where each student was planned the whole week shows no ones.
++  assert.ok(done.filter((sessionsDone) => sessionsDone === 1).length >= 5, done.join());
+   assert.equal(sessions.length, counts.pathSessions);
+ });
+ 
