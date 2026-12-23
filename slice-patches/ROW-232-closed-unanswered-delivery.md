@@ -31,7 +31,7 @@ The words do not say "you did not answer", because just after the bell the serve
 - `tests/browser/teacherWorkflow/closedUnansweredJourneys.mjs`: 16 checks, no findings, 1366 and 390. On main's code: 10 findings.
 - Ledger exit 0, its test 14 of 14, lint 0.
 - First load, compressed / written: student Home +150 / +376 bytes (6,969 left under the limit), teacher Home +143 / +376, sign-in -5 / 0.
-- Full platform suite: see the lane's status page.
+- Full platform suite: 22,220 tests, 22,218 pass, 0 fail, 2 skipped (the two always skipped).
 - Firestore reads added: none.
 
 ## Meets other patches
