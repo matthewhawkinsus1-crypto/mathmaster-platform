@@ -1,0 +1,2427 @@
+diff --git a/docs/plans/2026-12-11-student-deletion-trace.md b/docs/plans/2026-12-11-student-deletion-trace.md
+index b4b44809a..8db4d0079 100644
+--- a/docs/plans/2026-12-11-student-deletion-trace.md
++++ b/docs/plans/2026-12-11-student-deletion-trace.md
+@@ -221,6 +221,10 @@ Every other step is safe twice: query-driven deletes, transactions, a missing si
+ 
+ **Reads per student.** With S students in one batch, Q a student's own queries (a few dozen, each answered from an index) and W the sum of the collections that can only be read whole (`teamsSyncTargets`, `teamsSyncLedger`, `gradeTransferSnapshots`, `teamsNoticeJobs`, `disciplineSettings`, `teamsSyncClasses` with its `gradebook`, `reportCard` and `mirror` copies, and `districts` with their `status` documents): one at a time, Q + W per student; in a batch, Q + W / S per student.
+ 
++### What the scratch rehearsal found (2026-12-23)
++
++The deletion left some Live Challenge and sync records behind: it cleaned the game a student was last in, and found some records by a list that not every one of them carries. It now goes through every game once for the students being deleted, and through the sync records and the reconcile and audit records that name a student inside a list. An audit entry stays as it was, and is counted as kept, unless the kept records are asked for. The public copies of a game keep a placeholder row, so the class's numbers still add up. One student deleted from the app and a purge run the same code. `--verify` matches whole ids, and also looks for first and last names. Why each part: `docs/plans/switch-ledger/notes/student-deletion-leftovers.md`.
++
+ ### A real run counts as its dry run does (2026-12-13)
+ 
+ **Asked for by** the lead, for the audit's P3: the purge's "the receipt equals the dry run" could not be literal. A dry run counted by collection (`wouldDelete`, `wouldRewrite`), and a real run by the deletion's own labels (`gradesWithSubcollections`, the `…Scrubbed` and `…Anonymised` counts).
+diff --git a/docs/plans/2026-12-12-fresh-start-runbook-DRAFT.md b/docs/plans/2026-12-12-fresh-start-runbook-DRAFT.md
+index 02f2dfe31..ad099a11a 100644
+--- a/docs/plans/2026-12-12-fresh-start-runbook-DRAFT.md
++++ b/docs/plans/2026-12-12-fresh-start-runbook-DRAFT.md
+@@ -66,7 +66,7 @@ The roster rows of this semester carry no district yet, so `--assume-current-dis
+ 
+ **4a. The plan, on the scratch copy.** Deletes nothing. Prints counts only, and the rule's own dry run; writes the named list and a PLAN sha256. It prints two sha256s, the plan's and its dry-run file's: write both in the ticket. 4b types both back, so a dry-run file changed between the plan and the run is refused, and the run prints the one it recorded.
+ 
+-**One plan for the whole district.** The roster's connection probe (`grades/test_connection`) is left out of the plan and counted, never taken for a student (KG17, closed by this lane's `066273c6c` and `2606eda54`, both on the spine). A plan per class (`--class <class-id>`) still works if the owner wants smaller steps: each in its own `--out` directory with its own receipt, all of them under one folder (`<purge-folder>/<class-id>`).
++**One plan for the whole district.** The roster's connection probe (`grades/test_connection`) is left out of the plan and counted, never taken for a student (KG17, closed by this lane's `066273c6c` and `2606eda54`, both on the spine). A plan per class (`--class <class-id>`) still works if the owner wants smaller steps: each in its own `--out` directory with its own receipt, all of them under one folder (`<purge-folder>/<class-id>`). **Make each class's plan after the class before it has run, never all of them ahead.** A finished match's rewards job can hold awards of students in two classes (a student who changed class): the first run takes its students' awards out, the last deletes the job. A plan made before the first run says that job will be rewritten, so its run ends DONE, NOT AS PLANNED and `--verify` line 4 fails, though what was deleted is right. One plan for the whole district has no such case.
+ 
+ ```
+ node scripts/purge-students.mjs --project <scratch-project-id> --confirm-project <scratch-project-id> \
+@@ -95,6 +95,11 @@ Read the counts. Open `<new-dir-scratch>/student-purge-plan.json` and check the
+ 
+ **The receipt is honest, not the proof (KG21).** Its counts are what the rule answered, added up over the runs: after a run that was cut off they can fall short of what was deleted, and after a `--resume` a shared record can be counted once per run. So do not check the receipt against the plan's dry run; the check is 4b2, `--verify`, which reads the database. `<new-dir-scratch>/student-purge-receipt.json` gives `actual`: what the rule says it deleted and rewrote, by collection, added up over every run. If a run was cut off it says so in words ("a run was cut off: the counts below are at least what was deleted"); after a `--resume` it says "shared records may be counted once per run". When the purge ran in one go with nothing failed, the tool also prints `actual equals planned` for each collection: each must say yes, and a no is a FAIL (exit 1). `finishedStudents` must equal the planned count.
+ 
++**What the students share.** The plan prints two sets of counts: each student's own added up, and, for all of them together, each document once. The run is checked against the second. A finished match's rewards job is rewritten while anybody's award is left in it, and deleted with the last; so the plan judges it for all the planned students at once (the scratch rehearsal of 2026-12-23 failed here: planned 1 deleted and 32 rewritten, deleted 33). A plan made by the tool before this change keeps the old count: make a new one.
++
++- The run prints, for each kind of shared record it deleted, how many held a place of somebody outside the plan. For `liveChallengeAchievementJobs` this must be 0; anything else is a FAIL: stop. The receipt's `sharedRecordsDeleted` says the same per record, in numbers only. For `teamsSyncClasses/gradebook`, `reportCard` or `mirror` it may be more than 0: those are copies of TEAMS's page, and the next read writes them again.
++- The plan and `--verify` print how many rewards jobs name nobody: finished matches that gave no award. The deletion does not touch them, and they stay.
++
+ **4b2. The check: `--verify`, which only reads.** The same command as the plan (4a), with `--verify --plan <sha256 from 4a>` added and without `--delete-kept-records` (the plan says whether the kept records went, and the check follows it):
+ 
+ ```
+@@ -106,7 +111,7 @@ node scripts/purge-students.mjs --project <scratch-project-id> --confirm-project
+ Every line must say PASS; the last line says `PASS: the plan's purge is complete.` (exit 0). The five lines:
+ 1. every planned student is finished in the journal, or has no roster record;
+ 2. the plan's scope holds no student now, and the rule's own dry run over the planned students would delete and rewrite nothing;
+-3. no document names a planned student (the deletion's own search; it reads every document once, and searches the kept records too when they were deleted);
++3. no document names a planned student, by id or by first and last name (the deletion's own search; it reads every document once, and searches the kept records too when they were deleted). A name somebody still here also has is not searched, and the check says how many; a name found is counted, never printed;
+ 4. no collection the plan deletes nothing from has fewer documents than when the plan was made. Under it, as information (never a FAIL): for each collection the plan only rewrites (an assignment's per-student entries, for example), that the entries naming the planned students were removed and the documents remain; and for each collection the plan never writes (from the rule's own dry run, not a list kept by hand), whether it is unchanged or changed since the plan, by a fingerprint taken at the plan (each document's id and last update time). Changed is normal while teachers work;
+ 5. no sign-in account the deletion does not reach is left. The plan prints how many there are and lists their uids in `student-purge-leftover-accounts.json` (private, beside the plan): accounts tied to a planned student (the retired half of a combined record; a Google account under a row's Google address that never linked or was unlinked), and accounts with no owner on record (no teacher, roster row or directory record names them, so whose they are is not proven). For a whole-district plan both fail the line; for a class or a list only the tied ones do. The tool deletes none of them. Deal with them in the console, or add `--acknowledge-leftover-accounts <n>` with the exact number to pass over them; the last line then says so.
+ 
+diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+index 580dcf819..09fbe9f39 100644
+--- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+@@ -1,17 +1,29 @@
+ [
+ {"key":"10641f24ec2aaf58","at":"+3994","box":"c","what":"combineStudentAccounts applies the retired account's goal writes in its transaction: none with no goal records, as today (studentGoalsMerge.test.mjs)"},
+ {"key":"15944e0a5a2c3b7c","at":"+3950","box":"c","what":"the merge's write count adds the goal writes: zero with no goal records, as today"},
++{"key":"1cbba0e44afefca9","at":"+2856","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
+ {"key":"1d28048d9144148e","at":"+2936,9","box":"d","what":"permanentlyDeleteStudent skips, on its email path, an email whose studentDirectory entry names a non-empty student id other than the deleted one (an unlink stopped before clearing linkedEmail, then the account linked to someone else): that student's Auth account is no longer deleted; an email with no entry, or an entry naming no student, is looked up as before; tests/integration/rosterLinkDeletedStudent tests 18, 19 and 20 (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commits B and C)"},
++{"key":"252998cf5a6da7a1","at":"+2962,3","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
+ {"key":"2c7902929e0fbc85","at":"+3743,5","box":"c","what":"the plan's digest holds the retired account's goal-word count when there are some (the owner's condition on Q76): with none, as for every account today, the digest is the plan's alone, as before; and the refusal text for 50 or more (studentGoalsMerge.test.mjs)"},
+ {"key":"319a72e1f09fd1c5","at":"+3896,3","box":"c","what":"the dry run's digest, ok and blocking take the goal-word count: unchanged with none (every account today); 50 or more make the plan one that cannot run, with a line saying so (studentGoalsMerge.test.mjs)"},
+ {"key":"336795852e44595e","at":"+2920","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
++{"key":"36882f1f3e041a4f","at":"+3114,2","box":"d","what":"The shared stage is given the product's own Live Challenge rules, everybody being deleted together, and the batch's record of shared rewards jobs."},
+ {"key":"4fe9989725948f58","at":"+2907,7","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
+ {"key":"5aedc2da64e34641","at":"+3915","box":"c","what":"retiredAccount.stays gains goalWords only when the count is above 0: with none, the same fields as before (studentGoalsMerge.test.mjs pins the keys)"},
++{"key":"62b5bd12d0b4783f","at":"+3112","box":"d","what":"Loads the Live Challenge rules once for the shared stage."},
+ {"key":"7853c6e2ab6d1628","at":"+3890,4","box":"c","what":"the dry run counts the retired id's studentGoalWords documents (the owner's condition on Q76): one read added to every dry run, whatever the switch, root administrator only; an equality on studentId with select() and limit(50), served by Firestore's automatic single-field index (no new index, no rules change: the Admin SDK); with no word documents, as for every account today, the dry-run ANSWER is byte for byte as before (studentGoalsMerge.test.mjs)"},
+ {"key":"8bf5a36606635f91","at":"+2916","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
+ {"key":"8d12c7ce261feb3a","at":"+3918,2","box":"b","what":"the dry run's list of what stays names the goal collections only when studentGoals is on for the caller's district: off, the same list object as before (studentGoalsMergeReset.test.mjs; studentGoalsMerge.test.mjs, byte for byte)"},
+ {"key":"9b9c2b068d013167","at":"+54","box":"c","what":"import for the dry run's switch question"},
++{"key":"9baa4c9b44f199f8","at":"+3092","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
++{"key":"a7f0fa68d38e5ce3","at":"+2886","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
++{"key":"b3dcef5c7d68556b","at":"+2967","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
++{"key":"e2bf6fecd691e49d","at":"+3121,3","box":"d","what":"The audit entries that name a student inside a list: kept and counted, or rewritten without them when the district asks."},
++{"key":"e4219f86901392a1","at":"+3078","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
++{"key":"e5eb7845a36d1945","at":"+2679,3","box":"d","what":"A comment: which records the student's own step reaches, and which the shared one."},
+ {"key":"e882eb8c684db4ce","at":"+2931","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
++{"key":"e9117f10ac90b433","at":"+3017","box":"d","what":"Kept audit entries that name the student inside a list are counted as kept."},
+ {"key":"eb9925066138ecf3","at":"+3930,5","box":"c","what":"the merge reads the retired account's goals before its digest check (still before its first write) and checks the digest with the count of words it would delete: words that appeared after the dry run refuse it with today's message and nothing written; with no goal records, as today, the same digest as before (studentGoalsMerge.test.mjs)"},
+-{"key":"ec5d3b494813a161","at":"+3991,2","box":"c","what":"the merge record says what the merge did to goals only when it did something: with no goal records the record is as before (studentGoalsMerge.test.mjs, 'records nothing about goals')"}
++{"key":"ec5d3b494813a161","at":"+3991,2","box":"c","what":"the merge record says what the merge did to goals only when it did something: with no goal records the record is as before (studentGoalsMerge.test.mjs, 'records nothing about goals')"},
++{"key":"edbf2260bb3e4ab2","at":"+3074,3","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/studentDeletionBatch.js.json b/docs/plans/switch-ledger/functions/lib/studentDeletionBatch.js.json
+new file mode 100644
+index 000000000..e8793772e
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/studentDeletionBatch.js.json
+@@ -0,0 +1,11 @@
++[
++{"key":"09be37cb3f6af583","at":"+229,2","box":"d","what":"The batch's shared record now holds who is being deleted together."},
++{"key":"128610b6c9b87b7b","at":"+115,2","box":"d","what":"The dry run's byCollection judges what the planned students share for all of them together, so it equals the run's; a real run says how many outside the plan held a place in each shared record it deleted."},
++{"key":"2bfda80aed559dc2","at":"+77,4","box":"d","what":"The dry run's byCollection judges what the planned students share for all of them together, so it equals the run's; a real run says how many outside the plan held a place in each shared record it deleted."},
++{"key":"3b938dee26eb816c","at":"+262","box":"d","what":"The dry run's byCollection judges what the planned students share for all of them together, so it equals the run's; a real run says how many outside the plan held a place in each shared record it deleted."},
++{"key":"6ab5b49155c54582","at":"+252,6","box":"d","what":"The dry run's byCollection judges what the planned students share for all of them together, so it equals the run's; a real run says how many outside the plan held a place in each shared record it deleted."},
++{"key":"77c67b867b48fb1a","at":"+69,6","box":"d","what":"The dry run's byCollection judges what the planned students share for all of them together, so it equals the run's; a real run says how many outside the plan held a place in each shared record it deleted."},
++{"key":"b2a5c5bbf026c329","at":"+62,4","box":"d","what":"The dry run's byCollection judges what the planned students share for all of them together, so it equals the run's; a real run says how many outside the plan held a place in each shared record it deleted."},
++{"key":"b6edda3a56658d15","at":"+287,6","box":"d","what":"The dry run's byCollection judges what the planned students share for all of them together, so it equals the run's; a real run says how many outside the plan held a place in each shared record it deleted."},
++{"key":"e6c9e5b99d240617","at":"+238","box":"d","what":"The dry run's byCollection judges what the planned students share for all of them together, so it equals the run's; a real run says how many outside the plan held a place in each shared record it deleted."}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/studentDeletionShared.js.json b/docs/plans/switch-ledger/functions/lib/studentDeletionShared.js.json
+new file mode 100644
+index 000000000..8c172fc39
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/studentDeletionShared.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"45045f51af48a9a2","at":"+1,99 (added)","box":"d","what":"What a batch's students share: settled for all of them together in a dry run, counted in a real one, with the set of everybody being deleted."}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/studentKeptRecords.js.json b/docs/plans/switch-ledger/functions/lib/studentKeptRecords.js.json
+new file mode 100644
+index 000000000..da26787dc
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/studentKeptRecords.js.json
+@@ -0,0 +1,7 @@
++[
++{"key":"431d9ffa5a472b61","at":"+145","box":"d","what":"An audit entry that names the student inside a list: found by reading the log once, kept and counted, or, when the kept records are asked for, the id becomes the deletion's receipt."},
++{"key":"7bab3896968758f8","at":"+21,6","box":"d","what":"An audit entry that names the student inside a list: found by reading the log once, kept and counted, or, when the kept records are asked for, the id becomes the deletion's receipt."},
++{"key":"a215093b8170ee08","at":"+29,2","box":"d","what":"An audit entry that names the student inside a list: found by reading the log once, kept and counted, or, when the kept records are asked for, the id becomes the deletion's receipt."},
++{"key":"e12d2330b33e6296","at":"+67,52","box":"d","what":"An audit entry that names the student inside a list: found by reading the log once, kept and counted, or, when the kept records are asked for, the id becomes the deletion's receipt."},
++{"key":"f0323e375134efce","at":"+120","box":"d","what":"An audit entry that names the student inside a list: found by reading the log once, kept and counted, or, when the kept records are asked for, the id becomes the deletion's receipt."}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/studentLiveChallengeErasure.js.json b/docs/plans/switch-ledger/functions/lib/studentLiveChallengeErasure.js.json
+new file mode 100644
+index 000000000..55e95a778
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/studentLiveChallengeErasure.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"7c45ea7b71973b71","at":"+1,299 (added)","box":"d","what":"New: a deleted student is taken out of every Live Challenge they were in, not only the last."}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/studentSharedRecordScrub.js.json b/docs/plans/switch-ledger/functions/lib/studentSharedRecordScrub.js.json
+new file mode 100644
+index 000000000..210803f5a
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/studentSharedRecordScrub.js.json
+@@ -0,0 +1,25 @@
++[
++{"key":"0bd33fed5e8faab5","at":"+401","box":"d","what":"What is done to a copy of TEAMS's page moved out unchanged as a pure function, so the dry run asks the same one; the caller may be told of each copy changed."},
++{"key":"1c58cf5e2ec7fe11","at":"+407,4","box":"d","what":"The shared stage: every game through the new module, the rest of the TEAMS class record, the reconcile counts' key and an account combined into the student."},
++{"key":"256076e360368020","at":"+390","box":"d","what":"The shared stage: every game through the new module, the rest of the TEAMS class record, the reconcile counts' key and an account combined into the student."},
++{"key":"28c98a824e022c6f","at":"+29,3","box":"d","what":"The shared stage: every game through the new module, the rest of the TEAMS class record, the reconcile counts' key and an account combined into the student."},
++{"key":"393c5c7cf23706c2","at":"+49,0","box":"d","what":"The shared stage: every game through the new module, the rest of the TEAMS class record, the reconcile counts' key and an account combined into the student."},
++{"key":"45974b4a6eb74276","at":"+229,11","box":"d","what":"The shared stage: every game through the new module, the rest of the TEAMS class record, the reconcile counts' key and an account combined into the student."},
++{"key":"524075e854d07b39","at":"+372","box":"d","what":"The shared stage: every game through the new module, the rest of the TEAMS class record, the reconcile counts' key and an account combined into the student."},
++{"key":"5c5ff1807da2a1bf","at":"+52,5","box":"d","what":"The shared stage: every game through the new module, the rest of the TEAMS class record, the reconcile counts' key and an account combined into the student."},
++{"key":"6f31bd5ad1f1a831","at":"+65,0","box":"d","what":"The shared stage: every game through the new module, the rest of the TEAMS class record, the reconcile counts' key and an account combined into the student."},
++{"key":"751129d45c30e75a","at":"+290,4","box":"d","what":"What is done to a copy of TEAMS's page moved out unchanged as a pure function, so the dry run asks the same one; the caller may be told of each copy changed."},
++{"key":"770c7c277f346aac","at":"+285,4","box":"d","what":"What is done to a copy of TEAMS's page moved out unchanged as a pure function, so the dry run asks the same one; the caller may be told of each copy changed."},
++{"key":"80f43dacd8093158","at":"+375","box":"d","what":"The shared stage: every game through the new module, the rest of the TEAMS class record, the reconcile counts' key and an account combined into the student."},
++{"key":"b8bd5aa6f6f6b6b2","at":"+13,3","box":"d","what":"The shared stage: every game through the new module, the rest of the TEAMS class record, the reconcile counts' key and an account combined into the student."},
++{"key":"c1ae743eb3237ccb","at":"+385,4","box":"d","what":"The shared stage: every game through the new module, the rest of the TEAMS class record, the reconcile counts' key and an account combined into the student."},
++{"key":"c5080839f49f67a4","at":"+399","box":"d","what":"The shared stage: every game through the new module, the rest of the TEAMS class record, the reconcile counts' key and an account combined into the student."},
++{"key":"c5d4c39ac51cee1f","at":"+416,2","box":"d","what":"The shared stage: every game through the new module, the rest of the TEAMS class record, the reconcile counts' key and an account combined into the student."},
++{"key":"df7605772d5a8f60","at":"+329,38","box":"d","what":"The shared stage: every game through the new module, the rest of the TEAMS class record, the reconcile counts' key and an account combined into the student."},
++{"key":"e07adfdfed9206de","at":"+84,0","box":"d","what":"The shared stage: every game through the new module, the rest of the TEAMS class record, the reconcile counts' key and an account combined into the student."},
++{"key":"e17fe5734419fa8a","at":"+44,2","box":"d","what":"The shared stage: every game through the new module, the rest of the TEAMS class record, the reconcile counts' key and an account combined into the student."},
++{"key":"f66475d0b1e3c312","at":"+46,0","box":"d","what":"The shared stage: every game through the new module, the rest of the TEAMS class record, the reconcile counts' key and an account combined into the student."},
++{"key":"f8afb123ef4c2c2e","at":"+217,24","box":"d","what":"What is done to a copy of TEAMS's page moved out unchanged as a pure function, so the dry run asks the same one; the caller may be told of each copy changed."},
++{"key":"f94bb62c1ef3ce00","at":"+211","box":"d","what":"The shared stage: every game through the new module, the rest of the TEAMS class record, the reconcile counts' key and an account combined into the student."},
++{"key":"fe1a5bae1d1a088e","at":"+405","box":"d","what":"What is done to a copy of TEAMS's page moved out unchanged as a pure function, so the dry run asks the same one; the caller may be told of each copy changed."}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/studentTraces.js.json b/docs/plans/switch-ledger/functions/lib/studentTraces.js.json
+new file mode 100644
+index 000000000..c5a5110a8
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/studentTraces.js.json
+@@ -0,0 +1,10 @@
++[
++{"key":"21d82c11d38b1a79","at":"+8","box":"d","what":"The search --verify uses: whole ids only, and, when asked, whole names, counted apart."},
++{"key":"49c991eba59ab4fb","at":"+100,3","box":"d","what":"The search --verify uses: whole ids only, and, when asked, whole names, counted apart."},
++{"key":"847f1ce4b79a0739","at":"+40,39","box":"d","what":"The search --verify uses: whole ids only, and, when asked, whole names, counted apart."},
++{"key":"86c27849456a037d","at":"+17","box":"d","what":"The search --verify uses: whole ids only, and, when asked, whole names, counted apart."},
++{"key":"90c08af8c4c03232","at":"+96,2","box":"d","what":"The search --verify uses: whole ids only, and, when asked, whole names, counted apart."},
++{"key":"c247e4deeca4d371","at":"+84","box":"d","what":"The search --verify uses: whole ids only, and, when asked, whole names, counted apart."},
++{"key":"dab55797cb2eb7f3","at":"+114","box":"d","what":"The search --verify uses: whole ids only, and, when asked, whole names, counted apart."},
++{"key":"dd23d80b7f67fed4","at":"+87,2","box":"d","what":"The search --verify uses: whole ids only, and, when asked, whole names, counted apart."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/liveChallengeClassPoints.mjs.json b/docs/plans/switch-ledger/functions/shared/liveChallengeClassPoints.mjs.json
+new file mode 100644
+index 000000000..89a906f22
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/liveChallengeClassPoints.mjs.json
+@@ -0,0 +1,7 @@
++[
++{"key":"19d57321176b841a","at":"+561,3","box":"d","what":"A rewards job is read and written in one transaction when a student is deleted, so a write to it in between is kept; what is done to the job is the same, as a pure function."},
++{"key":"33938ade6b5e240d","at":"+610,0","box":"d","what":"A rewards job is read and written in one transaction when a student is deleted, so a write to it in between is kept; what is done to the job is the same, as a pure function."},
++{"key":"8d3091d3d2079a40","at":"+590,0","box":"d","what":"A rewards job is read and written in one transaction when a student is deleted, so a write to it in between is kept; what is done to the job is the same, as a pure function."},
++{"key":"a63806e21e55a6b5","at":"+615,6","box":"d","what":"A rewards job loses the student whether its awards or only its list names them, one transaction a job; nobody else's award is touched."},
++{"key":"d082a010dd03eb19","at":"+565,42","box":"d","what":"A rewards job loses the student whether its awards or only its list names them, one transaction a job; nobody else's award is touched."}
++]
+diff --git a/docs/plans/switch-ledger/notes/student-deletion-leftovers.md b/docs/plans/switch-ledger/notes/student-deletion-leftovers.md
+new file mode 100644
+index 000000000..a03644dc5
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-deletion-leftovers.md
+@@ -0,0 +1,22 @@
++# What the student deletion left behind: why each box
++
++Cut on `main` `dc8f618d2`, on top of `student-purge-shared-records`. Every hunk is (d), a fix: no switch is involved, and each changes only a permanent deletion, which only the root administrator (`permanentlyDeleteStudent`) or the operator's `scripts/purge-students.mjs` runs. Both run the same stages, so each fix is made once.
++
++The cause: the scratch rehearsal's `--verify` of 2026-12-23 and audit seven's own list. The deletion left some Live Challenge and sync records behind, and `--verify` matched an id inside a longer number.
++
++- **`functions/lib/studentLiveChallengeErasure.js` (new)**: goes through every game once for all the students being deleted. Its header says how a row is tied to a student, the order that lets a stopped run be run again, and when a row nobody can be tied to is left alone.
++- **`functions/lib/studentSharedRecordScrub.js`**: calls it in place of the single game it cleaned before; the sync class record's remaining maps and its last issued step; the reconcile counts (kept, under a key that says nothing); an older account combined into the student (a placeholder, so it stays a combined account).
++- **`functions/shared/liveChallengeClassPoints.mjs`**: a rewards job that names the student only in its awards, or only in its list, loses them too. No other student's award is touched.
++- **`functions/lib/studentKeptRecords.js`**: an audit entry that names the student inside a list. Kept as it is and counted as kept; when the kept records are asked for, the id becomes the deletion's receipt and the entry stays.
++- **`functions/lib/studentTraces.js`**: an id is matched whole: not inside a longer number, a time, a decimal or a hash, and as a number only under a field that holds ids. It also looks for names when given them.
++- **`functions/accountsFunctions.js`, `studentDeletionBatch.js`, `studentDeletionShared.js`**: pass the rules, and the set of everybody being deleted, so that a dry run, which previews one student at a time, does not take a namesake who is going too for somebody who stays.
++- **`scripts/lib/studentPurge.mjs`**: `--verify` line 3 looks for the planned students' first and last names, prints none, and says how many it could not search. The warning about a job the deletion does not look at is gone with its cause.
++- **`scripts/lib/studentPurgeLeftovers.mjs`**: reads the placeholder of a combined account.
++
++Not changed, on purpose:
++
++- `outsideIds`: nothing writes one yet, and the lead's decision O8 is that the deletion learns them in the change that writes the first (`docs/plans/2026-12-13-deletion-learns-outside-ids-design.md`). The deletion must not be said to cover them before that.
++- Whether an audit entry may keep a student's id by default is the lead's and the owner's decision, not this change's.
++- A database purged by an earlier version is not cleaned by running this one: its students are no longer on the roster.
++
++Held by `tests/integration/studentDeletion` (the last eight tests) and `tests/integration/studentPurge` (40, 43 and 44), each red on `main`. Two more hold the change before this one, as its audits asked: a student whose preview failed is not settled with the others, and the tool's stop when a deleted rewards job held somebody else's award (42, through the real tool).
+diff --git a/docs/plans/switch-ledger/notes/student-purge-shared-records.md b/docs/plans/switch-ledger/notes/student-purge-shared-records.md
+new file mode 100644
+index 000000000..7b7daa284
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-purge-shared-records.md
+@@ -0,0 +1,19 @@
++# The student purge: what its students share (plan equals run): why each box
++
++Cut on `main` `0d0883f236ff`. Every hunk is (d), a fix: no switch is involved, and each changes only a permanent deletion, which only the root administrator (`permanentlyDeleteStudent`) or the operator's `scripts/purge-students.mjs` runs.
++
++The cause (the scratch rehearsal of 2026-12-23, confirmed by audit seven): a dry run previews one student at a time and writes nothing, so no student sees a shared record as the students before leave it. The plan said 1 rewards job deleted and 32 rewritten; the run deleted 33. The run was right.
++
++- **`functions/lib/studentDeletionShared.js` (new)**: the deletion reports here each record its students share that it changes. After the last student of a dry run, `settle` gives each record two or more of them share the one outcome the run gives it, asking the run's own functions (`jobWithoutStudent`, `teamsCopyWithout`). It also holds the sign-in accounts a dry run has counted, and, in a real run, how many held a place in each shared record deleted and how many of those were outside the plan: numbers.
++- **`functions/shared/liveChallengeClassPoints.mjs`**: `cleanupStudentLiveChallengeAchievements` reads and writes each job in its own transaction. Before, a write to the job between its query and its batch was lost (an award of a student not in the plan among them, or the whole job deleted). What it does to a job is `jobWithoutStudent`, as before, and pure. The old test of the 450-write batches is now "one job, one transaction": there is no batch to fill.
++- **`functions/lib/studentSharedRecordScrub.js`**: what is done to a copy of TEAMS's page is `teamsCopyWithout`, moved out unchanged and pure; `onCopy` is told of each copy changed.
++- **`functions/accountsFunctions.js`**: passes the batch's record through, and in a dry run counts a sign-in account once however many planned rows name its address. `permanentlyDeleteStudent` passes none and is as it was.
++- **`functions/lib/studentDeletionBatch.js`**: settles the dry run's `byCollection`; a real run answers `sharedDeleted`. Each student's own dry-run counts stay what a deletion of that student alone would do.
++
++Which records can differ between plan and run: the rewards jobs, and the `teamsSyncClasses` gradebook, reportCard and mirror copies (one planned student's row naming another). No other shared record is deleted by the last student out; the others are rewritten whoever is taken out.
++
++Plans made ahead for several classes: a job shared by students of two plans is rewritten by the first run and deleted by the last, so a plan made before the first run is short there. Not fixed, because a plan cannot know which other plans will run: the runbook says to make each plan after the run before it, and the run says so when it may be the reason for a mismatch. What is deleted is right either way.
++
++A rewards job with no `studentIds`: every writer on main fills the list from the job's awards, so today's jobs without one hold no award (a match that gave none). The deletion's comment records an older version that could write a job back without the list. The tool counts the jobs that name nobody, and warned of any that names a planned student where the deletion does not look; `--verify` line 3 fails on such a job. (Later the same day the deletion was made to look there: `student-deletion-leftovers.md`.)
++
++Held by `tests/integration/studentDeletion` and `tests/integration/studentPurge` (39 to 42), and `tests/platform/liveChallengeRewards.test.mjs`, red on `main` except the test that no outsider's award is lost by the run itself and the two-plans test, which describe what already held.
+diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
+index bbca8c969..305ea893e 100644
+--- a/functions/accountsFunctions.js
++++ b/functions/accountsFunctions.js
+@@ -2703,8 +2703,9 @@ async function deleteStudentClassPointsFootprint(db, studentId, deleted) {
+  * standing inside finished match results and teacher reports. Results and
+  * reports keep the rest of the class — they are the class's record — and lose
+  * only this student's row. Both carry a `studentIds` query key for exactly this
+- * purpose; reports written before that key existed are not reachable by query
+- * and are recorded as a known gap in docs/architecture/live-challenge-engine.md.
++ * purpose; records written before that key existed, and every other game the
++ * student was ever in, are reached once for all the students being deleted, in
++ * the shared stage (functions/lib/studentLiveChallengeErasure.js).
+  */
+ // The rooms and player keys the class's own Live Challenge tables know this
+ // student by, read without changing anything. The clean-up below deletes what
+@@ -2882,7 +2883,7 @@ async function findStudentForDeletion(db, studentId) {
+ }
+ 
+ /** One student's steps before the shared records: everything they name, up to their assignments. */
+-async function beginPermanentDeletion({ db, auth, studentId, studentKey, found }) {
++async function beginPermanentDeletion({ db, auth, studentId, studentKey, found, shared = null }) {
+   const { rosterRef, rosterSnapshot, directorySnapshot } = found;
+   const stage = studentDeletionStages().deletionStage;
+   // The FIRST write marks the roster row (SI07): a Live Challenge finishing
+@@ -2912,7 +2913,7 @@ async function beginPermanentDeletion({ db, auth, studentId, studentKey, found }
+   await deleteStudentClassPointsFootprint(db, studentId, deleted);
+   stage("liveChallengeAchievements");
+   const challengeRewards = await liveChallengeClassPoints();
+-  const challengeCleanup = await challengeRewards.cleanupStudentLiveChallengeAchievements(db, studentId);
++  const challengeCleanup = await challengeRewards.cleanupStudentLiveChallengeAchievements(db, studentId, { onJob: shared?.job });
+   if (Number(challengeCleanup?.jobsUpdated) > 0) {
+     deleted.liveChallengeAchievementJobsUpdated = Number(challengeCleanup.jobsUpdated);
+   }
+@@ -2988,8 +2989,12 @@ async function beginPermanentDeletion({ db, auth, studentId, studentKey, found }
+       // valid refresh token for an account that is being erased.
+       // eslint-disable-next-line no-await-in-loop
+       if (dryRunWrites().isDryRun()) {
++        // An account an earlier planned student already counted (one address on two rows) is
++        // deleted with them: by this student's turn the run finds no account there.
++        if (shared?.accounts.has(uid)) continue;
+         // eslint-disable-next-line no-await-in-loop
+         await auth.getUser(uid);
++        shared?.accounts.add(uid);
+       } else {
+         // eslint-disable-next-line no-await-in-loop
+         await auth.revokeRefreshTokens(uid).catch(() => {});
+@@ -3038,7 +3043,7 @@ async function finishPermanentDeletion({ db, actor, deleteKept, state }) {
+   stage("keptRecords");
+   let keptRecords = {};
+   if (deleteKept) await studentKeptRecords().deleteKeptRecords({ db, studentId, receipt, deleted });
+-  else keptRecords = await studentKeptRecords().countKeptRecords(db, studentId);
++  else keptRecords = await studentKeptRecords().countKeptRecords(db, studentId, { auditMentions: state.auditMentions });
+ 
+   // One audit entry per deletion: a second run after the entry was written finds it by its receipt.
+   stage("audit");
+@@ -3096,9 +3101,11 @@ async function finishPermanentDeletion({ db, actor, deleteKept, state }) {
+  * the shared phase (the class's shared records, read once for all) stops the batch:
+  * every student not yet finished is failed with it. Every stage is safe to run again.
+  * `onStudentDone(studentId, { receipt, counts })` is called once a student is fully
+- * done (audit entry written, identity records deleted), never before.
++ * done (audit entry written, identity records deleted), never before. `shared`, optional
++ * (functions/lib/studentDeletionShared.js, the batch's), is told of each record the
++ * students share that this changes.
+  */
+-async function runPermanentDeletions({ db, auth = getAuth(), actor, students, deleteKept, onStudentDone = null }) {
++async function runPermanentDeletions({ db, auth = getAuth(), actor, students, deleteKept, onStudentDone = null, shared = null }) {
+   const found = [];
+   const notFound = [];
+   const failed = [];
+@@ -3112,7 +3119,7 @@ async function runPermanentDeletions({ db, auth = getAuth(), actor, students, de
+   for (const student of found) {
+     try {
+       // eslint-disable-next-line no-await-in-loop
+-      states.push(await beginPermanentDeletion({ db, auth, ...student }));
++      states.push(await beginPermanentDeletion({ db, auth, ...student, shared }));
+     } catch (error) {
+       failed.push({ studentId: student.studentId, error });
+     }
+@@ -3131,13 +3138,18 @@ async function runPermanentDeletions({ db, auth = getAuth(), actor, students, de
+       // Out of the class's shared records (group 2): anonymised where a number a teacher
+       // saw counts them, removed elsewhere. Their names come from the roster row.
+       stage("sharedRecords");
++      const { standings, experience } = await liveChallengeEngine();
+       await studentSharedRecordScrub().scrubStudentsFromSharedRecords({
+-        db, FieldPath, FieldValue, projectionDigest: (await liveChallengeEngine()).standings.projectionDigest,
++        db, FieldPath, FieldValue, onCopy: shared?.copy, onJob: shared?.job, everyone: shared?.everyone,
++        liveChallenge: { experience, projectionDigest: standings.projectionDigest, reportRules: await liveChallengeReportRules(), jobRules: await liveChallengeClassPoints() },
+         students: states.map((state) => ({
+           studentId: state.studentId, districtNumber: state.rosterSnapshot.data()?.sisStudentId || "", roster: state.rosterSnapshot.data() || {},
+           rooms: state.liveChallengeRooms, receipt: state.receipt, deleted: state.deleted,
+         })),
+       });
++      // The administrators' entries that name a student inside a list (group 3): kept and counted, or, when the
++      // district asks for the kept records too, rewritten without them.
++      await studentKeptRecords().auditMentions({ db, deleteKept, students: states });
+     } catch (error) {
+       states.forEach((state) => failed.push({ studentId: state.studentId, error }));
+       states = [];
+diff --git a/functions/lib/studentDeletionBatch.js b/functions/lib/studentDeletionBatch.js
+index 58bc90e50..19813a5db 100644
+--- a/functions/lib/studentDeletionBatch.js
++++ b/functions/lib/studentDeletionBatch.js
+@@ -59,14 +59,25 @@
+  *   { studentId, status: "failed", error: { message, code } }
+  *   totals: the sums over the students (done: deleted by label and kept; dry run:
+  *   wouldDelete, wouldRewrite and kept, by collection). A shared document rewritten for
+- *   two students is counted for each.
++ *   two students is counted for each, and in a dry run each student's own counts are what a
++ *   deletion of THAT STUDENT ALONE would do: a document they all share is judged for all
++ *   of them together in byCollection only. A sign-in account two students share is counted
++ *   for the first (deletedAuthUsers), as the run deletes it with the first.
+  * byCollection, beside totals, in a dry run and a real one alike: { deleted, rewritten }, by
+  *   collection, EACH DOCUMENT ONCE (a shared document rewritten for two students is one
+  *   rewrite; deleted for one and rewritten for another, one delete). A real run's equals
+- *   its dry run's on the same database, so a receipt can be checked against the plan as
+- *   it stands (the lead's request of 2026-12-13). It is the batch's alone: the shared
++ *   its dry run's on the same database, for the same students, so a receipt can be checked
++ *   against the plan as it stands (the lead's request of 2026-12-13). The last student out of
++ *   a shared document can decide whether it is deleted or rewritten, which no student's own
++ *   dry run can see: functions/lib/studentDeletionShared.js settles those for all of them. Two
++ *   batches are not one: a document students of both share is judged for each batch by the
++ *   database as it was at its dry run, so a second batch's dry run is made after the first ran. It is the batch's alone: the shared
+  *   phase is one run for every student, so it is not split per student.
+  *
++ * sharedDeleted, in a real run: one { collection, holders, holdersOutsideThePlan } for each rewards
++ *   job and each copy of TEAMS's page it deleted: how many held a place in it, and how many
++ *   of them were not among studentIds. Numbers only.
++ *
+  * ONE STUDENT'S FAILURE does not stop the others: their result is "failed", with the
+  * error, and the batch goes on. The exception is the shared phase (the class's shared
+  * records, read once for every student): a failure there stops the batch, and every
+@@ -101,6 +112,8 @@
+ 
+ const authLib = require("./auth");
+ const dryRunWrites = require("./dryRunWrites");
++const { newSharedRecords } = require("./studentDeletionShared");
++const { teamsCopyWithout } = require("./studentSharedRecordScrub");
+ const { refuseUnissuedDistrict } = require("./districtStamp");
+ 
+ /** The deletion permanentlyDeleteStudent runs, which it carries under this symbol. */
+@@ -213,6 +226,8 @@ async function permanentlyDeleteStudents({
+   if (typeof run !== "function") throw new Error("The deletion has not been loaded.");
+   const deleteKept = deleteKeptRecords === true;
+ 
++  const shared = newSharedRecords(students.map(({ studentId }) => studentId));
++
+   if (dryRun === true) {
+     const results = [];
+     const totals = { wouldDelete: {}, wouldRewrite: {}, kept: {} };
+@@ -220,7 +235,7 @@ async function permanentlyDeleteStudents({
+     for (const student of students) {
+       // One student at a time, so each one's counts are their own.
+       // eslint-disable-next-line no-await-in-loop
+-      const { result, writes } = await dryRunWrites.recordInsteadOfWriting(() => run({ db, auth, actor: auditActor, students: [student], deleteKept }));
++      const { result, writes } = await dryRunWrites.recordInsteadOfWriting(() => run({ db, auth, actor: auditActor, students: [student], deleteKept, shared }));
+       if (result.notFound.length) results.push({ studentId: student.studentId, status: "notFound" });
+       else if (result.failed.length) results.push({ studentId: student.studentId, status: "failed", error: errorOf(result.failed[0].error) });
+       else {
+@@ -234,12 +249,17 @@ async function permanentlyDeleteStudents({
+       }
+     }
+     const planned = new Map(results.map((result) => [result.studentId, result]));
+-    return { results: given.map(({ studentId }) => (outOfScope.has(studentId) ? refusedFor(studentId) : planned.get(studentId))), totals, byCollection: dryRunWrites.byCollection(everyWrite) };
++    // Each student was previewed alone; what they share is judged for all of them together.
++    const { jobWithoutStudent } = await import("../shared/liveChallengeClassPoints.mjs");
++    const settled = shared.settle(everyWrite, {
++      planned: new Set(results.filter((result) => result.status === "planned").map((result) => result.studentId)), jobWithoutStudent, teamsCopyWithout,
++    });
++    return { results: given.map(({ studentId }) => (outOfScope.has(studentId) ? refusedFor(studentId) : planned.get(studentId))), totals, byCollection: dryRunWrites.byCollection(settled) };
+   }
+ 
+   // The caller's own work when a student is done is not the deletion's: it is not counted.
+   const reportDone = onStudentDone && ((...args) => dryRunWrites.outsideTheRecord(() => onStudentDone(...args)));
+-  const { result: outcome, writes } = await dryRunWrites.recordWhileWriting(() => run({ db, auth, actor: auditActor, students, deleteKept, onStudentDone: reportDone }));
++  const { result: outcome, writes } = await dryRunWrites.recordWhileWriting(() => run({ db, auth, actor: auditActor, students, deleteKept, onStudentDone: reportDone, shared }));
+   const done = new Map(outcome.results.map((result) => [result.studentId, result]));
+   const failed = new Map(outcome.failed.map(({ studentId, error }) => [studentId, error]));
+   const notFound = new Set(outcome.notFound);
+@@ -264,7 +284,12 @@ async function permanentlyDeleteStudents({
+     return { studentId, status: "failed", error: { message: "Not run.", code: null } };
+   });
+   const answered = new Map(results.map((result) => [result.studentId, result]));
+-  return { results: given.map(({ studentId }) => (outOfScope.has(studentId) ? refusedFor(studentId) : answered.get(studentId))), totals, byCollection: dryRunWrites.byCollection(writes) };
++  return {
++    results: given.map(({ studentId }) => (outOfScope.has(studentId) ? refusedFor(studentId) : answered.get(studentId))),
++    totals,
++    byCollection: dryRunWrites.byCollection(writes),
++    sharedDeleted: shared.deletedRecords(new Set(given.map(({ studentId }) => studentId))),
++  };
+ }
+ 
+ module.exports = { permanentlyDeleteStudents };
+diff --git a/functions/lib/studentDeletionShared.js b/functions/lib/studentDeletionShared.js
+new file mode 100644
+index 000000000..487d5a4fc
+--- /dev/null
++++ b/functions/lib/studentDeletionShared.js
+@@ -0,0 +1,99 @@
++"use strict";
++
++/*
++ * WHAT A BATCH OF DELETIONS DOES TO THE RECORDS ITS STUDENTS SHARE.
++ *
++ * A dry run previews one student at a time and writes nothing, so each student sees every
++ * shared document as it is now. For most shared documents that is enough: they are rewritten
++ * whoever is taken out. For two kinds it is not, because the last student out decides:
++ *
++ *   liveChallengeAchievementJobs   rewritten while an award of anyone is left, deleted when none is;
++ *   teamsSyncClasses copies        (gradebook, reportCard, mirror) rewritten without the named rows,
++ *                                  deleted when the text still names one of them afterwards.
++ *
++ * So the plan said 1 deleted and 32 rewritten where the run deleted 33 (the scratch rehearsal of
++ * 2026-12-23). The deletion reports every such document it changes here, and after the last student
++ * settle() works out what the run, taking them all out, leaves: with the very functions the run uses
++ * (jobWithoutStudent, teamsCopyWithout), never a second rule.
++ *
++ * It also holds the sign-in accounts a dry run has already counted (two rows linked to one address
++ * share one account, which the run deletes once), and, in a real run, who held an award in each
++ * shared record it deleted, for the receipt: numbers, never a name.
++ */
++
++const JOB = "liveChallengeAchievementJobs";
++
++function newSharedRecords(studentIds = []) {
++  const accounts = new Set();
++  const jobs = new Map();
++  const copies = new Map();
++  const entryOf = (map, path) => {
++    if (!map.has(path)) map.set(path, { touched: [], holders: new Set(), deleted: false });
++    return map.get(path);
++  };
++  return {
++    accounts,
++    /** Every id the batch deletes: a dry run previews one at a time, and a namesake who is going too is nobody who stays. */
++    everyone: new Set(studentIds),
++    /** One student taken out of a rewards job. `data` is the job as it was read; `deleted` whether it went. */
++    job({ path, data, studentId, deleted }) {
++      const entry = entryOf(jobs, path);
++      entry.data = data;
++      entry.touched.push(studentId);
++      entry.deleted = deleted;
++      (Array.isArray(data?.awards) ? data.awards : []).forEach((award) => entry.holders.add(String(award?.studentId ?? "")));
++    },
++    /** Students taken out of a copy of TEAMS's page in one write. `rows` is { before, left }, or null when it could not be read. */
++    copy({ path, stored, students, deleted, rows }) {
++      const entry = entryOf(copies, path);
++      entry.stored = stored;
++      entry.touched.push(...students);
++      entry.deleted = deleted;
++      entry.rows = rows;
++    },
++    /**
++     * A dry run's writes with each document two or more of the planned students share given the one
++     * outcome the run gives it. `jobWithoutStudent` and `teamsCopyWithout` are the run's own.
++     */
++    settle(writes, { planned, jobWithoutStudent, teamsCopyWithout }) {
++      const outcome = new Map();
++      for (const [path, { data, touched }] of jobs) {
++        const students = touched.filter((studentId) => planned.has(studentId));
++        if (students.length < 2) continue;
++        let left = data;
++        for (const studentId of students) {
++          const change = left && jobWithoutStudent(left, studentId);
++          if (change) left = change.deleted ? null : { ...left, ...change.patch };
++        }
++        outcome.set(path, left ? "update" : "delete");
++      }
++      for (const [path, { stored, touched }] of copies) {
++        const students = touched.filter((student) => planned.has(student.id));
++        if (students.length < 2) continue;
++        const ids = new Set(students.flatMap((student) => [...student.ids]));
++        outcome.set(path, teamsCopyWithout(stored, ids).deleted ? "delete" : "update");
++      }
++      return [
++        ...writes.filter(({ path }) => !outcome.has(path)),
++        ...[...outcome].map(([path, kind]) => ({ kind, path })),
++      ];
++    },
++    /**
++     * Each shared record a real run deleted: { collection, holders, holdersOutsideThePlan }. For a rewards
++     * job the holders are the students (and any award with none) seen in it by any of the run's changes. For a
++     * copy of TEAMS's page they are its rows, null when it could not be read: TEAMS's page is read again.
++     */
++    deletedRecords(planned) {
++      const rows = [];
++      for (const { holders, deleted } of jobs.values()) {
++        if (deleted) rows.push({ collection: JOB, holders: holders.size, holdersOutsideThePlan: [...holders].filter((id) => !planned.has(id)).length });
++      }
++      for (const [path, { deleted, rows: seen }] of copies) {
++        if (deleted) rows.push({ collection: path.split("/").filter((part, index) => index % 2 === 0).join("/"), holders: seen?.before ?? null, holdersOutsideThePlan: seen?.left ?? null });
++      }
++      return rows;
++    },
++  };
++}
++
++module.exports = { newSharedRecords };
+diff --git a/functions/lib/studentKeptRecords.js b/functions/lib/studentKeptRecords.js
+index 5559a2453..ffd225f1c 100644
+--- a/functions/lib/studentKeptRecords.js
++++ b/functions/lib/studentKeptRecords.js
+@@ -18,8 +18,16 @@
+  * what administrators did is whole, but the student is taken out of it (its
+  * target becomes the deletion receipt, and its details, which may hold names
+  * and district numbers, are replaced by the receipt).
++ *
++ * An entry about MANY students (a migration's report of who had no class, the link
++ * of an outside id) names them inside a list. It is found by reading the log once
++ * for all the students being deleted (auditMentions), kept and counted like the
++ * rest, and, when the district asks, rewritten: this student's row in the list, or
++ * their id where it stands alone, becomes the receipt; everybody else's stays.
+  */
+ 
++const { eachDocument, rewrite } = require("./studentOwnWorkErasure");
++
+ const KEPT = Object.freeze({
+   parentContactLogs: "parentContactLogs",
+   familyMessages: "familyMessages",
+@@ -56,9 +64,60 @@ async function findKeptRecords(db, studentId) {
+   };
+ }
+ 
+-/** { collection: count } of what a deletion keeps. */
+-async function countKeptRecords(db, studentId) {
++/** The entries findKeptRecords already finds for this student: their target, or the account they were combined from. */
++const foundByTarget = (data, id) => data.target === id || String(data.target ?? "").startsWith(`${id}__`) || data.details?.retireStudentId === id;
++
++const isMap = (value) => Boolean(value) && typeof value === "object" && [Object.prototype, null].includes(Object.getPrototypeOf(value));
++const escaped = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
++/** A value without one student: `next`, the very same value when they are not in it. */
++function withoutTheStudent(value, id, placeholder) {
++  if (typeof value === "string") return value.includes(id) ? value.replace(new RegExp(`(?<![A-Za-z0-9])${escaped(id)}(?![A-Za-z0-9])`, "g"), () => placeholder) : value;
++  if (Array.isArray(value)) {
++    const next = value.map((entry) => {
++      // Their own row in a list goes whole: it may hold their name, their class or their number too.
++      if (isMap(entry) && [entry.studentId, entry.id].some((name) => String(name ?? "") === id)) return { studentId: placeholder, deletedStudent: true };
++      return withoutTheStudent(entry, id, placeholder);
++    });
++    return next.some((entry, index) => entry !== value[index]) ? next : value;
++  }
++  if (!isMap(value)) return value;
++  const entries = Object.entries(value).map(([key, entry]) => [key === id ? placeholder : key, withoutTheStudent(entry, id, placeholder), key, entry]);
++  return entries.some(([key, entry, wasKey, was]) => key !== wasKey || entry !== was) ? Object.fromEntries(entries.map(([key, entry]) => [key, entry])) : value;
++}
++
++/**
++ * The audit entries that name a student anywhere but where findKeptRecords looks: the log read once for every
++ * student (`students`: { studentId, receipt, deleted }). Kept: each student's `auditMentions` is how many. When the
++ * district asked (`deleteKept`): each is rewritten without them, and counted in `deleted`.
++ */
++async function auditMentions({ db, students, deleteKept }) {
++  for (const student of students) student.auditMentions = 0;
++  await eachDocument(db, KEPT.adminAuditLog, async (document) => {
++    const patchFor = (data, { studentId, receipt }) => {
++      const id = String(studentId);
++      if (foundByTarget(data, id)) return null;
++      const patch = Object.fromEntries(Object.entries(data).map(([field, value]) => [field, withoutTheStudent(value, id, `deleted-student:${receipt}`)]).filter(([field, value]) => value !== data[field]));
++      return Object.keys(patch).length ? patch : null;
++    };
++    for (const student of students) {
++      if (!patchFor(document.data() || {}, student)) continue;
++      if (!deleteKept) {
++        student.auditMentions += 1;
++        continue;
++      }
++      // eslint-disable-next-line no-await-in-loop
++      if (await rewrite(db, document.ref, (data) => patchFor(data, student))) {
++        const label = `kept.${KEPT.adminAuditLog}.mentionsRemoved`;
++        student.deleted[label] = (student.deleted[label] || 0) + 1;
++      }
++    }
++  });
++}
++
++/** { collection: count } of what a deletion keeps. `auditMentions`: the audit entries that name them inside a list. */
++async function countKeptRecords(db, studentId, { auditMentions: mentions = 0 } = {}) {
+   const found = await findKeptRecords(db, studentId);
++  if (mentions) found[KEPT.adminAuditLog] = [...found[KEPT.adminAuditLog], ...Array(mentions).fill(null)];
+   return Object.fromEntries(Object.entries(found).filter(([, documents]) => documents.length).map(([name, documents]) => [name, documents.length]));
+ }
+ 
+@@ -83,4 +142,4 @@ async function deleteKeptRecords({ db, studentId, receipt, deleted = {} }) {
+   return deleted;
+ }
+ 
+-module.exports = { KEPT_RECORD_COLLECTIONS: Object.values(KEPT), keptRecordsConfirmation, countKeptRecords, deleteKeptRecords };
++module.exports = { KEPT_RECORD_COLLECTIONS: Object.values(KEPT), keptRecordsConfirmation, countKeptRecords, deleteKeptRecords, auditMentions };
+diff --git a/functions/lib/studentLiveChallengeErasure.js b/functions/lib/studentLiveChallengeErasure.js
+new file mode 100644
+index 000000000..9c873cb78
+--- /dev/null
++++ b/functions/lib/studentLiveChallengeErasure.js
+@@ -0,0 +1,299 @@
++"use strict";
++
++/*
++ * A DELETED STUDENT IS TAKEN OUT OF EVERY LIVE CHALLENGE THEY WERE EVER IN.
++ *
++ * A student has one invite, replaced by each new game, and the deletion used to clean the game that invite
++ * names. The games before it kept their private player record (whose document id IS the student's id), their
++ * private rounds, their public player row and, where the teacher showed real names, the name. Results and
++ * reports were found by their `studentIds` list, so one written without that list kept its rows.
++ *
++ * So every game is looked at, once for all the students being deleted, after each of them has been marked and
++ * has left the game they are in (no game started later can take them back). Who a public row belongs to is read
++ * from what ties a player key to a student:
++ *   liveChallengePrivate/{room}/players/{studentId}, .../rounds/{n} standings, liveChallengeRooms/{room}/
++ *   playerSummaries/{studentId}, liveChallengeMatchResults/{room} standings, and the keys the invite named.
++ *
++ * THEN, in this order, so that a run that stops part-way still finds the keys when it is run again:
++ *   1. the public copies: rounds, hostRounds, standings and recognitions keep a placeholder (a number the
++ *      class saw counts them); their player row and device record are deleted;
++ *   2. the result, the report and the private rounds lose their rows; a rewards job loses their awards;
++ *   3. last, what tied the key to them: their summary and their private player record.
++ *
++ * A PUBLIC ROW NO RECORD TIES TO ANYBODY, in a game that showed names, is matched by the name it shows, exactly
++ * as that game would have shown this student's. It is left alone when somebody who is not being deleted (in the
++ * same class, with the same teacher, or, where whole names were shown, anywhere) would have been shown by the
++ * same name: it may be theirs.
++ */
++
++const { eachDocument, rewrite } = require("./studentOwnWorkErasure");
++
++const ROOMS = "liveChallengeRooms";
++const PRIVATE = "liveChallengePrivate";
++const RESULTS = "liveChallengeMatchResults";
++const REPORTS = "liveChallengeReports";
++const JOBS = "liveChallengeAchievementJobs";
++const PUBLIC_TABLES = Object.freeze(["rounds", "hostRounds", "standings"]);
++const ROW_LISTS = Object.freeze(["standings", "standingsAfterRound", "top"]);
++const DELETED_STUDENT_LABEL = "A deleted student";
++/** What a standings table shows for a row, beside the alias: the numbers and flags, nothing the player did. */
++const ROW_TOTALS = Object.freeze([
++  "rank", "position", "tied", "participated", "finished", "roundPoints", "matchPointsAwarded",
++  "completed", "accuracyPercent", "score", "correctCount", "roundsAnswered", "roundWins",
++]);
++const ROOMS_AT_ONCE = 10;
++
++const list = (value) => (Array.isArray(value) ? value : []);
++const text = (value) => String(value ?? "").trim();
++const count = (deleted, label, by = 1) => {
++  if (by > 0) deleted[label] = (deleted[label] || 0) + by;
++};
++
++/** The row a standings table keeps for a deleted player: its numbers, under a placeholder. */
++const anonymousLiveChallengeRow = (row, placeholderId) => {
++  const kept = {};
++  for (const field of ROW_TOTALS) {
++    const value = row[field];
++    if (value === null || typeof value === "number" || typeof value === "boolean") kept[field] = value;
++  }
++  return { ...kept, playerKey: placeholderId, alias: DELETED_STUDENT_LABEL };
++};
++
++/** Recognitions with a player's key and shown name replaced by the placeholder; null when none is theirs. */
++const recognitionsWithout = (recognitions, keys, placeholderId) => {
++  if (!list(recognitions).some((entry) => list(entry?.playerKeys).some((key) => keys.has(String(key))))) return null;
++  return recognitions.map((entry) => {
++    const at = list(entry?.playerKeys).map((key) => keys.has(String(key)));
++    if (!at.includes(true)) return entry;
++    return {
++      ...entry,
++      playerKeys: entry.playerKeys.map((key, index) => (at[index] ? placeholderId : key)),
++      // The names are listed in the order of the keys.
++      ...(Array.isArray(entry.aliases) ? { aliases: entry.aliases.map((alias, index) => (at[index] ? DELETED_STUDENT_LABEL : alias)) } : {}),
++    };
++  });
++};
++
++const tableWithout = (data, ours, placeholderId) => {
++  const patch = {};
++  for (const name of ROW_LISTS) {
++    if (!Array.isArray(data[name]) || !data[name].some(ours)) continue;
++    patch[name] = data[name].map((row) => (ours(row) ? anonymousLiveChallengeRow(row, placeholderId) : row));
++  }
++  return Object.keys(patch).length ? patch : null;
++};
++
++/**
++ * Whose name a game's rows show. `everyone` holds the ids being deleted together: a dry run previews one
++ * student at a time, and must not take a namesake who is going too for somebody who stays.
++ */
++function namesShown({ experience, students, everyone, rosterRows }) {
++  const shownAs = (record, id, mode) => {
++    const name = experience.displayAliasForStudent({ student: { ...record, studentId: id }, mode, codeAlias: "-" });
++    return name === "-" ? "" : name;
++  };
++  return {
++    /** The students each unclaimed row's alias shows: Map of alias to students. */
++    async of(room, aliases) {
++      const mode = experience.roomPlayerDisplayMode(room);
++      const found = new Map();
++      if (!aliases.size || mode === null || mode === "codeName") return found;
++      const near = (record) => (text(room.classId) !== "" && text(record?.classId) === text(room.classId))
++        || (text(room.teacherEmail) !== "" && text(record?.assignedTeacherEmail) === text(room.teacherEmail));
++      // A whole name may be anybody's who has since changed class; a first name only somebody's in this class.
++      const matches = students.filter((student) => aliases.has(shownAs(student.roster, student.id, mode)) && (mode === "fullName" || near(student.roster)));
++      if (!matches.length) return found;
++      const staying = new Set((await rosterRows())
++        .filter((row) => !everyone.has(row.id) && (mode === "fullName" || near(row.data())))
++        .map((row) => shownAs(row.data() || {}, row.id, mode)));
++      for (const student of matches) {
++        const alias = shownAs(student.roster, student.id, mode);
++        if (!staying.has(alias)) found.set(alias, [...(found.get(alias) || []), student]);
++      }
++      return found;
++    },
++  };
++}
++
++/** Everything one game holds that can tie a row to a student (reads only). */
++async function readRoom(db, roomId, result, wanted) {
++  const room = db.collection(ROOMS).doc(roomId);
++  const hidden = db.collection(PRIVATE).doc(roomId);
++  const [roomDoc, seats, privateRounds, summaries, players] = await Promise.all([
++    room.get(), hidden.collection("players").select("playerKey").get(), hidden.collection("rounds").get(),
++    room.collection("playerSummaries").select("playerKey").get(), room.collection("players").select("alias").get(),
++  ]);
++  const ownerOf = new Map();
++  const tie = (key, studentId) => { if (text(key) && text(studentId)) ownerOf.set(text(key), text(studentId)); };
++  list(result?.standings).forEach((row) => tie(row?.playerKey, row?.studentId));
++  privateRounds.docs.forEach((round) => list(round.data()?.standings).forEach((row) => tie(row?.playerKey, row?.studentId)));
++  summaries.docs.forEach((summary) => tie(summary.data()?.playerKey, summary.id));
++  seats.docs.forEach((seat) => tie(seat.data()?.playerKey, seat.id));
++  wanted.forEach((student) => student.keys.forEach((key) => ownerOf.set(key, student.id)));
++  return { roomId, room, roomDoc, seats, privateRounds, summaries, players, ownerOf };
++}
++
++/** Takes the students found in one game out of it. */
++async function eraseFromRoom({ db, found, names, students, projectionDigest }) {
++  const { roomId, room, roomDoc, seats, privateRounds, summaries, players, ownerOf } = found;
++  const roomData = roomDoc.data() || {};
++  const here = new Map();
++  const at = (student) => {
++    if (!here.has(student)) here.set(student, { keys: new Set() });
++    return here.get(student);
++  };
++  const byId = new Map(students.map((student) => [student.id, student]));
++  ownerOf.forEach((studentId, key) => { if (byId.has(studentId)) at(byId.get(studentId)).keys.add(key); });
++  [...seats.docs, ...summaries.docs].forEach((record) => { if (byId.has(record.id)) at(byId.get(record.id)); });
++  privateRounds.docs.forEach((round) => list(round.data()?.standings).forEach((row) => { if (byId.has(text(row?.studentId))) at(byId.get(text(row.studentId))); }));
++  students.filter((student) => student.roomIds.has(roomId)).forEach(at);
++
++  const showsNames = !["", "codeName"].includes(text(roomData.playerDisplayMode));
++  if (!here.size && !showsNames) return;
++  const tables = await Promise.all(PUBLIC_TABLES.map((name) => room.collection(name).get()));
++  if (showsNames) {
++    const unclaimed = new Map();
++    const row = (key, alias) => {
++      if (!text(key) || ownerOf.has(text(key)) || text(key).startsWith("deleted-student:") || !text(alias)) return;
++      unclaimed.set(text(alias), (unclaimed.get(text(alias)) || new Set()).add(text(key)));
++    };
++    players.docs.forEach((player) => row(player.id, player.data()?.alias));
++    tables.forEach((table) => table.docs.forEach((record) => ROW_LISTS.forEach((name) => list(record.data()?.[name]).forEach((entry) => row(entry?.playerKey, entry?.alias)))));
++    list(roomData.recognitions).forEach((entry) => list(entry?.playerKeys).forEach((key, index) => row(key, list(entry?.aliases)[index])));
++    for (const [alias, owners] of await names.of(roomData, unclaimed)) {
++      owners.forEach((student) => unclaimed.get(alias).forEach((key) => at(student).keys.add(key)));
++    }
++  }
++  if (!here.size) return;
++
++  // 1. What the class saw. Each document is rewritten once per student in it, each in its own transaction.
++  const seated = new Set(players.docs.map((player) => player.id));
++  for (const [student, { keys }] of here) {
++    const ours = (row) => row && typeof row === "object" && (keys.has(text(row.playerKey)) || text(row.studentId) === student.id);
++    for (const [index, name] of PUBLIC_TABLES.entries()) {
++      for (const record of tables[index].docs) {
++        if (!ROW_LISTS.some((rows) => list(record.data()?.[rows]).some(ours))) continue;
++        // eslint-disable-next-line no-await-in-loop
++        const changed = await rewrite(db, record.ref, (data) => {
++          const patch = tableWithout(data, ours, student.placeholderId);
++          // The class's snapshot carries a digest of its rows, so a paced republish sees the change.
++          if (patch && name === "standings" && typeof data.digest === "string" && projectionDigest) patch.digest = projectionDigest({ ...data, ...patch });
++          return patch;
++        });
++        if (changed) count(student.deleted, `liveChallenge${name[0].toUpperCase()}${name.slice(1)}Anonymised`);
++      }
++    }
++    if (recognitionsWithout(roomData.recognitions, keys, student.placeholderId)) {
++      // eslint-disable-next-line no-await-in-loop
++      const changed = await rewrite(db, room, (data) => {
++        const recognitions = recognitionsWithout(data.recognitions, keys, student.placeholderId);
++        return recognitions && { recognitions };
++      });
++      if (changed) count(student.deleted, "liveChallengeRoomsAnonymised");
++    }
++    for (const key of keys) {
++      if (seated.has(key)) {
++        // eslint-disable-next-line no-await-in-loop
++        await room.collection("players").doc(key).delete();
++        count(student.deleted, "liveChallengePublicPlayers");
++      }
++      const device = room.collection("diagnostics").doc(key);
++      // eslint-disable-next-line no-await-in-loop
++      if ((await device.get()).exists) {
++        // eslint-disable-next-line no-await-in-loop
++        await device.delete();
++        count(student.deleted, "liveChallengeDiagnostics");
++      }
++    }
++  }
++
++  return { here, seats, summaries, privateRounds };
++}
++
++/** The result with one student out of it; null when it does not hold them. */
++const resultWithout = (data, { id, placeholderId }, keys) => {
++  const patch = {};
++  if (list(data.studentIds).some((entry) => text(entry) === id)) patch.studentIds = data.studentIds.filter((entry) => text(entry) !== id);
++  if (list(data.standings).some((row) => text(row?.studentId) === id)) patch.standings = data.standings.filter((row) => text(row?.studentId) !== id);
++  const recognitions = recognitionsWithout(data.recognitions, keys, placeholderId);
++  if (recognitions) patch.recognitions = recognitions;
++  return Object.keys(patch).length ? patch : null;
++};
++
++/**
++ * `students`: { id, roster, placeholderId, deleted, rooms: { roomIds, playerKeys } }. `everyone`: every id being
++ * deleted together (a Set). `rosterRows`: gives every roster row's names and class, read once. `reportRules`,
++ * `jobRules`, `experience`, `projectionDigest`: the product's own rules.
++ * `onJob` is told of each rewards job changed. Adds counts to each student's `deleted`.
++ */
++async function eraseStudentsFromLiveChallenges({ db, students: given, everyone, reportRules, jobRules, experience, projectionDigest = null, rosterRows, onJob = null }) {
++  const students = given.map((student) => ({
++    ...student, roomIds: new Set(list(student.rooms?.roomIds).map(String)), keys: new Set(list(student.rooms?.playerKeys).map(String)),
++  }));
++  const results = new Map();
++  await eachDocument(db, RESULTS, (document) => { results.set(document.id, document); });
++  const [rooms, hidden] = await Promise.all([db.collection(ROOMS).listDocuments(), db.collection(PRIVATE).listDocuments()]);
++  const roomIds = [...new Set([...rooms, ...hidden].map((ref) => ref.id).concat([...results.keys()]))].sort();
++  const names = namesShown({ experience, students, rosterRows, everyone: everyone || new Set(students.map((student) => student.id)) });
++
++  for (let start = 0; start < roomIds.length; start += ROOMS_AT_ONCE) {
++    // Read together, changed one after another.
++    // eslint-disable-next-line no-await-in-loop
++    const group = await Promise.all(roomIds.slice(start, start + ROOMS_AT_ONCE).map((roomId) => {
++      const wanted = students.filter((student) => student.roomIds.has(roomId));
++      return readRoom(db, roomId, results.get(roomId)?.data(), wanted);
++    }));
++    for (const found of group) {
++      // eslint-disable-next-line no-await-in-loop
++      const left = await eraseFromRoom({ db, found, names, students, projectionDigest });
++      const result = results.get(found.roomId);
++      // 2. The match's own records: the result, and the private rounds it has not removed yet.
++      for (const student of students) {
++        const keys = left?.here.get(student)?.keys || new Set();
++        if (result && resultWithout(result.data() || {}, student, keys)) {
++          // eslint-disable-next-line no-await-in-loop
++          if (await rewrite(db, result.ref, (data) => resultWithout(data, student, keys))) count(student.deleted, "liveChallengeMatchResultsScrubbed");
++        }
++        for (const round of found.privateRounds.docs) {
++          const theirs = (row) => text(row?.studentId) === student.id;
++          if (!list(round.data()?.standings).some(theirs)) continue;
++          // eslint-disable-next-line no-await-in-loop
++          const changed = await rewrite(db, round.ref, (data) => (list(data.standings).some(theirs) ? { standings: data.standings.filter((row) => !theirs(row)) } : null));
++          if (changed) count(student.deleted, "liveChallengePrivateRoundsScrubbed");
++        }
++      }
++      // 3. Last, what ties their player key to them.
++      for (const student of students) {
++        for (const [records, label] of [[found.summaries, "liveChallengePlayerSummaries"], [found.seats, "liveChallengePrivatePlayers"]]) {
++          const theirs = records.docs.find((record) => record.id === student.id);
++          if (!theirs) continue;
++          // eslint-disable-next-line no-await-in-loop
++          await theirs.ref.delete();
++          count(student.deleted, label);
++        }
++      }
++    }
++  }
++
++  // Every row a report names them in, a question-set mode's own player rows included; the class's totals stay.
++  await eachDocument(db, REPORTS, async (report) => {
++    const named = new Set(reportRules.reportStudentIds(report.data() || {}));
++    for (const student of students.filter(({ id }) => named.has(id))) {
++      // eslint-disable-next-line no-await-in-loop
++      if (await rewrite(db, report.ref, (data) => reportRules.reportRowsWithout(data, (id) => id === student.id))) count(student.deleted, "liveChallengeReportsScrubbed");
++    }
++  });
++  // A rewards job that lists its students was found by that list, in each student's own step.
++  await eachDocument(db, JOBS, async (job) => {
++    const data = job.data() || {};
++    const listed = new Set(list(data.studentIds).map(text));
++    const held = new Set(list(data.awards).map((award) => text(award?.studentId)));
++    for (const student of students.filter(({ id }) => held.has(id) && !listed.has(id))) {
++      // eslint-disable-next-line no-await-in-loop
++      const changed = await jobRules.removeStudentFromAchievementJob(db, job.ref, student.id, { onJob });
++      if (changed) count(student.deleted, changed.deleted ? "liveChallengeAchievementJobsDeleted" : "liveChallengeAchievementJobsUpdated");
++    }
++  });
++}
++
++module.exports = { eraseStudentsFromLiveChallenges, anonymousLiveChallengeRow, recognitionsWithout, DELETED_STUDENT_LABEL };
+diff --git a/functions/lib/studentSharedRecordScrub.js b/functions/lib/studentSharedRecordScrub.js
+index 38964c90e..26748503f 100644
+--- a/functions/lib/studentSharedRecordScrub.js
++++ b/functions/lib/studentSharedRecordScrub.js
+@@ -10,7 +10,9 @@
+  * ANONYMISED IN PLACE, where a number a teacher or a class saw counts the student.
+  * Their entry stays as a placeholder that keeps only what the shown numbers need,
+  * never the child's own record:
+- *   liveChallengeRooms/{room}/rounds, hostRounds, standings
++ *   liveChallengeRooms/{room}/rounds, hostRounds, standings, and recognitions (every
++ *       game: studentLiveChallengeErasure.js, which also takes the student's own
++ *       records out of each game, and their rows out of its result and report)
+  *       rank, position, points and the totals the table shows; the alias becomes
+  *       "A deleted student" and the player key a placeholder; every other field
+  *       (what they answered, their id) goes.
+@@ -24,8 +26,9 @@
+  *       their entry becomes a placeholder with nothing in it.
+  *
+  * REMOVED, where nothing shown counts them:
+- *   teamsSyncClasses/{class} passRaised / makeupRaised entries, send requests and
+- *       last-step exceptions; and its gradebook, reportCard and mirror copies
++ *   teamsSyncClasses/{class} passRaised / makeupRaised / makeupRaisedBy / passUndone
++ *       entries, send requests, last-step exceptions and the rows of the step TEAMS
++ *       was last sent; and its gradebook, reportCard and mirror copies
+  *       (TEAMS's page as the extension last read it), rewritten without their row.
+  *   districts/{id}/status/*  testDistrictIds, in the student's own district only; and the shared
+  *                            disciplineStatus/* copies, for the default district's students.
+@@ -38,22 +41,19 @@
+  */
+ 
+ const crypto = require("crypto");
+-const { eachDocument, rewrite, namesStudent } = require("./studentOwnWorkErasure");
++const { eachDocument, namesStudent } = require("./studentOwnWorkErasure");
++const { eraseStudentsFromLiveChallenges, anonymousLiveChallengeRow, DELETED_STUDENT_LABEL } = require("./studentLiveChallengeErasure");
+ 
+-const DELETED_STUDENT_LABEL = "A deleted student";
+ const NOTICE_REASON = "A student in this email was deleted. Send again to check the list.";
+ const REMOVED_REASON = "(A deleted student was named here.)";
+ 
+-const LIVE_CHALLENGE_ROOMS = "liveChallengeRooms";
+-const LIVE_CHALLENGE_ROOM_RECORDS = Object.freeze(["rounds", "hostRounds", "standings"]);
+-const LIVE_CHALLENGE_ROW_LISTS = Object.freeze(["standings", "standingsAfterRound", "top"]);
+-/** What a standings table shows for a row, beside the alias: the numbers and flags, nothing the player did. */
+-const LIVE_CHALLENGE_ROW_TOTALS = Object.freeze([
+-  "rank", "position", "tied", "participated", "finished", "roundPoints", "matchPointsAwarded",
+-  "completed", "accuracyPercent", "score", "correctCount", "roundsAnswered", "roundWins",
+-]);
+ const TRANSFER_ROW_LISTS = Object.freeze(["rows", "withheld", "excused"]);
+ const NOTICE_UNSENT_STATES = Object.freeze(["queued", "claimed"]);
++/** A class's TEAMS state keyed `field[lesson][student]`: what a pass or a make-up raised, which make-up did, and a pass undone. */
++const TEAMS_CLASS_MAPS = Object.freeze(["passRaised", "makeupRaised", "makeupRaisedBy", "passUndone"]);
++/** The lists of a step sent to TEAMS that hold students: score rows, and the ids whose cells are cleared. */
++const OP_LISTS = Object.freeze(["rows", "sisStudentIds"]);
++const inList = (entry, { ids }) => (entry && typeof entry === "object" ? namesStudent(entry, ids) : ids.has(String(entry ?? "")));
+ const TEAMS_COPIES = Object.freeze({ gradebook: "copy", reportCard: "copy", mirror: "mirror" });
+ 
+ const count = (deleted, label, by = 1) => {
+@@ -63,16 +63,6 @@ const count = (deleted, label, by = 1) => {
+ /** The placeholder: the deletion's receipt when the caller has one (one value for the whole deletion), else random. */
+ const placeholderIdFor = (receipt) => `deleted-student:${/^[0-9a-f]{16}$/.test(String(receipt || "")) ? receipt : crypto.randomBytes(8).toString("hex")}`;
+ 
+-/** The row a standings table keeps for a deleted player: its numbers, under a placeholder. */
+-const anonymousLiveChallengeRow = (row, placeholderId) => {
+-  const kept = {};
+-  for (const field of LIVE_CHALLENGE_ROW_TOTALS) {
+-    const value = row[field];
+-    if (value === null || typeof value === "number" || typeof value === "boolean") kept[field] = value;
+-  }
+-  return { ...kept, playerKey: placeholderId, alias: DELETED_STUDENT_LABEL };
+-};
+-
+ const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+ 
+ /** Whether free text (a reason, a note) names the student by id, district number or name, as a whole word. */
+@@ -92,32 +82,6 @@ function studentTraces({ studentId, districtNumber, roster = {} }) {
+     .filter((value) => value.length >= 3))];
+ }
+ 
+-async function anonymiseLiveChallengeRooms({ db, roomIds, playerKeys, studentId, placeholderId, projectionDigest, deleted }) {
+-  const ours = (row) => row && typeof row === "object" && (playerKeys.has(String(row.playerKey ?? "")) || row.studentId === studentId);
+-  for (const roomId of roomIds) {
+-    const roomRef = db.collection(LIVE_CHALLENGE_ROOMS).doc(roomId);
+-    for (const recordName of LIVE_CHALLENGE_ROOM_RECORDS) {
+-      // eslint-disable-next-line no-await-in-loop
+-      const records = await roomRef.collection(recordName).get();
+-      for (const record of records.docs) {
+-        // eslint-disable-next-line no-await-in-loop
+-        const changed = await rewrite(db, record.ref, (data) => {
+-          const patch = {};
+-          for (const list of LIVE_CHALLENGE_ROW_LISTS) {
+-            if (!Array.isArray(data[list]) || !data[list].some(ours)) continue;
+-            patch[list] = data[list].map((row) => (ours(row) ? anonymousLiveChallengeRow(row, placeholderId) : row));
+-          }
+-          if (!Object.keys(patch).length) return null;
+-          // The class's snapshot carries a digest of its rows, so a paced republish sees the change.
+-          if (recordName === "standings" && typeof data.digest === "string" && projectionDigest) patch.digest = projectionDigest({ ...data, ...patch });
+-          return patch;
+-        });
+-        if (changed) count(deleted, `liveChallenge${recordName[0].toUpperCase()}${recordName.slice(1)}Anonymised`);
+-      }
+-    }
+-  }
+-}
+-
+ /**
+  * One transaction that applies each listed student's change to a document in turn
+  * (each change replaces whole top-level fields, so they compose) and gives the
+@@ -214,14 +178,37 @@ function reportsChange(stored, student) {
+   };
+ }
+ 
+-async function removeFromTeamsSyncClasses({ db, students, FieldPath, FieldValue }) {
++/**
++ * A copy of TEAMS's page (its stored text) without the rows of `ids`: { deleted: true } when it cannot be
++ * read or still names one of them (it is a cache: the next read writes it again), else { next }, the text.
++ * `rows` counts the student rows before and left (null when unreadable or it lists none). Pure: the run
++ * writes it, and the batch's dry run asks it what several students together leave (studentDeletionShared.js).
++ */
++function teamsCopyWithout(stored, ids) {
++  let parsed;
++  try {
++    parsed = JSON.parse(stored);
++  } catch {
++    return { deleted: true, rows: null };
++  }
++  const theirs = (row) => Array.isArray(row) ? row.slice(0, 2).some((value) => ids.has(String(value))) : namesStudent(row, ids);
++  const before = Array.isArray(parsed?.students) ? parsed.students.length : null;
++  if (Array.isArray(parsed?.students)) parsed.students = parsed.students.filter((row) => !theirs(row));
++  if (Array.isArray(parsed?.lessons)) parsed.lessons = parsed.lessons.map((lesson) => (Array.isArray(lesson?.cells) ? { ...lesson, cells: lesson.cells.filter((row) => !theirs(row)) } : lesson));
++  const rows = before === null ? null : { before, left: parsed.students.length };
++  const next = JSON.stringify(parsed);
++  if ([...ids].some((key) => next.includes(JSON.stringify(key)))) return { deleted: true, rows };
++  return { deleted: false, next, rows };
++}
++
++async function removeFromTeamsSyncClasses({ db, students, FieldPath, FieldValue, onCopy = null }) {
+   await eachDocument(db, "teamsSyncClasses", async (document) => {
+     const changed = await db.runTransaction(async (transaction) => {
+       const snapshot = await transaction.get(document.ref);
+       const data = snapshot.data() || {};
+       const fields = [];
+       const named = new Set();
+-      for (const field of ["passRaised", "makeupRaised"]) {
++      for (const field of TEAMS_CLASS_MAPS) {
+         for (const [targetKey, entries] of Object.entries(data[field] || {})) {
+           for (const student of students) {
+             for (const key of student.ids) {
+@@ -239,6 +226,17 @@ async function removeFromTeamsSyncClasses({ db, students, FieldPath, FieldValue
+         students.filter((student) => value.some((entry) => namesStudent(entry, student.ids))).forEach((student) => named.add(student));
+         fields.push(list, value.filter((entry) => !anyNamed(entry)));
+       }
++      // The step TEAMS was last sent: its rows and its cleared cells carry the student until the next step. The
++      // step itself stays, so what the runner answers for everyone else in it is still recorded.
++      if (Array.isArray(data.issued?.ops)) {
++        const inOp = (op, student) => OP_LISTS.some((name) => Array.isArray(op?.[name]) && op[name].some((entry) => inList(entry, student)));
++        const sent = students.filter((student) => data.issued.ops.some((entry) => inOp(entry?.op, student)));
++        if (sent.length) {
++          sent.forEach((student) => named.add(student));
++          const without = (op) => ({ ...op, ...Object.fromEntries(OP_LISTS.filter((name) => Array.isArray(op?.[name])).map((name) => [name, op[name].filter((entry) => !sent.some((student) => inList(entry, student)))])) });
++          fields.push("issued.ops", data.issued.ops.map((entry) => (sent.some((student) => inOp(entry?.op, student)) ? { ...entry, op: without(entry.op) } : entry)));
++        }
++      }
+       if (!fields.length) return [];
+       transaction.update(document.ref, ...fields);
+       return [...named];
+@@ -259,27 +257,15 @@ async function removeFromTeamsSyncClasses({ db, students, FieldPath, FieldValue
+           const snapshot = await transaction.get(copy.ref);
+           const stored = snapshot.data()?.[field];
+           if (typeof stored !== "string") return null;
+-          let parsed;
+-          try {
+-            parsed = JSON.parse(stored);
+-          } catch {
+-            // A copy that cannot be read is a cache of TEAMS's page: the next read writes it again.
+-            transaction.delete(copy.ref);
+-            return "deleted";
+-          }
+-          const theirs = (row) => Array.isArray(row) ? row.slice(0, 2).some((value) => ids.has(String(value))) : namesStudent(row, ids);
+-          if (Array.isArray(parsed?.students)) parsed.students = parsed.students.filter((row) => !theirs(row));
+-          if (Array.isArray(parsed?.lessons)) parsed.lessons = parsed.lessons.map((lesson) => (Array.isArray(lesson?.cells) ? { ...lesson, cells: lesson.cells.filter((row) => !theirs(row)) } : lesson));
+-          const next = JSON.stringify(parsed);
+-          if ([...ids].some((key) => next.includes(JSON.stringify(key)))) {
+-            transaction.delete(copy.ref);
+-            return "deleted";
+-          }
+-          transaction.update(copy.ref, { [field]: next });
+-          return "rewritten";
++          const change = teamsCopyWithout(stored, ids);
++          if (change.deleted) transaction.delete(copy.ref);
++          else transaction.update(copy.ref, { [field]: change.next });
++          return { stored, deleted: change.deleted, rows: change.rows };
+         });
+-        const label = `teamsSync${copyName[0].toUpperCase()}${copyName.slice(1)}${outcome === "deleted" ? "Deleted" : "Scrubbed"}`;
+-        if (outcome) named.forEach((student) => count(student.deleted, label));
++        if (!outcome) continue;
++        const label = `teamsSync${copyName[0].toUpperCase()}${copyName.slice(1)}${outcome.deleted ? "Deleted" : "Scrubbed"}`;
++        named.forEach((student) => count(student.deleted, label));
++        onCopy?.({ path: copy.ref.path, students: named.map(({ id, ids: theirs }) => ({ id, ids: theirs })), ...outcome });
+       }
+     }
+   });
+@@ -340,6 +326,44 @@ async function removeFromDistrictStatus({ db, students, FieldValue }) {
+   }
+ }
+ 
++/**
++ * A teacher's Classroom reconcile keeps its counts under a hash of the run and the student's id, and the run is
++ * written beside it: whoever holds the id can compute the hash and find the entry. The counts are the teacher's
++ * and stay, under a random key.
++ */
++async function unlinkFromReconcileRuns({ db, students }) {
++  const { reconcileStudentKey } = require("./classroomReconcileRuns");
++  const change = (data, { id }) => {
++    let patch = null;
++    for (const [runId, byStudent] of Object.entries(data.results || {})) {
++      const key = reconcileStudentKey(runId, id);
++      if (!byStudent || typeof byStudent !== "object" || !Object.hasOwn(byStudent, key)) continue;
++      const renamed = Object.fromEntries(Object.entries(byStudent).map(([name, counts]) => [name === key ? crypto.randomBytes(10).toString("hex") : name, counts]));
++      patch = { results: { ...(patch?.results || data.results), [runId]: renamed } };
++    }
++    return patch;
++  };
++  await scrubCollection(db, "classroomReconcileRuns", students, { names: (data, student) => change(data, student) !== null, change, label: "classroomReconcileRunsUnlinked" });
++}
++
++/**
++ * An older account combined into the student's, and kept, says which account it was combined into. It must still
++ * say that it was combined (it holds no district number and no TEAMS grade of its own), so the id becomes the placeholder.
++ */
++async function unlinkFromCombinedAccounts({ rosterRows, students }) {
++  const byId = new Map(students.map((student) => [student.id, student]));
++  for (const account of await rosterRows()) {
++    const student = byId.get(String(account.data()?.mergedInto ?? "").trim());
++    if (!student) continue;
++    // eslint-disable-next-line no-await-in-loop
++    await account.ref.update({ mergedInto: student.placeholderId });
++    count(student.deleted, "combinedAccountsUnlinked");
++  }
++}
++
++/** What the roster is read for here: the names a row can show, its class and teacher, and the account it was combined into. */
++const ROSTER_FIELDS = Object.freeze(["firstName", "lastName", "displayName", "googleName", "name", "studentName", "profile", "classId", "assignedTeacherEmail", "mergedInto"]);
++
+ /**
+  * Take the student out of the class's shared records. `roster` is the roster row
+  * (grades/{id}) read before it is deleted; `rooms` the Live Challenge rooms and
+@@ -347,10 +371,10 @@ async function removeFromDistrictStatus({ db, students, FieldValue }) {
+  */
+ async function scrubStudentFromSharedRecords({
+   db, studentId, districtNumber = "", roster = {}, rooms = { roomIds: [], playerKeys: [] },
+-  projectionDigest = null, FieldPath, FieldValue, deleted = {}, nowMs = Date.now(), receipt = null,
++  liveChallenge, FieldPath, FieldValue, deleted = {}, nowMs = Date.now(), receipt = null,
+ }) {
+   await scrubStudentsFromSharedRecords({
+-    db, students: [{ studentId, districtNumber, roster, rooms, receipt, deleted }], projectionDigest, FieldPath, FieldValue, nowMs,
++    db, students: [{ studentId, districtNumber, roster, rooms, receipt, deleted }], liveChallenge, FieldPath, FieldValue, nowMs,
+   });
+   return deleted;
+ }
+@@ -360,9 +384,12 @@ async function scrubStudentFromSharedRecords({
+  * Challenge rooms by their own targets; every collection that can only be read whole
+  * is read ONCE, and each document is rewritten once for every listed student in it.
+  * Each student's counts go to their own `deleted`, and each has their own placeholder
+- * (their own receipt), exactly as a deletion of that student alone.
++ * (their own receipt), exactly as a deletion of that student alone. `onCopy`, optional, is
++ * told of each teamsSyncClasses copy changed, and `onJob` of each rewards job, once committed.
++ * `liveChallenge` holds the product's own rules: { reportRules, jobRules, experience, projectionDigest }.
++ * `everyone`: every id being deleted together, when that is more than `students` (a dry run previews one at a time).
+  */
+-async function scrubStudentsFromSharedRecords({ db, students, projectionDigest = null, FieldPath, FieldValue, nowMs = Date.now() }) {
++async function scrubStudentsFromSharedRecords({ db, students, liveChallenge, everyone = null, FieldPath, FieldValue, nowMs = Date.now(), onCopy = null, onJob = null }) {
+   const listed = students.map((student) => {
+     const id = String(student.studentId);
+     return {
+@@ -371,23 +398,23 @@ async function scrubStudentsFromSharedRecords({ db, students, projectionDigest =
+       rosterDistrict: student.roster?.district ?? null,
+       traces: studentTraces({ studentId: id, districtNumber: student.districtNumber, roster: student.roster || {} }),
+       placeholderId: placeholderIdFor(student.receipt),
++      roster: student.roster || {},
+       rooms: student.rooms || { roomIds: [], playerKeys: [] },
+       deleted: student.deleted || (student.deleted = {}),
+       nowMs,
+     };
+   });
+-  for (const student of listed) {
+-    // eslint-disable-next-line no-await-in-loop
+-    await anonymiseLiveChallengeRooms({
+-      db, roomIds: [...new Set(student.rooms.roomIds || [])], playerKeys: new Set((student.rooms.playerKeys || []).map(String)),
+-      studentId: student.id, placeholderId: student.placeholderId, projectionDigest, deleted: student.deleted,
+-    });
+-  }
++  // Read once, whole: grades is queried only by the fields that must stay indexed (tests/platform/gradesIndexExemptions.test.mjs).
++  let roster = null;
++  const rosterRows = () => { roster ??= db.collection("grades").select(...ROSTER_FIELDS).get().then(({ docs }) => docs); return roster; };
++  await eraseStudentsFromLiveChallenges({ db, students: listed, everyone, ...liveChallenge, rosterRows, onJob });
+   await scrubCollection(db, "gradeTransferSnapshots", listed, { names: transferNames, change: transferChange, label: "gradeTransferSnapshotsAnonymised" });
+   await scrubCollection(db, "teamsNoticeJobs", listed, { names: noticeNames, change: noticeChange, label: "teamsNoticeJobsAnonymised" });
+   await scrubCollection(db, "disciplineSettings", listed, { names: reportsName, change: reportsChange, label: "principalReportsAnonymised" });
+-  await removeFromTeamsSyncClasses({ db, students: listed, FieldPath, FieldValue });
++  await removeFromTeamsSyncClasses({ db, students: listed, FieldPath, FieldValue, onCopy });
+   await removeFromDistrictStatus({ db, students: listed, FieldValue });
++  await unlinkFromReconcileRuns({ db, students: listed });
++  await unlinkFromCombinedAccounts({ rosterRows, students: listed });
+ }
+ 
+-module.exports = { scrubStudentFromSharedRecords, scrubStudentsFromSharedRecords, DELETED_STUDENT_LABEL, anonymousLiveChallengeRow, studentTraces };
++module.exports = { scrubStudentFromSharedRecords, scrubStudentsFromSharedRecords, DELETED_STUDENT_LABEL, anonymousLiveChallengeRow, studentTraces, teamsCopyWithout };
+diff --git a/functions/lib/studentTraces.js b/functions/lib/studentTraces.js
+index e046aa378..0771eca6e 100644
+--- a/functions/lib/studentTraces.js
++++ b/functions/lib/studentTraces.js
+@@ -5,7 +5,7 @@
+  * the deletion suite's own search, tests/integration/studentDeletion, made a library so both use one).
+  *
+  *   const { findStudentTraces } = require("functions/lib/studentTraces.js");
+- *   const { byCollection, places, read } = await findStudentTraces({ db, traces, includeKept, collections });
++ *   const { byCollection, places, read } = await findStudentTraces({ db, traces, names, includeKept, collections });
+  *
+  *   traces       what names a student: their ids, district numbers, emails, Google uids, player keys (and names, if
+  *                the caller has them). Matched in a document's path or stored data, ignoring case. Each must be at
+@@ -14,7 +14,7 @@
+  *                true: they are, as after a purge that deleted them too.
+  *   collections  null (the default): every top-level collection. Or a list of top-level collection names.
+  *
+- * GIVES { byCollection: { [collection]: count }, places, read }: the collection is named as the deletion's counts
++ * GIVES { byCollection: { [collection]: count }, places, read, byName, namePlaces }: the collection is named as the deletion's counts
+  * name it (functions/lib/dryRunWrites.js collectionOf); `places` are the documents' paths, which NAME STUDENTS:
+  * keep them in memory or in a private place, never in output; `read` is how many documents were read.
+  *
+@@ -37,15 +37,55 @@ function tracesFrom(traces) {
+   return checked;
+ }
+ 
+-async function findStudentTraces({ db, traces, includeKept = false, collections = null } = {}) {
++const NUMBER_FIELDS = /(^|[a-z_])(id|ids|sis|number|student)$/i;
++const isWordPart = (character) => character !== undefined && /[\p{L}\p{N}]/u.test(character);
++const isDigit = (character) => character !== undefined && /[0-9]/.test(character);
++
++/** Whether `text` (lower case) holds `trace` as a whole word: not part of a longer word or number, nor of a decimal. */
++function holdsWhole(text, trace) {
++  for (let at = text.indexOf(trace); at !== -1; at = text.indexOf(trace, at + 1)) {
++    const end = at + trace.length;
++    if (isWordPart(text[at - 1]) || isWordPart(text[end])) continue;
++    // 0.123456, 12:30:00.123456 and 123456.75 are one number each.
++    if (isDigit(trace[0]) && text[at - 1] === "." && isDigit(text[at - 2])) continue;
++    if (isDigit(trace.at(-1)) && text[end] === "." && isDigit(text[end + 1])) continue;
++    return true;
++  }
++  return false;
++}
++
++/** Whether a document names any of `lookFor`: in its path, a field name or a stored value, at any depth. */
++function documentNames(path, data, lookFor) {
++  const inText = (value) => {
++    const text = value.toLowerCase();
++    return lookFor.some((trace) => holdsWhole(text, trace));
++  };
++  const walk = (value, field) => {
++    if (typeof value === "string") {
++      if (inText(value)) return true;
++      // A record kept as JSON text: its numbers are read as numbers below, never as words.
++      return false;
++    }
++    if (typeof value === "number") return NUMBER_FIELDS.test(field) && lookFor.includes(String(value));
++    if (Array.isArray(value)) return value.some((entry) => walk(entry, field));
++    if (!value || typeof value !== "object") return false;
++    if (typeof value.path === "string" && typeof value.firestore === "object") return inText(value.path);
++    return Object.entries(value).some(([name, entry]) => inText(name) || walk(entry, name));
++  };
++  return inText(path) || walk(data, "");
++}
++
++async function findStudentTraces({ db, traces, names: wholeNames = [], includeKept = false, collections = null } = {}) {
+   if (!db || typeof db.collection !== "function") throw new Error("findStudentTraces needs a Firestore instance (db).");
+   const lookFor = tracesFrom(traces);
+   if (collections !== null && (!Array.isArray(collections) || collections.some((name) => typeof name !== "string" || !name || name.includes("/")))) {
+     throw new Error("collections must be a list of top-level collection names, or null for all of them.");
+   }
+-  const names = (text) => lookFor.some((trace) => text.toLowerCase().includes(trace));
++  const lookForNames = wholeNames.length ? tracesFrom(wholeNames) : [];
+   const byCollection = {};
+   const places = [];
++  const byName = {};
++  const namePlaces = [];
+   let read = 0;
+   const walk = async (collection) => {
+     // listDocuments also gives a document that does not exist but has subcollections under it.
+@@ -53,10 +93,13 @@ async function findStudentTraces({ db, traces, includeKept = false, collections
+       // eslint-disable-next-line no-await-in-loop
+       const snapshot = await ref.get();
+       read += 1;
+-      if (snapshot.exists && names(`${ref.path} ${JSON.stringify(snapshot.data())}`)) {
+-        const name = collectionOf(ref.path);
++      const name = collectionOf(ref.path);
++      if (snapshot.exists && documentNames(ref.path, snapshot.data(), lookFor)) {
+         byCollection[name] = (byCollection[name] || 0) + 1;
+         places.push(ref.path);
++      } else if (snapshot.exists && lookForNames.length && documentNames(ref.path, snapshot.data(), lookForNames)) {
++        byName[name] = (byName[name] || 0) + 1;
++        namePlaces.push(ref.path);
+       }
+       // eslint-disable-next-line no-await-in-loop
+       for (const sub of await ref.listCollections()) await walk(sub);
+@@ -68,7 +111,7 @@ async function findStudentTraces({ db, traces, includeKept = false, collections
+     // eslint-disable-next-line no-await-in-loop
+     await walk(top);
+   }
+-  return { byCollection, places: places.sort(), read };
++  return { byCollection, places: places.sort(), read, byName, namePlaces: namePlaces.sort() };
+ }
+ 
+ module.exports = { KEPT_COLLECTIONS, MIN_TRACE_LENGTH, findStudentTraces };
+diff --git a/functions/shared/liveChallengeClassPoints.mjs b/functions/shared/liveChallengeClassPoints.mjs
+index 2ffbf6846..a5d620211 100644
+--- a/functions/shared/liveChallengeClassPoints.mjs
++++ b/functions/shared/liveChallengeClassPoints.mjs
+@@ -563,49 +563,66 @@ export async function retryPendingLiveChallengeAchievementJobs(db, { walkDistric
+ }
+ 
+ /**
+- * Permanent student deletion lifecycle hook with safe batch renewal.
++ * A job without one student's awards: null when none is theirs, { deleted: true } when none is
++ * left, else { patch } with everyone else's kept. Pure: the deletion writes it, and the batch's
++ * dry run asks it what several students together leave (functions/lib/studentDeletionShared.js).
+  */
+-export async function cleanupStudentLiveChallengeAchievements(db, studentId) {
++export function jobWithoutStudent(data, studentId) {
++  const awards = Array.isArray(data?.awards) ? data.awards : [];
++  const filtered = awards.filter((award) => award?.studentId !== studentId);
++  if (filtered.length === awards.length) {
++    // Listed, with no award: only the list names them, and everybody's awards stay as they are.
++    const listed = Array.isArray(data?.studentIds) ? data.studentIds : [];
++    return listed.includes(studentId) ? { deleted: false, patch: { studentIds: listed.filter((id) => id !== studentId) } } : null;
++  }
++  if (filtered.length === 0) return { deleted: true };
++  return {
++    deleted: false,
++    patch: {
++      awards: filtered,
++      awardsCount: filtered.length,
++      studentIds: [...new Set(filtered.map((award) => award?.studentId).filter(Boolean))],
++    },
++  };
++}
++
++/**
++ * One student out of one job, in its own transaction: an award staged, delivered or removed on it
++ * since it was last read is read again, never written over. Gives { deleted }, or null when none is theirs.
++ * `onJob({ path, data, studentId, deleted })`, optional, is told of the change, once committed.
++ */
++export async function removeStudentFromAchievementJob(db, ref, studentId, { onJob = null } = {}) {
++  const changed = await db.runTransaction(async (transaction) => {
++    const latest = await transaction.get(ref);
++    if (!latest.exists) return null;
++    const data = latest.data() || {};
++    const change = jobWithoutStudent(data, studentId);
++    if (!change) return null;
++    if (change.deleted) transaction.delete(ref);
++    else transaction.update(ref, { ...change.patch, updatedAt: FieldValue.serverTimestamp() });
++    return { data, deleted: change.deleted };
++  });
++  if (!changed) return null;
++  onJob?.({ path: ref.path, data: changed.data, studentId, deleted: changed.deleted });
++  return { deleted: changed.deleted };
++}
++
++/** Permanent student deletion lifecycle hook: the student out of every job that lists them. */
++export async function cleanupStudentLiveChallengeAchievements(db, studentId, { onJob = null } = {}) {
+   if (!db || !studentId) return { jobsUpdated: 0, jobsDeleted: 0 };
+ 
+   const jobsSnap = await db.collection(JOBS_COLLECTION)
+     .where('studentIds', 'array-contains', studentId)
+     .get();
+-  if (jobsSnap.empty) return { jobsUpdated: 0, jobsDeleted: 0 };
+-
+-  let batch = db.batch();
+-  let ops = 0;
+   let jobsUpdated = 0;
+   let jobsDeleted = 0;
+ 
+-  for (const doc of jobsSnap.docs) {
+-    const data = doc.data() || {};
+-    const awards = Array.isArray(data.awards) ? data.awards : [];
+-    const filtered = awards.filter((award) => award.studentId !== studentId);
+-    if (filtered.length === awards.length) continue;
+-
+-    if (filtered.length === 0) {
+-      batch.delete(doc.ref);
+-      jobsDeleted += 1;
+-    } else {
+-      batch.update(doc.ref, {
+-        awards: filtered,
+-        awardsCount: filtered.length,
+-        studentIds: [...new Set(filtered.map((award) => award.studentId).filter(Boolean))],
+-        updatedAt: FieldValue.serverTimestamp(),
+-      });
+-      jobsUpdated += 1;
+-    }
+-
+-    ops += 1;
+-    if (ops >= 450) {
+-      // eslint-disable-next-line no-await-in-loop
+-      await batch.commit();
+-      batch = db.batch();
+-      ops = 0;
+-    }
++  for (const { ref } of jobsSnap.docs) {
++    // eslint-disable-next-line no-await-in-loop
++    const changed = await removeStudentFromAchievementJob(db, ref, studentId, { onJob });
++    if (!changed) continue;
++    if (changed.deleted) jobsDeleted += 1;
++    else jobsUpdated += 1;
+   }
+-
+-  if (ops > 0) await batch.commit();
+   return { jobsUpdated, jobsDeleted };
+ }
+diff --git a/scripts/lib/studentPurge.mjs b/scripts/lib/studentPurge.mjs
+index a9a397cf4..637f12627 100644
+--- a/scripts/lib/studentPurge.mjs
++++ b/scripts/lib/studentPurge.mjs
+@@ -284,6 +284,38 @@ const addCounts = (into, counts) => {
+   }
+   return into;
+ };
++/**
++ * The finished matches' rewards jobs, and how many name nobody: counts only, read whole. A finished match that gave
++ * nothing leaves a job with no award and no list. It holds no student's data and stays, which is why some jobs are
++ * left after every student is deleted. A job that names a planned student in its awards or its list is the deletion's.
++ */
++export const achievementJobCounts = async (db) => {
++  const counts = { total: 0, namesNobody: 0 };
++  const jobs = await db.collection('liveChallengeAchievementJobs').select('studentIds', 'awards').get();
++  for (const job of jobs.docs) {
++    const { studentIds, awards } = job.data() ?? {};
++    counts.total += 1;
++    if (![...(Array.isArray(studentIds) ? studentIds : []), ...(Array.isArray(awards) ? awards : []).map((award) => award?.studentId)].some(Boolean)) counts.namesNobody += 1;
++  }
++  return counts;
++};
++export const achievementJobsLine = ({ total, namesNobody }) => `Live Challenge rewards jobs: ${total}, of which ${namesNobody} name(s) nobody (no student list and no award: the deletion does not touch them, and they stay).`;
++/**
++ * What the run says of the shared records it deleted (the batch's sharedDeleted): for each kind, how many, and how many
++ * held a place of somebody outside the plan. A rewards job is deleted only when no award is left in it, so its number
++ * must be 0. A copy of TEAMS's page is a cache of the whole class, which the next read writes again.
++ */
++export const sharedRecordsSummary = (records) => {
++  const summary = {};
++  for (const { collection, holdersOutsideThePlan } of records) {
++    summary[collection] ??= { deleted: 0, withSomebodyOutsideThePlan: 0, notKnown: 0 };
++    summary[collection].deleted += 1;
++    if (holdersOutsideThePlan === null) summary[collection].notKnown += 1;
++    else if (holdersOutsideThePlan > 0) summary[collection].withSomebodyOutsideThePlan += 1;
++  }
++  return summary;
++};
++const REWARD_JOBS = 'liveChallengeAchievementJobs';
+ /** How many top-level documents each top-level collection holds now (count queries: one read per 1000 counted). */
+ export const topLevelCounts = async (db) => {
+   const counts = {};
+@@ -520,12 +552,20 @@ export const runStudentPurge = async ({
+       unwritePlan();
+       throw error;
+     }
++    // Which rewards jobs the deletion will leave, and why, before anyone wonders at them after it.
++    let achievementJobs;
++    try {
++      achievementJobs = await achievementJobCounts(db);
++    } catch (error) {
++      unwritePlan();
++      throw error;
++    }
+     const leftoverText = `${JSON.stringify({ planSha256: sha, ...leftovers }, null, 2)}\n`;
+     writeNew(path.join(outDir, LEFTOVER_ACCOUNTS_FILE), leftoverText);
+     const leftoverAccountsSha256 = createHash('sha256').update(leftoverText).digest('hex');
+-    writeNew(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), `${JSON.stringify({ planSha256: sha, leftoverAccountsSha256, totals, signInAccounts, byCollection: dryRun?.byCollection ?? null, byStudent, collectionsAtPlan, fingerprintsAtPlan, plannedAt: now().toISOString() }, null, 2)}\n`);
++    writeNew(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), `${JSON.stringify({ planSha256: sha, leftoverAccountsSha256, totals, signInAccounts, byCollection: dryRun?.byCollection ?? null, byStudent, achievementJobs, collectionsAtPlan, fingerprintsAtPlan, plannedAt: now().toISOString() }, null, 2)}\n`);
+     // The dry-run file's own sha256, printed beside the plan's: an anchor outside the folder (the lead's follow-up 2).
+-    return { outcome: 'planned', planSha256: sha, dryRunSha256: dryRunFileSha256(outDir), counts: planCounts(current.students), leftOut: current.leftOut, districtRecord, dryRun: totals, signInAccounts, leftovers, checkoutVouchedBy: planned.checkoutVouchedBy };
++    return { outcome: 'planned', planSha256: sha, dryRunSha256: dryRunFileSha256(outDir), counts: planCounts(current.students), leftOut: current.leftOut, districtRecord, dryRun: totals, byCollection: dryRun.byCollection, achievementJobs, signInAccounts, leftovers, checkoutVouchedBy: planned.checkoutVouchedBy };
+   }
+ 
+   // ---- THE EXECUTION: everything checked before the first deletion. ----
+@@ -695,7 +735,7 @@ export const runStudentPurge = async ({
+   // Who failed in this run, so a later run that finishes them knows their accounts may have gone uncounted (private journal).
+   journal.failedOnce = { ...(journal.failedOnce ?? {}) };
+   for (const result of results.filter((entry) => entry?.status === 'failed')) journal.failedOnce[result.studentId] = true;
+-  if (!nothingLeft) Object.assign(thisRun, { finishedAt: now().toISOString(), totals: answer?.totals ?? {}, byCollection: answer?.byCollection ?? null });
++  if (!nothingLeft) Object.assign(thisRun, { finishedAt: now().toISOString(), totals: answer?.totals ?? {}, byCollection: answer?.byCollection ?? null, sharedDeleted: Array.isArray(answer?.sharedDeleted) ? answer.sharedDeleted : null });
+   replace(journalFile, `${JSON.stringify(journal, null, 2)}\n`);
+   // A student the rule refused as out of the plan's scope (its second line, P1b) is not finished: counted as failed,
+   // by its reason. This tool's own check refuses such a run first, so it means the roster changed during the run.
+@@ -759,10 +799,21 @@ export const runStudentPurge = async ({
+   // Every student finished, but what the batch says it deleted is not the plan's dry run: not "done" (the lead's I2).
+   const mismatched = Object.entries(actualEqualsPlanned ?? {}).filter(([, equal]) => !equal).map(([what]) => what);
+   if (mismatched.length) outcome = 'done-with-mismatch';
++  // Two plans made ahead of either run each saw a record their students share as it was then: the plan run last deletes
++  // what its dry run said would be rewritten. Nothing wrong is deleted; the count is short. Said, when it may be why.
++  const otherPlansSince = mismatched.length ? otherPlansRunSince({ outDir, plan, project, district, plannedAt: dry?.plannedAt }).length : 0;
++  // Each shared record the runs deleted, with how many in it were outside the plan: numbers, never a name. Not
++  // complete when a run did not say (cut off, or an older rule): the list is then only of the runs that did.
++  const sharedRecordsDeleted = reached.flatMap((run) => run.sharedDeleted ?? []);
++  const sharedRecordsDeletedComplete = reached.every((run) => run.sharedDeleted);
++  const sharedRecords = sharedRecordsSummary(sharedRecordsDeleted);
++  const awardsOfOthers = sharedRecords[REWARD_JOBS]?.withSomebodyOutsideThePlan ?? 0;
+   const notes = [
+     ...(interrupted ? ['a run was cut off: the counts below are at least what was deleted'] : []),
+     ...(resumed ? ['shared records may be counted once per run'] : []),
+     ...(mismatched.length ? [`what the run deleted is not what the plan's dry run said, in: ${mismatched.join(', ')}`] : []),
++    ...(otherPlansSince ? [`${otherPlansSince} other plan(s) of this purge ran after this plan was made: a record shared by students of two plans is rewritten by the first and deleted by the last, which a plan made before the first run cannot say. Make each plan after the run before it`] : []),
++    ...(awardsOfOthers ? [`${awardsOfOthers} rewards job(s) deleted had held an award of a student outside the plan: ask before anything else is run`] : []),
+     ...(reached.some((run) => run.finishedAt && !byCollectionShaped(run.byCollection)) ? ['a run\'s answer gave no byCollection: actual leaves out what that run deleted'] : []),
+     ...(unplannedFinished ? [`${unplannedFinished} finished student(s) have no planned entry in the plan's dry-run file: asPlanned is not given`] : []),
+   ];
+@@ -774,6 +825,11 @@ export const runStudentPurge = async ({
+     // What the batch says it actually deleted and rewrote, by collection, added up over every run (see notes).
+     actual,
+     actualEqualsPlanned,
++    // Each shared record deleted (a rewards job, a copy of TEAMS's page): how many held a place in it, and how many of
++    // them were outside the plan. For a rewards job that is 0: it goes only when no award is left. A copy of TEAMS's
++    // page lists the class, and the next read of TEAMS writes it again (null: it could not be read).
++    sharedRecordsDeleted,
++    sharedRecordsDeletedComplete,
+     // What the rule counted, in its own labels, added up over every run.
+     totals,
+     // The plan's dry run, in its names (by collection), for the students finished: equal to the dry run's totals once
+@@ -793,7 +849,7 @@ export const runStudentPurge = async ({
+   // Every student finished (as planned or not): nothing is left to resume, and the journal goes.
+   if (finishedAll) fs.rmSync(journalFile, { force: true });
+   const notFound = Object.values(journal.finished).filter((entry) => entry.notFound).length;
+-  return { outcome, finishedAll, dryRunSha256: base.dryRunSha256, finishedStudents: done, planned: plannedIds.length, failedStudents: failed.length, failures, totals, asPlanned, deletedByTheRule: done - notFound, actual, interrupted, resumed, notes, actualEqualsPlanned, signInAccounts };
++  return { outcome, finishedAll, dryRunSha256: base.dryRunSha256, finishedStudents: done, planned: plannedIds.length, failedStudents: failed.length, failures, totals, asPlanned, deletedByTheRule: done - notFound, actual, interrupted, resumed, notes, actualEqualsPlanned, sharedRecords, awardsOfOthers, signInAccounts };
+ };
+ 
+ export const VERIFY = Object.freeze({ PASS: 'PASS', FAIL: 'FAIL' });
+@@ -842,13 +898,36 @@ export const keptMatchesLine = ({ results, resultsNaming, rooms, roomsNaming })
+     ? `${resultsNaming} result(s) and ${roomsNaming} room(s) STILL HOLD THE NAME of a player who has been deleted (as that match showed it). No line here fails on this.`
+     : 'None names a deleted player.');
+ 
++/**
++ * The names --verify looks for: each planned student's first and last name, as the plan saw it. Never printed. Left out,
++ * and counted: a name of one word (it would match half the database), and one somebody still here has too (another
++ * student or a teacher), whose own records would be found.
++ */
++export const namesToSearch = async (db, students) => {
++  const plain = (value) => String(value ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
++  const planned = new Set(students.map((row) => row.studentId));
++  const whole = [...new Set(students.map((row) => plain(row.name)).filter((name) => name.includes(' ')))];
++  const [roster, teachers] = await Promise.all([db.collection(ROSTER_COLLECTION).get(), db.collection('teacherDirectory').get()]);
++  const here = new Set([...roster.docs.filter((doc) => !planned.has(doc.id)), ...teachers.docs]
++    .flatMap((doc) => { const data = doc.data() ?? {}; return [nameOf(data), data.displayName, data.name].map(plain); }));
++  const names = whole.filter((name) => !here.has(name));
++  const oneWord = students.filter((row) => !plain(row.name).includes(' ')).length;
++  const shared = whole.length - names.length;
++  return {
++    names,
++    info: `searched for ${names.length} first-and-last name(s) of the planned students as well as their ids`
++      + `${shared ? `; ${shared} not searched, because somebody still here has the same name` : ''}${oneWord ? `; ${oneWord} student(s) have no first-and-last name in the plan` : ''}. `
++      + 'A first name alone, or a first name and an initial, as a game may have shown it, cannot be searched for.',
++  };
++};
++
+ /**
+  * --verify <plan>: READS ONLY, writes nothing (the lead's KG21 design). Whether the plan's purge is complete, judged
+  * from the database, not from arithmetic. Five lines, each PASS or FAIL, with why (counts, never a student):
+  *   1. every planned student is finished in the journal, or has no roster row;
+  *   2. a fresh look at the plan's scope finds no student, and the rule's dry run over the planned ids would delete and
+  *      rewrite nothing;
+- *   3. no document names a planned id (the deletion's own search, functions/lib/studentTraces.js findStudentTraces;
++ *   3. no document names a planned id or a planned student's whole name (the deletion's own search, functions/lib/studentTraces.js findStudentTraces;
+  *      the kept records searched too when the plan deletes them);
+  *   4. the teachers' content: no top-level collection the plan's dry run deletes nothing from has fewer documents than
+  *      when the plan was made;
+@@ -941,21 +1020,30 @@ export const verifyStudentPurge = async ({
+   ].join('; '));
+ 
+   // 3. Nothing names a planned student.
++  let nameInfo = null;
+   try {
+-    const found = await findStudentTraces({ db, traces: plannedIds, includeKept: Boolean(reviewed.deleteKeptRecords) });
++    const { names, info } = await namesToSearch(db, reviewed.students);
++    nameInfo = info;
++    const found = await findStudentTraces({ db, traces: plannedIds, names, includeKept: Boolean(reviewed.deleteKeptRecords) });
+     if (!found || typeof found.byCollection !== 'object' || found.byCollection === null) throw new Error('the search gave no counts (byCollection)');
+     const named = Object.entries(found.byCollection).filter(([, count]) => count);
+     const total = named.reduce((sum, [, count]) => sum + count, 0);
+-    say(3, 'no record names a planned student', total === 0, total === 0
++    const byName = Object.entries(found.byName ?? {}).filter(([, count]) => count);
++    const nameTotal = byName.reduce((sum, [, count]) => sum + count, 0);
++    const listed = (entries) => entries.map(([collection, count]) => `${collection} (${count})`).join(', ');
++    say(3, 'no record names a planned student', total + nameTotal === 0, total + nameTotal === 0
+       ? `${found?.read ?? 'every'} document(s) read; none names a planned student${reviewed.deleteKeptRecords ? '' : ' (the kept records are kept, as the plan says, and not searched)'}`
+-      : `${total} document(s) still name a planned student: ${named.map(([collection, count]) => `${collection} (${count})`).join(', ')}`);
++      : [
++        ...(total ? [`${total} document(s) still name a planned student: ${listed(named)}`] : []),
++        ...(nameTotal ? [`${nameTotal} document(s) hold a planned student's first and last name and no id: ${listed(byName)}. A name can also be somebody else's, or a word in a lesson: look before deleting anything`] : []),
++      ].join('; '));
+   } catch (error) {
+     say(3, 'no record names a planned student', false, `the search could not be run: ${String(error?.message ?? error).slice(0, 200)}`);
+   }
+   // Information under line 3: the finished Live Challenge records, which the deletion keeps. The search above is for
+   // ids; a name shown in a match carries none.
+   try {
+-    lines.at(-1).info = [keptMatchesLine(await keptFinishedMatches(db))];
++    lines.at(-1).info = [...(nameInfo ? [nameInfo] : []), keptMatchesLine(await keptFinishedMatches(db))];
+   } catch (error) {
+     lines.at(-1).info = [`finished Live Challenge records are kept; they could not be read: ${String(error?.message ?? error).slice(0, 200)}`];
+   }
+@@ -980,6 +1068,10 @@ export const verifyStudentPurge = async ({
+     const othersDelete = (collection) => others.reduce((sum, other) => sum + Number(other.deleted?.[collection] ?? 0), 0);
+     const deletesHere = (collection) => ownDeletes(collection) + othersDelete(collection);
+     const shrank = Object.entries(atPlan).filter(([collection, count]) => (nowCounts[collection] ?? 0) < count - deletesHere(collection));
++    // Losses the plan did not foresee, but the run's own receipt owns to, are said as that; the line still fails.
++    const runDeleted = (collection) => Number(receipt.actual?.deleted?.[collection] ?? 0);
++    const runSaidMore = shrank.filter(([collection]) => runDeleted(collection) > ownDeletes(collection));
++    const unexplained = shrank.filter(([collection, count]) => (nowCounts[collection] ?? 0) < count - Math.max(ownDeletes(collection), runDeleted(collection)) - othersDelete(collection));
+     const compared = Object.keys(atPlan).length;
+     const allowance = (collection) => [
+       ownDeletes(collection) ? `the plan deletes ${ownDeletes(collection)}` : '',
+@@ -988,8 +1080,9 @@ export const verifyStudentPurge = async ({
+     say(4, 'teachers\' content kept', shrank.length === 0, shrank.length === 0
+       ? `no collection has fewer documents than at the plan, less what the plan deletes there${others.length ? ' and what the other plans counted delete' : ''} (${compared} collection(s) compared)`
+       : `fewer documents than at the plan: ${shrank.map(([collection, count]) => `${collection} (${count} then${allowance(collection) ? `, ${allowance(collection)}` : ''}, ${nowCounts[collection] ?? 0} now)`).join(', ')}. `
++        + (runSaidMore.length ? `The run's own receipt says it deleted more than the plan said in: ${runSaidMore.map(([collection]) => `${collection} (${receipt.actual.deleted[collection]}, planned ${ownDeletes(collection)})`).join(', ')}: the plan's count was short there, not a receipt missing. ` : '')
+         + `The receipts of other plans counted: ${others.length ? others.map((other) => `${other.planSha256.slice(0, 12)} (${other.status})`).join(', ') : 'none'}. `
+-        + 'If another plan of this purge ran since this plan was made, a plan whose receipt is missing from the folder is the likely cause: keep every plan\'s --out under one folder, never moved or edited (the runbook, 4b2).');
++        + (unexplained.length ? 'If another plan of this purge ran since this plan was made, a plan whose receipt is missing from the folder is the likely cause: keep every plan\'s --out under one folder, never moved or edited (the runbook, 4b2).' : ''));
+     const info = [];
+     info.push(others.length
+       ? `the receipts of other plans counted (run since this plan was made, in the same output folder): ${others.map((other) => `${other.planSha256.slice(0, 12)} (${other.status}: ${other.counted === 'planned' ? 'its planned deletions' : 'only what it actually deleted'})`).join(', ')}`
+@@ -1012,6 +1105,12 @@ export const verifyStudentPurge = async ({
+     }
+     lines.at(-1).info = info;
+   }
++  // The rewards jobs left: how many name nobody, so what remains after a whole district's purge is not a mystery.
++  try {
++    lines.at(-1).info = [...(lines.at(-1).info ?? []), achievementJobsLine(await achievementJobCounts(db))];
++  } catch (error) {
++    lines.at(-1).info = [...(lines.at(-1).info ?? []), `the Live Challenge rewards jobs could not be read: ${String(error?.message ?? error).slice(0, 200)}`];
++  }
+   // 5. Sign-in accounts the deletion does not reach (read only: studentPurgeLeftovers.mjs). Those tied to a planned
+   // student fail; for a whole-district plan, so do those with no owner on record. Only --acknowledge-leftover-accounts
+   // with the exact count passes over them. A narrower plan reports the unowned ones as information.
+diff --git a/scripts/lib/studentPurgeLeftovers.mjs b/scripts/lib/studentPurgeLeftovers.mjs
+index 5e7b0812e..7aab1b995 100644
+--- a/scripts/lib/studentPurgeLeftovers.mjs
++++ b/scripts/lib/studentPurgeLeftovers.mjs
+@@ -31,6 +31,8 @@ export const LEFTOVER_ACCOUNTS_FILE = 'student-purge-leftover-accounts.json';
+ 
+ const lower = (value) => String(value ?? '').trim().toLowerCase();
+ const keyOf = (studentId) => String(studentId ?? '').trim().toUpperCase();
++/** Whom a combined record names once that student is deleted (functions/lib/studentSharedRecordScrub.js), as keyOf reads it. */
++const DELETED_STUDENT = 'DELETED-STUDENT:';
+ const STAFF_ROLES = new Set(['teacher', 'admin', 'districtAdmin', 'platformAdmin', 'rootAdmin']);
+ 
+ const everyAccount = async (auth) => {
+@@ -67,6 +69,8 @@ export const findLeftoverAccounts = async ({ db, auth, district, plannedIds, rec
+     const seen = new Set([key]);
+     let next = keyOf(rows.get(key)?.mergedInto);
+     while (next && !seen.has(next)) {
++      // The deletion takes the id of a deleted student out of the record that was combined into them, and leaves this.
++      if (next.startsWith(DELETED_STUDENT)) return DELETED_STUDENT;
+       if (planned.has(next)) return planned.get(next);
+       seen.add(next);
+       next = keyOf(rows.get(next)?.mergedInto);
+@@ -144,7 +148,10 @@ export const findLeftoverAccounts = async ({ db, auth, district, plannedIds, rec
+     const ownKey = user.uid.startsWith('student:') ? user.uid.slice('student:'.length) : null;
+     const retiredKey = [...owners].find((key) => retired.has(key));
+     const plannedKey = [...owners].find((key) => planned.has(key));
+-    if (retiredKey) tied.push({ uid: user.uid, kind: 'combinedRecord', studentId: retired.get(retiredKey) });
++    if (retiredKey && retired.get(retiredKey) === DELETED_STUDENT) {
++      // Whose it was is no longer written there: this plan's when the plan tied it, else another deletion's.
++      if (before.has(user.uid)) tied.push(before.get(user.uid));
++    } else if (retiredKey) tied.push({ uid: user.uid, kind: 'combinedRecord', studentId: retired.get(retiredKey) });
+     else if (ownKey !== null && planned.has(ownKey)) tied.push({ uid: user.uid, kind: 'ownSignIn', studentId: planned.get(ownKey) });
+     else if (claimed && planned.has(claimed)) tied.push({ uid: user.uid, kind: 'label', studentId: planned.get(claimed) });
+     else if (plannedKey) tied.push({ uid: user.uid, kind: 'rosterAddress', studentId: planned.get(plannedKey) });
+diff --git a/scripts/purge-students.mjs b/scripts/purge-students.mjs
+index daf55788c..cfc6530cc 100644
+--- a/scripts/purge-students.mjs
++++ b/scripts/purge-students.mjs
+@@ -55,7 +55,7 @@ import { decideBackend, keepOutputPrivate, machineUser, openAccountsAndDatabase,
+ import { readCheckout } from './lib/deploymentVouches.mjs';
+ import { knownLiveProjects, liveRunVouch, vouchPlan } from './lib/purgeVouch.mjs';
+ import {
+-  MANAGED_EXPORT_KEPT_UNTIL, StudentPurgeRefused, checkedAgainstLine, planSignInAccountsLine, runSignInAccountsLine, runStudentPurge, verifyStudentPurge,
++  MANAGED_EXPORT_KEPT_UNTIL, StudentPurgeRefused, achievementJobsLine, checkedAgainstLine, planSignInAccountsLine, runSignInAccountsLine, runStudentPurge, verifyStudentPurge,
+ } from './lib/studentPurge.mjs';
+ import { LEFTOVER_ACCOUNTS_FILE, leftoverAccountsLine } from './lib/studentPurgeLeftovers.mjs';
+ 
+@@ -189,6 +189,9 @@ try {
+     console.log(`Kept records: ${args.flags.has('--delete-kept-records') ? 'DELETED TOO (--delete-kept-records)' : 'kept'}.`);
+     console.log('\nThe rule\'s dry run (nothing was written):');
+     console.log(JSON.stringify(result.dryRun, null, 2));
++    console.log('Those are each student\'s own counts added up: a record two of them share is in both. For all of them together, each document once (what the run is checked against):');
++    console.log(JSON.stringify(result.byCollection, null, 2));
++    console.log(achievementJobsLine(result.achievementJobs));
+     console.log(planSignInAccountsLine(result.signInAccounts));
+     console.log(leftoverAccountsLine(result.leftovers));
+     console.log(`Their uids are in ${args.values['--out']}/${LEFTOVER_ACCOUNTS_FILE} (private).`);
+@@ -204,6 +207,8 @@ try {
+   console.log(`Actually deleted and rewritten, by collection (${result.resumed ? `${result.resumed + 1} runs` : 'one run'}): ${JSON.stringify(result.actual)}`);
+   // The sign-in accounts deleted, added up over every student finished across the runs, beside the plan's (DEACT item 3).
+   console.log(runSignInAccountsLine(result.signInAccounts, { finishedAll: result.finishedAll }));
++  // The shared records deleted, and whether anyone outside the plan had a place in them: counts only.
++  Object.entries(result.sharedRecords).forEach(([collection, { deleted, withSomebodyOutsideThePlan, notKnown }]) => console.log(`Shared records deleted, ${collection}: ${deleted}, of which ${withSomebodyOutsideThePlan} held a place of somebody outside the plan${notKnown ? ` (${notKnown} could not be read)` : ''}.`));
+   result.notes.forEach((note) => console.log(`NOTE: ${note}.`));
+   let notAsPlanned = false;
+   if (result.actualEqualsPlanned) {
+@@ -223,6 +228,10 @@ try {
+     process.exit(1);
+   }
+   console.log(`Then check it, reading only: the same command as the plan, with --verify --plan ${args.values['--plan']} (and without --delete-kept-records).`);
++  if (result.awardsOfOthers) {
++    console.error('FAIL: a rewards job that held an award of a student outside the plan was deleted. Stop here, and keep the receipt.');
++    process.exit(1);
++  }
+   if (notAsPlanned) {
+     console.error('FAIL: what the run deleted is not what the plan\'s dry run said, in the collections above. Run --verify, and keep the receipt.');
+     process.exit(1);
+diff --git a/tests/integration/studentDeletion/studentDeletion.test.mjs b/tests/integration/studentDeletion/studentDeletion.test.mjs
+index bc6e9d35d..a0dc04811 100644
+--- a/tests/integration/studentDeletion/studentDeletion.test.mjs
++++ b/tests/integration/studentDeletion/studentDeletion.test.mjs
+@@ -1105,3 +1105,404 @@ test('the batch contract: with claimRequired on, a run started for no district i
+     notRequired();
+   }
+ });
++
++/*
++ * WHAT THE PLANNED STUDENTS SHARE (the scratch rehearsal of 2026-12-23: the plan said 1 rewards job deleted and 32
++ * rewritten, the run deleted 33). A dry run previews one student at a time; the last one out decides what becomes of
++ * a shared rewards job or a copy of TEAMS's page, so the plan judges those for every planned student together.
++ */
++const OUTSIDER = 'zz-outsider-6604';
++const award = (studentId, code = 'finisher') => ({ id: `lca_${studentId}_${code}`, studentId, achievementCode: code, ruleId: code, processed: true, outcome: 'awarded' });
++const rewardsJob = (awards, studentIds = [...new Set(awards.map((entry) => entry.studentId))]) => ({ roomId: 'zz-room', classId: 'zz-class-shared', status: 'completed', awards, awardsCount: awards.length, studentIds });
++const JOBS = 'liveChallengeAchievementJobs';
++const seedStudents = async (ids, more = {}) => {
++  await clearEmulators();
++  for (const id of ids) {
++    await db.doc(`grades/${id}`).set({ classId: 'zz-class-shared', firstName: 'Made', lastName: 'Up', studentId: id, sisStudentId: `55${id.slice(-4)}`, ...(more[id] || {}) });
++    await auth.createUser({ uid: `student:${id.toUpperCase()}` });
++  }
++};
++const A = 'zz-shared-1101';
++const B = 'zz-shared-1102';
++const C = 'zz-shared-1103';
++const batchOf = (options) => require(path.join(repo, 'functions/lib/studentDeletionBatch.js')).permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, ...options });
++const collectionsOf = (byCollection, name) => [byCollection.deleted[name] ?? 0, byCollection.rewritten[name] ?? 0];
++/** Plan, then run, the same students on the same database: the two byCollections, and the run's is what happened. */
++const planThenRun = async (studentIds) => {
++  const before = await everything();
++  const dry = await batchOf({ studentIds, dryRun: true });
++  assert.deepEqual(await everything(), before, 'the plan wrote nothing');
++  const real = await batchOf({ studentIds });
++  assert.deepEqual(real.results.map((result) => result.status), studentIds.map(() => 'done'));
++  assert.deepEqual(real.byCollection, measuredByCollection(before, await everything()), 'the run says what happened to the database');
++  return { dry, real };
++};
++
++test('a rewards job several planned students share: the plan says what the run does, deleted or rewritten', async () => {
++  await seedStudents([A, B, C, OUTSIDER]);
++  await db.doc(`${JOBS}/only-planned`).set(rewardsJob([award(A), award(B), award(C), award(A, 'podium1')]));
++  await db.doc(`${JOBS}/two-planned`).set(rewardsJob([award(B), award(C)]));
++  await db.doc(`${JOBS}/one-planned`).set(rewardsJob([award(A)]));
++  await db.doc(`${JOBS}/with-an-outsider`).set(rewardsJob([award(A), award(B), award(C), award(OUTSIDER)]));
++  await db.doc(`${JOBS}/names-nobody`).set(rewardsJob([]));
++  const { dry, real } = await planThenRun([A, B, C]);
++  assert.deepEqual(collectionsOf(real.byCollection, JOBS), [3, 1], 'the run: three deleted, the outsider\'s rewritten');
++  assert.deepEqual(collectionsOf(dry.byCollection, JOBS), [3, 1], 'and the plan said so');
++  assert.deepEqual(dry.byCollection, real.byCollection);
++  // Each student's own counts stay their own: alone, each would leave the shared jobs to the others.
++  assert.deepEqual(dry.results.map((result) => [result.counts.wouldDelete[JOBS] ?? 0, result.counts.wouldRewrite[JOBS] ?? 0]), [[1, 2], [0, 3], [0, 3]]);
++});
++
++test('three share a job and one\'s preview fails: the other two are settled without them, so the job is rewritten, not deleted', async () => {
++  await seedStudents([A, B, C]);
++  await db.doc(`${JOBS}/only-planned`).set(rewardsJob([award(A), award(B), award(C)]));
++  const proto = Object.getPrototypeOf(Object.getPrototypeOf(db.collection('x')));
++  const original = proto.where;
++  let failed = 0;
++  proto.where = function failing(field, op, value) {
++    if (this._queryOptions?.collectionId === 'latePassUses' && value === C) { failed += 1; throw new Error('made to fail: the database did not answer'); }
++    return original.call(this, field, op, value);
++  };
++  let dry;
++  try {
++    dry = await batchOf({ studentIds: [A, B, C], dryRun: true });
++  } finally {
++    proto.where = original;
++  }
++  assert.ok(failed > 0, 'the failure was reached, after the job was previewed');
++  assert.equal(dry.results.filter((result) => result.status === 'failed').length, 1);
++  assert.deepEqual(collectionsOf(dry.byCollection, JOBS), [0, 1], 'C\'s award is still in it');
++});
++
++test('no award of a student outside the plan is lost: the job is rewritten, and every one of theirs is kept as it was', async () => {
++  await seedStudents([A, B, OUTSIDER]);
++  const theirs = [award(OUTSIDER), award(OUTSIDER, 'podium1')];
++  const mixes = {
++    'the-outsider-first': [...theirs, award(A), award(B)],
++    'the-outsider-last': [award(A), award(B), ...theirs],
++    'the-outsider-between': [award(A), theirs[0], award(B), theirs[1]],
++    'one-planned': [award(A), ...theirs],
++  };
++  for (const [id, awards] of Object.entries(mixes)) await db.doc(`${JOBS}/${id}`).set(rewardsJob(awards));
++  // An award the outsider holds though the list does not name them (an older writer's job).
++  await db.doc(`${JOBS}/the-outsider-unlisted`).set(rewardsJob([award(A), award(B), ...theirs], [A, B]));
++  const { dry, real } = await planThenRun([A, B]);
++  for (const id of [...Object.keys(mixes), 'the-outsider-unlisted']) {
++    const left = (await db.doc(`${JOBS}/${id}`).get()).data();
++    assert.deepEqual(left?.awards, theirs, `${id}: only the outsider's, unchanged`);
++    assert.deepEqual([left.studentIds, left.awardsCount], [[OUTSIDER], 2], id);
++  }
++  assert.deepEqual(collectionsOf(dry.byCollection, JOBS), [0, 5]);
++  assert.deepEqual(dry.byCollection, real.byCollection);
++});
++
++test('a rewards job changed while the deletion reads it: the change is kept, not written over', async () => {
++  await seedStudents([A, OUTSIDER]);
++  const ref = db.doc(`${JOBS}/changing`);
++  await ref.set(rewardsJob([award(A)]));
++  // The match's own writer stages the outsider's award after the deletion found the job and before it writes.
++  const proto = Object.getPrototypeOf(db.collection('x').where('studentIds', 'array-contains', 'x'));
++  const get = proto.get;
++  let staged = false;
++  proto.get = async function between(...args) {
++    const found = await get.apply(this, args);
++    if (!staged && this._queryOptions?.collectionId === JOBS) {
++      staged = true;
++      await ref.set(rewardsJob([award(A), award(OUTSIDER)]));
++    }
++    return found;
++  };
++  let real;
++  try {
++    real = await batchOf({ studentIds: [A] });
++  } finally {
++    proto.get = get;
++  }
++  assert.ok(staged, 'the write landed in between');
++  assert.deepEqual(real.results.map((result) => result.status), ['done']);
++  assert.deepEqual((await ref.get()).data()?.awards, [award(OUTSIDER)], 'the award staged in between is there');
++});
++
++test('a copy of TEAMS\'s page where one planned student\'s row names another: the plan says what the run does, for all three copies', async () => {
++  await seedStudents([A, B, OUTSIDER]);
++  const page = 'teamsSyncClasses/zz-class-shared';
++  await db.doc(page).set({ classId: 'zz-class-shared' });
++  const rows = [{ sis: '551101', partner: '551102' }, { sis: '551102' }, { sis: '556604', average: 91 }];
++  const stored = {
++    gradebook: { copy: JSON.stringify({ version: 1, students: rows }) },
++    reportCard: { copy: JSON.stringify({ version: 1, students: rows }) },
++    mirror: { mirror: JSON.stringify({ version: 1, lessons: [{ key: 'k', cells: [[A, '551101', B], [B, '551102', ''], [OUTSIDER, '556604', '']] }] }) },
++  };
++  for (const [name, data] of Object.entries(stored)) await db.doc(`${page}/${name}/one`).set(data);
++  // Names a planned student outside any row: deleted, whoever is planned.
++  await db.doc(`${page}/gradebook/two`).set({ copy: JSON.stringify({ version: 1, students: [{ sis: '551101' }, { sis: '556604' }], note: '551102' }) });
++  await db.doc(`${page}/gradebook/three`).set({ copy: 'not JSON 551101 551102' });
++  const { dry, real } = await planThenRun([A, B]);
++  for (const [name, expected] of Object.entries({ gradebook: [2, 1], reportCard: [0, 1], mirror: [0, 1] })) {
++    assert.deepEqual(collectionsOf(real.byCollection, `teamsSyncClasses/${name}`), expected, `the run, ${name}`);
++  }
++  assert.deepEqual(dry.byCollection, real.byCollection, 'the plan said so');
++  assert.deepEqual(JSON.parse((await db.doc(`${page}/gradebook/one`).get()).data().copy).students, [rows[2]], 'the outsider\'s row kept');
++});
++
++test('two planned students whose rows name one Google account with no directory entry: the plan counts it once, as the run deletes it once', async () => {
++  const linkedEmail = 'shared.account@student.example.test';
++  await seedStudents([A, B], { [A]: { linkedEmail }, [B]: { linkedEmail } });
++  await auth.createUser({ uid: 'g-shared-account', email: linkedEmail });
++  const { dry, real } = await planThenRun([A, B]);
++  const accounts = (answer) => answer.results.map((result) => result.deletedAuthUsers);
++  assert.deepEqual(accounts(real), [2, 1], 'the run: each their own, the shared one with the first');
++  assert.deepEqual(accounts(dry), [2, 1], 'and the plan said so');
++});
++
++test('a real run says, for each shared record it deleted, how many in it were outside the plan: numbers, no names', async () => {
++  await seedStudents([A, B, OUTSIDER]);
++  await db.doc(`${JOBS}/only-planned`).set(rewardsJob([award(A), award(B)]));
++  await db.doc(`${JOBS}/with-an-outsider`).set(rewardsJob([award(A), award(OUTSIDER)]));
++  await db.doc('teamsSyncClasses/zz-class-shared').set({ classId: 'zz-class-shared' });
++  await db.doc('teamsSyncClasses/zz-class-shared/gradebook/one').set({ copy: JSON.stringify({ students: [{ sis: '551101' }, { sis: '556604' }], note: '551101' }) });
++  const { real } = await planThenRun([A, B]);
++  assert.deepEqual(real.sharedDeleted, [
++    { collection: JOBS, holders: 2, holdersOutsideThePlan: 0 },
++    { collection: 'teamsSyncClasses/gradebook', holders: 2, holdersOutsideThePlan: 1 },
++  ]);
++});
++
++test('two batches planned before either ran: the second\'s plan is short where they share a job; planned after the first ran, it is not', async () => {
++  const seedShared = async () => {
++    await seedStudents([A, B]);
++    await db.doc(`${JOBS}/across-two-plans`).set(rewardsJob([award(A), award(B)]));
++  };
++  await seedShared();
++  const early = await batchOf({ studentIds: [B], dryRun: true });
++  await batchOf({ studentIds: [A] });
++  const second = await batchOf({ studentIds: [B] });
++  assert.deepEqual([collectionsOf(early.byCollection, JOBS), collectionsOf(second.byCollection, JOBS)], [[0, 1], [1, 0]], 'the limit the contract states');
++  await seedShared();
++  await batchOf({ studentIds: [A] });
++  const { dry, real } = await planThenRun([B]);
++  assert.deepEqual(dry.byCollection, real.byCollection, 'planned after the first ran: equal');
++});
++
++/*
++ * WHAT THE SCRATCH REHEARSAL FOUND LEFT BEHIND (2026-12-23), and what the sweep after it added. A student has ONE
++ * invite, replaced by each new game, and the deletion used to clean only the game it names.
++ */
++const KEY = (id) => `pk-${id.slice(-4)}-0000`;
++const FULL_NAME = Object.freeze({ [A]: 'Quillon Vantress', [B]: 'Ormsby Kettleworth', [OUTSIDER]: 'Tamsin Wrexlow' });
++const nameParts = (id) => ({ firstName: FULL_NAME[id].split(' ')[0], lastName: FULL_NAME[id].split(' ')[1] });
++const seedNamed = () => seedStudents([A, B, OUTSIDER], Object.fromEntries([A, B, OUTSIDER].map((id) => [id, nameParts(id)])));
++/** One game that showed real names, everything a game writes about its players. `ids` played; `result`, `report`, `seats` as asked. */
++const seedGame = async (room, ids, { result = null, report = null, seats = true, mode = 'fullName', shown = FULL_NAME } = {}) => {
++  const rowOf = (id, index) => ({ alias: shown[id], playerKey: `${KEY(id)}-${room}`, rank: index + 1, position: index + 1, tied: false, participated: true, roundPoints: 100 - index, score: 100 - index });
++  const rows = ids.map(rowOf);
++  const named = ids.map((id, index) => ({ ...rowOf(id, index), studentId: id, joined: true }));
++  const recognitions = [{ id: 'steadiest', label: 'Steadiest', detail: 'Never missed two in a row', aliases: ids.map((id) => shown[id]), playerKeys: rows.map((row) => row.playerKey), classWide: false }];
++  const at = `liveChallengeRooms/${room}`;
++  await db.doc(at).set({ classId: 'zz-class-shared', teacherEmail: 'zz.teacher@district.example.test', status: 'finished', playerDisplayMode: mode, recognitions });
++  await db.doc(`${at}/rounds/0`).set({ participantCount: ids.length, standings: rows });
++  await db.doc(`${at}/hostRounds/0`).set({ participantCount: ids.length, standings: rows });
++  await db.doc(`${at}/standings/current`).set({ count: ids.length, digest: 'a', top: rows });
++  for (const [index, id] of ids.entries()) {
++    const key = rows[index].playerKey;
++    await db.doc(`${at}/players/${key}`).set({ alias: shown[id], playerKey: key, score: 100 - index, joined: true });
++    await db.doc(`${at}/diagnostics/${key}`).set({ quality: 'good' });
++    if (!seats) continue;
++    await db.doc(`${at}/playerSummaries/${id}`).set({ alias: shown[id], playerKey: key, final: { rank: index + 1 } });
++    await db.doc(`liveChallengePrivate/${room}/players/${id}`).set({ alias: shown[id], playerKey: key, joined: true });
++  }
++  if (seats) await db.doc(`liveChallengePrivate/${room}/rounds/0`).set({ standings: named });
++  if (result) await db.doc(`liveChallengeMatchResults/${room}`).set({ roomId: room, status: 'finished', standings: named, recognitions, ...result });
++  if (report) await db.doc(`liveChallengeReports/${room}`).set({ roomId: room, players: named.slice(0, 2), neverJoined: named.slice(2).map(({ studentId }) => ({ studentId })), lineGraph: { players: named, items: 4 }, ...report });
++};
++/** Every document that holds any of `words` (an id, a player key's stem, a name), as it is stored now. */
++const holding = async (words) => Object.entries(await everything()).filter(([place, data]) => words.some((word) => `${place} ${JSON.stringify(data)}`.includes(word))).map(([place]) => place).sort();
++const wordsOf = (...ids) => ids.flatMap((id) => [id, KEY(id), ...FULL_NAME[id].split(' ')]);
++/** What each document says of the outsider: their rows and entries, in order. */
++const theOutsiders = async () => {
++  const out = {};
++  const walk = (value, at) => {
++    if (Array.isArray(value)) value.forEach((entry) => walk(entry, at));
++    else if (value && typeof value === 'object') {
++      if ([value.studentId, value.playerKey, value.alias].some((entry) => wordsOf(OUTSIDER).some((word) => String(entry ?? '').includes(word)))) (out[at] ??= []).push(value);
++      else Object.values(value).forEach((entry) => walk(entry, at));
++    }
++  };
++  Object.entries(await everything()).forEach(([place, data]) => walk(data, place));
++  return out;
++};
++const invite = (id, room) => db.doc(`liveChallengeInvites/${id}`).set({ roomId: room, alias: FULL_NAME[id], playerKey: `${KEY(id)}-${room}`, classId: 'zz-class-shared' });
++const seedGames = async () => {
++  await seedNamed();
++  // Finished, with and without the lists the deletion used to query; retired with no result; the one the invite names; one nobody left played in.
++  await seedGame('game-listed', [A, OUTSIDER, B], { result: { studentIds: [A, OUTSIDER, B] }, report: { studentIds: [A, OUTSIDER, B] } });
++  await seedGame('game-unlisted', [OUTSIDER, A, B], { result: {}, report: {} });
++  await seedGame('game-cleaned-up', [B, OUTSIDER, A], { result: {}, seats: false });
++  await seedGame('game-no-result', [A, B, OUTSIDER]);
++  await seedGame('game-now', [A, B, OUTSIDER], { mode: 'codeName' });
++  await seedGame('game-of-others', [OUTSIDER], { result: { studentIds: [OUTSIDER] }, report: { studentIds: [OUTSIDER] } });
++  // What is left of a game whose room is gone: only its private players, or only its result.
++  for (const id of [A, B, OUTSIDER]) await db.doc(`liveChallengePrivate/game-room-gone/players/${id}`).set({ alias: FULL_NAME[id], playerKey: `${KEY(id)}-gone` });
++  await db.doc('liveChallengeMatchResults/game-result-only').set({ roomId: 'game-result-only', standings: [A, OUTSIDER, B].map((id) => ({ studentId: id, playerKey: `${KEY(id)}-only`, alias: FULL_NAME[id], score: 1 })) });
++  await db.doc(`${JOBS}/unlisted`).set({ ...rewardsJob([award(A), award(B), award(OUTSIDER)]), studentIds: null });
++  await db.doc(`${JOBS}/unlisted-planned-only`).set({ ...rewardsJob([award(A), award(B)]), studentIds: null });
++  for (const id of [A, B, OUTSIDER]) await invite(id, 'game-now');
++};
++
++test('every Live Challenge a student was ever in is cleaned, not only the one their invite names: ids, player keys and real names', async () => {
++  await seedGames();
++  const outsiders = await theOutsiders();
++  const others = Object.fromEntries(Object.entries(await everything()).filter(([place]) => place.includes('game-of-others')));
++  const { dry, real } = await planThenRun([A, B]);
++  assert.deepEqual(await holding(wordsOf(A, B)), [], 'nothing names either of them');
++  assert.deepEqual(dry.byCollection, real.byCollection, 'and the plan said so');
++  assert.deepEqual(await theOutsiders(), outsiders, 'every row of the student who stays is as it was');
++  assert.deepEqual(Object.fromEntries(Object.entries(await everything()).filter(([place]) => place.includes('game-of-others'))), others, 'a game neither was in is not written');
++  const table = (await db.doc('liveChallengeRooms/game-unlisted/rounds/0').get()).data();
++  assert.deepEqual([table.standings.length, table.standings.map((row) => row.roundPoints)], [3, [100, 99, 98]], 'what the class saw still adds up');
++  const recognised = (await db.doc('liveChallengeMatchResults/game-cleaned-up').get()).data().recognitions[0];
++  assert.deepEqual(recognised.aliases, ['A deleted student', FULL_NAME[OUTSIDER], 'A deleted student']);
++  assert.equal((await db.doc(`${JOBS}/unlisted-planned-only`).get()).exists, false);
++});
++
++test('one student deleted from the app leaves every game too: the same code, the same end', async () => {
++  await seedGames();
++  await fns.permanentlyDeleteStudent.run(rootRequest({ studentId: A, confirmation: `DELETE ${A}` }));
++  assert.deepEqual(await holding(wordsOf(A)), []);
++  assert.ok((await holding([B])).includes(`liveChallengePrivate/game-no-result/players/${B}`), 'and the classmate stays where they were');
++});
++
++test('a run that stops while a game is being cleaned is finished by running it again: the player keys are still there to be found', async () => {
++  const proto = admin.firestore.DocumentReference.prototype;
++  const original = proto.delete;
++  for (const stopAt of ['liveChallengeRooms/game-no-result/diagnostics/', 'liveChallengeRooms/game-unlisted/playerSummaries/', 'liveChallengePrivate/game-no-result/players/']) {
++    await seedGames();
++    proto.delete = function failing(...args) {
++      if (this.path.startsWith(stopAt)) return Promise.reject(new Error('made to fail: the database did not answer'));
++      return original.apply(this, args);
++    };
++    try {
++      assert.deepEqual((await batchOf({ studentIds: [A, B] })).results.map((result) => result.status), ['failed', 'failed'], stopAt);
++    } finally {
++      proto.delete = original;
++    }
++    assert.deepEqual((await batchOf({ studentIds: [A, B] })).results.map((result) => result.status), ['done', 'done'], stopAt);
++    assert.deepEqual(await holding(wordsOf(A, B)), [], stopAt);
++  }
++});
++
++test('a real name in an old game that no record ties to anybody goes; it is left when somebody who stays is shown by the same name', async () => {
++  // Two students with one name, both going; a third game showed first names, which a student who stays has too.
++  const shown = { ...FULL_NAME, [B]: FULL_NAME[A] };
++  await seedStudents([A, B, OUTSIDER], { [A]: nameParts(A), [B]: nameParts(A), [OUTSIDER]: { firstName: 'Quillon', lastName: 'Wrexlow' } });
++  await seedGame('old-full', [A, B, OUTSIDER], { seats: false, shown: { ...shown, [OUTSIDER]: 'Quillon Wrexlow' } });
++  await seedGame('old-first', [A, OUTSIDER], { seats: false, mode: 'firstName', shown: { [A]: 'Quillon', [OUTSIDER]: 'Quillon' } });
++  await seedGame('old-code', [A], { seats: false, mode: 'codeName', shown: { [A]: 'Swift Falcon' } });
++  const { dry, real } = await planThenRun([A, B]);
++  assert.deepEqual(await holding(['Vantress']), []);
++  assert.deepEqual(dry.byCollection, real.byCollection, 'a namesake who is going too does not hold the plan back');
++  const names = async (room) => (await db.doc(`liveChallengeRooms/${room}/rounds/0`).get()).data().standings.map((row) => row.alias);
++  assert.deepEqual(await names('old-full'), ['A deleted student', 'A deleted student', 'Quillon Wrexlow']);
++  assert.deepEqual(await names('old-first'), ['Quillon', 'Quillon'], 'whose row is whose cannot be told: neither is touched');
++  assert.deepEqual(await names('old-code'), ['Swift Falcon'], 'a code name names nobody');
++
++  // A student of the same whole name who has since moved to another class: the row may be theirs.
++  await seedStudents([A, OUTSIDER], { [A]: nameParts(A), [OUTSIDER]: { ...nameParts(A), classId: 'zz-class-elsewhere' } });
++  await seedGame('old-full', [A], { seats: false });
++  await planThenRun([A]);
++  assert.deepEqual(await names('old-full'), [FULL_NAME[A]]);
++});
++
++test('the TEAMS class record: which make-up raised a grade, a pass undone and the step last sent lose the student; everyone else\'s stay', async () => {
++  await seedStudents([A, B, OUTSIDER]);
++  const lesson = 'period-3__zz-lesson__practice';
++  const lists = (ids) => ({
++    makeupRaised: { [lesson]: Object.fromEntries(ids.map((id) => [id, 85])) },
++    makeupRaisedBy: { [lesson]: Object.fromEntries(ids.map((id) => [id, ['zz-option']])), 'zz-older-lesson': ['zz-option'] },
++    passUndone: { [lesson]: Object.fromEntries(ids.map((id) => [id, '2026-12-10T15:00:00.000Z'])) },
++    issued: {
++      stepId: 4, runnerId: 'zz-runner', leaseUntil: 1,
++      ops: [
++        { opId: '4-0', op: { type: 'importScores', key: lesson, columnId: 'c1', rows: ids.map((id) => ({ studentId: id, sisStudentId: `55${id.slice(-4)}`, grade: 85 })) } },
++        { opId: '4-1', op: { type: 'clearScores', key: lesson, columnId: 'c1', sisStudentIds: ids.map((id) => `55${id.slice(-4)}`) } },
++        { opId: '4-2', op: { type: 'setWeight', key: lesson, columnId: 'c1', weight: 1 } },
++      ],
++    },
++  });
++  const rest = { classId: 'zz-class-shared', columnMap: { [lesson]: '551101' }, stepCounter: 4 };
++  await db.doc('teamsSyncClasses/zz-class-shared').set({ ...rest, ...lists([A, OUTSIDER, B]) });
++  const { dry, real } = await planThenRun([A, B]);
++  // A TEAMS column whose number happens to be a student's district number is not the student.
++  assert.deepEqual((await db.doc('teamsSyncClasses/zz-class-shared').get()).data(), { ...rest, ...lists([OUTSIDER]) });
++  assert.deepEqual(dry.byCollection, real.byCollection);
++});
++
++test('audit entries that name a student inside a list: kept and counted as kept, and rewritten without them when the district asks', async () => {
++  const entries = {
++    'adminAuditLog/zz-migrated': {
++      action: 'classes_migrated_from_periods', target: 'classes', actorUid: 'zz-admin',
++      details: { activeStudentsScanned: 3, unresolvedStudents: [A, OUTSIDER, B].map((id) => ({ studentId: id, reason: `No teacher for ${id}`, name: 'Made Up' })), activeStudentsMissingTeacherAfterMigration: [A, OUTSIDER] },
++    },
++    'adminAuditLog/zz-backfilled': { action: 'record_authorization_backfilled', target: 'children', details: { studentsWithNoTeacher: [OUTSIDER, B], recordsScanned: 551101 } },
++    'adminAuditLog/zz-linked': { action: 'outsideIdLinked', key: 'zz-key', recordBefore: null, recordAfter: { kind: 'student', id: A } },
++    'adminAuditLog/zz-of-others': { action: 'class_created', target: 'zz-class', details: { name: `${A}0 is a longer id` } },
++  };
++  const seedAudit = async () => {
++    await seedStudents([A, B, OUTSIDER]);
++    for (const [place, data] of Object.entries(entries)) await db.doc(place).set(data);
++  };
++  await seedAudit();
++  const kept = await planThenRun([A, B]);
++  for (const answer of [kept.dry, kept.real]) assert.deepEqual(answer.results.map((result) => result.keptRecords), [{ adminAuditLog: 2 }, { adminAuditLog: 2 }], 'said to be kept');
++  for (const [place, data] of Object.entries(entries)) assert.deepEqual((await db.doc(place).get()).data(), data, `${place}: kept as it was`);
++
++  await seedAudit();
++  const dry = await batchOf({ studentIds: [A, B], deleteKeptRecords: true, dryRun: true });
++  const real = await batchOf({ studentIds: [A, B], deleteKeptRecords: true });
++  assert.deepEqual(dry.byCollection, real.byCollection);
++  const [a, b] = real.results.map((result) => `deleted-student:${result.receipt}`);
++  const gone = (placeholder) => ({ studentId: placeholder, deletedStudent: true });
++  const stored = async (place) => (await db.doc(place).get()).data();
++  const [migrated, backfilled] = [entries['adminAuditLog/zz-migrated'], entries['adminAuditLog/zz-backfilled']];
++  assert.deepEqual(await stored('adminAuditLog/zz-migrated'), { ...migrated, details: { ...migrated.details, unresolvedStudents: [gone(a), migrated.details.unresolvedStudents[1], gone(b)], activeStudentsMissingTeacherAfterMigration: [a, OUTSIDER] } });
++  assert.deepEqual(await stored('adminAuditLog/zz-backfilled'), { ...backfilled, details: { ...backfilled.details, studentsWithNoTeacher: [OUTSIDER, b] } });
++  assert.deepEqual((await stored('adminAuditLog/zz-linked')).recordAfter, { kind: 'student', id: a });
++  assert.deepEqual(await stored('adminAuditLog/zz-of-others'), entries['adminAuditLog/zz-of-others']);
++});
++
++test('an older account combined into the student, and a Classroom reconcile\'s hash of them, no longer lead to the student', async () => {
++  const { reconcileStudentKey } = require(path.join(repo, 'functions/lib/classroomReconcileRuns.js'));
++  await seedStudents([A, B, OUTSIDER], { [OUTSIDER]: { mergedInto: A, active: false } });
++  const counts = { sent: 2, failed: 0 };
++  const results = (ids) => ({ 'run-1': Object.fromEntries(ids.map((id) => [reconcileStudentKey('run-1', id), counts])) });
++  await db.doc('classroomReconcileRuns/zz-run').set({ runId: 'run-1', queuedStudents: 2, results: results([A, OUTSIDER]) });
++  const { dry, real } = await planThenRun([A, B]);
++  assert.deepEqual(dry.byCollection, real.byCollection);
++  const account = (await db.doc(`grades/${OUTSIDER}`).get()).data();
++  assert.deepEqual([account.mergedInto, account.active], [`deleted-student:${real.results[0].receipt}`, false], 'still a combined account, of nobody named');
++  const left = (await db.doc('classroomReconcileRuns/zz-run').get()).data().results['run-1'];
++  assert.deepEqual(Object.values(left), [counts, counts], 'the teacher\'s counts still add up');
++  assert.deepEqual([reconcileStudentKey('run-1', A), reconcileStudentKey('run-1', OUTSIDER)].map((key) => Object.hasOwn(left, key)), [false, true]);
++});
++
++test('findStudentTraces matches a whole id: not one inside a longer number, a time, a decimal or a hash', async () => {
++  await clearEmulators();
++  const at = (id) => db.doc(`zzTraces/${id}`);
++  const id = '51234';
++  const finds = {
++    [`path-${id}`]: {}, key: { byStudent: { [id]: 1 } }, 'in-a-list': { ids: ['9', id] }, text: { note: `Seen with ${id}, at noon.` }, joined: { target: `${id}__lesson` },
++    'as-a-number': { sisStudentId: 51234 }, json: { copy: `{"students":[{"sis":"${id}"}]}` },
++  };
++  const passes = {
++    longer: { a: '512345', b: '951234' }, time: { at: '2026-12-10T15:00:00.51234Z' }, hash: { sha: 'ab51234cd' }, decimal: { note: '0.51234 and 51234.5' }, 'a-score': { totalMs: 51234, points: [51234] },
++    moment: { at: new admin.firestore.Timestamp(1765451234, 51234000) },
++  };
++  for (const [name, data] of Object.entries({ ...finds, ...passes })) await at(name).set(data);
++  const found = await findStudentTraces({ db, traces: [id] });
++  assert.deepEqual(found.places, Object.keys(finds).map((name) => `zzTraces/${name}`).sort());
++  // Names are counted apart, whole and in any case.
++  await at('named').set({ rows: [{ alias: 'quillon VANTRESS' }] });
++  await at('not-named').set({ rows: [{ alias: 'Quillon Vantressa' }] });
++  const byName = await findStudentTraces({ db, traces: [id], names: ['Quillon Vantress'] });
++  assert.deepEqual([byName.places, byName.namePlaces, byName.byName], [found.places, ['zzTraces/named'], { zzTraces: 1 }]);
++});
+diff --git a/tests/integration/studentPurge/ruleSaysAnAwardWasLost.preload.mjs b/tests/integration/studentPurge/ruleSaysAnAwardWasLost.preload.mjs
+new file mode 100644
+index 000000000..f1de0b26b
+--- /dev/null
++++ b/tests/integration/studentPurge/ruleSaysAnAwardWasLost.preload.mjs
+@@ -0,0 +1,14 @@
++// Loaded before scripts/purge-students.mjs by test 42 alone: the rule itself, except that a real run's answer says one
++// rewards job it deleted had held an award of a student outside the plan. The rule never does that: this makes the
++// tool's last stop reachable, through the real tool. Emulator only: it refuses to load anywhere else.
++import { createRequire } from 'node:module';
++
++if (!process.env.FIRESTORE_EMULATOR_HOST || !/^demo-/.test(String(process.env.GCLOUD_PROJECT ?? ''))) {
++  throw new Error('ruleSaysAnAwardWasLost.preload.mjs runs only inside the emulators, with a demo- project.');
++}
++const batch = createRequire(import.meta.url)('../../../functions/lib/studentDeletionBatch.js');
++const { permanentlyDeleteStudents } = batch;
++batch.permanentlyDeleteStudents = async (options) => {
++  const answer = await permanentlyDeleteStudents(options);
++  return options.dryRun ? answer : { ...answer, sharedDeleted: [...answer.sharedDeleted, { collection: 'liveChallengeAchievementJobs', holders: 3, holdersOutsideThePlan: 1 }] };
++};
+diff --git a/tests/integration/studentPurge/studentPurge.test.mjs b/tests/integration/studentPurge/studentPurge.test.mjs
+index 2b9f708b4..349f80796 100644
+--- a/tests/integration/studentPurge/studentPurge.test.mjs
++++ b/tests/integration/studentPurge/studentPurge.test.mjs
+@@ -1119,3 +1119,145 @@ test('29. the real-shape sweep\'s D1: --assume-current-district is refused while
+   const again = plan(path.join(scratch(), 'again'));
+   assert.equal(again.sha, cleanPlan.sha, 'the plan is the one made before the other district appeared');
+ });
++
++// ---- What the planned students share (the scratch rehearsal of 2026-12-23). ----
++const JOBS = 'liveChallengeAchievementJobs';
++const award = (studentId) => ({ id: `lca_${studentId}`, studentId, ruleId: 'finisher', processed: true, outcome: 'awarded' });
++const rewardsJob = (ids, studentIds = ids) => ({ roomId: 'zz-room', classId: CLASS, status: 'completed', awards: ids.map(award), awardsCount: ids.length, ...(studentIds ? { studentIds } : {}) });
++const seedSharedJobs = async () => {
++  await seedWorldWithoutTheKnownLeftover();
++  await db.doc('grades/zz-other-9001').set({ classId: 'zzp-class-other', district: 'zz-another-district', firstName: 'Otto', lastName: 'Elsewhere' });
++  await db.doc(`${JOBS}/zz-shared-1`).set(rewardsJob([FIRST, SECOND]));
++  await db.doc(`${JOBS}/zz-shared-2`).set(rewardsJob([SECOND, FIRST]));
++  await db.doc(`${JOBS}/zz-with-an-outsider`).set(rewardsJob([FIRST, SECOND, 'zz-other-9001']));
++  await db.doc(`${JOBS}/zz-no-list`).set(rewardsJob([], null));
++  await db.doc(`${JOBS}/zz-empty-list`).set(rewardsJob([]));
++};
++
++test('39. rewards jobs two planned students share: actual equals planned, --verify passes, the outsider\'s award stays, and the receipt says nobody outside the plan was in a deleted job', async () => {
++  await seedSharedJobs();
++  const out = path.join(scratch(), 'plan');
++  const planned = plan(out);
++  // The seed's own job is the first student's alone.
++  assert.equal(JSON.parse(fs.readFileSync(path.join(out, STUDENT_PURGE_DRY_RUN_FILE), 'utf8')).byCollection.deleted[JOBS], 3, 'the plan sees all of them out');
++  assert.match(planned.stdout, /^Live Challenge rewards jobs: 6, of which 2 name\(s\) nobody \(no student list and no award: the deletion does not touch them, and they stay\)\.$/m);
++  const done = run([...EXECUTE(planned.sha), '--out', out]);
++  assert.equal(done.status, 0, done.stdout + done.stderr);
++  assert.match(done.stdout, /^PASS actual equals planned, deleted liveChallengeAchievementJobs: yes$/m);
++  assert.match(done.stdout, /^PASS actual equals planned, rewritten liveChallengeAchievementJobs: yes$/m);
++  assert.match(done.stdout, /^Shared records deleted, liveChallengeAchievementJobs: 3, of which 0 held a place of somebody outside the plan\.$/m);
++  const receipt = receiptOf(out);
++  assert.deepEqual(receipt.sharedRecordsDeleted.filter((entry) => entry.collection === JOBS).sort((left, right) => left.holders - right.holders), [
++    { collection: JOBS, holders: 1, holdersOutsideThePlan: 0 }, { collection: JOBS, holders: 2, holdersOutsideThePlan: 0 }, { collection: JOBS, holders: 2, holdersOutsideThePlan: 0 },
++  ]);
++  assert.equal(receipt.sharedRecordsDeletedComplete, true);
++  assert.deepEqual(tracesIn(JSON.stringify(receipt)), [], 'the receipt names nobody');
++  assert.deepEqual((await db.doc(`${JOBS}/zz-with-an-outsider`).get()).data().awards, [award('zz-other-9001')]);
++  const checked = run([...VERIFY(planned.sha), '--out', out]);
++  assert.equal(checked.status, 0, checked.stdout + checked.stderr);
++  assert.match(checked.stdout, /information: Live Challenge rewards jobs: 3, of which 2 name\(s\) nobody/);
++});
++
++test('40. rewards jobs that name a planned student only in their awards, or only in their list: the run clears both, as planned, and --verify passes', async () => {
++  await seedSharedJobs();
++  await db.doc(`${JOBS}/zz-unlisted`).set(rewardsJob([FIRST], null));
++  await db.doc(`${JOBS}/zz-listed-without-an-award`).set(rewardsJob(['zz-other-9001'], [FIRST, 'zz-other-9001']));
++  const out = path.join(scratch(), 'plan');
++  const planned = plan(out);
++  assert.match(planned.stdout, /^Live Challenge rewards jobs: 8, of which 2 name\(s\) nobody .*they stay\)\.$/m);
++  const done = run([...EXECUTE(planned.sha), '--out', out]);
++  assert.equal(done.status, 0, done.stdout + done.stderr);
++  assert.equal((await db.doc(`${JOBS}/zz-unlisted`).get()).exists, false);
++  const { updatedAt, ...left } = (await db.doc(`${JOBS}/zz-listed-without-an-award`).get()).data();
++  assert.ok(updatedAt);
++  assert.deepEqual(left, rewardsJob(['zz-other-9001']));
++  const checked = run([...VERIFY(planned.sha), '--out', out]);
++  assert.equal(checked.status, 0, checked.stdout + checked.stderr);
++});
++
++test('41. --verify line 4 where the run deleted more than its plan said: it fails, and says the plan was short, not that a receipt is missing', async () => {
++  await seedSharedJobs();
++  const folder = scratch();
++  await db.doc(`grades/${SECOND}`).update({ classId: 'zzp-class-2' });
++  // Two class plans made ahead of either run, their students sharing two jobs: the second plan is short by them.
++  const outs = [CLASS, 'zzp-class-2'].map((classId) => ({ classId, out: path.join(folder, classId) }));
++  for (const entry of outs) entry.sha = plan(entry.out, ['--class', entry.classId]).sha;
++  const [one, two] = outs;
++  assert.equal(run([...EXECUTE(one.sha), '--class', one.classId, '--out', one.out]).status, 0);
++  const second = run([...EXECUTE(two.sha), '--class', two.classId, '--out', two.out]);
++  assert.equal(second.status, 1, 'not as planned');
++  assert.match(second.stdout, /^FAIL actual equals planned, deleted liveChallengeAchievementJobs: no$/m);
++  assert.match(second.stdout, /^NOTE: 1 other plan\(s\) of this purge ran after this plan was made: a record shared by students of two plans is rewritten by the first and deleted by the last, .*Make each plan after the run before it\.$/m);
++  const line = verifyLines(run([...VERIFY(two.sha), '--class', two.classId, '--out', two.out]).stdout)[4];
++  assert.equal(line.status, 'FAIL');
++  assert.match(line.why, /The run's own receipt says it deleted more than the plan said in: liveChallengeAchievementJobs \(2, planned 0\): the plan's count was short there, not a receipt missing\./);
++  assert.doesNotMatch(line.why, /a plan whose receipt is missing/);
++});
++
++test('42. a rule that says it deleted a rewards job somebody outside the plan had an award in: the run counts it and says so', async () => {
++  await seedSharedJobs();
++  const out = path.join(scratch(), 'plan');
++  const { sha } = plan(out);
++  const wrongRule = async (options) => {
++    const answer = await permanentlyDeleteStudents(options);
++    return options.dryRun ? answer : { ...answer, sharedDeleted: [...answer.sharedDeleted, { collection: JOBS, holders: 3, holdersOutsideThePlan: 1 }] };
++  };
++  const result = await inProcess({ permanentlyDeleteStudents: wrongRule, outDir: out, execute: true, plan: sha });
++  assert.equal(result.awardsOfOthers, 1);
++  assert.deepEqual(result.sharedRecords[JOBS], { deleted: 4, withSomebodyOutsideThePlan: 1, notKnown: 0 });
++  assert.ok(result.notes.some((note) => /^1 rewards job\(s\) deleted had held an award of a student outside the plan/.test(note)), JSON.stringify(result.notes));
++
++  // Through the real tool: every student finished and every count as planned, and still it stops, exit 1.
++  await seedSharedJobs();
++  const again = path.join(scratch(), 'plan');
++  const planned = plan(again);
++  const stopped = spawnSync(process.execPath, ['--import', path.join(repoRoot, 'tests/integration/studentPurge/ruleSaysAnAwardWasLost.preload.mjs'), 'scripts/purge-students.mjs', ...BASE, ...EXECUTE(planned.sha), '--out', again], { cwd: repoRoot, encoding: 'utf8', env: process.env });
++  assert.deepEqual(tracesIn(stopped.stdout + stopped.stderr), [], 'no student in the output');
++  assert.doesNotMatch(stopped.stdout, /^FAIL/m);
++  assert.match(stopped.stderr, /^FAIL: a rewards job that held an award of a student outside the plan was deleted\. Stop here, and keep the receipt\.$/m);
++  assert.equal(stopped.status, 1);
++});
++
++/** What the scratch rehearsal's --verify found (2026-12-23), in its shapes: a room's private players, a report, a TEAMS class, a migration's audit entry. */
++const seedTheRehearsalsLeftovers = async () => {
++  await seedWorldWithoutTheKnownLeftover();
++  const OTHER = 'zz-other-9001';
++  const ids = [FIRST, SECOND, OTHER];
++  const seat = (id, index) => ({ alias: `Player ${index}`, playerKey: `pk-${index}-of-old`, joined: true });
++  for (const [index, id] of ids.entries()) await db.doc(`liveChallengePrivate/zz-old-room/players/${id}`).set(seat(id, index)); // eslint-disable-line no-await-in-loop
++  await db.doc('liveChallengeRooms/zz-old-room').set({ classId: CLASS, teacherEmail: TEACHER, status: 'finished', playerDisplayMode: 'fullName' });
++  await db.doc('liveChallengeRooms/zz-old-room/players/pk-1-of-old').set({ alias: 'Ormsby Kettleworth', score: 5 });
++  await db.doc('liveChallengeReports/zz-old-report').set({ roomId: 'zz-old-report', players: [{ studentId: FIRST, score: 5 }, { studentId: OTHER, score: 4 }], neverJoined: [{ studentId: SECOND }] });
++  await db.doc('teamsSyncClasses/zz-old-class').set({ classId: 'zz-old-class', makeupRaisedBy: { 'period-3__zz-lesson__practice': { [FIRST]: ['zz-option'], [OTHER]: ['zz-option'] } } });
++  await db.doc('adminAuditLog/zz-migrated').set({ action: 'classes_migrated_from_periods', target: 'classes', details: { unresolvedStudents: [{ studentId: FIRST }, { studentId: OTHER }], activeStudentsMissingTeacherAfterMigration: [SECOND] } });
++};
++
++test('43. the rehearsal\'s four kinds of leftover: the run clears them as planned, and --verify passes, the audit entry included', async () => {
++  await seedTheRehearsalsLeftovers();
++  const out = path.join(scratch(), 'plan');
++  const planned = plan(out, ['--delete-kept-records']);
++  const done = run([...EXECUTE(planned.sha), '--delete-kept-records', '--kept-records-confirmation', keptRecordsConfirmation(2), '--out', out]);
++  assert.equal(done.status, 0, done.stdout + done.stderr);
++  assert.doesNotMatch(done.stdout, /^FAIL/m);
++  const checked = run([...VERIFY(planned.sha), '--out', out]);
++  assert.equal(checked.status, 0, checked.stdout + checked.stderr);
++  assert.match(checked.stdout, /searched for 2 first-and-last name\(s\) of the planned students as well as their ids\./);
++  assert.equal((await db.doc('liveChallengePrivate/zz-old-room/players/zz-other-9001').get()).exists, true);
++});
++
++test('44. --verify looks for the planned students\' names, never prints one, and leaves out a name somebody still here has', async () => {
++  await seedWorldWithoutTheKnownLeftover();
++  const out = path.join(scratch(), 'plan');
++  const { sha } = plan(out);
++  assert.equal(run([...EXECUTE(sha), '--out', out]).status, 0);
++  await db.doc('liveChallengeRooms/zz-found-later/players/pk-9').set({ alias: 'Ormsby Kettleworth' });
++  await db.doc('zzTimes/one').set({ at: `2026-12-10T15:00:00.${FIRST.slice(-4)}Z` });
++  const found = run([...VERIFY(sha), '--out', out]);
++  assert.equal(found.status, 1);
++  assert.equal(verifyLines(found.stdout)[3].why, '1 document(s) hold a planned student\'s first and last name and no id: liveChallengeRooms/players (1). A name can also be somebody else\'s, or a word in a lesson: look before deleting anything');
++  // A teacher of the same name: whose it is cannot be told, so it is said, not failed.
++  await db.doc('teacherDirectory/namesake@district.example.test').set({ displayName: 'Ormsby  kettleworth' });
++  const shared = run([...VERIFY(sha), '--out', out]);
++  assert.equal(shared.status, 0, shared.stdout + shared.stderr);
++  assert.match(shared.stdout, /searched for 1 first-and-last name\(s\).*; 1 not searched, because somebody still here has the same name/);
++});
+diff --git a/tests/platform/liveChallengeRewards.test.mjs b/tests/platform/liveChallengeRewards.test.mjs
+index ac2317fc9..9d25f1766 100644
+--- a/tests/platform/liveChallengeRewards.test.mjs
++++ b/tests/platform/liveChallengeRewards.test.mjs
+@@ -329,22 +329,50 @@ test('an award reaches only a student still on the class roster of record', asyn
+   assert.ok(context.authorizedTeacherEmails.includes('teacher@school.org'));
+ });
+ 
+-test('removing a student from award jobs commits in batches below the write limit', async () => {
+-  let batchesCreated = 0;
+-  let batchesCommitted = 0;
+-  const docs = Array.from({ length: 460 }, (_, index) => ({
+-    ref: { id: `doc${index}` },
+-    data: () => ({ status: 'pending', awards: [{ studentId: 'targetStudent' }, { studentId: 'otherStudent' }] }),
+-  }));
+-  const db = {
+-    collection: () => ({ where: () => ({ get: async () => ({ empty: false, docs }) }) }),
+-    batch: () => {
+-      batchesCreated += 1;
+-      return { update() {}, delete() {}, commit: async () => { batchesCommitted += 1; } };
++/** Jobs a query found, and what each holds by the time its transaction reads it (null: gone). */
++const jobsDb = (found, now = found) => {
++  const written = {};
++  let widest = 0;
++  return {
++    written,
++    widest: () => widest,
++    collection: () => ({ where: () => ({ get: async () => ({ empty: false, docs: Object.keys(found).map((id) => ({ ref: { id, path: `${JOBS_COLLECTION}/${id}` }, data: () => found[id] })) }) }) }),
++    batch: () => { throw new Error('a job is written in the transaction that read it, never in a batch'); },
++    runTransaction: async (work) => {
++      const writes = [];
++      let read = false;
++      const value = await work({
++        get: async ({ id }) => { read = true; return { exists: Boolean(now[id]), data: () => now[id] }; },
++        update: ({ id }, patch) => { assert.ok(read, 'read in the same transaction'); writes.push([id, patch]); },
++        delete: ({ id }) => { assert.ok(read, 'read in the same transaction'); writes.push([id, 'deleted']); },
++      });
++      widest = Math.max(widest, writes.length);
++      writes.forEach(([id, what]) => { written[id] = what; });
++      return value;
+     },
+   };
++};
++
++test('removing a student from award jobs stays below the write limit however many there are: one job, one transaction', async () => {
++  const db = jobsDb(Object.fromEntries(Array.from({ length: 460 }, (_, index) => [`doc${index}`, { status: 'pending', awards: [{ studentId: 'targetStudent' }, { studentId: 'otherStudent' }] }])));
+   const outcome = await cleanupStudentLiveChallengeAchievements(db, 'targetStudent');
+-  assert.equal(batchesCreated, 2);
+-  assert.equal(batchesCommitted, 2);
++  assert.equal(Object.keys(db.written).length, 460);
++  assert.equal(db.widest(), 1);
+   assert.equal(outcome.jobsUpdated, 460);
+ });
++
++test('removing a student from an award job judges the job as it is when it is written, not as the query found it', async () => {
++  const mine = { id: 'a', studentId: 'targetStudent' };
++  const other = { id: 'b', studentId: 'otherStudent' };
++  const found = { gained: { awards: [mine] }, lost: { awards: [mine, other] }, gone: { awards: [mine] }, cleared: { awards: [mine] } };
++  const now = { gained: { awards: [mine, other] }, lost: { awards: [mine] }, gone: null, cleared: { awards: [other] } };
++  const db = jobsDb(found, now);
++  const told = [];
++  const outcome = await cleanupStudentLiveChallengeAchievements(db, 'targetStudent', { onJob: (job) => told.push([job.path, job.deleted]) });
++  assert.deepEqual(db.written.gained.awards, [other], 'an award staged since the query is kept');
++  assert.deepEqual([db.written.gained.studentIds, db.written.gained.awardsCount], [['otherStudent'], 1]);
++  assert.equal(db.written.lost, 'deleted');
++  assert.deepEqual(Object.keys(db.written).sort(), ['gained', 'lost']);
++  assert.deepEqual(outcome, { jobsUpdated: 1, jobsDeleted: 1 });
++  assert.deepEqual(told, [[`${JOBS_COLLECTION}/gained`, false], [`${JOBS_COLLECTION}/lost`, true]]);
++});
+diff --git a/tests/platform/studentPurge.test.mjs b/tests/platform/studentPurge.test.mjs
+index 01a2f7fad..510f70686 100644
+--- a/tests/platform/studentPurge.test.mjs
++++ b/tests/platform/studentPurge.test.mjs
+@@ -554,6 +554,8 @@ test('--verify reads only: PASS on a complete purge; FAIL (1)-(3) with a student
+     'assignments: the plan rewrote 1 document(s) here (entries naming planned students taken out, or the deletion\'s own records written) and deleted none (6 at the plan, 6 now)',
+     'never written by the plan, unchanged since the plan: classes',
+     'never written by the plan, changed since the plan (teachers keep working; not a failure): none',
++    // What the deletion leaves of the rewards jobs, and why (added 2026-12-23): none in this world.
++    'Live Challenge rewards jobs: 0, of which 0 name(s) nobody (no student list and no award: the deletion does not touch them, and they stay).',
+   ]);
+   assert.deepEqual(Object.keys(JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), 'utf8')).fingerprintsAtPlan), ['classes'], 'only the collections the plan never writes, from its own dry run');
+   w.versions.set('classes/classes-2', 2);
+@@ -562,6 +564,7 @@ test('--verify reads only: PASS on a complete purge; FAIL (1)-(3) with a student
+   assert.deepEqual(edited.lines[3].info.slice(2), [
+     'never written by the plan, unchanged since the plan: none',
+     'never written by the plan, changed since the plan (teachers keep working; not a failure): classes',
++    clean.lines[3].info.at(-1),
+   ]);
+   w.versions.delete('classes/classes-2');
+ 

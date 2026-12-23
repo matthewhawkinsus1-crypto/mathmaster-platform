@@ -1,5 +1,7 @@
 # PURGE-SHARED-RECORDS.patch: the student purge's plan equals its run
 
+**Superseded: `PURGE-DELETION-LEFTOVERS.patch` contains this one. Take that instead.**
+
 On main `0d0883f236ff`. sha256 `d0e19e44da46cf41f0e7622898d38532c74154f95a59bbf581b186dd30b3097c`; applied to main it gives tree `fd0f189de17177030b7e83aedc8fb646d397c96a`. Emulator and made-up data only. Not part of the preview: it is kept here for the audits.
 
 | Point | What changed | Held by | On main |
