@@ -24,8 +24,10 @@ Screen 1366 by 768 (and 1366 by 633, about what is left under Chrome's and Chrom
 **To start the rig, follow `rig/README.md` from step 1**; it gives every command and the one file to
 write by hand. Journeys named below are in `rig/journeys/`.
 
-**Fonts:** every picture and every measured position on this page up to 14:14 UTC, 23 December, was drawn in Inter. CI draws in
-other fonts, some wider and some narrower. The positions in findings 18 and 23 and under "Chrome's own zoom" are being measured again and do not count until then.
+**Fonts:** the pictures up to 14:14 UTC, 23 December, were drawn in Inter; CI draws in other fonts, some wider and some narrower. The positions in
+findings 18 and 23 and under "Chrome's own zoom" were measured again in CI's fonts at 15:40 UTC on `main` `0d0883f236ff`, and **hold**: the answer
+box in full view in 18 of 18 openings with the cursor in it, the large-text toolbar two rows (`shots/large-text-classwork-ci-fonts.png`), the same letter
+sizes, nothing larger in a secure Test, and at 125% with large text 22 of the answer box's 70 pixels behind the toolbar. Those zoom pictures are new.
 
 New student view: **off** (as shipped). Findings 1 to 23 were made on the current student view; every one is shared code, so it
 is in the new view too. `review-student-chromebook-day/new-student-view.md` has the marks, finding 24 and a first lesson

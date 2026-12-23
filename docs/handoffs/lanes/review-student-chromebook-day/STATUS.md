@@ -1,6 +1,6 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-23 15:21 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
+As of 2026-12-23 15:54 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
 applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answer slices **CONFIRMED** as cut on `480698680928` (`on-0d0883f2/` differs by ledger rows and one note paragraph).
 
 **`main` is `0d0883f236ff`** (from `git ls-remote`), after `480698680928` (#902, #943) and `474dd9eef5ed` (#942). The held retry draft, the join, the
@@ -8,13 +8,22 @@ Q215 words and the own-numbers fix apply to all three unchanged. The late-answer
 again in `on-0d0883f2/`: ledger rows, and a paragraph in the note on a Test on hold; no line of code or test. Everything together
 on `0d0883f236ff`: tree `27e6e5c4f89a`, ledger 0.
 
-**`main` moved to `dc8f618d28a3` at 15:09 UTC** (#936, #946). Every patch applies to it unchanged, same files. Together: `804e9ab91192`; with the Warm-Up and bell words
-`8d99efd16071`; ledger 0 for both. Alone: own numbers `0c33076e19d8`, retry filled in `69f3c7552cca`, Q215 `e7f47bd7d7d0`, Warm-Up `3beb11aec8e2`, bell
-`d226de042a71`; the four late-answer slices in order `f8df59f66757`, `d6bb0a53ecee`, `a47479e0ea23`, `a1dba75a5ff7`. No file of `main`'s move is in a patch here, and what sign-out now
-clears for Live Challenge does not touch the copies these patches keep. The run on `0d0883f236ff` finishes first; then the short list on the new `main`.
+**Everything is on `main` `dc8f618d28a3` from 15:52 UTC**, tree `4b453f63da95` (all patches), ledger 0. The run on `0d0883f236ff` was ended early: every remaining browser job loads the answer
+checking that #946 changed, so each would have run twice, and one test of this lane had to change. **Its results, all patches together (tree `e322e224dafc`):**
+tests/tools 2,031 of 2,031; 21 other plain checks exit 0; the CI browser jobs nearest the patches, in CI's fonts: 42 of 43 checks exit 0.
+- **Red, being looked at:** `newStudentViewSecureTest.mjs`, 1 of 192 ("trying every way out is as many integrity events as today"). The same tree passed 192 of 192 an hour earlier. Running twice each on `main` alone and with the patches.
+- **Red by chance, a fault in this lane's own test, cured:** `secureLateAnswer.mjs` looked for the digits "479" in a whole reply, and a question's random id held them. It now reads the
+  answer itself, and goes red when the later answer is sent instead. Slices 3 and 4 and the retry draft after the slices carry it, so they are cut again in `on-dc8f618d/`. Slices 1 and 2 are the files in `on-0d0883f2/`.
+- `secureSaveRetry` 53, `ownNumbersKeepAnswer` 21 and `secureTimeWarning` 3 checks, all pass, in CI's fonts.
 
-**The run started again at 13:46 UTC on `0d0883f236ff`**, all patches together with the Warm-Up and bell words, tree `e322e224dafc`, ledger 0. The runs on
-`5e709c6d28ac` and `480698680928` were stopped in their first step, the second by the lead's order; neither has results.
+| Cut on `dc8f618d28a3` | sha256 | tree |
+| --- | --- | --- |
+| `on-0d0883f2/` slices 1, 2 | as below | `f8df59f66757`, `d6bb0a53ecee` |
+| `on-dc8f618d/LATE-TEST-ANSWERS-3-DEVICE-COPY` | `dc906f842a66b38efae291ceb883b6d646dacf7ef8dc6749bf6f8dea20e7da24` | `bb5565e2ac0d` |
+| `on-dc8f618d/LATE-TEST-ANSWERS-4-STUDENT-WORDS` | `b75b00e38caeafe93dea8ea55c47e58542637be987430c92f6ebf652db945840` | `eb195af48c0a` |
+| `on-dc8f618d/HELD-RETRY-V9-AFTER-LATE-ANSWERS` | `7558b2b46f891f57607999f9ca1fc9289e1aa65dcf67510a322082b94179200f` | `6b8078d25614` |
+| the same, -ONLY-AFTER-THE-YES | `d11a85bf3fdf0eb27a3c656873e7e99d5d022b01db37c5753b8d7137ea480d7d` | `3aa70096031f` |
+| the join, Q215 and own numbers on top, files unchanged | | `031e853ff3ec` |
 
 **The new student view (#942)** draws questions with the same engine. Driven with its switch on in a local build: findings 28 and 29 are there on `main`, and gone with the
 own-numbers fix.
