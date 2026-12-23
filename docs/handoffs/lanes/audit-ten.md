@@ -13,6 +13,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | DOL-QUIZ-SERVER-MARKED-ONLY `3f26757b406a…` | **TAKE WITH CHANGES**: three kinds of question MathMaster cannot mark still pass. Owner's yes, teachers see it |
 | AUDIT-SERVER-MARKED-ONLY `c72e643ed861…`, on top of it | **TAKE** with the same change, which is in the shared rule |
 | SOLVELITERAL-KEEPS-ITS-KEY `c191d80d85c5…` | **TAKE**. Its count tool is with audit four |
+| PRECALCULUS-E-EXACT-ANSWERS `be561ffd8fba…` | **TAKE WITH CHANGES**, switch off: two ways a wrong answer is marked right |
 | GEOMETRY-B-PROOF-BUILDER `0db07ae4ef65…`, on GEOMETRY-A2 | **TAKE**, switch off. One thing owed before the switch goes on: a blank row makes the message name the wrong line |
 | CONTENT-FIXES-2-COURSE `70b131577ec0…`, answer keys | **TAKE**. Its note lists one change that is not in the patch |
 | CONTENT-FIXES-5-TAGS `8adae35af667…`, and the answer keys in CONTENT-FIXES-3-WORDING `fcf3825ec402…` | **TAKE** for the keys. No test holds a new key; one is suggested |
@@ -207,6 +208,25 @@ The rest of this section is the first cut, `8164a218e821…`.
 
 - INSTRUCTION-ALARMS: a new action, a new name for one, a new question field, a new tool and a new section role each turn it red, 5 of 5.
 - TEST-NETWORK-GUARD: 2 planted faults, 1 red. The green one lets a connection that names both a socket file and a port through; raised, not owed.
+
+## PRECALCULUS-E-EXACT-ANSWERS (sha256 `be561ffd8fba…`, tree `4a4930af868e`): TAKE WITH CHANGES, switch off
+
+A typed box marked by exact maths. The marker is careful work: it held in nearly everything I tried. Two things mark a wrong answer right, and both should be mended before the switch goes on.
+
+**Owed**
+
+1. **√(x²) is taken as x.** Key `√(x²)`, typed `x`: right. The same for `3x` against `√(9x²)`, `x√y` against `√(x²y)`, and `√(x²)` typed for `x`. At x = −3 both sides exist and are 3 and −3. The owner's decision 2 in the plan accepts both only "where both sides exist" and agree, so it does not cover this, and it is a mistake Precalculus teaches against. The reader has no | | to write the true answer with. Unless a question says its letters are positive, this should not be "right".
+2. **A list of solutions drops whatever follows "for", "with", "where" or "n ∈" unread.** Key `π/6 + 2πn`: each of `π/6+2πn for n = 1`, `… with n=0`, `… where n is even` and `…, n∈{0,1}` is right. Only words that say n is any integer should be dropped; anything else should be "not read".
+
+**What I ran**
+
+- **80,000 random pairs** (trig, logs, roots, powers), checked against an evaluator of my own at 100 points each. None that is equal was called wrong. Every one called right that differs somewhere was √ of a square, item 1. About a quarter were "not read", which costs the student nothing.
+- **161 answers chosen by hand**, over all seven settings. The rest of the surprises were "not read" where I expected a verdict: `½` as one character, `sin2x` typed without a space, solutions inside { }. Raised, not owed.
+- **The server, through the real lesson and Path graders**, with 18 responses: right, wrong, equal in another form, unread, empty, missing, an object, a list, a number, 100,000 spaces, 5,000 brackets, two boxes. The two agree on each. An unread box is held in a lesson and refused with nothing spent on the Path. No entry I made took longer than 0.13 s.
+- **Switch off as shipped:** all 18 are held for the teacher in a lesson and refused on the Path. The built files are the same, byte for byte, as without the patch.
+- **Planted faults:** 21. 16 red. 5 green: an angle with no π in a list, `ln(x+1)` as an expanded log, a ∑ given where a value is asked, a second accepted key on the Path, and the degree sign ignored. Tests suggested.
+- **Gates here:** lint 0, build 0, first load within its limit, 27 of 27, 101 of 101 signed-in callable tests. The ledger exits 0 from main `32a5b9bb4`. From the patch's own base it exits 1, because that base has other lanes' patches on it. **Not run by me:** the full platform suite; the lane's is clean. The screens go to audit eight.
+- **To know when landing:** NUMBER-BOX-ACCEPTS-OWN-UNIT and PATH-BOX-OPTIONS-SHUFFLED have both been recut since. I audited on the older cuts the note names. On the new ones it still applies.
 
 ## REPLACEMENT-ASKS-THE-SECTION (sha256 `a42f90dc88c7…`, on CLIENT-VERDICT, tree `6dd42f9ace4d`): TAKE
 
