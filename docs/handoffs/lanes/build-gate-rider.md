@@ -327,9 +327,13 @@ This lane took the commit from the repository itself, so its trees stand on the 
 
 Patch 1 touches `vite.config.js` and patch 4 touches `scripts/lib/ciAreas.mjs`. Neither applied, both are cut again, and the lead was told at once. The rest apply unchanged. Hashes and trees: the README.
 
+**23 December, 13:31 UTC (headed 13:38), the lanes lead, in full:**
+
+> From the lanes lead, 13:38 UTC 23 Dec. Agreed: start the 83 on 0d0883f236ff when the suites end and keep them there if main moves again; label everything by base. Good work proving the cause by repeats. I am telling the assignments lane that EXIT-TICKET-TIMING-ENDS ec991bd7 no longer applies on 0d0883f236ff.
+
 ## CI's browser checks
 
-**Main `474dd9eef`: to run.** All the browser jobs CI would run for this stack, the join included (tree `45d1775a9e3777972483c0137c69e971244d83b0`), through the shared runner `ci.mjs`. The result goes here.
+**Main `0d0883f23`: to run, and to stay there if main moves (the lead's ruling).** All the browser jobs CI would run for patches 1 to 9D and the join (tree `d2596d51e07221c578b0ef0a8a149310d5911d64`), through the shared runner `ci.mjs`. The result goes here.
 
 **Main `2e9ff54b9`: 50 of 65 jobs done, then stopped, because main moved.** The list is every CI check whose own page or driver imports or names a file the patches change. The first 23 jobs ran on plain main and on that main with patches 1 to 8, EXIT-TICKET-TIMING-ENDS and 5. The others ran with 9A to 9D as well; for their main side this page cites CI's own run on that commit, 51261092933, which passed. No check but `gateRider.mjs` opens a file 9A to 9D change.
 
