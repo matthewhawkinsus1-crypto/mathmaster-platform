@@ -36,6 +36,8 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 - **They run the teacher-workflow server, whose marking code changed (13):** `student-teacher-journeys/` `teacher`, `teacher-case-review`, `teacher-drafts`, `district-id`, `honors-ccmr`, `radical-server-grading`, `submit-and-finish`, `private-controls`, `restored-draft-focus`, `step-algebra-operand`, `app-urls`, `student-grade-journeys`, `pass3-student-journeys`.
 - **They read a lesson file that changed (7):** `student-runtime`, `pass3-student-screens-2`, `radical-step-algebra/solves`, `/versions` and `/misses`, `student-teaching`, `every-question-renders`.
 
+**Ran on the stack on `c31cb695c453`,** exit 0 each: the 160 nearby platform test files (1,714 of 1,714), `switchLedger.test.mjs` (14 of 14), `tests/tools` (2,031 of 2,031), CI's plain checks, both builds, lint, the first-load budget. First load: the same 47 compressed bytes. Main's own two builds differ in one asset, `PathCoverageAudit.js` (seen here too). Not run there: the full platform suite, the emulator suites, the browser jobs.
+
 **Main's side:** neither `dc8f618d28a3` (run 51364901775) nor `c31cb695c453` (run 51382779513) had a finished CI run at 16:45 UTC; not cited.
 
 ## 2026-12-23: main is now `dc8f618d28a3`: nothing recut, and the browser list moves there
