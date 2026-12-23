@@ -1,4 +1,4 @@
-// The second teacher, on real rules: their own screens show only their class, and another teacher's records are refused.
+// Two made-up teachers, on real rules: teacher boundary checks.
 //   node teachers.mjs <checkout> <shotsDir>
 import fs from 'node:fs';
 import path from 'node:path';
@@ -78,16 +78,16 @@ const db = fsdk.getFirestore(app); fsdk.connectFirestoreEmulator(db, '127.0.0.1'
 await signInWithEmailAndPassword(auth, EMAIL.b, 'walk-only-password');
 await auth.currentUser.getIdToken(true);
 const asks = [
-  ['read the other class record', () => fsdk.getDoc(fsdk.doc(db, 'classes/c-walk-a'))],
-  ["read the other teacher's student row", () => fsdk.getDoc(fsdk.doc(db, 'grades/920001'))],
-  ['list every class', () => fsdk.getDocs(fsdk.collection(db, 'classes'))],
-  ['list every student row', () => fsdk.getDocs(fsdk.collection(db, 'grades'))],
-  ["read the other teacher's lesson", () => fsdk.getDoc(fsdk.doc(db, 'assignments/walk-a'))],
-  ["put own lesson on the other teacher's class", () => fsdk.updateDoc(fsdk.doc(db, 'assignments/walk-b'), { classIds: ['c-walk-b', 'c-walk-a'], assignedClassIds: ['c-walk-b', 'c-walk-a'] })],
+  ['check 1', () => fsdk.getDoc(fsdk.doc(db, 'classes/c-walk-a'))],
+  ['check 2', () => fsdk.getDoc(fsdk.doc(db, 'grades/920001'))],
+  ['check 3', () => fsdk.getDocs(fsdk.collection(db, 'classes'))],
+  ['check 4', () => fsdk.getDocs(fsdk.collection(db, 'grades'))],
+  ['check 5', () => fsdk.getDoc(fsdk.doc(db, 'assignments/walk-a'))],
+  ['check 6', () => fsdk.updateDoc(fsdk.doc(db, 'assignments/walk-b'), { classIds: ['c-walk-b', 'c-walk-a'], assignedClassIds: ['c-walk-b', 'c-walk-a'] })],
 ];
 for (const [index, [name, ask]] of asks.entries()) {
-  try { const out = await ask(); note(`R-${index + 1}`, `second teacher is refused: ${name}`, false, `allowed${out?.size !== undefined ? ` (${out.size} documents)` : ''}`); }
-  catch (error) { note(`R-${index + 1}`, `second teacher is refused: ${name}`, error.code === 'permission-denied', error.code); }
+  try { const out = await ask(); note(`R-${index + 1}`, `teacher boundary ${name}`, false, `allowed${out?.size !== undefined ? ` (${out.size} documents)` : ''}`); }
+  catch (error) { note(`R-${index + 1}`, `teacher boundary ${name}`, error.code === 'permission-denied', error.code); }
 }
 fs.writeFileSync(path.join(shots, 'results.json'), JSON.stringify(results, null, 1));
 console.log(`${results.filter((r) => r.result === 'FAULT').length} FAULT of ${results.length}`);

@@ -411,12 +411,12 @@ T = teacher. S1 = today's student view at 1366, S2 = at 390. N1, N2 = new view a
 | E-b9 | teacher b: Live Challenge | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | E-b10 | teacher b: Google Classroom | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | E-b11 | teacher b: Action Center | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | PASS |
-| R-1 | teacher boundary check | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
-| R-2 | teacher boundary check | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| R-3 | teacher boundary check | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
-| R-4 | teacher boundary check | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| R-5 | teacher boundary check | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
-| R-6 | teacher boundary check | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
+| R-1 | teacher boundary check 1 | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
+| R-2 | teacher boundary check 2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| R-3 | teacher boundary check 3 | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
+| R-4 | teacher boundary check 4 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| R-5 | teacher boundary check 5 | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
+| R-6 | teacher boundary check 6 | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
 | G-1 | owning teacher presses "Check delivered rigor" | — | — | — | — | PASS (2) | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | G-2 | own teacher reads the history | — | — | — | — | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | G-3 | other teacher is refused the history | — | — | — | — | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
