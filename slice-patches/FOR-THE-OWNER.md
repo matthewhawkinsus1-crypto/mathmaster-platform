@@ -8,7 +8,7 @@
 
 **Still being checked:** the browser checks and shared walks were first run in a font narrower than the one GitHub's checks use. All are being run again in GitHub's fonts. A patch whose point is that something fits may still change a little.
 
-**Not in this set:** `PROJECTOR-EQUATION` (row 3). The Live Challenge lane's LC-DEMO-02 stands, by the integrator's ruling. It was never in a landing file.
+**Withdrawn:** fix 61, `COUNTDOWN-IN-ITS-BOX` (row 83); its number is not used again. **Not in this set:** `PROJECTOR-EQUATION` (row 3). The Live Challenge lane's LC-DEMO-02 stands, by the integrator's ruling. It was never in a landing file.
 
 **Already answered, so not in the list:** groups 1 to 5 and 7 to 9 (their files wait for #901, #925, #926 and #928), `INTEGRITY-BOX-AFTER-WORK` (Q240, to be cut again after #928) and `QUESTION-OPENS-IN-PLACE` (Q264, pull request #934).
 
@@ -127,7 +127,7 @@
 
 | No. | Row, group | Now | After | First load | Patch | State |
 | --- | --- | --- | --- | --- | --- | --- |
-| fix 61 | 83, none | Before a Live Challenge round, the big number and "Get ready…" fall out of their box on a laptop. | They stay inside it. The box is about 90 pixels taller until GO. | 0 | `COUNTDOWN-IN-ITS-BOX` `1d22e46b4aa8` | Waits for audit eleven to choose between it and LC-DEMO-06. |
+| fix 61 | 83, none | Withdrawn: nothing to answer. The Live Challenge lane's LC-DEMO-06 stands. | | | | |
 | fix 62 | 254, none | Buttons on the Texas standards page and the live test monitor are plain gray browser buttons. | They look like the app's other buttons. What they do is the same. | 0 | `TEKS-AND-TEST-BUTTONS-ON-ROW-509` `73c3b2d81077` | Goes in after ROW-509, and is cut again then. |
 | fix 63 | 196, 10 | Weekly Path says "On Track" beside 0 done and 0%, for every student. | "Not started yet", "In progress" or "On Track", from the week's real sessions. If they cannot be read, a dash and one sentence saying so. No grade changes. | 0 | `WEEKLY-PATH-WEEK` `c0412f64e661` | Fits but for one ledger file. |
 | fix 64 | 16, 10 | The review before assigning prints questions with their blanks unfilled: "Solve {{equation}}." | Each has an example with numbers: "For example: Solve 4x + 3 = −13." | not measured alone | `REVIEW-FILLED-EXAMPLE` `dbdd30f679a1` | Goes in after #925. Needs a new cut on today's main. |

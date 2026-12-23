@@ -119,7 +119,7 @@
 | 252 | TOOL-BENCH-TITLE | Batch fifteen: audited, TAKE once a full run is clean |
 | 127, 390 | TIMERS-NAME-THEIR-LESSONS | Batch fifteen: audited, TAKE once a full run is clean |
 | 248 | LOWEST-DOLS-BELOW-FULL | Batch fifteen: audited, TAKE once a full run is clean. Two sentences for the owner |
-| 83 | COUNTDOWN-IN-ITS-BOX | Batch fifteen: audited, TAKE once a full run is clean |
+| 83 | COUNTDOWN-IN-ITS-BOX | Withdrawn, by the integrator's ruling: LC-DEMO-06 of the Live Challenge lane stands |
 | 244 | OFFLINE-WORDS-CLEAR-OF-BUTTONS | Batch fifteen: audited, TAKE once a full run is clean |
 | 177 | none | Not mine: polish top twenty holds part of it, and the rest needs words from the owner |
 | 290 | `PROJECTOR-TITLE-WHOLE` | Batch seventeen: audited, TAKE once a full run is clean |

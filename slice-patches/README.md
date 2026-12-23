@@ -8,6 +8,8 @@
 
 **`PROJECTOR-TITLE-WHOLE` meets the top twenty lane's `projector-whole-letters`** (`985dda6bace6`, rows 34 and 35) on one line, the projector's title. Both give its letters room for their tails. Whichever lands second: keep this lane's title line, and all the other changes of both. The join has not been cut or tested. (LC-DEMO-10 is dropped by its lane.)
 
+**`COUNTDOWN-IN-ITS-BOX` (row 83, fix 61) is withdrawn.** The integrator ruled that the Live Challenge lane's LC-DEMO-06 stands. It carries this patch's browser check. The joined trees tested below still hold this lane's version.
+
 ## The full run
 
 `npm run -s test:platform` on batches five to seventeen joined, on main `0d0883f236ff`, tree `fe1fadceb08c`, 23 December: **22,367 tests, 22,365 pass, 0 fail, 2 skipped.** It holds every patch on this page at its latest cut, but for `PROJECTOR-LOBBY-START` (its first cut) and `SUBMIT-STAYS-READY-TESTS` and `TEKS-AND-TEST-BUTTONS-ON-ROW-509` (not in it).
