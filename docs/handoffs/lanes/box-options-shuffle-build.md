@@ -9,7 +9,7 @@
 
 **First load by content on `c31cb695c453`,** compressed bytes (uncompressed in brackets), sign-in 0 for both: 1 + 2C-MIN **+1 (+13)** on each Home; 1 + 2C **−5 (−1)** on each Home. `App` is the only first-load file that changes. Build and budget exit 0 for main and for both forms. The same as on the mains before.
 
-**Also exit 0 there,** on 1 + 2C-MIN: lint; `tests/tools` 2,031 of 2,031. The nearest tests, plain checks and `test:path-release` are running.
+**Also exit 0 there,** on 1 + 2C-MIN: lint; `tests/tools` 2,031 of 2,031. The nearest platform tests 2,258 of 2,258, 16 plain checks and `test:path-release` 114 of 114 too. On 1 + 2C: the nearest platform tests 2,258 of 2,258. **Not run on this main:** the full platform suite (last run whole on `0d0883f236ff`, 1 + 2C-MIN, 0 failed). The 58 browser jobs began at 17:03 UTC.
 
 **Browser jobs on 1 + 2C, main `dc8f618d28a3`, in CI's fonts, rig `0464cf0ad`:** 7 passed, no red: `student-runtime`, `student-runtime-2`, `student-runtime-3`, `student-runtime-4`, `secured-tool-browser-contract`, `pass3-student-screens`, `pass3-student-screens-2`. `pass3-secure-screens` and `radical-step-algebra/solves` were stopped within two minutes of their start and have no result.
 
