@@ -101,7 +101,7 @@ index bf8a89a05..b72a5ccaf 100644
  {"key":"efd8dda3587c6f5b","at":"+194","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"}
  ]
 diff --git a/src/components/assessment/SecureExamContainer.jsx b/src/components/assessment/SecureExamContainer.jsx
-index 03be6f23e..4c895751d 100644
+index 03be6f23e..63860e7ca 100644
 --- a/src/components/assessment/SecureExamContainer.jsx
 +++ b/src/components/assessment/SecureExamContainer.jsx
 @@ -16,6 +16,8 @@ import { useRuleCourse } from '../../platform/policies/courseRuleContext.js';
@@ -128,8 +128,8 @@ index 03be6f23e..4c895751d 100644
      } : current));
    }, []);
  
-+  // This screen is gone: the student signed out or left. Nothing waiting its turn is sent after that,
-+  // least of all with the next student's sign-in. The answer stays on the device for the next opening.
++  // This screen is gone: the student signed out or left. Nothing goes out after that, a save waiting its turn
++  // included. The answer stays on the device for the next opening.
 +  const goneRef = useRef(false);
 +  useEffect(() => { goneRef.current = false; return () => { goneRef.current = true; }; }, []);
 +

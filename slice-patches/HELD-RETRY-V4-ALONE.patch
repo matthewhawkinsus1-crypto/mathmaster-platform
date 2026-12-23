@@ -80,7 +80,7 @@ index 000000000..17ea84e59
 +{"key":"ce032d7cb2e3f25c","at":"+462,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"}
 +]
 diff --git a/src/components/assessment/SecureExamContainer.jsx b/src/components/assessment/SecureExamContainer.jsx
-index b29c70938..2c351e953 100644
+index b29c70938..7675d1e95 100644
 --- a/src/components/assessment/SecureExamContainer.jsx
 +++ b/src/components/assessment/SecureExamContainer.jsx
 @@ -14,6 +14,8 @@ import { SECURE_ITEM_DRAFT_PREFIX, secureItemDraftKey } from '../../platform/ass
@@ -107,8 +107,8 @@ index b29c70938..2c351e953 100644
      } : current));
    }, []);
  
-+  // This screen is gone: the student signed out or left. Nothing waiting its turn is sent after that,
-+  // least of all with the next student's sign-in. The answer stays on the device for the next opening.
++  // This screen is gone: the student signed out or left. Nothing goes out after that, a save waiting its turn
++  // included. The answer stays on the device for the next opening.
 +  const goneRef = useRef(false);
 +  useEffect(() => { goneRef.current = false; return () => { goneRef.current = true; }; }, []);
 +
