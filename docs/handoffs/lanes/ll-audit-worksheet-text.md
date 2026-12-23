@@ -1,0 +1,63 @@
+# Audit: printed worksheets as real text
+
+Audits `claude/lane-worksheet-real-text`. Newest first. Made-up data only; every browser run was inside the shared sealed rig, whose `start.sh` ended "proved".
+
+## Verdicts
+
+| What | Commit | sha256 | Base | Tree | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| Design, `docs/plans/2026-12-23-worksheet-real-text.md` | `f16ab5f176f8` | not a patch | `main` `e9327740ce0d` | not a patch | **CONFIRMED WITH GAPS** |
+
+## The design: CONFIRMED WITH GAPS
+
+**Way B, drawing the text from the laid-out page, is the right one.** The teacher keeps one press and one download. Way A would be a real change for a teacher: a print dialog opens, and a file needs "Save as PDF" chosen in it.
+
+I printed today's pages the way A would. In the order a reader copies them, 1,767 questions over the 163 sheets had part of a formula outside their own question. In the tag order they never did.
+
+Seven gaps, to close in the patches:
+
+1. **It was measured without the site's stylesheet, and that changes the sheet.** Without it I get the lane's `main` numbers exactly (761, 868 and 573 pages; 57 student sheets made). With it, as in the app: 751, 902 and 627 pages, and 55 student sheets made. The stylesheet gives every word 0.18 px of letter spacing, sets other line heights, and puts the title and section headings in **the device's own font** at medium weight, squeezed. That font cannot be put in the file and the design does not mention it. Measure again with the stylesheet. Either the reader copies the spacing and the headings change font, or the sheet names its own heading font. Both are visible, so both go to the owner with pictures.
+2. **The title takes its colour from the theme.** In the dark theme it prints almost white on white today (see Polish notes). A faithful reader would copy that. The sheet must set its own colour.
+3. **Page breaks also move with browser text size and window width,** not only screen density. One lesson goes from 13 to 15 pages at 200% text. Test 3 must hold all four still, and say so.
+4. **"Stops the file with a clear message" is worse than today for a teacher before class.** Today's way draws anything the page shows. Keep the page images as the fallback for a drawing the reader does not know, or fonts that do not load. Patch 4, which removes them, should wait until the new way has been used for real.
+5. **Ruled lines.** The code asks for ruled lines in the work boxes, and today's PDF prints the boxes empty, because the photographing tool drops them. The new way must choose. If lines appear, that is a visible change for the owner.
+6. **Hidden places.** Tests must also read the PDF's title and properties and the spoken words of formulas, and must take the answers from the stored question, not from the sheet's own model: today's six leaks are in the model itself. The properties should hold the assignment's title and the language, nothing about the student.
+7. **Tests 1 to 6 need a browser, so they guard nothing until CI runs them.** That needs the integrator's go-ahead for `.github/`. Until then, each patch must say they were run by hand.
+
+What I checked of its claims:
+
+- **"A formula copies whole" holds** in PDFium (the engine in Chrome) and Poppler, on a small file I made: both gave `2^(-3)`, and PDFium found it by search. pdfminer did not. So it should not be promised for every reader.
+- **First load:** 0 bytes is likely, since the renderer is already fetched on demand. Not measured: nothing is built.
+- **Not checked by either of us:** Safari, a real iPad or Chromebook, a printer, a screen reader. I would ask for one real iPad and one real Chromebook before the switch goes live.
+
+## Baseline: `main` at `e9327740ce0d`
+
+57 lessons, one made-up student, the site's stylesheets loaded, screen density 1, window 1280 wide.
+
+| | Made | Refused | Pages | Size, all | Size, median | Size, largest | Text extracted |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Student sheet | 55 | 2 | 751 | 145.6 MB | 2.29 MB | 5.91 MB | 0 characters |
+| Teacher copy | 53 | 4 | 902 | 188.1 MB | 3.19 MB | 7.62 MB | 0 characters |
+| Answer key | 55 | 2 | 627 | 168.5 MB | 2.90 MB | 6.21 MB | 0 characters |
+
+- **Refused:** "taller than one printable page". Both Graphing Inequalities in Two Variables lessons (teacher copy) and both Systems of Linear Inequalities lessons (all three). The worksheet lane's patch 3 is for this.
+- **Answers on today's student sheets: 6 questions,** all number lines. Five are known to the worksheet lane; the sixth is `Algebra2_Honors_Thanksgiving_Packet`, Classwork 3. With its patches 1 to 10 all six are gone (tree `057eba053ea3`, rebuilt here; every tree on the way matched its README where one is given for this base).
+- To save time, the other pages are left out of the document while each is photographed. For one 28-page lesson, all three files were byte for byte the same without that.
+
+## The checker
+
+`ll-audit-worksheet-text/`: `models.mjs` builds the sheets, `print.mjs` prints them, `check.py` reads the PDFs back and exits 1 on any failure. It reads each file three ways (copy order, position, tags) and checks order, words, formulas and leaks.
+
+- **Tried on a control,** today's pages printed as text by the browser: in tag order, every question, word and formula of all 163 sheets was found, and all six leaks.
+- **Planted on a student sheet, each caught:** an answer in plain sight, in white, at 1 px, and in a picture's description; the words "Teacher use only".
+- **Known limits:** answers under five characters are caught only as letters or digits the sheet should not have. One question (`L3_Slopes…Honors`, Practice 12) is reported falsely, for two letters. The position reading gets lost around graphs, so I judge by the tags and the copy order.
+
+## Polish notes
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Any worksheet PDF made while the app is in its dark theme | The sheet's title prints almost white on white paper | yes | student, teacher | `src/platform/resources/assignmentWorksheetPdf.js`, `pageNode`: the `h1` sets no colour, so `src/index.css` line 93 gives it the theme's | built-in lesson L1_nth_Roots, "Sample Student" |
+| Any worksheet PDF, page 1 | The title is squeezed: its letters nearly touch | no | student, teacher | same `h1`; `src/index.css` line 102 sets -1.68 px spacing, meant for a much larger title | same |
+| Some worksheet PDFs, for example L1_nth_Roots, foot of page 1 | A section heading ("Classwork") alone above an empty space. The worksheet lane's patch 3 is for this | yes | student, teacher | same file, `buildPages` | same |
+| Worksheet PDFs, the boxes for work | Boxes are empty; the code asks for ruled lines | no | student, teacher | same file, `linedWorkspace` | same |
+| Student sheet of T1_L3 Modeling and Solving Linear Inequalities, Practice 2 | "<=" printed instead of "≤", and the same inequality given twice, as "Equation" and "Inequality" | yes | student, teacher | `assignmentWorksheetPdfModel.js`, `structuredGivenLinesFromResolvedQuestion`. Seen on `main`; not checked with the worksheet lane's patches | same |
