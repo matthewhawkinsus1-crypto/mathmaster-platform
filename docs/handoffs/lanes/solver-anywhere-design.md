@@ -16,7 +16,7 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 - **5C did not apply** (`vite.config.js`, import order) and is cut again, sha256 `55945eb1a877`; sent to audit three on the lead's word (13:17). All else applies as the same files. Trees: thirteen `588190112fa2`, alternative `e717b58c08d9`, letter pair on main `e483e04f93fc`. Ledger exit 0 throughout. Told the lead.
 - The 85 and 72 browser jobs still finish on `c9734b4b6bbe`. **Everything below that says it will run on `480698680928` with `n5a`, `n5b` or `n5m` now runs on `474dd9eef5ed`:** those trees were moved before any of it started, and the lead agreed. The lead wants to know if the plain `pass3-secure-screens` run now passes here. The thirteen's list has two more jobs: `pass3-student-screens-2`, and our own browser check inside the new student view.
 - Light checks on this main (near tests, CI's tool-test job, first load by content), both stacks: `$S/light6.sh`, results `$S/light6/progress`.
-- On `480698680928` the thirteen's tool-test job: 21 of 21 exit 0.
+- On `480698680928`: CI's tool-test job, 21 of 21 exit 0 for the thirteen and for the letter pair on main. Near tests: thirteen 313 of 315, letter pair 90 of 91; every one that failed is an emulator suite started without the emulator.
 - `secureExamNavigation.mjs` on this main no longer resizes the window, so the known local red may pass here in the plain run.
 
 ## THE CHAIN ON MAIN `c9734b4b6bbe` (23 Dec 2026, 10:45 UTC): the chain to use, all thirteen
