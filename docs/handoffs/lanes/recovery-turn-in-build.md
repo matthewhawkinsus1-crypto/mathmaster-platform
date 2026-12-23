@@ -2,6 +2,15 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 04:03 UTC: the second grading cut's test is written ahead; it found a hole in the design
+
+**The delivery is unchanged:** the four files below. Their stale "not given yet" line is corrected later, in one note-only re-cut, when the integrator names the landing main (the lanes lead, 04:02 UTC).
+
+- **Both readings confirmed by the lanes lead:** an answer already turned in cannot be changed, and a Late Pass does not open a Recovery.
+- **Hole in my design, now closed on the page.** I had written that the score could not go down by construction. It could: a new answer that cannot be graded can put the whole Recovery on hold and take its score off. The cut needs one guard for that. The list of files does not change.
+- **The test:** `tests/platform/sectionRecoveryOpensAgain.test.mjs`, a made-up lesson and student. **Red on purpose, on this branch only, not offered.** On main `761c10b81bf7` with cut 1 applied: 6 of 8 red for want of the rule, 2 green as guards. Alone on this branch it cannot load, because cut 1 is not in it.
+- **Nothing under `functions/` or `src/` is started.** It waits for the integrator's word on the files, then the marking fix, then cut 1.
+
 ## 2026-12-23, 03:58 UTC: the owner's words are approved; the delivery is four files on main `761c10b81bf7`
 
 **The owner's answers** (about 03:45 UTC: "Accept 261-271 and group 1,2,4"; `docs/handoffs/lanes/owner-answers-groups-1-2-4.md`, commit `c2659d840`): the words of cuts 1, 2 and 4, wording B for cut 1's five-minute sentence, and wording B for cut 3. **None of this is a yes to a merge.**
