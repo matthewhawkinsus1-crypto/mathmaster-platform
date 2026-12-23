@@ -2,6 +2,12 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-23 (UTC): `main` is `0d0883f236ff`; P is cut again
+
+- `main` moved twice (#942, #944). Every patch file applies there but P, whose import stood beside lines `main` reordered in `vite.config.js`. P.R5 keeps `main`'s order. Its ledger lines are unchanged, so nothing above it is cut again. P still waits for the integrator's word on that file.
+- 17, below, is set aside: the lead holds that the 2 px of air in 9 is enough. The file stays, outside the order.
+- The full suites and CI's browser jobs start again on this `main`.
+
 ## 2026-12-23 (UTC): 17, air between stacked fractions; the full suite is green on 1 to 4E
 
 - **17, new, held, on 16.** On the key, 1/8 right above 1/x⁹ could be read as one tall fraction. The gap is 8.5 px now and was 4.5. It costs 4 key pages of 738 and 8 teacher pages of 1,280; the student sheet does not change. Picture: `worksheet-whole/fractions-apart.png`.

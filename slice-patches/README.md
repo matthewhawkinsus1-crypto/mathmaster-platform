@@ -1,6 +1,6 @@
 # Worksheet lane: patches
 
-**Every patch here waits for the owner's yes.** Laid in this order on `main` `480698680928`; each tree was made again from these files, strictly, and matches. Server functions touched: none. Earlier cuts and how they were checked: `EARLIER-CUTS.md`.
+**Every patch here waits for the owner's yes.** Laid in this order on `main` `0d0883f236ff`; each tree was made again from these files, strictly, and matches. Server functions touched: none. Earlier cuts and how they were checked: `EARLIER-CUTS.md`.
 
 **None is ready yet.** What has run on this `main`, and what has not, is under the tables.
 
@@ -8,14 +8,14 @@
 
 | | File | What it is | Tree after | sha256 |
 | --- | --- | --- | --- | --- |
-| 1 | `WORKSHEET-1-NUMBER-LINE.patch` | No answer printed under "Given" on number-line questions | `5323d839f871ad1368785828b353801c45ac6fcf` | `2852ebe6b9d3aa278e772b0aca752aeb66c26d1af344f603cf18517fa15dafae` |
-| 2 | `WORKSHEET-2-ANSWER-KEY.R2.patch` | A key for every question | `d4b741efc8170e930b81518f2ccdd69a44a81713` | `3acdf64ebbfb18f9dadc3d5f42d42e2437ad70e08406d3e9c86977dd74401260` |
-| 2B | `WORKSHEET-2B-WHOLE-ANSWERS.patch` | Whole answers on the key | `3c21a2d1f8aeb97a012a3ceca7a8ce746393c9e1` | `c347263321c688aea1080e75c47f0cb54247dac1903b96b3450058e92f53f17f` |
-| 3 | `WORKSHEET-3-PAGE-FLOW.patch` | A long question goes over pages; one question never stops a sheet | `6c31aedca3686f454ef71af3449929991eb1791e` | `a9c934d1bdd8a6b1337f0caace7275580e4c65f8c5331454e8e164e0e11df5e2` |
-| 4 | `WORKSHEET-4-PARTS-AND-CHOICES.R2.patch` | Every part and every choice | `ced72c1d95bb14a46ed4f7c9687ca8e882a10292` | `5a23ca6356e2bf3cc30000809ecd565dc88ded07f783730f67ed1ae1e8a6e2f3` |
-| 6 | `WORKSHEET-6-FIRST-PDF.ON-4.patch` | The first PDF draws as the second does | `948464ca27d1af630a4059ae66363596e323d0bd` | `7543fcfa955cdfc043714f198321ebdc016d8eadb222bdd627c4b73edb7c4db4` |
-| 4T | `WORKSHEET-4T-DRAWN-PARTS.patch` | A test only | `e239f404f3ec2b3a0659ed3cbbf1e15a2b6750d0` | `d7c0523f28e4bed92ec3a526dd2c0afda8cbfb9e34154255717f98c86e069ae6` |
-| 4E | `WORKSHEET-4E-INK-IN-EVERY-THEME.R3.HELD.patch` | The title is not near white in the dark theme | `5f64219be42b5d9ef61a36a3a081a00e8bef354f` | `14635698bd2e77803fad1f8d93f8c4791c0f260087e601091ee97f4200827443` |
+| 1 | `WORKSHEET-1-NUMBER-LINE.patch` | No answer printed under "Given" on number-line questions | `42ae1442389623458e4d9aaa18f370b2f8379174` | `2852ebe6b9d3aa278e772b0aca752aeb66c26d1af344f603cf18517fa15dafae` |
+| 2 | `WORKSHEET-2-ANSWER-KEY.R2.patch` | A key for every question | `f89872bc0a868916496f89803398a7941df9d0f7` | `3acdf64ebbfb18f9dadc3d5f42d42e2437ad70e08406d3e9c86977dd74401260` |
+| 2B | `WORKSHEET-2B-WHOLE-ANSWERS.patch` | Whole answers on the key | `337a092085376e0023e4cee196714dd9eddc8102` | `c347263321c688aea1080e75c47f0cb54247dac1903b96b3450058e92f53f17f` |
+| 3 | `WORKSHEET-3-PAGE-FLOW.patch` | A long question goes over pages; one question never stops a sheet | `31a0928437cb0aaae7b7f5f837b6efb339712c94` | `a9c934d1bdd8a6b1337f0caace7275580e4c65f8c5331454e8e164e0e11df5e2` |
+| 4 | `WORKSHEET-4-PARTS-AND-CHOICES.R2.patch` | Every part and every choice | `64c90f7f18fb9a091759caa0c548d2a6d64581ac` | `5a23ca6356e2bf3cc30000809ecd565dc88ded07f783730f67ed1ae1e8a6e2f3` |
+| 6 | `WORKSHEET-6-FIRST-PDF.ON-4.patch` | The first PDF draws as the second does | `e8823e3aa6129b86c49c531c713e6132dc895213` | `7543fcfa955cdfc043714f198321ebdc016d8eadb222bdd627c4b73edb7c4db4` |
+| 4T | `WORKSHEET-4T-DRAWN-PARTS.patch` | A test only | `b307cc7a3956ca08eea761b8f7e20deb36005e2a` | `d7c0523f28e4bed92ec3a526dd2c0afda8cbfb9e34154255717f98c86e069ae6` |
+| 4E | `WORKSHEET-4E-INK-IN-EVERY-THEME.R3.HELD.patch` | The title is not near white in the dark theme | `4e3cec26b0f8befde4eaf23c01649ee9b29a15ca` | `14635698bd2e77803fad1f8d93f8c4791c0f260087e601091ee97f4200827443` |
 
 ## Then: these wait for the integrator's word on `vite.config.js` (P)
 
@@ -23,30 +23,30 @@ They are cut on 4E.
 
 | | File | What it is | Tree after | sha256 |
 | --- | --- | --- | --- | --- |
-| P | `WORKSHEET-P-PRINT-CODE-APART.R4.HELD.patch` | The build keeps the printed code in files of its own, so the first load does not move | `d90fd8e331f43888361d7435ae27376da4f32279` | `731ea898cfe5f97593754e5dd4537c59ca2cd6846b2a535ebb71e56252671276` |
-| PT | `WORKSHEET-PT-LOADS-ARE-LISTED.patch` | A test only | `bdbe7941c35777f99cda16b689fcc194fbd48338` | `a8cc5361b061ef85ca1660056fb4ac7f8b060095151c83e53128e08fbd357419` |
-| 5 | `WORKSHEET-5-ROOM-TO-DRAW.R6.HELD.patch` | Somewhere to draw | `cf1928eb519add04b67c39ba48f3a51cb01c173d` | `48c3089b1cfdaa4ec29714def027f64a340477a43cc2849c4f2419b58d924853` |
-| 5B | `WORKSHEET-5B-GRAPHS-SAY-ALL.R7.HELD.patch` | Ends, arrowheads and names on a graph | `39cf57b5654c73b3944ec66b24b731a50decfe71` | `9e01d6c0802a40efda9d8590e7edf22dbaddad240339951901e32297b864a4d4` |
-| 7 | `WORKSHEET-7-CARDS.R6.HELD.patch` | Cards, tiles, tables to fill in | `b419fb113615d3d7c86a346b20bcfffab9b173a6` | `adbd871bc81c218e9ad577ecfc6d367604a9429e2fb9e61069189930e77ab842` |
-| **7G** | `WORKSHEET-7G-GRAPH-WITH-PARTS.R3.HELD.patch` | **New.** A graph stands with the parts asked about it, on every page they reach; a question that goes on says how it begins | `47f354fdd3290353a6c63fa74bfea7fea5ff7b6c` | `b7a3ef15b793db23f8ed0d0467757216ee6f78e9b9886efad040f710fa6255cf` |
-| 8 | `WORKSHEET-8-STEPS.R7.HELD.patch` | Every step. Cut again on 7G, same code | `d90849a7ef98d24205bb76e441736500befe859c` | `1748bb7a259710f6cc7ca070c3ce09a34c884fae06cb58bd2264e0c293d7e7c3` |
-| 9 | `WORKSHEET-9-KEY-WORDS.R9.HELD.patch` | The key in a reader's words. **New in it:** "figures 1, 4", not "cards 1, 4"; "9: False", not "9.: False"; "≥", not ">=" | `a3a01ae6f6d4426d58cb681d618c342d4d737730` | `5c020f2b5275fcf98ffd9a5ba9b1cc9db2270ba483f9b6914bf0c00a0579aac4` |
-| 10 | `WORKSHEET-10-ANY-LESSON.R9.HELD.patch` | A teacher's own lesson. Cut again, same code | `f2ebb57d9488c405d0a700878de0a8f5c41ff7b8` | `4e5d72c53bdbd24a633bb2cd98a6dce606d14165c2abd00b5025d7484c3b745d` |
-| 11 | `WORKSHEET-11-THE-PAGE.R9.HELD.patch` | The page foot. **New in it:** a question ends above the foot, by a limit read off the foot itself | `0ea028e7f7352e779ba51633b7ea75c13c59aa16` | `04b929a4a62c647f51b3993975b048c1869e7764065d91901cd579f3ee37323e` |
-| 12 | `WORKSHEET-12-GRAPH-ORDER.R8.HELD.patch` | Graphs to choose from in the screen's order. Same code | `c02f3db77dacf662b83844addfa969c89aa0dfaa` | `78e330baf615342e477400cc66a496860cfc00c48f9c256371141e2060226349` |
-| **14** | `WORKSHEET-14-NO-EMPTY-BOX.R6.HELD.patch` | No empty working box under a printed answer. `main` prints it too: **by itself, the owner's to take or leave** | `bbfbfdb32cefc4dc21ebbed4e1d15f97d675b5ce` | `cdc022261253b3280d058df50652a61d9372072a5cfdf95d679bbbae74366740` |
-| **15** | `WORKSHEET-15-GRAPHED-SYSTEM.R5.HELD.patch` | A system "graphed for you" is graphed. The paper had an empty plane | `6cfe742b0571f69d38279f3c9a70f0971f7c8e65` | `750fb772b6be68908339c97e7e8cf2ce5a6af3d7d9770e6580a999981d5772e4` |
-| **16** | `WORKSHEET-16-FEWER-PAGES.R4.HELD.patch` | The same questions on fewer pages: a graph by itself stands beside its work box or its answer, a key prints no empty plane, and no heading says only "Graph" | `311e6c85287ff248dd33d5b28cf7f0dca60925ac` | `d204bab734e34e248213a5c230b53a22157651339103d898910743ae866e99b9` |
-| **17** | `WORKSHEET-17-FRACTIONS-APART.HELD.patch` | **New.** On the key, two stacked fractions one under the other stand 8.5 px apart, where they had 4.5; under 1 px without the air | `c0dae8374116f97f292f0196eb2b5b763e8aeb10` | `eafd8b155a69e6946f4b4c0d110093b7fd97a1f18ac424df09f9516d1daccd12` |
+| P | `WORKSHEET-P-PRINT-CODE-APART.R5.HELD.patch` | The build keeps the printed code in files of its own, so the first load does not move. **Cut again:** `main` reordered the imports of `vite.config.js`; its order is kept and the one import of ours stands after `preloadOnlyWhatIsMissing` | `d96c88b2f9f079717501d9fe8d9a50fd4020a620` | `dbe2aafdf286c2bfca1c7ba218d3965fcb3940d33b963fcb3028a5db0f3599a3` |
+| PT | `WORKSHEET-PT-LOADS-ARE-LISTED.patch` | A test only | `63e083c6102d8a12942d3449a3d58542942c018a` | `a8cc5361b061ef85ca1660056fb4ac7f8b060095151c83e53128e08fbd357419` |
+| 5 | `WORKSHEET-5-ROOM-TO-DRAW.R6.HELD.patch` | Somewhere to draw | `6310e6e331a6ed6fe62602387b6a896b5ee3b234` | `48c3089b1cfdaa4ec29714def027f64a340477a43cc2849c4f2419b58d924853` |
+| 5B | `WORKSHEET-5B-GRAPHS-SAY-ALL.R7.HELD.patch` | Ends, arrowheads and names on a graph | `7eb9a61c4b2615b3ba995877eb18c808dc0b8a56` | `9e01d6c0802a40efda9d8590e7edf22dbaddad240339951901e32297b864a4d4` |
+| 7 | `WORKSHEET-7-CARDS.R6.HELD.patch` | Cards, tiles, tables to fill in | `e4d17da331243f4a7f0a3ab5a894670c322be2f0` | `adbd871bc81c218e9ad577ecfc6d367604a9429e2fb9e61069189930e77ab842` |
+| **7G** | `WORKSHEET-7G-GRAPH-WITH-PARTS.R3.HELD.patch` | **New.** A graph stands with the parts asked about it, on every page they reach; a question that goes on says how it begins | `23817b74953fef1ccb2ade8a54e59587ec98b1cc` | `b7a3ef15b793db23f8ed0d0467757216ee6f78e9b9886efad040f710fa6255cf` |
+| 8 | `WORKSHEET-8-STEPS.R7.HELD.patch` | Every step. Cut again on 7G, same code | `c205125e460d81badc4cf55527df7c6a60b6611a` | `1748bb7a259710f6cc7ca070c3ce09a34c884fae06cb58bd2264e0c293d7e7c3` |
+| 9 | `WORKSHEET-9-KEY-WORDS.R9.HELD.patch` | The key in a reader's words. **New in it:** "figures 1, 4", not "cards 1, 4"; "9: False", not "9.: False"; "≥", not ">=" | `6c1e56cb5ad3d887920a33ecd078e0bdb6bd1c12` | `5c020f2b5275fcf98ffd9a5ba9b1cc9db2270ba483f9b6914bf0c00a0579aac4` |
+| 10 | `WORKSHEET-10-ANY-LESSON.R9.HELD.patch` | A teacher's own lesson. Cut again, same code | `3d3438f57856c64f89632799ec961630008cf747` | `4e5d72c53bdbd24a633bb2cd98a6dce606d14165c2abd00b5025d7484c3b745d` |
+| 11 | `WORKSHEET-11-THE-PAGE.R9.HELD.patch` | The page foot. **New in it:** a question ends above the foot, by a limit read off the foot itself | `303a3b0acf50137966023ea1d9b7308a28ce0fad` | `04b929a4a62c647f51b3993975b048c1869e7764065d91901cd579f3ee37323e` |
+| 12 | `WORKSHEET-12-GRAPH-ORDER.R8.HELD.patch` | Graphs to choose from in the screen's order. Same code | `998bf3d6354fae9f5ae0d62caa9300c30b72a5d7` | `78e330baf615342e477400cc66a496860cfc00c48f9c256371141e2060226349` |
+| **14** | `WORKSHEET-14-NO-EMPTY-BOX.R6.HELD.patch` | No empty working box under a printed answer. `main` prints it too: **by itself, the owner's to take or leave** | `d8f7adfccb0c81825141a0187faa6b38649062b2` | `cdc022261253b3280d058df50652a61d9372072a5cfdf95d679bbbae74366740` |
+| **15** | `WORKSHEET-15-GRAPHED-SYSTEM.R5.HELD.patch` | A system "graphed for you" is graphed. The paper had an empty plane | `ae1a8520779edf525ab04c53345ac5c406e7bcbe` | `750fb772b6be68908339c97e7e8cf2ce5a6af3d7d9770e6580a999981d5772e4` |
+| **16** | `WORKSHEET-16-FEWER-PAGES.R4.HELD.patch` | The same questions on fewer pages: a graph by itself stands beside its work box or its answer, a key prints no empty plane, and no heading says only "Graph" | `151f58adc6f0d8d0d6e9434c06686d2962372cca` | `d204bab734e34e248213a5c230b53a22157651339103d898910743ae866e99b9` |
 
 ## On top of 16, each by itself
 
 | | File | What it is, and what it stands on | Tree after | sha256 |
 | --- | --- | --- | --- | --- |
-| 13 | `WORKSHEET-13-WRITING-LINES.ON-16.R8.HELD.patch` | Lines in the work boxes: **by itself, the owner's to decide** | `7a71f5f1d47c40b6e80ae0fb815815ee5b202737` | `b713cb58b42119420bb85c3ce3a997c10955daebc6b72c3574ac9bd95c5fab7a` |
-| 4D | `WORKSHEET-4D-INTERVAL-ENDS.ON-16.R6.HELD.patch` | "[0, ∞)" prints with both ends. On 16 with the student-screens lane's `INTERVAL-KEEPS-BOTH-ENDS` (`b5698589…`, tree `79c92f6080c9`), never before it | `6feed06627770f0c3aca5fd415262c34be184c57` | `2b746953cdef59850f27b1bffe7990829657c60767789a4033536f3c6f394ac6` |
-| 4B | `WORKSHEET-4B-SCREEN-ORDER.ON-16.R6.HELD.patch` | The sheet prints in the screen's order. On 16 with `EVEN-CHOICE-SHUFFLE-1` (`070c01df…`) and `-2A-BARE-PROP` (`c1ea450a…`), tree `a07ffbf4a928`; lands together with them, never before | `c198258c65802fc09113260d32a57d46813000bf` | `c9cd7f5ab4e244e1b2df43be7574b1bc28fcef018b41dbf28fd004b62014da6a` |
-| 4C | `WORKSHEET-4C-ONE-VALUE.ON-4B-16.R6.HELD.patch` | Last, on 4B. Waits for the integrator's word on `src/app/student/studentWorksheetExport.js` too | `fd41fe9b584f71da2fc668910f90f110a68d78fb` | `f9a5a9816c13fb62b76358ec1d5812a1ca91fc210ef0f4452403cfee36780a18` |
+| 13 | `WORKSHEET-13-WRITING-LINES.ON-16.R8.HELD.patch` | Lines in the work boxes: **by itself, the owner's to decide** | `6fa9be2cc3f51fef356ce647917ef31797af00cb` | `b713cb58b42119420bb85c3ce3a997c10955daebc6b72c3574ac9bd95c5fab7a` |
+| 4D | `WORKSHEET-4D-INTERVAL-ENDS.ON-16.R6.HELD.patch` | "[0, ∞)" prints with both ends. On 16 with the student-screens lane's `INTERVAL-KEEPS-BOTH-ENDS` (`b5698589…`, tree `60acaf1b06f7`), never before it | `0cc2ea543a2fd17f5c146efe8ef722dd39b5d390` | `2b746953cdef59850f27b1bffe7990829657c60767789a4033536f3c6f394ac6` |
+| 4B | `WORKSHEET-4B-SCREEN-ORDER.ON-16.R6.HELD.patch` | The sheet prints in the screen's order. On 16 with `EVEN-CHOICE-SHUFFLE-1` (`070c01df…`) and `-2A-BARE-PROP` (`c1ea450a…`), tree `54e561e592ac`; lands together with them, never before | `2f8418ac917074111218a16920811449ffd2f61f` | `c9cd7f5ab4e244e1b2df43be7574b1bc28fcef018b41dbf28fd004b62014da6a` |
+| 4C | `WORKSHEET-4C-ONE-VALUE.ON-4B-16.R6.HELD.patch` | Last, on 4B. Waits for the integrator's word on `src/app/student/studentWorksheetExport.js` too | `f2b8ed89a0f5192d449efefaf6f428a3e30a3efc` | `f9a5a9816c13fb62b76358ec1d5812a1ca91fc210ef0f4452403cfee36780a18` |
+| 17 | `WORKSHEET-17-FRACTIONS-APART.HELD.patch` | **Set aside, not in the order:** 9 to 16 leave the gap wide enough, by the lead. On the key, two stacked fractions one under the other stand 8.5 px apart, where they had 4.5; under 1 px without the air | `d67a60c409b7f27a74392f598584b5ac8cf9b3a1` | `eafd8b155a69e6946f4b4c0d110093b7fd97a1f18ac424df09f9516d1daccd12` |
 
 13, 4D and 4B each stand on 16, not on one another: the second to land has its change-ledger notes cut again. 4B now edits no test of `main`'s; the shuffle pair's own version of `packetToolPolishBoardTableLab` is the stricter one and stays.
 
@@ -59,10 +59,9 @@ They are cut on 4E.
 
 | | File | For | Tree after | sha256 |
 | --- | --- | --- | --- | --- |
-| join | `WORKSHEET-JOIN-1-TO-4E.RECORDS-ONLY.patch` | 1 to 4E as one pull request, on 4E | `332d9b753385df73c9cf3a8c8b62baa92d18a43c` | `877518b9fe9fa76f41b2b7d290562b83906e00db4f6c5d0d6b4395fe3b115c5d` |
-| join | `WORKSHEET-JOIN-1-TO-15.RECORDS-ONLY.patch` | 1 to 15 as one pull request, on 15 | `67b7c57b80963735827b5e7846bfbd1371b5b6d9` | `5efed2ae4f2f3e35c128e7c305cacc87260ed10db7ed06d883c2306b062f9b98` |
-| join | `WORKSHEET-JOIN-1-TO-16.RECORDS-ONLY.patch` | 1 to 16 as one pull request, on 16 | `0535d3f5c08c4402d5e59355857590fe7cfef648` | `c08a9d60a56bebcdcb73bb2f06cee22c57cc30032145d4a2f2085376b6779ca3` |
-| join | `WORKSHEET-JOIN-1-TO-17.RECORDS-ONLY.patch` | 1 to 17 as one pull request, on 17 | `d8f9c26b9a7539f73a94c82d4523b70fc7313834` | `2f56dbead63f5d0a160835a88e784455604e9ce1ede47ce15323240d9daca69e` |
+| join | `WORKSHEET-JOIN-1-TO-4E.RECORDS-ONLY.patch` | 1 to 4E as one pull request, on 4E | `b13fef6e9b152ecde64ba5b05f447ac9abb5ac29` | `877518b9fe9fa76f41b2b7d290562b83906e00db4f6c5d0d6b4395fe3b115c5d` |
+| join | `WORKSHEET-JOIN-1-TO-15.RECORDS-ONLY.patch` | 1 to 15 as one pull request, on 15 | `fc47a9d65866f72355fabb99e007c050c6a989d1` | `5efed2ae4f2f3e35c128e7c305cacc87260ed10db7ed06d883c2306b062f9b98` |
+| join | `WORKSHEET-JOIN-1-TO-16.RECORDS-ONLY.patch` | 1 to 16 as one pull request, on 16 | `24b85a613a83d230e6dfb087d4e5ce9d66cf467f` | `c08a9d60a56bebcdcb73bb2f06cee22c57cc30032145d4a2f2085376b6779ca3` |
 
 ## Laid out in a browser: all 57 built-in lessons, 171 sheets
 
@@ -116,6 +115,7 @@ CI's `audit:theme-colors` went red on 4E (found by the lead's gates), and it wou
 - **1 to 4E, tree `ee8ad997`, on `main` `5e709c6d28ac`:** platform suite 22,245 tests, 22,243 pass, 0 fail, 2 skipped for want of the emulator; `tests/tools` 2,031, all pass; every plain check exits 0 but the change ledger, which wants the records-only join for the stack as one, and passes with it.
 - **17:** lint, change ledger, `switchLedger.test.mjs` and `audit:theme-colors` exit 0; the sheet's tests, 105 in the files named for the worksheet, pass. With the air put back to 2 px its test is red. Not run on 17: the platform suite, the build and the first load.
 - **Faults planted, all red:** 4E.R3, 5; 7G, 16; 9's answer lines, 2; 11, 2; 14, 1; 15, 10; 16, 6, two of them the audit's. Those of 7G, 11, 14 and 15 were planted on the cut before, with the same code.
-- **Running now, on `main` `5e709c6d28ac`:** the platform suite, `tests/tools` and CI's plain checks on 1 to 4E, and CI's browser jobs on 1 to 4E, 63 jobs, one at a time. **Both run on tree `ee8ad9971fdd`, the one with 4E.R2: 4E.R3 changes its test file alone, so the app is the same.**
-- **Then, on `main` `480698680928`:** the short list for 1 to 4E, and the platform suite, `tests/tools` and plain checks on the stack to 16; then build, first-load budget and first load by content for every patch alone. `main`'s change is in server functions and rules; every patch here is in `src/`, tests and the build, and touches none of it.
+- **CI's browser jobs on 1 to 4E, tree `ee8ad997`, on `main` `5e709c6d28ac`:** 6 of 63 finished, all pass (the accessibility ratchet, contrast and targets, contrast in the dark, keyboard and names, large text 1 and 2). Stopped there, by the lead's word, to run on the newest `main`.
+- **On `main` `0d0883f236ff`:** every file applies strictly but P.R4, now P.R5. P.R5: lint, change ledger, `switchLedger.test.mjs`, `audit:theme-colors` and its own test exit 0. The three joins: whole-stack ledger 0. **Running now:** the platform suite, `tests/tools` and plain checks on 1 to 4E and then on the stack to 16; CI's browser jobs on 1 to 4E, from the first; then build, budget and first load by content for every patch alone.
+- **`main`'s newest change** (#942, #944) is the new student view, a guard on setup and some confirmations. It meets this stack in `vite.config.js` alone.
 - **Not run:** CI's browser jobs past 4E; the emulator suites; `build:firebase`; any full suite for 13, 4D, 4B and 4C.
