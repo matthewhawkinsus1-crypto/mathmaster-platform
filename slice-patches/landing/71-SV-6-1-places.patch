@@ -490,7 +490,7 @@ index 000000000..a25c77fb5
 +</html>
 diff --git a/tests/browser/newStudentViewPlaces.mjs b/tests/browser/newStudentViewPlaces.mjs
 new file mode 100644
-index 000000000..7d7773cb2
+index 000000000..a07955d4c
 --- /dev/null
 +++ b/tests/browser/newStudentViewPlaces.mjs
 @@ -0,0 +1,553 @@
@@ -847,7 +847,7 @@ index 000000000..7d7773cb2
 +  const label = `Recovery by keyboard, ${view.name}`;
 +  await page.locator('[data-recovery-runner] math-field').first().focus();
 +  await page.keyboard.type('3');
-+  check(`${label}: Tab reaches Submit`, await tabTo(page, /^Submit your|^Submit only|^Submit\b(?!.*Recovery)/));
++  check(`${label}: Tab reaches Save answer`, await tabTo(page, /^Save answer$/));
 +  await page.keyboard.press('Enter');
 +  const saved = await page.waitForSelector('[data-recovery-item-state="saved"]', { timeout: 15000 }).then(() => true, () => false);
 +  check(`${label}: the answer is saved to the account`, saved);
