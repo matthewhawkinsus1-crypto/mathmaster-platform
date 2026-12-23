@@ -113,6 +113,17 @@ From `claude/lane-polish-fixes` (`1c4b0fd3c`), eight files on main `e9327740c` w
 - My own full run on the last tree, in 12 parts: 22,254 tests, 22,252 pass, 0 fail, 2 skipped.
 - **The set is still not ready to land.** The lane says "The keyboard link is not printed" in file 04, one of audit nine's, fails the large-text browser walk that CI runs. My run has only the platform tests, so it could not show this. The set will be cut again.
 
+### New courses: titles that arrive late (`NEW-COURSES-LIVE-TITLES`, switch off)
+
+sha256 `c40a8a625851`, on `5e97bb539adf` (the head of `PRECALCULUS-F-UNIT-CIRCLE`), tree `ef6f8e5e9521`. **TAKE.** Nothing is owed. It settles both things I asked for on `COURSES-FIRST-LOAD`.
+
+- A skill's title that is still blank is now read when it is asked for, so a list built before the sentences arrive fills in. I looked for other places that keep a skill's name: the student's own list in `App.jsx` and `StandardBadge.jsx` both start again when the sentences arrive, and no code writes to a title.
+- The whole-app check passes: all 177 elements and the keyboard's place stay.
+- Off build the same as the base, file by file (784 files). Ledger 0 against main `32a5b9bb41f4`; lint 0. Courses on, a student's Home is 695.2 KB, 0.1 KB more than the base. The need for a main with #937 is unchanged.
+- `newCourseStandardsApp`, `newCourseStandards` and `unitCircle` browser checks exit 0. The 20 related platform test files: 223 tests, 223 pass.
+- Four faults of mine, all red: a title copied while blank, a title left out when a skill is copied, App mounted anew (174 of 177 elements replaced), and the CI step removed.
+- Not run by me: the full suite on this tree (the lane's: 22,317 tests, 22,315 pass, 0 fail, 2 skipped).
+
 ### New courses: the Unit Circle (`PRECALCULUS-F-UNIT-CIRCLE`, switch off)
 
 sha256 `4a36f4319b94`, on `bbd1feda0876` (the head of `COURSES-FIRST-LOAD`), tree `4274f311e60d`. **TAKE while the switch is off. Four things are owed before `NEW_COURSES` goes on.** I took the screen, the words and the build. The marking under `functions/shared` belongs to the grading auditors.
@@ -160,7 +171,9 @@ sha256 `4a36f4319b94`, on `bbd1feda0876` (the head of `COURSES-FIRST-LOAD`), tre
 - **Two lines differ from the second cut:** the attribute moved as I asked, and that hunk's ledger key. #944's test passes, and it was not touched.
 - **Full platform suite, mine: 22,344 tests, 22,342 pass, 0 fail, 2 skipped.** Parts 4, 11 and 12 of 12 ran on this cut. The other nine ran on the second cut. All 754 tests in the files that read the changed screen or its neighbours ran on this cut.
 - What I ran on the second cut, in the next section, holds for this one. The lane ran three of the browser checks again on this cut: all exit 0.
-- **Not run on this cut:** the five shared walks. The lane is running them on this set with later batches on top.
+- **On the newest main, `c31cb695c453`** (after #936, #941, #946 and #948): all eight still apply in order, tree `dd4ac61f770a`, and main has changed none of the files they change. Ledger 0, lint 0. The 1,184 platform test files that name a file changed on either side: 12,881 tests, 12,879 pass, 0 fail, 2 skipped.
+- The lane's full run on main `0d0883f236ff`, with batches thirteen to seventeen and `HOME-LEVEL-ONLY-WHEN-KNOWN` on top (tree `fe1fadceb08c`): 22,367 tests, 22,365 pass, 0 fail, 2 skipped.
+- **The five shared walks, the lane's**, with batches thirteen to sixteen on top (tree `6051b509e3a6`): accessibility sweep, certification and teacher large text exit 0. Student large text was stopped by a time limit and forced colours had not started, so **those two have no result yet**. The lane is running them on main `c31cb695c453`. I ran none of the five.
 
 ### The landing files for polish batches five to twelve, second cut: void (no switch)
 
@@ -219,7 +232,7 @@ This cut replaces the first one, in the next section.
 
 ### Home: a level only when it is known (`HOME-LEVEL-ONLY-WHEN-KNOWN`, no switch)
 
-`54bafdab6622` (tree `b478824d1299`), on main `c9734b4b6bbe`. sha256, base and tree match. **TAKE, with the owner's yes,** once the lane's full platform run on it is clean. Nothing is owed.
+`54bafdab6622` (tree `b478824d1299`), on main `c9734b4b6bbe`. sha256, base and tree match. **TAKE, with the owner's yes.** Nothing is owed. The lane's full platform run that holds it, the condition I had set, is clean: 22,365 pass, 0 fail, 2 skipped (tree `fe1fadceb08c`).
 
 A teacher's Home and live room no longer say "Establishing Baseline" beside every student. Those screens never load the levels, so it was true of nobody.
 
