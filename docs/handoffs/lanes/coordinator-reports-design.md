@@ -4,7 +4,13 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 
 ## 23 December 2026: a new rule, CI's browser checks; two evidence questions wait for the owner
 
-**Running, one after another:** the full suite, the rules tests, the emulator suites, then CI's browser checks on `main` `2e9ff54b9927` alone, with the switches off, and with them on. 76 checks can reach a changed file. All five patches apply on that `main` in the listed order: tree `f5b3cc2a25b0`.
+**Finished, 09:26 UTC, all five patches on `main` `e9327740ce0d`** (tree `d26ab74d090a`):
+
+- Full suite: 22,199 tests, 22,197 passed, 0 failed, 2 skipped (grade tests on `main` that need the emulator, not mine).
+- Rules tests: 453 passed, 0 failed.
+- The 41 other emulator suites: 1,307 passed, 0 failed.
+
+**Running:** CI's browser checks on `main` `2e9ff54b9927`, switches on, then off. `main`'s own CI run 51261092933 stands for `main` alone. All five patches apply there in the listed order: tree `f5b3cc2a25b0`.
 
 **The first browser run stopped at its two-hour limit** (switches off, first cut, `main` `e9327740ce0d`): 49 of 59 passed; 2 reached my 10-minute limit; 1 failed because the test setup did not start a second server that check needs; 7 did not run. The new run covers all of them.
 

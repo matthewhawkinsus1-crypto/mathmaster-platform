@@ -73,7 +73,18 @@ Switch `SAMPLE_DISTRICT_VIEW`, off. Slice 1 only. A fifth tab, District, in Demo
 
 ## What ran
 
-**These totals are for the first cut. The second cut's suite, the rules tests and the emulator suites are running.**
+**The second cut, all five patches together, on `main` `e9327740ce0d` (tree `d26ab74d090a`):**
+
+| What | Result |
+| --- | --- |
+| Full platform suite | Exit 0: 22,199 tests, 22,197 passed, 0 failed, 2 skipped |
+| Security rules tests, `test:rules` | Exit 0: 453 passed, 0 failed, 0 skipped |
+| The 41 other emulator suites (every `test:` command that starts the emulators) | Each exit 0: 1,307 passed, 0 failed, 0 skipped |
+| CI's browser checks, on `main` `2e9ff54b9927` | Running; no totals yet |
+
+The two skipped are the same two grade tests as below. The suites ran on the older `main`; on `2e9ff54b9927` only the browser checks run.
+
+**From here down, the totals are for the first cut, `EV-1` and `CR-1` only.**
 
 **Full platform suite, `npm run test:platform`'s own command, on both cuts together:** passed on the exact final tree (`6ca2f9631e00`): 22,196 tests, 22,194 passed, 0 failed, 2 skipped. The two skipped are grade tests on `main` that need the database emulator; neither is mine.
 
@@ -97,11 +108,11 @@ The first full run found two failures, 22,191 of 22,195 passing:
 
 **Both teacher views, light and dark:** Students, a student's panel, Demand & Complexity, CCMR Readiness, Analytics and the District tab, at 1366 by 768, with all three switched on. No page error, nothing wider than the page, and no text under the 4.5 to 1 contrast line on any of them. (Today's view in light was the check above; CCMR Readiness was not in it.) The new view is wider, so the District tab's tables have more room: [light](pictures/cr-1-district-new-view.jpg), [dark](pictures/cr-1-district-new-view-dark.jpg).
 
-**The repository's browser journeys, switches off:** running; no totals yet.
+**The repository's browser journeys, switches off, first cut with `EV-1C`:** 49 of 59 passed; the run then reached its time limit. The run on the second cut replaces it.
 
 **Pictures:** [Students](pictures/ev-1-students.jpg), [Demand & Complexity](pictures/ev-1-demand.jpg), [Analytics](pictures/ev-1-analytics.jpg), [District tab](pictures/cr-1-district.jpg).
 
-**What did not run:** the rules tests and the emulator suites (no server file changes), Firefox and WebKit, and a screen reader.
+**What did not run:** Firefox and WebKit, a screen reader, and the two skipped grade tests.
 
 ## First load, by content, with file names held still
 
