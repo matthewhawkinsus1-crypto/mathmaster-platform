@@ -136,6 +136,25 @@ const CHECKS = {
     const align = await alert.evaluate((e) => getComputedStyle(e).textAlign);
     return [first < classes && classes < 768 && ['left', 'start'].includes(align), `the alert is ${first}px down (text ${align}); "Create a class" ${classes}px`];
   },
+  '159-unread': async (page) => {
+    // The read of the crash counts is made to fail, on this machine only: the page must say so in view, once, and must
+    // not say that nothing failed.
+    await page.route('**/src/platform/admin/platformHealthStore.js*', async (route) => {
+      const answer = await route.fetch();
+      const body = await answer.text();
+      const broken = body.replace(/readCrashReportingStatus = \(\) => [^;]+;/, "readCrashReportingStatus = () => Promise.reject(new Error('made-up failure'));");
+      if (broken === body) throw new Error('the read was not found: nothing was made to fail');
+      return route.fulfill({ response: answer, body: broken });
+    });
+    await app(page, '&rootAdmin=1');
+    await page.getByRole('button', { name: 'Administration', exact: true }).first().click();
+    const said = page.getByRole('alert').filter({ hasText: 'made-up failure' });
+    await said.first().waitFor();
+    const top = await said.first().evaluate((e) => Math.round(e.getBoundingClientRect().top + window.scrollY));
+    const nothing = await page.getByText('No failures have been reported.').count();
+    const [words, times] = [await said.first().innerText(), await said.count()];
+    return [top < 768 && !nothing && times === 1, `"${words}" is ${top}px down, said ${times} time; "No failures have been reported.": ${nothing ? 'also said' : 'not said'}`];
+  },
   160: async (page) => {
     await app(page, '&rootAdmin=1');
     await page.getByRole('button', { name: 'Administration', exact: true }).first().click();

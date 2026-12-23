@@ -2,6 +2,17 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-23: audit three on the re-cuts and row 162
+
+| Patch | Verdict | State |
+| --- | --- | --- |
+| `demo-plain-words` (143), `f189fbb9` | CONFIRMED | Waits for the owner's yes |
+| `this-week-for-a-teacher` (321), `f58546d7` | CONFIRMED | Waits for the owner's yes |
+| `classes-before-repairs` (159), `93cd9b08` | TAKE WITH ONE CHANGE: crash counts that cannot be read are said at the top, not out of sight | Being recut |
+| `math-tools-opens-on-its-list` (162), `38024e87` | TAKE WITH TWO CHANGES: `workViewOpenerCover.mjs` chooses the tool; the accessibility scene opens the fold | Being recut |
+
+This lane had missed that `workViewOpenerCover.mjs` relied on the first tool opening by itself; the audit found it. New words for the owner's yes: "Crash counts could not be read:" and the reason.
+
 ## 2026-12-23: the Administration claims, for the integrator's order
 
 AD-5 to AD-10 and AD-14 are not cut: those two files are the integrator's and the district admins lane's. Each row has the smallest change that would do. All wait for the owner's yes.
