@@ -2,6 +2,43 @@
 
 Lane `claude/lane-build-plane-space`, 22 December 2026. Nothing here is merged or deployed. Every patch ships with the switch `PLANE_SPACE` off.
 
+## How the seven land: one pull request (23 December, latest)
+
+The integrator's decision: all seven go in ONE pull request, with the content fixes lane's lesson patch in its place before patch 7, and one more patch at the end, `PLANE-SPACE-8-LEDGER.patch`. The seven files and their sha256s are unchanged; the switch stays off.
+
+Why an eighth patch: each patch's switch-ledger records are keyed against the patch before it, so the seven pass the ledger check landed one at a time. In one branch the check reads the whole branch against main, and from patch 2 on it exits 1 (106 recorded hunks gone, 9 with no box). Patch 8 is records only: 9 files under `docs/plans/switch-ledger`, 11 lines in and 106 out, no source line and no test. With it the check for the whole branch exits 0; without it, 1. The screen audit rebuilt it and confirmed both.
+
+The order that keeps every file as audited (patch 1 does not apply by `git am` on main once pull request 954 is merged in: a later change on main to one ledger record clashes with a middle commit inside patch 1, though the end state merges with no clash):
+
+| Step | Tree after |
+|---|---|
+| Start at pull request 954, head `96ae078d0775` | `f2eb32d13037` |
+| `git am` patch 1 | `241bcf61c5da` |
+| `git am` patch 2 | `764c4942736b` |
+| `git am` patch 3 | `a065c126a55f` |
+| `git am` patch 4 | `ac4ede76527f` |
+| `git am` patch 5 | `0e78c0dfd69d` |
+| `git am` patch 6 | `cfd7f60252e9` |
+| The content fixes lane's `SYSTEMS-3X3-LESSON.patch` (sha256 `968f4b89…`), then `git am` patch 7 | `6f5400011a15` |
+| Merge main `6cfea1a5890e` in (no clash) | `160415587fb9ca83697ab54ef4924494a5c01a90` |
+| `git am` patch 8, sha256 `169034dd8a623a8a219b294928dbfa0fdebdfe03fc802f322d9a813d531add0c` | `d37c94959a57572508f41d71bbbc80b286b3b712` |
+
+Where each patch's gates were last run. The base moved four times in the day, so the runs are on two bases; the patch files are the same on both.
+
+| Patch | Gated on | Tree gated | tests/tools | Full platform suite | Emulator |
+|---|---|---|---|---|---|
+| 1 | main `0d0883f236ff` with pull request 946 and the tool-sample patches (tree `0ef74fe77a54`; without pull request 936) | `090a5dc81d06` | 2,062 pass | 22,398 tests, 22,396 pass, 0 fail, 2 skipped | not part of this patch |
+| 2 | the same | `6ac72992d226` | 2,083 pass | 22,398 tests, 22,396 pass, 0 fail, 2 skipped | not part of this patch |
+| 3 | the same | `b85bc88cd289` | 2,091 pass | 22,398 tests, 22,396 pass, 0 fail, 2 skipped | not part of this patch |
+| 4 | pull request 954 at `84647eb8e541` (tree `e4f8b7afb528`) | `82aa855720ce` | 2,091 pass | 22,403 tests, 22,401 pass, 0 fail, 2 skipped | not part of this patch |
+| 5 | the same | `dd4060a919b6` | 2,099 pass | 22,423 tests, 22,421 pass, 0 fail, 2 skipped | not part of this patch |
+| 6 | the same | `82e5ffc07c24` | 2,103 pass | 22,426 tests, 22,424 pass, 0 fail, 2 skipped | 26 of 26 |
+| 7 | the same, with the lesson patch before it | `1da47e609053` | 2,103 pass | 22,437 tests, 22,435 pass, 0 fail, 2 skipped | 26 of 26 |
+
+On every one of those runs: lint 0; the switch-off build 787 files with no line different from the base's build; first load within baseline with the switch off and on; the firebase build 0; all 280 functions' definitions identical to the base's; the writing and theme checks pass.
+
+Not run on pull request 954 at `96ae078d0775`, nor on the final tree `d37c94959a57`: the build, the full suite, the browser checks. What was run there: the seven apply unchanged, they share no file with the 137 files that head changed, the ledger check and its test (14 of 14), and the merge with main. The browser checks at 1366 by 768 were last run on the trees of the earlier base (20 of 20). Patch 8 changes ledger records only, which no build reads.
+
 ## Cut again on the new main (23 December)
 
 The integrator asked for all seven to be cut again on main `474dd9eef5ed`, 80 commits on from the `32a5b9bb4` they were first cut and gated on, and ruled two things: the blank rule moves into patch 1, and the three test-support lines in patch 2 stay.
@@ -260,6 +297,9 @@ Things passed by that a person would notice. None stops the tool working.
 | Turn the planes, a long session | The move log is one running line: "Moves (9 of 40): 1. …; 2. …". | It wraps and is hard to scan after about ten moves. | Students |
 | Math Tools Lab (developers' page), switch on | One sample item. | Only Build it has a sample there. | Developers |
 | The browser checks | The assignment's bars are a copy made from the app's class names. | If the real bars change height, the copy will not know. | Whoever maintains the checks |
+
+- From the screen audit, on the lesson patch: in the teacher's preview of question 3x3-d1-pr-4 at 1366 by 768, the last 10 pixels of the teacher's note sit under the support bar. Not fixed.
+- `tests/browser/planeSpaceLesson.mjs` is run by hand; no workflow runs it.
 
 ## The gates, as run
 
