@@ -2274,6 +2274,17 @@ running when I wrote this; I ran none. The verdicts on the rows above stand.
 **Not checked:** a full suite or the emulator suites on this tree; a browser on it; file `00`'s browser check;
 ROW-324 after LATE-ARRIVALS.
 
+### The same twenty files on main `c31cb695c453`
+
+Main moved (#948, then #941) and the integrator wants the landing there. The twenty files on the lane's branch at
+`c6d6f3491e78` are byte for byte the ones I applied above. Base: main `c31cb695c453` with #954's head
+`84647eb8e541` merged in, which I made myself: tree `ffd68bc1131f`, as the lane says. Applied in order, **the tree
+after every file is the lane's, and the final tree is `043318b28963`.** Ledger exit 0 after each of the twenty, against
+the merged base and against main. On the final tree: lint exit 0, the 30 changed test files 217 of 217.
+
+The lane stopped its full run on `f2eb32d13037` before any count and is running it on `043318b28963`. I ran none, and
+I did not build this tree: the bytes above are from the earlier base.
+
 ## Polish notes
 
 Raised only; none holds a patch.
