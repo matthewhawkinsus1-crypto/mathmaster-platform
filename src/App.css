@@ -2050,7 +2050,8 @@
     padding: 4px 8px;
     font-size: calc(12 * var(--mm-px));
     white-space: normal;
-    max-width: 76px;
+    /* Grows with the text: at 200% "progress" ran off the screen. */
+    max-width: calc(76 * var(--mm-px));
     line-height: 1.1;
   }
 
