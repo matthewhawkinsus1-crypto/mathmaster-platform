@@ -34,9 +34,9 @@ Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest f
 | | |
 | --- | --- |
 | Patch | `slice-patches/CCMR-COUNTS-LESSON-EXAM-QUESTIONS.patch`. **Held:** waits for the lanes lead, the audit and the owner's yes |
-| sha256 | `92c27206dd8eae81320d7555332747aac8eb74afeb9468d4abc9014bf7281840` |
-| Base, tree after | `main` `e9327740ce0d`, tree `1c541989993f2042a43f6beb4847218c2c7b6278` |
-| Files | `src/TexasStandardsDashboard.jsx`, `src/platform/teacher/ccmrReadiness.js` (three sentences); new `src/platform/mastery/examStyleTransfer.js`; its test, one moved expectation in `ccmrReadiness.test.mjs`, notes and ledger records |
+| sha256 | `8f80f5aca99a6c58649b1ad3bd736f6a3004721ce553446b686b265061bdf951`. Replaces `92c27206…`, which failed the full suite |
+| Base, tree after | `main` `e9327740ce0d`, tree `3da8abaf5b80e4d1ebb4e66e6e30c5db16081e3a` |
+| Files | `src/TexasStandardsDashboard.jsx` (one line), `src/components/teacher/CcmrDashboard.jsx`, `src/platform/teacher/ccmrReadiness.js` (three sentences); new `src/platform/mastery/examStyleTransfer.js`; its test, one moved expectation in `ccmrReadiness.test.mjs`, notes and ledger records |
 | Server functions | None |
 
 | Words today | Proposed |
@@ -59,7 +59,7 @@ Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest f
 | On screen, behind the block | The made-up school has no exam-style question. In the test browser only, I marked six questions the class had really answered as SAT-style. [Before](demo-evidence-screens/22-ccmr-before.jpg): "30 students have met no exam-style question". [After](demo-evidence-screens/23-ccmr-after.jpg): 25 students with 6 each and their share right, and 5 who had not answered any |
 | Ledger, lint, build, first-load check | Exit 0 each |
 | First load, by content, names held still | 0 bytes more: 135,293, 698,445 and 809,011. My first two cuts added 4 to 29, so they were changed |
-| Full platform suite | One run on the five patches together, on `e9327740ce0d`, tree `5377d925134f3d5df7910411e6f203da0f9c5dcb`: **still running** |
+| Full platform suite | **Not ready for audit: the run on this cut is still going** (five patches together, on `e9327740ce0d`, tree `4e86e68b285bff7b118add03ad205b68313926f9`). The run on the cut before, tree `5377d925134f3d5df7910411e6f203da0f9c5dcb`: 22,187 run, 22,184 pass, **1 fail**, 2 skipped. `texasLogicGuard.test.mjs` failed because the patch decided by the word CCMR a second time in the dashboard. The working-out moved into the CCMR view itself; the test's pinned count was not touched |
 
 It adds the same ledger file as `TEKS-COUNTS-SUBMITTED-WORK`, `docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json`. Whichever lands second: join the two lists, sorted by key. The product files merge.
 
