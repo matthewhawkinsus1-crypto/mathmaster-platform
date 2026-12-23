@@ -127,8 +127,11 @@ test('a saved snapshot is immutable', async () => {
   await assertFails(deleteDoc(doc(admin(), path('seeded'))));
 });
 
-test('unchanged: an assignment evidence event without an access list is not teacher-readable', async () => {
-  await assertFails(getDoc(doc(teacherA(), 'grades/S_A/evidenceEvents/ev-assignment')));
+test('an assignment evidence event carries no access list: the student\'s own teacher reads it, no other teacher does, nobody forges one', async () => {
+  // Until 2026-12 it was readable by no teacher and the case review took these
+  // through its callable alone. The callable stays: it trims what it returns.
+  await assertSucceeds(getDoc(doc(teacherA(), 'grades/S_A/evidenceEvents/ev-assignment')));
+  await assertFails(getDoc(doc(teacherB(), 'grades/S_A/evidenceEvents/ev-assignment')));
   await assertSucceeds(getDoc(doc(studentA(), 'grades/S_A/evidenceEvents/ev-assignment')));
   await assertFails(setDoc(doc(teacherA(), 'grades/S_A/evidenceEvents/forged'), { eventKey: 'forged', studentId: 'S_A' }));
 });
