@@ -31,7 +31,7 @@ Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 - **The preview is at `53f3d9fc310c`** (two commits for the student deletion patch; its server files are still those of `main` `0d0883f236ff`). All twenty-one apply, same sha256: the twenty end at `61a2f1692b0ad1e87f0690366d005f4203c443bc`, `DEMO-PEOPLE` at `c9facace248dd07593a4dc7a50aaebbd41099bd5`.
 
 **The list moves, by the lanes lead's rulings of 19:24 and 19:28 UTC:** a job not started that opens the step solver, multi-relation algebra or linear intercepts, or marks a step through a server, runs once on `7ce89961f5ce`, and finished ones of that kind run again there. I searched each job's driver, its helpers and the pages it opens, ignoring case, for step algebra, step solver, multi-relation, linear intercepts, `equationWorkspacePlanner` and `stepAlgebraDriver`.
-- **Of the 23 jobs not started or not finished, 3 have none of them:** pass3-graph-feature-rush, pass3-systems-rush-screens and pass3-graph-the-line.
+- **Of the 24 jobs not started or not finished, 3 have none of them:** pass3-graph-feature-rush, pass3-systems-rush-screens and pass3-graph-the-line.
 - **So all 31 run on one tree, `93711aa2e37cc9257fae8a64bf50deb5986fbc6f`** (the twenty with `main` `7ce89961f5ce`), those 3 too, because they had not run on any main later than `c31cb695c453`. student-runtime-3 and -4 were running, and finish on `66fc479d4302` first.
 
 **On `66fc479d4302`, evidence for `main` `716113f5d045` only: 7 done, 7 pass:** path-tool-browser-contract, question-family-cases-browser, interactive-capability-certification, pass3-test-cycle-rich-tools, systems-substitution-browser, student-runtime and student-runtime-2.
