@@ -39,21 +39,22 @@ They are cut on 4E.
 | **14** | `WORKSHEET-14-NO-EMPTY-BOX.R9.HELD.patch` | No empty working box under a printed answer. `main` prints it too: **by itself, the owner's to take or leave** | `2d8592150317e6aa1ceea9d963be88b087f06f21` | `0fea7a55eec8240f21407e1fbb43641c61bbdce318851597ee9c01faca56c47f` |
 | **15** | `WORKSHEET-15-GRAPHED-SYSTEM.R8.HELD.patch` | A system "graphed for you" is graphed. The paper had an empty plane | `911e3346622d2bc25df770bf748f3dba158fc46f` | `4c3fa652de16bb721cc191e9a9c26d2780e1eb85863c86defe71f96bd5520f6b` |
 | **16** | `WORKSHEET-16-FEWER-PAGES.R7.HELD.patch` | The same questions on fewer pages: a graph by itself stands beside its work box or its answer, a key prints no empty plane, and no heading says only "Graph" | `1d8c23171004d9429451bb0d9f7ca065f3c19665` | `3497fce39e9b62838f1507522de393072fc949adf9e3ba082f159176892c3548` |
+| **18** | `WORKSHEET-18-KEY-GRAPHS-IT.R4.HELD.patch` | **New.** Where a question says "Then graph its solution", the key says the graph too: "Number-line graph: open circle at 3, shaded left". 42 questions; the key gave the inequality alone, and `main` does | `96f55628a0a7ae44ff9cb686113144f24f2c94f4` | `4db91d99dffd73f6b9ff8bfb6cde05ddf1d12abc8dd2b580d1506609a5b5058d` |
+| 19 | `WORKSHEET-19-PUT-BACK-TEST.patch` | A test only, for 9: a formula measured for its air is put back as it was. Red with that step taken out | `381673ff78a59d274564d14ee491319387556f6b` | `69c38ac483fb2f5a3779194b84bd917f62c0f16b0c01058a9dc7c76f74a3f4bf` |
 
-## On top of 16, each by itself
+## After 19, in this order
+
+The order proposed: **1 to 19, then 17, 13, 4D, 4B, 4C, one on another.** 1 to 19 wait for the owner alone (and P for the integrator's word on `vite.config.js`). 17 and 13 are choices, so nothing before them leans on them. 4D, 4B and 4C wait for other lanes' patches, so they come last. If one is left out, those after it keep their code and have their change-ledger records cut again.
 
 | | File | What it is, and what it stands on | Tree after | sha256 |
 | --- | --- | --- | --- | --- |
-| 13 | `WORKSHEET-13-WRITING-LINES.ON-16.R11.HELD.patch` | Lines in the work boxes: **by itself, the owner's to decide** | `dc230081acbc7d13e748536ed80d584c10981ec6` | `3cb05563970e56cc1950fda7a0cc9c234ad98381df3d842da1230858cd59c521` |
-| 4D | `WORKSHEET-4D-INTERVAL-ENDS.ON-16.R9.HELD.patch` | "[0, ∞)" prints with both ends. On 16 with the student-screens lane's `INTERVAL-KEEPS-BOTH-ENDS` (`b5698589…`, tree `30b65c567049`), never before it | `d2ac218e938e9ece4b7c8e7c7d07e5791bfb95d8` | `8d65882364c94c986ab9feac1814209de8a5980d57ea19d6bdf38acf517af35f` |
-| 4B | `WORKSHEET-4B-SCREEN-ORDER.ON-16.R9.HELD.patch` | The sheet prints in the screen's order. On 16 with `EVEN-CHOICE-SHUFFLE-1` (`070c01df…`) and `-2C-MIN-ONE-LINE` (`39ca8017…`), tree `9efe29ab3322`; lands together with them, never before. **Cut again,** its own test alone: two lines name the prop the shuffle pair now hands the question screen. The same file serves the pair's other form, 2C | `ab58c6182c5b756c915a6dcda9e9ab8a31071ee2` | `f09897c2be8840e6a5ee5fc75e9dbf102893ed760a332d90106edd93e749628b` |
-| 4C | `WORKSHEET-4C-ONE-VALUE.ON-4B-16.R6.HELD.patch` | Last, on 4B. Waits for the integrator's word on `src/app/student/studentWorksheetExport.js` too | `eab68dcbc1274a9b91861c1b368b668e49b2ab04` | `f9a5a9816c13fb62b76358ec1d5812a1ca91fc210ef0f4452403cfee36780a18` |
-| 17 | `WORKSHEET-17-FRACTIONS-APART.R4.HELD.patch` | **Optional, held, outside the order.** The tightest three without it: `fractions-tightest-at-2px.png`. On the key, two stacked fractions one under the other stand 8.5 px apart, where they had 4.5; under 1 px without the air | `57c24e460744a3d0b0abfde77981159394413d34` | `ae4667304990cf7e9365cfb82235e27d6ba83c5773616060802cad2619ba535c` |
-| 18 | `WORKSHEET-18-KEY-GRAPHS-IT.R4.HELD.patch` | **New.** Where a question says "Then graph its solution", the key says the graph too: "Number-line graph: open circle at 3, shaded left". 42 questions; the key gave the inequality alone, and `main` does | `96f55628a0a7ae44ff9cb686113144f24f2c94f4` | `4db91d99dffd73f6b9ff8bfb6cde05ddf1d12abc8dd2b580d1506609a5b5058d` |
+| 17 | `WORKSHEET-17-FRACTIONS-APART.ON-19.R5.HELD.patch` | **The owner's to take or leave.** On 19. The tightest three without it: `fractions-tightest-at-2px.png`. On the key, two stacked fractions one under the other stand 8.5 px apart, where they had 4.5; under 1 px without the air | `7ee9f3d5916e1a5f539db5a7d83b9619284adc1e` | `d5de17209381c270eccb7ca06404b8b86213bdefd2aacd62024abcfed3f2bfa0` |
+| 13 | `WORKSHEET-13-WRITING-LINES.ON-17.R12.HELD.patch` | Lines in the work boxes: **the owner's to decide.** On 17 | `c0a37ba162b287fa1637858e5a6b41029943342c` | `010cca152693759c266cdf5de006e4645c7a863484bdd27f8db3a1d29e0a9462` |
+| 4D | `WORKSHEET-4D-INTERVAL-ENDS.ON-13.R10.HELD.patch` | "[0, ∞)" prints with both ends. On 13 with the student-screens lane's `INTERVAL-KEEPS-BOTH-ENDS` (`b5698589…`, tree `a35b89f67a02`), never before it | `278b4941143900e1a9d04e0cdc25e494e112d631` | `fd484a20bedf350df80558238e7a04800378e5b1a4f6de8c07abc32bfbf2ca95` |
+| 4B | `WORKSHEET-4B-SCREEN-ORDER.ON-4D.R10.HELD.patch` | The sheet prints in the screen's order. On 4D with `EVEN-CHOICE-SHUFFLE-1` (`070c01df…`) and `-2C-MIN-ONE-LINE` (`39ca8017…`), tree `92d32bd9d05f`; lands together with them, never before. **Cut again,** its own test alone: two lines name the prop the shuffle pair now hands the question screen. The same file serves the pair's other form, 2C | `f1addd922bb611f4e4fe4b4a17163bc581debde7` | `4f1b0abe5c3057dea41a462084d82ea655f6753a583be0d2416afbe8c4d6d711` |
+| 4C | `WORKSHEET-4C-ONE-VALUE.ON-4B.R7.HELD.patch` | Last, on 4B. Waits for the integrator's word on `src/app/student/studentWorksheetExport.js` too | `940916fb1dff098e54285e78894941636b338cdd` | `202630e15dfa78e22435588abb52fc729177080f3de0692c52d19b6a0c14d4c3` |
 
-13, 4D and 4B each stand on 16, not on one another: the second to land has its change-ledger notes cut again. 4B now edits no test of `main`'s; the shuffle pair's own version of `packetToolPolishBoardTableLab` is the stricter one and stays.
-
-17 stands on 16 as well. After it, 13, 4D and 4B conflict in the change-ledger records alone, and are cut again for those.
+4B edits no test of `main`'s; the shuffle pair's own version of `packetToolPolishBoardTableLab` is the stricter one and stays. The code of all five is what the audit read on 16; their names say what they stand on now.
 
 ## Two ways to land, and the ledger
 
@@ -65,6 +66,10 @@ They are cut on 4E.
 | join | `WORKSHEET-JOIN-1-TO-4E.RECORDS-ONLY.patch` | 1 to 4E as one pull request, on 4E | `5256648cf63f12e166920bcfb7867ede1605dd5a` | `877518b9fe9fa76f41b2b7d290562b83906e00db4f6c5d0d6b4395fe3b115c5d` |
 | join | `WORKSHEET-JOIN-1-TO-15.RECORDS-ONLY.patch` | 1 to 15 as one pull request, on 15 | `a52d2f89d208516a1c9843c74e5fc25339318798` | `38e3201d33528865a77238c2a1cd9027b214df554711c8e47f1dabad2977dca7` |
 | join | `WORKSHEET-JOIN-1-TO-16.RECORDS-ONLY.patch` | 1 to 16 as one pull request, on 16 | `cc8a97460cb48df3adc222558eaa50efef99a24c` | `b532ed72f90b0ea14eba700c48443007fb66c55e9c848af0fb4f35e1a618cc3b` |
+| join | `WORKSHEET-JOIN-1-TO-19.RECORDS-ONLY.patch` | 1 to 19 as one pull request, on 19 | `e5fe79628308f7c5197950f97ddd0ea0dde27612` | `796a5723bb95bf22ba2101e2ca55e535bc6180c977c6e3fd91a69c13bb9ee083` |
+| join | `WORKSHEET-JOIN-1-TO-13.RECORDS-ONLY.patch` | 1 to 19 with 17 and 13 as one pull request, on 13 | `4bdce3d1ab256d22d1166140ba131b14c7e5591a` | `1a640e7013a7dab2e7444a76e6193d4998991f56f0f55cc1cfe4e5dedb40ad41` |
+
+4D, 4B and 4C have no join: each lands by itself, after its partner from another lane.
 
 ## Laid out in a browser: all 57 built-in lessons, 171 sheets
 
@@ -125,7 +130,7 @@ CI's `audit:theme-colors` went red on 4E (found by the lead's gates), and it wou
 
 The code of 12, 13, 14, 15, 16, 18, 4B, 4C and 4D has not changed. Where a sum changes too, it is by the lines round a hunk or by the ledger's records.
 
-| Patch | At `7c7ed11b8` (on 9.R9) | At `2532476b7` (on 9.R10, withdrawn) | Now (on 9.R12) |
+| Patch | At `7c7ed11b8` (on 9.R9) | At `2532476b7` (on 9.R10, withdrawn) | At `f3bd3841b` (on 9.R12) |
 | --- | --- | --- | --- |
 | 9 | R9 5c020f2b | R10 451ed992 | R12 37b0edc5 |
 | 10 | R9 4e5d72c5 | R10 f37c281a | R12 bcf7fd3d |
@@ -164,4 +169,5 @@ The code of 12, 13, 14, 15, 16, 18, 4B, 4C and 4D has not changed. Where a sum c
 - **The stack to 16, tree `f613fdb854e7`, on `main` `dc8f618d28a3`:** platform suite 22,423 tests, 22,421 pass, 0 fail, 2 skipped for want of the emulator; `tests/tools` 2,031, all pass; every plain check exits 0, the change ledger with the records-only join.
 - **`main` moved twice since.** `c31cb695c453` changed 38 lesson files: 59 printed questions read differently, by the lessons' own words and numbers, and the sheets go to 1,084 student, 1,283 teacher and 738 key pages, none over the foot. The 273 test files that read the sheet, the lessons or the sources pass on the stack to 16 there, 3,123 tests. `6cfea1a5890e` changed one server function. Every patch file applies strictly on both, unchanged, and the three joins leave the whole-stack ledger at 0. **Running on `6cfea1a5890e`:** the whole suite on 9 alone; then `tests/tools` and plain checks on 1 to 4E, and every patch alone.
 - **CI's browser jobs on 1 to 4E,** in CI's fonts, on `dc8f618d28a3`, tree `54f434090d8c`: running, 7 of 63 finished, all pass. Those not begun when that run ends go on on the newest `main`; each job's `main` will be named here.
-- **Not run:** CI's browser jobs past 4E; the emulator suites; `build:firebase`; any full suite for 13, 4D, 4B and 4C.
+- **19 and the five after it:** lint, change ledger, `switchLedger.test.mjs` and `audit:theme-colors` exit 0 at each; the sheet's, the key's and the order's tests, 145 at 19, 146 at 13, 166 at 4C, all pass.
+- **Still to run:** CI's browser jobs, the whole list without a filter, on the top of the order; every emulator command of `full-platform-suite.yml`, `test:rules` among them, and `build:firebase`; the whole platform suite past 16 here (the audit's own passed after 18 and after 4C, on `c31cb695c453`).

@@ -1,8 +1,8 @@
 diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
-index 4ca25f2f0f75089bb9cdf3613e016c18fbbb0055..04c12d8b346382256fd96e5e40f2638e4f76110a 100644
+index e934e829cc65de25fcb4ad989ab637ba18ae49e3..454fe35e5a603a0c42325466caa31f0053788d50 100644
 --- a/docs/plans/switch-ledger/notes/worksheet-whole.md
 +++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
-@@ -140,3 +140,5 @@ Every hunk is **(a)**, a visible change for the owner's yes. The patch is held u
+@@ -150,3 +150,5 @@ Every hunk is **(a)**, a visible change for the owner's yes. The patch is held u
  `src/app/student/assignmentWorkspaceView.jsx` gives the question screen the assignment's date. It is its own patch because the file is the integrator's. **Without it nothing changes on any screen.**
  
  **Patch 4B, the screen's order for new assignments** (on top of patches 12, EVEN-CHOICE-SHUFFLE-1 and -2A). Every hunk is box (d) and **waits for the owner's yes**. The sheet hands the assignment's date and the question's key to the screen's own function, for every kind of question that has choices in an order: parts, graph choices, graphs to choose from, steps, relations and a line in every form. An assignment made before the date prints as it does today. Held by `tests/platform/worksheetPrintsWhole.test.mjs`.
@@ -30,7 +30,7 @@ index ab8fa63af22579e8a2390a24924559077b4c146c..826a729c51a6b6f10544d9c72d185e57
      }
  
 diff --git a/tests/platform/worksheetPrintsWhole.test.mjs b/tests/platform/worksheetPrintsWhole.test.mjs
-index 538b22d73916824e6636df1731b38db7128832e9..cd2ed692484a12aeb4b3dc48e7b3ea0caaef0058 100644
+index 4a4dea48b0dae7f570d1ba50f84ec8e9213a6acc..9c139447ffbca484608bf9e375d5a63e769f809b 100644
 --- a/tests/platform/worksheetPrintsWhole.test.mjs
 +++ b/tests/platform/worksheetPrintsWhole.test.mjs
 @@ -20,7 +20,7 @@ import { LINE_MEANINGS, printedModels } from '../../src/platform/resources/assig

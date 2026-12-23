@@ -1,0 +1,32 @@
+diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
+index 9f9b41b301fd65620f7dc6b239e0427ef91e07fe..667348f3a2d4846c6eb87464012fb437153af84d 100644
+--- a/docs/plans/switch-ledger/notes/worksheet-whole.md
++++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
+@@ -92,3 +92,5 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
+ **Patch 16, fewer pages** (on top of patch 15). Every hunk is box (d) and **waits for the owner's yes**. `assignmentWorksheetPdf.js`: a graph by itself stands beside the room for the work, or the answer, as one with parts does. `assignmentWorksheetVisuals.js`: no heading that says only "Graph" or "Graphing workspace". `assignmentWorksheetPdfModel.js`: an answer key prints no empty plane. Held by `tests/platform/worksheetPagesAsRead.test.mjs`.
+ 
+ **Patch 18, the key graphs the solution** (on top of patch 16). Every hunk is box (d) and **waits for the owner's yes**. `assignmentAnswerKeyLines.js`: where an inequality says "Then graph its solution", the key says the graph too, "Number-line graph: open circle at 3, shaded left", in the words it has for a number-line question. 42 of the sheets' questions printed no graph on the key. `assignmentWorksheetWorkspaces.js`: the question "is its solution to be graphed?" is one function, read by the sheet and the key; the sheet does not change. Held by `tests/platform/answerKeyAnswersEveryQuestion.test.mjs`.
++
++**Patch 19, a test for patch 9** (on top of patch 18). No source line changes. A formula is measured with no line height to see whether its line needs air; `tests/platform/worksheetPagesAsRead.test.mjs` now holds that its line height is put back.
+diff --git a/tests/platform/worksheetPagesAsRead.test.mjs b/tests/platform/worksheetPagesAsRead.test.mjs
+index 11c80423e696a1419bd263b44c26c6d393b50c41..d72518e3bf227133323161fa19f4cbb0491d30e4 100644
+--- a/tests/platform/worksheetPagesAsRead.test.mjs
++++ b/tests/platform/worksheetPagesAsRead.test.mjs
+@@ -208,6 +208,17 @@ test('an answer line drawn taller than its type has air, whatever makes it tall'
+   for (const [kind, line] of Object.entries(plain)) assert.equal(await paddingOf(line), '0', kind);
+ });
+ 
++test('a formula measured for its air is put back as it was', async () => {
++  // It is measured with no line height. Left so, a line of the answer would close up on the next.
++  const model = await modelOf([], PRINT_OUTPUT_MODES.ANSWER_KEY);
++  const answerLines = ['$x = \\sqrt{15a}$', '$x = 2$', '$\\frac{1}{8}$'];
++  const pages = await print({ ...model, sections: [{ label: 'Practice', questions: [{ number: 1, type: 'multiAnswer', prompt: 'Find x.', answerLines }] }] });
++  const rows = pages.flatMap((page) => all(page)).filter(({ children, style }) => style.lineHeight === '1.45' && children[0]?.style.display === 'inline');
++  const formulas = rows.flatMap((row) => all(row)).filter(({ html }) => html);
++  assert.equal(formulas.length, answerLines.length);
++  assert.deepEqual(formulas.map(({ style }) => style.lineHeight || 'its own'), answerLines.map(() => 'its own'));
++});
++
+ test('an inequality typed with ">=" is printed with its sign', async () => {
+   const model = await modelOf([]);
+   const pages = await print({ ...model, sections: [{ label: 'Practice', questions: [{ number: 1, type: 'literalEquation', prompt: 'Solve.', givens: ['Inequality: $3x + 2 >= 11$', 'Inequality: $-x <= 4$'] }] }] });

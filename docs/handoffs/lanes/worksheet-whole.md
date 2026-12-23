@@ -2,6 +2,12 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-23 (UTC): one order, 19, and what is still owed
+
+- The audit's word on 9.R12 and all above it is TAKE. It found that no test holds the last step of 9's measuring; **19** is that test, on top, so 9's sum does not move.
+- **One order:** 1 to 16, 18, 19; then 17 and 13, the owner's choices; then 4D, 4B and 4C, which wait for other lanes. New joins to 19 and to 13.
+- **Owed before any of it is ready:** CI's whole browser list on the top of the order; the emulator commands, `test:rules` and `build:firebase`.
+
 ## 2026-12-23 (UTC): `main` is `6cfea1a5890e`; the stack to 16 is green
 
 - The whole platform suite, `tests/tools` and the plain checks pass on the stack to 16 (on `dc8f618d28a3`). The one on 9 alone runs now, on `6cfea1a5890e`; until it is through, 9 and all above it stay marked not ready.

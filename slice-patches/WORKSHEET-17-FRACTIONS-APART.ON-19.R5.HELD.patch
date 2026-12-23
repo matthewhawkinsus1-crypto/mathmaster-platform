@@ -1,11 +1,11 @@
 diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
-index 580d712465fad78fab84eb5a6be816c20d2eccd3..f3f53ce2fe8c9158ebd972fbedbf19a800e05b01 100644
+index 667348f3a2d4846c6eb87464012fb437153af84d..51685b394f99c389d502a9f255bac97b7f1cfb30 100644
 --- a/docs/plans/switch-ledger/notes/worksheet-whole.md
 +++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
-@@ -90,3 +90,5 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
- **Patch 15, a system already graphed** (on top of patch 14). Every hunk is box (d) and **waits for the owner's yes**. `assignmentWorksheetWorkspaces.js`: where a system of inequalities is graphed for the student and no step of the graph is left to them, the sheet prints its lines, both shaded sides and the marked point, from the inequalities the question states, never from its key. It printed an empty plane. Two built-in questions change. Held by `tests/platform/worksheetGivesRoomToDraw.test.mjs`.
+@@ -94,3 +94,5 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
+ **Patch 18, the key graphs the solution** (on top of patch 16). Every hunk is box (d) and **waits for the owner's yes**. `assignmentAnswerKeyLines.js`: where an inequality says "Then graph its solution", the key says the graph too, "Number-line graph: open circle at 3, shaded left", in the words it has for a number-line question. 42 of the sheets' questions printed no graph on the key. `assignmentWorksheetWorkspaces.js`: the question "is its solution to be graphed?" is one function, read by the sheet and the key; the sheet does not change. Held by `tests/platform/answerKeyAnswersEveryQuestion.test.mjs`.
  
- **Patch 16, fewer pages** (on top of patch 15). Every hunk is box (d) and **waits for the owner's yes**. `assignmentWorksheetPdf.js`: a graph by itself stands beside the room for the work, or the answer, as one with parts does. `assignmentWorksheetVisuals.js`: no heading that says only "Graph" or "Graphing workspace". `assignmentWorksheetPdfModel.js`: an answer key prints no empty plane. Held by `tests/platform/worksheetPagesAsRead.test.mjs`.
+ **Patch 19, a test for patch 9** (on top of patch 18). No source line changes. A formula is measured with no line height to see whether its line needs air; `tests/platform/worksheetPagesAsRead.test.mjs` now holds that its line height is put back.
 +
 +**Patch 17, air between stacked fractions** (on top of patch 16). The one hunk is box (d) and **waits for the owner's yes**. `assignmentWorksheetPdf.js`: an answer line drawn taller than its type, by a fraction or a root, has 4 px above and below, where it had 2, so 1/8 over 1/x⁹ no longer reads as one tall fraction. Held by `tests/platform/worksheetPagesAsRead.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
@@ -34,7 +34,7 @@ index e5bd854fb6a8dfcf394dce869905647597dc963b..60ed7a1605ece5b0c9a63bef177ad082
  
  const choiceList = (list, several = false) => {
 diff --git a/tests/platform/worksheetPagesAsRead.test.mjs b/tests/platform/worksheetPagesAsRead.test.mjs
-index 11c80423e696a1419bd263b44c26c6d393b50c41..ad1f7f367b8b4373d149048350eb7650c9d9ec79 100644
+index d72518e3bf227133323161fa19f4cbb0491d30e4..70c8660ef6d2d15b5123085ecb369248ee490ea1 100644
 --- a/tests/platform/worksheetPagesAsRead.test.mjs
 +++ b/tests/platform/worksheetPagesAsRead.test.mjs
 @@ -204,7 +204,7 @@ test('an answer line drawn taller than its type has air, whatever makes it tall'
