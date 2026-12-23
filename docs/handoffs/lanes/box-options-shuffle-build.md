@@ -5,6 +5,25 @@
 
 ## Latest, newest first
 
+### 2026-12-23 18:52 UTC: first load on main `716113f5d045`; 2C is the form to land
+
+By content: build name and time held still, name hashes left out. Compressed bytes against main, uncompressed in brackets.
+
+| | Sign-in | Student home | Teacher home | First-load file changed |
+| --- | --- | --- | --- | --- |
+| Patch 1 alone (tree `753647fc7c3523c6c95221563868d79248833530`) | 0 (0) | 0 (0) | 0 (0) | none |
+| 1 + 2C-MIN | 0 (0) | **+1 (+13)** | **+1 (+13)** | `App` |
+| 1 + 2C | 0 (0) | **−5 (−1)** | **−5 (−1)** | `App` |
+
+Build and budget exit 0 for all three.
+
+- **2C-MIN is over the owner's rule that nothing is added to the first load. 2C is under it.** So this lane's form to land is 1 + 2C. 2C-MIN would need the owner's word on the byte.
+- **Where the byte comes from:** one line in `src/app/student/assignmentWorkspaceView.jsx`, `assignment={assignment}`, which hands the lesson to the question screen so that its date can be read. That file is in `App`.
+- **Can it be taken out?** 2C does so, by removing two guards in the same file that cannot fire. No way was found without touching another line there: moving the date to a file loaded later made the first load larger, twice. Patch 1 alone adds nothing, but without that line the new order never comes on.
+- **2C still needs the integrator's word,** because the file is the integrator's.
+
+**Browser jobs on this main:** 4 of 81 passed, no red.
+
 ### 2026-12-23 18:30 UTC: the whole browser list runs on main `716113f5d045`
 
 **By the lanes lead's ruling** a job not yet started runs on `716113f5d045`, and a finished one runs there again if it opens the step solver, the systems workspace, the Representation Bridge or the question editor's Pre-Flight, or marks a step. Read driver by driver, **all 17 jobs with a pass so far reach at least one of these,** so all 81 now run on that main, on 1 + 2C, tree `9a1d04fbf47a3cc3e95882146e7b10e61cfd3e21`, rig `5b720c821`. The jobs with no pass go first, the 17 repeats last. For the teacher sweeps split in three, which third holds Pre-Flight was not looked up, so all three run again.
