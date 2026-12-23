@@ -1,6 +1,6 @@
 # Delivery: Home on demand, and Home in the first draw (SV-4-3)
 
-**Gated and final.** Behind `NEW_STUDENT_VIEW`, off. Replaces the earlier `SV-4-3` and `SV-4-2c-first-draw`: both changed the same lines.
+**Gated and final.** Accepted by the integrator for landing with the switch off; not yet for the switch going on. Behind `NEW_STUDENT_VIEW`, off. Replaces the earlier `SV-4-3` and `SV-4-2c-first-draw`: both changed the same lines.
 
 With the switch on, Home and its frame appear together, with no "Opening…" first, and today's Home is no longer downloaded. The first assignment comes within about 0.15 s of today's on a slow processor. **On a slow network it is still about 0.2 s later.**
 
@@ -28,7 +28,8 @@ Production harness builds, processor slowed four times, nothing cached, medians,
 | Chromebook, the same network, all of Home | 5,855 | 6,073 | 218 |
 | Phone, the same network, all of Home | 6,026 | 6,005 | -21 |
 
-- **Is the target met?** Not strictly. The two batches gave 52 and -6 ms on a Chromebook, 78 and 327 on a phone, so the runs are too noisy to call the size of the gap. With the network it is really later on a Chromebook: it downloads about 30 KB more before Home, in more files.
+- **Is the target met?** Not strictly. The two batches gave 52 and -6 ms on a Chromebook, 78 and 327 on a phone, so the runs are too noisy to call the size of the gap. With the network it was later in every pairing tried.
+- **It is not the download (correction, 23 December).** This note said the new Home downloads about 30 KB more first. It does not. In the middle one of five runs with the slow network, both had fetched 250 files when the first assignment showed: 1,291,576 bytes today, 1,285,836 new, the last one in at 4,458 and 4,438 ms. The rest, about a second, is the processor running and drawing the page. In those five runs the medians were 5,443 today and 5,561 new, 118 later.
 - Before this work the new Home was 952 ms later on a Chromebook and 670 on a phone (an earlier batch, no network added).
 - **What "first assignment" means.** The places lane's script waits for "Linear Relationships — DOL Recovery Check", which today's Home shows early only as a line in "What changed". By that measure: 1,877 today and 2,388 new on a Chromebook, 1,831 and 2,347 on a phone. This table times "Unit 4 Test", the first work a student can start.
 

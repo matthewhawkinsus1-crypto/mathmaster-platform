@@ -49,5 +49,14 @@ With slice 1c, the pop-up no longer slides under a name bar and there is one hea
 ## Owed before the switch goes on
 
 - **Slice 1c.** Slices 3 and 4 land with it: without it a phone's Home and Assignments have no way to Tests or Rewards (audit seven).
-- **Larger text.** When the accessibility lane's `A11Y-M` is on `main`, take the six large-text rules out of `studentNextScreens.css` (lines 175 to 180) in the next patch: the page's root will grow once by itself, and these would double it. Not before, or larger text stops working on these screens. Tried on 22 December in a scratch copy with `A11Y-M` at `c57558e38` and the rules out: laptop, phone and laptop at 200% pass. On a 360-wide phone at 200% with larger text and an open Warm-Up, App's sticky Warm-Up banner and the notice cover the page; reported to that lane.
-- **Time to the first assignment.** Target: no later than today's. With `SV-4-3` it is 70 ms later on the slow Chromebook setting and 145 on the phone's (18 runs, noisy). With a slow network added it is 269 and 169 ms later. The integrator or the owner decides whether that is enough.
+- **Larger text.** The six large-text rules in `studentNextScreens.css` come out in the frame lane's `SV-2e`, by the integrator's ruling, when the accessibility lane's part is on `main`. This lane leaves them alone.
+- **Time to the first assignment: target not met.** Target: no later than today's. The integrator accepted `SV-4-3` for landing with the switch off, **not for the switch going on**. Before the owner is asked, it is timed on a real school Chromebook on school wifi. Measured so far, on a simulated slow processor, medians in milliseconds:
+
+  | | Today | New | Later by |
+  | --- | --- | --- | --- |
+  | Chromebook | 1,946 | 2,016 | 70 |
+  | Phone | 1,898 | 2,043 | 145 |
+  | Chromebook, slow network (5 Mbps, 60 ms) | 5,288 | 5,557 | 269 |
+  | Phone, slow network | 5,396 | 5,565 | 169 |
+
+  18 runs without a network, nine with one (on an earlier cut). The runs are noisy: five later ones on the slow network gave 118 on the Chromebook setting. Both Homes fetch the same number of files first, so the gap is processor time, not download.
