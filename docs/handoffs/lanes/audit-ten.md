@@ -19,7 +19,9 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PRECALCULUS-E-EXACT-ANSWERS `be561ffd8fba…` | **TAKE WITH CHANGES**, switch off: two ways a wrong answer is marked right |
 | GEOMETRY-B2-PROOF-LINES `03cce235b997…` | **TAKE** for the marking, switch off |
 | Tool-sample 3 `e16f4b2a35d3…`, 4 `48b6d2a6d1f6…` | **TAKE**, final. My full run on 1, 3 and 4 together on main `06dfdc163`, tree `5a9c1ec4f4e4`: 22,178 tests, 22,176 pass, 0 fail, 2 skipped |
-| Tool-sample 5 `8e2a95de0e18…`, 7 `07c0d108f9d5…` | **TAKE**, once a full run is clean. 5: count stored keys first. 7: the owner decides |
+| Tool-sample 5 `8e2a95de0e18…` | **TAKE**, once a full run is clean and the stored keys are counted |
+| Tool-sample 7 `07c0d108f9d5…`, on #932, tree `3142aea81a79` | **TAKE** stands, once a full run is clean. The lane reports the owner's yes |
+| Tool-sample 4, fourth cut `eddb344e3fb7…`, on 1 and 3 on #932, tree `01221f4bb819` | **TAKE**, once a full run is clean. Replaces `48b6d2a6d1f6…` where patch 5 lands first |
 | Tool-sample 6, IMPORT-REFUSES-ANOTHER-CURVE, third cut `595d09836d78…` | **TAKE**, once a full run is clean. Only the one test line changed; 7 of 7 pass |
 | Tool-sample 9, FUNCTION-NOTATION-IS-NOT-A-PRODUCT `fc03a2592fe8…`, on patch 5 | **DO NOT TAKE** this cut: it marks right answers wrong, and four existing tests fail |
 | Tool-sample 8, count of fraction-sum keys `14dcf0f94d66…` | What it counts is right. Whether it may be run is audit four's verdict |
@@ -890,3 +892,10 @@ It mends the fault it is for: `-f(x)` is wrong for `f(-x)`, and `4f(x)` for `f(4
 - **Still right, as on main, and not equal:** `3V(r)` for `V(3r)`, `2C(n)` for `C(2n)`, `-k(x)` for `k(-x)`. Not owed.
 - **Owed:** 1 and 2 mended, the four tests green, 3 answered, and a test for each.
 - Ledger 0 from main, lint 0; 1,005 of 1,009 grading tests pass. **Not run:** the full suite, the build, the emulator.
+
+## Tool-sample 7 and 4 on top of #932 (patch 5, `8e5d4d91c`, tree `9165fd6ac715`): TAKE both, once a full run is clean
+
+- **7** is the same file. Ledger 0 from main, lint 0, 1,182 of 1,182 grading tests pass. My random quotients again: no unequal answer became right.
+- **4** is a new file. Apart from one ledger record, every line is the third cut's. Ledger 0 from main, lint 0, 1,201 of 1,201 grading tests pass.
+- **4 and 5 on one key:** 25,000 random keys with fractions, each letter in either case, seven answers each, checked by putting in numbers. No unequal answer became right. For `A/a+1`, `a/A+1` is wrong and `1+\frac{A}{a}` right, in lessons and in My Math Path. The few equal answers lost (229 of about 90,000) swap the case inside a fraction that cancels to 1. Not owed.
+- **Not run by me:** the full suite on either, the build, the emulator. My clean full run on 4 was on its third cut, without 5.
