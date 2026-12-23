@@ -2,6 +2,39 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-23 23:23 UTC: THE BALANCE, patch 3 e6178def: THE PANS MAY KEEP THE MOUSE, and the green is earned. TAKE WITH ONE CHANGE: "Start over" drops a keyboard student's focus. From audit one, 23 Dec.
+
+VERDICT: THE BALANCE, patch 3 e6178def: THE PANS MAY KEEP THE MOUSE, and the green is earned. TAKE WITH ONE CHANGE: "Start over" drops a keyboard student's focus. From audit one, 23 Dec.
+- Covers: claude/lane-build-balance at b351b93e7, patch 3 e6178defa424967b…; 1, 2, 4 and 5 the same bytes as before.
+- Trees on 5083a3cd6aac, rebuilt by me: 3 efb0f266e16e, 4 51aa1ca4fe8e, EXIT-TICKET-TIMING-ENDS ef8f207c74a6, whole stack ac2309979b0f, as the lane gives them. Ledger 0 for each and for the whole.
+
+IS THE GREEN EARNED? Yes, but not by the attribute.
+- keyboardSweep.mjs takes role="presentation" on trust. Tool alone, switch on: 0 on chromebook and phone as cut; 1 on both without the role (mouseOnly 2). So by itself it is only marked.
+- What earns it is the code and panIsItsButton. Pan and button call the same function. Plate, words, weight and empty space in a pan all do the same press; so does a finger.
+- My own breaks of the pan or its button: it does the other side, it also starts over, it changes the board without the words, the button is out of the Tab order: each red. ONE GOT THROUGH: a pan that goes dead after the first finished move stays green, because every board starts at 0 moves. Please add one board with a move already made.
+
+KEYBOARD-ONLY STUDENT: can do everything the mouse can, except keep their place after "Start over".
+- In the real app, 1366x768 and 390x844, by keys alone: a wrong try, the rest of the solution, a right try. Focus stays on Submit after the wrong one and goes to "Next question" after the right one. No page errors. On the lane's page, by keys: breaking the scale and Undo as well.
+- THE CHANGE. Press "Start over" by key: the button switches itself off and focus falls to the page body, in the real app too. The app's house answer is FocusSafeButton (components/common), used in Transformations, the sort board and others. I tried it here, one import and one line: focus stays on "Start over", and the tool's own platform tests pass, 36 of 36. toolFocusAndUndo.mjs holds this rule for other tools; a line in the lane's keyboard check would hold it here. The line was in the earlier cuts I called read right. I missed it.
+
+SCREEN-READER STUDENT: yes, from what the browser hands over. I did not run a real screen reader.
+- Both buttons are named "Place on the left pan" and "Place on the right pan". The pans are not offered as controls.
+- Each press is spoken: "Add 3 on the left pan: it now holds 5x. The scale is tipping. Do the same to the right pan."; the break and why; Undo; Start over; the result. The picture's own words follow the board.
+- One comment says more than Chromium does: "the picture is one image to a screen reader". Chromium still lists the picture's texts under it (x, x, −1, 5x − 3), with the role or without. A reader might read them after the picture's name. No change asked but the comment. Do NOT cure it with aria-hidden: the contrast review skips hidden text as decorative, so CI would stop checking the worths.
+
+WOULD THEY KNOW THE BUTTON IS THE WAY? Yes. The first sentence says "place it on both pans", the buttons say "Place on the … pan", and the how-to names the button before the pan.
+
+THE ORDER: right. Reading and Tab order are picture, Sound, what to do, how much, of what, the two pan buttons, Submit, Start over. A student chooses a move before placing it, so the choice belongs between. Left to right pan is one Tab.
+
+"CHECK MY WORK": right. It is the exact wording of the table workbench, the polynomial workshop and the systems workspace. Where a try is spent it still says "Submit — uses 1 of 3 tries". studentToolWords.test.mjs with the switch on: 5 of 5; with the old word, red.
+
+ALSO RUN: the lane's balanceScale.mjs whole, exit 0. Switch off: tests/tools with the tool's, the draft, the words and the switchLedger tests, 2,204 pass, 0 fail; 17 plain checks 0. The README's list of what the switch-on change must do includes the draft fixture I raised at 20:41. I did not rerun its 17 reds.
+Existing tests edited: none in this cut.
+Not run: the emulator suites, the full platform suite, the rest of CI's browser list, first load and a switched-off build on this main.
+No new polish rows.
+
+After the change I need only read the difference. TAKE then waits for the lane's full CI browser list.
+
 ## 2026-12-23 20:41 UTC: THE BALANCE, patch 3 cut again: DIFFERENCE CONFIRMED, READ RIGHT. TAKE when the lane's full CI browser list is in. From audit one, 23 Dec.
 
 VERDICT: THE BALANCE, patch 3 cut again: DIFFERENCE CONFIRMED, READ RIGHT. TAKE when the lane's full CI browser list is in. From audit one, 23 Dec.
