@@ -17,6 +17,11 @@ SHOWN = driven and seen. READ = from code only.
 
 This container draws the app's text in Inter; CI does not: it draws most student and teacher screens in Liberation Sans, which is narrower than Inter, and text that asks for the system font in DejaVu Sans, which is wider. **All 77 pictures (S01 to S77) are in Inter.** Words, numbers and behaviour stand. **Not counted until seen again in CI's fonts:** anything measured or judged by size, cut-off, wrapping or scrolling. On this page: findings 11 and 43 (page lengths) and 26 (558 px), the phone and picture checks that found "no page scrolled sideways" and "none was found", Polish notes P8, P12 and P16, and P42's button height. The error can go either way: a fault seen here may not be there on CI, and a clean check may hide one. (Corrected 14:37 UTC: this first said the faults would more likely be worse.) No patch of this lane was changed, held or blocked because of a layout fault seen in Inter.
 
+**A second font fault, the maths fonts (14:59 UTC).** Several of this lane's work trees link to one shared `node_modules`, and there the teacher harness refuses the maths fonts, so formulas are drawn in a stand-in.
+
+- **Affected:** `journeys.mjs` as run inside this lane's full gates ("journeys 0" everywhere on this page and in the patch list), and pictures taken from a patched tree. `journeys.mjs` measures three boxes, so its layout part is not counted; it is being run again in CI's list.
+- **Not affected:** this lane's own runner since 08:21 UTC on 23 December (earlier runs were thrown away then, for this fault), and the shared runner, which mounts the folder for real. Checked in a running job: both servers hand out the KaTeX font (200), and no log of either run holds a refused file.
+
 ## How it was driven
 
 - **Driver:** the real app (`index.html`) on a Vite dev server, with `src/firebase.js` and `src/firebaseApp.js` swapped (`tests/browser/emulator/swapModules.mjs`) for a connection to the Auth, Firestore, Functions and Storage emulators, project `demo-first-hour`. Real `firestore.rules`, real functions. Playwright's Chromium, 1366×768, one browser profile per person. The driver scripts are not committed.
