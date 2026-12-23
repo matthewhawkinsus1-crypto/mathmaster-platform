@@ -10,7 +10,7 @@ Everything is behind `NEW_STUDENT_VIEW`, off. Nothing here is deployed and nothi
 
 **The landing set is cut** on `main` `c9734b4b6bbe` (which has `FL-1`): 32 patches in nine pull-request-sized groups, in `slice-patches/landing/`, with
 the list, checksums and trees in its `README.md`. After each group the switched-off build is `main`'s byte for byte, lint 0, ledger 0. **Gated on the end tree**
-(`86cdc22228d8`): full suite 22,384 pass, 0 fail, 2 skipped, exit 0; 480 of 480 browser checks. Audit eleven confirmed groups 1 to 8; it is reading group 9 (`SV-4-4`).
+(`86cdc22228d8`): full suite 22,384 pass, 0 fail, 2 skipped, exit 0; 480 of 480 browser checks. Audit eleven confirmed groups 1 to 8; group 9 (`SV-4-4`) is TAKE WITH CHANGES, one test owed by the screens lane, which may follow.
 
 **Slice 6 and Live Challenge's way out are GATED and TAKEN by audit eleven**, on the copy below: full platform suite 22,310 tests, 22,308 passed, 0 failed,
 2 skipped, exit 0. Also lint, the switch ledger (exit 0), the exact build with the switch off, and all 480 checks of this lane's browser driver, at 1366 x 768

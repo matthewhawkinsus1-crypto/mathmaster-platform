@@ -12,7 +12,7 @@ Cut on `main` `c9734b4b6bbe`, which has `FL-1` (#937). Plain `git apply --index`
 - **Land the groups in order, and check the next one again if `main` moved.** If the switch list or `vite.config.js`'s imports clash, run `slice-patches/make-room.mjs`.
 - **On the end tree** (`86cdc22228d8`, all nine groups): full platform suite 22,386 tests, 22,384 pass, 0 fail, 2 skipped, exit 0; 480 of 480 browser checks.
 - **Audit eleven confirmed groups 1 to 8 on this cut,** `SV-M` included. **Land them one by one:** over several groups at once the ledger exits 1.
-- **Group 9:** `SV-4-4` as read is `1bff40b81537`. Held until audit eleven has read it.
+- **Group 9:** `SV-4-4` as read is `1bff40b81537`. Audit eleven: TAKE WITH CHANGES, switch off; one test owed by the screens lane, which may follow.
 - **The switch must not go on without group 9:** "Practice this skill" on the new assignment page opens no skill until then. With the switch off it makes no difference.
 
 | Group | What | Patches | Size | Tree after |
