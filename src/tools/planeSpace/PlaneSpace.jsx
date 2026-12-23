@@ -106,7 +106,8 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
   // The planes while a drag is under way. Only the finished drag becomes work, so one drag is one Undo.
   const [dragPlanes, setDragPlanes] = useState(null);
   const [note, setNote] = useState('');
-  const undo = useFieldUndoHistory({ questionData, fields: { planes: [planes, setPlanes] }, onRestore: clearFeedback });
+  // Undo is the work bar's (one Undo for one history); the tool keeps only Start over.
+  useFieldUndoHistory({ questionData, fields: { planes: [planes, setPlanes] }, onRestore: clearFeedback });
 
   const rootRef = useRef(null);
   const canvasRef = useRef(null);
@@ -305,7 +306,6 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
           </div>
           <div className="ps-row">
             <button type="button" className="ps-submit" data-mm-enter-action="submit" data-plane-space-submit="" disabled={locked} onClick={check}><SubmitText>Submit</SubmitText></button>
-            <button type="button" data-plane-space-undo="" disabled={locked || !undo.canUndo} onClick={() => undo.undo()}>Undo</button>
             <button type="button" data-plane-space-reset="" disabled={locked || samePlaneNumbers(planes, start)} onClick={() => change(copyPlanes(start))}>Start over</button>
           </div>
           <p className="ps-note" role="alert" data-plane-space-note="">{note}</p>

@@ -86,6 +86,8 @@ export const TOOL_DRAFT_EXTRA_SCENES = Object.freeze([
 export const TOOL_DRAFT_SWITCHED_SCENES = Object.freeze([
   // The calculator technique item (CALCULATOR_TECHNIQUES, functions/shared/learningDesignSwitches.mjs): its answer box and its record.
   { id: 'calculatorTechnique-solveByGraphing-learn', switchOn: 'CALCULATOR_TECHNIQUES', type: 'calculatorTechnique', calculatorTechnique: { id: 'solveByGraphingEachSide', mode: 'learn', equation: '0.4x + 15 = 55', units: 'GB' } },
+  // Plane Space (PLANE_SPACE): Build it keeps its three planes.
+  { id: 'planeSpace-build', switchOn: 'PLANE_SPACE', type: 'planeSpace', mode: 'build', goal: 'onePoint', startPlanes: [[0, 0, 1, -3], [0, 0, 1, 0], [0, 0, 1, 3]] },
 ].map((question) => Object.freeze(question)));
 
 /*
