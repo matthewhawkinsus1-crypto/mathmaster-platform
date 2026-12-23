@@ -1,3 +1,4 @@
+import { agreesOnFunctionValues } from './functionNotation.mjs';
 import {
   normalizeAlgebraicText,
   parsePolynomial,
@@ -57,7 +58,7 @@ const splitTopLevelQuotient = (value) => {
  * It deliberately refuses equations. Form-sensitive tasks such as factoring,
  * vertex form, or slope-intercept form should not opt into this grading mode.
  */
-export const sameEquivalentExpression = (left, right, tolerance = 1e-6) => {
+const sameEquivalentExpressionAsProducts = (left, right, tolerance = 1e-6) => {
   const leftText = String(left ?? '');
   const rightText = String(right ?? '');
   if (!leftText.trim() || !rightText.trim()) return false;
@@ -79,5 +80,9 @@ export const sameEquivalentExpression = (left, right, tolerance = 1e-6) => {
   return samePolynomial(leftQuotient.numerator, rightQuotient.numerator, tolerance)
     && samePolynomial(leftQuotient.denominator, rightQuotient.denominator, tolerance);
 };
+
+export const sameEquivalentExpression = (left, right, tolerance = 1e-6) => (
+  sameEquivalentExpressionAsProducts(left, right, tolerance) && agreesOnFunctionValues(left, right, (a, b) => sameEquivalentExpressionAsProducts(a, b, tolerance))
+);
 
 export default sameEquivalentExpression;

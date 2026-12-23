@@ -6,6 +6,7 @@
 // same student response should receive the same verdict everywhere MathMaster
 // grades it.
 
+import { agreesOnFunctionValues } from './functionNotation.mjs';
 import {
   expandLatexShorthand,
   parsePolynomial,
@@ -1466,7 +1467,7 @@ export const sameNonnegativeRadicalExpression = (left, right, tolerance = 1e-6) 
  * are the same mathematical equation and should all grade the same. Algebra
  * questions that ask for a specific form keep the existing strict comparators.
  */
-export const samePolynomialEquationRelation = (left, right, tolerance = 1e-6) => {
+const samePolynomialEquationRelationAsProducts = (left, right, tolerance = 1e-6) => {
   // A typed ², · or × is read as the editor writes it (typedAsEditorSpelling).
   const student = typedAsEditorSpelling(left);
   const relationPolynomial = (value) => {
@@ -1505,6 +1506,10 @@ export const samePolynomialEquationRelation = (left, right, tolerance = 1e-6) =>
   }
   return ratio !== null;
 };
+
+export const samePolynomialEquationRelation = (left, right, tolerance = 1e-6) => (
+  samePolynomialEquationRelationAsProducts(left, right, tolerance) && agreesOnFunctionValues(left, right, (a, b) => samePolynomialEquationRelationAsProducts(a, b, tolerance))
+);
 
 
 /**
@@ -2375,7 +2380,7 @@ const sameFunctionNames = (left, right, { sidesAsKeyed = false } = {}) => {
  * equation, a point-slope answer or standard-form multiple written the other
  * way round, and the any-form reading (GR03) are not taken.
  */
-export const sameValue = (typedValue, right, tolerance = 1e-6, { thousandsSeparators = true, exactNumber = false, arithmetic = true, anyLineForm = false, sidesAsKeyed = false, typed = false, orderedPair = false, swappedAbsoluteInequality = false } = {}) => {
+const sameValueAsProducts = (typedValue, right, tolerance = 1e-6, { thousandsSeparators = true, exactNumber = false, arithmetic = true, anyLineForm = false, sidesAsKeyed = false, typed = false, orderedPair = false, swappedAbsoluteInequality = false } = {}) => {
   // One trailing full stop is not part of the answer (Q30a, typedEntryGuard.mjs).
   const studentValue = withoutTrailingFullStop(typedValue, [right]);
   // A typed field's answer, read as the editor writes it (fieldValueOptions
@@ -2459,6 +2464,11 @@ export const sameValue = (typedValue, right, tolerance = 1e-6, { thousandsSepara
   // line keeps the form it is keyed in.
   return anyLineForm && sameLine(left, right);
 };
+
+export const sameValue = (typedValue, right, tolerance = 1e-6, options = {}) => (
+  sameValueAsProducts(typedValue, right, tolerance, options)
+  && agreesOnFunctionValues(typedValue, right, (a, b) => sameValueAsProducts(a, b, tolerance, options))
+);
 
 /**
  * Digital SAT student-produced responses: the College Board's own rules for a

@@ -54,6 +54,7 @@
 // A decimal stays refused wherever it is (w^0.5 for w^(1/2)): a box that
 // compares form takes the exact notation.
 
+import { agreesOnFunctionValues } from './functionNotation.mjs';
 import { expandLatexShorthand } from './algebraicForm.mjs';
 
 const MAX_INDEX = 12;
@@ -758,7 +759,7 @@ export const isSimplestRadicalForm = (value) => {
 /**
  * Is `student` the key's value, in simplest form, in a notation the key uses?
  */
-export const sameSimplestRadicalForm = (student, key) => {
+const sameSimplestRadicalFormAsProducts = (student, key) => {
   const studentTree = parseRadicalExpression(student);
   const keyTree = parseRadicalExpression(key);
   if (!studentTree || !keyTree) return false;
@@ -767,6 +768,15 @@ export const sameSimplestRadicalForm = (student, key) => {
   if (studentNotation.radical !== keyNotation.radical || studentNotation.exponent !== keyNotation.exponent) return false;
   if (hasDecimal(student) && !hasDecimal(key)) return isExactDecimal(student, keyTree);
   return isSimplestRadicalForm(studentTree) && sameValue(studentTree, keyTree);
+};
+
+export const sameSimplestRadicalForm = (student, key) => (
+  sameSimplestRadicalFormAsProducts(student, key) && agreesOnFunctionValues(student, key, (a, b) => sameSimplestRadicalFormAsProducts(a, b))
+);
+
+const sameWrittenValue = (left, right) => {
+  const [leftTree, rightTree] = [parseRadicalExpression(left), parseRadicalExpression(right)];
+  return Boolean(leftTree && rightTree) && sameValue(leftTree, rightTree);
 };
 
 // A calculator's display: a number with no letter, no root and no power but
@@ -812,7 +822,7 @@ export const radicalFormMiss = (student, key) => {
     const exact = evaluate(keyTree, {});
     return Number.isFinite(typed) && Number.isFinite(exact) && Math.abs(typed - exact) <= 0.005 * Math.max(1, Math.abs(exact)) ? 'decimal' : null;
   }
-  if (!sameValue(studentTree, keyTree)) return null;
+  if (!sameValue(studentTree, keyTree) || !agreesOnFunctionValues(student, key, sameWrittenValue)) return null;
   const studentNotation = notationOf(studentTree);
   const keyNotation = notationOf(keyTree);
   // A decimal is refused for being one (0.5(√3 − 1), whose ½(√3 − 1) is
