@@ -12,7 +12,7 @@
 >
 > **How the red test was missed:** I ran a ring of tests I had chosen around the pair (467), not every test that names a file I changed, and said "pass" without saying the ring was chosen. From now on every `tests/platform` and `tests/tools` file that names a changed file is run before a cut is reported. **Here: all 288 such files and `switchLedger.test.mjs`, 3,355 tests, 0 fail, exit 0 (21:24 UTC).**
 >
-> **Red without it:** the old writer turns 2 tests red; the bracket after a sign taken out, 1; large numbers left as they were, 2; the old closed-question line, the stall test; the closed question not asked, 1. Ledger exit 0: each file on its parent, on main and on the thirteen, and the one-pull-request form with the alternative records. Still running at the push: CI's tool-test job (with its plain checks) and first load, then the browser list.
+> **Red without it:** the old writer turns 2 tests red; the bracket after a sign taken out, 1; large numbers left as they were, 2; the old closed-question line, the stall test; the closed question not asked, 1. Ledger exit 0: each file on its parent, on main and on the thirteen, and the one-pull-request form with the alternative records. CI's tool-test job with its plain checks: 21 of 21 commands exit 0; first load against `5083a3cd6aac`: 0 files differ in content (21:29 UTC). Still to run: the browser list, emulators, platform suite and click-through.
 >
 > **From the 20:24 cut, kept:** the side is named as the board draws it, "−2w + 3w", not "−(2w) + (3w)"; a closed question is not told its letter is "not alone yet".
 
