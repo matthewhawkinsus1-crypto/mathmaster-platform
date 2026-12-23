@@ -4,7 +4,7 @@ Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest firs
 
 ## 2026-12-23 (UTC): CI's fonts; 4B on the new shuffle pair
 
-- The browser jobs so far were drawn in the wrong font and are not counted. All 63 run again for 1 to 4E, in CI's fonts, on `0d0883f236ff`. The printed sheet names Arial and is not affected: counted again, same pages.
+- The browser jobs so far were drawn in the wrong font and are not counted. All 63 run again for 1 to 4E, in CI's fonts, on `0d0883f236ff`. The printed sheet's words are in the machine's fonts too: Arial's widths for the body in both, but its headings were in Inter. Counted again in CI's fonts: same pages, same gaps. Proof and a trial in a wider font: `slice-patches/README.md`, under Fonts.
 - 4B is cut again for the shuffle lane's 1 with 2C-MIN, two lines of its own test. 4C is the same file.
 - 18 says nothing about a graph whose answer a teacher typed as `\frac{1}{2}`, 1 1/2, √2 or 1,000. No built-in question has one.
 

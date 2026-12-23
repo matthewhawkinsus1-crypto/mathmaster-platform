@@ -1,0 +1,27 @@
+Arial, Helvetica, sans-serif | 800 normal letters 76700 -> Liberation Sans machine 67
+system-ui, "Segoe UI", Roboto, sans-serif | 500 normal letters 62666 -> DejaVu Sans machine 34
+Arial, Helvetica, sans-serif | 400 normal letters 385643 -> Liberation Sans machine 113; DejaVu Sans machine 7
+Arial, Helvetica, sans-serif | 650 normal letters 593748 -> Liberation Sans machine 113; DejaVu Sans machine 3
+Arial, Helvetica, sans-serif | 600 normal letters 213960 -> Liberation Sans machine 120; DejaVu Sans machine 5
+Arial, Helvetica, sans-serif | 700 normal letters 424810 -> Liberation Sans machine 131; DejaVu Sans machine 9
+KaTeX_Main | 400 normal letters 11837 -> KaTeX_Main CARRIED 35; DejaVu Sans machine 1
+KaTeX_Math | 600 italic letters 3177 -> KaTeX_Math CARRIED 31
+KaTeX_Main | 600 normal letters 12379 -> DejaVu Sans machine 1; KaTeX_Main CARRIED 32
+Arial, Helvetica, sans-serif | 900 normal letters 23493 -> Liberation Sans machine 9
+KaTeX_Main | 700 normal letters 12082 -> DejaVu Sans machine 2; KaTeX_Main CARRIED 25
+KaTeX_Math | 400 italic letters 2269 -> KaTeX_Math CARRIED 28
+KaTeX_Main | 650 normal letters 26274 -> KaTeX_Main CARRIED 38
+KaTeX_Math | 650 italic letters 8547 -> KaTeX_Math CARRIED 37
+"Times New Roman", Times, serif | 400 italic letters 12 -> Liberation Serif machine 1
+Arial, Helvetica, sans-serif | 400 italic letters 108 -> Liberation Sans machine 13
+KaTeX_Math | 700 italic letters 2870 -> KaTeX_Math CARRIED 24
+KaTeX_Size1 | 700 normal letters 588 -> KaTeX_Size1 CARRIED 3
+KaTeX_Size3 | 650 normal letters 105 -> KaTeX_Size3 CARRIED 3
+KaTeX_Size1 | 650 normal letters 1209 -> KaTeX_Size1 CARRIED 5
+KaTeX_AMS | 650 normal letters 18 -> KaTeX_AMS CARRIED 1
+KaTeX_Size2 | 650 normal letters 210 -> KaTeX_Size2 CARRIED 3
+KaTeX_Size1 | 600 normal letters 312 -> KaTeX_Size1 CARRIED 3
+KaTeX_Size1 | 400 normal letters 252 -> KaTeX_Size1 CARRIED 3
+Georgia, serif | 700 italic letters 274 -> Liberation Serif machine 17
+KaTeX_Size2 | 600 normal letters 158 -> KaTeX_Size2 CARRIED 3
+KaTeX_Size2 | 700 normal letters 12 -> KaTeX_Size2 CARRIED 1
