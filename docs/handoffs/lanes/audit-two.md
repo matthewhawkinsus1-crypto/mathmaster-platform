@@ -4,6 +4,9 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| COMBINED-NINETEEN, second re-cut `3a0e226db4b7…`, ONE-SUBMIT `1437731fcc47…`, BUILDER-OPENS-EMPTY `718bcb41569e…` | **CONFIRMED: TAKE**, each, once the owner says yes and CI's browser jobs are in |
+| The other eight, cut on the new main: `2a8d30bb1264…`, `5e50ea38d115…`, `f138404e8bfb…`, `7752cb25272b…`, `2040cb1e2ba9…`, `e593269c9b8c…`, `c0638cee0daf…`, `597c6c91ad44…` | **CONFIRMED: TAKE**, each, once the owner says yes |
+| REVIEW-ASKS-FIRST `e34352b38b52…`, REVIEW-TITLE-ONCE `a7e0900e8d42…`, ASSIGNMENT-MENU-FITS `8303e9a1fd55…`, cut on the new main | **CONFIRMED: TAKE**, each, once the owner says yes to the look |
 | WEEKLY-PATH-SETTINGS-STAY-WITH-THEIR-CLASS `55ed974b8c05…` | **TAKE**, once CI's checks on the new main are in |
 | WEEKLY-PATH-TEACHER-SEES-THE-GIVEN-WEEK `05bde29887c0…`; on it TEACHER-IS-NOT-GREETED-AS-THE-STUDENT `127cb922e6fe…`; PLANNED-IS-NOT-THE-GIVEN-WEEK `4521595a27e2…` | **TAKE**, each, once the owner says yes and CI's checks on the new main are in |
 | LETTER-ALONE-FINISHES, re-cut `cebaa97c8c26…`, and the words after it `8ca1e400c053…` | **TAKE**, once the owner says yes to the wider rule and CI's checks on the new main are in |
@@ -80,6 +83,40 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## The question screen's second re-cuts, and three from the assignments lane: CONFIRMED
+
+**Covers:** `claude/lane-polish-fixes-question-screen` at `3fd579ad06e4` and `claude/lane-polish-fixes-assignments-library` at `5f9c38f68`. Every tree is mine, applied from scratch, and those the lanes gave match.
+
+| Patch | sha256 | On `c9734b4b6bbe` | On `5e709c6d28ac` |
+| --- | --- | --- | --- |
+| COMBINED-NINETEEN | `3a0e226db4b7b83f81976d686db31fbc4695dbe55fd9aaf4d0cd9ed63afbab59` | `4f392b7ffe31` | `19483697d560` |
+| ONE-SUBMIT-IN-WORK-VIEW | `1437731fcc4746cd74898747be4b82cdf3efae3c9f98bce17b90417f68585b60` | `008c6303e7c1` | `911ff2845c52` |
+| BUILDER-OPENS-EMPTY | `718bcb41569e8d543d6534ced5586440bf9f29b94b7b6495afc19f6e742243a1` | `963707ab9413` | `65d9013ad883` |
+| CORRECT-KEEPS-THE-WORK | `2a8d30bb1264803af629deeaeaa932734da5edfe8bd825cdedc9d668fb13cb38` | `b0c8fc0ebe74` | `26f0fea2faae` |
+| STAAR-TASK-CARD-PINNED | `5e50ea38d115a92b687902f192c274f5b1d1fafe54188873cb04f32e88da2a45` | `c16f9d8d44c8` | `7fadc69f9383` |
+| MAPPING-CIRCLES-IN-THE-OVAL | `f138404e8bfb18c8d6d226da4c4ba4511df2c244c93fb16e8256cfebfc395ff2` | `ced8bb6fc86e` | `0f52ca0f368a` |
+| REGRESSION-TABLE-DRAWN | `7752cb25272b1adbf6cf352efe06343cf7bed397083b15aac6719473c1b05de3` | `57a7420246e9` | `cacc3b5ff507` |
+| CALCULATOR-POINT-HINT | `2040cb1e2ba912f1c9e6a05d53039988a8395b1611d21ee5296d2b401049d14c` | `e24ed488e776` | `15a0e7c61c75` |
+| POINT-CARD-SAYS-X-ONCE | `e593269c9b8cca31a109c113c6fbf42352514b0aa0be56ad77102b488c174e89` | `784ea907e424` | `a96af797a740` |
+| LOADING-THE-TOOL | `c0638cee0dafd4adbc1fb8b084a95af4676d4ae6f3b43f47e3c294e0a90ff654` | `cef5a95d5277` | `8fa86b3e961d` |
+| MATH-SAMPLE-PALE-IN-DARK | `597c6c91ad44df4a359d69ad8ed07a895d56171647f3044c133dedad33fd961b` | `ccac43db817d` | `187ce70c814d` |
+| REVIEW-ASKS-FIRST | `e34352b38b5278dcb1efbb85b4766d9ecc132c916f5c3e3c424eb6d6bf0c6007` | `6ba7eabf62dd` | `be359ffe4703` |
+| REVIEW-TITLE-ONCE | `a7e0900e8d42db0bfef954e4ee337e8d3f9692e893ff1734d071b1b1de7dfc7c` | `6f874aee36da` | `32266d6124e5` |
+| ASSIGNMENT-MENU-FITS | `8303e9a1fd556bb57e3767959406df9f04d290b16229cd1a1fa0be412325926f` | `4c878ea55ced` | `efa78a45a3f1` |
+
+**What changed.** I compared each patch line by line with the one I had read.
+
+- **My three changes are in,** as I wrote them, and COMBINED-NINETEEN is still the sum of its parts outside the shared browser driver and the ledger papers.
+- **BUILDER-OPENS-EMPTY had a real fault, and I missed it.** Its new line hid "Choose a graph type to draw your relation." where the student must choose one. I had read that line and not seen what it cost. CI's `unansweredChoiceGates.mjs` found it for the lane. Both lines show now. With the old line put back, that check and the patch's own case both go red.
+- **`tests/browser/figureDescriptions.mjs`, one step, is an edited CI check,** and I had missed that the first cut turned it red. It read whether the example fits inside the box. It now reads, for both boxes, that the line above gives an example, is whole, on the screen and not covered, and that the box is empty. Main's own copy on the patched app: red at that step only, 25 others pass. The new one: 26 pass. I broke it two ways, the example back in the box and the line without its example: red each time. It is stricter than main's, which read one box and nothing about what covers it.
+- **`algebra1Module3InequalityLessons`** now also refuses an example inside the box: stricter.
+- CORRECT-KEEPS-THE-WORK, STAAR, MAPPING-CIRCLES, REGRESSION-TABLE and MATH-SAMPLE are the same lines as before. CALCULATOR, POINT-CARD and LOADING gain only a table in their notes.
+- REVIEW-ASKS-FIRST gains the one line I asked for; with the panel ignoring its level it goes red. REVIEW-TITLE-ONCE is the same lines; with the title put back twice its own test goes red, which I had not tried before. ASSIGNMENT-MENU-FITS renames its journey from L to M, because main took L.
+
+**What I ran on COMBINED-NINETEEN over `5e709c6d28ac`:** `tests/tools` and CI's 16 plain checks, every one exit 0; the switch ledger exit 0; 239 tests in the platform files it touches; six browser cases, 145 checks, `oneSubmitInWorkView` among them; first load 0 bytes. The lane's own: the whole of `tests/platform` on `c9734b4b6bbe`, 22,221 run, 0 failed. **Still to come from the lane: CI's browser jobs on this cut.** Two of them had caught what I had not, so I wait for those before calling it done.
+
+ANSWER-BOX-EMPTY-UNDER-EXAMPLE alone (`fab13362e842…`) is audit three's now. The builder's words for the owner gain nothing new: "Choose a graph type to draw your relation." is main's.
 
 ## Edited checks, the look-back, part 2, and a correction to part 1
 
