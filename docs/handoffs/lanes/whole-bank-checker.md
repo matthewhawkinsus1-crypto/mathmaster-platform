@@ -1,10 +1,68 @@
 # Lane: whole-bank checker
 
-- **Branch:** `claude/lane-whole-bank-checker`, from `main` `5f52032a5`.
-- **Job:** mark every option of every question through the server's own grader, work the sums in every explanation, and find doubled signs and broken brackets, in every version.
-- **Nothing is fixed yet.** This page is the count that comes first.
+**What the checker cannot see.** It can work out the answer from the question's own words in only 369 of the 3,573 Path and exam rows. In the rest it cannot tell that a key which is *already* wrong is wrong. It also cannot see what a figure shows, and it cannot tell whether a sentence is true, except where a rule was written for that question.
 
-## The count (23 December, `main` `5f52032a5`)
+**So the rest were read.** The 3,061 rows it could not work out at the time were solved one by one by readers who were not told its findings. 70 wrong keys were hidden among them, and all 70 were caught. The 774 answers that the content-fixes patches change were read the same way: 32 hidden, 32 caught. One version of each row was read, and what a figure shows was not. 163 rows answered only in a tool were not read.
+
+- **Branch:** `claude/lane-whole-bank-checker`. Patches: [`slice-patches/README.md`](../../../slice-patches/README.md).
+- **Job:** mark every option of every question through the server's own grader, work the sums in every explanation, and find doubled signs and broken brackets, in every version.
+- **Nothing here is ready to merge.** Every patch waits for its audit, and the five ASVAB fixes also wait for the owner's yes.
+
+## Where it stands
+
+**Not gated yet.** The full platform suite is running; the build, the first load and the final checksums come after it.
+
+| Delivered | What | State |
+|---|---|---|
+| WHOLE-BANK-CHECKER | the check, its test on every pull request, and [its page](../../platform/WHOLE_BANK_CHECK.md) | nothing visible changes. **It adds five names to a safety test's list**, so it does not land on this lane's word |
+| ASVAB-1, 2, 3, 5, 6 | [five ASVAB questions](../../plans/whole-bank-asvab-fixes.md); two of them mark a wrong answer right in every version | waits for the owner's yes |
+
+**The secure Test** counted in the first report is covered by the answer-checker lane's SECURE-TEST-FACTOR-BOX-KEY. With that patch on, the checker counts 0 there. My own draft is dropped. No other choice box in the secure Tests, the nine banks, the lessons, the generated families or the drafts has a key that names none of its options.
+
+## The five ASVAB questions no other lane touches
+
+| Question | What is wrong | How often | Patch |
+|---|---|---|---|
+| `mk_8_8C_solve_across_a_bracket` | **The marked answer is wrong.** "Solve 7x + 72 = 11(x − 4)" marks 18. It is 29. | all 988 versions | ASVAB-1 |
+| `mk_6_2D_least_of_four_negatives` | **The marked answer is wrong.** Of −303/4, −76, −47 and −13 it marks −303/4 as the least. It is −76. | every version | ASVAB-5 |
+| `mk_8_7A_second_drum_of_the_same_height` | The options leave π out, so none is right as printed. | every version | ASVAB-2 |
+| `mk_8_8D_third_angle_from_an_exterior_one` | "The third interior angle" could be either of two, and both are offered. | every version | ASVAB-6 |
+| `mk_6_2E_fraction_written_as_a_quotient` | 4 − 2 is offered beside 4 ÷ 2 for 4/2. | 1 of 3,394 | ASVAB-3 |
+
+## For the content-fixes lane
+
+Findings only. Each is a question its patches change, read in its cut of 01:50 (tree `cc8be8fac`).
+
+- **CONTENT-FIXES-4-EXPLANATIONS**, lesson `L1_Absolute_Value_Transformations_Bridge`, `q_practice-absolute-value-focus_3_8`: the patch gives every student the solution "|−3| = 3 and |6| = 6. The maximum is 6", but each student has their own numbers. `main` is right. [A draft of the fix](../../plans/content-fixes-4-replacement.md): sha256 `bf038aec29b3297cd763b2fa9869c882299c27a92acd02a1188181f389f9ceb4`, tree `7fef553dced1`. Its patches 5 to 13 apply on top unchanged.
+- **HINTS-GRADES-6-TO-8-2 against ADDITIVE-INVERSE-QUESTION**, `gen_6_6_7D_identity-inverse`: the hint says "An inverse brings you back to 1"; the corrected question asks for the additive inverse, which is 0.
+- `asvab_mk_7_3A_balance_after_weekly_falls`: both signs are offered, and nothing says which way is negative.
+- `asvab_mk_7_9D_what_the_net_of_a_box_holds`: a cube can be drawn, and then "six rectangles all the same size" is right too.
+- `asvab_mk_8_6A_circumference_used_as_the_base`: radius 2 prints "4π, not the 4π around the outside".
+- `asvab_mk_8_8D_angles_on_a_transversal`: at 90° two options say the same.
+- `asvab_mk_8_8D_corresponding_called_supplementary`: at 90° the right option says "180°, not 180°".
+- `asvab_ar_7_10C_situation_for_a_two_step_equation`: the option "cut by $45 and then split into $10 payments" gives the same equation as the marked one. New.
+- `asvab_mk_8_7A_space_left_round_a_sphere_in_a_drum`: the sphere can be taller than the drum it sits in. `h>4*s` should be `h>=6*s`. New.
+- `sat_A2_6J_5_original-domain-check_v21`: "Which value can never be a solution?" is true of all four options. New.
+- `act_alg_4_exponential-same-base_v21`: `2^{{b}}` prints 2 to the 10th as 2¹0. It needs `2^{{{b}}}`. New.
+- `A_2C_v2_error-analysis-table-equation`, second version: asks for a third row; the table has two. New.
+- `A_2C_v2_nonconsecutive-points-model`, second version: the drawing shows the right third point beside words giving a wrong one, which is also the answer. New.
+
+The fifth that audit three named, `8_6B_thirding_the_radius`, and the SAT lost bracket are fixed in that cut. I read both again and agree.
+
+## Found by the reading, and already right in the content-fixes patches
+
+Live on `main` today. No rule of the checker sees these, apart from the ones marked *.
+
+- **Two right options, or none as asked:** `gen_6_6_13B_deterministic-vs-data`, `gen_6_6_4C_same-attribute-check`, `gen_6_6_4D_ratio-or-rate`, `asvab_mk_8_4B_which_set_of_pairs_is_proportional`*, `asvab_mk_8_5A_which_pairs_share_one_constant`*, `asvab_mk_A_3F_between_which_rows_the_lines_cross`, `asvab_mk_A_5C_what_to_multiply_to_eliminate`, `asvab_mk_A2_6E_other_solution_of_an_absolute_value_equation`, `asvab_mk_6_8C_trapezoid_formula_without_the_halving`, `asvab_mk_A2_7D_claim_about_testing_a_factor`, `sat_A2_7G_1_variable-radical-square-factor_v21`
+- **A rounded or reversed amount marked as exact:** `asvab_ar_A2_6L_hours_after_the_crew_changes`*, `asvab_ar_6_12C_average_across_two_weeks`, `asvab_ar_6_12C_average_pulled_by_one_large_load`, `asvab_ar_8_12A_term_difference_on_one_loan`
+- **Something needed is not shown, or what is shown contradicts the words:** `sat_A_3A_challenge_3_coordinate-parameter-slope_v21`*, `sat_A2_6E_challenge_midpoint_from_solutions_v21`*, `asvab_mk_8_7B_curved_surface_unrolled`, `gen_7_7_3B_account-balance`, `gen_8_8_10C_reverse-rule`, `A_3E_v2_recover-shift`, `A_9A_v2_context-restricted-domain`, `A2_2D_v2_table-counterexample`, `A2_4C_v2_horizontal-factor-error-analysis`, `A2_5C_v2_common-natural-log-pair`, `A2_5D_v2_common-log-affine-argument`, `A2_7C_v2_quartic-quadratic-premature-stop-error`, `A2_7D_v2_synthetic-sign-error-full-repair`, `A2_7F_v2_quotient-restriction-error-full-repair`, `A2_7G_v2_absolute-value-error-full-repair`, `A2_7I_v2_notation-error-full-repair`, `A2_8A_v2_quadratic-choice-error-full-repair`
+- **An exponent printed wrong, such as x¹0 for x to the 10th:** `gen_7_7_6A_coin-toss-count`*, `A_11B_v2_product-integral-powers`*, `A_11B_v2_quotient-negative-to-positive`*, `A2_7G_v2_radical-quotient-variable-powers`*, `A2_7G_v2_cube-root-variable-power`*, `sat_A_11A_challenge_2_radical-product-shared-core_v21`*
+
+**A trap on `main`.** Five ASVAB limits are in the draft and not in the script that writes it. Until CONTENT-FIXES-2-EXAM lands, nobody should rebuild ASVAB from its scripts. Details are in the [ASVAB note](../../plans/whole-bank-asvab-fixes.md).
+
+## The first count (23 December, 01:20, `main` `5f52032a5`), as reported before anything was fixed
+
+More have been found since, most of them by reading: see the sections above.
 
 **134 questions that students can be given have a fault.** 125 are already corrected by a patch the content-fixes lane has cut. Five more are owed by that lane since audit three. **Four are new**: three in ASVAB practice, and one in a secure Test, which went to the lead by message.
 
@@ -43,32 +101,11 @@ Apart from these: 3,766 draft questions that differ from what is released, or we
 
 One question can have two kinds. No bracket is unbalanced on `main`. No typed key is refused by the server outside the secure Test.
 
-## The new ones, held by nobody
-
-| Question | What is wrong | How often |
-|---|---|---|
-| ASVAB `mk_8_8C_solve_across_a_bracket` | **The marked answer is wrong.** "Solve 7x + 72 = 11(x - 4)" marks 18. The answer is 29. The solution says 18 too. | All 988 versions. In 962 the true answer is not offered; in 26 it is offered and marked wrong. |
-| ASVAB `mk_8_7A_second_drum_of_the_same_height` | The first drum holds "128π cubic cm". The second's options leave π out, so none is right as written. The solution says 392π. | Every version |
-| ASVAB `mk_6_2E_fraction_written_as_a_quotient` | "Which division has the same value as 4/2?" offers 4 - 2 as well as 4 ÷ 2. | 1 of 3,394 |
-
-Each is a content patch, so each waits for the owner's yes.
-
-## Owed by content-fixes since audit three, and still there with all its patches on
-
-`8_6B_thirding_the_radius` (every version), `7_9D_what_the_net_of_a_box_holds` (a cube), `8_6A_circumference_used_as_the_base` (radius 2), `8_8D_angles_on_a_transversal` and `8_8D_corresponding_called_supplementary` (90°). All ASVAB. Not cut here.
-
-## What the check finds in the content-fixes patches themselves
-
-I put all twenty patches from CONTENT-FIXES-1 to 12 on their base, got that lane's own tree (`2c702ef9a`), and ran the same check.
-
-- **CONTENT-FIXES-4 makes a right solution wrong.** In the Algebra II lesson `L1_Absolute_Value_Transformations_Bridge`, the practice question "the domain is restricted to -a ≤ x ≤ b" draws its numbers. The patch replaces the general solution with "|−3| = 3 and |6| = 6 … The maximum is 6." That is false for most students. `main` is right.
-- Two faults audit three named are still in it: SAT `A_10A_challenge_2_equivalent-sum-parameter` (a lost bracket, every version) and ASVAB `7_3A_balance_after_weekly_falls` (nothing says below is negative).
-
 ## How it was checked, and what was not
 
 - **Every version** where a row has 4,000 number combinations or fewer. Above that, 4,000 allowed versions each: half stepped evenly through the whole range, half drawn at random. Options are compared with each other in all of them.
 - **The server's own grader** marked every option and every typed key in 6 versions of each row (one for each secure version, up to 4 seats for a lesson question, 60 draws of each setting for a family). The mark goes by an option's id, so more versions add little; whether two options *mean* the same is compared in every version.
-- **The answer worked again from the question's words** for 1,315 of 9,161 rows. **Of the 3,572 Path and exam rows it is only 246.** In 1,506 more, the solution's last line was compared with the marked answer, which finds a slip but not a mistake made in both. In the rest a wrong key that is already there could still be hidden. A new one is stopped by a record: see below.
+- **The answer worked again from the question's words** for 1,315 of 9,161 rows. **Of the 3,573 Path and exam rows it was only 246**; it is 369 now. In 1,506 more, the solution's last line was compared with the marked answer, which finds a slip but not a mistake made in both. The rest were then read by hand: see the top.
 - **Not checked:** what a figure shows; algebra with letters in a solution; whether a sentence is true, except where a rule was written for it. 705 of the 1,766 lesson questions, and 8 of the 82 families, are answered in a tool that works its key out from the question's numbers; those were read as text only. Eleven old sample files, one calculator lesson draft and the demo bank are not in the current lesson format, so the check does not read them. The 515 questions under `seed/pathQuestionBank/legacy` are not read either.
 - **Worth a look, not counted as faults: 74 notes, drafts included.** For example a wrong option printed "211x = 55".
 
@@ -88,6 +125,8 @@ All twenty faults audit three found by reading are in `tests/platform/fixtures/w
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 |---|---|---|---|---|---|
 | My Math Path, grade 7 or 8: answer a multiple-choice question, then read the solution | The answer line reads "correctOrder", "piSmaller" or "planA" instead of the answer. 102 questions | yes | student; teacher in the Path preview | `functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json`, `answerSummary`. Fixed in a content-fixes patch, not yet on `main` | none: read from the bank, not in a browser |
+| ASVAB practice, `mk_6_2D_least_of_four_negatives` | A right answer is marked wrong: −76 is refused, −75.75 is taken as the least | yes | student | `scripts/author-asvab-mk.mjs`, `least-of-four-negatives`. Fixed in ASVAB-5 | none: read from the bank, not in a browser |
+| My Math Path, Algebra II, `A2_7G_v2_radical-quotient-variable-powers` | x to the 10th is shown as x¹0 | yes | student | fixed in a content-fixes patch, not yet on `main` | none: read from the bank and the display code, not in a browser |
 | ASVAB practice, `mk_8_8C_solve_across_a_bracket` | A right answer is marked wrong | yes | student | `scripts/author-asvab-mk-challenge.mjs:6637` | none: read from the bank, not in a browser |
 | ASVAB practice, `mk_6_7B_evaluating_rather_than_solving` | The solution says "9 × 5 = 95" | yes | student | fixed in a content-fixes patch, not yet on `main` | none: read from the bank, not in a browser |
 

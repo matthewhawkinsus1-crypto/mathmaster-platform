@@ -1,8 +1,8 @@
-# CONTENT-FIXES-4-EXPLANATIONS, replaced
+# A draft for the content-fixes lane: CONTENT-FIXES-4-EXPLANATIONS
 
-**Do not take CONTENT-FIXES-4-EXPLANATIONS as it was cut** (sha256 `fe6c079eb7ba…`). It makes a right solution wrong. Take `CONTENT-FIXES-4-EXPLANATIONS-REPLACEMENT.patch` in its place, at the same point: after CONTENT-FIXES-3-WORDING, before 5-TAGS.
+**A finding, with a draft of the fix. That lane decides.** CONTENT-FIXES-4-EXPLANATIONS as cut (sha256 `fe6c079eb7ba…`) makes a right solution wrong and should not be taken as it is. `slice-patches/DRAFT-FOR-CONTENT-FIXES-4-EXPLANATIONS.patch` is the same patch with those two lines put right and one test added. It goes on CONTENT-FIXES-3-WORDING (tree `f03cd40c3`) and gives tree `7fef553dced1`.
 
-**It waits for the owner's yes to the words**, as the first one did.
+It changes what a student reads, so it waits for the owner's yes. It has had its own test and the lesson tests, not the full suite.
 
 ## What was wrong
 
@@ -13,7 +13,7 @@ Algebra II Honors, "Absolute Value Transformations Bridge", a practice question.
 | Question, for one student | For p(x) = \|x\|, the domain is restricted to −9 ≤ x ≤ 4. What is the maximum value of p on this interval? |
 | Solution on `main` | The maximum is the larger of the two endpoint absolute values. *(right)* |
 | Solution in the patch as cut | Compare the endpoints: \|−3\| = 3 and \|6\| = 6. The maximum is 6. *(wrong for this student: it is 9)* |
-| Solution in the replacement | Compare the endpoints: \|−9\| = 9 and \|4\| = 4. The maximum is 9. |
+| Solution in the draft | Compare the endpoints: \|−9\| = 9 and \|4\| = 4. The maximum is 9. |
 
 ## What is different
 
