@@ -148,7 +148,7 @@ index 000000000..fece47bf6
 +{"key":"6982737fad25b55f","at":"+1,37 (added)","box":"b","what":"Slice 1c, a new later file: who is signed in and the way to log out, for what is drawn in the frame's place. Off, it is not emitted. tests/platform/newStudentViewFrameRoutes.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json b/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
-index 8bf6d9ef6..e6ad882f8 100644
+index f6bfee67d..4d3cf528b 100644
 --- a/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
 @@ -1,4 +1,6 @@
@@ -834,7 +834,7 @@ index 000000000..bf819ae39
 +  }, [name, offered, message]);
 +};
 diff --git a/src/app/student/studentShellViews.jsx b/src/app/student/studentShellViews.jsx
-index 9ab64caea..1df1c546b 100644
+index 8ccac5a2b..7964423a3 100644
 --- a/src/app/student/studentShellViews.jsx
 +++ b/src/app/student/studentShellViews.jsx
 @@ -28,6 +28,7 @@ import { StudentNavAttention } from '../../components/student/StudentGlobalNav.j
@@ -845,7 +845,7 @@ index 9ab64caea..1df1c546b 100644
  
  export function createStudentShellViews(
    user, studentClassPoints, studentRequiredFor, activeView, assignments, activeAssignmentId, tracker,
-@@ -403,6 +404,16 @@ export function createStudentShellViews(
+@@ -405,6 +406,16 @@ export function createStudentShellViews(
            support: getStudentSupportPresentation(user?.profile),
            saveStatus: studentSaveStatusNow(),
            lateOrMissing: studentLateOrMissingNow(),

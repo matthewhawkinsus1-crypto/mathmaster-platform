@@ -8,7 +8,7 @@ Everything is behind `NEW_STUDENT_VIEW`, off. Nothing here is deployed and nothi
 
 ## State, 23 December
 
-**The landing set is cut again** on `main` `5083a3cd6aac` with #926 and #958 merged: 27 patches in six pull requests, in `slice-patches/landing/`, with the list, checksums, trees and
+**The landing set is cut again** on `main` `5083a3cd6aac` with #926, #958 and #954 merged: 27 patches in six pull requests, in `slice-patches/landing/`, with the list, checksums, trees and
 **current status** in its `README.md`. Group 1 has landed (#942). **Groups 2 to 4 are now one pull request:** group 2 alone (#950) fails CI, because with the switch on a phone
 loses its way to Tests until group 4. The cut before this one was gated on its end tree (`86cdc22228d8`: 22,384 pass, 0 fail, 2 skipped) and taken by audit eleven; the browser checks had not been run after each group, which is how this was missed.
 

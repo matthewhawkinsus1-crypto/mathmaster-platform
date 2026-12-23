@@ -52,16 +52,20 @@ index 000000000..b7618c696
 +{"key":"e271c0502420dc30","at":"+551,9","box":"b","what":"Slice 6: a folded spread on the question's box, for the question frame to lay it out; its own ref is kept (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json b/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json
-new file mode 100644
-index 000000000..5d4fd39ba
---- /dev/null
+index 9d44375a8..3e42b9ab0 100644
+--- a/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json
-@@ -0,0 +1,5 @@
-+[
+@@ -1,6 +1,9 @@
+ [
+ {"key":"157881a47d9aba7c","at":"+219,3","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
 +{"key":"771942ef6a43e58c","at":"+498","box":"b","what":"Slice 6: a folded spread on the question's box, for the question frame to lay it out (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
 +{"key":"b9e284c3032d892b","at":"+188","box":"b","what":"Slice 6: a folded spread on today's Back button, for the top bar's Up to press (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
+ {"key":"d72ec0fa64b66d64","at":"+283","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
+ {"key":"e66d6645f698006b","at":"+668","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
+-{"key":"f3803c3f2607f6d4","at":"+920","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"}
++{"key":"f3803c3f2607f6d4","at":"+920","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
 +{"key":"f886b856ee80e887","at":"+820,10","box":"b","what":"Slice 6: a folded spread on the question's box, for the question frame to lay it out (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
-+]
+ ]
 diff --git a/docs/plans/switch-ledger/src/components/student/TestCycleCard.jsx.json b/docs/plans/switch-ledger/src/components/student/TestCycleCard.jsx.json
 index d5c1b280a..3500ae593 100644
 --- a/docs/plans/switch-ledger/src/components/student/TestCycleCard.jsx.json
@@ -227,7 +231,7 @@ index b6b59bb1a..ef3a629da 100644
            session={session}
            questionInstance={questionInstance}
 diff --git a/src/components/student/SectionRecoveryRunner.jsx b/src/components/student/SectionRecoveryRunner.jsx
-index 4d4002b12..908fb5c93 100644
+index 5f432ced6..539c57227 100644
 --- a/src/components/student/SectionRecoveryRunner.jsx
 +++ b/src/components/student/SectionRecoveryRunner.jsx
 @@ -185,7 +185,7 @@ function RecoveryHeader({ label, subtitle, onExit }) {
@@ -239,7 +243,7 @@ index 4d4002b12..908fb5c93 100644
      </header>
    );
  }
-@@ -495,7 +495,7 @@ function PracticeRunner({ assignment, entry, studentId, studentProfile, teacherQ
+@@ -499,7 +499,7 @@ function PracticeRunner({ assignment, entry, studentId, studentProfile, teacherQ
      ? { ...stepRecord, status: outcome.isCorrect ? 'correct' : 'expired', attemptCount: maximumAttempts }
      : stepRecord;
    return (
@@ -248,7 +252,7 @@ index 4d4002b12..908fb5c93 100644
        <RecoveryHeader label={`${entry.label} practice`} subtitle={`Show what you know. ${RECOVERY_PRACTICE_ONE_ANSWER} Each fresh question counts once.`} onExit={onExit} />
        <div style={{ ...panelStyle, display: 'grid', gap: 8 }}>
          <RecoveryMasteryMeter percent={entry.masteryPercent} />
-@@ -817,7 +817,16 @@ function AssessmentRunner({ assignment, entry, studentId, studentProfile, onExit
+@@ -821,7 +821,16 @@ function AssessmentRunner({ assignment, entry, studentId, studentProfile, onExit
    const currentSubmitted = submittedIds.has(current.itemId);
    const currentUnavailable = Boolean(unavailable[current.itemId]) && !responses[current.itemId];
    return (
