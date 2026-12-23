@@ -38,7 +38,9 @@ Full hash `716113f5d0452951832e8eec3ae37fb07db82e22`. **All twelve apply unchang
 3. CI's 38 emulator suites, one at a time.
 4. 24 finished jobs that open those tools or the Pre-Flight review without marking a step: ratchet; contrast and targets; contrast dark; keyboard and names; math tools lab, contrast dark; teacher large text, 3 parts; teacher screen sweep, 3 parts; large text, 3 parts; focus not obscured; keyboard sweep, 4 parts; readability; forced colours, 4 jobs. The lead's addition of 18:27 settles that they run again; none is left out. Their earlier results stay above as evidence for their own mains.
 
-Five finished jobs stand where they are: `teacher-case-review`, `district-id`, `teams-family-emails`, `accommodation-review`, new teacher view.
+5. The last five finished jobs, so that nothing rests on my reading of a driver: `teacher-case-review` (its response inspector shows a step-algebra answer), `district-id`, `teams-family-emails`, `accommodation-review`, new teacher view. Then all 69 pull-request jobs have run on this one `main`.
+
+`pass3-secure-screens`, which the lead added at 18:29, was already among the 40.
 
 ## 23 December 2026, 17:25 UTC: `main` moved an eighth time, to `6cfea1a5890e`; what is still missing against CI's own list
 
