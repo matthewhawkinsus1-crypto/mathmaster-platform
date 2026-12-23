@@ -2,6 +2,25 @@
 
 Branch `claude/lane-ll-audit-browser-walk`. Newest first. Findings only; nothing in the product was changed.
 
+## 2026-12-23, S1 checked: FIXED. The cure is sound as an offered draft, with nothing open from this audit
+
+**Read and run:** `1e75a77c0` on `claude/lane-safari-firefox-walk`, over `main` `e9327740c`.
+
+| Patch | sha256 | Tree |
+|---|---|---|
+| `open-on-older-safari.patch` | `528e9489e13a…` | `7753abae73ad` |
+| `device-too-old-notice.patch` | `597c52a94c0c…` | `1b4d75a5f771` over the cure |
+
+Sums and these trees match the lane's message. I did not check the notice's tree without the cure.
+
+- **What changed since the cut I audited:** the script's address now ends in the first 8 characters of the file's own sha256, and the tests follow it. The stand-in file is byte for byte the same, so the fourth verdict's comparisons still hold.
+- **It cannot be forgotten:** I changed the file and left the address, and the test went red.
+- **Why it cures S1:** the page names the exact copy it needs, so an old copy kept by a device is not used. No change to `firebase.json` is needed.
+- **In the browser, both patches together, real sign-in on the emulators, old devices imitated:** see the fourth verdict's table; the same results on this cut. The iPadOS 15.8 level gets in, student and teacher, and asks for the file by its new address. The 15.3 level gets the notice. Today's browser gets in and never asks for the file.
+- Tests 15 of 15 with both patches. `index.html` with the cure alone: 2,341 bytes compressed, +110 on main by my measure (the lane says +107).
+
+Still needed, as before: the integrator for `vite.config.js` and `index.html`, the owner's yes and words, and one real iPad on iPadOS 15.8.
+
 ## 2026-12-23, R6 checked again: FIXED
 
 `differences.mjs` at `162ee41b0` (the fix is in `517cb7392`). I planted the faults of the third verdict again, in one saved Chromium walk at 1366x768, with `plant-comparison-faults.py`.
