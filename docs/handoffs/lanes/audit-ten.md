@@ -37,11 +37,13 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Tool-sample 13b `f561f90a612f…`, in place of 13 on a main with #944 | **TAKE**. The same lines as 13 outside the ledger records. On main `0d0883f23` with #946: ledger 0 after each of 12, 13b, 14 and 15, lint 0. **Full run** of 2, 6, 10 to 12, 13b, 14 and 15 on that main, tree `0ef74fe77a54`: 22,382 tests, 0 fail, 2 skipped; tool tests 2,047 of 2,047 |
 | Tool-sample 14, EMPTY-BOX-IS-EMPTY, second cut `1f2faadd45e9…`, on 13 | **TAKE only with its checks**: use 14b, the next row. My earlier TAKE missed two browser checks that this cut turns red. The lane's full run on tree `67803533c5dc` is clean, 22,313 tests, 0 fail, and 704 of 704 on the emulator. The older test is brought up to date and is no looser. The look of the screens is for audit eight. Replaces `c00a766f7982…` |
 | Tool-sample 14b `becf86958ff5…` in place of 14, or `9c3e72f1a798…` on top of #954; tree `e4f8b7afb528` | **TAKE**, final. Tests only, over 14. My full run on this tree is clean: 22,387 tests, 22,385 pass, 0 fail, 2 skipped. The line it owed is 14-FOLLOW-UP `363a592a43fd…`, tree `e99aeb9b904e`: **TAKE**, the same line I tested |
-| ROW-533-534, second cut `52bb841b56bb…`, on main `716113f5d045`, tree `2645da491ac0` | **TAKE**, once the lane's full run is clean and the owner says yes. What was owed is done. Replaces `55b685d7d8e8…`. Hosting only |
-| ROW-546, third cut `530dd48db109…`, on top of ROW-533-534, tree `ee574ea4a09a` | **TAKE**, once the lane's full run is clean and the owner says yes. Must land together with ROW-533-534. Replaces `9aa5daa35d36…`. Hosting only |
+| ROW-533-534, second cut `52bb841b56bb…`, on main `716113f5d045`, tree `2645da491ac0` | **TAKE**, once the lane's full run is clean and the owner says yes. What was owed is done. Replaces `55b685d7d8e8…`. Hosting only **Full run clean** on tree `1ca38f591f7c`: 22,687 tests, 0 failed, 2 skipped; emulator 710 of 710 (the lane's report). Only the owner's yes is left |
+| ROW-546, third cut `530dd48db109…`, on top of ROW-533-534, tree `ee574ea4a09a` | **TAKE**, once the lane's full run is clean and the owner says yes. Must land together with ROW-533-534. Replaces `9aa5daa35d36…`. Hosting only **Full run clean** on tree `1ca38f591f7c`: 22,687 tests, 0 failed, 2 skipped; emulator 710 of 710 (the lane's report). Only the owner's yes is left |
 | ROW-549, second cut `03e062de413d…`, marking of an absolute value over a number | **TAKE**, once the lane's full run is clean. Same code as `c9da5983f479…`, one test more. Needs a Functions deploy, with or before Hosting |
 | ROW-554 `363033d4161d…`, fractions in the polynomial workshop's lists | **TAKE**, once the lane's full run is clean. Needs a Functions deploy, with or before Hosting |
 | ROW-555, second cut `bba1e1a63585…`, fractions in three more list boxes | **TAKE**, once the lane's full run is clean. Replaces `8367c20feed4…`. Needs a Functions deploy, with or before Hosting |
+| 954-MEND `81f841487896…`, the teacher-screen check on #954 | **TAKE.** The check is not weaker. #954's head `d7198e8d83ab` has exactly this tree |
+| ROW-BRIDGE-SMALL-VALUES `14aeb2f39c43…`, small answers in the exponent and logarithm tool | **TAKE WITH CHANGES**: one test owed for the tool's own screen. Needs a Functions deploy, with or before Hosting |
 | PR-959-THEN-FIX-TOOL-TEST `14c36660ad0b…`, on #959's head `81455e25d781`, tree `443052eec764` | **TAKE.** A test only. The tool-test job passes with it: 2,031 of 2,031 |
 | ANSWER-CHECK-8, third cut `a87985795e44…`, last of fifteen on main `5083a3cd6`, tree `b0a9565f9bcd` | **TAKE**, final: the lane's full run on that tree is clean (22,614 tests, 0 fail), and with it the fourteen before it. Two narrow gaps to close before anything loads it; nothing does today. Replaces `73895623595f…` |
 | ANSWER-CHECK-9 `946e4a7e7612…`, the polynomial workshop, on top of the fifteen, tree `e71adc169177` | **TAKE**, once the lane's full run on that tree is clean. Three small things before anything loads it; nothing does today |
@@ -1289,6 +1291,29 @@ Records only: of its 45 files, two ledger records differ from the patch I passed
 - One change from right to wrong, and it is right: `1, 1/2, 2` for x + 2. The fraction was skipped before.
 - `1, 3/0, 2` still passes, as on main. I would not cut the patch again for that.
 - 118 of 118 workshop tests; my fault is red.
+
+## 954-MEND (`81f841487896…`): TAKE
+
+On `96ae078d0775`, tree `c20a65d43b1d`; #954's head now has that tree. The real screen check for Secure Exams, desktop and phone: without it, exit 1, and `delete` and `preview` are never reached; with it, exit 0, five scenes at both sizes, no rule broken. Contract test 26 of 26.
+
+| My fault in the monitor | Result |
+| --- | --- |
+| Pause never offered; Submit missing | screen check red |
+| Pause hard to read | red, in the new scene only |
+| Pause offered on a test not started | screen check green, `proctorMonitorButtons.test.mjs` red |
+| Refresh does nothing | green: the monitor reloads itself every 10 seconds. Nothing tested it before either |
+
+## ROW-BRIDGE-SMALL-VALUES (`14aeb2f39c43…`): TAKE WITH CHANGES
+
+I built it on #954 joined with main, not on the lane's join.
+
+- **The mark.** 24,000 random questions in all five views, today's marker against this one: 0 answers newly right, 2,662 newly wrong, all from small values. Every case in my table comes out by the rule: 0.01 or 5% of the value, whichever is smaller. A true answer of 0 still takes `0` and `0.0`.
+- **The screen.** The marker accepts every number the screen would print down to 10⁻¹², and all 3,472 answers I read out of the worked solutions (136 questions gave my script nothing to read). 2,052 of 2,052 tool tests, lint 0.
+- **Owed: a test that the tool's own screen uses the new rounding.** With the screen put back to four places, all my tests stayed green, and a copied answer would be marked wrong for 72 of 198 powers. The new test checks the rounding function, not that the tool calls it.
+- Asked for, not a condition: a case each for a tiny value known exactly in the argument, inverse and composition boxes, and for the leftover near zero in the composition's y. Taking each out turns nothing red.
+- **The owner's choice:** one-digit roundings of small values, such as 0.02 for 1/64, turn wrong.
+- The edited old expectations: 0.045 and 0.0499 for 0.04 were the fault itself, more than 5% away. The new ones are stricter there and equal from 0.2 up.
+- Not run by me: the full suite, the build, the tool in a browser.
 
 ## ROW-555, second cut (`bba1e1a63585…`): TAKE
 
