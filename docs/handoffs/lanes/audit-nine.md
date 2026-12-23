@@ -103,7 +103,20 @@ Each changes the usual view, so each also needs the owner's yes.
 
 ## The landing order on main `c9734b4b6bbe`: #901, #925, #926 and #928 TAKE, in that order, once CI's full run passes on each
 
-**Newest: main `7ce89961f5ce` (#951 is in). These are the trees that count now:**
+**Newest: #901 is on main (`5083a3cd6aac`, tree `ce4a24d0e017`, the one agreed). The next three heads are pushed, and I confirm them:**
+
+| Order | Head | Tree |
+| --- | --- | --- |
+| #964, the wording pull request | `1c57276be9a9` | `e4d9041d44ce` |
+| #925 | `4d98568f4bc8` | `0b89255fea6d` |
+| #926, with the roster fix | `5b741a6d9f5f` | `74a92766b67d` |
+| #958, not pushed yet | | `272a602a8726` |
+
+- I fetched each head and merged them onto main in this order: no conflict, the same trees, ledger exit 0 at each step, and also with each head read against today's main.
+- Each head contains the one before, so they must land in this order, by merge commits and not by squash. #958 waits until #926 is on main.
+- **TAKE each once its full CI run passes.** The titles of #925 and #926 still begin with "HOLD".
+
+**Before that, main `7ce89961f5ce` (#951 is in):**
 
 | Our four first, then #958 | Tree | #958 first | Tree |
 | --- | --- | --- | --- |
