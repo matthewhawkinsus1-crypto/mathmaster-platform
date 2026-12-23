@@ -41,6 +41,13 @@ Seven files clash, all between `main` and the preview, none through the set:
 
 **The red: "the video school keeps every record it had"** (`demoSchoolSupportWords.test.mjs`, from `DEMO-TRUE-SCREENS-2`). It pins a fingerprint. Since #951 (`main` `7ce89961f5ce`) the product's grader keeps one more field, `algebraState.progress`, on step-algebra answers: 25 of them, in 11 records of that school. With the field taken out, the records are the old ones exactly; and it is there without the set too. **The change:** `VIDEO_SCHOOL` becomes `702 0a6112725da4ffbca7707118d5c92aaa0c78f6d826ee18256923abb62c4994c6`, in a small patch of its own, last, to go in only with that `main` or a later one. Dropping the field inside the test would loosen it.
 
+**The lane's cut of it, `DEMO-VIDEO-SCHOOL-STEP-CREDIT`** (`a56f96d12fac5193ecd3cc95bf663ed5b7c15728a1bf0eed382b2fb146daf3a9`), 20:43 UTC: **TAKE WITH CHANGE, one sentence of a comment.** Last, and only with `main` `7ce89961f5ce` or later. On the scratch merge: tree `3520a7ae737cd1afffc09d6a9d5a288c911a112f`, 3 of 3.
+
+- It holds two numbers: the records as they are now, and the old number, unmoved, for the same records without the new field. That is stricter than the one number I asked for. The lane worked the value out for itself; it is mine too.
+- **The change:** its comment says "No screen reads it." No screen shows the field, but the step solver uses it to credit a student's next step (`StepByStepAlgebraCore.jsx`, `saveStep`). Put: "No screen shows it; the step solver uses it to credit the next step."
+- My faults, all red: the field holding another value; one student's name changed; the second number taken without one field more. On the older `main` it is red, as its note says.
+- **The owner's word:** the comment above the number says the owner speaks first if it moves. The old number does not move. The lane has asked the lead.
+
 Now the 32 moved jobs and the 14 repeats run there, each labelled "scratch merge, tree `6a735a318d23`".
 
 ### 23 December 2026, 17:40 UTC: `DEMO-ONE-AT-A-TIME`, the twentieth: TAKE
