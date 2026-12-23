@@ -42,8 +42,8 @@ new ones there yet:** see the first line under "To know before merging".
 
 **To know before merging**
 
-- **Nobody imports new numbers yet.** First a second patch must be on main and released: secure Test questions stay out of practice
-  and live games.
+- **Nobody imports new numbers yet.** First TEST-QUESTIONS-APART (`../test-questions-apart/`) must be on main and released: secure
+  Test questions stay out of practice and live games.
 - **When the hold ends, a Test day that passed in the meantime counts as missed.** Those students go to the Retest, with its cap on the grade. To give them the Test itself, the teacher sets a new day, before they start the Retest.
 - The closing time for Corrections and the Retest is not moved by the hold. If it passes, the teacher sets a new one.
 - A Retest made before the hold still blocks the review of the first Test, as today, until that Retest is done.

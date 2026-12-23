@@ -1,0 +1,610 @@
+diff --git a/docs/plans/switch-ledger/functions/lib/testOnlyQuestions.js.json b/docs/plans/switch-ledger/functions/lib/testOnlyQuestions.js.json
+new file mode 100644
+index 000000000..31bec3283
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/testOnlyQuestions.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"05bf69d4aad15b6a","at":"+1,35 (added)","box":"d","what":"Secure Test questions stay out of practice and live games"}
++]
+diff --git a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+new file mode 100644
+index 000000000..fb2e8410c
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+@@ -0,0 +1,9 @@
++[
++{"key":"40f24a9b025e4cde","at":"+15","box":"d","what":"Secure Test questions stay out of practice and live games"},
++{"key":"43fc3f264e2e3114","at":"+3790,2","box":"d","what":"Secure Test questions stay out of practice and live games"},
++{"key":"8d704f216ac69c5d","at":"+668,2","box":"d","what":"Secure Test questions stay out of practice and live games"},
++{"key":"8f559ed3e248e997","at":"+211","box":"d","what":"Secure Test questions stay out of practice and live games"},
++{"key":"b037b66143d5aed3","at":"+4076,2","box":"d","what":"Secure Test questions stay out of practice and live games"},
++{"key":"b9f32663bd863767","at":"+181,11","box":"d","what":"Secure Test questions stay out of practice and live games"},
++{"key":"e3e395fce911e9aa","at":"+1445,3","box":"d","what":"Secure Test questions stay out of practice and live games"}
++]
+diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+index fce4718c9..3eedf9c10 100644
+--- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+@@ -1,8 +1,14 @@
+ [
++{"key":"0041e0678f854812","at":"+42","box":"d","what":"Secure Test questions stay out of practice and live games"},
++{"key":"00e071a8377d55ab","at":"+2677","box":"d","what":"Secure Test questions stay out of practice and live games"},
++{"key":"066eb94ddc0293a4","at":"+2593,3","box":"d","what":"Secure Test questions stay out of practice and live games"},
++{"key":"4d63f88afbafea7a","at":"+2668,2","box":"d","what":"Secure Test questions stay out of practice and live games"},
+ {"key":"51f1fd9cea633622","at":"+3722","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
+ {"key":"5ef3e92a302c56d6","at":"+1504,81","box":"b","what":"suggestMyGoals, setMyGoal and getMyGoal: behind studentGoals (off), the known-district check (stamping off as shipped refuses too), a deactivated row refused, and setMyGoal also behind GOAL_WRITES_UNLOCKED (false until merges and resets handle goals, S1b)"},
+ {"key":"65295229dae7d77e","at":"+3646,17","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
+ {"key":"690caaf76916af78","at":"+3718,3","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
++{"key":"6c97959e4100454f","at":"+1150,2","box":"d","what":"Secure Test questions stay out of practice and live games"},
++{"key":"6cb1f0ca5399837a","at":"+2379,3","box":"d","what":"Secure Test questions stay out of practice and live games"},
+ {"key":"704892679ed1b335","at":"+10","box":"c","what":"Timestamp joins the firebase-admin/firestore import, for the words' time-to-live date; nothing else reads it"},
+ {"key":"92f340791b34f2d6","at":"+3705,3","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
+ {"key":"a398d5803f40f38f","at":"+16,2","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+diff --git a/docs/plans/switch-ledger/notes/test-questions-apart.md b/docs/plans/switch-ledger/notes/test-questions-apart.md
+new file mode 100644
+index 000000000..a04e31cfa
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/test-questions-apart.md
+@@ -0,0 +1,3 @@
++# Secure Test questions stay out of practice and live games
++
++Box (d), a fix with no switch: it takes nothing from a student that was ever meant for them. Asked for by the integrator on 23 December 2026, after an audit. `tests/integration/myPathJourney/testQuestionsApart.test.mjs` drives the real callables; `tests/platform/testQuestionsApart.test.mjs` pins the rule and its readers. Every skill keeps the practice questions it had.
+diff --git a/docs/plans/switch-ledger/src/platform/path/pathBankSimulationService.js.json b/docs/plans/switch-ledger/src/platform/path/pathBankSimulationService.js.json
+new file mode 100644
+index 000000000..e69d7ce0e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/path/pathBankSimulationService.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"b90df72f486634c4","at":"+27,2","box":"d","what":"Secure Test questions stay out of practice and live games"},
++{"key":"c3b26d3ca666cbf0","at":"+19,4","box":"d","what":"Secure Test questions stay out of practice and live games"}
++]
+diff --git a/functions/lib/testOnlyQuestions.js b/functions/lib/testOnlyQuestions.js
+new file mode 100644
+index 000000000..bb0741338
+--- /dev/null
++++ b/functions/lib/testOnlyQuestions.js
+@@ -0,0 +1,35 @@
++"use strict";
++
++/*
++ * SECURE TEST QUESTIONS STAY OUT OF PRACTICE AND LIVE GAMES.
++ *
++ * Secure Tests, My Math Path and Live Challenge read one question bank. A
++ * document authored for a secure Test says so in `activityRole`. Every reader
++ * that hands a bank question to a student for practice or a game asks here
++ * first. The Test Cycle (issuing a Test, its retest, its Corrections) reads the
++ * bank by the ids its own blueprint names and does not come through here.
++ */
++
++/** Is this bank document authored for a secure Test? A document with no role is practice, as before. */
++const isTestOnlyQuestion = (question) => String(question?.activityRole ?? "").trim().toLowerCase() === "test";
++
++/**
++ * Up to `size` bank documents of `query` that practice may use, in document-id
++ * order. A plain limit counts Test documents too, so a skill with many of them
++ * would push its practice questions out of the window. With none on the skill
++ * this is the same single read of `size` documents as a plain limit.
++ */
++async function practiceBankWindow(query, size) {
++  const kept = [];
++  let page = await query.limit(size).get();
++  for (;;) {
++    const practice = page.docs.filter((snapshot) => !isTestOnlyQuestion(snapshot.data()));
++    kept.push(...practice);
++    const skipped = page.docs.length - practice.length;
++    if (!skipped || kept.length >= size) return kept.slice(0, size);
++    // eslint-disable-next-line no-await-in-loop
++    page = await query.startAfter(page.docs[page.docs.length - 1]).limit(size - kept.length).get();
++  }
++}
++
++module.exports = { isTestOnlyQuestion, practiceBankWindow };
+diff --git a/functions/liveChallengeFunctions.js b/functions/liveChallengeFunctions.js
+index 1f4b0a748..837aa09d1 100644
+--- a/functions/liveChallengeFunctions.js
++++ b/functions/liveChallengeFunctions.js
+@@ -14,6 +14,7 @@ const { onCall, HttpsError } = require("firebase-functions/v2/https");
+ const { onSchedule } = require("firebase-functions/v2/scheduler");
+ const logger = require("firebase-functions/logger");
+ const challengeSampling = require("./lib/challengeSampling");
++const { isTestOnlyQuestion } = require("./lib/testOnlyQuestions");
+ const authLib = require("./lib/auth");
+ const mathPath = require("./lib/mathPath");
+ const {
+@@ -179,6 +180,17 @@ const questionStyleLabel = (style) => (
+       : ""
+ );
+ 
++/**
++ * One bank question by id for a live round, or null when there is none to play:
++ * the document is gone, or it is a secure Test question (lib/testOnlyQuestions.js).
++ * A game or dry run made earlier may still name such an id.
++ */
++async function readChallengeBankQuestion(db, questionId) {
++  const snapshot = await db.collection("pathQuestionBank").doc(questionId).get();
++  const question = snapshot.exists ? (snapshot.data() || {}) : null;
++  return question && !isTestOnlyQuestion(question) ? question : null;
++}
++
+ async function loadChallengeCandidates(db, { courseId, standardCode, questionStyle = "any", roundSeconds = null, timingMode = "timed" }) {
+   const challenge = await liveChallengeRules();
+   const { difficulty } = await liveChallengeEngine();
+@@ -198,6 +210,7 @@ async function loadChallengeCandidates(db, { courseId, standardCode, questionSty
+   const candidates = sampledDocs
+     .map((questionDoc) => ({ id: questionDoc.id, ...questionDoc.data() }))
+     .filter((question) => question.active !== false)
++    .filter((question) => !isTestOnlyQuestion(question))
+     .filter((question) => normalized !== "mixed" || String(question.courseId || courseId) === courseId)
+     // TWO SEPARATE GATES, ON PURPOSE.
+     //
+@@ -654,9 +667,8 @@ function liveChallengeQuestionPlanner(mode) {
+ }
+ 
+ async function buildLiveChallengePublicQuestion(db, { roomId, roundIndex, questionId, authoredQuestion = null, solutionSink = null }) {
+-  const snapshot = authoredQuestion ? null : await db.collection("pathQuestionBank").doc(questionId).get();
+-  if (!authoredQuestion && !snapshot.exists) throw new HttpsError("failed-precondition", "A Live Challenge question is no longer in the secure bank.");
+-  const authored = authoredQuestion || snapshot.data() || {};
++  const authored = authoredQuestion || await readChallengeBankQuestion(db, questionId);
++  if (!authored) throw new HttpsError("failed-precondition", "A Live Challenge question is no longer in the secure bank.");
+   // A bank record may be a generator template. Live Challenge must instantiate
+   // it on the server exactly as My Math Path does; grading reconstructs the
+   // same draw from this deterministic seed, so the browser never chooses the
+@@ -1438,9 +1450,9 @@ exports.gradeChallengeDryRunResponse = onCall(withCallerDistrict("gradeChallenge
+   // The same seed the public question was built from, so the teacher is graded
+   // against the draw they were actually shown.
+   const authoredQuestion = dryRun.roundQuestions?.[roundIndex] || null;
+-  const snapshot = authoredQuestion ? null : await db.collection("pathQuestionBank").doc(questionId).get();
+-  if (!authoredQuestion && !snapshot.exists) throw new HttpsError("failed-precondition", "That question is no longer in the secure bank.");
+-  const instantiated = await mathPath.instantiateQuestion(authoredQuestion || snapshot.data() || {}, `challenge|${ref.id}|${roundIndex}|${questionId}`);
++  const authored = authoredQuestion || await readChallengeBankQuestion(db, questionId);
++  if (!authored) throw new HttpsError("failed-precondition", "That question is no longer in the secure bank.");
++  const instantiated = await mathPath.instantiateQuestion(authored, `challenge|${ref.id}|${roundIndex}|${questionId}`);
+   if (!instantiated.question) throw new HttpsError("failed-precondition", "That question could not be regenerated.");
+   const plan = await mathPath.buildIssuePlan(instantiated.question);
+   if (!plan.issuable) throw new HttpsError("failed-precondition", "That question can no longer be securely graded.");
+@@ -3797,9 +3809,8 @@ exports.reportLiveChallengeProgress = onCall(withCallerDistrict("reportLiveChall
+     speedInfluencePercent = await liveChallengeSpeedInfluence(db, engine, roomId, room);
+     const questionId = privateState.questionIds?.[roundIndex];
+     const privateAuthored = privateState.roundQuestions?.[roundIndex] || null;
+-    const questionSnapshot = !privateAuthored && questionId ? await db.collection("pathQuestionBank").doc(questionId).get() : null;
+-    if (privateAuthored || questionSnapshot?.exists) {
+-      const authored = privateAuthored || questionSnapshot.data() || {};
++    const authored = privateAuthored || (questionId ? await readChallengeBankQuestion(db, questionId) : null);
++    if (authored) {
+       const instantiated = await mathPath.instantiateQuestion(authored, `challenge|${roomId}|${roundIndex}|${questionId}`);
+       const plan = instantiated.question ? await mathPath.buildIssuePlan(instantiated.question) : null;
+       if (plan?.issuable && plan.privateGrading?.pathToolId === "stepAlgebra") {
+@@ -4086,9 +4097,8 @@ exports.submitLiveChallengeResponse = onCall(withCallerDistrict("submitLiveChall
+ 
+   const questionId = privateState.questionIds?.[submittedRound];
+   const privateAuthored = privateState.roundQuestions?.[submittedRound] || null;
+-  const questionSnapshot = !privateAuthored && questionId ? await db.collection("pathQuestionBank").doc(questionId).get() : null;
+-  if (!privateAuthored && !questionSnapshot?.exists) throw new HttpsError("failed-precondition", LIVE_CHALLENGE_QUESTION_UNAVAILABLE);
+-  const authored = privateAuthored || questionSnapshot.data() || {};
++  const authored = privateAuthored || (questionId ? await readChallengeBankQuestion(db, questionId) : null);
++  if (!authored) throw new HttpsError("failed-precondition", LIVE_CHALLENGE_QUESTION_UNAVAILABLE);
+   const seedKey = `challenge|${roomId}|${submittedRound}|${questionId}`;
+   const instantiated = await mathPath.instantiateQuestion(authored, seedKey);
+   if (!instantiated.question) throw new HttpsError("failed-precondition", LIVE_CHALLENGE_QUESTION_UNAVAILABLE);
+diff --git a/functions/mathPathFunctions.js b/functions/mathPathFunctions.js
+index c7de513e4..f302bbb9b 100644
+--- a/functions/mathPathFunctions.js
++++ b/functions/mathPathFunctions.js
+@@ -41,6 +41,7 @@ const pathSessionLock = require("./lib/pathSessionLock");
+ const favourableMastery = require("./lib/favourableMastery");
+ const weeklyPathSync = require("./lib/weeklyPathSync");
+ const ccmrAssignmentBank = require("./lib/ccmrAssignmentBank");
++const { isTestOnlyQuestion, practiceBankWindow } = require("./lib/testOnlyQuestions");
+ const {
+   ASVAB_PATH_SEED_FILE,
+   CLASS_COLLECTION,
+@@ -1154,6 +1155,8 @@ function normalizePathAssessmentFramework(value) {
+ }
+ 
+ function pathQuestionMatchesFramework(question = {}, assessmentFramework = null) {
++  // A secure Test question is never practice, and never counts as practice coverage.
++  if (isTestOnlyQuestion(question)) return false;
+   const authoredFramework = String(question?.assessmentContext?.framework || "course");
+   if (assessmentFramework) {
+     return authoredFramework === assessmentFramework && question?.assessmentContext?.examStyle !== false;
+@@ -2387,11 +2390,9 @@ exports.startMyMathPathSession = onCall(withCallerDistrict("startMyMathPathSessi
+   // exam-style families. The ordinary TEKS coverage index is intentionally not
+   // enough: crosswalk overlap is not direct assessment evidence.
+   if (assessmentFramework) {
+-    const frameworkSnapshot = await db.collection("pathQuestionBank")
+-      .where("alignmentKeys", "array-contains", targetAlignmentKey)
+-      .limit(40)
+-      .get();
+-    const frameworkRecords = frameworkSnapshot.docs
++    const frameworkDocs = await practiceBankWindow(db.collection("pathQuestionBank")
++      .where("alignmentKeys", "array-contains", targetAlignmentKey), 40);
++    const frameworkRecords = frameworkDocs
+       .map((questionDoc) => ({ id: questionDoc.id, ...questionDoc.data() }))
+       .filter((question) => question.active !== false)
+       .filter((question) => pathQuestionMatchesFramework(question, assessmentFramework));
+@@ -2605,11 +2606,9 @@ exports.issueNextQuestion = onCall(withCallerDistrict("issueNextQuestion", (requ
+     // not from a remediation excursion. A course bridge inside SAT/ACT/TSIA2
+     // must not make the session look untracked. Read a broad bounded slice so
+     // legacy and replacement families are both visible during a bank refresh.
+-    const targetReleaseSnapshot = await db.collection("pathQuestionBank")
+-      .where("alignmentKeys", "array-contains", session.target.alignmentKey)
+-      .limit(200)
+-      .get();
+-    const targetFrameworkRecords = targetReleaseSnapshot.docs
++    const targetReleaseDocs = await practiceBankWindow(db.collection("pathQuestionBank")
++      .where("alignmentKeys", "array-contains", session.target.alignmentKey), 200);
++    const targetFrameworkRecords = targetReleaseDocs
+       .map((questionDoc) => ({ id: questionDoc.id, ...questionDoc.data() }))
+       .filter((question) => question.active !== false)
+       .filter((question) => pathQuestionMatchesFramework(question, session.assessmentFramework));
+@@ -2682,8 +2681,8 @@ exports.issueNextQuestion = onCall(withCallerDistrict("issueNextQuestion", (requ
+   // exactly the bug that made live sessions non-adaptive.
+   const activeDisplayCode = mathPath.displayAlignmentKey(session.currentSkillCode || targetDisplayCode);
+   const activeAlignmentKey = mathPath.canonicalAlignmentKey(activeDisplayCode);
+-  const [bankSnapshot, masterySnapshot, rosterSnapshot, courseSettingsSnapshot] = await Promise.all([
+-    db.collection("pathQuestionBank").where("alignmentKeys", "array-contains", activeAlignmentKey).limit(40).get(),
++  const [bankDocs, masterySnapshot, rosterSnapshot, courseSettingsSnapshot] = await Promise.all([
++    practiceBankWindow(db.collection("pathQuestionBank").where("alignmentKeys", "array-contains", activeAlignmentKey), 40),
+     db.collection("studentMasteryProfiles").doc(studentId).get(),
+     db.collection("grades").doc(studentId).get(),
+     getSharedSetting(db, "courseProfiles"),
+@@ -2691,7 +2690,7 @@ exports.issueNextQuestion = onCall(withCallerDistrict("issueNextQuestion", (requ
+   // Every candidate is screened by the Path Tool Contract before it can be
+   // chosen. A question whose tool has no server grader is skipped here rather
+   // than issued in a weaker form.
+-  const bankRecords = bankSnapshot.docs
++  const bankRecords = bankDocs
+     .map((questionDoc) => ({ id: questionDoc.id, ...questionDoc.data() }))
+     .filter((question) => question.active !== false);
+   const buildFrameworkPlans = async (framework) => Promise.all(bankRecords
+diff --git a/src/platform/path/pathBankSimulationService.js b/src/platform/path/pathBankSimulationService.js
+index 19902fc9f..796c6a4a8 100644
+--- a/src/platform/path/pathBankSimulationService.js
++++ b/src/platform/path/pathBankSimulationService.js
+@@ -16,11 +16,16 @@ import { createPathBankSnapshotCache } from './pathBankSnapshotCache.js';
+ // dead end on remediation. At the current bank size this is comfortably small
+ // for a teacher-only QA screen, and the short cache prevents repeat downloads.
+ 
++// A question written for a secure Test is not practice: the server issues none
++// in My Math Path (functions/lib/testOnlyQuestions.js), so the simulator shows none.
++const isTestOnlyQuestion = (entry) => String(entry?.activityRole ?? '').trim().toLowerCase() === 'test';
++
+ const loadActivePathBank = async () => {
+   const snapshot = await getDocs(collection(db, 'pathQuestionBank'));
+   return snapshot.docs
+     .map((entry) => ({ id: entry.id, ...entry.data() }))
+-    .filter((entry) => entry.active !== false);
++    .filter((entry) => entry.active !== false)
++    .filter((entry) => !isTestOnlyQuestion(entry));
+ };
+ 
+ // Reused for 60 seconds, and released — not merely ignored — when they end:
+diff --git a/tests/integration/myPathJourney/testQuestionsApart.test.mjs b/tests/integration/myPathJourney/testQuestionsApart.test.mjs
+new file mode 100644
+index 000000000..08fbe64ed
+--- /dev/null
++++ b/tests/integration/myPathJourney/testQuestionsApart.test.mjs
+@@ -0,0 +1,239 @@
++// Secure Test questions stay out of practice and live games, through the real
++// callables against a real Firestore (lib/testOnlyQuestions.js).
++//
++// HOW TO RUN:  npm run test:my-path-journey:emulator
++//
++// The made-up questions here belong to no Test. The bundled secure families are
++// loaded by file and only their ids are ever printed.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { randomUUID } from 'node:crypto';
++import { readFileSync, readdirSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { db, emptyProject, fns } from './journeyHarness.mjs';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
++const require = createRequire(import.meta.url);
++
++assert.ok(
++  process.env.FIRESTORE_EMULATOR_HOST,
++  'FIRESTORE_EMULATOR_HOST must be set — run this through firebase emulators:exec, never against a real project.',
++);
++
++const { ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/lib/auth.js'));
++const { compilePathRecordForStorage } = require(path.join(repo, 'functions/lib/pathFirestoreShape.js'));
++const bank = db.collection('pathQuestionBank');
++
++const signedIn = (uid, token, data) => ({ auth: { uid, token: { email_verified: true, ...token } }, data, rawRequest: { headers: {} } });
++const asStudent = (studentId, data) => signedIn(`${studentId}-uid`, { role: 'student', studentId, email: `${studentId}@example.com` }, data);
++const asTeacher = (email, data) => signedIn(`${email}-uid`, { role: 'teacher', email }, data);
++const asRoot = (data) => signedIn('stay-out-root', { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL }, data);
++const call = (name, request) => fns[name].run(request);
++const refusal = (promise) => promise.then(() => null, (error) => ({ code: error?.code, message: error?.message }));
++
++/* --- the bank ------------------------------------------------------------- */
++
++// The files of this folder run one at a time on one emulator; each starts from an empty project.
++await emptyProject();
++
++const stored = (item) => {
++  const { ok, document, errors } = compilePathRecordForStorage(item);
++  assert.ok(ok, `${item.id}: ${JSON.stringify(errors)}`);
++  return document;
++};
++// Twenty at a time: some families are large, and the emulator never answers a write over 4 MB.
++const put = async (items) => {
++  for (let start = 0; start < items.length; start += 20) {
++    const batch = db.batch();
++    items.slice(start, start + 20).forEach((item) => batch.set(bank.doc(item.id), stored(item)));
++    await batch.commit(); // eslint-disable-line no-await-in-loop
++  }
++};
++const emptyBank = async () => {
++  const { docs } = await bank.get();
++  for (let start = 0; start < docs.length; start += 400) {
++    const batch = db.batch();
++    docs.slice(start, start + 400).forEach((entry) => batch.delete(entry.ref));
++    await batch.commit(); // eslint-disable-line no-await-in-loop
++  }
++};
++const madeUp = (id, { role = 'practice', skill = 'A.5A', courseId = 'algebra1', index = 1 } = {}) => ({
++  id, active: true, courseId, alignmentKeys: [`texas:${skill}`], familyId: `mathmaster:${skill}:stay-out:${id}`, familyVersion: 1,
++  questionType: 'response', ...(role === null ? {} : { activityRole: role }), difficultyBand: 3, dok: 2, calculatorPolicy: 'inherit',
++  prompt: `Pick the number that is ${index} more than 40.`,
++  responseFields: [{
++    id: 'answer', label: 'Answer', inputProfile: 'choice', expected: 'right',
++    choices: [{ id: 'right', label: String(40 + index) }, { id: 'low', label: String(40 - index) }, { id: 'far', label: String(90 + index) }],
++  }],
++});
++const many = (count, prefix, options) => Array.from({ length: count }, (_, index) => madeUp(`${prefix}-${String(index).padStart(3, '0')}`, { ...options, index: index + 1 }));
++
++const documentsIn = (directory, keep = () => true) => readdirSync(path.join(repo, directory)).filter((name) => name.endsWith('.json') && keep(name))
++  .flatMap((name) => { const parsed = JSON.parse(readFileSync(path.join(repo, directory, name), 'utf8')); return Array.isArray(parsed) ? parsed : (parsed.documents || []); });
++const SECURE = documentsIn('functions/seeds/secureAssessments');
++const SECURE_IDS = new Set(SECURE.map((item) => item.id));
++const SECURE_SKILLS = [...new Set(SECURE.flatMap((item) => item.alignmentKeys))];
++const PRACTICE = documentsIn('functions/seeds/pathQuestionBank', (name) => /^algebra[12]_/.test(name))
++  .filter((item) => item.alignmentKeys.some((key) => SECURE_SKILLS.includes(key)));
++
++/* --- people --------------------------------------------------------------- */
++
++const teacherWithClass = async (tag) => {
++  const email = `stay-out-${tag}@example.com`;
++  const classId = `stay-out-class-${tag}`;
++  const studentId = `stay-out-student-${tag}`;
++  await db.collection('classes').doc(classId).set({ teacherOfRecord: email, status: 'active', course: 'algebra2', period: '2', name: `Class ${tag}` });
++  await db.collection('grades').doc(studentId).set({ studentId, assignedTeacherEmail: email, classId, classPeriod: '2', firstName: 'Stay', lastName: 'Out' });
++  return { email, classId, studentId };
++};
++const createGame = ({ email, classId }, fields) => call('createLiveChallenge', asTeacher(email, { classId, roundCount: 3, roundSeconds: 60, ...fields }));
++const questionIdsOf = async (roomId) => (await db.collection('liveChallengePrivate').doc(roomId).get()).data().questionIds;
++
++/** Start a practice session on a skill and take its first question; the bank id it came from, or the refusal. */
++let practised = 0;
++const practise = async (alignmentKey) => {
++  practised += 1;
++  const { studentId } = await teacherWithClass(`path-${practised}`);
++  const started = await call('startMyMathPathSession', asStudent(studentId, { targetAlignmentKey: alignmentKey })).then((value) => value, (error) => ({ refused: error.code }));
++  if (started.refused) return started;
++  const sessionId = started.sessionId || started.session.sessionId;
++  const issued = await call('issueNextQuestion', asStudent(studentId, { sessionId })).then((value) => value, (error) => ({ refused: error.code }));
++  if (issued.refused) return { ...issued, sessionId };
++  assert.ok(issued.questionInstance, 'a question was issued');
++  return { bankId: (await db.collection('pathSessions').doc(sessionId).get()).data().currentQuestion.bankQuestionId };
++};
++
++/* --- My Math Path --------------------------------------------------------- */
++
++test('My Math Path: beside every secure family, each of its skills still issues practice and never the secure one', async () => {
++  assert.equal(SECURE.length, 45);
++  assert.ok(SECURE.every((item) => item.activityRole === 'test'));
++  await emptyBank();
++  await put([...PRACTICE, ...SECURE]);
++  for (const skill of SECURE_SKILLS) {
++    const { bankId, refused } = await practise(skill); // eslint-disable-line no-await-in-loop
++    assert.equal(refused, undefined, `${skill} still gives practice`);
++    assert.equal(SECURE_IDS.has(bankId), false, `${skill} issued ${bankId}`);
++  }
++});
++
++test('My Math Path: a skill with only Test questions issues nothing', async () => {
++  await emptyBank();
++  await put(many(6, 'only-test', { role: 'test' }));
++  await db.collection('pathCoverage').doc('algebra1').delete();
++  assert.equal((await practise('texas:A.5A')).refused, 'failed-precondition');
++});
++
++test('My Math Path: fifty Test questions ahead of one practice question do not crowd it out', async () => {
++  await emptyBank();
++  await db.collection('pathCoverage').doc('algebra1').delete();
++  await put([...many(50, 'a-test', { role: ' Test ' }), madeUp('z-practice')]);
++  assert.deepEqual(await practise('texas:A.5A'), { bankId: 'z-practice' });
++});
++
++test('My Math Path: a question that says no role is still practice', async () => {
++  await emptyBank();
++  await db.collection('pathCoverage').doc('algebra1').delete();
++  await put([madeUp('no-role', { role: null })]);
++  assert.deepEqual(await practise('texas:A.5A'), { bankId: 'no-role' });
++});
++
++test('coverage does not count Test questions, so the skill is not offered', async () => {
++  await emptyBank();
++  await put(many(8, 'only-test', { role: 'test' }));
++  await call('rebuildPathCoverage', asRoot({ courses: ['algebra1'] }));
++  const covered = async () => (await db.collection('pathCoverage').doc('algebra1').get()).data().skills['A.5A'];
++  assert.equal((await covered()).studentReady, false);
++  assert.equal((await practise('texas:A.5A')).refused, 'failed-precondition');
++  await put(many(8, 'practice'));
++  await call('rebuildPathCoverage', asRoot({ courses: ['algebra1'] }));
++  assert.equal((await covered()).studentReady, true);
++});
++
++test('withdrawing practice questions: Test questions do not stand in for the ones a skill needs', async () => {
++  await emptyBank();
++  await put([...many(5, 'practice'), ...many(8, 'only-test', { role: 'test' })]);
++  const answer = await refusal(call('withdrawQuestionFromPathBank', asRoot({ bankId: 'practice-000' })));
++  assert.equal(answer?.code, 'failed-precondition');
++  assert.match(answer.message, /would close a skill/);
++});
++
++/* --- Live Challenge ------------------------------------------------------- */
++
++for (const [name, standardCode] of [['mixed', 'mixed'], ['one standard', 'A2.7E']]) {
++  test(`Live Challenge, ${name}: a bank of only Test questions is refused, and no game is made`, async () => {
++    await emptyBank();
++    await put(SECURE.filter((item) => item.courseId === 'algebra2'));
++    const host = await teacherWithClass(`only-${standardCode.toLowerCase().replace('.', '')}`);
++    const answer = await refusal(createGame(host, { courseId: 'algebra2', standardCode }));
++    assert.equal(answer?.code, 'failed-precondition');
++    assert.match(answer.message, /needs at least 3 usable questions|has only 0 securely gradeable/);
++    assert.equal((await db.collection('liveChallengeRooms').where('teacherEmail', '==', host.email).get()).size, 0);
++    const dryRun = await refusal(call('createChallengeDryRun', asTeacher(host.email, { courseId: 'algebra2', standardCode, roundCount: 3, roundSeconds: 60 })));
++    assert.equal(dryRun?.code, 'failed-precondition');
++  });
++
++  test(`Live Challenge, ${name}: three practice questions among many Test ones make a game of those three`, async () => {
++    await emptyBank();
++    const practice = many(3, 'practice', { courseId: 'algebra2', skill: 'A2.7E' });
++    await put([...practice, ...many(40, 'only-test', { role: 'test', courseId: 'algebra2', skill: 'A2.7E' })]);
++    const host = await teacherWithClass(`among-${standardCode.toLowerCase().replace('.', '')}`);
++    const { roomId } = await createGame(host, { courseId: 'algebra2', standardCode });
++    assert.deepEqual([...await questionIdsOf(roomId)].sort(), practice.map((item) => item.id));
++  });
++}
++
++/** Every practice question of the bank becomes a Test question, as a game made earlier would meet it. */
++const markAllAsTest = async () => {
++  const { docs } = await bank.get();
++  await Promise.all(docs.map((entry) => entry.ref.update({ activityRole: 'test' })));
++};
++
++test('Live Challenge: a game that already names a Test question opens no round', async () => {
++  await emptyBank();
++  await put(many(3, 'practice', { courseId: 'algebra2' }));
++  const host = await teacherWithClass('named-before');
++  const { roomId } = await createGame(host, { courseId: 'algebra2', standardCode: 'mixed' });
++  await call('joinLiveChallenge', asStudent(host.studentId, { roomId }));
++  await markAllAsTest();
++  assert.equal((await refusal(call('startLiveChallenge', asTeacher(host.email, { roomId }))))?.code, 'failed-precondition');
++  assert.equal((await db.collection('liveChallengeRooms').doc(roomId).get()).data().currentQuestion ?? null, null);
++});
++
++test('Live Challenge: an answer is graded before, and refused once its question is a Test question', async () => {
++  await emptyBank();
++  await put(many(3, 'practice', { courseId: 'algebra2' }));
++  const host = await teacherWithClass('mid-round');
++  const second = 'stay-out-student-mid-round-2';
++  await db.collection('grades').doc(second).set({ studentId: second, assignedTeacherEmail: host.email, classId: host.classId, classPeriod: '2', firstName: 'Second', lastName: 'Out' });
++  const { roomId } = await createGame(host, { courseId: 'algebra2', standardCode: 'mixed' });
++  await call('joinLiveChallenge', asStudent(host.studentId, { roomId }));
++  await call('joinLiveChallenge', asStudent(second, { roomId }));
++  await call('startLiveChallenge', asTeacher(host.email, { roomId }));
++  const room = (await db.collection('liveChallengeRooms').doc(roomId).get()).data();
++  await new Promise((resolve) => { setTimeout(resolve, Math.max(0, room.startsAt.toMillis() - Date.now() + 25)); });
++  const answer = (studentId) => call('submitLiveChallengeResponse', asStudent(studentId, {
++    roomId, roundIndex: 0, roundVersion: room.roundVersion, roundToken: room.roundToken, submissionId: randomUUID(), humanElapsedMs: 2000,
++    responsePayload: { responses: { answer: room.currentQuestion.responseFields[0].choices[0].id } },
++  }));
++  assert.equal(typeof (await answer(host.studentId)).isCorrect, 'boolean');
++  await markAllAsTest();
++  assert.match((await refusal(answer(second)))?.message || '', /could not be checked/);
++});
++
++test('Live Challenge dry run: neither a swap nor a graded answer reaches a Test question', async () => {
++  await emptyBank();
++  await put([...many(3, 'practice', { courseId: 'algebra2' }), ...many(6, 'only-test', { role: 'test', courseId: 'algebra2' })]);
++  const { email } = await teacherWithClass('dry-run');
++  const { dryRunId, rounds } = await call('createChallengeDryRun', asTeacher(email, { courseId: 'algebra2', standardCode: 'mixed', roundCount: 3, roundSeconds: 60 }));
++  assert.match((await refusal(call('swapChallengeDryRunRound', asTeacher(email, { dryRunId, roundIndex: 0 }))))?.message || '', /no other questions/);
++  const answer = () => call('gradeChallengeDryRunResponse', asTeacher(email, {
++    dryRunId, roundIndex: 0, responsePayload: { responses: { answer: rounds[0].question.responseFields[0].choices[0].id } },
++  }));
++  assert.equal(await refusal(answer()), null);
++  await markAllAsTest();
++  assert.equal((await refusal(answer()))?.code, 'failed-precondition');
++});
+diff --git a/tests/platform/testQuestionsApart.test.mjs b/tests/platform/testQuestionsApart.test.mjs
+new file mode 100644
+index 000000000..4747a1fab
+--- /dev/null
++++ b/tests/platform/testQuestionsApart.test.mjs
+@@ -0,0 +1,76 @@
++// Secure Test questions stay out of practice and live games: the rule, the
++// window it leaves for practice, and that every reader asks it. The real
++// callables are driven in tests/integration/myPathJourney/testQuestionsApart.test.mjs.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++const require = createRequire(import.meta.url);
++const { isTestOnlyQuestion, practiceBankWindow } = require('../../functions/lib/testOnlyQuestions.js');
++const read = (file) => executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
++
++test('only a question that says it is for a Test is one', () => {
++  for (const activityRole of ['test', 'Test', ' TEST ']) assert.equal(isTestOnlyQuestion({ activityRole }), true, activityRole);
++  for (const question of [{ activityRole: 'practice' }, { activityRole: '' }, { activityRole: null }, {}, null, undefined, { activityRole: 'testing' }]) {
++    assert.equal(isTestOnlyQuestion(question), false, JSON.stringify(question));
++  }
++});
++
++/** A bank query over `roles`, counting its reads. */
++const bankOf = (roles) => {
++  const docs = roles.map((activityRole, id) => ({ id, data: () => ({ activityRole }) }));
++  const reads = [];
++  const from = (start) => ({
++    startAfter: (snapshot) => from(snapshot.id + 1),
++    limit: (size) => ({ get: async () => { reads.push(size); return { docs: docs.slice(start, start + size) }; } }),
++  });
++  return { query: from(0), reads };
++};
++const windowOf = async (roles, size) => {
++  const { query, reads } = bankOf(roles);
++  return { ids: (await practiceBankWindow(query, size)).map((entry) => entry.id), reads };
++};
++const P = 'practice';
++const T = 'test';
++
++test('the window holds the first practice questions in order, reading on only past Test ones', async () => {
++  assert.deepEqual(await windowOf([P, P, P, P], 3), { ids: [0, 1, 2], reads: [3] }, 'none: the one read a plain limit makes');
++  assert.deepEqual(await windowOf([P, P], 3), { ids: [0, 1], reads: [3] }, 'fewer than asked');
++  assert.deepEqual(await windowOf([], 3), { ids: [], reads: [3] });
++  assert.deepEqual((await windowOf([T, T, T, T, P, T, P, P, P], 3)).ids, [4, 6, 7]);
++  assert.deepEqual((await windowOf([T, T, T], 3)).ids, [], 'it ends when the bank does');
++});
++
++const path = read('functions/mathPathFunctions.js');
++const live = read('functions/liveChallengeFunctions.js');
++
++test('My Math Path asks at the one gate every bank read passes, and before its window is full', () => {
++  const gate = region(path, 'function pathQuestionMatchesFramework(', '\n}\n', 'the gate');
++  assert.match(gate, /^function pathQuestionMatchesFramework\([^\n]*\n\s*if \(isTestOnlyQuestion\(question\)\) return false;/);
++  assert.equal(path.match(/practiceBankWindow\(db\.collection\("pathQuestionBank"\)/g).length, 3, 'starting, the release check, the next question');
++});
++
++test('Live Challenge asks when it draws and whenever it reads a question by its id', () => {
++  assert.match(region(live, 'async function loadChallengeCandidates(', '\n}\n', 'the draw'), /\.filter\(\(question\) => !isTestOnlyQuestion\(question\)\)/);
++  // One reader by id, so building, progress, grading and the dry run cannot drift apart.
++  assert.equal(live.match(/collection\("pathQuestionBank"\)\.doc\(/g).length, 1);
++  assert.match(region(live, 'async function readChallengeBankQuestion(', '\n}\n', 'the reader'), /return question && !isTestOnlyQuestion\(question\) \? question : null;/);
++  assert.equal(live.match(/await readChallengeBankQuestion\(db, questionId\)/g).length, 4);
++});
++
++test('the teacher\'s Path simulator shows none either, by the same rule', () => {
++  const simulator = read('src/platform/path/pathBankSimulationService.js');
++  assert.match(simulator, /String\(entry\?\.activityRole \?\? ''\)\.trim\(\)\.toLowerCase\(\) === 'test'/);
++  assert.match(region(simulator, 'const loadActivePathBank = async () => {', '};', 'the loader'), /\.filter\(\(entry\) => !isTestOnlyQuestion\(entry\)\)/);
++});
++
++test('every secure Test family in this repository says so, and no practice question does', () => {
++  const documents = (file) => { const parsed = JSON.parse(readFileSync(new URL(`../../functions/seeds/${file}`, import.meta.url), 'utf8')); return Array.isArray(parsed) ? parsed : parsed.documents; };
++  const secure = ['algebra1_district_dol2', 'algebra2_honors_polynomials_radicals_test'].flatMap((name) => documents(`secureAssessments/${name}.json`));
++  assert.equal(secure.length, 45);
++  assert.ok(secure.every(isTestOnlyQuestion));
++  assert.equal(['algebra1', 'algebra2'].flatMap((name) => documents(`pathQuestionBank/${name}_pathQuestionBank_seed.json`)).some(isTestOnlyQuestion), false);
++});

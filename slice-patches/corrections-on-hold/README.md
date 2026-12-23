@@ -5,8 +5,8 @@ While a Test is on hold, a student who never began it gets no Corrections questi
 | | |
 | --- | --- |
 | Base | main `c9734b4b6bbe` with SECURE-TEST-ON-HOLD (tree `a87e199bc644`). It needs that patch first |
-| Tree after it | `85ec784ce673` |
-| sha256 | `abad7c4cc5858fb4752a770cceca909e99c91d67ace3ba85a217740a54f05851` |
+| Tree after it | `235bc614e1cc` |
+| sha256 | `e83572956a59a810b1710d05ecca31ef27166e62f685743582a284e37e3afe98`. The first cut, `abad7c4cc585`, is withdrawn (below) |
 | Switch ledger | box (a), part of the owner's hold |
 | Deploy | **Functions** |
 
@@ -23,6 +23,12 @@ A question opened before the hold is not shown again either. The rule ends by it
 **Who began.** A student with a start time on this Test or its Retest, including one a teacher's reset has replaced. Only the
 student's own start writes that time. An answer on the Test also counts. Those students do Corrections as before.
 
+**Recut on 23 December.** Two faults in the first cut, both found by the full checks and both put right:
+
+- It reworded a line that two existing tests read, so those two failed. The line is as it was, and neither test is touched.
+- For a student of another district it read three more records before it refused. The hold is now asked only once the Corrections are
+  known to be the student's own.
+
 **To know before merging**
 
 - **For the owner, still open:** Corrections go on for students who did take the Test. Nothing here changes that.
@@ -36,6 +42,7 @@ student's own start writes that time. An answer on the Test also counts. Those s
 - 6 new tests on the emulator, with the real functions, for each stored question file: a student who began, one who never did, a
   question already open, a Test replaced by a reset, a start in another Test, and new numbers.
 - 13 of 13 planted faults red.
-- The emulator tests of the Test, Retest and exam screens: 165 pass, 0 fail. Two Live Challenge and rewards files were left out: six
-  Live Challenge tests fail on plain main too.
-- Ledger 0, lint 0. No browser file changes. The whole platform suite was not run again for this patch; its rule test passes, 7 of 7.
+- The emulator tests of the Test, Retest, exam and rewards screens: 179 pass, 0 fail, with the first fault put right. After the second,
+  this patch's own 6 and the district isolation test, 5 of 5.
+- Ledger 0, lint 0. No browser file changes. Every platform test that reads the changed file passes. Full run: going now, in the one
+  run of all these patches together.

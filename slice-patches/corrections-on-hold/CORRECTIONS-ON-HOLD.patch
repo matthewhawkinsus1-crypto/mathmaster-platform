@@ -1,5 +1,5 @@
 diff --git a/docs/plans/switch-ledger/functions/shared/heldSecureQuestions.mjs.json b/docs/plans/switch-ledger/functions/shared/heldSecureQuestions.mjs.json
-index fdb297da14bb2c009e1a32199f399461a407b4c4..acb4a4914bb133d37c4d606da7cfcf3220b10de0 100644
+index fdb297da1..acb4a4914 100644
 --- a/docs/plans/switch-ledger/functions/shared/heldSecureQuestions.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/heldSecureQuestions.mjs.json
 @@ -1,3 +1,3 @@
@@ -8,13 +8,10 @@ index fdb297da14bb2c009e1a32199f399461a407b4c4..acb4a4914bb133d37c4d606da7cfcf32
 +{"key":"0eb218c27336be05","at":"+1,61 (added)","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones is not given or started. Also its Corrections, for a student who never began it"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
-index 051697091a2a31f9fde91e2461d2600bab2bf6f0..a503ab06e0c0a844a29257e56b7b923b14e2d2a0 100644
+index 051697091..b77dd6834 100644
 --- a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
-@@ -1,12 +1,16 @@
- [
- {"key":"00d341117e962be1","at":"+3212,2","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
-+{"key":"06334f8767dc4835","at":"+2643,4","box":"a","what":"Closes a way round the owner's hold of 23 December 2026: while a Test is held, a student who never began it gets no Corrections question"},
+@@ -3,16 +3,21 @@
  {"key":"07d1c9052a056a38","at":"+5027,2","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
  {"key":"13ce68ed8bd4484a","at":"+5128,3","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
  {"key":"2e094056964c0396","at":"+1774,5","box":"d","what":"A Test's records say whose it is; the class a student was in is named once, as the record is made"},
@@ -25,12 +22,20 @@ index 051697091a2a31f9fde91e2461d2600bab2bf6f0..a503ab06e0c0a844a29257e56b7b923b
  {"key":"52e7ee5c3b12d1b7","at":"+1944,8","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
  {"key":"6ae0c39779319022","at":"+5195","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
 +{"key":"72e941d460b5ca8f","at":"+2848,18","box":"a","what":"Closes a way round the owner's hold of 23 December 2026: while a Test is held, a student who never began it gets no Corrections question"},
-+{"key":"90af408f3db252d1","at":"+2899,5","box":"a","what":"Closes a way round the owner's hold of 23 December 2026: while a Test is held, a student who never began it gets no Corrections question"},
++{"key":"a1d1bcf43028844b","at":"+2643,3","box":"a","what":"Closes a way round the owner's hold of 23 December 2026: while a Test is held, a student who never began it gets no Corrections question"},
  {"key":"b3c3a639ac132f07","at":"+3304,2","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
  {"key":"cd503f10c67c96a4","at":"+5119","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
  {"key":"d0336a706fef6106","at":"+1706","box":"d","what":"A Test's records say whose it is; the class a student was in is named once, as the record is made"},
++{"key":"e4ed4fde7e4ab725","at":"+2647","box":"a","what":"Closes a way round the owner's hold of 23 December 2026: while a Test is held, a student who never began it gets no Corrections question"},
+ {"key":"e6b24dabec1095ec","at":"+47,2","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
+ {"key":"ed3b5b73146b7ea4","at":"+4940","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
+ {"key":"f175e240f75ca993","at":"+2208","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
++{"key":"f4f62fa0eeabb0f6","at":"+2912,5","box":"a","what":"Closes a way round the owner's hold of 23 December 2026: while a Test is held, a student who never began it gets no Corrections question"},
+ {"key":"fa7ab0f8f338787d","at":"+5363,4","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
+ {"key":"fcd6407caeaf9c50","at":"+5112,2","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"}
+ ]
 diff --git a/docs/plans/switch-ledger/notes/test-on-hold.md b/docs/plans/switch-ledger/notes/test-on-hold.md
-index ccc0ece77f751cc51aabb3d406873e9a07d459e6..1ac905cfb5f4ba0520867b152041b26ad45b01d3 100644
+index ccc0ece77..1ac905cfb 100644
 --- a/docs/plans/switch-ledger/notes/test-on-hold.md
 +++ b/docs/plans/switch-ledger/notes/test-on-hold.md
 @@ -10,6 +10,7 @@ given again until it has new numbers. No switch, because it only refuses.
@@ -43,7 +48,7 @@ index ccc0ece77f751cc51aabb3d406873e9a07d459e6..1ac905cfb5f4ba0520867b152041b26a
  - **When it ends.** By itself, when every version of every question it draws has new numbers in the question bank. A Retest the hold
    kept from being made is made when the student next opens the card.
 diff --git a/functions/shared/heldSecureQuestions.mjs b/functions/shared/heldSecureQuestions.mjs
-index fda6a7fba944993d480299c524c76dc6f67beaa9..ad0bfbddfe9544f6204dfac7f6ad7d3c82d54f9f 100644
+index fda6a7fba..ad0bfbddf 100644
 --- a/functions/shared/heldSecureQuestions.mjs
 +++ b/functions/shared/heldSecureQuestions.mjs
 @@ -11,6 +11,8 @@
@@ -62,7 +67,7 @@ index fda6a7fba944993d480299c524c76dc6f67beaa9..ad0bfbddfe9544f6204dfac7f6ad7d3c
 -export const cardOnHold = (state) => ({ ...state, canEnter: false, actionLabel: 'On hold', detail: TEST_ON_HOLD_STUDENT });
 +export const cardOnHold = (state, detail = TEST_ON_HOLD_STUDENT) => ({ ...state, canEnter: false, actionLabel: 'On hold', detail });
 diff --git a/functions/testCycleFunctions.js b/functions/testCycleFunctions.js
-index 51e3097cd63255f05b773395e12e8c9dd6244d7d..ae3a0a7ca439c55a5fd6b1596568697a08aac456 100644
+index 51e3097cd..8992ef0f9 100644
 --- a/functions/testCycleFunctions.js
 +++ b/functions/testCycleFunctions.js
 @@ -2647,7 +2647,7 @@ exports.getStudentTestCycle = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistri
@@ -74,18 +79,19 @@ index 51e3097cd63255f05b773395e12e8c9dd6244d7d..ae3a0a7ca439c55a5fd6b1596568697a
    if (availability.open && cardOffersAStart(state, record)) {
      if (await testHoldMessageFor(await resolveBlueprintFamilies(db, blueprintFamilyIds(blueprint)))) {
        state = cardOnHold(state);
-@@ -2660,7 +2660,10 @@ exports.getStudentTestCycle = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistri
+@@ -2660,8 +2660,11 @@ exports.getStudentTestCycle = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistri
    }
  
    let corrections = null;
--  const inCorrections = !preview && state.stage === shared.stages.TEST_CYCLE_STAGE.CORRECTIONS && availability.open;
 +  const correctionsHeld = availability.open && state.stage === shared.stages.TEST_CYCLE_STAGE.CORRECTIONS
 +    && await heldForAStudentWhoNeverBegan(db, { assignmentId, blueprint, record, studentId });
 +  if (correctionsHeld) state = cardOnHold(state, CORRECTIONS_ON_HOLD_STUDENT);
-+  const inCorrections = !preview && !correctionsHeld && state.stage === shared.stages.TEST_CYCLE_STAGE.CORRECTIONS && availability.open;
-   if (inCorrections) {
+   const inCorrections = !preview && state.stage === shared.stages.TEST_CYCLE_STAGE.CORRECTIONS && availability.open;
+-  if (inCorrections) {
++  if (inCorrections && !correctionsHeld) {
      const planSnapshot = await db.collection(TEST_CYCLE_CORRECTION_PLANS).doc(record.recordId).get();
      const plan = planSnapshot.exists ? planSnapshot.data()?.plan : null;
+     corrections = plan ? studentVisibleCorrectionPlan(plan) : null;
 @@ -2862,6 +2865,24 @@ function assertCorrectionsOpenFor(shared, record) {
    }
  }
@@ -111,7 +117,7 @@ index 51e3097cd63255f05b773395e12e8c9dd6244d7d..ae3a0a7ca439c55a5fd6b1596568697a
  /**
   * Is the home window (Corrections and the Retest) open for this student?
   *
-@@ -2891,10 +2912,15 @@ exports.issueTestCycleCorrectionQuestion = onCall(withCallerDistrict("issueTestC
+@@ -2891,7 +2912,7 @@ exports.issueTestCycleCorrectionQuestion = onCall(withCallerDistrict("issueTestC
    const correctionId = String(request.data?.correctionId || "").trim();
    if (!correctionId) throw new HttpsError("invalid-argument", "A correctionId is required.");
    const db = getFirestore();
@@ -120,17 +126,21 @@ index 51e3097cd63255f05b773395e12e8c9dd6244d7d..ae3a0a7ca439c55a5fd6b1596568697a
    await assertTestCycleAssessmentOpen(shared, assignment);
    const correctionsRecord = await readTestCycleRecord(db, assignmentId, studentId, shared);
    assertCorrectionsOpenFor(shared, correctionsRecord);
-+  // Before the question already open, too: it may have been issued before the hold.
+@@ -2908,6 +2929,11 @@ exports.issueTestCycleCorrectionQuestion = onCall(withCallerDistrict("issueTestC
+   const target = (stored.plan?.targets || []).find((entry) => entry.correctionId === correctionId);
+   if (!target) throw new HttpsError("not-found", "That correction is not part of your plan.");
+   if (target.complete === true) throw new HttpsError("failed-precondition", "That correction is already complete.");
++  // Once the plan is known to be this student's, and before the question already open: that one may have been issued before the hold.
 +  if (await heldForAStudentWhoNeverBegan(db, { assignmentId, blueprint, record: correctionsRecord, studentId })) {
 +    const { CORRECTIONS_ON_HOLD_STUDENT } = await import("./shared/heldSecureQuestions.mjs");
 +    throw new HttpsError("failed-precondition", CORRECTIONS_ON_HOLD_STUDENT, { reason: "testOnHold" });
 +  }
-   // A NEW correction question is issued only inside the home window. An answer
-   // to a question already issued is still taken after it closes
-   // (submitTestCycleCorrectionResponse): work begun in time is not thrown away.
+ 
+   const open = stored.activeQuestions?.[correctionId];
+   if (open) {
 diff --git a/tests/integration/correctionsOfAHeldTest.test.mjs b/tests/integration/correctionsOfAHeldTest.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..e1972c70ed3de6a92f4707b8ff54b17c0883afca
+index 000000000..e1972c70e
 --- /dev/null
 +++ b/tests/integration/correctionsOfAHeldTest.test.mjs
 @@ -0,0 +1,129 @@
@@ -264,7 +274,7 @@ index 0000000000000000000000000000000000000000..e1972c70ed3de6a92f4707b8ff54b17c
 +  });
 +});
 diff --git a/tests/platform/heldSecureQuestions.test.mjs b/tests/platform/heldSecureQuestions.test.mjs
-index 37cbe535465d77df9621a7490da36f52f3883d78..00cc15a55d39979ebfa0e67bcf1fa9a7395d5782 100644
+index 37cbe5354..00cc15a55 100644
 --- a/tests/platform/heldSecureQuestions.test.mjs
 +++ b/tests/platform/heldSecureQuestions.test.mjs
 @@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
