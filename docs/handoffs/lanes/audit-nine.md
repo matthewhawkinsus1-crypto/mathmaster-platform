@@ -52,6 +52,20 @@ Each changes the usual view, so each also needs the owner's yes.
 - **If #928 is in first,** use the lane's `row-20-with-928` diff `54e2b48539a9` for patch 20.
 - **Passed earlier:** ledger, lint, build, first load unchanged, browser journeys and screen pictures, on main and on top of #926 with #928. My earlier related tests did not include this check, because the base I used was older.
 
+## Plain-district walk, for the join of #928 with #926: TAKE
+
+| Patch | sha256 | Goes on | Tree | Verdict |
+| --- | --- | --- | --- | --- |
+| A11Y-GROUP-1-PLAIN-WALK-ON-926 | `2799cb745783` | the join with the held-Recovery patch, `5b1f6b4fe1fd` | `c181d17d2ffa` | **TAKE**, in the finished merge |
+
+A change to one browser check, no product code. #928 keeps the last screen on the page while the next one opens. The old walk read the last screen's words as the new screen's.
+
+- **The old walk passed when it should not.** I made Path Simulator never arrive: the old walk said 72 screens, no findings. The new one reports "never opened" in all three walks.
+- **The old walk failed when it should not.** In one run on this busy machine it called Live Challenge "blank" twice, as the lane saw. In another it passed.
+- **The new walk:** three clean runs under load, and one with Path Simulator slowed by 3 seconds; 72 screens and no findings each time, with its own 12-second limit.
+- **Ran:** sha256, tree, lint exit 0. The full suite was not run again: no platform test reads this file.
+- **#928 with its fix alone:** the lane reports its full suite, 22,107 pass, 0 fail, 2 skipped.
+
 ## #901, #925 and #926 on main `e9327740c`: the trees are right, checks still running
 
 I made every merge again from the real heads (#901 `42522b455`, #925 `9daec8848`, #926 `f22aa60c6`).
