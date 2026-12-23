@@ -36,6 +36,20 @@ Found while auditing GEOMETRY-B2. It is on main today (`5f52032a5`; the three fi
 - **A second fault, on the same button:** when the save is refused, the screen says nothing. The review stays open and the reason goes only to the browser's console. A teacher also meets this on a lesson assigned to classes of another course.
 - Not run: production, or the database rules. As I read the rules, they do not refuse a teacher's change to these fields.
 
+### The fix for that guard
+
+`setup-edit-guard` (`150256d07902`), from `claude/lane-grades-6-8-tools`, on main `44403d0d1`, gives tree `c6d7c25077be`. No switch. **TAKE, with the owner's yes on its new sentences, once the lane's full suite is clean.** It fixes both faults above. The polish and exam patches also change `LessonPreflightModal.jsx`: its code goes on top of either cleanly, and only that file's ledger record needs joining.
+
+- The server is asked who has work, and only when the save changes something that is held. If it cannot be asked, the save is refused. A refusal shows above the buttons and is read aloud; the review stays open.
+- **Its boldest claim holds in the real screen.** The lane says a new title alone was never refused, from a unit test. I imported 24 real lessons, the first and last of every module, gave a class each one, put student work in it, and saved only a new title: 24 of 24 saved.
+- The lane's walk passes, desktop and phone. My own, in the dark at 1366 and 390 with the Save button pressed by keyboard: refused, nothing stored, the reason is on the screen, focus stays on Save, and putting the calculator back lets it save.
+- During the save, Close, Cancel and Escape are off, so a refusal cannot be lost.
+- The question editor reads the same short list. It is safe: it protects every lesson that is not a library copy.
+- Planted faults, 4 of 5 red. **Asked, not owed:** a root administrator asked only about their own students stays green. One test line on `isRootAdmin` would hold it.
+- **Raised:** a teacher is asked about students whose record names that teacher. A student who worked in the lesson and has since moved to another teacher is not seen. The Grades tab asks the same way. Also, for a root administrator, opening a review now reads every grade record in the district.
+- In the build, seven files differ: the assignment actions, the review, and files that list or share them. Ledger 0, lint 0.
+- Not run by me: the full suite. The lane's is still to come.
+
 ### Geometry: naming the earlier lines of a proof (`NEW_COURSES`, off)
 
 `GEOMETRY-B2-PROOF-LINES` (`03cce235b997`), on PRECALCULUS-E (tree `4a4930af868e`), gives tree `fc8101acbe5c`. **TAKE WITH CHANGES** for the screens; the marking is audit ten's.
@@ -349,7 +363,7 @@ The first cut; the one to take is in group 1 above, with the same lines. `A11Y-K
 - Off build: 783 of 783 files the same as its base. With the switch off nothing a student sees or is graded on changes.
 - Its browser check passes: 21 answers typed, 4 tapped on a phone, 6 held back. I drew six of the ten questions in a lesson and on My Math Path, at 1366, 390 and 320, light and dark, with text up to 200%. There is no sideways scroll, every key is at least 44 px and has a name, and key contrast is at least 6.8 to 1. By keyboard alone the sine key works and the cursor returns to the box.
 - An answer that cannot be read is held at the box with a reason and no try is used. The sentence reads the student's entry only, so it does not say whether the value is right. An equal answer in the wrong form is said only after the try.
-- The lane's full suite: 22,213 pass, 0 fail, 2 skipped. Mine is queued. Not driven by me: the Live Challenge in a browser; I read its code and called the same key list.
+- The lane's full suite: 22,213 pass, 0 fail, 2 skipped. Mine, run in 12 parts, gives the same numbers. Not driven by me: the Live Challenge in a browser; I read its code and called the same key list.
 - Raised, not owed: My Math Path's pad shows a logₐ key even for a question that asks for a plain number.
 
 ### Geometry: diagrams (`NEW_COURSES`, off)
