@@ -1,4 +1,4 @@
-From 6711445a1c4ea29e2bd5af17b59686f9012d87ab Mon Sep 17 00:00:00 2001
+From ad4355dd1b4fe34927500834d648d3a0e62de4a3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:16:02 +0000
 Subject: [PATCH] Delete sees work by a student who has moved
@@ -8,9 +8,9 @@ Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
  .../functions/authoringFunctions.js.json      |  8 +++
  .../notes/delete-sees-moved-students.md       | 19 +++++++
  functions/authoringFunctions.js               | 56 +++++--------------
- tests/platform/studentWorkAnywhere.test.mjs   | 47 ++++++++++++++--
+ tests/platform/studentWorkAnywhere.test.mjs   | 55 ++++++++++++++++--
  .../testCycleSecureWorkflowWiring.test.mjs    |  3 +-
- 5 files changed, 85 insertions(+), 48 deletions(-)
+ 5 files changed, 93 insertions(+), 48 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/delete-sees-moved-students.md
 
 diff --git a/docs/plans/switch-ledger/functions/authoringFunctions.js.json b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
@@ -161,7 +161,7 @@ index eeb649af9..d554fb531 100644
      throw new HttpsError(
        "failed-precondition",
 diff --git a/tests/platform/studentWorkAnywhere.test.mjs b/tests/platform/studentWorkAnywhere.test.mjs
-index 7bd170ab8..b848228cb 100644
+index 7bd170ab8..461e15c37 100644
 --- a/tests/platform/studentWorkAnywhere.test.mjs
 +++ b/tests/platform/studentWorkAnywhere.test.mjs
 @@ -14,13 +14,23 @@ const lesson = { title: 'Lines', assignedClassIds: ['c1', 'c2'] };
@@ -210,7 +210,7 @@ index 7bd170ab8..b848228cb 100644
  const worked = { gradesByAssignment: { [LESSON]: { 0: { status: 'correct' } } } };
  
  test('a student who moved to another teacher after working on the lesson is found', async () => {
-@@ -72,9 +85,31 @@ test('a teacher of any one of the lesson\'s classes may ask; another teacher may
+@@ -72,9 +85,39 @@ test('a teacher of any one of the lesson\'s classes may ask; another teacher may
    assert.equal(masks.length, 0, 'refused before a student record is read');
  });
  
@@ -237,6 +237,14 @@ index 7bd170ab8..b848228cb 100644
 +    error.code === 'failed-precondition' && /^1 student has work on this assignment\. Archive it instead/.test(error.message)
 +  ));
 +  assert.deepEqual([deleted, Boolean(store.assignments[LESSON])], [[], true]);
++});
++
++test('each kind of work a moved student can have stops the delete', async () => {
++  for (const kind of ['gradesByAssignment', 'dolGradesByAssignment', 'classworkGradesByAssignment', 'teacherGradeOverridesByAssignment', 'sectionRecoveryByAssignment', 'warmupChallengeByAssignment']) {
++    school({ moved: { classId: 'c9', [kind]: { [LESSON]: { 0: { answer: 'x = 2' } } } } }, mine);
++    await assert.rejects(lifecycle({ action: 'delete', confirmTitle: 'Lines' }), { code: 'failed-precondition' }, kind);
++    assert.deepEqual(deleted, [], kind);
++  }
 +});
 +
 +test('a lesson nobody has worked on is still deleted', async () => {
