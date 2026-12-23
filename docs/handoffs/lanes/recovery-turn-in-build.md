@@ -2,6 +2,26 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 16:40 UTC: main is now `c31cb695c453`: one clash, in a ledger record; cut 1 is re-cut in its two files
+
+Read from git: `c31cb695c453567423cecdfc0fd260ceb12fc8c8` (#948, #941). #948 changes `functions/gradingFunctions.js`, which cut 1 also changes. **The code merges by itself. The clash is only in the ledger record of that file,** where #948 added two rows beside mine. I started from main's record and added my 19 rows in key order; all four of main's rows are there.
+
+**Use these two from now on; the old forms are in `held/older-form/` and still apply on `dc8f618d28a3` and before:**
+
+| File, in `slice-patches/` | sha256 |
+|---|---|
+| `cut-1-WORDING-B-no-result-yet-ON-c31cb695c.patch` | `b33881b1dab2b7f79fa567abbf9672fcc4cec433f1e40e4de91fc3382e02df56` |
+| `held/ONE-PULL-REQUEST-cut-1-with-1C-and-1D-ON-c31cb695c.patch` | `9949676948b2604d628d775de846a7be9330a14ec53320de34fd089a140e87e4` |
+
+**Checked:** in both files the added and removed lines are the same as in the old form, file by file (23 and 26 files); only the lines around them and the positions moved. Every other patch applies unchanged, same sha256.
+
+- **The stack, trees in order:** joined `25b64c6f2fe8`; 2 `1d5948dc0749`; 3 `a0112b28f2f7`; 4 `aa254e89091e`; 5 `a7f05d36c05c`; 6 `3d299c817b75`; 7 `c3b041b5a21c`; 8 `04949d5e43c5`; 8B `1feeea47c271`; 9 `18155fa2eca5`; 10 `e7ea75a5461e`; 11 `ad44ddf197f3`; the test-only patch **`34157d2725b4535d4d0b99bc7cfeca6cfd98acaa`**.
+- **One at a time:** cut 1 `5b6c6e0719d3`, 1C `f09bcd0b76c8`, 1D `f484e5d28904`, the test `48fdf8c21a4d`.
+- **Ledger:** each patch on its parent, exit 0; `switchLedger.test.mjs` exit 0 on cut 1, on the joined file and on the stack; the whole stack as one change against main, exit 1, as before.
+- **What #948 does near mine:** it decides whether a late answer to a reopened Warm-Up is kept. It is in `ingestOneSubmission`; cut 1's turn-in is a separate path and does not call it.
+
+**The browser list is not restarted.** It runs on `dc8f618d28a3`, tree `634e01a55a76`: 2 of 80 finished, both pass. **After it, on the newest main:** the jobs that use the teacher-workflow harness (`fakeServer.js` changed, so the journeys, `recoveryHoldJourneys` among them), and any job that loads the student or teacher bundle: the generated Path manifest changes there by a release id, a hash and a date. **Not yet run on `c31cb695c453`:** the platform suite, tests/tools, plain checks, rules and emulator suites. They wait for the machine, because two browser jobs are running.
+
 ## 2026-12-23, 16:18 UTC: every check without a browser is green on main `dc8f618d28a3`; the 80 browser jobs are running
 
 Tree `634e01a55a760fa0c6d5aad56ea97857b97e62ae`, all thirteen patches. Each exit code was read at once; **all are 0:**
