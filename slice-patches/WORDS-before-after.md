@@ -421,4 +421,4 @@ The first cut left one of main's tests expecting an old sentence; CI would have 
 
 **One hint the owner is asked about has changed,** by audit three's reading. Beside "Working difficulty", "how hard the questions are now, from 1 to 5" is now "the hardest questions they get right most of the time, 1 to 5". The number is the highest level at which the student got at least 70% right, of three questions or more; it is not the level of the questions they are given now.
 
-It shares lines of `StudentLearningProfileView.jsx` with another lane's EV-1, which is held. The second to land is cut again.
+It clashes with `EV-1` (`36a0fefdb5e9`, the coordinator reports lane, held, behind a switch) in the box a student without a level gets: lines 144 to 152 of `StudentLearningProfileView.jsx` on this main. The second to land is cut again. `EV-1` has its own sentence there for when its switch is on; this patch does not reword it.
