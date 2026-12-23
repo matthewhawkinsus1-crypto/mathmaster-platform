@@ -1,0 +1,21 @@
+diff --git a/tests/platform/solverSupportRecord.test.mjs b/tests/platform/solverSupportRecord.test.mjs
+index 6478961a8d08ff9b257131e4769b09c53970f244..97bb8691f94ee8303dc678f4f51b090e47732cbd 100644
+--- a/tests/platform/solverSupportRecord.test.mjs
++++ b/tests/platform/solverSupportRecord.test.mjs
+@@ -148,11 +148,14 @@ test('work the server holds is held the same with the flag: its reason, no recor
+     'a family question with no delivery': [{ type: 'stepAlgebra', prompt: 'Solve for x.', questionFamily: { id: 'linear.twoStepEquation' } }, scalar('stepAlgebra', 'x|5')],
+     'a question with nothing to solve': [{ type: 'stepAlgebra', prompt: 'Solve.' }, scalar('stepAlgebra', 'x|5')],
+     'a step on a question that takes none': [literal, null, 'stepSubmission'],
++    // Each stops somewhere else in buildIngestedAttempt: a grader that cannot read the work, and a family pin the server cannot trust.
++    'work that does not parse': [{ type: 'graphing2', mode: 'slopeIntercept', prompt: 'Graph y = 2x - 3.', line: { m: 2, b: -3 } }, { kind: 'tool', type: 'graphing2', toolId: 'graphing2', contractVersion: 1, value: '{"m":', fields: [] }],
++    'a family pin that does not reproduce': [{ type: 'stepAlgebra', prompt: 'Solve for x.', questionFamily: { id: 'linear.twoStepEquation' } }, scalar('stepAlgebra', 'x|5'), 'ordinarySubmission', { familyId: 'linear.twoStepEquation', familyVersion: 1, slot: 'q-held', variant: 0, index: 0, seat: 0, basis: 'seated', fingerprint: 'not-what-the-server-makes' }],
+   };
+-  const build = ([question, response, kind = 'ordinarySubmission'], role, supportUsage, solverSupportDistrictOn) => buildIngestedAttempt({
++  const build = ([question, response, kind = 'ordinarySubmission', familyDelivery = null], role, supportUsage, solverSupportDistrictOn) => buildIngestedAttempt({
+     envelope: buildSubmissionEnvelope({
+       actionId: 'held-1', kind, studentId: 'S1042', assignmentId: 'A1', questionIndex: 0, questionId: 'q-held', activityRole: role, capturedAt: at, previousTotalAttempts: 0,
+-      record: { status: 'correct', partialCredit: 100, bestPartialCredit: 100, attemptCount: 1, totalAttempts: 1 }, response, ...(supportUsage ? { supportUsage } : {}),
++      record: { status: 'correct', partialCredit: 100, bestPartialCredit: 100, attemptCount: 1, totalAttempts: 1 }, response, ...(familyDelivery ? { familyDelivery } : {}), ...(supportUsage ? { supportUsage } : {}),
+     }),
+     assignment: ASSIGNMENTS.on, question: { ...question, questionId: 'q-held', id: 'q-held', activityRole: role }, canonicalRecord: null, classworkIndices: [0], ingestedAt: at + 1000, solverSupportDistrictOn,
+   });

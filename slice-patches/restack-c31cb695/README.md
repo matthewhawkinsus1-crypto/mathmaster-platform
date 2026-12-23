@@ -1,6 +1,6 @@
 # The solver chain on main `c31cb695c453` (23 December 2026): THE CHAIN TO USE
 
-Main took #948 (a reopened Warm-Up) and #941 (content fixes) at 16:32 UTC. Ten of the thirteen, the alternative records and the letter pair are the same files as in `../restack-0d0883f2/`. **Three are cut again: 3A, 3B and 5E.** No audit has read the three new files yet. No product line of ours changed in any of them.
+Main took #948 (a reopened Warm-Up) and #941 (content fixes) at 16:32 UTC. Ten of the thirteen, the alternative records and the letter pair are the same files as in `../restack-0d0883f2/`. **Three are cut again: 3A, 3B and 5E.** Audit three CONFIRMED the three new files on this main at 17:02 UTC. No product line of ours changed in any of them.
 
 | Cut | sha256 | What is new |
 |---|---|---|
@@ -16,4 +16,14 @@ Trees and full hashes: `ROWS.txt`. Last trees: thirteen `31abebdf3ada`; with the
 
 Order and landing forms: `../restack-c9734b4b/README.md`. The teacher's setting once students have work: `../restack-0d0883f2/README.md`. Existing checks the cuts edit: `../restack-2e9ff54b/EDITED-CHECKS.md`, unchanged.
 
-Finished on this main so far: the solver's own platform tests, the switch-ledger test and main's `serverDecidesEveryMark`, 157 pass, 0 fail.
+## Results on this main
+
+| Check | The thirteen (`31abebdf3ada`) | The letter pair on main (`c5cdd030f375`) |
+|---|---|---|
+| Near tests, with main's own changed ones | 807 pass, 0 fail | 582 pass, 0 fail |
+| CI's tool-test job | 21 of 21 commands exit 0 | 21 of 21 commands exit 0 |
+| First load by content, switch off | 0 files differ on all three pages | 0 files differ on all three pages |
+
+Not finished: our own check in the new student view, CI's browser lists, the 38 emulator suites and the platform suite.
+
+**Kept for 3A's next cut, not a condition** (audit three, 17:02): `../wip/3A-at-its-next-cut-two-more-kinds-of-held-work.diff`. The held-work test stops at one of the three places the server holds an answer; two more kinds (work that does not parse, a family pin that does not reproduce) reach the other two. With a fault planted at each of the three, the test goes red. Test only; 17 of 17 pass on 3A as it is.
