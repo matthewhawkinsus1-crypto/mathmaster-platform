@@ -637,6 +637,15 @@ The check has a patch of its own, `secure-step-check-waits-for-the-cursor` (`1be
 
 All nine apply unchanged, tree `61e026e94cf4`. `tests/tools`, all 21 plain checks and `switchLedger.test.mjs` exit 0. The four files that moved are not used by any file these patches change.
 
+### Main moved again: `480698680928` (#943, #902), then `474dd9eef5ed` (#942)
+
+| Main | The nine together | `ledger:switches` |
+|---|---|---|
+| `480698680928` | apply unchanged, tree `89489c1a760d` | 0 |
+| `474dd9eef5ed` | apply unchanged, tree `fbcf31881668` | 0 |
+
+No file the nine change was touched by any merge since `c9734b4b6bbe`, and none of the nine touches `functions/` or the rules. **Running on `474dd9eef5ed`:** `tests/tools` and the plain checks, the unit files they change, the rules suite, two emulator suites, and the secure Test and Test Cycle browser jobs. CI's own run on `c9734b4b6bbe` alone is green (`51305968648`: 101 passed, 0 failed, 3 skipped, as the lead verified): that is the main-alone leg for the results on that commit above.
+
 ## Patches asked for by the lead
 
 Each is its own file, not applied. Both change what today's teachers see. Exit codes are real; "first load" is compressed bytes with the file-name hashes held still.
