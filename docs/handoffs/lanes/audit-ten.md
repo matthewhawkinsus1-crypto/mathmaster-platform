@@ -66,6 +66,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | TEST-QUESTIONS-APART `e7dbce99d0fd…`, on main `c9734b4b6bbe` | **TAKE**, final: audit four says TAKE, and the full run and emulator suites on `ae21f48092f3` are clean. Functions and Hosting |
 | WHOLE-SKILL-IS-READ `45d95535e1ae…`, on TEST-QUESTIONS-APART | **TAKE**, final: the lane's full run with it is clean, 22,233 tests, 0 fail |
 | TEST-QUESTIONS-APART-2 `5c08ac70d695…`, -3 `c9351909dc35…`, -4 `d310dfc2e439…`, on #957, tree `65a372ddbb53` | **TAKE**, final: the lane's full run on that tree is clean, 22,333 tests, 0 fail, and so are its emulator suites. What was owed is done. On main `6cfea1a5890e` with #957: tree `acbbdb097690`. Replaces `87cb15b3df38…`, `81a4cf9cc1ee…`, `2669dd00450c…`. Rules, Functions and Hosting |
+| The fourteen built-in AI patches, cut again on main `6cfea1a5890e`, last tree `43ef899d2094` (hashes below) | **TAKE**, all switches off, once the lane's full run on that tree is clean. Replaces the cut in the next row, which no longer applies |
 | The built-in AI patches, cut again on main `c9734b4b6bbe`: PROVIDER-MOVE `4157d68aed2c…`, LESSON-LINKS `fdef4cad3873…`, INSTRUCTION-ALARMS `c225d5b8baaf…`, TEST-NETWORK-GUARD `41b00d6fba4f…`, AUTHORING-CARDS `cb3e79a5939a…`, CARDS-CORRECTIONS `7269a04fb00b…`, ANSWER-CHECK `36e6f060bb98…`, -2 `9b779db8a8f8…`, CARDS-PREDICT `6640ff3b04c8…`, ANSWER-CHECK-3 `fb0ec6167b54…`; -4 to -7 are the same files | My earlier verdict on each **carries over**: the full run of all fourteen, on tree `ae21f48092f3`, is clean (22,350 tests, 0 fail), and so are its emulator suites: **final**. Off, or loaded by nothing |
 | PRECALCULUS-E3-ENDINGS `b4b601e85956…`, on GEOMETRY-A8 | **TAKE** for the marking. Behind NEW_COURSES, off |
 | PRECALCULUS-F-UNIT-CIRCLE `4a36f4319b94…`, on COURSES-FIRST-LOAD | **TAKE** for the marking. One test owed. Behind NEW_COURSES, off |
@@ -1239,6 +1240,14 @@ A test compares what four server calls answer, read and write with a recording m
 - **The second cut** (`95d7958ae83c…`, tree `671dfbf906f6`): `src` is the same; only the test page and its driver changed. Both faults that stayed green are now red, on a laptop and a phone.
 - **Collision:** PLANE-SPACE-6 and 7 and this one both change the ledger record `src/QuestionEngine.jsx.json`; whoever lands second writes it again. The tool-sample, built-in AI and blank-submit sets take it as it is.
 - **Not shown:** my try at a change from another device did not reach the open page.
+
+## The fourteen built-in AI patches, cut again on main `6cfea1a5890e`: TAKE, switches off
+
+- In order: PROVIDER-MOVE `17da6b165b81…`, LESSON-LINKS `f8da5991f86c…`, INSTRUCTION-ALARMS `3cb53d5aba29…`, TEST-NETWORK-GUARD `70f96d8e281f…`, AUTHORING-CARDS `b67962bd49e9…`, CARDS-CORRECTIONS `a5af846d345d…`, ANSWER-CHECK `97d5c7d44137…`, ANSWER-CHECK-2 `9134298edc59…`, CARDS-PREDICT `b7b8c279a2f3…`, ANSWER-CHECK-3 `f255823de046…`, -4 `dc3352d3ea77…`, -5 `c2ec15b00235…`, -6 `8f3d38ba48b2…`, -7 `e7fdb9e60646…`.
+- I built all fourteen. Every tree is the one the lane names, and the ledger exits 0 after each. Lint 0; 982 nearby tests, 0 fail.
+- **Outside the ledger, eleven change the same lines as the files I made final.** The other three differ as the lane says: LESSON-LINKS puts its one blocker into main's new rule for the review of an existing lesson, and `solveLiteral`, which main now marks, leaves the list of actions marked wrongly.
+- The new rule lets an old problem stand only where it has a rule for it. It has none for links, and the link check leaves out links the lesson already had, so a new link still holds the save. Two faults of mine are red: the blocker left out, and `solveLiteral` listed again.
+- `analyzeData` and `predictFromModel` are still marked wrongly, so `AUTHORING_CARDS` stays off.
 
 ## Tool-sample 14b, and #954 (`becf86958ff5…`; `9c3e72f1a798…`): TAKE
 
