@@ -2,6 +2,41 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 23 December 2026, 07:10 UTC: the audit's two changes are in. The final eight
+
+**Use this table. The hashes of `DEMO-FULL-CLASS` and `HELD-DEMO-WORDS` in the sections below are out of date.**
+
+Base `19a69d6ac337a8436b14f5acb0e360b5da55474e`, tree `2218ea57057229eabe2fd875af909754431afdaa`. **Take all eight together, never part.**
+
+| Patch (`slice-patches/`) | sha256 | Tree after |
+| --- | --- | --- |
+| `DEMO-TRUE-SCREENS-2` | `fad337501ef821d219dc48224fbcb8815bd495b17f84e00aaa89ee49beb97d77` | `8be2b67d0342317310b3ece665fcba40f62a6e3b` |
+| `DEMO-WORK` | `d3ad1cbdef0c474c03fbd868e1e2d23e81455ae9b51c74049d6cbda7659355f8` | `9ac7420e5a14008194b489cd19ae6e6a4eeca9bf` |
+| `DEMO-GOALS` | `da5f1bc7cb5797db7df928680f5806f4baa5d037267df5272b717a444e454b8a` | `7def53f690d789837459b72fdbf65c8fb4512e69` |
+| `DEMO-CLASSROOM` | `052b5a1bee4bec22fc07659c72cd38b271c8d21d89ae2cc2d44dff3cbce8859a` | `cc43451faf397a656c2542f72128c5d305e7436d` |
+| `DEMO-FULL-CLASS` | `d959bfb9f6b037341ffa0a6dcbf985722707b3d9d6e8a468f2f0a40f33dfba10` | `9741992a65339827477cbd16141c383dcdca3d1f` |
+| `HELD-DEMO-WORDS` | `644e10e206ffdeec3ea7c41af0b4709aae42ec5faa8feafebfc1b30a67e75b74` | `9d85bf15baac13cd2409c10277394fa1239a6647` |
+| `HELD-DEMO-CI-LIST` | `c631f302f942f69bcfab2a742de4a5dd7e14f5f272fab7ebb2a3f5b9d72caad3` | `5ba6bec3ed9127597ba56ea9ebed9c91179fa845` |
+| `HELD-DEMO-RESULTS` | `87cb3c6c06996618afc48bfeded30bc4b6b689c4d507095c78fe4f7a7ec51fb4` | `af3ed81819575fb7e414f67acdbf4cc6b247a0ad` |
+
+The preview has moved one commit, to `e8dc866bb163`, a line of its README. All eight apply there too, in order, and end at tree `d749cf4fd17546ac3d0b02a231598797c7693ad6`.
+
+**What changed since the audit read them**
+- **Change 1 is in `DEMO-FULL-CLASS`,** as the audit allowed, so `DEMO-CLASSROOM` keeps the hash it read. Setup → Schedule now reads Period 3 Algebra II and Period 5 Honors, opened at 1366 by 768. Both plan notes are held empty.
+- **Change 2 is in `HELD-DEMO-WORDS`, with new times.** The bells moved, so the exit ticket now does follow the Warm-Up: the Warm-Up is open until 11:20, and the exit ticket from 11:20 to 12:05. One more stale line went: "the same made-up ones for every student", about goal skills.
+
+**Why the chain does not end at the audit's tree `29ba8c245491`:** that tree is without the fifth patch, and has the old times.
+
+**The suite cannot run on `main` at `2e9ff54b9927`.** The demo school is not on `main`, and the preview does not hold that `main` yet: a trial merge conflicts, in `vite.config.js` and two test files at least. It is the integrator's merge. The suite runs on the preview's base instead.
+
+| Run | Result |
+| --- | --- |
+| The five demo test files that build the school or hold its words | 7, 13, 5, 1 and 3, all pass |
+| Period 5 set back to Standard; a note reading "Has ADHD." | Red each time |
+| `demoEveryScreen.mjs`, and the preview's own driver | Pass |
+| Switch ledger, `--base 19a69d6ac` | Exit 0 |
+| Full platform suite, on these eight | **Running as this is pushed** |
+
 ## 23 December 2026, 06:15 UTC: the class of thirty is at work as the demo opens
 
 **Ruled by the lanes lead:** different times for Periods 1 and 3 stay, and the class a visitor finds at work must be the full one.
@@ -355,6 +390,8 @@ The last two show nothing until product fixes land: the evidence lane's patches 
 
 ## Verdicts and rulings received
 
+- **23 December 2026, 06:35 UTC, the audit** (`claude/lane-ll-audit-demo-school` at `f5d279ed0`), at `985a346c1`: **TAKE** for DEMO-TRUE-SCREENS-2, DEMO-WORK, DEMO-GOALS, HELD-DEMO-CI-LIST and HELD-DEMO-RESULTS. **TAKE WITH CHANGE** for DEMO-CLASSROOM ("Setup > Schedule still says Period 5 is Standard on the screen that explains Honors, and calls Period 3 Algebra I: four lines add the missing record; one test line stops a condition being typed in the plan's note") and for HELD-DEMO-WORDS, old cut ("the exit ticket opens at 11:10 while the Warm-Up is still open, not after it; "thirteen lessons" is now nineteen; one page still says Goals shows a made-up class"). The lanes lead: "Landing rule recorded: all seven together, never part. Then the full suite on the final seven on main 2e9ff54b9927." DEMO-FULL-CLASS is not judged yet.
+- **23 December 2026, 06:37 UTC, the teacher data screens lane:** "Message a family" works on the preview's own command; its row is struck.
 - **23 December 2026, 05:54 UTC, the lanes lead, on group 5:** "(1) Periods 1 and 3 keep different times, but the class a visitor finds AT WORK when the demo opens should be the full one, 30 students, not the 12: move the times so the 30-student class is the one in session at the demo's clock, as a small change on top of DEMO-CLASSROOM, unless that breaks something you can name. (2) The video school stays untouched until the owner says yes; I ask him about the one flag. (3) The two held patches and the fourth file under scripts/ (scripts/preview-new-student-view-drive.mjs) go on my board for the integrator together with the four […] (4) Two demo faults sent to you earlier belong in the next slice […] Say which slice takes each. (5) Open the supports count on the Class page and confirm it reads 1, as Readiness does. Then go on in your order."
 - **23 December 2026, 05:31 UTC, the lanes lead:** "(1) Families, "Message a family": a red programmer's error is shown […] the stand-in needs an answer for that call, one that sends nothing. (2) TEAMS: no class is linked, so five of its six tabs are empty […] make that one class linked in the preview so the tabs read true and say plainly what a real district would see there. Also the placeholder students in no class under Failure notices are already on your page: keep them in the list. Tell your audit."
 - **23 December 2026, 05:13 UTC, the lanes lead, from the Recovery lane:** a student's results page says "Your answers could not be loaded right now". "The fix belongs in scripts/lib/previewReviewMyWork.mjs on the preview branch. Take it into your next slice (add that file to your ask if it is not cleared), with a check that opens every closed lesson's results for every demo student and fails on that sentence. Tell your audit."

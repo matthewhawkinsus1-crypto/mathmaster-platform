@@ -98,7 +98,7 @@ index d367b489904d50399b02d490c191f9643d9dd1e8..bdc347bc3bd78472fef75a0eb4c74bf0
    const teacher = teacherSteps({ now, studentsOf: (classId) => studentsOf(school, classId) }).map(({ when, ...does }) => ({ when, does }));
    const steps = [...answers, ...kept, ...goals, ...teacher].sort((left, right) => left.when - right.when);
 diff --git a/tests/browser/teacherWorkflow/demoWork/classroom.js b/tests/browser/teacherWorkflow/demoWork/classroom.js
-index 753f2e6cf67a36633ee5811645ad92faae2b1c72..b2d4fb5a1c076e75328488c203b29c129e0433a1 100644
+index 753f2e6cf67a36633ee5811645ad92faae2b1c72..10c40279eaec1bc87e0474b0a36ebe10d0df8065 100644
 --- a/tests/browser/teacherWorkflow/demoWork/classroom.js
 +++ b/tests/browser/teacherWorkflow/demoWork/classroom.js
 @@ -7,18 +7,20 @@
@@ -128,7 +128,7 @@ index 753f2e6cf67a36633ee5811645ad92faae2b1c72..b2d4fb5a1c076e75328488c203b29c12
  export const TEAMS_SECTION = Object.freeze({ classId: DEMO_ALGEBRA2_CLASS, sectionRef: '21013/03', label: 'Algebra II, Period 3' });
  
  const isStudent = (path) => /^grades\/[^/]+$/.test(path);
-@@ -63,11 +65,11 @@ export const arrangeClassroom = (school) => {
+@@ -63,11 +65,15 @@ export const arrangeClassroom = (school) => {
    });
    const schedule = school['settings/classSchedule'];
    school['settings/classSchedule'] = { ...schedule, modifiedSchedules: Object.fromEntries(Object.entries(schedule.modifiedSchedules).map(([day, entry]) => [day, {
@@ -136,6 +136,10 @@ index 753f2e6cf67a36633ee5811645ad92faae2b1c72..b2d4fb5a1c076e75328488c203b29c12
 +    ...entry, periods: Object.fromEntries(Object.entries(BELLS_TODAY).map(([period, [start, end]]) => [period, { enabled: true, start, end }])),
    }])) };
 -  // Five minutes in, so five more than demoSchoolStates.js's fifteen: it closes at the same moment.
++  // Setup > Schedule reads each period's course and level from here, not from the classes.
++  school['settings/courseProfiles'] = { profiles: {
++    'Period 1': { course: 'algebra1', courseLevel: 'standard' }, 'Period 3': { course: 'algebra2', courseLevel: 'standard' }, 'Period 5': { course: 'algebra1', courseLevel: 'honors' },
++  } };
    const today = school[`assignments/${STATES_ASSIGNMENTS.toDo}`];
 -  school[`assignments/${STATES_ASSIGNMENTS.toDo}`] = { ...today, warmup: { ...today.warmup, closeMinutesAfterStart: 20 } };
 +  school[`assignments/${STATES_ASSIGNMENTS.toDo}`] = { ...today, warmup: { ...today.warmup, minutesBeforeStart: 20, closeMinutesAfterStart: 5 }, dol: { ...today.dol, minutesBeforeEnd: 45 } };
@@ -143,7 +147,7 @@ index 753f2e6cf67a36633ee5811645ad92faae2b1c72..b2d4fb5a1c076e75328488c203b29c12
    notBegun(school, DEMO_ASSIGNMENTS.threeBy3);
    onePlan(school);
  };
-@@ -75,8 +77,8 @@ export const arrangeClassroom = (school) => {
+@@ -75,8 +81,8 @@ export const arrangeClassroom = (school) => {
  /** What the teacher did, through the server's own functions. */
  export const teacherSteps = ({ now, studentsOf }) => [
    ...TARDIES.map(({ place, minutes }, index) => ({
@@ -179,7 +183,7 @@ index bcf9c3b14c4c4b4b5ec9c21aaf3f253856c9c768..bb112d9bcfcdd92d6a47cee21f0b1c1d
  /** A grade the teacher changed, and then changed again: the first Classwork question of that lesson someone ran out of tries on,
   * on the two class days after late work closed. */
 diff --git a/tests/platform/demoSchoolClassroom.test.mjs b/tests/platform/demoSchoolClassroom.test.mjs
-index 96fa65bfa5f6ef855502c332d26ea1bc8b3935a7..b5e003ee8bbb660195a5405f2a0a996b666c11da 100644
+index 96fa65bfa5f6ef855502c332d26ea1bc8b3935a7..b4bf562704ec35f11cfac70c62ad90dc5bc8d934 100644
 --- a/tests/platform/demoSchoolClassroom.test.mjs
 +++ b/tests/platform/demoSchoolClassroom.test.mjs
 @@ -9,6 +9,8 @@ const at = (path) => new URL(`../browser/teacherWorkflow/${path}`, import.meta.u
@@ -191,7 +195,14 @@ index 96fa65bfa5f6ef855502c332d26ea1bc8b3935a7..b5e003ee8bbb660195a5405f2a0a996b
  const { STATES_ASSIGNMENTS } = await import(at('demoSchoolStates.js'));
  const { supportById } = await import('../../functions/shared/supportCatalog.mjs');
  const { zonedTimeOnDate } = await import('../../functions/shared/instructionalCalendar.mjs');
-@@ -30,12 +32,14 @@ test('5.3: one student has supports, by name; each is a classroom support, and n
+@@ -24,21 +26,30 @@ test('5.3: one student has supports, by name; each is a classroom support, and n
+   assert.deepEqual(under('grades/').filter(([path]) => path.includes('/supportServiceLog/')), []);
+   const plans = under('grades/910002/supportProfileRevisions/').map(([, plan]) => plan);
+   assert.deepEqual(plans.map((plan) => [plan.revision, plan.sourceLabel, plan.serviceExpectations.length]), [[1, 'Support plan, yearly review', 0], [2, 'Support plan, amended', 0]]);
++  assert.deepEqual(plans.map((plan) => plan.sourceNote), ['', ''], 'no note, so none that names a condition');
+   const words = JSON.stringify([people.map(([, student]) => student.profile), under('grades/910002/support')]);
+   assert.doesNotMatch(words, /\b(IEP|504|ARD|SPED|special education|disab\w*|diagnos\w*|inclusion-\w+|inclusion teacher)\b/i);
+ });
  
  test('5.4: Conduct holds two tardies of today, in the class that is in session, and nothing else', () => {
    const incidents = under('disciplineIncidents/').map(([, incident]) => incident);
@@ -209,7 +220,16 @@ index 96fa65bfa5f6ef855502c332d26ea1bc8b3935a7..b5e003ee8bbb660195a5405f2a0a996b
    });
  });
  
-@@ -50,12 +54,26 @@ test('5.6: one class has a typed TEAMS section, and nothing was read back or sen
++test('4.6: Period 5 is Honors on Setup > Schedule too, and each period has its class\'s own course and level', () => {
++  const { profiles } = school['settings/courseProfiles'];
++  under('classes/').forEach(([, { period, course, courseLevel }]) => assert.deepEqual(profiles[period], { course, courseLevel }));
++  assert.equal(profiles['Period 5'].courseLevel, 'honors');
++});
++
+ test('5.5: nothing of the Algebra II Lab class is left', () => {
+   assert.doesNotMatch(JSON.stringify(school), /c-lab-p3|Algebra II Lab/);
+ });
+@@ -50,12 +61,26 @@ test('5.6: one class has a typed TEAMS section, and nothing was read back or sen
    ['targets', 'targetsPublishedAt', 'lastSyncAt', 'mirror'].forEach((key) => assert.equal(link[key], undefined, key));
  });
  

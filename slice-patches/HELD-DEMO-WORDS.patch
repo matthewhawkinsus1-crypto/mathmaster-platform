@@ -1,5 +1,5 @@
 diff --git a/docs/preview/README.md b/docs/preview/README.md
-index 4ddf331be34eb8e429a94c36f35518722d2b1e18..b4042168cfb8560bf7fad93625ffab59b287853a 100644
+index 4ddf331be34eb8e429a94c36f35518722d2b1e18..863a69e98373a5847d74db69493e5b113ad925f4 100644
 --- a/docs/preview/README.md
 +++ b/docs/preview/README.md
 @@ -28,9 +28,9 @@ npm ci
@@ -14,6 +14,15 @@ index 4ddf331be34eb8e429a94c36f35518722d2b1e18..b4042168cfb8560bf7fad93625ffab59
  
  To stop, press Ctrl+C in Cloud Shell. If it says Node is too old, type `nvm install 22` and start it again.
  
+@@ -55,7 +55,7 @@ The start page's steps, each tried by a script as they are written there:
+ 
+ | | |
+ | --- | --- |
+-| The Library: thirteen lessons | ![](laptop-first-hour-1a-library.jpg) |
++| The Library: nineteen lessons | ![](laptop-first-hour-1a-library.jpg) |
+ | Assign a lesson from the Library | ![](laptop-first-hour-1-assign.jpg) |
+ | Look it over before it goes out (Pre-Flight) | ![](laptop-first-hour-2-pre-flight.jpg) |
+ | Devon answers the Warm-Up; the teacher's Live room | ![](laptop-first-hour-3-live-room.jpg) |
 @@ -88,15 +88,15 @@ Start as **Devon Hale**, who has work in every state. Oakley Garza has extra tim
  3. **One assignment's own page.** Click the **›** at the end of a row: its dates, its sections, and what each is worth.
  4. **Use a Late Pass.** Can reopen → Variables on Both Sides → **Use a Late Pass**. Devon has two. The work opens again for 24 hours, and **Home** then shows the open pass.
@@ -21,7 +30,7 @@ index 4ddf331be34eb8e429a94c36f35518722d2b1e18..b4042168cfb8560bf7fad93625ffab59
 -6. **Everything in One Lesson.** One whole day of class, with every part a lesson can have. Class starts when you press Start fresh:
 -   - **A Warm-Up**, open for the first 15 minutes. **An exit ticket** opens after that, for 30 minutes. If you miss them, press Start fresh again.
 +6. **Everything in One Lesson.** One whole day of class, with every part a lesson can have. Period 1 is the next class, and its Warm-Up is open already:
-+   - **A Warm-Up**, open for the first 20 minutes. **An exit ticket** opens after that, for 45 minutes. If you miss them, press Start fresh again.
++   - **A Warm-Up**, open for the first 20 minutes. **An exit ticket** opens after that, at 11:20, for 45 minutes. If you miss them, press Start fresh again.
     - **Fill-in notes** at the start of Classwork. Choose a word for each blank, or press **Go to Classwork**.
     - **Two examples that move**, one solving an equation and one drawing a graph. Each opens by itself before Question 1 and Question 2. Press **Next** or **Play**.
     - **Eleven questions**: solve step by step, graph an inequality, typed, pick one, pick two, a drop-down, tiles in boxes, a table, graph a line, the balance board, and a longer one in steps.
@@ -34,6 +43,39 @@ index 4ddf331be34eb8e429a94c36f35518722d2b1e18..b4042168cfb8560bf7fad93625ffab59
  10. **See a student's work as the teacher.** As Devon, solve 4x + 7 = 31 in "Two-Step Equations on the Balance" (Classwork 1) and submit. Then open **Teacher: today's view** → **Students** → search **Hale** → **Two-Step Equations on the Balance** → **Work**: Question 2 says "Correct".
  11. **The new Grades page**, with **Hide grade** (it now also hides My Path's "Grade so far" and a Test Cycle's scores), what is missing, and Late Passes in one place. The new look also reaches **My Path**, **Rewards**, **Tests** and Recovery. During a secure Test the side menu is gone until the test is turned in. On a phone, Rewards and Tests are under **More**.
  12. **Ten teacher guides, for you to check.** Press **Teacher: new view**, then the **?** at the top. Type what you want to do, or pick a guide. **Take me there** opens the right screen, and the steps stay beside it. Each one is marked "Draft" until you say it is right; no teacher sees a guide before that.
+diff --git a/docs/preview/elements.md b/docs/preview/elements.md
+index 238ca687909d3843e147c875cf910b98e0c04983..b27f0e9909efb6ef70ff0550215191738cf28bea 100644
+--- a/docs/preview/elements.md
++++ b/docs/preview/elements.md
+@@ -2,7 +2,7 @@
+ 
+ Each row was opened in the new student view at laptop size (1366 × 768) and at phone size (390 × 844), and both pictures were looked at. On a phone the tools are behind the **Tools** button. Everything is made up, and none of the new screens are audited.
+ 
+-To see most of it in one place: **Devon Hale → New student view → Assignments → Everything in One Lesson**. It is one whole day: a Warm-Up, the notes, both moving examples, every way to answer, the tools, STAAR mode in Practice, and an exit ticket. Class starts when you press **Start fresh**: the Warm-Up is open for the first 15 minutes, and then the exit ticket for 30.
++To see most of it in one place: **Devon Hale → New student view → Assignments → Everything in One Lesson**. It is one whole day: a Warm-Up, the notes, both moving examples, every way to answer, the tools, STAAR mode in Practice, and an exit ticket. Press **Start fresh** and the Warm-Up is open already: for the first 20 minutes, and then the exit ticket, at 11:20, for 45.
+ 
+ Some rows need a special moment (a class about to end, a full device). They were made for the picture by `node scripts/preview-elements-walk.mjs` (add `--phone` for the phone's), and are marked ◦: you will not meet them by clicking around.
+ 
+@@ -36,7 +36,7 @@ Some rows need a special moment (a class about to end, a full device). They were
+ | Accommodations: large text, high contrast ◦ | **broken**, small | "Assignments" is wider than its button | [laptop](elements/large-text-contrast.jpg) · [phone](elements/phone-large-text-contrast.jpg) | question frame and frame | `src/app/student/next/StudentQuestionFrame.jsx` |
+ | Accommodation: extra time ◦ | yes | Oakley Garza: later dates, and no pack-up line while the exit ticket is open | [laptop](elements/exit-ticket.jpg) · [phone](elements/phone-exit-ticket.jpg) | question frame | `src/app/student/studentShellViews.jsx` |
+ | Warm-Up and its timer | yes | Once finished, "Continue to Classwork" is cut off in the tools column on a laptop | [laptop](elements/warm-up.jpg) · [phone](elements/phone-warm-up.jpg) | question frame | `src/app/student/studentShellViews.jsx` |
+-| Exit ticket and its timer | yes | Opens 15 minutes after Start fresh. The pop-ups cover part of the work, most of all on a phone | [laptop](elements/exit-ticket-whole-day.jpg) · [phone](elements/phone-exit-ticket-whole-day.jpg) | question frame | `src/app/student/studentShellViews.jsx` |
++| Exit ticket and its timer | yes | Opens 20 minutes after Start fresh. The pop-ups cover part of the work, most of all on a phone | [laptop](elements/exit-ticket-whole-day.jpg) · [phone](elements/phone-exit-ticket-whole-day.jpg) | question frame | `src/app/student/studentShellViews.jsx` |
+ | Exit ticket after it closes ◦ | yes |  | [laptop](elements/exit-ticket-closed.jpg) · [phone](elements/phone-exit-ticket-closed.jpg) | question frame | `src/app/student/assignmentWorkspaceView.jsx` |
+ | Late Pass and reopening | yes |  | [laptop](elements/late-pass.jpg) · [phone](elements/phone-late-pass.jpg) | screens | `src/components/student/rewards/UseLatePassDialog.jsx` |
+ | Recovery (second chance) ◦ | yes | The door says "Recovery ready". The second try itself was not started here | [laptop](elements/recovery.jpg) · [phone](elements/phone-recovery.jpg) | question frame | `src/components/student/SectionRecoveryPanel.jsx` |
+@@ -46,8 +46,8 @@ Some rows need a special moment (a class about to end, a full device). They were
+ | A grade the teacher holds | yes |  | [laptop](elements/held-grade.jpg) · [phone](elements/phone-held-grade.jpg) | screens | `src/components/student/next/StudentNextAssignment.jsx` |
+ | Points and rewards | yes | On a phone, under More. Both demo students start with 0 points; a Live Challenge pays some | [laptop](elements/rewards.jpg) · [phone](elements/phone-rewards.jpg) | frame | `src/components/student/rewards/StudentRewardsCenter.jsx` |
+ | My Math Path | yes | Today's sessions in the new look | [laptop](elements/my-math-path.jpg) · [phone](elements/phone-my-math-path.jpg) | frame | `src/components/student/MyMathPathApp.jsx` |
+-| My goal | yes | My Path → My Progress. The skills offered are the same made-up ones for every student. "Practice this skill" finds no practice here, because the made-up school has none | [laptop](elements/my-goal.jpg) · [phone](elements/phone-my-goal.jpg), [once set](elements/my-goal-set.jpg) | goal setting | `src/components/student/goals/MyGoalPanel.jsx` |
+-| My goal: check-ins, and the teacher's page of goals | partly | The teacher's page is in: Grading → Mastery → Goals, on a made-up class of its own. Check-ins are not |  | goal setting | branch `claude/lane-goal-setting-build` |
++| My goal | yes | My Path → My Progress. The skills offered come from the student's own work. "Practice this skill" finds no practice here, because the made-up school has none | [laptop](elements/my-goal.jpg) · [phone](elements/phone-my-goal.jpg), [once set](elements/my-goal-set.jpg) | goal setting | `src/components/student/goals/MyGoalPanel.jsx` |
++| My goal: check-ins, and the teacher's page of goals | partly | The teacher's page is in: Grading → Mastery → Goals, for the class you choose. Check-ins are not |  | goal setting | branch `claude/lane-goal-setting-build` |
+ | Joining a Live Challenge ◦ | yes | A whole game can be played, with the start page's step 4 | [laptop](elements/live-challenge.jpg) · [phone](elements/phone-live-challenge.jpg) | none yet | `src/components/liveChallenge/LiveChallengeStudent.jsx` |
+ | Live Challenge sound ◦ | yes, not heard | The "Sound on" button is there, and rounds run. The script does not listen | [laptop](elements/live-challenge.jpg) · [phone](elements/phone-live-challenge.jpg) | Live Challenge sound | `src/platform/liveChallenge/liveChallengePlayerSound.js` |
+ | Spotlight (presenting) ◦ | yes | The teacher's request is in full view at the top. On a phone the Warm-Up pop-up can cover its words. Presenting itself was not tried | [laptop](elements/spotlight.jpg) · [phone](elements/phone-spotlight.jpg) | question frame or frame | `src/app/student/studentShellViews.jsx` |
 diff --git a/scripts/lib/demoSchoolPreviewPage.mjs b/scripts/lib/demoSchoolPreviewPage.mjs
 index 99f973270618b61d337ab114d609b01226805373..b169236e77f6e1f2cdcc1b3801bd8a4e5ed96013 100644
 --- a/scripts/lib/demoSchoolPreviewPage.mjs
