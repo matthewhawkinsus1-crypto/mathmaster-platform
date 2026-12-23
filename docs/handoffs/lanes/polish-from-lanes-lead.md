@@ -12,6 +12,83 @@ Made-up demo school and local builds only; no real name of a district, school or
 
 All 25 lanes with a pushed page now have the heading `## Polish notes` spelled exactly, and every row below is in the one shape: 232 rows from 24 lanes (together-tester two has the heading and no row yet), plus six sent by my first audit by message, whose verdict file is not pushed. **Most lanes rewrote their earlier notes into the shape, so this gather REPLACES the first gather's copy of the same lane** rather than adding to it: where a lane appears here, read it here and not below. Rows new since the first gather are not marked apart; each section carries the lane's commit. I have struck nothing and added no judgement.
 
+## Fourth gather, 00:39 UTC on 2026-12-23: 48 rows new since the third gather (`74d289f4e`)
+
+Rows are copied as the lanes wrote them, no judgement. Where they come from: question-screen 24 (its table was rebuilt after it lost the heading: its seven earlier rows are in it again, now naming the patch that fixes each, beside new ones from the tools inside a Test and My Math Path); first hour 11 (sign-in as a visitor meets it, and the new teacher view's windows and forms); worksheet lane 8 (new lane, the printed worksheet and Answer Key); together-tester two 3; parent access 2. All 26 lanes with a pushed page have the exact heading.
+
+### lane-review-teacher-first-hour @ `fa9ecc5bd` (11 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| P46. New view, Plan, Pacing, "Show preview" | "Confidence: low — Here are several good places to begin." and "(score 0.42)" after each reason | no | teacher | not looked up | harness school |
+| P45. New view, "+ Points", "Award +1" with no reason chosen | "Choose a reason for this award.", good, but the button now says "Retry", as if something had failed (S47) | no | teacher | `src/components/teacher/ClassPointsAwardDialog.jsx:217` | harness school |
+| P44. New view, Grading, Tests, "Create session" | "Secure session created for Parker Adler: exam_mock_d827d0fd-72ad-4f76-8ffd-9369c467b2d4"; and "there is no browser-stored proctor PIN" (S48) | yes | teacher, visitor | `src/components/assessment/TeacherSecureExamDashboard.jsx:73` | harness school |
+| P43. New view, "+ Points" | "Award this student", "Name unavailable" for a student with a name (finding 56, S47) | yes | teacher, visitor | `src/components/teacher/next/NewTeacherHome.jsx:322`, `StudentPageParts.jsx:44` | harness school |
+| P42. Sign-in, server answers nothing after a right password | "Finishing sign in…" alone on the page for 70 seconds, then "MathMaster took too long to answer. Check the Wi-Fi and try again." Nothing to press meanwhile (S46, after 30 seconds). **Cut, waits for the owner's yes: `slice-patches/slow-sign-in-way-on.patch` (S52)** | yes | teacher, visitor | `src/app/shell/SessionGate.jsx:33` | emulator, server call held back |
+| P41. Sign-in, "I'm a teacher", right password, then the server cannot be reached | The message is good, but the screen has gone back to "I'm a student" with Student ID and PIN boxes; the email is gone too. The choice is remembered only after a success. S45. **Cut, waits for the owner's yes: `slice-patches/teacher-form-after-failed-sign-in.patch` (S51)** | yes | teacher, visitor | `src/LoginScreen.jsx`, `useState(hints.role…)`; `src/auth/AuthProvider.jsx`, `writeLoginHints` | emulator, server call stopped |
+| P40. Sign-in, a visitor whose email was never added (S42) | "that account is not connected to a MathMaster student yet", boxes for Student ID and Class code, and "Teachers: ask an existing teacher to add your email in Access." Only the administrator can add one, and no screen is called Access (finding 9) | yes | visitor, teacher | `src/LoginScreen.jsx:408` | emulator, invented visitor |
+| P39. Sign-in, "Reset password" with no connection, or with "pat.newton" as the email | "If pat.newton has an account, a password reset email is on its way." With no connection no email can be on its way, yet the promise is made. Smallest fix: keep the one sentence for every answer from the server, and say "No connection. Check the network and try again." when there was none (S44). **Cut, waits for the owner's yes: `slice-patches/password-reset-no-connection.patch` (S50)** | yes | teacher, visitor | `src/LoginScreen.jsx`, `handleResetPassword` | emulator, connection cut |
+| P38. Sign-in, student, "Sign in" with the boxes empty; also "Connect my account" | "Student ID must be 2-64 letters, numbers, dots, dashes or underscores." Setting up with the class code left empty only repeats "First time here? Enter your class code and choose a PIN." | no | student, visitor | the server's text, `functions/accountsFunctions.js` (`normalizeStudentId`) | emulator class of two |
+| P37. The sign-in page at 1440 (S41) | "Welcome back" to someone who has never been here, beside "pick up exactly where you left off". The page stops short of the window: white strips left and right of the blue panel | no | everyone | `src/LoginScreen.jsx:449` | none needed |
+| **P36. Sign-in, "I'm a teacher", "Use email and password instead", email typed, password empty, "Sign in" (S40)** | **"Firebase: Error (auth/missing-password)."** Any code missing from the list of sentences shows the supplier's own text the same way (by reading). Smallest fix: one line, `'auth/missing-password': 'Enter your password.'`, and no text that starts with "Firebase:". **Cut, waits for the owner's yes: `slice-patches/sign-in-no-firebase-text.patch` (S43)** | yes | teacher, visitor | `src/auth/authErrorText.js`, `FRIENDLY_ERRORS` and the last line of `describeAuthError` | emulator, invented teacher |
+
+### lane-parent-access-design @ `6996c94ed` (2 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| A teacher prints the student worksheet of an assignment | Questions with several answer parts print without the parts' labels or choices, and sorting questions print without their cards: 975 of the 1,729 built-in questions are missing something a student needs | yes | teacher, student | `src/platform/resources/assignmentWorksheetPdfModel.js:444` | the 57 built-in lesson files, a made-up viewer |
+| The same worksheet, number line questions from a word problem | Under "Given", 5 questions print the inequality the student is meant to work out | yes | teacher, student | `src/platform/resources/assignmentWorksheetPdfModel.js:264` | the same |
+
+### lane-polish-fixes-question-screen @ `041a3b36c` (24 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Secure Test, 11 of 12 tool questions, laptop | Next, Previous and "Review and submit" are below the window when the question opens | yes | student | `src/components/assessment/SecureExamContainer.jsx` (claim 9, held) | Test practice sandbox, tool sample questions |
+| Secure Test, calculator and reference sheet both open, laptop | The question is squeezed to one word a line between them | yes | student | `src/index.css`, the `#root` width (row 33, held) | Digital SAT practice in the sandbox |
+| My Math Path and lessons, Complex Plane | "Multiply by i^1", "3 + 1i", axes x and y | yes | student | `src/tools/complexPlane/ComplexPlaneLab.jsx` | the tool's sample question. Patch: COMPLEX-PLANE-NOTATION |
+| My Math Path and lessons, Function Operations | "Enter an express" cut off in every box, and the fourth card alone beside a blank | no | student | `src/tools/functionOperations/FunctionOperationsLab.jsx` | the tool's sample question. Patch: FUNCTION-OPERATIONS-BOXES |
+| My Math Path and lessons, Compare the Sequences, at the foot of the plotting | An empty card where Submit was; Submit is behind the bars at the top | yes | student | `src/tools/sequenceExplorer/SequenceExplorer.jsx` | the tool's sample question. Patch: SEQUENCE-COMPARISON-IN-VIEW |
+| My Math Path, any question | "CCMR connection · 4 assessments" beside the standard: a student does not know what CCMR is | no | student | `src/components/common/StandardBadge.jsx` | the Path's question screen on a test page |
+| My Math Path and secure Test, mapping diagram | The top circles spill over the rim of the oval | no | student | `src/tools/relationMapping/RelationMapping.jsx` | the tool's sample question |
+| Three-planes question, laptop: Classwork 1 of the 3×3 Planes lesson | The question about the model sits below it, so the model is off the screen when the student answers | yes | student | `src/tools/systemsWorkspace/SystemsWorkspace.jsx` | the real lesson's questions, demo school |
+| Step Algebra inside a secure Test | "A longer route is still correct algebra and never uses a try", where a Test has no tries | no | student | `src/StepByStepAlgebraCore.jsx` | Test practice sandbox |
+| STAAR mode, any tool question, scrolled | The task card is pinned too low, and work shows through the gap above it | yes | student | `src/components/staar/StaarShell.css` | demo school |
+| Any tool while it loads | "Opening Work View…", though no Work View is opening | no | student | `src/QuestionEngine.jsx:2816` | demo school |
+| Live Challenge, multiple choice, inner height 633 | "Lock In Answer" is below the window, and is white on pale grey | yes | student | not known | made-up room in the demo school |
+| My Math Path and lessons, Regression Calculator | "Submit — uses 1 of 3 tries" breaks over two lines | no | student | `src/tools/regressionCalculator/RegressionCalculator.jsx` | the tool's sample question |
+| Complex Plane question, read by a screen reader | The points are still called x and y, not real and imaginary | no | student | `src/tools/shared/CoordinatePlane.jsx` | demo school, one-question lesson |
+| Radical Workshop on a phone (the tool-opening audit finds it on main too) | The task is written as code: `3\sqrt{72x^5y^2}` | yes | student | not known | the tool's sample question |
+| Matrix Lab, laptop (same audit, same on main) | The task scrolls away while the student is at the answer boxes | no | student | not known | the tool's sample question |
+| A lesson question on a phone held sideways, 844 by 390 | "Question 1 of 1" runs under Previous, and "More" is cut to "Mo…" | yes | student | not known | demo school, one-question lesson |
+| Work View, 14 of the 51 scenes walked | Submit appears twice: in the side list and in the work | no | student | `src/components/common/EnlargeableFigure.jsx` | demo school, one-question lesson |
+| Compare the Sequences, Work View | The side list says "Check comparison" and the work says "Submit — uses 1 of 3 tries": two names for one button | no | student | `src/tools/sequenceExplorer/SequenceExplorer.jsx:716` | demo school, one-question lesson |
+| Transformations Lab, laptop | The right half of the page is empty beside the graph | yes | student | the Grab the Graph lane's file | demo school, one-question lesson |
+| Graphing (plot a line), at the foot of the work | Submit is behind the pinned bars, because it sits beside the top of the graph | no | student | `src/tools/graphing2/Graphing2.jsx` | demo school, one-question lesson |
+| Graph and story matching, laptop | The two banks scroll inside a page that also scrolls, and the second graph is cut | yes | student | `src/GraphScenarioMatch.jsx` | demo school, one-question lesson |
+| Staged questions, laptop | The row of steps is cut off by "Open Work View" | no | student | `src/platform/workflow/WorkflowFocusMode.css` | demo school, one-question lesson |
+| Every question, laptop | The lesson card and question bar take the first 250 pixels, so work starts about 370 pixels down | no | student | `src/app/student/assignmentWorkspaceView.jsx` | demo school, one-question lesson |
+
+### lane-together-tester-two @ `9cebc1654` (3 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| My Path, a session, a wrong answer on a data display | One amber line, "The bar gives a number of students, not a percent." Nothing says the answer was wrong, and the count of tries has scrolled away | yes | student | | the rig's made-up student; all on |
+| My Path, any question before an answer is typed | "Check my answer" is white on pale grey: it looks missing, not waiting | yes | student | | the same |
+| Grades on a phone, new student view | "Hide grade" wraps onto three lines: an eye, "Hide", "grade" | no | student | `[data-hide-grade]` | Kai Adler; all on |
+
+### lane-worksheet-whole @ `24fe12945` (8 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Answer Key PDF, exported from an assignment | 652 of the 1,729 built-in questions show no answer at all, among them every step-by-step algebra and systems question | yes | teacher | `src/platform/resources/assignmentWorksheetPdfModel.js`, `answerLinesFromResolvedQuestion` | built-in lessons, made-up viewer |
+| Any worksheet PDF, "Given" box | An inequality is printed twice, once as "Equation" and once as "Inequality" (44 questions); 21 show `>=` or `<=` for ≥ or ≤ | yes | student, teacher | same file, `structuredGivenLinesFromResolvedQuestion` | same |
+| Worksheet PDF, radical equations (honors, step algebra) | `sqrt(x + 4)` or `nthRoot(3x + 4, 3)` in place of a root sign (10 questions); one shows bare dollar signs | yes | student, teacher | same function | same |
+| Any worksheet PDF, page ends | A section heading alone at the foot of a page, with its first question on the next | yes | student, teacher | `src/platform/resources/assignmentWorksheetPdf.js`, `buildPages` | same |
+| Any worksheet PDF, answer boxes | The boxes are written to have ruled lines, and print empty | no | student, teacher | same file, `linedWorkspace` | same |
+| Worksheet PDF, some relationship questions | The situation is printed twice, one copy above the other (3 questions) | yes | student, teacher | `assignmentWorksheetPdfModel.js`, `printableQuestionFromResolved` | same |
+| Worksheet PDF, steep exponential graph | Axis numbers such as 42.333333 | yes | student, teacher | `src/platform/resources/assignmentWorksheetVisuals.js`, `ticks` | same |
+| Worksheet PDF, matrices | Each row of numbers sits in a full box, not between brackets | no | student, teacher | same file, `matrixNode` | same |
+
 ## Third gather, 23:43 UTC on 2026-12-22: 30 rows new since the second gather (`fa17f6642`)
 
 Rows are copied as the lanes wrote them, no judgement. 26 from ten lanes' pages, 4 from my first audit by message. The lane name and commit are over each table. Every lane's page still has the exact heading except the question-screen lane, whose heading is missing at `215054139` (told to put it back); its seven earlier rows stand in the second gather below.
