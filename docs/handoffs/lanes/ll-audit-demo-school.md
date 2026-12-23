@@ -4,7 +4,34 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 ## Verdicts
 
-### 23 December 2026, 12:15 UTC: THE FINAL SIXTEEN on `58fc4d254`. Read this one
+### 23 December 2026, 13:20 UTC: the seventeenth, `DEMO-ONE-SKIP`, and the newer bases. Read this one
+
+**`DEMO-ONE-SKIP` (`a585d3c108029192c7d049a2a1f3aae835fc4e53573e1819416bed6dfc01a53d`): TAKE,** last, after the sixteen. It only adds, to `demoSchoolPath.test.mjs`: two tests, that the server leaves out Quinn Tran's one week and this week for the three students a visitor plays, and nobody else.
+
+| Base | Tree with all seventeen |
+| --- | --- |
+| Preview `58fc4d254` | `209f5e7db9262682b29b013a86c65790912f3418`, as the lane says |
+| Preview `2c206ff76` (holds `main` `5e709c6d2`) | `2d545ebe947cba0b347d0e76148a1cf37361ae77`, as the lane says |
+| The same, with `main` `480698680928` on top | `10c2eb1c683af894b0e9076f2054f1c2f34f0af1` |
+
+My own faults, on the last tree; 8 of 8 pass without one:
+
+| Fault | Result |
+| --- | --- |
+| One place on every roster skipped, this week; the same last week | Red, red |
+| Everyone with one surname | Red |
+| Every place after 20, last week | Red |
+| Real students planned one session at most last week | Red |
+| No student's second session ever made | Red |
+| **One student's later sessions never made** (4 and 3 become 1 and 1) | **Not caught.** The test asks for one session made in each planned week, not for all of them. It does not hold the patch: the student still has a week to show, and the server may rightly make fewer than planned |
+
+Also, on `DEMO-WRITTEN-WEEK`, four faults: the server does Quinn's week too, the old skill name, one session written, nobody's week made. All red.
+
+**`main` `474dd9eef5ed`.** The set shares one file with it, `scripts/lib/ciAreas.mjs`, and `HELD-DEMO-CI-LIST` applies to `main`'s copy as it is. Nothing in the set touches `src/App.jsx`, `src/app/lazyScreens.js` or `vite.config.js`. **I cannot test the set on that `main`:** the preview holds its own version of the same student screens, 27 of the 32 files differ, and the change does not apply on top. The integrator has to bring the preview up first.
+
+**Still running:** the platform suite on `b9cef88c9c5c` (parts 1 and 2 of 4: 11,485 tests, 0 fail, 2 skipped), then `tests/tools` and the plain checks; CI's `student-teacher-journeys` on `6816b351a`.
+
+### 23 December 2026, 12:15 UTC: THE FINAL SIXTEEN on `58fc4d254`
 
 **All sixteen are TAKE, together, in the lane's order.** Branch `claude/lane-demo-sample-work` at `313f15d09`. Final tree, rebuilt here: **`b9cef88c9c5c81d813f0b6578a91ca1a20057e31`**, as the lane says. With the four files of `main` `5e709c6d28ac` on top: `8b5bf0f95fa038d30fb30f4cea135f5043719137`; nothing to mend.
 
