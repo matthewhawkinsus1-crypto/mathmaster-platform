@@ -17,4 +17,4 @@
 
 **Audit eight: TAKE.** A second commit adds only the two tests it asked for. They are for the guard, and sit here so that the guard stays as it was audited and run.
 
-**Full test run:** on the earlier base, 22,176 tests, 22,174 passed, 0 failed, 2 skipped, on tree `efacaa81c0b5`. On this one: running.
+**Full test run:** on the earlier base, 22,176 tests, 22,174 passed, 0 failed, 2 skipped, on tree `efacaa81c0b5`. On this one: 22,234 tests, 22,232 passed, 0 failed, 2 skipped.

@@ -1,7 +1,7 @@
 # Delete: a lesson a moved student has worked in cannot be deleted
 
-- **Base:** `main` `c9734b4b6bbe` with `setup-edit-guard.patch` on it (tree `490ac156e5aa`). It does not need `setup-review-own-changes`; all six teacher patches merge cleanly together.
-- **Patch:** `delete-sees-moved-students.patch`, sha256 `bc3096236256b45aec7997b6b982ea8719f45ed2c73e3461bce92ba92e445557`, resulting tree `ebc01b60a448`
+- **Base:** `main` `0d0883f236ff`, which has the setup guard (#944).
+- **Patch:** `delete-sees-moved-students.patch`, sha256 `456228c17384938819e9d264b96798ba8aea064e9411a2c3891eca7dc795999c`, resulting tree `23d843de185c`
 - **Owner's yes needed:** none. No new words, no switch.
 - **What it does and its reads:** `docs/plans/switch-ledger/notes/delete-sees-moved-students.md`, inside the patch
 
@@ -15,6 +15,4 @@
 
 **Audit eight: TAKE**, once the full run is clean. On the Firestore emulator, without this patch a moved student's lesson was deleted for all six kinds of work; with it, every one was refused. The test for each kind was added after that audit, as it asked.
 
-**Landing.** Merge the guard first. If both go in one branch, the ledger stops against `main`: run it with `--write-pending --prune` and box the three hunks it lists.
-
-**Full test run:** running.
+**Full test run:** the first, on the earlier base, had one failure in 22,231 tests. `singleClassGuard.test.mjs` pins how many queries of the students go by a single class, and that count may only go down. This patch removes one, so the test asked for its number to be lowered: 5 to 4 for `authoringFunctions.js`, 30 to 29 in all. That is done. On this base: running.

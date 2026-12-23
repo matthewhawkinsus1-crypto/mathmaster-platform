@@ -1,4 +1,4 @@
-From ad4355dd1b4fe34927500834d648d3a0e62de4a3 Mon Sep 17 00:00:00 2001
+From c3fabc6d4d18fadce319334a4e28c21684c47786 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:16:02 +0000
 Subject: [PATCH] Delete sees work by a student who has moved
@@ -8,9 +8,10 @@ Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
  .../functions/authoringFunctions.js.json      |  8 +++
  .../notes/delete-sees-moved-students.md       | 19 +++++++
  functions/authoringFunctions.js               | 56 +++++--------------
+ tests/platform/singleClassGuard.test.mjs      |  4 +-
  tests/platform/studentWorkAnywhere.test.mjs   | 55 ++++++++++++++++--
  .../testCycleSecureWorkflowWiring.test.mjs    |  3 +-
- 5 files changed, 93 insertions(+), 48 deletions(-)
+ 6 files changed, 95 insertions(+), 50 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/delete-sees-moved-students.md
 
 diff --git a/docs/plans/switch-ledger/functions/authoringFunctions.js.json b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
@@ -40,7 +41,7 @@ index 833cbe463..5e81c8f69 100644
  ]
 diff --git a/docs/plans/switch-ledger/notes/delete-sees-moved-students.md b/docs/plans/switch-ledger/notes/delete-sees-moved-students.md
 new file mode 100644
-index 000000000..bc02f156e
+index 000000000..53054930d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/delete-sees-moved-students.md
 @@ -0,0 +1,19 @@
@@ -62,7 +63,7 @@ index 000000000..bc02f156e
 +
 +**Deploy.** Functions only. The page does not change, so first load does not either.
 +
-+**Tests.** `tests/platform/studentWorkAnywhere.test.mjs` runs the real callables on a database in memory: the count, the refusal with nothing deleted, and a lesson with no work still deleted. `testCycleSecureWorkflowWiring` held the old read by class to one masked field; it now holds the new read to the same rule and allows no other.
++**Tests.** `singleClassGuard` pins how many queries of the students go by a single class: one fewer now, so its count is lowered by one. `tests/platform/studentWorkAnywhere.test.mjs` runs the real callables on a database in memory: the count, the refusal with nothing deleted, and a lesson with no work still deleted. `testCycleSecureWorkflowWiring` held the old read by class to one masked field; it now holds the new read to the same rule and allows no other.
 diff --git a/functions/authoringFunctions.js b/functions/authoringFunctions.js
 index eeb649af9..d554fb531 100644
 --- a/functions/authoringFunctions.js
@@ -160,8 +161,30 @@ index eeb649af9..d554fb531 100644
    if (summary.scanIncomplete && summary.studentsWithWork === 0) {
      throw new HttpsError(
        "failed-precondition",
+diff --git a/tests/platform/singleClassGuard.test.mjs b/tests/platform/singleClassGuard.test.mjs
+index db9257e60..d12fa7737 100644
+--- a/tests/platform/singleClassGuard.test.mjs
++++ b/tests/platform/singleClassGuard.test.mjs
+@@ -222,7 +222,7 @@ const PINNED_FILES = Object.freeze([
+ /** path -> grades queries filtered by classId, classPeriod or assignedTeacherEmail. May only shrink. */
+ const PINNED_QUERIES = Object.freeze({
+   'functions/accountsFunctions.js': 2,
+-  'functions/authoringFunctions.js': 5,
++  'functions/authoringFunctions.js': 4,
+   'functions/classroomFunctions.js': 1,
+   'functions/classroomSectionEntry.js': 1,
+   'functions/classroomSectionForceEntry.js': 1,
+@@ -240,7 +240,7 @@ const PINNED_QUERIES = Object.freeze({
+ });
+ 
+ /** The sum of PINNED_QUERIES. May only go down. Was 30 in 16 files on 2026-12-10 (29 on the server, 1 in the browser). */
+-const PINNED_QUERY_TOTAL = 30;
++const PINNED_QUERY_TOTAL = 29;
+ const FILES_STARTED_AT = 171;
+ const QUERIES_STARTED_AT = 30;
+ 
 diff --git a/tests/platform/studentWorkAnywhere.test.mjs b/tests/platform/studentWorkAnywhere.test.mjs
-index 7bd170ab8..461e15c37 100644
+index 72182d4de..267ba4bd2 100644
 --- a/tests/platform/studentWorkAnywhere.test.mjs
 +++ b/tests/platform/studentWorkAnywhere.test.mjs
 @@ -14,13 +14,23 @@ const lesson = { title: 'Lines', assignedClassIds: ['c1', 'c2'] };
@@ -210,7 +233,7 @@ index 7bd170ab8..461e15c37 100644
  const worked = { gradesByAssignment: { [LESSON]: { 0: { status: 'correct' } } } };
  
  test('a student who moved to another teacher after working on the lesson is found', async () => {
-@@ -72,9 +85,39 @@ test('a teacher of any one of the lesson\'s classes may ask; another teacher may
+@@ -76,9 +89,39 @@ test('a teacher of any one of the lesson\'s classes may ask; another teacher may
    assert.equal(masks.length, 0, 'refused before a student record is read');
  });
  

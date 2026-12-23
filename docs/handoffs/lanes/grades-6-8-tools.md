@@ -17,7 +17,7 @@ The owner's words: "Yes open the 6-8 tools lane." Build now, behind switches; de
 
 ## Five teacher faults
 
-Separate patches, all on `main` `c9734b4b6bbe`. The first three can go in any order. `setup-review-own-changes` and `delete-sees-moved-students` each sit on top of `setup-edit-guard`, in either order. All six merge cleanly together.
+The first five are on `main` since 23 December (#944). `delete-sees-moved-students` sits on `main` `0d0883f236ff` and goes in as its own pull request.
 
 | Finding | What changes | Patch and note |
 |---|---|---|

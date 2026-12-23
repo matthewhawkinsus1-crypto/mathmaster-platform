@@ -27,4 +27,4 @@ Audit eight's fault, "Found on main".
 
 **For the owner:** a teacher of none of a lesson's classes can no longer add their own class to it here.
 
-**Full test run:** on the earlier base, 22,170 tests, 22,168 passed, 0 failed, 2 skipped, on tree `2633f8b6fa40`. On this one: running.
+**Full test run:** on the earlier base, 22,170 tests, 22,168 passed, 0 failed, 2 skipped, on tree `2633f8b6fa40`. On this one: 22,228 tests, 22,226 passed, 0 failed, 2 skipped.
