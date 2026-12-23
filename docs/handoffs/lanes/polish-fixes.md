@@ -33,7 +33,7 @@
 | List 1, 9 | GRADEBOOK-TABLE | With audit eight again: "take" once its full run is clean. Landing order below |
 | List 1, 1 | PLANES-FIT | With audit eight again: "take" once its full run is clean |
 | List 1, 2 | VIEW-STUDENT-WORK | With audit eight again: "take" once its full run is clean |
-| List 1, 3 | PROJECTOR-EQUATION | With audit eight: "take" once its full run is clean. An earlier cut could lose the last digit: only the sha beginning `5c5bdfb8` may land |
+| List 1, 3 | PROJECTOR-EQUATION | Withdrawn, by the integrator's ruling: LC-DEMO-02 of the Live Challenge lane stands |
 | List 1, 7 | SCREEN-NAMES | Dropped: the teacher view lane has it |
 | List 1, 13 | EMPTY-ANSWER-BOX | Dropped: the question-screen lane has it. Mine also emptied the answer boxes of the graph question |
 | List 1, 15, 16, 29 | REVIEW-FILLED-EXAMPLE | With audit eight. Goes in after COMBINED-FOURTEEN |

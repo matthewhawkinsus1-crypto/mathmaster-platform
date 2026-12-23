@@ -2,13 +2,19 @@
 
 **Every patch here changes what people see today, so each needs the owner's own yes before it merges** (box (a) in the switch ledger). Each stands alone on its base. Apply with `git am`, or `git am -3` where another patch here is already in.
 
+**The whole set by number, for the owner:** [FOR-THE-OWNER.md](FOR-THE-OWNER.md).
+
+**`PROJECTOR-EQUATION` (row 3) is withdrawn.** The integrator ruled that the Live Challenge lane's LC-DEMO-02 stands. It was in no landing file. `PROJECTOR-TITLE-WHOLE` and that lane's LC-DEMO-10 change neighbouring lines of the projector: whichever lands second is joined by hand.
+
 ## The full run
 
 `npm run -s test:platform` on batches five to seventeen joined, on main `0d0883f236ff`, tree `fe1fadceb08c`, 23 December: **22,367 tests, 22,365 pass, 0 fail, 2 skipped.** It holds every patch on this page at its latest cut, but for `PROJECTOR-LOBBY-START` (its first cut) and `SUBMIT-STAYS-READY-TESTS` and `TEKS-AND-TEST-BUTTONS-ON-ROW-509` (not in it).
 
 **Again on the newer main** `c31cb695c453` (after #941 and #948), tree `279287a20171`: **22,529 tests, 22,527 pass, 0 fail, 2 skipped.** This one holds `PROJECTOR-LOBBY-START` at its second cut. The two files named above as not in it are not in this one either.
 
-Shared walks on batches five to sixteen: accessibility sweep, accessibility certification and large text for teachers exit 0. All five are running on the newer tree, batch seventeen included.
+**The walks and browser checks are being run again.** This lane drew them in Inter, which is narrower than the font GitHub's checks draw. So every result below about what fits, wraps or is cut is not proved yet. They run now in GitHub's fonts, on main `6cfea1a5890e` with batches five to seventeen (tree `f7b45131beae2ff36befa0ce3b7fd701992bfd1a`, ledger exit 0). The platform tests are not affected.
+
+In Inter, for the record. Shared walks on batches five to sixteen: accessibility sweep, accessibility certification and large text for teachers exit 0. With batch seventeen, on the newer tree: large text for students and forced colours exit 0.
 
 **On main `dc8f618d28a3`** (after #936 and #946), 23 December: every patch and landing file applies cleanly, except two that clash in one ledger record file each: `COUNTDOWN-IN-ITS-BOX` (`LiveChallengeStudent.jsx.json`) and `GRADES-OPENS-ON-WORK` (`TeacherWorkspace.jsx.json`). For the first, keep main's records and add only the patch's own two; keeping both sides whole brings back ten records that #936 removed. For the second, keep both sides. Records stay sorted by key. Merged so, the ledger check exits 0 for each: trees `368aade6d987` and `96d4bfa4c03b`. The program files do not clash. Batches five to twelve were tried in order, each other patch alone. The full run on the next main is below.
 

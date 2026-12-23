@@ -19,6 +19,23 @@ This is the third cut. The second broke one existing test, `setupEditGuard.test.
 | 7 | `07-BATCH-ELEVEN.patch` | `2228e9246d1f72edc334a5d6176f198c4a983056654b2d553fc955e3e009f1f6` | `802219a6b9e61fe47d104bcb2ffed4017e776c29` |
 | 8 | `08-BATCH-TWELVE.patch` | `a08ab23b18cfd31f804800a89dd729b3c6df3c6b953468367c83307b31ce70dd` | `37d0dbd9c2b1fa670cfa8f809fdf426f7ac45bd6` |
 
+## On main `6cfea1a5890e`
+
+The same eight files, no byte changed, go on this main in order with no clash. Ledger exit 0 after each and on the whole; lint clean.
+
+| File | Tree after it |
+| --- | --- |
+| `01-BATCH-FIVE.patch` | `738617b3e2dc3f74e173688ab29a7b6e28a35c05` |
+| `02-BATCH-SIX.patch` | `813334dad55e5317671a12aeda5586444ed2f2d5` |
+| `03-BATCH-SEVEN.patch` | `705bf80014ba3dfb8efc06ebd2cd4cdbf8fdff5d` |
+| `04-BATCH-EIGHT.patch` | `e96ddd6b1b206bc9ca2e608f5d302f40168f8c0e` |
+| `05-BATCH-NINE.patch` | `450e4164e484fe374a7a0b57256abd609d6798d3` |
+| `06-BATCH-TEN.patch` | `ac30544b13417af1772ac996fb0316e36ab30dc2` |
+| `07-BATCH-ELEVEN.patch` | `7778f791c6f393994f2230cb68c4269fc62c94b5` |
+| `08-BATCH-TWELVE.patch` | `a54c599f8698106347b29db34756bdb64fbf76c6` |
+
+`PROJECTOR-EQUATION` (row 3) is in none of these files. The Live Challenge lane's fix for row 3 is the one that lands, by the integrator's ruling.
+
 ## First load
 
 Bytes against main, as written and as downloaded, each file with those before it.
