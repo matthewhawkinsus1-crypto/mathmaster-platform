@@ -1,0 +1,20 @@
+# The eight base reds on BASE-SEEDS (local tree 15ec8eb990bc09e66c3c10cf39ddce6260be2300), 23 December 2026, 03:42 to 04:17 UTC
+retroactiveAccommodationEmulator exit=0 secs=9
+liveChallengeShellQa exit=0 secs=608
+test_live-challenge-teaching-browser exit=0 secs=71
+test_live-challenge-projector-privacy-browser exit=0 secs=240
+lineGraphGame exit=0 secs=307
+testCycleLifecycleQa exit=0 secs=100
+graphFeatureRushGame exit=1 secs=406
+testCycleRichToolQa exit=0 secs=251
+DRIVERS DONE
+# graphFeatureRushGame, the one scenario left with a finding, run alone on BASE-SEEDS
+graphFeatureRushGame exit=1 secs=68
+DRIVERS DONE
+[04:17:44]   ✗ inequality-phones: rush-qa-phones-s02 (phone360): no prompt of one line and one of two came ([{"item":0,"lines":1,"frame":[314.2,336,160]},{"item":1,"lines":1,"frame":[314.2,336,160]}
+[04:18:14] ✗ inequality-phones
+# the same scenario alone on main e9327740ce0d (no district patch at all), same container
+graphFeatureRushGame exit=1 secs=68
+DRIVERS DONE
+[04:19:17]   ✗ inequality-phones: rush-qa-phones-s02 (phone360): no prompt of one line and one of two came ([{"item":0,"lines":1,"frame":[314.2,336,160]},{"item":1,"lines":1,"frame":[314.2,336,160]}
+[04:19:46] ✗ inequality-phones
