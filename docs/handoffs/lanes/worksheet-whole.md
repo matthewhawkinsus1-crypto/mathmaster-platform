@@ -2,6 +2,11 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-23 (UTC): `main` is `7ce89961f5ce`; the lists stay on `716113f5d045`
+
+- #951 changed step algebra's marking and screens. It shares no file and no ledger record with this stack. Every patch file applies there strictly, unchanged, to the top of the order; whole-stack ledger 0 with each of the five joins; every line of every built-in question's key is the same.
+- What runs, runs on `716113f5d045` to its end. The platform suite now runs on the top of the order, after 4C.
+
 ## 2026-12-23 (UTC): 9 is through; `main` is `716113f5d045`
 
 - The whole platform suite, `tests/tools` and the plain checks pass on 9 alone. With 1 to 4E and 16 that is all three.
