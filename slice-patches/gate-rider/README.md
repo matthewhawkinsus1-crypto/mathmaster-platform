@@ -76,7 +76,7 @@ It touches two product files: the grader, for the label, and `GateRider.jsx`, fo
 
 The design and its two conditions: [build-gate-rider-worked-solution.md](../../docs/handoffs/lanes/build-gate-rider-worked-solution.md). It waits for the integrator's design check before a screen may call the lines.
 
-- **Patch 8** adds `functions/shared/toolMath/gateRider/gateRiderMethod.mjs` and its six tests. Three mutations each turned them red. `tests/tools`, whole folder: 2,058 of 2,058. On `2e9ff54b9` with patches 1 to 8 and EXIT-TICKET-TIMING-ENDS (tree `acf2712ef1c8221452a41f02868861cf58027b45`): the full platform suite is running; no result yet.
+- **Patch 8** adds `functions/shared/toolMath/gateRider/gateRiderMethod.mjs` and its six tests. Three mutations each turned them red. `tests/tools`, whole folder: 2,058 of 2,058. On `2e9ff54b9` with patches 1 to 8 and EXIT-TICKET-TIMING-ENDS (tree `acf2712ef1c8221452a41f02868861cf58027b45`): the full platform suite, once, alone: 22,224 tests, 22,222 pass, 0 fail, 2 skipped.
 - **`ahead/GATE-RIDER-9`**: 5 of its 7 cases pass and 2 fail, on purpose. In a scratch copy that calls the lines, 7 of 7 pass; shown too early, the four open cases fail; shown while the result is held back, that case fails.
 
 ## Exit Tickets, Quizzes and Tests (the owner, Q257)
