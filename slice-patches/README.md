@@ -34,7 +34,7 @@ Twelve patches.
 | `INTEGRITY-BOX-AFTER-WORK` | `38f7f453e6191a302e2c3704a50288e82b6e48b623625d26519b05458a8bff20` | `870b3d781` | `2e541a84d88ba0116d31df0b32ff6c8930190723` |
 | `WEEKLY-PATH-READY` | `073c3d9efe22ddf432b901ff077c52aaa8bdc1dfec46ca9cb6ab485ab18bb75c` | `870b3d781` | `fd2b4396ecb35a037278190c9afc8889e1c7272b` |
 | `PRINT-FROM-DARK-THEME` | `2b35d3573a92053daf079f80a605c52f0308333ae8e326d8237fd68cb316aafa` | `870b3d781` | `351213652efa252582713c52a938ad61e655ebfb` |
-| `QUESTION-OPENS-IN-PLACE` | `b9f67071af7989392d080893f847484fb1330a45b990500fdfe838a300c4c3c7` | `5f52032a5` | `d96c540e45e5f9d1a88b0a790c4ab14997c5cacf` |
+| `QUESTION-OPENS-IN-PLACE` | `72cb22cef75ca938dce36aa29e21dcdff8d030626c2d96dfb78a6ab20f8922f2` | `5f52032a5` | `39760e9cbefc835f6a2d542c0df13a6580b484bd` |
 
 Each applies alone on main `5f52032a5`, except `REVIEW-FILLED-EXAMPLE`, which needs `COMBINED-FOURTEEN` first: it carries on from `DIFFERENT-VERSIONS-SAID`.
 
@@ -42,7 +42,7 @@ Each applies alone on main `5f52032a5`, except `REVIEW-FILLED-EXAMPLE`, which ne
 
 `QUESTION-OPENS-IN-PLACE` changes one line of `src/app/student/assignmentWorkspaceView.jsx`, "Loading this question…", which gains a class name. Alone, it adds 187 bytes as written and 67 downloaded to the student home.
 
-| Check, on main `5f52032a5` with the fourteen, batch three and these twelve (tree `ab270a0959f4`) | Result |
+| Check, on main `5f52032a5` with the fourteen, batch three and these twelve (tree `c34eb17d9fc7`) | Result |
 | --- | --- |
 | Platform tests | Running now |
 | Lint, build, switch ledger | Clean; built; exit 0 |
