@@ -18,7 +18,7 @@ node scripts/release-firebase.mjs --execute
 
 `git status --porcelain` must print nothing. The second command only prints the plan; the third deploys, and asks for the project id.
 
-- **Functions and Hosting go out together in this one command**, Hosting last. For this change alone the plan is 7 functions, the build-info function, the path-admin group and Hosting, about 5 minutes of planned time and more if Google slows it. If the live build is older than the commit just before the merge, the plan lists more.
+- **Functions and Hosting go out together in this one command**, Hosting last. For this change alone the plan is 7 functions, the build-info function, the path-admin group and Hosting, about 5 minutes of planned time and more if Google slows it. If the live build is older than the commit just before the merge, the plan lists more, and everything merged since then goes live with it. Two such changes are already on `main` and people would notice them: a correct step that gets no closer to the answer earns no credit (#951), and a teacher sees only the classes they teach (#901). Before the release, look for a live class with no teacher of record: #901 asks for that.
 - One function changes how it is set up: the administrator's "delete a student" may now take 9 minutes and use 1 GiB of memory (before: 1 minute and the usual memory), because it now goes through every old game.
 - No database rules and no indexes change.
 
@@ -28,7 +28,7 @@ node scripts/release-firebase.mjs --execute
 2. `node scripts/release-firebase.mjs --whats-live` shows the merged commit for Hosting and for the functions.
 3. Open the app as administrator: the student list opens as before.
 
-**New words on screen.** Only the administrator can see them, after deleting a student, and only when needed: *"One entry in the administrators' log is about something else and still has "..." in it. It was left alone, because it may be an ordinary word there."* (With more than one: *"3 entries ... They were left alone, ..."*)
+**New words on screen.** Only the administrator can see them, after deleting a student, and only when needed: *"One entry in the administrators' log is about something else and still has "..." in it. It was left alone, because it may be an ordinary word there."* (With more than one: *"3 entries in the administrators' log are about something else and still have ... They were left alone, ..."*)
 
 **Do not release anything else until the purge is done.** The purge runs only from the exact commit the live functions report. After another release, check out that commit; if it changed the deletion or the purge, rehearse again.
 
@@ -52,6 +52,15 @@ node scripts/purge-students.mjs --project <scratch> --confirm-project <scratch> 
 ```
 
 It prints two long codes: the plan's and its dry-run file's. Write both down. Open `student-purge-plan.json` in the folder and check that the students are this semester's, and only those.
+
+Read these four lines of the plan too. 0 needs nothing.
+
+| The line starts | If it is not 0 |
+| --- | --- |
+| Planned students whose district number or id a student who stays has too | A TEAMS row with only that number stays, because it cannot say whose it is. |
+| Planned students whose id is the district number of a student who stays | That student keeps their number. The check will list the places under REVIEW. |
+| Planned students who had another district number before | A TEAMS row with only the earlier number stays. The check will list it under REVIEW. |
+| Planned students whose id differs only in its capitals from that of a student who stays | **Stop and send the output.** The student who stays keeps their password and sign-in, but the check cannot tell the two apart and will say FAIL. |
 
 ## 4. Rehearsal: the run
 
@@ -77,7 +86,7 @@ node scripts/purge-students.mjs --project <scratch> --confirm-project <scratch> 
 
 - Every line must say PASS. The last one says `PASS: the plan's purge is complete.`
 - **FAIL:** stop, and send the output.
-- **REVIEW:** not a pass yet. It lists places that hold only a student's name, or an id in a sentence of the administrators' log, in `student-purge-names-to-review.json` (private). Look at each one, then run the check again with `--reviewed-name-matches <the number it gave>`.
+- **REVIEW:** not a pass yet. It lists places that hold only a student's name or an earlier district number, an id in a sentence of the administrators' log, or an id that is also the number of a student who stays, in `student-purge-names-to-review.json` (private). Look at each one, then run the check again with `--reviewed-name-matches <the number it gave>`.
 
 ## 6. The live purge
 
