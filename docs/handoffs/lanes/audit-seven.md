@@ -217,6 +217,10 @@ The earlier 3-TO-5-EXAM, `cb8cab550dcc`, is void.
 
 **Not done:** the full suite on this chain (the lane's run, still to come), the questions on a real screen, or a full reading of patches 5 to 13.
 
+## Former teachers (23 December)
+
+A former teacher keeps access to some of a student's records: confirmed.
+
 ## Teacher view: handed to audit nine
 
 What I had found when it moved, on `c77467689`. Later cuts (P8, P9, the new flip) I have not seen.
