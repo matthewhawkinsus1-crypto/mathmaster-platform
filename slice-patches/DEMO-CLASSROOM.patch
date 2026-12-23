@@ -1,0 +1,305 @@
+diff --git a/tests/browser/teacherWorkflow/demoEveryScreen.mjs b/tests/browser/teacherWorkflow/demoEveryScreen.mjs
+index d9a50970b7dadaa1c13a65189f291921cb28e6b6..82ed6b3778513dd7ddaa228b45136739b990c1dd 100644
+--- a/tests/browser/teacherWorkflow/demoEveryScreen.mjs
++++ b/tests/browser/teacherWorkflow/demoEveryScreen.mjs
+@@ -24,9 +24,12 @@ const { DEMO_FORBIDDEN_WORDS } = await import('./demoSchool.js');
+ const { buildTeacherWorkflowFixture } = await import('./fixture.js');
+ delete globalThis.window;
+ const records = Object.entries(buildTeacherWorkflowFixture({ now: Date.now(), Timestamp: { fromMillis: (ms) => ({ toMillis: () => ms }) }, params: new URLSearchParams(SEARCH) }));
+-const students = records.filter(([key]) => /^grades\/[^/]+$/.test(key)).map(([, data]) => data);
++// The Algebra II Lab class is not in the preview (demoWork/classroom.js).
++const students = records.filter(([key]) => /^grades\/[^/]+$/.test(key)).map(([, data]) => data).filter((student) => student.classId !== 'c-lab-p3');
+ const ROSTER = new Set(students.flatMap(({ firstName, lastName }) => [`${firstName} ${lastName}`, `${lastName}, ${firstName}`]));
+ const CLASS = 'Algebra II — Period 3';
++const CLASS_NOW = 'Algebra I — Period 1'; // the one in session as the school opens; one teacher is in one room
++const IN_THE_ROOM = ['home', 'classesWorkspace', 'discipline', 'Home', 'Classes', 'Discipline Tracker'];
+ const CLASS_SIZE = students.filter((student) => student.classId === 'c-alg2-p3').length;
+ 
+ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+@@ -46,7 +49,7 @@ const SCREENS = {
+   // The new view: a place's screen (teacherPlaces.js).
+   new: {
+     home, classesWorkspace: says(/STUDENTS ACTIVE NOW\s*[1-9]/i, 'students at work'), attendanceHistory: rosterRows,
+-    discipline: rosterRows, liveChallenge: says(/Create Lobby/, 'the game set-up'),
++    discipline: says(/\b2 violations\b[\s\S]*Tardy\s+1\b/, 'the two tardies'), liveChallenge: says(/Create Lobby/, 'the game set-up'),
+     grades: gradebook, 'grades:grid': atLeast(60, 'grades', /\n(?:\d{1,3})(?=\n)/g),
+     actionCenter: says(/Questions from students \([1-9]|Integrity reviews \([1-9]/, 'anything to review'),
+     exams: says(/Released|In progress/i, 'a test a student has taken'),
+@@ -97,12 +100,14 @@ const OWN_WORDS = { simulator: /test student/i, 'Path Simulator': /test student/
+ const untruths = (key, text, errors) => {
+   const found = [];
+   const words = [...text.matchAll(new RegExp(`${DEMO_FORBIDDEN_WORDS.source}|\\bplaceholder\\b`, 'gi'))].map((match) => match[0]).filter((word) => !OWN_WORDS[key]?.test(word));
++  if (/Algebra II Lab/.test(text)) found.push('names the Algebra II Lab class, which is not in this school');
++  if (/\b(IEP|504 plan|ARD|SPED|special education|disabilit\w*|diagnos(is|ed))\b/i.test(text) && /^A student/.test(key)) found.push('names a condition, or the plan of one');
+   if (words.length) found.push(`says ${[...new Set(words)].map((word) => `"${word}"`).join(', ')}`);
+   if (errors.length) found.push(`an error: ${errors[0]}`);
+   if (/Failure notices|failureNotices/.test(key)) {
+     const named = [...text.matchAll(/^([A-Z][\w'-]+, [A-Z][\w'-]+)$/gm)].map((match) => match[1]).filter((name) => !ROSTER.has(name));
+     if (named.length) found.push(`names ${named.length} who are not in the school (${named.join('; ')})`);
+-    if (/Below 70 in TEAMS · [1-9]/.test(text)) found.push('reads averages from TEAMS, and no class is linked to TEAMS');
++    if (/Below 70 in TEAMS · [1-9]/.test(text)) found.push('reads averages from TEAMS, and nothing was read from TEAMS');
+   }
+   if (key.endsWith('Goals')) {
+     const size = Number(text.match(/(\d+) students in the class/)?.[1]);
+@@ -180,6 +185,7 @@ const walkPlaces = async (places, { opening = false } = {}) => {
+   for (const place of places) {
+     for (const screen of place.tabs) {
+       await attempt(`new ${screen.key}`, async () => {
++        await page.locator('select').first().selectOption({ label: IN_THE_ROOM.includes(screen.key) ? CLASS_NOW : CLASS });
+         await press(page.locator('nav').first(), place.label);
+         if (place.tabs.length > 1) await press(page.locator('nav').nth(1), screen.label);
+         if (screen.key === 'grades') await chooseLesson(page);
+@@ -214,10 +220,12 @@ const walkClassic = async (part, parts) => {
+   for (const label of labels.filter((_, index) => index % parts === part)) {
+     await attempt(`classic ${label}`, async () => {
+       if (label !== 'Home') await rail.locator(`button[title="${label}"]`).click({ timeout: 8000 });
+-      if (label === 'Classes') await page.getByRole('button', { name: new RegExp(CLASS) }).first().click({ timeout: 8000 });
++      if (label === 'Classes') await page.getByRole('button', { name: new RegExp(CLASS_NOW) }).first().click({ timeout: 8000 });
++      if (label === 'Discipline Tracker') await page.getByRole('button', { name: new RegExp(CLASS_NOW) }).first().click({ timeout: 8000 });
+       if (label === 'Grades') { await page.getByRole('button', { name: new RegExp(CLASS) }).first().click({ timeout: 8000 }); await chooseLesson(page); }
+       if (label === 'TEKS & Mastery') await page.getByRole('button', { name: 'Algebra II', exact: true }).first().click();
+       await judge(session, 'classic', label, SCREENS.classic[label], label === 'Home' ? ' (as it opens)' : '');
++      if (label === 'Classes') await page.reload({ waitUntil: 'networkidle' }); // the class chosen there stays chosen on the next screens
+       if (label === 'Math Tools Lab') await page.reload({ waitUntil: 'networkidle' }); // an open tool can cover the sidebar
+     });
+   }
+diff --git a/tests/browser/teacherWorkflow/demoWork/build.mjs b/tests/browser/teacherWorkflow/demoWork/build.mjs
+index 1fa7ad4e5b7c7ef588ec4c6640ff174ba6570908..d367b489904d50399b02d490c191f9643d9dd1e8 100644
+--- a/tests/browser/teacherWorkflow/demoWork/build.mjs
++++ b/tests/browser/teacherWorkflow/demoWork/build.mjs
+@@ -27,6 +27,7 @@ import { compileLesson } from '../demoSchoolLessons.js';
+ import { STATES_ASSIGNMENTS } from '../demoSchoolStates.js';
+ import { closed } from '../schoolClock.mjs';
+ import { answerTo } from './answers.js';
++import { teacherSteps } from './classroom.js';
+ import { EXAM_PRACTICE } from './examPractice.js';
+ import { BELLS, GRADE_CHANGED_TWICE, HONORS_CLASS, LESSONS, STATE_WORK, TODAY, workOn } from './plan.js';
+ import { chooseGoal, goalSteps } from './goals.js';
+@@ -129,11 +130,12 @@ const statesWork = ({ school, now }) => STATE_WORK.flatMap(({ name, daysAgo, stu
+ const todayWork = ({ school, now }) => {
+   const assignment = stored(school, STATES_ASSIGNMENTS.toDo);
+   const entries = flat(assignment.sections);
+-  const [here] = Object.entries(school).filter(([path]) => path.startsWith('presence/')).map(([, live]) => live);
++  const here = { pageVisible: true, __simulated: true };
+   const plan = ({ id }) => (TODAY.free.includes(id) ? [] : [TODAY.stuck[id] ? Array(TODAY.stuck[id]).fill(false) : [true]]);
+-  const answers = classWork({ school, assignment, entries, classId: DEMO_ALGEBRA1_CLASS, starts: (place) => ({ warmup: now - (5 - place * 0.3) * MINUTE }), planOf: (student) => ({ tries: plan(student) }) });
+-  const enter = () => studentsOf(school, DEMO_ALGEBRA1_CLASS).filter(({ id }) => !TODAY.free.includes(id)).forEach(({ id }) => {
+-    const live = { ...here, assignmentId: assignment.id, assignmentTitle: assignment.title, startedAt: now - 6 * MINUTE, lastInteractionAt: now - 5000, updatedAt: now };
++  const answers = classWork({ school, assignment, entries, classId: DEMO_ALGEBRA1_CLASS, starts: (place) => ({ warmup: now - (4.5 - place * 0.3) * MINUTE }), planOf: (student) => ({ tries: plan(student) }) });
++  const enter = () => studentsOf(school, DEMO_ALGEBRA1_CLASS).forEach(({ id }, place) => {
++    if (TODAY.free.includes(id)) return;
++    const live = { ...here, assignmentId: assignment.id, assignmentTitle: assignment.title, startedAt: now - (5 - place * 0.3) * MINUTE, lastInteractionAt: now - 5000, updatedAt: now };
+     liveFrom(live, assignment, school[`grades/${id}`]);
+     school[`presence/${id}`] = live;
+   });
+@@ -183,7 +185,8 @@ export const buildDemoWork = async ({ school, now, Timestamp }) => {
+   lessonDays.set('yesterday', { day: at(now - DAY, '15:50'), classes: [DEMO_ALGEBRA1_CLASS, ...remainder.assignedClassIds] });
+   const goals = goalSteps({ taught: (key) => lessonDays.get(key).day, classOf: (key) => lessonDays.get(key).classes, studentsOf: (classId) => studentsOf(school, classId), free: TODAY.free, now })
+     .map(({ when, ...goal }) => ({ when, goal }));
+-  const steps = [...answers, ...kept, ...goals].sort((left, right) => left.when - right.when);
++  const teacher = teacherSteps({ now, studentsOf: (classId) => studentsOf(school, classId) }).map(({ when, ...does }) => ({ when, does }));
++  const steps = [...answers, ...kept, ...goals, ...teacher].sort((left, right) => left.when - right.when);
+ 
+   let sent = 0;
+   let goalsSet = 0;
+@@ -225,6 +228,7 @@ export const buildDemoWork = async ({ school, now, Timestamp }) => {
+     for (const step of steps) {
+       /* eslint-disable no-await-in-loop */
+       if (step.goal) await setGoal(step.when, step.goal);
++      else if (step.does) { server.at(step.when); await server.call(step.does.file, step.does.name, server.teacher, step.does.data); }
+       else if (step.arrives) { server.at(step.when + 1000); await server.evidenceArrives(step.arrives.path, step.arrives.event); } else await answer(step);
+       /* eslint-enable no-await-in-loop */
+     }
+diff --git a/tests/browser/teacherWorkflow/demoWork/classroom.js b/tests/browser/teacherWorkflow/demoWork/classroom.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..753f2e6cf67a36633ee5811645ad92faae2b1c72
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/demoWork/classroom.js
+@@ -0,0 +1,82 @@
++/*
++ * THE PREVIEW'S CLASSROOM, AS THE OWNER APPROVED IT ON 23 DECEMBER 2026 (questions 5.3 to 5.6). The preview only: his
++ * video school is made without this file.
++ *
++ *   5.3  one student with a support plan, by name (Oakley Garza). The supports are named, and no condition is
++ *   5.4  Conduct shows two tardies and nothing else
++ *   5.5  the small Algebra II Lab class is not here
++ *   5.6  one class has a TEAMS section number its teacher typed, and nothing was read back
++ *
++ * And one teacher is in one room at a time (the lanes lead, the same day): Period 1 now, Period 3 after it, Period 5 then.
++ */
++import { buildRevisionDocument, buildSupportProjection, normalizeSupportRevisionInput } from '../../../../functions/shared/supportProfileModel.mjs';
++import { DEMO_ALGEBRA1_CLASS, DEMO_ALGEBRA2_CLASS, DEMO_ASSIGNMENTS } from '../demoSchool.js';
++import { STATES_ASSIGNMENTS } from '../demoSchoolStates.js';
++import { OAKLEY } from './plan.js';
++
++export const LAB_CLASS = 'c-lab-p3';
++/** The day's bells. The Warm-Up of Period 1 is open as the school opens, at 11:00, until 11:15, and then its exit ticket. */
++const TODAY = Object.freeze({ 'Period 1': ['10:55', '11:50'], 'Period 3': ['11:55', '12:45'], 'Period 5': ['13:00', '14:00'] });
++/** Period 1's late arrivals: minutes after its bell. */
++export const TARDIES = Object.freeze([{ place: 5, minutes: 1 }, { place: 8, minutes: 2 }]);
++export const TEAMS_SECTION = Object.freeze({ classId: DEMO_ALGEBRA2_CLASS, sectionRef: '21013/03', label: 'Algebra II, Period 3' });
++
++const isStudent = (path) => /^grades\/[^/]+$/.test(path);
++
++/** A lesson nobody has begun: every record of work on it, and everyone in it now, goes. */
++const notBegun = (school, assignmentId) => Object.entries(school).forEach(([path, data]) => {
++  if (path.startsWith('assignments/')) return;
++  if (isStudent(path)) {
++    school[path] = Object.fromEntries(Object.entries(data).map(([key, value]) => {
++      if (!value || typeof value !== 'object' || !(assignmentId in value)) return [key, value];
++      const { [assignmentId]: _gone, ...rest } = value;
++      return [key, rest];
++    }));
++  } else if (data.assignmentId === assignmentId || data.source?.assignmentId === assignmentId) delete school[path];
++});
++
++const onePlan = (school) => {
++  const base = `grades/${OAKLEY}`;
++  Object.keys(school).filter((path) => path.startsWith(`${base}/supportServiceLog/`)).forEach((path) => { delete school[path]; });
++  const revisions = Object.keys(school).filter((path) => path.startsWith(`${base}/supportProfileRevisions/`)).sort().map((path) => {
++    const { createdAt, ...kept } = school[path];
++    const { revision, errors } = normalizeSupportRevisionInput({ ...kept, serviceExpectations: [] });
++    if (errors?.length) throw new Error(`Demo classroom: ${errors.join(' ')}`);
++    school[path] = {
++      ...buildRevisionDocument({ revision, studentId: OAKLEY, classId: kept.classId, revisionNumber: kept.revision, supersedesRevisionId: kept.supersedesRevisionId || null, createdByEmail: kept.createdByEmail }),
++      createdAt,
++    };
++    const id = path.split('/').pop();
++    return { ...school[path], id, revisionId: id, createdAtMs: createdAt.__ts };
++  });
++  const last = revisions.at(-1);
++  school[base] = { ...school[base], profile: buildSupportProjection({ revisions, todayKey: last.effectiveStart, updatedAt: new Date(last.createdAtMs).toISOString() }) };
++  Object.keys(school).filter((path) => isStudent(path) && path !== base).forEach((path) => { school[path] = { ...school[path], profile: {} }; });
++};
++
++/** Before the work: the classes, the bells and the one plan. Changes `school`. */
++export const arrangeClassroom = (school) => {
++  const lab = Object.keys(school).filter((path) => isStudent(path) && school[path].classId === LAB_CLASS).map((path) => path.split('/')[1]);
++  Object.keys(school).forEach((path) => {
++    const [collection, id] = path.split('/');
++    if (path === `classes/${LAB_CLASS}` || (['grades', 'presence'].includes(collection) && lab.includes(id))) delete school[path];
++  });
++  const schedule = school['settings/classSchedule'];
++  school['settings/classSchedule'] = { ...schedule, modifiedSchedules: Object.fromEntries(Object.entries(schedule.modifiedSchedules).map(([day, entry]) => [day, {
++    ...entry, periods: Object.fromEntries(Object.entries(TODAY).map(([period, [start, end]]) => [period, { enabled: true, start, end }])),
++  }])) };
++  // Five minutes in, so five more than demoSchoolStates.js's fifteen: it closes at the same moment.
++  const today = school[`assignments/${STATES_ASSIGNMENTS.toDo}`];
++  school[`assignments/${STATES_ASSIGNMENTS.toDo}`] = { ...today, warmup: { ...today.warmup, closeMinutesAfterStart: 20 } };
++  notBegun(school, DEMO_ASSIGNMENTS.threeBy3);
++  onePlan(school);
++};
++
++/** What the teacher did, through the server's own functions. */
++export const teacherSteps = ({ now, studentsOf }) => [
++  ...TARDIES.map(({ place, minutes }, index) => ({
++    when: now - (5 - minutes) * 60_000, file: 'disciplineFunctions.js', name: 'recordDisciplineIncident',
++    data: { classId: DEMO_ALGEBRA1_CLASS, studentId: studentsOf(DEMO_ALGEBRA1_CLASS)[place].id, type: 'tardy', tapId: `demo-tardy-${index + 1}` },
++  })),
++  { when: now - 26 * 3600_000, file: 'gradingFunctions.js', name: 'setTeamsSyncSections', data: { classId: TEAMS_SECTION.classId, sections: [{ sectionRef: TEAMS_SECTION.sectionRef, label: TEAMS_SECTION.label }] } },
++];
+diff --git a/tests/browser/teacherWorkflow/demoWork/school.mjs b/tests/browser/teacherWorkflow/demoWork/school.mjs
+index a470f14c6310f84d282536fee527e35f0a0b55b2..07d7decd91409e89414643eab9f7427927afba88 100644
+--- a/tests/browser/teacherWorkflow/demoWork/school.mjs
++++ b/tests/browser/teacherWorkflow/demoWork/school.mjs
+@@ -49,7 +49,10 @@ export const schoolBeforeTheWork = ({ now }) => withThePage(async () => {
+ /** Every document of the preview's school at `now`, by path, as the page saves them. */
+ export const makePreviewSchool = async ({ now }) => {
+   const before = await schoolBeforeTheWork({ now });
+-  return withThePage(async () => (await import('./build.mjs')).buildDemoWork({ school: before, now, Timestamp }));
++  return withThePage(async () => {
++    (await import('./classroom.js')).arrangeClassroom(before);
++    return (await import('./build.mjs')).buildDemoWork({ school: before, now, Timestamp });
++  });
+ };
+ 
+ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+diff --git a/tests/platform/demoSchoolClassroom.test.mjs b/tests/platform/demoSchoolClassroom.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..96fa65bfa5f6ef855502c332d26ea1bc8b3935a7
+--- /dev/null
++++ b/tests/platform/demoSchoolClassroom.test.mjs
+@@ -0,0 +1,61 @@
++// THE PREVIEW'S CLASSROOM IS THE ONE THE OWNER APPROVED (23 December 2026, questions 5.3 to 5.6;
++// tests/browser/teacherWorkflow/demoWork/classroom.js). The preview's school only: demoSchoolSupportWords.test.mjs holds
++// every record of the video school as it was.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++process.env.TZ = 'America/Chicago';
++const at = (path) => new URL(`../browser/teacherWorkflow/${path}`, import.meta.url).href;
++const { makePreviewSchool } = await import(at('demoWork/school.mjs'));
++const NOW = Date.parse('2026-12-16T17:00:00Z');
++const { school } = await makePreviewSchool({ now: NOW });
++const { STATES_ASSIGNMENTS } = await import(at('demoSchoolStates.js'));
++const { supportById } = await import('../../functions/shared/supportCatalog.mjs');
++const { zonedTimeOnDate } = await import('../../functions/shared/instructionalCalendar.mjs');
++const under = (prefix) => Object.entries(school).filter(([path]) => path.startsWith(prefix));
++const people = under('grades/').filter(([path]) => path.split('/').length === 2);
++
++test('5.3: one student has supports, by name; each is a classroom support, and none is a condition or its staff', () => {
++  const supported = people.filter(([, { profile }]) => profile && (profile.accommodations?.length || profile.modifications?.length || profile.inclusionStatus));
++  assert.deepEqual(supported.map(([, student]) => `${student.firstName} ${student.lastName}`), ['Oakley Garza']);
++  const [[, { profile }]] = supported;
++  assert.deepEqual([...profile.accommodations, ...profile.modifications], ['text-to-speech', 'calculator', 'check-for-understanding', 'extra-time', 'reduce-complexity']);
++  [...profile.accommodations, ...profile.modifications].forEach((id) => assert.ok(supportById(id), id));
++  assert.deepEqual(under('grades/').filter(([path]) => path.includes('/supportServiceLog/')), []);
++  const plans = under('grades/910002/supportProfileRevisions/').map(([, plan]) => plan);
++  assert.deepEqual(plans.map((plan) => [plan.revision, plan.sourceLabel, plan.serviceExpectations.length]), [[1, 'Support plan, yearly review', 0], [2, 'Support plan, amended', 0]]);
++  const words = JSON.stringify([people.map(([, student]) => student.profile), under('grades/910002/support')]);
++  assert.doesNotMatch(words, /\b(IEP|504|ARD|SPED|special education|disab\w*|diagnos\w*|inclusion-\w+|inclusion teacher)\b/i);
++});
++
++test('5.4: Conduct holds two tardies of today, in the class that is in session, and nothing else', () => {
++  const incidents = under('disciplineIncidents/').map(([, incident]) => incident);
++  assert.deepEqual(incidents.map((incident) => [incident.type, incident.classId, incident.dateKey, incident.source]), Array(2).fill(['tardy', 'c-alg1-p1', '2026-12-16', 'teacher']));
++  assert.equal(new Set(incidents.map((incident) => incident.studentId)).size, 2);
++  incidents.forEach(({ studentId, occurredAtMs }) => {
++    const { gradesByAssignment } = school[`grades/${studentId}`];
++    assert.ok(occurredAtMs > zonedTimeOnDate(NOW, '10:55', 'America/Chicago') && occurredAtMs < NOW, 'after the bell');
++    Object.values(gradesByAssignment[STATES_ASSIGNMENTS.toDo] || {}).forEach((mark) => assert.ok(Date.parse(mark.lastAttemptAt) > occurredAtMs, 'nobody answers before they arrive'));
++  });
++});
++
++test('5.5: nothing of the Algebra II Lab class is left', () => {
++  assert.doesNotMatch(JSON.stringify(school), /c-lab-p3|Algebra II Lab/);
++});
++
++test('5.6: one class has a typed TEAMS section, and nothing was read back or sent', () => {
++  const [[path, link], ...others] = under('teamsSyncClasses/');
++  assert.deepEqual([path, others], ['teamsSyncClasses/c-alg2-p3', []]);
++  assert.deepEqual(link.sections.map(({ sectionRef }) => sectionRef), ['21013/03']);
++  ['targets', 'targetsPublishedAt', 'lastSyncAt', 'mirror'].forEach((key) => assert.equal(link[key], undefined, key));
++});
++
++test('one teacher is in one room at a time, and a class that has not met has done nothing today', () => {
++  const [{ periods }] = Object.values(school['settings/classSchedule'].modifiedSchedules);
++  const times = Object.values(periods).map(({ start, end }) => [start, end]).sort();
++  assert.equal(times.length, 3);
++  times.slice(1).forEach(([start], index) => assert.ok(start > times[index][1], `${start} is after ${times[index][1]}`));
++  under('presence/').forEach(([place]) => assert.equal(school[`grades/${place.split('/')[1]}`].classId, 'c-alg1-p1'));
++  const threeBy3 = Object.entries(school).find(([, data]) => data.title?.startsWith('3×3 Systems'))[0].split('/')[1];
++  assert.deepEqual(Object.entries(school).filter(([place, data]) => !place.startsWith('assignments/') && JSON.stringify(data).includes(threeBy3)).map(([place]) => place), []);
++});
+diff --git a/tests/platform/demoSchoolWork.test.mjs b/tests/platform/demoSchoolWork.test.mjs
+index e75eae07a0e68c97e74bbac3eff7190748a6b148..1adfe25d18a6ba6f8e1ca76ca972736fdd31ea28 100644
+--- a/tests/platform/demoSchoolWork.test.mjs
++++ b/tests/platform/demoSchoolWork.test.mjs
+@@ -67,13 +67,14 @@ test('Algebra II students have work on three standards or more, from two kinds o
+   assert.ok(ready.length >= 24, `${ready.length} of 30`);
+ });
+ 
+-test('Period 5 is an Honors class, and no other class, student or lesson of the school changed', () => {
++test('Period 5 is an Honors class, the Lab class is gone, and no other class or person of the school changed', () => {
+   assert.equal(before['classes/c-alg1-p5'].courseLevel, 'standard');
+   assert.equal(school['classes/c-alg1-p5'].courseLevel, 'honors');
+-  Object.keys(before).filter((path) => path.startsWith('classes/') && path !== 'classes/c-alg1-p5').forEach((path) => assert.deepEqual(school[path], before[path]));
++  assert.equal(school['classes/c-lab-p3'], undefined);
++  Object.keys(before).filter((path) => path.startsWith('classes/') && !['classes/c-alg1-p5', 'classes/c-lab-p3'].includes(path)).forEach((path) => assert.deepEqual(school[path], before[path]));
+   Object.values(DEMO_ASSIGNMENTS).forEach((id) => assert.deepEqual(school[`assignments/${id}`], before[`assignments/${id}`]));
+   const people = (from) => Object.keys(from).filter((path) => /^grades\/[^/]+$/.test(path));
+-  assert.deepEqual(people(school), people(before));
++  assert.deepEqual(people(school), people(before).filter((path) => before[path].classId !== 'c-lab-p3'));
+ });
+ 
+ test('no word, name or credential that must not be there', () => {

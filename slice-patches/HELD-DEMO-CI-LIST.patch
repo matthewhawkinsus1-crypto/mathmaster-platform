@@ -1,0 +1,20 @@
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index 83ab1912fd4f660203bbdd1f28c50cd7d80ccddc..8c5e7cdd56049a853f0cd4ff3b307b6260258a04 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -47,11 +47,15 @@ export const DRIVER_LESSONS = [
+   'teacher-import-jsons/algebra1-dol1/District_DOL1_Technology_Graph_Analysis_Review.json',
+   'teacher-import-jsons/algebra1-dol3/Algebra1_DOL3_Review.json',
+   'teacher-import-jsons/algebra1-module2-topic2/**',
++  'teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json',
+   'teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing.json',
+   'teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution.json',
+   'teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors.json',
+   'teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json',
+   'teacher-import-jsons/algebra1-module3/T2_L5_Systems_of_Linear_Inequalities.json',
++  'teacher-import-jsons/algebra1-module4/T1_L1-2_Properties_of_Integer_Exponents.json',
++  'teacher-import-jsons/algebra1-module4/T1_L1-2_Properties_of_Integer_Exponents_Honors.json',
++  'teacher-import-jsons/algebra1-module4/T1_L3_Geometric_Sequences_and_Exponential_Functions.json',
+   'teacher-import-jsons/algebra2-honors-dol2/**',
+   'teacher-import-jsons/algebra2-honors-module1/**',
+   'teacher-import-jsons/algebra2-honors-module2/L1_Operations_on_Polynomials.json',

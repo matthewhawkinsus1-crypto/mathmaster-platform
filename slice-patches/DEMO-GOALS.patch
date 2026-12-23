@@ -1,0 +1,492 @@
+diff --git a/tests/browser/teacherWorkflow/demoEveryScreen.mjs b/tests/browser/teacherWorkflow/demoEveryScreen.mjs
+index 0b6113606e8c9f5be7d047f40ec830e4bdda075f..d9a50970b7dadaa1c13a65189f291921cb28e6b6 100644
+--- a/tests/browser/teacherWorkflow/demoEveryScreen.mjs
++++ b/tests/browser/teacherWorkflow/demoEveryScreen.mjs
+@@ -85,7 +85,7 @@ SCREENS.classic = {
+ // Empty today, and what each waits for. Only emptiness can wait; what is untrue cannot.
+ const PRODUCT = 'decision 69 (B): the product does not count graded lessons here';
+ const WAITING = {
+-  'new Mastery → Goals': 'slice 3', 'new weeklyPath': 'slice 3', 'classic Weekly Path': 'slice 3', 'new A student → My Math Path': 'slice 3',
++  'new weeklyPath': 'slice 3', 'classic Weekly Path': 'slice 3', 'new A student → My Math Path': 'slice 3',
+   'new exams': 'slice 4', 'classic Secure Exams': 'slice 4',
+   'new actionCenter': 'slice 5', 'new parentContacts': 'slice 5', 'classic Parent Contacts': 'slice 5', 'new rewards': 'slice 5',
+   'new analytics': PRODUCT, 'classic Analytics': PRODUCT, 'new students': PRODUCT, 'classic Students': PRODUCT,
+diff --git a/tests/browser/teacherWorkflow/demoWork/build.mjs b/tests/browser/teacherWorkflow/demoWork/build.mjs
+index 6a0b03721e1c8696774602e3a5f334967b8c9137..1fa7ad4e5b7c7ef588ec4c6640ff174ba6570908 100644
+--- a/tests/browser/teacherWorkflow/demoWork/build.mjs
++++ b/tests/browser/teacherWorkflow/demoWork/build.mjs
+@@ -29,7 +29,8 @@ import { closed } from '../schoolClock.mjs';
+ import { answerTo } from './answers.js';
+ import { EXAM_PRACTICE } from './examPractice.js';
+ import { BELLS, GRADE_CHANGED_TWICE, HONORS_CLASS, LESSONS, STATE_WORK, TODAY, workOn } from './plan.js';
+-import { openDemoServer } from './server.mjs';
++import { chooseGoal, goalSteps } from './goals.js';
++import { DISTRICT, openDemoServer } from './server.mjs';
+ 
+ const DAY = 86_400_000;
+ const MINUTE = 60_000;
+@@ -171,36 +172,61 @@ export const buildDemoWork = async ({ school, now, Timestamp }) => {
+   const inStates = Boolean(school[`assignments/${STATES_ASSIGNMENTS.toDo}`]);
+   const today = inStates ? todayWork({ school, now }) : null;
+   if (inStates) answers.push(...statesWork({ school, now }), ...today.answers);
+-  answers.sort((left, right) => left.when - right.when);
++  // The evidence the seed's own shared rules made (demoSchoolAlgebraTwo.js) arrives at its own time among the rest.
++  const kept = Object.entries(school).filter(([path]) => /^grades\/[^/]+\/evidenceEvents\//.test(path)).map(([path, event]) => {
++    delete school[path];
++    return { when: Number(event.occurredAt), arrives: { path, event } };
++  });
++  const lessonDays = new Map(published.map(({ lesson, taught }) => [lesson.key, { day: at(taught, '15:50'), classes: [lesson.classId] }]));
++  const remainder = school[`assignments/${DEMO_ASSIGNMENTS.remainder}`];
++  lessonDays.set('remainder', { day: at(Date.parse(remainder.releaseAt) + DAY / 2, '15:50'), classes: remainder.assignedClassIds });
++  lessonDays.set('yesterday', { day: at(now - DAY, '15:50'), classes: [DEMO_ALGEBRA1_CLASS, ...remainder.assignedClassIds] });
++  const goals = goalSteps({ taught: (key) => lessonDays.get(key).day, classOf: (key) => lessonDays.get(key).classes, studentsOf: (classId) => studentsOf(school, classId), free: TODAY.free, now })
++    .map(({ when, ...goal }) => ({ when, goal }));
++  const steps = [...answers, ...kept, ...goals].sort((left, right) => left.when - right.when);
+ 
+   let sent = 0;
++  let goalsSet = 0;
+   const server = await openDemoServer({ school });
++  const answer = async ({ assignment, student, question, role, questionIndex, right, place, when, seconds }) => {
++    const path = `grades/${student.id}`;
++    const record = school[path].gradesByAssignment?.[assignment.id]?.[questionIndex] ?? null;
++    // Once the server has finished a question the student moves on (a question dealt as choices has fewer tries than it was written with).
++    if (['correct', 'expired'].includes(record?.status)) return;
++    sent += 1;
++    const { question: seen, pin } = dealt({ assignment, question, questionIndex, student });
++    const sectionAccess = getSectionAccessState({ assignment, activityRole: role, classId: student.classId, classPeriod: student.classPeriod, nowValue: when, studentId: student.id });
++    const previous = Number(record?.totalAttempts) || 0;
++    const envelope = buildSubmissionEnvelope({
++      actionId: `demo-${student.id}-${assignment.id}-${questionIndex}-${previous}`, kind: 'ordinarySubmission',
++      studentId: student.id, assignmentId: assignment.id, questionIndex, questionId: question.questionId, activityRole: role,
++      capturedAt: when, previousTotalAttempts: previous, record, response: answerTo(seen, right, place + questionIndex, previous),
++      capturedSectionAccess: captureSectionAccessProof({ sectionAccess, capturedAt: when }), timeSpentSeconds: seconds, familyDelivery: pin,
++    });
++    server.at(when + 1000);
++    const { receipts: [receipt] } = await server.call('gradingFunctions.js', 'ingestStudentSubmissions', server.student(student.id), { submissions: [envelope] });
++    const named = `${student.id}, ${assignment.title}, ${question.questionId}`;
++    if (receipt?.disposition !== 'accepted') fail(`the server would not accept ${named} (${receipt?.disposition}: ${receipt?.reason})`);
++    const marked = school[path].gradesByAssignment[assignment.id][questionIndex];
++    if ((marked.status === 'correct') !== right) fail(`the server marked ${named} ${marked.status}, and the plan says ${right ? 'right' : 'wrong'}`);
++    // The student's time on the lesson, as their page counts it.
++    const activity = school[path].assignmentActivity || {};
++    school[path] = { ...school[path], assignmentActivity: { ...activity, [assignment.id]: recordAssignmentActivity({ activity: activity[assignment.id], assignment, seconds, nowValue: when, studentId: student.id }) } };
++  };
++  const setGoal = async (when, { student, ...wish }) => {
++    server.at(when);
++    const asStudent = (name, data = {}) => server.callInDistrict('mathPathFunctions.js', name, server.student(student.id), data);
++    await asStudent('getMyGoal'); // opening the page settles a goal that has ended
++    const choice = chooseGoal(await asStudent('suggestMyGoals'), wish);
++    if (choice) { await asStudent('setMyGoal', choice); goalsSet += 1; }
++  };
+   try {
+-    for (const { assignment, student, question, role, questionIndex, right, place, when, seconds } of answers) {
+-      const path = `grades/${student.id}`;
+-      const record = school[path].gradesByAssignment?.[assignment.id]?.[questionIndex] ?? null;
+-      // Once the server has finished a question the student moves on (a question dealt as choices has fewer tries than it was written with).
+-      if (['correct', 'expired'].includes(record?.status)) continue;
+-      sent += 1;
+-      const { question: seen, pin } = dealt({ assignment, question, questionIndex, student });
+-      const sectionAccess = getSectionAccessState({ assignment, activityRole: role, classId: student.classId, classPeriod: student.classPeriod, nowValue: when, studentId: student.id });
+-      const previous = Number(record?.totalAttempts) || 0;
+-      const envelope = buildSubmissionEnvelope({
+-        actionId: `demo-${student.id}-${assignment.id}-${questionIndex}-${previous}`, kind: 'ordinarySubmission',
+-        studentId: student.id, assignmentId: assignment.id, questionIndex, questionId: question.questionId, activityRole: role,
+-        capturedAt: when, previousTotalAttempts: previous, record, response: answerTo(seen, right, place + questionIndex, previous),
+-        capturedSectionAccess: captureSectionAccessProof({ sectionAccess, capturedAt: when }), timeSpentSeconds: seconds, familyDelivery: pin,
+-      });
+-      server.at(when + 1000);
+-      // In the order they happened, as the server met them.
+-      const { receipts: [receipt] } = await server.call('gradingFunctions.js', 'ingestStudentSubmissions', server.student(student.id), { submissions: [envelope] }); // eslint-disable-line no-await-in-loop
+-      const named = `${student.id}, ${assignment.title}, ${question.questionId}`;
+-      if (receipt?.disposition !== 'accepted') fail(`the server would not accept ${named} (${receipt?.disposition}: ${receipt?.reason})`);
+-      const marked = school[path].gradesByAssignment[assignment.id][questionIndex];
+-      if ((marked.status === 'correct') !== right) fail(`the server marked ${named} ${marked.status}, and the plan says ${right ? 'right' : 'wrong'}`);
+-      // The student's time on the lesson, as their page counts it.
+-      const activity = school[path].assignmentActivity || {};
+-      school[path] = { ...school[path], assignmentActivity: { ...activity, [assignment.id]: recordAssignmentActivity({ activity: activity[assignment.id], assignment, seconds, nowValue: when, studentId: student.id }) } };
++    // In the order they happened, as the server met them.
++    for (const step of steps) {
++      /* eslint-disable no-await-in-loop */
++      if (step.goal) await setGoal(step.when, step.goal);
++      else if (step.arrives) { server.at(step.when + 1000); await server.evidenceArrives(step.arrives.path, step.arrives.event); } else await answer(step);
++      /* eslint-enable no-await-in-loop */
+     }
+     await changeGradeTwice({ school, server, published });
+   } finally { server.close(); }
+@@ -209,5 +235,10 @@ export const buildDemoWork = async ({ school, now, Timestamp }) => {
+     exportGrades({ fixture: school, when: at(nearest(taught + 8 * DAY, 1), '07:50'), Timestamp, classId: lesson.classId, assignmentId: assignment.id });
+   });
+   today?.enter();
+-  return { school, counts: { lessons: LESSONS.length, answers: sent } };
++  // The server's own marks that it has counted an event, which no screen reads; and the made-up district.
++  Object.entries(school).forEach(([path, data]) => {
++    if (path.startsWith('masteryEvidenceApplications/')) delete school[path];
++    else if (data.district === DISTRICT) { const { district: _district, ...record } = data; school[path] = record; }
++  });
++  return { school, counts: { lessons: LESSONS.length, answers: sent, goals: goalsSet } };
+ };
+diff --git a/tests/browser/teacherWorkflow/demoWork/goals.js b/tests/browser/teacherWorkflow/demoWork/goals.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..dc6dc2242341454c8295bc5a089f3492f52a201a
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/demoWork/goals.js
+@@ -0,0 +1,32 @@
++/*
++ * WHO SETS A GOAL, AND WHEN (the owner, 23 December 2026, question 5.2). A plan only. The student picks from what the
++ * server's own suggestMyGoals offers them that day, setMyGoal takes it, and getMyGoal settles it when it ends. Whether a
++ * goal is reached is whatever their work since then earned.
++ */
++const DAY = 86_400_000;
++/** After which lesson, how many days on, and which places of that class. The first round's goals have ended by now; the others are running. */
++const ROUNDS = Object.freeze([
++  { after: 'factoring', days: 4, takes: (place) => place % 4 !== 3 },
++  { after: 'exponents', days: 4, takes: (place) => place % 3 !== 2 },
++  { after: 'exponentsHonors', days: 4, takes: (place) => place % 3 === 1 },
++  { after: 'remainder', days: 2, takes: (place) => place % 8 === 3 },
++  { after: 'yesterday', days: 0, takes: (place) => place % 4 === 1 },
++]);
++const PLANS = Object.freeze([
++  { when: 'getOneWrong', will: 'doCorrections' }, { when: 'feelStuck', will: 'askMyTeacher' },
++  { when: 'getOneWrong', will: 'workedExampleBeforeNext' }, { when: 'startPathSession', will: 'extraPathSession' },
++]);
++
++/** The goals as steps in time. `taught`: the day of each lesson, by its key; `classOf(key)`: who was taught it, by class; `studentsOf(classId)`: the class, in order. */
++export const goalSteps = ({ taught, classOf, studentsOf, free, now }) => ROUNDS.flatMap(({ after, days, takes }, round) => classOf(after).flatMap(studentsOf)
++  .flatMap((student, place) => {
++    const when = taught(after) + days * DAY + ((place * 11) % 45) * 60_000;
++    return takes(place) && !free.includes(student.id) && when < now ? [{ when, student, pick: place + round, plan: PLANS[(place + round) % PLANS.length] }] : [];
++  }));
++
++/** What the student chooses from the server's suggestions, or null when it offers none. */
++export const chooseGoal = ({ skills, keepMissing, hasActiveGoal }, { pick, plan }) => {
++  if (hasActiveGoal || (!skills.length && !keepMissing)) return null;
++  const chosen = keepMissing && pick % 4 === 3 ? keepMissing : skills[pick % skills.length] || keepMissing;
++  return { standard: chosen.standard, kind: chosen === keepMissing ? 'keepMissing' : 'skill', target: chosen.masteredReachable && pick % 3 === 0 ? 'mastered' : 'oneLevel', plan };
++};
+diff --git a/tests/browser/teacherWorkflow/demoWork/plugin.mjs b/tests/browser/teacherWorkflow/demoWork/plugin.mjs
+index 402fb54cb4247b132fd966d3d5da37efa9bc2358..f09997101b79430e412068c0bbf65a48ee348927 100644
+--- a/tests/browser/teacherWorkflow/demoWork/plugin.mjs
++++ b/tests/browser/teacherWorkflow/demoWork/plugin.mjs
+@@ -14,6 +14,7 @@ import os from 'node:os';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { promisify } from 'node:util';
++import { build } from 'vite';
+ import { clockIn, startPageClock } from './pageClock.js';
+ import { SCHOOL_TIME_ZONE, schoolMorningBefore } from '../schoolClock.mjs';
+ 
+@@ -33,6 +34,22 @@ const make = async (now) => {
+ /** pageClock.js as the page runs it. */
+ export const clockScript = (now) => `(${startPageClock})(${JSON.stringify({ start: now, zone: SCHOOL_TIME_ZONE, file: `/${SCHOOL_FILE}` })}, ${clockIn});`;
+ 
++const GOALS = 'mathmaster-preview:goals';
++const SERVER = fileURLToPath(new URL('../previewServer/', import.meta.url));
++/** previewServer/goals.js with the server's files in it, as one file a page can load (as scripts/lib/previewLiveChallenge.mjs makes its own). */
++export const bundleGoals = async () => {
++  const [{ output }] = [await build({
++    configFile: false, logLevel: 'error', publicDir: false, define: { 'process.env': '({})' },
++    plugins: [{
++      name: 'demo-school-stand-ins', enforce: 'pre',
++      resolveId: (name) => (/^(firebase-admin|firebase-functions)(\/|$)/.test(name) ? `${SERVER}firebase.js` : /^(node:)?(crypto|async_hooks)$/.test(name) ? `${SERVER}node.js` : null),
++    }],
++    build: { write: false, minify: false, lib: { entry: `${SERVER}goals.js`, formats: ['es'], fileName: 'goals' }, rolldownOptions: { output: { codeSplitting: false } } },
++  })].flat();
++  if (output.length !== 1 || output[0].imports.length) throw new Error(`The preview's goals still need: ${output[0].imports.join(', ')}`);
++  return output[0].code;
++};
++
+ export const demoSchoolMadeAtStart = () => {
+   let on = false;
+   let now = null;
+@@ -46,6 +63,8 @@ export const demoSchoolMadeAtStart = () => {
+       made = make(now);
+       made.catch(() => {}); // told where it is awaited
+     },
++    resolveId: (id) => (on && id === GOALS ? `\0${GOALS}` : null),
++    load: (id) => (id === `\0${GOALS}` ? bundleGoals() : null),
+     transformIndexHtml: () => (on ? [{ tag: 'script', injectTo: 'head-prepend', children: clockScript(now) }] : []),
+     async generateBundle() { if (on) this.emitFile({ type: 'asset', fileName: SCHOOL_FILE, source: await made }); },
+     configureServer: (server) => {
+diff --git a/tests/browser/teacherWorkflow/demoWork/server.mjs b/tests/browser/teacherWorkflow/demoWork/server.mjs
+index ad95e1d40494a0b3054c1a44a9312ed405793a76..b1394e549d5ba058afaa74f92ab6510ac5dc6ac1 100644
+--- a/tests/browser/teacherWorkflow/demoWork/server.mjs
++++ b/tests/browser/teacherWorkflow/demoWork/server.mjs
+@@ -6,14 +6,21 @@
+  * one plain object, the school. There is no project, address or credential here to reach one with, and a Firebase
+  * package this file does not answer stops the load.
+  *
++ * An answer's evidence event sets off the mastery trigger, as a new document does on the server.
++ *
+  * The clock is the caller's: `at(ms)` is when the next call happens, so last month's work is graded last month.
+  */
+ import { createHash } from 'node:crypto';
+ import Module, { createRequire } from 'node:module';
++import { standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../../../functions/shared/districtTenancy.mjs';
++import { DISTRICT_FIELD } from '../../../../functions/shared/districtScope.mjs';
+ import { DEMO_TEACHER } from '../demoSchool.js';
+ 
+ const PACKAGES = /^(firebase-admin|firebase-functions)(\/|$)/;
+ const last = (...given) => given.at(-1);
++const EVENT = /^grades\/([^/]+)\/evidenceEvents\/([^/]+)$/;
++/** A made-up district with student goals on: goals are set only in a district the server knows. It leaves the school with the server. */
++export const DISTRICT = 'demo-school';
+ 
+ export const openDemoServer = async ({ school }) => {
+   const hadWindow = Object.hasOwn(globalThis, 'window');
+@@ -28,10 +35,15 @@ export const openDemoServer = async ({ school }) => {
+   };
+   const load = Module._load;
+   const requireFunctions = createRequire(new URL('../../../../functions/entry-of-the-demo.js', import.meta.url));
++  const arrived = [];
+   const store = {
+     get: (path) => school[path],
+     paths: (prefix) => Object.keys(school).filter((path) => path.startsWith(prefix)),
+-    save: (docs) => Object.entries(docs).forEach(([path, data]) => { if (data === null) delete school[path]; else school[path] = data; }),
++    save: (docs) => Object.entries(docs).forEach(([path, data]) => {
++      if (data === null) { delete school[path]; return; }
++      if (EVENT.test(path) && !school[path]) arrived.push(path);
++      school[path] = data;
++    }),
+   };
+   const db = firebase.openDatabase({ school: store, bank: new Map() });
+   firebase.useDatabase(db);
+@@ -48,10 +60,31 @@ export const openDemoServer = async ({ school }) => {
+     globalThis.Date = ServerDate;
+     try { return await run(); } finally { globalThis.Date = RealDate; Module._load = load; }
+   };
++  const countEvidence = async (path) => {
++    const [, studentId, eventId] = path.match(EVENT);
++    await requireFunctions('./mathPathFunctions.js').updateMyMathPathMasteryFromEvidence({ params: { studentId, eventId }, data: await db.doc(path).get() });
++  };
++  /** One callable, as the signed-in person; then what its new evidence sets off. */
++  const call = (file, name, auth, data) => inTheServer(async () => {
++    const answer = await requireFunctions(`./${file}`)[name]({ auth, data, rawRequest: { headers: {} } });
++    while (arrived.length) await countEvidence(arrived.shift()); // eslint-disable-line no-await-in-loop
++    return answer;
++  });
++  const classes = Object.keys(school).filter((path) => /^classes\/[^/]+$/.test(path));
+   return {
+     at: (ms) => { clock = ms; },
+-    /** One callable, as the signed-in person. */
+-    call: (file, name, auth, data) => inTheServer(() => requireFunctions(`./${file}`)[name]({ auth, data, rawRequest: { headers: {} } })),
++    call,
++    /** The same, in the made-up district. */
++    callInDistrict: async (file, name, auth, data) => {
++      const undo = [standInDistrictProfilesForTest({ [DISTRICT]: { features: { studentGoals: true } } }), standInDistrictTenancyForTest({ stampNewWrites: true })];
++      classes.forEach((path) => { school[path] = { ...school[path], [DISTRICT_FIELD]: DISTRICT }; });
++      try { return await call(file, name, { ...auth, token: { ...auth.token, [DISTRICT_FIELD]: DISTRICT } }, data); } finally {
++        undo.forEach((run) => run());
++        classes.forEach((path) => { const { [DISTRICT_FIELD]: _district, ...record } = school[path]; school[path] = record; });
++      }
++    },
++    /** An evidence event made without the server (the seed's own shared rules), as the server would have met it. */
++    evidenceArrives: (path, event) => inTheServer(async () => { school[path] = event; await countEvidence(path); }),
+     student: (studentId) => ({ uid: `student-${studentId}`, token: { role: 'student', studentId } }),
+     teacher: { uid: 'demo-teacher', token: { role: 'teacher', email: DEMO_TEACHER.email, email_verified: true, name: DEMO_TEACHER.name } },
+     close: () => { if (hadWindow) globalThis.window = pageWindow; else delete globalThis.window; },
+diff --git a/tests/browser/teacherWorkflow/goalFunctions.js b/tests/browser/teacherWorkflow/goalFunctions.js
+index c504b515294c52a544ed9a8aa93d1792a9c83368..af098b4d7e62370884b56941a2cf7058f4465a32 100644
+--- a/tests/browser/teacherWorkflow/goalFunctions.js
++++ b/tests/browser/teacherWorkflow/goalFunctions.js
+@@ -11,8 +11,8 @@
+  * and every class: the twelve students below, who are not in the harness's school, never its own students or the goals set in
+  * the student's panel. The page is the real one and so is the rule that counts; only the class is invented.
+  *
+- * In the preview's school (demoSchool.js) it is the CHOSEN CLASS instead: its own students, by the same rule. None of them has a goal
+- * yet, so the page says so, as the server does for a class with no goals (functions/lib/goalEvidenceStore.js).
++ * In the preview's school (demoSchool.js) it is the CHOSEN CLASS instead: its own students, by the same rule. In the preview
++ * itself the server's own files answer all four (previewServer/goals.js), over goals its students really set.
+  *
+  * `&goals=running` starts the student with a goal under way, `&goals=past` with one running and three ended.
+  */
+diff --git a/tests/browser/teacherWorkflow/previewFunctions.js b/tests/browser/teacherWorkflow/previewFunctions.js
+index 6b66dc3c95d68514e392900437228a254b67b234..dad16ee52b3650279784572b1fd6bc966ce833da 100644
+--- a/tests/browser/teacherWorkflow/previewFunctions.js
++++ b/tests/browser/teacherWorkflow/previewFunctions.js
+@@ -7,6 +7,9 @@
+  * scripts/lib/previewReviewMyWork.mjs) over the made-up school kept in this browser, so when they show, and what the
+  * student reads when they do not, is the server's rule and not this file's.
+  *
++ * Student goals are the server's own files (previewServer/goals.js), for the student's My goal and the teacher's page of
++ * them: the goals are records of this school, not of one tab.
++ *
+  * Live Challenge's callables are the server's own file too (previewServer/liveChallenge.js). One tab calls at a time, so
+  * a teacher and two students in three tabs play one game.
+  */
+@@ -70,16 +73,19 @@ const GUIDE_CALLABLES = new Set(['issueClassJoinCode', 'resetStudentPasscode', '
+ 
+ const LIVE_CHALLENGE_CALLABLES = /LiveChallenge|ChallengeDryRun|GraphFeatureRush|InequalityRush|SystemsRush|LineGraph/;
+ const school = { get: (path) => harnessStore.exportDoc(path), paths: (prefix) => harnessStore.paths(prefix), save: (docs) => harnessStore.importDocs(docs) };
+-const callAsMe = async (name, data) => {
+-  // Loaded at the first call: it holds the question bank, which no other page needs.
+-  const { callLiveChallenge } = await import('mathmaster-preview:live-challenge');
++const GOAL_CALLABLES = new Set(['suggestMyGoals', 'setMyGoal', 'getMyGoal', 'getGoalEvidenceReport']);
++const me = () => {
+   const student = studentId();
+-  const auth = student
++  return student
+     ? { uid: `student-${student}`, token: { role: 'student', studentId: student } }
+     : { uid: 'harness-teacher-uid', token: { role: 'teacher', email: TEACHER_EMAIL, email_verified: true } };
++};
++const callAsMe = async (name, data) => {
++  // Loaded at the first call: it holds the question bank, which no other page needs.
++  const { callLiveChallenge } = await import('mathmaster-preview:live-challenge');
+   // One call at a time in all the tabs (the lock below), each on what the one before it saved.
+   await harnessStore.settleTabs();
+-  try { return await callLiveChallenge(name, { auth, data, school }); } finally { await harnessStore.settleTabs(); }
++  try { return await callLiveChallenge(name, { auth: me(), data, school }); } finally { await harnessStore.settleTabs(); }
+ };
+ 
+ export const httpsCallable = (functions, name) => {
+@@ -87,5 +93,9 @@ export const httpsCallable = (functions, name) => {
+   if (LIVE_CHALLENGE_CALLABLES.test(name)) {
+     return async (data) => ({ data: await navigator.locks.request('demo-school-live-challenge', () => callAsMe(name, data || {})) });
+   }
++  // Only the preview's own school holds the work the goals are read from.
++  if (window.__demoSchool && GOAL_CALLABLES.has(name)) {
++    return async (data) => { const { callGoals } = await import('mathmaster-preview:goals'); return { data: await callGoals(name, { auth: me(), data: data || {}, school }) }; };
++  }
+   return (GUIDE_CALLABLES.has(name) ? guideCallable : goalCallable)(functions, name);
+ };
+diff --git a/tests/browser/teacherWorkflow/previewServer/goals.js b/tests/browser/teacherWorkflow/previewServer/goals.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..8fd186c6837adc3a936fd7a8e47bfdbed6a1b938
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/previewServer/goals.js
+@@ -0,0 +1,45 @@
++/*
++ * FOR THE PREVIEW ONLY: student goals in the made-up school. The server's own two files (functions/lib/
++ * studentGoalStore.js and goalEvidenceStore.js), unchanged, as one bundle a page can load (demoWork/plugin.mjs makes it,
++ * with firebase.js beside this file in place of the packages they name), over the school kept in this browser. So the
++ * skills a student is offered are from their own work, and a goal they set is on their teacher's page.
++ *
++ * Who may ask is functions/mathPathFunctions.js's goalContext and goalEvidenceClass; that file also holds all of My Math
++ * Path, which this bundle does not need, so the two checks that can matter here are restated below.
++ */
++import goals from '../../../../functions/lib/studentGoalStore.js';
++import evidence from '../../../../functions/lib/goalEvidenceStore.js';
++import { evidenceDates } from '../../../../functions/shared/goalEvidence.mjs';
++import { HttpsError, Timestamp, openDatabase, pack } from './firebase.js';
++
++const read = async (ref) => (await ref.get()).data() || null;
++const student = async (db, auth) => {
++  const { studentId } = auth.token;
++  const record = await read(db.collection('grades').doc(studentId));
++  const classRecord = record?.classId ? await read(db.collection('classes').doc(record.classId)) : null;
++  return { studentId, classId: classRecord ? record.classId : null, teacherEmails: [classRecord?.teacherOfRecord, record?.assignedTeacherEmail] };
++};
++const CALLS = {
++  suggestMyGoals: async (db, { auth, now }) => ({ ...await goals.suggestGoals(db, { ...await student(db, auth), now }), ownWordsAllowed: false }),
++  setMyGoal: async (db, { auth, data, now }) => ({ goal: await goals.setGoal(db, { auth, ...await student(db, auth), data, ownWordsAllowed: false, now, Timestamp }) }),
++  getMyGoal: async (db, { auth, now }) => ({ ...await goals.goalsFor(db, { ...await student(db, auth), now }), ownWordsAllowed: false }),
++  getGoalEvidenceReport: async (db, { auth, data, now }) => {
++    const classId = String(data.classId || '');
++    const dates = evidenceDates({ from: data.from, to: data.to });
++    if (!dates.ok) throw new HttpsError('invalid-argument', dates.message);
++    const teacherEmail = auth.token.email;
++    if ((await read(db.collection('classes').doc(classId)))?.teacherOfRecord !== teacherEmail) throw new HttpsError('permission-denied', "Only the class's own teacher can see its students' goals.");
++    return { classId, ...await evidence.goalEvidenceFor(db, { classId, teacherEmail, dates: { from: dates.from, to: dates.to }, now }) };
++  },
++};
++export const GOAL_CALLS = Object.keys(CALLS);
++
++/** One call, as the signed-in person `auth`, over `school`. */
++export const callGoals = async (name, { auth, data = {}, school }) => {
++  try {
++    return pack({ success: true, ...await CALLS[name](openDatabase({ school, bank: new Map() }), { auth, data, now: Date.now() }) });
++  } catch (error) {
++    // The stores refuse with a bare code; the server answers it as a callable's error.
++    throw ['invalid-argument', 'failed-precondition'].includes(error?.code) ? new HttpsError(error.code, error.message) : error;
++  }
++};
+diff --git a/tests/platform/demoSchoolGoals.test.mjs b/tests/platform/demoSchoolGoals.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..bac29b6d56ef14391ed6d56a7a131a2f21b6bc66
+--- /dev/null
++++ b/tests/platform/demoSchoolGoals.test.mjs
+@@ -0,0 +1,85 @@
++// THE DEMO SCHOOL'S GOALS WERE SET BY ITS OWN STUDENTS, AND THEIR RESULTS EARNED
++// (docs/plans/2026-12-22-demo-sample-work-design.md on claude/lane-demo-sample-work, slice 3; the owner's 5.2).
++//
++// The school is made as the preview makes it (demoWork/). The page's answer to the teacher's Goals page is held equal to
++// the server's own getGoalEvidenceReport over the same school, class by class.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++process.env.TZ = 'America/Chicago';
++const at = (path) => new URL(`../browser/teacherWorkflow/${path}`, import.meta.url).href;
++const { makePreviewSchool } = await import(at('demoWork/school.mjs'));
++const NOW = Date.parse('2026-12-16T17:00:00Z');
++const { school, counts } = await makePreviewSchool({ now: NOW });
++const { openDemoServer } = await import(at('demoWork/server.mjs'));
++const { callGoals } = await import(at('previewServer/goals.js'));
++// Three of the twelve who were on this page before, and nowhere else (goalFunctions.js MADE_UP_CLASS).
++const MADE_UP_CLASS_NAMES = ['Wrenna Oduya', 'Tobiah Lindqvist', 'Quillon Desrosiers'];
++const { goalHasEnded, goalVerdict } = await import('../../functions/shared/studentGoals.mjs');
++const { DEMO_TEACHER } = await import(at('demoSchool.js'));
++
++const goals = Object.entries(school).filter(([path]) => path.startsWith('studentGoals/')).map(([path, goal]) => ({ ...goal, id: path.split('/')[1] }));
++// The page's school and its caller (previewFunctions.js), at NOW.
++const pageSchool = { get: (path) => school[path], paths: (prefix) => Object.keys(school).filter((path) => path.startsWith(prefix)), save: (docs) => Object.assign(school, docs) };
++const page = async (name, auth, data) => {
++  const { now } = Date;
++  Date.now = () => NOW;
++  globalThis.window = { crypto: globalThis.crypto }; // previewServer/firebase.js draws a new record's id from the page's
++  try { return await callGoals(name, { auth, data, school: pageSchool }); } finally { Date.now = now; delete globalThis.window; }
++};
++const TEACHER = { uid: 'demo-teacher', token: { role: 'teacher', email: DEMO_TEACHER.email, email_verified: true } };
++const report = (classId) => page('getGoalEvidenceReport', TEACHER, { classId });
++
++test('the page answers what the server answers, for every class', async () => {
++  const server = await openDemoServer({ school });
++  try {
++    server.at(NOW);
++    for (const classId of ['c-alg2-p3', 'c-alg1-p1', 'c-alg1-p5']) {
++      for (const dates of [{}, { from: '2026-12-01', to: '2026-12-16' }]) { // the page as it opens, and with dates the teacher chose
++        /* eslint-disable no-await-in-loop */
++        const real = await server.callInDistrict('mathPathFunctions.js', 'getGoalEvidenceReport', server.teacher, { classId, ...dates });
++        const shown = await page('getGoalEvidenceReport', TEACHER, { classId, ...dates });
++        /* eslint-enable no-await-in-loop */
++        assert.deepEqual(JSON.parse(JSON.stringify(shown)), JSON.parse(JSON.stringify(real)), `${classId} ${dates.from || ''}`);
++      }
++    }
++  } finally { server.close(); }
++});
++
++test('students of every class set goals, some have ended, and at least two results differ', () => {
++  assert.equal(goals.length, counts.goals);
++  const inClass = (classId) => goals.filter((goal) => goal.classId === classId).length;
++  assert.ok(inClass('c-alg2-p3') >= 12 && inClass('c-alg1-p1') >= 3 && inClass('c-alg1-p5') >= 1, `${goals.length} goals`);
++  const ended = goals.filter((goal) => goalHasEnded(goal, NOW));
++  assert.ok(ended.length >= 5 && goals.length - ended.length >= 5, `${ended.length} of ${goals.length} ended`);
++  const results = new Set(ended.map((goal) => goalVerdict({ goal, history: school[`studentMasteryHistory/${goal.studentId}`] }).status));
++  assert.ok(results.size >= 2, [...results].join());
++});
++
++test('each goal is its own student\'s, in the class they are in, and nobody a visitor plays has one', async () => {
++  goals.forEach((goal) => {
++    assert.equal(school[`grades/${goal.studentId}`].classId, goal.classId);
++    assert.ok(school[`studentMasteryProfiles/${goal.studentId}`].profiles[goal.standard], `${goal.studentId} has worked on ${goal.standard}`);
++    assert.equal(goal.hasOwnWords, false);
++  });
++  assert.deepEqual(goals.filter((goal) => ['910029', '910014'].includes(goal.studentId)), []);
++  const text = JSON.stringify(await Promise.all(['c-alg2-p3', 'c-alg1-p1', 'c-alg1-p5'].map(report)));
++  MADE_UP_CLASS_NAMES.forEach((name) => assert.doesNotMatch(text, new RegExp(name)));
++});
++
++test('the made-up district and the server\'s own marks do not stay in the school', () => {
++  assert.deepEqual(Object.entries(school).filter(([path, data]) => data.district || path.startsWith('masteryEvidenceApplications/')).map(([path]) => path), []);
++});
++
++test('a goal a visitor sets as Devon is offered from Devon\'s own work, and is on the teacher\'s page', async () => {
++  const devon = { uid: 'student-910029', token: { role: 'student', studentId: '910029' } };
++  const { skills } = await page('suggestMyGoals', devon);
++  assert.ok(skills.length, 'something to choose');
++  skills.forEach(({ standard }) => assert.ok(school['studentMasteryProfiles/910029'].profiles[standard], standard));
++  const before = (await report('c-alg1-p1')).totals;
++  await page('setMyGoal', devon, { standard: skills[0].standard, kind: 'skill', target: 'oneLevel', plan: { when: 'feelStuck', will: 'askMyTeacher' } });
++  assert.equal((await page('getMyGoal', devon)).active.standard, skills[0].standard);
++  assert.notDeepEqual((await report('c-alg1-p1')).totals, before);
++  await assert.rejects(page('setMyGoal', devon, { standard: skills[0].standard, kind: 'skill', target: 'oneLevel', plan: { when: 'feelStuck', will: 'askMyTeacher' } }), /already have a goal/);
++  await assert.rejects(page('getGoalEvidenceReport', { ...TEACHER, token: { ...TEACHER.token, email: 'someone.else@demo.mathmasterlearning.org' } }, { classId: 'c-alg1-p1' }), /own teacher/);
++});

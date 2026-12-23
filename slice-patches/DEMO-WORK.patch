@@ -1,0 +1,1271 @@
+diff --git a/tests/browser/teacherWorkflow/demoEveryScreen.mjs b/tests/browser/teacherWorkflow/demoEveryScreen.mjs
+index 9583286ca4ab7b62ea9cc23072087626b23b0e8a..0b6113606e8c9f5be7d047f40ec830e4bdda075f 100644
+--- a/tests/browser/teacherWorkflow/demoEveryScreen.mjs
++++ b/tests/browser/teacherWorkflow/demoEveryScreen.mjs
+@@ -17,7 +17,6 @@
+ //   EMPTY   it does not show the fact named for it. A failure, unless the screen is in WAITING, which says what
+ //           it waits for. A WAITING screen that now shows its fact fails too: its line must be taken out.
+ import { TEACHER_PLACES } from '../../../src/platform/teacher/nextView/teacherPlaces.js';
+-import { newSchoolContext } from './schoolClock.mjs';
+ 
+ const SEARCH = '?reset=1&fullClass=1&demo=1&questions=systems&states=1';
+ globalThis.window = { location: { search: SEARCH } };
+@@ -86,7 +85,6 @@ SCREENS.classic = {
+ // Empty today, and what each waits for. Only emptiness can wait; what is untrue cannot.
+ const PRODUCT = 'decision 69 (B): the product does not count graded lessons here';
+ const WAITING = {
+-  'new home (as it opens)': 'slice 2', 'classic Home (as it opens)': 'slice 2', 'new grades:grid': 'slice 2',
+   'new Mastery → Goals': 'slice 3', 'new weeklyPath': 'slice 3', 'classic Weekly Path': 'slice 3', 'new A student → My Math Path': 'slice 3',
+   'new exams': 'slice 4', 'classic Secure Exams': 'slice 4',
+   'new actionCenter': 'slice 5', 'new parentContacts': 'slice 5', 'classic Parent Contacts': 'slice 5', 'new rewards': 'slice 5',
+@@ -151,7 +149,8 @@ const judge = async ({ page, errors }, view, key, must, suffix = '') => {
+   else if (WAITING[name]) empty.push(`${name}: shows its fact now, so take it out of WAITING`);
+ };
+ const openSchool = async (view) => {
+-  const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 } });
++  // A visitor's browser, on today's real date: the school's own clock (demoWork/plugin.mjs) is what makes it a school day.
++  const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+   await guard(context);
+   await context.addInitScript((on) => { try { if (on) localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'); } catch { /* no storage: today's view */ } }, view === 'new');
+   const page = await context.newPage();
+@@ -162,6 +161,8 @@ const openSchool = async (view) => {
+   await page.locator('nav').first().waitFor({ timeout: 40000 }).catch(async () => {
+     throw new Error(`The school did not open (${view} view): ${errors[0] || (await page.innerText('body')).replace(/\s+/g, ' ').slice(0, 200) || 'a blank page'}`);
+   });
++  const clock = await page.evaluate(() => { const now = new Date(); return { weekday: now.getDay(), hour: now.getHours() }; });
++  if (clock.weekday !== 3 || clock.hour !== 11) throw new Error(`The school did not open on a Wednesday morning: day ${clock.weekday}, hour ${clock.hour}`);
+   return { page, errors };
+ };
+ const attempt = async (name, run) => { try { await run(); } catch (error) { empty.push(`${name}: could not be reached (${String(error.message).split('\n')[0].slice(0, 120)})`); } };
+diff --git a/tests/browser/teacherWorkflow/demoSchoolAlgebraTwo.js b/tests/browser/teacherWorkflow/demoSchoolAlgebraTwo.js
+index ee10517a557b7a77a68d2b4403c95a1cc8e031d7..583df993adfdf2bfd6f9bfd7c847cc0d9b6fff20 100644
+--- a/tests/browser/teacherWorkflow/demoSchoolAlgebraTwo.js
++++ b/tests/browser/teacherWorkflow/demoSchoolAlgebraTwo.js
+@@ -331,8 +331,8 @@ const documentsOf = (fixture, collection) => Object.entries(fixture)
+   .filter(([path]) => path.startsWith(`${collection}/`) && path.split('/').length === 2)
+   .map(([path, data]) => [path.split('/')[1], data]);
+ 
+-/** The class's grades as Grade Export wrote them that morning. */
+-const exportGrades = ({ fixture, when, Timestamp }) => {
++/** The class's grades for one lesson as Grade Export wrote them that morning, and confirmed uploaded four minutes later. */
++export const exportGrades = ({ fixture, when, Timestamp, classId = DEMO_ALGEBRA2_CLASS, assignmentId = REMAINDER }) => {
+   const unit = projectGradeTransferUnits({
+     classes: documentsOf(fixture, 'classes').map(([classId, data]) => ({ ...data, classId })),
+     assignments: documentsOf(fixture, 'assignments').map(([id, data]) => ({ ...data, id })),
+@@ -340,9 +340,9 @@ const exportGrades = ({ fixture, when, Timestamp }) => {
+     teacherEmail: DEMO_TEACHER.email,
+     snapshots: [],
+     now: when,
+-  }).units.find((entry) => entry.classId === DEMO_ALGEBRA2_CLASS && entry.assignmentId === REMAINDER);
++  }).units.find((entry) => entry.classId === classId && entry.assignmentId === assignmentId);
+   const parts = (unit?.sectionUnits?.length ? unit.sectionUnits : [unit]).filter((part) => part?.rows?.length);
+-  if (!parts.length) fail('Grade Export has no grades to export for Remainder & Factor Theorems');
++  if (!parts.length) fail(`Grade Export has no grades to export for ${fixture[`assignments/${assignmentId}`]?.title}`);
+   parts.forEach((part) => {
+     const snapshot = createExportSnapshot({ unit: part, transferId: transferSnapshotId(part), teacherUid: 'demo-teacher', teacherEmail: DEMO_TEACHER.email, packageId: `package_${when}` });
+     fixture[`gradeTransferSnapshots/${snapshot.transferId}`] = {
+@@ -357,7 +357,7 @@ const exportGrades = ({ fixture, when, Timestamp }) => {
+ 
+ // ----------------------------------------------------------------- live room
+ /** What the live room says of a student at work now, read from what they have done. */
+-const liveFrom = (live, assignment, grade) => {
++export const liveFrom = (live, assignment, grade) => {
+   const entries = questionsOf(assignment);
+   const tracker = grade.gradesByAssignment?.[assignment.id] || {};
+   const states = entries.map((_, index) => ({ correct: 'c', expired: 'x', attempted: 'a' })[tracker[index]?.status] || '.').join('');
+@@ -374,15 +374,18 @@ const liveFrom = (live, assignment, grade) => {
+   });
+ };
+ 
+-/** The students whose every answer keeps its evidence: finished, part done, late and recovered are all among them. */
++/**
++ * The students whose every answer keeps its evidence: finished, part done, late and recovered are all among them. (The
++ * preview's school is made before the page opens and is not held to 5 MB: demoWork/school.mjs keeps everyone's.)
++ */
+ export const EVIDENCE_KEPT_FOR = 10;
+ 
+ /** The student of shot 4 and of the harness's student view: today's lesson is theirs to start. */
+ const STARTS_TODAY = '910002';
+ 
+ /** The Algebra II class's work, its export and its live room, on a demo fixture whose lessons are filled in. */
+-export const addAlgebraTwoWork = ({ fixture, now, Timestamp }) => {
+-  const students = documentsOf(fixture, 'grades').filter(([, data]) => data.classId === DEMO_ALGEBRA2_CLASS).map(([id, data], place) => ({ id, classId: data.classId, keepEvidence: place < EVIDENCE_KEPT_FOR }));
++export const addAlgebraTwoWork = ({ fixture, now, Timestamp, evidenceKeptFor = EVIDENCE_KEPT_FOR }) => {
++  const students = documentsOf(fixture, 'grades').filter(([, data]) => data.classId === DEMO_ALGEBRA2_CLASS).map(([id, data], place) => ({ id, classId: data.classId, keepEvidence: place < evidenceKeptFor }));
+   const lesson = (id) => {
+     const path = `assignments/${id}`;
+     // Every student has a seat, so no two are dealt one set of numbers, as a teacher's roster gives them.
+diff --git a/tests/browser/teacherWorkflow/demoSchoolSeed.js b/tests/browser/teacherWorkflow/demoSchoolSeed.js
+index dcbcee985776cd70b512c73e4b4969257bf5921d..af1bbffcbc52019dc012c45e6cd80cd444777ed4 100644
+--- a/tests/browser/teacherWorkflow/demoSchoolSeed.js
++++ b/tests/browser/teacherWorkflow/demoSchoolSeed.js
+@@ -234,7 +234,7 @@ export const demoShotStudents = (fixture) => {
+  * balance lesson and the Algebra II class's on theirs. `Timestamp`: the page's
+  * stored timestamps; node's callers need none.
+  */
+-export const addDemoSchoolScenario = ({ fixture, now, sections, Timestamp = { fromMillis: (ms) => ({ toMillis: () => ms }) } }) => {
++export const addDemoSchoolScenario = ({ fixture, now, sections, Timestamp = { fromMillis: (ms) => ({ toMillis: () => ms }) }, evidenceKeptFor }) => {
+   Object.entries(DEMO_ASSIGNMENTS).forEach(([name, id]) => {
+     const path = `assignments/${id}`;
+     if (!fixture[path]) fail(`${path} is not in the fixture (is this the demo school?)`);
+@@ -293,5 +293,5 @@ export const addDemoSchoolScenario = ({ fixture, now, sections, Timestamp = { fr
+       updatedAt: new Date(Math.max(...entries.map((entry) => entry.savedAt))).toISOString(),
+     };
+   });
+-  return addAlgebraTwoWork({ fixture, now, Timestamp });
++  return addAlgebraTwoWork({ fixture, now, Timestamp, evidenceKeptFor });
+ };
+diff --git a/tests/browser/teacherWorkflow/demoWork/answers.js b/tests/browser/teacherWorkflow/demoWork/answers.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..c79fc5b3e4c89321d72b0cc65efec35228a8239a
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/demoWork/answers.js
+@@ -0,0 +1,70 @@
++/*
++ * WHAT A STUDENT TYPES (docs/plans/2026-12-22-demo-sample-work-design.md, section 2): the right answer to a question as
++ * it was dealt, or a slip a student makes. A slip is used only when the server's own grader marks it wrong, and a right
++ * answer only when it marks it right: a question neither fits stops the seed.
++ */
++import { gradeServerResponse } from '../../../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import { buildToolResponse } from '../../../../functions/shared/serverGrading/toolResponseContract.mjs';
++import { polynomialMultiply } from '../../../../functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs';
++import { generateSequence, sequenceTerm } from '../../../../functions/shared/toolMath/sequenceExplorer/sequenceMath.mjs';
++import { demoResponse } from '../demoSchoolAlgebraTwo.js';
++
++const fail = (message) => { throw new Error(`Demo work: ${message}`); };
++/** The slips a student makes in an answer, the likeliest first: a sign, an exponent one off, a power added not multiplied, a missing piece. */
++const slips = (field) => {
++  const answer = String(field.answer);
++  if (field.options?.length) return field.options.filter((option) => option !== answer);
++  const signs = answer.replace(/[+-]/g, (sign) => (sign === '+' ? '-' : '+'));
++  return [
++    answer.startsWith('-') ? answer.slice(1) : null, signs === answer ? null : signs,
++    answer.replace(/\^(\d+)/, (_, power) => `^${Number(power) + 1}`), answer.replace(/(\d+)/, (number) => String(Number(number) + 1)),
++    /^\d/.test(answer) ? `-${answer}` : null, answer.replace(/√\(?(\w+)\)?/, '$1'), `2${answer}`,
++  ].filter((slip) => slip && slip !== answer);
++};
++const sorted = (question, right) => {
++  const groups = question.validSchemes[0].groups.map((group) => ({ id: group.id, name: question.categories?.find((entry) => entry.id === group.id)?.label || '', itemIds: [...group.itemIds],
++    ...(question.requireRationale ? { rationale: `Each one simplifies to the same kind: ${(question.categories?.find((entry) => entry.id === group.id)?.label || 'this pile').toLowerCase()}.` } : {}),
++  }));
++  // One card in the next pile.
++  if (!right) groups[1].itemIds.push(groups[0].itemIds.pop());
++  return buildToolResponse({ question, toolId: 'openSortBoard', mode: question.mode, work: { groups } });
++};
++const area = (question, right) => {
++  // The slip: the sign of the second binomial's number.
++  const [left, second] = [question.leftBinomial, right ? question.rightBinomial : [question.rightBinomial[0], -question.rightBinomial[1]]].map((pair) => pair.map(Number));
++  const cells = [left[0] * second[0], left[0] * second[1], left[1] * second[0], left[1] * second[1]].map(String);
++  return buildToolResponse({ question, toolId: 'polynomialWorkshop', mode: question.mode, work: { cells, expanded: polynomialMultiply(left, second).join(', ') } });
++};
++const sequence = (question, right) => {
++  const spec = question.sequence;
++  const rows = generateSequence(spec, question.displayCount || 5);
++  // The slip: n in the exponent, not n − 1, so the term is the next one.
++  const term = String(sequenceTerm(spec, question.targetN + (right ? 0 : 1)));
++  return buildToolResponse({ question, toolId: 'sequenceExplorer', mode: question.mode, work: {
++    tableValues: rows.map((row) => String(row.value)), plottedPoints: rows.map((row) => [row.n, row.value]), kindAnswer: spec.kind, changeAnswer: String(spec.ratio ?? spec.difference),
++    explicitRule: `${spec.first}(${spec.ratio})^(${right ? 'n-1' : 'n'})`, recursiveFirst: String(spec.first), recursiveRule: `${spec.ratio}a_(n-1)`, termAnswer: term,
++  } });
++};
++const fields = (question, values) => ({ kind: 'fields', type: 'multiAnswer', value: '', fields: question.answerFields.map((field, index) => ({ id: field.id, value: String(values[index]), isComplete: true })) });
++
++/** The response of a student who gets it right, or who slips on it. `pick` chooses among a question's parts; `tried`: how many wrong answers they gave before, so the next is another. */
++export const answerTo = (question, right, pick = 0, tried = 0) => {
++  const marked = (response) => { const grading = gradeServerResponse({ question, response }); return grading.graded ? grading.isCorrect === true : null; };
++  let tries;
++  if (question.type === 'multiAnswer') {
++    const answers = question.answerFields.map((field) => field.answer);
++    if (right) tries = [fields(question, answers)];
++    else {
++      // One part wrong, as most slips are; which part is the student's.
++      const part = pick % answers.length;
++      const order = [...answers.keys()].map((index) => (index + part) % answers.length);
++      tries = order.flatMap((index) => slips(question.answerFields[index]).map((slip) => fields(question, answers.map((answer, place) => (place === index ? slip : answer)))));
++    }
++  } else if (question.type === 'openSortBoard') tries = [sorted(question, right)];
++  else if (question.type === 'polynomialWorkshop' && question.mode === 'multiplyArea') tries = [area(question, right)];
++  else if (question.type === 'sequenceExplorer') tries = [sequence(question, right)];
++  else tries = [demoResponse(question, right)];
++  const fitting = tries.filter((response) => marked(response) === right);
++  return fitting[tried % fitting.length]
++    || fail(`no ${right ? 'right' : 'wrong'} answer the server marks so for ${question.questionId} (${question.type}): ${JSON.stringify(question.answerFields?.map((field) => field.answer) || '')}`);
++};
+diff --git a/tests/browser/teacherWorkflow/demoWork/build.mjs b/tests/browser/teacherWorkflow/demoWork/build.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..6a0b03721e1c8696774602e3a5f334967b8c9137
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/demoWork/build.mjs
+@@ -0,0 +1,213 @@
++/*
++ * THE DEMO SCHOOL'S WORK, DONE BY ITS STUDENTS (docs/plans/2026-12-22-demo-sample-work-design.md, slice 2).
++ *
++ * Plays plan.js: each answer goes in the page's own envelope to the server's own ingestStudentSubmissions, as that
++ * student, at that moment. The grade, the kept answer, the evidence and the receipt are what the server wrote. An answer
++ * the server does not accept, or marks otherwise than the plan says, stops the build.
++ *
++ * The preview's lessons in every state (demoSchoolStates.js) go the same way when they are in the school, in place of the
++ * marks that file types for the page, and so does Period 1's Warm-Up, which is open now. A changed grade is the teacher's
++ * own overrideStudentResponseGrade; an export is Grade Export's own snapshot.
++ *
++ * Node only. Changes the school it is given and returns it, with the counts.
++ */
++import fs from 'node:fs';
++import { buildSubmissionEnvelope, captureSectionAccessProof } from '../../../../functions/shared/submissionEnvelope.mjs';
++import { resolveQuestionMaximumAttempts } from '../../../../functions/shared/attemptPolicy.mjs';
++import { deliveredQuestionForGrading } from '../../../../functions/shared/serverGrading/deliveredQuestion.mjs';
++import { isFamilyBackedQuestion } from '../../../../functions/shared/questionFamilySlot.mjs';
++import { resolveFamilyQuestionInstance } from '../../../../functions/shared/questionFamilyInstance.mjs';
++import { planSeatAdditions, resolveGenerationAllocation, resolveLearnerSeat } from '../../../../functions/shared/questionGenerationIdentity.mjs';
++import { zonedTimeOnDate } from '../../../../functions/shared/instructionalCalendar.mjs';
++import { SCHOOL_TIME_ZONE } from '../../../../functions/shared/sectionDeadline.mjs';
++import { getSectionAccessState, recordAssignmentActivity } from '../../../../src/assignmentLifecycle.js';
++import { DEMO_ALGEBRA1_CLASS, DEMO_ASSIGNMENTS } from '../demoSchool.js';
++import { exportGrades, liveFrom } from '../demoSchoolAlgebraTwo.js';
++import { compileLesson } from '../demoSchoolLessons.js';
++import { STATES_ASSIGNMENTS } from '../demoSchoolStates.js';
++import { closed } from '../schoolClock.mjs';
++import { answerTo } from './answers.js';
++import { EXAM_PRACTICE } from './examPractice.js';
++import { BELLS, GRADE_CHANGED_TWICE, HONORS_CLASS, LESSONS, STATE_WORK, TODAY, workOn } from './plan.js';
++import { openDemoServer } from './server.mjs';
++
++const DAY = 86_400_000;
++const MINUTE = 60_000;
++const ROOT = new URL('../../../../', import.meta.url);
++const fail = (message) => { throw new Error(`Demo work: ${message}`); };
++const at = (day, time) => zonedTimeOnDate(day, time, SCHOOL_TIME_ZONE);
++/** Whether the class met that day: a weekday the school calendar does not close. */
++const classMet = (day) => ![0, 6].includes(new Date(day).getDay()) && !closed(new Date(day).toLocaleDateString('en-CA', { timeZone: SCHOOL_TIME_ZONE }));
++const nearest = (day, step) => { let met = day; while (!classMet(met)) met += step * DAY; return met; };
++const flat = (sections) => sections.flatMap((section) => section.questions.map((question) => ({ question, role: section.role, tries: resolveQuestionMaximumAttempts({ question: deliveredQuestionForGrading(question), maximumAttempts: section.policy.attemptsAllowed }) })));
++
++const studentsOf = (school, classId) => Object.entries(school).filter(([path, data]) => /^grades\/[^/]+$/.test(path) && data.classId === classId)
++  .map(([path, data]) => ({ id: path.split('/')[1], classId, classPeriod: data.classPeriod }));
++
++/** The lesson as its teacher published it then: every other field as fixture.js gives the demo's own lessons. */
++const publish = ({ school, lesson, taught }) => {
++  const shell = school[`assignments/${DEMO_ASSIGNMENTS.remainder}`];
++  const end = (day) => new Date(at(day, '23:59')).toISOString();
++  const sections = compileLesson(lesson.file ? fs.readFileSync(new URL(lesson.file, ROOT), 'utf8') : EXAM_PRACTICE);
++  const assignment = {
++    ...shell, id: lesson.id, title: lesson.title, folder: lesson.folder, sections,
++    assignedClassIds: [lesson.classId], assignedClassPeriods: [school[`classes/${lesson.classId}`].period],
++    releaseAt: new Date(at(taught, '00:00')).toISOString(), dueAt: end(taught + 3 * DAY), lateDueAt: end(taught + 7 * DAY),
++    createdAt: new Date(at(taught - DAY, '16:10')).toISOString(),
++    warmup: { ...shell.warmup, instructionDate: new Date(taught).toLocaleDateString('en-CA', { timeZone: SCHOOL_TIME_ZONE }) },
++    dol: { ...shell.dol, instructionDate: new Date(taught).toLocaleDateString('en-CA', { timeZone: SCHOOL_TIME_ZONE }) },
++  };
++  delete assignment.generationSeats;
++  assignment.generationSeats = { version: 1, byClassId: { [lesson.classId]: planSeatAdditions({ assignment, classId: lesson.classId, studentIds: studentsOf(school, lesson.classId).map((student) => student.id) }) } };
++  const { id, ...stored } = assignment;
++  school[`assignments/${id}`] = stored;
++  return { assignment, taught, entries: flat(sections) };
++};
++
++const dealt = ({ assignment, question, questionIndex, student }) => {
++  if (!isFamilyBackedQuestion(question)) return { question: deliveredQuestionForGrading(question), pin: null };
++  const seatInfo = resolveLearnerSeat({ assignment, studentId: student.id, classId: student.classId });
++  const instance = resolveFamilyQuestionInstance({ question, assignmentId: assignment.id, storageIndex: questionIndex, allocation: resolveGenerationAllocation({ seatInfo }) });
++  if (instance.error) fail(`${question.questionId} could not be dealt (${instance.error})`);
++  return { question: deliveredQuestionForGrading(instance.question), pin: instance.delivery };
++};
++
++/** When each answer was sent: the Warm-Up and Classwork in class, the exit ticket at its end, the Practice that evening or late. */
++const timesFor = ({ lesson, taught, place, late }) => {
++  const bells = BELLS[lesson.classId];
++  const practice = late ? at(taught + 5 * DAY, '18:20') : at(taught + DAY * (place % 2), '17:05');
++  return { warmup: at(taught, bells.warmup), classwork: at(taught, bells.classwork), dol: at(taught, bells.dol), practice: practice + (place * 7 % 50) * MINUTE };
++};
++const PACE = { warmup: 1.6, classwork: 3.4, practice: 2.8, dol: 1.2, quiz: 5 };
++
++/** Everything one class answered on one lesson, as sends in time. */
++const classWork = ({ school, assignment, entries, classId, starts, planOf }) => studentsOf(school, classId).flatMap((student, place) => {
++  const { tries, late = false } = planOf(student, place);
++  const from = starts(place, late);
++  const done = {};
++  return tries.flatMap((marks, questionIndex) => {
++    const { question, role } = entries[questionIndex];
++    const order = done[role] || 0;
++    done[role] = order + 1;
++    return marks.map((right, attempt) => ({
++      assignment, student, question, role, questionIndex, right, place,
++      when: Math.round(from[role] + (order + attempt * 0.4) * PACE[role] * MINUTE) + (place * 7 % 40) * 1000,
++      seconds: 40 + ((place * 13 + questionIndex * 29) % 80),
++    }));
++  });
++});
++const planned = (lesson, lessonIndex, entries) => (student, place) => {
++  const { how, tries } = workOn({ lesson, lessonIndex, place, studentId: student.id, roles: entries.map((entry) => entry.role), triesAllowed: entries.map((entry) => entry.tries) });
++  return { tries, late: how === 'late' };
++};
++const stored = (school, id) => ({ ...school[`assignments/${id}`], id });
++
++/** The states' lessons: the two classes' work, and Devon's and Oakley's as the state needs it. */
++const statesWork = ({ school, now }) => STATE_WORK.flatMap(({ name, daysAgo, students }, index) => {
++  const assignment = stored(school, STATES_ASSIGNMENTS[name]);
++  const entries = flat(assignment.sections);
++  // The first of these days that had class.
++  const day = now - (daysAgo.find((days) => classMet(now - days * DAY)) ?? daysAgo[0]) * DAY;
++  return assignment.assignedClassIds.flatMap((classId) => {
++    // The marks demoSchoolStates.js typed, and the answers kept with them, give way to the server's.
++    studentsOf(school, classId).forEach(({ id }) => {
++      const { [assignment.id]: _typed, ...marks } = school[`grades/${id}`].gradesByAssignment || {};
++      school[`grades/${id}`] = { ...school[`grades/${id}`], gradesByAssignment: marks };
++      Object.keys(school).filter((path) => path.startsWith(`grades/${id}/responseInspectionEvidence/${assignment.id}__`)).forEach((path) => { delete school[path]; });
++    });
++    const inClass = at(day, BELLS[classId].classwork);
++    const plan = planned({ id: assignment.id }, LESSONS.length + index, entries);
++    return classWork({
++      school, assignment, entries, classId, starts: (place) => ({ classwork: inClass, quiz: inClass, practice: at(day, '17:05') + (place * 7 % 50) * MINUTE }),
++      planOf: (student, place) => (students[student.id] ? { tries: students[student.id] } : { ...plan(student, place), late: false }),
++    });
++  });
++});
++
++/** Period 1 today: the Warm-Up is open, and most of the class has it. Each is then in the live room where their work left them. */
++const todayWork = ({ school, now }) => {
++  const assignment = stored(school, STATES_ASSIGNMENTS.toDo);
++  const entries = flat(assignment.sections);
++  const [here] = Object.entries(school).filter(([path]) => path.startsWith('presence/')).map(([, live]) => live);
++  const plan = ({ id }) => (TODAY.free.includes(id) ? [] : [TODAY.stuck[id] ? Array(TODAY.stuck[id]).fill(false) : [true]]);
++  const answers = classWork({ school, assignment, entries, classId: DEMO_ALGEBRA1_CLASS, starts: (place) => ({ warmup: now - (5 - place * 0.3) * MINUTE }), planOf: (student) => ({ tries: plan(student) }) });
++  const enter = () => studentsOf(school, DEMO_ALGEBRA1_CLASS).filter(({ id }) => !TODAY.free.includes(id)).forEach(({ id }) => {
++    const live = { ...here, assignmentId: assignment.id, assignmentTitle: assignment.title, startedAt: now - 6 * MINUTE, lastInteractionAt: now - 5000, updatedAt: now };
++    liveFrom(live, assignment, school[`grades/${id}`]);
++    school[`presence/${id}`] = live;
++  });
++  return { answers, enter };
++};
++
++/** The teacher's grade on one answer, changed twice, by the server's own function. */
++const changeGradeTwice = async ({ school, server, published }) => {
++  const { assignment, taught, entries } = published.find(({ lesson }) => lesson.key === GRADE_CHANGED_TWICE.lesson);
++  const missed = studentsOf(school, assignment.assignedClassIds[0]).flatMap(({ id }) => Object.entries(school[`grades/${id}`].gradesByAssignment?.[assignment.id] || {})
++    .filter(([index, record]) => entries[index].role === 'classwork' && record.status === 'expired').map(([index]) => ({ studentId: id, questionIndex: Number(index) })))[0]
++    || fail(`nobody ran out of tries in ${assignment.title}, so there is no grade to change`);
++  let day = taught + 7 * DAY;
++  for (const change of GRADE_CHANGED_TWICE.changes) {
++    day = nearest(day + DAY, 1);
++    server.at(at(day, '15:40'));
++    const { authoritativeScore } = await server.call('gradingFunctions.js', 'overrideStudentResponseGrade', server.teacher, { ...missed, assignmentId: assignment.id, action: 'override', ...change }); // eslint-disable-line no-await-in-loop
++    if (authoritativeScore !== change.score) fail(`the changed grade is ${authoritativeScore}, and the teacher gave ${change.score}`);
++  }
++};
++
++/** `Timestamp`: for the exports' times, as the page keeps them. */
++export const buildDemoWork = async ({ school, now, Timestamp }) => {
++  school[`classes/${HONORS_CLASS}`] = { ...school[`classes/${HONORS_CLASS}`], courseLevel: 'honors' };
++  // Each lesson on a day its class met, and no two on one day (a break can bring two together).
++  const days = new Map();
++  [...LESSONS].sort((left, right) => left.taughtDaysAgo - right.taughtDaysAgo).forEach(({ key, classId, taughtDaysAgo }) => {
++    let day = nearest(now - taughtDaysAgo * DAY, -1);
++    while ([...days.values()].some((taken) => taken.classId === classId && taken.day <= day)) day = nearest(day - DAY, -1);
++    days.set(key, { classId, day });
++  });
++  const published = LESSONS.map((lesson) => ({ lesson, ...publish({ school, lesson, taught: days.get(lesson.key).day }) }));
++  const answers = published.flatMap(({ lesson, assignment, taught, entries }, lessonIndex) => classWork({
++    school, assignment, entries, classId: lesson.classId, starts: (place, late) => timesFor({ lesson, taught, place, late }), planOf: planned(lesson, lessonIndex, entries),
++  }));
++  const inStates = Boolean(school[`assignments/${STATES_ASSIGNMENTS.toDo}`]);
++  const today = inStates ? todayWork({ school, now }) : null;
++  if (inStates) answers.push(...statesWork({ school, now }), ...today.answers);
++  answers.sort((left, right) => left.when - right.when);
++
++  let sent = 0;
++  const server = await openDemoServer({ school });
++  try {
++    for (const { assignment, student, question, role, questionIndex, right, place, when, seconds } of answers) {
++      const path = `grades/${student.id}`;
++      const record = school[path].gradesByAssignment?.[assignment.id]?.[questionIndex] ?? null;
++      // Once the server has finished a question the student moves on (a question dealt as choices has fewer tries than it was written with).
++      if (['correct', 'expired'].includes(record?.status)) continue;
++      sent += 1;
++      const { question: seen, pin } = dealt({ assignment, question, questionIndex, student });
++      const sectionAccess = getSectionAccessState({ assignment, activityRole: role, classId: student.classId, classPeriod: student.classPeriod, nowValue: when, studentId: student.id });
++      const previous = Number(record?.totalAttempts) || 0;
++      const envelope = buildSubmissionEnvelope({
++        actionId: `demo-${student.id}-${assignment.id}-${questionIndex}-${previous}`, kind: 'ordinarySubmission',
++        studentId: student.id, assignmentId: assignment.id, questionIndex, questionId: question.questionId, activityRole: role,
++        capturedAt: when, previousTotalAttempts: previous, record, response: answerTo(seen, right, place + questionIndex, previous),
++        capturedSectionAccess: captureSectionAccessProof({ sectionAccess, capturedAt: when }), timeSpentSeconds: seconds, familyDelivery: pin,
++      });
++      server.at(when + 1000);
++      // In the order they happened, as the server met them.
++      const { receipts: [receipt] } = await server.call('gradingFunctions.js', 'ingestStudentSubmissions', server.student(student.id), { submissions: [envelope] }); // eslint-disable-line no-await-in-loop
++      const named = `${student.id}, ${assignment.title}, ${question.questionId}`;
++      if (receipt?.disposition !== 'accepted') fail(`the server would not accept ${named} (${receipt?.disposition}: ${receipt?.reason})`);
++      const marked = school[path].gradesByAssignment[assignment.id][questionIndex];
++      if ((marked.status === 'correct') !== right) fail(`the server marked ${named} ${marked.status}, and the plan says ${right ? 'right' : 'wrong'}`);
++      // The student's time on the lesson, as their page counts it.
++      const activity = school[path].assignmentActivity || {};
++      school[path] = { ...school[path], assignmentActivity: { ...activity, [assignment.id]: recordAssignmentActivity({ activity: activity[assignment.id], assignment, seconds, nowValue: when, studentId: student.id }) } };
++    }
++    await changeGradeTwice({ school, server, published });
++  } finally { server.close(); }
++  // The older lessons went to the gradebook the school morning after late work closed; the newer ones wait in Grade Export.
++  published.filter(({ lesson }) => lesson.exported).forEach(({ assignment, lesson, taught }) => {
++    exportGrades({ fixture: school, when: at(nearest(taught + 8 * DAY, 1), '07:50'), Timestamp, classId: lesson.classId, assignmentId: assignment.id });
++  });
++  today?.enter();
++  return { school, counts: { lessons: LESSONS.length, answers: sent } };
++};
+diff --git a/tests/browser/teacherWorkflow/demoWork/examPractice.js b/tests/browser/teacherWorkflow/demoWork/examPractice.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..ace3baea29e262730cd66f6af1bc07d7725c9957
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/demoWork/examPractice.js
+@@ -0,0 +1,34 @@
++/*
++ * A SHORT PRACTICE IN AN EXAM'S STYLE, for the demo's Algebra II class (docs/plans/2026-12-22-demo-sample-work-design.md,
++ * section 2). The numbers and the words are MathMaster's own; no question is, or is copied from, a real exam's. Each says
++ * what it is written like (assessmentContext), which is what CCMR Readiness looks for, and what each wrong choice comes from.
++ */
++const choice = (questionId, code, dok, prompt, answer, others, hint) => ({
++  questionId, standard: code, alignments: [{ framework: 'teks', code, role: 'primary' }, { framework: 'digitalSAT', domainId: 'advancedMath', role: 'secondary' }], dok, difficultyBand: 3,
++  assessmentContext: { framework: 'digitalSAT', examStyle: true, domainId: 'advancedMath' },
++  studentActions: ['multipleResponses'], prompt,
++  answerFields: [{
++    id: 'answer', label: 'Choose the correct answer', type: 'choice', inputProfile: 'choice',
++    options: [answer, ...others.map(([option]) => option)].sort(), answer,
++    optionRationales: Object.fromEntries(others),
++  }],
++  hints: [hint],
++});
++
++export const EXAM_PRACTICE = Object.freeze({
++  schemaVersion: 5,
++  assignment: { title: 'SAT-Style Practice: Polynomials', courseId: 'algebra2', instructionalPurpose: 'practice', gradingPurpose: 'practice' },
++  sections: [{
++    id: 'practice', role: 'practice', title: 'Practice', feedbackMode: 'immediate', hintsAllowed: true, attemptsAllowed: 3,
++    questions: [
++      choice('exam-poly-1', 'A2.7D', 2, 'The polynomial $p(x) = x^3 - 4x^2 + kx + 12$ has $x - 3$ as a factor. What is the value of $k$?', '-1',
++        [['1', 'This has the sign of k the wrong way round.'], ['3', 'This leaves out the 12.'], ['-17', 'This puts in −3, not 3.']], 'If x − 3 is a factor, then p(3) = 0.'),
++      choice('exam-poly-2', 'A2.7D', 2, 'When $f(x) = 2x^3 - 5x + 9$ is divided by $x + 2$, what is the remainder?', '3',
++        [['15', 'This is f(2), not f(−2).'], ['-17', 'This makes −5(−2) into −10. It is 10.'], ['35', 'This makes 2(−2)³ into 16. It is −16.']], 'The remainder is f(−2).'),
++      choice('exam-poly-3', 'A2.7E', 2, 'Which of these is equal to $x^4 - 81$ for all values of $x$?', '(x-3)(x+3)(x^2+9)',
++        [['(x-3)^2(x+3)^2', 'This multiplies to (x² − 9)².'], ['(x-9)(x+9)', 'This multiplies to x² − 81.'], ['(x-3)(x+3)(x^2+27)', 'The number terms here multiply to −243, not −81.']], 'Write x⁴ − 81 as a difference of two squares first.'),
++      choice('exam-poly-4', 'A2.7E', 3, 'The equation $x^3 - 2x^2 - 9x + 18 = 0$ has three solutions. What is the sum of the three solutions?', '2',
++        [['-2', 'This is the number in front of x², with its sign not changed.'], ['8', 'This adds the solutions as if all three were positive.'], ['18', 'This is the constant term.']], 'Factor by grouping: the first two terms share x².'),
++    ],
++  }],
++});
+diff --git a/tests/browser/teacherWorkflow/demoWork/pageClock.js b/tests/browser/teacherWorkflow/demoWork/pageClock.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..ff3cb76aadcc5668597f669201230d612d3d2a1d
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/demoWork/pageClock.js
+@@ -0,0 +1,82 @@
++/*
++ * THE PREVIEW'S CLOCK (the owner, 23 December 2026, question 5.1), as a script the page runs before anything of the app
++ * loads (plugin.mjs puts this function's own text in the page; clockIn is the part a test can hold).
++ *
++ * It starts at the school's morning when the school is started fresh, and runs on from there in every tab. A school left
++ * from an earlier day, or made for another one, starts fresh by itself: the demo always opens on a school morning. It is the
++ * school's time everywhere: the app reads bell times by the browser's own time zone, so a visitor two states away
++ * would find class over. Only `new Date()` and the like move; timers keep the browser's own time.
++ */
++
++/** Date and Intl.DateTimeFormat as they are in the school: `now()` is the moment, `zone` the place. */
++export function clockIn({ RealDate, RealFormat, now, zone }) {
++  const parts = new RealFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' });
++  const offsets = new Map(); // by quarter hour: no zone changes its offset inside one
++  const offsetAt = (ms) => {
++    const quarter = Math.floor(ms / 900000);
++    if (!offsets.has(quarter)) {
++      const at = Object.fromEntries(parts.formatToParts(quarter * 900000).map(({ type, value }) => [type, Number(value)]));
++      offsets.set(quarter, RealDate.UTC(at.year, at.month - 1, at.day, at.hour, at.minute, at.second) - quarter * 900000);
++    }
++    return offsets.get(quarter);
++  };
++  // A wall-clock time in the school, kept as if it were UTC, and the moment it names.
++  const wallOf = (ms) => new RealDate(Number.isNaN(ms) ? NaN : ms + offsetAt(ms));
++  const momentOf = (wall) => (Number.isNaN(wall) ? NaN : wall - offsetAt(wall - offsetAt(wall)));
++  // Words with a time and no zone name the reader's own: the school's. A date alone is UTC, as JavaScript reads it.
++  const parse = (text) => {
++    if (/^\s*\d{4}(-\d\d){0,2}\s*$|(Z|[+-]\d\d:?\d\d|GMT|UTC)(\s*\(.*\))?\s*$/i.test(text)) return RealDate.parse(text);
++    return momentOf(RealDate.parse(/^\s*\d{4}-\d\d-\d\d[T ]/.test(text) ? `${text.trim().replace(' ', 'T')}Z` : `${text} UTC`));
++  };
++  class SchoolDate extends RealDate {
++    constructor(...given) {
++      if (!given.length) super(now());
++      else if (given.length > 1) super(momentOf(RealDate.UTC(...given)));
++      else super(typeof given[0] === 'string' ? parse(given[0]) : given[0]);
++    }
++    static now() { return now(); }
++    static parse(text) { return parse(String(text)); }
++    static [Symbol.hasInstance](value) { return value instanceof RealDate; }
++    getTimezoneOffset() { return -offsetAt(this.getTime()) / 60000; }
++    toDateString() { const [day, date, month, year] = wallOf(this.getTime()).toUTCString().replace(',', '').split(' '); return `${day} ${month} ${date} ${year}`; }
++    toTimeString() {
++      const offset = -this.getTimezoneOffset();
++      const two = (value) => String(Math.trunc(Math.abs(value))).padStart(2, '0');
++      return `${wallOf(this.getTime()).toUTCString().split(' ')[4]} GMT${offset < 0 ? '-' : '+'}${two(offset / 60)}${two(offset % 60)}`;
++    }
++    toString() { return Number.isNaN(this.getTime()) ? 'Invalid Date' : `${this.toDateString()} ${this.toTimeString()}`; }
++  }
++  ['FullYear', 'Month', 'Date', 'Day', 'Hours', 'Minutes', 'Seconds', 'Milliseconds'].forEach((unit) => {
++    SchoolDate.prototype[`get${unit}`] = function read() { return wallOf(this.getTime())[`getUTC${unit}`](); };
++    if (unit !== 'Day') SchoolDate.prototype[`set${unit}`] = function write(...given) { const wall = wallOf(this.getTime()); wall[`setUTC${unit}`](...given); return this.setTime(momentOf(wall.getTime())); };
++  });
++  ['toLocaleString', 'toLocaleDateString', 'toLocaleTimeString'].forEach((name) => {
++    SchoolDate.prototype[name] = function words(locale, options) { return RealDate.prototype[name].call(this, locale, { ...options, timeZone: options?.timeZone || zone }); };
++  });
++  const placed = ([locale, options]) => [locale, { ...options, timeZone: options?.timeZone || zone }];
++  const SchoolFormat = new Proxy(RealFormat, {
++    construct: (target, given, made) => Reflect.construct(target, placed(given), made),
++    apply: (target, self, given) => new target(...placed(given)),
++  });
++  return { SchoolDate, SchoolFormat };
++}
++
++/** The page's own part: which pages, where the clock is kept, and when it begins again. Runs from its text, so it names nothing outside. */
++export function startPageClock({ start, zone, file }, makeClock) {
++  const query = new URLSearchParams(window.location.search);
++  if (query.get('demo') !== '1' || query.get('states') !== '1') return;
++  const KEY = 'mm-preview-school-clock';
++  const RealDate = Date;
++  let shift = null;
++  const begin = () => { shift = start - RealDate.now(); try { localStorage.setItem(KEY, String(shift)); } catch { /* this tab only */ } };
++  try { const kept = localStorage.getItem(KEY); shift = kept === null ? null : Number(kept); } catch { /* storage blocked */ }
++  const since = shift === null ? null : RealDate.now() + shift - start;
++  const another = since !== null && (since < 0 || since > 12 * 3600000);
++  if (shift === null || another || query.get('reset')) begin();
++  // Another tab started the school fresh.
++  window.addEventListener('storage', (event) => { if (event.key === KEY && event.newValue !== null) shift = Number(event.newValue); });
++  const clock = makeClock({ RealDate, RealFormat: Intl.DateTimeFormat, now: () => RealDate.now() + shift, zone });
++  window.Date = clock.SchoolDate;
++  Intl.DateTimeFormat = clock.SchoolFormat;
++  window.__demoSchool = { file, begin, another };
++}
+diff --git a/tests/browser/teacherWorkflow/demoWork/plan.js b/tests/browser/teacherWorkflow/demoWork/plan.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..bcf9c3b14c4c4b4b5ec9c21aaf3f253856c9c768
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/demoWork/plan.js
+@@ -0,0 +1,90 @@
++/*
++ * WHO DID WHAT, AND WHEN (docs/plans/2026-12-22-demo-sample-work-design.md, section 2). Plans only: no grade is here.
++ * The server marks every answer when build.mjs sends it.
++ *
++ * A student is how often they are right the first time, how often a miss is put right on a second try, and how far
++ * they get. `taughtDaysAgo`: the day the lesson was taught, or the last day before it that had class.
++ */
++export const LESSONS = Object.freeze([
++  { id: 'Ga5rT8mK2xWq9ZbN4cHv', key: 'exponents', title: 'Properties of Integer Exponents', classId: 'c-alg1-p1', taughtDaysAgo: 34, exported: true, folder: 'Algebra I', file: 'teacher-import-jsons/algebra1-module4/T1_L1-2_Properties_of_Integer_Exponents.json' },
++  { id: 'Pj7nD3vS6yLe1QfX8uRc', key: 'sequences', title: 'Geometric Sequences and Exponential Functions', classId: 'c-alg1-p1', taughtDaysAgo: 20, folder: 'Algebra I', file: 'teacher-import-jsons/algebra1-module4/T1_L3_Geometric_Sequences_and_Exponential_Functions.json' },
++  { id: 'Kb4wM9hZ5tUg2JrC7oYs', key: 'factoring', title: 'Factoring Polynomials', classId: 'c-alg2-p3', taughtDaysAgo: 34, exported: true, folder: 'Algebra II', file: 'teacher-import-jsons/algebra2-polynomials-radicals/1_Factoring_Polynomials.json' },
++  { id: 'Vx2qF6eN8dTi3SaP5kGm', key: 'radicals', title: 'Radical Expressions', classId: 'c-alg2-p3', taughtDaysAgo: 20, folder: 'Algebra II', file: 'teacher-import-jsons/algebra2-polynomials-radicals/3_Radical_Expressions.json' },
++  // In an exam's style, for CCMR Readiness (examPractice.js holds it whole, not a file).
++  { id: 'Yt8sL3gX1vKe6PzB9wNq', key: 'examPractice', title: 'SAT-Style Practice: Polynomials', classId: 'c-alg2-p3', taughtDaysAgo: 13, folder: 'Algebra II', file: null },
++  // The owner, 23 December 2026 (question 8): Period 5 is an Honors class, in the preview school only.
++  { id: 'Rz6cH1pB4jWy7MnE9sDt', key: 'exponentsHonors', title: 'Properties of Integer Exponents, Honors', classId: 'c-alg1-p5', taughtDaysAgo: 27, folder: 'Algebra I', file: 'teacher-import-jsons/algebra1-module4/T1_L1-2_Properties_of_Integer_Exponents_Honors.json' },
++]);
++export const HONORS_CLASS = 'c-alg1-p5';
++
++/*
++ * The preview's lessons in every state (demoSchoolStates.js), for the rest of the two classes. Devon Hale and Oakley
++ * Garza keep the states those lessons are there to show: what they did is written out, and `[]` is not started.
++ * `daysAgo`: the day it was done, or the next of these that had class.
++ */
++export const DEVON = '910029';
++export const YAEL = '910014';
++export const OAKLEY = '910002';
++const R = [true];
++const OUT = [false, false, false];
++export const STATE_WORK = Object.freeze([
++  { name: 'closed', daysAgo: [13, 14, 12], students: { [DEVON]: [R, OUT, []] } },
++  { name: 'reopenable', daysAgo: [6, 7, 5], students: { [DEVON]: [R, [], [], []], [OAKLEY]: [[], [], [], []] } },
++  { name: 'done', daysAgo: [2, 1], students: { [DEVON]: [R, R, R], [OAKLEY]: [R, R, R] } },
++  { name: 'late', daysAgo: [2, 1], students: { [DEVON]: [[], [], []], [OAKLEY]: [[], [], []] } },
++  { name: 'held', daysAgo: [1], students: { [DEVON]: [R, [false]], [OAKLEY]: [R, [false]] } },
++]);
++
++/** Period 1 now: who has the Warm-Up right, and who is still on it after a wrong try or two. Devon and Yael are left free: a visitor plays them. */
++export const TODAY = Object.freeze({ free: [DEVON, YAEL], stuck: Object.freeze({ 910026: 2, 910028: 1 }) });
++
++/** A grade the teacher changed, and then changed again: the first Classwork question of that lesson someone ran out of tries on,
++ * on the two class days after late work closed. */
++export const GRADE_CHANGED_TWICE = Object.freeze({
++  lesson: 'radicals',
++  changes: Object.freeze([
++    { score: 70, reason: 'Partial credit awarded', note: 'The first step on paper was right.' },
++    { score: 90, reason: 'Partial credit awarded', note: 'Explained the rest correctly after class.' },
++  ]),
++});
++
++/** The class's bell times on an ordinary day (fixture.js regularDay): when its Warm-Up and its exit ticket are open. */
++export const BELLS = Object.freeze({
++  'c-alg1-p1': { warmup: '07:26', classwork: '07:42', dol: '08:26' },
++  'c-alg2-p3': { warmup: '10:14', classwork: '10:32', dol: '12:25' },
++  'c-alg1-p5': { warmup: '12:55', classwork: '13:12', dol: '14:21' },
++});
++
++const KINDS = Object.freeze({
++  strong: { right: 0.9, fixes: 0.8 }, steady: { right: 0.7, fixes: 0.45 }, growing: { right: 0.55, fixes: 0.35 }, struggling: { right: 0.38, fixes: 0.25 },
++});
++const CLASS_KINDS = ['strong', 'steady', 'growing', 'steady', 'struggling', 'strong', 'steady', 'growing', 'steady', 'strong'];
++/** How far a student gets in a lesson, by place and lesson: most finish; some stop in the Practice, turn it in late, or miss the day. */
++const DONE = Object.freeze(['all', 'all', 'late', 'all', 'part', 'all', 'all', 'all', 'part', 'all', 'late', 'all', 'none', 'all', 'all', 'all', 'part']);
++
++// The same school every time: a fraction from the words, not from chance.
++const fraction = (...words) => {
++  let hash = 2166136261;
++  for (const character of words.join('|')) hash = Math.imul(hash ^ character.charCodeAt(0), 16777619);
++  hash = Math.imul(hash ^ (hash >>> 15), 2246822507);
++  return ((hash ^ (hash >>> 13)) >>> 0) / 4294967296;
++};
++
++/** One student's work on one lesson: { how, tries } where tries[i] is the marks of question i in order ([false, true] is right the second time). */
++export const workOn = ({ lesson, lessonIndex, place, studentId, roles, triesAllowed }) => {
++  const how = DONE[(place * 5 + lessonIndex * 3) % DONE.length];
++  if (how === 'none') return { how, tries: [] };
++  const kind = KINDS[CLASS_KINDS[place % CLASS_KINDS.length]];
++  const practice = roles.flatMap((role, index) => (role === 'practice' ? [index] : []));
++  const stopsAt = how === 'part' ? practice[Math.floor(practice.length * (0.2 + 0.5 * fraction(studentId, lesson.id, 'stop')))] : Infinity;
++  return {
++    how,
++    tries: roles.map((role, index) => {
++      if (role === 'practice' && index >= stopsAt) return [];
++      if (fraction(studentId, lesson.id, index) < kind.right) return [true];
++      const allowed = triesAllowed[index];
++      if (allowed > 1 && fraction(studentId, lesson.id, index, 'again') < kind.fixes) return [false, true];
++      return Array(allowed).fill(false);
++    }),
++  };
++};
+diff --git a/tests/browser/teacherWorkflow/demoWork/plugin.mjs b/tests/browser/teacherWorkflow/demoWork/plugin.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..402fb54cb4247b132fd966d3d5da37efa9bc2358
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/demoWork/plugin.mjs
+@@ -0,0 +1,55 @@
++/*
++ * THE PREVIEW'S SCHOOL, MADE WHEN THE PREVIEW STARTS (docs/plans/2026-12-22-demo-sample-work-design.md, section 4).
++ *
++ * school.mjs makes it once, in a process of its own, for the most recent school Wednesday at 11:00 (schoolClock.mjs,
++ * the day every journey of this harness opens on). The page is told that moment and loads the finished records
++ * (fakeFirestore.js), so it does no work of its own to open, and its clock starts there (the owner, 23 December 2026,
++ * question 5.1): on a weekend or in a break the visitor still finds an ordinary school day.
++ *
++ * Only the preview, which its own mark in the build's words names; every other build of this harness is unchanged.
++ */
++import { execFile } from 'node:child_process';
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { promisify } from 'node:util';
++import { clockIn, startPageClock } from './pageClock.js';
++import { SCHOOL_TIME_ZONE, schoolMorningBefore } from '../schoolClock.mjs';
++
++const SCHOOL_FILE = 'demo-school.gz';
++/** scripts/demo-school.mjs --new-student-view, and nothing else, builds with every teacher guide showing. */
++export const isThePreview = (config) => config.define?.['globalThis.__TEACHER_GUIDES__'] === '"preview"';
++
++const make = async (now) => {
++  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'demo-school-'));
++  const file = path.join(folder, SCHOOL_FILE);
++  await promisify(execFile)(process.execPath, [fileURLToPath(new URL('./school.mjs', import.meta.url)), String(now), file], { env: { ...process.env, TZ: SCHOOL_TIME_ZONE, NODE_OPTIONS: '' } });
++  const made = fs.readFileSync(file);
++  fs.rmSync(folder, { recursive: true });
++  return made;
++};
++
++/** pageClock.js as the page runs it. */
++export const clockScript = (now) => `(${startPageClock})(${JSON.stringify({ start: now, zone: SCHOOL_TIME_ZONE, file: `/${SCHOOL_FILE}` })}, ${clockIn});`;
++
++export const demoSchoolMadeAtStart = () => {
++  let on = false;
++  let now = null;
++  let made = null;
++  return {
++    name: 'demo-school-made-at-start',
++    configResolved: (config) => {
++      on = isThePreview(config);
++      if (!on) return;
++      now = schoolMorningBefore(Date.now());
++      made = make(now);
++      made.catch(() => {}); // told where it is awaited
++    },
++    transformIndexHtml: () => (on ? [{ tag: 'script', injectTo: 'head-prepend', children: clockScript(now) }] : []),
++    async generateBundle() { if (on) this.emitFile({ type: 'asset', fileName: SCHOOL_FILE, source: await made }); },
++    configureServer: (server) => {
++      if (on) server.middlewares.use(`/${SCHOOL_FILE}`, (request, response, next) => made.then((body) => { response.writeHead(200, { 'content-type': 'application/octet-stream' }); response.end(body); }, next));
++    },
++  };
++};
+diff --git a/tests/browser/teacherWorkflow/demoWork/school.mjs b/tests/browser/teacherWorkflow/demoWork/school.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a470f14c6310f84d282536fee527e35f0a0b55b2
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/demoWork/school.mjs
+@@ -0,0 +1,60 @@
++/*
++ * THE PREVIEW'S WHOLE SCHOOL, MADE BEFORE ITS PAGE OPENS (docs/plans/2026-12-22-demo-sample-work-design.md, section 4).
++ *
++ * The page's own steps (fakeFirestore.js loadOrSeed under `&demo=1&states=1`), in Node, and then the work (build.mjs).
++ * plugin.mjs runs this file on its own, in the school's time zone, when the preview starts:
++ *
++ *   TZ=America/Chicago node tests/browser/teacherWorkflow/demoWork/school.mjs <now, in ms> <file to write, gzipped>
++ */
++import fs from 'node:fs';
++import { pathToFileURL } from 'node:url';
++import { gzipSync } from 'node:zlib';
++
++/** The words of the preview's address that shape its school (scripts/lib/demoSchoolPreviewPage.mjs SAME_SCHOOL). */
++export const PREVIEW_SCHOOL = '?reset=1&fullClass=1&demo=1&questions=systems&states=1';
++
++/** A time as fakeFirestore.js saves one. */
++export class Timestamp {
++  constructor(ms) { this.ms = ms; }
++  static fromMillis(ms) { return new Timestamp(ms); }
++  toMillis() { return this.ms; }
++  toJSON() { return { __ts: this.ms }; }
++}
++const read = (path) => fs.readFileSync(new URL(`../../../../${path}`, import.meta.url), 'utf8');
++
++const withThePage = async (run) => {
++  const had = Object.getOwnPropertyDescriptor(globalThis, 'window');
++  // demoSchool.js reads the page's address as it loads.
++  globalThis.window = { location: { search: PREVIEW_SCHOOL }, crypto: globalThis.crypto };
++  try { return await run(); } finally { if (had) Object.defineProperty(globalThis, 'window', had); else delete globalThis.window; }
++};
++
++/** The school as it was before the work: the page's own steps. */
++export const schoolBeforeTheWork = ({ now }) => withThePage(async () => {
++  const [{ buildTeacherWorkflowFixture }, { TWO_STEP_LESSON, TWO_STEP_PRACTICE, compileLesson }, { lessonSectionsFor }, { addDemoSchoolScenario }, { addDemoSchoolStates }] = await Promise.all([
++    import('../fixture.js'), import('../demoSchoolLessons.js'), import('../staarLesson.js'), import('../demoSchoolSeed.js'), import('../demoSchoolStates.js'),
++  ]);
++  const fixture = buildTeacherWorkflowFixture({ now, Timestamp, params: new URLSearchParams(PREVIEW_SCHOOL) });
++  addDemoSchoolScenario({ fixture, now, Timestamp, evidenceKeptFor: Infinity, sections: {
++    balance: compileLesson(TWO_STEP_LESSON), staar: lessonSectionsFor(), practice: compileLesson(TWO_STEP_PRACTICE),
++    threeBy3: compileLesson(read('docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json')),
++    solving: compileLesson(read('teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json')),
++    remainder: compileLesson(read('teacher-import-jsons/algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems.json')),
++  } });
++  const { classworkNotes } = await import('../movingNotesCards.js');
++  addDemoSchoolStates({ fixture, now, moving: { lesson: JSON.parse(read('tests/browser/teacherWorkflow/movingNotesLesson.json')), classworkNotes } });
++  return JSON.parse(JSON.stringify(fixture));
++});
++
++/** Every document of the preview's school at `now`, by path, as the page saves them. */
++export const makePreviewSchool = async ({ now }) => {
++  const before = await schoolBeforeTheWork({ now });
++  return withThePage(async () => (await import('./build.mjs')).buildDemoWork({ school: before, now, Timestamp }));
++};
++
++if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
++  const [, , now, file] = process.argv;
++  const { school, counts } = await makePreviewSchool({ now: Number(now) });
++  fs.writeFileSync(file, gzipSync(JSON.stringify({ now: Number(now), school: JSON.parse(JSON.stringify(school)) })));
++  console.log(JSON.stringify(counts));
++}
+diff --git a/tests/browser/teacherWorkflow/demoWork/server.mjs b/tests/browser/teacherWorkflow/demoWork/server.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..ad95e1d40494a0b3054c1a44a9312ed405793a76
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/demoWork/server.mjs
+@@ -0,0 +1,59 @@
++/*
++ * THE SERVER'S OWN FILES, OVER THE DEMO SCHOOL (docs/plans/2026-12-22-demo-sample-work-design.md, sections 2 and 4).
++ *
++ * Node only, and only where the demo school is made. functions/*.js are loaded as they are; the Firebase packages they
++ * name are answered by previewServer/firebase.js (the same in-memory database the preview's Live Challenge uses) over
++ * one plain object, the school. There is no project, address or credential here to reach one with, and a Firebase
++ * package this file does not answer stops the load.
++ *
++ * The clock is the caller's: `at(ms)` is when the next call happens, so last month's work is graded last month.
++ */
++import { createHash } from 'node:crypto';
++import Module, { createRequire } from 'node:module';
++import { DEMO_TEACHER } from '../demoSchool.js';
++
++const PACKAGES = /^(firebase-admin|firebase-functions)(\/|$)/;
++const last = (...given) => given.at(-1);
++
++export const openDemoServer = async ({ school }) => {
++  const hadWindow = Object.hasOwn(globalThis, 'window');
++  // previewServer/firebase.js draws document ids from the page's crypto: here they count up, so the school is the same every time.
++  let drawn = 0;
++  const pageWindow = globalThis.window;
++  globalThis.window = { ...pageWindow, crypto: { randomUUID: () => { drawn += 1; return createHash('sha256').update(`demo work ${drawn}`).digest('hex').slice(0, 32); } } };
++  const firebase = await import('../previewServer/firebase.js');
++  const standIns = {
++    ...firebase, onDocumentCreated: last, onDocumentDeleted: last, onDocumentUpdated: last, onDocumentWritten: last, onRequest: last,
++    defineSecret: () => ({ value: () => '' }), defineString: () => ({ value: () => '' }),
++  };
++  const load = Module._load;
++  const requireFunctions = createRequire(new URL('../../../../functions/entry-of-the-demo.js', import.meta.url));
++  const store = {
++    get: (path) => school[path],
++    paths: (prefix) => Object.keys(school).filter((path) => path.startsWith(prefix)),
++    save: (docs) => Object.entries(docs).forEach(([path, data]) => { if (data === null) delete school[path]; else school[path] = data; }),
++  };
++  const db = firebase.openDatabase({ school: store, bank: new Map() });
++  firebase.useDatabase(db);
++  const RealDate = Date;
++  let clock = RealDate.now();
++  /** The server's own `new Date()` and `Date.now()`, at the moment of the call. */
++  class ServerDate extends RealDate {
++    constructor(...given) { if (given.length) super(...given); else super(clock); }
++    static now() { return clock; }
++    static [Symbol.hasInstance](value) { return value instanceof RealDate; }
++  }
++  const inTheServer = async (run) => {
++    Module._load = function answered(name, ...rest) { return PACKAGES.test(name) ? standIns : load.call(this, name, ...rest); };
++    globalThis.Date = ServerDate;
++    try { return await run(); } finally { globalThis.Date = RealDate; Module._load = load; }
++  };
++  return {
++    at: (ms) => { clock = ms; },
++    /** One callable, as the signed-in person. */
++    call: (file, name, auth, data) => inTheServer(() => requireFunctions(`./${file}`)[name]({ auth, data, rawRequest: { headers: {} } })),
++    student: (studentId) => ({ uid: `student-${studentId}`, token: { role: 'student', studentId } }),
++    teacher: { uid: 'demo-teacher', token: { role: 'teacher', email: DEMO_TEACHER.email, email_verified: true, name: DEMO_TEACHER.name } },
++    close: () => { if (hadWindow) globalThis.window = pageWindow; else delete globalThis.window; },
++  };
++};
+diff --git a/tests/browser/teacherWorkflow/fakeFirestore.js b/tests/browser/teacherWorkflow/fakeFirestore.js
+index 0c0d429625a9bfbebca1992ec084633211bafbd2..c559a45e2920f562e53ee69683952b7267dd25f2 100644
+--- a/tests/browser/teacherWorkflow/fakeFirestore.js
++++ b/tests/browser/teacherWorkflow/fakeFirestore.js
+@@ -283,7 +283,7 @@ const inspectorScenario = new URLSearchParams(window.location.search).get('inspe
+ // `&demo=1`: the demo school's lessons and the Algebra I class's work on the
+ // balance board (demoSchoolPage.js). Loaded only then: it pulls in the lesson
+ // compiler and the graders.
+-const demoSchoolPage = new URLSearchParams(window.location.search).get('demo') === '1'
++const demoSchoolPage = new URLSearchParams(window.location.search).get('demo') === '1' && !(sharedSchool && window.__demoSchool)
+   ? await import('./demoSchoolPage.js')
+   : null;
+ // `&demo=1&states=1`: the new student view preview's work in every state (demoSchoolStates.js).
+@@ -299,12 +299,22 @@ const loadOrSeed = async () => {
+   store.clear();
+   fingerprints.clear();
+   versions.clear();
+-  if (sharedSchool && !params.get('reset') && await sharedSchool.load()) return;
++  if (sharedSchool && !params.get('reset') && !window.__demoSchool?.another && await sharedSchool.load()) return;
+   const saved = params.get('reset') || sharedSchool ? null : localStorage.getItem(STORAGE_KEY);
+   if (saved) {
+     JSON.parse(saved).forEach(([path, data]) => put(path, revive(data)));
+     return;
+   }
++  // The preview's school is made when the preview starts (demoWork/plugin.mjs). The page loads it, and its clock goes
++  // back to the morning the school was made for.
++  if (sharedSchool && window.__demoSchool) {
++    const { school } = await new Response((await fetch(window.__demoSchool.file)).body.pipeThrough(new DecompressionStream('gzip'))).json();
++    window.__demoSchool.begin();
++    Object.entries(school).forEach(([path, data]) => put(path, revive(data)));
++    unsaved.clear();
++    await sharedSchool.start(school);
++    return;
++  }
+   const fixture = buildTeacherWorkflowFixture({ now: Date.now(), Timestamp, params, compiledSections });
+   if (inspectorScenario) inspectorScenario.addResponseInspectorScenario({ fixture, now: Date.now() });
+   if (lessonFixtures?.classworkNotes) fixture['assignments/a-today'].classworkNotes = lessonFixtures.classworkNotes;
+diff --git a/tests/browser/teacherWorkflow/movingNotesCards.js b/tests/browser/teacherWorkflow/movingNotesCards.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..156ee9401bf65ce87aced9ee228d199623a319d4
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/movingNotesCards.js
+@@ -0,0 +1,7 @@
++// The note cards of movingNotesLesson.js, in a file a node process can load too (demoWork/school.mjs).
++/** What a teacher's tick in Pre-Flight stores on the assignment. */
++export const classworkNotes = Object.freeze({ on: true, cards: Object.freeze([
++  'An [[equation]] uses an equals sign to show that two [[expressions]] are equal.',
++  'In $y = 2x + 3$, the number 2 is the [[slope]].',
++  'A [[solution]] is a value that makes the equation true.',
++]) });
+diff --git a/tests/browser/teacherWorkflow/movingNotesLesson.js b/tests/browser/teacherWorkflow/movingNotesLesson.js
+index 3490b1e66958576fcc387eecdf77d8f92b42d1c7..a5469c84e09c3de8c49ff05e9be5ff39a8dd3f95 100644
+--- a/tests/browser/teacherWorkflow/movingNotesLesson.js
++++ b/tests/browser/teacherWorkflow/movingNotesLesson.js
+@@ -14,12 +14,7 @@ import { buildAssignmentV5PreflightModel } from '../../../src/platform/preflight
+ import { flattenV5Sections, rebuildV5SectionsFromQuestions } from '../../../src/platform/contract/assignmentSchemaV5.js';
+ import lesson from './movingNotesLesson.json';
+ 
+-/** What a teacher's tick in Pre-Flight stores on the assignment. */
+-export const classworkNotes = Object.freeze({ on: true, cards: Object.freeze([
+-  'An [[equation]] uses an equals sign to show that two [[expressions]] are equal.',
+-  'In $y = 2x + 3$, the number 2 is the [[slope]].',
+-  'A [[solution]] is a value that makes the equation true.',
+-]) });
++export { classworkNotes } from './movingNotesCards.js';
+ 
+ let compiled = null;
+ export const lessonSectionsFor = () => {
+diff --git a/tests/browser/teacherWorkflow/previewServer/firebase.js b/tests/browser/teacherWorkflow/previewServer/firebase.js
+index d810dcf58d3c4210a8e9243517e80d14288635a4..2a83ccc66981b7bf4f39ffeaf1052588e673880c 100644
+--- a/tests/browser/teacherWorkflow/previewServer/firebase.js
++++ b/tests/browser/teacherWorkflow/previewServer/firebase.js
+@@ -40,14 +40,27 @@ export function pack(value) {
+   if (value instanceof Timestamp) return { __ts: value.toMillis() };
+   if (value instanceof Date) return { __ts: value.getTime() };
+   if (Array.isArray(value)) return value.map(pack);
+-  if (isMap(value)) return Object.fromEntries(Object.entries(value).filter(([, entry]) => entry !== undefined).map(([key, entry]) => [key, pack(entry)]));
+-  return value;
++  if (!isMap(value)) return value;
++  const packed = {};
++  for (const key in value) if (value[key] !== undefined) packed[key] = pack(value[key]);
++  return packed;
+ }
+ const unpack = (value) => {
+   if (Array.isArray(value)) return value.map(unpack);
+   if (!isMap(value)) return value;
+-  if (Object.keys(value).length === 1 && typeof value.__ts === 'number') return new Timestamp(value.__ts);
+-  return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, unpack(entry)]));
++  if (typeof value.__ts === 'number' && Object.keys(value).length === 1) return new Timestamp(value.__ts);
++  const unpacked = {};
++  for (const key in value) unpacked[key] = unpack(value[key]);
++  return unpacked;
++};
++
++/** A copy a caller may change. (A time never changes, so it is shared.) */
++const copyOf = (value) => {
++  if (Array.isArray(value)) return value.map(copyOf);
++  if (!isMap(value)) return value;
++  const copied = {};
++  for (const key in value) copied[key] = copyOf(value[key]);
++  return copied;
+ };
+ 
+ const settle = (current, value, merge) => {
+@@ -79,7 +92,7 @@ export const openDatabase = ({ school, bank }) => {
+   const write = (documentPath, data) => save([[documentPath, data]]);
+   const snapshot = (ref) => {
+     const data = read(ref.path);
+-    const copy = () => (data === undefined ? undefined : unpack(pack(data)));
++    const copy = () => copyOf(data);
+     return { id: ref.id, ref, exists: data !== undefined, data: copy, get: (field) => field.split('.').reduce((at, key) => at?.[key], data) };
+   };
+   const document = (documentPath) => {
+@@ -102,11 +115,15 @@ export const openDatabase = ({ school, bank }) => {
+         if (read(documentPath) !== undefined) throw Object.assign(new Error(`${documentPath} already exists`), { code: 6 });
+         write(documentPath, settle(undefined, data, false));
+       },
+-      update: async (data) => {
+-        const next = unpack(pack(read(documentPath)));
++      // `update({ 'a.b': value })`, or `update(field, value, field, value, …)` where a field may be a FieldPath.
++      update: async (...given) => {
++        const changes = given.length > 1
++          ? Array.from({ length: given.length / 2 }, (_, index) => [given[2 * index], given[2 * index + 1]])
++          : Object.entries(given[0]);
++        const next = copyOf(read(documentPath));
+         if (!next) throw Object.assign(new Error(`No document to update: ${documentPath}`), { code: 5 });
+-        Object.entries(data).forEach(([field, value]) => {
+-          const keys = field.split('.');
++        changes.forEach(([field, value]) => {
++          const keys = field instanceof FieldPath ? field.segments.map(String) : String(field).split('.');
+           const last = keys.pop();
+           const holder = keys.reduce((at, key) => { if (!isMap(at[key])) at[key] = {}; return at[key]; }, next);
+           const settled = settle(holder[last], value, false);
+@@ -166,6 +183,7 @@ export const openDatabase = ({ school, bank }) => {
+         const answers = found().map((entry) => snapshot(document(entry.path)));
+         return { docs: answers, empty: !answers.length, size: answers.length, forEach: (run) => answers.forEach(run) };
+       },
++      async* stream() { yield* (await query.get()).docs; },
+     };
+     ['where', 'orderBy', 'limit', 'startAt', 'startAfter', 'endBefore', 'offset', 'select'].forEach((kind) => { query[kind] = (...values) => add(kind, ...values); });
+     return query;
+diff --git a/tests/browser/teacherWorkflow/schoolClock.mjs b/tests/browser/teacherWorkflow/schoolClock.mjs
+index 7e3efb9cfc1297d4f6b3fc27ed80c71a346df416..29d77162b99a5c20f52b582f8825a25269763445 100644
+--- a/tests/browser/teacherWorkflow/schoolClock.mjs
++++ b/tests/browser/teacherWorkflow/schoolClock.mjs
+@@ -52,7 +52,8 @@ const schoolInstant = (year, monthIndex, day, hour) => {
+ // 'YYYY-MM-DD' of a calendar day (Date.UTC normalises an out-of-range day).
+ const dateKeyOf = (year, monthIndex, day) => new Date(Date.UTC(year, monthIndex, day)).toISOString().slice(0, 10);
+ const NON_INSTRUCTIONAL = schoolYearNonInstructionalRanges();
+-const closed = (key) => NON_INSTRUCTIONAL.some(({ start, end }) => key >= start && key <= end);
++/** Whether the school calendar has no class on this 'YYYY-MM-DD'. */
++export const closed = (key) => NON_INSTRUCTIONAL.some(({ start, end }) => key >= start && key <= end);
+ // The Wednesday on `day` and the Tuesday before it both hold class.
+ const weekInSession = (year, monthIndex, day) => [-1, 0]
+   .every((offset) => !closed(dateKeyOf(year, monthIndex, day + offset)));
+diff --git a/tests/browser/teacherWorkflow/vite.config.mjs b/tests/browser/teacherWorkflow/vite.config.mjs
+index 200fb27e52c0d49db396e1b532e2fb0923d3587e..8304ca7f571489faa7bb888aad973e228ca51045 100644
+--- a/tests/browser/teacherWorkflow/vite.config.mjs
++++ b/tests/browser/teacherWorkflow/vite.config.mjs
+@@ -24,6 +24,7 @@ import { defineConfig } from 'vite';
+ import react from '@vitejs/plugin-react';
+ import { swapModules } from '../emulator/swapModules.mjs';
+ import { skipOpenedExample } from './skipOpenedExample.mjs';
++import { demoSchoolMadeAtStart } from './demoWork/plugin.mjs';
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const root = path.resolve(here, '../../..');
+@@ -49,6 +50,8 @@ export default defineConfig({
+     ]),
+     react(),
+     skipOpenedExample(),
++    // The preview's school and its school day (demoWork/); nothing in any other build.
++    demoSchoolMadeAtStart(),
+   ],
+   resolve: {
+     alias: [
+diff --git a/tests/platform/demoSchoolClock.test.mjs b/tests/platform/demoSchoolClock.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..58d0b655512db6c253d6710fd0264b2366b158a4
+--- /dev/null
++++ b/tests/platform/demoSchoolClock.test.mjs
+@@ -0,0 +1,71 @@
++// THE PREVIEW'S CLOCK IS THE SCHOOL'S, WHEREVER THE VISITOR IS (tests/browser/teacherWorkflow/demoWork/pageClock.js).
++//
++// Every reading of the page's Date is compared with what a machine in the school's own zone says of the same moment,
++// on ordinary days and across both clock changes, from four visitors' zones.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { execFileSync } from 'node:child_process';
++
++const { clockIn, startPageClock } = await import('../browser/teacherWorkflow/demoWork/pageClock.js');
++const ZONE = 'America/Chicago';
++const at = new URL('../browser/teacherWorkflow/demoWork/pageClock.js', import.meta.url).href;
++// What a program reads of a moment, and the moments it makes from words and numbers.
++const readings = `(Date, Format) => {
++  const out = [];
++  for (const iso of ['2026-12-16T17:00:00Z', '2026-12-17T03:30:15Z', '2026-11-01T06:30:00Z', '2026-11-01T07:30:00Z', '2027-03-14T07:59:00Z', '2027-03-14T08:01:00Z', '2027-05-26T04:59:59Z']) {
++    const day = new Date(iso);
++    out.push([day.getFullYear(), day.getMonth(), day.getDate(), day.getDay(), day.getHours(), day.getMinutes(), day.getSeconds(), day.getTimezoneOffset()].join());
++    out.push(day.toDateString(), String(day).slice(0, 33), day.toLocaleString('en-US'), day.toLocaleDateString('en-US', { weekday: 'long' }), day.toLocaleTimeString('en-US'));
++    out.push(new Format('en-US', { dateStyle: 'full', timeStyle: 'short' }).format(day), Format('en-US').format(day));
++    const moved = new Date(day); moved.setHours(0, 0, 0, 0); out.push(moved.toISOString());
++    moved.setHours(23, 59, 0, 0); out.push(moved.toISOString()); moved.setDate(moved.getDate() + 40); out.push(moved.toISOString());
++  }
++  out.push(new Date(2026, 11, 16, 9, 5).toISOString(), new Date(2026, 6).toISOString());
++  for (const text of ['2026-12-16', '2026-12-16T10:19', '2026-12-16 10:19', '2026-12-16T10:19:00-05:00', 'Dec 16, 2026', 'December 16, 2026 10:19', 'Wed, 16 Dec 2026 17:00:00 GMT']) out.push(new Date(text).toISOString(), Date.parse(text));
++  out.push(String(new Date('nonsense')), new Date(NaN).getHours() + '');
++  return JSON.stringify(out);
++}`;
++const inZone = (zone, expression) => execFileSync(process.execPath, ['--input-type=module', '-e', `import { clockIn } from ${JSON.stringify(at)}; const read = ${readings}; process.stdout.write(${expression});`], { env: { ...process.env, TZ: zone }, encoding: 'utf8' });
++const THROUGH_THE_CLOCK = `(() => { const { SchoolDate, SchoolFormat } = clockIn({ RealDate: Date, RealFormat: Intl.DateTimeFormat, now: () => 0, zone: '${ZONE}' }); return read(SchoolDate, SchoolFormat); })()`;
++
++test('every reading is what a machine in the school says, from any visitor\'s zone', () => {
++  const inTheSchool = JSON.parse(inZone(ZONE, 'read(Date, Intl.DateTimeFormat)'));
++  assert.ok(inTheSchool.length > 80);
++  for (const zone of ['UTC', 'America/New_York', 'America/Los_Angeles', ZONE]) assert.deepEqual(JSON.parse(inZone(zone, THROUGH_THE_CLOCK)), inTheSchool, zone);
++});
++
++test('now is the school\'s moment, a zone asked for by name is kept, and a date is still a Date', () => {
++  const noon = Date.parse('2026-12-16T17:00:00Z');
++  const { SchoolDate, SchoolFormat } = clockIn({ RealDate: Date, RealFormat: Intl.DateTimeFormat, now: () => noon, zone: ZONE });
++  assert.equal(SchoolDate.now(), noon);
++  assert.equal(new SchoolDate().getHours(), 11);
++  assert.equal(new SchoolDate().toLocaleTimeString('en-US', { timeZone: 'UTC' }), '5:00:00 PM');
++  assert.match(new SchoolFormat('en-US', { timeZone: 'UTC', timeStyle: 'short' }).format(noon), /^5:00/);
++  assert.ok(new Date() instanceof SchoolDate && new SchoolDate() instanceof Date);
++});
++
++test('the demo opens on the school morning: fresh, the next day, and never outside the preview', () => {
++  const start = Date.parse('2026-12-16T17:00:00Z');
++  const kept = new Map();
++  const saved = { window: globalThis.window, localStorage: globalThis.localStorage, Date, Format: Intl.DateTimeFormat };
++  const HOUR = 3600000;
++  /** The page's clock at a visitor's real moment: what it reads, and whether the school there is an old one. */
++  const open = (search, real) => {
++    const page = { location: { search }, addEventListener: () => {} };
++    class Visitor extends saved.Date { static now() { return real; } }
++    Object.assign(globalThis, { window: page, Date: Visitor });
++    Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value) } });
++    try { startPageClock({ start, zone: ZONE, file: '/school' }, clockIn); return { now: page.Date?.now(), another: page.__demoSchool?.another }; } finally {
++      Object.assign(globalThis, { window: saved.window, Date: saved.Date });
++      Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: saved.localStorage });
++      Intl.DateTimeFormat = saved.Format;
++    }
++  };
++  const PREVIEW = '?demo=1&states=1';
++  const visit = Date.parse('2026-12-23T04:00:00Z');
++  assert.deepEqual(open(PREVIEW, visit), { now: start, another: false }, 'the first visit');
++  assert.deepEqual(open(PREVIEW, visit + HOUR), { now: start + HOUR, another: false }, 'an hour on, the same school');
++  assert.deepEqual(open(`${PREVIEW}&reset=1`, visit + 2 * HOUR), { now: start, another: false }, 'Start fresh');
++  assert.deepEqual(open(PREVIEW, visit + 26 * HOUR), { now: start, another: true }, 'the next day');
++  assert.deepEqual(open('?demo=1', visit), { now: undefined, another: undefined }, 'the video school keeps real time');
++});
+diff --git a/tests/platform/demoSchoolWork.test.mjs b/tests/platform/demoSchoolWork.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e75eae07a0e68c97e74bbac3eff7190748a6b148
+--- /dev/null
++++ b/tests/platform/demoSchoolWork.test.mjs
+@@ -0,0 +1,170 @@
++// THE DEMO SCHOOL'S WORK WAS MARKED BY THE SERVER, NOT BY HAND
++// (docs/plans/2026-12-22-demo-sample-work-design.md on claude/lane-demo-sample-work, slice 2; tests/browser/teacherWorkflow/demoWork/).
++//
++// The work is made here as the demo school makes it: the plan's answers, sent as each student to the server's own
++// ingestStudentSubmissions. Checked: what a teacher's screens need is there, the server wrote it, and the build stops
++// when the server and the plan disagree. The screens themselves: demoEveryScreen.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++// The school is made in its own time zone (demoWork/plugin.mjs): its bell times are local ones.
++process.env.TZ = 'America/Chicago';
++const at = (path) => new URL(`../browser/teacherWorkflow/${path}`, import.meta.url).href;
++const { makePreviewSchool, schoolBeforeTheWork } = await import(at('demoWork/school.mjs'));
++// A Wednesday whose earlier weeks hold Thanksgiving, so a lesson placed by counting days alone would be taught in it.
++const NOW = Date.parse('2026-12-16T17:00:00Z');
++const before = await schoolBeforeTheWork({ now: NOW });
++const { school, counts } = await makePreviewSchool({ now: NOW });
++const { DEMO_ASSIGNMENTS, DEMO_FORBIDDEN_WORDS } = await import(at('demoSchool.js'));
++const { compileLesson } = await import(at('demoSchoolLessons.js'));
++const { STATES_ASSIGNMENTS } = await import(at('demoSchoolStates.js'));
++const { closed } = await import(at('schoolClock.mjs'));
++const { answerTo } = await import(at('demoWork/answers.js'));
++const { EXAM_PRACTICE } = await import(at('demoWork/examPractice.js'));
++const { DEVON, LESSONS, OAKLEY, YAEL } = await import(at('demoWork/plan.js'));
++const { gradeServerResponse } = await import('../../functions/shared/serverGrading/serverResponseGrading.mjs');
++
++const questionsOf = (id) => school[`assignments/${id}`].sections.flatMap((section) => section.questions);
++const classOf = (classId) => Object.entries(school).filter(([path, data]) => /^grades\/[^/]+$/.test(path) && data.classId === classId).map(([path, data]) => ({ ...data, id: path.split('/')[1] }));
++const work = LESSONS.map((lesson) => ({ lesson, students: classOf(lesson.classId).map((student) => ({ student, records: Object.entries(student.gradesByAssignment?.[lesson.id] || {}) })) }));
++
++test('every mark was written by the server, with the answer kept and an evidence event for every student', () => {
++  let marks = 0;
++  work.forEach(({ lesson, students }) => students.forEach(({ student, records }) => records.forEach(([index, record]) => {
++    marks += 1;
++    assert.equal(record.gradedBy, 'server');
++    assert.equal(record.submissionOrigin, 'server-ingestion');
++    const kept = school[`grades/${student.id}/responseInspectionEvidence/${lesson.id}__q${index}`];
++    assert.ok(kept?.evidence?.submittedResponse, `${student.id} ${lesson.key} ${index}: the answer is kept`);
++  })));
++  assert.ok(marks > 1500, `${marks} questions answered`);
++  assert.ok(counts.answers > marks, 'some were tried again');
++  classOf('c-alg2-p3').forEach((student) => assert.ok(Object.keys(school).some((path) => path.startsWith(`grades/${student.id}/evidenceEvents/`)), `${student.id} has evidence`));
++});
++
++test('each lesson has a real class\'s mix: finished, part done, and different scores', () => {
++  work.forEach(({ lesson, students }) => {
++    const total = questionsOf(lesson.id).length;
++    const finished = students.filter(({ records }) => records.length === total).length;
++    assert.ok(finished >= students.length * 0.6, `${lesson.key}: ${finished} of ${students.length} finished`);
++    assert.ok(finished < students.length, `${lesson.key}: not everyone finished`);
++    const scores = new Set(students.filter(({ records }) => records.length).map(({ records }) => Math.round((100 * records.filter(([, record]) => record.status === 'correct').length) / records.length)));
++    assert.ok(scores.size >= Math.min(4, students.length - 1), `${lesson.key}: ${scores.size} different scores`);
++  });
++  const all = work.flatMap(({ students }) => students.flatMap(({ records }) => records.map(([, record]) => record)));
++  assert.ok(all.some((record) => record.status === 'correct' && record.attemptCount === 2), 'right on a second try');
++  assert.ok(all.some((record) => record.status === 'expired' && record.attemptCount === 3), 'out of tries');
++  const open = all.filter((record) => !['correct', 'expired'].includes(record.status));
++  assert.equal(open.length, 0, `${open.length} questions of closed lessons left open`);
++  assert.ok(work.some(({ lesson, students }) => students.some(({ student }) => student.assignmentActivity?.[lesson.id]?.lateSeconds > 0)), 'some work was late');
++});
++
++test('Algebra II students have work on three standards or more, from two kinds of work or more', () => {
++  const ready = classOf('c-alg2-p3').filter((student) => {
++    const events = Object.entries(school).filter(([path]) => path.startsWith(`grades/${student.id}/evidenceEvents/`)).map(([, event]) => event);
++    return events.length >= 12 && new Set(events.flatMap((event) => event.alignmentKeys)).size >= 3 && new Set(events.map((event) => event.source.activityRole)).size >= 2;
++  });
++  assert.ok(ready.length >= 24, `${ready.length} of 30`);
++});
++
++test('Period 5 is an Honors class, and no other class, student or lesson of the school changed', () => {
++  assert.equal(before['classes/c-alg1-p5'].courseLevel, 'standard');
++  assert.equal(school['classes/c-alg1-p5'].courseLevel, 'honors');
++  Object.keys(before).filter((path) => path.startsWith('classes/') && path !== 'classes/c-alg1-p5').forEach((path) => assert.deepEqual(school[path], before[path]));
++  Object.values(DEMO_ASSIGNMENTS).forEach((id) => assert.deepEqual(school[`assignments/${id}`], before[`assignments/${id}`]));
++  const people = (from) => Object.keys(from).filter((path) => /^grades\/[^/]+$/.test(path));
++  assert.deepEqual(people(school), people(before));
++});
++
++test('no word, name or credential that must not be there', () => {
++  LESSONS.forEach((lesson) => [lesson.title, ...questionsOf(lesson.id).flatMap((question) => [question.prompt, ...(question.hints || [])])].filter(Boolean)
++    .forEach((text) => assert.doesNotMatch(String(text), DEMO_FORBIDDEN_WORDS, lesson.key)));
++  // (answerKeyFingerprint is the kept answer's own check of which key marked it: a question's, not a person's. A `pin` a question family
++  // made says which numbers the student was dealt; any other `pin` is found.)
++  const keys = new Set();
++  const collect = (value) => { if (value && typeof value === 'object') Object.entries(value).forEach(([key, entry]) => { if (key === 'answerKeyFingerprint' || (key === 'pin' && /^questionFamily\//.test(entry?.engine))) return; keys.add(key); collect(entry); }); };
++  Object.entries(school).filter(([path]) => !path.startsWith('assignments/')).forEach(([, data]) => collect(data));
++  assert.deepEqual([...keys].filter((key) => /^(pin|passcode|salt|hash|credential)$/i.test(key)), []);
++});
++
++test('the exam-style practice is right, and each wrong choice is the slip it says it is', () => {
++  const questions = EXAM_PRACTICE.sections[0].questions;
++  const options = (index) => Object.keys(questions[index].answerFields[0].optionRationales);
++  const right = questions.map((question) => question.answerFields[0].answer);
++  assert.ok(compileLesson(EXAM_PRACTICE).flatMap((section) => section.questions).every((question) => question.assessmentContext?.framework === 'digitalSAT'));
++  // 1: x³ − 4x² + kx + 12 = 0 at x, for k: at 3; its sign turned; the 12 left out; at −3.
++  const k = (x, twelve = 12) => -(x ** 3 - 4 * x * x + twelve) / x;
++  assert.deepEqual([right[0], ...options(0)].map(Number).sort(), [k(3), -k(3), k(3, 0), k(-3)].sort());
++  // 2: 2x³ − 5x + 9 at −2; at 2; −5(−2) read −10; 2(−2)³ read 16.
++  assert.deepEqual([right[1], ...options(1)].map(Number).sort(), [-16 + 10 + 9, 16 - 10 + 9, -16 - 10 + 9, 16 + 10 + 9].sort());
++  // 3: only the right one is x⁴ − 81.
++  const value = (text, x) => text.match(/\([^)]*\)(\^2)?/g).reduce((product, part) => product * (Function('x', `return ${part.replace(/x\^2/g, 'x**2').replace(/\^2$/, '**2')}`)(x)), 1); // eslint-disable-line no-new-func
++  const same = (text) => [0, 1, 2, 5].every((x) => value(text, x) === x ** 4 - 81);
++  assert.equal(same(right[2]), true);
++  options(2).forEach((text) => assert.equal(same(text), false, text));
++  // 4: the solutions are 2, 3 and −3.
++  assert.ok([2, 3, -3].every((x) => x ** 3 - 2 * x * x - 9 * x + 18 === 0));
++  assert.deepEqual([right[3], ...options(3)].map(Number).sort(), [2 + 3 - 3, -2, 2 + 3 + 3, 18].sort());
++});
++
++const day = (iso) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
++const met = (iso) => !closed(day(iso)) && ![0, 6].includes(new Date(iso).getDay());
++
++test('each lesson was taught, and its changed grade given, on a day the school was open', () => {
++  const taught = LESSONS.map((lesson) => [lesson.key, lesson.classId, school[`assignments/${lesson.id}`].releaseAt]);
++  taught.forEach(([key, , releaseAt]) => assert.ok(met(releaseAt), `${key}: ${day(releaseAt)}`));
++  assert.equal(new Set(taught.map(([, classId, releaseAt]) => `${classId} ${releaseAt}`)).size, LESSONS.length, 'no class was taught two on one day');
++});
++
++test('the lessons in every state were marked by the server too, for both classes, and Devon and Oakley keep their states', () => {
++  const marksOn = (name) => ['c-alg1-p1', 'c-alg2-p3'].flatMap(classOf).flatMap((student) => Object.values(student.gradesByAssignment?.[STATES_ASSIGNMENTS[name]] || {}));
++  ['closed', 'reopenable', 'done', 'late', 'held'].forEach((name) => {
++    const marks = marksOn(name);
++    assert.ok(marks.length >= 25, `${name}: ${marks.length} questions answered`);
++    marks.forEach((mark) => assert.equal(mark.gradedBy, 'server', name));
++  });
++  const statusOf = (id, name) => Object.values(school[`grades/${id}`].gradesByAssignment[STATES_ASSIGNMENTS[name]] || {}).map((mark) => mark.status);
++  assert.deepEqual(['closed', 'reopenable', 'done', 'late', 'held', 'toDo'].map((name) => statusOf(DEVON, name)), [['correct', 'expired'], ['correct'], ['correct', 'correct', 'correct'], [], ['correct', 'expired'], []]);
++  assert.deepEqual(['reopenable', 'done', 'late', 'held'].map((name) => statusOf(OAKLEY, name)), [[], ['correct', 'correct', 'correct'], [], ['correct', 'expired']]);
++});
++
++test('Period 1 is at work now, where its own answers left it, and the two a visitor plays are free', () => {
++  const live = classOf('c-alg1-p1').map((student) => ({ student, live: school[`presence/${student.id}`] }));
++  assert.deepEqual(live.filter((entry) => !entry.live).map(({ student }) => student.id).sort(), [YAEL, DEVON]);
++  live.filter((entry) => entry.live).forEach(({ student, live: room }) => {
++    const [mark] = Object.values(student.gradesByAssignment[STATES_ASSIGNMENTS.toDo]);
++    assert.equal(room.questionStates[0], mark.status === 'correct' ? 'c' : 'a', student.id);
++    assert.equal(room.currentAttempts, mark.status === 'correct' ? 0 : mark.attemptCount);
++    assert.ok(Date.parse(mark.lastAttemptAt) <= NOW, `${student.id} answered before now`);
++  });
++  assert.equal(live.filter((entry) => entry.live?.questionStates[0] === 'a').length, 2);
++});
++
++test('every Algebra II student keeps the evidence of last week\'s lesson, not ten of them', () => {
++  const kept = classOf('c-alg2-p3').filter((student) => Object.entries(school).some(([path, event]) => path.startsWith(`grades/${student.id}/evidenceEvents/`) && JSON.stringify(event).includes(DEMO_ASSIGNMENTS.remainder)));
++  assert.equal(kept.length, 30);
++});
++
++test('one grade was changed by the teacher twice, by the server\'s own function, on two class days', () => {
++  const audits = Object.entries(school).filter(([path]) => path.includes('/gradeOverrideAudits/')).map(([path, audit]) => ({ ...audit, student: path.split('/')[1] })).sort((left, right) => left.at.localeCompare(right.at));
++  assert.equal(audits.length, 2);
++  const [first, second] = audits;
++  assert.deepEqual([first.student, first.questionIndex, first.newScore], [second.student, second.questionIndex, second.previousScore]);
++  assert.notEqual(first.previousScore, first.newScore);
++  assert.equal(school[`grades/${second.student}`].teacherGradeOverridesByAssignment[second.assignmentId][second.questionIndex].score, second.newScore);
++  audits.forEach((audit) => assert.ok(met(audit.at), audit.at));
++  assert.notEqual(day(first.at), day(second.at));
++});
++
++test('three finished lessons went to the gradebook, and each class has one that waits', () => {
++  const exported = new Set(Object.entries(school).filter(([path]) => path.startsWith('gradeTransferSnapshots/')).map(([, snapshot]) => snapshot.assignmentId));
++  assert.deepEqual([...exported].sort(), [DEMO_ASSIGNMENTS.remainder, ...LESSONS.filter((lesson) => lesson.exported).map((lesson) => lesson.id)].sort());
++  ['c-alg1-p1', 'c-alg2-p3', 'c-alg1-p5'].forEach((classId) => assert.ok(LESSONS.some((lesson) => lesson.classId === classId && !exported.has(lesson.id)), classId));
++});
++
++test('an answer is what the plan says only when the server marks it so', () => {
++  const question = { questionId: 'made-up', type: 'multiAnswer', answerFields: [{ id: 'a', answer: '4a^14' }, { id: 'b', answer: '7' }] };
++  assert.equal(gradeServerResponse({ question, response: answerTo(question, true) }).isCorrect, true);
++  assert.equal(gradeServerResponse({ question, response: answerTo(question, false) }).isCorrect, false);
++  assert.throws(() => answerTo({ ...question, answerFields: [{ id: 'a', answer: '' }] }, true), /no right answer/);
++});
+diff --git a/tests/platform/harnessSchoolClock.test.mjs b/tests/platform/harnessSchoolClock.test.mjs
+index c3787d8a909ea612c9bf1aaa544f8c14dd9cbe1d..ccf9f9b538ef43f7054ac60919faecc4abb70865 100644
+--- a/tests/platform/harnessSchoolClock.test.mjs
++++ b/tests/platform/harnessSchoolClock.test.mjs
+@@ -28,6 +28,9 @@ const browserDir = path.join(repo, 'tests/browser');
+ const OWN_CLOCK = {
+   // It sets the page's clock itself and moves it on, to pass a Warm-Up's close.
+   'tests/browser/teacherWorkflow/warmupReopenJourneys.mjs': /clock\.(install|setSystemTime|setFixedTime|fastForward|runFor)/,
++  // It opens the preview, whose own page sets the school's clock (demoWork/pageClock.js), as a visitor does on any
++  // date: the check stops unless the page reads a Wednesday at 11 without a clock from here.
++  'tests/browser/teacherWorkflow/demoEveryScreen.mjs': /clock\.weekday !== 3 \|\| clock\.hour !== 11/,
+ };
+ 
+ const walk = (dir) => readdirSync(dir).flatMap((name) => {

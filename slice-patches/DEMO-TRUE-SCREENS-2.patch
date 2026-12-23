@@ -1,0 +1,536 @@
+diff --git a/package.json b/package.json
+index 64d53dbd4c32b9cfd631b4d67444d3da9f8fd261..ace6bc7c2a4e092a7680bab37ec8496c170cbb68 100644
+--- a/package.json
++++ b/package.json
+@@ -58,6 +58,7 @@
+     "test:durable-outbox": "node scripts/run-durable-outbox-certification.mjs",
+     "demo:school": "node scripts/demo-school.mjs",
+     "test:demo-school": "node tests/browser/teacherWorkflow/demoSchoolJourneys.mjs",
++    "test:demo-school:screens": "node tests/browser/teacherWorkflow/demoEveryScreen.mjs",
+     "test:canonical-persistence": "firebase emulators:exec --only firestore --project mathmaster-persist-harness --config tests/browser/emulator/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test tests/integration/canonicalPersistenceCertification.test.mjs\"",
+     "test:warmup-reopen:emulator": "firebase emulators:exec --only firestore --project mathmaster-warmup-reopen --config tests/browser/emulator/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test tests/integration/warmupReopen/*.test.mjs\"",
+     "test:grade-authority": "firebase emulators:exec --only firestore --project mathmaster-grade-authority --config tests/browser/emulator/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test tests/integration/gradeAuthorityEndToEnd.test.mjs\"",
+diff --git a/tests/browser/teacherWorkflow/demoEveryScreen.mjs b/tests/browser/teacherWorkflow/demoEveryScreen.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..9583286ca4ab7b62ea9cc23072087626b23b0e8a
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/demoEveryScreen.mjs
+@@ -0,0 +1,241 @@
++// EVERY TEACHER SCREEN OF THE DEMO SCHOOL HAS SOMETHING TRUE TO SHOW
++// (docs/plans/2026-12-22-demo-sample-work-design.md, section 4).
++//
++//   npm run demo:school -- --new-student-view &
++//   npm run test:demo-school:screens [-- new|classic]
++//
++//   (TEACHER_HARNESS_ORIGIN=<origin> if not http://127.0.0.1:8080; PLAYWRIGHT_MODULE and CHROMIUM_PATH as in
++//    demoSchoolJourneys.mjs.)
++//
++// At 1366x768, a school Chromebook, both teacher views. The screens are the app's own: the new view's from
++// teacherPlaces.js, today's view's from its sidebar as drawn. A screen with no entry below fails, so a new one
++// cannot arrive unchecked. Every request that is not to the school's own address is refused, and fails the check.
++// Each screen is judged two ways:
++//
++//   UNTRUE  it says a word that tells a visitor it is a test, an error of ours, a student who is not in the
++//           school, or something another screen contradicts. Always a failure: nothing can excuse it.
++//   EMPTY   it does not show the fact named for it. A failure, unless the screen is in WAITING, which says what
++//           it waits for. A WAITING screen that now shows its fact fails too: its line must be taken out.
++import { TEACHER_PLACES } from '../../../src/platform/teacher/nextView/teacherPlaces.js';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const SEARCH = '?reset=1&fullClass=1&demo=1&questions=systems&states=1';
++globalThis.window = { location: { search: SEARCH } };
++const { DEMO_FORBIDDEN_WORDS } = await import('./demoSchool.js');
++const { buildTeacherWorkflowFixture } = await import('./fixture.js');
++delete globalThis.window;
++const records = Object.entries(buildTeacherWorkflowFixture({ now: Date.now(), Timestamp: { fromMillis: (ms) => ({ toMillis: () => ms }) }, params: new URLSearchParams(SEARCH) }));
++const students = records.filter(([key]) => /^grades\/[^/]+$/.test(key)).map(([, data]) => data);
++const ROSTER = new Set(students.flatMap(({ firstName, lastName }) => [`${firstName} ${lastName}`, `${lastName}, ${firstName}`]));
++const CLASS = 'Algebra II — Period 3';
++const CLASS_SIZE = students.filter((student) => student.classId === 'c-alg2-p3').length;
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:8080';
++
++// ------------------------------------------------------------- what each screen must show
++const count = (text, pattern) => (text.match(pattern) || []).length;
++const atLeast = (least, what, pattern) => (text) => { const found = count(text, pattern); return found >= least ? null : `${found} ${what}, at least ${least} expected`; };
++const says = (pattern, what) => (text) => (pattern.test(text) ? null : `does not show ${what}`);
++// `drawn`: what is on the screen whenever it is drawn, so a blank page never passes for a good one.
++const notAll = (drawn, pattern, what) => (text) => { const found = count(text, pattern); return !drawn.test(text) ? 'not drawn' : found < 20 ? null : `${what} for ${found} students`; };
++const rosterRows = atLeast(20, 'students of the class', new RegExp([...ROSTER].map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g'));
++
++const home = says(/(1\d|2\d|[8-9])\s*working|(1\d|2\d|[8-9]) of \d+ present students working/, 'a class at work');
++const gradebook = says(/2\d\s*COMPLETE/i, 'a finished lesson');
++const SCREENS = {
++  // The new view: a place's screen (teacherPlaces.js).
++  new: {
++    home, classesWorkspace: says(/STUDENTS ACTIVE NOW\s*[1-9]/i, 'students at work'), attendanceHistory: rosterRows,
++    discipline: rosterRows, liveChallenge: says(/Create Lobby/, 'the game set-up'),
++    grades: gradebook, 'grades:grid': atLeast(60, 'grades', /\n(?:\d{1,3})(?=\n)/g),
++    actionCenter: says(/Questions from students \([1-9]|Integrity reviews \([1-9]/, 'anything to review'),
++    exams: says(/Released|In progress/i, 'a test a student has taken'),
++    standards: atLeast(20, 'levels', /Masters|Meets|Approaches/g), analytics: notAll(/Suggested instructional groups/, /0 of 12 pieces/g, '"0 of 12 pieces of evidence"'),
++    gradeTransfer: says(/TEAMS section/, 'the class\'s section'), 'gradeTransfer:differences': says(/TEAMS section/, 'the class\'s section'),
++    'gradeTransfer:routes': says(/TEAMS section/, 'the class\'s section'), 'gradeTransfer:outlook': says(/TEAMS section/, 'the class\'s section'),
++    'gradeTransfer:gradebook': says(/TEAMS section/, 'the class\'s section'), 'gradeTransfer:files': says(/finalized grades · exported/, 'an exported lesson'),
++    parentContacts: says(/Outcome:|Families to contact \([1-9]/, 'a contact or a follow-up'), 'parentContacts:failureNotices': says(/Failure notice \(below 70\)[\s\S]*(not linked|TEAMS read|Below 70 in TEAMS)/, 'whether the class is linked'),
++    rewards: says(/\d+ points? (given|used|this)|[1-9]\d* used/i, 'points or passes used'),
++    students: notAll(/Compact roster first/, /Establishing Baseline/g, '"Establishing Baseline"'),
++    assignments: atLeast(4, 'lessons', /included questions/g), library: atLeast(6, 'lessons', /Algebra I{1,2} · (onTime|closed|late|scheduled)/g),
++    weeklyPath: (text) => { const done = count(text, /\n4 [1-9]\b/g); return done >= 15 ? null : `${done} students with a session done, at least 15 expected`; },
++    pacing: says(/Skill overrides/, 'the skills'), classes: says(/Course/, 'the courses'), 'classes:classSettings': says(/Late Pass/, 'the settings'),
++    access: says(/Student Access|MathMaster ID/, 'the accounts'), classroom: says(/Google Classroom/, 'its set-up'),
++    mathTools: says(/Preview Bench|Math Tools/, 'the tools'), simulator: says(/Teacher Simulation/, 'the simulator'), demo: says(/Demo/i, 'the demo'),
++  },
++  extra: { // Views inside a screen: name, how to reach it, and what it must show.
++    'Mastery → Goals': says(/[1-9]\d* set a goal/, 'a goal a student set'),
++    'Mastery → Demand & Complexity': (text) => { const found = count(text, /Never asked of this class/g); return !/COGNITIVE DEMAND/i.test(text) ? 'not drawn' : found < 7 ? null : 'every level reads "Never asked of this class"'; },
++    'Mastery → Item Analysis': atLeast(20, 'questions', /DOK [123]/g),
++    'A student → Learning Profile': (text) => (!/COURSE MASTERY/i.test(text) ? 'not drawn' : /0 of 12 usable/.test(text) ? '"0 of 12 usable pieces of evidence"' : null),
++    'A student → My Math Path': says(/[1-4] of 4 sessions complete/, 'a session done this week'),
++    'A student → Supports': says(/Revision \d/, 'a support plan'),
++  },
++};
++// Today's view's sidebar, by its label.
++SCREENS.classic = {
++  Home: home, Assignments: SCREENS.new.assignments, Library: SCREENS.new.library, Classes: SCREENS.new.classesWorkspace, Students: SCREENS.new.students,
++  'Weekly Path': SCREENS.new.weeklyPath, 'Curriculum Pacing': SCREENS.new.pacing, 'Action Center': atLeast(1, 'things to do', /\bopen\s+Open /g), 'Attendance History': says(/Select a class/, 'the class chooser'),
++  'Parent Contacts': says(/History by student\s+(?!No contacts|\s)/, 'a contact'), 'Discipline Tracker': SCREENS.new.discipline, Grades: SCREENS.new.grades,
++  'Grade Export': SCREENS.new['gradeTransfer:files'], 'TEKS & Mastery': SCREENS.new.standards, Analytics: SCREENS.new.analytics, 'Secure Exams': SCREENS.new.exams,
++  'Live Challenge': SCREENS.new.liveChallenge, 'Math Tools Lab': SCREENS.new.mathTools, 'Path Simulator': SCREENS.new.simulator, 'Demo Experience': SCREENS.new.demo,
++  'Class & Bell Schedule': SCREENS.new.classes, 'Google Classroom': SCREENS.new.classroom, 'Student Access': SCREENS.new.access,
++};
++
++// Empty today, and what each waits for. Only emptiness can wait; what is untrue cannot.
++const PRODUCT = 'decision 69 (B): the product does not count graded lessons here';
++const WAITING = {
++  'new home (as it opens)': 'slice 2', 'classic Home (as it opens)': 'slice 2', 'new grades:grid': 'slice 2',
++  'new Mastery → Goals': 'slice 3', 'new weeklyPath': 'slice 3', 'classic Weekly Path': 'slice 3', 'new A student → My Math Path': 'slice 3',
++  'new exams': 'slice 4', 'classic Secure Exams': 'slice 4',
++  'new actionCenter': 'slice 5', 'new parentContacts': 'slice 5', 'classic Parent Contacts': 'slice 5', 'new rewards': 'slice 5',
++  'new analytics': PRODUCT, 'classic Analytics': PRODUCT, 'new students': PRODUCT, 'classic Students': PRODUCT,
++  'new A student → Learning Profile': PRODUCT, 'new Mastery → Demand & Complexity': PRODUCT,
++};
++
++// The product's own words on two of its own screens, which a real teacher reads there too.
++const OWN_WORDS = { simulator: /test student/i, 'Path Simulator': /test student/i, demo: /synthetic/i, 'Demo Experience': /synthetic/i };
++const untruths = (key, text, errors) => {
++  const found = [];
++  const words = [...text.matchAll(new RegExp(`${DEMO_FORBIDDEN_WORDS.source}|\\bplaceholder\\b`, 'gi'))].map((match) => match[0]).filter((word) => !OWN_WORDS[key]?.test(word));
++  if (words.length) found.push(`says ${[...new Set(words)].map((word) => `"${word}"`).join(', ')}`);
++  if (errors.length) found.push(`an error: ${errors[0]}`);
++  if (/Failure notices|failureNotices/.test(key)) {
++    const named = [...text.matchAll(/^([A-Z][\w'-]+, [A-Z][\w'-]+)$/gm)].map((match) => match[1]).filter((name) => !ROSTER.has(name));
++    if (named.length) found.push(`names ${named.length} who are not in the school (${named.join('; ')})`);
++    if (/Below 70 in TEAMS · [1-9]/.test(text)) found.push('reads averages from TEAMS, and no class is linked to TEAMS');
++  }
++  if (key.endsWith('Goals')) {
++    const size = Number(text.match(/(\d+) students in the class/)?.[1]);
++    if (size !== CLASS_SIZE) found.push(`says ${size} students in ${CLASS}, which has ${CLASS_SIZE}`);
++    const named = [...text.matchAll(/^([A-Z][\w-]+ [A-Z][\w-]+)\s+A2?\.\d+[A-Z]\b/gm)].map((match) => match[1]).filter((name) => !ROSTER.has(name));
++    if (named.length) found.push(`names ${named.length} who are not in the school (${named[0]}, …)`);
++  }
++  return found;
++};
++
++// A fact a blank page satisfies is no fact.
++Object.values(SCREENS).forEach((entries) => Object.entries(entries).forEach(([key, must]) => { if (must('') === null) throw new Error(`${key}: its check passes on a blank page`); }));
++
++// ------------------------------------------------------------------------------- the walk
++const browser = await chromium.launch({ args: ['--no-sandbox'], executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' });
++const untrue = [];
++const empty = [];
++const waiting = [];
++// The demo school talks to nobody. A request to anywhere else is stopped here, and counted.
++const outside = [];
++const ownHost = new URL(ORIGIN).host;
++const isOwn = (url) => /^(data|blob|about):/.test(url) || new URL(url).host === ownHost;
++const guard = async (context) => {
++  await context.route((url) => !isOwn(url.href), (route) => { outside.push(route.request().url()); return route.abort('blockedbyclient'); });
++  await context.routeWebSocket((url) => !isOwn(url.href), (socket) => { outside.push(socket.url()); return socket.close(); });
++};
++let opened = 0;
++const judge = async ({ page, errors }, view, key, must, suffix = '') => {
++  const name = `${view} ${key}${suffix}`;
++  let text = '';
++  let missing = must ? 'not drawn' : 'no entry in this check: say what it must show';
++  // The screen's data arrives after its frame: wait for the fact, up to six seconds.
++  for (let wait = 0; wait < 12; wait += 1) {
++    await page.waitForTimeout(500);
++    text = await page.innerText('body');
++    if (must) missing = must(text);
++    if (!missing && wait > 0) break;
++  }
++  opened += 1;
++  untruths(key, text, errors).forEach((problem) => untrue.push(`${name}: ${problem}`));
++  errors.length = 0;
++  if (missing && WAITING[name]) waiting.push(`${name}: ${missing} (${WAITING[name]})`);
++  else if (missing) empty.push(`${name}: ${missing}`);
++  else if (WAITING[name]) empty.push(`${name}: shows its fact now, so take it out of WAITING`);
++};
++const openSchool = async (view) => {
++  const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 } });
++  await guard(context);
++  await context.addInitScript((on) => { try { if (on) localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'); } catch { /* no storage: today's view */ } }, view === 'new');
++  const page = await context.newPage();
++  const errors = [];
++  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text().slice(0, 140)); });
++  page.on('pageerror', (error) => errors.push(String(error).slice(0, 140)));
++  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html${SEARCH}`, { waitUntil: 'networkidle' });
++  await page.locator('nav').first().waitFor({ timeout: 40000 }).catch(async () => {
++    throw new Error(`The school did not open (${view} view): ${errors[0] || (await page.innerText('body')).replace(/\s+/g, ' ').slice(0, 200) || 'a blank page'}`);
++  });
++  return { page, errors };
++};
++const attempt = async (name, run) => { try { await run(); } catch (error) { empty.push(`${name}: could not be reached (${String(error.message).split('\n')[0].slice(0, 120)})`); } };
++const press = (scope, label) => scope.locator('a, button').filter({ hasText: new RegExp(`^\\W*${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s*\\(\\d+\\))?\\s*$`) }).first().click({ timeout: 8000 });
++const chooseLesson = async (page) => {
++  const chooser = page.getByLabel(/^(Gradebook assignment|Assignment)$/).first();
++  await chooser.selectOption(await chooser.locator('option', { hasText: 'Remainder & Factor Theorems' }).first().getAttribute('value'));
++};
++
++const walkPlaces = async (places, { opening = false } = {}) => {
++  const session = await openSchool('new');
++  const { page } = session;
++  if (opening) await judge(session, 'new', 'home', SCREENS.new.home, ' (as it opens)');
++  await page.locator('select').first().selectOption({ label: CLASS });
++  for (const place of places) {
++    for (const screen of place.tabs) {
++      await attempt(`new ${screen.key}`, async () => {
++        await press(page.locator('nav').first(), place.label);
++        if (place.tabs.length > 1) await press(page.locator('nav').nth(1), screen.label);
++        if (screen.key === 'grades') await chooseLesson(page);
++        if (screen.key === 'standards') await page.getByRole('button', { name: 'Algebra II', exact: true }).first().click();
++        await judge(session, 'new', screen.key, SCREENS.new[screen.key]);
++        if (screen.key !== 'standards') return;
++        for (const inner of ['Demand & Complexity', 'Item Analysis', 'Goals']) {
++          await page.getByRole('button', { name: inner, exact: true }).first().click();
++          if (inner === 'Goals') await page.locator('select').filter({ has: page.locator('option', { hasText: /^Algebra II — Period 3$/ }) }).last().selectOption({ label: CLASS });
++          await judge(session, 'new', `Mastery → ${inner}`, SCREENS.extra[`Mastery → ${inner}`]);
++        }
++      });
++    }
++    if (place.id !== 'students') continue;
++    await attempt('new A student', async () => {
++      await page.getByPlaceholder(/Search/i).first().fill('Garza');
++      await page.locator('main li, main tr, main div').filter({ hasText: /Garza, Oakley/ }).last().getByRole('button', { name: 'Open' }).first().click();
++      for (const inner of ['Learning Profile', 'My Math Path', 'Supports']) {
++        await page.getByRole('tab', { name: inner, exact: true }).click({ timeout: 8000 });
++        await judge(session, 'new', `A student → ${inner}`, SCREENS.extra[`A student → ${inner}`]);
++      }
++    });
++  }
++  await page.context().close();
++};
++const walkClassic = async (part, parts) => {
++  const session = await openSchool('classic');
++  const { page } = session;
++  const rail = page.getByRole('navigation', { name: 'Teacher dashboard navigation' }).or(page.locator('[aria-label="Teacher dashboard navigation"]')).first();
++  const labels = (await rail.locator('button[title]').evaluateAll((buttons) => buttons.map((button) => button.title))).filter((title) => title && !title.endsWith(' sidebar'));
++  if (labels.length < 20) empty.push(`classic: the sidebar has ${labels.length} screens; at least 20 expected`);
++  for (const label of labels.filter((_, index) => index % parts === part)) {
++    await attempt(`classic ${label}`, async () => {
++      if (label !== 'Home') await rail.locator(`button[title="${label}"]`).click({ timeout: 8000 });
++      if (label === 'Classes') await page.getByRole('button', { name: new RegExp(CLASS) }).first().click({ timeout: 8000 });
++      if (label === 'Grades') { await page.getByRole('button', { name: new RegExp(CLASS) }).first().click({ timeout: 8000 }); await chooseLesson(page); }
++      if (label === 'TEKS & Mastery') await page.getByRole('button', { name: 'Algebra II', exact: true }).first().click();
++      await judge(session, 'classic', label, SCREENS.classic[label], label === 'Home' ? ' (as it opens)' : '');
++      if (label === 'Math Tools Lab') await page.reload({ waitUntil: 'networkidle' }); // an open tool can cover the sidebar
++    });
++  }
++  await page.context().close();
++};
++
++const only = process.argv[2];
++const half = Math.ceil(TEACHER_PLACES.length / 2);
++await Promise.all([
++  ...(only === 'classic' ? [] : [walkPlaces(TEACHER_PLACES.slice(0, half), { opening: true }), walkPlaces(TEACHER_PLACES.slice(half))]),
++  ...(only === 'new' ? [] : [walkClassic(0, 2), walkClassic(1, 2)]),
++]);
++await browser.close();
++
++const list = (title, lines) => { if (lines.length) console.log(`\n${title}\n  ${lines.sort().join('\n  ')}`); };
++console.log(`${opened} screens opened at 1366x768.`);
++list('Empty, and waiting for work that is not made yet:', waiting);
++list('EMPTY:', empty);
++list('UNTRUE:', untrue);
++list('ASKED FOR SOMETHING OUTSIDE THE SCHOOL (refused):', [...new Set(outside)]);
++if (untrue.length || empty.length || outside.length) process.exit(1);
++console.log('\nEvery other teacher screen of the demo school shows something true.');
+diff --git a/tests/browser/teacherWorkflow/demoSchool.js b/tests/browser/teacherWorkflow/demoSchool.js
+index 3ba3c25fe4f6545ac47dc5f979693ee3839af0ac..d2610f9b1fbee7806944e0b40bcb6c5dde008017 100644
+--- a/tests/browser/teacherWorkflow/demoSchool.js
++++ b/tests/browser/teacherWorkflow/demoSchool.js
+@@ -20,6 +20,13 @@ const params = typeof window !== 'undefined' && window.location
+ /** Whether this page is the demo school. */
+ export const DEMO_SCHOOL = params.get('demo') === '1';
+ 
++/**
++ * Whether it is the PREVIEW's school (`&states=1` too): what a visitor from another district walks through. The owner,
++ * 23 December 2026: what changes for them changes there only, and the school he records his video in stays as it was
++ * (tests/platform/demoSchoolSupportWords.test.mjs holds its records).
++ */
++export const PREVIEW_SCHOOL = DEMO_SCHOOL && params.get('states') === '1';
++
+ /** The invented teacher the demo school is signed in as. */
+ export const DEMO_TEACHER = Object.freeze({
+   name: 'Elena Navarro',
+@@ -39,7 +46,13 @@ export const DEMO_SCHOOL_NAME = 'Bluebonnet Ridge High School';
+  * product's too (worked examples), so only the fixture's made-up names and
+  * example domains are.
+  */
+-export const DEMO_FORBIDDEN_WORDS = /\b(harness|samples?|sandbox|in-memory|mock\w*|fake\w*|dummy|\w*\.?examples?\.\w+|exampleton|samplewood|mockingworth|testerling|test (student|teacher|data|account|school|class)|synthetic(?! (division|substitution))|name unavailable)\b/i;
++export const DEMO_FORBIDDEN_WORDS = /\b(harness|samples?|sandbox|in-memory|mock\w*|fake\w*|dummy|\w*\.?examples?\.\w+|exampleton|samplewood|mockingworth|testerling|placeholders?|test (student|teacher|data|account|school|class)|synthetic(?! (division|substitution))|name unavailable)\b/i;
++
++/**
++ * What a screen says when it asks for something the demo school does not have. Outside the preview the harness says which
++ * stand-in is missing, for whoever writes the journey; a visitor is not that person. The console says it in both.
++ */
++export const DEMO_NOT_HERE = 'This is not part of the demo school.';
+ 
+ /** Today's schedule as the teacher reads it: an ordinary school day. */
+ export const DEMO_SCHEDULE_LABEL = 'Regular schedule';
+diff --git a/tests/browser/teacherWorkflow/fakeAdminScreens.js b/tests/browser/teacherWorkflow/fakeAdminScreens.js
+index 4e7f007b7e79de9e049729cdb7f29e54d94bd588..869cc4118cd505469478ce334cf3a1ccd08bcfd1 100644
+--- a/tests/browser/teacherWorkflow/fakeAdminScreens.js
++++ b/tests/browser/teacherWorkflow/fakeAdminScreens.js
+@@ -14,7 +14,10 @@
+  *                                          mappings fakeFunctions.js's listClassroomCourseMappings reads
+  *   Families > Failure notices (the new    prepareTeamsNotices (a class linked to TEAMS, read this morning,
+  *   teacher view)                          three invented students below 70, the switch off as a school
+- *                                          starts, nothing sent; FAILURE NOTICES, below)
++ *                                          starts, nothing sent; FAILURE NOTICES, below). In the preview's school, the
++ *                                          school's own classes and students, by the server's own rule
++ *   Tests / Secure Exams, and a          listProctorExamSessions, listStudentSecureExamSessions (the preview's school only:
++ *   student's Tests                      its own sessions, none until one is made)
+  *
+  * Each returns the shape the deployed callable returns (functions/index.js), over invented data: a few
+  * audit entries, the counts of what the harness holds, the release this browser bundle was built from,
+@@ -29,11 +32,15 @@ import { PATH_WEB_RELEASE } from '../../../src/platform/path/pathRelease.js';
+ import { DEPLOYED_COURSE_PATH_RELEASE } from '../../../src/platform/path/pathReleaseManifest.generated.js';
+ import { harnessStore } from './fakeFirestore.js';
+ import { TEACHER_EMAIL } from './fixture.js';
+-import { DEMO_SCHOOL, DEMO_TEACHER } from './demoSchool.js';
+-import { FAILING_BELOW, teamsNoticeDefaultText } from '../../../functions/shared/teamsNotices.mjs';
++import { DEMO_SCHOOL, DEMO_TEACHER, PREVIEW_SCHOOL } from './demoSchool.js';
++import { FAILING_BELOW, teamsNoticeCandidates, teamsNoticeDefaultText } from '../../../functions/shared/teamsNotices.mjs';
++import { formStudentName } from '../../../functions/shared/disciplineTracker.mjs';
++import { effectiveDistrictStudentId } from '../../../functions/shared/studentDistrictId.mjs';
+ 
+ const refusal = (code, message) => Object.assign(new Error(`${code}: ${message}`), { code: `functions/${code}` });
+-const documentCount = (collection) => harnessStore.paths(`${collection}/`).filter((path) => path.split('/').length === 2).length;
++const documentPaths = (collection) => harnessStore.paths(`${collection}/`).filter((path) => path.split('/').length === 2);
++const documentCount = (collection) => documentPaths(collection).length;
++const documentsIn = (collection) => documentPaths(collection).map((path) => ({ ...harnessStore.get(path), id: path.split('/')[1] }));
+ 
+ // Newest first, as the callable orders them (createdAt descending).
+ const AUDIT_EVENTS = [
+@@ -157,6 +164,17 @@ const NOTICE_STUDENTS = [
+   { studentId: '910032', name: 'Sample, Jordan', average: 58 },
+   { studentId: '910033', name: 'Placeholder, Kai', average: 69 },
+ ];
++/**
++ * The preview's answer (demoSchool.js): the class's own students and the TEAMS sections its teacher has entered, as
++ * functions/lib/teamsNoticeOutbox.js reads them. Nothing here ever reads TEAMS, so there is no average and no reading time.
++ */
++const demoTeamsNotices = ({ classId, kind }) => {
++  const sections = (harnessStore.get(`teamsSyncClasses/${classId}`)?.sections || []).filter((entry) => entry?.sectionRef);
++  const roster = documentsIn('grades').filter((student) => student.classId === classId)
++    .map((student) => ({ studentId: student.id, name: formStudentName(student), sis: effectiveDistrictStudentId(student) }));
++  const { students, skipped, readAt, averagesRead } = teamsNoticeCandidates({ kind, roster, copies: sections.map(({ sectionRef }) => ({ sectionRef, copy: null })) });
++  return { linked: sections.length > 0, students, skipped, readAt, averagesRead };
++};
+ const prepareTeamsNotices = ({ classId, kind = 'failure' } = {}) => {
+   if (!['failure', 'classWide'].includes(kind)) throw refusal('invalid-argument', 'Choose a failure notice or a class-wide message.');
+   const readAt = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
+@@ -168,11 +186,18 @@ const prepareTeamsNotices = ({ classId, kind = 'failure' } = {}) => {
+     mode: 'off',
+     canSetSwitch: false,
+     jobs: [],
++    ...(PREVIEW_SCHOOL ? demoTeamsNotices({ classId, kind }) : {}),
+   };
+ };
+ 
++/** The practice tests and course Tests this school holds, for the proctor's monitor; and a student's own. Nothing in the harness makes one. */
++const listProctorExamSessions = ({ examType = '' } = {}) => ({
++  sessions: documentsIn('examSessions').filter((session) => !examType || session.examType === examType),
++});
++
+ export const adminScreenHandlers = {
+   prepareTeamsNotices,
++  ...(PREVIEW_SCHOOL ? { listProctorExamSessions, listStudentSecureExamSessions: () => ({ sessions: [] }) } : {}),
+   // functions/lib/platformHealth.js `manage`: status answers the mode; this school never turned reporting on.
+   managePlatformHealthReporting: ({ action = 'status' } = {}) => {
+     if (action !== 'status') throw refusal('failed-precondition', 'The harness does not change crash reporting.');
+diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
+index d3f1dc8a177d25b8869f96797983aaa7508c4119..e1eee77f1199cbbf0e97425af40af87426ca9525 100644
+--- a/tests/browser/teacherWorkflow/fakeFunctions.js
++++ b/tests/browser/teacherWorkflow/fakeFunctions.js
+@@ -141,7 +141,7 @@ import { OUTLOOK_NOTHING } from '../../../functions/shared/classTeamsOutlook.mjs
+ import { LATE_PASS_STAYS_CLOSED, latePassSectionsSentence, latePassTimeWords } from '../../../functions/shared/latePass.mjs';
+ import { buildClassTeamsOutlookFixture, buildStudentTeamsGradesFixture } from '../../platform/fixtures/classTeamsOutlook.mjs';
+ import { withLongGameForStudent, withLongGameOutlook } from '../../platform/fixtures/longGame.mjs';
+-import { DEMO_SCHOOL, DEMO_TEACHER } from './demoSchool.js';
++import { DEMO_NOT_HERE, DEMO_SCHOOL, DEMO_TEACHER, PREVIEW_SCHOOL } from './demoSchool.js';
+ 
+ const iso = (value) => (value instanceof Timestamp ? value.toDate().toISOString() : value || null);
+ const harness = (typeof window !== 'undefined' && (window.__mmHarness = window.__mmHarness || {})) || {};
+@@ -1677,8 +1677,9 @@ if (harness.serverIngestion) {
+ }
+ 
+ export const connectFunctionsEmulator = () => {};
++// The preview's visitor reads DEMO_NOT_HERE; the console error below still names the callable.
+ export const unimplementedCallableError = (name) => Object.assign(
+-  new Error(`The teacher harness has no fake for the callable "${name}" (functions/unimplemented). Add one to tests/browser/teacherWorkflow/fakeFunctions.js if a journey needs it.`),
++  new Error(PREVIEW_SCHOOL ? DEMO_NOT_HERE : `The teacher harness has no fake for the callable "${name}" (functions/unimplemented). Add one to tests/browser/teacherWorkflow/fakeFunctions.js if a journey needs it.`),
+   { code: 'functions/unimplemented', details: { callable: name } },
+ );
+ 
+diff --git a/tests/browser/teacherWorkflow/fixture.js b/tests/browser/teacherWorkflow/fixture.js
+index 47823517fbc38e72bddeacc953d77070b2753149..b47d4daccbd8ab26905df242d154ba138fae227a 100644
+--- a/tests/browser/teacherWorkflow/fixture.js
++++ b/tests/browser/teacherWorkflow/fixture.js
+@@ -39,7 +39,7 @@ import {
+ } from '../../../functions/shared/studentAssignmentOverrides.mjs';
+ import { LMR_BRIDGE_QUESTION, LMR_WARMUP_QUESTIONS } from './lmrWarmupFixture.js';
+ import { addTeamsGradesScenario } from './teamsGradesFixture.js';
+-import { DEMO_SCHEDULE_LABEL, DEMO_SCHOOL, DEMO_TEACHER, demoAssignmentShells, giveUniqueNames, keepOnlyTheDemoLessons } from './demoSchool.js';
++import { DEMO_SCHEDULE_LABEL, DEMO_SCHOOL, DEMO_TEACHER, demoAssignmentShells, giveUniqueNames, keepOnlyTheDemoLessons, PREVIEW_SCHOOL } from './demoSchool.js';
+ 
+ // `&demo=1` (demoSchool.js): the demo school's invented teacher; every other page the harness's.
+ export const TEACHER_EMAIL = DEMO_SCHOOL ? DEMO_TEACHER.email : 'teacher@harness.example';
+@@ -1037,10 +1037,12 @@ const addReducedWorkloadScenario = ({ fixture, now, Timestamp, classRecord }) =>
+ const addSupportEvidence = ({ fixture, now, Timestamp, supported, legacy, everyPartAtOnce = false }) => {
+   const at = (ms) => Timestamp.fromMillis(ms);
+   const base = `grades/${supported.id}`;
++  // The preview's school (demoSchool.js) names a plan and a provider as a school does, and names no condition.
++  const planLabel = (amended) => (PREVIEW_SCHOOL ? `Support plan, ${amended ? 'amended' : 'yearly review'}` : `IEP ${amended ? 'amendment' : 'annual review'} (synthetic)`);
+   const revisionInput = (effectiveStart, withExtraTime) => normalizeSupportRevisionInput({
+     effectiveStart,
+-    sourceLabel: withExtraTime ? 'IEP amendment (synthetic)' : 'IEP annual review (synthetic)',
+-    sourceNote: 'Synthetic harness record.',
++    sourceLabel: planLabel(withExtraTime),
++    sourceNote: PREVIEW_SCHOOL ? '' : 'Synthetic harness record.',
+     inclusionStatus: false,
+     accommodations: [
+       { id: 'text-to-speech' },
+@@ -1089,7 +1091,7 @@ const addSupportEvidence = ({ fixture, now, Timestamp, supported, legacy, everyP
+     minutes: Array.from({ length: 26 }, (_, index) => firstMinute + index), lastRecordedAt: at(lessonDay + 30 * 60_000),
+   };
+   const service = (offsetDays, minutes, extra = {}) => ({
+-    ...buildServiceLogEntry({ studentId: supported.id, classId: supported.classId, dateKey: dateKey(now - offsetDays * DAY), minutes, serviceType: 'inclusion-support', providerRole: 'inclusion-teacher', providerLabel: 'Inclusion teacher (synthetic)', topic: 'Systems of equations', createdByEmail: TEACHER_EMAIL, ...extra }).payload,
++    ...buildServiceLogEntry({ studentId: supported.id, classId: supported.classId, dateKey: dateKey(now - offsetDays * DAY), minutes, serviceType: 'inclusion-support', providerRole: 'inclusion-teacher', providerLabel: PREVIEW_SCHOOL ? 'Inclusion teacher' : 'Inclusion teacher (synthetic)', topic: 'Systems of equations', createdByEmail: TEACHER_EMAIL, ...extra }).payload,
+     createdAt: at(now - offsetDays * DAY),
+   });
+   fixture[`${base}/supportServiceLog/svc-1`] = service(8, 45, { assignmentId: 'a-lastweek' });
+diff --git a/tests/browser/teacherWorkflow/goalFunctions.js b/tests/browser/teacherWorkflow/goalFunctions.js
+index e9c53a1bbd59ba55f234ea3f497ff97e469dc701..c504b515294c52a544ed9a8aa93d1792a9c83368 100644
+--- a/tests/browser/teacherWorkflow/goalFunctions.js
++++ b/tests/browser/teacherWorkflow/goalFunctions.js
+@@ -11,12 +11,17 @@
+  * and every class: the twelve students below, who are not in the harness's school, never its own students or the goals set in
+  * the student's panel. The page is the real one and so is the rule that counts; only the class is invented.
+  *
++ * In the preview's school (demoSchool.js) it is the CHOSEN CLASS instead: its own students, by the same rule. None of them has a goal
++ * yet, so the page says so, as the server does for a class with no goals (functions/lib/goalEvidenceStore.js).
++ *
+  * `&goals=running` starts the student with a goal under way, `&goals=past` with one running and three ended.
+  */
+-import { assignmentEvidence, buildGoalEvidence, evidenceDates, evidenceGoals } from '../../../functions/shared/goalEvidence.mjs';
++import { assignmentEvidence, buildGoalEvidence, evidenceDates, evidenceGoals, evidenceStudents } from '../../../functions/shared/goalEvidence.mjs';
+ import { MASTERY_STATUS_CODE } from '../../../functions/shared/masteryHistory.mjs';
+ import { buildGoalRecord, goalChoiceProblem, goalHasEnded, goalLastWeek, publicGoal, suggestGoals, validateGoalInput } from '../../../functions/shared/studentGoals.mjs';
+ import { httpsCallable as harnessCallable } from './fakeFunctions.js';
++import { harnessStore } from './fakeFirestore.js';
++import { PREVIEW_SCHOOL } from './demoSchool.js';
+ 
+ export * from './fakeFunctions.js';
+ 
+@@ -62,7 +67,15 @@ export const MADE_UP_CLASS = [
+   ['Marisol Vantongeren', null], ['Quillon Desrosiers', null],
+ ];
+ const MADE_UP_WORK = [['Slope from tables', 'A.3C', 32], ['Graphs that tell a story', 'A.3C', 21], ['Two-step equations', 'A.5A', 27]];
++const demoGoalReport = ({ classId, from, to }) => {
++  const dates = evidenceDates({ from, to });
++  if (!dates.ok) refuse('invalid-argument', dates.message);
++  const students = evidenceStudents(harnessStore.paths('grades/').filter((path) => path.split('/').length === 2)
++    .map((path) => ({ ...harnessStore.get(path), id: path.split('/')[1] })).filter((student) => student.classId === classId));
++  return { success: true, classId, ...buildGoalEvidence({ now: Date.now(), dates, students }) };
++};
+ const goalReport = ({ classId, from, to }) => {
++  if (PREVIEW_SCHOOL) return demoGoalReport({ classId, from, to });
+   const now = Date.now();
+   const students = MADE_UP_CLASS.map(([displayName], index) => ({ id: `made-up-${index + 1}`, displayName, classId }));
+   const levels = {};
+diff --git a/tests/platform/demoSchoolSupportWords.test.mjs b/tests/platform/demoSchoolSupportWords.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..510fa226a14a0fc0b781f6e913b501d6a856f7e1
+--- /dev/null
++++ b/tests/platform/demoSchoolSupportWords.test.mjs
+@@ -0,0 +1,66 @@
++// THE DEMO SCHOOL'S SUPPORT RECORDS READ AS A SCHOOL'S, AND NAME NO CONDITION
++// (docs/plans/2026-12-22-demo-sample-work-design.md on claude/lane-demo-sample-work, section 5).
++//
++// demoSchoolFixture.test.mjs scans the names and titles a screen draws. A support plan's label, its note and a service
++// provider's name are none of those, so "IEP amendment (synthetic)" reached the Supports tab and the Support evidence
++// report. Every word of those records is read here. The screens themselves: demoEveryScreen.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { execFileSync } from 'node:child_process';
++
++globalThis.window = { location: { search: '?reset=1&fullClass=1&demo=1&questions=systems&states=1' } };
++const { DEMO_FORBIDDEN_WORDS, DEMO_NOT_HERE, PREVIEW_SCHOOL } = await import('../browser/teacherWorkflow/demoSchool.js');
++const { buildTeacherWorkflowFixture } = await import('../browser/teacherWorkflow/fixture.js');
++
++const NOW = Date.parse('2026-12-02T17:00:00Z');
++const Timestamp = { fromMillis: (ms) => ({ toMillis: () => ms }) };
++const strings = (value) => (typeof value === 'string' ? [value] : value && typeof value === 'object' ? Object.values(value).flatMap(strings) : []);
++
++test('no support plan, service entry or profile in the preview school says test or synthetic, or names a condition', () => {
++  assert.equal(PREVIEW_SCHOOL, true);
++  const fixture = buildTeacherWorkflowFixture({ now: NOW, Timestamp, params: new URLSearchParams(window.location.search) });
++  const records = Object.entries(fixture).filter(([key]) => /\/(supportProfileRevisions|supportServiceLog|supportEvidence)\//.test(key));
++  assert.ok(records.filter(([key]) => key.includes('supportProfileRevisions')).length >= 2, 'a plan and its amendment');
++  assert.ok(records.some(([key]) => key.includes('supportServiceLog')), 'a service entry');
++  const profiles = Object.entries(fixture).filter(([key]) => /^grades\/[^/]+$/.test(key)).map(([key, data]) => [`${key} profile`, data.profile]);
++  [...records, ...profiles].forEach(([key, record]) => strings(record).forEach((text) => {
++    assert.doesNotMatch(text, DEMO_FORBIDDEN_WORDS, key);
++    assert.doesNotMatch(text, /\b(IEP|504|ARD|SPED|special education|disab\w*|diagnos\w*)\b/i, key);
++  }));
++});
++
++test('the words a visitor reads for something the demo does not have are a sentence, not our machinery', () => {
++  assert.doesNotMatch(DEMO_NOT_HERE, DEMO_FORBIDDEN_WORDS);
++  assert.doesNotMatch(DEMO_NOT_HERE, /callable|function|stand-in/i);
++  ['Placeholder, Kai', 'IEP amendment (synthetic)', 'The teacher harness has no fake'].forEach((text) => assert.match(text, DEMO_FORBIDDEN_WORDS, text));
++});
++
++// The owner, 23 December 2026: the preview's school changes, the school he records his video in does not. Its starting
++// records are hashed as they were on claude/preview-new-student-view at 19a69d6ac, before any of this work. If they are
++// meant to change, he says so first, and this number moves with his words beside it.
++const VIDEO_SCHOOL = '702 4e145dc1cb2987e888a473fbe955b7a852e45f70c8044cb652a4cd3075070c6e';
++test('the video school keeps every record it had', () => {
++  const made = execFileSync(process.execPath, ['--input-type=module', '-e', `
++    import fs from 'node:fs';
++    import { createHash } from 'node:crypto';
++    const SEARCH = '?reset=1&fullClass=1&demo=1&questions=systems';
++    globalThis.window = { location: { search: SEARCH } };
++    const at = (file) => import(new URL(file, ${JSON.stringify(new URL('../browser/teacherWorkflow/', import.meta.url).href)}).href);
++    const read = (file) => fs.readFileSync(new URL('../../' + file, ${JSON.stringify(import.meta.url)}), 'utf8');
++    const { buildTeacherWorkflowFixture } = await at('fixture.js');
++    const { TWO_STEP_LESSON, TWO_STEP_PRACTICE, compileLesson } = await at('demoSchoolLessons.js');
++    const { lessonSectionsFor } = await at('staarLesson.js');
++    const { addDemoSchoolScenario } = await at('demoSchoolSeed.js');
++    const now = ${NOW};
++    const Timestamp = { fromMillis: (ms) => ({ __ts: ms, toMillis: () => ms }) };
++    const fixture = buildTeacherWorkflowFixture({ now, Timestamp, params: new URLSearchParams(SEARCH) });
++    addDemoSchoolScenario({ fixture, now, Timestamp, sections: {
++      balance: compileLesson(TWO_STEP_LESSON), staar: lessonSectionsFor(), practice: compileLesson(TWO_STEP_PRACTICE),
++      threeBy3: compileLesson(read('docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json')),
++      solving: compileLesson(read('teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json')),
++      remainder: compileLesson(read('teacher-import-jsons/algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems.json')),
++    } });
++    process.stdout.write(Object.keys(fixture).length + ' ' + createHash('sha256').update(JSON.stringify(Object.entries(fixture).sort(([left], [right]) => (left < right ? -1 : 1)))).digest('hex'));
++  `], { env: { ...process.env, TZ: 'America/Chicago' }, encoding: 'utf8', maxBuffer: 1 << 26 });
++  assert.equal(made, VIDEO_SCHOOL);
++});

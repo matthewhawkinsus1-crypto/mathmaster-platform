@@ -250,7 +250,7 @@ Slice 1 is worth having alone.
 
 ## 6. Questions for the owner
 
-**Answered on 23 December 2026:** question 1, yes for teachers' screens only; question 8, yes, in the preview school only. **Still open:** 2 to 7.
+**All answered on 23 December 2026:** question 1, yes for teachers' screens only; questions 2 to 8, yes as recommended, in the preview school only.
 
 1. **Decision 69 (B): may graded lessons count on Students, Readiness, the Learning Profile and Demand & Complexity?** Until they do, these four tell a visitor there is no evidence, however much work the demo holds. **Recommended: yes, behind its own switch, off, and turned on in the demo first.** The same change feeds the student's own bands and My Math Path's choice of skill, so the live district would wait for its own yes.
 2. **The demo during a school break: should it always open on an ordinary school day?** Today it opens on the real date, and Attendance says class does not meet. **Recommended: yes.** It would open on the most recent school Wednesday, as our tests do, and the start page would say so.

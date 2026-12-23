@@ -1,6 +1,85 @@
 # Lane: demo-sample-work (status)
 
-Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first. Documents and pictures only so far.
+Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
+
+## 23 December 2026: group 5 is built, in four patches and two held
+
+**Everything the owner approved for the demo school in group 5 is in these patches.** All of it is in the preview's school only. His video school keeps every record it had: 702 records, one hash, held by a test.
+
+### What a visitor now finds
+
+| Question | On screen |
+| --- | --- |
+| 5.1 | The demo opens on the most recent school Wednesday, 11:00, Texas time, on any date and from any time zone. The next day it starts fresh by itself |
+| 5.2 | Goals shows the chosen class. Algebra II, Period 3: 30 students, 18 set a goal, 1 reached it, 6 not yet, 11 running. A goal a visitor sets as Devon is there too |
+| 5.3 | One student with a support plan, Oakley Garza: the five supports, by name. The report reads "Service expectations: None recorded" |
+| 5.4 | Conduct, Period 1: two tardies, nothing else |
+| 5.5 | No Algebra II Lab class anywhere |
+| 5.6 | Algebra II, Period 3 has TEAMS section 21013/03, typed. Sync says "Linked, nothing sent yet"; Differences says it "has not been read yet" |
+| Slice 2 | Home opens on a class at work (10 working, 2 not started). Six earlier lessons and the preview's seven are done by their whole classes, some students part way |
+| Speed | A fresh school opens in 2.5 seconds, where the video school takes 6.3. With the processor slowed four times: 5.6 seconds, against 24 before |
+
+**Nothing here was typed as a result.** Each answer, goal, tardy, grade change and TEAMS section went through the server's own function, dated that day. If the server refuses one, or marks it otherwise than the plan says, the demo does not start.
+
+### The patches, in this order
+
+Base: `claude/preview-new-student-view` at `19a69d6ac337a8436b14f5acb0e360b5da55474e`, tree `2218ea57057229eabe2fd875af909754431afdaa`. Each applies on the one before.
+
+| Patch (`slice-patches/`) | sha256 | Tree after |
+| --- | --- | --- |
+| `DEMO-TRUE-SCREENS-2` | `fad337501ef821d219dc48224fbcb8815bd495b17f84e00aaa89ee49beb97d77` | `8be2b67d0342317310b3ece665fcba40f62a6e3b` |
+| `DEMO-WORK` | `d3ad1cbdef0c474c03fbd868e1e2d23e81455ae9b51c74049d6cbda7659355f8` | `9ac7420e5a14008194b489cd19ae6e6a4eeca9bf` |
+| `DEMO-GOALS` | `da5f1bc7cb5797db7df928680f5806f4baa5d037267df5272b717a444e454b8a` | `7def53f690d789837459b72fdbf65c8fb4512e69` |
+| `DEMO-CLASSROOM` | `052b5a1bee4bec22fc07659c72cd38b271c8d21d89ae2cc2d44dff3cbce8859a` | `cc43451faf397a656c2542f72128c5d305e7436d` |
+| `HELD-DEMO-WORDS` | `fea772f5cd4d778f1e2e8770710f7c9eeec2b32a06c89e314f86a2b15e863ade` | `dc6e9ca51b0e6ce4da7dc9cbfd65664a0d2b8a8a` |
+| `HELD-DEMO-CI-LIST` | `c631f302f942f69bcfab2a742de4a5dd7e14f5f272fab7ebb2a3f5b9d72caad3` | `05bc0e98a7450fe9a56ff556da95b01aec40e526` |
+
+`DEMO-TRUE-SCREENS-2` replaces `DEMO-TRUE-SCREENS`, and `DEMO-WORK` replaces `DEMO-EARLIER-LESSONS.draft`. The CI list also applies alone on `main` at `e9327740c`, giving tree `5d2a1b46052c7e40a5c7e1752fcd3ef9232fb3db`.
+
+| Patch | What is in it |
+| --- | --- |
+| `DEMO-TRUE-SCREENS-2` | Slice 1 again, with everything in it behind one preview-only flag, as ruled. A student's Tests page no longer shows a red error. The pin on the video school's records |
+| `DEMO-WORK` | Slice 2, and the clock for 5.1. The school is made when the preview starts, and the page loads it |
+| `DEMO-GOALS` | 5.2. The preview runs the server's own two goal files in the page, as it already does for Live Challenge |
+| `DEMO-CLASSROOM` | 5.3, 5.4, 5.5, 5.6, and Periods 1 and 3 at different times |
+| `HELD-DEMO-WORDS` | **Held for the integrator.** `scripts/lib/demoSchoolPreviewPage.mjs`, `docs/preview/README.md` and one number in `scripts/preview-new-student-view-drive.mjs`. The start page says how the demo opens, and its lines on Goals and Oakley's class become true |
+| `HELD-DEMO-CI-LIST` | **Held for the integrator.** `scripts/lib/ciAreas.mjs`: four lessons join `DRIVER_LESSONS`, one of them missing before this work |
+
+`scripts/demo-school.mjs` needed no change. **Until the words are applied, the start page is wrong in three places:** it says class is going on for Oakley, that Goals shows a made-up class, and that Start fresh is needed each day. **Until the number is applied, the preview's driver stops at the Library. Until the list is applied, `ciPlan.test.mjs` stays red**, as it is on the base.
+
+### For the lanes lead to decide
+
+1. **Different times for Periods 1 and 3 cost the full class at work.** Period 3 (30 students, 21 of them at work) now meets at 11:55, so the class a visitor sees working is Period 1, with 12. I followed the ruling. The other way is to let both meet at once, as before.
+2. **The whole of slice 1 is preview-only now, not only the six texts.** So the video school still shows our test tool's words on Tests, and the three invented names on Failure notices. If the owner wants the better screens in his video too, it is one flag.
+3. **The "most recent" Wednesday is counted when the preview is started.** A preview left running for weeks keeps its day.
+
+### Empty screens: 4 of the 19 now filled
+
+Home as it opens (both views), Class grid and Goals. Still empty: 9 that wait for My Math Path sessions, practice tests, contacts, points and questions, and 6 that wait for decision 69 (B).
+
+### What ran
+
+| Run | Result |
+| --- | --- |
+| `demoEveryScreen.mjs`, both views, 62 screens, 1366 by 768, on the real evening date in the break | Green, at `DEMO-CLASSROOM` |
+| `demoSchoolWork`, `demoSchoolGoals`, `demoSchoolClassroom`, `demoSchoolClock`, `demoSchoolSupportWords` | 13, 5, 5, 3 and 3, all pass |
+| Each new test with its piece taken out (20 mutations) | Red every time. One survived at first (the Goals dates), and that test was made stronger |
+| The school made for three Wednesdays (16 December, 13 January, 24 March) | Every lesson falls on a day with class |
+| The school made twice for one day | Identical |
+| Devon answers in one tab, the teacher watches in another | Home went from 10 to 11 working in about 3 seconds |
+| Full `npm run test:platform`, with all six patches | 22,500 tests: 22,498 pass, 0 fail, 2 skipped. Run before one line of the driver script below was changed; no test reads that line |
+| `scripts/preview-new-student-view-drive.mjs`, with all six patches | Passes: the first hour, both students at laptop and phone size, and a whole Live Challenge. It counts the Library's lessons, 13 before and 19 now |
+| Memory of the preview page | 71 MB, against 36 MB for the video school just started. No need to keep fewer answers |
+| `npm run lint` | Exit 0 |
+| Switch ledger, `--base 19a69d6ac` | Exit 0. No file under `src/` or `functions/` changed |
+
+**Server functions run, unchanged:** `ingestStudentSubmissions`, `overrideStudentResponseGrade`, `setTeamsSyncSections`, `updateMyMathPathMasteryFromEvidence`, `suggestMyGoals`, `setMyGoal`, `getMyGoal`, `getGoalEvidenceReport`, `recordDisciplineIncident`. **First load:** no product file is touched, so it is unchanged; it was not measured.
+
+**The browser runs** were in a network with only this machine in it, so nothing could leave. That is this lane's own block, not the shared rig, and `in.sh` was never used.
+
+**Not run:** the emulator suites, the video-school journeys, Firefox and Safari. The teacher's screens were opened at phone size on Home only.
+
+**To know:** the preview takes about 30 seconds longer to start. The school is 1.5 MB to send and about 20 MB once open.
 
 ## 23 December 2026: slice 2, the first part, built in scratch (a draft)
 
@@ -217,6 +296,10 @@ The last two show nothing until product fixes land: the evidence lane's patches 
 
 ## Verdicts and rulings received
 
+- **23 December 2026, 04:14 UTC, the lanes lead, from the audit of the demo school** (`claude/lane-ll-audit-demo-school` at `9777bf284`): "Slice 1 (b16400051eec) changes the owner's VIDEO school in six stored texts (for example a plan's title). The owner's answer is preview school only; the video school does not change. Re-cut so those six texts change only in the preview school, with a test that the video school's records are byte for byte main's. I am telling the owner he may instead accept the better words for the video school; until he says so, preview only." "Second student's supports (910005, fixture.js line 1100): already ruled, clear in the preview only; Readiness and the Class page must then both count 1, held by a test." "Add to slice 2 or the next slice, your order: Student > Tests still shows the red "This is not part of the demo school."; Home says class is in session late at night with "30 all here" while Attendance says the class does not meet (5.1's most-recent-school-Wednesday should cure both; prove it at an evening clock); the support report's "Inclusion / support status: No" above inclusion minutes (goes away with the inclusion line, check it reads true after); Periods 1 and 3 meet at the same time under one teacher even after the Lab class is removed, so give them different times. Send each slice to the audit with sha256, base and trees." **Done, all of it.** (The video school is not on `main`; it is held to the preview at `19a69d6ac`.)
+- **23 December 2026, 04:12 UTC, the lanes lead, on 5.3:** "Student and plan names: yes as written. Supports 1 to 5: yes, in the product's own words. Point 1: take out "Inclusion / provider support present" with its three service-minute records, as you recommend. It names special-education staffing, which is closer to a condition than the owner's words allow. Where the evidence report would show service minutes, it must read true and plain for none (not an error, not a blank); add a polish row if it does not. I will tell the owner he can ask for it back. Point 2: yes, clear 910005's supports in the PREVIEW school only; say in the patch note that the video school is untouched and hold a test on that. Keep your test that searches for a condition, diagnosis, "IEP" and "504"; add "special education" and "SPED"."
+- **23 December 2026, 04:11 UTC, the lanes lead:** both groups of slice 2's files are on its board; measure what 15 MB does to the preview page; run the full suite; "ciAreas.mjs moved on main e9327740ce0d (#913); cut on that main".
+- **23 December 2026, 04:05 UTC, the lanes lead, passing on the owner's words** ("I approve 5, 3 and 10 of the groups"): group 5, each question answered yes as recommended, "ALL in the preview school only; the owner's video school and every real district do not change". Build all of it, in slices on the preview's head; "The three files under scripts/ still need the integrator's word: put every change to them in its own last patch per slice, HELD, and cut the rest." The posted answers (`owner-answers-groups-5-3-10.md`) say the same.
 - **23 December 2026, 03:52 UTC, the lanes lead, passing on the owner's answers.** The owner's words, about 03:45 UTC: "Accept 261-271 and group 1,2,4". Read by this lane on `docs/handoffs/lanes/owner-answers-groups-1-2-4.md` (`claude/lane-legal-research` at `c2659d840`):
   - **Question 8, yes:** Algebra I, Period 5 becomes an Honors class. "Build it in slice 2, in the **preview school only**. The owner's video school does not change."
   - **Question 1, settled:** "Teachers' screens will count lessons. My Math Path and students' bands will not change." The coordinator reports lane builds it, behind its own switch, off.
@@ -238,12 +321,12 @@ The last two show nothing until product fixes land: the evidence lane's patches 
 
 In the design, section 6. In short, each with the recommendation:
 1. Let graded lessons count on Students, Readiness, Learning Profile and Demand & Complexity (decision 69 (B))? **Answered: yes, for teachers' screens** (23 December).
-2. Open the demo on an ordinary school day even in a break? Yes.
-3. Show the demo's own students on the Goals page? Yes.
-4. Keep one named student with a support plan? Yes, with no condition named.
-5. Conduct: empty, or two tardies? Two tardies.
-6. Remove the empty Algebra II Lab class from the preview? Yes.
-7. TEAMS: show one class with its section entered and nothing read back? Yes.
+2. Open the demo on an ordinary school day even in a break? Yes. **Answered: yes** (23 December, group 5).
+3. Show the demo's own students on the Goals page? Yes. **Answered: yes** (23 December, group 5).
+4. Keep one named student with a support plan? Yes, with no condition named. **Answered: yes** (23 December, group 5).
+5. Conduct: empty, or two tardies? Two tardies. **Answered: yes** (23 December, group 5).
+6. Remove the empty Algebra II Lab class from the preview? Yes. **Answered: yes** (23 December, group 5).
+7. TEAMS: show one class with its section entered and nothing read back? Yes. **Answered: yes** (23 December, group 5).
 8. Make Algebra I, Period 5 an Honors class, in the preview school only? **Answered: yes** (23 December).
 
 ## Polish notes
@@ -252,6 +335,10 @@ Raised only. Rows marked "in this lane's plan" are in the design and wait for cl
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| Class → Attendance → Class day before | All 12 students "Not marked" for yesterday | yes | teacher, visitor | no attendance records in the demo. Demo only; a next slice | demo school, preview `19a69d6ac` with these patches |
+| Grading → Readiness | "1 unique students" | no | teacher | not looked up | same |
+| Gradebook, any lesson | "RIGOR UNKNOWN" and "Establishing Baseline" beside a finished class | yes | teacher, visitor | known: the evidence lane, and decision 69 (B) | same |
+| Class → Conduct | "MathMaster saves the time and sends each student's violations to the district's Campus Violation Tracker form": one district's own form, by name | yes | teacher, visitor from another district | `src/components/teacher/DisciplineTracker.jsx` | same |
 | Grading → Tests, new view; Secure Exams, today's view | Red text from our own test tool: "The teacher harness has no fake for the callable…" | yes | teacher, visitor | `tests/browser/teacherWorkflow/fakeFunctions.js` (the missing answer); shown by `src/components/assessment/ProctorLiveMonitor.jsx:36`. Demo only. In this lane's plan | demo school, preview `11e828a6e` |
 | Families → Failure notices, new view | "Example, Avery", "Sample, Jordan", "Placeholder, Kai", below 70 in TEAMS, for a class that is not linked to TEAMS | yes | teacher, visitor | `tests/browser/teacherWorkflow/fakeAdminScreens.js` (`NOTICE_STUDENTS`). Demo only. In this lane's plan | demo school, preview `11e828a6e` |
 | Mastery → Goals, any class | The same twelve invented students for every class, and "12 students in the class" for a class of 30 | yes | teacher, visitor | `tests/browser/teacherWorkflow/goalFunctions.js` (`MADE_UP_CLASS`). Demo only. In this lane's plan | demo school, preview `11e828a6e` |
