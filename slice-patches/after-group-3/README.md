@@ -41,7 +41,15 @@ With the redraw cured, TEAMS and today's Grade Export could still open on the cl
 | #926's journeys that found the fault (productivity, routes, files; two sizes, light and dark) | 12 of 12 pass; all 12 failed on the first join |
 | Every screen of both views, a class chosen while it opens (by hand, 30 screens, 20 of them caught opening) | none stuck, no endless redraw |
 | A second screen, a class or a student from quick search, pressed while a screen opens (by hand, both views) | each lands where it should |
-| The other teacher journeys, and the full suite | running |
+| The other teacher journeys, and the full suite | running. `innerScreenBackJourneys` failed here on three fonts the test server would not serve from a linked `node_modules`; served, it passes 162 of 162 |
+
+## 2b. `A11Y-GROUP-1-FIX-NEW-VIEW-SCREENS.patch`: the same, for a class chosen on a page of the new view
+
+sha256 `c2e94947adae1d4a58fe2d6506b7250caab980fc2da0ad4a9ca609ffb92f25f3`, 8,354 bytes, on the tree of 2; tree `d83ed845e38fe4280fe47249e39363abb219a101`. Box (a): **it needs the owner's own yes.** Not urgent, and nothing here waits for it.
+
+On Points & passes with no class chosen, press TEAMS, then choose a class on the page by keyboard before TEAMS arrives: the top bar named that class and TEAMS showed all of them (audit eight). It now shows the one chosen. One line in `TeacherWorkspace.jsx` hands every screen of the new view the same way to choose a class, so Attendance has it too.
+
+Case F23-page is red without it (all four classes shown) and green with it. Ledger, lint, theme, build and budget exit 0; 1,076 related platform tests pass; its full suite follows W's.
 
 ## 3. `A11Y-W-ASSIGN-FROM-LIBRARY.patch`: "Assign to class" in the Library
 

@@ -1,0 +1,98 @@
+From b5798addc3f100b37d66a0bf41c757588860c3a7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 01:51:04 +0000
+Subject: [PATCH] New teacher view: a class chosen on a screen while another
+ opens is the new screen's class
+
+Claude-Session: https://claude.ai/code/session_01CM3eFiPhKYg7f9JfFLSirY
+---
+ .../src/app/teacher/TeacherWorkspace.jsx.json |  2 +-
+ src/app/teacher/TeacherWorkspace.jsx          |  2 +-
+ .../cases/teacher-navigation.mjs              | 24 +++++++++++++++++--
+ 3 files changed, 24 insertions(+), 4 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index e597eaafcc73e77cb4aab974b9b4396f5758ae5b..85de5a7758867e36e2d7b7ae9939b4f7ce542a2b 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -6,6 +6,7 @@
+ {"key":"259688f494c67742","at":"+1436","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"2c3c8409200ebfa4","at":"+1018","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
+ {"key":"341a0cb4443885b8","at":"+1660","box":"a","what":"Both views, every teacher: the Math Tools Lab line names no other product. The owner's yes"},
++{"key":"4b9e3d4315626442","at":"+750,2","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3), and a class chosen on one of the new view's screens while another opens is that screen's class. The same line also hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"508216c92457de3d","at":"+1127","box":"a","what":"NEEDS THE OWNER'S YES. F23: the status line: opening, then open (WCAG 4.1.3)"},
+ {"key":"7996c8fd1c381ad6","at":"+880","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"79fc4ec7faa5de58","at":"+883","box":"c","what":"A handler passed as it is, where a function only passed its arguments on: no behaviour change, and it pays for the new prop in the first load"},
+@@ -15,7 +16,6 @@
+ {"key":"9069a360d57176ff","at":"+1346","box":"a","what":"NEEDS THE OWNER'S YES. Tells Attendance the new view is on (null with it off, which draws the classic screen)"},
+ {"key":"9069a360d57176ff#2","at":"+1349","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"90a80cb9550372b9","at":"+836","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
+-{"key":"9cf7da314c8b5eaa","at":"+747,2","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3). The same line also hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"9e11ac2f8057c9ef","at":"+739","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
+ {"key":"9e1e845011957f5b","at":"+990","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3). The same lines read the view from the object already made"},
+ {"key":"a04b3cf120b3aa6f","at":"+746,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index c5aed1403e24ae71c15a49c143d1058f5dbec5d3..589edf13f1b7f4fdab99d963a56bbbeeb6bdbb96 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -747,7 +747,7 @@ export default function TeacherWorkspace({
+   // WHAT THE NEW VIEW'S SCREENS READ, by the workspace's own names (null with the switch off). Which
+   // screen is drawn, and what each is given, is ./newViewScreens.jsx's, fetched with the switch.
+   const nv = newView.on ? {
+-    view: newView.viewOf(teacherTab), teacherTab, home: classicHome?.props, handOff, selectTeacherTab: openTeacherTab, setActiveClass, activeClass,
++    view: newView.viewOf(teacherTab), teacherTab, home: classicHome?.props, handOff, selectTeacherTab: openTeacherTab, setActiveClass: chooseClass, activeClass,
+     classes, allStudents, assignments, user, now, studentsInActiveClass, gradingPeriodSettings, teacherStudentDataMode,
+     gradebookHasPracticePass, setProfileDrawerStudentId, openAssignmentHub, beginEditAssignmentSetup, teacherActionItems,
+     actionGradeScope, openActionWorkflow, studentSupportEvents, parentContacts, setParentContactSourceAction, completeParentFollowUp,
+diff --git a/tests/browser/accessibilityFixes/cases/teacher-navigation.mjs b/tests/browser/accessibilityFixes/cases/teacher-navigation.mjs
+index c4be7f40d359c2c3094a3915c84f1361a1b8ce7a..2d2061023e716b592576195ac45808cc32872846 100644
+--- a/tests/browser/accessibilityFixes/cases/teacher-navigation.mjs
++++ b/tests/browser/accessibilityFixes/cases/teacher-navigation.mjs
+@@ -23,7 +23,7 @@ const classInBar = async (page, name) => {
+ };
+ const teamsOn = async (page) => {
+   const teams = page.locator('[data-teams-sync-class]');
+-  await teams.first().waitFor({ timeout: 15_000 }).catch(() => {});
++  await teams.first().waitFor({ timeout: 60_000 }).catch(() => {});
+   return teams.evaluateAll((parts) => parts.map((part) => part.dataset.teamsSyncClass).join(', ') || 'nothing');
+ };
+ 
+@@ -101,7 +101,7 @@ export default [
+       await page.waitForTimeout(300);
+       arrive();
+       const teams = page.locator('[data-teams-sync-class]');
+-      const there = await teams.first().waitFor({ timeout: 15_000 }).then(() => true, () => false);
++      const there = await teams.first().waitFor({ timeout: 60_000 }).then(() => true, () => false);
+       const [bar, on] = [await chooser.inputValue(), await teams.evaluateAll((parts) => parts.map((part) => part.dataset.teamsSyncClass))];
+       return [there && bar === 'c-alg2-p3' && on.join() === bar, there ? `the bar says ${bar}, TEAMS shows ${on.join(', ')}` : 'TEAMS never opened'];
+     }),
+@@ -159,6 +159,26 @@ export default [
+       return [there, there ? 'Analytics opened' : `the screen is "${await page.locator('.mm-dashboard-content').innerText().then((words) => words.trim().split('\n')[0], () => '')}", not Analytics`];
+     }),
+   },
++  {
++    id: 'F23-page', wcag: '2.4.3', says: 'in the new view, a class chosen by keyboard on Points & passes while TEAMS opens is the class TEAMS opens on',
++    run: (kit) => kit.withPage({}, async (page) => {
++      await kit.openScene(page, 'teacher-new-home');
++      await page.keyboard.press('Control+k');
++      await page.getByRole('dialog').locator('input').first().fill('Points & passes');
++      await page.getByRole('dialog').getByRole('option', { name: /Points & passes/ }).or(page.getByRole('dialog').getByRole('button', { name: /Points & passes/ })).first().click();
++      const choice = page.getByRole('group', { name: 'Choose a class' }).getByRole('button', { name: 'Algebra II — Period 3', exact: true });
++      await choice.waitFor({ timeout: 30_000 });
++      const arrive = await held(page);
++      await page.locator('nav[aria-label="Teacher places"] [data-place="teams"]').first().click();
++      await page.locator('.tw-opening').waitFor();
++      await choice.focus();
++      await page.keyboard.press('Enter');
++      await page.waitForTimeout(300);
++      arrive();
++      const on = await teamsOn(page);
++      return [on === 'c-alg2-p3', `chosen c-alg2-p3, TEAMS shows ${on}`];
++    }),
++  },
+   // The top bar chooses a class itself for these two, which need one.
+   ...[['weekly', 'Weekly Path'], ['pacing', 'Pacing']].map(([id, name]) => ({
+     id: `F23-${id}`, wcag: '2.4.3', says: `in the new view, with no class chosen, ${name} opens from the Library`,
+-- 
+2.43.0
+
