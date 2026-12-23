@@ -4,8 +4,12 @@ Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest firs
 
 ## 2026-12-23 (UTC): the work container restarted
 
-- **Patch 1 is still not delivered.** Shard 4 of its full suite had finished with exit 0. Shards 1 to 3 were cut off, so their counts are thrown away and they are running again from the start.
+- **Patch 1 was not yet delivered at this point.** Shard 4 of its full suite had finished with exit 0. Shards 1 to 3 were cut off, so their counts are thrown away and they are running again from the start.
 - **A draft is saved, not delivered:** `worksheet-whole/DRAFT-parts-not-run.patch.txt`, the labels and choices of questions answered in parts, on top of patch 1. **None of it has been run.** Do not apply it.
+
+## 2026-12-23 (UTC): patch 1 is delivered
+
+`slice-patches/WORKSHEET-1-NUMBER-LINE.patch`: a number line question no longer prints the inequality the student is to work out. Full suite 22,113 tests, 22,111 pass, 0 fail, 2 skipped (they need the emulator), four shards at exit 0. Base, tree, sha256 and what was not run are in `slice-patches/README.md`. **It waits for the owner's yes.**
 
 ## 2026-12-23 (UTC): the answer key, what I found and a draft
 
