@@ -32,6 +32,8 @@ They found two faults in my own work: the wider heading font moved questions onc
 
 The frame and the page reader are saved as text in `worksheet-real-text/NOT-A-PATCH-design-not-cleared/`. They are not offered until both leads have cleared the design. How the print check could be split for CI, with times: `worksheet-real-text/tests-ahead/README.md`.
 
+**On the new `main`, `c9734b4b6bbe`:** PAPER-1 R2 applies unchanged (tree `1613f50d6601`); all tests and plain checks exit 0; the built site is `main`'s, byte for byte. Open: `main`'s CI run 51305968648 has to finish green. Details in `slice-patches/README.md`.
+
 ## Verdicts received
 
 - **07:46, lanes lead:** `PAPER-1-WRITER.R2.patch` is audited TAKE and logged; the audit's own suite matched.

@@ -22,6 +22,19 @@
 
 Server functions touched: none.
 
+**On the new `main`, `c9734b4b6bbe` (23 December, 11:20 UTC).** The same file applies with no change (`git apply --index`). Tree after: `1613f50d6601f4731640fc9805464096abe59c81`. The merges moved 137 files; none is among the patch's 35.
+
+| What ran, on exactly this tree | Result |
+| --- | --- |
+| `tests/platform`, four shards | 22,252 tests: 22,250 pass, 0 fail, 2 skipped (they need the database emulator); each shard exit 0 |
+| `tests/tools` | 2,029 pass, 0 fail, exit 0 |
+| `release:path:verify`; the ten seed and release checks of `full-platform-suite.yml`; `validate:authoring-v5`; `audit:assignment-authoring-boundary`, `audit:legacy-assignment-source`, `audit:theme-colors`, `audit:answer-acceptance`; `lint`; `ledger:switches`; `build`; `check-first-load-budget.mjs --report`; `build:firebase` | each exit 0 |
+| Built site against `main`'s | **the same: 784 files, byte for byte**, names included. `npx vite build --outDir <folder>` in each checkout, both with `VITE_MATHMASTER_GIT_SHA=000000000000` and `VITE_MATHMASTER_BUILT_AT=2026-12-23T00:00:00.000Z`, then `diff -rq` on the two folders: exit 0. Without the same stamp five files differ, by commit name, build time and list order only |
+| CI's 63 browser jobs | **not run here on this tree.** They open the same site with and without the patch, and no browser check opens a file of the patch. `main`'s own CI run 51305968648 on `c9734b4b6bbe` is to speak for both; at 11:20 UTC it was **not finished**, so this line is open |
+| Emulator suites | **not run**; nothing under `functions/`, the rules or `tests/integration` names a file of the patch |
+
+On the old base, `2e9ff54b9927`, seven of the 63 browser jobs ran with the patch before the run was stopped on the lead's word: `browser-accessibility-ratchet`, `browser-accessibility-contrast-and-targets`, `browser-accessibility-contrast-dark`, `browser-accessibility-keyboard-and-names`, `browser-large-text/1`, `browser-large-text/2` and `certify/capabilities`. Each exit 0. The other 56 have no result there.
+
 **When it is called (tried in scratch, on `main` at `e9327740ce0d`):** imported straight into `assignmentWorksheetPdf.js` it added 21 bytes to the teacher's Home, because a file there lists what loads next. Fetched by an `import()` inside that file, it adds 0 bytes on all three. The switch will do the second.
 
 **R2, from the audit's verdict on the first cut:** letters behind a picture use codes 33 to 122, which PDFium, Poppler and pypdf all read back (tried on one sheet, a name and a table cell in Chinese). Tests now hold those codes, letters with a two-byte number, and a tag for each part of a font.
