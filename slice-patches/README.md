@@ -47,7 +47,7 @@ Each has a note saying what it does and what its test covers: `docs/plans/switch
 | ANSWER-CHECK-5 | `5fffec8c8ebc` | the same code |
 | ANSWER-CHECK-6 | `5d902fb2542a` | the same code |
 | ANSWER-CHECK-7 | `f6f5cc79013d` | the same code |
-| ANSWER-CHECK-8 | `fecd6fb4924f` | new cut after audit ten's changes; **not taken yet** |
+| ANSWER-CHECK-8 | `b0a9565f9bcd` | third cut, after audit ten's changes; **not taken yet** |
 
 **What differs, outside the switch ledger and the notes.** I compared every added and removed line.
 
@@ -260,9 +260,9 @@ Two points audit ten raised on ANSWER-CHECK-6 are closed here: "all points on or
 
 ## ANSWER-CHECK-8 (slice A5, part 8)
 
-The check now works out **answer boxes that state their own problem**: "√63 =", "x² + 4x − 5 =", or "Simplified" under one expression. On the same 1,826 questions, **311 are checked** (192 before), 1,515 need a look, none is refused.
+The check now works out **answer boxes that state their own problem**: "√63 =", "x² + 4x − 5 =", or "Simplified" under one expression. On the same 1,826 questions, **309 are checked** (192 before), 1,517 need a look, none is refused.
 
-1. **It works out the problem and the key itself.** Whole numbers and fractions are compared exactly. Letters are tried at 72 sets of numbers, some far larger than any in the problem. It shares no code with the marking.
+1. **It works out the problem and the key itself.** Whole numbers and fractions are compared exactly. Letters are tried at 120 sets of numbers, some far larger and some far smaller than any in the problem. A sum taken out of a square root is checked only between bars or raised to an even power. It shares no code with the marking.
 2. **Every sentence must be one it knows.** "0.75 =" may want 3/4, so any other sentence goes to the teacher. So does a label with other words in it ("Conjugate: 2 + √3 =").
 3. **A key that is not equal refuses the question,** and the reason names the box. A rounded key, a step in solving an equation, and a letter below zero go to the teacher.
 4. **"Checked" needs every box finished.** √72 = 3√8, 1/2 + 1/3 and 2(x² − 4) go to the teacher. So does the problem written again.
@@ -273,7 +273,9 @@ The check now works out **answer boxes that state their own problem**: "√63 ="
 
 **After audit ten's first reading.** Wrong keys that came out "checked" were found in four ways and unfinished ones in two, and two right keys were refused. All eight points are mended and each has a test. This lane found two more: a long decimal passed for √2, and a right key of −1/2 could be refused.
 
-**Gates.** Tree `fecd6fb4924f`. Ledger 0; the check is in no page. One number or sign changed in the 119 new questions' keys: 1,281 wrong keys, none stayed checked. Planted faults, lint, build and the full run of all fifteen: going now.
+**After the second reading.** 3x − 1 passed for √((3x − 1)²), because no number tried was near enough to zero. (−8)^(2/6) has two readings and is not read now. An answer format in words, a placeholder and a section title such as "Opposites" go to the teacher. So do |2x|, |−x| and 1.50.
+
+**Gates.** Tree `b0a9565f9bcd`. Ledger 0; the check is in no page. One number or sign changed in the 117 new questions' keys: 1,273 wrong keys, none stayed checked. 45 of 46 planted faults fail a test; no question reaches the other guard ("the marking takes a wrong answer"). Lint 0. The build and the full run of all fifteen: going now.
 
 ## CARDS-PREDICT (after CARDS-CORRECTIONS)
 
@@ -323,7 +325,7 @@ dc3352d3ea77279710bf732529a3e59325bc4d0cb7f6afdeb87daf0ec0b1a4e1  ANSWER-CHECK-4
 c2ec15b00235b210fab9d529d255e7e13b79e718fa6a50014831ae237115ac9e  ANSWER-CHECK-5.patch
 8f3d38ba48b2ebcf04bbbde70f75d4efa15572fd412117f82469555117d05bcc  ANSWER-CHECK-6.patch
 e7fdb9e60646c35cb0ec35cf713d3ef9f0b05dc590c647b4a32c14ffd6c35892  ANSWER-CHECK-7.patch
-73895623595f270c73bd5bb11f6c43249b0e3c483c7c958eb41d3a00a363f9d5  ANSWER-CHECK-8.patch
+a87985795e4464cf27c4398f8a4c2439579fa33e4cab9f53385ce2d11fa99016  ANSWER-CHECK-8.patch
 ```
 
 **The build, compared by file size (783 files).**

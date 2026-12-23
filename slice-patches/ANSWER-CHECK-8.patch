@@ -1,23 +1,23 @@
 diff --git a/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
-index 912e25f0f..b0bb8bfd4 100644
+index 912e25f0f..f558605d7 100644
 --- a/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"71c61062fbe36ea6","at":"+1,840 (added)","box":"c","what":"The answer check of an AI-written lesson (slice A5). No page and no function loads it yet"}
-+{"key":"6124730a3e5bb7f9","at":"+1,901 (added)","box":"c","what":"The answer check of an AI-written lesson (slice A5). No page and no function loads it yet"}
++{"key":"6078f4b358963951","at":"+1,905 (added)","box":"c","what":"The answer check of an AI-written lesson (slice A5). No page and no function loads it yet"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/lessonBoxes.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonBoxes.mjs.json
 new file mode 100644
-index 000000000..dee66b32f
+index 000000000..9def18bec
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/lessonBoxes.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"f88c55c5d316f795","at":"+1,599 (added)","box":"c","what":"The answer check of an AI-written lesson (slice A5). No page and no function loads it yet"}
++{"key":"f8dc73a054ff4117","at":"+1,623 (added)","box":"c","what":"The answer check of an AI-written lesson (slice A5). No page and no function loads it yet"}
 +]
 diff --git a/docs/plans/switch-ledger/notes/lesson-answer-check.md b/docs/plans/switch-ledger/notes/lesson-answer-check.md
-index a52c86f63..1578fd471 100644
+index a52c86f63..86488d0b1 100644
 --- a/docs/plans/switch-ledger/notes/lesson-answer-check.md
 +++ b/docs/plans/switch-ledger/notes/lesson-answer-check.md
 @@ -23,3 +23,20 @@
@@ -29,20 +29,20 @@ index a52c86f63..1578fd471 100644
 +
 +**Why.** Answer boxes are more than half of the questions in our lesson files. Until now every one needed a look. Many boxes say what they are about: "√63 =", "x² + 4x − 5 =", or "Simplified" under a sentence with one expression in it.
 +
-+**What it does.** `functions/shared/lessonBoxes.mjs` reads that expression and the key, works both out at 72 sets of numbers, and compares them. Whole numbers and fractions are compared exactly. Some of the numbers are far larger than any in the expression, because √((x + 400)²) is x + 400 until x is below −400. It shares no code with the marking. Text with two readings, such as 1/2x or √xy, is not read.
++**What it does.** `functions/shared/lessonBoxes.mjs` reads that expression and the key, works both out at 120 sets of numbers, and compares them. Whole numbers and fractions are compared exactly. Some of the numbers are far larger than any in the expression and some far smaller, because √((x + 400)²) is x + 400 until x is below −400. No list of numbers is sure to find every such place, so a sum taken out of a square root is checked only between bars, |x + 400|, or raised to an even power. It shares no code with the marking. Text with two readings, such as 1/2x or √xy, is not read.
 +
-+- **The sentence must be one it knows.** "0.75 =" may want 3/4 and "12 =" its prime factors, so a question is checked, or refused, only when every sentence in it is on a short list. The words before an expression in a label are on a list too: "Conjugate: 2 + √3 =" is not read.
++- **The sentence must be one it knows.** "0.75 =" may want 3/4 and "12 =" its prime factors, so a question is checked, or refused, only when every sentence in it is on a short list. The words before an expression in a label are on a list too: "Conjugate: 2 + √3 =" is not read. A placeholder, or an answer format in words ("as a power of 6"), goes to the teacher.
 +- A key that is not equal makes the question "could not be used", and the reason names the box. A key within one in a hundred goes to the teacher, because it may be rounded on purpose. So does a step in solving an equation, and any key when the letter is below zero.
 +- "Checked" needs every box worked out, equal and finished: no arithmetic left, roots and fractions in lowest terms, like terms together, factors that do not come apart again. The problem written again is never an answer. A key that is right only above zero needs the sentence to say so.
 +- The steps, the hints, the other choices and the listed mistakes are held against the mathematics too. If the marking takes the problem itself as the answer, the question goes to the teacher.
 +
-+**What it found.** In our lesson files 119 more questions are checked: 311 of 1,826, up from 192. None is refused. Changing one number or sign in the keys of those questions gave 1,281 wrong keys, and none stayed "checked".
++**What it found.** In our lesson files 117 more questions are checked: 309 of 1,826, up from 192. None is refused. Changing one number or sign in the keys of those questions gave 1,273 wrong keys, and none stayed "checked".
 +
 +**Box c.** Nothing loads these files yet, so no teacher or student sees a change.
 +
-+**The proof.** `tests/platform/lessonBoxes.test.mjs` and `lessonAnswerCheck.test.mjs`. 40 faults were put in one at a time and 39 turned a test red. The other is "the marking takes a wrong answer": no question found so far reaches it.
++**The proof.** `tests/platform/lessonBoxes.test.mjs` and `lessonAnswerCheck.test.mjs`. 46 faults were put in one at a time and 45 turned a test red. The other is "the marking takes a wrong answer": no question found so far reaches it.
 diff --git a/functions/shared/lessonAnswerCheck.mjs b/functions/shared/lessonAnswerCheck.mjs
-index fc5948013..9ca73bdf3 100644
+index fc5948013..5311e13f5 100644
 --- a/functions/shared/lessonAnswerCheck.mjs
 +++ b/functions/shared/lessonAnswerCheck.mjs
 @@ -26,6 +26,7 @@
@@ -53,7 +53,7 @@ index fc5948013..9ca73bdf3 100644
  import { halfPlane, holdsAt, pointsIn, regionOf, sameHalfPlane, wrongAbout } from './lessonHalfPlanes.mjs';
  import { linearSolutionOf, readNumber } from './lessonKeyChecks.mjs';
  import { isSupportedRadicalEquation } from './toolMath/algebra-relations/radicalEquationShape.mjs';
-@@ -121,7 +122,67 @@ const playBackBoxes = (question, boxes) => {
+@@ -121,7 +122,71 @@ const playBackBoxes = (question, boxes) => {
    if (several) return LOOK(`The marking takes more than one choice for "${several.label}": ${several.taken.join(', ')}.`, answer);
    const refused = boxes.flatMap((box) => box.keys.slice(1).filter((key) => !give({ ...first, [box.id]: key }).right));
    if (refused.length) return LOOK(`The marking does not take every answer it was told to take: ${refused.join(', ')}.`, answer);
@@ -66,14 +66,16 @@ index fc5948013..9ca73bdf3 100644
 + * One wrong key is enough to refuse the question. It is checked only when every box is worked out and finished.
 + */
 +const FIELD_READ_OR_HARMLESS = new Set(['id', 'label', 'type', 'options', 'choices', 'answer', 'acceptedAnswers', 'inputProfile', 'answerFormat', 'requiredSymbols', 'inputContract', 'gradingMode', 'optionRationales', 'answerForm',
-+  'numericTolerance', 'numberRules', 'equivalence', 'followThrough', 'toolProfile', 'placeholder', 'scoreWeight', 'partialCredit']);
++  'numericTolerance', 'numberRules', 'equivalence', 'followThrough', 'toolProfile', 'scoreWeight', 'partialCredit']);
 +/** Read here, or labels that say where an exam question came from. */
 +const READ_WITH_BOXES = ['answerFields', 'misconceptions', 'supportHints', 'directionSteps', 'calculatorPolicy', 'assessmentContext', 'assessedConstruct', 'taskType', 'representation', 'assessmentItemFormat',
 +  'ccmrChallengeTier', 'ccmrFamilyRole', 'ccmrAuthenticLanguage', 'ccmrSource'];
++/** "expression" says how to type an answer. "as a power of 6" says what to write, and so does any other value not on this list. */
++const PLAIN_FORMATS = { answerFormat: ['expression', 'number'], gradingMode: ['simplestRadicalForm', 'factoredForm'], answerForm: ['simplifiedPolynomial'] };
 +const workOutBoxes = (question, boxes, answer, takes) => {
 +  if (question.type !== 'multiAnswer') return LOOK(LOOK_AT_THE_KEY, answer);
 +  const known = knowsTheSentences(question.prompt);
-+  const steps = textsIn(question.directionSteps).join(' ');
++  const steps = textsIn([question.directionSteps, question.sectionTitle]).join(' ');
 +  const problems = boxes.map((box) => {
 +    const named = boxes.length === 1 ? '' : ` for "${box.label}"`;
 +    const source = problemOf(box.label, question.prompt, boxes.length);
@@ -95,7 +97,7 @@ index fc5948013..9ca73bdf3 100644
 +      if (isTheProblem(expression, read)) return LOOK(`The answer${named} is the problem written again. Please look at it.`, answer);
 +      const left = unfinished(read, { factor: asksToFactor(question.prompt, expression), from: expression });
 +      if (left) return LOOK(`The answer${named} is equal to ${source}, but it ${left}. Please look at it.`, answer);
-+      if (asksForAForm([question.prompt, box.label, ...textsIn([question.directionSteps, box.placeholder])].join(' '), read)) return LOOK(READ_THE_WORDS, answer);
++      if (asksForAForm([question.prompt, box.label, ...textsIn(question.directionSteps)].join(' '), read)) return LOOK(READ_THE_WORDS, answer);
 +    }
 +    const isEqual = (read) => judge(expression, read, positive) === 'same';
 +    for (const choice of list(box.choices).filter((one) => !box.taken.includes(one))) {
@@ -114,6 +116,8 @@ index fc5948013..9ca73bdf3 100644
 +  if (problem) return problem;
 +  const unread = multiAnswerFields(question).flatMap((field) => Object.keys(field).filter((key) => !FIELD_READ_OR_HARMLESS.has(key) && !isEmpty(field[key])));
 +  if (unread.length) return LOOK(`MathMaster worked this out. A box also has "${unread[0]}", which MathMaster does not read here. Please read it.`, answer);
++  const format = multiAnswerFields(question).flatMap((field) => Object.entries(PLAIN_FORMATS).filter(([key, known]) => !isEmpty(field[key]) && !known.includes(field[key])).map(([key]) => field[key]))[0];
++  if (format) return LOOK(`MathMaster worked this out. A box also asks for "${textsIn([format]).join(' ')}". Please read it.`, answer);
 +  const alone = shownAndNotAsked(question.prompt, boxes.map((box) => readMath(problemOf(box.label, question.prompt, boxes.length))));
 +  if (alone) return LOOK(`MathMaster worked out every box. The sentence also shows ${alone}, and no box says that it is about it. Please read the sentence.`, answer);
 +  const slip = textsIn([question.supportHints, question.directionSteps]).map(wrongEquality).find(Boolean);
@@ -124,10 +128,10 @@ index fc5948013..9ca73bdf3 100644
  const playBackOne = (question) => {
 diff --git a/functions/shared/lessonBoxes.mjs b/functions/shared/lessonBoxes.mjs
 new file mode 100644
-index 000000000..38cc2543a
+index 000000000..d2b863b81
 --- /dev/null
 +++ b/functions/shared/lessonBoxes.mjs
-@@ -0,0 +1,599 @@
+@@ -0,0 +1,623 @@
 +/*
 + * ANSWER BOXES THAT STATE THEIR OWN PROBLEM, WORKED OUT A SECOND WAY (slice A5, part 8, of
 + * docs/plans/2026-12-22-built-in-ai-design.md; used by lessonAnswerCheck.mjs). "√63 =", "(2 + √3)(4 − √3) =", "x² + 4x − 5 =".
@@ -268,6 +272,11 @@ index 000000000..38cc2543a
 +  }
 +  const tree = sum();
 +  if (next() !== undefined) stop();
++  // (−8)^(2/6) is ∛(−8) to one reader and the sixth root of 64 to another.
++  for (const node of everyNode(tree)) {
++    if (node.kind !== 'power' || node.to.kind !== 'quotient' || !isWhole(node.to.of) || !isWhole(node.to.by) || greatest(node.to.of.value, node.to.by.value) === 1) continue;
++    if (lettersIn(node.of).length || !(workOut(node.of, {}) >= 0)) stop();
++  }
 +  return tree;
 +};
 +
@@ -414,21 +423,26 @@ index 000000000..38cc2543a
 +};
 +
 +/**
-+ * Seventy-two sets of numbers with nothing special about them: 24 all above zero, then every mix of signs. A third are near zero, a
-+ * third as large as the numbers in the two expressions, and a third far past them: √((x + 400)²) is x + 400 until x is below −400.
++ * A hundred and twenty sets of numbers with nothing special about them: 40 all above zero, then every mix of signs. Some are about 1,
++ * some as large as the numbers in the two expressions and some far past them, and some as far below 1: √((x + 400)²) is x + 400 until
++ * x is below −400, and √((100x − 1)²) is 100x − 1 until x is below 1/100.
 + */
 +const setsFor = (expressions, letters, positive) => {
 +  const sizes = expressions.flatMap(({ tree }) => everyNode(tree)).filter(({ kind, value }) => kind === 'number' && value).map(({ value }) => value);
 +  const largest = Math.max(1, ...sizes);
-+  const tiers = [1, largest, (1 + largest ** 2) / Math.min(1, ...sizes)];
-+  if (tiers[2] > 1e12) return null;
-+  return Array.from({ length: 72 }, (_, row) => {
-+    const above = row < 24;
++  const farthest = (1 + largest ** 2) / Math.min(1, ...sizes);
++  // Too far apart to say that every size has been tried.
++  if (farthest > 1e12) return null;
++  const [large, far] = [largest, farthest].map((one) => BigInt(Math.ceil(one)));
++  const tiers = [[1n, 1n], [large, 1n], [far, 1n], [1n, large], [1n, far]];
++  return Array.from({ length: 120 }, (_, row) => {
++    const above = row < 40;
 +    return { above, values: Object.fromEntries(letters.map((name, place) => {
 +      const size = 0.35 + (((row + 1) * 0.6180339887 + (place + 1) * 0.7548776662 + row * place * 0.1732050808) % 1) * 2.4;
-+      const below = !above && !positive.includes(name) && ((row - 24) >> (place % 4)) % 2 === 1;
-+      const n = BigInt(Math.round(size * tiers[above ? row % 3 : Math.floor((row - 24) / 16)] * 97));
-+      return [name, fraction(below ? -n : n, 97n)];
++      const below = !above && !positive.includes(name) && ((row - 40) >> (place % 4)) % 2 === 1;
++      const [times, by] = tiers[above ? row % 5 : Math.floor((row - 40) / 16)];
++      const n = BigInt(Math.round(size * 97)) * times;
++      return [name, fraction(below ? -n : n, 97n * by)];
 +    })) };
 +  });
 +};
@@ -457,7 +471,19 @@ index 000000000..38cc2543a
 +  if (above.length < 4) return null;
 +  if (above.some(({ equal }) => equal === false)) return expression.letters.join() === answer.letters.join() ? 'different' : null;
 +  if (above.some(({ equal }) => equal === null)) return null;
-+  return tried.every(({ equal }) => equal) ? 'same' : 'aboveZero';
++  if (!tried.every(({ equal }) => equal)) return 'aboveZero';
++  return mayChangeSign(expression.tree, answer.tree) ? null : 'same';
++};
++/**
++ * √((x − 100)²(x − 101)²) is (x − 100)(x − 101) except from 100 to 101, and no list of numbers is sure to have one there. So when a
++ * sum with a letter in it is under an even root or between bars, a sum in the answer must be between bars too, or be raised to an even power.
++ */
++const mayChangeSign = (from, to) => {
++  const isOpenSum = (node) => node.kind === 'sum' && lettersIn(node).length > 0;
++  const guards = (node) => node.kind === 'size' || (node.kind === 'root' && node.index % 2 === 0) || (node.kind === 'power' && node.to.kind === 'quotient');
++  const openSums = (node) => (guards(node) || (node.kind === 'power' && isWhole(node.to) && node.to.value % 2 === 0) ? [] : [...(isOpenSum(node) ? [node] : []), ...partsOf(node).flatMap(openSums)]);
++  const squared = everyNode(from).some((node) => guards(node) && everyNode(node).some(isOpenSum));
++  return squared && openSums(to).length > 0;
 +};
 +
 +/* ------------------------------------------------- finished, or not */
@@ -599,7 +625,9 @@ index 000000000..38cc2543a
 +      if (new Set(kinds).size < kinds.length) return NOT_SIMPLEST; // 2x + 3x, 4 + 1.
 +      if (termsOf(node).some((term) => bare(term).kind === 'number' && bare(term).value === 0)) return NOT_SIMPLEST;
 +    }
-+    if (node.kind === 'size' && !lettersIn(node).length) return NOT_SIMPLEST;
++    // |−3|, |2x| and |−x|.
++    if (node.kind === 'size' && (!lettersIn(node).length || node.of.kind === 'minus' || factorsOf(node.of).some(isPlainNumber))) return NOT_SIMPLEST;
++    if (node.kind === 'number' && /\.\d*0$/.test(node.text)) return NOT_SIMPLEST; // 1.50
 +  }
 +  return null;
 +};
@@ -722,16 +750,16 @@ index 000000000..38cc2543a
 +};
 +/** An equation in the words: then a letter may stand for one number, and the two sides of a step are not two ways to write one thing. */
 +export const holdsAnEquation = (prompt) => /=|\bsolve\b|\bequations?\b/i.test(String(prompt ?? ''));
-+/** Words in a step that turn the expression into something else. */
-+export const turnsIt = (words) => /\b(?:reciprocal|conjugate|opposite|inverse|remainder|quotient|vertex|standard form|prime|convert|complete the square|double|half|twice|triple)\b/i.test(words);
++/** Words in a step or a title ("Opposites") that turn the expression into something else. */
++export const turnsIt = (words) => /\b(?:reciprocals?|conjugates?|opposites?|inverses?|remainders?|quotients?|vertex|standard form|prime|convert|complete the square|double|half|twice|triple)\b/i.test(words);
 +/** Is the key the problem written again? "17 ÷ 5 =" 17/5. */
 +export const isTheProblem = (expression, answer) => plain(expression.tree) === plain(answer.tree);
 +const plain = (node) => (node.kind === 'number' ? String(node.value) : node.kind === 'letter' ? node.name : `${node.kind}${node.index ?? ''}(${partsOf(node).map(plain)[['sum', 'product'].includes(node.kind) ? 'sort' : 'slice']().join(',')})`);
 diff --git a/tests/platform/lessonAnswerCheck.test.mjs b/tests/platform/lessonAnswerCheck.test.mjs
-index 725d4ba9d..7592c45e7 100644
+index 725d4ba9d..2206d063d 100644
 --- a/tests/platform/lessonAnswerCheck.test.mjs
 +++ b/tests/platform/lessonAnswerCheck.test.mjs
-@@ -357,6 +357,115 @@ test('what it cannot read says so: another kind of question, a version for each
+@@ -357,6 +357,121 @@ test('what it cannot read says so: another kind of question, a version for each
    says({ get type() { throw new Error('broken'); } }, 'needsYourLook', '', /could not check/);
  });
  
@@ -812,6 +840,7 @@ index 725d4ba9d..7592c45e7 100644
 +  says(asks(`Simplify $\\sqrt{(x - 400)^2}$.${any}`, [box('√((x − 400)²) =', '|x-400|')]), 'checked');
 +  says(asks('Simplify $\\sqrt{x^2y^2}$. Assume $x$ is negative and $y$ is positive.', [box('√(x²y²) =', 'xy')]), 'needsYourLook');
 +  says(asks('Simplify $\\sqrt{x^2}$. Assume the product $x$ is not a positive number.', [box('√(x²) =', 'x')]), 'needsYourLook');
++  says(asks('Simplify $\\sqrt{9x^2 - 6x + 1}$. Assume $x$ is positive.', [box('Simplified', '3x-1')]), 'couldNotBeUsed');
 +  // Right, and only a person can say so.
 +  says(asks('For $x < 0$, simplify $\\sqrt{x^2}$.', [box('√(x²) =', '-x')]), 'needsYourLook', undefined, /got something else/);
 +});
@@ -840,6 +869,11 @@ index 725d4ba9d..7592c45e7 100644
 +  says({ ...plain, misconceptions: [{ field: 'part0', match: ['2√(3)'], message: 'Look again.' }] }, 'needsYourLook', undefined, /calls 2√\(3\) a mistake/);
 +  says({ ...plain, misconceptions: [{ field: 'part0', match: ['3√2'], message: 'Look again.' }] }, 'checked');
 +  says({ ...plain, answerFields: [{ ...plain.answerFields[0], mystery: 'x' }] }, 'needsYourLook', undefined, /"mystery"/);
++  says({ ...plain, answerFields: [{ ...plain.answerFields[0], answerFormat: 'as a power of 6' }] }, 'needsYourLook', undefined, /"as a power of 6"/);
++  says({ ...plain, answerFields: [{ ...plain.answerFields[0], placeholder: 'the negative root' }] }, 'needsYourLook', undefined, /"placeholder"/);
++  says({ ...plain, title: 'Opposites' }, 'needsYourLook', undefined, /"title"/);
++  says({ ...plain, sectionTitle: 'Opposites' }, 'needsYourLook', undefined, /words may ask for something more/);
++  says({ ...plain, instructions: 'Opposites' }, 'needsYourLook', undefined, /words may ask for something more/);
 +  says(asks('Simplify $\\sqrt[3]{x^2}$. Write the answer as a radical.', [box('∛(x²) =', 'x^(2/3)')]), 'needsYourLook', undefined, /words may ask for something more/);
 +  says(asks('Evaluate $10^0$.', [box('10⁰ =', '1')]), 'needsYourLook', undefined, /takes 10⁰ itself/);
 +});
@@ -847,7 +881,7 @@ index 725d4ba9d..7592c45e7 100644
  test('a lesson: every question is listed, in order, and counted; and the lesson is not changed', () => {
    const lesson = [solve('3x + 6 = 21'), boxes({ id: 'a', label: 'Slope' }), { type: 'matrixLab' }].map((question, index) => ({ ...question, questionId: `q${index + 1}` }));
    const before = structuredClone(lesson);
-@@ -380,7 +489,7 @@ test('the lesson files in the repository: no question is refused its own answer'
+@@ -380,7 +495,7 @@ test('the lesson files in the repository: no question is refused its own answer'
      refused.push(...rows.filter((row) => row.status === 'couldNotBeUsed').map((row) => `${file}, question ${row.number}: ${row.reason}`));
    }
    assert.deepEqual(refused, []);
@@ -858,10 +892,10 @@ index 725d4ba9d..7592c45e7 100644
  test('a number is written the way a student types it', () => {
 diff --git a/tests/platform/lessonBoxes.test.mjs b/tests/platform/lessonBoxes.test.mjs
 new file mode 100644
-index 000000000..058a40c38
+index 000000000..82aa54748
 --- /dev/null
 +++ b/tests/platform/lessonBoxes.test.mjs
-@@ -0,0 +1,115 @@
+@@ -0,0 +1,122 @@
 +// THE READER UNDER THE ANSWER CHECK FOR BOXES (slice A5, part 8, of docs/plans/2026-12-22-built-in-ai-design.md.)
 +//
 +// functions/shared/lessonBoxes.mjs reads one expression, works it out and compares it with a key. It shares no code with the
@@ -891,7 +925,7 @@ index 000000000..058a40c38
 +});
 +
 +test('two readings, a unit, a word or a name for a rule: not read', () => {
-+  for (const source of ['1/2x', '3\\frac{1}{2}', '√xy', '√63x', 'x^1/2', '2^3^2', 'y⁵√y', '2 3', '6/3/2', 'a₅', 'f(2)', 'f(x)', '2i', 'e^x', 'log(x)', '5 miles', 'x +', '', '±3', '3 or 4', '{-1, 3}', '(2, 3)', 'x = 4', '3 ≤ x', '50%', '$5.00 each']) {
++  for (const source of ['(−8)^(2/6)', 'x^(2/4)', '1/2x', '3\\frac{1}{2}', '√xy', '√63x', 'x^1/2', '2^3^2', 'y⁵√y', '2 3', '6/3/2', 'a₅', 'f(2)', 'f(x)', '2i', 'e^x', 'log(x)', '5 miles', 'x +', '', '±3', '3 or 4', '{-1, 3}', '(2, 3)', 'x = 4', '3 ≤ x', '50%', '$5.00 each']) {
 +    assert.equal(readMath(source), null, source);
 +  }
 +});
@@ -911,10 +945,17 @@ index 000000000..058a40c38
 +  assert.equal(says('√(−4)', '2'), null);
 +  assert.equal(says('√2', '1.41421356237309504880'), null);
 +  // A value at two or three places only is not enough to go by.
-+  assert.equal(says('√(1 − xy)', '√(1-xy)'), null);
++  assert.equal(says('√(9 − 4x)√(4x − 7)', '√(9-4x)√(4x-7)'), null);
 +  assert.equal(says('√(−x²)', '5x'), null);
 +  assert.equal(says('√2 · 10^13 + 1', '√2 · 10^13'), null);
 +  assert.equal(says('√2 · √2 − 2', '0'), 'same');
++  // The sign changes very near zero, or in a narrow place that no list of numbers is sure to reach.
++  for (const [one, other] of [['√((3x − 1)²)', '3x-1'], ['√((100x − 1)²)', '100x-1'], ['√((x − 1/4)²)', 'x-1/4'], ['√((9x² − 1)²)', '9x^2-1'], ['√((x² − 1/9)²)', 'x^2-1/9'], ['√((x² − 0.01)²)', 'x^2-0.01']]) assert.notEqual(says(one, other), 'same', one);
++  assert.equal(says('√((100x − 1)²)', '100x-1'), 'different');
++  assert.equal(says('√((x − 100)²(x − 101)²)', '(x-100)(x-101)'), null);
++  assert.equal(says('√((x − 100)²(x − 101)²)', '|(x-100)(x-101)|'), 'same');
++  assert.equal(says('√((q³ + 5)⁴)', '(q^3+5)^2'), 'same');
++  assert.equal(says('9999999x', '9999999x'), null);
 +  assert.equal(says('|x − 1| + |x − 3|', '|2x-4|'), 'different');
 +  assert.equal(says('|x − 100| + |x − 300|', '|2x-400|'), 'different');
 +});
@@ -922,7 +963,7 @@ index 000000000..058a40c38
 +test('finished, or not', () => {
 +  const left = (source, options) => unfinished(readMath(source), options);
 +  for (const done of ['3√7', '-6', '7/3', 'x^(2/3)', 'x√(xy)/y^4', '2∛(9y)/(3y)', '6√3-6+9√5', '1/(8a^6)', '|x+8|', '(√3-1)/2', '10x^3-x^2+4x']) assert.equal(left(done), null, done);
-+  for (const more of ['√8', '√(x³)', '∛16', '⁴√4', '√(1/2)', '6/4', '1/√3', 'x^(-2)', '2^3', '(3x)^2', 'x·x²', '√2·√3', '2x+3x', '4+1', '2(x+1)', '5+(-3)', 'x+(-3)', '2x·(-y)', 'x-(-3)', '2(-3)', 'x/2+x/3', '(1/2)(1/3)', '(√3-1)/2+1', 'x^2/x', '(2x+4)/6', 'x^(2/4)', '1x', 'x+0', '7/1', '|-3|']) assert.ok(left(more), more);
++  for (const more of ['√8', '√(x³)', '∛16', '⁴√4', '√(1/2)', '6/4', '1/√3', 'x^(-2)', '2^3', '(3x)^2', 'x·x²', '√2·√3', '2x+3x', '4+1', '2(x+1)', '5+(-3)', 'x+(-3)', '2x·(-y)', 'x-(-3)', '2(-3)', 'x/2+x/3', '(1/2)(1/3)', '(√3-1)/2+1', 'x^2/x', '(2x+4)/6', '16^(2/4)', '|2x|', '|-x|', '1.50', '1x', 'x+0', '7/1', '|-3|']) assert.ok(left(more), more);
 +  const factor = { factor: true };
 +  for (const done of ['(x-2)(x+3)', '2(x+1)(2x+3)', '(x+6)^2', '3ab^2(1+5a+9b)', '(r+2s)(r+4s^2)', '(2c-g)(4c^2+2cg+g^2)', 'x^2+1']) assert.equal(left(done, factor), null, done);
 +  for (const more of ['2(x^2-4)', '(2x+2)(x+3)', '(x^2-9)(x+1)', '(x^3-8)(x+1)', 'x(x^2+x)', '(x^2-y^2)(x+y)', 'x^2-9', '(x^4+4)(x+1)', '(x+2)(x+3)·1']) assert.ok(left(more, factor), more);
