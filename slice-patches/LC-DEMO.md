@@ -28,7 +28,7 @@ Found by playing the games as a teacher from another district would, with 3 stud
 |---|---|---|---|---|
 | 1 | `LC-DEMO-01-UNTOUCHED-PAYS-NOTHING.patch` | `a0797030601f645edf13d2cb7c61afbb79204418` | `89fc1da8e8f597aa4978461dfa4a24ed2d2a4939` | `b8d556ac158ca98ba561903513eba703315e7ed3201e5a671fc68fbbf9842789` |
 | 2 | `LC-DEMO-02-QUESTION-MATERIAL.patch` | `f7b6c54c3695adfd1484c29d53c18828863a61d0` | `3fb75d8f256cf305c529f3623569002af6e34da8` | `29108cb4897a92e2405b9f7e0813513fd82df3678c908d7b82088ba8b834f648` |
-| 3 | `LC-DEMO-03-NEW-LEADER.patch` | `b382d93943d5c1e7697426a14c5a169f4d616ea7` | `43f91edf12be364e5b2f4f2b4bf9945c4aec439b` | `f98dc07e7d9465dbe6b0bb9308f0eec615af80297c97248dea5eb6d149d3382c` |
+| 3 | `LC-DEMO-03-NEW-LEADER.patch` | `2018f6838fc87a0f893e1903a1722113efe0ccad` | `9178aa6c63f0dd347eea327bef80dd3e9fb5a19d` | `5ae6a026be2a8e09fb7c98caa0b095dbcb8507065d8faee89001467b2fcaccf2` |
 | 4 | `LC-DEMO-04-PROJECTOR-DIALOG.patch` | `657fb98b48becbe83cc4a3fe5f4db17fda602bde` | `8144904c554a2a3e608b65a1b9fc08d39fa17875` | `3e85090f5252b97e7ddfcb9375a1638c41d1719b4820033a39d77556b68dde4b` |
 | 5 | `LC-DEMO-05-STUDENT-SCENE-TOP.patch` | `edb5d481e4c365900b0a3f59855f0d59c1e0b5c2` | `364b3f13856633c44e40ddfae6e9befd828572ea` | `4f570254b5ab338ba3e2d7e7a0e34b36e75d27a08db2d73b0dfe58da8c429128` |
 | 6 | `LC-DEMO-06-COUNTDOWN-CARD.patch` | `b1655a9f69cd19892baa5bb0b04c7920470ae9bd` | `a4b05c0a660727d05d1d2914ad452951488b7b51` | `5c44ba133368ea1e13a773fba63db30be8d8d2b213a67dce58bd2fdd1de328b4` |
@@ -48,6 +48,7 @@ Found by playing the games as a teacher from another district would, with 3 stud
 
 - **First full suite, on the first ten together:** 22,309 tests, 22,305 pass, 2 fail, 2 skipped. Both failures were tests that read the exact opening of the student page, which patch 5 had changed. Patch 5 now leaves that text as it was, and both tests pass unchanged.
 - **Final full suite, on all eleven stacked on the two landing files** (main `dc8f618d28a3`, tree `443021df0e3e`): 22,413 tests, 22,411 pass, 0 fail, 2 skipped.
+- **Audit eleven:** ten TAKE. Patch 3 needed one more test: a first row on 0 is no leader, even when nobody shares its rank. It was added after the full suite; no other line changed. They ran no browser, so the browser measurements are this lane's own.
 - **Lint:** no errors, on all of them together.
 - **Switch ledger:** passes for each patch alone and for all of them together.
 - **Red on main:** each test was run against main's code and failed, then passed with the fix. Patch 5's helper is a new file, so on main its test stops at the import. Patches 5, 6, 8 and 11 check the wording of the source, because the page needs a browser; 4, 5, 6, 11 and the title in 10 were measured in one.
