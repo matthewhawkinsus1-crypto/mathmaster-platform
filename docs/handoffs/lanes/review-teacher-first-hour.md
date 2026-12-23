@@ -526,6 +526,7 @@ Newest first. Raised only: nothing here is being fixed by this lane. "Finding" m
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 |---|---|---|---|---|---|
+| P72. A secure Test, a part with "First, show the step": take back a picked point, then pick another | The answer box opens again and takes the cursor, so keys pressed at that moment go into the answer and not into "Rise" | no | student | `src/components/question/RichQuestionRuntime.jsx:494` | the browser check's own sample Test |
 | P71. Home, Live Class, a student who logs out within seconds of answering (S76) | "Behind — 0 answered", "Behind the class on questions, not necessarily on understanding", and a button "Confirm off-task", of a student who had just finished the Warm-Up | yes | teacher, visitor | `src/App.jsx` (the presence effect) | made-up class of six on the emulators |
 | P70. Home, a new teacher's first morning, before any lesson exists | Six red tiles: "Not started", "Check the device and the sign-in", and "6 need a look" | yes | teacher, visitor | `src/platform/teacher/liveCoaching.js:61` | made-up class of six on the emulators |
 | P69. Student's panel, "Recent class-session summaries" | "0 active min of 1 elapsed · 1 answered · 100% correct" | no | teacher | `src/components/teacher/StudentProfileDrawer.jsx:329` | made-up class of six on the emulators |
@@ -620,7 +621,17 @@ Three CI jobs, 23 commands, each with CI's own command, sealed from the network,
 
 All nine patches applied unchanged (tree `2dcf1c27469b`; `tests/tools` and all 21 plain checks of `full-platform-suite.yml` exit 0 there). The audit then asked for one change in `live-room-counts-answers`, then `1b46c1f8bf5a`, so every check runs again on the new tree, **`c2aa1907607c`**. One sentence was added to that patch's note afterwards (`2c532d826727`); no code and no test. `tests/tools` and all 21 plain checks: 0. **Running:** the four unit shards, and the 77 browser jobs CI would run for these files, through the shared runner.
 
-**Results so far, tree `c2aa1907607c` on `c9734b4b6bbe`** (11:50 UTC): lint, builds, budget, `journeys.mjs` and unit shards 1 and 2 exit 0. Browser jobs that PASS: `browser-accessibility-keyboard-and-names`, `pass3-test-cycle-rich-tools`, `pass3-test-cycle-lifecycle`, `pass3-student-screens-2`. **`pass3-secure-screens`: one red not in the known table, cause being settled.**
+**Results so far, tree `c2aa1907607c` on `c9734b4b6bbe`** (13:10 UTC): lint, builds, budget, `journeys.mjs` and all four unit shards exit 0, 22,240 pass, 2 skipped. Browser jobs that PASS: `browser-accessibility-keyboard-and-names`, `pass3-test-cycle-rich-tools`, `pass3-test-cycle-lifecycle`, `pass3-student-screens-2`, `teacher`, `teacher-case-review`. **`pass3-secure-screens`** is red here by the rig's known row (the browser will not resize), and was once red by one line more, settled below. `app-urls` was red once, a page reload over 30 seconds while this lane ran extra browsers beside it: being run again.
+
+**The one line not in the known table: settled. A check's keys landed in the wrong box, on main alone too; the record was right.** `secureExamNavigation.mjs`, "phone step the record keeps the points beside the answers". A student takes back a picked point and picks another; the step is complete again, so the answer box opens again and takes the cursor (`RichQuestionRuntime.jsx:494`, `autoFocus` on the first part). The check was filling "rise" at that moment, about 80 thousandths of a second after the pick, and its "-2" went into the answer box. The rise box went on showing -1, and -1 was submitted. Seen once in 43 logged passes on main `c9734b4b6bbe` alone, 0 in 43 with the nine patches; without the log, ten each: main 0, patched 1. Not measured on a slow Chromebook. No product cure is cut.
+
+The check has a patch of its own, `secure-step-check-waits-for-the-cursor` (`1be9df0239c5`, HELD, on main `5e709c6d28ac`):
+
+| `stepJourney`, Chromebook and phone | Main's check | The new check |
+|---|---|---|
+| Main's app | 0 (red now and then, as above) | 0; then 43 phone passes in a row, 0 red. The old one was red 1 in 43, so that run alone proves little: the read-back is what does |
+| Planted: a corrected rise is dropped | 1, blamed on the record | 1, first at "the corrected rise and run are in their own boxes" |
+| Planted: the step reopens showing the old rise | **0, not seen** | 1, at "with its corrected rise and run" |
 
 ### On main `5e709c6d28ac` (#940, the newest)
 
