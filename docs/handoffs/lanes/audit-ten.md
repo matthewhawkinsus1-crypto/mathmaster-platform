@@ -38,6 +38,9 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Tool-sample 14, EMPTY-BOX-IS-EMPTY, second cut `1f2faadd45e9…`, on 13 | **TAKE only with its checks**: use 14b, the next row. My earlier TAKE missed two browser checks that this cut turns red. The lane's full run on tree `67803533c5dc` is clean, 22,313 tests, 0 fail, and 704 of 704 on the emulator. The older test is brought up to date and is no looser. The look of the screens is for audit eight. Replaces `c00a766f7982…` |
 | Tool-sample 14b `becf86958ff5…` in place of 14, or `9c3e72f1a798…` on top of #954; tree `e4f8b7afb528` | **TAKE**, final. Tests only, over 14. My full run on this tree is clean: 22,387 tests, 22,385 pass, 0 fail, 2 skipped. The line it owed is 14-FOLLOW-UP `363a592a43fd…`, tree `e99aeb9b904e`: **TAKE**, the same line I tested |
 | ROW-533-534, second cut `52bb841b56bb…`, on main `716113f5d045`, tree `2645da491ac0` | **TAKE**, once the lane's full run is clean and the owner says yes. What was owed is done. Replaces `55b685d7d8e8…`. Hosting only |
+| PR-959-THEN-FIX-TOOL-TEST `14c36660ad0b…`, on #959's head `81455e25d781`, tree `443052eec764` | **TAKE.** A test only. The tool-test job passes with it: 2,031 of 2,031 |
+| ANSWER-CHECK-8 `eb87ea63ee36…`, after ANSWER-CHECK-7, tree `a05c789b5274` | **TAKE WITH CHANGES**: it still says "checked" about some wrong keys. Nothing loads it, so no one is affected today |
+| PRECALCULUS-F2-UNIT-CIRCLE-FIXES `d5f767485681…`, tree `5627e75442f4` | **TAKE** for the marking, switch off. Final: the lane's full run is clean (22,317 tests, 0 fail). Screens are audit eight's |
 | Tool-sample 15, INVERSE-SAME-ALGEBRA `4be44ebf47ec…`, on 14 | **TAKE**, final. The lane reports the owner's yes (Q284), and the same full run is clean. It adds no wrong one |
 | Tool-sample 9, `81ffd12b78d2…`, on main `c9734b4b6bbe` and 7 | **TAKE**, final: the lane's full run is clean, 22,284 tests, 0 fail, and 704 of 704 on the emulator. The seventh cut, `6af33460aad5…`, with its ledger records written for the new main |
 | Tool-sample 4b, sixth cut `ed812357b79c…`, on 9, 1 and 3 | **TAKE**, final: the lane's full run is clean, 22,284 tests, 0 fail, and 704 of 704 on the emulator. The same file goes on the new main |
@@ -1245,6 +1248,30 @@ A test compares what four server calls answer, read and write with a recording m
 - **The second cut** (`95d7958ae83c…`, tree `671dfbf906f6`): `src` is the same; only the test page and its driver changed. Both faults that stayed green are now red, on a laptop and a phone.
 - **Collision:** PLANE-SPACE-6 and 7 and this one both change the ledger record `src/QuestionEngine.jsx.json`; whoever lands second writes it again. The tool-sample, built-in AI and blank-submit sets take it as it is.
 - **Not shown:** my try at a change from another device did not reach the open page.
+
+## PR-959-THEN-FIX-TOOL-TEST (`14c36660ad0b…`): TAKE
+
+- **Cause, reproduced:** #959 rewords one question, and `composedStageReasonAllowlist.test.mjs` found it by the old words. 16 of 17 pass before, 17 of 17 after. The whole tool-test job: 2,031 tests, 0 fail. Ledger 0.
+- **It still guards:** with the reason shown on a graph-feature step, and then on a point step, four tests go red each time, this one among them.
+
+## ANSWER-CHECK-8 (`eb87ea63ee36…`): TAKE WITH CHANGES
+
+- **On our lesson files it is right.** 122 more questions are checked than with part 7. I read all 122 and found no wrong key. None of the others changes.
+- **Wrong keys I wrote that come out "checked":**
+  1. Large and small numbers: 3^20 = 3486784402 (it is …401), 2^30 = 1073741825, 10^(-10) = 1/100000000000, and 7.0000000001 for 7.
+  2. √((x + 400)²) = x+400, with x any real number. No number it tries is that far below zero.
+  3. "Assume x is negative and y is positive": √(x²y²) = xy. It takes both as positive.
+  4. `3\frac{1}{2} =` with the key 3/2. It reads a mixed number as a product, and so refuses the right key `3\frac{1}{2}` for 7/2.
+- **Work not done that comes out "checked":** 1/2 + 1/3 = 1/2+1/3, x/2 + x/3 = x/3+x/2, 2(−3) = 2(-3), 17 ÷ 5 = 17/5 when the remainder is asked for, x² + 4x − 5 = x^2+4x-5 when vertex form is asked for, and 12 = 12 when the prime factorization is.
+- **Right keys it refuses:** √(x²) = -x for x < 0, and "Conjugate: 2 + √3 =" with 2-√3.
+- **Tests owed:** one for each group above. Two of my eight faults stay green: comparing at one place where it needs four, and passing a choice that it cannot read.
+- 197 of 197 nearby tests, lint 0, ledger 0 from main. The lane's full run is still to come.
+
+## PRECALCULUS-F2-UNIT-CIRCLE-FIXES (`d5f767485681…`): TAKE for the marking
+
+- **Marks:** every turn of up to three circles, in both units, with every choice of labels: the 1,146 questions read before and after get the same marks. Six are newly refused, the quarter turns with `quarters` labels, as the lane says.
+- **Import:** a quarter turn with no labels chosen is stored without any, reads as `none`, and is issued as `none`.
+- The test I asked for is in. 4 of 4 faults red; 27 of 27 tests; lint 0. I built it on my own copy of the stack: its code and test files are the lane's exactly. I left the docs out, so I did not check the ledger or the tree.
 
 ## ROW-533-534, second cut (`52bb841b56bb…`): TAKE
 
