@@ -6,14 +6,14 @@ Audits `claude/lane-worksheet-real-text`. Newest first. Made-up data only; every
 
 | What | Commit | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- | --- |
-| `PAPER-1-WRITER.R2.patch`: the writer, cut again | `slice-patches/` on the lane's branch | `64dd7fcb978956751cab3c3c9b134b1cc41052fb36dd8e8f6afb74cb366775eb` | `main` `2e9ff54b9927` | `4fff3dbd169b77f0647a3af66d489c1a4a303e8f` | **TAKE,** subject to my full suite, still running |
+| `PAPER-1-WRITER.R2.patch`: the writer, cut again | `slice-patches/` on the lane's branch | `64dd7fcb978956751cab3c3c9b134b1cc41052fb36dd8e8f6afb74cb366775eb` | `main` `2e9ff54b9927` | `4fff3dbd169b77f0647a3af66d489c1a4a303e8f` | **TAKE** |
 | `PAPER-1-WRITER.patch`: withdrawn by the lane | `slice-patches/` on the lane's branch | `d1921eaaa4466c5d0e161b9232e7d65404c7b1458db09a390529c1a28fc093c3` | `main` `2e9ff54b9927` | `841d2a327cc6bedcad5bcac0002dacb77e92ecee` | **TAKE WITH CHANGES:** one fault to mend. Its full suite was stopped when the patch was withdrawn |
 | The PDF writer and its fonts, called by nothing (commits `0e11584`, `723433d`; no patch file yet) | `723433dfe721` | no patch file yet | `main` `e9327740ce0d` | `567778b6bcb159fafa7ec01d142ab5190e98f65a` | **TAKE WITH CHANGES** |
 | Design, version 3, same file | `85280679dab8` | `4515eb321df8d32b8e2eecc1fa478a45f6cdf7671a9dfdd550f517fb71f045c2` | `main` `e9327740ce0d` | not a patch | **CONFIRMED,** with four things the patches must show |
 | Design, version 2, same file | `bc42c6f` | `59e38c9583dec15d051470cf1f3f96d8d019193da68c0e85a9ff3ffd95f3655a` | `main` `e9327740ce0d` | not a patch | **CONFIRMED WITH GAPS.** The red tests and the PDF writer can start |
 | Design, `docs/plans/2026-12-23-worksheet-real-text.md` | `f16ab5f176f8` | `bc55f5b1c8dbcb53a0cedb96a1bf86ed2b2b4a82716b3450bc1ca83010003feb` | `main` `e9327740ce0d` | not a patch | **CONFIRMED WITH GAPS** |
 
-## PAPER-1, second cut (R2): TAKE, subject to the full suite
+## PAPER-1, second cut (R2): TAKE
 
 The fault is mended as proposed, and nothing else in the writer changed. Nothing calls it yet, so nothing a person sees changes.
 
@@ -27,7 +27,7 @@ The fault is mended as proposed, and nothing else in the writer changed. Nothing
 | Ledger; lint; build and budget | exit 0; exit 0; within the baseline |
 | First load, by content | **0 bytes;** the built site is identical to `main`'s, file for file |
 | Server functions | none touched |
-| Full platform suite | still running |
+| Full platform suite, four shards | 22,200 tests, 22,196 pass, 0 fail, 4 skipped; all four exit 0. (Shard 1: 5,621 and 1 skipped. Shard 2: 5,506. Shard 3: 5,476 and 1 skipped. Shard 4: 5,593 and 2 skipped.) Two of the skipped need the database emulator, and two need old commits this copy does not hold |
 
 **Not run:** `npm run test:rules`, `npm run build:firebase`, the browser workflows, a PDF standard checker. PDFium was used by itself, not inside Chrome.
 
