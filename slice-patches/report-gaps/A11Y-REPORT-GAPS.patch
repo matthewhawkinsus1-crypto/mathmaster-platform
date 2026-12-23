@@ -459,12 +459,12 @@ index 000000000..375da220f
 +else console.log('accessibilityReportGaps: all checks passed');
 diff --git a/tests/platform/marksStopBlinking.test.mjs b/tests/platform/marksStopBlinking.test.mjs
 new file mode 100644
-index 000000000..9f1d9dab4
+index 000000000..a86efc61d
 --- /dev/null
 +++ b/tests/platform/marksStopBlinking.test.mjs
 @@ -0,0 +1,27 @@
 +// WCAG 2.1 2.2.2: what blinks or pulses on its own for more than five seconds needs a way to stop it. Nothing of ours
-+// has one, so nothing of ours pulses without end (2026-12-23: seven marks did).
++// has one, so nothing of ours pulses without end (2026-12-23: eight marks did).
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { readdirSync, readFileSync } from 'node:fs';
