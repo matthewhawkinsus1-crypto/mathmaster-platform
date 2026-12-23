@@ -40,6 +40,45 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-23 11:25 UTC: suites and plain checks on the new main, all green; the browser jobs are running
+
+**Tree:** all six held patches joined on `c9734b4b6bbe`, `8cefe98c456d3d9c6ebec2090a75599c7d4d31de`. The six were run together, not each alone. Nothing was red, so nothing had to be split.
+
+| command | exit code | count |
+| --- | --- | --- |
+| `npm run test:platform` | 0 | 22,248 tests: 22,246 pass, 0 fail, 2 skipped |
+| `node --test tests/tools/*.test.mjs` | 0 | 2,029 tests: 2,029 pass, 0 fail |
+| `npm run release:path:verify` | 0 |  |
+| `node scripts/build-algebra-fidelity-v2-production-seeds.mjs --check` | 0 |  |
+| `node scripts/audit-algebra1-path-release-authority.mjs --strict` | 0 |  |
+| `node scripts/audit-challenge-dok-difficulty-v2.mjs --strict` | 0 |  |
+| `node scripts/audit-challenge-quality-v2.mjs --strict` | 0 |  |
+| `node scripts/audit-algebra-challenge-dok-difficulty.mjs` | 0 |  |
+| `node scripts/build-digital-sat-v2-1.mjs --release --check` | 0 |  |
+| `node scripts/build-act-v2-1.mjs --release --check` | 0 |  |
+| `node scripts/build-tsia2-v2-1.mjs --release --check` | 0 |  |
+| `node scripts/build-ccmr-v2-1-production-release.mjs --check` | 0 |  |
+| `node scripts/build-tsia2-production-seed.mjs --check` | 0 |  |
+| `npm run validate:authoring-v5` | 0 |  |
+| `npm run audit:assignment-authoring-boundary` | 0 |  |
+| `npm run audit:legacy-assignment-source` | 0 |  |
+| `npm run audit:theme-colors` | 0 |  |
+| `npm run audit:answer-acceptance` | 0 |  |
+| `npm run build` | 0 |  |
+| `node scripts/check-first-load-budget.mjs --report` | 0 |  |
+| `npm run build:firebase` | 0 |  |
+| `npm run lint` | 0 |  |
+| `npm run ledger:switches -- --base origin/main` | 0 |  |
+| `npm run test:my-path-journey:emulator` | 0 | emulator; 12 tests, 12 pass |
+
+**Main alone, new base:** main's own CI run on `c9734b4b6bbe` (51305968648) was still queued at this time, so there is no main-alone leg to cite yet for this base.
+
+**Emulator suites of CI's full-platform-suite:** only my-path-journey was run, because Q253 changes `functions/lib/weeklyPathServerPlan.js`. The others are left to CI.
+
+**The preview, `6816b351a`:** the given week's own check, `node tests/browser/accessibilityTeacherStudentDetailTabs.mjs`, on laptop and phone. With the preview's own app code: exit 1, at D7 only (teacher "0 of 4", grade 0; student's page "2 of 3", 67.33). With the three patches, tree `7b11144f1ebfa3e110121ba7e7041b4e0f5f80d3`: exit 0. The demo sample lane also saw the row right on the preview's own build. When the patch lands there, one line must leave the waiting list in its `demoEveryScreen.mjs` in the same landing.
+
+**Still running:** 48 browser jobs, 193 commands, on the six-patch tree. No patch is READY until they end.
+
 ## 2026-12-23 11:00 UTC: the forms for the preview, head `6816b351a`
 
 **Order on the preview:** given week, then the teacher's heading on top of it; the planned list goes anywhere. All three applied: tree `7b11144f1ebfa3e110121ba7e7041b4e0f5f80d3`, ledger exit 0, 570 near tests pass.
