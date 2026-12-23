@@ -348,7 +348,7 @@ The district's administrator gets a list for its own district, with one plain re
 
 ### Shared family computers
 
-Children and parents often use the same computer. MathMaster keeps one sign-in for the whole website in a browser, so a parent signing in could end a child's session in the middle of work. This was read in the code, not tried.
+Children and parents often use the same computer. By default a sign-in lasts for one browser tab, so the two would not meet. But it is shared by every tab when a student chose "Keep me signed in" or came from Google Classroom (`src/auth/authService.js:86-101`). Then a parent signing in could end the child's session in the middle of work. This was read in the code, not tried.
 
 - The families page keeps its sign-in **separate** from the student's and teacher's.
 - It ends when the browser closes. There is no "keep me signed in."
