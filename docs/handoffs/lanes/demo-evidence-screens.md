@@ -2,6 +2,26 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 23 December 2026: the three simulator and Honors patches, cut again after audit two
+
+**Use these hashes, not the ones further down.** Audit two (`claude/lane-audit-two` @ `b41bec610`): the bench TAKE WITH CHANGES, Submit TAKE, Honors TAKE. Each still waits for the owner's yes.
+
+Base: `main` `44403d0d1fe9`.
+
+| Patch | sha256 | Tree after |
+| --- | --- | --- |
+| `QUESTION-BENCH-READS-SECTIONS` | `222d86a4df3dcc739c8d4f21a436662948c1b67afff178184699330ff333f438` | `6eccecfc1dad6ec92b83756d41b491cdc60b0d24` |
+| `QUESTION-BENCH-SUBMIT-COUNTS`, on the bench | `faf3efd6cff0e6eafe22aa6764ca067a7589885b950335b3f338f4547030116d` | `795fd60c7f6e15ad2c9fc34841add7e0934aec84` |
+| `HONORS-MIX-READS-SECTIONS`, alone | `aa73e0debb1b599b3c50ade6ecc10d9414d81b65809f0acaca6fe30c43a07b84` | `04d857b59f2a2d1a901ddbe90d9b803c1a62e04f` |
+
+All three together: `acb3f9ec7458dd7843413a1a92679adc557a60c2`.
+
+**What changed since the audit, in the bench patch only**
+- A question built from a family is listed with its numbers too. It read "Solve {{equation}}". My own check missed it: it filled in every question, where the code filled in only one of the two kinds.
+- Two new tests: the family question's label has the numbers the bench draws, and a question is prepared as a student's page prepares it. The second closes the fault the audit planted that stayed green. Both go red without their line.
+
+**Ran on this cut:** the ledger, exit 0 for each and for all three; the new tests and the simulator's existing ones, 27 of 27. **Owed:** lint, build, the byte measure, the screen and the full suite.
+
 ## 23 December 2026: TEKS & Mastery counts what a student submitted (HELD patch)
 
 **For the owner, in one sentence:** no grade changes; mastery and Item Analysis stop counting a question a student has only started.
@@ -45,7 +65,7 @@ Left out only when **all** are true: the record says "attempted", it holds 0 tri
 | On screen, in the made-up school behind the block | Algebra I Period 1: the three students who read 64.5, 64.5 and 76.8 read 100%. Item Analysis reads 8 and 3 answers and 1 try each ([picture](demo-evidence-screens/21-item-analysis-after.jpg)) |
 | Switch ledger, lint, build, first-load check | Exit 0 each |
 | First load, by content, names held still | 0 bytes more: 135,291, 698,395 and 808,961. No first-load file changed |
-| Full platform suite, alone, four shards | **Still running.** Not ready for the audit until its counts are here |
+| Full platform suite, alone, four shards | Run on tree `1430e2101`: 22,160 run, 22,157 pass, **1 fail**, 2 skipped. The failure was a test that pinned one line of the screen's code word for word (`serverMasteryRecord.test.mjs`). What it protects still holds, and it is rewritten to check that. **The patch file here is the cut before that change; a new one follows** |
 
 **One student's level changes** in the made-up class, from Meets to Insufficient: only two submitted questions are left, which is the rule for too little work.
 
@@ -353,6 +373,7 @@ No test suite, lint, build of `main`, emulator or first-load measure: no product
 
 ## Verdicts and rulings received
 
+- **23 December 2026, 03:08 UTC, the lanes lead, with audit two's verdicts:** bench TAKE WITH CHANGES (one line and a test), Submit TAKE, Honors TAKE. Cut all three again on `main` `44403d0d1fe9`.
 - **23 December 2026, 02:19 UTC, the lanes lead:** the miscounted tries: "yes, cut it your way, as a HELD patch on main 06dfdc16382a: leave the shared reader (masteryEngine.js:173) alone". Settle first what else can hold 0 tries, and test it.
 - **23 December 2026, 02:16 UTC, the lanes lead:** the three patches go to audit two. "On Track": not to be cut here; the note is offered on the lead's board. Open the Submit fix on screen. Say whether the miscounted tries is a fault on `main`.
 - **23 December 2026, 01:29 UTC, the lanes lead:** "YES, cut the Question bench Submit fix" as its own patch on the bench patch. The size of the miscounted tries goes on the page. Deliver when the suite and lint are in.

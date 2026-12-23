@@ -1,6 +1,6 @@
-From 8d84f7c937e5473dc9af6d94d42f8c127670eb3e Mon Sep 17 00:00:00 2001
+From 9d209e0192d923697ff27d7c730323e4af208453 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 01:24:07 +0000
+Date: Wed, 23 Dec 2026 03:09:49 +0000
 Subject: [PATCH 1/2] The Path Simulator's Question bench opens on today's
  lessons
 
@@ -8,10 +8,10 @@ It looked for an older list of questions, so with a full Library it said no assi
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
 ---
- .../notes/question-bench-reads-sections.md    | 11 +++
- src/components/teacher/PathSimulator.jsx      | 32 +++++--
- .../questionBenchReadsSections.test.mjs       | 94 +++++++++++++++++++
- 3 files changed, 130 insertions(+), 7 deletions(-)
+ .../notes/question-bench-reads-sections.md    |  11 ++
+ src/components/teacher/PathSimulator.jsx      |  32 ++++-
+ .../questionBenchReadsSections.test.mjs       | 132 ++++++++++++++++++
+ 3 files changed, 168 insertions(+), 7 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/question-bench-reads-sections.md
  create mode 100644 tests/platform/questionBenchReadsSections.test.mjs
 
@@ -33,7 +33,7 @@ index 000000000..6bc136259
 +
 +Held by `tests/platform/questionBenchReadsSections.test.mjs`.
 diff --git a/src/components/teacher/PathSimulator.jsx b/src/components/teacher/PathSimulator.jsx
-index 076dcbee0..a117567f2 100644
+index 076dcbee0..a315bd8f5 100644
 --- a/src/components/teacher/PathSimulator.jsx
 +++ b/src/components/teacher/PathSimulator.jsx
 @@ -1,5 +1,6 @@
@@ -80,7 +80,7 @@ index 076dcbee0..a117567f2 100644
    const question = assignment?.questions?.[questionIndex] || null;
 +  // A question whose numbers are generated is listed with its numbers in, as the bench draws it, not as its template.
 +  const questionLabels = useMemo(() => (assignment?.questions || []).map((item) => (
-+    String((item?.generator && generateQuestion(item)?.prompt) || item?.prompt || item?.type || '').slice(0, 60)
++    String(((item?.generator || item?.questionFamily) && generateQuestion(item)?.prompt) || item?.prompt || item?.type || '').slice(0, 60)
 +  )), [assignment]);
    const teksCodes = useMemo(() => getQuestionPrimaryTeksCodes(question), [question]);
  
@@ -113,10 +113,10 @@ index 076dcbee0..a117567f2 100644
            </label>
 diff --git a/tests/platform/questionBenchReadsSections.test.mjs b/tests/platform/questionBenchReadsSections.test.mjs
 new file mode 100644
-index 000000000..c07786357
+index 000000000..d461a0405
 --- /dev/null
 +++ b/tests/platform/questionBenchReadsSections.test.mjs
-@@ -0,0 +1,94 @@
+@@ -0,0 +1,132 @@
 +// THE PATH SIMULATOR'S QUESTION BENCH OPENS ON TODAY'S LESSONS.
 +//
 +// Lessons published today keep their questions in sections. The bench looked for the older flat list, so with a Library
@@ -173,6 +173,44 @@ index 000000000..c07786357
 +  assert.deepEqual(options(chooser(view, 'Question')), ['1. Solve $2x = 12$.']);
 +});
 +
++test('a question built from a family is listed with the numbers the bench draws', async () => {
++  const { generateQuestion } = await loader.ssrLoadModule('/src/problemGenerator.js');
++  const family = {
++    questionId: 'f1', type: 'stepAlgebra', prompt: 'Solve {{equation}}.', dok: 1, difficultyBand: 1,
++    questionFamily: { id: 'linear.twoStepEquation', version: 2, constraints: { distribute: false, solutionRange: [-9, 9] } },
++    alignments: [{ framework: 'teks', code: 'A.5A', role: 'primary' }],
++  };
++  const view = open([{ ...lesson, sections: [{ id: 'pr', role: 'practice', questions: [family] }] }]);
++  press(view, 'Question bench');
++  press(view, 'Start simulation');
++  const [label] = options(chooser(view, 'Question'));
++  assert.doesNotMatch(label, /\{\{/);
++  // The bench gives the question no key of its own, so the numbers drawn are the ones made without one.
++  const drawn = findElement(view.output, (node) => node.props.draftKey === 'simulator-today-0').props;
++  assert.equal(drawn.generationKey, undefined);
++  assert.equal(label, `1. ${generateQuestion(drawn.question).prompt}`);
++});
++
++test('a question is prepared as a student\'s page prepares it', () => {
++  // A stored question whose workflow still holds a graph it never asks for, which the student's page takes out.
++  const stale = {
++    questionId: 's1', type: 'relationshipModel', prompt: 'Classify the relationship and state the domain.',
++    studentActions: ['classifyContinuity', 'stateDomain'], recipe: { name: 'functionModeling', ask: ['continuity', 'domain'] },
++    workflowProvenance: { source: 'recipeExpansion', recipeName: 'functionModeling', generatorVersion: 0 },
++    workflow: [
++      { id: 'continuity', kind: 'classification', choices: ['discrete', 'continuous'] },
++      { id: 'graph', kind: 'graphConstruction', graphMode: 'studentSelected' },
++      { id: 'domainDiscrete', kind: 'domainInput', notation: 'set' },
++    ],
++    grading: { continuity: 'discrete', domainDiscrete: '{0,1,2}' },
++  };
++  const view = open([{ ...lesson, sections: [{ id: 'cw', role: 'classwork', questions: [stale] }] }]);
++  press(view, 'Question bench');
++  press(view, 'Start simulation');
++  const drawn = findElement(view.output, (node) => node.props.draftKey === 'simulator-today-0').props.question;
++  assert.deepEqual(drawn.workflow.map((stage) => stage.id), ['continuity', 'domainDiscrete']);
++});
++
 +test('the chosen question is the one drawn, and an outcome is kept against that question', () => {
 +  const view = open([lesson]);
 +  press(view, 'Question bench');
@@ -215,9 +253,9 @@ index 000000000..c07786357
 2.43.0
 
 
-From 87529c2d9a4c87b86344a53c67a481783009625a Mon Sep 17 00:00:00 2001
+From b2e50858e3070e91460fe184b96b8a13cccbfe29 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 01:24:08 +0000
+Date: Wed, 23 Dec 2026 03:09:50 +0000
 Subject: [PATCH 2/2] Ledger: the Question bench opens on today's lessons
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
@@ -228,19 +266,19 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
 
 diff --git a/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
 new file mode 100644
-index 000000000..4ace39f40
+index 000000000..ac5f8081f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
 @@ -0,0 +1,10 @@
 +[
 +{"key":"09d3c699ac238d9e","at":"+216,5","box":"a","what":"the Question bench opens on today's lessons, for the owner's yes (notes/question-bench-reads-sections.md)"},
-+{"key":"802fb51f2640d39b","at":"+186,4","box":"a","what":"the Question bench opens on today's lessons, for the owner's yes (notes/question-bench-reads-sections.md)"},
 +{"key":"89c63f8a9ab9af7d","at":"+3","box":"a","what":"the Question bench opens on today's lessons, for the owner's yes (notes/question-bench-reads-sections.md)"},
 +{"key":"91cb1a0c3001efbf","at":"+112","box":"a","what":"the Question bench opens on today's lessons, for the owner's yes (notes/question-bench-reads-sections.md)"},
 +{"key":"925fdd17dd893150","at":"+114","box":"a","what":"the Question bench opens on today's lessons, for the owner's yes (notes/question-bench-reads-sections.md)"},
 +{"key":"acf8a92b9d71f1d3","at":"+175,10","box":"a","what":"the Question bench opens on today's lessons, for the owner's yes (notes/question-bench-reads-sections.md)"},
 +{"key":"af1185a442ee7508","at":"+929,2","box":"a","what":"the Question bench opens on today's lessons, for the owner's yes (notes/question-bench-reads-sections.md)"},
-+{"key":"f04238b040707eeb","at":"+25","box":"a","what":"the Question bench opens on today's lessons, for the owner's yes (notes/question-bench-reads-sections.md)"}
++{"key":"f04238b040707eeb","at":"+25","box":"a","what":"the Question bench opens on today's lessons, for the owner's yes (notes/question-bench-reads-sections.md)"},
++{"key":"ff6cabee8e3fc4ec","at":"+186,4","box":"a","what":"the Question bench opens on today's lessons, for the owner's yes (notes/question-bench-reads-sections.md)"}
 +]
 -- 
 2.43.0
