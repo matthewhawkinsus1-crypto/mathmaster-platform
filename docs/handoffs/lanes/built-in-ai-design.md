@@ -50,12 +50,10 @@ The repository's document tests (171 files that name `docs/handoffs` or `docs/pl
 
 Both come from decisions of 23 December 2026. Neither is on `main` yet.
 
-1. **A secure Test on hold** (`slice-patches/secure-test-on-hold/`): "This Test is on hold until its questions have new numbers, so that no student can have seen them before. Please use another Test for now."
+1. **A secure Test on hold** (`slice-patches/secure-test-on-hold/`): "This Test is on hold until its questions have new numbers, so that no student can have seen them before. No student can start it or its Retest, even on a Test day already set. Please use another Test for now." A **student** reads: "This Test is on hold, so you cannot start it or its Retest right now. Your teacher will tell you what to do next. All the work you have done is saved."
 2. **A question MathMaster cannot mark, in a Test** (Q262, `slice-patches/test-server-marked-only/`): "Question 3 (Test Q3) cannot be in a Test: MathMaster cannot check its answer, so the score would come from the student's device. Use another question type, or move this question to Classwork or Practice." For a question written in the student's browser it ends: "Use a Question Family, write one question with its answer, or move this question to Classwork or Practice." An Exit Ticket and a Quiz say the same, by the blank-submit lane's patch.
 
-Bringing back an archived Test, and adding a class or a student, are refused with the first sentence too.
-
-**What the hold does not stop:** a Test day already set, and the Retest for a student who has taken or missed the Test. A teacher can take a day away.
+**What goes on:** a student who has already started finishes, results stay open, and Corrections go on. An archived Test can be restored. **When the hold ends,** a Test day that passed counts as missed, so the teacher sets a new day for a class that should take the Test itself.
 
 ## Waiting on the owner
 
