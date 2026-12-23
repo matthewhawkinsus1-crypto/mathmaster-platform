@@ -2,6 +2,43 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Teacher data, batch six: five small patches (23 December 2026)
+
+**Covers:** branch `claude/lane-polish-fixes-teacher-data` at `6f6667943`. I rebuilt every tree from scratch, and all five are the lane's.
+
+| Patch | sha256 | Applied on | Tree | Verdict |
+| --- | --- | --- | --- | --- |
+| `FAILURE-NOTICES-NOT-READ` | `092fae713174` | main `2e9ff54b9` | `bd1e32064cb5` | **TAKE once the owner says yes** |
+| `GRADE-EXPORT-NEEDS-REVIEW-WORDS` | `04d7f9cd05b4` | main `2e9ff54b9` | `26928334a411` | **TAKE once the owner says yes** |
+| `GRADE-EXPORT-OPEN-GRADES-NAMES` | `5b5abcc081f2` | main `2e9ff54b9` | `3445570584ad` | **TAKE** |
+| `ACTION-CENTER-STILL-CHECKING-AFTER-GROUP-4` | `e4a1e109293b` | landing order, tree `9408bf36a180` | `b522930b17bf` | **CONFIRMED** (from `4a9b612b`) |
+| `ACTION-CENTER-WORDS-AFTER-GROUP-4` | `7ce4c36f7a96` | landing order, tree `9408bf36a180` | `57eb925cd661` | **CONFIRMED** (from `7b20df2d`) |
+
+The landing order is main `2e9ff54b9`, the eight landing files, `ACTION-CENTER-PHONE-ROWS-AFTER-GROUP-4` (`c74ca738`) and `BELL-SCHEDULE-PHONE` (`8c5e8caa`).
+
+**Questions for the owner**
+
+1. Failure notices, for a class TEAMS has not been read for: may the page stop saying "No student is below 70 in TEAMS." and stop counting "0 students"?
+2. Grade Export, for a lesson with some final grades and at least one missing: may the line read "At least one final grade is missing. Open the grades to check." in place of "No finalized grade could be produced yet."?
+3. The two Action Center patches are the changes already put to the owner; they need no new question.
+
+**What I found**
+
+- **Failure notices.** Before, the page said a class was not read and then said nobody was failing. Now it says only the first. When TEAMS was read, the words and the count are main's.
+- **One case is left, the same on main.** A class linked to two TEAMS sections, one read with everyone passing and the other never read, still says "No student is below 70 in TEAMS." The students of the other section are only in the folded "Not listed" line. The page is not told that a section was not read, so this patch cannot cure it. It is worth a patch of its own; it does not hold this one.
+- **Needs review.** The new sentence shows only when the lesson has at least one final grade, and every way into it there has one missing or in review. With none, the old sentence stays.
+- **Open grades.** Only the name a screen reader hears changes. It begins with the words drawn on the button.
+- **The two on the landing order.** Compared line by line with what I read before. Still checking: code and tests the same, only the ledger records are new. Words: the same words, on the table lines as the landing rewrote them, and the test reads those lines. If both land, the second needs its ledger record cut again, as the lane says.
+
+**What I ran**
+
+- Tests, with the related Grade Export and notice tests: 203, 200 and 199 pass on the first three, 44 and 21 on the landing pair; 0 fail.
+- Switch ledger: exit 0 on each.
+- My own breaks, all red: the "no averages" half of the rule taken out (1 fail); the new sentence shown always (1); the class dropped from the button's name (1); an older read allowed to count (1), a failed read not noted (10), and a server refusal treated as a failure (2) in still checking; the raw status word drawn (1).
+- First load by content, names held still: the first three and Action Center words, 0 bytes on sign-in, student home and teacher home. Still checking: sign-in 0, student home 1 less, teacher home 1,775 less.
+- In a browser at 1366 by 768, outside network blocked and logged, main beside patch. Made-up school, side menu, Grade Export: 7 "Open grades" buttons had one name between them on main and have 7 now, and pressing one opens the same class's grades. Side menu, Action Center: the last heading reads "Where to finish it" with the patch. Failure notices test page, set to a class not read: main says "0 students" and "No student is below 70 in TEAMS."; the patch says neither. The lane's browser test of that page passes.
+
+**Not run by me:** the full platform suite and the emulator suites. The lane reports 22,303 run, 0 fail, 2 skipped on the five joined, emulators not run. The made-up school has no lesson that reaches the new "Needs review" sentence, so I saw that one in tests only.
 ## The five demo evidence patches: the suite that was owed has come
 
 The lane reports its full suite on main `2e9ff54b9927` with its twelve standing patches together (tree `8c38a1de3e33`): 22,213 run, 22,211 pass, 0 failed, 2 skipped because they need an emulator. It is the lane's run, not mine, and it is of the twelve together, not of each alone. The five are in it at the hashes I took or confirmed: `f260c7b2afe4`, `e0e46bc785b5`, `8b58c8910835`, `44bcbaf63bb8`, `6e6012fd32a1`.
