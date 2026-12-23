@@ -204,8 +204,12 @@ export const classifyCapturedSubmission = ({
    * makes the work ineligible, and that is a proof — so it retires.
    *
    * A Warm-Up the teacher had reopened is a live credit window even when the
-   * assignment's own cutoff has passed, which is why it overrides.
+   * assignment's own cutoff has passed, which is why it overrides. Null is a
+   * reopen the assignment no longer keeps the time of: the work is kept.
    */
+  if (assignmentClosedAtCapture === true && teacherReopenedWarmupAtCapture === null) {
+    return outcome(SUBMISSION_DISPOSITION.NEEDS_REVIEW, 'section-close-time-unknown');
+  }
   if (assignmentClosedAtCapture === true && teacherReopenedWarmupAtCapture !== true) {
     return outcome(SUBMISSION_DISPOSITION.PERMANENTLY_INVALID, 'assignment-closed-at-capture');
   }
