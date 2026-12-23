@@ -64,7 +64,7 @@ Claimed 2026-12-23 00:49 UTC. **Cut since, with the lead's word, 2026-12-23 01:3
 | --- | --- | --- |
 | Words garbled, of 215 | 121 | 1 ("logs") |
 | Marked differently, of 1,933 typed answers | | 20, all wrong to right |
-| Right to wrong | | 0 |
+| Right to wrong | | 0 of these. **Not true in general:** the audit found "times", now kept |
 
 **It cannot keep the graded value the same, and I want that said plainly.** What the box shows and what it sends are one thing: "40 visitors" is sent today as `40visit\lor s` and would be sent as `40visitors`. There is no separate display code to change. The marking reads that text with its own code on the server. What stays the same is the verdict: nothing that was right becomes wrong. The 20 that change are a right number with the box's own unit, as the owner's Q154 asks. With the unit patch in place, 12 change.
 
@@ -121,6 +121,10 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 **A shuffle will not repair this one.** In the district DOL 2 test the answer to these boxes is the same in all 64 versions: `q01` association Yes and causation No; `q07` both comparisons `≤`, and `y`; `q11` `x`; `q12` A and C a function, B not. Two students with different versions have the same answers there. That is content, for a ruling.
 
 ## Latest, newest first (UTC from the clock)
+
+- **2026-12-23 03:00 UTC: NUMBER-BOX-KEEPS-TYPED-WORDS, audit verdict on `01cc006f…`: take with one change. Made.** My claim that no answer becomes wrong was false: "1.5 times 10^3" and "3 times pi" were right on main and wrong with the patch. "times" stays a sign now.
+  - I checked every other shortcut word the same way, 174 of them in 21 number forms. Two more forms of "times" would have been lost and are kept. What is still lost is a Greek letter typed by name where the answer is that letter; no number box in the content has one.
+  - New file `6c08c163…`, on main `06dfdc163`; the CI patch is unchanged and applies on it. Its full suite is running, alone; I stopped the one on the old cut after 2 clean shards.
 
 - **2026-12-23 01:42 UTC: the number-box patch is now two.** The workflow and `scripts/lib/ciAreas.mjs` are the integrator's files, so they are out of NUMBER-BOX-KEEPS-TYPED-WORDS (now `01cc006f…`) and in a small patch of their own, NUMBER-BOX-KEEPS-TYPED-WORDS-CI (`f3568bda…`), for the lead to put to the integrator. No product code and no test changed. The full suite goes on: it runs on `e2206e884`, the same code with the CI lines still in.
 

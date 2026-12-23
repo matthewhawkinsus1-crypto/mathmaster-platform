@@ -7,8 +7,8 @@ Each patch is cut alone on `main`, except FORM-RULES, PATH-SHAPE-GUARD and the t
 | Patch | Base | Commit (work branch head) | Tree | sha256 of the patch |
 | --- | --- | --- | --- | --- |
 | `NUMBER-BOX-ACCEPTS-OWN-UNIT.patch` (Q154): a number box takes the number followed by its own unit, no other. **AUDIT: TAKE, code CONFIRMED on `1485c3d1…`; only the note and one test line changed since; that cut is confirmed too. READY: every gate finished, 22,090 tests, 0 fail, 2 skipped, on that code.** First load 32 bytes smaller. The integrator has allowed all five product files, in this form only; the options-shuffle patch stacks on it. Replaces `1485c3d1…` | main `53cb8403c` | `44e3932fa` | `846f9ffbb`; `2790a7351` on `32a5b9bb4` | `e0b90910b63ae11937b1b61e1e2df08b1a07cec2fb9f1788e0405ed7e7bc4868` |
-| `NUMBER-BOX-KEEPS-TYPED-WORDS.patch` (polish walk row 335): "40 visitors" stays "40visitors", not "40visit ∨ s". **Waits for the owner's yes: narrows his 18 December ruling on shortcuts; 20 answers become right, none becomes wrong. NOT READY, full suite running.** Replaces `4de3a366…`: the browser job is taken out | main `870b3d781` | `efdeb3d57` | `e1a9f9c5b` | `01cc006ff6fe64b53cf1f2db93d6d8aa5946e84b721017ecc493aee909471074` |
-| `NUMBER-BOX-KEEPS-TYPED-WORDS-CI.patch`: runs the new browser test in the job `student-runtime-browser-gates`. **For the integrator, whose files these are.** Only after the patch above | main `870b3d781` + the patch above (tree `e1a9f9c5b`) | `0e8970a0b` | `d14e5334c` | `f3568bda05f1c1ea4698036aee6468900681baed9514fa89fbe73830188a28ea` |
+| `NUMBER-BOX-KEEPS-TYPED-WORDS.patch` (polish walk row 335): "40 visitors" stays "40visitors", not "40visit ∨ s". **Waits for the owner's yes: narrows his 18 December ruling on shortcuts; 20 answers become right, and none of the number answers marked becomes wrong. AUDIT: TAKE WITH ONE CHANGE, made. Full suite running.** Replaces `01cc006f…`, which lost right answers written with "times" | main `06dfdc163` | `3e7594c62` | `701ecbc00` | `6c08c163a3b5c33b63c24c4523f30a2662f242cf943669ae5c8dfbd47442146a` |
+| `NUMBER-BOX-KEEPS-TYPED-WORDS-CI.patch`: runs the new browser test in the job `student-runtime-browser-gates`. **For the integrator, whose files these are.** Only after the patch above | main `06dfdc163` + the patch above (tree `701ecbc00`); the file is unchanged | `0e8970a0b` | `bc57ede20` | `f3568bda05f1c1ea4698036aee6468900681baed9514fa89fbe73830188a28ea` |
 | `PATH-BANK-DOMAIN-RANGE-LABELS-NAME-THE-LETTER.patch`: two labels name t and V, so the keypad offers them. **AUDIT: TAKE. READY: every gate finished, 22,087 tests, 0 fail, 2 skipped.** The lead ran keys, sentence and labels together: 22,105 passed, 0 fail, 2 skipped. Keys, sentence and this one are offered as one stack | main `53cb8403c` + the keys patch (tree `6db1d38cf`) | `f38577497` | `a46f5fd35` | `43b5fd74895430970ba9f9a2a123b22be5e00cbf503e0ce0bc67fb155ab1feef` |
 | `LIVE-CHALLENGE-LEVEL-NOT-ASKED.patch`: a round's seed chooses the version, not always the easiest; a Second Chance round keeps its original's version. **AUDIT: TAKE, CONFIRMED, this file included. READY: every gate finished, 22,095 tests, 0 fail, 2 skipped.** Needs the owner's yes. **On main `3c11bfcef` and later use the row below:** slice 1b has merged there, and both add the same ledger record file | the labels patch (tree `a46f5fd35`) | `5fd9a8349` | `af6093677`; `038947b67` with the sentence patch | `d96e5056eca5d7acbc6a9a46427b8145bf1955a911043c8a93f931e20864c91d` |
 | `LIVE-CHALLENGE-LEVEL-NOT-ASKED.on-3c11bfcef.patch`: the same patch for the new main. Only the record file differs: it keeps slice 1b's three rows beside this patch's one. **AUDIT: CONFIRMED. READY: every gate finished on this cut, 22,120 tests, 0 fail, 2 skipped; first load 0 bytes.** Needs the owner's yes | main `3c11bfcef` + keys + sentence + labels (tree `71d4c2ef7`) | cut from the head above | `2e674dd68` | `3a23bf34a37a6aa40b312f8c46ee70d2a933f0a04536137420cecb07ffd4d9f6` |
@@ -126,7 +126,7 @@ Data and tests only. `docs/plans/switch-ledger/notes/secure-test-factor-box-key.
 
 The note in the patch, `docs/plans/switch-ledger/notes/number-box-keeps-typed-words.md`, has the owner's part: what changes on screen, the ruling it narrows, and what does not change.
 
-**The 20 answers that become right,** on main `870b3d781`. Each is the right number with the box's own unit, refused today only because the box turned letters into signs. None that was right becomes wrong, out of 1,933 answers marked both ways, by the lesson matcher and by the server.
+**The 20 answers that become right,** on main `06dfdc163`. Each is the right number with the box's own unit, refused today only because the box turned letters into signs. None that was right becomes wrong, out of 2,150 answers marked both ways, by the lesson matcher and by the server.
 
 | Typed | In the box | Typed | In the box |
 | --- | --- | --- | --- |
@@ -141,22 +141,24 @@ The note in the patch, `docs/plans/switch-ledger/notes/number-box-keeps-typed-wo
 | 40 months | Total (months) | 6ft | Distance (ft) |
 | 40 degrees | Total (degrees) | 4mi | Trip (miles) |
 
-- **"logs" is still garbled,** the one word of 215. Its sign opens with a place to fill, and the editor then forgets the letters. No one-line cure was found.
-- **Every other kind of box** sends what it always sent, to the character: 23 answers in each of 10 kinds, "x<3orx>5" and "2pir" among them.
+- **The audit's change (02:12 UTC): "times" stays a sign.** The cut before lost right answers such as `1.5 times 10^3` and `3 times pi`. My claim "none becomes wrong" was false: my list had no "times" in it. I then typed all 174 shortcut words of the editor in 21 number forms each, and 1,380 products and functions, and marked every pair that differs. That found two forms the audit's one-word change would still lose, `3timespi` and `pi times 2`; both are kept now.
+- **What is still lost:** a Greek letter typed by its name, where the answer is that letter itself: "alpha", "sigma", "Sigma" and "Theta" with a capital. No number box in the content has such an answer. "theta" is kept.
+- **"logs" is still garbled,** the one word of 220. Its sign opens with a place to fill, and the editor then forgets the letters. No one-line cure was found.
+- **Every other kind of box** sends what it always sent, to the character: 24 answers in each of 10 kinds, "x<3orx>5" and "2pir" among them.
 - **Fewer files than claimed.** A number box already has the number keypad on every screen, so only `src/platform/math/mathInlineShortcuts.js`, `src/MathInput.jsx` and `src/components/assessment/SecureMathAnswerField.jsx` change. The lesson, My Math Path and Live Challenge screens do not. No file under `functions/`.
 - **The secure Test field and the Live Challenge field** each have their own cases in the browser test. A stored secure Test answer opens exactly as stored, and opening it sends nothing. A Live Challenge box keeps no stored answer.
-- **Browser:** the new `tests/browser/numberBoxWords.mjs`, 581 typed, exit 0; on main it fails with 164. Run it by hand. The separate CI patch adds it to the job `student-runtime-browser-gates`: 12 lines in that workflow file and `scripts/lib/ciAreas.mjs`. `mathEntryContract` passes; `secureAccessParity` passes, 26 of 26.
-- **Mutations, all red:** signs also after a letter; no going back to letters; a box that changes kind never gets its signs back; the secure field adds "and" and "or" again.
+- **Browser:** the new `tests/browser/numberBoxWords.mjs`, 622 typed, exit 0; on main the cut before failed with 164. Run it by hand. The separate CI patch adds it to the job `student-runtime-browser-gates`: 12 lines in that workflow file and `scripts/lib/ciAreas.mjs`. `mathEntryContract` passes; `secureAccessParity` passes, 26 of 26.
+- **Mutations, all red:** "times" taken out; × not allowed after π; "sometimes" made a sign; the next-factor rule; π with one letter after it; signs also after a letter; no going back to letters; a box that changes kind never gets its signs back; the secure field adds "and" and "or" again.
 - **First load, content with names held still:** 0 / 0 / 0.
 - **How it meets the unit patch:** no file in common. The unit patch reads signs back into words when marking; this one stops the box making them. With the unit patch on main, 12 become right instead of 20. Both are needed: the unit patch reads the labels, and answers typed before this one.
 
-| On main `870b3d781` | Tree | Ledger |
+| On main `06dfdc163` | Tree | Ledger |
 | --- | --- | --- |
-| Alone | `e1a9f9c5b` | exit 0 |
-| Alone, then the CI patch | `d14e5334c` | exit 0 |
-| On keys, sentence, labels | `d3fa977ec` | exit 0 |
-| On the unit patch | `65e88616e` | exit 0 |
-| On all nine others | `bc4e33a8d` | exit 0 |
+| Alone | `701ecbc00` | exit 0 |
+| Alone, then the CI patch | `bc57ede20` | exit 0 |
+| On keys, sentence, labels | `48f41b768` | exit 0 |
+| On the unit patch | `5a4bd9ea3` | exit 0 |
+| On all nine others | `caa8d2c93` | exit 0 |
 
 ## NUMBER-BOX-ACCEPTS-OWN-UNIT.patch
 

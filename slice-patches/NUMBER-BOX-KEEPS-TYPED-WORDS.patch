@@ -1,12 +1,12 @@
 diff --git a/docs/plans/switch-ledger/notes/number-box-keeps-typed-words.md b/docs/plans/switch-ledger/notes/number-box-keeps-typed-words.md
 new file mode 100644
-index 000000000..71f5ff206
+index 000000000..63010cb7a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/number-box-keeps-typed-words.md
-@@ -0,0 +1,61 @@
+@@ -0,0 +1,65 @@
 +# Number boxes: the boxes of NUMBER-BOX-KEEPS-TYPED-WORDS
 +
-+**Waits for the owner's yes: narrows his 18 December ruling on shortcuts; 20 answers become right, none becomes wrong.** Every hunk is box **(a)**. No file under `functions/` changes.
++**Waits for the owner's yes: narrows his 18 December ruling on shortcuts; 20 answers become right, and none of the number answers marked becomes wrong.** Every hunk is box **(a)**. No file under `functions/` changes.
 +
 +## What people will see
 +
@@ -21,23 +21,25 @@ index 000000000..71f5ff206
 +
 +The space after the number is still not shown, as in every math box.
 +
-+Of 215 words typed (units and common nouns), 121 were garbled and 1 still is: **"logs" is still shown as log with a small s.** The log sign opens with a place to fill, and the editor then forgets the letters that made it. No one-line cure was found.
++Of 220 words typed (units and common nouns), 126 were garbled and 1 still is: **"logs" is still shown as log with a small s.** The log sign opens with a place to fill, and the editor then forgets the letters that made it. No one-line cure was found.
 +
 +## The ruling this narrows
 +
-+On 18 December 2026 the owner decided that every shortcut of the math editor except `xx` and `+-` stays. That still holds in every box but a number box. There, only the letters a number can hold still make a sign: the roots, π, θ, ∞, the degree sign, log, ln and the sine family. All but the roots make it only when they stand alone.
++On 18 December 2026 the owner decided that every shortcut of the math editor except `xx` and `+-` stays. That still holds in every box but a number box. There, only the letters a number can hold still make a sign: the roots, π, θ, ∞, the degree sign, log, ln, the sine family and "times". All but the roots make it only when they stand alone.
++
++**"times" stays a sign, because it is part of a number:** `1.5 times 10^3` is still 1.5 × 10³, and `3 times pi` is still 3π. The first cut dropped it, and right answers became wrong; the audit found that. "40 times" shows as 40×, as it does today, and a word before it gives the same: "40 running times" ends in ×. "sometimes" and "timesheets" stay words.
 +
 +Signs that are not letters, such as * and %, are not touched.
 +
 +## What does not change
 +
-+- **Every other kind of box.** 23 answers typed into 10 other kinds of box each send exactly what they sent before, "x<3orx>5" and "2pir" among them.
++- **Every other kind of box.** 24 answers typed into 10 other kinds of box each send exactly what they sent before, "x<3orx>5" and "2pir" among them.
 +- **Which boxes these are.** A box is a number box if it already has the number keypad, in a lesson, My Math Path, a secure Test, Live Challenge, the number line and the intercepts tool. No question or lesson changes.
 +- **A stored secure Test answer** opens exactly as it was stored, and opening it sends nothing. A Live Challenge box holds its answer only on the screen; the server marks what it is sent with the same code as before.
 +
 +## What the graders read does change, and the marks do not get worse
 +
-+A box sends what it shows. So "40 visitors" was sent as `40visit\lor s` and is now sent as `40visitors`. I marked 1,933 answers both ways, with the lesson matcher and with the server: none that was right becomes wrong. **These 20 become right,** each the right number with the box's own unit:
++A box sends what it shows. So "40 visitors" was sent as `40visit\lor s` and is now sent as `40visitors`. I marked 2,150 answers both ways, with the lesson matcher and with the server: none that was right becomes wrong. **These 20 become right,** each the right number with the box's own unit:
 +
 +| Typed | In the box | Typed | In the box |
 +| --- | --- | --- | --- |
@@ -52,6 +54,8 @@ index 000000000..71f5ff206
 +| 40 months | Total (months) | 6ft | Distance (ft) |
 +| 40 degrees | Total (degrees) | 4mi | Trip (miles) |
 +
++**I also typed every shortcut word the editor has, 174 of them, in 21 number forms each,** such as "3 … 4", "1.5 … 10^3" and "…(9)", and 1,380 products and functions, and marked each pair that differs. **What is lost: a Greek letter typed by its name, where the answer is that letter itself:** "alpha", "sigma", "Sigma", and "Theta" with a capital. No number box in the content has such an answer. "theta" is kept.
++
 +No number answer in the content holds a letter: 381 written keys and 15,780 generated ones were checked.
 +
 +## How this meets NUMBER-BOX-ACCEPTS-OWN-UNIT
@@ -60,7 +64,7 @@ index 000000000..71f5ff206
 +
 +## Tests
 +
-+- `tests/platform/numberBoxTypedWords.test.mjs`: the 1,933 answers, before and now, by both graders.
++- `tests/platform/numberBoxTypedWords.test.mjs`: the 2,150 answers, before and now, by both graders.
 +- `tests/browser/numberBoxWords.mjs`: types all of it into the real boxes, and into the lesson, My Math Path, secure Test and Live Challenge fields. Run it by hand, as its first lines say; a separate patch, NUMBER-BOX-KEEPS-TYPED-WORDS-CI, adds it to the job `student-runtime-browser-gates`.
 +- `tests/fixtures/numberBoxTyping.json`: what the real box sent, before and now.
 +
@@ -87,12 +91,12 @@ index 000000000..bbc693222
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/math/mathInlineShortcuts.js.json b/docs/plans/switch-ledger/src/platform/math/mathInlineShortcuts.js.json
 new file mode 100644
-index 000000000..f6a3d6838
+index 000000000..8a2db2d94
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/math/mathInlineShortcuts.js.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"d356295e9936299e","at":"+25,42","box":"a","what":"Waits for the owner: a number box keeps the words typed in it; only the letters a number can hold still make a sign, and only when they stand alone (row 335)."},
++{"key":"8d0bb0458afe15ed","at":"+25,55","box":"a","what":"Waits for the owner: a number box keeps the words typed in it; only the letters a number can hold, times included, still make a sign, and only when they stand alone (row 335)."},
 +{"key":"e4c53fb41bacbc47","at":"+87,24","box":"a","what":"Waits for the owner: a number box keeps the words typed in it; only the letters a number can hold still make a sign, and only when they stand alone (row 335)."}
 +]
 diff --git a/src/MathInput.jsx b/src/MathInput.jsx
@@ -141,10 +145,10 @@ index 6a76514f0..a03b73a27 100644
    // MathLive takes focus in its keyboard sink and never names it, whatever
    // the host's aria-label says. MathInput names the sink with the ariaLabel
 diff --git a/src/platform/math/mathInlineShortcuts.js b/src/platform/math/mathInlineShortcuts.js
-index 001a4631f..208e47d12 100644
+index 001a4631f..1b5a69270 100644
 --- a/src/platform/math/mathInlineShortcuts.js
 +++ b/src/platform/math/mathInlineShortcuts.js
-@@ -22,6 +22,48 @@
+@@ -22,6 +22,61 @@
   */
  export const DROPPED_INLINE_SHORTCUTS = Object.freeze(['xx', '+-']);
  
@@ -156,11 +160,15 @@ index 001a4631f..208e47d12 100644
 + * 40po∫s. A number box takes a number and at most its unit, so there:
 + *
 + *   - only the letters a number can hold still make a sign: the roots, π, θ,
-+ *     ∞, °, log, ln and the sine family. Every other word stays as typed;
++ *     ∞, °, log, ln, the sine family and "times" (1.5 times 10^3 is a number).
++ *     Every other word stays as typed;
 + *   - and only when they stand alone: never after a letter ("kilograms"), and
 + *     the sign goes back to letters when the word goes on ("pies"). π followed
 + *     by one letter is still π (2πr), and a function followed by p is still
-+ *     the function (sin π). The roots are as before, in every place;
++ *     the function (sin π). π and × stay while what follows can be the next
++ *     factor (3timespi, 2pi cos 0), and go back once it cannot (pilots,
++ *     timesheets). × may follow a letter, for π times 2, but is not made at the
++ *     end of a longer word (sometimes). The roots are as before, in every place;
 + *   - the signs that are not letters (*, %, <=) stay as they are.
 + *
 + * "logs" is still read as log with an s: the log has a place to fill, and
@@ -171,29 +179,38 @@ index 001a4631f..208e47d12 100644
 + */
 +const ROOTS = new Set(['sqrt', 'cbrt', 'nthroot']);
 +const FUNCTIONS = new Set(['sin', 'cos', 'tan', 'ln', 'arcsin', 'arccos', 'arctan']);
-+const NUMBER_SIGNS = new Set([...FUNCTIONS, 'log', 'sinh', 'cosh', 'tanh', 'pi', 'theta', 'infinity', 'infty', 'oo', 'deg']);
++const NUMBER_SIGNS = new Set([...FUNCTIONS, 'log', 'sinh', 'cosh', 'tanh', 'pi', 'theta', 'infinity', 'infty', 'oo', 'deg', 'times']);
++const TIMES_AFTER_A_SIGN = { pitimes: '\\pi\\times', thetatimes: '\\theta\\times' };
++const startsAFactor = (letters) => [...NUMBER_SIGNS, ...ROOTS].some((sign) => sign.startsWith(letters));
 +const NOT_AFTER_A_LETTER = 'nothing+digit+function+frac+surd+binop+relop+operator+punct+array+openfence+closefence+space+text';
 +
 +/** A number box's shortcuts: `shortcuts` without the words a number never holds. */
 +export const numberBoxShortcuts = (shortcuts) => Object.fromEntries(Object.entries(withoutTypingTraps(shortcuts) || {}).flatMap(([typed, sign]) => {
 +  if (!/^[A-Za-z]+$/.test(typed) || ROOTS.has(typed)) return [[typed, sign]];
 +  if (!NUMBER_SIGNS.has(typed)) return [];
++  if (typed === 'times') return [[typed, sign]];
 +  const after = sign.after ? sign.after.split('+').filter((kind) => kind !== 'letter').join('+') : NOT_AFTER_A_LETTER;
 +  return [[typed, { after, value: sign.value || sign }]];
 +}));
 +
-+/** MathLive asks this about letters that are no shortcut: the letters themselves when a word goes on past a sign, else ''. */
++/** MathLive asks this about letters that are no shortcut: what to put in their place, the letters themselves when a word goes on past a sign, or '' for nothing. */
 +export const wordGoesOn = (letters) => {
-+  const [, begins, next] = /^(pi[A-Za-z]|[A-Za-z]+)([A-Za-z])$/.exec(letters) || [];
-+  if (!begins || begins === 'pi') return '';
-+  if (FUNCTIONS.has(begins) && next === 'p') return '';
-+  return NUMBER_SIGNS.has(begins) || /^pi[A-Za-z]$/.test(begins) ? letters : '';
++  if (/[A-Za-z]times$/.test(letters)) return TIMES_AFTER_A_SIGN[letters] || letters;
++  // π and × stay while what follows can be the next factor; π also with any one letter.
++  const [, sign, factor] = /^(pi|times)([A-Za-z]+)$/.exec(letters) || [];
++  if (sign) {
++    const sofar = factor.slice(0, -1);
++    const couldBeOne = startsAFactor(sofar) || (sign === 'pi' && sofar.length === 1);
++    return !couldBeOne || startsAFactor(factor) || NUMBER_SIGNS.has(sofar) || (sign === 'pi' && !sofar) ? '' : letters;
++  }
++  const [, begins, next] = /^([A-Za-z]+)([A-Za-z])$/.exec(letters) || [];
++  return !NUMBER_SIGNS.has(begins) || (FUNCTIONS.has(begins) && next === 'p') ? '' : letters;
 +};
 +
  /** The shortcut table without the dropped pairs; anything that is not a table comes back as it was. */
  export const withoutTypingTraps = (shortcuts) => {
    if (!shortcuts || typeof shortcuts !== 'object') return shortcuts;
-@@ -42,3 +84,27 @@ export const dropTypingTraps = (mathField) => {
+@@ -42,3 +97,27 @@ export const dropTypingTraps = (mathField) => {
    if (mathField.inlineShortcuts) apply();
    else globalThis.customElements?.whenDefined?.('math-field').then(apply);
  };
@@ -237,7 +254,7 @@ index 000000000..94b21e3be
 +</html>
 diff --git a/tests/browser/numberBoxWords.mjs b/tests/browser/numberBoxWords.mjs
 new file mode 100644
-index 000000000..44c76ceae
+index 000000000..d40a2148e
 --- /dev/null
 +++ b/tests/browser/numberBoxWords.mjs
 @@ -0,0 +1,99 @@
@@ -305,12 +322,12 @@ index 000000000..44c76ceae
 +} else {
 +  const now = Object.fromEntries([...fixture.words, ...fixture.numbers].map((row) => [row.typed, row.now]));
 +  for (const screen of ['lesson', 'path', 'secure', 'live']) {
-+    for (const text of ['40 visitors', '40 candles', '40 points', '40 pies', '2pi', 'sqrt(2)', '1/2']) same(`${screen}, number: "${text}"`, await type(screen, 'number', text), now[text]);
++    for (const text of ['40 visitors', '40 candles', '40 points', '40 pies', '2pi', 'sqrt(2)', '1/2', '1.5 times 10^3']) same(`${screen}, number: "${text}"`, await type(screen, 'number', text), now[text]);
 +    // The same screen's inequality and expression boxes. A secure Test writes "or" as the word; the others as the sign.
 +    const or = screen === 'secure' ? '\\operatorname{\\mathrm{or}}' : '\\lor ';
 +    same(`${screen}, inequality: "x<3orx>5"`, await type(screen, 'inequality', 'x<3orx>5'), `x<3${or}x>5`);
 +    same(`${screen}, expression: "2pir"`, await type(screen, 'expression', '2pir'), '2\\pi r');
-+    typed += 9;
++    typed += 10;
 +  }
 +  // An answer stored before this change opens as it was stored, and nothing is sent.
 +  for (const screen of ['path', 'secure']) {
@@ -383,10 +400,10 @@ index 000000000..b1b3e756b
 +createRoot(document.getElementById('root')).render(<Harness />);
 diff --git a/tests/fixtures/numberBoxTyping.json b/tests/fixtures/numberBoxTyping.json
 new file mode 100644
-index 000000000..f9c4aed2c
+index 000000000..3622da6e5
 --- /dev/null
 +++ b/tests/fixtures/numberBoxTyping.json
-@@ -0,0 +1,1834 @@
+@@ -0,0 +1,1979 @@
 +{
 + "about": "What the real answer box sent for each thing typed. before: main 870b3d781. now: this change. Written by tests/browser/numberBoxWords.mjs.",
 + "words": [
@@ -1464,6 +1481,31 @@ index 000000000..f9c4aed2c
 +   "typed": "40 tenths",
 +   "before": "40ten\\operatorname{\\mathrm{th}}s",
 +   "now": "40tenths"
++  },
++  {
++   "typed": "40 timesheets",
++   "before": "40time\\operatorname{\\mathrm{sh}}\\exponentialE ts",
++   "now": "40timesheets"
++  },
++  {
++   "typed": "40 timestamps",
++   "before": "40\\times tamps",
++   "now": "40timestamps"
++  },
++  {
++   "typed": "40 timespans",
++   "before": "40\\times pans",
++   "now": "40timespans"
++  },
++  {
++   "typed": "40 sometimes",
++   "before": "40some\\times",
++   "now": "40sometimes"
++  },
++  {
++   "typed": "40 mealtimes",
++   "before": "40meal\\times",
++   "now": "40mealtimes"
 +  }
 + ],
 + "numbers": [
@@ -1966,6 +2008,116 @@ index 000000000..f9c4aed2c
 +   "typed": "pi r^2",
 +   "before": "\\pi r^2",
 +   "now": "\\pi r^2"
++  },
++  {
++   "typed": "3 times 4",
++   "before": "3\\times4",
++   "now": "3\\times4"
++  },
++  {
++   "typed": "3times4",
++   "before": "3\\times4",
++   "now": "3\\times4"
++  },
++  {
++   "typed": "1.5 times 10^3",
++   "before": "1.5\\times10^3",
++   "now": "1.5\\times10^3"
++  },
++  {
++   "typed": "9.6 times 10^5",
++   "before": "9.6\\times10^5",
++   "now": "9.6\\times10^5"
++  },
++  {
++   "typed": "2 times sqrt3",
++   "before": "2\\times\\sqrt3",
++   "now": "2\\times\\sqrt3"
++  },
++  {
++   "typed": "2timessqrt3",
++   "before": "2\\times\\sqrt3",
++   "now": "2\\times\\sqrt3"
++  },
++  {
++   "typed": "3 times pi",
++   "before": "3\\times\\pi",
++   "now": "3\\times\\pi"
++  },
++  {
++   "typed": "3timespi",
++   "before": "3\\times\\pi",
++   "now": "3\\times\\pi"
++  },
++  {
++   "typed": "3 times 1/2",
++   "before": "3\\times\\frac12",
++   "now": "3\\times\\frac12"
++  },
++  {
++   "typed": "(3) times (4)",
++   "before": "\\left(3\\right)\\times\\left(4\\right)",
++   "now": "\\left(3\\right)\\times\\left(4\\right)"
++  },
++  {
++   "typed": "-2 times 5",
++   "before": "-2\\times5",
++   "now": "-2\\times5"
++  },
++  {
++   "typed": "2 times 3 times 4",
++   "before": "2\\times3\\times4",
++   "now": "2\\times3\\times4"
++  },
++  {
++   "typed": "pi times 2",
++   "before": "\\pi\\times2",
++   "now": "\\pi\\times2"
++  },
++  {
++   "typed": "pitimes2",
++   "before": "\\pi\\times2",
++   "now": "\\pi\\times2"
++  },
++  {
++   "typed": "pi times 10^2",
++   "before": "\\pi\\times10^2",
++   "now": "\\pi\\times10^2"
++  },
++  {
++   "typed": "2 pi times sqrt3",
++   "before": "2\\pi\\times\\sqrt3",
++   "now": "2\\pi\\times\\sqrt3"
++  },
++  {
++   "typed": "theta times 2",
++   "before": "\\theta\\times2",
++   "now": "\\theta\\times2"
++  },
++  {
++   "typed": "40 times",
++   "before": "40\\times",
++   "now": "40\\times"
++  },
++  {
++   "typed": "2 times sin30",
++   "before": "2\\times\\sin30",
++   "now": "2\\times\\sin30"
++  },
++  {
++   "typed": "3 x 4",
++   "before": "3x4",
++   "now": "3x4"
++  },
++  {
++   "typed": "6 divide 2",
++   "before": "6\\div2",
++   "now": "6divide2"
++  },
++  {
++   "typed": "Theta",
++   "before": "\\Theta",
++   "now": "Theta"
 +  }
 + ],
 + "otherBoxes": {
@@ -1992,7 +2144,8 @@ index 000000000..f9c4aed2c
 +   "1/2": "\\frac12",
 +   "x^2+3x": "x^2+3x",
 +   "(1,2)": "\\left(1,2\\right)",
-+   "x=3": "x=3"
++   "x=3": "x=3",
++   "3 times x": "3\\times x"
 +  },
 +  "expression": {
 +   "40 visitors": "40visit\\lor s",
@@ -2017,7 +2170,8 @@ index 000000000..f9c4aed2c
 +   "1/2": "\\frac12",
 +   "x^2+3x": "x^2+3x",
 +   "(1,2)": "\\left(1,2\\right)",
-+   "x=3": "x=3"
++   "x=3": "x=3",
++   "3 times x": "3\\times x"
 +  },
 +  "equation": {
 +   "40 visitors": "40visit\\lor s",
@@ -2042,7 +2196,8 @@ index 000000000..f9c4aed2c
 +   "1/2": "\\frac12",
 +   "x^2+3x": "x^2+3x",
 +   "(1,2)": "\\left(1,2\\right)",
-+   "x=3": "x=3"
++   "x=3": "x=3",
++   "3 times x": "3\\times x"
 +  },
 +  "inequality": {
 +   "40 visitors": "40visit\\lor s",
@@ -2067,7 +2222,8 @@ index 000000000..f9c4aed2c
 +   "1/2": "\\frac12",
 +   "x^2+3x": "x^2+3x",
 +   "(1,2)": "\\left(1,2\\right)",
-+   "x=3": "x=3"
++   "x=3": "x=3",
++   "3 times x": "3\\times x"
 +  },
 +  "interval": {
 +   "40 visitors": "40visit\\lor s",
@@ -2092,7 +2248,8 @@ index 000000000..f9c4aed2c
 +   "1/2": "\\frac12",
 +   "x^2+3x": "x^2+3x",
 +   "(1,2)": "(1,2)",
-+   "x=3": "x=3"
++   "x=3": "x=3",
++   "3 times x": "3\\times x"
 +  },
 +  "set": {
 +   "40 visitors": "40visit\\lor s",
@@ -2117,7 +2274,8 @@ index 000000000..f9c4aed2c
 +   "1/2": "\\frac12",
 +   "x^2+3x": "x^2+3x",
 +   "(1,2)": "\\left(1,2\\right)",
-+   "x=3": "x=3"
++   "x=3": "x=3",
++   "3 times x": "3\\times x"
 +  },
 +  "orderedPair": {
 +   "40 visitors": "40visit\\lor s",
@@ -2142,7 +2300,8 @@ index 000000000..f9c4aed2c
 +   "1/2": "\\frac12",
 +   "x^2+3x": "x^2+3x",
 +   "(1,2)": "(1,2)",
-+   "x=3": "x=3"
++   "x=3": "x=3",
++   "3 times x": "3\\times x"
 +  },
 +  "function": {
 +   "40 visitors": "40visit\\lor s",
@@ -2167,7 +2326,8 @@ index 000000000..f9c4aed2c
 +   "1/2": "\\frac12",
 +   "x^2+3x": "x^2+3x",
 +   "(1,2)": "\\left(1,2\\right)",
-+   "x=3": "x=3"
++   "x=3": "x=3",
++   "3 times x": "3\\times x"
 +  },
 +  "algebra-operation": {
 +   "40 visitors": "40visit\\lor s",
@@ -2192,7 +2352,8 @@ index 000000000..f9c4aed2c
 +   "1/2": "\\frac12",
 +   "x^2+3x": "x^2+3x",
 +   "(1,2)": "\\left(1,2\\right)",
-+   "x=3": "x=3"
++   "x=3": "x=3",
++   "3 times x": "3\\times x"
 +  },
 +  "basic+set": {
 +   "40 visitors": "40visit\\lor s",
@@ -2217,16 +2378,17 @@ index 000000000..f9c4aed2c
 +   "1/2": "\\frac12",
 +   "x^2+3x": "x^2+3x",
 +   "(1,2)": "\\left(1,2\\right)",
-+   "x=3": "x=3"
++   "x=3": "x=3",
++   "3 times x": "3\\times x"
 +  }
 + }
 +}
 diff --git a/tests/platform/numberBoxTypedWords.test.mjs b/tests/platform/numberBoxTypedWords.test.mjs
 new file mode 100644
-index 000000000..3c66c6763
+index 000000000..7437119b3
 --- /dev/null
 +++ b/tests/platform/numberBoxTypedWords.test.mjs
-@@ -0,0 +1,97 @@
+@@ -0,0 +1,102 @@
 +/*
 + * WORDS TYPED IN A NUMBER BOX STAY WORDS (polish walk row 335), AND NO RIGHT
 + * ANSWER BECOMES WRONG BY IT.
@@ -2235,8 +2397,8 @@ index 000000000..3c66c6763
 + * sent, as 40visit∨s. What a box shows is what it sends, so the text the
 + * graders read changes; what may not change for the worse is the verdict.
 + *
-+ * tests/fixtures/numberBoxTyping.json is what the real answer box sent for 215
-+ * words and 100 numbers, before and now, and what ten other kinds of box send,
++ * tests/fixtures/numberBoxTyping.json is what the real answer box sent for 220
++ * words and 122 numbers, before and now, and what ten other kinds of box send,
 + * the same before and now. tests/browser/numberBoxWords.mjs types it all again.
 + */
 +import test from 'node:test';
@@ -2261,8 +2423,8 @@ index 000000000..3c66c6763
 +
 +test('the words stay as typed, all but one', () => {
 +  const plain = ({ typed }) => typed.replace(/ /g, '');
-+  assert.equal(typing.words.length, 215);
-+  assert.equal(typing.words.filter((row) => row.before !== plain(row)).length, 121, 'on main');
++  assert.equal(typing.words.length, 220);
++  assert.equal(typing.words.filter((row) => row.before !== plain(row)).length, 126, 'on main');
 +  // log has a place to fill, and MathLive forgets the letters that opened it.
 +  assert.deepEqual(typing.words.filter((row) => row.now !== plain(row)).map((row) => row.typed), ['40 logs']);
 +});
@@ -2287,12 +2449,14 @@ index 000000000..3c66c6763
 +    '2pi': [6.283185307, '2\\pi'], 'pi/6': [0.5235987756, '\\frac{\\pi}{6}'], '5pi/3': [5.235987756], '2pi/3': [2.0943951], '-pi': [-3.14159265], pi: [3.14159265], '4+pi': [7.14159265],
 +    '2sqrt3': [3.46410162, '2\\sqrt{3}'], 'sqrt(2)': [1.41421356, '\\sqrt{2}'], 'cbrt(8)': [2], ln5: [1.60943791, '\\ln 5'], 'ln(5)': [1.60943791], 'log(100)': [2, '\\log 100'], sin30: [0.5, '\\sin 30'], 'sin(30)': [0.5],
 +    '45deg': [45], '90 deg': [90], '5cm': [5], '5 cm': [5], '12mm': [12], '3km': [3], '2kg': [2], '6ft': [6], '4mi': [4], '2pir': [6.283, '2\\pi r'], '5or6': [5], 'x=3or5': [3],
++    '3 times 4': [12, '3\\cdot 4'], '3times4': [12], '1.5 times 10^3': [1500], '9.6 times 10^5': [960000], '2 times sqrt3': [3.46410162, '2\\sqrt{3}'], '2timessqrt3': [3.46410162, '2\\sqrt{3}'],
++    '3 times pi': [9.42477796, '3\\pi'], '3timespi': [9.42477796, '3\\pi'], '3 times 1/2': [1.5, '\\frac{3}{2}'], '(3) times (4)': [12], '-2 times 5': [-10], '2 times 3 times 4': [24], 'pi times 2': [6.283185307, '2\\pi'], pitimes2: [6.283185307, '2\\pi'], 'pi times 10^2': [314.159265359, '100\\pi'], '2 pi times sqrt3': [10.88279619, '2\\pi\\sqrt{3}'], '40 times': [40], '2 times sin30': [1], '3 x 4': [12], '6 divide 2': [3],
 +  };
 +  for (const row of typing.numbers) {
 +    const keys = [...(VALUES[row.typed] || [40]), ...(/^[-\d./, ]+$/.test(row.typed) ? [row.typed] : [])];
 +    for (const key of keys) for (const label of ['Answer', 'Length (cm)', 'Distance (ft)', 'Mass (kg)', 'Angle (degrees)', 'Trip (miles)']) await check(box(label, key), row, /^\d+ ?(cm|mm|km|kg|ft|mi)$/.exec(row.typed)?.[1]);
 +  }
-+  assert.equal(marked, 1933);
++  assert.equal(marked, 2150);
 +  if (process.env.LIST_GAINED) console.log(gained.join('\n'));
 +});
 +
@@ -2316,11 +2480,14 @@ index 000000000..3c66c6763
 +});
 +
 +test('a number box: which letters make a sign, and when the sign goes back to letters', () => {
-+  const table = numberBoxShortcuts({ or: '\\lor', int: '\\int_{#?}^{#?}', pi: '\\pi', oo: { after: 'nothing+digit+letter', value: '\\infty' }, cbrt: '\\sqrt[3]{#?}', '%': '\\%' });
-+  assert.deepEqual(Object.keys(table), ['pi', 'oo', 'cbrt', '%']);
++  const table = numberBoxShortcuts({ or: '\\lor', int: '\\int_{#?}^{#?}', pi: '\\pi', oo: { after: 'nothing+digit+letter', value: '\\infty' }, cbrt: '\\sqrt[3]{#?}', times: '\\times', '%': '\\%' });
++  assert.deepEqual(Object.keys(table), ['pi', 'oo', 'cbrt', 'times', '%']);
++  assert.equal(table.times, '\\times', '1.5 times 10^3 and pi times 2');
 +  assert.equal(table.oo.after, 'nothing+digit', 'never after a letter');
 +  assert.ok(!table.pi.after.split('+').includes('letter'));
 +  assert.equal(table.cbrt, '\\sqrt[3]{#?}', 'a root is as it was');
-+  for (const letters of ['pies', 'sins', 'cost', 'degr', 'thetas']) assert.equal(wordGoesOn(letters), letters);
-+  for (const letters of ['pie', 'pir', 'sinp', 'lnp', 'apples', 'x']) assert.equal(wordGoesOn(letters), '', letters);
++  for (const letters of ['pies', 'pints', 'pilot', 'pizz', 'sins', 'cost', 'degr', 'thetas', 'timesh', 'timesw', 'timespa', 'timestam']) assert.equal(wordGoesOn(letters), letters);
++  assert.equal(wordGoesOn('sometimes'), 'sometimes');
++  assert.equal(wordGoesOn('pitimes'), '\\pi\\times');
++  for (const letters of ['pie', 'pir', 'pic', 'pico', 'picos', 'picosx', 'pith', 'sinp', 'lnp', 'apples', 'x', 'times', 'timesp', 'timespi', 'timespir', 'timessq', 'timessqrt', 'timessi']) assert.equal(wordGoesOn(letters), '', letters);
 +});
