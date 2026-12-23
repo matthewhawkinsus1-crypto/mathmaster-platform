@@ -9,6 +9,7 @@ The lead, 19:17 UTC, in short: main moved at 19:13 UTC (#951, step credit is for
 - **All twenty-one and both joins apply unchanged; no hash changes; none touches a file of #951 or its records.** `ledger:switches` 0 on each and on the whole stack, tree `846a0e6a8bf4`. Trees in the README. No reply was needed.
 - **On `716113f5d045`, tree `8ef3225b8f4e` (all twenty-one with the two re-cuts):** tests/tools and the 19 plain checks exit 0; first load by content: sign-in 0, both Homes 4 bytes smaller. The emulator suites are running there and the platform suite follows, there too.
 - **On `7ce89961f5ce`, tree `846a0e6a8bf4`:** all 72 browser jobs, none of which had started on a tree with the re-cuts. After them, the platform and emulator suites once more on the main that is newest then.
+- **The lead, 19:21 and 19:22 UTC, in short:** in what they do, three built files differ between the two mains: `StepByStepAlgebraCore`, `MultiRelationAlgebraCore`, `QuestionEngine`. First load of main itself: sign-in 0, both Homes +8 bytes. Jobs that open or mark a step run once on the newest main; one not started may run once, there. **My list needs no change:** no browser job had started on the tree with the re-cuts, so all 72 moved to `7ce89961f5ce`, not only the step jobs, and none runs twice for this move.
 
 ## 2026-12-23, 19:12 UTC: audit three takes all six held cuts
 
