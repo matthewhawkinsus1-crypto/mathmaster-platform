@@ -3092,6 +3092,30 @@ Recorded as the lane reports them, on #954 at `84647eb8e5` with the content less
 skipped; emulator 26 of 26. I have not rebuilt that tree (the head of #954 moved from the one I applied on).
 Patches 4 and 5 are running.
 
+## Fiftieth round, 23 December: the join of #954 onto main with #926 (tool-sample lane)
+
+`JOIN-954-ON-926.patch`, sha256 `cab1ff4b38627e518ef45edeb3f0d0509378fddb5f632c88660fc0bb30346168`, on
+`claude/lane-tool-sample-never-graded` at `322bc732093e`. The integrator asked for it to be checked.
+
+**Rebuilt by me.** Main `5083a3cd6aac` merged with #926's head `5b741a6d9f5f` (which holds #925): tree
+`74a92766b67d`. That merged into #954's head `96ae078d0775` (still its head): git stops at 13 files. Main's side
+of those, then the patch: tree **`333b426d7e9e`**, as the lane says.
+
+| The lane's claim | What I found |
+| --- | --- |
+| The 13 conflicted files are all switch-ledger records | yes, all 13 under `docs/plans/switch-ledger/` |
+| Every other file is exactly git's own merge | yes: the patch touches those 13 files and no other |
+| Each record holds both sides' entries, none lost, none doubled | yes, file by file: every entry either side added is in the result word for word, none twice, none that neither side had (13 files, 0 with a problem) |
+| Ledger 0 against main and against main with #926; lint 0 | exit 0, exit 0; lint exit 0 |
+| Workflows (the standing step) | `student-teacher-journeys.yml` parses; 24 jobs to 25 against #926's side, none lost, no job with fewer steps |
+
+**Confirmed, as a join of records.**
+
+**What this does not show.** Git merged 18 product files that both sides had changed, without stopping:
+classModel.mjs, App.css, App.jsx, AssignmentIntakeBase.jsx, QuestionEngine.jsx, SignInAccess.jsx, StepByStepAlgebraCore.jsx, TexasStandardsDashboard.jsx, assignmentWorkspaceView.jsx, studentShellViews.jsx, workspaceAssignmentActions.js, AdaptivePreview.jsx, LessonPreflightModal.jsx, LiveClassMonitor.jsx, GradebookGrid.jsx, teacherPlaces.js, assignmentV5AuthoringBoundary.test.mjs, newTeacherView.test.mjs. "Git's own merge" is true of them, and nothing yet says the merged code is right: no test has run on this
+tree by anyone. The lane's full run is starting, on this tree with three more rows on top, so it will not be a run
+of this exact tree either. I ran no test, build or browser check on it.
+
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
 From the integrator, after a step name with a colon and a space reached a landing file unseen (invalid YAML: the
