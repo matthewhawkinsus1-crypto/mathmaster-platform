@@ -27,7 +27,8 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 | SV-2g full screen refused (frame lane; the owner's yes to Q239) | `46c7829e636c14fcc33a84ea9b3884bcaf81c8f21aebe43d6d11bcdf55a5b9f4` | `372df11de5ba` (the frame lane's whole landing list through T-3, without 05-H, on main `3c11bfcef`) | `7b0bf3998979` (matches) | **TAKE** when the full suite queued here ends; nothing owed |
 | SV-M make room (places lane) | `516ae8eff65e` | main `5f52032a5` | `3b2d46875e46` (matches) | **TAKE** |
 | Plane Space 2, Build it (screen half) | `48956ac12a216f3c5b964f997b8c95c104c1ead996e611ec5cb71bf2e99e69ee` | Plane Space 1 (`e8efa1fd451f`), main `32a5b9bb4` | `11d8a5fbacbd` (matches) | **TAKE WITH CHANGES**, switch off: lands as it is; three changes and one ruling before the switch may go on (eighth round). Full suite queued here |
-| SV-6-1 places, SV-6-2 mount, SV-6-3 first-load check, SV-6-4 and SV-6-5 Live Challenge: the next cuts | `7bb29baa5366`, `85b03843a54b`, `43f63a1d5932`, `abb4dc9126d4`, `f7cf36d7711c` | main `5f52032a5`, SV-M, then the lane's 31 rows with SV-4-3 `ccafdc25` | last tree `c737dd82c185` (matches) | **TAKE WITH CHANGES** (one check, seventh round) when the full suite running here ends. These replace my verdicts on the earlier cuts above |
+| TEST-WARNING-AFTER-ADDED-TIME (built-in AI lane) | `cecb1888ade371176dc15bcd1606d3d80490d22870c379d00fa0e5ffa7f8281b` | main `5f52032a5` | `977751518f45` (matches) | **TAKE** when a full suite ends (queued here; the lane's is queued too). No switch: a fix. +3 gzip bytes on a student's first load |
+| SV-6-1 places, SV-6-2 mount, SV-6-3 first-load check, SV-6-4 and SV-6-5 Live Challenge: the final cuts | `defc8865f570`, `85b03843a54b`, `43f63a1d5932`, `92277c8d04e1`, `f7cf36d7711c` | main `5f52032a5`, SV-M, then the lane's 31 rows with SV-4-3 `ccafdc25` | last tree `eb88ec60c848` (matches) | **TAKE** when the full suite running here on `c737dd82c185` ends (the same tree less 15 lines of one browser driver); the check owed is made. These replace my verdicts on the earlier cuts above |
 | SV-6-4 Live Challenge, the place | `d757c382f3e2118c79340a68c0838029b9b7cfba219b774ee162b08cc77d2d86` | the lane's copy on main `3c11bfcef`, row 26 (`2a07f29db0a8`) | `9fa6eb78a737` (matches) | **TAKE**, with SV-6-5 |
 | SV-6-5 Live Challenge, the mount | `da1a1a37e0e708f20b831f0a37a6e8b11425a13c203da6886b2efc6c549d7efa` | SV-6-4 | `c884d542765d` (matches) | **TAKE**, with SV-6-4; the lane will cut one ledger record again, so the checksum will change |
 | Grab the Graph 01 handles, 02 CI, 03 follow-ups, 04 the test asked for | `b5f1e00a8a3e`, `35f2d278e973`, `2350efb2d4fc`, `c47b180284d1` | main `32a5b9bb4` | `87393e2d3273`, `67c0fa12d035`, `be671976e976`, `f928e799aaca` (all match) | Screen half of 01, 03 and 04: **TAKE**; the change asked is made |
@@ -689,6 +690,42 @@ Known to the lane, patch 4's: at 683x384 the picture is 464 px tall in a 384 px 
 
 Not checked: the server half; the scene's drawing code line by line; the mouse beyond the lane's check; a screen reader; the
 full suite (queued here; the lane reports 22,115 pass, 0 fail).
+
+### The places set, the check owed: made (`defc8865f570`, `92277c8d04e1`)
+
+Lane branch at `78a24bc21`. SV-6-1 and SV-6-4 are cut again; the other four are as I read them. Rebuilt the same way: end tree
+`eb88ec60c848`, the lane's. It differs from `c737dd82c185` in one file, `tests/browser/newStudentViewPlaces.mjs`, +15 lines.
+Ledger 0, lint 0. The `room` part is 18 of 18; with the full-screen rule out, 3 red ("the question 0 to 451 of 1366"); with
+the short-window rule out, 3 red ("0 to 257 of 683"). The change is closed. **12 planted faults, 12 red now.**
+
+## Ninth round, 23 December: the secure Test's time warning after added time (built-in AI lane)
+
+`slice-patches/test-warning-after-added-time/` on `claude/lane-built-in-ai-design` at `980053924`. Checksum matches; on main
+`5f52032a5` the tree is `977751518f45`, the lane's. **No switch: it changes what a student sees in a secure Test**, on the
+integrator's list of faults. Three lines in `ExamPrepHeader.jsx`.
+
+The fault, which the lane's new browser check shows on plain main here (8 pass, 5 fail): after the teacher's "+5 min" the
+Test still says "Less than 2 minutes left" at 6:27, and the new end gets no 2-minute warning; when a practice test's module 1
+runs out, its warning stays on.
+
+| Check | Result |
+| --- | --- |
+| Switch ledger | exit 0 |
+| Lint | exit 0 |
+| `assignmentChromeWiring.test.mjs` | 13 of 13 |
+| The new check, `secureTimeWarningAddedTime.mjs`, the real Test screen on the sandbox, 1366x768 | 13 of 13 with the patch; 8 pass, 5 fail on main |
+| First load, exact gzip bytes, main then the patch | sign-in 136,886 then 136,886; **student 707,582 then 707,585 (+3)**; teacher 821,357 then 821,354. The lane reports 0; the 3 come from renamed files compressing differently, and need the owner's yes by number |
+
+**Read:** the time left for a warning is now worked out from the deadline itself with the same clock the countdown uses; a
+warning is kept with the deadline it belongs to and shown only for that one. Nothing of grading, saving or the way out of a
+Test is touched.
+
+**Planted faults: 5, 5 red:** the time left taken from the held seconds again; the warning not tied to its deadline; the old
+words staying after added time; no warning at all; a warning while the teacher has the Test paused (red in the node test,
+green in the browser check, which never pauses).
+
+Not checked: my own drive (the lane's check drives the real screen; I ran it, clean and with each fault); a screen reader's
+speech; the secure navigation walk (the lane reports 562 pass, 2 fail, the same 2 on main); the full suite.
 
 ## Polish notes
 
