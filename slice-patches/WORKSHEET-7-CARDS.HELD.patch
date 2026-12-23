@@ -1,5 +1,5 @@
 diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
-index 2d7420d790ad673f7a4a7546b17161a929bdaf11..023a499a950b14cbc4bf12d1ab6ee584c505984f 100644
+index 2d7420d790ad673f7a4a7546b17161a929bdaf11..ce0fa5a5020d80c1b9728c516246c71f514978bd 100644
 --- a/docs/plans/switch-ledger/notes/worksheet-whole.md
 +++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
 @@ -41,3 +41,10 @@ No server function is touched. Nothing loads these files until someone asks for
@@ -12,15 +12,15 @@ index 2d7420d790ad673f7a4a7546b17161a929bdaf11..023a499a950b14cbc4bf12d1ab6ee584
 +- Box (d), `assignmentWorksheetCards.js` (new): the cards of a sort, the figures to match, the graph and choices of a question about a graph, and the four response formats, read by the screen's own code in the screen's order. `assignmentWorksheetPdfModel.js` loads it with the sheet; `assignmentWorksheetPdf.js` and `assignmentWorksheetVisuals.js` draw them, empty for a pencil.
 +- Box (d), `assignmentWorksheetPdf.js`: a fraction in plain words with an exponent of two characters or more ("n²/n¹⁰", "1/x⁻⁴") printed as n^2 over n^1^0, on the teacher copy and the answer key. It is set as powers.
 +- Box (c), `OpenSortBoard.jsx` and `sortCardGraph.js` (new): the lines a sort card's graph is drawn from move to a file of their own, word for word, so the board and the sheet draw from one place. The board is the same.
-+- Held by `tests/platform/worksheetPrintsCards.test.mjs`. One test of `openSortStudentClarity.test.mjs` read those lines in the board's file; it reads them where they are now, says the same of them, and holds that the board uses them.
++- Held by `tests/platform/worksheetPrintsCards.test.mjs`, and that the paper, the screen and the answer key mean the same figure by "Figure 2". One test of `openSortStudentClarity.test.mjs` read those lines in the board's file; it reads them where they are now, says the same of them, and holds that the board uses them.
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetCards.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetCards.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..1e7d33dc50b80c2c80a2ab7fc4cb8f81475934ad
+index 0000000000000000000000000000000000000000..0158892067ecb091b8c987745c33acd0212fd30a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetCards.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"2c367c82c2561a11","at":"+1,151 (added)","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs."}
++{"key":"eb7cb2b785a921ef","at":"+1,153 (added)","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole). A figure named by its place is the one the screen and the answer key name so. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
 index 9ca60bd103fc8917051f334e709ec9fd210cb35d..9e8e8c96ef3f258d1236f8fcc0820d8204209371 100644
@@ -108,10 +108,10 @@ index 0000000000000000000000000000000000000000..f09071117be804a4b63dad715cc261ab
 +]
 diff --git a/src/platform/resources/assignmentWorksheetCards.js b/src/platform/resources/assignmentWorksheetCards.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..b972f4e67800c41a4add5b607d2a9f32e4a5a4ea
+index 0000000000000000000000000000000000000000..de5d0f2b6d3ea7f65bc0bb506adf7d357bd136fc
 --- /dev/null
 +++ b/src/platform/resources/assignmentWorksheetCards.js
-@@ -0,0 +1,151 @@
+@@ -0,0 +1,153 @@
 +/*
 + * CARDS TO SORT, TILES, DROP-DOWNS AND TABLES TO FILL IN, ON PAPER.
 + *
@@ -124,6 +124,7 @@ index 0000000000000000000000000000000000000000..b972f4e67800c41a4add5b607d2a9f32
 +import { evaluateStaticGraphFunction } from '../../graphSpecUtils.js';
 +import { choiceSeed, stableShuffleChoices, strengthenTwoChoiceSet } from '../interaction/choiceOptions.js';
 +import { figureEquationLines, figureLabel, figureNoun, matchCategories, matchItems } from '../workflow/figureMatch.js';
++import { withShuffledSortCards } from '../workflow/sortCardOrder.js';
 +import { evaluateModelAt } from '../workflow/modelExpression.js';
 +import { previewLayers } from '../../tools/openSortBoard/sortCardGraph.js';
 +import { openSortSettings, sortCardTable } from '../../../functions/shared/toolMath/openSortBoard/openSortMath.mjs';
@@ -194,8 +195,9 @@ index 0000000000000000000000000000000000000000..b972f4e67800c41a4add5b607d2a9f32
 +  };
 +};
 +
++// A figure is named by its place, so the order is the screen's: the answer key names them by it too.
 +const figureMatch = (question) => {
-+  const stage = (question.workflow || []).find(({ kind }) => kind === 'figureMatch') || {};
++  const stage = (withShuffledSortCards(question).workflow || []).find(({ kind }) => kind === 'figureMatch') || {};
 +  const items = matchItems(stage);
 +  if (!items.length) return [];
 +  const noun = figureNoun(stage);
@@ -567,10 +569,10 @@ index 031de0a0398fe07a4d4f8cc3f3e9ae4dceb18f88..d3c35de553c94c2bb1d098f5d06e62c0
    assert.doesNotMatch(circle, /branch\(-1\)/);
 diff --git a/tests/platform/worksheetPrintsCards.test.mjs b/tests/platform/worksheetPrintsCards.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..b289f0b086666134165f6be5d4ad750854ef9b6b
+index 0000000000000000000000000000000000000000..ee2d978c2de786afcb56b6bf01acd1ce665da234
 --- /dev/null
 +++ b/tests/platform/worksheetPrintsCards.test.mjs
-@@ -0,0 +1,132 @@
+@@ -0,0 +1,161 @@
 +/*
 + * CARDS TO SORT, TILES, DROP-DOWNS AND TABLES ARE ON THE PAPER.
 + *
@@ -585,6 +587,8 @@ index 0000000000000000000000000000000000000000..b289f0b086666134165f6be5d4ad7508
 +import { fileURLToPath } from 'node:url';
 +import { printedCards } from '../../src/platform/resources/assignmentWorksheetCards.js';
 +import { buildAssignmentWorksheetModel } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
++import { answerKeyLines } from '../../src/platform/resources/assignmentAnswerKeyLines.js';
++import { withShuffledSortCards } from '../../src/platform/workflow/sortCardOrder.js';
 +import { choiceSeed, stableShuffleChoices, strengthenTwoChoiceSet } from '../../src/platform/interaction/choiceOptions.js';
 +import { unicodeSuperscriptsToMathMarkup } from '../../src/mathDisplayFormat.js';
 +import { readResponseFormatsQuestion, responseFormatsDisplayOrder } from '../../functions/shared/toolMath/responseFormats/responseFormatsModel.mjs';
@@ -632,7 +636,8 @@ index 0000000000000000000000000000000000000000..b289f0b086666134165f6be5d4ad7508
 +  const asked = ofKind('figureMatch');
 +  assert.ok(asked.length >= 2 * 20, `${asked.length} questions`);
 +  asked.forEach(({ question, where }) => {
-+    const [stage] = question.workflow;
++    // The question as QuestionEngine.jsx prepares it for the screen (the next test holds that it does).
++    const [stage] = withShuffledSortCards(question).workflow;
 +    const cards = cardsOf(question);
 +    assert.equal(cards.length, stage.items.length, where);
 +    stage.items.forEach((item, index) => {
@@ -647,6 +652,32 @@ index 0000000000000000000000000000000000000000..b289f0b086666134165f6be5d4ad7508
 +    });
 +    stage.categories.forEach(({ label }) => assert.ok(labelsOf(question).includes(label), `${where}: ${label}`));
 +  });
++});
++
++test('the paper, the screen and the answer key mean the same figure by "Figure 2"', () => {
++  assert.match(sourceOf('QuestionEngine.jsx'), /\(\) => withShuffledSortCards\(normalizeContextualQuestion\(generateQuestion\(/);
++  let moved = 0;
++  ofKind('figureMatch').forEach(({ question, where }) => {
++    const [stage] = question.workflow;
++    const { match } = question.grading[stage.id];
++    const cards = cardsOf(question);
++    // What a printed card shows, looked up among the author's items.
++    const itemOf = (card) => stage.items.filter((item) => (item.math ? card.math?.map(({ text }) => text).join('').replace(/\s/g, '') === item.math.replace(/\s/g, '') : item.text ? card.text?.text === item.text
++      : card.graph && JSON.stringify(printedCards({ type: 'figureMatch', workflow: [{ kind: 'figureMatch', items: [item] }] }).parts.find((part) => part.cards).cards[0].graph) === JSON.stringify(card.graph)));
++    const placed = new Map(answerKeyLines(question).flatMap((line) => {
++      const category = stage.categories.find(({ label }) => line.startsWith(`${label}: `));
++      // "Neither: cards 2 (y = −2x + 1), 4, 5 (x − 2y = 6)": the numbers, without what is in the brackets.
++      let words = line.slice(category.label.length + 2);
++      for (let before = ''; before !== words;) { before = words; words = words.replace(/\([^()]*\)/g, ''); }
++      return (words.match(/\d+/g) || []).map((number) => [Number(number), category.id]);
++    }));
++    assert.equal(placed.size, cards.length, `${where}: the key places every figure`);
++    cards.forEach((card, index) => {
++      assert.ok(itemOf(card).some((item) => match[item.id] === placed.get(index + 1)), `${where}: ${card.name.text}`);
++      if (!itemOf(card).includes(stage.items[index])) moved += 1;
++    });
++  });
++  assert.ok(moved > 100, `${moved} figures stand elsewhere than their author wrote them`);
 +});
 +
 +test('a choice about a graph prints the graph and its choices in the screen\'s order', () => {
@@ -704,18 +735,38 @@ index 0000000000000000000000000000000000000000..b289f0b086666134165f6be5d4ad7508
 +  assert.match(sourceOf('platform/resources/assignmentWorksheetPdf.js'), /if \(run\.isFraction\) appendMath\(unicodeSuperscriptsToMathMarkup\(run\.text, 'latex'\)\);/);
 +});
 diff --git a/tests/platform/worksheetPrintsNoAnswer.test.mjs b/tests/platform/worksheetPrintsNoAnswer.test.mjs
-index bd27310b0e82b9957e8bbb97ccd25a34c51497a7..5db5e694714bf0d87d908d959ebc2f9c99e383df 100644
+index bd27310b0e82b9957e8bbb97ccd25a34c51497a7..d8e9cd53f1b94b59457a1a45333539d150349895 100644
 --- a/tests/platform/worksheetPrintsNoAnswer.test.mjs
 +++ b/tests/platform/worksheetPrintsNoAnswer.test.mjs
-@@ -19,6 +19,7 @@ import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
+@@ -19,6 +19,8 @@ import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
  import { teacherWorksheetEntries } from '../../src/platform/resources/teacherAssignmentWorksheetExport.js';
  import { assignmentWorksheetModel, printableQuestionFromResolved } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
  import { printedParts } from '../../src/platform/resources/assignmentWorksheetParts.js';
 +import { printedCards } from '../../src/platform/resources/assignmentWorksheetCards.js';
++import { withShuffledSortCards } from '../../src/platform/workflow/sortCardOrder.js';
  import { printedWorkspaces } from '../../src/platform/resources/assignmentWorksheetWorkspaces.js';
  import { executableSource } from './helpers/sourceContract.mjs';
  import { auditWorksheetPrintQuestion } from '../../src/platform/preflight/worksheetPrintPreflight.js';
-@@ -69,7 +70,7 @@ test('a student sheet is the same with the whole key taken out of the question',
+@@ -60,16 +62,25 @@ test('every built-in lesson is read', () => {
+   assert.ok(everyQuestion.length >= 2 * 1729, `${everyQuestion.length} questions`);
+ });
+ 
++// The screen settles the order of a sort's cards before anything is drawn. It
++// keeps the written order where any of the question's words, its worked
++// solution's too, name a card by number, so the order is settled first here.
++const asOnScreen = (question) => {
++  const { workflow, ...rest } = withShuffledSortCards(question);
++  return workflow ? { ...rest, workflow: workflow.map((stage) => ({ ...stage, cardOrder: 'shuffled' })) } : question;
++};
++
+ test('a student sheet is the same with the whole key taken out of the question', () => {
+   const leaks = [];
+   const noKey = [];
+-  everyQuestion.forEach(({ question, where }) => {
++  everyQuestion.forEach(({ question: written, where }) => {
++    const question = asOnScreen(written);
+     const removed = [];
+     const blind = withoutKey(question, removed);
      if (!removed.length && !KEY_IS_WORKED_OUT.has(question.type)) noKey.push(where);
      try {
        // A transformation question's screen draws its function or target, so the sheet does (worksheetGivesRoomToDraw.test.mjs holds which).
