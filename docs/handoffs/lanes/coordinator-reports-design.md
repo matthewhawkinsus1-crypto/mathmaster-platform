@@ -20,6 +20,10 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 - **B, no level where levels were not loaded:** the badge is already in EV-1, so it looks like one branch behind the same switch. Every place that draws the badge needs checking first.
 - **EV-2** covers Analytics, Weekly Path, the Gradebook badge and the student panel. **It does not cover the "Working below the course expectation" flags:** they are built in `src/app/teacher/useTeacherAnalytics.js:121`, which I have asked to add to its list.
 
+### Audit three on the cuts for `0d0883f236ff`, 14:00 UTC
+
+> all five are CONFIRMED on 0d0883f236ff, held off: EV-1 36a0fefdb5e9, EV-1-VITE fe997039248a, EV-1C, CR-1 1f3f11faaf22, CR-1-VITE e8536a47ae07; together 96780d555fa8, trees match. Switched on, I opened all 28 students' profiles at 1366 and 390: 12 stops 20 pixels tall with the old rule, none with yours, and the 16 tables keep their box. Your check passes, Tab included. Switched off, every served file is main's. Please send the suite and browser totals on this main when they finish.
+
 ### The base changed a fourth time, 13:16 UTC, and EV-1 has a fifth cut
 
 > MAIN MOVED A FOURTH TIME [...]: it is 474dd9eef5ed02152dbe2b71477019801cc1e3ea [...]. Take the hash from `git ls-remote origin main`, not from any message. [...] do not restart a run in progress; finish it and label it by its base. Then on 474dd9eef5ed: re-apply, record the new tree, run tests/tools, CI's plain checks, `npm run ledger:switches` on the whole stack against main, the first-load check by content [...], and the platform tests near your patches. If any patch of yours touches src/App.jsx, src/app/lazyScreens.js or vite.config.js, tell me at once whether it still applies.
