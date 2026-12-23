@@ -1,6 +1,6 @@
 # Small polish fixes waiting for your yes
 
-23 December 2026, 10:35 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 26, 110 rows.** Groups 17 to 26 are new; 25 and 26 were added at 10:35. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
+23 December 2026, 10:45 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 27, 114 rows.** Groups 17 to 27 are new; 27 was added at 10:45. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
 
 **To answer:** "Yes to polish group 1", or "Yes to polish group 1, but not row 38". Words in quotes are new words on the screen. Where no words are quoted, only the look changes.
 
@@ -32,6 +32,7 @@
 | 24 | New: the width of student pages, and the reference sheet on a phone | 2 | 27 bytes less on Home |
 | 25 | New: attendance, class names, small teacher fixes | 12 | not looked up |
 | 26 | New: a question that closes on a miss, the reference sheet beside Work View, bell times | 4 | nothing; the bell times: 80 bytes on the teacher's side |
+| 27 | New: five faults that two lanes had each mended | 5 | row 406: 14 bytes for students, 876 for teachers; the rest: nothing, or not looked up |
 
 For size: a teacher's first page is about 800,000 bytes, a student's about 690,000. The student's page has only about 1,000 bytes left before our own size check fails, so the four sign-in fixes use a sixth of that.
 
@@ -190,7 +191,7 @@ Merging these changes nothing a class sees. **Your yes also covers bringing the 
 |---|---|---|---|
 | 409 | In a browser that blocks all site data, pressing Sign in does nothing. | The person gets in, and reads: "This browser is not keeping you signed in. You will need to sign in again if you close or reload this tab." Goes in after two other sign-in patches. | `be522d92`, audit one |
 | 411 | On an upright tablet, the reference sheet covers half the question. | The question and the sheet stand side by side. **To know:** it is merged only together with two more sheet fixes: the phone version (group 24), and the Work View one (row 495, group 26). | `d64ab76431fa`, the squeeze lane's audit |
-| 420 (part) | A Recovery shows 100%, then a final 90%, with no reason. | The student reads "A Recovery counts up to 90%." when the limit lowered the score. The teacher's list has the same gap and is not mended here. | `85d523712414`, audit one |
+| 420 (part) | A Recovery shows 100%, then a final 90%, with no reason. | The student reads "A Recovery counts up to 90%." when the limit lowered the score. The teacher's list has the same gap; group 27 mends it. | `85d523712414`, audit one |
 
 ## Group 16 (new): printed worksheets and answer keys
 
@@ -337,11 +338,22 @@ Audits eight and nine wrote "take" for all twelve, and the lane's whole test sui
 | 495 | In an ordinary assignment, the reference sheet covers Close, Submit and part of the answer box in Work View. | They stand side by side. It goes in only with rows 411 and 496. | `865cb9ee3399`, the student polish audit |
 | 451 (part) | A teacher saves bell times for a period not ticked "Meets", and reads "A/B schedule saved". No Warm-Up opens. If the save fails, nothing is said. | "Saved, but "Meets" is not ticked for Period 3. Those bell times are not used yet. Tick "Meets" on each day the class meets, then save again." On a failure: "Could not save the A/B schedule. Your changes are still here. Save again." | `908cc0bfa406`, audit three |
 
+## Group 27 (new): five faults that two lanes had each mended
+
+The integrator lead chose one fix for each on 23 December, all from the polish fixes lane, and the other is withdrawn. Audits eight and nine wrote "take" for all five, and the lane's whole test suite ran clean on them.
+
+| Row | Today | After | Check |
+|---|---|---|---|
+| 406 | A student who worked in class and then left the lesson reads "Not started" on Home, in red, with "Check the device and the sign-in". | "No assignment open", in amber, with the lesson and "2 answered". The student is not counted among those who need a look, and the box loses its four buttons, such as Watch Practice. **To know:** it cannot say "finished", because Home does not hold grades while a class is on. | `21897d53da5c` |
+| 414 | On a laptop, "y =" stands far to the left of its answer box. | The two stand together in the middle. It touches the same line of the program as row 24 (group 21), so one of the two must be cut again before both go in. | `7cef6ad5f5bb` |
+| 419 | A lesson that closed days ago says in green "Ready: a student who needs it can recover the Warm-Up and the DOL". | "Closed", and "The final submission date has passed, so Recovery is closed." If a student was given more time, it still says "Ready". | `04d653f0c27a` |
+| 420 (rest) | The teacher's list shows a Recovery of 100% and a recorded 90%, with no reason. | "Finished. Recovery 100% recorded at the 90% recovery cap (original 30%)." | `2388f236dbd7` |
+| 441 | Grade Export says "112 finalized grades" and then "No finalized grade could be produced yet". | "Needs review", and "Open the grades to check." | `bea0ca7c4cf4` |
+
 ## Left out
 
 - **Row 341** (Submit ends a student's test without asking): you said yes with Q280. It is in pull request #944.
 - **Next, when their checks are clean:** rows 202, 249, 400, 431, 453 and N67, and nine small ones on the question screen (85, 88, 148, 229, 285, 295, 326, 346, 356), which were cut again after two checks failed.
-- **Two fixes for one fault, and the lead must pick:** rows 406, 414, 419, 441, and the teacher's list in row 420.
 
 ## Notes
 
