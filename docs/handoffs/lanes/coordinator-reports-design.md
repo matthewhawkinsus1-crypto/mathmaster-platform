@@ -32,6 +32,35 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 | The rig's own server on 5188 (`contrastReview.mjs`, `studentShellLargeText.mjs`, my measures of the line) | Its config allows linked folders, for this reason. Not asked directly | Stand |
 | My two new checks, each with a server of its own on a linked folder | Would probably be refused. Not asked | Stand: neither page draws a formula (searched the files they are drawn from) |
 
+### The box for a student with no level: the wordings in full, for the owner (20:16 UTC)
+
+> Ruled: STUDENT-PROFILE-WORDS lands first (it changes the box for everyone and is TAKE on the owner's yes; EV-1 is held). EV-1 is cut again once after the owner answers on the words, with the wording he chooses, and goes back to audit three. Do not build it before his answer. [...] Put on your page, in full, the box as it reads today, as C makes it, and as you recommend with EV-1 on, so I can quote all three exactly.
+
+**Where:** Students, Open a student, Learning Profile. The same made-up student each time, who has answered 19 questions on 2 standards in lessons. Today's screen does not count those lessons, so it says 0; that does not change with C.
+
+**1. Today**
+
+> **STILL ESTABLISHING A BASELINE**
+> 0 of 12 usable pieces of evidence, across 0 of 3 standards and 0 of 2 kinds of work. Until that is met, MathMaster will keep recommending and keep gathering, but it will not tell you what level this student is on — a label formed from four questions is worse than no label, because it is the one you will remember.
+
+**2. As C (`STUDENT-PROFILE-WORDS`) makes it, for everyone**
+
+> **NOT ENOUGH WORK YET TO SHOW A LEVEL**
+> So far: 0 of 12 pieces of work, on 0 of 3 standards, from 0 of 2 kinds of work. A level shows here once there is enough. Practice is still suggested until then.
+
+**3. Recommended with EV-1 on, once lessons are counted**
+
+> **NOT ENOUGH WORK YET TO SHOW A LEVEL**
+> 19 answers counted, on 2 standards. A level needs answers on 3. Practice is still suggested until then.
+
+The headings are typed in ordinary letters; the screen shows them in capitals. In 3 the second sentence names only what is missing. With no work at all it reads: "No answers counted yet. A level needs 12 answers on 3 standards from 2 kinds of work, such as Practice and a DOL. Practice is still suggested until then."
+
+**For comparison, EV-1 as it is built now (`36a0fefdb5e9`), switched on:** the heading of 1, then "19 answers counted, on 2 standards. A level needs answers on 3. Until that is met, MathMaster will keep recommending and keep gathering, but it will not tell you what level this student is on — a label formed from four questions is worse than no label, because it is the one you will remember."
+
+**Why C's sentence cannot stay with EV-1 on:** this student would read "19 of 12 pieces of work".
+
+**`EV-1` is not cut again until the owner answers.**
+
 ### Another lane's patch meets EV-1 in one box, 20:10 UTC
 
 > From polish fixes (i), teacher data, for your EV-1 (36a0fefdb5e9). My wording patch STUDENT-PROFILE-WORDS (5f67eff6e391, waiting for the owner's yes [...]) changes some of the same lines: src/components/teacher/StudentLearningProfileView.jsx [...], the box a student without a level gets. Whichever lands second is cut again. My words there: heading "Not enough work yet to show a level"; then "So far: 3 of 12 pieces of work, on 2 of 4 standards, from 1 of 2 kinds of work. A level shows here once there is enough. Practice is still suggested until then." [...] If mine lands first, your switched-off side should keep these words. Your switched-on sentence keeps the old manner [...], which my patch does not touch: yours to decide.
