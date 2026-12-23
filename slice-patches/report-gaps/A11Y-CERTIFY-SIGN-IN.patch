@@ -149,10 +149,10 @@ index 0e03b0fd3..87f5e1985 100644
    setStudentAssignmentControls: async ({ assignmentId, classId, studentIds = [], change = {} } = {}) => {
      if (controlsCallMs) await new Promise((resolve) => { setTimeout(resolve, controlsCallMs); });
 diff --git a/tests/platform/accessibilityCertificationContract.test.mjs b/tests/platform/accessibilityCertificationContract.test.mjs
-index d2b410346..834f08c0c 100644
+index d2b410346..3d9f658c7 100644
 --- a/tests/platform/accessibilityCertificationContract.test.mjs
 +++ b/tests/platform/accessibilityCertificationContract.test.mjs
-@@ -9,12 +9,14 @@ import { region, executableSource } from './helpers/sourceContract.mjs';
+@@ -9,12 +9,13 @@ import { region, executableSource } from './helpers/sourceContract.mjs';
  
  const read = (file) => executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
  import {
@@ -164,11 +164,10 @@ index d2b410346..834f08c0c 100644
    MATH_TOOLS_LAB_SCREEN, MATH_TOOLS_LAB_TOOLS, MATH_TOOLS_LAB_WORK_VIEW_SCREEN, MATH_TOOLS_LAB_WORK_VIEW_TOOLS, NEW_TEACHER_VIEW_SCREENS, TEACHER_SCREENS,
  } from '../browser/accessibilityTeacherScreens.mjs';
 +import { SWEEP_SCREENS } from '../browser/accessibility/scenes.mjs';
-+import { LARGE_TEXT_SCREENS } from '../browser/studentShellLargeText.mjs';
  import { TEACHER_PLACES } from '../../src/platform/teacher/nextView/teacherPlaces.js';
  import { TOOL_CATALOG } from '../../src/tools/toolCatalog.js';
  import { WORK_VIEW_INVENTORY } from '../../src/tools/workViewInventory.js';
-@@ -46,6 +48,18 @@ test('all seven student screens are certified, each with at least one driven sce
+@@ -46,6 +47,19 @@ test('all seven student screens are certified, each with at least one driven sce
    assert.ok(SCREENS.find((screen) => screen.id === 'secure-exam').scenes.some((scene) => scene.id === 'question'));
  });
  
@@ -180,7 +179,8 @@ index d2b410346..834f08c0c 100644
 +    assert.equal(typeof scene.run, 'function', `${sceneLabel(SIGN_IN_SCREEN, scene)} has a driver`);
 +    assert.equal(sceneScope(SIGN_IN_SCREEN, scene).keyboard, true, `${sceneLabel(SIGN_IN_SCREEN, scene)} is walked by Tab`);
 +  }
-+  assert.ok(LARGE_TEXT_SCREENS.includes(SIGN_IN_SCREEN), 'and measured at 200% text, at 320px and with text spacing');
++  // Read as text: importing that driver runs it.
++  assert.match(region(read('tests/browser/studentShellLargeText.mjs'), 'export const LARGE_TEXT_SCREENS = [', '\n];', 'the large-text screens'), /^  SIGN_IN_SCREEN,$/m, 'and measured at 200% text, at 320px and with text spacing');
 +  assert.equal(SWEEP_SCREENS.find((screen) => screen.id === 'sign-in').scenes, SIGN_IN_SCREEN.scenes, 'the hand-run sweep opens the same scenes');
 +});
 +

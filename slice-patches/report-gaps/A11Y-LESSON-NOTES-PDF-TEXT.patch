@@ -56,12 +56,12 @@ index 000000000..97a5f43a4
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/resources/taggedPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/taggedPdf.js.json
 new file mode 100644
-index 000000000..c0660f896
+index 000000000..28384dbfd
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/resources/taggedPdf.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"c66b7efacdba3d21","at":"+1,182 (added)","box":"a","what":"NEEDS THE OWNER'S YES. NP1: the lesson-notes PDF carries its text under the picture, in reading order, as headings, lists and formulas in words (WCAG 1.1.1, 1.3.1, 1.3.2)"}
++{"key":"2f6560aafb044b8b","at":"+1,233 (added)","box":"a","what":"NEEDS THE OWNER'S YES. NP1: the lesson-notes PDF carries its text under the picture, in reading order, as headings, lists and formulas in words (WCAG 1.1.1, 1.3.1, 1.3.2)"}
 +]
 diff --git a/src/platform/resources/lessonNotesPdf.js b/src/platform/resources/lessonNotesPdf.js
 index 295e54486..7469cd28f 100644
@@ -210,10 +210,10 @@ index 295e54486..7469cd28f 100644
    } finally {
 diff --git a/src/platform/resources/taggedPdf.js b/src/platform/resources/taggedPdf.js
 new file mode 100644
-index 000000000..31affd622
+index 000000000..b8e19e733
 --- /dev/null
 +++ b/src/platform/resources/taggedPdf.js
-@@ -0,0 +1,182 @@
+@@ -0,0 +1,233 @@
 +/*
 + * A PDF OF PAGE PICTURES THAT CAN BE READ (WCAG 2.1 1.1.1, 1.3.1, 1.3.2, 2.4.2, 3.1.1).
 + *
@@ -293,16 +293,60 @@ index 000000000..31affd622
 +const fixed = (value) => String(Math.round(value * 100) / 100);
 +
 +// One line, invisible, as wide as the picture draws it. Every glyph of the font below is half an em wide.
-+const drawLine = (line) => {
++const drawLine = (line, codeOf) => {
 +  const size = Math.max(1, line.height * POINTS_PER_PX * 0.8);
-+  const natural = line.text.trimEnd().length * size * 0.5;
++  const natural = [...line.text.trimEnd()].length * size * 0.5;
 +  const stretch = natural > 0 ? ((line.right - line.left) * POINTS_PER_PX * 100) / natural : 100;
 +  const baseline = PAGE_HEIGHT_POINTS - (line.bottom * POINTS_PER_PX) + size * 0.25;
-+  return `/F1 ${fixed(size)} Tf ${fixed(stretch)} Tz 1 0 0 1 ${fixed(line.left * POINTS_PER_PX)} ${fixed(baseline)} Tm <${utf16Hex(line.text)}> Tj\n`;
++  return `/F1 ${fixed(size)} Tf ${fixed(stretch)} Tz 1 0 0 1 ${fixed(line.left * POINTS_PER_PX)} ${fixed(baseline)} Tm <${[...line.text].map(codeOf).join('')}> Tj\n`;
 +};
 +
-+// A character's code is its own UTF-16 unit, so any character is held, and nothing is embedded: the text is never drawn.
-+const TO_UNICODE = `/CIDInit /ProcSet findresource begin
++/*
++ * The text's font. Nothing of it is ever drawn, but a font whose characters go by number must be in the file
++ * (ISO 32000-1, 9.7.5.2), so this is a TrueType font of blanks: one empty glyph, half an em wide, for each character the
++ * pages use. `toUnicode` says which character each one is.
++ */
++const hex4 = (value) => value.toString(16).padStart(4, '0');
++
++const blankFont = (glyphs) => {
++  const table = (length, fields) => {
++    const view = new DataView(new ArrayBuffer(length));
++    fields.forEach(([at, value]) => view.setUint16(at, value & 0xffff));
++    return view;
++  };
++  const tables = {
++    // Units 1000 to the em; ascent 750, descent -250.
++    glyf: table(4, []),
++    head: table(54, [[0, 1], [4, 1], [12, 0x5f0f], [14, 0x3cf5], [18, 1000], [40, 500], [42, 750], [46, 8], [48, 2]]),
++    hhea: table(36, [[0, 1], [4, 750], [6, -250], [10, 500], [16, 500], [18, 1], [34, 1]]),
++    hmtx: table(4 + (glyphs - 1) * 2, [[0, 500]]),
++    loca: table((glyphs + 1) * 2, []),
++    maxp: table(32, [[0, 1], [4, glyphs], [14, 1]]),
++  };
++  const names = Object.keys(tables);
++  const sum = (view) => { let total = 0; for (let at = 0; at < view.byteLength; at += 4) total += (at + 4 <= view.byteLength ? view.getUint32(at) : view.getUint16(at) * 65536); return total >>> 0; };
++  const start = 12 + names.length * 16;
++  const font = new DataView(new ArrayBuffer(names.reduce((size, name) => size + Math.ceil(tables[name].byteLength / 4) * 4, start)));
++  [[0, 1], [4, names.length], [6, 64], [8, 2], [10, names.length * 16 - 64]].forEach(([at, value]) => font.setUint16(at, value));
++  let offset = start;
++  names.forEach((name, index) => {
++    const record = 12 + index * 16;
++    [...name].forEach((letter, at) => font.setUint8(record + at, letter.charCodeAt(0)));
++    font.setUint32(record + 4, sum(tables[name]));
++    font.setUint32(record + 8, offset);
++    font.setUint32(record + 12, tables[name].byteLength);
++    new Uint8Array(font.buffer).set(new Uint8Array(tables[name].buffer), offset);
++    offset += Math.ceil(tables[name].byteLength / 4) * 4;
++  });
++  font.setUint32(names.slice(0, names.indexOf('head')).reduce((at, name) => at + Math.ceil(tables[name].byteLength / 4) * 4, start) + 8, (0xb1b0afba - sum(font)) >>> 0);
++  return new Uint8Array(font.buffer);
++};
++
++const toUnicode = (characters) => {
++  const rows = characters.map((character, index) => `<${hex4(index + 1)}> <${utf16Hex(character)}>\n`);
++  let blocks = '';
++  for (let at = 0; at < rows.length; at += 100) blocks += `${Math.min(100, rows.length - at)} beginbfchar\n${rows.slice(at, at + 100).join('')}endbfchar\n`;
++  return `/CIDInit /ProcSet findresource begin
 +12 dict begin
 +begincmap
 +/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def
@@ -311,14 +355,12 @@ index 000000000..31affd622
 +1 begincodespacerange
 +<0000> <FFFF>
 +endcodespacerange
-+1 beginbfrange
-+<0000> <FFFF> <0000>
-+endbfrange
-+endcmap
++${blocks}endcmap
 +CMapName currentdict /CMap defineresource pop
 +end
 +end
 +`;
++};
 +
 +/**
 + * The PDF: `pages` are { width, height, bytes (a JPEG), text (readPageText) }. Returns its bytes.
@@ -334,9 +376,16 @@ index 000000000..31affd622
 +    define(id, `<< ${dictionary} /Length ${bytes.length} >>\nstream\n`, bytes, '\nendstream');
 +  };
 +
++  const characters = [];
++  const codes = new Map();
++  const codeOf = (character) => {
++    if (!codes.has(character)) codes.set(character, hex4(characters.push(character)));
++    return codes.get(character);
++  };
++
 +  const catalog = reserve();
 +  const pageTree = reserve();
-+  const [info, metadata, font, descendant, descriptor, unicode, structure, parentTree, root] = Array.from({ length: 9 }, reserve);
++  const [info, metadata, font, fontFile, descendant, descriptor, unicode, structure, parentTree, root] = Array.from({ length: 10 }, reserve);
 +  const pageIds = [];
 +  const parents = [];
 +  const rootKids = [];
@@ -352,7 +401,7 @@ index 000000000..31affd622
 +      if (node.lines.length) {
 +        const mark = marked.push(id) - 1;
 +        kids.push(String(mark));
-+        content += `/${node.tag} << /MCID ${mark} >> BDC\nBT\n3 Tr\n${node.lines.map(drawLine).join('')}ET\nEMC\n`;
++        content += `/${node.tag} << /MCID ${mark} >> BDC\nBT\n3 Tr\n${node.lines.map((line) => drawLine(line, codeOf)).join('')}ET\nEMC\n`;
 +      }
 +      node.children.forEach((child) => kids.push(`${element(child, id)} 0 R`));
 +      const said = node.words ? ` /Alt ${textString(node.words)} /ActualText ${textString(node.words)}` : '';
@@ -370,10 +419,12 @@ index 000000000..31affd622
 +  define(pageTree, `<< /Type /Pages /Count ${pages.length} /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] >>`);
 +  define(info, `<< /Title ${textString(title)} /Producer (MathMaster) >>`);
 +  stream(metadata, '/Type /Metadata /Subtype /XML', `<?xpacket begin="\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title><rdf:Alt><rdf:li xml:lang="x-default">${xmlText(title)}</rdf:li></rdf:Alt></dc:title></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="w"?>`);
-+  define(font, `<< /Type /Font /Subtype /Type0 /BaseFont /MathMasterText /Encoding /Identity-H /DescendantFonts [${descendant} 0 R] /ToUnicode ${unicode} 0 R >>`);
-+  define(descendant, `<< /Type /Font /Subtype /CIDFontType2 /BaseFont /MathMasterText /CIDToGIDMap /Identity /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor ${descriptor} 0 R /DW 500 >>`);
-+  define(descriptor, '<< /Type /FontDescriptor /FontName /MathMasterText /Flags 4 /FontBBox [0 -250 500 750] /ItalicAngle 0 /Ascent 750 /Descent -250 /CapHeight 750 /StemV 80 >>');
-+  stream(unicode, '', TO_UNICODE);
++  define(font, `<< /Type /Font /Subtype /Type0 /BaseFont /AAAAAA+MathMasterText /Encoding /Identity-H /DescendantFonts [${descendant} 0 R] /ToUnicode ${unicode} 0 R >>`);
++  define(descendant, `<< /Type /Font /Subtype /CIDFontType2 /BaseFont /AAAAAA+MathMasterText /CIDToGIDMap /Identity /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor ${descriptor} 0 R /DW 500 >>`);
++  define(descriptor, `<< /Type /FontDescriptor /FontName /AAAAAA+MathMasterText /Flags 4 /FontBBox [0 -250 500 750] /ItalicAngle 0 /Ascent 750 /Descent -250 /CapHeight 750 /StemV 80 /FontFile2 ${fontFile} 0 R >>`);
++  const fontBytes = blankFont(characters.length + 1);
++  stream(fontFile, `/Length1 ${fontBytes.length}`, fontBytes);
++  stream(unicode, '', toUnicode(characters));
 +  define(structure, `<< /Type /StructTreeRoot /K ${root} 0 R /ParentTree ${parentTree} 0 R /ParentTreeNextKey ${pages.length} >>`);
 +  define(root, `<< /Type /StructElem /S /Document /P ${structure} 0 R /K [${rootKids.map((id) => `${id} 0 R`).join(' ')}] >>`);
 +  define(parentTree, `<< /Nums [${parents.map((ids, index) => `${index} [${ids.map((id) => `${id} 0 R`).join(' ')}]`).join(' ')}] >>`);
@@ -489,10 +540,10 @@ index 000000000..0486da3aa
 +else console.log('accessibilityLessonNotesPdf: all checks passed');
 diff --git a/tests/platform/helpers/pdfOutline.mjs b/tests/platform/helpers/pdfOutline.mjs
 new file mode 100644
-index 000000000..b85d47015
+index 000000000..32af75ef0
 --- /dev/null
 +++ b/tests/platform/helpers/pdfOutline.mjs
-@@ -0,0 +1,64 @@
+@@ -0,0 +1,70 @@
 +/*
 + * What a reader that follows a PDF's structure tree is given (src/platform/resources/taggedPdf.js): the tree walked
 + * from the catalog, each element with the text its marked content holds. Reads only that writer's PDFs (objects in the
@@ -525,14 +576,20 @@ index 000000000..b85d47015
 +  };
 +  const structure = ref(catalog, 'StructTreeRoot');
 +  if (!structure) return result;
++  // A character is read as a reader does: its code in the page, through the font's map to Unicode.
++  const letters = new Map();
 +  const contents = new Map();
 +  const contentOf = (pageId) => {
 +    if (!contents.has(pageId)) {
++      const font = object(ref(object(pageId), 'F1'));
++      const drawn = object(ref(object(Number(font.match(/\/DescendantFonts \[(\d+) 0 R\]/)[1])), 'FontDescriptor'));
++      if (!object(ref(drawn, 'FontFile2')).includes('stream\n\x00\x01\x00\x00')) throw new Error('the font is not in the file');
++      for (const [, code, hex] of object(ref(font, 'ToUnicode')).matchAll(/^<([0-9a-f]{4})> <([0-9a-f]+)>$/gm)) letters.set(code, utf16(hex));
 +      const content = object(ref(object(pageId), 'Contents'));
 +      result.artifacts += (content.match(/\/Artifact BMC/g) || []).length;
-+      const marks = new Map([...content.matchAll(/<< \/MCID (\d+) >> BDC\n([\s\S]*?)EMC/g)].map(([, mark, drawn]) => {
-+        if (!/\n3 Tr\n/.test(drawn)) throw new Error(`mark ${mark} is drawn over the picture`);
-+        return [mark, [...drawn.matchAll(/<([0-9a-f]*)> Tj/g)].map(([, hex]) => utf16(hex)).join('').trim()];
++      const marks = new Map([...content.matchAll(/<< \/MCID (\d+) >> BDC\n([\s\S]*?)EMC/g)].map(([, mark, words]) => {
++        if (!/\n3 Tr\n/.test(words)) throw new Error(`mark ${mark} is drawn over the picture`);
++        return [mark, [...words.matchAll(/<([0-9a-f]*)> Tj/g)].map(([, hex]) => hex.match(/.{4}/g).map((code) => letters.get(code)).join('')).join('').trim()];
 +      }));
 +      contents.set(pageId, marks);
 +    }
@@ -559,7 +616,7 @@ index 000000000..b85d47015
 +]);
 diff --git a/tests/platform/taggedPdf.test.mjs b/tests/platform/taggedPdf.test.mjs
 new file mode 100644
-index 000000000..a14e64d01
+index 000000000..ac29c7bf2
 --- /dev/null
 +++ b/tests/platform/taggedPdf.test.mjs
 @@ -0,0 +1,34 @@
@@ -579,12 +636,12 @@ index 000000000..a14e64d01
 +  const pdf = buildTaggedPdf({
 +    title: 'Líneas (y = mx + b) & “más”',
 +    pages: [
-+      page([leaf('H1', 'Slope'), leaf('P', 'A line with x² ≤ 9 \\ (so)'), { tag: 'L', lines: [], children: [{ tag: 'LI', lines: [], children: [leaf('Lbl', '1. '), leaf('LBody', 'Subtract.')] }] }]),
++      page([leaf('H1', 'Slope'), leaf('P', 'A line with x² ≤ 9 \\ (so) 𝑥'), { tag: 'L', lines: [], children: [{ tag: 'LI', lines: [], children: [leaf('Lbl', '1. '), leaf('LBody', 'Subtract.')] }] }]),
 +      page([leaf('H2', 'More'), { ...leaf('Formula', 'y equals 2x'), words: 'y equals 2x' }]),
 +    ],
 +  });
 +  const read = pdfOutline(pdf);
-+  assert.deepEqual(outlineLines(read.tree), ['H1 Slope', 'P A line with x² ≤ 9 \\ (so)', 'L', '  LI', '    Lbl 1.', '    LBody Subtract.', 'H2 More', 'Formula y equals 2x']);
++  assert.deepEqual(outlineLines(read.tree), ['H1 Slope', 'P A line with x² ≤ 9 \\ (so) 𝑥', 'L', '  LI', '    Lbl 1.', '    LBody Subtract.', 'H2 More', 'Formula y equals 2x']);
 +  assert.equal(read.tree.at(-1).alt, 'y equals 2x');
 +  assert.equal(read.title, 'Líneas (y = mx + b) & “más”');
 +  assert.equal(read.language, 'en-US');

@@ -1,13 +1,13 @@
 # From our own accessibility report: three patches
 
-Each applies alone or with the others, in any order, on main `2e9ff54b9` (all three: tree `33ce40e2d62c14c10b6c15252af44dbb263dde99`). They were made on main `e9327740c`. On top of #928's branch, two of them meet it in `accessibility-certification.yml` and in the harness's `fakeFunctions.js`: both sides are kept.
+Each applies alone or with the others, in any order, on main `2e9ff54b9` (all three: tree `1ba53f0976e3589d1e60bc1a87bf476619e314fe`). They were made on main `e9327740c`. On top of #928's branch, two of them meet it in `accessibility-certification.yml` and in the harness's `fakeFunctions.js`: both sides are kept.
 
 What is missing for each of the 17 points marked "Partially Supports": `docs/handoffs/lanes/accessibility-report-17-points.md`.
 
 | Patch | sha256 | Tree on `e9327740c` |
 | --- | --- | --- |
-| `A11Y-CERTIFY-SIGN-IN.patch` | `da0a73f7a9cc5b3cd21e389ee51e178c1fd65827cf79ff295323b38b731209cc` | `fe49677f32335b915eaa0e3bd23b84cc4c8248cc` |
-| `A11Y-LESSON-NOTES-PDF-TEXT.patch` | `fafba95c3dce89956f18b9179d867ccb2d6c0134248800f33aaa1ecb2b6dc2ae` | `e4bfa99ba707968e9345ebc5104329a28199f393` |
+| `A11Y-CERTIFY-SIGN-IN.patch` | `c549086bb10b86a4c5fc3529fb8351a391e5608f1aea199f864f7c6a8b34fd46` | `f32a0cac358b7843ccfd95e8941bfdb0ad40ea9e` |
+| `A11Y-LESSON-NOTES-PDF-TEXT.patch` | `5e705836ee259d96dc39a9ba514d0759f94fd24190eec185344b64b55eeaac1e` | `598e3336480f33ec24f9bd70f7625315d99d95ed` |
 | `A11Y-REPORT-GAPS.patch` | `8a124668ba27b2648862e54a2322970a6b0b07e1a8c973cb20427d4f5291f3d4` | `5704683024b48e2803e11fbda89d40fe0078bd88` |
 
 ## 1. `A11Y-CERTIFY-SIGN-IN.patch`: tests only
@@ -22,11 +22,11 @@ WCAG 1.1.1, 1.3.1, 1.3.2, 2.4.2, 3.1.1; the footer 1.4.3. A lesson-notes PDF was
 
 | Measured | Before | After |
 | --- | --- | --- |
-| The same two pages | 673,530 bytes | 696,055 bytes |
-| Time to make them | 0.75 to 0.95 s | 0.81 s |
-| The file loaded only when notes are made | 7,585 bytes | 12,242 bytes |
+| The same two pages | 673,530 bytes | 697,544 bytes |
+| Time to make them | 0.75 to 0.95 s | 1.1 s, on a busy machine |
+| The file loaded only when notes are made | 7,585 bytes | 13,713 bytes |
 
-No library is added. **Notes already made stay pictures until they are made again.** Read back with Poppler and pypdf and by the test; no screen reader has been tried, and no PDF/UA checker was at hand. A formula an author types inside a sentence is read as typed.
+No library is added. **Notes already made stay pictures until they are made again.** Read back with Poppler and pypdf and by the test. veraPDF 1.28.2, against PDF/UA-1, reports one rule only: the file does not declare itself PDF/UA (5-1). It is left so, since that claim also needs a person's check. No screen reader has been tried. A formula an author types inside a sentence is read as typed.
 
 Picture: `pictures/lesson-notes-pdf.png`.
 
@@ -39,6 +39,11 @@ Picture: `pictures/lesson-notes-pdf.png`.
 
 Pictures: `pictures/area-model-before.png`, `pictures/area-model-after.png`.
 
+## Second cut of 1 and 2 (audit eight)
+
+- 1: its contract test imported a driver that starts a browser when imported, so without a server none of the file's tests ran. It reads the driver as text now; 27 of 27 with no server.
+- 2: the hidden text's font was not in the file, which the PDF standard does not allow for this kind of numbering. A blank font, 500 bytes for these notes, is in it now.
+
 ## Gates
 
 | Gate | Result |
@@ -46,5 +51,5 @@ Pictures: `pictures/area-model-before.png`, `pictures/area-model-after.png`.
 | New browser cases and source checks | red on main, green with the patches |
 | Ledger, each patch and all three | exit 0; box (a), each marked as needing the owner's yes |
 | First load, all three, as written | sign-in 0, a student's Home -3, a teacher's Home +80 |
-| First load, all three, as downloaded | sign-in -2, a student's Home 0 (890 left), a teacher's Home +36 |
+| First load, all three, as downloaded | sign-in -2, a student's Home -17, a teacher's Home +34 (a few bytes either way are file names) |
 | Full `npm run -s test:platform`, all three together | not finished: queued |
