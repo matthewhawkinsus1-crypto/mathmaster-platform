@@ -1031,6 +1031,25 @@ what stays held back is anything that changes with what the student has done. La
 browser checks exit 0; my two green faults are red (the count said after a move, the count shown before one, each "dol: no
 count of letters alone"). **6 planted faults, 5 red**, the sixth as said above. The cut `1a335c55f882` is superseded.
 
+## Sixteenth round, 23 December: the places set's landing cut on main `e9327740c`
+
+The lead asked for a check that the landing cut is what was audited. `slice-patches/landing/` on
+`claude/lane-student-view-places` at `eecc1ce22`: 31 patches in 8 groups (SV-0 and TV-1 are out; main has them).
+
+| Check | Result |
+| --- | --- |
+| Each file's sha256 against the lane's README | 31 of 31 match |
+| Each patch against my own copy as read (the places closing cut, SV-M `c7b807ba`, SV-2g `46c7829e`), every file section outside `docs/plans/switch-ledger/src/`, blob ids and hunk positions set aside | 9 are the same bytes; **in the other 22 nothing differs outside that folder.** Six carry a mail trailer (base commit, git version) my copies had; that is not content |
+| Applied in order on main `e9327740c`, tree after each against the README | 31 of 31 match; end tree `bab6823b0d16` |
+| Switch ledger after each patch, against the end of the group before | exit 0, 31 of 31 |
+| Switch-off build after each of the 8 groups against main `e9327740c`, fixed stamp | identical each time, 784 files, none differing |
+| Lint, on the end tree | exit 0. First-load budget: within baseline |
+
+**Confirmed: it is the set I took, with only ledger records cut again. My verdicts stand (TAKE each).** I did not read the
+new ledger records' words one by one; the ledger accepts them. I ran no browser check and no suite on this base (the lane
+reports 480 of 480 and has a suite running); the switch-on first-load count (+30,645 on the earlier base) was not measured
+again here.
+
 ## Polish notes
 
 Raised only; none holds a patch.
