@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-23, 02:46 UTC: the lead's ruling on the content upgrade and the two follow-ups
+
+In full: "(1) Right to stop. Cut it as a HELD draft, your smallest fix exactly (in commitAssignmentContentUpgrade's update: timing on, the lesson had an exit ticket question, the upgraded one has none → dol.enabled false, dol.questionIndex null), with the teacher's notice in AssignmentContentUpgradeModal.jsx using the SAME sentence as EXIT-TICKET-TIMING-ENDS. Reproduce on the emulator with the real callable before and after, list the server functions by name that need the deploy, mutation-checked test. I ask the integrator for functions/authoringFunctions.js and functions/lib/assignmentContentVersion.js by name; nothing lands before that. (2) Yes to the second patch; finish its browser check and deliver it for audit three with its hash. (3) Agreed." (3) is the known remainder, written into the note of EXIT-TICKET-TIMING-ENDS inside the second patch.
+
+- **EXIT-TICKET-TIMING-ENDS-UPGRADE (HELD draft)** and **EXIT-TICKET-BACK-UNTIMED**: written and tested; the browser and emulator checks wait for the full run to end, one heavy run at a time.
+
 ## 2026-12-23, 02:35 UTC: one more patch, EXIT-TICKET-TIMING-ENDS; where the eight stand
 
 - **EXIT-TICKET-TIMING-ENDS**, on main `06dfdc163`, for the lead's audit. What a teacher and a student saw before and after is in `slice-patches/assignments-library/README.md`.
