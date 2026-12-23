@@ -4,7 +4,9 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
-### STUDENT-PAGES-FILL-THE-WINDOW (question screen lane, row 33, student half), read 2026-12-23: TAKE WITH CHANGE, once the owner says yes
+### NOT TO BE TAKEN, THE LANE WITHDREW THIS CUT: STUDENT-PAGES-FILL-THE-WINDOW `a25556cb…4030` (question screen lane, row 33, student half), read 2026-12-23: TAKE WITH CHANGE, once the owner says yes
+
+**The lane is making a new cut** with the rule moved to `src/App.css`. Its message reached me after I had finished this one. What follows is about the withdrawn cut; the new one gets its own reading.
 
 - sha256 read: `a25556cb0cf81fe933fea587f80ab564f2acd47cad8f5959d85d90151b584030`. It stands on the teacher half, POLISH-33-PAGE-WIDTH `7611b7ad…09a5`, and cannot land without it. On main `2e9ff54b9` plus that half (tree `7548b7816997`), the tree after is `27bd9d4e1ebb457a5f6e7b44ba7608e3e563905b`, as stated.
 - Ledger 0 against the teacher half, lint 0. First load by content, its own bytes: **19 more on sign-in, 1 more on each Home**. The budget passes.
