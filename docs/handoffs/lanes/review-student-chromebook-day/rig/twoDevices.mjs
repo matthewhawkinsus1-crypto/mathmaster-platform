@@ -17,6 +17,8 @@ const back = {
   'the student presses Next on A': async (p) => { await p.locator('[data-secure-nav="next"]').click(); },
   'the page on A is loaded again': async (p) => { await p.reload(); for (let i = 0; i < 20 && !await p.locator('main math-field').count(); i += 1) { const b = p.getByRole('button', { name: /^(Start Test|Continue|Resume)/ }).first(); if (await b.count()) await b.click({ timeout: 2000 }).catch(() => {}); await p.waitForTimeout(700); } },
 };
+// It opens at question 2, where B is; the student goes back to question 1 on A.
+back['loaded again, then back to question 1 on A'] = async (p) => { await back['the page on A is loaded again'](p); await p.waitForTimeout(3000); await p.locator('[data-secure-nav="previous"]').click({ timeout: 8000 }); };
 const run = async (name, doc) => {
   await doc.ref.update({ timeLimitSeconds: 600 }); const id = doc.data().studentId;
   const held = async () => (await Promise.all((await doc.ref.listCollections()).map((s) => s.get()))).flatMap((q) => q.docs.map((d) => Object.values(d.data().draftResponse?.responsePayload?.responses || {})[0])).filter(Boolean).join(',');
