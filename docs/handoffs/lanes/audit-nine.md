@@ -28,6 +28,24 @@ Raised only; none of these holds a patch unless its row says so.
 | Classic Home, "Live classroom ready" | "Home is using the lightweight live roster so it does not keep every student's historical grade record in memory" | It describes how the page is built | Every teacher on Classic |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## The new Home says when late answers wait: TAKE WITH CHANGES
+
+`claude/lane-blank-submit` at `ee84e6f8c`, `slice-patches/HOME-SAYS-LATE-ANSWERS-WAIT.patch`, sha256 `3228468649c4`. Tree `bdc679ef0630` on the join with #958 last (`ac983cf65b58`); on main `716113f5d045` it applies as it is and gives `1c8168760a13`. New view only. It needs the owner's yes, which has not been asked for yet.
+
+**Owed**
+
+1. **The Grading card above the row says the opposite.** With two late answers waiting it reads, in bold, "No review, question or retest waiting", and the row under it sends the teacher to a tab of Grading. Each sentence is true; together they read as a mistake. Count the late answers on the card, or name them there.
+2. **Two rules no test holds.** With each taken out, the new test file still passes: the limit of 30 classes (the server refuses more), and asking again when a class starts or ends while Home stays open (without it, the row stays up during class).
+3. **The full suite** on the new cut. Nobody has run it on this patch.
+
+**Right as it is**
+
+- The count is To review's own: the same grouping, the same classes (this teacher's own, not archived, 30 at most), and the button opens every class.
+- Nothing is asked during class, and no student is named.
+- When the late answers cannot be read, Home says so and offers "Try again". "Nothing is waiting for you." cannot appear on Home, because Home never holds the full records that sentence needs. The sentence Home does use names only what it checked.
+
+**Ran:** ledger, lint, build exit 0; 623 related tests pass, 0 fail; the late-answer and held journeys with CI's fonts at 1366, 834, 768 and 390 wide, light and dark: 16 pass, 0 findings. Seven faults of mine: four caught (asks during class, opens one class only, a silent failure, counts answers instead of rows), two not (above), and one, asking for archived classes, was not planted properly and shows nothing. **Not run:** the full suite, the whole parity file.
+
 ## Layout checks and fonts: polish layout results wait for a rerun
 
 This machine draws Inter, which is narrower than the font CI draws, so words that clip in CI can fit here. The polish lane reports the same for its own walks, and is running them again with `tests/browser/support/ciFonts.conf`.
