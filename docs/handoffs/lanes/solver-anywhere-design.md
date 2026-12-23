@@ -32,7 +32,7 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 | `5F-PANEL-AFTER-THE-WALK` | `e7396cf5bccdc47ed84c312ab4eed970f019f780` | exit 0 | NEW | `a479e78c05488a07ac07a1b74b0ae169a6b80d83a7ad150c9ba198a0fcc7e3ed` |
 | `ALTERNATIVE (against main)` | `fd1b0ca2f2d70dab8cfb2bcd22720e81c21fd5b2` | exit 0 | NEW | `42b99a0fe74f6b9386a0d62d709c8a6871a3001362840aeb85ae0cb0c37b8c4b` |
 
-**To audit three:** 5F; the difference in 3A (ledger rows only); the alternative records patch. **Running:** the long suites on all thirteen, since 06:07 UTC; no result yet.
+**To audit three:** 5F; the difference in 3A (ledger rows only); the alternative records patch. Long suites on all thirteen (tree `e7396cf5bccd`, on main `2e9ff54b`), 06:07 to 07:17 UTC, 23 December: lint, manifest, build, budget and first load exit 0; platform exit 0 (22,300 tests, 22,298 pass, 0 fail, 2 skipped); rules exit 0 (453); boundaries exit 0 (104); isolation exit 0 (5); finish exit 0 (707). Not run on this main: the letter-alone pair, and the ALTERNATIVE records patch on top.
 
 **For cut 4's note, a proposal, not cut** (the lead's order): a teacher can tick the setting on a lesson where no question will show the button, and View as Student never shows it. The smallest true sentence, for the owner to word: "Only some solving questions show the button, and View as Student does not show it."
 

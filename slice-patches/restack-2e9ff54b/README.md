@@ -30,7 +30,7 @@ Files: `SolverSupportPanel.jsx`, `useSolverSupport.jsx`, their test, the browser
 
 **One line of my own test is replaced, not dropped.** It banned the word `questionRecord` in the panel. The board needs that prop to go on from kept work, so the test now holds that the only thing ever handed is the panel's own equation, never the student's record.
 
-Checks: `solverSupportButton.test.mjs` 12 of 12; the browser check exit 0 in the sealed rig, phone and laptop; 9 planted faults, 9 red (one was green until a check was added for it: opening kept work again must not mark the next attempt). The long suites on all thirteen: running, no result yet.
+Checks: `solverSupportButton.test.mjs` 12 of 12; the browser check exit 0 in the sealed rig, phone and laptop; 9 planted faults, 9 red (one was green until a check was added for it: opening kept work again must not mark the next attempt). Long suites on all thirteen (tree `e7396cf5bccd`, on main `2e9ff54b`), 06:07 to 07:17 UTC, 23 December: lint, manifest, build, budget and first load exit 0; platform exit 0 (22,300 tests, 22,298 pass, 0 fail, 2 skipped); rules exit 0 (453); boundaries exit 0 (104); isolation exit 0 (5); finish exit 0 (707). Not run on this main: the letter-alone pair, and the ALTERNATIVE records patch on top.
 
 ## For the owner's preview branch (`claude/preview-new-student-view`, tried at `adf44521d739`)
 
