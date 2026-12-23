@@ -2,6 +2,48 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-23: the font. Every layout result below this section was drawn in Inter and is NOT COUNTED
+
+The shared rig drew in Inter; CI draws in DejaVu Sans, which is wider (the lead, 14:12 UTC; checked here with `fc-match`). **Not counted until run again:** every browser job named below that measures text, size or place, among them the recut's exit 0 on `browser-teacher-large-text/3`, the six large-text jobs for `no-skip-link-on-paper`, and the count of folds. The five pictures under `slice-patches/polish-top-twenty/pictures/` are in Inter too.
+
+**Keep their result, "drawn in Inter", because they read behaviour:** `certify/capabilities`, `pass3-test-cycle-rich-tools`, `pass3-test-cycle-lifecycle`. They ran with the old cut of `classes-before-repairs`, and run again anyway in the list below.
+
+**This lane's own checks (`checks/check.mjs`), run again in CI's fonts,** main `c9734b4b6bbe` against the stack with the recut (tree `3652477cec5d414a92da58a553ae9359e917ab28`). No row changed colour:
+
+| Row | Main | Stack |
+| --- | --- | --- |
+| 34 champion's name | RED: cut by 6px, room title by 2px | GREEN: 0 and 0 |
+| 35 two-line title | RED: lines 26.1px apart for 35.3px letters | GREEN: 42.4px |
+| 36 tied medals | RED: two lines, up to 5px outside | GREEN: one line |
+| 320 integrity box | RED: labels start at 617, 608, 550, 548 | GREEN: all at 412 |
+| 339 section shares | RED: 101 | GREEN: 100 |
+| 153 print | RED: 2 times on 4 sheets | GREEN: 0 |
+| 159, 159-crash, 159-unread | RED | GREEN |
+| 17, 143, 160, 162, 321, AD-1, AD-8 | RED | GREEN |
+| 34-long and 159-fold (guards: right on main, and must stay so) | GREEN | GREEN |
+| 333 (held draft, not in the stack) | RED | RED |
+
+**CI's browser jobs, all 80, started again at 14:20 UTC** with the rig at `933dde7ac`, on that stack: the six large-text jobs first.
+
+**On main `0d0883f236ff`** no patch file changes; main changed no file they touch. Each alone: ledger exit 0, its own changed platform tests exit 0. The stack with P18 is tree `dca6acd778f917714d4d5d9336d014267ee169e5`, ledger exit 0 above the P18 commit.
+
+| Patch, alone on `0d0883f236ff` | Tree |
+| --- | --- |
+| `projector-whole-letters` | `7189d95fb74de5099779246c1e63c5e14b7bd2ce` |
+| `tied-medal` | `b99e70630f873436838ad8e037bd7b8aff62a658` |
+| `integrity-box-aligned` | `9bb46a6e51ef029d14a6814692e4e0bcccc10d2d` |
+| `section-shares-add-up` | `08e0e45a57fe55d781daf825a21c3dffce254f09` |
+| `no-skip-link-on-paper` | `001880a95dca52de8209aae0d67a38e662bd1df0` |
+| `second-set/classes-before-repairs` | `32c38ff6e18733741b0bb2795bf8b7b6338a6dda` |
+| `second-set/demo-plain-words` | `67b43b435aba96bfba87de3788dc0a331d64690d` |
+| `second-set/graded-means-finished` | `bcbc60389b0383b4ac44a9fd69ecba04ff1109c2` |
+| `second-set/path-coverage-words` | `cda644049a6fcb80905d4f79d73c199c9b250094` |
+| `second-set/this-week-for-a-teacher` | `c8164d3b8d7eb41a73f601467beffd34089350e9` |
+| `administration/ai-check-plain-words` | `5d9d3242655f4a6cc8df9090abbcf156f81730ef` |
+| `administration/course-table-says-what-it-does` | `e6f9fc94851f15154a6c2a8fef32b8b019fafd14` |
+| `administration/reset-pin-looks-off` | `00c12606f8c9f6d963c5a45cd289e872900726b1` |
+| `sign-in/google-sign-in-blocked` | `ae337cee84d915abbe637168b4eea12b8a2d4368` |
+
 ## 2026-12-23: `classes-before-repairs` RECUT: CI's own check was red with it. And main is now `474dd9eef5ed`
 
 **Take `55db9244`; `83274c2c` is withdrawn.** `slice-patches/polish-top-twenty/second-set/classes-before-repairs.patch`, on main `480698680928`. **Waits for the owner's yes.** sha256 `55db92441fe7bcf7bce106abf88bcc8fed6b693942d420e35fe7f0bdc5d9460a`, tree after `9cb28c578d518fcafb98ae4cc70f099ae1edd384`. Server functions touched: none.
