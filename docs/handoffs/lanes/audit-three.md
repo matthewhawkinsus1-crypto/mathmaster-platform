@@ -2,6 +2,16 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Two re-cuts with my changes in: both CONFIRMED
+
+| Patch | Branch and base | sha256 | Tree (mine and the lane's) | Verdict |
+|---|---|---|---|---|
+| `TEKS-PATHWAY-WORDS` | `claude/lane-review-accessibility` @ `0d8120506`, on `e9327740c` | `6fbb15718fa9` | `98d68e82f467` | **CONFIRMED**, then once the owner says yes |
+| `ai-check-plain-words` | `claude/lane-polish-top-twenty` @ `9196e1993`, on `44403d0d1fe9` | `3cf5c144dbdb` | `08434e1873b4` | **CONFIRMED**, then once the owner says yes |
+
+- **TEKS:** only my sentence, its row in the note and that line's ledger key changed. 6 tests and the ledger pass.
+- **AI check:** only my line, one row in the note, and a new test that draws the page with the server's own no-key reply. 3 tests and the ledger pass, and the test goes red when I take the line out. The build, first load, screen and full suite on it are the lane's to send.
+
 ## Grade Export's "Select all" words: TAKE WITH ONE CHANGE
 
 **Covers:** `claude/lane-polish-fixes-teacher-data` @ `c39c86850`, `GRADE-EXPORT-SELECT-WORDS`, `b81d64493ecc`, on main `e9327740c`. My tree is the lane's: `e3902195520d`.
