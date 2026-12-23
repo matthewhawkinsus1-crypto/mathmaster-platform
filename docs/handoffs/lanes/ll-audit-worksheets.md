@@ -6,7 +6,7 @@ All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Eve
 
 ## Round four: the finished cut, R4 (read this first)
 
-Rebuilt on 4E, in the README's order. Every sha256 and tree matches it. **Verdicts below. 4B and 4C wait for their own full suite, now running.**
+Rebuilt on 4E, in the README's order. Every sha256 and tree matches it. **Every patch in it has a verdict.**
 
 | Patch | Verdict | sha256 | Tree after |
 | --- | --- | --- | --- |
@@ -21,12 +21,13 @@ Rebuilt on 4E, in the README's order. Every sha256 and tree matches it. **Verdic
 | 11.R4 | **TAKE**, behind P and PT | `cdff90a5f282d2cf0315477c7177b66b7b9938886aad88a7b692a1483e820856` | `2f289c58d1c9` |
 | 12.R4 | **TAKE**, behind P and PT | `be5f4b31fcfae50d9c75c2b40f285d70d1cc00dedc659c6edd0dee0e0ec088f3` | `707558cad285` |
 | 13.R2 | **TAKE**; a visible change for the owner to decide by itself | `ad3498da5986b0560b56a29d821e7da010c6a3b092e0c4227238abc0dcbdd041` | `be98ef0e1b7b` |
-| 4B.ON-12.R4 | PENDING | `fc2eb0aecf704c89cc7246459d88d0ff0cc19bf0136eb759c5a38c49b239fd2e` | `c532de8c419e` |
-| 4C.ON-4B-12.R4 | PENDING | `8ab02f80d13388cea1e889e0b3192484625ec9611316bd2925ddccea627b362a` | `3db7746b3061` |
+| 4B.ON-12.R4 | **TAKE**, only together with the two EVEN-CHOICE-SHUFFLE patches | `fc2eb0aecf704c89cc7246459d88d0ff0cc19bf0136eb759c5a38c49b239fd2e` | `c532de8c419e` |
+| 4C.ON-4B-12.R4 | **TAKE**, behind 4B, with the integrator's yes to `src/app/student/studentWorksheetExport.js` | `8ab02f80d13388cea1e889e0b3192484625ec9611316bd2925ddccea627b362a` | `3db7746b3061` |
 
 - **Full suite on 1 to 13 with P and PT** (tree `be98ef0e1b7b`): 24,273 tests, 24,270 pass, 0 fail, 3 skipped; four shards at exit 0. Lint exit 0. No separate full suite on the trees between.
+- **Full suite on 1 to 12 with P, PT, the shuffle pair, 4B and 4C** (tree `3db7746b3061`): 24,290 tests, 24,287 pass, 0 fail, 3 skipped; four shards at exit 0. Lint exit 0. Six faults planted, all red: 7's graph choices and 8's steps now follow the even order too. The shuffle pair itself is another lane's and was not audited here. 13 and 4B were never put in one tree together.
 - Four more faults planted in what is new in R4 (9's rounding, 7's arrowheads, 13's lines): all red.
-- **Real PDFs of this cut, all 57 lessons in the three exports,** on the tree after 12.R4: 171 files, 3,695 pages, none stopped, none over the foot. I read 15 pages taken at random, and five single questions earlier.
+- **Real PDFs of this cut, all 57 lessons in the three exports,** on the tree after 12.R4: 171 files, 3,695 pages, none stopped, none over the foot. I read 15 pages taken at random, and four single questions earlier.
 - Seen on the real student screen for the first re-cut of 7 and 8, not again for R4: choices and cards in the same order. 25 lists that come at a later step of a question were never seen on screen.
 - **What round two asked for is done.** The three red tests pass, their files untouched. 9 rounds on the decimal digits: 1.005 gives 1.01, −0.04 gives 0.0. The figures to match and the graph choices have arrowheads.
 - **First load: 0 bytes by content at every step,** no file changed. Check and ledger exit 0 at each. P put on `main` alone leaves the built site identical, 784 files. On 4E, where it stands in this stack, it adds 5,997 bytes on disk and none to the first load. (I first wrote here that it left the site the same on 4E. I had not seen that; it was wrong.)
