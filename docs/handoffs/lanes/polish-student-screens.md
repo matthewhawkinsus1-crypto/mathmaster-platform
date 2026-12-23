@@ -22,11 +22,13 @@ Base main `2e9ff54b9927`. `slice-patches/student-screens/batch-3/`. Each stands 
 | F57-TAB-WHILE-LOADING | Nothing looks different. A student who tabs onto a button while it says "Loading this question…" stays there; the cursor was pulled into the answer box (F57) | `restoredDraftFocusRaceJourneys.mjs`, `ONLY=loading` | none: nothing to see |
 | BLANK-POWER-RAISED | Rational Exponents: the label "x^5 · x^3 = x^?" raises its question mark; two of the three labels drew it on the line | `mathSpeech.mjs`; red when the fix is taken out | laptop: [before](polish-student-screens/batch-3/power-laptop-before.jpg), [after](polish-student-screens/batch-3/power-laptop-after.jpg) phone: [before](polish-student-screens/batch-3/power-phone-before.jpg), [after](polish-student-screens/batch-3/power-phone-after.jpg) |
 
-**All twenty-one together** (batch 1, the interval's fourth cut, batch 2, batch 3) make tree `14f88dc1d7b2` on this main. New clashes, in ledger records only: `WeeklyPathGoalPanel` and `mathDisplayFormat`. Ledger 0.
+**All twenty-one together** (batch 1, the interval's fourth cut, batch 2, batch 3) make tree `8d7eba2e902a` on this main. New clashes, in ledger records only: `WeeklyPathGoalPanel` and `mathDisplayFormat`. Ledger 0.
 
 **What ran.** Every browser check above, behind the proved rig, at 1366 and 390, except the fraction (390 only) and F57 (1366 only: touch screens do not take the cursor). For F57, also every other scene of its driver but `repeat`. The platform test files that name what each patch touches: all pass. Mutations: F57 three, the raised question mark one, all red. Ledger 0 on each. No server function.
 
-**Not run yet:** the full platform suite on the twenty-one, and their first load by content. **Batch 3 is not READY until both are here.** Not run: the rules suite, build:firebase, the other browser workflows.
+**First load by content:** each of the five is 0 on sign-in and on each Home.
+
+**Not run yet:** the full platform suite on the twenty-one; it is under way. **Batch 3 is not READY until its result is here.** Not run: the rules suite, build:firebase, the other browser workflows.
 
 ## Batch 2, 23 December: ten patches, each HELD for the owner's yes
 
@@ -38,14 +40,14 @@ Base main `2e9ff54b9927`. `slice-patches/student-screens/batch-2/`. Each stands 
 | ROW-180-WAITING-BUTTONS | `02b3becdcab530cb8a8945811968eaee772cc7d2d685c25091b6c83837783125` | `4117dfa9b9ad` | 0 |
 | ROW-109-LIVE-NOT-CORRECT | `f2e191f93847b2e551b34924b72c9c494e3743c7c9e928033b2b8bac9e074613` | `020298e3e3b2` | 0 |
 | ROW-235-PATH-COULD-NOT | `81375b6e167264355a9d02ff436737208889a9011870782e0508c03ec930d8c8` | `10cb477370ea` | 0 |
-| ROW-266-TEST-NOT-TAKEN | `60fafa5a8c58e432591e1cf47ed2f97cb34cae54b36e4811bd3f9770eecd2b40` | `ada56b87bb5a` | +18 |
-| SHARES-ADD-TO-100 | `009faa3aeb9ab0b14b2118c8ede8778337d94b6a2e3a7e31b463acb21725c64a` | `b597a5ab370e` | +9 |
+| ROW-266-TEST-NOT-TAKEN | `7df5655e45b28a10c2d11e59e267b49c356c0748eea3f3f236cf1c0143213534` | `5ed4c581d13d` | -1 |
+| SHARES-ADD-TO-100 | `16ab938026162a9d49685eacb25a8c24dd00478b746d137268364a2915904e50` | `6bda366659de` | -1 |
 | ROW-210-ROUND-NOT-DRAWN | `306dc5aab06c8207651b611142c9be7775d3904d278712f68b7675fe16849ec2` | `5631a8d79710` | 0 |
 | TIED-MEDAL | `ce8e84edb26c28c8b27f7f1074990d98daa0080d87150e05f0ea2af342b95b23` | `4783ad112800` | 0 |
 | FOCUS-ON-ONE-BOX | `f89449ad5af4d4f0f029ff377e8c006c97760513c9c649253e63c53508ada5ee` | `8f2f731aee3e` | 0 |
 | ROW-212-PRACTICE-SPELLING | `38f7ae2a20b18bfdb1886b66691a62f534c26e3efa55502a413079b7ceea15fa` | `fa5417159db7` | +1 |
 
-Batch 2 is +28 bytes by content on each Home and 0 on sign-in: Test not taken +18, shares +9, spelling +1. With batch 1 the sixteen are 53 bytes fewer. **The +28 is over the rule if batch 2 lands without batch 1.**
+First load, each patch by itself, by content: none adds to sign-in. ROW-212 adds **1 byte** on each Home, because three first-load files hold its words; four other ways of writing it cost the same or more, so its yes is the yes to that byte. ROW-266 and SHARES were re-cut to stop adding any (they were +18 and +9, as `60fafa5a…2b40` and `009faa3a…c64a`, withdrawn): the same behaviour, shorter code beside it. Landing fact, not a condition: the twenty-one together are 81 bytes fewer on each Home.
 
 | Patch | What a student sees change | Browser check | Pictures |
 | --- | --- | --- | --- |
@@ -60,9 +62,9 @@ Batch 2 is +28 bytes by content on each Home and 0 on sign-in: Test not taken +1
 | FOCUS-ON-ONE-BOX | A question with one box no longer says "Focus on: Expression for y." | `submitAndFinishJourneys.mjs` | laptop: [before](polish-student-screens/batch-2/focus-laptop-before.jpg), [after](polish-student-screens/batch-2/focus-laptop-after.jpg) phone: [before](polish-student-screens/batch-2/focus-phone-before.jpg), [after](polish-student-screens/batch-2/focus-phone-after.jpg) |
 | ROW-212-PRACTICE-SPELLING | "practice", not "practise"; "colors", not "colours" | `myMathPathProgress`, `pathTopicBrowser`, `pathSessionEnd`, `afterLastMiss`; red on main seen for the first | words in its note |
 
-**All sixteen together** (batch 1, the interval, batch 2, in the order they are listed) make tree `ec958b47467a` on this main (`3b8f57b296b8` with the interval's second cut, which is what the full run below holds). They clash in ledger records only: `PathSessionPlayer`, `studentGradeCenterModel`, `LiveChallengeFieldQuestion` and `QuestionEngine`, each under `docs/plans/switch-ledger/src/`. Joining both sides' entries, in key order, is enough.
+**All sixteen together** (batch 1, the interval, batch 2, in the order they are listed) make tree `8aff1e6f5681` on this main (`3b8f57b296b8` with the interval's second cut, which is what the stopped run below held). They clash in ledger records only: `PathSessionPlayer`, `studentGradeCenterModel`, `LiveChallengeFieldQuestion` and `QuestionEngine`, each under `docs/plans/switch-ledger/src/`. Joining both sides' entries, in key order, is enough.
 
-**Full platform suite.** On all sixteen, on the older main `e9327740ce0d`, alone: 22,173 run, 22,169 passed, 2 failed, 2 skipped. The test rebound in batch 1 passed. The two failures were this lane's, and neither was product code: row 109's driver took a screenshot without the touch helper (mended in the patch), and the script that stacks the patches wrote ledger entries out of order (not in any patch). **A second full run, on the newest main with both mended, is running as this is written. Batches 1 and 2 are not READY until its result is here.**
+**Full platform suite.** On all sixteen, on the older main `e9327740ce0d`, alone: 22,173 run, 22,169 passed, 2 failed, 2 skipped. The test rebound in batch 1 passed. The two failures were this lane's, and neither was product code: row 109's driver took a screenshot without the touch helper (mended in the patch), and the script that stacks the patches wrote ledger entries out of order (not in any patch). **A second full run was stopped and does not count:** this lane's own browser servers used up the machine's file watchers, and three tests failed for that ("ENOSPC"); alone, their two files pass, 11 of 11. **A third, on all twenty-one with no server running, is under way. Batches 1 and 2 are not READY until its result is here.**
 
 **Not run:** the rules suite, build:firebase, the other browser workflows. **No server function changes.** Row 109 shares no line with the Live Challenge lane's `LC-SHARED-DEVICE` as that patch stood at 04:05 UTC; the two were not tried together.
 
@@ -85,9 +87,9 @@ Pictures, the real third Warm-Up question of Inverse Linear Functions: laptop [b
 
 **An interval inside round brackets.** The audit found that the second cut drew "(domain: [0, ∞))" and "([0, 3) ∪ (5, 8])" as nothing, because MathLive counts quoted brackets. It does not count the bracket commands, so this cut draws them, and "(x ∈ (0, 5])", rightly with no further change. All three are in the unit test, and so is "(a + b]", left as written.
 
-**What ran on this cut.** The unit test reads what MathLive itself makes of 32 intervals in 5 settings each, and of every interval in the built-in lesson files; four mutations turn it red, one of them the old quoted brackets. `mathSpeech.mjs` behind the proved rig, at 1366 and 390: red on main, green with the patch. All 50 platform test files that name the maths display, on the sixteen together: 523 of 523. Lint 0, ledger 0. No server function.
+**What ran on this cut.** The unit test reads what MathLive itself makes of 32 intervals in 5 settings each, and of every interval in the built-in lesson files; four mutations turn it red, one of them the old quoted brackets. `mathSpeech.mjs` behind the proved rig, at 1366 and 390: red on main, green with the patch. All 50 platform test files that name the maths display, on the sixteen together: 523 of 523. Lint 0, ledger 0. First load by content 0, 0 and 0. No server function.
 
-**Not run on this cut:** the first load (the second cut was 0, 0 and 0; to be measured again), the full platform suite (the run under way holds the second cut; this one goes into batch 3's run), the rules suite, build:firebase.
+**Not run on this cut:** the full platform suite (the run under way on the twenty-one holds this cut), the rules suite, build:firebase.
 
 **On the newest main `2e9ff54b9927`:** batch 1's five patches and the interval patch apply as they are. Trees there: ROW-24-YOUR-ANSWER `521fee2c9912`, ROW-23-ONE-CONTINUE `00e1582bf4e9`, ROW-168-ASSIGNMENTS-OPENS-ON-WORK `3731af7c3e84`, ROW-55-DUE-TODAY-ONCE `bb97ba3cee8b`, ROW-246-RADICAL-FACTORS `c3d5801f7092`, INTERVAL-KEEPS-BOTH-ENDS `a423dbafa830` (fourth cut).
 

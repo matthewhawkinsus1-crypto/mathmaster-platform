@@ -1,6 +1,6 @@
-From 265c379d0ce28f03e22e095f6f42708c733c4d30 Mon Sep 17 00:00:00 2001
+From 0435fb068fb48d65a2db1123c0a6e008a62989db Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 05:40:10 +0000
+Date: Wed, 23 Dec 2026 06:53:08 +0000
 Subject: [PATCH] Grades: a Test not taken yet has nothing recorded
 
 Polish walk row 266. Waits for the owner's yes.
@@ -8,10 +8,10 @@ Polish walk row 266. Waits for the owner's yes.
 Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
 ---
  .../notes/student-screens-test-not-taken.md    | 15 +++++++++++++++
- .../student/studentGradeCenterModel.js.json    |  3 +++
- .../student/studentGradeCenterModel.js         |  5 ++++-
+ .../student/studentGradeCenterModel.js.json    |  9 +++++++++
+ .../student/studentGradeCenterModel.js         | 15 ++++++++-------
  .../studentGradeCenterTeacherGrade.test.mjs    | 18 ++++++++++++++++++
- 4 files changed, 40 insertions(+), 1 deletion(-)
+ 4 files changed, 50 insertions(+), 7 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/student-screens-test-not-taken.md
  create mode 100644 docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
 
@@ -38,29 +38,77 @@ index 000000000..73b4b3d11
 +Held by `tests/platform/studentGradeCenterTeacherGrade.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json b/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
 new file mode 100644
-index 000000000..98981259c
+index 000000000..0ded6a908
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
-@@ -0,0 +1,3 @@
+@@ -0,0 +1,9 @@
 +[
-+{"key":"003cadd5156ecd92","at":"+729,4","box":"a","what":"NEEDS THE OWNER'S YES: a Test not taken is not called an assignment with no gradeable questions (notes/student-screens-test-not-taken.md)"}
++{"key":"2e3959f2d3eb634b","at":"+728","box":"a","what":"NEEDS THE OWNER'S YES: a Test not taken is not called an assignment with no gradeable questions (notes/student-screens-test-not-taken.md)"},
++{"key":"3bce9773e1000930","at":"+694","box":"a","what":"NEEDS THE OWNER'S YES: a Test not taken is not called an assignment with no gradeable questions (notes/student-screens-test-not-taken.md)"},
++{"key":"9f7bcf13dc64ab8c","at":"+704","box":"a","what":"NEEDS THE OWNER'S YES: a Test not taken is not called an assignment with no gradeable questions (notes/student-screens-test-not-taken.md)"},
++{"key":"a63e303df33f6efa","at":"+760","box":"a","what":"NEEDS THE OWNER'S YES: a Test not taken is not called an assignment with no gradeable questions (notes/student-screens-test-not-taken.md)"},
++{"key":"b4c80535af8aee40","at":"+721","box":"a","what":"NEEDS THE OWNER'S YES: a Test not taken is not called an assignment with no gradeable questions (notes/student-screens-test-not-taken.md)"},
++{"key":"b77992b073a97993","at":"+712","box":"a","what":"NEEDS THE OWNER'S YES: a Test not taken is not called an assignment with no gradeable questions (notes/student-screens-test-not-taken.md)"},
++{"key":"bef003a6936a18aa","at":"+725,2","box":"a","what":"NEEDS THE OWNER'S YES: a Test not taken is not called an assignment with no gradeable questions (notes/student-screens-test-not-taken.md)"}
 +]
 diff --git a/src/platform/student/studentGradeCenterModel.js b/src/platform/student/studentGradeCenterModel.js
-index 57900dabc..97f0926c1 100644
+index 57900dabc..6f1485b54 100644
 --- a/src/platform/student/studentGradeCenterModel.js
 +++ b/src/platform/student/studentGradeCenterModel.js
-@@ -726,7 +726,10 @@ export const buildStudentGradeCenter = ({
+@@ -691,7 +691,7 @@ export const buildStudentGradeCenter = ({
+         attempted: cycleAttempted ? 1 : 0,
+         total: 1,
+         unanswered: cycleRecorded === null ? 1 : 0,
+-        creditOnAttempted: cycleRecorded === null ? null : cycleRecorded,
++        creditOnAttempted: cycleRecorded,
+         shape: cycleRecorded === null ? (cycleAttempted ? 'incomplete' : 'notStarted') : 'complete',
+       }
+       : overall;
+@@ -701,7 +701,7 @@ export const buildStudentGradeCenter = ({
+     const cycleWeights = testCycle
+       ? {
+         possibleWeight: cycleRecorded === null ? 0 : 100,
+-        earnedWeight: cycleRecorded === null ? 0 : cycleRecorded,
++        earnedWeight: cycleRecorded ?? 0,
+         score: cycleRecorded,
+       }
+       : weights;
+@@ -709,7 +709,7 @@ export const buildStudentGradeCenter = ({
+       ? overriddenWeights(cycleWeights, gradeOverride.score, testCycle ? 100 : 0)
+       : cycleWeights;
+     // The teacher's grade is recorded, so an unreleased Test is not a hold.
+-    const cycleFeedbackHeld = Boolean(testCycle) && cycleRecorded === null && !gradeOverride;
++    const cycleFeedbackHeld = testCycle && cycleRecorded === null && !gradeOverride;
+     const teacherGrade = gradeOverride
+       ? { score: gradeOverride.score, reasonLabel: teacherGradeReasonLabel(gradeOverride) }
+       : null;
+@@ -718,13 +718,14 @@ export const buildStudentGradeCenter = ({
+       overall: effectiveOverall,
+       lifecycle,
+       // A held Recovery is a grade waiting on the teacher, like held feedback.
+-      feedbackHeld: feedbackHeld || cycleFeedbackHeld || recoveryHeld,
++      feedbackHeld: cycleFeedbackHeld || feedbackHeld || recoveryHeld,
+       excused,
+       locked,
+     });
+-    const counted = gradeCountsTowardPeriod({ status, overall: effectiveOverall, weights: effectiveWeights });
++    // A Test always has questions: one not taken yet is "nothing recorded", never "no gradeable questions".
++    const counted = gradeCountsTowardPeriod({ status, overall: effectiveOverall, weights: testCycle ? { possibleWeight: 1 } : effectiveWeights });
      const counts = counted.counts;
-     const reason = recoveryHeld && status === GRADE_STATUS.PENDING_GRADE && !feedbackHeld && !cycleFeedbackHeld
+-    const reason = recoveryHeld && status === GRADE_STATUS.PENDING_GRADE && !feedbackHeld && !cycleFeedbackHeld
++    const reason = recoveryHeld && status === GRADE_STATUS.PENDING_GRADE && !(cycleFeedbackHeld || feedbackHeld)
        ? EXCLUSION_REASON.RECOVERY_HELD
--      : counted.reason;
-+      // A Test not taken yet has no weight, but it has questions: nothing is recorded, not "no gradeable questions".
-+      : testCycle && !cycleAttempted && counted.reason === EXCLUSION_REASON.NOT_GRADEABLE
-+        ? EXCLUSION_REASON.NO_EVIDENCE
-+        : counted.reason;
+       : counted.reason;
  
-     return {
-       assignment,
+@@ -756,7 +757,7 @@ export const buildStudentGradeCenter = ({
+       // this row, with the one line the row prints (fixed label only).
+       teacherGrade,
+       teacherGradeText: teacherGrade ? teacherGradeText(teacherGrade.reasonLabel) : null,
+-      feedbackHeld: feedbackHeld || cycleFeedbackHeld,
++      feedbackHeld: cycleFeedbackHeld || feedbackHeld,
+       recoveryHeld,
+       excused,
+       reopened,
 diff --git a/tests/platform/studentGradeCenterTeacherGrade.test.mjs b/tests/platform/studentGradeCenterTeacherGrade.test.mjs
 index 40514f072..a7b1a7067 100644
 --- a/tests/platform/studentGradeCenterTeacherGrade.test.mjs

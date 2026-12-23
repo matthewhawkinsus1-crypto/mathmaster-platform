@@ -1,6 +1,6 @@
-From a43bc4a12a296e7dc0579d1fc8ddf24a7e0735aa Mon Sep 17 00:00:00 2001
+From c32d1ea18a2c9ad7344b0313188d3fbb90684fa5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 05:43:17 +0000
+Date: Wed, 23 Dec 2026 06:51:53 +0000
 Subject: [PATCH] Grades: the section shares add to 100
 
 First seen by the rubric guides lane. Waits for the owner's yes.
@@ -8,10 +8,10 @@ First seen by the rubric guides lane. Waits for the owner's yes.
 Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
 ---
  .../notes/student-screens-shares-add-to-100.md | 15 +++++++++++++++
- .../student/studentGradeCenterModel.js.json    |  3 +++
- .../student/studentGradeCenterModel.js         |  3 ++-
+ .../student/studentGradeCenterModel.js.json    |  6 ++++++
+ .../student/studentGradeCenterModel.js         | 17 +++++++++--------
  .../studentGradeCenterActions.test.mjs         | 18 ++++++++++++++++++
- 4 files changed, 38 insertions(+), 1 deletion(-)
+ 4 files changed, 48 insertions(+), 8 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/student-screens-shares-add-to-100.md
  create mode 100644 docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
 
@@ -38,27 +38,50 @@ index 000000000..cba5eba26
 +Held by `tests/platform/studentGradeCenterActions.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json b/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
 new file mode 100644
-index 000000000..f60bd56c1
+index 000000000..b81e218e0
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
-@@ -0,0 +1,3 @@
+@@ -0,0 +1,6 @@
 +[
-+{"key":"2a3ea4f2dfffbb47","at":"+484,2","box":"a","what":"NEEDS THE OWNER'S YES: the shares on the page add to 100 (notes/student-screens-shares-add-to-100.md)"}
++{"key":"3e9822fb3f8b353b","at":"+476","box":"a","what":"NEEDS THE OWNER'S YES: the shares on the page add to 100 (notes/student-screens-shares-add-to-100.md)"},
++{"key":"588dc065a5a6ccd4","at":"+483,4","box":"a","what":"NEEDS THE OWNER'S YES: the shares on the page add to 100 (notes/student-screens-shares-add-to-100.md)"},
++{"key":"7ae1a215749caad7","at":"+490","box":"a","what":"NEEDS THE OWNER'S YES: the shares on the page add to 100 (notes/student-screens-shares-add-to-100.md)"},
++{"key":"b5013bfad75e9d0a","at":"+479,3","box":"a","what":"NEEDS THE OWNER'S YES: the shares on the page add to 100 (notes/student-screens-shares-add-to-100.md)"}
 +]
 diff --git a/src/platform/student/studentGradeCenterModel.js b/src/platform/student/studentGradeCenterModel.js
-index 57900dabc..36667be4e 100644
+index 57900dabc..8f701c12e 100644
 --- a/src/platform/student/studentGradeCenterModel.js
 +++ b/src/platform/student/studentGradeCenterModel.js
-@@ -481,7 +481,8 @@ const sectionWeightShares = ({ assignment, tracker, practicePassRedeemed, suppor
+@@ -473,20 +473,21 @@ const sectionWeightShares = ({ assignment, tracker, practicePassRedeemed, suppor
+   SECTION_GRADE_KEYS.forEach((key) => {
+     const keep = new Set(entries.filter((entry) => entry.logicalRole === key).map((entry) => entry.storageIndex));
+     if (!keep.size) return;
+-    const part = gradeWeightTotals({
++    const { possibleWeight, earnedWeight } = gradeWeightTotals({
+       tracker, assignment: sectionOnlyAssignment(assignment, corrected ? new Set([...keep].filter((i) => corrected.has(i))) : keep), practicePassRedeemed, supportProfile: corrected ? null : supportProfile,
+     });
+-    possibleSum += part.possibleWeight;
+-    earnedSum += part.earnedWeight;
++    const before = Math.round((possibleSum / possible) * 100);
++    possibleSum += possibleWeight;
++    earnedSum += earnedWeight;
      shares[key] = {
-       possibleWeight: part.possibleWeight,
-       earnedWeight: part.earnedWeight,
+-      possibleWeight: part.possibleWeight,
+-      earnedWeight: part.earnedWeight,
 -      sharePercent: Math.round((part.possibleWeight / possible) * 100),
++      possibleWeight,
++      earnedWeight,
 +      // The running total is rounded, not the share, so the shares on the page add to 100 (they said 9, 9, 74 and 9).
-+      sharePercent: Math.round((possibleSum / possible) * 100) - Math.round(((possibleSum - part.possibleWeight) / possible) * 100),
++      sharePercent: Math.round((possibleSum / possible) * 100) - before,
      };
    });
    const close = (a, b) => Math.abs(a - b) < 1e-9;
+-  if (!close(possibleSum, possible) || !close(earnedSum, Number(weights?.earnedWeight) || 0)) return null;
+-  return shares;
++  return close(possibleSum, possible) && close(earnedSum, Number(weights?.earnedWeight) || 0) ? shares : null;
+ };
+ 
+ /*
 diff --git a/tests/platform/studentGradeCenterActions.test.mjs b/tests/platform/studentGradeCenterActions.test.mjs
 index 895113501..00cd742ab 100644
 --- a/tests/platform/studentGradeCenterActions.test.mjs
