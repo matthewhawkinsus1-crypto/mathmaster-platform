@@ -1,6 +1,6 @@
-From 37e4a73fdb8617d20583fa0216d54891ebb42d48 Mon Sep 17 00:00:00 2001
+From ce36cf38c5672dcab317ccc2103ef8a741148da2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 14:08:59 +0000
+Date: Wed, 23 Dec 2026 16:06:01 +0000
 Subject: [PATCH] Honors review says in plain words that there is no ready-made
  question (polish walk row 518)
 
@@ -8,18 +8,18 @@ A teacher read tool:multiAnswer, a button that could not work, and that MathMast
 
 Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
 ---
- .../notes/honors-no-ready-made-question.md    | 11 +++++++
+ .../notes/honors-no-ready-made-question.md    | 11 +++++
  .../teacher/LessonPreflightModal.jsx.json     |  3 ++
- .../rigor/honorsExtensionRecipes.js.json      | 13 +++++++-
+ .../rigor/honorsExtensionRecipes.js.json      | 13 +++++-
  .../rigor/honorsExtensionSwap.js.json         |  5 +++
- .../teacher/LessonPreflightModal.jsx          | 22 +++++++------
- src/platform/rigor/honorsExtensionRecipes.js  | 32 ++++++++-----------
- src/platform/rigor/honorsExtensionSwap.js     |  6 ++--
- .../teacherWorkflow/honorsCcmrJourneys.mjs    | 15 +++++++--
- tests/platform/honorsAiBuilderOff.test.mjs    |  5 ++-
+ .../teacher/LessonPreflightModal.jsx          | 22 +++++-----
+ src/platform/rigor/honorsExtensionRecipes.js  | 32 +++++++-------
+ src/platform/rigor/honorsExtensionSwap.js     |  6 +--
+ .../teacherWorkflow/honorsCcmrJourneys.mjs    | 15 ++++++-
+ tests/platform/honorsAiBuilderOff.test.mjs    |  5 +--
  .../platform/honorsExtensionRecipes.test.mjs  |  2 +-
- tests/platform/honorsRecipeSelection.test.mjs | 17 +++++++++-
- 11 files changed, 92 insertions(+), 39 deletions(-)
+ tests/platform/honorsRecipeSelection.test.mjs | 42 ++++++++++++++++++-
+ 11 files changed, 117 insertions(+), 39 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/honors-no-ready-made-question.md
  create mode 100644 docs/plans/switch-ledger/src/platform/rigor/honorsExtensionSwap.js.json
 
@@ -347,7 +347,7 @@ index 8cd76bde7..0cfca5bfa 100644
    assert.deepEqual(TWO_STEP_LESSON, before, 'the questions passed in are not mutated');
  
 diff --git a/tests/platform/honorsRecipeSelection.test.mjs b/tests/platform/honorsRecipeSelection.test.mjs
-index 460c43f81..315e389ac 100644
+index 460c43f81..c6d206884 100644
 --- a/tests/platform/honorsRecipeSelection.test.mjs
 +++ b/tests/platform/honorsRecipeSelection.test.mjs
 @@ -142,13 +142,16 @@ test('15. every concept and course without a READY recipe gets a structured "una
@@ -368,7 +368,7 @@ index 460c43f81..315e389ac 100644
        }
        checked += 1;
      }
-@@ -338,3 +341,15 @@ test('19. swapping any recipe\'s extension — in place, or with student history
+@@ -338,3 +341,40 @@ test('19. swapping any recipe\'s extension — in place, or with student history
      assert.deepEqual(preflightEditorCandidate(withAppendedQuestionSections(outdatedStored, upgrade.appendedSections), upgrade.questions).errors, [], served.label);
    }
  });
@@ -383,6 +383,31 @@ index 460c43f81..315e389ac 100644
 +  assert.match(JSON.stringify(anchor), /tool:multiAnswer/, 'the concept is known only by its tool');
 +  const { teacherMessage } = selectHonorsExtensionRecipe({ questions, assignmentCourseId: 'algebra1' });
 +  assert.equal(teacherMessage, 'MathMaster has no ready-made Honors question for this lesson yet. Your lesson was left unchanged.');
++});
++
++test('every message about the course keeps to a teacher\'s words too (polish walk row 518)', () => {
++  const { familyId, courseId } = SERVED[0];
++  const other = OTHER_COURSE[courseId];
++  const lesson = anchorLessonFor(familyId, courseId);
++  const otherTeks = relabel(lesson, lessonTeksFor(familyId, other));
++  const noTeks = lesson.map((question) => ({ ...question, standard: undefined, alignments: [] }));
++  const bothTeks = lesson.map((question, index) => ({ ...question, alignments: [...(question.alignments || []), ...(otherTeks[index].alignments || [])] }));
++  const { COURSE_NOT_SUPPORTED, COURSE_CONFLICT, COURSE_UNKNOWN } = HONORS_RECIPE_UNAVAILABLE;
++  const cases = [
++    ['the lesson is the other course\'s', COURSE_NOT_SUPPORTED, anchorLessonFor(familyId, other), other, /no ready-made Honors question for this lesson yet/],
++    ['a course with no Honors questions', COURSE_UNKNOWN, lesson, 'geometry', /no ready-made Honors questions for this lesson.s course/],
++    ['the course and the TEKS disagree', COURSE_CONFLICT, otherTeks, courseId, /This lesson is set to .* TEKS/],
++    ['two courses\' TEKS and no course', COURSE_CONFLICT, bothTeks, null, /questions are aligned to .* and .* TEKS/],
++    ['no course and no TEKS', COURSE_UNKNOWN, noTeks, null, /cannot tell which course/],
++  ];
++  for (const [label, code, questions, assignmentCourseId, says] of cases) {
++    const result = selectHonorsExtensionRecipe({ questions, assignmentCourseId });
++    assert.equal(result.code, code, label);
++    assert.match(result.teacherMessage, says, label);
++    assert.match(result.teacherMessage, /left unchanged/, label);
++    assert.ok(!result.teacherMessage.includes(familyId), `${label}: ${result.teacherMessage}`);
++    assert.doesNotMatch(result.teacherMessage, /generator|recipe|vetted|no-AI|tool:|algebra[12]|geometry/, label);
++  }
 +});
 
 base-commit: 0d0883f236ff09ea0276b275b392b8e7cb9c8619

@@ -7,9 +7,9 @@ Polish walk row 517. Waits for the owner's yes. No server change, no Firestore r
 | | |
 | --- | --- |
 | Patch | `ROW-517-assign-needs-a-class.patch` |
-| sha256 | `de315e7f53ccaefd64e4501b44c6a7fdb5f2d266d0ff90165004e431f5d1076c` |
+| sha256 | `36997b290ebe83de5176a29682c07c8bd008bcb57ebf4f1dd0bb627cfd500a15` |
 | Base | `main` `0d0883f23` |
-| Resulting tree | `29a3171f56814d8a8891962e527c30964b899343` |
+| Resulting tree | `4dfa70802dde66b4984924a1c6893bbe71d6b3f2` |
 | Lands on | `main`. Rows 517, 194, 518, 519 and 520 also apply together, in that order, with nothing to change |
 
 ## Old and new words
@@ -23,12 +23,12 @@ Pictures: `ROW-517-shots/`.
 
 ## Checks
 
-- `tests/platform/assignNeedsAClass.test.mjs`: 3 pass; on main's code 2 fail.
+- `tests/platform/assignNeedsAClass.test.mjs`: 4 pass; on main's code 2 fail. The fourth is the one audit eleven asked for: a lesson a class already has still saves its dates with every class unticked. It fails when the stop is made to fire for every lesson.
 - `tests/browser/teacherWorkflow/journeys.mjs`, journey L: passes at 1366 and 390; on main's code 3 findings at each size.
 - 2,760 related platform tests pass.
 - Ledger exit 0, ledger tests 14 pass, lint 0.
 - First load, compressed / written: student Home -27 / 0 bytes, teacher Home -36 / 0, sign-in -6 / 0.
-- Full platform suite: queued, not run yet.
+- Full platform suite: running on the five rows joined.
 
 
 ## Not checked

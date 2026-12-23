@@ -35,7 +35,7 @@ A lesson published without an exit ticket stores "off", and would keep it if it 
 - Audit four asked for the browser driver to run in CI: it is now a step in `student-teacher-journeys.yml`, the only change since `617aea7a`.
 - 313 related tests pass. Ledger exit 0, lint 0.
 - First load, compressed / written: student Home +32 / +98 bytes (7,087 left), teacher Home +295 / +496, sign-in -6 / 0.
-- Full platform suite: see the lane's status page.
+- Full platform suite: 22,221 tests, 22,219 pass, 0 fail, 2 skipped (the two always skipped).
 - Firestore reads added: none. No stored lesson is changed.
 - ROW-405 as now cut, ROW-480 and the count script all apply on top.
 

@@ -1,6 +1,6 @@
-From b7514308842edc1ae686eb023c3569a42999bd99 Mon Sep 17 00:00:00 2001
+From 7ae3a060a6ba15cbaab6b11f28f748d6116c1961 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 13:34:46 +0000
+Date: Wed, 23 Dec 2026 16:03:01 +0000
 Subject: [PATCH] Assigning a Library lesson needs a class (polish walk row
  517)
 
@@ -8,13 +8,13 @@ Save Dates with no class ticked closed the boxes, assigned nothing and put the d
 
 Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
 ---
- .../notes/assign-needs-a-class.md             | 11 ++++
+ .../notes/assign-needs-a-class.md             | 11 +++
  .../workspaceAssignmentActions.js.json        |  1 +
- src/app/teacher/workspaceAssignmentActions.js | 11 ++++
+ src/app/teacher/workspaceAssignmentActions.js | 11 +++
  tests/browser/teacherWorkflow/journeys.mjs    | 10 +++
- tests/platform/assignNeedsAClass.test.mjs     | 64 +++++++++++++++++++
+ tests/platform/assignNeedsAClass.test.mjs     | 70 +++++++++++++++++++
  tests/platform/helpers/recordingFirebase.mjs  |  3 +
- 6 files changed, 100 insertions(+)
+ 6 files changed, 106 insertions(+)
  create mode 100644 docs/plans/switch-ledger/notes/assign-needs-a-class.md
  create mode 100644 tests/platform/assignNeedsAClass.test.mjs
 
@@ -92,10 +92,10 @@ index d64d5131b..af5f79666 100644
    },
 diff --git a/tests/platform/assignNeedsAClass.test.mjs b/tests/platform/assignNeedsAClass.test.mjs
 new file mode 100644
-index 000000000..847da1aa2
+index 000000000..0581aa89f
 --- /dev/null
 +++ b/tests/platform/assignNeedsAClass.test.mjs
-@@ -0,0 +1,64 @@
+@@ -0,0 +1,70 @@
 +// LIBRARY, "ASSIGN TO CLASS", THEN "SAVE DATES" WITH NO CLASS TICKED (polish walk row 517).
 +//
 +// The boxes closed and nothing said that no class had been given the lesson, while its Library copy took the due dates.
@@ -159,6 +159,12 @@ index 000000000..847da1aa2
 +test('an assignment a class already has still saves its dates', async () => {
 +  const { said, closed, wrote } = await save(ASSIGNED, { ticked: ['c1'] });
 +  assert.deepEqual([wrote > 0, closed, said], [true, [null], []]);
++});
++
++test('and with every class unticked it saves too: the stop is for a Library copy only', async () => {
++  const { said, closed, wrote } = await save(ASSIGNED, { ticked: [] });
++  assert.deepEqual([wrote > 0, closed], [true, [null]]);
++  assert.ok(!said.some((entry) => entry.title === 'Choose a class'), JSON.stringify(said));
 +});
 diff --git a/tests/platform/helpers/recordingFirebase.mjs b/tests/platform/helpers/recordingFirebase.mjs
 index dddb11716..63cf85fc1 100644

@@ -7,9 +7,9 @@ Polish walk row 518. Waits for the owner's yes. No server change, no Firestore r
 | | |
 | --- | --- |
 | Patch | `ROW-518-honors-no-program-words.patch` |
-| sha256 | `5b3783e1c8d23fc1647e9ff5c1e229e53eb819551f149b82082edcff201a271c` |
+| sha256 | `8006a962ae84ae972a2d293a161ad8e8e58e8587a61eda4488ee17878ea8d042` |
 | Base | `main` `0d0883f23` |
-| Resulting tree | `ec5418b9f325d45dbc7b05c9e32c235a1d36c7e1` |
+| Resulting tree | `7b37da10ca4b1305aba7fe64f7274fc97781ff6b` |
 | Lands on | `main`. Rows 517, 194, 518, 519 and 520 also apply together, in that order, with nothing to change |
 
 ## Old and new words
@@ -29,11 +29,12 @@ Pictures: `ROW-518-shots/`.
 
 ## Checks
 
-- The Honors platform tests: 170 pass; on main's code 4 fail.
+- The Honors platform tests: 171 pass; on main's code 4 failed, counted before the newest test.
+- The newest test is the one audit eleven asked for: all five messages about the course keep to a teacher's words. Five planted faults, each red.
 - `tests/browser/teacherWorkflow/honorsCcmrJourneys.mjs`, ready: passes at 1366 and 390; on main's code 3 findings at each size.
 - Ledger exit 0, ledger tests 14 pass, lint 0.
 - First load, compressed / written: student Home -27 / 0 bytes, teacher Home -46 / 0, sign-in -6 / 0.
-- Full platform suite: queued, not run yet.
+- Full platform suite: running on the five rows joined.
 
 ## Three tests were rewritten, because they held the old words
 
@@ -41,6 +42,10 @@ Pictures: `ROW-518-shots/`.
 - `honorsExtensionRecipes`: the new sentence in place of the old.
 - `honorsRecipeSelection`: it wanted the audit's reason inside the teacher's message. Those reasons speak of generators and recipes, so the reason is now a field of the result (`reason`), and the message must name no family, generator or recipe.
 
+
+## Left as it was
+
+The question editor's card, on an old Honors question, still says "A vetted no-AI Honors replacement is not yet available" and, for a lesson of the other course, "the vetted recipe for its concept is written for a different course". The walk row was about Review.
 
 ## Not checked
 
