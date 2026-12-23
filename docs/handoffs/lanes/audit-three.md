@@ -2,6 +2,29 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Attendance marks share one message: TAKE WITH CHANGES, and a miss of mine in the patch under it (23 December 2026, 14:40 UTC)
+
+**Covers:** `ATTENDANCE-MARKS-SHARE-ONE-MESSAGE-AFTER-REPEATED-AND-FIRST-MARK`, `claude/lane-review-accessibility` at `e699b648a`, sha256 `599561a5ff39`, on main `0d0883f236ff` with `6b7eff81b5ac`, `2bece80ad579`, `980fc0664d75` and `bf6d36f7ae73` under it. Tree `db2936005a14`, the lane's.
+
+**What is lost.** When a mark would shorten a student's extension, the message says "1 extension would have shortened — review before changing." It names no student. Mark two such students one after the other, and the words are the same, so the second message takes the place of the first: the teacher is told of one, and there are two. On main there are two messages. I added that case to the lane's own test file and it is red.
+
+**It comes from `REPEATED-MESSAGE-REPLACES-THE-LAST` (`980fc0664d75`), which I took.** I wrote there that no screen loses a fact. That was wrong. The reviews are still listed on their own screen, so nothing stored is lost, but the message is how a teacher hears of one.
+
+**The change, `src/app/teacher/controls/attendanceExtensionControls.js`, the last argument of that message:**
+
+`reviewCount > 0 ? \`review ${record?.id}\` : 'attendance',` in place of `...(reviewCount > 0 ? [] : ['attendance']),`
+
+and a test with two such marks. With it, my case and the eight others pass. **`980fc0664d75` must not land without this patch or the same change:** its TAKE now says so.
+
+**The rest holds**
+
+- A first mark and a correction share one message; a failed save keeps its own, and so does an error that names a place. No other caller passes a third word.
+- **The edited test, `attendanceFirstMarkWords.test.mjs`:** three expected lists each gain the third word. What a teacher reads is expected as before. Not loosened.
+- In the browser, CI's fonts, 1366 by 768 and 390 by 844: journey P9 passes.
+- **Switch ledger:** exit 0 on the whole stack against main, but **exit 1 on this patch against the one before it,** because it replaces records of the patches under it. So the five land in one pull request, or the records are cut again.
+
+**Question for the owner:** the same one as for the repeated message. It adds 20 bytes to sign-in and Student Home and 32 to Teacher Home, by the lane's count; I did not measure it.
+
 ## The font: which of my results count, and one verdict that was wrong (23 December 2026, 14:39 UTC)
 
 This container draws ordinary text in Inter. CI draws it in DejaVu Sans, which is wider. I checked both. So every check of mine that measures where things are, or whether they fit, was made in the wrong font, and by the lanes lead's ruling it is not counted. My rig and the shared runner (`933dde7ac`) now draw in CI's fonts.
