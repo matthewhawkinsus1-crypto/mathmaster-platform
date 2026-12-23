@@ -199,7 +199,7 @@ The check audit three asked for. It draws the Modeling Lab as a teacher's previe
 
 ### `STUDENT-PAGES-FILL-THE-WINDOW` (polish walk row 33, student half)
 
-**For audit. Waits for the owner's yes.** A student's pages are as wide as the window, with no blank strip down either side. What is on them keeps its own reading width.
+**On hold: this cut is void.** Its rule is being moved so that sign-in loads nothing more. It waits for the owner's yes. A student's pages are as wide as the window, with no blank strip down either side. What is on them keeps its own reading width.
 
 It goes on top of the teacher view lane's `POLISH-33-PAGE-WIDTH` and adds one name to that patch's own rule, so the two halves cannot differ. **Land that one first.**
 
