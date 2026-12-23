@@ -1,13 +1,13 @@
 # Polish walk: what a visiting district would see as unfinished
 
-- **Found:** 476 things (337 of them raised first by other lanes): 403 in list 1, 73 in list 2.
-- **Embarrassing in a demo:** 188: 172 in list 1 and 16 in list 2 (6 of those are fixed but not merged).
+- **Found:** 477 things (338 of them raised first by other lanes): 404 in list 1, 73 in list 2.
+- **Embarrassing in a demo:** 189: 173 in list 1 and 16 in list 2 (6 of those are fixed but not merged).
 - **Not walked yet:** a real post to Google Classroom; Live Challenge sound by ear; the twenty changes merged since 21:00 UTC on 22 December.
 
 ## Are the findings being worked on?
 
 <!--held-->
-**Of the 188 rows marked embarrassing, 39 have NOBODY working on them.** (2 of these are fixed only in a new view that is still switched off.) The other 149: 20 are in an open pull request, 100 have a fix built or audited, 16 are claimed with nothing built yet, and 13 are held only in part. Over the whole page, 252 of 476 rows have nobody.
+**Of the 189 rows marked embarrassing, 40 have NOBODY working on them.** (2 of these are fixed only in a new view that is still switched off.) The other 149: 20 are in an open pull request, 100 have a fix built or audited, 16 are claimed with nothing built yet, and 13 are held only in part. Over the whole page, 253 of 477 rows have nobody.
 <!--/held-->
 
 **The ten worst that nobody holds**, by how soon a visitor meets them (04:10 UTC, 23 December):
@@ -336,6 +336,7 @@ Today's teacher view and today's student view. A fault that is in both today's v
 | 398 | Teacher: lessons and assigning | Assignments, ⋮, Upgrade to a newer version, after saving | The pop-up covers the Done button and stays. "Upgrade complete." twice. Also "Solve {{equation}}." and "m3l1-dol-1". | NOBODY | Program text, and the way out is hidden. | Yes, shared (not reopened) | teachers who upgrade a lesson | embarrassing in a demo | `AssignmentContentUpgradeModal.jsx` |  | from polish-fixes-assignments-library |
 | 399 | Teacher: lessons and assigning | Edit questions, after pasting an AI's reply | The green notice that says to save lies over "Save Assignment Questions". | NOBODY | It hides the button it names. | Yes, shared (not reopened) | teachers who use an AI reply | embarrassing in a demo |  |  | from together-tester-two |
 | 401 | Teacher: Home and the live room | Action Center, and its count in the menu | When part of its list is late or fails to load, rows are missing and nothing says so. The count is short too. | In part. polish fixes, teacher data: ACTION-CENTER-STILL-CHECKING, on the page (built, checks still to run). The menu count: claimed | A teacher thinks there is less to do. | Read in the code | teachers on slow Wi-Fi | embarrassing in a demo | `useTeacherActionCenterData.js` |  | from polish-fixes-teacher-data |
+| 404 | Teacher: Explore, Setup, Administration | Demo Experience, Students, View as Student, "Open live My Math Path" | Headed "this skill", not the skill's name, and labelled "LIVE · CLIENT ONLY · NO SERVER DATA". At the end: "CLIENT-ONLY DEMO PATH" and "No server request, mastery evidence, or recommendation write was created." | NOBODY yet: offered to the polish fixes lane at 04:32 UTC | A programmer's label and a blank where a name should be, on the page made for demos. | Yes, shared (not reopened) | visitors shown the demo; every teacher can open it | embarrassing in a demo | `src/components/demo/DemoExperience.jsx:168` |  | from the post-merge tester |
 | 170 | Teacher: the new teacher view | Create and Assign, "Paste AI Assignment" when the browser blocks the clipboard | Failed to execute 'readText' on 'Clipboard': Read permission denied. | NOBODY | A message for programmers, shown to a teacher. | Yes, shared (not reopened) | some teachers, weekly | noticeable |  |  | from review-accessibility |
 | 171 | Teacher: the new teacher view | Create and Assign, Build with nothing filled in | "…before copying the AI build request", though Build was pressed. | polish fixes: CREATE-AND-ASSIGN-PLAIN-WORDS (audited; in pull request #925, open) | The words belong to another button. | Yes, shared (not reopened) | some teachers, weekly | noticeable |  |  | from review-accessibility, teacher-guides |
 | 172 | Teacher: the new teacher view | Sign-in beside Accounts | "Student ID" at sign-in, "MathMaster ID" in Accounts, "canonical student ID" in one message. | NOBODY | Three names for one number. | Yes | some teachers, weekly | noticeable |  |  | from teacher-guides |
