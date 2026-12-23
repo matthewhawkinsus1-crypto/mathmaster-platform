@@ -2,6 +2,18 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 23 December 2026, 16:05 UTC: THE NINETEEN PASS THE FULL SUITE. A twentieth is coming
+
+| Ran on `4ec66e77fb74` (the nineteen, on the preview's `ed15adbac2ef`, which holds `main` `0d0883f236ff`; on UTC) | Result |
+| --- | --- |
+| Full platform suite | exit 0: 22,617 tests, 22,615 pass, 0 fail, 2 skipped |
+| `tests/tools`; CI's plain checks | 2,031 of 2,031; exit 0 each, but `audit:theme-colors`, the preview's own |
+
+**Audit two: `DEMO-ONE-PLACE` `963eedc7f70d`, TAKE** (told by the lanes lead, 15:53 UTC). Its search found two older overlaps in the demo's data, and the lead rules that they do not hold the nineteen:
+
+1. **37 made-up students answer two lessons in the same minutes,** "One-Step Equations" and "Solving for a Variable". This is in my patches (`demoWork/plan.js` gives both the same days, `demoWork/build.mjs` starts both at the same bell). I am curing it in a twentieth patch, with a test over every day the school can open. It opens only on a Wednesday (`schoolClock.mjs`, `schoolMorningBefore`): 37 of them this school year.
+2. **Quinn Tran finishes two My Math Path sessions at the moment the school opens, while in the Live room. This is in the preview branch's own hand-written data, not in my patches.** For the integrator: `tests/browser/teacherWorkflow/demoSchoolStates.js`, `addWeeklyPath`, `completedAt: now`. Audit two tried `completedAt: now - (60 - index * 20) * 60_000`, which puts them at 10:00 and 10:20. By the lead's ruling of 12:05 UTC I do not change that data.
+
 ## 23 December 2026, 15:35 UTC: base change. `main` is `dc8f618d28a3`, the preview is `68fc34b56`
 
 - **The preview's `68fc34b566df` adds only two files under `slice-patches/`.** All nineteen apply there as they are, same sha256, ending at `c7d827a7d656e5d4ab47fc87b4a5936aeb716066`. The full suite, on `4ec66e77fb74` (`ed15adbac2ef`), finishes where it is.
