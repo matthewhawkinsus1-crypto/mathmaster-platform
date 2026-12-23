@@ -1067,6 +1067,16 @@ new ledger records' words one by one; the ledger accepts them. I ran no browser 
 reports 480 of 480 and has a suite running); the switch-on first-load count (+30,645 on the earlier base) was not measured
 again here.
 
+### The landing cut again, on main `e9327740c` with FL-1 on it (lane at `0c36bdca0`)
+
+FL-1 lands first, so groups 1 to 8 were cut again on tree `a22517f78a15`. Checked the same way: 31 of 31 checksums match the
+README; 17 files are the same bytes as at `eecc1ce22`, and outside `docs/plans/switch-ledger/src/` none of the 31 differs
+from the file confirmed there (so none from the patches as read). Applied in order on my FL-1 tree: 31 of 31 trees match,
+the eight group trees included, end tree `bda409ebaf27`. Ledger 0 after each patch against the group before. Switch-off
+build after each of the 8 groups against my build of the FL-1 tree: identical, 784 files. Lint 0; first-load budget within
+baseline. **Confirmed; verdicts stand.** Group 9 (`91-SV-4-4-first-load.patch`) the lane holds until its counts are in; I
+have not read it. No browser check or suite of mine on this base.
+
 ## Seventeenth round, 23 December: FL-1, bytes off today's student Home (screens lane)
 
 `claude/lane-student-view-screens` at `c8eaf516f`. Two files: the cut that was gated (on main `44403d0d1`) and the cut to
