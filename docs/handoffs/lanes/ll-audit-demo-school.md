@@ -82,7 +82,7 @@ With both changes the whole chain applies in order and ends at tree `29ba8c24549
 | The same with the held patches, and `ciPlan` | 60 of 60 |
 | 16 faults of my own | 14 red. Two survived: the plan's note (now in change 1), and the preview's plugin switched on in every build. The second costs time only, and is not a condition |
 | Lint, and the switch ledger `--base 19a69d6ac` | Both exit 0 |
-| `npm run test:platform`, all seven patches | Still running as this was written: none failed so far. The result goes here |
+| `npm run test:platform`, all seven patches | **Did not finish.** Stopped at my 30-minute limit after 15,190 tests of about 22,500: all passed, none failed. Not started again, because a fifth patch replaces this set. The whole suite will be run on the new set, in four parts |
 
 **The rig.** Started again after the container restarted, at `4b192f3f1`, and ended "proved". Nothing from the demo tried to leave. One batch of my walks timed out because I ran too much at once; it was run again alone, and passed.
 
