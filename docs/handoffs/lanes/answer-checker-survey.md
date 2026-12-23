@@ -101,6 +101,10 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-23 19:45 UTC: main moved to `5083a3cd6` (#901).** Every patch applies unchanged, none shares a file or a ledger record with it, ledger exit 0 on the whole stack. Trees in landing order: `9ee583a36f07`, `82808c1f63ff`, `442260fb9231`, `2c779cf38059`, `298ea215addc`, `e091976b98aa`, `79af66a0c1c3` and `07312deee5f1`, `8753c47f1111`.
+  - **CI's 70 browser jobs had still not started, so all of them run once on this main,** tree `8753c47f1111`, with #901's new `colleagueClassJourneys.mjs` in the list.
+  - **Emulator suites on main `716113f5d`, tree `43ad4e7bdd20`:** 21 done, 0 fail. The rest go on.
+
 - **2026-12-23 19:24 UTC: the lanes lead's rulings.** The patch files stay as they are, same hashes. Two matters on these pages now say only "detail with the owner". CI's 70 browser jobs run once on main `7ce89961f`, tree `962cafb20010`.
 
 - **2026-12-23 19:23 UTC: the regression patch waits for the owner's yes;** the lead has asked him, with no answer yet. It marks more strictly: detail with the owner. That detail is off these pages, by the lead's ruling.
