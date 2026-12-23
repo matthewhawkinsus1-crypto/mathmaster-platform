@@ -150,7 +150,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2D:v2-context-model-and-solve",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -215,7 +215,7 @@
           "coverageKey": "adaptive-d3b3-direct-variation-model-consistency",
           "dok": 3,
           "difficultyBand": 3,
-          "prompt": "A machine is claimed to follow a direct variation. It produces {{y1}} parts in {{x1}} minutes and {{y2}} parts in {{x2}} minutes. Determine whether both observations support the same constant of variation, write the model, and use it to predict the output after {{x3}} minutes.",
+          "prompt": "A machine is claimed to follow a direct variation. Let $x$ be minutes and $y$ be parts. It produces {{y1}} parts in {{x1}} minutes and {{y2}} parts in {{x2}} minutes. Determine whether both observations support the same constant of variation, write the model, and use it to predict the output after {{x3}} minutes.",
           "responseFields": [
             {
               "id": "k1",

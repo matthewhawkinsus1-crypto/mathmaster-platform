@@ -296,7 +296,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7B:v2-missing-root-from-sum",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -402,11 +402,13 @@
             },
             {
               "id": "equation",
-              "label": "Corresponding monic factored equation",
+              "label": "Corresponding monic factored equation, starting with y =",
               "inputProfile": "equation",
               "expected": "y=(x{{nr1|signed}})(x{{nr2|signed}})",
               "accepted": [
-                "y=(x{{nr2|signed}})(x{{nr1|signed}})"
+                "y=(x{{nr2|signed}})(x{{nr1|signed}})",
+                "f(x)=(x{{nr1|signed}})(x{{nr2|signed}})",
+                "f(x)=(x{{nr2|signed}})(x{{nr1|signed}})"
               ]
             }
           ],

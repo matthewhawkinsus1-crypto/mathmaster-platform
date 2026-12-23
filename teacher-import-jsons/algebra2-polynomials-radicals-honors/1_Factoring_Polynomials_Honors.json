@@ -384,10 +384,12 @@
           "responses": [
             {
               "id": "grouped",
-              "label": "After grouping: (a + b)(…) =",
-              "answer": "(a+b)(x^2-5x+6)",
+              "label": "After grouping: (a + b)(…), with … =",
+              "answer": "x^2-5x+6",
               "inputProfile": "expression",
-              "gradingMode": "factoredForm"
+              "acceptedAnswers": [
+                "(a+b)(x^2-5x+6)"
+              ]
             },
             {
               "id": "factored",
@@ -729,7 +731,9 @@
               "label": "In x, simplified: (x + 1)³ − 8 =",
               "answer": "(x-1)(x^2+4x+7)",
               "inputProfile": "expression",
-              "gradingMode": "factoredForm"
+              "acceptedAnswers": [
+                "(1-x)(-x^2-4x-7)"
+              ]
             }
           ],
           "hints": [
@@ -796,7 +800,10 @@
               "id": "square",
               "label": "Show it: a⁴ + 4a² + 16 = (a⁴ + 8a² + 16) − 4a² = (a² + 4)² − (…)², with … =",
               "answer": "2a",
-              "inputProfile": "expression"
+              "inputProfile": "expression",
+              "acceptedAnswers": [
+                "-2a"
+              ]
             }
           ],
           "guidedNotes": {

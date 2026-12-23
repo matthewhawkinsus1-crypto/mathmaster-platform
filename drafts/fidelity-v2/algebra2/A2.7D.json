@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7D:v2-cubic-integer-roots-synthetic",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -31,15 +31,19 @@
         },
         {
           "id": "test-value",
-          "label": "P({{r1}})",
+          "label": "P(x) at the zero you tested",
           "inputProfile": "number",
           "expected": "0"
         },
         {
           "id": "reduced-quotient",
-          "label": "Quotient after dividing by x-({{r1}})",
+          "label": "Quotient after dividing by its linear factor",
           "inputProfile": "expression",
-          "expected": "x^2+({{Q1}})*x+({{Q0}})"
+          "expected": "x^2+({{Q1}})*x+({{Q0}})",
+          "accepted": [
+            "(x-({{r2}}))(x-({{r3}}))",
+            "(x-({{r3}}))(x-({{r2}}))"
+          ]
         },
         {
           "id": "root-1",
@@ -183,7 +187,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7D:v2-quartic-four-integer-roots",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -226,13 +230,13 @@
         },
         {
           "id": "test-value",
-          "label": "P({{r1}})",
+          "label": "P(x) at that zero",
           "inputProfile": "number",
           "expected": "0"
         },
         {
           "id": "reduced-quotient",
-          "label": "Cubic quotient after dividing by x-({{r1}})",
+          "label": "Cubic quotient after dividing by its linear factor, in standard form",
           "inputProfile": "expression",
           "expected": "x^3+({{Q2}})*x^2+({{Q1}})*x+({{Q0}})"
         },
@@ -461,7 +465,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7D:v2-quartic-repeated-root-multiplicity",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -492,7 +496,7 @@
         },
         {
           "id": "multiplicity",
-          "label": "Multiplicity of {{r2}}",
+          "label": "Multiplicity of the repeated zero",
           "inputProfile": "number",
           "expected": "2"
         },

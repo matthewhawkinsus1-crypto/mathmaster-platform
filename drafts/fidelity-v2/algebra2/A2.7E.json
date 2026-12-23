@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7E:v2-difference-cubes-linear-quadratic",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -82,7 +82,10 @@
           "n2": "n*n",
           "n3": "n*n*n",
           "mn": "m*n"
-        }
+        },
+        "constraints": [
+          "gcd(m,n)==1"
+        ]
       }
     },
     {
@@ -93,7 +96,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7E:v2-sum-cubes-linear-quadratic",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -169,7 +172,10 @@
           "n2": "n*n",
           "n3": "n*n*n",
           "mn": "m*n"
-        }
+        },
+        "constraints": [
+          "gcd(m,n)==1"
+        ]
       }
     },
     {
@@ -180,7 +186,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7E:v2-cubic-grouping-linear-quadratic",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -266,7 +272,10 @@
         "derived": {
           "ac": "a*c",
           "bc": "b*c"
-        }
+        },
+        "constraints": [
+          "gcd(a,b)==1"
+        ]
       }
     },
     {
@@ -277,7 +286,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7E:v2-quartic-grouping-difference-cubes",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -298,7 +307,11 @@
           "id": "cubic-after-grouping",
           "label": "Other factor after grouping",
           "inputProfile": "expression",
-          "expected": "x^3-{{n3}}"
+          "expected": "x^3-{{n3}}",
+          "accepted": [
+            "(x-{{n}})(x^2+{{n}}x+{{n2}})",
+            "(x^2+{{n}}x+{{n2}})(x-{{n}})"
+          ]
         },
         {
           "id": "linear-factor-1",

@@ -4047,21 +4047,21 @@
               "label": "The calorie boundary crosses the y-axis at y =",
               "answer": "38.46",
               "inputProfile": "number",
-              "numericTolerance": 0.01
+              "numericTolerance": 0.005
             },
             {
               "id": "xMeet",
               "label": "The time and calorie boundaries meet at x =",
               "answer": "19.43",
               "inputProfile": "number",
-              "numericTolerance": 0.01
+              "numericTolerance": 0.005
             },
             {
               "id": "yMeet",
               "label": "…and y =",
               "answer": "25.57",
               "inputProfile": "number",
-              "numericTolerance": 0.01
+              "numericTolerance": 0.005
             },
             {
               "id": "least",

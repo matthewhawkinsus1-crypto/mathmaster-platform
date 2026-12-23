@@ -172,7 +172,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.6A:v2-restricted-domain-range",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -194,11 +194,13 @@
         },
         {
           "id": "range",
-          "label": "Range inequality",
+          "label": "Range inequality, using y",
           "inputProfile": "inequality",
           "expected": "{{k}}<=y and y<={{top}}",
           "accepted": [
-            "{{k}}<=y<={{top}}"
+            "{{k}}<=y<={{top}}",
+            "{{k}}<=q(x)<={{top}}",
+            "{{k}}<=q(x) and q(x)<={{top}}"
           ]
         }
       ],
@@ -284,11 +286,13 @@
             },
             {
               "id": "range",
-              "label": "Range inequality",
+              "label": "Range inequality, using y",
               "inputProfile": "inequality",
               "expected": "{{k}}<=y and y<={{yleft}}",
               "accepted": [
-                "{{k}}<=y<={{yleft}}"
+                "{{k}}<=y<={{yleft}}",
+                "{{k}}<=q(x)<={{yleft}}",
+                "{{k}}<=q(x) and q(x)<={{yleft}}"
               ]
             }
           ],

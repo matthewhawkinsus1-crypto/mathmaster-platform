@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6C:v2-combined-effects",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -77,7 +77,10 @@
           "id": "range",
           "label": "Range",
           "inputProfile": "inequality",
-          "expected": "y<={{k}}"
+          "expected": "y<={{k}}",
+          "accepted": [
+            "g(x)<={{k}}"
+          ]
         }
       ],
       "generator": {
@@ -181,7 +184,10 @@
               "id": "range",
               "label": "Range",
               "inputProfile": "inequality",
-              "expected": "y<={{k}}"
+              "expected": "y<={{k}}",
+              "accepted": [
+                "g(x)<={{k}}"
+              ]
             }
           ],
           "solutionReview": {
@@ -276,7 +282,10 @@
               "id": "range",
               "label": "Range",
               "inputProfile": "inequality",
-              "expected": "y<={{k}}"
+              "expected": "y<={{k}}",
+              "accepted": [
+                "g(x)<={{k}}"
+              ]
             },
             {
               "id": "effective-slope",

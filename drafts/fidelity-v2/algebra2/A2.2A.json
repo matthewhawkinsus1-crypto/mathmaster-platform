@@ -291,7 +291,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.2A:v2-symmetry-family-graph",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -387,6 +387,14 @@
                 "x=0",
                 "y-axis",
                 "y axis"
+              ],
+              "acceptedAnswers": [
+                "x=0",
+                "y-axis",
+                "y axis",
+                "the y-axis",
+                "the y axis",
+                "the line x=0"
               ]
             }
           ],
@@ -511,7 +519,9 @@
               "acceptedAnswers": [
                 "(0,0)",
                 "0,0",
-                "origin"
+                "origin",
+                "the origin",
+                "the point (0,0)"
               ],
               "expected": [
                 "(0,0)"

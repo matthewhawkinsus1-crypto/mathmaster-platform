@@ -744,7 +744,8 @@
               "id": "quotient",
               "label": "Quotient after dividing by x − 3",
               "answer": "2x^2+x-1",
-              "inputProfile": "expression"
+              "inputProfile": "expression",
+              "gradingMode": "equivalentExpression"
             },
             {
               "id": "complete",
@@ -1039,7 +1040,7 @@
           ],
           "dok": 2,
           "difficultyBand": 3,
-          "prompt": "Simplify. (a) $(2\\sqrt{3} - \\sqrt{5})(\\sqrt{3} + 4\\sqrt{5})$ (b) $(3 - 2\\sqrt{2})^{2}$",
+          "prompt": "Multiply and simplify. (a) $(2\\sqrt{3} - \\sqrt{5})(\\sqrt{3} + 4\\sqrt{5})$ (b) $(3 - 2\\sqrt{2})^{2}$",
           "responses": [
             {
               "id": "product",
