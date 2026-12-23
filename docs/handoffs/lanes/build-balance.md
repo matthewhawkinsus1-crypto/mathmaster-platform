@@ -87,6 +87,8 @@ All five patches apply with the same bytes, and no patch touches a file #951 cha
 
 **Done so far on `7ce89961f5ce`, CI's fonts, switch off and switch on:** student-runtime-3, 0 and 0 on every step; student-runtime-4, 0 and 0 on every step.
 
+**Audit one on patch 3 `28f690f9092b`** (by the lead, 20:44 UTC): "DIFFERENCE CONFIRMED, READ RIGHT, TAKE when your full CI browser list is in"; it also reloaded the page after each pan move and the work was still there. For the day the switch goes on: `toolDraftSyncContract.test.mjs` goes red, because `toolDraftSyncFindings.json` has no row for The Balance. The change that turns the switch on must also run `toolDraftSyncSweep.mjs --write` and carry that file. The lead asks for every other test that goes red by design with it on: the platform and tools suites are being run with the switch on to find them.
+
 ## CI's browser checks (23 December 2026, being run)
 
 **The lead's rule (07:46 UTC):** run, on main alone and with the patches (switch off, and switch on in the rig), every browser check CI runs that touches a file they change, and send each check's name with its exit code. A check that turns red is never edited to pass.
