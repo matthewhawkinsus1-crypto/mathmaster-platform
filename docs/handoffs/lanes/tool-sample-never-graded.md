@@ -298,6 +298,8 @@ Raised by audit ten on the solveLiteral patch, not fixed:
 
 ## Second job: polish rows (23 December 2026)
 
-20 of the 25 rows have a patch; the list, the words and the five without are in [polish-rows-patches/README.md](polish-rows-patches/README.md). The full test run on all 20 joined (tree `bad1a1e13c9a`, main `0d0883f236ff`) is still going; lint and the switch ledger exit 0.
+20 of the 25 rows have a patch; the list, the words and the five without are in [polish-rows-patches/README.md](polish-rows-patches/README.md). All 20 joined on main `0d0883f236ff` (tree `bad1a1e13c9a`): 22,329 tests, 0 fail, 2 skipped; emulator 708 of 708; the bank and release checks, lint, both builds and the switch ledger exit 0; student Home 686.4 KB and teacher Home 798.0 KB (main: 686.1 and 797.7). Each patch also applies alone on main `dc8f618d28a3`; the full run has not been repeated there.
+
+**#954** (2, 6, 10, 11, 12, 13b, 14, 15) was rebuilt from these files on `dc8f618d28a3`: all eight trees match, final `489c6fcbcb86`.
 
 **Patch 14 lands before the content fixes lane's PR-8** (the lead, 14:25 UTC). Both edit `algebra1Module3InequalityLessons.test.mjs`; that lane recuts PR-8 on top of 14.
