@@ -121,6 +121,12 @@ If the polish lane's PLANES-FIT is on main by then: it sizes the three-planes pi
 less 485px, and less 230px in Work View). This frame's bars are different, so the picture has to be looked at here and the
 two numbers set again if it is too small or cut. Not tried.
 
+Owed before the switch goes on, once #954 and these patches are both on main (found by the places lane; read in the code, not run):
+#954 stops today's page saying "You may keep working." in a section that has closed. This frame is handed the save line without
+that change, so in full screen its strip can still say it. The fix is one line in `assignmentWorkspaceView.jsx`: `saveText` gets
+`currentSectionClosed ? saveLineWhenClosed(studentSaveLine) : studentSaveLine`, with a browser check in a closed section. The
+audited patches are not changed for it.
+
 ## Kept true for the moving explanations lane
 
 The worked example stays above the dock and the Tools sheet; the question's place may hold something that is not a
