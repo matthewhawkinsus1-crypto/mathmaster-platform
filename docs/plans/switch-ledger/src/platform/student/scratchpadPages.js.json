@@ -1,0 +1,3 @@
+[
+{"key":"4ba9324518780310","at":"+129,11","box":"d","what":"A scratchpad page a student removes is emptied, because their delete of it is refused and its image stayed stored (SCRATCHPAD-REMOVED-PAGE). Tests: scratchpadRemovedPage.test.mjs, scratchpadPages.test.mjs."}
+]
