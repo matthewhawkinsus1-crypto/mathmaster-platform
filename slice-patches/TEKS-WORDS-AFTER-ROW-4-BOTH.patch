@@ -1,4 +1,4 @@
-From 3c2ac6cfa63ee02cfe1c2852a3c7938161f5c357 Mon Sep 17 00:00:00 2001
+From c7f330863bbb380c3f36ec54f640b74d1a2a2a27 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 01:02:44 +0000
 Subject: [PATCH 1/3] TEKS & Mastery speaks a teacher's words
@@ -7,13 +7,15 @@ Words only. It waits for the owner's yes.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 ---
- docs/plans/switch-ledger/notes/teks-words.md | 17 ++++++
- src/TexasStandardsDashboard.jsx              | 18 +++---
- src/platform/question/questionKindWords.js   | 14 +++++
- tests/platform/teksWords.test.mjs            | 64 ++++++++++++++++++++
- 4 files changed, 106 insertions(+), 7 deletions(-)
+ docs/plans/switch-ledger/notes/teks-words.md | 17 +++++
+ src/TexasStandardsDashboard.jsx              | 18 +++--
+ src/platform/question/questionKindWords.js   | 70 ++++++++++++++++++++
+ tests/platform/questionKindWords.test.mjs    | 45 +++++++++++++
+ tests/platform/teksWords.test.mjs            | 65 ++++++++++++++++++
+ 5 files changed, 208 insertions(+), 7 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/teks-words.md
  create mode 100644 src/platform/question/questionKindWords.js
+ create mode 100644 tests/platform/questionKindWords.test.mjs
  create mode 100644 tests/platform/teksWords.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/teks-words.md b/docs/plans/switch-ledger/notes/teks-words.md
@@ -100,30 +102,137 @@ index 3e02554ad..159b618e4 100644
                    <td style={{ padding: '10px' }}>{pct(row.eventualCorrectRate)}</td>
 diff --git a/src/platform/question/questionKindWords.js b/src/platform/question/questionKindWords.js
 new file mode 100644
-index 000000000..0d9e995cc
+index 000000000..7bd551f81
 --- /dev/null
 +++ b/src/platform/question/questionKindWords.js
-@@ -0,0 +1,14 @@
+@@ -0,0 +1,70 @@
 +/*
 + * A QUESTION'S KIND, IN WORDS. The stored type ("freeResponse") is a name for
-+ * programmers. One with no words here is its own name spelled out: "stepAlgebra"
-+ * reads "Step algebra". A number at the end only tells two builds of one tool
-+ * apart, so it is left out: "graphing2" reads "Graphing".
++ * programmers. Every kind a question can have is listed, most by the name the
++ * app already gives it (questionTypeCatalog.js, toolCatalog.js, too large to
++ * load for this). One that is not listed is "Other kind", never its code:
++ * tests/platform/questionKindWords.test.mjs fails until a new kind is added.
 + */
-+const WORDS = Object.freeze({ freeResponse: 'Typed answer', multiAnswer: 'Several answers', multipleChoice: 'Multiple choice' });
++const WORDS = Object.freeze({
++  algebra: 'Equation solving',
++  calculatorTechnique: 'Calculator technique',
++  complexPlaneLab: 'Complex plane lab',
++  constraintFunctionBuilder: 'Build a function',
++  contextInterpretation: 'Interpret a point in context',
++  dataModelingLab: 'Data modeling lab',
++  exponentialLogBridge: 'Exponentials and logarithms',
++  expressionMeaning: 'Meaning of an expression',
++  figureMatch: 'Match figures',
++  fraction: 'Fraction answer',
++  freeResponse: 'Typed answer',
++  functionCharacteristics: 'Graph and describe a function',
++  functionGraph: 'Draw a graph',
++  functionInvestigation: 'Function investigation',
++  functionInvestigation2: 'Function investigation',
++  functionOperationsLab: 'Function operations',
++  graphAnalysis: 'Analyze a graph',
++  graphChoicePreview: 'Choose a graph',
++  graphComparison: 'Compare graphs',
++  graphScenarioMatch: 'Match graphs to scenarios',
++  graphStory: 'Write a graph story',
++  graphing: 'Read a graph',
++  graphing2: 'Graphing',
++  intervalNumberLine: 'Number line and intervals',
++  inverseCompositionLab: 'Inverses and composition',
++  linearTableWorkbench: 'Linear table',
++  literal: 'Literal equation',
++  matrixLab: 'Matrix lab',
++  modelingLab: 'Modeling lab',
++  multiAnswer: 'Several answers',
++  multipleChoice: 'Multiple choice',
++  numberLine: 'Number line choice',
++  numeric: 'Number answer',
++  openSortBoard: 'Sorting',
++  orderedPair: 'Ordered pair',
++  parabolaGeometryLab: 'Parabola geometry lab',
++  polynomialWorkshop: 'Polynomial workshop',
++  radicalWorkshop: 'Radical workshop',
++  regressionCalculator: 'Regression calculator',
++  relationMapping: 'Mapping diagram',
++  relationshipModel: 'Model a relationship',
++  representationBridge: 'Multiple representations',
++  representationMatch: 'Match representations',
++  responseFormats: 'Answer formats',
++  sequenceExplorer: 'Sequence explorer',
++  shortAnswer: 'Short answer',
++  signSolutionAnalyzer: 'Signs and solutions',
++  solutionReview2: 'Solution review',
++  stepAlgebra: 'Step-by-step solving',
++  stepAlgebra2: 'Step-by-step solving',
++  system: 'System of equations',
++  systemsWorkspace: 'Systems workspace',
++  table: 'Table completion',
++  text: 'Typed answer',
++  transformationsLab: 'Transformations lab',
++});
 +
 +export const questionKindWords = (type) => {
 +  const kind = String(type ?? '').trim();
-+  if (Object.hasOwn(WORDS, kind)) return WORDS[kind];
-+  const spelled = kind.replace(/\d+$/, '').replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').toLowerCase();
-+  return spelled ? spelled[0].toUpperCase() + spelled.slice(1) : 'Question';
++  if (!kind) return 'Question';
++  return Object.hasOwn(WORDS, kind) ? WORDS[kind] : 'Other kind';
 +};
+diff --git a/tests/platform/questionKindWords.test.mjs b/tests/platform/questionKindWords.test.mjs
+new file mode 100644
+index 000000000..6db0f48a6
+--- /dev/null
++++ b/tests/platform/questionKindWords.test.mjs
+@@ -0,0 +1,45 @@
++// NO QUESTION'S KIND IS SHOWN AS ITS CODE NAME (Grades, TEKS & Mastery: src/platform/question/questionKindWords.js).
++//
++// Every kind the app can store is read from the app's own lists, so a new one fails here until it has words.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { SUPPORTED_QUESTION_TYPES } from '../../src/assignmentBlueprint.js';
++import { QUESTION_TYPE_CATALOG } from '../../src/platform/contract/questionTypeCatalog.js';
++import { TOOL_CATALOG_IDS } from '../../src/tools/toolCatalog.js';
++import { questionKindWords } from '../../src/platform/question/questionKindWords.js';
++
++// Kinds no list above names: one behind a switch, and older ones a stored question can still carry.
++const ALSO = ['calculatorTechnique', 'freeResponse', 'multipleChoice', 'numeric', 'text', 'shortAnswer'];
++const KINDS = [...new Set([...SUPPORTED_QUESTION_TYPES, ...Object.keys(QUESTION_TYPE_CATALOG), ...TOOL_CATALOG_IDS, ...ALSO])];
++
++// The same letters with the spaces, hyphens and capitals taken out: "Literal" and "literal" are one name.
++const bare = (words) => words.toLowerCase().replace(/[^a-z0-9]/g, '');
++// Their code name, spelled out, is also what a teacher calls them.
++const SAME_WORDS = ['calculatorTechnique', 'complexPlaneLab', 'dataModelingLab', 'functionInvestigation', 'matrixLab', 'modelingLab', 'multipleChoice', 'orderedPair', 'parabolaGeometryLab', 'polynomialWorkshop', 'radicalWorkshop', 'regressionCalculator', 'sequenceExplorer', 'shortAnswer', 'systemsWorkspace', 'transformationsLab'];
++
++test('every kind the app can store has words of its own', () => {
++  assert.ok(KINDS.length >= 55, `${KINDS.length} kinds were read from the app's lists`);
++  assert.deepEqual(KINDS.filter((kind) => ['Other kind', 'Question'].includes(questionKindWords(kind))), []);
++});
++
++test('no kind is shown as its code name', () => {
++  for (const kind of KINDS) {
++    const words = questionKindWords(kind);
++    assert.match(words, /^[A-Z][a-z-]*( [a-z]+)*$/, `${kind} reads "${words}"`);
++    if (!SAME_WORDS.includes(kind)) assert.notEqual(bare(words), bare(kind), `${kind} is shown as its code name, "${words}"`);
++  }
++  assert.equal(questionKindWords('literal'), 'Literal equation');
++  assert.equal(questionKindWords('system'), 'System of equations');
++});
++
++test('a kind nobody listed never shows its code, and no kind at all is a question', () => {
++  for (const kind of ['someNewTool3', 'constructor', 'LITERAL']) assert.equal(questionKindWords(kind), 'Other kind');
++  for (const none of ['', null, undefined, ' ']) assert.equal(questionKindWords(none), 'Question');
++});
++
++test('the list names no kind twice and none the app does not know', () => {
++  const source = readFileSync(new URL('../../src/platform/question/questionKindWords.js', import.meta.url), 'utf8');
++  const listed = [...source.matchAll(/^ {2}(\w+): '/gm)].map((match) => match[1]);
++  assert.deepEqual([...listed].sort(), [...KINDS].sort());
++});
 diff --git a/tests/platform/teksWords.test.mjs b/tests/platform/teksWords.test.mjs
 new file mode 100644
-index 000000000..c89b83cfa
+index 000000000..cb70bcb1c
 --- /dev/null
 +++ b/tests/platform/teksWords.test.mjs
-@@ -0,0 +1,64 @@
+@@ -0,0 +1,65 @@
 +// TEKS & MASTERY SPEAKS A TEACHER'S WORDS.
 +//
 +// The words on the screen, as the code writes them (comments left out). The old ones are gone from the same places.
@@ -183,36 +292,39 @@ index 000000000..c89b83cfa
 +test('a question\'s kind is words, never its code', () => {
 +  assert.equal(questionKindWords('freeResponse'), 'Typed answer');
 +  assert.equal(questionKindWords('multiAnswer'), 'Several answers');
-+  assert.equal(questionKindWords('stepAlgebra'), 'Step algebra');
-+  assert.equal(questionKindWords('stepAlgebra2'), 'Step algebra');
++  assert.equal(questionKindWords('stepAlgebra'), 'Step-by-step solving');
++  assert.equal(questionKindWords('stepAlgebra2'), 'Step-by-step solving');
 +  assert.equal(questionKindWords('graphing2'), 'Graphing');
++  assert.equal(questionKindWords('literal'), 'Literal equation');
 +  assert.equal(questionKindWords(''), 'Question');
 +});
 -- 
 2.43.0
 
 
-From feca37480cdd0ee0b4f3250bcb191bd3c0486082 Mon Sep 17 00:00:00 2001
+From 7775f9aea6400fa633044d6bfdc68a0223b5cff7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:25:58 +0000
 Subject: [PATCH 2/3] The buttons' test looks for the export by its new name
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 ---
- docs/plans/switch-ledger/notes/teks-words.md | 2 ++
+ docs/plans/switch-ledger/notes/teks-words.md | 4 ++++
  tests/platform/teksScreenControls.test.mjs   | 2 +-
- 2 files changed, 3 insertions(+), 1 deletion(-)
+ 2 files changed, 5 insertions(+), 1 deletion(-)
 
 diff --git a/docs/plans/switch-ledger/notes/teks-words.md b/docs/plans/switch-ledger/notes/teks-words.md
-index 48746823a..3b298fdc4 100644
+index 48746823a..d30913982 100644
 --- a/docs/plans/switch-ledger/notes/teks-words.md
 +++ b/docs/plans/switch-ledger/notes/teks-words.md
-@@ -15,3 +15,5 @@ Box **a**, a visible change of words with no switch. **It waits for the owner's
+@@ -15,3 +15,7 @@ Box **a**, a visible change of words with no switch. **It waits for the owner's
  | guidedPractice | Guided practice |
  
  Nothing but the words on the screen changes. Held by `tests/platform/teksWords.test.mjs`.
 +
 +**This form goes on top of `TEKS-ROW-4-BOTH`.** It carries one edit to that patch's own test, `tests/platform/teksScreenControls.test.mjs`: the export button it looks for is "Export everything", not "Full JSON". What it checks of the button is the same.
++
++**Every kind of question has its words** in `src/platform/question/questionKindWords.js`, most of them the name the app already gives it. `tests/platform/questionKindWords.test.mjs` reads the app's own lists of kinds and fails when one has no words or shows its code name.
 diff --git a/tests/platform/teksScreenControls.test.mjs b/tests/platform/teksScreenControls.test.mjs
 index baaf04870..786e7e5cd 100644
 --- a/tests/platform/teksScreenControls.test.mjs
@@ -230,9 +342,9 @@ index baaf04870..786e7e5cd 100644
 2.43.0
 
 
-From 0086ab95f57131af0fb13b6da35dabf2b9c0e541 Mon Sep 17 00:00:00 2001
+From 12e40608b7ff0e15f626d077afaeceb8401d6616 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 13:21:51 +0000
+Date: Wed, 23 Dec 2026 14:03:10 +0000
 Subject: [PATCH 3/3] Ledger: TEKS & Mastery speaks a teacher's words
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
@@ -271,12 +383,12 @@ index f6abb85ac..e2918a5bb 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/question/questionKindWords.js.json b/docs/plans/switch-ledger/src/platform/question/questionKindWords.js.json
 new file mode 100644
-index 000000000..ffa96979b
+index 000000000..08b20ebf2
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/question/questionKindWords.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"87723d8ee74edead","at":"+1,14 (added)","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"}
++{"key":"67f5c1c81a38ad71","at":"+1,70 (added)","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"}
 +]
 -- 
 2.43.0

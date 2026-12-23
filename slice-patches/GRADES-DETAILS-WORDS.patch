@@ -1,4 +1,4 @@
-From 5acae9db7d68f69b58e1514a427a1e8a8acbd61f Mon Sep 17 00:00:00 2001
+From 9e81103e32237a2dae7c4cb56303bebb9823ab5c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 01:31:50 +0000
 Subject: [PATCH 1/3] Grades says "Not answered", and a question's kind in
@@ -8,13 +8,15 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 ---
  .../notes/grades-details-words.md             | 18 ++++
  src/app/teacher/gradebookTabView.jsx          |  3 +-
- src/platform/question/questionKindWords.js    | 14 +++
+ src/platform/question/questionKindWords.js    | 70 +++++++++++++++
  tests/platform/gradesDetailsWords.test.mjs    | 87 +++++++++++++++++++
+ tests/platform/questionKindWords.test.mjs     | 45 ++++++++++
  vite.config.js                                | 12 +++
- 5 files changed, 133 insertions(+), 1 deletion(-)
+ 6 files changed, 234 insertions(+), 1 deletion(-)
  create mode 100644 docs/plans/switch-ledger/notes/grades-details-words.md
  create mode 100644 src/platform/question/questionKindWords.js
  create mode 100644 tests/platform/gradesDetailsWords.test.mjs
+ create mode 100644 tests/platform/questionKindWords.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/grades-details-words.md b/docs/plans/switch-ledger/notes/grades-details-words.md
 new file mode 100644
@@ -63,27 +65,83 @@ index bf0fda6a9..680133806 100644
                  Settings and the separate weekly Path grade stay one click
 diff --git a/src/platform/question/questionKindWords.js b/src/platform/question/questionKindWords.js
 new file mode 100644
-index 000000000..0d9e995cc
+index 000000000..7bd551f81
 --- /dev/null
 +++ b/src/platform/question/questionKindWords.js
-@@ -0,0 +1,14 @@
+@@ -0,0 +1,70 @@
 +/*
 + * A QUESTION'S KIND, IN WORDS. The stored type ("freeResponse") is a name for
-+ * programmers. One with no words here is its own name spelled out: "stepAlgebra"
-+ * reads "Step algebra". A number at the end only tells two builds of one tool
-+ * apart, so it is left out: "graphing2" reads "Graphing".
++ * programmers. Every kind a question can have is listed, most by the name the
++ * app already gives it (questionTypeCatalog.js, toolCatalog.js, too large to
++ * load for this). One that is not listed is "Other kind", never its code:
++ * tests/platform/questionKindWords.test.mjs fails until a new kind is added.
 + */
-+const WORDS = Object.freeze({ freeResponse: 'Typed answer', multiAnswer: 'Several answers', multipleChoice: 'Multiple choice' });
++const WORDS = Object.freeze({
++  algebra: 'Equation solving',
++  calculatorTechnique: 'Calculator technique',
++  complexPlaneLab: 'Complex plane lab',
++  constraintFunctionBuilder: 'Build a function',
++  contextInterpretation: 'Interpret a point in context',
++  dataModelingLab: 'Data modeling lab',
++  exponentialLogBridge: 'Exponentials and logarithms',
++  expressionMeaning: 'Meaning of an expression',
++  figureMatch: 'Match figures',
++  fraction: 'Fraction answer',
++  freeResponse: 'Typed answer',
++  functionCharacteristics: 'Graph and describe a function',
++  functionGraph: 'Draw a graph',
++  functionInvestigation: 'Function investigation',
++  functionInvestigation2: 'Function investigation',
++  functionOperationsLab: 'Function operations',
++  graphAnalysis: 'Analyze a graph',
++  graphChoicePreview: 'Choose a graph',
++  graphComparison: 'Compare graphs',
++  graphScenarioMatch: 'Match graphs to scenarios',
++  graphStory: 'Write a graph story',
++  graphing: 'Read a graph',
++  graphing2: 'Graphing',
++  intervalNumberLine: 'Number line and intervals',
++  inverseCompositionLab: 'Inverses and composition',
++  linearTableWorkbench: 'Linear table',
++  literal: 'Literal equation',
++  matrixLab: 'Matrix lab',
++  modelingLab: 'Modeling lab',
++  multiAnswer: 'Several answers',
++  multipleChoice: 'Multiple choice',
++  numberLine: 'Number line choice',
++  numeric: 'Number answer',
++  openSortBoard: 'Sorting',
++  orderedPair: 'Ordered pair',
++  parabolaGeometryLab: 'Parabola geometry lab',
++  polynomialWorkshop: 'Polynomial workshop',
++  radicalWorkshop: 'Radical workshop',
++  regressionCalculator: 'Regression calculator',
++  relationMapping: 'Mapping diagram',
++  relationshipModel: 'Model a relationship',
++  representationBridge: 'Multiple representations',
++  representationMatch: 'Match representations',
++  responseFormats: 'Answer formats',
++  sequenceExplorer: 'Sequence explorer',
++  shortAnswer: 'Short answer',
++  signSolutionAnalyzer: 'Signs and solutions',
++  solutionReview2: 'Solution review',
++  stepAlgebra: 'Step-by-step solving',
++  stepAlgebra2: 'Step-by-step solving',
++  system: 'System of equations',
++  systemsWorkspace: 'Systems workspace',
++  table: 'Table completion',
++  text: 'Typed answer',
++  transformationsLab: 'Transformations lab',
++});
 +
 +export const questionKindWords = (type) => {
 +  const kind = String(type ?? '').trim();
-+  if (Object.hasOwn(WORDS, kind)) return WORDS[kind];
-+  const spelled = kind.replace(/\d+$/, '').replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').toLowerCase();
-+  return spelled ? spelled[0].toUpperCase() + spelled.slice(1) : 'Question';
++  if (!kind) return 'Question';
++  return Object.hasOwn(WORDS, kind) ? WORDS[kind] : 'Other kind';
 +};
 diff --git a/tests/platform/gradesDetailsWords.test.mjs b/tests/platform/gradesDetailsWords.test.mjs
 new file mode 100644
-index 000000000..8d3bdec56
+index 000000000..0f371841b
 --- /dev/null
 +++ b/tests/platform/gradesDetailsWords.test.mjs
 @@ -0,0 +1,87 @@
@@ -150,11 +208,11 @@ index 000000000..8d3bdec56
 +  assert.match(heads[1], /^Question 2 · Several answers · Counts [\d.]+×$/);
 +});
 +
-+test('a kind whose name ends in a build number is shown without it', async () => {
-+  const drawn = await cards([{ type: 'graphing2', prompt: 'Graph.' }, { type: 'stepAlgebra2', prompt: 'Solve.' }], {});
++test('a kind reads as a teacher says it, not as its code spelled out', async () => {
++  const drawn = await cards([{ type: 'literal', prompt: 'Solve.' }, { type: 'system', prompt: 'Solve.' }], {});
 +  const heads = drawn.map((card) => words(all(card, (element) => element.type === 'strong')[0]));
-+  assert.match(heads[0], /^Question 1 · Graphing · Counts 1×$/);
-+  assert.match(heads[1], /^Question 2 · Step algebra · Counts 1×$/);
++  assert.match(heads[0], /^Question 1 · Literal equation · Counts 1×$/);
++  assert.match(heads[1], /^Question 2 · System of equations · Counts 1×$/);
 +});
 +
 +// With TEKS & Mastery using the same words, the build would give them a file of their own, and every first load would
@@ -173,6 +231,57 @@ index 000000000..8d3bdec56
 +  // Taking what the link imports would pull first-load files in; leaving it out is safe while the words import nothing.
 +  assert.equal(codeSplitting.includeDependenciesRecursively, false);
 +  assert.doesNotMatch(readFileSync(new URL(`../../${files[1]}`, import.meta.url), 'utf8'), /^import /m);
++});
+diff --git a/tests/platform/questionKindWords.test.mjs b/tests/platform/questionKindWords.test.mjs
+new file mode 100644
+index 000000000..6db0f48a6
+--- /dev/null
++++ b/tests/platform/questionKindWords.test.mjs
+@@ -0,0 +1,45 @@
++// NO QUESTION'S KIND IS SHOWN AS ITS CODE NAME (Grades, TEKS & Mastery: src/platform/question/questionKindWords.js).
++//
++// Every kind the app can store is read from the app's own lists, so a new one fails here until it has words.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { SUPPORTED_QUESTION_TYPES } from '../../src/assignmentBlueprint.js';
++import { QUESTION_TYPE_CATALOG } from '../../src/platform/contract/questionTypeCatalog.js';
++import { TOOL_CATALOG_IDS } from '../../src/tools/toolCatalog.js';
++import { questionKindWords } from '../../src/platform/question/questionKindWords.js';
++
++// Kinds no list above names: one behind a switch, and older ones a stored question can still carry.
++const ALSO = ['calculatorTechnique', 'freeResponse', 'multipleChoice', 'numeric', 'text', 'shortAnswer'];
++const KINDS = [...new Set([...SUPPORTED_QUESTION_TYPES, ...Object.keys(QUESTION_TYPE_CATALOG), ...TOOL_CATALOG_IDS, ...ALSO])];
++
++// The same letters with the spaces, hyphens and capitals taken out: "Literal" and "literal" are one name.
++const bare = (words) => words.toLowerCase().replace(/[^a-z0-9]/g, '');
++// Their code name, spelled out, is also what a teacher calls them.
++const SAME_WORDS = ['calculatorTechnique', 'complexPlaneLab', 'dataModelingLab', 'functionInvestigation', 'matrixLab', 'modelingLab', 'multipleChoice', 'orderedPair', 'parabolaGeometryLab', 'polynomialWorkshop', 'radicalWorkshop', 'regressionCalculator', 'sequenceExplorer', 'shortAnswer', 'systemsWorkspace', 'transformationsLab'];
++
++test('every kind the app can store has words of its own', () => {
++  assert.ok(KINDS.length >= 55, `${KINDS.length} kinds were read from the app's lists`);
++  assert.deepEqual(KINDS.filter((kind) => ['Other kind', 'Question'].includes(questionKindWords(kind))), []);
++});
++
++test('no kind is shown as its code name', () => {
++  for (const kind of KINDS) {
++    const words = questionKindWords(kind);
++    assert.match(words, /^[A-Z][a-z-]*( [a-z]+)*$/, `${kind} reads "${words}"`);
++    if (!SAME_WORDS.includes(kind)) assert.notEqual(bare(words), bare(kind), `${kind} is shown as its code name, "${words}"`);
++  }
++  assert.equal(questionKindWords('literal'), 'Literal equation');
++  assert.equal(questionKindWords('system'), 'System of equations');
++});
++
++test('a kind nobody listed never shows its code, and no kind at all is a question', () => {
++  for (const kind of ['someNewTool3', 'constructor', 'LITERAL']) assert.equal(questionKindWords(kind), 'Other kind');
++  for (const none of ['', null, undefined, ' ']) assert.equal(questionKindWords(none), 'Question');
++});
++
++test('the list names no kind twice and none the app does not know', () => {
++  const source = readFileSync(new URL('../../src/platform/question/questionKindWords.js', import.meta.url), 'utf8');
++  const listed = [...source.matchAll(/^ {2}(\w+): '/gm)].map((match) => match[1]);
++  assert.deepEqual([...listed].sort(), [...KINDS].sort());
 +});
 diff --git a/vite.config.js b/vite.config.js
 index 16c5e9072..8e26b276e 100644
@@ -201,9 +310,9 @@ index 16c5e9072..8e26b276e 100644
 2.43.0
 
 
-From 09a115b07bd45f8a79341c0706f54d2cd1370266 Mon Sep 17 00:00:00 2001
+From 57d26ea8c459e0273b82faea12259e2c0bd004ea Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 13:21:37 +0000
+Date: Wed, 23 Dec 2026 14:02:49 +0000
 Subject: [PATCH 2/3] Ledger: Grades says "Not answered", and a question's kind
  in words
 
@@ -227,18 +336,18 @@ index 000000000..d24987869
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/question/questionKindWords.js.json b/docs/plans/switch-ledger/src/platform/question/questionKindWords.js.json
 new file mode 100644
-index 000000000..1afd6cbcb
+index 000000000..ab1d4e0e8
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/question/questionKindWords.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"87723d8ee74edead","at":"+1,14 (added)","box":"a","what":"Grades says \"Not answered\", and a question's kind in words, for the owner's yes (notes/grades-details-words.md)"}
++{"key":"67f5c1c81a38ad71","at":"+1,70 (added)","box":"a","what":"Grades says \"Not answered\", and a question's kind in words, for the owner's yes (notes/grades-details-words.md)"}
 +]
 -- 
 2.43.0
 
 
-From 9b071a3f1edf3480f9ced2897e871b3a2a8ed397 Mon Sep 17 00:00:00 2001
+From 900d8a4ada882115d10f06adab812c1bf3323d24 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 09:54:04 +0000
 Subject: [PATCH 3/3] The three checks that open a card in Grades look for its
@@ -246,22 +355,24 @@ Subject: [PATCH 3/3] The three checks that open a card in Grades look for its
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 ---
- .../switch-ledger/notes/grades-details-words.md    |  2 ++
+ .../switch-ledger/notes/grades-details-words.md    |  4 ++++
  tests/browser/accessibilityTeacherScreens.mjs      |  2 +-
  tests/browser/teacherScreensA11ySweep.mjs          |  2 +-
  .../teacherWorkflow/responseInspectorJourneys.mjs  | 14 +++++++-------
- 4 files changed, 11 insertions(+), 9 deletions(-)
+ 4 files changed, 13 insertions(+), 9 deletions(-)
 
 diff --git a/docs/plans/switch-ledger/notes/grades-details-words.md b/docs/plans/switch-ledger/notes/grades-details-words.md
-index df34123ef..1f0d6412c 100644
+index df34123ef..7733e8362 100644
 --- a/docs/plans/switch-ledger/notes/grades-details-words.md
 +++ b/docs/plans/switch-ledger/notes/grades-details-words.md
-@@ -16,3 +16,5 @@ Line 246 of the gradebook is also changed by A11Y-D-GRADEBOOK and Recovery cut 2
+@@ -16,3 +16,7 @@ Line 246 of the gradebook is also changed by A11Y-D-GRADEBOOK and Recovery cut 2
  **The build setting** (`vite.config.js`) keeps the small file with the words in the file that carries the student name link. TEKS & Mastery uses the same words (`TEKS-WORDS`); without the setting, both patches together would list one more file name in the first load. On main alone the setting changes no file of the built site.
  
  Held by `tests/platform/gradesDetailsWords.test.mjs`.
 +
-+**Three browser checks find the card by its heading, so they carry the new heading** (what they check is the same, and the words are as exact): `tests/browser/accessibilityTeacherScreens.mjs:844` and `tests/browser/teacherScreensA11ySweep.mjs:252`, from `Question 2 · multiAnswer` to `Question 2 · Several answers`. The third, `tests/browser/teacherWorkflow/responseInspectorJourneys.mjs:136` and `143` to `150`, opened five cards by the stored code (`multiAnswer` twice, `graphing2`, `table`, `stepAlgebra`) and now opens them by the words (`Several answers` twice, `Graphing`, `Table`, `Step algebra`), with ` · Counts` after them, so a longer kind cannot pass for a shorter one.
++**Three browser checks find the card by its heading, so they carry the new heading** (what they check is the same, and the words are as exact): `tests/browser/accessibilityTeacherScreens.mjs:844` and `tests/browser/teacherScreensA11ySweep.mjs:252`, from `Question 2 · multiAnswer` to `Question 2 · Several answers`. The third, `tests/browser/teacherWorkflow/responseInspectorJourneys.mjs:136` and `143` to `150`, opened five cards by the stored code (`multiAnswer` twice, `graphing2`, `table`, `stepAlgebra`) and now opens them by the words (`Several answers` twice, `Graphing`, `Table completion`, `Step-by-step solving`), with ` · Counts` after them, so a longer kind cannot pass for a shorter one.
++
++**Every kind of question has its words** in `src/platform/question/questionKindWords.js`, most of them the name the app already gives it. `tests/platform/questionKindWords.test.mjs` reads the app's own lists of kinds and fails when one has no words or shows its code name.
 diff --git a/tests/browser/accessibilityTeacherScreens.mjs b/tests/browser/accessibilityTeacherScreens.mjs
 index 0941d2f9c..0feb07493 100644
 --- a/tests/browser/accessibilityTeacherScreens.mjs
@@ -289,7 +400,7 @@ index f5deddb6b..8d63d002a 100644
    ] },
    { id: 'preflight', scenes: [
 diff --git a/tests/browser/teacherWorkflow/responseInspectorJourneys.mjs b/tests/browser/teacherWorkflow/responseInspectorJourneys.mjs
-index 1251affb4..31676f970 100644
+index 1251affb4..0cab2f8d6 100644
 --- a/tests/browser/teacherWorkflow/responseInspectorJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/responseInspectorJourneys.mjs
 @@ -133,21 +133,21 @@ const openStudentWork = async (page) => {
@@ -312,8 +423,8 @@ index 1251affb4..31676f970 100644
 +      { number: 2, kind: 'Several answers', name: 'typed-boxes', reason: 'Read differently from how it was typed', shows: ['0,49', 'The grader does not read a comma as a decimal point.', 'To accept it, use Grant Credit for r² under Grading Actions.'] },
 +      { number: 3, kind: 'Several answers', name: 'factored-form', reason: 'Same value as the key, but not accepted', shows: ['x^2+5x+6', 'this box asks for factored form.'] },
 +      { number: 4, kind: 'Graphing', name: 'graph', heading: 'The submitted work', shows: ['(0, 1), (2, 5)', 'y = 2x + 1'] },
-+      { number: 5, kind: 'Table', name: 'table', shows: ['y, row 2 (x = 0)', 'y, row 4 (x = 2)'] },
-+      { number: 6, kind: 'Step algebra', name: 'step-algebra', heading: 'Steps the student took', shows: ['Subtract 3 from both sides', '2 x + 3 = 7', 'Divide both sides by 2', 'Final equation'] },
++      { number: 5, kind: 'Table completion', name: 'table', shows: ['y, row 2 (x = 0)', 'y, row 4 (x = 2)'] },
++      { number: 6, kind: 'Step-by-step solving', name: 'step-algebra', heading: 'Steps the student took', shows: ['Subtract 3 from both sides', '2 x + 3 = 7', 'Divide both sides by 2', 'Final equation'] },
      ];
      for (const entry of cases) {
 -      const opener = inspectQuestion(page, entry.number, entry.type);

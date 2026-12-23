@@ -2,6 +2,28 @@
 
 Newest first.
 
+## 2026-12-23, 14:08 UTC: every kind of question has words; six patches cut again on `0d0883f236ff`
+
+- **Ruling, lanes lead, 14:01 UTC, in full:** "Audit three on your N 88bd34d6c2b8 and B b5572f5204e4: TAKE once the owner says yes to the words; the named edit is as strict as main's. One raise to mend BEFORE the owner is asked: "Literal" and "System" would be shown as they are; a teacher's words are "Literal equation" and "System of equations". Go through every kind name the patch can show, not only the five in the check, and list them all with what a teacher reads; cut again; a test that fails on any kind shown as its code name. N also edits accessibilityTeacherScreens and teacherScreensA11ySweep, one line each: the audit read them and has not run them; send it your runs. Main is 0d0883f236ff."
+- **Done.** All 55 kinds are listed, with what a teacher reads, at the end of `slice-patches/WORDS-before-after.md`. The new test reads the app's own lists and is red for any kind with no words or shown as its code.
+- **Main moved to `0d0883f236ff`** (#944, 49 files). It now asks before Submit ends a student's test, in `ProctorLiveMonitor.jsx`. **Two patches no longer applied, `SECURE-EXAMS-BUTTONS` and L, `PROCTOR-MONITOR-WORDS`,** and are cut again. Main's question is kept: Submit still asks, and main's own tests of the monitor pass on both, 7 of 7. The note of the first said Submit acts at once; it is corrected. Every other patch applies.
+
+| Patch | sha256 | Tree |
+| --- | --- | --- |
+| `GRADES-DETAILS-WORDS` | `f301cd50608396a04939793a50eb4bddadfd4337105d46caa907d254cae06900` | `46372ecda6a123952672d31e873edae2062972ff` |
+| `GRADES-DETAILS-WORDS-NO-BUILD-SETTING` | `42a6d28f8e6195682c59c7c5a9908d3afeb9c4ad0e533ceafc503d7fd703f04e` | `7583cb03281ba1cf724b51d0ddcaf9133583b815` |
+| `TEKS-WORDS` | `eed474506017580a2d0ad6e030bc3b4178b28c78bba52bd0dd1867ab2949e241` | `7e5f7687711c31f21a39697043241a865c76929f` |
+| `TEKS-WORDS-AFTER-ROW-4-BOTH` | `aadf58f34c40db4b6cec54bf7f92cf94a87269fa80e07a39042b7c135142ab04` | `c61c27db3d2eb75f4cf326b62855538a51694f67` |
+| `SECURE-EXAMS-BUTTONS` | `c61bec35c6c4660b552eb890974ae7616fb38a68b8093441d9511b7d5c6aa928` | `fa3a5d8da0de08c0aa0e891412a8b9c168da5769` |
+| `PROCTOR-MONITOR-WORDS` | `5e68de11cd2f4b828407d7c9e0b8b4c22b0b34ad8113ec279d407ab5d40185c1` | `f9852691d9d88c4b00e2ea9f9ed014caef1e279d` |
+
+Each: ledger exit 0, lint exit 0, own tests pass. `TEKS-WORDS-AFTER-ROW-4-BOTH` goes on `TEKS-ROW-4-BOTH`. The old sha256 of these six are dead.
+
+- **Joined trees on `0d0883f236ff`, ledger exit 0 for both:** the 18 fixes `95aab02a3ed8491fbad06a77c648a13970d986fc`; the fixes and the wording patches `e8fffdbfa47074b266c7476390124d661336238e`. The tests the patches touch, and main's of the monitor, pass on the second: 392 of 392.
+- **N's edits to the other two browser checks were run** on the earlier cut, tree `ecfa0ee6b670`, base `c9734b4b6bbe`. The jobs that use them pass, exit 0: the ratchet, contrast and targets, contrast in the dark, keyboard and names, teacher large text 1 to 3, teacher sweep 1 to 3. Those two lines are the same in this cut.
+- **Not run yet:** the edited `responseInspectorJourneys.mjs`; it is first in the queue on the new tree, with the ratchet and the sweep's second part. The size of the longer list of words has not been measured; the first-load comparison is after them.
+- **The first 33 browser jobs, since the entries below:** `honors-ccmr`, `private-controls`, `app-urls`, `student-grade-journeys`, `browser-readability` and `pass3-student-journeys` pass. `forced-colours` at desktop size is red, by its self-test's case `math-fixed-colour` alone: a row of `KNOWN-LOCAL-RESULTS.md`. Its walk over the real screens passes.
+
 ## 2026-12-23, 13:23 UTC: patch N had broken a third browser check; N and B are cut again
 
 **`teacher-case-review` is red with the patches, and it was this lane's fault.** On tree `ecfa0ee6b670`, base `c9734b4b6bbe`: exit 1 here, exit 0 on main alone (CI run 51305968648). One step of three is red, `responseInspectorJourneys.mjs`: its journey R1 opens a question's card by the heading `Question 2 · multiAnswer`, which N (`GRADES-DETAILS-WORDS`) changes. The case review and Held Recovery steps pass.

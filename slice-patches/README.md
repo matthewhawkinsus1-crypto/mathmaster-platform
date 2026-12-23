@@ -25,7 +25,7 @@
 | `TEKS-ITEM-ANALYSIS-NO-FALSE-ZERO` | `2224b56749325637b3797ccf4ec3f2a59061e36857ee33e6698e212706e9306f` | `862fd33d73df42f8359bfcae2438409ea954e62c` |
 | `STUDENTS-LIST-READS-CLEAR` | `88a3fce2bf8c95a27bf4908394f9cfecd5c22c4e00b24113f2f0a05e94136da3` | `d708fe3a0d3ffe7e6e31cac782d4f1c2552f1633` |
 | `ACTION-CENTER-TABLE` | `5cc2b7d3df14c977b95cfe37e784acfe72ff5af8e3f5af18171bb80d3529bf1a` | `d056954032c8b74ab21330c1fb06487e9ddb9976` |
-| `SECURE-EXAMS-BUTTONS` | `7dee2ee6295e9261e69f2c65a2d7369273fc8bcb42e07e44c893db2c31042235` | `743e00d6980fb9e70a4057756164246539d6197d` |
+| `SECURE-EXAMS-BUTTONS` | `c61bec35c6c4660b552eb890974ae7616fb38a68b8093441d9511b7d5c6aa928` | `fa3a5d8da0de08c0aa0e891412a8b9c168da5769` on main `0d0883f236ff` (cut again for main's new question before Submit) |
 | `RESPONSE-HISTORY-TIMES` | `991bfbd534cf497ad94ae086600c1309657f8bfd7fa1e84ce677fb387d48d637` | `60377409757be7cf94d42b85d74c4eb83efd749c` |
 
 **If both are wanted, use `TEKS-ROW-4-BOTH`.** The product files of the two merge without a conflict. Both add the same ledger file, `docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json`, and there the second one conflicts.
