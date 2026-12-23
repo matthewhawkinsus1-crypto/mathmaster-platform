@@ -22,6 +22,7 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 | `GEOMETRY-A7-PRINT` | on GEOMETRY-A6: the printed worksheet shows a proof's lines and a figure's grid and moves, and a key shows the answer; before, both printed the prompt alone | checked; full suite queued |
 | `GEOMETRY-B3-AUDIT-FIXES` | on GEOMETRY-A7: everything audits eight and ten owed on GEOMETRY-B and GEOMETRY-C | checked; full suite queued |
 | `PRECALCULUS-E2-AUDIT-FIXES` | on GEOMETRY-B3: the letters of the question on a phone's keypad on every screen; √(x²) is not x; words after a list of solutions are never dropped unread | checked; full suite queued |
+| `BLANK-SUBMIT-NEW-COURSES` | on PRECALCULUS-E2 with BLANK-SUBMIT-SPENDS-NO-TRY joined, which lands first: a pasted unfinished rule keeps Submit marked closed; an untouched proof or figure is refused, by test with the courses on | checked; full suite queued |
 
 - **Before `NEW_COURSES` is turned on:** a student's first load would be 695.4 KB, 2.4 KB over its limit, mostly the text of the 106 standards. That text has to load later than the first page. The public page's "272 Texas math expectations, Grade 6 to Algebra II" also needs new words that day; a test fails until it has them.
 - **GRADER-FUNCTION-NAME-FORMS** (a right answer marked wrong: `\sin x`, `\frac{\ln3}{\ln2}`): audit ten: TAKE; its full run is clean.
@@ -42,7 +43,6 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 ## Polish notes (raised only, nothing changed)
 
 - A proof's stored score counts free lines: one given alone scores 50, though the answer is not finished (audit ten).
-- **To fix when GEOMETRY-A6 is joined with BLANK-SUBMIT-SPENDS-NO-TRY (audit eight):** that patch sets `aria-disabled` on Submit by hand and removes it in an effect's clean-up; Shapes on the Plane sets it through React. Paste `x+` into an empty rule box and the clean-up runs last: Submit is faded and does nothing, and a screen reader is not told so. Whichever lands second must fix it, with a test that pastes.
 - Shapes on the Plane: while a rule is unfinished, the faded Submit still says "uses 1 of 3 tries" beside a notice that no try is used (audit eight).
 - With line-naming off, the sentence that tells a student so is inside the closed "How to do this (3 steps)" (audit eight).
 - **On main today (found by audit eight):** Assignments lets a teacher save a changed question after students have answered it. The guard reads the students' grades, and that screen loads only a summary without them.
