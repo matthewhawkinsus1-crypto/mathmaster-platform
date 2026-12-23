@@ -1,0 +1,201 @@
+From d87d2427b463d9dba26d9735a7b57a089973ffa5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:23:44 +0000
+Subject: [PATCH 1/2] Find finds "TEKS & Mastery"
+
+Find looked for the "&" in "TEKS & Mastery" as a word.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../switch-ledger/notes/find-with-and.md      | 11 ++++
+ .../teacher/nextView/teacherPlaces.js         |  3 +-
+ .../teacherWorkflow/findWithAndJourneys.mjs   | 62 +++++++++++++++++++
+ tests/platform/findIgnoresLoneMarks.test.mjs  | 20 ++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 6 files changed, 102 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/find-with-and.md
+ create mode 100644 tests/browser/teacherWorkflow/findWithAndJourneys.mjs
+ create mode 100644 tests/platform/findIgnoresLoneMarks.test.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16aa0b1c8ec47cd59677f9e9100bdde23..b32f097835ed1862437ff48e4fb34f896007737e 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: Find finds a page with "&" in its name
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/findWithAndJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/find-with-and.md b/docs/plans/switch-ledger/notes/find-with-and.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..805ed4c56a451acfd85cff2036538f77d01c7f9a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/find-with-and.md
+@@ -0,0 +1,11 @@
++# Find finds "TEKS & Mastery" (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** in the new teacher view, a teacher or coordinator who typed "TEKS & Mastery" in Find was told "Nothing matches that." Find looked for the "&" as if it were a word.
++
++**What changes, for a teacher in the new teacher view:** a mark on its own is not looked for, so the page is found by that name.
++
++**What does not:** every real word typed must still match. Today's teacher view is the same.
++
++Held by `tests/browser/teacherWorkflow/findWithAndJourneys.mjs` and `tests/platform/findIgnoresLoneMarks.test.mjs`.
+diff --git a/src/platform/teacher/nextView/teacherPlaces.js b/src/platform/teacher/nextView/teacherPlaces.js
+index 4c0b74410b1b1506637c88c654a758583f4d7574..cfb52509219e14f6c6da903b2b07b90dabf64880 100644
+--- a/src/platform/teacher/nextView/teacherPlaces.js
++++ b/src/platform/teacher/nextView/teacherPlaces.js
+@@ -180,7 +180,8 @@ export const PHONE_BAR_PLACES = Object.freeze(['home', 'class', 'grading', 'team
+  * only in the keywords.
+  */
+ export const findScreens = (query, { limit = 5, places = TEACHER_PLACES } = {}) => {
+-  const words = String(query ?? '').toLowerCase().split(/\s+/).filter(Boolean);
++  // A mark on its own, as the "&" in "TEKS & Mastery", is not a word to look for.
++  const words = String(query ?? '').toLowerCase().split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word));
+   if (!words.length || words.join('').length < 2) return [];
+   const scored = [];
+   places.forEach((place) => place.tabs.forEach((entry) => {
+diff --git a/tests/browser/teacherWorkflow/findWithAndJourneys.mjs b/tests/browser/teacherWorkflow/findWithAndJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..ef5f71b68d4f5eb7d46ea346e52a2ac342b51c22
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/findWithAndJourneys.mjs
+@@ -0,0 +1,62 @@
++// FIND FINDS "TEKS & MASTERY".
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/findWithAndJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// In the new teacher view, Find answered "Nothing matches that" to the page's own
++// name, because it looked for the "&" as a word. Here: the page is found by that
++// name and opens, and a search that matches nothing still says so.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  await page.getByRole('button', { name: /Try the new teacher view/ }).first().click();
++  await page.waitForTimeout(1500);
++  await page.getByRole('button', { name: /Find/ }).first().click();
++  const box = page.getByRole('dialog').locator('input').first();
++  await box.waitFor({ timeout: 30000 });
++  await box.fill('TEKS & Mastery');
++  await page.waitForTimeout(700);
++  const dialog = page.getByRole('dialog').first();
++  const said = (await dialog.innerText()).replace(/\s+/g, ' ');
++  check(!/Nothing matches/.test(said) && /Mastery/.test(said), `${label}: "TEKS & Mastery" finds the page`, said.slice(0, 200));
++  await shot(page, `find-${label}`);
++  await box.fill('TEKS & zzzz');
++  await page.waitForTimeout(700);
++  check(/Nothing matches/.test(await dialog.innerText()), `${label}: a search that matches nothing still says so`, (await dialog.innerText()).slice(0, 200));
++  await box.fill('TEKS & Mastery');
++  await page.waitForTimeout(700);
++  await page.keyboard.press('Enter');
++  await page.waitForTimeout(2500);
++  check(!(await dialog.isVisible().catch(() => false)) && await page.getByRole('heading', { name: /Mastery/ }).count() > 0, `${label}: Enter opens it`, (await page.getByRole('heading').allInnerTexts()).slice(0, 6).join(' / '));
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nFind finds the page.');
+diff --git a/tests/platform/findIgnoresLoneMarks.test.mjs b/tests/platform/findIgnoresLoneMarks.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f05156e8f0604b8ec5f9df9653a49220830b2138
+--- /dev/null
++++ b/tests/platform/findIgnoresLoneMarks.test.mjs
+@@ -0,0 +1,20 @@
++// Find, new teacher view: "TEKS & Mastery" answered "Nothing matches that",
++// because the "&" was looked for as a word. A mark on its own is not a word.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { findScreens } from '../../src/platform/teacher/nextView/teacherPlaces.js';
++
++const ids = (query) => findScreens(query).map((entry) => entry.tabId);
++
++test('a page is found by its name with an "&" in it', () => {
++  assert.equal(ids('TEKS & Mastery')[0], 'standards');
++  assert.deepEqual(ids('TEKS & Mastery'), ids('TEKS Mastery'));
++  assert.deepEqual(ids('teks - mastery'), ids('TEKS Mastery'));
++});
++
++test('every real word must still match, and marks alone find nothing', () => {
++  assert.deepEqual(ids('TEKS & zzzz'), []);
++  assert.deepEqual(ids('&'), []);
++  assert.deepEqual(ids('& &'), []);
++  assert.deepEqual(ids('a &'), [], 'one letter still finds nothing');
++});
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871eed9985f8c60028db78f950409fc81ee..f3fa1afe84517ce8d6fc0813677a39294e814a9c 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // Find looked for the "&" as a word.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/findWithAndJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From 8e98b139211c2a18264f69e70ff045fbdad3652d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:23:45 +0000
+Subject: [PATCH 2/2] Ledger: A page is found by a name with "&" in it, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../src/platform/teacher/nextView/teacherPlaces.js.json        | 3 +++
+ 1 file changed, 3 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/nextView/teacherPlaces.js.json
+
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherPlaces.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherPlaces.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..26a885c7b21dd846ed2cc544134b48c3f9cd0518
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherPlaces.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f690a0d36e7327ed","at":"+183,2","box":"a","what":"A page is found by a name with \"&\" in it, for the owner's yes (notes/find-with-and.md)"}
++]
+-- 
+2.43.0
+

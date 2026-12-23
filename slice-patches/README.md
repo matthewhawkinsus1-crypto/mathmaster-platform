@@ -2,6 +2,75 @@
 
 **Every patch here changes what people see today, so each needs the owner's own yes before it merges** (box (a) in the switch ledger). Each stands alone on its base. Apply with `git am`, or `git am -3` where another patch here is already in.
 
+## Batch nine
+
+Six patches on main `2e9ff54b9927`. No new words: two sentences are said less often.
+
+| Patch | Walk row | What a person sees change | Who sees it |
+| --- | --- | --- | --- |
+| `LABEL-BESIDE-ITS-BOX` | 414 | On an equation question, "y =" stands beside its answer box. Before, it stood at the far left, 238 pixels away on a laptop. | Students, laptop and tablet; the phone is as before |
+| `NEEDS-REVIEW-AGREES` | 441 | In Grade Export, a lesson with finalized grades no longer says "No finalized grade could be produced yet." It says "Open the grades to check." | Teachers, both views, laptop and phone |
+| `PATH-GREETS-BY-NAME` | 444, the name | A teacher who opens a student's My Math Path reads "Welcome back, Oakley Garza!", not "Welcome back, Garza, Oakley!" | Teachers, both views, laptop and phone |
+| `CLASS-PAGE-FOLLOWS-THE-BAR` | 447, and N5 | On Classes, choosing a class in the bar at the top shows that class. Before, the list of all classes stayed. | Teachers, both views, laptop and phone |
+| `NO-SEARCH-NO-MATCH` | N59 | Student Access and Accounts & sign-in, with no students yet, no longer say "No students match that search" when nothing was searched. | Teachers and administrators with an empty roster, laptop and phone |
+| `FIND-WITH-AND` | N75, the Find part | In Find, typing "TEKS & Mastery" finds the page. Before, "Nothing matches that." | Teachers in the new teacher view, laptop and phone |
+
+| Patch | sha256 | Tree it gives on `2e9ff54b9927` |
+| --- | --- | --- |
+| `LABEL-BESIDE-ITS-BOX` | `7cef6ad5f5bb85e1d36cd6b96e84802e95e2d24e37ef8bca0a1cc73ef357113c` | `992d7b838f8a` |
+| `NEEDS-REVIEW-AGREES` | `bea0ca7c4cf4d5e9e1773437688082a6ef4bd0c3c1634068365e0030942fc180` | `fe205d6abe61` |
+| `PATH-GREETS-BY-NAME` | `747a3a769da19baad1854338d726663e876c7ebac80d55c142c579d161cd7643` | `d87e83c6d63d` |
+| `CLASS-PAGE-FOLLOWS-THE-BAR` | `0ba8571d9c2ef589cbfa785c9797786bf17fd154b3644aa647d8db46597abc17` | `9e0a4646b12b` |
+| `NO-SEARCH-NO-MATCH` | `98bc248c2ffa689e6123cd7dc06788c261d752735b5d653fb6bf6bb99b8b722d` | `a94cf541b999` |
+| `FIND-WITH-AND` | `f5154e7e89d14c35305d5a726b1d0fea17338f67d2fac30d8322acdfdf87d336` | `3a26fb6c6b16` |
+
+| Check, on batches seven, eight and nine together, on main `2e9ff54b9927` (tree `d3d7c27cdc2d`) | Result |
+| --- | --- |
+| Platform tests | Running |
+| Lint, build, switch ledger | Clean; built; exit 0 |
+| Browser checks | Each patch's own passes and failed on the old code. Each but `TEAMS-TAB-WITHOUT-CLASSES` also failed on a planted fault |
+| Shared walks (forced colors, large text, teacher screens, accessibility) | Running |
+
+**First load:** 0 bytes on sign-in, student home and teacher home, each patch and all six together.
+
+**Tested in the new teacher view:** `FIND-WITH-AND` by its browser check, and `CLASS-PAGE-FOLLOWS-THE-BAR` once by hand on a laptop. The others change a page both views draw, and were opened in today's view.
+
+**Not done:** row 444 also names "Your class is working on this now", and N75 the order of names and the centered headings on two pages. The Students page also says "No students match that search." when nothing was searched; without it that page would have no words at all, so it needs a sentence from the owner.
+
+| Patch | Browser check |
+| --- | --- |
+| `LABEL-BESIDE-ITS-BOX` | `labelBesideItsBoxJourneys.mjs` |
+| `NEEDS-REVIEW-AGREES` | `needsReviewAgreesJourneys.mjs` |
+| `PATH-GREETS-BY-NAME` | `pathGreetsByNameJourneys.mjs` |
+| `CLASS-PAGE-FOLLOWS-THE-BAR` | `classPageFollowsTheBarJourneys.mjs` |
+| `NO-SEARCH-NO-MATCH` | `noSearchNoMatchJourneys.mjs` |
+| `FIND-WITH-AND` | `findWithAndJourneys.mjs` |
+
+**LABEL-BESIDE-ITS-BOX**
+
+![On an equation question, "y =" stands beside its answer box. Before, it stood at the far left, 238 pixels away on a laptop](pictures/label-beside-its-box.jpg)
+
+**NEEDS-REVIEW-AGREES**
+
+![In Grade Export, a lesson with finalized grades no longer says "No finalized grade could be produced yet." It says "Open the grades to check."](pictures/needs-review-agrees.jpg)
+
+**PATH-GREETS-BY-NAME**
+
+![A teacher who opens a student's My Math Path reads "Welcome back, Oakley Garza!", not "Welcome back, Garza, Oakley!"](pictures/path-greets-by-name.jpg)
+
+**CLASS-PAGE-FOLLOWS-THE-BAR**
+
+![On Classes, choosing a class in the bar at the top shows that class. Before, the list of all classes stayed](pictures/class-page-follows-the-bar.jpg)
+
+**NO-SEARCH-NO-MATCH**
+
+![Student Access and Accounts & sign-in, with no students yet, no longer say "No students match that search" when nothing was searched](pictures/no-search-no-match.jpg)
+
+**FIND-WITH-AND**
+
+![In Find, typing "TEKS & Mastery" finds the page. Before, "Nothing matches that."](pictures/find-with-and.jpg)
+
+
 ## Batch eight
 
 Four patches on main `2e9ff54b9927`. Every word in them is already in the product.
@@ -20,7 +89,7 @@ Four patches on main `2e9ff54b9927`. Every word in them is already in the produc
 | `ADMIN-ANSWER-IN-SIGHT` | `9221de0f0fc0808fc1cf2d18f512ec39fd636804a2768dff9a31ebbce255a648` | `903e96c1bd9acb8a480dd54ea2bfcd0121386fe1` |
 | `ONE-COLOUR-MENU` | `043c7e945ad76b77c021cb9c9e7891fd093cb90211ee7c1bc18dd42ebe746efe` | `01784fa64f5fcb828d86764cd83056155f92f955` |
 
-| Check, on batches seven and eight together, on main `2e9ff54b9927` (tree `0b69b912b48b`) | Result |
+| Check, on batches seven, eight and nine together, on main `2e9ff54b9927` (tree `d3d7c27cdc2d`) | Result |
 | --- | --- |
 | Platform tests | Running |
 | Lint, build, switch ledger | Clean; built; exit 0 |
@@ -178,7 +247,7 @@ Six patches on main `e9327740c`. Every word in them is already in the product.
 
 | Check, on all six with batch six's four (tree `c59c2709a079`) | Result |
 | --- | --- |
-| Platform tests | Running |
+| Platform tests | 22,273 run, 22,271 passed, 0 failed, 2 skipped, on a tree that also holds batch seven and the landing set (`2311708b1f9e`) |
 | Lint, build, switch ledger | Clean; built; exit 0 |
 | Browser checks | Each patch's own passes there, and failed on the old code |
 | Shared walks | On an earlier cut of these six: forced colors, large text for teachers and the teacher screen sweep pass. The accessibility check is running |

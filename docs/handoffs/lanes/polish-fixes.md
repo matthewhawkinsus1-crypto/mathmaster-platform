@@ -1,6 +1,6 @@
 # Polish fixes
 
-- **State (2026-12-23, 07:30 UTC):** the owner said yes to polish groups 1 to 5 and 7 to 9. The landing set for them, `slice-patches/landing/`, is **not to be landed as it is**: it is cut again after pull requests #901, #925, #926, #928 and finding 57, and one patch in file 04 fails the large-text walk. Audit eight takes batches three and four, second cuts included. Batches five to eight, seventeen patches, wait for their full runs and audits.
+- **State (2026-12-23, 07:30 UTC):** the owner said yes to polish groups 1 to 5 and 7 to 9. The landing set for them, `slice-patches/landing/`, is **not to be landed as it is**: it is cut again after pull requests #901, #925, #926, #928 and finding 57, and one patch in file 04 fails the large-text walk. Audit eight takes batches three and four, second cuts included. Batches five to nine, twenty-three patches, wait for their full runs and audits.
 - **Where:** `slice-patches/README.md` has each patch, its picture, its numbers and its checks.
 - **Before a batch goes to the lead:** the full test run, and the shared walks (forced colors, accessibility, large text) on everything together.
 - **Next:** rows no other lane holds, checked first against `docs/handoffs/lanes/polish-from-lanes-lead.md` on `claude/lanes-lead`.
@@ -54,14 +54,14 @@
 | List 1, 14 | "6x + 0 = 1x + 15" | Not built: the content fixes lane fixed it in the questions. 19 leftovers sent to them |
 | List 1, 10 | INTEGRITY-BOX-AFTER-WORK | With audit eight. The owner said yes to the move (Q240) |
 | 398 | UPGRADE-SAYS-IT-ONCE, UPGRADE-NAMES-THE-QUESTION | Batches five and six: full run going |
-| 399 | NOTICES-ABOVE-THE-BUTTONS | Batch five: full run going |
-| 115 | PUBLISHED-COMES-FIRST | Batch five: full run going |
-| 338 | MATRIX-TOO-FEW | Batch five: full run going |
-| 57 | HOME-BEFORE-FIRST-CLASS | Batch five: full run going. The words of the "Administration" steps are another lane's |
-| 389 | TOOLS-LIST-STAYS-PUT | Batch five: full run going |
-| 404 | DEMO-PATH-NAMED | Batch six: full run going |
-| 380 | ACCOUNTS-TAB-NAMED | Batch six, the tab's name only: full run going |
-| 241 | NO-DATABASE-TEXT | Batch six: full run going |
+| 399 | NOTICES-ABOVE-THE-BUTTONS | Batch five: full run clean; walks going |
+| 115 | PUBLISHED-COMES-FIRST | Batch five: full run clean; walks going |
+| 338 | MATRIX-TOO-FEW | Batch five: full run clean; walks going |
+| 57 | HOME-BEFORE-FIRST-CLASS | Batch five: full run clean; walks going. The words of the "Administration" steps are another lane's |
+| 389 | TOOLS-LIST-STAYS-PUT | Batch five: full run clean; walks going |
+| 404 | DEMO-PATH-NAMED | Batch six: full run clean; walks going |
+| 380 | ACCOUNTS-TAB-NAMED | Batch six, the tab's name only: full run clean; walks going |
+| 241 | NO-DATABASE-TEXT | Batch six: full run clean; walks going |
 | 55, 246 | | Dropped: the student screens lane has them |
 | 420 | RECOVERY-SAYS-THE-CAP | Batch seven: full run going |
 | N62 | TEAMS-TAB-WITHOUT-CLASSES | Batch seven: full run going |
@@ -72,6 +72,14 @@
 | 406 | LEFT-THE-LESSON | Batch eight: full run going |
 | 449 | ADMIN-ANSWER-IN-SIGHT | Batch eight: full run going |
 | 164 | ONE-COLOUR-MENU | Batch eight: full run going |
+| 414 | LABEL-BESIDE-ITS-BOX | Batch nine: full run going |
+| 441 | NEEDS-REVIEW-AGREES | Batch nine: full run going |
+| 444 | PATH-GREETS-BY-NAME | Batch nine: full run going |
+| 447, N5 | CLASS-PAGE-FOLLOWS-THE-BAR | Batch nine: full run going |
+| N59 | NO-SEARCH-NO-MATCH | Batch nine: full run going |
+| N75 | FIND-WITH-AND | Batch nine: full run going |
+| 442 | | Left: one of the landing patches and another lane change that file |
+| 157 | | Left: five lanes have patches on that file |
 | 415 | | Waits for the lead: three tests hold the card that would go |
 | 371 | | For the owner, below |
 
@@ -106,6 +114,10 @@ A teacher can set a class's due day, turn on "You select every session", and tur
 | Weekly Path, above the table | "The weekly grade is 80% completion and 20% quality by default. Academic profile stands apart: a student can be above level and still not be doing the sessions." | WEEKLY-PATH-WEEK |
 | Sign chart, above the chart | "Tap an interval to select it, or move to it with Tab and press Enter." | SIGN-CHART-WORDS |
 | Live Challenge, the final podium when places are left empty | "Not every place is shown here. Your own final place is on your device." | A proposal only; nothing is built. The rule that keeps those places private stays |
+
+### An empty Students page (seen with N59)
+
+On Students, a teacher with no students reads "No students match that search.", though nothing was searched. Student Access had the same fault and already counts "0 students on the roster", so there the sentence was only taken away. Students counts nothing, so it needs a sentence of its own from the owner.
 
 ### Pages that do not exist
 
