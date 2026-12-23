@@ -25,7 +25,7 @@ import './lib/operatorLoadGuard.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { acceptedRecord, compareRecord, readingsFor, recordFor, workedRows } from './lib/wholeBank/keyRecord.mjs';
+import { acceptedRecord, compareRecord, publicRow, readingsFor, recordFor, workedRows } from './lib/wholeBank/keyRecord.mjs';
 import { MODES, ROOT, errorLine, faultKey, faultLine, isNote, pathBanks, runWholeBank, summarize } from './lib/wholeBank/run.mjs';
 
 if (process.argv.includes('--help')) { console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('*/')[0].split('\n').slice(2).map((line) => line.replace(/^ \* ?/, '')).join('\n')); process.exit(0); }
@@ -35,6 +35,7 @@ if (!MODES[mode]) { console.error(`--mode is one of ${Object.keys(MODES).join(',
 const only = argOf('--bank')?.split(',') || null;
 const out = argOf('--out');
 const accept = process.argv.includes('--accept-keys');
+if (accept && process.env.CI) { console.error('--accept-keys says a person read the answers: it does not run in CI.'); process.exit(2); }
 if (accept && only) { console.error('--accept-keys writes the whole record: run it without --bank.'); process.exit(2); }
 
 const RECORD = path.join(ROOT, 'scripts/whole-bank-key-record.json');
@@ -72,7 +73,7 @@ const readings = readingsFor(banks, unread);
 const listed = accept ? readings : readings.slice(0, 40);
 if (unread.length) {
   console.log(`\n${unread.length} questions whose answer no rule can work out are new or changed since the record. Read each answer:`);
-  for (const { key, text, file } of listed) console.log(file ? `  a secure Test question changed: open ${file} and read it` : `  ${key}\n    ${text}`);
+  for (const { key, text, file } of listed) console.log(file ? `  ${publicRow(key)}${process.env.CI ? '' : `: open ${file} and read it`}` : `  ${key}\n    ${text}`);
   if (listed.length < unread.length) console.log(`  ... and ${unread.length - listed.length} more. --accept-keys prints them all.`);
 }
 // A changed answer a rule worked out needs no reader to pass, but it is recorded too, so it is printed too.

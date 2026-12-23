@@ -15,7 +15,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { compareRecord, recordFor, workedRows } from '../../scripts/lib/wholeBank/keyRecord.mjs';
+import { compareRecord, publicRow, recordFor, workedRows } from '../../scripts/lib/wholeBank/keyRecord.mjs';
 import { errorLine, faultKey, faultLine, isNote, pathBanks, runWholeBank } from '../../scripts/lib/wholeBank/run.mjs';
 
 const read = (name) => JSON.parse(fs.readFileSync(new URL(`../../scripts/${name}`, import.meta.url), 'utf8'));
@@ -33,5 +33,5 @@ test('every released question was checked, and none has a fault nobody holds', (
 
 test('no answer changed that nobody has read', () => {
   const { changed, added } = compareRecord(read('whole-bank-key-record.json'), recordFor(pathBanks()), workedRows(run.rows));
-  assert.deepEqual([...changed, ...added], [], 'read each answer with: node scripts/check-whole-bank.mjs --accept-keys');
+  assert.deepEqual([...changed, ...added].map(publicRow), [], 'read each answer with: node scripts/check-whole-bank.mjs --accept-keys');
 });

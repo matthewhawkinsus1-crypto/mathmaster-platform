@@ -45,7 +45,7 @@ node scripts/check-whole-bank.mjs --accept-keys    after a question's words or k
 | It says | Do this |
 |---|---|
 | NEW, with a fault | Fix the question. |
-| questions whose answer no rule can work out are new or changed | Run it with `--accept-keys`, read each printed answer, and commit `scripts/whole-bank-key-record.json`. It records only what it printed. A secure Test question is never printed: open its file, read it, and add `--secure-read`. |
+| questions whose answer no rule can work out are new or changed | Run it with `--accept-keys`, read each printed answer, and commit `scripts/whole-bank-key-record.json`. It records only what it printed. A secure Test question is never printed: open its file, read it, and add `--secure-read`. `--accept-keys` refuses to run in CI: it says a person read the answers. |
 | COULD NOT CHECK | The question does not generate or cannot be marked. Fix it. |
 
 `scripts/whole-bank-known-faults.json` lists faults somebody already holds, with who. Take a line out when its fix lands. Never add one to get green.

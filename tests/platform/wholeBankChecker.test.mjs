@@ -12,8 +12,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { effectivePathVariants, evaluateExpression, generatePathInstance } from '../../functions/shared/pathQuestionGeneration.mjs';
-import { acceptedRecord, compareRecord, digestOf, readingsFor, recordFor, workedRows } from '../../scripts/lib/wholeBank/keyRecord.mjs';
+import { acceptedRecord, compareRecord, digestOf, publicRow, readingsFor, recordFor, workedRows } from '../../scripts/lib/wholeBank/keyRecord.mjs';
 import { alikeByNumbers, checkPathDocument } from '../../scripts/lib/wholeBank/pathRows.mjs';
 import { compareExpressions, numbersIn } from '../../scripts/lib/wholeBank/reader.mjs';
 import { errorLine, faultKey, faultLine, pathBanks, summarize } from '../../scripts/lib/wholeBank/run.mjs';
@@ -224,9 +226,20 @@ test('nothing printed says which secure Test has a fault, or which question', ()
     const fault = { bank, id, variant: 3, kind: 'wrong key', place: 'key', field: 'answer', detail: `the box in ${id}`, seen: '7', shown: 1, of: 2 };
     const printed = [faultKey(fault), faultLine(fault), errorLine({ bank, id, error: `${id} failed` }), JSON.stringify(summarize({ rows: [{ bank, id, every: true }], faults: [fault] }))].join('\n');
     assert.ok(!printed.includes(bank) && !printed.includes(id) && !printed.includes('"7"'), printed);
+    for (const key of Object.keys(recordFor([{ bank, documents, secret: true }]))) assert.equal(publicRow(key), 'a secure Test question');
     const [reading] = readingsFor([{ bank, file: 'the file', documents, secret: true }], Object.keys(recordFor([{ bank, documents, secret: true }])).slice(0, 1));
     assert.deepEqual(Object.keys(reading).sort(), ['file', 'key']);
   }
   const committed = fs.readFileSync(new URL('../../scripts/whole-bank-known-faults.json', import.meta.url), 'utf8');
   assert.ok(!/secure/i.test(committed), 'a secure Test is never on the list of known faults');
+});
+
+test('no CI step can accept keys: that says a person read them', () => {
+  const script = fileURLToPath(new URL('../../scripts/check-whole-bank.mjs', import.meta.url));
+  for (const flags of [['--accept-keys'], ['--accept-keys', '--secure-read']]) {
+    const ran = spawnSync(process.execPath, [script, '--mode', 'quick', ...flags], { env: { ...process.env, CI: 'true' }, encoding: 'utf8' });
+    assert.equal(ran.status, 2, ran.stderr);
+    assert.match(ran.stderr, /does not run in CI/);
+    assert.equal(ran.stdout, '');
+  }
 });

@@ -49,6 +49,8 @@ export const decidingParts = (template) => {
 };
 
 export const rowKey = (bank, id, variant) => `${bank}/${id}#${variant ?? '-'}`;
+/** A row's name in a public log. "#all" marks a secure Test's line: that one is not named. */
+export const publicRow = (key) => (key.endsWith('#all') ? 'a secure Test question' : key);
 export const digestOf = (template) => createHash('sha256').update(JSON.stringify(decidingParts(template))).digest('hex').slice(0, 16);
 
 /**
