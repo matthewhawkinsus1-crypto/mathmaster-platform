@@ -1,8 +1,8 @@
 # The landing set, in pull-request-sized groups
 
-Cut on `main` `6cfea1a586f1`, which has `FL-1` (#937) and group 1 (#942). Plain `git apply --index`, in this order. Files are in this folder; group 1's are gone from it, as it has landed.
+Cut on `main` `6cfea1a5890e`, which has `FL-1` (#937) and group 1 (#942). Plain `git apply --index`, in this order. Files are in this folder; group 1's are gone from it, as it has landed.
 
-- **STATUS: CHECKS RUNNING, DO NOT OPEN YET.** The ledger is 0 after every patch. Per group, the switched-off build, lint, and every student-view browser check CI runs are being done on this cut; then the full suite on the end tree; then audit eleven reads the new records.
+- **STATUS: CHECKS RUNNING, DO NOT OPEN YET.** Done on this cut: after every group, ledger 0, switched-off build identical to `main`'s (784 files), lint 0; audit eleven confirmed the records, checksums and trees. Still to come: every student-view browser check CI runs, after each group; then the full suite on the end tree.
 - **Groups 2 to 4 are now ONE pull request.** Alone, group 2 fails CI (#950) and so would group 3: with the switch on, a phone loses its way to Tests, because the new Home takes away the old menu and the frame's More button came only with group 4. With the switch off nothing was wrong. #950 can keep its three commits (21 to 23 are the same files) and get 31 to 45 on top.
 - **How it was missed:** the browser checks had been run on the end tree only, not after each group. They now run after every group.
 - **Outside the ledger's records every patch is, line for line, the one its audit took** (compared by script). "As read" means the very file.
