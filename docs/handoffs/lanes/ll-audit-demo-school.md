@@ -2,6 +2,10 @@
 
 Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdict on top. This lane builds and fixes nothing.
 
+## Owed follow-ups
+
+- **Before the demo gains a course Test:** hold the preview's `isDeepStrictEqual` (`previewServer/node.js`) with a test. If it always answers "equal", nothing goes red today. `functions/testCycleFunctions.js` uses it only to decide whether a course Test's projection is written again, so a course Test's state would stop reaching the student's card. Compared with Node's own on 400 pairs of values it differs on 6, all with a `Date`: two different dates read as equal.
+
 ## Verdicts
 
 ### 23 December 2026, 14:20 UTC: the font. Read this one
