@@ -151,7 +151,7 @@ Audit ten passed ANSWER-CHECK-2 and showed four ways to fool it. All four are cl
 
 **Gates.** Ledger 0, lint 0, build 0, first load within its limit; the check is in no page. 86 of 87 planted faults fail a test, both of audit ten's among them. The one that does not is the guard no question reaches.
 
-**All eleven together** on `main` `3c11bfcef`: tree `50856a9704bd`. The full run is going now; its numbers will stand here.
+**All eleven together** on `main` `3c11bfcef`: tree `50856a9704bd`. Full run 22,202 tests, 22,200 pass, 0 fail, 2 skipped (the Classroom emulator).
 
 ## CARDS-PREDICT (after CARDS-CORRECTIONS)
 
