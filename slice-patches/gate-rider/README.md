@@ -125,7 +125,7 @@ The design and its two conditions: [build-gate-rider-worked-solution.md](../../d
 
 **9D** changes the note and the test of patch 8, and no code: the lines of some questions together name every peg.
 
-Pictures after the change: [laptop](../../docs/handoffs/lanes/build-gate-rider-walk/after-laptop.png), [phone](../../docs/handoffs/lanes/build-gate-rider-walk/after-phone.png), [phone held sideways](../../docs/handoffs/lanes/build-gate-rider-walk/after-phone-sideways.png). The pictures before are in the same folder.
+Pictures after the change, drawn in CI's fonts: [laptop](../../docs/handoffs/lanes/build-gate-rider-walk/after-laptop.png), [phone](../../docs/handoffs/lanes/build-gate-rider-walk/after-phone.png), [phone held sideways](../../docs/handoffs/lanes/build-gate-rider-walk/after-phone-sideways.png). The pictures before are in the same folder, drawn in Inter.
 
 **The second cut of 9C.** On a phone the lesson gives the focus back to Submit as the verdict comes, and scrolls to it one frame later. 9C undid that only while a cart rode, and with reduced motion no cart rides. It now also does so while the page settles on what comes next. This lane's check had passed because its browser said it was offline: the lesson then draws "Waiting for connection", which made the page scroll once more and hid the fault. The check now says it is online, with a no-connection case beside it.
 
@@ -182,6 +182,8 @@ The check reads titles only to catch a section that was mistyped or named as a t
 - Exit ticket timing: see the top of this page.
 
 ## What was run
+
+**In CI's fonts** (23 December, whole stack with the join on main `0d0883f23`, tree `c302f3b4b6472447a4e02ae76fbeff5bfb219ca6`): the real app, 329 checks, 0 failed; the older page, 828 checks, 0 failed. **Every browser result below was drawn in Inter, which is narrower than CI's DejaVu Sans, so none of its layout measurements count** (the lanes lead's ruling, 14:12 UTC).
 
 **The second cut of 9C** (23 December, whole stack with the join on main `5e709c6d2`, tree `b36a962b6341b8f791f7e6d602fd4350af1a5691`; what is below this was run on the first cut, which differs in three lines of `GateRider.jsx` and in the check):
 
