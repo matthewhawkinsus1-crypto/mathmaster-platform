@@ -17,6 +17,9 @@ import {
 import { normalizeQuestionFamilyReference } from '../../../functions/shared/questionFamilyInstance.mjs';
 import { hasLocalFamilyTemplate, lostTemplatePlaceholders } from '../../../functions/shared/questionFamilyTemplate.mjs';
 import { isValidLogBase } from '../../../functions/shared/toolMath/exponentialLog/exponentialLogMath.mjs';
+import { buildCandidateModels } from '../../../functions/shared/toolMath/dataModeling/dataModelingMath.mjs';
+import { dataModelingPoints } from '../../../functions/shared/toolMath/dataModeling/dataModelingPlan.mjs';
+import { linearRegression } from '../../../functions/shared/toolMath/shared/toolMath.mjs';
 import { asksSingularReasonByDefault } from '../../../functions/shared/toolMath/matrixLab/matrixLabModel.mjs';
 import { radicalEquationOpensRelationWorkspace } from './radicalEquationIntent.js';
 import { lessonSupportsPassThroughErrors, validateLessonSupportsV5 } from './lessonSupportsV5.js';
@@ -290,6 +293,47 @@ const copyCommon = (source, target = {}) => {
   if (source.prerequisiteStandards) target.prerequisiteStandards = source.prerequisiteStandards;
   if (source.alignments) target.alignments = source.alignments;
   return target;
+};
+
+/*
+ * DATA-MODEL-KEEPS-ITS-FAMILY. What the author says about how a data question
+ * is marked: the family that is right, the measure of fit, and how close is
+ * close enough. All of it was dropped, so an author's "linear" was marked wrong
+ * whenever a quadratic happened to fit closer. One that cannot be used is
+ * refused by name, never replaced by another family.
+ */
+const DATA_FAMILIES = ['linear', 'quadratic', 'exponential', 'squareRoot'];
+const FIT_MEASURES = ['rmse', 'mae', 'sse'];
+const DATA_MARKING_NUMBERS = [
+  'slopeTolerance', 'interceptTolerance', 'correlationTolerance',
+  'quadraticATolerance', 'quadraticBTolerance', 'quadraticCTolerance',
+  'exponentialATolerance', 'exponentialBaseTolerance',
+  'squareRootATolerance', 'squareRootHTolerance', 'squareRootKTolerance',
+  'slopeStep', 'interceptStep', 'fitChallengeClicks',
+];
+const dataModelMarking = (q, points, index) => {
+  const data = isObject(q.data) ? q.data : {};
+  const written = (key) => q[key] ?? data[key];
+  const refuse = (key, why) => { throw new Error(`V5 question ${index + 1}: \`${key}\` ${why}`); };
+  const out = {};
+  for (const [key, names] of [['expectedModel', DATA_FAMILIES], ['modelMetric', FIT_MEASURES]]) {
+    if (written(key) == null) continue;
+    out[key] = names.find((name) => normalizeToken(name) === normalizeToken(written(key)))
+      || refuse(key, `is "${clean(written(key))}", which the data tool does not know. Write one of: ${names.join(', ')}.`);
+  }
+  for (const key of DATA_MARKING_NUMBERS) {
+    const value = written(key);
+    if (value == null) continue;
+    if (clean(value) === '' || !(Number(value) >= 0)) refuse(key, 'must be a number that is 0 or more.');
+    out[key] = Number(value);
+  }
+  if (out.expectedModel && Array.isArray(points)) {
+    const pairs = dataModelingPoints({ points });
+    if (!buildCandidateModels(pairs, linearRegression(pairs)).some(({ id }) => id === out.expectedModel)) {
+      refuse('expectedModel', `is "${out.expectedModel}", and no such model can be fitted to these points. Change the points or the model.`);
+    }
+  }
+  return out;
 };
 
 /*
@@ -2171,6 +2215,7 @@ const compileIntent = (q, index, repairs) => {
       const data = q.data || {};
       out = copyCommon(q, { type, mode: q.mode || (actions.includes('fitDataModel') ? 'lineFit' : actions.includes('predictFromModel') ? 'prediction' : 'full'), points: q.points || data.points, predictionX: q.predictionX ?? data.predictionX, predictionTolerance: q.predictionTolerance ?? data.predictionTolerance });
       copyAxisLabels(q, out);
+      Object.assign(out, dataModelMarking(q, out.points, index));
       // Whether the study supports a causal claim: both graders key the
       // association question on it, and an import dropped it, so an imported
       // item could never accept "causation" (TL09). Copied only when authored,
