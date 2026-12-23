@@ -2,6 +2,10 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 23 December 2026, 17:35 UTC: THE TWENTY PASS THE FULL SUITE (numbers in the 16:50 section). `main` is `6cfea1a5890e`
+
+No patch here touches the six files of `main`'s newest merge (`authoringFunctions.js`, its records and three tests). They are not on the preview yet, and I ran nothing on them. The preview is still at `228a31147a2d`, where the twenty end at `b05fa009b742`.
+
 ## 23 December 2026, 17:00 UTC: base change. `main` is `c31cb695c453`, the preview is `228a31147`
 
 - **No patch here touches a file `main` changed** since `dc8f618d28a3`, `fakeServer.js` and the lesson files among them.
@@ -33,7 +37,8 @@ Asked by the lanes lead, 15:53 UTC, from audit two's finding. sha256 `578154d810
 | Six more finished schools (2 September, 2 December, 13 January, 3 February, 24 March, 19 May) | made; only Quinn's pair left in each |
 | The other eleven demo test files | 67 of 67 |
 | `demoEveryScreen.mjs` and the preview's driver, on `85d705954692`, CI's font | exit 0, both |
-| Full platform suite, `tests/tools`, plain checks, on `85d705954692` | running now |
+| **Full platform suite, on `85d705954692`** (the twenty on the preview's `68fc34b566df`, `main` `0d0883f236ff`) | **exit 0: 22,621 tests, 22,619 pass, 0 fail, 2 skipped** |
+| `tests/tools`; plain checks, the same tree | 2,031 of 2,031; exit 0 each, but `audit:theme-colors`, the preview's own |
 
 ## 23 December 2026, 16:05 UTC: THE NINETEEN PASS THE FULL SUITE. A twentieth is coming
 
