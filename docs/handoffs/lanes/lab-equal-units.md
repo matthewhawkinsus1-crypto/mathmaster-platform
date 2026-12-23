@@ -54,7 +54,7 @@ Patch A comes in two forms, because it and patch 1 both start the lab's switch l
 
 | Check | Result |
 | --- | --- |
-| Full platform suite, everything applied, switch off | Still running |
+| Full platform suite, everything applied, switch off | 22,168 tests: 22,166 pass, 0 fail, 2 skipped |
 | Tools suite | A alone: 2,032 of 2,032. Grab the Graph's four alone: 2,029 of 2,029 |
 | Tests that name a changed file, A alone | 299 of 299 |
 | New tests for A | 3; 10 faults planted, all 10 red |
@@ -65,11 +65,11 @@ Patch A comes in two forms, because it and patch 1 both start the lab's switch l
 | Accessibility and forced colours walks (Math Tools Lab and its Work View, assignment tools) | Pass, nothing new |
 | Large text walk (assignment tools) | Passes; it has no scene with this lab |
 | Work View matrix, tool focus and Undo | Pass; both open this lab |
-| Keyboard sweep | Still running |
+| Keyboard sweep | Both scenes of this lab pass. My 25-minute limit stopped the run before its last scenes, all of other tools |
 | Work View opener walk (Math Tools Lab, assignment) | Passes, on a phone and a laptop |
 | My own check in the made-up school: light, dark, forced colours, 200% text | axe finds nothing before or after; no sideways scroll; a click still plots on its grid point; every request stayed on this machine |
 
-**Not checked:** a real Chromebook, phone or screen reader; dragging by touch; the emulator suites (no server file changes); the full platform suite on A alone or on the four alone.
+**Not checked:** a real Chromebook, phone or screen reader; dragging by touch; the emulator suites (no server file changes); the full platform suite on A alone or on the four alone; the last scenes of the keyboard sweep (other tools).
 
 ## Polish notes
 
