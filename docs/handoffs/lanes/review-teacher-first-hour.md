@@ -688,6 +688,8 @@ No file the nine change was touched by any merge since `c9734b4b6bbe`, and none 
 
 **And to `5083a3cd6aac` (#901), 19:27 UTC.** The ten apply unchanged, tree `e67e8ea59e9b`; `ledger:switches` 0 on that main and on the stack; lint, build and budget 0; the unit files they change and the ones #901 changed, 234 pass; no file in common, though #901 changes many teacher files. The three other waiting patches apply too. **The browser list had not started on `7ce89961f5ce`, so all 79 jobs run here**, two at a time. By the lead's word this is the last full pass: for later moves of main only the jobs a move truly reaches run again. `student-runtime-3` PASS was the last on `716113f5d045`.
 
+**The list on `5083a3cd6aac`, read at 21:44 UTC 23 December.** With the ten patches together (tree `e67e8ea59e9b`), in CI's fonts, the 14 jobs nearest the patches all PASS, none red. 65 of the 79 are left. The container stopped the list at its two-hour limit with two jobs part-way (`browser-accessibility-ratchet`, `browser-accessibility-contrast-and-targets`), so neither has a verdict yet; the list was started again and keeps what passed.
+
 ### Which browser results stand after the font correction
 
 - **Again in CI's fonts, on `474dd9eef5ed`, same exit codes:** `studentGradesRaise.mjs` with `grades-caught-up`: new check on the patched app 0; main's check on the patched app 1, at the one sentence, laptop and phone, and nowhere else; main's check on main 0; new check on main 1.
