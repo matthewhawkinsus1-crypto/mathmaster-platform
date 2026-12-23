@@ -15,6 +15,34 @@ These containers draw plain text in Inter; CI draws it in DejaVu Sans, which is 
 
 **Running again now, in CI's fonts:** 67 of the 69 jobs, on the twelve together on `c9734b4b6bbe`, teacher side first.
 
+## 23 December 2026: `main` moved a fifth time, to `0d0883f236ff`
+
+Full hash `0d0883f236ff09ea0276b275b392b8e7cb9c8619`. **All twelve apply unchanged, alone and together; every hash stays.** 49 files moved, none of them one these patches touch. All twelve together: tree `3c06b49be9ac4d13c73a3a847e67344991a8aa14`.
+
+| Patch | Tree after, alone on `0d0883f236ff` |
+| --- | --- |
+| `QUESTION-BENCH-READS-SECTIONS` | `aac45aa7e6f0` |
+| `QUESTION-BENCH-SUBMIT-COUNTS` | `30410e5ecfaf` |
+| `HONORS-MIX-READS-SECTIONS` | `9470f21a22b8` |
+| `TEKS-COUNTS-SUBMITTED-WORK` | `44f7014c367c` |
+| `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` | `81261339180b` |
+| `RECEIVED-COUNTS-QUESTIONS` | `1eafea6bbcb2` |
+| `CASE-REVIEW-UNFINISHED-COUNT` | `c478f997ef3a` |
+| `CLASS-PAGE-COUNTS-ALL-SUPPORTS` | `e1b07da14883` |
+| `GRADE-EXPORT-ALREADY-EXPORTED` | `efd83e8f42d5` |
+| `MASTERY-MATRIX-SAYS-WEIGHTED` | `e9a25eb8808a` |
+| `CASE-REVIEW-NOT-OPEN-YET` | `b68d342fba82` |
+| `ACTION-CENTER-GRADE-EXPORT-NAME` | `6309e4daf993` |
+
+| Check, all twelve together | Result |
+| --- | --- |
+| Ledger of the whole stack against `main`, and CI's other plain checks (21 commands, listed below) | Exit 0 for each |
+| Tool tests | 2,031 run, 2,031 pass, exit 0 |
+| `tests/platform/switchLedger.test.mjs` | 14 run, 14 pass, exit 0 |
+| The 14 test files these patches add or edit, and the platform tests that moved | 128 run, 128 pass, exit 0 |
+| First load, by content, names held still | Sign-in 135,265, 0 added. Student's Home 692,328 to 692,331, teacher's Home 803,017 to 803,020: still **+3 bytes each, `CCMR`'s** |
+| Full platform suite; browser jobs | **Not run on this base** |
+
 ## 23 December 2026: `main` moved a fourth time, to `474dd9eef5ed`
 
 Full hash `474dd9eef5ed02152dbe2b71477019801cc1e3ea`. **All twelve apply unchanged, alone and together; every hash stays.** 32 files moved, none of them one these patches touch; no patch touches `src/App.jsx`, `src/app/lazyScreens.js` or `vite.config.js`. All twelve together: tree `0a6d832f42c52dfa3fe073ae58052e3b1e8e54f4`.
