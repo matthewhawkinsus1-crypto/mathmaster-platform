@@ -4,7 +4,15 @@ Branch `claude/lane-ll-audit-worksheets`. The patches are on `claude/lane-worksh
 
 All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Every sha256 matched, and each tree from patch 4 on is the one the lane's README names.
 
-## Newest: the cuts at `033e91da7`, 23 December (read this first)
+## Newest: 16.R3, 23 December (read this first)
+
+**16-FEWER-PAGES.R3 (`1edbe0be`): TAKE.** With it, every patch in the lane's README at `304f8af10` is TAKE, under the conditions named in the two sections below. Not READY: see there for what was not run.
+
+- Only tests moved since 16.R2. Both faults it could not see are now red: a teacher's copy without its planes, and "Solved graph" lost.
+- Trees on `5e709c6d28ac` are the README's, 16 is `b0e022d9a867`. On the newest `main`, `480698680928`, every file applies strictly; 16 is `f52484af5309`. No patch touches `functions/` or the rules, so the server changes that moved `main` meet nothing here. No emulator suite or emulator-backed browser job was run here.
+- On `480698680928`: worksheet tests 270 of 270 after 9, 293 of 293 after 16.R3, 300 of 300 after 4C (cut on 16.R2). On 1 to 16.R2 with its join: `tests/tools` 2,031 of 2,031 and every one of CI's plain checks exit 0, the ledger of the whole stack among them. `audit:theme-colors` and the ledger against the patch before: exit 0 on 16.R3 and on 13, 4D and 4C over it; `switchLedger.test.mjs` exit 0 on 16.R3.
+
+## The cuts at `033e91da7`, earlier the same day
 
 Rebuilt on `main` `5e709c6d28ac`: every tree and sha256 is the README's. On the newest `main`, `480698680928`, every file applies strictly; after 16 the tree is `f7340b81b9ba`.
 
