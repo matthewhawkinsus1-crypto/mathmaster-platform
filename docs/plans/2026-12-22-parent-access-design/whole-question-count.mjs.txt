@@ -11,6 +11,9 @@
  * the sheet's words, choices and pictures. Three results: whole; parts missing (labels or choices of the answer
  * parts); cannot be done from the sheet (cards, table, data or picture missing).
  *
+ * Words nobody named fail a question (see FAIL WHAT NOBODY NAMED), so a field added later cannot pass unseen.
+ * A short number can match another number on the sheet by chance, so run it with several viewer ids: the totals must agree.
+ *
  * IT MEASURES TODAY'S SHEET, NOT A MENDED ONE. The rules know only the fields the sheet has at main 870b3d781, and
  * some kinds are failed outright (figureMatch, transformationsLab identify, linearTableWorkbench with no table).
  * After a fix that adds a field to the sheet, teach `text` and `judge` to read it, or the count will not move.
@@ -40,7 +43,7 @@ const judge=o=>{ const q=o.q,t=text(o),K=kinds(o),need=[],part=[]; const miss=(v
  if(type==='relationMapping'&&!K.has('mapping')&&(q.pairs||[]).some(p=>!ptIn(t,Array.isArray(p)?{x:p[0],y:p[1]}:p))) need.push('pairs');
  if(type==='linearTableWorkbench'&&!K.has('table')) need.push('table');
  if(type==='representationBridge'){ const s=q.source||{}; if(s.prompt&&miss(s.prompt)) need.push('situation'); if((s.points||s.rows||[]).some(p=>!ptIn(t,p))&&!K.size) need.push(s.kind==='table'?'table':'graph'); if(s.equation&&miss(s.equation)) need.push('equation'); if(Object.values(q.context||{}).some(c=>c?.choices?.some(miss))) part.push('choices'); }
- if(type==='responseFormats'){ const all=[...(q.tiles||[]),...(q.options||[]),...(q.choices||[]),...(q.rows||[]),...(q.columns||[]),...(q.lines||[]),...(q.blanks||[]).flatMap(b=>b.options||b.choices||[])]; if(all.some(miss)) need.push('tiles, choices or rows'); }
+ if(type==='responseFormats'){ const all=[...(q.tiles||[]),...(q.options||[]),...(q.choices||[]),...(q.rows||[]),...(q.columns||[]),...(q.lines||[]),...(q.blanks||[]).flatMap(b=>b.options||b.choices||[]),...[].concat(q.sentences||[]),...(q.dropdowns||[]).flatMap(d=>[d,...(d.options||[])])]; if(all.some(miss)) need.push('tiles, choices or rows'); }
  if(type==='dataModelingLab'&&(q.points||[]).some(p=>!ptIn(t,p))) need.push('data');
  if(type==='transformationsLab'){ if(q.mode==='plotTransform'&&(q.sourcePoints||[]).some(p=>!ptIn(t,p))) need.push('labelled points'); if(q.mode==='identify') need.push('graph'); if(['describe','match'].includes(q.mode)&&!/[=]/.test(q.prompt)) need.push('graph'); if(q.mode==='match'&&/dashed graph is|target transformation/i.test(q.prompt)) need.push('graph'); }
  if(type==='relationshipModel'&&(q.quantities||[]).some(miss)) part.push('choices');
@@ -53,9 +56,55 @@ const judge=o=>{ const q=o.q,t=text(o),K=kinds(o),need=[],part=[]; const miss=(v
  return {need:[...new Set(need)],part:[...new Set(part)]};
 };
 
+/*
+ * WHAT IS ASKED. Some kinds name what the student must find in a list of codes, not in the prompt. A code whose
+ * words are nowhere on the sheet is a missing part ("The graph shows the total cost." and nothing is asked).
+ */
+const ASKED = [
+  [/domain/i, /domain|input/], [/range/i, /range|output/], [/behavior|increasing|decreasing/i, /increas|decreas|behav|growth|decay/],
+  [/intercept/i, /intercept|zero/], [/zeros?/i, /zero/], [/extreme|maximum|minimum/i, /max|min|vertex/], [/symmetry/i, /symmet/], [/asymptote/i, /asympt/],
+];
+const notAsked = (o) => (o.type === 'functionCharacteristics' ? o.q.recipe?.ask || [] : [])
+  .some((code) => ASKED.some(([name, words]) => name.test(code) && !words.test(o.print.prompt.toLowerCase())));
+const elementsNotNamed = (o) => o.type === 'matrixLab' && o.q.mode === 'locate' && (o.q.targets || []).some((x) => !text(o).includes(n(x.description || x.id)));
+
+/*
+ * FAIL WHAT NOBODY NAMED. Any words or numbers in a question that are not on the sheet fail it, unless the field is
+ * read by `judge` above (READ) or is named here as safe to leave off (SAFE). So a new field shows up as a failure.
+ * SAFE was filled by reading the list of every field left off, with examples, over all 57 files (2026-12-23).
+ */
+const READ = /^(answerFields\[\]\.(label|options.*)|quantities\[\]\.(label|unit)|quantityChoices.*|quantities\.[xy]\.name|(behavior|domain|range)(Choices\[\]|Prompt)|equationPrompt|tableXValues\[\]|choiceBanks.*|expressions.*|workflow.*|targets.*|items.*|categories.*|pairs.*|rows.*|source\..*|context.*|points.*|sourcePoints.*|tiles.*|dropdowns.*|sentences.*|ask\[\]|analysisRequests.*)$/;
+const SAFE = [
+  // labels for the program: ids, settings, weights, where the question came from
+  /(^|\.)(id|questionId|type|toolId|kind|mode|example|role|activityRole|familyRole|purpose|taskType|representation|notation|recipe|provenance|metadata)$/,
+  /^(questionWeight|studentActions|section(Id|Title)|family|adaptiveMeta|workflowProvenance|semantic|teks|align|standard|primaryStandard|vocabulary|calculator|support|dok|variant|variation|questionFamily|generator|language|assess|translation|difficulty|ccmr|evidenceWeight|exam|interaction|feedbackTiming|requiredC|plotEntryMode|responseMode|graphMode|continuity$|constructionPolicy|technology|method$|operation$|resultName|modeling|displayCount|snapStep|\w*Version)/,
+  /^answerFields\[\]\.(inputProfile|answerFormat|inputContract|requiredSymbols|equivalence|toolProfile|numberRules|answerForm|numericTolerance|placeholder|gradingMode|followThrough|checkpoint)/,
+  // answers, and help a student opens: a sheet should not have them
+  /^(answer|generatedAnswer|expected|accepted|correct|grading|solution|hint|scaffold|misconception|attemptFeedback|guidedNotes|directionSteps|tableAnswers|table\.answers|behavior$|[xy]Intercept|axisOfSymmetry|asymptote|intervals|objective)/,
+  /^answerFields\[\]\.(answer|acceptedAnswers|optionRationales)/, /acceptedUnits|^validSchemes|correctTile|^partialCredit|^predictionTolerance|^(min|max)Groups/,
+  // the size of the grid, and numbers behind an equation or a move the prompt already states (each prompt was read)
+  /^(graph\.|graphBounds|line\.|slope$|referenceLine|system\.|sourceConstraints|testPoint|equations|function\.|target\.|initial\.|sequence\.|index$|coefficient$|[fg]\.|x$|(left|right)Binomial|dividend|divisor|candidateRoot|radicalEquation)/,
+];
+const unnamed = (o) => {
+  const strings = (v) => (v == null ? [] : typeof v === 'object' ? Object.values(v).flatMap(strings) : [String(v)]);
+  const sheet = strings(o.print).map(n).join('|');
+  const found = new Set();
+  const walk = (v, path) => {
+    if (v == null || typeof v === 'boolean') return;
+    if (Array.isArray(v)) v.forEach((x) => walk(x, `${path}[]`));
+    else if (typeof v === 'object') Object.entries(v).forEach(([k, x]) => walk(x, path ? `${path}.${k}` : k));
+    else if (n(v) && !sheet.includes(n(v)) && !READ.test(path) && !SAFE.some((s) => path.split('.').some((_, i, a) => s.test(a.slice(0, i + 1).join('.'))))) found.add(path);
+  };
+  walk(o.q, '');
+  return [...found];
+};
+
 const verdict = (o) => {
   const j = judge(o);
   if (o.type === 'matrixLab' && /already shown/.test(o.q.prompt) && !kinds(o).has('matrices')) j.need.push('matrix');
+  j.need.push(...unnamed(o).map((path) => `not on the sheet: ${path}`));
+  if (notAsked(o)) j.part.push('what is asked');
+  if (elementsNotNamed(o)) j.part.push('named elements');
   // One box labelled "Answer" or "n =" loses nothing.
   if (o.type === 'multiAnswer' && (o.q.answerFields || []).length === 1 && !j.part.includes('choices')) j.part = [];
   const drawn = (list) => (list || []).some((i) => i.graph || i.table || i.figure);

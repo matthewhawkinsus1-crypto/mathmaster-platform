@@ -2,6 +2,15 @@
 
 Branch `claude/lane-parent-access-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 2026-12-23 UTC: the count corrected
+
+- **Verdict received** on `672fd2b43945`: "**CONFIRMED but for the count's one blind spot**: 8 questions called whole are not" (`docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two` at `8d4704391`).
+- **Fixed, and the rule turned round as it advised:** words or numbers not on the sheet, and not named as safe, now fail a question.
+- **Corrected count: 754 whole (44%), 816 with parts missing (47%), 159 that cannot be done (9%).** The audit expected 764 and 806. The stricter rule found 10 more that never say what to find, or do not name the parts to find: 8 function graphs and 2 matrix questions.
+- **Margin:** words and tables alone reach 96.2%, 20 questions above the 95% line. PA17 says so.
+- **Checked:** six made-up viewers, same totals; the old blind spot put back is still caught; an invented field fails all 1,729.
+- **The provider account:** its id is kept on the parent record; it is removed only with no other user, no role and no password; the answer about the address is never shown or logged for a district.
+
 ## 2026-12-23 UTC: CONFIRMED by audit two
 
 - **Verdict received** on `92f7517cf9d8`, the count included: **CONFIRMED**, with three small corrections (`docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two` at `5d83e7963`).
@@ -24,7 +33,7 @@ Branch `claude/lane-parent-access-design`, from `main` at `3c11bfcef`. Reports t
 ## 2026-12-23 UTC: the count (L0) is done
 
 - **Asked by:** the lanes lead ("YES, do the L0 count now: read-only, in scratch, over the 1,729 built-in questions").
-- **Result:** of 1,729 questions, today's student worksheet shows **772 whole (45%)**, **806 with parts missing (47%)** and **151 that cannot be done from the sheet (9%)**. By kind, with the method and its limits, in section 8.
+- **Result (since corrected, above: 754, 816 and 159):** of 1,729 questions, today's student worksheet shows **772 whole (45%)**, **806 with parts missing (47%)** and **151 that cannot be done from the sheet (9%)**. By kind, with the method and its limits, in section 8.
 - **What it means:** the parent page cannot reuse the worksheet as it is. 891 of the 957 failures need only words or a table; 66 need a picture. Worked out from the data, not tried.
 - **PA17** now recommends yes, on the condition that L4 repeats the count and stops for the owner under 95%.
 - **Ran:** the platform's own importer and worksheet builder on 57 lesson files at `870b3d781`, in scratch, twice (two made-up viewers, same totals); 60 results read by hand. **Not run:** no finished PDF was printed or looked at; no test suite, emulator or browser.
@@ -111,7 +120,7 @@ Found by reading the code and the design, and (first two rows) by running the wo
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
-| A teacher prints the student worksheet of an assignment | Questions with several answer parts print without the parts' labels or choices, and sorting questions print without their cards: 957 of the 1,729 built-in questions are missing something a student needs | yes | teacher, student | `src/platform/resources/assignmentWorksheetPdfModel.js:444` | the 57 built-in lesson files, a made-up viewer |
+| A teacher prints the student worksheet of an assignment | Questions with several answer parts print without the parts' labels or choices, and sorting questions print without their cards: 975 of the 1,729 built-in questions are missing something a student needs | yes | teacher, student | `src/platform/resources/assignmentWorksheetPdfModel.js:444` | the 57 built-in lesson files, a made-up viewer |
 | The same worksheet, number line questions from a word problem | Under "Given", 5 questions print the inequality the student is meant to work out | yes | teacher, student | `src/platform/resources/assignmentWorksheetPdfModel.js:264` | the same |
 | Parent Contact, "Record contact", choose a student, press "Generate progress brief" | The brief has a "Copy brief" button and nothing says it is for staff only, yet it can include integrity actions, support history and earlier contact notes | yes | teacher | `src/components/teacher/ParentContactCenter.jsx:98`, `src/platform/teacher/parentContactCenter.js:138` | none (read in code) |
 | The same brief | It always prints "Neutral class context: not shown (fewer than 5 values or insufficient data)", because the screen never passes it the class's grades | yes | teacher | `src/platform/teacher/parentContactCenter.js:148` | none (read in code) |

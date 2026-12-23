@@ -262,7 +262,7 @@ Still open. PA13 to PA17 are new and belong to the login design in section 8.
 | **PA14** | Should exit tickets and quizzes stay hidden until they close for **everyone who has them**, and secure tests be reviewed only at school? *(new)* | **Yes.** |
 | **PA15** | For My Math Path, should a parent see each skill with one example, not the child's own questions? *(new)* | **Yes.** The child's own questions show how the child is doing. |
 | **PA16** | Should the parent screens' own words be in English and Spanish from the first day, with a person checking the Spanish? *(new)* | **Yes.** The lessons stay in the language the class uses. |
-| **PA17** | Do you approve the login design in section 8, so it can be **built** in slices behind a switch that is off? *(new)* | **Yes, with one condition.** The count is done (section 8): today's printed worksheet shows as few as 45% of questions whole, so the parent page must **not** simply reuse it. L4 adds the missing parts, repeats the count, and stops for you if fewer than 95% can be shown whole. Turning it on is a separate yes. |
+| **PA17** | Do you approve the login design in section 8, so it can be **built** in slices behind a switch that is off? *(new)* | **Yes, with one condition.** The margin is thin, and some pictures may be needed to meet it. The count is done (section 8): today's printed worksheet shows as few as 44% of questions whole, so the parent page must **not** simply reuse it. L4 adds the missing parts, repeats the count, and stops for you if fewer than 95% can be shown whole. Turning it on is a separate yes. |
 
 **For an attorney, still worth asking:** is MathMaster a "learning management system or any online learning portal" under §26.006(e), and is a view-only login that opens lessons and practice enough? The research notes that a district can also put this to its own attorney or to the state agency.
 
@@ -338,7 +338,12 @@ A web page of its own, made for a phone first. Example, with made-up names:
 | The school year ends | Stays open until 30 days after, unless the district ends it sooner. |
 | The district's contract ends | Parent records leave with the district's export and are deleted with its data. The provider accounts are removed in the same step (see below). |
 
-**Removing the provider account:** only when that address belongs to nobody else on the platform. If a teacher, a student, or a parent in another district uses the same address, the account stays, because removing it would lock that person out.
+**Removing the provider account**
+
+- **We keep that account's id on the parent record.** Without it, the tool that deletes a district's data at contract end would leave these accounts behind.
+- **It is removed only if** nobody else on the platform uses the address, **and** the account has no role, **and** it has no password. Otherwise it stays.
+- **Why:** someone who signs in with a password would be locked out. Someone who uses Google could sign in again, but would get a new account, without what was kept under the old one.
+- **"Is this address used by someone else?" is a fact from outside the district.** The server uses the answer and never shows it or writes it in a district's log. The administrator sees the same words, "signed out," either way.
 
 ### How it is kept safe
 
@@ -400,7 +405,7 @@ A lesson title is also typed by a teacher, so the same warning about names appli
 
 | New collection | One record | Kept |
 | --- | --- | --- |
-| `parentAccounts` | A parent: name, email, language, first and last sign-in | Until no child is tied to it |
+| `parentAccounts` | A parent: name, email, language, first and last sign-in, and the id of the sign-in provider's account | Until no child is tied to it |
 | `parentStudentLinks` | One parent and one child: yes or no, start and end dates, who loaded it | Through the school year and 30 days, then as the district's agreement says |
 | `parentSignInLinks` | A used-once sign-in link, stored scrambled | Minutes, then deleted |
 
@@ -429,15 +434,15 @@ Each is a patch behind the switch, off, with its own review. **Two estimates, bo
 
 | All 1,729 built-in questions | Number | Share (rounded) |
 | --- | --- | --- |
-| **Whole:** everything a student needs is on the sheet | 772 | 45% |
-| **Parts missing:** the main question is there, but not the labels of its answer parts, or the choices to pick from | 806 | 47% |
-| **Cannot be done from the sheet:** the cards, table, data or picture is missing | 151 | 9% |
+| **Whole:** everything a student needs is on the sheet | 754 | 44% |
+| **Parts missing:** the main question is there, but not the labels of its answer parts, or the choices to pick from | 816 | 47% |
+| **Cannot be done from the sheet:** the cards, table, data or picture is missing | 159 | 9% |
 
 - **"Parts missing" holds two different things:**
   - **454 questions lose the choices to pick from.** That is a real loss.
-  - **352 lose only labels.** That is often a small loss, because the label just names a step, such as "Completely factored form". Sometimes the label is the real question, such as "7(x − 1) = 7x − 7 has …".
-- **So 45% whole is a floor.** The true share is higher, but the worksheet still cannot be reused as it is: the missing choices, cards and tables are enough to rule it out.
-- **What would fix it:** 891 of the 957 need only words or a simple table. The other **66 (4%)** need a picture. That could bring about 96% whole **before any picture is drawn**. This is worked out from the data, not tried.
+  - **362 lose only labels, or the words that say what to find.** That is often a small loss, because the label just names a step, such as "Completely factored form". Sometimes the label is the real question, such as "7(x − 1) = 7x − 7 has …".
+- **So 44% whole is a floor.** The true share is higher, but the worksheet still cannot be reused as it is: the missing choices, cards and tables are enough to rule it out.
+- **What would fix it:** 909 of the 975 need only words or a simple table. The other **66 (4%)** need a picture. Fixing all of the 909 would bring 1,663 questions whole, or 96.2%. **That is only 20 questions above the 95% line.** The margin is thin, so some pictures may be needed too. This is worked out from the data, not tried.
 - **The audit's first figure was about 94** with nothing to work from. Mine is higher because I also counted a question as failing when it has a prompt but its data is missing, and I counted missing parts.
 
 | Kind of question | In all | Whole | Parts missing | Cannot be done |
@@ -447,11 +452,11 @@ Each is a patch behind the switch, off, with its own review. **Two estimates, bo
 | Step-by-step algebra | 119 | 119 | 0 | 0 |
 | Polynomials | 71 | 71 | 0 | 0 |
 | Transformations | 55 | 16 | 0 | **39** |
-| Reading a function from its graph | 38 | 32 | 6 | 0 |
+| Reading a function from its graph | 38 | 24 | 14 | 0 |
 | Radical equations | 35 | 35 | 0 | 0 |
-| Matrices | 33 | 32 | 0 | 1 |
+| Matrices | 33 | 30 | 2 | 1 |
 | Sort into groups | 32 | 0 | 0 | **32** |
-| Tiles, choices and true-or-false tables | 32 | 8 | 0 | **24** |
+| Tiles, choices, lists and true-or-false tables | 32 | 0 | 0 | **32** |
 | Graph analysis | 30 | 30 | 0 | 0 |
 | Graph a line | 29 | 29 | 0 | 0 |
 | Number line | 22 | 22 | 0 | 0 |
@@ -469,7 +474,7 @@ Each is a patch behind the switch, off, with its own review. **Two estimates, bo
 | Explain an expression | 2 | 0 | 2 | 0 |
 | Complete a function's graph | 2 | 0 | 2 | 0 |
 | Complete a table | 1 | 1 | 0 | 0 |
-| **Total** | **1,729** | **772** | **806** | **151** |
+| **Total** | **1,729** | **754** | **816** | **159** |
 
 **What this changes in the design**
 
@@ -483,7 +488,8 @@ Each is a patch behind the switch, off, with its own review. **Two estimates, bo
 - **What:** the 57 lesson files in `teacher-import-jsons/`, on `main` at `870b3d781`. Made-up viewer, no student data, no live system, no product code changed.
 - **Steps:** each file went through the platform's own importer, then its own student worksheet builder. A rule for each of the 27 kinds compared what the question holds with what the sheet's words, choices and pictures hold.
 - **To repeat it:** `docs/plans/2026-12-22-parent-access-design/whole-question-count.mjs.txt`. It takes seconds and holds every rule. The result for each question is in `whole-question-list.csv` beside it, so a later count can be compared question by question. Run on a fresh checkout, it gave the same table. **It measures today's sheet:** after a fix, its rules must be taught the new fields, or the count will not move.
-- **Checks:** a second made-up viewer gave the same totals. I read 60 results by hand, 20 from each group. That led to one change: a single box labelled "Answer" or "n =" no longer counts as a missing part.
+- **Corrected once, after the audit found a blind spot.** The first count said 772 whole. Eight "fill in from a list" questions were wrongly called whole, because my rule did not read the fields that hold the question. Ten more never say what the student must find, or do not name the parts to find. The rule is now turned round: **any words or numbers that are not on the sheet, and not named as safe to leave off, fail the question.** So a field nobody thought of shows up as a failure.
+- **Checks:** six made-up viewers gave the same totals. With the old blind spot put back, the new rule still caught all eight. An invented field made every question fail, as it should. In the first count I read 60 results by hand, 20 from each group. That led to one change: a single box labelled "Answer" or "n =" no longer counts as a missing part.
 
 **What the count does not say**
 
