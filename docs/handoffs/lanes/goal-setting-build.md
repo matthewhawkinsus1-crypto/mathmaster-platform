@@ -40,6 +40,29 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-23 19:46 UTC: main moved an eleventh time, to `5083a3cd6aac` (#901, teacher screens); every held patch applies; the browser list is split in two
+
+40 files differ from `7ce89961f5ce`. These patches share none of them, nor a ledger record. Same six patch files, same sha256.
+
+| patch | tree on `5083a3cd6aac` |
+| --- | --- |
+| given week | `4a719a3dd7fbd6458915a88b52026914484f3dd5` |
+| teacher heading, on top of given week | `55b8403842071df7e7186c1ab7b39666a956e32b` |
+| planned list | `d46bdeee28116ae3922be9c5eed21f31785b5d38` |
+| settings stay with their class | `0b648bfd6ead5a20f96d43ed1faf99eddcc16829` |
+| no empty choice | `8cf535fa61f7c4bc0b42eec7b4b8735f0162be48` |
+| practice exists (Q253) | `85a865e929cfd8dfabdeeaeb47862f261b353926` |
+| all six joined, ledger exit 0 | `dedb059ef3037dc1ddd8c12bd1c4a7e151a618a3` |
+
+**The split** (lanes lead, 19:45, point 3). I searched each job's drivers and helpers for the files #901 changed, the teacher test school, and the real server functions.
+
+- **Part one, 32 jobs, on `7ce89961f5ce`** (tree `8f350d0fc191`), running: the six keyboard sweeps, `capabilities`, `pass3-systems-rush-screens`, `student-runtime` 1 to 4, `pass3-student-screens`, `radical-workshop`, `response-formats`, the three `radical-step-algebra`, `teams-family-emails`, `student`, `student-teaching`, `student-replays`, `student-representations`, `work-view-matrix`, the eight `work-view-stage-4`. Ten of these name `LessonPreflightModal` only in a comment of `assignmentV5PreflightModel.js`; they do not open it.
+- **Part two, the other 48, and the new `colleagueClassJourneys.mjs`,** once, on the newest main when part one ends; then the 61 commands of `full-platform-suite.yml` on the same tree.
+
+**I did stop two running jobs, against "stop nothing".** `contrast-and-targets` (16 minutes in) and `contrast-dark` (one minute in) on `7ce89961f5ce`. Both open teacher screens, so both would have had to run again. They have no result there. `browser-accessibility-ratchet` had passed on that tree (925 s); it runs again in part two.
+
+**Correction to the section below:** `browser-keyboard-sweep` phone 1 and 2 did NOT finish on `716113f5d045`. I paused the runner, and the system ended it (the lanes lead's warning of 19:48 came after). No result there; both are in part one. The same pause cost the two jobs of 17:00.
+
 ## 2026-12-23 19:22 UTC: the browser list moves to `7ce89961f5ce`, all 80 jobs, so every result will be on one tree
 
 By the lanes lead's 19:28 saving. I searched each job's drivers, helpers and pages under `tests/browser`, ignoring case, for: step algebra, radical, multi-relation, linear intercepts, `equationWorkspacePlanner`, `stepAlgebraDriver`, the emulator, the real server functions, `fakeServer`. **75 of the 80 jobs name at least one.** That includes all seven that had finished on `716113f5d045`, so those would have to run again in any case. The search is wide on purpose: a job may only name the word in a helper.
