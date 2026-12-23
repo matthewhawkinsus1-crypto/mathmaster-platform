@@ -26,6 +26,7 @@ Rebuilt on 4E, in the README's order. Every sha256 and tree matches it. **Every 
 
 - **Full suite on 1 to 13 with P and PT** (tree `be98ef0e1b7b`): 24,273 tests, 24,270 pass, 0 fail, 3 skipped; four shards at exit 0. Lint exit 0. No separate full suite on the trees between.
 - **Full suite on 1 to 12 with P, PT, the shuffle pair, 4B and 4C** (tree `3db7746b3061`): 24,290 tests, 24,287 pass, 0 fail, 3 skipped; four shards at exit 0. Lint exit 0. Six faults planted, all red: 7's graph choices and 8's steps now follow the even order too. The shuffle pair itself is another lane's and was not audited here. 13 and 4B were never put in one tree together.
+- **On newer `main` `2e9ff54b9927`:** 1 to 4E apply unchanged (tree `82627f833675`), and so do P to 13 behind them (tree `01aa1f262c95`). I ran no tests there. The interval patch, 4D, the shuffle pair, 4B and 4C were not tried on it.
 - Four more faults planted in what is new in R4 (9's rounding, 7's arrowheads, 13's lines): all red.
 - **Real PDFs of this cut, all 57 lessons in the three exports,** on the tree after 12.R4: 171 files, 3,695 pages, none stopped, none over the foot. I read 15 pages taken at random, and four single questions earlier.
 - Seen on the real student screen for the first re-cut of 7 and 8, not again for R4: choices and cards in the same order. 25 lists that come at a later step of a question were never seen on screen.
