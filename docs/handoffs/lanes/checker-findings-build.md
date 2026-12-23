@@ -11,6 +11,7 @@ Newest first. Raised only, unless the row is in this lane's own files.
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 |---|---|---|---|---|---|
+| Student, a lesson question after the page is reloaded or opened by its address (seen on main in the sealed rig, `Algebra1_DOL5_Review`, Practice Q26, twice at 1366 and once at 390 wide) | About a second after a complete answer is typed, Submit goes grey and stays grey for at least 5 seconds, with "Draft saved." and nothing to say why. By the question menu it stays on. Whether typing again brings it back was not tried | yes | student | not looked for | Sam Example, Period 1 |
 | Lesson question `m3t2l5-cw-15` and its Honors twin, "Get to Know the Region". Read from the lesson file, not seen on a screen | "Rewrite each system with y alone", though some of the printed inequalities, such as 10 − 3x > y, already have y alone | no | student, teacher | `teacher-import-jsons`, T2 L5 Systems of Linear Inequalities | none |
 | My Math Path, grade 8 mean absolute deviation (`mm_gen_8_8_11B_table-deviation`, `context-mad`, `mad-symmetric`), grade 7 `mm_gen_7_7_3A_mixed-operation`, grade 6 `mm_gen_6_6_2C_greatest-rational`. Read from the bank, not seen on a screen | Where the screen shows the stored answer, it is a fraction not worked out, such as 30/3 for 10 | yes, if the answer is shown | student, teacher | `functions/seeds/pathQuestionBank`, the grade 6, 7 and 8 files | none |
 
@@ -79,6 +80,15 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
   - I had only the lead's summary: the branch it named for the full text, `claude/lane-audit-one`, is not on GitHub.
 
 ## Latest, newest first
+
+### 23 December, 10:20 UTC: B2's hold sentence, looked at in the real app
+
+- **How the page was reached:** the shared sealed rig, proved first. A made-up teacher uploaded `Algebra1_DOL5_Review.json` and assigned it. Made-up students signed in with the class code, pressed Start and went to Practice Q26 by the question menu, at 1366 wide. For the phone picture and one wide run the question was opened by its address.
+- **First try, with all nine patches, 1366 and 390 wide:** `2x>18` shows "Solve it: get the letter alone on one side, with the number on the other." Submit goes grey. No try is used, and Enter sends nothing.
+- **While typing:** nothing shows for `2`, `2x` or `2x>`. The sentence comes with the first digit after the sign. `x>9` and `4<x` never show it.
+- **On main:** the same `2x>18` is marked "Correct", for a student whose lines cross at 9.
+- **For the owner:** this question reads a graph, so there is nothing to solve in it, and the sentence still begins "Solve it:". The new words are his.
+- **Pictures**, made-up student: `checker-findings-build/pictures/b2-hold-before-and-after-phone.png` (main left, patched right; the two students have different numbers, and both graphs cross at 9) and `b2-hold-after-wide.png`.
 
 ### 23 December, 10:04 UTC: the suites on group B's last cut
 
