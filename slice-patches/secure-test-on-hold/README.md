@@ -5,8 +5,8 @@ and the hold also stops a Test day already set and the Retest (Q274). No switch,
 
 | | |
 | --- | --- |
-| Base | main `e9327740ce0d` |
-| Tree after it | `b972ee5b6234`; with TEST-SERVER-MARKED-ONLY `60ee9c810ce3` (the two apply cleanly) |
+| Base | main `c9734b4b6bbe`. No file it changes has changed on main since it was made, so the patch is the same, byte for byte |
+| Tree after it | `a87e199bc644` |
 | sha256 | `cb92e691ea4c2c17290d0324d50372eee10ac947ac632bc46d8709e447d49650` |
 | Switch ledger | box (a), the owner's decision |
 | Deploy | **Functions.** The hold is not live until they are deployed |
