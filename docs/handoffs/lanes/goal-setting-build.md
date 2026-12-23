@@ -37,6 +37,16 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-23 07:47 UTC: the browser-check rule, and what is running
+
+**The rule** (`lane-rules.md`, 07:46 UTC): no patch is delivered until every browser check CI runs that touches its files has run on main alone and with the patch, each named with both exit codes. A red check is never edited to pass.
+
+**CONFIRMED on main: one click on Weekly Path can write one class's settings onto another.** Intervention mode was turned on for Period 2; then, on Period 1, "4 sessions" was clicked. Period 1's due day and readiness setting became Period 2's, and its intervention mode came on. The patch is cut and with the owner. It goes to audit two as soon as its checks are in, ahead of the list patch.
+
+**Running, one at a time, in the sealed rig:** the rest for Q253; then, for the settings patch and the list patch, the checks that open the Weekly Path screen, on main and with each; then main for all of Q253's. **Red with Q253 and not yet run on main, so not called main's:** `studentShellLargeText.mjs --check=targets,s5,targetsize,workviewheader` and `--check=obscured`. Both could not reach the secure exam's start screen.
+
+Main is now `2e9ff54b9927`. Its new commits touch none of these files, and all three patches still apply.
+
 ## 2026-12-23 06:52 UTC: Q253 cut again with audit two's change (checks still running)
 
 **`slice-patches/q253/WEEKLY-PATH-PRACTICE-EXISTS.patch`, sha256 `8d75f6153d323b8c2f3a1845bb7faa436b28f083b2bcb09da35c1c014728777b`,** tree `4c661577fbd815fe457109c29c50f325b70005c4` on main `e9327740ce0d` (still main's head). It replaces `235f060a…`.
