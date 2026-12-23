@@ -1,8 +1,8 @@
 # #954 joined with main after #925, #926 and #958
 
-## First: the mend for #954's red forced-colours jobs
+## Done: the mend for #954's red forced-colours jobs
 
-`954-MEND.patch` (`81f841487896`) goes on #954's own branch as an ordinary commit on `96ae078d0775`. The tree must be `c20a65d43b1d`.
+`954-MEND.patch` (`81f841487896`) is on #954: head `d7198e8d83ab`, tree `c20a65d43b1d`.
 
 **Why it was red:** `tests/browser/accessibilityTeacherScreens.mjs` waited for a "Pause" button on a test just created. #954 offers Pause only once the student has started, because the server refuses it before.
 
@@ -10,7 +10,7 @@
 
 ## The join
 
-#954's mended head (tree `c20a65d43b1d`) merged with main once those three are on it (tree `272a602a8726`). **Wait for them to merge first.** This replaces the join on the unmended head (`5484d6cba793`). The join patch itself has not changed.
+#954's head `d7198e8d83ab` (tree `c20a65d43b1d`) merged with main once those three are on it (tree `272a602a8726`). **Wait for them to merge first.** This replaces the join on the unmended head (`5484d6cba793`). The join patch itself has not changed.
 
 Fourteen files conflict, all switch-ledger records (`docs/plans/switch-ledger/`). No source or test file conflicts; every other file is git's own merge.
 
