@@ -10,6 +10,17 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| LC-DEMO-01-UNTOUCHED-PAYS-NOTHING (Live Challenge lane) | `b8d556ac158ca98ba561903513eba703315e7ed3201e5a671fc68fbbf9842789` | main `0d0883f236ff`, alone | `89fc1da8e8f5` (matches) | **TAKE**. It changes what a Solver Race pays (untouched work earns 0), so it needs the owner's yes. First load: student Home +17, teacher Home +17 gzip bytes of content, sign-in 0 (forty-second round). No switch. Not seen in a browser by me |
+| LC-DEMO-02-QUESTION-MATERIAL (Live Challenge lane) | `29108cb4897a92e2405b9f7e0813513fd82df3678c908d7b82088ba8b834f648` | main `0d0883f236ff`, alone | `3fb75d8f256c` (matches) | **TAKE**. As read, nothing reaches the class screen that every student's device does not already hold (forty-second round). No switch. Not seen in a browser by me |
+| LC-DEMO-03-NEW-LEADER (Live Challenge lane) | `f98dc07e7d9465dbe6b0bb9308f0eec615af80297c97248dea5eb6d149d3382c` | main `0d0883f236ff`, alone | `43f91edf12be` (matches) | **TAKE WITH CHANGES**: one test owed. With the "with points" check taken out, a lone student on 0 is called the leader and the patch's test still passes (forty-second round). No switch. Not seen in a browser by me |
+| LC-DEMO-04-PROJECTOR-DIALOG (Live Challenge lane) | `3e85090f5252b97e7ddfcb9375a1638c41d1719b4820033a39d77556b68dde4b` | main `0d0883f236ff`, alone | `8144904c554a` (matches) | **TAKE** (forty-second round). No switch. Not seen in a browser by me |
+| LC-DEMO-05-STUDENT-SCENE-TOP (Live Challenge lane) | `4f570254b5ab338ba3e2d7e7a0e34b36e75d27a08db2d73b0dfe58da8c429128` | main `0d0883f236ff`, alone | `364b3f138566` (matches) | **TAKE** (forty-second round). No switch. Not seen in a browser by me |
+| LC-DEMO-06-COUNTDOWN-CARD (Live Challenge lane) | `5c44ba133368ea1e13a773fba63db30be8d8d2b213a67dce58bd2fdd1de328b4` | main `0d0883f236ff`, alone | `a4b05c0a6607` (matches) | **TAKE** (forty-second round). No switch. Not seen in a browser by me |
+| LC-DEMO-07-REPORT-STANDARD (Live Challenge lane) | `d1b0a058143ab31554f645f8d4b73c7e47039ce1ce6d996eb913bd881949ad87` | main `0d0883f236ff`, alone | `4cc2d55759ea` (matches) | **TAKE** (forty-second round). No switch. Not seen in a browser by me |
+| LC-DEMO-08-SMALL-CLASS-WORDS (Live Challenge lane) | `33525fd3dcdd28428283a74d4d29a03c6776458e9adaf6641973d7de82553888` | main `0d0883f236ff`, alone | `5ddec905a8d9` (matches) | **TAKE**. New words on the setup screen, for the owner to read (forty-second round). No switch. Not seen in a browser by me |
+| LC-DEMO-09-LINE-TASK-WORDS (Live Challenge lane) | `35e71fd895ba6465884a06cbfe0255a5935c7ffb00728d0a35bc9c1e7e15bd2e` | main `0d0883f236ff`, alone | `4573b565ee5e` (matches) | **TAKE**. New words on the class screen, for the owner to read (forty-second round). No switch. Not seen in a browser by me |
+| LC-DEMO-10-PROJECTOR-LETTERS (Live Challenge lane) | `7f96c4778e2a02ad093b4bfaefdf164dc96402c228950382ff16be73aec5131e` | main `0d0883f236ff`, alone | `8e13e1c8cdac` (matches) | **TAKE** (forty-second round). No switch. Not seen in a browser by me |
+| LC-DEMO-11-TIED-MEDAL (Live Challenge lane) | `6698e113e9e6ca5721cfa540310dedd0c716a72a0ea7050b2b101984069cb24f` | main `0d0883f236ff`, alone | `4af3d58d4511` (matches) | **TAKE** (forty-second round). No switch. Not seen in a browser by me |
 | LC-LANDING-3-TABLE-UPKEEP, the question-time table is made by the build a bank change already runs (Live Challenge lane) | `7630ed2a8db4f25bb770db377147cb9e5a1f27fdeb043a1466443eb60dc7822f` | landing file 2 (`9d0bbd091a28`, tree `fa9712d07063`) on main `c31cb695c453` | `b337f9f0cd08` (matches) | **TAKE when the lane's full suite is clean** (queued; forty-first round). Build scripts, one test and a doc; no app code, no switch, nothing in the first load. The lane says file 2 will be cut again on a later main; this file then needs its tree confirmed |
 | ROW-494, cut again to record the owner's yes in its ledger (screens lane) | `0bb49da8a669b5d317b750280b4d205a404a9ffc934d87b744e19dd7901a1fd1` | main `c31cb695c453` | `99b657502079` (matches); with ROW-494-CI (`8fd79a0cd266`, unchanged) `141cdf60e973` (matches) | **TAKE** stands (forty-first round): every line outside `docs/` is the cut I took. The owner's yes (Q319) is as the lane records it; I did not see it. No full suite on this main by anyone I know of |
 | ROW-405, cut again on #948: the screen side (screens lane) | `aeb621c6f0823df9b265569fe65dcf51a1b505c068a44f37828934f03166b34f` | main `c31cb695c453` | `cfb869173406` (matches) | Screen side: **TAKE** stands (forty-first round). The rule is the line I read; one test now also covers a reopening. No full suite on this main by anyone I know of |
@@ -1689,6 +1700,9 @@ each) gives tree **`3a5077b99267e6acbe47de5582feb46243c32750`, the tree the lane
 so the older records that main has since removed are rightly not put back. In the three Live Challenge rounds the join
 changes one line each against main: the low-time pulse that now ends. I ran no tests on this tree.
 
+The accessibility fixes lane has since reported its full suite on this join (tree `3a5077b99267`, now #947's head
+`406a31aa62c8`): 22,330 pass, 0 fail, 2 skipped. I ran none.
+
 ## Twenty-eighth round, 23 December: ROW-480, the College and Career search box
 
 `b7160608199b` on main `5e709c6d28ac` gives tree `35f82e16b0b1`, as the lane says. Two product files: the example words
@@ -2422,6 +2436,101 @@ stopped deploy is better than a table that is quietly wrong.
 
 **Verdict: TAKE when the lane's full suite is clean.** **Not checked:** a full suite; a real deploy; the patch on
 the later main the lane says file 2 will be cut on again.
+
+## Forty-second round, 23 December: the Live Challenge lane's eleven demo fixes
+
+`slice-patches/LC-DEMO-01` to `-11` on `claude/lane-live-challenge-game-design` at `ad832d2e9`. Each applied alone
+on main `0d0883f236ff` with `git am`: **eleven checksums and eleven trees as the lane's note says; ledger exit 0 on
+each.** No switches. Every product hunk read.
+
+| # | Product change | Its test, patched | With main's code |
+| --- | --- | --- | --- |
+| 1 | `solverRaceEquivalence.mjs`: "has the line changed" ignores notation (signs, brackets, spacing) | 3 of 3 | 2 fail |
+| 2 | a new card under the prompt on the class screen, the teacher's screen and the student's | 8 of 8 | fails |
+| 3 | `liveChallengeAudio.js`: a leader is one student alone in front, with points | 2 of 2 | 2 fail |
+| 4 | one CSS rule: the dialog is fixed over the screen | 1 of 1 | fails |
+| 5 | a new helper scrolls the student page to its top when the scene changes | 4 of 4 | fails |
+| 6 | the countdown card shares a grid cell with the box under it | 1 of 1 | fails |
+| 7 | the report shows the standard's display code | 1 of 1 | fails |
+| 8 | one sentence on the setup screen | 1 of 1 | fails |
+| 9 | the class screen's headline for a line round comes from the room's settings | 1 of 1 | fails |
+| 10 | three line heights | 2 of 2 | 2 fail |
+| 11 | the medal's CSS: a least width, no wrapping | 1 of 1 | fails |
+
+All eleven's code and tests on one tree (ledger files left out; they clash, as the lane says): lint exit 0; the 11
+new test files 25 of 25; the Live Challenge, Solver Race and line-graph test files 1,192 of 1,192.
+
+**Exact first-load bytes (gzip, hash names normalised), all eleven together:** sign-in 0, student Home **+17**,
+teacher Home **+17**. Budget within baseline. Reading the built files, the only change in a file of the first load is
+patch 1's; the rest are in the game's own files.
+
+### Patch 1, what is paid
+
+The changed function is called from one place, the grader for questions that carry a solver grader, and only
+`functions/shared/solverRace.mjs` makes such questions. So this changes Solver Race scoring and nothing else: no
+classwork, Test or My Math Path grading, and no stored score is rewritten. A line that matches the problem as given,
+once notation is ignored, is now neither correct nor paid.
+
+My own probe, 392 generated questions over every structure: **the right final answer is never read as "untouched"**
+(0 of 392). The lane's test also holds that a real step is paid and a full answer scores 1.
+
+What the new rule also does, as read: brackets are dropped before comparing, so a student who only removes the
+brackets from `2(x+3)-6 = 6` (writing `2x+3-6 = 6`) is read as not having touched it. That line is wrong work and
+earned nothing before either.
+
+### Patch 2, can an answer reach the class screen
+
+As read: no. The card draws two things from the room's public question: its `stimulus` (the table, graph, pairs or
+steps My Math Path shows a student with the same question) and, for a workspace round, the equation to solve. The
+server's own comment says the room's public question comes from the normal My Math Path sanitizer, and every
+student's device already reads it from the same room. Nothing is fetched that was not already there, and no answer
+field is read. I did not see it in a browser.
+
+### Faults planted: 18, 17 red
+
+| # | Fault | Result |
+| --- | --- | --- |
+| 1 | spellings compared again | red, 2 |
+| 1 | numbers ignored, so a real step reads as untouched | red, 2 |
+| 2 | the equation shown again when the prompt already writes it | red |
+| 2 | the class screen loses the card | red, 3 |
+| 2 | the teacher's screen loses it | red, 2 |
+| 2 | a fraction drawn upside down | red |
+| 3 | **a leader on 0 points is announced** | **green** |
+| 3 | a shared first place is announced | red |
+| 4 | the rule taken out | red |
+| 5 | the page moves when a round is paused | red |
+| 5 | results never open at the top | red |
+| 5 | it moves even when already at the top | red |
+| 5 | the student page no longer uses the helper | red |
+| 6 | the card absolute again | red |
+| 7 | the table keeps "texas:" | red |
+| 9 | a naming game still says "Place two points" | red |
+| 10 | the title's line short again | red |
+| 11 | the medal may wrap | red |
+
+**Patch 3, the one green.** With `if (!top) return null;` in place of the points check, `soleLeaderKey` names a lone
+student on 0 points as the leader, and names the first of two students on 0 when their ranks differ; the patch's two
+tests still pass. The lane's own words for this patch are "only when one student is in front, with points".
+**Owed: a test that a first row with 0 points and nobody sharing its rank is not a leader.**
+
+### Verdicts
+
+Ten TAKE; patch 3 TAKE WITH CHANGES (the one test). Full suite: the lane's own run on all eleven stacked on the two
+landing files (main `dc8f618d28a3`, tree `443021df0e3e`), as the lane reports it: 22,413 tests, 22,411 pass, 0
+fail, 2 skipped. I did not rebuild that tree and ran no suite. The lane will cut one landing file when the integrator
+names the main; that cut needs its tree confirmed.
+
+**Not checked, and it matters here:**
+
+- **No browser.** Patches 4, 5, 6, 10 and 11 are about what is on the screen, and their tests only read the source or
+  the style. I tried the game's own browser harness (`tests/browser/liveChallengeGame.mjs`): here it fails the same
+  5 of 10 scenes on plain main as on the eleven joined, so it shows nothing either way. The lane says it measured 4,
+  5, 6, 11 and the title in 10 in a browser; I have only its word.
+- Keyboard only at 1366x768 and 390 wide; the new card with large text; two graphs in one question.
+- Patch 5 with a keyboard: the page scrolls but focus is not moved (as read).
+- Patch 11 with a real tie.
+- The patches on any main later than `0d0883f236ff`, and a full suite.
 
 ## Polish notes
 
