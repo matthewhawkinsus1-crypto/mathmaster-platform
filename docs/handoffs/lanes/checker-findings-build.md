@@ -122,6 +122,24 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 
 ## Latest, newest first
 
+### 23 December, 19:41 UTC: the last stage begins, on `5083a3cd6aac`
+
+**Browser results on `716113f5d045`, tree `e7389616e22f`, CI's fonts, rig `5b720c821`: 12 passed, 1 red that is the rig's own, 2 with no result.**
+
+- **Passed, 12:** `browser-accessibility-ratchet`, `-contrast-and-targets`, `-contrast-dark`, `-keyboard-and-names`, `browser-large-text/1` to `/3`, `browser-teacher-large-text/1`, `pass3-graph-feature-rush`, `pass3-systems-rush-screens`, `pass3-graph-the-line`, `accommodation-review`.
+- **Red, `teams-family-emails`, and known:** every check of its three drivers is `ok`. Two of them, `teamsEmailPage.mjs` and `teamsReportCardPage.mjs`, end with the rig's exit 9 and its `REACHED` lines, because they answer an outside address themselves inside the browser. Nothing got out. It is the row for these two files in the rig's `KNOWN-LOCAL-RESULTS.md`, and green on CI.
+- **No result, `browser-teacher-large-text/2` and `/3`. This lane's mistake.** It paused the rig's scheduler to change the queue without stopping the two jobs. The scheduler ended while paused; why is not proved. Both drivers had printed "all checks passed", but no job result was recorded, so neither counts. Both run again below.
+
+| On `5083a3cd6aac` (#901, teachers see their own classes) | Result |
+|---|---|
+| All ten patches and both joins | apply, the same files; none touches a file main changed or its record |
+| Switch ledger, each patch on its parent and all three landing routes, with A4 and without | exit 0 each |
+| The platform tests #901 changed and A2's test file, on the whole stack with join A1 to B6 | 22 pass, 0 fail |
+
+Trees there: A1 `fa4d761df2ce`, A2 `3dccb2f12856`, A3 `c8adde7ecdd7`, A4 `9f1f0904eebd`, B1 `2e5fbd5fc48b`, B2 `9fdef2e971c0`, B3 `d22e866432c7`, B4 `66cbcf6a731a`, B5 `ab4bd6061389`, B6 `90394de4ae62`. Join A1 to B6 `6c7196092922`, without A4 `b261c223531a`. Join B1 to B6 `f0e75f285833`, without A4 `fbe6e943820e`.
+
+**Running there now, on tree `6c7196092922`, two at a time:** the whole platform suite, `tests/tools` and the plain checks, beside CI's 38 emulator suites and four more this lane has always run. Then **all 70 browser jobs with no filter,** which now hold 227 commands; #901 added `colleagueClassJourneys.mjs`. Four of the five jobs that were to stay on `716113f5d045` load `functions/shared/classModel.mjs`, which #901 changed. The fifth, `accommodation-review`, does not, and takes 18 seconds. This run stays on this main whatever main does next.
+
 ### 23 December, 19:23 UTC: which browser jobs moved, by the 19:22 ruling
 
 Found by a search of each job's driver, its helpers and the pages it opens, ignoring case, for step algebra, step solver, multi-relation, linear intercepts, `equationWorkspacePlanner` and `stepAlgebraDriver`.
@@ -132,7 +150,7 @@ Found by a search of each job's driver, its helpers and the pages it opens, igno
 | **55 moved,** every other job that had not started. Some are only in doubt: a shared helper names Step Algebra, or the teacher-workflow harness they open holds a Step Algebra question. In doubt, they run | once, on the newest main when their turn comes |
 | **10 begun on `716113f5d045`:** the 8 that passed and `browser-teacher-large-text/2` and `/3`, still running. All ten name Step Algebra | finish there, then run once more on the newest main |
 
-No running job was stopped. The scheduler alone is paused until the two running jobs end. After the five, on the newest main then: the platform suite, CI's 38 emulator suites, `tests/tools`, the plain checks, and 65 browser jobs.
+**Corrected:** the scheduler alone was paused, so that the two running jobs could end. It ended while paused, and neither job has a result: see the entry above. After the five, on the newest main then: the platform suite, CI's 38 emulator suites, `tests/tools`, the plain checks, and 65 browser jobs.
 
 ### 23 December, 19:19 UTC: main moved to `7ce89961f5ce`; eight browser jobs have passed
 
