@@ -1,7 +1,7 @@
-From 6e706c125eb0caeb2a4341c4d30acc400a4c014f Mon Sep 17 00:00:00 2001
+From 5acfce29eb13d56d0816596002b6fb5a21cb6ff3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 18:45:47 +0000
-Subject: [PATCH 01/14] Live Challenge: a round's clock comes from its question
+Subject: [PATCH 01/16] Live Challenge: a round's clock comes from its question
  (switch off)
 
 LC-2 and step 1 of LC-19, accepted by the owner on 2026-12-22. No bank
@@ -1504,15 +1504,15 @@ index 16c5e9072..55c1b5288 100644
      build: {
        // dist/.vite/manifest.json: what each chunk loads, for the student
 
-base-commit: 9a80d300d887af96240c706303280e2d40bed072
+base-commit: e1221451f7fd5f53fcc08eab13778f90faa2411a
 -- 
 2.43.0
 
 
-From 11c4bea16b5431d1538977505eae12469e28ae43 Mon Sep 17 00:00:00 2001
+From 54c71a6d33760c8d830d360c2d3717649cdf8922 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 19:23:18 +0000
-Subject: [PATCH 02/14] Live Challenge: guessing does not pay (switch off)
+Subject: [PATCH 02/16] Live Challenge: guessing does not pay (switch off)
 
 LC-4 and step 2 of LC-19, accepted by the owner on 2026-12-22. A student who
 never reads could press one button and beat a careful one: up to 248% of the
@@ -3786,10 +3786,10 @@ index 55c1b5288..f0bad9560 100644
 2.43.0
 
 
-From d3d5c5984e56252ac9ef7b421f670162eb48c44e Mon Sep 17 00:00:00 2001
+From 6b7dc861dcd8f66927b7407ba9971c1d5a66675d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:10:39 +0000
-Subject: [PATCH 03/14] Live Challenge: a pace in place of seconds (switch off)
+Subject: [PATCH 03/16] Live Challenge: a pace in place of seconds (switch off)
 
 LC-2 and step 3 of LC-19. With the clock taken from the question, "45
 seconds" named a time no round ran.
@@ -5040,10 +5040,10 @@ index f0bad9560..1910147fe 100644
 2.43.0
 
 
-From 27b5f9fdff6bb3e5d51badc5f9858d18bf3ca173 Mon Sep 17 00:00:00 2001
+From 39941a2666f64aca8c86df1d6074db9dc10bfb63 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:33:43 +0000
-Subject: [PATCH 04/14] Live Challenge: the setup says how long the game is
+Subject: [PATCH 04/16] Live Challenge: the setup says how long the game is
  (switch off)
 
 LC-23. Ten questions with the clock from the question run 10 minutes in
@@ -5466,10 +5466,10 @@ index 46122f909..f41173304 100644
 2.43.0
 
 
-From e208db989123fb8195922ae654acbab44e308a67 Mon Sep 17 00:00:00 2001
+From 959e8aff87c86c982d42845838b9bdb91a018bfd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 00:09:00 +0000
-Subject: [PATCH 05/14] Live Challenge: the line race is ranked by its points
+Subject: [PATCH 05/16] Live Challenge: the line race is ranked by its points
  (switch off)
 
 Audit eleven's two changes to step 2 of LC-19. In a Graph the Line room with
@@ -5600,10 +5600,10 @@ index d8a631dc9..c85c1d375 100644
 2.43.0
 
 
-From 3bbf09407ce87c11398e1ee54df6b0fd26df3e2b Mon Sep 17 00:00:00 2001
+From c9f96992bb9cf0cb5c9f79f3d463f725343dd9f3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 02:48:18 +0000
-Subject: [PATCH 06/14] Live Challenge: a test that a switched-off page keeps
+Subject: [PATCH 06/16] Live Challenge: a test that a switched-off page keeps
  no pace in a class's memory
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -5642,10 +5642,10 @@ index d055b9cd2..02db2819c 100644
 2.43.0
 
 
-From e4cb39aee9d557a03a862b4da830999432eabb36 Mon Sep 17 00:00:00 2001
+From 3937d1bdf563db9b689edf42df0ffc5f81566893 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 02:59:09 +0000
-Subject: [PATCH 07/14] Live Challenge: a No clock round says who it waits for
+Subject: [PATCH 07/16] Live Challenge: a No clock round says who it waits for
  (switch off)
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -5850,10 +5850,10 @@ index f41173304..55e97e7c4 100644
 2.43.0
 
 
-From 0c2b13adea6723c5f6d9b229a3ecb1912765c5be Mon Sep 17 00:00:00 2001
+From 7b9ddd2ce0460b35fa02fea52976edbd85ac3994 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 02:59:44 +0000
-Subject: [PATCH 08/14] Switch ledger: the No clock round
+Subject: [PATCH 08/16] Switch ledger: the No clock round
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
@@ -5946,10 +5946,10 @@ index 000000000..c9a2dc5a5
 2.43.0
 
 
-From 758d1319cb51dd5f4102b360936aef01bbae03d1 Mon Sep 17 00:00:00 2001
+From cd41f282c5fa06bd4abc1a396c8819f4141e0318 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 05:39:10 +0000
-Subject: [PATCH 09/14] Live Challenge: a No clock round is not in its last ten
+Subject: [PATCH 09/16] Live Challenge: a No clock round is not in its last ten
  seconds (switch off)
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -5974,10 +5974,10 @@ index 55e97e7c4..0bf7f9c5b 100644
 2.43.0
 
 
-From 7020b8810b6193883c3603b50304921de19a9efb Mon Sep 17 00:00:00 2001
+From f38fd3ea8be2f170705d731642926d4122157b13 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 05:39:12 +0000
-Subject: [PATCH 10/14] Switch ledger: the No clock banner
+Subject: [PATCH 10/16] Switch ledger: the No clock banner
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
@@ -6000,10 +6000,10 @@ index 573c0f275..9cc979eee 100644
 2.43.0
 
 
-From b652bde5e41be6cb122ab4c216f5ee5f76695283 Mon Sep 17 00:00:00 2001
+From 0402b2947827cd5e77ff521407fcd703ee0b5662 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 11:01:24 +0000
-Subject: [PATCH 11/14] Live Challenge: the still-working line itself asks
+Subject: [PATCH 11/16] Live Challenge: the still-working line itself asks
  whether the round has a clock (switch off)
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -6104,10 +6104,10 @@ index 7e85962d7..42e513170 100644
 2.43.0
 
 
-From f0a1d36ce2965ec9480ee959a538c2c9e0a0d9e1 Mon Sep 17 00:00:00 2001
+From 2c50b741862e1d83dd467083c58d045d55c3ad55 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 11:01:36 +0000
-Subject: [PATCH 12/14] Switch ledger: the still-working line
+Subject: [PATCH 12/16] Switch ledger: the still-working line
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
@@ -6141,10 +6141,10 @@ index b381cbf95..07343c65a 100644
 2.43.0
 
 
-From 93a81f94048bb961247ce8bc3b0081e968094603 Mon Sep 17 00:00:00 2001
+From 351de3e1634e22c1612e481fde49f7ab821810e9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 14:55:30 +0000
-Subject: [PATCH 13/14] Live Challenge: the No clock banner rests on the Pace
+Subject: [PATCH 13/16] Live Challenge: the No clock banner rests on the Pace
  Race banner's line; ledger refreshed on main with #936
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -6252,10 +6252,10 @@ index 0bf7f9c5b..55e97e7c4 100644
 2.43.0
 
 
-From c1c0211a03e7034aaf605d90c5cfdc129d438f5c Mon Sep 17 00:00:00 2001
+From c8cb7da05eb57e5b31a147e6aa14bed96caa6c66 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 15:13:03 +0000
-Subject: [PATCH 14/14] Switch ledger: refreshed on main with #936 and the two
+Subject: [PATCH 14/16] Switch ledger: refreshed on main with #936 and the two
  Pace Race fixes
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -6326,6 +6326,91 @@ index 5516920fd..18db06d7c 100644
  {"key":"e49e5e694cb2ee1c","at":"+244,2","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
  {"key":"e4f1f37cc095642d","at":"+1023","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
  {"key":"ec698e60e67fc5ad","at":"+1355,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+-- 
+2.43.0
+
+
+From 363e4d3eac740ca66ea737a13f601d222233196e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 16:38:23 +0000
+Subject: [PATCH 15/16] Live Challenge: the question-time table, worked out
+ again from today's questions
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ src/platform/liveChallenge/challengeLengths.js | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/src/platform/liveChallenge/challengeLengths.js b/src/platform/liveChallenge/challengeLengths.js
+index 356ec071a..d98667206 100644
+--- a/src/platform/liveChallenge/challengeLengths.js
++++ b/src/platform/liveChallenge/challengeLengths.js
+@@ -17,7 +17,7 @@ export const QUESTION_CLOCKS = {
+     "A.12A": [53, 69, 101],
+     "A.12B": [32, 43, 63],
+     "A.12C": [54, 71, 106],
+-    "A.12D": [55, 71, 107],
++    "A.12D": [56, 72, 109],
+     "A.12E": [47, 56, 76],
+     "A.2A": [53, 70, 103],
+     "A.2B": [47, 62, 92],
+@@ -25,13 +25,13 @@ export const QUESTION_CLOCKS = {
+     "A.2D": [47, 64, 92],
+     "A.2E": [44, 59, 86],
+     "A.2F": [44, 58, 86],
+-    "A.2G": [52, 68, 100],
++    "A.2G": [48, 62, 93],
+     "A.2H": [56, 68, 95],
+     "A.2I": [64, 86, 127],
+     "A.3A": [36, 46, 69],
+     "A.3B": [34, 45, 68],
+     "A.3C": [45, 60, 90],
+-    "A.3E": [35, 49, 70],
++    "A.3E": [36, 50, 72],
+     "A.3F": [39, 51, 75],
+     "A.4B": [69, 93, 137],
+     "A.5A": [36, 45, 68],
+@@ -39,7 +39,7 @@ export const QUESTION_CLOCKS = {
+     "A.5C": [35, 47, 68],
+     "A.6A": [56, 73, 106],
+     "A.6B": [52, 63, 86],
+-    "A.6C": [47, 62, 91],
++    "A.6C": [47, 63, 93],
+     "A.7B": [44, 54, 69],
+     "A.7C": [38, 49, 73],
+     "A.8A": [39, 50, 74],
+@@ -60,7 +60,7 @@ export const QUESTION_CLOCKS = {
+     "A2.4B": [72, 88, 129],
+     "A2.4C": [95, 126, 187],
+     "A2.4D": [102, 131, 195],
+-    "A2.4F": [83, 104, 153],
++    "A2.4F": [83, 106, 157],
+     "A2.4G": [98, 128, 189],
+     "A2.4H": [79, 95, 143],
+     "A2.5A": [117, 155, 230],
+-- 
+2.43.0
+
+
+From 68fff93590fffff59d310ef0efb8afcbe589a7ea Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 16:38:36 +0000
+Subject: [PATCH 16/16] Switch ledger: the refreshed question-time table
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../src/platform/liveChallenge/challengeLengths.js.json         | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/challengeLengths.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeLengths.js.json
+index 416a91639..05b0ad86c 100644
+--- a/docs/plans/switch-ledger/src/platform/liveChallenge/challengeLengths.js.json
++++ b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeLengths.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"cde29335a9d3458b","at":"+1,140 (added)","box":"b","what":"LIVE_CHALLENGE_PACE (LC-23), off as shipped: the setup's line on how long the game is, with its table. Test: tests/platform/liveChallengeLength.test.mjs"}
++{"key":"b51b9b6137722c93","at":"+1,140 (added)","box":"b","what":"LIVE_CHALLENGE_PACE (LC-23), off as shipped: the setup's line on how long the game is, with its table. Test: tests/platform/liveChallengeLength.test.mjs"}
+ ]
 -- 
 2.43.0
 
