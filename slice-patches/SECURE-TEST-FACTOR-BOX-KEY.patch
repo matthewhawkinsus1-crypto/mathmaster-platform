@@ -1210,10 +1210,10 @@ index 35ce24f24..7c5390c32 100644
        for (const box of question.responseFields.filter((entry) => ['factoredForm', 'simplestRadicalForm'].includes(entry.equivalence))) {
 diff --git a/tests/platform/choiceBoxKeysAreOptions.test.mjs b/tests/platform/choiceBoxKeysAreOptions.test.mjs
 new file mode 100644
-index 000000000..f95581544
+index 000000000..3e4d829e1
 --- /dev/null
 +++ b/tests/platform/choiceBoxKeysAreOptions.test.mjs
-@@ -0,0 +1,114 @@
+@@ -0,0 +1,132 @@
 +/*
 + * EVERY CHOICE BOX CAN BE ANSWERED: exactly one of its options is right.
 + *
@@ -1237,11 +1237,13 @@ index 000000000..f95581544
 +const mathPath = require('../../functions/lib/mathPath.js');
 +const secureItems = require('../../functions/lib/secureItems.js');
 +
-+const documentsIn = (folder) => {
++const banksIn = (folder) => {
 +  const at = new URL(`../../functions/seeds/${folder}/`, import.meta.url);
-+  return readdirSync(at).filter((name) => name.endsWith('.json')).flatMap((name) => JSON.parse(readFileSync(new URL(name, at), 'utf8')).documents || [])
-+    .filter((question) => question.active !== false);
++  return readdirSync(at).filter((name) => name.endsWith('.json')).sort()
++    .map((name) => ({ name, questions: (JSON.parse(readFileSync(new URL(name, at), 'utf8')).documents || []).filter((question) => question.active !== false) }))
++    .filter(({ questions }) => questions.length);
 +};
++const documentsIn = (folder) => banksIn(folder).flatMap(({ questions }) => questions);
 +const issue = async (template) => {
 +  const { question, reason } = await mathPath.instantiateQuestion({ ...template, variants: undefined }, 'choice-keys');
 +  assert.ok(question, `${template.id}: ${reason}`);
@@ -1256,6 +1258,25 @@ index 000000000..f95581544
 +};
 +const press = (item, responses) => secureItems.gradeIssuedItem(item, { responses });
 +const optionsOf = (sent, index) => (sent.responseFields[index].choices?.length ? sent.responseFields[index].choices : sent.choices || []);
++
++/*
++ * How many choice boxes each bank holds, every version counted, on main 716113f5d.
++ * Exact on purpose: a box lost from a bank, or one this test passes over, is red
++ * here. When you change a bank and mean to, change its one line.
++ */
++const CHOICE_BOXES = {
++  'algebra1_district_dol2.json': 576,
++  'algebra2_honors_polynomials_radicals_test.json': 96,
++  'act_pathQuestionBank_seed.json': 136,
++  'algebra1_pathQuestionBank_seed.json': 109,
++  'algebra2_pathQuestionBank_seed.json': 209,
++  'asvab_pathQuestionBank_seed.json': 1176,
++  'digitalSAT_pathQuestionBank_seed.json': 497,
++  'grade6_pathQuestionBank_seed.json': 85,
++  'grade7_pathQuestionBank_seed.json': 80,
++  'grade8_pathQuestionBank_seed.json': 96,
++  'tsia2_pathQuestionBank_seed.json': 200,
++};
 +
 +const FACTOR_FAMILY = 'a2h_pr_synthetic_quartic';
 +
@@ -1297,13 +1318,12 @@ index 000000000..f95581544
 +test('in the secure tests and every bank, each choice box has exactly one right option', async () => {
 +  const wrong = [];
 +  const unmarked = [];
-+  let boxes = 0;
-+  let written = 0;
-+  for (const question of [...documentsIn('secureAssessments'), ...documentsIn('pathQuestionBank')]) {
++  const pressed = {};
++  const banks = [...banksIn('secureAssessments'), ...banksIn('pathQuestionBank')];
++  for (const { name: bank, question } of banks.flatMap(({ name, questions }) => questions.map((question) => ({ name, question })))) {
++    pressed[bank] ??= 0;
 +    for (const { template, variantIndex } of effectivePathVariants(question)) {
 +      const isChoice = (field) => field.inputProfile === 'choice' || field.choices?.length;
-+      // Counted from the bank as it is written, so a box this test passes over is missed out loud.
-+      written += (template.responseFields || []).filter(isChoice).length;
 +      if (!(template.responseFields || []).some(isChoice)) continue;
 +      const { question: issued, sent, item, markedByTool } = await issue(template);
 +      for (const [index, field] of issued.responseFields.entries()) {
@@ -1311,7 +1331,7 @@ index 000000000..f95581544
 +        if (!options.length) continue;
 +        const name = `${question.id} version ${variantIndex ?? 0} ${field.id}`;
 +        if (markedByTool) { unmarked.push(name); continue; }
-+        boxes += 1;
++        pressed[bank] += 1;
 +        let right = 0;
 +        for (const option of options) {
 +          const graded = await press(item, { [field.id]: option.id });
@@ -1322,9 +1342,7 @@ index 000000000..f95581544
 +    }
 +  }
 +  assert.deepEqual(wrong.slice(0, 5), [], `${wrong.length} boxes`);
-+  // Every choice box written was pressed. The bank grows, so its size is not pinned; 3,258 on 22 December 2026.
-+  assert.equal(boxes + unmarked.length, written);
-+  assert.ok(boxes >= 3000, `only ${boxes} choice boxes: were the banks read?`);
++  assert.deepEqual(pressed, CHOICE_BOXES);
 +  // A tool marks this question, so its extra boxes are not marked at all. Its own finding, not this one.
 +  assert.deepEqual(unmarked, ['mm_A_3C_v2_multi-feature-intercepts version 1 diagnosis']);
 +});

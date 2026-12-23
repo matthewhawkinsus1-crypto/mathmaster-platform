@@ -14,14 +14,15 @@ Each row goes on the one before it. The trees were made by applying these files 
 | 4 | `PATH-BANK-REGRESSION-KEYS-LEDGER-JOIN.one-pull-request.patch`: ledger records only. **Only if 1 to 3 go as one pull request;** skip it if each lands alone | `dcd7a7b5cba4` | `fc6c0313e427228cecffc7cb03d15ab28262211c8edc80e1c52572f74e170d93` | |
 | 5 | `WORKED-EXAMPLE-NUMBERS-ARE-NOT-ANSWERS.on-similar-problem.patch`: the guard that picks a worked example allows a line's intercept as much as the marking does. Needs only row 1 | `ca21562daa64` | `088595b2b55e8341c8dddfa65d09e1604520bafebb8fa87fb1151beba92ef779` | an audit |
 | 6 | `LIVE-CHALLENGE-LEVEL-NOT-ASKED.on-dc8f618d2.patch`: every changed line of code and test is the audited `3a23bf34…`; the record file of `testCycleFunctions.js` was joined, main's 16 rows kept, one added. Needs none of the rows above | `bcc9d63cf239` | `ac6b1540d6ff7a110b56ab91d78d391f8883c286e69988657e0189f0d226bd45` | the owner's yes |
-| 7 | `SECURE-TEST-FACTORED-FORM-ACCEPTED.patch`, unchanged; then `SECURE-TEST-FACTOR-BOX-KEY.patch`, **one test changed** (below) | `c0b3bc168cb4`, then see main `716113f5d` | the first in the table below; the second `d7feac5a544ae267fe2f53582c734ff20085f3f35d0f493ef4b5e3b52c65fe4e` | an audit of the changed test |
+| 7 | `SECURE-TEST-FACTORED-FORM-ACCEPTED.patch`, unchanged; then `SECURE-TEST-FACTOR-BOX-KEY.patch`, **one test changed** (below) | `c0b3bc168cb4`, then see main `716113f5d` | the first in the table below; the second `98497a891cb66ffa4551a09974d0ce58d9cb3fa555d11ba9b58c27e6b6395428` | an audit of the changed test |
 | 8 | `NUMBER-BOX-KEEPS-TYPED-WORDS.patch`: unchanged | `0afc3eac3ec9` | in the table below | the owner's yes |
 
-- **On main `716113f5d` (#949) every file applies.** Trees in the same order: `06918195983b`, `96ee98bf5486`, `9a22708fa3eb`, `1061213e2fe9`, `0f39b32090bd`, `815f391ddda8`, `361e1e9a2fbf` and `20decbb02f22`, `43ad4e7bdd20`. The ledger on the whole stack exits 0.
+- **On main `716113f5d` (#949) every file applies.** Trees in the same order: `06918195983b`, `96ee98bf5486`, `9a22708fa3eb`, `1061213e2fe9`, `0f39b32090bd`, `815f391ddda8`, `361e1e9a2fbf` and `0dd868800286`, `fcc22b00db22`. The ledger on the whole stack exits 0.
 - **Why row 7's second patch changed.** Its own test, `tests/platform/choiceBoxKeysAreOptions.test.mjs`, said the banks hold exactly 3,258 choice boxes. #941 rewrote three questions and there are more now, so the patch would have turned CI red on any main since. No box was wrong.
-  - Old: `assert.equal(boxes, 3258)`.
-  - New: every choice box written in the banks must have been pressed, counted from the bank files, and there must be at least 3,000.
-  - Broken on purpose: the bank without the fix (96 boxes), one version keyed the old way (1 box), a kind of box passed over, a bank not read. Red each time.
+  - Old: `assert.equal(boxes, 3258)`, one number for every bank together.
+  - New: an exact number for each of the eleven bank files, counted on main `716113f5d`, 3,260 in all. Whoever changes a bank's choice boxes on purpose changes that bank's one line.
+  - Broken on purpose: one box deleted from each bank in turn, all eleven red, naming the bank; the bank without the fix (96 boxes) red.
+  - A cut in between, `d7feac5a…`, only asked for at least 3,000 boxes. It was looser than the old test and is withdrawn.
   - Nothing else in the patch changed. It replaces `8a5b8b37…`.
 - **Row 7, two ways to land.** As one pull request: the two patches as they are, ledger exit 0. One after the other: the second exits 1 by itself, so add `SECURE-TEST-FACTOR-BOX-KEY-LEDGER.landing-second.patch` (ledger records only, exit 0 with it), sha256 `c7cd56a2625757cedeabb255d7307942ce06b526907c4764945221d2b643cc41`.
 - **Ledger on the whole stack against main:** exit 0. Rows 2 and 3 also exit 0 on the row before them.

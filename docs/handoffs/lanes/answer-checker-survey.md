@@ -125,6 +125,12 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-23 19:02 UTC: the whole suite is clean on the stacked patches, main `716113f5d`, tree `43ad4e7bdd20`, nothing beside it:** 22,492 tests, 22,490 pass, 0 fail, 2 skipped. The ten tests of `warmupReopenServerLifecycle.test.mjs` that timed out before pass inside this run.
+  - **The top tree is now `fcc22b00db22`.** It differs from that one in a single file, `choiceBoxKeysAreOptions.test.mjs`, run by itself there: 3 of 3.
+  - **Did "at least 3,000" loosen that test? Yes.** A box deleted from a bank would have gone unseen. The lanes lead ruled it must stay exact, and it now is, per bank file. One box deleted from each of the eleven banks: red every time. New sha256 `98497a891cb66ffa4551a09974d0ce58d9cb3fa555d11ba9b58c27e6b6395428`; `d7feac5a…` is withdrawn.
+  - **Running:** tool tests, plain checks and every emulator suite the workflow names, on `43ad4e7bdd20`; and the same eleven deletions against every other test that reads a bank, to show what else guards them.
+  - **Owed:** CI's 70 browser jobs, all on main `716113f5d`. None has started.
+
 - **2026-12-23 18:20 UTC: the suite on the stacked patches found a fault in one of mine. It is mended; that patch needs an audit's eye again.** Main is now `716113f5d` (#949); every patch applies, whole-stack ledger exit 0, #949's new test passes.
   - **The fault:** the test in `SECURE-TEST-FACTOR-BOX-KEY.patch` pinned the number of choice boxes in the banks, and #941 added some. The patch would have turned CI red. The test now counts them from the bank files. Old and new lines, and what I broke to check it, are at the head of `slice-patches/README.md`. New sha256 `d7feac5a544ae267fe2f53582c734ff20085f3f35d0f493ef4b5e3b52c65fe4e`.
   - **The run on main `c31cb695c`, tree `0afc3eac3`:** 22,481 platform tests, 22,468 pass, 11 fail, 2 skipped. One failure is the fault above. The other ten are `warmupReopenServerLifecycle.test.mjs`, whose set-up timed out while the machine was busy; alone it passes 10 of 10. `tests/tools` 2,031 pass; the 16 plain checks and lint exit 0; first load 0 bytes by content on all three pages; emulator suites run so far 320 pass, 0 fail.
