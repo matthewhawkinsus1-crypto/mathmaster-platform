@@ -4,7 +4,32 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
-### GRADES-CAUGHT-UP `370ca615…74b4`, read again for its edited check, 2026-12-23: now TAKE WITH CHANGE, once the owner says yes
+### GRADES-CAUGHT-UP, third cut (teacher first hour lane), read 2026-12-23: TAKE, once the owner says yes and the lane's full gates on this cut are in
+
+- sha256 read: `6882617213aeed06465514bf8fdcdff1f8ca3bb7ee09593e27ea2be07e46a31f`. Tree on main `2e9ff54b9`: `6fa8cc1ab264b2c1f23e9ccab594a6830ff96f7d`, as stated. It replaces `370ca615…74b4`, next entry down. Ledger 0, lint 0.
+- **The app's code is identical** to the cut I passed: no byte differs under `src/` or `functions/`. Only the note and the two files of the browser check moved. So first load stays 0, and what I found about the words and the stages of a Test stands.
+- **It does what I asked for in the entry below**, which I wrote before this cut reached me: the open student's section is held word for word, and a second student with nothing open must still read "You're all caught up — nothing to make up right now."
+
+**The edited check, `tests/browser/studentGradesRaise.mjs`, which CI runs.** The four exit codes, run by me, each at 1366 by 768 and 390 by 844:
+
+| The check | The app | Exit code | Where it is red |
+| --- | --- | --- | --- |
+| main's copy | patched | 1 | that one sentence, nowhere else |
+| new copy | patched | 0 | |
+| main's copy | main | 0 | |
+| new copy | main | 1 | that one sentence, nowhere else |
+
+**Broken on purpose**, five ways. The browser check and the platform tests each went red on all five: the old sentence for everyone; the new sentence for everyone; the new sentence cut short; the sentence naming Grades instead of Assignments; and every lesson counted as open.
+
+**It is stricter than main's copy**, which only looked for "all caught up" somewhere in the section. The other edited line, in `studentGradeCenterActions.test.mjs`, pins everything it did before and the new property too. The note now names both edits, with the exit codes.
+
+**It clashes with GRADES-BOXES-APART** (`74da28d6…3134`, batch 3), which I also passed. Both change the same lines of `StudentGradeCenter.jsx` and both add the same ledger file, so whichever lands second must be cut again and read again.
+
+**Not run:** the lane's full gates on this cut (it says they are queued), the whole suite, the rules suite, build:firebase, Firefox, Safari.
+
+**The question to put to the owner** is unchanged: when nothing can be made up but a student still has open work, may Grades say "Nothing to make up right now. You still have open work in Assignments." instead of "You're all caught up"?
+
+### REPLACED BY THE THIRD CUT ABOVE: GRADES-CAUGHT-UP `370ca615…74b4`, read again for its edited check, 2026-12-23: now TAKE WITH CHANGE, once the owner says yes
 
 **My plain TAKE below does not stand.** The app's part of it does: nothing under `src/` needs to change. The change is to two test files.
 
