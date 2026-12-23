@@ -2,6 +2,33 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## The solver set re-cut, and the sample district tab: both CONFIRMED (held off) on `c31cb695c453` (23 December 2026, 17:02 UTC)
+
+### SOLVER-SUPPORT, three re-cut patches: CONFIRMED
+
+**Covers:** `claude/lane-solver-anywhere-design` at `51b75ec25`, folder `restack-c31cb695`, on main `c31cb695c453`: 3A `a6f885a95177`, 3B `6d943029fc16`, 5E `5337062bc454`. The other ten and the ALTERNATIVE records are the bytes I had. Every tree from scratch is the lane's: 3A `10526c8aa758`, 3B `c010dcfcab87`, 5E `3d65ccfcf463`, thirteen `31abebdf3ada`, with the ALTERNATIVE `ab85c4ec4ed2`, ledger 0 there. I did not run the ledger again at each single step.
+
+- I had made the same join on my own before I read theirs. The two differ only by the lane's new test and its note, so what I ran on mine holds for the code: 1,073 related plain tests and 181 emulator tests pass.
+- **The question about #948:** the lane is right, they do not meet. Main now decides from the assignment whether a late Warm-Up answer is kept; that is settled before a record is built. The solver flag is read only while the record is built, by the stored question's own role, and only Classwork and Practice may carry it.
+- **The new test** (held work is held the same with the flag) passes, 17 of 17 in its file. The five kinds of work give five different reasons, as they should. Letting an admitted flag past the refusal turns it red; so does leaving the flag off the record.
+- **Raise only:** all five kinds are stopped at one place, `deviceVerdictRefusal`. The server also holds work when a delivery cannot be trusted and when its own grading fails. I made each of those two answer differently for a flagged attempt, and the file stayed green. The code is right today, because those lines are main's. One more kind of work for each would guard them.
+
+**The lane's:** full suite, `tests/tools`, first load, all emulators and browser jobs on this main.
+
+### CR-1, the sample district tab: CONFIRMED, held off
+
+**Covers:** `claude/lane-coordinator-reports-design` at `e6d7d9e3a`, sha256 `fc6886e5d53a` (replaces the withdrawn `cfb4a9a6fe2a`), on main `c31cb695c453`, with `EV-1` `36a0fefdb5e9`, `EV-1-VITE` `fe997039248a`, `EV-1C` `1d096b288aa3` and `CR-1-VITE` `e8536a47ae07` unchanged. All five from scratch: `ba0ada04a988`, the lane's. Ledger 0. The lane reports its full suite on this cut: 22,365 passed, 0 failed, 2 skipped, on `dc8f618d28a3`. That is its account; I did not run the full suite.
+
+- **What changed:** one word of style, so the six bars stand on one line; the check's picture is taken the way the repository asks; a new line in the check for the bars.
+- **The check,** CI's fonts, behind the block, a math font served: 90 of 90 at nine sizes. With the old alignment back it is red 8 times, on a phone at the usual text size too. With the last bar pushed down 9 pixels, my own break, 18 times.
+- **The red that withdrew the last cut:** `touchSurvivesScreenshots.test.mjs` passes, and goes red when I put the plain screenshot back. 174 related tests pass, none skipped.
+- **Switched off,** the build is main's byte for byte: 784 files, built by me on this main.
+- I reached the tab by Demo Experience, District, and looked at 1366 by 768 and at 390 with 200% text: the bars are level at both.
+
+In the tall phone picture "Skip to main content" lies across the page. That is the picture, not the page: on main the link sits 200 pixels above the top at every size I tried.
+
+**Still the lane's:** CI's browser jobs, 43 with the switches on and all 79 off. **The integrator's:** no CI job runs the new check until a line is added to a workflow. **Edited checks:** none of main's.
+
 ## Main moved to `c31cb695c453`: one stack needs a re-cut, the rest stand (23 December 2026, 16:52 UTC)
 
 **Covers:** every stack I have taken, applied from scratch on main `c31cb695c453` (hash from git), each whole stack through the switch ledger against main. No verdict changes, except that the solver set cannot land as cut.
