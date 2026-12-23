@@ -182,6 +182,9 @@ The two sentences a teacher can read:
 - For a question written in the student's browser, the last sentence is "Use a Question Family, write one
   question with its answer, or move this question to Classwork or Practice."
 
+**The owner said yes to both patches (Q295).** `DOL-QUIZ-SERVER-MARKED-ONLY` is open as #945;
+`AUDIT-SERVER-MARKED-ONLY` follows it in its own pull request.
+
 **What it costs:** a teacher who edits or republishes an older assignment that already holds such a question
 is stopped until it is changed. None of the repository's 57 lesson files has one.
 
