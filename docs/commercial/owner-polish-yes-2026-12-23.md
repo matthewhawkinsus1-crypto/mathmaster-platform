@@ -1,28 +1,33 @@
 # Small polish fixes waiting for your yes
 
-23 December 2026, 05:10 UTC. **62 rows of the [polish list](../handoffs/lanes/polish-walk.md), in eleven groups.** Groups 10 and 11 are new since 04:10; groups 1 to 9 have not changed. Each fix is built, and a second lane has checked it and written "take". None is on `main`. Your yes lets the integrator merge them; it does not deploy anything.
+23 December 2026, 06:15 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; the lanes are testing them together before they are merged. **Still to answer: group 6 and groups 10 to 16, 34 rows.** Groups 12 to 16 are new. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
 
 **To answer:** "Yes to polish group 1", or "Yes to polish group 1, but not row 38". Words in quotes are new words on the screen. Where no words are quoted, only the look changes.
 
 | Group | Screens | Rows | Added to the first page load |
 |---|---|---|---|
-| 1 | TEKS & Mastery, Analytics, Students | 7 | nothing |
-| 2 | Grades | 5 | row 2: 285 bytes for teachers, 22 for students |
-| 3 | Assignments, and the review before assigning | 8 | row 25: 8 bytes for teachers, 15 for students |
-| 4 | Action Center, Parent Contacts, Secure Exams, printing | 6 | 1 byte |
-| 5 | Administration, Demo Experience, the AI message | 4 | nothing |
+| 1 | **Yes.** TEKS & Mastery, Analytics, Students | 7 | nothing |
+| 2 | **Yes.** Grades | 5 | row 2: 285 bytes for teachers, 22 for students |
+| 3 | **Yes.** Assignments, and the review before assigning | 8 | row 25: 8 bytes for teachers, 15 for students |
+| 4 | **Yes.** Action Center, Parent Contacts, Secure Exams, printing | 6 | 1 byte |
+| 5 | **Yes.** Administration, Demo Experience, the AI message | 4 | nothing |
 | 6 | Sign-in | 5 | about 165 bytes for the four sign-in fixes, and row 141 |
-| 7 | Question screens students use | 6 | nothing |
-| 8 | Live Challenge, student grades, worksheets | 7 | row 1: 17 bytes for teachers, 13 for students |
-| 9 | Two lesson files | 2 | nothing |
+| 7 | **Yes.** Question screens students use | 6 | nothing |
+| 8 | **Yes.** Live Challenge, student grades, worksheets | 7 | row 1: 17 bytes for teachers, 13 for students |
+| 9 | **Yes.** Two lesson files | 2 | nothing |
 | 10 | New: Home, Weekly Path, the review, grade details, printing | 6 | not measured one by one (note 5) |
 | 11 | New: student questions, My Math Path, Live Challenge | 6 | row 336: nothing. The rest: note 5 |
+| 12 | New: the usual teacher view: the menu, the page's width, the live room, small games | 4 | none added (note 8) |
+| 13 | New: Administration and Math Tools Lab | 3 | not looked up |
+| 14 | New: grades, the Action Center, Grade Export, TEKS Pathway | 5 | not looked up |
+| 15 | New: students signing in, using the reference sheet, finishing a Recovery | 3 | not looked up |
+| 16 | New: printed worksheets and answer keys | 3 | nothing |
 
 For size: a teacher's first page is about 800,000 bytes, a student's about 690,000. The student's page has only about 1,000 bytes left before our own size check fails, so the four sign-in fixes use a sixth of that.
 
 In the tables, "Check" gives the first letters of the fix's fingerprint and the audit that took it. "Audit one" is the lanes lead's first audit. Its own page is not published; its verdict is written on the lanes lead's board.
 
-## Group 1: TEKS & Mastery, Analytics, Students
+## Group 1: TEKS & Mastery, Analytics, Students (answered: yes)
 
 | Row | Today | After | Check |
 |---|---|---|---|
@@ -34,7 +39,7 @@ In the tables, "Check" gives the first letters of the fix's fingerprint and the 
 | 155 | On Students, the headings "Supports" and "Math Path" touch. | A gap between them. | The same fix as row 47 |
 | 321 | A student's "This week" panel, which only the teacher reads, speaks to the student: "This supports what you are learning right now." It also says "core expectation at stable band". | It speaks to the teacher: "It is part of what the class is learning now.", "the level the student is steady at now", and 13 more like these. **To know:** it says "A test is coming up" and no longer names the test. | `f58546d7bf9d`, audit three (note 1) |
 
-## Group 2: Grades
+## Group 2: Grades (answered: yes)
 
 | Row | Today | After | Check |
 |---|---|---|---|
@@ -44,7 +49,7 @@ In the tables, "Check" gives the first letters of the fix's fingerprint and the 
 | 97 (part) | A response's history shows "2026-12-22T11:07:4…". | A date and time a person can read. The rest of row 97 is not fixed. | `991bfbd534cf`, audit one |
 | 320 | In the integrity box, labels, lists and the tick box are centred with no shared edge. | Everything lines up from the left. | `19031e4bf3ac`, audit three |
 
-## Group 3: Assignments, and the review before assigning
+## Group 3: Assignments, and the review before assigning (answered: yes)
 
 | Row | Today | After | Check |
 |---|---|---|---|
@@ -57,7 +62,7 @@ In the tables, "Check" gives the first letters of the fix's fingerprint and the 
 | 156 | Curriculum Pacing says "Acceleration radius" and "Windows in the course". With a district calendar in use, two boxes do nothing and the page does not say so. | "How far ahead, in parts" and "Parts in the course". It says when the numbers do not count: "Your own numbers are saved, but not in use." | `dcaa79376df0`, audit two |
 | 392 | Take out a lesson's last exit ticket question, and Practice 1 is locked, timed and called the exit ticket. Nobody is told. | The timing goes off: "Exit ticket timing is off. This lesson no longer has an exit ticket (DOL), so its timing is turned off; if you add one back, turn the timing on again in Review / Edit Setup." | `864c9a38683a`, audit three |
 
-## Group 4: Action Center, Parent Contacts, Secure Exams, printing
+## Group 4: Action Center, Parent Contacts, Secure Exams, printing (answered: yes)
 
 | Row | Today | After | Check |
 |---|---|---|---|
@@ -68,7 +73,7 @@ In the tables, "Check" gives the first letters of the fix's fingerprint and the 
 | 150 | On Secure Exams, Submit, which ends a student's test, is a tiny grey button beside "+5 min". | Styled boxes and buttons, with Submit set apart in red. It still does not ask "are you sure?". | `7dee2ee6295e`, audit one |
 | 153 | Printing Home, Grades or the Action Center prints "Skip to main content" on every sheet. | It is not printed. A keyboard user still gets it on the screen. | `987266f006db`, audit three. 1 byte on every first page |
 
-## Group 5: Administration, Demo Experience, the AI message
+## Group 5: Administration, Demo Experience, the AI message (answered: yes)
 
 | Row | Today | After | Check |
 |---|---|---|---|
@@ -87,7 +92,7 @@ In the tables, "Check" gives the first letters of the fix's fingerprint and the 
 | 364 | A teacher's sign-in fails halfway, and the student's form comes back. | The teacher's form comes back. | `77177e681e0c`, audit three. 9 bytes |
 | 365 | "Finishing sign in…" can stand alone for 70 seconds. | After ten seconds: "This is taking longer than usual." and a button, "Try again". **To know, and the audit asked that you be told:** pressing it usually means signing in again. It can also sign out another MathMaster tab open on the same account, and work not yet saved there can be lost. Reloading the page by hand does the same today. | `616cca50b6b4`, audit three (note 1). 93 bytes |
 
-## Group 7: Question screens students use
+## Group 7: Question screens students use (answered: yes)
 
 These six go in together as one patch, `77bd7081931b`, which audit three also read.
 
@@ -100,7 +105,7 @@ These six go in together as one patch, `77bd7081931b`, which audit three also re
 | 345 | In Compare the Sequences, Submit is out of sight behind the top bars. | Submit stays beside the graph, in windows 1000 pixels wide or more. | `94915780c15e`, audit three |
 | 87 (part) | The Modeling Lab is very long, its Submit is far away in Work View, and a student reads "No TEKS alignment". | Work View's side list has its Submit, and the student no longer sees that line. The length stays. | `4542473dfec0` and `1489c5f26dbb`, audit three |
 
-## Group 8: Live Challenge, student grades, worksheets, and two question tools
+## Group 8: Live Challenge, student grades, worksheets, and two question tools (answered: yes)
 
 | Row | Today | After | Check |
 |---|---|---|---|
@@ -112,7 +117,7 @@ These six go in together as one patch, `77bd7081931b`, which audit three also re
 | 335 | In a number box, "40 visitors" turns into "40visit ∨ s". | The word stays a word. **To know:** this narrows your 18 December decision to keep the math shortcuts, in number boxes only. Roots, π, "times" and the like still work there. "logs" is still garbled. | `6c08c163a3b5`, audit three |
 | 359 | Five number line questions on a printed worksheet print, under "Given", the inequality the student is meant to find. | It is not printed. | `2852ebe6b9d3`, audit two |
 
-## Group 9: Two lesson files
+## Group 9: Two lesson files (answered: yes)
 
 Merging these changes nothing a class sees. **Your yes also covers bringing the two files in again**, which is what puts them in front of students. Work already published keeps its own copy.
 
@@ -129,7 +134,7 @@ Merging these changes nothing a class sees. **Your yes also covers bringing the 
 | 196 | Weekly Path says "On Track" beside 0 done and 0%, for every student. | "Not started yet", "In progress" or "On Track", from the week's real sessions. If they cannot be read, a dash and one sentence saying so. No grade changes. | `c0412f64e661`, audit eight |
 | 16 | The review before assigning prints questions with their blanks unfilled: "Solve {{equation}}." | Each has an example with numbers: "For example: Solve 4x + 3 = −13." | `dbdd30f679a1`, audit eight. Goes in after pull request #925 |
 | 29 | The same list prints mathematics as code, "$54x^{4} - 16x$". | Drawn as mathematics. | The same fix as row 16 |
-| 10 (part) | A student's grade details open on "Academic integrity consequence", with "Apply 0%". | The student's work comes first, and that box after it. If a 0% was already given, it still shows beside the score at the top. The words "0% credit" are a separate patch. | `38f7f453e619`, audit eight |
+| 10 (part) | **Already accepted by you (Q240), so nothing to answer here.** A student's grade details open on "Academic integrity consequence", with "Apply 0%". | The student's work comes first, and that box after it. If a 0% was already given, it still shows beside the score at the top. The words "0% credit" are a separate patch. | `38f7f453e619`, audit eight |
 | 349 | Printing from the dark theme gives a title almost white on white paper. | Dark ink. | `2b35d3573a92`, audit eight |
 
 ## Group 11 (new): student questions, My Math Path, Live Challenge
@@ -143,12 +148,57 @@ Merging these changes nothing a class sees. **Your yes also covers bringing the 
 | 89 | In classwork, the regression calculator says "Assessment Mode" under a dark blue header. | A light header that says "Graphing Calculator" and "Statistics", with Submit on one line. A Test shows the same plain header. | `571af19472cd`, audit eight |
 | 336 | After a wrong choice, every option gets a red outline. | Only the chosen option is coloured, red or green. | `2fb149127bda`, audit eight (note 6) |
 
+## Group 12 (new): the usual teacher view
+
+| Row | Today | After | Check |
+|---|---|---|---|
+| 20 | The side menu has 23 entries with emoji, centred group names, and "Class & Bell Sche…" cut off. | Group names start on the left and every name shows whole. The picture beside each name is gone. The narrow menu keeps its pictures. | `8ce75d2ea93d`, audit nine |
+| 22 | A game with few players, or a tie, ends on "Final Podium" and an almost empty screen. | The title says what is shown: "Challenge Winner", "Top Two" or "Final Podium". With no names: "Great work, everyone!" Nobody is shown as last, as now. | `dfb79f83efc4`, audit nine |
+| 33 (part) | The teacher view and sign-in sit in a middle column with blank strips down both sides. | They fill the window. On very wide screens the teacher's page stops at 1,680 pixels. Student pages keep the column. | `7611b7ad67c4`, audit nine |
+| 48 | In the first minutes of class, everyone who has not started is a red alarm. | **A judgement for you:** for the first five minutes, and before class, "Not started" is a calm card and is not counted under "need a look". After that it is red as today, says "Not started" once, and keeps its buttons behind "More…". | `a10db263d9ab`, audit nine |
+
+## Group 13 (new): Administration and Math Tools Lab
+
+| Row | Today | After | Check |
+|---|---|---|---|
+| 159 | Administration opens on repair buttons; "Create a class" is far below. | Classes come first, then the repairs, then crash reports. A crash that needs a look today is said at the top. New words: "Crash counts could not be read:" and the reason. | `83274c2c246b`, audit three |
+| 162 | Math Tools Lab opens straight into a full-screen tool, with program code behind it. | It opens on the list: "Choose a tool from the list to try it." The code is folded under "Technical details". Goes in after a teacher view patch (P18). | `b3b610b65dee`, audit three |
+| 203 | "Assignment AI health" speaks of credentials and entitlements, and answers a failure with a command to type. | "AI for building lessons", "Check the AI now", then "The AI is working." or "The AI is not working right now." On a failure: "Teachers can still build lessons by hand." The command is folded under "Technical details". | `3cf5c144dbdb`, audit three |
+
+## Group 14 (new): grades, the Action Center, Grade Export, TEKS Pathway
+
+| Row | Today | After | Check |
+|---|---|---|---|
+| 401 (part) | When part of the Action Center is late or fails, rows are missing and nothing says so. | One line: "Still checking for more actions…" or "Some actions could not be loaded. Reload the page to try again." For a shared Test: "Retests are not shown here for a Test that another teacher’s class has, or has already worked on." A teacher's own retests no longer vanish. The menu's count can still be short. | `4a9b612bf4de`, audit three |
+| 407 | A lesson not open yet says "Opens" and then the day it is due. | "Opens (the opening date) · Due (the due date)". | `7812a5ab86c8`, audit three |
+| 421 | In a student's grade details, nothing says which part of the lesson a question is in. | A heading over each part: Warm-Up, Classwork, Practice, Exit ticket (DOL), and so on. Goes in after the Recovery lane's cut 2, in a separate pull request. | `429aa9247e35`, audit one |
+| 440 | "Select all 1 exportable" stands under "To export 0". | "Select all 1 already exported", when they all were. | `d5bbdeb39b52`, audit three |
+| 443 | TEKS Pathway says "planned registry", "No linked TEKS loaded", "CURRENT INSTRUCTIONAL TARGET". | "Not available yet", "No linked TEKS.", "THE TEKS YOU CHOSE". A dozen labels in all, listed in the patch. | `6fbb15718fa9`, audit three |
+
+## Group 15 (new): students
+
+| Row | Today | After | Check |
+|---|---|---|---|
+| 409 | In a browser that blocks all site data, pressing Sign in does nothing. | The person gets in, and reads: "This browser is not keeping you signed in. You will need to sign in again if you close or reload this tab." Goes in after two other sign-in patches. | `be522d92`, audit one |
+| 411 | On an upright tablet, the reference sheet covers half the question. | The question and the sheet stand side by side. | `d64ab76431fa`, the squeeze lane's audit |
+| 420 (part) | A Recovery shows 100%, then a final 90%, with no reason. | The student reads "A Recovery counts up to 90%." when the limit lowered the score. The teacher's list has the same gap and is not mended here. | `85d523712414`, audit one |
+
+## Group 16 (new): printed worksheets and answer keys
+
+These go in after the worksheet patch you said yes to in group 8 (row 359), in this order: 358, then 193 and 386.
+
+| Row | Today | After | Check |
+|---|---|---|---|
+| 358 | The answer key shows no answer for 652 of the 1,729 built-in questions. | Every built-in question has its answer in words. | `13b236a0`, audit two, with `c347263321c6`, the worksheet audit |
+| 193 (part), 386 | "Practice" stands alone at the foot of a page, with its questions on the next. A few keys do not print at all. | A heading stays with its questions, and a tall question runs on to the next page. **To know:** the lane has since found that two student sheets, Systems of Linear Inequalities and its honors version, do not print today; it says its later patches mend them. | `a9c934d1`, audit two |
+
 ## Left out
 
-Nothing was left out for want of a written verdict. Two groups of fixes are close and not here yet:
-
-- **Worksheet rows 193 and 386:** taken by audit two, but they go in after two other worksheet patches, one of them not yet read by an audit.
-- **Rows 3, 49, 159 and 162:** audited, with a change or a test run still owed.
+- **Rows 14, 51, 52, 59, 239, 240, 271 and 302, the wording of lesson questions:** audit eight's verdict became final at 05:25 UTC. I add them once I have read each new wording.
+- **Rows 7 and 46** (the page's heading; a second lesson today): cut again after audit nine, last test run owed.
+- **Row 413** (a Test's scratchpad loses its drawing): audited, but its full test run is not in.
+- **Row 341** (Submit ends a student's test without asking): audited, but it must be cut again, because a patch in group 4 moves the same button.
+- **Row 49:** cut again, audit next.
 
 ## Notes
 
@@ -159,3 +209,5 @@ Nothing was left out for want of a written verdict. Two groups of fixes are clos
 5. **Bytes** are the lanes' and audits' own measurements, after compression. Groups 2, 3, 5, 6 and 8 include small savings in places, which are not counted here. For groups 10 and 11 I found no count for each fix. The lane measured them only together with the same lane's fixes in groups 2, 3, 5, 6 and 8, plus pull request #925: 302 bytes for a student, 520 for a teacher, all in.
 6. **Row 336** was withdrawn for a few hours while another lane held the row, and audit eight's page still says so. Audit eight had written "take", the other lane has dropped its own version, and the first lane offers the same patch again, unchanged, with a clean full test run.
 7. **Groups 10 and 11:** audit eight did not run the full tests itself on group 10 or on rows 23, 26, 58, 86 and 89. The lane's own full run is clean (22,159 passed, none failed).
+8. **Groups 12 to 16:** I did not try these patches on `main` myself. For group 12, audit nine says all four merge cleanly and that no page downloads more. If pull request #928 lands first, row 20 uses the lane's second version of the same patch.
+9. **Where group 1 to 5 and 7 to 9 stand:** the polish fixes lane put 42 of the 45 rows in eight files, one for each group. Audit nine confirmed that they hold what the audits took. Their full test run was still going at 06:00 UTC. Rows 1, 2 and 25 wait for audit eight's own run (note 3).
