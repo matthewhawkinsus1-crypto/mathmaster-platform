@@ -2,6 +2,22 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## The Action Center sentence, cut again
+
+| Patch | sha256 | Tree | Verdict |
+|---|---|---|---|
+| `ACTION-CENTER-EMPTY-WORDS` | `2e02a29506c3` | `be20cbc8c2e8` | **CONFIRMED**; TAKE once the owner says yes |
+
+**Covers:** `claude/lane-polish-fixes-teacher-data` @ `7f975567f`, on main `44403d0d1fe9` after `ACTION-CENTER-TABLE` (`5cc2b7d3df14`, unchanged). I rebuilt the tree and it is the lane's. It replaces `120a72b2f5b1`, read in the section below. Difference only.
+
+- With no filter chosen the screen now says **"No open actions to show right now."**, the sentence I asked for. The old one is nowhere left in the code, the tests or the notes. The only product change is those words.
+- The note and the new test say why it does not promise that nothing is waiting.
+- 13 tests and the ledger pass. With the wait for grade exports taken out, both the changed test and the new one still go red. The browser journey looks for both sentences.
+
+**Not run again:** the browser journey, which I ran on the cut before this one.
+
+**For the owner:** "When no filter is chosen and the list is empty, may the Action Center say *No open actions to show right now.*?"
+
 ## Top twenty, second set, and one Action Center sentence
 
 | Patch | sha256 | Tree on `06dfdc16382a` | Verdict |
