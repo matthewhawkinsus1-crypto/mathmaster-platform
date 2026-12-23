@@ -2,6 +2,51 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-23: what FOLLOWS a save in Administration
+
+**How:** main `e9327740ce0d`, built, on the shared sealed rig (`41504acce`), with the real server functions and rules on local emulators, project `demo-browser-walk`. The rig said "proved" before a page opened, and nothing outside answered. One made-up teacher, one class, nine made-up students, emptied and made again before each of three runs. 1366x768. Every database record was read before and after each step. Scripts: `slice-patches/polish-top-twenty/checks/after-a-save/`.
+
+**Ranked. None is cut:** the files are other lanes', the integrator's or the server's. Every change waits for the owner's yes.
+
+| Row | Where | What an administrator sees | Embarrassing | File | Smallest change |
+| --- | --- | --- | --- | --- | --- |
+| AF-1 | Administration, any save on Classes & rosters or Accounts & sign-in | The answer appears at the top of the page, out of sight. Create a class: 2,538 px above the window. Reset PIN: 758 px. Grant a teacher: 1,716 px. Refusals too: "9 students are still in this class" is 2,564 px up, so Delete seems to do nothing | yes | `src/components/admin/ClassesAdmin.jsx`, `src/SignInAccess.jsx` | Say it in the corner notice the bell schedule already uses. Row 159 shortens the way on Classes, and does not cure it |
+| AF-2 | Roster migration check, Run migration, in a school with one class | It made a class for every period nobody has: 7 empty "Algebra I" classes with no teacher. The box says a run over a migrated school changes nothing. The check before it says "Classes created 7" and "Nothing was written" together | yes | `functions/accountsFunctions.js`, the migration plan; words in `ClassesAdmin.jsx` | Make a class only for a period that has students. That is a server change. Words alone: "Classes it would create" |
+| AF-3 | Revoke a teacher who has a class | The class and its students keep that teacher, and nothing says so. Edit then shows "No teacher yet", and saving is refused: "Add them under Teachers first". No screen is called Teachers | yes | `src/components/admin/ClassesAdmin.jsx`, `src/SignInAccess.jsx`, the reply in `functions/` | On Revoke, say how many classes and students they still have; mark that teacher in the class list |
+| AF-4 | Archive a class that has students | Its teacher signs in and reads "No classes yet. Create a class in Administration", over a live room that still says "9 need a look". Its student reads "Nothing assigned yet" | yes | Home and the student screens: not this lane's | For the teacher: "Your class was archived by an administrator." |
+| AF-5 | Create a class with a name and period that exist | A second "Geometry, Period 2" is made without a word, and the two cannot be told apart | yes | `src/components/admin/ClassesAdmin.jsx` | Ask once: "There is already a class with this name and period." |
+| AF-6 | Class & Bell Schedule, both saves | Course table: "Course settings saved. Honors preflight now follows these class designations." Bell times: a start with no end, and "Meets" not ticked, is saved in green | yes | `src/app/teacher/controls/classSettingsControls.js`, `src/components/teacher/ClassScheduleSettings.jsx` | Plain words: "Saved." Beside a period with half its times: "Add an end time." |
+| AF-7 | Teacher accounts, Grant teacher access | "someone@nowhere can now sign in as a teacher." A slip in typing is accepted as readily as a good address | no | `src/SignInAccess.jsx` | Refuse an address with no dot after the @ |
+| AF-8 | Classes, Delete on an empty class | Gone on one click. Deactivating a student asks first; this does not | no | `src/components/admin/ClassesAdmin.jsx` | The same second click Deactivate has |
+| AF-9 | Accounts, Save class with nothing changed | "was moved to Algebra I, Period 1", the class they were in, and a line in the audit log | no | `src/SignInAccess.jsx` | Keep Save class off until another class is chosen |
+| AF-10 | Combine with another account | "District ID: changes from 9111366 to 9111366", "0 other assignments only on … are not touched" | no | `src/components/admin/CombineAccountsDialog.jsx` | Leave out a line that says nothing changes |
+
+**What each step wrote to the emulator:**
+
+| Step | Written |
+| --- | --- |
+| Create a class; delete an empty one | the class made, or removed; one audit line each |
+| Delete a class with 9 students | nothing: refused, with the reason |
+| Change the class from Period 1 to Period 4 | the class, and the period on its 9 student records |
+| Move a student; remove from a class; put back | class, teacher and period on that student's record; one audit line each |
+| Deactivate, reactivate a student | status on the record. Their sign-in is refused in plain words, then works again |
+| Archive, restore the class | the class's status only. Students keep the class |
+| Create a student; the same number again | the record and its ID entry; the second is refused |
+| Reset a PIN | the PIN is removed. The student is told "Your teacher reset your PIN. Enter your class code and choose a new one.", and did |
+| Edit a name; edit a district ID | those fields, and an audit line each |
+| Grant, revoke, restore a teacher | the teacher's entry and sign-in. A revoked teacher is signed out and told "That account has been disabled. Ask your school administrator." |
+| Combine two accounts | the retired one is switched off, out of its class and signed out; a merge record; one audit line |
+| Permanently delete a student | the record and its ID entry are gone; one audit line without the name |
+| Course table, Period 1 to Algebra II | one school setting. **No class and no student record changed**, which is what AD-2's sentence says |
+| Bell times, Period 1 at 08:05 | one school setting |
+| Crash reporting on; off and delete | one setting; one audit line each |
+| Run migration | 7 classes (AF-2); one audit line |
+| Backfill record access; Move extension details | an audit line only: this made-up school has no work in it |
+
+**Not walked:** the AI check (it needs an outside service); Google sign-in; the steps of "Students' own assignment controls" after the first; the class-scoped switches; the pre-production reset; repairs on a school that has work in it; accounts combined when both have work.
+
+Three matters about accounts went to the lead by message only.
+
 ## 2026-12-23: audit three on the last four
 
 | Patch | Verdict | State |
@@ -11,13 +56,13 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 | `course-table-says-what-it-does` (AD-2), `08c86981` | TAKE | Waits for the owner's yes |
 | `ai-check-plain-words` (AD-1), `602dee71` | TAKE WITH ONE CHANGE: with no AI key on the server, the reply is itself a command and the open box printed it | Recut: `3cf5c144dbdb07fe6280e696f5ec0ad5228a3f05a7b05dd76f712b9824c437d0`, tree `08434e1873b443174d0c15c11fc4bb6c95ae7b47`, for the difference check |
 
-**The recut:** the audit's one line, and a test that draws the page with the server's own reply (red without the line). Ledger and lint clean. Build, first load and a full suite on it: not run yet.
+**The recut:** the audit's one line, and a test that draws the page with the server's own reply (red without the line). Ledger and lint clean. On main `e9327740ce0d` with `reset-pin-looks-off` (tree `fb70f5a21916ac49f90c8eaa67a530e0e414eda3`): build clean, 0 bytes on the first load and no file changed. Browser check AD1, given the server's own no-key reply: red on main (the command is in view), green with it. The full suite on the two is running.
 
 ## 2026-12-23: AD-8 cut, HELD, NOT DELIVERED YET
 
 `slice-patches/polish-top-twenty/administration/reset-pin-looks-off.patch`, on main `e9327740ce0d`. Waits for the owner's yes. sha256 `f060207cb96bff2a11c9043de1ec79065500556b31518f4ac17d973786a04998`, tree after `4fd4263daed2f55ae9f443a3968cb3e3cfaead5d`. One line of `src/SignInAccess.jsx` (509): "Reset PIN" is drawn faded for a student with no PIN, when it is already switched off. Server functions touched: none.
 
-- **Ran:** its test, red with the fix removed; switch ledger, exit 0. **Not run yet:** build and first load, browser look, full suite.
+- **Ran:** its test, red with the fix removed; switch ledger, exit 0. Build and first load with the AI check recut: clean, 0 bytes. Browser check AD8: red on main (28 of 28 buttons look other than they are), green with it. **Running:** the full suite.
 - **Beside the 13 other patches in that file, both orders, `git apply --3way`:** the source never conflicts with those that apply to this main. The one clash is the ledger record `docs/plans/switch-ledger/src/SignInAccess.jsx.json`; keep both entries. Seven do not apply to this main at all, with or without this one; none of them touches this button.
 
 ## 2026-12-23: audit three on the re-cuts and row 162
@@ -74,7 +119,7 @@ AD-5 to AD-10 and AD-14 are not cut: those two files are the integrator's and th
 | AD-7, second line | `src/SignInAccess.jsx:296` | "the only number grade exports to TEAMS use" | "the only number grade exports use" |
 | AD-7, third line | `src/SignInAccess.jsx:315` and `:325` | "district/SIS student ID", "District/SIS Student ID" | "district student ID", "District student ID" |
 | AD-8 | `src/SignInAccess.jsx:509` | For a student with no PIN, "Reset PIN" is switched off but looks like a live button; only pointing at it says why | **CUT**, held: `reset-pin-looks-off`. Taken back at first, then seen again in the phone pictures |
-| AD-9 | `src/SignInAccess.jsx:670` | the stored name with its underscores removed: "student passcode reset" | A short list of names to words beside the table ("Student PIN reset", "District ID changed"), and the stored name as now for any other. The stored record does not change |
+| AD-9 | `src/SignInAccess.jsx:670` | the stored name with its underscores removed: "sis student id set" | A short list of names to words beside the table ("District ID changed", "Class archived"), and the stored name as now for any other. The stored record does not change |
 | AD-10 | `src/SignInAccess.jsx:326-327` | example text in two empty boxes | Example text in two empty boxes uses invented names. **Already cut by the polish fixes lane**, see below |
 | AD-14 | `src/SignInAccess.jsx:328` and `:472` | "Algebra I — Period 1 · Period 1" | Add the period only when the class's name does not already have it |
 
@@ -96,7 +141,7 @@ AD-5 to AD-10 and AD-14 are not cut: those two files are the integrator's and th
 | AD-6 | Administration, Accounts & sign-in | Teacher accounts come after every student account: about 5,900 pixels down with 28 students. A new administrator adds teachers first | yes | `src/SignInAccess.jsx` | Claim: patches from four lanes there |
 | AD-7 | The same page, top | "Root administration is server-authorized", "permanent erasure", "SIS"; TEAMS named to a district that may not have it | yes | the same | Claim |
 | AD-8 | The same page, a student who never set a PIN | "NO PIN YET" beside a "Reset PIN" button | no | the same | Claim: the button is off but does not look it |
-| AD-9 | The same page, the audit log | "student passcode reset", "student district id changed", in small letters; the buttons say PIN | no | the same | Claim |
+| AD-9 | The same page, the audit log | Stored names in small letters: "sis student id set", "class archived" | no | the same | Claim |
 | AD-10 | The same page, Create student account | The example name in the empty boxes is not an invented one. Kind: a name | yes | the same | The polish fixes lane has it |
 | AD-11 | Anywhere in Administration | No page for the school or district: its name, time zone, terms or number of periods. The bell schedule is only in the teacher's menu, under Setup | yes | none | Claim: a missing page, not a polish patch |
 | AD-12 | Path content coverage, below the table | "The SAT/ACT/TSIA2 action is atomic", "seed package", release names with long codes | yes | `src/components/teacher/PathCoverageAudit.jsx`, `PathReleaseV2Panel.jsx` | Claim: rows 152 and 160 cover the table only |
@@ -230,7 +275,7 @@ Browser checks: `slice-patches/polish-top-twenty/checks/check.mjs` (red on main,
 | AD-5. Administration, Create a class, with no teacher yet | "Add a teacher under Sign-in access before assigning one." No screen has that name: the tab is "Accounts & sign-in". The same at the foot of the page | yes | administrator | `src/components/admin/ClassesAdmin.jsx` | the in-memory test school |
 | AD-6. Administration, Accounts & sign-in | Teacher accounts come after every student account: about 5,900 pixels down with 28 students. A new administrator adds teachers first | yes | administrator | `src/SignInAccess.jsx` | the in-memory test school |
 | AD-7. The same page, top | "Root administration is server-authorized", "permanent erasure", "SIS"; TEAMS named to a district that may not have it | yes | administrator | the same | the in-memory test school |
-| AD-9. The same page, the audit log | "student passcode reset", "student district id changed", in small letters; the buttons say PIN | no | administrator | the same | the in-memory test school |
+| AD-9. The same page, the audit log | Stored names in small letters: "sis student id set", "class archived" | no | administrator | the same | the in-memory test school |
 | AD-10. The same page, Create student account | The example name in the empty boxes is not an invented one. Kind: a name | yes | administrator | the same | the in-memory test school |
 | AD-11. Anywhere in Administration | No page for the school or district: its name, time zone, terms or number of periods. The bell schedule is only in the teacher's menu, under Setup | yes | administrator | none | the in-memory test school |
 | AD-12. Path content coverage, below the table | "The SAT/ACT/TSIA2 action is atomic", "seed package", release names with long codes | yes | administrator | `src/components/teacher/PathCoverageAudit.jsx`, `PathReleaseV2Panel.jsx` | the in-memory test school |
@@ -243,3 +288,13 @@ Browser checks: `slice-patches/polish-top-twenty/checks/check.mjs` (red on main,
 | AD-18. Administration, Accounts & sign-in and AI health, phone size | Long paragraphs are centred | no | administrator | `src/SignInAccess.jsx, AssignmentAiHealth.jsx` | the in-memory test school |
 | AD-19. Administration, Accounts & sign-in, phone size | 28 students make a page 16,708 px long | yes | administrator | `src/SignInAccess.jsx` | the in-memory test school |
 | AD-20. Administration, Path content coverage, phone size | Code names break inside words | yes | administrator | `src/components/teacher/PathCoverageAudit.jsx` | the in-memory test school |
+| AF-1. Administration, any save on Classes & rosters or Accounts & sign-in | The answer appears at the top of the page, out of sight. Create a class: 2,538 px above the window. Reset PIN: 758 px. Grant a teacher: 1,716 px. Refusals too: "9 students are still in this class" is 2,564 px up, so Delete seems to do nothing | yes | administrator | `src/components/admin/ClassesAdmin.jsx`, `src/SignInAccess.jsx` | the made-up school on the emulator rig |
+| AF-2. Roster migration check, Run migration, in a school with one class | It made a class for every period nobody has: 7 empty "Algebra I" classes with no teacher. The box says a run over a migrated school changes nothing. The check before it says "Classes created 7" and "Nothing was written" together | yes | administrator | `functions/accountsFunctions.js`, the migration plan; words in `ClassesAdmin.jsx` | the made-up school on the emulator rig |
+| AF-3. Revoke a teacher who has a class | The class and its students keep that teacher, and nothing says so. Edit then shows "No teacher yet", and saving is refused: "Add them under Teachers first". No screen is called Teachers | yes | administrator | `src/components/admin/ClassesAdmin.jsx`, `src/SignInAccess.jsx`, the reply in `functions/` | the made-up school on the emulator rig |
+| AF-4. Archive a class that has students | Its teacher signs in and reads "No classes yet. Create a class in Administration", over a live room that still says "9 need a look". Its student reads "Nothing assigned yet" | yes | administrator | Home and the student screens: not this lane's | the made-up school on the emulator rig |
+| AF-5. Create a class with a name and period that exist | A second "Geometry, Period 2" is made without a word, and the two cannot be told apart | yes | administrator | `src/components/admin/ClassesAdmin.jsx` | the made-up school on the emulator rig |
+| AF-6. Class & Bell Schedule, both saves | Course table: "Course settings saved. Honors preflight now follows these class designations." Bell times: a start with no end, and "Meets" not ticked, is saved in green | yes | administrator | `src/app/teacher/controls/classSettingsControls.js`, `src/components/teacher/ClassScheduleSettings.jsx` | the made-up school on the emulator rig |
+| AF-7. Teacher accounts, Grant teacher access | "someone@nowhere can now sign in as a teacher." A slip in typing is accepted as readily as a good address | no | administrator | `src/SignInAccess.jsx` | the made-up school on the emulator rig |
+| AF-8. Classes, Delete on an empty class | Gone on one click. Deactivating a student asks first; this does not | no | administrator | `src/components/admin/ClassesAdmin.jsx` | the made-up school on the emulator rig |
+| AF-9. Accounts, Save class with nothing changed | "was moved to Algebra I, Period 1", the class they were in, and a line in the audit log | no | administrator | `src/SignInAccess.jsx` | the made-up school on the emulator rig |
+| AF-10. Combine with another account | "District ID: changes from 9111366 to 9111366", "0 other assignments only on … are not touched" | no | administrator | `src/components/admin/CombineAccountsDialog.jsx` | the made-up school on the emulator rig |

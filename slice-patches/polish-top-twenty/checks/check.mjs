@@ -157,6 +157,34 @@ const CHECKS = {
     const [words, times] = [await said.first().innerText(), await said.count()];
     return [top < 768 && !nothing && times === 1, `"${words}" is ${top}px down, said ${times} time; "No failures have been reported.": ${nothing ? 'also said' : 'not said'}`];
   },
+  AD1: async (page) => {
+    // The server's own reply when it holds no AI key, answered on this machine: no command may be in the open box.
+    await page.route('**/src/services/assignmentAiService.js*', async (route) => {
+      const answer = await route.fetch();
+      const body = await answer.text();
+      const reply = { ok: false, stage: 'secret', requestedModel: 'made-up', code: 'failed-precondition', message: 'OPENAI_API_KEY is not readable by this deployment. Set it with: firebase functions:secrets:set OPENAI_API_KEY' };
+      const changed = body.replace(/export const runAssignmentAiSelfTest\b/, `export const runAssignmentAiSelfTest = async () => (${JSON.stringify(reply)}); const unusedSelfTest`).replace(/export async function runAssignmentAiSelfTest\b/, `export const runAssignmentAiSelfTest = async () => (${JSON.stringify(reply)}); async function unusedSelfTest`);
+      if (changed === body) throw new Error('the check was not found: nothing was answered');
+      return route.fulfill({ response: answer, body: changed });
+    });
+    await app(page, '&rootAdmin=1');
+    await page.getByRole('button', { name: 'Administration', exact: true }).first().click();
+    await page.getByRole('tab', { name: /AI health/i }).click();
+    await page.getByRole('button', { name: /Run AI connection check|Check the AI now/ }).click();
+    await page.getByText(/is not usable right now|is not working right now/).waitFor();
+    const text = await page.getByRole('tabpanel').innerText();
+    const seen = text.match(/firebase|OPENAI_API_KEY|secrets:set/g) || [];
+    return [!seen.length, seen.length ? `in view: ${[...new Set(seen)].join(', ')}` : 'an answer in words, no command in view'];
+  },
+  AD8: async (page) => {
+    await app(page, '&rootAdmin=1');
+    await page.getByRole('button', { name: 'Administration', exact: true }).first().click();
+    await page.getByRole('tab', { name: /Accounts/ }).click();
+    await page.getByRole('button', { name: 'Reset PIN' }).first().waitFor();
+    const wrong = await page.getByRole('button', { name: 'Reset PIN' }).evaluateAll((all) => [all.length, all.filter((b) => b.disabled !== (Number(getComputedStyle(b).opacity) < 1)).length, all.filter((b) => b.disabled).length]);
+    await page.getByRole('button', { name: 'Reset PIN' }).first().scrollIntoViewIfNeeded();
+    return [wrong[1] === 0 && wrong[2] > 0, `${wrong[0]} buttons, ${wrong[2]} off, ${wrong[1]} look other than they are`];
+  },
   160: async (page) => {
     await app(page, '&rootAdmin=1');
     await page.getByRole('button', { name: 'Administration', exact: true }).first().click();

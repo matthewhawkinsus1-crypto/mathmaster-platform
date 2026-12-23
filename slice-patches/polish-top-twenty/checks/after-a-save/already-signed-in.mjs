@@ -1,0 +1,22 @@
+export default async ({asStaff,asStudent,inside,step,said,school,ROOT,TEACHER,shot,open})=>{
+ const S1='9111366',S2='9121366';
+ const q=await asStudent(S1,'4826',school.classCode);await inside(q);await q.waitForTimeout(3000);
+ const r=await asStudent(S2,'4826',school.classCode);await inside(r);await r.waitForTimeout(3000);
+ const p=await asStaff(ROOT);await p.getByRole('button',{name:'Administration',exact:true}).first().click();await p.waitForTimeout(2500);
+ const tab=async t=>{await p.getByRole('tab',{name:t}).click();await p.waitForTimeout(2500);};
+ const see=async x=>{await x.reload();await x.waitForTimeout(6000);return (await x.locator('body').innerText()).replace(/\s+/g,' ').slice(0,260);};
+ await tab(/Accounts/);
+ const acct=id=>p.locator('main div').filter({hasText:`MathMaster ID ${id}`}).filter({has:p.getByRole('button',{name:'Reset PIN'})}).last();
+ await step(p,'reset the PIN of a student who is signed in now',async()=>{await acct(S1).getByRole('button',{name:'Reset PIN'}).click();});
+ await step(p,'that student, still at the same Chromebook, reloads',()=>see(q));
+ await step(p,'save a class from the accounts page',async()=>{await acct('9131366').getByRole('button',{name:'Save class'}).click();});
+ await step(p,'combine two accounts for real',async()=>{await acct(S1).getByRole('button',{name:/Combine/}).click();await p.waitForTimeout(800);const d=p.getByRole('dialog');await d.locator('select').first().selectOption(S2);await d.locator('input').first().fill(S1);await d.locator('button[type=submit]').click();await p.waitForTimeout(2500);const t=(await d.innerText()).replace(/\s+/g,' ').slice(480,2200);await d.locator('input[type=checkbox]').last().check();await d.getByRole('button',{name:/^Combine/}).last().click();await p.waitForTimeout(4000);return t;});
+ await step(p,'the retired account, signed in elsewhere, reloads',()=>see(r));await shot(r,'retired-student');
+ const t=await asStaff(TEACHER);await t.waitForTimeout(2500);
+ const trow=e=>p.locator('main div').filter({has:p.getByText(e,{exact:true})}).filter({has:p.getByRole('button',{name:/Revoke|Restore/})}).last();
+ await step(p,'revoke a teacher who is signed in now',async()=>{await trow(TEACHER).getByRole('button',{name:'Revoke'}).click();});
+ await step(p,'that teacher reloads',()=>see(t));await shot(t,'teacher-revoked-reload');
+ await step(p,'the revoked teacher signs in afresh',async()=>{const x=await open();await x.getByRole('tab',{name:/teacher/i}).or(x.getByRole('button',{name:/teacher/i})).first().click();if(!await x.locator('input[type=password]').isVisible().catch(()=>false))await x.getByRole('button',{name:/password|email/i}).first().click();await x.locator('input[type=email]').fill(TEACHER);await x.locator('input[type=password]').fill('emulator-only-password');await x.locator('.mm-login__submit').click();await x.waitForTimeout(5000);const m=await said(x);await shot(x,'teacher-revoked');return m;});
+ await step(p,'the class of the revoked teacher, edit',async()=>{await tab(/Classes/);await p.getByRole('button',{name:'Edit',exact:true}).first().click();const sel=p.locator('main label').filter({hasText:/^\s*TEACHER OF RECORD/}).locator('select');return `list: ${(await sel.locator('option').allInnerTexts()).join(' | ')}; chosen value now: "${await sel.inputValue()}"`;});
+ await step(p,'and save it without touching the teacher',async()=>{await p.getByRole('button',{name:'Save changes'}).click();});
+};
