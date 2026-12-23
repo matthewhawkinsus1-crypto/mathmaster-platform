@@ -21,9 +21,20 @@ The lanes lead's rule of 07:46 UTC: a patch is not delivered until the browser c
 - **Tree:** main `2e9ff54b9927`, P18's `MathToolsLab.jsx`, and this lane's 15 waiting patches: `9b9f0849a33838b9f0dddb0d7994ac22350ddc18`. 
 - **Main's side:** cited, not run here: CI's run 51261092933 on exactly `2e9ff54b9927`, a success with no failed job. A check that is red on the stack will be run on main here too.
 - **The planner** (`scripts/ci-changed-areas.mjs`) would run ten of the fourteen workflows for these files, whole. The single-tool checks in them follow after the first list.
-- **How:** CI's own commands, by the shared rig's runner, inside the sealed network.
-- **First pass (stopped at its two-hour limit):** 26 passed, 3 red: two from the print patch above, and one screen, the secure exam's start, that could not open in three checks. That screen is the rig's doing: its port 5199 serves its own config, not the stubbed one CI starts. With CI's config beside the rig it opens and passes. Everything runs again on the tree with the recut, `02b03e62b5e6ef343d1302580588576e45fb9cb6`.
-- **Which:** every check that opens a screen these patches touch. Checks of single maths tools come second.
+- **Now, all of it:** with the shared runner's `ci.mjs` (`claude/lane-safari-firefox-walk` at `896cbc2f7`), which runs CI's own jobs: 80 jobs, 242 commands, on the tree with the recut, `02b03e62b5e6ef343d1302580588576e45fb9cb6`. Started 10:00 UTC.
+- **First pass, replaced by this one** (old tree, older runner, stopped at its two-hour limit): 26 passed, 3 red. Two were the print patch above. In three checks one screen, the secure exam's start, could not open: the older runner served its own config on port 5199, not the stubbed one CI starts. With CI's config it opens and passes.
+
+### Existing checks these patches edit
+
+Two of the fifteen patches edit five files; the other thirteen edit none.
+
+| Patch | File and line | Old | New | Main's own copy on the patched code |
+| --- | --- | --- | --- | --- |
+| `path-coverage-words` | `tests/platform/pathReleaseV2AdminWiring.test.mjs:146` | finds the block by "Deprecated: one-shot course refresh" | "Older way: refresh one course at once" | exit 1, that one test |
+| `path-coverage-words` | `tests/platform/teacherScreensAccessibility.test.mjs:149` | "Accommodation delivery by tool" | "Supports each kind of question offers" | exit 1, that one test |
+| `math-tools-opens-on-its-list` | `tests/platform/accessibilityCertificationContract.test.mjs:155`, `:481`, `:484`, `:485` | a comment | the comment, and three asserts added; none removed | exit 0 |
+| `math-tools-opens-on-its-list` | `tests/browser/accessibilityTeacherScreens.mjs:381` to `:397` | relies on the Lab opening its first tool | picks the Transformations Lab from the list and opens "Technical details", so the same things are audited | not run yet |
+| `math-tools-opens-on-its-list` | `tests/browser/workViewOpenerCover.mjs:222` | closes the first tool's Work View | picks that tool, then closes it | not run yet |
 
 ## 2026-12-23: AF-14, HELD; the 11-byte recut is TAKEN BACK
 
