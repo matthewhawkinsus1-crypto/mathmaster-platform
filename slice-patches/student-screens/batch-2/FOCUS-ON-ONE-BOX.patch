@@ -1,6 +1,6 @@
-From f34286be0ff9c89816cbc63f8bc1526144916280 Mon Sep 17 00:00:00 2001
+From 417d7408ea490b6b90f28335cb2fbe3296aa8f4e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 05:41:59 +0000
+Date: Wed, 23 Dec 2026 10:18:26 +0000
 Subject: [PATCH] No "Focus on" under a question with one box
 
 First seen by the solver design lane. Waits for the owner's yes.
@@ -35,20 +35,21 @@ index 000000000..b0a4d1eba
 +
 +Held by `tests/platform/studentWords.test.mjs` and `tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index abb21f7f4..84b42c1e3 100644
+index eea6d80e9..d06b4593e 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -1,4 +1,5 @@
+@@ -1,5 +1,6 @@
  [
+ {"key":"0795f0fe0c927f5f","at":"+208,4","box":"b","what":"Classwork notes: +const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')"},
 +{"key":"0977152ac8a1f848","at":"+2632,2","box":"a","what":"NEEDS THE OWNER'S YES: the focus line is named only where there is another part to rule out (notes/student-screens-focus-on.md)"},
  {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
  {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
- {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"}
+ {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 361b41612..212b8e9a8 100644
+index 743d586d3..5230032a3 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
-@@ -2629,7 +2629,8 @@ function QuestionEngineBody({
+@@ -2635,7 +2635,8 @@ function QuestionEngineBody({
          ? closedAttemptText({ maximumAttempts: resolvedMaximumAttempts, reviewAvailable: reviewAvailable && feedbackOpen, allowReplacement: Boolean(resolvedActivityPolicy?.allowReplacement) })
          : missOutcomeText(remainingAttempts)))
      : '';

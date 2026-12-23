@@ -212,6 +212,18 @@ Checked against main `e9327740ce0d`, the rows' HELD BY words, and 1,083 patch fi
 
 **Looked at and not taken:** 231, 232, 233, 318, 322, 324, 325 and the open halves of 166 and 256 are drawn from `src/app/student` or `src/App.jsx` (the integrator's). 236 is in `SecureExamContainer.jsx`, where three lanes already are. 237 and 238 are Recovery. 387 is held: `LC-SHARED-DEVICE.patch`, `claude/lane-live-challenge-game-design`. The white letters A to D on My Math Path are held: `A11Y-K`. 343 is question content.
 
+## On the new main, `c9734b4b6bbe` (10:20 UTC, 23 December)
+
+Everything lower on this page that names a tree or a test result was measured on `2e9ff54b9927` and is evidence for that base only.
+
+- **24 of the 26 apply unchanged**, same file and same sha256.
+- **Two are re-cut**, because main moved the ledger record of `src/QuestionEngine.jsx`. Their code and test lines are the same as before:
+  - ROW-23-ONE-CONTINUE: sha256 `a28a9fdc66881fa13b80888d13768dac54948a5d9ac63082fbd3459b71c37705`, tree `01cbfbb1d39c`, ledger exit 0
+  - FOCUS-ON-ONE-BOX: sha256 `361e576e52fbab4834197f21687feca9c7a93c4f0fd28c4694a0e589e2103a1d`, tree `d096ac80140a`, ledger exit 0
+- **Of the files the patches touch, two moved:** `src/QuestionEngine.jsx` and its ledger record.
+- **All 26 stacked:** tree `1d9a9f03f292`, ledger exit 0, lint exit 0, and the same changed lines in `src` and `tests` as the old stack.
+- **Not yet run on this base:** the platform suite, `tests/tools`, CI's browser jobs, first-load bytes. No patch is READY here until they have.
+
 ## Checks my patches edit
 
 Every existing test or CI check that any of the 26 patches edits, with old and new expectation and the exit code of main's own copy: [edited-checks.md](polish-student-screens/edited-checks.md).
