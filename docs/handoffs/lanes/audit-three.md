@@ -2,6 +2,47 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Assignments and Library, six; the live room's count again; EV-1's third cut (23 December 2026, main `c9734b4b6bbe`)
+
+### Assignments and Library
+
+**Covers:** branch `claude/lane-polish-fixes-assignments-library`, folder `slice-patches/assignments-library/`, each on main `c9734b4b6bbe`. I rebuilt every tree from scratch, and all six are the lane's.
+
+| Patch | sha256 | Tree | Verdict |
+| --- | --- | --- | --- |
+| `HELD-LIBRARY-OPENS-ITS-LESSON` | `9b1d4eb99148` | `978200b01e06` | **TAKE once the owner says yes**; held |
+| `EXIT-TICKET-TIMING-ENDS` (was `864c9a38683a`) | `ec991bd71a07` | `efa091c98108` | **CONFIRMED** |
+| `EXIT-TICKET-BACK-UNTIMED` (was `2d3fe252e63e`) | `6b1f5f8e345f` | `e35e0f26dc97` | **CONFIRMED** |
+| `REVIEW-ASKS-FIRST` (was `2fc0674915e5`) | `82de1151c609` | `76e8280ab665` | no line differs |
+| `REVIEW-TITLE-ONCE` (was `e367349e2095`) | `a7e0900e8d42` | `6f874aee36da` | no line differs |
+| `ASSIGNMENT-MENU-FITS` (was `c6cbdd515e64`) | `8303e9a1fd55` | `4c878ea55ced` | four lines differ, a journey's letter, L to M |
+
+**The last three were read by another audit.** I say only that the new files are the old ones; that audit's verdicts are its own. **All six wait** for `tests/platform`, `tests/tools`, the plain checks and CI's browser jobs on this main, which the lane has queued.
+
+**Question for the owner:** "When a teacher presses a lesson's title in the Library, may Assignments open on that lesson, and say *Opened from Library · not given to this class* when the chosen class does not have it?"
+
+**The two cases the lane had not driven, both right** (made-up school, 1366 by 768, blocked and logged):
+
+- **A class chosen, the lesson opened, Assign pressed, then Cancel:** the lesson is shown once throughout, beside the class's own, with the sentence above it. After Cancel its card has the keyboard again. The same for two Library copies and for a lesson of another class.
+- **An old search left in Assignments:** it is cleared, and the lesson has the keyboard. Main shows an empty list.
+- One small thing: after "Clear filter" the keyboard's place is lost, because the button goes. I did not check main for this.
+
+**The edited expectation**, `teacherScreensAccessibility.test.mjs`: main's copy is red in that one test, and the new one is as strict, with the lesson's id added. Red when the title, or the row, does not name the lesson.
+
+**What I ran on it:** 128 related tests, 0 fail; six breaks, all red; first load by content 0 bytes on every page. Switch ledger: exit 0 on each of the six.
+
+### `live-room-counts-answers`, cut again: CONFIRMED, once the owner says yes
+
+`1b46c1f8bf5a` (was `4a231824eb27`), at `0630abf64`; tree of the four `8c124eb8b8f5`, the lane's. My change is in, word for word, with a test that is red with the old reason. **The ledger exits 0 for the four together, but 1 for this patch over the three beneath it** (three changes with no box, one record gone). So land the four at once, or cut its records again. In the section below I wrote that the lane had not named an edit in `grades-caught-up`; it is named in the patch's own note, and only the message left it out.
+
+### `EV-1`, third cut: CONFIRMED, off
+
+`fefc762d6abd` (was `a090a58c1e0d`), at `ac1589527`; tree on `e9327740c` `21349ab4a8fc`, and all five on `2e9ff54b9927` `01ed715d54c4`, both the lane's. The other four files are the same bytes.
+
+- Behind the switch, "19 of 12 usable pieces of evidence" becomes a sentence that says what is counted and what is missing, and the learning profile is made to fit a phone. **The words are the owner's.** Switched off, the build is main's byte for byte, 784 files.
+- Its tests: 18 pass, 0 fail; four breaks, all red; ledger exit 0. The list of files that may ask the switch gains one file, named, and still refuses every other.
+- **It does not apply on the new main `c9734b4b6bbe`:** `EV-1` clashes in one planning document and `EV-1-VITE` in `vite.config.js`. `CR-1` and its `-VITE` part apply by themselves.
+- **Not run by me:** the page on a phone with the switch on, which the lane says was red before this cut; the full suite, rules, emulators and CI's browser checks, which the lane still owes.
 ## New-teacher lane: the edited Grades check, the live room, the bell schedule (23 December 2026)
 
 **Covers:** branch `claude/lane-review-teacher-first-hour` at `edbf1b800`. Read and run on main `2e9ff54b9927`, the five in the lane's order. All six also apply clean on the new main `c9734b4b6bbe`; the last column is my tree there.
