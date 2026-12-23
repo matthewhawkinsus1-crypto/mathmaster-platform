@@ -61,7 +61,7 @@ Each browser check is a case in `tests/browser/teacherWorkflow/assignmentChromeJ
 
 | Patch | Base | sha256 | Tree it gives |
 | --- | --- | --- | --- |
-| `ANSWER-BOX-EMPTY-UNDER-EXAMPLE` | main `870b3d781` | `c404ae20e6dcd1a62e6bc8fc5c2c6cceb79c9291cbd07bb960741222917b3b9c` | `2236788223b22499bf6ca76e71b52e609fe9d092` |
+| `ANSWER-BOX-EMPTY-UNDER-EXAMPLE` | main `870b3d781` | `0887c1caa53e8befecc1a4e39fff39cf8fa36bc98bd2d8bf9cbd8c9c681ffd65` | `cae02a5eca5334cc34f7ab801d5757eb1e3e0db2` |
 | `MODELING-LAB-TEACHER-LINE-CHECK` (a test only) | `COMBINED-SEVEN`'s tree, `414a60f53a6c` | `c1906d45a819c504185a068a03794bd67a1ce31f0b818ac145cc5dbac0de1b5b` | `b5bb5ed5949062280f975fde56e84d056c34092f` |
 
 ### `ANSWER-BOX-EMPTY-UNDER-EXAMPLE` (polish walk row 13)
@@ -74,10 +74,10 @@ It is not part of `COMBINED-SEVEN`; it applies on top of it with `git am -3`.
 
 | Check, on its own tree | Result |
 | --- | --- |
-| Full platform suite, run alone | 22,110 run: 22,108 pass, 0 fail, 2 skipped, exit 0 |
+| Full platform suite, run alone, before the test page was mended | 22,110 run: 22,108 pass, 0 fail, 2 skipped, exit 0 |
 | Browser case `emptyAnswerBox`, at 768 and 633, with what Chromium's accessibility tree says of each box | 8 pass |
 | `studentAccessibleNames`, laptop and phone | 118 pass, as on main |
-| Forced colours, laptop | **Running on 23 December, no failures so far. Not for audit until this line has its result** |
+| Forced colours, laptop | 192 pass. One scene, `math-box-placeholder`, could not be reached: it audits the sample in a box this patch empties. That test question now has words of its own. **Being run again; not for audit until this line has its result** |
 | Each of four parts of the new tie taken out by hand | A test fails each time |
 | First load, by content | 0 bytes; no file's content changed |
 | Switch ledger; lint | Exit 0; clean |
