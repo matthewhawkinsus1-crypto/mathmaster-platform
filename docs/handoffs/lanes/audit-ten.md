@@ -18,7 +18,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | SOLVELITERAL-KEEPS-ITS-KEY `c191d80d85c5…` | **TAKE**. Its count tool is with audit four |
 | PRECALCULUS-E-EXACT-ANSWERS `be561ffd8fba…` | **TAKE WITH CHANGES**, switch off: two ways a wrong answer is marked right |
 | GEOMETRY-B2-PROOF-LINES `03cce235b997…` | **TAKE** for the marking, switch off |
-| Tool-sample 3 `e16f4b2a35d3…`, 4 `48b6d2a6d1f6…`, 5 `8e2a95de0e18…`, 7 `07c0d108f9d5…` | **TAKE**, once a full run is clean. 5: count stored keys first. 7: the owner decides |
+| Tool-sample 3 `e16f4b2a35d3…`, 4 `48b6d2a6d1f6…` | **TAKE**, final. My full run on 1, 3 and 4 together on main `06dfdc163`, tree `5a9c1ec4f4e4`: 22,178 tests, 22,176 pass, 0 fail, 2 skipped |
+| Tool-sample 5 `8e2a95de0e18…`, 7 `07c0d108f9d5…` | **TAKE**, once a full run is clean. 5: count stored keys first. 7: the owner decides |
 | Tool-sample 6, IMPORT-REFUSES-ANOTHER-CURVE, second cut `8070c04f596f…` | **TAKE WITH CHANGES**: the code is right; one line of its own test fails |
 | Tool-sample 8, count of fraction-sum keys `14dcf0f94d66…` | What it counts is right. Whether it may be run is audit four's verdict |
 | GEOMETRY-A6-SHAPES-SWITCH `5fc176f828f8…`, on GEOMETRY-B2 | **TAKE** for the marking, both switches off |
@@ -755,8 +756,8 @@ None has a switch, and none marks stored work again. The lane's full runs had no
 
 | Patch | Verdict |
 |---|---|
-| 3 LITERAL-SAME-ALGEBRA, second cut `e16f4b2a35d3…` | **TAKE**, once a full run is clean |
-| 4 CAPITALS-COUNT, third cut `48b6d2a6d1f6…`, needs 3 | **TAKE**, once a full run is clean |
+| 3 LITERAL-SAME-ALGEBRA, second cut `e16f4b2a35d3…` | **TAKE**, final |
+| 4 CAPITALS-COUNT, third cut `48b6d2a6d1f6…`, needs 3 | **TAKE**, final |
 | 5 FRACTION-SUMS-KEEP-THEIR-ORDER `8e2a95de0e18…` | **TAKE**, once a full run is clean and the stored keys are counted |
 | 6 IMPORT-REFUSES-ANOTHER-CURVE `5cd569f9e43c…`, needs 2 | **TAKE WITH CHANGES** |
 | 7 FUNCTION-QUOTIENT-KEEPS-ITS-ORDER `07c0d108f9d5…` | **TAKE**, once a full run is clean and the owner says yes |
