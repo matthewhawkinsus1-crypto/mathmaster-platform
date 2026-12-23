@@ -1,0 +1,3 @@
+[
+{"key":"04de504e7478836e","at":"+31,8","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."}
+]

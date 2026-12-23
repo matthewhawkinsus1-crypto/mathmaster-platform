@@ -267,11 +267,16 @@ types) use the tool response through `answerState.toolResponse`.
 
 A submission captured by a client built before this contract (still waiting in
 a Chromebook's offline queue) carries the old opaque string for a surface that
-now expects a tool response. It is **not** lost and **not** rejected: it takes
-the bounded client path every such submission took before, and the record says
-why (`serverGradingReason: 'legacy-unstructured-response'`). The same applies to
-a structured question type whose response does not match its grader's
-expected shape.
+now expects a tool response. It is **not** lost and **not** marked: it is held
+for a teacher (`NEEDS_REVIEW`, reason `legacy-unstructured-response`), nothing
+is written, no try is spent, and the device keeps the work. The same applies to
+a structured question type whose response does not match its grader's expected
+shape.
+
+The rule behind it (`deviceVerdictRefusal` in `submissionIngestion.mjs`): the
+device's own verdict is recorded only for a question the server holds and has no
+grader or key for. For every other question the server decides, and work it
+cannot read earns nothing.
 
 ## 5. Question Families
 
@@ -356,14 +361,17 @@ operation produces; the credit is then recomputed and applied to the canonical
 record by the same `recordQuestionStep` the browser applied. The client's
 record is not read. A step that fails is an `unverified-step` that earns
 nothing. Randomized honest solves (about 22,000 steps across equations,
-relations and intercepts) give the browser's record exactly. Two cases keep the
-sanitized path (credit capped at 90%, never a correct status): a step queued by
-a client built before step work existed, and a step whose composed expressions
-exceed the server's complexity budget (about 0.5–1% of long relation steps;
-recording it as unverified would strand every later step). The first is the
-forged-envelope path that remains; a teacher-writable switch,
-`settings/serverGrading.requireStepWork`, retires it once old offline queues
-have drained (off by default). Ingestion also stops starting new envelopes 40
+relations and intercepts) give the browser's record exactly. Two kinds of step
+earn nothing without being judged: one queued by a client built before step
+work existed, and one whose composed expressions exceed the server's complexity
+budget (about 0.5–1% of long relation steps). The second still records the
+state it reached (`unchecked-step`), so the work keeps its place, and the steps
+after it earn nothing too until it is back on a state the server checked or on
+the question's own. The final answer is marked as always. The setting
+`settings/serverGrading.requireStepWork`, which used to choose this for the
+first kind, is no longer read. A verified step earns only if it makes progress
+toward a solution (`serverGrading/stepProgress.mjs`, which the workspaces call
+too); one that does not is accepted and earns nothing. Ingestion also stops starting new envelopes 40
 seconds into a call and returns the rest as retryable, so a batch of crafted
 steps cannot time out honest work queued beside it.
 
@@ -1008,11 +1016,8 @@ surfaces, always with a stated reason, and keep the bounded client record:
   response contract strips (`work-key-not-contract-safe`);
 * a balance literal whose workspace cannot be built and whose typed box has no
   `acceptedAnswers` (`mode-not-server-gradable:answerBox`);
-* a response captured by a client built before this change, still in an
-  offline queue (`legacy-unstructured-response`);
-* Step Algebra per-step process credit from a client that does not send the
-  step's raw work, or a step beyond the server's complexity budget (§7); the
-  first retires with `settings/serverGrading.requireStepWork`.
+* Step Algebra steps on a question whose delivered form the server cannot
+  rebuild (the first item).
 
 Specialized subsystems keep their own engines, unchanged: Secure Test Cycle,
 My Math Path and Live Challenge.

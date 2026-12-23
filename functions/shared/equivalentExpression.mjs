@@ -1,8 +1,11 @@
+import { agreesOnFunctionValues } from './functionNotation.mjs';
+import { countingCapitals } from './capitalLetters.mjs';
 import {
   normalizeAlgebraicText,
   parsePolynomial,
   samePolynomial,
 } from './algebraicForm.mjs';
+import { sameFractionSum } from './fractionSums.mjs';
 
 const stripBalancedOuterParens = (value) => {
   let text = String(value ?? '').trim();
@@ -56,7 +59,7 @@ const splitTopLevelQuotient = (value) => {
  * It deliberately refuses equations. Form-sensitive tasks such as factoring,
  * vertex form, or slope-intercept form should not opt into this grading mode.
  */
-export const sameEquivalentExpression = (left, right, tolerance = 1e-6) => {
+const sameEquivalentExpressionAsProducts = (left, right, tolerance = 1e-6) => {
   const leftText = String(left ?? '');
   const rightText = String(right ?? '');
   if (!leftText.trim() || !rightText.trim()) return false;
@@ -68,6 +71,9 @@ export const sameEquivalentExpression = (left, right, tolerance = 1e-6) => {
     return samePolynomial(leftPolynomial, rightPolynomial, tolerance);
   }
 
+  const sums = sameFractionSum(leftText, rightText, tolerance);
+  if (sums !== undefined) return sums;
+
   const leftQuotient = splitTopLevelQuotient(leftText);
   const rightQuotient = splitTopLevelQuotient(rightText);
   if (!leftQuotient || !rightQuotient) return false;
@@ -75,5 +81,11 @@ export const sameEquivalentExpression = (left, right, tolerance = 1e-6) => {
   return samePolynomial(leftQuotient.numerator, rightQuotient.numerator, tolerance)
     && samePolynomial(leftQuotient.denominator, rightQuotient.denominator, tolerance);
 };
+
+const sameEquivalentExpressionAsRead = countingCapitals(sameEquivalentExpressionAsProducts);
+
+export const sameEquivalentExpression = (left, right, tolerance = 1e-6) => (
+  sameEquivalentExpressionAsRead(left, right, tolerance) && agreesOnFunctionValues(left, right, (a, b) => sameEquivalentExpressionAsRead(a, b, tolerance))
+);
 
 export default sameEquivalentExpression;

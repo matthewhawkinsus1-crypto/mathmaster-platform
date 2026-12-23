@@ -2065,7 +2065,10 @@
               "label": "An equation for the total value of the blend",
               "answer": "8x + 12y = 190",
               "inputProfile": "equation",
-              "equivalence": "polynomialRelation"
+              "equivalence": "polynomialRelation",
+              "acceptedAnswers": [
+                "8x + 12y = 9.5(x + y)"
+              ]
             },
             {
               "id": "x",

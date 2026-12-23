@@ -931,28 +931,28 @@
               "label": "$168^{8/5}$ ≈ (nearest whole number)",
               "answer": "3635",
               "inputProfile": "number",
-              "numericTolerance": 1
+              "numericTolerance": 0.5
             },
             {
               "id": "quotient",
               "label": "$146{,}230 \\div 168^{8/5}$ ≈ (nearest tenth)",
               "answer": "40.2",
               "inputProfile": "number",
-              "numericTolerance": 0.1
+              "numericTolerance": 0.05
             },
             {
               "id": "mass",
               "label": "M ≈ (kilograms, nearest whole number)",
               "answer": "472",
               "inputProfile": "number",
-              "numericTolerance": 1
+              "numericTolerance": 0.5
             },
             {
               "id": "cyp",
               "label": "For B = 80 kilograms, M ≈ (kilograms, nearest whole number)",
               "answer": "380",
               "inputProfile": "number",
-              "numericTolerance": 1
+              "numericTolerance": 0.5
             }
           ],
           "hints": [
@@ -1008,7 +1008,7 @@
           ],
           "dok": 2,
           "difficultyBand": 3,
-          "prompt": "Simplify expressions with rational exponents. Simplify $y^{1/7}\\cdot y^{4/7}$ and $x^{-2/3}$; a simplified answer has no negative exponents and no fractional exponent in a denominator. Then simplify $x^{1/5}\\cdot x^{2/5}$ and $y^{-3/4}$.",
+          "prompt": "Simplify expressions with rational exponents. Simplify $y^{1/7}\\cdot y^{4/7}$ and $x^{-2/3}$; a simplified answer has no negative exponents and no fractional exponent in a denominator. Then simplify $x^{1/5}\\cdot x^{2/5}$ and $y^{-3/4}$. Use fraction exponents, not roots.",
           "directionSteps": [
             "Add the exponents of the first product.",
             "Rewrite the second power with a positive exponent.",
@@ -1123,14 +1123,14 @@
           "responses": [
             {
               "id": "power16",
-              "label": "⁶√16 as a power of 2",
+              "label": "⁶√16 as a power of 2, with the exponent in lowest terms",
               "answer": "2^(2/3)",
               "inputProfile": "expression",
               "gradingMode": "simplestRadicalForm"
             },
             {
               "id": "quotient",
-              "label": "⁶√16 / ∛2 =",
+              "label": "⁶√16 / ∛2, as a radical",
               "answer": "∛2",
               "inputProfile": "expression",
               "gradingMode": "simplestRadicalForm"
@@ -1210,7 +1210,7 @@
           ],
           "dok": 3,
           "difficultyBand": 4,
-          "prompt": "A conjugate with exponents. Simplify $\\dfrac{y^{1/2} + 1}{y^{1/2} - 1}$ by multiplying by the conjugate of the denominator, and multiply out the numerator. Then simplify $\\dfrac{x^{1/2} - 1}{x^{1/2} + 1}$ the same way.",
+          "prompt": "A conjugate with exponents. Use fraction exponents, not roots. Simplify $\\dfrac{y^{1/2} + 1}{y^{1/2} - 1}$ by multiplying by the conjugate of the denominator, and multiply out the numerator. Then simplify $\\dfrac{x^{1/2} - 1}{x^{1/2} + 1}$ the same way.",
           "directionSteps": [
             "Name the conjugate of the denominator.",
             "Multiply the denominator by its conjugate.",
@@ -1623,7 +1623,7 @@
           "responses": [
             {
               "id": "exponential",
-              "label": "Exponential form",
+              "label": "Exponential form, with a fraction exponent",
               "answer": "x^({{m}}/{{n}})",
               "inputProfile": "expression",
               "gradingMode": "simplestRadicalForm"
@@ -1816,7 +1816,7 @@
           ],
           "dok": 2,
           "difficultyBand": 3,
-          "prompt": "Simplify $ {{k}}x^{-{{a}}/{{n}}} $ so it has no negative exponent and no fractional exponent in a denominator.",
+          "prompt": "Simplify $ {{k}}x^{-{{a}}/{{n}}} $ so it has no negative exponent and no fractional exponent in a denominator. Use fraction exponents, not roots.",
           "directionSteps": [
             "Rewrite with a positive exponent.",
             "Clear the fractional exponent from the denominator."
@@ -1918,14 +1918,14 @@
               "label": "${{B}}^{8/5}$ ≈ (nearest whole number)",
               "answer": "{{P}}",
               "inputProfile": "number",
-              "numericTolerance": 1
+              "numericTolerance": 0.5
             },
             {
               "id": "mass",
               "label": "M ≈ (kilograms, nearest whole number)",
               "answer": "{{M}}",
               "inputProfile": "number",
-              "numericTolerance": 1
+              "numericTolerance": 0.5
             }
           ],
           "hints": [
@@ -1987,7 +1987,7 @@
           ],
           "dok": 2,
           "difficultyBand": 3,
-          "prompt": "Simplify $\\sqrt[{{n}}]{ {{c2}}x^{ {{e}} } }$. Assume $x$ is positive. Reduce the index.",
+          "prompt": "Simplify $\\sqrt[{{n}}]{ {{c2}}x^{ {{e}} } }$. Assume $x$ is positive. Reduce the index. Write the answer as a radical.",
           "directionSteps": [
             "Write the radical with a rational exponent.",
             "Reduce the exponent.",
@@ -2100,7 +2100,7 @@
               "label": "${{b}}^{ {{m}}/{{n}} }$ ≈ (nearest hundredth)",
               "answer": "{{v}}",
               "inputProfile": "number",
-              "numericTolerance": 0.01
+              "numericTolerance": 0.005
             },
             {
               "id": "radical",
@@ -2539,7 +2539,16 @@
               "id": "reduced",
               "label": "⁸√(16x⁴y¹²) as a square root",
               "answer": "√(2xy^3)",
-              "inputProfile": "expression"
+              "inputProfile": "expression",
+              "acceptedAnswers": [
+                "√(2y^3x)",
+                "√(xy^3*2)",
+                "√(x*2y^3)",
+                "√(y^3*2x)",
+                "√(y^3*x*2)",
+                "√(2(xy^3))",
+                "y√(2xy)"
+              ]
             },
             {
               "id": "simplified",
@@ -3047,7 +3056,7 @@
           ],
           "dok": 2,
           "difficultyBand": 3,
-          "prompt": "Simplify $ {{k}}x^{-{{a}}/{{n}}} $ so it has no negative exponent and no fractional exponent in a denominator.",
+          "prompt": "Simplify $ {{k}}x^{-{{a}}/{{n}}} $ so it has no negative exponent and no fractional exponent in a denominator. Use fraction exponents, not roots.",
           "directionSteps": [
             "Rewrite with a positive exponent.",
             "Clear the fractional exponent from the denominator."

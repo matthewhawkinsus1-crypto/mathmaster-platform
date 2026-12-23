@@ -50,6 +50,7 @@ export const OPERATOR_TOOLS = Object.freeze({
   'scripts/profile-live-challenge-standings.mjs': 'emulator',
   'scripts/purge-district-accounts.mjs': 'refuses',
   'scripts/purge-district-data.mjs': 'refuses',
+  'scripts/count-leftover-accounts.mjs': 'refuses',
   'scripts/purge-students.mjs': 'refuses',
   // An offline dry run from the lesson file, which writes its report under
   // recovery-reports/ (git-ignored) in this repository: not run here, so the
@@ -61,6 +62,7 @@ export const OPERATOR_TOOLS = Object.freeze({
   'scripts/report-classroom-regrade-candidates.mjs': 'refuses',
   'scripts/report-grader-gaps-2-regrade.mjs': 'refuses',
   'scripts/report-legacy-step-queue.mjs': 'refuses',
+  'scripts/report-literal-questions-without-a-key.mjs': 'refuses',
   'scripts/report-live-path-bank-drift.mjs': 'refuses',
   'scripts/report-ordered-pair-text-keys.mjs': 'refuses',
   'scripts/report-path-choice-id-regrade.mjs': 'refuses',

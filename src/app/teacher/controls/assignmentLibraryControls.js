@@ -13,7 +13,7 @@ import { defaultAssignmentDateInputs } from '../../../platform/assignments/assig
 import { writeSharedSetting } from '../../../platform/district/districtSettings.js';
 
 export function createAssignmentLibraryControls(
-  confirmAction, toastError, toastSuccess, classes, assignments, setEditingAssignmentId, setEditingAssignmentDates,
+  confirmAction, toastError, toastSuccess, allClasses, assignments, setEditingAssignmentId, setEditingAssignmentDates,
   assignmentFolderPaths, setAssignmentFolderPaths, gradingPeriodSettings, setGradingPeriodSettings,
   setGradingPeriodBusy, selectedAssignmentIds, setSelectedAssignmentIds, setBulkBusy, fetchAssignments,
 ) {
@@ -283,7 +283,7 @@ export function createAssignmentLibraryControls(
     const existingIds = Array.isArray(assignment.assignedClassIds)
       ? assignment.assignedClassIds.filter(Boolean)
       : [];
-    const existingPeriods = [...new Set(classes
+    const existingPeriods = [...new Set(allClasses
       .filter((entry) => existingIds.includes(entry.classId) && entry?.status !== 'archived')
       .map((entry) => entry.period)
       .filter(Boolean))];

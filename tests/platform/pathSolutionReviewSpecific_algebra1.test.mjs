@@ -78,7 +78,7 @@ const PINNED = {
     'mm_A_3H_v2_system-error-no-overlap': { sha256: '5a13c790d9ed9f46cef79d861b6184ca4ba8c8a2b453de660312821b40b1f016', derived: { base: null, variants: [] } },
   },
   'A.4A': {
-    'mm_A_4A_v2_correlation-negative-noisy': { sha256: '98e32daf9a76958095784f5afca29229a5b5a48edcc8adee22ecd47ca1180d74', derived: { base: { y0: 'b', y1: 'b-m+1', y2: 'b-2*m-1', y3: 'b-3*m+1', y4: 'b-4*m-1' }, variants: [] } },
+    'mm_A_4A_v2_correlation-negative-noisy': { sha256: '6e63803fc92acb69136c88d76f01dfe1dee62cd7a64bfc2fadd29a8089d9db6b', derived: { base: { y0: 'b', y1: 'b-m+1', y2: 'b-2*m-1', y3: 'b-3*m+1', y4: 'b-4*m-1' }, variants: [] } },
   },
   'A.4B': {
     'mm_A_4B_v2_confounder-season': { sha256: '8a188329c986cc78793a851fe4674b05ac36cdf9fb6bb9baffa0b568944bc3e0', derived: { base: null, variants: [] } },

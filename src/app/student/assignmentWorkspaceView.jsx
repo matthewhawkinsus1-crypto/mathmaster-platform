@@ -10,7 +10,8 @@ import { describeDolClose, DOL_OPEN_NOTICE } from '../../platform/assessment/dol
 import { extraTimeFrom } from '../../platform/assessment/extraTimeWords.js';
 import { isFamilyBackedQuestion } from '../../../functions/shared/questionFamilySlot.mjs';
 import { resolveQuestionMaximumAttempts, resolveQuestionReplacementAllowed, resolveTeacherGrantedExtraAttempts } from '../../attemptPolicy';
-import { buildQuestionDraftKey } from '../../questionDraftStorage';
+import { buildQuestionDraftKey, questionDraftRestoreGeneration } from '../../questionDraftStorage';
+import { classworkNotesFor, NOTES_DRAFT_INDEX, NOTES_DRAFT_SUFFIX } from '../../platform/notes/classworkNotes.js';
 import { formatRemainingTime, getWarmupState, getSectionVariantMode, studentDueDateLines } from '../../assignmentLifecycle';
 import { nextHelpRequest } from '../../platform/supports/helpRequest.js';
 import { ASK_MODE, questionFor } from '../../platform/supports/askTeacher.js';
@@ -75,7 +76,7 @@ export function createAssignmentWorkspaceView(
   teachAssignmentLive, endLiveTeaching, controlWalkthroughTimer, handleLoadScratchpad, handleSaveScratchpad,
   handleFamilyDelivery, handlePreviewFamilyDelivery, handleResponseCheckpoint, countedQuestionFor,
   countedQuestionKnownFor, handleGradeSubmit, handleRequestNewQuestion, handleStepGrade, studentActiveWarmup,
-  renderStudentWarmupBanner, renderIdleOverlay, lobbyInviteHeldHere, joinLiveChallenge, openStudentAssignmentResult,
+  renderIdleOverlay, lobbyInviteHeldHere, joinLiveChallenge, openStudentAssignmentResult,
   openStudentRecovery, startAssignment, reopenedWork,
 ) {
   const renderAssignmentWorkspace = (preview = false) => {
@@ -829,6 +830,24 @@ export function createAssignmentWorkspaceView(
       </Suspense>
     ));
 
+    // Classwork's note cards (platform/notes/classworkNotes.js, CLASSWORK_NOTES):
+    // before its first question, and behind the Notes button in Classwork and
+    // Practice. Not a question: nothing that counts, grades or records work
+    // reads this. `opening` on the question they come before (a locked one shows no cards: ClassworkNotesOpening.jsx).
+    const classworkNotes = globalThis.__CLASSWORK_NOTES__ ? renderMemo('classworkNotes', [
+      assignment, activeQuestionRole, runtimeActivityRole, preview, user?.id, activeAssignmentId, questionDraftRestoreGeneration(),
+      currentSectionQuestionNumber === 1 && !lifecycle.isPracticeOnly && !staarSectionShown,
+    ], () => {
+      const lines = classworkNotesFor({ assignment, sectionRole: activeQuestionRole, activityRole: runtimeActivityRole });
+      return lines && {
+        lines,
+        generation: questionDraftRestoreGeneration(),
+        opening: activeQuestionRole === 'classwork' && currentSectionQuestionNumber === 1 && !lifecycle.isPracticeOnly && !staarSectionShown,
+        // One record for the lesson, whichever question it is opened from.
+        draftKey: `${buildQuestionDraftKey({ studentId: preview ? 'teacher-preview' : user?.id || 'anonymous', assignmentId: activeAssignmentId, questionIndex: NOTES_DRAFT_INDEX, sessionMode: preview ? 'preview' : 'graded' })}:${NOTES_DRAFT_SUFFIX}`,
+      };
+    }) : null;
+
     // While the Warm-Up challenge is live it IS the screen. Rendering the
     // assignment underneath would leave a student scrolling between a timed
     // round and the work it replaced.
@@ -896,7 +915,6 @@ export function createAssignmentWorkspaceView(
             onAssignmentRefresh={fetchAssignments}
           />
         )}
-        {!preview && renderStudentWarmupBanner()}
         {!preview && shouldShowWarmupWaitingPanel({ decision: warmupChallengeDecision, invite: liveChallengeInvite }) && (
           <WarmupChallengeGate decision={warmupChallengeDecision} />
         )}
@@ -1498,6 +1516,7 @@ export function createAssignmentWorkspaceView(
               studentProfile={preview ? null : renderMemo('studentProfile', [adaptiveStudentProfile || user?.profile], () => adaptiveStudentProfile || user?.profile, sameStableValue)}
               guidedMode={['classwork', 'practice'].includes(runtimeActivityRole) && currentGuidedNotesMode !== 'off'}
               guidedNotesMode={currentGuidedNotesMode}
+              classworkNotes={classworkNotes}
               assignmentLocked={!preview && ((currentIsDOL && dolState.status === 'ended') || (currentIsWarmup && warmupState.status !== 'active') || currentSectionManuallyLocked)}
               assignmentLockedMessage={!preview && currentIsDOL && dolState.status === 'ended'
                 ? currentDolCopy.lockMessage

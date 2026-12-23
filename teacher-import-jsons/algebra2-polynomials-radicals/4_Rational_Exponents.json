@@ -642,7 +642,7 @@
           ],
           "dok": 2,
           "difficultyBand": 3,
-          "prompt": "Simplify each expression; leave no negative exponents and no fractional exponent in a denominator. $\\;y^{\\frac{1}{7}} \\cdot y^{\\frac{4}{7}}$ and $\\;x^{-\\frac{2}{3}}$",
+          "prompt": "Simplify each expression; leave no negative exponents and no fractional exponent in a denominator. $\\;y^{\\frac{1}{7}} \\cdot y^{\\frac{4}{7}}$ and $\\;x^{-\\frac{2}{3}}$ Use fraction exponents, not roots.",
           "responses": [
             {
               "id": "product",
@@ -713,21 +713,25 @@
           "responses": [
             {
               "id": "power",
-              "label": "⁶√16 as a power of 2: 2^(…)",
-              "answer": "2^(2/3)",
+              "label": "The exponent when ⁶√16 is written as a power of 2 =",
+              "answer": "2/3",
               "inputProfile": "expression",
-              "gradingMode": "simplestRadicalForm"
+              "acceptedAnswers": [
+                "4/6",
+                "2^(2/3)",
+                "2^(4/6)"
+              ]
             },
             {
               "id": "quotient",
-              "label": "⁶√16 / ∛2 =",
+              "label": "⁶√16 / ∛2, as a radical =",
               "answer": "cbrt(2)",
               "inputProfile": "expression",
               "gradingMode": "simplestRadicalForm"
             },
             {
               "id": "index",
-              "label": "⁶√(4x⁴) =",
+              "label": "⁶√(4x⁴), as a radical with a smaller index =",
               "answer": "cbrt(2x^2)",
               "inputProfile": "expression",
               "gradingMode": "simplestRadicalForm"
@@ -772,7 +776,7 @@
           ],
           "dok": 3,
           "difficultyBand": 4,
-          "prompt": "Simplify $\\dfrac{y^{\\frac{1}{2}} + 1}{y^{\\frac{1}{2}} - 1}$ so that no fractional exponent is left in the denominator.",
+          "prompt": "Simplify $\\dfrac{y^{\\frac{1}{2}} + 1}{y^{\\frac{1}{2}} - 1}$ so that no fractional exponent is left in the denominator. Use fraction exponents, not roots.",
           "responses": [
             {
               "id": "conjugate",
@@ -1001,7 +1005,7 @@
           ],
           "dok": 1,
           "difficultyBand": 2,
-          "prompt": "Simplify: $x^{\\frac{ {{a}} }{ {{n}} }} \\cdot x^{\\frac{ {{b}} }{ {{n}} }}$",
+          "prompt": "Simplify: $x^{\\frac{ {{a}} }{ {{n}} }} \\cdot x^{\\frac{ {{b}} }{ {{n}} }}$ Use fraction exponents, not roots.",
           "responses": [
             {
               "id": "simplified",
@@ -1090,14 +1094,14 @@
             },
             {
               "id": "e1",
-              "label": "⁵√x in exponential form",
+              "label": "⁵√x in exponential form, with a fraction exponent",
               "answer": "x^(1/5)",
               "inputProfile": "expression",
               "gradingMode": "simplestRadicalForm"
             },
             {
               "id": "e2",
-              "label": "∛(x²) in exponential form",
+              "label": "∛(x²) in exponential form, with a fraction exponent",
               "answer": "x^(2/3)",
               "inputProfile": "expression",
               "gradingMode": "simplestRadicalForm"
@@ -1307,7 +1311,7 @@
           ],
           "dok": 2,
           "difficultyBand": 3,
-          "prompt": "Simplify: $x^{\\frac{1}{5}} \\cdot x^{\\frac{2}{5}}$ and $y^{-\\frac{3}{4}}$.",
+          "prompt": "Simplify: $x^{\\frac{1}{5}} \\cdot x^{\\frac{2}{5}}$ and $y^{-\\frac{3}{4}}$. Use fraction exponents, not roots.",
           "responses": [
             {
               "id": "product",
@@ -1372,7 +1376,7 @@
             },
             {
               "id": "b",
-              "label": "⁶√(16x²) =",
+              "label": "⁶√(16x²), as a radical with a smaller index =",
               "answer": "cbrt(4x)",
               "inputProfile": "expression",
               "gradingMode": "simplestRadicalForm"
@@ -1416,7 +1420,7 @@
           ],
           "dok": 3,
           "difficultyBand": 4,
-          "prompt": "Simplify $\\dfrac{x^{\\frac{1}{2}} - 1}{x^{\\frac{1}{2}} + 1}$ so that no fractional exponent is left in the denominator.",
+          "prompt": "Simplify $\\dfrac{x^{\\frac{1}{2}} - 1}{x^{\\frac{1}{2}} + 1}$ so that no fractional exponent is left in the denominator. Use fraction exponents, not roots.",
           "responses": [
             {
               "id": "simplified",
@@ -1565,7 +1569,7 @@
             },
             {
               "id": "b",
-              "label": "⁴√36 =",
+              "label": "⁴√36, as a radical with a smaller index =",
               "answer": "√6",
               "inputProfile": "expression",
               "gradingMode": "simplestRadicalForm"
@@ -1786,7 +1790,7 @@
           ],
           "dok": 2,
           "difficultyBand": 2,
-          "prompt": "Simplify; leave no negative exponent and no fractional exponent in a denominator: ${{k|coef}}x^{-\\frac{ {{a}} }{ {{n}} }}$",
+          "prompt": "Simplify; leave no negative exponent and no fractional exponent in a denominator: ${{k|coef}}x^{-\\frac{ {{a}} }{ {{n}} }}$ Use fraction exponents, not roots.",
           "responses": [
             {
               "id": "simplified",

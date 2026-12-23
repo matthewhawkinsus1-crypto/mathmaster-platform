@@ -201,8 +201,12 @@ export default function StudentLearningProfileView({
       {sessions.length > 0 && (
         <div style={CARD}>
           <div style={{ ...LABEL, marginBottom: 4 }}>
-            This week{progress ? ` — ${progress.completed} of ${progress.required} complete` : ''}
+            Planned from today&apos;s evidence{progress ? ` — ${progress.completed} of ${progress.required} complete` : ''}
           </div>
+          {/* Planned when the screen opens. The week the student was given was planned earlier and does not move. */}
+          <p style={{ ...MUTED, margin: '0 0 6px' }}>
+            What MathMaster would choose now. The sessions this student was given this week can be different.
+          </p>
           <ul style={{ margin: 0, padding: 0 }}>
             {sessions.map((session) => <SessionRow key={`${session.skillId}-${session.slot || session.purpose}`} session={session} />)}
           </ul>

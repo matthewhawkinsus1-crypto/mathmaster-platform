@@ -41,6 +41,8 @@ import { LMR_BRIDGE_QUESTION, LMR_WARMUP_QUESTIONS } from './lmrWarmupFixture.js
 import { addTeamsGradesScenario } from './teamsGradesFixture.js';
 
 export const TEACHER_EMAIL = 'teacher@harness.example';
+/** `?colleague=1` / `?colleague=all`: a class taught by someone else (colleagueClassJourneys.mjs). */
+export const COLLEAGUE_CLASS = { classId: 'c-colleague-p3', name: 'Colleague Algebra I', period: 'Period 3', course: 'algebra1', teacherOfRecord: 'second.teacher@harness.example' };
 
 const DAY = 24 * 60 * 60 * 1000;
 const pad = (value) => String(value).padStart(2, '0');
@@ -332,6 +334,11 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
   // `?honors=alg2`: Algebra II Period 3 is Honors and the Algebra II Lab stays
   // Standard, for an Algebra II review given to both (dol2ReviewHonorsJourneys.mjs).
   if (params?.get?.('honors') === 'alg2') classes.find((entry) => entry.classId === 'c-alg2-p3').courseLevel = 'honors';
+  // `?colleague=1`: a second teacher's class, in session now, with a lesson of
+  // its own and one shared with this teacher. `?colleague=all`: that teacher
+  // teaches every class, and this one none (colleagueClassJourneys.mjs).
+  const colleague = params?.get?.('colleague') || '';
+  if (colleague) classes.push({ ...COLLEAGUE_CLASS, status: 'active', courseLevel: 'standard' });
   classes.forEach(({ classId, ...data }) => { fixture[`classes/${classId}`] = data; });
 
   // ---------------------------------------------------------------- assignments
@@ -366,6 +373,12 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
     lesson({ id: 'a-p5', title: 'Linear Equations — Lesson 5', classIds: ['c-alg1-p5'], releaseMs: now, dueMs: now + 2 * DAY, lateMs: now + 6 * DAY, instructionMs: now, folder: 'Algebra I' }),
     { ...lesson({ id: 'a-library', title: 'Quadratics — Lesson 1', classIds: [], releaseMs: null, dueMs: now + 10 * DAY, lateMs: now + 12 * DAY, instructionMs: null, folder: 'Algebra II' }), dueAt: null, lateDueAt: null },
   ];
+  if (colleague) {
+    assignments.push(
+      lesson({ id: 'a-colleague', title: 'Colleague Lesson', classIds: [COLLEAGUE_CLASS.classId], releaseMs: now, dueMs: now + DAY, lateMs: now + 5 * DAY, instructionMs: now }),
+      lesson({ id: 'a-shared', title: 'Shared Lesson', classIds: ['c-alg1-p1', COLLEAGUE_CLASS.classId], releaseMs: now, dueMs: now + DAY, lateMs: now + 5 * DAY, instructionMs: now }),
+    );
+  }
   // `&fullClass=1` (sessionReadsProbe.mjs): Algebra II Period 3 at its real size.
   const fullClass = params?.get?.('fullClass') === '1';
   if (fullClass) assignments.push(...fullClassLessons({ lesson, now, mp1 }));
@@ -629,6 +642,12 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
   const newcomer = params?.get?.('newcomer');
   if (newcomer === 'none') Object.keys(fixture).filter((key) => !key.startsWith('settings/')).forEach((key) => delete fixture[key]);
   if (newcomer) fixture['settings/classSchedule'] = { version: 2, periods: {}, daySchedules: {}, weeklyDayTypes: {}, dayTypeOverrides: {}, modifiedSchedules: {} };
+  if (colleague === 'all') {
+    Object.entries(fixture).forEach(([key, record]) => {
+      if (/^classes\/[^/]+$/.test(key)) fixture[key] = { ...record, teacherOfRecord: COLLEAGUE_CLASS.teacherOfRecord };
+      if (/^grades\/[^/]+$/.test(key)) fixture[key] = { ...record, assignedTeacherEmail: COLLEAGUE_CLASS.teacherOfRecord };
+    });
+  }
   return fixture;
 };
 

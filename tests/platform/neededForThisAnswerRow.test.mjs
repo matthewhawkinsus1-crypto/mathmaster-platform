@@ -13,8 +13,8 @@
  * DOL2 review's "s = 3c" box, which also takes "c = s/3", keeps its a⁄b.
  *
  * Across every lesson file, every typed box's row is exactly what it was, in
- * every version a student is dealt. The bounded answer is not added to CW 8
- * here; the last test shows it now can be. For CW 8 itself the phone shows no
+ * every version a student is dealt. CW 8 takes the bounded answer since the
+ * lesson content fixes; the last test grades it. For CW 8 itself the phone shows no
  * difference either way: an inequality box's keypad also carries its format's
  * four relations (resolveRequiredAnswerSymbols), so <, ≤, > and ≥ are on every
  * inequality box. The reading matters where a box's format names no relation
@@ -104,10 +104,18 @@ test('across every lesson file, in every version a student is dealt, no box\'s r
   // Read from the key alone, these boxes would have changed: the reason spelling keys stay.
   // The DOL #5 review's y-intercept box is keyed as a number (4) and also takes the
   // point (0, 4), like the "5 / x = 5" case below: its row is the number's.
+  // The lesson content fixes added other right forms to six more boxes (a fraction,
+  // a named letter, the same factors grouped another way), with the same reading.
   assert.deepEqual([...keyAloneChanges], [
     'teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review.json dol5-review-q06.yIntercept',
     'teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review_Honors.json dol5-review-q06.yIntercept',
+    'teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors.json m3t2l2h-pr-10.value',
     'teacher-import-jsons/algebra2-honors-dol2/District_DOL2_Absolute_Value_and_3x3_Systems_Review.json dol2r-wu-4.compare',
+    'teacher-import-jsons/algebra2-honors-dol2/District_DOL2_Absolute_Value_and_3x3_Systems_Review.json dol2r-pr-15.angleB',
+    'teacher-import-jsons/algebra2-honors-module2/L2_Dividing_Polynomials.json dp-cw-11.remainder',
+    'teacher-import-jsons/algebra2-polynomials-radicals/1_Factoring_Polynomials.json fp-p-15.grouped',
+    'teacher-import-jsons/algebra2-polynomials-radicals/4_Rational_Exponents.json re-cw-7.power',
+    'teacher-import-jsons/algebra2-polynomials-radicals-honors/1_Factoring_Polynomials_Honors.json fph-cw-2.grouped',
   ]);
 });
 
@@ -126,14 +134,14 @@ test('a relation or a letter only an accepted form needs is left out; a key that
   assert.deepEqual(rowNow({ id: 'k', answer: 'y >= 1/2x - 3' }), inferRequiredAnswerSymbols(['y >= 1/2x - 3']));
 });
 
-test('L3 CW 8 part b can now take 0 ≤ b < 540: graded right in the browser and on the server, with the key\'s own row', () => {
+test('L3 CW 8 part b takes 0 ≤ b < 540: graded right in the browser and on the server, with the key\'s own row', () => {
   const { questions } = compileTeacherImport(readFileSync(path.join(ROOT, 'teacher-import-jsons/algebra1-module3/T1_L3_Modeling_and_Solving_Linear_Inequalities.json'), 'utf8'));
   const question = questions.find((candidate) => candidate.questionId === 'm3l3-cw-8');
   const field = question.answerFields.find((candidate) => candidate.id === 'b');
   assert.equal(field.answer, 'b<540');
-  assert.equal((field.acceptedAnswers || []).length, 0, 'the lesson file is not changed here');
-  // With the bounded form accepted, as W3 did for CW 4 (in this test only):
-  const withBounded = { ...field, acceptedAnswers: ['0<=b<540'] };
+  // The bounded form is accepted, as W3 did for CW 4.
+  assert.deepEqual(field.acceptedAnswers, ['0<=b<540']);
+  const withBounded = field;
   const asked = { ...question, answerFields: question.answerFields.map((candidate) => (candidate.id === 'b' ? withBounded : candidate)) };
   const right = Object.fromEntries(asked.answerFields.map((candidate) => [candidate.id, String(candidate.answer)]));
   ['0 <= b < 540', '0\\le b<540', 'b < 540'].forEach((typed) => {

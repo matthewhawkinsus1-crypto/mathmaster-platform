@@ -110,7 +110,7 @@ const warmup = [
     prompt: tex`Conjugates. Multiply $(x + {{a}})(x - {{a}})$. Then multiply $(\sqrt{ {{k}} } + {{a}})(\sqrt{ {{k}} } - {{a}})$ the same way. What happens to the radical?`,
     directionSteps: ['Multiply the first pair of binomials.', 'Multiply the second pair the same way.', 'Decide what happens to the radical.'],
     responses: [
-      expression('binomials', '(x + {{a}})(x − {{a}}) =', 'x^2-{{a2}}', { gradingMode: 'equivalentExpression' }),
+      expression('binomials', '(x + {{a}})(x − {{a}}) =', 'x^2-{{a2}}', { gradingMode: 'simplestRadicalForm' }),
       number('radicals', '(√{{k}} + {{a}})(√{{k}} − {{a}}) =', '{{d}}'),
       choice('why', 'The product has no radical because…', [
         'the middle terms cancel, and √{{k}} · √{{k}} = {{k}}',
@@ -375,7 +375,7 @@ const classwork = [
     prompt: tex`Multiply radicals. Simplify $5\sqrt[3]{100a^2}\cdot\sqrt[3]{10a}$, then $3\sqrt[3]{16a^2}\cdot 2\sqrt[3]{4a}$.`,
     directionSteps: ['Multiply the radicands of the first product.', 'Take the cube root and multiply.', 'Simplify the second product the same way.'],
     responses: [
-      expression('radicand', '100a² · 10a =', '1000a^3'),
+      expression('radicand', '100a² · 10a =', '1000a^3', { gradingMode: 'simplestRadicalForm' }),
       // Math boxes: the box chooser reads 50a, with no sign it knows, as words.
       simplest('first', '5∛(100a²) · ∛(10a) =', '50a', { type: 'math' }),
       simplest('second', '3∛(16a²) · 2∛(4a) =', '24a', { type: 'math' }),
@@ -631,7 +631,7 @@ const practice = [
     prompt: tex`Simplify \${{c1}}\sqrt[3]{ {{u}}a^2 }\cdot {{c2}}\sqrt[3]{ {{w}}a }$.`,
     directionSteps: ['Multiply the radicands.', 'Take the cube root.', 'Multiply by the coefficients.'],
     responses: [
-      expression('radicand', '{{u}}a² · {{w}}a =', '{{w3}}a^3'),
+      expression('radicand', '{{u}}a² · {{w}}a =', '{{w3}}a^3', { gradingMode: 'simplestRadicalForm' }),
       // A math box, as its neighbours are: the box chooser reads a key with no
       // sign it knows (48a) as words, and drew a plain text box.
       simplest('product', 'Simplified', '{{r}}a', { type: 'math' }),
@@ -660,7 +660,7 @@ const practice = [
     studentActions: ['multipleResponses'],
     dok: 2,
     difficultyBand: 3,
-    prompt: tex`Simplify $({{p}} + {{q|coef}}\sqrt{ {{m}} })({{r}} + {{s|coef}}\sqrt{ {{m}} })$.`,
+    prompt: tex`Multiply and simplify $({{p}} + {{q|coef}}\sqrt{ {{m}} })({{r}} + {{s|coef}}\sqrt{ {{m}} })$.`,
     directionSteps: ['Find the four products.', 'Combine the whole numbers and the like radicals.'],
     responses: [
       number('last', 'The last product, {{q|coef}}√{{m}} · {{s|coef}}√{{m}} =', '{{L}}'),
@@ -934,8 +934,8 @@ const practice = [
     directionSteps: ['Substitute the mass and evaluate.', 'For the second part, divide by 0.46.', 'Then cube.'],
     responses: [
       number('length', 'L for M = 30 (meters, nearest hundredth)', '1.43'),
-      number('divided', 'For L = 2: ∛M = 2 ÷ 0.46 ≈ (nearest thousandth)', '4.348', { numericTolerance: 0.001 }),
-      number('mass', 'M ≈ (kilograms, nearest tenth)', '82.2', { numericTolerance: 0.1 }),
+      number('divided', 'For L = 2: ∛M = 2 ÷ 0.46 ≈ (nearest thousandth)', '4.348', { numericTolerance: 0.0005 }),
+      number('mass', 'M ≈ (kilograms, nearest tenth)', '82.2', { numericTolerance: 0.05 }),
     ],
     hints: [
       'In L = 0.46∛M, what do you work out first when you know M?',

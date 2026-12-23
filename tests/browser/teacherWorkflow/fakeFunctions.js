@@ -434,6 +434,16 @@ const handlers = {
     if (!harnessStore.get(`assignments/${assignmentId}`)) throw rejection('not-found', 'That assignment was not found.');
     return { applied: Number.isFinite(proposedLateDueAtMs) };
   },
+  // authoringFunctions.js getAssignmentEvidenceSummary, as Review / Edit Setup
+  // asks it: every student, whoever teaches them now. The delete dialog's own
+  // question has no fake. harness.failStudentWorkCheck: the server is out of reach.
+  getAssignmentEvidenceSummary: async ({ assignmentId, everyStudent } = {}) => {
+    if (everyStudent !== true) throw unimplementedCallableError('getAssignmentEvidenceSummary');
+    if (harness.failStudentWorkCheck) throw rejection('unavailable', 'The harness has no server.');
+    const hasStudentWork = harnessStore.paths('grades/').filter((path) => path.split('/').length === 2)
+      .some((path) => Object.keys(harnessStore.get(path)?.gradesByAssignment?.[assignmentId] || {}).length > 0);
+    return { success: true, assignmentId, everyStudent: true, hasStudentWork };
+  },
   setStudentAssignmentControls: async ({ assignmentId, classId, studentIds = [], change = {} } = {}) => {
     if (controlsCallMs) await new Promise((resolve) => { setTimeout(resolve, controlsCallMs); });
     const cls = harness.rootAdmin === true ? String(classId || '').trim() : requireClassTeacher(classId);
@@ -1329,9 +1339,21 @@ const handlers = {
       auditHistory,
     });
   },
-  getTeacherWeeklyPathCompletions: () => {
+  // The class's week from the same documents the student's own callables read (getMyWeeklyPathCompletions and
+  // getStudentWeeklyPathGoalSnapshot below), by the same completion rule. A student with none of them has no entry.
+  getTeacherWeeklyPathCompletions: ({ classId, weekKey } = {}) => {
     if (harness.weeklyPathFails) throw Object.assign(new Error('internal'), { code: 'functions/internal' });
-    return { byStudentId: {}, goalsByStudentId: {}, truncated: harness.weeklyPathCut };
+    const byStudentId = {};
+    const goalsByStudentId = {};
+    const sessions = harnessStore.paths('pathSessions/').map((path) => ({ id: path.split('/').pop(), data: harnessStore.get(path) }));
+    harnessStore.paths('grades/').filter((path) => path.split('/').length === 2 && harnessStore.get(path)?.classId === classId).forEach((path) => {
+      const studentId = path.split('/').pop();
+      const own = sessions.filter((entry) => entry.data?.studentId === studentId);
+      if (own.length) byStudentId[studentId] = collectWeeklyPathSessions({ sessions: own, weekKey }).completions;
+      const goal = harnessStore.get(`weeklyPathGoalSnapshots/${studentId}__${weekKey}`);
+      if (goal) goalsByStudentId[studentId] = goal;
+    });
+    return { byStudentId, goalsByStudentId, truncated: harness.weeklyPathCut };
   },
   // A class's weekly Path auto-publish setting (functions/index.js
   // getWeeklyPathClassroomSync / setWeeklyPathClassroomSync): the class's

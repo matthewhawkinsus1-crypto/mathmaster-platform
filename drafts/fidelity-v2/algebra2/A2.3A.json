@@ -388,7 +388,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.3A:v2-graph-linear-quadratic-system",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -470,7 +470,8 @@
           "expected": "y={{h|xshift}}^2{{k|term}}",
           "accepted": [
             "y=(x-({{h}}))^2{{k|signed}}"
-          ]
+          ],
+          "equivalence": "polynomialRelation"
         }
       ],
       "solutionReview": {
@@ -534,7 +535,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.3A:v2-linear-quadratic-error-repair",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -591,7 +592,8 @@
           "id": "quadratic",
           "label": "Correct quadratic equation",
           "inputProfile": "equation",
-          "expected": "y=(x-({{h}}))^2{{k|signed}}"
+          "expected": "y=(x-({{h}}))^2{{k|signed}}",
+          "equivalence": "polynomialRelation"
         }
       ],
       "solutionReview": {
@@ -702,7 +704,8 @@
               "id": "quadratic",
               "label": "Correct quadratic equation",
               "inputProfile": "equation",
-              "expected": "y=(x-2)^2{{k|signed}}"
+              "expected": "y=(x-2)^2{{k|signed}}",
+              "equivalence": "polynomialRelation"
             }
           ],
           "solutionReview": {

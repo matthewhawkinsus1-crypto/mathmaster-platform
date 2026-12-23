@@ -16,7 +16,7 @@ import {
 } from '../../src/app/teacher/feedbackReleaseHold.js';
 import { readReleaseControls } from '../../src/app/teacher/feedbackReleaseControls.js';
 import { buildSupportProjection } from '../../functions/shared/supportProfileModel.mjs';
-import { executableSource, region } from './helpers/sourceContract.mjs';
+import { executableSource } from './helpers/sourceContract.mjs';
 import { appSurfaceSource, teacherControlsSeam, teacherControlsSource } from './helpers/appScreens.mjs';
 
 // Since the App split the kit also exports a teacher's control factories,
@@ -129,12 +129,14 @@ test('(b) a private extension in a class not on screen keeps its student on the 
 
 test('(c) a class that could not be checked is named, and never called finished', () => {
   const otherTeachers = quiz({ assignedClassIds: ['p1', 'p5-other-teacher'] });
-  const report = releaseHoldReport({ assignment: otherTeachers, privateRecords: {}, students: [student('Al', 'p1', '1', { 1: done, 2: done })], classes, nowValue: NOW });
+  const report = releaseHoldReport({ assignment: otherTeachers, privateRecords: {}, students: [student('Al', 'p1', '1', { 1: done, 2: done })], classes, allClasses: [...classes, { classId: 'p5-other-teacher', name: 'Algebra I — Period 5' }], nowValue: NOW });
   assert.deepEqual(report.unchecked.map((entry) => entry.classId), ['p5-other-teacher']);
   const release = describeFeedbackRelease({ title: 'Unit 2 Quiz', ...report });
   assert.equal(release.confirmLabel, 'Release anyway');
   assert.doesNotMatch(release.message, /Every assigned student has finished/);
-  assert.match(release.message, /Not checked:\np5-other-teacher: not one of your classes/);
+  assert.match(release.message, /Not checked:\nAlgebra I — Period 5: not one of your classes/, 'by its name, never its id');
+  const unnamed = releaseHoldReport({ assignment: otherTeachers, privateRecords: {}, classes, nowValue: NOW });
+  assert.deepEqual(unnamed.unchecked.map((entry) => entry.label), ['Another class'], 'and never by its id when it has no name here');
   // Extension records that could not be read leave every class unverified.
   const unread = releaseHoldReport({ assignment: quiz(), privateRecords: null, students: [], classes, nowValue: NOW });
   assert.deepEqual(unread.unchecked.map((entry) => entry.classId), ['p1', 'p3']);
@@ -172,9 +174,25 @@ test('App asks before releasing, with the still-working list, from what the teac
   for (const input of ['confirmAction', 'requireTeacherKit', 'allStudents', 'classes', 'setFeedbackReleaseBusyId']) {
     assert.ok(teacherControlsSeam('createDolClassControls').parameters.includes(input), input);
   }
-  const handler = region(executableSource(dolControls), 'const handleReleaseAssignmentFeedback = async (assignment) => {', 'setFeedbackReleaseBusyId(assignment.id);', 'release handler');
-  assert.match(handler, /const \{ describeFeedbackRelease, readReleaseControls, releaseHoldReport \} = requireTeacherKit\(\);[\s\S]*const privateRecords = await readReleaseControls\(\{/);
-  assert.match(handler, /releaseHoldReport\(\{ assignment, privateRecords, students: allStudents, classes, nowValue: Date\.now\(\) \}\)/);
-  assert.match(handler, /confirmAction\(\{\s*title: release\.title,\s*message: release\.message,\s*confirmLabel: release\.confirmLabel,\s*\}\)/);
-  assert.match(handler, /if \(!proceedWithRelease\) return;/);
+  // The handler itself, run with a teacher who keeps the feedback held, then one who releases it.
+  const { parameters } = teacherControlsSeam('createDolClassControls');
+  for (const proceeds of [false, true]) {
+    const written = [];
+    const asked = [];
+    const build = new Function('assignmentUsesTeacherReleasePolicy', 'assignmentFeedbackWasReleased', 'doc', 'updateDoc', 'db', `${executableSource(dolControls).replace(/^import [^;]*;$/gm, '').replace(/^export /m, '')}\nreturn createDolClassControls;`)(
+      () => true, () => false, (_db, ...path) => path.join('/'), async (path, patch) => { written.push({ path, patch }); }, {},
+    );
+    const given = {
+      confirmAction: async (question) => { asked.push(question); return proceeds; },
+      requireTeacherKit: () => ({ ...kit, readReleaseControls: async () => ({}) }),
+      user: { email: 'teacher@example.org' }, classes, allStudents: [student('Al', 'p1', '1', { 1: done })],
+      allClasses: [...classes, { classId: 'p5-other-teacher', name: 'Algebra I — Period 5' }],
+    };
+    // eslint-disable-next-line no-await-in-loop
+    await build(...parameters.map((name) => given[name] ?? (() => {})))[0](quiz({ assignedClassIds: ['p1', 'p5-other-teacher'] }));
+    assert.equal(asked.length, 1);
+    assert.match(asked[0].message, /Al/, 'names who has not finished');
+    assert.match(asked[0].message, /Algebra I — Period 5: not one of your classes/, 'and the class it could not check, by its name');
+    assert.deepEqual(written.map(({ path, patch }) => [path, patch.feedbackReleased]), proceeds ? [['assignments/quiz-1', true]] : [], 'released only on a yes');
+  }
 });

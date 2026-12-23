@@ -15,7 +15,7 @@ import { ATTENDANCE_HISTORY_EVENT_KIND } from '../../../../functions/shared/atte
 import { applyStudentAttendanceExtension } from '../../../platform/attendance/extensionClient.js';
 
 export function createAttendanceExtensionControls(
-  toastError, toastSuccess, user, classes, assignments, requireTeacherKit, classSchedule, teacherStudentIdentityIndex,
+  toastError, toastSuccess, user, allClasses, assignments, requireTeacherKit, classSchedule, teacherStudentIdentityIndex,
   setAttendanceReviewBusyKey,
 ) {
   /*
@@ -57,7 +57,7 @@ export function createAttendanceExtensionControls(
    */
   const reconcileAttendanceExtensions = async (event, record) => {
     const { fetchAttendanceForClassDateRange } = requireTeacherKit();
-    const classPeriod = classes.find((entry) => entry.classId === event.classId)?.period || null;
+    const classPeriod = allClasses.find((entry) => entry.classId === event.classId)?.period || null;
     const affectedAssignments = assignments
       .filter((assignment) => assignmentIsForStudent(assignment, { classId: event.classId }))
       .filter((assignment) => {

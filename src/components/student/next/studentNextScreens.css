@@ -1,0 +1,155 @@
+/*
+ * THE NEW STUDENT VIEW'S SCREENS (the student view build, slice 3: the
+ * Assignments list and the assignment page).
+ *
+ * Loaded only with those screens, which are drawn only inside the frame. Every
+ * rule is an `svn-` class they draw, so today's screens cannot be touched.
+ * Colours are the theme's tokens only. The layout is the one
+ * studentFrameLayout.js chose (<html data-student-layout>), never a width
+ * query, and every layer stays below the bottom bar's 30.
+ */
+.svn-page { box-sizing: border-box; max-width: 1240px; margin: 0 auto; padding: 14px 20px 32px; color: var(--mm-text); font-size: calc(14 * var(--mm-px)); line-height: 1.45; text-align: left; }
+.svn-page p { margin: 0; }
+.svn-page [hidden] { display: none; }
+.svn-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.svn-muted { color: var(--mm-text-muted); }
+.svn-block { display: block; }
+.svn-h1 { margin: 0; color: var(--mm-text-strong); font-size: calc(20 * var(--mm-px)); font-weight: 800; line-height: 1.25; letter-spacing: normal; overflow-wrap: anywhere; }
+.svn-h2 { margin: 0; color: var(--mm-text-strong); font-size: calc(16 * var(--mm-px)); font-weight: 800; line-height: 1.3; letter-spacing: normal; }
+.svn-eyebrow { margin: 0; color: var(--mm-text-muted); font-size: calc(12 * var(--mm-px)); font-weight: 800; line-height: 1.3; letter-spacing: 0.04em; text-transform: uppercase; }
+.svn-card { box-sizing: border-box; min-width: 0; padding: 14px 16px; border: 1px solid var(--mm-border); border-radius: 12px; background: var(--mm-surface); display: grid; gap: 10px; align-content: start; }
+.svn-card--flush { display: block; padding: 0; overflow: hidden; }
+.svn-pad { padding: 14px 16px; display: grid; gap: 10px; justify-items: start; }
+.svn-pad > * { max-width: 100%; }
+.svn-pad > section { width: 100%; }
+.svn-stack { display: grid; gap: 8px; justify-items: start; }
+.svn-bullets { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.svn-empty { padding: 28px 16px; color: var(--mm-text-muted); text-align: center; }
+.svn-note { padding: 0 0 10px; }
+
+/* ------------------------------------------------------------ Buttons */
+.svn-button {
+  box-sizing: border-box; min-height: 34px; padding: 5px 12px; border: 1px solid var(--mm-control-border); border-radius: 8px;
+  background: var(--mm-surface); color: var(--mm-primary-text); font: inherit; font-size: calc(13.5 * var(--mm-px)); font-weight: 800; cursor: pointer;
+}
+.svn-button:hover { background: var(--mm-surface-hover); }
+.svn-button:disabled { color: var(--mm-disabled-text); cursor: default; }
+.svn-button--soft { background: var(--mm-primary-soft); border-color: var(--mm-primary-border); }
+.svn-button--primary, .svn-button--primary:hover { border-color: transparent; background: var(--mm-info-text); color: var(--mm-surface); }
+.svn-button--big { min-height: 44px; padding: 8px 20px; font-size: calc(15 * var(--mm-px)); }
+.svn-button:focus-visible, .svn-tab:focus-visible, .svn-input:focus-visible, .svn-h2:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
+.svn-h2:focus:not(:focus-visible) { outline: none; }
+.svn-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ------------------------------------------------------------ Tabs, search and marking period */
+.svn-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 10px; }
+.svn-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.svn-input {
+  box-sizing: border-box; min-height: 36px; max-width: 100%; padding: 5px 10px; border: 1px solid var(--mm-control-border); border-radius: 8px;
+  background: var(--mm-input-bg); color: var(--mm-input-text); font: inherit; font-size: calc(14 * var(--mm-px));
+}
+.svn-input::placeholder { color: var(--mm-input-placeholder); opacity: 1; }
+.svn-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.svn-tabs--inset { padding: 4px 10px 0; border-bottom: 1px solid var(--mm-border); }
+.svn-tab { min-height: 38px; padding: 6px 12px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--mm-text-muted); font: inherit; font-weight: 800; cursor: pointer; }
+.svn-tab:hover { color: var(--mm-text-strong); }
+.svn-tab[aria-selected='true'] { border-bottom-color: var(--mm-primary); color: var(--mm-primary-text); }
+.svn-tab__n { font-weight: 700; font-variant-numeric: tabular-nums; }
+.svn-across { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+
+/* ------------------------------------------------------------ Chips: each has its words, so none is told by colour alone */
+.svn-chip { display: inline-flex; align-items: center; gap: 5px; box-sizing: border-box; min-height: 23px; padding: 1px 9px; border-radius: 12px; border: 1px solid transparent; font-size: calc(12.5 * var(--mm-px)); font-weight: 800; line-height: 1.3; }
+.svn-chip--todo, .svn-chip--neutral { background: var(--mm-surface-control); color: var(--mm-text); }
+.svn-chip--progress { background: var(--mm-primary-soft); color: var(--mm-primary-text); }
+.svn-chip--soon { background: var(--mm-warning-bg); color: var(--mm-warning-text); }
+.svn-chip--late { background: var(--mm-error-bg); color: var(--mm-error-text); }
+.svn-chip--pass { background: var(--mm-accent-soft); color: var(--mm-accent-text); }
+.svn-chip--recovery { background: var(--mm-info-bg); color: var(--mm-info-text); }
+.svn-chip--done { background: var(--mm-success-bg); color: var(--mm-success-text); }
+.svn-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+@media (forced-colors: active) { .svn-chip { border-color: CanvasText; } .svn-tab[aria-selected='true'] { border-bottom-color: Highlight; } }
+
+/* ------------------------------------------------------------ Tables (laptop and tablet) */
+.svn-table { width: 100%; border-collapse: collapse; }
+.svn-table thead th { padding: 7px 10px; border-bottom: 1px solid var(--mm-border); color: var(--mm-text-muted); font-size: calc(12 * var(--mm-px)); font-weight: 800; text-align: left; white-space: nowrap; }
+.svn-table tbody th, .svn-table td { height: 44px; box-sizing: border-box; padding: 4px 10px; border-bottom: 1px solid var(--mm-divider); text-align: left; vertical-align: middle; }
+.svn-table tbody tr:last-child > * { border-bottom: 0; }
+.svn-table th:first-child { padding-left: 16px; }
+.svn-table .svn-nowrap { white-space: nowrap; }
+.svn-table .svn-num { text-align: right; font-variant-numeric: tabular-nums; }
+.svn-title { color: var(--mm-text-strong); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.svn-grade { color: var(--mm-text-strong); font-weight: 900; font-variant-numeric: tabular-nums; }
+.svn-held { color: var(--mm-text); font-weight: 700; }
+.svn-table .svn-actions { text-align: right; white-space: nowrap; }
+.svn-actions .svn-button + .svn-button { margin-left: 6px; }
+.svn-why { white-space: normal; }
+/* The row's Open button covers the row, so a press anywhere on it opens the page; its other button sits above that. */
+.svn-row { position: relative; }
+.svn-row:hover > * { background: var(--mm-surface-hover); }
+.svn-button--open { min-width: 34px; }
+.svn-button--open::after { content: ''; position: absolute; inset: 0; }
+.svn-button--above { position: relative; z-index: 1; }
+
+/* ------------------------------------------------------------ Phone rows */
+.svn-list { margin: 0; padding: 0; list-style: none; }
+.svn-list > li + li, .svn-fold + .svn-fold { border-top: 1px solid var(--mm-divider); }
+.svn-prow { box-sizing: border-box; width: 100%; min-height: 60px; padding: 10px 14px; border: 0; background: transparent; color: var(--mm-text); font: inherit; font-size: calc(14 * var(--mm-px)); text-align: left; display: flex; align-items: center; gap: 10px; }
+button.svn-prow { cursor: pointer; }
+button.svn-prow:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: -3px; }
+.svn-prow__main { flex: 1 1 auto; min-width: 0; display: grid; gap: 5px; justify-items: start; }
+.svn-prow .svn-title { font-size: calc(16 * var(--mm-px)); }
+.svn-prow .svn-grade { font-size: calc(18 * var(--mm-px)); }
+.svn-prow .svn-held { max-width: 40%; }
+.svn-chev { color: var(--mm-text-muted); font-size: calc(22 * var(--mm-px)); line-height: 1; }
+.svn-fold__h { margin: 0; font: inherit; letter-spacing: normal; }
+.svn-fold__body { padding: 0 14px 14px; display: grid; gap: 10px; justify-items: start; }
+.svn-fold__body > * { max-width: 100%; }
+
+/* ------------------------------------------------------------ The assignment page */
+.svn-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+html[data-student-layout='wide'] .svn-split { grid-template-columns: minmax(0, 1fr) calc(320 * var(--mm-px)); }
+.svn-column { min-width: 0; display: grid; gap: 14px; }
+.svn-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.svn-head__main { flex: 1 1 260px; min-width: 0; }
+.svn-notice { border-color: var(--mm-warning-border); background: var(--mm-warning-bg); }
+.svn-notice .svn-h2 { color: var(--mm-warning-text); }
+.svn-next { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.svn-next__main { flex: 1 1 220px; min-width: 0; display: grid; gap: 4px; }
+.svn-gradecard { justify-items: start; }
+.svn-page .svn-big { color: var(--mm-text-strong); font-size: calc(34 * var(--mm-px)); line-height: 1.1; }
+.svn-page .svn-big--words { font-size: calc(20 * var(--mm-px)); }
+.svn-tools { display: flex; flex-wrap: wrap; align-items: center; }
+
+/* ------------------------------------------------------------ Phone */
+html[data-student-layout='phone'] .svn-page { padding: 12px 12px 24px; display: grid; gap: 12px; }
+html[data-student-layout='phone'] .svn-page[data-docked] { padding-bottom: 84px; }
+html[data-student-layout='phone'] .svn-head { padding: 2px 4px 0; }
+html[data-student-layout='phone'] .svn-page .svn-chip, html[data-student-layout='phone'] .svn-page .svn-eyebrow { font-size: calc(13.5 * var(--mm-px)); }
+html[data-student-layout='phone'] .svn-page .svn-chip { min-height: 26px; }
+html[data-student-layout='phone'] .svn-page .svn-button { min-height: 44px; font-size: calc(15 * var(--mm-px)); }
+html[data-student-layout='phone'] .svn-page .svn-input { min-height: 44px; font-size: calc(16 * var(--mm-px)); flex: 1 1 100%; }
+html[data-student-layout='phone'] .svn-bar { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); justify-content: normal; }
+html[data-student-layout='phone'] .svn-filters { margin: 0; }
+html[data-student-layout='phone'] .svn-note { padding: 0; }
+html[data-student-layout='phone'] .svn-across { margin: 0; }
+html[data-student-layout='phone'] .svn-h2--list { margin: 4px 4px 8px; }
+html[data-student-layout='phone'] .svn-tabs--four { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(80 * var(--mm-px))), 1fr)); padding: 4px; border-radius: 12px; background: var(--mm-surface-control); }
+html[data-student-layout='phone'] .svn-tabs--four .svn-tab { min-height: 56px; padding: 4px 2px; border: 0; border-radius: 9px; font-size: calc(14 * var(--mm-px)); line-height: 1.2; }
+html[data-student-layout='phone'] .svn-tabs--four .svn-tab[aria-selected='true'] { background: var(--mm-surface); box-shadow: var(--mm-shadow-sm); }
+html[data-student-layout='phone'] .svn-tabs--four .svn-tab__n { display: block; }
+.svn-dock { position: fixed; left: 0; right: 0; bottom: var(--sv-bar-height, calc(64px + env(safe-area-inset-bottom))); z-index: 20; box-sizing: border-box; padding: 8px 12px; border-top: 1px solid var(--mm-border-soft); background: var(--mm-surface); }
+.svn-dock .svn-button { width: 100%; min-height: 52px; }
+
+/* ------------------------------------------------------------ Accommodations: today's two classes, on the page itself */
+.svn-page.mathmaster-support-large-text { font-size: calc(17 * var(--mm-px)); }
+.mathmaster-support-large-text .svn-button, .mathmaster-support-large-text .svn-input, .mathmaster-support-large-text .svn-tab, .mathmaster-support-large-text .svn-prow { font-size: calc(17 * var(--mm-px)); }
+html[data-student-layout] .mathmaster-support-large-text .svn-chip, .mathmaster-support-large-text .svn-chip,
+html[data-student-layout] .mathmaster-support-large-text .svn-eyebrow, .mathmaster-support-large-text .svn-table thead th { font-size: calc(15 * var(--mm-px)); }
+.mathmaster-support-large-text .svn-h1 { font-size: calc(24 * var(--mm-px)); }
+.mathmaster-support-large-text .svn-h2, .mathmaster-support-large-text .svn-prow .svn-title { font-size: calc(19 * var(--mm-px)); }
+.mathmaster-support-high-contrast .svn-card, .mathmaster-support-high-contrast .svn-chip { border-color: var(--mm-text-strong); }
+/* App.css gives that class's buttons a black edge, which a dark page hides: the theme's own strong colour instead. */
+.mathmaster-support-high-contrast .svn-button, .mathmaster-support-high-contrast .svn-tab, .mathmaster-support-high-contrast .svn-input { border-color: var(--mm-text-strong) !important; }
+.mathmaster-support-high-contrast .svn-muted, .mathmaster-support-high-contrast .svn-eyebrow, .mathmaster-support-high-contrast .svn-table thead th, .mathmaster-support-high-contrast .svn-tab { color: var(--mm-text-strong); }
+/* That class gives every button the same dark edge, so the chosen tab is told by its fill as well. */
+.mathmaster-support-high-contrast .svn-tab[aria-selected='true'], html[data-student-layout] .mathmaster-support-high-contrast .svn-tabs .svn-tab[aria-selected='true'] { background: var(--mm-text-strong); color: var(--mm-surface); }

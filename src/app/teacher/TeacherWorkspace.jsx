@@ -26,6 +26,7 @@ import '../../components/teacher/supportEvidence.css';
 import '../../components/teacher/teacherWorkspace.css';
 import { db } from '../../firebase';
 import { CLASS_PERIODS, assignmentIsForStudent } from '../../assignmentLifecycle';
+import { teachesNoClass } from '../../platform/teacher/teacherScreenClasses.js';
 import { matchesSmartView } from '../../assignmentSmartViews';
 import { assignmentFolderMatches, titleOrFolderMatches } from '../../assignmentFolders';
 import { isLibraryAssignment } from '../../assignmentDestinations';
@@ -50,6 +51,7 @@ import { SUPPORT_EVENT_KIND, SUPPORT_EVENT_STAGE } from '../../platform/teacher/
 import { buildReturnCheckInEvent } from '../../platform/attendance/returnCheckIn.js';
 import { isRootAdminEmail } from '../../../functions/shared/rolePolicy.mjs';
 import { classGradeProgress } from '../../platform/teacher/assignmentProgress.js';
+import { recordToOpenStore } from '../../platform/teacher/recordToOpen.js';
 // The gradebook's R, Held and LC marks, without the Recovery audit they come from.
 import { MAIN_CONTENT_ID, SkipToContent } from '../../components/common/pageChrome.jsx';
 // Pre-Flight's model, the compiler and the rest of the authoring code, on demand.
@@ -62,6 +64,7 @@ import { loadAssignmentActions, loadAuthoringKit, loadedAssignmentActions, loade
 const ASSIGNMENT_ACTIONS = Object.freeze([
   'handleAssignmentJsonReady', 'confirmAssignmentPreflight', 'saveQuestionEditor',
   'handleDuplicateAssignment', 'handleRepairAssignmentFromLibrary', 'handleSaveAssignmentDates',
+  'settleQuestionLock',
 ]);
 
 // The parent-contact store, on demand (teacher's first load, third pass): the
@@ -95,6 +98,7 @@ export default function TeacherWorkspace({
   classEvidenceByStudentId,
   classEvidenceLoading,
   classSchedule,
+  allClasses,
   classes,
   classesById,
   classroomManagerAssignmentId,
@@ -371,7 +375,8 @@ export default function TeacherWorkspace({
     assignments,
     authoringKit,
     autoPublishAssignmentPackageToClassroom,
-    classes,
+    // Every class: a lesson two teachers share is saved with both.
+    classes: allClasses,
     confirmAction,
     editingAssignmentDates,
     fetchAssignments,
@@ -405,6 +410,7 @@ export default function TeacherWorkspace({
   const [
     handleAssignmentJsonReady, confirmAssignmentPreflight, saveQuestionEditor,
     handleDuplicateAssignment, handleRepairAssignmentFromLibrary, handleSaveAssignmentDates,
+    settleQuestionLock,
   ] = ASSIGNMENT_ACTIONS.map(assignmentAction);
 
   // TT24: the editor rebuilds the stored assignment as Assignment V5 while it
@@ -453,6 +459,7 @@ export default function TeacherWorkspace({
           classwork: assignment.guidedNotesBySection?.classwork || 'automatic',
           practice: assignment.guidedNotesBySection?.practice || 'off',
         },
+        ...(globalThis.__CLASSWORK_NOTES__ && assignment.classworkNotes ? { classworkNotes: assignment.classworkNotes } : {}),
         allowPracticePasses: practicePassesAllowed(assignment),
         latePassChoice: latePassChoiceOf(assignment),
         assignedClassIds: [...(assignment.assignedClassIds || [])],
@@ -495,12 +502,12 @@ export default function TeacherWorkspace({
         {
           mode: 'update',
           existingAssignmentId: assignment.id,
-          allowQuestionRepair: !allStudents.some(
-            (student) => student.gradesByAssignment?.[assignment.id] !== undefined,
-          ),
+          allowQuestionRepair: false,
+          questionLock: 'checking',
         },
       );
       if (opened !== true) throw new Error(opened?.error || 'Could not open Assignment Review.');
+      settleQuestionLock(assignment.id);
     } catch (error) {
       toastError('Could not review assignment setup', error.message);
     }
@@ -525,6 +532,8 @@ export default function TeacherWorkspace({
     evidenceByStudentId: classEvidenceByStudentId,
     assignmentId: selectedAssignment?.id || null,
   });
+  // No class of their own, in a school that has classes: the class screens say so, and never fall back to periods.
+  const noClassOfTheirs = teachesNoClass({ classes, allClasses });
   const selectedGradebookClass = classes.find((entry) => entry.classId === gradebookFilter.classId) || null;
   const selectedGradebookPeriod = selectedGradebookClass?.period || gradebookFilter.classPeriod || '';
   const selectedClassStudents = allStudents.filter((student) => (
@@ -698,6 +707,8 @@ export default function TeacherWorkspace({
       learningProfilesByStudentId={teacherLearningProfiles}
       activeClassId={activeClass.classId}
       classes={classes}
+      allClasses={allClasses}
+      noClassOfTheirs={noClassOfTheirs}
       teacherUid={auth.session?.uid || user.uid || ''}
       teacherEmail={user.email || ''}
       teacherLabel={user.displayName || user.name || user.email || 'Your teacher'}
@@ -899,6 +910,7 @@ export default function TeacherWorkspace({
           ON TOP of it (closing the student returns to the assignment). */}
       <StudentProfileDrawer
         page={studentPage}
+        isRootAdmin={rootAdminUiEligible}
         open={Boolean(profileDrawerStudent)}
         studentId={profileDrawerStudent?.id || null}
         studentName={profileDrawerStudent ? formatStudentName(profileDrawerStudent) : ''}
@@ -911,11 +923,12 @@ export default function TeacherWorkspace({
         supportEvents={profileDrawerStudent ? profileDrawerSupportEvents : []}
         sessionSummaries={profileDrawerStudent ? profileDrawerSessionSummaries : []}
         onClose={() => setProfileDrawerStudentId(null)}
-        onOpenFullRecord={(studentId) => {
+        onOpenFullRecord={() => {
           setProfileDrawerStudentId(null);
+          setAssignmentHubTarget(null);
           setTeacherTab('students');
           setPathLaunchTeks(null);
-          setGradebookFilter((current) => ({ ...current, student: studentId }));
+          recordToOpenStore.ask(profileDrawerStudent);
         }}
         onOpenGradebook={(studentId) => {
           const student = allStudents.find((entry) => entry.id === studentId) || null;
@@ -1081,6 +1094,8 @@ export default function TeacherWorkspace({
             initialDraft={assignmentPreflight.initialDraft}
             classPeriods={CLASS_PERIODS}
             classes={classes}
+            allClasses={allClasses}
+            isRootAdmin={rootAdminUiEligible}
             courseProfiles={courseProfiles}
             sourceLabel={assignmentPreflight.sourceLabel}
             sourceQuestions={assignmentPreflight.questions}
@@ -1092,6 +1107,8 @@ export default function TeacherWorkspace({
             // Imported or authored now, not a stored Library assignment reused (SP-5).
             authoredNow={assignmentPreflight.authoredNow === true}
             allowQuestionRepair={assignmentPreflight.allowQuestionRepair !== false}
+            questionLock={assignmentPreflight.questionLock}
+            saveProblem={assignmentPreflight.saveProblem}
             rosterSizesByClassId={preflightRosterSizesByClassId}
             // So Review can say a reused assignmentKey is taken before Create does (TT10).
             existingAssignments={assignments}
@@ -1136,6 +1153,9 @@ export default function TeacherWorkspace({
             <div style={{ marginBottom: 20 }}>
               <ClassContextBar
                 classes={classes}
+                allClasses={allClasses}
+                noClassOfTheirs={noClassOfTheirs}
+                isRootAdmin={rootAdminUiEligible}
                 students={allStudents}
                 activeClassId={activeClass.classId}
                 onSelectClass={setActiveClass}
@@ -1160,7 +1180,7 @@ export default function TeacherWorkspace({
             </Suspense>
           )}
 
-          {teacherTab === 'weeklyPath' && (
+          {teacherTab === 'weeklyPath' && !noClassOfTheirs && (
             <WeeklyPathControls
               classes={classes}
               selectedClassId={activeClass.classId || classes[0]?.classId || null}
@@ -1182,7 +1202,7 @@ export default function TeacherWorkspace({
             />
           )}
 
-          {teacherTab === 'pacing' && (
+          {teacherTab === 'pacing' && !noClassOfTheirs && (
             <PacingControls
               classes={classes}
               assignments={assignments}
@@ -1243,6 +1263,7 @@ export default function TeacherWorkspace({
             beginEditAssignmentSetup,
             beginTeacherWorksheetExport,
             bulkBusy,
+            allClasses,
             classes,
             classesById,
             clearAssignmentSelection,
@@ -1317,6 +1338,8 @@ export default function TeacherWorkspace({
               onOpenAssignment={openAssignmentHub}
               onOpenStudentWork={handOff.openGradebookFor}
               gradingPeriodSettings={gradingPeriodSettings}
+              recordToOpenStore={recordToOpenStore}
+              onSelectClass={setActiveClass}
             />
           )}
 
@@ -1415,7 +1438,7 @@ export default function TeacherWorkspace({
             />
           )}
 
-          {teacherTab === 'classesWorkspace' && (
+          {teacherTab === 'classesWorkspace' && !noClassOfTheirs && (
             <ClassesWorkspace
               classes={classes}
               allStudents={allStudents}
@@ -1522,6 +1545,7 @@ export default function TeacherWorkspace({
                 classes,
                 classesById,
                 classEvidenceByStudentId,
+                noClassOfTheirs,
                 classEvidenceLoading,
                 classSchedule,
                 dolAttemptGrantBusyKey,

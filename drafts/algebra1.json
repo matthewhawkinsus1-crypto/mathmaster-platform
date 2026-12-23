@@ -1153,7 +1153,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2B:v2-table-to-slope-intercept",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -1191,7 +1191,10 @@
           "id": "equation",
           "label": "Slope-intercept equation",
           "inputProfile": "equation",
-          "expected": "y={{m}}x{{b|signed}}"
+          "expected": "y={{m}}x{{b|signed}}",
+          "accepted": [
+            "f(x)={{m}}x{{b|signed}}"
+          ]
         }
       ],
       "solutionReview": {
@@ -1552,7 +1555,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2C:v2-table-to-equation",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -1590,7 +1593,10 @@
           "id": "answer",
           "label": "Linear equation",
           "inputProfile": "equation",
-          "expected": "y={{m}}x{{b|signed}}"
+          "expected": "y={{m}}x{{b|signed}}",
+          "accepted": [
+            "f(x)={{m}}x{{b|signed}}"
+          ]
         }
       ],
       "solutionReview": {
@@ -1711,7 +1717,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2C:v2-points-to-equation",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -1753,7 +1759,10 @@
           "id": "answer",
           "label": "Equation",
           "inputProfile": "equation",
-          "expected": "y={{m}}x{{b|signed}}"
+          "expected": "y={{m}}x{{b|signed}}",
+          "accepted": [
+            "f(x)={{m}}x{{b|signed}}"
+          ]
         }
       ],
       "solutionReview": {
@@ -1996,7 +2005,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2C:v2-nonconsecutive-points-model",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -2028,7 +2037,10 @@
           "id": "answer",
           "label": "Function equation",
           "inputProfile": "equation",
-          "expected": "f(x)={{m}}x{{b|signed}}"
+          "expected": "f(x)={{m}}x{{b|signed}}",
+          "accepted": [
+            "y={{m}}x{{b|signed}}"
+          ]
         }
       ],
       "solutionReview": {
@@ -2112,7 +2124,10 @@
               "id": "equation",
               "label": "Correct function equation",
               "inputProfile": "equation",
-              "expected": "f(x)={{m}}x{{b|signed}}"
+              "expected": "f(x)={{m}}x{{b|signed}}",
+              "accepted": [
+                "y={{m}}x{{b|signed}}"
+              ]
             },
             {
               "id": "reported-point",
@@ -2347,7 +2362,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2D:v2-context-model-and-solve",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -2412,7 +2427,7 @@
           "coverageKey": "adaptive-d3b3-direct-variation-model-consistency",
           "dok": 3,
           "difficultyBand": 3,
-          "prompt": "A machine is claimed to follow a direct variation. It produces {{y1}} parts in {{x1}} minutes and {{y2}} parts in {{x2}} minutes. Determine whether both observations support the same constant of variation, write the model, and use it to predict the output after {{x3}} minutes.",
+          "prompt": "A machine is claimed to follow a direct variation. Let $x$ be minutes and $y$ be parts. It produces {{y1}} parts in {{x1}} minutes and {{y2}} parts in {{x2}} minutes. Determine whether both observations support the same constant of variation, write the model, and use it to predict the output after {{x3}} minutes.",
           "responseFields": [
             {
               "id": "k1",
@@ -4332,7 +4347,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2G:v2-vertical-equation-slope",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -4352,8 +4367,26 @@
         {
           "id": "slope",
           "label": "Slope classification",
-          "inputProfile": "text",
-          "expected": "undefined"
+          "inputProfile": "choice",
+          "expected": "undefined",
+          "choices": [
+            {
+              "id": "undefined",
+              "label": "Undefined"
+            },
+            {
+              "id": "zero",
+              "label": "0"
+            },
+            {
+              "id": "positive",
+              "label": "Positive"
+            },
+            {
+              "id": "negative",
+              "label": "Negative"
+            }
+          ]
         }
       ],
       "solutionReview": {
@@ -4628,7 +4661,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2G:v2-error-vertical-zero-slope",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -4637,13 +4670,31 @@
       "assessedConstruct": "A.2G",
       "taskType": "errorAnalysis",
       "representation": "verbal",
-      "prompt": "A student says, “The line through $({{x}},{{y1}})$ and $({{x}},{{y2}})$ has slope 0 because one coordinate does not change.” Correct the student's claim by entering the actual slope classification.",
+      "prompt": "A student says, “The line through $({{x}},{{y1}})$ and $({{x}},{{y2}})$ has slope 0 because one coordinate does not change.” Correct the student's claim by choosing the actual slope classification.",
       "responseFields": [
         {
           "id": "answer",
           "label": "Actual slope classification",
-          "inputProfile": "text",
-          "expected": "undefined"
+          "inputProfile": "choice",
+          "expected": "undefined",
+          "choices": [
+            {
+              "id": "undefined",
+              "label": "Undefined"
+            },
+            {
+              "id": "zero",
+              "label": "0"
+            },
+            {
+              "id": "positive",
+              "label": "Positive"
+            },
+            {
+              "id": "negative",
+              "label": "Negative"
+            }
+          ]
         }
       ],
       "solutionReview": {
@@ -9003,7 +9054,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3E:v2-recover-shift",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -9012,7 +9063,7 @@
       "assessedConstruct": "A.3E",
       "taskType": "reverseReasoning",
       "representation": "verbal",
-      "prompt": "A vertical shift changes the intercept from {{old}} to {{new}}. By how many units was the graph shifted?",
+      "prompt": "A vertical shift changes the intercept from {{old}} to {{new}}. What number was added to every output? Use a negative number for a shift down.",
       "solutionReview": {
         "headline": "Connect the representation to the mathematics.",
         "reasoning": [
@@ -9713,7 +9764,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3G:v2-pricing-estimate",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -9724,7 +9775,7 @@
       "representation": "context",
       "type": "systemsWorkspace",
       "mode": "linear",
-      "numericTolerance": 0.12,
+      "numericTolerance": 0.2001,
       "prompt": "Two kayak-rental pricing plans are modeled by the two lines in the workspace, where x is the number of hours and y is the total cost in dollars. Plan A charges a fee of {{b1}} plus {{m1}} per hour; Plan B charges a fee of {{b2}} plus {{m2}} per hour (all amounts in dollars). Use the GRAPH to estimate the break-even point to about the nearest tenth; classify the system and enter the intersection coordinates.",
       "context": {
         "scenario": "Two pricing plans with different starting fees and rates"
@@ -9801,7 +9852,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3G:v2-savings-estimate",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -9812,7 +9863,7 @@
       "representation": "context",
       "type": "systemsWorkspace",
       "mode": "linear",
-      "numericTolerance": 0.12,
+      "numericTolerance": 0.2001,
       "prompt": "The workspace graphs two savings models, where x is the number of weeks and y is the balance in dollars. Account A starts with a balance of {{b1}} and gets a deposit of {{m1}} each week; Account B starts with a balance of {{b2}} and gets a deposit of {{m2}} each week (all amounts in dollars). Estimate graphically when the balances are equal and what that common balance is. Enter the intersection you read from the graph.",
       "context": {
         "scenario": "Two savings strategies growing at different constant rates"
@@ -9977,7 +10028,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3G:v2-transport-estimate",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -9988,7 +10039,7 @@
       "representation": "context",
       "type": "systemsWorkspace",
       "mode": "linear",
-      "numericTolerance": 0.12,
+      "numericTolerance": 0.2001,
       "prompt": "Two transportation options have different fixed costs and per-mile rates. Option A has a fixed fee of {{b1}} plus a charge of {{m1}} per mile; Option B has a fixed fee of {{b2}} plus a charge of {{m2}} per mile (all amounts in dollars). The workspace graphs total cost y in dollars against distance x in miles. Use their graphs—not algebra first—to estimate where the costs are equal.",
       "context": {
         "scenario": "Two transportation cost models"
@@ -10065,7 +10116,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3G:v2-error-read-intersection",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -10076,7 +10127,7 @@
       "representation": "verbal",
       "type": "systemsWorkspace",
       "mode": "linear",
-      "numericTolerance": 0.12,
+      "numericTolerance": 0.2001,
       "prompt": "Two real-world models are graphed in the workspace: Model 1 has slope {{m1}} and y-intercept {{b1}}, and Model 2 has slope {{m2}} and y-intercept {{b2}}. To estimate where the models are equal, a student reads where Model 1 crosses the y-axis and reports $(0,{{b1}})$ instead of the crossing point. Use the workspace graph to correct the error and enter the actual intersection estimate.",
       "context": {
         "scenario": "Checking a student's graphical system estimate"
@@ -10958,7 +11009,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.4A:v2-correlation-positive-noisy",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -10967,7 +11018,7 @@
       "assessedConstruct": "A.4A",
       "taskType": "representationTranslation",
       "representation": "graph",
-      "prompt": "The data set begins with $(0,{{y0}})$. Use statistical technology to calculate the correlation coefficient $r$, then classify its direction and strength.",
+      "prompt": "The data set begins with $(0,{{y0}})$. Use statistical technology to calculate the correlation coefficient $r$, then classify its direction and strength. Call $|r|$ of 0.8 or more strong, from 0.5 up to 0.8 moderate, and below 0.5 weak.",
       "type": "dataModelingLab",
       "mode": "correlation",
       "points": [
@@ -11036,7 +11087,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.4A:v2-correlation-negative-noisy",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -11045,7 +11096,7 @@
       "assessedConstruct": "A.4A",
       "taskType": "representationTranslation",
       "representation": "graph",
-      "prompt": "For this generated data set, the first point is $(0,{{y0}})$. Calculate $r$ using technology and report the direction and strength of the linear association.",
+      "prompt": "For this generated data set, the first point is $(0,{{y0}})$. Calculate $r$ using technology and report the direction and strength of the linear association. Call $|r|$ of 0.8 or more strong, from 0.5 up to 0.8 moderate, and below 0.5 weak.",
       "type": "dataModelingLab",
       "mode": "correlation",
       "points": [
@@ -11122,7 +11173,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.4A:v2-correlation-scattered",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -11131,7 +11182,7 @@
       "assessedConstruct": "A.4A",
       "taskType": "representationTranslation",
       "representation": "graph",
-      "prompt": "A five-point data set has first response {{y0}} at $x=0$. Use statistical technology—not visual guessing—to calculate $r$ and interpret the direction and strength.",
+      "prompt": "A five-point data set has first response {{y0}} at $x=0$. Use statistical technology—not visual guessing—to calculate $r$ and interpret the direction and strength. Call $|r|$ of 0.8 or more strong, from 0.5 up to 0.8 moderate, and below 0.5 weak.",
       "type": "dataModelingLab",
       "mode": "correlation",
       "points": [
@@ -11201,7 +11252,7 @@
           "coverageKey": "adaptive-d2b4-eight-point-noisy-correlation",
           "dok": 2,
           "difficultyBand": 4,
-          "prompt": "Use statistical technology on all EIGHT observations to calculate the correlation coefficient r. The point cloud is intentionally noisy, so do not classify the association by visual impression alone. Report r and interpret its direction and strength.",
+          "prompt": "Use statistical technology on all EIGHT observations to calculate the correlation coefficient r. The point cloud is intentionally noisy, so do not classify the association by visual impression alone. Report r and interpret its direction and strength. Call $|r|$ of 0.8 or more strong, from 0.5 up to 0.8 moderate, and below 0.5 weak.",
           "points": [
             {
               "x": 0,
@@ -11297,7 +11348,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.4A:v2-correlation-context-study",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -11306,7 +11357,7 @@
       "assessedConstruct": "A.4A",
       "taskType": "application",
       "representation": "context",
-      "prompt": "A study records practice time $x$ and a performance measure $y$; one generated response is {{y0}} when $x=0$. Calculate $r$ using technology, then interpret its direction and strength for this study.",
+      "prompt": "A study records practice time $x$ and a performance measure $y$; one generated response is {{y0}} when $x=0$. Calculate $r$ using technology, then interpret its direction and strength for this study. Call $|r|$ of 0.8 or more strong, from 0.5 up to 0.8 moderate, and below 0.5 weak.",
       "type": "dataModelingLab",
       "mode": "correlation",
       "points": [
@@ -11387,7 +11438,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.4A:v2-correlation-error-visual-guess",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -11396,7 +11447,7 @@
       "assessedConstruct": "A.4A",
       "taskType": "errorAnalysis",
       "representation": "verbal",
-      "prompt": "A student says, “The points are not perfectly on one line, so $r=0$.” For the data set whose first response is {{y0}}, use technology to calculate the actual $r$ and give the correct direction and strength.",
+      "prompt": "A student says, “The points are not perfectly on one line, so $r=0$.” For the data set whose first response is {{y0}}, use technology to calculate the actual $r$ and give the correct direction and strength. Call $|r|$ of 0.8 or more strong, from 0.5 up to 0.8 moderate, and below 0.5 weak.",
       "type": "dataModelingLab",
       "mode": "correlation",
       "points": [
@@ -13386,7 +13437,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5B:v2-context-capacity",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -13407,7 +13458,11 @@
           "id": "solution",
           "label": "Solved inequality",
           "inputProfile": "inequality",
-          "expected": "h<={{maxh}}"
+          "expected": "h<={{maxh}}",
+          "accepted": [
+            "0<=h<={{maxh}}",
+            "0<=h and h<={{maxh}}"
+          ]
         }
       ],
       "solutionReview": {
@@ -14418,7 +14473,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.6A:v2-restricted-domain-range",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -14440,11 +14495,13 @@
         },
         {
           "id": "range",
-          "label": "Range inequality",
+          "label": "Range inequality, using y",
           "inputProfile": "inequality",
           "expected": "{{k}}<=y and y<={{top}}",
           "accepted": [
-            "{{k}}<=y<={{top}}"
+            "{{k}}<=y<={{top}}",
+            "{{k}}<=q(x)<={{top}}",
+            "{{k}}<=q(x) and q(x)<={{top}}"
           ]
         }
       ],
@@ -14530,11 +14587,13 @@
             },
             {
               "id": "range",
-              "label": "Range inequality",
+              "label": "Range inequality, using y",
               "inputProfile": "inequality",
               "expected": "{{k}}<=y and y<={{yleft}}",
               "accepted": [
-                "{{k}}<=y<={{yleft}}"
+                "{{k}}<=y<={{yleft}}",
+                "{{k}}<=q(x)<={{yleft}}",
+                "{{k}}<=q(x) and q(x)<={{yleft}}"
               ]
             }
           ],
@@ -14827,7 +14886,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.6B:v2-write-from-vertex-a",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -14842,7 +14901,10 @@
           "id": "answer",
           "label": "Vertex-form equation",
           "inputProfile": "equation",
-          "expected": "y={{a}}(x{{nh|signed}})^2{{k|signed}}"
+          "expected": "y={{a}}(x{{nh|signed}})^2{{k|signed}}",
+          "accepted": [
+            "f(x)={{a}}(x{{nh|signed}})^2{{k|signed}}"
+          ]
         }
       ],
       "solutionReview": {
@@ -14892,7 +14954,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.6B:v2-vertex-point-full-equation",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -14907,7 +14969,10 @@
           "id": "answer",
           "label": "Quadratic equation",
           "inputProfile": "equation",
-          "expected": "y={{a}}(x{{nh|signed}})^2{{k|signed}}"
+          "expected": "y={{a}}(x{{nh|signed}})^2{{k|signed}}",
+          "accepted": [
+            "f(x)={{a}}(x{{nh|signed}})^2{{k|signed}}"
+          ]
         }
       ],
       "solutionReview": {
@@ -14977,7 +15042,10 @@
               "id": "answer",
               "label": "Complete vertex-form equation",
               "inputProfile": "equation",
-              "expected": "y={{a}}(x{{nh|signed}})^2{{k|signed}}"
+              "expected": "y={{a}}(x{{nh|signed}})^2{{k|signed}}",
+              "accepted": [
+                "f(x)={{a}}(x{{nh|signed}})^2{{k|signed}}"
+              ]
             }
           ],
           "solutionReview": {
@@ -15384,7 +15452,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.6C:v2-monic-from-zeros",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -15393,7 +15461,7 @@
       "assessedConstruct": "A.6C",
       "taskType": "procedural",
       "representation": "symbolic",
-      "prompt": "Write the complete MONIC quadratic equation whose real zeros are $x={{r1}}$ and $x={{r2}}$. Leave the equation in factored form.",
+      "prompt": "Write the complete MONIC quadratic equation whose real zeros are $x={{r1}}$ and $x={{r2}}$. Leave the equation in factored form, starting with $y=$.",
       "responseFields": [
         {
           "id": "answer",
@@ -15401,7 +15469,9 @@
           "inputProfile": "equation",
           "expected": "y=(x{{nr1|signed}})(x{{nr2|signed}})",
           "accepted": [
-            "y=(x{{nr2|signed}})(x{{nr1|signed}})"
+            "y=(x{{nr2|signed}})(x{{nr1|signed}})",
+            "f(x)=(x{{nr1|signed}})(x{{nr2|signed}})",
+            "f(x)=(x{{nr2|signed}})(x{{nr1|signed}})"
           ]
         }
       ],
@@ -15446,7 +15516,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.6C:v2-leading-coefficient-from-zeros",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -15455,7 +15525,7 @@
       "assessedConstruct": "A.6C",
       "taskType": "representationTranslation",
       "representation": "symbolic",
-      "prompt": "A quadratic has zeros ${{r1}}$ and ${{r2}}$ and leading coefficient {{a}}. Write the COMPLETE equation in factored form.",
+      "prompt": "A quadratic has zeros ${{r1}}$ and ${{r2}}$ and leading coefficient {{a}}. Write the COMPLETE equation in factored form, starting with $y=$.",
       "responseFields": [
         {
           "id": "answer",
@@ -15463,7 +15533,9 @@
           "inputProfile": "equation",
           "expected": "y={{a}}(x{{nr1|signed}})(x{{nr2|signed}})",
           "accepted": [
-            "y={{a}}(x{{nr2|signed}})(x{{nr1|signed}})"
+            "y={{a}}(x{{nr2|signed}})(x{{nr1|signed}})",
+            "f(x)={{a}}(x{{nr1|signed}})(x{{nr2|signed}})",
+            "f(x)={{a}}(x{{nr2|signed}})(x{{nr1|signed}})"
           ]
         }
       ],
@@ -15517,7 +15589,7 @@
           "coverageKey": "adaptive-d2b2-simple-scaled-factored-form",
           "dok": 2,
           "difficultyBand": 2,
-          "prompt": "A quadratic in $x$ has zeros {{r1}} and {{r2}} and leading coefficient 2. Write the complete equation in factored form, including the scale factor.",
+          "prompt": "A quadratic in $x$ has zeros {{r1}} and {{r2}} and leading coefficient 2. Write the complete equation in factored form, starting with $y=$ and including the scale factor.",
           "responseFields": [
             {
               "id": "factor1",
@@ -15537,7 +15609,9 @@
               "inputProfile": "equation",
               "expected": "y=2(x{{nr1|signed}})(x{{nr2|signed}})",
               "accepted": [
-                "y=2(x{{nr2|signed}})(x{{nr1|signed}})"
+                "y=2(x{{nr2|signed}})(x{{nr1|signed}})",
+                "f(x)=2(x{{nr1|signed}})(x{{nr2|signed}})",
+                "f(x)=2(x{{nr2|signed}})(x{{nr1|signed}})"
               ]
             }
           ],
@@ -15962,7 +16036,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.6C:v2-error-signs-from-zeros",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -15979,7 +16053,9 @@
           "inputProfile": "equation",
           "expected": "y=(x{{nr1|signed}})(x{{nr2|signed}})",
           "accepted": [
-            "y=(x{{nr2|signed}})(x{{nr1|signed}})"
+            "y=(x{{nr2|signed}})(x{{nr1|signed}})",
+            "f(x)=(x{{nr1|signed}})(x{{nr2|signed}})",
+            "f(x)=(x{{nr2|signed}})(x{{nr1|signed}})"
           ]
         }
       ],
@@ -16150,7 +16226,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7A:v2-zeros-intercepts-full-attributes",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -16212,7 +16288,11 @@
           "responseMode": "text",
           "acceptedAnswers": [
             "{{r1}},{{r2}}",
-            "{{r2}},{{r1}}"
+            "{{r2}},{{r1}}",
+            "x={{r1}},x={{r2}}",
+            "x={{r2}},x={{r1}}",
+            "x={{r1}},{{r2}}",
+            "x={{r2}},{{r1}}"
           ]
         },
         {
@@ -17100,7 +17180,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7B:v2-missing-root-from-sum",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -17206,11 +17286,13 @@
             },
             {
               "id": "equation",
-              "label": "Corresponding monic factored equation",
+              "label": "Corresponding monic factored equation, starting with y =",
               "inputProfile": "equation",
               "expected": "y=(x{{nr1|signed}})(x{{nr2|signed}})",
               "accepted": [
-                "y=(x{{nr2|signed}})(x{{nr1|signed}})"
+                "y=(x{{nr2|signed}})(x{{nr1|signed}})",
+                "f(x)=(x{{nr1|signed}})(x{{nr2|signed}})",
+                "f(x)=(x{{nr2|signed}})(x{{nr1|signed}})"
               ]
             }
           ],
@@ -20334,7 +20416,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9C:v2-context-growth-model",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -20349,7 +20431,10 @@
           "id": "answer",
           "label": "Exponential equation",
           "inputProfile": "equation",
-          "expected": "y={{a}}({{base}})^t"
+          "expected": "y={{a}}({{base}})^t",
+          "accepted": [
+            "y={{a}}(1+{{rate}})^t"
+          ]
         }
       ],
       "solutionReview": {
@@ -20385,7 +20470,8 @@
           }
         },
         "derived": {
-          "pct": "round((base-1)*100)"
+          "pct": "round((base-1)*100)",
+          "rate": "pct/100"
         }
       }
     },
@@ -20397,7 +20483,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9C:v2-context-decay-model",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -20412,7 +20498,10 @@
           "id": "answer",
           "label": "Exponential equation",
           "inputProfile": "equation",
-          "expected": "y={{a}}({{base}})^t"
+          "expected": "y={{a}}({{base}})^t",
+          "accepted": [
+            "y={{a}}(1-{{rate}})^t"
+          ]
         }
       ],
       "solutionReview": {
@@ -20449,7 +20538,8 @@
           }
         },
         "derived": {
-          "pct": "round((1-base)*100)"
+          "pct": "round((1-base)*100)",
+          "rate": "pct/100"
         }
       }
     },
@@ -24783,7 +24873,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.10E:v2-factor-perfect-square",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -24798,7 +24888,10 @@
           "id": "answer",
           "label": "Complete expression",
           "inputProfile": "expression",
-          "expected": "(x{{p|signed}})^2"
+          "expected": "(x{{p|signed}})^2",
+          "accepted": [
+            "(x{{p|signed}})(x{{p|signed}})"
+          ]
         }
       ],
       "solutionReview": {
@@ -25528,7 +25621,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.10F:v2-reverse-conjugates-to-factor",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -25802,7 +25895,8 @@
               "Bsq": "B*B"
             },
             "constraints": [
-              "A!=B"
+              "A!=B",
+              "gcd(A,B)==1"
             ]
           }
         }
@@ -27357,7 +27451,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12A:v2-error-repeated-output",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -27763,7 +27857,7 @@
             },
             {
               "id": "conflicting-outputs",
-              "label": "Two outputs assigned to that repeated input",
+              "label": "Two outputs assigned to that repeated input, separated by a comma",
               "inputProfile": "expression",
               "expected": "{{x1}},{{x2}}",
               "accepted": [
@@ -29212,7 +29306,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12D:v2-geometric-table-to-formula",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -29221,7 +29315,7 @@
       "assessedConstruct": "A.12D",
       "taskType": "representationTranslation",
       "representation": "table",
-      "prompt": "The table shows a geometric sequence. The term number $n$ is the input (domain). Write an explicit formula for the $n$th term. Enter the right-hand side of $g(n)$ only.",
+      "prompt": "The table shows a geometric sequence. The term number $n$ is the input (domain). Write an explicit formula for the $n$th term in the form $a(r)^{n-1}$. Enter the right-hand side of $g(n)$ only.",
       "stimulus": {
         "kind": "table",
         "table": {
@@ -29303,7 +29397,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12D:v2-geometric-decay-terms-to-formula",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -29312,7 +29406,7 @@
       "assessedConstruct": "A.12D",
       "taskType": "representationTranslation",
       "representation": "verbal",
-      "prompt": "A geometric sequence begins ${{a}}, {{t2}}, {{t3}}, {{t4}}, \\ldots$. Write an explicit formula for the $n$th term. Enter the right-hand side only.",
+      "prompt": "A geometric sequence begins ${{a}}, {{t2}}, {{t3}}, {{t4}}, \\ldots$. Write an explicit formula for the $n$th term in the form $a(r)^{n-1}$. Enter the right-hand side only.",
       "responseFields": [
         {
           "id": "formula",
@@ -29456,7 +29550,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12D:v2-nonconsecutive-terms-to-formula",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -29583,7 +29677,8 @@
               "inputProfile": "expression",
               "expected": "{{a}}+({{d}})*(n-1)",
               "accepted": [
-                "({{d}})*(n-1)+{{a}}"
+                "({{d}})*(n-1)+{{a}}",
+                "{{d}}n {{b|signed}}"
               ]
             },
             {
@@ -29633,7 +29728,8 @@
             "derived": {
               "t2": "a+d",
               "t3": "a+2*d",
-              "t4": "a+3*d"
+              "t4": "a+3*d",
+              "b": "a-d"
             }
           }
         },
@@ -29683,7 +29779,8 @@
               "inputProfile": "expression",
               "expected": "{{a}} {{d|signed}}(n-1)",
               "accepted": [
-                "{{d}}(n-1) {{a|signed}}"
+                "{{d}}(n-1) {{a|signed}}",
+                "{{d}}n {{b|signed}}"
               ]
             },
             {

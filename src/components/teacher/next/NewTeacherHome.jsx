@@ -58,7 +58,7 @@ const StudentQuestionsPanel = drawnPanel(() => classicHome().then((module) => ({
 
 export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork }) {
   const {
-    allStudents = [], assignments = [], classes = [], classSchedule, nowValue = Date.now(), presenceById = {},
+    allStudents = [], assignments = [], classes = [], allClasses = classes, classSchedule, nowValue = Date.now(), presenceById = {},
     needsAttention = [], needsAttentionAcademicCoverage = false, studentSupportEvents = [], activeClassId = null, teacherEmail = '', isRootAdmin = false, liveFocus = null,
     onOpenStudent, onOpenAssignment, onSelectClass, onOpenAdministration, onOpenWeeklyPath, needsAttentionCompletionCoverage,
     onToggleWarmup, onToggleSectionAccess, onUnlockDOL, onGrantDOLAttempt, onDolControl,
@@ -90,8 +90,8 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
   // integrity review and every family follow-up owed, of any age. The live support history is laid over it.
   const waiting = useWaitingRead({ teacherEmail, liveEvents: studentSupportEvents, withQuestions: true });
   const needsYou = useMemo(
-    () => buildNeedsYou({ supportEvents: waiting.events, parentContacts: waiting.contacts, needsAttention, students: allStudents, classes, isRootAdmin }),
-    [waiting.events, waiting.contacts, needsAttention, allStudents, classes, isRootAdmin],
+    () => buildNeedsYou({ supportEvents: waiting.events, parentContacts: waiting.contacts, needsAttention, students: allStudents, classes, allClasses, isRootAdmin }),
+    [waiting.events, waiting.contacts, needsAttention, allStudents, classes, allClasses, isRootAdmin],
   );
   // How many questions students left, live, for the Grading card, once the server has confirmed the count
   // (a first answer from the device's cache is not one). The panel below holds the questions themselves: it
@@ -307,7 +307,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
                     <button type="button" className="tw-link tn-roster__name" onClick={() => onOpenStudent && onOpenStudent(row.id)}>{name}</button>
                     <span className="tn-roster__status">{row.status}</span>
                     {current.classId && student && row.group !== ROOM_FILTER.ABSENT && (
-                      <button type="button" className="tw-btn tw-btn--sm tn-roster__points" onClick={() => setAwardStudent(student)} aria-label={`Give Class Points to ${name}`}>
+                      <button type="button" className="tw-btn tw-btn--sm tn-roster__points" onClick={() => setAwardStudent({ ...student, name })} aria-label={`Give Class Points to ${name}`}>
                         + Points
                       </button>
                     )}

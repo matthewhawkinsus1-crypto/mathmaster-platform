@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4F:v2-factoring-complete-quadratic",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -29,7 +29,13 @@
           "inputProfile": "equation",
           "expected": "{{a}}(x-({{u}}))(x-({{v}}))=0",
           "accepted": [
-            "{{a}}(x-({{v}}))(x-({{u}}))=0"
+            "{{a}}(x-({{v}}))(x-({{u}}))=0",
+            "(x-({{u}}))(x-({{v}}))=0",
+            "({{a}}x-({{au}}))(x-({{v}}))=0",
+            "(x-({{u}}))({{a}}x-({{av}}))=0",
+            "(x-({{v}}))(x-({{u}}))=0",
+            "({{a}}x-({{av}}))(x-({{u}}))=0",
+            "(x-({{v}}))({{a}}x-({{au}}))=0"
           ]
         },
         {
@@ -79,7 +85,9 @@
         },
         "derived": {
           "b": "-a*(u+v)",
-          "c": "a*u*v"
+          "c": "a*u*v",
+          "au": "a*u",
+          "av": "a*v"
         }
       }
     },
@@ -91,7 +99,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4F:v2-exact-quadratic-formula",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -131,13 +139,23 @@
           "id": "minus-root",
           "label": "Root from the minus sign",
           "inputProfile": "expression",
-          "expected": "(-({{p}})-sqrt({{D}}))/2"
+          "expected": "(-({{p}})-sqrt({{D}}))/2",
+          "equivalence": "simplestRadicalForm",
+          "accepted": [
+            "{{half}}-sqrt({{quarter}})",
+            "{{half}}-sqrt({{D}})/2"
+          ]
         },
         {
           "id": "plus-root",
           "label": "Root from the plus sign",
           "inputProfile": "expression",
-          "expected": "(-({{p}})+sqrt({{D}}))/2"
+          "expected": "(-({{p}})+sqrt({{D}}))/2",
+          "equivalence": "simplestRadicalForm",
+          "accepted": [
+            "{{half}}+sqrt({{quarter}})",
+            "{{half}}+sqrt({{D}})/2"
+          ]
         }
       ],
       "solutionReview": {
@@ -145,7 +163,8 @@
         "reasoning": [
           "With a=1, b={{p}}, c={{q}}, the discriminant is {{D}}.",
           "$x=\\frac{-({{p}})\\pm\\sqrt{{{D}}}}{2}$.",
-          "Because {{D}} is not a perfect square, keep the roots in exact radical form."
+          "Because {{D}} is not a perfect square, keep the roots in exact radical form.",
+          "In simplest form, $x={{half}}\\pm\\sqrt{{{quarter}}}$."
         ],
         "answerSummary": "$x=\\frac{-({{p}})-\\sqrt{{{D}}}}2$ or $x=\\frac{-({{p}})+\\sqrt{{{D}}}}2$"
       },
@@ -179,7 +198,9 @@
           }
         },
         "derived": {
-          "q": "(p*p-D)/4"
+          "q": "(p*p-D)/4",
+          "half": "-p/2",
+          "quarter": "D/4"
         }
       }
     },

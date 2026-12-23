@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4C:v2-combined-symbolic-effects",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -31,9 +31,9 @@
         },
         {
           "id": "horizontal-scale",
-          "label": "Horizontal scale factor $1/|b|$",
+          "label": "Horizontal scale factor $1/|b|$, as a fraction",
           "inputProfile": "number",
-          "expected": "{{horizontalScale}}"
+          "expected": "1/{{b}}"
         },
         {
           "id": "x-reflection",
@@ -94,10 +94,10 @@
         "headline": "Outside parameters change outputs; inside parameters change inputs.",
         "reasoning": [
           "$|a|={{verticalScale}}$ gives the vertical scale and a<0 reflects across the x-axis.",
-          "$1/|b|={{horizontalScale}}$ gives the horizontal scale. Here b>0, so there is no horizontal reflection and the domain extends right from the endpoint.",
+          "$1/|b|=1/{{b}}$ gives the horizontal scale. Here b>0, so there is no horizontal reflection and the domain extends right from the endpoint.",
           "The translations move the parent endpoint to $({{h}},{{k}})$."
         ],
-        "answerSummary": "Vertical factor {{verticalScale}}, horizontal factor {{horizontalScale}}, x-axis reflection, no horizontal reflection, endpoint $({{h}},{{k}})$, ray right."
+        "answerSummary": "Vertical factor {{verticalScale}}, horizontal factor 1/{{b}}, x-axis reflection, no horizontal reflection, endpoint $({{h}},{{k}})$, ray right."
       },
       "attemptFeedback": [
         "Do not use |b| itself as the horizontal scale factor; inside scaling acts reciprocally."
@@ -670,7 +670,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4C:v2-reverse-build-from-effects",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -717,7 +717,70 @@
           "id": "equation",
           "label": "Transformed square-root equation",
           "inputProfile": "equation",
-          "expected": "y=-0.5\\sqrt{-4(x-({{h}}))}{{k|signed}}"
+          "expected": "y=-0.5\\sqrt{-4(x-({{h}}))}{{k|signed}}",
+          "accepted": [
+            "y=-0.5sqrt(-4(x-({{h}}))){{k|signed}}",
+            "y=-\\frac{1}{2}*sqrt(-4(x-({{h}}))){{k|signed}}",
+            "y=-\\frac{1}{2}sqrt(-4(x-({{h}}))){{k|signed}}",
+            "y=-(\\frac{1}{2})sqrt(-4(x-({{h}}))){{k|signed}}",
+            "g(x)=-0.5sqrt(-4(x-({{h}}))){{k|signed}}",
+            "g(x)=-\\frac{1}{2}*sqrt(-4(x-({{h}}))){{k|signed}}",
+            "g(x)=-\\frac{1}{2}sqrt(-4(x-({{h}}))){{k|signed}}",
+            "g(x)=-(\\frac{1}{2})sqrt(-4(x-({{h}}))){{k|signed}}",
+            "f(x)=-0.5sqrt(-4(x-({{h}}))){{k|signed}}",
+            "f(x)=-\\frac{1}{2}*sqrt(-4(x-({{h}}))){{k|signed}}",
+            "f(x)=-\\frac{1}{2}sqrt(-4(x-({{h}}))){{k|signed}}",
+            "f(x)=-(\\frac{1}{2})sqrt(-4(x-({{h}}))){{k|signed}}",
+            "y=-0.5sqrt(-4x{{h4|signed}}){{k|signed}}",
+            "y=-\\frac{1}{2}*sqrt(-4x{{h4|signed}}){{k|signed}}",
+            "y=-\\frac{1}{2}sqrt(-4x{{h4|signed}}){{k|signed}}",
+            "y=-(\\frac{1}{2})sqrt(-4x{{h4|signed}}){{k|signed}}",
+            "g(x)=-0.5sqrt(-4x{{h4|signed}}){{k|signed}}",
+            "g(x)=-\\frac{1}{2}*sqrt(-4x{{h4|signed}}){{k|signed}}",
+            "g(x)=-\\frac{1}{2}sqrt(-4x{{h4|signed}}){{k|signed}}",
+            "g(x)=-(\\frac{1}{2})sqrt(-4x{{h4|signed}}){{k|signed}}",
+            "f(x)=-0.5sqrt(-4x{{h4|signed}}){{k|signed}}",
+            "f(x)=-\\frac{1}{2}*sqrt(-4x{{h4|signed}}){{k|signed}}",
+            "f(x)=-\\frac{1}{2}sqrt(-4x{{h4|signed}}){{k|signed}}",
+            "f(x)=-(\\frac{1}{2})sqrt(-4x{{h4|signed}}){{k|signed}}",
+            "y=-\\frac{1}{2}*\\sqrt{-4(x-({{h}}))}{{k|signed}}",
+            "y=-\\frac{1}{2}\\sqrt{-4(x-({{h}}))}{{k|signed}}",
+            "y=-(\\frac{1}{2})\\sqrt{-4(x-({{h}}))}{{k|signed}}",
+            "g(x)=-0.5\\sqrt{-4(x-({{h}}))}{{k|signed}}",
+            "g(x)=-\\frac{1}{2}*\\sqrt{-4(x-({{h}}))}{{k|signed}}",
+            "g(x)=-\\frac{1}{2}\\sqrt{-4(x-({{h}}))}{{k|signed}}",
+            "g(x)=-(\\frac{1}{2})\\sqrt{-4(x-({{h}}))}{{k|signed}}",
+            "f(x)=-0.5\\sqrt{-4(x-({{h}}))}{{k|signed}}",
+            "f(x)=-\\frac{1}{2}*\\sqrt{-4(x-({{h}}))}{{k|signed}}",
+            "f(x)=-\\frac{1}{2}\\sqrt{-4(x-({{h}}))}{{k|signed}}",
+            "f(x)=-(\\frac{1}{2})\\sqrt{-4(x-({{h}}))}{{k|signed}}",
+            "y=-0.5\\sqrt{-4x{{h4|signed}}}{{k|signed}}",
+            "y=-\\frac{1}{2}*\\sqrt{-4x{{h4|signed}}}{{k|signed}}",
+            "y=-\\frac{1}{2}\\sqrt{-4x{{h4|signed}}}{{k|signed}}",
+            "y=-(\\frac{1}{2})\\sqrt{-4x{{h4|signed}}}{{k|signed}}",
+            "g(x)=-0.5\\sqrt{-4x{{h4|signed}}}{{k|signed}}",
+            "g(x)=-\\frac{1}{2}*\\sqrt{-4x{{h4|signed}}}{{k|signed}}",
+            "g(x)=-\\frac{1}{2}\\sqrt{-4x{{h4|signed}}}{{k|signed}}",
+            "g(x)=-(\\frac{1}{2})\\sqrt{-4x{{h4|signed}}}{{k|signed}}",
+            "f(x)=-0.5\\sqrt{-4x{{h4|signed}}}{{k|signed}}",
+            "f(x)=-\\frac{1}{2}*\\sqrt{-4x{{h4|signed}}}{{k|signed}}",
+            "f(x)=-\\frac{1}{2}\\sqrt{-4x{{h4|signed}}}{{k|signed}}",
+            "f(x)=-(\\frac{1}{2})\\sqrt{-4x{{h4|signed}}}{{k|signed}}",
+            "y=-sqrt(-4(x-({{h}})))/2{{k|signed}}",
+            "g(x)=-sqrt(-4(x-({{h}})))/2{{k|signed}}",
+            "f(x)=-sqrt(-4(x-({{h}})))/2{{k|signed}}",
+            "y=-sqrt(-4x{{h4|signed}})/2{{k|signed}}",
+            "g(x)=-sqrt(-4x{{h4|signed}})/2{{k|signed}}",
+            "f(x)=-sqrt(-4x{{h4|signed}})/2{{k|signed}}",
+            "y=-\\frac{\\sqrt{-4(x-({{h}}))}}{2}{{k|signed}}",
+            "g(x)=-\\frac{\\sqrt{-4(x-({{h}}))}}{2}{{k|signed}}",
+            "f(x)=-\\frac{\\sqrt{-4(x-({{h}}))}}{2}{{k|signed}}",
+            "y=-\\frac{\\sqrt{-4x{{h4|signed}}}}{2}{{k|signed}}",
+            "g(x)=-\\frac{\\sqrt{-4x{{h4|signed}}}}{2}{{k|signed}}",
+            "f(x)=-\\frac{\\sqrt{-4x{{h4|signed}}}}{2}{{k|signed}}",
+            "y=-sqrt(-(x-({{h}}))){{k|signed}}",
+            "y=-sqrt(-x{{h|signed}}){{k|signed}}"
+          ]
         },
         {
           "id": "ray",
@@ -779,6 +842,9 @@
             "min": -5,
             "max": 5
           }
+        },
+        "derived": {
+          "h4": "4*h"
         }
       }
     },

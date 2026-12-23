@@ -16,6 +16,7 @@
  * `scope` too: ../lazyScreens.js imported here as well would leave App's chunk
  * for a chunk of its own on every student's first load.
  */
+import { otherTeachersClasses, otherTeachersClassesSentence } from '../../platform/teacher/teacherScreenClasses.js';
 import { getAssignmentLifecycle, getCurrentContentQuestionIndices } from '../../assignmentLifecycle';
 import { resolveQuestionActivityRole } from '../../platform/policies/activityPolicies';
 import { SMART_VIEWS } from '../../assignmentSmartViews';
@@ -49,6 +50,7 @@ export function renderAssignmentsTab(scope) {
     beginEditAssignmentSetup,
     beginTeacherWorksheetExport,
     bulkBusy,
+    allClasses,
     classes,
     classesById,
     clearAssignmentSelection,
@@ -99,6 +101,12 @@ export function renderAssignmentsTab(scope) {
     visibleAssignmentIds,
     visibleAssignments,
   } = scope;
+  // The Library lesson being assigned belongs to no class yet, so the list of a
+  // selected class leaves it out; but its class and date boxes are drawn in its
+  // card. It stays on screen until its editor closes.
+  const lessonBeingAssigned = assignments.find((assignment) => assignment.id === editingAssignmentId
+    && isLibraryAssignment(assignment) && !visibleAssignmentIds.includes(assignment.id));
+  const shownAssignments = lessonBeingAssigned ? [...visibleAssignments, lessonBeingAssigned] : visibleAssignments;
   return (
             <div>
               {/*
@@ -108,7 +116,7 @@ export function renderAssignmentsTab(scope) {
                 half-written plan survives opening and closing it.
               */}
               <details className="tw-disclosure" open={assignments.length === 0} style={{ marginBottom: 8 }}>
-                <summary><span style={{ fontSize: 'calc(18 * var(--mm-px))' }}>Create and Assign</span> <span className="tw-small tw-muted" style={{ fontWeight: 600 }}>build a new lesson with MathMaster, or paste/upload one</span></summary>
+                <summary><span style={{ fontSize: 'calc(18 * var(--mm-px))' }}>Create and Assign</span> <span className="tw-small tw-muted" style={{ fontWeight: 600 }}>build a new lesson, or bring one you already have</span></summary>
                 <div className="tw-disclosure__body">
                   <AssignmentIntake
                     onJsonReady={handleAssignmentJsonReady}
@@ -123,7 +131,7 @@ export function renderAssignmentsTab(scope) {
                 <h2 style={{ margin: 0 }}>
                   Assignments
                   <span style={{ marginLeft: '10px', fontSize: 'calc(14 * var(--mm-px))', fontWeight: 600, color: 'var(--mm-ink-muted)' }}>
-                    {visibleAssignments.length} {assignmentListIsFiltered ? 'shown' : 'total'}
+                    {shownAssignments.length} {assignmentListIsFiltered ? 'shown' : 'total'}
                   </span>
                 </h2>
                 <SearchField
@@ -183,7 +191,7 @@ export function renderAssignmentsTab(scope) {
                   <button type="button" onClick={() => setLibraryNavigation(null)} style={{ padding: '6px 10px', border: '1px solid #1a73e8', borderRadius: '6px', background: 'var(--mm-surface)', color: 'var(--mm-primary)', fontWeight: 'bold', cursor: 'pointer' }}>Clear filter</button>
                 </div>
               )}
-              {visibleAssignments.length === 0 && (
+              {shownAssignments.length === 0 && (
                 <EmptyState
                   icon={assignmentSearch ? '🔍' : '📄'}
                   title={assignmentSearch ? `No assignments match “${assignmentSearch}”` : 'No assignments here yet'}
@@ -205,6 +213,8 @@ export function renderAssignmentsTab(scope) {
                 const isSelected = selectedAssignmentIds.has(assignment.id);
                 const canonicalQuestions = getStoredAssignmentQuestions(assignment);
                 const includedQuestionIndices = getCurrentContentQuestionIndices(assignment);
+                const otherTeachersHere = editingAssignmentId === assignment.id
+                  ? otherTeachersClasses({ assignedClassIds: editingAssignmentDates.assignedClassIds, classes, allClasses }) : [];
                 const hasDOL = Boolean(assignment?.dol?.enabled || canonicalQuestions.some((question) => resolveQuestionActivityRole({ question, assignment }) === 'dol'));
                 const assignmentType = getStoredAssignmentTypeProjection(assignment);
                 const assignmentVariantMode = getStoredAssignmentVariantMode(assignment);
@@ -338,12 +348,13 @@ export function renderAssignmentsTab(scope) {
                                   const ids = current.assignedClassIds?.includes(classRecord.classId)
                                     ? current.assignedClassIds.filter((item) => item !== classRecord.classId)
                                     : [...(current.assignedClassIds || []), classRecord.classId];
-                                  const periods = [...new Set(classes.filter((entry) => ids.includes(entry.classId)).map((entry) => entry.period).filter(Boolean))];
+                                  const periods = [...new Set(allClasses.filter((entry) => ids.includes(entry.classId)).map((entry) => entry.period).filter(Boolean))];
                                   return { ...current, assignedClassIds: ids, assignedClassPeriods: periods };
                                 })} /> {classRecord.name || classRecord.period}{classRecord.name && classRecord.name !== classRecord.period ? ` · ${classRecord.period}` : ''}
                               </label>
                             );
                           })}
+                          {otherTeachersHere.length > 0 && <p style={{ flex: '1 1 100%', margin: 0, fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{otherTeachersClassesSentence(otherTeachersHere)}</p>}
                         </div>
                         <button onClick={() => handleSaveAssignmentDates(assignment.id)} style={{ padding: '10px 15px', background: '#188038', color: '#fff', border: 0, borderRadius: '7px', fontWeight: 'bold' }}>Save Dates</button>
                         <button onClick={() => setEditingAssignmentId(null)} style={{ padding: '10px 15px', background: 'var(--mm-surface)', border: '1px solid var(--mm-border)', borderRadius: '7px', fontWeight: 'bold' }}>Cancel</button>
@@ -365,6 +376,7 @@ export function renderAssignmentsTab(scope) {
                 nowValue: now,
                 gradingPeriodSettings,
                 flat: assignmentListIsFiltered,
+                ...(lessonBeingAssigned && { assignments: shownAssignments }),
               });
               return listGroups.map((group) => {
                 const holdsOpenEditor = group.assignments.some((assignment) => assignment.id === editingAssignmentId || assignment.id === movingFolderAssignmentId);

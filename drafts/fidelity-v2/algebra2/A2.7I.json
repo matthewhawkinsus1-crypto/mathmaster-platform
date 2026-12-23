@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7I:v2-square-root-lower-bounded-all-notations",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -52,7 +52,10 @@
           "id": "range-inequality",
           "label": "Range — inequality",
           "inputProfile": "inequality",
-          "expected": "y>=({{k}})"
+          "expected": "y>=({{k}})",
+          "accepted": [
+            "f(x)>=({{k}})"
+          ]
         },
         {
           "id": "range-set",
@@ -308,7 +311,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7I:v2-reciprocal-domain-range-exclusions-all-notations",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -349,7 +352,11 @@
           "id": "domain-inequality",
           "label": "Domain — inequality",
           "inputProfile": "inequality",
-          "expected": "x!=({{h}})"
+          "expected": "x!=({{h}})",
+          "accepted": [
+            "x<{{h}} or x>{{h}}",
+            "x>{{h}} or x<{{h}}"
+          ]
         },
         {
           "id": "domain-set",
@@ -368,7 +375,12 @@
           "id": "range-inequality",
           "label": "Range — inequality",
           "inputProfile": "inequality",
-          "expected": "y!=({{k}})"
+          "expected": "y!=({{k}})",
+          "accepted": [
+            "r(x)!=({{k}})",
+            "y<({{k}}) or y>({{k}})",
+            "y>({{k}}) or y<({{k}})"
+          ]
         },
         {
           "id": "range-set",

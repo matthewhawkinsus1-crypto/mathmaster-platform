@@ -225,10 +225,23 @@ test('a widened template\'s older draws stay withheld until the widened version 
   const widened = Object.entries(RECAP_WIDENED_TEMPLATE_VERSIONS);
   // Student push J's 26, and the A.12A mapping (MP20).
   assert.equal(widened.length, 27);
+  // Raised again since the widening, by the content fixes to their marking.
+  // The rule keeps naming the version that widened them: 4 and later is shown.
+  const raisedSince = {
+    'mm_A2_2A_v2_symmetry-family-graph': 5,
+    'mm_A2_5B_v2_logarithmic-ratio-scale-model': 5,
+    'mm_A_12D_v2_geometric-decay-terms-to-formula': 5,
+    'mm_A_3G_v2_error-read-intersection': 5,
+    'mm_A_3G_v2_pricing-estimate': 5,
+    'mm_A_3G_v2_savings-estimate': 5,
+    'mm_A_3G_v2_transport-estimate': 5,
+  };
   for (const [id, version] of widened) {
-    assert.equal(bank.get(id)?.familyVersion, version, `${id} ships at the version the rule names`);
+    const ships = raisedSince[id] ?? version;
+    assert.equal(bank.get(id)?.familyVersion, ships, `${id} ships at the version the rule names, or its later named raise`);
     const generated = generatePathInstance(bank.get(id), 'deploy-window');
-    assert.equal(Number(generated.question.familyVersion), version, `${id}: a served draw carries its version`);
+    assert.equal(Number(generated.question.familyVersion), ships, `${id}: a served draw carries its version`);
+    if (!RECAP_WITHHELD_TEMPLATE_IDS.includes(id)) assert.equal(recapWithholdsAnswer(id, ships), false, `${id} at ${ships}: shown`);
     if (!RECAP_WITHHELD_TEMPLATE_IDS.includes(id)) {
       assert.equal(recapWithholdsAnswer(id, version), false, `${id} at ${version}: shown`);
     }

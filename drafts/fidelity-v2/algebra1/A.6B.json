@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.6B:v2-write-from-vertex-a",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -26,7 +26,10 @@
           "id": "answer",
           "label": "Vertex-form equation",
           "inputProfile": "equation",
-          "expected": "y={{a}}(x{{nh|signed}})^2{{k|signed}}"
+          "expected": "y={{a}}(x{{nh|signed}})^2{{k|signed}}",
+          "accepted": [
+            "f(x)={{a}}(x{{nh|signed}})^2{{k|signed}}"
+          ]
         }
       ],
       "solutionReview": {
@@ -76,7 +79,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.6B:v2-vertex-point-full-equation",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -91,7 +94,10 @@
           "id": "answer",
           "label": "Quadratic equation",
           "inputProfile": "equation",
-          "expected": "y={{a}}(x{{nh|signed}})^2{{k|signed}}"
+          "expected": "y={{a}}(x{{nh|signed}})^2{{k|signed}}",
+          "accepted": [
+            "f(x)={{a}}(x{{nh|signed}})^2{{k|signed}}"
+          ]
         }
       ],
       "solutionReview": {
@@ -161,7 +167,10 @@
               "id": "answer",
               "label": "Complete vertex-form equation",
               "inputProfile": "equation",
-              "expected": "y={{a}}(x{{nh|signed}})^2{{k|signed}}"
+              "expected": "y={{a}}(x{{nh|signed}})^2{{k|signed}}",
+              "accepted": [
+                "f(x)={{a}}(x{{nh|signed}})^2{{k|signed}}"
+              ]
             }
           ],
           "solutionReview": {
