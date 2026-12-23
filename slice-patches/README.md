@@ -32,6 +32,24 @@ In Inter, for the record. Shared walks on batches five to sixteen: accessibility
 
 This is the third cut: the second broke one existing test. The full run below holds it.
 
+## Row 525, by itself
+
+Cut on main `716113f5d` with pull request #901 merged (tree `e5071da8307fc923c947056d79382f31f0de57d6`), as the integrator asked. It waits for its audit and for the owner's yes. No new words.
+
+| Patch | Walk row | What a person sees change | Who sees it |
+| --- | --- | --- | --- |
+| `SETUP-TITLE-ONCE` | 525 | Review / Edit Setup says the lesson's title once under its heading: "title · Existing". Before, "title · Existing · title". | Teachers, laptop and phone |
+
+sha256 `5681f7a348267c5014ee5a3c00f58281c61465c2dc452f0041e6c25567464d3e`, tree `d4ee682500d78cd7f8cdb805fe7d5d3022823b45`. First load as written: teacher home −14, the other two 0.
+
+Its browser check, in GitHub's fonts, passes at both sizes and fails at both on the old code. `setupGuardJourneys` and `practicePassSwitchJourneys`, main's own checks of this review, pass. Ledger exit 0, lint clean. The full run is still to do.
+
+The program line also goes on main alone, on #926 and on batches five to seventeen. There, the ledger record file `TeacherWorkspace.jsx.json` clashes (keep both sides' records), and on #926 the workflow file does too. On a base other than this one the ledger must be checked again.
+
+The Library's review had the same slip (row 340, in landing group 3). It is mended the same way there.
+
+![Review / Edit Setup before and after: the title twice, then once](pictures/setup-title.jpg)
+
 ## Batch seventeen
 
 On main `0d0883f236ff`. Each patch stands alone and waits for the owner's yes. No new words.

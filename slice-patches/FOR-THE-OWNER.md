@@ -1,6 +1,6 @@
 # This lane's whole set, by number, for the owner
 
-23 December 2026. Made for the integrator. Each patch has a name of its own here, "fix 1" to "fix 73". The second column gives the row of the polish walk and the group on the owner's own page; those are other numbers. Words in quotes are what the screen says.
+23 December 2026. Made for the integrator. Each patch has a name of its own here, "fix 1" to "fix 74". The second column gives the row of the polish walk and the group on the owner's own page; those are other numbers. Words in quotes are what the screen says.
 
 **What each needs deployed:** the website only, for every fix here. None changes a server function, a rule, an index or stored data.
 
@@ -16,7 +16,7 @@
 
 ### File 01, batch five
 
-| Fix | Walk row, owner's group | Now | After | First load | Patch |
+| No. | Row, group | Now | After | First load | Patch |
 | --- | --- | --- | --- | --- | --- |
 | fix 1 | 398, 22 | Upgrading a lesson says "Upgrade complete." twice, and a pop-up covers Done. | It is said once, and Done is clear. | 0 | `UPGRADE-SAYS-IT-ONCE` `c20f2efde84a` |
 | fix 2 | 399, 22 | In the question editor, the notice that says to save lies over the Save button. | The notice stands above the buttons. | 0 | `NOTICES-ABOVE-THE-BUTTONS` `524258a3a257` |
@@ -27,7 +27,7 @@
 
 ### File 02, batch six
 
-| Fix | Walk row, owner's group | Now | After | First load | Patch |
+| No. | Row, group | Now | After | First load | Patch |
 | --- | --- | --- | --- | --- | --- |
 | fix 7 | 404, 22 | In the demo school, a My Math Path session is headed "this skill" and labelled "CLIENT ONLY · NO SERVER DATA". | The skill's own name, and "VIEW AS DEMO STUDENT". | 0 | `DEMO-PATH-NAMED` `5eef9f58acd0` |
 | fix 8 | 398, 22 | The upgrade list says "m3l1-dol-1" and "Solve {{equation}}". | "Question 1", with an example in real numbers. | 0 | `UPGRADE-NAMES-THE-QUESTION` `d55d617b1e38` |
@@ -36,7 +36,7 @@
 
 ### File 03, batch seven
 
-| Fix | Walk row, owner's group | Now | After | First load | Patch |
+| No. | Row, group | Now | After | First load | Patch |
 | --- | --- | --- | --- | --- | --- |
 | fix 11 | 420 (rest), 27 | The teacher's list shows a Recovery of 100% and a recorded 90%, with no reason. | "Finished. Recovery 100% recorded at the 90% recovery cap (original 30%)." | 0 | `RECOVERY-SAYS-THE-CAP` `2388f236dbd7` |
 | fix 12 | N62, 23 | In the new teacher view, TEAMS is a blank page for a teacher with no class. | "You have no classes yet." | 0 | `TEAMS-TAB-WITHOUT-CLASSES` `4647690e3357` |
@@ -44,7 +44,7 @@
 
 ### File 04, batch eight
 
-| Fix | Walk row, owner's group | Now | After | First load | Patch |
+| No. | Row, group | Now | After | First load | Patch |
 | --- | --- | --- | --- | --- | --- |
 | fix 14 | 436, 23 | This one touches a grade. You set a regular class to 5 or 6 sessions a week. The student's app plans 4, the server refuses that week, and the student cannot start. | The app reads your number, so the week has 5 or 6 sessions and starts. To know: the week is then graded out of 5 or 6, as you set it. Weeks already set do not change. The due day, "You select every session" and intervention mode still do not reach the student's app; each is a separate decision. | student +17, teacher +17 | `WEEKLY-COUNT-AS-SET` `cd4a1d7caaa2` |
 | fix 15 | 406, 27 | A student who worked in class and then left the lesson reads "Not started" on Home, in red, with "Check the device and the sign-in". | "No assignment open", in amber, with the lesson and "2 answered". The student is not counted among those who need a look, and the box loses its four buttons, such as Watch Practice. To know: it cannot say "finished", because Home does not hold grades while a class is on. | student +14, teacher +876 | `LEFT-THE-LESSON` `21897d53da5c` |
@@ -53,7 +53,7 @@
 
 ### File 05, batch nine
 
-| Fix | Walk row, owner's group | Now | After | First load | Patch |
+| No. | Row, group | Now | After | First load | Patch |
 | --- | --- | --- | --- | --- | --- |
 | fix 18 | 414, 27 | On a laptop, "y =" stands far to the left of its answer box. | The two stand together in the middle. | 0 | `LABEL-BESIDE-ITS-BOX` `7cef6ad5f5bb` |
 | fix 19 | 441, 27 | Grade Export says "112 finalized grades" and then "No finalized grade could be produced yet". | "Needs review", and "Open the grades to check." | 0 | `NEEDS-REVIEW-AGREES` `bea0ca7c4cf4` |
@@ -64,7 +64,7 @@
 
 ### File 06, batch ten
 
-| Fix | Walk row, owner's group | Now | After | First load | Patch |
+| No. | Row, group | Now | After | First load | Patch |
 | --- | --- | --- | --- | --- | --- |
 | fix 24 | 179, 25 | A teacher who marks attendance by keyboard loses their place after every mark. | The button just pressed keeps its outline. What is saved is the same. | 0 | `ATTENDANCE-KEEPS-PLACE` `befb89474e92` |
 | fix 25 | 220, 25 | The live room and Attendance History list students by first name. | By last name, the order Students uses. Needs a new cut after pull request #928. | 0 | `ATTENDANCE-BY-LAST-NAME` `c4bb0c877291` |
@@ -75,7 +75,7 @@
 
 ### File 07, batch eleven
 
-| Fix | Walk row, owner's group | Now | After | First load | Patch |
+| No. | Row, group | Now | After | First load | Patch |
 | --- | --- | --- | --- | --- | --- |
 | fix 30 | 457, 25 | On Weekly Path, a press on the words "Sessions per week" sets the class to 3 and saves it. | It does nothing. Only the number buttons choose. | 0 | `SESSIONS-PER-WEEK-NAMED` `17cf9bfd0aa0` |
 | fix 31 | 429, 25 | After "Use B Day Today" the bell times below stay on A Day, so B Day times can be typed into A Day. | They move to the day just chosen. | 0 | `BELL-TIMES-FOLLOW-THE-DAY` `08e235ba3fb2` |
@@ -86,7 +86,7 @@
 
 ### File 08, batch twelve
 
-| Fix | Walk row, owner's group | Now | After | First load | Patch |
+| No. | Row, group | Now | After | First load | Patch |
 | --- | --- | --- | --- | --- | --- |
 | fix 36 | 400, 31 | In Edit Questions, an arrow moves a question past the next section's questions. Save puts it back and says nothing. | The arrows are off at a section's edges. | 0 | `QUESTION-ARROWS-IN-SECTION` `3213d91e5aa6` |
 | fix 37 | N67, 31 | Curriculum Pacing, "Show preview", says "Confidence: low" and "(score 0.42)". | Those words are gone. | 0 | `PACING-PREVIEW-IN-WORDS` `17c1855303f4` |
@@ -99,7 +99,7 @@
 
 ### Each stands alone
 
-| Fix | Walk row, owner's group | Now | After | First load | Patch |
+| No. | Row, group | Now | After | First load | Patch |
 | --- | --- | --- | --- | --- | --- |
 | fix 42 | 415, 34 | After a question closes, a big "Next Question" card stands just above a button that does the same. | One Next button. Enter still goes on. The card's "keep going" goes with it. | sign-in −426, student −505, teacher −505 | `ONE-NEXT-BUTTON` `a9a29c5a2d55` |
 | fix 43 | 498, 34 | In My Math Path a choice marked wrong keeps its ✓, and reads as right. | It shows a red ✗. The grade was always right. | 0 | `PATH-WRONG-CHOICE-NO-TICK` `5e6aa941a7da` |
@@ -125,7 +125,7 @@
 
 ### Older patches, and two that depend on another lane
 
-| Fix | Walk row, owner's group | Now | After | First load | Patch | State |
+| No. | Row, group | Now | After | First load | Patch | State |
 | --- | --- | --- | --- | --- | --- | --- |
 | fix 61 | 83, none | Before a Live Challenge round, the big number and "Get ready…" fall out of their box on a laptop. | They stay inside it. The box is about 90 pixels taller until GO. | 0 | `COUNTDOWN-IN-ITS-BOX` `1d22e46b4aa8` | Waits for audit eleven to choose between it and LC-DEMO-06. |
 | fix 62 | 254, none | Buttons on the Texas standards page and the live test monitor are plain gray browser buttons. | They look like the app's other buttons. What they do is the same. | 0 | `TEKS-AND-TEST-BUTTONS-ON-ROW-509` `73c3b2d81077` | Goes in after ROW-509, and is cut again then. |
@@ -140,3 +140,4 @@
 | fix 71 | 49, 17 | A student's tile on Home shows "Isaiah says $\sqrt{20} = 10$" after an odd "¶", and calls one question both Q2 and Q1. | "Isaiah says √20 = 10", no "¶", and one number. An amount of money such as $40 stays. To know: some long or complicated lines still show code. | student −11 | `LIVE-TILE-MATH` `5726c7b2cbe4` | Applies as it is. |
 | fix 72 | 45, 10 | The foot of Home explains how the program loads: "Home is using the lightweight live roster…". | "Needs your attention. No alerts right now. Students who are falling behind are not checked on Home: open Students to see them." The class page: "Class right now. This page shows who is here now. For grades, gaps and past work, open the full Gradebook." | 0 | `PLAIN-HOME-WORDS` `97a2faaba1da` | The owner's page names an earlier cut, `f6840348f723`. This one has a stricter check; what people read is the same. |
 | fix 73 | 141, 6 | A new teacher whose email is not added yet is asked for a student ID and a class code. | "Your account is not added yet". "You are signed in as (their email), but that email does not have teacher access yet. Ask your school's MathMaster administrator to add it, then sign in again." A button: "Back to sign in". Who may sign in does not change. | sign-in +325, student +325 | `TEACHER-NOT-ADDED-YET` `faa10d35b51c` | Applies as it is. |
+| fix 74 | 525, none | Review / Edit Setup reads "title · Existing · title" under its heading. | "title · Existing". | teacher −14 | `SETUP-TITLE-ONCE` `5681f7a34826` | Cut on main with pull request #901. Not audited yet. |
