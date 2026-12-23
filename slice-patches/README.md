@@ -52,3 +52,7 @@ Use the order, sha256s and trees in `docs/handoffs/lanes/lab-equal-units.md`; th
 ## Inspect Response on a right answer
 
 A separate fix on main `5f52032a5c5c` is in `slice-patches/two-small-faults/`. Its sha256, tree and checks are in `docs/handoffs/lanes/two-small-faults.md`.
+
+## After a miss, only the chosen option is red
+
+`slice-patches/two-small-faults/ONLY-THE-CHOSEN-OPTION.patch`, on main `e9327740ce0d`. Its sha256, tree and checks are in `docs/handoffs/lanes/only-the-chosen-option.md`.

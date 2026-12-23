@@ -2,7 +2,7 @@
 
 Row 333 of the polish walk (`claude/lane-polish-walk`, `docs/handoffs/lanes/polish-walk.md`). One patch on main `5f52032a5c5c`, `slice-patches/two-small-faults/INSPECT-A-RIGHT-ANSWER.patch`. It is not behind a switch: **a teacher sees the change as soon as it merges, so it needs the owner's yes first.** Nothing is merged or deployed, and nothing was written to production data.
 
-**Row 336 is withdrawn.** The question-screen lane holds it. The patch I had cut, with its test, is in this branch's history at `f3dfb7950` if that lane wants it: `slice-patches/two-small-faults/ONLY-THE-CHOSEN-OPTION.patch`.
+**Row 336 stands again** and has its own page, [only-the-chosen-option.md](only-the-chosen-option.md).
 
 ## What changes
 
@@ -27,7 +27,7 @@ Apply with `git apply --index`. It also applies to main `06dfdc163`, and after t
 
 | Check | Result |
 | --- | --- |
-| Full platform suite, run with the withdrawn patch also in | 22,134 tests: 22,132 pass, 0 fail, 2 skipped. The ledger records and notes were added after it started; the ledger and writing tests were then run on this patch and pass |
+| Full platform suite, run with row 336's patch also in | 22,134 tests: 22,132 pass, 0 fail, 2 skipped. The ledger records and notes were added after it started; the ledger and writing tests were then run on this patch and pass |
 | New tests | 5, all pass |
 | Faults planted, one at a time | 7 planted, all 7 turned a new test red |
 | First load, added (file names held still) | 0 bytes for sign-in, student home and teacher home |
