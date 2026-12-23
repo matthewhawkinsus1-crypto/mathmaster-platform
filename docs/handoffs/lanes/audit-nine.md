@@ -281,7 +281,13 @@ Both trees are on main `5e709c6d28ac` with the four pull requests in it, and are
 - **What was owed on the first cut:** `pathMarkedChoiceJourneys.mjs` line 73 takes a full-page picture on a phone, which takes the phone's touch away for the checks after it. Use `screenshotKeepingTouch` from `tests/browser/support/touchEmulation.mjs`. The program code needs no change. I first wrote TAKE on this patch without having run that test.
 - **Not run by me:** first load, a screen reader, a real server.
 
-**The landing files for batches five to twelve** (`slice-patches/landing-five-to-twelve/`): applied in order on `c9734b4b6bbe`, all eight sha256 and trees are as printed, ending at `40ed712c5f5b`, with ledger exit 0 at each. Files 1, 2, 4, 6 and 8 hold exactly the patches I audited, second cuts included; outside `docs/` nothing differs. I did not compare files 3, 5 and 7, which hold patches I did not audit. The lane's full suite on the last tree: 22,273 pass, 0 fail, 2 skipped. The files need new cuts where the lane's README says, once the four pull requests have landed.
+**Corrected 23 December: the first cut below must not land.** I passed it without reading its workflow file with a YAML parser. File 7 names a step "Sessions per week: each button says its own number". The colon and space make `student-teacher-journeys.yml` unreadable, so none of its browser checks would have run. The polish lane found the fault and mended it in its fourth cut (`claude/lane-polish-fixes` at `2af7145c8`).
+
+- **The fourth cut, this check only:** on main `5083a3cd6aac` all eight sha256 and trees are as printed, ending at `99ec65708efb`; ledger exit 0 at each; after each file every workflow file parses and no job is lost against main. Audit eight has the rest of that cut.
+- **Everything else I have audited:** I parsed the workflow files of all 133 trees I hold. The only two that fail are this first cut and the same cut with batch thirteen on top. The next pull requests to land (#964, #925, #926, and #958 with its join) parse and lose no job.
+- **From now on** I run this check on every patch that touches `.github/workflows`.
+
+**The landing files for batches five to twelve, first cut** (`slice-patches/landing-five-to-twelve/`): applied in order on `c9734b4b6bbe`, all eight sha256 and trees are as printed, ending at `40ed712c5f5b`, with ledger exit 0 at each. Files 1, 2, 4, 6 and 8 hold exactly the patches I audited, second cuts included; outside `docs/` nothing differs. I did not compare files 3, 5 and 7, which hold patches I did not audit. The lane's full suite on the last tree: 22,273 pass, 0 fail, 2 skipped. The files need new cuts where the lane's README says, once the four pull requests have landed.
 
 ## Polish lane, batch twelve (six patches): TAKE all six, with the owner's yes
 
