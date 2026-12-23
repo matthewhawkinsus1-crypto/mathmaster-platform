@@ -30,7 +30,7 @@ Ledger exit 0 after each file and on the whole; lint clean; the workflow file pa
 | Tool tests | 2,031 of 2,031 |
 | The 16 plain checks, both builds, first-load check, lint, ledger | All exit 0 |
 | Browser checks, in GitHub's fonts | All 66 exit 0, #901's own `colleagueClassJourneys` included |
-| Walks, in GitHub's fonts | Accessibility sweep 0, certification 0. Large text for teachers, large text for students and forced colours: still running |
+| Walks, in GitHub's fonts | Accessibility sweep 0, certification 0, large text for teachers 0, large text for students 0. Forced colours: still running |
 
 **The third cut,** in GitHub's fonts on main `6cfea1a5890e`: 41 browser checks exit 0 (audit eight), all 65 of this lane's run exit 0, and all five walks exit 0.
 
