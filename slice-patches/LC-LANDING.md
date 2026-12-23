@@ -36,6 +36,7 @@ File 2 goes on after file 1, as one pull request, **once file 1 is on main**. Be
 ## Checks
 
 - **On main `c31cb695c453`:** the ledger passes for file 1 and for file 2 on it; lint passes; 1,004 of 1,004 game and ledger tests pass with both. **Full suite on this tree: 22,512 tests, 22,510 pass, 0 fail, 2 skipped.** Audit eleven: TAKE for this cut once it was clean. It is.
+- **File 3, on top of file 2** (tree `b337f9f0cd08`): full suite 22,513 tests, 22,511 pass, 0 fail, 2 skipped. Audit eleven: TAKE once it was clean. It is.
 
 On the earlier main `dc8f618d28a3`, before the recut:
 

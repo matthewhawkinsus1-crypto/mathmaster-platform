@@ -20,7 +20,7 @@ Patches 1 to 7 are one step each, behind a switch, off as shipped. The one marke
 | alone, or in order | `LC-DEMO-03-NEW-LEADER.patch` | none: a fix | main `0d0883f23` | `2018f6838fc8` | `9178aa6c63f0` | `5ae6a026be2a…` | `LC-DEMO.md`; full suite clean, one test added since; audit eleven: TAKE |
 | alone, or in order | `LC-DEMO-04-PROJECTOR-DIALOG.patch` | none: a fix | main `0d0883f23` | `657fb98b48be` | `8144904c554a` | `3e85090f5252…` | `LC-DEMO.md`; full suite clean; audit eleven: TAKE |
 | alone, or in order | `LC-DEMO-05-STUDENT-SCENE-TOP.patch` | none: a fix | main `0d0883f23` | `edb5d481e4c3` | `364b3f138566` | `4f570254b5ab…` | `LC-DEMO.md`; full suite clean; audit eleven: TAKE |
-| alone, or in order | `LC-DEMO-06-COUNTDOWN-CARD.patch` | none: a fix | main `0d0883f23` | `d9eb4154f039` | `f55fc671bdae` | `e9ed8dd079bb…` | `LC-DEMO.md`; recut with `COUNTDOWN-IN-ITS-BOX`'s browser check; for audit eleven |
+| alone, or in order | `LC-DEMO-06-COUNTDOWN-CARD.patch` | none: a fix | main `0d0883f23` | `d9eb4154f039` | `f55fc671bdae` | `e9ed8dd079bb…` | `LC-DEMO.md`; recut with `COUNTDOWN-IN-ITS-BOX`'s browser check; audit eleven: TAKE once a full suite is clean |
 | alone, or in order | `LC-DEMO-07-REPORT-STANDARD.patch` | none: a fix | main `0d0883f23` | `4b9b38990dd3` | `4cc2d55759ea` | `d1b0a058143a…` | `LC-DEMO.md`; full suite clean; audit eleven: TAKE |
 | alone, or in order | `LC-DEMO-08-SMALL-CLASS-WORDS.patch` | none: a fix | main `0d0883f23` | `d873c73d0164` | `5ddec905a8d9` | `33525fd3dcdd…` | `LC-DEMO.md`; full suite clean; audit eleven: TAKE |
 | alone, or in order | `LC-DEMO-09-LINE-TASK-WORDS.patch` | none: a fix | main `0d0883f23` | `824496657da6` | `4573b565ee5e` | `35e71fd895ba…` | `LC-DEMO.md`; full suite clean; audit eleven: TAKE |
@@ -29,7 +29,7 @@ Patches 1 to 7 are one step each, behind a switch, off as shipped. The one marke
 | any time | `LC-GAME-HARNESS.patch` | none: test scripts | main `6cfea1a5890e` | `fafec75f8ef5` | `b823c9b58b87` | `3958063a8c19…` | `LC-GAME-HARNESS.md`; audit eleven: TAKE |
 | **landing 1** | `LC-LANDING-1-PACE-RACE.patch` | none: two fixes | main `c31cb695c453` | `e1221451f7fd` | `a482d4964fd6` | `ea3980440015…` | `LC-LANDING.md`; open as #956; audit eleven: TAKE |
 | **landing 2** | `LC-LANDING-2-CLOCKS.patch` | as its parts, all off | landing 1 | `68fff93590ff` | `fa9712d07063` | `9d0bbd091a28…` | `LC-LANDING.md`; table refreshed after #941; full suite clean; audit eleven: TAKE; one more table refresh due after #959 and PR-8 |
-| **landing 3** | `LC-LANDING-3-TABLE-UPKEEP.patch` | none: a build tool | landing 2 | `5a4254fa40c6` | `b337f9f0cd08` | `7630ed2a8db4…` | `LC-LANDING.md`; full suite running; audit eleven: TAKE once it is clean |
+| **landing 3** | `LC-LANDING-3-TABLE-UPKEEP.patch` | none: a build tool | landing 2 | `5a4254fa40c6` | `b337f9f0cd08` | `7630ed2a8db4…` | `LC-LANDING.md`; full suite clean; audit eleven: TAKE |
 | replaced | `LC-LANDING-AFTER-936.patch` | | | | | | use the two above |
 
 Full hashes are in the notes.
