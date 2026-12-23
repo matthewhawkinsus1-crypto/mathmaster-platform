@@ -2,6 +2,27 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## The five small polish patches, cut again on main `06dfdc16382a`
+
+| Patch | sha256 | Tree | Verdict |
+|---|---|---|---|
+| `no-skip-link-on-paper` | `987266f006db` | `1051a2c7d62d` | **CONFIRMED**, my change is in; TAKE once the owner says yes |
+| `projector-whole-letters` | `985dda6bace6` | `ad98479d9fb3` | **CONFIRMED** (a note added); TAKE once the owner says yes |
+| `tied-medal` | `c691bf14dc09` | `978812d273da` | **CONFIRMED** (base only); TAKE once the owner says yes |
+| `integrity-box-aligned` | `19031e4bf3ac` | `ddf42794a45b` | **CONFIRMED** (base only); TAKE once the owner says yes |
+| `section-shares-add-up` | `b64f3f00d937` | `164e3122428b` | **CONFIRMED** (base only); TAKE once the owner says yes |
+
+**Covers:** `claude/lane-polish-top-twenty` @ `a75d91db1`, each patch on its own on main `06dfdc16382a`. I rebuilt the five trees and each is the lane's. Difference only: the first reading is in the section on number boxes and small polish patches below.
+
+- **Three patches** differ from the ones I read only in the commit line at the top. **`projector-whole-letters`** also gains a note that an older Safari would let a very long name run out of its box. None of the files these five touch changed between the two mains.
+- **`no-skip-link-on-paper`** now has `left: 8px` in `src/index.css` and in its test. Putting `left: 0` back turns the test red. In the browser at 1366 by 768, behind my network block, the link waits beside the page, comes into view when a keyboard reaches it, and has 3 pixels of room round its ring.
+- **First load by content, `no-skip-link-on-paper`:** +1 byte on sign-in, student Home and teacher Home. Its note now says so.
+- **Tests and ledger** pass for all five on the new main.
+
+**Not run again:** the browser checks of the other four; their code is what I drove before. The second set in the same folder is not read.
+
+**For the owner**, one more question beside those below: "Keeping the *skip to content* link off printed pages adds 1 byte to every first load. Yes?"
+
 ## Solver button, slices 5C, 5D and 5E
 
 | Patch | sha256 | Tree on `5f52032a5c5c` | Tree on `06dfdc16382a` | Verdict |
