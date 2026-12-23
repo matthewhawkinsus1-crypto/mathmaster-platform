@@ -63,6 +63,7 @@ From `claude/lane-build-grab-the-graph` at `1af62c3ce`, on main `06dfdc163`.
 **B. `05-grab-the-graph-equal-units` (`0efda4d7e61a`), switch off. TAKE**, after the four Grab the Graph patches and A. All six in the lane's order give tree `ae215adec271`. With the switch off the build is the same as A's, file for file. Grab the Graph's own browser check with the switch on: 83 of 83. Lint 0, ledger 0. A's code is the same in both of its files.
 
 - Order: if A merges first, Grab the Graph's first patch must be cut again, as the lane says.
+- With GREYED-SUBMIT-IS-REACHABLE: the code of A applies on top of it cleanly, but both start the same ledger record (`TransformationsLab.jsx.json`), so the second to land needs that record joined. INSPECT-A-RIGHT-ANSWER and A apply together on main `44403d0d1` as they are.
 - I did not audit the four Grab the Graph patches here; I only applied them.
 - Not run by me: the full platform suite. The lane's, with all six applied: 22,166 pass, 0 fail, 2 skipped. I did not look into the 18 keyboard-sweep scenes the lane could not open; both of this lab's passed there.
 
