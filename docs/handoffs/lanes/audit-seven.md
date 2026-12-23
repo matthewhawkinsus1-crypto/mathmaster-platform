@@ -138,6 +138,45 @@ Order: SV-3, SV-4, 05-A, 05-C, 1c, 2a, 2b, the Hide join, 2c, 2d. All thirteen p
 - **2f:** Tab no longer reaches the places behind a round, and the account menu opens over it. With its first rule removed, 4 checks fail. The check draws a plain box with the games' own position rule. No one has opened a real Graph the Line round in the new view.
 - **Departures from the design** are now on the lane's page, with its questions for the owner. The numbers on a phone are one line, as in the picture.
 
+## Content fixes, second reader (23 December)
+
+Patches from `claude/lane-content-fixes`, unchanged at `20763c802`. I rebuilt the chain on main `4d3a1e29f206`, and every tree matches the lane's list.
+
+| Patch | sha256 | Verdict |
+| --- | --- | --- |
+| 3-WORDING | `e6867112f622` | **TAKE** |
+| 4-EXPLANATIONS | `fe6c079eb7ba` | **TAKE**; five old faults left, below |
+| 2-EXAM | `55da3012f078` | **TAKE WITH CHANGES**: one line |
+| 3-TO-5-EXAM | `cb8cab550dcc` | **TAKE WITH CHANGES**: three lines |
+
+All four lines are still there after patch 12. One small patch on top is enough, if it lands with these two.
+
+**Owed before the two exam patches reach students**
+
+| Question | What a student reads | What is wrong | From |
+| --- | --- | --- | --- |
+| `mm_sat_A_10A_challenge_2_equivalent-sum-parameter_v21`, prompt | "(-5x+ 3)+ 5x+ 8)=kx+ 11" | A closing bracket with no opening one, in every draw | 3-TO-5-EXAM made it |
+| `mm_asvab_mk_A_12A_a_relation_described_in_words`, hint | "Which distance around is the relation being read?" | It was "Which way round"; a word swap for circles reached it | 3-TO-5-EXAM made it |
+| `mm_asvab_mk_A_2D_constant_taken_upside_down`, solution | "Substituting x = 7 into the wrong rule gives 7 back, not 56" | False. The rule is y = (7/56)x, so x = 7 gives 0.875 | Old; 3-TO-5-EXAM rewrote the line and kept it |
+| `mm_asvab_mk_8_6B_thirding_the_radius`, the right choice | "Divide the volume by three, not the radius: this gives 288π instead of 864π." | It reads as if the right method gives 288π. The volume is 864π | Unclear before; 2-EXAM's new words make it worse |
+
+**Old faults left in, for a follow-up patch**
+
+- **Five Grade 8 questions explain "the first" and "the second" choice, but the choices are shuffled.** In about half of 400 draws the explanation names the wrong one: "The first list changes by 2 each step", when the first list on the screen is 4, 6, 10, 16. They are `8_8_5A_compare-representations`, `8_8_5B_contrast-proportional`, `8_8_5C_difference-pattern`, `8_8_5G_ordered-pair-check` and `8_8_5H_context-proportional`. Patch 4 changed the last line of each and left these.
+- `mm_A2_7A_v2_conjugate-product-minus-real-pure-real`: in about a third of draws the prompt shows "+8", calls it subtraction, and the solution says "Subtract -8".
+- `mm_asvab_mk_7_7_what_the_constant_stands_for`: "The extra $90 is there whatever 3 is". It should say however many days.
+- `mm_gen_7_7_9C_decomposition-choice`: the solution uses w, h, b and t, which the question never names.
+- `mm_A_12B_v2_evaluate-negative-input`, version 4: "1(-6)+ 10" in 70 of 400 draws, after patch 12 too.
+
+**What I did**
+
+- Read one draw of each of the 1,005 question versions whose words changed, with its figure, choices, key, hints and feedback, and every changed line in the lesson files. Every figure I read agrees with its question and key.
+- Checked 2,361 identities with letters and 15,083 number equalities. No other false line.
+- Swept every bank for brackets, order words and misplaced swaps.
+- Ran the patches' own changed platform tests: 574 pass, 0 fail, **with all of the faults above in place**. A test for unmatched brackets, and one for "first" or "second" beside shuffled choices, would hold the two kinds a machine can see.
+
+**Not done:** the full suite on this chain (the lane's run), the questions on a real screen, or more than one draw by eye.
+
 ## Teacher view: handed to audit nine
 
 What I had found when it moved, on `c77467689`. Later cuts (P8, P9, the new flip) I have not seen.
