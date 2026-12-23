@@ -14,7 +14,12 @@ This lane's runner did not set the fonts. It does now, and refuses to run a step
 - **Kept, drawn in Inter, behaviour only:** Certify interactive capabilities, 0 off and 0 on (`5e709c6d28ac`); `toolFocusAndUndo.mjs` and `composedOutcomePolicy.mjs`, 18 of 18 (`c9734b4b6bbe`).
 - **In CI's fonts so far, on `0d0883f236ff`:** the tool's own browser check, 10 of 10 at 1366 by 768.
 
-**Open red, switch on only:** `test:draft-persistence` on `0d0883f236ff`, one finding, "a single draft write took 4.40ms (budget 4ms)". All 16 families keep their work. It is a timing, and two jobs ran side by side; the cause is not shown. It runs three times each on main alone, switch off and switch on, one at a time.
+**The font question settled** (the lead, 14:36 UTC): with that file these containers draw what CI draws. A layout red seen in Inter may be false, so a change made because of one is run again in CI's fonts before it stands. The runner now asks the browser itself for the seven font lists and stops if one is not CI's.
+
+- **One change here came from such a red:** the rule that keeps the scale beside its buttons on a phone held sideways. In CI's fonts, on `0d0883f236ff`, Work View stage 4 for this tool exits 0 on all eight devices with the rule, and 1 without it, on android-landscape (740 by 360), the same finding as before. **The rule stands.**
+- The other changes to patch 3 came from contrast, forced colours and a missing button, not from layout.
+
+**The draft-write red did not come back.** `test:draft-persistence` went red once on `0d0883f236ff`, switch on, with another browser job beside it: "a single draft write took 4.40ms (budget 4ms)". Run one at a time, three times each: main alone 0, 0, 0; switch off 0, 0, 0; switch on 0, 0, 0. The worst single endpoint-drag write in the nine was 0.60 ms. The switch does not turn it red. That the other job caused it is likely, not shown.
 
 ## CI's browser checks (23 December 2026, being run)
 

@@ -8,6 +8,8 @@ drawn=[subprocess.run(['fc-match','-f','%{family[0]}',f],env={**os.environ,'FONT
 open(f'{out}/fonts.txt','w').write(f'{fonts} {drawn}\n')
 if drawn!=['DejaVu Sans','DejaVu Sans']: raise SystemExit("REFUSED: not CI's fonts: no step was run")
 only=os.environ.get('ONLY')
+asked=subprocess.run(['node',f'{S}/run/fonts.mjs',f'{out}/fonts.txt'],cwd=f'{S}/{state}',env={**os.environ,'FONTCONFIG_FILE':fonts,'PLAYWRIGHT_MODULE':f'{S}/rig/engine.mjs','CHROMIUM_PATH':'/opt/pw-browsers/chromium','REQUEST_LOG':f'{out}/requests.jsonl'})
+if asked.returncode: raise SystemExit("REFUSED: the browser does not draw in CI's fonts: no step was run")
 for n,s in enumerate(job['steps']):
   if bad and not s['always'] and not os.environ.get('KEEP_GOING'): rows.append([n,s['name'],'not run (an earlier step failed)',0]);continue
   if only and 'erver' not in s['name'] and 'arness' not in s['name'] and only not in s['name']: continue
