@@ -1,6 +1,6 @@
-From 66f62d3d84ff45d7894a69d8c725ad273faf7ca3 Mon Sep 17 00:00:00 2001
+From 8bf63c7b73647d51a955a24d3c67852e3b42a045 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 07:20:03 +0000
+Date: Wed, 23 Dec 2026 07:51:21 +0000
 Subject: [PATCH 1/2] An unfinished upload's Repair Center shows no codes
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
@@ -14,7 +14,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 
 diff --git a/docs/plans/switch-ledger/notes/repair-center-plain-words.md b/docs/plans/switch-ledger/notes/repair-center-plain-words.md
 new file mode 100644
-index 000000000..81026b484
+index 000000000..30a0be85e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/repair-center-plain-words.md
 @@ -0,0 +1,11 @@
@@ -24,13 +24,13 @@ index 000000000..81026b484
 +
 +**Was:** "Stable ID: q2 · status: needsRepair"; "Quality blocker · runtimeContract.94528b95 · runtimeContract"; "MathMaster verifies the immutable questionId, shows the before/after changes, reruns Preflight, and only then enables Apply."; "a parseable V5 draft can still be opened".
 +
-+**Now:** "Needs repair", "Worth a look" or "Nothing to fix"; "Quality blocker" and the sentence that says what is wrong; "MathMaster checks a pasted AI reply first and shows you what it would change. Nothing is saved until you press Apply staged repair."; "The problems below keep this assignment out of the Library. You can still open it in Student Preview / Review to see exactly what students would see while you repair it."
++**Now:** "Needs repair", "Worth a look" or "Nothing to fix"; "Quality blocker" and the sentence that says what is wrong; "MathMaster checks a pasted AI reply first and shows you what it would change. Nothing is saved until you press Apply staged repair."; "The problems below prevent Library publication, but you can still open this assignment in Student Preview / Review to see exactly what students would see while you repair it."
 +
 +**What does not change:** the checks, the kinds of finding, and "Copy platform bug handoff", which still carries the code for support.
 +
 +Held by `tests/platform/repairCenterPlainWords.test.mjs`.
 diff --git a/src/components/teacher/IncompleteAssignmentRepairCenter.jsx b/src/components/teacher/IncompleteAssignmentRepairCenter.jsx
-index c21103e66..edc6c61cb 100644
+index c21103e66..517437d7a 100644
 --- a/src/components/teacher/IncompleteAssignmentRepairCenter.jsx
 +++ b/src/components/teacher/IncompleteAssignmentRepairCenter.jsx
 @@ -65,6 +65,9 @@ const brief = (value) => {
@@ -53,7 +53,7 @@ index c21103e66..edc6c61cb 100644
  
        <div style={{ marginTop: 10, padding: 10, borderRadius: 9, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.45 }}>
 -        <strong>Student preview available.</strong> The blocking issues below prevent Library publication, but a parseable V5 draft can still be opened in Student Preview / Review so you can inspect exactly what students would see while you repair it.
-+        <strong>Student preview available.</strong> The problems below keep this assignment out of the Library. You can still open it in Student Preview / Review to see exactly what students would see while you repair it.
++        <strong>Student preview available.</strong> The problems below prevent Library publication, but you can still open this assignment in Student Preview / Review to see exactly what students would see while you repair it.
        </div>
  
        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 12, padding: 10, borderRadius: 9, background: 'var(--mm-surface)', border: '1px solid var(--mm-tint-border)' }}>
@@ -126,9 +126,9 @@ index 000000000..7e81c5669
 2.43.0
 
 
-From 8cc538ac774bca4077e686d9ba28291987c69d19 Mon Sep 17 00:00:00 2001
+From 01bf933ce602c20a775ff0785c38a7f1f4110e59 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 07:20:04 +0000
+Date: Wed, 23 Dec 2026 07:51:22 +0000
 Subject: [PATCH 2/2] Switch ledger: An unfinished upload's Repair Center shows
  no codes
 
@@ -140,16 +140,16 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 
 diff --git a/docs/plans/switch-ledger/src/components/teacher/IncompleteAssignmentRepairCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/IncompleteAssignmentRepairCenter.jsx.json
 new file mode 100644
-index 000000000..69ce8ccdf
+index 000000000..47416023c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/IncompleteAssignmentRepairCenter.jsx.json
 @@ -0,0 +1,7 @@
 +[
 +{"key":"1536e29e6a3e7d26","at":"+471","box":"a","what":"Plain words in place of codes on the repair page, for the owner's yes (notes/repair-center-plain-words.md)"},
-+{"key":"309395a95a1b45e3","at":"+475","box":"a","what":"Plain words in place of codes on the repair page, for the owner's yes (notes/repair-center-plain-words.md)"},
 +{"key":"39a8b66bc0ccad2c","at":"+499","box":"a","what":"Plain words in place of codes on the repair page, for the owner's yes (notes/repair-center-plain-words.md)"},
 +{"key":"5ce6a7ae2431b131","at":"+68,3","box":"a","what":"Plain words in place of codes on the repair page, for the owner's yes (notes/repair-center-plain-words.md)"},
-+{"key":"729f53674ce4cf1e","at":"+518","box":"a","what":"Plain words in place of codes on the repair page, for the owner's yes (notes/repair-center-plain-words.md)"}
++{"key":"729f53674ce4cf1e","at":"+518","box":"a","what":"Plain words in place of codes on the repair page, for the owner's yes (notes/repair-center-plain-words.md)"},
++{"key":"cfba9c9fdd4048f0","at":"+475","box":"a","what":"Plain words in place of codes on the repair page, for the owner's yes (notes/repair-center-plain-words.md)"}
 +]
 -- 
 2.43.0
