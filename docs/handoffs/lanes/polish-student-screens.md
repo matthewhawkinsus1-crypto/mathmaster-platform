@@ -629,6 +629,8 @@ No new cut. No file is changed by both #928 and a patch of this lane, and none o
 | Set two, the fourteen on the eight | `3b9ac058d59d9b7e5c7b8043775658daa2ca3625` | 0, 14 of 14 | |
 | ROW-416-PATH-TABS-ONE-ROW on the nine | `7f8680f724c8f0180e21ef71228a444716b02df2` | 0, 14 of 14 | |
 
+- **10:08 UTC, the audit: all six joined files are TAKE**, each only in its own place and once the owner says yes to that patch. It confirmed the trees above, ran the fourteen's own platform tests (364 of 364), and tried every other pair: no further join is needed, and ROW-416 goes with any of them. **Two orders are fixed: ROW-180 before ROW-210, and ROW-212 before WORDS-START.**
+- **Stacked files, put right.** `set-two/SET-TWO-STACKED.patch` was an old cut; it is now the fourteen on set one's nine, sha256 `778300aafc6fcdaa8361c5202087f6582066e0c72582767ac5ed2fa34a04b981`, and gives tree `1537431e1635`. `set-one/SET-ONE-STACKED.patch` still applies on the label step. `ALL-26-STACKED.patch`, withdrawn earlier, is removed so nobody lands it. Its old hashes further down are history.
 - `LEDGER-IF-ONE-PULL-REQUEST.patch` still applies on the nine, and the ledger is 0 against main with it. ROW-416 also applies after the fourteen.
 - **Running from 10:04 UTC on `1537431e1635`, main `96734c77e0d3`, rig `ea9fbd901`:** twenty browser jobs whose drivers open set two's screens, and `keyboardPhoneJourneys`, which no workflow runs. Not chosen: the sweeps (large text, contrast, keyboard, forced colours, the teacher and work-view matrices), which are CI's on the pull request.
 
