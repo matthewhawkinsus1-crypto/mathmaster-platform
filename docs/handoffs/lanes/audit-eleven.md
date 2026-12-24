@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| My Math Path (Q459) for the base after set A, second cut (teacher view lane, at `716e78a48`) | `d7fc7f7e65fc0c482a02dcbf2c83cbd0cc21bf5e604ba684b69fdd7f1a3d586e` | Home patch 4 on the base after set A, `c35e72687a08`; and Home patch 8, `115d11c809a5` | `98887c113a00`; `4870a51ffca3` (both match) | **TAKE when the lane's full suite is clean.** The one change is made: one test added, 17 lines, no source line changed; my three faults are each red now. Replaces `1ddc35a7e700`. The merge is the owner's question |
 | Sign-in off (Q475), server (teacher view lane, at `d0b11faa3`, `joining-date/sign-in-off/1-server.patch`) | `6a27bb1791a76cbe…` | base after set A with joining steps 1 and 2a, tree `094f3b060d20`; and with Home 1 to 8 and 2b, `7fe2294e8746` | `f4f6d6eb2742`; `836740ff2329` (both match) | **TAKE when the lane's full suite is clean.** Eight faults red. On the emulator, my run on the fixed version: account merge 16 of 16, deletion 78 of 78. The lane calls it not ready to merge until its own runs finish (eighty-eighth round) |
 | Sign-in off, screen (`2-screen.patch`) | `0363be7da5d42d8d…` | `836740ff2329` | `672e143011d4` (matches) | **TAKE when the lane's full suite is clean.** Four faults red; 0 / 0 / 0 bytes. Only after the server and rules parts are live |
 | Sign-in off, rules (`3-rules.patch`) | `db00024e29e2c387…` | base after set A with the past-classes rules line, `800d0ceabd19` | `3c40449d7268` (matches) | **TAKE when the lane's whole rules suite is clean.** Test 5 of 5 on the emulator; both faults red |
@@ -5849,6 +5850,14 @@ landing base): account merge 16 passed and student deletion 78 on the emulator, 
 my own run; the whole rules suite 483 passed, 0 failed; first load 0 bytes on all three pages. **The rules
 part (`db00024e29e2c387…`) is therefore TAKE.** The server and screen parts still wait on the full suite,
 which is queued. I have not rebuilt `1fe8b284b2d2`.
+
+## My Math Path after set A, second cut, 24 December
+
+Teacher view lane at `716e78a48`, sha256 `d7fc7f7e65fc…`. Trees `98887c113a00` on Home 4 and `4870a51ffca3` on
+Home 8, as stated; ledger 0, lint 0. Against the first cut: one test file, 17 lines added, nothing else. The
+three faults of the eighty-eighth round, put back again: (a), (b) and (c) each turn one test red; clean, 7 of
+7. **TAKE when the lane's full suite is clean** (its combined run is to be on `ddd3909d7de5`, which I have not
+rebuilt).
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
