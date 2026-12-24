@@ -20,13 +20,13 @@ index ecb981baee7bcb2de261c74faeec1861f3765baf..aa1ef6e0ae6e33572415c35654a8f2e3
 +
 +Two checks name what the question screen reads, and follow it here from `props.createdAt` to `props.assignment?.createdAt`, nothing else in them changed: test 14 of `tests/platform/questionFamilyPinContainment.test.mjs`, and the last test but one of `tests/platform/evenChoiceOrder.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index ff631c99e7eb03e3b9255315bdaf203db19d652d..4d86406b97ae9535ec622674dc743e8c573d9348 100644
+index ebaf2d7f342b8b865a144eb3ac1169c45cf8cc44..96f0dd445fc0e4eaf21325879e2140ff40f18e8c 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -1,12 +1,12 @@
- [
+@@ -2,12 +2,12 @@
  {"key":"03df3fae6b94d66c","at":"+1470","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
  {"key":"0795f0fe0c927f5f","at":"+208,4","box":"b","what":"Classwork notes: +const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')"},
+ {"key":"122a0c8a275b6482","at":"+4154","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
 +{"key":"178c940254b8c07e","at":"+4468,4","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
  {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
  {"key":"3c0ec796a29a2c08","at":"+3329,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
@@ -38,22 +38,25 @@ index ff631c99e7eb03e3b9255315bdaf203db19d652d..4d86406b97ae9535ec622674dc743e8c
  {"key":"9358f2a61a1faa4c","at":"+1457","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
  {"key":"948c4dada222b89b","at":"+3334","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
 diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-index c44faf68aaa5862b2d7228a6ff1117f303e952f7..c2e3cefc8a356186eddff76e9e0e6d5af0a2d7d3 100644
+index 789389d2e641905b2efbeeb07846514d9b5ebbcc..cff8c6a181532289411c2970959520c6c7a6d831 100644
 --- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-@@ -1,7 +1,10 @@
+@@ -1,10 +1,13 @@
  [
 +{"key":"18d065817284f8d7","at":"+469","box":"c","what":"A guard that cannot fire is taken out: every navigation section is built with its list of entries. No change on any screen."},
 +{"key":"33f43e6f641ea145","at":"+1520","box":"a","what":"The choice shuffle is made even: the question screen is given the assignment, for its date. Held for the owner's yes."},
+ {"key":"56f596ede5940363","at":"+1615","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
  {"key":"74f9cd94d46b85b5","at":"+898,0","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
  {"key":"79c91b604a8ad396","at":"+78","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"86fcc4a779a508c9","at":"+185,2","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+ {"key":"9beba456857f2a3f","at":"+1524","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
  {"key":"af863de14e6cd7be","at":"+13,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): -import { buildQuestionDraftKey } from '../../questionDraftStorage';"},
 +{"key":"b140262731706d36","at":"+555","box":"c","what":"A guard that cannot fire is taken out: every navigation section is built with its list of entries. No change on any screen."},
  {"key":"b8ac53a411643298","at":"+833,18","box":"b","what":"CLASSWORK_NOTES (off as shipped): +    const classworkNotes = globalThis.__CLASSWORK_NOTES__ ? renderMemo('classworkNotes', ["},
- {"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"}
- ]
+ {"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"},
+ {"key":"fdf4ba6aef7e1667","at":"+56","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"}
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index fe3a4612249aee9734055ce278039ecd0e957355..6087eca0430a7535672563794b65e70d54c89a6c 100644
+index b415e397cc61c06df1982730b9c254f7fcbe0baf..b39803f0ff3c746aa9e310894a3e0c0c2920304a 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
 @@ -4472,8 +4472,8 @@ export default function QuestionEngine(props) {
@@ -68,10 +71,10 @@ index fe3a4612249aee9734055ce278039ecd0e957355..6087eca0430a7535672563794b65e70d
        </EvenChoiceKeyProvider>
      </QuestionResolutionBoundary>
 diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
-index 1d97e7501b011337ba960a08e53424967d16f2fd..49e878c6f3d7d336c7b5f6afb901c5334f107f6e 100644
+index 438276704926766964619d2e22d015c7fa4b616b..0a863d17c94f866aebfd7fd285f90a5772440429 100644
 --- a/src/app/student/assignmentWorkspaceView.jsx
 +++ b/src/app/student/assignmentWorkspaceView.jsx
-@@ -466,7 +466,7 @@ export function createAssignmentWorkspaceView(
+@@ -469,7 +469,7 @@ export function createAssignmentWorkspaceView(
      // never on one out of tries while a workable one is left; with nothing
      // workable, a closed section opens for review.
      const sectionNavigationTarget = (section) => sectionLandingEntry({
@@ -80,7 +83,7 @@ index 1d97e7501b011337ba960a08e53424967d16f2fd..49e878c6f3d7d336c7b5f6afb901c533
          ...entry,
          viewable: entryIsAvailable(entry),
          workable: entryIsWorkableNow(entry),
-@@ -552,7 +552,7 @@ export function createAssignmentWorkspaceView(
+@@ -555,7 +555,7 @@ export function createAssignmentWorkspaceView(
        if (entry?.isTimedDOLQuestion && dolState.enabled) return dolState.status === 'active';
        return true;
      }
@@ -89,13 +92,13 @@ index 1d97e7501b011337ba960a08e53424967d16f2fd..49e878c6f3d7d336c7b5f6afb901c533
        .find((entry) => entryIsWorkableNow(entry) && !sectionQuestionIsComplete(entry.index)) || null;
      const nextAvailableIncompleteSection = laterNavigationSections.find((section) => sectionWorkTarget(section));
      // Only a section with work left: "Continue to Practice" with Practice
-@@ -1516,6 +1516,7 @@ export function createAssignmentWorkspaceView(
+@@ -1519,6 +1519,7 @@ export function createAssignmentWorkspaceView(
                studentProfile={preview ? null : renderMemo('studentProfile', [adaptiveStudentProfile || user?.profile], () => adaptiveStudentProfile || user?.profile, sameStableValue)}
                guidedMode={['classwork', 'practice'].includes(runtimeActivityRole) && currentGuidedNotesMode !== 'off'}
                guidedNotesMode={currentGuidedNotesMode}
 +              assignment={assignment}
                classworkNotes={classworkNotes}
-               assignmentLocked={!preview && ((currentIsDOL && dolState.status === 'ended') || (currentIsWarmup && warmupState.status !== 'active') || currentSectionManuallyLocked)}
+               assignmentLocked={currentSectionClosed}
                assignmentLockedMessage={!preview && currentIsDOL && dolState.status === 'ended'
 diff --git a/tests/platform/evenChoiceOrder.test.mjs b/tests/platform/evenChoiceOrder.test.mjs
 index 0951d5ff1ec76234f803413f60087bb3c3e6aba7..9da82cf8dbcd042a9facf2436291b8976723fff0 100644

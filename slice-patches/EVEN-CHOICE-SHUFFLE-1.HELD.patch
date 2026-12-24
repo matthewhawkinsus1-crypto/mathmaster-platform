@@ -58,14 +58,15 @@ index 0000000000000000000000000000000000000000..ecb981baee7bcb2de261c74faeec1861
 +
 +Main's own copy of each file, run on this patch, exits 1 at that one test and nowhere else.
 diff --git a/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json b/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json
-index c9956315c3432ded341b150699eff25c10c539df..c67f29bdc96eff088469c2648c337177a5381462 100644
+index 25f058c0b99bea83b2a4f9f9655160cf8515729f..26a6b19c723a5191ec1a35342ed928faee9b5574 100644
 --- a/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json
 +++ b/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json
-@@ -1,4 +1,10 @@
+@@ -1,5 +1,11 @@
  [
 +{"key":"0dd1be3c398d87f0","at":"+376","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
 +{"key":"260b33c15e0564e0","at":"+337","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
  {"key":"2939d1e1d20b1bf9","at":"+125,2","box":"a","what":"Only the chosen option is outlined after a mark, for the owner's yes (notes/graded-choice-outline.md)"},
+ {"key":"430592cca56d8346","at":"+348,2","box":"d","what":"EMPTY-BOX-IS-EMPTY (polish walk row 13): an answer box no longer repeats the example that the line above it gives, because it looked like an answer already typed. No mark and no words change. Tests: tests/platform/answerPlaceholderFits.test.mjs."},
 +{"key":"9284286478805f4a","at":"+225","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
 +{"key":"a749a35ad6906c86","at":"+29","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
 +{"key":"d144551af2acd8d7","at":"+232,3","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
@@ -73,15 +74,16 @@ index c9956315c3432ded341b150699eff25c10c539df..c67f29bdc96eff088469c2648c337177
  {"key":"fbda95e57ce2d3cd","at":"+147","box":"a","what":"Only the chosen option is outlined after a mark, for the owner's yes (notes/graded-choice-outline.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index 948fe61c9c4fcffdf3b5bf6215bee5da4c430511..ff631c99e7eb03e3b9255315bdaf203db19d652d 100644
+index 0e25fab8feb6dee58fc9e4dd10edb8b0144dc0ef..ebaf2d7f342b8b865a144eb3ac1169c45cf8cc44 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -1,15 +1,20 @@
+@@ -1,4 +1,5 @@
  [
 +{"key":"03df3fae6b94d66c","at":"+1470","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
  {"key":"0795f0fe0c927f5f","at":"+208,4","box":"b","what":"Classwork notes: +const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')"},
+ {"key":"122a0c8a275b6482","at":"+4154","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
  {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
- {"key":"3c0ec796a29a2c08","at":"+3329,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+@@ -6,11 +7,15 @@
  {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
  {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
  {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
@@ -157,19 +159,27 @@ index 0000000000000000000000000000000000000000..9d894ae907d2bb4fc1d2ee686ec06d9a
 +{"key":"dfabe931f688cef4","at":"+378","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/representationBridge/LinearMultipleRepresentationsBoard.jsx.json b/docs/plans/switch-ledger/src/tools/representationBridge/LinearMultipleRepresentationsBoard.jsx.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..1e1d6b06973ece76f1245bdb60849fc5c643d562
---- /dev/null
+index 76530fababbfd0cddc2496d9523f81dafb52ffde..36f1c07bc7ce4b6c02ae83dc03424207ccdae303 100644
+--- a/docs/plans/switch-ledger/src/tools/representationBridge/LinearMultipleRepresentationsBoard.jsx.json
 +++ b/docs/plans/switch-ledger/src/tools/representationBridge/LinearMultipleRepresentationsBoard.jsx.json
-@@ -0,0 +1,6 @@
-+[
+@@ -1,10 +1,14 @@
+ [
 +{"key":"01b318a2963592fd","at":"+21","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
 +{"key":"1dd5b8189e1919f2","at":"+837","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
+ {"key":"2191d88aa222bcc2","at":"+305","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
+ {"key":"51b6661062179db3","at":"+1746,0","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
+ {"key":"54b702bf37edefc7","at":"+842","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
+ {"key":"63cbed0a489fe6d6","at":"+1717","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
+ {"key":"71713e06024a33ac","at":"+90,2","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
+ {"key":"7c36c51f8cba9d0b","at":"+1730","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
 +{"key":"99e112604d03a486","at":"+839","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
+ {"key":"d21706bdba287ffe","at":"+1748","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
+-{"key":"d35b276e3807f25f","at":"+1709","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."}
++{"key":"d35b276e3807f25f","at":"+1709","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
 +{"key":"ef3c4096cd4e91bc","at":"+832","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."}
-+]
+ ]
 diff --git a/src/MultiAnswerGrader.jsx b/src/MultiAnswerGrader.jsx
-index edb96cbc8f649cc6a0c4b1cbbd42a0bab7e32e7b..1433e5b43056b9c22a9f932bb5472f18fcadf2b5 100644
+index e29c5667cc2c962ecc1153eb256cf03c07c94be4..4185f92de9167a894814bf3fb7adad8f798bda44 100644
 --- a/src/MultiAnswerGrader.jsx
 +++ b/src/MultiAnswerGrader.jsx
 @@ -26,6 +26,7 @@ import TypedEntryNotice from './components/common/TypedEntryNotice.jsx';
@@ -219,7 +229,7 @@ index edb96cbc8f649cc6a0c4b1cbbd42a0bab7e32e7b..1433e5b43056b9c22a9f932bb5472f18
    // PART BY PART (above). A part is done when it has an answer its box would
    // let the engine submit: an answer that breaks its shape keeps it open,
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 85fdf3d6ec547c8665bc065be99615f6bbad6807..fe3a4612249aee9734055ce278039ecd0e957355 100644
+index 6ef53fbf82d27a7bcfdcff901882bbd6df70ff42..b415e397cc61c06df1982730b9c254f7fcbe0baf 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
 @@ -172,6 +172,7 @@ import { useFocusReturnAfterLock } from './components/common/useFocusReturnAfter
@@ -485,7 +495,7 @@ index 97fcd3b46c710e6896223f8bf98388d4e8634d65..ba69917f080d191673e5dd38d2b3333f
    };
  
 diff --git a/src/tools/representationBridge/LinearMultipleRepresentationsBoard.jsx b/src/tools/representationBridge/LinearMultipleRepresentationsBoard.jsx
-index 7551ca9eeeda866ddd38d67c631e48189ff6a0ed..48c6b1103b9c44151216d20caec3ea6c0e8e02c1 100644
+index 000b655c4c0e14e72d0be263499d1ea08251ce7d..25a2e092df9dbe51ce336a8adacb0e34dd445a2c 100644
 --- a/src/tools/representationBridge/LinearMultipleRepresentationsBoard.jsx
 +++ b/src/tools/representationBridge/LinearMultipleRepresentationsBoard.jsx
 @@ -18,6 +18,7 @@ import UniversalUndoButton from '../../components/common/UniversalUndoButton.jsx
@@ -496,7 +506,7 @@ index 7551ca9eeeda866ddd38d67c631e48189ff6a0ed..48c6b1103b9c44151216d20caec3ea6c
  import useMathUndoHistory, { questionUndoResetKey } from '../../platform/workView/useMathUndoHistory.js';
  import usePhoneWidth from '../../platform/layout/usePhoneWidth.js';
  import BridgeStageSteps from './BridgeStageSteps.jsx';
-@@ -828,13 +829,14 @@ export default function LinearMultipleRepresentationsBoard({ questionData = {},
+@@ -830,13 +831,14 @@ export default function LinearMultipleRepresentationsBoard({ questionData = {},
    // by its words, never by its place in the list, so the order changes no
    // verdict.
    const meaningsSeedOwner = questionData.questionId || questionData.id || questionData.prompt || '';
@@ -512,7 +522,7 @@ index 7551ca9eeeda866ddd38d67c631e48189ff6a0ed..48c6b1103b9c44151216d20caec3ea6c
 +  }, [contextData, meaningsSeedOwner, evenChoiceKey]);
    // The score's own rule, so Check and Submit judge the domain against the same key.
    const expectedDomain = resolveExpectedDomain(questionData);
- 
+   const domainIsRight = (example) => validateDomainField(example, expectedDomain).isCorrect;
 diff --git a/tests/platform/evenChoiceOrder.test.mjs b/tests/platform/evenChoiceOrder.test.mjs
 new file mode 100644
 index 0000000000000000000000000000000000000000..0951d5ff1ec76234f803413f60087bb3c3e6aba7

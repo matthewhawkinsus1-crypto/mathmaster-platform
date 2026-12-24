@@ -5,6 +5,26 @@
 
 ## Latest, newest first
 
+### 2026-12-24 11:20 UTC: all three patches cut again on main `45f9341d7e24`
+
+**Main `45f9341d7e242a6bf29a254cc9389d5b92122ceb`** (#928, #954; tree `91a552ff0ea1`). Its CI run 51573339698 was queued at 11:22 UTC, by the lanes lead's reading: not known green.
+
+**No code or test line of the patches changed.** Main changed lines beside them in two source files, and added rows to four of their ledger records:
+
+- `LinearMultipleRepresentationsBoard.jsx` (patch 1): main added a line right after this lane's.
+- `assignmentWorkspaceView.jsx` (both second forms): main changed the line right after this lane's prop.
+- Main also changed `MultiAnswerGrader.jsx` (a comment) and `QuestionEngine.jsx` (one attribute), away from this lane's lines.
+
+**Every row of main's in the records these patches touch is still there, unchanged.** Each tree below was made from the patch files on a clean main:
+
+| On main `45f9341d7e24` | sha256, new | Was | Tree after | Ledger | `switchLedger.test.mjs` | The three changed test files |
+| --- | --- | --- | --- | --- | --- | --- |
+| patch 1 | `4047cd73c22cef6b38a631420875cc7d511a0db949050cf031db7c11e5fb345d` | `623f969fb0f8` | `f26921382938a1052ecd2f1e4b4374ff6455dab0` | exit 0 | exit 0, 14 of 14 | exit 0, 41 of 41 |
+| 1 + 2C, recommended | `1ff2c000f49f9b743332786bfe73627636a2a79d7df5b92d6e16a88aa7ed60e8` | `05b4de48d6f4` | `9ca5cedeee870a4750de2a4a1feb4f58be0b47c5` | exit 0 | exit 0, 14 of 14 | exit 0, 42 of 42 |
+| 1 + 2C-MIN | `fb2e04cd8c2ec123772c73cf8b771473a0d667c78ba9994b2b0bc5fae74d83ca` | `255da690e49c` | `bfd7f8a5336545ded1fea5f48850e7a864fd6d91` | exit 0 | exit 0, 14 of 14 | exit 0, 42 of 42 |
+
+**Not run yet on this main:** build, first load, browser jobs. The patches stay held.
+
 ### 2026-12-24 08:35 UTC: the 12 browser jobs pass on main `df50a21a8c9c`; audit one confirms the new cut
 
 **1 + 2C, main `df50a21a8c9c63e1d60e53d56339f216e6e459f3`, tree `92f0115478feebea34ba28c7f1f210a9e342f68c`, rig `c37cab0f2`:** `ci.mjs` exit 0, 12 of 12 jobs pass, 0 fail, 06:58 to 08:34 UTC. All 85 commands that ran ended with 0, and the alarm column is 0 for each. One listed command did not run, `familyPinContainment.mjs --slow`: main marks it nightly only.
