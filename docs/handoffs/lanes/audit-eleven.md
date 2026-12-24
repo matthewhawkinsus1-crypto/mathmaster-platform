@@ -10,6 +10,9 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| new-view-names-and-buttons, rows N1 and N3, Q503 (teacher view lane, at `621f0d68f`) | `c74485d738fe95db…` | the firm base `0ebb7031917e` | `a4806d9a4a15`; after Home 1 to 8 `a9f0f967b893` (both match) | **TAKE, after the owner has seen the pictures**, as the lane's README says he will. Ledger 0, lint 0. The rule that hides a classic title hides exactly two headings in the whole new view, and nothing in the classic view. Four faults red in the lane's journey. First load 0, 0, 0 bytes. Test names removed: 0 (ninety-sixth round) |
+| Polish 48-settling-in for the firm base, after 22 and 46 (teacher view lane) | `cd1049222b12045c…` | 22 then 46 on the firm base | `16b8ad84f11d`; after Home 1 to 8 `016bd8114fa8` (both match) | **The join with set A: sound and held by a test. The patch: NOT YET**, for two reasons outside the join: it does not apply after the screens lane's row 459, and it and LC-ROW-638 each bring the classic Live Class its own five quiet minutes, by different rules, in the same lines |
+| My Math Path after set A, second cut (`d7fc7f7e65fc0c48…`); sign-in off, server and screen (`6a27bb1791a76cbe…`, `0363be7da5d42d8d…`) | as before | as before | as rounds 88 to 90 and the firm-base table | **TAKE.** My condition was the lane's full suite: on `ddd3909d7de5`, everything of the lane together, 25,399 passed, 0 failed, 2 skipped, 7 journeys passed (its run) |
 | The join for the shared pull request, second cut: `1-ROW-665-ON-663-664` then `2-ROW-609-LAST` (new courses lane, at `b91e71839`) | `f6eea9dec9a2…`, `08933cd4b9d2…` | the screens stack on the firm base, `1ce4eaa2e80f` | `5e93b1093c3f`, then `8ace17da3158` (both match) | **TAKE**, as one pull request of the three, with the owner's yes each part needs. The one change is made: measured from the parent of rows 663/664, the ledger exits 0. Only one ledger file differs from the first cut. Replaces `d67b76549bac` and `0573c34b8856` |
 | ROW-609-MASTERY-RECORD-WORDS, "With My Path and tests: 100% · Secure" in the Student Matrix (new courses lane, at `6bac536fe`) | `48829a785f87…` (first 12, as fetched) | the firm base `0ebb7031917e` | `f6fcf17788bc` (matches) | **TAKE.** Words only; ledger 0, lint 0; first load 0, 0, 0 bytes; the old word put back is red in the platform test and in the browser check. Test names removed: 0. I could not read Q502's own words on the spine, only "Yes to 495 to 510" (ninety-fifth round) |
 | The join for the shared pull request: `1-ROW-665-ON-663-664` then `2-ROW-609-LAST` (new courses lane) | `d67b76549bac…`, `0573c34b8856…` | the screens stack on the firm base, `1ce4eaa2e80f` | `4e39030d9e50`, then `ef548fbb2b73` (both match) | **TAKE WITH ONE CHANGE, which the lane already names as owed:** the hand-joined card line has no ledger record, so the ledger exits 1 across the three. The join itself is exact: against row 665's third cut one line differs, the card's width (280 px kept from rows 663/664, sticky kept from row 665); join 2 has no line different from row 609 alone |
@@ -6417,6 +6420,96 @@ My mistake above: the words are on the spine's decisions page, line 479, inside 
 answers to Q495 to Q510", which I had cut short when searching. Q502: in the Mastery box "Record 100% ·
 Secure" becomes "With My Path and tests: 100% · Secure". The patch's words are those, letter for letter, and
 the owner's answer is "Yes to 495 to 510". Row 609's TAKE has its owner's yes.
+
+## Ninety-sixth round, 24 December: two pieces from the teacher view lane, and three conditions met
+
+Lane at `621f0d68f`. The lane's full suite on `ddd3909d7de5` is clean (25,399 passed, 0 failed, 2 skipped;
+its run), so **My Math Path's second cut and sign-in off, server and screen, are TAKE.**
+
+### 1. The new view's old pages take its names and buttons (Q503)
+
+`c74485d738fe95db…` on the firm base gives `a4806d9a4a15`; after Home 1 to 8, `a9f0f967b893`; both as the
+README states. Ledger 0, lint 0.
+
+**Read.** New view only. Two titles are added ("Gradebook", "Schedule") and the classic screen's own title
+under each is hidden by one style rule. Words and pictures that only the classic view should show are
+wrapped in a `mm-classic-only` span, hidden in the new view. The Failure notices button in Contact, which
+repeats a tab, is hidden there. Buttons on Points & passes and the Gradebook's Details take the new view's
+style.
+
+**The rule the lane asked me to look at,** `.tn-tab-title ~ div > h2:first-child`. I walked all 34 pages of
+the new view in the teacher harness at 1366 and asked the browser which headings the rule matches:
+
+| Page | Hidden by the rule |
+| --- | --- |
+| Grading, Gradebook | "Gradebook and Evidence" |
+| Setup, Schedule | "Class & Bell Schedule Settings" |
+| The other 32 pages | none |
+
+In the classic view the title element is never drawn, the rule matches nothing, and every classic-only span
+is visible. No heading in the new view shows a picture character. Switching from classic to new while on the
+Gradebook gives the new title and no clock.
+
+**Faults put back, in the lane's `names` journey** (4 of 4 clean, twice, on my harness): classic-only words
+shown in the new view; the classic title not hidden; no Gradebook title; the late-pass clock back. Each red,
+4 of 4.
+
+First load against the base, names normalised: 0, 0, 0. Test names removed: 0.
+
+**TAKE, after the owner has seen the pictures.** Not done by the lane, as it says: Contact's title.
+
+**Polish notes, one line each:**
+- The late-pass line decides by reading the page's view when it draws; the other six places use a style class.
+- A screen reader in the new view no longer hears "Texas Math TEKS &" before "Mastery", which is the intent.
+
+**Not checked:** the lane's 36 classic screens pixel for pixel; 390 wide and dark by my own hand (the journey
+runs them); the pictures themselves.
+
+### 2. Polish row 48, "Not started" is calm for five minutes, for the firm base
+
+`22-small-podium` `3f9ce90ed1584572…`, `46-second-lesson` `9898904652b8804c…`, `48-settling-in`
+`cd1049222b12045c…`. In that order on the firm base: `a9ab3317d27a`, `51e553db5eaf`, `16b8ad84f11d`; after
+Home 1 to 8: `bf82f3204a1e`, `d9aa47301277`, `016bd8114fa8`. All as the README states. Ledger 0 each.
+
+I was asked to read one thing, the join with set A, and I had not audited row 48 before.
+
+**The join.** Set A shows what a student who left a lesson had answered, on the line that otherwise said "No
+assignment open". Row 48 removes that line because the name row already says "Not started". Joined: the line
+is drawn only for a student who left a lesson, with the title and the count. That keeps both intents.
+
+| Fault, 417 tests in 33 files | Result |
+| --- | --- |
+| The left-lesson line gone | red |
+| The answered count dropped from it | red |
+| No settling at all | red, 2 |
+| "No assignment open" back for everyone else | green |
+| A student who left a lesson is settled too | green |
+
+The two green ones are row 48's own, not the join.
+
+**Why the patch cannot land as it is.**
+
+1. **It does not apply after the screens lane's stack** (row 459 changes the same call in
+   `LiveClassMonitor.jsx`). By the landing order that stack goes first.
+2. **It and LC-ROW-638 do the same thing twice.** Both give the classic Live Class five quiet minutes for
+   "not started", in the same lines, by different rules:
+
+| | Row 48 (`settleLiveClass`) | LC-ROW-638 (`liveRowGroup`) |
+| --- | --- | --- |
+| Before the bell | quiet | not quiet |
+| How | clears the row's flags and its alert | leaves the row as it is and counts it apart |
+| The header's "working" number | unchanged by it | leaves these students out |
+
+   With both in, a settled row has no flags, and by row 638's rule a row with no flags counts as working. The
+   teacher view lane, the Live Challenge lane and the screens lane need one rule between them.
+
+Also read, not asked: the patch removes 91 lines of styles from `App.css`. I searched `src`, `functions` and
+`tests` for each class it removes and found no use outside style files.
+
+**The join: sound. The patch: NOT YET.** Test names removed: 0.
+
+**Not checked:** rows 22 and 46 beyond their trees; row 48 in a browser; bytes for the three (the lane
+states them).
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
