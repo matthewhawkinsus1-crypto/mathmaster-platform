@@ -907,6 +907,8 @@ Written 24 December, 08:01 UTC. HELD, neither has the owner's yes. Cut on main `
 | Ledger, `switchLedger.test.mjs` | 0 (12 hunks, box a), 0 | 0 (7 hunks, box a), 0 |
 | Seen | Usual view at 1366 and 390, new view at 1366. The final words again in the usual view (S82); once the teacher had counted the answer, the lesson said "Final grades are ready to export." again | 1366 and 390 (S83) |
 
+**Audit three: TAKE for both, once the owner says yes** (told 09:39 UTC; same trees; seen in the real app). Three notes, none a condition: (1) P82, no test goes red if the check for a list cut short is taken out; (2) P81, if the teacher gives more time before deciding, the row says "Missing" and "nothing has been recorded for this assignment"; (3) P82's "Decide on Home" does not hold while a class is in session or the room is shown, because the usual Home hides the list then. Not changed yet: a new cut goes back to the audit.
+
 **Still untrue after P81 (SHOWN):** "See results" on that row opens a page that says "Not counted — this closed with no recorded work" and "the grade above can no longer change." **Not looked at (READ):** Automatic TEAMS sync does not ask about waiting answers either.
 
 **The full suite on both together,** tree `a500ad0e7537`, 08:02 to 09:05 UTC, 24 December: **22,910 unit tests: 22,908 pass, 0 fail, 2 skipped** (the two that need the emulators). Lint, build, the 22 plain checks and `tests/tools` exit 0.
