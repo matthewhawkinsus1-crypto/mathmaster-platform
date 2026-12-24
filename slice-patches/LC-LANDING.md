@@ -14,7 +14,7 @@ File 1 is on main (#956). Files 2 and 3 are recut on top of the demo file, `LC-L
 - **Checks:** ledger and lint pass; 1,371 of 1,371 related tests pass with both on. Full suites: file 2's is running, file 3's is next.
 - **Switched-off build, on these trees:** the website built with file 2, or with files 2 and 3, is the same as without them: 793 files, no byte differs. So they add nothing to the first load. (Build time and commit id held fixed.)
 - **Audit eleven has read the joins:** trees, ledger and lint agree on all three files; TAKE for each once its full suite is clean.
-- **File 3 waits for the owner's yes (Q452).**
+- **The owner said yes to file 3 (Q452):** after file 2, as its own merge.
 - **Content PR-8 is not on this main.** If it lands before file 2, the table is made again once more. If it lands after file 3, its own build command makes the table.
 
 ## Before: the cut on `c31cb695c453`
