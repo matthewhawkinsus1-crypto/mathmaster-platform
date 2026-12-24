@@ -4,10 +4,10 @@
 
 **Five rows are held:** 49, 323, 384, 391 and 460. Each waits for a clean full test run and a finished audit. (Rows 49 and 460 now have the audit.)
 
-**Some of these fixes show more than this page says.** Twelve items are on a [follow-up page](owner-polish-follow-up-2026-12-24.md) and wait for your answer.
+**Some of these fixes show more than this page says.** You answered the twelve on the [follow-up page](owner-polish-follow-up-2026-12-24.md) (Q356).
 
 **Changed since your answer:**
-- **Row 444 needs a new yes.** Another fix takes "Welcome back" away when a teacher opens a student's My Math Path. What changes now is the heading: "Oakley Garza", not "Garza, Oakley" (a made-up name).
+- **Row 444 has its new yes (Q351).** Another fix takes "Welcome back" away when a teacher opens a student's My Math Path. What changes now is the heading: "Oakley Garza", not "Garza, Oakley" (a made-up name).
 - **Row N62 is mended by another fix,** in other words: "No classes to show. If you should have one, reload this page..."
 
 The page below is as you read it when you answered.

@@ -1,8 +1,15 @@
 # Polish: what the eight groups did not tell you
 
-24 December 2026. You said yes to the eight groups (Q347). The lanes then compared each fix with the page you read. **Some fixes show more than that page said.** That was a gap in my summary. Those parts are held until you answer.
+24 December 2026. You said yes to the eight groups (Q347). The lanes then compared each fix with the page you read. **Some fixes show more than that page said.** That was a gap in my summary. Those parts were held until you answered.
 
-**To answer:** "Yes to all twelve", or "Yes, but not 4 and 9". The numbers are for this page only. The lanes lead is asking you about most of these too; one answer serves for both.
+**Answered at about 01:06 UTC on 24 December (Q356):**
+
+- **Approved as described here:** items 1, 2, 3, 4, 6, 7, 9, 10 and 11.
+- **Item 5 (row 226) is held** until you have seen before-and-after pictures.
+- **Item 8 (row 147) is approved on one condition:** an audit confirms that each check really tests what its sentence says, above all the two safety sentences.
+- **Item 12 (row 521) is cut again without row 510.** No button changes on other screens, and nothing is added to the first page.
+
+A yes lets a fix merge once its checks are clean. It is not a release. The page below is as you read it.
 
 ## The two I would look at first
 
@@ -30,7 +37,7 @@
 
 ## Also changed
 
-- **Row 444 needs a new yes.** "Welcome back" is gone for a teacher who opens a student's My Math Path. The heading becomes "Oakley Garza", not "Garza, Oakley" (a made-up name).
+- **Row 444: you said yes to it separately (Q351).** "Welcome back" is gone for a teacher who opens a student's My Math Path. The heading becomes "Oakley Garza", not "Garza, Oakley" (a made-up name).
 - **Better than I wrote:** two student sheets for Systems of Linear Inequalities will print after all. One question on each goes on to a next page without its graphs.
 
 ## Where the full words are

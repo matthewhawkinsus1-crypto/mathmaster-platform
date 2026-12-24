@@ -1,6 +1,6 @@
 # Small polish fixes waiting for your yes
 
-24 December 2026, 00:40 UTC. **Answered: groups 1 to 5 and 7 to 9** (45 rows, 23 December), **group 38** (Q327), and **on 24 December the 117 most noticeable changes** (Q347), by the [eight groups, A to H](owner-polish-eight-groups.md). None is merged yet. **Still to answer: 71 smaller rows,** listed just below. **One row is on hold, 346: a yes to its group does not cover it yet.** Rows 159, 411, 495 and 496 are off hold. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
+24 December 2026, 00:40 UTC. **Answered: groups 1 to 5 and 7 to 9** (45 rows, 23 December), **group 38** (Q327), and **on 24 December the 117 most noticeable changes** (Q347), by the [eight groups, A to H](owner-polish-eight-groups.md). None is merged yet. **Also answered on 24 December: 21 fixes of the polish fixes lane** (Q351: row 444 and all of groups 25, 31 and 43 that were left). **Still to answer: 51 smaller rows,** listed just below. **One row is on hold, 346: a yes to its group does not cover it yet.** Rows 159, 411, 495 and 496 are off hold. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
 
 **Still to answer, by group.** Any other row in these groups is answered already.
 
@@ -12,10 +12,8 @@
 | 19 | 465, 466, 467, 471, 440 |
 | 21 | 287, 180, 82, 109, 210, 212, 266, 297, 215, 259 |
 | 22 | 432 |
-| 25 | 220, 179, 200, 92, 190, 96, 457, 429, N66, 434, 309, 310 |
 | 29 | 85, 88, 285, 295, 326, 356 |
 | 30 | 479, 487 |
-| 31 | 400, N67, 202, 249, 453, 431 |
 | 33 | 510 |
 | 34 | 244 |
 | 35 | 290 |
@@ -24,9 +22,8 @@
 | 39 | 170, 548 |
 | 40 | 197, 195 |
 | 42 | 492, 557, 558 |
-| 43 | 550, 553 |
 
-**Row 444 (group 23) comes back for a new yes,** because its words changed: see the note at the top of the [eight groups](owner-polish-eight-groups.md).
+**Row 444 (group 23) has its new yes** (Q351).
 
 Every row in groups 6, 10 to 43 that is not in this table has its yes, or its own note below.
 
