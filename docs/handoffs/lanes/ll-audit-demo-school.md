@@ -16,9 +16,11 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 **A correction to the entry below on shot 1.** The worked example opens first only in the new-view preview's build, the one I ran. By the lane's page, `demoSchoolJourneys.mjs` is green, every shot, on the video's own build (`npm run demo:school`). The shot list needs no change. **Run by me too, 04:05 UTC:** the video's own build (`--production`) of `564db06320fa`: no example lies over the board, the one-side move is flagged as the shot list says, and `demoSchoolJourneys.mjs` is exit 0. Only somebody who films from the new-view preview's page of links must press **Skip to my question** first.
 
+**The preview's head is `c8b6caff9e92` now:** two files more under `slice-patches/`, nothing else. All 26 patches apply with the same bytes: the 25 end at `ccad23f3c20946c5054d7d38b2b2f32ee2b30dfa`, with the Test Cycle at `dd00fc61b9f770f3dc1a9286561362873c9a1da3`. What ran on `564db06320fa` stands.
+
 **The full platform suite on `564db06320fa`, run by the lane:** 22,868 tests, 22,866 pass, 0 fail, 2 skipped; `tests/tools` 2,031 of 2,031; 17 of CI's 18 plain checks, `audit:theme-colors` red as on the bare preview.
 
-**Mine, on the same tree:** the 29 browser jobs that open the teacher harness this set changes are running, 8 in at 04:47 UTC, all pass. Of CI's 38 emulator suites `test:rules` is in, 481 of 481; the other 37 follow the browser jobs, one at a time, in a sealed network. **Not repeated:** the other 55 browser jobs. They draw no screen this set changes; the risk is `main`'s own changes since `5083a3cd6aac` (for the lane's 27, since `7ce89961f5ce`), and CI on the pull request is the last word there.
+**Mine, on the same tree:** the 29 browser jobs that open the teacher harness this set changes are running, 14 in at 05:06 UTC: 13 pass, and `teams-family-emails` is the known local red. Of CI's 38 emulator suites `test:rules` is in, 481 of 481; the other 37 follow the browser jobs, one at a time, in a sealed network. **Not repeated:** the other 55 browser jobs. They draw no screen this set changes; the risk is `main`'s own changes since `5083a3cd6aac` (for the lane's 27, since `7ce89961f5ce`), and CI on the pull request is the last word there.
 
 ### 24 December 2026, 03:57 UTC: the second forms on the newest preview
 
