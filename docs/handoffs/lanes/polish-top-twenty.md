@@ -8,8 +8,8 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 
 - `newTeacherViewParityJourneys.mjs`: 92 journeys pass, 4 findings, all one thing: `switchOpen`, at 1366 and 390, light and dark: "Math Tools, switched to classic: the other view's words stay". `plainDistrictWalk.mjs`: exit 0.
 - **Why:** the journey leaves Math Tools open, goes back to the classic view, and waits for a tool to have opened by itself (`.mm-tools-lab-tool`). Row 162 makes the classic view open on the list, as the new view does. So the check asks for the very thing the owner's yes to row 162 changes. It is not a chance red, and no other patch is in it.
-- **Nothing is edited.** The one line, if the lead allows it (line 118, the classic half): from waiting for `.mm-tools-lab-tool` to waiting for "Choose a tool from the list to try it.", as the new half does. The other way is to leave the classic view's opening alone, and row 162 is then only the fold.
-- **Row 162 is not ready until the lead rules,** and it is held for the owner's answer as well.
+- When this was written nothing was edited. The one line (line 118, the classic half): from waiting for `.mm-tools-lab-tool` to waiting for "Choose a tool from the list to try it.", as the new half does. The other way is to leave the classic view's opening alone, and row 162 is then only the fold.
+- **The lead's ruling, 02:53 UTC: the one line is changed,** made at least as strict, with breaks shown red, a plain sentence in the patch's note, and audit three on the new cut. **Row 162 needs the integrator's word on one line of its check** (the file came with #926), and the owner's answer. Until then it is not ready. The new cut is made and is being tested; its hash follows here.
 
 **The ledger order of the cuts of today:** `tests/platform/switchLedger.test.mjs` on the tree after each of rows 162, 321 and 471, and on both whole stacks: 14 of 14, five times.
 
