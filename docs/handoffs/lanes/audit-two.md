@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| The worked-example patch `088595b2b55e…` | **DO NOT TAKE.** The reasons are with the lead |
 | SECURE-TEST-FACTOR-BOX-KEY, form for main with #959, `619a18daa34b…` | **CONFIRMED: TAKE**, with #959. Both changed expectations hold; the second is stricter |
 | WEEKLY-PATH-NO-EMPTY-CHOICE-after-437 `cc3e8a2cb0be…`, records only, on `60a4f37aa616` over WEEKLY-PATH-SETTINGS | **CONFIRMED** |
 | APPROVED-THREE-AS-ONE-LEDGER-RECORDS `614efdaff001…`, records only | **CONFIRMED** |
@@ -117,6 +118,10 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## The worked-example patch `088595b2b55e…`: DO NOT TAKE
+
+**Covers:** `claude/lane-answer-checker-survey`, sha256 `088595b2b55e8341c8dddfa65d09e1604520bafebb8fa87fb1151beba92ef779`, on main `60a4f37aa616`. My trees: `f94ea37b9760` with the patch it stands on, then `d7745bad3d41`. Ledger 0, and `switchLedger.test.mjs` passes. The detail is with the lanes lead and the lane by message.
 
 ## SECURE-TEST-FACTOR-BOX-KEY for main with #959: CONFIRMED
 
