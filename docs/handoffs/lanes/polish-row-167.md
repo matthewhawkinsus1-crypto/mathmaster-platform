@@ -66,9 +66,10 @@ The Action Center patch shares no file with the 26. It needs landing file 04 and
 | `browser-keyboard-sweep/chromebook-1`, `browser-keyboard-sweep/chromebook-2`, `browser-keyboard-sweep/chromebook-3`, `browser-keyboard-sweep/phone-1`, `browser-keyboard-sweep/phone-2`, `browser-keyboard-sweep/phone-3`, `question-family-cases`, `radical-step-algebra/solves`, `radical-step-algebra/versions`, `radical-step-algebra/misses`, `radical-workshop`, `response-formats`, `student-replays`, `every-question-renders`, `student-representations`, `work-view-matrix` | `191d9e97daca` | `cc74c092faba` |
 | `live-challenge-option-b` | `191d9e97daca` | `2e756e409ab7` |
 | `secured-tool-browser-contract` | `74b60151db11` | `cc74c092faba` |
-| `student-runtime`, `student-runtime-3`, `student-runtime-4` | `191d9e97daca` | no result written yet |
+| `student-runtime`, `student-runtime-3`, `student-runtime-4` | `191d9e97daca` | `31a7c19c3bce` |
 | `radical-server-grading`, `restored-draft-focus`, `student-grade-journeys` | `494627bb618f` | `31a7c19c3bce` |
-| `browser-readability`, `forced-colours/desktop`, `forced-colours/phone`, `forced-colours-lab/desktop`, `forced-colours-lab/phone` | not run here | no result written yet |
+| `browser-readability` | not run here | `31a7c19c3bce` |
+| `forced-colours/desktop`, `forced-colours/phone`, `forced-colours-lab/desktop`, `forced-colours-lab/phone` | not run here | red on `31a7c19c3bce`, a known local fault: one planted case that this kind of container's newer browser does not show; that lane says it is red on main alone too, and the certification beside it passes |
 
 **The 12 that open none of those files,** by my search:
 
@@ -82,7 +83,7 @@ The Action Center patch shares no file with the 26. It needs landing file 04 and
 | `teams-family-emails` | not run here | red on that lane's machine, a known local fault |
 | `step-algebra-operand` | `494627bb618f` | `31a7c19c3bce` |
 
-The trees: `191d9e97daca` and `494627bb618f` are the 26, A, B, the bar patch and L, on main `7ce89961f5ce` and `5083a3cd6aac`; `74b60151db11` is the same on `716113f5d045`. The student lane's are the 26 alone: `cc74c092faba` on `7ce89961f5ce`, `31a7c19c3bce` on `5083a3cd6aac`, `2e756e409ab7` on `6cfea1a5890e`; read on its page at `6459d8a77`. **Every one of these has all 26 on it, so none is the tree that will land.**
+The trees: `191d9e97daca` and `494627bb618f` are the 26, A, B, the bar patch and L, on main `7ce89961f5ce` and `5083a3cd6aac`; `74b60151db11` is the same on `716113f5d045`. The student lane's are the 26 alone: `cc74c092faba` on `7ce89961f5ce`, `31a7c19c3bce` on `5083a3cd6aac`, `2e756e409ab7` on `6cfea1a5890e`; read on its page at `6459d8a77`. The student lane's list has ended: 82 jobs, 77 exit 0, and 5 exit 1 for known local reasons (`last-full-pass.md` on its branch at `c30b0a7c0`). **Every one of these has all 26 on it, so none is the tree that will land.**
 
 **What differs in `QuestionEngine.jsx` between `494627bb618f` and the nine with A, B and the Bell Schedule: two things.**
 
@@ -147,7 +148,8 @@ Three pull requests came in: #964, #925 and #926. **None of my patches is on mai
 
 **What runs where,** by the lead's rule of 00:55:
 
-- **The emulator suites go on where they began,** on `1a4a8507c236`, main `5083a3cd6aac`. None of the four patches touches a server function, a rule or a script, and main changed nothing under `functions/` in this move.
+- **The emulator suites have ended (01:44): 37 of 38 exit 0. One is red, `test:line-graph-launch:emulator`,** 2 of its 4 tests. The test itself says why: "test transport fault, not the product", a pretend device's connection died in the test's own transport during the class of 35; the second failure is its report, which found that round missing. **I do not count it as cleared on those words:** it runs again alone, twice with the patches and once on main alone, as soon as the full suite ends.
+- They ran where they began, on `1a4a8507c236`, main `5083a3cd6aac`. None of the four patches touches a server function, a rule or a script, and main changed nothing under `functions/` in this move.
 - **Everything not yet started runs once here,** on `193c4b3c4707`: the full suite with `tests/tools`, the plain checks, the first load against `498674247c56`, the chip and bell schedule checks, B on a phone, then **28 browser jobs:** the 27 named below and the new `teacher-new-view`, whose `newTeacherViewParityJourneys` names the bell schedule. The other new checks that load a screen of mine, `calculatorKeypadJourneys` among them, are in jobs already on the list, or reach it only through the whole app.
 - **The risk, in one line:** the other browser jobs that open the question screen are not run on this main with these patches; CI on the pull request has the last word.
 
