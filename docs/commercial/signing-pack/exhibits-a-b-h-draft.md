@@ -141,7 +141,7 @@ Today teacher help uses OpenAI. The one tool that used Google's Gemini has two l
 
 **H-5. Breach notice. OPEN: do not send yet.** It waits on one blank: **[BLANK: backup person, not named yet]**
 
-> The Provider will tell the District within 24 hours after it suspects or learns of a breach of the District's data, weekends and holidays included. The first notice may be incomplete. The Provider will add facts as it learns them.
+> The Provider will tell the District within 24 hours after it suspects or learns of a breach of the District's data, weekends included. The first notice may be incomplete. The Provider will add facts as it learns them.
 
 *Why:* this meets both Texas forms, and it is honest that early facts are thin. The owner approved this promise on 24 December 2026, but only once a backup person is named [RECORD]. Remove the OPEN note when that is done.
 

@@ -79,7 +79,7 @@ One person may hold several roles. **The backup must be a different person.**
 
 ## 6. Telling people
 
-**The rule, once the plan is in force: tell the district within 24 hours after we suspect or learn of it, weekends and holidays included. Do not wait until sure.** Call first for level 1, then write.
+**The rule, once the plan is in force: tell the district within 24 hours after we suspect or learn of it, weekends included. Do not wait until sure.** Call first for level 1, then write.
 
 | Whose rule | What it says | Mark |
 | --- | --- | --- |
