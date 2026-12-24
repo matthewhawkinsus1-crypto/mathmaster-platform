@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| PATH-BANK-DOMAIN-RANGE-LABELS `cbe85810d648…`; SIMILAR-PROBLEM `5b9519c8546e…`; both on `8397800f19fe` | **CONFIRMED: TAKE**, each, once the owner says yes by number. They replace `d62fd23b6659` and `11dff8c75780` |
 | REPORT-SAVED-PATH-SETTINGS-AFTER-988 `49de86155e80…`, on `8397800f19fe` | **CONFIRMED: TAKE.** The only cut to use; replaces `0e2a3ef21070` |
 | LIVE-CHALLENGE-LEVEL-NOT-ASKED `fe2eabe9d3e4…`, on the labels patch, `8397800f19fe` | **CONFIRMED: TAKE**, once the owner says yes; deploy only with no round open. The only cut to use |
 | Every re-cut confirmed today as records only, its records read again by reason | 26 compared: no reason or box changed in any. **One reason is wrong, and was before its re-cut:** LIVE-CHALLENGE-LEVEL claims the owner's yes; there is none |
@@ -32,7 +33,6 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 | TEACHER-SEES-NO-COUNT-FOR-A-STUDENT-NOT-COUNTED `679743dd0540…`, on `df50a21a8c9c` | **TAKE**, once the owner says yes and CI's browser jobs are in |
 | APPROVED-ELEVEN-TOGETHER `40cd9ac99504…` and EDITOR-TWO-TOGETHER `bdf9e138bb0c…`, on `df50a21a8c9c` | **CONFIRMED: TAKE**, each, once the lane's platform suite, first load and CI's browser jobs are in. It is exactly the eleven audited files. One of the eleven (row 156) says more than the page the owner said yes to. The eleven are replaced by the ten |
 | PATH-BANK-REGRESSION-TOLERANCE.on-df50a21a8 `050909196cae…`, on SIMILAR-PROBLEM | **TAKE**, once the owner says yes (stricter marking). One paragraph of its note must be put right |
-| PATH-BANK-DOMAIN-RANGE-LABELS.on-df50a21a8 `d62fd23b6659…` | **TAKE**, once the owner says yes to the two labels |
 | ASVAB-WATER-LEVEL `44d725914052…` | **TAKE**, once the owner says yes to the words |
 | ASVAB-2, 3, 5 and 6 AFTER-959 (`bcfeaf10e2fd…`, `fae0d470b3e6…`, `0a7d24806d8b…`, `8db7c0394dbc…`), in order on ASVAB-1 `81a3d17c6556…` | **CONFIRMED**, each; the owner's yes as before |
 | The worked-example patch `088595b2b55e…` | **DO NOT TAKE.** The reasons are with the lead |
@@ -148,6 +148,23 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## The labels patch and SIMILAR-PROBLEM, their reasons and notes put right (24 December)
+
+**Covers.** Branch `claude/lane-answer-checker-survey` at `698b77690`, base main `8397800f19fe`. Ledger clean on each.
+
+| Patch | sha256 | Tree, mine and the lane's |
+| --- | --- | --- |
+| `PATH-BANK-DOMAIN-RANGE-LABELS-NAME-THE-LETTER.on-8397800f1.patch` | `cbe85810d6482a53dac92e859d6ecc813084c2630a0455f13950c8cba44e9d30` | `a8e8a6dccb07` |
+| `SIMILAR-PROBLEM-AVOIDS-ANSWER-FRACTION.on-8397800f1.patch` | `5b9519c8546ea30894a4714b531e3d33bc77bdef2371b8c329c884f7c7c050a5` | `e039bfdb57e6` |
+
+**Verdict: CONFIRMED, take each**, once the owner says yes by number.
+
+- **Read by file, key, box and reason:** the same files, keys and boxes. Three reasons in the first and two in the second now open with "WAITS FOR THE OWNER'S YES BY NUMBER". Each note gains one paragraph that says the same. No other line differs: no question, key, label or code.
+- **It is true.** I looked for both on the decisions page as it stands now, and found no yes for either.
+- **What stands on them:** LIVE-CHALLENGE-LEVEL `fe2eabe9d3e4` applies unchanged on the new labels, tree `480cb3d63197`. The regression patch `050909196cae` applies on the new SIMILAR-PROBLEM, tree `0d424c47725a`; the lane will cut it again to say it waits for the owner, in box **a**.
+
+**Not run by me:** the whole platform suite, CI's browser jobs.
 
 ## REPORT-SAVED-PATH-SETTINGS, cut again after #988 (24 December)
 
