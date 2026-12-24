@@ -941,6 +941,20 @@ All three together: tree `77c4ad9a546a`, ledger 0. **"To show"** in row 37 is on
 
 **Six browser jobs on it,** rig `ea9fbd901`: **6 of 6 pass**, no alarm (`browser-accessibility-ratchet`, `browser-accessibility-new-teacher-view`, `teacher`, `teacher-case-review`, `pass3-student-journeys`, `teacher-new-view`). Not run: the other browser jobs, the 38 emulator suites, and any of these on `96734c77e0d3`, where the code is the same.
 
+## P81, P82 and P83 beside pull request #991, 24 December, 14:10 UTC
+
+Read against #991's head `8efe38d80380` (base main `8397800f19fe`). READ, not run. The owner's accepted words: Q471, Q472, Q484 on the decisions page.
+
+| | What covers it | Left |
+|---|---|---|
+| P81, the student's Grades and results | **Not #991, which changes no student screen. `LATE-ANSWERS-ON-RESULTS` `11ef2f871f7b`** on `claude/lane-blank-submit`, with the words the owner accepted. **All cuts of `grades-say-late-answer-waits` are withdrawn** | Three small things, below |
+| P82, Grade Export | Nothing. #991 does not touch the export | The whole draft, held, with no yes. It needs one change after #991, below |
+| P83, the new view's Home | #991: "Answers that arrived after the close (2)", "Not in the grade until you count them", and "Late answers: 2" on the Grading card. The usual Home listed them already | While a class is in session the new Home does not ask, so the card can still say "No review, question or retest waiting" |
+
+**What `LATE-ANSWERS-ON-RESULTS` leaves of P81.** (1) The teacher gives more time before deciding: the new sentence stands beside today's "Not counted yet — nothing has been recorded for this assignment." (2) The parts still say "Not attempted". (3) The counts above still count the assignment as closed, missing or not started, not as pending. None has accepted words.
+
+**What P82 needs after #991.** The server then lists an answer under the class its student is in now, and finds one that arrived in another class only if the page names its students. P82 names classes only, so for a student who has changed class the export could still say "ready to export".
+
 ## Second versions of the two late-answer drafts (P82, P81)
 
 **P81's latest cut is `grades-say-late-answer-waits-3` `9a947594d8e3`,** main `45f9341d7e24`, tree alone `07e37eee20fa`. The words are the same as in `-2`. On this main `-2` added 9 bytes to the first load of both Homes; `-3` adds 0 (two reasons written out, with a test that they are the model's own, and the order of three imports). P82's `-2` `ad53a1698906` is unchanged and adds 0. Both together: `f69d2d57e5e3`. **All five held drafts together** (these two, `student-record-opens-on-lessons-2`, `gradebook-with-no-lessons-over-928`, `case-skills-plain-words-2`): `bba9b9f6d28e`, 0 bytes.
