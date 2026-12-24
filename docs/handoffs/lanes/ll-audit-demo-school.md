@@ -8,7 +8,7 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 ## Verdicts
 
-### 24 December 2026, 02:32 UTC: `HELD-DEMO-TEST-CYCLE`, the likeness figures, and my last nine browser jobs. Read this one
+### 24 December 2026, 02:32 UTC: `HELD-DEMO-TEST-CYCLE`, the likeness figures, and my last nine browser jobs
 
 **`HELD-DEMO-TEST-CYCLE` `388ff1bab33843f51d4f5344e4c1e6cd596dcfabfa9faeda7d58fd08a7719b32`: TAKE WITH CHANGE, two.** On `1c0b277a54dd`: tree `ef42f66d74a8c563d1a50c0ce503f41bdb16a1fc`, the same as the lane's. It stays HELD, and it has to be cut again after the three lessons leave: it takes its shell from the Remainder lesson.
 
@@ -17,7 +17,7 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 **Advice, not a condition:** the new test file takes 296 s on a quiet machine, 134 s of it for every day the school can open and 101 s for two more whole schools. One of those two would do.
 
-**The likeness check** (`likeness.mjs`; now a `{{number to be drawn}}` counts as a number, "a" counts as a word, and a formula neither counts nor breaks a run). The 12, and the three Review questions: **none to write again.**
+**The likeness check** (`likeness.mjs`; now a `{{number to be drawn}}` counts as a number, "a" counts as a word, and a formula neither counts nor breaks a run). The 12, and the three Review questions: **none to write again** (against the eight old lessons, two are: see below).
 
 | Question | Words in common, of its own | Of both together | Longest run | Same structure |
 | --- | --- | --- | --- | --- |
@@ -48,11 +48,18 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 **My nine browser jobs on `a6f45dbcc82e` (the preview's own tree, main `5083a3cd6aac`), CI's fonts:** 5 pass (`browser-accessibility-new-teacher-view`, `teacher-new-view`, `pass3-student-journeys`, `work-view-matrix`, `work-view-opener-cover`). The 4 forced-colours jobs are red on the self-test's `math-fixed-colour` only, as on `main` alone on this machine; the certification itself is exit 0 in all four.
 
-### 24 December 2026, 01:20 UTC: three lessons leave the made-up school; the check is ready, nothing is changed yet
+### 24 December 2026, 02:44 UTC: eight lessons leave the made-up school; the check is ready for all eight
 
-The owner's order, by the lanes lead, 01:21 UTC: "Solving Linear Equations", "Remainder & Factor Theorems" and the 3×3 systems lesson are not shown in the made-up school or the demo video. **So the demo set as it stands is not to land before the demo lane's changed patches; the verdicts below hold for what each patch does, not for its lessons.**
+By the lanes lead, 01:45 UTC, it is eight lessons, not three; the lane replaces them in one last patch, `DEMO-OWN-LESSONS`. **None of the set lands without it.** The verdicts here hold for what each patch does, not for its lessons.
 
-`ll-audit-demo-school/lessons-out.mjs` looks for the three in the made school and in the built preview: by title, by lesson id, and by their questions' own words, so that a new title on the old questions is found. On the present set it finds all three. It is to find none. The skill of the same name in My Math Path is counted apart as "skill name only": the lanes lead allows it (01:23 UTC) until the owner answers. The video school changes too, by the owner's order; its records are pinned once more, after the swap, and I confirm the new pins. By hand after it: the shot list, and for each replacement the record that it is our own writing.
+`ll-audit-demo-school/lessons-out.mjs` looks through the made school and the built preview (whose page files hold the video school's lessons) for the eight: by title, by lesson id, and by 1,802 of their own sentences under any title. `lessons-out-prints.json` holds no sentence, only a cut hash of each, so a test can carry it: `stillThere(school, prints)` must give back `[]`. Wording that the product itself or a lesson that stays also uses is left out.
+- On the present set it finds all eight: 11 kinds of record in the made school, and the page files `demoSchool` and `demoSchoolPage`. It is to find none.
+- **Counted apart, and allowed until the owner answers:** the My Math Path skill called "Solving Linear Equations", in one kind of record.
+- **Counted apart, with the owner:** the STAAR review. In the preview's made school it is in `assignments` only: 1 lesson id, 20 sentences.
+
+`likeness.mjs` takes a third argument now, a list of questions to hold the new ones against: the 204 old questions, and then the stored ones. **For the Test Cycle's next cut:** held against the eight old lessons, two of its 15 questions are at the line or over it, `demo_test_trinomials_2` (40% of both together) and `demo-test-review-1` (33%). Write those two again. Against the stored ones all 15 pass, as below.
+
+Still by hand when the patch comes: the shot list, every new question's mathematics and its answer through the server's grader, and the record of how the lessons were written.
 
 ### 24 December 2026, 01:09 UTC: one small patch, and `main` `498674247c56`
 
