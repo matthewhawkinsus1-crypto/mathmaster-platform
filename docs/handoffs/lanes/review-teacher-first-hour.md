@@ -778,6 +778,8 @@ No file the nine change was touched by any merge since `c9734b4b6bbe`, and none 
 
 **The list on `5083a3cd6aac`, read at 21:44 UTC 23 December.** With the ten patches together (tree `e67e8ea59e9b`), in CI's fonts, the 14 jobs nearest the patches all PASS, none red. 65 of the 79 are left. The container stopped the list at its two-hour limit with two jobs part-way (`browser-accessibility-ratchet`, `browser-accessibility-contrast-and-targets`), so neither has a verdict yet; the list was started again and keeps what passed. **Read at 23:56 UTC: 36 of 79 PASS, none red, 43 not run yet**; all the large-text, keyboard-sweep, focus and teacher sweep jobs are among the 36, and the two part-way at 21:44.
 
+**THE LIST IS FINISHED, 03:51 UTC 24 December: ten patches on `5083a3cd6aac`, tree `e67e8ea59e9b`: 74 of 79 jobs PASS, 5 red, none left.** The five are the same as at 03:28; each is on the shared rig's list as main's own in this container. This lane did not run them on main alone. That tree held the four live room patches, two of them withdrawn since.
+
 **At 03:28 UTC: 65 of 79 PASS, 5 red, 9 not run.** The five are the two kinds below, `teams-family-emails` (red again when run again) and the four `forced-colours` jobs.
 
 **Correction, 24 December 02:56 UTC: two jobs of that list are red, and I had said none.** `student-teacher-journeys/teams-family-emails` went red at 01:26 and I missed it, because I read only the end of the log. Both are on the shared rig's list of reds that are main's own in this container, and neither touches these patches:
