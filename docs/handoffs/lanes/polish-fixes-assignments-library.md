@@ -2,6 +2,27 @@
 
 Newest first.
 
+## 2026-12-24, 15:17 UTC: the firm base; EDITOR-TWO-TOGETHER is cut on it
+
+**The lead, 15:03 UTC, in short:** the firm base is commit `0ebb7031917e` (tree `62ee00308b54`): main `0949942742b6` with polish set A on top; not main, and with no CI run read. One cheap check there of every audited patch that waits, one message. Cut only what is named: from this lane EDITOR-TWO-TOGETHER (rows 547, 342) alone. Then to its audit, then only what proves it, once, with job names and counts. First look whether the change is already in the base.
+
+- **`EDITOR-TWO-TOGETHER.patch`,** sha256 `bd043224ca1d84de23c493ae91cc993ee2ace4f57bdb9735203eab367154eb4c` (was `bdf9e138bb0c`), base `0ebb7031917e`, tree `cf50f2fe72f7`. Neither row is in the base already. Only one ledger record clashed, `AssignmentQuestionEditorBase.jsx.json`: all 289 lines of code, tests and notes are the same, in order, and its six ledger rows have the same key, box and reason. Plain `git am`, ledger 0.
+- **Tests:** 2,471 of 2,471 in 258 files: those that name its files, and **every platform test that reads the whole source**, the kind that caught row 21. The full platform suite was not run, by the rule.
+- **Running:** first load by content; two browser jobs, `student-teacher-journeys/question-editor` and `teacher-new-view`, rig `ea9fbd901`.
+
+**The cheap check on the firm base**
+
+| Patch | Result |
+| --- | --- |
+| LIBRARY-FILTERS-SAID | Same hash, tree `35683c36f7b2`, ledger 0, own tests pass |
+| HELD-CASE-REVIEW-QUESTION-KINDS (O71) | Same hash, tree `3dd7f70cca4d`, ledger 0, own tests pass |
+| HELD-INSPECTOR-SAYS-WHAT-IT-COMPARES (O69) | New cut: code, `StudentResponseInspector.jsx`, a neighboring line. The old sentence is still in the base |
+| HELD-PLANNED-SKILLS-ARE-NAMED (O70) | New cut: code, `StudentLearningProfileView.jsx`, beside set A's new words. The bare codes are still in the base |
+| PASTED-QUESTION-KEEPS-ITS-SECTION, with REPAIR-IMPORT-KEEPS-SECTION on it | New cut: code, an import line of `AssignmentQuestionEditorBase.jsx` |
+| HELD-CLIPBOARD-REFUSED-IN-WORDS, HELD-REPAIR-SAYS-WHAT-CHANGED, HELD-REPAIR-CENTER-PLAIN-WORDS, EXIT-TICKET-BACK-UNTIMED, HELD-LIBRARY-OPENS-ITS-LESSON, HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE, HELD-EDITOR-NAMES-GRADE-EXPORT | New cut: ledger records only |
+
+None of these is cut. **The pacing sentences are in the firm base too:** `PacingControls.jsx:203` "The part you choose changes only the timing." and `:218` "The part you choose here counts".
+
 ## 2026-12-24, 14:52 UTC: STOPPED, on the lead's word
 
 **`APPROVED-ELEVEN-AFTER-954` (`c18d77790cea`): DO NOT LAND. Set A carries nine.**
