@@ -2,6 +2,23 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 05:31 UTC: the projector's whole letters after the Live Challenge landing, two cuts: CONFIRMED
+
+**Covers:** `claude/lane-polish-top-twenty`, `slice-patches/polish-top-twenty/after-live-challenge/`. Rebuilt from scratch: #967 at `bbf6e5a73bca` (on main `60a4f37aa616`), `LC-LANDING-4-DEMO-2-TO-9` `633208420369`, tree `76a173d393dd`. Every tree is the lane's.
+
+| Cut | sha256 | On | Tree | With `tied-medal` `c691bf14dc09` |
+| --- | --- | --- | --- | --- |
+| 2a, after landing 4 | `9ffdae141c8f` | `76a173d393dd` | `8da4044da62c` | `f2433cca2c8f` |
+| 2b, after `PROJECTOR-TITLE-WHOLE` `c891c3138892` too | `09b38e3d4f25` | `2a09903183d0` | `37a91e64bd2c` | `c45effc35163` |
+
+- **2a: the claim holds.** Code, note and test are form 1's (`985dda6bace6`), every added and removed line. Only the ledger record differs, and it keeps both sides.
+- **2b: true for the code it keeps, not for the note and test, as its own page says.** The podium names and the results title are form 1's lines. The room title's line is not touched: it stays exactly `PROJECTOR-TITLE-WHOLE`'s. So the note has one paragraph more, and the test no longer looks at the room title; the other patch's browser journey holds that.
+- **2b's base is a join someone must make.** `PROJECTOR-TITLE-WHOLE` meets landing 4 in the workflow's steps, `pass3BrowserDriversInCi.test.mjs` and the ledger record. I made it myself, both sides kept, landing 4's first, three line numbers moved by 20 in the record, and got the lane's tree `2a09903183d0`. No product line clashes.
+- **Ledger** 0 for each patch on the one before it; the order test passes at each step. The three own tests pass with the medal on; with the projector's fix taken out, both of its tests are red, in 2a and 2b. On 2b with the medal, all 341 platform tests that name the projector pass.
+- **To know:** 2b waits on row 290, for which the lane found no yes from the owner. If #967 or landing 4 is cut again, these trees go with it.
+
+**Not run:** a browser, the full suite.
+
 ## 24 December 2026, 05:24 UTC: row 147 on both screens: TAKE once the owner says yes to O28
 
 **Covers:** `TEST-CHECKS-WORDS-BOTH-SCREENS.patch` `b89200a11094`, `claude/lane-polish-fixes-teacher-data`, alone on main `60a4f37aa616`. Tree `fedc128aac0f`, the lane's; ledger 0. It replaces `e139bd15dec2`, which I took. By diff: four sentences on the two screens, one new test, the note, three records. 826 tests pass, the ledger order test and every platform test that names the changed files among them.
