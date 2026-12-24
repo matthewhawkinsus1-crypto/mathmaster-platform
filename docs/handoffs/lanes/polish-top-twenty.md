@@ -23,7 +23,11 @@ The eight with the owner's yes of 23 December, alone and in this order on main `
 - **Rows 34, 35 and 36 beside the Live Challenge lane's `LC-LANDING-4-DEMO-2-TO-9` (`633208420369`):** on main with it first, `tied-medal` applies clean; `projector-whole-letters` joins with a conflict in the ledger record only. Keep both sides.
 - `projector-whole-letters` and that lane's `PROJECTOR-TITLE-WHOLE` meet on one line, the projector's title, as the polish fixes page says. That join is not made.
 
-**Owed on the top tree, `d2743f36c4ab`:** first-load bytes, the full platform suite once, and the browser jobs that open these screens. They wait for the two runs now going.
+**The lead's ruling, 05:23 UTC: only rows 34, 35 and 36 go on from here.** My copies of rows 339, 320, 143, 152/160, 321 and 153 are **superseded by `claude/lane-polish-fixes` `15-OLDER-GROUPS` `b7ee1ea53685`; do not take both.** They are not tested again here.
+
+**Rows 34, 35 and 36, in the order the integrator chooses:** three cuts of `projector-whole-letters`, one for each order, with `tied-medal` on top unchanged. Hashes, bases and trees: `slice-patches/polish-top-twenty/after-live-challenge/README.md`. For each pair: ledger exit 0 at every step, `switchLedger.test.mjs` 14 of 14, and every platform test that names the two screens: 423, 434 and 474, 0 fail. With the fixes taken out their own three tests are red.
+
+**Owed for the pair on main, tree `113f846dcbc9`,** queued: the full suite, first-load bytes, the four browser jobs that open the projector or the medal (`pass3-live-challenge-shell`, `pass3-graph-feature-rush`, `pass3-graph-the-line`, `live-challenge-option-b/browser`), one at a time, and this lane's own checks on all three forms, the projector with both teacher views' styles.
 
 ## 2026-12-24, 04:25 UTC: the full suite on main `60a4f37aa616`: clean
 
