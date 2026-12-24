@@ -2,6 +2,25 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 24 December 2026, 00:15 UTC: DEMO-PEOPLE cut again for the audit; the trees on the newest preview
+
+**Verdicts, the demo audit, 23 December, 23:54 UTC:** "DEMO-SCRATCHPADS 2c5eeaf9c1cd: TAKE. DEMO-PEOPLE c55b0fd872de: TAKE WITH CHANGE, two: 1. build.mjs, `worked`: a reward asked for or handed out does not count as being there. Open the school at 2026-12-09T17:00Z: Quinn Adler is absent on 4 December and handed the pens at 10:30 that day ... Count both steps, with a test on 9 December. 2. people.js, the email to the lowest student's family: 'asked for a check-in this week' is written on 9 December and its follow-up is 17 December. Say 'after the next lesson'. ... Polish only, no need to cut: 'one student's hand is their own' stays green if every student has the same slant, size and ink."
+
+**`DEMO-PEOPLE`, new sha256 `390c7b9e71342ef63e4151aa0f4b630869703ff9d8b32c61f4591d45a2ed6308`.** Both changes made, written here first and then compared with the audit's `CHANGE-9-REWARD-DAY.patch`: the same effect. The new test (9 December) is red before the change, on the student and day the audit named, and green after. 13 of 13 in its two test files.
+
+**The trees, on the preview's head `770b4fa5a3aa`, which holds `main` `5083a3cd6aac`.** The audit's three are confirmed here (`a6f45dbcc82e`, `880065e44b3c`, `60e07ceab9fb`). With the new cut:
+
+| After | Tree |
+| --- | --- |
+| the twenty | `a6f45dbcc82ede14bf1c82844c5f53cc7d707b94` |
+| `DEMO-PEOPLE` | `e5ded2538c337f82c3acc74f2cf85b03576de025` |
+| `DEMO-SCRATCHPADS` (same sha256) | `0a453713b53a3ae6ae27c4d8ff083871850e0401` |
+| `DEMO-VIDEO-SCHOOL-STEP-CREDIT` (same sha256) | `10bbf0b3f92a776758a753e41c8a28d04ae1cc55` |
+
+**Ran:** all the demo school's test files on that last tree with the held Test Cycle on top, 98 of 98; `ledger:switches` exit 0. **Not run yet on it:** the platform and emulator suites, once each, as the lead asks.
+
+**The lanes lead, 23:23 UTC, on the Test Cycle design:** "The design is good and my check of it is yes. Build it as a HELD patch, in no landing order, named up front (for example HELD-DEMO-TEST-CYCLE): the integrator's check of the design is still owed ... it does not land, and is not added to the twenty-two's tree, before the integrator's word." The likeness check goes to the demo audit, by program. Being built.
+
 ## 23 December 2026, 23:22 UTC: DESIGN, slice 7, a Test Cycle in the demo school (nothing built; for the demo audit, the lanes lead and the integrator)
 
 **The lanes lead's conditions, 23:19 UTC:** "every question is made up for the demo and resembles none of the stored ones (do not open, copy from or name the two files in functions/seeds/secureAssessments/, and write no numbers or wording taken from them anywhere); only the demo school's own files and tests change; no Test Cycle callable, no ownership check, no rules or server function is touched ...; nothing that looks like a real Test's name. Before you build, put the design in ten lines on your page ... and send it to the demo audit and me."

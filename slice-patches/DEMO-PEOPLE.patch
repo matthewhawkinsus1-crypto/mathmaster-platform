@@ -29,7 +29,7 @@ index aee94c04740a940f30f26e8495831950052df99b..85fee006bc917edffcea8591a2809554
    'new A student → Learning Profile': PRODUCT, 'new Mastery → Demand & Complexity': PRODUCT,
  };
 diff --git a/tests/browser/teacherWorkflow/demoWork/build.mjs b/tests/browser/teacherWorkflow/demoWork/build.mjs
-index 6a9f44c4cbcc0a6d253270d20fb178a3cd0b1ae1..cc84eb55dd87cf1fcbdb098324fa692911b293d7 100644
+index 6a9f44c4cbcc0a6d253270d20fb178a3cd0b1ae1..75659f042906708959c7b8b8c6f3d46d7b943070 100644
 --- a/tests/browser/teacherWorkflow/demoWork/build.mjs
 +++ b/tests/browser/teacherWorkflow/demoWork/build.mjs
 @@ -29,8 +29,10 @@ import { closed } from '../schoolClock.mjs';
@@ -59,8 +59,8 @@ index 6a9f44c4cbcc0a6d253270d20fb178a3cd0b1ae1..cc84eb55dd87cf1fcbdb098324fa6929
 +  const worked = new Set([
 +    ...answers.map(({ student, when }) => dayWorked(student, when)), ...path.map((step) => dayWorked(step.path.student, step.when)), ...tests.map((step) => dayWorked(step.practiceTest.student, step.when)),
 +    ...kept.map(({ when, arrives }) => dayWorked({ id: arrives.path.split('/')[1] }, when)), ...goals.map(({ when, goal }) => dayWorked(goal.student, when)),
-+    // … or is given points in class.
-+    ...people.filter(({ does }) => does).map(({ when, does }) => dayWorked({ id: does.data.studentId }, when)),
++    // … or is given points in class, or asks for a reward or is handed one.
++    ...people.map(({ when, does, reward, handedOut }) => ({ when, id: does?.data.studentId || reward?.studentId || handedOut?.studentId })).filter(({ id }) => id).map(({ id, when }) => dayWorked({ id }, when)),
 +  ]);
 +  const workedOn = (studentId, day) => worked.has(`${studentId} ${day}`);
 +  people.push(...attendanceSteps({ ...inClass, classIds: [DEMO_ALGEBRA1_CLASS, DEMO_ALGEBRA2_CLASS, HONORS_CLASS], workedOn }), ...rollToday({ classId: DEMO_ALGEBRA2_CLASS, studentsOf: inClass.studentsOf, late: TARDIES.map(({ place }) => place), now }));
@@ -174,7 +174,7 @@ index 0000000000000000000000000000000000000000..56af6f37f25499be13cdf7fd65911626
 +};
 diff --git a/tests/browser/teacherWorkflow/demoWork/people.js b/tests/browser/teacherWorkflow/demoWork/people.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..cc836d18262f7553302fec7dfb11a88b215ab0f6
+index 0000000000000000000000000000000000000000..e984c80190539c111516bb752bbf613b468eb965
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/demoWork/people.js
 @@ -0,0 +1,130 @@
@@ -234,7 +234,7 @@ index 0000000000000000000000000000000000000000..cc836d18262f7553302fec7dfb11a88b
 +/** Contacts with families. `ago` and `followUp` are days before and after today; `done` is when the follow-up was closed. */
 +const CONTACTS = Object.freeze([
 +  { classId: DEMO_ALGEBRA2_CLASS, who: 'unfinished', ago: 16, at: 15 * 60 + 40, method: 'phone', category: 'missingWork', notes: 'Talked through the lesson that is not finished.', outcome: 'The family will set aside time this week.', followUp: -9, done: 8 },
-+  { classId: DEMO_ALGEBRA2_CLASS, who: 'lowest', ago: 7, at: 15 * 60 + 50, method: 'email', category: 'academics', notes: 'Shared how the last lessons went and when tutorials are.', outcome: 'The family wrote back and asked for a check-in this week.', followUp: 1 },
++  { classId: DEMO_ALGEBRA2_CLASS, who: 'lowest', ago: 7, at: 15 * 60 + 50, method: 'email', category: 'academics', notes: 'Shared how the last lessons went and when tutorials are.', outcome: 'The family wrote back and asked for a check-in after the next lesson.', followUp: 1 },
 +  { classId: DEMO_ALGEBRA2_CLASS, who: 'highest', ago: 2, at: 16 * 60 + 5, method: 'phone', category: 'positiveContact', notes: '', outcome: 'Shared the good news about the last lessons.' },
 +  { classId: DEMO_ALGEBRA1_CLASS, who: 'unfinished', ago: 9, at: 12 * 60 + 25, method: 'voicemail', category: 'missingWork', notes: '', outcome: 'Left a message asking for a call back.', followUp: -2 },
 +  { classId: DEMO_ALGEBRA1_CLASS, who: 'highest', ago: 1, at: 15 * 60 + 35, method: 'text', category: 'positiveContact', notes: '', outcome: 'Shared the good news about the last lessons.' },
@@ -293,7 +293,7 @@ index 0000000000000000000000000000000000000000..cc836d18262f7553302fec7dfb11a88b
 +      const student = studentsOf(DEMO_ALGEBRA2_CLASS)[place];
 +      const asked = classDay(ago) + 15 * 60 * MINUTE;
 +      return [{ when: asked, reward: { index, studentId: student.id, itemId: REWARDS[0] } },
-+        ...(handedOut ? [{ when: Math.max(classDay(handedOut) + (ROLL[DEMO_ALGEBRA2_CLASS] + 5) * MINUTE, asked + 30 * MINUTE), handedOut: { index } }] : [])];
++        ...(handedOut ? [{ when: Math.max(classDay(handedOut) + (ROLL[DEMO_ALGEBRA2_CLASS] + 5) * MINUTE, asked + 30 * MINUTE), handedOut: { index, studentId: student.id } }] : [])];
 +    }),
 +  ].filter(({ when }) => when < now);
 +};
@@ -414,10 +414,10 @@ index 0000000000000000000000000000000000000000..cd2a7189795e93598e456be99f271082
 +};
 diff --git a/tests/platform/demoSchoolPeople.test.mjs b/tests/platform/demoSchoolPeople.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..a3a7aa8dc46999bd0395afb7af8860f442285f53
+index 0000000000000000000000000000000000000000..f04dfe3c44eda57b7f24a48a232a1b5b31fe04e4
 --- /dev/null
 +++ b/tests/platform/demoSchoolPeople.test.mjs
-@@ -0,0 +1,134 @@
+@@ -0,0 +1,145 @@
 +// THE DEMO SCHOOL'S FAMILIES, ATTENDANCE, QUESTIONS AND POINTS (tests/browser/teacherWorkflow/demoWork/people.js) ARE
 +// WRITTEN BY THE PRODUCT'S OWN CODE, AND WHAT IS SAID OF A STUDENT IS TRUE OF THEIR WORK.
 +import test from 'node:test';
@@ -451,6 +451,17 @@ index 0000000000000000000000000000000000000000..a3a7aa8dc46999bd0395afb7af8860f4
 +  const closing = made.find(({ recordType }) => recordType === 'followUpResolution');
 +  assert.ok(closing.occurredAt > made.find(({ id }) => id === closing.parentContactId).occurredAt);
 +  made.forEach(({ occurredAt }) => assert.ok(Date.parse(occurredAt) < later));
++});
++
++// The audit, 23 December 2026: opened on this day, a student marked absent had been handed a reward that morning.
++test('nobody asks for a reward, or is handed one, on a day the roll says they were absent', async () => {
++  const { school: ninth } = await makePreviewSchool({ now: Date.parse('2026-12-09T17:00:00Z') });
++  const of = (name) => Object.entries(ninth).filter(([key]) => key.startsWith(`${name}/`)).map(([, data]) => data);
++  const absent = new Set(of('studentSupportEvents').filter(({ evidence }) => evidence?.attendanceMark === 'absent').map(({ studentId, dateKey }) => `${studentId} ${dateKey}`));
++  assert.ok(absent.size >= 3, `${absent.size} absent`);
++  const there = of('classRewardRequests').flatMap(({ studentId, requestedAt, resolvedAt }) => [requestedAt, resolvedAt].filter(Boolean).map((when) => `${studentId} ${dayOf(when)}`));
++  assert.ok(there.length >= 3, `${there.length} rewards asked for or handed out`);
++  there.forEach((day) => assert.ok(!absent.has(day), `${day}: absent, and at the rewards`));
 +});
 +
 +test('families were contacted for good news and for work not finished, with one follow-up closed, one late and one to come', () => {
