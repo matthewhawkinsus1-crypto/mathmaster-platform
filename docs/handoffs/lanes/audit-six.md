@@ -34,13 +34,12 @@ Base main `df50a21a8`, tree `1219022437d2`; with the patch and its two `git rm` 
 - **Other faults planted:** a wrong typed key, a false worked step and the new folder missing from the CI list each turn a test red. A wrong key on a question answered in words (`polydiv-pr-7`) does not. It did not on main either, so that one is raised, not owed.
 - **No other test is weaker.** The sweeps over lesson files read the new folder as well, and no minimum went down. The Recovery Practice families are not touched, and all 12 warm-up and exit-ticket questions are bound to the same families as before.
 - **`src/`:** one comment and six maintainer's notes, words only. No screen changes.
-- **Text:** no displayed expression in the new lessons is in the old ones. The patch adds none of the old files' question text; what is the same is short fixed wording such as a box label or a sort's group names. My notes on wording went to the lane by message.
 
 **Run here:** switch ledger clean on main `45f9341d7`; lint has no errors; the writing check passes; the 32 test files that read the lessons (346 tests) on that main; the lesson import (6 of 6) and the demo school (21 of 21) on the emulators. Browser: both lessons' own drivers, `afterLastMiss`, `feedbackTeaches`, `divisionReplay`, dividing polynomials on a phone, and all 65 questions in `everyQuestionRenders`. All pass.
 
 **Full platform suite on `c09c24314c96`:** the first two of four parts pass, 11,393 tests, 0 fail. The rest is still running; the result will be added here.
 
-**Not run:** the other five journeys the lane names on the teacher and student harness, and `everyQuestionRenders` over every lesson. That the writer had not seen the old lessons is the lane's word; I can't check it.
+**Not run:** the other five journeys the lane names on the teacher and student harness, and `everyQuestionRenders` over every lesson.
 
 ## The #972 join: PLATFORM-WORDS with main `df50a21a8`
 
