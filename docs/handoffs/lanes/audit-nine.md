@@ -30,6 +30,10 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## A teacher's lesson and another teacher's class: a third patch on those two, `f39481f65022`, TAKE
+
+Tree after all three `44c6d926546a`. Two of the three changes owed below are made and hold. The third waits for the owner's answer; the detail is by message.
+
 ## A teacher's lesson and another teacher's class: two more patches, `9ddd1291e2d3` and `e8427fced4cc`, TAKE WITH CHANGES
 
 From the last-three-switches lane, on tree `62ee00308b54`; tree after both `e5c34dac6f78`. Three changes are owed; the detail is with the lane by message.
