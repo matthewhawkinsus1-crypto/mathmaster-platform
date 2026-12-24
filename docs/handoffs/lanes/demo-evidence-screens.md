@@ -10,7 +10,7 @@ Pull request 954, 218 files. Its own CI has not finished, so it is not known gre
 
 | Patch | Was | Now, on `45f9341d7e24` | Tree after | Own tests, with the ledger's | Audit |
 | --- | --- | --- | --- | --- | --- |
-| `MASTERY-MATRIX-SAYS-WEIGHTED` (row 37, the owner's yes) | `04a732819a55` | `f29288115706392c7d649c8d7ac70607ed25f3beec5f742e75a1d717cac42a73` | `06a76bd0309b2770831d4d9c2784bf4bfca7fa37` | 16 of 16 | Three |
+| `MASTERY-MATRIX-SAYS-WEIGHTED` (row 37, the owner's yes) | `04a732819a55` | `f29288115706392c7d649c8d7ac70607ed25f3beec5f742e75a1d717cac42a73` | `06a76bd0309b2770831d4d9c2784bf4bfca7fa37` | 16 of 16 | Three, 11:34 UTC: **CONFIRMED**, and no clash with 954's sentence |
 | `TEKS-COUNTS-SUBMITTED-WORK` | `5516218384f9` | `9a8b7253a7fbac0a3772ede3bdf7aac9a9bd8b8f4b6e6d4f51fd0eca53c75748` | `cf5b4880c7489575f4e02c11248cca3120baf159` | 24 of 24 | One |
 | `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` | `a101f1a5db14` | `8ad88ecd6b0a7b61e0c5abe2c1695ead61dc28ae67cb0f7ee70318843142973a` | `89d03c1c9ca9273c8c74e8602e015a7f0047a2da` | 36 of 36 | Two, 11:28 UTC: **CONFIRMED** |
 
@@ -34,7 +34,7 @@ Pull request 954, 218 files. Its own CI has not finished, so it is not known gre
 
 - **Files both change:** `src/TexasStandardsDashboard.jsx`, in other lines, by those three. No other patch here shares a file with 954.
 - **The question on unanswered questions is WITHDRAWN.** `main` now says it on TEKS & Mastery: "Only questions a student answered count here. A grade also counts a question left blank as 0." The class grid says the other half. That cures the polish row on mastery against the Gradebook. Row 37's sentence, about weights, does not repeat it or contradict it.
-- **Runs.** Row 37's new cut goes first, on this `main`: its full suite and its 9 browser jobs. **It is not ready until they finish.** Then the Grade Export button on this `main`. The joint tree had started, so it stays on `96734c77e0d3`: plain checks exit 0, three of four suite shards pass; its emulator suites and browser set follow.
+- **Runs.** Row 37's new cut goes first, on this `main`: its full suite and its 9 browser jobs. **It is not ready until they finish.** Then the Grade Export button on this `main`. The joint tree had started, so it stays on `96734c77e0d3`: plain checks exit 0; full suite 22,954 run, 22,952 pass, 0 fail, 2 skipped (11:29 UTC); its emulator suites run now, and its browser set comes last.
 
 ## 24 December 2026, 10:50 UTC: row 37 alone, the whole run on `df50a21a8c9c`, no new red
 
