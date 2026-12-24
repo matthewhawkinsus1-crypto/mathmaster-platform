@@ -2,6 +2,27 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 10:55 UTC: the Work View certification names the values that changed: TAKE
+
+**Covers:** `claude/lane-safari-firefox-walk` at `58db79f5c`, `slice-patches/HELD-certify-names-the-changed-fields.patch`, sha256 `55a243788295`, on main `96734c77e0d3`. My tree is the lane's, `591731b0b085`. One test file, no app code.
+
+**It is no looser.** The two comparisons, the waits and the turns are main's, line for line. The new function is called only inside the finding, after the decision is made, and cannot fail on what it is given: every value it reads is a list.
+
+**Run** on rig `58db79f5c`, no alarm. The whole certification with the patch, 26 tools on 8 devices: exit 0. The lane had run one device.
+
+**Broken by me,** main's check beside the patched one, Data Modeling Lab, phone on its side:
+
+| Fault | Main | Patched |
+| --- | --- | --- |
+| The lane's: the direction is emptied when the page is narrow | exit 1 | exit 1, and names it: "=positive" gone, "=" new |
+| Mine: the direction changes only on turning back | exit 1 | exit 1, and names it: "=none" new, after turning back only |
+
+Ledger 0, lint 0, the platform tests that name this file and the order test pass.
+
+**Small, not a condition:** if only the order of the values changed, the finding would say "gone nothing; new nothing". It is still a finding, but its words would puzzle. "the same values in another order" would be clearer.
+
+**Not run:** the full suite; the theme workflow that also uses this file.
+
 ## 24 December 2026, 10:18 UTC: the solver support set on the new main: CONFIRMED
 
 **Covers:** `claude/lane-solver-anywhere-design` at `26826879e`, `slice-patches/restack-96734c77`, on main `96734c77e0d3`, rebuilt from scratch in the order of `ROWS.txt`. All thirteen trees are the lane's; the last is `644884d9e7ba`, and `a1d4e9529b48` with the alternative ledger records. Every sha256 is as written.
