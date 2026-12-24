@@ -2,6 +2,11 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 02:55 UTC: cut 6 alone: its five browser jobs pass; the ledger-order test is green after every patch
+
+- **Cut 6 alone, `498674247c56`, tree `71e24956ef3e`, in CI's fonts: 5 of 5 pass,** `ci.mjs` exit 0: `teacher`, `teacher-case-review`, `app-urls`, `pass3-student-journeys`, `teacher-new-view`. Its platform, build and emulator commands are running.
+- **The lead's check of 02:50:** `tests/platform/switchLedger.test.mjs` on `60a4f37aa616`, on the tree after each patch: exit 0, 14 of 14, each time. That is cut 3's second form alone, cut 6 alone, the joined cut 1 on top of it, and all thirteen patches of the stack in order.
+
 ## 2026-12-24, 02:45 UTC: main is now `60a4f37aa616`: every patch applies, same sha256; the 48 browser jobs are done
 
 `60a4f37aa6169f4d318b66ae6d9a402c39324525` (#965, #966). `498674247c56` finished green, says the lead (run 51477178190: 102 passed, 0 failed, 3 skipped). None of my patches is on main, and no file of mine moved.
