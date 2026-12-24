@@ -34,7 +34,7 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 | `PRECALCULUS-F3B-KEY-CHECK` | on PRECALCULUS-F3, tests only: each printed circle's key is compared with its own question | delivered; full run clean; audit eight: TAKE, nothing owed. Settles what was owed on F3 |
 | `PRECALCULUS-F5-PIECEWISE` | on PRECALCULUS-F3B, not on the waves: step and piecewise graphs, on the screen and on paper | delivered; full run clean; audit eight: TAKE while the switch is off. Owed before NEW_COURSES goes on: the "two heights" sentence could name an open dot, and two buttons lost the keyboard's place; both are fixed in PRECALCULUS-F5B, in its full run. Audit ten: TAKE; one more test asked for, written for the next patch |
 | `PRECALCULUS-F5B-PIECEWISE-FIXES` | on PRECALCULUS-F5: the two things audit eight asked for | delivered; full run clean; audit eight: TAKE, nothing owed |
-| `PRECALCULUS-F4-WAVES` | on PRECALCULUS-F5B with the privacy test's patch: sine and cosine graphs, on the screen and on paper; ten example questions | delivered; full run clean; with audits eight and ten |
+| `PRECALCULUS-F4-WAVES` | on PRECALCULUS-F5B with the privacy test's patch: sine and cosine graphs, on the screen and on paper; ten example questions | delivered; full run clean; audit ten: TAKE, nothing owed; with audit eight. Audit ten raised one test for the next patch: that the switch covers waves, piecewise graphs and the Unit Circle by name |
 
 - **Before `NEW_COURSES` is turned on:** the first load is under its limit once COURSES-FIRST-LOAD lands. The public page's "272 Texas math expectations, Grade 6 to Algebra II" also needs new words that day; a test fails until it has them.
 - **GRADER-FUNCTION-NAME-FORMS** (a right answer marked wrong: `\sin x`, `\frac{\ln3}{\ln2}`): audit ten: TAKE; its full run is clean. On main (#919).
@@ -46,7 +46,7 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 - **At the recut:** once BLANK-SUBMIT-SPENDS-NO-TRY is on main, `declareTool` refuses a tool that does not say what blank means. Plane Figures, the Proof Builder, the Unit Circle, piecewise graphs and wave graphs must each bring that rule, in the patch that adds the tool.
 - **Draft, audit eight: TAKE:** `NO-TRACKING-TEST-LISTS-THE-MATHS-FILES`, tests only, now cut on main `498674247`; full run clean. The owner asked for the draft in this session on 24 December. The first draft let the word through everywhere, and audit eight said not to take it. In this one the word stays refused except in a written list of maths files. Its merge needs the owner's own yes. F4 follows it.
 - **Built, its full run queued:** GRADER-POWER-BASE-IS-ONE-NUMBER (polish row 573): `(.5)^t`, `(50/100)^t` and `(1/2)^t` were refused for the key `(0.5)^t`. It goes on row 40's third cut. No right answer turns wrong on 130,000 earlier pairs or 60,000 new ones.
-- **Built, its full run queued:** GRADER-NEGATIVE-IN-BRACKETS, on the patch above: a wrong answer marked right. Main takes `-2^n` for the key `(-2)^n`, and `x(-5)` for the key `x-5`.
+- **Built, its full run queued:** GRADER-NEGATIVE-IN-BRACKETS, on the patch above: a wrong answer marked right. Main takes `-2^n` for the key `(-2)^n`, and `x(-5)` for the key `x-5`. [Every saved key it touches](new-courses/negative-in-brackets-keys.tsv).
 - **Next:** the rest of piece F: piecewise and step graphs, then reading a drawn wave (the rest of P.2F to P.2I); audit findings; held exact answers on a secure Test; the "Mark the Parts" item; topic-by-topic AP Calculus verdicts.
 
 ## Facts that differ from the brief
@@ -59,6 +59,7 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 
 ## Polish notes (raised only, nothing changed)
 
+- **No word about brackets:** once `-2^n` is marked wrong for the key `(-2)^n`, a student with tries left reads only "Not quite", unless the question's author wrote more. A sentence about the brackets would help; its words would need the owner's yes.
 - **Refused although right, on main (24 December):** `1.5^t*80` for `80(1.5)^t`.
 - **Before the courses are turned on (audit eight):** no workflow runs `diagramLooks.mjs`, `planeFigures.mjs` or `proofBuilder.mjs` (nor `exactAnswers.mjs` or `newCourseWorksheet.mjs`). They should be in CI by then: NEW-COURSES-BROWSER-CHECKS does it.
 - An exact answer ending "where n is an integer." with a full stop, in brackets or with a capital was "not read" (audit ten). Made in PRECALCULUS-E3-ENDINGS. "n is a whole number" stays unread on purpose: whole numbers start at 0.
