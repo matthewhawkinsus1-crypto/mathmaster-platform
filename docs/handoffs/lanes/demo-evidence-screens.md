@@ -2,6 +2,60 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 24 December 2026, 07:07 UTC: two drafts and one question, from the third walk
+
+The lanes lead asked for these at 06:53 UTC. **Each patch is a DRAFT, on its own on `main` `df50a21a8c9c`, HELD: it waits for the owner's yes by number, and for audit three.** That `main`'s own CI had not finished when they were cut.
+
+| | `CASE-REVIEW-ANSWERS-WAITING` | `CASE-REVIEW-SUPPORT-LINE` |
+| --- | --- | --- |
+| Patch | `slice-patches/CASE-REVIEW-ANSWERS-WAITING.patch` | `slice-patches/CASE-REVIEW-SUPPORT-LINE.patch` |
+| sha256 | `62cb16b991bee750812a024c4162bb4788de3907145372d92d19984ff8f0f321` | `1bb4302295d3d5339414f7493d72661b184ce993e732ca6d2f341dac644908fb` |
+| Base | `df50a21a8c9c63e1d60e53d56339f216e6e459f3` | The same |
+| Tree after | `cd9fda62b508babb4ae37d9e433dca11a671d4ff` | `7f1dde155dd0990b53d80eb60955c98137429274` |
+| Server functions touched | **One: `loadStudentCaseEvidence`** | None |
+| Also waits for | The integrator's word on `functions/shared/caseReviewEvidence.mjs`, and a functions release | Nothing more |
+
+### The owner's questions
+
+**1. Case review, when a student's late answers wait for you.** Answers that arrive after an assignment closes now wait in a list for the teacher. While they wait, the student's case review still calls the assignment "Missing", with "no answers", and offers that as a fact for a letter or a meeting. Should it say the answers are waiting?
+- *Today:* "Missing", and "MathMaster records no answers on 1 assigned activity whose final cutoff has passed."
+- *Proposed:* "Answers waiting for a decision", and "1 assigned activity has answers that arrived after the final cutoff and wait for the teacher's decision." One line above every tab says the same, and that the review does not count them yet ([Summary](demo-evidence-screens/47-case-answers-waiting.jpg), [facts](demo-evidence-screens/49-case-facts-waiting.jpg)).
+- With nothing waiting, no word changes. No grade changes. It needs a functions release.
+
+**2. Case review, "Support evidence that exists".** The list shows zeros, and a zero for something MathMaster cannot measure, where the Supports tab says "n/a". Should it list only what is on record?
+- *Today:* "Text-to-speech / read aloud · available on 0 · provided on 0 · 1 recorded use · 0 staff records"
+- *Proposed:* "Text-to-speech / read aloud · 1 recorded use" ([picture](demo-evidence-screens/48-case-support-line.jpg))
+- The Supports tab and the printed table keep every zero and every "n/a".
+
+**3. TEKS & Mastery, unanswered questions. No code.** A student who answered 9 of 29 questions can read "Meets", while the Gradebook shows 26%. Both are right: mastery counts only the questions a student answered. Should one sentence say so?
+- *Proposed sentence:* "Questions a student has not answered are left out, so a student who finished little of a lesson can still read high here."
+- *Where:* above the Student Matrix, straight after the sentence of `MASTERY-MATRIX-SAYS-WEIGHTED` (row 37). It fits after that patch, not inside it: row 37 is with the owner's yes as it is.
+
+### What ran, each draft by itself
+
+| Check | `ANSWERS-WAITING` | `SUPPORT-LINE` |
+| --- | --- | --- |
+| Ledger; the ledger's own test | Exit 0; 14 of 14 | Exit 0; 14 of 14 |
+| Own tests | 6 of 6 | 3 of 3 |
+| Planted faults | 13, all red | 6, all red |
+| Every case review platform test | 162 of 162 | Pass, with the late-answer, tenancy and name tests: 178 of 178 |
+| Emulator, through the real `ingestStudentSubmissions`, `reviewLateAnswers` and `loadStudentCaseEvidence` | New test passes. Red with the whole fix out, and red with only the server half out. The whole suite `test:callable-boundaries:emulator`: 133 of 133 | Not needed: no server code |
+| Lint, build, first-load check | Exit 0 | Exit 0 |
+| First load by content, names held still | 0 at sign-in, student Home, teacher Home (135,456; 696,772; 807,848) | The same, 0 at each |
+| Build against `main` alone | One file differs: the case review screen | The same one |
+| Both teacher views, 1366 and 390, both drafts on together | The note on every tab; the same words in both views. A student with nothing waiting shows no note | The same line in both views, and it agrees with the Supports tab |
+
+**Not run:** the full platform suite and the browser jobs, for either. They run once on the exact cut to land, after a yes. The views were seen in the made-up school with late answers put in by hand, not in CI's fonts.
+
+### What to know before one lands
+
+- **Release order for `ANSWERS-WAITING`: functions first, then Hosting.** Neither order breaks a screen: with only one half out, the review reads as today.
+- **The two together:** the code fits in either order. Only the ledger record of `attentionSummary.js` clashes, and the second joins the lists.
+- **`CASE-REVIEW-UNFINISHED-COUNT`** (held) names each kind of unfinished work. With `ANSWERS-WAITING` it needs one more kind, "waiting for a decision", or its parts do not add up. The second to land takes it.
+- **`CASE-REVIEW-NOT-OPEN-YET`** (held): `ANSWERS-WAITING` applies after it. `SUPPORT-LINE` clashes in a ledger record only.
+- **`CASE-REVIEW-WORDS`** (the teacher data lane) changes lines beside those of `ANSWERS-WAITING` in `narrativeFacts.js`, so the second is joined by hand. `SUPPORT-LINE` applies after it.
+- **Not cured here:** once a teacher decides not to count late answers, the fact again says MathMaster "records no answers", though it keeps them. The same sentence is said today of answers refused after the close. "Counts no answers" would be true in every case; that is a word for the owner.
+
 ## 24 December 2026, 06:50 UTC: the third walk, as a visiting coordinator, on `main` `df50a21a8c9c`
 
 Findings only, asked for by the lanes lead at 06:35 UTC. **Nothing is cut.** 14 new rows are at the end of Polish notes; 9 would embarrass in a demo.
@@ -1276,7 +1330,7 @@ Raised only. Seen at 1366 by 768. Rows already on another lane's page are left o
 | A student → Assignments, against Case review, closed lessons | "In progress · 25/29" and "Not started" for lessons marked Closed. Case review calls them "Closed incomplete" and "Missing", and the closed grade "70% so far" | no | teacher, visitor | `src/components/teacher/StudentAssignmentsList.jsx:25` | demo school's files on `main` `df50a21a8c9c` |
 | A student → Learning Profile | "FOUNDATION GAPS 0, none blocking current work", beside "no evidence yet" | yes | teacher, visitor | `src/components/teacher/StudentLearningProfileView.jsx:178` | demo school's files on `main` `df50a21a8c9c` |
 | TEKS & Mastery, a student with no evidence in the course | Estimate "Insufficient", and "Band 3" as the next recommendation. The two exports carry the 3 as well | no | teacher, visitor | `src/TexasStandardsDashboard.jsx:424`, `:452`, `:279` | demo school's files on `main` `df50a21a8c9c` |
-| Home (new view), with late answers waiting | The Grading card says "No review, question or retest waiting", and Needs you does not name them. The Action Center in today's view has no row for them | no | teacher, visitor | `src/platform/teacher/nextView/homeModel.js:318` | the same, with three late answers put in by hand |
+| Home (new view), with late answers waiting | The Grading card says "No review, question or retest waiting", and Needs you does not name them. The Action Center in today's view has no row for them. The Home half is already cut by the blank submit lane, `HOME-SAYS-LATE-ANSWERS-WAIT` | no | teacher, visitor | `src/platform/teacher/nextView/homeModel.js:318` | the same, with three late answers put in by hand |
 | Home (today's view), with late answers waiting, while any class is in session | Nothing at all. The list appears after the last bell. Student questions, held back the same way, still show a count | no | teacher, visitor | `src/TeacherHome.jsx:259` | the same, with three late answers put in by hand |
 | Classes → a class (today's view), the class bar | "Showing the class for this class" | no | teacher, visitor | `src/app/screenScopes.js:33` | demo school's files on `main` `df50a21a8c9c` |
 | Students → a student (new view) | "No TEAMS average: the student's record is not in this class", for a student in the class. The demo's stand-in server refuses the call; the product is not at fault | yes | visitor | `tests/browser/teacherWorkflow/fakeFunctions.js:1122` | demo school's files on `main` `df50a21a8c9c` |
