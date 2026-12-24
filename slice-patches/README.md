@@ -160,6 +160,7 @@ The owner said yes to this row on 24 December (Q347). It stays held until a clea
 - One wrong option changes with the key. In the example, 72 becomes 116.
 - The last line of the solution says 29, not 18.
 - College & Career practice tests take it with the next functions deploy. The refresh button holds back My Math Path only.
+- **An assignment that already holds this question keeps the old one, answer 18 included.** Preparing exam practice copies the question into the assignment, and neither the deploy nor the button changes a copy. [How each route gets a fix](../docs/plans/whole-bank-asvab-fixes.md).
 
 ### On `main` `60a4f37aa` (#965 and #966, 24 December)
 

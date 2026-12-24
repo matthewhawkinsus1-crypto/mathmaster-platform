@@ -1,9 +1,10 @@
 # Five ASVAB questions put right
 
-**Every patch here waits for the owner's yes.** ASVAB questions reach a student by two routes, and the fixes arrive differently on each:
+**Every patch here waits for the owner's yes.** ASVAB questions reach a student by three routes, and the fixes arrive differently on each:
 
 - **College & Career practice tests** take them with the next functions deploy. An exam already open can get the new wording in its next question.
 - **ASVAB practice in My Math Path** keeps the old questions, wrong answers included, until a root administrator presses "Refresh ASVAB release" after the deploy. An earlier version of this page said there was no publish step. That was wrong, and so are the notes inside the patches that say only "with the next functions deploy".
+- **Exam practice inside an assignment** is a copy. When a teacher prepares it, the server copies the question into the assignment, answer and all. After the deploy a newly prepared assignment gets the new question. A copy made before keeps the old one, wrong answer included, and neither the deploy nor the refresh button changes it. The answer-checker survey lane found this. Its patch `PATH-BANK-KEYS-SENTENCE-LABELS.on-df50a21a8.patch` holds a read-only search for old copies of ASVAB-1 and ASVAB-5, for the owner to run, and how a teacher repairs one.
 
 Nothing already marked is marked again. No content-fixes patch touches any of the five.
 
