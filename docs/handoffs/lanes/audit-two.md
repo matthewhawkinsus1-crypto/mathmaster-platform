@@ -4,6 +4,10 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| EXAMPLE-ABOVE-IS-HEARD `048ac7e23ac1…`, on `45f9341d7e24` | **TAKE**, once the owner says yes to what is heard and the lane's platform suite and CI's browser jobs are in. It replaces ANSWER-BOX-EMPTY-UNDER-EXAMPLE `5fcf3a5b0d97` |
+| COMBINED-APPROVED-NINE `d77224b31055…`, and all four `fbcf20095369`, on `45f9341d7e24` | **CONFIRMED: my TAKE carries**, once the lane's suite and browser jobs are in. The nine replace `63685c42bde3` |
+| POINT-CARD-SAYS-X-ONCE `0572cfccd758…`, on `45f9341d7e24` | **CONFIRMED**, records only; its conditions stand |
+| APPROVED-ELEVEN-AFTER-954 `c18d77790cea…`, on `45f9341d7e24` | **CONFIRMED: TAKE**, once the lane's platform suite and CI's browser jobs are in. The approved ten, then row 156 cut down |
 | CCMR-COUNTS `8ad88ecd6b0a…`, cut again on `45f9341d7e24` | **CONFIRMED**, records only; the conditions of its earlier verdict still stand. Replaces `a101f1a5db14` |
 | Everything standing, tried on the newest main `45f9341d7e24` (#954) | **New cuts needed:** code in two (the approved nine; ANSWER-BOX), ledger records only in the rest named below. All others apply with the same hash |
 | SAVE-CONTACT-ONCE, second cut `e0ddd0c62c34…`, on `96734c77e0d3` | **CONFIRMED: TAKE**, once the lane's platform suite and CI's browser jobs are in. The only cut to use |
@@ -139,6 +143,50 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## Four cuts after #954 (24 December)
+
+Base main for all: `45f9341d7e24`. Ledger clean on each, its test 14 of 14.
+
+### 1. EXAMPLE-ABOVE-IS-HEARD, new
+
+**Covers.** Branch `claude/lane-polish-fixes-question-screen` at `7d31407b1`, sha256 `048ac7e23ac146162dc1e1f4b6bf55c56c227421efba3ae9f8a65f216b4e6e98`. My tree is the lane's, `41175a0e2a13`.
+
+**Verdict: TAKE**, once the owner says yes, and the lane's platform suite and CI's browser jobs are in.
+
+**The question for the owner.** #954 took the example out of the empty answer box, because it looked like an answer. A line above the box still shows it. A student who uses a screen reader no longer hears the example when they land in the box. May the box say that line while it is empty? Nothing on the screen changes, and the words are the ones already shown.
+
+**What I read.** The line's words go to the element where the keyboard lands, and only while the box is empty. A box that holds something says only what it holds. A closed question's box says nothing. A box with no example above it, or an author's own words in it, is as before. After marking, the mark comes first in a plain text box. No marking changes, and nothing is said that is not on the screen, so no Test or exit ticket gives anything new away.
+
+**The expectations that moved, by the rule on editing a check.** Named up front in the note, with old and new. I ran main's own copy of `studentAccessibleNames.mjs` on the patch: it is red at 20 checks, and every one is one of the three moved expectations, "describes nothing". Everything else in it passes. The new copy asks that the box say exactly the line tied to it, or nothing, and passes. It is as strict where there is no line. Where there is one it would not notice the tie being lost; `emptyAnswerBox` does.
+
+**In the browser,** 1366 by 768 and a phone, Chromium's own accessibility tree, my sealed rig, no real host tried: `studentAccessibleNames` and `emptyAnswerBox` both pass.
+
+**Broken on purpose.** Red in the platform tests: the words not handed to the keyboard's element, the mark said after the line, a box tied to a line that is not there. Red only in the browser check: the words left out of either grader. **Green in the platform tests:** under a graph, the line losing its id. The browser check compares the box with that line by its id, so it should catch it; I did not run it on that fault.
+
+**First load:** no file's content changes.
+
+### 2. COMBINED-APPROVED-NINE, and the four
+
+**Covers.** Same branch and commit, sha256 `d77224b31055f691238348975975df2a68865cf1bad375e8eb2284dfcae92b80`, tree `3c72906a9b8e`. With row 491 `4dcb61e2d01b`, FUNCTION-CARDS `79fd49b388d3` and the joining record `614efdaff001`, all unchanged: `fbcf20095369`.
+
+**Verdict: CONFIRMED. My TAKE carries.** Its 473 added and removed lines outside the ledger are the same, in the same order; only what stands around them moved.
+
+**The taller panels.** The line that makes them taller, "Write a decimal, a fraction or a square root.", is #954's and is on main without the nine. The nine add no line to those panels. So it is no fault of this patch. I did not measure the panels.
+
+**First load** with all four: no file's content changes. By the lane's report, on `8414ae023d92`: 22,898 platform tests, 22,896 pass, 0 fail, 2 skipped. Nine browser jobs are still running.
+
+### 3. POINT-CARD-SAYS-X-ONCE
+
+**Covers.** Same branch and commit, sha256 `0572cfccd758025f477039c03470ff30e3cdbd31e022b22c94a284d5c191f8ec`, tree `f156f16dacdf`. **CONFIRMED:** its 77 lines outside the ledger are those of `e593269c9b8c`. The conditions of its earlier verdict stand.
+
+### 4. APPROVED-ELEVEN-AFTER-954
+
+**Covers.** Branch `claude/lane-polish-fixes-assignments-library`, sha256 `c18d77790ceae89e301ea3fdeded139cdf9908bfcadffa34510ad7661a481849`, tree `efe09ce41900`, 22 commits. Stopped after commit 20, without row 156: `4082bc3c39da`. Both are the lane's trees, and the ledger is clean at both.
+
+**CONFIRMED: TAKE.** Outside the ledger's records it is APPROVED-TEN-TOGETHER `8580a06b29d2` and then PACING-THREE-PHRASES `2bce98107427`, the same lines in the same order. The records #954 also writes are joined and nothing else in them changed. 99 tests pass.
+
+**Not run by me on any of the four:** the whole platform suite, and CI's other browser jobs.
 
 ## CCMR-COUNTS, cut again after #954 (24 December)
 
