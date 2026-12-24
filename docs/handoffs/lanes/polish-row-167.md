@@ -42,7 +42,11 @@ Both are the same cure, and add no words. By the lead's rule each is still somet
 | What lands first | A's file | B and Bell Schedule | Tree on main `5083a3cd6aac`, with A, B and Bell Schedule | Ledger |
 | --- | --- | --- | --- | --- |
 | nothing | `VERDICT-READABLE-IN-DARK` `2c66b6dcf519` | the same files either way | `1a4a8507c236` (A and B alone `6593099fae8a`) | 0 |
-| the nine, or any set with `ROW-23-ONE-CONTINUE` in it and no other patch to that record | `VERDICT-READABLE-IN-DARK-AFTER-STUDENT-26` `bdccc3150c07` | the same files | `1bb71ee9c6b8`, on nine I stacked myself from that lane's files (`ae7b2913865d`), only to prove this | 0 |
+| the student screens lane's set one: `LABEL-BESIDE-ITS-BOX` `7cef6ad5f5bb`, then its nine, `SET-ONE-STACKED` `9b70bcdca0aa`; its tree `e345ffc49009`, provisional | `VERDICT-READABLE-IN-DARK-AFTER-STUDENT-26` `bdccc3150c07` | the same files | `09d5e1aa96e6`. A alone `d4c0c8d69c8b`, A and B `ac26d0d92840` | 0 against set one |
+
+**On set one's real tree** I rebuilt both of its steps and got its trees. A, B and the Bell Schedule apply as they are; `switchLedger.test.mjs` and the three patches' own platform tests pass there, 23 of 23. (The tree I had first, `1bb71ee9c6b8`, was on nine I stacked myself, and is replaced by this.)
+
+**For whoever opens the pull requests: against main, set one's ledger exits 1,** with or without mine. `LABEL-BESIDE-ITS-BOX` and that lane's `ROW-24` change the same line of `LiteralGrader.jsx`, so one entry has no box and two are stale. Against the label patch it exits 0. So they are two pull requests, one after the other, or the record is redone for the sum. Mine, after set one is on main, are not touched by it.
 
 The Action Center patch shares no file with the 26. It needs landing file 04 and nothing else.
 
