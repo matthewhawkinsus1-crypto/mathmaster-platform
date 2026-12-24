@@ -2,6 +2,16 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-24 03:42 UTC: GATE RIDER, the whole stack, switched off: TAKE
+
+My condition was the lane's full suites and browser jobs. They are in.
+- Covers: claude/lane-build-gate-rider, patches 1 (6db5f0b0), 2 (bbee6394), 3 (9105c99c), 4 (46e85519), 6, 7, 8, 9A, 9B, 9C (e5147cd0), 9D, 9E (04a4e917), 9F (0b46f66a), then EXIT-TICKET-TIMING-ENDS (06b166a7), 5 (0c9ffe5c) and the join f3bf1bc6. Rebuilt by me: 8809f3e8b876 on main 498674247c56; 0cdec2e51396 on main 60a4f37aa616. The whole stack's ledger is 0 on both.
+- THE BROWSER LIST. The shared runner, with no filter, gives 84 jobs for this tree. The lane has a result for each: 8 on 716113f5d045, 37 on 7ce89961f5ce, 38 on 5083a3cd6aac and the new job, teacher-new-view, on 498674247c56. Four of the most important ran again on 498674247c56 with 9E and 9F in: both pass3-student-screens and two Math Tools Lab jobs. Five reds, none this stack's: the four forced-colours jobs, by a case I have run red on main alone, and teams-family-emails, by the runner's own block.
+- WHAT RESTS ON OLDER TREES: 79 of the 84 ran before 9E and 9F. Switched off, 1 to 9F builds main byte for byte (789 files, my own build), so what those jobs see of the shipped site is main's. CI on the pull request has the last word.
+- THE SUITES, by the lane's report, on 8809f3e8b876: platform 22,608 pass, 0 fail, 2 skipped; tools 2,062; rules 481; the other emulator suites 858 and 362. I ran the tool's own tests, tests/tools and the plain checks there, not the full suites.
+- CONDITIONS THAT STAY: the switch stays off. EXIT-TICKET-TIMING-ENDS lands with it or before patch 5, and before the switch is ever turned on. If it all goes in one pull request, the join goes last. The new cut of EXIT-TICKET-TIMING-ENDS is audit three's to pass; I found it differs from the cut before it in one ledger record only.
+- NOT COVERED: turning it on. That needs the held patch, its audit and the owner's own yes.
+
 ## 2026-12-24 02:53 UTC: CHECKER FINDINGS A1 to B6 with both joins: TAKE, on the owner's yes. The browser list is in
 
 My words at 17:43 on 23 December were "read right; TAKE when the lane's full CI browser list is in and the owner says yes". The first half is met.
