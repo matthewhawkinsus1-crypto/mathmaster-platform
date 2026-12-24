@@ -4,6 +4,15 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### The student screens lane's browser list for the 26, 2026-12-24, 01:55 UTC: no red that is theirs
+
+As the lane reports, `last-full-pass.md` at `c30b0a7c0`: 82 of 82 jobs ran, each with its main and tree, on trees I confirmed. 77 exit 0, 5 exit 1. I counted the table: 28 on `7ce89961f5ce`, the ones I cleared, and 54 on `5083a3cd6aac`.
+
+- **`teams-family-emails`:** I ran this job on plain main `5083a3cd6aac` myself: red the same way, by the rig's false alarm, and it passes with the alarm's new form.
+- **The four `forced-colours` jobs:** one planted case, which the runner lane saw red on main alone too. That is its report; I have not run it. Only CI, with its older Chromium, can clear these four.
+
+**What this proves:** the 26 together, on two older mains. That is not what lands. Three are withdrawn, LABEL-BY-ITS-BOX, TIED-MEDAL and SHARES-ADD-TO-100, so my TAKE on them is of no use now. Set one, nine approved rows on `498674247c56`, needs its own suite and its short list of jobs.
+
 ### Row 167's tree, run here, 2026-12-24, 01:40 UTC: no failure
 
 A `2f34fc6f…`, B and Bell Schedule on main `498674247c56`, tree `193c4b3c4707`:
