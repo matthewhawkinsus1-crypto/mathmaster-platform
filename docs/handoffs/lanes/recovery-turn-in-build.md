@@ -2,6 +2,28 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 14:50 UTC: STOPPED by the owner's rules; this lane keeps cut 1 and the O79 draft, and nothing else
+
+The owner's direction and the integrator's rules are on `claude/district-platform-phase2` (`docs/handoffs/priority-list.md`). The lanes lead's order to this lane: keep only what serves lost work.
+
+**Kept, both for lost work:**
+- **Cut 1, alone form** `03523d4dd182…` on `8397800f19fe`, tree `828f35e372a4`: a student's saved Recovery answers are turned in when time ends. With audit one; its words wait for the owner (O78).
+- **The O79 draft** `20ab1f32800f…` on `8397800f19fe`, tree `32b81d003c33`: a right answer lost by following the heading. Line 1b of the priority list. The list says "O79 claim: OK" for `MultiAnswerGrader.jsx` line 404 and the one value in `QuestionEngine.jsx`, and to cut on the firm base. The note inside the patch still says that word is not given; it is mended when the patch is cut on the firm base. `MultiAnswerGrader.jsx:214`, which names the value, is one line more than the list says: asked. With audit one; its words wait for the owner.
+
+**Stopped, and where each stood:**
+
+| Work | Where it stood | On the new or the old teacher view |
+|---|---|---|
+| Cut 10 `4fbb7bbac433…` | its 69 commands on `8397800f19fe` (tree `a5f3b0adf1ce`) stopped at 14:49 UTC: 2 done, both exit 0 (`test:challenge-finish`, platform part 4 of 4); parts 1 to 3 had no result. Before that: 12 of 12 browser jobs; audit one says take when the commands are in and on the owner's yes | **Both:** the lesson's panel opens in both |
+| Cuts 2, 4, 5 `fa8d4672eeb8…`, `bab98b18fb02…`, `8eb244cd166e…` | audited; 5 of 5 browser jobs on `45f9341d7e24`; in the older stack's 69 commands on `df50a21a8c9c`, exit 0 | **Both:** in the new view, Grades still opens this same screen. The new Class grid is a screen of its own and is not changed |
+| Cut 6 `46bdaa854053…` | waits for the 85% answer | A student's page |
+| 7, 8, 8B, 9, 11 | held; no run | Both, by the code. Polish fixes has patches for the same two rows as 7 and 9 |
+| Cut 3 | withdrawn | |
+| The stack without cut 6, `d8c7c807de36` | its browser jobs and commands never started | |
+
+- **Nothing of mine is running.** No new cut before the firm base (main after polish set A, tree `62ee00308b54`). Main is `0949942742b6`; I have not tried my patches on it.
+- **Checked for the same faults:** the polish walk pages and the files of 21 open pull requests. None does what cut 1 or O79 does. #962 changes `QuestionEngine.jsx` and `SectionRecoveryRunner.jsx` too, for scratchpad drawings, so both of mine must be tried after it.
+
 ## 2026-12-24, 14:49 UTC: the review heading, a HELD draft that nobody may land yet
 
 `slice-patches/held/HELD-NEEDS-THE-INTEGRATORS-WORD-recovery-review-heading-ON-8397800f1.patch`, sha256 `20ab1f32800f4dfa47c5e2ab5cd1fd49a8f96d887fedcdcb0236e1df6e69a8c9`, base `8397800f19fe`, tree `32b81d003c33`. It stands on none of my other patches.
