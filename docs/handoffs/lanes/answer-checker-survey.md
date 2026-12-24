@@ -101,6 +101,8 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-24 05:35 UTC: the worked-example patch `088595b2…` is WITHDRAWN.** Audit two's verdict: do not take. I checked its reason in the code, screen by screen, and it is right. The mistake was mine; detail with the lanes lead. Main needs no mend here. The earlier entries that call it needed, or waiting only for an audit, are out of date. No other patch needs it. The full runs of `bc35513a37fc` and `164e5152fdc8` hold it, so no ready row may rest on them; the landing sets now queued do not hold it.
+
 - **2026-12-24 05:11 UTC: the lanes lead's ruling: each landing set is tested alone, as it would land.** No ready row before that. The runs are queued one after another.
 
     | Set | Files, sha256 | On | Tree | Ledger | `switchLedger` | Own tests | Suite, plain checks, first load, browser |

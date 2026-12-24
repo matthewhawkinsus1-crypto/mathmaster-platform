@@ -12,7 +12,7 @@ Each row goes on the one before it. The trees were made by applying these files 
 | 2 | `PATH-BANK-REGRESSION-TOLERANCE.on-similar-problem.patch` (M47). It marks more strictly: detail with the owner | `2a6b321e23dd` | `4992ef0dcf002f7128c82ea68fd54689b448d75d8754b18d39e7691330c8e4c5` | audit two: **TAKE**, once the owner says yes and CI's browser jobs are in |
 | 3 | `PATH-BANK-KEYS-SENTENCE-LABELS.on-regression.patch`: three families whose key was wrong (M12, M90, M91), the release-note sentence, two labels | `bdef5626462f` | `38b2b5816c76ebcc71a77fd8b183a93ee08430e9f916e535096a869d6332a09d` | |
 | 4 | `PATH-BANK-REGRESSION-KEYS-LEDGER-JOIN.one-pull-request.patch`: ledger records only. **Only if 1 to 3 go as one pull request;** skip it if each lands alone | `dcd7a7b5cba4` | `fc6c0313e427228cecffc7cb03d15ab28262211c8edc80e1c52572f74e170d93` | |
-| 5 | `WORKED-EXAMPLE-NUMBERS-ARE-NOT-ANSWERS.on-similar-problem.patch`. A worked example matter, mended by the worked-example patch: detail with the owner. Needs only row 1 | `ca21562daa64` | `088595b2b55e8341c8dddfa65d09e1604520bafebb8fa87fb1151beba92ef779` | an audit |
+| ~~5~~ | ~~`WORKED-EXAMPLE-NUMBERS-ARE-NOT-ANSWERS.on-similar-problem.patch`~~ **WITHDRAWN, 24 December. Do not take.** Audit two refused it and is right: detail with the lanes lead. The rows after it do not need it | | `088595b2b55e8341c8dddfa65d09e1604520bafebb8fa87fb1151beba92ef779` | |
 | 6 | `LIVE-CHALLENGE-LEVEL-NOT-ASKED.on-dc8f618d2.patch`: every changed line of code and test is the audited `3a23bf34…`; the record file of `testCycleFunctions.js` was joined, main's 16 rows kept, one added. Needs none of the rows above | `bcc9d63cf239` | `ac6b1540d6ff7a110b56ab91d78d391f8883c286e69988657e0189f0d226bd45` | the owner's yes |
 | 7 | `SECURE-TEST-FACTORED-FORM-ACCEPTED.patch`, unchanged; then `SECURE-TEST-FACTOR-BOX-KEY.patch`, **one test changed** (below) | `c0b3bc168cb4`, then see main `716113f5d` | the first in the table below; the second `98497a891cb66ffa4551a09974d0ce58d9cb3fa555d11ba9b58c27e6b6395428` | audit two: **TAKE** on this file |
 | 8 | `NUMBER-BOX-KEEPS-TYPED-WORDS.patch`: unchanged | `0afc3eac3ec9` | in the table below | the owner's yes |
@@ -24,7 +24,7 @@ Each row goes on the one before it. The trees were made by applying these files 
 | `SECURE-TEST-FACTOR-BOX-KEY.patch` `98497a89…` | **before #959 only.** On #959 its test is red |
 | `SECURE-TEST-FACTOR-BOX-KEY.after-959.patch` `619a18daa34b6c5bdb8dc1a159d4c050ac4fd81ba1dfef1060f20a301752355f` | **use this one after #959.** On top of `SECURE-TEST-FACTORED-FORM-ACCEPTED.patch`: tree `7f2f14ba27da`, ledger exit 0. **Audit two: confirmed.** Keep it in one pull request with the factored-form patch; the record for landing it separately fits as it is. Count again if #959 moves |
 | `PATH-BANK-REGRESSION-TOLERANCE`, `PATH-BANK-KEYS-SENTENCE-LABELS`, `PATH-BANK-REGRESSION-KEYS-LEDGER-JOIN` | **do not apply.** All three must be cut again on main with #959, then go to audit again |
-| the other patches in the table above | apply with the same sha256; their own tests pass |
+| the other patches in the table above that are not withdrawn | apply with the same sha256; their own tests pass |
 
 ### What a teacher sees, classic view and new view
 
