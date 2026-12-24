@@ -709,7 +709,7 @@ TEST-QUESTIONS-APART-2, -3 and -4, then the eighteen AI patches, on tree `3641bb
 - **Test names removed:** none by the eighteen. TEST-QUESTIONS-APART-2 rewords four, from two collections to three.
 - **Checks on the last tree:** ledger 0 after each, counted from the base and from `5c68f777e7c5`; lint 0; build 0; no workflow job or step lost; 312 of 312 nearby tests; student deletion 78 of 78 and My Math Path 53 of 53 on the emulator; callable isolation 5 of 5. Student Home 707,649 bytes, teacher Home 823,624.
 - **With my ten other cuts:** the six graders join without a clash. The four empty-answer patches share one ledger record with TEST-QUESTIONS-APART-2, `functions/mathPathFunctions.js.json`: keep both sides' rows. No code clashes.
-- **Left:** a clean full run of the lane's on its end tree: `9d3bdc486341` on the newest base, or `c24ae26021cf`, which is the same 21 files on that base with #961. I built the second one too and got the same tree; #961 joins in one ledger record only (`245a6ade783e`). Either run settles it. It takes the place of the one on `82e3aee420d8`.
+- **Left:** a clean full run of the lane's on its end tree: `9d3bdc486341` on the newest base, or `c24ae26021cf`, which is the same 21 files on that base with #961. I built the second one too and got the same tree; #961 joins in one ledger record only (`245a6ade783e`). Either run settles it. **Settled: all 21 TAKE, final.** The lane's full run on `c24ae26021cf` is clean by its report: 23,418 tests, 0 fail, 2 skipped; on the emulator 53, 5, 481, 754, 152 and 78, all passing; lint 0, build 0. It takes the place of the one on `82e3aee420d8`.
 
 ## The landing order changed (24 December, 14:00 UTC): my cuts on the new main after set A
 
