@@ -1,0 +1,116 @@
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/unfinishedDueWork.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/unfinishedDueWork.js.json
+index 4a94fa5dd..753dc174b 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/nextView/unfinishedDueWork.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/unfinishedDueWork.js.json
+@@ -1,9 +1,15 @@
+ [
+ {"key":"095afd2cbf887568","at":"+32","box":"a","what":"To review, \"Not finishing enough work\": a lesson due on or before the day a student joined the class is left out, unless a class they were in on that day was given it too. A student may leave the list, or show smaller numbers. The owner's Q444 to Q446; NEEDS THE OWNER'S YES to merge, and only after the server half (2a) and the rules line are live"},
++{"key":"098766f7ecc30854","at":"+49","box":"a","what":"To review, \"Not finishing enough work\": a lesson due while the student's sign-in was off is left out, both days included. A student may leave the list, or show smaller numbers. The owner's Q475; NEEDS THE OWNER'S YES to merge, and only after the server half and the rules line for signInOff are live"},
+ {"key":"25103e3aa0843e58","at":"+16,3","box":"a","what":"To review, \"Not finishing enough work\": a lesson due on or before the day a student joined the class is left out, unless a class they were in on that day was given it too. A student may leave the list, or show smaller numbers. The owner's Q444 to Q446; NEEDS THE OWNER'S YES to merge, and only after the server half (2a) and the rules line are live"},
+ {"key":"3269b937fd5741c7","at":"+43,32","box":"a","what":"To review, \"Not finishing enough work\": a lesson due on or before the day a student joined the class is left out, unless a class they were in on that day was given it too. A student may leave the list, or show smaller numbers. The owner's Q444 to Q446; NEEDS THE OWNER'S YES to merge, and only after the server half (2a) and the rules line are live"},
+ {"key":"388c7d400d565e5b","at":"+81,2","box":"a","what":"To review, \"Not finishing enough work\": a lesson due on or before the day a student joined the class is left out, unless a class they were in on that day was given it too. A student may leave the list, or show smaller numbers. The owner's Q444 to Q446; NEEDS THE OWNER'S YES to merge, and only after the server half (2a) and the rules line are live"},
++{"key":"55d419fbe83338d6","at":"+54,5","box":"a","what":"To review, \"Not finishing enough work\": a lesson due while the student's sign-in was off is left out, both days included. A student may leave the list, or show smaller numbers. The owner's Q475; NEEDS THE OWNER'S YES to merge, and only after the server half and the rules line for signInOff are live"},
++{"key":"685bb2f9518b69e3","at":"+74,3","box":"a","what":"To review, \"Not finishing enough work\": a lesson due while the student's sign-in was off is left out, both days included. A student may leave the list, or show smaller numbers. The owner's Q475; NEEDS THE OWNER'S YES to merge, and only after the server half and the rules line for signInOff are live"},
++{"key":"6a665e63a60671ea","at":"+45,2","box":"a","what":"To review, \"Not finishing enough work\": a lesson due while the student's sign-in was off is left out, both days included. A student may leave the list, or show smaller numbers. The owner's Q475; NEEDS THE OWNER'S YES to merge, and only after the server half and the rules line for signInOff are live"},
++{"key":"c7bd577ca6a63717","at":"+18,3","box":"a","what":"To review, \"Not finishing enough work\": a lesson due while the student's sign-in was off is left out, both days included. A student may leave the list, or show smaller numbers. The owner's Q475; NEEDS THE OWNER'S YES to merge, and only after the server half and the rules line for signInOff are live"},
+ {"key":"ca95688fd3df243e","at":"+76,2","box":"a","what":"To review, \"Not finishing enough work\": a lesson due on or before the day a student joined the class is left out, unless a class they were in on that day was given it too. A student may leave the list, or show smaller numbers. The owner's Q444 to Q446; NEEDS THE OWNER'S YES to merge, and only after the server half (2a) and the rules line are live"},
+ {"key":"cf11fd778dd627d0","at":"+1,104 (added)","box":"a","what":"The owner's yes to the rule (Q377): under half of the lessons already due for that student, and at least three due"},
++{"key":"d4e91deea5155322","at":"+67,5","box":"a","what":"To review, \"Not finishing enough work\": a lesson due while the student's sign-in was off is left out, both days included. A student may leave the list, or show smaller numbers. The owner's Q475; NEEDS THE OWNER'S YES to merge, and only after the server half and the rules line for signInOff are live"},
+ {"key":"f9c1d33e3dc571a1","at":"+26","box":"a","what":"To review, \"Not finishing enough work\": a lesson due on or before the day a student joined the class is left out, unless a class they were in on that day was given it too. A student may leave the list, or show smaller numbers. The owner's Q444 to Q446; NEEDS THE OWNER'S YES to merge, and only after the server half (2a) and the rules line are live"}
+ ]
+diff --git a/src/platform/teacher/nextView/unfinishedDueWork.js b/src/platform/teacher/nextView/unfinishedDueWork.js
+index 79a226ff1..ae1044671 100644
+--- a/src/platform/teacher/nextView/unfinishedDueWork.js
++++ b/src/platform/teacher/nextView/unfinishedDueWork.js
+@@ -15,7 +15,9 @@
+  *   nobody: a student cannot open it. A student whose sign-in is turned off
+  *   is not named;
+  *   a lesson due on or before the day they joined the class counts only if a
+- *   class they were in on that day was given it too (Q444 to Q446).
++ *   class they were in on that day was given it too (Q444 to Q446);
++ *   a lesson due while their sign-in was turned off is left out, the day it
++ *   went off and the day it came back included (Q475).
+  *
+  * "Finished" is the gradebook's own answer (assignmentProgress.js), so work
+  * their supports or a Practice Pass removed is not asked of them here either.
+@@ -40,20 +42,20 @@ const hidden = (assignment) => assignmentIsArchived(assignment) || assignmentIsU
+ 
+ const list = (value) => (Array.isArray(value) ? value : []);
+ 
+-/** The last moment, at school, of the day a saved time falls on. Null when there is none, or it cannot be read. */
+-const endOfSchoolDay = (value) => {
++/** The last (or first) moment, at school, of the day a saved time falls on. Null when there is none, or it cannot be read. */
++const endOfSchoolDay = (value, endOfDay = true) => {
+   const timeZone = districtSetting('timeZone');
+   const at = parseInstant(value) ?? (Number.isFinite(value?.seconds) ? value.seconds * 1000 : null);
+-  return at === null ? null : parseInstant(zonedDateKey(at, timeZone), { endOfDay: true, timeZone });
++  return at === null ? null : parseInstant(zonedDateKey(at, timeZone), { endOfDay, timeZone });
+ };
+ 
+ /**
+  * When this student was in which class, from their roster row: `joined`, the
+- * end of the day they joined the class they are in (null: from the start), and
+- * `past`, the classes they left. An entry that cannot be read is dropped: a
+- * lesson is then left out, and nobody is named on a guess. The fields are
+- * classModel.mjs's (classMoveFields), by name: importing its constants would
+- * add them to the first load.
++ * end of the day they joined the class they are in (null: from the start),
++ * `past`, the classes they left, and `off`, when their sign-in was off. An
++ * entry that cannot be read is dropped. The fields are classModel.mjs's
++ * (classMoveFields, signInBackOnFields), by name: importing its constants
++ * would add them to the first load.
+  */
+ const timeInClasses = (student) => ({
+   joined: endOfSchoolDay(student.classJoinedAt),
+@@ -62,10 +64,16 @@ const timeInClasses = (student) => ({
+     const to = endOfSchoolDay(entry?.to);
+     return to !== null && (from !== null || !entry.from) ? [{ classId: entry.classId, from, to }] : [];
+   }),
++  off: list(student.signInOff).flatMap((entry) => {
++    const from = endOfSchoolDay(entry?.from, false);
++    const to = endOfSchoolDay(entry?.to);
++    return from !== null && to !== null ? [{ from, to }] : [];
++  }),
+ });
+ 
+-const wasThereFor = (assignment, dueAtMs, { joined, past }) => joined === null || dueAtMs > joined
+-  || past.some(({ classId, from, to }) => dueAtMs <= to && (from === null || dueAtMs > from) && assignmentIsForStudent(assignment, { classId }));
++const wasThereFor = (assignment, dueAtMs, { joined, past, off }) => !off.some(({ from, to }) => dueAtMs >= from && dueAtMs <= to)
++  && (joined === null || dueAtMs > joined
++    || past.some(({ classId, from, to }) => dueAtMs <= to && (from === null || dueAtMs > from) && assignmentIsForStudent(assignment, { classId })));
+ 
+ /**
+  * Is this lesson already due for this student, and not excused? `controls`:
+diff --git a/tests/platform/unfinishedDueWork.test.mjs b/tests/platform/unfinishedDueWork.test.mjs
+index 56a36696d..9a3f85400 100644
+--- a/tests/platform/unfinishedDueWork.test.mjs
++++ b/tests/platform/unfinishedDueWork.test.mjs
+@@ -206,6 +206,28 @@ test('a history that is missing or malformed names nobody by mistake and does no
+   }
+ });
+ 
++test('lessons due while the student\'s sign-in was off are left out, both days included, by the school\'s day', async () => {
++  // Off at 8:30 in the evening of the 13th at school (already the 14th in UTC), on again on the 20th.
++  const signInOff = [{ from: stamp('2026-10-14T01:30:00Z'), to: stamp('2026-10-20T15:00:00Z') }];
++  assert.equal(await counted({ signInOff }, OCTOBER), 1, 'only the 6th');
++  assert.equal(await counted({ signInOff }, ['2026-10-13T04:59:59.999Z', '2026-10-21T05:00:00Z']), 2, 'the last moment before, the first after');
++  assert.equal(await counted({ signInOff }, ['2026-10-13T05:00:00Z', '2026-10-21T04:59:59.999Z']), 0, 'the first and last moments of it');
++  assert.equal(await counted({ signInOff: [...signInOff, { from: stamp('2026-10-06T15:00:00Z'), to: stamp('2026-10-07T15:00:00Z') }] }, OCTOBER), 0, 'two times away');
++  const more = { studentOverrides: { s1: { lateDueAt: '2026-10-30', extension: { dateKey: '2026-10-30' } } } };
++  assert.equal(await counted({ signInOff }, OCTOBER, { more }), 3, 'their own later date is after it');
++});
++
++test('time away and a class joined later are both left out', async () => {
++  const row = { classJoinedAt: stamp('2026-10-07T15:00:00Z'), signInOff: [{ from: stamp('2026-10-12T15:00:00Z'), to: stamp('2026-10-14T15:00:00Z') }] };
++  assert.equal(await counted(row, OCTOBER), 1, 'only the 20th');
++});
++
++test('a time away that cannot be read leaves nothing out', async () => {
++  for (const signInOff of [null, 'x', {}, [null, 3, {}, { from: null, to: MOVED }, { from: stamp('2026-10-01T15:00:00Z') }, { from: 'then', to: MOVED }]]) {
++    assert.equal(await counted({ signInOff }, OCTOBER), 3);
++  }
++});
++
+ test('dates that came through as plain seconds are read the same', async () => {
+   const plain = { seconds: MOVED.toMillis() / 1000, nanoseconds: 0 };
+   assert.equal(await counted({ classJoinedAt: plain }, OCTOBER), 0);

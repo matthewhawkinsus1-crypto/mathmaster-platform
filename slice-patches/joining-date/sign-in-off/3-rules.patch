@@ -1,0 +1,81 @@
+diff --git a/firestore.rules b/firestore.rules
+index a433e15df..29287277d 100644
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -553,14 +553,17 @@ service cloud.firestore {
+         // classId (functions/shared/classModel.mjs classJoinFields).
+         && request.resource.data.get('classJoinedAt', null) == resource.data.get('classJoinedAt', null)
+         // The classes they were in before (Q445): the server's too (classMoveFields).
+-        && request.resource.data.get('pastClasses', null) == resource.data.get('pastClasses', null);
++        && request.resource.data.get('pastClasses', null) == resource.data.get('pastClasses', null)
++        // When their sign-in was off (Q475): the server's too (signInBackOnFields).
++        && request.resource.data.get('signInOff', null) == resource.data.get('signInOff', null);
+     }
+ 
+     // A browser's create of a roster row never says when the student joined a
+-    // class, or which they were in before: only the server writes classJoinedAt
+-    // (decision 65) and pastClasses (Q445).
++    // class, which they were in before, or when their sign-in was off: only the
++    // server writes classJoinedAt (decision 65), pastClasses (Q445) and
++    // signInOff (Q475).
+     function classJoinedAtAbsentOnClientCreate() {
+-      return !request.resource.data.keys().hasAny(['classJoinedAt', 'pastClasses']);
++      return !request.resource.data.keys().hasAny(['classJoinedAt', 'pastClasses', 'signInOff']);
+     }
+ 
+     // SIS identity is an administrative/export identity, not student work.
+diff --git a/firestore.rules.district-draft b/firestore.rules.district-draft
+index cd285f5fb..cde2fd1fb 100644
+--- a/firestore.rules.district-draft
++++ b/firestore.rules.district-draft
+@@ -687,14 +687,17 @@ service cloud.firestore {
+         // classId (functions/shared/classModel.mjs classJoinFields).
+         && request.resource.data.get('classJoinedAt', null) == resource.data.get('classJoinedAt', null)
+         // The classes they were in before (Q445): the server's too (classMoveFields).
+-        && request.resource.data.get('pastClasses', null) == resource.data.get('pastClasses', null);
++        && request.resource.data.get('pastClasses', null) == resource.data.get('pastClasses', null)
++        // When their sign-in was off (Q475): the server's too (signInBackOnFields).
++        && request.resource.data.get('signInOff', null) == resource.data.get('signInOff', null);
+     }
+ 
+     // A browser's create of a roster row never says when the student joined a
+-    // class, or which they were in before: only the server writes classJoinedAt
+-    // (decision 65) and pastClasses (Q445).
++    // class, which they were in before, or when their sign-in was off: only the
++    // server writes classJoinedAt (decision 65), pastClasses (Q445) and
++    // signInOff (Q475).
+     function classJoinedAtAbsentOnClientCreate() {
+-      return !request.resource.data.keys().hasAny(['classJoinedAt', 'pastClasses']);
++      return !request.resource.data.keys().hasAny(['classJoinedAt', 'pastClasses', 'signInOff']);
+     }
+ 
+     // SIS identity is an administrative/export identity, not student work.
+diff --git a/tests/rules/classJoinedAtRules.test.mjs b/tests/rules/classJoinedAtRules.test.mjs
+index 562c21e3c..ba5f9c8c2 100644
+--- a/tests/rules/classJoinedAtRules.test.mjs
++++ b/tests/rules/classJoinedAtRules.test.mjs
+@@ -101,3 +101,24 @@ test('no browser adds, changes or removes the classes a student was in before',
+     await assertFails(setDoc(doc(as.root(), 'grades/S_NEW'), row({ pastClasses: LEFT })), `${name}: the root administrator's new row carries it`);
+   }
+ });
++
++// WHEN A STUDENT'S SIGN-IN WAS OFF (Q475; classModel.mjs signInBackOnFields).
++// `signInOff` decides which old lessons count for a student: the server's.
++const AWAY = [{ from: JOINED, to: JOINED }];
++
++test('no browser adds, changes or removes when a student\'s sign-in was off', async () => {
++  for (const { name, env, as } of envs) {
++    for (const stored of [{}, { signInOff: AWAY }]) {
++      await env.clearFirestore();
++      await seed(env, row(stored));
++      for (const [who, db] of [['teacher', as.teacher], ['root administrator', as.root], ['student', as.student]]) {
++        await assertFails(updateDoc(doc(db(), 'grades/S_A'), { signInOff: [...AWAY, { from: JOINED, to: null }] }), `${name}: ${who} writes it`);
++        if (stored.signInOff) await assertFails(updateDoc(doc(db(), 'grades/S_A'), { signInOff: deleteField() }), `${name}: ${who} removes it`);
++      }
++      await assertSucceeds(updateDoc(doc(as.teacher(), 'grades/S_A'), { teacherNoteMarker: 'kept' }), `${name}: an ordinary edit`);
++    }
++    await env.clearFirestore();
++    await assertFails(setDoc(doc(as.teacher(), 'grades/S_NEW'), row({ signInOff: AWAY })), `${name}: a new row carries it`);
++    await assertFails(setDoc(doc(as.root(), 'grades/S_NEW'), row({ signInOff: AWAY })), `${name}: the root administrator's new row carries it`);
++  }
++});

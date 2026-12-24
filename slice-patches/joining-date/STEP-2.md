@@ -1,6 +1,6 @@
 # Lessons due before a student joined: step 2, design
 
-Teacher view lane, 24 December 2026. **The server half (2a), the rules line and the screen (2b) are built. The sign-in-off part is not: it waits for the owner's answer. Audit eleven has read the design and their points are in.** It follows [DESIGN.md](DESIGN.md) and the owner's answers there (Q444, Q445, Q446). Read from main `df50a21a8` with the eight Home patches and step 1.
+Teacher view lane, 24 December 2026. **The server half (2a), the rules line and the screen (2b) are built. The sign-in-off part is built too, after the owner's yes (Q475): [sign-in-off/](sign-in-off/README.md). Audit eleven has read the design and their points are in.** It follows [DESIGN.md](DESIGN.md) and the owner's answers there (Q444, Q445, Q446). Read from main `df50a21a8` with the eight Home patches and step 1.
 
 ## What it does
 
@@ -91,7 +91,7 @@ Checked:
 - One test of step 1 changed with it: a move's joining time now comes from the server's own clock, not Firestore's marker, so that both times are one.
 - The rules line: the whole rules suite 482 passed, and 1,061 platform tests that read the rules, 0 failed. **Audit eleven: take.**
 - **Audit eleven on 2a: take, when the related tests and the full suite are clean.** The related tests are: 5,565 passed, 0 failed. The full suite is too, on the cut for main after #954 (tree `a41c7066f9b5`): 25,065 passed, 0 failed, 2 skipped.
-- **Once #954 is on main, use the files in [after-954/](after-954/README.md).**
+- **Once #954 is on main, use the files in [after-954/](after-954/README.md). Once #990 and #991 are, use [after-991/](after-991/README.md).**
 
 ## 2b as built
 
@@ -109,4 +109,4 @@ What a teacher sees: in Grading, To review, "Not finishing enough work" can name
 - **Audit eleven: take, when the full suite is clean.** They put eleven faults back; each turned a test red. The full suite is running. Not looked at in a browser with a moved student: nothing new is drawn.
 - For the owner to know, none a fault: a lesson given to one student alone, due on or before the day they joined, is left out when they have no earlier class; a joining date that is there but cannot be read counts every lesson; students moved before step 1 is live have no date, so nothing changes for them.
 
-**Not in it:** lessons due while a student's sign-in was off, which waits for the owner's answer.
+**Not in it:** lessons due while a student's sign-in was off. That is its own piece: [sign-in-off/](sign-in-off/README.md).

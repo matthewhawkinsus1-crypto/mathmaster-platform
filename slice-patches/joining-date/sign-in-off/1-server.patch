@@ -1,0 +1,281 @@
+diff --git a/docs/commercial/data-map.md b/docs/commercial/data-map.md
+index e8151bb6c..fa57008c9 100644
+--- a/docs/commercial/data-map.md
++++ b/docs/commercial/data-map.md
+@@ -77,7 +77,7 @@ This page lists every collection (a kind of record) in the MathMaster database.
+ | `familyMessages` | One message to a student's family queued for the browser extension to send through SchoolStatus, with its sending history. Record id: hash of message key + sequence number. | name, ID, messages | student name and district SIS id; teacher email; linked discipline incident ids; message body | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `familyOutreachSettings` | One teacher's "Message a family" settings: the name they sign with and their tutoring times. Record id: teacher email. | none | teacher email and signature name | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `gradeTransferSnapshots` | An immutable copy of one grade export to the district SIS (TEAMS): per-student grades, withheld students and upload confirmation. Record id: transfer id (client-generated). | name, ID, grades | district SIS student id; student name on withheld rows; teacher uid and email | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+-| `grades` | One student's roster row and gradebook: name, district id, class (with when they joined it, and the classes they were in before), teacher, grades and activity per assignment, and support profile. Record id: student id (district SIS number for most accounts). | name, ID, work, grades | district SIS id; Google user id/name/email; assigned teacher email; accommodation/support profile projection; account status | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
++| `grades` | One student's roster row and gradebook: name, district id, class (with when they joined it, the classes they were in before, and when their sign-in was off), teacher, grades and activity per assignment, and support profile. Record id: student id (district SIS number for most accounts). | name, ID, work, grades | district SIS id; Google user id/name/email; assigned teacher email; accommodation/support profile projection; account status | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `grades/accommodationAdjustments` | An audited correction to a student's workload on one assignment after an accommodation was applied retroactively. Record id: event id. | ID, grades, messages | accommodation/IEP support info, including a short source description the teacher types; acting teacher uid and email | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `grades/assignmentOverrideEvents` | One entry in the history of a student's assignment controls (extensions, reopenings): who changed what, before and after. Record id: event id. | ID | granting teacher identity; may hold verbatim migrated per-student data | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `grades/attemptSignals` | A note from the student's device about how one attempt on one question went (kind of signal, attempt number, supports used). Record id: derived from assignment id + question index (+ signal). | ID, work | teacher dismissal fields | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+index 6e28cdd3c..3fcee3ad9 100644
+--- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+@@ -80,6 +80,7 @@
+ {"key":"e4179bee8886578d","at":"+150,2","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
+ {"key":"e4219f86901392a1","at":"+3078","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
+ {"key":"e5eb7845a36d1945","at":"+2679,3","box":"d","what":"A comment: which records the student's own step reaches, and which the shared one."},
++{"key":"e609f5b8bbc63387","at":"+2228,18","box":"d","what":"Turning a student's sign-in back on also keeps when it was off (signInOff) on the roster row, in one transaction; turning it off when it is off already keeps the first day; a row deleted meanwhile is not made again. Nothing on any screen changes. The owner's Q475; live only with a functions release the owner approves"},
+ {"key":"e644a55f8d11958b","at":"+16","box":"a","what":"imports for the scheduled job that finishes a move"},
+ {"key":"e68098a6c4851378","at":"+3163,3","box":"d","what":"Fix: the deletion goes through every game, so it has nine minutes and 1 GiB in place of the default minute."},
+ {"key":"e80c525f8beb212a","at":"+2978,2","box":"d","what":"Puts a deletion's counts in the order of their names."},
+diff --git a/docs/plans/switch-ledger/functions/shared/classModel.mjs.json b/docs/plans/switch-ledger/functions/shared/classModel.mjs.json
+index cd87af91f..8ca60b55d 100644
+--- a/docs/plans/switch-ledger/functions/shared/classModel.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/classModel.mjs.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"7971bc55d74f9976","at":"+203,58","box":"d","what":"classMoveFields: what a move saves about the class joined and the class left. Nothing on any screen changes. The owner's Q445 needs it; live only with a functions release the owner approves"},
+ {"key":"9a9dc5456350d7ac","at":"+221,5","box":"a","what":"The roster migration check makes a class only for a period a student is in (polish walk row 450); waits for the owner's yes; notes/roster-check-makes-only-needed-classes.md"},
+-{"key":"9af76deef78f46b2","at":"+355,2","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"}
++{"key":"9af76deef78f46b2","at":"+355,2","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
++{"key":"bde37af62b2cdc71","at":"+261,20","box":"d","what":"signInBackOnFields: the time a student's sign-in was off, kept as it is turned back on. Nothing on any screen changes. The owner's Q475; live only with a functions release the owner approves"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/student-joined-class.md b/docs/plans/switch-ledger/notes/student-joined-class.md
+index cf7648ef7..cd5f992e1 100644
+--- a/docs/plans/switch-ledger/notes/student-joined-class.md
++++ b/docs/plans/switch-ledger/notes/student-joined-class.md
+@@ -20,3 +20,12 @@ A lesson both classes were given still counts after a move, and a move saves its
+ - An account merge and its way back add nothing to it. It goes with the row when the student is deleted.
+ - **To be released together with the joining time above.** Released apart, a move in between loses the class that was left.
+ - Before any screen reads it, `firestore.rules` must refuse it from every browser, as it does `classJoinedAt`.
++
++## When a student's sign-in was off (Q475)
++
++A lesson due while a student's sign-in was off is left out of "Not finishing enough work". Turning sign-in back on clears `deactivatedAt`, so `setStudentAccountStatus` keeps the time away: `signInOff` on the same row, `[{ from, to }]`, newest last, the newest 20.
++
++- Written only when sign-in is turned back on, and only when the day it was turned off is known. No day is guessed.
++- Turning it off when it is off already now keeps the first day. It used to save a new one.
++- The row is read and written in one transaction. A row deleted meanwhile is not made again; the administrator is told the student is not there.
++- Before the screen reads it, `firestore.rules` must refuse it from every browser, as it does the two fields above.
+diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
+index f22cf4b84..cf72e7a22 100644
+--- a/functions/accountsFunctions.js
++++ b/functions/accountsFunctions.js
+@@ -2243,11 +2243,24 @@ exports.setStudentAccountStatus = onCall(withCallerDistrict("setStudentAccountSt
+   }
+   const stamp = await districtStampFor(request.auth);
+ 
+-  await studentRef.set(stamp(studentRef, {
+-    status: active ? model.ACCOUNT_STATUS.ACTIVE : model.ACCOUNT_STATUS.DISABLED,
+-    deactivatedAt: active ? null : FieldValue.serverTimestamp(),
+-    updatedAt: FieldValue.serverTimestamp(),
+-  }, { stored: studentSnapshot }), { merge: true });
++  const at = Timestamp.now();
++  // Read and written together, so two presses at once keep one time away, and a row deleted meanwhile is not made again.
++  const written = await db.runTransaction(async (transaction) => {
++    const snapshot = await transaction.get(studentRef);
++    if (!snapshot.exists) return false;
++    const before = snapshot.data() || {};
++    // Off already: the day it was first turned off stays.
++    const offSince = before.status === model.ACCOUNT_STATUS.DISABLED ? before.deactivatedAt : null;
++    transaction.set(studentRef, stamp(studentRef, {
++      status: active ? model.ACCOUNT_STATUS.ACTIVE : model.ACCOUNT_STATUS.DISABLED,
++      deactivatedAt: active ? null : offSince || FieldValue.serverTimestamp(),
++      // When sign-in was off (Q475), kept as it is turned back on.
++      ...(active ? model.signInBackOnFields({ previous: before, at }) : {}),
++      updatedAt: FieldValue.serverTimestamp(),
++    }, { stored: snapshot }), { merge: true });
++    return true;
++  });
++  if (!written) throw new HttpsError("not-found", "That student account is not present in MathMaster.");
+ 
+   await writeAdminAudit(db, actor, active ? "student_account_reactivated" : "student_account_deactivated", studentId, {
+     sessionsRevoked, accountsNotChanged,
+diff --git a/functions/shared/classModel.mjs b/functions/shared/classModel.mjs
+index ab76c40b1..2ea4052e6 100644
+--- a/functions/shared/classModel.mjs
++++ b/functions/shared/classModel.mjs
+@@ -258,6 +258,26 @@ export const classMoveFields = ({ previous = {}, periodClassId = null, nextClass
+   };
+ };
+ 
++/**
++ * WHEN A STUDENT'S SIGN-IN WAS OFF (Q475: a lesson due in that time is left
++ * out). Turning it back on clears `deactivatedAt`, so the time away is kept
++ * beside it: `signInOff` on the roster row, [{ from, to }], newest last.
++ */
++export const SIGN_IN_OFF_FIELD = 'signInOff';
++export const SIGN_IN_OFF_KEPT = 20;
++
++/**
++ * What turning sign-in back on saves. Nothing when it was not off, or when no
++ * time was saved for when it was turned off: no day is guessed. `at` is the
++ * server's own clock, as in classMoveFields.
++ */
++export const signInBackOnFields = ({ previous = {}, at } = {}) => {
++  if (previous?.status !== ACCOUNT_STATUS.DISABLED || !previous.deactivatedAt) return {};
++  if (at === undefined || at === null) throw new Error('signInBackOnFields: at is required');
++  const kept = Array.isArray(previous[SIGN_IN_OFF_FIELD]) ? previous[SIGN_IN_OFF_FIELD] : [];
++  return { [SIGN_IN_OFF_FIELD]: [...kept, { from: previous.deactivatedAt, to: at }].slice(-SIGN_IN_OFF_KEPT) };
++};
++
+ /**
+  * Plan the period-to-class migration, and say exactly what it found.
+  *
+diff --git a/scripts/lib/districtDataMapNotes.mjs b/scripts/lib/districtDataMapNotes.mjs
+index ebf114966..dfaac65c0 100644
+--- a/scripts/lib/districtDataMapNotes.mjs
++++ b/scripts/lib/districtDataMapNotes.mjs
+@@ -496,7 +496,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
+     confirmed: true,
+   },
+   grades: {
+-    holds: 'One student\'s roster row and gradebook: name, district id, class (with when they joined it, and the classes they were in before), teacher, grades and activity per assignment, and support profile.',
++    holds: 'One student\'s roster row and gradebook: name, district id, class (with when they joined it, the classes they were in before, and when their sign-in was off), teacher, grades and activity per assignment, and support profile.',
+     keyedBy: 'student id (district SIS number for most accounts)',
+     studentData: ['name', 'ids', 'work', 'grades'],
+     other: 'district SIS id; Google user id/name/email; assigned teacher email; accommodation/support profile projection; account status',
+diff --git a/tests/integration/studentAccountMerge/studentDeactivation.test.mjs b/tests/integration/studentAccountMerge/studentDeactivation.test.mjs
+index 3bd77db03..a1bd48a07 100644
+--- a/tests/integration/studentAccountMerge/studentDeactivation.test.mjs
++++ b/tests/integration/studentAccountMerge/studentDeactivation.test.mjs
+@@ -88,7 +88,15 @@ test('a Google account found by its address after the accounts were lost: turned
+   assert.notEqual(pin.tokensValidAfterTime, pinBefore.tokensValidAfterTime, 'its sessions ended');
+   assert.equal((await db.collection(authLib.DIRECTORY_COLLECTION).doc(EMAIL).get()).data().uid, OLD_UID, 'the directory row is not rewritten');
+ 
+-  const on = await setStatus(true);
++  const offSince = (await db.collection('grades').doc(STUDENT).get()).data().deactivatedAt;
++  await setStatus(false); // a second press while it is off keeps the first day
++  // Two presses at once keep one time away (Q475).
++  const [on] = await Promise.all([setStatus(true), setStatus(true)]);
++  const backOn = (await db.collection('grades').doc(STUDENT).get()).data();
++  assert.equal(backOn.signInOff.length, 1);
++  assert.ok(backOn.signInOff[0].from.isEqual(offSince), 'from the day it was first turned off');
++  assert.ok(backOn.signInOff[0].to.toMillis() >= offSince.toMillis(), 'to the time it was turned on');
++  assert.equal(backOn.deactivatedAt, null);
+   assert.equal(on.status, 'active');
+   assert.deepEqual(on.accountsNotChanged, []);
+   assert.equal((await auth.getUser(NEW_UID)).disabled, false, 'reactivation turns on what deactivation turned off');
+diff --git a/tests/integration/studentDeletion/studentDeletionSeed.json b/tests/integration/studentDeletion/studentDeletionSeed.json
+index fcfaeaea3..52951f6e5 100644
+--- a/tests/integration/studentDeletion/studentDeletionSeed.json
++++ b/tests/integration/studentDeletion/studentDeletionSeed.json
+@@ -536,6 +536,12 @@
+      "to": 1765400000000
+     }
+    ],
++   "signInOff": [
++    {
++     "from": 1765300000000,
++     "to": 1765400000000
++    }
++   ],
+    "profile": {},
+    "sisStudentId": "990077311",
+    "status": "active",
+diff --git a/tests/platform/signInOff.test.mjs b/tests/platform/signInOff.test.mjs
+new file mode 100644
+index 000000000..34120b636
+--- /dev/null
++++ b/tests/platform/signInOff.test.mjs
+@@ -0,0 +1,105 @@
++/*
++ * WHILE A STUDENT'S SIGN-IN WAS OFF (the owner's Q475: lessons due in that time are left out). Turning sign-in back
++ * on clears the time it was turned off, so the server also keeps the time away, in `signInOff` on the student's row.
++ *
++ * setStudentAccountStatus runs as written, against the stand-in database.
++ */
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
++import { SIGN_IN_OFF_KEPT } from '../../functions/shared/classModel.mjs';
++import { FakeFirestore, NOW_ON_THE_SERVER, runServerCallable, teacherRequest } from './helpers/serverCallableHarness.mjs';
++
++const OCTOBER = { seconds: 1791300000, nanoseconds: 0 };
++const EARLIER = { from: { seconds: 1788300000, nanoseconds: 0 }, to: { seconds: 1788900000, nanoseconds: 0 } };
++const school = (student) => new FakeFirestore({ grades: { 104512: { firstName: 'Ada', lastName: 'Student', classPeriod: 'Period 1', ...student } } });
++const turn = (db, active) => runServerCallable('setStudentAccountStatus', { db, request: teacherRequest(ROOT_ADMIN_EMAIL, { studentId: '104512', active }, { rootAdmin: true }) });
++const row = (db) => db.dump().grades['104512'];
++const has = (db, field) => Object.hasOwn(row(db), field);
++
++test('turning sign-in back on keeps when it was off, from the day it was turned off', async () => {
++  const db = school({ status: 'disabled', deactivatedAt: OCTOBER });
++  await turn(db, true);
++  assert.equal(row(db).status, 'active');
++  assert.equal(row(db).deactivatedAt, null);
++  assert.deepEqual(row(db).signInOff, [{ from: OCTOBER, to: NOW_ON_THE_SERVER }]);
++});
++
++test('a second time away is added after the first', async () => {
++  const db = school({ status: 'disabled', deactivatedAt: OCTOBER, signInOff: [EARLIER] });
++  await turn(db, true);
++  assert.deepEqual(row(db).signInOff, [EARLIER, { from: OCTOBER, to: NOW_ON_THE_SERVER }]);
++});
++
++test('turning it on when it is on already, or off, adds nothing', async () => {
++  for (const status of [{ status: 'active' }, {}, { status: 'active', deactivatedAt: null }]) {
++    const db = school(status);
++    await turn(db, true);
++    assert.equal(has(db, 'signInOff'), false, JSON.stringify(status));
++    await turn(db, false);
++    assert.equal(has(db, 'signInOff'), false);
++    assert.equal(row(db).status, 'disabled');
++    assert.ok(row(db).deactivatedAt);
++  }
++});
++
++test('turned off twice: the first day is the one kept', async () => {
++  const db = school({ status: 'disabled', deactivatedAt: OCTOBER });
++  await turn(db, false);
++  assert.deepEqual(row(db).deactivatedAt, OCTOBER);
++  await turn(db, true);
++  assert.deepEqual(row(db).signInOff, [{ from: OCTOBER, to: NOW_ON_THE_SERVER }]);
++});
++
++test('off, with no time saved for when: nothing is guessed, and turning it off again saves a time', async () => {
++  const back = school({ status: 'disabled' });
++  await turn(back, true);
++  assert.equal(has(back, 'signInOff'), false);
++  const again = school({ status: 'disabled' });
++  await turn(again, false);
++  assert.ok(row(again).deactivatedAt);
++});
++
++test('the newest times are kept, and something that is not a list is replaced', async () => {
++  const many = Array.from({ length: SIGN_IN_OFF_KEPT }, (_, index) => ({ from: { seconds: index, nanoseconds: 0 }, to: { seconds: index, nanoseconds: 1 } }));
++  const full = school({ status: 'disabled', deactivatedAt: OCTOBER, signInOff: many });
++  await turn(full, true);
++  assert.deepEqual(row(full).signInOff, [...many.slice(1), { from: OCTOBER, to: NOW_ON_THE_SERVER }]);
++  const odd = school({ status: 'disabled', deactivatedAt: OCTOBER, signInOff: 'soon' });
++  await turn(odd, true);
++  assert.deepEqual(row(odd).signInOff, [{ from: OCTOBER, to: NOW_ON_THE_SERVER }]);
++});
++
++test('two presses at once keep one entry', async () => {
++  const db = school({ status: 'disabled', deactivatedAt: OCTOBER });
++  await Promise.all([turn(db, true), turn(db, true)]);
++  assert.equal(row(db).signInOff.length, 1);
++});
++
++test('an old time left on a row whose sign-in is on is not a time away', async () => {
++  const on = school({ status: 'active', deactivatedAt: OCTOBER });
++  await turn(on, true);
++  assert.equal(has(on, 'signInOff'), false);
++  const off = school({ status: 'active', deactivatedAt: OCTOBER });
++  await turn(off, false);
++  assert.notDeepEqual(row(off).deactivatedAt, OCTOBER, 'turned off now, not then');
++});
++
++/** The row as another request leaves it, just before this one reads it to write. */
++const meanwhile = (db, change) => {
++  const run = db.runTransaction.bind(db);
++  db.runTransaction = async (work) => { await change(db.collection('grades').doc('104512')); return run(work); };
++  return db;
++};
++
++test('the row as it stands when it is written is the one read', async () => {
++  const db = meanwhile(school({ status: 'disabled', deactivatedAt: OCTOBER }), (ref) => ref.set({ signInOff: [EARLIER] }, { merge: true }));
++  await turn(db, true);
++  assert.deepEqual(row(db).signInOff, [EARLIER, { from: OCTOBER, to: NOW_ON_THE_SERVER }]);
++});
++
++test('a student deleted meanwhile is not made again', async () => {
++  const db = meanwhile(school({ status: 'active' }), (ref) => ref.delete());
++  await assert.rejects(turn(db, false), { code: 'not-found' });
++  assert.equal(row(db), undefined);
++});
