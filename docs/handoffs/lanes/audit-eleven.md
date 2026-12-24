@@ -10,6 +10,8 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| #954 joined on main `df50a21a8c9c` (tool-sample lane; replaces the join `497e7dd4d869`, now #954's own head) | join patch `72cf2c9fd78e` | #954 `1ab65ca80a5f` with main `df50a21a8c9c` | `7599a54dd616` (matches) | **Join confirmed.** One conflict, a ledger record, all 3 entries kept. `src/MultiAnswerGrader.jsx`, joined by git, holds exactly both sides. Ledger 0, lint 0. No full suite by me (sixty-sixth round) |
+| Teacher Home truth, patches 01 to 08 on main `df50a21a8c9c` (same eight files) | as before | main `df50a21a8c9c`, tree `1219022437d2` | `b9edab177df9`, `4e5613b81195`, `ef97c946d9f0`, `cf794267bb11`, `5b79468cf484`, `e623c55e1f2b`, `21e72377092c`, `626497b18d92` (all match) | **Trees confirmed**, ledger 0 each, lint 0. The eight change the same 1,697 lines as on the base I audited; main changed none of their files. Verdicts stand; each waits on the lane's full suite on these trees and the owner's yes (sixty-sixth round) |
 | Teacher Home truth, patch 07: the practice test's Student box follows the chosen class (teacher view lane, at `bb403d1f7`) | `3901c89890b974f8137dda6536f08f3f9e0964c1f820ad83dc36c61aedb7af01` | the tree after patch 6, `ee58d45e97f5` | `8f5b86978e85` (matches) | **TAKE when the lane's full suite is clean, with the owner's yes** (Q434 open). 0 bytes. Four faults red. Not reached in a browser with a class chosen (sixty-fifth round) |
 | Teacher Home truth, patch 08: the Class page with no classes (same lane) | `46872d00234e279e2786fe8ab7acf66451485e7a6fb2c9c0f2d5ae06d374df6c` | the tree after patch 7 | `b171a0d3636d` (matches) | **TAKE when the lane's full suite is clean, with the owner's yes** (Q435 open). 0 bytes. Two faults red. One note on its words. Not seen in a browser (sixty-fifth round) |
 | Teacher Home truth, patch 06, second cut (teacher view lane, at `bb403d1f7`); replaces `e1241f7b…` | `10de4d644055319b716d5d03c63af9660206ff6a0a50df47190652bc2d780619` | the tree after patch 5, `c4199a2648b8` | `ee58d45e97f5` (matches) | **TAKE when the lane's full suite on this tree is clean, with the owner's yes.** My change is made: archived, paused and draft lessons are in neither number, each red when put back. First load, normalised: 0 / +7 / +16, as the last cut (sixty-fourth round) |
@@ -4298,6 +4300,58 @@ absent-on-create). `classJoinFields` and its two uses are on the phase-2 branch 
    back the same day. The audit entries would show that too.
 
 I did not read the rest of P, the account-merge undo, or the demo-people writer.
+
+## Sixty-sixth round, 24 December: main moved to `df50a21a8c9c`; two re-reads
+
+Main is now `df50a21a8c9c`, tree `1219022437d2`. Against the base I audited the Teacher Home patches on (#958's
+head `660aea7dd4ea`) it changes 468 files.
+
+### #954 joined on the new main
+
+Tool-sample lane, branch at `4cee93fbb093`, `JOIN-954-ON-df50a21a8.patch` sha256 starting `72cf2c9fd78e`.
+#954's head is now `1ab65ca80a5f`, whose tree `497e7dd4d869` is the join I confirmed in the sixty-first round. By
+the lane's steps: merge main; one conflict, `docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json`, made on
+both sides; take main's; apply the patch. Tree `7599a54dd616`, as stated. The record holds 3 entries. Ledger 0
+against main, lint 0. No workflow file differs from main's.
+
+**`src/MultiAnswerGrader.jsx`**, the one source file changed on both sides, which git joined alone. #954's
+side: the answer box is empty, with the words and example above it. Main's side: once graded, only the chosen
+option takes the mark's colour. The joined file holds exactly both sides' changed lines and nothing else. The 48
+test files that read it, with the corrected Administration test: 576 of 576.
+
+**Not checked:** a full suite (the lane's is running); the lane's rows re-cut on this join.
+
+### Teacher Home patches 01 to 08 on the new main
+
+The eight files on the lane's branch are the eight I read (01 `7c385ee7`, 02 `f8af1c32`, 03 `0795ffef`,
+04 `886e4e35`, 05 `6e2cde34`, 06 `10de4d64`, 07 `3901c898`, 08 `46872d00`). Applied in order on
+`df50a21a8c9c`:
+
+| After patch | Tree | Ledger on the one before |
+| --- | --- | --- |
+| 1 | `b9edab177df906ea19df66222093ea1eb8ddf813` | 0 |
+| 2 | `4e5613b8119539e1384548c496b5e7e2a93be46b` | 0 |
+| 3 | `ef97c946d9f037b8a9bb2a594244fc34b14b6afa` | 0 |
+| 4 | `cf794267bb11c157f3697263bf3e434a0e8c076b` | 0 |
+| 5 | `5b79468cf48445038f83859ad4976dca2ef35b9e` | 0 |
+| 6 | `e623c55e1f2bda630aae9fc2463886222dd8ecc3` | 0 |
+| 7 | `21e72377092cf61b24fd949fa561f2d71f216951` | 0 |
+| 8 | `626497b18d923553fd5cec35363c39415b9a397b` | 0 |
+
+Every tree is the lane's. Lint on all eight: 0.
+
+**Could a clean apply hide something?** The lane's claim that main touched none of the patches' files holds: of
+the 468 files main changed, none is one the eight touch. The eight change the same 1,697 lines of code and tests
+on both bases. Main did change how sections are marked on the server (`serverMarkedSections.mjs`), which is
+where a lesson's "finished" comes from; the modules the patches lean on for that (`assignmentProgress.js`, the
+overrides, support dates, availability, the class model) are unchanged. On the new end tree, the eight patches'
+tests with every test that reads lesson progress or server marking: 177 of 177 in 16 files.
+
+**My verdicts stand** as written in rounds sixty to sixty-five. Each waits on the lane's full suite on these new
+trees (running on the five first, then patch 6's tree, then 8's) and on the owner's yes.
+
+**Not checked on this base:** first-load bytes (the lane gives -94 and -784 after the five, -87 and -768 after
+6 to 8, as downloaded); the browser; a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
