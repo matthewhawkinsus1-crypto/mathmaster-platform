@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| Teacher Home truth, patches 01 to 08 on main as it will be after #928; new files for 01 and 06 (teacher view lane, at `c7ae39955`) | 01 `94a41b7595ec4bfe`, 06 `434eb8dd31500c4c`, the rest as before | main `df50a21a8c9c` plus #928, tree `445bad634391` | `802f0e400cc3`, `adfbdccc31d7`, `f41a967336a3`, `9358f910ceef`, `2c278f91975a`, `77a0f9b11e03`, `cd283ed5b487`, `bb585a15f934` (all match) | **Trees confirmed**, ledger 0 each, lint 0. Patches 1 and 6 change the same lines outside the ledger as the cuts I read; the joined record loses nothing. Verdicts stand, each waiting on a full suite on this base. **One figure does not match:** the joining-date step after patch 8 gives `6ee71367496f` here, not the README's `886d5fc06fa9` (seventy-fourth round) |
 | #954 joined on main as it will be after #928 (tool-sample lane, at `31e118c0fdbd`) | join patch `a02fdbaa62f3` | #954 `c523bda27902` with main `df50a21a8c9c` plus #928 `6dd58cbcab9e` (tree `445bad634391`) | `91a552ff0ea1` (matches) | **Join confirmed**, for use only once #928 is on main with that tree. One ledger-record conflict, 14 entries, none lost. Three source files joined by git, each exactly both sides. Ledger 0, lint 0. No full suite by me (seventy-third round) |
 | ROW-459, second cut: the rule moved into `liveAttendance.js`, time objects read, the tile button 25px (screens lane, at `d4a00685a`) | `c11f62e07a88139bfbf5e8b93dfa850f78e809e07a5d4c1f21c5f1d7e411c6ae` | tree `8acaf4d3a547` | `74b56d01578f` (matches) | **TAKE when the lane's full suite on this tree is clean, and with the owner's yes.** Replaces `8adb03727faf`. Bytes now: sign-in 0, student Home **+2**, teacher Home **+280** (as built +1 / -9 / +282). Five faults red (seventy-second round) |
 | ROW-459, Home the morning after a lesson, cut after Your school on main `df50a21a8c9c` (screens lane, at `50f4b0b8c`) | `8adb03727faff1e1879ec20166c925946eb8624b6e4c5b34facbf7f68b9ce24d` | tree `8acaf4d3a547` | `446f56012c30` (matches) | **TAKE when the lane's full suite on this tree is clean, and with the owner's yes**: a visible change with no switch, and bytes, sign-in 0, student Home **+16**, teacher Home **+416** (as built -1 / +18 / +436). Eleven faults red. Driven by keyboard in both views at both sizes. Three notes (seventy-first round) |
@@ -4768,6 +4769,42 @@ of this panel, each once or in the file named. On the screen I also read one the
 4. Classic too: **yes.** Same panel, and the fault measured worse there.
 
 Not checked: the weekly card and skill cards on a screen; a phone width; a screen reader.
+
+## Seventy-fourth round, 24 December: the eight Teacher Home patches on main after #928
+
+Teacher view lane, branch at `c7ae39955`, `slice-patches/teacher-home-truth/after-928/`. For use only if #928
+lands before these patches. Base: main `df50a21a8c9c` with #928's head `6dd58cbcab9e`, tree `445bad634391`
+(the base I built in the seventy-third round). New files for patches 1 (`94a41b7595ec4bfe`) and 6
+(`434eb8dd31500c4c`); the other six files are the ones I read.
+
+| After patch | Tree | Ledger on the one before |
+| --- | --- | --- |
+| 1 | `802f0e400cc30be75724e0bf3527242cc3312d77` | 0 |
+| 2 | `adfbdccc31d7513fc3ebcd35a48581da80ca9014` | 0 |
+| 3 | `f41a967336a390607379fecbdab24460691026d6` | 0 |
+| 4 | `9358f910ceef1effbc9f29dd63f3907464944dba` | 0 |
+| 5 | `2c278f91975a3ae064bd4c58e0424e0b274126f0` | 0 |
+| 6 | `77a0f9b11e0354c8390631b83bd5fd4dd1b74e52` | 0 |
+| 7 | `cd283ed5b487f61ca6293a7e19d651c788a253b5` | 0 |
+| 8 | `bb585a15f9346dd6a1f75e3f2c1f7091357ad9b8` | 0 |
+
+All eight as the README states. Lint on the end tree 0. The eight patches' own tests there: 94 of 94.
+
+**Patches 1 and 6 against the cuts I read.** Outside the ledger each adds and removes exactly the same lines:
+0 differing. Patch 6's "one line" in `TeacherWorkspace.jsx` is the same added line as before; only the lines
+around it moved, because #928 changed a neighbour. The joined record
+`app/teacher/TeacherWorkspace.jsx.json`: 53 from the patches, 65 from main with #928, 69 joined; none lost,
+none changed, none repeated, none new.
+
+**One figure does not match.** The README says joining-date step 1 after patch 8 gives
+`886d5fc06fa9cf63f548d0d99d723a9493d58d36`. The step's current file (second cut, `578d641c1739`) gives
+**`6ee71367496f9675d9378d08ac803ef891a6ca84`** here; the first cut gives `c6da5323ea46`. On this base alone the
+second cut gives `14218f5f2241`, ledger 0. I have told the lane; until it is explained I confirm no tree for
+that step on this base.
+
+**Verdicts stand** for the eight, each waiting on a full suite on this base (none has run) and the owner's yes.
+
+**Not checked on this base:** bytes, the browser, a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
