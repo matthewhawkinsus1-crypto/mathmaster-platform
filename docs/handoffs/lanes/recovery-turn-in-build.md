@@ -2,6 +2,14 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 09:38 UTC: audit one reads the new cut 10 right
+
+**Audit one on `4fbb7bbac433…`, tree `a790eb6b6fa4`: "READ RIGHT. TAKE when its commands and 12 browser jobs are in on this form, and on the owner's yes."** My script there: 8 of 8. Its own, in the present and the new teacher view: a 95-second drop, a 3-second blip and coming back, all right; a second tab too, in the present view only. **First load: 0 bytes,** all three of its measurements.
+
+- **A gap that stays:** if the server stops answering while the connection stays open, the browser is never told, and after 80 s the panel says "0 working now, 9 not signed in". By reading, main does the same, so it does not hold the cut. My note says the numbers go "if the connection drops"; at the next cut it will say "if the browser learns that the connection dropped".
+- **A hole in the tests, for the next cut:** taking out `presence.cancel()` when the panel closes turns no test red.
+- **The patch is not changed for either.** Its 69 commands and 12 browser jobs are still mine to run.
+
 ## 2026-12-24, 08:48 UTC: the saved-copy check found two false counts in cut 10; both are fixed in a new joined form
 
 **New form: `held/ONE-PULL-REQUEST-cut-10-with-10A-10B-and-10C-ON-df50a21a8.patch`**, sha256 `4fbb7bbac433b05906a15cf532181e0a5fcd2bc809ebd7570ef5bf775d72487c`, base `df50a21a8c9c`, tree `a790eb6b6fa49e269dff322949f923ab1b23362c`. The earlier joined form (`a6b26b2b2895…`) and 10A and 10B alone are in `held/older-form/`: do not take them. The new form is held for audit one and for the owner's yes. **It has no new words,** so the question already asked is unchanged. No function changes, so no function to release.
