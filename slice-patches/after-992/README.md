@@ -7,13 +7,14 @@ set A. Built here on 24 December 2026. No step needed a hand join. Each step's s
 | --- | --- |
 | #990 and #991 | `970b418ca9c1e8f68db674cd800a79b8313aa440` |
 | #992, TWO-GUARD-TESTS-BACK (`243a5f2aaab5`) | `e4e4a26f5046db1bc7fab5e472d38e0d1e42489e` |
-| LATE-ANSWERS-ON-RESULTS (`11ef2f871f7b`) | `edc9d1cfa7a85f298d805bfd5ddd40d2136ffc05` |
-| #955 | `fce978c9d2b4c237d8d7bb3fa478adce9a5f8ddd` |
-| #960 | `ed5eb5c84ab8606c855ef593d560534c40954acb` |
-| #962 | `b2cea8fbc7a763f5a417ffeab10d1d6dc00f6cc7` |
-| Polish set A (`52e2d22c9925`), the new main after set A | `3641bbfb520fb8cff0e87d966d0197e6cc8bc3b7` |
+| LATE-ANSWERS-ON-RESULTS (`770f174d30e3`) | `465e2491bbad203cf8a74a12eeee4d02e0ec160e` |
+| #955 | `ddabccab81523bd4d1d8e32375fcfa0fbfcf6c69` |
+| #960 | `a390ca5530400b602768a29bc836ddb9c2ca5721` |
+| #962 | `dd508debc3b3df99d87e5b123bac2110128bf92c` |
+| Polish set A (`52e2d22c9925`), the new main after set A | `e583a335b045875cc7761329a02ed67aa8c96029` |
 
-LATE-ANSWERS-ON-RESULTS is the same file as before, byte for byte. Only its base is new: #992 changes one test file it does not touch.
+LATE-ANSWERS-ON-RESULTS was cut again for three added checks (tests, and one row in the district query plan). The table before it ended in
+`3641bbfb520f`; no line of the program differs between the two.
 
 The three joins are the screens lane's own, the ones whose trees are in its `after-990/README.md`: each join's exact
 change was carried onto the new main. If a join is made again as a merge, its tree must be the one above.
@@ -22,8 +23,8 @@ These apply on the last tree unchanged:
 
 | Patch | Tree after it |
 | --- | --- |
-| The four empty-answer patches, one on the other | `4ce9c5f9579d`, `38d8f06665b1`, `54e1057396d6`, `a092c3dd66fc` |
-| AUDIT-SERVER-MARKED-ONLY (`531187fc7358`) alone | `8b5904a663ee` |
-| OWN-LESSON-QUESTIONS (`da32f97e0e21`) alone | `5774cc936561` |
+| The four empty-answer patches, one on the other | `e2dfff6359ee`, `017c7a97fe9e`, `b21392050444`, `81ec26247687` |
+| AUDIT-SERVER-MARKED-ONLY (`531187fc7358`) alone | `7d99cdb9d8ee` |
+| OWN-LESSON-QUESTIONS (`da32f97e0e21`) alone | `d328c4015ac5` |
 
-Full platform suite on the last tree: queued.
+Full platform suite on the last tree: running.

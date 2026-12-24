@@ -1,3 +1,42 @@
+diff --git a/docs/plans/2026-12-13-district-queries-plan.md b/docs/plans/2026-12-13-district-queries-plan.md
+index d23d179f1302501742424855924a59354a92ca64..e3f04f487d75d80b57319396deb6621c936fb163 100644
+--- a/docs/plans/2026-12-13-district-queries-plan.md
++++ b/docs/plans/2026-12-13-district-queries-plan.md
+@@ -28,7 +28,7 @@ This is a disagreement between the design and the draft rules. It needs your dec
+ 
+ ## The final list (the rules-matrix lane, on the lead's instruction, 2026-12-13)
+ 
+-**These must ask `where('district', '==', <claim>)`. Seven of 44:**
++**These must ask `where('district', '==', <claim>)`. Seven of 45:**
+ 
+ | Row | Site | Index |
+ | --- | --- | --- |
+@@ -42,7 +42,7 @@ This is a disagreement between the design and the draft rules. It needs your dec
+ 
+ **Why row 8 asks.** It keeps the district check in the draft, whatever `studentListScoped` says: any teacher's browser writes `assignedClassIds` naming any class, and the lead decided not to restrict that in the rules. So the `studentListScoped` section below still decides the "any student lists everything" question, but no longer whether row 8 asks.
+ 
+-**Everything else needs no change: rows 6 and 9-44** (37 queries). The draft accepts them as the app sends them today, by the owner tie:
++**Everything else needs no change: rows 6 and 9-45** (38 queries). The draft accepts them as the app sends them today, by the owner tie:
+ - row 6 (the teacher's roster) and rows 11-12 (the teacher's Ask-my-teacher lists) are owner-tied in the draft;
+ - a browser's roster-row create names only its creator.
+ 
+@@ -166,6 +166,7 @@ The emulator does not check indexes. A missing index makes the live query fail w
+ | 42 | `src/platform/teacher/nextView/waitingReads.js:55` | teacher | `parentContactLogs`: contains, `followUpDate >`, order `followUpDate` | (as row 41) |
+ | 43 | `src/platform/teacher/nextView/waitingReads.js:56` | teacher | `parentContactLogs`: contains, `recordType ==` | (as row 41) |
+ | 44 | `src/platform/preflight/assignmentQuestionReviewStore.js:53` (`readOwnReview`) | teacher | `assignmentQuestionReviews`: `ownerUid ==`, `assignmentId ==` | (added with FIRST-REVIEW-READ, 2026-12-22; asked only when the read by id is refused) auto (two equalities) |
++| 45 | `src/platform/student/myLateAnswersStore.js:9` (`waitingReceiptsQuery`) | student | `studentSubmissionReceipts`: `studentId ==`, `disposition ==` | (added with LATE-ANSWERS-ON-RESULTS, 2026-12-24; owner-tied, and no browser writes a receipt: no change) auto (two equalities) |
+ 
+ **Not affected:**
+ - lists under a roster row (`grades/{id}/…`): their rule reads the parent row (`rosterInCallerDistrict`), so it does not constrain the query;
+@@ -228,7 +229,7 @@ The emulator does not check indexes. A missing index makes the live query fail w
+   - exact first-load bytes unchanged.
+ - **The probe as a rules test, for B:**
+   - against the draft rules, under enforcement;
+-  - every owner-tied list (rows 6 and 9-44, built as `src/` builds them today) is **allowed as today's query**;
++  - every owner-tied list (rows 6 and 9-45, built as `src/` builds them today) is **allowed as today's query**;
+   - the seven (rows 1-5, 7, 8) are **refused without the district filter and allowed with it**;
+   - this overlaps `tests/rules/districtListQueries.test.mjs` (rules-matrix lane): this lane adds only what that test does not already hold;
+   - B's teacher and student list nothing of A's by any of these queries;
 diff --git a/docs/plans/switch-ledger/functions/lib/reviewMyWork.js.json b/docs/plans/switch-ledger/functions/lib/reviewMyWork.js.json
 index ec4d5cb22165ec106121f6827303c2f762854d7d..753eb719eabaad2a6eb399bb7f831412c356ac14 100644
 --- a/docs/plans/switch-ledger/functions/lib/reviewMyWork.js.json
@@ -897,10 +936,10 @@ index efadbda761f90b8614ba178b55b4a4fa2dee9798..a780503b1a406e30ee7d5fd9009dd722
  });
 diff --git a/tests/platform/lateAnswersOnResults.test.mjs b/tests/platform/lateAnswersOnResults.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..f4c480f9ab50ff9464e56d7c0974d2bb07e9bc7b
+index 0000000000000000000000000000000000000000..2d3de238af6d75325350583708f9a0e9ede09639
 --- /dev/null
 +++ b/tests/platform/lateAnswersOnResults.test.mjs
-@@ -0,0 +1,295 @@
+@@ -0,0 +1,317 @@
 +// WHILE A LATE ANSWER WAITS, WHAT ITS STUDENT READS (functions/shared/lateArrivals.mjs holds it).
 +//
 +// The results page, the review of their answers and Grades say that the answer
@@ -913,6 +952,7 @@ index 0000000000000000000000000000000000000000..f4c480f9ab50ff9464e56d7c0974d2bb
 +import path from 'node:path';
 +import { createRequire } from 'node:module';
 +import { fileURLToPath } from 'node:url';
++import { readFileSync } from 'node:fs';
 +import { installMinimalDom } from './helpers/minimalDom.mjs';
 +import { ASSIGNMENTS, CLASS_ID, NOW as WEEK_NOW, STUDENT_ID } from './fixtures/studentTodayScreens.mjs';
 +import { buildStudentGradeCenter } from '../../src/platform/student/studentGradeCenterModel.js';
@@ -1139,6 +1179,27 @@ index 0000000000000000000000000000000000000000..f4c480f9ab50ff9464e56d7c0974d2bb
 +  });
 +}
 +
++test('beside the review of their answers too, the page never says that the grade is final while an answer waits', async () => {
++  const props = { entry: scored(), nowValue: WEEK_NOW, studentId: STUDENT_ID, reviewPanel: React.createElement('p', null, 'the review') };
++  const FINAL = 'so the grade above can no longer change';
++  await mounted('StudentAssignmentResult', { ...props, watchLateAnswers: watchOf({ [props.entry.assignmentId]: 3 }) }, async ({ container }) => {
++    assert.ok(container.textContent.includes('Trying it again changes nothing here') && container.textContent.includes(CAN_CHANGE));
++    assert.equal(container.textContent.includes(FINAL), false);
++  });
++  await mounted('StudentAssignmentResult', { ...props, watchLateAnswers: watchOf({}) }, async ({ container }) => {
++    assert.ok(container.textContent.includes(FINAL));
++  });
++});
++
++test('the app tells the results page and Grades which student is signed in', () => {
++  const app = readFileSync(path.join(root, 'src/App.jsx'), 'utf8');
++  for (const screen of ['StudentAssignmentResult', 'StudentGradeCenter']) {
++    const drawn = app.split(`<${screen}\n`).slice(1).map((rest) => rest.slice(0, rest.indexOf('\n          />')));
++    assert.ok(drawn.length > 0, screen);
++    for (const props of drawn) assert.match(props, /^ +studentId=\{user\.id\}$/m, screen);
++  }
++});
++
 +test('the next student on the same Chromebook never sees the last one\'s waiting answers', async () => {
 +  const entry = missed();
 +  // The second student's listener has not answered yet.
@@ -1224,6 +1285,41 @@ index 45baa78a1e56030895109c740d14ed131584e231..de287db273d5e63bb80856aefcd4a74e
    // "Use a Late Pass instead" opens the confirm step with the server's own callables.
    assert.match(source, /onCheck: \(\{ assignmentId \}\) => checkLatePassUse\(\{ assignmentId \}\)/);
    assert.match(choice, /latePass\?\.onCheck && latePass\?\.onUse/);
+diff --git a/tests/rules/districtListQueries.test.mjs b/tests/rules/districtListQueries.test.mjs
+index b26501293999d5a029fce03c9c54e351ad74452f..bd2b73dbd53758872c68fa89732cb52893296340 100644
+--- a/tests/rules/districtListQueries.test.mjs
++++ b/tests/rules/districtListQueries.test.mjs
+@@ -88,6 +88,7 @@ const records = (ctx) => [
+   ['classPointRewardRedemptions/redemption-a', { studentId: S_A, classId: CLASS_A, rewardId: 'practice-pass' }],
+   ['classRewardRequests/request-a', { ...owned, rewardId: 'reward-a', status: 'pending' }],
+   ['rewardGrants/grant-a', { ...owned, rewardId: 'reward-a', status: 'available' }],
++  ['studentSubmissionReceipts/receipt-a', { studentId: S_A, assignmentId: ASSIGNMENT_A, disposition: 'held-for-teacher', reason: 'arrived-after-close' }],
+   ['latePassUses/use-a', { ...owned, assignmentId: ASSIGNMENT_A }],
+   ['studentSupportEvents/event-a', { ...owned, dateKey: SUPPORT_DATE_KEY, kind: 'parentFollowUp', createdAt: ctx.at(-MINUTE) }],
+   ['parentContactLogs/contact-a', { ...owned, recordType: 'contact', followUpDate: '2026-12-20', occurredAt: ctx.at(-MINUTE) }],
+diff --git a/tests/rules/helpers/districtListQueries.mjs b/tests/rules/helpers/districtListQueries.mjs
+index f565c1dd801224e7e080509e8344a490ea5c8c94..08b7059872dd3be1af46b3c44b8ed58f8e3c85b6 100644
+--- a/tests/rules/helpers/districtListQueries.mjs
++++ b/tests/rules/helpers/districtListQueries.mjs
+@@ -1,7 +1,7 @@
+ // EVERY LIST QUERY THE BROWSER SENDS TO A DISTRICT-CHECKED COLLECTION, as
+ // the app builds it today (src/ at the time of writing; the switches lane's
+ // inventory, docs/plans/2026-12-13-district-queries-plan.md, rows 1-40, rows
+-// 41-43, which the detector below found, and row 44, added since), and
++// 41-43, which the detector below found, and rows 44-45, added since), and
+ // what the draft rules (firestore.rules.district-draft) ask of it once the
+ // district switch is on:
+ //
+@@ -99,6 +99,9 @@ export const LIST_QUERIES = Object.freeze([
+ 
+   // ---- added with FIRST-REVIEW-READ: asked only when the read by id is refused ----
+   q({ row: 44, site: 'src/platform/preflight/assignmentQuestionReviewStore.js', what: 'a teacher\'s own review of one assignment', collection: 'assignmentQuestionReviews', asker: 'teacher', asksByDistrict: false, where: (who) => [['ownerUid', '==', who.uid], ['assignmentId', '==', ASSIGNMENT_A]] }),
++
++  // ---- added with LATE-ANSWERS-ON-RESULTS: no browser can write a receipt ----
++  q({ row: 45, site: 'src/platform/student/myLateAnswersStore.js', what: 'a student\'s own answers waiting for the teacher', collection: 'studentSubmissionReceipts', asker: 'student', asksByDistrict: false, where: (who) => [['studentId', '==', who.studentId], ['disposition', '==', 'held-for-teacher']] }),
+ ]);
+ 
+ /**
 diff --git a/tests/rules/securityRules.test.mjs b/tests/rules/securityRules.test.mjs
 index 8cd5ed2f840f31b9bb1ed465cab958915b6fc3a1..01f00bf57b64fe5d40fcb9b62cb33bb3609a9adb 100644
 --- a/tests/rules/securityRules.test.mjs
