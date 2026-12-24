@@ -554,6 +554,8 @@ test('--verify reads only: PASS on a complete purge; FAIL (1)-(3) with a student
     'assignments: the plan rewrote 1 document(s) here (entries naming planned students taken out, or the deletion\'s own records written) and deleted none (6 at the plan, 6 now)',
     'never written by the plan, unchanged since the plan: classes',
     'never written by the plan, changed since the plan (teachers keep working; not a failure): none',
+    // What the deletion leaves of the rewards jobs, and why (added 2026-12-23): none in this world.
+    'Live Challenge rewards jobs: 0, of which 0 name(s) nobody (no student list and no award: the deletion does not touch them, and they stay).',
   ]);
   assert.deepEqual(Object.keys(JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), 'utf8')).fingerprintsAtPlan), ['classes'], 'only the collections the plan never writes, from its own dry run');
   w.versions.set('classes/classes-2', 2);
@@ -562,6 +564,7 @@ test('--verify reads only: PASS on a complete purge; FAIL (1)-(3) with a student
   assert.deepEqual(edited.lines[3].info.slice(2), [
     'never written by the plan, unchanged since the plan: none',
     'never written by the plan, changed since the plan (teachers keep working; not a failure): classes',
+    clean.lines[3].info.at(-1),
   ]);
   w.versions.delete('classes/classes-2');
 
