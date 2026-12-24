@@ -2,6 +2,15 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 01:55 UTC: 47 of the 48 teacher and server browser jobs have run: 43 pass, four red by one known row
+
+On `5083a3cd6aac`, tree `021d1c3c210f` (cut 3 included), in CI's fonts. Main is still `498674247c56`. The run was stopped by its two-hour limit at 01:46; nothing was left running.
+
+- **Red, exit 1:** the four `theme-certification` jobs `forced-colours/desktop`, `forced-colours/phone`, `forced-colours-lab/desktop`, `forced-colours-lab/phone`. Each is red by the row for `forcedColorsSelfTest.mjs` and by nothing else: "FAIL math-fixed-colour light found nothing". The real check, `forcedColorsCertification.mjs`, exits 0 in all four. **Not counted as green; CI decides them.** Not run again: the row says it cannot pass in this machine's Chromium.
+- **To run: 1,** `work-view-browser-matrix/work-view-opener-cover`, which the limit cut off after eleven minutes. Started again.
+- **After it, in one queue, one rig at a time, on `498674247c56`:** cut 6 alone, tree `71e24956ef3e`: the five browser jobs that open its screens (`teacher`, `teacher-case-review`, `app-urls`, `pass3-student-journeys`, `teacher-new-view`), then all plain, platform, build, first-load and emulator commands. Then the same commands on the stack without cut 3, tree `a7596cfc11e3`.
+- **Still owed after that:** my own on-screen check of the teacher cuts in the new view, the nightly jobs, and the pictures in CI's fonts.
+
 ## 2026-12-24, 01:35 UTC: cut 3 is HELD; the stack without it, green; its fix as a proposal; questions for the owner go through the lead
 
 By the lead's word of 01:24. The three files below are the integrator's: I have not touched them, and this is **a proposal, not a patch**.
