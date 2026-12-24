@@ -2,6 +2,23 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-24, 09:40 UTC: a double click on the Parent Follow-Up card: main's fault mended, row 6 cut again on top
+
+Base `df50a21a8c9c`, rig `ea9fbd901`. README in `slice-patches/polish-top-twenty/first-hour/`.
+
+| Order | Patch | sha256 | Tree after it | Waits for |
+| --- | --- | --- | --- | --- |
+| 1 | `mark-contacted-once`, new | `3ca14b47114b42ec4c3ef4b4b85f926f5cf010a2d4dc2ae09ea2c77ed8d1e64a` | `085ef92ff7f4` | audit two. A fault on main; no new word |
+| 2 | `take-off-the-follow-up-list` (row 6), fourth cut | `fb8a449a61f5390d621fc7ea9b89cf56c07ea3f763ec98bc0f020e8381312605` | `c04b5e34bff7` | audit two, then the owner's yes |
+| 3 | `gradebook-keeps-its-lesson` (row 10) | `e97be90828d13467bdc4139e2157b4dff38e6eaa2add2288fc7d697cc6f8332c` | `732aecaa137a` | the owner's yes; both audits: TAKE |
+| 4 | `contact-closes-its-follow-up` | `f7fbff3d1e2129c01e9a0e8a369532347dac6b55b9f3e8a03d9f285f9060d4c1` | `a9a181a3c50d` | audit three, then the owner's yes |
+
+Rows 10 and the contact patch also stand alone on main. **Row 6 does not: it goes on patch 1.** Take no earlier cut of row 6 (`00dd47f07df9`, `a313aa46e030`, `cfeab1826ad4`).
+
+**Checks:** the double click, both views: 2 wrong on main, 0 with the patches. Row 6, row 10 and the contact check on all four together: 0 wrong. Ledger exit 0, each against the one before it. First load of all four: 0, 0, -16 bytes.
+
+**The full platform suite** on all four together, tree `a9a181a3c50d1862503d11ef0581ca3fcdb6da2e`, is running. Three earlier runs were stopped for new cuts and gave no counts.
+
 ## 2026-12-24, 09:24 UTC: row 6, third cut; a draft for the follow-up that stays open
 
 Base `df50a21a8c9c`, rig `ea9fbd901`. All held, all wait for the owner's yes. README in `slice-patches/polish-top-twenty/first-hour/`.
@@ -14,7 +31,7 @@ Base `df50a21a8c9c`, rig `ea9fbd901`. All held, all wait for the owner's yes. RE
 
 All three together: tree `c6a2da86181d96846f62b8d9ef5f662e60a615ea`; ledger exit 0; first load 0, 0, -7 bytes; the browser checks green in both views. **Do not take row 6's earlier cuts,** `00dd47f07df9` and `a313aa46e030`.
 
-**The full platform suite** on the three together is running since 09:24 UTC. Two earlier runs were stopped for new cuts, before a shard had ended.
+Row 6's third cut is replaced: section above.
 
 ## 2026-12-24, 09:00 UTC: row 6 cut again; the open follow-up reproduced
 

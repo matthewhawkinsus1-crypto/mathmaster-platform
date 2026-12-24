@@ -1,6 +1,6 @@
-From ec83def06bfd3a336e92c7d266585f4fc62d7b8c Mon Sep 17 00:00:00 2001
+From c413def986d9c86f688db6ad86bc7ba755b48d39 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 09:10:04 +0000
+Date: Thu, 24 Dec 2026 09:31:22 +0000
 Subject: [PATCH] A parent follow-up pressed by mistake can be taken back
 
 One press on a live tile put a student on the Parent Follow-Up list, with
@@ -10,29 +10,28 @@ Coordinator's first hour, row 6. Waits for the owner's yes.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
 ---
- ...-top-twenty-take-off-the-follow-up-list.md | 30 +++++++
+ ...-top-twenty-take-off-the-follow-up-list.md | 32 +++++++
  .../app/teacher/teacherPanelPrefetch.js.json  |  4 +-
  .../src/app/teacher/teacherPanels.js.json     |  1 +
  .../teacher/ParentFollowUpRows.jsx.json       |  3 +
- .../teacher/StudentSupportDashboard.jsx.json  |  7 ++
+ .../teacher/StudentSupportDashboard.jsx.json  |  5 +
  src/app/teacher/teacherPanelPrefetch.js       |  4 +-
  src/app/teacher/teacherPanels.js              |  2 +
- src/components/teacher/ParentFollowUpRows.jsx | 43 ++++++++++
- .../teacher/StudentSupportDashboard.jsx       | 32 +++-----
- tests/platform/parentFollowUpUndo.test.mjs    | 80 +++++++++++++++++++
- 10 files changed, 181 insertions(+), 25 deletions(-)
+ src/components/teacher/ParentFollowUpRows.jsx | 44 +++++++++
+ .../teacher/StudentSupportDashboard.jsx       | 33 ++-----
+ tests/platform/parentFollowUpUndo.test.mjs    | 93 +++++++++++++++++++
+ 10 files changed, 195 insertions(+), 26 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-take-off-the-follow-up-list.md
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/ParentFollowUpRows.jsx.json
- create mode 100644 docs/plans/switch-ledger/src/components/teacher/StudentSupportDashboard.jsx.json
  create mode 100644 src/components/teacher/ParentFollowUpRows.jsx
  create mode 100644 tests/platform/parentFollowUpUndo.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-take-off-the-follow-up-list.md b/docs/plans/switch-ledger/notes/polish-top-twenty-take-off-the-follow-up-list.md
 new file mode 100644
-index 000000000..e27bdaaf9
+index 000000000..458174c69
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/polish-top-twenty-take-off-the-follow-up-list.md
-@@ -0,0 +1,30 @@
+@@ -0,0 +1,32 @@
 +# A parent follow-up pressed by mistake can be taken back (lane: polish top twenty)
 +
 +Box **a**, a visible change with no switch. **Waits for the owner's yes.** From row 6 of the coordinator's first hour.
@@ -45,7 +44,9 @@ index 000000000..e27bdaaf9
 +| --- | --- |
 +| Beside the student: "Mark contacted" | "Mark contacted" and "Take off this list" |
 +
-+**When it is there:** only for a student listed by that press alone. Not for a day the teacher confirmed, a note they wrote, or an integrity incident. It answers that student's presses of the last 14 days, which is what the list counts: an older follow-up, still owed, is not touched.
++**When it is there:** only for a student listed by that press alone. Not for a day the teacher confirmed, a note they wrote, or an integrity incident. It answers that student's presses of the last 14 days, which is what the list counts: an older follow-up, still owed, is not touched. If the student was pressed twice in those 14 days, once on purpose, the button takes both off.
++
++**It goes on top of** `mark-contacted-once.patch`, a fault on main in the same rows: the second press of a double click does nothing, on either button.
 +
 +**What it saves:** one new document in the collection `studentSupportEvents`, by the function that saves every support event today (`recordStudentSupportEvent`). Nothing is edited or deleted, so the first record stays. The Action Center then counts the follow-up as completed.
 +
@@ -86,26 +87,27 @@ index b94a187ce..69c33c476 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/ParentFollowUpRows.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ParentFollowUpRows.jsx.json
 new file mode 100644
-index 000000000..f91e2ad31
+index 000000000..e5546d4a8
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/ParentFollowUpRows.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"617d413319ac696b","at":"+1,43 (added)","box":"a","what":"NEEDS THE OWNER'S YES: a parent follow-up pressed by mistake can be taken back (row 6 of the coordinator's first hour)"}
++{"key":"7afd83b6cd89a45f","at":"+1,44 (added)","box":"a","what":"NEEDS THE OWNER'S YES: a parent follow-up pressed by mistake can be taken back (row 6 of the coordinator's first hour)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentSupportDashboard.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentSupportDashboard.jsx.json
-new file mode 100644
-index 000000000..3f5faa994
---- /dev/null
+index ba4a6a6ce..23bfd8655 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentSupportDashboard.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/StudentSupportDashboard.jsx.json
-@@ -0,0 +1,7 @@
-+[
+@@ -1,4 +1,9 @@
+ [
 +{"key":"661721016c812c01","at":"+132,5","box":"a","what":"NEEDS THE OWNER'S YES: a parent follow-up pressed by mistake can be taken back (row 6 of the coordinator's first hour)"},
 +{"key":"8749d131d88a5ba5","at":"+139","box":"a","what":"NEEDS THE OWNER'S YES: a parent follow-up pressed by mistake can be taken back (row 6 of the coordinator's first hour)"},
-+{"key":"a67065f43a50cd5a","at":"+343,2","box":"a","what":"NEEDS THE OWNER'S YES: a parent follow-up pressed by mistake can be taken back (row 6 of the coordinator's first hour)"},
++{"key":"bb942e5787f32148","at":"+341,2","box":"a","what":"NEEDS THE OWNER'S YES: a parent follow-up pressed by mistake can be taken back (row 6 of the coordinator's first hour)"},
 +{"key":"bce9cf894610a4c4","at":"+142","box":"a","what":"NEEDS THE OWNER'S YES: a parent follow-up pressed by mistake can be taken back (row 6 of the coordinator's first hour)"},
-+{"key":"d500b630134761e0","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: a parent follow-up pressed by mistake can be taken back (row 6 of the coordinator's first hour)"}
-+]
+ {"key":"d0361e322f4e421a","at":"+342,2","box":"d","what":"A fault mended: the second press of a double click on Mark contacted no longer marks the next family too"},
++{"key":"d500b630134761e0","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: a parent follow-up pressed by mistake can be taken back (row 6 of the coordinator's first hour)"},
+ {"key":"dd088d08fde7c75d","at":"+240","box":"d","what":"A fault mended: the second press of a double click on Mark contacted no longer marks the next family too"}
+ ]
 diff --git a/src/app/teacher/teacherPanelPrefetch.js b/src/app/teacher/teacherPanelPrefetch.js
 index 8a20ac581..6b996beb5 100644
 --- a/src/app/teacher/teacherPanelPrefetch.js
@@ -143,10 +145,10 @@ index 1baa8ad33..8205e2291 100644
  // The root administrator's screen (app/teacher/TeacherWorkspace.jsx, ./administrationView.jsx), asked for as the workspace draws for that account.
 diff --git a/src/components/teacher/ParentFollowUpRows.jsx b/src/components/teacher/ParentFollowUpRows.jsx
 new file mode 100644
-index 000000000..d38b7fb8f
+index 000000000..4f986ac0a
 --- /dev/null
 +++ b/src/components/teacher/ParentFollowUpRows.jsx
-@@ -0,0 +1,43 @@
+@@ -0,0 +1,44 @@
 +import { SUPPORT_EVENT_KIND, SUPPORT_EVENT_STAGE } from '../../platform/teacher/studentSupportSignals.js';
 +
 +/*
@@ -158,9 +160,10 @@ index 000000000..d38b7fb8f
 + * the server (nextView/waitingReads.js); its stage is not "resolved", which would also end the student's Watch Practice.
 + */
 +export default function ParentFollowUpRows({ entries, events, labelFor, onOpenStudent, record, actionButton, nowValue }) {
-+  // Of the 14 days the list counts (buildParentFollowUpCandidates): an older one, still owed, is not what this button shows.
-+  const pressesOf = ({ studentId }) => events.filter((event) => event.studentId === studentId && event.kind === SUPPORT_EVENT_KIND.PARENT_FOLLOW_UP && nowValue - Date.parse(event.createdAt) <= 14 * 86400000);
++  // What put the student on the list, of the 14 days the list counts (buildParentFollowUpCandidates): an older one, still owed, is not what this button shows.
++  const pressesOf = ({ studentId }) => events.filter((event) => event.studentId === studentId && event.kind === SUPPORT_EVENT_KIND.PARENT_FOLLOW_UP && event.stage === SUPPORT_EVENT_STAGE.TEACHER_CONFIRMED && nowValue - Date.parse(event.createdAt) <= 14 * 86400000);
 +  const onlyPressed = (entry) => !entry.confirmedProductivityDays.length && pressesOf(entry).every((event) => event.source === 'liveMonitor');
++  // A row goes as it is pressed and the next moves up under the pointer: the second press of a double click is not for them.
 +  return entries.map((entry) => (
 +    <div key={entry.studentId} style={{ borderTop: '1px solid var(--mm-border-soft)', padding: '8px 0' }}>
 +      <button type="button" onClick={() => onOpenStudent?.(entry.studentId)} style={{ border: 0, padding: 0, background: 'transparent', fontWeight: 900, cursor: 'pointer', textAlign: 'left' }}>{labelFor(entry.studentId, entry.studentName)}</button>
@@ -168,7 +171,7 @@ index 000000000..d38b7fb8f
 +        {entry.confirmedProductivityDays.length} confirmed day{entry.confirmedProductivityDays.length === 1 ? '' : 's'}
 +        {entry.completionSignals.length ? ` · ${entry.completionSignals.length} completion signal${entry.completionSignals.length === 1 ? '' : 's'}` : ''}
 +      </div>
-+      <button type="button" style={{ ...actionButton, marginTop: 6 }} onClick={() => record({
++      <button type="button" style={{ ...actionButton, marginTop: 6 }} onClick={(click) => click.detail < 2 && record({
 +        kind: SUPPORT_EVENT_KIND.PARENT_FOLLOW_UP,
 +        stage: SUPPORT_EVENT_STAGE.ACTION_TAKEN,
 +        studentId: entry.studentId,
@@ -179,7 +182,7 @@ index 000000000..d38b7fb8f
 +          completionSignals: entry.completionSignals,
 +        },
 +      })}>Mark contacted</button>
-+      {onlyPressed(entry) && <button type="button" style={{ ...actionButton, margin: '6px 0 0 6px' }} onClick={() => pressesOf(entry).forEach((event) => record({
++      {onlyPressed(entry) && <button type="button" style={{ ...actionButton, margin: '6px 0 0 6px' }} onClick={(click) => click.detail < 2 && pressesOf(entry).forEach((event) => record({
 +        kind: SUPPORT_EVENT_KIND.RESOLVED,
 +        stage: SUPPORT_EVENT_STAGE.ACTION_TAKEN,
 +        studentId: entry.studentId,
@@ -191,7 +194,7 @@ index 000000000..d38b7fb8f
 +  ));
 +}
 diff --git a/src/components/teacher/StudentSupportDashboard.jsx b/src/components/teacher/StudentSupportDashboard.jsx
-index 3a7039d97..18abda84d 100644
+index 0b62a47ed..7d2058270 100644
 --- a/src/components/teacher/StudentSupportDashboard.jsx
 +++ b/src/components/teacher/StudentSupportDashboard.jsx
 @@ -16,6 +16,7 @@ import {
@@ -222,7 +225,7 @@ index 3a7039d97..18abda84d 100644
  
    const productivityReviews = useMemo(() => namedClassSessions
      .map((summary) => ({
-@@ -334,26 +340,8 @@ export default function StudentSupportDashboard({
+@@ -332,27 +338,8 @@ export default function StudentSupportDashboard({
          <div style={cardStyle}>
            <div style={{ fontWeight: 900 }}>Parent Follow-Up</div>
            <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11.5 * var(--mm-px))', margin: '3px 0 8px' }}>Requires repeated teacher-confirmed productivity concerns; platform telemetry alone can never place a student here.</div>
@@ -233,7 +236,8 @@ index 3a7039d97..18abda84d 100644
 -                {entry.confirmedProductivityDays.length} confirmed day{entry.confirmedProductivityDays.length === 1 ? '' : 's'}
 -                {entry.completionSignals.length ? ` · ${entry.completionSignals.length} completion signal${entry.completionSignals.length === 1 ? '' : 's'}` : ''}
 -              </div>
--              <button type="button" style={{ ...actionButton, marginTop: 6 }} onClick={() => record({
+-              {/* The row goes as it is pressed and the next moves up under the pointer: the second press of a double click is not for them. */}
+-              <button type="button" style={{ ...actionButton, marginTop: 6 }} onClick={(click) => click.detail < 2 && record({
 -                kind: SUPPORT_EVENT_KIND.PARENT_FOLLOW_UP,
 -                stage: SUPPORT_EVENT_STAGE.ACTION_TAKEN,
 -                studentId: entry.studentId,
@@ -253,10 +257,10 @@ index 3a7039d97..18abda84d 100644
          <div style={cardStyle}>
 diff --git a/tests/platform/parentFollowUpUndo.test.mjs b/tests/platform/parentFollowUpUndo.test.mjs
 new file mode 100644
-index 000000000..f61fcbdd7
+index 000000000..a18452f7a
 --- /dev/null
 +++ b/tests/platform/parentFollowUpUndo.test.mjs
-@@ -0,0 +1,80 @@
+@@ -0,0 +1,93 @@
 +/*
 + * A PARENT FOLLOW-UP PRESSED BY MISTAKE CAN BE TAKEN BACK.
 + *
@@ -315,7 +319,7 @@ index 000000000..f61fcbdd7
 +  assert.equal(hasDismissedSignal({ supportEvents: [undone], studentId: 's-1', assignmentId: 'a-1' }), false);
 +});
 +
-+const helper = (name, events) => new Function('events', 'SUPPORT_EVENT_KIND', 'nowValue', `${rows.match(/const pressesOf = [\s\S]+?const onlyPressed = [^\n]+/)[0]}\nreturn ${name};`)(events, KIND, now);
++const helper = (name, events) => new Function('events', 'SUPPORT_EVENT_KIND', 'SUPPORT_EVENT_STAGE', 'nowValue', `${rows.match(/const pressesOf = [\s\S]+?const onlyPressed = [^\n]+/)[0]}\nreturn ${name};`)(events, KIND, STAGE, now);
 +
 +test('offered for a press on Live Class only: never for a confirmed day, a note, or an integrity incident', () => {
 +  const offered = (events, days = []) => helper('onlyPressed', events)({ studentId: 's-1', confirmedProductivityDays: days });
@@ -323,6 +327,9 @@ index 000000000..f61fcbdd7
 +  assert.equal(offered([pressed], ['2026-12-08']), false);
 +  assert.equal(offered([pressed, { ...pressed, id: 'n-1', source: 'teacherNote' }]), false);
 +  assert.equal(offered([pressed, { ...pressed, id: 'i-1', source: undefined, evidence: { incidentId: 'i-1' } }]), false);
++  const contacted = { ...pressed, id: 'c-1', stage: STAGE.ACTION_TAKEN, source: 'supportDashboard', createdAt: at(9 * 1440) };
++  assert.equal(offered([pressed, contacted]), true, 'a contact nine days ago does not take the way back away');
++  assert.deepEqual(helper('pressesOf', [pressed, contacted])({ studentId: 's-1' }).map((event) => event.id), ['e-1']);
 +  assert.match(rows, /\{onlyPressed\(entry\) && <button/);
 +});
 +
@@ -331,6 +338,16 @@ index 000000000..f61fcbdd7
 +  assert.deepEqual(helper('pressesOf', [pressed, old, other])({ studentId: 's-1' }).map((event) => event.id), ['e-1']);
 +  assert.deepEqual(buildParentFollowUpCandidates({ supportEvents: [old], nowValue: now }), [], 'and the list does not count it either');
 +  assert.match(dashboard, /<ParentFollowUpRows [^>]*nowValue=\{nowValue\}/);
++});
++
++test('the second press of a double click does nothing: the next student has moved up under the pointer', () => {
++  const press = rows.slice(0, rows.indexOf('}>Take off this list</button>')).split('onClick={').pop();
++  const taken = (detail) => {
++    const recorded = [];
++    new Function('record', 'entry', 'pressesOf', 'SUPPORT_EVENT_KIND', 'SUPPORT_EVENT_STAGE', `return ${press}`)((event) => recorded.push(event), base, () => [pressed], KIND, STAGE)({ detail });
++    return recorded.length;
++  };
++  assert.deepEqual([0, 1, 2, 3].map(taken), [1, 1, 0, 0], 'the keyboard counts no clicks');
 +});
 +
 +test('the list and the button read the same events', () => {
