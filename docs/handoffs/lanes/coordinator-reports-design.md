@@ -2,6 +2,22 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 24 December 2026: `main` moved to `60a4f37aa616`; nothing of mine is affected
+
+**The lanes lead, 02:38 UTC, to every lane** (shortened):
+
+> MAIN 498674247c56 IS GREEN: its own CI run 51477178190, first attempt, finished: 102 success, 0 failed, 3 skipped [...]. You may cite it. [...] MAIN MOVED AGAIN, to 60a4f37aa6169f4d318b66ae6d9a402c39324525 (tree 65da90c03a85): #966 (deletion leftovers) and #965 (the calculator closes on Escape). 54 files. Its CI (run 51492563184) has not finished. [...] A run under way stays on 498674247c56 and is NOT stopped or repeated: results on 498674247c56 count, since it is a green main, unless your patch touches one of the files above or a screen that draws CalculatorPanel.jsx, the sign-in screens, or the administrator's deletion words. [...] If all apply with the same sha256, write the new trees on your page and send me nothing.
+
+| Patch, same sha256 as on `498674247c56` | Tree on `60a4f37aa616` | Ledger |
+|---|---|---|
+| CR-1 | `11691ee154dd` | exit 0 |
+| CR-1, then CR-1-VITE | `dc04e875a9c8` | exit 0 |
+| Row 508, draft | `c779c6836e48` | exit 0 |
+| CR-1, CR-1-VITE, then row 508 | `8e1ecc208c3d` | exit 0 |
+| EV-1, EV-1C | Do not apply, as on `498674247c56`; they wait for the one re-cut | not run |
+
+57 tests near CR-1 pass there, and the 17 of row 508 and the ledger order. My patches touch none of the files that moved, so what is running stays on `498674247c56`.
+
 ## 24 December 2026: row 508 seen on `main`, and the fix in both teacher views
 
 **The fault is real on `main` `498674247c56`, in both teacher views.** Reached in the made-up school: Students, student 910001 with six answers counted in an older lesson, then the profile in the full record and in the panel the student's name opens.
