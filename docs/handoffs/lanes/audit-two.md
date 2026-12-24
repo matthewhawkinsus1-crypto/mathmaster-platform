@@ -4,6 +4,9 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| PATH-BANK-REGRESSION-TOLERANCE.on-df50a21a8 `050909196cae…`, on SIMILAR-PROBLEM | **TAKE**, once the owner says yes (stricter marking). One paragraph of its note must be put right |
+| PATH-BANK-DOMAIN-RANGE-LABELS.on-df50a21a8 `d62fd23b6659…` | **TAKE**, once the owner says yes to the two labels |
+| LIVE-CHALLENGE-LEVEL-NOT-ASKED.on-df50a21a8 `09f6da0e96bd…`, on the labels patch | **TAKE**, once the owner says yes. One paragraph of its note must be put right; deploy only with no round open |
 | ASVAB-WATER-LEVEL `44d725914052…` | **TAKE**, once the owner says yes to the words |
 | ASVAB-2, 3, 5 and 6 AFTER-959 (`bcfeaf10e2fd…`, `fae0d470b3e6…`, `0a7d24806d8b…`, `8db7c0394dbc…`), in order on ASVAB-1 `81a3d17c6556…` | **CONFIRMED**, each; the owner's yes as before |
 | WHOLE-BANK-CHECKER-AFTER-959 `b318da299906…` | **CONFIRMED**, but **not to land yet**: its own test is red until ASVAB-WATER-LEVEL is in and one answer is recorded again |
@@ -121,6 +124,67 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## The survey lane's three cuts on `df50a21a8c9c`: TAKE, each once the owner says yes
+
+**Covers:** `claude/lane-answer-checker-survey` at `0f1c50201`, base main `df50a21a8c9c`. All trees rebuilt here and the same as the lane's; ledger 0; `switchLedger.test.mjs` passes on each.
+
+| Patch | sha256 | Tree |
+| --- | --- | --- |
+| PATH-BANK-REGRESSION-TOLERANCE, on SIMILAR-PROBLEM (`0e02b5f95318`) | `050909196caec9ed4d009f9717abe2a74fb284b744098901fa075a19917fad2a` | `8ffd5f404fad` |
+| PATH-BANK-DOMAIN-RANGE-LABELS, alone | `d62fd23b6659e27049e2db869c1689e71d5968266b7c3c04e168cce7b6a05e34` | `955b4156e917` |
+| LIVE-CHALLENGE-LEVEL-NOT-ASKED, on the labels | `09f6da0e96bdeecfe8e842cb9bd7b55a6c76f58e03beaed388625c139d562423` | `37590522ec8f` |
+
+The first and second both write the release identity, so whichever lands second is cut again.
+
+### The regression settings
+
+The three settings on the four families are the same lines as in the cut I took. #959 reworded the questions, so I measured again, with my own line fit and the server's marker:
+
+| 556 versions of the five places changed or already set | Before | After |
+| --- | --- | --- |
+| The right line, exact or rounded to 2 or 3 places | all right | **all right** |
+| Rounded to 1 place, the seven-point version, 96 versions | wrong | wrong, as today: main already sets this one |
+| Rounded to 1 place, the others, 460 versions | right | **right** |
+| A line through the first and last points only | 456 marked right | **0** |
+| One point left out | 1,348 of 2,204 marked right | **0** |
+
+1,008 nearby tests, 0 fail.
+
+**Put right in its note, when it is next cut:** the paragraph that begins "So it also closes a gap". It says 95 worked examples stated a number "the question accepted". That was counted with My Math Path's marker, and My Math Path shows no worked examples. The marker used where they show accepts none, before or after.
+
+### The two labels
+
+"Reasonable domain" and "Reasonable range" become "Reasonable domain of t" and "Reasonable range of V", in one version of one question. I built the keypad for all its boxes before and after: those two offered x and y only, and now offer t and V as well. No other box changes. The prompt, the answer and the marking are the same.
+
+### Live Challenge asks for no level
+
+I had not read an earlier cut, so I read this one whole.
+
+**What it does.** Every round has always given a family's easiest version. Now the round's own seed picks among the versions. I drew the whole bank both ways:
+
+| Looked for | Found |
+| --- | --- |
+| Draws that change where a level is named, as My Math Path, Tests, the retest and Corrections always do | 0 |
+| Exam simulation draws that change | 0 of 6,528 |
+| Families without versions, drawn differently | 0 |
+| Rounds given a version a student could not answer | 0 of 7,812 |
+| Second Chance rounds that come back as another kind of version | 0 of 1,692 |
+| Easier families that can now give a DOK 3 question | 52, as its note says |
+
+**A Test question in a game: I looked hardest here, as asked.** All four places still read through main's guard, and the new draw takes what the guard returns. The 13 emulator tests of the guard pass; with the guard taken out, 3 go red. One thing neither main nor this patch looks at: the guard reads the question, not each version inside it. No version in any bank names a role of its own, so nothing gets past today.
+
+**Also run:** 60 emulator tests of Live Challenge, 0 fail; 3,656 nearby tests, 0 fail; the 17 plain checks. My own faults, each red: a graded answer that forgets the original round; versions that cannot be answered let in; "no level" read as level 0 again.
+
+**One existing test is edited,** `pathBankSeed.test.mjs`. With main's own copy, 20 of its 21 tests pass and one is red, at that place. The question is right and the old lines read the wrong list of options. Every assertion stays, so it is as strict as before.
+
+**Put right in its note:** it says the server never shuffles a box's own options. Main has done so since 23 December: the right option moves in 277 of the 313 such boxes in the two Algebra banks.
+
+**For the owner, with the yes:** rounds will vary in difficulty, and a teacher who picked short rounds can meet a DOK 3 question, given at least 90 seconds.
+
+**At the deploy:** a round open at that moment could be marked against another version. Its note gives the operator a read-only check to run first. That step must not be skipped.
+
+**Not run here, for all three:** the whole platform suite on these trees, all emulator suites, CI's browser jobs, first load.
 
 ## Main is `df50a21a8c9c`: what applies, the joined suite, and the checker lane's cuts
 
