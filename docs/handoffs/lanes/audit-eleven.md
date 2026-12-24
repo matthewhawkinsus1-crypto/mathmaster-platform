@@ -5842,6 +5842,14 @@ screen after both are live.
 **Not checked in this round:** anything in a browser; two presses at once beyond the lane's emulator test; a
 full suite; builds of the Home and My Math Path cuts on this base.
 
+## Sign-in off: the lane's counts, 24 December
+
+The teacher view lane reports, on the fixed version (its tree `1fe8b284b2d2`, everything of its own on the
+landing base): account merge 16 passed and student deletion 78 on the emulator, 0 failed, the same counts as
+my own run; the whole rules suite 483 passed, 0 failed; first load 0 bytes on all three pages. **The rules
+part (`db00024e29e2c387…`) is therefore TAKE.** The server and screen parts still wait on the full suite,
+which is queued. I have not rebuilt `1fe8b284b2d2`.
+
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
 From the integrator, after a step name with a colon and a space reached a landing file unseen (invalid YAML: the
