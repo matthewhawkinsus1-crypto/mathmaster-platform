@@ -2,6 +2,19 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-24, 11:00 UTC: the other double clicks, two patches for main
+
+By the lead's order: reported first, then cut. Main `96734c77e0d3`, rig `ea9fbd901`. Faults on main; no word changes; nothing of the owner's to answer.
+
+| Patch | sha256 | Tree | What it mends |
+| --- | --- | --- | --- |
+| `support-cards-one-press`, on top of `mark-contacted-once` | `f280d896f38185b9cd26dbc2bd39b7a3d13daf79c395f7d2752d4922bce3cad9` | `2c4e72a989a2` | a double click on the seven other card buttons; three of them also acted on the next student |
+| `save-contact-once` | `76b731996c833f5a2e9138e5ade74de2fe76c5e2e6eff94a7a7a703ac643263b` | `10b9b3772c53` | two contacts saved for one |
+
+Browser check, both views: main 7 and 5 wrong, patched 0. First load 0, 0, 0 each. Ledger exit 0. With audit three.
+
+**The full platform suite** is running on all six first-hour patches together on this main, tree `2660b7125bd3`. A first start was stopped within minutes: its joined ledger record was not joined.
+
 ## 2026-12-24, 10:45 UTC: the first hour on main `96734c77e0d3`; the full suite is clean
 
 **The full platform suite** on the four first-hour patches together, main `df50a21a8c9c`, tree `a9a181a3c50d`: **22,917 tests, 22,915 pass, 0 fail, 2 skipped** (they need an emulator); `tests/tools` 2,035 of 2,035; plain checks, builds, lint and ledger exit 0.

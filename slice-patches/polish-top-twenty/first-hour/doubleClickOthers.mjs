@@ -1,6 +1,6 @@
 // A double click, as a hand makes it, on every other button of classic Home's Student Support cards, and on "Save contact":
 // how many records it saves, and for how many students. Made-up school; three rows on a card are added in the page's memory.
-// Run as firstHour.mjs is. Exit 1 while any double click saves more than one record.
+// Run as firstHour.mjs is; VIEW=new for the cards in the new view. Exit 1 while any double click saves more than one record.
 import path from 'node:path';
 const { newSchoolContext } = await import(path.join(process.env.RIG_TREE, 'tests/browser/teacherWorkflow/schoolClock.mjs'));
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE);
@@ -31,6 +31,13 @@ const start = async () => {
   await more(page, true);
   await page.goto('http://127.0.0.1:5188/tests/browser/teacherWorkflow/index.html?reset=1&weeklyPath=ok&gradeExport=scale&conduct=1&p3StartMin=20&toReview=1&parity=1');
   await page.getByRole('button', { name: 'Parent follow-up', exact: true }).first().waitFor(); await page.waitForTimeout(1500);
+  if (process.env.VIEW === 'new') { // the same cards, on To review
+    await page.getByRole('button', { name: /try the new teacher view/i }).click(); await page.locator('nav[aria-label="Teacher places"]').first().waitFor({ state: 'attached' }); await page.waitForTimeout(1500);
+    const chooser = page.locator('.tn-class__select'); await chooser.selectOption(await chooser.locator('option').filter({ hasText: /Algebra II — Period 3/ }).first().getAttribute('value')); await page.waitForTimeout(1500);
+    await page.locator('nav[aria-label="Teacher places"] [data-place="grading"]').locator('visible=true').first().click(); await page.waitForTimeout(700);
+    await page.locator('nav[aria-label$=" screens"] button').filter({ hasText: /^To review$/ }).first().click(); await page.waitForTimeout(2500);
+    await page.locator('summary').filter({ hasText: 'Productivity review and notes' }).click(); await page.waitForTimeout(1500);
+  }
   return page;
 };
 const history = async (page) => page.locator('details').filter({ has: page.locator('summary', { hasText: 'Recent support history' }) }).last()
@@ -51,7 +58,7 @@ for (const [card, name, words] of [
   if (process.env.WHERE) console.log(saved.map((s) => `        ${s.slice(0, 200)}`).join('\n'));
   await page.context().close();
 }
-{ const page = await start();
+if (process.env.VIEW !== 'new') { const page = await start();
   await page.locator('nav.mm-dashboard-nav').getByRole('button', { name: /Parent Contacts$/ }).first().click(); await page.waitForTimeout(2500);
   const student = page.locator('form select').first(); await student.selectOption({ index: 1 }); await page.locator('form textarea').last().fill('Spoke with the family.');
   await twice(page, page.getByRole('button', { name: 'Save contact' }));

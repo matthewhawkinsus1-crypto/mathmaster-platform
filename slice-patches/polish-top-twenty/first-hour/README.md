@@ -9,6 +9,9 @@ Base: main `96734c77e0d3` (tree `445bad634391`, its own CI green). Rows are thos
 | 3 | `gradebook-keeps-its-lesson.patch`, row 10 | `26b0d27b17d47c66b26a3c71bf9330acd6468850f58acda539755b0f3388db53` | `8322d5dc890bfb302b88cc4c5dbbbb6f732f1b85` | the owner's yes |
 | 4 | `contact-closes-its-follow-up.patch` | `d0a0b423989b312d3a0eda914bdf72918c53d4bf8fa3c4ee34a28f02c25d0c18` | `dfb3d9f78b33b98d29099ee1d947c8806311faeb` | the owner's yes |
 | | all four, in this order | | `4101b591505e55bd836c7c0ac1e6fe892fad531a` | |
+| | **Faults on main, no word changed:** | | | |
+| 1a | `support-cards-one-press.patch`, **on top of 1** | `f280d896f38185b9cd26dbc2bd39b7a3d13daf79c395f7d2752d4922bce3cad9` | on 1: `2c4e72a989a23640148a92c120be74bfd8798ae9` | nothing of the owner's |
+| 1b | `save-contact-once.patch` | `76b731996c833f5a2e9138e5ade74de2fe76c5e2e6eff94a7a7a703ac643263b` | `10b9b3772c53288b109b83e8dc3a597b4e625df3` | nothing of the owner's |
 | | row 13 | | | **none needed: #928 mended it, and it is on main** |
 
 Patches 3 and 4 were cut again for this main. Row 10: its ledger record only, the code line for line the same (it was `e97be90828d1`). The contact patch: also a change audit three asked for (it was `f7fbff3d1e21`: do not take it).
@@ -55,22 +58,28 @@ Found by audit three; `mark-contacted-once.patch`, by the lead's order. The stud
 
 **The other buttons there, and "Save contact":** next section.
 
-## The other double clicks: what a teacher sees on main (no patch yet)
+## The other double clicks: two faults on main, mended
 
-`doubleClickOthers.mjs`, main `96734c77e0d3`, classic Home. In the new view the same cards stand on To review. Two presses a fifth of a second apart; the stand-in database answers after half a second, as a server does.
+`doubleClickOthers.mjs`, main `96734c77e0d3`: classic Home, and with `VIEW=new` the same cards on To review. Two presses a fifth of a second apart; the stand-in database answers after half a second, as a server does.
 
-| Card | Button | A double click today |
+| Card | Button | A double click on main |
 | --- | --- | --- |
-| Integrity Review | **Close review** | **closes the next student's review too.** While a review is open, TEAMS Sync does not raise a lower grade typed into TEAMS; closed, it may |
+| Integrity Review | **Close review** | **closes the next student's review too.** The card says that while a review is open, TEAMS Sync does not raise a lower grade typed into TEAMS |
 | Integrity Review | **Dismiss** | dismisses the next student's pattern too |
 | Productivity Review | **Dismiss / legitimate** | dismisses the next student's session too |
-| Integrity Review | Log for review | the same student's review is logged twice |
-| Watch Practice | Check-in done | two check-ins in the history for one |
-| Watch Practice | Observed, okay | "concern resolved" twice for one |
-| Productivity Review | Observed off-task | once here: the page moved from under the pointer. The button has no guard, so it is not safe, only lucky |
+| Integrity Review | Log for review | the same review logged twice |
+| Watch Practice | Check-in done; Observed, okay | the same record twice (classic; not tried in the new view, where the list was empty) |
+| Productivity Review | Observed off-task | twice in the new view; once in classic, only because the page moved from under the pointer |
 | Parent Contacts | **Save contact** | two contacts in the family's history |
 
-Nothing on the page says that a second student was touched.
+Nothing on the page says so.
+
+- **`support-cards-one-press.patch`:** one guard on the section that holds the cards takes the first of a run of quick clicks. One file, `StudentSupportDashboard.jsx`. So that the first load does not grow, the note form and "Save group" below say the same things shorter; tests hold what each saves, the same on main and here.
+- **`save-contact-once.patch`:** while a contact is being saved, a second press does nothing; a failed save can be pressed again. One file, `ParentContactCenter.jsx`.
+- **With both:** all eight buttons act once, both views; 0 wrong. Before: 7 wrong in classic, 5 of 5 tried in the new view.
+- Own tests: 5 and 3; on main 2 and 1 red; each break red. Ledger exit 0. First load 0, 0, 0 for each.
+- **What it costs a teacher:** two quick single presses in one place, one for each of two students, count as one double click, so the second is not taken. They press again.
+- **Landing order:** 1, then 1a. 1b is free. When 1a is on main, row 6 needs its ledger record cut again (`StudentSupportDashboard.jsx.json`); when 1b is, the contact patch does (`ParentContactCenter.jsx.json`). Their code goes on as it is.
 
 ## Row 13: mended by #928
 
@@ -88,7 +97,7 @@ Position of the student's name in the window, on main `df50a21a8c9c` and on `967
 | First load by content, names still: sign-in, student home, teacher home | `96734c77e0d3` | once 0, 0, 0 (on `df50a21a8c9c`); row 6 on it 0, 0, -14; row 10 0, 0, 0; contact 0, 0, 0; all four 0, 0, -14 |
 | **Full platform suite, four shards** | `df50a21a8c9c`, all four together, tree `a9a181a3c50d` | **22,917 tests, 22,915 pass, 0 fail, 2 skipped** (they need an emulator); `tests/tools` 2,035 of 2,035; plain checks, builds, lint, ledger exit 0 |
 
-**What the full suite does not cover:** the contact patch as it is now. It ran with the earlier cut, `f7fbff3d1e21`. The new one: 1,081 tests of the teacher screens it touches, all green. The full suite was not run on `96734c77e0d3`.
+**What the full suite does not cover:** the contact patch as it is now. It ran with the earlier cut, `f7fbff3d1e21`. The new one: 1,081 tests of the teacher screens it touches, all green. **Running since 11:00 UTC on `96734c77e0d3`:** the full suite on all six patches together, ledger joined, tree `2660b7125bd3c705235ed69aed69b807554fc96f`.
 
 **Existing checks edited: none.** Not run: CI's browser jobs on these patches; the emulator suites.
 
