@@ -35,7 +35,11 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 | `PRECALCULUS-F5-PIECEWISE` | on PRECALCULUS-F3B, not on the waves: step and piecewise graphs, on the screen and on paper | delivered; full run clean; audit eight: TAKE while the switch is off. Owed before NEW_COURSES goes on: the "two heights" sentence could name an open dot, and two buttons lost the keyboard's place; both are fixed in PRECALCULUS-F5B, in its full run. Audit ten: TAKE; one more test asked for, written for the next patch |
 | `PRECALCULUS-F5B-PIECEWISE-FIXES` | on PRECALCULUS-F5: the two things audit eight asked for | delivered; full run clean; audit eight: TAKE, nothing owed |
 | `PRECALCULUS-F4-WAVES` | on PRECALCULUS-F5B with the privacy test's patch: sine and cosine graphs, on the screen and on paper; ten example questions | delivered; full run clean; audit ten: TAKE, nothing owed; audit eight: TAKE, nothing owed. What both raised is in PRECALCULUS-F4B-GRID-ON-A-PHONE |
-| `PRECALCULUS-F4B-GRID-ON-A-PHONE` | on PRECALCULUS-F4: the numbers on a wave's and a piecewise graph's grid are 12 px or more on a phone, and three lines nothing tested are tested | delivered; full run clean; audit ten: TAKE, and the one test it raised is added; with audit eight |
+| `PRECALCULUS-F4B-GRID-ON-A-PHONE` | on PRECALCULUS-F4: the numbers on a wave's and a piecewise graph's grid are 12 px or more on a phone, and three lines nothing tested are tested | delivered; full run clean; audits eight and ten: TAKE on b8c6e0b7818a; the test both asked for is added in the present cut (2393a480533e), tests only |
+
+**24 December, the owner's yes to merge all six grading patches (Q510)**, recorded on the spine's decisions page; the lead lands them in their turn.
+
+**24 December, ROW-609-MASTERY-RECORD-WORDS** (Q502: "With My Path and tests: 100% · Secure"): built on the firm base in `slice-patches/`, before its claim was answered. No full run and no audit yet: both wait for the lead's word.
 
 **24 December, cut again for main after polish set A:** the lighter Home (the owner's yes, Q468), rows 40 and 573 and the bracket fix are in `slice-patches/after-set-a/`, with the same program lines. Land those, not the cuts above. Their full run is clean (23,300 tests, 0 fail). The simplified-fraction box (`GRADER-FUNCTION-POWERS-IN-FRACTIONS`) is there too, as number 6: its own full run is clean, and audit ten takes it. Audit ten takes all of them. Rows 40, 573, the brackets and the fraction box still need the owner's yes.
 

@@ -28,7 +28,7 @@ The checks and sizes below are on the base before, `c8c7f3daa0b0`.
 
 6 is new. Audit ten: take, and take for 1 to 5 once the full run on 5 is clean. Its suggested test is now in 6. Its own page is `../GRADER-FUNCTION-POWERS-IN-FRACTIONS.md`; its program lines are the same there and here.
 
-**The owner's yes.** 1: yes, Q468. 2 and 3: what they do, Q365; the merge is a later question. 4, 5 and 6: none yet.
+**The owner's yes.** All six: yes to the merge, Q510 (24 December), as recorded on the spine's decisions page. They land in their turn, in this order.
 
 | Check | Result |
 |---|---|
