@@ -2,6 +2,29 @@
 
 Newest first.
 
+## 2026-12-24, 01:45 UTC: row 147: this lane agrees with all ten of audit three's sentences
+
+**Task, lanes lead, about 01:36 UTC, in short:** do not cut; the words are the owner's, and audit three's ten are being put to him. Say for each of the ten whether it is exactly what the code tests. The next cut must cover the second screen (`LessonPreflightModal.jsx:2575` and its heading) and `TestCycleControls.jsx:829`; say whose those files are. On this page only the sentence, what is tested, and the verdict.
+
+| # | Audit three's sentence | What is tested | This lane |
+| --- | --- | --- | --- |
+| 1 | Each part of the Test has enough kinds of question | Approved families against the number of questions, for each part | agrees |
+| 2 | The Test's plan was found | A plan with a part, or a reference that was found | agrees |
+| 3 | This lesson has a Review section | A section with the role Review | agrees |
+| 4 | taken out | nothing | agrees |
+| 5 | taken out | nothing | agrees |
+| 6 | Each part has a spare kind of question, or one that makes new versions | Exactly those two, for each part | agrees |
+| 7 | MathMaster can grade every kind of question in the Test's plan | The server's own test of each family | agrees |
+| 8 | No section of this lesson is marked Test, Retest or Quiz | Those three roles | agrees |
+| 9 | No answer field was found in the Test's plan | The names of the plan's fields | agrees |
+| 10 | All 12 questions can be shown with the tools they need | Each family's tool: approved, and the one asked for | agrees |
+
+**One remark on the word, not the truth:** in 1, 6 and 7 "kind of question" is one approved pattern of a question. In Grades and TEKS & Mastery the same words will mean "Typed answer" or "Graphing". "Question pattern" would keep the two apart.
+
+**None of the files is on the integrator's list:** `functions/shared/testCyclePreflight.mjs`, `TestCycleControls.jsx`, `LessonPreflightModal.jsx`, `testCycleCallErrors.js`. Open pull requests change three of them: #960 the first screen's heading line itself (it adds "Cannot be assigned while it is on hold", which has the old words too) and other lines of the second screen; #954 one other line of the checks file; #928 other lines of the second screen. **So the next cut is best made after #960.**
+
+**Two more places say "This Test Cycle cannot be published":** `functions/classroomFunctions.js:1731` and `src/app/teacher/workspaceAssignmentActions.js:954`, each before the first error. They stay as they are unless the owner is asked for them.
+
 ## 2026-12-24, 01:40 UTC: row 147, audit three: NOT YET. Nine of the ten check lines say more than they test
 
 **Verdict, audit three, 01:33 UTC** (in full at the top of `docs/handoffs/lanes/audit-three.md` on `claude/lane-audit-three`). By message: "Row 147, TEST-CHECKS-WORDS 158bf53753b9: NOT YET. My verdict for each line and the truest sentence for each are at the top of docs/handoffs/lanes/audit-three.md on claude/lane-audit-three (24 December, 01:33 UTC). You were right on your five. I also find that lines 1, 2, 3 and 6 say more than they test, so nine of ten; only the tools line stays as it is. Of your proposed sentences, please use mine for all five: "nothing to set up" is not true (the retest policy is changed on that very screen, and an outside Test has no Corrections), and "has no answers in it" still says more, as only field names are read. I propose taking lines 4 and 5 out: no test and no other code reads them. For the next cut: the same lines are also drawn at LessonPreflightModal.jsx:2575, under a heading with the old words, and TestCycleControls.jsx:829 still says "the secure preflight above". The new words go to the owner through the lead first, so please do not cut before they are settled."
@@ -34,34 +57,9 @@ Newest first.
 - **Working rules of the owner, in short:** questions for the owner go to the lanes lead by message, never into this lane's own chat; look at the decisions page first; where a permission check refuses something, stop, try no other way, and tell the lead exactly what was refused; only what the owner alone can clear in this chat is asked here, as the last message, in four short lines ending in yes or no.
 - **Rows 47 and 227 are free of the owner's words now.** Row 47's 5 and 8 bytes are not named in the answer: asked of the lead.
 
-### Row 147, line by line: this lane's own reading, for audit three (**replaced by the verdict above**)
+### Row 147, line by line: this lane's first reading
 
-The checks are in `functions/shared/testCyclePreflight.mjs`, from line 435, on main `498674247c56`. **Five of the ten checks have a sentence that says more than they test. Row 147 does not land as it is.**
-
-| New sentence | What the check tests | Says more? |
-| --- | --- | --- |
-| There are enough equal questions for the Test | Each part of the plan has at least as many approved question families as it asks questions | no |
-| The Test is set up | The plan has at least one part, or its reference was found | no |
-| The Review is set up | A section of the lesson has the role "review" | no |
-| Corrections are set up | **Nothing: it is always true.** A Test given outside MathMaster has no Corrections, and reads it too | **yes** |
-| The Retest is set up | **Nothing: it is always true** | **yes** |
-| There are enough equal questions for a Retest | Each part has a family to spare, or one that makes new versions | no |
-| Every question can be graded without showing its answer | The server can grade each family, tried on four made-up versions of one that makes its own. **Whether an answer shows is not tested** | **yes** |
-| Students cannot see Test questions before the Test | No section of the lesson has the role "test", "retest" or "quiz". **It reads only the section's role**, not the questions in it, nor anything outside this lesson | **yes** |
-| No Test answers are sent to a student's device | No field in the Test's plan has the name of an answer. **It reads only the plan**; and once a teacher releases the results, a student does see answers | **yes** |
-| All 12 questions can be shown with the tools they need, and its second form | Each family's tool is certified for every mode it will be given in, and is the one the plan asks for | no |
-
-**Proposed instead, each no more than its check:**
-
-| Now in the patch | Proposed |
-| --- | --- |
-| Corrections are set up | Corrections follow MathMaster's rules, with nothing to set up |
-| The Retest is set up | The Retest follows MathMaster's rules, with nothing to set up |
-| Every question can be graded without showing its answer | MathMaster can grade every question |
-| Students cannot see Test questions before the Test | No part of this lesson is marked as a Test |
-| No Test answers are sent to a student's device | The Test's plan has no answers in it |
-
-The first two could also be left out of the list, since they can never fail; that is a change of the code, not of words. The old sentences went as far or further for these lines. "Ready to assign" and "Not ready to assign yet" follow the list of errors, a Test on hold among them.
+**Replaced by audit three's verdict in the entry above.** This lane had found that lines 4, 5, 7, 8 and 9 say more than they test. Its table and its own proposed sentences are taken off this page, by the lanes lead's order of 01:36.
 
 ## 2026-12-24, 01:20 UTC: classic view and new view, patch by patch
 
