@@ -2,6 +2,30 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Sign-in where storage is refused, joined over the password reset: TAKE once the owner says yes (24 December 2026, 01:00 UTC)
+
+**Covers:** `sign-in-storage-refused-over-password-reset`, `claude/lane-review-teacher-first-hour` at `fc436aefe`, sha256 `cc5e9a377d01`. Base: main `5083a3cd6aac`, then in order `sign-in-no-firebase-text` `21b79b2b11f3`, `sign-in-numeric-error-code` `4f27de66ba39`, `teacher-form-after-failed-sign-in` `314d15b9a377`, `slow-sign-in-way-on` `616cca50b6b4`, `password-reset-no-connection` `768b568bc2a4`. Trees from scratch, the lane's: the five `361af5a799fa`, with this one `590f914caf28`. Ledger 0 over main and over the five.
+
+- **The claim holds:** no line of `src` differs from `be522d925339`, which audit one took. Only the joined ledger record and a stand-in window in two of the lane's own tests are new. I read the code too.
+- **The lane's question, tests or module? The tests.** The product always has a window. A module that bears having none would hide a wrong import of it into server code, and would change audited code for a test's sake. Both tests are as strict as before: with the no-connection branch out, and with ten seconds made seventy, they go red. Without the window all four fail before they can check anything.
+- **1,608 related tests** on the six pass, none skipped. **My breaks, each red:** only one of the two storages stood in for; the sentence shown when only the short-lived storage is refused; the sentence never shown; a stand-in that cannot list its keys; the stand-in not loaded by `main.jsx`.
+- **Built and driven,** at 1366 by 768, behind the block, four kinds of browser: ordinary; both storages refused; both absent; only the short-lived one refused. With the patch the sentence shows in the second and third only, in place of "Keep me signed in"; the ordinary screen is unchanged. No page error in any.
+- **Order in the built site.** The stand-in ends up in the main file, and the sign-in service's file runs before it. I recorded every refused read: two, both the stand-in's own. So nothing reads storage first today. No test holds that of the built site; the lane's test reads the source only. Raise only.
+- I could not sign in for real behind the block. That the server's yes is then kept for as long as the page is open rests on audit one's reading and the lane's journeys.
+
+**First load by content, against `5083a3cd6aac`**
+
+| Set | Sign-in | Student Home | Teacher Home |
+| --- | --- | --- | --- |
+| the five | +181 | +181 | +181 |
+| the six | **-757** | **-776** | **-782** |
+
+The sixth makes it smaller, not larger: three small sign-in files now go into the main file, and it packs better. Nothing moved out of sight to a later file.
+
+**`slow-sign-in-way-on`** is now `616cca50b6b4`; I had taken `e358e2bdfa46`. Only its note and two comments moved, and the note now says what I had asked the owner to be told: it can sign out another open tab.
+
+**For the owner:** the words "This browser is not keeping you signed in. You will need to sign in again if you close or reload this tab.", and the yes each of the other five still needs. **The lane's:** full suite, sign-in journeys and browser jobs on the six.
+
 ## Three question editor patches in one file: CONFIRMED (24 December 2026, 00:54 UTC)
 
 **Covers:** `EDITOR-THREE-TOGETHER`, `claude/lane-polish-fixes-assignments-library` at `bee39e7e5`, sha256 `c5e46b44e995`, on main `5083a3cd6aac`, the newest. Tree from scratch, by `git am`, `19e786584b84`: the lane's. Ledger 0.
