@@ -18,6 +18,7 @@ All three were seen on main first, in both teacher views, 1366 by 768 and 390 by
 - **First load of the three together: 0 bytes on all three pages.** Row 29's first form imported the app's own lists of names and added 18 bytes to student Home and 31 to teacher Home, so it carries its own small list; a test holds that.
 - Row 29's second place, the details of one question, is held by the test and was not read on a screen.
 - No server function, rule or index. **Running, no result yet:** four teacher browser jobs, then the platform suite and lint, on the three together. **No audit has read them.**
+- **The lead, 11:17 UTC, in short:** the three questions are O69 (row 16), O70 (row 21) and O71 (row 29). Audit one reads them; the full hashes, trees and page are sent to it. The run counts go to the lead when they end.
 
 **How they join:** all three go on the approved ten and PACING-THREE-PHRASES by plain `git am` (tree `a6f7d7132b19`, ledger 0).
 
