@@ -71,6 +71,7 @@ export const WRAPPED = Object.freeze([
   'startMyMathPathSession', 'submitModelingLab', 'suggestMyGoals', 'submitPathResponse', 'updateMyMathPathMasteryFromEvidence', 'withdrawQuestionFromPathBank',
   // functions/accountsFunctions.js: thirty callables and the shared-controls trigger.
   'absorbSharedStudentControls', 'assignStudentToTeacher', 'backfillRecordAuthorization', 'combineStudentAccounts', 'createStudentAccount',
+  'finishAccessMoves',
   'issueClassJoinCode', 'listAdminAuditLog', 'listClassJoinCodes', 'listClasses', 'listSignInAccess',
   'lockPreproductionResetForProduction', 'migrateAssignmentPrivacy', 'migrateClassesFromPeriods', 'migrateStudentAssignmentOverrides', 'permanentlyDeleteStudent',
   'resetPreproductionTestData', 'resetStudentPasscode', 'resolveSignedInRole', 'saveClass', 'setAssignmentOverrideStorage',
@@ -190,7 +191,7 @@ test('every deployed function, its kind, and whether it runs under the request w
   assert.deepEqual(byKind, {
     callable: { functions: 253, wrapped: 253 },
     event: { functions: 9, wrapped: 8 },
-    schedule: { functions: 16, wrapped: 16 },
+    schedule: { functions: 17, wrapped: 17 },
     https: { functions: 3, wrapped: 1 },
   });
   assert.deepEqual(report.filter(({ wrapper }) => wrapper).map(({ name }) => name).sort(), [...WRAPPED].sort(), 'which functions are wrapped moved: change WRAPPED on purpose, in the change that wraps');

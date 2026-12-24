@@ -43,7 +43,7 @@ test('reassignment rewrites who may read, never what happened', () => {
 
   assert.deepEqual(change, {
     classId: 'class-b',
-    authorizedTeacherEmails: ['teacher.a@d.org', 'teacher.b@d.org'],
+    authorizedTeacherEmails: ['teacher.b@d.org'],
   });
   // The change set does not contain the origin fields at all, so a caller
   // merging it cannot rewrite history even by accident.
@@ -55,18 +55,19 @@ test('reassignment rewrites who may read, never what happened', () => {
   assert.equal(after.originTeacherEmail, 'teacher.a@d.org');
 });
 
-test('the new teacher can read the history, and the old teacher does not lose their gradebook', () => {
+test('"No former teacher access to student records": the new teacher reads the history, the old one does not', () => {
   const record = { ...buildAuthorizationContext({ studentId: 'S1', classRecord: CLASS_A }), ...reauthorizeContext(buildAuthorizationContext({ studentId: 'S1', classRecord: CLASS_A }), { classRecord: CLASS_B }) };
   assert.equal(teacherMayRead(record, 'teacher.b@d.org'), true, 'the current teacher needs the history to teach the child');
-  assert.equal(teacherMayRead(record, 'teacher.a@d.org'), true, 'the teacher who was there stays accountable for it');
+  assert.equal(teacherMayRead(record, 'teacher.a@d.org'), false, 'the teacher the student left');
+  assert.equal(record.originTeacherEmail, 'teacher.a@d.org', 'whose class it came from is still on the record');
   assert.equal(teacherMayRead(record, 'teacher.c@d.org'), false);
 });
 
-test('a student moved out of every class leaves only the teacher who was there', () => {
+test('a student moved out of every class has no teacher who may read, only the record of who was there', () => {
   const record = buildAuthorizationContext({ studentId: 'S1', classRecord: CLASS_A });
   const change = reauthorizeContext(record, { classRecord: null });
   assert.equal(change.classId, null);
-  assert.deepEqual(change.authorizedTeacherEmails, ['teacher.a@d.org']);
+  assert.deepEqual(change.authorizedTeacherEmails, []);
 });
 
 test('a move that changes nothing writes nothing', () => {
@@ -78,16 +79,17 @@ test('moving back does not accumulate a longer and longer access list', () => {
   const start = buildAuthorizationContext({ studentId: 'S1', classRecord: CLASS_A });
   const toB = { ...start, ...reauthorizeContext(start, { classRecord: CLASS_B }) };
   const backToA = { ...toB, ...reauthorizeContext(toB, { classRecord: CLASS_A }) };
-  // Origin teacher plus current teacher — and here they are the same person.
   assert.deepEqual(backToA.authorizedTeacherEmails, ['teacher.a@d.org']);
-  assert.equal(teacherMayRead(backToA, 'teacher.b@d.org'), false, 'a teacher who no longer teaches them, and did not when the work happened, loses access');
+  assert.equal(teacherMayRead(backToA, 'teacher.b@d.org'), false, 'a teacher who no longer teaches them loses access');
 });
 
 // --- Finding and fixing records written before any of this existed -------------------
 
 test('a record with no authorization fields is found by the backfill', () => {
   assert.equal(needsAuthorizationBackfill({}), true);
-  assert.equal(needsAuthorizationBackfill({ authorizedTeacherEmails: [] }), true);
+  assert.equal(needsAuthorizationBackfill({ authorizedTeacherEmails: [] }), true, 'never backfilled: it has no origin either');
+  assert.equal(needsAuthorizationBackfill({ authorizedTeacherEmails: [], originTeacherEmail: 'teacher.a@d.org' }), false,
+    'a student with no teacher now: filling it in would put the old teacher back');
   assert.equal(needsAuthorizationBackfill(buildAuthorizationContext({ studentId: 'S1', classRecord: CLASS_A })), false);
 });
 
@@ -119,5 +121,5 @@ test('a backfilled record keeps an origin it already had', () => {
   const partial = { id: 'ev-3', originClassId: 'class-old', originTeacherEmail: 'teacher.old@d.org' };
   const { updates } = planAuthorizationBackfill({ records: [partial], studentId: 'S1', classRecord: CLASS_B });
   assert.equal(updates[0].fields.originTeacherEmail, 'teacher.old@d.org', 'a real origin is never overwritten with a guess');
-  assert.deepEqual(updates[0].fields.authorizedTeacherEmails, ['teacher.b@d.org', 'teacher.old@d.org']);
+  assert.deepEqual(updates[0].fields.authorizedTeacherEmails, ['teacher.b@d.org']);
 });

@@ -73,6 +73,8 @@ const WIRING_LINES = {
   // The district data map's notes describe the two collections (their keys and
   // the files they were read from); the notes decide nothing.
   'scripts/lib/districtDataMapNotes.mjs': /^ {2}classReward(?:Catalogs|Requests): \{$|^ {4}readFrom: '(?:functions\/lib\/classRewardStore\.js|functions\/shared\/classRewardCatalog\.mjs), firestore\.rules',$/,
+  // The operator's count of who may read stored records names the collection of requests among the others; it reads only whose each is and its list of readers.
+  'scripts/lib/recordReaders.mjs': /^\s*'classPointAccounts', 'classPointTransactions', 'classRewardRequests', 'rewardGrants', 'latePassUses'\]\.map\(\(name\) => \(\{ name, student: 'in a field' \}\)\),$/,
   // Access rules for the two collections and the helpers they use.
   'firestore.rules': /^\s*match \/classReward(?:Catalogs|Requests)\/\{\w+\} \{$|function classRewardClass(?:Teacher|Student)\(|classRewardClass(?:Teacher|Student)\(/,
 };

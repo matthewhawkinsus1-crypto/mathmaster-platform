@@ -126,17 +126,27 @@ test('the history carries exactly the authorization the profile gets from the sa
   assert.deepEqual(derivedMasteryAuthorization({}), { classId: null, originClassId: null, originTeacherEmail: null, authorizedTeacherEmails: [] });
 });
 
-test('an event that names no teacher does not take the teacher off: the stored record answers, then the class', () => {
-  const names = (...emails) => ({ authorizedTeacherEmails: emails });
-  const evidence = names('path@example.test');
-  const stored = names('stored@example.test');
-  const current = names('class@example.test');
-  assert.equal(masteryAuthorizationSource({ evidence, stored, current }), evidence);
-  for (const silent of [{}, null, names(), { authorizedTeacherEmails: 'not-a-list' }]) {
-    assert.equal(masteryAuthorizationSource({ evidence: silent, stored, current }), stored);
-    assert.equal(masteryAuthorizationSource({ evidence: silent, stored: silent, current }), current);
-    assert.equal(masteryAuthorizationSource({ evidence: silent, stored: silent }), undefined, 'the caller reads the class only now');
+test('who may read is the class today, whatever the answer or the stored record names', () => {
+  const context = (email, classId) => ({
+    studentId: 'S1', classId, originClassId: classId, originTeacherEmail: email, authorizedTeacherEmails: [email],
+  });
+  const former = context('former@example.test', 'class-old');
+  const current = context('now@example.test', 'class-now');
+  const silent = [{}, null, { authorizedTeacherEmails: [] }, { authorizedTeacherEmails: 'not-a-list' }];
+  // An event from before the move, applied late, and a stored record nobody rewrote.
+  for (const [evidence, stored] of [[former, current], [current, former], [former, former], ...silent.map((quiet) => [quiet, former]), ...silent.map((quiet) => [quiet, quiet])]) {
+    const source = masteryAuthorizationSource({ evidence, stored, current });
+    assert.deepEqual(source.authorizedTeacherEmails, ['now@example.test']);
+    assert.equal(source.classId, 'class-now');
   }
+  // Where it came from is history, and stays.
+  assert.equal(masteryAuthorizationSource({ evidence: {}, stored: former, current }).originTeacherEmail, 'former@example.test');
+  assert.equal(masteryAuthorizationSource({ evidence: {}, stored: former, current }).originClassId, 'class-old');
+  assert.equal(masteryAuthorizationSource({ evidence: {}, stored: {}, current }).originTeacherEmail, 'now@example.test');
+  // A student with no teacher now: nobody, not the last one there was.
+  assert.deepEqual(derivedMasteryAuthorization(masteryAuthorizationSource({
+    evidence: former, stored: former, current: { classId: null, originClassId: null, originTeacherEmail: null, authorizedTeacherEmails: [] },
+  })).authorizedTeacherEmails, []);
 });
 
 test('bounded: at most 60 weeks, oldest dropped first; a byte budget keeps the newest weeks', () => {

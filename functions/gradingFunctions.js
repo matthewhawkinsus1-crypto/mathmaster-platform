@@ -16,6 +16,7 @@ const logger = require("firebase-functions/logger");
 const { runtimeIncludedQuestionIndices, runtimeIncludedQuestionIndicesForSection, runtimeQuestionsFromAssignment } = require("./lib/assignmentRuntime");
 const { weightedQuestionTotals } = require("./lib/questionWeights");
 const authLib = require("./lib/auth");
+const { studentsTaughtNow } = require("./lib/currentTeacher");
 const mathPath = require("./lib/mathPath");
 /* =========================================================================
  * SERVER INGESTION OF ORDINARY STUDENT SUBMISSIONS.
@@ -2304,6 +2305,7 @@ exports.overrideStudentAssignmentGrade = onCall(withCallerDistrict("overrideStud
   const nowIso = new Date().toISOString();
   const identity = await studentIdentity();
   const integrityPrivacy = await import("./shared/integrityOverridePrivacy.mjs");
+  const { currentTeacherList } = await import("./shared/authorizationContext.mjs");
   const stamp = await districtStampFor(request.auth);
 
   let answerHistoryOverride = null;
@@ -2317,6 +2319,7 @@ exports.overrideStudentAssignmentGrade = onCall(withCallerDistrict("overrideStud
     if (!authLib.isRootAdminEmail(teacherEmail) && !ownsClass) {
       throw new HttpsError("permission-denied", "Only this student's teacher of record may change this assignment grade.");
     }
+    const currentTeachers = currentTeacherList({ student: gradeData, classRecord: classSnap?.exists ? { ...classSnap.data(), classId: classSnap.id } : null });
     const assignment = { id: assignmentSnap.id, ...assignmentSnap.data() };
     if (!authLib.isRootAdminEmail(teacherEmail) && !studentMatchesAssignmentAudience({ assignment, classId: gradeData.classId || null })) {
       throw new HttpsError("permission-denied", "This assignment is not assigned to the student's current class.");
@@ -2377,7 +2380,8 @@ exports.overrideStudentAssignmentGrade = onCall(withCallerDistrict("overrideStud
         studentName: identity.studentNameForStorage(studentIdentityRecord(identity, studentId, gradeData)),
         classId: gradeData.classId || null, assignmentId, assignmentTitle: assignment.title || null,
         originClassId: gradeData.classId || null, originTeacherEmail: teacherEmail,
-        createdByEmail: teacherEmail, authorizedTeacherEmails: [teacherEmail], createdAt: nowIso, createdAtServer: FieldValue.serverTimestamp(),
+        // An administrator may give the zero: who reads it is the student's teacher.
+        createdByEmail: teacherEmail, authorizedTeacherEmails: currentTeachers, createdAt: nowIso, createdAtServer: FieldValue.serverTimestamp(),
         source: "teacher", confidence: "confirmed", relatedEventId: incidentRef.id };
       transaction.set(incidentRef, stamp(incidentRef, { ...commonEvent, kind: "academicIntegrityIncident", stage: "teacherConfirmed",
         signalKey: `academicIntegrityIncident:${incidentRef.id}`, summary: ASSIGNMENT_ZERO_REASONS[reasonCode], note: incidentDetails.note,
@@ -3626,8 +3630,8 @@ exports.getStudentPersistenceRecoveryReport = onCall({ timeoutSeconds: 300 }, wi
 /*
  * ANSWERS THAT ARRIVED AFTER THE CLOSE: THE TEACHER'S LIST, AND THEIR DECISION.
  *
- * Only classes the caller teaches. `list` returns what waits in them (question
- * numbers and times, never a response). `decide` counts one class's named
+ * Only classes the caller teaches, and only students they teach now. `list`
+ * returns what waits in them (question numbers and times, never a response). `decide` counts one class's named
  * answers or does not.
  * Counting runs each through the ordinary path, in the order the student gave
  * them, so attempts, credit and a newer answer are judged as for any
@@ -3667,9 +3671,14 @@ exports.reviewLateAnswers = onCall({ timeoutSeconds: 300 }, withCallerDistrict("
     const snapshots = await Promise.all(classIds.map((id) => db.collection(SUBMISSION_RECEIPT_COLLECTION)
       .where("classId", "==", id).where("disposition", "==", HELD)
       .limit(LATE_ANSWERS_LIST_LIMIT + 1).get()));
+    const waiting = snapshots.flatMap((snapshot) => snapshot.docs.slice(0, LATE_ANSWERS_LIST_LIMIT));
+    // An answer names the class its student was in when it arrived; they may have another teacher now.
+    const taught = authLib.isRootAdminEmail(email)
+      ? null
+      : await studentsTaughtNow(db, email, waiting.map((entry) => entry.data().studentId));
     return {
       truncated: snapshots.some((snapshot) => snapshot.size > LATE_ANSWERS_LIST_LIMIT),
-      answers: snapshots.flatMap((snapshot) => snapshot.docs.slice(0, LATE_ANSWERS_LIST_LIMIT)).map((entry) => {
+      answers: waiting.filter((entry) => !taught || taught.has(String(entry.data().studentId).trim())).map((entry) => {
         const data = entry.data() || {};
         return {
           receiptId: entry.id,
@@ -4060,20 +4069,32 @@ exports.listGradeTransferState = onCall(withCallerDistrict("listGradeTransferSta
     Promise.all(classIds.map((classId) => db.collection("classPointRewardRedemptions").where("classId", "==", classId).get())),
   ]);
 
+  const redemptions = redemptionGroups.flatMap((group) => group.docs.map((entry) => entry.data() || {}));
+  const rowsOf = (data) => (Array.isArray(data?.rows) ? data.rows : []);
+  // A stored transfer lists the class as it was. Students with another teacher
+  // now are left out of the answer; the stored record is not changed.
+  const email = callerEmail(request);
+  const isRootAdmin = request.auth?.token?.rootAdmin === true && authLib.isRootAdminEmail(email);
+  const taught = isRootAdmin ? null : await studentsTaughtNow(db, email, [
+    ...snapshotGroups.flatMap((group) => group.docs.flatMap((entry) => rowsOf(entry.data()).map((row) => row?.studentId))),
+    ...redemptions.map((value) => value.studentId),
+  ]);
+  const shown = (studentId) => !taught || taught.has(String(studentId || ""));
+
   const snapshots = snapshotGroups.flatMap((group) => group.docs.map((entry) => {
     const data = entry.data() || {};
     return {
       id: entry.id,
       ...data,
+      ...(Array.isArray(data.rows) ? { rows: data.rows.filter((row) => shown(row?.studentId)) } : {}),
       createdAt: serializableGradeTransferDate(data.createdAt),
       uploadConfirmedAt: serializableGradeTransferDate(data.uploadConfirmedAt),
     };
   }));
-  const practicePassKeys = [...new Set(redemptionGroups.flatMap((group) => group.docs
-    .map((entry) => entry.data() || {})
-    .filter((value) => value.rewardCode === "practicePass" && value.status === "redeemed")
+  const practicePassKeys = [...new Set(redemptions
+    .filter((value) => value.rewardCode === "practicePass" && value.status === "redeemed" && shown(value.studentId))
     .map((value) => `${String(value.studentId || "")}__${String(value.classId || "")}__${String(value.assignmentId || "")}`)
-    .filter((value) => !value.startsWith("__"))))];
+    .filter((value) => !value.startsWith("__")))];
 
   return { snapshots, practicePassKeys };
 }));
@@ -4522,6 +4543,13 @@ exports.getTeamsSyncMirror = onCall(withCallerDistrict("getTeamsSyncMirror", asy
       teamsGradebookCopyDoc(classRef, authority.classId, entry.sectionRef),
     ]))
     : [];
+  const parsed = sections.map((entry, index) => ({
+    mirror: snapshots[index * 2]?.exists ? module.parseTeamsMirror(snapshots[index * 2].data()?.mirror) : null,
+    copy: snapshots[index * 2 + 1]?.exists ? module.parseTeamsGradebookCopy(snapshots[index * 2 + 1].data()?.copy) : null,
+  }));
+  const forCaller = authority.isRootAdmin ? parsed : await require("./lib/teamsMirrorAudience").sectionsForTeacher(db, {
+    teacherEmail: authority.email, classId: authority.classId, sections: parsed,
+  });
   return {
     classId: authority.classId,
     selection: module.teamsSelectionState(classState.selection),
@@ -4544,14 +4572,14 @@ exports.getTeamsSyncMirror = onCall(withCallerDistrict("getTeamsSyncMirror", asy
         readAt: stored?.readAt || null,
         preview: stored?.preview === true,
         tooLarge: stored?.tooLarge === true,
-        mirror: stored ? module.parseTeamsMirror(stored.mirror) : null,
+        mirror: forCaller[index].mirror,
         // The whole TEAMS gradebook, as last read (it may be newer than the
         // mirror: a copy needs only its own section read).
         copy: copy ? {
           readAt: copy.readAt || null,
           preview: copy.preview === true,
           tooLarge: copy.tooLarge === true,
-          gradebook: module.parseTeamsGradebookCopy(copy.copy),
+          gradebook: forCaller[index].copy,
         } : null,
       };
     }),

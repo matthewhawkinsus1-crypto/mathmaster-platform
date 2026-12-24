@@ -205,6 +205,19 @@ export const sortPendingRequests = (requests = []) => [...(Array.isArray(request
   .filter((request) => request?.status === CLASS_REWARD_REQUEST_STATUS.PENDING)
   .sort((a, b) => (toMillis(a.requestedAt) ?? 0) - (toMillis(b.requestedAt) ?? 0));
 
+/**
+ * One class's panel: the requests of the students in it, whichever class each
+ * was made in, and any other request made in it.
+ */
+export const requestsForClass = (requests = [], { classId, studentNames = {} } = {}) => (Array.isArray(requests) ? requests : [])
+  .filter((request) => request?.classId === classId || Object.hasOwn(studentNames || {}, request?.studentId));
+
+/** Which class a request came from, when it is not the class on screen. */
+export const requestClassNote = (request, { classId, classNames = {} } = {}) => {
+  if (!request?.classId || request.classId === classId) return '';
+  return `From ${classNames[request.classId] || 'an earlier class'}`;
+};
+
 export const pendingSummary = (requests = []) => {
   const count = sortPendingRequests(requests).length;
   return count ? `${plural(count, 'request')} waiting` : 'No requests waiting';
