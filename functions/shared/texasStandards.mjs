@@ -531,8 +531,8 @@ export const TEXAS_STANDARDS_FRAMEWORK = {
       stateAssessmentBlueprint: null,
       contentCount: 48,
       processCount: 7,
-      note: 'Algebra II is tracked as course TEKS. MathMaster does not assign Algebra I STAAR readiness/supporting labels to Algebra II standards.',
+      note: 'Algebra II is tracked as course TEKS. MathMaster does not assign Algebra I readiness/supporting labels to Algebra II standards.',
     },
   },
-  note: 'MathMaster performance levels are instructional estimates, not official STAAR classifications or scale scores.',
+  note: 'MathMaster performance levels are instructional estimates, not official state test levels or scores.',
 };

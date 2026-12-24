@@ -454,7 +454,7 @@ export const buildItemAnalytics = ({ students = [], assignments = [] } = {}) => 
 export const buildStandardsExportPayload = ({ students = [], assignments = [] } = {}) => ({
   generatedAt: new Date().toISOString(),
   framework: 'Texas TEKS + MathMaster instructional mastery estimate',
-  disclaimer: 'Estimated performance levels are local instructional estimates and are not official STAAR classifications or scale scores.',
+  disclaimer: 'Estimated performance levels are local instructional estimates and are not official state test levels or scores.',
   students: (Array.isArray(students) ? students : []).map((student) => ({
     ...buildStudentMasteryProfile({ student, assignments }),
     evidence: collectStudentEvidence({ student, assignments }),
