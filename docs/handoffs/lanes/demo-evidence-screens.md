@@ -2,6 +2,39 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 24 December 2026, 01:20 UTC: `main` moved to `498674247c56`; six patches cut again, records only
+
+`main` is `498674247c569b94e9da6727ccc016f237c7aba6` (pull requests 964, 925 and 926), 245 files from `5083a3cd6aac`. When this was written its own CI had not finished, by the lanes lead's word. **None of the twelve is on `main` through those three.** Three product files these patches touch moved: the TEKS & Mastery screen, Grade Export and the Path Simulator. No product line clashes. Those three screens got a ledger record file of their own, and that is what stopped six patches.
+
+**Six cut again,** each on `498674247c56`. Code, tests and notes are line for line the same as before; the records are the same records, joined to `main`'s. Each goes back to its audit.
+
+| Patch | Was | sha256 now | Tree after |
+| --- | --- | --- | --- |
+| `MASTERY-MATRIX-SAYS-WEIGHTED` (row 37, the owner's yes) | `44bcbaf63bb8` | `04a732819a55971326faaff90ffc22a62df22db634796f3ce35d942721cee30b` | `2710bbe68ead` |
+| `GRADE-EXPORT-ALREADY-EXPORTED` | `8b58c8910835` | `d6c686aa4be086bc1ede6380657b067f507bdd20b65b25fb09800f290e2a0cb3` | `3b31b886ec22` |
+| `TEKS-COUNTS-SUBMITTED-WORK` | `f3043914ffda` | `5516218384f991db2b6d7e4fbff77b2a57b15403559e2a09a4ab6cdada7fdd70` | `dc81092adf22` |
+| `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` | `73f6db796908` | `a101f1a5db142cb780c1a9491095e1b065aa6b2c0ddeaf64758d4c1d3b8d816b` | `304c35f6aedb` |
+| `QUESTION-BENCH-READS-SECTIONS` | `222d86a4df3d` | `156fedfe668dc6bd2e39e9936e035852063625a7b3d9cea54cf15fb047db55eb` | `2fc16a82aa66` |
+| `QUESTION-BENCH-SUBMIT-COUNTS`, on the one above | `faf3efd6cff0` | `af92b432e5223f77889f3ebdd42c619f0fd4c88c98ab8a2aa2837c39f3e0db91` | `2b0d49379f17` |
+
+**Six apply unchanged,** same sha256:
+
+| Patch | sha256 | Tree after |
+| --- | --- | --- |
+| `ACTION-CENTER-GRADE-EXPORT-NAME` (row 53, held for one sentence) | `6e6012fd32a1` | `2d89a7bada5a` |
+| `HONORS-MIX-READS-SECTIONS` | `aa73e0debb1b` | `367907482a52` |
+| `RECEIVED-COUNTS-QUESTIONS` | `159c0c5172f4` | `6b5c904af33b` |
+| `CASE-REVIEW-UNFINISHED-COUNT` | `96bd1c59a34c` | `8e58579ff4ef` |
+| `CLASS-PAGE-COUNTS-ALL-SUPPORTS` | `f260c7b2afe4` | `5c982d063eb7` |
+| `CASE-REVIEW-NOT-OPEN-YET` | `e0e46bc785b5` | `a256468f1bbd` |
+
+- **Ran on `498674247c56`:** the tests each patch adds or edits, on that patch's own tree: all pass. Ledger 0 on each of the six cut again. Nothing else for the ten.
+- **Rows 37 and 53 together: tree `744645f5a4cbf5e338743a50abb94569ec5f2488`.** Ledger 0. The 32 platform tests that moved and these two patches' own: 298 run, 298 pass.
+- **Queued on that tree, once each:** plain checks, tool tests, first-load bytes and a build comparison with `main` alone; the full suite; 19 browser jobs; the 38 emulator suites. The 19 are the jobs whose drivers open TEKS & Mastery or the Action Center, the new `teacher-new-view` among them. The other five new checks do not open either screen. Neither patch has a browser check of its own.
+- **The risk, in one line:** the other browser jobs on this `main` are left to CI on the pull request.
+- **The run on `5083a3cd6aac`** (all twelve) finishes its browser list and stops there. Its emulator suites had not started and will not run on that `main`. The earlier queue for tree `58a1bc656515` is dropped for the same reason.
+- **To look at before Grade Export lands:** `main`'s new teacher view now has a group for lessons the TEAMS sync already sent. "Select all" there still counts them, and this patch's line speaks only of exported files. Not seen on a screen.
+
 ## 24 December 2026, 00:50 UTC: the owner's yes to rows 37 and 53 (Q347), against this lane's twelve
 
 Read: `owner-polish-eight-groups.md` and the long list on `claude/lane-polish-walk` at `dd806fbbd0`, and Q347 on the decisions page. **The yes covers two of the twelve.** It is a yes to merge once checks are clean, not to release.

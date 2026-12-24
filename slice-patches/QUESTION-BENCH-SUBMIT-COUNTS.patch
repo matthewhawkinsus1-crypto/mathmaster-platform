@@ -1,4 +1,4 @@
-From 44522ebfa41c6a8772ab812c9e3ec6e5f545cb00 Mon Sep 17 00:00:00 2001
+From c451b806c48e949f98dfbbc40744b780772c1852 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 03:09:51 +0000
 Subject: [PATCH 1/2] An answer submitted on the Question bench is kept as an
@@ -17,7 +17,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
 
 diff --git a/docs/plans/switch-ledger/notes/question-bench-submit-counts.md b/docs/plans/switch-ledger/notes/question-bench-submit-counts.md
 new file mode 100644
-index 000000000..55fb161bc
+index 0000000000..55fb161bc8
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/question-bench-submit-counts.md
 @@ -0,0 +1,11 @@
@@ -33,7 +33,7 @@ index 000000000..55fb161bc
 +
 +Held by `tests/platform/questionBenchSubmitCounts.test.mjs`.
 diff --git a/src/components/teacher/PathSimulator.jsx b/src/components/teacher/PathSimulator.jsx
-index a315bd8f5..f523ec525 100644
+index 381327289b..3651b25220 100644
 --- a/src/components/teacher/PathSimulator.jsx
 +++ b/src/components/teacher/PathSimulator.jsx
 @@ -980,7 +980,7 @@ export default function PathSimulator({ assignments = [], teacherId = 'teacher',
@@ -47,7 +47,7 @@ index a315bd8f5..f523ec525 100644
                      setSession((current) => ({
 diff --git a/tests/platform/questionBenchSubmitCounts.test.mjs b/tests/platform/questionBenchSubmitCounts.test.mjs
 new file mode 100644
-index 000000000..ee98c3a4e
+index 0000000000..ee98c3a4e3
 --- /dev/null
 +++ b/tests/platform/questionBenchSubmitCounts.test.mjs
 @@ -0,0 +1,49 @@
@@ -104,9 +104,9 @@ index 000000000..ee98c3a4e
 2.43.0
 
 
-From 1e9dbc9c7ae6c175278118028d902f2f0f17c41b Mon Sep 17 00:00:00 2001
+From 9fd42c2672536d81a51e253cff340ebce6d12f03 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 03:09:52 +0000
+Date: Thu, 24 Dec 2026 01:00:14 +0000
 Subject: [PATCH 2/2] Ledger: an answer submitted on the Question bench is kept
  as an answer
 
@@ -116,7 +116,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
  1 file changed, 1 insertion(+)
 
 diff --git a/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
-index ac5f8081f..4e7f83df1 100644
+index 849d9d1dd4..f7e404c51e 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
 @@ -3,6 +3,7 @@
@@ -126,7 +126,7 @@ index ac5f8081f..4e7f83df1 100644
 +{"key":"a6fb6efdc9ebb290","at":"+983","box":"a","what":"an answer submitted on the Question bench is kept as an answer, for the owner's yes (notes/question-bench-submit-counts.md)"},
  {"key":"acf8a92b9d71f1d3","at":"+175,10","box":"a","what":"the Question bench opens on today's lessons, for the owner's yes (notes/question-bench-reads-sections.md)"},
  {"key":"af1185a442ee7508","at":"+929,2","box":"a","what":"the Question bench opens on today's lessons, for the owner's yes (notes/question-bench-reads-sections.md)"},
- {"key":"f04238b040707eeb","at":"+25","box":"a","what":"the Question bench opens on today's lessons, for the owner's yes (notes/question-bench-reads-sections.md)"},
+ {"key":"bbd5e590b88a9144","at":"+496","box":"a","what":"Both views, every teacher: any other system, not a vendor's name. The owner's yes"},
 -- 
 2.43.0
 

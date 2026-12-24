@@ -1,4 +1,4 @@
-From fd2242934af7c35e3f2d26638ad1503e0c28a8a4 Mon Sep 17 00:00:00 2001
+From 70c1c2ae90523119bb7aaeb37530c3542f65dd1f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 05:46:53 +0000
 Subject: [PATCH 1/2] CCMR Readiness counts the exam-style questions a class
@@ -22,7 +22,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
 
 diff --git a/docs/plans/switch-ledger/notes/ccmr-counts-lesson-exam-questions.md b/docs/plans/switch-ledger/notes/ccmr-counts-lesson-exam-questions.md
 new file mode 100644
-index 000000000..ab0b1ef89
+index 0000000000..ab0b1ef89a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/ccmr-counts-lesson-exam-questions.md
 @@ -0,0 +1,23 @@
@@ -50,7 +50,7 @@ index 000000000..ab0b1ef89
 +
 +Held by `tests/platform/ccmrCountsLessonExamQuestions.test.mjs`.
 diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
-index 8605e87bb..1a73d34f1 100644
+index abb8bfe1a2..0124cbe5bd 100644
 --- a/src/TexasStandardsDashboard.jsx
 +++ b/src/TexasStandardsDashboard.jsx
 @@ -496,6 +496,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
@@ -62,7 +62,7 @@ index 8605e87bb..1a73d34f1 100644
            courseLevelByStudentId={courseLevelByStudentId}
            onOpenStudent={onOpenStudent}
 diff --git a/src/components/teacher/CcmrDashboard.jsx b/src/components/teacher/CcmrDashboard.jsx
-index 2e9092bda..e73962099 100644
+index 2e9092bda5..e739620992 100644
 --- a/src/components/teacher/CcmrDashboard.jsx
 +++ b/src/components/teacher/CcmrDashboard.jsx
 @@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
@@ -99,7 +99,7 @@ index 2e9092bda..e73962099 100644
      <section>
 diff --git a/src/platform/mastery/examStyleTransfer.js b/src/platform/mastery/examStyleTransfer.js
 new file mode 100644
-index 000000000..a0f9fb2ae
+index 0000000000..a0f9fb2ae8
 --- /dev/null
 +++ b/src/platform/mastery/examStyleTransfer.js
 @@ -0,0 +1,52 @@
@@ -156,7 +156,7 @@ index 000000000..a0f9fb2ae
 +  return next;
 +};
 diff --git a/src/platform/teacher/ccmrReadiness.js b/src/platform/teacher/ccmrReadiness.js
-index a02ff4366..7e924f5ec 100644
+index a02ff43664..7e924f5ecd 100644
 --- a/src/platform/teacher/ccmrReadiness.js
 +++ b/src/platform/teacher/ccmrReadiness.js
 @@ -27,6 +27,10 @@ import { formatStudentName } from '../studentName.js';
@@ -192,7 +192,7 @@ index a02ff4366..7e924f5ec 100644
    }
 diff --git a/tests/platform/ccmrCountsLessonExamQuestions.test.mjs b/tests/platform/ccmrCountsLessonExamQuestions.test.mjs
 new file mode 100644
-index 000000000..1aa245dee
+index 0000000000..1aa245dee2
 --- /dev/null
 +++ b/tests/platform/ccmrCountsLessonExamQuestions.test.mjs
 @@ -0,0 +1,146 @@
@@ -343,7 +343,7 @@ index 000000000..1aa245dee
 +  assert.deepEqual(profiles.s1.ccmrTransfer, {});
 +});
 diff --git a/tests/platform/ccmrReadiness.test.mjs b/tests/platform/ccmrReadiness.test.mjs
-index 9780b1d2e..d9d06262b 100644
+index 9780b1d2e6..d9d06262b8 100644
 --- a/tests/platform/ccmrReadiness.test.mjs
 +++ b/tests/platform/ccmrReadiness.test.mjs
 @@ -46,7 +46,7 @@ test('Honors enrollment is never treated as evidence of anything', () => {
@@ -359,36 +359,36 @@ index 9780b1d2e..d9d06262b 100644
 2.43.0
 
 
-From bdf4c22f88f8b5bf434d7b7461a8d7a7b3cf506e Mon Sep 17 00:00:00 2001
+From db7adf16775517b9bef6a81dabb48efc85cc3d1d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 05:46:54 +0000
+Date: Thu, 24 Dec 2026 01:00:06 +0000
 Subject: [PATCH 2/2] Ledger: CCMR Readiness counts exam-style questions
  answered in lessons
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
 ---
- .../switch-ledger/src/TexasStandardsDashboard.jsx.json      | 3 +++
+ .../switch-ledger/src/TexasStandardsDashboard.jsx.json      | 1 +
  .../src/components/teacher/CcmrDashboard.jsx.json           | 6 ++++++
  .../src/platform/mastery/examStyleTransfer.js.json          | 3 +++
  .../src/platform/teacher/ccmrReadiness.js.json              | 5 +++++
- 4 files changed, 17 insertions(+)
- create mode 100644 docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+ 4 files changed, 15 insertions(+)
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/CcmrDashboard.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/mastery/examStyleTransfer.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/teacher/ccmrReadiness.js.json
 
 diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-new file mode 100644
-index 000000000..5c2ca9aae
---- /dev/null
+index e1112025b7..4b514f17f6 100644
+--- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 +++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"186f719f775fcc7c","at":"+499","box":"a","what":"CCMR Readiness counts exam-style questions answered in lessons, for the owner's yes (notes/ccmr-counts-lesson-exam-questions.md)"}
-+]
+@@ -1,4 +1,5 @@
+ [
++{"key":"186f719f775fcc7c","at":"+499","box":"a","what":"CCMR Readiness counts exam-style questions answered in lessons, for the owner's yes (notes/ccmr-counts-lesson-exam-questions.md)"},
+ {"key":"4a7ef48ac63084bc","at":"+357,2","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+ {"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
+ {"key":"fb878989078cee49","at":"+354","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}
 diff --git a/docs/plans/switch-ledger/src/components/teacher/CcmrDashboard.jsx.json b/docs/plans/switch-ledger/src/components/teacher/CcmrDashboard.jsx.json
 new file mode 100644
-index 000000000..e8dc3d28a
+index 0000000000..e8dc3d28a9
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/CcmrDashboard.jsx.json
 @@ -0,0 +1,6 @@
@@ -400,7 +400,7 @@ index 000000000..e8dc3d28a
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/mastery/examStyleTransfer.js.json b/docs/plans/switch-ledger/src/platform/mastery/examStyleTransfer.js.json
 new file mode 100644
-index 000000000..1e0b8df0f
+index 0000000000..1e0b8df0f7
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/mastery/examStyleTransfer.js.json
 @@ -0,0 +1,3 @@
@@ -409,7 +409,7 @@ index 000000000..1e0b8df0f
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/ccmrReadiness.js.json b/docs/plans/switch-ledger/src/platform/teacher/ccmrReadiness.js.json
 new file mode 100644
-index 000000000..5d7b5b7b1
+index 0000000000..5d7b5b7b1b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/teacher/ccmrReadiness.js.json
 @@ -0,0 +1,5 @@

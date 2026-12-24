@@ -1,4 +1,4 @@
-From 9d209e0192d923697ff27d7c730323e4af208453 Mon Sep 17 00:00:00 2001
+From aef12896da3142f60fe68411702437d79247124b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 03:09:49 +0000
 Subject: [PATCH 1/2] The Path Simulator's Question bench opens on today's
@@ -17,7 +17,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
 
 diff --git a/docs/plans/switch-ledger/notes/question-bench-reads-sections.md b/docs/plans/switch-ledger/notes/question-bench-reads-sections.md
 new file mode 100644
-index 000000000..6bc136259
+index 0000000000..6bc1362595
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/question-bench-reads-sections.md
 @@ -0,0 +1,11 @@
@@ -33,7 +33,7 @@ index 000000000..6bc136259
 +
 +Held by `tests/platform/questionBenchReadsSections.test.mjs`.
 diff --git a/src/components/teacher/PathSimulator.jsx b/src/components/teacher/PathSimulator.jsx
-index 076dcbee0..a315bd8f5 100644
+index e3c7b8ac1e..381327289b 100644
 --- a/src/components/teacher/PathSimulator.jsx
 +++ b/src/components/teacher/PathSimulator.jsx
 @@ -1,5 +1,6 @@
@@ -113,7 +113,7 @@ index 076dcbee0..a315bd8f5 100644
            </label>
 diff --git a/tests/platform/questionBenchReadsSections.test.mjs b/tests/platform/questionBenchReadsSections.test.mjs
 new file mode 100644
-index 000000000..d461a0405
+index 0000000000..d461a04051
 --- /dev/null
 +++ b/tests/platform/questionBenchReadsSections.test.mjs
 @@ -0,0 +1,132 @@
@@ -253,33 +253,33 @@ index 000000000..d461a0405
 2.43.0
 
 
-From b2e50858e3070e91460fe184b96b8a13cccbfe29 Mon Sep 17 00:00:00 2001
+From 3d96d62a50024084d26114cea46ad20f543fce43 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 03:09:50 +0000
+Date: Thu, 24 Dec 2026 01:00:11 +0000
 Subject: [PATCH 2/2] Ledger: the Question bench opens on today's lessons
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
 ---
- .../src/components/teacher/PathSimulator.jsx.json      | 10 ++++++++++
- 1 file changed, 10 insertions(+)
- create mode 100644 docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
+ .../src/components/teacher/PathSimulator.jsx.json      | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)
 
 diff --git a/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
-new file mode 100644
-index 000000000..ac5f8081f
---- /dev/null
+index 9eb454e23f..849d9d1dd4 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
-@@ -0,0 +1,10 @@
-+[
+@@ -1,3 +1,11 @@
+ [
+-{"key":"bbd5e590b88a9144","at":"+496","box":"a","what":"Both views, every teacher: any other system, not a vendor's name. The owner's yes"}
 +{"key":"09d3c699ac238d9e","at":"+216,5","box":"a","what":"the Question bench opens on today's lessons, for the owner's yes (notes/question-bench-reads-sections.md)"},
 +{"key":"89c63f8a9ab9af7d","at":"+3","box":"a","what":"the Question bench opens on today's lessons, for the owner's yes (notes/question-bench-reads-sections.md)"},
 +{"key":"91cb1a0c3001efbf","at":"+112","box":"a","what":"the Question bench opens on today's lessons, for the owner's yes (notes/question-bench-reads-sections.md)"},
 +{"key":"925fdd17dd893150","at":"+114","box":"a","what":"the Question bench opens on today's lessons, for the owner's yes (notes/question-bench-reads-sections.md)"},
 +{"key":"acf8a92b9d71f1d3","at":"+175,10","box":"a","what":"the Question bench opens on today's lessons, for the owner's yes (notes/question-bench-reads-sections.md)"},
 +{"key":"af1185a442ee7508","at":"+929,2","box":"a","what":"the Question bench opens on today's lessons, for the owner's yes (notes/question-bench-reads-sections.md)"},
++{"key":"bbd5e590b88a9144","at":"+496","box":"a","what":"Both views, every teacher: any other system, not a vendor's name. The owner's yes"},
 +{"key":"f04238b040707eeb","at":"+25","box":"a","what":"the Question bench opens on today's lessons, for the owner's yes (notes/question-bench-reads-sections.md)"},
 +{"key":"ff6cabee8e3fc4ec","at":"+186,4","box":"a","what":"the Question bench opens on today's lessons, for the owner's yes (notes/question-bench-reads-sections.md)"}
-+]
+ ]
 -- 
 2.43.0
 
