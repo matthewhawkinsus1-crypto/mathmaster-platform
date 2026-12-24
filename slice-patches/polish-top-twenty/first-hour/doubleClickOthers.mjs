@@ -7,7 +7,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE);
 const browser = await chromium.launch();
 let wrong = 0;
 const say = (ok, words) => { if (!ok) wrong += 1; console.log(`${ok ? 'ok   ' : 'WRONG'} ${words}`); };
-const more = async (page, archived) => page.route('**/teacherWorkflow/fixture.js*', async (route) => {
+const more = async (page, archived, answersAfter = 500) => page.route('**/teacherWorkflow/fixture.js*', async (route) => {
   const response = await route.fetch(); let text = await response.text();
   // The dev server prints the file its own way, so spaces and quotes are not looked at.
   const swap = (from, to) => { if ((text.match(from) || []).length < 1) throw new Error(`the fixture has changed: ${from}`); text = text.replace(from, to); };
@@ -18,7 +18,7 @@ const more = async (page, archived) => page.route('**/teacherWorkflow/fixture.js
     ...(${archived} && index > 3 ? { accuracy: 95, rapidCorrectCount: 8, rapidDeepCorrectCount: 4, timedIndependentCorrectCount: 8, focusLossCount: 4 } : {}),`);
   await route.fulfill({ response, body: text });
 }).then(() => page.route('**/teacherWorkflow/fakeFirestore.js*', async (route) => { // as the real one: seen at once on this page, answered by the server half a second later
-  const response = await route.fetch(); const text = await response.text(); const slow = text.replace(/(const addDoc = async [\s\S]*?notify\(\);)/, '$1 await new Promise((done) => { setTimeout(done, 500); });');
+  const response = await route.fetch(); const text = await response.text(); const slow = text.replace(/(const addDoc = async [\s\S]*?notify\(\);)/, `$1 await new Promise((done) => { setTimeout(done, ${answersAfter}); });`);
   if (slow === text) throw new Error('the stand-in database has changed'); await route.fulfill({ response, body: slow });
 }));
 const twice = async (page, button) => {
@@ -26,9 +26,9 @@ const twice = async (page, button) => {
   const box = await button.boundingBox(); await page.mouse.move(box.x + 12, box.y + box.height / 2);
   for (const clickCount of [1, 2]) { await page.mouse.down({ clickCount }); await page.mouse.up({ clickCount }); if (process.env.WHERE && clickCount === 1) { await page.waitForTimeout(190); console.log('        under the pointer then:', await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.textContent.slice(0, 40), [box.x + 12, box.y + box.height / 2])); } await page.waitForTimeout(clickCount === 1 ? 200 : 1500); }
 };
-const start = async () => {
+const start = async (answersAfter) => {
   const page = await (await newSchoolContext(browser, { viewport: { width: 1366, height: 768 }, serviceWorkers: 'block' })).newPage(); page.setDefaultTimeout(25_000);
-  await more(page, true);
+  await more(page, true, answersAfter);
   await page.goto('http://127.0.0.1:5188/tests/browser/teacherWorkflow/index.html?reset=1&weeklyPath=ok&gradeExport=scale&conduct=1&p3StartMin=20&toReview=1&parity=1');
   await page.getByRole('button', { name: 'Parent follow-up', exact: true }).first().waitFor(); await page.waitForTimeout(1500);
   if (process.env.VIEW === 'new') { // the same cards, on To review
@@ -64,4 +64,17 @@ if (process.env.VIEW !== 'new') { const page = await start();
   await twice(page, page.getByRole('button', { name: 'Save contact' }));
   const saved = await page.getByText('Spoke with the family.').count(); const error = await page.locator('form [role="alert"]').allInnerTexts();
   say(saved === 1, `Parent Contacts, "Save contact": ${saved} contacts in the history${error.length ? `; the form then says "${error.join(' ')}"` : ''}`); await page.context().close(); }
+// A slow connection: the first contact has no answer for four seconds. A second family is recorded meanwhile, and then a third
+// is begun and not yet saved when the first answer comes.
+if (process.env.VIEW !== 'new') { const page = await start(4000);
+  await page.locator('nav.mm-dashboard-nav').getByRole('button', { name: /Parent Contacts$/ }).first().click(); await page.waitForTimeout(2500);
+  const student = page.locator('form select').first(); const outcome = page.locator('form textarea').last(); const save = page.getByRole('button', { name: 'Save contact' });
+  await student.selectOption({ index: 1 }); await outcome.fill('First family.'); await save.click();
+  await student.selectOption({ index: 2 }); await outcome.fill('Second family.'); await save.click(); await page.waitForTimeout(600);
+  await student.selectOption({ index: 3 }); await outcome.fill('Third family, being written.');
+  await page.waitForTimeout(6500); const words = await outcome.inputValue();
+  const inHistory = async (text) => page.locator('details').evaluateAll((all, wanted) => all.filter((e) => e.textContent.includes(wanted)).length, text);
+  const [first, second] = [await inHistory('First family.'), await inHistory('Second family.')];
+  say(first === 1 && second === 1, `Parent Contacts, slow connection: the first family's contact saved ${first}, a second family's saved ${second}`);
+  console.log(`      the third family's words, not yet saved, once the answers have come: "${words}"`); await page.context().close(); }
 await browser.close(); console.log(`\n${wrong} wrong`); process.exit(wrong ? 1 : 0);
