@@ -13,7 +13,24 @@ Read-only on product code. Emulators only, invented people, nothing from product
 
 **Audits:** audit one, TAKE (`docs/handoffs/lanes/audit-one.md` on `claude/lane-rostering-designs`); audit three, TAKE on the join.
 
-**Not run yet on this tree:** the 38 emulator suites, and in a browser the sign-in journeys with storage refused, on a built site as audit three asked.
+**In a browser, on a BUILT site, as audit three asked** (02:19 UTC, 24 December; the six sign-in patches on `498674247c56`, tree `e1137dd2e240`; real rules and functions on the emulators, sealed network): **91 of 91 checks pass.** A student and a teacher each, with: nothing refused; `sessionStorage` refused; `localStorage` refused; both; those and IndexedDB; and the browser's own setting that blocks all site data.
+
+| | Main alone | The six patches |
+|---|---|---|
+| `localStorage` refused, in any of the last four ways | Nobody gets in: the form stays and says nothing, or "Something went wrong on this screen", or "Loading your MathMaster workspace…" | Both get in, and their pages open |
+| What the form says there | The tick box | The sentence, and no tick box |
+| After a reload there | | The sign-in form, and signing in again works. With `localStorage` alone refused the person is still in, so the sentence says a little too much there |
+| Nothing refused, or `sessionStorage` alone | The tick box | The tick box, and no sentence. A ticked box keeps the sign-in |
+| 362, no password | "Firebase: Error (auth/missing-password)." | "Enter your password." |
+| 363, Reset password, no connection | "…a password reset email is on its way." | "No connection. Check the network and try again." |
+| 364, a sign-in that fails halfway | The student's form | The teacher's form |
+| 365, a server that does not answer | "Finishing sign in…" alone | The same for 7 seconds; at 12 the sentence and "Try again", which goes on. It led once to the sign-in form and once straight in |
+
+The first run on the six had 6 red and the run on main a few more, all in one step of my script that looked for the student's menu the wrong way; it is mended, and only the last run on the six is counted. The script: `review-teacher-first-hour/storage-refused-journeys.mjs`. **Not tried:** Google sign-in (the rig refuses its script), Safari, Firefox, a phone.
+
+**First load, compressed, by content against `498674247c56`:** the six: sign-in 758 bytes fewer, student Home 773 fewer, teacher Home 779 fewer. The ten: 758, 773 and 695 fewer. No code is removed: the bundler folds three small sign-in files into the main one.
+
+**Still running on `93f41b6e27af`:** the 38 emulator suites, one at a time.
 
 **The other nine in the run:** 362 `sign-in-no-firebase-text`, `sign-in-numeric-error-code`, 364 `teacher-form-after-failed-sign-in`, 365 `slow-sign-in-way-on-over-925`, 363 `password-reset-no-connection`, 438 `grades-caught-up`, 451 `bell-schedule-save-words`, `assignment-panel-presence`, `step-keeps-the-cursor-over-926`.
 
