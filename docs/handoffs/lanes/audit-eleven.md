@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| The join for the shared pull request, second cut: `1-ROW-665-ON-663-664` then `2-ROW-609-LAST` (new courses lane, at `b91e71839`) | `f6eea9dec9a2…`, `08933cd4b9d2…` | the screens stack on the firm base, `1ce4eaa2e80f` | `5e93b1093c3f`, then `8ace17da3158` (both match) | **TAKE**, as one pull request of the three, with the owner's yes each part needs. The one change is made: measured from the parent of rows 663/664, the ledger exits 0. Only one ledger file differs from the first cut. Replaces `d67b76549bac` and `0573c34b8856` |
 | ROW-609-MASTERY-RECORD-WORDS, "With My Path and tests: 100% · Secure" in the Student Matrix (new courses lane, at `6bac536fe`) | `48829a785f87…` (first 12, as fetched) | the firm base `0ebb7031917e` | `f6fcf17788bc` (matches) | **TAKE.** Words only; ledger 0, lint 0; first load 0, 0, 0 bytes; the old word put back is red in the platform test and in the browser check. Test names removed: 0. I could not read Q502's own words on the spine, only "Yes to 495 to 510" (ninety-fifth round) |
 | The join for the shared pull request: `1-ROW-665-ON-663-664` then `2-ROW-609-LAST` (new courses lane) | `d67b76549bac…`, `0573c34b8856…` | the screens stack on the firm base, `1ce4eaa2e80f` | `4e39030d9e50`, then `ef548fbb2b73` (both match) | **TAKE WITH ONE CHANGE, which the lane already names as owed:** the hand-joined card line has no ledger record, so the ledger exits 1 across the three. The join itself is exact: against row 665's third cut one line differs, the card's width (280 px kept from rows 663/664, sticky kept from row 665); join 2 has no line different from row 609 alone |
 | ROW-665-CARD-STAYS-IN-VIEW, third cut (public pages lane, at `76d80ce94`) | `4365dd68cbe94ea2687b4aa29211296774c20bab679da7cd39a1126182385184` | the firm base `0ebb7031917e` | `47a266ad53c2` (matches) | **TAKE, with the owner's yes.** Over the second cut: one step in a workflow, one line in the CI areas, one row in a test; 11 lines. No job lost (25 to 25, steps 235 to 236). The check passes against the teacher harness as the step runs it, and fails without the fix. The workflow has not run anywhere yet. Replaces `7955b54bf067` |
@@ -6382,6 +6383,33 @@ could not compare the words with what was asked; the lane states them as Q502's.
 
 **Not checked:** the screens lane's standards-page walk on the last tree (the lane reports it passes); the
 export's headings, which this patch does not touch; a full suite, by the integrator's rule.
+
+## Row 609's join, second cut, 24 December
+
+New courses lane at `b91e71839`. `f6eea9dec9a2…` gives `5e93b1093c3f`; `08933cd4b9d2…` gives `8ace17da3158`,
+both as stated. Against the first cut one file differs,
+`docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json`: one record for the joined card line takes
+the place of row 665's record and one of rows 663/664's. No program or test line differs, so the ninety-fifth
+round stands.
+
+The ledger, on the last tree:
+
+| Measured from | Result |
+| --- | --- |
+| The parent of rows 663/664 (the three as one pull request) | 0: every hunk has a record |
+| The tree after rows 663/664 (join 1 as a pull request of its own) | 1: the record now describes the three together |
+| The firm base (the whole screens stack and these) | 1: five hunks with no record, none in these three patches |
+
+So the three must land **as one pull request**, as the lane plans. **TAKE** on that footing.
+
+The five hunks in the last row are the screens lane's (`LiveClassMonitor.jsx` +794, `NewTeacherHome.jsx` +32,
++90 and +93, `liveAttendance.js` +140). Each of that lane's patches is 0 against its own parent, as I
+recorded; the hunks appear only when several patches are measured together, where row 459 and Test tiles
+touch the same lines. It matters if they land in one pull request, and not if each lands on main in turn.
+Told to the screens lane.
+
+Q502's wording: the lane points to line 477 of the spine's decisions page. At the spine's head as fetched
+here that line is about pull request #994, and I still do not find the words there.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
