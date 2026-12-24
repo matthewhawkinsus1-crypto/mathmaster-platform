@@ -8,7 +8,7 @@ Three patches, two switches, both off. They are the audited cut from the lane `m
 | `MASTERED-2-COUNT-MASTERED-WITHOUT-HARDER-RIGHT.patch` | `0b23601ae45bea4c469fa8204106ab4fe696c2fc288d79c4192defce1810256a` | `b5daef40e0654e57be82830443561c72638af166` |
 | `MASTERED-3-ASSIGNMENT-AVERAGE-SECURE-AT-MOST.patch` | `952c53f0f496a9fd3a3eb4754ad8fab68e7aa4e3614e302e147d83b4bc3e62c4` | `353aabc1267425a31895c67e533b6398851fbac8` |
 
-Base: the tree after #954, `91a552ff0ea13ee37342bb017966aa2f999ae92c`.
+Base: main `45f9341d7e24` (#954 merged), tree `91a552ff0ea13ee37342bb017966aa2f999ae92c`.
 
 ## What changed in the recut
 
@@ -18,7 +18,7 @@ No added or removed line. In `vite.config.js` the two imports beside patch 1's o
 
 | Check | Result |
 | --- | --- |
-| Full platform suite | running |
+| Full platform suite | exit 0: 23,035 tests, 23,033 pass, 0 fail, 2 skipped |
 | 21 emulator suites (mastery, goals, grades, Path), as shipped | 116 pass, 0 fail |
 | Build, switches off, against the base | identical, all 797 files |
 | Build, switches on | the new checklist words are in it |

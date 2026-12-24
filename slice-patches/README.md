@@ -34,7 +34,7 @@ Patches 1 to 7 are one step each, behind a switch, off as shipped. The one marke
 | after landing 3 | `LC-ROW-600-WINNERS-NAMES.patch` | none: a fix | landing 3 | `14f2c58e7ba4` | `346597f52cbb` | `d778ae8626f7…` | `LC-ROW-600-WINNERS-NAMES.md`; second cut; full suite clean; audit eleven: TAKE; the owner said yes to the change (Q466), not yet to the merge |
 | **landing 4**, next | `LC-LANDING-4-DEMO-2-TO-9.patch` | none: eight fixes | main `df50a21a8` | `15f289647e08` | `4080f298f321` | `0dd66df3dbab…` | `LC-DEMO.md`; the owner said yes (Q386, Q420); recut after #956, only the ledger differs; full suite clean; audit eleven: TAKE; **ready** |
 | replaced | `LC-LANDING-AFTER-936.patch` | | | | | | use the two above |
-| MASTERED 1 to 3, in order | `MASTERED-1-…`, `MASTERED-2-…`, `MASTERED-3-….patch` | two, both off | the tree after #954, `91a552ff0ea1` | n/a | `976bec699f89`, `b5daef40e065`, `353aabc12674` | `b836d3bf1cfa…`, `0b23601ae45b…`, `952c53f0f496…` | what counts as a harder question for Mastered: a recut of the lane `mastered-needs-right`; `MASTERED.md`; full suite running; not audited here yet |
+| MASTERED 1 to 3, in order | `MASTERED-1-…`, `MASTERED-2-…`, `MASTERED-3-….patch` | two, both off | the tree after #954, `91a552ff0ea1` | n/a | `976bec699f89`, `b5daef40e065`, `353aabc12674` | `b836d3bf1cfa…`, `0b23601ae45b…`, `952c53f0f496…` | what counts as a harder question for Mastered: a recut of the lane `mastered-needs-right`; `MASTERED.md`; full suite clean; with audit nine |
 
 Full hashes are in the notes.
 
