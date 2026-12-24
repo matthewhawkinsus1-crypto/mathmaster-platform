@@ -17,6 +17,7 @@ const admin = require('../../functions/node_modules/firebase-admin');
 const { ROOT_ADMIN_EMAIL } = require('../../functions/shared/rolePolicyIdentity.cjs');
 const moves = require('../../functions/lib/accessMoves.js');
 const { STUDENT_DIRECT_COLLECTIONS } = require('../../functions/lib/admin.js');
+const { RECORDS_WITH_READERS, countRecordReaders, sizesOf } = await import('../../scripts/lib/recordReaders.mjs');
 
 const db = admin.firestore();
 const RUN = `am${randomUUID().slice(0, 8)}`;
@@ -227,5 +228,36 @@ after(async () => {
   for (const { id } of students) {
     // eslint-disable-next-line no-await-in-loop
     await Promise.all([...Object.keys(recordsOf(id)).map((path) => db.doc(path).delete()), jobRef(id).delete(), db.recursiveDelete(db.collection('grades').doc(id))]);
+  }
+});
+
+test('the operator\'s count (scripts/report-record-readers.mjs) finds a student whose records were left behind, and nothing once the job has run', async () => {
+  const studentId = await seedStudent('left-behind');
+  const row = db.collection('grades').doc(studentId);
+  // As stored before this rule: the roster names teacher B's class, the records still name A, and no job is waiting.
+  await row.set({ classId: CLASS_B, assignedTeacherEmail: B }, { merge: true });
+  // The count reads whole collections, and other tests write to them meanwhile: it runs on a copy of this student alone.
+  const apart = admin.initializeApp({ projectId: `${process.env.GCLOUD_PROJECT}-count` }, RUN);
+  const copy = apart.firestore();
+  const counted = async () => {
+    const records = { [row.path]: (await row.get()).data(), [`classes/${CLASS_B}`]: classFields(CLASS_B, B), ...await readersOf(studentId) };
+    for (const [path, data] of Object.entries(records)) await copy.doc(path).set(data);
+    const report = await countRecordReaders(copy, { pageSize: 1 });
+    for (const [path, data] of Object.entries(records)) assert.deepEqual((await copy.doc(path).get()).data(), data, `counting changed ${path}`);
+    return report;
+  };
+  const each = (counts) => Object.fromEntries(RECORDS_WITH_READERS.map(({ name }) => [
+    name, { scanned: 1, right: 0, toChange: 0, toEmpty: 0, noList: 0, noRosterRow: 0, unreadable: 0, ...counts },
+  ]));
+  try {
+    assert.deepEqual(await counted(), { students: 1, readByAnother: 1, toRewrite: 1, collections: each({ toChange: 1 }) });
+    const sizes = await sizesOf(copy);
+    assert.deepEqual(sizes, Object.fromEntries(['grades', 'classes', ...RECORDS_WITH_READERS.map(({ name }) => name)].map((name) => [name, 1])));
+
+    await jobRef(studentId).set({ studentId, moveId: `${RUN}-by-hand`, requestedAtMs: Date.now(), nextAtMs: Date.now() - 1, attempts: 0 });
+    await sweep();
+    assert.deepEqual(await counted(), { students: 1, readByAnother: 0, toRewrite: 0, collections: each({ right: 1 }) });
+  } finally {
+    await apart.delete();
   }
 });
