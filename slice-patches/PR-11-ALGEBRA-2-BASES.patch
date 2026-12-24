@@ -1,0 +1,4437 @@
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json.json
+index 64cc8f09d..f0e212c26 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json.json
+@@ -125,6 +125,7 @@
+ {"key":"24547bc39355617e","at":"+12114,2","box":"d","what":"mm_A2_4D_v2_coefficient-table-to-attributes: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"2496a52e22085cf0","at":"+24677,4","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"25b8ad9417f54868","at":"+30699","box":"d","what":"mm_A2_7D_v2_cubic-noninteger-rational-root: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
++{"key":"25f614b1f76ec4ef","at":"+16964,202","box":"b","what":"PATH-VERSIONS-OFF: a new Algebra II question version for base 10 or e, marked active: false, so no student is given it."},
+ {"key":"262328f8f8aa9635","at":"+16468,9","box":"d","what":"CONTENT-FIXES-18: a growth or decay factor as a fraction, or to two decimal places, is an accepted answer. No grader changes."},
+ {"key":"26896bb99f595e32","at":"+28556","box":"d","what":"a fix from the content review. No grader changes."},
+ {"key":"26d94e8aef05c813","at":"+33596,10","box":"d","what":"mm_A2_7H_v2_no-real-two-thirds-negative: an empty solution set in words is right too."},
+@@ -280,6 +281,7 @@
+ {"key":"4839d42314b06072","at":"+32427,2","box":"d","what":"mm_A2_7F_v2_product-rational-degree-variants: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"4a188827f3e47e73","at":"+35065","box":"d","what":"CONTENT-FIXES: fixes from the content review that meet at this spot when files 2 to 3 are taken together, PR-3-WORDING-AND-EXPLANATIONS the last of them. No grader changes."},
+ {"key":"4a280edf5bb3e930","at":"+30046","box":"d","what":"mm_A2_7D_v2_quartic-four-integer-roots: a later label printed an earlier answer."},
++{"key":"4a49593259776acd","at":"+16645,72","box":"b","what":"PATH-VERSIONS-OFF: a new Algebra II question version for base 10 or e, marked active: false, so no student is given it."},
+ {"key":"4a58dab0b1fab2ba","at":"+13392","box":"d","what":"mm_A2_4F_v2_multistep-square-root: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"4a5c88307803809e","at":"+22825,2","box":"d","what":"mm_A2_6F_v2_context-linear-tolerance: the same distance with its terms in another order is right too."},
+ {"key":"4a6d4a00a2cdf41b","at":"+2043,2","box":"d","what":"mm_A2_2B_v2_restricted-quadratic-inverse: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+@@ -351,6 +353,7 @@
+ {"key":"5802f896bde96e37","at":"+3527,2","box":"d","what":"mm_A2_2D_v2_table-counterexample: everything the student needs to choose an answer is now in the prompt."},
+ {"key":"5850f4d2bcee0cd1","at":"+12713","box":"d","what":"mm_A2_4E_v2_square-root-regression-extrapolation: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"587a102428ef7082","at":"+30816","box":"d","what":"mm_A2_7D_v2_quartic-repeated-root-multiplicity: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
++{"key":"5938cc2cc150fadb","at":"+1159,177","box":"b","what":"PATH-VERSIONS-OFF: a new Algebra II question version for base 10 or e, marked active: false, so no student is given it."},
+ {"key":"597e5a8d18fbc77d","at":"+14985","box":"d","what":"mm_A2_4H_v2_number-line-exterior-inclusive: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"5986edd1e01f0ce2","at":"+26658","box":"d","what":"mm_A2_6K_v2_two-vertical-asymptotes-domain: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"5a2a7fce5a9afacc","at":"+16443","box":"d","what":"CONTENT-FIXES-18: a growth or decay factor as a fraction, or to two decimal places, is an accepted answer. No grader changes."},
+@@ -469,6 +472,7 @@
+ {"key":"72875396b59310ae","at":"+20999","box":"d","what":"mm_A2_6C_v2_negative-b-point-map: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"72a521428f58c42f","at":"+17445,12","box":"d","what":"mm_A2_5D_v2_context-noninteger-time: the same exact value written as log base 2 or as a fraction is right too."},
+ {"key":"72c3620ea15ebcd6","at":"+17075","box":"d","what":"mm_A2_5C_v2_role-error-repair-both-directions: exponent 1 is no longer drawn; it made two of the roles the same."},
++{"key":"72c4f63116f9d570","at":"+15746,0","box":"b","what":"PATH-VERSIONS-OFF: a new Algebra II question version for base 10 or e, marked active: false, so no student is given it."},
+ {"key":"72e81e538c1eb806","at":"+29569","box":"d","what":"mm_A2_7C_v2_cubic-linear-exact: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"734b9a30126a2548","at":"+10666","box":"d","what":"mm_A2_4C_v2_point-map-horizontal-reflection: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"73952317d4f90e7f","at":"+5916","box":"d","what":"mm_A2_3C_v2_no-real-solution: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+@@ -478,6 +482,7 @@
+ {"key":"73f44d3669ea4115","at":"+21925","box":"d","what":"mm_A2_6D_v2_missing-absolute-error-repair: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"74217b4e985981d7","at":"+32124,4","box":"d","what":"mm_A2_7F_v2_difference-rational-degree-variants: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"744cd72fe24b7fa9","at":"+3433,3","box":"d","what":"mm_A2_2D_v2_table-counterexample: everything the student needs to choose an answer is now in the prompt."},
++{"key":"7470f0db6415611e","at":"+15749,80","box":"b","what":"PATH-VERSIONS-OFF: a new Algebra II question version for base 10 or e, marked active: false, so no student is given it."},
+ {"key":"74a5d382e1302fcb","at":"+8691","box":"d","what":"mm_A2_3G_v2_strict-boundary-rejection: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"74b326bb91d7f9a1","at":"+29736","box":"d","what":"mm_A2_7C_v2_cubic-quadratic-exact: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"74bd50ca9ca413a5","at":"+7083","box":"d","what":"mm_A2_3D_v2_error-perform-missing-check: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+@@ -600,6 +605,7 @@
+ {"key":"8dfe4b6fda4e6052","at":"+20466","box":"d","what":"mm_A2_6B_v2_square-instead-of-cube-error: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"8e2702c10c9133ea","at":"+4767","box":"d","what":"mm_A2_3A_v2_linear-quadratic-error-repair: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"8e42d77a142582d2","at":"+20678","box":"d","what":"mm_A2_6C_v2_combined-effects: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
++{"key":"8e5b8187bba3cdf8","at":"+15832,153","box":"b","what":"PATH-VERSIONS-OFF: a new Algebra II question version for base 10 or e, marked active: false, so no student is given it."},
+ {"key":"8ed6e31cb384a37b","at":"+13094","box":"d","what":"mm_A2_4F_v2_factoring-complete-quadratic: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"8eef3195778e7931","at":"+22134","box":"d","what":"mm_A2_6E_v2_scaled-linear-inside: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"8f509b3dc12ceba9","at":"+35913","box":"d","what":"mm_A2_8B_v2_linear-regression-noisy: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+@@ -675,6 +681,7 @@
+ {"key":"a2161963e81fe868","at":"+27628","box":"d","what":"mm_A2_6L_v2_fixed-distance-time-context: a fix from the content review: wording a student can read. No grader changes."},
+ {"key":"a26db222166f25dd","at":"+2268","box":"d","what":"mm_A2_2B_v2_rational-reflection-write: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"a2c6a17f0ec6568c","at":"+6156","box":"d","what":"mm_A2_3C_v2_quadratic-formula-exact: a fix from the content review: explanations that solve the question. No grader changes."},
++{"key":"a2e864062766c2d3","at":"+16410,73","box":"b","what":"PATH-VERSIONS-OFF: a new Algebra II question version for base 10 or e, marked active: false, so no student is given it."},
+ {"key":"a2fa1d69c12f8a02","at":"+14170,2","box":"d","what":"mm_A2_4G_v2_no-extraneous-both-valid: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"a3301b8f7d41de24","at":"+11449,5","box":"d","what":"mm_A2_4D_v2_positive-complete-square: the same function named y, or its bare expression, is right too."},
+ {"key":"a3e8a5f08b01485e","at":"+15989,4","box":"d","what":"mm_A2_5B_v2_growth-explicit-and-recursive: the same model with function names, 1 + rate, or the next-term step is right too."},
+@@ -803,6 +810,7 @@
+ {"key":"ba61df89a1b36e01","at":"+3461,5","box":"d","what":"mm_A2_2D_v2_table-counterexample: everything the student needs to choose an answer is now in the prompt."},
+ {"key":"ba72b9a8af959687","at":"+4023","box":"d","what":"mm_A2_2D_v2_unrestricted-quadratic-error-analysis: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"ba74790e687628ac","at":"+7021,3","box":"d","what":"mm_A2_3D_v2_rounded-residual-tolerance: a fix from the content review: explanations that solve the question. No grader changes."},
++{"key":"bb677094eea3c175","at":"+16139,160","box":"b","what":"PATH-VERSIONS-OFF: a new Algebra II question version for base 10 or e, marked active: false, so no student is given it."},
+ {"key":"bb864bbffc5669c2","at":"+34027","box":"d","what":"mm_A2_7H_v2_two-solutions-two-thirds: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"bba970bc718c832a","at":"+30570,2","box":"d","what":"mm_A2_7D_v2_quartic-four-integer-roots: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"bc43ab3e5c954024","at":"+34038","box":"d","what":"mm_A2_7H_v2_two-solutions-two-thirds: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+@@ -1255,6 +1263,7 @@
+ {"key":"fc985c07a27c1087#3","at":"+10383","box":"d","what":"mm_A2_4B_v2_orientation-error-repair: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"fce474c973425dc8","at":"+7091","box":"d","what":"mm_A2_3D_v2_error-perform-missing-check: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"fd0078ab64643b63","at":"+3219","box":"d","what":"mm_A2_2D_v2_linear-two-way-proof: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
++{"key":"fd39cde16342b306","at":"+16484","box":"b","what":"PATH-VERSIONS-OFF: a new Algebra II question version for base 10 or e, marked active: false, so no student is given it."},
+ {"key":"fd3e5b0d056932a4","at":"+16064,6","box":"d","what":"mm_A2_5B_v2_decay-explicit-and-recursive: the same model with function names, 1 + rate, or the next-term step is right too."},
+ {"key":"fd6f86e331759dc2","at":"+21274,4","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"fe038994db90f299","at":"+24267","box":"d","what":"CONTENT-FIXES: fixes from the content review that meet at this spot when files 2 to 3 are taken together, PR-3-WORDING-AND-EXPLANATIONS the last of them. No grader changes."},
+diff --git a/docs/plans/switch-ledger/notes/path-algebra2-base-10-and-e.md b/docs/plans/switch-ledger/notes/path-algebra2-base-10-and-e.md
+new file mode 100644
+index 000000000..2fbdaa5f7
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/path-algebra2-base-10-and-e.md
+@@ -0,0 +1,5 @@
++# twelve Algebra II versions for bases 10 and e, off
++
++- **Under `functions/seeds/pathQuestionBank/`.** Box (b): twelve new question versions in six families, each marked `active: false`. Two families had no list of versions, so their present question is now written as the first one. It is the same question.
++- **familyVersion** does not change, because no student is given a different question. It rises when a version is turned on.
++- **To turn them on:** take off the marks, raise the familyVersion, rebuild the release identity and publish. That is the owner's yes.
+diff --git a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+index ee6b9363d..399b018d9 100644
+--- a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
++++ b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+@@ -1,6 +1,8 @@
+ [
+ {"key":"132e196e983ffe3b","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
++{"key":"1410e6ed1ac7be6f","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"6a199215bde18b65","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
++{"key":"788b573e7c2336ee","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"7ac035b988fc7bfb","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"80b551822f08e9a0","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"932b93260ba6c92b","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+diff --git a/drafts/algebra2.json b/drafts/algebra2.json
+index 7bf0f8211..e8ee8f79e 100644
+--- a/drafts/algebra2.json
++++ b/drafts/algebra2.json
+@@ -1152,6 +1152,183 @@
+             ],
+             "attempts": 400
+           }
++        },
++        {
++          "coverageKey": "base10-d2b3-exponential-growth",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "{{who}} says the graph of $f(x)=10^x$ touches the x-axis at $x=-1$. Test the claim. Plot the points at $x=-1$, $x=0$, and $x=1$, and sketch the curve. You can type coordinates under the graph. Then state the y-intercept, horizontal asymptote, domain, and range.",
++          "functionSpec": {
++            "type": "exponential",
++            "a": 1,
++            "h": 0,
++            "k": 0,
++            "base": 10
++          },
++          "numericTolerance": 0.05,
++          "graph": {
++            "xMin": -5,
++            "xMax": 5,
++            "yMin": -2,
++            "yMax": 12,
++            "xStep": 1,
++            "yStep": 1,
++            "snapStep": 0.1
++          },
++          "pointTasks": [
++            {
++              "id": "pm1",
++              "label": "Plot the point at x = -1",
++              "x": -1,
++              "expected": [
++                -1,
++                0.1
++              ]
++            },
++            {
++              "id": "p0",
++              "label": "Plot the y-intercept",
++              "x": 0,
++              "expected": [
++                0,
++                1
++              ]
++            },
++            {
++              "id": "p1",
++              "label": "Plot the point at x = 1",
++              "x": 1,
++              "expected": [
++                1,
++                10
++              ]
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "who": {
++                "type": "choice",
++                "values": [
++                  "Jordan",
++                  "Priya",
++                  "Marcus",
++                  "Elena",
++                  "Wei",
++                  "Aaliyah",
++                  "Diego"
++                ]
++              }
++            }
++          },
++          "solutionReview": {
++            "headline": "A power of 10 gets close to 0 but never reaches it.",
++            "reasoning": [
++              "At $x=-1$, $10^{-1}=0.1$. The point is a little above the x-axis, so the claim is false.",
++              "At $x=0$, $10^0=1$. At $x=1$, $10^1=10$.",
++              "The graph gets close to $y=0$ on the left without reaching it."
++            ],
++            "answerSummary": "y-intercept $(0,1)$; asymptote $y=0$; domain $(-\\infty,\\infty)$; range $(0,\\infty)$."
++          },
++          "attemptFeedback": [
++            "Is your first point on the x-axis or above it? Type its height under the graph to place it exactly."
++          ],
++          "supportHints": [
++            "Rewrite the power with a negative exponent as a fraction. Then write the fraction as a decimal."
++          ]
++        },
++        {
++          "coverageKey": "natural-d2b3-exponential-growth",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "{{who}} says the graph of $f(x)=e^x$ touches the x-axis at $x=-1$. Test the claim. Use $e\\approx 2.718$ and round each height to the nearest tenth. Plot the points at $x=-1$, $x=0$, $x=1$, and $x=2$, and sketch the curve. You can type coordinates under the graph. Then state the y-intercept, horizontal asymptote, domain, and range.",
++          "functionSpec": {
++            "type": "exponential",
++            "a": 1,
++            "h": 0,
++            "k": 0,
++            "base": 2.718281828
++          },
++          "numericTolerance": 0.05,
++          "graph": {
++            "xMin": -5,
++            "xMax": 5,
++            "yMin": -2,
++            "yMax": 12,
++            "xStep": 1,
++            "yStep": 1,
++            "snapStep": 0.1
++          },
++          "pointTasks": [
++            {
++              "id": "pm1",
++              "label": "Plot the point at x = -1",
++              "x": -1,
++              "expected": [
++                -1,
++                0.367879441
++              ]
++            },
++            {
++              "id": "p0",
++              "label": "Plot the y-intercept",
++              "x": 0,
++              "expected": [
++                0,
++                1
++              ]
++            },
++            {
++              "id": "p1",
++              "label": "Plot the point at x = 1",
++              "x": 1,
++              "expected": [
++                1,
++                2.718281828
++              ]
++            },
++            {
++              "id": "p2",
++              "label": "Plot the point at x = 2",
++              "x": 2,
++              "expected": [
++                2,
++                7.389056099
++              ]
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "who": {
++                "type": "choice",
++                "values": [
++                  "Jordan",
++                  "Priya",
++                  "Marcus",
++                  "Elena",
++                  "Wei",
++                  "Aaliyah",
++                  "Diego"
++                ]
++              }
++            }
++          },
++          "solutionReview": {
++            "headline": "The number e is a base like any other base above 1.",
++            "reasoning": [
++              "At $x=-1$, $e^{-1}=\\frac{1}{e}\\approx 0.4$. The point is above the x-axis, so the claim is false.",
++              "At $x=0$, $e^0=1$. At $x=1$, $e^1\\approx 2.7$. At $x=2$, $e^2\\approx 7.4$.",
++              "The graph gets close to $y=0$ on the left without reaching it."
++            ],
++            "answerSummary": "y-intercept $(0,1)$; asymptote $y=0$; domain $(-\\infty,\\infty)$; range $(0,\\infty)$."
++          },
++          "attemptFeedback": [
++            "Find each power of e first. Round only at the end."
++          ],
++          "supportHints": [
++            "Treat e as the number 2.718. A negative exponent means one divided by the power."
++          ]
+         }
+       ]
+     },
+@@ -15563,71 +15740,244 @@
+               "For base 2, the reflected graph is decreasing."
+             ]
+           }
+-        }
+-      ]
+-    },
+-    {
+-      "id": "mm_A2_5A_v2_logarithmic-scaled-graph-attributes",
+-      "active": true,
+-      "alignmentKeys": [
+-        "texas:A2.5A"
+-      ],
+-      "courseId": "algebra2",
+-      "familyId": "mathmaster:A2.5A:v2-logarithmic-scaled-graph-attributes",
+-      "familyVersion": 5,
+-      "questionType": "response",
+-      "activityRole": "practice",
+-      "calculatorPolicy": "inherit",
+-      "assessedConstruct": "A2.5A",
+-      "representation": "graph",
+-      "difficultyBand": 3,
+-      "dok": 2,
+-      "taskType": "representationTranslation",
+-      "type": "functionInvestigation",
+-      "prompt": "Construct $g(x)={{a}}\\log_{{base}}{{h|xshift}}{{k|term}}$. Plot the exact transformed reference points, then determine the vertical asymptote, domain, range, and increasing/decreasing behavior.",
+-      "functionSpec": {
+-        "type": "logarithmic",
+-        "a": "{{a}}",
+-        "base": "{{base}}",
+-        "h": "{{h}}",
+-        "k": "{{k}}"
+-      },
+-      "graph": {
+-        "xMin": -10,
+-        "xMax": 16,
+-        "yMin": -12,
+-        "yMax": 12
+-      },
+-      "pointTasks": [
+-        {
+-          "id": "low",
+-          "label": "Plot the point with log input 1/base",
+-          "x": "{{xlow}}",
+-          "expected": [
+-            "{{xlow}}",
+-            "{{ylow}}"
+-          ]
+         },
+         {
+-          "id": "anchor",
+-          "label": "Plot the transformed reference point with log input 1",
+-          "x": "{{xanchor}}",
+-          "expected": [
+-            "{{xanchor}}",
+-            "{{k}}"
++          "coverageKey": "base10-d2b3-reflected-graph",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "Construct the graph of $f(x)=-10^{x{{neg_h|term}}}{{k|term}}$. This is the graph of $y=10^x$ after a reflection and a shift. Plot the three points. You can type coordinates under the graph. Then find the horizontal asymptote, domain, and range, and say whether the graph is increasing or decreasing.",
++          "numericTolerance": 0.05,
++          "graph": {
++            "xMin": -10,
++            "xMax": 12,
++            "yMin": -15,
++            "yMax": 7,
++            "snapStep": 0.1
++          },
++          "pointTasks": [
++            {
++              "id": "left",
++              "label": "Plot the left point",
++              "x": "{{hm1}}",
++              "expected": [
++                "{{hm1}}",
++                "{{yleft}}"
++              ]
++            },
++            {
++              "id": "anchor",
++              "label": "Plot the middle point",
++              "x": "{{h}}",
++              "expected": [
++                "{{h}}",
++                "{{yanchor}}"
++              ]
++            },
++            {
++              "id": "right",
++              "label": "Plot the right point",
++              "x": "{{hp1}}",
++              "expected": [
++                "{{hp1}}",
++                "{{yright}}"
++              ]
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "h": {
++                "type": "int",
++                "min": -4,
++                "max": 4
++              },
++              "k": {
++                "type": "int",
++                "min": -4,
++                "max": 4,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "a": "-1",
++              "base": "10",
++              "hm1": "h-1",
++              "hp1": "h+1",
++              "yleft": "k-0.1",
++              "yanchor": "k-1",
++              "yright": "k-10",
++              "neg_h": "-h"
++            }
++          },
++          "solutionReview": {
++            "headline": "The minus sign in front flips the graph below its asymptote.",
++            "reasoning": [
++              "The minus sign reflects $y=10^x$ across the x-axis.",
++              "The power is $10^{-1}$, $10^0$, and $10^1$ at the three points. The heights are {{k}} - 0.1, {{k}} - 1, and {{k}} - 10.",
++              "The asymptote moves to $y={{k}}$. The graph stays below it and goes down from left to right."
++            ],
++            "answerSummary": "Asymptote $y={{k}}$, domain all real numbers, range $(-\\infty,{{k}})$, decreasing."
++          },
++          "supportHints": [
++            "Find the value of the exponent at each x first. Then work out the power, the minus sign, and the shift, in that order."
+           ]
+         },
+         {
+-          "id": "high",
+-          "label": "Plot the point with log input base",
+-          "x": "{{xhigh}}",
+-          "expected": [
+-            "{{xhigh}}",
+-            "{{yhigh}}"
+-          ]
+-        }
+-      ],
+-      "analysisRequests": [
++          "coverageKey": "natural-d2b3-reflected-graph",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "Construct the graph of $f(x)={{a|coef}}e^{x{{neg_h|term}}}{{k|term}}$. Use $e\\approx 2.718$ and round each height to the nearest tenth. Plot the three points. You can type coordinates under the graph. Then find the horizontal asymptote, domain, and range, and say whether the graph is increasing or decreasing.",
++          "numericTolerance": 0.05,
++          "graph": {
++            "xMin": -10,
++            "xMax": 12,
++            "yMin": -14,
++            "yMax": 14,
++            "snapStep": 0.1
++          },
++          "pointTasks": [
++            {
++              "id": "left",
++              "label": "Plot the left point",
++              "x": "{{hm1}}",
++              "expected": [
++                "{{hm1}}",
++                "{{yleft}}"
++              ]
++            },
++            {
++              "id": "anchor",
++              "label": "Plot the middle point",
++              "x": "{{h}}",
++              "expected": [
++                "{{h}}",
++                "{{yanchor}}"
++              ]
++            },
++            {
++              "id": "right",
++              "label": "Plot the right point",
++              "x": "{{hp1}}",
++              "expected": [
++                "{{hp1}}",
++                "{{yright}}"
++              ]
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "scale": {
++                "type": "int",
++                "min": 1,
++                "max": 3
++              },
++              "h": {
++                "type": "int",
++                "min": -4,
++                "max": 4
++              },
++              "k": {
++                "type": "int",
++                "min": -4,
++                "max": 4,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "a": "-scale",
++              "base": "2.718281828",
++              "hm1": "h-1",
++              "hp1": "h+1",
++              "yleft": "k+a/base",
++              "yanchor": "k+a",
++              "yright": "k+a*base",
++              "neg_h": "-h",
++              "tleft": "round(10*(k+a/base))/10",
++              "tright": "round(10*(k+a*base))/10"
++            }
++          },
++          "solutionReview": {
++            "headline": "A negative number in front flips the graph below its asymptote.",
++            "reasoning": [
++              "The graph of $y=e^x$ is reflected across the x-axis and its heights are multiplied by {{scale}}.",
++              "The exponent is -1, 0, and 1 at the three points. The heights are about {{tleft}}, exactly {{yanchor}}, and about {{tright}}.",
++              "The asymptote moves to $y={{k}}$. The graph stays below it and goes down from left to right."
++            ],
++            "answerSummary": "Asymptote $y={{k}}$, domain all real numbers, range $(-\\infty,{{k}})$, decreasing."
++          },
++          "supportHints": [
++            "Find the value of the exponent at each x first. Then work out the power of e, multiply, and shift, in that order."
++          ]
++        }
++      ]
++    },
++    {
++      "id": "mm_A2_5A_v2_logarithmic-scaled-graph-attributes",
++      "active": true,
++      "alignmentKeys": [
++        "texas:A2.5A"
++      ],
++      "courseId": "algebra2",
++      "familyId": "mathmaster:A2.5A:v2-logarithmic-scaled-graph-attributes",
++      "familyVersion": 5,
++      "questionType": "response",
++      "activityRole": "practice",
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "A2.5A",
++      "representation": "graph",
++      "difficultyBand": 3,
++      "dok": 2,
++      "taskType": "representationTranslation",
++      "type": "functionInvestigation",
++      "prompt": "Construct $g(x)={{a}}\\log_{{base}}{{h|xshift}}{{k|term}}$. Plot the exact transformed reference points, then determine the vertical asymptote, domain, range, and increasing/decreasing behavior.",
++      "functionSpec": {
++        "type": "logarithmic",
++        "a": "{{a}}",
++        "base": "{{base}}",
++        "h": "{{h}}",
++        "k": "{{k}}"
++      },
++      "graph": {
++        "xMin": -10,
++        "xMax": 16,
++        "yMin": -12,
++        "yMax": 12
++      },
++      "pointTasks": [
++        {
++          "id": "low",
++          "label": "Plot the point with log input 1/base",
++          "x": "{{xlow}}",
++          "expected": [
++            "{{xlow}}",
++            "{{ylow}}"
++          ]
++        },
++        {
++          "id": "anchor",
++          "label": "Plot the transformed reference point with log input 1",
++          "x": "{{xanchor}}",
++          "expected": [
++            "{{xanchor}}",
++            "{{k}}"
++          ]
++        },
++        {
++          "id": "high",
++          "label": "Plot the point with log input base",
++          "x": "{{xhigh}}",
++          "expected": [
++            "{{xhigh}}",
++            "{{yhigh}}"
++          ]
++        }
++      ],
++      "analysisRequests": [
+         {
+           "id": "vasym",
+           "label": "Vertical asymptote x-value",
+@@ -15782,6 +16132,166 @@
+               "Exact reference inputs 1/5, 1, and 5 produce outputs -1, 0, and 1 before the outside scale and shift."
+             ]
+           }
++        },
++        {
++          "coverageKey": "base10-d2b3-scaled-log-graph",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "Construct $g(x)={{a}}\\log_{10}{{h|xshift}}{{k|term}}$. Plot the three points on the cards. Then find the vertical asymptote, domain, and range, and say whether the graph is increasing or decreasing.",
++          "pointTasks": [
++            {
++              "id": "low",
++              "label": "Plot the point with log input 1/10",
++              "x": "{{xlowShown}}",
++              "expected": [
++                "{{xlow}}",
++                "{{ylow}}"
++              ]
++            },
++            {
++              "id": "anchor",
++              "label": "Plot the point with log input 1",
++              "x": "{{xanchor}}",
++              "expected": [
++                "{{xanchor}}",
++                "{{k}}"
++              ]
++            },
++            {
++              "id": "high",
++              "label": "Plot the point with log input 10",
++              "x": "{{xhighShown}}",
++              "expected": [
++                "{{xhigh}}",
++                "{{yhigh}}"
++              ]
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "a": {
++                "type": "int",
++                "min": 2,
++                "max": 4
++              },
++              "h": {
++                "type": "int",
++                "min": -4,
++                "max": 4
++              },
++              "k": {
++                "type": "int",
++                "min": -4,
++                "max": 4,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "base": "10",
++              "xlow": "h+0.1",
++              "xanchor": "h+1",
++              "xhigh": "h+10",
++              "ylow": "k-a",
++              "yhigh": "k+a",
++              "xlowShown": "round(100*xlow)/100",
++              "xhighShown": "round(100*xhigh)/100"
++            }
++          },
++          "solutionReview": {
++            "headline": "The number in front changes the heights. It does not move the vertical asymptote.",
++            "reasoning": [
++              "The outputs of a base-10 logarithm at the inputs 1/10, 1, and 10 are -1, 0, and 1.",
++              "Multiply each output by {{a}}, then shift by {{k}}. The heights are {{ylow}}, {{k}}, and {{yhigh}}.",
++              "The log input reaches 0 at $x={{h}}$. That is the vertical asymptote, and the domain is to its right."
++            ],
++            "answerSummary": "Asymptote $x={{h}}$, domain $({{h}},\\infty)$, range all real numbers, increasing."
++          },
++          "supportHints": [
++            "Each card gives a log input. Which exponent on the base gives that input? Start there, before you multiply or shift."
++          ]
++        },
++        {
++          "coverageKey": "natural-d2b3-scaled-log-graph",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "Construct $g(x)={{a}}\\ln {{h|xshift}}{{k|term}}$. The base of $\\ln$ is $e$. Plot the three points on the cards. Then find the vertical asymptote, domain, and range, and say whether the graph is increasing or decreasing.",
++          "pointTasks": [
++            {
++              "id": "low",
++              "label": "Plot the point with log input 1/e",
++              "x": "{{xlowShown}}",
++              "expected": [
++                "{{xlow}}",
++                "{{ylow}}"
++              ]
++            },
++            {
++              "id": "anchor",
++              "label": "Plot the point with log input 1",
++              "x": "{{xanchor}}",
++              "expected": [
++                "{{xanchor}}",
++                "{{k}}"
++              ]
++            },
++            {
++              "id": "high",
++              "label": "Plot the point with log input e",
++              "x": "{{xhighShown}}",
++              "expected": [
++                "{{xhigh}}",
++                "{{yhigh}}"
++              ]
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "a": {
++                "type": "int",
++                "min": 2,
++                "max": 4
++              },
++              "h": {
++                "type": "int",
++                "min": -4,
++                "max": 4
++              },
++              "k": {
++                "type": "int",
++                "min": -4,
++                "max": 4,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "base": "2.718281828",
++              "xlow": "h+0.367879441",
++              "xanchor": "h+1",
++              "xhigh": "h+2.718281828",
++              "ylow": "k-a",
++              "yhigh": "k+a",
++              "xlowShown": "round(100*xlow)/100",
++              "xhighShown": "round(100*xhigh)/100"
++            }
++          },
++          "solutionReview": {
++            "headline": "The number in front changes the heights. It does not move the vertical asymptote.",
++            "reasoning": [
++              "The outputs of a natural logarithm at the inputs 1/e, 1, and e are -1, 0, and 1.",
++              "Multiply each output by {{a}}, then shift by {{k}}. The heights are {{ylow}}, {{k}}, and {{yhigh}}.",
++              "The log input reaches 0 at $x={{h}}$. That is the vertical asymptote, and the domain is to its right."
++            ],
++            "answerSummary": "Asymptote $x={{h}}$, domain $({{h}},\\infty)$, range all real numbers, increasing."
++          },
++          "supportHints": [
++            "Each card gives a log input. Which exponent on the base gives that input? Start there, before you multiply or shift."
++          ]
+         }
+       ]
+     },
+@@ -15893,12 +16403,81 @@
+             "min": -5,
+             "max": 5
+           }
+-        },
+-        "derived": {
+-          "anchorY": "k+0.5",
+-          "neg_h": "-h"
++        },
++        "derived": {
++          "anchorY": "k+0.5",
++          "neg_h": "-h"
++        }
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d3b4",
++          "dok": 3,
++          "difficultyBand": 4
++        },
++        {
++          "coverageKey": "base10-d3b4-compression-translation",
++          "active": false,
++          "dok": 3,
++          "difficultyBand": 4,
++          "prompt": "Compared with $y=10^x$, determine the key effects of $f(x)=0.5\\cdot 10^{x{{neg_h|term}}}{{k|term}}$. Give the vertical scale, translations, horizontal asymptote, range, and transformed anchor point.",
++          "attemptFeedback": [
++            "The number in front of the power changes heights. The number in the exponent moves the graph left or right. Match each box to its number."
++          ],
++          "generator": {
++            "parameters": {
++              "h": {
++                "type": "int",
++                "min": -5,
++                "max": 5
++              },
++              "k": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "anchorY": "k+0.5",
++              "neg_h": "-h"
++            }
++          }
++        },
++        {
++          "coverageKey": "natural-d3b4-compression-translation",
++          "active": false,
++          "dok": 3,
++          "difficultyBand": 4,
++          "prompt": "Compared with $y=e^x$, determine the key effects of $f(x)=0.5e^{x{{neg_h|term}}}{{k|term}}$. Give the vertical scale, translations, horizontal asymptote, range, and transformed anchor point.",
++          "attemptFeedback": [
++            "The number in front of the power changes heights. The number in the exponent moves the graph left or right. Match each box to its number."
++          ],
++          "generator": {
++            "parameters": {
++              "h": {
++                "type": "int",
++                "min": -5,
++                "max": 5
++              },
++              "k": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "anchorY": "k+0.5",
++              "neg_h": "-h"
++            }
++          }
+         }
+-      }
++      ]
+     },
+     {
+       "id": "mm_A2_5A_v2_logarithmic-reflection-combined-effects",
+@@ -16059,7 +16638,78 @@
+         "derived": {
+           "hp1": "h+1"
+         }
+-      }
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d3b4",
++          "dok": 3,
++          "difficultyBand": 4
++        },
++        {
++          "coverageKey": "base10-d3b4-reflected-log",
++          "active": false,
++          "dok": 3,
++          "difficultyBand": 4,
++          "prompt": "For $g(x)=-{{scale}}\\log_{10}{{h|xshift}}{{k|term}}$, determine how the vertical reflection/scale and translations affect its key attributes.",
++          "generator": {
++            "parameters": {
++              "scale": {
++                "type": "int",
++                "min": 2,
++                "max": 4
++              },
++              "h": {
++                "type": "int",
++                "min": -5,
++                "max": 5
++              },
++              "k": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "hp1": "h+1"
++            }
++          }
++        },
++        {
++          "coverageKey": "natural-d3b4-reflected-log",
++          "active": false,
++          "dok": 3,
++          "difficultyBand": 4,
++          "prompt": "For $g(x)=-{{scale}}\\ln {{h|xshift}}{{k|term}}$, determine how the vertical reflection/scale and translations affect its key attributes. The base of $\\ln$ is $e$.",
++          "generator": {
++            "parameters": {
++              "scale": {
++                "type": "int",
++                "min": 2,
++                "max": 4
++              },
++              "h": {
++                "type": "int",
++                "min": -5,
++                "max": 5
++              },
++              "k": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "hp1": "h+1"
++            }
++          }
++        }
++      ]
+     },
+     {
+       "id": "mm_A2_5A_v2_log-attribute-error-repair",
+@@ -16307,6 +16957,208 @@
+               "hp1": "h+1"
+             }
+           }
++        },
++        {
++          "coverageKey": "base10-d3b4-log-error-repair",
++          "active": false,
++          "dok": 3,
++          "difficultyBand": 4,
++          "generator": {
++            "parameters": {
++              "h": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  -2
++                ]
++              },
++              "k": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "hp1": "h+1"
++            }
++          },
++          "prompt": "A student analyzes $g(x)=-2\\log_{10}{{h|xshift}}{{k|term}}$ and claims: “The -2 moves the vertical asymptote to x=-2, the domain becomes x<-2, and the vertical shift makes the graph increasing.” Repair the reasoning and give the corrected key attributes.",
++          "responseFields": [
++            {
++              "id": "diagnosis",
++              "label": "Core correction",
++              "inputProfile": "choice",
++              "choices": [
++                {
++                  "id": "roles",
++                  "label": "The inside shift h controls the asymptote/domain; the outside -2 controls vertical scale/reflection; k is only a vertical translation."
++                },
++                {
++                  "id": "all-outside",
++                  "label": "Every outside parameter changes the domain."
++                },
++                {
++                  "id": "base",
++                  "label": "Only the base controls all transformed attributes."
++                }
++              ],
++              "expected": "roles"
++            },
++            {
++              "id": "asymptote",
++              "label": "Correct vertical asymptote",
++              "inputProfile": "equation",
++              "expected": "x={{h}}"
++            },
++            {
++              "id": "domain",
++              "label": "Correct domain",
++              "inputProfile": "interval",
++              "expected": "({{h}},inf)"
++            },
++            {
++              "id": "range",
++              "label": "Correct range",
++              "inputProfile": "interval",
++              "expected": "(-inf,inf)"
++            },
++            {
++              "id": "behavior",
++              "label": "Correct behavior for base 10",
++              "inputProfile": "choice",
++              "choices": [
++                {
++                  "id": "decreasing",
++                  "label": "Decreasing"
++                },
++                {
++                  "id": "increasing",
++                  "label": "Increasing"
++                }
++              ],
++              "expected": "decreasing"
++            },
++            {
++              "id": "anchor",
++              "label": "Correct translated reference point",
++              "inputProfile": "orderedPair",
++              "expected": "({{hp1}},{{k}})"
++            }
++          ],
++          "solutionReview": {
++            "headline": "Each number has its own job.",
++            "reasoning": [
++              "The log input reaches 0 at $x={{h}}$. That is the vertical asymptote, and the domain is $x>{{h}}$.",
++              "The -2 doubles the heights and reflects the graph across the x-axis, so a base-10 logarithm now decreases.",
++              "The {{k}} only shifts the outputs. The range stays all real numbers, and the reference point is $({{hp1}},{{k}})$."
++            ],
++            "answerSummary": "Asymptote $x={{h}}$, domain $({{h}},\\infty)$, range all real numbers, decreasing, reference point $({{hp1}},{{k}})$."
++          }
++        },
++        {
++          "coverageKey": "natural-d3b4-log-error-repair",
++          "active": false,
++          "dok": 3,
++          "difficultyBand": 4,
++          "generator": {
++            "parameters": {
++              "h": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  -2
++                ]
++              },
++              "k": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "hp1": "h+1"
++            }
++          },
++          "prompt": "A student analyzes $g(x)=-2\\ln {{h|xshift}}{{k|term}}$ and claims: “The -2 moves the vertical asymptote to x=-2, the domain becomes x<-2, and the vertical shift makes the graph increasing.” Repair the reasoning and give the corrected key attributes. The base of $\\ln$ is $e$.",
++          "responseFields": [
++            {
++              "id": "diagnosis",
++              "label": "Core correction",
++              "inputProfile": "choice",
++              "choices": [
++                {
++                  "id": "roles",
++                  "label": "The inside shift h controls the asymptote/domain; the outside -2 controls vertical scale/reflection; k is only a vertical translation."
++                },
++                {
++                  "id": "all-outside",
++                  "label": "Every outside parameter changes the domain."
++                },
++                {
++                  "id": "base",
++                  "label": "Only the base controls all transformed attributes."
++                }
++              ],
++              "expected": "roles"
++            },
++            {
++              "id": "asymptote",
++              "label": "Correct vertical asymptote",
++              "inputProfile": "equation",
++              "expected": "x={{h}}"
++            },
++            {
++              "id": "domain",
++              "label": "Correct domain",
++              "inputProfile": "interval",
++              "expected": "({{h}},inf)"
++            },
++            {
++              "id": "range",
++              "label": "Correct range",
++              "inputProfile": "interval",
++              "expected": "(-inf,inf)"
++            },
++            {
++              "id": "behavior",
++              "label": "Correct behavior for base e",
++              "inputProfile": "choice",
++              "choices": [
++                {
++                  "id": "decreasing",
++                  "label": "Decreasing"
++                },
++                {
++                  "id": "increasing",
++                  "label": "Increasing"
++                }
++              ],
++              "expected": "decreasing"
++            },
++            {
++              "id": "anchor",
++              "label": "Correct translated reference point",
++              "inputProfile": "orderedPair",
++              "expected": "({{hp1}},{{k}})"
++            }
++          ],
++          "solutionReview": {
++            "headline": "Each number has its own job.",
++            "reasoning": [
++              "The log input reaches 0 at $x={{h}}$. That is the vertical asymptote, and the domain is $x>{{h}}$.",
++              "The -2 doubles the heights and reflects the graph across the x-axis, so a natural logarithm now decreases.",
++              "The {{k}} only shifts the outputs. The range stays all real numbers, and the reference point is $({{hp1}},{{k}})$."
++            ],
++            "answerSummary": "Asymptote $x={{h}}$, domain $({{h}},\\infty)$, range all real numbers, decreasing, reference point $({{hp1}},{{k}})$."
++          }
+         }
+       ]
+     },
+diff --git a/drafts/fidelity-v2/algebra2/A2.2A.json b/drafts/fidelity-v2/algebra2/A2.2A.json
+index 205e19c5f..f348d5d66 100644
+--- a/drafts/fidelity-v2/algebra2/A2.2A.json
++++ b/drafts/fidelity-v2/algebra2/A2.2A.json
+@@ -1156,6 +1156,183 @@
+             ],
+             "attempts": 400
+           }
++        },
++        {
++          "coverageKey": "base10-d2b3-exponential-growth",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "{{who}} says the graph of $f(x)=10^x$ touches the x-axis at $x=-1$. Test the claim. Plot the points at $x=-1$, $x=0$, and $x=1$, and sketch the curve. You can type coordinates under the graph. Then state the y-intercept, horizontal asymptote, domain, and range.",
++          "functionSpec": {
++            "type": "exponential",
++            "a": 1,
++            "h": 0,
++            "k": 0,
++            "base": 10
++          },
++          "numericTolerance": 0.05,
++          "graph": {
++            "xMin": -5,
++            "xMax": 5,
++            "yMin": -2,
++            "yMax": 12,
++            "xStep": 1,
++            "yStep": 1,
++            "snapStep": 0.1
++          },
++          "pointTasks": [
++            {
++              "id": "pm1",
++              "label": "Plot the point at x = -1",
++              "x": -1,
++              "expected": [
++                -1,
++                0.1
++              ]
++            },
++            {
++              "id": "p0",
++              "label": "Plot the y-intercept",
++              "x": 0,
++              "expected": [
++                0,
++                1
++              ]
++            },
++            {
++              "id": "p1",
++              "label": "Plot the point at x = 1",
++              "x": 1,
++              "expected": [
++                1,
++                10
++              ]
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "who": {
++                "type": "choice",
++                "values": [
++                  "Jordan",
++                  "Priya",
++                  "Marcus",
++                  "Elena",
++                  "Wei",
++                  "Aaliyah",
++                  "Diego"
++                ]
++              }
++            }
++          },
++          "solutionReview": {
++            "headline": "A power of 10 gets close to 0 but never reaches it.",
++            "reasoning": [
++              "At $x=-1$, $10^{-1}=0.1$. The point is a little above the x-axis, so the claim is false.",
++              "At $x=0$, $10^0=1$. At $x=1$, $10^1=10$.",
++              "The graph gets close to $y=0$ on the left without reaching it."
++            ],
++            "answerSummary": "y-intercept $(0,1)$; asymptote $y=0$; domain $(-\\infty,\\infty)$; range $(0,\\infty)$."
++          },
++          "attemptFeedback": [
++            "Is your first point on the x-axis or above it? Type its height under the graph to place it exactly."
++          ],
++          "supportHints": [
++            "Rewrite the power with a negative exponent as a fraction. Then write the fraction as a decimal."
++          ]
++        },
++        {
++          "coverageKey": "natural-d2b3-exponential-growth",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "{{who}} says the graph of $f(x)=e^x$ touches the x-axis at $x=-1$. Test the claim. Use $e\\approx 2.718$ and round each height to the nearest tenth. Plot the points at $x=-1$, $x=0$, $x=1$, and $x=2$, and sketch the curve. You can type coordinates under the graph. Then state the y-intercept, horizontal asymptote, domain, and range.",
++          "functionSpec": {
++            "type": "exponential",
++            "a": 1,
++            "h": 0,
++            "k": 0,
++            "base": 2.718281828
++          },
++          "numericTolerance": 0.05,
++          "graph": {
++            "xMin": -5,
++            "xMax": 5,
++            "yMin": -2,
++            "yMax": 12,
++            "xStep": 1,
++            "yStep": 1,
++            "snapStep": 0.1
++          },
++          "pointTasks": [
++            {
++              "id": "pm1",
++              "label": "Plot the point at x = -1",
++              "x": -1,
++              "expected": [
++                -1,
++                0.367879441
++              ]
++            },
++            {
++              "id": "p0",
++              "label": "Plot the y-intercept",
++              "x": 0,
++              "expected": [
++                0,
++                1
++              ]
++            },
++            {
++              "id": "p1",
++              "label": "Plot the point at x = 1",
++              "x": 1,
++              "expected": [
++                1,
++                2.718281828
++              ]
++            },
++            {
++              "id": "p2",
++              "label": "Plot the point at x = 2",
++              "x": 2,
++              "expected": [
++                2,
++                7.389056099
++              ]
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "who": {
++                "type": "choice",
++                "values": [
++                  "Jordan",
++                  "Priya",
++                  "Marcus",
++                  "Elena",
++                  "Wei",
++                  "Aaliyah",
++                  "Diego"
++                ]
++              }
++            }
++          },
++          "solutionReview": {
++            "headline": "The number e is a base like any other base above 1.",
++            "reasoning": [
++              "At $x=-1$, $e^{-1}=\\frac{1}{e}\\approx 0.4$. The point is above the x-axis, so the claim is false.",
++              "At $x=0$, $e^0=1$. At $x=1$, $e^1\\approx 2.7$. At $x=2$, $e^2\\approx 7.4$.",
++              "The graph gets close to $y=0$ on the left without reaching it."
++            ],
++            "answerSummary": "y-intercept $(0,1)$; asymptote $y=0$; domain $(-\\infty,\\infty)$; range $(0,\\infty)$."
++          },
++          "attemptFeedback": [
++            "Find each power of e first. Round only at the end."
++          ],
++          "supportHints": [
++            "Treat e as the number 2.718. A negative exponent means one divided by the power."
++          ]
+         }
+       ]
+     },
+diff --git a/drafts/fidelity-v2/algebra2/A2.5A.json b/drafts/fidelity-v2/algebra2/A2.5A.json
+index 8192199e9..77580c7ad 100644
+--- a/drafts/fidelity-v2/algebra2/A2.5A.json
++++ b/drafts/fidelity-v2/algebra2/A2.5A.json
+@@ -221,6 +221,179 @@
+               "For base 2, the reflected graph is decreasing."
+             ]
+           }
++        },
++        {
++          "coverageKey": "base10-d2b3-reflected-graph",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "Construct the graph of $f(x)=-10^{x{{neg_h|term}}}{{k|term}}$. This is the graph of $y=10^x$ after a reflection and a shift. Plot the three points. You can type coordinates under the graph. Then find the horizontal asymptote, domain, and range, and say whether the graph is increasing or decreasing.",
++          "numericTolerance": 0.05,
++          "graph": {
++            "xMin": -10,
++            "xMax": 12,
++            "yMin": -15,
++            "yMax": 7,
++            "snapStep": 0.1
++          },
++          "pointTasks": [
++            {
++              "id": "left",
++              "label": "Plot the left point",
++              "x": "{{hm1}}",
++              "expected": [
++                "{{hm1}}",
++                "{{yleft}}"
++              ]
++            },
++            {
++              "id": "anchor",
++              "label": "Plot the middle point",
++              "x": "{{h}}",
++              "expected": [
++                "{{h}}",
++                "{{yanchor}}"
++              ]
++            },
++            {
++              "id": "right",
++              "label": "Plot the right point",
++              "x": "{{hp1}}",
++              "expected": [
++                "{{hp1}}",
++                "{{yright}}"
++              ]
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "h": {
++                "type": "int",
++                "min": -4,
++                "max": 4
++              },
++              "k": {
++                "type": "int",
++                "min": -4,
++                "max": 4,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "a": "-1",
++              "base": "10",
++              "hm1": "h-1",
++              "hp1": "h+1",
++              "yleft": "k-0.1",
++              "yanchor": "k-1",
++              "yright": "k-10",
++              "neg_h": "-h"
++            }
++          },
++          "solutionReview": {
++            "headline": "The minus sign in front flips the graph below its asymptote.",
++            "reasoning": [
++              "The minus sign reflects $y=10^x$ across the x-axis.",
++              "The power is $10^{-1}$, $10^0$, and $10^1$ at the three points. The heights are {{k}} - 0.1, {{k}} - 1, and {{k}} - 10.",
++              "The asymptote moves to $y={{k}}$. The graph stays below it and goes down from left to right."
++            ],
++            "answerSummary": "Asymptote $y={{k}}$, domain all real numbers, range $(-\\infty,{{k}})$, decreasing."
++          },
++          "supportHints": [
++            "Find the value of the exponent at each x first. Then work out the power, the minus sign, and the shift, in that order."
++          ]
++        },
++        {
++          "coverageKey": "natural-d2b3-reflected-graph",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "Construct the graph of $f(x)={{a|coef}}e^{x{{neg_h|term}}}{{k|term}}$. Use $e\\approx 2.718$ and round each height to the nearest tenth. Plot the three points. You can type coordinates under the graph. Then find the horizontal asymptote, domain, and range, and say whether the graph is increasing or decreasing.",
++          "numericTolerance": 0.05,
++          "graph": {
++            "xMin": -10,
++            "xMax": 12,
++            "yMin": -14,
++            "yMax": 14,
++            "snapStep": 0.1
++          },
++          "pointTasks": [
++            {
++              "id": "left",
++              "label": "Plot the left point",
++              "x": "{{hm1}}",
++              "expected": [
++                "{{hm1}}",
++                "{{yleft}}"
++              ]
++            },
++            {
++              "id": "anchor",
++              "label": "Plot the middle point",
++              "x": "{{h}}",
++              "expected": [
++                "{{h}}",
++                "{{yanchor}}"
++              ]
++            },
++            {
++              "id": "right",
++              "label": "Plot the right point",
++              "x": "{{hp1}}",
++              "expected": [
++                "{{hp1}}",
++                "{{yright}}"
++              ]
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "scale": {
++                "type": "int",
++                "min": 1,
++                "max": 3
++              },
++              "h": {
++                "type": "int",
++                "min": -4,
++                "max": 4
++              },
++              "k": {
++                "type": "int",
++                "min": -4,
++                "max": 4,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "a": "-scale",
++              "base": "2.718281828",
++              "hm1": "h-1",
++              "hp1": "h+1",
++              "yleft": "k+a/base",
++              "yanchor": "k+a",
++              "yright": "k+a*base",
++              "neg_h": "-h",
++              "tleft": "round(10*(k+a/base))/10",
++              "tright": "round(10*(k+a*base))/10"
++            }
++          },
++          "solutionReview": {
++            "headline": "A negative number in front flips the graph below its asymptote.",
++            "reasoning": [
++              "The graph of $y=e^x$ is reflected across the x-axis and its heights are multiplied by {{scale}}.",
++              "The exponent is -1, 0, and 1 at the three points. The heights are about {{tleft}}, exactly {{yanchor}}, and about {{tright}}.",
++              "The asymptote moves to $y={{k}}$. The graph stays below it and goes down from left to right."
++            ],
++            "answerSummary": "Asymptote $y={{k}}$, domain all real numbers, range $(-\\infty,{{k}})$, decreasing."
++          },
++          "supportHints": [
++            "Find the value of the exponent at each x first. Then work out the power of e, multiply, and shift, in that order."
++          ]
+         }
+       ]
+     },
+@@ -440,6 +613,166 @@
+               "Exact reference inputs 1/5, 1, and 5 produce outputs -1, 0, and 1 before the outside scale and shift."
+             ]
+           }
++        },
++        {
++          "coverageKey": "base10-d2b3-scaled-log-graph",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "Construct $g(x)={{a}}\\log_{10}{{h|xshift}}{{k|term}}$. Plot the three points on the cards. Then find the vertical asymptote, domain, and range, and say whether the graph is increasing or decreasing.",
++          "pointTasks": [
++            {
++              "id": "low",
++              "label": "Plot the point with log input 1/10",
++              "x": "{{xlowShown}}",
++              "expected": [
++                "{{xlow}}",
++                "{{ylow}}"
++              ]
++            },
++            {
++              "id": "anchor",
++              "label": "Plot the point with log input 1",
++              "x": "{{xanchor}}",
++              "expected": [
++                "{{xanchor}}",
++                "{{k}}"
++              ]
++            },
++            {
++              "id": "high",
++              "label": "Plot the point with log input 10",
++              "x": "{{xhighShown}}",
++              "expected": [
++                "{{xhigh}}",
++                "{{yhigh}}"
++              ]
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "a": {
++                "type": "int",
++                "min": 2,
++                "max": 4
++              },
++              "h": {
++                "type": "int",
++                "min": -4,
++                "max": 4
++              },
++              "k": {
++                "type": "int",
++                "min": -4,
++                "max": 4,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "base": "10",
++              "xlow": "h+0.1",
++              "xanchor": "h+1",
++              "xhigh": "h+10",
++              "ylow": "k-a",
++              "yhigh": "k+a",
++              "xlowShown": "round(100*xlow)/100",
++              "xhighShown": "round(100*xhigh)/100"
++            }
++          },
++          "solutionReview": {
++            "headline": "The number in front changes the heights. It does not move the vertical asymptote.",
++            "reasoning": [
++              "The outputs of a base-10 logarithm at the inputs 1/10, 1, and 10 are -1, 0, and 1.",
++              "Multiply each output by {{a}}, then shift by {{k}}. The heights are {{ylow}}, {{k}}, and {{yhigh}}.",
++              "The log input reaches 0 at $x={{h}}$. That is the vertical asymptote, and the domain is to its right."
++            ],
++            "answerSummary": "Asymptote $x={{h}}$, domain $({{h}},\\infty)$, range all real numbers, increasing."
++          },
++          "supportHints": [
++            "Each card gives a log input. Which exponent on the base gives that input? Start there, before you multiply or shift."
++          ]
++        },
++        {
++          "coverageKey": "natural-d2b3-scaled-log-graph",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "Construct $g(x)={{a}}\\ln {{h|xshift}}{{k|term}}$. The base of $\\ln$ is $e$. Plot the three points on the cards. Then find the vertical asymptote, domain, and range, and say whether the graph is increasing or decreasing.",
++          "pointTasks": [
++            {
++              "id": "low",
++              "label": "Plot the point with log input 1/e",
++              "x": "{{xlowShown}}",
++              "expected": [
++                "{{xlow}}",
++                "{{ylow}}"
++              ]
++            },
++            {
++              "id": "anchor",
++              "label": "Plot the point with log input 1",
++              "x": "{{xanchor}}",
++              "expected": [
++                "{{xanchor}}",
++                "{{k}}"
++              ]
++            },
++            {
++              "id": "high",
++              "label": "Plot the point with log input e",
++              "x": "{{xhighShown}}",
++              "expected": [
++                "{{xhigh}}",
++                "{{yhigh}}"
++              ]
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "a": {
++                "type": "int",
++                "min": 2,
++                "max": 4
++              },
++              "h": {
++                "type": "int",
++                "min": -4,
++                "max": 4
++              },
++              "k": {
++                "type": "int",
++                "min": -4,
++                "max": 4,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "base": "2.718281828",
++              "xlow": "h+0.367879441",
++              "xanchor": "h+1",
++              "xhigh": "h+2.718281828",
++              "ylow": "k-a",
++              "yhigh": "k+a",
++              "xlowShown": "round(100*xlow)/100",
++              "xhighShown": "round(100*xhigh)/100"
++            }
++          },
++          "solutionReview": {
++            "headline": "The number in front changes the heights. It does not move the vertical asymptote.",
++            "reasoning": [
++              "The outputs of a natural logarithm at the inputs 1/e, 1, and e are -1, 0, and 1.",
++              "Multiply each output by {{a}}, then shift by {{k}}. The heights are {{ylow}}, {{k}}, and {{yhigh}}.",
++              "The log input reaches 0 at $x={{h}}$. That is the vertical asymptote, and the domain is to its right."
++            ],
++            "answerSummary": "Asymptote $x={{h}}$, domain $({{h}},\\infty)$, range all real numbers, increasing."
++          },
++          "supportHints": [
++            "Each card gives a log input. Which exponent on the base gives that input? Start there, before you multiply or shift."
++          ]
+         }
+       ]
+     },
+@@ -556,7 +889,76 @@
+           "anchorY": "k+0.5",
+           "neg_h": "-h"
+         }
+-      }
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d3b4",
++          "dok": 3,
++          "difficultyBand": 4
++        },
++        {
++          "coverageKey": "base10-d3b4-compression-translation",
++          "active": false,
++          "dok": 3,
++          "difficultyBand": 4,
++          "prompt": "Compared with $y=10^x$, determine the key effects of $f(x)=0.5\\cdot 10^{x{{neg_h|term}}}{{k|term}}$. Give the vertical scale, translations, horizontal asymptote, range, and transformed anchor point.",
++          "attemptFeedback": [
++            "The number in front of the power changes heights. The number in the exponent moves the graph left or right. Match each box to its number."
++          ],
++          "generator": {
++            "parameters": {
++              "h": {
++                "type": "int",
++                "min": -5,
++                "max": 5
++              },
++              "k": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "anchorY": "k+0.5",
++              "neg_h": "-h"
++            }
++          }
++        },
++        {
++          "coverageKey": "natural-d3b4-compression-translation",
++          "active": false,
++          "dok": 3,
++          "difficultyBand": 4,
++          "prompt": "Compared with $y=e^x$, determine the key effects of $f(x)=0.5e^{x{{neg_h|term}}}{{k|term}}$. Give the vertical scale, translations, horizontal asymptote, range, and transformed anchor point.",
++          "attemptFeedback": [
++            "The number in front of the power changes heights. The number in the exponent moves the graph left or right. Match each box to its number."
++          ],
++          "generator": {
++            "parameters": {
++              "h": {
++                "type": "int",
++                "min": -5,
++                "max": 5
++              },
++              "k": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "anchorY": "k+0.5",
++              "neg_h": "-h"
++            }
++          }
++        }
++      ]
+     },
+     {
+       "id": "mm_A2_5A_v2_logarithmic-reflection-combined-effects",
+@@ -717,7 +1119,78 @@
+         "derived": {
+           "hp1": "h+1"
+         }
+-      }
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d3b4",
++          "dok": 3,
++          "difficultyBand": 4
++        },
++        {
++          "coverageKey": "base10-d3b4-reflected-log",
++          "active": false,
++          "dok": 3,
++          "difficultyBand": 4,
++          "prompt": "For $g(x)=-{{scale}}\\log_{10}{{h|xshift}}{{k|term}}$, determine how the vertical reflection/scale and translations affect its key attributes.",
++          "generator": {
++            "parameters": {
++              "scale": {
++                "type": "int",
++                "min": 2,
++                "max": 4
++              },
++              "h": {
++                "type": "int",
++                "min": -5,
++                "max": 5
++              },
++              "k": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "hp1": "h+1"
++            }
++          }
++        },
++        {
++          "coverageKey": "natural-d3b4-reflected-log",
++          "active": false,
++          "dok": 3,
++          "difficultyBand": 4,
++          "prompt": "For $g(x)=-{{scale}}\\ln {{h|xshift}}{{k|term}}$, determine how the vertical reflection/scale and translations affect its key attributes. The base of $\\ln$ is $e$.",
++          "generator": {
++            "parameters": {
++              "scale": {
++                "type": "int",
++                "min": 2,
++                "max": 4
++              },
++              "h": {
++                "type": "int",
++                "min": -5,
++                "max": 5
++              },
++              "k": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "hp1": "h+1"
++            }
++          }
++        }
++      ]
+     },
+     {
+       "id": "mm_A2_5A_v2_log-attribute-error-repair",
+@@ -965,6 +1438,208 @@
+               "hp1": "h+1"
+             }
+           }
++        },
++        {
++          "coverageKey": "base10-d3b4-log-error-repair",
++          "active": false,
++          "dok": 3,
++          "difficultyBand": 4,
++          "generator": {
++            "parameters": {
++              "h": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  -2
++                ]
++              },
++              "k": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "hp1": "h+1"
++            }
++          },
++          "prompt": "A student analyzes $g(x)=-2\\log_{10}{{h|xshift}}{{k|term}}$ and claims: “The -2 moves the vertical asymptote to x=-2, the domain becomes x<-2, and the vertical shift makes the graph increasing.” Repair the reasoning and give the corrected key attributes.",
++          "responseFields": [
++            {
++              "id": "diagnosis",
++              "label": "Core correction",
++              "inputProfile": "choice",
++              "choices": [
++                {
++                  "id": "roles",
++                  "label": "The inside shift h controls the asymptote/domain; the outside -2 controls vertical scale/reflection; k is only a vertical translation."
++                },
++                {
++                  "id": "all-outside",
++                  "label": "Every outside parameter changes the domain."
++                },
++                {
++                  "id": "base",
++                  "label": "Only the base controls all transformed attributes."
++                }
++              ],
++              "expected": "roles"
++            },
++            {
++              "id": "asymptote",
++              "label": "Correct vertical asymptote",
++              "inputProfile": "equation",
++              "expected": "x={{h}}"
++            },
++            {
++              "id": "domain",
++              "label": "Correct domain",
++              "inputProfile": "interval",
++              "expected": "({{h}},inf)"
++            },
++            {
++              "id": "range",
++              "label": "Correct range",
++              "inputProfile": "interval",
++              "expected": "(-inf,inf)"
++            },
++            {
++              "id": "behavior",
++              "label": "Correct behavior for base 10",
++              "inputProfile": "choice",
++              "choices": [
++                {
++                  "id": "decreasing",
++                  "label": "Decreasing"
++                },
++                {
++                  "id": "increasing",
++                  "label": "Increasing"
++                }
++              ],
++              "expected": "decreasing"
++            },
++            {
++              "id": "anchor",
++              "label": "Correct translated reference point",
++              "inputProfile": "orderedPair",
++              "expected": "({{hp1}},{{k}})"
++            }
++          ],
++          "solutionReview": {
++            "headline": "Each number has its own job.",
++            "reasoning": [
++              "The log input reaches 0 at $x={{h}}$. That is the vertical asymptote, and the domain is $x>{{h}}$.",
++              "The -2 doubles the heights and reflects the graph across the x-axis, so a base-10 logarithm now decreases.",
++              "The {{k}} only shifts the outputs. The range stays all real numbers, and the reference point is $({{hp1}},{{k}})$."
++            ],
++            "answerSummary": "Asymptote $x={{h}}$, domain $({{h}},\\infty)$, range all real numbers, decreasing, reference point $({{hp1}},{{k}})$."
++          }
++        },
++        {
++          "coverageKey": "natural-d3b4-log-error-repair",
++          "active": false,
++          "dok": 3,
++          "difficultyBand": 4,
++          "generator": {
++            "parameters": {
++              "h": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  -2
++                ]
++              },
++              "k": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "hp1": "h+1"
++            }
++          },
++          "prompt": "A student analyzes $g(x)=-2\\ln {{h|xshift}}{{k|term}}$ and claims: “The -2 moves the vertical asymptote to x=-2, the domain becomes x<-2, and the vertical shift makes the graph increasing.” Repair the reasoning and give the corrected key attributes. The base of $\\ln$ is $e$.",
++          "responseFields": [
++            {
++              "id": "diagnosis",
++              "label": "Core correction",
++              "inputProfile": "choice",
++              "choices": [
++                {
++                  "id": "roles",
++                  "label": "The inside shift h controls the asymptote/domain; the outside -2 controls vertical scale/reflection; k is only a vertical translation."
++                },
++                {
++                  "id": "all-outside",
++                  "label": "Every outside parameter changes the domain."
++                },
++                {
++                  "id": "base",
++                  "label": "Only the base controls all transformed attributes."
++                }
++              ],
++              "expected": "roles"
++            },
++            {
++              "id": "asymptote",
++              "label": "Correct vertical asymptote",
++              "inputProfile": "equation",
++              "expected": "x={{h}}"
++            },
++            {
++              "id": "domain",
++              "label": "Correct domain",
++              "inputProfile": "interval",
++              "expected": "({{h}},inf)"
++            },
++            {
++              "id": "range",
++              "label": "Correct range",
++              "inputProfile": "interval",
++              "expected": "(-inf,inf)"
++            },
++            {
++              "id": "behavior",
++              "label": "Correct behavior for base e",
++              "inputProfile": "choice",
++              "choices": [
++                {
++                  "id": "decreasing",
++                  "label": "Decreasing"
++                },
++                {
++                  "id": "increasing",
++                  "label": "Increasing"
++                }
++              ],
++              "expected": "decreasing"
++            },
++            {
++              "id": "anchor",
++              "label": "Correct translated reference point",
++              "inputProfile": "orderedPair",
++              "expected": "({{hp1}},{{k}})"
++            }
++          ],
++          "solutionReview": {
++            "headline": "Each number has its own job.",
++            "reasoning": [
++              "The log input reaches 0 at $x={{h}}$. That is the vertical asymptote, and the domain is $x>{{h}}$.",
++              "The -2 doubles the heights and reflects the graph across the x-axis, so a natural logarithm now decreases.",
++              "The {{k}} only shifts the outputs. The range stays all real numbers, and the reference point is $({{hp1}},{{k}})$."
++            ],
++            "answerSummary": "Asymptote $x={{h}}$, domain $({{h}},\\infty)$, range all real numbers, decreasing, reference point $({{hp1}},{{k}})$."
++          }
+         }
+       ]
+     }
+diff --git a/functions-path-admin/release/coursePathReleaseV2.manifest.json b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+index c8556e9ee..7399a8561 100644
+--- a/functions-path-admin/release/coursePathReleaseV2.manifest.json
++++ b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+@@ -2,8 +2,8 @@
+   "schemaVersion": 1,
+   "compilerSchemaVersion": 2,
+   "releaseLine": "course",
+-  "releaseId": "course-path-v2-191a6bbc1134f601",
+-  "contentHash": "191a6bbc1134f601a86c4e7154a17a53ad5aac916be893b01fcf96685b4d6818",
++  "releaseId": "course-path-v2-c0a60b63e28e2125",
++  "contentHash": "c0a60b63e28e212581adbc59a5391ad78d51fba10f684f0262701fb393d68b16",
+   "questionCount": 1161,
+   "courses": [
+     "grade6",
+@@ -48,8 +48,8 @@
+     {
+       "courseId": "algebra2",
+       "file": "algebra2_pathQuestionBank_seed.json",
+-      "sha256": "ebedbf04d9d63453c3fa0e22e3ca7c806a26930c7e0438a852c0a9dc252012c8",
+-      "bytes": 1190332
++      "sha256": "37d6702d08258e05525a3724e5a5085c543403327368d9d30ff0d086ac96b94d",
++      "bytes": 1219328
+     }
+   ],
+   "documents": [
+@@ -57,7 +57,7 @@
+       "id": "mm_A2_2A_v2_exponential-graph-attributes",
+       "familyId": "mathmaster:A2.2A:v2-exponential-graph-attributes",
+       "courseId": "algebra2",
+-      "contentHash": "75e92ce485623e43f24cfcb98efe033a6d3c8ea5293bea5aeade24d185d9cc6d",
++      "contentHash": "d27a74c5f5ad8dca3101cc0dcd487db32a3fd36de888d0c8714629cae2e6e69f",
+       "samples": 12
+     },
+     {
+@@ -722,35 +722,35 @@
+       "id": "mm_A2_5A_v2_exponential-compression-translation-analysis",
+       "familyId": "mathmaster:A2.5A:v2-exponential-compression-translation-analysis",
+       "courseId": "algebra2",
+-      "contentHash": "ee4bbc0b0ef4aa1c10f39c7d697ec3bdd511d925cc33a42b0ddab3b129c94dcf",
++      "contentHash": "bd274b96db4b7e0c7663467defef96a5e4ee1fc4e7d7f2bbdbc39260fd61fd03",
+       "samples": 12
+     },
+     {
+       "id": "mm_A2_5A_v2_exponential-reflected-graph-attributes",
+       "familyId": "mathmaster:A2.5A:v2-exponential-reflected-graph-attributes",
+       "courseId": "algebra2",
+-      "contentHash": "068c1ee95497f83c532751511da4281cbecbb4da790de92bc2975794dedcec9e",
++      "contentHash": "d77047d55870892ab053871bca47a4e96ba41e08c7bc938b0707699c70773ae6",
+       "samples": 12
+     },
+     {
+       "id": "mm_A2_5A_v2_log-attribute-error-repair",
+       "familyId": "mathmaster:A2.5A:v2-log-attribute-error-repair",
+       "courseId": "algebra2",
+-      "contentHash": "5c488dee51c89ce92c56a502104ecb31830c165d653ff2c74ea5f41f615ebb7e",
++      "contentHash": "9721f10c2a5b066ccbc11c5396cd58e3e1ee07989dedaf585adceef16f0d8ad9",
+       "samples": 12
+     },
+     {
+       "id": "mm_A2_5A_v2_logarithmic-reflection-combined-effects",
+       "familyId": "mathmaster:A2.5A:v2-logarithmic-reflection-combined-effects",
+       "courseId": "algebra2",
+-      "contentHash": "02c43c2a274f19e062e536d2b8e0d853840d1f7c78e95e15a964cd26b7068ee5",
++      "contentHash": "3fafc33f27de5dc134200c550c0b13f32e80703fb3dffda1f187eaab15dbfaa6",
+       "samples": 12
+     },
+     {
+       "id": "mm_A2_5A_v2_logarithmic-scaled-graph-attributes",
+       "familyId": "mathmaster:A2.5A:v2-logarithmic-scaled-graph-attributes",
+       "courseId": "algebra2",
+-      "contentHash": "c33db6cbc3c5f2703ba290273be65f7781db6cabe60b2f6be038108b17dea7ce",
++      "contentHash": "6871260c977e9e30021a9ec4aa95c29a864a2e409106c2d32f687f8aeeacd523",
+       "samples": 12
+     },
+     {
+@@ -8182,10 +8182,10 @@
+     }
+   ],
+   "build": {
+-    "builtAt": "2026-12-24T01:21:44.301Z",
++    "builtAt": "2026-12-24T01:45:08.654Z",
+     "builtBy": "scripts/build-course-path-release-v2.mjs",
+-    "gitCommit": "7beed2c4544c6128adc549df257f24c49535a5e8",
++    "gitCommit": "33a9b3a51ef6c02715de77b02ed9fe41bcbea0dd",
+     "nodeVersion": "v22.24.0",
+-    "certificationMs": 1528
++    "certificationMs": 1876
+   }
+ }
+diff --git a/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json
+index b3a8e68e2..be1b8c7fd 100644
+--- a/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json
+@@ -1156,6 +1156,183 @@
+             ],
+             "attempts": 400
+           }
++        },
++        {
++          "coverageKey": "base10-d2b3-exponential-growth",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "{{who}} says the graph of $f(x)=10^x$ touches the x-axis at $x=-1$. Test the claim. Plot the points at $x=-1$, $x=0$, and $x=1$, and sketch the curve. You can type coordinates under the graph. Then state the y-intercept, horizontal asymptote, domain, and range.",
++          "functionSpec": {
++            "type": "exponential",
++            "a": 1,
++            "h": 0,
++            "k": 0,
++            "base": 10
++          },
++          "numericTolerance": 0.05,
++          "graph": {
++            "xMin": -5,
++            "xMax": 5,
++            "yMin": -2,
++            "yMax": 12,
++            "xStep": 1,
++            "yStep": 1,
++            "snapStep": 0.1
++          },
++          "pointTasks": [
++            {
++              "id": "pm1",
++              "label": "Plot the point at x = -1",
++              "x": -1,
++              "expected": [
++                -1,
++                0.1
++              ]
++            },
++            {
++              "id": "p0",
++              "label": "Plot the y-intercept",
++              "x": 0,
++              "expected": [
++                0,
++                1
++              ]
++            },
++            {
++              "id": "p1",
++              "label": "Plot the point at x = 1",
++              "x": 1,
++              "expected": [
++                1,
++                10
++              ]
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "who": {
++                "type": "choice",
++                "values": [
++                  "Jordan",
++                  "Priya",
++                  "Marcus",
++                  "Elena",
++                  "Wei",
++                  "Aaliyah",
++                  "Diego"
++                ]
++              }
++            }
++          },
++          "solutionReview": {
++            "headline": "A power of 10 gets close to 0 but never reaches it.",
++            "reasoning": [
++              "At $x=-1$, $10^{-1}=0.1$. The point is a little above the x-axis, so the claim is false.",
++              "At $x=0$, $10^0=1$. At $x=1$, $10^1=10$.",
++              "The graph gets close to $y=0$ on the left without reaching it."
++            ],
++            "answerSummary": "y-intercept $(0,1)$; asymptote $y=0$; domain $(-\\infty,\\infty)$; range $(0,\\infty)$."
++          },
++          "attemptFeedback": [
++            "Is your first point on the x-axis or above it? Type its height under the graph to place it exactly."
++          ],
++          "supportHints": [
++            "Rewrite the power with a negative exponent as a fraction. Then write the fraction as a decimal."
++          ]
++        },
++        {
++          "coverageKey": "natural-d2b3-exponential-growth",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "{{who}} says the graph of $f(x)=e^x$ touches the x-axis at $x=-1$. Test the claim. Use $e\\approx 2.718$ and round each height to the nearest tenth. Plot the points at $x=-1$, $x=0$, $x=1$, and $x=2$, and sketch the curve. You can type coordinates under the graph. Then state the y-intercept, horizontal asymptote, domain, and range.",
++          "functionSpec": {
++            "type": "exponential",
++            "a": 1,
++            "h": 0,
++            "k": 0,
++            "base": 2.718281828
++          },
++          "numericTolerance": 0.05,
++          "graph": {
++            "xMin": -5,
++            "xMax": 5,
++            "yMin": -2,
++            "yMax": 12,
++            "xStep": 1,
++            "yStep": 1,
++            "snapStep": 0.1
++          },
++          "pointTasks": [
++            {
++              "id": "pm1",
++              "label": "Plot the point at x = -1",
++              "x": -1,
++              "expected": [
++                -1,
++                0.367879441
++              ]
++            },
++            {
++              "id": "p0",
++              "label": "Plot the y-intercept",
++              "x": 0,
++              "expected": [
++                0,
++                1
++              ]
++            },
++            {
++              "id": "p1",
++              "label": "Plot the point at x = 1",
++              "x": 1,
++              "expected": [
++                1,
++                2.718281828
++              ]
++            },
++            {
++              "id": "p2",
++              "label": "Plot the point at x = 2",
++              "x": 2,
++              "expected": [
++                2,
++                7.389056099
++              ]
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "who": {
++                "type": "choice",
++                "values": [
++                  "Jordan",
++                  "Priya",
++                  "Marcus",
++                  "Elena",
++                  "Wei",
++                  "Aaliyah",
++                  "Diego"
++                ]
++              }
++            }
++          },
++          "solutionReview": {
++            "headline": "The number e is a base like any other base above 1.",
++            "reasoning": [
++              "At $x=-1$, $e^{-1}=\\frac{1}{e}\\approx 0.4$. The point is above the x-axis, so the claim is false.",
++              "At $x=0$, $e^0=1$. At $x=1$, $e^1\\approx 2.7$. At $x=2$, $e^2\\approx 7.4$.",
++              "The graph gets close to $y=0$ on the left without reaching it."
++            ],
++            "answerSummary": "y-intercept $(0,1)$; asymptote $y=0$; domain $(-\\infty,\\infty)$; range $(0,\\infty)$."
++          },
++          "attemptFeedback": [
++            "Find each power of e first. Round only at the end."
++          ],
++          "supportHints": [
++            "Treat e as the number 2.718. A negative exponent means one divided by the power."
++          ]
+         }
+       ]
+     },
+@@ -15567,71 +15744,244 @@
+               "For base 2, the reflected graph is decreasing."
+             ]
+           }
+-        }
+-      ]
+-    },
+-    {
+-      "id": "mm_A2_5A_v2_logarithmic-scaled-graph-attributes",
+-      "active": true,
+-      "alignmentKeys": [
+-        "texas:A2.5A"
+-      ],
+-      "courseId": "algebra2",
+-      "familyId": "mathmaster:A2.5A:v2-logarithmic-scaled-graph-attributes",
+-      "familyVersion": 5,
+-      "questionType": "response",
+-      "activityRole": "practice",
+-      "calculatorPolicy": "inherit",
+-      "assessedConstruct": "A2.5A",
+-      "representation": "graph",
+-      "difficultyBand": 3,
+-      "dok": 2,
+-      "taskType": "representationTranslation",
+-      "type": "functionInvestigation",
+-      "prompt": "Construct $g(x)={{a}}\\log_{{base}}{{h|xshift}}{{k|term}}$. Plot the exact transformed reference points, then determine the vertical asymptote, domain, range, and increasing/decreasing behavior.",
+-      "functionSpec": {
+-        "type": "logarithmic",
+-        "a": "{{a}}",
+-        "base": "{{base}}",
+-        "h": "{{h}}",
+-        "k": "{{k}}"
+-      },
+-      "graph": {
+-        "xMin": -10,
+-        "xMax": 16,
+-        "yMin": -12,
+-        "yMax": 12
+-      },
+-      "pointTasks": [
+-        {
+-          "id": "low",
+-          "label": "Plot the point with log input 1/base",
+-          "x": "{{xlow}}",
+-          "expected": [
+-            "{{xlow}}",
+-            "{{ylow}}"
+-          ]
+         },
+         {
+-          "id": "anchor",
+-          "label": "Plot the transformed reference point with log input 1",
+-          "x": "{{xanchor}}",
+-          "expected": [
+-            "{{xanchor}}",
+-            "{{k}}"
++          "coverageKey": "base10-d2b3-reflected-graph",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "Construct the graph of $f(x)=-10^{x{{neg_h|term}}}{{k|term}}$. This is the graph of $y=10^x$ after a reflection and a shift. Plot the three points. You can type coordinates under the graph. Then find the horizontal asymptote, domain, and range, and say whether the graph is increasing or decreasing.",
++          "numericTolerance": 0.05,
++          "graph": {
++            "xMin": -10,
++            "xMax": 12,
++            "yMin": -15,
++            "yMax": 7,
++            "snapStep": 0.1
++          },
++          "pointTasks": [
++            {
++              "id": "left",
++              "label": "Plot the left point",
++              "x": "{{hm1}}",
++              "expected": [
++                "{{hm1}}",
++                "{{yleft}}"
++              ]
++            },
++            {
++              "id": "anchor",
++              "label": "Plot the middle point",
++              "x": "{{h}}",
++              "expected": [
++                "{{h}}",
++                "{{yanchor}}"
++              ]
++            },
++            {
++              "id": "right",
++              "label": "Plot the right point",
++              "x": "{{hp1}}",
++              "expected": [
++                "{{hp1}}",
++                "{{yright}}"
++              ]
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "h": {
++                "type": "int",
++                "min": -4,
++                "max": 4
++              },
++              "k": {
++                "type": "int",
++                "min": -4,
++                "max": 4,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "a": "-1",
++              "base": "10",
++              "hm1": "h-1",
++              "hp1": "h+1",
++              "yleft": "k-0.1",
++              "yanchor": "k-1",
++              "yright": "k-10",
++              "neg_h": "-h"
++            }
++          },
++          "solutionReview": {
++            "headline": "The minus sign in front flips the graph below its asymptote.",
++            "reasoning": [
++              "The minus sign reflects $y=10^x$ across the x-axis.",
++              "The power is $10^{-1}$, $10^0$, and $10^1$ at the three points. The heights are {{k}} - 0.1, {{k}} - 1, and {{k}} - 10.",
++              "The asymptote moves to $y={{k}}$. The graph stays below it and goes down from left to right."
++            ],
++            "answerSummary": "Asymptote $y={{k}}$, domain all real numbers, range $(-\\infty,{{k}})$, decreasing."
++          },
++          "supportHints": [
++            "Find the value of the exponent at each x first. Then work out the power, the minus sign, and the shift, in that order."
+           ]
+         },
+         {
+-          "id": "high",
+-          "label": "Plot the point with log input base",
+-          "x": "{{xhigh}}",
+-          "expected": [
+-            "{{xhigh}}",
+-            "{{yhigh}}"
+-          ]
+-        }
+-      ],
+-      "analysisRequests": [
++          "coverageKey": "natural-d2b3-reflected-graph",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "Construct the graph of $f(x)={{a|coef}}e^{x{{neg_h|term}}}{{k|term}}$. Use $e\\approx 2.718$ and round each height to the nearest tenth. Plot the three points. You can type coordinates under the graph. Then find the horizontal asymptote, domain, and range, and say whether the graph is increasing or decreasing.",
++          "numericTolerance": 0.05,
++          "graph": {
++            "xMin": -10,
++            "xMax": 12,
++            "yMin": -14,
++            "yMax": 14,
++            "snapStep": 0.1
++          },
++          "pointTasks": [
++            {
++              "id": "left",
++              "label": "Plot the left point",
++              "x": "{{hm1}}",
++              "expected": [
++                "{{hm1}}",
++                "{{yleft}}"
++              ]
++            },
++            {
++              "id": "anchor",
++              "label": "Plot the middle point",
++              "x": "{{h}}",
++              "expected": [
++                "{{h}}",
++                "{{yanchor}}"
++              ]
++            },
++            {
++              "id": "right",
++              "label": "Plot the right point",
++              "x": "{{hp1}}",
++              "expected": [
++                "{{hp1}}",
++                "{{yright}}"
++              ]
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "scale": {
++                "type": "int",
++                "min": 1,
++                "max": 3
++              },
++              "h": {
++                "type": "int",
++                "min": -4,
++                "max": 4
++              },
++              "k": {
++                "type": "int",
++                "min": -4,
++                "max": 4,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "a": "-scale",
++              "base": "2.718281828",
++              "hm1": "h-1",
++              "hp1": "h+1",
++              "yleft": "k+a/base",
++              "yanchor": "k+a",
++              "yright": "k+a*base",
++              "neg_h": "-h",
++              "tleft": "round(10*(k+a/base))/10",
++              "tright": "round(10*(k+a*base))/10"
++            }
++          },
++          "solutionReview": {
++            "headline": "A negative number in front flips the graph below its asymptote.",
++            "reasoning": [
++              "The graph of $y=e^x$ is reflected across the x-axis and its heights are multiplied by {{scale}}.",
++              "The exponent is -1, 0, and 1 at the three points. The heights are about {{tleft}}, exactly {{yanchor}}, and about {{tright}}.",
++              "The asymptote moves to $y={{k}}$. The graph stays below it and goes down from left to right."
++            ],
++            "answerSummary": "Asymptote $y={{k}}$, domain all real numbers, range $(-\\infty,{{k}})$, decreasing."
++          },
++          "supportHints": [
++            "Find the value of the exponent at each x first. Then work out the power of e, multiply, and shift, in that order."
++          ]
++        }
++      ]
++    },
++    {
++      "id": "mm_A2_5A_v2_logarithmic-scaled-graph-attributes",
++      "active": true,
++      "alignmentKeys": [
++        "texas:A2.5A"
++      ],
++      "courseId": "algebra2",
++      "familyId": "mathmaster:A2.5A:v2-logarithmic-scaled-graph-attributes",
++      "familyVersion": 5,
++      "questionType": "response",
++      "activityRole": "practice",
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "A2.5A",
++      "representation": "graph",
++      "difficultyBand": 3,
++      "dok": 2,
++      "taskType": "representationTranslation",
++      "type": "functionInvestigation",
++      "prompt": "Construct $g(x)={{a}}\\log_{{base}}{{h|xshift}}{{k|term}}$. Plot the exact transformed reference points, then determine the vertical asymptote, domain, range, and increasing/decreasing behavior.",
++      "functionSpec": {
++        "type": "logarithmic",
++        "a": "{{a}}",
++        "base": "{{base}}",
++        "h": "{{h}}",
++        "k": "{{k}}"
++      },
++      "graph": {
++        "xMin": -10,
++        "xMax": 16,
++        "yMin": -12,
++        "yMax": 12
++      },
++      "pointTasks": [
++        {
++          "id": "low",
++          "label": "Plot the point with log input 1/base",
++          "x": "{{xlow}}",
++          "expected": [
++            "{{xlow}}",
++            "{{ylow}}"
++          ]
++        },
++        {
++          "id": "anchor",
++          "label": "Plot the transformed reference point with log input 1",
++          "x": "{{xanchor}}",
++          "expected": [
++            "{{xanchor}}",
++            "{{k}}"
++          ]
++        },
++        {
++          "id": "high",
++          "label": "Plot the point with log input base",
++          "x": "{{xhigh}}",
++          "expected": [
++            "{{xhigh}}",
++            "{{yhigh}}"
++          ]
++        }
++      ],
++      "analysisRequests": [
+         {
+           "id": "vasym",
+           "label": "Vertical asymptote x-value",
+@@ -15786,6 +16136,166 @@
+               "Exact reference inputs 1/5, 1, and 5 produce outputs -1, 0, and 1 before the outside scale and shift."
+             ]
+           }
++        },
++        {
++          "coverageKey": "base10-d2b3-scaled-log-graph",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "Construct $g(x)={{a}}\\log_{10}{{h|xshift}}{{k|term}}$. Plot the three points on the cards. Then find the vertical asymptote, domain, and range, and say whether the graph is increasing or decreasing.",
++          "pointTasks": [
++            {
++              "id": "low",
++              "label": "Plot the point with log input 1/10",
++              "x": "{{xlowShown}}",
++              "expected": [
++                "{{xlow}}",
++                "{{ylow}}"
++              ]
++            },
++            {
++              "id": "anchor",
++              "label": "Plot the point with log input 1",
++              "x": "{{xanchor}}",
++              "expected": [
++                "{{xanchor}}",
++                "{{k}}"
++              ]
++            },
++            {
++              "id": "high",
++              "label": "Plot the point with log input 10",
++              "x": "{{xhighShown}}",
++              "expected": [
++                "{{xhigh}}",
++                "{{yhigh}}"
++              ]
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "a": {
++                "type": "int",
++                "min": 2,
++                "max": 4
++              },
++              "h": {
++                "type": "int",
++                "min": -4,
++                "max": 4
++              },
++              "k": {
++                "type": "int",
++                "min": -4,
++                "max": 4,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "base": "10",
++              "xlow": "h+0.1",
++              "xanchor": "h+1",
++              "xhigh": "h+10",
++              "ylow": "k-a",
++              "yhigh": "k+a",
++              "xlowShown": "round(100*xlow)/100",
++              "xhighShown": "round(100*xhigh)/100"
++            }
++          },
++          "solutionReview": {
++            "headline": "The number in front changes the heights. It does not move the vertical asymptote.",
++            "reasoning": [
++              "The outputs of a base-10 logarithm at the inputs 1/10, 1, and 10 are -1, 0, and 1.",
++              "Multiply each output by {{a}}, then shift by {{k}}. The heights are {{ylow}}, {{k}}, and {{yhigh}}.",
++              "The log input reaches 0 at $x={{h}}$. That is the vertical asymptote, and the domain is to its right."
++            ],
++            "answerSummary": "Asymptote $x={{h}}$, domain $({{h}},\\infty)$, range all real numbers, increasing."
++          },
++          "supportHints": [
++            "Each card gives a log input. Which exponent on the base gives that input? Start there, before you multiply or shift."
++          ]
++        },
++        {
++          "coverageKey": "natural-d2b3-scaled-log-graph",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "Construct $g(x)={{a}}\\ln {{h|xshift}}{{k|term}}$. The base of $\\ln$ is $e$. Plot the three points on the cards. Then find the vertical asymptote, domain, and range, and say whether the graph is increasing or decreasing.",
++          "pointTasks": [
++            {
++              "id": "low",
++              "label": "Plot the point with log input 1/e",
++              "x": "{{xlowShown}}",
++              "expected": [
++                "{{xlow}}",
++                "{{ylow}}"
++              ]
++            },
++            {
++              "id": "anchor",
++              "label": "Plot the point with log input 1",
++              "x": "{{xanchor}}",
++              "expected": [
++                "{{xanchor}}",
++                "{{k}}"
++              ]
++            },
++            {
++              "id": "high",
++              "label": "Plot the point with log input e",
++              "x": "{{xhighShown}}",
++              "expected": [
++                "{{xhigh}}",
++                "{{yhigh}}"
++              ]
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "a": {
++                "type": "int",
++                "min": 2,
++                "max": 4
++              },
++              "h": {
++                "type": "int",
++                "min": -4,
++                "max": 4
++              },
++              "k": {
++                "type": "int",
++                "min": -4,
++                "max": 4,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "base": "2.718281828",
++              "xlow": "h+0.367879441",
++              "xanchor": "h+1",
++              "xhigh": "h+2.718281828",
++              "ylow": "k-a",
++              "yhigh": "k+a",
++              "xlowShown": "round(100*xlow)/100",
++              "xhighShown": "round(100*xhigh)/100"
++            }
++          },
++          "solutionReview": {
++            "headline": "The number in front changes the heights. It does not move the vertical asymptote.",
++            "reasoning": [
++              "The outputs of a natural logarithm at the inputs 1/e, 1, and e are -1, 0, and 1.",
++              "Multiply each output by {{a}}, then shift by {{k}}. The heights are {{ylow}}, {{k}}, and {{yhigh}}.",
++              "The log input reaches 0 at $x={{h}}$. That is the vertical asymptote, and the domain is to its right."
++            ],
++            "answerSummary": "Asymptote $x={{h}}$, domain $({{h}},\\infty)$, range all real numbers, increasing."
++          },
++          "supportHints": [
++            "Each card gives a log input. Which exponent on the base gives that input? Start there, before you multiply or shift."
++          ]
+         }
+       ]
+     },
+@@ -15897,12 +16407,81 @@
+             "min": -5,
+             "max": 5
+           }
+-        },
+-        "derived": {
+-          "anchorY": "k+0.5",
+-          "neg_h": "-h"
++        },
++        "derived": {
++          "anchorY": "k+0.5",
++          "neg_h": "-h"
++        }
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d3b4",
++          "dok": 3,
++          "difficultyBand": 4
++        },
++        {
++          "coverageKey": "base10-d3b4-compression-translation",
++          "active": false,
++          "dok": 3,
++          "difficultyBand": 4,
++          "prompt": "Compared with $y=10^x$, determine the key effects of $f(x)=0.5\\cdot 10^{x{{neg_h|term}}}{{k|term}}$. Give the vertical scale, translations, horizontal asymptote, range, and transformed anchor point.",
++          "attemptFeedback": [
++            "The number in front of the power changes heights. The number in the exponent moves the graph left or right. Match each box to its number."
++          ],
++          "generator": {
++            "parameters": {
++              "h": {
++                "type": "int",
++                "min": -5,
++                "max": 5
++              },
++              "k": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "anchorY": "k+0.5",
++              "neg_h": "-h"
++            }
++          }
++        },
++        {
++          "coverageKey": "natural-d3b4-compression-translation",
++          "active": false,
++          "dok": 3,
++          "difficultyBand": 4,
++          "prompt": "Compared with $y=e^x$, determine the key effects of $f(x)=0.5e^{x{{neg_h|term}}}{{k|term}}$. Give the vertical scale, translations, horizontal asymptote, range, and transformed anchor point.",
++          "attemptFeedback": [
++            "The number in front of the power changes heights. The number in the exponent moves the graph left or right. Match each box to its number."
++          ],
++          "generator": {
++            "parameters": {
++              "h": {
++                "type": "int",
++                "min": -5,
++                "max": 5
++              },
++              "k": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "anchorY": "k+0.5",
++              "neg_h": "-h"
++            }
++          }
+         }
+-      }
++      ]
+     },
+     {
+       "id": "mm_A2_5A_v2_logarithmic-reflection-combined-effects",
+@@ -16063,7 +16642,78 @@
+         "derived": {
+           "hp1": "h+1"
+         }
+-      }
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d3b4",
++          "dok": 3,
++          "difficultyBand": 4
++        },
++        {
++          "coverageKey": "base10-d3b4-reflected-log",
++          "active": false,
++          "dok": 3,
++          "difficultyBand": 4,
++          "prompt": "For $g(x)=-{{scale}}\\log_{10}{{h|xshift}}{{k|term}}$, determine how the vertical reflection/scale and translations affect its key attributes.",
++          "generator": {
++            "parameters": {
++              "scale": {
++                "type": "int",
++                "min": 2,
++                "max": 4
++              },
++              "h": {
++                "type": "int",
++                "min": -5,
++                "max": 5
++              },
++              "k": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "hp1": "h+1"
++            }
++          }
++        },
++        {
++          "coverageKey": "natural-d3b4-reflected-log",
++          "active": false,
++          "dok": 3,
++          "difficultyBand": 4,
++          "prompt": "For $g(x)=-{{scale}}\\ln {{h|xshift}}{{k|term}}$, determine how the vertical reflection/scale and translations affect its key attributes. The base of $\\ln$ is $e$.",
++          "generator": {
++            "parameters": {
++              "scale": {
++                "type": "int",
++                "min": 2,
++                "max": 4
++              },
++              "h": {
++                "type": "int",
++                "min": -5,
++                "max": 5
++              },
++              "k": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "hp1": "h+1"
++            }
++          }
++        }
++      ]
+     },
+     {
+       "id": "mm_A2_5A_v2_log-attribute-error-repair",
+@@ -16311,6 +16961,208 @@
+               "hp1": "h+1"
+             }
+           }
++        },
++        {
++          "coverageKey": "base10-d3b4-log-error-repair",
++          "active": false,
++          "dok": 3,
++          "difficultyBand": 4,
++          "generator": {
++            "parameters": {
++              "h": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  -2
++                ]
++              },
++              "k": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "hp1": "h+1"
++            }
++          },
++          "prompt": "A student analyzes $g(x)=-2\\log_{10}{{h|xshift}}{{k|term}}$ and claims: “The -2 moves the vertical asymptote to x=-2, the domain becomes x<-2, and the vertical shift makes the graph increasing.” Repair the reasoning and give the corrected key attributes.",
++          "responseFields": [
++            {
++              "id": "diagnosis",
++              "label": "Core correction",
++              "inputProfile": "choice",
++              "choices": [
++                {
++                  "id": "roles",
++                  "label": "The inside shift h controls the asymptote/domain; the outside -2 controls vertical scale/reflection; k is only a vertical translation."
++                },
++                {
++                  "id": "all-outside",
++                  "label": "Every outside parameter changes the domain."
++                },
++                {
++                  "id": "base",
++                  "label": "Only the base controls all transformed attributes."
++                }
++              ],
++              "expected": "roles"
++            },
++            {
++              "id": "asymptote",
++              "label": "Correct vertical asymptote",
++              "inputProfile": "equation",
++              "expected": "x={{h}}"
++            },
++            {
++              "id": "domain",
++              "label": "Correct domain",
++              "inputProfile": "interval",
++              "expected": "({{h}},inf)"
++            },
++            {
++              "id": "range",
++              "label": "Correct range",
++              "inputProfile": "interval",
++              "expected": "(-inf,inf)"
++            },
++            {
++              "id": "behavior",
++              "label": "Correct behavior for base 10",
++              "inputProfile": "choice",
++              "choices": [
++                {
++                  "id": "decreasing",
++                  "label": "Decreasing"
++                },
++                {
++                  "id": "increasing",
++                  "label": "Increasing"
++                }
++              ],
++              "expected": "decreasing"
++            },
++            {
++              "id": "anchor",
++              "label": "Correct translated reference point",
++              "inputProfile": "orderedPair",
++              "expected": "({{hp1}},{{k}})"
++            }
++          ],
++          "solutionReview": {
++            "headline": "Each number has its own job.",
++            "reasoning": [
++              "The log input reaches 0 at $x={{h}}$. That is the vertical asymptote, and the domain is $x>{{h}}$.",
++              "The -2 doubles the heights and reflects the graph across the x-axis, so a base-10 logarithm now decreases.",
++              "The {{k}} only shifts the outputs. The range stays all real numbers, and the reference point is $({{hp1}},{{k}})$."
++            ],
++            "answerSummary": "Asymptote $x={{h}}$, domain $({{h}},\\infty)$, range all real numbers, decreasing, reference point $({{hp1}},{{k}})$."
++          }
++        },
++        {
++          "coverageKey": "natural-d3b4-log-error-repair",
++          "active": false,
++          "dok": 3,
++          "difficultyBand": 4,
++          "generator": {
++            "parameters": {
++              "h": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  -2
++                ]
++              },
++              "k": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "hp1": "h+1"
++            }
++          },
++          "prompt": "A student analyzes $g(x)=-2\\ln {{h|xshift}}{{k|term}}$ and claims: “The -2 moves the vertical asymptote to x=-2, the domain becomes x<-2, and the vertical shift makes the graph increasing.” Repair the reasoning and give the corrected key attributes. The base of $\\ln$ is $e$.",
++          "responseFields": [
++            {
++              "id": "diagnosis",
++              "label": "Core correction",
++              "inputProfile": "choice",
++              "choices": [
++                {
++                  "id": "roles",
++                  "label": "The inside shift h controls the asymptote/domain; the outside -2 controls vertical scale/reflection; k is only a vertical translation."
++                },
++                {
++                  "id": "all-outside",
++                  "label": "Every outside parameter changes the domain."
++                },
++                {
++                  "id": "base",
++                  "label": "Only the base controls all transformed attributes."
++                }
++              ],
++              "expected": "roles"
++            },
++            {
++              "id": "asymptote",
++              "label": "Correct vertical asymptote",
++              "inputProfile": "equation",
++              "expected": "x={{h}}"
++            },
++            {
++              "id": "domain",
++              "label": "Correct domain",
++              "inputProfile": "interval",
++              "expected": "({{h}},inf)"
++            },
++            {
++              "id": "range",
++              "label": "Correct range",
++              "inputProfile": "interval",
++              "expected": "(-inf,inf)"
++            },
++            {
++              "id": "behavior",
++              "label": "Correct behavior for base e",
++              "inputProfile": "choice",
++              "choices": [
++                {
++                  "id": "decreasing",
++                  "label": "Decreasing"
++                },
++                {
++                  "id": "increasing",
++                  "label": "Increasing"
++                }
++              ],
++              "expected": "decreasing"
++            },
++            {
++              "id": "anchor",
++              "label": "Correct translated reference point",
++              "inputProfile": "orderedPair",
++              "expected": "({{hp1}},{{k}})"
++            }
++          ],
++          "solutionReview": {
++            "headline": "Each number has its own job.",
++            "reasoning": [
++              "The log input reaches 0 at $x={{h}}$. That is the vertical asymptote, and the domain is $x>{{h}}$.",
++              "The -2 doubles the heights and reflects the graph across the x-axis, so a natural logarithm now decreases.",
++              "The {{k}} only shifts the outputs. The range stays all real numbers, and the reference point is $({{hp1}},{{k}})$."
++            ],
++            "answerSummary": "Asymptote $x={{h}}$, domain $({{h}},\\infty)$, range all real numbers, decreasing, reference point $({{hp1}},{{k}})$."
++          }
+         }
+       ]
+     },
+diff --git a/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json b/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json
+index b3a8e68e2..be1b8c7fd 100644
+--- a/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json
+@@ -1156,6 +1156,183 @@
+             ],
+             "attempts": 400
+           }
++        },
++        {
++          "coverageKey": "base10-d2b3-exponential-growth",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "{{who}} says the graph of $f(x)=10^x$ touches the x-axis at $x=-1$. Test the claim. Plot the points at $x=-1$, $x=0$, and $x=1$, and sketch the curve. You can type coordinates under the graph. Then state the y-intercept, horizontal asymptote, domain, and range.",
++          "functionSpec": {
++            "type": "exponential",
++            "a": 1,
++            "h": 0,
++            "k": 0,
++            "base": 10
++          },
++          "numericTolerance": 0.05,
++          "graph": {
++            "xMin": -5,
++            "xMax": 5,
++            "yMin": -2,
++            "yMax": 12,
++            "xStep": 1,
++            "yStep": 1,
++            "snapStep": 0.1
++          },
++          "pointTasks": [
++            {
++              "id": "pm1",
++              "label": "Plot the point at x = -1",
++              "x": -1,
++              "expected": [
++                -1,
++                0.1
++              ]
++            },
++            {
++              "id": "p0",
++              "label": "Plot the y-intercept",
++              "x": 0,
++              "expected": [
++                0,
++                1
++              ]
++            },
++            {
++              "id": "p1",
++              "label": "Plot the point at x = 1",
++              "x": 1,
++              "expected": [
++                1,
++                10
++              ]
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "who": {
++                "type": "choice",
++                "values": [
++                  "Jordan",
++                  "Priya",
++                  "Marcus",
++                  "Elena",
++                  "Wei",
++                  "Aaliyah",
++                  "Diego"
++                ]
++              }
++            }
++          },
++          "solutionReview": {
++            "headline": "A power of 10 gets close to 0 but never reaches it.",
++            "reasoning": [
++              "At $x=-1$, $10^{-1}=0.1$. The point is a little above the x-axis, so the claim is false.",
++              "At $x=0$, $10^0=1$. At $x=1$, $10^1=10$.",
++              "The graph gets close to $y=0$ on the left without reaching it."
++            ],
++            "answerSummary": "y-intercept $(0,1)$; asymptote $y=0$; domain $(-\\infty,\\infty)$; range $(0,\\infty)$."
++          },
++          "attemptFeedback": [
++            "Is your first point on the x-axis or above it? Type its height under the graph to place it exactly."
++          ],
++          "supportHints": [
++            "Rewrite the power with a negative exponent as a fraction. Then write the fraction as a decimal."
++          ]
++        },
++        {
++          "coverageKey": "natural-d2b3-exponential-growth",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "{{who}} says the graph of $f(x)=e^x$ touches the x-axis at $x=-1$. Test the claim. Use $e\\approx 2.718$ and round each height to the nearest tenth. Plot the points at $x=-1$, $x=0$, $x=1$, and $x=2$, and sketch the curve. You can type coordinates under the graph. Then state the y-intercept, horizontal asymptote, domain, and range.",
++          "functionSpec": {
++            "type": "exponential",
++            "a": 1,
++            "h": 0,
++            "k": 0,
++            "base": 2.718281828
++          },
++          "numericTolerance": 0.05,
++          "graph": {
++            "xMin": -5,
++            "xMax": 5,
++            "yMin": -2,
++            "yMax": 12,
++            "xStep": 1,
++            "yStep": 1,
++            "snapStep": 0.1
++          },
++          "pointTasks": [
++            {
++              "id": "pm1",
++              "label": "Plot the point at x = -1",
++              "x": -1,
++              "expected": [
++                -1,
++                0.367879441
++              ]
++            },
++            {
++              "id": "p0",
++              "label": "Plot the y-intercept",
++              "x": 0,
++              "expected": [
++                0,
++                1
++              ]
++            },
++            {
++              "id": "p1",
++              "label": "Plot the point at x = 1",
++              "x": 1,
++              "expected": [
++                1,
++                2.718281828
++              ]
++            },
++            {
++              "id": "p2",
++              "label": "Plot the point at x = 2",
++              "x": 2,
++              "expected": [
++                2,
++                7.389056099
++              ]
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "who": {
++                "type": "choice",
++                "values": [
++                  "Jordan",
++                  "Priya",
++                  "Marcus",
++                  "Elena",
++                  "Wei",
++                  "Aaliyah",
++                  "Diego"
++                ]
++              }
++            }
++          },
++          "solutionReview": {
++            "headline": "The number e is a base like any other base above 1.",
++            "reasoning": [
++              "At $x=-1$, $e^{-1}=\\frac{1}{e}\\approx 0.4$. The point is above the x-axis, so the claim is false.",
++              "At $x=0$, $e^0=1$. At $x=1$, $e^1\\approx 2.7$. At $x=2$, $e^2\\approx 7.4$.",
++              "The graph gets close to $y=0$ on the left without reaching it."
++            ],
++            "answerSummary": "y-intercept $(0,1)$; asymptote $y=0$; domain $(-\\infty,\\infty)$; range $(0,\\infty)$."
++          },
++          "attemptFeedback": [
++            "Find each power of e first. Round only at the end."
++          ],
++          "supportHints": [
++            "Treat e as the number 2.718. A negative exponent means one divided by the power."
++          ]
+         }
+       ]
+     },
+@@ -15567,71 +15744,244 @@
+               "For base 2, the reflected graph is decreasing."
+             ]
+           }
+-        }
+-      ]
+-    },
+-    {
+-      "id": "mm_A2_5A_v2_logarithmic-scaled-graph-attributes",
+-      "active": true,
+-      "alignmentKeys": [
+-        "texas:A2.5A"
+-      ],
+-      "courseId": "algebra2",
+-      "familyId": "mathmaster:A2.5A:v2-logarithmic-scaled-graph-attributes",
+-      "familyVersion": 5,
+-      "questionType": "response",
+-      "activityRole": "practice",
+-      "calculatorPolicy": "inherit",
+-      "assessedConstruct": "A2.5A",
+-      "representation": "graph",
+-      "difficultyBand": 3,
+-      "dok": 2,
+-      "taskType": "representationTranslation",
+-      "type": "functionInvestigation",
+-      "prompt": "Construct $g(x)={{a}}\\log_{{base}}{{h|xshift}}{{k|term}}$. Plot the exact transformed reference points, then determine the vertical asymptote, domain, range, and increasing/decreasing behavior.",
+-      "functionSpec": {
+-        "type": "logarithmic",
+-        "a": "{{a}}",
+-        "base": "{{base}}",
+-        "h": "{{h}}",
+-        "k": "{{k}}"
+-      },
+-      "graph": {
+-        "xMin": -10,
+-        "xMax": 16,
+-        "yMin": -12,
+-        "yMax": 12
+-      },
+-      "pointTasks": [
+-        {
+-          "id": "low",
+-          "label": "Plot the point with log input 1/base",
+-          "x": "{{xlow}}",
+-          "expected": [
+-            "{{xlow}}",
+-            "{{ylow}}"
+-          ]
+         },
+         {
+-          "id": "anchor",
+-          "label": "Plot the transformed reference point with log input 1",
+-          "x": "{{xanchor}}",
+-          "expected": [
+-            "{{xanchor}}",
+-            "{{k}}"
++          "coverageKey": "base10-d2b3-reflected-graph",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "Construct the graph of $f(x)=-10^{x{{neg_h|term}}}{{k|term}}$. This is the graph of $y=10^x$ after a reflection and a shift. Plot the three points. You can type coordinates under the graph. Then find the horizontal asymptote, domain, and range, and say whether the graph is increasing or decreasing.",
++          "numericTolerance": 0.05,
++          "graph": {
++            "xMin": -10,
++            "xMax": 12,
++            "yMin": -15,
++            "yMax": 7,
++            "snapStep": 0.1
++          },
++          "pointTasks": [
++            {
++              "id": "left",
++              "label": "Plot the left point",
++              "x": "{{hm1}}",
++              "expected": [
++                "{{hm1}}",
++                "{{yleft}}"
++              ]
++            },
++            {
++              "id": "anchor",
++              "label": "Plot the middle point",
++              "x": "{{h}}",
++              "expected": [
++                "{{h}}",
++                "{{yanchor}}"
++              ]
++            },
++            {
++              "id": "right",
++              "label": "Plot the right point",
++              "x": "{{hp1}}",
++              "expected": [
++                "{{hp1}}",
++                "{{yright}}"
++              ]
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "h": {
++                "type": "int",
++                "min": -4,
++                "max": 4
++              },
++              "k": {
++                "type": "int",
++                "min": -4,
++                "max": 4,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "a": "-1",
++              "base": "10",
++              "hm1": "h-1",
++              "hp1": "h+1",
++              "yleft": "k-0.1",
++              "yanchor": "k-1",
++              "yright": "k-10",
++              "neg_h": "-h"
++            }
++          },
++          "solutionReview": {
++            "headline": "The minus sign in front flips the graph below its asymptote.",
++            "reasoning": [
++              "The minus sign reflects $y=10^x$ across the x-axis.",
++              "The power is $10^{-1}$, $10^0$, and $10^1$ at the three points. The heights are {{k}} - 0.1, {{k}} - 1, and {{k}} - 10.",
++              "The asymptote moves to $y={{k}}$. The graph stays below it and goes down from left to right."
++            ],
++            "answerSummary": "Asymptote $y={{k}}$, domain all real numbers, range $(-\\infty,{{k}})$, decreasing."
++          },
++          "supportHints": [
++            "Find the value of the exponent at each x first. Then work out the power, the minus sign, and the shift, in that order."
+           ]
+         },
+         {
+-          "id": "high",
+-          "label": "Plot the point with log input base",
+-          "x": "{{xhigh}}",
+-          "expected": [
+-            "{{xhigh}}",
+-            "{{yhigh}}"
+-          ]
+-        }
+-      ],
+-      "analysisRequests": [
++          "coverageKey": "natural-d2b3-reflected-graph",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "Construct the graph of $f(x)={{a|coef}}e^{x{{neg_h|term}}}{{k|term}}$. Use $e\\approx 2.718$ and round each height to the nearest tenth. Plot the three points. You can type coordinates under the graph. Then find the horizontal asymptote, domain, and range, and say whether the graph is increasing or decreasing.",
++          "numericTolerance": 0.05,
++          "graph": {
++            "xMin": -10,
++            "xMax": 12,
++            "yMin": -14,
++            "yMax": 14,
++            "snapStep": 0.1
++          },
++          "pointTasks": [
++            {
++              "id": "left",
++              "label": "Plot the left point",
++              "x": "{{hm1}}",
++              "expected": [
++                "{{hm1}}",
++                "{{yleft}}"
++              ]
++            },
++            {
++              "id": "anchor",
++              "label": "Plot the middle point",
++              "x": "{{h}}",
++              "expected": [
++                "{{h}}",
++                "{{yanchor}}"
++              ]
++            },
++            {
++              "id": "right",
++              "label": "Plot the right point",
++              "x": "{{hp1}}",
++              "expected": [
++                "{{hp1}}",
++                "{{yright}}"
++              ]
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "scale": {
++                "type": "int",
++                "min": 1,
++                "max": 3
++              },
++              "h": {
++                "type": "int",
++                "min": -4,
++                "max": 4
++              },
++              "k": {
++                "type": "int",
++                "min": -4,
++                "max": 4,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "a": "-scale",
++              "base": "2.718281828",
++              "hm1": "h-1",
++              "hp1": "h+1",
++              "yleft": "k+a/base",
++              "yanchor": "k+a",
++              "yright": "k+a*base",
++              "neg_h": "-h",
++              "tleft": "round(10*(k+a/base))/10",
++              "tright": "round(10*(k+a*base))/10"
++            }
++          },
++          "solutionReview": {
++            "headline": "A negative number in front flips the graph below its asymptote.",
++            "reasoning": [
++              "The graph of $y=e^x$ is reflected across the x-axis and its heights are multiplied by {{scale}}.",
++              "The exponent is -1, 0, and 1 at the three points. The heights are about {{tleft}}, exactly {{yanchor}}, and about {{tright}}.",
++              "The asymptote moves to $y={{k}}$. The graph stays below it and goes down from left to right."
++            ],
++            "answerSummary": "Asymptote $y={{k}}$, domain all real numbers, range $(-\\infty,{{k}})$, decreasing."
++          },
++          "supportHints": [
++            "Find the value of the exponent at each x first. Then work out the power of e, multiply, and shift, in that order."
++          ]
++        }
++      ]
++    },
++    {
++      "id": "mm_A2_5A_v2_logarithmic-scaled-graph-attributes",
++      "active": true,
++      "alignmentKeys": [
++        "texas:A2.5A"
++      ],
++      "courseId": "algebra2",
++      "familyId": "mathmaster:A2.5A:v2-logarithmic-scaled-graph-attributes",
++      "familyVersion": 5,
++      "questionType": "response",
++      "activityRole": "practice",
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "A2.5A",
++      "representation": "graph",
++      "difficultyBand": 3,
++      "dok": 2,
++      "taskType": "representationTranslation",
++      "type": "functionInvestigation",
++      "prompt": "Construct $g(x)={{a}}\\log_{{base}}{{h|xshift}}{{k|term}}$. Plot the exact transformed reference points, then determine the vertical asymptote, domain, range, and increasing/decreasing behavior.",
++      "functionSpec": {
++        "type": "logarithmic",
++        "a": "{{a}}",
++        "base": "{{base}}",
++        "h": "{{h}}",
++        "k": "{{k}}"
++      },
++      "graph": {
++        "xMin": -10,
++        "xMax": 16,
++        "yMin": -12,
++        "yMax": 12
++      },
++      "pointTasks": [
++        {
++          "id": "low",
++          "label": "Plot the point with log input 1/base",
++          "x": "{{xlow}}",
++          "expected": [
++            "{{xlow}}",
++            "{{ylow}}"
++          ]
++        },
++        {
++          "id": "anchor",
++          "label": "Plot the transformed reference point with log input 1",
++          "x": "{{xanchor}}",
++          "expected": [
++            "{{xanchor}}",
++            "{{k}}"
++          ]
++        },
++        {
++          "id": "high",
++          "label": "Plot the point with log input base",
++          "x": "{{xhigh}}",
++          "expected": [
++            "{{xhigh}}",
++            "{{yhigh}}"
++          ]
++        }
++      ],
++      "analysisRequests": [
+         {
+           "id": "vasym",
+           "label": "Vertical asymptote x-value",
+@@ -15786,6 +16136,166 @@
+               "Exact reference inputs 1/5, 1, and 5 produce outputs -1, 0, and 1 before the outside scale and shift."
+             ]
+           }
++        },
++        {
++          "coverageKey": "base10-d2b3-scaled-log-graph",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "Construct $g(x)={{a}}\\log_{10}{{h|xshift}}{{k|term}}$. Plot the three points on the cards. Then find the vertical asymptote, domain, and range, and say whether the graph is increasing or decreasing.",
++          "pointTasks": [
++            {
++              "id": "low",
++              "label": "Plot the point with log input 1/10",
++              "x": "{{xlowShown}}",
++              "expected": [
++                "{{xlow}}",
++                "{{ylow}}"
++              ]
++            },
++            {
++              "id": "anchor",
++              "label": "Plot the point with log input 1",
++              "x": "{{xanchor}}",
++              "expected": [
++                "{{xanchor}}",
++                "{{k}}"
++              ]
++            },
++            {
++              "id": "high",
++              "label": "Plot the point with log input 10",
++              "x": "{{xhighShown}}",
++              "expected": [
++                "{{xhigh}}",
++                "{{yhigh}}"
++              ]
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "a": {
++                "type": "int",
++                "min": 2,
++                "max": 4
++              },
++              "h": {
++                "type": "int",
++                "min": -4,
++                "max": 4
++              },
++              "k": {
++                "type": "int",
++                "min": -4,
++                "max": 4,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "base": "10",
++              "xlow": "h+0.1",
++              "xanchor": "h+1",
++              "xhigh": "h+10",
++              "ylow": "k-a",
++              "yhigh": "k+a",
++              "xlowShown": "round(100*xlow)/100",
++              "xhighShown": "round(100*xhigh)/100"
++            }
++          },
++          "solutionReview": {
++            "headline": "The number in front changes the heights. It does not move the vertical asymptote.",
++            "reasoning": [
++              "The outputs of a base-10 logarithm at the inputs 1/10, 1, and 10 are -1, 0, and 1.",
++              "Multiply each output by {{a}}, then shift by {{k}}. The heights are {{ylow}}, {{k}}, and {{yhigh}}.",
++              "The log input reaches 0 at $x={{h}}$. That is the vertical asymptote, and the domain is to its right."
++            ],
++            "answerSummary": "Asymptote $x={{h}}$, domain $({{h}},\\infty)$, range all real numbers, increasing."
++          },
++          "supportHints": [
++            "Each card gives a log input. Which exponent on the base gives that input? Start there, before you multiply or shift."
++          ]
++        },
++        {
++          "coverageKey": "natural-d2b3-scaled-log-graph",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "Construct $g(x)={{a}}\\ln {{h|xshift}}{{k|term}}$. The base of $\\ln$ is $e$. Plot the three points on the cards. Then find the vertical asymptote, domain, and range, and say whether the graph is increasing or decreasing.",
++          "pointTasks": [
++            {
++              "id": "low",
++              "label": "Plot the point with log input 1/e",
++              "x": "{{xlowShown}}",
++              "expected": [
++                "{{xlow}}",
++                "{{ylow}}"
++              ]
++            },
++            {
++              "id": "anchor",
++              "label": "Plot the point with log input 1",
++              "x": "{{xanchor}}",
++              "expected": [
++                "{{xanchor}}",
++                "{{k}}"
++              ]
++            },
++            {
++              "id": "high",
++              "label": "Plot the point with log input e",
++              "x": "{{xhighShown}}",
++              "expected": [
++                "{{xhigh}}",
++                "{{yhigh}}"
++              ]
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "a": {
++                "type": "int",
++                "min": 2,
++                "max": 4
++              },
++              "h": {
++                "type": "int",
++                "min": -4,
++                "max": 4
++              },
++              "k": {
++                "type": "int",
++                "min": -4,
++                "max": 4,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "base": "2.718281828",
++              "xlow": "h+0.367879441",
++              "xanchor": "h+1",
++              "xhigh": "h+2.718281828",
++              "ylow": "k-a",
++              "yhigh": "k+a",
++              "xlowShown": "round(100*xlow)/100",
++              "xhighShown": "round(100*xhigh)/100"
++            }
++          },
++          "solutionReview": {
++            "headline": "The number in front changes the heights. It does not move the vertical asymptote.",
++            "reasoning": [
++              "The outputs of a natural logarithm at the inputs 1/e, 1, and e are -1, 0, and 1.",
++              "Multiply each output by {{a}}, then shift by {{k}}. The heights are {{ylow}}, {{k}}, and {{yhigh}}.",
++              "The log input reaches 0 at $x={{h}}$. That is the vertical asymptote, and the domain is to its right."
++            ],
++            "answerSummary": "Asymptote $x={{h}}$, domain $({{h}},\\infty)$, range all real numbers, increasing."
++          },
++          "supportHints": [
++            "Each card gives a log input. Which exponent on the base gives that input? Start there, before you multiply or shift."
++          ]
+         }
+       ]
+     },
+@@ -15897,12 +16407,81 @@
+             "min": -5,
+             "max": 5
+           }
+-        },
+-        "derived": {
+-          "anchorY": "k+0.5",
+-          "neg_h": "-h"
++        },
++        "derived": {
++          "anchorY": "k+0.5",
++          "neg_h": "-h"
++        }
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d3b4",
++          "dok": 3,
++          "difficultyBand": 4
++        },
++        {
++          "coverageKey": "base10-d3b4-compression-translation",
++          "active": false,
++          "dok": 3,
++          "difficultyBand": 4,
++          "prompt": "Compared with $y=10^x$, determine the key effects of $f(x)=0.5\\cdot 10^{x{{neg_h|term}}}{{k|term}}$. Give the vertical scale, translations, horizontal asymptote, range, and transformed anchor point.",
++          "attemptFeedback": [
++            "The number in front of the power changes heights. The number in the exponent moves the graph left or right. Match each box to its number."
++          ],
++          "generator": {
++            "parameters": {
++              "h": {
++                "type": "int",
++                "min": -5,
++                "max": 5
++              },
++              "k": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "anchorY": "k+0.5",
++              "neg_h": "-h"
++            }
++          }
++        },
++        {
++          "coverageKey": "natural-d3b4-compression-translation",
++          "active": false,
++          "dok": 3,
++          "difficultyBand": 4,
++          "prompt": "Compared with $y=e^x$, determine the key effects of $f(x)=0.5e^{x{{neg_h|term}}}{{k|term}}$. Give the vertical scale, translations, horizontal asymptote, range, and transformed anchor point.",
++          "attemptFeedback": [
++            "The number in front of the power changes heights. The number in the exponent moves the graph left or right. Match each box to its number."
++          ],
++          "generator": {
++            "parameters": {
++              "h": {
++                "type": "int",
++                "min": -5,
++                "max": 5
++              },
++              "k": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "anchorY": "k+0.5",
++              "neg_h": "-h"
++            }
++          }
+         }
+-      }
++      ]
+     },
+     {
+       "id": "mm_A2_5A_v2_logarithmic-reflection-combined-effects",
+@@ -16063,7 +16642,78 @@
+         "derived": {
+           "hp1": "h+1"
+         }
+-      }
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d3b4",
++          "dok": 3,
++          "difficultyBand": 4
++        },
++        {
++          "coverageKey": "base10-d3b4-reflected-log",
++          "active": false,
++          "dok": 3,
++          "difficultyBand": 4,
++          "prompt": "For $g(x)=-{{scale}}\\log_{10}{{h|xshift}}{{k|term}}$, determine how the vertical reflection/scale and translations affect its key attributes.",
++          "generator": {
++            "parameters": {
++              "scale": {
++                "type": "int",
++                "min": 2,
++                "max": 4
++              },
++              "h": {
++                "type": "int",
++                "min": -5,
++                "max": 5
++              },
++              "k": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "hp1": "h+1"
++            }
++          }
++        },
++        {
++          "coverageKey": "natural-d3b4-reflected-log",
++          "active": false,
++          "dok": 3,
++          "difficultyBand": 4,
++          "prompt": "For $g(x)=-{{scale}}\\ln {{h|xshift}}{{k|term}}$, determine how the vertical reflection/scale and translations affect its key attributes. The base of $\\ln$ is $e$.",
++          "generator": {
++            "parameters": {
++              "scale": {
++                "type": "int",
++                "min": 2,
++                "max": 4
++              },
++              "h": {
++                "type": "int",
++                "min": -5,
++                "max": 5
++              },
++              "k": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "hp1": "h+1"
++            }
++          }
++        }
++      ]
+     },
+     {
+       "id": "mm_A2_5A_v2_log-attribute-error-repair",
+@@ -16311,6 +16961,208 @@
+               "hp1": "h+1"
+             }
+           }
++        },
++        {
++          "coverageKey": "base10-d3b4-log-error-repair",
++          "active": false,
++          "dok": 3,
++          "difficultyBand": 4,
++          "generator": {
++            "parameters": {
++              "h": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  -2
++                ]
++              },
++              "k": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "hp1": "h+1"
++            }
++          },
++          "prompt": "A student analyzes $g(x)=-2\\log_{10}{{h|xshift}}{{k|term}}$ and claims: “The -2 moves the vertical asymptote to x=-2, the domain becomes x<-2, and the vertical shift makes the graph increasing.” Repair the reasoning and give the corrected key attributes.",
++          "responseFields": [
++            {
++              "id": "diagnosis",
++              "label": "Core correction",
++              "inputProfile": "choice",
++              "choices": [
++                {
++                  "id": "roles",
++                  "label": "The inside shift h controls the asymptote/domain; the outside -2 controls vertical scale/reflection; k is only a vertical translation."
++                },
++                {
++                  "id": "all-outside",
++                  "label": "Every outside parameter changes the domain."
++                },
++                {
++                  "id": "base",
++                  "label": "Only the base controls all transformed attributes."
++                }
++              ],
++              "expected": "roles"
++            },
++            {
++              "id": "asymptote",
++              "label": "Correct vertical asymptote",
++              "inputProfile": "equation",
++              "expected": "x={{h}}"
++            },
++            {
++              "id": "domain",
++              "label": "Correct domain",
++              "inputProfile": "interval",
++              "expected": "({{h}},inf)"
++            },
++            {
++              "id": "range",
++              "label": "Correct range",
++              "inputProfile": "interval",
++              "expected": "(-inf,inf)"
++            },
++            {
++              "id": "behavior",
++              "label": "Correct behavior for base 10",
++              "inputProfile": "choice",
++              "choices": [
++                {
++                  "id": "decreasing",
++                  "label": "Decreasing"
++                },
++                {
++                  "id": "increasing",
++                  "label": "Increasing"
++                }
++              ],
++              "expected": "decreasing"
++            },
++            {
++              "id": "anchor",
++              "label": "Correct translated reference point",
++              "inputProfile": "orderedPair",
++              "expected": "({{hp1}},{{k}})"
++            }
++          ],
++          "solutionReview": {
++            "headline": "Each number has its own job.",
++            "reasoning": [
++              "The log input reaches 0 at $x={{h}}$. That is the vertical asymptote, and the domain is $x>{{h}}$.",
++              "The -2 doubles the heights and reflects the graph across the x-axis, so a base-10 logarithm now decreases.",
++              "The {{k}} only shifts the outputs. The range stays all real numbers, and the reference point is $({{hp1}},{{k}})$."
++            ],
++            "answerSummary": "Asymptote $x={{h}}$, domain $({{h}},\\infty)$, range all real numbers, decreasing, reference point $({{hp1}},{{k}})$."
++          }
++        },
++        {
++          "coverageKey": "natural-d3b4-log-error-repair",
++          "active": false,
++          "dok": 3,
++          "difficultyBand": 4,
++          "generator": {
++            "parameters": {
++              "h": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  -2
++                ]
++              },
++              "k": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "hp1": "h+1"
++            }
++          },
++          "prompt": "A student analyzes $g(x)=-2\\ln {{h|xshift}}{{k|term}}$ and claims: “The -2 moves the vertical asymptote to x=-2, the domain becomes x<-2, and the vertical shift makes the graph increasing.” Repair the reasoning and give the corrected key attributes. The base of $\\ln$ is $e$.",
++          "responseFields": [
++            {
++              "id": "diagnosis",
++              "label": "Core correction",
++              "inputProfile": "choice",
++              "choices": [
++                {
++                  "id": "roles",
++                  "label": "The inside shift h controls the asymptote/domain; the outside -2 controls vertical scale/reflection; k is only a vertical translation."
++                },
++                {
++                  "id": "all-outside",
++                  "label": "Every outside parameter changes the domain."
++                },
++                {
++                  "id": "base",
++                  "label": "Only the base controls all transformed attributes."
++                }
++              ],
++              "expected": "roles"
++            },
++            {
++              "id": "asymptote",
++              "label": "Correct vertical asymptote",
++              "inputProfile": "equation",
++              "expected": "x={{h}}"
++            },
++            {
++              "id": "domain",
++              "label": "Correct domain",
++              "inputProfile": "interval",
++              "expected": "({{h}},inf)"
++            },
++            {
++              "id": "range",
++              "label": "Correct range",
++              "inputProfile": "interval",
++              "expected": "(-inf,inf)"
++            },
++            {
++              "id": "behavior",
++              "label": "Correct behavior for base e",
++              "inputProfile": "choice",
++              "choices": [
++                {
++                  "id": "decreasing",
++                  "label": "Decreasing"
++                },
++                {
++                  "id": "increasing",
++                  "label": "Increasing"
++                }
++              ],
++              "expected": "decreasing"
++            },
++            {
++              "id": "anchor",
++              "label": "Correct translated reference point",
++              "inputProfile": "orderedPair",
++              "expected": "({{hp1}},{{k}})"
++            }
++          ],
++          "solutionReview": {
++            "headline": "Each number has its own job.",
++            "reasoning": [
++              "The log input reaches 0 at $x={{h}}$. That is the vertical asymptote, and the domain is $x>{{h}}$.",
++              "The -2 doubles the heights and reflects the graph across the x-axis, so a natural logarithm now decreases.",
++              "The {{k}} only shifts the outputs. The range stays all real numbers, and the reference point is $({{hp1}},{{k}})$."
++            ],
++            "answerSummary": "Asymptote $x={{h}}$, domain $({{h}},\\infty)$, range all real numbers, decreasing, reference point $({{hp1}},{{k}})$."
++          }
+         }
+       ]
+     },
+diff --git a/src/platform/path/pathReleaseManifest.generated.js b/src/platform/path/pathReleaseManifest.generated.js
+index 57b81b076..c7d86a10a 100644
+--- a/src/platform/path/pathReleaseManifest.generated.js
++++ b/src/platform/path/pathReleaseManifest.generated.js
+@@ -10,14 +10,14 @@
+ // rather than silently publishing against stale assumptions.
+ 
+ export const DEPLOYED_COURSE_PATH_RELEASE = Object.freeze({
+-  releaseId: "course-path-v2-191a6bbc1134f601",
+-  contentHash: "191a6bbc1134f601a86c4e7154a17a53ad5aac916be893b01fcf96685b4d6818",
++  releaseId: "course-path-v2-c0a60b63e28e2125",
++  contentHash: "c0a60b63e28e212581adbc59a5391ad78d51fba10f684f0262701fb393d68b16",
+   schemaVersion: 1,
+   compilerSchemaVersion: 2,
+   questionCount: 1161,
+   courses: Object.freeze(["grade6","grade7","grade8","algebra1","algebra2"]),
+   courseCounts: Object.freeze({"grade6":237,"grade7":212,"grade8":227,"algebra1":245,"algebra2":240}),
+-  builtAt: "2026-12-24T01:21:44.301Z",
++  builtAt: "2026-12-24T01:45:08.654Z",
+ });
+ 
+ export default DEPLOYED_COURSE_PATH_RELEASE;
+diff --git a/tests/platform/helpers/pathOffVersions.mjs b/tests/platform/helpers/pathOffVersions.mjs
+new file mode 100644
+index 000000000..59ed3823b
+--- /dev/null
++++ b/tests/platform/helpers/pathOffVersions.mjs
+@@ -0,0 +1,68 @@
++/*
++ * Versions that are written but switched off (`active: false`). A student never
++ * draws one, so the course-wide checks never see one either. These helpers read
++ * each as it would be once its mark is taken off.
++ */
++import { createRequire } from 'node:module';
++import { compiledCourseDocuments, issueAsServed, sweepQuestion, unexpectedFindings } from '../../../scripts/lib/pathBankAnswerSweep.mjs';
++import * as generation from '../../../functions/shared/pathQuestionGeneration.mjs';
++import { hintRevealsAnswer } from '../../../functions/shared/pathSolutionSupport.mjs';
++
++const mathPath = createRequire(import.meta.url)('../../../functions/lib/mathPath.js');
++const documentsOf = new Map();
++
++/** Every version of a course that is off: `{ id, key, family, template }`. */
++export const offVersions = (course) => {
++  if (!documentsOf.has(course)) documentsOf.set(course, compiledCourseDocuments(course));
++  const { documents, errors } = documentsOf.get(course);
++  if (errors.length) throw new Error(JSON.stringify(errors));
++  return documents.flatMap((family) => generation.effectivePathVariants(family, { includeOff: true })
++    .filter(({ variant }) => variant?.active === false)
++    .map(({ variant, template }) => ({ id: family.id, key: variant.coverageKey, family, template: { ...template, active: true } })));
++};
++
++/** One draw, stored and served as the product does it. */
++export const drawVersion = async (version, seed) => {
++  const { question, reason } = generation.generatePathInstanceWithRetries(version.template, seed, 4);
++  if (!question) throw new Error(`${version.key}: ${reason}`);
++  const { stored, plan } = await issueAsServed(question);
++  if (!stored) throw new Error(`${version.key}: ${plan?.reason}`);
++  return { question, stored };
++};
++
++/** The course-wide answer sweep on one draw: the key, its other spellings, and an independent working of the key. */
++export const sweepFindings = async (version, question) => {
++  const findings = [];
++  await sweepQuestion(question, { record: (finding) => findings.push(finding), context: { id: version.id, variant: version.key } });
++  return unexpectedFindings(findings);
++};
++
++export const markBox = async (stored, box, typed) => {
++  const result = await mathPath.gradePathToolResponse(stored.privateGrading, { responses: { [box]: typed } });
++  const field = result.fieldResults?.find((row) => row.id === box);
++  if (!field) throw new Error(`no box ${box}`);
++  return field.isCorrect === true;
++};
++
++/** A graph question marked with the points given and every typed part right. `parts` changes a typed part. */
++export const markGraph = async (question, stored, points, parts = {}) => {
++  const placements = Object.fromEntries(question.pointTasks.map((task) => [task.id, points[task.id] ?? task.expected]));
++  const answers = Object.fromEntries((question.analysisRequests || []).map((part) => [part.id, parts[part.id] ?? String((part.acceptedAnswers ?? part.expected)[0])]));
++  return (await mathPath.gradePathToolResponse(stored.privateGrading, { placements, markerPlacements: {}, answers, selections: {} })).isCorrect === true;
++};
++
++/** What a student would read, for faults of drawing: an unfilled slot, "+ -3", "1x", "NaN". */
++export const drawingFaults = (question) => {
++  const text = JSON.stringify([question.prompt, question.stimulus, question.solutionReview, question.supportHints, question.attemptFeedback,
++    question.pointTasks?.map((task) => task.label), question.responseFields?.map((field) => [field.label, field.choices?.map((choice) => choice.label)])]);
++  return [/\{\{/, /undefined|NaN|Infinity/, /[+-]\s*[+-]\s*\d/, /(?<![\d.])1[a-z](?=[\s)^$+-])/, /[+-]\s*0(?![.\d])/].filter((pattern) => pattern.test(text)).map((pattern) => `${pattern}: ${text.match(pattern)[0]}`);
++};
++
++/** The right answer of every part, and the hints and feedback that hold one. */
++export const answersOf = (question) => [
++  ...(question.pointTasks || []).map((task) => `(${task.expected.join(',')})`),
++  ...(question.pointTasks || []).map((task) => String(task.expected[1])),
++  ...(question.analysisRequests || []).flatMap((part) => part.acceptedAnswers ?? part.expected),
++  ...(question.responseFields || []).map((field) => (field.inputProfile === 'choice' ? field.choices.find((choice) => choice.id === field.expected).label : field.expected)),
++].map(String);
++export const hintsGivingAnswers = (question) => [...(question.supportHints || []), ...(question.attemptFeedback || [])].filter((hint) => hintRevealsAnswer(hint, answersOf(question)));
+diff --git a/tests/platform/pathOffVersionsAlgebra2.test.mjs b/tests/platform/pathOffVersionsAlgebra2.test.mjs
+new file mode 100644
+index 000000000..541c14d6a
+--- /dev/null
++++ b/tests/platform/pathOffVersionsAlgebra2.test.mjs
+@@ -0,0 +1,117 @@
++/*
++ * ALGEBRA II, BASES 10 AND e: TWELVE VERSIONS, SWITCHED OFF.
++ *
++ * The state standards A2.2A and A2.5A name f(x) = 10^x, e^x, log10 x and ln x.
++ * Six families asked only about whole-number bases. Each now has a base-10 and
++ * a base-e version, marked `active: false`, so no student draws one. This file
++ * marks each as it would be once it is on.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { drawVersion, drawingFaults, hintsGivingAnswers, markBox, markGraph, offVersions, sweepFindings } from './helpers/pathOffVersions.mjs';
++
++const DRAWS = 24;
++const versions = offVersions('algebra2');
++const tenth = (value) => Math.round(value * 10) / 10;
++const E = 2.718281828;
++
++/** The function named in the question's words: `{ type, a, h, k }`. */
++const shownFunction = (prompt) => {
++  const text = prompt.match(/\$[fg]\(x\)=([^$]+)\$/)[1].replace(/\s+/g, '').replace('\\cdot', '');
++  const found = text.match(/^(-?[\d.]*?)(\\log_\{10\}|\\ln)(?:x|\(x([+-]\d+)\))([+-]\d+)?$/) || text.match(/^(-?[\d.]*?)(10|e)\^\{x([+-]\d+)?\}([+-]\d+)?$/);
++  assert.ok(found, `cannot read ${text}`);
++  const [, a, base, inside, outside] = found;
++  return { type: base.startsWith('\\') ? 'logarithmic' : 'exponential', a: a === '-' ? -1 : Number(a || 1), h: -Number(inside || 0) || 0, k: Number(outside || 0) };
++};
++
++const EXPECTED = {
++  'mm_A2_2A_v2_exponential-graph-attributes': ['base10-d2b3-exponential-growth', 'natural-d2b3-exponential-growth'],
++  'mm_A2_5A_v2_exponential-reflected-graph-attributes': ['base10-d2b3-reflected-graph', 'natural-d2b3-reflected-graph'],
++  'mm_A2_5A_v2_exponential-compression-translation-analysis': ['base10-d3b4-compression-translation', 'natural-d3b4-compression-translation'],
++  'mm_A2_5A_v2_logarithmic-scaled-graph-attributes': ['base10-d2b3-scaled-log-graph', 'natural-d2b3-scaled-log-graph'],
++  'mm_A2_5A_v2_logarithmic-reflection-combined-effects': ['base10-d3b4-reflected-log', 'natural-d3b4-reflected-log'],
++  'mm_A2_5A_v2_log-attribute-error-repair': ['base10-d3b4-log-error-repair', 'natural-d3b4-log-error-repair'],
++};
++
++test('the twelve versions are the only ones off in Algebra II, two for each of six families', () => {
++  const found = {};
++  versions.forEach(({ id, key }) => { (found[id] ??= []).push(key); });
++  assert.deepEqual(Object.fromEntries(Object.entries(found).sort()), Object.fromEntries(Object.entries(EXPECTED).sort()));
++});
++
++for (const version of versions) {
++  const graph = version.template.type === 'functionInvestigation';
++  test(`${version.id} ${version.key}: right answers are right, wrong answers are wrong`, async () => {
++    const drawn = new Set();
++    for (let index = 0; index < DRAWS; index += 1) {
++      const { question, stored } = await drawVersion(version, `a2-off-${index}`);
++      drawn.add(JSON.stringify([question.prompt, question.responseFields]));
++      assert.deepEqual(await sweepFindings(version, question), [], question.prompt);
++      assert.deepEqual(drawingFaults(question), [], question.prompt);
++      assert.deepEqual(hintsGivingAnswers(question), [], question.prompt);
++      assert.match(question.prompt, version.key.startsWith('base10') ? /10\^|log_\{10\}/ : /e\^|\\ln/);
++
++      if (!graph) {
++        const key = Object.fromEntries(question.responseFields.map((field) => [field.id, field.expected]));
++        const anchorBox = 'anchor';
++        const [x, y] = String(key[anchorBox]).replace(/[()]/g, '').split(',').map(Number);
++        // The right answers, worked from the function the student reads.
++        const shown = shownFunction(question.prompt);
++        const log = shown.type === 'logarithmic';
++        assert.deepEqual([x, y], log ? [shown.h + 1, shown.k] : [shown.h, shown.k + shown.a], question.prompt);
++        assert.equal(key.asymptote, log ? `x=${shown.h}` : `y=${shown.k}`, question.prompt);
++        assert.equal(key[log ? 'domain' : 'range'], log ? `(${shown.h},inf)` : `(${shown.k},inf)`, question.prompt);
++        if (log) assert.equal(key.range, '(-inf,inf)');
++        if (key['vertical-scale'] !== undefined) assert.equal(Number(key['vertical-scale']), Math.abs(shown.a), question.prompt);
++        if (key['horizontal-shift'] !== undefined) assert.deepEqual([key['horizontal-shift'], key['vertical-shift']].map(Number), [shown.h, shown.k], question.prompt);
++        if (key['vertical-effect'] !== undefined) assert.equal(key['vertical-effect'], 'compression');
++        if (key.reflection !== undefined) assert.equal(key.reflection, 'xaxis');
++        if (key.diagnosis !== undefined) assert.equal(key.diagnosis, 'roles');
++        if (log) assert.equal(key.behavior, 'decreasing');
++        for (const typed of [`(${x + 1},${y})`, `(${x},${y + 1})`, `(${y + 20},${x})`]) assert.equal(await markBox(stored, anchorBox, typed), false, typed);
++        const [letter, level] = String(key.asymptote).split('=');
++        for (const typed of [`${letter}=${Number(level) + 1}`, `${letter}=${-Number(level) - 1}`, `${letter === 'x' ? 'y' : 'x'}=${level}`]) assert.equal(await markBox(stored, 'asymptote', typed), false, typed);
++        const interval = key.domain ? 'domain' : 'range';
++        for (const typed of [`(-inf,${level})`, `[${level},inf)`, `(${Number(level) + 1},inf)`]) assert.equal(await markBox(stored, interval, typed), false, typed);
++        continue;
++      }
++
++      // The heights, worked here from the function the student reads.
++      const { type, a, h, k, base } = question.functionSpec;
++      if (!version.id.includes('A2_2A')) assert.deepEqual({ type, a: Number(a), h: Number(h), k: Number(k) }, shownFunction(question.prompt), question.prompt);
++      const f = (at) => (type === 'exponential' ? Number(a) * Number(base) ** (at - Number(h)) + Number(k) : Number(a) * (Math.log(at - Number(h)) / Math.log(Number(base))) + Number(k));
++      assert.ok([10, E].includes(Number(base)));
++      const { xMin, xMax, yMin, yMax } = question.graph;
++      const rounded = {};
++      for (const task of question.pointTasks) {
++        const [px, py] = task.expected.map(Number);
++        assert.ok(Math.abs(f(px) - py) < 1e-6, `${task.id}: ${f(px)} is not ${py}`);
++        assert.ok(px > xMin && px < xMax && py > yMin && py < yMax, `${task.id} is off the graph`);
++        // The graph holds a point at the x on its card, which is shown to two places.
++        assert.ok(Math.abs(Number(task.x) - px) <= 0.005 && String(task.x).length <= 5, `${task.id}: the card says x = ${task.x}`);
++        rounded[task.id] = [Number(task.x), tenth(py)];
++      }
++      assert.equal(await markGraph(question, stored, {}), true, 'the key');
++      assert.equal(await markGraph(question, stored, rounded), true, 'each height to the nearest tenth');
++      for (const task of question.pointTasks) {
++        const [px, py] = rounded[task.id];
++        const off = type === 'exponential' ? 0.1 : 0.5;
++        for (const wrong of [[px, tenth(py + off)], [px, tenth(py - off)], [px, tenth(2 * Number(k) - py) === py ? py + 1 : tenth(2 * Number(k) - py)]]) {
++          assert.equal(await markGraph(question, stored, { ...rounded, [task.id]: wrong }), false, `${task.id} at ${wrong}, key ${task.expected}`);
++        }
++        // A point on the asymptote is not on the graph.
++        if (type === 'exponential') assert.equal(await markGraph(question, stored, { ...rounded, [task.id]: [px, Number(k)] }), false, `${task.id} on the asymptote`);
++      }
++      const level = Number(type === 'exponential' ? k : h);
++      const box = type === 'exponential' ? 'hasym' : 'vasym';
++      for (const typed of [String(level + 1), String(-level - 1), 'none']) assert.equal(await markGraph(question, stored, rounded, { [box]: typed }), false, `${box} ${typed}`);
++      const side = type === 'exponential' ? 'range' : 'domain';
++      for (const typed of ['(-∞,∞)', `[${level},∞)`, `(${level + 1},∞)`]) assert.equal(await markGraph(question, stored, rounded, { [side]: typed }), false, `${side} ${typed}`);
++      if (question.analysisRequests.some((part) => part.id === 'behavior')) {
++        const opposite = type === 'exponential' ? 'increasing' : 'decreasing';
++        assert.equal(await markGraph(question, stored, rounded, { behavior: opposite }), false);
++      }
++    }
++    assert.ok(drawn.size >= (version.id.includes('A2_2A') ? 5 : 18), `only ${drawn.size} different questions in ${DRAWS} draws`);
++  });
++}
+diff --git a/tests/platform/pathTemplateWidening_a2GraphAttributes.test.mjs b/tests/platform/pathTemplateWidening_a2GraphAttributes.test.mjs
+index f32e0487e..458fa2dfc 100644
+--- a/tests/platform/pathTemplateWidening_a2GraphAttributes.test.mjs
++++ b/tests/platform/pathTemplateWidening_a2GraphAttributes.test.mjs
+@@ -114,6 +114,9 @@ const PINNED = {
+     rows: [
+       ['core-d2b3-exponential-growth', 2, 3, 'representationTranslation', 'exponential', 'p0,p1,p2,pm1', EXP_ANALYSIS],
+       ['core-d2b3-exponential-decay', 2, 3, 'representationTranslation', 'exponential', 'p0,p1,p2,pm1', EXP_ANALYSIS],
++      // Bases 10 and e, switched off (`active: false`): no student draws them yet.
++      ['base10-d2b3-exponential-growth', 2, 3, 'representationTranslation', 'exponential', 'p0,p1,pm1', EXP_ANALYSIS],
++      ['natural-d2b3-exponential-growth', 2, 3, 'representationTranslation', 'exponential', 'p0,p1,p2,pm1', EXP_ANALYSIS],
+     ],
+   },
+   'mm_A2_2A_v2_logarithmic-graph-attributes': {

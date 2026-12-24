@@ -1,0 +1,5170 @@
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
+index 5a4d43609..06dbd04f6 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
+@@ -31,6 +31,7 @@
+ {"key":"0dc52f8cffb48548","at":"+24000","box":"d","what":"mm_A_10C_v2_reverse-quotient-structure: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"0dcb72e43c4c35d4","at":"+18476","box":"d","what":"mm_A_8A_v2_error-missing-plus-minus: a box, option or hint used a letter the question never names; it now uses the numbers."},
+ {"key":"0e46662a1782e4bd","at":"+6887","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
++{"key":"0ec39b2693cec5ae","at":"+21086,70","box":"b","what":"PATH-VERSIONS-OFF: a new Algebra I question version for a part of the state standards that had no question, marked active: false, so no student is given it."},
+ {"key":"0f3309660bf285f4","at":"+1210","box":"d","what":"mm_A_2B_v2_table-to-slope-intercept: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"0f3309660bf285f4#2","at":"+1436","box":"d","what":"mm_A_2B_v2_two-points-transfer: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"0f3309660bf285f4#3","at":"+1612","box":"d","what":"mm_A_2C_v2_table-to-equation: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+@@ -161,6 +162,7 @@
+ {"key":"1cf0f1031a2bf406","at":"+27130","box":"d","what":"mm_A_11B_v2_add-rational-exponents: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"1d998b0a3e0ca965","at":"+12592","box":"d","what":"mm_A_5A_v2_balance-workspace: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"1e39665560dbde11","at":"+22832","box":"d","what":"mm_A_10A_v2_reverse-missing-polynomial: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
++{"key":"1e573ad7f270c97e","at":"+25281,68","box":"b","what":"PATH-VERSIONS-OFF: a new Algebra I question version for a part of the state standards that had no question, marked active: false, so no student is given it."},
+ {"key":"1ead117a28d4fdf6","at":"+28451","box":"d","what":"mm_A_12B_v2_evaluate-negative-input: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"1ebf797e5002b9cc","at":"+23007","box":"d","what":"mm_A_10A_v2_reverse-missing-polynomial: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"1ef1b7a201178917","at":"+23479","box":"d","what":"mm_A_10B_v2_linear-times-quadratic: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+@@ -197,6 +199,7 @@
+ {"key":"2b9fef9471add80f","at":"+19387","box":"d","what":"mm_A_9A_v2_decay-graph-domain-range: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"2c3bfff154698d8d","at":"+17373","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"2cc7ff93f4bae937","at":"+3063","box":"d","what":"mm_A_2E_v2_standard-form-reference: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
++{"key":"2d1ffa9d47a3e9a8","at":"+22890,86","box":"b","what":"PATH-VERSIONS-OFF: a new Algebra I question version for a part of the state standards that had no question, marked active: false, so no student is given it."},
+ {"key":"2d5fb9e76ab2ea28","at":"+11103","box":"d","what":"mm_A_4A_v2_correlation-negative-noisy: the prompt states the cut-offs that mark strong, moderate and weak."},
+ {"key":"2d640b984c6c864c","at":"+11507,5","box":"d","what":"mm_A_4A_v2_correlation-error-visual-guess: a fix from the content review: explanations that solve the question. No grader changes."},
+ {"key":"2dba8370637a4c7c","at":"+14502","box":"d","what":"mm_A_6A_v2_restricted-domain-range: the range written with q(x) is right too."},
+@@ -210,6 +213,7 @@
+ {"key":"31cd115fedb2c3e1#2","at":"+21243","box":"d","what":"mm_A_9D_v2_construct-decay: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"31cd115fedb2c3e1#3","at":"+21742","box":"d","what":"mm_A_9D_v2_error-asymptote-shift: a fix from the content review: wording a student can read. No grader changes."},
+ {"key":"31ec8db108bc403e","at":"+21086","box":"d","what":"mm_A_9D_v2_construct-growth: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
++{"key":"33e741e12d26a94c","at":"+26003,80","box":"b","what":"PATH-VERSIONS-OFF: a new Algebra I question version for a part of the state standards that had no question, marked active: false, so no student is given it."},
+ {"key":"33f8526dab7317de","at":"+9686","box":"d","what":"mm_A_3F_v2_recover-intercept: a fix from the content review: explanations that solve the question. No grader changes."},
+ {"key":"3469e07eda1d4a3a","at":"+12107","box":"d","what":"mm_A_4C_v2_linear-regression-clean: a fix from the content review: wording a student can read. No grader changes."},
+ {"key":"3496b548427c57f1","at":"+14594","box":"d","what":"mm_A_6A_v2_restricted-domain-range: the range written with q(x) is right too."},
+@@ -263,6 +267,7 @@
+ {"key":"473e9336d0c6b73b#2","at":"+22233,5","box":"d","what":"mm_A_9E_v2_exponential-regression-decay: a fix from the content review: explanations that solve the question. No grader changes."},
+ {"key":"473e9336d0c6b73b#3","at":"+22494,5","box":"d","what":"mm_A_9E_v2_exponential-regression-error-linear: a fix from the content review: explanations that solve the question. No grader changes."},
+ {"key":"485767c60650a764","at":"+24012,2","box":"d","what":"mm_A_10C_v2_reverse-quotient-structure: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
++{"key":"492d4a98cca8f036","at":"+17886,72","box":"b","what":"PATH-VERSIONS-OFF: a new Algebra I question version for a part of the state standards that had no question, marked active: false, so no student is given it."},
+ {"key":"493fb0136eee88e3","at":"+18245","box":"d","what":"mm_A_8A_v2_solve-square-root-property: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"4a9c973c472e2095","at":"+30269","box":"d","what":"mm_A_12E_v2_factor-target-variable: a box, option or hint used a letter the question never names; it now uses the numbers."},
+ {"key":"4ab97ae5b3abd104","at":"+982","box":"d","what":"mm_A_2B_v2_point-slope-form: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+@@ -321,6 +326,7 @@
+ {"key":"5ba4a49e277491cb","at":"+28232","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"5be6477e22efaffa","at":"+16295,5","box":"d","what":"mm_A_7A_v2_zeros-intercepts-full-attributes: zeros written x = ... are right too."},
+ {"key":"5bf8295c992928b7","at":"+10927","box":"d","what":"mm_A_3H_v2_system-error-no-overlap: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
++{"key":"5c7984bbad8a742e","at":"+24568,159","box":"b","what":"PATH-VERSIONS-OFF: a new Algebra I question version for a part of the state standards that had no question, marked active: false, so no student is given it."},
+ {"key":"5cee1fae519104d1","at":"+24228","box":"d","what":"mm_A_10C_v2_reverse-quotient-structure: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"5d227234095bab11","at":"+97","box":"d","what":"mm_A_2A_v2_context-domain-range: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"5ead51fa4b0f5f6d","at":"+23059","box":"d","what":"mm_A_10A_v2_reverse-missing-polynomial: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+@@ -546,6 +552,7 @@
+ {"key":"a2b8112cdc110c0d","at":"+9284","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"a2dfe8e5d0c8ee05","at":"+18773","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"a36e3480b6154332","at":"+29911,4","box":"d","what":"mm_A_12D_v2_nonconsecutive-terms-to-formula: a fix from the content review: numbers written the way a textbook writes them; one key puts its brackets back, and no version shows two signs in a row. No grader changes."},
++{"key":"a3b0c699eb8ea5a0","at":"+26659,88","box":"b","what":"PATH-VERSIONS-OFF: a new Algebra I question version for a part of the state standards that had no question, marked active: false, so no student is given it."},
+ {"key":"a41c08241a8ef690","at":"+18257","box":"d","what":"mm_A_8A_v2_solve-square-root-property: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"a49ff87b47165dc8","at":"+12188","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"a6041df7bb6ff73f","at":"+19947","box":"d","what":"mm_A_9A_v2_error-decay-domain: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+@@ -574,13 +581,16 @@
+ {"key":"af74861ddad9e47f","at":"+24934","box":"d","what":"mm_A_10D_v2_reverse-factor-from-expanded: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"afce4804dd2cddf4","at":"+9342","box":"d","what":"mm_A_3F_v2_context-system: a fix from the content review: explanations that solve the question. No grader changes."},
+ {"key":"affbc44dcaad59cd","at":"+10765","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
++{"key":"b0562e3f917d9ffd","at":"+30157,80","box":"b","what":"PATH-VERSIONS-OFF: a new Algebra I question version for a part of the state standards that had no question, marked active: false, so no student is given it."},
+ {"key":"b0b5e93aa654de11","at":"+26804","box":"d","what":"mm_A_11B_v2_numeric-rational-exponent: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"b0c104af3d2f1ba9","at":"+11322","box":"d","what":"mm_A_4A_v2_correlation-context-study: a fix from the content review: wording a student can read. No grader changes."},
+ {"key":"b11d7b35a5abf5f6","at":"+1133,2","box":"d","what":"mm_A_2B_v2_standard-form-from-point-slope: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"b1cbf73f692dafa8","at":"+2549","box":"d","what":"mm_A_2D_v2_error-added-intercept: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"b23107b11f4f4f47","at":"+12660","box":"d","what":"mm_A_5A_v2_two-step: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
++{"key":"b2844a8104c85073","at":"+17172,90","box":"b","what":"PATH-VERSIONS-OFF: a new Algebra I question version for a part of the state standards that had no question, marked active: false, so no student is given it."},
+ {"key":"b34a69e61aee7194","at":"+28298","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"b35c45849abf619d","at":"+7135","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
++{"key":"b35faf4250a8567c","at":"+24347,89","box":"b","what":"PATH-VERSIONS-OFF: a new Algebra I question version for a part of the state standards that had no question, marked active: false, so no student is given it."},
+ {"key":"b3db6750fe817448","at":"+22752","box":"d","what":"mm_A_10A_v2_reverse-missing-polynomial: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"b43aac3bbccff3cb","at":"+11632","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"b4b07f9ef2650f10","at":"+13193","box":"d","what":"mm_A_5B_v2_variables-both-sides: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+@@ -789,6 +799,7 @@
+ {"key":"e49e961e5df73024","at":"+10920,2","box":"d","what":"mm_A_3H_v2_system-error-no-overlap: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"e56f74459797fa46","at":"+8597","box":"d","what":"mm_A_3D_v2_graph-context-constraint: a box, option or hint used a letter the question never names; it now uses the numbers."},
+ {"key":"e7374e2f49b799fb","at":"+14173,2","box":"d","what":"mm_A_5C_v2_classify-identical: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
++{"key":"e75b8f554d724dd6","at":"+23060,184","box":"b","what":"PATH-VERSIONS-OFF: a new Algebra I question version for a part of the state standards that had no question, marked active: false, so no student is given it."},
+ {"key":"e7a361698d305319","at":"+26309","box":"d","what":"mm_A_11A_v2_coefficient-times-radical: a fix from the content review: explanations that solve the question. No grader changes."},
+ {"key":"e7a4c7ff8e680a0e","at":"+8264","box":"d","what":"mm_A_3D_v2_graph-solid-below: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"e7e164dda5b88b2d","at":"+23224","box":"d","what":"mm_A_10B_v2_monomial-times-quadratic: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+diff --git a/docs/plans/switch-ledger/notes/path-algebra1-missing-parts.md b/docs/plans/switch-ledger/notes/path-algebra1-missing-parts.md
+new file mode 100644
+index 000000000..138f93c17
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/path-algebra1-missing-parts.md
+@@ -0,0 +1,5 @@
++# thirteen Algebra I versions for parts with no question, off
++
++- **Under `functions/seeds/pathQuestionBank/`.** Box (b): thirteen new question versions in eleven families, each marked `active: false`. Families that had no list of versions now have their present question written as the first one. It is the same question.
++- **familyVersion** does not change, because no student is given a different question. It rises when a version is turned on.
++- **To turn them on:** take off the marks, raise the familyVersion, rebuild the release identity and publish. That is the owner's yes.
+diff --git a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+index 399b018d9..da7eecc9e 100644
+--- a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
++++ b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"132e196e983ffe3b","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"1410e6ed1ac7be6f","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
++{"key":"23b22c46660e4185","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"6a199215bde18b65","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"788b573e7c2336ee","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"7ac035b988fc7bfb","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+@@ -10,5 +11,6 @@
+ {"key":"abc09f042c15aec9","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"b033d2d3372ce2ba","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"d2319d0df476b9e8","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
++{"key":"ef8b22d0bf8c5042","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"fbd5fb8b46dcf8e1","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."}
+ ]
+diff --git a/drafts/algebra1.json b/drafts/algebra1.json
+index dd7812a17..b3e0b525c 100644
+--- a/drafts/algebra1.json
++++ b/drafts/algebra1.json
+@@ -17165,6 +17165,96 @@
+           "inputProfile": "number",
+           "expected": "{{r2}}"
+         }
++      ],
++      "variants": [
++        {
++          "coverageKey": "core-d1b2",
++          "dok": 1,
++          "difficultyBand": 2
++        },
++        {
++          "coverageKey": "describe-d2b3-factor-and-zero",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "representation": "verbal",
++          "prompt": "A quadratic function is $f(x)={{r1|xshift}}{{r2|xshift}}$. Choose the sentence that describes how the factor ${{r1|xshift}}$ and a zero of $f$ are related. Then give the zero that comes from the other factor.",
++          "responseFields": [
++            {
++              "id": "relationship",
++              "label": "How are the factor and the zero related?",
++              "inputProfile": "choice",
++              "choices": [
++                {
++                  "id": "zero",
++                  "label": "The factor equals 0 when $x={{r1}}$, so $f({{r1}})=0$ and {{r1}} is a zero."
++                },
++                {
++                  "id": "sign",
++                  "label": "The factor equals 0 when $x={{n1}}$, so $f({{n1}})=0$ and {{n1}} is a zero."
++                },
++                {
++                  "id": "at-zero",
++                  "label": "The factor equals {{n1}} when $x=0$, so {{n1}} is a zero."
++                },
++                {
++                  "id": "height",
++                  "label": "The factor shows that $f(0)={{r1}}$, so {{r1}} is a zero."
++                }
++              ],
++              "expected": "zero"
++            },
++            {
++              "id": "other",
++              "label": "Zero from the other factor",
++              "inputProfile": "number",
++              "expected": "{{r2}}"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "r1": {
++                "type": "int",
++                "min": -8,
++                "max": 8,
++                "exclude": [
++                  0
++                ]
++              },
++              "r2": {
++                "type": "int",
++                "min": -8,
++                "max": 8,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "n1": "-r1"
++            },
++            "constraints": [
++              "r1 != r2",
++              "r1+r2 != 0",
++              "r2 != 1"
++            ]
++          },
++          "solutionReview": {
++            "headline": "An x-value that makes one factor 0 makes the whole product 0.",
++            "reasoning": [
++              "${{r1|xshift}}$ is 0 when $x={{r1}}$. Then $f({{r1}})$ is 0 times a number, which is 0.",
++              "In the same way, ${{r2|xshift}}$ is 0 when $x={{r2}}$.",
++              "So each factor $(x-r)$ gives the zero $r$."
++            ],
++            "answerSummary": "The factor ${{r1|xshift}}$ gives the zero {{r1}}. The other zero is {{r2}}."
++          },
++          "attemptFeedback": [
++            "Put the x-value from your sentence into the factor. Is the result 0?"
++          ],
++          "supportHints": [
++            "A zero is an x-value that makes $f(x)$ equal 0. When is a product equal to 0?"
++          ]
++        }
+       ]
+     },
+     {
+@@ -17789,6 +17879,78 @@
+               }
+             }
+           }
++        },
++        {
++          "coverageKey": "input-d2b3-multiplied-by-b",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "The graph of $y=x^2$ changes to the graph of $y=({{b}}x)^2$. The parent graph passes through $({{p}},{{height}})$. Find the positive $x$-value where the new graph has the same height. Then describe the change.",
++          "responseFields": [
++            {
++              "id": "x",
++              "label": "Positive x-value on the new graph",
++              "inputProfile": "number",
++              "expected": "{{m}}"
++            },
++            {
++              "id": "effect",
++              "label": "How does the graph change?",
++              "inputProfile": "choice",
++              "choices": [
++                {
++                  "id": "closer",
++                  "label": "Each point moves to $\\frac{1}{{{b}}}$ of its distance from the y-axis."
++                },
++                {
++                  "id": "farther",
++                  "label": "Each point moves to {{b}} times its distance from the y-axis."
++                },
++                {
++                  "id": "right",
++                  "label": "Each point moves right {{b}} units."
++                },
++                {
++                  "id": "left",
++                  "label": "Each point moves left {{b}} units."
++                }
++              ],
++              "expected": "closer"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "b": {
++                "type": "int",
++                "min": 2,
++                "max": 5
++              },
++              "m": {
++                "type": "int",
++                "min": 1,
++                "max": 6
++              }
++            },
++            "derived": {
++              "p": "b*m",
++              "height": "p*p"
++            }
++          },
++          "solutionReview": {
++            "headline": "Multiplying the input by a number above 1 makes the parabola narrower.",
++            "reasoning": [
++              "The new graph has height {{height}} when ${{b}}x={{p}}$, so $x={{m}}$.",
++              "The parent needs $x={{p}}$ for that height. The new graph needs only ${{p}}\\div{{b}}={{m}}$.",
++              "So each point is $\\frac{1}{{{b}}}$ as far from the y-axis. The vertex stays at $(0,0)$."
++            ],
++            "answerSummary": "$x={{m}}$; each point is $\\frac{1}{{{b}}}$ as far from the y-axis"
++          },
++          "attemptFeedback": [
++            "Put your x-value into the new rule. Do you get the same height as the parent point?"
++          ],
++          "supportHints": [
++            "The heights match when the numbers being squared match. What must the inside of the new rule equal?"
++          ]
+         }
+       ]
+     },
+@@ -20917,7 +21079,76 @@
+           "y1": "a*b",
+           "y2": "a*b*b"
+         }
+-      }
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d2b3",
++          "dok": 2,
++          "difficultyBand": 3
++        },
++        {
++          "coverageKey": "table-d2b3-decay-fraction-base",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "The table follows an exponential pattern. Write the complete equation in the form $y=ab^x$.",
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Exponential equation",
++              "inputProfile": "equation",
++              "expected": "y={{a}}(1/{{den}})^x",
++              "accepted": [
++                "y={{a}}(\\frac{1}{{{den}}})^x",
++                "y={{a}}({{dec}})^x",
++                "y={{a}}(0.{{tens}}{{ones}})^x",
++                "y={{a}}(.{{tens}}{{ones}})^x",
++                "f(x)={{a}}(1/{{den}})^x",
++                "f(x)={{a}}({{dec}})^x"
++              ]
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "den": {
++                "type": "choice",
++                "values": [
++                  2,
++                  4,
++                  5
++                ]
++              },
++              "y2": {
++                "type": "int",
++                "min": 2,
++                "max": 12
++              }
++            },
++            "derived": {
++              "y1": "y2*den",
++              "a": "y1*den",
++              "dec": "1/den",
++              "tens": "floor(10/den)",
++              "ones": "100/den-10*tens"
++            }
++          },
++          "solutionReview": {
++            "headline": "The value at zero is the starting value. Dividing outputs gives the base.",
++            "reasoning": [
++              "At $x=0$, $y={{a}}$, so the starting value is {{a}}.",
++              "Each output is the one before it times $\\frac{1}{{{den}}}$. For example, ${{y1}}\\div{{a}}=\\frac{1}{{{den}}}$.",
++              "The base is between 0 and 1, so the outputs go down."
++            ],
++            "answerSummary": "$y={{a}}\\left(\\frac{1}{{{den}}}\\right)^x$"
++          },
++          "attemptFeedback": [
++            "Put $x=1$ into your equation. Does it give the second output in the table?"
++          ],
++          "supportHints": [
++            "Divide one output by the output before it. The outputs go down, so expect a base less than one."
++          ]
++        }
++      ]
+     },
+     {
+       "id": "mm_A_9C_v2_error-linear-instead-exponential",
+@@ -22652,7 +22883,92 @@
+           "B!=0",
+           "C!=0"
+         ]
+-      }
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d1b2",
++          "dok": 1,
++          "difficultyBand": 2
++        },
++        {
++          "coverageKey": "add-d1b2-quadratic-plus-linear",
++          "active": false,
++          "dok": 1,
++          "difficultyBand": 2,
++          "prompt": "Add the polynomials and simplify: $({{a|coef}}x^2{{b1|xterm}}{{c1|term}})+({{b2|coef}}x{{c2|term}})$.",
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Simplified polynomial",
++              "inputProfile": "expression",
++              "expected": "{{a}}x^2{{B|signed}}x{{C|signed}}"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "a": {
++                "type": "int",
++                "min": 2,
++                "max": 7
++              },
++              "b1": {
++                "type": "int",
++                "min": -8,
++                "max": 8,
++                "exclude": [
++                  0
++                ]
++              },
++              "b2": {
++                "type": "int",
++                "min": -8,
++                "max": 8,
++                "exclude": [
++                  0
++                ]
++              },
++              "c1": {
++                "type": "int",
++                "min": -10,
++                "max": 10,
++                "exclude": [
++                  0
++                ]
++              },
++              "c2": {
++                "type": "int",
++                "min": -10,
++                "max": 10,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "B": "b1+b2",
++              "C": "c1+c2"
++            },
++            "constraints": [
++              "B!=0",
++              "C!=0"
++            ]
++          },
++          "solutionReview": {
++            "headline": "Only like terms combine.",
++            "reasoning": [
++              "The second polynomial has no $x^2$ term, so ${{a|coef}}x^2$ stays as it is.",
++              "The $x$ terms add to ${{B|coef}}x$. The constants add to ${{C}}$."
++            ],
++            "answerSummary": "${{a|coef}}x^2{{B|xterm}}{{C|term}}$"
++          },
++          "attemptFeedback": [
++            "Check which powers of $x$ appear in both polynomials. Only those terms combine."
++          ],
++          "supportHints": [
++            "Mark the terms that have the same power of $x$. Does every term have a partner?"
++          ]
++        }
++      ]
+     },
+     {
+       "id": "mm_A_10A_v2_subtract-quadratics",
+@@ -22737,27 +23053,190 @@
+           "B!=0",
+           "C!=0"
+         ]
+-      }
+-    },
+-    {
+-      "id": "mm_A_10A_v2_perimeter-polynomials",
+-      "active": true,
+-      "alignmentKeys": [
+-        "texas:A.10A"
+-      ],
+-      "courseId": "algebra1",
+-      "familyId": "mathmaster:A.10A:v2-perimeter-polynomials",
+-      "familyVersion": 3,
+-      "questionType": "response",
+-      "activityRole": "practice",
+-      "difficultyBand": 3,
+-      "dok": 2,
+-      "calculatorPolicy": "inherit",
+-      "assessedConstruct": "A.10A",
+-      "taskType": "application",
+-      "representation": "context",
+-      "prompt": "A rectangular garden has length ${{a}}x{{b|signed}}$ meters and width ${{c}}x{{d|signed}}$ meters. Write a simplified polynomial for its perimeter.",
+-      "responseFields": [
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d2b3",
++          "dok": 2,
++          "difficultyBand": 3
++        },
++        {
++          "coverageKey": "subtract-d2b3-linear-minus-linear",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "Subtract and simplify: $({{b1|coef}}x{{c1|term}})-({{b2|coef}}x{{c2|term}})$.",
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Simplified polynomial",
++              "inputProfile": "expression",
++              "expected": "{{B}}x{{C|signed}}"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "b1": {
++                "type": "int",
++                "min": -9,
++                "max": 9,
++                "exclude": [
++                  0
++                ]
++              },
++              "b2": {
++                "type": "int",
++                "min": -9,
++                "max": 9,
++                "exclude": [
++                  0
++                ]
++              },
++              "c1": {
++                "type": "int",
++                "min": -12,
++                "max": 12,
++                "exclude": [
++                  0
++                ]
++              },
++              "c2": {
++                "type": "int",
++                "min": -12,
++                "max": 12,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "B": "b1-b2",
++              "C": "c1-c2",
++              "nb": "-b2",
++              "nc": "-c2"
++            },
++            "constraints": [
++              "B!=0",
++              "C!=0"
++            ]
++          },
++          "solutionReview": {
++            "headline": "Subtracting a polynomial changes the sign of each of its terms.",
++            "reasoning": [
++              "Rewrite the subtraction as adding ${{nb|coef}}x{{nc|term}}$.",
++              "The $x$ terms combine to ${{B|coef}}x$. The constants combine to ${{C}}$."
++            ],
++            "answerSummary": "${{B|coef}}x{{C|term}}$"
++          },
++          "attemptFeedback": [
++            "Check the sign of both terms in the second set of parentheses."
++          ],
++          "supportHints": [
++            "The minus sign applies to every term in the second parentheses. Rewrite those terms first."
++          ]
++        },
++        {
++          "coverageKey": "subtract-d2b3-quadratic-minus-linear",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "Subtract and simplify: $({{a|coef}}x^2{{b1|xterm}}{{c1|term}})-({{b2|coef}}x{{c2|term}})$.",
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Simplified polynomial",
++              "inputProfile": "expression",
++              "expected": "{{a}}x^2{{B|signed}}x{{C|signed}}"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "a": {
++                "type": "int",
++                "min": 2,
++                "max": 7
++              },
++              "b1": {
++                "type": "int",
++                "min": -8,
++                "max": 8,
++                "exclude": [
++                  0
++                ]
++              },
++              "b2": {
++                "type": "int",
++                "min": -8,
++                "max": 8,
++                "exclude": [
++                  0
++                ]
++              },
++              "c1": {
++                "type": "int",
++                "min": -10,
++                "max": 10,
++                "exclude": [
++                  0
++                ]
++              },
++              "c2": {
++                "type": "int",
++                "min": -10,
++                "max": 10,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "B": "b1-b2",
++              "C": "c1-c2",
++              "nb": "-b2",
++              "nc": "-c2"
++            },
++            "constraints": [
++              "B!=0",
++              "C!=0"
++            ]
++          },
++          "solutionReview": {
++            "headline": "Subtracting a polynomial changes the sign of each of its terms.",
++            "reasoning": [
++              "Rewrite the subtraction as adding ${{nb|coef}}x{{nc|term}}$.",
++              "The second polynomial has no $x^2$ term, so ${{a|coef}}x^2$ stays as it is.",
++              "The $x$ terms combine to ${{B|coef}}x$. The constants combine to ${{C}}$."
++            ],
++            "answerSummary": "${{a|coef}}x^2{{B|xterm}}{{C|term}}$"
++          },
++          "attemptFeedback": [
++            "Check the signs you used for the second polynomial. Then check which terms have a partner."
++          ],
++          "supportHints": [
++            "The minus sign applies to every term in the second parentheses. Rewrite those terms first."
++          ]
++        }
++      ]
++    },
++    {
++      "id": "mm_A_10A_v2_perimeter-polynomials",
++      "active": true,
++      "alignmentKeys": [
++        "texas:A.10A"
++      ],
++      "courseId": "algebra1",
++      "familyId": "mathmaster:A.10A:v2-perimeter-polynomials",
++      "familyVersion": 3,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 3,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "A.10A",
++      "taskType": "application",
++      "representation": "context",
++      "prompt": "A rectangular garden has length ${{a}}x{{b|signed}}$ meters and width ${{c}}x{{d|signed}}$ meters. Write a simplified polynomial for its perimeter.",
++      "responseFields": [
+         {
+           "id": "answer",
+           "label": "Perimeter polynomial",
+@@ -23861,6 +24340,95 @@
+               "sum!=0"
+             ]
+           }
++        },
++        {
++          "coverageKey": "multiply-d2b4-quadratic-times-quadratic",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 4,
++          "taskType": "procedural",
++          "prompt": "Multiply and simplify: $(x^2{{p|xterm}}{{q|term}})({{a|coef}}x^2{{r|xterm}}{{s|term}})$. Write the powers of $x$ in order, highest first.",
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Expanded polynomial",
++              "inputProfile": "expression",
++              "expected": "{{a}}x^4{{B|signed}}x^3{{C|signed}}x^2{{D|signed}}x{{F|signed}}"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "a": {
++                "type": "int",
++                "min": 2,
++                "max": 4
++              },
++              "p": {
++                "type": "int",
++                "min": -4,
++                "max": 4,
++                "exclude": [
++                  0
++                ]
++              },
++              "q": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  0
++                ]
++              },
++              "r": {
++                "type": "int",
++                "min": -4,
++                "max": 4,
++                "exclude": [
++                  0
++                ]
++              },
++              "s": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "B": "r+a*p",
++              "C": "s+p*r+a*q",
++              "D": "p*s+q*r",
++              "F": "q*s",
++              "pa": "a*p",
++              "pr": "p*r",
++              "ps": "p*s",
++              "qa": "a*q",
++              "qr": "q*r"
++            },
++            "constraints": [
++              "B!=0",
++              "C!=0",
++              "D!=0"
++            ]
++          },
++          "solutionReview": {
++            "headline": "Each term of the first polynomial multiplies each term of the second.",
++            "reasoning": [
++              "$x^2$ gives ${{a|coef}}x^4{{r|xterm}}^3{{s|xterm}}^2$.",
++              "${{p|coef}}x$ gives ${{pa|coef}}x^3{{pr|xterm}}^2{{ps|xterm}}$.",
++              "The constant {{q}} gives ${{qa|coef}}x^2{{qr|xterm}}{{F|term}}$.",
++              "Add the three rows, one power of $x$ at a time."
++            ],
++            "answerSummary": "${{a|coef}}x^4{{B|xterm}}^3{{C|xterm}}^2{{D|xterm}}{{F|term}}$"
++          },
++          "attemptFeedback": [
++            "There are nine products before you combine. Did you find all nine?"
++          ],
++          "supportHints": [
++            "Multiply the whole second polynomial by one term of the first. Write that row, then do the next term."
++          ]
+         }
+       ]
+     },
+@@ -23993,19 +24561,165 @@
+               0
+             ]
+           },
+-          "q": {
+-            "type": "int",
+-            "min": -8,
+-            "max": 8,
+-            "exclude": [
+-              0
+-            ]
+-          }
+-        },
+-        "constraints": [
+-          "p != q"
+-        ]
+-      }
++          "q": {
++            "type": "int",
++            "min": -8,
++            "max": 8,
++            "exclude": [
++              0
++            ]
++          }
++        },
++        "constraints": [
++          "p != q"
++        ]
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d2b3",
++          "dok": 2,
++          "difficultyBand": 3
++        },
++        {
++          "coverageKey": "divide-d2b3-linear-by-linear",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "Divide $({{A|coef}}x{{B|term}})\\div({{a|coef}}x{{b|term}})$. The divisor is not 0. Write the quotient.",
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Quotient",
++              "inputProfile": "number",
++              "expected": "{{q}}"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "a": {
++                "type": "int",
++                "min": 1,
++                "max": 5
++              },
++              "b": {
++                "type": "int",
++                "min": -7,
++                "max": 7,
++                "exclude": [
++                  0
++                ]
++              },
++              "q": {
++                "type": "int",
++                "min": -6,
++                "max": 6,
++                "exclude": [
++                  -1,
++                  0,
++                  1
++                ]
++              }
++            },
++            "derived": {
++              "A": "q*a",
++              "B": "q*b"
++            },
++            "constraints": [
++              "gcd(a,abs(b)) == 1"
++            ]
++          },
++          "solutionReview": {
++            "headline": "The dividend is a number times the divisor.",
++            "reasoning": [
++              "Factor {{q}} from the dividend: ${{A|coef}}x{{B|term}}={{q}}({{a|coef}}x{{b|term}})$.",
++              "The common factor $({{a|coef}}x{{b|term}})$ divides to 1."
++            ],
++            "answerSummary": "${{q}}$"
++          },
++          "attemptFeedback": [
++            "Multiply your quotient by the divisor. Do you get both terms of the dividend?"
++          ],
++          "supportHints": [
++            "Compare the $x$ terms first. What number times the divisor gives the dividend?"
++          ]
++        },
++        {
++          "coverageKey": "divide-d2b3-quadratic-by-quadratic",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "Divide $({{a|coef}}x^2{{b|xterm}}{{c|term}})\\div(x^2{{d|term}})$. Give the quotient and the remainder.",
++          "responseFields": [
++            {
++              "id": "quotient",
++              "label": "Quotient",
++              "inputProfile": "number",
++              "expected": "{{a}}"
++            },
++            {
++              "id": "remainder",
++              "label": "Remainder",
++              "inputProfile": "expression",
++              "expected": "{{b}}x{{R|signed}}"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "a": {
++                "type": "int",
++                "min": 2,
++                "max": 7
++              },
++              "b": {
++                "type": "int",
++                "min": -9,
++                "max": 9,
++                "exclude": [
++                  0
++                ]
++              },
++              "c": {
++                "type": "int",
++                "min": -12,
++                "max": 12,
++                "exclude": [
++                  0
++                ]
++              },
++              "d": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "ad": "a*d",
++              "R": "c-a*d"
++            },
++            "constraints": [
++              "R!=0"
++            ]
++          },
++          "solutionReview": {
++            "headline": "Divide the first terms, multiply back, and subtract.",
++            "reasoning": [
++              "${{a|coef}}x^2\\div x^2={{a}}$, so the quotient is {{a}}.",
++              "Multiply back: ${{a}}(x^2{{d|term}})={{a|coef}}x^2{{ad|term}}$.",
++              "Subtract that from the dividend. What is left is ${{b|coef}}x{{R|term}}$. Its power of $x$ is below 2, so the division stops."
++            ],
++            "answerSummary": "Quotient ${{a}}$, remainder ${{b|coef}}x{{R|term}}$"
++          },
++          "attemptFeedback": [
++            "Check: quotient times divisor, plus remainder, should equal the dividend."
++          ],
++          "supportHints": [
++            "How many times does the first term of the divisor go into the first term of the dividend? Multiply the whole divisor by that number, then subtract."
++          ]
++        }
++      ]
+     },
+     {
+       "id": "mm_A_10C_v2_context-cost-per-unit",
+@@ -24560,7 +25274,74 @@
+         "constraints": [
+           "B!=0"
+         ]
+-      }
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d1b2",
++          "dok": 1,
++          "difficultyBand": 2
++        },
++        {
++          "coverageKey": "distribute-d1b2-number-times-linear",
++          "active": false,
++          "dok": 1,
++          "difficultyBand": 2,
++          "prompt": "Use the distributive property to rewrite ${{k}}({{a|coef}}x{{b|term}})$ without parentheses.",
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Expression without parentheses",
++              "inputProfile": "expression",
++              "expected": "{{A}}x{{B|signed}}"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "k": {
++                "type": "int",
++                "min": -9,
++                "max": 9,
++                "exclude": [
++                  -1,
++                  0,
++                  1
++                ]
++              },
++              "a": {
++                "type": "int",
++                "min": 1,
++                "max": 8
++              },
++              "b": {
++                "type": "int",
++                "min": -9,
++                "max": 9,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "A": "k*a",
++              "B": "k*b"
++            }
++          },
++          "solutionReview": {
++            "headline": "The outside number multiplies both terms.",
++            "reasoning": [
++              "Multiply the $x$ term by {{k}} to get ${{A|coef}}x$.",
++              "Multiply {{b}} by {{k}} to get {{B}}."
++            ],
++            "answerSummary": "${{A|coef}}x{{B|term}}$"
++          },
++          "attemptFeedback": [
++            "Did the outside number multiply both terms? Check each sign."
++          ],
++          "supportHints": [
++            "There are two terms inside the parentheses. The number outside multiplies each one."
++          ]
++        }
++      ]
+     },
+     {
+       "id": "mm_A_10D_v2_factor-gcf",
+@@ -25215,7 +25996,86 @@
+           "p != q",
+           "p+q != 0"
+         ]
+-      }
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d1b2",
++          "dok": 1,
++          "difficultyBand": 2
++        },
++        {
++          "coverageKey": "factor-d2b3-leading-coefficient-above-one",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "Factor ${{a}}x^2{{sum|xterm}}{{prod|term}}$ completely. Use a positive number in front of $x$ in each factor.",
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Factored expression",
++              "inputProfile": "expression",
++              "expected": "({{a}}x{{p|signed}})(x{{q|signed}})",
++              "accepted": [
++                "(x{{q|signed}})({{a}}x{{p|signed}})"
++              ]
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "a": {
++                "type": "choice",
++                "values": [
++                  2,
++                  3,
++                  5
++                ]
++              },
++              "p": {
++                "type": "int",
++                "min": -7,
++                "max": 7,
++                "exclude": [
++                  0
++                ]
++              },
++              "q": {
++                "type": "int",
++                "min": -6,
++                "max": 6,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "sum": "a*q+p",
++              "prod": "p*q",
++              "m1": "a*q",
++              "ac": "a*p*q"
++            },
++            "constraints": [
++              "gcd(a,abs(p)) == 1",
++              "sum != 0",
++              "m1 != p"
++            ]
++          },
++          "solutionReview": {
++            "headline": "Split the middle term, then group.",
++            "reasoning": [
++              "Multiply the first number by the constant: ${{a}}\\cdot({{prod}})={{ac}}$.",
++              "Two numbers that multiply to {{ac}} and add to {{sum}} are {{m1}} and {{p}}.",
++              "Write ${{a}}x^2{{m1|xterm}}{{p|xterm}}{{prod|term}}$. Group the terms and factor out $(x{{q|term}})$."
++            ],
++            "answerSummary": "$({{a}}x{{p|term}})(x{{q|term}})$"
++          },
++          "attemptFeedback": [
++            "Multiply your two factors. Does the middle term match?"
++          ],
++          "supportHints": [
++            "Multiply the first number by the constant. Look for two numbers with that product that add to the middle number."
++          ]
++        }
++      ]
+     },
+     {
+       "id": "mm_A_10E_v2_factor-perfect-square",
+@@ -25792,7 +26652,94 @@
+         "derived": {
+           "sq": "a*a"
+         }
+-      }
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d1b2",
++          "dok": 1,
++          "difficultyBand": 2
++        },
++        {
++          "coverageKey": "decide-d2b3-is-it-a-difference-of-squares",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "A difference of two squares has the form $(mx)^2-n^2$, where $m$ and $n$ are positive whole numbers. Which binomial can be written this way? Then factor it.",
++          "responseFields": [
++            {
++              "id": "which",
++              "label": "Which binomial is a difference of two squares?",
++              "inputProfile": "choice",
++              "choices": [
++                {
++                  "id": "difference",
++                  "label": "${{Msq|coef}}x^2-{{Nsq}}$"
++                },
++                {
++                  "id": "sum",
++                  "label": "${{Msq|coef}}x^2+{{Nsq}}$"
++                },
++                {
++                  "id": "constant",
++                  "label": "${{Msq|coef}}x^2-{{notN}}$"
++                },
++                {
++                  "id": "coefficient",
++                  "label": "${{notM}}x^2-{{Nsq}}$"
++                }
++              ],
++              "expected": "difference"
++            },
++            {
++              "id": "answer",
++              "label": "Factored form",
++              "inputProfile": "expression",
++              "expected": "({{m}}x-{{n}})({{m}}x+{{n}})",
++              "accepted": [
++                "({{m}}x+{{n}})({{m}}x-{{n}})"
++              ]
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "m": {
++                "type": "int",
++                "min": 1,
++                "max": 5
++              },
++              "n": {
++                "type": "int",
++                "min": 2,
++                "max": 11
++              }
++            },
++            "derived": {
++              "Msq": "m*m",
++              "Nsq": "n*n",
++              "notN": "n*n+2",
++              "notM": "m*m+1"
++            },
++            "constraints": [
++              "gcd(m,n) == 1"
++            ]
++          },
++          "solutionReview": {
++            "headline": "Check three things: two squares, and a minus sign between them.",
++            "reasoning": [
++              "${{Msq|coef}}x^2=({{m|coef}}x)^2$ and ${{Nsq}}={{n}}^2$, with a minus sign between them.",
++              "${{Msq|coef}}x^2+{{Nsq}}$ has a plus sign, so it is a sum.",
++              "{{notN}} and {{notM}} are not squares of whole numbers."
++            ],
++            "answerSummary": "${{Msq|coef}}x^2-{{Nsq}}=({{m|coef}}x-{{n}})({{m|coef}}x+{{n}})$"
++          },
++          "attemptFeedback": [
++            "Test each number: is it a whole number times itself? Then look at the sign."
++          ],
++          "supportHints": [
++            "Look at the number in front of $x^2$, the last number, and the sign between them. All three must fit the form."
++          ]
++        }
++      ]
+     },
+     {
+       "id": "mm_A_10F_v2_factor-coefficient-difference-squares",
+@@ -29203,7 +30150,86 @@
+           "a4": "a1*r*r*r",
+           "a5": "a1*r*r*r*r"
+         }
+-      }
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d2b3",
++          "dok": 2,
++          "difficultyBand": 3
++        },
++        {
++          "coverageKey": "function-form-d2b3-geometric-recursion",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "representation": "symbolic",
++          "prompt": "A geometric sequence is given by a recursive rule in function form. Use the rule to find $f(2)$ and $f(4)$.",
++          "stimulus": {
++            "kind": "steps",
++            "title": "Recursive rule",
++            "steps": [
++              {
++                "id": "first",
++                "label": "First term",
++                "work": "$f(1)={{a1}}$"
++              },
++              {
++                "id": "rule",
++                "label": "Rule for each later term",
++                "work": "$f(n)={{r}}\\cdot f(n-1)$"
++              }
++            ]
++          },
++          "responseFields": [
++            {
++              "id": "term2",
++              "label": "$f(2)$",
++              "inputProfile": "number",
++              "expected": "{{a2}}"
++            },
++            {
++              "id": "term4",
++              "label": "$f(4)$",
++              "inputProfile": "number",
++              "expected": "{{a4}}"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "a1": {
++                "type": "int",
++                "min": 1,
++                "max": 9
++              },
++              "r": {
++                "type": "int",
++                "min": 2,
++                "max": 5
++              }
++            },
++            "derived": {
++              "a2": "a1*r",
++              "a3": "a2*r",
++              "a4": "a3*r"
++            }
++          },
++          "solutionReview": {
++            "headline": "Each term is the term before it times the same number.",
++            "reasoning": [
++              "$f(2)={{r}}\\cdot f(1)={{r}}\\cdot {{a1}}={{a2}}$.",
++              "$f(3)={{r}}\\cdot f(2)={{a3}}$.",
++              "$f(4)={{r}}\\cdot f(3)={{a4}}$."
++            ],
++            "answerSummary": "$f(2)={{a2}}$ and $f(4)={{a4}}$"
++          },
++          "attemptFeedback": [
++            "Find the terms in order. You need $f(3)$ before you can find $f(4)$."
++          ],
++          "supportHints": [
++            "In the rule, $f(n-1)$ means the term just before $f(n)$. Put $n=2$ into the rule first."
++          ]
++        }
++      ]
+     },
+     {
+       "id": "mm_A_12C_v2_error-term-number-as-value",
+diff --git a/drafts/fidelity-v2/algebra1/A.10A.json b/drafts/fidelity-v2/algebra1/A.10A.json
+index d4745e772..603fc2cf4 100644
+--- a/drafts/fidelity-v2/algebra1/A.10A.json
++++ b/drafts/fidelity-v2/algebra1/A.10A.json
+@@ -85,7 +85,92 @@
+           "B!=0",
+           "C!=0"
+         ]
+-      }
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d1b2",
++          "dok": 1,
++          "difficultyBand": 2
++        },
++        {
++          "coverageKey": "add-d1b2-quadratic-plus-linear",
++          "active": false,
++          "dok": 1,
++          "difficultyBand": 2,
++          "prompt": "Add the polynomials and simplify: $({{a|coef}}x^2{{b1|xterm}}{{c1|term}})+({{b2|coef}}x{{c2|term}})$.",
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Simplified polynomial",
++              "inputProfile": "expression",
++              "expected": "{{a}}x^2{{B|signed}}x{{C|signed}}"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "a": {
++                "type": "int",
++                "min": 2,
++                "max": 7
++              },
++              "b1": {
++                "type": "int",
++                "min": -8,
++                "max": 8,
++                "exclude": [
++                  0
++                ]
++              },
++              "b2": {
++                "type": "int",
++                "min": -8,
++                "max": 8,
++                "exclude": [
++                  0
++                ]
++              },
++              "c1": {
++                "type": "int",
++                "min": -10,
++                "max": 10,
++                "exclude": [
++                  0
++                ]
++              },
++              "c2": {
++                "type": "int",
++                "min": -10,
++                "max": 10,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "B": "b1+b2",
++              "C": "c1+c2"
++            },
++            "constraints": [
++              "B!=0",
++              "C!=0"
++            ]
++          },
++          "solutionReview": {
++            "headline": "Only like terms combine.",
++            "reasoning": [
++              "The second polynomial has no $x^2$ term, so ${{a|coef}}x^2$ stays as it is.",
++              "The $x$ terms add to ${{B|coef}}x$. The constants add to ${{C}}$."
++            ],
++            "answerSummary": "${{a|coef}}x^2{{B|xterm}}{{C|term}}$"
++          },
++          "attemptFeedback": [
++            "Check which powers of $x$ appear in both polynomials. Only those terms combine."
++          ],
++          "supportHints": [
++            "Mark the terms that have the same power of $x$. Does every term have a partner?"
++          ]
++        }
++      ]
+     },
+     {
+       "id": "mm_A_10A_v2_subtract-quadratics",
+@@ -170,7 +255,170 @@
+           "B!=0",
+           "C!=0"
+         ]
+-      }
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d2b3",
++          "dok": 2,
++          "difficultyBand": 3
++        },
++        {
++          "coverageKey": "subtract-d2b3-linear-minus-linear",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "Subtract and simplify: $({{b1|coef}}x{{c1|term}})-({{b2|coef}}x{{c2|term}})$.",
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Simplified polynomial",
++              "inputProfile": "expression",
++              "expected": "{{B}}x{{C|signed}}"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "b1": {
++                "type": "int",
++                "min": -9,
++                "max": 9,
++                "exclude": [
++                  0
++                ]
++              },
++              "b2": {
++                "type": "int",
++                "min": -9,
++                "max": 9,
++                "exclude": [
++                  0
++                ]
++              },
++              "c1": {
++                "type": "int",
++                "min": -12,
++                "max": 12,
++                "exclude": [
++                  0
++                ]
++              },
++              "c2": {
++                "type": "int",
++                "min": -12,
++                "max": 12,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "B": "b1-b2",
++              "C": "c1-c2",
++              "nb": "-b2",
++              "nc": "-c2"
++            },
++            "constraints": [
++              "B!=0",
++              "C!=0"
++            ]
++          },
++          "solutionReview": {
++            "headline": "Subtracting a polynomial changes the sign of each of its terms.",
++            "reasoning": [
++              "Rewrite the subtraction as adding ${{nb|coef}}x{{nc|term}}$.",
++              "The $x$ terms combine to ${{B|coef}}x$. The constants combine to ${{C}}$."
++            ],
++            "answerSummary": "${{B|coef}}x{{C|term}}$"
++          },
++          "attemptFeedback": [
++            "Check the sign of both terms in the second set of parentheses."
++          ],
++          "supportHints": [
++            "The minus sign applies to every term in the second parentheses. Rewrite those terms first."
++          ]
++        },
++        {
++          "coverageKey": "subtract-d2b3-quadratic-minus-linear",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "Subtract and simplify: $({{a|coef}}x^2{{b1|xterm}}{{c1|term}})-({{b2|coef}}x{{c2|term}})$.",
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Simplified polynomial",
++              "inputProfile": "expression",
++              "expected": "{{a}}x^2{{B|signed}}x{{C|signed}}"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "a": {
++                "type": "int",
++                "min": 2,
++                "max": 7
++              },
++              "b1": {
++                "type": "int",
++                "min": -8,
++                "max": 8,
++                "exclude": [
++                  0
++                ]
++              },
++              "b2": {
++                "type": "int",
++                "min": -8,
++                "max": 8,
++                "exclude": [
++                  0
++                ]
++              },
++              "c1": {
++                "type": "int",
++                "min": -10,
++                "max": 10,
++                "exclude": [
++                  0
++                ]
++              },
++              "c2": {
++                "type": "int",
++                "min": -10,
++                "max": 10,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "B": "b1-b2",
++              "C": "c1-c2",
++              "nb": "-b2",
++              "nc": "-c2"
++            },
++            "constraints": [
++              "B!=0",
++              "C!=0"
++            ]
++          },
++          "solutionReview": {
++            "headline": "Subtracting a polynomial changes the sign of each of its terms.",
++            "reasoning": [
++              "Rewrite the subtraction as adding ${{nb|coef}}x{{nc|term}}$.",
++              "The second polynomial has no $x^2$ term, so ${{a|coef}}x^2$ stays as it is.",
++              "The $x$ terms combine to ${{B|coef}}x$. The constants combine to ${{C}}$."
++            ],
++            "answerSummary": "${{a|coef}}x^2{{B|xterm}}{{C|term}}$"
++          },
++          "attemptFeedback": [
++            "Check the signs you used for the second polynomial. Then check which terms have a partner."
++          ],
++          "supportHints": [
++            "The minus sign applies to every term in the second parentheses. Rewrite those terms first."
++          ]
++        }
++      ]
+     },
+     {
+       "id": "mm_A_10A_v2_perimeter-polynomials",
+diff --git a/drafts/fidelity-v2/algebra1/A.10B.json b/drafts/fidelity-v2/algebra1/A.10B.json
+index 9c52a6131..e73c8a734 100644
+--- a/drafts/fidelity-v2/algebra1/A.10B.json
++++ b/drafts/fidelity-v2/algebra1/A.10B.json
+@@ -589,6 +589,95 @@
+               "sum!=0"
+             ]
+           }
++        },
++        {
++          "coverageKey": "multiply-d2b4-quadratic-times-quadratic",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 4,
++          "taskType": "procedural",
++          "prompt": "Multiply and simplify: $(x^2{{p|xterm}}{{q|term}})({{a|coef}}x^2{{r|xterm}}{{s|term}})$. Write the powers of $x$ in order, highest first.",
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Expanded polynomial",
++              "inputProfile": "expression",
++              "expected": "{{a}}x^4{{B|signed}}x^3{{C|signed}}x^2{{D|signed}}x{{F|signed}}"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "a": {
++                "type": "int",
++                "min": 2,
++                "max": 4
++              },
++              "p": {
++                "type": "int",
++                "min": -4,
++                "max": 4,
++                "exclude": [
++                  0
++                ]
++              },
++              "q": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  0
++                ]
++              },
++              "r": {
++                "type": "int",
++                "min": -4,
++                "max": 4,
++                "exclude": [
++                  0
++                ]
++              },
++              "s": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "B": "r+a*p",
++              "C": "s+p*r+a*q",
++              "D": "p*s+q*r",
++              "F": "q*s",
++              "pa": "a*p",
++              "pr": "p*r",
++              "ps": "p*s",
++              "qa": "a*q",
++              "qr": "q*r"
++            },
++            "constraints": [
++              "B!=0",
++              "C!=0",
++              "D!=0"
++            ]
++          },
++          "solutionReview": {
++            "headline": "Each term of the first polynomial multiplies each term of the second.",
++            "reasoning": [
++              "$x^2$ gives ${{a|coef}}x^4{{r|xterm}}^3{{s|xterm}}^2$.",
++              "${{p|coef}}x$ gives ${{pa|coef}}x^3{{pr|xterm}}^2{{ps|xterm}}$.",
++              "The constant {{q}} gives ${{qa|coef}}x^2{{qr|xterm}}{{F|term}}$.",
++              "Add the three rows, one power of $x$ at a time."
++            ],
++            "answerSummary": "${{a|coef}}x^4{{B|xterm}}^3{{C|xterm}}^2{{D|xterm}}{{F|term}}$"
++          },
++          "attemptFeedback": [
++            "There are nine products before you combine. Did you find all nine?"
++          ],
++          "supportHints": [
++            "Multiply the whole second polynomial by one term of the first. Write that row, then do the next term."
++          ]
+         }
+       ]
+     }
+diff --git a/drafts/fidelity-v2/algebra1/A.10C.json b/drafts/fidelity-v2/algebra1/A.10C.json
+index 268b55124..2570e2122 100644
+--- a/drafts/fidelity-v2/algebra1/A.10C.json
++++ b/drafts/fidelity-v2/algebra1/A.10C.json
+@@ -144,7 +144,153 @@
+         "constraints": [
+           "p != q"
+         ]
+-      }
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d2b3",
++          "dok": 2,
++          "difficultyBand": 3
++        },
++        {
++          "coverageKey": "divide-d2b3-linear-by-linear",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "Divide $({{A|coef}}x{{B|term}})\\div({{a|coef}}x{{b|term}})$. The divisor is not 0. Write the quotient.",
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Quotient",
++              "inputProfile": "number",
++              "expected": "{{q}}"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "a": {
++                "type": "int",
++                "min": 1,
++                "max": 5
++              },
++              "b": {
++                "type": "int",
++                "min": -7,
++                "max": 7,
++                "exclude": [
++                  0
++                ]
++              },
++              "q": {
++                "type": "int",
++                "min": -6,
++                "max": 6,
++                "exclude": [
++                  -1,
++                  0,
++                  1
++                ]
++              }
++            },
++            "derived": {
++              "A": "q*a",
++              "B": "q*b"
++            },
++            "constraints": [
++              "gcd(a,abs(b)) == 1"
++            ]
++          },
++          "solutionReview": {
++            "headline": "The dividend is a number times the divisor.",
++            "reasoning": [
++              "Factor {{q}} from the dividend: ${{A|coef}}x{{B|term}}={{q}}({{a|coef}}x{{b|term}})$.",
++              "The common factor $({{a|coef}}x{{b|term}})$ divides to 1."
++            ],
++            "answerSummary": "${{q}}$"
++          },
++          "attemptFeedback": [
++            "Multiply your quotient by the divisor. Do you get both terms of the dividend?"
++          ],
++          "supportHints": [
++            "Compare the $x$ terms first. What number times the divisor gives the dividend?"
++          ]
++        },
++        {
++          "coverageKey": "divide-d2b3-quadratic-by-quadratic",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "Divide $({{a|coef}}x^2{{b|xterm}}{{c|term}})\\div(x^2{{d|term}})$. Give the quotient and the remainder.",
++          "responseFields": [
++            {
++              "id": "quotient",
++              "label": "Quotient",
++              "inputProfile": "number",
++              "expected": "{{a}}"
++            },
++            {
++              "id": "remainder",
++              "label": "Remainder",
++              "inputProfile": "expression",
++              "expected": "{{b}}x{{R|signed}}"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "a": {
++                "type": "int",
++                "min": 2,
++                "max": 7
++              },
++              "b": {
++                "type": "int",
++                "min": -9,
++                "max": 9,
++                "exclude": [
++                  0
++                ]
++              },
++              "c": {
++                "type": "int",
++                "min": -12,
++                "max": 12,
++                "exclude": [
++                  0
++                ]
++              },
++              "d": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "ad": "a*d",
++              "R": "c-a*d"
++            },
++            "constraints": [
++              "R!=0"
++            ]
++          },
++          "solutionReview": {
++            "headline": "Divide the first terms, multiply back, and subtract.",
++            "reasoning": [
++              "${{a|coef}}x^2\\div x^2={{a}}$, so the quotient is {{a}}.",
++              "Multiply back: ${{a}}(x^2{{d|term}})={{a|coef}}x^2{{ad|term}}$.",
++              "Subtract that from the dividend. What is left is ${{b|coef}}x{{R|term}}$. Its power of $x$ is below 2, so the division stops."
++            ],
++            "answerSummary": "Quotient ${{a}}$, remainder ${{b|coef}}x{{R|term}}$"
++          },
++          "attemptFeedback": [
++            "Check: quotient times divisor, plus remainder, should equal the dividend."
++          ],
++          "supportHints": [
++            "How many times does the first term of the divisor go into the first term of the dividend? Multiply the whole divisor by that number, then subtract."
++          ]
++        }
++      ]
+     },
+     {
+       "id": "mm_A_10C_v2_context-cost-per-unit",
+diff --git a/drafts/fidelity-v2/algebra1/A.10D.json b/drafts/fidelity-v2/algebra1/A.10D.json
+index faf6091e1..f60c096c4 100644
+--- a/drafts/fidelity-v2/algebra1/A.10D.json
++++ b/drafts/fidelity-v2/algebra1/A.10D.json
+@@ -80,7 +80,74 @@
+         "constraints": [
+           "B!=0"
+         ]
+-      }
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d1b2",
++          "dok": 1,
++          "difficultyBand": 2
++        },
++        {
++          "coverageKey": "distribute-d1b2-number-times-linear",
++          "active": false,
++          "dok": 1,
++          "difficultyBand": 2,
++          "prompt": "Use the distributive property to rewrite ${{k}}({{a|coef}}x{{b|term}})$ without parentheses.",
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Expression without parentheses",
++              "inputProfile": "expression",
++              "expected": "{{A}}x{{B|signed}}"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "k": {
++                "type": "int",
++                "min": -9,
++                "max": 9,
++                "exclude": [
++                  -1,
++                  0,
++                  1
++                ]
++              },
++              "a": {
++                "type": "int",
++                "min": 1,
++                "max": 8
++              },
++              "b": {
++                "type": "int",
++                "min": -9,
++                "max": 9,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "A": "k*a",
++              "B": "k*b"
++            }
++          },
++          "solutionReview": {
++            "headline": "The outside number multiplies both terms.",
++            "reasoning": [
++              "Multiply the $x$ term by {{k}} to get ${{A|coef}}x$.",
++              "Multiply {{b}} by {{k}} to get {{B}}."
++            ],
++            "answerSummary": "${{A|coef}}x{{B|term}}$"
++          },
++          "attemptFeedback": [
++            "Did the outside number multiply both terms? Check each sign."
++          ],
++          "supportHints": [
++            "There are two terms inside the parentheses. The number outside multiplies each one."
++          ]
++        }
++      ]
+     },
+     {
+       "id": "mm_A_10D_v2_factor-gcf",
+diff --git a/drafts/fidelity-v2/algebra1/A.10E.json b/drafts/fidelity-v2/algebra1/A.10E.json
+index 10d3f13f5..069939618 100644
+--- a/drafts/fidelity-v2/algebra1/A.10E.json
++++ b/drafts/fidelity-v2/algebra1/A.10E.json
+@@ -73,7 +73,86 @@
+           "p != q",
+           "p+q != 0"
+         ]
+-      }
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d1b2",
++          "dok": 1,
++          "difficultyBand": 2
++        },
++        {
++          "coverageKey": "factor-d2b3-leading-coefficient-above-one",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "Factor ${{a}}x^2{{sum|xterm}}{{prod|term}}$ completely. Use a positive number in front of $x$ in each factor.",
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Factored expression",
++              "inputProfile": "expression",
++              "expected": "({{a}}x{{p|signed}})(x{{q|signed}})",
++              "accepted": [
++                "(x{{q|signed}})({{a}}x{{p|signed}})"
++              ]
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "a": {
++                "type": "choice",
++                "values": [
++                  2,
++                  3,
++                  5
++                ]
++              },
++              "p": {
++                "type": "int",
++                "min": -7,
++                "max": 7,
++                "exclude": [
++                  0
++                ]
++              },
++              "q": {
++                "type": "int",
++                "min": -6,
++                "max": 6,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "sum": "a*q+p",
++              "prod": "p*q",
++              "m1": "a*q",
++              "ac": "a*p*q"
++            },
++            "constraints": [
++              "gcd(a,abs(p)) == 1",
++              "sum != 0",
++              "m1 != p"
++            ]
++          },
++          "solutionReview": {
++            "headline": "Split the middle term, then group.",
++            "reasoning": [
++              "Multiply the first number by the constant: ${{a}}\\cdot({{prod}})={{ac}}$.",
++              "Two numbers that multiply to {{ac}} and add to {{sum}} are {{m1}} and {{p}}.",
++              "Write ${{a}}x^2{{m1|xterm}}{{p|xterm}}{{prod|term}}$. Group the terms and factor out $(x{{q|term}})$."
++            ],
++            "answerSummary": "$({{a}}x{{p|term}})(x{{q|term}})$"
++          },
++          "attemptFeedback": [
++            "Multiply your two factors. Does the middle term match?"
++          ],
++          "supportHints": [
++            "Multiply the first number by the constant. Look for two numbers with that product that add to the middle number."
++          ]
++        }
++      ]
+     },
+     {
+       "id": "mm_A_10E_v2_factor-perfect-square",
+diff --git a/drafts/fidelity-v2/algebra1/A.10F.json b/drafts/fidelity-v2/algebra1/A.10F.json
+index ced46dfb5..9ca6ebdf2 100644
+--- a/drafts/fidelity-v2/algebra1/A.10F.json
++++ b/drafts/fidelity-v2/algebra1/A.10F.json
+@@ -57,7 +57,94 @@
+         "derived": {
+           "sq": "a*a"
+         }
+-      }
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d1b2",
++          "dok": 1,
++          "difficultyBand": 2
++        },
++        {
++          "coverageKey": "decide-d2b3-is-it-a-difference-of-squares",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "A difference of two squares has the form $(mx)^2-n^2$, where $m$ and $n$ are positive whole numbers. Which binomial can be written this way? Then factor it.",
++          "responseFields": [
++            {
++              "id": "which",
++              "label": "Which binomial is a difference of two squares?",
++              "inputProfile": "choice",
++              "choices": [
++                {
++                  "id": "difference",
++                  "label": "${{Msq|coef}}x^2-{{Nsq}}$"
++                },
++                {
++                  "id": "sum",
++                  "label": "${{Msq|coef}}x^2+{{Nsq}}$"
++                },
++                {
++                  "id": "constant",
++                  "label": "${{Msq|coef}}x^2-{{notN}}$"
++                },
++                {
++                  "id": "coefficient",
++                  "label": "${{notM}}x^2-{{Nsq}}$"
++                }
++              ],
++              "expected": "difference"
++            },
++            {
++              "id": "answer",
++              "label": "Factored form",
++              "inputProfile": "expression",
++              "expected": "({{m}}x-{{n}})({{m}}x+{{n}})",
++              "accepted": [
++                "({{m}}x+{{n}})({{m}}x-{{n}})"
++              ]
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "m": {
++                "type": "int",
++                "min": 1,
++                "max": 5
++              },
++              "n": {
++                "type": "int",
++                "min": 2,
++                "max": 11
++              }
++            },
++            "derived": {
++              "Msq": "m*m",
++              "Nsq": "n*n",
++              "notN": "n*n+2",
++              "notM": "m*m+1"
++            },
++            "constraints": [
++              "gcd(m,n) == 1"
++            ]
++          },
++          "solutionReview": {
++            "headline": "Check three things: two squares, and a minus sign between them.",
++            "reasoning": [
++              "${{Msq|coef}}x^2=({{m|coef}}x)^2$ and ${{Nsq}}={{n}}^2$, with a minus sign between them.",
++              "${{Msq|coef}}x^2+{{Nsq}}$ has a plus sign, so it is a sum.",
++              "{{notN}} and {{notM}} are not squares of whole numbers."
++            ],
++            "answerSummary": "${{Msq|coef}}x^2-{{Nsq}}=({{m|coef}}x-{{n}})({{m|coef}}x+{{n}})$"
++          },
++          "attemptFeedback": [
++            "Test each number: is it a whole number times itself? Then look at the sign."
++          ],
++          "supportHints": [
++            "Look at the number in front of $x^2$, the last number, and the sign between them. All three must fit the form."
++          ]
++        }
++      ]
+     },
+     {
+       "id": "mm_A_10F_v2_factor-coefficient-difference-squares",
+diff --git a/drafts/fidelity-v2/algebra1/A.12C.json b/drafts/fidelity-v2/algebra1/A.12C.json
+index da0a00b5b..6cf0ffc00 100644
+--- a/drafts/fidelity-v2/algebra1/A.12C.json
++++ b/drafts/fidelity-v2/algebra1/A.12C.json
+@@ -378,7 +378,86 @@
+           "a4": "a1*r*r*r",
+           "a5": "a1*r*r*r*r"
+         }
+-      }
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d2b3",
++          "dok": 2,
++          "difficultyBand": 3
++        },
++        {
++          "coverageKey": "function-form-d2b3-geometric-recursion",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "representation": "symbolic",
++          "prompt": "A geometric sequence is given by a recursive rule in function form. Use the rule to find $f(2)$ and $f(4)$.",
++          "stimulus": {
++            "kind": "steps",
++            "title": "Recursive rule",
++            "steps": [
++              {
++                "id": "first",
++                "label": "First term",
++                "work": "$f(1)={{a1}}$"
++              },
++              {
++                "id": "rule",
++                "label": "Rule for each later term",
++                "work": "$f(n)={{r}}\\cdot f(n-1)$"
++              }
++            ]
++          },
++          "responseFields": [
++            {
++              "id": "term2",
++              "label": "$f(2)$",
++              "inputProfile": "number",
++              "expected": "{{a2}}"
++            },
++            {
++              "id": "term4",
++              "label": "$f(4)$",
++              "inputProfile": "number",
++              "expected": "{{a4}}"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "a1": {
++                "type": "int",
++                "min": 1,
++                "max": 9
++              },
++              "r": {
++                "type": "int",
++                "min": 2,
++                "max": 5
++              }
++            },
++            "derived": {
++              "a2": "a1*r",
++              "a3": "a2*r",
++              "a4": "a3*r"
++            }
++          },
++          "solutionReview": {
++            "headline": "Each term is the term before it times the same number.",
++            "reasoning": [
++              "$f(2)={{r}}\\cdot f(1)={{r}}\\cdot {{a1}}={{a2}}$.",
++              "$f(3)={{r}}\\cdot f(2)={{a3}}$.",
++              "$f(4)={{r}}\\cdot f(3)={{a4}}$."
++            ],
++            "answerSummary": "$f(2)={{a2}}$ and $f(4)={{a4}}$"
++          },
++          "attemptFeedback": [
++            "Find the terms in order. You need $f(3)$ before you can find $f(4)$."
++          ],
++          "supportHints": [
++            "In the rule, $f(n-1)$ means the term just before $f(n)$. Put $n=2$ into the rule first."
++          ]
++        }
++      ]
+     },
+     {
+       "id": "mm_A_12C_v2_error-term-number-as-value",
+diff --git a/drafts/fidelity-v2/algebra1/A.7B.json b/drafts/fidelity-v2/algebra1/A.7B.json
+index c377daa52..744487f87 100644
+--- a/drafts/fidelity-v2/algebra1/A.7B.json
++++ b/drafts/fidelity-v2/algebra1/A.7B.json
+@@ -56,6 +56,96 @@
+           "inputProfile": "number",
+           "expected": "{{r2}}"
+         }
++      ],
++      "variants": [
++        {
++          "coverageKey": "core-d1b2",
++          "dok": 1,
++          "difficultyBand": 2
++        },
++        {
++          "coverageKey": "describe-d2b3-factor-and-zero",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "representation": "verbal",
++          "prompt": "A quadratic function is $f(x)={{r1|xshift}}{{r2|xshift}}$. Choose the sentence that describes how the factor ${{r1|xshift}}$ and a zero of $f$ are related. Then give the zero that comes from the other factor.",
++          "responseFields": [
++            {
++              "id": "relationship",
++              "label": "How are the factor and the zero related?",
++              "inputProfile": "choice",
++              "choices": [
++                {
++                  "id": "zero",
++                  "label": "The factor equals 0 when $x={{r1}}$, so $f({{r1}})=0$ and {{r1}} is a zero."
++                },
++                {
++                  "id": "sign",
++                  "label": "The factor equals 0 when $x={{n1}}$, so $f({{n1}})=0$ and {{n1}} is a zero."
++                },
++                {
++                  "id": "at-zero",
++                  "label": "The factor equals {{n1}} when $x=0$, so {{n1}} is a zero."
++                },
++                {
++                  "id": "height",
++                  "label": "The factor shows that $f(0)={{r1}}$, so {{r1}} is a zero."
++                }
++              ],
++              "expected": "zero"
++            },
++            {
++              "id": "other",
++              "label": "Zero from the other factor",
++              "inputProfile": "number",
++              "expected": "{{r2}}"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "r1": {
++                "type": "int",
++                "min": -8,
++                "max": 8,
++                "exclude": [
++                  0
++                ]
++              },
++              "r2": {
++                "type": "int",
++                "min": -8,
++                "max": 8,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "n1": "-r1"
++            },
++            "constraints": [
++              "r1 != r2",
++              "r1+r2 != 0",
++              "r2 != 1"
++            ]
++          },
++          "solutionReview": {
++            "headline": "An x-value that makes one factor 0 makes the whole product 0.",
++            "reasoning": [
++              "${{r1|xshift}}$ is 0 when $x={{r1}}$. Then $f({{r1}})$ is 0 times a number, which is 0.",
++              "In the same way, ${{r2|xshift}}$ is 0 when $x={{r2}}$.",
++              "So each factor $(x-r)$ gives the zero $r$."
++            ],
++            "answerSummary": "The factor ${{r1|xshift}}$ gives the zero {{r1}}. The other zero is {{r2}}."
++          },
++          "attemptFeedback": [
++            "Put the x-value from your sentence into the factor. Is the result 0?"
++          ],
++          "supportHints": [
++            "A zero is an x-value that makes $f(x)$ equal 0. When is a product equal to 0?"
++          ]
++        }
+       ]
+     },
+     {
+diff --git a/drafts/fidelity-v2/algebra1/A.7C.json b/drafts/fidelity-v2/algebra1/A.7C.json
+index d2ab61aef..87a60dc1c 100644
+--- a/drafts/fidelity-v2/algebra1/A.7C.json
++++ b/drafts/fidelity-v2/algebra1/A.7C.json
+@@ -212,6 +212,78 @@
+               }
+             }
+           }
++        },
++        {
++          "coverageKey": "input-d2b3-multiplied-by-b",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "The graph of $y=x^2$ changes to the graph of $y=({{b}}x)^2$. The parent graph passes through $({{p}},{{height}})$. Find the positive $x$-value where the new graph has the same height. Then describe the change.",
++          "responseFields": [
++            {
++              "id": "x",
++              "label": "Positive x-value on the new graph",
++              "inputProfile": "number",
++              "expected": "{{m}}"
++            },
++            {
++              "id": "effect",
++              "label": "How does the graph change?",
++              "inputProfile": "choice",
++              "choices": [
++                {
++                  "id": "closer",
++                  "label": "Each point moves to $\\frac{1}{{{b}}}$ of its distance from the y-axis."
++                },
++                {
++                  "id": "farther",
++                  "label": "Each point moves to {{b}} times its distance from the y-axis."
++                },
++                {
++                  "id": "right",
++                  "label": "Each point moves right {{b}} units."
++                },
++                {
++                  "id": "left",
++                  "label": "Each point moves left {{b}} units."
++                }
++              ],
++              "expected": "closer"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "b": {
++                "type": "int",
++                "min": 2,
++                "max": 5
++              },
++              "m": {
++                "type": "int",
++                "min": 1,
++                "max": 6
++              }
++            },
++            "derived": {
++              "p": "b*m",
++              "height": "p*p"
++            }
++          },
++          "solutionReview": {
++            "headline": "Multiplying the input by a number above 1 makes the parabola narrower.",
++            "reasoning": [
++              "The new graph has height {{height}} when ${{b}}x={{p}}$, so $x={{m}}$.",
++              "The parent needs $x={{p}}$ for that height. The new graph needs only ${{p}}\\div{{b}}={{m}}$.",
++              "So each point is $\\frac{1}{{{b}}}$ as far from the y-axis. The vertex stays at $(0,0)$."
++            ],
++            "answerSummary": "$x={{m}}$; each point is $\\frac{1}{{{b}}}$ as far from the y-axis"
++          },
++          "attemptFeedback": [
++            "Put your x-value into the new rule. Do you get the same height as the parent point?"
++          ],
++          "supportHints": [
++            "The heights match when the numbers being squared match. What must the inside of the new rule equal?"
++          ]
+         }
+       ]
+     },
+diff --git a/drafts/fidelity-v2/algebra1/A.9C.json b/drafts/fidelity-v2/algebra1/A.9C.json
+index 4d35f97c2..df91e10d8 100644
+--- a/drafts/fidelity-v2/algebra1/A.9C.json
++++ b/drafts/fidelity-v2/algebra1/A.9C.json
+@@ -244,7 +244,76 @@
+           "y1": "a*b",
+           "y2": "a*b*b"
+         }
+-      }
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d2b3",
++          "dok": 2,
++          "difficultyBand": 3
++        },
++        {
++          "coverageKey": "table-d2b3-decay-fraction-base",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "The table follows an exponential pattern. Write the complete equation in the form $y=ab^x$.",
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Exponential equation",
++              "inputProfile": "equation",
++              "expected": "y={{a}}(1/{{den}})^x",
++              "accepted": [
++                "y={{a}}(\\frac{1}{{{den}}})^x",
++                "y={{a}}({{dec}})^x",
++                "y={{a}}(0.{{tens}}{{ones}})^x",
++                "y={{a}}(.{{tens}}{{ones}})^x",
++                "f(x)={{a}}(1/{{den}})^x",
++                "f(x)={{a}}({{dec}})^x"
++              ]
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "den": {
++                "type": "choice",
++                "values": [
++                  2,
++                  4,
++                  5
++                ]
++              },
++              "y2": {
++                "type": "int",
++                "min": 2,
++                "max": 12
++              }
++            },
++            "derived": {
++              "y1": "y2*den",
++              "a": "y1*den",
++              "dec": "1/den",
++              "tens": "floor(10/den)",
++              "ones": "100/den-10*tens"
++            }
++          },
++          "solutionReview": {
++            "headline": "The value at zero is the starting value. Dividing outputs gives the base.",
++            "reasoning": [
++              "At $x=0$, $y={{a}}$, so the starting value is {{a}}.",
++              "Each output is the one before it times $\\frac{1}{{{den}}}$. For example, ${{y1}}\\div{{a}}=\\frac{1}{{{den}}}$.",
++              "The base is between 0 and 1, so the outputs go down."
++            ],
++            "answerSummary": "$y={{a}}\\left(\\frac{1}{{{den}}}\\right)^x$"
++          },
++          "attemptFeedback": [
++            "Put $x=1$ into your equation. Does it give the second output in the table?"
++          ],
++          "supportHints": [
++            "Divide one output by the output before it. The outputs go down, so expect a base less than one."
++          ]
++        }
++      ]
+     },
+     {
+       "id": "mm_A_9C_v2_error-linear-instead-exponential",
+diff --git a/functions-path-admin/release/coursePathReleaseV2.manifest.json b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+index 7399a8561..4dbb5b5c1 100644
+--- a/functions-path-admin/release/coursePathReleaseV2.manifest.json
++++ b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+@@ -2,8 +2,8 @@
+   "schemaVersion": 1,
+   "compilerSchemaVersion": 2,
+   "releaseLine": "course",
+-  "releaseId": "course-path-v2-c0a60b63e28e2125",
+-  "contentHash": "c0a60b63e28e212581adbc59a5391ad78d51fba10f684f0262701fb393d68b16",
++  "releaseId": "course-path-v2-9ba12232de89d0e2",
++  "contentHash": "9ba12232de89d0e22dce42419dcb676415bf2f12017b5a7ccc256d4702b1f891",
+   "questionCount": 1161,
+   "courses": [
+     "grade6",
+@@ -42,8 +42,8 @@
+     {
+       "courseId": "algebra1",
+       "file": "algebra1_pathQuestionBank_seed.json",
+-      "sha256": "c368f912e839016a099c054d8e4b563dd9f28287aa2f1a00a20ba92727aa2c17",
+-      "bytes": 964648
++      "sha256": "5ce8bf57cc312563cb8d2c275d72ccfe27c5c57ef96c5ae8a717010449622ef4",
++      "bytes": 997530
+     },
+     {
+       "courseId": "algebra2",
+@@ -1737,7 +1737,7 @@
+       "id": "mm_A_10A_v2_add-quadratics",
+       "familyId": "mathmaster:A.10A:v2-add-quadratics",
+       "courseId": "algebra1",
+-      "contentHash": "443612ca036b398bee3f4f3a22b0db4339f38f4ffde9c25496cf0dc6571c9e20",
++      "contentHash": "2bfec2b28cc3e5f2dd4030a1a09e9a1487bbcb3f996ee1fe52883db406c89e65",
+       "samples": 12
+     },
+     {
+@@ -1765,7 +1765,7 @@
+       "id": "mm_A_10A_v2_subtract-quadratics",
+       "familyId": "mathmaster:A.10A:v2-subtract-quadratics",
+       "courseId": "algebra1",
+-      "contentHash": "765979f1bee66692fcbe44bb3497789f1fe0285227a07440cc5e52d8fb2d5022",
++      "contentHash": "8ca4a8136f8dc6afb9f7492104fa04fd419f79706054d7aa68a0d7e78de7c645",
+       "samples": 12
+     },
+     {
+@@ -1793,7 +1793,7 @@
+       "id": "mm_A_10B_v2_linear-times-quadratic",
+       "familyId": "mathmaster:A.10B:v2-linear-times-quadratic",
+       "courseId": "algebra1",
+-      "contentHash": "9daa46beefcb49b2aecf42b98ee4af4ad1a6540107ef54d3ca501e8e8bee897a",
++      "contentHash": "53cc3d90b4ec836847ea7e8dc3de70b1e614fcd335c7b1bfb42fd7d3024605b3",
+       "samples": 12
+     },
+     {
+@@ -1807,7 +1807,7 @@
+       "id": "mm_A_10C_v2_cancel-known-factor",
+       "familyId": "mathmaster:A.10C:v2-cancel-known-factor",
+       "courseId": "algebra1",
+-      "contentHash": "3f3a8ab8b40da20ab7e195bd2884f1c7147eb61f07a8a402cda4ab4b0666f7d4",
++      "contentHash": "48f465f557b64eed25346ebf5fed6906e5e455d204be909ba091c01593a091c9",
+       "samples": 12
+     },
+     {
+@@ -1849,7 +1849,7 @@
+       "id": "mm_A_10D_v2_distribute-monomial",
+       "familyId": "mathmaster:A.10D:v2-distribute-monomial",
+       "courseId": "algebra1",
+-      "contentHash": "c541aa87c854634dc7ce2616e3ce94faee5da8329bd0e37e0c8830a367a717b3",
++      "contentHash": "2cb94c1852e15040184bfbf39795c886eb678cdc71a24cede8690a22753b32c7",
+       "samples": 12
+     },
+     {
+@@ -1891,7 +1891,7 @@
+       "id": "mm_A_10E_v2_factor-monic-trinomial",
+       "familyId": "mathmaster:A.10E:v2-factor-monic-trinomial",
+       "courseId": "algebra1",
+-      "contentHash": "8dbf70782f4829864f92a318521b163468291295ba11dde6690f353782671aeb",
++      "contentHash": "b373763211aecb1b812e5c817bcc631f1f947a1c39a8ec060bede9c71f1357c3",
+       "samples": 12
+     },
+     {
+@@ -1926,7 +1926,7 @@
+       "id": "mm_A_10F_v2_factor-basic-difference-squares",
+       "familyId": "mathmaster:A.10F:v2-factor-basic-difference-squares",
+       "courseId": "algebra1",
+-      "contentHash": "ed3badc2df5ab06db24b38f3f172efa2ff4a639245169c98a2bb6184fd6144a1",
++      "contentHash": "a688bb230647134e6cfa9963dc6d992a002583af978cd32127a5fc7883bf217a",
+       "samples": 12
+     },
+     {
+@@ -2101,7 +2101,7 @@
+       "id": "mm_A_12C_v2_geometric-recursive-table",
+       "familyId": "mathmaster:A.12C:v2-geometric-recursive-table",
+       "courseId": "algebra1",
+-      "contentHash": "e2d0bd26ea6bdd21ec4f0720847a8d66c97d4a6e198116af62b6a228785dc79e",
++      "contentHash": "1c38f65b3a7ffc540450198deb434a59042e0bb27fe0534fe9774d1c15742eb3",
+       "samples": 12
+     },
+     {
+@@ -3165,14 +3165,14 @@
+       "id": "mm_A_7B_v2_zeros-from-factors",
+       "familyId": "mathmaster:A.7B:v2-zeros-from-factors",
+       "courseId": "algebra1",
+-      "contentHash": "ab3daea94d602b33c6a30cc60f04fc54d9180f6e74e583d407378c021d2df887",
++      "contentHash": "32b5d296252bba2f7f1861d8dbf5b9fc3c847d668c9ed6795399ae0ebb7f55dc",
+       "samples": 12
+     },
+     {
+       "id": "mm_A_7C_v2_horizontal-shift",
+       "familyId": "mathmaster:A.7C:v2-horizontal-shift",
+       "courseId": "algebra1",
+-      "contentHash": "2508978389d0d3780b5caea3fd182a3126e986fd37617418c898af097a861d1c",
++      "contentHash": "82c58b31059a884d34b0d1a095c460ff160ae692a9163b93b7f5c69a252aba85",
+       "samples": 12
+     },
+     {
+@@ -3375,7 +3375,7 @@
+       "id": "mm_A_9C_v2_table-to-exponential",
+       "familyId": "mathmaster:A.9C:v2-table-to-exponential",
+       "courseId": "algebra1",
+-      "contentHash": "b266f5981f26d058bc3d28b9ad72f3ce8aaa647e2aa132a9a28deaacbfa27b82",
++      "contentHash": "5bccf06fdda509a0459c7f78814024b03fb6c52854f2f51c15fc81ae393843c6",
+       "samples": 12
+     },
+     {
+@@ -8182,10 +8182,10 @@
+     }
+   ],
+   "build": {
+-    "builtAt": "2026-12-24T01:45:08.654Z",
++    "builtAt": "2026-12-24T01:47:26.115Z",
+     "builtBy": "scripts/build-course-path-release-v2.mjs",
+-    "gitCommit": "33a9b3a51ef6c02715de77b02ed9fe41bcbea0dd",
++    "gitCommit": "bc4a0062727775c4b60145048a7f3be3684720b5",
+     "nodeVersion": "v22.24.0",
+-    "certificationMs": 1876
++    "certificationMs": 1725
+   }
+ }
+diff --git a/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
+index 2cf8e2f4e..54fc8b43e 100644
+--- a/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
+@@ -17169,6 +17169,96 @@
+           "inputProfile": "number",
+           "expected": "{{r2}}"
+         }
++      ],
++      "variants": [
++        {
++          "coverageKey": "core-d1b2",
++          "dok": 1,
++          "difficultyBand": 2
++        },
++        {
++          "coverageKey": "describe-d2b3-factor-and-zero",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "representation": "verbal",
++          "prompt": "A quadratic function is $f(x)={{r1|xshift}}{{r2|xshift}}$. Choose the sentence that describes how the factor ${{r1|xshift}}$ and a zero of $f$ are related. Then give the zero that comes from the other factor.",
++          "responseFields": [
++            {
++              "id": "relationship",
++              "label": "How are the factor and the zero related?",
++              "inputProfile": "choice",
++              "choices": [
++                {
++                  "id": "zero",
++                  "label": "The factor equals 0 when $x={{r1}}$, so $f({{r1}})=0$ and {{r1}} is a zero."
++                },
++                {
++                  "id": "sign",
++                  "label": "The factor equals 0 when $x={{n1}}$, so $f({{n1}})=0$ and {{n1}} is a zero."
++                },
++                {
++                  "id": "at-zero",
++                  "label": "The factor equals {{n1}} when $x=0$, so {{n1}} is a zero."
++                },
++                {
++                  "id": "height",
++                  "label": "The factor shows that $f(0)={{r1}}$, so {{r1}} is a zero."
++                }
++              ],
++              "expected": "zero"
++            },
++            {
++              "id": "other",
++              "label": "Zero from the other factor",
++              "inputProfile": "number",
++              "expected": "{{r2}}"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "r1": {
++                "type": "int",
++                "min": -8,
++                "max": 8,
++                "exclude": [
++                  0
++                ]
++              },
++              "r2": {
++                "type": "int",
++                "min": -8,
++                "max": 8,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "n1": "-r1"
++            },
++            "constraints": [
++              "r1 != r2",
++              "r1+r2 != 0",
++              "r2 != 1"
++            ]
++          },
++          "solutionReview": {
++            "headline": "An x-value that makes one factor 0 makes the whole product 0.",
++            "reasoning": [
++              "${{r1|xshift}}$ is 0 when $x={{r1}}$. Then $f({{r1}})$ is 0 times a number, which is 0.",
++              "In the same way, ${{r2|xshift}}$ is 0 when $x={{r2}}$.",
++              "So each factor $(x-r)$ gives the zero $r$."
++            ],
++            "answerSummary": "The factor ${{r1|xshift}}$ gives the zero {{r1}}. The other zero is {{r2}}."
++          },
++          "attemptFeedback": [
++            "Put the x-value from your sentence into the factor. Is the result 0?"
++          ],
++          "supportHints": [
++            "A zero is an x-value that makes $f(x)$ equal 0. When is a product equal to 0?"
++          ]
++        }
+       ]
+     },
+     {
+@@ -17793,6 +17883,78 @@
+               }
+             }
+           }
++        },
++        {
++          "coverageKey": "input-d2b3-multiplied-by-b",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "The graph of $y=x^2$ changes to the graph of $y=({{b}}x)^2$. The parent graph passes through $({{p}},{{height}})$. Find the positive $x$-value where the new graph has the same height. Then describe the change.",
++          "responseFields": [
++            {
++              "id": "x",
++              "label": "Positive x-value on the new graph",
++              "inputProfile": "number",
++              "expected": "{{m}}"
++            },
++            {
++              "id": "effect",
++              "label": "How does the graph change?",
++              "inputProfile": "choice",
++              "choices": [
++                {
++                  "id": "closer",
++                  "label": "Each point moves to $\\frac{1}{{{b}}}$ of its distance from the y-axis."
++                },
++                {
++                  "id": "farther",
++                  "label": "Each point moves to {{b}} times its distance from the y-axis."
++                },
++                {
++                  "id": "right",
++                  "label": "Each point moves right {{b}} units."
++                },
++                {
++                  "id": "left",
++                  "label": "Each point moves left {{b}} units."
++                }
++              ],
++              "expected": "closer"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "b": {
++                "type": "int",
++                "min": 2,
++                "max": 5
++              },
++              "m": {
++                "type": "int",
++                "min": 1,
++                "max": 6
++              }
++            },
++            "derived": {
++              "p": "b*m",
++              "height": "p*p"
++            }
++          },
++          "solutionReview": {
++            "headline": "Multiplying the input by a number above 1 makes the parabola narrower.",
++            "reasoning": [
++              "The new graph has height {{height}} when ${{b}}x={{p}}$, so $x={{m}}$.",
++              "The parent needs $x={{p}}$ for that height. The new graph needs only ${{p}}\\div{{b}}={{m}}$.",
++              "So each point is $\\frac{1}{{{b}}}$ as far from the y-axis. The vertex stays at $(0,0)$."
++            ],
++            "answerSummary": "$x={{m}}$; each point is $\\frac{1}{{{b}}}$ as far from the y-axis"
++          },
++          "attemptFeedback": [
++            "Put your x-value into the new rule. Do you get the same height as the parent point?"
++          ],
++          "supportHints": [
++            "The heights match when the numbers being squared match. What must the inside of the new rule equal?"
++          ]
+         }
+       ]
+     },
+@@ -20921,7 +21083,76 @@
+           "y1": "a*b",
+           "y2": "a*b*b"
+         }
+-      }
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d2b3",
++          "dok": 2,
++          "difficultyBand": 3
++        },
++        {
++          "coverageKey": "table-d2b3-decay-fraction-base",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "The table follows an exponential pattern. Write the complete equation in the form $y=ab^x$.",
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Exponential equation",
++              "inputProfile": "equation",
++              "expected": "y={{a}}(1/{{den}})^x",
++              "accepted": [
++                "y={{a}}(\\frac{1}{{{den}}})^x",
++                "y={{a}}({{dec}})^x",
++                "y={{a}}(0.{{tens}}{{ones}})^x",
++                "y={{a}}(.{{tens}}{{ones}})^x",
++                "f(x)={{a}}(1/{{den}})^x",
++                "f(x)={{a}}({{dec}})^x"
++              ]
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "den": {
++                "type": "choice",
++                "values": [
++                  2,
++                  4,
++                  5
++                ]
++              },
++              "y2": {
++                "type": "int",
++                "min": 2,
++                "max": 12
++              }
++            },
++            "derived": {
++              "y1": "y2*den",
++              "a": "y1*den",
++              "dec": "1/den",
++              "tens": "floor(10/den)",
++              "ones": "100/den-10*tens"
++            }
++          },
++          "solutionReview": {
++            "headline": "The value at zero is the starting value. Dividing outputs gives the base.",
++            "reasoning": [
++              "At $x=0$, $y={{a}}$, so the starting value is {{a}}.",
++              "Each output is the one before it times $\\frac{1}{{{den}}}$. For example, ${{y1}}\\div{{a}}=\\frac{1}{{{den}}}$.",
++              "The base is between 0 and 1, so the outputs go down."
++            ],
++            "answerSummary": "$y={{a}}\\left(\\frac{1}{{{den}}}\\right)^x$"
++          },
++          "attemptFeedback": [
++            "Put $x=1$ into your equation. Does it give the second output in the table?"
++          ],
++          "supportHints": [
++            "Divide one output by the output before it. The outputs go down, so expect a base less than one."
++          ]
++        }
++      ]
+     },
+     {
+       "id": "mm_A_9C_v2_error-linear-instead-exponential",
+@@ -22656,7 +22887,92 @@
+           "B!=0",
+           "C!=0"
+         ]
+-      }
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d1b2",
++          "dok": 1,
++          "difficultyBand": 2
++        },
++        {
++          "coverageKey": "add-d1b2-quadratic-plus-linear",
++          "active": false,
++          "dok": 1,
++          "difficultyBand": 2,
++          "prompt": "Add the polynomials and simplify: $({{a|coef}}x^2{{b1|xterm}}{{c1|term}})+({{b2|coef}}x{{c2|term}})$.",
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Simplified polynomial",
++              "inputProfile": "expression",
++              "expected": "{{a}}x^2{{B|signed}}x{{C|signed}}"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "a": {
++                "type": "int",
++                "min": 2,
++                "max": 7
++              },
++              "b1": {
++                "type": "int",
++                "min": -8,
++                "max": 8,
++                "exclude": [
++                  0
++                ]
++              },
++              "b2": {
++                "type": "int",
++                "min": -8,
++                "max": 8,
++                "exclude": [
++                  0
++                ]
++              },
++              "c1": {
++                "type": "int",
++                "min": -10,
++                "max": 10,
++                "exclude": [
++                  0
++                ]
++              },
++              "c2": {
++                "type": "int",
++                "min": -10,
++                "max": 10,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "B": "b1+b2",
++              "C": "c1+c2"
++            },
++            "constraints": [
++              "B!=0",
++              "C!=0"
++            ]
++          },
++          "solutionReview": {
++            "headline": "Only like terms combine.",
++            "reasoning": [
++              "The second polynomial has no $x^2$ term, so ${{a|coef}}x^2$ stays as it is.",
++              "The $x$ terms add to ${{B|coef}}x$. The constants add to ${{C}}$."
++            ],
++            "answerSummary": "${{a|coef}}x^2{{B|xterm}}{{C|term}}$"
++          },
++          "attemptFeedback": [
++            "Check which powers of $x$ appear in both polynomials. Only those terms combine."
++          ],
++          "supportHints": [
++            "Mark the terms that have the same power of $x$. Does every term have a partner?"
++          ]
++        }
++      ]
+     },
+     {
+       "id": "mm_A_10A_v2_subtract-quadratics",
+@@ -22741,27 +23057,190 @@
+           "B!=0",
+           "C!=0"
+         ]
+-      }
+-    },
+-    {
+-      "id": "mm_A_10A_v2_perimeter-polynomials",
+-      "active": true,
+-      "alignmentKeys": [
+-        "texas:A.10A"
+-      ],
+-      "courseId": "algebra1",
+-      "familyId": "mathmaster:A.10A:v2-perimeter-polynomials",
+-      "familyVersion": 3,
+-      "questionType": "response",
+-      "activityRole": "practice",
+-      "difficultyBand": 3,
+-      "dok": 2,
+-      "calculatorPolicy": "inherit",
+-      "assessedConstruct": "A.10A",
+-      "taskType": "application",
+-      "representation": "context",
+-      "prompt": "A rectangular garden has length ${{a}}x{{b|signed}}$ meters and width ${{c}}x{{d|signed}}$ meters. Write a simplified polynomial for its perimeter.",
+-      "responseFields": [
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d2b3",
++          "dok": 2,
++          "difficultyBand": 3
++        },
++        {
++          "coverageKey": "subtract-d2b3-linear-minus-linear",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "Subtract and simplify: $({{b1|coef}}x{{c1|term}})-({{b2|coef}}x{{c2|term}})$.",
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Simplified polynomial",
++              "inputProfile": "expression",
++              "expected": "{{B}}x{{C|signed}}"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "b1": {
++                "type": "int",
++                "min": -9,
++                "max": 9,
++                "exclude": [
++                  0
++                ]
++              },
++              "b2": {
++                "type": "int",
++                "min": -9,
++                "max": 9,
++                "exclude": [
++                  0
++                ]
++              },
++              "c1": {
++                "type": "int",
++                "min": -12,
++                "max": 12,
++                "exclude": [
++                  0
++                ]
++              },
++              "c2": {
++                "type": "int",
++                "min": -12,
++                "max": 12,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "B": "b1-b2",
++              "C": "c1-c2",
++              "nb": "-b2",
++              "nc": "-c2"
++            },
++            "constraints": [
++              "B!=0",
++              "C!=0"
++            ]
++          },
++          "solutionReview": {
++            "headline": "Subtracting a polynomial changes the sign of each of its terms.",
++            "reasoning": [
++              "Rewrite the subtraction as adding ${{nb|coef}}x{{nc|term}}$.",
++              "The $x$ terms combine to ${{B|coef}}x$. The constants combine to ${{C}}$."
++            ],
++            "answerSummary": "${{B|coef}}x{{C|term}}$"
++          },
++          "attemptFeedback": [
++            "Check the sign of both terms in the second set of parentheses."
++          ],
++          "supportHints": [
++            "The minus sign applies to every term in the second parentheses. Rewrite those terms first."
++          ]
++        },
++        {
++          "coverageKey": "subtract-d2b3-quadratic-minus-linear",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "Subtract and simplify: $({{a|coef}}x^2{{b1|xterm}}{{c1|term}})-({{b2|coef}}x{{c2|term}})$.",
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Simplified polynomial",
++              "inputProfile": "expression",
++              "expected": "{{a}}x^2{{B|signed}}x{{C|signed}}"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "a": {
++                "type": "int",
++                "min": 2,
++                "max": 7
++              },
++              "b1": {
++                "type": "int",
++                "min": -8,
++                "max": 8,
++                "exclude": [
++                  0
++                ]
++              },
++              "b2": {
++                "type": "int",
++                "min": -8,
++                "max": 8,
++                "exclude": [
++                  0
++                ]
++              },
++              "c1": {
++                "type": "int",
++                "min": -10,
++                "max": 10,
++                "exclude": [
++                  0
++                ]
++              },
++              "c2": {
++                "type": "int",
++                "min": -10,
++                "max": 10,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "B": "b1-b2",
++              "C": "c1-c2",
++              "nb": "-b2",
++              "nc": "-c2"
++            },
++            "constraints": [
++              "B!=0",
++              "C!=0"
++            ]
++          },
++          "solutionReview": {
++            "headline": "Subtracting a polynomial changes the sign of each of its terms.",
++            "reasoning": [
++              "Rewrite the subtraction as adding ${{nb|coef}}x{{nc|term}}$.",
++              "The second polynomial has no $x^2$ term, so ${{a|coef}}x^2$ stays as it is.",
++              "The $x$ terms combine to ${{B|coef}}x$. The constants combine to ${{C}}$."
++            ],
++            "answerSummary": "${{a|coef}}x^2{{B|xterm}}{{C|term}}$"
++          },
++          "attemptFeedback": [
++            "Check the signs you used for the second polynomial. Then check which terms have a partner."
++          ],
++          "supportHints": [
++            "The minus sign applies to every term in the second parentheses. Rewrite those terms first."
++          ]
++        }
++      ]
++    },
++    {
++      "id": "mm_A_10A_v2_perimeter-polynomials",
++      "active": true,
++      "alignmentKeys": [
++        "texas:A.10A"
++      ],
++      "courseId": "algebra1",
++      "familyId": "mathmaster:A.10A:v2-perimeter-polynomials",
++      "familyVersion": 3,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 3,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "A.10A",
++      "taskType": "application",
++      "representation": "context",
++      "prompt": "A rectangular garden has length ${{a}}x{{b|signed}}$ meters and width ${{c}}x{{d|signed}}$ meters. Write a simplified polynomial for its perimeter.",
++      "responseFields": [
+         {
+           "id": "answer",
+           "label": "Perimeter polynomial",
+@@ -23865,6 +24344,95 @@
+               "sum!=0"
+             ]
+           }
++        },
++        {
++          "coverageKey": "multiply-d2b4-quadratic-times-quadratic",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 4,
++          "taskType": "procedural",
++          "prompt": "Multiply and simplify: $(x^2{{p|xterm}}{{q|term}})({{a|coef}}x^2{{r|xterm}}{{s|term}})$. Write the powers of $x$ in order, highest first.",
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Expanded polynomial",
++              "inputProfile": "expression",
++              "expected": "{{a}}x^4{{B|signed}}x^3{{C|signed}}x^2{{D|signed}}x{{F|signed}}"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "a": {
++                "type": "int",
++                "min": 2,
++                "max": 4
++              },
++              "p": {
++                "type": "int",
++                "min": -4,
++                "max": 4,
++                "exclude": [
++                  0
++                ]
++              },
++              "q": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  0
++                ]
++              },
++              "r": {
++                "type": "int",
++                "min": -4,
++                "max": 4,
++                "exclude": [
++                  0
++                ]
++              },
++              "s": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "B": "r+a*p",
++              "C": "s+p*r+a*q",
++              "D": "p*s+q*r",
++              "F": "q*s",
++              "pa": "a*p",
++              "pr": "p*r",
++              "ps": "p*s",
++              "qa": "a*q",
++              "qr": "q*r"
++            },
++            "constraints": [
++              "B!=0",
++              "C!=0",
++              "D!=0"
++            ]
++          },
++          "solutionReview": {
++            "headline": "Each term of the first polynomial multiplies each term of the second.",
++            "reasoning": [
++              "$x^2$ gives ${{a|coef}}x^4{{r|xterm}}^3{{s|xterm}}^2$.",
++              "${{p|coef}}x$ gives ${{pa|coef}}x^3{{pr|xterm}}^2{{ps|xterm}}$.",
++              "The constant {{q}} gives ${{qa|coef}}x^2{{qr|xterm}}{{F|term}}$.",
++              "Add the three rows, one power of $x$ at a time."
++            ],
++            "answerSummary": "${{a|coef}}x^4{{B|xterm}}^3{{C|xterm}}^2{{D|xterm}}{{F|term}}$"
++          },
++          "attemptFeedback": [
++            "There are nine products before you combine. Did you find all nine?"
++          ],
++          "supportHints": [
++            "Multiply the whole second polynomial by one term of the first. Write that row, then do the next term."
++          ]
+         }
+       ]
+     },
+@@ -23997,19 +24565,165 @@
+               0
+             ]
+           },
+-          "q": {
+-            "type": "int",
+-            "min": -8,
+-            "max": 8,
+-            "exclude": [
+-              0
+-            ]
+-          }
+-        },
+-        "constraints": [
+-          "p != q"
+-        ]
+-      }
++          "q": {
++            "type": "int",
++            "min": -8,
++            "max": 8,
++            "exclude": [
++              0
++            ]
++          }
++        },
++        "constraints": [
++          "p != q"
++        ]
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d2b3",
++          "dok": 2,
++          "difficultyBand": 3
++        },
++        {
++          "coverageKey": "divide-d2b3-linear-by-linear",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "Divide $({{A|coef}}x{{B|term}})\\div({{a|coef}}x{{b|term}})$. The divisor is not 0. Write the quotient.",
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Quotient",
++              "inputProfile": "number",
++              "expected": "{{q}}"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "a": {
++                "type": "int",
++                "min": 1,
++                "max": 5
++              },
++              "b": {
++                "type": "int",
++                "min": -7,
++                "max": 7,
++                "exclude": [
++                  0
++                ]
++              },
++              "q": {
++                "type": "int",
++                "min": -6,
++                "max": 6,
++                "exclude": [
++                  -1,
++                  0,
++                  1
++                ]
++              }
++            },
++            "derived": {
++              "A": "q*a",
++              "B": "q*b"
++            },
++            "constraints": [
++              "gcd(a,abs(b)) == 1"
++            ]
++          },
++          "solutionReview": {
++            "headline": "The dividend is a number times the divisor.",
++            "reasoning": [
++              "Factor {{q}} from the dividend: ${{A|coef}}x{{B|term}}={{q}}({{a|coef}}x{{b|term}})$.",
++              "The common factor $({{a|coef}}x{{b|term}})$ divides to 1."
++            ],
++            "answerSummary": "${{q}}$"
++          },
++          "attemptFeedback": [
++            "Multiply your quotient by the divisor. Do you get both terms of the dividend?"
++          ],
++          "supportHints": [
++            "Compare the $x$ terms first. What number times the divisor gives the dividend?"
++          ]
++        },
++        {
++          "coverageKey": "divide-d2b3-quadratic-by-quadratic",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "Divide $({{a|coef}}x^2{{b|xterm}}{{c|term}})\\div(x^2{{d|term}})$. Give the quotient and the remainder.",
++          "responseFields": [
++            {
++              "id": "quotient",
++              "label": "Quotient",
++              "inputProfile": "number",
++              "expected": "{{a}}"
++            },
++            {
++              "id": "remainder",
++              "label": "Remainder",
++              "inputProfile": "expression",
++              "expected": "{{b}}x{{R|signed}}"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "a": {
++                "type": "int",
++                "min": 2,
++                "max": 7
++              },
++              "b": {
++                "type": "int",
++                "min": -9,
++                "max": 9,
++                "exclude": [
++                  0
++                ]
++              },
++              "c": {
++                "type": "int",
++                "min": -12,
++                "max": 12,
++                "exclude": [
++                  0
++                ]
++              },
++              "d": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "ad": "a*d",
++              "R": "c-a*d"
++            },
++            "constraints": [
++              "R!=0"
++            ]
++          },
++          "solutionReview": {
++            "headline": "Divide the first terms, multiply back, and subtract.",
++            "reasoning": [
++              "${{a|coef}}x^2\\div x^2={{a}}$, so the quotient is {{a}}.",
++              "Multiply back: ${{a}}(x^2{{d|term}})={{a|coef}}x^2{{ad|term}}$.",
++              "Subtract that from the dividend. What is left is ${{b|coef}}x{{R|term}}$. Its power of $x$ is below 2, so the division stops."
++            ],
++            "answerSummary": "Quotient ${{a}}$, remainder ${{b|coef}}x{{R|term}}$"
++          },
++          "attemptFeedback": [
++            "Check: quotient times divisor, plus remainder, should equal the dividend."
++          ],
++          "supportHints": [
++            "How many times does the first term of the divisor go into the first term of the dividend? Multiply the whole divisor by that number, then subtract."
++          ]
++        }
++      ]
+     },
+     {
+       "id": "mm_A_10C_v2_context-cost-per-unit",
+@@ -24564,7 +25278,74 @@
+         "constraints": [
+           "B!=0"
+         ]
+-      }
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d1b2",
++          "dok": 1,
++          "difficultyBand": 2
++        },
++        {
++          "coverageKey": "distribute-d1b2-number-times-linear",
++          "active": false,
++          "dok": 1,
++          "difficultyBand": 2,
++          "prompt": "Use the distributive property to rewrite ${{k}}({{a|coef}}x{{b|term}})$ without parentheses.",
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Expression without parentheses",
++              "inputProfile": "expression",
++              "expected": "{{A}}x{{B|signed}}"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "k": {
++                "type": "int",
++                "min": -9,
++                "max": 9,
++                "exclude": [
++                  -1,
++                  0,
++                  1
++                ]
++              },
++              "a": {
++                "type": "int",
++                "min": 1,
++                "max": 8
++              },
++              "b": {
++                "type": "int",
++                "min": -9,
++                "max": 9,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "A": "k*a",
++              "B": "k*b"
++            }
++          },
++          "solutionReview": {
++            "headline": "The outside number multiplies both terms.",
++            "reasoning": [
++              "Multiply the $x$ term by {{k}} to get ${{A|coef}}x$.",
++              "Multiply {{b}} by {{k}} to get {{B}}."
++            ],
++            "answerSummary": "${{A|coef}}x{{B|term}}$"
++          },
++          "attemptFeedback": [
++            "Did the outside number multiply both terms? Check each sign."
++          ],
++          "supportHints": [
++            "There are two terms inside the parentheses. The number outside multiplies each one."
++          ]
++        }
++      ]
+     },
+     {
+       "id": "mm_A_10D_v2_factor-gcf",
+@@ -25219,7 +26000,86 @@
+           "p != q",
+           "p+q != 0"
+         ]
+-      }
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d1b2",
++          "dok": 1,
++          "difficultyBand": 2
++        },
++        {
++          "coverageKey": "factor-d2b3-leading-coefficient-above-one",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "Factor ${{a}}x^2{{sum|xterm}}{{prod|term}}$ completely. Use a positive number in front of $x$ in each factor.",
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Factored expression",
++              "inputProfile": "expression",
++              "expected": "({{a}}x{{p|signed}})(x{{q|signed}})",
++              "accepted": [
++                "(x{{q|signed}})({{a}}x{{p|signed}})"
++              ]
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "a": {
++                "type": "choice",
++                "values": [
++                  2,
++                  3,
++                  5
++                ]
++              },
++              "p": {
++                "type": "int",
++                "min": -7,
++                "max": 7,
++                "exclude": [
++                  0
++                ]
++              },
++              "q": {
++                "type": "int",
++                "min": -6,
++                "max": 6,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "sum": "a*q+p",
++              "prod": "p*q",
++              "m1": "a*q",
++              "ac": "a*p*q"
++            },
++            "constraints": [
++              "gcd(a,abs(p)) == 1",
++              "sum != 0",
++              "m1 != p"
++            ]
++          },
++          "solutionReview": {
++            "headline": "Split the middle term, then group.",
++            "reasoning": [
++              "Multiply the first number by the constant: ${{a}}\\cdot({{prod}})={{ac}}$.",
++              "Two numbers that multiply to {{ac}} and add to {{sum}} are {{m1}} and {{p}}.",
++              "Write ${{a}}x^2{{m1|xterm}}{{p|xterm}}{{prod|term}}$. Group the terms and factor out $(x{{q|term}})$."
++            ],
++            "answerSummary": "$({{a}}x{{p|term}})(x{{q|term}})$"
++          },
++          "attemptFeedback": [
++            "Multiply your two factors. Does the middle term match?"
++          ],
++          "supportHints": [
++            "Multiply the first number by the constant. Look for two numbers with that product that add to the middle number."
++          ]
++        }
++      ]
+     },
+     {
+       "id": "mm_A_10E_v2_factor-perfect-square",
+@@ -25796,7 +26656,94 @@
+         "derived": {
+           "sq": "a*a"
+         }
+-      }
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d1b2",
++          "dok": 1,
++          "difficultyBand": 2
++        },
++        {
++          "coverageKey": "decide-d2b3-is-it-a-difference-of-squares",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "A difference of two squares has the form $(mx)^2-n^2$, where $m$ and $n$ are positive whole numbers. Which binomial can be written this way? Then factor it.",
++          "responseFields": [
++            {
++              "id": "which",
++              "label": "Which binomial is a difference of two squares?",
++              "inputProfile": "choice",
++              "choices": [
++                {
++                  "id": "difference",
++                  "label": "${{Msq|coef}}x^2-{{Nsq}}$"
++                },
++                {
++                  "id": "sum",
++                  "label": "${{Msq|coef}}x^2+{{Nsq}}$"
++                },
++                {
++                  "id": "constant",
++                  "label": "${{Msq|coef}}x^2-{{notN}}$"
++                },
++                {
++                  "id": "coefficient",
++                  "label": "${{notM}}x^2-{{Nsq}}$"
++                }
++              ],
++              "expected": "difference"
++            },
++            {
++              "id": "answer",
++              "label": "Factored form",
++              "inputProfile": "expression",
++              "expected": "({{m}}x-{{n}})({{m}}x+{{n}})",
++              "accepted": [
++                "({{m}}x+{{n}})({{m}}x-{{n}})"
++              ]
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "m": {
++                "type": "int",
++                "min": 1,
++                "max": 5
++              },
++              "n": {
++                "type": "int",
++                "min": 2,
++                "max": 11
++              }
++            },
++            "derived": {
++              "Msq": "m*m",
++              "Nsq": "n*n",
++              "notN": "n*n+2",
++              "notM": "m*m+1"
++            },
++            "constraints": [
++              "gcd(m,n) == 1"
++            ]
++          },
++          "solutionReview": {
++            "headline": "Check three things: two squares, and a minus sign between them.",
++            "reasoning": [
++              "${{Msq|coef}}x^2=({{m|coef}}x)^2$ and ${{Nsq}}={{n}}^2$, with a minus sign between them.",
++              "${{Msq|coef}}x^2+{{Nsq}}$ has a plus sign, so it is a sum.",
++              "{{notN}} and {{notM}} are not squares of whole numbers."
++            ],
++            "answerSummary": "${{Msq|coef}}x^2-{{Nsq}}=({{m|coef}}x-{{n}})({{m|coef}}x+{{n}})$"
++          },
++          "attemptFeedback": [
++            "Test each number: is it a whole number times itself? Then look at the sign."
++          ],
++          "supportHints": [
++            "Look at the number in front of $x^2$, the last number, and the sign between them. All three must fit the form."
++          ]
++        }
++      ]
+     },
+     {
+       "id": "mm_A_10F_v2_factor-coefficient-difference-squares",
+@@ -29207,7 +30154,86 @@
+           "a4": "a1*r*r*r",
+           "a5": "a1*r*r*r*r"
+         }
+-      }
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d2b3",
++          "dok": 2,
++          "difficultyBand": 3
++        },
++        {
++          "coverageKey": "function-form-d2b3-geometric-recursion",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "representation": "symbolic",
++          "prompt": "A geometric sequence is given by a recursive rule in function form. Use the rule to find $f(2)$ and $f(4)$.",
++          "stimulus": {
++            "kind": "steps",
++            "title": "Recursive rule",
++            "steps": [
++              {
++                "id": "first",
++                "label": "First term",
++                "work": "$f(1)={{a1}}$"
++              },
++              {
++                "id": "rule",
++                "label": "Rule for each later term",
++                "work": "$f(n)={{r}}\\cdot f(n-1)$"
++              }
++            ]
++          },
++          "responseFields": [
++            {
++              "id": "term2",
++              "label": "$f(2)$",
++              "inputProfile": "number",
++              "expected": "{{a2}}"
++            },
++            {
++              "id": "term4",
++              "label": "$f(4)$",
++              "inputProfile": "number",
++              "expected": "{{a4}}"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "a1": {
++                "type": "int",
++                "min": 1,
++                "max": 9
++              },
++              "r": {
++                "type": "int",
++                "min": 2,
++                "max": 5
++              }
++            },
++            "derived": {
++              "a2": "a1*r",
++              "a3": "a2*r",
++              "a4": "a3*r"
++            }
++          },
++          "solutionReview": {
++            "headline": "Each term is the term before it times the same number.",
++            "reasoning": [
++              "$f(2)={{r}}\\cdot f(1)={{r}}\\cdot {{a1}}={{a2}}$.",
++              "$f(3)={{r}}\\cdot f(2)={{a3}}$.",
++              "$f(4)={{r}}\\cdot f(3)={{a4}}$."
++            ],
++            "answerSummary": "$f(2)={{a2}}$ and $f(4)={{a4}}$"
++          },
++          "attemptFeedback": [
++            "Find the terms in order. You need $f(3)$ before you can find $f(4)$."
++          ],
++          "supportHints": [
++            "In the rule, $f(n-1)$ means the term just before $f(n)$. Put $n=2$ into the rule first."
++          ]
++        }
++      ]
+     },
+     {
+       "id": "mm_A_12C_v2_error-term-number-as-value",
+diff --git a/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json b/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
+index 2cf8e2f4e..54fc8b43e 100644
+--- a/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
+@@ -17169,6 +17169,96 @@
+           "inputProfile": "number",
+           "expected": "{{r2}}"
+         }
++      ],
++      "variants": [
++        {
++          "coverageKey": "core-d1b2",
++          "dok": 1,
++          "difficultyBand": 2
++        },
++        {
++          "coverageKey": "describe-d2b3-factor-and-zero",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "representation": "verbal",
++          "prompt": "A quadratic function is $f(x)={{r1|xshift}}{{r2|xshift}}$. Choose the sentence that describes how the factor ${{r1|xshift}}$ and a zero of $f$ are related. Then give the zero that comes from the other factor.",
++          "responseFields": [
++            {
++              "id": "relationship",
++              "label": "How are the factor and the zero related?",
++              "inputProfile": "choice",
++              "choices": [
++                {
++                  "id": "zero",
++                  "label": "The factor equals 0 when $x={{r1}}$, so $f({{r1}})=0$ and {{r1}} is a zero."
++                },
++                {
++                  "id": "sign",
++                  "label": "The factor equals 0 when $x={{n1}}$, so $f({{n1}})=0$ and {{n1}} is a zero."
++                },
++                {
++                  "id": "at-zero",
++                  "label": "The factor equals {{n1}} when $x=0$, so {{n1}} is a zero."
++                },
++                {
++                  "id": "height",
++                  "label": "The factor shows that $f(0)={{r1}}$, so {{r1}} is a zero."
++                }
++              ],
++              "expected": "zero"
++            },
++            {
++              "id": "other",
++              "label": "Zero from the other factor",
++              "inputProfile": "number",
++              "expected": "{{r2}}"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "r1": {
++                "type": "int",
++                "min": -8,
++                "max": 8,
++                "exclude": [
++                  0
++                ]
++              },
++              "r2": {
++                "type": "int",
++                "min": -8,
++                "max": 8,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "n1": "-r1"
++            },
++            "constraints": [
++              "r1 != r2",
++              "r1+r2 != 0",
++              "r2 != 1"
++            ]
++          },
++          "solutionReview": {
++            "headline": "An x-value that makes one factor 0 makes the whole product 0.",
++            "reasoning": [
++              "${{r1|xshift}}$ is 0 when $x={{r1}}$. Then $f({{r1}})$ is 0 times a number, which is 0.",
++              "In the same way, ${{r2|xshift}}$ is 0 when $x={{r2}}$.",
++              "So each factor $(x-r)$ gives the zero $r$."
++            ],
++            "answerSummary": "The factor ${{r1|xshift}}$ gives the zero {{r1}}. The other zero is {{r2}}."
++          },
++          "attemptFeedback": [
++            "Put the x-value from your sentence into the factor. Is the result 0?"
++          ],
++          "supportHints": [
++            "A zero is an x-value that makes $f(x)$ equal 0. When is a product equal to 0?"
++          ]
++        }
+       ]
+     },
+     {
+@@ -17793,6 +17883,78 @@
+               }
+             }
+           }
++        },
++        {
++          "coverageKey": "input-d2b3-multiplied-by-b",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "The graph of $y=x^2$ changes to the graph of $y=({{b}}x)^2$. The parent graph passes through $({{p}},{{height}})$. Find the positive $x$-value where the new graph has the same height. Then describe the change.",
++          "responseFields": [
++            {
++              "id": "x",
++              "label": "Positive x-value on the new graph",
++              "inputProfile": "number",
++              "expected": "{{m}}"
++            },
++            {
++              "id": "effect",
++              "label": "How does the graph change?",
++              "inputProfile": "choice",
++              "choices": [
++                {
++                  "id": "closer",
++                  "label": "Each point moves to $\\frac{1}{{{b}}}$ of its distance from the y-axis."
++                },
++                {
++                  "id": "farther",
++                  "label": "Each point moves to {{b}} times its distance from the y-axis."
++                },
++                {
++                  "id": "right",
++                  "label": "Each point moves right {{b}} units."
++                },
++                {
++                  "id": "left",
++                  "label": "Each point moves left {{b}} units."
++                }
++              ],
++              "expected": "closer"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "b": {
++                "type": "int",
++                "min": 2,
++                "max": 5
++              },
++              "m": {
++                "type": "int",
++                "min": 1,
++                "max": 6
++              }
++            },
++            "derived": {
++              "p": "b*m",
++              "height": "p*p"
++            }
++          },
++          "solutionReview": {
++            "headline": "Multiplying the input by a number above 1 makes the parabola narrower.",
++            "reasoning": [
++              "The new graph has height {{height}} when ${{b}}x={{p}}$, so $x={{m}}$.",
++              "The parent needs $x={{p}}$ for that height. The new graph needs only ${{p}}\\div{{b}}={{m}}$.",
++              "So each point is $\\frac{1}{{{b}}}$ as far from the y-axis. The vertex stays at $(0,0)$."
++            ],
++            "answerSummary": "$x={{m}}$; each point is $\\frac{1}{{{b}}}$ as far from the y-axis"
++          },
++          "attemptFeedback": [
++            "Put your x-value into the new rule. Do you get the same height as the parent point?"
++          ],
++          "supportHints": [
++            "The heights match when the numbers being squared match. What must the inside of the new rule equal?"
++          ]
+         }
+       ]
+     },
+@@ -20921,7 +21083,76 @@
+           "y1": "a*b",
+           "y2": "a*b*b"
+         }
+-      }
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d2b3",
++          "dok": 2,
++          "difficultyBand": 3
++        },
++        {
++          "coverageKey": "table-d2b3-decay-fraction-base",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "The table follows an exponential pattern. Write the complete equation in the form $y=ab^x$.",
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Exponential equation",
++              "inputProfile": "equation",
++              "expected": "y={{a}}(1/{{den}})^x",
++              "accepted": [
++                "y={{a}}(\\frac{1}{{{den}}})^x",
++                "y={{a}}({{dec}})^x",
++                "y={{a}}(0.{{tens}}{{ones}})^x",
++                "y={{a}}(.{{tens}}{{ones}})^x",
++                "f(x)={{a}}(1/{{den}})^x",
++                "f(x)={{a}}({{dec}})^x"
++              ]
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "den": {
++                "type": "choice",
++                "values": [
++                  2,
++                  4,
++                  5
++                ]
++              },
++              "y2": {
++                "type": "int",
++                "min": 2,
++                "max": 12
++              }
++            },
++            "derived": {
++              "y1": "y2*den",
++              "a": "y1*den",
++              "dec": "1/den",
++              "tens": "floor(10/den)",
++              "ones": "100/den-10*tens"
++            }
++          },
++          "solutionReview": {
++            "headline": "The value at zero is the starting value. Dividing outputs gives the base.",
++            "reasoning": [
++              "At $x=0$, $y={{a}}$, so the starting value is {{a}}.",
++              "Each output is the one before it times $\\frac{1}{{{den}}}$. For example, ${{y1}}\\div{{a}}=\\frac{1}{{{den}}}$.",
++              "The base is between 0 and 1, so the outputs go down."
++            ],
++            "answerSummary": "$y={{a}}\\left(\\frac{1}{{{den}}}\\right)^x$"
++          },
++          "attemptFeedback": [
++            "Put $x=1$ into your equation. Does it give the second output in the table?"
++          ],
++          "supportHints": [
++            "Divide one output by the output before it. The outputs go down, so expect a base less than one."
++          ]
++        }
++      ]
+     },
+     {
+       "id": "mm_A_9C_v2_error-linear-instead-exponential",
+@@ -22656,7 +22887,92 @@
+           "B!=0",
+           "C!=0"
+         ]
+-      }
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d1b2",
++          "dok": 1,
++          "difficultyBand": 2
++        },
++        {
++          "coverageKey": "add-d1b2-quadratic-plus-linear",
++          "active": false,
++          "dok": 1,
++          "difficultyBand": 2,
++          "prompt": "Add the polynomials and simplify: $({{a|coef}}x^2{{b1|xterm}}{{c1|term}})+({{b2|coef}}x{{c2|term}})$.",
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Simplified polynomial",
++              "inputProfile": "expression",
++              "expected": "{{a}}x^2{{B|signed}}x{{C|signed}}"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "a": {
++                "type": "int",
++                "min": 2,
++                "max": 7
++              },
++              "b1": {
++                "type": "int",
++                "min": -8,
++                "max": 8,
++                "exclude": [
++                  0
++                ]
++              },
++              "b2": {
++                "type": "int",
++                "min": -8,
++                "max": 8,
++                "exclude": [
++                  0
++                ]
++              },
++              "c1": {
++                "type": "int",
++                "min": -10,
++                "max": 10,
++                "exclude": [
++                  0
++                ]
++              },
++              "c2": {
++                "type": "int",
++                "min": -10,
++                "max": 10,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "B": "b1+b2",
++              "C": "c1+c2"
++            },
++            "constraints": [
++              "B!=0",
++              "C!=0"
++            ]
++          },
++          "solutionReview": {
++            "headline": "Only like terms combine.",
++            "reasoning": [
++              "The second polynomial has no $x^2$ term, so ${{a|coef}}x^2$ stays as it is.",
++              "The $x$ terms add to ${{B|coef}}x$. The constants add to ${{C}}$."
++            ],
++            "answerSummary": "${{a|coef}}x^2{{B|xterm}}{{C|term}}$"
++          },
++          "attemptFeedback": [
++            "Check which powers of $x$ appear in both polynomials. Only those terms combine."
++          ],
++          "supportHints": [
++            "Mark the terms that have the same power of $x$. Does every term have a partner?"
++          ]
++        }
++      ]
+     },
+     {
+       "id": "mm_A_10A_v2_subtract-quadratics",
+@@ -22741,27 +23057,190 @@
+           "B!=0",
+           "C!=0"
+         ]
+-      }
+-    },
+-    {
+-      "id": "mm_A_10A_v2_perimeter-polynomials",
+-      "active": true,
+-      "alignmentKeys": [
+-        "texas:A.10A"
+-      ],
+-      "courseId": "algebra1",
+-      "familyId": "mathmaster:A.10A:v2-perimeter-polynomials",
+-      "familyVersion": 3,
+-      "questionType": "response",
+-      "activityRole": "practice",
+-      "difficultyBand": 3,
+-      "dok": 2,
+-      "calculatorPolicy": "inherit",
+-      "assessedConstruct": "A.10A",
+-      "taskType": "application",
+-      "representation": "context",
+-      "prompt": "A rectangular garden has length ${{a}}x{{b|signed}}$ meters and width ${{c}}x{{d|signed}}$ meters. Write a simplified polynomial for its perimeter.",
+-      "responseFields": [
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d2b3",
++          "dok": 2,
++          "difficultyBand": 3
++        },
++        {
++          "coverageKey": "subtract-d2b3-linear-minus-linear",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "Subtract and simplify: $({{b1|coef}}x{{c1|term}})-({{b2|coef}}x{{c2|term}})$.",
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Simplified polynomial",
++              "inputProfile": "expression",
++              "expected": "{{B}}x{{C|signed}}"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "b1": {
++                "type": "int",
++                "min": -9,
++                "max": 9,
++                "exclude": [
++                  0
++                ]
++              },
++              "b2": {
++                "type": "int",
++                "min": -9,
++                "max": 9,
++                "exclude": [
++                  0
++                ]
++              },
++              "c1": {
++                "type": "int",
++                "min": -12,
++                "max": 12,
++                "exclude": [
++                  0
++                ]
++              },
++              "c2": {
++                "type": "int",
++                "min": -12,
++                "max": 12,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "B": "b1-b2",
++              "C": "c1-c2",
++              "nb": "-b2",
++              "nc": "-c2"
++            },
++            "constraints": [
++              "B!=0",
++              "C!=0"
++            ]
++          },
++          "solutionReview": {
++            "headline": "Subtracting a polynomial changes the sign of each of its terms.",
++            "reasoning": [
++              "Rewrite the subtraction as adding ${{nb|coef}}x{{nc|term}}$.",
++              "The $x$ terms combine to ${{B|coef}}x$. The constants combine to ${{C}}$."
++            ],
++            "answerSummary": "${{B|coef}}x{{C|term}}$"
++          },
++          "attemptFeedback": [
++            "Check the sign of both terms in the second set of parentheses."
++          ],
++          "supportHints": [
++            "The minus sign applies to every term in the second parentheses. Rewrite those terms first."
++          ]
++        },
++        {
++          "coverageKey": "subtract-d2b3-quadratic-minus-linear",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "Subtract and simplify: $({{a|coef}}x^2{{b1|xterm}}{{c1|term}})-({{b2|coef}}x{{c2|term}})$.",
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Simplified polynomial",
++              "inputProfile": "expression",
++              "expected": "{{a}}x^2{{B|signed}}x{{C|signed}}"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "a": {
++                "type": "int",
++                "min": 2,
++                "max": 7
++              },
++              "b1": {
++                "type": "int",
++                "min": -8,
++                "max": 8,
++                "exclude": [
++                  0
++                ]
++              },
++              "b2": {
++                "type": "int",
++                "min": -8,
++                "max": 8,
++                "exclude": [
++                  0
++                ]
++              },
++              "c1": {
++                "type": "int",
++                "min": -10,
++                "max": 10,
++                "exclude": [
++                  0
++                ]
++              },
++              "c2": {
++                "type": "int",
++                "min": -10,
++                "max": 10,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "B": "b1-b2",
++              "C": "c1-c2",
++              "nb": "-b2",
++              "nc": "-c2"
++            },
++            "constraints": [
++              "B!=0",
++              "C!=0"
++            ]
++          },
++          "solutionReview": {
++            "headline": "Subtracting a polynomial changes the sign of each of its terms.",
++            "reasoning": [
++              "Rewrite the subtraction as adding ${{nb|coef}}x{{nc|term}}$.",
++              "The second polynomial has no $x^2$ term, so ${{a|coef}}x^2$ stays as it is.",
++              "The $x$ terms combine to ${{B|coef}}x$. The constants combine to ${{C}}$."
++            ],
++            "answerSummary": "${{a|coef}}x^2{{B|xterm}}{{C|term}}$"
++          },
++          "attemptFeedback": [
++            "Check the signs you used for the second polynomial. Then check which terms have a partner."
++          ],
++          "supportHints": [
++            "The minus sign applies to every term in the second parentheses. Rewrite those terms first."
++          ]
++        }
++      ]
++    },
++    {
++      "id": "mm_A_10A_v2_perimeter-polynomials",
++      "active": true,
++      "alignmentKeys": [
++        "texas:A.10A"
++      ],
++      "courseId": "algebra1",
++      "familyId": "mathmaster:A.10A:v2-perimeter-polynomials",
++      "familyVersion": 3,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 3,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "A.10A",
++      "taskType": "application",
++      "representation": "context",
++      "prompt": "A rectangular garden has length ${{a}}x{{b|signed}}$ meters and width ${{c}}x{{d|signed}}$ meters. Write a simplified polynomial for its perimeter.",
++      "responseFields": [
+         {
+           "id": "answer",
+           "label": "Perimeter polynomial",
+@@ -23865,6 +24344,95 @@
+               "sum!=0"
+             ]
+           }
++        },
++        {
++          "coverageKey": "multiply-d2b4-quadratic-times-quadratic",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 4,
++          "taskType": "procedural",
++          "prompt": "Multiply and simplify: $(x^2{{p|xterm}}{{q|term}})({{a|coef}}x^2{{r|xterm}}{{s|term}})$. Write the powers of $x$ in order, highest first.",
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Expanded polynomial",
++              "inputProfile": "expression",
++              "expected": "{{a}}x^4{{B|signed}}x^3{{C|signed}}x^2{{D|signed}}x{{F|signed}}"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "a": {
++                "type": "int",
++                "min": 2,
++                "max": 4
++              },
++              "p": {
++                "type": "int",
++                "min": -4,
++                "max": 4,
++                "exclude": [
++                  0
++                ]
++              },
++              "q": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  0
++                ]
++              },
++              "r": {
++                "type": "int",
++                "min": -4,
++                "max": 4,
++                "exclude": [
++                  0
++                ]
++              },
++              "s": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "B": "r+a*p",
++              "C": "s+p*r+a*q",
++              "D": "p*s+q*r",
++              "F": "q*s",
++              "pa": "a*p",
++              "pr": "p*r",
++              "ps": "p*s",
++              "qa": "a*q",
++              "qr": "q*r"
++            },
++            "constraints": [
++              "B!=0",
++              "C!=0",
++              "D!=0"
++            ]
++          },
++          "solutionReview": {
++            "headline": "Each term of the first polynomial multiplies each term of the second.",
++            "reasoning": [
++              "$x^2$ gives ${{a|coef}}x^4{{r|xterm}}^3{{s|xterm}}^2$.",
++              "${{p|coef}}x$ gives ${{pa|coef}}x^3{{pr|xterm}}^2{{ps|xterm}}$.",
++              "The constant {{q}} gives ${{qa|coef}}x^2{{qr|xterm}}{{F|term}}$.",
++              "Add the three rows, one power of $x$ at a time."
++            ],
++            "answerSummary": "${{a|coef}}x^4{{B|xterm}}^3{{C|xterm}}^2{{D|xterm}}{{F|term}}$"
++          },
++          "attemptFeedback": [
++            "There are nine products before you combine. Did you find all nine?"
++          ],
++          "supportHints": [
++            "Multiply the whole second polynomial by one term of the first. Write that row, then do the next term."
++          ]
+         }
+       ]
+     },
+@@ -23997,19 +24565,165 @@
+               0
+             ]
+           },
+-          "q": {
+-            "type": "int",
+-            "min": -8,
+-            "max": 8,
+-            "exclude": [
+-              0
+-            ]
+-          }
+-        },
+-        "constraints": [
+-          "p != q"
+-        ]
+-      }
++          "q": {
++            "type": "int",
++            "min": -8,
++            "max": 8,
++            "exclude": [
++              0
++            ]
++          }
++        },
++        "constraints": [
++          "p != q"
++        ]
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d2b3",
++          "dok": 2,
++          "difficultyBand": 3
++        },
++        {
++          "coverageKey": "divide-d2b3-linear-by-linear",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "Divide $({{A|coef}}x{{B|term}})\\div({{a|coef}}x{{b|term}})$. The divisor is not 0. Write the quotient.",
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Quotient",
++              "inputProfile": "number",
++              "expected": "{{q}}"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "a": {
++                "type": "int",
++                "min": 1,
++                "max": 5
++              },
++              "b": {
++                "type": "int",
++                "min": -7,
++                "max": 7,
++                "exclude": [
++                  0
++                ]
++              },
++              "q": {
++                "type": "int",
++                "min": -6,
++                "max": 6,
++                "exclude": [
++                  -1,
++                  0,
++                  1
++                ]
++              }
++            },
++            "derived": {
++              "A": "q*a",
++              "B": "q*b"
++            },
++            "constraints": [
++              "gcd(a,abs(b)) == 1"
++            ]
++          },
++          "solutionReview": {
++            "headline": "The dividend is a number times the divisor.",
++            "reasoning": [
++              "Factor {{q}} from the dividend: ${{A|coef}}x{{B|term}}={{q}}({{a|coef}}x{{b|term}})$.",
++              "The common factor $({{a|coef}}x{{b|term}})$ divides to 1."
++            ],
++            "answerSummary": "${{q}}$"
++          },
++          "attemptFeedback": [
++            "Multiply your quotient by the divisor. Do you get both terms of the dividend?"
++          ],
++          "supportHints": [
++            "Compare the $x$ terms first. What number times the divisor gives the dividend?"
++          ]
++        },
++        {
++          "coverageKey": "divide-d2b3-quadratic-by-quadratic",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "Divide $({{a|coef}}x^2{{b|xterm}}{{c|term}})\\div(x^2{{d|term}})$. Give the quotient and the remainder.",
++          "responseFields": [
++            {
++              "id": "quotient",
++              "label": "Quotient",
++              "inputProfile": "number",
++              "expected": "{{a}}"
++            },
++            {
++              "id": "remainder",
++              "label": "Remainder",
++              "inputProfile": "expression",
++              "expected": "{{b}}x{{R|signed}}"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "a": {
++                "type": "int",
++                "min": 2,
++                "max": 7
++              },
++              "b": {
++                "type": "int",
++                "min": -9,
++                "max": 9,
++                "exclude": [
++                  0
++                ]
++              },
++              "c": {
++                "type": "int",
++                "min": -12,
++                "max": 12,
++                "exclude": [
++                  0
++                ]
++              },
++              "d": {
++                "type": "int",
++                "min": -5,
++                "max": 5,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "ad": "a*d",
++              "R": "c-a*d"
++            },
++            "constraints": [
++              "R!=0"
++            ]
++          },
++          "solutionReview": {
++            "headline": "Divide the first terms, multiply back, and subtract.",
++            "reasoning": [
++              "${{a|coef}}x^2\\div x^2={{a}}$, so the quotient is {{a}}.",
++              "Multiply back: ${{a}}(x^2{{d|term}})={{a|coef}}x^2{{ad|term}}$.",
++              "Subtract that from the dividend. What is left is ${{b|coef}}x{{R|term}}$. Its power of $x$ is below 2, so the division stops."
++            ],
++            "answerSummary": "Quotient ${{a}}$, remainder ${{b|coef}}x{{R|term}}$"
++          },
++          "attemptFeedback": [
++            "Check: quotient times divisor, plus remainder, should equal the dividend."
++          ],
++          "supportHints": [
++            "How many times does the first term of the divisor go into the first term of the dividend? Multiply the whole divisor by that number, then subtract."
++          ]
++        }
++      ]
+     },
+     {
+       "id": "mm_A_10C_v2_context-cost-per-unit",
+@@ -24564,7 +25278,74 @@
+         "constraints": [
+           "B!=0"
+         ]
+-      }
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d1b2",
++          "dok": 1,
++          "difficultyBand": 2
++        },
++        {
++          "coverageKey": "distribute-d1b2-number-times-linear",
++          "active": false,
++          "dok": 1,
++          "difficultyBand": 2,
++          "prompt": "Use the distributive property to rewrite ${{k}}({{a|coef}}x{{b|term}})$ without parentheses.",
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Expression without parentheses",
++              "inputProfile": "expression",
++              "expected": "{{A}}x{{B|signed}}"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "k": {
++                "type": "int",
++                "min": -9,
++                "max": 9,
++                "exclude": [
++                  -1,
++                  0,
++                  1
++                ]
++              },
++              "a": {
++                "type": "int",
++                "min": 1,
++                "max": 8
++              },
++              "b": {
++                "type": "int",
++                "min": -9,
++                "max": 9,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "A": "k*a",
++              "B": "k*b"
++            }
++          },
++          "solutionReview": {
++            "headline": "The outside number multiplies both terms.",
++            "reasoning": [
++              "Multiply the $x$ term by {{k}} to get ${{A|coef}}x$.",
++              "Multiply {{b}} by {{k}} to get {{B}}."
++            ],
++            "answerSummary": "${{A|coef}}x{{B|term}}$"
++          },
++          "attemptFeedback": [
++            "Did the outside number multiply both terms? Check each sign."
++          ],
++          "supportHints": [
++            "There are two terms inside the parentheses. The number outside multiplies each one."
++          ]
++        }
++      ]
+     },
+     {
+       "id": "mm_A_10D_v2_factor-gcf",
+@@ -25219,7 +26000,86 @@
+           "p != q",
+           "p+q != 0"
+         ]
+-      }
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d1b2",
++          "dok": 1,
++          "difficultyBand": 2
++        },
++        {
++          "coverageKey": "factor-d2b3-leading-coefficient-above-one",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "Factor ${{a}}x^2{{sum|xterm}}{{prod|term}}$ completely. Use a positive number in front of $x$ in each factor.",
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Factored expression",
++              "inputProfile": "expression",
++              "expected": "({{a}}x{{p|signed}})(x{{q|signed}})",
++              "accepted": [
++                "(x{{q|signed}})({{a}}x{{p|signed}})"
++              ]
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "a": {
++                "type": "choice",
++                "values": [
++                  2,
++                  3,
++                  5
++                ]
++              },
++              "p": {
++                "type": "int",
++                "min": -7,
++                "max": 7,
++                "exclude": [
++                  0
++                ]
++              },
++              "q": {
++                "type": "int",
++                "min": -6,
++                "max": 6,
++                "exclude": [
++                  0
++                ]
++              }
++            },
++            "derived": {
++              "sum": "a*q+p",
++              "prod": "p*q",
++              "m1": "a*q",
++              "ac": "a*p*q"
++            },
++            "constraints": [
++              "gcd(a,abs(p)) == 1",
++              "sum != 0",
++              "m1 != p"
++            ]
++          },
++          "solutionReview": {
++            "headline": "Split the middle term, then group.",
++            "reasoning": [
++              "Multiply the first number by the constant: ${{a}}\\cdot({{prod}})={{ac}}$.",
++              "Two numbers that multiply to {{ac}} and add to {{sum}} are {{m1}} and {{p}}.",
++              "Write ${{a}}x^2{{m1|xterm}}{{p|xterm}}{{prod|term}}$. Group the terms and factor out $(x{{q|term}})$."
++            ],
++            "answerSummary": "$({{a}}x{{p|term}})(x{{q|term}})$"
++          },
++          "attemptFeedback": [
++            "Multiply your two factors. Does the middle term match?"
++          ],
++          "supportHints": [
++            "Multiply the first number by the constant. Look for two numbers with that product that add to the middle number."
++          ]
++        }
++      ]
+     },
+     {
+       "id": "mm_A_10E_v2_factor-perfect-square",
+@@ -25796,7 +26656,94 @@
+         "derived": {
+           "sq": "a*a"
+         }
+-      }
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d1b2",
++          "dok": 1,
++          "difficultyBand": 2
++        },
++        {
++          "coverageKey": "decide-d2b3-is-it-a-difference-of-squares",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "prompt": "A difference of two squares has the form $(mx)^2-n^2$, where $m$ and $n$ are positive whole numbers. Which binomial can be written this way? Then factor it.",
++          "responseFields": [
++            {
++              "id": "which",
++              "label": "Which binomial is a difference of two squares?",
++              "inputProfile": "choice",
++              "choices": [
++                {
++                  "id": "difference",
++                  "label": "${{Msq|coef}}x^2-{{Nsq}}$"
++                },
++                {
++                  "id": "sum",
++                  "label": "${{Msq|coef}}x^2+{{Nsq}}$"
++                },
++                {
++                  "id": "constant",
++                  "label": "${{Msq|coef}}x^2-{{notN}}$"
++                },
++                {
++                  "id": "coefficient",
++                  "label": "${{notM}}x^2-{{Nsq}}$"
++                }
++              ],
++              "expected": "difference"
++            },
++            {
++              "id": "answer",
++              "label": "Factored form",
++              "inputProfile": "expression",
++              "expected": "({{m}}x-{{n}})({{m}}x+{{n}})",
++              "accepted": [
++                "({{m}}x+{{n}})({{m}}x-{{n}})"
++              ]
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "m": {
++                "type": "int",
++                "min": 1,
++                "max": 5
++              },
++              "n": {
++                "type": "int",
++                "min": 2,
++                "max": 11
++              }
++            },
++            "derived": {
++              "Msq": "m*m",
++              "Nsq": "n*n",
++              "notN": "n*n+2",
++              "notM": "m*m+1"
++            },
++            "constraints": [
++              "gcd(m,n) == 1"
++            ]
++          },
++          "solutionReview": {
++            "headline": "Check three things: two squares, and a minus sign between them.",
++            "reasoning": [
++              "${{Msq|coef}}x^2=({{m|coef}}x)^2$ and ${{Nsq}}={{n}}^2$, with a minus sign between them.",
++              "${{Msq|coef}}x^2+{{Nsq}}$ has a plus sign, so it is a sum.",
++              "{{notN}} and {{notM}} are not squares of whole numbers."
++            ],
++            "answerSummary": "${{Msq|coef}}x^2-{{Nsq}}=({{m|coef}}x-{{n}})({{m|coef}}x+{{n}})$"
++          },
++          "attemptFeedback": [
++            "Test each number: is it a whole number times itself? Then look at the sign."
++          ],
++          "supportHints": [
++            "Look at the number in front of $x^2$, the last number, and the sign between them. All three must fit the form."
++          ]
++        }
++      ]
+     },
+     {
+       "id": "mm_A_10F_v2_factor-coefficient-difference-squares",
+@@ -29207,7 +30154,86 @@
+           "a4": "a1*r*r*r",
+           "a5": "a1*r*r*r*r"
+         }
+-      }
++      },
++      "variants": [
++        {
++          "coverageKey": "core-d2b3",
++          "dok": 2,
++          "difficultyBand": 3
++        },
++        {
++          "coverageKey": "function-form-d2b3-geometric-recursion",
++          "active": false,
++          "dok": 2,
++          "difficultyBand": 3,
++          "representation": "symbolic",
++          "prompt": "A geometric sequence is given by a recursive rule in function form. Use the rule to find $f(2)$ and $f(4)$.",
++          "stimulus": {
++            "kind": "steps",
++            "title": "Recursive rule",
++            "steps": [
++              {
++                "id": "first",
++                "label": "First term",
++                "work": "$f(1)={{a1}}$"
++              },
++              {
++                "id": "rule",
++                "label": "Rule for each later term",
++                "work": "$f(n)={{r}}\\cdot f(n-1)$"
++              }
++            ]
++          },
++          "responseFields": [
++            {
++              "id": "term2",
++              "label": "$f(2)$",
++              "inputProfile": "number",
++              "expected": "{{a2}}"
++            },
++            {
++              "id": "term4",
++              "label": "$f(4)$",
++              "inputProfile": "number",
++              "expected": "{{a4}}"
++            }
++          ],
++          "generator": {
++            "parameters": {
++              "a1": {
++                "type": "int",
++                "min": 1,
++                "max": 9
++              },
++              "r": {
++                "type": "int",
++                "min": 2,
++                "max": 5
++              }
++            },
++            "derived": {
++              "a2": "a1*r",
++              "a3": "a2*r",
++              "a4": "a3*r"
++            }
++          },
++          "solutionReview": {
++            "headline": "Each term is the term before it times the same number.",
++            "reasoning": [
++              "$f(2)={{r}}\\cdot f(1)={{r}}\\cdot {{a1}}={{a2}}$.",
++              "$f(3)={{r}}\\cdot f(2)={{a3}}$.",
++              "$f(4)={{r}}\\cdot f(3)={{a4}}$."
++            ],
++            "answerSummary": "$f(2)={{a2}}$ and $f(4)={{a4}}$"
++          },
++          "attemptFeedback": [
++            "Find the terms in order. You need $f(3)$ before you can find $f(4)$."
++          ],
++          "supportHints": [
++            "In the rule, $f(n-1)$ means the term just before $f(n)$. Put $n=2$ into the rule first."
++          ]
++        }
++      ]
+     },
+     {
+       "id": "mm_A_12C_v2_error-term-number-as-value",
+diff --git a/src/platform/path/pathReleaseManifest.generated.js b/src/platform/path/pathReleaseManifest.generated.js
+index c7d86a10a..85102633c 100644
+--- a/src/platform/path/pathReleaseManifest.generated.js
++++ b/src/platform/path/pathReleaseManifest.generated.js
+@@ -10,14 +10,14 @@
+ // rather than silently publishing against stale assumptions.
+ 
+ export const DEPLOYED_COURSE_PATH_RELEASE = Object.freeze({
+-  releaseId: "course-path-v2-c0a60b63e28e2125",
+-  contentHash: "c0a60b63e28e212581adbc59a5391ad78d51fba10f684f0262701fb393d68b16",
++  releaseId: "course-path-v2-9ba12232de89d0e2",
++  contentHash: "9ba12232de89d0e22dce42419dcb676415bf2f12017b5a7ccc256d4702b1f891",
+   schemaVersion: 1,
+   compilerSchemaVersion: 2,
+   questionCount: 1161,
+   courses: Object.freeze(["grade6","grade7","grade8","algebra1","algebra2"]),
+   courseCounts: Object.freeze({"grade6":237,"grade7":212,"grade8":227,"algebra1":245,"algebra2":240}),
+-  builtAt: "2026-12-24T01:45:08.654Z",
++  builtAt: "2026-12-24T01:47:26.115Z",
+ });
+ 
+ export default DEPLOYED_COURSE_PATH_RELEASE;
+diff --git a/tests/platform/pathOffVersionsAlgebra1.test.mjs b/tests/platform/pathOffVersionsAlgebra1.test.mjs
+new file mode 100644
+index 000000000..f0cbcdcd3
+--- /dev/null
++++ b/tests/platform/pathOffVersionsAlgebra1.test.mjs
+@@ -0,0 +1,169 @@
++/*
++ * ALGEBRA I, THIRTEEN PARTS OF THE STATE STANDARDS: ONE NEW VERSION EACH, OFF.
++ *
++ * Ten parts had no question and three were partly covered. Each version is
++ * marked `active: false`, so no student draws one. This file marks each as it
++ * would be once it is on. Every right answer is worked here from the text the
++ * student reads, never from the stored key.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { evaluate } from 'mathjs';
++import { drawVersion, drawingFaults, hintsGivingAnswers, markBox, offVersions, sweepFindings } from './helpers/pathOffVersions.mjs';
++
++const DRAWS = 24;
++const versions = offVersions('algebra1');
++const POINTS = [-2.3, -1, 0.4, 1.7, 3];
++/** School writing to something mathjs can work out. */
++const plain = (text) => String(text).replace(/\\div/g, '/').replace(/\\cdot/g, '*').replace(/\\left|\\right/g, '').replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '($1/$2)').replace(/\s+/g, '').replace(/\)\(/g, ')*(').replace(/(\d)(?=[x(])/g, '$1*').replace(/x\(/g, 'x*(');
++const at = (text, x) => evaluate(plain(text), { x });
++const same = (left, right) => POINTS.every((x) => Math.abs(at(left, x) - at(right, x)) < 1e-7);
++const shown = (question, index = 0) => [...question.prompt.matchAll(/\$([^$]+)\$/g)][index][1];
++const choiceText = (field, id) => field.choices.find((choice) => choice.id === id).label.replace(/\$/g, '');
++/** The numbers in front of each power of x, found by working the expression out. */
++const coefficients = (text, degree) => {
++  const values = Array.from({ length: degree + 1 }, (unused, x) => at(text, x));
++  const found = [];
++  let rest = values;
++  // Newton's forward differences, then to powers of x.
++  const differences = [];
++  while (rest.length) { differences.push(rest[0]); rest = rest.slice(1).map((value, index) => value - rest[index]); }
++  let basis = [1];
++  const total = Array(degree + 1).fill(0);
++  differences.forEach((value, k) => {
++    basis.forEach((c, power) => { total[power] += value * c; });
++    const next = Array(basis.length + 1).fill(0);
++    basis.forEach((c, power) => { next[power + 1] += c / (k + 1); next[power] -= (c * k) / (k + 1); });
++    basis = next;
++  });
++  total.forEach((value) => found.push(Math.round(value * 1e6) / 1e6 || 0));
++  return found;
++};
++const write = (list) => list.map((c, power) => [c, power]).reverse().filter(([c]) => c !== 0)
++  .map(([c, power], index) => `${c < 0 ? '-' : index ? '+' : ''}${Math.abs(c)}${power > 1 ? `x^${power}` : power ? 'x' : ''}`).join('');
++/** The right polynomial, and wrong ones: a sign, a number, a missing term. */
++const polynomial = (text, degree) => {
++  const list = coefficients(text, degree);
++  return { right: write(list), wrong: [write(list.map((c, power) => (power === 0 ? -c : c))), write(list.map((c, power) => (power === 1 ? c + 1 : c))), write(list.map((c, power) => (power === 0 ? 0 : c)))] };
++};
++/** Zeros of a product of (x - r) factors, by looking. */
++const wholeZero = (factor) => Array.from({ length: 41 }, (unused, index) => index - 20).find((x) => Math.abs(at(factor, x)) < 1e-9);
++
++/** `{ box: { right, wrong } }` for one drawn question. A choice names its option. */
++const WORKED = {
++  'add-d1b2-quadratic-plus-linear': (q) => ({ answer: polynomial(shown(q), 2) }),
++  'subtract-d2b3-linear-minus-linear': (q) => ({ answer: polynomial(shown(q), 1) }),
++  'subtract-d2b3-quadratic-minus-linear': (q) => ({ answer: polynomial(shown(q), 2) }),
++  'multiply-d2b4-quadratic-times-quadratic': (q) => ({ answer: polynomial(shown(q), 4) }),
++  'distribute-d1b2-number-times-linear': (q) => ({ answer: polynomial(shown(q), 1) }),
++  'divide-d2b3-linear-by-linear': (q) => {
++    const quotient = Math.round(at(shown(q), 0.4) * 1e6) / 1e6;
++    assert.ok(Number.isInteger(quotient) && Math.abs(at(shown(q), 3.3) - quotient) < 1e-6);
++    return { answer: { right: String(quotient), wrong: [String(-quotient), String(quotient + 1), `${quotient}x`] } };
++  },
++  'divide-d2b3-quadratic-by-quadratic': (q) => {
++    const [top, bottom] = shown(q).split('\\div');
++    const [c, b, a] = coefficients(top, 2);
++    const [d, none, one] = coefficients(bottom, 2);
++    assert.deepEqual([none, one], [0, 1]);
++    const rest = [c - a * d, b];
++    assert.ok(same(top, `${a}*${bottom}+(${write(rest)})`));
++    return { quotient: { right: String(a), wrong: [String(-a), String(a + 1), String(a - 1)] },
++      remainder: { right: write(rest), wrong: [write([c, b]), write([c + a * d, b]), write([c - a * d, -b])] } };
++  },
++  'factor-d2b3-leading-coefficient-above-one': (q) => {
++    const [c, b, a] = coefficients(shown(q), 2);
++    const root = Math.sqrt(b * b - 4 * a * c);
++    const whole = [(-b + root) / (2 * a), (-b - root) / (2 * a)].map((value) => Math.round(value * 1e6) / 1e6).find((value) => Number.isInteger(value));
++    const p = -c / whole || 0;
++    const signed = (value) => (value < 0 ? value : `+${value}`);
++    const right = `(${a}x${signed(p)})(x${signed(-whole)})`;
++    assert.ok(same(right, shown(q)), `${right} is not ${shown(q)}`);
++    return { answer: { right, also: [`(x${signed(-whole)})(${a}x${signed(p)})`], wrong: [`(${a}x${signed(-p)})(x${signed(whole)})`, `(x${signed(p)})(x${signed(-whole)})`, shown(q), `(${a}x${signed(p)})(x${signed(-whole + 1)})`] } };
++  },
++  'decide-d2b3-is-it-a-difference-of-squares': (q) => {
++    const which = q.responseFields.find((field) => field.id === 'which');
++    const square = (value) => value > 0 && Number.isInteger(Math.sqrt(value));
++    const fits = which.choices.filter(({ id }) => { const [c, b, a] = coefficients(choiceText(which, id), 2); return b === 0 && square(a) && square(-c); });
++    assert.equal(fits.length, 1, 'exactly one binomial fits the form');
++    const [c, , a] = coefficients(choiceText(which, fits[0].id), 2);
++    const [m, n] = [Math.sqrt(a), Math.sqrt(-c)];
++    return { which: { choice: fits[0].id }, answer: { right: `(${m}x-${n})(${m}x+${n})`, also: [`(${m}x+${n})(${m}x-${n})`], wrong: [`(${m}x-${n})(${m}x-${n})`, `(${m}x+${n})(${m}x+${n})`, `(${m + 1}x-${n})(${m + 1}x+${n})`] } };
++  },
++  'input-d2b3-multiplied-by-b': (q) => {
++    const rule = shown(q, 1).split('=')[1];
++    const [px, height] = shown(q, 2).replace(/[()]/g, '').split(',').map(Number);
++    assert.equal(at('x^2', px), height);
++    const x = Array.from({ length: 200 }, (unused, index) => (index + 1) / 4).find((value) => Math.abs(at(rule, value) - height) < 1e-9);
++    const effect = q.responseFields.find((field) => field.id === 'effect');
++    const b = px / x;
++    assert.ok(b > 1);
++    const fits = effect.choices.filter(({ label }) => {
++      if (/right|left/.test(label)) return false; // the vertex stays at 0, so nothing slides
++      const factor = label.includes('frac') ? 1 / Number(label.match(/\{1\}\{(\d+)\}/)[1]) : Number(label.match(/to (\d+) times/)[1]);
++      return Math.abs(px * factor - x) < 1e-9;
++    });
++    assert.equal(at(rule, 0), 0);
++    assert.equal(fits.length, 1, 'exactly one sentence is true');
++    return { x: { right: String(x), wrong: [String(px), String(px * b), String(x + 1)] }, effect: { choice: fits[0].id } };
++  },
++  'describe-d2b3-factor-and-zero': (q) => {
++    const [first, second] = shown(q, 0).split('=')[1].match(/\([^)]*\)/g);
++    const [r1, r2] = [wholeZero(first), wholeZero(second)];
++    assert.equal(shown(q, 1).replace(/\s/g, ''), first.replace(/\s/g, ''));
++    const field = q.responseFields.find((entry) => entry.id === 'relationship');
++    const f = (x) => at(`${first}${second}`, x);
++    const fits = field.choices.filter(({ label }) => {
++      const claimed = Number(label.match(/(-?\d+) is a zero\.$/)[1]);
++      if (f(claimed) !== 0) return false;
++      if (label.includes('f(0)=')) return f(0) === claimed;
++      return true;
++    });
++    assert.equal(fits.length, 1, 'exactly one sentence is true');
++    assert.ok(choiceText(field, fits[0].id).includes(`x=${r1},`));
++    return { relationship: { choice: fits[0].id }, other: { right: String(r2), wrong: [String(-r2), String(r1), String(r2 + 1)] } };
++  },
++  'table-d2b3-decay-fraction-base': (q) => {
++    const [[, a], [, y1], [, y2]] = q.stimulus.table.rows.map((row) => (row.cells ?? row).map(Number));
++    const ratio = y1 / a;
++    assert.ok(ratio < 1 && Math.abs(y2 / y1 - ratio) < 1e-12 && [a, y1, y2].every(Number.isInteger));
++    const d = Math.round(1 / ratio);
++    return { answer: { right: `y=${a}(1/${d})^x`, also: [`y=${a}(${ratio})^x`, `y=${a}(${ratio.toFixed(2)})^x`, `y=${a}(\\frac{1}{${d}})^x`, `f(x)=${a}(1/${d})^x`],
++      wrong: [`y=${a}(${d})^x`, `y=${y1}(1/${d})^x`, `y=${a}(1/${d + 1})^x`, `y=${a}x+1/${d}`, `y=${a}(-1/${d})^x`] } };
++  },
++  'function-form-d2b3-geometric-recursion': (q) => {
++    const [first, rule] = q.stimulus.steps.map((step) => step.work);
++    const a = Number(first.match(/^\$f\(1\)=(\d+)\$$/)[1]);
++    const r = Number(rule.match(/^\$f\(n\)=(\d+)\\cdot f\(n-1\)\$$/)[1]);
++    const terms = [a]; while (terms.length < 5) terms.push(terms.at(-1) * r);
++    return { term2: { right: String(terms[1]), wrong: [String(a), String(a + r), String(terms[2])] }, term4: { right: String(terms[3]), wrong: [String(terms[2]), String(terms[4]), String(a + 3 * r), String(a * r * 3)].filter((value) => value !== String(terms[3])) } };
++  },
++};
++
++test('the thirteen versions are the only ones off in Algebra I', () => {
++  assert.deepEqual(versions.map(({ key }) => key).sort(), Object.keys(WORKED).sort());
++});
++
++for (const version of versions) {
++  test(`${version.id} ${version.key}: right answers are right, wrong answers are wrong`, async () => {
++    const drawn = new Set();
++    for (let index = 0; index < DRAWS; index += 1) {
++      const { question, stored } = await drawVersion(version, `a1-off-${index}`);
++      drawn.add(JSON.stringify([question.prompt, question.stimulus, question.responseFields.map((field) => field.choices)]));
++      const about = `${question.prompt} ${JSON.stringify(question.stimulus?.table?.rows ?? question.stimulus?.steps ?? '')}`;
++      assert.deepEqual(await sweepFindings(version, question), [], about);
++      assert.deepEqual(drawingFaults(question), [], about);
++      assert.deepEqual(hintsGivingAnswers(question), [], about);
++      const boxes = WORKED[version.key](question);
++      assert.deepEqual(Object.keys(boxes).sort(), question.responseFields.map((field) => field.id).sort());
++      for (const field of question.responseFields) {
++        const { choice, right, also = [], wrong = [] } = boxes[field.id];
++        if (choice) { assert.equal(field.expected, choice, about); continue; } // the sweep marks every option
++        assert.ok(wrong.length >= 3);
++        for (const typed of [right, ...also]) assert.equal(await markBox(stored, field.id, typed), true, `${about} ${field.id}: ${typed} is right`);
++        for (const typed of wrong) assert.equal(await markBox(stored, field.id, typed), false, `${about} ${field.id}: ${typed} is wrong`);
++      }
++    }
++    assert.ok(drawn.size >= 12, `only ${drawn.size} different questions in ${DRAWS} draws`);
++  });
++}

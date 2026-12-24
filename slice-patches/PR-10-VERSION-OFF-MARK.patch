@@ -1,0 +1,277 @@
+diff --git a/docs/plans/switch-ledger/functions/lib/pathContentCompiler.js.json b/docs/plans/switch-ledger/functions/lib/pathContentCompiler.js.json
+new file mode 100644
+index 000000000..a287d74af
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/pathContentCompiler.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"70011633832d966d","at":"+50","box":"b","what":"PATH-VERSION-OFF: a version marked active: false is not given to a student. No committed version carries the mark."},
++{"key":"dfd94ed56a2b3975","at":"+76,2","box":"b","what":"PATH-VERSION-OFF: a version marked active: false is not given to a student. No committed version carries the mark."},
++{"key":"fc217ecb0ebef136","at":"+583,9","box":"b","what":"PATH-VERSION-OFF: a version marked active: false is not given to a student. No committed version carries the mark."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/pathQuestionGeneration.mjs.json b/docs/plans/switch-ledger/functions/shared/pathQuestionGeneration.mjs.json
+new file mode 100644
+index 000000000..ca71f32c0
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/pathQuestionGeneration.mjs.json
+@@ -0,0 +1,10 @@
++[
++{"key":"0d2f62b09b7d0fad","at":"+608,12","box":"b","what":"PATH-VERSION-OFF: a version marked active: false is not given to a student. No committed version carries the mark."},
++{"key":"356e87ad353e6b66","at":"+625,2","box":"b","what":"PATH-VERSION-OFF: a version marked active: false is not given to a student. No committed version carries the mark."},
++{"key":"402e6b01f13fba6c","at":"+595","box":"b","what":"PATH-VERSION-OFF: a version marked active: false is not given to a student. No committed version carries the mark."},
++{"key":"47e1be84393c82d3","at":"+639","box":"b","what":"PATH-VERSION-OFF: a version marked active: false is not given to a student. No committed version carries the mark."},
++{"key":"5e5230849db820a2","at":"+705,2","box":"b","what":"PATH-VERSION-OFF: a version marked active: false is not given to a student. No committed version carries the mark."},
++{"key":"95a441db77409a2b","at":"+738","box":"b","what":"PATH-VERSION-OFF: a version marked active: false is not given to a student. No committed version carries the mark."},
++{"key":"b25e63514c8d392b","at":"+695,3","box":"b","what":"PATH-VERSION-OFF: a version marked active: false is not given to a student. No committed version carries the mark."},
++{"key":"dd987ca3181d38ae","at":"+628,3","box":"b","what":"PATH-VERSION-OFF: a version marked active: false is not given to a student. No committed version carries the mark."}
++]
+diff --git a/docs/plans/switch-ledger/notes/path-version-off-mark.md b/docs/plans/switch-ledger/notes/path-version-off-mark.md
+new file mode 100644
+index 000000000..3fd66f3ca
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/path-version-off-mark.md
+@@ -0,0 +1,5 @@
++# one version of a My Math Path question can be off
++
++- **`functions/shared/pathQuestionGeneration.mjs`.** Box (b): a version marked `active: false` is never drawn, matched or counted. No version in any committed bank carries the mark. A test draws every school family with and without an extra version that is off, and the questions are identical.
++- **`functions/lib/pathContentCompiler.js`.** Box (b): an import refuses a mark that is not true or false, and a family with every version off. No committed content has either.
++- **To turn a version on:** take the mark off in the bank, raise the familyVersion, rebuild the release identity, and publish. It is one switch for every district.
+diff --git a/functions/lib/pathContentCompiler.js b/functions/lib/pathContentCompiler.js
+index ae054fdfc..29e0437d7 100644
+--- a/functions/lib/pathContentCompiler.js
++++ b/functions/lib/pathContentCompiler.js
+@@ -47,6 +47,7 @@ const COMPILER_ERROR = Object.freeze({
+   INVALID_FIELD_NAME: "firestore/invalid-field-name",
+   DOCUMENT_TOO_LARGE: "firestore/document-too-large",
+   CIRCULAR_REFERENCE: "path-compiler/circular-reference",
++  VERSION_SWITCH: "path-compiler/version-switch",
+ });
+ 
+ const COMPILER_ERROR_EXPLANATION = Object.freeze({
+@@ -72,6 +73,8 @@ const COMPILER_ERROR_EXPLANATION = Object.freeze({
+     "A single Firestore document must stay under 1 MiB including field names and overhead.",
+   [COMPILER_ERROR.CIRCULAR_REFERENCE]:
+     "The authored document contains a cycle, which cannot be stored or hashed.",
++  [COMPILER_ERROR.VERSION_SWITCH]:
++    "A version is turned off with active: false (true or false, without quotes), and at least one version must be on.",
+ });
+ 
+ // Firestore's hard document ceiling is 1,048,576 bytes including field-name and
+@@ -577,6 +580,15 @@ function certifyCompiledDocument(document, { id = null, familyId = null } = {})
+     return errors;
+   }
+   certifyFirestoreValue(document, { path: "", questionId, familyId: family, errors });
++  // A mark that is not true or false would leave the version on without a word.
++  const versions = Array.isArray(document.variants) ? document.variants.filter(isPlainObject) : [];
++  versions.forEach((version, index) => {
++    if (version.active === undefined || typeof version.active === "boolean") return;
++    errors.push(compilerError({ code: COMPILER_ERROR.VERSION_SWITCH, path: `variants[${index}].active`, questionId, familyId: family }));
++  });
++  if (versions.length && versions.every((version) => version.active === false)) {
++    errors.push(compilerError({ code: COMPILER_ERROR.VERSION_SWITCH, path: "variants", questionId, familyId: family, detail: "every version is off" }));
++  }
+   const bytes = estimateDocumentBytes(document);
+   if (bytes > DOCUMENT_SIZE_LIMIT_BYTES) {
+     errors.push(compilerError({
+diff --git a/functions/shared/pathQuestionGeneration.mjs b/functions/shared/pathQuestionGeneration.mjs
+index daeb8f8e5..be17f2ec2 100644
+--- a/functions/shared/pathQuestionGeneration.mjs
++++ b/functions/shared/pathQuestionGeneration.mjs
+@@ -592,7 +592,7 @@ export const hasPathVariants = (question) => (
+ 
+ export const hasPathGenerator = (question) => Boolean(
+   hasDirectPathGenerator(question)
+-  || (Array.isArray(question?.variants) && question.variants.some((variant) => hasDirectPathGenerator(variant)))
++  || (Array.isArray(question?.variants) && question.variants.some((variant) => variant?.active !== false && hasDirectPathGenerator(variant)))
+ );
+ 
+ const finitePreference = (value) => {
+@@ -605,18 +605,29 @@ const mergedPathVariant = (template, variant) => {
+   return variant ? { ...base, ...variant } : base;
+ };
+ 
++/**
++ * The versions a family may give a student, each with its place in the list.
++ *
++ * A version marked `active: false` is off: it is never drawn, matched or
++ * counted, and a family draws exactly what it would draw if that version were
++ * not written. A version with no mark is on.
++ */
++const offeredVariants = (template, { includeOff = false } = {}) => (Array.isArray(template?.variants) ? template.variants : [])
++  .filter((entry) => entry && typeof entry === 'object')
++  .map((variant, variantIndex) => ({ variant, variantIndex }))
++  .filter(({ variant }) => includeOff || variant.active !== false);
++
+ /**
+  * Every effective variant row a family can issue.
+  *
+  * A family with no variants has one row: itself. A family with variants has one
+  * row per authored variant; the base document supplies inherited fields exactly
+- * the same way generation does.
++ * the same way generation does. A version that is off is left out, unless a
++ * check asks for it with `includeOff`.
+  */
+-export const effectivePathVariants = (template) => {
+-  const variants = Array.isArray(template?.variants)
+-    ? template.variants.filter((entry) => entry && typeof entry === 'object')
+-    : [];
+-  if (!variants.length) {
++export const effectivePathVariants = (template, options = {}) => {
++  const variants = offeredVariants(template, options);
++  if (!hasPathVariants(template)) {
+     return [{
+       template: mergedPathVariant(template, null),
+       variant: null,
+@@ -625,7 +636,7 @@ export const effectivePathVariants = (template) => {
+       difficultyBand: finitePreference(template?.difficultyBand) ?? 3,
+     }];
+   }
+-  return variants.map((variant, variantIndex) => {
++  return variants.map(({ variant, variantIndex }) => {
+     const effective = mergedPathVariant(template, variant);
+     return {
+       template: effective,
+@@ -681,10 +692,9 @@ export const bestPathVariantForTarget = (template, options = {}) => (
+ );
+ 
+ const selectPathVariant = (template, seedKey, options = {}) => {
+-  const variants = Array.isArray(template?.variants)
+-    ? template.variants.filter((entry) => entry && typeof entry === 'object')
+-    : [];
+-  if (!variants.length) return { template, variantIndex: null };
++  if (!hasPathVariants(template)) return { template, variantIndex: null };
++  const variants = offeredVariants(template);
++  if (!variants.length) return { template: null, variantIndex: null };
+ 
+   const targetDok = finitePreference(options?.preferredDok);
+   const targetBand = finitePreference(options?.preferredDifficultyBand);
+@@ -692,8 +702,8 @@ const selectPathVariant = (template, seedKey, options = {}) => {
+ 
+   // No adaptive target means legacy deterministic-random variant selection.
+   if (targetDok == null && targetBand == null) {
+-    const variantIndex = Math.floor(random() * variants.length);
+-    return { template: mergedPathVariant(template, variants[variantIndex]), variantIndex };
++    const { variant, variantIndex } = variants[Math.floor(random() * variants.length)];
++    return { template: mergedPathVariant(template, variant), variantIndex };
+   }
+ 
+   const ranked = rankPathVariantsForTarget(template, {
+@@ -725,6 +735,7 @@ const selectPathVariant = (template, seedKey, options = {}) => {
+ export const generatePathInstance = (template, seedKey, options = {}) => {
+   const selected = selectPathVariant(template, seedKey, options);
+   const resolvedTemplate = selected.template;
++  if (!resolvedTemplate) return { question: null, parameters: null, reason: 'every_version_is_off' };
+   if (!hasDirectPathGenerator(resolvedTemplate)) {
+     return { question: resolvedTemplate, parameters: selected.variantIndex == null ? null : { __variantIndex: selected.variantIndex }, reason: null };
+   }
+diff --git a/tests/platform/pathVersionOffMark.test.mjs b/tests/platform/pathVersionOffMark.test.mjs
+new file mode 100644
+index 000000000..8e19fb044
+--- /dev/null
++++ b/tests/platform/pathVersionOffMark.test.mjs
+@@ -0,0 +1,105 @@
++/*
++ * ONE VERSION OF A QUESTION CAN BE OFF (`active: false`).
++ *
++ * New versions can then sit in a bank, checked, while the bank is published for
++ * other reasons. While a version is off, a student gets exactly what the family
++ * would give if that version were not written. No version in a committed bank
++ * carries the mark today, so nothing a student sees changes.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import { compiledCourseDocuments, SCHOOL_COURSES } from '../../scripts/lib/pathBankAnswerSweep.mjs';
++import {
++  bestPathVariantForTarget, effectivePathVariants, generatePathInstance, generatePathInstanceWithRetries,
++  hasPathGenerator, hasPathVariants, rankPathVariantsForTarget,
++} from '../../functions/shared/pathQuestionGeneration.mjs';
++
++const require = createRequire(import.meta.url);
++const mathPath = require('../../functions/lib/mathPath.js');
++const { compilePathQuestionDocument, COMPILER_ERROR } = require('../../functions/lib/pathContentCompiler.js');
++
++const TARGETS = [{}, ...[2, 3].flatMap((preferredDok) => [2, 3, 4].map((preferredDifficultyBand) => ({ preferredDok, preferredDifficultyBand })))];
++const banks = SCHOOL_COURSES.map((course) => compiledCourseDocuments(course));
++const documents = banks.flatMap((bank) => bank.documents);
++const OFF = { active: false, coverageKey: 'off-version', prompt: 'OFF VERSION', dok: 2, difficultyBand: 3 };
++
++test('with the version off, every school family draws exactly what it draws today', () => {
++  assert.ok(documents.length > 600);
++  let compared = 0;
++  for (const family of documents) {
++    // A family with no versions gets its present question written as the first one.
++    const listed = hasPathVariants(family) ? family.variants : [{}];
++    const withOff = { ...family, variants: [...listed, OFF] };
++    for (const target of TARGETS) {
++      for (let seed = 0; seed < 3; seed += 1) {
++        const today = generatePathInstanceWithRetries(family, `off-${seed}`, 4, target);
++        const then = generatePathInstanceWithRetries(withOff, `off-${seed}`, 4, target);
++        const { variants: a, ...questionToday } = today.question;
++        const { variants: b, ...questionThen } = then.question;
++        assert.deepEqual(questionThen, questionToday, family.id);
++        if (hasPathVariants(family)) assert.deepEqual(then.parameters, today.parameters, family.id);
++        compared += 1;
++      }
++    }
++    assert.equal(hasPathGenerator(withOff), hasPathGenerator(family), family.id);
++  }
++  assert.ok(compared > 12000);
++});
++
++test('a version that is off is never drawn, matched or counted, wherever it stands', () => {
++  for (const place of [0, 1, 2]) {
++    const variants = [{ coverageKey: 'a', prompt: 'A' }, { coverageKey: 'b', prompt: 'B' }];
++    variants.splice(place, 0, OFF);
++    const family = { id: 'switch-family', dok: 2, difficultyBand: 3, prompt: 'Core', variants };
++    assert.deepEqual(effectivePathVariants(family).map((row) => row.template.coverageKey), ['a', 'b']);
++    // The place in the list is kept, so a record still names the right version.
++    effectivePathVariants(family).forEach((row) => assert.equal(variants[row.variantIndex], row.variant));
++    const seen = new Set();
++    for (const target of TARGETS) {
++      assert.ok(rankPathVariantsForTarget(family, target).every((row) => row.variant.active !== false));
++      assert.notEqual(bestPathVariantForTarget(family, target).template.coverageKey, 'off-version');
++      for (let seed = 0; seed < 40; seed += 1) {
++        const { question, parameters } = generatePathInstance(family, `s${seed}`, target);
++        assert.equal(variants[parameters.__variantIndex].coverageKey, question.coverageKey);
++        seen.add(question.coverageKey);
++      }
++    }
++    assert.deepEqual([...seen].sort(), ['a', 'b']);
++  }
++});
++
++test('taking the mark off, or writing active: true, turns the version on', () => {
++  for (const mark of [{}, { active: true }]) {
++    const { active, ...version } = OFF;
++    const family = { id: 'switch-family', prompt: 'Core', variants: [{ coverageKey: 'a', prompt: 'A' }, { ...version, ...mark }] };
++    const drawn = Array.from({ length: 40 }, (unused, seed) => generatePathInstance(family, `s${seed}`).question.coverageKey);
++    assert.ok(drawn.includes('off-version') && drawn.includes('a'));
++  }
++});
++
++test('a check can still read a version that is off', () => {
++  const family = { id: 'switch-family', prompt: 'Core', variants: [{ coverageKey: 'a' }, OFF] };
++  assert.deepEqual(effectivePathVariants(family, { includeOff: true }).map((row) => row.template.coverageKey), ['a', 'off-version']);
++});
++
++test('a family with every version off gives no question, and cannot be imported', async () => {
++  const family = { id: 'switch-family', familyId: 'switch-family', prompt: 'Core', variants: [OFF] };
++  assert.deepEqual(generatePathInstance(family, 's'), { question: null, parameters: null, reason: 'every_version_is_off' });
++  assert.equal((await mathPath.buildTemplateIssuePlan(family)).issuable, false);
++  const compiled = compilePathQuestionDocument(family);
++  assert.equal(compiled.ok, false);
++  assert.deepEqual(compiled.errors.map((error) => [error.code, error.path]), [[COMPILER_ERROR.VERSION_SWITCH, 'variants']]);
++});
++
++test('an import refuses a mark that is not true or false', () => {
++  const importing = (active) => compilePathQuestionDocument({ id: 'switch-family', familyId: 'switch-family', prompt: 'Core', variants: [{ coverageKey: 'a' }, { ...OFF, active }] });
++  assert.equal(importing(false).ok, true);
++  assert.equal(importing(false).document.variants[1].active, false);
++  assert.equal(importing(true).ok, true);
++  for (const active of ['false', 0, null, 'off']) {
++    const compiled = importing(active);
++    assert.equal(compiled.ok, false, String(active));
++    assert.deepEqual(compiled.errors.map((error) => [error.code, error.path]), [[COMPILER_ERROR.VERSION_SWITCH, 'variants[1].active']]);
++  }
++});
