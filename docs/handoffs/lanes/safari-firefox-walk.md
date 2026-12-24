@@ -2,7 +2,14 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
-## 2026-12-24, 05:58 UTC: a third alarm patch; `main` is `df50a21a8c9c`
+## 2026-12-24, 06:56 UTC: the rig's new alarm is in
+
+- **The three alarm patches are in the rig, as one change,** after audit three's "take" on each. An answer a driver makes up itself no longer rings; real answers do. **Take the new rig at the start of a run, never in the middle of one.** The three patch files are taken off the branch, since the rig now holds them.
+- **`alarm.sh` on the rig as published:** 61 of 61 in Chromium, 59 of 59 in Firefox 155.
+- **By audit three:** the rig's own proof passes with the first two patches, and five of `main`'s jobs pass with all three, no alarm. **Not run by me on it:** any CI job, and WebKit.
+- **Older iPads, tree `4e2dc712ea52`:** 34 of 48 browser jobs finished, all passed, on the rig as it was when they started.
+
+## 2026-12-24, 05:56 UTC: a third alarm patch; `main` is `df50a21a8c9c`
 
 - **`alarm-more-NOT-IN-USE.patch`, sha256 `7a09a62402e138b659d46646b2473ed8dd23d867736bb2b43548e59c86c3f4f2`, on top of the other two.** Two more kinds of connection are refused and logged. An attempt from an empty new window is now logged too. With all three, `alarm.sh` gives 61 of 61 in Chromium and 59 of 59 in Firefox 155. The new proofs go red without the cure: 8 in Chromium, 7 in Firefox. Not in use; audit three has not read this one yet. No CI job was run on it, and WebKit was not tried.
 - **My two older-iPad patches apply unchanged on `df50a21a8c9c`:** trees `9860c80c5386`, and with the notice `645155fdade1`. Between `d8eef90ed5ac` and it `main` took eight pull requests, 468 files, none that my patches touch. The ledger check is clean and the 30 tests pass. Nothing else was run on them there, and the first load was not measured again.

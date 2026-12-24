@@ -5,4 +5,7 @@ if [ -n "${RIG_PASSED:-}" ] && grep -qxF -- "$RIG_STEP $*" "$RIG_PASSED"; then e
 # The dev server is warmed first, outside the command's own time (warm.mjs). Only math fonts that are not served stop the command.
 RIG_WARM_MARKS=/tmp/rig-warmed "$RIG_NODE" "$RIG/warm.mjs" "$@" || { [ $? = 97 ] && printf '%s\t97\t0\t%s\t0\n' "$RIG_STEP" "$*" >> "$RIG_WORK/commands.tsv" && exit 97; }
 began=$(date +%s); code=0; mark=$(mktemp); timeout -k 15 "$RIG_LIMIT" "$RIG_NODE" "$@" > >(tee "$mark") 2>&1 || code=$?
-sleep 0.3; printf '%s\t%s\t%s\t%s\t%s\n' "$RIG_STEP" "$code" "$(( $(date +%s) - began ))" "$*" "$(grep -cF '!!! REACHED' "$mark" || true)" >> "$RIG_WORK/commands.tsv"; exit $code
+sleep 0.3; reached=$(grep -cF '!!! REACHED' "$mark" || true)
+# A driver that ends itself with 0 does not get past the alarm.
+[ "$reached" != 0 ] && [ "$code" = 0 ] && code=9
+printf '%s\t%s\t%s\t%s\t%s\n' "$RIG_STEP" "$code" "$(( $(date +%s) - began ))" "$*" "$reached" >> "$RIG_WORK/commands.tsv"; exit $code
