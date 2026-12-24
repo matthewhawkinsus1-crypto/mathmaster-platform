@@ -65,6 +65,9 @@ const single = async (page, view, name) => {
 };
 const topOf = (locator) => locator.evaluate((e) => Math.round(e.getBoundingClientRect().top + scrollY));
 const look = (locator) => locator.evaluate((e) => { const s = getComputedStyle(e); return `${s.fontSize} ${s.fontWeight} ${s.textAlign} ${s.color} on ${s.backgroundColor}, border ${s.borderTopWidth}, opacity ${s.opacity}`; });
+// The planned sessions only: elsewhere the panel says "you" to the teacher.
+const sessions = (page) => page.getByText(/Planned from today/i).first().evaluate((e) => e.parentElement.querySelector('ul').innerText.replace(/\s+/g, ' '));
+const toStudent = (text) => (text.match(/\byou(r|'re)?\b|stable band|raises demand/gi) || []).length;
 const sideways = (page) => page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - innerWidth));
 
 const ROWS = {
@@ -98,8 +101,8 @@ const ROWS = {
   },
   423: async (page, view) => {
     await open(page, view); await go(page, view, 'Class & Bell Schedule', 'setup', 'Schedule');
-    const table = page.locator('table, section').filter({ hasText: /rigor/i }).last(); await table.scrollIntoViewIfNeeded();
-    return { words: (await table.innerText()).replace(/\s+/g, ' ').slice(0, 420) };
+    const table = page.locator('section').filter({ has: page.getByRole('region', { name: 'Course for each class period' }) }).last(); await table.scrollIntoViewIfNeeded();
+    return { words: (await table.innerText()).replace(/\s+/g, ' ').slice(0, 420), save: await look(table.getByRole('button', { name: 'Save Course Settings' })), title: await look(table.locator('h3').first()), sideways: await sideways(page) };
   },
   143: async (page, view) => {
     await open(page, view); await go(page, view, 'Demo Experience', 'setup', 'Demo');
@@ -123,12 +126,12 @@ const ROWS = {
     await go(page, view, 'Students', 'students', null);
     await page.locator('main table tbody tr, main li, main [role="row"]').getByRole('button').first().click(); await page.waitForTimeout(1200);
     const tab = page.getByRole('tab', { name: /profile/i }).first(); if (await tab.count()) { await tab.click(); await page.waitForTimeout(1200); }
-    const text = await page.locator('body').innerText(); const at = text.search(/Planned from today/i);
-    return { list: at < 0 ? 'NOT ON THIS SCREEN' : text.slice(at, at + 700).replace(/\s+/g, ' '), "to the student": at < 0 ? '-' : (text.slice(at).match(/\byou\b|stable band|raises demand/gi) || []).length };
+    const text = await sessions(page);
+    return { list: text.slice(0, 400), "to the student": toStudent(text) };
   },
   '321-single': async (page, view) => {
-    await single(page, view, 'week'); const text = await page.locator('body').innerText();
-    return { "to the student": (text.match(/\byou\b|stable band|raises demand/gi) || []).length };
+    await single(page, view, 'week'); const text = await sessions(page);
+    return { list: text.slice(0, 400), "to the student": toStudent(text) };
   },
   320: async (page, view) => {
     await open(page, view); await go(page, view, 'Grades', 'grading', 'Gradebook');

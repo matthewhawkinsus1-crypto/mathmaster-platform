@@ -2,6 +2,30 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-24, 01:40 UTC: each patch in both teacher views
+
+Checked **both** views, classic and new, on main `498674247c56` with the whole stack (tree `7fc1e433a66d`), 1366 by 768, CI's fonts, made-up people, requests to other hosts seen refused first. Check: `slice-patches/polish-top-twenty/checks/views.mjs`. **No patch leaves its fault in the new view, and none is overridden there.** Not checked: a phone in the new view.
+
+| Row | Patch | Views | What a teacher sees |
+| --- | --- | --- | --- |
+| 159 | `classes-before-repairs` | both | The same: classes first, "Create a class" 254 pixels down. Administration is a page of its own; under the new view it is wider, so the form takes one line fewer |
+| 160, 152 | `path-coverage-words` | both | The same (Administration) |
+| 203 | `ai-check-plain-words` | both | The same (Administration) |
+| 471 | `reset-pin-looks-off` | both | The same, in Administration and in the teacher's own list (Student Access; "Accounts" in the new view) |
+| 423 | `course-table-says-what-it-does` | both | The same (Class & Bell Schedule; Setup, Schedule) |
+| 143 | `demo-plain-words` | both | The same (Demo Experience; Setup, Demo) |
+| 321 | `this-week-for-a-teacher` | both | The same words, in the student's panel |
+| 34, 35 | `projector-whole-letters` | both | The same. Drawn alone with each view's styles, not through a whole game |
+| **162** | `math-tools-opens-on-its-list` | both | **The same with the patch.** Without it they differ: main's new view already opens on the list, the classic view does not. In the new view the patch adds only the fold |
+| **320** | `integrity-box-aligned` | both | **Classic: the box is open. New: it is folded under "Apply or restore a 0"** until opened, as main made it; opened, it is lined up the same |
+| **153** | `no-skip-link-on-paper` | both | Not printed in either. **The new view already hid the link on paper by a rule of its own,** so the patch mends the classic view. With a keyboard it stands top left in both |
+| 473 | `google-sign-in-blocked` | none | The sign-in page, before either view |
+| 36, 339, 374 | `tied-medal`, `section-shares-add-up`, `graded-means-finished` | none | Students' screens only |
+
+This lane's own checks of the three new cuts and of row 159, on the same tree (`check.mjs`): all green.
+
+**The browser list, changed.** The second group stopped at the two-hour limit with 19 of 39 done on `5083a3cd6aac`, each exit 0. The 20 left had not finished, so by the lead's rule they run once on `498674247c56` instead, and not on the older main. With them: the new `teacher-new-view`, and three that open the recut Math Tools page (`browser-accessibility-math-tools-lab`, `-new-teacher-view`, `-ratchet`). **24 jobs, RUNNING since 01:35.** The risk: the other 16 jobs of that group are last seen on `5083a3cd6aac`, and 40 of the first group on `7ce89961f5ce`.
+
 ## 2026-12-24, 01:05 UTC: main is now `498674247c56`: twelve patches unchanged, three cut again
 
 Main took #964, #925 and #926. **None of these patches is on main.** P18, which row 162 waited for, is there now, in a newer form.
@@ -34,7 +58,7 @@ Main took #964, #925 and #926. **None of these patches is on main.** P18, which 
 
 Each alone: ledger exit 0, its own changed platform tests exit 0. **The whole stack, all fifteen, now stands on main itself:** tree `7fc1e433a66dfa07acdd6660c08d619439080e50`, ledger exit 0. The 48 platform and tool test files that name a changed screen or browser check of the three: 509 of 509 pass.
 
-**The second browser group stays on `5083a3cd6aac`** until it ends. **Owed once on `498674247c56`, after it:** the platform suite, `tests/tools`, the plain checks, the emulator suites, first-load bytes, and the browser jobs that hold these patches' own checks or open a screen they change, the new ones among them. Main's own CI on this commit had not finished. The risk: a job not run again here is last seen on an older main; CI on the pull request is the last word.
+**The second browser group:** see the section above. **Owed once on `498674247c56`, after it:** the platform suite, `tests/tools`, the plain checks, the emulator suites, first-load bytes, and the browser jobs that hold these patches' own checks or open a screen they change, the new ones among them. Main's own CI on this commit had not finished. The risk: a job not run again here is last seen on an older main; CI on the pull request is the last word.
 
 **Landing file 01 of the polish fixes lane** carries row 321 at the old hash, so it meets the same ledger record there.
 
