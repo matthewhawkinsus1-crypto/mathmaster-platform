@@ -6,6 +6,7 @@ Approved by the owner on 24 December 2026 (Q354), except four places that stay a
 - The limits you accepted: a hint is at most 20 words and 2 sentences, a tip at most 25 words.
 - These are the platform's own words only. No lesson's own hints, steps or questions change.
 - Each question keeps as many hints as it had (6,281 questions compared).
+- One exception, found by audit six on 24 December: 16 My Math Path questions (13 in Algebra 1, 3 in Grade 8) lose one hint each. It was an empty one, such as "Work from the graph of f(x) = x - : .", with nothing after the colon.
 - Each row is one example. The numbers and equations come from the question a student is on.
 - "Seen" is how many of those 6,281 questions showed it. Most seen come first in each part.
 

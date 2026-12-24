@@ -162,7 +162,7 @@ For the lane that drafts the solver changes. This is what MOVING-EQUATIONS and M
 - **The words that fill the notes travel with the lesson**, so a student who reads the page's code can find them. They are ungraded.
 - The tips have no Spanish, as before. Each changed hint has, except one that quotes the lesson's own two labels, as before.
 - Read aloud and Translate were checked by tests, not by a Spanish speaker. The 683 new Spanish lines are mine and need one to read them.
-- PLATFORM-WORDS changes tests that quote the old sentences: the quotes now say the new ones, and check as much. It adds one test, that no platform hint or tip is over a limit. The four hints the owner kept long (Q354) are named in that test, whole: it fails if one of them is shortened, or if a fifth is long.
+- PLATFORM-WORDS changes tests that quote the old sentences: the quotes now say the new ones, and check as much. It adds one test, that no platform hint or tip is over a limit. Its ledger note says a question has as many hints as it had; 16 My Math Path questions have one fewer, an empty one (audit six). The note is to be corrected if the patch is cut again. Raised by audit six, not covered: no surveyed question reaches the fallback lines in `GENERIC_LADDER` (`systems.js`), so a long line there would not be noticed. The four hints the owner kept long (Q354) are named in that test, whole: it fails if one of them is shortened, or if a fifth is long.
 - The browser checks of the moving picture and the notes passed on this code (for the notes, with TIPS-RENAME in as well). They were run by hand and are not a step in the automatic checks.
 - Not mine, seen on the way: on a phone at 200% text, the Notes sheet's title and "Skip to my question" overlap.
 
