@@ -36,6 +36,7 @@
 // with its absence details (that suite counts those); that path reuses the
 // #415 planner and is pinned in the unit suite.
 
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -77,7 +78,6 @@ import {
 } from '../../src/platform/assessment/dolAttemptGrantClient.js';
 
 const require = createRequire(import.meta.url);
-const { ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs'));
 const { rosterLinkDocumentId } = require(path.join(repo, 'functions/lib/publication.js'));
 const { ADMIN_AUDIT_COLLECTION } = require(path.join(repo, 'functions/lib/auth.js'));
 const { FieldValue } = require(path.join(repo, 'functions/node_modules/firebase-admin')).firestore;

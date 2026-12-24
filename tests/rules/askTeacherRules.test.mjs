@@ -1,3 +1,4 @@
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -17,7 +18,6 @@ import {
   openTeacherQuestionsQuery,
   sendTeacherQuestion,
 } from '../../src/platform/supports/askTeacherStore.js';
-import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
 
 // "Ask my teacher" that answers back (student pass 3, HELP-5, D6), through the
 // real Security Rules in the Firestore emulator (`npm run test:rules`), using

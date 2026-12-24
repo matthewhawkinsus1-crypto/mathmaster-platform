@@ -2384,7 +2384,6 @@ async function recursiveDeleteQuery(db, query, deleted, label) {
 async function preproductionStudentAuthUsers(db) {
   const teacherSnapshot = await db.collection(authLib.TEACHER_COLLECTION).get();
   const protectedEmails = new Set([
-    authLib.ROOT_ADMIN_EMAIL,
     ...authLib.bootstrapTeacherEmails(),
     ...teacherSnapshot.docs.map((entry) => entry.id),
   ].filter(Boolean).map((email) => String(email).trim().toLowerCase()));

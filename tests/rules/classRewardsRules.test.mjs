@@ -1,3 +1,4 @@
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test, { after, before } from 'node:test';
 import {
   assertFails, assertSucceeds, initializeTestEnvironment,
@@ -6,7 +7,6 @@ import { readFile } from 'node:fs/promises';
 import {
   collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where,
 } from 'firebase/firestore';
-import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
 
 // Class rewards (a teacher's non-academic redeemables and the requests
 // students make with them), through the real Security Rules in the Firestore

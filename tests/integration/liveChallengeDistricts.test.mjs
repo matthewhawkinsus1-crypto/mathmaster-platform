@@ -21,6 +21,7 @@
 //   beside it: every top-level record of B's game carries B, a student of A is refused B's game, and A's game
 //   and students are unchanged until A plays its own game, whose records all carry A.
 
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -43,7 +44,6 @@ standInDistrictTenancyForTest({ requestDistrictFromAccount: true, stampNewWrites
 const functionsIndex = require(path.join(repo, 'functions/index.js'));
 const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
 const mathPath = require(path.join(repo, 'functions/lib/mathPath.js'));
-const { ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/lib/auth.js'));
 const challenge = await import(path.join(repo, 'functions/shared/liveChallenge.mjs'));
 const db = admin.firestore();
 

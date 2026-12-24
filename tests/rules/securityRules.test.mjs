@@ -1,3 +1,4 @@
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -13,7 +14,6 @@ import {
   activeStudentSpotlightQuery,
   activeTeacherSpotlightQuery,
 } from '../../src/platform/liveSpotlightQueries.js';
-import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
 import { waitingReceiptsQuery } from '../../src/platform/student/myLateAnswersStore.js';
 
 // Authenticated requests, through the real Security Rules, in the Firestore

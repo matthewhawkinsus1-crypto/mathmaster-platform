@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const require = createRequire(import.meta.url);
@@ -26,7 +27,6 @@ before(async () => {
   if (SKIP) return;
   fns = require(path.join(repo, 'functions/index.js'));
   db = require(path.join(repo, 'functions/node_modules/firebase-admin')).firestore();
-  const { ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs'));
   root = { uid: 'uid-root', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true } };
   await db.collection('classes').doc(CLASS).set({ name: 'Moves', period: 'Period 1', course: 'algebra1', courseLevel: 'standard', teacherOfRecord: NOW, status: 'active' });
   const row = { classId: CLASS, classPeriod: 'Period 1', status: 'active' };

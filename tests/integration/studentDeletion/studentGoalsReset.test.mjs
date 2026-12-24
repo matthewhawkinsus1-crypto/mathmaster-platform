@@ -14,6 +14,7 @@
 // reset here wipes nothing it relies on.
 //
 // EMULATOR ONLY: a demo- project, and it stops at once without the emulators.
+import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -30,7 +31,6 @@ assert.match(String(process.env.GCLOUD_PROJECT || ''), /^demo-/, 'a demo- projec
 const fns = require(path.join(repo, 'functions/index.js'));
 const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
 const db = admin.firestore();
-const { ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs'));
 
 const rootRequest = (data) => ({
   auth: { uid: 'goals-reset-root', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true } },

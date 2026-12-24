@@ -21,6 +21,7 @@
 // setStudentSisId refuses 118122 to jordan.sample; the merge fixes that, keeps
 // the higher grade per assignment, and can be undone from its snapshot.
 
+import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -56,7 +57,6 @@ let db;
 let auth;
 let Timestamp;
 let FieldValue;
-let ROOT_ADMIN_EMAIL;
 let merge;
 
 const rootRequest = (data) => ({
@@ -195,7 +195,6 @@ before(async () => {
   ({ Timestamp, FieldValue } = fromFunctions('firebase-admin/firestore'));
   db = admin.firestore();
   auth = fromFunctions('firebase-admin/auth').getAuth();
-  ({ ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs')));
   merge = await import('../../../functions/shared/studentAccountMerge.mjs');
 });
 

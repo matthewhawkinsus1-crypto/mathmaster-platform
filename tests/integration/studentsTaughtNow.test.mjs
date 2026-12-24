@@ -16,13 +16,13 @@ import path from 'node:path';
 
 import { accountId } from '../../functions/shared/classPoints.mjs';
 import { db, patchGradeCalls, repo, resetClassroomCalls, runClassroomSync } from './canonicalPersistenceHarness.mjs';
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 
 const fromFunctions = createRequire(path.join(repo, 'functions/index.js'));
 const fns = fromFunctions('./index.js');
 const sectionEntry = fromFunctions('./classroomSectionEntry.js');
 const { rosterLinkDocumentId } = fromFunctions('./lib/publication.js');
 const { classroomMappingDocumentId } = fromFunctions('./lib/classroomGradeAudience.js');
-const { ROOT_ADMIN_EMAIL } = fromFunctions('./shared/rolePolicyIdentity.cjs');
 
 const RUN = `tn${randomUUID().slice(0, 8)}`;
 const A = `${RUN}-a@example.test`;

@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { createRequire } from 'node:module';
+import Module, { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
@@ -12,40 +13,103 @@ const functionsSource = functionsBackendSource();
 const firestoreRules = readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8');
 const rolePolicy = await import('../../functions/shared/rolePolicy.mjs');
 
-// The address is pinned by its fingerprint, so no test writes it out. Changing
-// the administrator changes this line on purpose:
-// sha256 of the address in lower case.
+// The second codebase's own gate. Its firebase-functions is installed only where it is released from.
+const pathAdmin = (() => {
+  const load = Module._load;
+  Module._load = function loadWithStandIn(request, ...rest) {
+    if (request === 'firebase-functions/v2/https') return { HttpsError: class extends Error { constructor(code, message) { super(message); this.code = code; } } };
+    return Reflect.apply(load, this, [request, ...rest]);
+  };
+  try { return require('../../functions-path-admin/lib/authorization.js'); } finally { Module._load = load; }
+})();
+const identity = require('../../functions/shared/rolePolicyIdentity.cjs');
+
+// The fingerprint of the one administrator: sha256 of the address, trimmed and
+// in lower case. Changing the administrator changes this line on purpose.
 const ROOT_ADMIN_FINGERPRINT = '3b2f4284410cb913feed4fe4cbc615b6958e4c8362fc1b9ae4c0bb3e3821fe52';
+const REAL = identity.ROOT_ADMIN_FINGERPRINT;
+const MADE_UP = 'the.administrator@example.com';
+const signedIn = (email, labels = { role: 'teacher', admin: true, rootAdmin: true }) => ({ auth: { uid: 'u1', token: { ...labels, email } } });
 
-test('the root administrator is one fixed account, in any letter case, and nobody else at its domain', () => {
-  assert.equal(createHash('sha256').update(auth.ROOT_ADMIN_EMAIL).digest('hex'), ROOT_ADMIN_FINGERPRINT);
-  const [name, domain] = auth.ROOT_ADMIN_EMAIL.split('@');
-  const capitalised = name.replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
-  assert.notEqual(capitalised, name);
-  assert.equal(auth.isRootAdminEmail(`${capitalised}@${domain}`), true);
-  assert.equal(auth.isRootAdminEmail(`teacher@${domain}`), false);
+/** With the made-up address as the administrator, for as long as `run` takes. */
+const withMadeUpAdministrator = async (run) => {
+  identity.ROOT_ADMIN_FINGERPRINT = createHash('sha256').update(MADE_UP).digest('hex');
+  try { return await run(); } finally { identity.ROOT_ADMIN_FINGERPRINT = REAL; }
+};
+
+test('NEVER LOCKED OUT: the administrator is the one fixed account, written in the code and not in a setting', () => {
+  assert.equal(REAL, ROOT_ADMIN_FINGERPRINT);
+  // Nothing outside the file can leave it empty: it reads no setting and no other file.
+  const source = readFileSync(new URL('../../functions/shared/rolePolicyIdentity.cjs', import.meta.url), 'utf8');
+  assert.equal(/process\.env|defineString|readFile/.test(source), false);
+  assert.deepEqual([...source.matchAll(/require\("([^"]+)"\)/g)].map((match) => match[1]), ['node:crypto']);
 });
 
-// Three modules have to name the administrator, and two of them cannot import
-// the third: `functions/lib/auth.js` is CommonJS and needs the address while it
-// is still initialising, so it reads the .cjs mirror. If those two files ever
-// drift, two parts of the server would enforce different administrators.
-test('every declaration of the administrator identity agrees', () => {
-  const cjs = require('../../functions/shared/rolePolicyIdentity.cjs');
-  assert.equal(cjs.ROOT_ADMIN_EMAIL, rolePolicy.ROOT_ADMIN_EMAIL);
-  assert.equal(auth.ROOT_ADMIN_EMAIL, rolePolicy.ROOT_ADMIN_EMAIL);
-  // The browser holds no address at all (administratorFromServer.test.mjs).
+test('NEVER LOCKED OUT: that account passes every check, however its address is typed', () => withMadeUpAdministrator(async () => {
+  for (const email of [MADE_UP, 'The.Administrator@Example.com', `  ${MADE_UP.toUpperCase()} `]) {
+    assert.equal(auth.isRootAdminEmail(email), true, email);
+    assert.equal(rolePolicy.isRootAdminEmail(email), true, email);
+    assert.equal(rolePolicy.authorizeRootAdmin(signedIn(email).auth).allowed, true, email);
+    // The second codebase, by its own gate.
+    // eslint-disable-next-line no-await-in-loop
+    assert.deepEqual(await pathAdmin.requireRootAdmin(signedIn(email)), { uid: 'u1', email: MADE_UP }, email);
+  }
+}));
+
+test('NOBODY ELSE: a near miss, an empty address, or the fingerprint itself is refused by every check', async () => {
+  const refused = async (email) => {
+    assert.equal(auth.isRootAdminEmail(email), false, String(email));
+    assert.equal(rolePolicy.isRootAdminEmail(email), false, String(email));
+    assert.equal(rolePolicy.authorizeRootAdmin(signedIn(email).auth).allowed, false, String(email));
+    await assert.rejects(pathAdmin.requireRootAdmin(signedIn(email)), (error) => error.code === 'permission-denied', String(email));
+  };
+  const near = ['teacher@example.com', 'administrator@example.com', 'the.administrator@example.com.test', 'the.administrator@example.co', 'the administrator@example.com', '', '   ', null, undefined, {}, []];
+  await withMadeUpAdministrator(async () => { for (const email of [...near, identity.ROOT_ADMIN_FINGERPRINT]) await refused(email); });
+  // And as released: the made-up address is nobody.
+  for (const email of [...near, MADE_UP, REAL]) await refused(email);
 });
 
-test('a refused administrative call names the account it requires', () => {
-  // The gate is unchanged; only the refusal is legible. A person signed in on a
-  // second account must be able to read the error and learn which account to
-  // use, instead of being told to refresh a token that can never work.
+test('NOBODY ELSE: the right address without the labels is still refused', () => withMadeUpAdministrator(async () => {
+  for (const labels of [{}, { role: 'teacher' }, { role: 'teacher', admin: true }, { role: 'teacher', rootAdmin: true }, { role: 'student', admin: true, rootAdmin: true }]) {
+    assert.equal(rolePolicy.authorizeRootAdmin(signedIn(MADE_UP, labels).auth).allowed, false);
+    // eslint-disable-next-line no-await-in-loop
+    await assert.rejects(pathAdmin.requireRootAdmin(signedIn(MADE_UP, labels)), (error) => error.code === 'permission-denied');
+  }
+}));
+
+test('no program file, script or test writes the administrator\'s address or another way to be the administrator', () => {
+  const files = execFileSync('git', ['ls-files', '-z', '--', 'functions', 'functions-path-admin', 'src', 'scripts', 'tests', 'extensions'], { cwd: new URL('../../', import.meta.url), encoding: 'utf8', maxBuffer: 1 << 26 })
+    .split('\0').filter((file) => /\.(?:js|jsx|mjs|cjs|ts|tsx|json|html|rules)$/.test(file));
+  assert.ok(files.length > 1000);
+  const address = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g;
+  const holders = files.filter((file) => {
+    let text; try { text = readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'); } catch { return false; }
+    return [...new Set(text.match(address) || [])].some((found) => auth.isRootAdminEmail(found));
+  });
+  assert.deepEqual(holders, []);
+});
+
+// The address is gone from the server code, so the old name reads as undefined there: `email !== undefined`
+// shuts the administrator out, and `email === undefined` lets in a caller with no address. A branch cut
+// before this still carries the name and merges without a conflict.
+test('NEVER LOCKED OUT, NOBODY ELSE: no server file names the old address constant', () => {
+  const files = execFileSync('git', ['ls-files', '-z', '--', 'functions', 'functions-path-admin'], { cwd: new URL('../../', import.meta.url), encoding: 'utf8', maxBuffer: 1 << 26 })
+    .split('\0').filter((file) => /\.(?:js|mjs|cjs)$/.test(file));
+  assert.ok(files.length > 100);
+  assert.deepEqual(files.filter((file) => /ROOT_?ADMIN_?EMAIL\b/i.test(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8').replace(/isRootAdminEmail/g, ''))), []);
+});
+
+test('a refused administrative call names the account the person is on, not the administrator\'s', async () => {
+  // A person signed in on a second account must be able to read the error and
+  // see which account they are on, instead of being told to refresh a token
+  // that can never work.
+  const expected = 'This action is restricted to the MathMaster root administrator. You are signed in as teacher@example.com. Sign in with the administrator\'s account.';
+  await assert.rejects(pathAdmin.requireRootAdmin(signedIn('teacher@example.com')), (error) => error.message === expected);
   const refusal = functionsSource.slice(
     functionsSource.indexOf('async function requireRootAdmin'),
     functionsSource.indexOf('function requireStudent'),
   );
-  assert.match(refusal, /authLib\.ROOT_ADMIN_EMAIL/);
+  assert.match(refusal, /restricted to the MathMaster root administrator\. \$\{signedInAs\} Sign in with the administrator's account\./);
   assert.match(refusal, /You are signed in as \$\{email\}/);
   assert.equal(refusal.includes('Sign out and back in'), false);
 });

@@ -1,10 +1,10 @@
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test, { after, before } from 'node:test';
 import {
   assertFails, assertSucceeds, initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
 import { readFile } from 'node:fs/promises';
 import { doc, setDoc, updateDoc } from 'firebase/firestore';
-import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
 
 // Recovery V2's `recoveryContent` on an assignment, through the real Security
 // Rules in the Firestore emulator (`npm run test:rules`).

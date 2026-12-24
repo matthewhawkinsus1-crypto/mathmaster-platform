@@ -33,12 +33,6 @@ const DATA_FILE = 'functions/shared/districtProfileData.mjs';
 
 /** path -> [count, why it is still there]. May only shrink. */
 const ALLOWED = Object.freeze({
-  // The platform's root administrator is an account in the first district's
-  // domain. Deliberately untouched in phase 1 (auth is out of scope); the
-  // tenancy design (section 5.2) replaces it with a platformAdmin claim.
-  'functions/shared/rolePolicy.mjs': [1, 'ROOT_ADMIN_EMAIL: auth, replaced by the platformAdmin claim in the tenancy work'],
-  'functions/shared/rolePolicyIdentity.cjs': [1, 'ROOT_ADMIN_EMAIL for CommonJS callers: same as rolePolicy.mjs'],
-
   // The browser extensions name the district's TEAMS host and say "DeSoto
   // TEAMS" to the teacher. Chrome needs hosts in the manifest at build time,
   // so these move when the extension is built per district from its profile.
@@ -56,7 +50,7 @@ const ALLOWED = Object.freeze({
 });
 
 /** The sum of the counts above. May only go down. Was 24 on 2026-12-08. */
-const ALLOWED_TOTAL = 22;
+const ALLOWED_TOTAL = 20;
 
 const pattern = districtNamePattern(DISTRICT_PROFILE_DATA);
 const found = scanDistrictNames(pattern);

@@ -24,6 +24,7 @@
  * own on another assignment, so their answers show the callables working and
  * the legacy post absent.
  */
+import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -36,7 +37,6 @@ const {
 
 const requireFromRepo = createRequire(path.join(repo, 'package.json'));
 // The administrator's address comes from the code that recognises it.
-const { ROOT_ADMIN_EMAIL } = requireFromRepo('./functions/shared/rolePolicyIdentity.cjs');
 const { gradeSyncDocumentId } = requireFromRepo('./functions/lib/publication.js');
 const { CLASSROOM_PUSH_QUEUE, queueEntryId } = requireFromRepo('./functions/lib/classroomPushQueue.js');
 

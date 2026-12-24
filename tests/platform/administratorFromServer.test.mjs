@@ -171,6 +171,7 @@ test('nothing the browser loads reaches the module that names the administrator'
   const shared = filesUnder('functions/shared');
   assert.ok(src.length > 200 && shared.length > 50, 'the folders are read');
   // The browser imports from functions/shared, so nothing there may pass it on.
-  assert.deepEqual([...src, ...shared].filter(loads), []);
+  // rolePolicy.mjs itself answers from rolePolicyIdentity.cjs.
+  assert.deepEqual([...src, ...shared].filter(loads).map((file) => file.replace(/^.*\//, '')), ['rolePolicy.mjs']);
   assert.equal(names.test("import { isTeacher } from '../functions/shared/rolePolicy.mjs';"), true, 'and such an import would be seen');
 });

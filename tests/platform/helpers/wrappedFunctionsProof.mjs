@@ -15,6 +15,7 @@
 //   firstDraw where each run's "random" ids start: a number, or a function of
 //             its database (a chain whose steps make ids: so none overwrites another's)
 
+import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
 import assert from 'node:assert/strict';
 import { after } from 'node:test';
 import { createRequire } from 'node:module';
@@ -27,7 +28,6 @@ import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
 import { documentDb, loadFunctionsModule, runOnce } from './wrappedFunctionsHarness.mjs';
 
 const require = createRequire(import.meta.url);
-const { ROOT_ADMIN_EMAIL } = require('../../../functions/shared/rolePolicyIdentity.cjs');
 
 export const CURRENT = resolveDistrictProfile().id;
 export const UNKNOWN = 'no-such-district';

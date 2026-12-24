@@ -10,13 +10,13 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
 
 const { changesBetween, db, projectSnapshot, shutdown, signedIn } = await import('./callableHost.mjs');
 const { buildSubmissionEnvelope } = await import('../../../functions/shared/submissionEnvelope.mjs');
 const { studentAssignmentOverrideId, STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION } = await import('../../../functions/shared/studentAssignmentOverrides.mjs');
 
 const requireHere = createRequire(import.meta.url);
-const { ROOT_ADMIN_EMAIL } = requireHere('../../../functions/shared/rolePolicyIdentity.cjs');
 const lateAnswerClasses = requireHere('../../../functions/lib/lateAnswerClasses.js');
 
 const MINUTE = 60_000;

@@ -104,7 +104,7 @@
       ]
     },
     "written": {
-      "assignmentRepairAudits/{id}": "3b4b3f96a20afd24048f227c06baae3eca17fdd51d9962b522f99dd822613d34",
+      "assignmentRepairAudits/{id}": "dd35ad97f0975221cecb951da196640b6a7fcfe946954b1789e595a288431160",
       "assignmentRepairHistory/{id}": "4fbec20badd8e627771ac6b54b8827eb55a4e8e80ec1ee26e69f89a0ca8bb721",
       "assignments/answer-form-unchanged-audit": "0fcc79d45743819edf296d532bec354c693e7438caf0a57c061462c0805ab362"
     },
@@ -140,7 +140,7 @@
       ]
     },
     "written": {
-      "assignmentRepairAudits/{id}": "4a8872332305c49e0b1715ea55ef4ee892659ad2a12821f5b16f5b865be3fdab",
+      "assignmentRepairAudits/{id}": "324a658095d6cf5d3df31270c5a457042087ccf73a056b772ed1b0932c79e428",
       "assignmentVersionEvents/{id}": "051779c2d91c78f0f26af6bd33c28e781a3ca89bd0f324ade91ec00046a72689",
       "assignments/{id}": "06f2cb0f6d64d638498d404af1191702303c59359526e07f494864d10d0b7247",
       "assignments/answer-form-unchanged-release": "ddd2d15c87bc18fe366d7164c667e4d29f902c7c5e3abe6d00c50c894265fce2"
@@ -185,7 +185,7 @@
       "changed": []
     },
     "written": {
-      "adminAuditLog/{id}": "33ad4ffba31f01e75930d4955796d6c7b3eeedae21289e889662cd39f1493148",
+      "adminAuditLog/{id}": "8e112cb86d11d78c462545f46a27053c8c0892e419b10a031dc6754894bf991f",
       "pathQuestionBank/mm_gen_6_6_2A_negative-integer": "ba67e1df8219aa723f9a9ad503d566e336be22bcb4b7dc30f6116e51f305ebe2",
       "pathQuestionBank/mm_gen_6_6_2A_whole-number": "11a8ab8a242751b8725887b78758d5868214e0817e772cf060c6998dc6af0e48"
     },

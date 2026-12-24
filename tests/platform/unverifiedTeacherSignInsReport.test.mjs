@@ -17,6 +17,7 @@
 //     was not found;
 //   - the command: the project typed twice, a new private directory outside
 //     the repository, counts only on the screen.
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -25,7 +26,6 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
 import {
   ADMIN_CLAIMS, REPORT_FILE, ROLE_SOURCES, countLines, gatherUnverifiedTeacherSignIns, listText, providersOf, roleSourcesOf,
 } from '../../scripts/lib/unverifiedTeacherSignIns.mjs';

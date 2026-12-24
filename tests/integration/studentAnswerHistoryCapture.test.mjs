@@ -17,6 +17,7 @@
  * 4. setStudentDataCaptureSwitch: root administrator only, and turning a
  *    capture on is refused while stamping is off.
  */
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -26,7 +27,6 @@ const { db, fns, repo, studentRequest, teacherRequest, refusal } = await import(
 const { standInDistrictTenancyForTest } = await import('../../functions/shared/districtTenancy.mjs');
 const require = createRequire(import.meta.url);
 const store = require(path.join(repo, 'functions/lib/studentAnswerHistoryStore.js'));
-const { ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs'));
 
 const PREFIX = 'answerhistory';
 const CLASS_ID = `${PREFIX}-class`;

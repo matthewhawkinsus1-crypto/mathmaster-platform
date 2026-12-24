@@ -14,6 +14,7 @@
 // address. The directory still names the old one. She also has an ID-and-PIN account. She is deactivated, then
 // reactivated.
 
+import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -40,7 +41,6 @@ let fns;
 let db;
 let auth;
 let authLib;
-let ROOT_ADMIN_EMAIL;
 
 const rootRequest = (data) => ({
   auth: { uid: 'uid-root', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true } },
@@ -56,7 +56,6 @@ before(async () => {
   db = fromFunctions('firebase-admin').firestore();
   auth = fromFunctions('firebase-admin/auth').getAuth();
   authLib = require(path.join(repo, 'functions/lib/auth.js'));
-  ({ ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs')));
 });
 
 after(async () => {
