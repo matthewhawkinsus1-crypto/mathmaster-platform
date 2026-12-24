@@ -24,6 +24,19 @@
 //   warmup      phone, Warm-Up open: no banner over the task card, the time is
 //               in the section pill, no toast over Submit, Submit can be
 //               tapped; from Classwork the status chip offers the Warm-Up (RUN-14).
+//   carriedIn   both sizes: "Warm-Up is active" and "Exit ticket (DOL) is
+//               open" are raised on Home; pressing Start closes each as the
+//               student arrives (it stayed on for ten seconds, over the
+//               work). A student whose plan hides countdowns is told, without
+//               the time left.
+//   warmupBand  Chromebook, Warm-Up open, the page scrolled: in Classwork the
+//               yellow band stays, with the navigator below it, and Previous,
+//               the question list and Next can be pressed (it lay over them);
+//               in the Warm-Up there is no band, and its time is in the
+//               section pill.
+//   cleanEdges  Chromebook, a tool question scrolled halfway: nothing of the
+//               work shows beside or through the pinned task card and the work
+//               bar (both were narrower than the work, and see-through).
 //   statusChip  phone: a late lesson and a closed one say so in the chip, and
 //               the chip opens the full line (NAV-5).
 //   sections    Classwork the teacher closed reads "Closed by your teacher"
@@ -347,6 +360,111 @@ if (wanted('warmup')) {
   check(toast === 0, `${PHONE.name}: no Warm-Up toast inside the lesson`);
   check(await tapReaches(page, '.portrait-action-bar'), `${PHONE.name}: the Submit bar can be tapped`);
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/warmup-phone.png` });
+  await context.close();
+}
+
+/* ----------------------------------------------------------- carriedIn */
+if (wanted('carriedIn')) {
+  const NOTICES = [
+    { said: /Warm-Up is active/, params: { p3StartMin: '2' }, start: /^Start Warm-Up/ },
+    // Period 3 ends in twelve minutes: the exit ticket is open for seven more.
+    { said: /Exit ticket \(DOL\) is open/, params: { p3StartMin: '38', p3EndMin: '12' }, start: /Start.*(DOL|Exit ticket)|^Open.*(DOL|Exit ticket)/i },
+  ];
+  // Neither has opened today's lesson; the fixture's support plan for 910005 hides countdowns.
+  const arrive = async (device, { said, params, start, hides = false }) => {
+    const context = await newSchoolContext(browser, { viewport: device.viewport, isMobile: device.isMobile, hasTouch: device.hasTouch });
+    const page = await context.newPage();
+    page.on('pageerror', (error) => failures.push(`${device.name}: page error ${error.message}`));
+    const search = new URLSearchParams({ reset: '1', as: 'student', studentId: hides ? '910005' : '910004', questions: 'real', ...params });
+    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?${search}`, { timeout: 180000 });
+    const words = `${device.name}, ${said.source.replace(/\\/g, '')}${hides ? ', countdowns hidden' : ''}`;
+    const notice = page.getByText(said).first();
+    await notice.waitFor({ timeout: 60000 });
+    // The whole notice: its title and the line under it.
+    const text = await notice.evaluate((node) => (node.closest('[role="alert"], [role="status"]') || node.parentElement).innerText.replace(/\s+/g, ' '));
+    check(/\bremains\b/.test(text) === !hides, `${words}: ${hides ? 'told without the time left' : 'told with the time left'}`, text);
+    await page.getByRole('button', { name: start }).first().click();
+    await page.locator('.mathmaster-question-stage').first().waitFor({ timeout: 60000 });
+    const gone = await notice.waitFor({ state: 'detached', timeout: 1500 }).then(() => true, () => false);
+    check(gone, `${words}: raised on Home, it closes as the student arrives`);
+    await context.close();
+  };
+  for (const device of [CHROMEBOOK, PHONE]) for (const notice of NOTICES) await arrive(device, notice);
+  for (const notice of NOTICES) await arrive(CHROMEBOOK, { ...notice, hides: true });
+}
+
+/* ---------------------------------------------------------- warmupBand */
+if (wanted('warmupBand')) {
+  const { context, page } = await openLesson(CHROMEBOOK, { params: { p3StartMin: '5' }, prepare: clearLesson });
+  // A long question, so the page scrolls until the navigator is pinned.
+  await page.addStyleTag({ content: '.mathmaster-question-stage { padding-bottom: 900px !important; }' });
+  const pinned = () => page.evaluate(() => {
+    window.scrollTo(0, 700);
+    return new Promise((resolve) => { setTimeout(() => {
+      const nav = document.querySelector('.mathmaster-assignment-unified-nav');
+      const band = document.querySelector('.mathmaster-warmup-banner');
+      const controls = [...nav.querySelectorAll('button, select')].filter((control) => control.getBoundingClientRect().height > 0);
+      resolve({
+        scrolled: window.scrollY,
+        navTop: nav.getBoundingClientRect().top,
+        band: band && band.getBoundingClientRect().height > 0 ? band.getBoundingClientRect().bottom : 0,
+        controls: controls.length,
+        covered: controls.filter((control) => {
+          const box = control.getBoundingClientRect();
+          const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+          return !(hit === control || control.contains(hit));
+        }).map((control) => (control.innerText || 'question list').trim().slice(0, 20)),
+      });
+    }, 400); });
+  });
+  const inClasswork = await pinned();
+  check(inClasswork.scrolled > 400 && inClasswork.band > 0, `${CHROMEBOOK.name}: in Classwork the Warm-Up band stays as the page scrolls`, JSON.stringify(inClasswork));
+  check(inClasswork.controls >= 5 && !inClasswork.covered.length && inClasswork.navTop >= inClasswork.band, `${CHROMEBOOK.name}: every control of the navigator is below it and can be pressed`, inClasswork.covered.join(', '));
+  await page.getByRole('button', { name: 'Go to Warm-Up' }).click();
+  await page.waitForTimeout(1200);
+  const inWarmup = await pinned();
+  check(/Solve 2y = 10/.test(await page.locator('.mathmaster-question-stage').first().innerText()), `${CHROMEBOOK.name}: the band opens the Warm-Up`);
+  check(inWarmup.scrolled > 400 && !inWarmup.band && !inWarmup.covered.length, `${CHROMEBOOK.name}: in the Warm-Up there is no band, and nothing covers the navigator`, JSON.stringify(inWarmup));
+  check(await page.locator('.mathmaster-assignment-unified-nav [data-section-time-left]').first().isVisible(), `${CHROMEBOOK.name}: the Warm-Up's time is in the section pill`);
+  await context.close();
+  // The STAAR test screen says it in its own line, so the band behind it takes
+  // no height (it pushed the question's pinned card down).
+  const staarContext = await newSchoolContext(browser, { viewport: CHROMEBOOK.viewport });
+  const staar = await staarContext.newPage();
+  const query = '?reset=1&as=student&studentId=910004&questions=staar&server=1&p3StartMin=5';
+  await staar.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html${query}`, { timeout: 180000 });
+  await staar.getByText('Log Out').first().waitFor({ timeout: 180000 });
+  await staar.goto(`${ORIGIN}/assignments/a-today/practice/1${query}`, { timeout: 180000 });
+  await staar.locator('.staar-shell').getByText('The Warm-Up is open.').waitFor({ timeout: 60000 });
+  const behind = await staar.evaluate(() => document.querySelector('.mathmaster-warmup-banner')?.getBoundingClientRect().height ?? 0);
+  check(behind === 0, `${CHROMEBOOK.name}: on the STAAR test screen the band takes no height`, `${behind}px`);
+  await staarContext.close();
+}
+
+/* ---------------------------------------------------------- cleanEdges */
+if (wanted('cleanEdges')) {
+  const { context, page } = await openLesson(CHROMEBOOK, { params: { questions: 'systems' }, prepare: clearLesson });
+  for (const [name, selector] of [['the task card', '.mathmaster-desktop-question-anchor'], ['the work bar', '.mathmaster-desktop-action-bar']]) {
+    const seen = await page.evaluate(async (target) => {
+      const stage = document.querySelector('.mathmaster-question-stage');
+      const bar = stage.querySelector(target);
+      window.scrollTo(0, 260);
+      await new Promise((resolve) => { setTimeout(resolve, 400); });
+      const style = getComputedStyle(bar);
+      const box = bar.getBoundingClientRect();
+      const middle = box.top + box.height / 2;
+      // What is drawn across the whole question at the bar's own height.
+      const work = document.querySelector('.math-tool-workspace, .mathmaster-question-tool-workspace').getBoundingClientRect();
+      const beside = [];
+      for (let x = Math.ceil(work.left) + 1; x < work.right - 1; x += 6) {
+        const hit = document.elementFromPoint(x, middle);
+        if (hit && hit !== bar && !bar.contains(hit) && stage.contains(hit)) beside.push(Math.round(x));
+      }
+      return { pinned: window.scrollY, beside, image: style.backgroundImage, colour: style.backgroundColor };
+    }, selector);
+    check(seen.pinned > 100 && !seen.beside.length, `${CHROMEBOOK.name}: nothing of the work shows beside ${name}`, seen.beside.length ? `x = ${seen.beside[0]} … ${seen.beside.at(-1)}` : '');
+    check(seen.image === 'none' && /^rgb\(/.test(seen.colour), `${CHROMEBOOK.name}: nothing shows through ${name}`, `${seen.colour} ${seen.image}`);
+  }
   await context.close();
 }
 

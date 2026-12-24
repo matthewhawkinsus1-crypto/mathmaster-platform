@@ -476,7 +476,8 @@ test('the class pack-up banner stands aside while the student is on their exit t
   for (const input of ['assignments', 'classSchedule', 'now', 'renderMemo']) {
     assert.ok(appFactorySeam('createStudentShellViews').parameters.includes(input), `App hands the shell views ${input}`);
   }
-  assert.match(app, /notice=\{preview \? null : renderStudentPackUpNotice\(\)\}/, 'the shell draws the pack-up line');
+  assert.match(app, /notice=\{preview \? null : renderStudentPinnedNotice\(\)\}/, 'the shell draws the pinned lines');
+  assert.match(app, /const renderStudentPinnedNotice = \(\) => \{\s*const packUp = renderStudentPackUpNotice\(\);[\s\S]*?<>\{packUp\}\{warmup\}<\/> : packUp \|\| warmup;/, 'the pack-up line among them, always');
   const banner = region(app, 'const renderStudentPackUpNotice = (', 'const renderStudentWarmupBanner = () => {', 'the pack-up line');
   // In the pack-up window the line stands aside while this student's own
   // exit ticket is open; the check is kept until the lessons, the schedule,

@@ -370,7 +370,7 @@ function App() {
   // application-level profile that the rest of this component reads: the
   // roster record, class period and inclusion supports that hang off whoever
   // the auth layer says is signed in.
-  const { toastSuccess, toastError, toastInfo, toastWarning, confirm: confirmAction } = useToast();
+  const { toastSuccess, toastError, toastInfo, toastWarning, dismissToast, confirm: confirmAction } = useToast();
   const [user, setUser] = useState(null);
 
   const [sessionHydrating, setSessionHydrating] = useState(false);
@@ -3407,7 +3407,7 @@ function App() {
 
   useTimedSectionReminders({
     toastSuccess, toastWarning, user, studentRequiredFor, activeView, assignments, activeAssignmentId, tracker,
-    currentQuestionIndex, now, classSchedule, dolGradesByAssignment, setDolGradesByAssignment, gradeDisplayTracker,
+    currentQuestionIndex, now, classSchedule, dolGradesByAssignment, setDolGradesByAssignment, gradeDisplayTracker, dismissToast,
   });
 
   useEffect(() => {
@@ -3951,7 +3951,7 @@ function App() {
     isPersonalizedBlueprint, changeQuestion, startTeacherPreview, teachAssignmentLive, endLiveTeaching,
     controlWalkthroughTimer, handleLoadScratchpad, handleSaveScratchpad, handleFamilyDelivery,
     handlePreviewFamilyDelivery, handleResponseCheckpoint, countedQuestionFor, countedQuestionKnownFor,
-    handleGradeSubmit, handleRequestNewQuestion, handleStepGrade, studentActiveWarmup, renderStudentWarmupBanner,
+    handleGradeSubmit, handleRequestNewQuestion, handleStepGrade, studentActiveWarmup,
     renderIdleOverlay, lobbyInviteHeldHere, joinLiveChallenge, openStudentAssignmentResult, openStudentRecovery,
     startAssignment, reopenedWork,
   );

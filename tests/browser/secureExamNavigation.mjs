@@ -257,6 +257,19 @@ const toolTriesJourney = async (context, device) => {
     let text = await runtime.innerText();
     check(!TRIES_WORDS.test(text), label('the tool item counts no tries before Save answer'), (text.match(TRIES_WORDS) || [''])[0]);
     check(await page.locator('.mathmaster-question-attempt-strip').count() === 0, label('no tries strip over the item'));
+    // The button says what it holds here: how the tool is worked, never a
+    // lesson's notes. Nothing is taken away, Scratchpad included.
+    const directions = runtime.locator('[data-notes-control]');
+    check(await directions.count() === 1 && await directions.getAttribute('aria-label') === 'How to use this tool' && !/\bNotes\b/.test(await runtime.innerText()), label('the button is "How to use this tool", not "Notes"'), await directions.getAttribute('aria-label').catch(() => 'no button'));
+    const spokenOrShown = await directions.locator('.mathmaster-action-label').evaluate((node) => node.getBoundingClientRect().width > 1);
+    if (device.id === 'chromebook') check(spokenOrShown && /How to use this tool/.test(await directions.innerText()), label('and it is written on it'));
+    check(await runtime.getByRole('button', { name: /Scratchpad/ }).count() === 1, label('Scratchpad stays'));
+    await directions.click();
+    const steps = page.locator('[data-notes-sheet] [data-notes-directions]');
+    check(/Place an endpoint/.test(await steps.innerText()) && await page.locator('[data-notes-sheet] [data-reference-card]').count() === 0, label('it opens the tool\'s own steps and nothing of a lesson'));
+    check(await page.locator('[data-notes-sheet]').getByRole('heading', { name: 'How to use this tool' }).count() === 1, label('under the same name as its button'));
+    await shot(page, device, `toolTries-${exam}-directions`);
+    await page.locator('[data-notes-done]').click();
     const notation = page.locator('math-field').first();
     await notation.click();
     await page.keyboard.type('[-3,5)');
