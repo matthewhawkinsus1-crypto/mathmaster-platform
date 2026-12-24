@@ -130,7 +130,30 @@ The history shows both under the second student, and nothing says so. `contact-f
 
 `failureElsewhere.mjs`, main `0949942742b6`, both views: a contact is saved, the teacher goes to Home, and the server refuses it. It was in the history at the press; after the refusal it is gone from the history, Home says nothing, and back in Parent Contacts the form is empty and nothing is said. 4 checks, 4 wrong; the same with `contact-form-empties-at-the-press`. **The contact is lost.**
 
-A refusal is not a missing connection: that contact waits and is sent. One way it happens, seen on the emulator with the repository's own rules: the student moves to another teacher while the contact waits. No patch is published; a claim is with the lanes lead.
+A refusal is not a missing connection: that contact waits and is sent. One way it happens, seen on the emulator with the repository's own rules: the student moves to another teacher while the contact waits. 
+
+**`firm-base/contact-refused-elsewhere.patch`, HELD, with audit two.** sha256 `16b72069b880475cee1234fee8b9dde5f32970d347720871d91e89b967b65a05`; on the firm base `0ebb70319175`, on top of `firm-base/contact-form-empties-at-the-press`; tree `c618ea5ebd9b8f20d44fa6be39161633f00f4c25`. `ParentContactCenter.jsx` and a new `src/platform/teacher/unsavedContacts.js`. No server function, rule or index; nothing new is stored.
+
+**Question for the owner:**
+
+*If the server refuses a parent contact after the teacher has gone to another screen, the contact is lost and nobody is told.*
+*May the app say so where the teacher is, and keep what they wrote beside the contact form until the page is closed?*
+*If the student may have moved to another class or teacher, it shows the words to copy and does not offer to save again.*
+*Recommended: yes. Yes or no.*
+
+| Where | Today | Proposed, word for word |
+| --- | --- | --- |
+| A notice on the teacher's screen, any screen, ten seconds | Nothing | "The contact for (name) was not saved" and "The student may have moved to another class or teacher. What you wrote is beside the contact form until this page is closed or loaded again." For any other failure, its own reason in place of the first sentence |
+| Parent Contacts, in the form, above Save; the server refused | Nothing; the words are gone | "The contact for (name) was not saved, and this page cannot save it: the student may have moved to another class or teacher.", what was written, and "Remove this message" |
+| The same place, any other failure | Nothing; the words are gone | "The contact for (name) was not saved. (reason)" and "Put it back in the form" |
+| The server refuses while the teacher is still on the form | The words stay, with "Missing or insufficient permissions." | The second row of this table |
+
+- **When the teacher is no longer the student's teacher:** the server refuses, and would again. The page's list of students is as old as the page, so the app goes by the server's refusal, not by the list, and says "may have". Seen with the real rules on the emulator.
+- Browser, rig `ea9fbd901`, both views: `failureElsewhere.mjs`, the firm base 8 wrong of 8, this 0 of 12. `nextFamilysRecord`, `slowContact`, `returns`: 0 wrong.
+- Own tests 8 of 8; without the change 4 red; eight breaks, each red. 750 related tests pass. Ledger exit 0. First load 0, 0, 0; budget exit 0.
+- **What it cannot do:** if the page is closed or loaded again before the server answers, nobody is told, as today.
+- Not run: the full suite, CI's browser jobs.
+- Pictures: `pictures/refused-elsewhere-*`; `main` or `patch` at the end of the name says which.
 
 ## Landing order, and what cannot share a pull request
 

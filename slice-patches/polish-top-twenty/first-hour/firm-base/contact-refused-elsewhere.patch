@@ -1,0 +1,324 @@
+From 5bbf0e392b40afd4da2d7810368004ad08786d0f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 15:35:52 +0000
+Subject: [PATCH] A contact the server refuses is not lost without a word
+
+A teacher who had pressed Save and gone to another screen was not told, and the
+words were gone. When the server refuses, the form says why, shows what was
+written, and does not offer to save it again. Waits for the owner's yes.
+Nothing new is stored.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
+---
+ ...sh-top-twenty-contact-refused-elsewhere.md |  18 +++
+ .../teacher/ParentContactCenter.jsx.json      |   9 ++
+ .../platform/teacher/unsavedContacts.js.json  |   3 +
+ .../teacher/ParentContactCenter.jsx           |  35 +++++-
+ src/platform/teacher/unsavedContacts.js       |  12 ++
+ .../platform/contactRefusedElsewhere.test.mjs | 113 ++++++++++++++++++
+ 6 files changed, 184 insertions(+), 6 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-contact-refused-elsewhere.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/unsavedContacts.js.json
+ create mode 100644 src/platform/teacher/unsavedContacts.js
+ create mode 100644 tests/platform/contactRefusedElsewhere.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-contact-refused-elsewhere.md b/docs/plans/switch-ledger/notes/polish-top-twenty-contact-refused-elsewhere.md
+new file mode 100644
+index 000000000..0af6b72a8
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/polish-top-twenty-contact-refused-elsewhere.md
+@@ -0,0 +1,18 @@
++# A contact the server refuses is not lost without a word (lane: polish top twenty)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.** It goes on top of `contact-form-empties-at-the-press.patch`.
++
++**Where:** a notice on any teacher screen, and Parent Contacts, the form "Record contact"; both teacher views.
++
++**What was wrong:** a teacher pressed Save and went to another screen. If the server then refused the contact, nobody was told, the contact went from the history, and its words were gone. One way it happens: the student moves to another teacher while the contact waits for a connection.
++
++| When | Today | Proposed |
++| --- | --- | --- |
++| A save fails while the teacher is on another screen | Nothing is said | The app's own error notice there: "The contact for (name) was not saved", then the reason and "What you wrote is beside the contact form until this page is closed or loaded again." |
++| Back on the form, the server had refused it | Nothing; the words are gone | "The contact for (name) was not saved, and this page cannot save it: the student may have moved to another class or teacher.", what was written, and the button "Remove this message" |
++| Back on the form, any other failure | Nothing; the words are gone | The line and the button of the patch before, "Put it back in the form" |
++| The server refuses while the teacher is still on the form | The words, and "Missing or insufficient permissions." | The second row of this table |
++
++In the notice the reason for a refusal is "The student may have moved to another class or teacher."
++
++**What it cannot do:** the words are kept in the page's memory only. If the page is closed or loaded again before the server answers, nobody is told, as today. Nothing new is stored. Another account that signs in on the same page is shown none of it.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
+index 0425db665..2938f94c2 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
+@@ -1,18 +1,27 @@
+ [
+ {"key":"0386965a2e00f92e","at":"+26,4","box":"a","what":"NEEDS THE OWNER'S YES: the contact form empties when Save is pressed, so one family's notes never go into the next family's record"},
+ {"key":"1babe835fa6e1f3e","at":"+157","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
++{"key":"1ea48bd255bc50af","at":"+122,5","box":"a","what":"NEEDS THE OWNER'S YES: a contact the server refuses is told on the screen the teacher is on, and what was written is kept beside the contact form"},
+ {"key":"424ec1757576b3fd","at":"+211","box":"a","what":"NEEDS THE OWNER'S YES: the contact form empties when Save is pressed, so one family's notes never go into the next family's record"},
++{"key":"4aad638a2b8cbc87","at":"+118,2","box":"a","what":"NEEDS THE OWNER'S YES: a contact the server refuses is told on the screen the teacher is on, and what was written is kept beside the contact form"},
+ {"key":"52bc236de91e183b","at":"+39,3","box":"d","what":"A fault mended: a second press while a contact is being saved does not save the same one again"},
+ {"key":"6ac73071acc84356","at":"+163,7","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
++{"key":"6d03b92a5f38c579","at":"+140","box":"a","what":"NEEDS THE OWNER'S YES: a contact the server refuses is told on the screen the teacher is on, and what was written is kept beside the contact form"},
++{"key":"6da8c0085cae66d1","at":"+111","box":"a","what":"NEEDS THE OWNER'S YES: a contact the server refuses is told on the screen the teacher is on, and what was written is kept beside the contact form"},
++{"key":"6dda20a8a1307a9f","at":"+56,9","box":"a","what":"NEEDS THE OWNER'S YES: a contact the server refuses is told on the screen the teacher is on, and what was written is kept beside the contact form"},
+ {"key":"72c4616271e845bc","at":"+201","box":"a","what":"NEEDS THE OWNER'S YES: the contact form empties when Save is pressed, so one family's notes never go into the next family's record"},
++{"key":"7626d2f547d4283a","at":"+222,3","box":"a","what":"NEEDS THE OWNER'S YES: a contact the server refuses is told on the screen the teacher is on, and what was written is kept beside the contact form"},
+ {"key":"7996b33c29e82024","at":"+84,3","box":"d","what":"A fault mended: a second press while a contact is being saved does not save the same one again"},
+ {"key":"83c0b0674ab11e68","at":"+46,4","box":"a","what":"NEEDS THE OWNER'S YES: the contact form empties when Save is pressed, so one family's notes never go into the next family's record"},
++{"key":"83edfcfd66a1ff9f","at":"+40,3","box":"a","what":"NEEDS THE OWNER'S YES: a contact the server refuses is told on the screen the teacher is on, and what was written is kept beside the contact form"},
+ {"key":"8989807307737bb2","at":"+88","box":"d","what":"A fault mended: a second press while a contact is being saved does not save the same one again"},
+ {"key":"ac2b3287a0ce50af","at":"+88,4","box":"d","what":"A fault mended: the contact form keeps what is being written for the next family when an earlier save is answered"},
+ {"key":"addb4353349c06a0","at":"+181","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+ {"key":"b91a89787ad30e2b","at":"+142","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+ {"key":"b91a89787ad30e2b#2","at":"+150","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
++{"key":"cbccbb1cce41ad1d","at":"+14,3","box":"a","what":"NEEDS THE OWNER'S YES: a contact the server refuses is told on the screen the teacher is on, and what was written is kept beside the contact form"},
+ {"key":"d50b9ca2883b74e7","at":"+96,12","box":"a","what":"NEEDS THE OWNER'S YES: the contact form empties when Save is pressed, so one family's notes never go into the next family's record"},
+ {"key":"df41e2c7e655412f","at":"+116,5","box":"a","what":"NEEDS THE OWNER'S YES: the contact form empties when Save is pressed, so one family's notes never go into the next family's record"},
++{"key":"e7222496049ee3e1","at":"+32,2","box":"a","what":"NEEDS THE OWNER'S YES: a contact the server refuses is told on the screen the teacher is on, and what was written is kept beside the contact form"},
+ {"key":"f8fb4a0b5df6947c","at":"+27,3","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/unsavedContacts.js.json b/docs/plans/switch-ledger/src/platform/teacher/unsavedContacts.js.json
+new file mode 100644
+index 000000000..d054eaf73
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/unsavedContacts.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"40fff1556cfa0ddd","at":"+1,12 (added)","box":"a","what":"NEEDS THE OWNER'S YES: a contact the server refuses is told on the screen the teacher is on, and what was written is kept beside the contact form"}
++]
+diff --git a/src/components/teacher/ParentContactCenter.jsx b/src/components/teacher/ParentContactCenter.jsx
+index 2100a051a..dd2708ac5 100644
+--- a/src/components/teacher/ParentContactCenter.jsx
++++ b/src/components/teacher/ParentContactCenter.jsx
+@@ -11,6 +11,9 @@ import {
+ import { resolveReturnCheckIns } from '../../platform/attendance/returnCheckIn.js';
+ import { loadClassPracticePassKeys } from '../../platform/rewards/rewardsClient.js';
+ import { localDateKeyOf } from '../../platform/attendance/classMeetings.js';
++import { dropUnsavedContact, keepUnsavedContact, unsavedContactsOf, watchUnsavedContacts } from '../../platform/teacher/unsavedContacts.js';
++import { auth } from '../../firebase.js';
++import { useToast } from '../../ui/Toast.jsx';
+ 
+ // Failure notices through TEAMS: its own chunk, loaded when the teacher opens it.
+ const TeamsFailureNotices = lazy(() => import('./TeamsFailureNotices.jsx'));
+@@ -26,12 +29,17 @@ const localNow = () => { const d = new Date(Date.now() - new Date().getTimezoneO
+ // What is written for one family, and what is chosen with it.
+ const WRITTEN = ['notes', 'outcome', 'followUpDate'];
+ const CHOSEN = ['occurredAt', 'method', 'category'];
++// The server's no to a contact. This page would send the same one again and be refused again: its student list is as old as the page.
++const MOVED = 'the student may have moved to another class or teacher.';
+ const nothingWritten = (draft) => !WRITTEN.some((field) => draft[field]);
+ const button = { padding: '9px 12px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)', fontWeight: 800, cursor: 'pointer' };
+ // The form: each name over its box, and each box as wide as its card and no wider.
+ const field = { display: 'block', marginBottom: 12, fontWeight: 700, fontSize: 'calc(13 * var(--mm-px))' };
+ const box = { display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 4, padding: 8, border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-input-bg)', color: 'var(--mm-input-text)', fontFamily: 'inherit', fontSize: 'calc(14 * var(--mm-px))', fontWeight: 400 };
+ 
++// What was written, for the teacher to read or copy, set out as the history does.
++const Written = ({ entry }) => <div style={{ margin: '8px 0', paddingLeft: 12, borderLeft: '3px solid var(--mm-tint-border)', color: 'var(--mm-text)' }}><strong>{new Date(entry.occurredAt).toLocaleString()} · {label(entry.method)} · {label(entry.category)}</strong><div>{entry.outcome}</div>{entry.notes && <div>{entry.notes}</div>}{entry.followUpDate && <div>Follow up: {entry.followUpDate}</div>}</div>;
++
+ export default function ParentContactCenter({ students = [], classes = [], assignments = [], contacts = [], supportEvents = [], sessionSummaries = [], masteryProfilesByStudentId = {}, classSchedule = null, nonInstructionalKeys = null, nowValue = Date.now(), sourceAction = null, teamsNoticeApi = null, familyOutreachApi = null, onRecordContact, onCompleteFollowUp, onExportContacts }) {
+   const [view, setView] = useState('contacts');
+   const [studentId, setStudentId] = useState('');
+@@ -45,8 +53,15 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+   const [press] = useState({ saving: null });
+   // The form as last drawn, for a save that is answered later.
+   press.form = { draft, studentId };
+-  // Contacts that could not be saved, when the form had gone on to another family by the time that was known.
+-  const [unsaved, setUnsaved] = useState([]);
++  // This teacher's contacts that could not be saved, when the form had gone on to another family, or the teacher to another
++  // screen, by the time that was known; and those the server refused. `press.gone`: this form is no longer on the page.
++  const [, redraw] = useState(0);
++  useEffect(() => {
++    press.gone = false;
++    const stop = watchUnsavedContacts(() => redraw((count) => count + 1));
++    return () => { press.gone = true; stop(); };
++  }, [press]);
++  const { toastError } = useToast();
+   const groups = useMemo(() => groupContactsByStudent({ contacts, students }), [contacts, students]);
+   // Picker: named students by last name, then students with no name on file,
+   // each shown as "Name unavailable · ID x" so two of them are told apart.
+@@ -93,16 +108,22 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+     if (press.saving === same) return;
+     press.saving = same;
+     setAsking(null);
++    const by = auth.currentUser?.uid;
+     // Emptied at the press, not at the answer: on a slow connection this family's notes stayed, and went into the record of the
+     // next. Only what is being saved: while the follow-up question was open, words may have been written for another. A save
+     // that fails gives the words back, unless the form has gone on by then: they are kept beside it.
+     setDraft((current) => ({ ...current, ...Object.fromEntries(WRITTEN.filter((field) => current[field] === payload[field]).map((field) => [field, ''])) }));
+     try { await onRecordContact(payload); } catch (reason) {
+       const { form } = press;
+-      if (form.studentId === payload.studentId && nothingWritten(form.draft) && CHOSEN.every((field) => form.draft[field] === payload[field])) {
++      const refused = reason.code === 'permission-denied';
++      if (!refused && !press.gone && form.studentId === payload.studentId && nothingWritten(form.draft) && CHOSEN.every((field) => form.draft[field] === payload[field])) {
+         setDraft((current) => ({ ...current, ...Object.fromEntries(WRITTEN.map((field) => [field, payload[field]])) }));
+         setError(reason.message);
+-      } else setUnsaved((current) => [...current, { payload, reason: reason.message }]);
++      } else {
++        keepUnsavedContact({ payload, refused, reason: reason.message, by });
++        // On another screen the app's own notice says so, to the account that saved it.
++        if (press.gone && by === auth.currentUser?.uid) toastError(`The contact for ${nameLabel(payload.studentId, payload.studentName)} was not saved`, `${refused ? `T${MOVED.slice(1)}` : reason.message} What you wrote is beside the contact form until this page is closed or loaded again.`);
++      }
+       return;
+     } finally { if (press.saving === same) press.saving = null; }
+     if (completes) {
+@@ -116,7 +137,7 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+   const putBack = (entry) => {
+     setStudentId(entry.payload.studentId);
+     setDraft((current) => Object.fromEntries(Object.keys(current).map((field) => [field, entry.payload[field]])));
+-    setUnsaved((current) => current.filter((other) => other !== entry));
++    dropUnsavedContact(entry);
+   };
+   const save = async (event) => {
+     event.preventDefault();
+@@ -198,7 +219,9 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+         <label style={field}>Outcome<textarea required value={draft.outcome} onChange={(e) => setDraft({ ...draft, outcome: e.target.value })} maxLength={1000} style={{ ...box, minHeight: 55 }} /></label>
+         <label style={field}>Optional follow-up date<input type="date" value={draft.followUpDate} onChange={(e) => setDraft({ ...draft, followUpDate: e.target.value })} style={box} /></label>
+         {error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}
+-        {unsaved.map((entry) => <p key={JSON.stringify(entry.payload)} role="alert" data-contact-unsaved style={{ color: 'var(--mm-error-text)' }}>The contact for {nameLabel(entry.payload.studentId, entry.payload.studentName)} was not saved. {entry.reason} <button type="button" style={button} disabled={!nothingWritten(draft)} onClick={() => putBack(entry)}>Put it back in the form</button></p>)}
++        {unsavedContactsOf(auth.currentUser?.uid).map((entry) => <div key={entry.id} role="alert" data-contact-unsaved style={{ margin: '12px 0', color: 'var(--mm-error-text)' }}>The contact for {nameLabel(entry.payload.studentId, entry.payload.studentName)} was not saved{entry.refused ? `, and this page cannot save it: ${MOVED}` : `. ${entry.reason}`} {entry.refused
++          ? <><Written entry={entry.payload} /><button type="button" style={button} onClick={() => dropUnsavedContact(entry)}>Remove this message</button></>
++          : <button type="button" style={button} disabled={!nothingWritten(draft)} onClick={() => putBack(entry)}>Put it back in the form</button>}</div>)}
+         {owed && !asking && <p data-contact-hand-off style={{ margin: '10px 0 0' }}>For the follow-up due {owed.followUpDate}. <button type="button" style={button} onClick={() => sourceAction.done?.()}>Not for this follow-up</button></p>}
+         {asking && <div role="group" aria-label="Complete the follow-up?" data-contact-completes style={{ marginTop: 12, padding: 10, borderRadius: 9, background: 'var(--mm-warning-bg)' }}>
+           <strong>Does this contact complete the follow-up due {owed?.followUpDate || 'earlier'}?</strong>
+diff --git a/src/platform/teacher/unsavedContacts.js b/src/platform/teacher/unsavedContacts.js
+new file mode 100644
+index 000000000..6b550cb33
+--- /dev/null
++++ b/src/platform/teacher/unsavedContacts.js
+@@ -0,0 +1,12 @@
++// The parent contacts the server did not take, kept for the contact form: in this page's memory only, never stored, so that
++// they outlive the form when the teacher goes to another screen and comes back. Each belongs to the account that pressed
++// Save, and is shown to no other.
++let unsaved = [];
++let lastId = 0;
++const watchers = new Set();
++const change = (next) => { unsaved = next; watchers.forEach((watcher) => watcher()); };
++
++export const unsavedContactsOf = (by) => unsaved.filter((entry) => entry.by === by);
++export const keepUnsavedContact = (entry) => change([...unsaved, { ...entry, id: lastId += 1 }]);
++export const dropUnsavedContact = (entry) => change(unsaved.filter((other) => other !== entry));
++export const watchUnsavedContacts = (watcher) => { watchers.add(watcher); return () => watchers.delete(watcher); };
+diff --git a/tests/platform/contactRefusedElsewhere.test.mjs b/tests/platform/contactRefusedElsewhere.test.mjs
+new file mode 100644
+index 000000000..cd069e763
+--- /dev/null
++++ b/tests/platform/contactRefusedElsewhere.test.mjs
+@@ -0,0 +1,113 @@
++/*
++ * A CONTACT THE SERVER REFUSES IS NOT LOST WITHOUT A WORD.
++ *
++ * A teacher pressed Save and went to another screen. When the server then
++ * refused the contact, nobody was told, and its words were gone. The form is
++ * drawn, left and drawn again, as going to another screen and back does.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
++import { RERENDERING_SHIM, findElement } from './helpers/rerenderingComponent.mjs';
++
++const school = async (t) => {
++  const loader = await startAppModuleLoader({ components: true });
++  t.after(() => loader.close());
++  const Form = (await loader.ssrLoadModule('/src/components/teacher/ParentContactCenter.jsx')).default;
++  const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
++  const { auth } = await loader.ssrLoadModule('/src/firebase.js');
++  auth.currentUser = { uid: 'teacher-1' };
++  // With no notices drawn round it, the app's own notice falls back to window.alert: what it was told is read there.
++  const notices = [];
++  globalThis.window = { alert: (words) => notices.push(words) };
++  t.after(() => { delete globalThis.window; });
++  const sent = [];
++  const open = () => {
++    const view = mount(Form, { students: [{ id: 's-1', displayName: 'Arden Fernhill', classId: 'c-1' }, { id: 's-2', displayName: 'Oakley Garza', classId: 'c-1' }], classes: [{ classId: 'c-1' }], onRecordContact: (contact) => new Promise((done, failed) => { sent.push({ contact, done, failed }); }) });
++    const all = (match) => { const found = []; findElement(view.output, (node) => { if (match(node)) found.push(node); return false; }); return found; };
++    const areas = () => all((node) => node?.type === 'textarea');
++    const student = () => all((node) => node?.type === 'select')[0];
++    const lines = (mark) => all((node) => node?.props?.[mark] !== undefined);
++    const words = (node) => [node.props.children].flat(9).filter((part) => typeof part === 'string').join('');
++    return {
++      leave: () => view.unmount(),
++      choose: (id) => student().props.onChange({ target: { value: id } }),
++      save: (id, notes) => { student().props.onChange({ target: { value: id } }); areas()[0].props.onChange({ target: { value: notes } }); areas().at(-1).props.onChange({ target: { value: 'Reached.' } }); return findElement(view.output, (node) => node.type === 'form').props.onSubmit({ preventDefault() {} }); },
++      holds: () => [student().props.value, areas()[0].props.value, areas().at(-1).props.value],
++      unsaved: () => lines('data-contact-unsaved').map(words),
++      buttons: () => { const found = []; findElement(lines('data-contact-unsaved'), (node) => { if (node.type === 'button') found.push(node); return false; }); return found; },
++      written: () => findElement(lines('data-contact-unsaved'), (node) => typeof node.type === 'function')?.props.entry,
++      putBack: () => findElement(lines('data-contact-unsaved')[0], (node) => node.type === 'button').props.onClick(),
++    };
++  };
++  return { open, sent, notices, auth };
++};
++test('a save that fails after the teacher has left is told on the other screen, and its words are kept', async (t) => {
++  const { open, sent, notices } = await school(t); const form = open();
++  const saving = form.save('s-1', 'Called.'); form.leave();
++  sent[0].failed(new Error('No connection.')); await saving;
++  assert.deepEqual(notices, ['The contact for Arden Fernhill was not saved\n\nNo connection. What you wrote is beside the contact form until this page is closed or loaded again.']);
++  const back = open();
++  assert.equal(back.unsaved().length, 1);
++  back.putBack();
++  assert.deepEqual(back.holds(), ['s-1', 'Called.', 'Reached.']);
++  assert.deepEqual(back.unsaved(), []);
++});
++
++test('a save that fails while the teacher is there needs no second notice', async (t) => {
++  const { open, sent, notices } = await school(t); const form = open();
++  const saving = form.save('s-1', 'Called.'); sent[0].failed(new Error('No connection.')); await saving;
++  assert.deepEqual([form.holds(), form.unsaved(), notices], [['s-1', 'Called.', 'Reached.'], [], []]);
++});
++
++test('a save that fails while another family is in the form is said beside the form only', async (t) => {
++  const { open, sent, notices } = await school(t); const form = open();
++  const saving = form.save('s-1', 'Called.'); form.choose('s-2'); sent[0].failed(new Error('No connection.')); await saving;
++  assert.deepEqual([form.unsaved().length, notices], [1, []]);
++});
++
++test('a save that is taken after the teacher has left says nothing', async (t) => {
++  const { open, sent, notices } = await school(t); const form = open();
++  const saving = form.save('s-1', 'Called.'); form.leave(); sent[0].done({}); await saving;
++  assert.deepEqual([open().unsaved(), notices], [[], []]);
++});
++
++test('back on the screen when it fails: it is beside the new form', async (t) => {
++  const { open, sent } = await school(t); const form = open();
++  const saving = form.save('s-1', 'Called.'); form.leave(); const back = open();
++  sent[0].failed(new Error('No connection.')); await saving;
++  assert.equal(back.unsaved().length, 1);
++  assert.deepEqual(back.holds(), ['', '', ''], 'the form that is there now is not written in');
++});
++
++test('another account signed in on the same page is told nothing of it', async (t) => {
++  const { open, sent, notices, auth } = await school(t); const form = open();
++  const saving = form.save('s-1', 'Called.'); form.leave();
++  auth.currentUser = { uid: 'teacher-2' };
++  sent[0].failed(new Error('No connection.')); await saving;
++  assert.deepEqual([open().unsaved(), notices], [[], []]);
++});
++
++// The server's own refusal. The page's student list is as old as the page, so the same contact would be refused again.
++const refusal = () => Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
++
++test('refused because the student has moved: it says so, shows what was written, and does not offer to save it again', async (t) => {
++  const { open, sent, notices } = await school(t); const form = open();
++  const saving = form.save('s-1', 'Called.'); form.leave(); sent[0].failed(refusal()); await saving;
++  assert.deepEqual(notices, ['The contact for Arden Fernhill was not saved\n\nThe student may have moved to another class or teacher. What you wrote is beside the contact form until this page is closed or loaded again.']);
++  const back = open();
++  assert.match(back.unsaved()[0], /^The contact for Arden Fernhill was not saved, and this page cannot save it: the student may have moved to another class or teacher\./);
++  assert.deepEqual([back.written().outcome, back.written().notes], ['Reached.', 'Called.']);
++  assert.deepEqual(back.buttons().map((node) => node.props.children), ['Remove this message']);
++  back.buttons()[0].props.onClick();
++  assert.deepEqual(back.unsaved(), []);
++});
++
++test('refused while the teacher is still there: the same words beside the form, not the server\'s, and nothing to send again', async (t) => {
++  const { open, sent, notices } = await school(t); const form = open();
++  const saving = form.save('s-1', 'Called.'); sent[0].failed(refusal()); await saving;
++  assert.deepEqual(form.holds(), ['s-1', '', '']);
++  assert.equal(form.unsaved().length, 1);
++  assert.doesNotMatch(form.unsaved()[0], /permissions/);
++  assert.deepEqual(notices, []);
++});
+-- 
+2.43.0
+
