@@ -1830,7 +1830,7 @@ Read on `docs/commercial/owner-decisions.md`, 24 December, about 01:06 UTC.
 - **With the other patches:** LIVE-ATTENDANCE-KEEPS-PLACE `8feb607943de` meets it in the code of `LiveAttendancePanel.jsx`, and ATTENDANCE-HISTORY-KEEPS-PLACE `958c4ae38679` in the ledger record. Whichever lands second is cut again.
 - **Not yet:** its browser checks, both teacher views, the platform and emulator suites, and the audit. It is not ready.
 
-**Browser jobs on `5083a3cd6aac`:** `forced-colours/desktop` exits 1 on one case, `math-fixed-colour` in `forcedColorsSelfTest.mjs`, the row already in the rig's `KNOWN-LOCAL-RESULTS.md`; its real check, `forcedColorsCertification.mjs`, passes. The other three `forced-colours` jobs are expected to say the same. Every other job finished so far passed.
+**Browser jobs on `5083a3cd6aac`, tree `b0312991a5e5`, at 01:47 UTC: 35 of 40 passed, 4 red for one known reason, 1 not finished** (`work-view-opener-cover`; the two-hour limit stopped it, and it runs again now). The four reds are the four `forced-colours` jobs. Each exits 1 on one case, `math-fixed-colour` in `forcedColorsSelfTest.mjs`, the row already in the rig's `KNOWN-LOCAL-RESULTS.md`, and the real check in each, `forcedColorsCertification.mjs`, passes. They were not run here on this main alone; CI's own browser decides that case.
 
 # Comparison, all parts
 
