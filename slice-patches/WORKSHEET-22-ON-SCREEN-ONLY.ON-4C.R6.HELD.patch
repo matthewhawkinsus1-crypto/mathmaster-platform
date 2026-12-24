@@ -50,12 +50,12 @@ index c9eeb0175df1b905b64092b8c71503b9bbadcfa0..ab4744e0c45d83182959a901021a960c
  {"key":"ff242ccdf561dd8d","at":"+478","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."}
 diff --git a/docs/plans/switch-ledger/src/platform/resources/worksheetScreenOnly.js.json b/docs/plans/switch-ledger/src/platform/resources/worksheetScreenOnly.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..ff08f84ac20ed08c80f31ef0be4a1029b29e639a
+index 0000000000000000000000000000000000000000..3dc9d2c14f40c3c62180012ff75838081a073a83
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/resources/worksheetScreenOnly.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"c014f070af8f50f6","at":"+1,158 (added)","box":"d","what":"Worksheet lane, patch 22: a question about three planes prints its choices, and a question the paper may not hold all of says so in one line. Waits for the owner's yes. Test: worksheetScreenOnly.test.mjs."}
++{"key":"ec9a4fdd7dd1b642","at":"+1,164 (added)","box":"d","what":"Worksheet lane, patch 22: a question about three planes prints its choices, and a question the paper may not hold all of says so in one line. Waits for the owner's yes. Test: worksheetScreenOnly.test.mjs."}
 +]
 diff --git a/src/platform/resources/assignmentWorksheetModels.js b/src/platform/resources/assignmentWorksheetModels.js
 index 3704f3920a5b575cc4e6618b372ab41a5fb033d3..17654bdbfed21fb97471f4b7e4560fbac0d83d28 100644
@@ -141,10 +141,10 @@ index d0ac6440799533a4ba50dbee808f7521f41ee146..65926c82205e8f755d1433d856459917
    if (question.expression && question.expression !== question.equation) add(mathLine('Expression', question.expression));
 diff --git a/src/platform/resources/worksheetScreenOnly.js b/src/platform/resources/worksheetScreenOnly.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..1c10e3702e0176ce2f8bd9666567864109c1b85a
+index 0000000000000000000000000000000000000000..3c96463b9afc55bc251c96d077d20c9533e5594e
 --- /dev/null
 +++ b/src/platform/resources/worksheetScreenOnly.js
-@@ -0,0 +1,158 @@
+@@ -0,0 +1,164 @@
 +/*
 + * WHAT THE PAPER CANNOT HOLD, SAID ON THE PAPER.
 + *
@@ -201,9 +201,11 @@ index 0000000000000000000000000000000000000000..1c10e3702e0176ce2f8bd96665678641
 +const numbersToldIn = (said) => [
 +  ...numbersSaid(said.replace(/[⁰¹²³⁴-⁹]/g, (digit) => ` ${'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(digit)} `)), ...said.toLowerCase().split(/[^a-z]+/).filter((word) => Object.hasOwn(NUMBER_WORDS, word)).map((word) => NUMBER_WORDS[word]),
 +];
-+// One line said in any form, "x − 2y = 6", "y = 1 + 2x": an equation in both letters with a number in it.
-+const EQUATION = /[^;.,=]*=[^;.,=]*/g;
-+const anyLine = (said) => (said.match(EQUATION) ?? []).some((equation) => /x/.test(equation) && /y|\(x\)\s*=/.test(equation) && /\d/.test(equation));
++// The equations in the words that state a rule: a number and two letters, "x − 2y = 6", "5s + 10a = 3000", "f(x) = 3(x − 2)".
++// Not a value, "find y when x = 2", "solve f(x) = 5": a word ends an equation, and f(x) is one letter, y.
++const rulesIn = (said) => (said.replace(/\\frac/g, ' ').replace(/\b[a-z]\s*\(\s*x\s*\)/gi, 'y').replace(/\\?[a-z]{2,}/gi, ' ; ').match(/[^;.,=]*=[^;.,=]*/g) ?? [])
++  .filter((equation) => /\d/.test(equation) && new Set(equation.match(/[a-z]/gi)).size >= 2);
++const anyLine = (said) => rulesIn(said).some((equation) => /x/.test(equation));
 +const plain = (text) => String(text).replace(/\\frac\s*\{?\s*(\d+)\s*\}?\s*\{?\s*(\d+)\s*\}?/g, '$1/$2').replace(/[⁰¹²³⁴-⁹]/g, (digit) => `^${'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(digit)}`).replace(/≥|\\geq?(?![a-z])/g, '>=').replace(/≤|\\leq?(?![a-z])/g, '<=').replace(/−/g, '-').replace(/[\s$*{}\\()]/g, '');
 +const term = (coefficient, letters) => (coefficient ? `${coefficient < 0 ? '-' : '+'}${Math.abs(coefficient) === 1 && letters ? '' : Math.abs(coefficient)}${letters}` : '');
 +const polynomial = (coefficients) => coefficients.map((value, index) => term(Number(value), ['', 'x'][coefficients.length - 1 - index] ?? `x^${coefficients.length - 1 - index}`)).join('').replace(/^\+/, '');
@@ -222,7 +224,9 @@ index 0000000000000000000000000000000000000000..1c10e3702e0176ce2f8bd96665678641
 +  if (wanted.length === 1 && wanted[0] % 1 === 0 && texts.length) return inWords();
 +  return wanted.every((number) => there.some((other) => Math.abs(other - number) < 0.001 * Math.max(1, number)));
 +};
-+const twoEquations = (said) => (said.match(/=/g) ?? []).length >= 2 && numbersSaid(said).length >= 2;
++// "when x = 2", "and y = 1."
++const ONE_VALUE = /\b[xy]\s*=\s*[-−]?\d+(?:\.\d+)?(?=\s*(?:[.,;?](?!\d)|and\b|$))/gi;
++const twoEquations = (said) => rulesIn(said).length >= 2;
 +
 +const systemSaid = (said, question) => {
 +  const mode = resolveSystemsWorkspaceMode(question);
@@ -274,14 +278,16 @@ index 0000000000000000000000000000000000000000..1c10e3702e0176ce2f8bd96665678641
 +  radicalWorkshop: (said, { coefficient, radicand, index }) => says(said, [coefficient, radicand, index > 2 ? index : undefined]),
 +  signSolutionAnalyzer: (said, { radicalEquation, candidates }) => /√|∛|sqrt|\^/i.test(said) && says(said, [radicalEquation, candidates ?? []]),
 +  // The value it starts with is printed under "Given" where the words leave it out.
-+  // A rule may be written in another form: "f(x) = (x + 3)/2".
-+  inverseCompositionLab: (said, { f, g }) => Object.entries({ f, g }).filter(([, rule]) => rule).every(([name, rule]) => new RegExp(`${name}\\(x\\)\\s*=\\s*[^;=]*\\d`).test(said) || says(said, [rule.a ?? rule.m, rule.h, rule.k ?? rule.b], rule.h ? [] : [line({ m: rule.a ?? rule.m ?? 1, b: rule.k ?? rule.b })])),
++  // A rule may be written in another form, "f(x) = (x + 3)/2". "f(x) = 5" is not one.
++  inverseCompositionLab: (said, { f, g }) => Object.entries({ f, g }).filter(([, rule]) => rule).every(([name, rule]) => (
++    says(said, [rule.a ?? rule.m, rule.h, rule.k ?? rule.b], rule.h ? [] : [line({ m: rule.a ?? rule.m ?? 1, b: rule.k ?? rule.b })])
++      || anyLine(said.split(new RegExp(`(?=\\b${name}\\s*\\(\\s*x\\s*\\)\\s*=)`)).slice(1).join(' ; ')))),
 +  matrixLab: (said, { mode, showEquations }) => showEquations !== false || ['operate', 'locate'].includes(mode) || numbersSaid(said).length >= 3,
 +  // The sheet draws the graph it starts from, and the target where the words name it (assignmentWorksheetWorkspaces.js).
 +  transformationsLab: (said, { mode, target, function: rule, parentPoint }) => {
 +    const shape = ({ a, h, k } = {}) => [a, h, k];
 +    if (mode === 'pointMap') return says(said, [shape(rule), parentPoint], [list(parentPoint).join(',')]);
-+    return (mode || 'match') !== 'match' || /\b(?:dashed|target)\b/i.test(said) || says(said, shape(target));
++    return (mode || 'match') !== 'match' || /\b(?:dashed|target)\b/i.test(said) || says(said.replace(ONE_VALUE, ' '), shape(target));
 +  },
 +};
 +// Beside the question on screen (QuestionVisual.jsx). A picture is told of by worksheetLongContent.js.
@@ -305,10 +311,10 @@ index 0000000000000000000000000000000000000000..1c10e3702e0176ce2f8bd96665678641
 +};
 diff --git a/tests/platform/worksheetScreenOnly.test.mjs b/tests/platform/worksheetScreenOnly.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..0183be0617406627320e0949b7b1228e26fc838d
+index 0000000000000000000000000000000000000000..0bfc6440cc6098cb72322ea83e02dbd07a73796d
 --- /dev/null
 +++ b/tests/platform/worksheetScreenOnly.test.mjs
-@@ -0,0 +1,190 @@
+@@ -0,0 +1,205 @@
 +/*
 + * THE PAPER HOLDS A QUESTION WHOLE, OR SAYS SO.
 + *
@@ -394,6 +400,8 @@ index 0000000000000000000000000000000000000000..0183be0617406627320e0949b7b1228e
 +  'Do it. (2 points)', 'Simplify the radical. Assume x > 0.', 'Simplify. Write your answer as a√b.', 'Graph the line. Use y = mx + b.', 'Graph the line in the form Ax + By = C.',
 +  'Graph it. Use y − y₁ = m(x − x₁).', 'Solve the system. Write your answer as x = ___ and y = ___.', 'Factor the quadratic as (x + p)(x + q).', 'Is x − 1 a factor? Use the Factor Theorem.',
 +  'Use long division. Write the answer as quotient + r/(x − 5).', 'Solve for x. Check that x ≥ 0.', 'Find the 7th term, a(n) with n = 7.', 'Graph the system. Shade where y > the line and y < the line.',
++  'Graph the line, then find y when x = 2.', 'Graph the line. What is y when x = 0?', 'Graph the line. Check your answer at x = 2.', 'Solve the system. Check that x = 2 and y = 1.',
++  'Graph both lines. Where is x = 0? Where is y = 0?', 'Find the inverse, then solve f(x) = 5.', 'Compare f(g(x)) and g(f(x)) at x = 2.',
 +];
 +
 +test('a tool question whose words do not say what the tool holds gets the line, in every kind the built-in lessons have', () => {
@@ -432,6 +440,19 @@ index 0000000000000000000000000000000000000000..0183be0617406627320e0949b7b1228e
 +  const inverse = { type: 'inverseCompositionLab', mode: 'deriveInverse', f: { type: 'linear', a: 3, h: 0, k: -6 } };
 +  ['Find the inverse of f(x) = 3(x − 2).', 'Find the inverse of $f(x) = 3x - 6$.'].forEach((prompt) => assert.equal(screenOnly({ ...inverse, prompt }), '', prompt));
 +  assert.equal(screenOnly({ ...inverse, prompt: 'Find the inverse of f, then f(x) at x = 2.' }), PART_ON_SCREEN);
++
++  // The line in another form, with a value asked for after it.
++  assert.equal(screenOnly({ type: 'graphing2', mode: 'slopeIntercept', line: { m: -2, b: 4 }, prompt: 'Graph 6x + 3y = 12, then find y when x = 2.' }), '');
++  assert.equal(screenOnly({ type: 'graphing2', mode: 'standardForm', standard: { A: 6, B: 3, C: 12 }, prompt: 'Graph y = −2x + 4 from its standard form.' }), '');
++  assert.equal(screenOnly({ type: 'graphing2', mode: 'slopeIntercept', line: { m: -2, b: 4 }, prompt: 'Graph the line. Sam says 3a + 5b = 7 is steeper.' }), PART_ON_SCREEN);
++  // "1,600" is one number.
++  assert.equal(screenOnly({ type: 'sequenceExplorer', mode: 'analyze', sequence: { kind: 'arithmetic', first: 1600, difference: -25 }, prompt: 'Savings start at $1,600 and fall by $25 each week.' }), '');
++  const halved = { type: 'inverseCompositionLab', mode: 'inverse', f: { m: 0.5, b: 1.5 } };
++  ['Find the inverse of $f(x) = \\frac{x + 3}{2}$, then solve f(x) = 5.', 'Find the inverse of f(x) = (x + 3)/2.'].forEach((prompt) => assert.equal(screenOnly({ ...halved, prompt }), '', prompt));
++  // A system in two letters of its own, and one of its lines alone.
++  const sold = { type: 'systemsWorkspace', mode: 'linear', system: { m1: -0.5, b1: 300, m2: -1, b2: 450 } };
++  assert.equal(screenOnly({ ...sold, prompt: 'Graph both equations of the system 5s + 10a = 3000 and s + a = 450.' }), '');
++  assert.equal(screenOnly({ ...sold, prompt: 'Graph 5s + 10a = 3000 and the other line. Is a = 5 on it?' }), PART_ON_SCREEN);
 +
 +  // 0 and 1 are told in letters.
 +  const system = { type: 'systemsWorkspace', mode: 'linear', system: { m1: 1, b1: 0, m2: -1, b2: 1 } };
