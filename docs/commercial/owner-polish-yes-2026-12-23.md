@@ -1,6 +1,6 @@
 # Small polish fixes waiting for your yes
 
-24 December 2026, 00:40 UTC. **Answered: groups 1 to 5 and 7 to 9** (45 rows, 23 December), **group 38** (Q327), and **on 24 December the 117 most noticeable changes** (Q347), by the [eight groups, A to H](owner-polish-eight-groups.md). None is merged yet. **Also answered on 24 December: 21 fixes of the polish fixes lane** (Q351: row 444 and all of groups 25, 31 and 43 that were left). **Still to answer: 51 smaller rows,** listed just below. **One row is on hold, 346: a yes to its group does not cover it yet.** Rows 159, 411, 495 and 496 are off hold. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
+24 December 2026, 00:40 UTC. **Answered: groups 1 to 5 and 7 to 9** (45 rows, 23 December), **group 38** (Q327), and **on 24 December the 117 most noticeable changes** (Q347), by the [eight groups, A to H](owner-polish-eight-groups.md). None is merged yet. **Also answered on 24 December: 21 fixes of the polish fixes lane** (Q351: row 444 and all of groups 25, 31 and 43 that were left). **Still to answer: 51 rows. One, row 417, would be noticed in a demo;** the rest are smaller. They are listed just below. **One row is on hold, 346: a yes to its group does not cover it yet.** Rows 159, 411, 495 and 496 are off hold. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
 
 **Still to answer, by group.** Any other row in these groups is answered already.
 
@@ -21,7 +21,8 @@
 | 37 | 538, 539, 540, 541, 542, 543 |
 | 39 | 170, 548 |
 | 40 | 197, 195 |
-| 42 | 492, 557, 558 |
+| 42 | 492, 557 (row 558 is on `main` already, with #925) |
+| 44 | **417** |
 
 **Row 444 (group 23) has its new yes** (Q351).
 
@@ -74,6 +75,7 @@ Every row in groups 6, 10 to 43 that is not in this table has its yes, or its ow
 | 41 | New: a typed answer in the STAAR colors, and a lesson title said once | 2 | nothing counted against it |
 | 42 | New: every word in the STAAR colors, and two small things on a question | 3 | 1 byte less |
 | 43 | New: a right answer marked wrong because of spaces, and two small things for teachers | 5 | rows 550 and 553: 7 bytes for teachers. The rest: about 0.1 KB for teachers |
+| 44 | New: a Weekly Path choice that does nothing | 1 | nothing |
 
 For size: a teacher's first page is about 800,000 bytes, a student's about 690,000. The student's page has only about 1,000 bytes left before our own size check fails, so the four sign-in fixes use a sixth of that.
 
@@ -576,6 +578,16 @@ The audits wrote "take" for all five, and the full test runs are clean. Rows 533
 | 546 | An absolute value typed with spaces, y = 2\|x - 3\| + 4, is marked wrong: the bars close after the x. | It is read as typed, and marked right. | `530dd48db109`, audit ten |
 | 550 | Home tells a teacher with no classes to "Choose a class above". | The sentence is left out for that teacher. | `42db73ba0675`, audit eight |
 | 553 | "...which one they belong to.Ask your administrator" has no space between its sentences. | A space. | `2bbef1563b2c`, audit eight |
+
+## Group 44 (new): a Weekly Path choice that does nothing
+
+Audit two wrote "take". No first-load bytes. The lane has not finished its full test run on this one. Students see no change.
+
+| Row | Today | After | Check |
+|---|---|---|---|
+| 417 | On Weekly Path, "Who selects the standards" offers "You select every session". No screen lets a teacher pick, so MathMaster goes on choosing and nothing says so. | That choice is gone. A class already saved with it still shows it, with "You cannot pick the sessions here yet. For now, MathMaster picks them for this class." | `838bdd7160d9`, audit two |
+
+**One more question, from the audit:** "Your picks first, then MathMaster" stays on the list, and it changes nothing either. What does work is Curriculum Pacing, where a teacher can recommend, prioritize or hide a skill. Should this choice go too, or should its words send the teacher to Curriculum Pacing? The fix above does not wait for the answer.
 
 ## Row 425, a page for the school: answered (Q343)
 
