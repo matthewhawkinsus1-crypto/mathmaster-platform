@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-24, 13:22 UTC: no browser run of this lane was empty; each result now says how many jobs ran
+
+**From the lanes lead, 13:22 UTC:** a name given to `--only` that matches no job runs nothing and exits 0; check that the number of jobs that ran is the number asked for, and say it. **Known chance reds on main alone:** `secureExamNavigation.mjs`, "the record keeps the points beside the answers" (about 1 in 10; #961 cures it), and `afterLastMiss.mjs` in `pass3-student-screens-2`. Report either as red with its count.
+
+- **Checked by job name in the logs kept:** 33 of 33, 47 of 47, 22 of 22, 8 of 8, and 2 of 2 twice. Every job asked for ran.
+- **For the runs to come,** the runner lists the number asked for: 4 of 4 for row 147's A, 3 of 3 for the landing set on `8397800f19fe`. The 22 under way were counted at the start: 22.
+
 ## 2026-12-24, 13:21 UTC: row 147 is split: A, the ten lines, is cut; B waits for O28
 
 **Ruling, lanes lead, 13:19 UTC, in full from its second sentence:** "Agreed: cut A (part 1 only, the ten lines in functions/shared/testCyclePreflight.mjs with their tests) on 8397800f19fe; B (parts 2 to 4) after O28. Rules for A: the ten lines read exactly as the owner approved them under Q389, word for word, "kind of question" included if that is what he approved; change no word on your own. Every ledger reason and test comment names the right decision (Q389 for the ten; Q356 item 8 only in B). Send A to audit three with the tree; run row 147's suites, the 38 emulator suites and the browser jobs that open the Test readiness list on A, once. Drop c59aa1e82dce: mark it "do not use" on your page with 8e60c3ccabf3. In your report say plainly that until B lands the new lines stand under today's headings, with one picture of each screen that way, and that three of the ten lines would change again if the owner chooses "question pattern" under O28: that goes on my board for the integrator and the owner to weigh; it is not ours to decide."
