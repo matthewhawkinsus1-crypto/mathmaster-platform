@@ -2,6 +2,23 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 24 December 2026, 02:16 UTC: the browser list is done, switches on
+
+**EV-1, EV-1-VITE, EV-1C, CR-1 and CR-1-VITE together, both switches on, in CI's fonts: 74 of 79 jobs pass, 5 are red, each by a known local row and by nothing else.**
+
+| Run | `main` | Result |
+|---|---|---|
+| 4 student jobs, switches on | `716113f5d045` | 4 pass |
+| The same 4, switches off | `716113f5d045` | 4 pass |
+| The other 75, switches on | `5083a3cd6aac` | 70 pass, 5 red |
+| The other 75, switches off | none | **Not run**, by the ruling of 00:55. The switched-off build was `main`'s, byte for byte |
+
+- **`contrastReview.mjs`: exit 0 in all four jobs that run it,** switches on (contrast and targets, contrast dark, and the Math Tools Lab light and dark).
+- **`teams-family-emails`:** two drivers exit 9 with every check `ok`, both times. Known row.
+- **The four `forced-colours` jobs:** the self-test's one case `math-fixed-colour`, light, both times. Known row. `forcedColorsCertification.mjs` exits 0 in all four, as the row requires.
+- **`student-teacher-journeys/student`:** red once beside another job (`keypad-short`, 375×667), then green run alone, on the same files with the switches on. It comes and goes. I do not know why. Its page loads none of the files the patches or the switches change.
+- **On `main` alone, these reds have not run here.** The first try picked no job and still exited 0, so it does not count. It is queued again. CI's own run on `5083a3cd6aac`, 51418936180, was green at its second attempt; the one job red at the first is none of these.
+
 ## 24 December 2026: four working rules, and the owner's answers of Q356
 
 **The lanes lead, 01:20 UTC, to every lane.** Its second part, the integrator's note on Q356, is by lane and is not copied here.
