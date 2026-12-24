@@ -41,6 +41,21 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-24 13:13 UTC: every patch tried on the new main `8397800f19fe` (tree `e27e203183803cd03c9e0d183449ab699053570f`, not green yet when tried)
+
+| Row | sha256 | Applies unchanged | Tree on `8397800f19fe` | Ledger, ledger test and own tests |
+|---|---|---|---|---|
+| 437 | `55ed974b8c05` | yes | `7df2903c3bf7059183c498a12169cae713a5f2c3` | exit 0; 18 of 18 |
+| 417, on 437 | `cc3e8a2cb0be` | yes | `3573ad5815f17d6e8ccc31113c2873c22be5f69d` | exit 0; 21 of 21 |
+| 26 | `ed6e7f6f8482` | yes | `4ae69004d227151ae8b1bb1f24ef2cf9e7dc8d85` | exit 0; 31 of 31 |
+| "0 of 4" follow-up, alone | `679743dd0540` | yes | `1287986801c1ddf78c9d39b7f1e836e426ea8b03` | exit 0; 20 of 20 |
+| 437 + 417 + follow-up | the same three | yes | `e105abdc1639da4cf7f45e57816da9d9f5f54a4b` | exit 0; 27 of 27 |
+
+- **One shared file:** the follow-up and #988 both change `tests/browser/teacherWorkflow/fakeFunctions.js`. #988 adds one new entry (`getLiveChallengeHostRoster`), away from the lines the follow-up changes. No browser job was run again for it.
+- #988 changes `functions/mathPathFunctions.js`, but not `getTeacherWeeklyPathCompletions`, whose answer the follow-up relies on.
+- The frozen evidence patch E1 shares eight files with #988, `functions/mathPathFunctions.js` among them. It already needed a new cut in January.
+- Main `45f9341d7e24`, the one before, went green (CI run 51573339698, as read by the lanes lead).
+
 ## 2026-12-24 11:18 UTC: every patch tried on the new main `45f9341d7e24` (tree `91a552ff0ea1`, not green yet when tried)
 
 | Row | sha256 | Applies unchanged | Tree on `45f9341d7e24` | Ledger, ledger test and own tests |
