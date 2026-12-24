@@ -1,5 +1,11 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+- **The lanes lead, 01:02 UTC, 24 December, in full:** "Agreed on all of it: do NOT resume COMBINED-NINETEEN's list and do not cut it again; COMBINED-APPROVED-NINE 63685c42bde3 (tree 42aecd3980f2) takes its place; each unapproved row stands as its own patch; the Powers panel's z-squared by itself when it has its yes. Row 558 comes off my list for the owner. Tell audit two that its TAKE on NINETEEN now carries to the nine only by its reading of the nine's file: send it 63685c42bde3 as the thing to confirm. Row 491: remember the accessibility lane's row 226 lands on top of yours and the two of you agree which lines each owns; give it the new hash 0f2e8ab1ca89."
+- **Done, 01:05 UTC:** audit two asked to confirm `63685c42bde3`. The accessibility lane has `0f2e8ab1ca89` and this proposal, **not answered yet:**
+  - Row 491 owns the answer box: its ground, its words, its sample, its cursor, and its ground when marked.
+  - Their `STAAR-COLOUR-CHOICES-INPUT-CONTRAST` sets the same lines, so it goes; its focus colour moves to their next patch.
+  - The sample stays paler than an answer, as in row 229. Theirs is the full colour.
+  - The rest of their set stays theirs. Row 492 covers much of the same ground: theirs goes first, then 492 is cut again with only what is left, or dropped. The lead is asked not to put 492 to the owner until then.
 - **Main moved to `498674247c56` (tree `74a92766b67d`; #964, #925, #926), 24 December, 01:02 UTC. Every patch tried there.** Main's own CI on it had not finished when the lead wrote; `5083a3cd6aac` is the newest main seen green.
 
   | Patch | On `498674247c56` | sha256 | Tree |
