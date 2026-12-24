@@ -2,6 +2,34 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 13:07 UTC: on a laptop the hidden Submit was cut 1's doing; cut 1 has a new form that cures it, with no word changed
+
+**The lanes lead asked for the same measure on main alone.** After one saved answer, page not scrolled, the bottom edge of the page's Submit button against the bottom of the window:
+
+| | main alone | cut 1, closing line in a box | cut 1, new form |
+|---|---|---|---|
+| 1366 x 768 | **in sight, 41 px to spare** | **out of sight, 56 px below** | **in sight, 15 px to spare** |
+| 1366 x 768, a Recovery started before the release | in sight, 41 px to spare | out of sight, 56 px below | in sight, 41 px to spare |
+| 390 x 844 | out of sight, 434 px below | 571 px below | 508 px below |
+
+- **Laptop: cut 1 made it worse, so cut 1 cures it.** The closing line is now plain text on the row of "Question 1 of 3", not a box above the question. Same words. No question for the owner on this.
+- **Phone: main alone hides Submit too.** There, not scrolled, neither button is in sight, so no student reads "submit" with only "Save answer" to press. Cut 1 still adds 74 px on a phone, down from 137.
+- **How measured:** main `45f9341d7e24` alone; the stack `48ac7418e649` (box); the stack `0838734de9d3` (new form). Same script, page, rig `ea9fbd901` (each start proved), Chromium and CI's fonts; the script scrolled to the top and took focus away. Side by side: `recovery-turn-in-build/pictures/submit-or-save/side-by-side-one-saved-1366.jpg` and `…-390.jpg`.
+- **15 px is not much.** A longer date, larger text or a taller question can still push Submit below the screen, as a taller question can on main. This was question 1, one number to type.
+
+**New forms of cut 1, for audit one. Do not take the box forms** (`0ef3899af7b6`, `d60b9be7723c`, now in `held/older-form/`):
+
+| Form | sha256 | Tree |
+|---|---|---|
+| on cut 6: `held/ONE-PULL-REQUEST-cut-1-with-1C-and-1D-ON-TOP-OF-CUT-6-ON-45f9341d7-CLOSING-LINE-ON-THE-COUNT-ROW.patch` | `3813f41ba099ce3dcb7bea6780cadc1d2284af5c3f4341340afc339fc8ddf4f3` | `7deca7c700c3` |
+| alone: `held/ONE-PULL-REQUEST-cut-1-with-1C-and-1D-ON-45f9341d7-CLOSING-LINE-ON-THE-COUNT-ROW.patch` | `701223cb01139d82450cdb712e20302c1804d61ccba7ab063fab9524cf26bdab` | `b9d8b436ea41` |
+
+- **What differs from the box forms:** one place in `SectionRecoveryRunner.jsx`, its one ledger row, a note, and a check in `sectionRecoveryTurnIn.test.mjs`. With no closing date the question count stands in the middle as on main (by the code; not looked at). Nothing under `functions/`.
+- **Checks:** ledger 0 and order 0 on both; two breaks (the box back; the row undone) each turn the new check red. Landing stack `0838734de9d3`, nearest tests and #954's: 2,361 of 2,361.
+- **Not done:** the full list and browser journeys on it, 200% text.
+
+**Runs, all on `45f9341d7e24`:** I stopped the last run just after its start to measure, and began again: five gradebook browser jobs, two Recovery journeys on the new stack, cut 10's 69 commands, the new stack's 69 commands.
+
 ## 2026-12-24, 12:49 UTC: yes, a student can read "submit" with only "Save answer" in sight; cut 10 passes its 12 browser jobs
 
 **The lanes lead asked:** in a Recovery with #954 in, is there a place where a student reads "Submit" and the only button in sight says "Save answer"? **Yes, one: a laptop, after an answer is saved, at the top of the page.**
