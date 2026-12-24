@@ -8,4 +8,4 @@
 | `../step-2b-screen-leaves-out-earlier-lessons.patch` | `0f5b79bf343be6d7` | `453605b7561b` | needs Home 6 |
 | `../rules-only-the-server-writes-past-classes.patch` | `69f179ab919c2726` | | `5322dc950d32` |
 
-Ledger 0 after each. No patch removes a test. The full suite of everything together is queued, on the older base (`ddd3909d7de5`). On this base the whole stack is `4898e61bab39`. Lint (0) and 3,170 related tests (0 failed) were run on the base named just before it, `3641bbfb520f`, where the stack was `ffebee553cc8`; the two bases differ in five files, none of them touched here.
+Ledger 0 after each. No patch removes a test. **The full suite of everything of this lane together (`ddd3909d7de5`, on the base before #992) is clean: 25,399 passed, 0 failed, 2 skipped; lint 0; its 7 browser journeys passed.** On this base the whole stack is `4898e61bab39`. Lint (0) and 3,170 related tests (0 failed) were run on the base named just before it, `3641bbfb520f`, where the stack was `ffebee553cc8`; the two bases differ in five files, none of them touched here.
