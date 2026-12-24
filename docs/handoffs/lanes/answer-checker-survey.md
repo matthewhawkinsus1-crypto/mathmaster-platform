@@ -101,6 +101,8 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-24 03:28 UTC: the last full run is complete and clean on main `498674247c56`, stacked tree `bc35513a37fc`.** All 38 emulator suites the workflow names: 1,700 tests, 1,700 pass, 0 fail. Platform suite, tools, plain checks, lint and first load were already clean there (entry of 02:44). Still running: the browser jobs my patches reach, on `53bbd182c`, then the calculator and secure Test jobs on `60a4f37aa616`.
+
 - **2026-12-24 03:26 UTC: my patches against #959** (`3c68e39ae129`, merged locally onto main `60a4f37aa616`, tree `67f73b11bd49`).
   - **`SECURE-TEST-FACTOR-BOX-KEY.after-959.patch`, sha256 `619a18daa34b6c5bdb8dc1a159d4c050ac4fd81ba1dfef1060f20a301752355f`, for audit two.** The form `98497a89…` is for before #959 only. **Two expectations change, not one,** both in `tests/platform/choiceBoxKeysAreOptions.test.mjs`; the first red hid the second. The question bank, its author scripts and the ledger rows are the same in both forms; the note has one new paragraph.
 
