@@ -2,6 +2,19 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 02:44 UTC: main `60a4f37aa616` (#966, #965): row 364 CONFIRMED; what still applies
+
+**Row 364, `teacher-form-after-failed-sign-in-over-966` `7e5fa3c950f3` (was `314d15b9a377`), `claude/lane-review-teacher-first-hour`: CONFIRMED.** Only one ledger record differs; no line of code or test. Alone on this main: tree `16cc12206f4a`, ledger 0, 2 tests pass, and one goes red with the patch's line taken out.
+
+**#966's change does not meet it.** #966 lets the shared caller take options and gives only the deletion of a student nine minutes. The patch adds one line inside the teacher's password sign-in, far from both places, which does not use that caller. The two share no line and no value.
+
+**The six sign-in patches together:** tree `0b3ab71eb609`, the lane's; ledger 0; their 22 own tests pass. The journeys on a built site, on this main, are the lane's to run.
+
+**The rest, applied only, not run:**
+
+- **No longer applies:** `reset-pin-looks-off` `049fb35d4272` (row 471). It clashes in one ledger record, `src/SignInAccess.jsx.json`, which #966 also changed. Its code goes on. It needs a second form.
+- **Apply as they are:** the look set `2fa89781c472`; accessibility's four with the join; the Library's lesson; Math Tools; the class bar; the date boxes' focus; the bell and Warm-Up words; own numbers; `d6c686aa4be0` (already exported); rows 321 and 491; `5516218384f9`; `d1e626d9b1e3` and `5d2b48a6a66c`.
+
 ## 24 December 2026, 02:42 UTC: three more seen in the new teacher view: Recovery's cut 10, CR-1, Gate Rider switched on
 
 All on main `498674247c56`, in the local made-up school at 1366 by 768, every address outside this machine refused and logged; the app asked for none. Every tree is the lane's. Main has since moved to `53bbd182c092` (#966, student deletion: server, scripts and sign-in words). CR-1 and CR-1-VITE still apply there; I did not try the other two.
