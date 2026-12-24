@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 2026-12-24, 10:43 UTC: main `96734c77e0d3` is green
+
+From the lanes lead, 10:44 UTC: CI run 51557320966, first attempt, 102 passed, 0 failed, 3 skipped. #954 has not merged; the lead says when main moves. This lane's two cuts wait for it.
+
 ## 2026-12-24, 10:19 UTC: row 147: all 38 emulator suites pass on `df50a21a8c9c`
 
 `b89200a11094`, tree `a75ba3f58771`: 38 of 38 emulator suites exit 0, 1,778 tests passed, 0 failed, network sealed. With the platform suite (22,901 passed, 0 failed, 2 skipped) and the plain checks, that is everything of row 147 on that main except its 13 browser jobs, **not run**: they run once, on the new cut after #954. Main is still `96734c77e0d3`.
