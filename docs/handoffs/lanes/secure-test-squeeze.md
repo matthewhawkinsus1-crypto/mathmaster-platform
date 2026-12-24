@@ -55,6 +55,13 @@ The first contradicts the page's words on small phones. The other three are left
 
 **The four sheets' full suite** ran on an older main, `c31cb695c453`, with the strip on. It runs again on `70b6eae2eb73` only if a machine is free. If not, CI on the pull request is its proof.
 
+**Which teacher view (the lead's rule, 01:16 UTC):**
+
+| Patch | What a teacher sees | Checked in |
+| --- | --- | --- |
+| `TEST-SCRATCHPAD-KEEPS-DRAWING` | nothing new: a teacher's preview keeps no drawing, and a test holds that | not needed, student only |
+| the four sheets | the same sheet a student gets, when a teacher opens one from a question they are reviewing | **neither view yet.** By reading only: the new view restyles buttons inside its screens, and that might reach the sheet's. **Owed on `498674247c56`, classic and new, before the four are ready** |
+
 **The risk left:** three pull requests moved main under most of that run (`QuestionEngine.jsx`, `RichQuestionRuntime.jsx`, `App.css` and `tokens.css` among them). Only the browser jobs that open a secure Test or the reference sheet run again here; CI on the pull request has the last word on the rest.
 
 **What lands is not what was tested so far.** Every run since 16:42 UTC on 23 December has the strip in it. The approved set is the landing order, the four and the scratchpad patch, without the strip. On main `5083a3cd6aac` that is tree `f02804896642`. The scratchpad patch there is the first cut. Ledger 0 on its step and against main.
