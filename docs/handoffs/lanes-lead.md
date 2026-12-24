@@ -4,6 +4,10 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 18:12 UTC on 2026-12-24: READY, WAITING ONLY FOR THE OWNER'S O83: the late answers cure, audit three TAKE
+
+**LATE-ANSWERS-KEEP-PLACE** on `claude/lane-review-accessibility`, sha256 `d384a0c86f62` (the lane's short hash; take the full one from the lane's page, part 41): tree `619cf999fe20` on the firm base `0ebb7031917e`, tree `27f52e8b530e` on main `d459c897bad7`. **Audit three at 18:12: TAKE once the owner says yes (O83).** A slow second click now decides nobody else: 0 wrong in both views at 1366 and 390 (was 5 of 6); journeys 12 of 12; 106 tests; first load 0; CI job teacher-new-view 1 asked, 1 ran, 1 passed (the lane's run). One file and its test; no server function; no whole suite (rule 5). Not tried on `2bd2bc82a449`. O83's wording is in my 18:07 entry. It mends the fault of that entry, which can put a wrong student's late answer in a grade.
+
 ## 18:06 UTC on 2026-12-24: THE LATE ANSWERS FAULT ON `d459c897bad7`, COUNTED IN BOTH TEACHER VIEWS; THE NEW CUT GIVES 0 OF 40 (with audit three now)
 
 **My accessibility lane, on main `d459c897bad7` alone (not driven by me):** six students waiting, working down the list, one extra click a second after each decision; classic and new view, 1366 and 390, 40 decisions.
