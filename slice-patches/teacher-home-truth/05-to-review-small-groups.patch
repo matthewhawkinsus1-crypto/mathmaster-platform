@@ -1,0 +1,52 @@
+diff --git a/docs/plans/switch-ledger/src/app/teacher/useTeacherAnalytics.js.json b/docs/plans/switch-ledger/src/app/teacher/useTeacherAnalytics.js.json
+index 660d0a507..10a11afd2 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/useTeacherAnalytics.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/useTeacherAnalytics.js.json
+@@ -3,6 +3,7 @@
+ {"key":"39ad6bdc557374bc","at":"+114,0","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
+ {"key":"3d30556356fb36de","at":"+126","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
+ {"key":"7517b04f48b680f6","at":"+28,2","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
++{"key":"9effb65234710e4e","at":"+96","box":"a","what":"PROPOSED, needs the owner's yes: in Grading, To review, Suggested Small Groups can show a group. The screen had the grades but was never given the list groups are made from"},
+ {"key":"a167ad13e9b76db2","at":"+99,15","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
+ {"key":"a1ff42184f222168","at":"+97","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
+ {"key":"c4727494f59763e0","at":"+119,2","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
+diff --git a/src/app/teacher/useTeacherAnalytics.js b/src/app/teacher/useTeacherAnalytics.js
+index 9b7473fd1..02ff0b728 100644
+--- a/src/app/teacher/useTeacherAnalytics.js
++++ b/src/app/teacher/useTeacherAnalytics.js
+@@ -93,7 +93,7 @@ export function useTeacherAnalytics(
+   const queueDayStart = useMemo(() => new Date(now).setHours(0, 0, 0, 0), [Math.floor(now / 3_600_000)]);
+ 
+   const needsAttentionQueue = useMemo(() => {
+-    if (!teacherKit || !['home', 'classesWorkspace'].includes(teacherTab)) return [];
++    if (!teacherKit || !['home', 'classesWorkspace', 'actionCenter'].includes(teacherTab)) return [];
+     // What the queue is built from is worked out in the kit (./needsAttentionInputs.js).
+     return teacherKit.buildNeedsAttentionQueue({
+       ...teacherKit.needsAttentionInputs({
+diff --git a/tests/platform/firstLoadTeacherCode.test.mjs b/tests/platform/firstLoadTeacherCode.test.mjs
+index 3562cb992..1689c9e41 100644
+--- a/tests/platform/firstLoadTeacherCode.test.mjs
++++ b/tests/platform/firstLoadTeacherCode.test.mjs
+@@ -176,7 +176,7 @@ test('the needs-attention queue and the Action Center wait for the kit (and the
+   assert.ok(positionalHookSeam('useTeacherAnalytics').passed.includes('teacherKit'));
+   assert.ok(positionalHookSeam('useTeacherActionCenterData').passed.includes('teacherKit'));
+   const queue = region(analyticsCode, 'const needsAttentionQueue = useMemo(() => {', '\n  ]);', 'needs-attention memo');
+-  assert.match(queue, /if \(!teacherKit \|\| !\['home', 'classesWorkspace'\]\.includes\(teacherTab\)\) return \[\];/);
++  assert.match(queue, /if \(!teacherKit \|\| !\['home', 'classesWorkspace', 'actionCenter'\]\.includes\(teacherTab\)\) return \[\];/);
+   assert.match(queue, /return teacherKit\.buildNeedsAttentionQueue\(\{/);
+   assert.match(queue, /\bteacherKit,\s*$/, 'the memo depends on the kit');
+   // The Action Center's own items are not the kit's: its model
+diff --git a/tests/platform/teacherHomePathLine.test.mjs b/tests/platform/teacherHomePathLine.test.mjs
+index 460baee53..20857e761 100644
+--- a/tests/platform/teacherHomePathLine.test.mjs
++++ b/tests/platform/teacherHomePathLine.test.mjs
+@@ -138,3 +138,9 @@ test('small groups: "not checked" where grades were not read, "none" only where
+   assert.doesNotMatch(said(false), /No repeated academic pattern/);
+   assert.match(said(true), /No repeated academic pattern is large enough/);
+ });
++
++test('Grading → To review builds the list its small groups are made from; a tab that draws neither does not', async () => {
++  const teacherLearningProfiles = { s1: {}, s2: {} };
++  assert.equal(behind(await queueOnHome({ teacherTab: 'actionCenter', teacherLearningProfiles })).length, 2);
++  assert.deepEqual(await queueOnHome({ teacherTab: 'assignments', teacherLearningProfiles }), []);
++});
