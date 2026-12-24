@@ -356,6 +356,21 @@ One test and one small change were owed on the cut before; both are in.
 
 The faster purge for that base, `STUDENT-PURGE-SPEED-after-988.patch`, sha256 `60d19b1ca49c`, tree `e22434cfb1c2`: take it. Its code and tests are the cut above; only ledger files are joined. Deletion 78, account merge 15, outside ids 11, roster links 20, purge 49, all passed.
 
+## The administrator, files 2 and 3: take them, once joined to the newer work
+
+`xadm-2` (`e9231660a0b5`, tree `f8ce17487e41`) and `xadm-3` (`f746bac24379`, tree `966d8097b3f8`), on `main` df50a21a8. No fault as cut. Nobody is shut out and nobody new is let in.
+
+| Check | Result |
+| --- | --- |
+| Full platform suite, file 3 | 22,906 tests, 22,904 pass, 0 fail, 2 skipped |
+| Database suites, file 3 | integration 710, rules 481, boundaries 132, isolation 5, deletion 75, account merge 14, Path release 4, unverified sign-ins 4, export and purge 6: all passed |
+| Faults planted in both functions codebases | 18 of 18 caught |
+| The pre-production reset, before and after, on the same made-up accounts | the same accounts protected; the removed test line is not a loosening |
+| The record made again | the code before gives the same bytes |
+| Lint, switch ledger, each file | 0, 0 |
+
+Owed at the next cut: the newer test files move to the made-up administrator, and one test refuses the old name in any server file (written, not yet run by me). The joined cut needs its own read.
+
 ## Not run
 
 A real Chromebook, a screen reader, a live account. The browser checks used the development build. My faults for 05-A were judged by its own platform tests.
