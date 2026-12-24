@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| TEST-IN-CLASS-TILES, teacher Home calls nobody late while a class sits a Test (screens lane, at `ad4400798`; Q456) | `50aad9c336c89949e0d93c46f388f6f57d0294ca7cb190f73f1b570fa852058f` | row 459 second cut, tree `74b56d01578f` | `edb042146d0b` (matches) | **TAKE WITH TWO CHANGES**: (1) a Test window the teacher typed by hand can run for days (the server allows 21), and for all of it Home calls nobody late in any lesson; bound it or put it to the owner; (2) a saved list holding an empty entry makes the rule throw where the server's rule does not. Then TAKE when the lane's full suite is clean, with the owner's yes for **+280** bytes on teacher Home (0 / 0 elsewhere). Eleven faults red (seventy-seventh round) |
 | LC-ROW-600-WINNERS-NAMES, second cut (Live Challenge lane, at `3651fe86e`) | `d778ae8626f724c38eb5c2879dfc2e6595776c88fcfa1b3ea37e486e76454199` | landing file 3, tree `632704307531` | `346597f52cbb` (matches) | **TAKE when the lane's full suite on this tree is clean.** My one change is made: the wrapper fault is now red in the fast test and the browser check. 0 bytes. Replaces `09b6686e9d4c` (seventy-sixth round) |
 | LC-LANDING-2-CLOCKS on main `df50a21a8c9c`, the lane's full suite | `8c87ef3b45cf…` | file 4 | `57bc91d9834a` | **TAKE.** The lane's run: 22,979 tests, 22,977 pass, 0 fail, 2 skipped (seventy-sixth round) |
 | LC-ROW-600-WINNERS-NAMES, the winners have names on a teacher's phone (Live Challenge lane, at `e927b834e`) | `09b6686e9d4ceaca229779e42238dcb63cfa861fab2835963c9d9d020c08fe44` | landing file 3, tree `632704307531` | `a50dcb18a110` (matches) | **TAKE WITH ONE CHANGE**: a test that holds the class screen's and students' rows as they were; making their new wrapper a box of its own leaves every test green. Then TAKE when the lane's full suite is clean. 0 bytes. Four of five faults red. Class-screen and student rows pixel-identical before and after, 32 of 32 pictures (seventy-fifth round) |
@@ -4914,6 +4915,77 @@ class-screen and student branch of the program is untouched by the new commits.
 **The clocks file.** The lane reports its full suite on tree `57bc91d9834a` (LC-LANDING-2-CLOCKS,
 `8c87ef3b45cf`), the tree I confirmed: 22,979 tests, 22,977 pass, 0 fail, 2 skipped. The lane's run, not mine.
 **LC-LANDING-2-CLOCKS: TAKE.** File 3 waits on its own count and on the owner's yes (Q452, as the lane says).
+
+## Seventy-seventh round, 24 December: TEST-IN-CLASS-TILES, Home while a class sits a Test
+
+Screens lane, branch at `ad4400798`. Sha256
+`50aad9c336c89949e0d93c46f388f6f57d0294ca7cb190f73f1b570fa852058f`, applied on row 459's second cut (tree
+`74b56d01578f`). No switch: box (a), a visible change for every teacher; the owner said yes to building it
+(Q456) and the merge needs his own yes. The lane's full suite has not run.
+
+| Check | Result |
+| --- | --- |
+| Tree | `edb042146d0b3f960ae8fc8e3efce1de2d845dcb`, as stated |
+| Ledger on row 459 | 0; records box (a) with a note |
+| Lint | 0 |
+| Workflow | parses, 25 jobs, none lost, steps 174 to 175 |
+| The new platform test with its neighbours | 50 of 50 in each of UTC, Chicago, Auckland and Kolkata time |
+| The new browser walk, CI fonts | 54 of 54, twice |
+| Row 459's walk on this tree | 44 of 44 (the lane had run it before its last spacing change) |
+| First load against row 459, names normalised | sign-in 0, student Home 0, **teacher Home +280** (as built +2 / +16 / +294, the lane's figures; the lane's normalised figure is +277); budget within baseline |
+
+**Read.** Three program files. `testOpenLine` in `liveAttendance.js` says, from the Tests open to the class,
+whether one has its class time now; `calmWhenNothingOpen` takes `'test'` and words the calmed tile "Not in a
+lesson"; each Home shows one line and passes `'test'` on. Nothing stored is written and nothing new is read.
+
+### Faults put back: eleven, all red
+
+Always-open counted; any assignment, not only a Test; any day, not only today; after the bell; an extension
+ignored; a hand-typed window ignored (these six red in the platform test, one also in the walk); the line not
+shown, and students still called late, in each view (four, red in the walk); the old words on the tile (red
+in both).
+
+### The lane's three questions
+
+**1. A state the short rule does not reach.** I read the server's rule beside it. A day type set late, a held
+sitting and a window set after its own end are all past days or days with no bell, where the short rule says
+nothing; the 20,000 cases agree. Two things I found:
+
+- **A window the teacher typed by hand.** The server lets one run up to 21 days. The short rule calls the Test
+  open for all of it, as the server does. So for every lesson in that span Home says "Unit 3 Test is open" and
+  calls nobody late. I drove it: a window two days either side of now, a lesson open, six students not
+  started. Usual view "7 need a look" becomes "1 need a look"; new view "7 need you, 6 not started" becomes
+  "1 need you, 0 not started"; both sizes. That is not "the Test's own class time", which is what the note and
+  the owner's question say. The walk has no hand-typed window in it.
+- **A saved list with an empty entry, or not a list.** The rule throws ("Cannot read properties of null");
+  the server's rule drops such entries. The server writes clean lists, so I do not expect one, but Home is
+  where it would break.
+
+**2. Can a student who needs the teacher go unseen.** A raised hand in a lesson and anyone live in a lesson
+keep their tile and their count: seen in both views, and in the platform test. Only tiles that read "Not
+started" are calmed. That includes, by design, a student who should be in the open lesson and has not begun.
+
+**3. Bytes.** Mine: +280 on teacher Home with file names taken out, +294 as downloaded. The owner was told
+"about 242".
+
+### Verdict
+
+**TAKE WITH TWO CHANGES**, then TAKE when the lane's full suite on its final tree is clean, with the owner's
+yes for the bytes by number.
+
+1. **The hand-typed window.** Either bound it (for instance, calm only while the class's own bell is ringing
+   and the window is no longer than a school day) with a case in the walk, or put the present behaviour to the
+   owner in plain words and record his answer.
+2. **An empty entry in the saved list.** Make the rule skip it as the server does, with a test, or show that
+   no saved Test can hold one.
+
+**For the polish lane:** in the usual view the line "Unit 3 Test is open…" is bare text between the summary
+and the tabs, with no box or mark; it is easy to miss beside the red tile below it.
+
+**Not checked:** a full suite; the walkthrough driver (34) on this tree; dark colours; a screen reader; a
+computer set to another time zone than the school's (the lane names this); a record with a hand up and no
+lesson started, which read "Not started" before and is calmed now: I did not establish that such a record can
+exist.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
