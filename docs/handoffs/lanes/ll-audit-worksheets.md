@@ -8,6 +8,11 @@ All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Eve
 
 Read at the worksheet lane's commit `7acdca37`, on `main` `df50a21a8c9c`. All 43 trees are the README's; 17, 13, 4D, 4B and 4C as laid on 22 are the code and tests I passed.
 
+**22.R3 (`dda154ac`, tree `598049d306a9`): withdrawn by its lane; no verdict.** By the lead's ruling 22 goes last, on 4C, and is cut again. **So the cuts on 21 are the current ones, and TAKE:** 17 `9f960e7b`, 13 `0871ca45`, 4D `b9a82446`, 4B `2f175758`, 4C `2c46698a`, joins 1 to 21 `5019ca80` and 1 to 13 `f24488ef`.
+
+- What it had right: no short prompt I tried loses what is given without a word, but for chance numbers (13 of some 2,700 tries). The three start values print, each its own: x = 4, 2 and 5. No other built-in question changes. 9 more faults planted, all red. Layout 1,088, 1,291 and 740 pages, nothing over the foot.
+- Against it: 12 of 30 ordinary wordings of whole questions got the line without need. And first load grew: 56 bytes on the student's Home, 106 on the teacher's, by content (the lane says 58 and 108). Its suite was stopped here, not finished.
+
 **22.R2 (`188bd76f`, tree `ff0a2f1eba58`, main `df50a21a8c9c`): NOT YET.** It mends the cases below. Two faults, tried with built-in questions whose prompt alone was changed:
 
 - **Still silent:** it looks for any formula in the words, not for the one the question gives. 14 likely short prompts print nothing given and no line: "Simplify the radical. Assume x > 0.", "Graph the line. Use y = mx + b.", "Solve the system. Write your answer as x = ___ and y = ___." and others.
