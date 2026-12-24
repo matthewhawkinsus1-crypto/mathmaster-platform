@@ -15,7 +15,7 @@ Branch `claude/lane-student-view-screens`, from `main` `c874fbe1d87f`. Everythin
 
 **24 December, 08:00 UTC:** the full suite is clean on #955, #960 and #962 together (22,912 pass, 0 fail, 2 skipped), and the three joins are on the pull requests. The Test tiles (Q456) are built on top of row 459: `slice-patches/TEST-IN-CLASS-TILES-delivery.md`. The full suite on row 480's tree `475cbe368ab9` is clean (22,930 pass, 0 fail, 2 skipped); it is the run for the standards' wording, rows 236/233 and row 480 together. Next on the machine: `7af5218d1f9b`, the three joins after #928, #954 and #988 (`slice-patches/joins-91a552ff/README.md`).
 
-**24 December, 10:45 UTC:** main will now get #990 and two late-answer patches before the three joins. Joins and all waiting patches tried and cut for it: `slice-patches/after-990/README.md`. The full suite on the three joins there (`2ce0d630789f`) is running. Row 480's suite on `4774667f81e5` is clean.
+**24 December, 10:45 UTC:** main will now get #990 and two late-answer patches before the three joins. Joins and all waiting patches tried and cut for it: `slice-patches/after-990/README.md`. The full suite on the three joins there (`2ce0d630789f`) is clean: 23,062 pass, 0 fail, 2 skipped. Row 480's suite is running on `421576eee47c`. Row 480's suite on `4774667f81e5` is clean.
 
 **24 December, 09:40 UTC:** the full suite is clean on `7af5218d1f9b`, the three joins after #928, #954 and #988 (23,050 pass, 0 fail, 2 skipped). All the waiting patches are cut again on it: `slice-patches/after-988/README.md`. The suite on row 480's new tree is running.
 
