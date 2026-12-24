@@ -4269,6 +4269,36 @@ on 06, 07 and 08 together, which is 08's tree.
 **Not checked:** a full suite; 07 with a class chosen and 08 at all in a browser (the lane gave the empty school
 by script; I did not); the new view's path to the box.
 
+## A design read, 24 December: lessons due before a student joined (teacher view lane)
+
+Not a patch and not a verdict: the lane asked me to read `slice-patches/joining-date/DESIGN.md` (branch at
+`3faeae3a3`) before it writes code. The owner's three answers (Q444, Q445, Q446) are as the lane reports them. I
+checked the design's facts against main `df50a21a8` and `claude/district-platform-phase2` at `c481b6b10`.
+
+**Facts that hold.** The rules guarding `classJoinedAt` are on main (`firestore.rules`, unchanged-on-update and
+absent-on-create). `classJoinFields` and its two uses are on the phase-2 branch only. On main, only
+`createStudentAccount` and `setStudentClass` write a student's class onto their roster row.
+
+**What I told the lane.**
+
+1. *Is anything else needed for the date to be right?* Four things the design does not say:
+   - **A student switched off and on again** (`setStudentAccountStatus`) keeps their old date. Back after three
+     months, they would be named for lessons due while they could not sign in.
+   - **A school still on periods.** `assignStudentToTeacher` changes a student's period and teacher without a
+     class id, so that move saves no date.
+   - **"No saved date" must mean one thing.** The phase-2 reader says a row without a date joined before any week.
+     The design's "counted as today" has to mean the same: nothing is left out. Two readers of one field must agree.
+   - **Whose day.** The date is the server's instant. "Due on the joining day" needs the school's day in the
+     district's time zone, not UTC.
+2. *The class the student came from, in step 1?* `setStudentClass` already writes an administrator audit entry
+   with `fromClassId` and `toClassId` on every move. So the history is already being kept, for every move and not
+   only the last. I would leave step 1 without a second field or a rules change, and decide in step 2 how to read
+   the history, with its own question to the owner.
+3. *Removed and put back.* It hurts in one common case: a student put in the wrong class by mistake and moved
+   back the same day. The audit entries would show that too.
+
+I did not read the rest of P, the account-merge undo, or the demo-people writer.
+
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
 From the integrator, after a step name with a colon and a space reached a landing file unseen (invalid YAML: the
