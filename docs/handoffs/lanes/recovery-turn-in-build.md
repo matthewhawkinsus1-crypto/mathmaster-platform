@@ -27,7 +27,7 @@ Asked for by the lanes lead. **Nothing is built and no file is touched;** it is 
 - **Neither fault is mended in the firm base already.** I looked for both.
 - **Both clashed in ledger records only.** The words added and taken out in code and tests are the same as before, compared word by word. Ledger 0, ledger-order test 0. Both apply together, in this order.
 - **O79's note and three reasons now say** that the integrator's list allows the heading and the one value, that line 214 is asked for and not answered, and that the owner's yes is not given.
-- Both are with audit one again. It had CONFIRMED cut 1 (`03523d4dd182`) and read O79 (`20ab1f32800f`) right on `8397800f19fe`. It had also CONFIRMED cut 6 (`46bdaa854053`), not to land before the 85% answer.
+- **Audit one CONFIRMS both on the firm base:** TAKE when the proving runs and the answers are in. Together, cut 1 then O79, they give tree `af245df9dbe7`, ledger 0. On screen together the heading matches the button, and Submit is 25 and 5 px inside. 1,061 of 1,061 nearest tests. Before, it had CONFIRMED cut 1 (`03523d4dd182`) and read O79 (`20ab1f32800f`) right on `8397800f19fe`. It had also CONFIRMED cut 6 (`46bdaa854053`), not to land before the 85% answer.
 - **What proves each, once, running now.** Cut 1: 185 nearest platform files; the five Recovery emulator files; `test:district-jobs:emulator`; `test:rules`; first load; browser jobs `teacher`, `teacher-case-review`, `pass3-student-journeys` (3). O79: the 115 files around its marking; first load; browser jobs `teacher`, `submit-and-finish` (2). Rig `ea9fbd901`.
 
 **The cheap check on the firm base, for my other audited patches. None is cut again:**
