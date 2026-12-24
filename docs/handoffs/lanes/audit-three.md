@@ -2,6 +2,31 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 13:47 UTC: the rig in another browser, --engine: TAKE WITH CHANGES
+
+**Covers:** `claude/lane-safari-firefox-walk`, `rig-engine-NOT-IN-USE.patch`, sha256 `a631fbacf72f`, on `rig-only-NOT-IN-USE` on that branch at `9313236c8`. My trees are the lane's: `4d44015cf252`, then `5a4255bb47eb`. Five files of the rig.
+
+**The three places the lane named are right.** The browser's folder is mounted read-only, inside the job's own machine. The page block is proved in the other browser before any step. The stand-in for Chromium's tools is off unless asked for, never in Chromium, and every call it does not do is written down. The checks in Chromium come first, as before.
+
+**Tried by me** on main `8397800f19fe`, 1 job of 1, `pass3-test-cycle-lifecycle`:
+
+| | |
+| --- | --- |
+| No `PW_ENGINES`; an unknown browser; a job name that matches nothing | refused, nothing run |
+| A folder with no browser in it | 97, no step run |
+| The page block left off in the other browser only (my break) | 97, no step run |
+| Plain, in Chromium | passes as before |
+| `alarm.sh` | the alarm is proved |
+
+**Two changes, in `ci.mjs`.** Both are about a result that says more than was run:
+
+1. **A Chromium run can be filed as Firefox.** The rig's older setting `STANDIN=1`, left in the shell, runs Chromium under the other browser's name. The job passed, its folder ends in `-firefox`, and its log says "the steps run in firefox 159.0". Run again without it, the job was "passed before". Before the line `const only = …`: `if (engine !== 'chromium' && process.env.STANDIN) { console.error('REFUSED: …'); process.exit(2); }`.
+2. **A run with `CDP_STANDIN=1` and one without share a folder,** so what passed with checks not done counts for the plain run after it. Give it its own: in `out`, after the browser's name, `${process.env.CDP_STANDIN ? '-cdp-standin' : ''}`.
+
+Tried: the first is refused with exit 2, the second has its own folder, a plain run's folder is as it was.
+
+**Not run, and it matters: Firefox itself.** There is none here. That a job passes in it is the lane's word. WebKit, and `--still-window` with `--engine`, were tried by nobody.
+
 ## 24 December 2026, 13:40 UTC: row 147's ten lines alone: TAKE; the rig refuses a name that matches nothing: TAKE
 
 ### Row 147, the ten lines
