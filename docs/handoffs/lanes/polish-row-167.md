@@ -132,6 +132,10 @@ Three pull requests came in: #964, #925 and #926. **None of my patches is on mai
 
 **Why, and what the new cuts change:** #925 added six entries to the ledger record `QuestionEngine.jsx.json`, beside the lines A, L and C write. Each new cut is made from main's own record with my entries put in, in key order. **Every changed line of code, test and note is the same as in the old cut,** compared file by file; only that record differs.
 
+**After the student screens lane's set one on this main** (`LABEL-BESIDE-ITS-BOX` with both sides of #925's two lists kept, `32f8985554d1`; then `SET-ONE-STACKED` `5e4c7c4c6870`, `344495a4528b`; both trees rebuilt here, the same): its `ROW-23` writes the same record two lines above A's, so A has a second file for that order, `VERDICT-READABLE-IN-DARK-ON-498674247-AFTER-ROW-23`, sha256 `69da9a6ad96ce142fd33ff0aca7981d8ff58f672e1da76591a67e3e31923189f`. Again only that record differs. With B and the Bell Schedule, unchanged: tree `d627fc2d9c7c`, ledger 0 against set one, 23 of 23 of their own tests and `switchLedger`. That lane calls the set provisional: the label patch has still to be cut again by its own lane.
+
+**So: mine first, `…-ON-498674247`; after set one, `…-ON-498674247-AFTER-ROW-23`.**
+
 **What runs where,** by the lead's rule of 00:55:
 
 - **The emulator suites go on where they began,** on `1a4a8507c236`, main `5083a3cd6aac`. None of the four patches touches a server function, a rule or a script, and main changed nothing under `functions/` in this move.
