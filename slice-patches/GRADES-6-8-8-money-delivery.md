@@ -3,8 +3,8 @@
 60 questions for the 12 money standards that had none: five each for 6.14A, B, D, E, F, G, H, 7.13B, C, D and 8.12E, F. Written from the state standard alone (Q363). **Switched off:** each is marked inactive, which the server skips, and no bank holds one. Drafts and one test; no app or server code.
 
 - **Base:** patch 7 as recut (`d31e239a7015`). Lands after it: the test uses patch 6's shared checks.
-- **Head:** `b6ff03ec6b7e`; **tree:** `3dce3ba9c847`. `git am` on the base gives the same tree.
-- **sha256:** `f74ba7afb5df0e4f0e7a8362939fceb7f7cc9c9f71d534fd3515c12ab9a8f5a2`.
+- **Head:** `f6f8a63b1567`; **tree:** `9b2522e9be0d`. `git am` on the base gives the same tree.
+- **sha256:** `5acdfd42939fb0751e85e137de66625cfc0d075510ba452bd3d87b544742c591`.
 
 ## The questions
 
@@ -22,6 +22,14 @@ Each standard has five, stepping from recall to a harder problem. 45 of the 60 h
 ## Recut after audit ten (24 December)
 
 6.14A `feature-match` had an unfair key: for a student who often loses the card, it took the bank with the cheapest new card, though that bank could cost more in a year. It now gives a balance and a number of ATM visits, and asks which bank the student can use for the lowest fees, and what they are. The cheapest bank of all always asks for more money than the student has. The test also holds each sorting statement to being asked once.
+
+## Recut after audit eight (24 December)
+
+- **8.12E `good-and-bad`:** the debit card's statement was also true of a check. It now says the money leaves right away.
+- **6.14A `fee-waived`:** the balance now gets that low "every month", which is what the answer charges for.
+- **7.13D:** three questions divided by 2,080 hours a year by hand. They now use the hours in a month (120 or 160).
+- Two sentences reworded (6.14H, 7.13B).
+- **Left as it is:** amounts are written both 1400 and 27,000. The app's math text cannot draw a comma in a number.
 
 ## What ran
 

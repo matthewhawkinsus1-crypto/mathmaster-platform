@@ -1,7 +1,7 @@
 From 05230b4df22fe5bd4053a20bacfb65b69673493e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 02:00:27 +0000
-Subject: [PATCH 1/4] Grades 6 to 8: 60 questions for the 12 money standards
+Subject: [PATCH 1/5] Grades 6 to 8: 60 questions for the 12 money standards
  that had none, all inactive
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
@@ -8939,7 +8939,7 @@ index 000000000..5019bea54
 From b8db5aac15c4c3fb431e96c9892fce2f0cb67c03 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 02:04:41 +0000
-Subject: [PATCH 2/4] Money questions: each explanation ends in its own answer
+Subject: [PATCH 2/5] Money questions: each explanation ends in its own answer
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
 ---
@@ -9006,7 +9006,7 @@ index 5019bea54..c8ac89cba 100644
 From 3425af5fbea7ce10b61d9477cc9359ac5c18da66 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 02:11:58 +0000
-Subject: [PATCH 3/4] Money questions: the best account is the cheapest one the
+Subject: [PATCH 3/5] Money questions: the best account is the cheapest one the
  balance allows, with its fees
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
@@ -9586,7 +9586,7 @@ index c8ac89cba..e8a632dd3 100644
 From b6ff03ec6b7e3d718f742ff12d02aa7a9c680093 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 02:12:50 +0000
-Subject: [PATCH 4/4] Money questions: a shorter label, so the bank table fits
+Subject: [PATCH 4/5] Money questions: a shorter label, so the bank table fits
  a phone
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
@@ -9719,6 +9719,376 @@ index 8ca73cb68..2c79c9386 100644
                  ]
                },
                "m3": {
+-- 
+2.43.0
+
+
+From f6f8a63b15679a4bec2095a9a3ca3dbca830ee37 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 02:14:45 +0000
+Subject: [PATCH 5/5] Money questions: one fair answer for a check, plainer
+ words, and wages by the month
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ drafts/money/grade6.json                   |   4 +-
+ drafts/money/grade7.json                   | 116 ++++++++++-----------
+ drafts/money/grade8.json                   |   4 +-
+ tests/platform/pathMoneyQuestions.test.mjs |  12 +--
+ 4 files changed, 64 insertions(+), 72 deletions(-)
+
+diff --git a/drafts/money/grade6.json b/drafts/money/grade6.json
+index 2c79c9386..8656724c1 100644
+--- a/drafts/money/grade6.json
++++ b/drafts/money/grade6.json
+@@ -390,7 +390,7 @@
+         "source": "MathMaster generative Path authoring",
+         "kit": 3
+       },
+-      "prompt": "A bank charges ${{f}}$ dollars a month. There is no fee if you always keep ${{r}}$ dollars or more in the account. Your balance never falls below ${{b}}$ dollars, but it often gets that low. What are your fees for a year?",
++      "prompt": "A bank charges ${{f}}$ dollars a month. There is no fee if you always keep ${{r}}$ dollars or more in the account. Your balance never falls below ${{b}}$ dollars, and it gets that low every month. What are your fees for a year?",
+       "responseFields": [
+         {
+           "id": "answer",
+@@ -5381,7 +5381,7 @@
+         "source": "MathMaster generative Path authoring",
+         "kit": 3
+       },
+-      "prompt": "Training for a new job costs {{c}},000 dollars. The old job pays {{a}},000 dollars a year. The new job pays {{b}},000 dollars. How many years of the new job until the extra pay covers the training?",
++      "prompt": "Training for a new job costs {{c}},000 dollars. The old job pays {{a}},000 dollars a year. The new job pays {{b}},000 dollars. After how many years does the extra pay cover the training?",
+       "responseFields": [
+         {
+           "id": "answer",
+diff --git a/drafts/money/grade7.json b/drafts/money/grade7.json
+index 9efbd1aa2..c6799299d 100644
+--- a/drafts/money/grade7.json
++++ b/drafts/money/grade7.json
+@@ -259,7 +259,7 @@
+           }
+         },
+         {
+-          "prompt": "Gas for the car costs more on some months. Which part of a budget is this?",
++          "prompt": "Gas for the car costs more in some months. Which part of a budget is this?",
+           "responseFields": [
+             {
+               "id": "answer",
+@@ -1843,7 +1843,7 @@
+         "source": "MathMaster generative Path authoring",
+         "kit": 3
+       },
+-      "prompt": "The basic needs of a family cost ${{B}}$ dollars a month. One adult works ${{h}}$ hours a week for $52$ weeks. What hourly wage does the family need?",
++      "prompt": "The basic needs of a family cost ${{B}}$ dollars a month. One adult works ${{h}}$ hours a week for $4$ weeks. What hourly wage does the family need?",
+       "responseFields": [
+         {
+           "id": "answer",
+@@ -1853,43 +1853,38 @@
+         }
+       ],
+       "solutionReview": {
+-        "headline": "Compare a year of costs with a year of work.",
++        "headline": "Share the cost of a month over the hours worked in it.",
+         "reasoning": [
+-          "Costs: ${{B}}\\times12={{Y}}$ dollars. Work: ${{h}}\\times52={{Z}}$ hours.",
+-          "${{Y}}\\div{{Z}}={{W}}$."
++          "The adult works ${{h}}\\times4={{Z}}$ hours in the month.",
++          "${{B}}\\div{{Z}}={{W}}$."
+         ],
+         "answerSummary": "${{W}}$ dollars an hour"
+       },
+       "attemptFeedback": [
+-        "Use a whole year for both the costs and the hours."
++        "The cost is for a month. Are your hours for a month too?"
+       ],
+       "supportHints": [
+-        "How much is needed for a year? How many hours are worked in a year?"
++        "How many hours are worked in the month? Share the cost over them."
+       ],
+       "generator": {
+         "parameters": {
+-          "k": {
+-            "type": "int",
+-            "min": 5,
+-            "max": 14
+-          },
+           "h": {
+             "type": "choice",
+             "values": [
+               30,
+               40
+             ]
++          },
++          "W": {
++            "type": "int",
++            "min": 16,
++            "max": 38
+           }
+         },
+         "derived": {
+-          "Z": "52*h",
+-          "W": "3*k*(1+(h<40)/3)",
+-          "Y": "6240*k",
+-          "B": "520*k"
+-        },
+-        "constraints": [
+-          "W%1==0"
+-        ]
++          "Z": "4*h",
++          "B": "4*h*W"
++        }
+       }
+     },
+     {
+@@ -1913,7 +1908,7 @@
+         "source": "MathMaster generative Path authoring",
+         "kit": 3
+       },
+-      "prompt": "A family needs ${{A}}$ dollars a month in City 1. In City 2 it needs ${{B}}$ dollars. One adult works $2080$ hours a year. How much more an hour must the adult earn in the city that costs more?",
++      "prompt": "A family needs ${{A}}$ dollars a month in City 1. In City 2 it needs ${{B}}$ dollars. One adult works $160$ hours a month. How much more an hour must the adult earn in the city that costs more?",
+       "responseFields": [
+         {
+           "id": "answer",
+@@ -1923,43 +1918,43 @@
+         }
+       ],
+       "solutionReview": {
+-        "headline": "Find the difference for a year. Then share it over the hours.",
++        "headline": "Find how much more a month costs. Then share it over the hours.",
+         "reasoning": [
+-          "${{hi}}-{{lo}}={{d}}$ dollars a month, and ${{d}}\\times12={{e}}$ dollars a year.",
+-          "${{e}}\\div2080={{g}}$."
++          "${{hi}}-{{lo}}={{d}}$ dollars more a month.",
++          "${{d}}\\div160={{g}}$."
+         ],
+         "answerSummary": "${{g}}$ dollars more an hour"
+       },
+       "attemptFeedback": [
+-        "The costs are for a month. The hours are for a year."
++        "Find the difference for a month. Then share it over all the hours."
+       ],
+       "supportHints": [
+-        "How much more does one month cost? How much is that for a year?"
++        "How much more does one month cost? How many hours pay for it?"
+       ],
+       "generator": {
+         "parameters": {
+           "j": {
+             "type": "int",
+-            "min": 5,
+-            "max": 12
++            "min": 16,
++            "max": 36
+           },
+           "k": {
+             "type": "int",
+-            "min": 5,
+-            "max": 12
++            "min": 16,
++            "max": 36
+           }
+         },
+         "derived": {
+-          "A": "520*j",
+-          "B": "520*k",
+-          "hi": "520*max(j,k)",
+-          "lo": "520*min(j,k)",
+-          "d": "520*abs(j-k)",
+-          "e": "6240*abs(j-k)",
+-          "g": "3*abs(j-k)"
++          "A": "160*j",
++          "B": "160*k",
++          "hi": "160*max(j,k)",
++          "lo": "160*min(j,k)",
++          "d": "160*abs(j-k)",
++          "g": "abs(j-k)"
+         },
+         "constraints": [
+-          "j != k"
++          "abs(j-k) >= 2",
++          "abs(j-k) <= 12"
+         ]
+       }
+     },
+@@ -1984,7 +1979,7 @@
+         "source": "MathMaster generative Path authoring",
+         "kit": 3
+       },
+-      "prompt": "The smallest budget for a family is ${{B}}$ dollars a month. One adult earns ${{w}}$ dollars an hour for $2080$ hours a year. Is that enough, and how far off is it each month?",
++      "prompt": "The smallest budget for a family is ${{B}}$ dollars a month. One adult earns ${{w}}$ dollars an hour for $160$ hours a month. Is that enough, and how far off is it?",
+       "choices": [
+         {
+           "id": "yes",
+@@ -2012,23 +2007,23 @@
+       "solutionReview": {
+         "headline": "Compare the pay for a month with the smallest budget.",
+         "reasoning": [
+-          "Pay: ${{w}}\\times2080\\div12={{p}}$ dollars a month.",
++          "Pay: ${{w}}\\times160={{p}}$ dollars a month.",
+           "${{p}}-{{B}}={{g}}$."
+         ],
+         "answerSummary": "Yes. The pay is ${{g}}$ dollars a month more than enough."
+       },
+       "attemptFeedback": [
+-        "The budget is for a month. Is the pay you found for a month too?"
++        "Find the pay for the whole month first."
+       ],
+       "supportHints": [
+-        "Find the pay for a year. Then find the pay for one month."
++        "How much does the adult earn in a month? Compare that with the budget."
+       ],
+       "generator": {
+         "parameters": {
+-          "j": {
++          "w": {
+             "type": "int",
+-            "min": 5,
+-            "max": 12
++            "min": 15,
++            "max": 35
+           },
+           "q": {
+             "type": "int",
+@@ -2037,9 +2032,8 @@
+           }
+         },
+         "derived": {
+-          "w": "3*j",
+-          "p": "520*j",
+-          "B": "520*j-10*q",
++          "p": "160*w",
++          "B": "160*w-10*q",
+           "g": "10*q"
+         }
+       },
+@@ -2062,17 +2056,17 @@
+           "solutionReview": {
+             "headline": "Compare the pay for a month with the smallest budget.",
+             "reasoning": [
+-              "Pay: ${{w}}\\times2080\\div12={{p}}$ dollars a month.",
++              "Pay: ${{w}}\\times160={{p}}$ dollars a month.",
+               "${{p}}-{{B}}={{g}}$."
+             ],
+             "answerSummary": "Yes. The pay is ${{g}}$ dollars a month more than enough."
+           },
+           "generator": {
+             "parameters": {
+-              "j": {
++              "w": {
+                 "type": "int",
+-                "min": 5,
+-                "max": 12
++                "min": 15,
++                "max": 35
+               },
+               "q": {
+                 "type": "int",
+@@ -2081,9 +2075,8 @@
+               }
+             },
+             "derived": {
+-              "w": "3*j",
+-              "p": "520*j",
+-              "B": "520*j-10*q",
++              "p": "160*w",
++              "B": "160*w-10*q",
+               "g": "10*q"
+             }
+           }
+@@ -2106,17 +2099,17 @@
+           "solutionReview": {
+             "headline": "Compare the pay for a month with the smallest budget.",
+             "reasoning": [
+-              "Pay: ${{w}}\\times2080\\div12={{p}}$ dollars a month.",
++              "Pay: ${{w}}\\times160={{p}}$ dollars a month.",
+               "${{B}}-{{p}}={{g}}$."
+             ],
+             "answerSummary": "No. The pay is ${{g}}$ dollars a month short."
+           },
+           "generator": {
+             "parameters": {
+-              "j": {
++              "w": {
+                 "type": "int",
+-                "min": 5,
+-                "max": 12
++                "min": 15,
++                "max": 35
+               },
+               "q": {
+                 "type": "int",
+@@ -2125,9 +2118,8 @@
+               }
+             },
+             "derived": {
+-              "w": "3*j",
+-              "p": "520*j",
+-              "B": "520*j+10*q",
++              "p": "160*w",
++              "B": "160*w+10*q",
+               "g": "10*q"
+             }
+           }
+diff --git a/drafts/money/grade8.json b/drafts/money/grade8.json
+index f8ca59608..67db0931e 100644
+--- a/drafts/money/grade8.json
++++ b/drafts/money/grade8.json
+@@ -631,7 +631,7 @@
+         },
+         {
+           "id": "debit",
+-          "label": "You owe nothing later. But you need enough money in the account now."
++          "label": "The money leaves your account right away. But it has to be there first."
+         },
+         {
+           "id": "credit",
+@@ -724,7 +724,7 @@
+               "Ask when the money leaves you, and what could go wrong.",
+               "This statement is about paying with a debit card."
+             ],
+-            "answerSummary": "You owe nothing later. But you need enough money in the account now."
++            "answerSummary": "The money leaves your account right away. But it has to be there first."
+           }
+         },
+         {
+diff --git a/tests/platform/pathMoneyQuestions.test.mjs b/tests/platform/pathMoneyQuestions.test.mjs
+index e8a632dd3..d8ed9e5be 100644
+--- a/tests/platform/pathMoneyQuestions.test.mjs
++++ b/tests/platform/pathMoneyQuestions.test.mjs
+@@ -31,7 +31,7 @@ const SORT = {
+   '6_14E_in-the-report': { Yes: [/loans you have now/, /paid your credit card on time/, /name and address/, /sent to a debt collector/, /credit limit on your credit card/, /^A bankruptcy/, /date you opened a credit card/], No: [/grades in school/, /earn at work/, /friends you have online/, /ate for lunch/] },
+   '6_14F_who-uses-it': { 'A lender': [/^A bank reads it/, /^A card company/, /^A car dealer/, /^A bank uses it/, /^A credit union/], 'A borrower': [/looks for mistakes/, /ask for a lower interest rate/, /someone else took out/, /all the debts still to pay/, /late payments are gone/] },
+   '6_14G_which-way-to-pay': { 'Student loan': [/pay it back with interest/, /After college you make payments/], Savings: [/account each month for years before college/, /summer jobs/], Scholarship: [/for your art/, /high grades/, /play a sport well/], Grant: [/family needs help/, /low incomes/], 'Work-study': [/part-time job through your college aid/, /library as part of your aid/] },
+-  '7_13B_name-the-part': { Income: [/gets a paycheck/, /paid for mowing/], 'Planned savings': [/account for retirement/, /in case the car breaks/, /each month for college/], Taxes: [/government keeps/], 'Fixed expense': [/same amount every month/, /same each month/], 'Variable expense': [/changes from month to month/, /movies in the summer/, /more on some months/] },
++  '7_13B_name-the-part': { Income: [/gets a paycheck/, /paid for mowing/], 'Planned savings': [/account for retirement/, /in case the car breaks/, /each month for college/], Taxes: [/government keeps/], 'Fixed expense': [/same amount every month/, /same each month/], 'Variable expense': [/changes from month to month/, /movies in the summer/, /more in some months/] },
+   '7_13C_asset-or-liability': { Asset: [/^Money in a savings/, /^A car that you own/, /^The value of a house/, /retirement account/, /^A bicycle/], Liability: [/owe on a credit card/, /^A car loan/, /^A home loan/, /^A student loan/, /borrowed from a friend/] },
+   '8_12E_which-method': { Cash: [/lose it, the money is most likely gone/, /card reader is broken/, /what is in your hand/], 'Credit card': [/buy now and pay later/, /build a credit history/, /more than you can pay back/], Check: [/you sign it/, /few days before the money leaves/], 'Debit card': [/leaves your checking account right away/, /At an ATM/] },
+   '8_12F_responsible-or-not': { Yes: [/saves part of each paycheck/, /compares prices/, /makes a budget/, /pays every bill before/, /for car repairs/], No: [/only part of the card bill/, /rent money/, /without reading/, /lottery/, /ignores a bill/] },
+@@ -44,7 +44,7 @@ const sorted = (name) => (q) => {
+ const bank = (q, name) => rows(q).find((row) => row[0] === name).slice(1).map(value);
+ const stay = (prompt) => (/bankruptcy/.test(prompt) ? 10 : 7);
+ const net = (all) => all['Savings account'] + all.Car + all.Bicycle - all['Car loan'] - all['Credit card balance'];
+-const HOURS = 52 * 40;
++const HOURS = 4 * 40;
+ 
+ const CASES = {
+   ...Object.fromEntries(Object.keys(SORT).map((name) => [name, sorted(name)])),
+@@ -97,13 +97,13 @@ const CASES = {
+   '7_13C_pay-off-debt': (q) => { const [savings, car, owed] = said(q); assert.ok(savings > owed, 'the savings cover the card'); return number(savings - owed + car, savings + car, savings + car - 2 * owed); },
+   '7_13D_monthly-minimum': (q) => { const all = Object.values(cells(q)); assert.equal(all.length, 6); return number(sum(all), sum(all.slice(0, 5)), sum(all) * 12); },
+   '7_13D_yearly-minimum': (q) => { const month = sum(Object.values(cells(q))); return number(month * 12, month, month * 52); },
+-  '7_13D_hourly-wage': (q) => { const [month, hours, weeks] = said(q); assert.equal(weeks, 52); return number((month * 12) / (hours * weeks), month / hours, month / (4 * hours)); },
+-  '7_13D_two-cities': (q) => { const [a, , , b, hours] = said(q); assert.equal(hours, HOURS); return number((Math.abs(a - b) * 12) / hours, Math.abs(a - b)); },
+-  '7_13D_is-the-pay-enough': (q) => { const [needs, pay, hours] = said(q); assert.equal(hours, HOURS); const month = (pay * hours) / 12; assert.notEqual(month, needs); return pair(q, month > needs ? 'Yes, it is more than enough.' : 'No, it is short.', 'enough', 'gap', Math.abs(month - needs)); },
++  '7_13D_hourly-wage': (q) => { const [month, hours, weeks] = said(q); assert.equal(weeks, 4); return number(month / (hours * weeks), month / hours, month / weeks); },
++  '7_13D_two-cities': (q) => { const [a, , , b, hours] = said(q); assert.equal(hours, HOURS); return number(Math.abs(a - b) / hours, Math.abs(a - b), Math.max(a, b) / hours); },
++  '7_13D_is-the-pay-enough': (q) => { const [needs, pay, hours] = said(q); assert.equal(hours, HOURS); const month = pay * hours; assert.notEqual(month, needs); return pair(q, month > needs ? 'Yes, it is more than enough.' : 'No, it is short.', 'enough', 'gap', Math.abs(month - needs)); },
+   '8_12E_cost-of-paying-later': (q) => { const [cash, pay, months] = said(q); assert.ok(pay * months > cash); return number(pay * months - cash, pay * months, cash - pay); },
+   '8_12E_cash-discount-or-rewards': (q) => { const [off, back, price] = said(q); assert.notEqual(off, back); return pair(q, off > back ? 'Cash' : 'Credit card', 'method', 'gap', (price * Math.abs(off - back)) / 100); },
+   '8_12E_overdraft': (q) => { const [had, paid, fee] = said(q); assert.ok(paid > had); return number(had - paid - fee, had - paid, had - paid + fee); },
+-  '8_12E_good-and-bad': (q) => pick(q, /in cash/.test(q.prompt) ? 'There is no interest. But if you lose it, it is gone.' : /by check/.test(q.prompt) ? 'You can mail it to pay a bill. But many stores will not take one.' : /debit/.test(q.prompt) ? 'You owe nothing later. But you need enough money in the account now.' : 'You can pay later. But you may owe interest.'),
++  '8_12E_good-and-bad': (q) => pick(q, /in cash/.test(q.prompt) ? 'There is no interest. But if you lose it, it is gone.' : /by check/.test(q.prompt) ? 'You can mail it to pay a bill. But many stores will not take one.' : /debit/.test(q.prompt) ? 'The money leaves your account right away. But it has to be there first.' : 'You can pay later. But you may owe interest.'),
+   '8_12F_cost-of-late-payments': (q) => { const [times, fee, interest] = said(q); return number(times * fee + interest, times * fee, fee + interest); },
+   '8_12F_emergency-savings': (q) => { const [cost, each, months] = said(q); return number(cost - each * months, each * months, cost - each); },
+   '8_12F_save-first-or-borrow': (q) => { const [price, pay, months] = said(q); return number(pay * months - price, pay * months); },
 -- 
 2.43.0
 
