@@ -39,6 +39,10 @@ Raised only; none of these holds a patch unless its row says so.
 
 **Run here:** switch ledger clean on main `45f9341d7`; lint has no errors; the writing check passes; the 32 test files that read the lessons (346 tests) on that main; the lesson import (6 of 6) and the demo school (21 of 21) on the emulators. Browser: both lessons' own drivers, `afterLastMiss`, `feedbackTeaches`, `divisionReplay`, dividing polynomials on a phone, and all 65 questions in `everyQuestionRenders`. All pass.
 
+**Test names removed:** none is lost. 18 tests in the changed files have a new name, each with its new form in the same file, and one is added. By the same count, NEW-VIEW-CHECK, NEW-VIEW-CHECK-IN-CI and #972 (at `c6e4f1fdc`) remove none.
+
+**The landing order after #992:** I built #990, #991, #992 and LATE-ANSWERS-ON-RESULTS on main `8397800f1` and got the four trees the integrator gives, to `edc9d1cfa7a8`. This patch applies there unchanged. I did not build the later steps, so the tree on `3641bbfb520f` (`5774cc936561`) is the lane's number.
+
 **Full platform suite on `c09c24314c96`:** 22,897 tests, 22,895 pass, 2 skipped, 0 fail; tool tests 2,035, 0 fail. It was not run again on the new cut, which adds one test.
 
 **Not run:** the other five journeys the lane names on the teacher and student harness, and `everyQuestionRenders` over every lesson.
