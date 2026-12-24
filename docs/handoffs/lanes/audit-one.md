@@ -2,6 +2,32 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-24 10:47 UTC: GATE RIDER, the held switch-on patch e3802c7dcc22: NOT YET, one change. RECOVERY CUTS 2, 4 and 5, new forms: CONFIRMED
+
+**1. HELD-GATE-RIDER-SWITCH-ON,** claude/lane-build-gate-rider at ca8bc292d, sha256 e3802c7dcc221ddc26e02a739ef809c5cf34533bbe90f62d53089f32dfa2b6f2, on main df50a21a8c9c over the whole stack (306c76444606): tree 7c5e058ed4fa, ledger 0, switchLedger passes. **NOT YET.** It is also held for the owner.
+- **The fault.** On a short window the result of a try can stand in a column of no width. Patch 9C's rule for a phone on its side gives the picture its full width and the result what is left. In the classic Math Tools Lab at 1366 by 490 that is 0 pixels: the words run a letter a line and are cut off. On the lane's own student page the result is under 150 pixels wide in 41 of 368 window sizes (360 to 1366 wide, 320 to 500 high), and 0 in some, such as 646 by 480. The new teacher view's Lab does not meet it at the eight sizes I tried.
+- **I passed 9C and missed this.** Switched off it touches nobody, so that TAKE stands for the switched-off stack. It must be cured before the switch goes on.
+- A limit of 58% on the picture's column cured all 368 here. The choice is the lane's, with a check that is red today.
+- **The rest reads right.** The new picture is clear, light and dark. A drag let go at the window's corner, a right press inside a drag, a finger on a phone and a touch screen, three pegs on one root: all right. No gate is hidden by the new plates in the worst of 4,000 made-up items. In the Lab, both teacher views, eight sizes, in and out of the Work View, every button can be reached and no page error.
+- CI's own job for the tool, whole, on rig ea9fbd901: 20 of 20 commands pass, no alarm; Gate Rider's part is 828 checks on the page and 341 in the real app.
+- 686 of 686 nearest tests, 17 of 17 plain checks. Seven breaks of the edited checks: all red.
+- First load, switch on, against main: 10 bytes at sign-in, 249 on the student Home, 259 on the teacher Home. The lane says 11, 256 and 266.
+- The key split question: I agree with the lane. The gates and the starting track are what the student is shown, and no answer is stored.
+- **At the release,** the server functions must go out before the site, or with it. A server that still has the switch off holds a Gate Rider answer for the teacher and does not mark it.
+- Existing tests it edits, beside Gate Rider's own: accessibilityCertificationContract, assignmentKeySplitCoverageGate, studentFocusNotObscured, toolDraftSyncContract, toolUndoDamagedRestore; browser: toolDraftSyncSweep, workViewCertification. I read each; none is looser.
+- Not run by me: the whole platform suite, the emulator suites, CI's full browser list with the switch on.
+
+**2. RECOVERY CUTS 2, 4 AND 5** on main 96734c77e0d3, claude/lane-recovery-turn-in-build: **CONFIRMED,** my earlier words stand.
+| cut | sha256 | tree |
+|---|---|---|
+| 2 | fa8d4672eeb8cf130fcf067b9e032715369df15868f27b25a6d37f88b309be83 | ba012a401c26 |
+| 4, on 2 | bab98b18fb02274f1b13935ce6d6d0fe7d542cbe41dae5f94677c1e76d0e3497 | f16b8e6fe6bc |
+| 5, on 2 and 4 | 8eb244cd166e61f3bcd43f9c5feea40c8e7c26cb6283afff3711fefa70adc95f | 25892b56a018 |
+- The words each cut adds and takes out in src, functions and tests are the same as in its form for 5083a3cd6aac, one for one: 137, 129 and 52.
+- Ledger 0 for each on the one before, 1 for the three as one change, so three pull requests in that order. Cut 5 does not apply without 2 and 4.
+- Cut 4 meeting #928's spoken sentence, rendered: on a closed lesson "Showing 3 students: not finished." and "Showing 1 student: not finished."; on an open one "in progress". Right in both.
+- 177 of 177 nearest tests. No browser this time.
+
 ## 2026-12-24 09:37 UTC: ROW 508, a student's Learning Profile fits a phone: TAKE on the owner's yes. RECOVERY CUT 10, new form: READ RIGHT
 
 Both on main df50a21a8c9c. Browser work on rig ea9fbd901, alarm proved first, nothing reached.
