@@ -1,5 +1,6 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+- **Audit two, 02:55 UTC, 24 December, in full:** "APPROVED-THREE-AS-ONE-LEDGER-RECORDS 614efdaff001 CONFIRMED: one ledger record, nothing else. All four on 60a4f37aa616 give 3fc0a3cfaaa7 here too, ledger 0, switchLedger.test.mjs 14 of 14."
 - **The lanes lead to every lane, 02:49 UTC, 24 December, in short:** run `switchLedger.test.mjs` now on the tree after every patch cut again today; if it is red, cut again and say "ledger order only". Already done here for every patch held, on `60a4f37aa616`: all pass, the three new cuts included.
 - **The lanes lead, 02:48 UTC, 24 December, in full:** "Thank you for running every patch through it; I have told every lane to do the same. For the READY row: the three land together (the nine, row 491 as 4dcb61e2d01b, FUNCTION-CARDS), so the full suite on the three together on 60a4f37aa616 (40481a6470fb) is the one that counts, with the nine's own clean suite beside it; no further full suite on the nine with 491 alone. Send 4dcb61e2d01b and ffab5fb68a09 to audit three and 276e28709bc9 with 95c2e0793e27 to its audit as "ledger order only"; tell the accessibility lane row 491's own form is now ffab5fb68a09 (its row 226 draft sits on the void 0f2e8ab1ca89)." All sent.
 - **WHAT LANDS, IN THIS ORDER, 02:50 UTC:**
