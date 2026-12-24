@@ -12,7 +12,7 @@
 
 ## Where it stands
 
-**`main` is now `8397800f1` (#988, 24 December).** One patch is cut again: REPORT-SAVED-PATH-SETTINGS-AFTER-988 `49de86155e80…`, because #988 added lines beside its one line in a shared list. No line it adds has changed. It goes back to audit two. Every other live patch applies with the same sha256, with the ledger and its own tests clean. [The trees](../../../slice-patches/README.md).
+**`main` is now `8397800f1` (#988, 24 December).** One patch is cut again: REPORT-SAVED-PATH-SETTINGS-AFTER-988 `49de86155e80…`, because #988 added lines beside its one line in a shared list. No line it adds has changed. Audit two confirms it: TAKE. Every other live patch applies with the same sha256, with the ledger and its own tests clean. [The trees](../../../slice-patches/README.md).
 
 **`main` is now `45f9341d7` (#954, 24 December).** Every live patch applies with the same sha256, with the ledger and its own tests clean. None touches a file #954 changed. The checker still finds no new fault, though #954 changes shared grading code. [The trees](../../../slice-patches/README.md).
 

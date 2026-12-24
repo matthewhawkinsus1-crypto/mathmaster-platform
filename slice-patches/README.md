@@ -58,7 +58,7 @@ Each was checked against the server's own function in the emulator, and each has
 | STORED-RECORDS-FIT | `1f74d9cf97a3` |
 | **REPORT-SAVED-PATH-SETTINGS-AFTER-988, new** | `73848ac7b96d` |
 
-**`REPORT-SAVED-PATH-SETTINGS-AFTER-988.patch`**, sha256 `49de86155e806a4e60308aa178f285847711d1661f31f05c75b896e89d580437`, replaces `0e2a3ef21070…`. For audit two.
+**`REPORT-SAVED-PATH-SETTINGS-AFTER-988.patch`**, sha256 `49de86155e806a4e60308aa178f285847711d1661f31f05c75b896e89d580437`, replaces `0e2a3ef21070…`. Audit two: CONFIRMED, TAKE.
 
 - **Why:** #988 added two commands to the list in `tests/platform/operatorToolDefaults.test.mjs`, right beside the line this patch adds. The same one line goes back in, on `main`'s file. No line this patch adds is different from the audited cut.
 - **Ran:** 2,356 near tests pass, in 203 files of the platform suite that name the scripts folder or the operator tools. The ledger, lint and the writing check are clean. Its emulator suite: 37 of 37 pass.
