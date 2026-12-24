@@ -10,6 +10,8 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| #955, #960, #962 and #961 joined on main `df50a21a8c9c` (screens lane, at `916063f50`) | join diffs `a303b4b4bc95`, `ff52946792c4`, `1ecda13d83ba`, `793a37336130` | each pull request's head with main `df50a21a8c9c` | `50e2f0d5c218`, `81ea12d66ba4`, `182d72a36743`, `94f17f0fb2f9`; the first three together `9383d3fe02d7`, with #961 `f5d57baeaadf` (all match) | **Joins confirmed.** No ledger record of either side lost, changed or repeated; the driver list keeps both sides' lines. Ledger 0, lint 0. No full suite by me (seventieth round) |
+| Screens lane's seven patches recut on `9383d3fe02d7`: row 405, standards' wording, rows 236/233, row 480, Question bench, skill cards, Your school | `ecfbc0f61a60`, `1108b6243836`, `641d3732f7ed`, `423a90628d06`, `1f6d5ddff440`, `3bcfaccea165`, `e98172c08aa8` | the three joins together | `f8966028a450`, `a043e69c6f3a`, `d3620397c7cd`, `475cbe368ab9`, `b388bb251ddf`, `8c389b0c27b5`, `8acaf4d3a547` (all match) | **Trees confirmed**, ledger 0 each, lint 0. Outside the ledger, each changes the same lines as the cut I took. Verdicts stand, each waiting on the lane's full suite on this main (seventieth round) |
 | Joining date, step 1, second cut (teacher view lane, at `675607bbc`) | `578d641c173928a9b1585002fd52b02b7fe319b5b6a8a82ac3373d198b5ac16e` | main `df50a21a8c9c` | `0a75f311ef30` (matches); after Home patch 8, `5244eedc88bb` (matches) | **TAKE when the lane's full suite on this tree is clean.** My one change is made: deleting the undo step is now red. Two comment lines and four test lines added, no code. Bytes not re-measured (comments only in a server file) (sixty-ninth round) |
 | LC-LANDING-4-DEMO-2-TO-9, recut for main `df50a21a8c9c` (Live Challenge lane, at `4916b893e`) | `0dd66df3dbabf20f9c0458f6b226d7b02e76416b6f5e6504fdb8cc1c8630f7e7` | main `df50a21a8c9c` | `4080f298f321` (matches) | **Join confirmed; TAKE stands**, when the lane's full suite on this tree is clean. Outside the ledger, the same 859 lines as the cut I took (sixty-eighth round) |
 | LC-LANDING-2-CLOCKS, recut on the file above | `8c87ef3b45cf26752aa3e8bae8064ec1b223258e69a41c8a82e3290e06bf1724` | file 4 above | `57bc91d9834a` (matches) | **Join confirmed; TAKE stands**, when the lane's full suite is clean. One file differs from the cut I took: the question-time table, 14 lines, which the script makes again to the same text (sixty-eighth round) |
@@ -4476,6 +4478,69 @@ puts the student back in a class. No code changed. Its tests: 53 of 53. **The un
 
 **Not re-done on this cut:** the build and bytes (the only non-test change is two comment lines in a server
 file; the first cut's build was identical to main's), the other seven faults, the emulator suites.
+
+## Seventieth round, 24 December: the screens lane's four joins and seven recuts on main `df50a21a8c9c`
+
+Lane branch at `916063f50`, `slice-patches/joins-df50a21a/`.
+
+### The joins
+
+By the lane's steps for each: on the pull request's head, merge main, take main's side of each conflicted file,
+apply the join diff.
+
+| Pull request | Head | Diff sha256 starts | Conflicts | Tree | Ledger on main |
+| --- | --- | --- | --- | --- | --- |
+| #955 | `d432ab6b99cd` | `a303b4b4bc95` | 1 | `50e2f0d5c218` | 0 |
+| #960 | `919f2fc9c4a0` | `ff52946792c4` | 2 | `81ea12d66ba4` | 0 |
+| #962 | `d4cfb8e93233` | `1ecda13d83ba` | 4 | `182d72a36743` | 0 |
+| #961 | `4c11fdb5d137` | `793a37336130` | 1 | `94f17f0fb2f9` | 0 |
+
+Every tree as stated. Each diff touches only the files that conflicted.
+
+**No record lost.** For each conflicted ledger file I compared the records by key and by whole text:
+
+| Pull request | Ledger file | Head / main / join | Lost | Text changed | Repeated |
+| --- | --- | --- | --- | --- | --- |
+| #955 | `app/student/assignmentWorkspaceView.jsx.json` | 7 / 5 / 9 | 0 | 0 | 0 |
+| #960 | `app/teacher/workspaceAssignmentActions.js.json` | 15 / 18 / 20 | 0 | 0 | 0 |
+| #960 | `components/teacher/LessonPreflightModal.jsx.json` | 26 / 33 / 36 | 0 | 0 | 0 |
+| #962 | `QuestionEngine.jsx.json` | 10 / 13 / 16 | 0 | 0 | 0 |
+| #962 | `app/teacher/TeacherWorkspace.jsx.json` | 9 / 49 / 52 | 0 | 0 | 0 |
+| #962 | `app/teacher/workspaceAssignmentActions.js.json` | 15 / 18 / 20 | 0 | 0 | 0 |
+| #961 | `components/question/RichQuestionRuntime.jsx.json` | 2 / 1 / 3 | 0 | 0 | 0 |
+
+No join holds a record that neither side had. **The driver list** in
+`tests/platform/pass3BrowserDriversInCi.test.mjs` (#962): the 2 lines #962 added and the 10 main added are all
+in the join. Outside the ledger, each pull request adds and removes the same lines against main as it did
+before its join.
+
+**Together.** #955, #960 and #962 merged in two orders: tree `9383d3fe02d7` both times, no conflict. With #961:
+`f5d57baeaadf`. On the three together: ledger 0, lint 0; the driver-list test and the Administration test 38 of
+38; `student-teacher-journeys.yml` parses, 25 jobs, none lost, steps 167 to 170.
+
+### The seven recuts, on `9383d3fe02d7`
+
+| Patch | sha256 starts | Tree | Ledger | Lines outside the ledger, then / now | Differing |
+| --- | --- | --- | --- | --- | --- |
+| Row 405 | `ecfbc0f61a60` | `f8966028a450` | 0 | 103 / 103 | 0 |
+| Standards' wording | `1108b6243836` | `a043e69c6f3a` | 0 | 2,120 / 2,120 | 0 |
+| Rows 236 and 233 | `641d3732f7ed` | `d3620397c7cd` | 0 | 163 / 163 | 0 |
+| Row 480 | `423a90628d06` | `475cbe368ab9` | 0 | 126 / 126 | 0 |
+| Question bench | `1f6d5ddff440` | `b388bb251ddf` | 0 | 263 / 263 | 0 |
+| Skill cards | `3bcfaccea165` | `8c389b0c27b5` | 0 | 38 / 38 | 0 |
+| Your school | `e98172c08aa8` | `8acaf4d3a547` | 0 | 597 / 597 | 0 |
+
+Every tree as stated. Lint on the end tree: 0. "Then" is the cut I judged: for Your school the third cut
+(`f35e11db`), for row 405 the cut `927103a7`. Workflow files, where touched, parse with no job lost and one step
+more each (rows 236/233, row 480, Question bench, Your school).
+
+On the end tree, the 18 platform test files these pull requests and patches add or change: 153 of 153.
+
+**My verdicts stand**, each waiting on the lane's full suite on this main, and the owner's yes where bytes are
+added.
+
+**Not checked on these trees:** a full suite (none has finished on this main), the browser walks, first-load
+bytes, Your school's switched-off build (the lane says byte for byte; I showed that on the earlier base).
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
