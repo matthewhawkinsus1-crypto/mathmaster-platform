@@ -78,7 +78,10 @@ other name is missing. Lint 0, ledger 0. The runs below were made before file 10
 **On files 1 to 9:** each patch applies in order and gives the tree above; the ledger exits 0 for the whole change; lint 0; the **full platform
 suite: 22,930 tests, 22,928 passed, 0 failed, 2 skipped**. Emulator suites, all passed: integration 753, rules 481, student deletion 76,
 purge 49, account merge 15, callable boundaries 132, callable isolation 5, district jobs 15, Classroom push 6, My Path 36.
-If `main` moves before the merge, the full run is done again.
+
+**On `main` as it will be:** #988's head `9e2fbd236634` joined with `main` `45f9341d7` (after #928 and #954), tree
+`e27e203183803cd03c9e0d183449ab699053570f`: full platform suite 23,035 tests, 23,033 passed, 0 failed, 2 skipped; the class rewards
+browser check 22 of 22, three times; lint 0; switch ledger 0. The emulator suites were not run again here. If `main` moves again before the merge, the full run is done again.
 
 Planted faults: 16, 25 and 34 on patches 1 to 3, 12 on patch 6, 19 on patch 7 and 16 on patch 8, and 1 on the late-answers list, all caught. Emulator and made-up people
 only; no live data was read.
