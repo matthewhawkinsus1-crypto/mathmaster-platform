@@ -43,7 +43,7 @@ Secure Test questions stay out of practice and live games. Asked for by the inte
 
 **The one word.** The first full run had one red test. `main` has a new rule: each action in the administrators' log must be known to be about a student, or not. The entry -3 writes, `test_questions_removal_started`, was on neither list. It names the question bank, never a student, so it is now on the "no student" list. The first cut (`9275a20b84ce`) must not be used.
 
-**The full run on `93d80ae6784f` is going.** The owner's yes (Q326) is to merge only. The release, the import and the button each need their own yes.
+**Full run on `93d80ae6784f`: clean.** 22,898 tests, 22,896 pass, 0 fail, 2 skipped (the Classroom emulator). With the emulator: My Math Path 53 of 53, callable isolation 5 of 5, rules 481 of 481, challenge finish 710 of 710, callable boundaries 132 of 132. Build 0. **Audit four: take on all three, waiting only for this run.** They land together. The preview lane's STUDENT-PURGE-SPEED changes one of the same ledger files: whichever lands second is cut again. The owner's yes (Q326) is to merge only. The release, the import and the button each need their own yes.
 
 ## TEST-QUESTIONS-APART-2 and -3
 
