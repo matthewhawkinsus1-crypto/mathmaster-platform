@@ -2,6 +2,10 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-24, 11:15 UTC: `main` is `45f9341d7e24`; all three patches apply
+
+Unchanged, same sha256 (#954, tool samples): trees `d45ea7ad0874`, with the notice `3dcb8328c62b`; the held certification patch alone `adce8d024bc4`. They touch none of its 218 files. For the two older-iPad patches the ledger check is clean and the 30 tests pass. Nothing else was run on them there, and the first load was not measured again.
+
 ## 2026-12-24, 11:03 UTC: the walk is mended for today's `main`
 
 `walk.mjs` now uses `main`'s own made-up lessons where the demo school's files are not there. On `main` `96734c77e0d3`, as it is:
