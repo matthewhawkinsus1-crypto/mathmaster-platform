@@ -30,7 +30,21 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
-## Polish set A, cut for the main it lands on: the joins are right; a clean full run is still owed
+## Accessibility: a class chosen while a page opens (F23, new view): TAKE WITH CHANGES
+
+`slice-patches/after-group-3/A11Y-GROUP-1-FIX-NEW-VIEW-SCREENS.patch`, sha256 `ac8ee0d23220`, on main `45f9341d7` (tree `91a552ff0ea1`), giving tree `1807fb63c365`.
+
+One line of program: the class a teacher picks on a page of the new view now goes to the page that is still opening. The rest is one ledger row, one new test and two longer waits in the tests, which check the same things as before.
+
+**Owed: the Gradebook.** The patch does not reach every page of the new view. With no class chosen, Gradebook asks "Which class?". Pick one there while TEAMS opens, and the top bar says that class but TEAMS shows every class. Gradebook is given its own `setActiveClass` (`TeacherWorkspace.jsx:1588`), which this patch leaves alone. Giving it `chooseClass` cured it in my copy. Today's view draws the same chooser from the same line, so the change would reach it too, and the owner's question should say so. Without that change, the patch is still right for the pages it names, and its claim should be made smaller.
+
+- **Right with the patch, wrong without it:** Points & passes (the lane's case), and Class grid and Attendance (cases of mine).
+- **Nothing else changes that I could find.** All ten F23 cases pass, in both views.
+- **It needs the owner's yes.**
+
+**Ran:** sha256 and tree match; ledger, lint, build, first load and colors exit 0. **Not run:** the full platform suite (the lane is running it, with W on top), and the accessibility certification, which needs a server I had not started.
+
+## Polish set A, cut for the main it lands on: TAKE, and sets A and B, 8, 9 and W pass a full run together
 
 | Patch | sha256 | On tree | Tree after it |
 | --- | --- | --- | --- |
@@ -43,7 +57,7 @@ The integrator's order ahead of set A is #954, #988, #990, `LATE-ANSWER-MOVES` (
 - **When the Home patch was put ahead of it,** set A's program and test lines did not change. Both change `NewTeacherHome.jsx` and `homeModel.js`, in different places. That Home patch is a fourth cut; audit seven reads it, not me.
 - **Ran on the cut before this one** (`0bb41a1a240a`): lint, build, first load and four plain checks exit 0; no workflow job lost.
 - **Browser checks, all of them pass** on `07b80a7735ff`, sets A and B, 8, 9 and W together: 17 journeys, among them the 108 that compare the new and classic teacher views, the case review, its printed pages, the proctor monitor and the gradebook table; and all 29 accessibility cases. Lint, build, first load and four plain checks exit 0 there too.
-- **Still running here:** the full platform suite on the same tree.
+- **The full platform suite on the same tree:** exit 0; 23,258 tests, 23,256 pass, 0 fail, 2 skipped. **Owed on set A: nothing.** Set B, 8, 9 and W still wait for the owner's yes.
 - **The trees will move by one line.** #988 gained one line in `tests/browser/classRewardsQaClientStub.js`, a browser test's stand-in, after I built these. No patch here touches that file, so none needs a new cut.
 
 ## #928 is on main, and it is the tree I audited
@@ -59,7 +73,7 @@ Folder `slice-patches/after-928/next-two/` at `c133e9ac7`.
 | `8-GIVEN-QUESTIONS-COUNTED-ONCE` | `48d28bc7f750` | `ae4735062309` | TAKE, with the owner's yes |
 | `9-CASE-REVIEW-PAGES-SAY-WHOSE` | `00efe44a4a0d` | `b8ef29eb7860` | TAKE, with the owner's yes |
 
-**Owed: nothing in the code.** Neither has had a full platform run yet; see the one above.
+**Owed: nothing in the code.** Both are in the full run above, which passes.
 
 - **8:** Grades → Details said "All 9 questions" over six cards, because each try was counted. It now says six. No score or stored record changes. Two events with one place in the lesson are one question on that page, so a question replaced after an edit still matches the cards. Recovery records would have been counted twice, but they are kept elsewhere and never reach this count.
 - **9:** each printed page of a case review now has the title, the student's name and ID, and "Page 2 of 5". I tried to break out of the line with quotes, backslashes, a closing style tag, a line break, an emoji and Arabic: all stay inside it. A 66-letter name fits on one line beside the title. The build puts the new dark-theme rule on its own, so a browser that cannot read it still prints as before.
