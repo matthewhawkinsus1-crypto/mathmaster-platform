@@ -2,6 +2,24 @@
 
 Newest first.
 
+## 2026-12-24, 13:18 UTC: row 147: what the owner's yes covers, part by part
+
+**Asked by the lanes lead:** is "Not available until this Test is ready to assign. See the list above." one of the ten sentences of Q389, or an eleventh? And can the approved ten land without it? Logged by the lead: `8e60c3ccabf3` and `d469bdde3d20` are "do not use"; `8b30c9c8d812` and `c59aa1e82dce` count once audit three has read them and the runs on `8397800f19fe` are in.
+
+**It is not one of the ten.** The parts of `c59aa1e82dce`:
+
+| Part | File | Covered by |
+| --- | --- | --- |
+| The ten lines (eight new sentences, two taken out). Both screens draw them | `functions/shared/testCyclePreflight.mjs`, server | **Q389.** O28 also asks "kind of question" or "question pattern", which stands in lines 1, 6 and 7 |
+| The first screen's heading, "Not ready to assign yet" and "Ready to assign" | `TestCycleControls.jsx:539` | Q356, item 8, by the lead's ruling of 03:29 UTC. Not Q389 |
+| The refused button's message, which quotes that heading | `testCycleCallErrors.js:44-45` | the same ruling |
+| "Not available until this Test is ready to assign. See the list above." | `TestCycleControls.jsx:829` | **waits for O28** |
+| The second screen's three headings | `LessonPreflightModal.jsx:2581` | **wait for O28** |
+
+**More wrong reasons, not yet put right:** the ledger records of `TestCycleControls.jsx:539` and `testCycleCallErrors.js`, and two comments in `testCycleTeacherActionsPanel.test.mjs`, say Q389 for the heading and its message. They should say Q356, item 8. They have said so since the first cut. They change at the next cut.
+
+**The ten can land without the rest, as a patch of the server file alone.** Tried in scratch: with the app files as main has them, the tests of the ten lines pass, and only the tests of the headings and the message are red; those would go to a second patch. The old headings stay true over the new lines, and "the secure preflight above" still names a heading that is there.
+
 ## 2026-12-24, 13:17 UTC: main moved to `8397800f19fe` (#988): both cuts made again, and a wrong ledger reason in row 147 put right
 
 Main `8397800f19fea62024cdef9401ab31f10c8258f4` (tree `e27e20318380`), its CI only started by the lead's word of 13:12 UTC.
