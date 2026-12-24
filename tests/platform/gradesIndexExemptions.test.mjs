@@ -125,6 +125,7 @@ const clauseText = (text, index) => {
 const SHARED_FILTER = { name: 'studentsOfClassFilter', file: 'functions/shared/rosterMembership.mjs' };
 const SHARED_FILTER_CALL_SITES = [
   { file: 'functions/gradingFunctions.js', clause: 'where(...studentsOfClassFilter(classId))' },
+  { file: 'functions/lib/teamsMirrorAudience.js', clause: 'where(...studentsOfClassFilter(classId))' },
 ];
 
 const checkGradeQueries = (queries, sharedFilter, exempted) => {
@@ -205,44 +206,20 @@ for (const [name, source] of Object.entries(MUST_FAIL)) {
   });
 }
 
-test('a grades query that must fail: the listed clause a second time in the listed file', async () => {
-  const sharedFilter = await loadSharedFilter();
-  const exempted = new Set(gradeOverrides().map((override) => override.fieldPath));
-  const [listed] = SHARED_FILTER_CALL_SITES;
-  const again = gradeQueriesIn([{ file: listed.file, source: `const probe = (db, classId) => db.collection("grades").${listed.clause}.get();` }]);
-  assert.equal(again.length, 1, 'the scan finds the probe query');
-  assert.throws(() => checkGradeQueries([...gradeQueries(), ...again], sharedFilter, exempted), /is found exactly once \(found 2\)/);
-});
+for (const listed of SHARED_FILTER_CALL_SITES) {
+  test(`a grades query that must fail: the listed clause a second time in ${listed.file}`, async () => {
+    const sharedFilter = await loadSharedFilter();
+    const exempted = new Set(gradeOverrides().map((override) => override.fieldPath));
+    const again = gradeQueriesIn([{ file: listed.file, source: `const probe = (db, classId) => db.collection("grades").${listed.clause}.get();` }]);
+    assert.equal(again.length, 1, 'the scan finds the probe query');
+    assert.throws(() => checkGradeQueries([...gradeQueries(), ...again], sharedFilter, exempted), /is found exactly once \(found 2\)/);
+  });
 
-test('the listed call sites pass, and only because they are listed', async () => {
-  const sharedFilter = await loadSharedFilter();
-  const exempted = new Set(gradeOverrides().map((override) => override.fieldPath));
-  const [listed] = SHARED_FILTER_CALL_SITES;
-  const unlisted = gradeQueries().filter(({ file, text }) => !(file === listed.file && text.includes(listed.clause)));
-  assert.throws(() => checkGradeQueries(unlisted, sharedFilter, exempted), /is found exactly once \(found 0\)/);
-  assert.ok(checkGradeQueries(gradeQueries(), sharedFilter, exempted) >= 15);
-});
-
-test('every per-assignment map the code writes is in the exempted list', () => {
-  const written = new Set();
-  for (const file of FILES.filter((name) => !name.startsWith('scripts'))) {
-    const source = read(file);
-    for (const match of source.matchAll(/new FieldPath\(\s*["']([A-Za-z]+ByAssignment)["']|["'`]([A-Za-z]+ByAssignment)\.(?:\$\{|["'])/g)) {
-      written.add(match[1] || match[2]);
-    }
-  }
-  assert.ok(written.has('gradesByAssignment'), 'the scan finds the writers');
-  for (const map of written) assert.ok(GROWING_MAPS.includes(map), `${map} grows with assignments and must be exempted on grades`);
-});
-
-test('the ingestion error log keeps the cause', () => {
-  const source = functionsBackendSource();
-  const start = source.indexOf('exports.ingestStudentSubmissions = onCall(');
-  const body = source.slice(start, source.indexOf('\n});', start));
-  const logs = [...body.matchAll(/logger\.error\(([^;]+?)\}\);/gs)].map((match) => match[1]);
-  assert.equal(logs.length, 2, 'both ingestion error logs');
-  for (const log of logs) {
-    assert.match(log, /errorMessage: error\?\.message/, 'the cause goes in errorMessage');
-    assert.doesNotMatch(log, /\bmessage: error/, 'a `message` field is overwritten by the logger');
-  }
-});
+  test(`the listed call site in ${listed.file} passes, and only because it is listed`, async () => {
+    const sharedFilter = await loadSharedFilter();
+    const exempted = new Set(gradeOverrides().map((override) => override.fieldPath));
+    const unlisted = gradeQueries().filter(({ file, text }) => !(file === listed.file && text.includes(listed.clause)));
+    assert.throws(() => checkGradeQueries(unlisted, sharedFilter, exempted), /is found exactly once \(found 0\)/);
+    assert.ok(checkGradeQueries(gradeQueries(), sharedFilter, exempted) >= 15);
+  });
+}

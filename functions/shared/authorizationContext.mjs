@@ -41,6 +41,9 @@ export const AUTHORIZATION_FIELDS = /* @__PURE__ */ Object.freeze([
   'originTeacherEmail',
 ]);
 
+/** What of a student's row and of a class `currentTeacherList` reads, for a query that asks for no more. */
+export const CURRENT_TEACHER_FIELDS = /* @__PURE__ */ Object.freeze({ student: ['classId', 'assignedTeacherEmail'], classRecord: ['teacherOfRecord'] });
+
 const email = (value) => {
   const text = String(value ?? '').trim().toLowerCase();
   return text || null;

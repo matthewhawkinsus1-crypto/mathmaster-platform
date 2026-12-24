@@ -1879,8 +1879,15 @@ async function runWeeklyPathClassroomSync({ classId, weekKey, dryRun = false, no
   const enabled = config?.enabled === true;
   const maxPoints = Number(config?.maxPoints) || WEEKLY_PATH_DEFAULT_MAX_POINTS;
 
-  const mappings = await db.collection("classroomCourseMappings").where("classId", "==", classId).limit(1).get();
-  const mapping = mappings.empty ? null : mappings.docs[0].data();
+  // The class's teacher now: a mapping left by an earlier teacher is not used.
+  const [mappings, classSnapshot] = await Promise.all([
+    db.collection("classroomCourseMappings").where("classId", "==", classId).limit(20).get(),
+    db.collection("classes").doc(classId).get(),
+  ]);
+  const { mappingStillOwned } = require("./lib/classroomMappingOwnership");
+  const classRecord = classSnapshot.exists ? classSnapshot.data() : null;
+  const mapping = mappings.docs.map((entry) => entry.data())
+    .find((entry) => mappingStillOwned(entry, classRecord, { isRootAdminEmail: authLib.isRootAdminEmail })) || null;
   const courseId = String(mapping?.courseId || "").trim();
   const teacherUid = String(mapping?.teacherUid || "").trim();
   if (!courseId || !teacherUid) {

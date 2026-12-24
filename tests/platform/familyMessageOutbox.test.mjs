@@ -230,8 +230,11 @@ test('test mode shows a teacher only the test district IDs of students on their 
   assert.deepEqual((await outbox.familyMessageStatus({ db, teacherEmail: OTHER, nowMs: at('09:00') })).testDistrictIds, ['1600999']);
   assert.deepEqual((await outbox.familyMessageStatus({ db, teacherEmail: 'nobody@desotoisd.org', nowMs: at('09:00') })).testDistrictIds, []);
   assert.deepEqual((await outbox.familyMessageStatus({ db, teacherEmail: TEACHER, nowMs: at('09:00'), isRootAdmin: true })).testDistrictIds, ['1500101', '1600999']);
-  // A student assigned to the teacher directly is on their roster too.
+  // A student in another teacher's class is that teacher's, whoever their row still names.
   db.store.set('grades/u-dee', { classId: 'geo-p2', assignedTeacherEmail: TEACHER, sisStudentId: '1600999' });
+  assert.deepEqual((await outbox.messagingSettingsForCaller({ db, teacherEmail: TEACHER })).testDistrictIds, ['1500101']);
+  // A student with no class, assigned to the teacher directly, is on their roster too.
+  db.store.set('grades/u-dee', { assignedTeacherEmail: TEACHER, sisStudentId: '1600999' });
   assert.deepEqual((await outbox.messagingSettingsForCaller({ db, teacherEmail: TEACHER })).testDistrictIds, ['1500101', '1600999']);
   // Outside test mode no test IDs are shown at all.
   db.store.set('disciplineStatus/familyMessaging', { mode: 'on', testDistrictIds: ['1500101'] });

@@ -170,7 +170,9 @@ test('a decline after the student has left: the refund is paid, and is read by t
   const studentId = await seedStudent({ classId, teacher: teacherA });
   const made = await redeem(studentId, { itemId: 'seat', requestId: 'left' });
   await db.collection('grades').doc(studentId).update({ classId: newClassId, assignedTeacherEmail: teacherB });
-  assert.equal((await resolve({ requestDocId: made.requestDocId, resolution: 'declined', reason: 'The student moved' }, teacherA)).outcome, 'declined');
+  const decline = { requestDocId: made.requestDocId, resolution: 'declined', reason: 'The student moved' };
+  await assert.rejects(resolve(decline, teacherA), (error) => error.code === 'permission-denied');
+  assert.equal((await resolve(decline, teacherB)).outcome, 'declined');
   const wallet = (await accountRef(studentId, classId).get()).data();
   assert.equal(wallet.balance, 100, 'every point back');
   assert.equal(wallet.originTeacherEmail, teacherA);

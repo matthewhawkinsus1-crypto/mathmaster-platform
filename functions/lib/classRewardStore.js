@@ -30,6 +30,7 @@
 
 const { createHash } = require("node:crypto");
 const { districtStampFor } = require("./districtStamp");
+const { currentTeacherListsInTransaction } = require("./currentTeacher");
 const { HttpsError } = require("firebase-functions/v2/https");
 
 let modulesPromise = null;
@@ -99,6 +100,26 @@ function authorizeClassTeacher({ classRecord, teacher, allowArchived = false }) 
   if (!teacherOfRecord || cleanEmail(teacher?.email) !== teacherOfRecord) {
     fail("permission-denied", "Only this class's teacher of record can manage its rewards.");
   }
+}
+
+/*
+ * Who may close one student's request. It was paid from the account of the
+ * class it names, but it is that student's: their teacher now closes it, from
+ * whatever class it came, and the class's teacher does not once the student
+ * has left. With no teacher now, the administrator. A permanently deleted
+ * student has no teacher; the class's teacher may still close what is left of
+ * the request (nothing is refunded or handed out).
+ */
+async function authorizeRequestTeacher({ transaction, db, classRecord, studentSnap, teacher, declining }) {
+  if (!studentSnap?.exists) return authorizeClassTeacher({ classRecord, teacher, allowArchived: declining });
+  if (!classRecord) fail("not-found", "That class was not found.");
+  if (teacher?.isRootAdmin === true) return undefined;
+  const teachers = (await currentTeacherListsInTransaction(db, transaction, [studentSnap.id])).get(studentSnap.id) || [];
+  if (!teachers.includes(cleanEmail(teacher?.email))) {
+    fail("permission-denied", "Only this student's teacher can close this request.");
+  }
+  if (classRecord.status === "archived" && !declining) fail("failed-precondition", "That class is archived. Its rewards can no longer be changed.");
+  return undefined;
 }
 
 /** Replace a class's reward list. `baseRevision` refuses a save from a stale tab. */
@@ -273,7 +294,7 @@ async function redeemClassReward(db, {
  * pending row can never re-create an erased student's wallet.
  *
  * A request on an ARCHIVED class may still be declined (with its refund) by
- * the class's teacher of record, never fulfilled.
+ * the student's teacher, never fulfilled.
  */
 async function resolveClassRewardRequest(db, {
   requestDocId, resolution, reason = null, teacher = {}, nowMs = Date.now(),
@@ -310,7 +331,7 @@ async function resolveClassRewardRequest(db, {
     // Authorization before ANY answer, the replay included.
     const classRecord = classSnap.exists ? { classId: classSnap.id, ...classSnap.data() } : null;
     // A decline (which refunds) is allowed on an archived class; a fulfilment is not.
-    authorizeClassTeacher({ classRecord, teacher, allowArchived: declining });
+    await authorizeRequestTeacher({ transaction, db, classRecord, studentSnap, teacher, declining });
 
     const at = new Date(nowMs).toISOString();
     const plan = rules.planRequestResolution(request, {

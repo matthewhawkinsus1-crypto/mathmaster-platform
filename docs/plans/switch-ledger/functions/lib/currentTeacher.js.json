@@ -1,3 +1,10 @@
 [
-{"key":"0c7ac5f527b2b3e5","at":"+1,39 (added)","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. A new server file: the current teacher of the students a queued message was about, read in its transaction. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."}
+{"key":"0c7ac5f527b2b3e5","at":"+1,39 (added)","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. A new server file: the current teacher of the students a queued message was about, read in its transaction. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+{"key":"14717cc281f73c64","at":"+5,2","box":"a","what":"one helper answers who teaches each student now, inside a transaction or outside one (tests/integration/studentsTaughtNow.test.mjs)"},
+{"key":"27fcc03d2f1e1121","at":"+27","box":"a","what":"one helper answers who teaches each student now, inside a transaction or outside one (tests/integration/studentsTaughtNow.test.mjs)"},
+{"key":"4a96225002e999e5","at":"+11","box":"a","what":"one helper answers who teaches each student now, inside a transaction or outside one (tests/integration/studentsTaughtNow.test.mjs)"},
+{"key":"71b9446bd079a86f","at":"+39,24","box":"a","what":"one helper answers who teaches each student now, inside a transaction or outside one (tests/integration/studentsTaughtNow.test.mjs)"},
+{"key":"a3ff8fd48ac6f5f5","at":"+2","box":"a","what":"one helper answers who teaches each student now, inside a transaction or outside one (tests/integration/studentsTaughtNow.test.mjs)"},
+{"key":"ca3c478123342f30","at":"+24,2","box":"a","what":"one helper answers who teaches each student now, inside a transaction or outside one (tests/integration/studentsTaughtNow.test.mjs)"},
+{"key":"ee31fb0af9e7c6f6","at":"+30","box":"a","what":"one helper answers who teaches each student now, inside a transaction or outside one (tests/integration/studentsTaughtNow.test.mjs)"}
 ]

@@ -16,6 +16,7 @@ const logger = require("firebase-functions/logger");
 const { runtimeIncludedQuestionIndices, runtimeIncludedQuestionIndicesForSection, runtimeQuestionsFromAssignment } = require("./lib/assignmentRuntime");
 const { weightedQuestionTotals } = require("./lib/questionWeights");
 const authLib = require("./lib/auth");
+const { studentsTaughtNow } = require("./lib/currentTeacher");
 const mathPath = require("./lib/mathPath");
 /* =========================================================================
  * SERVER INGESTION OF ORDINARY STUDENT SUBMISSIONS.
@@ -4060,20 +4061,32 @@ exports.listGradeTransferState = onCall(withCallerDistrict("listGradeTransferSta
     Promise.all(classIds.map((classId) => db.collection("classPointRewardRedemptions").where("classId", "==", classId).get())),
   ]);
 
+  const redemptions = redemptionGroups.flatMap((group) => group.docs.map((entry) => entry.data() || {}));
+  const rowsOf = (data) => (Array.isArray(data?.rows) ? data.rows : []);
+  // A stored transfer lists the class as it was. Students with another teacher
+  // now are left out of the answer; the stored record is not changed.
+  const email = callerEmail(request);
+  const isRootAdmin = request.auth?.token?.rootAdmin === true && authLib.isRootAdminEmail(email);
+  const taught = isRootAdmin ? null : await studentsTaughtNow(db, email, [
+    ...snapshotGroups.flatMap((group) => group.docs.flatMap((entry) => rowsOf(entry.data()).map((row) => row?.studentId))),
+    ...redemptions.map((value) => value.studentId),
+  ]);
+  const shown = (studentId) => !taught || taught.has(String(studentId || ""));
+
   const snapshots = snapshotGroups.flatMap((group) => group.docs.map((entry) => {
     const data = entry.data() || {};
     return {
       id: entry.id,
       ...data,
+      ...(Array.isArray(data.rows) ? { rows: data.rows.filter((row) => shown(row?.studentId)) } : {}),
       createdAt: serializableGradeTransferDate(data.createdAt),
       uploadConfirmedAt: serializableGradeTransferDate(data.uploadConfirmedAt),
     };
   }));
-  const practicePassKeys = [...new Set(redemptionGroups.flatMap((group) => group.docs
-    .map((entry) => entry.data() || {})
-    .filter((value) => value.rewardCode === "practicePass" && value.status === "redeemed")
+  const practicePassKeys = [...new Set(redemptions
+    .filter((value) => value.rewardCode === "practicePass" && value.status === "redeemed" && shown(value.studentId))
     .map((value) => `${String(value.studentId || "")}__${String(value.classId || "")}__${String(value.assignmentId || "")}`)
-    .filter((value) => !value.startsWith("__"))))];
+    .filter((value) => !value.startsWith("__")))];
 
   return { snapshots, practicePassKeys };
 }));
@@ -4522,6 +4535,13 @@ exports.getTeamsSyncMirror = onCall(withCallerDistrict("getTeamsSyncMirror", asy
       teamsGradebookCopyDoc(classRef, authority.classId, entry.sectionRef),
     ]))
     : [];
+  const parsed = sections.map((entry, index) => ({
+    mirror: snapshots[index * 2]?.exists ? module.parseTeamsMirror(snapshots[index * 2].data()?.mirror) : null,
+    copy: snapshots[index * 2 + 1]?.exists ? module.parseTeamsGradebookCopy(snapshots[index * 2 + 1].data()?.copy) : null,
+  }));
+  const forCaller = authority.isRootAdmin ? parsed : await require("./lib/teamsMirrorAudience").sectionsForTeacher(db, {
+    teacherEmail: authority.email, classId: authority.classId, sections: parsed,
+  });
   return {
     classId: authority.classId,
     selection: module.teamsSelectionState(classState.selection),
@@ -4544,14 +4564,14 @@ exports.getTeamsSyncMirror = onCall(withCallerDistrict("getTeamsSyncMirror", asy
         readAt: stored?.readAt || null,
         preview: stored?.preview === true,
         tooLarge: stored?.tooLarge === true,
-        mirror: stored ? module.parseTeamsMirror(stored.mirror) : null,
+        mirror: forCaller[index].mirror,
         // The whole TEAMS gradebook, as last read (it may be newer than the
         // mirror: a copy needs only its own section read).
         copy: copy ? {
           readAt: copy.readAt || null,
           preview: copy.preview === true,
           tooLarge: copy.tooLarge === true,
-          gradebook: module.parseTeamsGradebookCopy(copy.copy),
+          gradebook: forCaller[index].copy,
         } : null,
       };
     }),

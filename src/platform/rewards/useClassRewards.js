@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { db } from '../../firebase.js';
 import {
   redeemClassReward,
+  classNameOf,
   resolveClassRewardRequest,
   saveClassRewardCatalog,
   subscribeToClassRewardCatalog,
@@ -61,18 +62,17 @@ export function useClassRewardCatalog({ classId, enabled = true }) {
   return { ...state, save: saveClassRewardCatalog };
 }
 
-/** The class's pending requests, and the resolve action. */
-export function usePendingClassRewardRequests({ classId, teacherEmail, enabled = true }) {
+/** The teacher's students' pending requests, from any class, and the resolve action. */
+export function usePendingClassRewardRequests({ teacherEmail, enabled = true }) {
   const [state, setState] = useState({ requests: [], loaded: false, unavailable: false });
   useEffect(() => {
-    if (!enabled || !classId || !teacherEmail) {
+    if (!enabled || !teacherEmail) {
       setState({ requests: [], loaded: false, unavailable: false });
       return undefined;
     }
     setState({ requests: [], loaded: false, unavailable: false });
     return subscribeToPendingClassRewardRequests({
       db,
-      classId,
       teacherEmail,
       onRequests: (requests) => setState({ requests, loaded: true, unavailable: false }),
       onError: (error) => {
@@ -80,6 +80,22 @@ export function usePendingClassRewardRequests({ classId, teacherEmail, enabled =
         setState((current) => ({ ...current, loaded: true, unavailable: true }));
       },
     });
-  }, [enabled, classId, teacherEmail]);
+  }, [enabled, teacherEmail]);
   return { ...state, resolve: resolveClassRewardRequest };
+}
+
+/** The names of these classes, by id. A name that could not be read is left out. */
+export function useClassNames(classIds = []) {
+  const [names, setNames] = useState({});
+  const key = [...new Set(classIds.filter(Boolean))].sort().join('|');
+  useEffect(() => {
+    let live = true;
+    (key ? key.split('|') : []).forEach((classId) => {
+      classNameOf({ db, classId })
+        .then((name) => { if (live && name) setNames((current) => ({ ...current, [classId]: name })); })
+        .catch(() => {});
+    });
+    return () => { live = false; };
+  }, [key]);
+  return names;
 }

@@ -205,7 +205,7 @@ None.
 | releaseTestCycleResults | district B's teacher | 2/0/0 | get assignments/{id}, get classes/{id} |
 | reportLiveChallengeProgress | district B's student | 4/0/0 | get liveChallengeInvites/{caller}, get liveChallengePrivate/{id}, get liveChallengePrivate/{id}/players/{caller}, get liveChallengeRooms/{id} |
 | resetStudentPasscode | district B's teacher | 2/0/0 | get classes/{id}, get grades/{id} |
-| resolveClassRewardRequest | district B's teacher | 3/0/0 | get classRewardRequests/{id}, get classes/{id}, get grades/{id} |
+| resolveClassRewardRequest | district B's teacher | 5/0/0 | get classRewardRequests/{id}, get classes/{id}, get grades/{id} |
 | resolveDisciplineFormState | district B's teacher | 2/0/0 | get classes/{id}, get disciplineIncidents/{id} |
 | resolveFamilyMessage | district B's teacher | 1/0/0 | get familyMessages/{id} |
 | resolveFamilyMessage | the administrator (district B) | 1/0/0 | get familyMessages/{id} |
@@ -461,7 +461,7 @@ Each cell: reads/writes/Auth calls before the refusal; blank where the caller wa
 | getLatePassClassSummary | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
 | getStudentRewards | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
 | redeemPracticePass | student | 0/0/0* | 0/0/0* | 11/0/0 | 0/0/0* | 0/0/0* |  |
-| resolveClassRewardRequest | teacher | 0/0/0* | 3/0/0 | 0/0/0* |  |  | 0/0/0* |
+| resolveClassRewardRequest | teacher | 0/0/0* | 5/0/0 | 0/0/0* |  |  | 0/0/0* |
 | reverseClassPointAward | teacher | 0/0/0* | 5/0/0 | 0/0/0* |  |  | 0/0/0* |
 | revokeRewardGrant | teacher | 0/0/0* | 3/0/0 | 0/0/0* |  |  | 0/0/0* |
 | saveClassRewardCatalog | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |

@@ -37,6 +37,7 @@ const authLib = require("./lib/auth");
 const { submitDisciplineForms, districtDisciplineForm, newIncidentFormState } = require("./lib/disciplineFormBatch");
 const { districtStampFor } = require("./lib/districtStamp");
 const familyOutbox = require("./lib/familyMessageOutbox");
+const { studentsTaughtNow } = require("./lib/currentTeacher");
 const {
   CLASS_COLLECTION,
   callerEmail,
@@ -100,6 +101,12 @@ async function disciplineIncidentAuthority(db, request, incidentId) {
   const snapshot = await ref.get();
   if (!snapshot.exists) throw new HttpsError("not-found", "That violation was not found.");
   const authority = await disciplineClassAuthority(db, request, snapshot.data()?.classId);
+  // The class may be the caller's while the student has left it: only a
+  // student's teacher now, or the administrator, acts on their record.
+  const studentId = snapshot.data()?.studentId;
+  if (!authority.isRootAdmin && !(await studentsTaughtNow(db, authority.email, [studentId])).has(studentId)) {
+    throw new HttpsError("permission-denied", "Only this student's teacher can change this violation.");
+  }
   return { ref, data: snapshot.data() || {}, authority };
 }
 
@@ -234,9 +241,13 @@ exports.listDisciplineIncidents = onCall(withCallerDistrict("listDisciplineIncid
     .where("dateKey", "<=", toDateKey)
     .limit(5000)
     .get();
-  const incidents = snapshot.docs
+  const inScope = snapshot.docs
     .map((entry) => disciplineIncidentView(entry.id, entry.data()))
     .filter((incident) => !authority || incident.classId === authority.classId);
+  // The stored teacher is who recorded it. Only students they teach now are listed.
+  const isRootAdmin = request.auth?.token?.rootAdmin === true && authLib.isRootAdminEmail(callerEmail(request));
+  const taught = isRootAdmin ? null : await studentsTaughtNow(db, teacher, inScope.map((incident) => incident.studentId));
+  const incidents = taught ? inScope.filter((incident) => taught.has(incident.studentId)) : inScope;
   // The last check of the district's live form. A district with no form has none to check.
   const districtForm = await districtDisciplineForm();
   const hasDistrictForm = Boolean(districtForm);
@@ -247,7 +258,7 @@ exports.listDisciplineIncidents = onCall(withCallerDistrict("listDisciplineIncid
     familyOutbox.messagingSettingsForCaller({
       db,
       teacherEmail: callerEmail(request),
-      isRootAdmin: request.auth?.token?.rootAdmin === true && authLib.isRootAdminEmail(callerEmail(request)),
+      isRootAdmin,
     }),
   ]);
   return {
@@ -330,13 +341,22 @@ exports.getDisciplineSettings = onCall(withCallerDistrict("getDisciplineSettings
   await requireTeacher(request);
   await requireDistrictFeature("disciplineTracker", request.auth);
   const email = callerEmail(request);
-  const data = (await getFirestore().collection("disciplineSettings").doc(email).get()).data() || {};
+  const db = getFirestore();
+  const data = (await db.collection("disciplineSettings").doc(email).get()).data() || {};
+  const reports = Array.isArray(data.principalReports) ? data.principalReports.slice(-PRINCIPAL_REPORTS_KEPT) : [];
+  const listed = (report) => (Array.isArray(report?.studentIds) ? report.studentIds : []);
+  const taught = await studentsTaughtNow(db, email, reports.flatMap(listed));
   return {
     principalEmail: data.principalEmail || "",
     principalName: data.principalName || "",
     teacherName: data.teacherName || "",
-    // The principal reports the teacher marked sent (recordPrincipalReportSent).
-    principalReports: Array.isArray(data.principalReports) ? data.principalReports.slice(-PRINCIPAL_REPORTS_KEPT) : [],
+    // The principal reports the teacher marked sent (recordPrincipalReportSent),
+    // with the students they still teach.
+    principalReports: reports.map((report) => ({
+      ...report,
+      studentIds: listed(report).filter((id) => taught.has(id)),
+      ...(Array.isArray(report.students) ? { students: report.students.filter((entry) => taught.has(entry?.studentId)) } : {}),
+    })).filter((report) => report.studentIds.length),
   };
 }));
 

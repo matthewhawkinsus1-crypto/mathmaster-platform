@@ -36,7 +36,7 @@
 const crypto = require("node:crypto");
 const { getSharedSetting, setSharedSetting, txGetSharedSetting } = require("./sharedSettings");
 const { districtStampFor } = require("./districtStamp");
-const { currentTeacherListsInTransaction } = require("./currentTeacher");
+const { currentTeacherListsInTransaction, studentsTaughtNow } = require("./currentTeacher");
 
 let sharedModules = null;
 const loadShared = async () => {
@@ -144,6 +144,31 @@ async function classCopies(db, classId) {
   };
 }
 
+/**
+ * One email names several students. A teacher is shown those they teach now;
+ * an email with none of them left is not shown at all.
+ */
+const withStudentsTaught = (view, taught) => {
+  const keep = (id) => taught.has(text(id));
+  const students = view.students.filter((student) => keep(student.studentId));
+  if (!students.length) return null;
+  // `reason` can name a student TEAMS could not email.
+  const left = [...view.students, ...view.skippedStudents].filter((student) => !keep(student.studentId) && text(student.name));
+  return {
+    ...view,
+    reason: view.reason && left.reduce((words, student) => words.split(text(student.name)).join("a student who has left"), view.reason),
+    students,
+    recipients: view.recipients.filter(keep),
+    notSentStudentIds: view.notSentStudentIds.filter(keep),
+    skippedStudents: view.skippedStudents.filter((student) => keep(student.studentId)),
+  };
+};
+
+async function viewsForTeacher(db, teacher, views) {
+  const taught = await studentsTaughtNow(db, teacher, views.flatMap((view) => view.students.map((student) => student.studentId)));
+  return views.map((view) => withStudentsTaught(view, taught)).filter(Boolean);
+}
+
 /** The class's jobs from the last two weeks (a single-field query: no index needed). */
 async function recentClassJobs(db, classId, nowMs) {
   const { notices } = await loadShared();
@@ -204,7 +229,7 @@ async function prepareTeamsNotices({ db, teacherEmail, classId, kind, fallbackTe
     mode: notices.teamsNoticeMode(switchData),
     // Only the root administrator may turn the switch (setTeamsNoticeSwitch).
     canSetSwitch: canSetSwitch === true,
-    jobs: jobs.filter((job) => lower(job.teacherOfRecord) === teacher).map((job) => notices.teamsNoticeView(job, nowMs)),
+    jobs: await viewsForTeacher(db, teacher, jobs.filter((job) => lower(job.teacherOfRecord) === teacher).map((job) => notices.teamsNoticeView(job, nowMs))),
   };
 }
 
@@ -349,6 +374,12 @@ async function startTeamsNotice({ db, teacherEmail, jobId, attemptId, nowMs }) {
   const teacher = lower(teacherEmail);
   return db.runTransaction(async (transaction) => {
     const { ref, stored } = await ownJob(db, transaction, teacher, jobId);
+    // Read outside the transaction, as claimChecks is and why.
+    const students = (stored.students || []).map((student) => student.studentId);
+    const taught = await studentsTaughtNow(db, teacher, students);
+    if (students.some((id) => !taught.has(id))) {
+      throw new notices.TeamsNoticeError("Do not send: a student in this email has a different teacher now.");
+    }
     const switchSnap = await txGetSharedSetting(db, transaction, "teamsNotices");
     // The switch is read again: it may have been turned off since the claim.
     const settings = switchSnap.exists ? switchSnap.data() : {};
@@ -414,6 +445,13 @@ async function resolveTeamsNotice({ db, teacherEmail, jobId, action, acknowledge
   const teacher = lower(teacherEmail);
   return db.runTransaction(async (transaction) => {
     const { ref, stored } = await ownJob(db, transaction, teacher, jobId);
+    const taught = await studentsTaughtNow(db, teacher, (stored.students || []).map((student) => student.studentId));
+    // Settling the email is still the sender's while they teach one of its students.
+    const viewed = (update) => withStudentsTaught(notices.teamsNoticeView({ ...stored, ...update }, nowMs), taught);
+    if (!viewed({})) throw new notices.TeamsNoticeError("The students in this email have a different teacher now.", "permission-denied");
+    if (action === "requeue" && stored.students.some((student) => !taught.has(student.studentId))) {
+      throw new notices.TeamsNoticeError("A student in this email has a different teacher now. Start a new email for the class.");
+    }
     let classJobs = [];
     if (action === "requeue") {
       // The switch is read inside the transaction, as start reads it.
@@ -431,10 +469,10 @@ async function resolveTeamsNotice({ db, teacherEmail, jobId, action, acknowledge
     const { update, logContacts } = notices.teacherTeamsNoticeAction(stored, { action, nowMs, by: teacher, acknowledged: acknowledged === true, classJobs });
     if (logContacts) {
       const parentContactIds = await writeSent(db, transaction, { ref, stored, update, logContacts, nowMs, serverTimestamp, notices, stamp });
-      return { ...notices.teamsNoticeView({ ...stored, ...update }, nowMs), parentContactIds };
+      return { ...viewed(update), parentContactIds };
     }
     transaction.update(ref, update);
-    return notices.teamsNoticeView({ ...stored, ...update }, nowMs);
+    return viewed(update);
   });
 }
 
@@ -443,9 +481,10 @@ async function listTeamsNotices({ db, teacherEmail, classId = "", nowMs }) {
   const { notices } = await loadShared();
   const since = nowMs - notices.TEAMS_NOTICE_LIMITS.listDays * DAY_MS;
   const snapshot = await db.collection(JOBS).where("teacherOfRecord", "==", lower(teacherEmail)).where("queuedAtMs", ">=", since).limit(500).get();
-  return snapshot.docs
+  const views = snapshot.docs
     .map((entry) => notices.teamsNoticeView({ id: entry.id, ...entry.data() }, nowMs))
-    .filter((job) => !classId || job.classId === classId)
+    .filter((job) => !classId || job.classId === classId);
+  return (await viewsForTeacher(db, teacherEmail, views))
     .sort((left, right) => right.queuedAtMs - left.queuedAtMs);
 }
 

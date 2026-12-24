@@ -4583,7 +4583,7 @@
         "teacher": {
           "outcome": "refused: permission-denied",
           "kind": "relationship",
-          "reads": 3,
+          "reads": 5,
           "writes": 0,
           "auth": 0,
           "touched": [
