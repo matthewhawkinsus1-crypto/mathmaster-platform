@@ -26,6 +26,8 @@
 | 42 | 492, 557, 558 |
 | 43 | 550, 553 |
 
+**Row 444 (group 23) comes back for a new yes,** because its words changed: see the note at the top of the [eight groups](owner-polish-eight-groups.md).
+
 Every row in groups 6, 10 to 43 that is not in this table has its yes, or its own note below.
 
 **To answer:** "Yes to polish group 1", or "Yes to polish group 1, but not row 38". Words in quotes are new words on the screen. Where no words are quoted, only the look changes. **Please say "polish group" or "row" with the number.** The polish fixes lane has made a list of its own patches numbered 1 to 73, and those are not the same numbers.

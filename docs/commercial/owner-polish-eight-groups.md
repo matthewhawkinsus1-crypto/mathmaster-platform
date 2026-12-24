@@ -2,7 +2,11 @@
 
 **Answered on 24 December 2026, 00:37 UTC: yes to all eight groups (Q347), and row 476 as option A.** Nothing is merged or released yet. Each fix merges once its checks are clean.
 
-**Five rows are held:** 49, 323, 384, 391 and 460. Each waits for a clean full test run and a finished audit.
+**Five rows are held:** 49, 323, 384, 391 and 460. Each waits for a clean full test run and a finished audit. (Rows 49 and 460 now have the audit.)
+
+**Changed since your answer:**
+- **Row 444 needs a new yes.** Another fix takes "Welcome back" away when a teacher opens a student's My Math Path. What changes now is the heading: "Oakley Garza", not "Garza, Oakley" (a made-up name).
+- **Row N62 is mended by another fix,** in other words: "No classes to show. If you should have one, reload this page..."
 
 The page below is as you read it when you answered.
 
