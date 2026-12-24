@@ -9,6 +9,7 @@ Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest firs
 - **The browser list on 1 to 4E is finished:** 58 of 63 pass; the 5 red are red on `main` here too, and none is a fault of a patch (`slice-patches/README.md`).
 - **`main` moved** (#964, #925, #926). It shares no file with this lane's patches. All apply, whole-stack ledger 0 with each of the six joins. The choice-shuffle lane's first patch no longer applies there, by its ledger record of `QuestionEngine.jsx` alone, so 4B and 4C wait for its next cut.
 - **Running:** the platform suite on the tree after 3, what the yes covers.
+- **Both teacher views print the same.** No patch here changes a screen. On `498674247c56`, after 3 and after 4D, one made-up lesson printed from the classic view and from the new one, as student worksheet, teacher copy and answer key: the same file, byte for byte, all six times.
 
 ![A page that goes on without its graphs, after patch 20](worksheet-whole/its-graphs-are-on-page-18.png)
 
@@ -20,7 +21,7 @@ Read from `docs/commercial/owner-polish-eight-groups.md`, group G. Counts: all 5
 | --- | --- | --- | --- |
 | 1 | yes, earlier (group 8) | 359 | no |
 | 2.R2 with 2B | yes | 358 | no: 0 of 1,729 questions without an answer on the key. 2 was cut again after the page named it (`13b236a0` is now `3acdf64e`), three tests only |
-| 3 | yes | 193 (part), 386 | **one thing, for the better:** the page says two student sheets, Systems of Linear Inequalities and its honors version, still will not print. With 3 they print. Question 13 of each goes on to a next page without its four graphs |
+| 3 | yes | 193 (part), 386 | **one thing, for the better:** the page says two student sheets, Systems of Linear Inequalities and its honors version, still will not print. With 3 they print. Question 13 of each stands whole on one page, its words and three graphs; only its empty work box goes on to the next |
 | 4, 6, 4E | **no, each waits** | | every part and choice; the first PDF; the title in the dark theme |
 | 5, 5B, 7, 7G, 8, 9, 10, 11, 12, 16 | **no, each waits** | parts of 360, 361, 456, 506 | |
 | 14, 15, 18 | **no, each waits** | 14 and 15: parts of 506 | |
@@ -33,9 +34,9 @@ Read from `docs/commercial/owner-polish-eight-groups.md`, group G. Counts: all 5
 
 | `main` | after 3 | after 4 to 4E | after 7G | after 16 |
 | --- | --- | --- | --- | --- |
-| 0 (two sheets do not print) | 2 | 23 | 4 | 15 |
+| 0 (two sheets do not print) | 0 (in 2 an empty work box goes on, and no question) | 23 | 4 | 15 |
 
-Questions with only a table left behind are not in these figures. The older figure of 22 is a wider list, agreed with the audit. 1 to 3 can stand without the mend; 4 and all after it should wait for it.
+Questions with only a table left behind are not in these figures. The older figure of 22 is a wider list, agreed with the audit. 1 to 3 stand without the mend; 4 and all after it wait for it. **After the mend, 20:** the picture still stands on the earlier page for those 15, since most are drawn or written on and the rest would take half a page each time; every such page now says where it is.
 
 ## 2026-12-23 (UTC): `main` is `5083a3cd6aac`; the last full browser pass
 
