@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| Everything standing, tried on the newest main `96734c77e0d3` (#928) | All apply with the same hash, but **three need a new cut**: REVIEW-ASKS-FIRST, APPROVED-TEN-TOGETHER (one clash, the same) and row 10 (records only) |
 | MARK-CONTACTED-ONCE `3ca14b47114b…`, on `df50a21a8c9c`: a fault on main | **TAKE**, once the lane's platform suite and CI's browser jobs are in. No word or look changes |
 | Row 6, take-off-the-follow-up-list, fourth cut `fb8a449a61f5…`, on MARK-CONTACTED-ONCE | **CONFIRMED: TAKE**, once the owner says yes and CI's browser jobs are in. The only cut to use. In a pull request of its own, after the other has merged |
 | Ruling: `lessonImport.test.mjs` (twenty requests, a budget for seven) red beside the approved nine and the three on it (`8414ae023d92`) | **Not the patches'.** Main alone goes red too, and by granting too few, never too many. CI's own job on the merge must still be green |
@@ -133,6 +134,36 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## Main moved to `96734c77e0d3` (24 December)
+
+**Covers.** Main `96734c77e0d321606b80371dcf2bb1457fea74e2`, tree `445bad634391`, with #928. I tried each patch I have said TAKE to: applied from scratch, the ledger, the ledger's test and the patch's own tests. Nothing else was run there. Its CI was not green yet at the lead's word of 09:42 UTC.
+
+**Need a new cut:**
+
+- **REVIEW-ASKS-FIRST `213087a69938`, and so APPROVED-TEN-TOGETHER `f0f5f3fb4e6b`.** One block of `LessonPreflightModal.jsx`, near line 1439, which #928 also changed.
+- **Row 10, gradebook-keeps-its-lesson `e97be90828d1`.** The code applies; one ledger record clashes, `gradebookTabView.jsx.json`.
+
+**Apply with the same hash, ledger clean, their tests pass:**
+
+| Patch | Tree |
+| --- | --- |
+| COMBINED-APPROVED-NINE; with row 491; with all four | `6c12980d235e`; `e4f231803aeb`; `dd880a706a10` |
+| STORED-RECORDS-FIT | `9ebd858509e6` |
+| Q253; CCMR-COUNTS; the two QUESTION-BENCH | `1d52458d83f7`; `ae28c129671a`; `e70d326586fc` |
+| STAAR-TASK-CARD; ANSWER-BOX; ONE-SUBMIT | `350570631ff3`; `9024cf6b5137`; `e097baa13e53` |
+| TEST-SCRATCHPAD and LOADING-THE-TOOL | `d569b975643a`; `602426b40eec` |
+| HONORS-MIX; RECEIVED-COUNTS; CASE-REVIEW | `225035c81a03`; `a3d4de1cf35e`; `9b6e3cb50fd6` |
+| REVIEW-TITLE-ONCE; ASSIGNMENT-MENU-FITS; EDITOR-TWO; PACING-THREE-PHRASES | `9964ad455940`; `0056b868df3c`; `833c1b3a4ec3`; `3c2596b13300` |
+| No count for a student not counted; WEEKLY-PATH-NO-EMPTY-CHOICE; its form after row 437 | `32fb7c7f83f8`; `8345c323da34`; `b9023a341cb2` |
+| MARK-CONTACTED-ONCE; row 6 on it | `213fff3239b3`; `de51f15f4d94` (its ledger is clean on MARK-CONTACTED-ONCE only) |
+| The secure Test pair; ASVAB-WATER-LEVEL; the checker on all three | `e8b6d7ef8597`; `b49fe11677d0`; `e3ad6eb6cf8d` |
+| SIMILAR-PROBLEM; the regression patch on it | `a87f8093e752`; `480350333f84` |
+| The labels patch; LIVE-CHALLENGE-LEVEL on it | `73a7d0bd3152`; `337d2bd24c0c` |
+| ASVAB-1, 2, 3, 5 and 6 in order | `bfc93d739438` |
+| LETTER-ALONE and its words; the exam sentence; REPORT-SAVED-PATH-SETTINGS; the repair pair with its record | `fe30277d2d3f`; `6ea44fbb0d12`; `54c21fd26604`; `4563f62c9a3e` |
+
+PATH-B stays held, and was not tried.
 
 ## A double click on "Mark contacted", and row 6's fourth cut (24 December)
 
