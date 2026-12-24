@@ -34,6 +34,7 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 | `PRECALCULUS-F3B-KEY-CHECK` | on PRECALCULUS-F3, tests only: each printed circle's key is compared with its own question | delivered; full run clean; audit eight: TAKE, nothing owed. Settles what was owed on F3 |
 | `PRECALCULUS-F5-PIECEWISE` | on PRECALCULUS-F3B, not on the waves: step and piecewise graphs, on the screen and on paper | delivered; full run clean; audit eight: TAKE while the switch is off. Owed before NEW_COURSES goes on: the "two heights" sentence could name an open dot, and two buttons lost the keyboard's place; both are fixed in PRECALCULUS-F5B, in its full run. Audit ten: TAKE; one more test asked for, written for the next patch |
 | `PRECALCULUS-F5B-PIECEWISE-FIXES` | on PRECALCULUS-F5: the two things audit eight asked for | delivered; full run clean; audit eight: TAKE, nothing owed |
+| `PRECALCULUS-F4-WAVES` | on PRECALCULUS-F5B with the privacy test's patch: sine and cosine graphs, on the screen and on paper; ten example questions | delivered; full run clean; with audits eight and ten |
 
 - **Before `NEW_COURSES` is turned on:** the first load is under its limit once COURSES-FIRST-LOAD lands. The public page's "272 Texas math expectations, Grade 6 to Algebra II" also needs new words that day; a test fails until it has them.
 - **GRADER-FUNCTION-NAME-FORMS** (a right answer marked wrong: `\sin x`, `\frac{\ln3}{\ln2}`): audit ten: TAKE; its full run is clean. On main (#919).
@@ -44,10 +45,8 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 - **An unfinished answer uses no try:** the owner said yes (Q374, Q380, Q392, as the lead passed it on). [The design](../../plans/2026-12-24-unfinished-answer-uses-no-try.md) is read by audit eight; building waits for the blank-answer patch on main. The one list of tools is below.
 - **At the recut:** once BLANK-SUBMIT-SPENDS-NO-TRY is on main, `declareTool` refuses a tool that does not say what blank means. Plane Figures, the Proof Builder, the Unit Circle, piecewise graphs and wave graphs must each bring that rule, in the patch that adds the tool.
 - **Draft, audit eight: TAKE:** `NO-TRACKING-TEST-LISTS-THE-MATHS-FILES`, tests only, now cut on main `498674247`; full run clean. The owner asked for the draft in this session on 24 December. The first draft let the word through everywhere, and audit eight said not to take it. In this one the word stays refused except in a written list of maths files. Its merge needs the owner's own yes. F4 follows it.
-- **Built, in its full run:** PRECALCULUS-F4-WAVES, sine and cosine graphs, on F5B with the privacy test's patch under it.
 - **Built, its full run queued:** GRADER-POWER-BASE-IS-ONE-NUMBER (polish row 573): `(.5)^t`, `(50/100)^t` and `(1/2)^t` were refused for the key `(0.5)^t`. It goes on row 40's third cut. No right answer turns wrong on 130,000 earlier pairs or 60,000 new ones.
 - **Built, its full run queued:** GRADER-NEGATIVE-IN-BRACKETS, on the patch above: a wrong answer marked right. Main takes `-2^n` for the key `(-2)^n`, and `x(-5)` for the key `x-5`.
-- **For the waves before they are delivered:** numbers of 1,000 or more on the y-axis would be cut off, and a dot on the left axis touches its number. Both are put right in the piecewise tool.
 - **Next:** the rest of piece F: piecewise and step graphs, then reading a drawn wave (the rest of P.2F to P.2I); audit findings; held exact answers on a secure Test; the "Mark the Parts" item; topic-by-topic AP Calculus verdicts.
 
 ## Facts that differ from the brief
