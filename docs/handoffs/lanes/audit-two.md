@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| CONTACT-REFUSED-ELSEWHERE `16b72069b880…`, on the three contact-form patches, `62ee00308b54` | **NOT YET.** Two faults, each with a change I tried: it can say "this page cannot save it" when the page can; and a save that fails while "Message a family" is open is told to nobody. The owner should not be asked until the words are right |
 | The three contact-form patches, cut again on the firm base, tree `62ee00308b54`: `6eb84675e965…`, `220321e2bc94…`, `0095829a2357…` | **CONFIRMED: TAKE**, each, in that order, once the lane's platform suite and CI's browser jobs are in; **the third also waits for the owner's yes (O76)**. The only cuts to use |
 | Rows 437 `60d4868a6cd9…` and 417 `201bfb1fadaf…`, cut again on the firm base, tree `62ee00308b54` | **CONFIRMED: TAKE**, each, once CI's checks are in; 437 first. The owner's yes is Q347 and Q388. They replace `55ed974b8c05` and `cc3e8a2cb0be` |
 | The audited patches that wait, once on the firm base, tree `62ee00308b54` | Most apply as they are, some need their ledger records cut again, six need code or a test cut again, and many are **already in it**. One thing in it goes past the owner's yes: Curriculum Pacing's longer words |
@@ -153,6 +154,29 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## CONTACT-REFUSED-ELSEWHERE, a refused contact is told: NOT YET
+
+**Covers:** branch `claude/lane-polish-top-twenty` at `c47cbf4ec`, file `slice-patches/polish-top-twenty/first-hour/firm-base/contact-refused-elsewhere.patch`, sha256 `16b72069b880475cee1234fee8b9dde5f32970d347720871d91e89b967b65a05`. Applied from scratch on commit `0ebb7031917e` (tree `62ee00308b54`) with `6eb84675e965`, `220321e2bc94` and `0095829a2357`. My tree `c618ea5ebd9b8f20d44fa6be39161633f00f4c25`, the lane's.
+
+**The fault it mends is real**, and most of the mend holds. Two things do not.
+
+1. **"This page cannot save it" can be false.** `ParentContactCenter.jsx`, the comment over `MOVED` and the line drawn for `entry.refused`. The patch says the page's list of students is as old as the page. It is not on this screen: `parentContacts` is in `TEACHER_FULL_STUDENT_DATA_TABS` (`src/app/screenScopes.js:44`), so the list follows the database. When a student moves between two classes of the **same** teacher, the contact is refused for its old class, and the same words saved again go through. Seen with the repository's own rules on the emulator, on the same page: refused with class c-1, the list had the new class about 6 seconds later, saved with c-9, stored once. So the teacher is told it cannot be done, and is made to type it again.
+   **Change:** when the student is still in `students` and the class there is not the class in the payload, offer "Put it back in the form". Otherwise keep the line as it is. Tried: the button is offered, the save is stored, and the student who went to another teacher still gets the first line. That case needs a reason of its own in plain words (it would show "Missing or insufficient permissions."), so the page for the owner changes too.
+2. **A save that fails while "Message a family" is open is told to nobody.** That view and "Failure notices" (classic view) are inside the same component, so `press.gone` is false. A refusal waits unseen until the teacher comes back to the form. Any other failure is worse: the words go back into the hidden form, and if the teacher then goes to Home they are gone without a word, which is the fault this patch is for.
+   **Change:** put `shown: view === 'contacts'` in `press.form`, and use `press.gone || !form.shown` in the two places that read `press.gone` in `record`. Tried: my four cases go from three red to none, and the lane's own stay green.
+
+One more point about the notice went to the lead by message.
+
+**The lane's four questions**
+
+- **Can one account see another's?** No. The account is read at the press, not at the answer. Signed out, or with another account, nothing is shown or told; the first account back on the same page sees its own. Three breaks of this (no filter, account read late, told to anyone) each go red.
+- **The notice and the line together,** when the teacher is back before the refusal: both show and agree. No fault.
+- **Is `permission-denied` always "cannot"?** No: the first fault above. A contact that was saved is never called unsaved: the follow-up note written after it swallows its own error.
+- **No put-back while the teacher is still on the form:** right for a student who went to another teacher. Wrong for the class move, mended by the first change.
+
+**Run by me:** ledger 0 on its parent. The lane's own tests with those of the three patches under it and my three cases, 29 of 29. Eight breaks of my own, all red. In a browser at 1366 by 768, outside addresses refused, made-up school, both views: `failureElsewhere` 12 checks, 0 wrong, and the two contact checks, 0 wrong; pictures looked at. The emulator check, 0 wrong.
+**Not run:** the platform suite, CI's browser jobs, and the first load, which I will measure on the new cut.
 
 ## The three contact-form patches, cut again on the firm base: CONFIRMED
 
