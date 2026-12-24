@@ -227,6 +227,21 @@ What I ran:
 - First load with courses on: student Home 695.6 KB, teacher Home 811.7 KB, as the lane says. Both are over the limit on this base, as before, and need a main with #937.
 - Not run by me: the full suite (the lane's: 22,332 tests, 22,330 pass, 0 fail, 2 skipped); a real phone, Safari or a screen reader. The owner has not seen the tool's words.
 
+### Escape closes the graphing calculator from its own button (`GRAPHING-CALCULATOR-ESCAPE-FROM-ITS-BUTTON`, no switch)
+
+`85092c2c0569`, on main `498674247`, tree `5382b2d6fa30`. **TAKE, with the owner's yes** (the lane reports it is given; the integrator should confirm it). Nothing is owed.
+
+- **What a student sees:** on a question, pressing Escape right after opening the graphing calculator closes it, even before the keyboard has moved into it. Today that first Escape is lost.
+- **The two things I was asked to look at hardest:**
+  - *It opens in the same drawing as the press.* With that put back as it was, the lane's check goes red.
+  - *A secure Test behaves exactly as before.* Its new checks pass on the patch and on main's calculator alike, 649 of 649 on each, at laptop and phone size. With the line that keeps the new listener out of secure Tests removed, they go red.
+- **Planted faults:** 5 of 5 red, the two above and three more: no listener, the page behind also hearing the key, and the listener never taken away.
+- **Its browser check** passes in GitHub's font. 926 of 926 related platform tests pass. Lint 0, ledger 0, workflow files parse, 97 of 97 jobs and no step lost.
+- **Build:** 789 files; only the calculator's own file and the file list differ. Nothing is added to the first load.
+- **With the other two Escape patches** (the four-function calculator, and the secure Test prototype): all three apply together, ledger 0, lint 0, 702 of 702 related tests, and both calculators' browser checks pass.
+- It touches no answer, no grade and no rule about who has a calculator.
+- Not run by me: the full platform suite, a real Chromebook.
+
 ### Grades 6 to 8, patch 8: 60 money questions (drafts, all inactive)
 
 `GRADES-6-8-8-money`, second cut `13e573d591da`, tree `1aefcc2a4b06`, on patch 7's second cut. Drafts and one test, no app or server code. **TAKE WITH CHANGES: three questions need their words fixed.** The answer keys are audit ten's, and the facts are for the person the owner named (Q363).
@@ -303,6 +318,7 @@ sha256 `db513b90dab2`, on main `498674247`, tree `82ba9e7a64aa`. **TAKE.** Nothi
 - Against the patch I took before (`a9cb500749f5`), one line of the app differs. It now says "readiness and supporting labels not shown for this course", the words the owner asked for, and it keeps main's condition for the new teacher view. The rest is ledger records and their note.
 - The sha256 and tree match. Lint 0, ledger 0, workflow files parse. 74 platform test files that touch these words: 919 tests, 919 pass.
 - No grading, calculator rule or stored value changes. Not run by me: the full suite (the lane's: 22,547 of 22,549 pass, 0 fail, 2 skipped), or the page in a browser.
+- Build: 789 files. Three files with the words, and the file list, differ from main's.
 
 ### The approved part of the landing files (`slice-patches/landing-approved/`, no switch)
 
