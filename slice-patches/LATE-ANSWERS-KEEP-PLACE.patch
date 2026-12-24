@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/late-answers-keep-place.md b/docs/plans/switch-ledger/notes/late-answers-keep-place.md
 new file mode 100644
-index 0000000000..fe09bff7cf
+index 0000000000..ead02e0dc1
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/late-answers-keep-place.md
 @@ -0,0 +1,11 @@
@@ -8,69 +8,82 @@ index 0000000000..fe09bff7cf
 +
 +Box **a (the owner's yes)**. HELD. No switch, and no word on the screen changes.
 +
-+**What was wrong:** after each decision, by mouse too, the page jumped up to the message above the list, and on a long list the next student was out of sight. With the page at its top, the list closed up instead, and the next student's "Count them" came under a still mouse: one more click, too slow to be a double click, counted another student's answers. When the class was changed while a decision was being saved, the last class's list was drawn under the new class. And every row's two buttons were called the same, with nothing to say whose answers they were about.
++**What was wrong:** after each decision, by mouse too, the page jumped up to the message above the list, and on a long list the next student was out of sight. With the page at its top, the list closed up instead, and the next student's "Count them" came under a still mouse: one more click, too slow to be a double click, counted another student's answers. "Do not count" gave its place to the question, and at some widths "Yes, do not count" came where it had been: two slow clicks answered their own question. When the class was changed while a decision was being saved, the last class's list was drawn under the new class. And every row's two buttons were called the same, with nothing to say whose answers they were about.
 +
-+**What changes:** what happened is written where the decided row was, not above the list, and each line stays there until the class is changed or the page is left. So no other row moves up under the mouse, the page stays where it is, and the next Tab is the next student's button. A new class starts with its own list and nothing said. A screen reader reads the student and the lesson after the name of "Count them", "Do not count" and "Yes, do not count".
++**What changes:** under a row is its own line: the question, and then what happened. The row keeps its two buttons while the question is open. A line that closes, and a row that goes, leave their room until the class is changed or the page is left, so no other row moves up under the mouse, the page stays where it is, and the next Tab is the next student's button. "Checking for late answers…" is not shown while the list is read again after a decision, as it pushed the list down. A new class starts with its own list and nothing said. A screen reader reads the student and the lesson after the name of "Count them", "Do not count" and "Yes, do not count".
 +
 +**What does not:** what is sent for a decision, the words, and the names of the buttons.
 +
-+Held by `tests/platform/lateAnswersKeepPlace.test.mjs` and a step in the late answers journey of `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`, which CI runs (both red without the change). The steps that journey had are unchanged.
++Held by `tests/platform/lateAnswersKeepPlace.test.mjs` and steps in the late answers journey of `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`, which CI runs (both red without the change). The steps that journey had are unchanged.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LateAnswersPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LateAnswersPanel.jsx.json
-index d5bb46db22..d31e2e1423 100644
+index d5bb46db22..ab605a2371 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LateAnswersPanel.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LateAnswersPanel.jsx.json
-@@ -1,19 +1,36 @@
+@@ -1,19 +1,38 @@
  [
-+{"key":"150d4c14912e7dc3","at":"+147","box":"a","what":"NEEDS THE OWNER'S YES. The button is read with its student and lesson; its name is as it was. No switch. (late-answers-keep-place)"},
++{"key":"057120398d1ccccb","at":"+148","box":"a","what":"NEEDS THE OWNER'S YES. \"Checking for late answers\" is not shown while the list is read again after a decision: it pushed the list down. No switch. (late-answers-keep-place)"},
++{"key":"08ef87253b06c4fa","at":"+72,7","box":"a","what":"NEEDS THE OWNER'S YES. What happened is on the line under its row; what closes or goes leaves its room, so no other row comes under a still mouse. No switch. (late-answers-keep-place)"},
++{"key":"0b7bf80c2dcc803b","at":"+152,2","box":"a","what":"NEEDS THE OWNER'S YES. What happened is on the line under its row; what closes or goes leaves its room, so no other row comes under a still mouse. No switch. (late-answers-keep-place)"},
  {"key":"1991458e44e73f38","at":"+109,2","box":"d","what":"Row 581: a second Enter, a held Enter or a double click no longer confirms \"Do not count\"; the question puts focus on Cancel"},
  {"key":"1a65324793350373","at":"+44","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
  {"key":"1c8891cd42cc046b","at":"+83","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
  {"key":"20e8ca1fda2d10da","at":"+55,8","box":"d","what":"Row 581: a second Enter, a held Enter or a double click no longer confirms \"Do not count\"; the question puts focus on Cancel"},
-+{"key":"2e26a46b419ab254","at":"+107","box":"a","what":"NEEDS THE OWNER'S YES. The focus goes to what happened without scrolling the page. No switch. (late-answers-keep-place)"},
-+{"key":"36785eaed4e6e95b","at":"+139","box":"a","what":"NEEDS THE OWNER'S YES. The button is read with its student and lesson; its name is as it was. No switch. (late-answers-keep-place)"},
++{"key":"2e26a46b419ab254","at":"+131","box":"a","what":"NEEDS THE OWNER'S YES. The focus goes to what happened without scrolling the page. No switch. (late-answers-keep-place)"},
  {"key":"3922e8821a5752af","at":"+28","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
++{"key":"3c190351860e87bd","at":"+112,5","box":"a","what":"NEEDS THE OWNER'S YES. What happened is on the line under its row; what closes or goes leaves its room, so no other row comes under a still mouse. No switch. (late-answers-keep-place)"},
  {"key":"480ab7ef4e076282","at":"+11","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
-+{"key":"49a84ea691be595d","at":"+110","box":"a","what":"NEEDS THE OWNER'S YES. What happened is drawn where the decided row was and stays there, so no other row moves under a still mouse; another class starts with nothing said. No switch. (late-answers-keep-place)"},
++{"key":"49a84ea691be595d","at":"+134","box":"a","what":"NEEDS THE OWNER'S YES. What happened is on the line under its row; what closes or goes leaves its room, so no other row comes under a still mouse. No switch. (late-answers-keep-place)"},
  {"key":"552f695c5ec836b4","at":"+88","box":"d","what":"Row 581: a second Enter, a held Enter or a double click no longer confirms \"Do not count\"; the question puts focus on Cancel"},
-+{"key":"582f2411bfcc1166","at":"+103","box":"a","what":"NEEDS THE OWNER'S YES. What happened is drawn where the decided row was and stays there, so no other row moves under a still mouse; another class starts with nothing said. No switch. (late-answers-keep-place)"},
++{"key":"582f2411bfcc1166","at":"+127","box":"a","what":"NEEDS THE OWNER'S YES. What happened is on the line under its row; what closes or goes leaves its room, so no other row comes under a still mouse. No switch. (late-answers-keep-place)"},
  {"key":"59bea8fa4644b8f7","at":"+26","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
-+{"key":"5a2bf8228c7cbdde","at":"+65,7","box":"a","what":"NEEDS THE OWNER'S YES. What happened is drawn where the decided row was and stays there, so no other row moves under a still mouse; another class starts with nothing said. No switch. (late-answers-keep-place)"},
++{"key":"6929fc7dc287f367","at":"+65","box":"a","what":"NEEDS THE OWNER'S YES. The question is on its own line under the row, and the row keeps its two buttons, read with their student and lesson. No switch. (late-answers-keep-place)"},
  {"key":"6a5e5ba1337dabac","at":"+1,114 (added)","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
-+{"key":"74b7e2326097af14","at":"+90,3","box":"a","what":"NEEDS THE OWNER'S YES. What happened is drawn where the decided row was and stays there, so no other row moves under a still mouse; another class starts with nothing said. No switch. (late-answers-keep-place)"},
-+{"key":"86ec71710c054106","at":"+144","box":"a","what":"NEEDS THE OWNER'S YES. The button is read with its student and lesson; its name is as it was. No switch. (late-answers-keep-place)"},
  {"key":"8888f2840c3e93fc","at":"+49","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
  {"key":"90e85e3110399ed1","at":"+118,4","box":"d","what":"Row 581: a second Enter, a held Enter or a double click no longer confirms \"Do not count\"; the question puts focus on Cancel"},
-+{"key":"93396298689723b4","at":"+93,0","box":"a","what":"NEEDS THE OWNER'S YES. What happened is drawn where the decided row was and stays there, so no other row moves under a still mouse; another class starts with nothing said. No switch. (late-answers-keep-place)"},
-+{"key":"994a7ba3cf352228","at":"+81,7","box":"a","what":"NEEDS THE OWNER'S YES. What happened is drawn where the decided row was and stays there, so no other row moves under a still mouse; another class starts with nothing said. No switch. (late-answers-keep-place)"},
++{"key":"93396298689723b4","at":"+117,0","box":"a","what":"NEEDS THE OWNER'S YES. What happened is on the line under its row; what closes or goes leaves its room, so no other row comes under a still mouse. No switch. (late-answers-keep-place)"},
  {"key":"a214cc9be8f4821d","at":"+113,2","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
  {"key":"a4d0fe8884193b7c","at":"+124,6","box":"d","what":"Row 581: a second Enter, a held Enter or a double click no longer confirms \"Do not count\"; the question puts focus on Cancel"},
-+{"key":"b544bd0679e953e7","at":"+128","box":"a","what":"NEEDS THE OWNER'S YES. What happened is drawn where the decided row was and stays there, so no other row moves under a still mouse; another class starts with nothing said. No switch. (late-answers-keep-place)"},
-+{"key":"b553ccb9df68d686","at":"+131,2","box":"a","what":"NEEDS THE OWNER'S YES. The button is read with its student and lesson; its name is as it was. No switch. (late-answers-keep-place)"},
-+{"key":"bed557e9f604a5bf","at":"+35","box":"a","what":"NEEDS THE OWNER'S YES. What happened is drawn where the decided row was and stays there, so no other row moves under a still mouse; another class starts with nothing said. No switch. (late-answers-keep-place)"},
-+{"key":"bf8f146dcdbbfb6f","at":"+152","box":"a","what":"NEEDS THE OWNER'S YES. What happened is drawn where the decided row was and stays there, so no other row moves under a still mouse; another class starts with nothing said. No switch. (late-answers-keep-place)"},
++{"key":"ad7e46a7bab8336a","at":"+42,5","box":"a","what":"NEEDS THE OWNER'S YES. What happened is on the line under its row; what closes or goes leaves its room, so no other row comes under a still mouse. No switch. (late-answers-keep-place)"},
++{"key":"b0b024670bb61557","at":"+160,7","box":"a","what":"NEEDS THE OWNER'S YES. The question is on its own line under the row, and the row keeps its two buttons, read with their student and lesson. No switch. (late-answers-keep-place)"},
++{"key":"b553ccb9df68d686","at":"+155,2","box":"a","what":"NEEDS THE OWNER'S YES. The button is read with its student and lesson; its name is as it was. No switch. (late-answers-keep-place)"},
++{"key":"bed557e9f604a5bf","at":"+36","box":"a","what":"NEEDS THE OWNER'S YES. What happened is on the line under its row; what closes or goes leaves its room, so no other row comes under a still mouse. No switch. (late-answers-keep-place)"},
++{"key":"bf8f146dcdbbfb6f","at":"+168","box":"a","what":"NEEDS THE OWNER'S YES. What happened is on the line under its row; what closes or goes leaves its room, so no other row comes under a still mouse. No switch. (late-answers-keep-place)"},
  {"key":"c1aa4c13f7bb2782","at":"+34,4","box":"d","what":"Row 581: a second Enter, a held Enter or a double click no longer confirms \"Do not count\"; the question puts focus on Cancel"},
-+{"key":"c687f999836d31b9","at":"+101","box":"a","what":"NEEDS THE OWNER'S YES. What happened is drawn where the decided row was and stays there, so no other row moves under a still mouse; another class starts with nothing said. No switch. (late-answers-keep-place)"},
++{"key":"c687f999836d31b9","at":"+125","box":"a","what":"NEEDS THE OWNER'S YES. What happened is on the line under its row; what closes or goes leaves its room, so no other row comes under a still mouse. No switch. (late-answers-keep-place)"},
++{"key":"d2715134498d762a","at":"+88,22","box":"a","what":"NEEDS THE OWNER'S YES. What happened is on the line under its row; what closes or goes leaves its room, so no other row comes under a still mouse. No switch. (late-answers-keep-place)"},
  {"key":"dbe663a8dab274e9","at":"+15,5","box":"d","what":"Row 581: a second Enter, a held Enter or a double click no longer confirms \"Do not count\"; the question puts focus on Cancel"},
-+{"key":"e22927bb43ec12e4","at":"+20,3","box":"a","what":"NEEDS THE OWNER'S YES. What happened is drawn where the decided row was and stays there, so no other row moves under a still mouse; another class starts with nothing said. No switch. (late-answers-keep-place)"},
  {"key":"e2acb0b6543984ef","at":"+67","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
-+{"key":"e5ca2c0fdb43475c","at":"+126,0","box":"a","what":"NEEDS THE OWNER'S YES. What happened is drawn where the decided row was and stays there, so no other row moves under a still mouse; another class starts with nothing said. No switch. (late-answers-keep-place)"},
- {"key":"ee584b6f566bd7a4","at":"+21,4","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"}
+-{"key":"ee584b6f566bd7a4","at":"+21,4","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"}
++{"key":"e51c0ca4669ac80c","at":"+6","box":"a","what":"NEEDS THE OWNER'S YES. What happened is on the line under its row; what closes or goes leaves its room, so no other row comes under a still mouse. No switch. (late-answers-keep-place)"},
++{"key":"e5ca2c0fdb43475c","at":"+150,0","box":"a","what":"NEEDS THE OWNER'S YES. What happened is on the line under its row; what closes or goes leaves its room, so no other row comes under a still mouse. No switch. (late-answers-keep-place)"},
++{"key":"ee584b6f566bd7a4","at":"+21,4","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
++{"key":"ff07015a29e9106a","at":"+20,4","box":"a","what":"NEEDS THE OWNER'S YES. The button is read with its student and lesson; its name is as it was. No switch. (late-answers-keep-place)"}
  ]
 diff --git a/src/components/teacher/LateAnswersPanel.jsx b/src/components/teacher/LateAnswersPanel.jsx
-index 967f364c16..200fbcad02 100644
+index 967f364c16..27ccb94a5c 100644
 --- a/src/components/teacher/LateAnswersPanel.jsx
 +++ b/src/components/teacher/LateAnswersPanel.jsx
-@@ -17,6 +17,9 @@ const clock = (value) => (value ? new Date(value).toLocaleString(undefined, { we
+@@ -3,7 +3,7 @@
+  * teacher counts them. The server decides what is listed and what counting
+  * does (functions/gradingFunctions.js reviewLateAnswers).
+  */
+-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
++import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+ import { decideLateAnswers, listLateAnswers } from '../../services/persistenceRecoveryService.js';
+ import { STUDENT_NAME_UNAVAILABLE, resolveRosterStudentName, studentIdLabel } from '../../platform/studentName.js';
+ import './teacherWorkspace.css';
+@@ -17,6 +17,10 @@ const clock = (value) => (value ? new Date(value).toLocaleString(undefined, { we
  const ignoreHeldEnter = (event) => { if (event.repeat && event.key === 'Enter') event.preventDefault(); };
  const once = (act) => (event) => { if (!(event.detail > 1)) act(); };
  
++const describedBy = (at) => `late-answers-who-${at} late-answers-what-${at}`;
 +// What happened to the rows decided here: the line each left, the list's order when the last was, and which that is.
 +const NOTHING_SAID = { lines: {}, order: [], last: '' };
 +
  /**
   * `classIds` the classes to list, and `noClass` the students in none, for the
   * administrator; `students` and `classes` the page's own. `identityIndex` and
-@@ -29,7 +32,7 @@ export default function LateAnswersPanel({ classIds = [], students = [], classes
+@@ -29,12 +33,17 @@ export default function LateAnswersPanel({ classIds = [], students = [], classes
    const [state, setState] = useState({ status: 'loading', answers: [], truncated: false });
    const [busy, setBusy] = useState('');
    const [asking, setAsking] = useState('');
@@ -79,42 +92,76 @@ index 967f364c16..200fbcad02 100644
    const latest = useRef(0);
    const cancelButton = useRef(null);
    const declineButtons = useRef(new Map());
-@@ -59,6 +62,13 @@ export default function LateAnswersPanel({ classIds = [], students = [], classes
+   const cancelled = useRef('');
+   const said = useRef(null);
++  // How tall each row was when it was decided, and each question once it was asked: the room they leave when they go.
++  const drawnRows = useRef(new Map());
++  const question = useRef(null);
++  const rowRoom = useRef(new Map());
++  const questionRoom = useRef(new Map());
+ 
+   const load = useCallback(async () => {
+     latest.current += 1;
+@@ -53,12 +62,20 @@ export default function LateAnswersPanel({ classIds = [], students = [], classes
+     return () => { latest.current += 1; };
+   }, [load]);
+ 
++  useLayoutEffect(() => { if (asking && question.current) questionRoom.current.set(asking, question.current.offsetHeight); }, [asking]);
+   // The question takes focus to its Cancel, so the key that asked it cannot answer it; Cancel gives focus back.
+   useEffect(() => {
+     if (asking) cancelButton.current?.focus();
      else if (cancelled.current) declineButtons.current.get(cancelled.current)?.focus();
      cancelled.current = '';
    }, [asking]);
 +  // Another class's list starts with nothing said, also by a decision still being saved for this one.
 +  const scope = `${wanted}|${noClass}`;
 +  const scopeNow = useRef(scope);
-+  useEffect(() => { scopeNow.current = scope; setHappened(NOTHING_SAID); }, [scope]);
++  useEffect(() => { scopeNow.current = scope; setHappened(NOTHING_SAID); rowRoom.current.clear(); questionRoom.current.clear(); }, [scope]);
 +  // What happened stands where its row was, and takes the focus the row's buttons lose: in sight, with the next student's
 +  // buttons the next Tab. The page is not scrolled.
 +  useEffect(() => { if (happened.last) said.current?.focus({ preventScroll: true }); }, [happened]);
    const cancel = (row) => { cancelled.current = row.key; setAsking(''); };
  
    const nameOf = (studentId) => {
-@@ -68,10 +78,19 @@ export default function LateAnswersPanel({ classIds = [], students = [], classes
+@@ -68,10 +85,36 @@ export default function LateAnswersPanel({ classIds = [], students = [], classes
    const titleOf = (row) => assignments.find((assignment) => assignment.id === row.assignmentId)?.title || row.assignmentTitle || 'An assignment';
    const rows = useMemo(() => groupLateAnswers(state.answers), [state.answers]);
  
-+  // Each line stays where its row was: taken away, it would bring the next student's "Count them" under a still mouse.
++  // Under each row is its own line: the question, then what happened. Nothing here moves another row, or a button of its
++  // own row, under a still mouse: a line that closes, and a row that goes, leave their room.
 +  const order = [...new Set([...happened.order, ...rows.map((row) => row.key)])];
-+  const withLines = (list) => order.flatMap((key) => [
-+    happened.lines[key] ? <li key={`said-${key}`} className="tn-needs__row"><p ref={key === happened.last ? said : null} tabIndex={-1} role="status" className="tw-small">{happened.lines[key]}</p></li> : null,
-+    list[rows.findIndex((row) => row.key === key)] || null,
-+  ]);
++  const lineOf = (row, key) => {
++    const room = (questionRoom.current.get(key) || 0) + (row ? 0 : rowRoom.current.get(key) || 0);
++    if (row && asking === key) return (
++      <li key={`line-${key}`} ref={question} className="tn-needs__row">
++        <span role="group" aria-labelledby="late-answers-ask" className="tw-row" style={{ marginLeft: 'auto' }}>
++          <span id="late-answers-ask" className="tw-small">This cannot be undone here.</span>
++          <button type="button" className="tw-btn tw-btn--sm" aria-describedby={describedBy(rows.indexOf(row))} disabled={Boolean(busy)} onClick={once(() => decide(row, false))}>{busy === key ? 'Saving…' : 'Yes, do not count'}</button>
++          <button ref={cancelButton} type="button" className="tw-btn tw-btn--sm" disabled={Boolean(busy)} onClick={once(() => cancel(row))}>Cancel</button>
++        </span>
++      </li>
++    );
++    if (happened.lines[key]) return <li key={`line-${key}`} className="tn-needs__row" style={{ minHeight: room || undefined, boxSizing: 'border-box' }}><p ref={key === happened.last ? said : null} tabIndex={-1} role="status" className="tw-small">{happened.lines[key]}</p></li>;
++    return room ? <li key={`line-${key}`} role="presentation" className="tn-needs__row" style={{ minHeight: room, boxSizing: 'border-box' }} /> : null;
++  };
++  const withLines = (list) => order.flatMap((key) => {
++    const at = rows.findIndex((row) => row.key === key);
++    return [list[at] || null, lineOf(rows[at], key)];
++  });
 +
    const decide = async (row, count) => {
      if (busy) return;
 +    const say = (text) => {
-+      if (scopeNow.current === scope) setHappened({ lines: { ...happened.lines, [row.key]: `${nameOf(row.studentId)}: ${text}` }, order, last: row.key });
++      if (scopeNow.current !== scope) return;
++      rowRoom.current.set(row.key, drawnRows.current.get(row.key)?.offsetHeight || 0);
++      setHappened({ lines: { ...happened.lines, [row.key]: `${nameOf(row.studentId)}: ${text}` }, order, last: row.key });
 +    };
      setBusy(row.key);
 -    setNotice('');
      try {
        const results = [];
        for (let at = 0; at < row.receiptIds.length; at += LATE_ANSWERS_PER_REQUEST) {
-@@ -79,17 +98,16 @@ export default function LateAnswersPanel({ classIds = [], students = [], classes
+@@ -79,17 +122,16 @@ export default function LateAnswersPanel({ classIds = [], students = [], classes
          const done = await decideLateAnswers({ classId: row.classId, receiptIds: row.receiptIds.slice(at, at + LATE_ANSWERS_PER_REQUEST), count });
          results.push(...done.results);
        }
@@ -136,15 +183,20 @@ index 967f364c16..200fbcad02 100644
    return (
      <section aria-labelledby="late-answers-title" className="tn-needs">
        <h3 id="late-answers-title" className="tn-needs__title">
-@@ -106,33 +124,32 @@ export default function LateAnswersPanel({ classIds = [], students = [], classes
-       {state.status === 'loading' && <p role="status" className="tn-empty">Checking for late answers…</p>}
+@@ -103,36 +145,27 @@ export default function LateAnswersPanel({ classIds = [], students = [], classes
+           If you count them, they are marked like any other answer.
+         </p>
+       </details>
+-      {state.status === 'loading' && <p role="status" className="tn-empty">Checking for late answers…</p>}
++      {state.status === 'loading' && !happened.last && <p role="status" className="tn-empty">Checking for late answers…</p>}
        {state.status === 'failed' && <p role="alert" className="tn-empty">Late answers could not be read. <button type="button" className="tw-link" onClick={load}>Try again</button></p>}
        {state.status === 'ready' && rows.length === 0 && <p className="tn-empty">No answer is waiting.</p>}
 -      <p ref={said} tabIndex={-1} role="status" className="tw-small">{notice}</p>
        <ul className="tn-needs__list" onKeyDown={ignoreHeldEnter}>
 -        {rows.map((row) => (
+-          <li key={row.key} className="tn-needs__row">
 +        {withLines(rows.map((row, at) => (
-           <li key={row.key} className="tn-needs__row">
++          <li key={row.key} ref={(node) => { if (node) drawnRows.current.set(row.key, node); else drawnRows.current.delete(row.key); }} className="tn-needs__row">
              <span className="tn-needs__what">
 -              <strong>{nameOf(row.studentId)}</strong>
 -              <span> · {titleOf(row)} · {questionsText(row.questions)}</span>
@@ -153,24 +205,28 @@ index 967f364c16..200fbcad02 100644
                {movedText(row) && <span> · {movedText(row)}</span>}
                <span className="tw-muted"> · closed {clock(row.closedAt)} · the device says finished {clock(row.deviceSaysAt)} · arrived {clock(row.arrivedAt)}</span>
              </span>
-             {asking === row.key ? (
-               <span key="ask" role="group" aria-labelledby="late-answers-ask" className="tw-row">
-                 <span id="late-answers-ask" className="tw-small">This cannot be undone here.</span>
+-            {asking === row.key ? (
+-              <span key="ask" role="group" aria-labelledby="late-answers-ask" className="tw-row">
+-                <span id="late-answers-ask" className="tw-small">This cannot be undone here.</span>
 -                <button type="button" className="tw-btn tw-btn--sm" disabled={Boolean(busy)} onClick={once(() => decide(row, false))}>{busy === row.key ? 'Saving…' : 'Yes, do not count'}</button>
-+                <button type="button" className="tw-btn tw-btn--sm" aria-describedby={`late-answers-who-${at} late-answers-what-${at}`} disabled={Boolean(busy)} onClick={once(() => decide(row, false))}>{busy === row.key ? 'Saving…' : 'Yes, do not count'}</button>
-                 <button ref={cancelButton} type="button" className="tw-btn tw-btn--sm" disabled={Boolean(busy)} onClick={once(() => cancel(row))}>Cancel</button>
-               </span>
-             ) : (
-               <span key="choose" className="tw-row">
+-                <button ref={cancelButton} type="button" className="tw-btn tw-btn--sm" disabled={Boolean(busy)} onClick={once(() => cancel(row))}>Cancel</button>
+-              </span>
+-            ) : (
+-              <span key="choose" className="tw-row">
 -                <button type="button" className="tw-btn tw-btn--sm tw-btn--primary" disabled={Boolean(busy)} onClick={once(() => decide(row, true))}>{busy === row.key ? 'Saving…' : 'Count them'}</button>
-+                <button type="button" className="tw-btn tw-btn--sm tw-btn--primary" aria-describedby={`late-answers-who-${at} late-answers-what-${at}`} disabled={Boolean(busy)} onClick={once(() => decide(row, true))}>{busy === row.key ? 'Saving…' : 'Count them'}</button>
-                 <button
-                   ref={(node) => { if (node) declineButtons.current.set(row.key, node); else declineButtons.current.delete(row.key); }}
+-                <button
+-                  ref={(node) => { if (node) declineButtons.current.set(row.key, node); else declineButtons.current.delete(row.key); }}
 -                  type="button" className="tw-btn tw-btn--sm" disabled={Boolean(busy)} onClick={once(() => setAsking(row.key))}
-+                  type="button" className="tw-btn tw-btn--sm" aria-describedby={`late-answers-who-${at} late-answers-what-${at}`} disabled={Boolean(busy)} onClick={once(() => setAsking(row.key))}
-                 >Do not count</button>
-               </span>
-             )}
+-                >Do not count</button>
+-              </span>
+-            )}
++            <span className="tw-row">
++              <button type="button" className="tw-btn tw-btn--sm tw-btn--primary" aria-describedby={describedBy(at)} disabled={Boolean(busy)} onClick={once(() => decide(row, true))}>{busy === row.key && asking !== row.key ? 'Saving…' : 'Count them'}</button>
++              <button
++                ref={(node) => { if (node) declineButtons.current.set(row.key, node); else declineButtons.current.delete(row.key); }}
++                type="button" className="tw-btn tw-btn--sm" aria-describedby={describedBy(at)} disabled={Boolean(busy)} onClick={once(() => setAsking(row.key))}
++              >Do not count</button>
++            </span>
            </li>
 -        ))}
 +        )))}
@@ -178,30 +234,30 @@ index 967f364c16..200fbcad02 100644
      </section>
    );
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index f201366e42..08e6b6ba58 100644
+index f201366e42..c27252789a 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-@@ -546,6 +546,35 @@ const JOURNEYS = [
+@@ -546,6 +546,53 @@ const JOURNEYS = [
      await page.locator(answers).getByText(/1 answer counted/).waitFor({ timeout: WAIT });
      await page.waitForTimeout(400);
      if (await asked() !== before + 2) throw new Error(`a double click on Count them asked the server ${await asked() - before} times; once to count and once to list`);
 +    // Working down the list with a still mouse: one more click after each decision, too slow to be a double click,
 +    // decides for nobody else, and the lines already said stay.
-+    const four = ['late-a', 'late-b', 'late-c', 'late-d'];
++    const five = ['late-a', 'late-b', 'late-c', 'late-d', 'late-e'];
 +    await page.evaluate((ids) => {
 +      const store = window.__mmHarnessStore;
 +      const students = store.paths('grades/').filter((entry) => store.get(entry).classId === 'c-alg2-p3').map((entry) => entry.split('/')[1]);
 +      const closedAt = Date.now() - 2 * 60 * 60_000;
 +      ids.forEach((id, at) => store.set(`studentSubmissionReceipts/${id}`, { disposition: 'held-for-teacher', classId: 'c-alg2-p3', studentId: students[at], assignmentId: 'a-today', questionIndex: 1, closedAt, capturedAt: closedAt - 60_000, issuedAt: closedAt + 60 * 60_000 + at }));
-+    }, four);
-+    const decided = () => page.evaluate((ids) => ids.filter((id) => window.__mmHarnessStore.get(`studentSubmissionReceipts/${id}`).disposition !== 'held-for-teacher').join(), four);
++    }, five);
++    const decided = () => page.evaluate((ids) => ids.filter((id) => window.__mmHarnessStore.get(`studentSubmissionReceipts/${id}`).disposition !== 'held-for-teacher').join(), five);
 +    await place(page, 'home');
 +    await place(page, 'grading');
 +    await tab(page, 'To review');
 +    const count = page.locator(answers).getByRole('button', { name: 'Count them' });
-+    await count.nth(3).waitFor({ timeout: WAIT });
-+    await count.first().scrollIntoViewIfNeeded();
++    await count.nth(4).waitFor({ timeout: WAIT });
 +    for (let at = 0; at < 3; at += 1) {
++      await count.first().scrollIntoViewIfNeeded();
 +      const box = await count.first().boundingBox();
 +      const spot = [box.x + box.width / 2, box.y + box.height / 2];
 +      await page.mouse.click(...spot);
@@ -210,19 +266,37 @@ index f201366e42..08e6b6ba58 100644
 +      await page.mouse.click(...spot);
 +      await page.waitForTimeout(500);
 +      const now = await decided();
-+      if (now !== four.slice(0, at + 1).join()) throw new Error(`after ${at + 1} decisions and a slow second click each, these are decided: ${now}`);
++      if (now !== five.slice(0, at + 1).join()) throw new Error(`after ${at + 1} decisions and a slow second click each, these are decided: ${now}`);
 +      const lines = await page.locator(`${answers} [role="status"]`, { hasText: '1 answer counted' }).count();
 +      if (lines !== at + 1) throw new Error(`after ${at + 1} decisions ${lines} are said`);
 +    }
++    // "Do not count", and one more slow click at the same spot: its own question is not answered. Then "Yes", the same.
++    const twice = async (button, x) => {
++      await button.scrollIntoViewIfNeeded();
++      const box = await button.boundingBox();
++      const spot = [box.x + x(box.width), box.y + box.height / 2];
++      await page.mouse.click(...spot);
++      await page.waitForTimeout(1000);
++      await page.mouse.click(...spot);
++      await page.waitForTimeout(700);
++    };
++    for (const x of [() => 5, (width) => width / 2, (width) => width - 5]) {
++      await twice(page.locator(answers).getByRole('button', { name: 'Do not count', exact: true }).first(), x);
++      if (await decided() !== five.slice(0, 3).join()) throw new Error(`two slow clicks on Do not count: these are decided: ${await decided()}`);
++      await page.locator(answers).getByRole('button', { name: 'Cancel' }).click();
++    }
++    await page.locator(answers).getByRole('button', { name: 'Do not count', exact: true }).first().click();
++    await twice(page.locator(answers).getByRole('button', { name: 'Yes, do not count' }), (width) => width / 2);
++    if (await decided() !== five.slice(0, 4).join()) throw new Error(`Yes and a slow second click: these are decided: ${await decided()}`);
    }, BASE.replace(/\?.*/, '?reset=1&weeklyPath=ok&p3Over=1')],
    ['lateAdmin', 'an administrator who teaches no class is shown the late answers of students in no class, in both views', async (page, done) => {
      const answers = 'section[aria-labelledby="late-answers-title"]';
 diff --git a/tests/platform/lateAnswersKeepPlace.test.mjs b/tests/platform/lateAnswersKeepPlace.test.mjs
 new file mode 100644
-index 0000000000..60cf79c8c2
+index 0000000000..7a7fa01c06
 --- /dev/null
 +++ b/tests/platform/lateAnswersKeepPlace.test.mjs
-@@ -0,0 +1,43 @@
+@@ -0,0 +1,57 @@
 +// THE LATE ANSWERS LIST KEEPS THE TEACHER'S PLACE, AND ITS BUTTONS SAY WHOSE ANSWERS THEY ARE ABOUT.
 +//
 +// What happened was written above the list and took the focus there, so each decision, by mouse too, threw a long list back
@@ -240,22 +314,35 @@ index 0000000000..60cf79c8c2
 +  assert.equal(code.match(/said\.current\?\.focus\(/g).length, 1);
 +});
 +
-+test('each line stays where its row was, so no other row moves under a still mouse', () => {
++test('under each row is its own line, in the order the list had, and a row that goes leaves its line', () => {
 +  const order = code.match(/const order = ([^;]+);/)?.[1];
-+  const body = code.match(/const withLines = (\(list\) => order\.flatMap\([\s\S]*?\n {2}\]\));/)?.[1];
-+  assert.ok(order && body, 'the list is not drawn with what happened in it');
-+  const draw = (keys, happened) => new Function('list', 'rows', 'happened', `const order = ${order}; return (${body.replace(/<li key=\{`said-[\s\S]*?<\/li>/, '`(${happened.lines[key]})`')})(list).filter(Boolean);`)(keys, keys.map((key) => ({ key })), happened);
++  const body = code.match(/const withLines = (\(list\) => order\.flatMap\([\s\S]*?\n {2}\}\));/)?.[1];
++  assert.ok(order && body, 'the list is not drawn with its lines');
++  const draw = (keys, happened) => new Function('list', 'rows', 'happened', 'lineOf', `const order = ${order}; return (${body})(list).filter(Boolean);`)(keys, keys.map((key) => ({ key })), happened, (row, key) => (happened.lines[key] ? `(${happened.lines[key]})` : null));
 +  assert.deepEqual(draw(['a', 'b', 'c'], { lines: {}, order: [], last: '' }), ['a', 'b', 'c']);
 +  // Two decided and gone, one that could not be saved and is still there, and one that came since.
 +  const after = { lines: { a: 'counted', b: 'not saved', c: 'counted' }, order: ['a', 'b', 'c', 'd'], last: 'c' };
-+  assert.deepEqual(draw(['b', 'd', 'e'], after), ['(counted)', '(not saved)', 'b', '(counted)', 'd', 'e']);
++  assert.deepEqual(draw(['b', 'd', 'e'], after), ['(counted)', 'b', '(not saved)', '(counted)', 'd', 'e']);
 +  assert.match(code, /\{withLines\(rows\.map\(/);
++});
++
++test('what closes or goes leaves its room, so nothing comes under a still mouse', () => {
++  assert.match(code, /const room = \(questionRoom\.current\.get\(key\) \|\| 0\) \+ \(row \? 0 : rowRoom\.current\.get\(key\) \|\| 0\);/);
++  assert.match(code, /questionRoom\.current\.set\(asking, question\.current\.offsetHeight\)/);
++  assert.match(code, /rowRoom\.current\.set\(row\.key, drawnRows\.current\.get\(row\.key\)\?\.offsetHeight \|\| 0\);/);
++  assert.equal(code.match(/minHeight: room[^}]*boxSizing: 'border-box'/g).length, 2);
++  // The question is on the line, and the row keeps its own two buttons: "Yes" never takes the place of "Do not count".
++  const row = code.slice(code.indexOf('{withLines(rows.map('));
++  assert.match(row, />Do not count<\/button>/);
++  assert.doesNotMatch(row, /asking === row\.key|Yes, do not count/);
++  // Reading the list again after a decision puts no words above it.
++  assert.match(code, /state\.status === 'loading' && !happened\.last && <p/);
 +});
 +
 +test('another class starts with nothing said, and a decision still being saved for the last one brings nothing back', () => {
 +  assert.match(code, /const scope = `\$\{wanted\}\|\$\{noClass\}`;/);
-+  assert.match(code, /useEffect\(\(\) => \{ scopeNow\.current = scope; setHappened\(NOTHING_SAID\); \}, \[scope\]\);/);
-+  assert.match(code, /if \(scopeNow\.current === scope\) setHappened\(\{/);
++  assert.match(code, /useEffect\(\(\) => \{ scopeNow\.current = scope; setHappened\(NOTHING_SAID\); rowRoom\.current\.clear\(\); questionRoom\.current\.clear\(\); \}, \[scope\]\);/);
++  assert.match(code, /if \(scopeNow\.current !== scope\) return;[\s\S]{0,140}setHappened\(\{/);
 +  assert.match(code, /if \(scopeNow\.current === scope\) await load\(\);/);
 +});
 +
@@ -264,5 +351,6 @@ index 0000000000..60cf79c8c2
 +  assert.match(code, /<span id=\{`late-answers-what-\$\{at\}`\}> · \{titleOf\(row\)\}/);
 +  const buttons = code.match(/<button[\s\S]*?<\/button>/g).filter((button) => /ount them'|Do not count<|Yes, do not count/.test(button));
 +  assert.equal(buttons.length, 3);
-+  buttons.forEach((button) => assert.match(button, /aria-describedby=\{`late-answers-who-\$\{at\} late-answers-what-\$\{at\}`\}/));
++  buttons.forEach((button) => assert.match(button, /aria-describedby=\{describedBy\((at|rows\.indexOf\(row\))\)\}/));
++  assert.match(code, /const describedBy = \(at\) => `late-answers-who-\$\{at\} late-answers-what-\$\{at\}`;/);
 +});

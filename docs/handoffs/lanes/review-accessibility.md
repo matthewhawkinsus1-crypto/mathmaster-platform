@@ -2115,34 +2115,27 @@ In a Test on a small phone the graph kept 150 px and the keypad its own height, 
 - **Checks:** three more in the step this lane adds to `secureExamNavigation.mjs`; with today's layout all three fail. That journey: 43 of 43. A platform test, 2 tests. Four breaks (the rule gone, less room for the list, a graph that may go to 0, no scrolling) are each caught. The crash fix's own check still passes with it, 72 of 72. 459 related platform tests, lint, colours, ledger and order test pass. Rig `ea9fbd901`, no alarm.
 - **Not run on it:** CI's two calculator jobs, whole; the whole platform suite; Safari and Firefox.
 
-## Late answers: a second click no longer counts the next student (cut again after audit three, 17:52 UTC). HELD for the owner's yes (O83). **Audit three: TAKE once the owner says yes, 18:12 UTC**
+## Late answers: nothing moves under a still mouse (third cut, 19:35 UTC). HELD for the owner's yes (O83); to audit three again
 
-`slice-patches/LATE-ANSWERS-KEEP-PLACE.patch`, sha256 `d384a0c86f62`, on main `d459c897bad7` (tree `27f52e8b530e`); the same file applies on the firm base `0ebb7031917e` (tree `619cf999fe20`). `7db8990c877d` is VOID: audit three took it with changes. It mends P63, P74 and two faults that are **on main today:**
+`slice-patches/LATE-ANSWERS-KEEP-PLACE.patch`, sha256 `84751ef6960f620c9a55355bb6abd471d7176e90134a56eaf252fc689bb785d1`, cut on main `2bd2bc82a449`, tree `b6ed93d768ea`; it applies on the firm base `0ebb7031917e` too. `7db8990c877d` and `d384a0c86f62` are VOID. The integrator asked for this cut and for audit seven's three points.
 
-- **P76, wrong marking.** "Count them", then one more click about a second later with the mouse still: the list has closed up, and the click counts **another student's** late answer. New view, from the top of the list, 4 of 4 runs on main (1366 and 390, light and dark). There is no undo. #991's guard stops only a quick double click. Found by audit three.
-- **P77.** The class changed while a decision is being saved: the last class's late answers are drawn under the new class. Seen once, new view, with a slow answer from the made-up server.
-
-**The change:** each decided student leaves one line ("Name: 1 answer counted.") where their row was, until the class is changed or the page is left. Nothing moves up under the mouse and the page does not scroll. [One decision, new view](review-accessibility/late-answers/keep-place-new-view.png). No word changes. The three deciding buttons are read with the student and the lesson; their names are as they were, as main's own check asks for one exactly.
-
-| Driven | Result |
-|---|---|
-| Three decisions down the list, one slow extra click after each, new view, 1366 and 390, light and dark | nobody else is decided, 4 of 4. Main and the first cut: another student decided, 4 of 4 |
-| Row 11 of 12 decided, by mouse and by key, both views, both sizes | the page moves 1 px at most; the next Tab is the next student |
-| A decision the server refuses, then tried again, new view | said in place, the row stays; then the line takes its place |
-| The class changed during a save, new view | the new class's own list, nothing said |
-| Double click, double tap, Enter twice, both views | nothing decided by mistake |
-
-**P76 on main alone, six students waiting, one slow extra click after each decision** (18:05 UTC; classic and new view, 1366 and 390, the row as it opened and in the middle of the window; 40 decisions):
-
-| The decision | Main `d459c897bad7`: the extra click counted another student | The new cut |
+| Point, one slow second click (1 second) at the same spot | `d384a0c86f62` | This cut |
 |---|---|---|
-| The first after the panel is opened | 0 of 24 | 0 |
-| Any after that | **16 of 16** | 0 |
+| 1. One decided first, then "Count them", or "Yes, do not count" | pass | **pass** |
+| 2. "Do not count": "Yes" must not land there | **FAIL**: its own question answered (classic 1366, new view 1366 and 390), and once the next student counted | **pass** |
+| 3. Classic Home, phone width, after "Yes, do not count" | pass | **pass** |
 
-The new cut: 0 of 40 in all. The first is spared because the message is new then and pushes the rows down. The panel was opened again after each wrong hit, to put it right, so half the decisions here are firsts; a teacher who works straight down has one.
+Each at five spots on the button, both views, 1366 and 390.
 
-- **Tests:** one platform test file; a step added to the late answers journey of `newTeacherViewParityJourneys.mjs`, whose own steps are unchanged. Six breaks: five red in the platform test, the sixth (only the newest line kept) red in the journey.
-- **Also:** 173 related platform tests, lint, colours, ledger, order test pass; first load 0 bytes; rig `ea9fbd901`, no alarm. The CI job `teacher-new-view` passes: 1 of 1, 2 commands, 17:59 UTC. No whole suite, no Safari or Firefox, no screen reader.
+**What is on main today:** P76, a slow second click counts another student's answer (both views; 16 of 16 decisions after the first, 0 of 24 firsts). P77, a class changed during a save gets the last class's list. And point 2 is on main by reading: the question takes the buttons' place there as well.
+
+**What changed in this cut:** the question opens on its own line under the row, and the row keeps its two buttons ([picture](review-accessibility/late-answers/keep-place-question.png)). What closes or goes leaves its room ([picture](review-accessibility/late-answers/keep-place-decided.png)). "Checking for late answers…" is not shown while the list is read again after a decision, as it pushed the list down. Rows were followed through seven actions with a slow server, both views and sizes: each ends within half a pixel of where it was, but for a question opening, which moves the rows below it down by 55 to 81 px. While a save is under way rows can move for a moment and come back.
+
+- **What it costs:** a decided student's place stays as tall as it was, so the list does not get shorter until the class is changed or the page is left.
+- **After a refused save** the message is under the row. Shift and Tab goes back to its buttons; Tab goes on to the next student.
+- **As before:** row 11 of 12, both views and sizes, the page does not move; double click, double tap, Enter twice decide nothing by mistake; six students worked down, 0 of 40 wrong; refused, then tried again; the class changed during a save.
+- **Checks:** the journeys `late`, `lateHome` and `lateAdmin`, 12 of 12; `late` has new steps for all this, red on `d384a0c86f62`, and its own steps are unchanged. Platform test, 5 tests, seven breaks each red. 971 related platform tests, lint, colours, ledger, order test pass. Rig `ea9fbd901`, no alarm.
+- **Not run on this cut:** the CI job `teacher-new-view` whole (it passed on `d384a0c86f62`), first load, the whole suite, Safari, Firefox, a screen reader.
 
 # Comparison, all parts
 
