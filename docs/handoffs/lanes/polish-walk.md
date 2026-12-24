@@ -8,7 +8,7 @@
 ## Are the findings being worked on?
 
 <!--held-->
-**Of the 277 rows marked embarrassing, 0 have NOBODY working on them.** (0 of these are fixed only in a new view that is still switched off.) The other 277: 60 are in an open pull request, 171 have a fix built or audited, 18 are claimed with nothing built yet, and 28 are held only in part. Over the whole page, 224 of 650 rows have nobody.
+**Of the 277 rows marked embarrassing, 0 have NOBODY working on them.** (0 of these are fixed only in a new view that is still switched off.) The other 277: 3 are fixed on `main` and not released yet; 53 are in an open pull request; 172 have a fix built as a patch, and 105 of those wait for the owner's yes; 28 are fixed or held only in part; 19 are held with no fix built yet; and 2 are unclear from their lane's page. Over the whole page, 224 of 650 rows have nobody.
 <!--/held-->
 
 **The worst that nobody holds:** none is left. The last one, row 425 (no page for the school or district itself), now has a design, and three questions for the owner.
