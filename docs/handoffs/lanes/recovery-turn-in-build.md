@@ -2,6 +2,14 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 14:51 UTC: cuts 7 and 9 WITHDRAWN; the plan for cut 1 and O79 is agreed
+
+- **Cuts 7 and 9 are withdrawn** (the lanes lead): the polish fixes lane has patches for the same rows, `CLOSED-RECOVERY-NOT-READY` and `RECOVERY-SAYS-THE-CAP`. The files are in `slice-patches/withdrawn/`. Anything below that calls them held is out of date.
+- **Cuts 8 and 8B stand on cut 7, so they no longer apply as they are.** They stay held, with nothing done on them.
+- **Agreed for cut 1 and the O79 draft:** no new cut and no full run now. When the firm base, tree `62ee00308b54`, has a ref, the lanes lead says so; each is then cut on it once, and what proves it runs once. O79 will need a join in `QuestionEngine.jsx` with the integrator side's HOME-WITHOUT-GRADERS.
+- **O79 stays HELD** until the integrator answers on `MultiAnswerGrader.jsx:214`; line 404 and the one value have its OK. The owner's yes to the words is still needed too.
+- Nothing of mine is running.
+
 ## 2026-12-24, 14:50 UTC: STOPPED by the owner's rules; this lane keeps cut 1 and the O79 draft, and nothing else
 
 The owner's direction and the integrator's rules are on `claude/district-platform-phase2` (`docs/handoffs/priority-list.md`). The lanes lead's order to this lane: keep only what serves lost work.
