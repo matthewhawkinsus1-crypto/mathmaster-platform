@@ -386,6 +386,21 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/caseReviewJourneys.mjs
+      # The report printed seven white pages. This saves the PDF the print
+      # dialog would and reads it (with functions/'s pdfjs-dist).
+      - name: Install functions/ (its PDF reader)
+        if: ${{ !cancelled() }}
+        run: npm --prefix functions ci
+      - name: The support evidence report prints, whole and alone
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/supportReportPrintJourneys.mjs
+      - name: Create and Assign speaks to a teacher
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/createAndAssignWordsJourneys.mjs
       - name: Held Recovery — a question MathMaster could not grade
         if: ${{ !cancelled() }}
         env:
@@ -815,6 +830,11 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
           VIEWPORTS: "1366x768,390x844"
         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
+      - name: The Google Classroom page counts its steps in order
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/classroomStepsJourneys.mjs
       # Finding the work: Home's counts (late or missing, due today, second
       # chances) each open Assignments on exactly the rows counted; a row
       # says what it can still earn and until when ("Reopened: earn up to 50
@@ -1185,6 +1205,14 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/studentNameJourneys.mjs
+      # A student's panel, "Open full student record": from the list, from Find,
+      # with another class chosen, and from an assignment's window, in the usual
+      # and the new teacher view, that student's record opens.
+      - name: '"Open full student record" opens that student''s record'
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/fullStudentRecordJourneys.mjs
       - name: A colleague's class is not on a teacher's screens
         if: ${{ !cancelled() }}
         env:
@@ -1257,6 +1285,15 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
           SHOTS: tests/browser/artifacts/staarMode
         run: node tests/browser/teacherWorkflow/staarModeJourneys.mjs
+      # The calculator's number keys where they are on the screen: 7 8 9 over
+      # 4 5 6 over 1 2 3 over 0, the signs in one column at their right, in all
+      # four modes, on a laptop and two phones, in My Math Path, an assignment
+      # and the STAAR screen.
+      - name: The calculator's number keys sit as a keypad, in every mode and on every screen
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/calculatorKeypadJourneys.mjs
 
   # The new teacher view beside the classic one (docs/plans/2026-12-07-teacher-view-redesign.md),
   # in a job of its own so no other journey's time limit moves: what each patch of its

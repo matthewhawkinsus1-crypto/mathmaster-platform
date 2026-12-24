@@ -78,7 +78,7 @@ export function createAssignmentWorkspaceView(
   teachAssignmentLive, endLiveTeaching, controlWalkthroughTimer, handleLoadScratchpad, handleSaveScratchpad,
   handleFamilyDelivery, handlePreviewFamilyDelivery, handleResponseCheckpoint, countedQuestionFor,
   countedQuestionKnownFor, handleGradeSubmit, handleRequestNewQuestion, handleStepGrade, studentActiveWarmup,
-  renderStudentWarmupBanner, renderIdleOverlay, lobbyInviteHeldHere, joinLiveChallenge, openStudentAssignmentResult,
+  renderIdleOverlay, lobbyInviteHeldHere, joinLiveChallenge, openStudentAssignmentResult,
   openStudentRecovery, startAssignment, reopenedWork,
 ) {
   const renderAssignmentWorkspace = (preview = false) => {
@@ -917,7 +917,6 @@ export function createAssignmentWorkspaceView(
             onAssignmentRefresh={fetchAssignments}
           />
         )}
-        {!preview && renderStudentWarmupBanner()}
         {!preview && shouldShowWarmupWaitingPanel({ decision: warmupChallengeDecision, invite: liveChallengeInvite }) && (
           <WarmupChallengeGate decision={warmupChallengeDecision} />
         )}

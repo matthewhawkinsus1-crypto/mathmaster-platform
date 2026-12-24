@@ -126,7 +126,7 @@ const PHASE_STATUS_COLOR = {
   missed: 'var(--mm-warning-text)',
 };
 
-const actionButtonStyle = ({ enabled, secure }) => ({
+const actionButtonStyle = ({ enabled }) => ({
   minHeight: 48,
   padding: '10px 20px',
   border: 0,
@@ -135,7 +135,7 @@ const actionButtonStyle = ({ enabled, secure }) => ({
   cursor: enabled ? 'pointer' : 'not-allowed',
   // Disabled is a readable token pair in both themes. It used to be white text
   // on #dadce0, which a student read as a blank grey bar.
-  background: enabled ? (secure ? 'var(--mm-danger)' : 'var(--mm-primary)') : 'var(--mm-surface-control-strong)',
+  background: enabled ? 'var(--mm-primary)' : 'var(--mm-surface-control-strong)',
   color: enabled ? 'var(--mm-on-primary)' : 'var(--mm-disabled-text)',
 });
 
@@ -497,7 +497,16 @@ export const TestCycleCard = ({ assignmentId, studentId = null, studentProfile =
     <section style={shell} data-test-cycle-stage={card.stage} data-availability={availability?.reason || 'open'}>
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
         <span style={{ ...tone, fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase', padding: '5px 10px', borderRadius: 999 }}>{card.statusLabel}</span>
-        {card.secure && <span style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-error-text)' }}>Secure · monitored</span>}
+        {/* A fact about the Test, not a warning: red is for something wrong. */}
+        {card.secure && (
+          <span data-secure-label="" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 'calc(11 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text-muted)' }}>
+            <svg width="1.1em" height="1.1em" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+              <rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor" />
+            </svg>
+            Secure · monitored
+          </span>
+        )}
         {card.hintsAllowed && <span style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-success-text)' }}>Help allowed</span>}
       </div>
       {/* The screen's top heading (NAV-15): the test's name. */}
@@ -598,7 +607,7 @@ export const TestCycleCard = ({ assignmentId, studentId = null, studentProfile =
           type="button"
           disabled={!card.canEnter || (isReviewAction && !card.reviewExamSessionId)}
           onClick={enter}
-          style={actionButtonStyle({ enabled, secure: card.secure })}
+          style={actionButtonStyle({ enabled })}
         >
           {card.actionLabel}
         </button>

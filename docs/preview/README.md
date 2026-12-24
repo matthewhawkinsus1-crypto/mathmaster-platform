@@ -2,18 +2,13 @@
 
 **This is a preview, for looking at and trying.** It is not finished, and **some of what is in it has not been audited, and it has never been audited all together** (the table at the end says which): expect rough edges. It is never merged and never put on the real MathMaster. Everyone in it is made up, it runs only inside your own Cloud Shell and browser, and it cannot reach any MathMaster project.
 
-## In the preview, not on main, waiting for the owner's yes
+## Now in MathMaster, not released yet
 
-These four are **not in MathMaster**. They are here so you can try them before you say yes or no. They have no off switch: a yes changes what every teacher sees. Open **Students** → search **Tran** → **Open** beside Quinn Tran, who has done two of this week's three sessions.
+You said yes to these, and they are in MathMaster's own code. Teachers get them at the next release.
 
-| Where | In MathMaster now | Here |
-| --- | --- | --- |
-| **My Math Path** → Mastery Overview, the week's count | "0 of 4 sessions complete" for a student who has done some (the goal setting lane found this) | "2 of 3 sessions complete", the same as on Quinn's own Home |
-| **My Math Path** → Mastery Overview, the heading | "Welcome back, Tran, Quinn!", as if the teacher were the student | "Tran, Quinn" |
-| **My Math Path** → Mastery Overview and Path, the words | Speaks to the student: "Your weekly target", "This goes to your teacher when the week closes on Sunday night", "Your skills map" | Speaks to the teacher: "Weekly target", "The grade is final when the week closes on Sunday night", "Skills map" |
-| **Learning Profile**, the list of sessions | Called "This week", though it is a new plan and not what the student was given | Called "Planned from today's evidence", with a line saying the student's own sessions can be different |
-
-Still in the student's words on that page: "what to work on next", the **Start** buttons, and the reason given for each skill.
+- **What a teacher sees in a student's My Math Path** (#964): the week the student was given, in words for the teacher. To see it, open **Students** → search **Tran** → **Open** beside Quinn Tran → **My Math Path**.
+- **Fourteen small fixes for a visitor's first hour** (#925). One to try: click a student's name, then **Open full student record**. It now opens the record.
+- **The new teacher view's missing pieces** (#926). Today's view stays the one every teacher gets.
 
 ![](laptop-teacher-sees-the-given-week.jpg)
 
@@ -112,7 +107,7 @@ Start as **Devon Hale**, who has work in every state. Oakley Garza has extra tim
    - **Practice**, where Question 2 is on the STAAR screen, with its notepad and line reader.
 7. **My goal.** **My Path** → **My Progress** → **Set a goal**. Pick a skill, how far, and a plan. The skills are the same made-up ones for every student, so they do not match Devon's work. "Practice this skill" finds no practice, because the made-up school has none. Start fresh does not clear a goal; a new tab does. The teacher's page of goals (**Grading** → **Mastery** → **Goals**) shows a different made-up class, the same whichever class you choose.
 8. **Answers and solutions after work closes.** Can reopen → **›** at the end of Distributing to Solve → **My answers** → **See the solutions anyway**. One is right, one wrong and one blank. It warns you first, because seeing the solutions means a Late Pass can no longer reopen that work.
-9. **The new teacher view.** Press **Teacher: new view**. New here: **Class → Attendance** in one screen, **Setup → Class settings** in one list, one filter for Assignments and Library under **Plan**, and a layout for phones. The review before a lesson goes out names each question's TEKS. For a class with real grades, open **Grading** → **Gradebook** for Algebra II, Period 3, and choose **Remainder & Factor Theorems**; its export is under **TEAMS**. It is working, **not audited**. Attendance follows the real school calendar, so on a holiday it says the class does not meet: press **Class day before**.
+9. **The new teacher view.** Press **Teacher: new view**. New here: **Class → Attendance** in one screen, **Setup → Class settings** in one list, one filter for Assignments and Library under **Plan**, and a layout for phones. The review before a lesson goes out names each question's TEKS. For a class with real grades, open **Grading** → **Gradebook** for Algebra II, Period 3, and choose **Remainder & Factor Theorems**; its export is under **TEAMS**. It is in MathMaster now, but no teacher gets it unless they choose it. Attendance follows the real school calendar, so on a holiday it says the class does not meet: press **Class day before**.
 10. **See a student's work as the teacher.** As Devon, solve 4x + 7 = 31 in "Two-Step Equations on the Balance" (Classwork 1) and submit. Then open **Teacher: today's view** → **Students** → search **Hale** → **Two-Step Equations on the Balance** → **Work**: Question 2 says "Correct".
 11. **The new Grades page**, with **Hide grade** (it now also hides My Path's "Grade so far" and a Test Cycle's scores), what is missing, and Late Passes in one place. The new look also reaches **My Path**, **Rewards**, **Tests** and Recovery. During a secure Test the side menu is gone until the test is turned in. On a phone, Rewards and Tests are under **More**.
 12. **Ten teacher guides, for you to check.** Press **Teacher: new view**, then the **?** at the top. Type what you want to do, or pick a guide. **Take me there** opens the right screen, and the steps stay beside it. Each one is marked "Draft" until you say it is right; no teacher sees a guide before that.
@@ -135,7 +130,6 @@ The full list of what a student meets, and what works, is in [elements.md](eleme
 
 - On a laptop, opening References squeezes the work, and Open Work View covers the question's title.
 - On a phone, pop-ups can cover the question.
-- On the panel that opens when you click a student's name, **Open full student record** only closes the panel. Use the **Open** button at the end of the student's row. MathMaster itself does this too; a fix is written (#925) and not in yet.
 - On a Test Cycle page, **Assignments** in the menu does nothing. The back button works. The lane knows.
 
 ## Pictures
@@ -183,11 +177,11 @@ Devon's Home in today's view, to compare: ![](laptop-devon-6-home-in-todays-view
 | Home, Assignments, one assignment, the question page, Grades, Late Passes, the top bar and More, My Path, Rewards, Tests, Recovery | the places lane's nine groups ready to merge (`ac83ba34d`), exactly as they would merge. Group 1 is now in MathMaster itself, switched off (#942) | yes, all nine |
 | Moving examples, fill-in notes, and "Tips" | now in MathMaster's own code (`main`, #923), still switched off there | yes |
 | My goal, and the teacher's page of goals | goal setting lane, S1 corrections, E1, E2, E3, small numbers and its wording | the lane says E1 and E2 were; not checked here |
-| Four corrections to a teacher's view of one student (the section at the top) | goal setting lane; the words, teacher view lane | the words: not yet. The other three: yes, in the form for MathMaster, not in this preview's slightly different form; **waiting for the owner's yes** |
-| The new teacher view | teacher view lane, the iPad fix (T1) and P1 to P25 | no |
+| Four corrections to a teacher's view of one student | now in MathMaster's own code (`main`, #964) | yes |
+| The new teacher view | now in MathMaster's own code (`main`, #926); today's view is still the default | yes |
 | The ten teacher guides and the "?" | teacher guides lane; the "?" cut again by the teacher view lane to fit the new view | yes |
 | Live Challenge sound (not listened to by the script) | Live Challenge sound lane | see that lane |
 
-All of it sits on `main` at `5083a3cd6`. The one thing left out is the teacher lane's switch that would make the new view the default.
+All of it sits on `main` at `498674247`. The one thing left out is the teacher lane's switch that would make the new view the default.
 
 (For whoever updates this: `node scripts/preview-new-student-view-drive.mjs`, with the school running, tries all of the above and retakes the pictures; `node scripts/preview-elements-walk.mjs` does the same for elements.md (run it again with `--phone`).)

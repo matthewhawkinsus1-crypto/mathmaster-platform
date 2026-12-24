@@ -168,33 +168,39 @@ export function createStudentShellViews(
   const renderStudentWarmupBanner = () => {
     const activeWarmup = studentActiveWarmup();
     if (!activeWarmup) return null;
+    // In an open assignment it is a row of the pinned stack (below), like the
+    // pack-up line: sticky on its own, it lay over Previous, the question list
+    // and Next once the page scrolled.
+    const inAssignment = activeView === 'assignment';
     const { assignment, state, questionIndices } = activeWarmup;
     const support = getStudentSupportPresentation(user.profile);
     const alreadyInThisWarmup = activeView === 'assignment'
       && activeAssignmentId === assignment.id
       && questionIndices.includes(currentQuestionIndex);
+    // On the Warm-Up itself its time and its warnings are in the navigator's
+    // section pill, on every width.
+    if (alreadyInThisWarmup) return null;
 
     return (
       <aside
         role="alert"
         aria-live="polite"
-        // On a phone the assignment screen hides this banner: its countdown
-        // rides in the section pill there, and a Warm-Up elsewhere in the
-        // lesson is a line in the status chip (pass 3, RUN-14).
-        className="mathmaster-warmup-banner"
+        // On a phone an open assignment hides this banner: a Warm-Up elsewhere
+        // in the lesson is a line in the status chip (pass 3, RUN-14).
+        className={`mathmaster-warmup-banner${inAssignment ? ' is-in-assignment' : ''}`}
         style={{
-          position: 'sticky',
+          position: inAssignment ? 'static' : 'sticky',
           top: `var(${STUDENT_IDENTITY_STACK_OFFSET}, 38px)`,
           zIndex: 19000,
           background: 'var(--mm-warning-soft)',
           color: 'var(--mm-warning-text)',
           borderBottom: '3px solid #f9ab00',
           boxShadow: '0 5px 18px rgba(0,0,0,0.16)',
-          padding: '10px 16px',
+          padding: inAssignment ? '4px 16px' : '10px 16px',
           display: 'flex',
           justifyContent: 'center',
           alignItems: 'center',
-          gap: 14,
+          gap: inAssignment ? '4px 14px' : 14,
           flexWrap: 'wrap',
           textAlign: 'center',
         }}
@@ -206,28 +212,32 @@ export function createStudentShellViews(
             <DOLCountdown endsAt={state.endsAt} /> remaining
           </strong>
         )}
-        {!alreadyInThisWarmup && (
-          <button
-            type="button"
-            onClick={() => {
-              setStudentDashboardMode('assignments');
-              startAssignment(assignment.id, questionIndices[0]);
-            }}
-            style={{
-              padding: '8px 13px',
-              borderRadius: 8,
-              border: 0,
-              background: '#b06000',
-              color: '#fff',
-              fontWeight: 900,
-              cursor: 'pointer',
-            }}
-          >
-            Go to Warm-Up
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => {
+            setStudentDashboardMode('assignments');
+            startAssignment(assignment.id, questionIndices[0]);
+          }}
+          style={{
+            padding: '8px 13px',
+            borderRadius: 8,
+            border: 0,
+            background: '#b06000',
+            color: '#fff',
+            fontWeight: 900,
+            cursor: 'pointer',
+          }}
+        >
+          Go to Warm-Up
+        </button>
       </aside>
     );
+  };
+
+  const renderStudentPinnedNotice = () => {
+    const packUp = renderStudentPackUpNotice();
+    const warmup = activeView === 'assignment' ? renderStudentWarmupBanner() : null;
+    return packUp && warmup ? <>{packUp}{warmup}</> : packUp || warmup;
   };
 
   const renderIdleOverlay = () => {
@@ -342,8 +352,9 @@ export function createStudentShellViews(
         onLogout={preview ? null : handleLogout}
         // Unsent work still queued: Log Out asks first (logoutGuard.js).
         logoutRisk={studentShellLogoutRisk}
-        // The pack-up line rides in the pinned stack (NAV-24).
-        notice={preview ? null : renderStudentPackUpNotice()}
+        // The pack-up line rides in the pinned stack (NAV-24), and in an open
+        // assignment so does the Warm-Up's banner.
+        notice={preview ? null : renderStudentPinnedNotice()}
       />
       {!preview && studentSpotlightRequest?.status === SPOTLIGHT_STATUS.REQUESTED && (
         // Not a dialog (NAV-23): it takes no focus and blocks nothing; it is a

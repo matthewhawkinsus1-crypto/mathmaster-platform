@@ -19,6 +19,9 @@
 //     Review is ready to create;
 //   - the student preview shows the Standard and the Honors version, with no
 //     Honors-only question in either;
+//   - the preview under "Different versions, same difficulty" says the
+//     versions differ, not that every student would receive identical
+//     questions;
 //   - Create writes one Standard and one Honors assignment, each with every
 //     question of the review and the same three audited items, the Honors
 //     copy recording that its CCMR is ready.
@@ -192,6 +195,18 @@ const journey = async (page, device, server, label) => {
   expect(label, /Ready to create/.test(await footerText(page)), `Review is ready to create (${(await footerText(page)).slice(0, 160)})`);
   await checkLayout(page, `${label} Honors panel`);
   await page.screenshot({ path: path.join(ARTIFACTS, `${label}-1-honors-ready.png`), fullPage: false });
+
+  // WHAT "DIFFERENT VERSIONS, SAME DIFFICULTY" SAYS IT DID.
+  await goToStep(page, 'Delivery');
+  const versionsBySection = reviewDialog(page).locator('fieldset', { hasText: 'Question versions by section' });
+  const sectionModes = versionsBySection.locator('select');
+  const authoredModes = await sectionModes.evaluateAll((selects) => selects.map((select) => select.value));
+  const versionsSaid = await textOf(versionsBySection.getByRole('heading', { name: 'Adaptive preview' }).locator('xpath=following-sibling::p[1]'));
+  expect(label, authoredModes.includes('personalized') && !authoredModes.includes('adaptive'), `this review varies versions and nothing else (${authoredModes.join(', ')})`);
+  expect(label, /would come in different versions, at the same difficulty for every student/.test(versionsSaid) && !/identical/.test(versionsSaid), `"Different versions, same difficulty" is previewed as different versions (${versionsSaid})`);
+  expect(label, (await versionsBySection.getByText('DIFFERENT VERSIONS', { exact: true }).count()) > 0, 'and each question that varies is marked so');
+  await versionsBySection.getByRole('heading', { name: 'Adaptive preview' }).scrollIntoViewIfNeeded();
+  await page.screenshot({ path: path.join(ARTIFACTS, `${label}-versions.png`), fullPage: false });
 
   // THE PREVIEW: both versions, neither with an Honors-only question.
   await goToStep(page, 'Check');

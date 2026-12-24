@@ -1,6 +1,7 @@
 [
 {"key":"0e22047a9cf21e60","at":"+27","box":"c","what":"The same name in the account menu, worked out here from the user instead of in the workspace"},
 {"key":"20810ff389747018","at":"+25","box":"c","what":"The same name in the account menu, worked out here from the user instead of in the workspace"},
+{"key":"2b2085ab17fbfc33","at":"+16","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
 {"key":"3472682bf4998c8f","at":"+122,5","box":"b","what":"The teacher help's fold: globalThis.__TEACHER_GUIDES__ is false, so the build keeps only today's branch (two exact builds against main d542afea7, diff -r: no difference). The fold's shape is held by tests/platform/teacherGuides.test.mjs"},
 {"key":"5520a2be2260e09e","at":"+22,5","box":"b","what":"The teacher help's fold: globalThis.__TEACHER_GUIDES__ is false, so the build keeps only today's branch (two exact builds against main d542afea7, diff -r: no difference). The fold's shape is held by tests/platform/teacherGuides.test.mjs"},
 {"key":"67e7c61be8a7d314","at":"+15,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs. Joined with: The teacher help's fold: globalThis.__TEACHER_GUIDES__ is false, so the build keeps only today's branch (two exact builds against main d542afea7, diff -r: no difference). The fold's shape is held by tests/platform/teacherGuides.test.mjs"},
