@@ -394,8 +394,8 @@ classic Home already shows them.
 asks: this teacher's classes, the students in them now, and for the administrator the students in no class. Without
 this the count would leave out an answer that came from another class. The words and the look are the same.
 
-- Base tree `3ba4f7794bd6` (main with #988, #954, #990 and LATE-ANSWER-MOVES), tree after `262bcd486071`, sha256
-  `d118f3e26f2a`. It lands after LATE-ANSWER-MOVES and not before.
+- Base tree `3ba4f7794bd6` (main with #988, #954, #990 and LATE-ANSWER-MOVES), tree after `a41397f0590a`, sha256
+  `7453e1fca5ec`. It lands after LATE-ANSWER-MOVES and not before.
 - The owner's yes to the row: Q329. Audit nine's TAKE was on the third cut; this cut goes to audit seven.
 - Run on this cut: the three platform files about it, 40 of 40; the four late-answer journeys on a laptop and a phone,
   light and dark, 16 of 16; lint and the switch ledger clean. The full suite has not been run on this cut.

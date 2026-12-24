@@ -390,10 +390,10 @@ index acd5166863159ab06e19e9a7978453bb0ee9090f..0a6cdb2b4b038bf23741ec165b5c9fa4
    assert.deepEqual(await readRetestRecoveryActions({ assignments: [{ id: 'plain' }], list: async (input) => { asked.push(input); return { rows: [] }; }, project: projectTestCycleTeacherActions }), []);
 diff --git a/tests/platform/newTeacherViewLateAnswers.test.mjs b/tests/platform/newTeacherViewLateAnswers.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..f091d9f4cdb26fc3963cf631e33cc9612128fb8e
+index 0000000000000000000000000000000000000000..1af6ff1e2a4bade71ee460fa5a98dbb283a5fbdf
 --- /dev/null
 +++ b/tests/platform/newTeacherViewLateAnswers.test.mjs
-@@ -0,0 +1,146 @@
+@@ -0,0 +1,158 @@
 +// THE NEW HOME SAYS WHEN LATE ANSWERS WAIT: one row, with a count and the way
 +// to To review; nothing when none wait; nothing asked while a class is in session.
 +// The Grading card counts them too.
@@ -513,6 +513,18 @@ index 0000000000000000000000000000000000000000..f091d9f4cdb26fc3963cf631e33cc961
 +  home(at(8), CLASSES, { allStudents });
 +  await settle();
 +  assert.deepEqual(asked.at(-1), { action: 'list', classIds: ['c3', 'c5'], studentIds: ['s1', 's2'], noClass: false });
++  // Drawn before the roster is there, it asks again when the roster names a student, and not for the same students again.
++  const early = home(at(8), CLASSES, { allStudents: [] });
++  await settle();
++  const first = asked.length;
++  assert.deepEqual(asked.at(-1).studentIds, []);
++  early.update(props(at(8), CLASSES, { allStudents: [{ id: 's1', classId: 'c3' }] }));
++  await settle();
++  assert.equal(asked.length, first + 1);
++  assert.deepEqual(asked.at(-1).studentIds, ['s1']);
++  early.update(props(at(8), CLASSES, { allStudents: [{ id: 's1', classId: 'c3' }] }));
++  await settle();
++  assert.equal(asked.length, first + 1, 'the same students in a new list are not asked for again');
 +  const administrator = home(at(8), CLASSES, { allStudents, isRootAdmin: true, teacherEmail: 'administrator@school.test' });
 +  await settle();
 +  assert.deepEqual(asked.at(-1), { action: 'list', classIds: [], studentIds: ['s4'], noClass: true });
