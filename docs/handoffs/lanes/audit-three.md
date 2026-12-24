@@ -2,6 +2,18 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 09:12 UTC: the Action Center's button to Grade Export: TAKE
+
+**Covers:** `claude/lane-demo-evidence-screens`, `ACTION-CENTER-GRADE-EXPORT-BUTTON.patch` `2e5c0ced9c7e`, on main `df50a21a8c9c`. Tree from scratch `e40d9f324e42`, the lane's.
+
+- **It is what it says:** one word on one button, "Open Grade Transfer" to "Open Grade Export", the same line as in `6e6012fd32a1`. The sentence in the same row stays as on main, "ready in Grade Transfer", until O64 is answered.
+- **Seen** in the classic Action Center at 1366 by 768, block-and-log on: the button reads "Open Grade Export" and opens the page headed "Grade Export". The new view does not use this screen.
+- Ledger 0; the order test and the Action Center's tests pass, 69. With the old word back, its own test goes red.
+- **The owner's yes:** the lane names Q347. The button and its new words are row 53 (part) of the owner's list, `owner-polish-yes-2026-12-23.md`, and row 53 is in the groups Q347 says yes to. I read both.
+- **Land this or `6e6012fd32a1`, never both.**
+
+**Not run:** first load, the full suite, CI's browser jobs.
+
 ## 24 December 2026, 09:09 UTC: a parent follow-up taken back (row 6): TAKE WITH CHANGES, then the owner's yes
 
 **Covers:** `claude/lane-polish-top-twenty` at `340fdf2d4`, `first-hour/take-off-the-follow-up-list.patch` `a313aa46e030`, on main `df50a21a8c9c`. Tree from scratch `c8f3c509aa2d`, the lane's. Read in full, with every reader of the record it saves. The first cut, `00dd47f07df9`, I never read.
