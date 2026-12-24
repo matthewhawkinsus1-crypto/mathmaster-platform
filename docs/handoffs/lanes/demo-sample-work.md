@@ -12,6 +12,8 @@ Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
 **The audit, 03:57 UTC:** "HELD-DEMO-TEST-CYCLE da3c2cda7663: TAKE. HELD-DEMO-OWN-LESSONS-PLACES 039f18bef01e and HELD-DEMO-WORDS-ON-f799e4274 3187e9049eb9: TAKE. DEMO-OWN-LESSONS waits only for the one sentence I sent". It also found the worked example over the board in shot 1, and asked for "Skip to my question" in the shot list and in `demoSchoolJourneys.mjs`, if the lanes lead agrees. **Not added:** on the video's own build the example does not open and the check is green (below), and those two files are the integrator's.
 
+**The audit, 03:59 UTC:** "DEMO-OWN-LESSONS 3e21ead39bfa: TAKE. Trees 564db06320fa and e5a68f675ed1 confirmed, and the pin 97c598c9b2fe by my own making." It drops the shot 1 request ("I had run the new-view preview's build as well"). It runs 29 teacher-side browser jobs and the emulator suites on `564db06320fa`; this lane keeps the full platform suite. **So every patch of the 25, and the held course Test, has the audit's TAKE, and the cut does not change while these run.**
+
 **Ran on this cut:** the own lessons' tests and the video school's, 9 of 9. **Running:** the full suite on `564db06320fa`; the one started on `e14fb6a2ce51` was stopped after a few minutes for this cut. **Not run yet:** the emulator suites, every screen, the preview's driver.
 
 ## 24 December 2026, 03:49 UTC: SHOT 1 WORKS. My red on it was a false alarm
