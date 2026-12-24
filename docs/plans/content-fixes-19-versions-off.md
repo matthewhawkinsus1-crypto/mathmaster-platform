@@ -1,57 +1,56 @@
-# New Algebra question versions, switched off (PR-11, PR-12, PR-13)
+# New Algebra question versions, switched off (PR-11, PR-12)
 
 **What reaches students:** nothing, at the merge or at the next question bank publish, because every new version is marked off. To turn versions on, someone takes the marks off, raises `familyVersion`, rebuilds the release identity and publishes. That is the owner's yes.
 
-The owner approved these in Q362 (the first 25) and Q359 (the last three). Each patch sits on the one before it, after `PR-10-VERSION-OFF-MARK`.
+The owner approved these in Q362 and Q359. Each patch sits on the one before it, after `PR-10-VERSION-OFF-MARK`.
 
 | Patch | New versions | What they cover |
 |---|---|---|
 | `PR-11-ALGEBRA-2-BASES` | 12, in six families | bases 10 and *e* for A2.2A and A2.5A |
-| `PR-12-ALGEBRA-1-PARTS` | 13, in eleven families | the ten parts with no question and the three partly covered |
-| `PR-13-ALGEBRA-1-OWN-QUESTIONS` | 3, in three families | A.3C(x), A.3E(iv) and A.11B(i), which rested on lessons alone |
+| `PR-12-ALGEBRA-1-PARTS` | 26, in 26 families | the 26 parts of the Algebra I standards listed below |
 
-**PR-11, PR-12 and PR-13 are on hold. Do not merge them.** An earlier copy of this page said that no lesson file was used. That left out something important. The session that wrote the three questions did not open a lesson while writing them, but it had opened lessons and test reviews earlier, to fix faults in them. One was a lesson on moving linear graphs, the topic of A.3E(iv).
+These replace the earlier PR-11, PR-12 and PR-13. The session that wrote those had opened lessons or test reviews, so by the [writing rule](https://github.com/matthewhawkinsus1-crypto/mathmaster-platform/blob/claude/lane-legal-research/docs/commercial/legal-research/25-writing-our-own-lessons.md) none of its questions are used.
 
-The [writing rule](https://github.com/matthewhawkinsus1-crypto/mathmaster-platform/blob/claude/lane-legal-research/docs/commercial/legal-research/25-writing-our-own-lessons.md) says that a writer who has seen another lesson on the topic should hand the writing to someone who has not. So these three, and the ten other parts with no practice question of our own, need a writer who has not seen those files.
+## Who wrote and who built
 
-The lead ruled on 24 December 2026 that the rule also reaches PR-12, topic by topic: a question stands only if its writer can be sure of having opened no lesson, review or packet on that part. A search of the session's record found some contact with such files, or with output that named the topic, for all ten standards in PR-12. So the writer cannot be sure of any, and **all 13 go to the new writer too**.
+- **Written by** two new writers, each an agent that started with an empty context: one for Algebra I, one for Algebra II. Each was given the state's words, the practice bank, the writing standard, a list of answer types and a list of platform limits. No lesson, review or packet.
+- **Checked:** the record of every command each writer ran was read before building. Each opened only its own folder and its own helper scripts.
+- **Built by** this lane, which had seen lessons. It did not write or change a question's story or wording. When a sentence had to change, the writer changed it: "After 1 warm days" and three hints.
+- **The writers' own files** are here, so anyone can compare: [Algebra I](content-fixes-19-as-written/algebra-1.md), [Algebra II](content-fixes-19-as-written/algebra-2.md).
 
-The lead then ruled the same for PR-11. The record shows contact on A2.2A. It shows none on A2.5A, but a word search cannot prove that, so **all 12 go to a new writer as well**.
+## The 26 Algebra I parts
 
-**Who writes and who builds:** two new writers, one for Algebra I (26 questions) and one for Algebra II (12). Each is given only the state's words, the practice bank, the writing standard and a list of answer types. This lane checks which files each writer opened, then builds and tests the questions without changing the stories or the wording. The sections below describe the questions being replaced.
-
-## The thirteen in PR-12
-
-| Part | What the student does |
+| Standard | Parts |
 |---|---|
-| A.10A(iii) | adds a quadratic and a linear polynomial |
-| A.10A(iv) | subtracts linear from linear |
-| A.10A(vi) | subtracts linear from quadratic |
-| A.10B(ii) | multiplies two quadratics |
-| A.10C(i) | divides linear by linear |
-| A.10C(iii) | divides quadratic by quadratic: quotient and remainder |
-| A.10D(i) | rewrites a number times a linear expression |
-| A.10E(i) | factors a trinomial that starts with 2, 3 or 5 |
-| A.10F(i) | decides which binomial is a difference of two squares, then factors it |
-| A.7B(i) | chooses the sentence that links a factor and a zero |
-| A.7C(iv) | finds and describes the change from y = x² to y = (bx)² |
-| A.9C(ii) | writes a model from a table with base 1/2, 1/4 or 1/5 |
-| A.12C(ii) | finds terms from a recursive rule in function form |
+| A.2B | (iv), (vi) |
+| A.3C | (ii), (iv), (vi), (viii), (x) |
+| A.3E | (iii), (iv) |
+| A.4C | (ii) |
+| A.7A, A.7B, A.7C | (vi); (i); (iv) |
+| A.9C | (ii) |
+| A.10A | (iii), (iv), (vi) |
+| A.10B, A.10C | (ii); (i), (iii) |
+| A.10D, A.10E, A.10F | (i); (i); (i) |
+| A.11B, A.12A, A.12C | (i); (iv); (ii) |
 
 ## Proof
 
-- **Nothing changes today.** 116,400 draws from both Algebra banks, before and after, at every difficulty target: the same questions. Eleven families had no list of versions, so their question gains a label (`coverageKey`) that students do not see.
-- **Every key is worked out again** from the text the student reads, not from the stored key, for 24 draws of each version. The one exception is the two parent graphs in A2.2A, where the heights are worked out from the graph's own rule.
-- **Marked by the server's own code:** the key and its other spellings are right, and at least three wrong answers in each typed box are wrong. Every option of every choice is marked.
-- **Planted faults:** every one turns a test red, 10 in PR-11, 13 in PR-12 and 6 in PR-13.
+- **Nothing changes today.** The same 8,652 draws from both Algebra banks, before and after, are identical. Families that had no list of versions now have their present question written as the first one.
+- **Every answer is worked out again** from the words and tables the student reads, never from the stored key, in 24 draws of each version.
+- **Marked by the server's own code:** right answers and their other forms are right. At least three wrong answers in each typed part, and at each point, are wrong. Every option of every choice is marked.
+- **Compared with the writers' own formulas** over the allowed draws (up to 60 a question, every draw where there are fewer): no difference.
+- **Planted faults:** 10, and every one turns a test red.
+- **Seen in a browser** at laptop and phone width, all 38. That caught a table heading that showed `{x1}` instead of a number, and a family's old table under a new question. Both are fixed, and a test now looks for the first.
 - **`familyVersion` does not change,** because no student is given a different question. It must rise when a version is turned on.
 
 **Gates:** the full run on these patches is still to come. No patch goes to audit before it.
 
-## Found while building
+## What a reviewer should know
 
-- **A wrong sentence could be true.** In the A.7B(i) question, one wrong choice became true when the other zero was 1. That draw is now left out.
-- **Checked in a browser, on a laptop and a 390-pixel phone:** every graph point can be placed exactly by typing its coordinates. By finger, a height such as 0.1 cannot be hit on a phone, because zoom always centres on the middle of the graph. The four exponential graph questions tell students they can type.
-- **A live question gives away two of its answers.** The feedback of `mm_A2_5A_v2_exponential-compression-translation-analysis` says "Treat a=0.5 as a vertical compression". The new versions have their own feedback. The live one is raised only.
+- **One test changed what it reads.** `pathTemplateWidening_a2GraphAttributes` pins every version of a family. It now pins every version students draw exactly as before, and pins the names of the versions that are off. When those are turned on, it goes red until they are described there. It also expects point labels in the old style ("Plot x = 2"), which the new labels do not use.
+- **A hint may repeat a number the question already prints.** The new test helper allows that. The bank's own check is stricter, and all 38 pass it too.
+- **"No like terms left" is not enforced.** `6x^2+6x-4x+5` is marked right for `6x^2+2x+5`, as on today's live questions. That is checker code: raised only.
+- **A.4C(ii)** sits in the `linear-regression-error-two-points` family. All five families of that standard use the modeling tool, and this question uses boxes, because it asks for a line fitted by hand.
+- **The writers' own doubts:** A.3C(iv) and (vi) are shown only by placing a point. A.10B(ii) multiplies two polynomials of degree two, the largest the standard names. A.10C(iii) has a number as its quotient. Three versions fit their family loosely: A.3E(iii), A.7C(iv) and A.12A(iv).
 
 A Texas math specialist should read these before the coverage tables say "Yes".

@@ -170,7 +170,9 @@ Raised only.
 - **Tests that find a question by its words** break when the words are improved (`composedStageReasonAllowlist`, "gym charges"). Finding it by `questionId` would not; that question has no id of its own. Every quoted text in `tests/` was compared with the 2,835 texts these files removed: no browser test looks for one of them in a lesson or a bank.
 - **Design for the owner, no code:** [bases 10 and *e*, and the Algebra I gaps](../../plans/content-fixes-17-base-10-and-e-design.md). It also corrects an earlier claim of mine: students cannot place a point on an asymptote.
 - **PR-9 and PR-10**, after PR-8: [the fraction factors and the off mark](../../plans/content-fixes-18-fraction-factors.md).
-- **PR-11 to PR-13:** [28 new Algebra question versions, all off](../../plans/content-fixes-19-versions-off.md). **PR-11, PR-12 and PR-13 are on hold:** their writer had seen, or could not rule out seeing, lessons on the topics. Two new writers are writing them again: 26 for Algebra I and 12 for Algebra II.
+- **PR-11 and PR-12:** [38 new Algebra question versions, all off](../../plans/content-fixes-19-versions-off.md), written by two new writers who had opened no lesson. They replace the earlier PR-11 to PR-13.
+- **"No like terms left" is not enforced on the Path:** `6x^2+6x-4x+5` is right for `6x^2+2x+5`. Checker code; raised only.
+- **An inequality typed back is marked right:** for "Solve 5(x + 2) ≤ -5", typing `5(x+2)<=-5` counts as the solution. The checker compares solution sets. Checker code; raised only.
 - **Live giveaway, raised only:** the feedback of `mm_A2_5A_v2_exponential-compression-translation-analysis` states two of its answers.
 - **Graph zoom, raised only:** zoom centres on the middle of the graph and cannot be moved, so on a phone a point near the edge cannot be zoomed to. Typing works.
 - `(50/100)^t` and `(.5)^t` are still refused for `(0.5)^t`. The checker compares these forms piece by piece; checker code.
