@@ -60,3 +60,7 @@ A separate fix on main `5f52032a5c5c` is in `slice-patches/two-small-faults/`. I
 ## A step keeps the cursor
 
 This lane's patch is withdrawn in favour of `step-keeps-the-cursor` on `claude/lane-review-teacher-first-hour`. What is left here is a test to go on top of it, `slice-patches/step-keeps-the-cursor/STEP-CURSOR-platform-test.patch`. See `docs/handoffs/lanes/step-keeps-the-cursor.md`.
+
+## Three approved patches for one pull request
+
+The choice outline and the lab graph with its test: files, trees, checks and the open pull requests they meet are in `docs/handoffs/lanes/three-approved-patches.md`.
