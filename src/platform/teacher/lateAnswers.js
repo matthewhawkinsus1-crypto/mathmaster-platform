@@ -39,6 +39,9 @@ export const groupLateAnswers = (answers = []) => {
     .sort((left, right) => (left.arrivedAt || 0) - (right.arrivedAt || 0));
 };
 
+/** The late work that waits, counted as To review lists it: one for each student and assignment. */
+export const lateWorkWaiting = ({ answers = [], truncated = false } = {}) => ({ count: groupLateAnswers(answers).length, more: truncated === true });
+
 export const questionsText = (questions = []) => `${questions.length === 1 ? 'Question' : 'Questions'} ${questions.join(', ')}`;
 
 /** Where a student is now, when their answer did not arrive in the class they are in. */

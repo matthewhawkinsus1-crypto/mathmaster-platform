@@ -120,9 +120,9 @@ test('To review is a screen of Grading at the Action Center\'s address: no addre
   // Home's Grading card goes to the queue it counts, with something waiting or with nothing (re-review 2).
   const day = { inSession: [], next: null };
   const gradingJob = (input) => buildHomeJobs({ day, ...input }).find((job) => job.id === 'grading');
-  assert.deepEqual(gradingJob({ needsYou: [{ kind: 'integrity' }], questions: { status: 'ready', count: 0 } }).target, { tab: 'actionCenter' });
-  assert.deepEqual(gradingJob({ needsYou: [], questions: { status: 'ready', count: 2 } }).target, { tab: 'actionCenter' });
-  assert.deepEqual(gradingJob({ needsYou: [], questions: { status: 'ready', count: 0 } }).target, { tab: 'actionCenter' });
+  assert.deepEqual(gradingJob({ needsYou: [{ kind: 'integrity' }], questions: { status: 'ready', count: 0 } }).target, { tab: 'actionCenter', allClasses: true });
+  assert.deepEqual(gradingJob({ needsYou: [], questions: { status: 'ready', count: 2 } }).target, { tab: 'actionCenter', allClasses: true });
+  assert.deepEqual(gradingJob({ needsYou: [], questions: { status: 'ready', count: 0 } }).target, { tab: 'actionCenter', allClasses: true });
 });
 
 test('a screen can also be a view inside a tab (no address of its own): the frame carries it both ways', () => {
@@ -453,14 +453,14 @@ test('re-review 2: Home\'s Grading card counts the Retest and Recovery follow-up
   const counted = card({ status: 'ready', count: followUps.length });
   assert.equal(counted.line, '1 retest or Recovery follow-up');
   assert.equal(counted.count, 1);
-  assert.deepEqual(counted.target, { tab: 'actionCenter' }, 'and the card opens To review');
+  assert.deepEqual(counted.target, { tab: 'actionCenter', allClasses: true }, 'and the card opens To review');
   assert.equal(gradingWaiting({ needsYou: [], questions: NONE_ASKED, retests: { status: 'ready', count: 1 } }).nothingWaiting, false);
   // Not read yet, slow, or failed: never "Nothing waiting".
   assert.equal(card({ status: 'loading', count: null }).line, 'Checking retests…');
   assert.equal(card({ status: 'loading', count: null, slow: true }).line, 'Retests: still loading…');
   assert.equal(card({ status: 'failed', count: null }).line, 'Retest follow-ups could not be read');
   assert.equal(card({ status: 'ready', count: 0 }).line, 'Nothing waiting');
-  assert.deepEqual(card({ status: 'ready', count: 0 }).target, { tab: 'actionCenter' });
+  assert.deepEqual(card({ status: 'ready', count: 0 }).target, { tab: 'actionCenter', allClasses: true });
   // No Test Cycle: nothing is asked of the server.
   const asked = [];
   assert.deepEqual(await readRetestRecoveryActions({ assignments: [{ id: 'plain' }], list: async (input) => { asked.push(input); return { rows: [] }; }, project: projectTestCycleTeacherActions }), []);

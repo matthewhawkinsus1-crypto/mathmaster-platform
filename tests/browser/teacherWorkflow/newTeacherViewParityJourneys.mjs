@@ -196,6 +196,39 @@ const JOURNEYS = [
     await page.locator('[data-job="grading"]', { hasText: 'No review, question or retest waiting' }).waitFor({ timeout: WAIT });
     await done('held-home');
   }, BASE.replace(/\?.*/, '?reset=1&recovery=p0&weeklyPath=ok&p3Over=1')],
+  ['lateHome', 'Home says when late answers wait, and one press lists them all in To review; nothing of them when none wait', async (page, done) => {
+    const row = page.locator('.tn-needs__row', { hasText: 'Answers that arrived after the close' });
+    await page.locator('[data-job="grading"]', { hasText: 'No review, question or retest waiting' }).waitFor({ timeout: WAIT });
+    if (await row.count()) throw new Error('says late answers wait when none do');
+    await page.evaluate(() => {
+      const late = (id, questionIndex, studentId, classId = 'c-alg2-p3') => window.__mmHarnessStore.set(`studentSubmissionReceipts/${id}`, {
+        disposition: 'held-for-teacher', classId, studentId, assignmentId: 'a-yesterday', questionIndex,
+        closedAt: Date.now() - 20 * 3_600_000, capturedAt: Date.now() - 21 * 3_600_000, issuedAt: Date.now() - 2 * 3_600_000,
+      });
+      late('late-1', 0, '910001'); late('late-2', 1, '910001');
+      // This one arrived in another teacher's class, and its student is in Period 3 now.
+      late('late-3', 0, '910002', 'c-another-teacher');
+    });
+    await chooseClass(page, 'c-alg1-p1');
+    await place(page, 'grading');
+    await page.locator('.tn-home').waitFor({ state: 'detached', timeout: WAIT });
+    await place(page, 'home');
+    await row.waitFor({ timeout: WAIT });
+    if (!/^Answers that arrived after the close \(2\) · Not in the grade until you count them/.test(await page.locator('.tn-needs__row').first().innerText())) throw new Error(`the first row says: ${await page.locator('.tn-needs__row').first().innerText()}`);
+    await page.locator('[data-job="grading"]', { hasText: 'Late answers: 2' }).waitFor({ timeout: WAIT });
+    await row.scrollIntoViewIfNeeded();
+    await done('late-home');
+    // Another class is chosen at the top. The row and the Grading card count every class, and both open them all.
+    const section = page.locator('section[aria-labelledby="late-answers-title"]');
+    for (const press of [page.locator('[data-job="grading"]'), row.getByRole('button', { name: 'Open To review' })]) {
+      await place(page, 'home');
+      await chooseClass(page, 'c-alg1-p1');
+      await press.click();
+      await section.locator('li').first().waitFor({ timeout: WAIT });
+      if (await section.locator('li').count() !== 2) throw new Error(await section.innerText());
+    }
+    await done('late-review');
+  }, BASE.replace(/\?.*/, '?reset=1&weeklyPath=ok&p3Over=1')],
   ['openWork', 'Class grid: only a lesson not due yet has the grey number; a grade on one that is due keeps its colour', async (page, done) => {
     await chooseClass(page, 'c-alg2-p3');
     await place(page, 'grading');
