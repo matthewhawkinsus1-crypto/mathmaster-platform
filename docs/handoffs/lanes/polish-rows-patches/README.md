@@ -320,7 +320,7 @@ The ledger exits 0 at each step. Rows 533, 534 and 546 share one record, so 546 
 
 ## Small values in eight more tools: one patch each
 
-Seven tools marked 0 right for 0.008, and the systems workspace marked it right for 0.04. All cut for main `8397800f1` (tree `e27e20318380`). **Each waits for the owner's yes, by number. None has a switch. Each needs a Functions deploy, with or before Hosting.** Nothing stored is marked again.
+Seven tools marked 0 right for 0.008, and the systems workspace marked it right for 0.04. All cut for main `8397800f1` (tree `e27e20318380`). **With audit ten. Each waits for the owner's yes, by number. None has a switch. Each needs a Functions deploy, with or before Hosting.** Nothing stored is marked again.
 
 - **The seven** go on top of `ROW-BRIDGE-SMALL-VALUES.patch` (`72bd47f6b4a6`) and use its rule: right within the old allowance or a twentieth of the value, whichever is less. A value that is zero still takes 0. Nothing changes from 0.2 up (0.4 where the old allowance was 0.02).
 - **Systems workspace** stands on main alone. The 0.05 allowance stays; 0 is right only where the coordinate is 0, or under 0.00005, where the reduced matrix on screen prints 0. The owner can drop or change it without touching the others.
@@ -348,6 +348,8 @@ Seven tools marked 0 right for 0.008, and the systems workspace marked it right 
 
 **Checks.**
 
+- **Full run clean** on all eight in order after bridge and sequence (tree `f6cce6a3642c`, main `8397800f1`): 23,035 platform tests, 23,033 passed, 0 failed, 2 skipped; tool tests 2,100 of 2,100; emulator 753 of 753; tool gates, lint and build pass. First load 134.1, 691.1 and 803.4 KB, inside the baselines. The patches had no full run one by one, and no browser job.
+- **First load with HOME-WITHOUT-GRADERS** (`1048ef8f899b`) under each: at most 134.0, 657.2 and 769.9 KB. That base alone is 134.0, 657.1 and 769.8 KB. The size check passes on every one.
 - Each patch has its own test file, red on the unchanged code.
 - 41 planted faults, each putting one old allowance back: all red. The first tests missed 11, so four files were made fuller.
 - 160,000 random typed decimals through the old and new graders, 20,000 a tool: none newly right; every one newly wrong is more than a twentieth off, or, in systems, a typed 0. The table's order and the `AFTER-ROWS` order gave the same counts. This ran before the three screen changes, which touch no grader.
