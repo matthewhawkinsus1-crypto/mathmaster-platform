@@ -29,7 +29,18 @@ Read: `owner-polish-eight-groups.md` and the long list it links to, on `claude/l
 | LABEL-BY-ITS-BOX (414) | **Withdrawn** by the lead's pick of 23 December, 10:32 UTC: LABEL-BESIDE-ITS-BOX `7cef6ad5f5bb` lands. This lane read it only now |
 | TIED-MEDAL (36), SHARES-ADD-TO-100 (339) | The owner has said yes to the top twenty lane's `c691bf14dc09` and `b64f3f00d937` for the same two rows. This lane asks to withdraw its own |
 
-**What follows.** The 26 stacked hold three patches that should not land, so `ALL-26-STACKED.patch` is not for landing as it is. ROW-24 needs a cut on top of `7cef6ad5f5bb`. The results below were taken with all 26 on.
+**The lanes lead's ruling, 24 December:** the landing set is what the owner approved, tested as it would land. LABEL-BY-ITS-BOX (both forms), TIED-MEDAL and SHARES-ADD-TO-100 are **WITHDRAWN**, and with them `ALL-26-STACKED.patch`: do not land it. The browser list that is running stays as evidence for the 26 together. Rows 23, 24 and 235 are held until the owner answers on the words above.
+
+| Set | Holds | On | Tree | File, sha256 |
+| --- | --- | --- | --- | --- |
+| ONE, approved | ROW-24 (cut again, `9a4e192bd1707b2cddf15d32f082cd85c78e382d1ad407f0467c5c23fa7be2e9`), then 23, 168, 55, 246, 435, 368, 235, 416 part, hashes unchanged | main `5083a3cd6aac` with the polish fixes lane's LABEL-BESIDE-ITS-BOX `7cef6ad5f5bb` (tree `3dc89c87d9ea`) | `e345ffc49009` | `set-one/SET-ONE-STACKED.patch` `9b70bcdca0aa5ab726359758d3579dbe522ff45bb07f71a589e213cf16938b05` |
+| TWO, still to answer, HELD | the other fourteen, hashes unchanged | set one | `04a4efbc7815` | `set-two/SET-TWO-STACKED.patch` `3dce95a250c72e4d3189928a1c3eea85c02c724c8f9827d9cea919085fee181b` |
+
+- Set one applies with no clash, not even in ledger records. Set two joins six ledger records and no code. Ledger 0 on each, measured from LABEL-BESIDE-ITS-BOX.
+- ROW-24's cut: the same words and tests. Only the line it changes now stands inside the new box, so one ledger key is new.
+- **Set one needs `7cef6ad5f5bb` first.** Without it, ROW-24 does not apply.
+- Set one and set two together differ from the 26 in four product files only: `LiteralGrader.jsx`, `grandPrixTheme.js`, `GradeSectionBreakdown.jsx` and `wholeShares.js`: the three withdrawn patches.
+- **Run on set one so far:** five platform test files, 76 of 76. **Not run yet, and nothing is READY:** ROW-24's own browser check on the new cut, the platform suite, the plain checks, the bytes, `build:firebase`, the 38 emulator suites, and the browser jobs an import comparison names. They start when the running list ends.
 
 **Row 416, the rest** (two rows of buttons and two of tabs on a phone): this lane takes it. What it changes comes back for its own yes.
 
