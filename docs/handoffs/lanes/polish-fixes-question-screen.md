@@ -1,5 +1,7 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+- **The lanes lead, 06:06 UTC, 24 December, in full:** "Right not to call it chance; the nine are not counted clean until your six-and-six is in. To know: the Chromebook-day lane has the same check, newStudentViewSecureTest.mjs, red in its own list on 5083a3cd6aac with quite different patches, and is running it three times on main alone and three with its patches on df50a21a8c9c. So main alone is a real suspect. Run yours as planned and, for each red, record the case, the width, the count on each side, whether anything else ran beside it, and the seed or order if the driver has one; send me the table. If main alone goes red even once, write the exact case for the integrator: it is his check. The two re-cuts (row 13 91a08cc06d48, row 346 412865fd9325) go to audit three with 'ledger records joined and nothing else' to be checked line by line."
+  - The six-and-six now goes first, before the rest of the list, once the run under way reaches its time limit (about 07:22 UTC). It runs alone.
 - **MAIN MOVED to `df50a21a8c9c`** (tree `1219022437d2`; #958, #959, #963, #945, #967, #969, #956, #957, #968). Its own CI (run 51521541943) had only started at 05:56 UTC; not known green. Every patch tried at 06:05 UTC, 24 December. `switchLedger.test.mjs`: 14 pass on every tree.
 
   | Patch | sha256 | Tree on `df50a21a8c9c` | |
