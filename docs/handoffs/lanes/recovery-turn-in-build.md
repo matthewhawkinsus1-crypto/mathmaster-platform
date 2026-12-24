@@ -2,6 +2,21 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 14:28 UTC: where else "Review all parts, then submit" stands above "Save answer"; the draft is STOPPED for a file
+
+From the code on main `8397800f19fe`; only the Recovery was reproduced on a screen. **#954 renamed the button in one place only: the Recovery** (`src/components/student/SectionRecoveryRunner.jsx:920`).
+
+| Place | Heading | Button | Can the answer on the screen be lost as in the Recovery? |
+|---|---|---|---|
+| **Recovery, turned in as a whole** | `src/MultiAnswerGrader.jsx:404` | "Save answer" since #954 | **Yes, reproduced** |
+| Recovery Practice | "Review all parts": right or wrong is shown at once, so no "then submit" | "Submit — …" | No |
+| Ordinary lesson, Warm-Up, Exit ticket, Quiz | The same line; "then submit" only where right or wrong is withheld | "Submit — your only try" and the like (`src/QuestionEngine.jsx:3159`); the page gives it no other name (`src/app/student/assignmentWorkspaceView.jsx:1454`) | No. The words match, and a search finds no second Submit for the whole section |
+| Secure Test, an answer in a tool | The same line | "Save answer" (`src/components/question/RichQuestionRuntime.jsx:705`), **from before #954** | No. The Test saves as the student types, before every move and before its own Submit (`src/components/assessment/SecureExamContainer.jsx:505` and `:1029`). The words still do not match |
+| Secure Test, typed fields | `src/components/question/RichQuestionRuntime.jsx:324` | None; Previous and Next move on | No, for the same reason |
+| Secure practice exam, an answer in a tool | `src/MultiAnswerGrader.jsx:404` | "Record answer" (`RichQuestionRuntime.jsx:705`) | Not looked into further: the button records the answer |
+
+**Stopped before cutting.** The heading is in `src/MultiAnswerGrader.jsx`, which also marks answers (it calls `gradeMultiAnswerResponse`), so I read it as grading code, which I may not touch without the lanes lead's written word for the file. The change would be the heading at line 404, and one value handed to it at `src/QuestionEngine.jsx:2969`, the name of the button. No marking line changes. `SectionRecoveryRunner.jsx` alone cannot do it.
+
 ## 2026-12-24, 14:27 UTC: cut 1's wording table; "Review all parts, then submit" can cost a student a right answer on main; cut 3 WITHDRAWN
 
 **CUT 3 IS WITHDRAWN, every form of it** (the lanes lead: the owner's words under Q455, "No assignment open", win). All four files are in `slice-patches/withdrawn/`. Anything below that calls cut 3 held or ready is out of date.
