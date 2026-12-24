@@ -5,8 +5,10 @@ owner's own yes before it merges: Submit is closed until something is entered
 (BLANK-SUBMIT-SPENDS-NO-TRY), and five tools say different words after a miss
 (TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE). Neither has one yet.**
 
-**First now: [LATE-ANSWER-MOVES](../../../slice-patches/LATE-ANSWER-MOVES.md)** (Q450 and row 581), cut on main after
-#928, #954 and the former-teacher files. Audit seven: TAKE. Its full run passes. Its merge waits for the owner's yes.
+**LATE-ANSWER-MOVES and HOME-SAYS-LATE-ANSWERS-WAIT are pull request #991.** The owner said yes to its merge (Q479, Q484).
+
+**First now: [LATE-ANSWERS-ON-RESULTS](../../../slice-patches/LATE-ANSWERS-ON-RESULTS.md)** (Q471, Q472), cut on main with #990 and #991.
+It rides in the same release. Its full run and its audit are under way.
 
 **The four patches are cut for the end of the landing order**, after polish set A:
 [base, trees, hashes and checks](../../../slice-patches/after-polish-set-a/README.md). The owner said the first goes first

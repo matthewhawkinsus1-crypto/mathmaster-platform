@@ -1,0 +1,53 @@
+# LATE-ANSWERS-ON-RESULTS: a student reads that a late answer waits, and is asked before the solutions
+
+The owner accepted the five sentences (Q471) and choice A, ask first (Q472), on 24 December 2026.
+It rides in the same release as pull request #991, after #990 and #991.
+
+- Patch: `LATE-ANSWERS-ON-RESULTS.patch`, sha256 `11ef2f871f7b0dbb11262447fffc0e1e9991a4fb121f9e03cad5f6eda0bee85e`
+- Base tree `970b418ca9c1` (main with #990 and #991), tree after `d2a85bf7d8c1`
+- It joins the patches that wait behind it (to the end of polish set A, and the four empty-answer patches) with no conflict.
+
+## What a student sees
+
+While late answers wait for the teacher:
+
+| Where | Words |
+| --- | --- |
+| Results page, nothing recorded | "Waiting for your teacher", in place of "No recorded grade" and "Closed — not counted" |
+| Results page | "3 of your answers arrived after this assignment closed. Your teacher will decide if they count. Your grade can still change if your teacher counts them." |
+| Grades, the assignment's row | the first two sentences of that, and "Waiting for your teacher" on its label when nothing is recorded |
+| Review, a question with nothing recorded | "Your answer arrived after this assignment closed. Your teacher will decide if it counts." |
+| Review, before the solutions | "Look at the solutions now?", the sentence the owner accepted, "See the solutions" and "Not now" |
+
+After "Do not count": "Your answer arrived after this assignment closed. Your teacher did not count it."
+
+Both student views are covered. While nothing waits, every page reads as before.
+
+## Choices made while building
+
+- One answer: "1 of your answers arrived after this assignment closed. Your teacher will decide if it counts. Your grade can still change if your teacher counts it."
+- "Your grade can still change…" stands beside the sentence it refers to, in the grade box. "so the grade above can no longer change" is gone from the paragraph below.
+- "Waiting for your teacher" also replaces a label that would say the opposite: "Closed — not counted", "Missing" at the top of the new view's page, and "Not answered" at the question.
+- "Not now" leaves one button, "See the solutions", which asks the question again.
+- A student with a usable Late Pass gets today's question with two sentences added: "Some of your answers arrived after this assignment closed, and your teacher has not decided yet. Those answers can still count."
+- A page opened before the release is refused in words and told to reload: "Some of your answers arrived after this assignment closed, and your teacher has not decided yet. Reload this page to choose if you want to look at the solutions now."
+
+## Limits
+
+- An answer still on its way cannot be warned about. If a student's late answers have all not arrived, the solutions open as today.
+- Where a question has a recorded answer and a later try waits, the question shows the recorded one. The page's count includes the try that waits.
+- Home and the Assignments lists still say "Closed" or "Missing".
+
+## How it works
+
+- `functions/lib/reviewMyWork.js` reads the student's late receipts on the assignment and decides whether to ask. If it cannot read them, it shows nothing and says to try again.
+- The pages listen to the student's own waiting receipts while they are open. The security rules already allow it. No new collection, rule, index or switch.
+
+## Checks
+
+- `tests/platform/lateAnswersOnResults.test.mjs`: 17 tests. Nine faults planted, each one red.
+- `latePassWoven.test.mjs` pinned that the solutions are asked for from one button. It now pins exactly two, one in each question.
+- Callable emulator tests 152 pass. Rules tests in `securityRules.test.mjs` 79 pass.
+- Browser: reviewMyWork (with a keyboard check), studentResultUpNext, newStudentViewScreens, gradeCenterMobile and studentGradesRaise pass.
+- First load as downloaded: sign-in 4 bytes smaller, student Home 1 smaller, teacher Home 13 smaller.
+- Full platform suite: running.
