@@ -40,6 +40,16 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-24 01:52 UTC: audit two's verdicts on rows 417 and 26; their checks are queued behind row 437's
+
+Audit two, `f1a9270df`, on main `498674247c56`:
+- **417, WEEKLY-PATH-NO-EMPTY-CHOICE `838bdd7160d9`: TAKE once the owner says yes.** Its sentence was run together with row 436's patch and stays true. Same in both teacher views. It has put one more question to the lanes lead for the owner: "Your picks first, then MathMaster" stays on the list, and no code reads it.
+- **26, WEEKLY-PATH-PRACTICE-EXISTS `ed6e7f6f8482`: CONFIRMED** as the same patch with new records. Still owed: the owner's yes, the integrator's word on the server file, the suite and browser jobs, the new teacher view for its other two screens.
+
+**Queued, to start when row 437's checks and the two-view drive end:** 417 and 26 joined, main `498674247c56`, tree `127ad04ad2ea5dbc225d6476451f0f2bd26313f1`, ledger 0: the first-load build, the 61 commands, and 13 browser jobs (row 437's twelve and `pass3-student-screens-2`, which holds the student's My Math Path checks, `myPathFreezeFailure` among them). A red is split down to its patch.
+
+**Row 437 alone:** 22 of 61 commands done, all exit 0.
+
 ## 2026-12-24 01:26 UTC: today's owner decisions, read for this lane
 
 - **The heading of rows 444 and 507 is settled (Q351):** the teacher reads "Oakley Garza" (a made-up name), with no greeting. That is what 507, on main, and 444's patch give together. 444's own new check asked for "Welcome back, Oakley Garza!" when last read; that is the polish fixes lane's.
