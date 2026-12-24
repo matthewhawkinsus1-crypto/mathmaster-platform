@@ -30,7 +30,7 @@ Where a cure was not seen here, the patch's own test holds it, and both views dr
 
 `main` is `498674247c569b94e9da6727ccc016f237c7aba6` (pull requests 964, 925 and 926), 245 files from `5083a3cd6aac`. When this was written its own CI had not finished, by the lanes lead's word. **None of the twelve is on `main` through those three.** Three product files these patches touch moved: the TEKS & Mastery screen, Grade Export and the Path Simulator. No product line clashes. Those three screens got a ledger record file of their own, and that is what stopped six patches.
 
-**Six cut again,** each on `498674247c56`. Code, tests and notes are line for line the same as before; the records are the same records, joined to `main`'s. Each goes back to its audit. **Audit one, 02:00 UTC: `TEKS-COUNTS-SUBMITTED-WORK` `5516218384f9` CONFIRMED,** its TAKE stands on the owner's yes (`claude/lane-rostering-designs` at `c478ad5c2`).
+**Six cut again,** each on `498674247c56`. Code, tests and notes are line for line the same as before; the records are the same records, joined to `main`'s. Each goes back to its audit. **Audit one, 02:00 UTC: `TEKS-COUNTS-SUBMITTED-WORK` `5516218384f9` CONFIRMED,** its TAKE stands on the owner's yes (`claude/lane-rostering-designs` at `c478ad5c2`). **Audit three, 02:06 UTC: `MASTERY-MATRIX-SAYS-WEIGHTED` `04a732819a55` and `GRADE-EXPORT-ALREADY-EXPORTED` `d6c686aa4be0` CONFIRMED,** the same trees as mine (`claude/lane-audit-three` at `8e1953e92`). It reads the Grade Export line as true in the new view too. One code comment there, "the two numbers differ by exactly this many", is not exact; to change only if that patch is cut again. Audit two's three are still out.
 
 | Patch | Was | sha256 now | Tree after |
 | --- | --- | --- | --- |
