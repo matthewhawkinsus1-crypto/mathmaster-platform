@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| APPROVED-THREE-AS-ONE-LEDGER-RECORDS `614efdaff001…`, records only | **CONFIRMED** |
 | STORED-RECORDS-FIT `bc9d194df5cf…`, tests only | **TAKE** |
 | FUNCTION-CARDS-IN-THE-LAB `79fd49b388d3…`, on COMBINED-APPROVED-NINE | **TAKE**, once the lead says the owner's yes to row 84 covers it, and with the nine's own jobs |
 | PATH-B-ON-WHOLE-SKILL `59c0f334f602…`, on `498674247c56` with #957 | **TAKE WITH CHANGES** (one, and it must go in): as cut, the index it writes is **over Firestore's limit**, so the write would be refused in production. Then the integrator's word and the owner's yes |
@@ -114,6 +115,14 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## The joining record for the approved three: CONFIRMED. And the ledger test on every patch here
+
+**Covers:** `claude/lane-polish-fixes-question-screen`, `slice-patches/APPROVED-THREE-AS-ONE-LEDGER-RECORDS.patch`, sha256 `614efdaff0014ba86f8f931e33855987228e440e5b76ecd04e511f618fb506ea`. On main `60a4f37aa616`, laid in this order: COMBINED-APPROVED-NINE `63685c42bde3…`, row 491 `4dcb61e2d01b…` (audit three's to judge; I only laid it), FUNCTION-CARDS-IN-THE-LAB `79fd49b388d3…`, then this file. My tree is `3fc0a3cfaaa7`, the lane's. Ledger 0, and `switchLedger.test.mjs` 14 of 14.
+
+It touches one ledger record, that of `FunctionOperationsLab.jsx`: the two entries for the same lines become one that names both notes, and the third stays. Nothing else changes. The suite and browser jobs on this tree are the lane's.
+
+**The ledger test on the rest.** The lead found a re-cut whose record rows were out of order, which the ledger command passes and `tests/platform/switchLedger.test.mjs` does not. I ran that test on `60a4f37aa616` with each patch in the table for that main: 14 of 14 on every one. FUNCTION-CARDS was run only with its joining record.
 
 ## Main moved to `60a4f37aa616` (#966, #965): every patch still applies
 
