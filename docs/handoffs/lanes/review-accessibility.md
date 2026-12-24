@@ -1944,7 +1944,8 @@ Asked for by the lanes lead, 06:22 UTC. Findings only, no patch. Main `df50a21a8
 - **A platform test CI does run,** `lateAnswersDoublePress.test.mjs`, 4 tests; seven breaks each turn it red.
 - **The server's own decision, on the emulators, the real app and a real sign-in.** On main, Enter twice stores "teacher did not count", writes no grade, and the server answers "duplicate" when asked to count that answer later. The student's answer is kept whole, so an undo on the server could be built: for the owner and the integrator, not in this patch.
 - **On the newest main, `96734c77e0d3`, the patch alone, tree `ee1fb3e7ea63`, rig `ea9fbd901`, no alarm (10:09 UTC):** its own browser check 288 of 288; `private-controls`, `teacher-new-view` and `browser-accessibility-new-teacher-view` pass. 
-- **The whole platform suite, alone, on that tree (finished 11:01 UTC): 22,901 tests, 22,898 passed, 1 failed, 2 skipped** (the two real-callable tests that need an emulator). **The one failure is this lane's own leftover, not the patch:** `deploymentVouches.test.mjs` found `tests/browser/emulator/firestore-debug.log` in the checkout, written at 06:50 UTC by the Live Challenge walk. With the file there, main alone fails the same test; with it gone, main alone and the patch both pass that file, 13 of 13. The whole suite was not run again for it.
+- **The whole platform suite, alone, on that tree (finished 11:01 UTC): 22,901 tests, 22,898 passed, 1 failed, 2 skipped** (the two real-callable tests that need an emulator). **The one failure is this lane's own leftover, not the patch:** `deploymentVouches.test.mjs` found `tests/browser/emulator/firestore-debug.log` in the checkout, written at 06:50 UTC by the Live Challenge walk. With the file there, main alone fails the same test; with it gone, main alone and the patch both pass that file, 13 of 13. The whole suite was then run once more in a new checkout, next line.
+- **The whole platform suite with 0 failed: main `45f9341d7e24` (green, CI run 51573339698), the patch alone, tree `546d0e542c8b`, 11:20 to 12:14 UTC: 23,006 tests, 23,004 passed, 0 failed, 2 skipped** (the same two). A new checkout: before the start git listed nothing but the two `node_modules` folders, ignored files included, and no debug log was found. No file changed during it.
 - **On `df50a21a8c9c`, tree `aa78cfeb9831`:** 1,351 related platform tests, `callable-boundaries` (132), lint and the colour audit pass. First load by content: 0, 0, 0 bytes. The real app with the server's own decision: Enter twice sends nothing, "Yes, do not count" and "Count them" still decide.
 - **Left as it is:** a second press slower than 0.6 seconds is a new press, on whatever is there then. The keyboard is still lost after a decision (P62), and the buttons do not name the student (P63).
 
@@ -1982,7 +1983,7 @@ Asked for by the lanes lead, 06:22 UTC. Findings only, no patch. Main `df50a21a8
 | The two of row 510, held | `71b82966449f` |
 | The draft of 226 | applies |
 
-**The four with 377's new cut: `5b84da956d71`; with the late answers draft on top: `39159ee41ac9`.** Ledger 0, order test green, their 16 own tests pass.
+**The four with 377's new cut: `5b84da956d71`; with the late answers draft on top: `39159ee41ac9`. Audit three CONFIRMED both, 24 December, 11:58 UTC.** Ledger 0, order test green, their 16 own tests pass.
 
 **On `96734c77e0d3` before that, rig `ea9fbd901`, no alarm:**
 
