@@ -2,6 +2,14 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 08:15 UTC: joined cut 10 passes its whole command list; `df50a21a8c9c` is green; the rig is now `ea9fbd901`
+
+- **Joined cut 10** (`a6b26b2b2895…`) on `60a4f37aa616`, tree `6db7f9d6dd96`: **69 of 69 commands exit 0.** Platform: 22,568 tests, 22,566 pass, 0 fail, 2 skipped. Tools: 2,031 of 2,031. The 41 emulator commands: 0 fail. `test:challenge-finish` is the re-run of 06:55; its first run hung and I stopped it. With the 12 browser jobs (old rig), its run list on this cut is complete.
+- **Still not done for cut 10:** an hour-old saved copy, then offline, on a real Firestore emulator in a real browser. It also waits for the owner's yes.
+- **Main `df50a21a8c9c` is green** (run 51521541943, read by the lanes lead). My results on it stand.
+- **Under way:** all commands on the cuts nearest to landing (cut 6, joined 1, joined 10, 2, 4, 5 and the test-only patch), `df50a21a8c9c`, tree `0f6d842125e3`. One is in: `test:challenge-finish`, exit 0.
+- **Next browser run uses rig `ea9fbd901`**, not `c37cab0f2`. I read what differs in its scripts: comments only. No run had started on `c37cab0f2`.
+
 ## 2026-12-24, 07:03 UTC: the new rig, `c37cab0f2`, is in place for the next browser run
 
 Every browser result above this line ran on the **old rig** (`5b720c821`), with CI's fonts. From here each result names its rig. No browser job was under way when I took the new one.
