@@ -1,0 +1,303 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/sequenceExplorer.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/sequenceExplorer.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..7b3a2bb8b5d73d8179d33dce1687f6c86dc3afe7
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/sequenceExplorer.mjs.json
+@@ -0,0 +1,11 @@
++[
++{"key":"208a48f1ef652043","at":"+179","box":"d","what":"a term, sum, change or first term is right within its old allowance or a twentieth of the value, whichever is less: 0 was right for 1/128; sequenceExplorerSmallValues.test.mjs"},
++{"key":"61beea66d1eaf7ae","at":"+239","box":"d","what":"a term, sum, change or first term is right within its old allowance or a twentieth of the value, whichever is less: 0 was right for 1/128; sequenceExplorerSmallValues.test.mjs"},
++{"key":"7ac7516780a28640","at":"+266","box":"d","what":"a term, sum, change or first term is right within its old allowance or a twentieth of the value, whichever is less: 0 was right for 1/128; sequenceExplorerSmallValues.test.mjs"},
++{"key":"87d1250d41c56532","at":"+208","box":"d","what":"a term, sum, change or first term is right within its old allowance or a twentieth of the value, whichever is less: 0 was right for 1/128; sequenceExplorerSmallValues.test.mjs"},
++{"key":"8f4f449aeaa8f6cf","at":"+247","box":"d","what":"a term, sum, change or first term is right within its old allowance or a twentieth of the value, whichever is less: 0 was right for 1/128; sequenceExplorerSmallValues.test.mjs"},
++{"key":"ab488888a623cf98","at":"+275","box":"d","what":"a term, sum, change or first term is right within its old allowance or a twentieth of the value, whichever is less: 0 was right for 1/128; sequenceExplorerSmallValues.test.mjs"},
++{"key":"d09b7ae6035c5d7f","at":"+62,6","box":"d","what":"a term, sum, change or first term is right within its old allowance or a twentieth of the value, whichever is less: 0 was right for 1/128; sequenceExplorerSmallValues.test.mjs"},
++{"key":"d71ad905007c2150","at":"+24","box":"d","what":"a term, sum, change or first term is right within its old allowance or a twentieth of the value, whichever is less: 0 was right for 1/128; sequenceExplorerSmallValues.test.mjs"},
++{"key":"fe69c52a25287e76","at":"+9,2","box":"d","what":"a term, sum, change or first term is right within its old allowance or a twentieth of the value, whichever is less: 0 was right for 1/128; sequenceExplorerSmallValues.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/shared/toolMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/shared/toolMath.mjs.json
+index dc21e53147a3c24b294fae0b1dfca92169253164..12b0df6ffc149d87465aa69d443d88b326e3216f 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/shared/toolMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/shared/toolMath.mjs.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"1578f13726ccc544","at":"+220,24","box":"d","what":"a decimal is right within 0.01 or a twentieth of the value, whichever is less, and exactly a twentieth off is right: 0 was right for 5^-3; exponentialLogBridgeSmallValues.test.mjs"},
+-{"key":"45e6c1eb55baf8a5","at":"+214,20","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is read as an empty box; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"}
++{"key":"45e6c1eb55baf8a5","at":"+214,20","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is read as an empty box; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
++{"key":"6e6b6daf11ce44e8","at":"+244,6","box":"d","what":"a term, sum, change or first term is right within its old allowance or a twentieth of the value, whichever is less: 0 was right for 1/128; sequenceExplorerSmallValues.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/sequence-small-values.md b/docs/plans/switch-ledger/notes/sequence-small-values.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..1423c9b42a217c28f1b1185a1295d4b062d83c24
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/sequence-small-values.md
+@@ -0,0 +1,11 @@
++# The Sequence Explorer: a small term is not matched by 0
++
++A term was right within 0.01, however small. For 1, 1/2, 1/4, ... the 8th term is 1/128, and 0 was right for it.
++
++A term, a sum, a difference between two sequences, a common change and a first term are now right within the old allowance (0.01, or 0.001 for the last two) or a twentieth of the value, whichever is less. Zero is still right where the answer is zero. Points on the graph are not changed.
++
++Terms under 0.1 are now printed to four significant figures, so a copied term is right.
++
++An answer rounded to one digit, such as 0.02 for 1/64, turns from right to wrong. A question that asks for the nearest hundredth would meet this.
++
++Nothing stored is marked again. This needs a Functions deploy, with or before Hosting.
+diff --git a/docs/plans/switch-ledger/src/tools/exponentialLog/ExponentialLogBridge.jsx.json b/docs/plans/switch-ledger/src/tools/exponentialLog/ExponentialLogBridge.jsx.json
+index 9468ea61f719eb4db10176d10109608778e3eef4..aff433de9e0d0b848f2e9d8846ceb76b5fc8da3a 100644
+--- a/docs/plans/switch-ledger/src/tools/exponentialLog/ExponentialLogBridge.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/exponentialLog/ExponentialLogBridge.jsx.json
+@@ -6,5 +6,7 @@
+ {"key":"ce8f35164acb120e#2","at":"+129","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
+ {"key":"ce8f35164acb120e#3","at":"+165","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
+ {"key":"ce8f35164acb120e#4","at":"+196","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
+-{"key":"ce8f35164acb120e#5","at":"+228","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."}
++{"key":"ce8f35164acb120e#5","at":"+228","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
++{"key":"da2c731c08a823f2","at":"+5","box":"d","what":"the bridge prints with the shared screenNumberText; the same text as before"},
++{"key":"db276bf6563e592e","at":"+24","box":"d","what":"the bridge prints with the shared screenNumberText; the same text as before"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/sequenceExplorer/SequenceExplorer.jsx.json b/docs/plans/switch-ledger/src/tools/sequenceExplorer/SequenceExplorer.jsx.json
+index 3fb6673575518c90b318aa89252b4439ed312e50..3a1e923f85efcb93ac7598914d555d120165e731 100644
+--- a/docs/plans/switch-ledger/src/tools/sequenceExplorer/SequenceExplorer.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/sequenceExplorer/SequenceExplorer.jsx.json
+@@ -1,4 +1,6 @@
+ [
++{"key":"22213c34e1851fa7","at":"+49","box":"a","what":"the Sequence Explorer prints a term under 0.1 to four significant figures: 0.0001524, not 0.0002"},
++{"key":"2518379e443feef1","at":"+8","box":"a","what":"the Sequence Explorer prints a term under 0.1 to four significant figures: 0.0001524, not 0.0002"},
+ {"key":"2f4bed9693ee504c","at":"+5","box":"a","what":"The comparison and its Submit stay in view while the student plots (waits for the owner's yes) (notes/sequence-comparison-in-view.md)"},
+ {"key":"539df3bb4b88d7ad","at":"+819","box":"a","what":"The comparison and its Submit stay in view while the student plots (waits for the owner's yes) (notes/sequence-comparison-in-view.md)"},
+ {"key":"cf90e75524ce4776","at":"+814","box":"a","what":"The comparison and its Submit stay in view while the student plots (waits for the owner's yes) (notes/sequence-comparison-in-view.md)"}
+diff --git a/functions/shared/serverGrading/tools/sequenceExplorer.mjs b/functions/shared/serverGrading/tools/sequenceExplorer.mjs
+index c0913bf7b0219a3886fde26204ab726230459123..e258c4b99aa013254898dcfabbaf90b37a538661 100644
+--- a/functions/shared/serverGrading/tools/sequenceExplorer.mjs
++++ b/functions/shared/serverGrading/tools/sequenceExplorer.mjs
+@@ -6,7 +6,8 @@
+  * Extracted check-for-check from SequenceExplorer.jsx: the same defaults for
+  * an unauthored sequence, target, missing index, sum length and comparison
+  * pair; the same tolerances (0.001 for a common change or a₁, 0.01 for a term,
+- * a sum or a difference, max(0.02, snap / 3) for a plotted point); the same
++ * a sum or a difference, or a twentieth of the value where that is less;
++ * max(0.02, snap / 3) for a plotted point); the same
+  * score (the share of the mode's checks that pass, every check weighted 1);
+  * and the same reading of a typed rule (mathjs, sampled at five inputs) — on
+  * the hardened instance (../../algebra/safeMath.mjs), and only as a scalar
+@@ -20,7 +21,7 @@ import { parse } from '../../algebra/safeMath.mjs';
+ import declaration from '../declarations/sequenceExplorer.mjs';
+ import { bindToolGrader } from '../toolGraderDefinition.mjs';
+ import { gradedResult } from '../gradingResult.mjs';
+-import { matchesNumericAnswer } from '../../toolMath/shared/toolMath.mjs';
++import { decimalTolerance, matchesNumericAnswer } from '../../toolMath/shared/toolMath.mjs';
+ import {
+   compareSequencesAt,
+   compareSpecsFromQuestion,
+@@ -58,7 +59,12 @@ export const withoutThousandsSeparators = (value) => {
+   const match = text.match(THOUSANDS);
+   return match ? `${match[1]}${match[2].replace(/,/g, '')}${match[3] || ''}` : text;
+ };
+-const matchesNumber = (answer, expected, tolerance) => matchesNumericAnswer(withoutThousandsSeparators(answer), expected, tolerance);
++// The allowance is a ceiling: for a small value it is a twentieth of the value,
++// so 0 is not the 8th term of 1, 1/2, 1/4, ... (1/128).
++const matchesNumber = (answer, expected, tolerance, zeroBelow) => matchesNumericAnswer(withoutThousandsSeparators(answer), expected, decimalTolerance(expected, tolerance, zeroBelow));
++// A geometric term is a product: it is zero only if it is exactly zero. An
++// arithmetic one can be what a subtraction leaves.
++const matchesTerm = (answer, expected, spec) => matchesNumber(answer, expected, 0.01, spec.kind === 'geometric' ? 0 : undefined);
+ const pointList = (value) => (Array.isArray(value) ? value : []);
+ 
+ /* ---------- typed explicit and recursive rules ---------- */
+@@ -170,7 +176,7 @@ const part = (id, label, answer, isCorrect) => ({
+ // Labels never name the family ("difference" vs "ratio"): that is an answer.
+ const kindPart = (work, spec) => part('kind', 'Sequence family', work.kindAnswer, work.kindAnswer === spec.kind);
+ const changePart = (work, spec) => part('change', 'Common difference or ratio', work.changeAnswer, matchesNumber(work.changeAnswer, sequenceChange(spec), 0.001));
+-const termPart = (id, n, answer, expected) => part(id, `a${n}`, answer, matchesNumber(answer, expected, 0.01));
++const termPart = (id, n, answer, spec) => part(id, `a${n}`, answer, matchesTerm(answer, sequenceTerm(spec, n), spec));
+ const explicitPart = (work, spec) => part('explicit-rule', 'Explicit rule', work.explicitRule, matchesExplicitRule(entry(work.explicitRule), spec));
+ const recursiveFirstPart = (work, spec) => part('recursive-first', 'a₁', work.recursiveFirst, matchesNumber(work.recursiveFirst, spec.first, 0.001));
+ const recursiveRulePart = (work, spec) => part('recursive-rule', 'Recursive rule', work.recursiveRule, matchesRecursiveRule(entry(work.recursiveRule), spec));
+@@ -199,7 +205,7 @@ const analyze = (question, work) => {
+   return byChecks([
+     kindPart(work, spec),
+     changePart(work, spec),
+-    termPart('term', targetN, work.termAnswer, sequenceTerm(spec, targetN)),
++    termPart('term', targetN, work.termAnswer, spec),
+   ]);
+ };
+ 
+@@ -230,7 +236,7 @@ const fullBridge = (question, work) => {
+       id: 'table',
+       label: 'Table of (n, aₙ)',
+       isComplete: cells.every(filled),
+-      isCorrect: rows.every((row, index) => matchesNumber(cells[index], row.value, 0.01)),
++      isCorrect: rows.every((row, index) => matchesTerm(cells[index], row.value, spec)),
+       response: cells.map(entry),
+     });
+   }
+@@ -238,7 +244,7 @@ const fullBridge = (question, work) => {
+   if (actions.includes('analyzeSequence')) parts.push(kindPart(work, spec), changePart(work, spec));
+   if (actions.includes('writeExplicit')) parts.push(explicitPart(work, spec));
+   if (actions.includes('writeRecursive')) parts.push(recursiveFirstPart(work, spec), recursiveRulePart(work, spec));
+-  if (actions.includes('findSequenceTerm') && targetN > 0) parts.push(termPart('term', targetN, work.termAnswer, sequenceTerm(spec, targetN)));
++  if (actions.includes('findSequenceTerm') && targetN > 0) parts.push(termPart('term', targetN, work.termAnswer, spec));
+ 
+   if (!parts.length) {
+     // The screen marks a model that requires nothing as one failed check
+@@ -257,7 +263,7 @@ const missingTerm = (question, work) => {
+   const count = missingTermCount(question);
+   if (!Number.isInteger(count) || count < 1) throw new Error('Sequence count must be a positive integer.');
+   return byChecks([
+-    termPart('term', missingIndex, work.termAnswer, sequenceTerm(spec, missingIndex)),
++    termPart('term', missingIndex, work.termAnswer, spec),
+     kindPart(work, spec),
+   ]);
+ };
+@@ -266,7 +272,7 @@ const partialSum = (question, work) => {
+   const spec = sequenceSpecFromQuestion(question);
+   const sumN = Number(question.sumN ?? 6);
+   return byChecks([
+-    termPart('last-term', sumN, work.lastTerm, sequenceTerm(spec, sumN)),
++    termPart('last-term', sumN, work.lastTerm, spec),
+     part('sum', `S${sumN}`, work.sumAnswer, matchesNumber(work.sumAnswer, sequencePartialSum(spec, sumN), 0.01)),
+   ]);
+ };
+diff --git a/functions/shared/toolMath/shared/toolMath.mjs b/functions/shared/toolMath/shared/toolMath.mjs
+index 5cc327f88eb0929ec14f8effd667a8360525313f..af8fbd182408bc273ed25206829b3ccd90c187cb 100644
+--- a/functions/shared/toolMath/shared/toolMath.mjs
++++ b/functions/shared/toolMath/shared/toolMath.mjs
+@@ -261,4 +261,10 @@ export const roundForScreen = (value) => {
+   return size < 0.1 && size >= 1e-12 ? Number(number.toPrecision(4)) : round(number, 4);
+ };
+ 
++/** That number's text: 0.0000001, not the 1e-7 the language writes. */
++export const screenNumberText = (value) => {
++  const number = roundForScreen(value);
++  return Math.abs(number) < 1e-6 && number !== 0 ? number.toFixed(18).replace(/0+$/, '') : `${number}`;
++};
++
+ export const isBlankAnswer = (value) => parseNumericAnswer(value) == null;
+diff --git a/src/tools/exponentialLog/ExponentialLogBridge.jsx b/src/tools/exponentialLog/ExponentialLogBridge.jsx
+index e5e29b3517a067f2744559eefc7fa18ca9084172..a9c697bf932a3ec403d8b34471d16cfb0438b89c 100644
+--- a/src/tools/exponentialLog/ExponentialLogBridge.jsx
++++ b/src/tools/exponentialLog/ExponentialLogBridge.jsx
+@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
+ import usePersistentToolState from '../shared/usePersistentToolState.js';
+ import ToolShell, { Panel, ToolGrid, ResultPill, TaskCard, HintPanel } from '../shared/ToolShell';
+ import CoordinatePlane from '../shared/CoordinatePlane';
+-import { roundForScreen } from '../shared/toolMath';
++import { screenNumberText } from '../shared/toolMath';
+ import useToolSubmission from '../shared/useToolSubmission';
+ import useReportToolWork from '../shared/useReportToolWork.js';
+ import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
+@@ -21,9 +21,7 @@ import { SubmitText } from '../shared/ToolRuntimeContext';
+ 
+ const inputStyle = { width: '100%', padding: 9, border: '1px solid var(--mm-tint-border)', borderRadius: 8, boxSizing: 'border-box' };
+ const actionStyle = { marginTop: 14, padding: '10px 16px', border: 0, borderRadius: 8, background: '#1a73e8', color: '#fff', fontWeight: 800, cursor: 'pointer' };
+-// 0.0000001, not the 1e-7 the language writes.
+-const plainDigits = (number) => Math.abs(number) < 1e-6 && number !== 0 ? number.toFixed(18).replace(/0+$/, '') : number;
+-const displayNumber = (value) => Number.isFinite(Number(value)) ? plainDigits(roundForScreen(value)) : 'undefined';
++const displayNumber = (value) => Number.isFinite(Number(value)) ? screenNumberText(value) : 'undefined';
+ 
+ const expSpecFromQuestion = (questionData = {}) => normalizeExponentialSpec(questionData.function || questionData.exponential || {
+   a: questionData.a ?? 1,
+diff --git a/src/tools/sequenceExplorer/SequenceExplorer.jsx b/src/tools/sequenceExplorer/SequenceExplorer.jsx
+index 774aaa5530b0463ed26f517a1af6acf5153df436..647e045da54871e40021b0d5eaaeb16276ad1821 100644
+--- a/src/tools/sequenceExplorer/SequenceExplorer.jsx
++++ b/src/tools/sequenceExplorer/SequenceExplorer.jsx
+@@ -6,7 +6,7 @@ import './SequenceExplorer.css';
+ import useMathUndoHistory, { questionUndoResetKey } from '../../platform/workView/useMathUndoHistory.js';
+ import ToolShell, { Panel, ToolGrid, ResultPill, TaskCard, HintPanel } from '../shared/ToolShell';
+ import CoordinatePlane from '../shared/CoordinatePlane';
+-import { round } from '../shared/toolMath';
++import { screenNumberText } from '../shared/toolMath';
+ import useToolSubmission from '../shared/useToolSubmission';
+ import useReportToolWork from '../shared/useReportToolWork.js';
+ import { gradeToolCheck } from '../shared/sharedToolGrading.js';
+@@ -47,7 +47,7 @@ import { PublishFigureReading } from '../../platform/language/figureReadings.js'
+  */
+ const inputStyle = { width: '100%', padding: 9, border: '1px solid var(--mm-tint-border)', borderRadius: 8, boxSizing: 'border-box' };
+ const actionStyle = { marginTop: 14, padding: '10px 16px', border: 0, borderRadius: 8, background: '#1a73e8', color: '#fff', fontWeight: 800, cursor: 'pointer' };
+-const numberText = (value) => `${round(value, 4)}`;
++const numberText = screenNumberText;
+ 
+ const graphBounds = (values = []) => {
+   const finite = values.filter(Number.isFinite);
+diff --git a/tests/tools/sequenceExplorerSmallValues.test.mjs b/tests/tools/sequenceExplorerSmallValues.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a84c347fffe86fb6631569834d40e24582833e46
+--- /dev/null
++++ b/tests/tools/sequenceExplorerSmallValues.test.mjs
+@@ -0,0 +1,76 @@
++// The Sequence Explorer allowed 0.01 either way however small the term, so 0 was the 8th term of 1, 1/2, 1/4, ... (1/128).
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { tmpdir } from 'node:os';
++import { join } from 'node:path';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++import grader from '../../functions/shared/serverGrading/tools/sequenceExplorer.mjs';
++import { gradeWorkWithGrader } from '../../functions/shared/serverGrading/toolWorkGrading.mjs';
++import { screenNumberText } from '../../functions/shared/toolMath/shared/toolMath.mjs';
++
++const HALVES = { kind: 'geometric', first: 1, ratio: 0.5 };
++const marksOf = (question, work) => Object.fromEntries(gradeWorkWithGrader({ grader, question: { type: 'sequenceExplorer', ...question }, work }).parts.map((part) => [part.id, part.isCorrect]));
++const term = (sequence, targetN, typed) => marksOf({ mode: 'analyze', sequence, targetN }, { termAnswer: typed }).term;
++
++test('a small term is right only near its own size, and never as 0', () => {
++  for (const typed of ['1/128', '0.0078125', '0.0078', '0.008']) assert.equal(term(HALVES, 8, typed), true, typed);
++  for (const typed of ['0', '0.01', '0.017', '-0.001']) assert.equal(term(HALVES, 8, typed), false, typed);
++  assert.equal(term({ kind: 'geometric', first: 1, ratio: 0.1 }, 12, '0'), false, 'a product is not zero, however small');
++  for (const [typed, right] of [['16', true], ['16.009', true], ['16.02', false], ['1/3', false]]) assert.equal(term({ kind: 'geometric', first: 1, ratio: 2 }, 5, typed), right, typed);
++  for (const [typed, right] of [['1/3', true], ['0.33', true], ['0.35', false]]) assert.equal(term({ kind: 'geometric', first: 1, ratio: 1 / 3 }, 2, typed), right, typed);
++  // 1/15 is the 2nd term of 1/5, 1/15, ...: 0.07 is exactly a twentieth off.
++  for (const [typed, right] of [['0.07', true], ['0.0701', false], ['0.0634', true], ['0.0633', false]]) {
++    assert.equal(term({ kind: 'geometric', first: 0.2, ratio: 1 / 3 }, 2, typed), right, typed);
++    assert.equal(term({ kind: 'geometric', first: -0.2, ratio: 1 / 3 }, 2, `-${typed}`), right, `-${typed}`);
++  }
++});
++
++test('a term that is zero still takes 0, also when a subtraction leaves a little', () => {
++  assert.equal(term({ kind: 'arithmetic', first: 6, difference: -2 }, 4, '0'), true);
++  assert.notEqual(0.3 + 3 * -0.1, 0);
++  assert.equal(term({ kind: 'arithmetic', first: 0.3, difference: -0.1 }, 4, '0'), true);
++  assert.equal(term({ kind: 'geometric', first: 5, ratio: 0 }, 3, '0'), true);
++  assert.equal(marksOf({ mode: 'compare', left: HALVES, right: HALVES, compareN: 3 }, { relation: 'equal', difference: '0' }).difference, true);
++});
++
++test('the table, the missing term, the last term, the sum, the change and the first term read a small value the same way', () => {
++  const tiny = { kind: 'geometric', first: 0.004, ratio: 0.5 };
++  assert.equal(marksOf({ mode: 'missingTerm', sequence: tiny, missingIndex: 3 }, { termAnswer: '0' }).term, false);
++  assert.equal(marksOf({ mode: 'missingTerm', sequence: tiny, missingIndex: 3 }, { termAnswer: '0.001' }).term, true);
++  const sum = { mode: 'partialSum', sequence: tiny, sumN: 3 };
++  assert.deepEqual(marksOf(sum, { lastTerm: '0', sumAnswer: '0' }), { 'last-term': false, sum: false });
++  assert.deepEqual(marksOf(sum, { lastTerm: '0.001', sumAnswer: '0.007' }), { 'last-term': true, sum: true });
++  const table = { mode: 'fullBridge', sequence: tiny, displayCount: 4, studentActions: ['buildSequenceTable'] };
++  assert.equal(marksOf(table, { tableValues: ['0', '0', '0', '0'] }).table, false);
++  assert.equal(marksOf(table, { tableValues: ['0.004', '0.002', '0.001', '0.0005'] }).table, true);
++  const slow = { mode: 'analyze', sequence: { kind: 'arithmetic', first: 2, difference: 0.001 }, targetN: 3 };
++  assert.equal(marksOf(slow, { changeAnswer: '0' }).change, false);
++  assert.equal(marksOf(slow, { changeAnswer: '0.001' }).change, true);
++  const rule = { mode: 'ruleBridge', sequence: { kind: 'geometric', first: 0.001, ratio: 2 } };
++  assert.equal(marksOf(rule, { recursiveFirst: '0' })['recursive-first'], false);
++  assert.equal(marksOf(rule, { recursiveFirst: '0.001' })['recursive-first'], true);
++});
++
++test('the tool prints small terms so that a copied one is right', async () => {
++  assert.equal(screenNumberText(10 ** -7), '0.0000001');
++  const server = await createServer({
++    root: process.cwd(), configFile: false, appType: 'custom', logLevel: 'error',
++    cacheDir: join(tmpdir(), 'mathmaster-vite-ssr'), server: { middlewareMode: true, hmr: false, ws: false },
++  });
++  try {
++    const { default: Explorer } = await server.ssrLoadModule('/src/tools/sequenceExplorer/SequenceExplorer.jsx');
++    const sequence = { kind: 'geometric', first: 1, ratio: 1 / 9 };
++    const page = renderToStaticMarkup(React.createElement(Explorer, { questionData: { type: 'sequenceExplorer', mode: 'analyze', sequence, targetN: 7 } }));
++    const cells = [...page.matchAll(/<td[^>]*>([^<]*)<\/td>/g)].map((match) => match[1]);
++    assert.ok(cells.includes('0.0001524'), cells.join(' '));
++    cells.filter((cell) => Number(cell) > 0 && Number(cell) < 0.1).forEach((cell) => {
++      const n = [2, 3, 4, 5, 6, 7].find((at) => Math.abs(Number(cell) / (1 / 9) ** (at - 1) - 1) < 0.001);
++      assert.ok(n, `${cell} is a term to four figures`);
++      assert.equal(term(sequence, n, cell), true, cell);
++    });
++  } finally {
++    await server.close();
++  }
++});

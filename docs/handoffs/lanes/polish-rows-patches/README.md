@@ -293,6 +293,31 @@ Run through each tool's own server grader on main `91a552ff0ea1`:
 
 On main, a try is used when one box is empty (or "2/") and the rest are filled, in: composition, inverse, function investigation, transformations (match and anchor), the inequality's own point, and the function builder. Found by audit ten, given to this lane (December 24). The Geometry and new courses lanes have the same question for the new tools, so one answer covers all. The new courses lane is making the list. **No code until the owner answers.**
 
+## On main after polish set A (tree `3641bbfb520f`)
+
+The order after #992: #990, #991, #992, LATE-ANSWERS-ON-RESULTS, #955, #960, #962, polish set A. Rebuilt here step by step; all seven trees are the integrator's.
+
+**Two patches need a join, each in one ledger file only.** No program or test line differs.
+
+| Patch | Use instead | Sum | The file |
+|---|---|---|---|
+| Rows 533 and 534 | `ROW-533-534-AFTER-SET-A.patch` | `834e9190f524` | `src/MathInput.jsx.json` |
+| Row 546, on it | `ROW-546-AFTER-SET-A.patch` | `29e1c374211f` | the same |
+| Sequence, before the rows | `ROW-SEQUENCE-SMALL-VALUES-AFTER-SET-A.patch` | `4d3163150840` | `src/tools/sequenceExplorer/SequenceExplorer.jsx.json` |
+| Sequence, after the rows | `ROW-SEQUENCE-SMALL-VALUES-AFTER-ROWS-AFTER-SET-A.patch` | `c757a6ba7cd5` | the same |
+
+Everything else applies unchanged. Trees, each on the one before it:
+
+- **Rows first:** 533 and 534 `2ee24fbfe9ca`, 546 `23c55d0d2791`, 549 `8b1530318187`, 554 `c914262669a3`, 555 `27f981df2bef`, 556 `2a044f38e5fb`, 412 laptop `1876c6c1b42a`; then the `AFTER-ROWS` cuts: bridge `c68e4b1d8469`, sequence `0cac36e32b5a`, polynomial `d495e8e237ba`, investigation `90e449d0ce60`, parabola `7f7c8e2da47a`, complex plane `1ea9ef33b659`, inverse `ddf6c3e9b10e`, transformations `3bd55369ed79`, sign analyzer `4175790be700`, systems `9c8f251b9b27`.
+- **Small values first:** bridge `0145d76ce9ef`, sequence `52c3426bd6f9`, polynomial `f19f92a9bfe1`, investigation `6f9e9fd65153`, parabola `1295286458df`, complex plane `77247efacb45`, inverse `bb7c892ad1ac`, transformations `d6e1d1886fab`, sign analyzer `64870909d2e1`, systems `b2e668d272f9`.
+- **Alone on set A:** 549 `6b442de592f9`, 554 `83d8926521a3`, 555 `d044e9f266a9`, 556 `91055b762b36`, 412 laptop `96af151827e1`, systems `fca34a7952d1`.
+
+The ledger exits 0 at each step. Rows 533, 534 and 546 share one record, so 546 is checked from below 533. Lint 0 and 2,100 of 2,100 tool tests on `9c8f251b9b27`. No full suite on these trees.
+
+**After new courses' six patches** (`after-set-a/`): row 549 also needs the known join (`sameValueAsProducts` in `answerEquivalence.mjs`, and its ledger file). The other patches apply as above.
+
+**Test names removed by these patches: none.** Counted as lines that start with `test(`, `it(` or `describe(`.
+
 ## Small values in eight more tools: one patch each
 
 Seven tools marked 0 right for 0.008, and the systems workspace marked it right for 0.04. All cut for main `8397800f1` (tree `e27e20318380`). **Each waits for the owner's yes, by number. None has a switch. Each needs a Functions deploy, with or before Hosting.** Nothing stored is marked again.
