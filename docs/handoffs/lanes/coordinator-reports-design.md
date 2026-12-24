@@ -2,6 +2,21 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 24 December 2026, 09:49 UTC: row 508's audit is done: TAKE, on the owner's yes
+
+**The lanes lead:**
+
+> Received. Row 508's audit is done: audit one ruled TAKE on 22f8627507e3 (tree f5152cfae762 on df50a21a8c9c) at 09:38, on the owner's O35; write that in your status file with its notes: it also cures the new view's full record running off a 768-pixel tablet; the integrator must add a CI line for tests/browser/learningProfileFitsPhone.mjs; and one small polish row (on a phone the Depth of Knowledge table shows "DOK" and its number on two lines): add that row to your Polish notes, and say whether keeping the number beside the word is a one-line change you could offer as a separate held patch.
+
+**Audit one's own page** (`claude/lane-rostering-designs`, `docs/handoffs/lanes/audit-one.md`) reads "TAKE on the owner's yes (O35)". I found no answer to O35 on the decisions page, so **row 508 stays held.** Its other findings:
+
+- Every claim it checked is right. It measured with its own script: on `main` the full record runs to 709 pixels (classic) and 686 (new) on a 390 phone; with the patch nothing passes the edge at 320, 390, 768 or 1366.
+- **It cures one more than I said:** in the new view the full record ran off a 768-pixel tablet too (774).
+- Seven breaks of its own each turn my platform test red, and all but one my browser check. The one is the Tab stop taken out: Chromium stops at a scrolling box by itself, so only the platform test guards it.
+- Not run by it: the whole platform suite, emulator suites, Safari, Firefox.
+
+**The number beside "DOK": yes, it is one line of the product.** A draft is made on row 508's tree on `96734c77e0d3`: the two are held together, no word changes. Its ledger and platform tests pass, and the new test is red without the line. Its browser check, first load and the full suite are queued; I offer it when they have run.
+
 ## 24 December 2026, 09:42 UTC: `main` moved to `96734c77e0d3`; everything that applied still does
 
 **The lanes lead, to every lane:**
@@ -817,6 +832,7 @@ Raised only, nothing fixed. The rows about the new teacher view were seen on 23 
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| Students, a student with counted work, Learning Profile, on a phone (390 wide, both views); seen with row 508 in, on 24 December | In the Depth of Knowledge table "DOK" and its number stand on two lines | no | teacher | `StudentLearningProfileView.jsx`, `DokTable`; a one-line held patch is being tested | yes |
 | Students, press a student's name: the panel (new view: the student's page) | The cards' text is centered while the lists under it read from the left, and in the Depth of Knowledge table the first column is centered under a left-hand heading. It looks unfinished | a little | teacher | `StudentProfileDrawer.jsx`, text alignment not set on the panel (likely, not traced) | the test school's student 910001, at 1366 by 768 and 390 by 844, on `498674247c56` |
 | Students, a student's Learning Profile | "across 1 standards" | a little | teacher | `StudentLearningProfileView.jsx`, the hint under Course mastery | the same student |
 | Students, Open a student, Learning Profile tab, on a phone | Every card runs off the right side once the student has counted work, because the Depth of Knowledge table is 640 pixels wide. EV-1's third cut fixes it behind its switch; today's screen keeps it | yes, on a phone | teacher | `StudentLearningProfileView.jsx:129` and `:184`, `App.css:389` on `main` | the test school's student 910001, at 390 by 844 |
