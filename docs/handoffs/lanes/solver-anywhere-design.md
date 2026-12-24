@@ -27,7 +27,8 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 | Browser | 1 job asked, 1 ran, pass, on `45f9341d7e24` | 1 asked, 1 ran, pass, on `45f9341d7e24`; 38 asked, 38 ran, pass, on `60a4f37aa616`, old rig |
 | Click-through | - | not run on this cut |
 
-- **Neither set is READY.** Main moved again, to `0949942742b6`; nothing of ours has been tried on it.
+- **Neither set is READY.** On main `0949942742b6` (#990 to #993), only whether the files apply was tried (14:47): **3B needs a new cut; left so, by the lead's word** (no cut before the firm base, main after polish set A with #993, tree `62ee00308b54`). The other twelve and both letter files apply. No test was run there.
+- **The lead's rules since 14:46:** no full run for work that is not on `docs/handoffs/priority-list.md` (branch `claude/district-platform-phase2`); before anything new is built, a claim goes to the lead and the lead says it is posted; a lane with nothing on lines 1 to 3 stops.
 - **To resume, only on the lead's word:** try every patch on the newest main first (`$S/stack5.sh`, `$S/near-next.sh`). If main were still `8397800f19fe`, `bash $S/ci/chain18.sh` goes on from the 22nd emulator suite. `$S` is in the container and can be lost; the patches are all here.
 
 ## NEWEST MAIN: `8397800f19fe` (#988; 24 Dec, 13:08 UTC). The chain to use: `slice-patches/restack-8397800f/`
