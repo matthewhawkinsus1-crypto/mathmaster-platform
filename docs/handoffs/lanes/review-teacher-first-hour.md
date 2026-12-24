@@ -30,7 +30,9 @@ The first run on the six had 6 red and the run on main a few more, all in one st
 
 **First load, compressed, by content against `498674247c56`:** the six: sign-in 758 bytes fewer, student Home 773 fewer, teacher Home 779 fewer. The ten: 758, 773 and 695 fewer. No code is removed: the bundler folds three small sign-in files into the main one.
 
-**Still running on `93f41b6e27af`:** the 38 emulator suites, one at a time.
+**The 38 emulator suites of `full-platform-suite.yml`,** one at a time on the ten, tree `93f41b6e27af`, 02:19 to 03:22 UTC: **38 of 38 exit 0**, none skipped.
+
+**On the newest main, `60a4f37aa616`:** the sign-in journeys again on a built site, the six there (tree `0b3ab71eb609`), 03:28 UTC: **91 of 91.** The full suite and the emulator suites were not run again there: #965 and #966 meet these patches in one file, `src/auth/authService.js`, in other lines.
 
 **The other nine in the run:** 362 `sign-in-no-firebase-text`, `sign-in-numeric-error-code`, 364 `teacher-form-after-failed-sign-in`, 365 `slow-sign-in-way-on-over-925`, 363 `password-reset-no-connection`, 438 `grades-caught-up`, 451 `bell-schedule-save-words`, `assignment-panel-presence`, `step-keeps-the-cursor-over-926`.
 
@@ -756,10 +758,12 @@ No file the nine change was touched by any merge since `c9734b4b6bbe`, and none 
 
 **The list on `5083a3cd6aac`, read at 21:44 UTC 23 December.** With the ten patches together (tree `e67e8ea59e9b`), in CI's fonts, the 14 jobs nearest the patches all PASS, none red. 65 of the 79 are left. The container stopped the list at its two-hour limit with two jobs part-way (`browser-accessibility-ratchet`, `browser-accessibility-contrast-and-targets`), so neither has a verdict yet; the list was started again and keeps what passed. **Read at 23:56 UTC: 36 of 79 PASS, none red, 43 not run yet**; all the large-text, keyboard-sweep, focus and teacher sweep jobs are among the 36, and the two part-way at 21:44.
 
+**At 03:28 UTC: 65 of 79 PASS, 5 red, 9 not run.** The five are the two kinds below, `teams-family-emails` (red again when run again) and the four `forced-colours` jobs.
+
 **Correction, 24 December 02:56 UTC: two jobs of that list are red, and I had said none.** `student-teacher-journeys/teams-family-emails` went red at 01:26 and I missed it, because I read only the end of the log. Both are on the shared rig's list of reds that are main's own in this container, and neither touches these patches:
 
 - `teams-family-emails`: exit 9 from `teamsEmailPage.mjs` and `teamsReportCardPage.mjs`, with every check in them ok. The driver answers an outside address itself, inside the browser, and the rig's block cannot tell that from a real answer. Nothing got out.
-- `forced-colours/desktop`: one case of `forcedColorsSelfTest.mjs`, `math-fixed-colour`, light. The certification itself, `forcedColorsCertification.mjs`, passes. The shared rig's page puts it down, as likely, to a newer Chromium here than CI's; the same red was seen there on main alone. The other three `forced-colours` jobs will probably show it too.
+- `forced-colours/desktop`: one case of `forcedColorsSelfTest.mjs`, `math-fixed-colour`, light. The certification itself, `forcedColorsCertification.mjs`, passes. The shared rig's page puts it down, as likely, to a newer Chromium here than CI's; the same red was seen there on main alone. The other three `forced-colours` jobs were red by the same one case and nothing else (03:13 UTC).
 
 **So a real fault of that one kind (a formula that keeps its old color) would not show here.** CI is the word on it.
 
