@@ -28,7 +28,49 @@ Raised only; none of these holds a patch unless its row says so.
 | Classic Home, "Live classroom ready" | "Home is using the lightweight live roster so it does not keep every student's historical grade record in memory" | It describes how the page is built | Every teacher on Classic |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## The accessibility lane's finished merge of #928, after #958: TAKE, once one full run ends clean
+
+| File | sha256 | Base | Tree with it | Verdict |
+| --- | --- | --- | --- | --- |
+| `slice-patches/after-group-3/FINISHED-MERGE-928-AFTER-958.patch`, at `4ef126640` | `a357de9205a7` | #958's pushed branch, `660aea7dd4ea` | `e8dc70d42374` | TAKE once a full platform run on this tree has 0 failures. Mine is running |
+
+With the graphing calculator patch (`85092c2c0569`, #969) in as well, the tree is `45b6c5572fa3`, as the lane says.
+
+**Read:** across its 44 files, every added and removed line is the same as in the merge I passed on `498674247c56`. In `src/App.jsx` the two patches touch different places. Ledger exit 0; no workflow job lost.
+
+**The earlier cut** (`855e701f4c4a`) on main `60a4f37aa616`, without #958, gives `25922faa61f2`. TAKE, if the order changes.
+
+## Polish fixes, three files without row 196: TAKE, once the lane's full runs are clean
+
+`claude/lane-polish-fixes`, `slice-patches/if-196-stays-out/`. The owner chose the other lane's Weekly Path words, so row 196 is out. These replace the eighteen-patch file below, `landing-fourth/15`, and the eight files in `slice-patches/landing/`.
+
+| File | sha256 | Base tree | Tree with it | Verdict |
+| --- | --- | --- | --- | --- |
+| `13-SEVENTEEN-APPROVED-PATCHES` | `63a0d48ad3d6` | `aee02a257dd3` | `b382c548a8ed` | TAKE |
+| `15-OLDER-GROUPS` | `b7ee1ea53685` | `b382c548a8ed` | `0039f157f1c9` | TAKE, once the large-text walk passes |
+| `16-RIGHT-ANSWER-NO-STAMP` | `1c8fae4228cd` | `0039f157f1c9` | `1cca690d1291` | TAKE |
+
+**File 13** differs from the cut I passed only by row 196 leaving and one colour: the printed title now takes the page's own ink. The first cut failed `npm run audit:theme-colors`, and I had not run that check. The lane found it.
+
+**File 15** holds the same lines as the audited older groups, apart from what its README names. The four files joined by hand each keep both sides. Rows 34 to 36 and 147 are out. The "Skip to main content" link was tried in a browser: hidden on paper, unmoved on screen, and it comes into view when the keyboard reaches it.
+
+**File 16, what a student sees:** no large word over a right answer. Coming back to that question, a small green "Correct". Nothing is told where results are held.
+
+**Ran:** ledger exit 0 and no workflow job lost for each file. On file 15's tree with row 196 still in: lint, build and first load exit 0, and seven browser checks pass. On the last tree: six plain checks (theme colours, answer acceptance, authoring boundary, legacy source, accessibility, dark mode) exit 0 and the submit-and-finish journey passes.
+
+**Faults of mine:** seven of eight turn a test red. The one that does not is putting back the old words "(provisional pacing)" in Class pacing. Not owed.
+
+**Still running here:** the large-text walk, which caught the first skip-link fix, and the platform tests these files change. File 15 waits for the walk.
+
+**Not run by me:** the full platform suite and the tool tests on these trees.
+
+## Guides for leaders and families, fourth cut: TAKE
+
+`8876375055fe` at `ccb7d9a0d`, tree `a9e2ba5dd6a1` on `498674247c56`; on main `60a4f37aa616`, `4bd997f19ecf`. It makes the three changes owed below and nothing else. Its test passes 14 of 14 on that main. I did not repeat the lane's two planted cuts or its full run (22,561 pass, 0 fail). Owed: nothing.
+
 ## Eighteen approved patches in one file: TAKE, when the lane's full run is clean
+
+**Replaced** by the three files above.
 
 `claude/lane-polish-fixes` at `5e338f5c9`, `slice-patches/landing-third/13-EIGHTEEN-APPROVED-PATCHES.patch`.
 
@@ -109,7 +151,9 @@ Main now holds #901, #964, #925 and #926. Its tree is `74a92766b67d`, the one th
 
 **In the browser**, which the lane had not done: its own journey passes (eight students: read refused, answered, on its way). I also watched every change to the cells as the tab opens, at 1366 and 390 wide. They go from "…" to the answer or to "Unavailable", with no false "Unavailable" first and no sideways scroll. I did not drive changing the class while the tab is open.
 
-**Ran:** lint and ledger exit 0; its 12 tests pass. Of seven faults of mine, six are caught; the seventh is a colour only. **Not run by me:** the full platform suite on this tree (the lane reports 0 failures).
+**Full platform run on its tree, since then:** 22,581 tests, 22,579 pass, 0 fail, 2 skipped. **The words are settled:** the owner chose this patch's, plus "In progress" for a week partly done. A fourth cut is coming, and this third one should not land.
+
+**Ran:** lint and ledger exit 0; its 12 tests pass. Of seven faults of mine, six are caught; the seventh is a colour only. The full platform run is below.
 
 **Raised:** the teacher's first load grows by 8 bytes as downloaded (the lane's figure), which is the owner's rule to waive. A comment in `WeeklyPathControls.jsx` names the wrong file for `weeklyProgressState`; it is in `weeklyProgressWords.js`.
 
