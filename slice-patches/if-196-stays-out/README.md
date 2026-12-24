@@ -36,7 +36,8 @@ The base is tree `aee02a257dd3b645286c8ee3c0d2ba28f37d7177`.
 | File 17: ledger, browser check at three widths, the 40 tests that read the pretend server | Pass |
 | File 18: ledger, lint, color check, 102 related tests, its browser check (14 of 14) | Pass |
 | File 19: ledger, lint, 242 related tests, its browser check (fails on the old words) | Pass; first load unchanged |
-| Full platform run and plain checks with files 16 to 19 | Running, or waiting its turn |
+| Plain checks with files 16 to 19 (tree `dada1564dfa0`) | 20 of 21 exit 0. The ledger, run against the end of the twelve, is exit 1: see below |
+| Full platform run with files 16 to 19 | Waiting its turn |
 | Full platform run with file 16 | Waiting its turn |
 
 First load for file 16, against file 15: no change as written on any page.
@@ -44,5 +45,7 @@ First load for file 16, against file 15: no change as written on any page.
 ## The audit
 
 Audit nine, 24 December: **take** files 13 and 16; **take** file 15 (`studentShellLargeText.mjs` passed there, on the tree after file 16). All of them also wait for a full run with 0 failures: files 13 and 15 have theirs, file 16's is to come. **Take** file 17.
+
+**The ledger when several files land as one pull request.** Each file's ledger is exit 0 against the file before it. Against the end of the twelve, files 13 to 15 together give **exit 1**: both change one line in `DistrictAnalyticsView.jsx` and one in `StudentResponseInspector.jsx`, so two joined changes have no record and four old records are gone. The product code is right as it is. The landing cut must end with one ledger-only commit (`--write-pending --prune`, then box (a) for the joined lines) made against the main of the day. Tried on the side, it gives exit 0, both after the twelve and with the twelve in the same pull request.
 
 **At landing:** main now holds #966, and #958 is waiting. The product code joins by itself with both. Three ledger records need a join (`SignInAccess.jsx`, `TeacherHome.jsx`, `saveStatusModel.js`), so the set is cut again on the main of the day, and audit nine reads the joins.
