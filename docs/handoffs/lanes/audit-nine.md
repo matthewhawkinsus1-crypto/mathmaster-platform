@@ -30,6 +30,21 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Two patches on the main to come after set A, tree `62ee00308b54`: TAKE both
+
+I built that tree here and got the integrator's.
+
+| Patch | sha256 | Tree after it | Verdict |
+| --- | --- | --- | --- |
+| `A11Y-GROUP-1-FIX-NEW-VIEW-SCREENS` (F23, a class chosen while a page opens), cut again | `d6b134733968` | `7cb02b0717f6` | **TAKE.** The owner said yes (Q487) |
+| `LIVE-TILE-MATH`, a live tile shows maths as maths | `be740ea3d46d` | `1a9f8f31eb0c` | **TAKE, once a full run ends clean.** The owner said yes (Q347) |
+
+- **F23:** every program and test line is as in `5a9ea08d3ae4`, below. One ledger record was joined, both sides kept.
+- **Live tile:** the three joins keep both sides. Its browser check passes 2 of 2 here. Three faults of mine each turn a test red, among them a tile line that no longer wraps. Lint, build, first load and four plain checks exit 0; no workflow job lost.
+- **Raised only:** over the 10,276 distinct prompts in the repository's JSON files, cut as a tile cuts them, 6,357 had formula code before and 191 still show a command, such as `x\ge0` or a degree sign.
+- No test name is removed in either. Files 5 to 11, W, F23 and the live tile stack on that tree in this order: `96e992f7014d`, `2bd940ca52f6`, `444789deb16a`, `27547d2096a5`; ledger exit 0 across them.
+- **Set A's seven removed test names,** counted at the integrator's request: each was rewritten for changed behaviour, or went with the card or stamp it read. The TAKE stands. One line of test is asked for in the next cut: the held-feedback test should compare the whole screen. The screen itself is right.
+
 ## Polish files 5 to 11, with the owner's words: TAKE
 
 `claude/lane-polish-fixes` at `890023bf0`, `slice-patches/after-A/B-FILES-5-TO-11.patch`, sha256 `ef8d3cc98643`, seven commits after set A. It replaces set B (`dfdcc6c54d2a`), 8 (`48d28bc7f750`) and 9 (`00efe44a4a0d`), which no longer land.
@@ -62,7 +77,7 @@ On main `45f9341d7` (tree `91a552ff0ea1`), from `claude/lane-live-challenge-game
 
 **Ran:** the three sha256 and trees match; switch ledger, lint, build, first load and four plain checks exit 0; the built app is the same as main's, all 797 files; the full platform suite exit 0, 23,035 tests, 23,033 pass, 0 fail, 2 skipped. **Not run:** browser journeys, since the built app does not change.
 
-## Accessibility: a class chosen while a page opens (F23, both views): TAKE, with the owner's yes
+## Accessibility: a class chosen while a page opens (F23, both views): TAKE; cut again, above
 
 `slice-patches/after-group-3/A11Y-GROUP-1-FIX-NEW-VIEW-SCREENS.patch`, sha256 `5a9ea08d3ae4`, on main `45f9341d7` (tree `91a552ff0ea1`), giving tree `cae8af81a327`. It replaces `ac8ee0d23220`, which missed the Gradebook, `7ca65322cee2`, whose new test failed by chance, and `9e459ccb4226`, one line of test earlier. **TAKE.**
 
