@@ -2,6 +2,11 @@
 
 `HELD-GATE-RIDER-SWITCH-ON.patch`. **In no landing order. Applied only on the owner's own yes, by number.** Nothing here is applied to this branch's tree.
 
+**Second form, 24 December, 10:55 UTC**, asked by audit one: sha256 `708980559247ee6fa82171ccd36fa636d74a0edcbefa3f3c2e926bc52032fb87`, cut on main `96734c77e0d321606b80371dcf2bb1457fea74e2` over the whole stack with the join (tree `ea6e9f56687edd5683b06b0d3f3148f753142be2`); tree after it `3126d0f423b98947eb46140eb0a81a59e86c9e99`. The first form (`e3802c7d…`) is kept beside it and is not to be used.
+
+- **What changed:** in a window 500 pixels high or less, the picture beside the result took its full width whatever the tool's box, so the result's column could shrink to nothing. It now takes no more than 58%. One line of CSS, its record and note, and a new part, SHORT, in `tests/browser/gateRider.mjs`: one marked page is pulled through 250 sizes, 360 to 1366 wide and 320 to 500 high, and the result is never under 150 pixels or past the tool's edge. On the old rule it is red, 0 pixels at 470 by 480, 646 by 480 and 668 by 500 among them.
+- **What ran on it:** this tool's page 831 of 831, the real app 341 of 341, ledger 0, the ledger-order test 14 of 14. **Running:** the platform, tools and plain suites, and the same 20 browser jobs on rig ea9fbd901. What stands below under "What ran" is the first form's.
+
 ## Questions first. Each is a part of the patch that can be taken out
 
 1. **For the integrator: one written decision on which of the tool's fields a student's device may hold.** Its own hunk, in `tests/platform/assignmentKeySplitCoverageGate.test.mjs`, marked "FOR THE INTEGRATOR TO DECIDE". Taken out, one test there goes red, and nothing else.

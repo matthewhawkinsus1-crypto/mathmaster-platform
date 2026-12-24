@@ -71,7 +71,7 @@ index 59549ae4c..ce539b6a6 100644
  {"key":"d3191c27c41728ba","at":"+1,21 (added)","box":"b","what":"New file: the student's track in words for View Student Work, called only in the switched branch. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
  ]
 diff --git a/docs/plans/switch-ledger/notes/gate-rider.md b/docs/plans/switch-ledger/notes/gate-rider.md
-index ceeff1be1..e33b232d1 100644
+index ceeff1be1..b406caf0b 100644
 --- a/docs/plans/switch-ledger/notes/gate-rider.md
 +++ b/docs/plans/switch-ledger/notes/gate-rider.md
 @@ -31,3 +31,7 @@ On the server, the only line that runs while the switch is off is the hold in `s
@@ -81,7 +81,7 @@ index ceeff1be1..e33b232d1 100644
 +
 +## Switched on (held: only on the owner's yes)
 +
-+One row is box **a**: the constant, turned on. Every other line of that change stands behind the same switch. The tool gets a Work View of its own; its loader moves into `toolRegistry.js`, inside the switched branch, where three gates read it; the teacher's note names the button that shows the polynomial; the inspector writes a saved track as the polynomial. A drag in the picture belongs to the peg or the track that is held, marked as the mouse's second way to what the steppers do by key: with the switch on, CI's keyboard sweep counts a drag that says nothing of a keyboard. The gates' words stand on a plate of the paper's colour, so the track passes behind them, and a peg is an outline with its number in the same colour, so that it reads on the peg and on the page: CI's contrast review compares it with both. The files tests read (the draft sweep, the Enter survey, the grading coverage document) are made again with the switch on. The off state is still held, by the same tests as before, with the switch set off in their own process (`tests/platform/helpers/gateRiderOff.mjs`), so that turning it off again is known to work.
++One row is box **a**: the constant, turned on. Every other line of that change stands behind the same switch. The tool gets a Work View of its own; its loader moves into `toolRegistry.js`, inside the switched branch, where three gates read it; the teacher's note names the button that shows the polynomial; the inspector writes a saved track as the polynomial. A drag in the picture belongs to the peg or the track that is held, marked as the mouse's second way to what the steppers do by key: with the switch on, CI's keyboard sweep counts a drag that says nothing of a keyboard. The gates' words stand on a plate of the paper's colour, so the track passes behind them, and a peg is an outline with its number in the same colour, so that it reads on the peg and on the page: CI's contrast review compares it with both. In a short window the picture takes no more than 58% of the tool's width: before, the result's column beside it could shrink to nothing (audit one, 24 December). The files tests read (the draft sweep, the Enter survey, the grading coverage document) are made again with the switch on. The off state is still held, by the same tests as before, with the switch set off in their own process (`tests/platform/helpers/gateRiderOff.mjs`), so that turning it off again is known to work.
 diff --git a/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json b/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
 index bc78920cc..33ba3037a 100644
 --- a/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
@@ -113,13 +113,15 @@ index e1c8bf073..e27a2757c 100644
 +{"key":"c1d7766fcd4c56e8","at":"+1","box":"b","what":"The picture's own parts: a drag belongs to the peg or the track that is held, marked as the mouse's second way to what the steppers do; the gates' words stand on a plate; a peg is an outline with its number in the same colour. Behind GATE_RIDER: nobody meets it until the one (a) row of functions/shared/gateRiderSwitch.mjs turns the switch on (notes/gate-rider.md, Switched on)."}
  ]
 diff --git a/docs/plans/switch-ledger/src/tools/gateRider/gateRider.css.json b/docs/plans/switch-ledger/src/tools/gateRider/gateRider.css.json
-index c2556c884..22ff33659 100644
+index c2556c884..fbb959815 100644
 --- a/docs/plans/switch-ledger/src/tools/gateRider/gateRider.css.json
 +++ b/docs/plans/switch-ledger/src/tools/gateRider/gateRider.css.json
-@@ -1,3 +1,7 @@
+@@ -1,3 +1,9 @@
  [
 -{"key":"f4e9d63eca90f859","at":"+1,188 (added)","box":"b","what":"New file of the tool itself, reached only through the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++{"key":"38538bd021885f09","at":"+179,2","box":"b","what":"In a short window the picture takes no more than 58% of the tool's width, so that the result beside it always has room. Behind GATE_RIDER: nobody meets it until the one (a) row of functions/shared/gateRiderSwitch.mjs turns the switch on (notes/gate-rider.md, Switched on)."},
 +{"key":"844b7ba646735cf6","at":"+10,0","box":"b","what":"The look of the same parts: the words' plate and the outlined pegs. Behind GATE_RIDER: nobody meets it until the one (a) row of functions/shared/gateRiderSwitch.mjs turns the switch on (notes/gate-rider.md, Switched on)."},
++{"key":"abced4e28122bdcc","at":"+184","box":"b","what":"In a short window the picture takes no more than 58% of the tool's width, so that the result beside it always has room. Behind GATE_RIDER: nobody meets it until the one (a) row of functions/shared/gateRiderSwitch.mjs turns the switch on (notes/gate-rider.md, Switched on)."},
 +{"key":"e0e86fbdd3b6d882","at":"+64,3","box":"b","what":"The look of the same parts: the words' plate and the outlined pegs. Behind GATE_RIDER: nobody meets it until the one (a) row of functions/shared/gateRiderSwitch.mjs turns the switch on (notes/gate-rider.md, Switched on)."},
 +{"key":"f4e9d63eca90f859","at":"+1,188 (added)","box":"b","what":"New file of the tool itself, reached only through the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
 +{"key":"f869b77ac30308ed","at":"+62","box":"b","what":"The look of the same parts: the words' plate and the outlined pegs. Behind GATE_RIDER: nobody meets it until the one (a) row of functions/shared/gateRiderSwitch.mjs turns the switch on (notes/gate-rider.md, Switched on)."},
@@ -378,7 +380,7 @@ index 20dc0d6a0..4c3f08368 100644
          );
        })}
 diff --git a/src/tools/gateRider/gateRider.css b/src/tools/gateRider/gateRider.css
-index 44d76f422..387d378c7 100644
+index 44d76f422..ad59767db 100644
 --- a/src/tools/gateRider/gateRider.css
 +++ b/src/tools/gateRider/gateRider.css
 @@ -8,7 +8,6 @@
@@ -411,6 +413,21 @@ index 44d76f422..387d378c7 100644
  .mm-gate-rider .gr-cart { fill: var(--mm-primary); stroke: var(--mm-graph-bg); stroke-width: 1.5; pointer-events: none; }
  .mm-gate-rider .gr-cart[data-stopped='true'] { fill: var(--mm-error-text); }
  
+@@ -176,11 +176,12 @@
+   .mm-gate-rider .gr-result { grid-row: 2; }
+   .mm-gate-rider .gr-controls { grid-column: 1; grid-row: 3; }
+ }
+-/* A phone on its side: too short for the picture with the result under it, so the result goes beside it. */
++/* A phone on its side: too short for the picture with the result under it, so the result goes beside it.
++   The picture takes no more than 58% of the tool's width, or the result's column could shrink to nothing. */
+ @media (max-height: 500px) {
+   .mm-gate-rider { --gr-height: clamp(150px, calc(100dvh - 226px), 560px); }
+   @container (min-width: 26em) and (max-width: 42em) {
+-    .mm-gate-rider { grid-template-columns: calc(var(--gr-height) * 640 / 384) minmax(0, 1fr); }
++    .mm-gate-rider { grid-template-columns: min(calc(var(--gr-height) * 640 / 384), 58%) minmax(0, 1fr); }
+     .mm-gate-rider .gr-result { grid-column: 2; grid-row: 1; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+     .mm-gate-rider .gr-result > :nth-child(n) { grid-column: 1; grid-row: auto; }
+     .mm-gate-rider .gr-controls { grid-column: 1 / span 2; grid-row: 2; }
 diff --git a/src/tools/gateRider/gateRiderToolLoader.js b/src/tools/gateRider/gateRiderToolLoader.js
 index cc5f20912..171e34753 100644
 --- a/src/tools/gateRider/gateRiderToolLoader.js
@@ -498,10 +515,53 @@ index e98a5db17..2baf8e241 100644
  });
  
 diff --git a/tests/browser/gateRider.mjs b/tests/browser/gateRider.mjs
-index fd4855cfa..075566d57 100644
+index fd4855cfa..9772533a8 100644
 --- a/tests/browser/gateRider.mjs
 +++ b/tests/browser/gateRider.mjs
-@@ -325,7 +325,8 @@ const paint = (page) => page.evaluate((selector) => {
+@@ -17,6 +17,7 @@
+  *   RIDE      the cart stops at the first gate missed; it can be skipped; still under reduced motion
+  *   FIT       the picture and every control are between the app's bars before
+  *             Submit, and the result and picture after it, in three themes
++ *   SHORT     in every short window, of any width, the result has room to be read
+  *   THEMES    contrast of the pegs, gates and track; forced colours
+  *   WORDS     what a screen reader is given: names, values, the live region, the picture
+  *   DRAFT     the track comes back after a reload; a damaged draft does not break it
+@@ -314,6 +315,34 @@ for (const [theme, query] of [['light', ''], ['dark', '&theme=dark'], ['high con
+ }
+ }]);
+ 
++/* --------------------------------------------------------------------- SHORT */
++// A phone on its side, or a laptop's window pulled low. The result stands beside the picture there, and once its
++// column could shrink to nothing: a letter a line (audit one, 24 December). So one marked page is pulled through
++// every size, and the narrowest the result ever gets is looked at.
++sections.push(['SHORT', async () => {
++  const { page, close } = await open('item=two&shell=app');
++  await step(page, 'peg-1', 'up').click();
++  await submitButton(page).click();
++  await settled(page);
++  const tight = [];
++  let beside = 0;
++  for (let width = 360; width <= 1366; width += width < 760 ? 22 : 101) {
++    for (let height = 320; height <= 500; height += 20) {
++      await page.setViewportSize({ width, height });
++      const at = await page.evaluate((selector) => {
++        const box = (name) => document.querySelector(`${selector} ${name}`).getBoundingClientRect();
++        const [picture, result, tool] = [box('.gr-picture'), box('.gr-result'), document.querySelector(selector).getBoundingClientRect()];
++        return { result: Math.round(result.width), beside: result.left >= picture.right - 1, inside: picture.right <= tool.right + 1 && result.right <= tool.right + 1 };
++      }, TOOL);
++      if (at.beside) beside += 1;
++      if (at.result < 150 || !at.inside) tight.push(`${width} by ${height}: ${at.result}px${at.inside ? '' : ', past the edge'}`);
++    }
++  }
++  ok(beside >= 20, `the sizes looked at include the layout with the result beside the picture (${beside})`);
++  equal(tight, [], 'the result is never narrower than 150px, nor past the edge of the tool');
++  await close();
++}]);
++
+ /* -------------------------------------------------------------------- THEMES */
+ sections.push(['THEMES', async () => {
+ const luminance = ([r, g, b]) => { const f = (v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+@@ -325,7 +354,8 @@ const paint = (page) => page.evaluate((selector) => {
    const of = (name, property) => rgb(getComputedStyle(tool.querySelector(name))[property]);
    return {
      paper: rgb(getComputedStyle(tool.querySelector('.gr-picture')).backgroundColor), earth: of('.gr-earth', 'fill'),
@@ -511,7 +571,7 @@ index fd4855cfa..075566d57 100644
      gate: of('.gr-gate', 'stroke'), track: of('.gr-track', 'stroke'), words: of('.gr-gate-words', 'fill'),
      names: [1, 2, 3].map((peg) => of(`[data-gate-rider-stepper="peg-${peg}"] .gr-name`, 'color')), panel: rgb(getComputedStyle(tool.closest('.mathmaster-tool-shell')).backgroundColor),
    };
-@@ -333,13 +334,15 @@ const paint = (page) => page.evaluate((selector) => {
+@@ -333,13 +363,15 @@ const paint = (page) => page.evaluate((selector) => {
  for (const [theme, query, media] of [['light', '', {}], ['dark', '&theme=dark', {}], ['forced colours', '', { forcedColors: 'active' }]]) {
    const { page, close } = await open(`item=two&shell=app${query}`, { media });
    const seen = await paint(page);
