@@ -41,6 +41,11 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-24 10:13 UTC: this lane's scripts closed against an empty list of tests
+
+- Three of this lane's own scripts could have run every test file in the tree if a computed list came back empty: two "tests near the change" runs and the emulator helper. The saved logs of the two plain ones show only their short lists ran (448, 449 and the 99-file list).
+- All three now stop unless at least one name is given and every name is a file. The two plain ones also refuse the integration and emulator suites. Tried with an empty list, a name that is no file, an integration test and a real list: they stop, stop, stop and run.
+
 ## 2026-12-24 09:43 UTC: every patch tried on the new main `96734c77e0d3` (tree `445bad634391`, not green yet when tried)
 
 | Row | sha256 | Applies unchanged | Tree on `96734c77e0d3` | Ledger, ledger test and own tests |
