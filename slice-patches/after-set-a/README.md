@@ -2,6 +2,10 @@
 
 For the integrator's order of 24 December, 14:00 UTC: #990, #991, #992, LATE-ANSWERS-ON-RESULTS, #955, #960, #962, polish set A. That main is tree `3641bbfb520fb8cff0e87d966d0197e6cc8bc3b7`; I built it from its parts and got the same. My three joins needed nothing by hand (`b2cea8fbc7a7` after #962).
 
+**Ready to merge, each in its turn (15:55 UTC, 24 December).** The full suite is clean on the firm base with all ten (`1ce4eaa2e80f`): 23,321 pass, 0 fail, 2 skipped. The owner's yes: Q497 (row 459), Q498 (Test tiles, plain words during a Test, and rows 663 and 664).
+
+**Ledger, one patch at a time.** Each patch exits 0 against the one before it. From the firm base in one step, Test tiles and rows 663/664 exit 1 with 5 hunks without a box: Test tiles rewrites lines row 459 adds, and the two together make hunks neither has alone. So Test tiles goes in its own pull request, opened after row 459 is on main; no box is missing.
+
 **The firm base (the integrator, 24 December) is `62ee00308b54`: main after set A, with #993 in.** All ten files apply on it in order, and give the trees under "New trees". They are at place 5 of the landing order, after teacher Home 01 to 08, whose files 01 and 06 share `TeacherHome.jsx`, `NewTeacherHome.jsx` and `TeacherWorkspace.jsx` with row 459, Test tiles, rows 663 and 664 and "Your school". One check of those is due when 01 and 06 are on main; nothing is cut again before then.
 
 | Patch (`slice-patches/after-set-a/`), in order | sha256 | Tree after it | What had to be joined |
