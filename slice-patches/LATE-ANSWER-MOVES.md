@@ -1,0 +1,51 @@
+# LATE-ANSWER-MOVES
+
+An answer that arrived after the close waits for a teacher. When its student changed class, nobody could count or
+decline it. Now it goes with the student: to the teacher of the class they are in now, and to the administrator
+when they are in none. The owner said yes to this rule (Q450). **Box (a).** It also stops a second Enter from
+confirming "Do not count" (row 581). **Box (d).** Merging needs the owner's yes by number.
+
+![To review on a phone, with one answer from a student's earlier class](../docs/handoffs/lanes/blank-submit/late-answer-moves.png)
+
+| | |
+| --- | --- |
+| Base | tree `1429c922c794c39a8c3726fc8ee51272476b7469`: main `df50a21a8` with #928, then #954, then the ten former-teacher files |
+| Tree after it | `f50b78f87f1bc5fc584900593b135b2518621f16` |
+| sha256 | `c75317c727c7e7fefaed5d505fca2e1231cf30b6a282d191a41023f76c080482` |
+| Switch ledger | clean, measured from that base |
+
+## What changes
+
+- **List and decide** go by the student's class now, read each time. Nothing stored is moved, so answers already
+  waiting are covered. No new index, collection or rule.
+- **A former teacher** sees and decides nothing, even from an old page. The class is checked again in the
+  transaction that decides, so a move at that moment decides nothing.
+- **The administrator alone** sees answers of students in no class, in a class that no longer exists, or in a class
+  with no teacher. An administrator who teaches no class now gets the list too, in both views.
+- **Counting** uses the class the answer was held in: who was given the assignment, its open sections, the
+  question's version, an extra DOL try. A Practice Pass used in either class excuses Practice.
+- **Lists are read to their end** (up to 3,000 answers for each class or group of 30 students, and it says so when
+  it stops), so answers that left with their students cannot hide the ones that stay.
+- **Do not count:** focus goes to Cancel, a held Enter or a double click answers nothing, Cancel gives focus back,
+  and after a decision focus goes to the line that says what was decided.
+- In the former-teacher files, `list` had a filter by who teaches the student now. This rule replaces it there.
+  That lane's test of it stays.
+
+## Checks
+
+- Real sign-ins against the real functions (`tests/integration/callableBoundaries/lateArrivals.test.mjs`): 29 of 29.
+  Before the fix, on main, 8 of the tests for a move failed for the reasons above.
+- Eleven faults planted one at a time in the server's rule: each is caught by at least one test.
+- Browser, today's `newTeacherViewParityJourneys.mjs`: `late`, `lateAdmin` and `held` pass at 1366x768 and 390x844,
+  light and dark. With the old buttons, `late` fails: focus is on "Yes, do not count".
+- `tests/platform/lateArrivals.test.mjs` 12 of 12. Lint 0.
+- **Under way:** the full platform suite, the other emulator suites, and the first-load bytes on this tree.
+
+## Limits
+
+- A student in an archived class: the answer waits and nobody is shown it until the student is moved.
+- A student with no roster row (the old id of a merged account): the same.
+- The page sends its own students' ids; the server checks each. A student the page has not loaded is missing from
+  the list until it has. Reading the roster on the server would cost a read for each student each time.
+- HOME-SAYS-LATE-ANSWERS-WAIT must be cut again on this: its count on Home asks by class only, so it would leave
+  out answers that came with a student.

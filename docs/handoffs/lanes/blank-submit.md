@@ -5,6 +5,9 @@ owner's own yes before it merges: Submit is closed until something is entered
 (BLANK-SUBMIT-SPENDS-NO-TRY), and five tools say different words after a miss
 (TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE). Neither has one yet.**
 
+**First now: [LATE-ANSWER-MOVES](../../../slice-patches/LATE-ANSWER-MOVES.md)** (Q450 and row 581), cut on main after
+#928, #954 and the former-teacher files. With audit seven; its full run is under way.
+
 **24 December 2026: the four patches are cut again on main `60a4f37aa616`.** The owner said the first goes first
 (Q375); each merge is a later question.
 
