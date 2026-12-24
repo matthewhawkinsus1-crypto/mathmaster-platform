@@ -525,3 +525,42 @@ change without dropping a test. The page is `docs/audits/2026-12-23-ci-queue.md`
 
 Nothing is on main. Each reaches main only as a pull request the integrator opens on the owner's
 yes; the queue patch changes a workflow, and the counts patch needs a Functions deploy to count.
+
+## 15. The night of 23 to 24 December 2026: five more patches and one resolution
+
+Each patch has a page beside it in `slice-patches/` with its sha256, base, tree
+and checks. What is below is only what the pages do not say.
+
+| patch | what | state at 03:55 UTC, 24 December |
+| --- | --- | --- |
+| `stage4-resize-check-waits-for-settled-state-2` | Stage 4's resize check waits for the tool's state to stop changing, bounded | audit four: TAKE. The first cut (no `-2`) is superseded: do not take it |
+| `teacher-journey-stop-names-step-and-locator` | a stopped journey in the district-id drivers names step, line, locator, picture | with audit four; lands as a tests-only pull request (Q288) |
+| `district-id-job-keeps-pictures-on-failure` | one upload step on failure in the district-id job | owner said yes (Q402); waits for audit four |
+| `tests-refuse-outside-connections` | the guard: no platform test reaches outside this machine | with audit four; owner asked as Q414 |
+| `workflow-test-runs-load-the-guard` | the guard's flag on the five workflow steps that call `node --test` | with audit four; Q414. Stacks on the guard, never before it |
+| `pr953-keyboardSweep-resolved` | not a change: the resolution of #953's one conflict with main | for whoever merges main into #953 |
+
+Things learned that are not on a page:
+
+- **Settling must not hide a loss.** The first settle cut read a settled state
+  before the turn as well. Audit four showed that hides work lost within about
+  300 ms of an edit. Only the two readings after a resize are settled; the
+  reading before it stays a single read.
+- **The guard's first catch.** No test in the whole suite reaches out today
+  (measured). The emulator test in the accommodation-review job does: the Admin
+  SDK asks the cloud metadata address, 169.254.169.254, who it is. The suite
+  measurement missed it because that test is skipped without the emulator. The
+  integration suites under `tests/integration` use the same SDK and very likely
+  do the same; nobody has looked.
+- **Here everything leaves through a proxy on 127.0.0.1.** A measurement that
+  does not count that port as outside sees nothing. The guard counts it.
+- **Owed, small, for a later patch** (audit four): in the journey stop test, the
+  pattern that finds `findings.push` should be anchored to the start of its
+  line; a commented-out push passes today. Do it with the patch that brings the
+  other 22 files of `tests/browser/teacherWorkflow` onto `journeyStop.mjs`, which
+  the integrator wants only after the first five have proved themselves in CI.
+- **Not asked for yet:** three `package.json` scripts that workflows call run
+  `node --test` themselves and so are not guarded (`test:rules`,
+  `test:live-challenge`, `test:path-release`).
+- **#953** is still open and now conflicts with main. Until it merges, "CI queue"
+  fails at startup on main.
