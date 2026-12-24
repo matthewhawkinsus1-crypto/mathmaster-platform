@@ -70,6 +70,9 @@ The lines, each with `:not([class*='tw-'])` after `button`, `select` and `input[
 
 ## What it meets
 
-**`landing-five-to-twelve/` of `claude/lane-polish-fixes`:** none of its eight files applies to this main alone, with or without this set. After the set, no product file is among the clashes: they are ledger records, the workflow file and `pass3BrowserDriversInCi.test.mjs`. Files 1 and 5 share a record with this set (`TexasStandardsDashboard.jsx.json`, `StudentsRoster.jsx.json`).
+**`landing-five-to-twelve/` of `claude/lane-polish-fixes`:** none of its eight files applies to this main, with or without this set. Each was tried by itself, not one on the other.
+
+- **This set adds no product or test file to what clashes.** The files that do are the same on main alone: the workflow file and `pass3BrowserDriversInCi.test.mjs` in all eight; `NewTeacherHome.jsx` and `homeModel.js` in file 4; `AttendanceHistoryPanel.jsx` and `LiveAttendancePanel.jsx` in file 6.
+- **In the switch ledger** it shares a record with file 1 (`TexasStandardsDashboard.jsx.json`) and file 5 (`StudentsRoster.jsx.json`), and main has both records now too.
 
 **Alone, after it, these apply:** `STUDENT-ASSIGNMENTS-OPENS` (row 407) and `FAILURE-NOTICES-NOT-READ` (row 468), together tree `2c0c823d7e61`, ledger 0; and `RESPONSE-HISTORY-TIMES` (`991bfbd534cf`, row 97 in part, yes in group 2, line 44), which is in no landing file today.
