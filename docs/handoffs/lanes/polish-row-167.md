@@ -113,9 +113,15 @@ The bar patch is not in that file: it is in `MobileViewportContainer.jsx`. Besid
 
 All were applied with `git am` to a fresh checkout and gave these trees. Withdrawn: `a65e7964`, `ab7a3fc6`, `a801cfef`, `153c5979`, `dd0e1cd4` and, for the bell schedule, `bb009332`. Server functions: none. No rules, nothing under `.github/`.
 
-## The newest main, `498674247c56` (tree `74a92766b67d`, 00:53 on 24 December)
+## The newest main, `60a4f37aa616` (tree `65da90c03a85`, told 02:38 on 24 December)
 
-Three pull requests came in: #964, #925 and #926. **None of my patches is on main through them.** Main's own CI on it has not finished.
+**Every patch applies unchanged, same sha256, ledger 0 on each.** Trees: A `3dd98db1d2c5`, B `9d80ca9124a3`, Bell Schedule `20edea0b4539`; **A, B and the Bell Schedule `b9353954a176`**; the bar patch `2fb8b279fbca`; A, B, bar, L `136d296f52a4`; A, C `62dfe6b16a96`. `switchLedger` and the three patches' own platform tests: 23 of 23.
+
+**One file main changed is opened from the question screen:** `CalculatorPanel.jsx`, which now closes on Escape in the first moment after it opens. My patches touch none of it. By the lead's rule (02:38), after the present run I run on `b9353954a176` only the keyboard-and-names job, which holds both my verdict check and the calculator's keyboard check, and the six keyboard sweeps, whose driver main changed. Everything else stands on `498674247c56`, whose own CI is green: run 51477178190, 102 success, 0 failed, 3 skipped, as the lead read it.
+
+## The main these patches are tested on, `498674247c56` (tree `74a92766b67d`, 00:53 on 24 December)
+
+Three pull requests came in: #964, #925 and #926. **None of my patches is on main through them.** Main's own CI on it is green.
 
 | Patch | Here | Tree | Ledger |
 | --- | --- | --- | --- |
@@ -157,12 +163,12 @@ Three pull requests came in: #964, #925 and #926. **None of my patches is on mai
 | `closedVerdictChip.mjs`, A and B | 142 of 142 |
 | `bellSchedulePhone.mjs` | exit 0, all 7 settings |
 | B on a phone in the real app, 390 by 844 and 360 by 740, each with and without fewer things on the screen | the verdict is on the screen in all 4 |
-| Emulator suites, on `1a4a8507c236`, main `5083a3cd6aac` | 37 of 38; the red one runs again now |
-| 28 browser jobs | running after it |
+| Emulator suites, on `1a4a8507c236`, main `5083a3cd6aac` | **All 38 have passed.** 37 the first time; `line-graph-launch` was red once by the test's own transport, then passed 4 of 4 three times out of three, alone: twice with the patches, once on main without them. So that red was chance |
+| 28 browser jobs | running since 02:33 |
 
 **What runs where,** by the lead's rule of 00:55:
 
-- **The emulator suites have ended (01:44): 37 of 38 exit 0. One is red, `test:line-graph-launch:emulator`,** 2 of its 4 tests. The test itself says why: "test transport fault, not the product", a pretend device's connection died in the test's own transport during the class of 35; the second failure is its report, which found that round missing. **I do not count it as cleared on those words:** it runs again alone, twice with the patches and once on main alone, as soon as the full suite ends.
+- **The emulator suites have ended (01:44): 37 of 38 exit 0. One is red, `test:line-graph-launch:emulator`,** 2 of its 4 tests. The test itself says why: "test transport fault, not the product", a pretend device's connection died in the test's own transport during the class of 35; the second failure is its report, which found that round missing. **I did not count it as cleared on those words.** Run again alone, after the full suite, it passed 4 of 4 each time: twice with the patches, once on main alone (02:33).
 - They ran where they began, on `1a4a8507c236`, main `5083a3cd6aac`. None of the four patches touches a server function, a rule or a script, and main changed nothing under `functions/` in this move.
 - **Everything not yet started runs once here,** on `193c4b3c4707`: the full suite with `tests/tools`, the plain checks, the first load against `498674247c56`, the chip and bell schedule checks, B on a phone, then **28 browser jobs:** the 27 named below and the new `teacher-new-view`, whose `newTeacherViewParityJourneys` names the bell schedule. The other new checks that load a screen of mine, `calculatorKeypadJourneys` among them, are in jobs already on the list, or reach it only through the whole app.
 - **The risk, in one line:** the other browser jobs that open the question screen are not run on this main with these patches; CI on the pull request has the last word.
