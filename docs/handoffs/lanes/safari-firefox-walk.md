@@ -6,7 +6,7 @@ Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. 
 
 **The new teacher view and the new student view, Firefox 155 against Chromium.** `main` `96734c77e0d3`, rig `ea9fbd901`, the repository's own made-up school on its dev server, 1366x768, 1024x768 and 390x844. The seal was proved in each browser first. It is Playwright's Firefox on Linux, not Firefox on a school's device.
 
-- **139 screens in each, and the words on every one are the same,** drop-down lists left out. Nothing stopped, no "could not be shown", no sideways scroll in one only. Every place and tab of the teacher's view; the student's places, the Assignments tabs, an assignment with its tabs, a lesson, and `3/4` typed as an answer.
+- **136 screens in each, and the words on every one are the same,** drop-down lists left out. Nothing stopped, no "could not be shown", no sideways scroll in one only. Every place and tab of the teacher's view; the student's places, the Assignments tabs, an assignment with its tabs, a lesson, and `3/4` typed as an answer.
 - **What moved is small and mostly the buttons' font:** on Students at 1024 the search box sits under the heading in Firefox and beside it in Chromium.
 - **Two console errors are in both browsers** (Weekly Path): the made-up school has no stand-in for those server functions. **One is mine:** a math font was refused to the page because my checkout's packages were a link. The rig's README names that trap. So the look of the math was not compared here.
 - **Opened, not worked in:** apart from the one typed answer nothing was saved, sent or graded. Dark colours, large text, secure Tests and Live Challenge play were not looked at in Firefox.
