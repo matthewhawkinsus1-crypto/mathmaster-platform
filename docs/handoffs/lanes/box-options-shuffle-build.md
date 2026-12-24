@@ -5,6 +5,24 @@
 
 ## Latest, newest first
 
+### 2026-12-24 07:10 UTC: main moved to `df50a21a8c9c`; patch 1 is cut again
+
+**Main `df50a21a8c9c63e1d60e53d56339f216e6e459f3`** (tree `1219022437d2`, nine merges). Its CI run 51521541943 was still queued at 07:00 UTC: not known green.
+
+**Patch 1 no longer applied:** #968 made `docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json`, a file patch 1 also made. It is cut again from main's record: main's 2 rows and this lane's 6, in key order. **No code or test line changed.** The added and removed lines differ from the older cut in that record only: its two bracket lines, and one comma.
+
+**2C and 2C-MIN apply on it unchanged, same sha256.** Each row below was made from the patch files on a clean main:
+
+| On main `df50a21a8c9c` | sha256 | Tree after | Ledger | `switchLedger.test.mjs` | The three changed test files |
+| --- | --- | --- | --- | --- | --- |
+| patch 1 | `623f969fb0f83f0ee45a3d8ac2d403a967fb1e086d28bff41d8d7163073acccf` (was `aeeedf96…`) | `e5e6f565da24c572d533de8682b744df87bfa58d` | exit 0 | exit 0, 14 of 14 | exit 0, 41 of 41 |
+| 1 + 2C | `05b4de48d6f44b368c9a7f3957d802df8a9f99361442f47051eaa748130ed3a4` | `92f0115478feebea34ba28c7f1f210a9e342f68c` | exit 0 | exit 0, 14 of 14 | exit 0, 42 of 42 |
+| 1 + 2C-MIN | `255da690e49ccfca75d5210073b74adc7c0953cd75957d0fc4cf237becb5fe7b` | `f1e71c07fccc09050ec0a9fbedc415f787378779` | exit 0 | exit 0, 14 of 14 | exit 0, 42 of 42 |
+
+**The one source file both change is `src/MultiAnswerGrader.jsx`.** #968 outlines only the chosen option after a mark; this lane changes the order the options are asked for in. Different lines, and by reading, no effect on each other: the outline goes by which option was chosen, not by its place. No other file of these patches changed in the nine merges.
+
+**Not run yet on this main:** build, first load, browser jobs. The patches stay held, and the date inside patch 1 stays as it was.
+
 ### 2026-12-24 04:30 UTC: all 18 browser jobs pass on 1 + 2C, on main `60a4f37aa616`
 
 **1 + 2C, main `60a4f37aa6169f4d318b66ae6d9a402c39324525` (still the newest at 04:29 UTC), tree `41a4076a45d8b15bea00021b2db73ded18507a76`:** `ci.mjs` exit 0, 18 of 18 jobs pass, 0 fail, 0 not run. They ran from 02:44 to 04:29 UTC, one rig at a time.

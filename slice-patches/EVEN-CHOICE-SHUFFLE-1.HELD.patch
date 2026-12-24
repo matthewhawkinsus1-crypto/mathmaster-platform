@@ -58,19 +58,20 @@ index 0000000000000000000000000000000000000000..ecb981baee7bcb2de261c74faeec1861
 +
 +Main's own copy of each file, run on this patch, exits 1 at that one test and nowhere else.
 diff --git a/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json b/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..809523dfec0430e8f48bbf8e5a412ec919864654
---- /dev/null
+index c9956315c3432ded341b150699eff25c10c539df..c67f29bdc96eff088469c2648c337177a5381462 100644
+--- a/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json
 +++ b/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json
-@@ -0,0 +1,8 @@
-+[
+@@ -1,4 +1,10 @@
+ [
 +{"key":"0dd1be3c398d87f0","at":"+376","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
 +{"key":"260b33c15e0564e0","at":"+337","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
+ {"key":"2939d1e1d20b1bf9","at":"+125,2","box":"a","what":"Only the chosen option is outlined after a mark, for the owner's yes (notes/graded-choice-outline.md)"},
 +{"key":"9284286478805f4a","at":"+225","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
 +{"key":"a749a35ad6906c86","at":"+29","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
 +{"key":"d144551af2acd8d7","at":"+232,3","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
-+{"key":"e803fc9e9dc2de91","at":"+236","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."}
-+]
++{"key":"e803fc9e9dc2de91","at":"+236","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
+ {"key":"fbda95e57ce2d3cd","at":"+147","box":"a","what":"Only the chosen option is outlined after a mark, for the owner's yes (notes/graded-choice-outline.md)"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 index 948fe61c9c4fcffdf3b5bf6215bee5da4c430511..ff631c99e7eb03e3b9255315bdaf203db19d652d 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
@@ -168,7 +169,7 @@ index 0000000000000000000000000000000000000000..1e1d6b06973ece76f1245bdb60849fc5
 +{"key":"ef3c4096cd4e91bc","at":"+832","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."}
 +]
 diff --git a/src/MultiAnswerGrader.jsx b/src/MultiAnswerGrader.jsx
-index 235987549679085c1bc4d7e342d8690ff06228af..d6671b097d028e4fbc353946c4f00a82ad257177 100644
+index edb96cbc8f649cc6a0c4b1cbbd42a0bab7e32e7b..1433e5b43056b9c22a9f932bb5472f18fcadf2b5 100644
 --- a/src/MultiAnswerGrader.jsx
 +++ b/src/MultiAnswerGrader.jsx
 @@ -26,6 +26,7 @@ import TypedEntryNotice from './components/common/TypedEntryNotice.jsx';
@@ -179,7 +180,7 @@ index 235987549679085c1bc4d7e342d8690ff06228af..d6671b097d028e4fbc353946c4f00a82
  import { normalizePlainMathTypography, toPlainMath } from './components/common/mathSegments.js';
  import { MathText } from './components/common/MathText.jsx';
  import { ChoiceMark, useChoiceGroup } from './platform/interaction/choiceGroup.js';
-@@ -221,14 +222,18 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
+@@ -223,14 +224,18 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
    // ("write the inequality for graphs a, b and c", N38), are figures to read:
    // `candidateGraphsInOrder` keeps them as written.
    const graphsInOrder = question.candidateGraphsInOrder === true;
@@ -199,7 +200,7 @@ index 235987549679085c1bc4d7e342d8690ff06228af..d6671b097d028e4fbc353946c4f00a82
    );
    const history = useUndoHistory({}, 60, draftKey ? `${draftKey}:multi-answer` : null, { normalize: ANSWERS_DRAFT });
    const answers = history.value;
-@@ -329,7 +334,7 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
+@@ -331,7 +336,7 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
    // every keystroke: the example is checked against the grader, and a new
    // array of keys each render made the box build its keypad again.
    const fieldPresentation = useMemo(() => new Map(safeFields.map((field) => {
@@ -208,7 +209,7 @@ index 235987549679085c1bc4d7e342d8690ff06228af..d6671b097d028e4fbc353946c4f00a82
      // What the key says (a relation or a letter only the key needs) and
      // what any accepted form needs to be spelled (answerEntryTools.js).
      const accepted = acceptedAnswersForField(field);
-@@ -368,7 +373,7 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
+@@ -370,7 +375,7 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
      const toolProfile = field.toolProfile || (shouldUseSetInput(field) ? 'set' : shouldUseInequalityInput(field) ? 'inequality' : (verdictsWithheld ? declaredKeypadProfile(field) : keypadProfileForResponseField(field)) || 'basic');
      const withheldKeys = verdictsWithheld ? withheldVerdictKeys(field, { prompt, toolProfile }) : null;
      return [field.id, { choiceOptions, inferredRequiredSymbols, requiredSymbols, answerShape, box, toolProfile, withheldKeys }];

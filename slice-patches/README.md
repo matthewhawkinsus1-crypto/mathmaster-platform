@@ -26,13 +26,13 @@ A box's own options are shown in an order drawn from the item's seed. Grading an
 
 The choice shuffle is made even. **Held for the owner's yes; do not apply.**
 
-**Cut again on main `498674247c56`, 24 December.** The added and removed lines are the same as in the cut audit one read; only positions and file hashes differ.
+**Patch 1 cut again on main `df50a21a8c9c`, 24 December.** No code or test line differs from the cut audit one read. #968 made the ledger record of `src/MultiAnswerGrader.jsx`, so patch 1 now joins its six rows to it, where it used to make the file. 2C and 2C-MIN are unchanged. The cut for main `60a4f37aa616` and `498674247c56` (`aeeedf96e9db`) is in this branch's history at `18b8474ba`.
 
 | Patch | Base | Tree after | sha256 |
 | --- | --- | --- | --- |
-| `EVEN-CHOICE-SHUFFLE-1.HELD.patch` | main `498674247c56` | `867aca867534d6c0c9b27c6599046ed2dcac09b1` | `aeeedf96e9db78f208407370912159b7e101f76103a7ccc00207f67b7d5a72ed` |
-| `EVEN-CHOICE-SHUFFLE-2C-NOTHING-ADDED.HELD.patch`, **recommended**: one line, and two guards that cannot fire taken out | patch 1 | `c787cf9f67aaab911234dfdf310f379e293a04c6` | `05b4de48d6f44b368c9a7f3957d802df8a9f99361442f47051eaa748130ed3a4` |
-| `EVEN-CHOICE-SHUFFLE-2C-MIN-ONE-LINE.HELD.patch`: 2C's one line, the two guards left alone; it adds a byte or two to each Home | patch 1 | `2f8d7aeacaab07bfe679f2a41986c9a31eb21f0e` | `255da690e49ccfca75d5210073b74adc7c0953cd75957d0fc4cf237becb5fe7b` |
+| `EVEN-CHOICE-SHUFFLE-1.HELD.patch` | main `df50a21a8c9c` | `e5e6f565da24c572d533de8682b744df87bfa58d` | `623f969fb0f83f0ee45a3d8ac2d403a967fb1e086d28bff41d8d7163073acccf` |
+| `EVEN-CHOICE-SHUFFLE-2C-NOTHING-ADDED.HELD.patch`, **recommended**: one line, and two guards that cannot fire taken out | patch 1 | `92f0115478feebea34ba28c7f1f210a9e342f68c` | `05b4de48d6f44b368c9a7f3957d802df8a9f99361442f47051eaa748130ed3a4` |
+| `EVEN-CHOICE-SHUFFLE-2C-MIN-ONE-LINE.HELD.patch`: 2C's one line, the two guards left alone; it adds a byte or two to each Home | patch 1 | `f1e71c07fccc09050ec0a9fbedc415f787378779` | `255da690e49ccfca75d5210073b74adc7c0953cd75957d0fc4cf237becb5fe7b` |
 | `EVEN-CHOICE-SHUFFLE-2A-BARE-PROP.HELD.patch`, `EVEN-CHOICE-SHUFFLE-2B-PROP-PAID-FOR.HELD.patch` | **not cut again: they do not apply on this main** | | unchanged |
 
 **Take 1, then one of the 2s, never two.** Both patches go in one pull request: the ledger is exit 0 for the pair, and exit 1 for the second alone on the first. **2C** is the form recommended to land, since the first load stays under main's; it waits for the integrator, whose file it is, to agree to the two guards going. If the worksheet lane's patch 4 is on main by then, its `WORKSHEET-4B-SCREEN-ORDER` lands in the same step.
