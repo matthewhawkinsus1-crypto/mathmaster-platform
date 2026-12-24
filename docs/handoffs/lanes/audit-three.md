@@ -227,7 +227,7 @@ I compared every added and removed line with the form read before. None differs 
 | | `DISCIPLINE-UNDO` with join `10ca4d23c6c6` | `b59197a10948` | `474884073472` | Over PRESS-SAID |
 | | `LIVE-ATTENDANCE-KEEPS-PLACE` | `8feb607943de` | `37baa9d0e8fe` | Only lines around the change differ |
 | | `ATTENDANCE-HISTORY-KEEPS-PLACE` | `958c4ae38679` | `05c56da5cad4` | One test line opens the classic screen inside #926's wrapper. No assertion changed; both tests red on main's screen |
-| Polish fixes, question screen | `STAAR-ANSWER-BOX-COLOURS` (row 491) | `0f2e8ab1ca89` | `6b2a7ad2112a` | |
+| Polish fixes, question screen | `STAAR-ANSWER-BOX-COLOURS` (row 491) | `0f2e8ab1ca89` | `6b2a7ad2112a` | **Withdrawn:** see the entry on row 491 above |
 | Teacher data | `GRADE-EXPORT-REASON-WORDS` | `d1e626d9b1e3` | `e58ae1ddc161` | |
 | | `GRADE-EXPORT-OPEN-GRADES-NAMES` | `5d2b48a6a66c` | `b11c43af84ae` | |
 | Demo evidence screens | `GRADE-EXPORT-ALREADY-EXPORTED` | `d6c686aa4be0` | `3b31b886ec22` | See below |
