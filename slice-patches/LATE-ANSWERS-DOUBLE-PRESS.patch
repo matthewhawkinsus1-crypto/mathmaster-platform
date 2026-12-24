@@ -163,10 +163,10 @@ index 471782aaea..619c6166f4 100644
        .filter((receipt) => receipt.disposition === 'held-for-teacher' && wanted.includes(receipt.classId))
 diff --git a/tests/browser/teacherWorkflow/lateAnswersDoublePress.mjs b/tests/browser/teacherWorkflow/lateAnswersDoublePress.mjs
 new file mode 100644
-index 0000000000..39e4c29e9a
+index 0000000000..28c854f061
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/lateAnswersDoublePress.mjs
-@@ -0,0 +1,144 @@
+@@ -0,0 +1,145 @@
 +// "DO NOT COUNT" ASKS FIRST, HOWEVER IT IS PRESSED (WCAG 3.3.4) — in the real app, with real keys and clicks.
 +//
 +//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
@@ -301,8 +301,9 @@ index 0000000000..39e4c29e9a
 +    await page.waitForTimeout(200);
 +    const yes = await page.getByRole('button', { name: 'Yes, do not count' }).boundingBox();
 +    const over = yes.x < box.x + box.width && box.x < yes.x + yes.width && yes.y < box.y + box.height && box.y < yes.y + yes.height;
-+    const after = await button.boundingBox();
-+    expect(`${view} ${width}`, Math.abs(after.x - box.x) < 1 && Math.abs(after.y - box.y) < 1, `"Do not count" moved from under the pointer (${JSON.stringify([box, after].map((b) => [b.x, b.y].map(Math.round)))})`);
++    // Gone is moved too: the question once took its place.
++    const after = await button.count() ? await button.boundingBox() : { x: -1, y: -1 };
++    expect(`${view} ${width}`, Math.abs(after.x - box.x) < 1 && Math.abs(after.y - box.y) < 1, `"Do not count" moved from under the pointer (${after.x < 0 ? 'it is gone' : JSON.stringify([box, after].map((b) => [b.x, b.y].map(Math.round)))})`);
 +    expect(`${view} ${width}`, !over, `"Yes" is drawn over where "Do not count" was (${JSON.stringify([box, yes].map((b) => [b.x, b.y, b.width, b.height].map(Math.round)))})`);
 +  }
 +  await context.close();

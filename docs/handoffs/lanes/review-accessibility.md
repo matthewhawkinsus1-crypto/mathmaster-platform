@@ -1935,7 +1935,15 @@ Asked for by the lanes lead, 06:22 UTC. Findings only, no patch. Main `df50a21a8
 
 **Not covered:** full screen in a Test; a screen reader itself (what is "spoken" here is what the page puts in its live regions and names); the server's own decision on a late answer; dark theme together with 200% text; Live Challenge opened from inside either teacher view (the console and the student screens were opened by the repository's own harness pages).
 
-**P61, a draft patch: UNDER TEST, not ready (07:42 UTC).** `slice-patches/LATE-ANSWERS-DOUBLE-PRESS.patch`, sha256 `ed7e368266c6`, on main `df50a21a8c9c`, tree `44b9d113cc15`, ledger exit 0. For the integrator, who decides whether it lands. The question opens on a line of its own under the row, which does not move, with the keyboard on Cancel. Its results go here when they are in.
+**P61, a DRAFT patch for the integrator: its checks pass (08:28 UTC). Audit three has not read it yet.** `slice-patches/LATE-ANSWERS-DOUBLE-PRESS.patch`, sha256 `6f173dcdaf1f`, on main `df50a21a8c9c` (green), tree `39287f9da8bb`; with the four on top `fdda09004e6c`. Ledger exit 0, ledger-order test green. Server functions touched: none.
+
+- **What a teacher sees:** pressing "Do not count" opens the question on a line of its own under the row. The row and its buttons do not move. The keyboard is on Cancel, which now comes before "Yes, do not count". No word changes. [Before and after](review-accessibility/late-answers/before-and-after.jpg).
+- **Its own browser check,** `tests/browser/teacherWorkflow/lateAnswersDoublePress.mjs`, both teacher views, 1366 and 390, light and dark, real keys and clicks: Enter twice, Enter held, Space twice, a double click at the upper left edge and in the middle, two clicks 250 ms apart. Then 14 widths from 320 to 1920: the button pressed does not move, and "Yes" is never drawn over it. **192 of 192 pass. On main's own file 168 fail, and the answer is decided in 32 of 48 double presses.** Rig `ea9fbd901`, no alarm. **CI does not run this file:** that needs a line in `.github/`, which is the integrator's.
+- **A platform test CI does run,** `lateAnswersDoublePress.test.mjs`, 4 tests; five breaks each turn it red.
+- **The server's own decision, on the emulators, the real app and a real sign-in.** On main, Enter twice stores "teacher did not count", writes no grade, and the server answers "duplicate" when asked to count that answer later. With the patch, Enter twice sends nothing, "Yes" still decides, and "Count them" still counts. The student's answer is kept whole, so an undo on the server could be built: for the owner and the integrator, not in this patch.
+- **Also:** 1,351 related platform tests, the `callable-boundaries` emulator suite (132), lint and the colour audit pass. First load by content: 0, 0, 0 bytes. Browser jobs `private-controls`, `teacher-new-view` and `browser-accessibility-new-teacher-view` pass on rig `c37cab0f2`, no alarm.
+- **Which tree:** the last two points, and the server run with the patch, were on tree `44b9d113cc15`. After it only the browser check file changed, so that it reports main's fault and does not stop at it. The whole suite was not run.
+- **Not in it:** the keyboard is still lost after a decision (P62), and the buttons do not name the student (P63).
 
 # Comparison, all parts
 
