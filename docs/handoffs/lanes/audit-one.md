@@ -2,6 +2,10 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-24 04:06 UTC: RECOVERY CUTS 10A AND 10B AS ONE PATCH a6b26b2b: CONFIRMED
+
+ONE-PULL-REQUEST-cut-10A-with-10B-ON-60a4f37aa.patch, sha256 a6b26b2b289504ff0236c0eebe24e3dd1dc55c2dee34b73cc8cb976f9c733268, tree 6db7f9d6dd96 on main 60a4f37aa616, rebuilt. It takes the place of 55e367aa and 57461a93. Against their tree, c7850b30aa2d, only the ledger record of AssignmentHub.jsx differs: two rows became one. Ledger 0 against main, switchLedger passes, the two test files pass. My verdict on the two carries over to it: TAKE when the lane's browser jobs that open the panel are in and the owner has said yes to the two sentences.
+
 ## 2026-12-24 04:05 UTC: 10A with old copies and offline; a correction on Gate Rider; The Balance patch 3 on hold
 
 **1. RECOVERY 10A and 10B, two more breaks the lead asked for.** The real app's panel over Assignments, classic and new view, 1366 by 768. The test school's database was made to answer as a browser does.
