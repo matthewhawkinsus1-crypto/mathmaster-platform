@@ -51,11 +51,11 @@ Read at `71266e6b0` on `claude/lane-safari-firefox-walk`, base main `5083a3cd6aa
 
 **Faults planted in the lane's tests:** 10; 9 red, one of them by never ending. Not seen: the stand-in ignoring the "sticky" setting. The app uses no such pattern today, and my own comparison covers it. Worth one line in the test. The notice's file and the 32 test files that name `index.html` or `vite.config`: 313 of 313.
 
-**Only a real old iPad can answer:** whether the app is quick enough there; layout, since Safari 15 lacks container queries and `color-mix`; the math keyboard by touch; Google sign-in; and full screen, which needs Safari 16.4 under the name the app uses. **By reading, a secure Test on such an iPad opens without full screen, as on an iPhone.** The owner should know that before saying older iPads are supported.
+**Only a real old iPad can answer:** whether the app is quick enough there; layout, since Safari 15 lacks container queries and `color-mix`; the math keyboard by touch; and Google sign-in. One consequence for secure Tests on those iPads: detail with the owner.
 
 **Questions for the owner**
 
-1. "Today people on an iPad older than iPadOS 16.4 can sign in and then only see an error. We can make the app open for iPadOS 15.4 and later. It adds about 220 bytes to the first page for everyone. A secure Test there would run without full screen. Do you want these iPads supported?"
+1. "Today people on an iPad older than iPadOS 16.4 can sign in and then only see an error. We can make the app open for iPadOS 15.4 and later. It adds about 220 bytes to the first page for everyone. Do you want these iPads supported?"
 2. "What should MathMaster say to someone whose device is still too old?"
 
 **Not run:** the full platform suite, CI's 48 browser jobs, the emulator and rules suites, Safari, any real device.
