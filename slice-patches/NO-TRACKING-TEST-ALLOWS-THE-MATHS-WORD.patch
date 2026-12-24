@@ -1,0 +1,135 @@
+From b02d7d3b50849ead2725f0ea021243f6894a6e9a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 00:43:00 +0000
+Subject: [PATCH] The no-tracking test looks for the Amplitude company's code,
+ so a wave's amplitude can be named
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ tests/platform/siteClaimsNoTracking.test.mjs | 88 +++++++++++++++++++-
+ 1 file changed, 87 insertions(+), 1 deletion(-)
+
+diff --git a/tests/platform/siteClaimsNoTracking.test.mjs b/tests/platform/siteClaimsNoTracking.test.mjs
+index 4b4047da0..318a02e5b 100644
+--- a/tests/platform/siteClaimsNoTracking.test.mjs
++++ b/tests/platform/siteClaimsNoTracking.test.mjs
+@@ -14,13 +14,34 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+ const CODE = /\.(?:m?js|jsx|cjs|ts|tsx|html)$/;
+ const SKIP = new Set(['node_modules', 'dist', 'vendor', '.git']);
+ 
++/**
++ * Amplitude, the analytics company. Its name is also a maths word (the amplitude of a
++ * wave), so the bare word is allowed and every trace of the company's code is not:
++ * loading it, calling it, its hosts, its script files, its keys and its names.
++ */
++const AMPLITUDE = [
++  // A package or file loaded by any kind of import, and the company's own package names.
++  /@amplitude\b|amplitude-(?:js|ts|node|analytics|browser|react|session|segment|snippet|experiment|engagement|plugin)/i,
++  /\bfrom\s*['"`][^'"`\n]*amplitude|\b(?:import|require|importScripts)\s*\(?\s*(?:\/\*.*?\*\/\s*)?['"`][^'"`\n]*amplitude/i,
++  // Its hosts and script files, and a script tag that names it.
++  /amplitude[\w./-]*\.(?:com|[cm]?js)\b|<script\b[^>]*amplitude/i,
++  // The object its snippet leaves on the page, and a call on it (a number's own methods are maths).
++  /\b(?:window|globalThis|self|global|top|parent)\s*(?:\?\.|\.|\[)\s*(?:\[\s*)?['"`]?_*amplitude/i,
++  /\bamplitude\s*\??\.(?!(?:to(?:String|Fixed|Precision|Exponential|LocaleString)|valueOf)\b)[\w$]+\s*(?:\?\.)?\(/i,
++  /\bamplitude\s*(?:\?\.)?\[\s*['"`]|\bnew\s+(?:[\w$]+\.)?Amplitude\w*\s*\(/,
++  // Its settings and the names people give its code.
++  /amplitude[\w$-]*(?:api|key|token|secret|sdk|client|instance|snippet|project|proxy|session|event|track|analytic|config|script)/i,
++  /(?:init|load|log|track|send|setup|identify|flush|inject)[\w$]*amplitude|\bamplitude\s+(?:analytics|sdk|snippet)\b/i,
++];
++
+ /** Libraries and snippets that track, advertise or record a session. */
+ export const TRACKING = [
+   /['"]firebase\/(?:analytics|performance)['"]/,
+   /\bgetAnalytics\s*\(|\bgetPerformance\s*\(/,
+   /\bgtag\s*\(|googletagmanager\.com|google-analytics\.com|doubleclick\.net|googlesyndication\.com/,
+   /\bmeasurementId\b|['"`]G-[A-Z0-9]{8,12}['"`]/,
+-  /['"]@sentry\/|logrocket|hotjar|mixpanel|posthog|amplitude|fullstory|segment\.(?:io|com)|clarity\.ms|connect\.facebook\.net/i,
++  /['"]@sentry\/|logrocket|hotjar|mixpanel|posthog|fullstory|segment\.(?:io|com)|clarity\.ms|connect\.facebook\.net/i,
++  ...AMPLITUDE,
+ ];
+ 
+ const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+@@ -45,6 +66,64 @@ test('what counts as tracking code', () => {
+   assert.deepEqual(trackingIn("const config = { appId: '1:769892730653:web:1d5a85', storageBucket: 'x.firebasestorage.app' };"), [], 'the rest of the Firebase config is not tracking');
+ });
+ 
++test('every trace of the Amplitude company is tracking code', () => {
++  for (const trace of [
++    "import * as amplitude from '@amplitude/analytics-browser';",
++    "import amplitude from 'amplitude-js';",
++    "import amplitude from 'amplitude';",
++    "import 'amplitude';",
++    "export { track } from \"amplitude\";",
++    "const amplitude = require('amplitude');",
++    "const sdk = await import('amplitude');",
++    "const sdk = await import(/* webpackChunkName: 'a' */ `amplitude`);",
++    "importScripts('/lib/amplitude');",
++    "import sdk from '../lib/amplitude/index';",
++    '<script src="/lib/amplitude.min.js"></script>',
++    '<script id="amplitude">start();</script>',
++    '<script type="text/javascript" src="https://cdn.amplitude.com/script/abc.js"></script>',
++    "script.src = 'https://cdn.amplitude.com/libs/amplitude-8.21.9-min.gz.js';",
++    "fetch('https://api2.amplitude.com/2/httpapi');",
++    "const host = 'api.eu.amplitude.com';",
++    "const host = 'AMPLITUDE.COM';",
++    "window.amplitude = window.amplitude || {};",
++    "const sdk = globalThis['amplitude'];",
++    "const sdk = window?.amplitude;",
++    "self.Amplitude;",
++    "amplitude.init(id);",
++    "amplitude.getInstance().logEvent('opened');",
++    "amplitude?.track('opened');",
++    "amplitude.track?.('opened');",
++    "amplitude\n  .setUserId(student);",
++    "amplitude['init'](id);",
++    "const sdk = new Amplitude(id);",
++    "const sdk = new AmplitudeClient(id);",
++    "const AMPLITUDE_API_KEY = 'x';",
++    "const amplitudeKey = 'x';",
++    "initAmplitude(id);",
++    "sendToAmplitude(record);",
++    "// Amplitude analytics",
++    "const packages = ['@amplitude/unified'];",
++    "const library = 'amplitude-ts';",
++  ]) assert.ok(trackingIn(trace).length > 0, trace);
++});
++
++test('the maths word amplitude is not tracking code', () => {
++  for (const maths of [
++    'The amplitude is half the distance from the lowest height to the highest.',
++    'Look at the amplitude, the period and the midline.',
++    'What is the amplitude? Find it from the graph.',
++    'Amplitude: 3. Period: 2π.',
++    "const { amplitude, period, midline } = wave;",
++    "const top = midline + amplitude;",
++    "const top = wave.midline + Math.abs(wave.amplitude);",
++    "return { amplitude: 3, period: 4 };",
++    "{ id: 'amplitude', label: 'Amplitude' }",
++    "amplitude.toFixed(2)",
++    "const amplitudeOf = (wave) => (wave.top - wave.bottom) / 2;",
++    "if (parts.amplitude === 0) return null;",
++  ]) assert.deepEqual(trackingIn(maths), [], maths);
++});
++
+ test('no shipped file loads analytics, advertising or session-recording code', () => {
+   assert.ok(SHIPPED.length > 100, 'the scan reaches the app');
+   const found = SHIPPED.map((file) => ({ file: path.relative(ROOT, file), hits: trackingIn(fs.readFileSync(file, 'utf8')) }))
+@@ -57,6 +136,13 @@ test('the app page loads no script or stylesheet from another site', () => {
+   assert.deepEqual(page.match(/<(?:script|link)\b[^>]*\b(?:src|href)=["'](?:https?:)?\/\/[^"']+/gi) ?? [], []);
+ });
+ 
++test('no package or lockfile names Amplitude at all', () => {
++  // A package has no maths word in it, so here the bare name is enough, in an alias or a nested dependency too.
++  for (const file of ['package.json', 'package-lock.json', 'functions/package.json', 'functions/package-lock.json']) {
++    assert.doesNotMatch(fs.readFileSync(path.join(ROOT, file), 'utf8'), /amplitude/i, file);
++  }
++});
++
+ test('no package depends on a tracking library', () => {
+   for (const manifest of ['package.json', 'functions/package.json']) {
+     const { dependencies = {}, devDependencies = {} } = JSON.parse(fs.readFileSync(path.join(ROOT, manifest), 'utf8'));
+
+base-commit: 5083a3cd6aac95c48951c8bc15d2cf4bf755cd4c
+-- 
+2.43.0
+
