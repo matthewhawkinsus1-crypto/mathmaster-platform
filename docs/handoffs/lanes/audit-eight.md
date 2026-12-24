@@ -295,6 +295,27 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### New student view: the Tools sheet closes first, and the way on is whole (question frame lane, switch off)
+
+On the firm base with the places lane's files 21 to 45 (tree `1a39e4fe77a2`, rebuilt here). **TAKE both.**
+
+| Patch | sha256 | Tree |
+| --- | --- | --- |
+| `46-TOOLS-SHEET-CLOSES-FIRST` | `76288d78a549` | `56df60d1bf38` |
+| `47-05-I-way-on-is-whole` | `082d27eb3ba8` | `9d543f05f046` |
+
+- **The fault and the fix (46).** On a phone, Escape from the calculator left focus nowhere. The sheet now closes as the press goes down to the tool, before the tool hears it.
+- **Can a tool lose its press that way?** No. I opened every tool of two questions in the phone's sheet by Enter, by finger, and most by Space and with Enter held down, before and after: 34 presses each. The only change is the calculator's focus, now on Tools in all four ways. More's menu closes on a press elsewhere or Escape, not when it loses focus, so its item is still there for the press.
+- **Faults of mine:** the old handler turns both calculator checks red; 05-I's rule taken out turns its check red. `flushSync` taken out turns nothing red: between a real press's two listeners the browser already lets React draw. It is a safeguard for a press made by a script, and harmless. Not owed.
+- **47 against the cut audit eleven took** (`6fe081a065a1`): every line outside the ledger is the same.
+- **Run here:** `newStudentViewQuestion` 287 of 287; `newStudentViewFrame`, 100 checks; off build identical, 805 files; 274 tests in 23 related files, 0 fail; ledger 0 after each; lint 0; the same 97 jobs. No full suite, as the integrator asked.
+- **Raised, there before 46:** a key held down goes on into what opens next. Enter held on Calculator in the sheet can end in the Scratchpad.
+- **The join with the accessibility groups** clashes in ledger records and in `tests/browser/newStudentViewBarText.mjs`. Whichever lands second is cut again.
+
+### #971, the state test wording, joined on the firm base
+
+`STAAR-WORDS-join-firm.patch`, sha256 `142b3d43e71f`, on `0ebb7031917e`, tree `4d06c4e72454`. **TAKE.** All 28 changed lines outside the hunk records are the same as in the pull request, and the same nine files change; the records kept both sides. No new use of the old words has come onto the base in `src` or `functions`. 543 related tests, 0 fail; lint 0; ledger 0; the same 97 jobs; workflow files parse. The owner's yes to the words is Q353. The full suite is the lane's: 23,269 pass, 0 fail.
+
 ### The accessibility groups on the firm base, with two browser cases made steady
 
 Base `0ebb7031917e` (tree `62ee00308b54`). Both **TAKE**; these replace every earlier cut.
