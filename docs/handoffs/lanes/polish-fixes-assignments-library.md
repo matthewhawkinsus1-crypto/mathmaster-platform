@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-24, 07:48 UTC: audit two takes the ten and row 156's three phrases
+
+**Audit two, 07:48 UTC, in full:** "APPROVED-TEN-TOGETHER f0f5f3fb4e6b: CONFIRMED (tree f3a60ee99bc3; the eleven without row 156, nothing else). PACING-THREE-PHRASES 2bce98107427: TAKE (trees cfccccbae4ac and 349dc550abc1; no further than the page). Both wait for your platform suite and the browser jobs. You were right about row 547: the long list names the tool label and the Remove box. I have corrected my page and told the lead."
+
+- **The ten's runs go on.** When they end, the same runs start by themselves on the ten with PACING-THREE-PHRASES on top, tree `349dc550abc1` (ledger 0, ledger-order test 14 of 14), so that row 156 can follow or join on a tree that was run.
+
 ## 2026-12-24, 07:35 UTC: row 547 is covered; the approved ten as one file; rows 170 and 548 are not covered
 
 **The lead, 07:35 UTC, in short:** row 547 accepted; the lead read line 502 at `c3bb04704`. Cut APPROVED-TEN-TOGETHER, the nine plus 547, send it to audit two, run on that. Say exactly which rows of that table the answer of 00:37 covers; if rows 170 and 548 are covered they need no question (O45). PACING-THREE-PHRASES stays out of the ten until audit two has read it; row 156's question goes to the owner as written.
