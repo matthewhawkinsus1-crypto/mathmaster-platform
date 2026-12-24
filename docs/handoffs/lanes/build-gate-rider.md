@@ -38,6 +38,8 @@ The check it saw go red once is on this lane's record as a known weak point: a r
 > - The join then needs cutting again.
 > gateRider.mjs with gateRiderApp.mjs on the whole stack here: 329 checks, 0 failed.
 
+**Runs, as of 02:23 UTC, 24 December.** On `498674247c56`, tree `8809f3e8b876…`: `build:firebase` and the 31 emulator suites exit 0, the 18 plain checks exit 0, rules 481 of 481; the rest are running. Of the last 38 browser jobs on `5083a3cd6`, 32 pass and one is red: `theme-certification/forced-colours/desktop`, **a known local red**. Its self-test `forcedColorsSelfTest.mjs` has one case of 46, `math-fixed-colour`, that finds nothing in this container's browser, as the row in `KNOWN-LOCAL-RESULTS.md` says of plain main; its real certification passes, 194 readings of 97 scenes. The other three forced-colours jobs are expected to be red by the same row, and each log will be read.
+
 **Audit one read the whole stack right on main `498674247c56` (24 December, 02:00 UTC).** In full:
 
 > From audit one: 9F 0b46f66a, the join f3bf1bc6 and patch 3 9105c99c READ RIGHT on 498674247c56; whole stack 8809f3e8b876 matches. Your check fails 4 of 18 with the plain button put back; as cut the real app gives 341 checks, 0 failed. Switched off, 1 to 9F is main's byte for byte, 789 files. No changes asked. It waits for your suites and browser jobs. Page: claude/lane-rostering-designs c478ad5c2.
