@@ -18,6 +18,8 @@ It deletes and rewrites the same records, several at a time. Why each change, an
 
 On the scratch copy of the real database, without this patch, the plan took 13 h 40 and the run 22 h 31. Those were a real database and these are not, so the two cannot be compared exactly. The calls to the sign-in service, a handful a student, had no time added.
 
+**The check after a run (`--verify`)**, in a process of its own: 16 minutes, 296,519 calls, 530 MB at most (322 MB of it was there before the check began, mostly the harness's own list of names). 200 made-up students had been deleted by the tool's own plan and run, and 200 who stay had 269,408 records. All five lines passed. It is an estimate too. The harness gave the names in each collection from a list, because the emulator reads all it holds to answer that; with 8 and 8 students both ways gave the same five lines, but the emulator's own answers took more memory (267 MB against 172 MB), so a real check may need somewhat more than 530 MB.
+
 **The same result as `main`, record for record.** 15 made-up students (8,889 records), 75 ms added to each call, the merged code without the patch and then with it, alone on the machine. The plans, the runs and everything left in the database afterwards are identical.
 
 | 15 made-up students | Without the patch | With it |
@@ -34,5 +36,6 @@ What is new since the first cut (tree `41de47d0f2b9`): the base, tests, and word
 - Apply: `git apply --index slice-patches/STUDENT-PURGE-SPEED-after-988.patch`
 - Patch sha256: `60d19b1ca49cc90f079aa98d5929b0600c33b7d95a033368f94a8a538261790d`
 - Tree after: `e22434cfb1c2b6833240c1d618bc70c6b1fbc5e8`
+- On the real `main` after #988 (`8397800f1`, tree `e27e20318380`, one line more in a browser test's stand-in): tree `adf6ade0f36003cf07b175d4de82b139a516a13b`. That is #990's head.
 
 Every changed line of code and test is the same. Only the ledger's files for `accountsFunctions.js` and `liveChallengeClassPoints.mjs` differ, because #988 records its own changes there too.

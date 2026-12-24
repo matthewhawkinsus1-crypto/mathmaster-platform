@@ -18,3 +18,11 @@ bash slice-patches/purge-timing/run.sh same8 <checkout>
 ```
 
 It ends with SAME or DIFFERENT. Run nothing else that uses ports 8302 and 9302 at the same time.
+
+The check after a run (`--verify`), in a process of its own so that its memory is its own:
+
+```
+bash slice-patches/purge-timing/run.sh check <checkout> <students deleted> <students who stay> <wait in ms> <output>
+```
+
+It makes the plan and the run with the tool itself, then adds the students who stay, then times the check. For the check the harness also answers a third question, "What are the names in this collection?" (one wait for every 300 names).
