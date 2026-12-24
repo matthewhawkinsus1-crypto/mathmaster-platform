@@ -1,6 +1,16 @@
 # Polish row 665: the student's card stays beside the pressed name
 
-**Not cut yet.** The integrator gave the OK to build on 24 December and named the firm base as tree `62ee00308b54`. No branch carried that tree when this was written, so the work is held as a difference against `main` at `094994274`: `slice-patches/ROW-665-work-in-progress-on-main-094994274.diff`. It is cut once the base has a commit.
+**Cut on the firm base, for audit eleven. Not merged.**
+
+| | |
+|---|---|
+| File | `slice-patches/ROW-665-CARD-STAYS-IN-VIEW.patch` |
+| sha256 | `631a6df4ea18243e62c793cb4e7974bbee9fc684b317a9dc66623390ae858aa3` |
+| Base | commit `0ebb7031917ed283e6f5aa3ebf93d7661b2333ce` on `claude/lane-blank-submit`, tree `62ee00308b54` (the firm base the integrator named: `main` after polish set A, with #993) |
+| Tree after | `2cb88c15cbcf9d8d4502e2a555513b8839fa4a4c` |
+| Files | `src/TexasStandardsDashboard.jsx` (one opening tag and a comment), and four new: `tests/platform/matrixStudentPanelStaysInView.test.mjs`, `tests/browser/matrixStudentPanel.html`, `.mjs` and `Main.jsx` |
+
+It was written and first checked on `main` at `094994274`, then applied unchanged to the base.
 
 ## The fault
 
@@ -14,21 +24,25 @@ One element in `src/TexasStandardsDashboard.jsx`: the card sticks 12 pixels from
 
 It is shared code, so it shows in both teacher views. No switch: it is a layout fault on a screen teachers use today.
 
-## Checks, on `main` at `094994274` with the change
+## Checks, on the firm base with the patch
 
 | Check | Result |
 |---|---|
-| `tests/browser/matrixStudentPanel.mjs`, forty made-up students, at 1366 by 768 and 1024 by 768, and a look at 390 wide | 33 checks, 33 pass. **Before the fix: 29 pass, 4 fail** (the card's heading off the screen, by mouse and by keyboard, at both sizes) |
+| `tests/browser/matrixStudentPanel.mjs`, forty made-up students, at 1366 by 768 and 1024 by 768, and a look at 390 wide | 33 checks, 33 pass. **Before the fix (on `main`): 29 pass, 4 fail** (the card's heading off the screen, by mouse and by keyboard, at both sizes) |
 | `tests/platform/matrixStudentPanelStaysInView.test.mjs` | 5 of 5. Without the fix: 1 pass, 4 fail |
-| In the new teacher view of the demo school | After pressing the last of 51 names the card's heading is 27 pixels from the top of the screen |
-| The 11 platform test files that read the dashboard, with the ledger and writing tests | 141 of 141 |
+| The platform test files that read the dashboard, with the new test and the ledger test | 139 of 139 |
 | Lint on the changed files | Nothing reported |
-| Switch ledger | Exit 0 |
+| Build | Built |
+| First load | Within baseline: sign in 134.0 KB, student home 691.0 KB, teacher home 804.2 KB, as downloaded |
+| In the new teacher view of the demo school (on `main` at `094994274`, not on the base) | After pressing the last of 51 names the card's heading is 27 pixels from the top of the screen |
+
+**The switch ledger exits 1 on the base itself, with or without this patch:** one hunk with no box in `src/app/teacher/workspaceAssignmentActions.js`, and three recorded hunks gone. The same two lines print on the base alone. This patch adds no hunk the ledger names.
 
 ## What was not checked
 
 - **No full platform run**, by the integrator's rule, until it says.
-- No build and no first-load measure yet. The change is one style on one element in the teacher's part of the app.
+- No functions manifest: no function changes.
+- The demo school was not run on the firm base: its files are on another branch and were paired with `main`.
 - The standard teacher view in the demo school: my script could not get back to it after switching views. The component is the same one.
 - **On a phone the fault is not fixed.** The card is under the table there, as before, and pressing a name still opens it out of sight below. Row 665 is the laptop case.
 - Chromium only. No real Chromebook, iPad or Safari, where sticky panels can behave differently.

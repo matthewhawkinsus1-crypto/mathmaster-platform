@@ -1,8 +1,29 @@
+From b3665ad0bbaab62caabc575565f9557be1a35fd9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 15:00:00 +0000
+Subject: [PATCH] The student's card stays beside the name pressed in the
+ Student Matrix (polish row 665)
+
+In a long class the card sat beside the top of the table, screens above the name a teacher pressed, so pressing a name seemed to do nothing. The card now sticks near the top of the screen while the list scrolls, and scrolls inside itself when it is taller than the screen. The page is not moved under the teacher.
+
+https://claude.ai/code/session_01CM3eFnvutz4BZUNfM3cj6E
+---
+ src/TexasStandardsDashboard.jsx               |   5 +-
+ tests/browser/matrixStudentPanel.html         |   8 ++
+ tests/browser/matrixStudentPanel.mjs          | 111 ++++++++++++++++++
+ tests/browser/matrixStudentPanelMain.jsx      |  39 ++++++
+ .../matrixStudentPanelStaysInView.test.mjs    |  42 +++++++
+ 5 files changed, 204 insertions(+), 1 deletion(-)
+ create mode 100644 tests/browser/matrixStudentPanel.html
+ create mode 100644 tests/browser/matrixStudentPanel.mjs
+ create mode 100644 tests/browser/matrixStudentPanelMain.jsx
+ create mode 100644 tests/platform/matrixStudentPanelStaysInView.test.mjs
+
 diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
-index f7fcefb59..155908be4 100644
+index de797a6ee..96e3c23ca 100644
 --- a/src/TexasStandardsDashboard.jsx
 +++ b/src/TexasStandardsDashboard.jsx
-@@ -443,7 +443,10 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+@@ -455,7 +455,10 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
              </table>
            </div>
  
@@ -238,3 +259,6 @@ index 000000000..f2941a0b2
 +test('pressing a name does not scroll the page under the teacher', () => {
 +  assert.doesNotMatch(source, /scrollIntoView|scrollTo\(/);
 +});
+-- 
+2.43.0
+
