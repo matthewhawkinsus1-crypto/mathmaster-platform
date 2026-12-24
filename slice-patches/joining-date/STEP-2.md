@@ -90,5 +90,5 @@ Checked:
 - Ledger 0 and lint 0 on both cuts of 2a. First load: 0 bytes on main and on #988, as written and as downloaded.
 - One test of step 1 changed with it: a move's joining time now comes from the server's own clock, not Firestore's marker, so that both times are one.
 - The rules line: the whole rules suite 482 passed, and 1,061 platform tests that read the rules, 0 failed. **Audit eleven: take.**
-- **Audit eleven on 2a: take, when the related tests and the full suite are clean.** The related tests are: 5,565 passed, 0 failed. The full suite is running, on the cut for main after #954 (tree `a41c7066f9b5`).
+- **Audit eleven on 2a: take, when the related tests and the full suite are clean.** The related tests are: 5,565 passed, 0 failed. The full suite is too, on the cut for main after #954 (tree `a41c7066f9b5`): 25,065 passed, 0 failed, 2 skipped.
 - **Once #954 is on main, use the files in [after-954/](after-954/README.md).**
