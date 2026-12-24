@@ -39,7 +39,7 @@ Raised only; none of these holds a patch unless its row says so.
 
 - Both things owed are done. The new view is looked for on the graph's page too, and a named button that is not drawn now fails the check by name.
 - Run here: 76 of 76. My two faults that used to pass are red: the graph's page in the classic view (2 failures) and Play hidden in the product (18). Ledger and lint clean. The tests that read the browser folder pass on this cut: 3157 tests, 0 fail.
-- The full platform suite is running on the cut before (tree `e7d5df5a8696`), with PLATFORM-WORDS; it is not in this verdict yet. No platform test runs the one file that differs.
+- Full platform suite on the cut before with PLATFORM-WORDS `da149bc55922`, on main `60a4f37aa616` (tree `e7d5df5a8696`): 22,558 tests, 22,556 pass, 2 skipped, 0 fail; tool tests 2,031, 0 fail. No platform test runs the one file that differs. NEW-VIEW-CHECK-IN-CI is not in this run.
 
 The cut before:
 
