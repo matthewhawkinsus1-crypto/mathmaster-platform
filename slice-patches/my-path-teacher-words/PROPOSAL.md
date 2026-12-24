@@ -1,6 +1,6 @@
 # My Math Path, as a teacher sees it: proposal
 
-Teacher view lane, 24 December 2026. **Nothing is built.** Seen in the running app on main `df50a21a8` with the teacher patches, new teacher view, made-up test school: Students → a student → My Math Path. It is the same panel in Classic.
+Teacher view lane, 24 December 2026. **The owner said yes to all four parts (Q459), and it is built: [BUILT.md](BUILT.md).** What follows is the proposal as answered. Seen in the running app on main `df50a21a8` with the teacher patches, new teacher view, made-up test school: Students → a student → My Math Path. It is the same panel in Classic.
 
 By script, for these pictures only: the week's sessions were readable, and practice counted as ready. The test school has neither.
 

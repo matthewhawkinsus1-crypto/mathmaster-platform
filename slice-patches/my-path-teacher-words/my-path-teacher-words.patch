@@ -1,0 +1,1423 @@
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index 0a97f9adc..b0d21deca 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -16,6 +16,7 @@
+ {"key":"6a427b12627a6a48","at":"+53","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"6bf87ec9c7f971cd","at":"+1319,2","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"71994c313820273d","at":"+99","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"74eb92fe47113404","at":"+1324,0","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
+ {"key":"7996c8fd1c381ad6","at":"+880","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"79fc4ec7faa5de58","at":"+883","box":"c","what":"A handler passed as it is, where a function only passed its arguments on: no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"7e7cd094349ab93f","at":"+742,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+@@ -35,6 +36,7 @@
+ {"key":"b247c66c297f9024","at":"+65","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"b4f6e459e6652be4","at":"+1031","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"b5854f133b51cc50","at":"+1192","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"bfe4bc5808543f29","at":"+1335","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
+ {"key":"c965fc614a7a385a","at":"+1316","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"d16db3467a9d678a","at":"+706","box":"a","what":"NEEDS THE OWNER'S YES. Hands the new view's Home every class, for its not-on-a-roster row only; the classic Home does not read it"},
+ {"key":"d500c09d1f9293be","at":"+1378","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+index fb570fc1f..16e6fa1bc 100644
+--- a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+@@ -1,9 +1,14 @@
+ [
++{"key":"03b92f001837c4df","at":"+855,7","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: one line on the Path tab says only the student can start practice, with a link to the Path Simulator"},
+ {"key":"20bc8625e63c32a0","at":"+774,3","box":"a","what":"NEEDS THE OWNER'S YES. The Path tab tells the week's box that a teacher is reading, and its free-choice line speaks about the student. Seen in both teacher views. The student's page is unchanged."},
+ {"key":"26eab9ead194d53f","at":"+384,2","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+ {"key":"271486a4aea65b22","at":"+865","box":"a","what":"NEEDS THE OWNER'S YES. The Path tab tells the week's box that a teacher is reading, and its free-choice line speaks about the student. Seen in both teacher views. The student's page is unchanged."},
++{"key":"39c22164cdbbecb1","at":"+937","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: one line on the Path tab says only the student can start practice, with a link to the Path Simulator"},
++{"key":"490109aec71e9fd7","at":"+899","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: one line on the Path tab says only the student can start practice, with a link to the Path Simulator"},
+ {"key":"640dea30b7c8984b","at":"+417,10","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
++{"key":"69ee907f377a4284","at":"+163,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: one line on the Path tab says only the student can start practice, with a link to the Path Simulator"},
+ {"key":"6fbe81081b54cd05","at":"+488,3","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+ {"key":"a3a9a7e5a419bf6d","at":"+477,4","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+-{"key":"c50707f01f029f59","at":"+912","box":"d","what":"A teacher reading a student's My Math Path sees the student's name and the course, not the student's own greeting; also the lines that patch shares with the given-week fix. The student's page is unchanged."}
++{"key":"c50707f01f029f59","at":"+912","box":"d","what":"A teacher reading a student's My Math Path sees the student's name and the course, not the student's own greeting; also the lines that patch shares with the given-week fix. The student's page is unchanged."},
++{"key":"ee339bf31a7264c2","at":"+943","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: one line on the Path tab says only the student can start practice, with a link to the Path Simulator"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathDashboard.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathDashboard.jsx.json
+index fa9419549..1e5d6c53d 100644
+--- a/docs/plans/switch-ledger/src/components/student/MyMathPathDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathDashboard.jsx.json
+@@ -1,8 +1,15 @@
+ [
+ {"key":"0d2c641c1f54376f","at":"+95","box":"a","what":"NEEDS THE OWNER'S YES. The overview tells the week's box that a teacher is reading, and its map heading and Path button say it plainly to a teacher. Seen in both teacher views. The student's page is unchanged."},
+ {"key":"246fd5582dc91c34","at":"+114","box":"a","what":"NEEDS THE OWNER'S YES. The overview tells the week's box that a teacher is reading, and its map heading and Path button say it plainly to a teacher. Seen in both teacher views. The student's page is unchanged."},
++{"key":"2585d3e7b05e33af","at":"+130,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the overview draws no Start; its focus reason is labelled as the student's; the note says to choose a part of the wheel to see its skills"},
++{"key":"3cdbceda1c7fb529","at":"+116","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the overview draws no Start; its focus reason is labelled as the student's; the note says to choose a part of the wheel to see its skills"},
++{"key":"6b8d9fee2c81a75c","at":"+187","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the overview draws no Start; its focus reason is labelled as the student's; the note says to choose a part of the wheel to see its skills"},
+ {"key":"705b3c2ae47bf36c","at":"+104","box":"a","what":"NEEDS THE OWNER'S YES. The overview tells the week's box that a teacher is reading, and its map heading and Path button say it plainly to a teacher. Seen in both teacher views. The student's page is unchanged."},
+ {"key":"78d88c50dccd2992","at":"+84","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+ {"key":"7a3a9ed85f97781f","at":"+76,2","box":"d","what":"A teacher reading a student's My Math Path sees the student's name and the course, not the student's own greeting; also the lines that patch shares with the given-week fix. The student's page is unchanged."},
++{"key":"87239dcf9fd433e3","at":"+138,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the overview draws no Start; its focus reason is labelled as the student's; the note says to choose a part of the wheel to see its skills"},
++{"key":"8c2fb6d4bbd3a6e3","at":"+5","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the overview draws no Start; its focus reason is labelled as the student's; the note says to choose a part of the wheel to see its skills"},
++{"key":"9572244c7eabb6fb","at":"+143,3","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the overview draws no Start; its focus reason is labelled as the student's; the note says to choose a part of the wheel to see its skills"},
++{"key":"c76ae9cf5e9b3203","at":"+81","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the overview draws no Start; its focus reason is labelled as the student's; the note says to choose a part of the wheel to see its skills"},
+ {"key":"d730ef503631526e","at":"+35,4","box":"d","what":"A teacher reading a student's My Math Path sees the student's name and the course, not the student's own greeting; also the lines that patch shares with the given-week fix. The student's page is unchanged."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathProgress.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathProgress.jsx.json
+new file mode 100644
+index 000000000..1dcec9f2c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathProgress.jsx.json
+@@ -0,0 +1,10 @@
++[
++{"key":"0b880af49718d2df","at":"+220,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: My Progress is about the student"},
++{"key":"3713c7819711d073","at":"+80","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: My Progress is about the student"},
++{"key":"4466ef8c674431da","at":"+102","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: My Progress is about the student"},
++{"key":"49749717da0e2127","at":"+110","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: My Progress is about the student"},
++{"key":"61d8ba4b27a44581","at":"+104,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: My Progress is about the student"},
++{"key":"8068cb3bf9fcee5e","at":"+231","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: My Progress is about the student"},
++{"key":"94cd33e09ba2056f","at":"+74","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: My Progress is about the student"},
++{"key":"a1ff7bb894d869f0","at":"+234","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: My Progress is about the student"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathTopicBrowser.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathTopicBrowser.jsx.json
+new file mode 100644
+index 000000000..c081a96e1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathTopicBrowser.jsx.json
+@@ -0,0 +1,13 @@
++[
++{"key":"100db47ee8e12d62","at":"+89,4","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
++{"key":"1cc5e6fe879c4fb8","at":"+106","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
++{"key":"27e507142b9b8d57","at":"+133","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
++{"key":"2b5433d3be3c3a7b","at":"+73","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
++{"key":"78f259044cec82c9","at":"+252","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
++{"key":"a6e5d0d1b97e324b","at":"+42","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
++{"key":"b311464acdb2c5f5","at":"+49,3","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
++{"key":"ba8f7f5eb8a2e7df","at":"+147,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
++{"key":"c0e2dad6dc51f19c","at":"+5","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
++{"key":"ebe0f6295340a450","at":"+167","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
++{"key":"ef1d7d6f062cdc63","at":"+174","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathWheel.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathWheel.jsx.json
+new file mode 100644
+index 000000000..407a3f734
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathWheel.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"daaeb36574ae37f5","at":"+83","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: \"Topics on the wheel\""},
++{"key":"e71a5ecd76560fa1","at":"+226","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: \"Topics on the wheel\""}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/RetentionQuickCheckBanner.jsx.json b/docs/plans/switch-ledger/src/components/student/RetentionQuickCheckBanner.jsx.json
+new file mode 100644
+index 000000000..7a17ad91b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/RetentionQuickCheckBanner.jsx.json
+@@ -0,0 +1,7 @@
++[
++{"key":"0bd56c58bc42614c","at":"+21","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: a check that is due is shown without its Start"},
++{"key":"564e6fb66d1ab76e","at":"+25","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: a check that is due is shown without its Start"},
++{"key":"83333732c01e7393","at":"+9","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: a check that is due is shown without its Start"},
++{"key":"ab67efedb3040a71","at":"+3","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: a check that is due is shown without its Start"},
++{"key":"fb012f8e28b112b3","at":"+19","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: a check that is due is shown without its Start"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/SkillDetailCardModal.jsx.json b/docs/plans/switch-ledger/src/components/student/SkillDetailCardModal.jsx.json
+new file mode 100644
+index 000000000..a594b138e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/SkillDetailCardModal.jsx.json
+@@ -0,0 +1,14 @@
++[
++{"key":"36efdd8145e51d6a","at":"+122","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: a skill's card is about the student and draws no Start and no practice level"},
++{"key":"40f3ebeeef7ddc94","at":"+98","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: a skill's card is about the student and draws no Start and no practice level"},
++{"key":"48d9f112a4e13e86","at":"+88","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: a skill's card is about the student and draws no Start and no practice level"},
++{"key":"48e46932fcd72633","at":"+117","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: a skill's card is about the student and draws no Start and no practice level"},
++{"key":"5525d54b6cf72288","at":"+100","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: a skill's card is about the student and draws no Start and no practice level"},
++{"key":"617d05185e2b83bb","at":"+83","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: a skill's card is about the student and draws no Start and no practice level"},
++{"key":"6c830d86f7a40db5","at":"+7","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: a skill's card is about the student and draws no Start and no practice level"},
++{"key":"aea5a688c5e02725","at":"+119","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: a skill's card is about the student and draws no Start and no practice level"},
++{"key":"af43c3205e987968","at":"+29,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: a skill's card is about the student and draws no Start and no practice level"},
++{"key":"bf3cb12d484d339d","at":"+61","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: a skill's card is about the student and draws no Start and no practice level"},
++{"key":"caf4598bbdb5dc37","at":"+109","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: a skill's card is about the student and draws no Start and no practice level"},
++{"key":"eb4ba58e78953fc3","at":"+113","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: a skill's card is about the student and draws no Start and no practice level"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentLearningPath.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentLearningPath.jsx.json
+new file mode 100644
+index 000000000..3e33dfecc
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/StudentLearningPath.jsx.json
+@@ -0,0 +1,29 @@
++[
++{"key":"17f71866abae73d6","at":"+515","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
++{"key":"544b7b9632a10210","at":"+244","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
++{"key":"6e7f2fea5c28b37d","at":"+434","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
++{"key":"7252b06dd0e78f61","at":"+318,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
++{"key":"75d40836e1ef35dc","at":"+363","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
++{"key":"75d40836e1ef35dc#2","at":"+413","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
++{"key":"7c34cfc1a85b72b0","at":"+505","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
++{"key":"7ffa68ddfaebd452","at":"+393","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
++{"key":"7ffa68ddfaebd452#2","at":"+459","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
++{"key":"7ffa68ddfaebd452#3","at":"+469","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
++{"key":"7ffa68ddfaebd452#4","at":"+479","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
++{"key":"7ffa68ddfaebd452#5","at":"+488","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
++{"key":"7ffa68ddfaebd452#6","at":"+498","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
++{"key":"7ffa68ddfaebd452#7","at":"+511","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
++{"key":"7ffa68ddfaebd452#8","at":"+521","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
++{"key":"84cbebffde821bbe","at":"+492","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
++{"key":"8c78864bd2a76f2a","at":"+365,3","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
++{"key":"987a9459bfe9f500","at":"+142","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
++{"key":"9faca682a4d3c96f","at":"+462,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
++{"key":"a15fcd7b761cc217","at":"+122,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
++{"key":"b1098d3ba0ea33c0","at":"+188,11","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
++{"key":"b829fe29171471db","at":"+428","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
++{"key":"e3fe84109310715e","at":"+63,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
++{"key":"ea4240a4f5156443","at":"+61","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
++{"key":"edc4d04e28b1ea17","at":"+259","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
++{"key":"f0892d31b1a438f1","at":"+415,3","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
++{"key":"f65465e3f08e55b2","at":"+4","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentPracticeHistory.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentPracticeHistory.jsx.json
+new file mode 100644
+index 000000000..8129208e6
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/StudentPracticeHistory.jsx.json
+@@ -0,0 +1,7 @@
++[
++{"key":"3f4878a37a0b76c7","at":"+203","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: Practice History is about the student"},
++{"key":"51162f833ef01308","at":"+81","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: Practice History is about the student"},
++{"key":"806a10c2032aa7af","at":"+117","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: Practice History is about the student"},
++{"key":"912bc4c29753bca5","at":"+104","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: Practice History is about the student"},
++{"key":"eb456a03416777f6","at":"+159","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: Practice History is about the student"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentReads.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentReads.jsx.json
+new file mode 100644
+index 000000000..854f03da8
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/StudentReads.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4b2a2823c232ded1","at":"+1,14 (added)","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the student's own sentences stand under the label \"What the student reads\""}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json b/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json
+index 2e01127fe..47d996ea2 100644
+--- a/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json
+@@ -1,20 +1,24 @@
+ [
+ {"key":"1d0e0618ba1a211b","at":"+536","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
++{"key":"28ab56411a9023bc","at":"+7","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the week's sessions draw no Start; \"Next for the student\"; reasons are labelled as the student's"},
+ {"key":"2dd0b994be6a3e77","at":"+466,5","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"33d4d73bcc49e201","at":"+301","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"4a31a4100f883124","at":"+409","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"62d69da93e395f13","at":"+406","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
++{"key":"675976dc0fc372fb","at":"+295,3","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the week's sessions draw no Start; \"Next for the student\"; reasons are labelled as the student's"},
+ {"key":"71727bcde13f01c7","at":"+389","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"75d310e192a2e9ed","at":"+361","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"79d6e6cff8523b62","at":"+494,3","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"7bd17ab3881795d8","at":"+447","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"7c47a7be5c711b95","at":"+481","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
++{"key":"81f022a18acbcfff","at":"+303","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the week's sessions draw no Start; \"Next for the student\"; reasons are labelled as the student's"},
+ {"key":"9f82976c0e4918b5","at":"+390","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"a04fe75b680ddb3e","at":"+351,3","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"a6d56713b568c1b9","at":"+363,4","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"ba1b8ce200e332a3","at":"+231,16","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"bd975c2d8f67e5e4","at":"+414,3","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"cc93beb8be42b1d0","at":"+451,3","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
++{"key":"cf6c6fa252bb89d5","at":"+264","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the week's sessions draw no Start; \"Next for the student\"; reasons are labelled as the student's"},
+ {"key":"d0ce288ea01b884f","at":"+140","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"dbaf0c70ca5f547b","at":"+294","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"fe994c64a3a43e17","at":"+524,2","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."}
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+index 8fca64740..ad037f879 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+@@ -1,7 +1,10 @@
+ [
+ {"key":"5f44d1a5e9545e1e","at":"+300","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"649dbebcbb079986","at":"+106,2","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
++{"key":"6983da5a5ac05e09","at":"+136,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
+ {"key":"801a0c7f3d66891b","at":"+1","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
++{"key":"8cef76c0a37453fe","at":"+110,0","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
++{"key":"9ff25612af3fb4f8","at":"+355","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
+ {"key":"a4d47b2f69da2f2b","at":"+190,20","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"faa3241be4bdd4e4","at":"+133,4","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/mastery/practiceHistoryPresentation.js.json b/docs/plans/switch-ledger/src/platform/mastery/practiceHistoryPresentation.js.json
+new file mode 100644
+index 000000000..faa03f15f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/mastery/practiceHistoryPresentation.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"445899b8ecd07d69","at":"+68","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the note on how many answers are shown is about the student"},
++{"key":"467b78e81b438dd5","at":"+66","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the note on how many answers are shown is about the student"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/mastery/progressPresentation.js.json b/docs/plans/switch-ledger/src/platform/mastery/progressPresentation.js.json
+new file mode 100644
+index 000000000..600d19bf0
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/mastery/progressPresentation.js.json
+@@ -0,0 +1,7 @@
++[
++{"key":"315bde0837fee44c","at":"+75","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: progress over time is about the student"},
++{"key":"758b42daeca9bac5","at":"+58,3","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: progress over time is about the student"},
++{"key":"c602a22284f8b810","at":"+66,4","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: progress over time is about the student"},
++{"key":"ca29948adfcb8f77","at":"+97","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: progress over time is about the student"},
++{"key":"f7f1ca9ce3fabc73","at":"+110","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: progress over time is about the student"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/path/topicBrowser.js.json b/docs/plans/switch-ledger/src/platform/path/topicBrowser.js.json
+new file mode 100644
+index 000000000..560f057d1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/path/topicBrowser.js.json
+@@ -0,0 +1,9 @@
++[
++{"key":"4552e55c4745c47e","at":"+177","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: a unit's line says \"The class\", not \"Your class\""},
++{"key":"5292fee0828ded1f","at":"+175","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: a unit's line says \"The class\", not \"Your class\""},
++{"key":"b4fc3f540ec37a3b","at":"+186,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: a unit's line says \"The class\", not \"Your class\""},
++{"key":"b9056028994f7fb6","at":"+179","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: a unit's line says \"The class\", not \"Your class\""},
++{"key":"d913f25cd052c00b","at":"+184","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: a unit's line says \"The class\", not \"Your class\""},
++{"key":"e1e46a1275b0190c","at":"+222,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: a unit's line says \"The class\", not \"Your class\""},
++{"key":"f7c6eb44ac4d35e4","at":"+282","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: a unit's line says \"The class\", not \"Your class\""}
++]
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 32f5bba28..417f39190 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -1322,7 +1322,6 @@ export default function TeacherWorkspace({
+               // above, so nothing a teacher could see before is unreachable.
+               students={activeClass.classId ? studentsInActiveClass : allStudents}
+               classes={classes}
+-              classPeriods={CLASS_PERIODS}
+               courseProfiles={courseProfiles}
+               masteryProfilesByStudentId={teacherMasteryProfilesByStudentId}
+               assignments={assignments}
+@@ -1333,6 +1332,7 @@ export default function TeacherWorkspace({
+               onSupportProfileSaved={handleSupportProfileSaved}
+               onGenerateIEPReport={openIEPReport}
+               isRootAdmin={rootAdminUiEligible}
++              onSelectTab={selectTeacherTab}
+               onOpenAdministration={() => setTeacherWorkspaceMode('administration')}
+               onOpenProfileDrawer={setProfileDrawerStudentId}
+               onOpenAssignment={openAssignmentHub}
+diff --git a/src/components/student/MyMathPathApp.jsx b/src/components/student/MyMathPathApp.jsx
+index 777e8e011..9b0bf241a 100644
+--- a/src/components/student/MyMathPathApp.jsx
++++ b/src/components/student/MyMathPathApp.jsx
+@@ -160,6 +160,8 @@ export const MyMathPathExperience = ({
+   onSimulationController = null,
+   onSimulationEvent = null,
+   readOnly = false,
++  // Opens the teacher's Path Simulator, from a teacher's read-only view (Q459).
++  onOpenPathSimulator = null,
+   initialTab = 'path',
+   // The exam a practice test's "Practise this skill" starts on launchTeksCode
+   // (MP14), or null for ordinary course practice.
+@@ -850,6 +852,13 @@ export const MyMathPathExperience = ({
+       )}
+       {activeTab === 'path' && (
+         <>
++          {readOnly && (
++            <p style={{ maxWidth: '940px', boxSizing: 'border-box', margin: '16px auto 0', padding: '0 16px', color: 'var(--mm-text)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.5, textAlign: 'left' }}>
++              Only the student can start practice. To try the questions yourself, open {onOpenPathSimulator
++                ? <button type="button" onClick={onOpenPathSimulator} style={{ minHeight: 24, padding: 0, border: 0, background: 'transparent', color: 'var(--mm-primary-text)', font: 'inherit', fontWeight: 800, textDecoration: 'underline', cursor: 'pointer' }}>Path Simulator</button>
++                : 'Path Simulator'}.
++            </p>
++          )}
+           {weeklyGoal && (
+             <div style={{ maxWidth: '940px', margin: '0 auto', padding: '20px 16px 0' }}>
+               <WeeklyPathGoalPanel
+@@ -887,6 +896,7 @@ export const MyMathPathExperience = ({
+               const code = teksCodeFromSkillId(skillId);
+               if (code) startSession(code, { framework });
+             }}
++            teacherView={readOnly}
+           />
+         </>
+       )}
+@@ -924,12 +934,13 @@ export const MyMathPathExperience = ({
+             ? 'The student sees their past weekly goals and grades here. Past weekly grades go to Google Classroom when publishing is on.'
+             : undefined}
+           onOpenPath={readOnly ? null : () => setActiveTab('path')}
++          teacherView={readOnly}
+         />
+       )}
+       {/* "See the solution" asks the student's own review callable, so it is
+           offered only on the student's own live Path (MP18): never in a
+           teacher's read-only view or the simulator. */}
+-      {activeTab === 'history' && <StudentPracticeHistory evidenceEvents={evidenceEvents} availableTeks={availableTeks} loading={loading} error={historyError} eventLimit={PRACTICE_HISTORY_EVENT_LIMIT} loadSessionRecap={readOnly || sessionProvider ? null : fetchPathSessionRecap} />}
++      {activeTab === 'history' && <StudentPracticeHistory evidenceEvents={evidenceEvents} availableTeks={availableTeks} loading={loading} error={historyError} eventLimit={PRACTICE_HISTORY_EVENT_LIMIT} loadSessionRecap={readOnly || sessionProvider ? null : fetchPathSessionRecap} teacherView={readOnly} />}
+       </ScreenBody>
+       {/* Keyed per launch: "Start session N of M" from the end screen opens a
+           fresh container instead of carrying the last review into it. */}
+diff --git a/src/components/student/MyMathPathDashboard.jsx b/src/components/student/MyMathPathDashboard.jsx
+index 083e863f4..c35f49c6c 100644
+--- a/src/components/student/MyMathPathDashboard.jsx
++++ b/src/components/student/MyMathPathDashboard.jsx
+@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
+ import MyMathPathWheel, { RETENTION_CHECK_RECOMMENDED, levelOf } from './MyMathPathWheel.jsx';
+ import { wheelSwatchStyle } from './wheelFills.js';
+ import SkillDetailCardModal from './SkillDetailCardModal.jsx';
++import StudentReads from './StudentReads.jsx';
+ import RetentionQuickCheckBanner from './RetentionQuickCheckBanner.jsx';
+ import { evaluateStudentRetentionSchedule } from '../../platform/retention/retentionScheduler.js';
+ import { DEFAULT_MASTERY_COURSE_ID, MASTERY_STATUS_COLORS, masteryCourseLabel } from '../../platform/mastery/strandConfig.js';
+@@ -77,7 +78,7 @@ export const MyMathPathDashboard = ({
+         <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)' }}>{teacherView ? courseLabel : `Your ${courseLabel}`} skills, and what to work on next.</p>
+       </header>
+ 
+-      <RetentionQuickCheckBanner pendingProbes={report.pendingProbes} onLaunchQuickCheck={onStartSession} />
++      <RetentionQuickCheckBanner pendingProbes={report.pendingProbes} onLaunchQuickCheck={onStartSession} teacherView={teacherView} />
+ 
+       {/* THE WEEK COMES FIRST. A student opening MathMaster asks one question —
+           what should I do now — and the skills map, useful as it is, answers a
+@@ -112,7 +113,7 @@ export const MyMathPathDashboard = ({
+       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '22px', alignItems: 'start' }}>
+         <div style={{ minWidth: 0, padding: '18px', border: '1px solid var(--mm-border)', borderRadius: '12px', background: 'var(--mm-surface)' }}>
+           <h2 style={{ margin: '0 0 10px', fontSize: 'calc(18 * var(--mm-px))', color: 'var(--mm-text)', textAlign: 'left' }}>{teacherView ? 'Skills map' : 'Your skills map'}</h2>
+-          <MyMathPathWheel masteryProfilesByTEKS={masteryProfilesByTEKS} skillProgressByTEKS={skillProgressByTEKS} onSelectTEKS={setSelectedTeks} courseId={courseId} />
++          <MyMathPathWheel masteryProfilesByTEKS={masteryProfilesByTEKS} skillProgressByTEKS={skillProgressByTEKS} onSelectTEKS={setSelectedTeks} courseId={courseId} teacherView={teacherView} />
+         </div>
+ 
+         <div style={{ display: 'grid', gap: '13px' }}>
+@@ -126,18 +127,22 @@ export const MyMathPathDashboard = ({
+                     sentence the Path map's retention card uses. A hand-written
+                     fallback here would be a second voice explaining a decision
+                     it did not make. */}
+-                <p style={{ margin: '0 0 16px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))' }}>
++                <StudentReads on={teacherView}>
++                <p style={{ margin: teacherView ? 0 : '0 0 16px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))' }}>
+                   {focus.isRetentionCheck
+                     ? (focus.concern ? RETENTION_REASON.concern : RETENTION_REASON.due)
+                     : activeProfile?.recommendation?.reason
+                       || focusReason
+                       || 'Practice here builds the evidence your path is waiting on.'}
+                 </p>
+-                <button type="button" onClick={() => onStartSession?.(focus.teksCode, focus.launch)} style={{ width: '100%', minHeight: 44, padding: '11px 15px', border: 0, borderRadius: '7px', background: '#1a73e8', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>{focus.buttonLabel}</button>
++                </StudentReads>
++                {!teacherView && <button type="button" onClick={() => onStartSession?.(focus.teksCode, focus.launch)} style={{ width: '100%', minHeight: 44, padding: '11px 15px', border: 0, borderRadius: '7px', background: '#1a73e8', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>{focus.buttonLabel}</button>}
+               </>
+             ) : (
+               <p style={{ margin: '7px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))' }}>
+-                Choose any part of the wheel to practise. Your Path will suggest a focus once your class position is set.
++                {teacherView
++                  ? 'Choose any part of the wheel to see its skills. A focus is suggested once the class position is set.'
++                  : 'Choose any part of the wheel to practise. Your Path will suggest a focus once your class position is set.'}
+               </p>
+             )}
+           </div>
+@@ -179,6 +184,7 @@ export const MyMathPathDashboard = ({
+           pathOptions={pathOptions}
+           assessmentContext={assessmentContext}
+           onPracticeAs={onPracticeAs}
++          teacherView={teacherView}
+           onClose={() => setSelectedTeks(null)}
+           onStartPractice={(code, options) => { setSelectedTeks(null); onStartSession?.(code, options); }}
+         />
+diff --git a/src/components/student/MyMathPathProgress.jsx b/src/components/student/MyMathPathProgress.jsx
+index 55cbaaf0b..0688981b0 100644
+--- a/src/components/student/MyMathPathProgress.jsx
++++ b/src/components/student/MyMathPathProgress.jsx
+@@ -71,13 +71,13 @@ function useLoaded(load) {
+   return [state, () => setAttempt((value) => value + 1)];
+ }
+ 
+-function LoadState({ status, unavailable, onRetry, what }) {
++function LoadState({ status, unavailable, onRetry, what, teacherView = false }) {
+   if (status === 'loading') return <p style={MUTED}>Loading {what}…</p>;
+   if (status === 'unavailable') return <p style={MUTED}>{unavailable}</p>;
+   if (status === 'error') {
+     return (
+       <div role="alert" style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', padding: '10px 12px', borderRadius: 10, background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)' }}>
+-        <span>Your {what} could not be loaded right now.</span>
++        <span>{teacherView ? <>The student&apos;s</> : 'Your'} {what} could not be loaded right now.</span>
+         <button type="button" onClick={onRetry} style={BUTTON}>Try again</button>
+       </div>
+     );
+@@ -99,15 +99,15 @@ function GrowthTile({ tile, baselineLabel }) {
+   );
+ }
+ 
+-function GrowthCard({ state, now, onRetry, unavailable }) {
++export function GrowthCard({ state, now, onRetry, unavailable, teacherView = false }) {
+   const growth = useMemo(
+-    () => (state.status === 'ready' ? describeGrowthForStudent({ history: state.data, now }) : null),
+-    [state, now],
++    () => (state.status === 'ready' ? describeGrowthForStudent({ history: state.data, now, audience: teacherView ? 'teacher' : 'student' }) : null),
++    [state, now, teacherView],
+   );
+   return (
+     <article style={CARD} aria-labelledby="mm-progress-growth">
+       <h2 id="mm-progress-growth" style={H2}>{growth?.title || 'This week vs 4 weeks ago'}</h2>
+-      <LoadState status={state.status} unavailable={unavailable} onRetry={onRetry} what="progress" />
++      <LoadState status={state.status} unavailable={unavailable} onRetry={onRetry} what="progress" teacherView={teacherView} />
+       {growth?.state === 'empty' && <p style={MUTED}>{growth.message}</p>}
+       {growth?.tiles && (
+         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 170px), 1fr))', gap: 10 }}>
+@@ -217,6 +217,8 @@ export default function MyMathPathProgress({
+   masteryUnavailableMessage = 'Growth over time is not available here.',
+   weeklyUnavailableMessage = 'Past weekly goals are not available here.',
+   onOpenPath = null,
++  // A teacher is looking. (They are shown no past weeks: `weeklyUnavailableMessage` says where those are.)
++  teacherView = false,
+ }) {
+   const [openedAt] = useState(() => (Number.isFinite(Number(now)) && now !== null ? Number(now) : Date.now()));
+   const [masteryState, retryMastery] = useLoaded(loadMasteryHistory);
+@@ -226,10 +228,10 @@ export default function MyMathPathProgress({
+     <section style={{ boxSizing: 'border-box', maxWidth: 980, margin: '0 auto', padding: '24px 16px 42px', textAlign: 'left' }}>
+       <header style={{ marginBottom: 16 }}>
+         <h1 style={{ margin: 0, color: 'var(--mm-text-strong)', fontSize: 'calc(26 * var(--mm-px))' }}>My Progress</h1>
+-        <p style={{ ...MUTED, marginTop: 5, fontSize: 'calc(14 * var(--mm-px))' }}>How your skills have grown, and the weeks you&apos;ve hit.</p>
++        <p style={{ ...MUTED, marginTop: 5, fontSize: 'calc(14 * var(--mm-px))' }}>{teacherView ? <>How the student&apos;s skills have grown, and the weeks they met their goal.</> : <>How your skills have grown, and the weeks you&apos;ve hit.</>}</p>
+       </header>
+       <div style={{ display: 'grid', gap: 16 }}>
+-        <GrowthCard state={masteryState} now={openedAt} onRetry={retryMastery} unavailable={masteryUnavailableMessage} />
++        <GrowthCard state={masteryState} now={openedAt} onRetry={retryMastery} unavailable={masteryUnavailableMessage} teacherView={teacherView} />
+         <WeeklyCard state={weeklyState} onRetry={retryWeekly} unavailable={weeklyUnavailableMessage} onOpenPath={onOpenPath} />
+       </div>
+     </section>
+diff --git a/src/components/student/MyMathPathTopicBrowser.jsx b/src/components/student/MyMathPathTopicBrowser.jsx
+index 5500db2f7..a2b369548 100644
+--- a/src/components/student/MyMathPathTopicBrowser.jsx
++++ b/src/components/student/MyMathPathTopicBrowser.jsx
+@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
+ import { buildTopicBrowser, TOPIC_GROUPING } from '../../platform/path/topicBrowser.js';
+ import { MASTERY_STATUS_FILLS } from '../../platform/mastery/strandConfig.js';
+ import { toneTextColor } from '../../theme/themeColorRoles.js';
++import StudentReads from './StudentReads.jsx';
+ 
+ // BROWSE ALL TOPICS.
+ //
+@@ -38,14 +39,16 @@ const badge = {
+   fontSize: 'calc(13 * var(--mm-px))', fontWeight: 900,
+ };
+ 
+-function TopicSkill({ skill, grouping, onChooseSkill, disabled }) {
++function TopicSkill({ skill, grouping, onChooseSkill, disabled, teacherView = false }) {
+   // The grouping not chosen, as a line under the name — unless the evidence
+   // below already names the unit, which would say it twice.
+   const unitInEvidence = Boolean(skill.unitTitle) && skill.evidence.some((item) => item.text.includes(skill.unitTitle));
+   const other = grouping === TOPIC_GROUPING.UNIT
+     ? (skill.topicTitle ? `Topic · ${skill.topicTitle}` : null)
+     : (skill.unitTitle && !unitInEvidence ? `Class unit · ${skill.unitTitle}` : null);
+-  const canStart = skill.launchable && typeof onChooseSkill === 'function';
++  // Only the student starts practice (Q459).
++  const canStart = !teacherView && skill.launchable && typeof onChooseSkill === 'function';
++  const saysWhy = skill.launchable ? skill.evidence.length > 0 || Boolean(skill.reason) : Boolean(skill.whyNot);
+   return (
+     <li data-topic-skill={skill.skillId} data-path-state={skill.pathState} style={{ listStyle: 'none', padding: '12px 14px', borderTop: '1px solid var(--mm-border-soft)' }}>
+       <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+@@ -67,6 +70,7 @@ function TopicSkill({ skill, grouping, onChooseSkill, disabled }) {
+             {skill.passCompletedLabel && <span style={{ ...chip, color: 'var(--mm-success-text)' }}>{skill.passCompletedLabel}</span>}
+           </div>
+           {other && <p style={{ margin: '6px 0 0', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.45, color: 'var(--mm-text-muted)', fontWeight: 700 }}>{other}</p>}
++          <StudentReads on={teacherView && saysWhy}>
+           {skill.launchable ? (
+             skill.evidence.length ? (
+               // Named as the map names it: a mastered skill's list is what
+@@ -82,6 +86,10 @@ function TopicSkill({ skill, grouping, onChooseSkill, disabled }) {
+               {skill.whyNot}
+             </p>
+           )}
++          </StudentReads>
++          {teacherView && skill.strengthen && (
++            <p style={{ margin: '6px 0 0', fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text)', fontWeight: 700 }}>To strengthen first: {skill.strengthen.title}</p>
++          )}
+         </div>
+         {canStart && (
+           <button
+@@ -95,7 +103,7 @@ function TopicSkill({ skill, grouping, onChooseSkill, disabled }) {
+           </button>
+         )}
+       </div>
+-      {skill.strengthen && typeof onChooseSkill === 'function' && (
++      {!teacherView && skill.strengthen && typeof onChooseSkill === 'function' && (
+         // The repair, not the blocked skill: the student cannot work on the
+         // blocked one yet, so the door offered is the one that opens it.
+         <button
+@@ -122,6 +130,7 @@ export function MyMathPathTopicBrowser({
+   onChooseSkill = null,
+   onBack = null,
+   disabled = false,
++  teacherView = false,
+ }) {
+   const [query, setQuery] = useState('');
+   const [groupBy, setGroupBy] = useState(null);
+@@ -135,8 +144,8 @@ export function MyMathPathTopicBrowser({
+   useEffect(() => { headingRef.current?.focus(); }, []);
+ 
+   const browser = useMemo(() => buildTopicBrowser({
+-    courseId, pathOptions, masteryProfilesByTEKS, skillProgressByTEKS, isCovered, groupBy, query,
+-  }), [courseId, pathOptions, masteryProfilesByTEKS, skillProgressByTEKS, isCovered, groupBy, query]);
++    courseId, pathOptions, masteryProfilesByTEKS, skillProgressByTEKS, isCovered, groupBy, query, audience: teacherView ? 'teacher' : 'student',
++  }), [courseId, pathOptions, masteryProfilesByTEKS, skillProgressByTEKS, isCovered, groupBy, query, teacherView]);
+ 
+   if (!browser) return null;
+ 
+@@ -155,14 +164,14 @@ export function MyMathPathTopicBrowser({
+           onClick={onBack}
+           style={{ minHeight: 44, padding: '9px 14px', marginBottom: 12, borderRadius: 9, border: '1px solid var(--mm-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 850, cursor: 'pointer' }}
+         >
+-          ← Back to your path
++          ← Back to {teacherView ? <>the student&apos;s</> : 'your'} path
+         </button>
+       )}
+       <h2 id="topic-browser-title" ref={headingRef} tabIndex={-1} style={{ margin: 0, fontSize: 'calc(24 * var(--mm-px))', color: 'var(--mm-text-strong)', outline: 'none' }}>
+         All topics in {browser.courseLabel}
+       </h2>
+       <p style={{ margin: '4px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55 }}>
+-        Every skill in your course{browser.grouping === TOPIC_GROUPING.UNIT ? ', in the order your class meets each unit' : ', grouped by topic'}.
++        Every skill in {teacherView ? 'the' : 'your'} course{browser.grouping === TOPIC_GROUPING.UNIT ? `, in the order ${teacherView ? 'the' : 'your'} class meets each unit` : ', grouped by topic'}.
+         {' '}Open skills can be practised now; the others say why they are not open yet.
+       </p>
+ 
+@@ -240,7 +249,7 @@ export function MyMathPathTopicBrowser({
+               {open && (
+                 <ul id={panelId} style={{ margin: 0, padding: 0 }}>
+                   {group.skills.map((skill) => (
+-                    <TopicSkill key={skill.skillId} skill={skill} grouping={browser.grouping} onChooseSkill={onChooseSkill} disabled={disabled} />
++                    <TopicSkill key={skill.skillId} skill={skill} grouping={browser.grouping} onChooseSkill={onChooseSkill} disabled={disabled} teacherView={teacherView} />
+                   ))}
+                 </ul>
+               )}
+diff --git a/src/components/student/MyMathPathWheel.jsx b/src/components/student/MyMathPathWheel.jsx
+index 243ded732..fe9e2a2e2 100644
+--- a/src/components/student/MyMathPathWheel.jsx
++++ b/src/components/student/MyMathPathWheel.jsx
+@@ -80,6 +80,7 @@ export const MyMathPathWheel = ({
+   // alternative and its labels: forty-odd unlabelled wedges are otherwise a
+   // picture a student has to hover one slice at a time to read.
+   showLegend = true,
++  teacherView = false,
+ }) => {
+   const [focusedTeks, setFocusedTeks] = useState(null);
+   // A hovered or focused skill's name and status replace "My Math Path" in the
+@@ -222,7 +223,7 @@ export const MyMathPathWheel = ({
+       {showLegend && (
+         <section aria-labelledby={`${legendId}-title`} data-wheel-legend style={{ marginTop: 14, textAlign: 'left' }}>
+           <h3 id={`${legendId}-title`} style={{ margin: '0 0 8px', fontSize: 'calc(14 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text-strong)' }}>
+-            Topics on your wheel
++            Topics on {teacherView ? 'the' : 'your'} wheel
+           </h3>
+           <ol style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 6 }}>
+             {strandArcs.map((arc) => {
+diff --git a/src/components/student/RetentionQuickCheckBanner.jsx b/src/components/student/RetentionQuickCheckBanner.jsx
+index e3cdc4a6f..89e2bc984 100644
+--- a/src/components/student/RetentionQuickCheckBanner.jsx
++++ b/src/components/student/RetentionQuickCheckBanner.jsx
+@@ -1,11 +1,12 @@
+ import React from 'react';
+ import { studentLabelForTeks } from '../../platform/path/skillLabels.js';
++import StudentReads from './StudentReads.jsx';
+ import {
+   RETENTION_CHECK_ACTION_LABEL,
+   retentionCheckLaunchOptions,
+ } from '../../platform/path/pathSessionLaunch.js';
+ 
+-export const RetentionQuickCheckBanner = ({ pendingProbes = [], onLaunchQuickCheck }) => {
++export const RetentionQuickCheckBanner = ({ pendingProbes = [], onLaunchQuickCheck, teacherView = false }) => {
+   if (!pendingProbes.length) return null;
+   const primary = pendingProbes[0];
+   // NAV-18: a skill that needs refreshing is a nudge, not an error — no red,
+@@ -15,11 +16,13 @@ export const RetentionQuickCheckBanner = ({ pendingProbes = [], onLaunchQuickChe
+     <section style={{ marginBottom: '20px', padding: '15px 18px', borderRadius: '9px', border: '1px solid #fdd663', borderLeft: `6px solid ${concern ? '#b06000' : '#f29900'}`, background: 'var(--mm-warning-soft)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '14px', flexWrap: 'wrap', textAlign: 'left' }}>
+       <div style={{ flex: '1 1 420px' }}>
+         <div style={{ fontWeight: 900, color: 'var(--mm-warning-text)' }}>{concern ? 'Time to refresh a skill' : 'Quick retention check due'}{pendingProbes.length > 1 ? ` · +${pendingProbes.length - 1} more` : ''}</div>
++        <StudentReads on={teacherView}>
+         <div style={{ marginTop: '4px', color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))' }}><strong>{studentLabelForTeks(primary.teksCode)}:</strong> {primary.reason}</div>
++        </StudentReads>
+       </div>
+       {/* The same launch as every other retention entry point: a two-question
+           retentionProbe, the only session that moves the retention schedule. */}
+-      <button type="button" onClick={() => onLaunchQuickCheck?.(primary.teksCode, retentionCheckLaunchOptions())} style={{ minHeight: 44, padding: '10px 16px', border: 0, borderRadius: '7px', background: '#b06000', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>{RETENTION_CHECK_ACTION_LABEL}</button>
++      {!teacherView && <button type="button" onClick={() => onLaunchQuickCheck?.(primary.teksCode, retentionCheckLaunchOptions())} style={{ minHeight: 44, padding: '10px 16px', border: 0, borderRadius: '7px', background: '#b06000', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>{RETENTION_CHECK_ACTION_LABEL}</button>}
+     </section>
+   );
+ };
+diff --git a/src/components/student/SkillDetailCardModal.jsx b/src/components/student/SkillDetailCardModal.jsx
+index 5144bb2da..8abc1853f 100644
+--- a/src/components/student/SkillDetailCardModal.jsx
++++ b/src/components/student/SkillDetailCardModal.jsx
+@@ -4,6 +4,7 @@ import { studentLabelForTeks } from '../../platform/path/skillLabels.js';
+ import { teksSkillId } from '../../platform/path/skillGraph.js';
+ import { statusForSkill } from '../../platform/path/pathMap.js';
+ import { STATUS } from '../../platform/path/recommendationEngine.js';
++import StudentReads from './StudentReads.jsx';
+ import PracticeAsMenu from './PracticeAsMenu.jsx';
+ import { describeCoursePathPass } from '../../platform/path/pathPassPresentation.js';
+ import StandardBadge from '../common/StandardBadge.jsx';
+@@ -25,6 +26,8 @@ export const SkillDetailCardModal = ({
+   pathOptions = null,
+   assessmentContext = null,
+   onPracticeAs = null,
++  // A teacher is looking at the student's skill: their words, no Start, and no level (not read; Q459).
++  teacherView = false,
+ }) => {
+   if (!teksCode) return null;
+   // The wheel makes every segment clickable, which is right — a student should
+@@ -55,7 +58,7 @@ export const SkillDetailCardModal = ({
+           <button type="button" onClick={onClose} aria-label="Close skill details" style={{ border: 0, background: 'transparent', fontSize: 'calc(20 * var(--mm-px))', cursor: 'pointer', minWidth: 44, minHeight: 44, flexShrink: 0 }}>✕</button>
+         </div>
+         {signals.retention === 'concern' && <div style={{ marginTop: '16px', padding: '11px 13px', borderRadius: '7px', background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)' }}><strong>Retention check recommended.</strong> Recent evidence suggests this skill should be verified again.</div>}
+-        <div
++        {!teacherView && <div
+           role="status"
+           style={{
+             marginTop: '16px',
+@@ -77,12 +80,12 @@ export const SkillDetailCardModal = ({
+               Levels are how deep your practice goes. Mastered is earned separately, from your answers — see what is left below.
+             </div>
+           )}
+-        </div>
++        </div>}
+         {/* ONE number. "Mastery estimate" and "Observed accuracy" were the same
+             value under two names (the server writes both from one estimate). */}
+         <div style={{ marginTop: '18px', padding: '13px', borderRadius: '8px', background: 'var(--mm-surface-sunken)', display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+           <div>
+-            <div style={{ fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Your score on this skill</div>
++            <div style={{ fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{teacherView ? <>The student&apos;s score on this skill</> : 'Your score on this skill'}</div>
+             <div style={{ fontSize: 'calc(21 * var(--mm-px))', fontWeight: 900, color: statusColor }}>{mastery.estimate == null ? '—' : `${Math.round(Number(mastery.estimate))}%`}</div>
+           </div>
+           <div style={{ textAlign: 'right' }}>
+@@ -92,8 +95,9 @@ export const SkillDetailCardModal = ({
+         </div>
+         <section aria-labelledby="skill-detail-left" style={{ margin: '16px 0 18px' }}>
+           <h3 id="skill-detail-left" style={{ margin: '0 0 8px', fontSize: 'calc(14 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>
+-            {checklist.mastered ? 'You have mastered this skill' : "What's left to master this"}
++            {checklist.mastered ? `${teacherView ? 'The student has' : 'You have'} mastered this skill` : "What's left to master this"}
+           </h3>
++          <StudentReads on={teacherView}>
+           <ul style={{ margin: 0, padding: 0, display: 'grid', gap: 6 }}>
+             {checklist.items.map((item) => (
+               <li key={item.key} data-mastery-check={item.key} data-met={item.met ? 'true' : 'false'} style={{ listStyle: 'none', display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.45, color: item.met ? 'var(--mm-success-text)' : 'var(--mm-text)' }}>
+@@ -102,17 +106,20 @@ export const SkillDetailCardModal = ({
+               </li>
+             ))}
+           </ul>
++          </StudentReads>
+         </section>
+         {blocked ? (
+           <div style={{ padding: '13px 15px', borderRadius: '8px', background: blocked === STATUS.FUTURE ? 'var(--mm-surface-tint)' : 'var(--mm-warning-bg)', border: `1px ${blocked === STATUS.FUTURE ? 'dashed var(--mm-primary-border)' : 'solid var(--mm-warning-border-soft)'}`, color: blocked === STATUS.FUTURE ? 'var(--mm-primary-text)' : 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.6 }}>
++            <StudentReads on={teacherView}>
+             {blocked === STATUS.FUTURE
+               ? 'Your class reaches this later in the course, so it is not open yet. Nothing is wrong — have a look at your path for what is open now.'
+               : 'This one builds on an earlier skill. Your path shows which skill to strengthen first, and starting there is what opens this.'}
++            </StudentReads>
+           </div>
+-        ) : (
++        ) : !teacherView && (
+           <button type="button" onClick={() => onStartPractice?.(teksCode, { sessionKind: 'practice', requiredQuestions: 5 })} style={{ width: '100%', minHeight: 44, padding: '12px 16px', border: 0, borderRadius: '8px', background: '#1a73e8', color: '#fff', fontSize: 'calc(15 * var(--mm-px))', fontWeight: 900, cursor: 'pointer' }}>{pass.buttonLabel} · 5 questions</button>
+         )}
+-        {!blocked && assessmentContext && onPracticeAs && (
++        {!teacherView && !blocked && assessmentContext && onPracticeAs && (
+           <PracticeAsMenu
+             skillId={teksSkillId(teksCode)}
+             pathOptions={pathOptions}
+diff --git a/src/components/student/StudentLearningPath.jsx b/src/components/student/StudentLearningPath.jsx
+index 6f695a7f2..dd128eeb4 100644
+--- a/src/components/student/StudentLearningPath.jsx
++++ b/src/components/student/StudentLearningPath.jsx
+@@ -1,6 +1,7 @@
+ import React, { useEffect, useMemo, useRef, useState } from 'react';
+ import { buildPathMap, explainPacing } from '../../platform/path/pathMap.js';
+ import PracticeAsMenu from './PracticeAsMenu.jsx';
++import StudentReads from './StudentReads.jsx';
+ import MyMathPathTopicBrowser from './MyMathPathTopicBrowser.jsx';
+ import {
+   describeCoursePathPass,
+@@ -57,9 +58,10 @@ const whyLabel = (blockedBy) => (
+         : 'Why this comes first'
+ );
+ 
+-function PathNode({ node, onChoose, practiceAs, disabled = false, passProgress = null }) {
++function PathNode({ node, onChoose, practiceAs, disabled = false, passProgress = null, teacherView = false }) {
+   const [showWhy, setShowWhy] = useState(false);
+-  const clickable = node.selectable && typeof onChoose === 'function' && !disabled;
++  // Only the student starts practice: a teacher's view of their Path draws no Start (Q459).
++  const clickable = !teacherView && node.selectable && typeof onChoose === 'function' && !disabled;
+   // A retention check is a two-question check, not a practice round, so its
+   // card carries no Level badge and its button says what it starts.
+   const retentionCheck = Boolean(node.isRetentionCheck);
+@@ -117,7 +119,8 @@ function PathNode({ node, onChoose, practiceAs, disabled = false, passProgress =
+         </div>
+       )}
+ 
+-      {!pass.hasCompletedPass && pass.levelLabel && node.selectable && !disabled && (
++      {/* A teacher's view does not read the student's levels, so it names none. */}
++      {!teacherView && !pass.hasCompletedPass && pass.levelLabel && node.selectable && !disabled && (
+         <div style={{ margin: '4px 0 9px', color: 'var(--mm-primary-text)', fontSize: 'calc(11.5 * var(--mm-px))', fontWeight: 850 }}>
+           {pass.levelLabel}
+         </div>
+@@ -136,6 +139,7 @@ function PathNode({ node, onChoose, practiceAs, disabled = false, passProgress =
+           list restates the engine's reason with what drove it, so it replaces
+           the reason rather than repeating it. Blocked cards keep their reason
+           and their own "why" disclosure; a retention check keeps its own. */}
++      <StudentReads on={teacherView}>
+       {showEvidence ? (
+         <div data-recommendation-evidence style={{ margin: '0 0 10px' }}>
+           {/* A mastered card is not suggested: its heading says what the
+@@ -181,7 +185,17 @@ function PathNode({ node, onChoose, practiceAs, disabled = false, passProgress =
+           {node.strengthen.leadIn}
+         </p>
+       )}
+-      {node.strengthen && (
++      </StudentReads>
++      {node.strengthen && teacherView && (
++        <div style={{ ...cardStyle(node.strengthen.tone, false), marginBottom: 8, padding: '10px 12px' }}>
++          <span aria-hidden="true">{node.strengthen.symbol}</span>{' '}
++          <strong>{node.strengthen.title}</strong>{' '}
++          <span style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 800, color: toneTextColor(node.strengthen.tone), textTransform: 'uppercase' }}>
++            {node.strengthen.statusLabel}
++          </span>
++        </div>
++      )}
++      {node.strengthen && !teacherView && (
+         // The repair, not the blocked skill: the student cannot work on the
+         // blocked one, so offering it would be an invitation to fail.
+         <button
+@@ -227,7 +241,7 @@ function PathNode({ node, onChoose, practiceAs, disabled = false, passProgress =
+   );
+ }
+ 
+-function PathSection({ title, note, nodes, onChoose, practiceAs, disabled = false, skillProgressByTEKS = {}, footer = null }) {
++function PathSection({ title, note, nodes, onChoose, practiceAs, disabled = false, skillProgressByTEKS = {}, footer = null, teacherView = false }) {
+   if (!nodes.length) return null;
+   return (
+     <section style={section}>
+@@ -242,6 +256,7 @@ function PathSection({ title, note, nodes, onChoose, practiceAs, disabled = fals
+             practiceAs={practiceAs}
+             disabled={disabled}
+             passProgress={skillProgressByTEKS[node.code] || null}
++            teacherView={teacherView}
+           />
+         ))}
+       </div>
+@@ -300,6 +315,8 @@ export const StudentLearningPath = ({
+   // their evidence from these ("58% from 6 questions"), and the topic browser
+   // shows each skill's mastery status from them.
+   masteryProfilesByTEKS = null,
++  // A teacher is looking at this student's Path: it speaks to them, and offers no Start (Q459).
++  teacherView = false,
+ }) => {
+   // The map is a handful of nearby cards; "Browse all topics" is the rest of
+   // the course, in the same tab and through the same launcher.
+@@ -343,10 +360,11 @@ export const StudentLearningPath = ({
+   if (!pathOptions) {
+     return (
+       <section style={{ ...section, maxWidth: 940, margin: '24px auto' }}>
+-        <h3 style={sectionHeading}>Your path</h3>
++        <h3 style={sectionHeading}>{teacherView ? <>The student&apos;s path</> : 'Your path'}</h3>
+         <p style={{ margin: 0, color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.6 }}>
+-          MathMaster is still resolving your course and learning path. If this remains here, your class assignment needs
+-          to be checked by your teacher or administrator.
++          {teacherView
++            ? <>MathMaster is still working out this student&apos;s course and learning path. If this stays here, check which class the student is in.</>
++            : 'MathMaster is still resolving your course and learning path. If this remains here, your class assignment needs to be checked by your teacher or administrator.'}
+         </p>
+       </section>
+     );
+@@ -372,6 +390,7 @@ export const StudentLearningPath = ({
+         isCovered={isCovered}
+         onChooseSkill={choose}
+         disabled={freeChoiceLocked}
++        teacherView={teacherView}
+         onBack={() => { returningFromBrowser.current = true; setView('path'); }}
+       />
+     );
+@@ -391,10 +410,11 @@ export const StudentLearningPath = ({
+   if (!map || map.isEmpty) {
+     return (
+       <section style={{ ...section, maxWidth: 940, margin: '24px auto' }}>
+-        <h3 style={sectionHeading}>Your path</h3>
++        <h3 style={sectionHeading}>{teacherView ? <>The student&apos;s path</> : 'Your path'}</h3>
+         <p style={{ margin: '0 0 12px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.6 }}>
+-          Nothing is open on your path just yet. Try a practice session from your mastery overview to build some
+-          evidence, or browse every topic in your course to see what is coming.
++          {teacherView
++            ? <>Nothing is open on the student&apos;s path just yet. Browse every topic in the course to see what is coming.</>
++            : 'Nothing is open on your path just yet. Try a practice session from your mastery overview to build some evidence, or browse every topic in your course to see what is coming.'}
+         </p>
+         {browseButton}
+       </section>
+@@ -405,13 +425,13 @@ export const StudentLearningPath = ({
+     <div style={{ maxWidth: 940, margin: '0 auto', padding: '20px 16px 40px' }}>
+       <header style={{ textAlign: 'left', marginBottom: 14, display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-start', justifyContent: 'space-between' }}>
+         <div style={{ flex: '1 1 260px', minWidth: 0 }}>
+-          <h2 style={{ margin: 0, fontSize: 'calc(24 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>Your path</h2>
++          <h2 style={{ margin: 0, fontSize: 'calc(24 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{teacherView ? <>The student&apos;s path</> : 'Your path'}</h2>
+           <p style={{ margin: '4px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55 }}>
+             <strong>{map.masteredCount} of {map.totalSkills}</strong> skills mastered.
+             {passSummary.totalCompletedPasses > 0 && (
+               <> · <strong>{passSummary.totalCompletedPasses}</strong> practice {passSummary.totalCompletedPasses === 1 ? 'round' : 'rounds'} done across <strong>{passSummary.completedSkillCount}</strong> {passSummary.completedSkillCount === 1 ? 'skill' : 'skills'}.</>
+             )}
+-            {map.pacingIsProvisional ? ' Your class position is provisional, so timing may shift.' : ''}
++            {map.pacingIsProvisional ? ` ${teacherView ? 'The' : 'Your'} class position is provisional, so timing may shift.` : ''}
+           </p>
+         </div>
+         {browseButton}
+@@ -436,15 +456,17 @@ export const StudentLearningPath = ({
+         practiceAs={practiceAs}
+         disabled={freeChoiceLocked}
+         skillProgressByTEKS={skillProgressByTEKS}
++        teacherView={teacherView}
+       />
+       <PathSection
+-        title="Also open to you"
+-        note={'Pick any of these. They stay open even when something else needs work first.'}
++        title={teacherView ? 'Also open to the student' : 'Also open to you'}
++        note={teacherView ? 'The student can pick any of these, even when something else needs work first.' : 'Pick any of these. They stay open even when something else needs work first.'}
+         nodes={map.branches}
+         onChoose={choose}
+         practiceAs={practiceAs}
+         disabled={freeChoiceLocked}
+         skillProgressByTEKS={skillProgressByTEKS}
++        teacherView={teacherView}
+       />
+       <PathSection
+         title="Needs support"
+@@ -454,6 +476,7 @@ export const StudentLearningPath = ({
+         practiceAs={practiceAs}
+         disabled={freeChoiceLocked}
+         skillProgressByTEKS={skillProgressByTEKS}
++        teacherView={teacherView}
+       />
+       <PathSection
+         title="Coming up next"
+@@ -462,36 +485,40 @@ export const StudentLearningPath = ({
+         practiceAs={practiceAs}
+         disabled={freeChoiceLocked}
+         skillProgressByTEKS={skillProgressByTEKS}
++        teacherView={teacherView}
+       />
+       <PathSection
+         title="Challenge"
+-        note="Ahead of your class, and earned."
++        note={`Ahead of ${teacherView ? 'the' : 'your'} class, and earned.`}
+         nodes={map.challenge}
+         onChoose={choose}
+         practiceAs={practiceAs}
+         disabled={freeChoiceLocked}
+         skillProgressByTEKS={skillProgressByTEKS}
++        teacherView={teacherView}
+       />
+       {/* Retention sits between "mastered" and "current": it is work on a skill
+           the student has already shown, offered briefly and with a reason, so it
+           does not read as the platform having forgotten. */}
+       <PathSection
+         title="Quick retention check"
+-        note="You have already shown these. A couple of questions is enough to keep them counted."
++        note={`${teacherView ? 'The student has' : 'You have'} already shown these. A couple of questions is enough to keep them counted.`}
+         nodes={map.retentionDue}
+         onChoose={choose}
+         practiceAs={practiceAs}
+         disabled={freeChoiceLocked}
+         skillProgressByTEKS={skillProgressByTEKS}
++        teacherView={teacherView}
+       />
+       <PathSection
+         title="Mastered"
+-        note={'Yours already. You can practise any of them again whenever you want to.'}
++        note={teacherView ? 'Mastered already. The student can practise any of them again.' : 'Yours already. You can practise any of them again whenever you want to.'}
+         nodes={masteredView.visible}
+         onChoose={choose}
+         practiceAs={practiceAs}
+         disabled={freeChoiceLocked}
+         skillProgressByTEKS={skillProgressByTEKS}
++        teacherView={teacherView}
+         footer={<MasteredToggle view={masteredView} onToggle={() => setShowAllMastered((current) => !current)} />}
+       />
+     </div>
+diff --git a/src/components/student/StudentPracticeHistory.jsx b/src/components/student/StudentPracticeHistory.jsx
+index 448484326..4da816d53 100644
+--- a/src/components/student/StudentPracticeHistory.jsx
++++ b/src/components/student/StudentPracticeHistory.jsx
+@@ -78,6 +78,7 @@ export const StudentPracticeHistory = ({
+   // ({ sessionId }) => the session's review (getMyPathSessionRecap). Absent —
+   // a teacher's read-only view, the simulator — and no solution is offered.
+   loadSessionRecap = null,
++  teacherView = false,
+ }) => {
+   const [teksFilter, setTeksFilter] = useState('all');
+   // One review per session, shared by its questions; a failed load is
+@@ -100,7 +101,7 @@ export const StudentPracticeHistory = ({
+     [evidenceEvents, teksFilter],
+   );
+   const accuracy = report.totalEvents ? Math.round((report.correctEvents / report.totalEvents) * 100) : 0;
+-  const capNotice = practiceHistoryCapNotice({ loaded: evidenceEvents.length, limit: eventLimit });
++  const capNotice = practiceHistoryCapNotice({ loaded: evidenceEvents.length, limit: eventLimit, audience: teacherView ? 'teacher' : 'student' });
+   const weeks = useMemo(
+     () => summarizePracticeByWeek(report.timeline, { loadedEvents: evidenceEvents, limit: eventLimit }),
+     [report.timeline, evidenceEvents, eventLimit],
+@@ -113,7 +114,7 @@ export const StudentPracticeHistory = ({
+       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '16px', flexWrap: 'wrap', marginBottom: '20px' }}>
+         <div>
+           <h1 style={{ margin: 0, color: 'var(--mm-text-strong)', fontSize: 'calc(26 * var(--mm-px))' }}>Practice History</h1>
+-          <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)' }}>Every answer you have checked, newest first.</p>
++          <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)' }}>Every answer {teacherView ? 'the student has' : 'you have'} checked, newest first.</p>
+         </div>
+         <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text)' }}>
+           Skill
+@@ -155,7 +156,7 @@ export const StudentPracticeHistory = ({
+               <li key={week.weekKey} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px 14px', flexWrap: 'wrap', padding: '10px 14px', border: '1px solid var(--mm-border)', borderRadius: '9px', background: 'var(--mm-surface)' }}>
+                 <strong style={{ color: 'var(--mm-text-strong)' }}>{week.label}</strong>
+                 <span style={{ color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))' }}>
+-                  {week.answers} {week.answers === 1 ? 'answer' : 'answers'} · {week.accuracy}% correct · {week.onYourOwn} on your own
++                  {week.answers} {week.answers === 1 ? 'answer' : 'answers'} · {week.accuracy}% correct · {week.onYourOwn} on {teacherView ? 'their' : 'your'} own
+                   {week.partial && <span style={{ ...chipStyle, marginLeft: '8px', background: 'var(--mm-surface-sunken)', color: 'var(--mm-text-muted)' }}>Older answers not shown</span>}
+                 </span>
+               </li>
+@@ -199,7 +200,7 @@ export const StudentPracticeHistory = ({
+                       and what help was on the table — by the names they saw,
+                       never a stored support id. */}
+                   <div><strong>Tools on screen:</strong> {studentSupportNames(item.supportsPresented).join(', ') || 'None'}</div>
+-                  <div><strong>You used:</strong> {studentSupportNames(item.supportsUsed).join(', ') || 'None'}</div>
++                  <div><strong>{teacherView ? 'The student' : 'You'} used:</strong> {studentSupportNames(item.supportsUsed).join(', ') || 'None'}</div>
+                 </div>
+                 {typeof loadSessionRecap === 'function' && practiceHistorySolutionSource(item.rawEvent) && (
+                   <PracticeHistorySolution {...practiceHistorySolutionSource(item.rawEvent)} loadRecap={loadRecap} />
+diff --git a/src/components/student/StudentReads.jsx b/src/components/student/StudentReads.jsx
+new file mode 100644
+index 000000000..216ed50cb
+--- /dev/null
++++ b/src/components/student/StudentReads.jsx
+@@ -0,0 +1,14 @@
++// THE STUDENT'S OWN SENTENCES, SHOWN TO A TEACHER (Q459).
++//
++// Why a skill is suggested, or closed, is written once, for the student. A teacher looking at the
++// student's Path reads the same sentences under this label, so the two can never drift apart. On the
++// student's own screen (`on` false) nothing is added.
++export default function StudentReads({ on = false, children }) {
++  if (!on) return children;
++  return (
++    <div data-student-reads>
++      <p style={{ margin: '0 0 3px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text-muted)' }}>What the student reads</p>
++      {children}
++    </div>
++  );
++}
+diff --git a/src/components/student/WeeklyPathGoalPanel.jsx b/src/components/student/WeeklyPathGoalPanel.jsx
+index 5d59fceb1..779cf6421 100644
+--- a/src/components/student/WeeklyPathGoalPanel.jsx
++++ b/src/components/student/WeeklyPathGoalPanel.jsx
+@@ -4,6 +4,7 @@ import { describeSlotChoice, weeklyGoalOffersSwap } from '../../platform/path/we
+ import { FRAMEWORK_LABELS } from '../../platform/ccmr/assessmentCrosswalk.js';
+ import { describeWeeklyGradeForStudent, publishedWeeklyGoal } from '../../platform/path/weeklyPathGoal.js';
+ import { weeklyStartLabel } from '../../platform/path/pathSessionLaunch.js';
++import StudentReads from './StudentReads.jsx';
+ 
+ // The student's week is a commitment the platform can count, not a vague list
+ // of topics. This panel is intentionally shared by Path and Mastery Overview so
+@@ -260,7 +261,7 @@ function SessionCard({ session, done, active = null, onStart, onChoose, disabled
+       }}>
+         {highlighted && (
+           <div style={{ fontSize: 'calc(10.5 * var(--mm-px))', fontWeight: 950, letterSpacing: '.08em', textTransform: 'uppercase', color: 'var(--mm-primary-text)' }}>
+-            Do this next
++            {teacherView ? 'Next for the student' : 'Do this next'}
+           </div>
+         )}
+         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+@@ -291,13 +292,15 @@ function SessionCard({ session, done, active = null, onStart, onChoose, disabled
+           {choice.chose ? `${teacherView ? 'The student' : 'You'} chose this instead of ${choice.recommendedLabel}` : teacherView ? 'Recommended' : 'Recommended for you'}
+         </div>
+ 
+-        <div style={MUTED}>{session.studentExplanation}</div>
++        <StudentReads on={teacherView && Boolean(session.studentExplanation)}>
++          <div style={MUTED}>{session.studentExplanation}</div>
++        </StudentReads>
+ 
+         {done ? (
+           <div style={{ color: 'var(--mm-success-text)', fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 800 }}>
+             This session counted toward {teacherView ? 'the' : 'your'} weekly target.
+           </div>
+-        ) : (
++        ) : !teacherView && (
+           <button
+             type="button"
+             onClick={() => onStart?.(session)}
+diff --git a/src/components/teacher/StudentsRoster.jsx b/src/components/teacher/StudentsRoster.jsx
+index 9f4acda10..b71acfb64 100644
+--- a/src/components/teacher/StudentsRoster.jsx
++++ b/src/components/teacher/StudentsRoster.jsx
+@@ -108,7 +108,6 @@ const noSubscription = () => () => {};
+ export default function StudentsRoster({
+   students = [],
+   classes = [],
+-  classPeriods = [],
+   courseProfiles = {},
+   masteryProfilesByStudentId = {},
+   assignments = [],
+@@ -134,6 +133,8 @@ export default function StudentsRoster({
+   recordToOpenStore = null,
+   // Chooses the class bar's class.
+   onSelectClass = null,
++  // Opens another of the workspace's screens, by its tab.
++  onSelectTab = null,
+ }) {
+   const [search, setSearch] = useState('');
+   const [sort, setSort] = useState('name');
+@@ -351,7 +352,7 @@ export default function StudentsRoster({
+           </div>
+         )}
+ 
+-        {detailTab === 'path' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><h3 style={{ marginTop: 0 }}>My Math Path</h3><p style={{ color: 'var(--mm-text-muted)' }}>Current adaptive posture: <strong>{pathLabel(selected)}</strong>. The panel below is the student&apos;s real Path and mastery view in teacher read-only mode.</p>{classProfile.courseLevel === 'honors' && domains.some((domain) => domain.readiness === 'developing') && <div style={{ padding: 12, marginBottom: 12, borderRadius: 8, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)' }}><strong>Honors target preserved.</strong> Prerequisite repair can run before the student returns to Honors-level work.</div>}{classProfile.courseLevel !== 'honors' && domains.some((domain) => domain.readiness === 'advanced') && <div style={{ padding: 12, marginBottom: 12, borderRadius: 8, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' }}><strong>Individual enrichment active.</strong> This student can receive CCMR/deeper work without being relabeled as Honors.</div>}<div style={{ marginTop: 14, overflow: 'hidden', border: '1px solid var(--mm-border-soft)', borderRadius: 12 }}><MyMathPathApp key={selected.id} readOnly initialTab="dashboard" studentId={selected.id} studentName={formatStudentName(selected)} studentProfile={{ ...(selected.profile || {}), course: courseId, courseLevel: classProfile.courseLevel || 'standard' }} assignments={selectedAssignments} pathOptions={selectedPathOptions} courseId={courseId} studentRecord={selected} /></div></section>}
++        {detailTab === 'path' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><h3 style={{ marginTop: 0 }}>My Math Path</h3><p style={{ color: 'var(--mm-text-muted)' }}>Current adaptive posture: <strong>{pathLabel(selected)}</strong>. The panel below is the student&apos;s real Path and mastery view in teacher read-only mode.</p>{classProfile.courseLevel === 'honors' && domains.some((domain) => domain.readiness === 'developing') && <div style={{ padding: 12, marginBottom: 12, borderRadius: 8, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)' }}><strong>Honors target preserved.</strong> Prerequisite repair can run before the student returns to Honors-level work.</div>}{classProfile.courseLevel !== 'honors' && domains.some((domain) => domain.readiness === 'advanced') && <div style={{ padding: 12, marginBottom: 12, borderRadius: 8, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' }}><strong>Individual enrichment active.</strong> This student can receive CCMR/deeper work without being relabeled as Honors.</div>}<div style={{ marginTop: 14, overflow: 'hidden', border: '1px solid var(--mm-border-soft)', borderRadius: 12 }}><MyMathPathApp key={selected.id} readOnly initialTab="dashboard" studentId={selected.id} studentName={formatStudentName(selected)} studentProfile={{ ...(selected.profile || {}), course: courseId, courseLevel: classProfile.courseLevel || 'standard' }} assignments={selectedAssignments} pathOptions={selectedPathOptions} courseId={courseId} studentRecord={selected} onOpenPathSimulator={onSelectTab ? () => onSelectTab('simulator') : null} /></div></section>}
+ 
+         {detailTab === 'supports' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><SupportProfileEditor student={selected} teacherEmail={teacherEmail} onSaved={onSupportProfileSaved} /></section>}
+ 
+diff --git a/src/platform/mastery/practiceHistoryPresentation.js b/src/platform/mastery/practiceHistoryPresentation.js
+index 2982f977f..d91798e75 100644
+--- a/src/platform/mastery/practiceHistoryPresentation.js
++++ b/src/platform/mastery/practiceHistoryPresentation.js
+@@ -63,9 +63,9 @@ export const studentAttemptLabel = (classification = {}) => (
+ );
+ 
+ /** "Showing your 300 most recent answers…" — only when the list is actually capped. */
+-export const practiceHistoryCapNotice = ({ loaded = 0, limit = PRACTICE_HISTORY_EVENT_LIMIT } = {}) => (
++export const practiceHistoryCapNotice = ({ loaded = 0, limit = PRACTICE_HISTORY_EVENT_LIMIT, audience = 'student' } = {}) => (
+   Number(loaded) >= Number(limit)
+-    ? `Showing your ${limit} most recent answers. Older answers still count toward your mastery.`
++    ? `Showing ${audience === 'teacher' ? 'the' : 'your'} ${limit} most recent answers. Older answers still count toward ${audience === 'teacher' ? '' : 'your '}mastery.`
+     : null
+ );
+ 
+diff --git a/src/platform/mastery/progressPresentation.js b/src/platform/mastery/progressPresentation.js
+index 8ba44ac2e..6213c314a 100644
+--- a/src/platform/mastery/progressPresentation.js
++++ b/src/platform/mastery/progressPresentation.js
+@@ -55,20 +55,24 @@ const changeTile = ({ key, label, now, previous, change, unit = '', note = null
+  *        'starting' — only this week on record: current numbers, no comparison
+  *        'ready'    — a comparison, with the baseline it was made against
+  */
+-export const describeGrowthForStudent = ({ history = null, now = Date.now(), weeksBack = 4 } = {}) => {
++export const describeGrowthForStudent = ({ history = null, now = Date.now(), weeksBack = 4, audience = 'student' } = {}) => {
++  // A teacher reading the student's progress is told the same, about the student (Q459).
++  const teacher = audience === 'teacher';
+   const growth = compareMasteryGrowth({ history, now, weeksBack });
+   if (!growth.available) {
+     if (growth.reason === 'no_history') {
+       return {
+         state: 'empty',
+-        title: 'Your progress over time',
+-        message: 'Your progress starts with your next answer. Each week MathMaster keeps a snapshot of your skills, so you can see how far you have come.',
++        title: teacher ? 'Progress over time' : 'Your progress over time',
++        message: teacher
++          ? 'Progress starts with the student\'s next answer. Each week MathMaster keeps a snapshot of their skills, which shows how far they have come.'
++          : 'Your progress starts with your next answer. Each week MathMaster keeps a snapshot of your skills, so you can see how far you have come.',
+       };
+     }
+     const current = growth.current || {};
+     return {
+       state: 'starting',
+-      title: 'Your progress so far',
++      title: teacher ? 'Progress so far' : 'Your progress so far',
+       message: 'Check back next week to see how this week compares.',
+       tiles: [
+         changeTile({ key: 'mastered', label: 'Skills mastered', now: current.mastered ?? 0, previous: null, change: null }),
+@@ -90,7 +94,7 @@ export const describeGrowthForStudent = ({ history = null, now = Date.now(), wee
+     noRecentPractice: growth.noRecentPractice,
+     // Only possible against a weeks-ago baseline: the newest snapshot is that old.
+     message: growth.noRecentPractice
+-      ? `No practice has been recorded in the last ${growth.weeksBack} weeks. Your next session picks up from here.`
++      ? `No practice has been recorded in the last ${growth.weeksBack} weeks. ${teacher ? 'The student\'s' : 'Your'} next session picks up from here.`
+       : null,
+     tiles: [
+       changeTile({
+@@ -103,7 +107,7 @@ export const describeGrowthForStudent = ({ history = null, now = Date.now(), wee
+         // Like for like, and saying so: a skill started since then begins low
+         // and would otherwise read as going backwards.
+         note: growth.sameSkills.count
+-          ? `On the ${plural(growth.sameSkills.count, 'skill')} you had started by then`
++          ? `On the ${plural(growth.sameSkills.count, 'skill')} ${teacher ? 'the student' : 'you'} had started by then`
+           : null,
+       }),
+       changeTile({
+diff --git a/src/platform/path/topicBrowser.js b/src/platform/path/topicBrowser.js
+index ec6b16a25..28b396826 100644
+--- a/src/platform/path/topicBrowser.js
++++ b/src/platform/path/topicBrowser.js
+@@ -172,19 +172,19 @@ const buildSkill = ({ skillId, strand, strandNumber }, context) => {
+ 
+ // A unit's place in the class's year, read from its skills' own timing — the
+ // engine rows the map reads — never from a second clock.
+-const unitStanding = (unit, skills) => {
++const unitStanding = (unit, skills, whose = 'Your') => {
+   const timings = skills.map((skill) => skill.calendarTiming).filter(Boolean);
+-  if (timings.includes('current') && !unit?.embedded) return 'Your class is working on this unit now';
++  if (timings.includes('current') && !unit?.embedded) return `${whose} class is working on this unit now`;
+   if (unit?.embedded) return 'Taught throughout the year';
+-  if (unit && !unit.scheduled) return 'Not on your class calendar yet';
++  if (unit && !unit.scheduled) return `Not on ${whose.toLowerCase()} class calendar yet`;
+   // Between two topic windows of one unit the class has covered part of it and
+   // has not reached the rest. That is neither "starts soon" nor "covered
+   // earlier" (MP17, a verifier minor of push D).
+   if (timings.includes('review') && timings.some((timing) => timing === 'upcoming' || timing === 'future')) {
+-    return 'Your class is partway through this unit';
++    return `${whose} class is partway through this unit`;
+   }
+-  if (timings.includes('upcoming')) return 'Your class starts this unit soon';
+-  if (timings.length && timings.every((timing) => timing === 'review')) return 'Your class covered this unit earlier';
++  if (timings.includes('upcoming')) return `${whose} class starts this unit soon`;
++  if (timings.length && timings.every((timing) => timing === 'review')) return `${whose} class covered this unit earlier`;
+   if (timings.includes('future')) return 'Later in the course';
+   return null;
+ };
+@@ -219,6 +219,8 @@ export const buildTopicBrowser = ({
+   isCovered = null,
+   groupBy = null,
+   query = '',
++  // 'teacher' for a teacher reading the student's Path: "The class", not "Your class" (Q459).
++  audience = 'student',
+ } = {}) => {
+   const course = courseId || pathOptions?.courseId || null;
+   if (!course) return null;
+@@ -277,7 +279,7 @@ export const buildTopicBrowser = ({
+       kind: shell.kind,
+       number: shell.number,
+       color: shell.color,
+-      standing: shell.kind === TOPIC_GROUPING.UNIT ? unitStanding(shell.unit, members) : null,
++      standing: shell.kind === TOPIC_GROUPING.UNIT ? unitStanding(shell.unit, members, audience === 'teacher' ? 'The' : 'Your') : null,
+       ...summarize(members),
+       skills: visible,
+     };
+diff --git a/tests/platform/teacherReadsTheStudentsPath.test.mjs b/tests/platform/teacherReadsTheStudentsPath.test.mjs
+new file mode 100644
+index 000000000..c82de1761
+--- /dev/null
++++ b/tests/platform/teacherReadsTheStudentsPath.test.mjs
+@@ -0,0 +1,227 @@
++// A TEACHER READING A STUDENT'S MY MATH PATH (Students → a student → My Math Path). Q459.
++//
++// The panel is the student's own, read-only. It drew full-colour Start buttons that a teacher's press
++// only had refused, out of sight, and spoke to the teacher as "you". Every tab is drawn here for both
++// readers, from the same data:
++//
++//   Start          a teacher is offered none; one line on the Path tab says who can start, with a link
++//                  to the Path Simulator; the student keeps every one;
++//   words          outside the parts marked as the student's own (data-student-reads, headed "What the
++//                  student reads"), a teacher is never spoken to as "you";
++//   the reasons    inside those parts are the student's sentences, exactly.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { createElement } from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++import { buildStudentPathOptions } from '../../src/platform/path/studentPathOptions.js';
++import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
++import { RERENDERING_SHIM, findElement } from './helpers/rerenderingComponent.mjs';
++
++const FILES = { LearningPath: 'StudentLearningPath', Topics: 'MyMathPathTopicBrowser', Dashboard: 'MyMathPathDashboard', Skill: 'SkillDetailCardModal', Progress: 'MyMathPathProgress', History: 'StudentPracticeHistory', Week: 'WeeklyPathGoalPanel', Check: 'RetentionQuickCheckBanner' };
++const c = {};
++let server;
++before(async () => {
++  server = await createServer({ configFile: false, appType: 'custom', logLevel: 'silent', server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] }, esbuild: { jsx: 'automatic' } });
++  for (const [name, file] of Object.entries(FILES)) c[name] = (await server.ssrLoadModule(`/src/components/student/${file}.jsx`)).default;
++  ({ GrowthCard: c.Growth } = await server.ssrLoadModule('/src/components/student/MyMathPathProgress.jsx'));
++});
++after(() => server?.close());
++
++const nothing = () => {};
++const html = (component, props) => renderToStaticMarkup(createElement(component, props));
++const words = (markup) => markup.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
++// What a screen reader is told by name counts as said.
++const said = (markup) => words(markup.replace(/<[^>]*\saria-label="([^"]*)"[^>]*>/g, ' $1 '));
++const TO_THE_READER = /\b(you|your|yours|you've|you're|yourself)\b/i;
++const buttons = (markup) => [...markup.matchAll(/<button\b[^>]*>(.*?)<\/button>/gs)].map((entry) => words(entry[1].replace(/<span aria-hidden="true">[^<]*<\/span>/g, '')));
++const STARTS = /^(start|verify now|resume|continue|review skill|practi[sc]e|do the|take|quick|retention|course practice)\b/i;
++
++/** The markup in two: the parts marked as the student's own words, and the rest. */
++const parts = (markup) => {
++  const mark = '<div data-student-reads';
++  let rest = ''; let at = 0; const student = [];
++  for (let from = markup.indexOf(mark); from >= 0; from = markup.indexOf(mark, at)) {
++    rest += markup.slice(at, from);
++    const tag = /<div\b|<\/div>/g; tag.lastIndex = from;
++    let depth = 0; let end = markup.length;
++    for (let found = tag.exec(markup); found; found = tag.exec(markup)) {
++      depth += found[0] === '</div>' ? -1 : 1;
++      if (depth === 0) { end = tag.lastIndex; break; }
++    }
++    student.push(markup.slice(from, end)); at = end;
++  }
++  return { rest: rest + markup.slice(at), student };
++};
++
++// Real options, with one skill in each of the states a real year brings.
++const COURSE = 'algebra2';
++const pathOptions = () => {
++  const options = buildStudentPathOptions({ student: { id: 'student-1', classId: 'class-1', profile: { course: COURSE } }, courseId: COURSE, nowValue: Date.parse('2026-10-12T15:00:00Z') });
++  const available = [...options.available];
++  const take = (status, over = {}) => ({ ...available.pop(), status, ...over });
++  const target = available[0].skillId;
++  return {
++    ...options,
++    pacingIsProvisional: true,
++    required: [take('required')],
++    remediation: [take('remediation', { remediationTarget: target })],
++    extension: [take('extension', { calendarTiming: 'current' })],
++    locked: [take('locked', { calendarTiming: 'current', remediationTarget: target, unmetPrerequisites: [target] }), take('locked')],
++    mastered: [take('mastered'), take('mastered', { retentionDue: true })],
++    available,
++  };
++};
++const allCovered = () => true;
++const pathProps = (over = {}) => ({ pathOptions: pathOptions(), onChooseSkill: nothing, isCovered: allCovered, ...over });
++const topicProps = (over = {}) => ({ pathOptions: pathOptions(), courseId: COURSE, onChooseSkill: nothing, onBack: nothing, isCovered: allCovered, ...over });
++const firstCode = () => pathOptions().available[0].skillId.replace('teks:', '');
++const lockedCode = (index) => pathOptions().locked[index].skillId.replace('teks:', '');
++const futureCode = () => pathOptions().future[0].skillId.replace('teks:', '');
++const skillProps = (teksCode, over = {}) => ({ teksCode, pathOptions: pathOptions(), onClose: nothing, onStartPractice: nothing, ...over });
++const slot = (number) => ({ slot: number, weeklySlotKey: `given:${number}`, skillId: `teks:A2.${number}A`, teksCode: `A2.${number}A`, studentLabel: `Skill ${number}`, studentExplanation: 'Review, after how your recent work on this went.', purpose: 'current_learning' });
++const weekProps = (over = {}) => ({ goal: { weekKey: '2026-W40', goalSessions: 3, dueAt: Date.now() + 3 * 86400000, sessions: [slot(1), slot(2), slot(3)] }, progress: { required: 3, completed: 1, remaining: 2 }, completions: [], completedSlots: [1], onStartSession: nothing, onChooseAlternative: nothing, ...over });
++const probe = { teksCode: 'A2.2A', priority: 1, reason: 'Your last check on this was missed.' };
++const dashboardProps = (over = {}) => ({ studentName: 'Sample Student', courseId: COURSE, pathOptions: pathOptions(), onStartSession: nothing, onOpenPath: nothing, ...over });
++const event = (id) => ({ eventId: id, eventKey: id, teksCode: 'A2.2A', primaryTeks: 'A2.2A', score: 1, isCorrect: true, occurredAt: Date.now() - 86400000, attemptNumber: 1, supportsUsed: ['hint'] });
++
++const SCREENS = [
++  ['the Path tab', () => c.LearningPath, pathProps],
++  ['the Path tab, course not known yet', () => c.LearningPath, () => ({ pathOptions: null })],
++  ['the Path tab, nothing open', () => c.LearningPath, () => pathProps({ pathOptions: { courseId: COURSE, future: [] } })],
++  ['all topics', () => c.Topics, topicProps],
++  ['the overview, no focus', () => c.Dashboard, dashboardProps],
++  ['the overview, a focus', () => c.Dashboard, () => dashboardProps({ recommendedTeks: 'A2.2A' })],
++  ['the overview, a check due', () => c.Dashboard, () => dashboardProps({ retentionReport: { pendingProbes: [probe, probe] } })],
++  ['a skill, open', () => c.Skill, () => skillProps(firstCode())],
++  ['a skill, locked', () => c.Skill, () => skillProps(lockedCode(0))],
++  ['a skill, later in the course', () => c.Skill, () => skillProps(futureCode())],
++  ['the week\'s sessions', () => c.Week, weekProps],
++  ['My Progress, loading', () => c.Progress, () => ({ loadMasteryHistory: nothing, weeklyUnavailableMessage: 'Not here.' })],
++  ['My Progress, nothing yet', () => c.Growth, () => ({ state: { status: 'ready', data: null }, now: Date.now() })],
++  ['My Progress, one week', () => c.Growth, () => ({ state: { status: 'ready', data: history([0]) }, now: NOW })],
++  ['My Progress, compared', () => c.Growth, () => ({ state: { status: 'ready', data: history([4, 0]) }, now: NOW })],
++  ['My Progress, no recent practice', () => c.Growth, () => ({ state: { status: 'ready', data: history([6, 5]) }, now: NOW })],
++  ['My Progress, not read', () => c.Growth, () => ({ state: { status: 'error', data: null }, now: NOW })],
++  ['Practice History', () => c.History, () => ({ evidenceEvents: [event('one'), event('two')], eventLimit: 2 })],
++];
++// What the weekly snapshots hold (functions/shared/masteryHistory.mjs reads them).
++const NOW = Date.parse('2026-10-14T15:00:00Z');
++const weekKeyBack = (weeks) => { const monday = new Date(NOW - weeks * 7 * 86400000); monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7)); return monday.toISOString().slice(0, 10); };
++const history = (weeksAgo) => ({ weeks: Object.fromEntries(weeksAgo.map((weeks, index) => [weekKeyBack(weeks), { skills: { 'A2.2A': [50 + index * 20, 3] }, updatedAt: 1 }])) });
++
++test('a teacher is offered no Start on any tab, and the student keeps each one', () => {
++  let offered = 0;
++  for (const [name, component, props] of SCREENS) {
++    const teacher = buttons(html(component(), { ...props(), teacherView: true }));
++    assert.deepEqual(teacher.filter((label) => STARTS.test(label)), [], name);
++    offered += buttons(html(component(), props())).filter((label) => STARTS.test(label)).length;
++  }
++  // The two that are easy to miss: the skill to strengthen first, and a check that is due.
++  assert.ok(buttons(html(c.Topics, topicProps())).some((label) => /Practise /.test(label)));
++  assert.ok(buttons(html(c.Check, { pendingProbes: [probe], onLaunchQuickCheck: nothing })).every((label) => STARTS.test(label)));
++  assert.ok(offered > 15, `the student is still offered ${offered}`);
++});
++
++test('a teacher is never spoken to as "you", outside what is marked as the student\'s', () => {
++  for (const [name, component, props] of SCREENS) {
++    const { rest } = parts(html(component(), { ...props(), teacherView: true }));
++    const found = said(rest).match(new RegExp(`.{0,60}${TO_THE_READER.source}.{0,40}`, 'i'));
++    assert.equal(found?.[0], undefined, name);
++  }
++});
++
++test('the reasons are the student\'s sentences, exactly, under "What the student reads"', () => {
++  const SAME = [['the Path tab', c.LearningPath, pathProps], ['all topics', c.Topics, topicProps], ['the overview', c.Dashboard, () => dashboardProps({ recommendedTeks: 'A2.2A' })], ['the week', c.Week, weekProps], ['a check', c.Check, () => ({ pendingProbes: [probe], onLaunchQuickCheck: nothing })]];
++  for (const [name, component, props] of SAME) {
++    const theirs = html(component, props());
++    assert.equal(parts(theirs).student.length, 0, `${name}: nothing is marked on the student's own screen`);
++    assert.doesNotMatch(words(theirs), /What the student reads/, name);
++    const { student } = parts(html(component, { ...props(), teacherView: true }));
++    assert.ok(student.length > 0, `${name}: something is marked`);
++    for (const part of student) {
++      const inside = words(part);
++      assert.match(inside, /^What the student reads /, name);
++      const sentences = [...part.matchAll(/<(li|p|div)\b[^>]*>((?:(?!<(?:li|p|div|ul)\b).)*?)<\/\1>/g)].map((entry) => words(entry[2])).filter((text) => text !== 'What the student reads');
++      assert.ok(sentences.length, `${name}: ${inside}`);
++      for (const sentence of sentences) assert.ok(words(theirs).includes(sentence), `${name}: the student reads "${sentence}"`);
++    }
++  }
++});
++
++test('the headings and notes are the approved ones, and the student\'s are as they were', () => {
++  const PAIRS = [
++    [c.LearningPath, pathProps, 'Your path', "The student's path"],
++    [c.LearningPath, pathProps, 'Also open to you', 'Also open to the student'],
++    [c.LearningPath, pathProps, 'Pick any of these. They stay open even when something else needs work first.', 'The student can pick any of these, even when something else needs work first.'],
++    [c.LearningPath, pathProps, 'Ahead of your class, and earned.', 'Ahead of the class, and earned.'],
++    [c.LearningPath, pathProps, 'You have already shown these. A couple of questions is enough to keep them counted.', 'The student has already shown these. A couple of questions is enough to keep them counted.'],
++    [c.LearningPath, pathProps, 'Yours already. You can practise any of them again whenever you want to.', 'Mastered already. The student can practise any of them again.'],
++    [c.Week, weekProps, 'Do this next', 'Next for the student'],
++    [c.Dashboard, dashboardProps, 'Choose any part of the wheel to practise. Your Path will suggest a focus once your class position is set.', 'Choose any part of the wheel to see its skills. A focus is suggested once the class position is set.'],
++    [c.Dashboard, dashboardProps, 'Topics on your wheel', 'Topics on the wheel'],
++    [c.Topics, topicProps, 'Every skill in your course', 'Every skill in the course'],
++    [c.Progress, () => ({}), "How your skills have grown, and the weeks you've hit.", "How the student's skills have grown, and the weeks they met their goal."],
++    [c.Growth, () => ({ state: { status: 'ready', data: null }, now: NOW }), 'Your progress over time', 'Progress over time'],
++    [c.Growth, () => ({ state: { status: 'ready', data: null }, now: NOW }), 'Your progress starts with your next answer.', "Progress starts with the student's next answer."],
++    [c.History, () => ({}), 'Every answer you have checked, newest first.', 'Every answer the student has checked, newest first.'],
++  ];
++  for (const [component, props, student, teacher] of PAIRS) {
++    const [theirs, ours] = [words(html(component, props())), words(html(component, { ...props(), teacherView: true }))];
++    assert.ok(theirs.includes(student) && !theirs.includes(teacher), `the student reads "${student}"`);
++    assert.ok(ours.includes(teacher) && !ours.includes(student), `the teacher reads "${teacher}"`);
++  }
++});
++
++test('a teacher is told no practice level: their view does not read it', () => {
++  for (const [component, props] of [[c.LearningPath, pathProps], [c.Skill, () => skillProps(firstCode())]]) {
++    assert.match(words(html(component, props())), /Level 1 · Foundation/);
++    assert.doesNotMatch(words(html(component, { ...props(), teacherView: true })), /Level 1|First pass/);
++  }
++});
++
++test('My Math Path hands every tab its reader; the line on top opens the Path Simulator', async () => {
++  const loader = await startAppModuleLoader({ components: true });
++  const here = globalThis.window;
++  try {
++    const { callableAnswers } = await loader.ssrLoadModule('/tests/platform/helpers/inertFirebase.mjs');
++    callableAnswers.set('getTeacherWeeklyPathCompletions', async () => ({ byStudentId: {}, goalsByStudentId: {}, truncated: false }));
++    const { MyMathPathExperience } = await loader.ssrLoadModule('/src/components/student/MyMathPathApp.jsx');
++    const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
++    const student = { id: 'student-1', classId: 'class-1', profile: { course: COURSE, courseLevel: 'standard' } };
++    const shown = {};
++    for (const [tab, file] of [['path', 'StudentLearningPath'], ['dashboard', 'MyMathPathDashboard'], ['progress', 'MyMathPathProgress'], ['history', 'StudentPracticeHistory']]) {
++      shown[tab] = (await loader.ssrLoadModule(`/src/components/student/${file}.jsx`)).default;
++    }
++    const own = { evidenceEvents: [], assignments: [], masteryData: { masteryProfilesByTEKS: {}, retentionSchedulesByTEKS: {} }, skillProgressByTEKS: {}, weeklyPathFacts: { frozenGoal: () => null, resolve: async () => null, follow: () => nothing } };
++    const at = (tab, over) => mount(MyMathPathExperience, { ...own, initialTab: tab, studentId: student.id, studentName: 'Sample Student', studentProfile: student.profile, studentRecord: student, pathOptions: pathOptions(), courseId: COURSE, onReload: nothing, ...over }).output;
++    const text = (node) => (Array.isArray(node) ? node.map(text).join('') : node && typeof node === 'object' ? text(node.props?.children) : typeof node === 'string' ? node : '');
++    const line = (output) => findElement(output, (node) => node.type === 'p' && text(node).startsWith('Only the student can start practice.'));
++    let opened = 0;
++    for (const [tab, component] of Object.entries(shown)) {
++      const output = at(tab, { readOnly: true, onOpenPathSimulator: () => { opened += 1; } });
++      assert.equal(findElement(output, (node) => node.type === component).props.teacherView, true, tab);
++      assert.equal(Boolean(line(output)), tab === 'path', `${tab}: the line is on the Path tab only`);
++    }
++    const said1 = line(at('path', { readOnly: true, onOpenPathSimulator: () => { opened += 1; } }));
++    assert.equal(text(said1), 'Only the student can start practice. To try the questions yourself, open Path Simulator.');
++    const link = findElement(said1, (node) => node.type === 'button');
++    assert.equal(text(link), 'Path Simulator');
++    link.props.onClick();
++    assert.equal(opened, 1);
++    // A screen that cannot open it does not draw a link that does nothing.
++    const plain = line(at('path', { readOnly: true }));
++    assert.equal(text(plain), 'Only the student can start practice. To try the questions yourself, open Path Simulator.');
++    assert.equal(Boolean(findElement(plain, (node) => node.type === 'button')), false);
++
++    globalThis.window = { history: { state: null, replaceState() {}, pushState() {} }, location: { href: 'http://localhost/', pathname: '/', search: '', hash: '' }, addEventListener() {}, removeEventListener() {} };
++    for (const [tab, component] of Object.entries(shown)) {
++      const theirs = at(tab, { readOnly: false });
++      assert.equal(findElement(theirs, (node) => node.type === component).props.teacherView, false, `${tab}: the student's own`);
++      assert.equal(Boolean(line(theirs)), false, `${tab}: the student is not told that`);
++    }
++  } finally {
++    globalThis.window = here;
++    await loader.close();
++  }
++});
+diff --git a/tests/platform/teacherStudentPathInspectorWiring.test.mjs b/tests/platform/teacherStudentPathInspectorWiring.test.mjs
+index 66f718f48..b35810c7f 100644
+--- a/tests/platform/teacherStudentPathInspectorWiring.test.mjs
++++ b/tests/platform/teacherStudentPathInspectorWiring.test.mjs
+@@ -28,3 +28,9 @@ test('teacher read-only mode keeps the CCMR explorer but prevents writes and pra
+   assert.match(pathApp, /const visibleTabs = TABS/);
+   assert.match(pathApp, /<CCMRHub[\s\S]*readOnly=\{readOnly\}/);
+ });
++
++test('the line on the Path tab opens the workspace\'s own Path Simulator screen (Q459)', () => {
++  assert.match(app, /<StudentsRoster[^>]*?(?:=>[^>]*?)*\bonSelectTab=\{selectTeacherTab\}/);
++  assert.match(roster, /onOpenPathSimulator=\{onSelectTab \? \(\) => onSelectTab\('simulator'\) : null\}/);
++  assert.match(app, /teacherTab === 'simulator' && \(/);
++});
