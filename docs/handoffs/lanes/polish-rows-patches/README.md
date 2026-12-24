@@ -260,7 +260,7 @@ Nothing went from wrong to right.
 
 ## The rest of row 412: an answer box left under the button bar
 
-`ROW-412-LAPTOP.patch` (`1699bf8535c9`), on #954's join for main after #928 (`91a552ff0ea1`): tree `29182cb386d0`. **Built. All 24 of its browser jobs pass (large text, focus, contrast, the keyboard sweep, Work View, student runtime): 14 on this tree, 10 on the same patch over the join before it. Its full run is next, then audit, then the owner's yes.** No switch, no Functions deploy, no words, no marking.
+`ROW-412-LAPTOP.patch` (`1699bf8535c9`), on #954's join for main after #928 (`91a552ff0ea1`): tree `29182cb386d0`. **Built. All 24 of its browser jobs pass (large text, focus, contrast, the keyboard sweep, Work View, student runtime): 14 on this tree, 10 on the same patch over the join before it. Full run clean: 23,004 platform tests, 23,002 passed, 0 failed, 2 skipped; tool tests 2,051; emulator 710 of 710; gates, lint, builds and first load pass. (One platform part was run twice: the first time it found a log file the browser jobs had left in the checkout.) It waits for audit, then the owner's yes.** No switch, no Functions deploy, no words, no marking.
 
 - **Reproduced with the browser's own text size setting:** at 1366 by 768 and 200%, 65 of the box's 98 pixels were under the bar while typing. Also at 1280 by 600: 24 pixels at normal size, 52 at 150%.
 - **Cause:** the page and each answer box both kept the pinned bars clear, so the space was counted twice and came to more than the screen.
