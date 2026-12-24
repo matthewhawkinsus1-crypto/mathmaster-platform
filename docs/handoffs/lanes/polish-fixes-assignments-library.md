@@ -2,6 +2,18 @@
 
 Newest first.
 
+## 2026-12-24, 13:08 UTC: the approved eleven are run in full, all green
+
+**`APPROVED-ELEVEN-AFTER-954.patch`,** sha256 `c18d77790ceae89e301ea3fdeded139cdf9908bfcadffa34510ad7661a481849`, on main `45f9341d7e24` (green in its own CI, read by the lead), tree `efe09ce41900`. Audit two: CONFIRMED, TAKE. The owner's yes: polish group 3 of 23 December for rows 32, 28, 12 (part), 44, 340, 392 and 156 (its three phrases); Q347 and Q356 item 11 for rows 547 and 342.
+
+- **Platform suite:** 23,036 run, 23,034 passed, 0 failed, 2 skipped, exit 0. Own tests 1,517 of 1,517. **Plain checks:** 20 of 20.
+- **Seven browser jobs, both teacher views, rig `ea9fbd901`:** 7 of 7, alarm proved, no alarm: the six teacher jobs and `browser-accessibility-ratchet`.
+- **First load by content:** sign-in 0, each Home 4 bytes smaller. The budget check passes.
+- **Not run:** the emulator suites (no function, rule or index changes); the rest of the browser list on this tree.
+- **Open pull requests:** #960 meets one ledger record, `workspaceAssignmentActions.js.json`; #962 and #972 nothing of it.
+- **To leave row 156 off:** stop after commit 20 of 22, tree `4082bc3c39da`. The suites ran on all 22 commits, not on that tree.
+- **Running now:** the three walk drafts together on the same main, tree `f824c42a544f`.
+
 ## 2026-12-24, 12:41 UTC: audit one takes all three walk drafts
 
 **Audit one, 12:41 UTC, in full:** "on main 45f9341d7e24: ROW 16 d050a20457d1 (ffde411c460e): my change is in, word for word, and held by a test; TAKE on the owner's yes. ROW 29 aea48957a333 (8004024ef879): CONFIRMED; the new test is red when I change the download; TAKE on the owner's yes. ROW 21 unchanged. The three together f824c42a544f, ledger 0, 969 of 969 near tests, 17 of 17 plain checks. Each still waits for your full suite and browser jobs."
