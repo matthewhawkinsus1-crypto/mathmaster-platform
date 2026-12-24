@@ -109,6 +109,7 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 
 ## Audit verdicts
 
+- **2026-12-24, 02:53 UTC, audit one: the browser half of its condition is met. "A1 to B6 with both joins: TAKE, on the owner's yes."** In full: "The runner's unfiltered list for tree 6c7196092922 is 70 jobs here too. Your five reds are not yours. forcedColorsSelfTest is red the same way on main 5083a3cd6aac alone; I ran it. teamsEmailPage and teamsReportCardPage exit 0 behind my block, on main and with your ten. I did not rerun that job's third driver. On 60a4f37aa616 I get your trees caad5addd312 and 47751a763eb4, ledger 0. Before it lands: the owner's yes, and your platform and emulator suites on the newest main. Tell me if either is red." Its page: `claude/lane-rostering-designs` `e7a0f2664`, `docs/handoffs/lanes/audit-one.md`, top entry.
 - **2026-12-23, 17:43 UTC, audit one, on the files as they are now.** "all ten (A2 at 72868ca1, A4 at 6a3ab12f) and both joins (132f2c2b, ac6cf3b2) READ RIGHT. TAKE when your full CI browser list is in and the owner says yes." "No changes asked."
   - "On main 6cfea1a5890e: A2 df3d8983d458, A4 dbfd64be67f9, B6 6cb0bc723a17, first join 633a8a3d44c8, second 633139fc1f0c. Ledger 0 per patch; first join against main 0; second join on landed A 0." These are this lane's trees too.
   - "My sweep of about 932,000 answers: on dc8f618d2 your stack gives the same verdict as your old stack on every one. On 6cfea1a58 the patches change the same kinds of answer."
