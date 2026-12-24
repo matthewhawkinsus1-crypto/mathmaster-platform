@@ -101,6 +101,20 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-24 13:42 UTC: labels and similar-problem cut again, at the lead's ruling, records and notes only.** Their records now begin "WAITS FOR THE OWNER'S YES BY NUMBER", and say the lead asked for the build, which approves nothing. Both go to audit two. No code, bank or test line differs, so their runs stand.
+
+    | Set, on main `8397800f19fe` | sha256 of the new cut | Tree |
+    | --- | --- | --- |
+    | labels, `PATH-BANK-DOMAIN-RANGE-LABELS-NAME-THE-LETTER.on-8397800f1.patch` | `cbe85810d6482a53dac92e859d6ecc813084c2630a0455f13950c8cba44e9d30` | `a8e8a6dccb073ff263727193e38f3b894be61105` |
+    | similar-problem, `SIMILAR-PROBLEM-AVOIDS-ANSWER-FRACTION.on-8397800f1.patch` | `5b9519c8546ea30894a4714b531e3d33bc77bdef2371b8c329c884f7c7c050a5` | `e039bfdb57e6c40657258076dfc74e28e4664f63` |
+    | labels, then Live Challenge `fe2eabe9…` | unchanged | `480cb3d631976cc0e0ec1e99bea678adaf4197b5` |
+    | secure Test pair | unchanged | `ecc36608f70033e8f7ec198470b62e521a0453a7` |
+    | typed words with its CI file | unchanged | `721a404dbc62ecc890f014fde46afcef90f4fb77` |
+    | all of these together | | `d1d5aefc61b0ab90c139c653374c8550d9d420f7` |
+
+  - Each: ledger 0, `switchLedger.test.mjs` 14 of 14, own platform tests green. The regression patch still applies on the new similar-problem, and stays "do not take".
+  - **Do not use** `d62fd23b…` (labels) and `11dff8c7…` (similar-problem) any more.
+
 - **2026-12-24 13:38 UTC: audit two CONFIRMED Live Challenge `fe2eabe9…`,** tree `404588e094ed`. It waits for the owner's yes by number and for its full run, which is under way.
 
 - **2026-12-24 13:37 UTC: every ledger reason in my patches checked against the owner's decisions page.**
