@@ -33,6 +33,7 @@ The same fault in lines the table did not list. Each is about the student now:
 - First load (as written / as downloaded): sign-in 0 / 0, student 0 / 0; teacher -7 / -1 on main, -2 / -5 after #928. The room comes from a value the Students page was given and never used.
 - The first cut (commit f92d38ece) failed four older tests that hold how the student's code is written. The tests stand unchanged; the code was reshaped so the student's lines are as they were. What a teacher sees did not change.
 - Its 566 related test files, on the main cut: 5,703 passed, 0 failed. At 390 wide, in both views, nothing is cut or runs past the edge.
-- **Audit eleven: take, when the full suite is clean. The full suite has not run on it yet.**
+- **Full suite on main after #954 with Home patches 1 to 4 (tree `9c35b680a30c`): 25,077 passed, 0 failed, 2 skipped; lint and five browser journeys exit 0.** That was audit eleven's condition: take.
+- On main after #988 (`e27e20318380`) with Home 1 to 4 (`36797d3c2ce8`) it applies unchanged and gives `cb209f66fd18`. Not run there.
 
 Pictures in `built/`. By script, for the pictures only: the week's sessions were readable, and practice counted as ready.
