@@ -11,6 +11,8 @@ HOME-SAYS-LATE-ANSWERS-WAIT, #955, #960, #962 and polish set A. That main was re
 | `3-BLANK-ATTEMPTS-COUNT` | `11bb3b223695026445c0eff028c5bdd759d430b8d08ed47b7042fdec92b70379` | `7a05fb56a0fc4148da1c37ec9938290b869547c2` | A read-only script; nothing on a screen |
 | `4-TEST-BLANK-IS-UNANSWERED` | `7608ca8cb60563509bafb59c5b95f006655d01df49dc8533395364eab05ecb47` | `8f54634345958facc3cc1289e328659176b757ea` | Behind a switch that is off |
 
+Audit ten: TAKE to all four, nothing owed.
+
 ## What differs from the cuts before
 
 - **1.** The same program lines as the cut audit ten read (`809756063734`, on main `df50a21a8`). Nine ledger records

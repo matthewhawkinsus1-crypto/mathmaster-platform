@@ -10,7 +10,7 @@ owner's own yes before it merges: Submit is closed until something is entered
 
 **The four patches are cut for the end of the landing order**, after polish set A:
 [base, trees, hashes and checks](../../../slice-patches/after-polish-set-a/README.md). The owner said the first goes first
-(Q375); each merge is a later question. Audit ten says TAKE to the first, once its browser drivers are clean.
+(Q375); each merge is a later question. Audit ten: TAKE to all four.
 
 First load, downloaded, patch 1 over main `df50a21a8`: student Home 835 bytes less, teacher Home 850 less, sign in 12 more.
 TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE is not part of this stack.

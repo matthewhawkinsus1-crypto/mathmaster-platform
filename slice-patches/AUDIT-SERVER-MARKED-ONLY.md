@@ -7,9 +7,9 @@ itself, by Pre-Flight's own rule and in its words, before anything is written.
 | | |
 | --- | --- |
 | Base | The end of the landing order: main with #954, #988, #990, LATE-ANSWER-MOVES, HOME-SAYS-LATE-ANSWERS-WAIT, #955, #960, #962 and polish set A (tree `c8c7f3daa0b0b8f90c34019446260c81ce04a128`) |
-| Tree after it | `844bb580283bcbf4a3fb43a6d1d774288126038f` |
+| Tree after it | `1561596618f3864364438b4c9d0945d14a939824` |
 | Patch | `AUDIT-SERVER-MARKED-ONLY.patch` |
-| sha256 | `4045252e2d640f5fee592a5a015544231d732369b8f016794028e7ca800718a4` |
+| sha256 | `531187fc7358b516b7225228218219c7abf771c5f6d1489f3fce6bfe93884e3c` |
 | Switch ledger | box (a), Q235, clean from its base |
 | Against the cut before (`99b1e9ec8a5a`) | Every added and removed line outside the ledger is the same |
 
@@ -25,7 +25,9 @@ deployed with a release.
 ## Checks
 
 - On this cut: its own platform files, 4 of 4; the signed-in callables of `serverMarkedRepair.test.mjs`, 10 of 10; lint 0.
-  The full suite has not been run on this cut. The lines below are from the cuts before.
+- Full platform suite, on this cut but for the order of six rows in one ledger file: 23,254 tests, 23,251 pass, 2 skipped,
+  1 failed. The failure was that order (`switchLedger.test.mjs`). The rows are sorted now, and every ledger test passes,
+  with this patch's own file, 18 of 18. The suite was not run again after that. The lines below are from the cuts before.
 
 - Full platform suite, once on all of this lane's patches together: 22,166 tests, 22,164 pass, 2 skipped,
   0 failed.
