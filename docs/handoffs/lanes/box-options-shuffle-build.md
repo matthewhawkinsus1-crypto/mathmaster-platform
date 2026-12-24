@@ -5,6 +5,12 @@
 
 ## Latest, newest first
 
+### 2026-12-24 01:25 UTC: what a teacher sees, in the classic view and the new one
+
+**One teacher screen changes: an assignment opened as a student preview.** For an assignment made on or after the set date, its choices take the even order. With `EVEN_CHOICES_PER` at `student`, the preview has an order of its own; at `class`, it shows the order every student sees.
+
+**Same in both views, by reading the code on 1 + 2C, main `498674247c56`; not measured in a browser.** `src/App.jsx` returns the preview before it draws the teacher's workspace, so neither view wraps it and `teacherNext.css` has nothing of it to override. The other teacher screens that draw a question (the question review, the path simulator, the lesson review's own preview) do not give it the assignment, so they keep today's order in both views.
+
 ### 2026-12-24 01:20 UTC: the full browser list has ended; first load on main `498674247c56`
 
 **The browser list, older cut, 1 + 2C, main `5083a3cd6aac`:** ended 01:15 UTC. The 13 repeats all passed. **75 of 79 jobs passed there; 4 red**, the `forced-colours` jobs, by the known row below. The other two of the 81 ran on `716113f5d045` only: `pass3-systems-rush-screens` passed, and `teams-family-emails` is red by its own known row (19:46 below).
