@@ -2,7 +2,7 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
-## 2026-12-24, 08:04 UTC: the older-iPad checks are finished
+## 2026-12-24, 08:01 UTC: the older-iPad checks are finished
 
 - **All 48 browser jobs ran on tree `4e2dc712ea52`** (`main` `498674247c56` with both patches, old rig): 44 pass, 4 red, all four the known `forced-colours` self-test. No alarm.
 - **The new teacher view opens in Chromium copying old Safari,** with both patches on `df50a21a8c9c`: 96 screens, no error. Details: `older-safari.md`. It is not Safari.
