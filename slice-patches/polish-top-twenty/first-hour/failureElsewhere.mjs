@@ -12,7 +12,7 @@ for (const view of ['classic', 'new']) {
   const page = await (await newSchoolContext(browser, { viewport: LAPTOP, deviceScaleFactor: 2, serviceWorkers: 'block' })).newPage(); page.setDefaultTimeout(25_000);
   await page.route('**/teacherWorkflow/fakeFirestore.js*', async (route) => {
     const response = await route.fetch(); const text = await response.text();
-    const other = text.replace(/(export const addDoc = async [^\n]*?notify\(\);) return ref; \};/, "$1 if (/^Refused/.test(data?.outcome || '')) { await new Promise((done) => { setTimeout(done, 5000); }); remove(ref.path); notify(); throw new Error('Missing or insufficient permissions.'); } return ref; };");
+    const other = text.replace(/(const addDoc = async [\s\S]*?notify\(\);)\s*return ref;/, "$1 if (/^Refused/.test(data?.outcome || '')) { await new Promise((done) => { setTimeout(done, 5000); }); remove(ref.path); notify(); throw new Error('Missing or insufficient permissions.'); } return ref;");
     if (other === text) throw new Error('the stand-in database has changed'); await route.fulfill({ response, body: other });
   });
   await page.goto('http://127.0.0.1:5188/tests/browser/teacherWorkflow/index.html?reset=1&weeklyPath=ok&gradeExport=scale&conduct=1&p3StartMin=20');

@@ -122,8 +122,15 @@ The history shows both under the second student, and nothing says so. `contact-f
 - Browser, rig `ea9fbd901`, both views: `nextFamilysRecord.mjs` main 4 wrong, `contact-form-keeps-the-next-words` 4 wrong, this 0. `slowContact.mjs`: main 2 wrong, this 0. `contactPictures.mjs`, 1366 and 390: main 2 wrong, this 0.
 - Own tests 9 of 9. With the first cut's code three red, one for each fault audit two found; each of its changes taken out alone turns its own test red. Ledger exit 0. First load 0, 0, 0; budget exit 0.
 - **With no connection at all** (`really-offline/check.mjs`: the app's form, save and live list on the real Firebase library with its local copy, a made-up project, a sealed network): the contact is in "History by student" within 300 ms, on main and with the patch, and still there after the page is loaded again. So no "Saving..." line is proposed. The form was on a page of its own, not in the signed-in app, and there was no connection from the start; one lost midway was not tried.
-- **Not mended, the same on main:** a save that fails after the teacher has left the screen tells nobody. Nothing says that a contact has not reached the server yet.
-- Pictures: `pictures/contact-form-*`; `main` or `empties` at the end of the name says which.
+- **A connection that comes back** (`really-offline/returns.mjs`: the Firestore emulator with the repository's own rules behind a door the check shuts and opens; main `0949942742b6` and this patch): the contact is stored **once**, within about three seconds, whether the connection was lost while the page was open or missing from the start, and whether the page was left open or loaded again. **If the page was closed, nothing is sent until MathMaster is opened again in that browser;** then it is stored once.
+- **Not mended, the same on main:** next section.
+- Pictures: `pictures/contact-form-*`; `main` or `empties` at the end of the name says which. Taken on main `8397800f19fe`, before polish set A gave the form its new look.
+
+## A contact the server refuses after the teacher has left the screen: lost without a word, on main
+
+`failureElsewhere.mjs`, main `0949942742b6`, both views: a contact is saved, the teacher goes to Home, and the server refuses it. It was in the history at the press; after the refusal it is gone from the history, Home says nothing, and back in Parent Contacts the form is empty and nothing is said. 4 checks, 4 wrong; the same with `contact-form-empties-at-the-press`. **The contact is lost.**
+
+A refusal is not a missing connection: that contact waits and is sent. One way it happens, seen on the emulator with the repository's own rules: the student moves to another teacher while the contact waits. No patch is published; a claim is with the lanes lead.
 
 ## Landing order, and what cannot share a pull request
 
@@ -185,7 +192,7 @@ Set A restyles the contact form, so its three patches are cut again there, in `f
 | 4 | `firm-base/contact-form-keeps-the-next-words`, on 3 | `220321e2bc945ab27f9ae069a6b5f3a6823cc36c2265cfa742ab072fd7613f2a` | `6c6357bbc05862edcaf22274c97c0606c831c42d` |
 | 5 | `firm-base/contact-form-empties-at-the-press`, on 4, **HELD (O76)** | `0095829a2357b9b8f3ff8e3910748abda1b85b7c59ff5af425620ce97640adae` | `604ac3ef61ce75eda9c2e4a3c415e20d3e6f2e58` |
 
-Each: ledger exit 0 against the one before it, order test and own tests green. All five code changes together: `b62cf9d048e1`. One line was joined by hand in 5: the Save button's row is this patch's, the "Message a family" link beside it is set A's. The full suite has not been run on this base.
+Each: ledger exit 0 against the one before it, order test and own tests green. All five code changes together: `b62cf9d048e1`. One line was joined by hand in 5: the Save button's row is this patch's, the "Message a family" link beside it is set A's. **Audit two, 24 December: the three CONFIRMED.** First load, names still: 3, 4 and 5 are 0, 0, 0 each; all five 0, 0, -1; budget exit 0. Browser, both views: the base alone 4 and 2 wrong (`nextFamilysRecord`, `slowContact`); the contact form's three, and all five, 0; `doubleClick` and `doubleClickOthers` on all five 0. The full suite and CI's browser jobs have not been run on this base.
 
 ### On main `45f9341d7e24`
 
