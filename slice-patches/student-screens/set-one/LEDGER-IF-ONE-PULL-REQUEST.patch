@@ -1,0 +1,25 @@
+From aa3298c70409df98d17b17e569ceb3c7b3422fa6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 00:53:33 +0000
+Subject: [PATCH] Ledger: rows 414 and 24 as one change, only if they land in
+ one pull request
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ docs/plans/switch-ledger/src/LiteralGrader.jsx.json | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/LiteralGrader.jsx.json b/docs/plans/switch-ledger/src/LiteralGrader.jsx.json
+index 9f40817c5..decd2a847 100644
+--- a/docs/plans/switch-ledger/src/LiteralGrader.jsx.json
++++ b/docs/plans/switch-ledger/src/LiteralGrader.jsx.json
+@@ -1,5 +1,4 @@
+ [
+-{"key":"4f4c9c2fc44a321d","at":"+58,5","box":"a","what":"On an equation question the variable stands beside its answer box, for the owner's yes (notes/label-beside-its-box.md)"},
+-{"key":"dbfd87cad382bc55","at":"+61","box":"a","what":"NEEDS THE OWNER'S YES: the equation box is headed \"Your answer\" and says \"Type your answer\" (notes/student-screens-your-answer.md)"},
++{"key":"1df70b55eb7e5f3e","at":"+58,5","box":"a","what":"NEEDS THE OWNER'S YES: \"y =\" stands beside its answer box (notes/label-beside-its-box.md), and the box says \"Type your answer\" (notes/student-screens-your-answer.md)"},
+ {"key":"e5190fbc454965a5","at":"+46","box":"a","what":"NEEDS THE OWNER'S YES: the equation box is headed \"Your answer\" and says \"Type your answer\" (notes/student-screens-your-answer.md)"}
+ ]
+-- 
+2.43.0
+

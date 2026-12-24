@@ -39,6 +39,7 @@ Read: `owner-polish-eight-groups.md` and the long list it links to, on `claude/l
 - Set one applies with no clash, not even in ledger records. Set two joins six ledger records and no code. Ledger 0 on each, measured from LABEL-BESIDE-ITS-BOX.
 - ROW-24's cut: the same words and tests. Only the line it changes now stands inside the new box, so one ledger key is new.
 - **Set one needs `7cef6ad5f5bb` first.** Without it, ROW-24 does not apply.
+- **The ledger, two ways to land** (the row 167 lane saw this). Label patch merged first, then set one: ledger 0 as it is. Both in one pull request: the ledger exits 1 against main, because the two change one line; put `set-one/LEDGER-IF-ONE-PULL-REQUEST.patch` (`d79205c16b12229e1204b466a7d3e3c24129bea869bf6f9fe2d7c23490894fb6`, one ledger record, no code) on last and it exits 0. Do not use it in the first case.
 - Set one and set two together differ from the 26 in four product files only: `LiteralGrader.jsx`, `grandPrixTheme.js`, `GradeSectionBreakdown.jsx` and `wholeShares.js`: the three withdrawn patches.
 - **Run on set one so far:** five platform test files, 76 of 76. **Not run yet, and nothing is READY:** ROW-24's own browser check on the new cut, the platform suite, the plain checks, the bytes, `build:firebase`, the 38 emulator suites, and the browser jobs an import comparison names. They start when the running list ends.
 
