@@ -7,7 +7,7 @@ The four parts of [the proposal](PROPOSAL.md), in both views. The merge is its o
 | `my-path-teacher-words.patch` | main `df50a21a8` (tree `1219022437d2`) | `1e9b9ba8ed444e988d6ca334fd9147afb8dd691e` | `552e5a8cbea84c52` |
 | `my-path-teacher-words-after-928-and-home-5.patch` | main with #928 and Home patches 1 to 5 (tree `2c278f91975a`) | `04e26cbe067a1bb9ac5e99ae2d65e634cca5259a` | `e397e37edc44e545` |
 
-The two differ in one line of code and its test: after #928 the link opens the screen with that pull request's own `openTeacherTab`. On any other base only ledger records clash; ask and I cut it.
+The two differ in one line of code and its test: after #928 the link opens the screen with that pull request's own `openTeacherTab`. The second file also applies after #954, once Home patches 1 to 4 are on main: tree `9c35b680a30c` after four, `6812f413c83a` after five, `1cd68614432b` after eight; after five with #988 too, `457164f08b15`. On any other base only ledger records clash; ask and I cut it.
 
 ## What a teacher sees
 

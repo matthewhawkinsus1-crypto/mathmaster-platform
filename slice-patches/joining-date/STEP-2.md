@@ -84,9 +84,11 @@ Step 1 then 2a also apply after the eight Home patches, and after #928 with or w
 
 Checked:
 
-- Tests first, seen red: nine for 2a, one for the rules. Eleven parts of 2a taken out one at a time; each turns a test red.
+- Tests written first. The rules test was seen red before the rule. 2a's test file could not load before the code was there, so its proof is the next sentence. Eleven parts of 2a taken out one at a time; each turns a test red.
 - Emulator, on main: account merge and its way back 15 passed, student deletion 75, 0 failed. One of them makes two moves at once on a real database.
 - On #988's cut: 395 related tests, account merge 16, a moved student's Test 14, 0 failed. On #990 with 2a: 68 related tests, student deletion 77, 0 failed.
 - Ledger 0 and lint 0 on both cuts of 2a. First load: 0 bytes on main and on #988, as written and as downloaded.
 - One test of step 1 changed with it: a move's joining time now comes from the server's own clock, not Firestore's marker, so that both times are one.
-- **Still running: the wider related tests on 2a, and the whole rules suite. Not run: the full suite.**
+- The rules line: the whole rules suite 482 passed, and 1,061 platform tests that read the rules, 0 failed. **Audit eleven: take.**
+- **Audit eleven on 2a: take, when the related tests and the full suite are clean.** Still running: the wider related tests. Not run: the full suite.
+- **Once #954 is on main, use the files in [after-954/](after-954/README.md).**
