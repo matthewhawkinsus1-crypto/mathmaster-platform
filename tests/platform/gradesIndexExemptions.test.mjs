@@ -224,3 +224,27 @@ for (const listed of SHARED_FILTER_CALL_SITES) {
     assert.ok(checkGradeQueries(gradeQueries(), sharedFilter, exempted) >= 15);
   });
 }
+
+test('every per-assignment map the code writes is in the exempted list', () => {
+  const written = new Set();
+  for (const file of FILES.filter((name) => !name.startsWith('scripts'))) {
+    const source = read(file);
+    for (const match of source.matchAll(/new FieldPath\(\s*["']([A-Za-z]+ByAssignment)["']|["'`]([A-Za-z]+ByAssignment)\.(?:\$\{|["'])/g)) {
+      written.add(match[1] || match[2]);
+    }
+  }
+  assert.ok(written.has('gradesByAssignment'), 'the scan finds the writers');
+  for (const map of written) assert.ok(GROWING_MAPS.includes(map), `${map} grows with assignments and must be exempted on grades`);
+});
+
+test('the ingestion error log keeps the cause', () => {
+  const source = functionsBackendSource();
+  const start = source.indexOf('exports.ingestStudentSubmissions = onCall(');
+  const body = source.slice(start, source.indexOf('\n});', start));
+  const logs = [...body.matchAll(/logger\.error\(([^;]+?)\}\);/gs)].map((match) => match[1]);
+  assert.equal(logs.length, 2, 'both ingestion error logs');
+  for (const log of logs) {
+    assert.match(log, /errorMessage: error\?\.message/, 'the cause goes in errorMessage');
+    assert.doesNotMatch(log, /\bmessage: error/, 'a `message` field is overwritten by the logger');
+  }
+});
