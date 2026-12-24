@@ -1,6 +1,6 @@
 # Question screen polish: seven patches, audited
 
-**On main `498674247c56` (24 December) the hashes to use are in the table at the top of [the status page](../docs/handoffs/lanes/polish-fixes-question-screen.md).** The file to land is `COMBINED-APPROVED-NINE`, whose checks are still running. `SOLID-TASK-BAND` is dropped, because main does it now. `COMBINED-NINETEEN` no longer applies. Hashes further down for the three STAAR colour patches, `LOADING-THE-TOOL` and `STAAR-TASK-CARD-PINNED` are for earlier mains.
+**On main `498674247c56` (24 December) the hashes to use are in the table at the top of [the status page](../docs/handoffs/lanes/polish-fixes-question-screen.md).** The file to land is `COMBINED-APPROVED-NINE`, whose platform suite is clean and whose CI jobs are still running. Two go on top of it: `STAAR-ANSWER-BOX-COLOURS-ON-THE-NINE` (row 491) and `FUNCTION-CARDS-IN-THE-LAB` (row 84, a mend for the new teacher view). `SOLID-TASK-BAND` is dropped, because main does it now. `COMBINED-NINETEEN` no longer applies. Hashes further down for the three STAAR colour patches, `LOADING-THE-TOOL` and `STAAR-TASK-CARD-PINNED` are for earlier mains.
 
 **Browser results and pictures on this page were drawn in Inter, not in CI's font, so those that measure layout are not counted until run again (the status page says which). The exceptions are the tables that say "in CI's fonts", in "Eleven more, for audit" and "Four held patches, for audit".**
 

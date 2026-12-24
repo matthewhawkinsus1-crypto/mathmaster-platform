@@ -1,0 +1,121 @@
+From 6f9d9f2aaa7de9fd2cdcb6273fc79efae29c8bd3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 02:05:28 +0000
+Subject: [PATCH 1/2] Function Operations: two by two in the new teacher view's
+ Math Tools Lab too
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../notes/function-cards-in-the-lab.md        | 11 ++++++
+ .../FunctionOperationsLab.jsx                 |  5 +--
+ .../assignmentChromeJourneys.mjs              | 35 +++++++++++++++++++
+ 3 files changed, 49 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/function-cards-in-the-lab.md
+
+diff --git a/docs/plans/switch-ledger/notes/function-cards-in-the-lab.md b/docs/plans/switch-ledger/notes/function-cards-in-the-lab.md
+new file mode 100644
+index 000000000..f8f890132
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/function-cards-in-the-lab.md
+@@ -0,0 +1,11 @@
++# Function Operations: two by two in the new teacher view's Math Tools Lab too (lane: polish fixes, question screen)
++
++Box **a**, a visible change with no switch. It goes on top of `function-operations-boxes.md`.
++
++**What was wrong:** that patch asks for 400 pixels a card. Two cards and the gap need 818, and the grid in the new teacher view's Math Tools Lab is 816 wide on a laptop, so its four cards went to one column.
++
++**What changes:** it asks for 390. In that view the four cards sit two by two again.
++
++**What does not:** a student's screen: the cards stand in as many columns as with 400 at every width measured, from 390 to 1920. The classic view's Math Tools Lab, where they are in one column.
++
++Held by `operationCardsInLab` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`, in both teacher views.
+diff --git a/src/tools/functionOperations/FunctionOperationsLab.jsx b/src/tools/functionOperations/FunctionOperationsLab.jsx
+index dd2bb0428..546d6b809 100644
+--- a/src/tools/functionOperations/FunctionOperationsLab.jsx
++++ b/src/tools/functionOperations/FunctionOperationsLab.jsx
+@@ -119,8 +119,9 @@ export default function FunctionOperationsLab({ questionData = {}, onAction }) {
+         </div>
+       </Panel>
+ 
+-      {/* Four cards sit two by two: three in a row left the fourth alone beside a blank. */}
+-      <ToolGrid min={operations.length === 4 ? 400 : 300}>
++      {/* Four cards sit two by two: three in a row left the fourth alone beside a blank. 390, not 400: the new teacher
++          view's Math Tools Lab is 816px wide here on a laptop, and two of 400 and the gap need 818. */}
++      <ToolGrid min={operations.length === 4 ? 390 : 300}>
+         {operations.map((operation) => {
+           const meta = OPERATION_META[operation];
+           const title = operation === 'composition' ? compositionLabel : meta.title;
+diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+index 8893bae7b..95ddfea44 100644
+--- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+@@ -455,6 +455,41 @@ if (wanted('operationBoxes')) {
+   }
+ }
+ 
++/* ---------------------------------------------- operationCardsInLab */
++// operationCardsInLab: a teacher opens Function Operations in the Math Tools Lab, in the classic view and in the new one.
++// In the new one its four cards sit two by two; in the classic one, whose bench is half as wide, one above the other.
++if (wanted('operationCardsInLab')) {
++  const place = `${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&parity=1&p3Over=1`;
++  for (const [view, expected] of [['classic', '1,1,1,1'], ['new', '2,2']]) {
++    const context = await newSchoolContext(browser, { viewport: CHROMEBOOK.viewport });
++    const page = await context.newPage();
++    page.on('pageerror', (error) => failures.push(`${view} view: page error ${error.message}`));
++    await page.goto(place, { timeout: 180000 });
++    // The view is remembered per teacher on the device (teacherViewPreference.js): set it, then open the app.
++    await page.evaluate((on) => (on ? window.localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on') : window.localStorage.removeItem('mathmaster:newTeacherView:harness-teacher-uid')), view === 'new');
++    await page.goto(place, { timeout: 180000 });
++    if (view === 'new') {
++      await page.locator('nav[aria-label="Teacher places"] button[data-place="setup"]').first().click({ timeout: 180000 });
++      await page.locator('.tn-tabs').getByRole('button', { name: 'Math Tools', exact: true }).click();
++    } else {
++      const lab = page.locator('nav, aside').getByRole('button', { name: /Math Tools Lab$/ }).first();
++      await lab.waitFor({ state: 'attached', timeout: 180000 });
++      await lab.evaluate((button) => button.click());
++    }
++    const tool = page.locator('.mm-tools-lab-list button', { hasText: /^Function Operations/ }).first();
++    await tool.waitFor({ state: 'attached', timeout: 60000 });
++    // By the element: the classic Lab opens its first tool full screen, over the list.
++    await tool.evaluate((button) => button.click());
++    const cards = page.locator('.mm-tools-lab-tool .mathmaster-tool-grid > *', { has: page.locator('math-field') });
++    await cards.first().waitFor({ state: 'attached', timeout: 60000 });
++    await page.waitForTimeout(1500);
++    const tops = await cards.evaluateAll((all) => all.map((card) => Math.round(card.getBoundingClientRect().top)));
++    const rows = Object.values(tops.reduce((all, top) => ({ ...all, [top]: (all[top] || 0) + 1 }), {})).join();
++    check(rows === expected, `the ${view} teacher view's Math Tools Lab: the four operations stand ${view === 'new' ? 'two by two' : 'one above the other'}`, rows);
++    await context.close();
++  }
++}
++
+ /* -------------------------------------------------------------- warmup */
+ if (wanted('warmup')) {
+   // Class started five minutes ago: the Warm-Up is open, and this student
+-- 
+2.43.0
+
+
+From 3dfd0c7c05d222fe98542e5d0a33cc29d9243374 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 02:05:31 +0000
+Subject: [PATCH 2/2] Ledger: Function Operations: two by two in the new
+ teacher view's Math Tools Lab too, box a
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../src/tools/functionOperations/FunctionOperationsLab.jsx.json  | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/docs/plans/switch-ledger/src/tools/functionOperations/FunctionOperationsLab.jsx.json b/docs/plans/switch-ledger/src/tools/functionOperations/FunctionOperationsLab.jsx.json
+index 85162a0b2..b8126f57c 100644
+--- a/docs/plans/switch-ledger/src/tools/functionOperations/FunctionOperationsLab.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/functionOperations/FunctionOperationsLab.jsx.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"4673350740bc6d69","at":"+137","box":"a","what":"Function Operations' boxes show their whole sample, and four cards sit two by two (waits for the owner's yes) (notes/function-operations-boxes.md)"},
++{"key":"716b4a57100eb2ab","at":"+122,3","box":"a","what":"Function Operations' four cards sit two by two in the new teacher view's Math Tools Lab (notes/function-cards-in-the-lab.md)"},
+ {"key":"7b720a7cbf98a768","at":"+122,2","box":"a","what":"Function Operations' boxes show their whole sample, and four cards sit two by two (waits for the owner's yes) (notes/function-operations-boxes.md)"}
+ ]
+-- 
+2.43.0
+
