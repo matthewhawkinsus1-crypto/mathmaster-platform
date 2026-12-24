@@ -2,6 +2,16 @@
 
 Newest first.
 
+## 2026-12-24, 10:47 UTC: the short runs on the new ten are all green
+
+On main `96734c77e0d3`, the ten `8580a06b29d2`, tree `8993e3e06992`, rig `ea9fbd901`:
+
+- **Seven browser jobs, 7 of 7, no alarm:** the six teacher jobs, both views, and `browser-accessibility-ratchet`, which holds #928's own cases for the review's boxes.
+- Own tests 1,422 of 1,422; plain checks 20 of 20; first load sign-in 0, each Home 4 bytes smaller.
+- **Not run on this tree, by the lead's ruling:** the full platform suite. It runs once, on the eleven, on the main after #954.
+- **The lead, 10:44 UTC, in short:** main `96734c77e0d3` is green in its own CI (102 passed, 0 failed, 3 skipped); #954 has not merged; the lead says when main moves.
+- **Nothing is running here.**
+
 ## 2026-12-24, 10:11 UTC: audit two confirms both new cuts
 
 **Audit two, 10:09 UTC, in full:** "Both CONFIRMED on 96734c77e0d3: REVIEW-ASKS-FIRST a156648b6d44 (4a443d2ea58a) and APPROVED-TEN-TOGETHER 8580a06b29d2 (8993e3e06992); with PACING-THREE-PHRASES 938ac7064a99. Nothing differs but what you named. #928's own check, accessibilityFixes.mjs, passes on the ten, 24 of 24. They wait for your platform suite and the browser jobs. Send me the cut after #954 as a difference."
