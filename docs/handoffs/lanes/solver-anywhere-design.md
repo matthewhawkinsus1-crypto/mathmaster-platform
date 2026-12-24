@@ -13,7 +13,7 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 ## NEWEST MAIN: `8397800f19fe` (#988; 24 Dec, 13:08 UTC). The chain to use: `slice-patches/restack-8397800f/`
 
-- **3B is cut again (`4aad1eedc309`):** a join in one ledger file, no line of code or test changed. **It waits for audit three.** All else, the letter pair too, applies as the same files, ledger 0. Trees: thirteen `ce0ba8716d6a`, alternative `e4183b493b93`, letter pair on main `56400cbdfecd`, on the thirteen `17073ab3cfff`.
+- **3B is cut again (`4aad1eedc309`):** a join in one ledger file, no line of code or test changed. **Audit three CONFIRMED it and the whole set (13:19); no patch waits for an audit.** All else, the letter pair too, applies as the same files, ledger 0. Trees: thirteen `ce0ba8716d6a`, alternative `e4183b493b93`, letter pair on main `56400cbdfecd`, on the thirteen `17073ab3cfff`.
 - **The queue is `$S/ci/chain18.sh`, log `$S/ci/chain18.progress`** (run it again to resume); near tests under way: `$S/light20/progress`.
 
 - **Lead's rule, 13:22:** the rig's `--only` runs nothing and exits 0 when a name matches no job. Before a browser result made with it is reported, compare the jobs asked for with the jobs that ran and say the number. **Checked back, 13:22: none of ours was empty;** each of the seven `--only` lists whose log is kept ran every job it named (6, 5, 38, 3, 1, 1 and 1).

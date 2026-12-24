@@ -2,7 +2,7 @@
 
 Main tree `e27e20318380`. When this was written its own CI (run 51591620183) had only started.
 
-**One new file: 3B, `4aad1eedc309`** (was `b83b483a3edc`). It waits for audit three. The other twelve, the alternative records and both files of the letter pair are the same as in `../restack-45f9341d/` and `../letter-alone/`. Hashes and trees: `ROWS.txt`. Thirteen `ce0ba8716d6a`; with the alternative records `e4183b493b93`; letter pair on main `8ce66cb1f13c`, `56400cbdfecd`, on the thirteen `4d3cf1593b42`, `17073ab3cfff`. Ledger exit 0 at every step, the alternative form against main too.
+**One new file: 3B, `4aad1eedc309`** (was `b83b483a3edc`). **Audit three CONFIRMED it and the whole set, every tree the same, 13:19.** The other twelve, the alternative records and both files of the letter pair are the same as in `../restack-45f9341d/` and `../letter-alone/`. Hashes and trees: `ROWS.txt`. Thirteen `ce0ba8716d6a`; with the alternative records `e4183b493b93`; letter pair on main `8ce66cb1f13c`, `56400cbdfecd`, on the thirteen `4d3cf1593b42`, `17073ab3cfff`. Ledger exit 0 at every step, the alternative form against main too.
 
 ## What changed, and why
 
