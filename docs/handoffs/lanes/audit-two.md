@@ -4,6 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| STORED-RECORDS-FIT `bc9d194df5cf…`, tests only | **TAKE** |
+| FUNCTION-CARDS-IN-THE-LAB `79fd49b388d3…`, on COMBINED-APPROVED-NINE | **TAKE**, once the lead says the owner's yes to row 84 covers it, and with the nine's own jobs |
 | PATH-B-ON-WHOLE-SKILL `59c0f334f602…`, on `498674247c56` with #957 | **TAKE WITH CHANGES** (one, and it must go in): as cut, the index it writes is **over Firestore's limit**, so the write would be refused in production. Then the integrator's word and the owner's yes |
 | ASVAB-1-ON-CONTENT-FIXES-2 `81a3d17c6556…`, on `498674247c56` with #959 | **CONFIRMED: TAKE**, once the owner says yes |
 | ONE-SUBMIT-IN-WORK-VIEW `f74d7552c546…`, alone | TAKE on the patch as before. It is **not** in the approved nine: it waits for the owner's yes, and for browser jobs of its own |
@@ -112,6 +114,46 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## STORED-RECORDS-FIT: TAKE
+
+**Covers:** `claude/lane-whole-bank-checker` at `96bbe3613`, `slice-patches/STORED-RECORDS-FIT.patch`, sha256 `bc9d194df5cf59fdaf0be481dad94ba3560f4e7049181a4980c8d068242dff55`, on main `498674247c56`. My tree is `6fe2ec6d8458`, the lane's. Ledger 0. Three files, all under `tests/`; the app and the functions do not change.
+
+It guards the fault found in PATH-B below: it stores the whole bank with the server's own functions, counts every record's index entries, and fails over 34,000.
+
+| Run here, in the emulator | Largest record | The test |
+| --- | --- | --- |
+| Main | 27,499 (Grade 6) | passes |
+| Exam questions let into the index, as PATH-B does | 42,597 | **fails** |
+| The same, with `frameworks` exempted | 23,673 | passes |
+
+- **The counting rule is right,** as Firestore's documentation gives it: two for each field, map and array, at any depth, and one for each different element of an array. Its example comes to 13, and so does the helper's. A nested map, an empty array, an empty map, a date and a null each count as they should.
+- **Maps inside arrays:** counted as one element, with nothing for the fields inside. The documentation says one entry for each element and does not speak of the fields inside. I believe that is right and cannot prove it here.
+- **Arrays straight inside arrays** cannot be stored in Firestore, so they need no rule.
+- **34,000 is a good line.** It leaves main 6,500 to grow and stops 6,000 short of the refusal.
+- **I broke the helper four ways,** each red: repeated elements counted twice; exemptions ignored; maps not counted themselves; a partly indexed field taken as exempt.
+- **It runs in CI already:** `full-platform-suite.yml` runs the suite it sits in.
+
+**What it does not see, none of it a condition:** composite indexes, as the helper says; indexes across a whole collection group; and records in subcollections. No exemption in the file has any of these today. It counts the built-in bank, so a district's own added questions are not in it.
+
+## FUNCTION-CARDS-IN-THE-LAB: TAKE
+
+**Covers:** `claude/lane-polish-fixes-question-screen` at `b7b25281d`, `slice-patches/FUNCTION-CARDS-IN-THE-LAB.patch`, sha256 `79fd49b388d361097287671757029dcdf4bec69cfbc2ef91c8fffdb6cf3ade20`. On `498674247c56` after COMBINED-APPROVED-NINE `63685c42bde3…`, my tree is `11f32a4986ab`, the lane's. Ledger 0 on the nine. The tree with row 491 was not rebuilt here.
+
+**One number changes,** from 400 to 390 pixels a card, so that Function Operations' four cards stand two by two in the new teacher view's Math Tools Lab.
+
+- **Its case passes in both teacher views,** and `operationBoxes` with it: 10 checks. No outside call.
+- **I looked for what 390 could spoil.** A smaller card can also let three into a row and leave the fourth alone. I measured the grid at every 8 pixels of window width from 1000 to 2200, and three never fit:
+
+| Screen | Columns with the patch | Where 390 differs from 400 |
+| --- | --- | --- |
+| New teacher view, Math Tools Lab | 1, then 2 from about 1304 wide | from about 1304 up: 2 where 400 gives 1. That is the mend |
+| A student's question | 2 throughout | nowhere |
+| A student's Work View | 1, then 2 from about 1120 wide | windows of about 1120 to 1136: 2 where 400 gives 1. Harmless |
+
+- **A word on the note:** "a student's screen does not change at every width measured" is true of the eleven widths the lane measured, and the Work View differs in that one narrow band. No change needed.
+
+**Not run here:** the lane's test with 400 put back, the platform suite on this patch, first load, and CI's jobs.
 
 ## PATH-B on #957: TAKE WITH CHANGES. As cut, production would refuse what it writes
 
