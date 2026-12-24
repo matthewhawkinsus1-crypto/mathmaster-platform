@@ -2,8 +2,9 @@
 
 Owner's yes to build it: Q343, 23 December. Its merge and its switch are their own questions.
 
-- Patch: `YOUR-SCHOOL-FIRST-SLICE.patch`, sha256 `769c21a5595b2d4164c821288bcdaae16c03be042f240030d09fe2e0c355ae4c`
-- Base: tree `fd13f58afc3c1421b5789f76844d89d3fdd19274` (the end of the queue, then the standards' wording, then rows 236 and 233). Tree: `64617795e8ee1a70d5cfc2fdffa1fe088318ef7e`
+- Patch: `YOUR-SCHOOL-FIRST-SLICE.patch`, sha256 `7672068470b20f1a0f272ceadb00976ea6166389a830fb8e65b19f54d90b2be3`
+- Base: after the Question bench and the skill cards, tree `a198ffbee4dbc82688d4979565e8497ead6df820`. Tree: `b20baa52c81a56ee38de72a3e8880c7f0947f90b`
+- It replaces `769c21a5`, cut before row 480 and the bench. The change is the same; its CI step now follows the bench's
 - Pictures: `YOUR-SCHOOL-shots/`. Design: `docs/plans/2026-12-23-school-page-design.md`
 
 ## With the switch off (as shipped)

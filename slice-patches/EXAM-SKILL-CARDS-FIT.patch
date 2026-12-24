@@ -14,14 +14,14 @@ index 0000000000000000000000000000000000000000..32c7f02ef4c35b2006090b4192d6709c
 +
 +Nothing else changes. Held by `tests/browser/ccmrPlanHub.mjs`, `tests/browser/teacherWorkflow/questionBenchJourneys.mjs` and `tests/platform/ccmrSearchWords.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/student/CCMRHub.jsx.json b/docs/plans/switch-ledger/src/components/student/CCMRHub.jsx.json
-index efe7ab3e2f3ef1fcdd3f04a5a92bef6d4587e7b7..f7414a1e96bcd7d07b27d946cc0b6a65153afe4b 100644
+index 05c25459192edb69fc379e913a1ea81f96d7e1b4..f60696f16fe37dcae89ae632a17ad9f66850ea5c 100644
 --- a/docs/plans/switch-ledger/src/components/student/CCMRHub.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/CCMRHub.jsx.json
 @@ -1,4 +1,5 @@
  [
- {"key":"8f06729bd6af505b","at":"+402","box":"a","what":"NEEDS THE OWNER'S YES: College and Career's ACT number example is in every course, and a number finds only its own skills (notes/college-and-career-search.md)"},
+ {"key":"8f06729bd6af505b","at":"+402","box":"a","what":"owner's yes to Q347 and Q348, 24 December: College and Career's ACT number example is in every course, and a number finds only its own skills (notes/college-and-career-search.md)"},
 +{"key":"e8b130d5ca608edd","at":"+201","box":"a","what":"NEEDS THE OWNER'S YES: a skill card ends where its panel does; the Path Simulator's search examples fit a phone (notes/exam-skill-cards-fit.md)"},
- {"key":"f5b425fc32d1c089","at":"+398","box":"a","what":"NEEDS THE OWNER'S YES: College and Career's search examples fit and find something (notes/college-and-career-search.md)"}
+ {"key":"f5b425fc32d1c089","at":"+398","box":"a","what":"owner's yes to Q347 and Q348, 24 December: College and Career's search examples fit and find something (notes/college-and-career-search.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
 index b8ed5fda4047cfb5ebc3044a59709866955096c5..2edfa47983b8aa6ba11f68c4ffbc4d247c4a226e 100644
@@ -83,7 +83,7 @@ index 6b42f857cc768d9d19d28613dde079a9273c1bd5..da61c88fcbb8e64bf26ba46b8f7a7b83
    check(`${device.name}/student-search`, seen, {}, searching);
    await box.scrollIntoViewIfNeeded();
 diff --git a/tests/browser/teacherWorkflow/questionBenchJourneys.mjs b/tests/browser/teacherWorkflow/questionBenchJourneys.mjs
-index 327b0843069b81f1d48c48fc516cec32a44cfebc..dbcfa06f6e3dd7a93e48334149c711c6810c386a 100644
+index 1d727cb89163808844a4a4de34553c4b3cd37b7d..3185a29a58bd87529049c59ee85feee8b3f8faff 100644
 --- a/tests/browser/teacherWorkflow/questionBenchJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/questionBenchJourneys.mjs
 @@ -88,9 +88,20 @@ for (const device of [

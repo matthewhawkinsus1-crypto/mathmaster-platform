@@ -1,11 +1,11 @@
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index f7228f5c096c7a1eada9b068ddb25bed082dfd51..7c248e7c8abd5ce041031082fde80575860c72f5 100644
+index 7669be3856bf7910071d73ecc0144576faeb8b47..377991216aec8602d1dc00d8b0804af99c5da0fb 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
-@@ -410,6 +410,16 @@ jobs:
+@@ -415,6 +415,16 @@ jobs:
          env:
            PLAYWRIGHT_MODULE: playwright
-         run: node tests/browser/teacherWorkflow/createAndAssignWordsJourneys.mjs
+         run: node tests/browser/teacherWorkflow/questionBenchJourneys.mjs
 +      # Its switch is off in the app, so it has a server of its own with the switch on.
 +      - name: Administration's "Your school", switched on, shows facts and counts and nobody
 +        if: ${{ !cancelled() }}

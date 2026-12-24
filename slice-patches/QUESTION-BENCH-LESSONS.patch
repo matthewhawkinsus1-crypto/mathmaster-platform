@@ -1,8 +1,8 @@
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index 4bf0910fa6b8d667610a707984e3ad50cd44bb1e..6428e7a64d2c6d1c4d39c6e04c308e0d7e5d99ac 100644
+index f7228f5c096c7a1eada9b068ddb25bed082dfd51..7669be3856bf7910071d73ecc0144576faeb8b47 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
-@@ -408,6 +408,11 @@ jobs:
+@@ -410,6 +410,11 @@ jobs:
          env:
            PLAYWRIGHT_MODULE: playwright
          run: node tests/browser/teacherWorkflow/createAndAssignWordsJourneys.mjs
@@ -16,7 +16,7 @@ index 4bf0910fa6b8d667610a707984e3ad50cd44bb1e..6428e7a64d2c6d1c4d39c6e04c308e0d
          env:
 diff --git a/docs/plans/switch-ledger/notes/question-bench-lessons.md b/docs/plans/switch-ledger/notes/question-bench-lessons.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..bdcac35d82f47aaa3fba1a99d09adda76e451a6a
+index 0000000000000000000000000000000000000000..2592359049e571a7dbee091f94e7669e68bfb37b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/question-bench-lessons.md
 @@ -0,0 +1,13 @@
@@ -28,7 +28,7 @@ index 0000000000000000000000000000000000000000..bdcac35d82f47aaa3fba1a99d09adda7
 +
 +**What changes:** the bench lists the teacher's lessons and the questions of the one chosen, and an answer typed there counts for the simulated student. The search for exam skills, further down the same screen, can be reached again.
 +
-+**What it never opens:** a Test Cycle, an assignment marked secure, a Test, Retest or Corrections section's question in another assignment, or a question the teacher took out.
++**What it never opens:** a Test Cycle, an assignment marked secure in any of the ways the server reads, a question marked secure, a Test, Retest or Corrections section's question in another assignment, or a question the teacher took out.
 +
 +**What does not change:** the other two tabs. Student experience still opens on My Math Path: handed a lesson, it would have opened on "Nothing assigned yet". Nothing is read that was not, nothing is saved, and no real student's record is touched.
 +
@@ -52,12 +52,12 @@ index 9eb454e23ff38e3b9cd6d22969cd76c2320d9fb2..b8ed5fda4047cfb5ebc3044a59709866
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/simulation/benchAssignments.js.json b/docs/plans/switch-ledger/src/platform/simulation/benchAssignments.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..99dba74a7ec47ff592046ab75804acf1a96066a7
+index 0000000000000000000000000000000000000000..4df4065c578eeb394381329dedef9ed3cb8306cd
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/simulation/benchAssignments.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"182c8898042b093a","at":"+1,37 (added)","box":"a","what":"NEEDS THE OWNER'S YES: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"}
++{"key":"ba03d74e36b74600","at":"+1,44 (added)","box":"a","what":"NEEDS THE OWNER'S YES: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"}
 +]
 diff --git a/src/components/teacher/PathSimulator.jsx b/src/components/teacher/PathSimulator.jsx
 index e3c7b8ac1e431d7fa2ef855715bd44707c7e917b..82d541f9bcc6fa68d1fddb9133f3808c89dab5b3 100644
@@ -141,10 +141,10 @@ index e3c7b8ac1e431d7fa2ef855715bd44707c7e917b..82d541f9bcc6fa68d1fddb9133f3808c
                      setSession((current) => ({
 diff --git a/src/platform/simulation/benchAssignments.js b/src/platform/simulation/benchAssignments.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..9d8e42a51fd9ea71291d6d9d23a3eeb7a5ab53fc
+index 0000000000000000000000000000000000000000..298cec237075464edd3c8c5e814fc10784574f3e
 --- /dev/null
 +++ b/src/platform/simulation/benchAssignments.js
-@@ -0,0 +1,37 @@
+@@ -0,0 +1,44 @@
 +/*
 + * WHAT THE PATH SIMULATOR'S QUESTION BENCH MAY OPEN.
 + *
@@ -154,7 +154,8 @@ index 0000000000000000000000000000000000000000..9d8e42a51fd9ea71291d6d9d23a3eeb7
 + * stored: a question's place in the list is its place there.
 + *
 + * A secure Test is never opened here: not a Test Cycle, not an assignment marked
-+ * secure, and not a Test section's question in another assignment. "View as
++ * secure (as the server's retest rule reads it), not a Test section's question in
++ * another assignment, and not a question marked secure itself. "View as
 + * Student" is where a teacher sees a Test Cycle.
 + */
 +import { questionIsIncluded } from '../../assignmentLifecycle.js';
@@ -164,6 +165,12 @@ index 0000000000000000000000000000000000000000..9d8e42a51fd9ea71291d6d9d23a3eeb7
 +const TEST_ROLES = new Set(['test', 'retest', 'corrections']);
 +const isTestRole = (role) => TEST_ROLES.has(String(role ?? '').trim().toLowerCase());
 +
++// The same answer as functions/shared/recoveryContentPlan.mjs assignmentHasOwnRetest, held equal by
++// tests/platform/questionBenchAssignments.test.mjs: importing it here adds to every Home's first load.
++const isSecureAssignment = (assignment) => assignment.secure === true
++  || String(assignment.secureMode || assignment.assessmentMode || '').trim().toLowerCase() === 'secure'
++  || isTestCycleAssignment(assignment);
++
 +/** The places, in the list, of the questions the bench offers. */
 +export const benchQuestionIndices = (assignment) => {
 +  // The section each place in the list came from: a question may name another role for itself.
@@ -171,20 +178,20 @@ index 0000000000000000000000000000000000000000..9d8e42a51fd9ea71291d6d9d23a3eeb7
 +    ? (assignment.sections || []).flatMap((section) => (section?.questions || []).map(() => section.role))
 +    : [];
 +  return (assignment?.questions || []).flatMap((question, index) => (
-+    questionIsIncluded(question) && !isTestRole(question?.activityRole) && !isTestRole(sectionRoles[index]) ? [index] : []
++    questionIsIncluded(question) && question?.secure !== true && !isTestRole(question?.activityRole) && !isTestRole(sectionRoles[index]) ? [index] : []
 +  ));
 +};
 +
 +/** The assignments the bench lists, each with its questions in one list. */
 +export const benchAssignments = (assignments) => (Array.isArray(assignments) ? assignments : [])
-+  .filter((assignment) => assignment && assignment.secure !== true && !isTestCycleAssignment(assignment))
++  .filter((assignment) => assignment && !isSecureAssignment(assignment))
 +  .map((assignment) => (Number(assignment.schemaVersion) === 5
 +    ? { ...assignment, questions: getStoredAssignmentQuestions(assignment) }
 +    : assignment))
 +  .filter((assignment) => benchQuestionIndices(assignment).length);
 diff --git a/tests/browser/teacherWorkflow/questionBenchJourneys.mjs b/tests/browser/teacherWorkflow/questionBenchJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..327b0843069b81f1d48c48fc516cec32a44cfebc
+index 0000000000000000000000000000000000000000..1d727cb89163808844a4a4de34553c4b3cd37b7d
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/questionBenchJourneys.mjs
 @@ -0,0 +1,111 @@
@@ -242,12 +249,12 @@ index 0000000000000000000000000000000000000000..327b0843069b81f1d48c48fc516cec32
 +  try {
 +    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&innerScreens=1&questions=real`, { waitUntil: 'domcontentloaded', timeout: 180000 });
 +    await page.getByText('IN SESSION NOW').waitFor({ timeout: 90000 });
-+    // One lesson has a Test section beside its own, and a standard on its first question.
++    // One lesson has a Test section beside its own, whose question calls itself practice (only its section says Test), and a standard on its first question.
 +    await page.evaluate(({ title, prompt }) => {
 +      const store = window.__mmHarnessStore;
 +      const at = store.paths('assignments/').find((entry) => store.get(entry).title === title);
 +      const lesson = store.get(at);
-+      store.set(at, { ...lesson, sections: [...lesson.sections.map((section, at) => (at ? section : { ...section, questions: section.questions.map((question) => ({ ...question, standards: { primary: ['A.5A'] } })) })), { id: 'unit-test', role: 'test', title: 'Test', questions: [{ questionId: 'unit-test-1', type: 'literal', prompt, solveFor: 'x', acceptedAnswers: ['4'] }] }] });
++      store.set(at, { ...lesson, sections: [...lesson.sections.map((section, at) => (at ? section : { ...section, questions: section.questions.map((question) => ({ ...question, standards: { primary: ['A.5A'] } })) })), { id: 'unit-test', role: 'test', title: 'Test', questions: [{ questionId: 'unit-test-1', activityRole: 'practice', type: 'literal', prompt, solveFor: 'x', acceptedAnswers: ['4'] }] }] });
 +    }, { title: LESSON, prompt: TEST_PROMPT });
 +    await page.goto(`${ORIGIN}/teacher/simulator?innerScreens=1&questions=real`, { waitUntil: 'domcontentloaded' });
 +    await page.getByRole('group', { name: 'Simulator mode' }).getByRole('button', { name: 'Question bench', exact: true }).click();
@@ -300,10 +307,10 @@ index 0000000000000000000000000000000000000000..327b0843069b81f1d48c48fc516cec32
 +if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
 +console.log('\nThe Question bench opens today\'s lessons, and no Test.');
 diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
-index 24661b14c95384920a09779f93d750c0c37df6e8..c35cce6e6eff6b93886c59b4be0be016d4347e2f 100644
+index 2c429c22e72eb0d2298cc0499fcf86c40bde64a5..ea61a315844b543b7fcc6a13d85b2c4a62aa0974 100644
 --- a/tests/platform/pass3BrowserDriversInCi.test.mjs
 +++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
-@@ -92,6 +92,8 @@ const DRIVERS = [
+@@ -94,6 +94,8 @@ const DRIVERS = [
    ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/supportReportPrintJourneys']],
    // Create and Assign speaks to a teacher, first try included.
    ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/createAndAssignWordsJourneys']],
@@ -314,15 +321,16 @@ index 24661b14c95384920a09779f93d750c0c37df6e8..c35cce6e6eff6b93886c59b4be0be016
    // NV14: Back and a reload inside Recovery, Corrections and a Test review.
 diff --git a/tests/platform/questionBenchAssignments.test.mjs b/tests/platform/questionBenchAssignments.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..ef7bd87723c91fc105c43b128cfabfe1e4307269
+index 0000000000000000000000000000000000000000..e25c1e994539e01e8d00b08265c1b28c54490fd5
 --- /dev/null
 +++ b/tests/platform/questionBenchAssignments.test.mjs
-@@ -0,0 +1,55 @@
+@@ -0,0 +1,76 @@
 +// The Path Simulator's Question bench opens today's lessons, whose questions are
 +// in their sections, and never a secure Test's.
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +
++import { assignmentHasOwnRetest } from '../../functions/shared/recoveryContentPlan.mjs';
 +import { benchAssignments, benchQuestionIndices } from '../../src/platform/simulation/benchAssignments.js';
 +import { getStoredAssignmentQuestions } from '../../src/platform/contract/storedAssignmentV5.js';
 +import { applySimulationOutcome, createSimulatedLearner, evaluateSimulation } from '../../src/platform/simulation/simulatedLearner.js';
@@ -354,7 +362,7 @@ index 0000000000000000000000000000000000000000..ef7bd87723c91fc105c43b128cfabfe1
 +  const secure = lesson('secure', [section('practice', [question('s1')])], { secure: true });
 +  const onlyTest = lesson('onlyTest', [section('test', [question('t1')])]);
 +  assert.deepEqual(benchAssignments([cycle, earlierCycle, secure, onlyTest]), []);
-+  ['test', 'retest', 'corrections', 'Test'].forEach((role) => {
++  ['test', 'retest', 'corrections', 'Test', ' test '].forEach((role) => {
 +    const [mixed] = benchAssignments([lesson('mixed', [section('practice', [question('p1')]), section(role, [question('t2')])])]);
 +    assert.deepEqual(benchQuestionIndices(mixed).map((index) => mixed.questions[index].questionId), ['p1'], role);
 +  });
@@ -363,6 +371,26 @@ index 0000000000000000000000000000000000000000..ef7bd87723c91fc105c43b128cfabfe1
 +  assert.deepEqual(benchQuestionIndices(own), [0]);
 +  // A question that says it is something else is still in the Test's section.
 +  assert.deepEqual(benchAssignments([lesson('disguised', [section('test', [question('t4', { activityRole: 'practice' })])])]), []);
++});
++
++test('no question the server treats as secure is offered, however it is marked', () => {
++  const practice = [section('practice', [question('p1')])];
++  // The assignment's own mode, as the server's retest rule reads it (functions/shared/recoveryContentPlan.mjs).
++  [{ secureMode: 'secure' }, { assessmentMode: 'secure' }, { secureMode: ' Secure ' }].forEach((mode) => {
++    assert.deepEqual(benchAssignments([lesson('marked', practice, mode)]), [], JSON.stringify(mode));
++    assert.deepEqual(benchAssignments([{ id: 'flat', title: 'Flat', questions: [question('f1')], ...mode }]), [], `flat ${JSON.stringify(mode)}`);
++  });
++  // Every mark there is, together and apart: the bench lists exactly what the server's rule does not call secure.
++  for (const secure of [undefined, false, true]) for (const secureMode of [undefined, '', 'secure', 'SECURE ', 'open']) for (const assessmentMode of [undefined, 'secure', 'practice']) for (const assessmentPolicy of [undefined, { mode: 'testCycle' }, { mode: 'standard' }]) {
++    const marks = { secure, secureMode, assessmentMode, assessmentPolicy };
++    const assignment = lesson('marks', practice, marks);
++    assert.equal(benchAssignments([assignment]).length === 1, !assignmentHasOwnRetest(assignment), JSON.stringify(marks));
++  }
++  // One question marked secure, which the server refuses to grade as ordinary work.
++  const marked = [question('s1', { secure: true }), question('p1')];
++  const [opened] = benchAssignments([lesson('oneSecure', [section('practice', marked)])]);
++  assert.deepEqual(benchQuestionIndices(opened), [1]);
++  assert.deepEqual(benchQuestionIndices(benchAssignments([{ id: 'flat', title: 'Flat', questions: marked }])[0]), [1]);
 +});
 +
 +test('an answer on such a lesson reaches the simulated student', () => {

@@ -1,6 +1,28 @@
 # First load of student Home and teacher Home: what is waiting
 
-Main measured 23 December, 19:45 UTC, on `5083a3cd6aac`, which has #901, #949 and #951, with the measure CI uses (gzip 9). The limit is the baseline in `scripts/first-load-baseline.json` plus 8,192. **Going over the baseline is allowed; CI fails only above the limit.**
+## The queue now
+
+Measured 24 December, 02:00 UTC, with the measure CI uses (gzip 9). Main is `498674247`: #964, #925 and #926 have landed. Each line is really built, with every line above it. Bytes as downloaded. **Neither page goes over.**
+
+| After | Student Home | Left | Teacher Home | Left |
+| --- | --- | --- | --- | --- |
+| Main `498674247` | 706,592 | 3,035 | 821,173 | 7,503 |
+| #958, #954, #934, #960, #962, row 405 and #963 | 707,542 | 2,085 | 822,571 | 6,105 |
+| Standards' wording (Q339), baseline lowered | 700,279 | 6,368 | 815,400 | 5,607 |
+| Rows 236 and 233 (Q342, Q348) | 700,299 | 6,348 | 815,430 | 5,577 |
+| Row 480 (Q347, Q348) | 700,322 | 6,325 | 815,442 | 5,565 |
+| Question bench, no yes yet | 700,315 | 6,332 | 815,454 | 5,553 |
+| Skill cards, no yes yet | 700,318 | 6,329 | 815,445 | 5,562 |
+| "Your school", its switch off, no yes to merge yet | 700,318 | 6,329 | 815,445 | 5,562 |
+
+- The limit is the baseline in `scripts/first-load-baseline.json` plus 8,192: 709,627 for student Home and 828,676 for teacher Home. The standards' patch lowers the baseline, so from its line on the limits are 706,647 and 821,007. Going over the baseline is allowed; CI fails only above the limit.
+- The last three patches add nothing as written. The downloaded size still moves by a few bytes, because the names of the built files change.
+
+The tables below were made on 23 December, on earlier mains.
+
+## 23 December: main
+
+On `5083a3cd6aac`, which has #901, #949 and #951.
 
 | | Main now | Baseline | Limit | Left |
 | --- | --- | --- | --- | --- |
@@ -59,7 +81,7 @@ With these too, about 1,100 would be left on student Home and about 4,500 on tea
 
 ## The standards' wording, now built
 
-`slice-patches/STANDARDS-TEXT-AFTER-FIRST-PAINT.patch`, waiting for the owner's yes. Alone on main `5083a3cd6aac` it takes 7,281 off student Home and 7,176 off teacher Home. After the 17 above, with the baseline it lowers:
+`slice-patches/STANDARDS-TEXT-AFTER-FIRST-PAINT.patch`, approved (Q339). Alone on main `5083a3cd6aac` it takes 7,281 off student Home and 7,176 off teacher Home. After the 17 above, with the baseline it lowers:
 
 | | Total | New limit | Left | Left without the patch |
 | --- | --- | --- | --- | --- |

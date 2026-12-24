@@ -1,6 +1,6 @@
 # ROW-236 and 233: no code words when the connection drops
 
-Polish walk rows 236 and 233. Owner's yes: Q342, 23 December: it may merge when green. No server change.
+Polish walk rows 236 and 233. Owner's yes: Q342, 23 December: it may merge when green. Its first-load bytes: Q348, 24 December. No server change.
 
 **For the owner:** when a student loses the connection, a Test and classwork now say so in plain words, instead of "internal" and "callable-internal".
 
@@ -8,8 +8,8 @@ Polish walk rows 236 and 233. Owner's yes: Q342, 23 December: it may merge when 
 | --- | --- |
 | Patch | `ROW-236-233-connection-words.patch` |
 | sha256 | `0d8f43f95c9d0af4d2d479e003629984bb342a1018032fabd64f02df9c06a8ec` |
-| Base | The queue's end with the standards text patch on it, tree `cf43249ecd4202c2885c59fb8ebf986314537e9e` |
-| Resulting tree | `fd13f58afc3c1421b5789f76844d89d3fdd19274` |
+| Base | The queue's end with the standards text patch on it, tree `b0d41ace64f600cf9af6af3344454f784cd3b9ca` (it was `cf43249ecd42` before #954 changed two browser checks; the patch file is the same) |
+| Resulting tree | `caf037a064145b7ad3d88cc23184b68850c32315` (it was `fd13f58afc3c`) |
 | Changed | `SecureExamContainer.jsx`, `secureExamNavigationModel.js`, `assignmentWorkspaceView.jsx`, one step in `student-teacher-journeys.yml` |
 
 ## What a student reads

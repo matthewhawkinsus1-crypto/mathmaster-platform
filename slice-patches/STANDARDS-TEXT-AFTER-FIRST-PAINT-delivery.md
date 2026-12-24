@@ -3,7 +3,8 @@
 Owner's yes: Q339, 23 December: it may be opened and merged when green.
 
 - Patch: `STANDARDS-TEXT-AFTER-FIRST-PAINT.patch`, sha256 `1108b624383677a0ecf85a386467aec9b9e23e8baff1b3f16d24c4630da81f9e`
-- Base: the end of the queue, tree `b8d6dda1ff3dd153144c873a162bc88460fab48a`: main after #964, #925, #926, #958, #954, #934, #960, #962, row 405 and #963. Tree: `cf43249ecd4202c2885c59fb8ebf986314537e9e`
+- Base: the end of the queue, tree `54a731990e6297fd373c865cc2d9c79cc4134404`: main `498674247` (with #964, #925 and #926), then #958, #954 (its head `19680aa7`), #934, #960, #962, row 405 and #963. Tree: `b0d41ace64f600cf9af6af3344454f784cd3b9ca`
+- The patch file is the one cut on the earlier end (`b8d6dda1ff3d`, giving `cf43249ecd42`). #954 has since changed two browser checks, `honorsCcmrJourneys.mjs` and `dol2ReviewHonorsJourneys.mjs`; nothing else differs
 - This cut differs from the one audited (`2a5a1e97`) only in the ledger's words, which now name Q339. The checks below were made on that cut unless they say otherwise.
 - On this cut: ledger 0, lint 0. Downloaded bytes: student Home 707,542 to 700,279 (7,263 less; 6,368 left under the lowered limit), teacher Home 822,571 to 815,400 (7,171 less; 5,607 left), sign-in 15 less. The full platform suite, with rows 236 and 233 on top, is waiting its turn.
 

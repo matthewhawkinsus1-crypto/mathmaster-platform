@@ -1,8 +1,10 @@
 # The Path Simulator's Question bench opens lessons
 
-Patch: `QUESTION-BENCH-LESSONS.patch`, sha256 `d2342c3c29f4fa7e0a5c509ab7c7de688fa842a528f746dbe6e9773f290e8f8f`.
-Base: the landing tree with row 405, `312020a39693`. Result tree: `1787e866c663`. It does not apply to today's main: it waits for the landing order.
-It needs the owner's own yes. It also goes on top of row 480 (tree `3ed5a8686979`).
+Patch: `QUESTION-BENCH-LESSONS.patch`, sha256 `4c9d2f359a59d9cb32a9472d353f5717ab023bbf10eab9dd685f7438b3fb7a80`.
+Base: after row 480, `f340908c7f6e`. Result tree: `9c719b9497275d88282deaf54ef7b3312bf05e5f`.
+It needs the owner's own yes.
+
+Audit eleven took the cut before (`d2342c3c`) **with changes**, all made here: two kinds of secure question could still reach the bench.
 
 ## What a teacher sees
 
@@ -12,7 +14,7 @@ It needs the owner's own yes. It also goes on top of row 480 (tree `3ed5a8686979
 
 ## What it never opens
 
-A Test Cycle; an assignment marked secure; a question in a Test, Retest or Corrections section of another assignment, or one that names such a role for itself; a question the teacher took out.
+A Test Cycle; an assignment marked secure in any way the server's retest rule reads (`secure`, `secureMode` or `assessmentMode`); a question marked secure itself; a question in a Test, Retest or Corrections section of another assignment, or one that names such a role for itself; a question the teacher took out.
 
 ## What was kept on purpose
 
@@ -23,16 +25,16 @@ A Test Cycle; an assignment marked secure; a question in a Test, Retest or Corre
 | Check | Result |
 |---|---|
 | The two new checks on the unchanged code | both fail |
-| `questionBenchAssignments.test.mjs` | 4 pass; each of the five guards taken out fails it |
-| `questionBenchJourneys.mjs` (new, in CI): laptop and phone, light and dark | 56 pass; with the typed-answer fix taken out, 4 fail |
+| `questionBenchAssignments.test.mjs` | 5 pass; each guard taken out fails it. The bench's rule for a secure assignment is compared with the server's on 135 combinations of marks |
+| `questionBenchJourneys.mjs` (new, in CI): laptop and phone, light and dark | 56 pass; with the typed-answer fix taken out, 4 fail; with the section's role not read, 4 fail |
 | Accessibility, the simulator's three screens, both sizes | 0 findings |
 | Teacher landmarks | pass |
-| Related tests | 174 pass, 0 fail |
+| Related tests, with the cards and "Your school" on top | 411 pass, 0 fail |
 | Ledger, lint | exit 0, exit 0 |
-| First load, downloaded bytes: sign-in, student Home, teacher Home | -3, -2, -2; as written, 0 on all three |
+| First load, downloaded bytes: sign-in, student Home, teacher Home | +5, -7, +12; as written, 0 on all three, so these are only changed file names |
 | Full platform suite | not run yet |
 
-The questions are read with the app's own reader, `getStoredAssignmentQuestions`.
+The questions are read with the app's own reader, `getStoredAssignmentQuestions`. The server's secure rule is restated and held equal by the test: importing it put 72 bytes, as written, into student Home and 161 into teacher Home.
 
 ## Not checked
 

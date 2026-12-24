@@ -28,13 +28,13 @@ index 4ec78c60b32a6bf4c41f2a754d255affabe79498..52e1c51cf43d8fb02c1c5d806bd73423
          env:
 diff --git a/docs/plans/switch-ledger/notes/college-and-career-search.md b/docs/plans/switch-ledger/notes/college-and-career-search.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..46caa2a83629b271fbbbd77b893c4c9c27064e0f
+index 0000000000000000000000000000000000000000..330e0b346198264196cf49514dea8479ca9439b4
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/college-and-career-search.md
 @@ -0,0 +1,13 @@
 +# College and Career: search examples that work (polish walk row 480)
 +
-+Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++Box **a**, a visible change with no switch. The owner's yes: Q347 (the change) and Q348 (its first-load bytes), 24 December 2026.
 +
 +**What was wrong, for a student:** the search box's example words were cut off on a phone, and four of the five found nothing in grade 8, Algebra I or Algebra II ("ASVAB MK", "ACT F 502"), because the words had to stand side by side.
 +
@@ -47,23 +47,23 @@ index 0000000000000000000000000000000000000000..46caa2a83629b271fbbbd77b893c4c9c
 +Held by `tests/platform/ccmrSearchWords.test.mjs` and `tests/browser/ccmrPlanHub.mjs`, which now runs in CI (`student-runtime-browser-gates.yml`).
 diff --git a/docs/plans/switch-ledger/src/components/student/CCMRHub.jsx.json b/docs/plans/switch-ledger/src/components/student/CCMRHub.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..efe7ab3e2f3ef1fcdd3f04a5a92bef6d4587e7b7
+index 0000000000000000000000000000000000000000..05c25459192edb69fc379e913a1ea81f96d7e1b4
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/student/CCMRHub.jsx.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"8f06729bd6af505b","at":"+402","box":"a","what":"NEEDS THE OWNER'S YES: College and Career's ACT number example is in every course, and a number finds only its own skills (notes/college-and-career-search.md)"},
-+{"key":"f5b425fc32d1c089","at":"+398","box":"a","what":"NEEDS THE OWNER'S YES: College and Career's search examples fit and find something (notes/college-and-career-search.md)"}
++{"key":"8f06729bd6af505b","at":"+402","box":"a","what":"owner's yes to Q347 and Q348, 24 December: College and Career's ACT number example is in every course, and a number finds only its own skills (notes/college-and-career-search.md)"},
++{"key":"f5b425fc32d1c089","at":"+398","box":"a","what":"owner's yes to Q347 and Q348, 24 December: College and Career's search examples fit and find something (notes/college-and-career-search.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/ccmr/assessmentStandardReferences.js.json b/docs/plans/switch-ledger/src/platform/ccmr/assessmentStandardReferences.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..98ab7c88877fd66b1fa8670d43918bfe3259d797
+index 0000000000000000000000000000000000000000..f9b3a4a0e9cb9b0562dfb97e99ba5b965f5af18c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/ccmr/assessmentStandardReferences.js.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"1aa97e9a290690a2","at":"+467,10","box":"a","what":"NEEDS THE OWNER'S YES: College and Career's search examples fit and find something (notes/college-and-career-search.md)"},
-+{"key":"42013ff9913594da","at":"+465,4","box":"a","what":"NEEDS THE OWNER'S YES: College and Career's ACT number example is in every course, and a number finds only its own skills (notes/college-and-career-search.md)"}
++{"key":"1aa97e9a290690a2","at":"+467,10","box":"a","what":"owner's yes to Q347 and Q348, 24 December: College and Career's search examples fit and find something (notes/college-and-career-search.md)"},
++{"key":"42013ff9913594da","at":"+465,4","box":"a","what":"owner's yes to Q347 and Q348, 24 December: College and Career's ACT number example is in every course, and a number finds only its own skills (notes/college-and-career-search.md)"}
 +]
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
 index 7338024ea78879b2dc04590000247e52181ff674..4f4ca9e0bf88c327dfdfbf96e299a24855320374 100644

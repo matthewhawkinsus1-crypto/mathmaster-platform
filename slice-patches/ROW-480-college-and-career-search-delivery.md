@@ -1,19 +1,18 @@
 # ROW-480: College and Career, the search box
 
-Polish walk row 480. Waits for the owner's yes. No server change.
+Polish walk row 480. Owner's yes: Q347 (the change) and Q348 (its first-load bytes), 24 December. No server change.
 
 **For the owner:** in College and Career, the search box's examples fit on a phone and find something in every course. An ACT number finds only its own skills.
 
 | | |
 | --- | --- |
 | Patch | `ROW-480-college-and-career-search.patch` |
-| sha256 | `a542000a2e82b534ca32f6278d082dd5980a6390eb889ecc37e44336da4594b9` |
-| Base | the landing tree with #934, #960, #962 and row 405: `312020a39693` |
-| Resulting tree | `6c0a1e1b14d8ee11a28c8667ef276996821bc891` |
-| On today's `main` (`5083a3cd6aac`) | applies, tree `db5082594d52` |
-| Replaces | `920cfd332ab6`, which audit eleven took |
+| sha256 | `fd9525660d340cf8a4b3cbb987cf2f9ef411b5b862d60654fcc2cca0e1cffaa8` |
+| Base | the queue's end, the standards text, then rows 236 and 233: `caf037a064145b7ad3d88cc23184b68850c32315` |
+| Resulting tree | `f340908c7f6ee81855bd7beaf656ecffadec8925` |
+| Replaces | `a542000a2e82`, which audit eleven took. Only the ledger's words differ: they now name Q347 and Q348 |
 
-## New since the cut audit eleven took
+## New since the first cut audit eleven took (`920cfd332ab6`)
 
 - **A wrong match, found by walking it.** In Algebra II, "ACT F 502" found a skill that has F 602 and AF 502, not F 502. The search took the F from one and the 502 from the other. An ACT number now has to match whole. On `main`, "F 502" alone also finds AF 502; that stops too.
 - **The line under the box** said "(like F 502)". That number is in Algebra I only, so it now says "(like A 601)", which is in all five courses.
@@ -41,8 +40,9 @@ The student list stops at 40 matches and the simulator's at 25. The box now read
 - `tests/platform/ccmrSearchWords.test.mjs`: 3 pass; with `main`'s search all 3 fail; with only the new number rule taken out, the new test fails.
 - Ledger 0, lint 0.
 - First load on the landing tree, as downloaded: student Home +1 (2,084 left), teacher Home +12, sign-in -6. As written: 0.
-- Full platform suite on `6c0a1e1b14d8`, in a clean copy: 22,700 tests, 22,698 pass, 0 fail, 2 skipped.
-- Audit eleven: take on this cut. It tried all 141 ACT numbers in seven spellings and found no wrong match.
+- On this cut: ledger 0, lint 0, no findings in `ccmrPlanHub.mjs`. **Its full suite is waiting its turn.**
+- Full platform suite on the cut before, tree `6c0a1e1b14d8`, in a clean copy: 22,700 tests, 22,698 pass, 0 fail, 2 skipped.
+- Audit eleven: take on the cut before. It tried all 141 ACT numbers in seven spellings and found no wrong match.
 
 Pictures: `ROW-480-shots/walk-*.png`.
 

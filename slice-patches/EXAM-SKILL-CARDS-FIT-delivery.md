@@ -1,7 +1,8 @@
 # Skill cards that fit, and whole search examples
 
-Patch: `EXAM-SKILL-CARDS-FIT.patch`, sha256 `85d493a9b8ebe8702c96648ebfd3aa09e0a17ed4363c69e0f5841e3edf737045`.
-Base: the landing tree with rows 405 and 480 and the Question bench patch, `3ed5a8686979`. Result tree: `78dcacdaf015`.
+Patch: `EXAM-SKILL-CARDS-FIT.patch`, sha256 `10ac62698862e27bf162fc5d781f2817b97b9d536de80c68fb1a513300bdde2b`.
+Base: after row 480 and the Question bench, `9c719b949727`. Result tree: `a198ffbee4dbc82688d4979565e8497ead6df820`.
+Audit eleven: take, when the full suite is clean (on the cut before, `85d493a9`, same change).
 It lands after both. It needs the owner's own yes.
 
 ## What changes
