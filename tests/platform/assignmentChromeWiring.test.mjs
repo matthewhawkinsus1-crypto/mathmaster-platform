@@ -140,13 +140,21 @@ test('RUN-14: inside its lesson the Warm-Up is not a toast, and not a banner on 
     assert.match(remindersCall, new RegExp(`[{,\\s]${input},`), input);
   }
   const reminder = region(appHookSource('useTimedSectionReminders'), 'const key = `${assignment.id}:${user.classId || user.classPeriod}:${warmupState.instructionDateKey || localDateKey(now)}`;', 'toastWarning(', 'the Warm-Up reminder');
-  assert.match(reminder, /if \(activeView === 'assignment' && activeAssignmentId === assignment\.id\) return;/);
-  // The banner is renderStudentWarmupBanner's, which createStudentShellViews builds and the workspace view draws.
-  assert.match(region(appFactorySource('createStudentShellViews'), 'const renderStudentWarmupBanner = () => {', 'const renderIdleOverlay = () => {', 'the Warm-Up banner'), /className="mathmaster-warmup-banner"/);
-  assert.ok(appFactorySeam('createAssignmentWorkspaceView').parameters.includes('renderStudentWarmupBanner'), 'App hands the banner to the workspace view');
-  assert.match(workspaceCode, /\{!preview && renderStudentWarmupBanner\(/, 'which draws it in the open assignment');
+  // It is not raised there, and one raised on the way in (on Home) closes.
+  assert.match(reminder, /if \(activeView === 'assignment' && activeAssignmentId === assignment\.id\) \{\s*closeNotice\(key\);\s*return;\s*\}/);
+  // The banner is renderStudentWarmupBanner's, which createStudentShellViews
+  // builds. In the open assignment the shell pins it under the identity bar, so
+  // the navigator sits below it; the Warm-Up itself does not show it.
+  const shellViews = appFactorySource('createStudentShellViews');
+  const banner = region(shellViews, 'const renderStudentWarmupBanner = () => {', 'const renderStudentPinnedNotice = () => {', 'the Warm-Up banner');
+  assert.match(banner, /if \(alreadyInThisWarmup\) return null;/);
+  assert.match(banner, /mathmaster-warmup-banner\$\{inAssignment \? ' is-in-assignment' : ''\}/);
+  assert.match(banner, /position: inAssignment \? 'static' : 'sticky',/);
+  assert.match(region(shellViews, 'const renderStudentPinnedNotice = () => {', 'const renderIdleOverlay = () => {', 'the pinned notice'), /activeView === 'assignment' \? renderStudentWarmupBanner\(\) : null;/);
+  assert.match(shellViews, /notice=\{preview \? null : renderStudentPinnedNotice\(\)\}/, 'the shell draws it in the open assignment');
+  assert.doesNotMatch(workspaceCode, /renderStudentWarmupBanner/, 'and the workspace does not draw a second one');
   const phone = region(css, '@media (max-width: 768px) and (orientation: portrait), (orientation: landscape) and (max-height: 500px) {', '\n}\n', 'the phone rules');
-  assert.match(phone, /\.mathmaster-assignment-screen \.mathmaster-warmup-banner \{\s*display: none !important;/);
+  assert.match(phone, /\.mathmaster-warmup-banner\.is-in-assignment \{\s*display: none !important;/);
   assert.match(phone, /\.mathmaster-assignment-screen \.mathmaster-assignment-status-chip \{\s*display: block;/);
 });
 

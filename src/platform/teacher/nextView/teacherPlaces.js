@@ -105,6 +105,8 @@ export const ALL_TEACHER_PLACES = Object.freeze([
   ]) }),
   Object.freeze({ id: 'setup', label: 'Setup', tabs: Object.freeze([
     tab('classes', 'Schedule', 'class & bell schedule bells course rigor settings'),
+    // Phase 6: every per-class setting in one list, each one press from the screen that holds it.
+    tab('classes', 'Class settings', 'class settings per class per-class where is the setting late pass settings practice pass limit rewards list section weekly goal pacing marking periods class code', 'classSettings'),
     tab('access', 'Accounts', 'student access join codes pin reset sign-in district id'),
     needs('lmsSync', tab('classroom', 'Google Classroom', 'google classroom publish passback')),
     tab('mathTools', 'Math Tools', 'math tools lab try a tool'),
@@ -218,6 +220,9 @@ export const orderClassesForChooser = (classes = []) => {
   };
 };
 
+/** One class of the list, as the chosen class the workspace keeps. */
+export const classChoice = (entry) => ({ classId: entry.classId, classPeriod: entry.period || null });
+
 /**
  * The class a screen that answers for one class only (Weekly Path, Pacing:
  * app/screenScopes.js `allowAllClasses: false`) opens on when none is chosen:
@@ -234,5 +239,5 @@ export const classToOpenOn = (tabId, classes = [], activeClassId = null) => {
   if (activeClassId || !ONE_CLASS_TABS.includes(tabId)) return null;
   const ordered = orderClassesForChooser(classes);
   const first = ordered.classes[0] || ordered.testClasses[0] || null;
-  return first ? { classId: first.classId, classPeriod: first.period || null } : null;
+  return first ? classChoice(first) : null;
 };
