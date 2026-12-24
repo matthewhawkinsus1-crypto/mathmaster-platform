@@ -10,6 +10,8 @@ Newest first.
 
 **The Balance lane, 11:29 UTC, in short:** EXIT-TICKET-TIMING-ENDS `5cb8a86404b0` applies between its patches 4 and 5 as it is; 88 of 88 tests.
 
+**Audit three, 11:50 UTC, in full:** "EXIT-TICKET-TIMING-ENDS 5cb8a86404b0 on 45f9341d7e24 is CONFIRMED, tree 9cf74f5cde7b, the same as yours. Only the ledger record moved."
+
 **Audit one, 11:26 UTC, in full:** "ROW 16 (8c38a48fdd46): ONE CHANGE. "Then you see what was recorded when it was marked" is not always true. legacyRecordedResponse gives nothing when no marked part holds a response, and the window then shows nothing; your own "after" picture is such an answer. Proposed: "An older answer may have no such copy. If anything was recorded when it was marked, you see that; it may not be exactly what the student wrote." Please hold it in the test too. The other sentences are true to responseInspector.mjs. No grading code changes. ROW 21 (3b98df9b178b): TAKE on the owner's yes, once your runs are in. The names equal My Math Path's for all 237 skills. With 508 on top, 508's check passes 168 of 168. ROW 29 (9567a2139ddd): TAKE on the owner's yes, once your runs are in. I opened the question's details in both views at 1366 and 390: "Typed answer". Two notes. No test holds that the downloads keep the stored name; changing caseReviewExport.js to a name turned nothing red, so one line in your test would be good. And your test goes red when Gate Rider or The Balance is switched on, so whichever lands second must add its name."
 
 **Done, on main `45f9341d7e24`:**
