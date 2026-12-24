@@ -13,14 +13,14 @@ For main after #928, #954, #988, then #955, #960 and #962: tree `7af5218d1f9b945
 | `YOUR-SCHOOL-FIRST-SLICE` | `059d4f4f530d5a93c8da89939f8af7596d66b20d5b53c99cda2585d8560333a7` | `1d5bb52c4b9e9e0f4630ccc5b9c145973d017e35` | Q406, switch off |
 | `ROW-459-morning-after-a-lesson` | `b576184a1281461b74820bdeb4fdf3b8ff7cab817852fd4e6571963e8a2ea410` | `e024b15d10d4097d0ceabd9629e48a50a829bda6` | Q455 for the size; the merge goes back to him |
 | `TEST-IN-CLASS-TILES` | `53d7c3392b8554f40c2088d859ac9396aa1668d244ded4c319daf8fce97b47d6` | `9ed2c4383a0dce78e159a05d3f53645f02b03de9` | Q456 to build; the merge goes back to him |
-| `ROWS-663-664-STANDARDS-PAGE` | `9f12135fa74edf449bf22ff80cbc2dda6946db2e0021e2c83d82a4e1ab57a60d` | `383e911b844a4d82683be074b825aee7dda8138b` | none yet |
+| `ROWS-663-664-STANDARDS-PAGE` | `5a23429f668830c7e2001537ae324462c9e6eb8cd659063d2c99b5dd40849f9c` | `2d69b869aa0dac26d6114a21f26d8543b6a9e3c8` | none yet |
 
 **What changed from the cuts in `slice-patches/`:** only the ledger's lists, where #928, #954 and #988 wrote beside ours. Checked for the first nine by comparing the changed lines without the ledger's records: the same. Four files are byte for byte the old ones (row 405, the standards' wording, the Question bench, the skill cards). If #988 does not land, use the old cuts; row 663 and 664's old cut goes on row 480.
 
 ## Checks
 
 - Each file was applied to the tree above it and gave its own tree. Ledger 0 at each step. Lint 0 at the top.
-- At the top: 2,342 related platform tests pass; the walks `morningAfterJourneys` (44), `testInClassJourneys` (72), `standardsPageJourneys` (17) and `walkthroughJourneys` (34) pass.
+- At the top: 2,342 related (run before rows 663 and 664's second cut) platform tests pass; the walks `morningAfterJourneys` (44), `testInClassJourneys` (72), `standardsPageJourneys` (20) and `walkthroughJourneys` (34) pass.
 - **Full suite: running on row 480's tree** (`4774667f81e5`). It is the run for the standards' wording, rows 236/233 and row 480 together. The others have not had theirs.
 
 ## First load, in bytes as downloaded
@@ -38,6 +38,6 @@ For main after #928, #954, #988, then #955, #960 and #962: tree `7af5218d1f9b945
 | "Your school", off | 700,527 | 815,975 |
 | Row 459 | 700,480 | 816,173 |
 | Test tiles | 700,520 | 816,559 |
-| Rows 663 and 664 | 700,518 | 816,554 |
+| Rows 663 and 664 | 700,483 | 816,488 |
 
-File names change with every build and move these by some tens of bytes. With the names taken out, on teacher Home: row 459 +280, Test tiles **+317**, rows 663 and 664 0. On student Home: row 459 +3, the other two 0. As built, the Test tiles are **+386** here; they were +312 on the older main.
+File names change with every build and move these by some tens of bytes. With the names taken out, on teacher Home: row 459 +280, Test tiles **+317**, rows 663 and 664 **-9**. On student Home: row 459 +3, the other two 0. As built, the Test tiles are **+386** here; they were +312 on the older main.

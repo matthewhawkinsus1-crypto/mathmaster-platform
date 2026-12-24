@@ -16,7 +16,7 @@ index a3caa972e0a90435615e9fe292c3c056e543c061..ecb444a86d99a1b19f7f67e0453bcf93
          env:
 diff --git a/docs/plans/switch-ledger/notes/standards-page-one-class.md b/docs/plans/switch-ledger/notes/standards-page-one-class.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..2740c54083e96517115223f3b2a878a7788da3c0
+index 0000000000000000000000000000000000000000..221419aa5a0ea2c9c2f4483ed76bb8ece588470f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/standards-page-one-class.md
 @@ -0,0 +1,14 @@
@@ -28,40 +28,55 @@ index 0000000000000000000000000000000000000000..2740c54083e96517115223f3b2a878a7
 +
 +**What changes**
 +
-+- Item Analysis, the question count above it, "Export Items" and the item part of "Full JSON" keep a lesson when it is given to the class shown, or when one of its students has answered it. With several classes shown, every lesson is listed as before.
++- Item Analysis, the question count above it, "Export Items" and the item part of "Full JSON" keep a lesson when it is given to the class shown, or when one of its students has answered it. With no class chosen, every lesson is listed as before. The page is told which class the class bar has chosen (it was told only the name).
 +- The matrix's columns are narrower, and so is the panel beside it (280 pixels, was up to 370). When the matrix is still wider than its box, a line above it says "Slide the table sideways to see every standard."
 +
 +**What does not:** no score, estimate or stored thing. The matrix, its two exports and the student's panel read what they read before.
 +
 +Held by `tests/platform/teksItemsForClass.test.mjs` and `tests/browser/teacherWorkflow/standardsPageJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-index e1112025b799665701de72e804e0f17811c34450..09e44ca3d301c9debd285b1a425961e9665a8400 100644
+index e1112025b799665701de72e804e0f17811c34450..9f41c56c0ffac84e8ae83ff0a4b080f123ebe5b9 100644
 --- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 +++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-@@ -1,5 +1,12 @@
+@@ -1,5 +1,15 @@
  [
 +{"key":"224d389a5adde336","at":"+324,10","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
-+{"key":"2ffe3a4395e3a656","at":"+313","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
 +{"key":"3649d1b910c0e618","at":"+405,3","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
  {"key":"4a7ef48ac63084bc","at":"+357,2","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
-+{"key":"508a9214f24c2b07","at":"+181,2","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
++{"key":"6718472ff69b01c6","at":"+178,2","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
 +{"key":"6f861e41e5f79bdc","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
++{"key":"995cc06426bd4cf1","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
  {"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
++{"key":"c50c88b95e91020e","at":"+508","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
++{"key":"c68f9a30ff8a65ac","at":"+137","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
++{"key":"c7cfdabd511960d3","at":"+184,2","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
 +{"key":"ec2177a4a35850c9","at":"+455","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
-+{"key":"f3ec6b2d8e64a3fa","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
++{"key":"f57f6e0e9d08e98f","at":"+316","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
  {"key":"fb878989078cee49","at":"+354","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}
  ]
-diff --git a/docs/plans/switch-ledger/src/platform/mastery/itemsForStudentsShown.js.json b/docs/plans/switch-ledger/src/platform/mastery/itemsForStudentsShown.js.json
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index 238e5a8c38fa298b194f2e292d68abb008ab7a27..88ec670f1ebcc98de5ac5331019d2f4aaf68fa82 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -3,6 +3,7 @@
+ {"key":"0613b7ac11b82930","at":"+319","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"0688b4d196a6343c","at":"+1648","box":"c","what":"The same setter, passed as it is instead of inside a function: no behaviour change, and it pays for the line above in the first load"},
+ {"key":"0728aa446e0537da","at":"+467","box":"a","what":"owner's yes to Q315, 23 December: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md). Tests: exitTicketTimingNeverSet.test.mjs, exitTicketTimingNeverSet.mjs"},
++{"key":"0797bf14775218cd","at":"+1650","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"0dd684ef5647ec6b","at":"+1601","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"169479b2cb8adba8","at":"+408","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"259688f494c67742","at":"+1436","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+diff --git a/docs/plans/switch-ledger/src/platform/mastery/itemsForClass.js.json b/docs/plans/switch-ledger/src/platform/mastery/itemsForClass.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..de9f70a3dd8f8f6e7c319322f9e2efaae050d7de
+index 0000000000000000000000000000000000000000..d6e4dfa23e2d20fbf02fe8c08b3aaa951cd149b3
 --- /dev/null
-+++ b/docs/plans/switch-ledger/src/platform/mastery/itemsForStudentsShown.js.json
++++ b/docs/plans/switch-ledger/src/platform/mastery/itemsForClass.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"7ea377a36cde514b","at":"+1,14 (added)","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"}
++{"key":"668a46c5252ae1de","at":"+1,14 (added)","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"}
 +]
 diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
-index abb8bfe1a27aec16d8030ef3a19bffde8462e58f..1ec0418ecd7fca81ccac715e4201b930a7d2943a 100644
+index abb8bfe1a27aec16d8030ef3a19bffde8462e58f..419ee7932988d1fa331c93eece60f1ca1126c712 100644
 --- a/src/TexasStandardsDashboard.jsx
 +++ b/src/TexasStandardsDashboard.jsx
 @@ -1,4 +1,4 @@
@@ -74,30 +89,45 @@ index abb8bfe1a27aec16d8030ef3a19bffde8462e58f..1ec0418ecd7fca81ccac715e4201b930
    buildStandardsExportPayload,
  } from './masteryEngine.js';
  import { legacyPerformanceTone, toneChip } from './platform/profile/performanceTone.js';
-+import { itemsForStudentsShown } from './platform/mastery/itemsForStudentsShown.js';
++import { itemsForClass } from './platform/mastery/itemsForClass.js';
  import { compareStudentsByName, formatStudentName, studentIdLabel } from './platform/studentName.js';
  import {
    SERVER_RECORD_EXPORT_HEADERS, SERVER_RECORD_LABEL, SERVER_RECORD_NAME, SERVER_RECORD_NOTE, SERVER_RECORD_SOURCES,
-@@ -178,8 +179,8 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+@@ -133,7 +134,7 @@ const PathwayCard = ({ standard, label, emphasis = false, onSelect }) => {
+   );
+ };
+ 
+-export default function TexasStandardsDashboard({ allStudents = [], assignments = [], classes = [], learningProfilesByStudentId = {}, courseLevelByStudentId = {}, onOpenStudent = null, className = 'this class', loadServerMastery = fetchTeacherServerMastery }) {
++export default function TexasStandardsDashboard({ allStudents = [], assignments = [], classes = [], learningProfilesByStudentId = {}, courseLevelByStudentId = {}, onOpenStudent = null, activeClassId = null, loadServerMastery = fetchTeacherServerMastery }) {
+   // The server's mastery record (F4): its own source beside the assignment evidence, loaded once, here, in this lazy
+   // screen. A read that fails leaves the dashboard as it was, and says so.
+   const [serverDocuments, setServerDocuments] = useState([]);
+@@ -174,12 +175,14 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+   );
+   // This screen's own copy, with a v5 lesson's questions read from its sections (decision 69).
+   const masteryAssignments = useMemo(() => teksDashboardAssignments(assignments), [assignments]);
++  // The class bar's class, or this screen's own list's. Item Analysis lists every lesson until one of them names a class.
++  const chosenClassId = activeClassId || (classId === 'All' ? null : classId);
+   const profiles = useMemo(() => buildClassMasteryProfiles({ students, assignments: masteryAssignments }), [students, masteryAssignments]);
    const profileMap = useMemo(() => Object.fromEntries(profiles.map((profile) => [profile.studentId, profile])), [profiles]);
    const itemAnalytics = useMemo(() => buildItemAnalytics({ students, assignments: masteryAssignments }), [students, masteryAssignments]);
    const courseItemAnalytics = useMemo(
 -    () => itemAnalytics.filter((row) => row.courseIds?.includes(selectedCourseId)),
 -    [itemAnalytics, selectedCourseId],
-+    () => itemsForStudentsShown(itemAnalytics, masteryAssignments, students).filter((row) => row.courseIds?.includes(selectedCourseId)),
-+    [itemAnalytics, masteryAssignments, students, selectedCourseId],
++    () => itemsForClass(itemAnalytics, masteryAssignments, chosenClassId).filter((row) => row.courseIds?.includes(selectedCourseId)),
++    [itemAnalytics, masteryAssignments, chosenClassId, selectedCourseId],
    );
    const taggedItems = courseItemAnalytics.filter((row) => row.primaryTeks.length && row.dok).length;
    const coverage = courseItemAnalytics.length ? Math.round(taggedItems / courseItemAnalytics.length * 100) : 0;
-@@ -310,6 +311,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+@@ -310,6 +313,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
    const exportFull = () => {
      const payload = {
        ...buildStandardsExportPayload({ students, assignments: masteryAssignments }),
-+      itemAnalytics: itemsForStudentsShown(itemAnalytics, masteryAssignments, students),
++      itemAnalytics: itemsForClass(itemAnalytics, masteryAssignments, chosenClassId),
        // Its own section, never merged into the assignment evidence above (F4).
        mathMasterRecord: {
          label: SERVER_RECORD_LABEL,
-@@ -320,6 +322,16 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+@@ -320,6 +324,16 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
      download('mathmaster_texas_math_mastery_export.json', JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
    };
  
@@ -114,7 +144,7 @@ index abb8bfe1a27aec16d8030ef3a19bffde8462e58f..1ec0418ecd7fca81ccac715e4201b930
    const viewButtons = [
      ['matrix', 'Student Matrix'],
      // The class-level question the standards matrix cannot answer: is this
-@@ -391,8 +403,9 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+@@ -391,8 +405,9 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
            <p data-mathmaster-record-note style={{ flex: '1 1 100%', margin: 0, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>
              {SERVER_RECORD_NOTE}{serverRecordState === 'loading' ? ' Loading…' : ''}{serverRecordState === 'unavailable' ? ' It could not be loaded just now; the assignment evidence is shown alone.' : ''}
            </p>
@@ -126,7 +156,7 @@ index abb8bfe1a27aec16d8030ef3a19bffde8462e58f..1ec0418ecd7fca81ccac715e4201b930
                <thead>
                  <tr style={{ background: 'var(--mm-surface-sunken)' }}>
                    <th style={{ textAlign: 'left', padding: '10px' }}>Student</th>
-@@ -440,7 +453,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+@@ -440,7 +455,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
              </table>
            </div>
  
@@ -135,32 +165,54 @@ index abb8bfe1a27aec16d8030ef3a19bffde8462e58f..1ec0418ecd7fca81ccac715e4201b930
              {selectedStudent ? (
                <>
                  <h3 style={{ margin: 0 }}>{formatStudentName(selectedStudent)}</h3>
-diff --git a/src/platform/mastery/itemsForStudentsShown.js b/src/platform/mastery/itemsForStudentsShown.js
+@@ -489,7 +504,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+         <CognitiveDemandView
+           students={students}
+           profilesByStudentId={learningProfilesByStudentId}
+-          className={className}
++          className={classes.find((entry) => entry.classId === activeClassId)?.name || 'this class'}
+         />
+       )}
+ 
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 822b2440ce10c1962a30ace9921a1273f6f136db..7ff60f7ea5bef71deff958a5bc5363028007af98 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -1647,7 +1647,7 @@ export default function TeacherWorkspace({
+               learningProfilesByStudentId={teacherLearningProfiles}
+               courseLevelByStudentId={courseLevelByStudentId}
+               onOpenStudent={setProfileDrawerStudentId}
+-              className={classesById[activeClass.classId]?.name || 'this class'}
++              activeClassId={activeClass.classId}
+             />
+           )}
+ 
+diff --git a/src/platform/mastery/itemsForClass.js b/src/platform/mastery/itemsForClass.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..d391f999fdf1422e28e2dd88d3d39282b678e822
+index 0000000000000000000000000000000000000000..b4d31753b212745793aadebc6764787406d5e6fd
 --- /dev/null
-+++ b/src/platform/mastery/itemsForStudentsShown.js
++++ b/src/platform/mastery/itemsForClass.js
 @@ -0,0 +1,14 @@
 +import { assignmentIsForStudent } from '../../assignmentLifecycle.js';
 +
 +/*
-+ * ONE CLASS'S LINES IN ITEM ANALYSIS. The students shown are one class's when the teacher chose a class, but every
-+ * lesson was listed under them, whoever it was given to. With one class shown, a lesson stays when it is given to that
-+ * class, or when one of its students has answered it (one who moved in, a lesson since taken back). With students of
-+ * several classes, every lesson stays.
++ * ONE CLASS'S LINES IN ITEM ANALYSIS. With a class chosen the students were that class's, but every lesson was listed
++ * under them, whoever it was given to. A lesson stays when it is given to the class, or when one of its students has
++ * answered it (one who moved in, a lesson since taken back). `rows` count the answers of the students shown. With no
++ * class chosen, every lesson stays.
 + */
-+export const itemsForStudentsShown = (rows, assignments, students) => {
-+  if (new Set(students.map((student) => student.classId)).size > 1) return rows;
++export const itemsForClass = (rows, assignments, classId) => {
++  if (!classId) return rows;
 +  const theirs = new Set(rows.filter((row) => row.responseCount > 0).map((row) => row.assignmentId));
-+  assignments.forEach((assignment) => { if (assignmentIsForStudent(assignment, students[0])) theirs.add(assignment.id); });
++  assignments.forEach((assignment) => { if (assignmentIsForStudent(assignment, { classId })) theirs.add(assignment.id); });
 +  return rows.filter((row) => theirs.has(row.assignmentId));
 +};
 diff --git a/tests/browser/teacherWorkflow/standardsPageJourneys.mjs b/tests/browser/teacherWorkflow/standardsPageJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..cc0a59618e2d0c06a68c887abe6715ff91e8b66a
+index 0000000000000000000000000000000000000000..6a1f0e31e71c1c8e98c023955c4443c1c0447499
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/standardsPageJourneys.mjs
-@@ -0,0 +1,120 @@
+@@ -0,0 +1,133 @@
 +// THE STANDARDS PAGE, ONE CLASS CHOSEN (polish walk rows 663 and 664).
 +//
 +//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
@@ -175,6 +227,7 @@ index 0000000000000000000000000000000000000000..cc0a59618e2d0c06a68c887abe6715ff
 +//
 +// Exit code 1 on any finding.
 +import { mkdirSync } from 'node:fs';
++import { readFile } from 'node:fs/promises';
 +import path from 'node:path';
 +import { newSchoolContext } from './schoolClock.mjs';
 +
@@ -250,12 +303,24 @@ index 0000000000000000000000000000000000000000..cc0a59618e2d0c06a68c887abe6715ff
 +check(!mine.some((name) => OTHERS.test(name)), 'Item Analysis lists no other class\'s lesson', mine.filter((name) => OTHERS.test(name)).slice(0, 4).join(', '));
 +check(mine.some((name) => /Matrices \(M1 T2 L1\)/.test(name)) && mine.some((name) => /Lesson 3: Elimination/.test(name)), 'and lists the class\'s own', mine.join(', ').slice(0, 300));
 +check((await screen.innerText()).includes(`${count} Algebra I question records`), 'the count above says the same number', String(count));
++const saved = async (name) => {
++  const [download] = await Promise.all([page.waitForEvent('download'), screen.getByRole('button', { name, exact: true }).click()]);
++  return readFile(await download.path(), 'utf8');
++};
++const full = JSON.parse(await saved('Full JSON')).itemAnalytics;
++check(full.length >= count && !full.some((row) => OTHERS.test(`${row.assignmentTitle}${row.responseCount ? '' : ' [0]'}`)), 'Full JSON holds no other class\'s lesson', String(full.length));
++const sheet = (await saved('Export Items')).trim().split('\n');
++check(sheet.length === count + 1, 'Export Items has the lines on the screen', String(sheet.length));
 +await page.evaluate(() => window.scrollTo(0, 0));
 +await picture('items-1366');
 +await classBar.selectOption(every);
 +await screen.getByRole('button', { name: 'Algebra I', exact: true }).click();
 +await page.waitForTimeout(1500);
 +check(await items.count() > count && (await lessons()).some((name) => OTHERS.test(name)), 'with every class chosen, every lesson is listed, as before', String(await items.count()));
++await screen.getByRole('combobox', { name: 'Class', exact: true }).selectOption('c-alg2-p3');
++await screen.getByRole('button', { name: 'Algebra I', exact: true }).click();
++await page.waitForTimeout(1500);
++check(await items.count() === count, 'and the page\'s own list of classes does the same as the class bar', String(await items.count()));
 +await context.close();
 +
 +// The classic view leaves the page a narrower column.
@@ -319,39 +384,47 @@ index 986fde46546d3a606c27b8c7b5f46fc67b82c6e9..18d99a6fd09adc007f80165e40b788f1
    // The calculator's number keys, read where they are on the screen, in every mode.
 diff --git a/tests/platform/teksItemsForClass.test.mjs b/tests/platform/teksItemsForClass.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..a442e51e320b355c43ed530e3abfb5dd137a76dc
+index 0000000000000000000000000000000000000000..435ada994b0f5832a1be3361d87ae7f2a1e87c2b
 --- /dev/null
 +++ b/tests/platform/teksItemsForClass.test.mjs
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,40 @@
 +// Item Analysis on TEKS & Mastery lists the chosen class's lessons, not every class's (polish rows 663 and 664).
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +
 +import { buildItemAnalytics } from '../../src/masteryEngine.js';
-+import { itemsForStudentsShown } from '../../src/platform/mastery/itemsForStudentsShown.js';
++import { itemsForClass } from '../../src/platform/mastery/itemsForClass.js';
 +
 +const lesson = (id, assignedClassIds) => ({ id, title: id, assignedClassIds, questions: [{ type: 'numeric' }, { type: 'numeric' }] });
 +const right = { status: 'correct', totalAttempts: 1 };
 +const student = (id, classId, gradesByAssignment = {}) => ({ id, classId, gradesByAssignment });
 +const LESSONS = [lesson('mine', ['p3']), lesson('both', ['p1', 'p3']), lesson('theirs', ['p1']), lesson('nobody', []), lesson('moved', ['p1'])];
-+const shown = (students, assignments = LESSONS) => {
-+  const rows = itemsForStudentsShown(buildItemAnalytics({ students, assignments }), assignments, students);
++const shown = (classId, students, assignments = LESSONS) => {
++  const rows = itemsForClass(buildItemAnalytics({ students, assignments }), assignments, classId);
 +  return rows.map((row) => `${row.assignmentId} ${row.questionNumber}`);
 +};
 +const whole = (...ids) => ids.flatMap((id) => [`${id} 1`, `${id} 2`]);
++const EVERY = whole('mine', 'both', 'theirs', 'nobody', 'moved');
 +
 +test('one class: the lessons given to it, answered or not', () => {
-+  assert.deepEqual(shown([student('a', 'p3'), student('b', 'p3')]), whole('mine', 'both'));
++  assert.deepEqual(shown('p3', [student('a', 'p3'), student('b', 'p3')]), whole('mine', 'both'));
 +});
 +
 +test('a lesson its students answered is kept whole, whoever it is given to now', () => {
-+  assert.deepEqual(shown([student('a', 'p3'), student('new', 'p3', { moved: { 0: right } })]), whole('mine', 'both', 'moved'));
++  assert.deepEqual(shown('p3', [student('a', 'p3'), student('new', 'p3', { moved: { 0: right } })]), whole('mine', 'both', 'moved'));
 +});
 +
-+test('several classes: every lesson, as before', () => {
-+  assert.deepEqual(shown([student('a', 'p3'), student('b', 'p1')]), whole('mine', 'both', 'theirs', 'nobody', 'moved'));
++test('no class chosen: every lesson, whatever class ids the students hold', () => {
++  for (const ids of [['p3', 'p1'], ['p3', 'p3'], [undefined, undefined], ['', null, undefined], ['p3', 'p3 ']]) {
++    assert.deepEqual(shown(null, ids.map((id, index) => student(`s${index}`, id))), EVERY, JSON.stringify(ids));
++  }
++  assert.deepEqual(shown(null, []), EVERY, 'and with no students');
 +});
 +
-+test('a class with nobody in it lists no other class\'s lessons', () => {
-+  assert.deepEqual(shown([]), []);
++test('a class with nobody in it lists its own lessons, and no other class\'s', () => {
++  assert.deepEqual(shown('p3', []), whole('mine', 'both'));
++});
++
++test('one class id with a space after it is the same class', () => {
++  assert.deepEqual(shown('p3 ', [student('a', 'p3 ')]), whole('mine', 'both'));
 +});
