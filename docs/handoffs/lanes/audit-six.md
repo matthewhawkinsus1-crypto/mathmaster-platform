@@ -23,7 +23,7 @@ Raised only; none of these holds a patch unless its row says so.
 
 ## PLATFORM-WORDS, cut again on main (`claude/lane-design-moving-explanations` at `58273ddf6`)
 
-**PLATFORM-WORDS `19af8422392b`: TAKE.** On main `498674247c56`, tree `d972b8e9da66`, matches. It replaces `5f4f338bed78`, dead. It has no switch: every student sees the new words. The owner approved the wording on 24 December (Q354); the merge is still a separate question for the owner. The full platform suite is running and is not in this verdict yet.
+**PLATFORM-WORDS `19af8422392b`: TAKE.** On main `498674247c56`, tree `d972b8e9da66`, matches. It replaces `5f4f338bed78`, dead. It has no switch: every student sees the new words. The owner approved the wording on 24 December (Q354); the merge is still a separate question for the owner. Full platform suite on it: 22,550 tests, 22,548 pass, 2 skipped, 0 fail; tool tests 2,031, 0 fail.
 
 - **The four places the owner kept are word for word as on main, in English and in Spanish.** I dealt hints on both trees. In 2,481 groups of texts from the lesson files, all 93 showings of the four are the same and no group has more or fewer. In 5,066 other questions (stored, and drawn from the families) the systems, turning-point and absolute-value hints are the same in all of theirs. The story hint is in the lesson files only, 3 showings.
 - **No hint in those 5,066 questions is worded in a way that is on neither main nor the cut the owner's table was made from.** No hint or tip, there or in the lesson files, is less translated than it is on main.
