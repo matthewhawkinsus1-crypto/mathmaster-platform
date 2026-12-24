@@ -84,7 +84,7 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 
 ## Unfinished answers: which tools use a try (24 December 2026)
 
-**How it was run.** The real app in a browser, on the made-up school, signed in as a student, with three tries. On each question: one entry, then Submit if it was open; if not, one more entry, up to ten. Then the stored tries were read. "Unfinished" is the tool's own grader saying the work is not complete. 128 questions on main `5083a3cd6`, 19 on this lane's stack with `NEW_COURSES` on.
+**How it was run.** The real app in a browser, on the made-up school, signed in as a student, with three tries. On each question: one entry, then Submit if it was open; if not, one more entry, up to ten. Then the stored tries were read. "Unfinished" is the tool's own grader saying the work is not complete. 130 questions on main `5083a3cd6`, 19 on this lane's stack with `NEW_COURSES` on.
 
 **On main: 14 tools use a try on unfinished work.**
 
@@ -102,15 +102,19 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 | Representation Bridge | linear |
 | Sequence Explorer | rules, missing term, partial sum, analyze |
 | Sign and Solution Analyzer | solve a radical equation |
-| Systems Workspace | build an inequality: "Check boundary" with one of two points |
+| Systems Workspace | build an inequality: "Check boundary" with one of two points; and a question that asks only for a point in the region, with one of its two boxes filled |
 | Transformations Lab | map a point, describe, find the vertex |
+
+**A blank answer uses a try too, a stronger case.** Inverse and Composition Lab, inverse only: change the example's input, leave the one answer box empty, press Submit, and a try is gone. In many tools on main, Submit is also open before anything is entered at all; a patch for that is waiting (not on main).
 
 **Behind NEW_COURSES: 3 tools do the same.** Shapes on the Plane, the Proof Builder, Step and Piecewise Graphs. Not the Unit Circle: one turn or one mark is a finished answer there.
 
-**On main, Submit stays closed until the work is finished:** Data Modeling Lab, Graphing, Matrix Lab, Radical Workshop, Representation Match. Submit never opened within the entries made, so no try was used: Linear Table Workbench, Expression Meaning, Answer Formats (two of three kinds), the other Systems Workspace forms, and the ordinary questions with several parts.
+**On main, Submit stays closed until the work is finished:** Data Modeling Lab, Graphing, Matrix Lab, Radical Workshop, Representation Match. The same for contextInterpretation, graphComparison, and the graph workspace's steps, and for the point in the region when another part is asked with it. Submit never opened within the entries made, so no try was used: relationshipModel, graphScenarioMatch, graphStory, Linear Table Workbench, Expression Meaning, Answer Formats (two of three kinds), the other Systems Workspace forms, and the ordinary questions with several parts.
 
-**A half-typed number** (`2/` in the last box) uses a try on main in all nine questions tried: composition, inverse, Function Investigation, Transformations (vertex, map a point, match), Function Builder, Complex Plane and Sequence Explorer. The first seven drop the slash and mark a 2. Complex Plane and Sequence Explorer keep `2/`. ROW-556 was not in the build.
+**A second group, not part of the 14: a half-typed number.** `2/` in the last box uses a try on main in all ten questions tried: a point in the region, composition, inverse, Function Investigation, Transformations (vertex, map a point, match), Function Builder, Complex Plane and Sequence Explorer. All but Complex Plane and Sequence Explorer drop the slash and mark a 2; those two keep `2/`, and some graders count any text as a finished box. ROW-556 (not merged) makes those boxes keep `2/` and read it as empty; the tool-sample lane says a try is still used where Submit is open with an empty box, so it does not settle this question.
 
-**Not settled:** the step-by-step tools, Open Sort Board, Sequence Explorer's full bridge, Representation Bridge's many-representations board, the Regression Calculator with part of a table, the inequality's own point, Solution Review, Calculator Techniques. My probe could not work them, or had no question.
+**Not settled:** the step-by-step tools, Open Sort Board, Sequence Explorer's full bridge, Representation Bridge's many-representations board, the Regression Calculator with part of a table, Solution Review, Calculator Techniques. My probe could not work them, or had no question.
+
+**Checked by** the tool-sample lane, by reading the graders: nothing wrong in the 14. Audit ten's list also had Transformations match and the Function Builder. Both are left out: one change there is a finished answer by the tool's own grader.
 
 **Not covered:** My Math Path, a Test, Live Challenge. "On main" is merged code; what is released to the district was not read.
