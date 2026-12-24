@@ -30,6 +30,10 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## #988 is on main, and the next two give the trees named
+
+Main is `8397800f1`, tree `e27e20318380`, as computed before the merge. With #990 (head `462e535f0`) it is `adf6ade0f360`; with #991 (head `8efe38d80`) after that, `970b418ca9c1`. I merged them here and got the same trees. The three patches below and the accessibility patch F23 were cut on the main before; each still applies with nothing to join, on this main and on `970b418ca9c1`. That is a check that they apply, not a new test run.
+
 ## Held Quiz and Test results and the skill record: three patches, TAKE
 
 On main `45f9341d7` (tree `91a552ff0ea1`), from `claude/lane-live-challenge-game-design`, in this order. They land switched off. Detail goes by message.
