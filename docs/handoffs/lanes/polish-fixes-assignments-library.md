@@ -2,6 +2,23 @@
 
 Newest first.
 
+## 2026-12-24, 01:55 UTC: the list on the old main has ended; first load on the new main; both views, first half
+
+- **Browser list on `5083a3cd6aac`, tree `dfa160d014e5`: 59 jobs run, 56 pass, 3 red,** each by a known row of the rig and by nothing else: `teams-family-emails`, `forced-colours-lab/desktop`, `forced-colours-lab/phone`. The 13 layout jobs run on the new main.
+- **First load on main `498674247c56`, by content with names held still:** all twenty-one (tree `a9959cd7f051`): sign-in 0, student Home 4 bytes smaller, teacher Home 4 bytes smaller, one file changed (`storedAssignmentV5`). **`EDITOR-THREE-TOGETHER` alone (tree `84d87ad2ea25`): 0 on all three pages, no file changed.** The budget check exits 0 on both.
+- **Seen in both teacher views on `498674247c56`, all twenty-one joined, production build, sealed, CI's fonts:**
+
+| Patch | How reached | Classic and new view |
+| --- | --- | --- |
+| EDITOR-SHOWS-THE-QUESTION, EDITOR-COUNTS-QUESTIONS | Assignments, ⋮, Edit Questions, 1366 by 768 | The same words. No blanks, no code names; "36 of 37 questions included · grade weights add up to 58" |
+| CLIPBOARD-REFUSED-IN-WORDS, REPAIR-SAYS-WHAT-CHANGED, REPAIR-CENTER-PLAIN-WORDS | Edit Questions, and an unfinished upload's Repair Center, 1366 by 768 | The same words |
+| OLDER-LESSON-WORDS | Assignments, ⋮, Edit Questions on an older made-up lesson, 1366 and 1024 by 768 | The same words |
+| PACING-PLAIN-WORDS | Curriculum Pacing; in the new view Plan, Pacing; both sizes | The same words |
+| LIBRARY-FILTERS-SAID | Library, both sizes | The same: "23 lessons", then "2 lessons" with Upcoming pressed |
+| HELD-LIBRARY-OPENS-ITS-LESSON, all classes | Library, a closed lesson pressed, both sizes | In both the lesson's group opens and its title has the focus; in the new view it stops below the top bar |
+
+- **Not yet seen in the new view:** the ⋮ menu, the exit ticket notices, the review (ASKS-FIRST, both FIRST-BOX, TITLE-ONCE), the Library with a class chosen, the paste refusals. My first script asked for a lesson the made-up workspace does not have; the corrected one is queued.
+
 ## 2026-12-24, 01:25 UTC: rows 342 and 547 have their whole yes; every patch is to be seen in both teacher views
 
 **The owner's answer on the two extra items (Q356, item 11, about 01:06 UTC).** `docs/commercial/owner-decisions.md` on `claude/district-platform-phase2`, line 481 at `3ae908d2b`: "The owner's words: "Yes to 356, 357, 358" ... items 1, 2, 3, 4, 6, 7, 9, 10 and 11 are approved as that page describes them". The page, `docs/commercial/owner-polish-follow-up-2026-12-24.md` on `claude/lane-polish-walk`, line 35: "**The question editor (rows 342, 547).** With one question left out, the count reads "36 of 37 questions included · grade weights add up to 58". Long wording on a card is cut after four lines." These are the patch's own words. **Nothing in EDITOR-THREE-TOGETHER `c5e46b44e995` now waits for the owner.** It waits for its runs on the exact cut and the check in both views; the integrator merges.
