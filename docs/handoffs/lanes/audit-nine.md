@@ -39,7 +39,7 @@ Folder `slice-patches/after-928/next-two/` at `c133e9ac7`.
 | `8-GIVEN-QUESTIONS-COUNTED-ONCE` | `48d28bc7f750` | `ae4735062309` | TAKE, with the owner's yes |
 | `9-CASE-REVIEW-PAGES-SAY-WHOSE` | `00efe44a4a0d` | `b8ef29eb7860` | TAKE, with the owner's yes |
 
-**Owed: nothing in the code.** Neither has had a full platform run.
+**Owed: nothing in the code.** Neither has had a full platform run; one on `b8ef29eb7860` is going here.
 
 - **8:** Grades → Details said "All 9 questions" over six cards, because each try was counted. It now says six. No score or stored record changes. Two events with one place in the lesson are one question on that page, so a question replaced after an edit still matches the cards. Recovery records would have been counted twice, but they are kept elsewhere and never reach this count.
 - **9:** each printed page of a case review now has the title, the student's name and ID, and "Page 2 of 5". I tried to break out of the line with quotes, backslashes, a closing style tag, a line break, an emoji and Arabic: all stay inside it. A 66-letter name fits on one line beside the title. The build puts the new dark-theme rule on its own, so a browser that cannot read it still prints as before.
@@ -72,7 +72,7 @@ Folder `slice-patches/after-928/land/` at `4499340fb`. These replace the seven f
 
 **What the lane's cases leave out, I tried.** Save Dates with no class chosen, with and without a class selected at the top, and in the new view with none; Cancel in the new view with a class selected; Cancel at 390 px; Cancel by mouse. The keyboard lands on the group's heading or on "Assignments" each time; I tried four of these without the patch, and it was on nothing each time. Saving with a class chosen opens the lesson review, and the keyboard goes into the review, as before.
 
-**Ran:** ledger, lint, build, first load and two plain checks exit 0; no workflow job lost; all 29 accessibility cases pass. **Faults of mine:** three, all caught. It joins polish files 1 to 7 without a conflict. **Not run by me:** the full platform suite with W.
+**Ran:** ledger, lint, build, first load and two plain checks exit 0; no workflow job lost; all 29 accessibility cases pass. **Faults of mine:** three, all caught. It joins polish files 1 to 7 without a conflict. **My full platform run with W on top of the seven** (tree `feb6161483fd`): 23,087 tests, 23,085 pass, 0 fail, 2 skipped, exit 0.
 
 **Not this patch:** closing the lesson review with Escape still leaves the keyboard on nothing. It is in the notes above.
 
