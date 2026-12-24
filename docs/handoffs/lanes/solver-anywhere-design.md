@@ -17,6 +17,8 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 - **The queue is `$S/ci/chain13.sh`, log `$S/ci/chain13.progress`** (run it again to resume; it replaced `chain12.sh`). It waits for the thirteen's browser list on `5083a3cd6aac` (`$S/n8a`, `rig-n8a.log`), which was under way and stays there. Then on this main: tool job, first load, own check, 5 browser jobs, 38 emulator suites, platform suite for the thirteen (`$S/n9a`, `emu19A`); the same for the letter pair with 38 browser jobs and the click-through (`$S/n9b`, `emu19B`). Near tests: `$S/light15/progress`.
 - **That list so far:** 4 reds, the four `forced-colours` jobs, each the known local result exactly (`math-fixed-colour`, light, the self-test's only FAIL row; the walk itself passes). All else exit 0.
 
+- **Owner's working rules (24 Dec, through the lead, 01:20 UTC):** every question for him goes to the lead by message, never in this lane's chat; check the decisions page first; if a permission check refuses something, stop and tell the lead. **With the lead since 01:23:** (A) the wider letter-alone rule, with 1 times the letter let through; (B) the solver setting stays locked once students have work. Neither is on the decisions page at `3ae908d2b`.
+
 ## BEFORE THAT: `5083a3cd6aac` (#901, a teacher sees their own classes; 19:27 UTC, 23 Dec). The chain to use: `slice-patches/restack-5083a3cd/`
 
 - **4 did not apply** (one ledger record) and is cut again, `176029d02aab`; no line of ours changed. CONFIRMED by audit three (20:06). No patch waits for an audit. All else applies as the same files, the letter pair too. Trees: thirteen `ea19c4e3a6cd`, alternative `3da93c06d959`, letter pair on main `427f3f89461f`.
