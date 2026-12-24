@@ -102,7 +102,7 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 ## Latest, newest first (UTC from the clock)
 
 - **2026-12-24 13:37 UTC: every ledger reason in my patches checked against the owner's decisions page.**
-  - 39 patch files, 963 added record rows. 582 rows (69 different reasons) name the owner or a decision. **One reason claimed a yes that is not there:** the Live Challenge one, 8 rows in its four older files. The new cut is right. The numbers the others name (Q30a to Q30e, Q51, Q52, Q53, Q154) are all accepted on the page; the rest say they wait for the owner.
+  - 39 patch files, 963 added record rows. 582 rows (69 different reasons) name the owner or a decision. **One reason claimed a yes that is not there:** the Live Challenge one, 8 rows in its four older files. The new cut is right. The numbers the others name (Q30a to Q30e, Q51, Q52, Q53, Q154) are all accepted on the page; one more, carried from main in an old file, cites his yes of 19 December 2026, and the page has it; the rest say they need his word.
   - **Do not use** any older Live Challenge file, nor `a5fe6f5c…` or `76329432…`. The one to take is `fe2eabe9…`.
   - Plain checks on the new cut, tree `404588e094ed`: tools 2,051 pass, 0 fail; 16 plain checks and lint exit 0.
   - **The regression patch's box is wrong.** It is boxed (d), a fix. It marks more strictly and waits for the owner, so it is box (a), as the form rules were. Its next cut, which it needs once the labels land, puts that right, with the one sentence of its note. **Do not take the present cut `05090919…`.**
