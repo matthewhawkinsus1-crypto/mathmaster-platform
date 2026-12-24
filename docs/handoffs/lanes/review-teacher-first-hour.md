@@ -889,6 +889,16 @@ No full suite, browser job or emulator suite has been run on this main.
 
 ## Three drafts from the coordinator's walk (its rows 20, 37 and 30)
 
+**Audit three (told 11:49 UTC, 24 December), and the second cuts** (11:52 UTC, main `45f9341d7e24`):
+
+- **Row 37, `gradebook-with-no-lessons-over-928` `5b001ee3c545`: TAKE** once the owner says yes.
+- **Row 20: TAKE WITH CHANGES, both made** in `student-record-opens-on-lessons-2` `81148f63d006`, tree alone `4df0a72b1a48`. The five lessons are now the ones due nearest to now, not the ones due furthest ahead; and when every lesson opens later it says "No lesson is open to this class yet." Each has a test.
+- **Row 30: TAKE WITH CHANGES, two sentences, both made** in `case-skills-plain-words-2` `61d8e3f971b5`, tree alone `e9f6f81f638f`. The rules count partial credit as not right, and the first draft's words did not say so:
+  - Persistent errors: "2 or more questions **still not fully right when the tries ran out or the lesson closed**, and at least 40% of the questions answered." (was "still wrong after the last try")
+  - Improvement after retries: "2 or more questions **not fully right at first and fully right later**, and at least 30% of the questions answered." (was "wrong at first and right later")
+
+Ledger and order test 0 for each. The second cuts go back to the audit. What stands below is about the first cuts.
+
 Written 24 December, 09:40 UTC. From `claude/lane-coordinator-first-hour-walk`, on the lead's word. HELD, none has the owner's yes. Each alone on main `df50a21a8c9c`; also together. All three rows were seen on main first, in both teacher views, in the repository's teacher test school (stand-in data), rig `ea9fbd901`.
 
 | | Row 20 (polish 653) | Row 37 (polish 667) | Row 30 (polish 661) |
