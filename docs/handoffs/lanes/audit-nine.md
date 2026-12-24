@@ -34,8 +34,8 @@ Folder `slice-patches/after-928/` at `6653d79dc` (files 5 to 7 in `next/`), in o
 
 | File | sha256 | Tree after it | Verdict |
 | --- | --- | --- | --- |
-| 1 | `229047360e35` | `809a06c17773` | TAKE, once a full run ends clean |
-| 2 | `fce171b7d88e` | `7fabe6356599` | TAKE, on the same condition |
+| 1 | `229047360e35` | `809a06c17773` | TAKE |
+| 2 | `fce171b7d88e` | `7fabe6356599` | TAKE |
 | 3 | `c5d469684185` | `a3c62af4cfc3` | TAKE. The lane reports the owner's yes (Q458) |
 | 4 | `4172ae4c73cd` | `9d182d49fe1e` | TAKE. The lane reports the owner's yes (Q458) |
 | 5 | `c5558595ea48` | `1ecd94dd7e5f` | TAKE; the merge waits for the owner's yes |
@@ -46,7 +46,9 @@ Folder `slice-patches/after-928/` at `6653d79dc` (files 5 to 7 in `next/`), in o
 
 **Ran:** ledger exit 0 on each file; no workflow job lost. On the last tree, the four checks mended or added since the first cut pass.
 
-**Still to come here:** the full platform suite on the first cut's last tree, then on this cut's last tree.
+**My full platform run on files 1 to 3 together** (the first cut's last tree, `cc5045b7f85a`): 23,079 tests, 23,077 pass, 0 fail, 2 skipped, exit 0. This cut's tree after file 3 differs from it by three lines, each in a browser check that I have run by itself. That meets the condition I had set on files 1 and 2.
+
+**Still running here:** the full platform suite on all seven files together, `e1edfef2ee49`. Files 4 to 7 have had no full run until it ends.
 
 ## Three more polish patches, on file 4 below: TAKE all three; each merge waits for the owner's yes
 
