@@ -857,6 +857,20 @@ The answer box asks the step whether it may take the cursor. Yes as a part opens
 
 `pass3-student-screens-2` PASS, 19 commands. `browser-accessibility-keyboard-and-names`: 24 commands 0, and `calculatorKeyboard.mjs` red once, "1366x768: ArrowUp moves up". Run again alone, eight times on main and eight with the nine: 0 every time. The check waits a fixed 80 thousandths of a second after the key and the unit suite ran beside it, so timing is likely; not proved.
 
+## On main `8397800f19fe` (#988), 13:17 UTC, 24 December
+
+**Every held patch applies with the same sha256; no new cut.** Ledger 0 and `switchLedger.test.mjs` 0 after each. #988 changes no file that any of them touches.
+
+| Set | Tree | Own tests | First load, by content |
+|---|---|---|---|
+| The six sign-in patches | `287785e8c401` | with the thirteen | with the thirteen |
+| All thirteen, in order | `a862e4c9d760` | 88 pass | sign-in -790, student Home -805, teacher Home -708 bytes |
+| The five drafts together | `1670d61b6cbb` | 29 pass | 0 on all three |
+
+The five drafts alone: `export-says-late-answers-wait-2` `98ba08607cd3`, `grades-say-late-answer-waits-3` `0eac0728bfba`, `student-record-opens-on-lessons-2` `83825d3fd6e2`, `gradebook-with-no-lessons-over-928` `2375cdfe8370`, `case-skills-plain-words-2` `882cb406823e`.
+
+**The full suite on the five drafts,** main `45f9341d7e24` (the main before this one), tree `bba9b9f6d28e`, 12:19 to 13:14 UTC: **23,031 unit tests: 23,029 pass, 0 fail, 2 skipped** (emulator only). Lint, build, the 22 plain checks and `tests/tools` exit 0. Nine browser jobs on the same tree are under way. Nothing has been run whole on `8397800f19fe`.
+
 ## On main `45f9341d7e24` (#954), 11:24 UTC, 24 December
 
 Every patch tried in order; `switchLedger.test.mjs` and the ledger exit 0 after each. **Three need a new cut, for ledger records only** (app code and tests the same, line for line): #954 changes `StudentGradeCenter.jsx` and its record too.
@@ -945,7 +959,7 @@ Written 10:02 UTC, 24 December. HELD. Cut on main `96734c77e0d3` on the lead's w
 
 Both together: ledger 0; 957 tests in the files that name these screens pass. Each new part, broken, turns a test red (11 of 11).
 
-**The full suite on both,** main `96734c77e0d3`, tree `10a440e6884c`, finished 12:02 UTC, 24 December: **22,913 unit tests: 22,911 pass, 0 fail, 2 skipped** (emulator only). Lint, build, the 22 plain checks and `tests/tools` exit 0. P81 has a later cut, `-3`; its own suite is under way with all five drafts.
+**The full suite on both,** main `96734c77e0d3`, tree `10a440e6884c`, finished 12:02 UTC, 24 December: **22,913 unit tests: 22,911 pass, 0 fail, 2 skipped** (emulator only). Lint, build, the 22 plain checks and `tests/tools` exit 0. P81's later cut, `-3`, was in the suite on all five drafts: 23,029 of 23,031 pass, 0 fail, 2 skipped.
 
 **Seen in the app on the emulators,** all five drafts on main `45f9341d7e24` (tree `bba9b9f6d28e`), rig `ea9fbd901` unmodified, real clock, 1366 wide, 12:17 to 12:43 UTC, 24 December. Eli and Fay each answered Practice wrongly before the close and rightly without a connection; the right answers reached the server 12 minutes after the close.
 
