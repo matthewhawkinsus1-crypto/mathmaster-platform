@@ -5,9 +5,14 @@
 | Patches | State |
 | --- | --- |
 | Group 1 and its fix | **on main** since 24 December (#928, `96734c77e`) |
-| Groups 2 and 3, `slice-patches/groups/` | cut again on #954, runs under way. Audit eight: TAKE for both on #928; the product code is the same. With the owner as Q476 |
-| Larger text alone (M and N), `slice-patches/larger-text-alone/` | the same code as in group 3; its own runs are under way |
-| "Assign to class" (W), `slice-patches/after-group-3/` | new cut, full run clean. Audit nine: TAKE, with the owner's yes, with the owner as Q476 |
+| Groups 2 and 3, `slice-patches/groups/` | **ready to merge**: audit eight TAKE, the owner's yes Q476 |
+| "Assign to class" (W), `slice-patches/after-group-3/` | **ready to merge**: audit nine TAKE, the owner's yes Q476 |
+| A class chosen while a page opens, `slice-patches/after-group-3/` | **ready to merge**: audit nine TAKE, the owner's yes Q487 |
+| Larger text alone (M and N) | not needed: group 3 contains it |
+| Escape in a Test, `slice-patches/exam-escape-key-prototype/` | parked until the owner tries it on a Chromebook |
+
+All four are cut on the firm base `0ebb7031917e` (tree `62ee00308b54`), landing step 6, in the order above. All on: 65 of 65 accessibility cases.
+Nothing else is being built here. When a cut lands on `main`, tell the polish walk lane and the screens lane about larger text (six size rules in `studentNextScreens.css` must go before that view's switch is on).
 
 M and N go in one release. R goes with M, O and Q, or after them.
 The list for the owner's yes: [`accessibility-fixes/owner-list-2026-12-24.md`](accessibility-fixes/owner-list-2026-12-24.md).

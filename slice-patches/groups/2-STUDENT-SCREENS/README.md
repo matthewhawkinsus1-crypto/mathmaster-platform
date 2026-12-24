@@ -1,5 +1,7 @@
 # Group 2: one commit per fix
 
+**Ready to merge.** Audit eight, 24 December: TAKE on `3713db813b64`, nothing owed. The owner's yes: Q476.
+
 **Cut for the firm base of 24 December, commit `0ebb7031917e`, tree `62ee00308b54f8d055a51159b085b55af858cb23` (main after polish set A).** Every tree below is on it.
 
 **Against the cut audit eight took (`a5d3027cc1f9`): one browser case changed, F3 in `02` (C); nothing else.** On a machine loaded by two full suites F3 failed 2 of its first 9 runs. It checked the answer before the question's Language tools had arrived; they came after, and pushed the result down behind the button. It now waits for them. It passes with the tools held back 3 seconds, and is red without the fix.

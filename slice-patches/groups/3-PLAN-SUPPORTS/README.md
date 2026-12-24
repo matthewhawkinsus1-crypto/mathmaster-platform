@@ -1,5 +1,7 @@
 # Group 3: one commit per fix
 
+**Ready to merge.** Audit eight, 24 December: TAKE on `e24ada3aaa0e`, nothing owed. The owner's yes: Q476.
+
 **Cut for the firm base of 24 December, commit `0ebb7031917e`, tree `62ee00308b54f8d055a51159b085b55af858cb23` (main after polish set A), on group 2.** Every tree below is on it.
 
 **Against the cut audit eight took (`fb148c0fe2df`): one browser file changed, `declutter.mjs` in `04` (Q); nothing else.** F41-more failed once on a machine loaded by two full suites: it waited a fixed 1.5 seconds for the tries left, and now waits for the words. F41 also checks that the reason for a skill is hidden, as audit eight suggested; it is red when it is not.
