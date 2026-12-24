@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-24, 11:26 UTC: EXIT-TICKET-TIMING-ENDS is cut again for its record
+
+**The lead, 11:36 UTC, in short:** cut the seven that wait once, after the eleven land. EXIT-TICKET-TIMING-ENDS `06b166a78146` does not apply alone on `45f9341d7e24` (its ledger record meets #954's), and the Balance lane's stack lands it between its patches 4 and 5: cut it now for the record only, to audit three, and tell the Balance and Gate Rider lanes the new hash.
+
+- **Old `06b166a78146`, new sha256 `5cb8a86404b04ea065ef86e0df04e57959fd4d87ec9c887f49f71e9158fdfe3c`,** base `45f9341d7e24`, tree `9cf74f5cde7b`. Plain `git am`, ledger 0, ledger-order test 14 of 14. Every product, test and note line is the old cut's; only `workspaceAssignmentActions.js.json` is joined with #954's rows.
+- It is also part of the eleven. **Whichever of the two lands first, the other must leave it out:** commits 15 and 16 of 22 in `APPROVED-ELEVEN-AFTER-954`.
+
 ## 2026-12-24, 11:22 UTC: main is `45f9341d7e24` after #954; the approved eleven are cut
 
 **The lead, 11:18 UTC, in short:** #954 merged; main is `45f9341d7e24` (tree `91a552ff0ea1`), its CI not finished then. Try each patch there; say in one message which keep their hash and which need a new cut. Runs under way stay; one not started goes once on the new main; a new cut goes back to its audit. The lanes that waited for #954, this one among them, cut now.

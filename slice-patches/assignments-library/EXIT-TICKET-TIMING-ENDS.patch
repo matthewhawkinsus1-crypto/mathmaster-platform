@@ -1,4 +1,4 @@
-From 6afa28989234cf66410bfe21a7d6221891b8a7ee Mon Sep 17 00:00:00 2001
+From 020965e1bdbecba56c93683222cfca1a204aa5b1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 02:38:33 +0000
 Subject: [PATCH 1/2] Taking out a lesson's last exit ticket turns its timing
@@ -16,7 +16,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 
 diff --git a/docs/plans/switch-ledger/notes/exit-ticket-timing-ends.md b/docs/plans/switch-ledger/notes/exit-ticket-timing-ends.md
 new file mode 100644
-index 000000000..ebe08a895
+index 0000000000..ebe08a895c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/exit-ticket-timing-ends.md
 @@ -0,0 +1,13 @@
@@ -34,7 +34,7 @@ index 000000000..ebe08a895
 +
 +Held by `tests/platform/exitTicketTimingAfterEdit.test.mjs`.
 diff --git a/src/app/teacher/workspaceAssignmentActions.js b/src/app/teacher/workspaceAssignmentActions.js
-index 68beee449..3756b9310 100644
+index d9cb19df3c..10cea6972d 100644
 --- a/src/app/teacher/workspaceAssignmentActions.js
 +++ b/src/app/teacher/workspaceAssignmentActions.js
 @@ -32,6 +32,7 @@ import { resolveQuestionActivityRole } from '../../platform/policies/activityPol
@@ -58,7 +58,7 @@ index 68beee449..3756b9310 100644
  export function createAssignmentActions(scope) {
    const {
      allStudents,
-@@ -1012,9 +1019,16 @@ export function createAssignmentActions(scope) {
+@@ -1017,9 +1024,16 @@ export function createAssignmentActions(scope) {
        questions: persistedQuestions,
      });
      const correctedAt = new Date().toISOString();
@@ -76,7 +76,7 @@ index 68beee449..3756b9310 100644
        updatedAt: correctedAt,
      };
  
-@@ -1223,6 +1237,12 @@ export function createAssignmentActions(scope) {
+@@ -1228,6 +1242,12 @@ export function createAssignmentActions(scope) {
      } else {
        await updateDoc(doc(db, 'assignments', questionEditorAssignment.id), assignmentPatch);
      }
@@ -91,7 +91,7 @@ index 68beee449..3756b9310 100644
      await fetchAssignments();
 diff --git a/tests/platform/exitTicketTimingAfterEdit.test.mjs b/tests/platform/exitTicketTimingAfterEdit.test.mjs
 new file mode 100644
-index 000000000..a22961415
+index 0000000000..a229614153
 --- /dev/null
 +++ b/tests/platform/exitTicketTimingAfterEdit.test.mjs
 @@ -0,0 +1,167 @@
@@ -263,7 +263,7 @@ index 000000000..a22961415
 +  assert.deepEqual(saved.notices, []);
 +});
 diff --git a/tests/platform/helpers/recordingWritesFirebase.mjs b/tests/platform/helpers/recordingWritesFirebase.mjs
-index 5d76d23e8..14d04471f 100644
+index 5d76d23e86..14d04471f2 100644
 --- a/tests/platform/helpers/recordingWritesFirebase.mjs
 +++ b/tests/platform/helpers/recordingWritesFirebase.mjs
 @@ -9,3 +9,11 @@ export const updateDoc = async (reference, data) => {
@@ -282,7 +282,7 @@ index 5d76d23e8..14d04471f 100644
 2.43.0
 
 
-From 32e3b72d2db54ddde7cf1f92431ab64b44c3a464 Mon Sep 17 00:00:00 2001
+From 50de5f217111c1434aeb2d71e2906c63aa2de8e9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 02:38:34 +0000
 Subject: [PATCH 2/2] Switch ledger: Taking out a lesson's last exit ticket
@@ -294,22 +294,25 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
  1 file changed, 5 insertions(+)
 
 diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
-index d4c199010..eece6622c 100644
+index 5b003aedf7..45ddce551e 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
-@@ -1,16 +1,21 @@
+@@ -1,5 +1,6 @@
  [
  {"key":"11048a257b409336","at":"+858","box":"b","what":"CLASSWORK_NOTES (off as shipped): +      ...(globalThis.__CLASSWORK_NOTES__ && draft.classworkNotes ? { classworkNotes: classworkNotesSetting(draft.classworkNotes) } : {}),"},
 +{"key":"139cd9d9885b7e23","at":"+1212,6","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"},
  {"key":"1c442144c615f7e2","at":"+919,12","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
  {"key":"2116a3d02bec98b2","at":"+889,9","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
  {"key":"2b435c237137f1e4","at":"+43","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
- {"key":"370270f7eb9faeab","at":"+37","box":"b","what":"CLASSWORK_NOTES (off as shipped): +import { classworkNotesSetting } from '../../platform/notes/classworkNotes.js';"},
+@@ -8,13 +9,17 @@
  {"key":"38a0118fe7e886d8","at":"+932","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"3b0819e51ea9afa5","at":"+285","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
  {"key":"3ed6e896157fd255","at":"+1510,9","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
 +{"key":"48ac196d0b600ab3","at":"+1002,2","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"},
  {"key":"523a6a8190df00ca","at":"+403","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && teacherReview.classworkNotes ? { classworkNotes: classworkNotesSetting(teacherReview.classwor"},
 +{"key":"6e49d08464f13e66","at":"+994,6","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"},
+ {"key":"846739fed4d0270a","at":"+974","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"861a36fb85728df5","at":"+966,5","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
  {"key":"8a6f5665d81a1a74","at":"+952,6","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"9215d7a4cc51627d","at":"+41","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
  {"key":"b3a1efc3254dd65f","at":"+726","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
