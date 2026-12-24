@@ -260,7 +260,7 @@ Eleven files in `slice-patches/landing-end-of-queue/` on `claude/lane-polish-fix
 - First load is within its limit: sign-in the same, student Home 690.9 KB (691.0 before), teacher Home 803.8 KB (803.4 before).
 - Not run by me: the full platform run and the five walks. The lane had them running on `22ebf5423143`, one line of one browser check away.
 
-**The queue has moved since this cut, and the set still holds.** #954 is now at `19680aa779e2`: it took the repair of two Honors browser checks, and no program code. With that, the base tree is `70fba0babe18` and the same eleven files end at `aee02a257dd3`, as the README says they would. There I ran the ledger, lint, the workflow check, the two repaired checks and the three that were owed: all pass. The README's table of trees is for the older base, so after each file the tree will differ from it.
+**The queue has moved since this cut, and the set still holds.** #954 is now at `19680aa779e2`: it took the repair of two Honors browser checks, and no program code. With that, the base tree is `70fba0babe18` and the same eleven files end at `aee02a257dd3`, as the README says they would. There I ran the ledger, lint, the workflow check, the two repaired checks and the three that were owed: all pass. The lane has since updated its README for this base (`0c7a4443e`): the files are the same, and all eleven trees match my rebuild. It reports its full platform run on `22ebf5423143`: 22,758 tests, 22,756 pass, 0 fail, 2 skipped; four of the five walks were still running.
 
 If anything else joins the queue, the trees change again and the joins need another look.
 
