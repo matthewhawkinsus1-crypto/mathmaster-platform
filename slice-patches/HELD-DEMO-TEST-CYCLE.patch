@@ -1,5 +1,21 @@
+diff --git a/scripts/preview-new-student-view-drive.mjs b/scripts/preview-new-student-view-drive.mjs
+index cbfaf3c59b8673cc014090f69a2e1dac27e34575..780a2b7aa3e986168f64c06f552eb4e31c901c2b 100644
+--- a/scripts/preview-new-student-view-drive.mjs
++++ b/scripts/preview-new-student-view-drive.mjs
+@@ -187,8 +187,9 @@ others.push(run('The first hour', async () => {
+   await teacher.getByText(/^Good (morning|afternoon|evening)/).first().waitFor({ timeout: 120000 });
+   await go('Plan', 'Library');
+   // Every lesson is the demo's own (demoSchool.js, keepOnlyTheDemoLessons): six of the school's, seven of the preview's,
+-  // and the six earlier ones its students have done (demoWork/plan.js LESSONS). It was 13 before those six.
+-  await teacher.getByText('19 lessons', { exact: true }).waitFor();
++  // the six earlier ones its students have done (demoWork/plan.js LESSONS), and the course Test (demoWork/courseTest.js).
++  // It was 13 before those six, and 19 before the Test.
++  await teacher.getByText('20 lessons', { exact: true }).waitFor();
+   await look(teacher, 'laptop-first-hour-1a-library');
+   await teacher.getByPlaceholder(/Search title/).fill('Practice');
+   await teacher.getByRole('button', { name: 'Assign to class' }).click();
 diff --git a/tests/browser/teacherWorkflow/demoEveryScreen.mjs b/tests/browser/teacherWorkflow/demoEveryScreen.mjs
-index df2c6e39537407543b9c710393e8b9eabef1cd7b..01eb00f32e17b10655a1d448beeff1244fdd7c6c 100644
+index 2178beccdc110d323e676d78271066bda30fd4e7..8401d6e2a9f1c047f769590c77f5e24090a136a3 100644
 --- a/tests/browser/teacherWorkflow/demoEveryScreen.mjs
 +++ b/tests/browser/teacherWorkflow/demoEveryScreen.mjs
 @@ -56,6 +56,9 @@ const SCREENS = {
@@ -13,20 +29,20 @@ index df2c6e39537407543b9c710393e8b9eabef1cd7b..01eb00f32e17b10655a1d448beeff124
      standards: atLeast(20, 'levels', /Masters|Meets|Approaches/g), analytics: notAll(/Suggested instructional groups/, /0 of 12 pieces/g, '"0 of 12 pieces of evidence"'),
      gradeTransfer: says(/TEAMS section/, 'the class\'s section'), 'gradeTransfer:differences': says(/TEAMS section/, 'the class\'s section'),
 diff --git a/tests/browser/teacherWorkflow/demoWork/build.mjs b/tests/browser/teacherWorkflow/demoWork/build.mjs
-index be57b204b5da703af10eeff93e66d77baf81196a..15d1c33c08547d09ad40ca8dab62b86dd0ca0e06 100644
+index f05484ec027293705c313679b896bbe548569eaf..4d37790a1f2b34035e870d1a8f632553cfe524ac 100644
 --- a/tests/browser/teacherWorkflow/demoWork/build.mjs
 +++ b/tests/browser/teacherWorkflow/demoWork/build.mjs
-@@ -36,7 +36,8 @@ import { linesFor } from './workings.js';
+@@ -34,7 +34,8 @@ import { answerTo } from './answers.js';
+ import { linesFor } from './workings.js';
  import { PAGE, drawnPage } from './handwriting.js';
  import { TARDIES, teacherSteps } from './classroom.js';
- import { EXAM_PRACTICE } from './examPractice.js';
 -import { BELLS, GRADE_CHANGED_TWICE, HONORS_CLASS, LESSONS, STATE_WORK, FREE, earlyWarmup, fraction, threeBy3Work, workOn } from './plan.js';
 +import { COURSE_TEST, COURSE_TEST_REVIEW, COURSE_TEST_TITLE, LONGEST, courseTestContract, courseTestSteps, openCourseTest } from './courseTest.js';
 +import { BELLS, GRADE_CHANGED_TWICE, HONORS_CLASS, LESSONS, OAKLEY, STATE_WORK, FREE, earlyWarmup, fraction, threeBy3Work, workOn } from './plan.js';
  import { chooseGoal, goalSteps } from './goals.js';
  import { DISTRICT, openDemoServer } from './server.mjs';
  
-@@ -89,7 +90,7 @@ const timesFor = ({ lesson, taught, place, late }) => {
+@@ -86,7 +87,7 @@ const timesFor = ({ lesson, taught, place, late }) => {
  };
  /** How often a student works on the Scratchpad and not in their head, on the questions workings.js has. */
  const ON_PAPER = 0.8;
@@ -35,7 +51,7 @@ index be57b204b5da703af10eeff93e66d77baf81196a..15d1c33c08547d09ad40ca8dab62b86d
  
  /** Everything one class answered on one lesson, as sends in time. */
  const classWork = ({ school, assignment, entries, classId, starts, planOf }) => studentsOf(school, classId).flatMap((student, place) => {
-@@ -172,7 +173,7 @@ const changeGradeTwice = async ({ school, server, published }) => {
+@@ -169,7 +170,7 @@ const changeGradeTwice = async ({ school, server, published }) => {
  export const PATH_SESSION = 35 * MINUTE;
  export const PRACTICE_TEST = 20 * MINUTE;
  /** A lesson's section, a Path session and a practice test, each as one thing a student does. */
@@ -44,7 +60,7 @@ index be57b204b5da703af10eeff93e66d77baf81196a..15d1c33c08547d09ad40ca8dab62b86d
    ...Map.groupBy(answers, ({ student, assignment, role }) => `${student.id} ${assignment.id} ${role}`).values().map((sends) => ({
      student: sends[0].student.id, from: Math.min(...sends.map(({ when, seconds }) => when - seconds * 1000)), until: Math.max(...sends.map(({ when }) => when)),
      // A Warm-Up and an exit ticket are open only at their time, and today's work is where the room is as the school opens.
-@@ -181,8 +182,54 @@ const spansOf = ({ answers, path, tests, now }) => [
+@@ -178,8 +179,54 @@ const spansOf = ({ answers, path, tests, now }) => [
    })),
    ...path.map((step) => ({ student: step.path.student.id, from: step.when, until: step.when + PATH_SESSION, fixed: false, move: (later) => { step.when += later; } })),
    ...tests.filter((step) => step.practiceTest.at !== null).map((step) => ({ student: step.practiceTest.student.id, from: step.when, until: step.when + PRACTICE_TEST, fixed: true })),
@@ -99,7 +115,7 @@ index be57b204b5da703af10eeff93e66d77baf81196a..15d1c33c08547d09ad40ca8dab62b86d
  /** Everything that will happen, in the order it happens, before the server has seen any of it. Publishes the lessons into `school`. */
  export const planDemoWork = ({ school, now }) => {
    school[`classes/${HONORS_CLASS}`] = { ...school[`classes/${HONORS_CLASS}`], courseLevel: 'honors' };
-@@ -216,7 +263,10 @@ export const planDemoWork = ({ school, now }) => {
+@@ -213,7 +260,10 @@ export const planDemoWork = ({ school, now }) => {
    const monday = at(now - ((new Date(now).getDay() + 6) % 7) * DAY, '00:00');
    const path = pathSteps({ classIds: [DEMO_ALGEBRA2_CLASS, DEMO_ALGEBRA1_CLASS, HONORS_CLASS], studentsOf: (classId) => studentsOf(school, classId), monday, now });
    const tests = practiceTestSteps({ students: studentsOf(school, DEMO_ALGEBRA2_CLASS).filter(({ id }) => !FREE.includes(id)), today: at(now, '00:00'), now });
@@ -111,7 +127,7 @@ index be57b204b5da703af10eeff93e66d77baf81196a..15d1c33c08547d09ad40ca8dab62b86d
    oneAtATime(spans());
    const inClass = { studentsOf: (classId) => studentsOf(school, classId).map((student) => ({ ...school[`grades/${student.id}`], ...student })), today: at(now, '00:00'), classMet };
    // A lesson is closed once late work is; its length, for who has not finished it.
-@@ -226,13 +276,14 @@ export const planDemoWork = ({ school, now }) => {
+@@ -223,13 +273,14 @@ export const planDemoWork = ({ school, now }) => {
    const dayWorked = (student, when) => `${student.id} ${new Date(when).toLocaleDateString('en-CA')}`;
    const worked = new Set([
      ...answers.map(({ student, when }) => dayWorked(student, when)), ...path.map((step) => dayWorked(step.path.student, step.when)), ...tests.map((step) => dayWorked(step.practiceTest.student, step.when)),
@@ -127,7 +143,7 @@ index be57b204b5da703af10eeff93e66d77baf81196a..15d1c33c08547d09ad40ca8dab62b86d
    return { published, today, steps, spans, inClass };
  };
  
-@@ -292,6 +343,7 @@ export const buildDemoWork = async ({ school, now, Timestamp }) => {
+@@ -289,6 +340,7 @@ export const buildDemoWork = async ({ school, now, Timestamp }) => {
      else if (contact) contacts[contact.index] = await records.contact({ db: {}, teacherEmail, contact: contact.entry(when) });
      else await records.contactDone({ db: {}, teacherEmail, contact: contacts[contactDone.index] });
    }); };
@@ -135,7 +151,7 @@ index be57b204b5da703af10eeff93e66d77baf81196a..15d1c33c08547d09ad40ca8dab62b86d
    const requests = [];
    const useRewards = async ({ when, reward, handedOut }) => {
      server.at(when);
-@@ -316,6 +368,7 @@ export const buildDemoWork = async ({ school, now, Timestamp }) => {
+@@ -313,6 +365,7 @@ export const buildDemoWork = async ({ school, now, Timestamp }) => {
        /* eslint-disable no-await-in-loop */
        if (step.goal) await setGoal(step.when, step.goal);
        else if (step.path) pathSessions += (await workPathSession({ server, db: server.db, school, when: step.when, step: step.path, typed, chance: fraction })).sessions;
@@ -145,15 +161,16 @@ index be57b204b5da703af10eeff93e66d77baf81196a..15d1c33c08547d09ad40ca8dab62b86d
        else if (step.reward || step.handedOut) await useRewards(step);
 diff --git a/tests/browser/teacherWorkflow/demoWork/courseTest.js b/tests/browser/teacherWorkflow/demoWork/courseTest.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..cb8b9f4180ce757319274fd8da34f3f4fe4c42ba
+index 0000000000000000000000000000000000000000..55a8b4317b71761b29142116f1a16ae84f50eea1
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/demoWork/courseTest.js
-@@ -0,0 +1,204 @@
+@@ -0,0 +1,205 @@
 +/*
 + * THE DEMO SCHOOL'S COURSE TEST: "DEMO TEST: UNIT 2" (Algebra II, Period 3; slice 7).
 + *
-+ * Every question here was written for the demo school, from the skills of two lessons that class already has there
-+ * (Factoring Polynomials, Radical Expressions). None is in a question bank, and every id begins `demo_test_`. The server
++ * Every question here was written for the demo school, on two of the state standards that class works on there: A2.7E
++ * (factors of polynomials) and A2.7G (radical expressions). None is in a question bank or a lesson, and every id begins
++ * `demo_test_`. The server
 + * (functions/testCycleFunctions.js, as it is) deals them, draws each student's numbers, marks them, plans the Corrections
 + * and the Retest, and holds a Retest's grade at the cap. This file holds the questions and a plan: who sits it, when, and
 + * how often they are right. No mark, stage or grade is written here.
@@ -354,7 +371,7 @@ index 0000000000000000000000000000000000000000..cb8b9f4180ce757319274fd8da34f3f4
 +  };
 +};
 diff --git a/tests/browser/teacherWorkflow/demoWork/school.mjs b/tests/browser/teacherWorkflow/demoWork/school.mjs
-index 0a52c759a704e5f1fd4d5f674b29b30eb60029e9..b8dccccb655ae34cb10bcf0d5a46871de617b485 100644
+index bb70b55501c832e22f60dd193d5c70afb9a12fa5..7f7ff22d12f64f4105a58ce88e247830144bfb01 100644
 --- a/tests/browser/teacherWorkflow/demoWork/school.mjs
 +++ b/tests/browser/teacherWorkflow/demoWork/school.mjs
 @@ -55,6 +55,20 @@ export const plannedSpans = async ({ now }) => {

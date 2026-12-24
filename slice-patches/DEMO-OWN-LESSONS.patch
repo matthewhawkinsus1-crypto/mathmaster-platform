@@ -1,0 +1,735 @@
+diff --git a/tests/browser/teacherWorkflow/demoEveryScreen.mjs b/tests/browser/teacherWorkflow/demoEveryScreen.mjs
+index df2c6e39537407543b9c710393e8b9eabef1cd7b..2178beccdc110d323e676d78271066bda30fd4e7 100644
+--- a/tests/browser/teacherWorkflow/demoEveryScreen.mjs
++++ b/tests/browser/teacherWorkflow/demoEveryScreen.mjs
+@@ -176,7 +176,7 @@ const attempt = async (name, run) => { try { await run(); } catch (error) { empt
+ const press = (scope, label) => scope.locator('a, button').filter({ hasText: new RegExp(`^\\W*${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s*\\(\\d+\\))?\\s*$`) }).first().click({ timeout: 8000 });
+ const chooseLesson = async (page) => {
+   const chooser = page.getByLabel(/^(Gradebook assignment|Assignment)$/).first();
+-  await chooser.selectOption(await chooser.locator('option', { hasText: 'Remainder & Factor Theorems' }).first().getAttribute('value'));
++  await chooser.selectOption(await chooser.locator('option', { hasText: 'Polynomial Division and Zeros' }).first().getAttribute('value'));
+ };
+ 
+ /** What is behind "View Student Work": the first student of an equations lesson, and their page as the dialog draws it. */
+diff --git a/tests/browser/teacherWorkflow/demoOwnLessons.js b/tests/browser/teacherWorkflow/demoOwnLessons.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..630d83233e813ba07da6f8c4fb6f9468b68a8301
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/demoOwnLessons.js
+@@ -0,0 +1,331 @@
++/*
++ * THE DEMO SCHOOL'S OWN LESSONS (the owner, 24 December 2026, Q359: MathMaster writes its own lessons from the state
++ * standards, and no lesson that rests on other people's material is shown to another district).
++ *
++ * Written for the demo school on 24 December 2026, from the text of the state standards and from nothing else: no textbook,
++ * district deck, lesson file, question bank or question family was opened or adapted for them. The standards, in the words
++ * the platform keeps (functions/shared/texasStandards.mjs):
++ *
++ *   Multi-Step Equations               A.5A    Solve linear equations in one variable, including distribution and variables on both sides.
++ *   Powers and Exponents (and Honors)  A.11B   Simplify numeric and algebraic expressions using laws of integral and rational exponents.
++ *   Growth Patterns                    A.12C   Identify terms of arithmetic and geometric sequences represented recursively in function form.
++ *                                      A.12D   Write formulas for the nth term of arithmetic and geometric sequences from several terms.
++ *                                      A.9C    Write exponential functions to model mathematical and real-world growth and decay situations.
++ *   Three Equations, Three Unknowns    A2.3A   Formulate systems of equations, including three linear equations in three variables ...
++ *                                      A2.3B   Solve systems of three linear equations in three variables using Gaussian elimination ...
++ *   Polynomial Division and Zeros      A2.7C   Determine the quotient of a polynomial of degree three or four when divided by a polynomial of degree one or two.
++ *                                      A2.7D   Determine linear factors of polynomial functions of degree three and four using algebraic methods.
++ *   Finding Polynomial Factors         A2.7E   Determine linear and quadratic factors of polynomial expressions of degree three and four ...
++ *   Working with Radicals              A2.7G   Rewrite radical expressions containing variables into equivalent forms.
++ *
++ * Each question is held to its answer, and to three wrong ones a student gives, by the server's own grader
++ * (tests/platform/demoOwnLessons.test.mjs). OWN_WRONG keeps the wrong ones by question: demoWork/answers.js sends them.
++ */
++export const OWN_WRONG = new Map();
++export const OWN_RIGHT = new Map();
++
++const tags = (code, dok) => ({ standard: code, alignments: [{ framework: 'teks', code, role: 'primary' }], dok, difficultyBand: dok + 1 });
++const review = (hint) => ({ headline: hint, reasoning: [hint] });
++const keep = (id, right, wrong) => { if (OWN_RIGHT.has(id) || wrong.length !== 3) throw new Error(`Own lessons: ${id}`); OWN_RIGHT.set(id, String(right)); OWN_WRONG.set(id, wrong.map(String)); };
++/** One number, typed. */
++const number = (id, code, dok, prompt, answer, wrong, hint) => {
++  keep(id, answer, wrong);
++  return { questionId: id, ...tags(code, dok), studentActions: ['multipleResponses'], prompt, responses: [{ id: 'answer', label: 'Your number', answer: String(answer), inputProfile: 'number' }], hints: [hint], solutionReview: review(hint) };
++};
++/** One expression in x, typed. */
++const expression = (id, code, dok, prompt, answer, wrong, hint) => {
++  keep(id, answer, wrong);
++  return { questionId: id, ...tags(code, dok), studentActions: ['multipleResponses'], prompt, responses: [{ id: 'answer', label: 'Your expression', answer, inputProfile: 'expression' }], hints: [hint], solutionReview: review(hint) };
++};
++const choice = (id, code, dok, prompt, answer, others, hint) => {
++  keep(id, answer, others);
++  return { questionId: id, ...tags(code, dok), studentActions: ['multipleResponses'], prompt, responses: [{ id: 'answer', label: 'Choose one', type: 'choice', inputProfile: 'choice', options: [answer, ...others].sort(), answer }], hints: [hint], solutionReview: review(hint) };
++};
++const int = (min, max) => ({ type: 'int', min, max });
++/** One number, typed; each student has numbers of their own. `right` is the name of a parameter or a worked value. */
++const drawn = (id, code, dok, prompt, parameters, derived, right, hint) => ({
++  questionId: id, ...tags(code, dok), studentActions: ['multipleResponses'], prompt, responses: [{ id: 'answer', label: 'Your number', answer: `{{${right}}}`, inputProfile: 'number' }], hints: [hint], solutionReview: review(hint),
++  generator: { parameters, derived, constraints: [] }, questionFamily: { scope: 'assignment' },
++});
++/** One equation, on the step-by-step board. */
++const steps = (id, dok, equation, answer, hint) => {
++  OWN_RIGHT.set(id, String(answer));
++  return { questionId: id, ...tags('A.5A', dok), studentActions: ['solveStepByStep'], prompt: `Use the board to solve $${equation}$. Show each step you take.`, equation, workspaceDifficulty: 3, hints: [hint] };
++};
++const lesson = (title, courseId, parts) => Object.freeze({
++  schemaVersion: 5,
++  assignment: { title, courseId, instructionalPurpose: 'lesson', gradingPurpose: 'classwork' },
++  sections: [['warmup', 'Warm-Up'], ['classwork', 'Classwork'], ['practice', 'Practice'], ['dol', 'Exit Ticket']].map(([role, name]) => ({
++    id: role, role, title: name, feedbackMode: role === 'dol' ? 'afterAssignmentSubmit' : 'immediate', hintsAllowed: role !== 'dol', attemptsAllowed: role === 'dol' ? 1 : 3, questions: parts[role],
++  })),
++});
++
++// ---------------------------------------------------------------- Algebra I
++export const MULTI_STEP_EQUATIONS = lesson('Multi-Step Equations', 'algebra1', {
++  warmup: [
++    number('own-mse-w1', 'A.5A', 1, 'Solve $x + 9 = 4$.', -5, [5, 13, -13], 'Take 9 away from both sides.'),
++    number('own-mse-w2', 'A.5A', 1, 'Solve $-3x = 21$.', -7, [7, 24, -63], 'Divide both sides by −3.'),
++    number('own-mse-w3', 'A.5A', 1, '$2(x + 4) = 2x + k$ for every $x$. What number is $k$?', 8, [4, 6, 2], 'The 2 multiplies both terms in the parentheses.'),
++  ],
++  classwork: [
++    steps('own-mse-c1', 2, '5x - 3 = 2x + 9', 4, 'Get the x terms on one side first.'),
++    steps('own-mse-c2', 2, '3(x + 2) = 21', 5, 'Multiply out the parentheses, or divide both sides by 3.'),
++    choice('own-mse-c3', 'A.5A', 2, 'How many numbers make $4x + 7 = 4x - 1$ true?', 'None', ['One', 'Two', 'Every number'], 'Take 4x from both sides. What is left?'),
++    steps('own-mse-c4', 2, '2(3x - 1) = 4x + 10', 6, 'Multiply out the parentheses first.'),
++    number('own-mse-c5', 'A.5A', 3, 'One gym costs \\$25 to join and \\$15 a month. Another costs \\$10 to join and \\$20 a month. After how many months have they cost the same?', 3, [7, 5, 1], 'Write the cost of each after m months, and set the two equal.'),
++  ],
++  practice: [
++    steps('own-mse-p1', 2, '7x + 4 = 3x + 24', 5, 'Get the x terms on one side first.'),
++    steps('own-mse-p2', 2, '4(x - 5) = 2x', 10, 'Multiply out the parentheses first.'),
++    number('own-mse-p3', 'A.5A', 2, 'Half of a number, plus 6, is 11. What is the number?', 10, [5, 34, 22], 'Undo the 6 first, and then undo the half.'),
++    choice('own-mse-p4', 'A.5A', 2, 'How many numbers make $3(2x + 1) = 6x + 3$ true?', 'Every number', ['None', 'One', 'Three'], 'Multiply out the left side and compare the two sides.'),
++  ],
++  dol: [
++    steps('own-mse-d1', 2, '6x - 8 = 2x + 12', 5, ''),
++    number('own-mse-d2', 'A.5A', 2, 'Solve $5(x - 1) = 3x + 9$.', 7, [5, 2, 4], 'Multiply both terms by 5.'),
++  ],
++});
++
++export const POWERS_AND_EXPONENTS = lesson('Powers and Exponents', 'algebra1', {
++  warmup: [
++    number('own-pow-w1', 'A.11B', 1, '$2^3 \\cdot 2^2 = 2^n$. What number is $n$?', 5, [6, 1, 4], 'Count how many 2s are multiplied together.'),
++    number('own-pow-w2', 'A.11B', 1, 'What is $5^2$?', 25, [10, 7, 52], 'It is 5 times 5.'),
++    drawn('own-pow-w3', 'A.11B', 1, '$x^{ {{a}} } \\cdot x^{ {{b}} } = x^n$. What number is $n$?', { a: int(3, 7), b: int(2, 6) }, { s: 'a+b' }, 's', 'Count how many x are multiplied together.'),
++  ],
++  classwork: [
++    number('own-pow-c1', 'A.11B', 2, '$(y^4)^3 = y^n$. What number is $n$?', 12, [7, 64, 1], 'Write y⁴ three times, multiplied together.'),
++    number('own-pow-c2', 'A.11B', 2, 'For $m \\ne 0$, $\\dfrac{m^9}{m^4} = m^n$. What number is $n$?', 5, [13, 36, -5], 'Four of the m on top cancel.'),
++    number('own-pow-c3', 'A.11B', 1, 'What is $7^0$?', 1, [0, 7, 70], 'What is 7² divided by 7²?'),
++    number('own-pow-c4', 'A.11B', 2, '$3^{-2} = \\dfrac{1}{k}$. What number is $k$?', 9, [-9, 6, -6], 'A negative exponent means one over the power.'),
++    number('own-pow-c5', 'A.11B', 2, '$(2x^3)^4 = kx^{12}$ for every $x$. What number is $k$?', 16, [8, 2, 6], 'The 2 is raised to the fourth power too.'),
++    number('own-pow-c6', 'A.11B', 3, 'A cube has edges $4a^2$ inches long. Its volume is $ka^6$ cubic inches. What number is $k$?', 64, [12, 4, 16], 'The volume of a cube is its edge to the third power.'),
++    number('own-pow-c7', 'A.11B', 3, 'For $x \\ne 0$, $\\dfrac{6x^5}{2x^{-1}} = 3x^n$. What number is $n$?', 6, [4, -5, 5], 'Take the exponent below from the exponent above. Watch the sign.'),
++  ],
++  practice: [
++    drawn('own-pow-p1', 'A.11B', 2, '$(x^{ {{a}} })^{ {{b}} } = x^n$. What number is $n$?', { a: int(3, 6), b: int(2, 5) }, { p: 'a*b' }, 'p', 'How many groups of that many x are there?'),
++    drawn('own-pow-p2', 'A.11B', 2, 'For $x \\ne 0$, $\\dfrac{x^{ {{a}} }}{x^{ {{b}} }} = x^n$. What number is $n$?', { a: int(8, 15), b: int(2, 6) }, { d: 'a-b' }, 'd', 'Some of the x on top cancel.'),
++    number('own-pow-p3', 'A.11B', 2, '$5^{-1} + 5^{-1} = \\dfrac{k}{5}$. What number is $k$?', 2, [10, -2, 25], 'Write each one as a fraction first.'),
++    number('own-pow-p4', 'A.11B', 1, 'What is $16^{1/2}$?', 4, [8, 32, 2], 'Which positive number times itself is 16?'),
++    number('own-pow-p5', 'A.11B', 2, 'What is $27^{1/3}$?', 3, [9, 81, 24], 'Which number, used three times, multiplies to 27?'),
++    number('own-pow-p6', 'A.11B', 2, 'For $x \\ge 0$, $x^{1/2} \\cdot x^{1/2} = x^n$. What number is $n$?', 1, [0.25, 0.5, 2], 'Add the exponents.'),
++    number('own-pow-p7', 'A.11B', 2, '$(3ab^2)^2 = 9a^2b^n$. What number is $n$?', 4, [2, 3, 0], 'The b² is squared too.'),
++    choice('own-pow-p8', 'A.11B', 2, 'Which is equal to $x^{-3}$ when $x \\ne 0$?', '$\\frac{1}{x^3}$', ['$-x^3$', '$-3x$', '$x^3$'], 'A negative exponent does not make the value negative.'),
++  ],
++  dol: [
++    drawn('own-pow-d1', 'A.11B', 1, '$t^{ {{a}} } \\cdot t^{ {{b}} } = t^n$. What number is $n$?', { a: int(4, 9), b: int(3, 7) }, { s: 'a+b' }, 's', 'Add the exponents.'),
++    number('own-pow-d2', 'A.11B', 2, 'For $k \\ne 0$, $\\dfrac{(k^2)^5}{k^3} = k^n$. What number is $n$?', 7, [4, 13, 30], 'Work out the top first.'),
++    number('own-pow-d3', 'A.11B', 2, 'What is $8^{2/3}$?', 4, [16, 6, 2], 'Take the cube root first, and then square it.'),
++  ],
++});
++
++export const POWERS_AND_EXPONENTS_HONORS = lesson('Powers and Exponents, Honors', 'algebra1', {
++  warmup: [
++    number('own-pwh-w1', 'A.11B', 2, '$3^4 \\cdot 3^{-1} = 3^n$. What number is $n$?', 3, [5, -4, 4], 'Add the exponents.'),
++    drawn('own-pwh-w2', 'A.11B', 1, '$a^{ {{m}} } \\cdot a^{ {{k}} } = a^n$. What number is $n$?', { m: int(5, 11), k: int(4, 9) }, { s: 'm+k' }, 's', 'Add the exponents.'),
++    number('own-pwh-w3', 'A.11B', 2, '$10^{-2} = \\dfrac{1}{k}$. What number is $k$?', 100, [20, -100, 0.01], 'A negative exponent means one over the power.'),
++  ],
++  classwork: [
++    number('own-pwh-c1', 'A.11B', 2, 'For $x \\ne 0$, $(x^{-2})^{-5} = x^n$. What number is $n$?', 10, [-7, -10, 7], 'Multiply the exponents. Watch both signs.'),
++    number('own-pwh-c2', 'A.11B', 2, 'For $a \\ne 0$, $\\dfrac{a^{-3}}{a^{-8}} = a^n$. What number is $n$?', 5, [-11, -5, 11], 'Take away the exponent below, sign and all.'),
++    number('own-pwh-c3', 'A.11B', 2, '$\\left(\\dfrac{2}{3}\\right)^{-2} = \\dfrac{k}{4}$. What number is $k$?', 9, [4, -9, 6], 'Turn the fraction over, and then square it.'),
++    number('own-pwh-c4', 'A.11B', 3, 'What is $32^{3/5}$?', 8, [2, 6, 96], 'Take the fifth root first.'),
++    number('own-pwh-c5', 'A.11B', 3, 'For $x \\ge 0$, $\\sqrt{x} \\cdot \\sqrt[3]{x} = x^{n/6}$. What number is $n$?', 5, [1, 2, 6], 'Write each root as an exponent with 6 below.'),
++    number('own-pwh-c6', 'A.11B', 3, 'For $x > 0$, $(4x^6)^{1/2} \\cdot x^{-1} = 2x^n$. What number is $n$?', 2, [5, -3, 3], 'Take the square root first.'),
++    number('own-pwh-c7', 'A.11B', 3, '$2^{x + 3} = k \\cdot 2^x$ for every $x$. What number is $k$?', 8, [3, 6, 11], 'Split the power into two factors.'),
++  ],
++  practice: [
++    drawn('own-pwh-p1', 'A.11B', 2, '$(b^{ {{a}} })^{ {{c}} } = b^n$. What number is $n$?', { a: int(4, 9), c: int(3, 6) }, { p: 'a*c' }, 'p', 'Multiply the exponents.'),
++    drawn('own-pwh-p2', 'A.11B', 2, 'For $x \\ne 0$, $\\dfrac{x^{ {{a}} }}{x^{ -{{b}} }} = x^n$. What number is $n$?', { a: int(3, 9), b: int(2, 7) }, { s: 'a+b' }, 's', 'Taking away a negative is the same as adding.'),
++    number('own-pwh-p3', 'A.11B', 2, 'What is $81^{3/4}$?', 27, [243, 9, 61], 'Take the fourth root first.'),
++    number('own-pwh-p4', 'A.11B', 3, 'For $x \\ge 0$, $x^{2/3} \\cdot x^{5/6} = x^{n/2}$. What number is $n$?', 3, [7, 9, 5], 'Add the fractions, and write the sum in halves.'),
++    number('own-pwh-p5', 'A.11B', 3, 'For $m \\ne 0$, $\\dfrac{(2m^2)^3}{4m} = 2m^n$. What number is $n$?', 5, [6, 7, 4], 'Work out the top first.'),
++    number('own-pwh-p6', 'A.11B', 3, '$9^x = 3^8$. What number is $x$?', 4, [8, 16, 3], 'Write 9 as a power of 3.'),
++    number('own-pwh-p7', 'A.11B', 2, 'When $a = 2$ and $b = 6$, $a^{-1} + b^{-1} = \\dfrac{k}{3}$. What number is $k$?', 2, [1, 8, 4], 'Write each one as a fraction. Then add.'),
++    number('own-pwh-p8', 'A.11B', 2, '$5^n = \\dfrac{1}{125}$. What number is $n$?', -3, [3, -25, 25], 'Which power of 5 is 125?'),
++    number('own-pwh-p9', 'A.11B', 1, 'What is $\\dfrac{6^{20}}{6^{18}}$?', 36, [12, 1, 2], 'Most of the 6s cancel.'),
++    number('own-pwh-p10', 'A.11B', 2, 'A square field has sides of $3 \\cdot 10^4$ feet. Its area is $k \\cdot 10^8$ square feet. What number is $k$?', 9, [6, 3, 90], 'Square both the 3 and the power of ten.'),
++  ],
++  dol: [
++    drawn('own-pwh-d1', 'A.11B', 1, '$c^{ {{a}} } \\cdot c^{ {{b}} } = c^n$. What number is $n$?', { a: int(6, 12), b: int(4, 9) }, { s: 'a+b' }, 's', 'Add the exponents.'),
++    number('own-pwh-d2', 'A.11B', 2, '$16^{-1/2} = \\dfrac{1}{k}$. What number is $k$?', 4, [8, -4, -8], 'Take the square root, and then one over it.'),
++    number('own-pwh-d3', 'A.11B', 2, 'For $x \\ge 0$, $(x^{1/2}y^3)^4 = x^2y^n$. What number is $n$?', 12, [7, 3, 81], 'Every exponent inside is multiplied by 4.'),
++  ],
++});
++
++export const GROWTH_PATTERNS = lesson('Growth Patterns', 'algebra1', {
++  warmup: [
++    number('own-gro-w1', 'A.12D', 1, 'A pattern begins 5, 10, 20, 40. Each number is twice the one before. What comes next?', 80, [50, 60, 45], 'Double the last number.'),
++    number('own-gro-w2', 'A.12C', 1, 'The first number of a pattern is 2. Each number is 3 times the one before. What is the fourth number?', 54, [11, 18, 162], 'Write the numbers out, one at a time.'),
++    drawn('own-gro-w3', 'A.12C', 1, 'The first number of a pattern is ${{a}}$. Each number is ${{d}}$ more than the one before. What is the fifth number?', { a: int(3, 12), d: int(4, 9) }, { t: 'a+4*d' }, 't', 'From the first number to the fifth there are four steps.'),
++  ],
++  classwork: [
++    number('own-gro-c1', 'A.12D', 1, 'In the pattern 6, 18, 54, each number is the one before times the same number. What is that number?', 3, [12, 6, 36], 'Divide a number by the one before it.'),
++    number('own-gro-c2', 'A.12C', 2, '$a_1 = 4$ and $a_n = 2a_{n-1}$. What is $a_5$?', 64, [12, 32, 128], 'Find a₂, a₃ and a₄ on the way.'),
++    number('own-gro-c3', 'A.12D', 2, 'The pattern 7, 14, 28, 56 has the rule $a_n = 7 \\cdot r^{n-1}$. What number is $r$?', 2, [7, 14, 28], 'What is each number multiplied by?'),
++    number('own-gro-c4', 'A.12C', 2, '$f(1) = 80$ and $f(n) = \\frac{1}{2} \\cdot f(n - 1)$. What is $f(4)$?', 10, [5, 20, 78], 'Halve three times.'),
++    number('own-gro-c5', 'A.9C', 2, 'Savings of \\$200 grow by 10% each year. After $x$ years they are $200 \\cdot b^x$ dollars. What number is $b$?', 1.1, [0.1, 10, 1.01], 'Each year the savings keep all they had and gain a tenth.'),
++    number('own-gro-c6', 'A.9C', 3, 'A phone costs \\$640. Each year it loses a quarter of its value. What is it worth, in dollars, after 2 years?', 360, [320, 590, 480], 'After one year three quarters of the value is left.'),
++  ],
++  practice: [
++    drawn('own-gro-p1', 'A.12C', 2, '$a_1 = {{a}}$ and $a_n = {{r}}a_{n-1}$. What is $a_4$?', { a: int(2, 6), r: int(2, 5) }, { t: 'a*r*r*r' }, 't', 'Multiply three times.'),
++    number('own-gro-p2', 'A.12D', 3, 'The pattern 3, 12, 48 goes on in the same way, each number a fixed number of times the one before. What is the sixth number?', 3072, [12288, 768, 63], 'The rule is 3 times 4 to the power n − 1.'),
++    choice('own-gro-p3', 'A.12D', 1, 'In which pattern is each number the one before times the same number?', '2, 6, 18, 54', ['2, 6, 10, 14', '1, 4, 9, 16', '5, 4, 3, 2'], 'Divide each number by the one before it.'),
++    number('own-gro-p4', 'A.12D', 2, 'The pattern 9, 13, 17, 21 has the rule $a_n = 4n + b$. What number is $b$?', 5, [9, 13, 4], 'Put in n = 1.'),
++    number('own-gro-p5', 'A.9C', 2, 'A dish holds 50 bacteria. The number doubles every hour. How many are there after 5 hours?', 1600, [500, 800, 250], 'Double five times.'),
++    number('own-gro-p6', 'A.12C', 2, '$a_1 = 1000$ and $a_n = \\dfrac{a_{n-1}}{10}$. What is $a_4$?', 1, [10, 100, 0.1], 'Divide by 10 three times.'),
++  ],
++  dol: [
++    drawn('own-gro-d1', 'A.12C', 2, '$f(1) = {{a}}$ and $f(n) = {{r}} \\cdot f(n - 1)$. What is $f(3)$?', { a: int(3, 9), r: int(3, 6) }, { t: 'a*r*r' }, 't', 'Multiply twice.'),
++    number('own-gro-d2', 'A.12D', 2, '$a_n = 5 \\cdot 3^{n-1}$. What is $a_3$?', 45, [135, 30, 15], 'Work out the power first.'),
++    number('own-gro-d3', 'A.9C', 2, 'A town has 1,200 people. Every ten years the number falls by half. How many people are there after 30 years?', 150, [300, 600, 400], 'Halve three times.'),
++  ],
++});
++
++// --------------------------------------------------------------- Algebra II
++const planes = (id, code, dok, prompt, equations, answer, others, hint) => {
++  keep(id, answer, others);
++  return { questionId: id, ...tags(code, dok), type: 'systemsWorkspace', mode: 'spatial', studentActions: ['connectRepresentations'], equations, variables: ['x', 'y', 'z'], spatialModel: { kind: 'threePlanes' }, prompt, answerFields: [{ id: 'answer', type: 'choice', inputProfile: 'choice', label: 'Choose one', options: [answer, ...others].sort(), answer }], hints: [hint] };
++};
++/** The solutions of the systems, for whoever answers them (demoSchoolAlgebraTwo.js; the server's grader checks each). */
++export const OWN_SYSTEMS = {};
++const system = (id, dok, prompt, equations, solution, hint) => {
++  OWN_SYSTEMS[id] = solution;
++  return { questionId: id, ...tags('A2.3B', dok), type: 'systemsWorkspace', mode: 'algebraic', method: 'elimination', studentActions: ['solveSystem'], equations, variables: Object.keys(solution), requireVerification: true, prompt, hints: [hint] };
++};
++const TODAY = ['x + y + z = 4', '2x - y + z = 0', 'x + 2y - z = 9'];
++const LAST = ['x - y + z = 2', 'x + y - z = 4', '2x + y + z = 13'];
++export const THREE_UNKNOWNS = lesson('Three Equations, Three Unknowns', 'algebra2', {
++  warmup: [
++    system('own-sys-w1', 1, 'Two numbers add to 9, and one is 5 more than the other. Solve the system for both, and check them in each equation.', ['x + y = 9', 'x - y = 5'], { x: 7, y: 2 }, 'Add the two equations.'),
++    system('own-sys-w2', 2, 'Solve the system. One letter cancels as it stands. Check your pair in both equations.', ['3x + 2y = 4', 'x - 2y = 12'], { x: 4, y: -4 }, 'Look at the y terms.'),
++  ],
++  classwork: [
++    planes('own-sys-c1', 'A2.3A', 2, 'Each equation is one plane. Turn the model, and hide and show the planes. What would a solution of all three equations be?', TODAY, 'A point that is on all three planes', ['A point that is on any one plane', 'A line where two of the planes cross', 'The place where a plane crosses the x-axis'], 'A point is on a plane when it makes that equation true.'),
++    system('own-sys-c2', 3, 'Now solve that system by elimination. Pick a letter, and get rid of it from two different pairs of equations. Solve the two equations that are left, find the third letter, and check all three equations.', TODAY, { x: 2, y: 3, z: -1 }, 'Adding the first and third equations gets rid of z. So does adding the second and third.'),
++    planes('own-sys-c3', 'A2.3B', 2, 'Look at the model again. You found x = 2, y = 3 and z = −1. Where is that in the model?', TODAY, 'At the one point all three planes share', ['Where only the first two planes cross', 'At the corner of the box', 'Nowhere, because it is three numbers'], 'The three numbers make every one of the equations true.'),
++  ],
++  practice: [
++    system('own-sys-p1', 2, 'Solve the system by elimination. Check your answer in all three equations.', ['x + y + z = 6', 'x - y + 2z = 5', '2x + y - z = 1'], { x: 1, y: 2, z: 3 }, 'y is the easiest letter to cancel.'),
++    system('own-sys-p2', 2, 'The third number is twice the first. Use that to solve the system, and check all three equations.', ['2x - z = 0', 'x + y + z = 11', '-x + y + z = 7'], { x: 2, y: 5, z: 4 }, 'Take the third equation from the second.'),
++    system('own-sys-p3', 3, 'Here you must multiply an equation before a letter will cancel. Solve the system, and check all three equations.', ['2x + 3y + z = 1', '3x - 2y + 2z = 15', '4x + y - 3z = 7'], { x: 3, y: -2, z: 1 }, 'Multiply the first equation by 2, and by 3, to cancel z.'),
++    planes('own-sys-p4', 'A2.3B', 3, 'Turn this model. How many points are on all three planes?', ['x + y + z = 2', 'x + y + z = 6', 'x - y + z = 0'], 'None, because two of the planes never meet', ['One', 'Every point on one line', 'Every point on one plane'], 'Compare the first two equations.'),
++    system('own-sys-p5', 3, 'A snack box holds x granola bars, y apples and z juices, 12 things in all. The other two equations are its cost and its weight. How many of each are there? Check all three equations.', ['x + y + z = 12', 'x + 2y + 3z = 22', '5x - y - z = 12'], { x: 4, y: 6, z: 2 }, 'Add the first and third equations.'),
++    system('own-sys-p6', 2, 'Two unknowns again: solve the system, and check both equations.', ['2x + y = 13', 'x - 3y = -4'], { x: 5, y: 3 }, 'Multiply the first equation by 3.'),
++  ],
++  dol: [
++    system('own-sys-d1', 2, 'Solve the system on your own, and check all three equations.', LAST, { x: 3, y: 4, z: 3 }, ''),
++    planes('own-sys-d2', 'A2.3A', 2, 'The model shows the system you have just solved. What do the three coordinates of the shared point do?', LAST, 'They make all three equations true at once', ['Each one makes a different equation true', 'They make the first equation true and no other', 'They add to zero'], ''),
++  ],
++});
++
++const divide = (id, code, dok, prompt, dividend, root, ask, hint) => ({ questionId: id, ...tags(code, dok), studentActions: ['syntheticDivision'], prompt, polynomial: { dividend, candidateRoot: root, ask }, hints: [hint] });
++const divideDrawn = (id, code, dok, prompt, dividend, root, ask, parameters, derived, hint) => ({ ...divide(id, code, dok, prompt, dividend, root, ask, hint), generator: { parameters, derived, constraints: [] }, questionFamily: { scope: 'assignment' } });
++export const POLYNOMIAL_DIVISION = lesson('Polynomial Division and Zeros', 'algebra2', {
++  warmup: [
++    drawn('own-div-w1', 'A2.7D', 1, 'Put {{r}} in place of $x$ in $x^2 + {{b}}x - {{c}}$. What number do you get?', { r: int(2, 5), b: int(3, 7), c: int(1, 5) }, { v: 'r*r+b*r-c' }, 'v', 'Put the number in for every x. Square before you add.'),
++    { questionId: 'own-div-w2', ...tags('A2.7D', 1), studentActions: ['factorPolynomial'], prompt: 'Write the quadratic as two factors, $(x + p)(x + q)$.', polynomial: { coefficients: [1, '{{s}}', '{{p}}'] }, hints: ['Which two numbers multiply to the last term and add to the middle one?'], generator: { parameters: { m: int(2, 5), n: int(6, 9) }, derived: { s: 'm+n', p: 'm*n' }, constraints: [] }, questionFamily: { scope: 'assignment' } },
++    drawn('own-div-w3', 'A2.7C', 1, '${{k}}$ goes into ${{n}}$ exactly ${{q}}$ whole times. How much is left over?', { k: int(6, 9), q: int(11, 19), r: int(1, 5) }, { n: 'k*q+r' }, 'r', 'Multiply back, and see what is left over.'),
++  ],
++  classwork: [
++    divide('own-div-c1', 'A2.7D', 2, 'Divide by $x + 2$. Is $x + 2$ a factor?', [1, 9, 14], -2, ['value', 'factor'], 'x + 2 is zero when x is −2. That is the number for the box.'),
++    divide('own-div-c2', 'A2.7C', 2, 'Divide by $x - 2$. Give the quotient and the remainder.', [3, -10, 11], 2, ['quotient', 'value'], 'Bring down the 3, multiply by the number in the box, and add.'),
++    divide('own-div-c3', 'A2.7C', 2, 'Divide by $x - 3$. Give the quotient. Is $x - 3$ a factor?', [2, 1, -25, 12], 3, ['quotient', 'factor'], 'The quotient begins one power lower.'),
++    number('own-div-c4', 'A2.7D', 1, 'A student sets up synthetic division for the divisor $x - 4$, and writes $-4$ in the box. Which number belongs there?', 4, [-4, 0, 1], 'What makes x − 4 zero?'),
++    divide('own-div-c5', 'A2.7C', 3, 'One power is missing here. Divide by $x + 4$. What is the remainder?', [1, 0, -12, 5], -4, ['value'], 'The missing power needs a 0 of its own.'),
++    number('own-div-c6', 'A2.7D', 2, 'Divide $p(x) = x^3 - 5x + 6$ by $x - 2$. What remainder is left?', 4, [24, 8, 0], 'The remainder is p(2).'),
++    number('own-div-c7', 'A2.7D', 2, 'Dividing $q(x)$ by $x + 3$ leaves nothing over. For which number $x$ must $q(x)$ be zero?', -3, [3, 0, 9], 'What makes x + 3 zero?'),
++    number('own-div-c8', 'A2.7D', 3, 'Dividing $x^3 + kx - 10$ by $x - 2$ leaves nothing over. What number is $k$?', 1, [-1, 5, 9], 'The polynomial is 0 when x is 2.'),
++    divide('own-div-c9', 'A2.7C', 2, 'Divide by $x - 5$. Give the quotient. Is $x - 5$ a factor?', [1, -2, -19, 20], 5, ['quotient', 'factor'], 'Each number under the line is a sum.'),
++    divide('own-div-c10', 'A2.7C', 2, 'Divide by $x - 1$. Give the quotient. Is $x - 1$ a factor?', [4, 0, -7, 3], 1, ['quotient', 'factor'], 'There is no x² term, and its 0 is there to say so.'),
++    number('own-div-c11', 'A2.7D', 3, '$x^3 - 2x^2 - 19x + 20$ is zero when $x$ is 5, when $x$ is 1, and at one more number. Which number?', -4, [4, 20, -5], 'Divide by x − 5, and factor what is left.'),
++  ],
++  practice: [
++    divideDrawn('own-div-p1', 'A2.7C', 2, 'Divide. What is the remainder?', [1, '{{b}}', '{{c}}', '{{d}}'], '{{r}}', ['value'], { r: int(2, 4), b: int(1, 5), c: int(1, 6), d: int(1, 9) }, {}, 'Bring down, multiply, add, and again.'),
++    divide('own-div-p2', 'A2.7C', 2, 'Divide by $x - 3$. Give the quotient. Is $x - 3$ a factor?', [2, -3, -11, 6], 3, ['quotient', 'factor'], 'The quotient begins one power lower.'),
++    { questionId: 'own-div-p3', ...tags('A2.7D', 2), studentActions: ['factorPolynomial'], mode: 'factorZero', prompt: 'Find the value of the polynomial at the number shown. Then say whether it gives a factor.', polynomial: { coefficients: [1, '{{b}}', '{{c}}', '{{d}}'], candidateRoot: '{{r}}' }, hints: ['It gives a factor only when the value is 0.'], generator: { parameters: { r: int(1, 3), b: int(1, 4), c: int(1, 5), d: int(2, 9) }, derived: {}, constraints: [] }, questionFamily: { scope: 'assignment' } },
++    divideDrawn('own-div-p4', 'A2.7C', 2, 'Divide. It comes out with nothing left over. What is the quotient?', [1, '{{b}}', '{{c}}', '{{d}}'], '{{r}}', ['quotient'], { r: int(2, 5), u: int(6, 9), v: int(1, 4) }, { b: 'u-r', c: 'v-r*u', d: '-r*v' }, 'The quotient begins with x².'),
++    number('own-div-p5', 'A2.7D', 1, '$p(x) = 2x^3 - x^2 + 4$. What is $p(-1)$?', 1, [5, 3, 7], '(−1)³ is −1, and (−1)² is 1.'),
++    expression('own-div-p6', 'A2.7C', 2, 'Dividing $x^2 + 6x + 11$ by $x + 2$ leaves 3 over. What is the quotient?', 'x+4', ['x+8', 'x-4', 'x+3'], 'Take 3 away first. What is left divides evenly.'),
++    number('own-div-p7', 'A2.7D', 3, 'Dividing $x^3 - kx + 2$ by $x - 1$ leaves $-4$ over. What number is $k$?', 7, [-7, -1, 1], 'Put 1 in for x. That is the remainder.'),
++    number('own-div-p8', 'A2.7D', 2, '$p(x) = x^3 - 2x^2 - 5x + 6$. For how many of the numbers $-2$, $2$ and $3$ is $p(x)$ equal to zero?', 2, [1, 3, 0], 'Try each number in turn.'),
++    drawn('own-div-p9', 'A2.7C', 1, '$x + {{m}}$ divides $x^2 + {{s}}x + {{p}}$ with nothing left over. The quotient is $x + c$. What number is $c$?', { m: int(2, 6), c: int(7, 11) }, { s: 'm+c', p: 'm*c' }, 'c', 'Divide the last term by the last term.'),
++    expression('own-div-p10', 'A2.7C', 3, 'A box is $x + 2$ inches high and holds $x^3 + 9x^2 + 26x + 24$ cubic inches. What is the area of its base, in square inches?', 'x^2+7x+12', ['x^2+11x+48', 'x^2+7x-12', 'x^2+9x+12'], 'The area of the base is the volume divided by the height.'),
++    expression('own-div-p11', 'A2.7D', 2, 'A rectangle has an area of $x^2 + 7x + 12$ square inches. One side is $x + 3$ inches. How long is the other side, in inches?', 'x+4', ['x+9', 'x-4', 'x+12'], 'Factor the area.'),
++    divide('own-div-p12', 'A2.7C', 2, 'Divide by $x + 2$. What is the remainder?', [1, 6, 0, -9], -2, ['value'], 'The number for the box is −2.'),
++    number('own-div-p13', 'A2.7D', 3, 'Dividing $p(x)$ by $x - 6$ gives $x + 1$, with 4 left over. What is $p(6)$?', 4, [46, 7, 0], 'At x = 6 the divisor is zero.'),
++  ],
++  dol: [
++    divideDrawn('own-div-d1', 'A2.7C', 2, 'Divide. What is the remainder? Is the divisor a factor?', [1, '{{b}}', '{{c}}', '{{d}}'], '{{r}}', ['value', 'factor'], { r: int(2, 4), b: int(1, 4), c: int(1, 5), d: int(2, 9) }, {}, 'The divisor is a factor only when nothing is left.'),
++    drawn('own-div-d2', 'A2.7D', 2, 'Divide $x^2 + {{b}}x + {{c}}$ by $x - {{r}}$. What remainder is left?', { r: int(2, 6), b: int(2, 6), c: int(3, 9) }, { v: 'r*r+b*r+c' }, 'v', 'It is the value when the divisor is zero.'),
++  ],
++});
++
++export const POLYNOMIAL_FACTORS = lesson('Finding Polynomial Factors', 'algebra2', {
++  warmup: [
++    number('own-fac-w1', 'A2.7E', 1, 'The largest thing that divides both $12x^3$ and $18x^2$ is $6x^n$. What number is $n$?', 2, [3, 5, 1], 'How many x do both terms have?'),
++    drawn('own-fac-w2', 'A2.7E', 1, '$(x + {{m}})(x + {{n}}) = x^2 + bx + {{p}}$. What number is $b$?', { m: int(2, 6), n: int(7, 11) }, { p: 'm*n', s: 'm+n' }, 's', 'Multiply it out, and add the two x terms.'),
++    number('own-fac-w3', 'A2.7E', 1, '$x^2 - 49$ has two factors. One is $x + 7$, and the other is $x - k$. What number is $k$?', 7, [49, 42, 14], 'The two x terms must cancel.'),
++  ],
++  classwork: [
++    number('own-fac-c1', 'A2.7E', 2, '$x^3 + 8 = (x + 2)(x^2 - 2x + k)$. What number is $k$?', 4, [2, 8, -4], 'The last terms multiply to 8.'),
++    number('own-fac-c2', 'A2.7E', 2, '$x^3 - 27 = (x - 3)(x^2 + bx + 9)$. What number is $b$?', 3, [-3, 6, 0], 'The x² terms must cancel.'),
++    number('own-fac-c3', 'A2.7E', 3, '$8x^3 + 1 = (2x + 1)(4x^2 - bx + 1)$. What number is $b$?', 2, [4, 1, -2], 'The x² terms must cancel.'),
++    number('own-fac-c4', 'A2.7E', 2, 'Group the terms in pairs: $x^3 + 5x^2 + 2x + 10 = (x + 5)(x^2 + k)$. What number is $k$?', 2, [5, 10, -2], 'What do 2x and 10 have in common?'),
++    number('own-fac-c5', 'A2.7E', 2, 'Group the terms in pairs: $2x^3 - 6x^2 + 3x - 9 = (x - 3)(2x^2 + k)$. What number is $k$?', 3, [-3, 9, 6], 'What do 3x and 9 have in common?'),
++    number('own-fac-c6', 'A2.7E', 2, '$x^3 - 4x = x(x - 2)(x + k)$. What number is $k$?', 2, [4, -2, 0], 'Take out the x first.'),
++    number('own-fac-c7', 'A2.7E', 3, '$x^4 - 16 = (x^2 + 4)(x - 2)(x + k)$. What number is $k$?', 2, [4, -2, 8], 'It is a difference of two squares, twice.'),
++    number('own-fac-c8', 'A2.7E', 3, '$x^4 + 5x^2 + 6 = (x^2 + 2)(x^2 + k)$. What number is $k$?', 3, [4, 6, 5], 'Read it as a quadratic in x².'),
++    number('own-fac-c9', 'A2.7E', 2, '$3x^3 + 12x^2 + 9x = 3x(x + 1)(x + k)$. What number is $k$?', 3, [9, 4, 1], 'Take out 3x first.'),
++  ],
++  practice: [
++    number('own-fac-p1', 'A2.7E', 2, '$x^3 - 125 = (x - 5)(x^2 + 5x + k)$. What number is $k$?', 25, [-25, 5, 10], 'The last terms multiply to −125.'),
++    drawn('own-fac-p2', 'A2.7E', 2, '$x^3 + {{s}}x^2 + {{p}}x = x(x + {{m}})(x + n)$. What number is $n$?', { m: int(2, 5), n: int(6, 10) }, { s: 'm+n', p: 'm*n' }, 'n', 'Take out the x first.'),
++    number('own-fac-p3', 'A2.7E', 3, '$5x^3 - 40 = 5(x - 2)(x^2 + 2x + k)$. What number is $k$?', 4, [8, -4, 2], 'Take out the 5 first.'),
++    number('own-fac-p4', 'A2.7E', 2, 'Factor $6x^3 - 24x$ all the way. It is $6x(x - 2)(x + k)$. What number is $k$?', 2, [4, -2, 24], 'Take out 6x first, and look at what is left.'),
++    number('own-fac-p5', 'A2.7E', 3, '$x^3 + x^2 - 9x - 9 = (x + 1)(x - 3)(x + k)$. What number is $k$?', 3, [9, -3, 1], 'Group the terms in pairs first.'),
++    number('own-fac-p6', 'A2.7E', 3, '$27x^3 - 8 = (3x - 2)(9x^2 + bx + 4)$. What number is $b$?', 6, [-6, 12, 3], 'The x² terms must cancel.'),
++    number('own-fac-p7', 'A2.7E', 2, '$x^4 - 10x^2 + 9 = (x^2 - 1)(x^2 - k)$. What number is $k$?', 9, [10, -9, 1], 'Read it as a quadratic in x².'),
++    choice('own-fac-p8', 'A2.7E', 2, 'Which is a factor of $x^3 + 64$?', '$x + 4$', ['$x - 4$', '$x + 8$', '$x^2 + 16$'], 'Which number, used three times, multiplies to 64?'),
++    number('own-fac-p9', 'A2.7E', 3, 'A box holds $x^3 + 7x^2 + 10x$ cubic inches. Two of its edges are $x$ and $x + 2$ inches. The third is $x + k$ inches. What number is $k$?', 5, [10, 7, 3], 'Take out the x, and factor what is left.'),
++    number('own-fac-p10', 'A2.7E', 3, '$2x^3 + 16 = 2(x + 2)(x^2 - bx + 4)$. What number is $b$?', 2, [-2, 4, 8], 'Take out the 2 first.'),
++  ],
++  dol: [
++    drawn('own-fac-d1', 'A2.7E', 2, '$x^3 + {{s}}x^2 + {{p}}x = x(x + {{m}})(x + n)$. What number is $n$?', { m: int(3, 6), n: int(7, 12) }, { s: 'm+n', p: 'm*n' }, 'n', 'Take out the x first.'),
++    number('own-fac-d2', 'A2.7E', 2, '$x^3 + 3x^2 + 4x + 12 = (x + 3)(x^2 + k)$. What number is $k$?', 4, [3, 12, -4], 'Group the terms in pairs.'),
++  ],
++});
++
++export const WORKING_WITH_RADICALS = lesson('Working with Radicals', 'algebra2', {
++  warmup: [
++    number('own-rad-w1', 'A2.7G', 1, 'What is $\\sqrt{81}$?', 9, [8, 18, 27], 'Which positive number times itself is 81?'),
++    number('own-rad-w2', 'A2.7G', 1, 'Write $\\sqrt{50}$ as a whole number times $\\sqrt{2}$. Which whole number?', 5, [25, 10, 2], '50 is 25 times 2.'),
++    drawn('own-rad-w3', 'A2.7G', 1, 'For $x \\ge 0$, $\\sqrt{x^{ {{e}} }} = x^n$. What number is $n$?', { n: int(2, 9) }, { e: '2*n' }, 'n', 'Which power of x, squared, gives this one?'),
++  ],
++  classwork: [
++    number('own-rad-c1', 'A2.7G', 2, 'For $x \\ge 0$, $\\sqrt{36x^6} = kx^3$. What number is $k$?', 6, [18, 36, 12], 'Take the root of the number and of the power.'),
++    number('own-rad-c2', 'A2.7G', 2, 'For $x \\ge 0$ and $y \\ge 0$, $\\sqrt{x^8y^2} = x^ny$. What number is $n$?', 4, [6, 8, 2], 'Which power of x, squared, is x⁸?'),
++    number('own-rad-c3', 'A2.7G', 2, '$\\sqrt[3]{8a^6} = 2a^n$. What number is $n$?', 2, [3, 6, 18], 'Which power of a, used three times, multiplies to a⁶?'),
++    number('own-rad-c4', 'A2.7G', 3, 'For $x \\ge 0$, $\\sqrt{20x^3} = 2x\\sqrt{kx}$. What number is $k$?', 5, [10, 20, 4], 'Take out the largest perfect square, 4x².'),
++    number('own-rad-c5', 'A2.7G', 1, 'For $x \\ge 0$, $3\\sqrt{x} + 5\\sqrt{x} = k\\sqrt{x}$. What number is $k$?', 8, [15, 2, 64], 'Three of something and five more of it.'),
++    number('own-rad-c6', 'A2.7G', 3, 'For $x \\ge 0$, $\\sqrt{27x} - \\sqrt{12x} = k\\sqrt{3x}$. What number is $k$?', 1, [15, 5, -1], 'Simplify each root first.'),
++    number('own-rad-c7', 'A2.7G', 2, 'For $x \\ge 0$, $\\sqrt{2x} \\cdot \\sqrt{8x} = kx$. What number is $k$?', 4, [16, 10, 8], 'Multiply under one root.'),
++    number('own-rad-c8', 'A2.7G', 3, 'For $x \\ge 0$, $(\\sqrt{x} + 3)(\\sqrt{x} - 3) = x - k$. What number is $k$?', 9, [6, 3, -9], 'The middle terms cancel.'),
++  ],
++  practice: [
++    drawn('own-rad-p1', 'A2.7G', 1, 'For $x \\ge 0$, $\\sqrt{ {{q}}x^2 } = kx$. What number is $k$?', { k: int(4, 12) }, { q: 'k*k' }, 'k', 'Take the root of the number.'),
++    number('own-rad-p2', 'A2.7G', 2, '$\\sqrt{75x^4} = kx^2\\sqrt{3}$. What number is $k$?', 5, [25, 15, 3], '75 is 25 times 3.'),
++    number('own-rad-p3', 'A2.7G', 3, 'For $x > 0$, $\\dfrac{6}{\\sqrt{x}} = \\dfrac{6\\sqrt{x}}{x^n}$. What number is $n$?', 1, [0.5, 2, 0], 'Multiply the top and the bottom by √x.'),
++    number('own-rad-p4', 'A2.7G', 2, '$\\sqrt[3]{24x^3} = kx\\sqrt[3]{3}$. What number is $k$?', 2, [8, 3, 6], '24 is 8 times 3.'),
++    number('own-rad-p5', 'A2.7G', 2, '$\\dfrac{10}{\\sqrt{5}} = k\\sqrt{5}$. What number is $k$?', 2, [5, 10, 50], 'Multiply the top and the bottom by √5.'),
++    number('own-rad-p6', 'A2.7G', 2, 'For $x \\ge 0$, $\\sqrt[4]{x^{12}} = x^n$. What number is $n$?', 3, [4, 8, 48], 'Divide the exponent by 4.'),
++    number('own-rad-p7', 'A2.7G', 3, 'For $x \\ge 0$, $2\\sqrt{18x} + \\sqrt{8x} = k\\sqrt{2x}$. What number is $k$?', 8, [7, 4, 10], 'Simplify each root first.'),
++    number('own-rad-p8', 'A2.7G', 2, 'For $x \\ge 0$, $(2\\sqrt{x})^2 = kx$. What number is $k$?', 4, [2, 16, 8], 'Square the 2 as well.'),
++    choice('own-rad-p9', 'A2.7G', 3, 'Which is true of $\\sqrt{x^2 + 9}$ for every $x > 0$?', 'It is less than $x + 3$', ['It is equal to $x + 3$', 'It is equal to $3x$', 'It is greater than $x + 3$'], 'Try x = 4.'),
++  ],
++  dol: [
++    drawn('own-rad-d1', 'A2.7G', 1, 'For $t \\ge 0$, $\\sqrt{ {{q}}t^2 } = kt$. What number is $k$?', { k: int(5, 13) }, { q: 'k*k' }, 'k', 'Take the root of the number.'),
++    number('own-rad-d2', 'A2.7G', 3, 'For $x \\ge 0$, $\\sqrt{45x^5} = 3x^2\\sqrt{kx}$. What number is $k$?', 5, [9, 15, 3], 'Take out 9x⁴.'),
++  ],
++});
++
++export const OWN_LESSONS = Object.freeze([MULTI_STEP_EQUATIONS, POWERS_AND_EXPONENTS, POWERS_AND_EXPONENTS_HONORS, GROWTH_PATTERNS, THREE_UNKNOWNS, POLYNOMIAL_DIVISION, POLYNOMIAL_FACTORS, WORKING_WITH_RADICALS]);
+diff --git a/tests/browser/teacherWorkflow/demoWork/answers.js b/tests/browser/teacherWorkflow/demoWork/answers.js
+index c777842ab945ca0136892391b4e85428f662052e..abe6902c13c908ab8443279c01f26095fffffd3e 100644
+--- a/tests/browser/teacherWorkflow/demoWork/answers.js
++++ b/tests/browser/teacherWorkflow/demoWork/answers.js
+@@ -9,6 +9,7 @@ import { polynomialMultiply } from '../../../../functions/shared/toolMath/polyno
+ import { generateSequence, sequenceTerm } from '../../../../functions/shared/toolMath/sequenceExplorer/sequenceMath.mjs';
+ import { demoResponse } from '../demoSchoolAlgebraTwo.js';
+ import { WORKINGS } from './workings.js';
++import { OWN_WRONG } from '../demoOwnLessons.js';
+ 
+ const fail = (message) => { throw new Error(`Demo work: ${message}`); };
+ /** The slips a student makes in an answer, the likeliest first: a sign, an exponent one off, a power added not multiplied, a missing piece. */
+@@ -54,7 +55,7 @@ export const answerTo = (question, right, pick = 0, tried = 0) => {
+   let tries;
+   if (question.type === 'multiAnswer') {
+     const answers = question.answerFields.map((field) => field.answer);
+-    const written = WORKINGS[question.prompt];
++    const written = WORKINGS[question.prompt] || (OWN_WRONG.has(question.questionId) && { wrong: OWN_WRONG.get(question.questionId).map((answer) => ({ answer })) });
+     if (right) tries = [fields(question, answers)];
+     // The slips written out with their working (workings.js); each student begins at another.
+     else if (written) tries = written.wrong.map((_, index) => fields(question, [written.wrong[(index + pick) % written.wrong.length].answer]));
+diff --git a/tests/browser/teacherWorkflow/demoWork/build.mjs b/tests/browser/teacherWorkflow/demoWork/build.mjs
+index be57b204b5da703af10eeff93e66d77baf81196a..f05484ec027293705c313679b896bbe548569eaf 100644
+--- a/tests/browser/teacherWorkflow/demoWork/build.mjs
++++ b/tests/browser/teacherWorkflow/demoWork/build.mjs
+@@ -11,7 +11,6 @@
+  *
+  * Node only. Changes the school it is given and returns it, with the counts.
+  */
+-import fs from 'node:fs';
+ import { buildSubmissionEnvelope, captureSectionAccessProof } from '../../../../functions/shared/submissionEnvelope.mjs';
+ import { resolveQuestionMaximumAttempts } from '../../../../functions/shared/attemptPolicy.mjs';
+ import { deliveredQuestionForGrading } from '../../../../functions/shared/serverGrading/deliveredQuestion.mjs';
+@@ -35,14 +34,12 @@ import { answerTo } from './answers.js';
+ import { linesFor } from './workings.js';
+ import { PAGE, drawnPage } from './handwriting.js';
+ import { TARDIES, teacherSteps } from './classroom.js';
+-import { EXAM_PRACTICE } from './examPractice.js';
+ import { BELLS, GRADE_CHANGED_TWICE, HONORS_CLASS, LESSONS, STATE_WORK, FREE, earlyWarmup, fraction, threeBy3Work, workOn } from './plan.js';
+ import { chooseGoal, goalSteps } from './goals.js';
+ import { DISTRICT, openDemoServer } from './server.mjs';
+ 
+ const DAY = 86_400_000;
+ const MINUTE = 60_000;
+-const ROOT = new URL('../../../../', import.meta.url);
+ const fail = (message) => { throw new Error(`Demo work: ${message}`); };
+ const at = (day, time) => zonedTimeOnDate(day, time, SCHOOL_TIME_ZONE);
+ /** Whether the class met that day: a weekday the school calendar does not close. */
+@@ -57,7 +54,7 @@ const studentsOf = (school, classId) => Object.entries(school).filter(([path, da
+ const publish = ({ school, lesson, taught }) => {
+   const shell = school[`assignments/${DEMO_ASSIGNMENTS.remainder}`];
+   const end = (day) => new Date(at(day, '23:59')).toISOString();
+-  const sections = compileLesson(lesson.file ? fs.readFileSync(new URL(lesson.file, ROOT), 'utf8') : EXAM_PRACTICE);
++  const sections = compileLesson(lesson.lesson);
+   const assignment = {
+     ...shell, id: lesson.id, title: lesson.title, folder: lesson.folder, sections,
+     assignedClassIds: [lesson.classId], assignedClassPeriods: [school[`classes/${lesson.classId}`].period],
+diff --git a/tests/browser/teacherWorkflow/demoWork/people.js b/tests/browser/teacherWorkflow/demoWork/people.js
+index e984c80190539c111516bb752bbf613b468eb965..c54aa4f6c880e20fd8626aa3ca06181eb12ecf9d 100644
+--- a/tests/browser/teacherWorkflow/demoWork/people.js
++++ b/tests/browser/teacherWorkflow/demoWork/people.js
+@@ -64,7 +64,7 @@ const CONTACTS = Object.freeze([
+  * lesson. The first was answered the next morning; the other two are waiting.
+  */
+ const QUESTIONS = Object.freeze([
+-  { classId: DEMO_ALGEBRA2_CLASS, lesson: 'factoring', index: 13, prompt: /24x - 120/, text: 'I took out the 6. Do I have to keep going with what is left?', answer: 'Yes. Taking out the 6 is the first step. Now look at what is left inside the parentheses and try grouping.' },
++  { classId: DEMO_ALGEBRA2_CLASS, lesson: 'factoring', index: 15, prompt: /24x/, text: 'I took out the 6. Do I have to keep going with what is left?', answer: 'Yes. Taking out the 6 is the first step. Now look at what is left inside the parentheses and try grouping.' },
+   { classId: DEMO_ALGEBRA2_CLASS, lesson: DEMO_ASSIGNMENTS.threeBy3, index: 3, prompt: /elimination/, text: 'I got rid of x in one pair and z in the other pair. Does it have to be the same letter?' },
+   { classId: DEMO_ALGEBRA1_CLASS, lesson: DEMO_ASSIGNMENTS.balance, index: 1, prompt: /4x \+ 7/, text: 'After I take 7 from both sides, do I divide by 4 or take away 4?' },
+ ]);
+diff --git a/tests/browser/teacherWorkflow/demoWork/plan.js b/tests/browser/teacherWorkflow/demoWork/plan.js
+index b192d6e3955e7334f07197f7e3965ee7c017f628..e566f1c2a10ab3e72ef0f1a60c105ea40e8a3ecc 100644
+--- a/tests/browser/teacherWorkflow/demoWork/plan.js
++++ b/tests/browser/teacherWorkflow/demoWork/plan.js
+@@ -5,15 +5,18 @@
+  * A student is how often they are right the first time, how often a miss is put right on a second try, and how far
+  * they get. `taughtDaysAgo`: the day the lesson was taught, or the last day before it that had class.
+  */
++import { GROWTH_PATTERNS, POLYNOMIAL_FACTORS, POWERS_AND_EXPONENTS, POWERS_AND_EXPONENTS_HONORS, WORKING_WITH_RADICALS } from '../demoOwnLessons.js';
++import { EXAM_PRACTICE } from './examPractice.js';
++
+ export const LESSONS = Object.freeze([
+-  { id: 'Ga5rT8mK2xWq9ZbN4cHv', key: 'exponents', title: 'Properties of Integer Exponents', classId: 'c-alg1-p1', taughtDaysAgo: 34, exported: true, folder: 'Algebra I', file: 'teacher-import-jsons/algebra1-module4/T1_L1-2_Properties_of_Integer_Exponents.json' },
+-  { id: 'Pj7nD3vS6yLe1QfX8uRc', key: 'sequences', title: 'Geometric Sequences and Exponential Functions', classId: 'c-alg1-p1', taughtDaysAgo: 20, folder: 'Algebra I', file: 'teacher-import-jsons/algebra1-module4/T1_L3_Geometric_Sequences_and_Exponential_Functions.json' },
+-  { id: 'Kb4wM9hZ5tUg2JrC7oYs', key: 'factoring', title: 'Factoring Polynomials', classId: 'c-alg2-p3', taughtDaysAgo: 34, exported: true, folder: 'Algebra II', file: 'teacher-import-jsons/algebra2-polynomials-radicals/1_Factoring_Polynomials.json' },
+-  { id: 'Vx2qF6eN8dTi3SaP5kGm', key: 'radicals', title: 'Radical Expressions', classId: 'c-alg2-p3', taughtDaysAgo: 20, folder: 'Algebra II', file: 'teacher-import-jsons/algebra2-polynomials-radicals/3_Radical_Expressions.json' },
+-  // In an exam's style, for CCMR Readiness (examPractice.js holds it whole, not a file).
+-  { id: 'Yt8sL3gX1vKe6PzB9wNq', key: 'examPractice', title: 'SAT-Style Practice: Polynomials', classId: 'c-alg2-p3', taughtDaysAgo: 13, folder: 'Algebra II', file: null },
++  { id: 'Jd7wN2pS8vBk5XfT6hQz', key: 'exponents', title: 'Powers and Exponents', classId: 'c-alg1-p1', taughtDaysAgo: 34, exported: true, folder: 'Algebra I', lesson: POWERS_AND_EXPONENTS },
++  { id: 'Lm3gR9tC6xVh4ZsK1yDn', key: 'sequences', title: 'Growth Patterns', classId: 'c-alg1-p1', taughtDaysAgo: 20, folder: 'Algebra I', lesson: GROWTH_PATTERNS },
++  { id: 'Pw8bF5qJ1nXt7GmH3vSr', key: 'factoring', title: 'Finding Polynomial Factors', classId: 'c-alg2-p3', taughtDaysAgo: 34, exported: true, folder: 'Algebra II', lesson: POLYNOMIAL_FACTORS },
++  { id: 'Tz6kL4dY9cRw2NjV8gBx', key: 'radicals', title: 'Working with Radicals', classId: 'c-alg2-p3', taughtDaysAgo: 20, folder: 'Algebra II', lesson: WORKING_WITH_RADICALS },
++  // In an exam's style, for CCMR Readiness (examPractice.js).
++  { id: 'Yt8sL3gX1vKe6PzB9wNq', key: 'examPractice', title: 'SAT-Style Practice: Polynomials', classId: 'c-alg2-p3', taughtDaysAgo: 13, folder: 'Algebra II', lesson: EXAM_PRACTICE },
+   // The owner, 23 December 2026 (question 8): Period 5 is an Honors class, in the preview school only.
+-  { id: 'Rz6cH1pB4jWy7MnE9sDt', key: 'exponentsHonors', title: 'Properties of Integer Exponents, Honors', classId: 'c-alg1-p5', taughtDaysAgo: 27, folder: 'Algebra I', file: 'teacher-import-jsons/algebra1-module4/T1_L1-2_Properties_of_Integer_Exponents_Honors.json' },
++  { id: 'Vs1hQ7mW3zGf6DrP9kTb', key: 'exponentsHonors', title: 'Powers and Exponents, Honors', classId: 'c-alg1-p5', taughtDaysAgo: 27, folder: 'Algebra I', lesson: POWERS_AND_EXPONENTS_HONORS },
+ ]);
+ export const HONORS_CLASS = 'c-alg1-p5';
+ 
+@@ -36,7 +39,7 @@ export const STATE_WORK = Object.freeze([
+ ]);
+ 
+ /**
+- * Today, as the school opens at 11:00. Period 3 has been in class since 10:15, on 3×3 Systems: all but four at work, by how far
++ * Today, as the school opens at 11:00. Period 3 has been in class since 10:15, on Three Equations, Three Unknowns: all but four at work, by how far
+  * each has got ([warm-up marks], [classwork marks]). Four of Period 1 have done their Warm-Up before their bell. Devon,
+  * Yael and Oakley are left free: a visitor plays them.
+  */
+diff --git a/tests/browser/teacherWorkflow/demoWork/school.mjs b/tests/browser/teacherWorkflow/demoWork/school.mjs
+index 0a52c759a704e5f1fd4d5f674b29b30eb60029e9..bb70b55501c832e22f60dd193d5c70afb9a12fa5 100644
+--- a/tests/browser/teacherWorkflow/demoWork/school.mjs
++++ b/tests/browser/teacherWorkflow/demoWork/school.mjs
+@@ -31,15 +31,15 @@ const withThePage = async (run) => {
+ 
+ /** The school as it was before the work: the page's own steps. */
+ export const schoolBeforeTheWork = ({ now }) => withThePage(async () => {
+-  const [{ buildTeacherWorkflowFixture }, { TWO_STEP_LESSON, TWO_STEP_PRACTICE, compileLesson }, { lessonSectionsFor }, { addDemoSchoolScenario }, { addDemoSchoolStates }] = await Promise.all([
+-    import('../fixture.js'), import('../demoSchoolLessons.js'), import('../staarLesson.js'), import('../demoSchoolSeed.js'), import('../demoSchoolStates.js'),
++  const [{ buildTeacherWorkflowFixture }, { TWO_STEP_LESSON, TWO_STEP_PRACTICE, compileLesson }, { lessonSectionsFor }, { addDemoSchoolScenario }, { addDemoSchoolStates }, { MULTI_STEP_EQUATIONS, POLYNOMIAL_DIVISION, THREE_UNKNOWNS }] = await Promise.all([
++    import('../fixture.js'), import('../demoSchoolLessons.js'), import('../staarLesson.js'), import('../demoSchoolSeed.js'), import('../demoSchoolStates.js'), import('../demoOwnLessons.js'),
+   ]);
+   const fixture = buildTeacherWorkflowFixture({ now, Timestamp, params: new URLSearchParams(PREVIEW_SCHOOL) });
+   addDemoSchoolScenario({ fixture, now, Timestamp, evidenceKeptFor: Infinity, sections: {
+     balance: compileLesson(TWO_STEP_LESSON), staar: lessonSectionsFor(), practice: compileLesson(TWO_STEP_PRACTICE),
+-    threeBy3: compileLesson(read('docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json')),
+-    solving: compileLesson(read('teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json')),
+-    remainder: compileLesson(read('teacher-import-jsons/algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems.json')),
++    threeBy3: compileLesson(THREE_UNKNOWNS),
++    solving: compileLesson(MULTI_STEP_EQUATIONS),
++    remainder: compileLesson(POLYNOMIAL_DIVISION),
+   } });
+   const { classworkNotes } = await import('../movingNotesCards.js');
+   addDemoSchoolStates({ fixture, now, moving: { lesson: JSON.parse(read('tests/browser/teacherWorkflow/movingNotesLesson.json')), classworkNotes } });
+diff --git a/tests/platform/demoOwnLessons.test.mjs b/tests/platform/demoOwnLessons.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..c2b5c6fa16d3b346823fce1216cfbcfd77d7a765
+--- /dev/null
++++ b/tests/platform/demoOwnLessons.test.mjs
+@@ -0,0 +1,202 @@
++// THE DEMO SCHOOL'S LESSONS ARE OUR OWN, AND RIGHT (tests/browser/teacherWorkflow/demoOwnLessons.js; the owner, 24 December
++// 2026, Q359). Every question: the right answer is worked again here, apart from the lesson; the server's own grader marks it
++// right, and three wrong ones wrong. And none of the eight lessons that rest on other people's material is in either school:
++// not by name, by id, or by a question's words. Without this patch the demo school's set is not to land.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++
++process.env.TZ = 'America/Chicago';
++const at = (name) => new URL(`../browser/teacherWorkflow/${name}`, import.meta.url).href;
++const { makePreviewSchool } = await import(at('demoWork/school.mjs'));
++globalThis.window = { location: { search: '?reset=1&fullClass=1&demo=1&questions=systems' }, crypto: globalThis.crypto };
++const { compileLesson } = await import(at('demoSchoolLessons.js'));
++const own = await import(at('demoOwnLessons.js'));
++const { demoResponse } = await import(at('demoSchoolAlgebraTwo.js'));
++const { gradeServerResponse } = await import('../../functions/shared/serverGrading/serverResponseGrading.mjs');
++const { deliveredQuestionForGrading } = await import('../../functions/shared/serverGrading/deliveredQuestion.mjs');
++const { buildToolResponse } = await import('../../functions/shared/serverGrading/toolResponseContract.mjs');
++const { resolveFamilyQuestionInstance } = await import('../../functions/shared/questionFamilyInstance.mjs');
++const { getTexasStandard } = await import('../../functions/shared/texasStandards.mjs');
++
++const lessons = own.OWN_LESSONS.map((lesson) => ({ title: lesson.assignment.title, questions: compileLesson(lesson).flatMap(({ role, questions }) => questions.map((question) => ({ ...question, role }))) }));
++const questions = lessons.flatMap(({ questions: all }) => all);
++/** A question as students are dealt it: one with numbers of its own, several times over. */
++const dealtOf = (question) => (question.questionFamily ? Array.from({ length: 12 }, (_, slot) => {
++  const { error, question: dealt } = resolveFamilyQuestionInstance({ question, assignmentId: 'own-lessons', storageIndex: 0, allocation: { algorithmVersion: 1, scope: 'assignment', seat: slot } });
++  assert.ok(!error, `${question.questionId}: ${error}`);
++  return deliveredQuestionForGrading(dealt);
++}) : [deliveredQuestionForGrading(question)]);
++const marks = (question, response) => { const { graded, isCorrect } = gradeServerResponse({ question, response }); assert.ok(graded, `${question.questionId}: not marked`); return isCorrect === true; };
++const typed = (question, value) => ({ kind: 'fields', type: 'multiAnswer', value: '', fields: [{ id: question.answerFields[0].id, value: String(value), isComplete: true }] });
++
++const { cbrt, sqrt } = Math;
++const near = (value) => Math.round(value * 1e9) / 1e9;
++/** The base a value is a power of, by counting: k where base ** k is value. */
++const power = (value, base) => near(Math.log(value) / Math.log(base));
++/** The number k that makes a cubic or quartic written two ways agree at x = 2.5 (which is a zero of none of them). */
++const X = 2.5;
++const missing = (left, right) => near((left(X) - right(X, 0)) / (right(X, 1) - right(X, 0)));
++/* Each typed answer, worked from the question's numbers. Those with numbers of their own are given them in the order they stand. */
++const WORKED = {
++  'own-mse-w1': () => 4 - 9, 'own-mse-w2': () => 21 / -3, 'own-mse-w3': () => 2 * (5 + 4) - 2 * 5, 'own-mse-c5': () => (25 - 10) / (20 - 15), 'own-mse-p3': () => (11 - 6) * 2, 'own-mse-d2': () => (9 + 5) / (5 - 3),
++  'own-pow-w1': () => power(2 ** 3 * 2 ** 2, 2), 'own-pow-w2': () => 5 * 5, 'own-pow-w3': (a, b) => power(X ** a * X ** b, X), 'own-pow-c1': () => power((X ** 4) ** 3, X), 'own-pow-c2': () => power(X ** 9 / X ** 4, X), 'own-pow-c3': () => 7 ** 2 / 7 ** 2,
++  'own-pow-c4': () => near(1 / 3 ** -2), 'own-pow-c5': () => near((2 * X ** 3) ** 4 / X ** 12), 'own-pow-c6': () => near((4 * X ** 2) ** 3 / X ** 6), 'own-pow-c7': () => power(6 * X ** 5 / (2 * X ** -1) / 3, X),
++  'own-pow-p1': (a, b) => power((X ** a) ** b, X), 'own-pow-p2': (a, b) => power(X ** a / X ** b, X), 'own-pow-p3': () => near((1 / 5 + 1 / 5) * 5), 'own-pow-p4': () => sqrt(16), 'own-pow-p5': () => cbrt(27), 'own-pow-p6': () => power(sqrt(X) * sqrt(X), X), 'own-pow-p7': () => power((3 * X ** 2) ** 2 / 9, X),
++  'own-pow-d1': (a, b) => power(X ** a * X ** b, X), 'own-pow-d2': () => power((X ** 2) ** 5 / X ** 3, X), 'own-pow-d3': () => cbrt(8) ** 2,
++  'own-pwh-w1': () => power(3 ** 4 / 3, 3), 'own-pwh-w2': (a, b) => power(X ** a * X ** b, X), 'own-pwh-w3': () => 10 ** 2, 'own-pwh-c1': () => power((X ** -2) ** -5, X), 'own-pwh-c2': () => power(X ** -3 / X ** -8, X), 'own-pwh-c3': () => near((2 / 3) ** -2 * 4),
++  'own-pwh-c4': () => near(32 ** 0.6), 'own-pwh-c5': () => near(power(sqrt(X) * cbrt(X), X) * 6), 'own-pwh-c6': () => power(sqrt(4 * X ** 6) / X / 2, X), 'own-pwh-c7': () => near(2 ** (X + 3) / 2 ** X),
++  'own-pwh-p1': (a, b) => power((X ** a) ** b, X), 'own-pwh-p2': (a, b) => power(X ** a / X ** -b, X), 'own-pwh-p3': () => near(81 ** 0.75), 'own-pwh-p4': () => near(power(X ** (2 / 3) * X ** (5 / 6), X) * 2), 'own-pwh-p5': () => power((2 * X ** 2) ** 3 / (4 * X) / 2, X), 'own-pwh-p6': () => power(3 ** 8, 9),
++  'own-pwh-p7': () => near((1 / 2 + 1 / 6) * 3), 'own-pwh-p8': () => power(1 / 125, 5), 'own-pwh-p9': () => 6 ** 2, 'own-pwh-p10': () => near((3e4) ** 2 / 1e8), 'own-pwh-d1': (a, b) => power(X ** a * X ** b, X), 'own-pwh-d2': () => near(1 / 16 ** -0.5), 'own-pwh-d3': () => power((X ** 3) ** 4, X),
++  'own-gro-w1': () => 40 * 2, 'own-gro-w2': () => 2 * 3 * 3 * 3, 'own-gro-w3': (a, d) => a + d + d + d + d, 'own-gro-c1': () => 54 / 18, 'own-gro-c2': () => 4 * 2 * 2 * 2 * 2, 'own-gro-c3': () => 14 / 7, 'own-gro-c4': () => 80 / 2 / 2 / 2, 'own-gro-c5': () => near((200 + 20) / 200), 'own-gro-c6': () => (640 - 160) - (640 - 160) / 4,
++  'own-gro-p1': (a, r) => a * r * r * r, 'own-gro-p2': () => 48 * 4 * 4 * 4, 'own-gro-p4': () => 9 - 4, 'own-gro-p5': () => 50 * 2 ** 5, 'own-gro-p6': () => 1000 / 10 / 10 / 10, 'own-gro-d1': (a, r) => a * r * r, 'own-gro-d2': () => 5 * 9, 'own-gro-d3': () => 1200 / 8,
++  'own-div-w1': (r, b, c) => r * r + b * r - c, 'own-div-w3': (k, whole, q) => whole - k * q, 'own-div-c4': () => 4, 'own-div-c6': () => 2 ** 3 - 5 * 2 + 6, 'own-div-c7': () => 0 - 3, 'own-div-c8': () => (10 - 2 ** 3) / 2,
++  'own-div-c11': () => [-4].find((x) => x ** 3 - 2 * x ** 2 - 19 * x + 20 === 0), 'own-div-p5': () => 2 * -1 - 1 + 4, 'own-div-p7': () => 1 + 2 + 4, 'own-div-p8': () => [-2, 2, 3].filter((x) => x ** 3 - 2 * x ** 2 - 5 * x + 6 === 0).length, 'own-div-p9': (m, s) => s - m, 'own-div-p13': () => 0 * 7 + 4, 'own-div-d2': (b, c, r) => r * r + b * r + c,
++  'own-fac-w1': () => 2, 'own-fac-w2': (m, n) => m + n, 'own-fac-w3': () => 49 / 7,
++  'own-fac-c1': () => missing((x) => x ** 3 + 8, (x, k) => (x + 2) * (x * x - 2 * x + k)), 'own-fac-c2': () => missing((x) => x ** 3 - 27, (x, b) => (x - 3) * (x * x + b * x + 9)), 'own-fac-c3': () => missing((x) => 8 * x ** 3 + 1, (x, b) => (2 * x + 1) * (4 * x * x - b * x + 1)),
++  'own-fac-c4': () => missing((x) => x ** 3 + 5 * x * x + 2 * x + 10, (x, k) => (x + 5) * (x * x + k)), 'own-fac-c5': () => missing((x) => 2 * x ** 3 - 6 * x * x + 3 * x - 9, (x, k) => (x - 3) * (2 * x * x + k)), 'own-fac-c6': () => missing((x) => x ** 3 - 4 * x, (x, k) => x * (x - 2) * (x + k)),
++  'own-fac-c7': () => missing((x) => x ** 4 - 16, (x, k) => (x * x + 4) * (x - 2) * (x + k)), 'own-fac-c8': () => missing((x) => x ** 4 + 5 * x * x + 6, (x, k) => (x * x + 2) * (x * x + k)), 'own-fac-c9': () => missing((x) => 3 * x ** 3 + 12 * x * x + 9 * x, (x, k) => 3 * x * (x + 1) * (x + k)),
++  'own-fac-p1': () => missing((x) => x ** 3 - 125, (x, k) => (x - 5) * (x * x + 5 * x + k)), 'own-fac-p2': (s, p, m) => p / m, 'own-fac-p3': () => missing((x) => 5 * x ** 3 - 40, (x, k) => 5 * (x - 2) * (x * x + 2 * x + k)), 'own-fac-p4': () => missing((x) => 6 * x ** 3 - 24 * x, (x, k) => 6 * x * (x - 2) * (x + k)),
++  'own-fac-p5': () => missing((x) => x ** 3 + x * x - 9 * x - 9, (x, k) => (x + 1) * (x - 3) * (x + k)), 'own-fac-p6': () => missing((x) => 27 * x ** 3 - 8, (x, b) => (3 * x - 2) * (9 * x * x + b * x + 4)), 'own-fac-p7': () => missing((x) => x ** 4 - 10 * x * x + 9, (x, k) => (x * x - 1) * (x * x - k)),
++  'own-fac-p9': () => missing((x) => x ** 3 + 7 * x * x + 10 * x, (x, k) => x * (x + 2) * (x + k)), 'own-fac-p10': () => missing((x) => 2 * x ** 3 + 16, (x, b) => 2 * (x + 2) * (x * x - b * x + 4)), 'own-fac-d1': (s, p, m) => p / m, 'own-fac-d2': () => missing((x) => x ** 3 + 3 * x * x + 4 * x + 12, (x, k) => (x + 3) * (x * x + k)),
++  'own-rad-w1': () => sqrt(81), 'own-rad-w2': () => near(sqrt(50) / sqrt(2)), 'own-rad-w3': (e) => power(sqrt(X ** e), X), 'own-rad-c1': () => near(sqrt(36 * X ** 6) / X ** 3), 'own-rad-c2': () => power(sqrt(X ** 8), X), 'own-rad-c3': () => power(cbrt(8 * X ** 6) / 2, X), 'own-rad-c4': () => near((sqrt(20 * X ** 3) / (2 * X)) ** 2 / X),
++  'own-rad-c5': () => near((3 * sqrt(X) + 5 * sqrt(X)) / sqrt(X)), 'own-rad-c6': () => near((sqrt(27 * X) - sqrt(12 * X)) / sqrt(3 * X)), 'own-rad-c7': () => near(sqrt(2 * X) * sqrt(8 * X) / X), 'own-rad-c8': () => near(X - (sqrt(X) + 3) * (sqrt(X) - 3)),
++  'own-rad-p1': (q) => sqrt(q), 'own-rad-p2': () => near(sqrt(75 * X ** 4) / (X * X * sqrt(3))), 'own-rad-p3': () => power(6 * sqrt(X) / (6 / sqrt(X)), X), 'own-rad-p4': () => near(cbrt(24 * X ** 3) / (X * cbrt(3))), 'own-rad-p5': () => near(10 / sqrt(5) / sqrt(5)), 'own-rad-p6': () => power((X ** 12) ** 0.25, X),
++  'own-rad-p7': () => near((2 * sqrt(18 * X) + sqrt(8 * X)) / sqrt(2 * X)), 'own-rad-p8': () => near((2 * sqrt(X)) ** 2 / X), 'own-rad-d1': (q) => sqrt(q), 'own-rad-d2': () => near((sqrt(45 * X ** 5) / (3 * X * X)) ** 2 / X),
++};
++/** Expressions in x, worked as values at two places. */
++const EXPRESSIONS = { 'own-div-p6': (x) => (x * x + 6 * x + 11 - 3) / (x + 2), 'own-div-p10': (x) => (x ** 3 + 9 * x * x + 26 * x + 24) / (x + 2), 'own-div-p11': (x) => (x * x + 7 * x + 12) / (x + 3) };
++const valueAt = (text, x) => Function('x', `return ${text.replace(/(\d)x/g, '$1*x').replace(/\^/g, '**')};`)(x);
++/** The choices: which is right, and why. */
++const CHOICES = {
++  'own-mse-c3': [4 * X + 7 === 4 * X - 1, false, 'None'], 'own-mse-p4': [3 * (2 * X + 1) === 6 * X + 3, true, 'Every number'], 'own-pow-p8': [near(X ** -3) === near(1 / X ** 3), true, '$\\frac{1}{x^3}$'],
++  'own-gro-p3': [6 / 2 === 18 / 6 && 18 / 6 === 54 / 18, true, '2, 6, 18, 54'], 'own-fac-p8': [(-4) ** 3 + 64 === 0, true, '$x + 4$'], 'own-rad-p9': [sqrt(X * X + 9) < X + 3, true, 'It is less than $x + 3$'],
++};
++/** The drawn numbers of a question, in the order its own words hold them: its fixed ones are left out. */
++const ownNumbers = (question, dealt) => {
++  const pattern = new RegExp(`^${question.prompt.split(/\{\{\w+\}\}/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(-?\\d+)')}$`);
++  const found = dealt.prompt.match(pattern);
++  assert.ok(found, `${question.questionId}: ${dealt.prompt}`);
++  return found.slice(1).map(Number);
++};
++
++test('eight lessons, every question under a standard the file\'s head lists', () => {
++  assert.equal(lessons.length, 8);
++  assert.equal(new Set(questions.map(({ questionId }) => questionId)).size, questions.length);
++  const head = fs.readFileSync(new URL('../browser/teacherWorkflow/demoOwnLessons.js', import.meta.url), 'utf8').split('*/')[0];
++  assert.match(head, /from the text of the state standards and from nothing else/);
++  questions.forEach(({ questionId, standard }) => { assert.ok(getTexasStandard(standard), `${questionId}: ${standard}`); assert.ok(head.includes(standard), `${standard} is in the head`); });
++});
++
++test('every typed answer, worked again apart from the lesson, is marked right; three wrong ones are marked wrong', () => {
++  let looked = 0;
++  questions.filter(({ type }) => type === 'multiAnswer').forEach((question) => dealtOf(question).forEach((dealt) => {
++    const id = question.questionId;
++    const answer = dealt.answerFields[0].answer;
++    let wrong = own.OWN_WRONG.get(id);
++    if (CHOICES[id]) { const [found, expected, right] = CHOICES[id]; assert.equal(found, expected, id); assert.equal(answer, right, id); }
++    else if (EXPRESSIONS[id]) [1.5, 4].forEach((x) => assert.ok(Math.abs(valueAt(answer, x) - EXPRESSIONS[id](x)) < 1e-9, id));
++    else {
++      const worked = (WORKED[id] || assert.fail(`${id} is not worked`))(...(question.questionFamily ? ownNumbers(question, dealt) : []));
++      assert.ok(Math.abs(Number(answer) - worked) < 1e-6, `${id}: ${answer} and ${worked} (${dealt.prompt})`);
++      // One with numbers of its own: next to it, its opposite, twice it and one.
++      wrong ||= [Number(answer) + 1, Number(answer) === 0 ? 2 : -Number(answer), 2 * Number(answer) + 1];
++    }
++    assert.ok(marks(dealt, typed(dealt, answer)), `${id}: ${answer} is right`);
++    assert.equal(new Set(wrong.map(String)).size, 3, id);
++    wrong.forEach((slip) => assert.ok(!marks(dealt, typed(dealt, slip)), `${id}: ${slip} is wrong (${dealt.prompt})`));
++    looked += 1;
++  }));
++  assert.ok(looked > 300, `${looked} looked at`);
++});
++
++test('every equation on the board, every system and every division is marked the same way', () => {
++  const solved = (equation, x) => { const [left, right] = equation.split('=').map((side) => Function('x', `return ${side.replace(/(\d)([x(])/g, '$1*$2')};`)(x)); return near(left) === near(right); };
++  const kinds = { stepAlgebra: 0, systemsWorkspace: 0, polynomialWorkshop: 0 };
++  questions.filter(({ type }) => type !== 'multiAnswer').forEach((question) => dealtOf(question).forEach((dealt) => {
++    const id = question.questionId;
++    kinds[question.type] += 1;
++    if (question.type === 'stepAlgebra') {
++      const answer = Number(own.OWN_RIGHT.get(id));
++      const says = (x) => buildToolResponse({ question: dealt, toolId: 'stepAlgebra', mode: null, work: { equation: { left: 'x', right: String(x) }, promptAnswers: [] } });
++      assert.ok(solved(question.equationLatex, answer), id);
++      assert.ok(marks(dealt, says(answer)), id);
++      [answer + 1, -answer, 2 * answer + 1].forEach((x) => { assert.ok(!solved(question.equationLatex, x)); assert.ok(!marks(dealt, says(x)), `${id}: ${x}`); });
++      return;
++    }
++    const right = demoResponse(dealt, true);
++    assert.ok(marks(dealt, right), `${id}: the right work`);
++    if (question.mode === 'spatial') { own.OWN_WRONG.get(id).forEach((slip) => assert.ok(!marks(dealt, buildToolResponse({ question: dealt, toolId: 'systemsWorkspace', mode: 'spatial', work: { responses: [{ id: 'answer', value: slip }] } })), `${id}: ${slip}`)); return; }
++    const work = JSON.parse(right.value);
++    if (question.type === 'systemsWorkspace') {
++      const solution = own.OWN_SYSTEMS[id];
++      dealt.equations.forEach((equation) => { const [left, total] = equation.split('='); assert.equal(near(Function(...Object.keys(solution), `return ${left.replace(/(\d)([xyz])/g, '$1*$2')};`)(...Object.values(solution))), Number(total), `${id}: ${equation}`); });
++      const [letter] = Object.keys(solution);
++      [1, -1, 2].forEach((off) => assert.ok(!marks(dealt, buildToolResponse({ question: dealt, toolId: 'systemsWorkspace', mode: dealt.mode, work: { ...work, values: { ...work.values, [letter]: solution[letter] + off } } })), `${id}: off by ${off}`));
++      return;
++    }
++    // A division or a factoring: worked by multiplying back.
++    const asks = work.quotient !== undefined ? 'quotient' : work.value !== undefined ? 'value' : 'p';
++    if (question.mode === 'synthetic') {
++      const root = Number(dealt.candidateRoot);
++      const polynomial = dealt.dividend.map(Number);
++      const value = polynomial.reduce((sum, next) => sum * root + next, 0);
++      if (work.value !== undefined) assert.equal(Number(work.value), value, id);
++      if (work.quotient !== undefined) [3.5, -1.5].forEach((x) => assert.ok(Math.abs(valueAt(work.quotient, x) * (x - root) + value - polynomial.reduce((sum, next) => sum * x + next, 0)) < 1e-6, `${id}: ${work.quotient}`));
++      if (work.factorChoice !== undefined) assert.equal(work.factorChoice, value === 0 ? 'yes' : 'no', id);
++    }
++    const slips = asks === 'quotient' ? ['1', `${work.quotient}+1`, `x*(${work.quotient})`] : [1, -1, 3].map((off) => String(Number(work[asks]) + off));
++    slips.forEach((slip) => assert.ok(!marks(dealt, buildToolResponse({ question: dealt, toolId: 'polynomialWorkshop', mode: dealt.mode, work: { ...work, [asks]: slip } })), `${id}: ${asks} ${slip}`));
++  }));
++  Object.entries(kinds).forEach(([kind, count]) => assert.ok(count > 5, `${kind}: ${count}`));
++});
++
++// ------------------------------------------------------------------ the eight that went
++const GONE = [
++  'docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json', 'teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json', 'teacher-import-jsons/algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems.json',
++  'teacher-import-jsons/algebra1-module4/T1_L1-2_Properties_of_Integer_Exponents.json', 'teacher-import-jsons/algebra1-module4/T1_L1-2_Properties_of_Integer_Exponents_Honors.json', 'teacher-import-jsons/algebra1-module4/T1_L3_Geometric_Sequences_and_Exponential_Functions.json',
++  'teacher-import-jsons/algebra2-polynomials-radicals/1_Factoring_Polynomials.json', 'teacher-import-jsons/algebra2-polynomials-radicals/3_Radical_Expressions.json',
++].map((file) => JSON.parse(fs.readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8')));
++const GONE_IDS = ['Tz8kM2hW6qRj4NcV1sPe', 'Wd6gY3nK8tQx5HrM2vZa', 'Ne4pJ9cS1wBf7XmG6uTk', 'Ga5rT8mK2xWq9ZbN4cHv', 'Pj7nD3vS6yLe1QfX8uRc', 'Kb4wM9hZ5tUg2JrC7oYs', 'Vx2qF6eN8dTi3SaP5kGm', 'Rz6cH1pB4jWy7MnE9sDt'];
++const GONE_TITLES = [/3\s*[×x]\s*3 systems/i, /planes (&|and) elimination/i, /remainder (&|and) factor theorems?/i, /properties of integer exponents/i, /geometric sequences and exponential/i, /factoring polynomials/i, /radical expressions/i];
++const promptsOf = (value) => (Array.isArray(value) ? value.flatMap(promptsOf) : value && typeof value === 'object' ? Object.entries(value).flatMap(([key, inner]) => (key === 'prompt' && typeof inner === 'string' ? [inner] : promptsOf(inner))) : []);
++const oldPrompts = [...new Set(GONE.flatMap(promptsOf))].filter((text) => text.length > 24);
++const holdsNone = (name, school) => {
++  const text = JSON.stringify(school);
++  GONE_IDS.forEach((id) => assert.ok(!text.includes(id), `${name} still names ${id}`));
++  GONE_TITLES.forEach((title) => assert.doesNotMatch(Object.entries(school).filter(([key]) => !/^(weeklyPathGoalSnapshots|pathSessions)\//.test(key)).map(([, data]) => JSON.stringify(data)).join('\n'), title, name));
++  // "Solving Linear Equations" is also a skill of My Math Path: here, as a lesson.
++  Object.entries(school).filter(([key]) => /^assignments\/[^/]+$/.test(key)).forEach(([, { title }]) => assert.doesNotMatch(title, /^solving linear equations$/i, name));
++  assert.equal(oldPrompts.filter((prompt) => text.includes(JSON.stringify(prompt).slice(1, -1))).length, 0, `${name}: questions of the old lessons`);
++};
++
++test('neither school holds any of the eight lessons that went: not by name, by id or by a question', async () => {
++  assert.ok(oldPrompts.length > 150);
++  const { school } = await makePreviewSchool({ now: Date.parse('2026-12-16T17:00:00Z') });
++  holdsNone('the preview\'s school', school);
++  const { buildTeacherWorkflowFixture } = await import(at('fixture.js'));
++  const { TWO_STEP_LESSON, TWO_STEP_PRACTICE } = await import(at('demoSchoolLessons.js'));
++  const { lessonSectionsFor } = await import(at('staarLesson.js'));
++  const { addDemoSchoolScenario } = await import(at('demoSchoolSeed.js'));
++  const now = Date.parse('2026-12-02T17:00:00Z');
++  const Timestamp = { fromMillis: (ms) => ({ __ts: ms, toMillis: () => ms }) };
++  const video = buildTeacherWorkflowFixture({ now, Timestamp, params: new URLSearchParams(window.location.search) });
++  addDemoSchoolScenario({ fixture: video, now, Timestamp, sections: { balance: compileLesson(TWO_STEP_LESSON), staar: lessonSectionsFor(), practice: compileLesson(TWO_STEP_PRACTICE), threeBy3: compileLesson(own.THREE_UNKNOWNS), solving: compileLesson(own.MULTI_STEP_EQUATIONS), remainder: compileLesson(own.POLYNOMIAL_DIVISION) } });
++  holdsNone('the video school', video);
++  // The page of the video school reads no lesson file either.
++  assert.doesNotMatch(fs.readFileSync(new URL('../browser/teacherWorkflow/demoSchoolPage.js', import.meta.url), 'utf8'), /teacher-import-jsons|docs\/assignments/);
++  // The looking finds one where it is.
++  assert.throws(() => holdsNone('a school with one', { 'assignments/x': { title: 'Another name', sections: GONE[2].sections } }));
++});
++
++test('no question is like one of theirs: no run of six words in common, and no same wording with other numbers', () => {
++  const words = (text) => text.replace(/\$[^$]*\$/g, ' # ').toLowerCase().match(/[a-z']+|#/g) || [];
++  const runs = (text, length) => { const list = words(text); return new Set(list.slice(0, Math.max(0, list.length - length + 1)).map((_, start) => list.slice(start, start + length).join(' '))); };
++  const shape = (text) => text.toLowerCase().replace(/\{\{\w+\}\}|\d+/g, '#').replace(/\s+/g, '');
++  const theirs = new Set(oldPrompts.flatMap((prompt) => [...runs(prompt, 6)]));
++  const shapes = new Set(oldPrompts.map(shape));
++  questions.forEach(({ questionId, prompt }) => {
++    assert.equal([...runs(prompt, 6)].filter((run) => theirs.has(run)).length, 0, `${questionId}: ${prompt}`);
++    assert.ok(!shapes.has(shape(prompt)), `${questionId}: the same wording`);
++  });
++});
+diff --git a/tests/platform/demoSchoolSupportWords.test.mjs b/tests/platform/demoSchoolSupportWords.test.mjs
+index 510fa226a14a0fc0b781f6e913b501d6a856f7e1..08e9722dcaf05d847e7d61fa56567d6e2b7f0d96 100644
+--- a/tests/platform/demoSchoolSupportWords.test.mjs
++++ b/tests/platform/demoSchoolSupportWords.test.mjs
+@@ -35,10 +35,12 @@ test('the words a visitor reads for something the demo does not have are a sente
+   ['Placeholder, Kai', 'IEP amendment (synthetic)', 'The teacher harness has no fake'].forEach((text) => assert.match(text, DEMO_FORBIDDEN_WORDS, text));
+ });
+ 
+-// The owner, 23 December 2026: the preview's school changes, the school he records his video in does not. Its starting
+-// records are hashed as they were on claude/preview-new-student-view at 19a69d6ac, before any of this work. If they are
+-// meant to change, he says so first, and this number moves with his words beside it.
+-const VIDEO_SCHOOL = '702 4e145dc1cb2987e888a473fbe955b7a852e45f70c8044cb652a4cd3075070c6e';
++// The owner, 23 December 2026: the preview's school changes, the school he records his video in does not. If its records are
++// meant to change, he says so first, and this number moves with his words beside it. Moved once, 24 December 2026, on his
++// "Accept Q359 to Q363" (docs/commercial/owner-decisions.md): MathMaster writes its own lessons, and the three that were not
++// ours are replaced (demoOwnLessons.js). Before: '702 4e145dc1cb2987e888a473fbe955b7a852e45f70c8044cb652a4cd3075070c6e'. The
++// new number also has what the grader keeps since `main` 7ce89961f5ce (algebraState.progress), which no screen shows.
++const VIDEO_SCHOOL = '702 9fdc22fa5874f2e2bbf46db9293ede6ee3231e5d67943aa65f1da83930cb2f15';
+ test('the video school keeps every record it had', () => {
+   const made = execFileSync(process.execPath, ['--input-type=module', '-e', `
+     import fs from 'node:fs';
+@@ -46,7 +48,7 @@ test('the video school keeps every record it had', () => {
+     const SEARCH = '?reset=1&fullClass=1&demo=1&questions=systems';
+     globalThis.window = { location: { search: SEARCH } };
+     const at = (file) => import(new URL(file, ${JSON.stringify(new URL('../browser/teacherWorkflow/', import.meta.url).href)}).href);
+-    const read = (file) => fs.readFileSync(new URL('../../' + file, ${JSON.stringify(import.meta.url)}), 'utf8');
++    const { MULTI_STEP_EQUATIONS, POLYNOMIAL_DIVISION, THREE_UNKNOWNS } = await at('demoOwnLessons.js');
+     const { buildTeacherWorkflowFixture } = await at('fixture.js');
+     const { TWO_STEP_LESSON, TWO_STEP_PRACTICE, compileLesson } = await at('demoSchoolLessons.js');
+     const { lessonSectionsFor } = await at('staarLesson.js');
+@@ -56,9 +58,9 @@ test('the video school keeps every record it had', () => {
+     const fixture = buildTeacherWorkflowFixture({ now, Timestamp, params: new URLSearchParams(SEARCH) });
+     addDemoSchoolScenario({ fixture, now, Timestamp, sections: {
+       balance: compileLesson(TWO_STEP_LESSON), staar: lessonSectionsFor(), practice: compileLesson(TWO_STEP_PRACTICE),
+-      threeBy3: compileLesson(read('docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json')),
+-      solving: compileLesson(read('teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json')),
+-      remainder: compileLesson(read('teacher-import-jsons/algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems.json')),
++      threeBy3: compileLesson(THREE_UNKNOWNS),
++      solving: compileLesson(MULTI_STEP_EQUATIONS),
++      remainder: compileLesson(POLYNOMIAL_DIVISION),
+     } });
+     process.stdout.write(Object.keys(fixture).length + ' ' + createHash('sha256').update(JSON.stringify(Object.entries(fixture).sort(([left], [right]) => (left < right ? -1 : 1)))).digest('hex'));
+   `], { env: { ...process.env, TZ: 'America/Chicago' }, encoding: 'utf8', maxBuffer: 1 << 26 });

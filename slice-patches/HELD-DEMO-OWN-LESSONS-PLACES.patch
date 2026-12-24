@@ -1,0 +1,339 @@
+diff --git a/docs/plans/2026-12-12-demo-school.md b/docs/plans/2026-12-12-demo-school.md
+index 66f7e875d6765fda2e0330484e87f225677c793c..6ce70f8a011e8ca0f3561c847c0fa7e66778af3a 100644
+--- a/docs/plans/2026-12-12-demo-school.md
++++ b/docs/plans/2026-12-12-demo-school.md
+@@ -67,13 +67,13 @@ What the product records and shows, so the narration matches it:
+ 
+ ## Shot 4: an Algebra II three-variable system, one elimination step, and the 3D planes
+ 
+-A student tab, as Oakley Garza (Algebra II Period 3), straight to the system: `PREVIEW/assignments/Tz8kM2hW6qRj4NcV1sPe/classwork/2?fullClass=1&demo=1&questions=systems&as=student&studentId=910002`. (Or on Oakley's Home: **3×3 Systems: Planes & Elimination** → **Start**, then **Classwork Q2** in the question menu.)
++A student tab, as Oakley Garza (Algebra II Period 3), straight to the system: `PREVIEW/assignments/Hq6vT3mZ9sLx2KdW7bRf/classwork/2?fullClass=1&demo=1&questions=systems&as=student&studentId=910002`. (Or on Oakley's Home: **Three Equations, Three Unknowns** → **Start**, then **Classwork Q2** in the question menu.)
+ 
+-1. The system: 2x − y + 2z = 15, −x + y + z = 3, 3x − y + 2z = 18.
+-2. **Eliminate y** → **Equation 1 and Equation 2** → **Add Equation 2 to Equation 1** → click the **y** term in each equation to mark it → type **x**, **3z** and **18** in the combined row → **Check my combination**. One elimination step done: **R₁: x + 3z = 18**.
++1. The system: x + y + z = 4, 2x − y + z = 0, x + 2y − z = 9.
++2. **Eliminate y** → **Equation 1 and Equation 2** → **Add Equation 2 to Equation 1** → click the **y** term in each equation to mark it → type **3x**, **2z** and **4** in the combined row → **Check my combination**. One elimination step done: **R₁: 3x + 2z = 4**.
+ 3. In the question menu, choose **Classwork Q1**: the same system as three planes in 3D, turning to show depth (drag it, or use the arrow keys). Each plane can be shown or hidden.
+ 
+-(The 3D view of a system opens as its own question. Within the 3×3 question itself, "Connect my result to 3D" appears only once the system is solved.)
++(The 3D view of a system opens as its own question. Within the elimination question itself, "Connect my result to 3D" appears only once the system is solved.)
+ 
+ ## Avoid on camera
+ 
+diff --git a/docs/preview/README.md b/docs/preview/README.md
+index 3b75bfc95054c36c7bf7f1c2d384ae2003f721f0..ddc900179e05cfe238039d32bb4d38472b5eb7ba 100644
+--- a/docs/preview/README.md
++++ b/docs/preview/README.md
+@@ -112,7 +112,7 @@ Start as **Devon Hale**, who has work in every state. Oakley Garza has extra tim
+    - **Practice**, where Question 2 is on the STAAR screen, with its notepad and line reader.
+ 7. **My goal.** **My Path** → **My Progress** → **Set a goal**. Pick a skill, how far, and a plan. The skills come from Devon's own work. "Practice this skill" finds no practice, because the made-up school has none. Start fresh clears it. The teacher's page of goals (**Grading** → **Mastery** → **Goals**) shows it for Algebra I, Period 1, beside the goals other students set.
+ 8. **Answers and solutions after work closes.** Can reopen → **›** at the end of Distributing to Solve → **My answers** → **See the solutions anyway**. One is right, one wrong and one blank. It warns you first, because seeing the solutions means a Late Pass can no longer reopen that work.
+-9. **The new teacher view.** Press **Teacher: new view**. New here: **Class → Attendance** in one screen, **Setup → Class settings** in one list, one filter for Assignments and Library under **Plan**, and a layout for phones. The review before a lesson goes out names each question's TEKS. For a class with real grades, open **Grading** → **Gradebook** for Algebra II, Period 3, and choose **Remainder & Factor Theorems**; its export is under **TEAMS**. It is working, **not audited**.
++9. **The new teacher view.** Press **Teacher: new view**. New here: **Class → Attendance** in one screen, **Setup → Class settings** in one list, one filter for Assignments and Library under **Plan**, and a layout for phones. The review before a lesson goes out names each question's TEKS. For a class with real grades, open **Grading** → **Gradebook** for Algebra II, Period 3, and choose **Polynomial Division and Zeros**; its export is under **TEAMS**. It is working, **not audited**.
+ 10. **See a student's work as the teacher.** As Devon, solve 4x + 7 = 31 in "Two-Step Equations on the Balance" (Classwork 1) and submit. Then open **Teacher: today's view** → **Students** → search **Hale** → **Two-Step Equations on the Balance** → **Work**: Question 2 says "Correct".
+ 11. **The new Grades page**, with **Hide grade** (it now also hides My Path's "Grade so far" and a Test Cycle's scores), what is missing, and Late Passes in one place. The new look also reaches **My Path**, **Rewards**, **Tests** and Recovery. During a secure Test the side menu is gone until the test is turned in. On a phone, Rewards and Tests are under **More**.
+ 12. **Ten teacher guides, for you to check.** Press **Teacher: new view**, then the **?** at the top. Type what you want to do, or pick a guide. **Take me there** opens the right screen, and the steps stay beside it. Each one is marked "Draft" until you say it is right; no teacher sees a guide before that.
+diff --git a/scripts/lib/demoSchoolPreviewPage.mjs b/scripts/lib/demoSchoolPreviewPage.mjs
+index 1658df6081a8630b7666b1070ccd637b7c125f45..c32c183b5e0511552b87feecab7dc02c174a3ffe 100644
+--- a/scripts/lib/demoSchoolPreviewPage.mjs
++++ b/scripts/lib/demoSchoolPreviewPage.mjs
+@@ -61,7 +61,7 @@ ${studentButtons(PREVIEW_STUDENTS[0])}</section>
+ <section><h2>3. The teacher watches, grades and reports</h2><p>What Devon turned in shows here.</p>
+ <ol><li><b>Home</b> → <b>Live room</b>: Period 3 as it works, until 11:10. From 11:15 it is Devon's class.</li>
+ <li><b>Grading</b> → <b>Gradebook</b> → choose Everything in One Lesson.</li>
+-<li>Choose Algebra II, Period 3 at the top, then <b>Remainder &amp; Factor Theorems</b>: a whole class's grades for last week's lesson, with work finished, part done and late, and one Recovery (marked R).</li>
++<li>Choose Algebra II, Period 3 at the top, then <b>Polynomial Division and Zeros</b>: a whole class's grades for last week's lesson, with work finished, part done and late, and one Recovery (marked R).</li>
+ <li><b>Grading</b> → <b>Mastery</b>, and <b>Students</b> → Devon Hale.</li>
+ <li><b>Waiting for your yes, not in MathMaster:</b> <b>Students</b> → search Tran → <b>Open</b> → <b>My Math Path</b>. It counts the two sessions Quinn Tran has done this week, and no longer greets you as the student.</li>
+ <li><b>Grading</b> → <b>Class grid</b>: the same class across the marking period's lessons.</li>
+diff --git a/scripts/preview-new-student-view-drive.mjs b/scripts/preview-new-student-view-drive.mjs
+index eb217b4ba2f44f9d689890270bc0506863e0351f..cbfaf3c59b8673cc014090f69a2e1dac27e34575 100644
+--- a/scripts/preview-new-student-view-drive.mjs
++++ b/scripts/preview-new-student-view-drive.mjs
+@@ -224,8 +224,10 @@ others.push(run('The first hour', async () => {
+   await look(teacher, 'laptop-first-hour-4-gradebook');
+   await teacher.locator('header select, select').first().selectOption({ label: 'Algebra II — Period 3' });
+   const lastWeeks = teacher.getByLabel('Gradebook assignment');
+-  await lastWeeks.selectOption(await lastWeeks.locator('option', { hasText: 'Remainder & Factor Theorems' }).first().getAttribute('value'));
+-  await teacher.getByText(/Average 88% for the 23 students who finished/).waitFor();
++  await lastWeeks.selectOption(await lastWeeks.locator('option', { hasText: 'Polynomial Division and Zeros' }).first().getAttribute('value'));
++  // It was 88% on the lesson this one replaced (demoOwnLessons.js, 24 December 2026): the same answers right and wrong, by place, and
++  // questions that weigh differently.
++  await teacher.getByText(/Average 89% for the 23 students who finished/).waitFor();
+   await look(teacher, 'laptop-first-hour-4b-gradebook-algebra-2');
+   await teacher.locator('header select, select').first().selectOption({ label: 'Algebra I — Period 1' });
+   await go('Grading', 'Mastery');
+diff --git a/tests/browser/teacherWorkflow/demoSchool.js b/tests/browser/teacherWorkflow/demoSchool.js
+index d2610f9b1fbee7806944e0b40bcb6c5dde008017..da8763df20ac4c2b44c8fb0ee383227cf31121a4 100644
+--- a/tests/browser/teacherWorkflow/demoSchool.js
++++ b/tests/browser/teacherWorkflow/demoSchool.js
+@@ -91,9 +91,9 @@ export const DEMO_ASSIGNMENTS = Object.freeze({
+   balance: 'Qm4tV8nR2wKx7LpB3sHd',
+   staar: 'Hc9sZ2rFq6WnT4yJm8Ue',
+   practice: 'Lx3dP7gN1vYb5RkC9tAw',
+-  threeBy3: 'Tz8kM2hW6qRj4NcV1sPe',
+-  solving: 'Wd6gY3nK8tQx5HrM2vZa',
+-  remainder: 'Ne4pJ9cS1wBf7XmG6uTk',
++  threeBy3: 'Hq6vT3mZ9sLx2KdW7bRf',
++  solving: 'Bn4xP8kG1yTs6JvC3mWq',
++  remainder: 'Xk2rD7hV5fMz9QgN4tLw',
+ });
+ export const DEMO_ALGEBRA1_CLASS = 'c-alg1-p1';
+ export const DEMO_ALGEBRA1_AFTERNOON_CLASS = 'c-alg1-p5';
+@@ -117,10 +117,10 @@ export const demoAssignmentShells = (now) => [
+   { id: DEMO_ASSIGNMENTS.balance, title: 'Two-Step Equations on the Balance', classIds: [DEMO_ALGEBRA1_CLASS], releaseMs: now, dueMs: now + DAY, lateMs: now + 5 * DAY, instructionMs: now, folder: 'Algebra I' },
+   { id: DEMO_ASSIGNMENTS.staar, title: 'Linear Equations and Functions — STAAR Review', classIds: [DEMO_ALGEBRA1_CLASS], releaseMs: now, dueMs: now + 4 * DAY, lateMs: now + 7 * DAY, instructionMs: null, folder: 'Algebra I', toolPolicy: { calculator: 'graphing' } },
+   { id: DEMO_ASSIGNMENTS.practice, title: 'Two-Step Equations — Practice', classIds: [], releaseMs: null, dueMs: now + 10 * DAY, lateMs: now + 12 * DAY, instructionMs: null, folder: 'Algebra I', library: true },
+-  { id: DEMO_ASSIGNMENTS.threeBy3, title: '3×3 Systems: Planes & Elimination', classIds: [DEMO_ALGEBRA2_CLASS], releaseMs: now, dueMs: now + DAY, lateMs: now + 5 * DAY, instructionMs: now, folder: 'Algebra II' },
+-  { id: DEMO_ASSIGNMENTS.solving, title: 'Solving Linear Equations', classIds: [DEMO_ALGEBRA1_AFTERNOON_CLASS], releaseMs: now, dueMs: now + 2 * DAY, lateMs: now + 6 * DAY, instructionMs: now, folder: 'Algebra I' },
++  { id: DEMO_ASSIGNMENTS.threeBy3, title: 'Three Equations, Three Unknowns', classIds: [DEMO_ALGEBRA2_CLASS], releaseMs: now, dueMs: now + DAY, lateMs: now + 5 * DAY, instructionMs: now, folder: 'Algebra II' },
++  { id: DEMO_ASSIGNMENTS.solving, title: 'Multi-Step Equations', classIds: [DEMO_ALGEBRA1_AFTERNOON_CLASS], releaseMs: now, dueMs: now + 2 * DAY, lateMs: now + 6 * DAY, instructionMs: now, folder: 'Algebra I' },
+   // Last week's, closed for late work too, so its grades have been exported (demoSchoolAlgebraTwo.js).
+-  { id: DEMO_ASSIGNMENTS.remainder, title: 'Remainder & Factor Theorems', classIds: [DEMO_ALGEBRA2_CLASS], releaseMs: schoolDayBefore(now, 9), dueMs: schoolDayBefore(now, 6), lateMs: schoolDayBefore(now, 2), instructionMs: schoolDayBefore(now, 9), folder: 'Algebra II' },
++  { id: DEMO_ASSIGNMENTS.remainder, title: 'Polynomial Division and Zeros', classIds: [DEMO_ALGEBRA2_CLASS], releaseMs: schoolDayBefore(now, 9), dueMs: schoolDayBefore(now, 6), lateMs: schoolDayBefore(now, 2), instructionMs: schoolDayBefore(now, 9), folder: 'Algebra II' },
+ ];
+ 
+ /** A student at work now, moved to today's true Algebra II lesson (13 questions; its Warm-Up is 1 and 2, its Classwork 3 to 5). */
+@@ -128,7 +128,7 @@ const workingOnThreeBy3 = (live, index) => {
+   const place = index % 3;
+   const stuck = live.currentAttempts > 0;
+   return {
+-    assignmentId: DEMO_ASSIGNMENTS.threeBy3, assignmentTitle: '3×3 Systems: Planes & Elimination', activityRole: 'classwork',
++    assignmentId: DEMO_ASSIGNMENTS.threeBy3, assignmentTitle: 'Three Equations, Three Unknowns', activityRole: 'classwork',
+     questionIndex: 2 + place, questionCount: 13, sectionQuestionIndex: place, sectionQuestionCount: 3,
+     questionStates: `${'c'.repeat(2 + place)}${stuck ? 'x' : ''}`.padEnd(13, '.'),
+     answeredCount: 2 + place + (stuck ? 1 : 0), correctCount: 2 + place,
+diff --git a/tests/browser/teacherWorkflow/demoSchoolAlgebraTwo.js b/tests/browser/teacherWorkflow/demoSchoolAlgebraTwo.js
+index 583df993adfdf2bfd6f9bfd7c847cc0d9b6fff20..a97024cdce60f2d6d9ea609f82447fa43ed31a59 100644
+--- a/tests/browser/teacherWorkflow/demoSchoolAlgebraTwo.js
++++ b/tests/browser/teacherWorkflow/demoSchoolAlgebraTwo.js
+@@ -1,14 +1,14 @@
+ /*
+  * THE DEMO SCHOOL'S ALGEBRA II CLASS HAS DONE ITS WORK (`&demo=1`).
+  *
+- * Two real lessons, Algebra II Period 3:
++ * Two of the demo's own lessons (demoOwnLessons.js), Algebra II Period 3:
+  *
+- *   remainder  Remainder & Factor Theorems, last week's, closed now: most of
++ *   remainder  Polynomial Division and Zeros, last week's, closed now: most of
+  *              the class finished, some stopped part way, three finished
+  *              late, one earned a better exit ticket grade through Recovery.
+  *              Its grades were exported the morning after
+  *              late work closed (Grade Export has none to give before then).
+- *   threeBy3   3×3 Systems, today: the students at work now have done what
++ *   threeBy3   Three Equations, Three Unknowns, today: the students at work now have done what
+  *              the live room says they have.
+  *
+  * NO GRADE HERE IS WRITTEN BY HAND. A student's work is what they answered,
+@@ -52,6 +52,7 @@ import { projectGradeTransferUnits } from '../../../src/platform/gradeTransfer/g
+ import { createExportSnapshot, transferSnapshotId } from '../../../src/platform/gradeTransfer/gradeTransferModel.js';
+ import { recoveryContextFor } from './recoveryFixture.js';
+ import { DEMO_ALGEBRA2_CLASS, DEMO_ASSIGNMENTS, DEMO_TEACHER, schoolDayBefore } from './demoSchool.js';
++import { OWN_SYSTEMS } from './demoOwnLessons.js';
+ 
+ const MINUTE = 60_000;
+ const DAY = 86_400_000;
+@@ -105,15 +106,10 @@ const workshopWork = (question, right) => {
+   };
+ };
+ 
+-// The solutions of today's systems (the server's grader checks every one).
+-const SOLUTIONS = Object.freeze({
+-  '3x3-d1-wu-1': { x: -3, y: -4 },
+-  '3x3-d1-wu-2': { x: 5, y: -3 },
+-  '3x3-d1-cw-2': { x: 3, y: 1, z: 5 },
+-});
++// The solutions of today's systems are the lesson's own (the server's grader checks every one).
+ const systemsWork = (question, right) => {
+   if (question.mode === 'spatial') return { responses: question.answerFields.map((field) => ({ id: field.id, value: right ? field.answer : slipOn(field) })) };
+-  const solution = SOLUTIONS[question.questionId] || fail(`no solution for ${question.questionId}`);
++  const solution = OWN_SYSTEMS[question.questionId] || fail(`no solution for ${question.questionId}`);
+   const values = right ? solution : { ...solution, x: -solution.x };
+   return {
+     dimension: question.variables.length,
+@@ -221,7 +217,7 @@ const submit = ({ fixture, assignment, entries, student, questionIndex, right, w
+ };
+ 
+ // -------------------------------------------------- what each student answered
+-// Remainder & Factor Theorems by storage index: the Warm-Up 0–2, the Classwork
++// Polynomial Division and Zeros by storage index: the Warm-Up 0–2, the Classwork
+ // 3–13, the Practice 14–26, the exit ticket 27–28. A question is right the
+ // first time unless it is named: `retry` right on the second try, `missed`
+ // wrong until the tries run out (one on the exit ticket). `practiceLate`: the
+@@ -398,7 +394,7 @@ export const addAlgebraTwoWork = ({ fixture, now, Timestamp, evidenceKeptFor = E
+   const remainder = lesson(REMAINDER);
+   const entries = questionsOf(remainder);
+   Object.entries(FULL).forEach(([role, count]) => {
+-    if (entries.filter((entry) => entry.role === role).length !== count) fail(`Remainder & Factor Theorems no longer has ${count} ${role} questions`);
++    if (entries.filter((entry) => entry.role === role).length !== count) fail(`Polynomial Division and Zeros no longer has ${count} ${role} questions`);
+   });
+   const days = { taught: Date.parse(remainder.releaseAt) + DAY / 2, due: Date.parse(remainder.dueAt) - DAY / 2, closed: Date.parse(remainder.lateDueAt) - DAY / 2 };
+   const work = students.flatMap((student, place) => remainderSubmissions({ place, plan: REMAINDER_WORK[place % REMAINDER_WORK.length], days })
+diff --git a/tests/browser/teacherWorkflow/demoSchoolJourneys.mjs b/tests/browser/teacherWorkflow/demoSchoolJourneys.mjs
+index 2bab864118a33b04075dd1c5248ad9de39be8af4..59fa7211a4c717a7d8a759ea1c85f5bbe7a62c66 100644
+--- a/tests/browser/teacherWorkflow/demoSchoolJourneys.mjs
++++ b/tests/browser/teacherWorkflow/demoSchoolJourneys.mjs
+@@ -21,7 +21,7 @@
+ //      Item Analysis); then
+ //      Library → Assign → Review → Create & Assign; a student in the STAAR
+ //      review's STAAR-mode Practice
+-//   4  the Algebra II student's 3×3 system with one elimination step done
++//   4  the Algebra II student's system of three equations with one elimination step done
+ //      (R₁ = x + 3z = 18), and the same system's three planes
+ //
+ // Then the tour of the owner's demo video, at 1280x720, with `&demo=1`: the new
+@@ -271,7 +271,7 @@ await session.page.close();
+ 
+ // ---------------------------------------------------------------- SHOT 4
+ session = await open(asStudent(SHOT.algebra2.id));
+-await step(session, 'Shot 4: one elimination step on the 3×3 system', async () => {
++await step(session, 'Shot 4: one elimination step on the three equations', async () => {
+   const { page } = session;
+   await page.goto(`${ORIGIN}/assignments/${DEMO_ASSIGNMENTS.threeBy3}/classwork/2${SAME_SCHOOL}${asStudent(SHOT.algebra2.id)}`, { waitUntil: 'networkidle' });
+   await settle(page, 2500);
+@@ -284,13 +284,13 @@ await step(session, 'Shot 4: one elimination step on the 3×3 system', async ()
+   await settle(page, 250);
+   await round.locator('button[aria-label^="Mark the y term"]').first().click();
+   await settle(page, 500);
+-  for (const [label, value] of [['Combined x term', 'x'], ['Combined z term', '3z'], ['Combined right side', '18']]) {
++  for (const [label, value] of [['Combined x term', '3x'], ['Combined z term', '2z'], ['Combined right side', '4']]) {
+     await setMathField(page, round.locator(`math-field[aria-label="${label}"]`), value);
+   }
+   await round.getByRole('button', { name: 'Check my combination' }).click();
+   await settle(page, 900);
+   expect('Shot 4', await round.evaluate((element) => element.classList.contains('is-complete')), 'the first elimination round did not complete');
+-  expect('Shot 4', (await round.innerText()).replace(/\s+/g, ' ').includes('x + 3z = 18'), 'R₁ is not x + 3z = 18');
++  expect('Shot 4', (await round.innerText()).replace(/\s+/g, ' ').includes('3x + 2z = 4'), 'R₁ is not 3x + 2z = 4');
+ });
+ await step(session, 'Shot 4: the three planes of the same system', async () => {
+   const { page } = session;
+@@ -324,7 +324,7 @@ await step(session, 'A student with work', async () => {
+ });
+ await step(session, 'An assignment', async () => {
+   await rail(page, 'Plan');
+-  await page.getByRole('button', { name: /3×3 Systems: Planes & Elimination/ }).first().click({ timeout: 10000 });
++  await page.getByRole('button', { name: /Three Equations, Three Unknowns/ }).first().click({ timeout: 10000 });
+ });
+ await page.close();
+ session = await open();
+@@ -340,7 +340,7 @@ await step(session, 'The Algebra II gradebook', async () => {
+   await classic('Grades');
+   await page.getByRole('button', { name: /Algebra II — Period 3/ }).first().click({ timeout: 10000 });
+   const chooser = page.getByLabel('Gradebook assignment');
+-  await chooser.selectOption(await chooser.locator('option', { hasText: 'Remainder & Factor Theorems' }).first().getAttribute('value'));
++  await chooser.selectOption(await chooser.locator('option', { hasText: 'Polynomial Division and Zeros' }).first().getAttribute('value'));
+   await settle(page, 1500);
+   const text = await bodyText(page);
+   expect('The Algebra II gradebook', /30 STUDENTS 23 COMPLETE 7 IN PROGRESS/i.test(text), 'last week\'s lesson does not show 23 finished and 7 part done of 30');
+@@ -350,7 +350,7 @@ await step(session, 'Grade Export', async () => {
+   await classic('Grade Export');
+   await settle(session.page, 1500);
+   const text = await bodyText(session.page);
+-  expect('Grade Export', text.includes('Remainder & Factor Theorems') && /exported 1 time/i.test(text), 'last week\'s lesson and its export are not listed');
++  expect('Grade Export', text.includes('Polynomial Division and Zeros') && /exported 1 time/i.test(text), 'last week\'s lesson and its export are not listed');
+ });
+ await step(session, 'Weekly Path', async () => classic('Weekly Path'));
+ await session.page.close();
+diff --git a/tests/browser/teacherWorkflow/demoSchoolPage.js b/tests/browser/teacherWorkflow/demoSchoolPage.js
+index ba157cbd28187179edba99c841c50dedba44b693..fe082445fdfc2e6af1ff2e0676c1fad0ef0398d8 100644
+--- a/tests/browser/teacherWorkflow/demoSchoolPage.js
++++ b/tests/browser/teacherWorkflow/demoSchoolPage.js
+@@ -1,14 +1,12 @@
+ /*
+  * THE DEMO SCHOOL, IN THE PAGE (`&demo=1`): loaded by fakeFirestore.js only
+  * then, since it pulls in the lesson compiler and the graders. It compiles the
+- * demo's six lessons (demoSchoolLessons.js; the three real lesson files read
+- * here as text, as lessonFixtures.js reads its lessons) and hands them to
++ * demo's six lessons (demoSchoolLessons.js, demoOwnLessons.js, staarLesson.js)
++ * and hands them to
+  * demoSchoolSeed.js, which fills in the demo's assignments and the
+  * classes' work. tests/platform/demoSchoolSeed.test.mjs does the same in node.
+  */
+-import THREE_BY_3_TEXT from '../../../docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json?raw';
+-import SOLVING_TEXT from '../../../teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json?raw';
+-import REMAINDER_TEXT from '../../../teacher-import-jsons/algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems.json?raw';
++import { MULTI_STEP_EQUATIONS, POLYNOMIAL_DIVISION, THREE_UNKNOWNS } from './demoOwnLessons.js';
+ import { TWO_STEP_LESSON, TWO_STEP_PRACTICE, compileLesson } from './demoSchoolLessons.js';
+ import { lessonSectionsFor as staarLessonSections } from './staarLesson.js';
+ import { addDemoSchoolScenario } from './demoSchoolSeed.js';
+@@ -17,9 +15,9 @@ export const demoSchoolSections = () => ({
+   balance: compileLesson(TWO_STEP_LESSON),
+   staar: staarLessonSections(),
+   practice: compileLesson(TWO_STEP_PRACTICE),
+-  threeBy3: compileLesson(THREE_BY_3_TEXT),
+-  solving: compileLesson(SOLVING_TEXT),
+-  remainder: compileLesson(REMAINDER_TEXT),
++  threeBy3: compileLesson(THREE_UNKNOWNS),
++  solving: compileLesson(MULTI_STEP_EQUATIONS),
++  remainder: compileLesson(POLYNOMIAL_DIVISION),
+ });
+ 
+ /** Fill in the demo school of a fixture fixture.js built under `&demo=1`. */
+diff --git a/tests/browser/teacherWorkflow/demoSchoolSeed.js b/tests/browser/teacherWorkflow/demoSchoolSeed.js
+index af1bbffcbc52019dc012c45e6cd80cd444777ed4..3b841394c330bfcf8a00483366d5c0b3963e2409 100644
+--- a/tests/browser/teacherWorkflow/demoSchoolSeed.js
++++ b/tests/browser/teacherWorkflow/demoSchoolSeed.js
+@@ -10,11 +10,11 @@
+  *              open this week (shot 3).
+  *   practice   Two-Step Equations — Practice, in the Library, assigned to
+  *              no class: the teacher assigns it on camera (shot 3).
+- *   threeBy3   The real Algebra II Day 1 lesson, 3×3 Systems: Planes &
+- *              Elimination, Algebra II Period 3, today (shot 4).
+- *   solving    The real Algebra I lesson Solving Linear Equations, Algebra I
+- *              Period 5, today.
+- *   remainder  The real Algebra II lesson Remainder & Factor Theorems,
++ *   threeBy3   Three Equations, Three Unknowns (demoOwnLessons.js), Algebra II
++ *              Period 3, today (shot 4).
++ *   solving    Multi-Step Equations (demoOwnLessons.js), Algebra I Period 5,
++ *              today.
++ *   remainder  Polynomial Division and Zeros (demoOwnLessons.js),
+  *              Algebra II Period 3, last week. That class's work on it, and
+  *              on today's, is demoSchoolAlgebraTwo.js's.
+  *
+diff --git a/tests/platform/demoSchoolSeed.test.mjs b/tests/platform/demoSchoolSeed.test.mjs
+index 0b6faa1b0d828c954b0395b22b6f7feda74c0510..c356e2df6c058c0b068737d86b4bcb8bf54ea570 100644
+--- a/tests/platform/demoSchoolSeed.test.mjs
++++ b/tests/platform/demoSchoolSeed.test.mjs
+@@ -3,8 +3,7 @@
+ //
+ // The demo school (`&demo=1`) is built here in node as the page builds it:
+ // fixture.js's school, then demoSchoolSeed.js with the six lessons compiled
+-// by the chain a teacher's publish runs (the three real lesson files read here,
+-// as demoSchoolPage.js reads them with `?raw`). Checked:
++// by the chain a teacher's publish runs. Checked:
+ //   - every demo question carries a primary TEKS the registry knows and a DOK
+ //     level, so the question editor shows its TEKS and no "Metadata incomplete";
+ //   - the Algebra I class is twelve students, and its work on the balance
+@@ -15,7 +14,7 @@
+ //   - the board's saved history is the board's own words, and reads back
+ //     through the board's own draft reader;
+ //   - a plan the board would not have accepted stops the seed;
+-//   - the Algebra II class's work on its two real lessons went through the
++//   - the Algebra II class's work on its two lessons went through the
+ //     server's own ingestion, Recovery and Grade Export (demoSchoolAlgebraTwo.js).
+ // The rendered screens are driven by demoSchoolJourneys.mjs.
+ import test from 'node:test';
+@@ -38,9 +37,7 @@ const { workspaceDraftDocumentId } = await import('../../functions/shared/worksp
+ const { responseInspectionEvidenceDocumentId } = await import('../../functions/shared/responseInspector.mjs');
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+-const THREE_BY_3 = fs.readFileSync(path.resolve(here, '../../docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json'), 'utf8');
+-const SOLVING = fs.readFileSync(path.resolve(here, '../../teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json'), 'utf8');
+-const REMAINDER = fs.readFileSync(path.resolve(here, '../../teacher-import-jsons/algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems.json'), 'utf8');
++const { MULTI_STEP_EQUATIONS, POLYNOMIAL_DIVISION, THREE_UNKNOWNS } = await import('../browser/teacherWorkflow/demoOwnLessons.js');
+ 
+ const NOW = Date.parse('2026-12-02T17:00:00Z');
+ const Timestamp = { fromMillis: (ms) => ({ toMillis: () => ms }) };
+@@ -48,9 +45,9 @@ const sections = () => ({
+   balance: compileLesson(TWO_STEP_LESSON),
+   staar: staarLessonSections(),
+   practice: compileLesson(TWO_STEP_PRACTICE),
+-  threeBy3: compileLesson(THREE_BY_3),
+-  solving: compileLesson(SOLVING),
+-  remainder: compileLesson(REMAINDER),
++  threeBy3: compileLesson(THREE_UNKNOWNS),
++  solving: compileLesson(MULTI_STEP_EQUATIONS),
++  remainder: compileLesson(POLYNOMIAL_DIVISION),
+ });
+ const school = () => {
+   const fixture = buildTeacherWorkflowFixture({ now: NOW, Timestamp, params: new URLSearchParams(window.location.search) });

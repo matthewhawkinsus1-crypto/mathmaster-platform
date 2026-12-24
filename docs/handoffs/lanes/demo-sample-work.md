@@ -2,6 +2,54 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 24 December 2026: DEMO-OWN-LESSONS: eight lessons of our own; the full suite is running on the cut
+
+**NOT WITHOUT `DEMO-OWN-LESSONS`:** every patch of the set and every tree before the last (`slice-patches/README.md`).
+
+**The lanes lead's rulings, 24 December, 01:43 UTC:** the five go too, eight in all; one last patch, on three conditions (marked everywhere and tested inside the patch; written from the TEKS text alone, every answer through the server's grader with three wrong ones, the audit reads the mathematics, nothing copied or adapted; the preview's own files as a held part); the STAAR review is the owner's to say, and until he does it "stays out of the shot list and off camera; do not write a replacement yet".
+
+| Patch | sha256 | What |
+| --- | --- | --- |
+| `DEMO-OWN-LESSONS` | `e39d98faf1c19be85933da71f62e248ea60d9da251d6f6280d086f449c1ee25b` | the lessons (`demoOwnLessons.js`), their test, and this lane's own files |
+| `HELD-DEMO-OWN-LESSONS-PLACES` | `a41675770bfe1a5c39bb067ddf8b77624897fac329ccd7856fc34c3d86260c24` | the lines in files that are not this lane's; needs the integrator's word by file |
+
+Tree after both: `5e16cba5cead07a50ec5e11a90dfd6ec541379f6`, on the preview's `770b4fa5a3aa`.
+
+**The eight, with the words a visitor reads (working titles, for the owner):**
+
+| Was | Is | Standards | Questions | Where |
+| --- | --- | --- | --- | --- |
+| Solving Linear Equations | **Multi-Step Equations** | A.5A | 14 | both schools |
+| 3×3 Systems: Planes & Elimination | **Three Equations, Three Unknowns** | A2.3A, A2.3B | 13 | both schools; shot 4 |
+| Remainder & Factor Theorems | **Polynomial Division and Zeros** | A2.7C, A2.7D | 29 | both schools |
+| Properties of Integer Exponents | **Powers and Exponents** | A.11B | 21 | the preview |
+| the same, Honors | **Powers and Exponents, Honors** | A.11B | 23 | the preview |
+| Geometric Sequences and Exponential Functions | **Growth Patterns** | A.12C, A.12D, A.9C | 18 | the preview |
+| Factoring Polynomials | **Finding Polynomial Factors** | A2.7E | 24 | the preview |
+| Radical Expressions | **Working with Radicals** | A2.7G | 22 | the preview |
+
+**How it is known that they are ours:** written on 24 December 2026 from the text of the standards the platform keeps (`functions/shared/texasStandards.mjs`); the file's head says so and lists each standard; the record is that file and the commit that adds it. For the tools' format, and for the counts of questions the school's own plan needs, the old files were read by program with every word and number masked. No old question was read to write a new one. (While moving the shot list I did read the old system of three equations there; the new one was already written.)
+
+**What the test holds (`demoOwnLessons.test.mjs`, 5):** all 164 questions; each answer worked again apart from the lesson, marked right by the server's grader, and three wrong ones marked wrong, those with numbers of their own twelve times over; neither school holds any of the eight by title, id or a question's words; no question shares a run of six words with an old one, or its wording with other numbers. Shown red: a wrong key; a right answer among the wrong; a system that does not hold; the set without the held part.
+
+**The audit's `lessons-out.mjs`** on the made and the built school: nothing of the eight but the skill's name "Solving linear equations", also in two of the preview's files (`demoSchoolStates.js`, `fixture.js`), as a skill and not a lesson.
+
+**What moved with them, and why:**
+- **The video school's pin**, once, on the owner's "Accept Q359 to Q363": `702 9fdc22fa5874…`. Its 702 records compared with the old ones: every one that changed holds one of the three lessons. The grader's hidden note is in it, so `DEMO-VIDEO-SCHOOL-STEP-CREDIT` is folded in and is not landed.
+- Last week's class average, 88% to 89%: the same answers right and wrong, on questions that weigh differently (`preview-new-student-view-drive.mjs`).
+- Shot 4: x + y + z = 4, 2x − y + z = 0, x + 2y − z = 9; the step gives 3x + 2z = 4.
+- Wrong answers in the made-up work are now the lessons' own three for each question.
+
+**The held part, file by file:** `demoSchool.js` (three ids, four titles); `demoSchoolPage.js` (three imports, three names, its head); `demoSchoolSeed.js` (its head); `demoSchoolAlgebraTwo.js` (its head, two comments, one message, the solutions now read from the lesson); `demoSchoolJourneys.mjs` (seven lines: titles and shot 4's numbers); `demoSchoolSeed.test.mjs` (where it reads the lessons); `docs/plans/2026-12-12-demo-school.md` (shot 4, four lines); `docs/preview/README.md`, `scripts/lib/demoSchoolPreviewPage.mjs` (one title each); `scripts/preview-new-student-view-drive.mjs` (one title, the average).
+
+**Ran:** all the demo school's tests, 126 of 126; `ledger:switches`, `lint` exit 0; 64 teacher screens in both views; the preview's driver exit 0. **`demoSchoolJourneys.mjs`: two steps red, both of shot 1 (the balance board), and the same two on the bare preview `770b4fa5a3aa`;** shots 2 to 4 pass. **Running:** the full suite.
+
+**The STAAR review, by program:** one lesson of 8 questions in each school, assigned to Algebra I, Period 1; no student's work or grade is on it. It is on Period 1's lists (teacher and student), and in the shot list once: shot 3, the paragraph "STAAR mode", line 66, which `demoSchoolJourneys.mjs` line 264 follows. By the ruling that paragraph should leave the shot list; it is a line in the integrator's file, so I have not changed it.
+
+**A leftover:** the head of `demoSchoolLessons.js`, lines 18 to 20, still says that the Algebra II lesson is the one in `docs/assignments`. A comment only; to be mended with the STAAR ruling, so that the suite's cut stands.
+
+**`HELD-DEMO-TEST-CYCLE` is cut again** on this top: `d26d652fad34d793ac6fe08bd49bdac8ffd88a57c4e0b2ad01c5fd73163d4a68`, tree `d84b23924b10a78f496d166d6f811081c3935e3e`. Its questions are unchanged. Its head no longer names the old lessons, and the preview's driver counts 20 lessons, which the first cut missed. All demo tests with it: 139 of 139.
+
 ## 24 December 2026, 01:45 UTC: the owner's lesson swap (Q359): the places, and a proposal; nothing changed yet
 
 **The order, from the owner through the lanes lead, 01:18 UTC:** the made-up school and the demo video must not show "Solving Linear Equations" or "Remainder & Factor Theorems"; the source of the 3x3 systems lesson is not recorded, so another lesson takes its place. "Swap them for lessons we wrote ourselves ... Do not guess at a lesson's source."
