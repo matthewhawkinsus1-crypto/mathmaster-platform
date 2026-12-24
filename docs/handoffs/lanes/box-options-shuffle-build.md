@@ -5,6 +5,14 @@
 
 ## Latest, newest first
 
+### 2026-12-24 04:30 UTC: all 18 browser jobs pass on 1 + 2C, on main `60a4f37aa616`
+
+**1 + 2C, main `60a4f37aa6169f4d318b66ae6d9a402c39324525` (still the newest at 04:29 UTC), tree `41a4076a45d8b15bea00021b2db73ded18507a76`:** `ci.mjs` exit 0, 18 of 18 jobs pass, 0 fail, 0 not run. They ran from 02:44 to 04:29 UTC, one rig at a time.
+
+**With that, every check planned for 1 + 2C has run.** The other suites ran on main `498674247c56` (entries below), and were not repeated on `60a4f37aa616`.
+
+**Not done:** the owner's before and after picture has to be taken again in CI's fonts before it is shown. 2C-MIN's first load is not measured on these mains. The patches stay held.
+
 ### 2026-12-24 02:55 UTC: the whole platform suite passes on 1 + 2C; the ledger records are in order
 
 **1 + 2C, main `498674247c56`, tree `c787cf9f67aaab911234dfdf310f379e293a04c6`:**
