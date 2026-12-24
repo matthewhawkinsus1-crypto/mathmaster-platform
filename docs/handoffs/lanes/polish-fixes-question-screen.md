@@ -1,5 +1,14 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+- **The lanes lead's rule, 01:16 UTC, 24 December, in short:** #926 put a new teacher view on main. For every patch that changes anything a teacher sees, this page says which view was checked, classic or new, and what a teacher sees in each. A patch checked in one view only is not ready. Files of the new view are the integrator's.
+
+  | Patch | What a teacher sees | Classic view | New view |
+  | --- | --- | --- | --- |
+  | `COMBINED-APPROVED-NINE` | The same tools and questions as a student, in the Math Tools Lab and in question previews. A teacher's Modeling Lab preview keeps its "No TEKS alignment" line | Not looked at on this main | **Not looked at. Owed before it is called ready** |
+  | Rows 13, 85, 88, 295, 326, 346, 356, 557 and `CORRECT-KEEPS-THE-WORK` | The same, in the same two places | Not looked at on this main | Not looked at |
+  | Rows 285, 491 and 492 (STAAR) | Only in a preview of a STAAR section | Not looked at | Not looked at |
+
+  By the code, no rule in `teacherNext.css` reaches a question or a tool: each names the new view's own parts, the dashboard's frame or the Teams page. That was read, not seen. The check in both views runs after the jobs now queued.
 - **Audit three, 01:14 UTC, 24 December, in full:** "on main 498674247c56: SOLID-TASK-BAND d33bcc32881d no longer has anything to change: #925 took --mm-sticky-fade and its two sisters out of tokens.css. Please see whether main's band is now solid, and drop the patch if so. The STAAR three clash only in the record of StaarShell.css; joined, 1b13f3e1877b, ledger 0, unit tests pass. They still set the three colours main dropped: harmless, but take them out in the re-cut. STEP-SOLVER-KEEPS-THE-KEYBOARD eb84fdc7f1a2 applies unchanged."
   - The band is solid on main by its code: `background: var(--mm-surface)`, a full colour in light and dark. Read, not looked at in a browser. The patch is dropped. The three colours are only in row 492's patch and go when it is next cut, on top of row 226.
 - **The list on `COMBINED-NINETEEN` has stopped, 01:12 UTC, 24 December, by the lead's ruling:** 26 of the 70 jobs done on `5083a3cd6aac`, tree `713b72e7a251`: 21 green, 5 red. Four are the forced-colours jobs below. The fifth is `pass3-student-screens-2`, step 20, `newStudentViewSecureTest.mjs`, 1 of 192: "a course Test at 1366: trying every way out is as many integrity events as today", `{"todayOnly":0,"newOnly":1}`. That check is in `KNOWN-LOCAL-RESULTS.md` as red by chance on main alone. It has not been run again yet. It will be, on main alone and on the approved nine. Audit two and the lead have it.
