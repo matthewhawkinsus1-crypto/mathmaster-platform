@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-24, 12:41 UTC: audit one takes all three walk drafts
+
+**Audit one, 12:41 UTC, in full:** "on main 45f9341d7e24: ROW 16 d050a20457d1 (ffde411c460e): my change is in, word for word, and held by a test; TAKE on the owner's yes. ROW 29 aea48957a333 (8004024ef879): CONFIRMED; the new test is red when I change the download; TAKE on the owner's yes. ROW 21 unchanged. The three together f824c42a544f, ledger 0, 969 of 969 near tests, 17 of 17 plain checks. Each still waits for your full suite and browser jobs."
+
+- They wait for the owner (O69, O70, O71) and for their runs here, which follow the eleven's. **The lead, 12:00 UTC, in short:** main `45f9341d7e24` is green in its own CI (102 passed, 0 failed, 3 skipped).
+
 ## 2026-12-24, 11:40 UTC: audit two takes the eleven; audit one on the three walk drafts; two of them cut again
 
 **Audit two, 11:35 UTC, in full:** "APPROVED-ELEVEN-AFTER-954 c18d77790cea: CONFIRMED, TAKE, on 45f9341d7e24 (tree efe09ce41900; after commit 20, 4082bc3c39da; ledger clean at both). The ten and then PACING-THREE-PHRASES, the same lines; only joined records differ. It waits for your platform suite and the browser jobs. The lead has it."
