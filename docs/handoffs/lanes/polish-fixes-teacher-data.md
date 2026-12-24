@@ -2,6 +2,26 @@
 
 Newest first.
 
+## 2026-12-24, 15:18 UTC: the 2 bytes on student Home are the compressor's, not content; the owner's yes for each part
+
+**Asked by the lanes lead, 15:18 UTC.** `02-WHAT-SET-A-LEAVES` (`4742643ce7ab`) against the firm base, both built with the same fixed commit and time.
+
+| First-load file that differs | Raw | Compressed, names held still | What differs |
+| --- | --- | --- | --- |
+| `App` | 298,670 to 298,628 (-42) | 92,656 to 92,657 (+1) | Its list of files that may load later is **one name shorter**: `testCycleService` is gone |
+| `studentScreenPrefetch` | 40,021 to 40,021 (0) | 9,423 to 9,424 (+1) | The same 388 names; three stand in another order |
+
+- **With that list and its index numbers taken out, both files are identical, byte for byte,** and compress to the same size (89,873 and 4,360).
+- **No name was added and no code.** A student's first load gets 42 bytes less text; the shorter list compresses one byte worse, twice.
+- **`npm run build` exit 0; `node scripts/check-first-load-budget.mjs` exit 0,** "within baseline": sign-in 134.1 KB in 19 files, student Home 691.0 KB in 193, teacher Home 802.4 KB in 234 (firm base: 804.2 KB in 235).
+
+**The owner's yes, by part:**
+
+| Part | Decision |
+| --- | --- |
+| The fold of a Test's passed checks (row 147, the look) | "Yes to polish 1-5 and 7-9", 23 December: `owner-polish-yes-2026-12-23.md` line 67, group 4, `a0b95c2dde23` |
+| A teacher's own retests (part of row 401) | Q347, 24 December: `owner-polish-eight-groups.md` line 88 names row 401, and line 123 says it is mended in part. The page does not describe this half in words |
+
 ## 2026-12-24, 15:18 UTC: audit three takes `02-WHAT-SET-A-LEAVES`
 
 **Audit three, 15:17 UTC, in full:** "02-WHAT-SET-A-LEAVES 4742643ce7ab is TAKE once the owner says yes, tree 251cd946ba07 the same as yours. The join with #960 is right, and I saw the fold in both views in three states. Your two refusals are the right two. The five records' reasons are right. Two things for your note, not conditions: a Test given to classes of two teachers is refused to both, so its retests stay missing; and first load of student Home is +2 bytes (teacher Home -1,893)."
