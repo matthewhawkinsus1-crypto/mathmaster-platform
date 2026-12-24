@@ -1,0 +1,421 @@
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
+index 2bcc349ecc..b945e88252 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
+@@ -615,6 +615,7 @@
+ {"key":"3d2740e4bc3e93aa","at":"+26450","box":"d","what":"mm_asvab_mk_6_2C_order_three_values: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"3d49c9011a977a71","at":"+96805","box":"d","what":"mm_asvab_mk_A2_6B_side_of_a_cubical_tank: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"3d49c9011a977a71#2","at":"+103619","box":"d","what":"mm_asvab_mk_A2_7H_scaling_a_cube_by_a_rational_power: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
++{"key":"3dba889602af1e91","at":"+43153","box":"d","what":"mm_asvab_mk_7_3A_balance_after_weekly_falls: a fix: the question says which way is negative, and no option is another with its sign changed. No grader changes."},
+ {"key":"3de0e2b0acd16461","at":"+54549","box":"d","what":"mm_asvab_mk_7_11C_solving_for_x_in_a_supplementary_pair: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
+ {"key":"3e26007835136482","at":"+3282","box":"d","what":"mm_asvab_ar_6_4E_percent_to_decimal: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"3f4209685e8aab48","at":"+114798","box":"d","what":"mm_asvab_ar_7_4E_litres_needed_to_fill_an_order: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+@@ -629,6 +630,7 @@
+ {"key":"441595575756a540","at":"+117517","box":"d","what":"mm_asvab_ar_7_10C_hours_a_budget_covers: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"441c5b78a4b0f920","at":"+59130","box":"d","what":"mm_asvab_mk_8_3C_what_a_fraction_below_one_does: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"444184f413a0530e","at":"+105869,2","box":"d","what":"mm_asvab_ar_6_5A_which_scale_row_is_wrong: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
++{"key":"446f37603e49d56a","at":"+43205,2","box":"d","what":"mm_asvab_mk_7_3A_balance_after_weekly_falls: a fix: the question says which way is negative, and no option is another with its sign changed. No grader changes."},
+ {"key":"447d0e73f1601e53","at":"+83759","box":"d","what":"mm_asvab_mk_A_5C_how_many_of_the_cheaper_ticket: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story; solutions and feedback that fit the question. No grader changes."},
+ {"key":"44ba14b73cf06089","at":"+5608","box":"d","what":"mm_asvab_ar_6_4G_full_price_from_deposit: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"44f11123dfcfaac0","at":"+164104","box":"d","what":"mm_asvab_mk_A2_4F_first_step_on_a_scaled_root: squaring both sides first also solves the equation. The option now squares only the root."},
+@@ -709,6 +711,7 @@
+ {"key":"5726e17e36c31c53","at":"+80067","box":"d","what":"mm_asvab_mk_A_3A_hourly_rate_from_point_slope_form: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
+ {"key":"57bda801b84980ad","at":"+65389","box":"d","what":"mm_asvab_mk_8_5H_which_situation_is_proportional: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"57d5af3b310f3ab2","at":"+49677","box":"d","what":"mm_asvab_mk_7_9B_area_from_a_diameter: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
++{"key":"57ddc8e1acbe562e","at":"+43214,2","box":"d","what":"mm_asvab_mk_7_3A_balance_after_weekly_falls: a fix: the question says which way is negative, and no option is another with its sign changed. No grader changes."},
+ {"key":"581b45967a6abf3d","at":"+103998","box":"d","what":"mm_asvab_ar_6_4B_fuel_cost_for_a_longer_trip: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"588b1cfe253caa4a","at":"+26441","box":"d","what":"mm_asvab_mk_6_2C_order_three_values: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"58918c762413408a","at":"+87344","box":"d","what":"mm_asvab_mk_A_10A_the_polynomial_that_completes_a_sum: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
+@@ -965,6 +968,7 @@
+ {"key":"8897b8ac856d264e","at":"+133459","box":"d","what":"mm_asvab_mk_7_5C_claim_about_redrawing_at_half_scale: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"88b2de44dd56d9cd","at":"+156033","box":"d","what":"mm_asvab_mk_A_5A_sound_first_step_on_two_brackets: subtracting a number is sound when it is done to both sides. The option now does it to one side only."},
+ {"key":"88c31b2b5ce053ce","at":"+49804","box":"d","what":"mm_asvab_mk_7_9B_circumference_with_a_fraction_for_pi: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story; solutions and feedback that fit the question. No grader changes."},
++{"key":"89512f64736ad713","at":"+43212","box":"d","what":"mm_asvab_mk_7_3A_balance_after_weekly_falls: a fix: the question says which way is negative, and no option is another with its sign changed. No grader changes."},
+ {"key":"89b984e82ccf336a","at":"+131972","box":"d","what":"mm_asvab_mk_7_4A_time_for_a_faster_machine: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
+ {"key":"8a564297ef6ac045","at":"+92820","box":"d","what":"mm_asvab_mk_A_12A_a_relation_described_in_words: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"8b509b498c822c3a","at":"+56406","box":"d","what":"mm_asvab_mk_8_2C_back_to_a_plain_number: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
+@@ -1251,6 +1255,7 @@
+ {"key":"cea68080226c2477","at":"+72053","box":"d","what":"mm_asvab_mk_8_8A_unknown_collected_too_early: the options or the solution use numbers or an object the prompt never gave. The prompt now gives them."},
+ {"key":"ced2fecb7f8d57c8","at":"+51028","box":"d","what":"mm_asvab_mk_7_9D_lateral_surface_of_a_box: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story; solutions and feedback that fit the question. No grader changes."},
+ {"key":"cf6150bedd6f0f71","at":"+65809","box":"d","what":"mm_asvab_mk_8_5H_table_of_a_real_situation: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
++{"key":"cf6d9c1d9db28fb8","at":"+43265","box":"d","what":"mm_asvab_mk_7_3A_balance_after_weekly_falls: a fix: the question says which way is negative, and no option is another with its sign changed. No grader changes."},
+ {"key":"cfcf0b2902c73bac","at":"+52634","box":"d","what":"mm_asvab_mk_7_10B_which_values_a_two_step_shades: a fix from the content review: the two-step inequality question has two steps. No grader changes."},
+ {"key":"cfefc76ef3bf3109","at":"+27327","box":"d","what":"mm_asvab_mk_6_2D_order_mixed_signs: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"d0239ffa1697fe72","at":"+143196","box":"d","what":"mm_asvab_mk_8_4C_claim_about_a_tank_that_starts_full: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+@@ -1357,6 +1362,7 @@
+ {"key":"ec5d30bfbdf8dc14","at":"+3377","box":"d","what":"mm_asvab_ar_6_4E_percent_to_decimal: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"ece7cbb25c05babf","at":"+73120","box":"d","what":"mm_asvab_mk_8_8D_angles_on_a_transversal: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"ed24269e43271091","at":"+118033","box":"d","what":"mm_asvab_ar_8_8B_total_paid_on_the_better_plan: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
++{"key":"ed45183b1fd3c9b9","at":"+43209","box":"d","what":"mm_asvab_mk_7_3A_balance_after_weekly_falls: a fix: the question says which way is negative, and no option is another with its sign changed. No grader changes."},
+ {"key":"ee4c23520cf4924c","at":"+45714","box":"d","what":"mm_asvab_mk_7_5C_map_distance_from_a_real_one: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"ee7b95c56654f556","at":"+144762","box":"d","what":"mm_asvab_mk_8_5F_setup_fee_behind_a_unit_cost: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"ee9e2ec6fce158bd","at":"+70456,3","box":"d","what":"mm_asvab_mk_8_7C_does_the_converse_hold: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
+@@ -1377,6 +1383,7 @@
+ {"key":"f1edb72214c24f6b","at":"+115550","box":"d","what":"mm_asvab_ar_7_3B_two_stages_against_a_shrinking_run: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"f213f25c0c5455be","at":"+65380","box":"d","what":"mm_asvab_mk_8_5H_which_situation_is_proportional: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"f2380a156e88b29b","at":"+12200","box":"d","what":"mm_asvab_ar_7_13A_tax_gap_between_counties: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story; solutions and feedback that fit the question. No grader changes."},
++{"key":"f290640fbcc0385c","at":"+43236,2","box":"d","what":"mm_asvab_mk_7_3A_balance_after_weekly_falls: a fix: the question says which way is negative, and no option is another with its sign changed. No grader changes."},
+ {"key":"f2d7736a6c32171c","at":"+15707","box":"d","what":"mm_asvab_ar_8_12B_card_balance_after_payment: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"f313c6900aacfe3d","at":"+67173","box":"d","what":"mm_asvab_mk_8_6A_height_from_volume_and_base: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story; solutions and feedback that fit the question. No grader changes."},
+ {"key":"f4c236dea14170b9","at":"+167468","box":"d","what":"mm_asvab_mk_A2_7D_claim_about_testing_a_factor: a repeated root broke the key. The prompt now says the root is not repeated."},
+@@ -1387,6 +1394,7 @@
+ {"key":"f521ed4297fd5440","at":"+109231","box":"d","what":"mm_asvab_ar_7_4B_hours_behind_a_pay_packet: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"f55d538f221987c1","at":"+8374","box":"d","what":"mm_asvab_ar_7_4B_restate_rate_per_ten: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"f5d937f19a3fbc62","at":"+45447","box":"d","what":"mm_asvab_mk_7_5C_actual_length_from_a_drawing: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story; solutions and feedback that fit the question. No grader changes."},
++{"key":"f677ce1220a4f85a","at":"+43167","box":"d","what":"mm_asvab_mk_7_3A_balance_after_weekly_falls: a fix: the question says which way is negative, and no option is another with its sign changed. No grader changes."},
+ {"key":"f6a822fc2608622a","at":"+77996","box":"d","what":"mm_asvab_mk_A_2F_perpendicular_slope_from_standard_form: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
+ {"key":"f6e05b4e024e2201","at":"+66028","box":"d","what":"mm_asvab_mk_8_5H_doubling_the_amount: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"f6ec899217e08208","at":"+21415","box":"d","what":"mm_asvab_ar_7_10C_rate_from_two_bills: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+diff --git a/docs/plans/switch-ledger/notes/asvab-water-level.md b/docs/plans/switch-ledger/notes/asvab-water-level.md
+new file mode 100644
+index 0000000000..ce62cf6670
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/asvab-water-level.md
+@@ -0,0 +1,5 @@
++# the water level that falls below its mark
++
++- **Box (d), a fix.** One ASVAB practice question asked where a water level is "in cm from the mark" and offered the same number with a minus sign and without one. Either could be read as right. The question now says that below the mark counts as negative, and no option is another with its sign changed. No grader changes, and nothing stored is marked again.
++- **familyVersion** rises by one; evidence is kept by standard and family id, neither of which moves.
++- **When a student sees it.** College & Career practice tests take it with the next functions deploy. My Math Path takes it when an administrator presses "Refresh ASVAB release" after that. It waits for the owner.
+diff --git a/drafts/asvab-mk.json b/drafts/asvab-mk.json
+index 1eb1c1bac0..5126079502 100644
+--- a/drafts/asvab-mk.json
++++ b/drafts/asvab-mk.json
+@@ -15953,7 +15953,7 @@
+    },
+    "courseId": "grade7",
+    "familyId": "mathmaster:asvab:mk:7.3A:balance-after-weekly-falls",
+-   "familyVersion": 3,
++   "familyVersion": 4,
+    "questionType": "multipleChoice",
+    "activityRole": "practice",
+    "difficultyBand": 3,
+@@ -15967,7 +15967,7 @@
+     "source": "MathMaster ASVAB fidelity rebuild",
+     "kit": "ccmr-asvab-v2.1"
+    },
+-   "prompt": "A water level is ${{b}}$ cm above a mark and falls ${{fall}}$ cm a week for ${{w}}$ weeks. Where is it now, in cm from the mark?",
++   "prompt": "A water level is ${{b}}$ cm above a mark and falls ${{fall}}$ cm a week for ${{w}}$ weeks. Where is it now, in cm, if below the mark counts as negative?",
+    "solutionReview": {
+     "headline": "Work out the total loss, then take it off the start.",
+     "reasoning": [
+@@ -16005,16 +16005,17 @@
+      "lost": "q*w/10",
+      "answer": "(10*b-q*w)/10",
+      "d_signError": "(10*b+q*w)/10",
+-     "d_forgotFinalStep": "(0-q*w)/10",
+-     "d_ratioReversed": "(q*w-10*b)/10"
++     "d_forgotFinalStep": "q*w/10",
++     "d_usedGivenValue": "(0-q)/10"
+     },
+     "constraints": [
++     "10*b!=q*w+q",
+      "answer!=d_signError",
+      "answer!=d_forgotFinalStep",
+-     "answer!=d_ratioReversed",
++     "answer!=d_usedGivenValue",
+      "d_signError!=d_forgotFinalStep",
+-     "d_signError!=d_ratioReversed",
+-     "d_forgotFinalStep!=d_ratioReversed"
++     "d_signError!=d_usedGivenValue",
++     "d_forgotFinalStep!=d_usedGivenValue"
+     ]
+    },
+    "assessmentItemFormat": "multipleChoice",
+@@ -16035,8 +16036,8 @@
+     },
+     {
+      "id": "choice-d",
+-     "label": "${{d_ratioReversed}}$",
+-     "error": "ratioReversed"
++     "label": "${{d_usedGivenValue}}$",
++     "error": "usedGivenValue"
+     }
+    ],
+    "responseFields": [
+diff --git a/drafts/asvab.json b/drafts/asvab.json
+index d0fc7461b0..08ea706ed0 100644
+--- a/drafts/asvab.json
++++ b/drafts/asvab.json
+@@ -43150,7 +43150,7 @@
+       },
+       "courseId": "grade7",
+       "familyId": "mathmaster:asvab:mk:7.3A:balance-after-weekly-falls",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 3,
+@@ -43164,7 +43164,7 @@
+         "source": "MathMaster ASVAB fidelity rebuild",
+         "kit": "ccmr-asvab-v2.1"
+       },
+-      "prompt": "A water level is ${{b}}$ cm above a mark and falls ${{fall}}$ cm a week for ${{w}}$ weeks. Where is it now, in cm from the mark?",
++      "prompt": "A water level is ${{b}}$ cm above a mark and falls ${{fall}}$ cm a week for ${{w}}$ weeks. Where is it now, in cm, if below the mark counts as negative?",
+       "solutionReview": {
+         "headline": "Work out the total loss, then take it off the start.",
+         "reasoning": [
+@@ -43202,16 +43202,17 @@
+           "lost": "q*w/10",
+           "answer": "(10*b-q*w)/10",
+           "d_signError": "(10*b+q*w)/10",
+-          "d_forgotFinalStep": "(0-q*w)/10",
+-          "d_ratioReversed": "(q*w-10*b)/10"
++          "d_forgotFinalStep": "q*w/10",
++          "d_usedGivenValue": "(0-q)/10"
+         },
+         "constraints": [
++          "10*b!=q*w+q",
+           "answer!=d_signError",
+           "answer!=d_forgotFinalStep",
+-          "answer!=d_ratioReversed",
++          "answer!=d_usedGivenValue",
+           "d_signError!=d_forgotFinalStep",
+-          "d_signError!=d_ratioReversed",
+-          "d_forgotFinalStep!=d_ratioReversed"
++          "d_signError!=d_usedGivenValue",
++          "d_forgotFinalStep!=d_usedGivenValue"
+         ]
+       },
+       "assessmentItemFormat": "multipleChoice",
+@@ -43232,8 +43233,8 @@
+         },
+         {
+           "id": "choice-d",
+-          "label": "${{d_ratioReversed}}$",
+-          "error": "ratioReversed"
++          "label": "${{d_usedGivenValue}}$",
++          "error": "usedGivenValue"
+         }
+       ],
+       "responseFields": [
+@@ -43261,7 +43262,7 @@
+         ],
+         "directAssessmentEvidence": true,
+         "sourceFamilyId": "mathmaster:asvab:mk:7.3A:balance-after-weekly-falls",
+-        "sourcePrompt": "A water level is ${{b}}$ cm above a mark and falls ${{fall}}$ cm a week for ${{w}}$ weeks. Where is it now, in cm from the mark?"
++        "sourcePrompt": "A water level is ${{b}}$ cm above a mark and falls ${{fall}}$ cm a week for ${{w}}$ weeks. Where is it now, in cm, if below the mark counts as negative?"
+       }
+     },
+     {
+diff --git a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
+index d0fc7461b0..08ea706ed0 100644
+--- a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
+@@ -43150,7 +43150,7 @@
+       },
+       "courseId": "grade7",
+       "familyId": "mathmaster:asvab:mk:7.3A:balance-after-weekly-falls",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 3,
+@@ -43164,7 +43164,7 @@
+         "source": "MathMaster ASVAB fidelity rebuild",
+         "kit": "ccmr-asvab-v2.1"
+       },
+-      "prompt": "A water level is ${{b}}$ cm above a mark and falls ${{fall}}$ cm a week for ${{w}}$ weeks. Where is it now, in cm from the mark?",
++      "prompt": "A water level is ${{b}}$ cm above a mark and falls ${{fall}}$ cm a week for ${{w}}$ weeks. Where is it now, in cm, if below the mark counts as negative?",
+       "solutionReview": {
+         "headline": "Work out the total loss, then take it off the start.",
+         "reasoning": [
+@@ -43202,16 +43202,17 @@
+           "lost": "q*w/10",
+           "answer": "(10*b-q*w)/10",
+           "d_signError": "(10*b+q*w)/10",
+-          "d_forgotFinalStep": "(0-q*w)/10",
+-          "d_ratioReversed": "(q*w-10*b)/10"
++          "d_forgotFinalStep": "q*w/10",
++          "d_usedGivenValue": "(0-q)/10"
+         },
+         "constraints": [
++          "10*b!=q*w+q",
+           "answer!=d_signError",
+           "answer!=d_forgotFinalStep",
+-          "answer!=d_ratioReversed",
++          "answer!=d_usedGivenValue",
+           "d_signError!=d_forgotFinalStep",
+-          "d_signError!=d_ratioReversed",
+-          "d_forgotFinalStep!=d_ratioReversed"
++          "d_signError!=d_usedGivenValue",
++          "d_forgotFinalStep!=d_usedGivenValue"
+         ]
+       },
+       "assessmentItemFormat": "multipleChoice",
+@@ -43232,8 +43233,8 @@
+         },
+         {
+           "id": "choice-d",
+-          "label": "${{d_ratioReversed}}$",
+-          "error": "ratioReversed"
++          "label": "${{d_usedGivenValue}}$",
++          "error": "usedGivenValue"
+         }
+       ],
+       "responseFields": [
+@@ -43261,7 +43262,7 @@
+         ],
+         "directAssessmentEvidence": true,
+         "sourceFamilyId": "mathmaster:asvab:mk:7.3A:balance-after-weekly-falls",
+-        "sourcePrompt": "A water level is ${{b}}$ cm above a mark and falls ${{fall}}$ cm a week for ${{w}}$ weeks. Where is it now, in cm from the mark?"
++        "sourcePrompt": "A water level is ${{b}}$ cm above a mark and falls ${{fall}}$ cm a week for ${{w}}$ weeks. Where is it now, in cm, if below the mark counts as negative?"
+       }
+     },
+     {
+diff --git a/scripts/author-asvab-mk.mjs b/scripts/author-asvab-mk.mjs
+index 7f6f62f271..ff80aa3f8b 100644
+--- a/scripts/author-asvab-mk.mjs
++++ b/scripts/author-asvab-mk.mjs
+@@ -3905,10 +3905,10 @@ mk('7.3A', 'negative-fraction-times-a-whole', {
+ });
+ 
+ mk('7.3A', 'balance-after-weekly-falls', {
+-  familyVersion: 3,
++  familyVersion: 4,
+   courseId: 'grade7',
+   difficultyBand: 3, dok: 2, taskType: 'application', representation: 'context',
+-  prompt: 'A water level is ${{b}}$ cm above a mark and falls ${{fall}}$ cm a week for ${{w}}$ weeks. Where is it now, in cm from the mark?',
++  prompt: 'A water level is ${{b}}$ cm above a mark and falls ${{fall}}$ cm a week for ${{w}}$ weeks. Where is it now, in cm, if below the mark counts as negative?',
+   generator: {
+     parameters: {
+       b: { type: 'int', min: 10, max: 50 },
+@@ -3920,16 +3920,17 @@ mk('7.3A', 'balance-after-weekly-falls', {
+       lost: 'q*w/10',
+       answer: '(10*b-q*w)/10',
+       d_signError: '(10*b+q*w)/10',
+-      d_forgotFinalStep: '(0-q*w)/10',
+-      d_ratioReversed: '(q*w-10*b)/10',
++      d_forgotFinalStep: 'q*w/10',
++      d_usedGivenValue: '(0-q)/10',
+     },
+-    constraints: [],
++    // No option is another with its sign changed.
++    constraints: ['10*b!=q*w+q'],
+   },
+   choices: [
+     { label: plain('{{answer}}'), correct: true },
+     { label: plain('{{d_signError}}'), error: 'signError' },
+     { label: plain('{{d_forgotFinalStep}}'), error: 'forgotFinalStep' },
+-    { label: plain('{{d_ratioReversed}}'), error: 'ratioReversed' },
++    { label: plain('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
+   ],
+   reasoning: ['${{w}}$ weeks at ${{fall}}$ cm lower the level by ${{lost}}$ cm.', 'Starting from ${{b}}$ that leaves ${{answer}}$.'],
+   answerSummary: { headline: 'Work out the total loss, then take it off the start.', text: 'It is at ${{answer}}$ cm. A negative value is below the mark.' },
+diff --git a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
+index d0fc7461b0..08ea706ed0 100644
+--- a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
+@@ -43150,7 +43150,7 @@
+       },
+       "courseId": "grade7",
+       "familyId": "mathmaster:asvab:mk:7.3A:balance-after-weekly-falls",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 3,
+@@ -43164,7 +43164,7 @@
+         "source": "MathMaster ASVAB fidelity rebuild",
+         "kit": "ccmr-asvab-v2.1"
+       },
+-      "prompt": "A water level is ${{b}}$ cm above a mark and falls ${{fall}}$ cm a week for ${{w}}$ weeks. Where is it now, in cm from the mark?",
++      "prompt": "A water level is ${{b}}$ cm above a mark and falls ${{fall}}$ cm a week for ${{w}}$ weeks. Where is it now, in cm, if below the mark counts as negative?",
+       "solutionReview": {
+         "headline": "Work out the total loss, then take it off the start.",
+         "reasoning": [
+@@ -43202,16 +43202,17 @@
+           "lost": "q*w/10",
+           "answer": "(10*b-q*w)/10",
+           "d_signError": "(10*b+q*w)/10",
+-          "d_forgotFinalStep": "(0-q*w)/10",
+-          "d_ratioReversed": "(q*w-10*b)/10"
++          "d_forgotFinalStep": "q*w/10",
++          "d_usedGivenValue": "(0-q)/10"
+         },
+         "constraints": [
++          "10*b!=q*w+q",
+           "answer!=d_signError",
+           "answer!=d_forgotFinalStep",
+-          "answer!=d_ratioReversed",
++          "answer!=d_usedGivenValue",
+           "d_signError!=d_forgotFinalStep",
+-          "d_signError!=d_ratioReversed",
+-          "d_forgotFinalStep!=d_ratioReversed"
++          "d_signError!=d_usedGivenValue",
++          "d_forgotFinalStep!=d_usedGivenValue"
+         ]
+       },
+       "assessmentItemFormat": "multipleChoice",
+@@ -43232,8 +43233,8 @@
+         },
+         {
+           "id": "choice-d",
+-          "label": "${{d_ratioReversed}}$",
+-          "error": "ratioReversed"
++          "label": "${{d_usedGivenValue}}$",
++          "error": "usedGivenValue"
+         }
+       ],
+       "responseFields": [
+@@ -43261,7 +43262,7 @@
+         ],
+         "directAssessmentEvidence": true,
+         "sourceFamilyId": "mathmaster:asvab:mk:7.3A:balance-after-weekly-falls",
+-        "sourcePrompt": "A water level is ${{b}}$ cm above a mark and falls ${{fall}}$ cm a week for ${{w}}$ weeks. Where is it now, in cm from the mark?"
++        "sourcePrompt": "A water level is ${{b}}$ cm above a mark and falls ${{fall}}$ cm a week for ${{w}}$ weeks. Where is it now, in cm, if below the mark counts as negative?"
+       }
+     },
+     {
+diff --git a/tests/platform/asvabWaterLevel.test.mjs b/tests/platform/asvabWaterLevel.test.mjs
+new file mode 100644
+index 0000000000..a3dd2bc64f
+--- /dev/null
++++ b/tests/platform/asvabWaterLevel.test.mjs
+@@ -0,0 +1,46 @@
++/*
++ * "A water level is 12 cm above a mark and falls 2.5 cm a week for 6 weeks. Where
++ * is it now, in cm from the mark?" offered -3 and 3, and never said that below the
++ * mark is negative. Worked here from the words a student reads.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import { effectivePathVariants, generatePathInstanceWithRetries } from '../../functions/shared/pathQuestionGeneration.mjs';
++import { issueAsServed } from '../../scripts/lib/pathBankAnswerSweep.mjs';
++
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const bank = JSON.parse(fs.readFileSync(new URL('../../functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json', import.meta.url), 'utf8')).documents;
++const [{ template }] = effectivePathVariants(bank.find((entry) => entry.id === 'mm_asvab_mk_7_3A_balance_after_weekly_falls'));
++const versions = Array.from({ length: 600 }, (unused, index) => generatePathInstanceWithRetries(template, `level-${index}`, 4).question);
++const numbersIn = (text) => [...String(text).matchAll(/-?\d+(?:\.\d+)?/g)].map((match) => Number(match[0]));
++const same = (a, b) => Math.abs(a - b) < 1e-9;
++
++test('the question says which way is negative, and the option marked right is the level it describes', async () => {
++  let below = 0;
++  for (const question of versions) {
++    const { stored, served } = await issueAsServed(question);
++    assert.match(served.prompt, /below the mark counts as negative\?$/);
++    const [start, fall, weeks] = numbersIn(served.prompt);
++    const level = start - fall * weeks;
++    if (level < 0) below += 1;
++    const right = [];
++    for (const choice of served.choices) {
++      const marked = await mathPath.gradePathToolResponse(stored.privateGrading, { responses: { answer: choice.id } });
++      if (marked.isCorrect) right.push(numbersIn(choice.label)[0]);
++    }
++    assert.equal(right.length, 1, served.prompt);
++    assert.ok(same(right[0], level), `${served.prompt} marks ${right[0]}, and it is ${level}`);
++  }
++  assert.ok(below > 50, `only ${below} levels end below the mark, so this would prove little`);
++});
++
++test('no option is another with its sign changed', async () => {
++  for (const question of versions) {
++    const { served } = await issueAsServed(question);
++    const values = served.choices.map((choice) => numbersIn(choice.label)[0]);
++    assert.equal(new Set(values).size, 4, `${served.prompt} ${values}`);
++    for (const a of values) assert.ok(!values.some((b) => b !== a && same(a, -b)), `${served.prompt} offers ${values.join(', ')}`);
++  }
++});

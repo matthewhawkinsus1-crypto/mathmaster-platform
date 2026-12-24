@@ -61,6 +61,18 @@ Each was checked against the server's own function in the emulator, and each has
 | `STORED-RECORDS-FIT.patch` | `621eb2d3bce7` | `bc9d194df5cf59fdaf0be481dad94ba3560f4e7049181a4980c8d068242dff55` | applies as it is |
 | PATH-B, every cut | | | **DO NOT TAKE** |
 
+- **`ASVAB-WATER-LEVEL.patch`: a DRAFT, waits for an audit and the owner's yes (O41).** It mends the one fault #959 brought, `mm_asvab_mk_7_3A_balance_after_weekly_falls`. Alone on `df50a21a8`, tree `9ebb7a6fb715`, sha256 `44d725914052a24215f33db66af1bbb3c765b0c8b3611e451eef5c80f423a2a8`. It applies on ASVAB-1 too.
+
+  | One version | Today | After |
+  |---|---|---|
+  | Question | A water level is 12 cm above a mark and falls 2.5 cm a week for 6 weeks. Where is it now, in cm from the mark? | A water level is 12 cm above a mark and falls 2.5 cm a week for 6 weeks. Where is it now, in cm, if below the mark counts as negative? |
+  | Options | −3, 27, −15, 3 | −3, 27, 15, −2.5 |
+  | Marked right | −3 | −3 |
+
+  - Two options change, not one. Taking out only the 3 made the right answer second smallest in every version, so a student could pick it by its place. A test already on `main` caught that.
+  - Ran: 1,342 near tests pass, both ASVAB audits exit 0, the ledger is clean, `switchLedger.test.mjs` passes. The full suite has not run on it.
+  - Its own test is red on today's question, red with only the new words taken out, and red with only the matching pair of options put back.
+  - With it on, the checker finds no new fault and its tests pass, once this one answer is recorded again.
 - **No longer used:** ASVAB-1 to 6 in their first cuts, ASVAB-FIVE-ON-MAIN, ASVAB-FIVE-OVER-CONTENT-FIXES, WHOLE-BANK-CHECKER in its first cut, PATH-A.
 - **What the second forms change:** only the ledger rows were joined, and the ledger note says when each of the two routes gets the question. The questions are the same.
 - **With the SECURE-TEST patches,** the factor box one is that lane's `SECURE-TEST-FACTOR-BOX-KEY.after-959.patch`, `619a18daa34b…`.
