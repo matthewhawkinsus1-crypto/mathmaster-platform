@@ -1,0 +1,2300 @@
+From 1b48b9558acfdd8484bd056243efc68d72e4a2a6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 00:58:30 +0000
+Subject: [PATCH] The look of six teacher screens: TEKS & Mastery, Students,
+ Analytics, Grades, Action Center, Tests and contacts
+
+Thirteen fixes the owner approved on 23 and 24 December, joined on one main. Each has its own
+note under docs/plans/switch-ledger/notes/.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../notes/action-center-empty-words.md        |  17 ++
+ .../notes/action-center-names-the-lesson.md   |  11 +
+ .../notes/action-center-still-checking.md     |  22 ++
+ .../notes/action-center-table.md              |  11 +
+ .../notes/analytics-fits-the-class.md         |  11 +
+ .../notes/grades-details-question-text.md     |  17 ++
+ .../notes/parent-contacts-form.md             |  11 +
+ .../notes/secure-exams-buttons.md             |  11 +
+ .../notes/students-list-reads-clear.md        |  13 ++
+ .../notes/teks-item-analysis-no-false-zero.md |  11 +
+ .../notes/teks-opens-on-class-course.md       |  11 +
+ .../notes/teks-screen-buttons.md              |  11 +
+ .../switch-ledger/notes/test-checks-fold.md   |  11 +
+ .../src/TexasStandardsDashboard.jsx.json      |  14 ++
+ .../src/app/teacher/gradebookTabView.jsx.json |   4 +-
+ .../src/app/teacher/teacherKit.js.json        |   3 +
+ .../analytics/DistrictAnalyticsView.jsx.json  |   4 +
+ .../TeacherAnalyticsDashboard.jsx.json        |   2 +
+ .../assessment/ProctorLiveMonitor.jsx.json    |   1 +
+ .../TeacherSecureExamDashboard.jsx.json       |   1 +
+ .../teacher/GradesQuestionText.jsx.json       |   3 +
+ .../teacher/ParentContactCenter.jsx.json      |   8 +
+ .../teacher/StudentsRoster.jsx.json           |   3 +
+ .../teacher/TeacherActionCenter.jsx.json      |  11 +
+ .../teacher/TestCycleControls.jsx.json        |   5 +
+ .../platform/mastery/teksScreenCourse.js.json |   3 +
+ .../teacher/actionCenterReads.js.json         |   3 +
+ .../teacher/disciplineActionItems.js.json     |   4 +
+ .../teacher/sharedQuestionText.js.json        |   3 +
+ src/TexasStandardsDashboard.jsx               |  62 ++---
+ src/app/teacher/gradebookTabView.jsx          |   3 +-
+ src/app/teacher/teacherKit.js                 |   3 +-
+ .../analytics/DistrictAnalyticsView.jsx       |   5 +-
+ .../analytics/TeacherAnalyticsDashboard.jsx   |  10 +-
+ .../assessment/ProctorLiveMonitor.jsx         |   3 +-
+ .../assessment/TeacherSecureExamDashboard.jsx |   2 +-
+ src/components/teacher/GradesQuestionText.jsx |  13 ++
+ .../teacher/ParentContactCenter.jsx           |  25 +-
+ src/components/teacher/StudentsRoster.jsx     |   7 +-
+ .../teacher/TeacherActionCenter.jsx           |  42 +++-
+ src/components/teacher/TestCycleControls.jsx  |   7 +-
+ src/platform/mastery/teksScreenCourse.js      |  26 +++
+ src/platform/teacher/actionCenterReads.js     | 107 +++++++++
+ src/platform/teacher/disciplineActionItems.js |   9 +-
+ src/platform/teacher/sharedQuestionText.js    |  15 ++
+ .../actionCenterReopenJourneys.mjs            |   8 +-
+ .../accessibilityNamedControls.test.mjs       |  24 +-
+ .../platform/actionCenterEmptyWords.test.mjs  |  66 ++++++
+ .../actionCenterNamesTheLesson.test.mjs       |  41 ++++
+ tests/platform/actionCenterSpeed.test.mjs     |   5 +-
+ .../actionCenterStillChecking.test.mjs        | 216 ++++++++++++++++++
+ tests/platform/actionCenterTable.test.mjs     |  45 ++++
+ tests/platform/analyticsFitsTheClass.test.mjs |  58 +++++
+ .../gradesDetailsQuestionText.test.mjs        |  69 ++++++
+ tests/platform/parentContactsForm.test.mjs    |  54 +++++
+ tests/platform/secureExamsButtons.test.mjs    |  67 ++++++
+ .../platform/studentsListReadsClear.test.mjs  |  63 +++++
+ .../teksItemAnalysisNoFalseZero.test.mjs      |  49 ++++
+ tests/platform/teksScreenControls.test.mjs    |  62 +++++
+ .../platform/teksScreenOpensOnCourse.test.mjs |  85 +++++++
+ tests/platform/testChecksFold.test.mjs        |  53 +++++
+ 61 files changed, 1473 insertions(+), 71 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/action-center-empty-words.md
+ create mode 100644 docs/plans/switch-ledger/notes/action-center-names-the-lesson.md
+ create mode 100644 docs/plans/switch-ledger/notes/action-center-still-checking.md
+ create mode 100644 docs/plans/switch-ledger/notes/action-center-table.md
+ create mode 100644 docs/plans/switch-ledger/notes/analytics-fits-the-class.md
+ create mode 100644 docs/plans/switch-ledger/notes/grades-details-question-text.md
+ create mode 100644 docs/plans/switch-ledger/notes/parent-contacts-form.md
+ create mode 100644 docs/plans/switch-ledger/notes/secure-exams-buttons.md
+ create mode 100644 docs/plans/switch-ledger/notes/students-list-reads-clear.md
+ create mode 100644 docs/plans/switch-ledger/notes/teks-item-analysis-no-false-zero.md
+ create mode 100644 docs/plans/switch-ledger/notes/teks-opens-on-class-course.md
+ create mode 100644 docs/plans/switch-ledger/notes/teks-screen-buttons.md
+ create mode 100644 docs/plans/switch-ledger/notes/test-checks-fold.md
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/teacherKit.js.json
+ create mode 100644 docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/GradesQuestionText.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/mastery/teksScreenCourse.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/actionCenterReads.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/disciplineActionItems.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/sharedQuestionText.js.json
+ create mode 100644 src/components/teacher/GradesQuestionText.jsx
+ create mode 100644 src/platform/mastery/teksScreenCourse.js
+ create mode 100644 src/platform/teacher/actionCenterReads.js
+ create mode 100644 src/platform/teacher/sharedQuestionText.js
+ create mode 100644 tests/platform/actionCenterEmptyWords.test.mjs
+ create mode 100644 tests/platform/actionCenterNamesTheLesson.test.mjs
+ create mode 100644 tests/platform/actionCenterStillChecking.test.mjs
+ create mode 100644 tests/platform/actionCenterTable.test.mjs
+ create mode 100644 tests/platform/analyticsFitsTheClass.test.mjs
+ create mode 100644 tests/platform/gradesDetailsQuestionText.test.mjs
+ create mode 100644 tests/platform/parentContactsForm.test.mjs
+ create mode 100644 tests/platform/secureExamsButtons.test.mjs
+ create mode 100644 tests/platform/studentsListReadsClear.test.mjs
+ create mode 100644 tests/platform/teksItemAnalysisNoFalseZero.test.mjs
+ create mode 100644 tests/platform/teksScreenControls.test.mjs
+ create mode 100644 tests/platform/teksScreenOpensOnCourse.test.mjs
+ create mode 100644 tests/platform/testChecksFold.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/action-center-empty-words.md b/docs/plans/switch-ledger/notes/action-center-empty-words.md
+new file mode 100644
+index 000000000..92a31ac6f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/action-center-empty-words.md
+@@ -0,0 +1,17 @@
++# An empty Action Center does not speak of filters nobody set (lane: polish fixes, teacher data)
++
++Box **a**, a visible change of words with no switch. **It waits for the owner's yes**, by number, to merge.
++
++**Where:** Action Center, when it has no rows (coordinator's first hour, rank 23).
++
++| | Today | Proposed |
++| --- | --- | --- |
++| No filter chosen | No open actions match these filters. | No open actions to show right now. |
++| A class or an action type chosen | No open actions match these filters. | The same |
++| Completed chosen | No completed actions match these filters. | The same |
++
++The new sentence says only what is on the screen. It does not promise that nothing is waiting: the screen is told when grade exports are still loading, but not when family follow-ups, support events, discipline rows or retests are late or could not be read (audit three).
++
++While grade exports are still being checked, it says neither, as before. `tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs` watches that, and now looks for both sentences. `tests/platform/actionCenterSpeed.test.mjs` holds the wait word for word; its line has the new sentence, after the same wait.
++
++On top of `ACTION-CENTER-TABLE`, which changes the same line. Held by `tests/platform/actionCenterEmptyWords.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/action-center-names-the-lesson.md b/docs/plans/switch-ledger/notes/action-center-names-the-lesson.md
+new file mode 100644
+index 000000000..e225e2431
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/action-center-names-the-lesson.md
+@@ -0,0 +1,11 @@
++# Each row of the Action Center names its lesson (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** "Prepare grade export" read the same on every row of a class, so a page of them could not be told apart. Which lesson each row was about was known and not shown.
++
++**What changes:** the lesson's own title is under the row's reason.
++
++**What does not:** which rows are listed, their order, what each button does, and every word already there.
++
++Held by `tests/platform/actionCenterNamesTheLesson.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/action-center-still-checking.md b/docs/plans/switch-ledger/notes/action-center-still-checking.md
+new file mode 100644
+index 000000000..c2f6025f1
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/action-center-still-checking.md
+@@ -0,0 +1,22 @@
++# The Action Center says when rows may be missing (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. **It waits for the owner's yes**, by number, to merge.
++
++**What was wrong:** five sources fill the Action Center. Only grade exports said when they were being checked. When family follow-ups, support events (and returns from absence, worked out from them), discipline rows or retests were late or failed, their rows were missing and the page looked finished.
++
++| When | One line above the filters, with rows or without |
++| --- | --- |
++| Any of the four is still loading | Still checking for more actions… |
++| Any of the four could not be read | Some actions could not be loaded. Reload the page to try again. |
++| All have arrived, but the server refuses a Test that has this teacher's class | Retests are not shown here for a Test that another teacher’s class has, or has already worked on. |
++| All four have arrived | No line |
++
++**A second change, needed for the line to be true: retest rows.** The page asks the server about every Test in the school's shared list. The server refuses a Test that is another teacher's, or that has no class yet, and one refusal threw away every retest row, the teacher's own too. A refused Test now gives no rows and leaves the others alone. It counts as missing only for a teacher with a class in it. The server refuses such a Test every time while another teacher's class has it, and also when another teacher's class has already worked on it, whatever classes it has now. So the page says that in its own words and does not ask for a reload. So **retest rows can appear that did not show before**: the teacher's own, from the same server answers. What the server allows is unchanged.
++
++**Where the district has no Discipline Tracker** the server always refuses that read. It is not counted, so those teachers do not see the second sentence for good.
++
++**What does not change:** grade exports and their line, the filters, every row already shown. The side menu's count is still short while a source is late or has failed.
++
++**First load:** the page, the tracker's rows and the teacher kit fetch the signals when needed. The Test records service no longer loads with a teacher's Home.
++
++Held by `tests/platform/actionCenterStillChecking.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/action-center-table.md b/docs/plans/switch-ledger/notes/action-center-table.md
+new file mode 100644
+index 000000000..51c05ebf3
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/action-center-table.md
+@@ -0,0 +1,11 @@
++# The Action Center's headings stand over their columns (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** the table was centred with no space between columns, and its three lists were bare browser boxes.
++
++**What changes:** headings and cells share one left edge and one padding, in a bordered table like the Students list. The lists are styled.
++
++**What does not:** every word, which rows are listed, and what each button does. Today's teacher view only: the new view has its own screen.
++
++Held by `tests/platform/actionCenterTable.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/analytics-fits-the-class.md b/docs/plans/switch-ledger/notes/analytics-fits-the-class.md
+new file mode 100644
+index 000000000..bd0ee0ffd
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/analytics-fits-the-class.md
+@@ -0,0 +1,11 @@
++# Analytics shows Algebra I strands only to a class with Algebra I in it (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** an Algebra II class was shown a table headed "Algebra I strand", all "Not enough evidence". Row names were centred under headings at the left.
++
++**What changes:** the table is not drawn when nobody shown is in Algebra I and nobody has done Algebra I work. A class in another course that has done some keeps the table and its numbers. Everything on the page starts at the left.
++
++**What does not:** every number, the other boxes, the groups, and every word.
++
++Held by `tests/platform/analyticsFitsTheClass.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/grades-details-question-text.md b/docs/plans/switch-ledger/notes/grades-details-question-text.md
+new file mode 100644
+index 000000000..3d5b72460
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/grades-details-question-text.md
+@@ -0,0 +1,17 @@
++# Grades shows each question's text on a student's page (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**Where:** Grades, a class, a lesson, Details for a student.
++
++**What was wrong:** each card said "Question 1 · freeResponse" and nothing of what was asked.
++
++**What changes:** the question is under its number. Where students were dealt different versions there is no text, because the stored text is not what that student read.
++
++**One limit, seen by audit three:** if a teacher repairs a question after a student answered, the page shows the repaired words, not the ones that student read.
++
++**What does not:** every word already there, every grade, and each button.
++
++Line 246 of the gradebook is also changed by A11Y-D-GRADEBOOK and Recovery cut 2. Whichever lands second is re-cut by its own lane.
++
++Held by `tests/platform/gradesDetailsQuestionText.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/parent-contacts-form.md b/docs/plans/switch-ledger/notes/parent-contacts-form.md
+new file mode 100644
+index 000000000..500cc6277
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/parent-contacts-form.md
+@@ -0,0 +1,11 @@
++# Parent Contacts' form lines up (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** labels were centred against their boxes, the date boxes stuck out of the card, and a full-size button stood in the middle of a sentence.
++
++**What changes:** each name is over its box, each box fits its card, everything starts at the left, and "Message a family" reads as a link inside its sentence.
++
++**What does not:** every word, what is asked for, what is saved, and who can see it.
++
++Held by `tests/platform/parentContactsForm.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/secure-exams-buttons.md b/docs/plans/switch-ledger/notes/secure-exams-buttons.md
+new file mode 100644
+index 000000000..3ba73e2b1
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/secure-exams-buttons.md
+@@ -0,0 +1,11 @@
++# Secure Exams wears the product's own boxes and buttons (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** "Question count" was a bare browser box. In the monitor, Pause, +5 min and Submit were small grey browser buttons side by side, and Submit ends a student's test.
++
++**What changes:** the practice test's three boxes look alike, the monitor's buttons are styled, and Submit is in the danger colour with a wider gap before it.
++
++**What does not:** every word, and what each button does. Submit still asks first, as it does since `proctor-submit-asks`.
++
++Held by `tests/platform/secureExamsButtons.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/students-list-reads-clear.md b/docs/plans/switch-ledger/notes/students-list-reads-clear.md
+new file mode 100644
+index 000000000..82f80897f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/students-list-reads-clear.md
+@@ -0,0 +1,13 @@
++# The Students list says "Establishing baseline" once a row (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** the headings Supports and Math Path touched. A student with too little work yet read "Establishing baseline" twice on one row, under Mastery and under Math Path.
++
++**What changes:** the middle headings have space round them. Math Path shows a dash until there is something to say; Mastery still says why.
++
++**What does not:** any level, the label itself, and the student's own page.
++
++Cut on main, with lines clear of the first-hour lane's form F (line 279).
++
++Held by `tests/platform/studentsListReadsClear.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/teks-item-analysis-no-false-zero.md b/docs/plans/switch-ledger/notes/teks-item-analysis-no-false-zero.md
+new file mode 100644
+index 000000000..f2e424ca4
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teks-item-analysis-no-false-zero.md
+@@ -0,0 +1,11 @@
++# Item Analysis shows a dash where nobody has answered (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** on TEKS & Mastery, a question nobody had answered read 0% on the first attempt, 0% in the end and 0 attempts, as if everyone had missed it.
++
++**What changes:** those three cells show a dash until someone answers. A question everyone missed still says 0%.
++
++**What does not:** the exports, which keep their numbers and their Responses column, and every word.
++
++Held by `tests/platform/teksItemAnalysisNoFalseZero.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/teks-opens-on-class-course.md b/docs/plans/switch-ledger/notes/teks-opens-on-class-course.md
+new file mode 100644
+index 000000000..a163d43bf
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teks-opens-on-class-course.md
+@@ -0,0 +1,11 @@
++# TEKS & Mastery opens on the course of the class it shows (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** the screen opened on Algebra I whatever class was chosen. An Algebra II teacher met another course's standards.
++
++**What changes:** it opens on the course of the class chosen. With several classes shown it opens on Algebra I if one of them teaches it, as before, and otherwise on the first one's course. A course the teacher picks stays until another class is chosen. TEKS Pathway starts at a standard of the course on the screen; under Algebra I it started at an Algebra II standard.
++
++**What does not:** any number, level or export, and which students are shown.
++
++Held by `tests/platform/teksScreenOpensOnCourse.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/teks-screen-buttons.md b/docs/plans/switch-ledger/notes/teks-screen-buttons.md
+new file mode 100644
+index 000000000..eb182d177
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teks-screen-buttons.md
+@@ -0,0 +1,11 @@
++# TEKS & Mastery wears the product's own buttons (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** the four exports and the six views were the browser's grey boxes. A list reading "All classes" stood under a class already chosen in the class bar.
++
++**What changes:** the exports, the views and the class list look like the rest of the teacher's screens, and the open view is announced as the pressed one. The class list is there only when there are classes to choose among. A class picked in it no longer empties the screen after the class bar moves to another class.
++
++**What does not:** every word, what each button does, and what is in each export.
++
++Held by `tests/platform/teksScreenControls.test.mjs` and `tests/platform/accessibilityNamedControls.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/test-checks-fold.md b/docs/plans/switch-ledger/notes/test-checks-fold.md
+new file mode 100644
+index 000000000..281435ac0
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/test-checks-fold.md
+@@ -0,0 +1,11 @@
++# A Test's passed checks fold into one line (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** ten ticks stood above the students of a Test, for a teacher who wants names and scores first.
++
++**What changes:** when every check has passed, the list is closed and opens from its own heading. When any check has not passed, the list is open as before, also when the Test can still be assigned (a Review that is optional and missing). What must be fixed is always in view.
++
++**What does not:** every word, every check, and when a Test can be assigned.
++
++Held by `tests/platform/testChecksFold.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+index e1112025b..f02b0f560 100644
+--- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+@@ -1,5 +1,19 @@
+ [
++{"key":"0624d14236e9323d","at":"+368","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
++{"key":"098540bf7e84e752","at":"+26","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"24587d3bb1ed317e","at":"+372,7","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"4a7ef48ac63084bc","at":"+357,2","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
++{"key":"4b93550456f4aeff","at":"+528,4","box":"a","what":"Item Analysis shows a dash where nobody has answered, for the owner's yes (notes/teks-item-analysis-no-false-zero.md)"},
++{"key":"4cc603818c52a5cc","at":"+229,0","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"66845018766a8833","at":"+156,2","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"6a4dedb7e0a38418","at":"+158,0","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"6f59c4a6d28dba36","at":"+351,4","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
++{"key":"90ff439ee8e4d2fd","at":"+231","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"99a0207f7c1f56f6","at":"+236","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
++{"key":"d1f75982194fa5c1","at":"+163,2","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
++{"key":"e3f62f8b93dee77c","at":"+151","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
++{"key":"e5757e1696c45b1a","at":"+177,11","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"f187fa17a182b3a3","at":"+370","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"fb878989078cee49","at":"+354","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
+index 95b370e76..e9a5516cc 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
+@@ -1,4 +1,6 @@
+ [
+ {"key":"360d1994fefda36f","at":"+66","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+-{"key":"404e1efb0afae294","at":"+155","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
++{"key":"404e1efb0afae294","at":"+155","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"5f8cd87b94bfd096","at":"+248","box":"a","what":"Grades shows each question's text on a student's page, for the owner's yes (notes/grades-details-question-text.md)"},
++{"key":"a90a57bdc5845ad0","at":"+34","box":"a","what":"Grades shows each question's text on a student's page, for the owner's yes (notes/grades-details-question-text.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/teacherKit.js.json b/docs/plans/switch-ledger/src/app/teacher/teacherKit.js.json
+new file mode 100644
+index 000000000..680b23317
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/teacherKit.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a33480ede2df4743","at":"+47,2","box":"a","what":"The Action Center says when rows may be missing, for the owner's yes (notes/action-center-still-checking.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json b/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json
+new file mode 100644
+index 000000000..06e1efab6
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"567fb68f9dd44514","at":"+8,2","box":"a","what":"Analytics shows Algebra I strands only to a class with Algebra I in it, for the owner's yes (notes/analytics-fits-the-class.md)"},
++{"key":"6dcade4487c7024c","at":"+5","box":"a","what":"Analytics shows Algebra I strands only to a class with Algebra I in it, for the owner's yes (notes/analytics-fits-the-class.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/analytics/TeacherAnalyticsDashboard.jsx.json b/docs/plans/switch-ledger/src/components/analytics/TeacherAnalyticsDashboard.jsx.json
+index 526f2bc70..12abaed60 100644
+--- a/docs/plans/switch-ledger/src/components/analytics/TeacherAnalyticsDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/components/analytics/TeacherAnalyticsDashboard.jsx.json
+@@ -1,3 +1,5 @@
+ [
++{"key":"39e231c7309aaa2c","at":"+59,6","box":"a","what":"Analytics shows Algebra I strands only to a class with Algebra I in it, for the owner's yes (notes/analytics-fits-the-class.md)"},
++{"key":"b0b99f2f2dfd385f","at":"+71,2","box":"a","what":"Analytics shows Algebra I strands only to a class with Algebra I in it, for the owner's yes (notes/analytics-fits-the-class.md)"},
+ {"key":"e3248c526a0fbd84","at":"+66","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json b/docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json
+index fa30c1303..23b196ef0 100644
+--- a/docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json
++++ b/docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json
+@@ -2,5 +2,6 @@
+ {"key":"2a7bbe057c86b58d","at":"+54","box":"a","what":"owner's yes to Q280, 23 December: the proctor monitor's Submit asks first, naming the test and the student. What Submit does is unchanged. Tests: proctorSubmitAsks.test.mjs, proctorSubmitJourneys.mjs"},
+ {"key":"637a1634c869e35e","at":"+50,3","box":"a","what":"owner's yes to Q280, 23 December: the proctor monitor's Submit asks first, naming the test and the student. What Submit does is unchanged. Tests: proctorSubmitAsks.test.mjs, proctorSubmitJourneys.mjs"},
+ {"key":"99387aa2838ae46a","at":"+37","box":"a","what":"owner's yes to Q280, 23 December: the proctor monitor's Submit asks first, naming the test and the student. What Submit does is unchanged. Tests: proctorSubmitAsks.test.mjs, proctorSubmitJourneys.mjs"},
++{"key":"d5727cac3b886743","at":"+54,2","box":"a","what":"Secure Exams wears the product's own boxes and buttons, for the owner's yes (notes/secure-exams-buttons.md)"},
+ {"key":"e1d5f25941388816","at":"+5,2","box":"a","what":"owner's yes to Q280, 23 December: the proctor monitor's Submit asks first, naming the test and the student. What Submit does is unchanged. Tests: proctorSubmitAsks.test.mjs, proctorSubmitJourneys.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/assessment/TeacherSecureExamDashboard.jsx.json b/docs/plans/switch-ledger/src/components/assessment/TeacherSecureExamDashboard.jsx.json
+index 3864f7dad..b71d5b991 100644
+--- a/docs/plans/switch-ledger/src/components/assessment/TeacherSecureExamDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/components/assessment/TeacherSecureExamDashboard.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"100615df90e7b33c","at":"+11","box":"a","what":"Secure Exams wears the product's own boxes and buttons, for the owner's yes (notes/secure-exams-buttons.md)"},
+ {"key":"ba0ce675522ea3e4","at":"+79","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
+ {"key":"e51c9284bce45665","at":"+84","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/GradesQuestionText.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradesQuestionText.jsx.json
+new file mode 100644
+index 000000000..dd03b07d5
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/GradesQuestionText.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c9639438b59cc92a","at":"+1,13 (added)","box":"a","what":"Grades shows each question's text on a student's page, for the owner's yes (notes/grades-details-question-text.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
+new file mode 100644
+index 000000000..440bf6d76
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
+@@ -0,0 +1,8 @@
++[
++{"key":"1babe835fa6e1f3e","at":"+157","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
++{"key":"6ac73071acc84356","at":"+163,7","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
++{"key":"addb4353349c06a0","at":"+181","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
++{"key":"b91a89787ad30e2b","at":"+142","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
++{"key":"b91a89787ad30e2b#2","at":"+150","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
++{"key":"f8fb4a0b5df6947c","at":"+27,3","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+index 8fca64740..be17bf2a5 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+@@ -1,7 +1,10 @@
+ [
++{"key":"485d2d81256f9b03","at":"+259","box":"a","what":"The Students list says \"Establishing baseline\" once a row, for the owner's yes (notes/students-list-reads-clear.md)"},
+ {"key":"5f44d1a5e9545e1e","at":"+300","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"649dbebcbb079986","at":"+106,2","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"801a0c7f3d66891b","at":"+1","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"a4d47b2f69da2f2b","at":"+190,20","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
++{"key":"c62de3463f6afeaf","at":"+379","box":"a","what":"The Students list says \"Establishing baseline\" once a row, for the owner's yes (notes/students-list-reads-clear.md)"},
++{"key":"e0a556fe6b95cc33","at":"+262,2","box":"a","what":"The Students list says \"Establishing baseline\" once a row, for the owner's yes (notes/students-list-reads-clear.md)"},
+ {"key":"faa3241be4bdd4e4","at":"+133,4","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
+new file mode 100644
+index 000000000..f9fe0b6d2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
+@@ -0,0 +1,11 @@
++[
++{"key":"1d74222e1b848717","at":"+72,2","box":"a","what":"Each row of the Action Center names its lesson, for the owner's yes (notes/action-center-names-the-lesson.md)"},
++{"key":"550875795b5c758b","at":"+1","box":"a","what":"The Action Center says when rows may be missing, for the owner's yes (notes/action-center-still-checking.md)"},
++{"key":"a3264fba2df209aa","at":"+97,2","box":"a","what":"The Action Center's headings stand over their columns, and its empty sentence does not speak of filters nobody set (notes/action-center-table.md, notes/action-center-empty-words.md)"},
++{"key":"a9acd9832239efe0","at":"+100,4","box":"a","what":"The Action Center's cells stand under their headings and each row names its lesson (notes/action-center-table.md, notes/action-center-names-the-lesson.md)"},
++{"key":"aa1f330cb637b9c1","at":"+83","box":"a","what":"The Action Center's headings stand over their columns, for the owner's yes (notes/action-center-table.md)"},
++{"key":"bbfbad8746c1fa37","at":"+92,3","box":"a","what":"The Action Center's headings stand over their columns, for the owner's yes (notes/action-center-table.md)"},
++{"key":"bec2489b1458664d","at":"+90","box":"a","what":"The Action Center says when rows may be missing, for the owner's yes (notes/action-center-still-checking.md)"},
++{"key":"cd12ebc714812f77","at":"+25","box":"a","what":"The Action Center's headings stand over their columns, for the owner's yes (notes/action-center-table.md)"},
++{"key":"e97e6ac804eccd1f","at":"+52,16","box":"a","what":"The Action Center says when rows may be missing, for the owner's yes (notes/action-center-still-checking.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
+new file mode 100644
+index 000000000..d6a56950a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"3a5194baf63b91c8","at":"+537,3","box":"a","what":"A Test's passed checks fold into one line, for the owner's yes (notes/test-checks-fold.md)"},
++{"key":"3b51e2335d8c9e63","at":"+541","box":"a","what":"A Test's passed checks fold into one line, for the owner's yes (notes/test-checks-fold.md)"},
++{"key":"dfcc70f41ea191d7","at":"+550","box":"a","what":"A Test's passed checks fold into one line, for the owner's yes (notes/test-checks-fold.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/mastery/teksScreenCourse.js.json b/docs/plans/switch-ledger/src/platform/mastery/teksScreenCourse.js.json
+new file mode 100644
+index 000000000..e0d5c05cd
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/mastery/teksScreenCourse.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"10d37e59c919aaad","at":"+1,26 (added)","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/actionCenterReads.js.json b/docs/plans/switch-ledger/src/platform/teacher/actionCenterReads.js.json
+new file mode 100644
+index 000000000..8f682f0d2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/actionCenterReads.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"5faec51916803cb9","at":"+1,107 (added)","box":"a","what":"The Action Center says when rows may be missing, for the owner's yes (notes/action-center-still-checking.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/disciplineActionItems.js.json b/docs/plans/switch-ledger/src/platform/teacher/disciplineActionItems.js.json
+new file mode 100644
+index 000000000..5a0ea9b0b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/disciplineActionItems.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"1c73d0185602f23b","at":"+204,6","box":"a","what":"The Action Center says when rows may be missing, for the owner's yes (notes/action-center-still-checking.md)"},
++{"key":"ae1f39d2c5c88e4e","at":"+187","box":"a","what":"The Action Center says when rows may be missing, for the owner's yes (notes/action-center-still-checking.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/sharedQuestionText.js.json b/docs/plans/switch-ledger/src/platform/teacher/sharedQuestionText.js.json
+new file mode 100644
+index 000000000..77b63657f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/sharedQuestionText.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"e7be16b9b3963786","at":"+1,15 (added)","box":"a","what":"Grades shows each question's text on a student's page, for the owner's yes (notes/grades-details-question-text.md)"}
++]
+diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
+index abb8bfe1a..811fe6583 100644
+--- a/src/TexasStandardsDashboard.jsx
++++ b/src/TexasStandardsDashboard.jsx
+@@ -23,6 +23,7 @@ import {
+ } from './platform/mastery/serverMasteryRecord.js';
+ import { fetchTeacherServerMastery } from './platform/mastery/teacherServerMasteryReads.js';
+ import { teksDashboardAssignments } from './platform/mastery/teksDashboardAssignments.js';
++import { teksCourseForClasses, teksPathwayStart } from './platform/mastery/teksScreenCourse.js';
+ import CognitiveDemandView from './components/teacher/CognitiveDemandView.jsx';
+ import CcmrDashboard from './components/teacher/CcmrDashboard.jsx';
+ 
+@@ -147,24 +148,20 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+     return () => { live = false; };
+   }, [loadServerMastery]);
+   const serverRecords = useMemo(() => serverRecordsByStudentId(serverDocuments), [serverDocuments]);
+-  const [classId, setClassId] = useState('All');
++  const [pickedClassId, setClassId] = useState('All');
+   const [view, setView] = useState('matrix');
+   const [search, setSearch] = useState('');
+   const [readinessOnly, setReadinessOnly] = useState(false);
+   const [selectedStudentId, setSelectedStudentId] = useState('');
+-  const [selectedCourseId, setSelectedCourseId] = useState('algebra1');
+-  const initialPathwayCode = getTexasStandardsForCourse('algebra2').find((item) => item.code === 'A2.4F')?.code
+-    || getTexasStandardsForCourse('algebra2')[0]?.code
+-    || getTexasStandardsForCourse('algebra1')[0]?.code
+-    || '';
+-  const [selectedPathwayCode, setSelectedPathwayCode] = useState(initialPathwayCode);
++  // The course and the pathway's standard the teacher picked, for the classes on the screen when they picked it.
++  const [picked, setPicked] = useState(null);
+ 
+-  const selectedCourse = getTexasCourse(selectedCourseId) || TEXAS_MATH_ACTIVE_COURSES[0];
+-  const selectedRegistry = useMemo(() => getTexasStandardsForCourse(selectedCourseId), [selectedCourseId]);
+   const classOptions = useMemo(() => (Array.isArray(classes) ? classes : [])
+     .filter((entry) => entry?.status !== 'archived' && allStudents.some((student) => student?.classId === entry.classId))
+     .slice()
+     .sort((a, b) => String(a.name || a.period || '').localeCompare(String(b.name || b.period || ''), undefined, { numeric: true })), [classes, allStudents]);
++  // A class picked in this screen's own list counts while that class is on the screen; after the class bar moves on, no more.
++  const classId = classOptions.some((entry) => entry.classId === pickedClassId) ? pickedClassId : 'All';
+   // Named students by last name, then any with no name on file (by id).
+   const students = useMemo(
+     () => allStudents
+@@ -177,6 +174,17 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+   const profiles = useMemo(() => buildClassMasteryProfiles({ students, assignments: masteryAssignments }), [students, masteryAssignments]);
+   const profileMap = useMemo(() => Object.fromEntries(profiles.map((profile) => [profile.studentId, profile])), [profiles]);
+   const itemAnalytics = useMemo(() => buildItemAnalytics({ students, assignments: masteryAssignments }), [students, masteryAssignments]);
++  // Until the teacher picks a course, the course of the classes shown; another class chosen, that class's course.
++  const oneClass = classOptions.filter((entry) => entry.classId === classId);
++  const shownClasses = oneClass.length ? oneClass : classOptions;
++  const shownKey = shownClasses.map((entry) => entry.classId).join('|');
++  const current = picked?.shownKey === shownKey ? picked : null;
++  if (picked && !current) setPicked(null);
++  const selectedCourseId = current?.courseId || teksCourseForClasses(shownClasses);
++  const selectedPathwayCode = current?.pathwayCode || teksPathwayStart(selectedCourseId);
++  const setSelectedPathwayCode = (pathwayCode, courseId = selectedCourseId) => setPicked({ shownKey, courseId, pathwayCode });
++  const selectedCourse = getTexasCourse(selectedCourseId) || TEXAS_MATH_ACTIVE_COURSES[0];
++  const selectedRegistry = useMemo(() => getTexasStandardsForCourse(selectedCourseId), [selectedCourseId]);
+   const courseItemAnalytics = useMemo(
+     () => itemAnalytics.filter((row) => row.courseIds?.includes(selectedCourseId)),
+     [itemAnalytics, selectedCourseId],
+@@ -219,16 +227,13 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+   const priorPath = pathwayStandard ? getTexasVerticalPath(pathwayStandard.code, { direction: 'prior', maxDepth: 4 }) : [];
+ 
+   const handleCourseSelect = (courseId) => {
+-    setSelectedCourseId(courseId);
+     setReadinessOnly(false);
+-    const first = getTexasStandardsForCourse(courseId)[0];
+-    if (first) setSelectedPathwayCode(first.code);
++    setSelectedPathwayCode(getTexasStandardsForCourse(courseId)[0]?.code || selectedPathwayCode, courseId);
+   };
+ 
+   const handlePathwayStandardSelect = (standard) => {
+     if (!standard) return;
+-    setSelectedPathwayCode(standard.code);
+-    if (standard.courseId && getTexasStandardsForCourse(standard.courseId).length) setSelectedCourseId(standard.courseId);
++    setSelectedPathwayCode(standard.code, getTexasStandardsForCourse(standard.courseId).length ? standard.courseId : selectedCourseId);
+   };
+ 
+   const exportStudentTeks = () => {
+@@ -343,10 +348,10 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+           </p>
+         </div>
+         <div style={{ display: 'flex', gap: '7px', flexWrap: 'wrap' }}>
+-          <button type="button" onClick={exportStudentTeks}>Export TEKS CSV</button>
+-          <button type="button" onClick={exportMatrix}>Export Matrix</button>
+-          <button type="button" onClick={exportItems}>Export Items</button>
+-          <button type="button" onClick={exportFull}>Full JSON</button>
++          <button type="button" className="tw-btn tw-btn--sm" onClick={exportStudentTeks}>Export TEKS CSV</button>
++          <button type="button" className="tw-btn tw-btn--sm" onClick={exportMatrix}>Export Matrix</button>
++          <button type="button" className="tw-btn tw-btn--sm" onClick={exportItems}>Export Items</button>
++          <button type="button" className="tw-btn tw-btn--sm" onClick={exportFull}>Full JSON</button>
+         </div>
+       </div>
+ 
+@@ -360,13 +365,17 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+       </div>
+ 
+       <div style={{ display: 'flex', gap: '7px', flexWrap: 'wrap', margin: '14px 0 10px' }}>
++        {/* A little smaller than other chips: all six stay on one line on a school laptop (1366 wide). */}
+         {viewButtons.map(([key, label]) => (
+-          <button key={key} type="button" onClick={() => setView(key)} style={{ minHeight: 24, fontWeight: 900, borderColor: view === key ? '#1a73e8' : 'var(--mm-border)', background: view === key ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', color: view === key ? 'var(--mm-primary-text)' : 'var(--mm-text)' }}>{label}</button>
++          <button key={key} type="button" className="tw-chip" aria-pressed={view === key} onClick={() => setView(key)} style={{ padding: '0 9px', fontSize: 'calc(12 * var(--mm-px))' }}>{label}</button>
+         ))}
+-        <select value={classId} onChange={(event) => setClassId(event.target.value)} aria-label="Class" style={{ marginLeft: 'auto', minHeight: 24 }}>
+-          <option value="All">All classes</option>
+-          {classOptions.map((entry) => <option key={entry.classId} value={entry.classId}>{entry.name || entry.period || entry.classId}{entry.period ? ` · ${entry.period}` : ''}</option>)}
+-        </select>
++        {/* The class bar above already names the one class shown: a list of one choice, under "All classes", said otherwise. */}
++        {classOptions.length > 1 && (
++          <select value={classId} onChange={(event) => setClassId(event.target.value)} aria-label="Class" className="tw-select" style={{ marginLeft: 'auto' }}>
++            <option value="All">All classes</option>
++            {classOptions.map((entry) => <option key={entry.classId} value={entry.classId}>{entry.name || entry.period || entry.classId}{entry.period ? ` · ${entry.period}` : ''}</option>)}
++          </select>
++        )}
+       </div>
+ 
+       <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '12px', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>
+@@ -516,9 +525,10 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+                   <td style={{ padding: '10px' }}>{row.intendedDifficulty} · B{row.generatorBand}</td>
+                   <td style={{ padding: '10px' }}>{row.purpose}</td>
+                   <td style={{ padding: '10px' }}>{row.responseCount}</td>
+-                  <td style={{ padding: '10px' }}>{pct(row.firstAttemptCorrectRate)}</td>
+-                  <td style={{ padding: '10px' }}>{pct(row.eventualCorrectRate)}</td>
+-                  <td style={{ padding: '10px' }}>{row.averageAttempts}</td>
++                  {/* Nobody has answered: no rate to show. A 0% there read as everyone wrong. */}
++                  <td style={{ padding: '10px' }}>{row.responseCount ? pct(row.firstAttemptCorrectRate) : '—'}</td>
++                  <td style={{ padding: '10px' }}>{row.responseCount ? pct(row.eventualCorrectRate) : '—'}</td>
++                  <td style={{ padding: '10px' }}>{row.responseCount ? row.averageAttempts : '—'}</td>
+                   <td style={{ padding: '10px' }}>{row.observedDifficultyLabel}</td>
+                 </tr>
+               ))}
+diff --git a/src/app/teacher/gradebookTabView.jsx b/src/app/teacher/gradebookTabView.jsx
+index 9507085ab..5b838267f 100644
+--- a/src/app/teacher/gradebookTabView.jsx
++++ b/src/app/teacher/gradebookTabView.jsx
+@@ -31,6 +31,7 @@ import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
+ import { describeWorkloadSummary } from '../../../functions/shared/reducedWorkload.mjs';
+ import StudentNameLink from '../../components/common/StudentNameLink.jsx';
+ import { completedRecoverySections, heldRecoverySections, warmupChallengeCounts } from '../../platform/recovery/gradebookRecoveryMarks.js';
++import GradesQuestionText from '../../components/teacher/GradesQuestionText.jsx';
+ import StudentPerformanceBadge from '../../components/common/StudentPerformanceBadge.jsx';
+ // "Give extra time" (teacherExtraTimeModel.js): this view loads on demand, so the control comes with it.
+ import StudentExtraTimeControl from '../../components/teacher/StudentExtraTimeControl.jsx';
+@@ -244,7 +245,7 @@ export function renderGradebookTab(scope) {
+               {/* Calculator techniques, each stage for the class (ClassTechniqueStages.jsx), under the worked examples: only in a build with the switch on, for an assignment with a technique question, and only where this expression draws nothing (no student chosen). While off it folds to the student's view alone. */}
+               {globalThis.__CALCULATOR_TECHNIQUES__ && ClassTechniqueStagesPanel && selectedGradebookPeriod && selectedAssignment && !gradebookFilter.student && activeClass?.classId && getStoredAssignmentQuestions(selectedAssignment).some((question) => question?.type === 'calculatorTechnique' || question?.toolId === 'calculatorTechnique' || Boolean(question?.calculatorTechnique))
+                 ? <ClassTechniqueStagesPanel assignment={selectedAssignment} classId={activeClass.classId} />
+-                : gradebookFilter.student && selectedAssignment && (() => { const student = allStudents.find((entry) => entry.id === gradebookFilter.student.id) || gradebookFilter.student; const studentGrades = projectedAssignmentTrackerFor({ student, assignment: selectedAssignment }) || {}; const assignmentOverride = assignmentGradeOverrideFor(student, selectedAssignment.id); const drillRequired = studentRequiredQuestions({ assignment: selectedAssignment, profile: student.profile || null, tracker: student.gradesByAssignment?.[selectedAssignment.id] || null }); const drillOmitted = new Set(drillRequired.omitted); const displayedAssignmentScore = assignmentOverride ? assignmentOverride.score : Object.keys(studentGrades).length ? calculateGrade(studentGrades, selectedAssignment, { supportProfile: student.profile || null }) : null; const usage = student.supportUsageByAssignment?.[selectedAssignment.id] || {}; const activity = student.assignmentActivity?.[selectedAssignment.id] || {}; return <div><div style={{ display: 'flex', justifyContent: 'space-between', gap: '15px', flexWrap: 'wrap', alignItems: 'center', padding: '16px', marginBottom: '18px', background: usage.modified ? 'var(--mm-accent-soft)' : 'var(--mm-primary-soft)', borderRadius: '10px' }}><div style={{ minWidth: 0 }}><h3 style={{ margin: 0 }}>{formatStudentName(student)} · {selectedAssignment.title}</h3><div style={{ marginTop: 6 }}><StudentPerformanceBadge profile={teacherLearningProfiles[student.id]} size="small" studentName={formatStudentName(student)} /></div><div style={{ marginTop: 3, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Student ID {student.id}</div><div style={{ marginTop: '5px' }}>Score: <strong>{displayedAssignmentScore === null ? '—' : `${displayedAssignmentScore}%`}</strong> {usage.modified && <span style={{ marginLeft: '7px', padding: '3px 7px', borderRadius: '999px', background: '#6f2da8', color: '#fff', fontWeight: 900 }}>MOD</span>}</div><div style={{ marginTop: '5px', fontSize: 'calc(13 * var(--mm-px))' }}>{activity.totalTimeSeconds ? `Total engagement ${formatTime(activity.totalTimeSeconds)} · Late engagement ${formatTime(activity.lateSeconds || 0)}` : 'Engagement time not recorded (see the support evidence report for server-timed minutes)'}</div><AssignmentGradeOverrideControls student={student} assignment={selectedAssignment} onChanged={() => setGradebookFilter((current) => ({ ...current, student: null }))} /><StudentExtraTimeControl assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} studentName={formatStudentName(student)} /><SectionRecoveryAuditTrail student={student} assignment={selectedAssignment} />{selectedAssignment?.dol?.enabled && <StudentDolRecoveryRow db={db} assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} viewer={{ email: user.email, isRootAdmin: user.isRootAdmin === true }} busy={dolAttemptGrantBusyKey === `${selectedAssignment.id}:students:${student.id}`} onGrant={() => handleGrantDOLAttemptForStudents(selectedAssignment, [student])} />}{(() => { const delivered = describeDeliveredRigor(classEvidenceByStudentId[student.id] || [], selectedAssignment.id); if (!delivered) return null; return <div style={{ marginTop: 8, padding: '9px 11px', borderRadius: 8, background: 'var(--mm-surface)', border: '1px solid var(--mm-border)' }}><div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--mm-text-muted)' }}>What this student was given</div><div style={{ marginTop: 3, fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{delivered.summary}</div>{delivered.reasons.map((reason) => <div key={reason} style={{ marginTop: 4, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.45 }}>{reason}</div>)}</div>; })()}</div><button onClick={() => openIEPReport(student)} style={{ padding: '10px 15px', border: '1px solid #6f2da8', borderRadius: '7px', background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Support evidence report</button></div><WorkedExamplesBySkill single assignment={selectedAssignment} students={[{ id: student.id, name: formatStudentName(student), tracker: studentGrades, omitted: drillRequired.omitted }]} /><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))', gap: '14px' }}>{drillRequired.workload?.status === 'applied' && <div data-reduced-workload-summary style={{ gridColumn: '1 / -1', padding: '9px 11px', borderRadius: 8, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 700 }}>Fewer items, same rigor: {describeWorkloadSummary(drillRequired.workload)}</div>}{getStoredAssignmentQuestions(selectedAssignment).map((question, index) => { if (!questionIsIncluded(question)) return null; if (drillOmitted.has(index)) return <article key={index} data-not-required-question={index} style={{ padding: '16px', borderRadius: '9px', background: 'var(--mm-surface)', border: '1px dashed var(--mm-border)', textAlign: 'left', color: 'var(--mm-text-muted)' }}><strong>Question {index + 1} · {question.type}</strong><div style={{ margin: '8px 0', fontSize: 'calc(15 * var(--mm-px))', fontWeight: 800 }}>Not required for this student</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Fewer items, same rigor — not counted in the score.</div></article>; const record = normalizeQuestionRecord(studentGrades[index]); const credit = Math.round(getQuestionCredit(record) * 100); return <article key={index} style={{ padding: '16px', borderRadius: '9px', background: record.status === 'correct' ? 'var(--mm-success-bg)' : record.status === 'expired' && credit < 50 ? 'var(--mm-error-bg)' : credit >= 50 ? 'var(--mm-warning-soft)' : 'var(--mm-surface-control)', border: '1px solid rgba(0,0,0,.12)', textAlign: 'left' }}><strong>Question {index + 1} · {question.type} · Grade ×{normalizeQuestionWeight(question)}</strong><div style={{ margin: '8px 0', fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>{record.teacherGradeOverrideDisplay?.active ? (credit >= 100 ? 'Teacher assigned · Correct ✓' : `Teacher assigned · ${credit}%`) : record.status === 'correct' ? 'Correct ✓' : record.status === 'expired' ? credit >= 50 ? `Almost · ${credit}%` : `Incorrect · ${credit}%` : `${credit}% credit`}</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Attempts: {record.totalAttempts} · Time: {formatTime(record.timeSpent || 0)}</div>{record.partGrades?.length > 0 && <div style={{ marginTop: '10px' }}>{record.partGrades.map((part) => <div key={part.id} style={{ fontSize: 'calc(12 * var(--mm-px))', color: part.isCorrect ? 'var(--mm-success-text)' : 'var(--mm-error-text)' }}>{part.isCorrect ? '✓' : '●'} {part.label}</div>)}</div>}<button type="button" onClick={() => openTeacherScratchpad(student.id, selectedAssignment.id, index)} style={{ marginTop: '12px', padding: '8px 11px', border: '1px solid var(--mm-border-strong)', borderRadius: '6px', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>View Student Work</button>{studentGrades[index] && <button type="button" onClick={() => setResponseInspectorTarget({ studentId: student.id, assignmentId: selectedAssignment.id, questionIndex: index })} style={{ marginTop: '8px', marginLeft: '8px', padding: '8px 11px', border: '1px solid #1a73e8', borderRadius: '6px', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>Inspect Response / Override Grade</button>}<QuestionSignalNotes studentId={student.id} assignmentId={selectedAssignment.id} questionIndex={index} teacherEmail={user?.role === 'teacher' ? user.email || '' : ''} /></article>; })}</div></div>; })()}
++                : gradebookFilter.student && selectedAssignment && (() => { const student = allStudents.find((entry) => entry.id === gradebookFilter.student.id) || gradebookFilter.student; const studentGrades = projectedAssignmentTrackerFor({ student, assignment: selectedAssignment }) || {}; const assignmentOverride = assignmentGradeOverrideFor(student, selectedAssignment.id); const drillRequired = studentRequiredQuestions({ assignment: selectedAssignment, profile: student.profile || null, tracker: student.gradesByAssignment?.[selectedAssignment.id] || null }); const drillOmitted = new Set(drillRequired.omitted); const displayedAssignmentScore = assignmentOverride ? assignmentOverride.score : Object.keys(studentGrades).length ? calculateGrade(studentGrades, selectedAssignment, { supportProfile: student.profile || null }) : null; const usage = student.supportUsageByAssignment?.[selectedAssignment.id] || {}; const activity = student.assignmentActivity?.[selectedAssignment.id] || {}; return <div><div style={{ display: 'flex', justifyContent: 'space-between', gap: '15px', flexWrap: 'wrap', alignItems: 'center', padding: '16px', marginBottom: '18px', background: usage.modified ? 'var(--mm-accent-soft)' : 'var(--mm-primary-soft)', borderRadius: '10px' }}><div style={{ minWidth: 0 }}><h3 style={{ margin: 0 }}>{formatStudentName(student)} · {selectedAssignment.title}</h3><div style={{ marginTop: 6 }}><StudentPerformanceBadge profile={teacherLearningProfiles[student.id]} size="small" studentName={formatStudentName(student)} /></div><div style={{ marginTop: 3, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Student ID {student.id}</div><div style={{ marginTop: '5px' }}>Score: <strong>{displayedAssignmentScore === null ? '—' : `${displayedAssignmentScore}%`}</strong> {usage.modified && <span style={{ marginLeft: '7px', padding: '3px 7px', borderRadius: '999px', background: '#6f2da8', color: '#fff', fontWeight: 900 }}>MOD</span>}</div><div style={{ marginTop: '5px', fontSize: 'calc(13 * var(--mm-px))' }}>{activity.totalTimeSeconds ? `Total engagement ${formatTime(activity.totalTimeSeconds)} · Late engagement ${formatTime(activity.lateSeconds || 0)}` : 'Engagement time not recorded (see the support evidence report for server-timed minutes)'}</div><AssignmentGradeOverrideControls student={student} assignment={selectedAssignment} onChanged={() => setGradebookFilter((current) => ({ ...current, student: null }))} /><StudentExtraTimeControl assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} studentName={formatStudentName(student)} /><SectionRecoveryAuditTrail student={student} assignment={selectedAssignment} />{selectedAssignment?.dol?.enabled && <StudentDolRecoveryRow db={db} assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} viewer={{ email: user.email, isRootAdmin: user.isRootAdmin === true }} busy={dolAttemptGrantBusyKey === `${selectedAssignment.id}:students:${student.id}`} onGrant={() => handleGrantDOLAttemptForStudents(selectedAssignment, [student])} />}{(() => { const delivered = describeDeliveredRigor(classEvidenceByStudentId[student.id] || [], selectedAssignment.id); if (!delivered) return null; return <div style={{ marginTop: 8, padding: '9px 11px', borderRadius: 8, background: 'var(--mm-surface)', border: '1px solid var(--mm-border)' }}><div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--mm-text-muted)' }}>What this student was given</div><div style={{ marginTop: 3, fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{delivered.summary}</div>{delivered.reasons.map((reason) => <div key={reason} style={{ marginTop: 4, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.45 }}>{reason}</div>)}</div>; })()}</div><button onClick={() => openIEPReport(student)} style={{ padding: '10px 15px', border: '1px solid #6f2da8', borderRadius: '7px', background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Support evidence report</button></div><WorkedExamplesBySkill single assignment={selectedAssignment} students={[{ id: student.id, name: formatStudentName(student), tracker: studentGrades, omitted: drillRequired.omitted }]} /><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))', gap: '14px' }}>{drillRequired.workload?.status === 'applied' && <div data-reduced-workload-summary style={{ gridColumn: '1 / -1', padding: '9px 11px', borderRadius: 8, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 700 }}>Fewer items, same rigor: {describeWorkloadSummary(drillRequired.workload)}</div>}{getStoredAssignmentQuestions(selectedAssignment).map((question, index) => { if (!questionIsIncluded(question)) return null; if (drillOmitted.has(index)) return <article key={index} data-not-required-question={index} style={{ padding: '16px', borderRadius: '9px', background: 'var(--mm-surface)', border: '1px dashed var(--mm-border)', textAlign: 'left', color: 'var(--mm-text-muted)' }}><strong>Question {index + 1} · {question.type}</strong><div style={{ margin: '8px 0', fontSize: 'calc(15 * var(--mm-px))', fontWeight: 800 }}>Not required for this student</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Fewer items, same rigor — not counted in the score.</div></article>; const record = normalizeQuestionRecord(studentGrades[index]); const credit = Math.round(getQuestionCredit(record) * 100); return <article key={index} style={{ padding: '16px', borderRadius: '9px', background: record.status === 'correct' ? 'var(--mm-success-bg)' : record.status === 'expired' && credit < 50 ? 'var(--mm-error-bg)' : credit >= 50 ? 'var(--mm-warning-soft)' : 'var(--mm-surface-control)', border: '1px solid rgba(0,0,0,.12)', textAlign: 'left' }}><strong>Question {index + 1} · {question.type} · Grade ×{normalizeQuestionWeight(question)}</strong><GradesQuestionText question={question} /><div style={{ margin: '8px 0', fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>{record.teacherGradeOverrideDisplay?.active ? (credit >= 100 ? 'Teacher assigned · Correct ✓' : `Teacher assigned · ${credit}%`) : record.status === 'correct' ? 'Correct ✓' : record.status === 'expired' ? credit >= 50 ? `Almost · ${credit}%` : `Incorrect · ${credit}%` : `${credit}% credit`}</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Attempts: {record.totalAttempts} · Time: {formatTime(record.timeSpent || 0)}</div>{record.partGrades?.length > 0 && <div style={{ marginTop: '10px' }}>{record.partGrades.map((part) => <div key={part.id} style={{ fontSize: 'calc(12 * var(--mm-px))', color: part.isCorrect ? 'var(--mm-success-text)' : 'var(--mm-error-text)' }}>{part.isCorrect ? '✓' : '●'} {part.label}</div>)}</div>}<button type="button" onClick={() => openTeacherScratchpad(student.id, selectedAssignment.id, index)} style={{ marginTop: '12px', padding: '8px 11px', border: '1px solid var(--mm-border-strong)', borderRadius: '6px', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>View Student Work</button>{studentGrades[index] && <button type="button" onClick={() => setResponseInspectorTarget({ studentId: student.id, assignmentId: selectedAssignment.id, questionIndex: index })} style={{ marginTop: '8px', marginLeft: '8px', padding: '8px 11px', border: '1px solid #1a73e8', borderRadius: '6px', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>Inspect Response / Override Grade</button>}<QuestionSignalNotes studentId={student.id} assignmentId={selectedAssignment.id} questionIndex={index} teacherEmail={user?.role === 'teacher' ? user.email || '' : ''} /></article>; })}</div></div>; })()}
+ 
+               {/*
+                 Settings and the separate weekly Path grade stay one click
+diff --git a/src/app/teacher/teacherKit.js b/src/app/teacher/teacherKit.js
+index 4250aa8d6..498444442 100644
+--- a/src/app/teacher/teacherKit.js
++++ b/src/app/teacher/teacherKit.js
+@@ -44,7 +44,8 @@ export {
+ // Only when a post is made: the topic resolver and the teacher's saved style
+ // (classroomTopicNamingKit.js, CF3), so they are not on Home's first load.
+ export const loadClassroomTopicNaming = () => import('./classroomTopicNamingKit.js');
+-export { listTeacherTestCycleRecords } from '../../services/testCycleService.js';
++// Only the Action Center asks the kit for these, so they load then, and it is told how each read goes.
++export const listTeacherTestCycleRecords = async (request) => (await import('../../platform/teacher/actionCenterReads.js')).readTestRecords(request);
+ export {
+   fetchAttendanceForClassDateRange,
+   fetchStudentSupportHistory,
+diff --git a/src/components/analytics/DistrictAnalyticsView.jsx b/src/components/analytics/DistrictAnalyticsView.jsx
+index 07830d4fa..a45a5310a 100644
+--- a/src/components/analytics/DistrictAnalyticsView.jsx
++++ b/src/components/analytics/DistrictAnalyticsView.jsx
+@@ -2,10 +2,11 @@ import React from 'react';
+ 
+ const Card = ({ label, value, note }) => <article style={{ border: '1px solid var(--mm-border)', borderRadius: 12, padding: 17, background: 'var(--mm-surface)' }}><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, textTransform: 'uppercase' }}>{label}</div><div style={{ fontSize: 'calc(30 * var(--mm-px))', fontWeight: 900, margin: '5px 0', color: 'var(--mm-primary-text)' }}>{value}</div>{note && <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{note}</div>}</article>;
+ 
+-export const DistrictAnalyticsView = ({ analytics, title = 'College & mastery readiness' }) => {
++export const DistrictAnalyticsView = ({ analytics, title = 'College & mastery readiness', algebraOne = true }) => {
+   if (!analytics) return null;
+   const readiness = analytics.collegeReadiness;
+-  return <section><h2>{title}</h2><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 170px),1fr))', gap: 12 }}><Card label="Students" value={analytics.totalStudents} /><Card label="SAT Math on track" value={readiness.digitalSAT.readyRate == null ? '—' : `${readiness.digitalSAT.readyRate}%`} note={`n=${readiness.digitalSAT.sampleSize} evidence-qualified`} /><Card label="ACT Math on track" value={readiness.act.readyRate == null ? '—' : `${readiness.act.readyRate}%`} note={`n=${readiness.act.sampleSize} evidence-qualified`} /><Card label="TSIA2 CRC on track" value={readiness.tsia2.readyRate == null ? '—' : `${readiness.tsia2.readyRate}%`} note={`n=${readiness.tsia2.sampleSize}; Diagnostic Level 6 is an alternate official pathway`} /><Card label="Students with supports" value={`${analytics.specialPrograms.supportedPercentage}%`} note={`${analytics.specialPrograms.supportedUniqueCount} unique students`} /></div><p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>{readiness.note}</p><div role="region" aria-label="Estimated mastery by Algebra I strand" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', minWidth: 540, borderCollapse: 'collapse' }}><thead><tr><th style={{ textAlign: 'left', padding: 8 }}>Algebra I strand</th><th style={{ textAlign: 'left', padding: 8 }}>Estimated mastery</th><th style={{ textAlign: 'left', padding: 8 }}>Evidence points</th></tr></thead><tbody>{Object.entries(analytics.strandAverages).map(([id, strand]) => <tr key={id}><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.title}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.estimate == null ? 'Not enough evidence' : `${strand.estimate}%`}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.evidenceCount}</td></tr>)}</tbody></table></div></section>;
++  // The table is Algebra I's strands only: drawn where someone shown is in Algebra I or has done its work.
++  return <section style={{ textAlign: 'left' }}><h2>{title}</h2><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 170px),1fr))', gap: 12 }}><Card label="Students" value={analytics.totalStudents} /><Card label="SAT Math on track" value={readiness.digitalSAT.readyRate == null ? '—' : `${readiness.digitalSAT.readyRate}%`} note={`n=${readiness.digitalSAT.sampleSize} evidence-qualified`} /><Card label="ACT Math on track" value={readiness.act.readyRate == null ? '—' : `${readiness.act.readyRate}%`} note={`n=${readiness.act.sampleSize} evidence-qualified`} /><Card label="TSIA2 CRC on track" value={readiness.tsia2.readyRate == null ? '—' : `${readiness.tsia2.readyRate}%`} note={`n=${readiness.tsia2.sampleSize}; Diagnostic Level 6 is an alternate official pathway`} /><Card label="Students with supports" value={`${analytics.specialPrograms.supportedPercentage}%`} note={`${analytics.specialPrograms.supportedUniqueCount} unique students`} /></div><p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>{readiness.note}</p>{algebraOne && <div role="region" aria-label="Estimated mastery by Algebra I strand" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', minWidth: 540, borderCollapse: 'collapse' }}><thead><tr><th style={{ textAlign: 'left', padding: 8 }}>Algebra I strand</th><th style={{ textAlign: 'left', padding: 8 }}>Estimated mastery</th><th style={{ textAlign: 'left', padding: 8 }}>Evidence points</th></tr></thead><tbody>{Object.entries(analytics.strandAverages).map(([id, strand]) => <tr key={id}><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.title}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.estimate == null ? 'Not enough evidence' : `${strand.estimate}%`}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.evidenceCount}</td></tr>)}</tbody></table></div>}</section>;
+ };
+ 
+ export default DistrictAnalyticsView;
+diff --git a/src/components/analytics/TeacherAnalyticsDashboard.jsx b/src/components/analytics/TeacherAnalyticsDashboard.jsx
+index fac6f365c..49991d67e 100644
+--- a/src/components/analytics/TeacherAnalyticsDashboard.jsx
++++ b/src/components/analytics/TeacherAnalyticsDashboard.jsx
+@@ -56,14 +56,20 @@ export const TeacherAnalyticsDashboard = ({
+     [profiles],
+   );
+ 
++  // Each student's course is on their learning profile. Nobody's known yet: as before.
++  const courses = students.map((student) => learningProfilesByStudentId[student.id]?.courseId).filter(Boolean);
++  // A class in another course that has done Algebra I work keeps the table: its numbers are real.
++  const algebraOne = !courses.length || courses.includes('algebra1')
++    || Object.values(analytics.strandAverages).some((strand) => strand.evidenceCount > 0);
++
+   const groups = useMemo(
+     () => buildInstructionalGroups({ students, profilesByStudentId: learningProfilesByStudentId }),
+     [students, learningProfilesByStudentId],
+   );
+ 
+   return (
+-    <div>
+-      <DistrictAnalyticsView analytics={analytics} title={typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? 'Readiness' : 'Class analytics & readiness'} />
++    <div style={{ textAlign: 'left' }}>
++      <DistrictAnalyticsView analytics={analytics} title={typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? 'Readiness' : 'Class analytics & readiness'} algebraOne={algebraOne} />
+ 
+       <h2 style={{ marginTop: 30, marginBottom: 4 }}>Suggested instructional groups</h2>
+       <p style={{ color: 'var(--mm-text-muted)', marginTop: 0, maxWidth: '70ch' }}>
+diff --git a/src/components/assessment/ProctorLiveMonitor.jsx b/src/components/assessment/ProctorLiveMonitor.jsx
+index 6d073a0e7..d9c5dcdba 100644
+--- a/src/components/assessment/ProctorLiveMonitor.jsx
++++ b/src/components/assessment/ProctorLiveMonitor.jsx
+@@ -51,7 +51,8 @@ export const ProctorLiveMonitor = ({ examType = '', students = [] }) => {
+     if (await confirm(proctorSubmitQuestion(session, rosterStudentLabel(session.studentId, students, session.studentName)))) await act(session, 'forceSubmit');
+   };
+ 
+-  return <section style={{ textAlign: 'left' }}><div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}><div><h2 style={{ marginBottom: 4 }}>Live proctor monitor</h2><p style={{ margin: 0, color: 'var(--mm-text-muted)' }}>Controls require the signed-in teacher role; there is no browser-stored proctor PIN.</p></div><button type="button" onClick={refresh} style={{ padding: '8px 12px' }}>Refresh</button></div>{error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}<div role="region" aria-label="Live proctor monitor sessions" tabIndex={0} style={{ overflowX: 'auto', marginTop: 18 }}><table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 760 }}><thead><tr>{['Student', 'Exam', 'Status', 'Progress', 'Integrity', 'Proctor actions'].map((label) => <th key={label} style={{ textAlign: 'left', padding: 9, borderBottom: '2px solid var(--mm-border)' }}>{label}</th>)}</tr></thead><tbody>{sessions.map((session) => { const terminal = ['submitted', 'force_submitted', 'time_expired'].includes(session.status); const locked = String(session.status).startsWith('locked'); const shown = proctorSessionStatus(session.status); return <tr key={session.examSessionId}><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{rosterStudentLabel(session.studentId, students, session.studentName)}<div style={{ fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{session.classPeriod}</div></td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.title}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)', color: statusColor(shown.tone), fontWeight: 800 }} data-proctor-status={shown.status}>{shown.label}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.answeredQuestions}/{session.requiredQuestions}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.violationCount || 0}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}><div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{locked && <button disabled={busyId === session.examSessionId} onClick={() => act(session, 'unlock')}>Unlock</button>}{!terminal && !locked && <button disabled={busyId === session.examSessionId} onClick={() => act(session, 'lock')}>Pause</button>}{!terminal && <button disabled={busyId === session.examSessionId} onClick={() => act(session, 'extendTime', { minutes: 5 })}>+5 min</button>}{!terminal && <button disabled={busyId === session.examSessionId} onClick={() => submitAfterAsking(session)}>Submit</button>}{terminal && !session.feedbackReleased && <button disabled={busyId === session.examSessionId} onClick={() => act(session, 'releaseFeedback')}>{releaseLabel(session)}</button>}{session.feedbackReleased && <span style={{ color: 'var(--mm-success-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>Released</span>}</div></td></tr>; })}{!sessions.length && <tr><td colSpan="6" style={{ padding: 24, textAlign: 'center', color: 'var(--mm-text-muted)' }}>No secure exam sessions yet.</td></tr>}</tbody></table></div></section>;
++  // Submit ends the student's test, so it stands apart from Pause and +5 min, in the danger colour.
++  return <section style={{ textAlign: 'left' }}><div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}><div><h2 style={{ marginBottom: 4 }}>Live proctor monitor</h2><p style={{ margin: 0, color: 'var(--mm-text-muted)' }}>Controls require the signed-in teacher role; there is no browser-stored proctor PIN.</p></div><button type="button" onClick={refresh} className="tw-btn tw-btn--sm">Refresh</button></div>{error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}<div role="region" aria-label="Live proctor monitor sessions" tabIndex={0} style={{ overflowX: 'auto', marginTop: 18 }}><table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 760 }}><thead><tr>{['Student', 'Exam', 'Status', 'Progress', 'Integrity', 'Proctor actions'].map((label) => <th key={label} style={{ textAlign: 'left', padding: 9, borderBottom: '2px solid var(--mm-border)' }}>{label}</th>)}</tr></thead><tbody>{sessions.map((session) => { const terminal = ['submitted', 'force_submitted', 'time_expired'].includes(session.status); const locked = String(session.status).startsWith('locked'); const shown = proctorSessionStatus(session.status); return <tr key={session.examSessionId}><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{rosterStudentLabel(session.studentId, students, session.studentName)}<div style={{ fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{session.classPeriod}</div></td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.title}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)', color: statusColor(shown.tone), fontWeight: 800 }} data-proctor-status={shown.status}>{shown.label}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.answeredQuestions}/{session.requiredQuestions}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.violationCount || 0}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}><div style={{ display: 'flex', gap: 6, flexWrap: terminal ? 'wrap' : 'nowrap', whiteSpace: terminal ? 'normal' : 'nowrap' }}>{locked && <button type="button" className="tw-btn tw-btn--sm" disabled={busyId === session.examSessionId} onClick={() => act(session, 'unlock')}>Unlock</button>}{!terminal && !locked && <button type="button" className="tw-btn tw-btn--sm" disabled={busyId === session.examSessionId} onClick={() => act(session, 'lock')}>Pause</button>}{!terminal && <button type="button" className="tw-btn tw-btn--sm" disabled={busyId === session.examSessionId} onClick={() => act(session, 'extendTime', { minutes: 5 })}>+5 min</button>}{!terminal && <button type="button" className="tw-btn tw-btn--sm tw-btn--danger" style={{ marginLeft: 18 }} disabled={busyId === session.examSessionId} onClick={() => submitAfterAsking(session)}>Submit</button>}{terminal && !session.feedbackReleased && <button type="button" className="tw-btn tw-btn--sm" disabled={busyId === session.examSessionId} onClick={() => act(session, 'releaseFeedback')}>{releaseLabel(session)}</button>}{session.feedbackReleased && <span style={{ color: 'var(--mm-success-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>Released</span>}</div></td></tr>; })}{!sessions.length && <tr><td colSpan="6" style={{ padding: 24, textAlign: 'center', color: 'var(--mm-text-muted)' }}>No secure exam sessions yet.</td></tr>}</tbody></table></div></section>;
+ };
+ 
+ export default ProctorLiveMonitor;
+diff --git a/src/components/assessment/TeacherSecureExamDashboard.jsx b/src/components/assessment/TeacherSecureExamDashboard.jsx
+index 59bc427e2..9fc18ec02 100644
+--- a/src/components/assessment/TeacherSecureExamDashboard.jsx
++++ b/src/components/assessment/TeacherSecureExamDashboard.jsx
+@@ -8,7 +8,7 @@ import { describePracticeTestTime } from '../../platform/assessment/secureExamRe
+ import { compareStudentsByName, formatStudentLabel } from '../../platform/studentName.js';
+ 
+ const fieldLabel = { fontWeight: 800, fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text)' };
+-const fieldControl = { display: 'block', width: '100%', minHeight: 44, marginTop: 5, boxSizing: 'border-box' };
++const fieldControl = { display: 'block', width: '100%', minHeight: 44, marginTop: 5, boxSizing: 'border-box', padding: '0 9px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-input-bg)', color: 'var(--mm-input-text)' };
+ 
+ /*
+  * The teacher side of "Tests & Exams" holds the same two things the student
+diff --git a/src/components/teacher/GradesQuestionText.jsx b/src/components/teacher/GradesQuestionText.jsx
+new file mode 100644
+index 000000000..fe096476f
+--- /dev/null
++++ b/src/components/teacher/GradesQuestionText.jsx
+@@ -0,0 +1,13 @@
++import { promptMath } from '../../app/teacher/teacherPanels.js';
++import { useOnDemandCode } from '../../app/teacher/onDemandCode.js';
++import { sharedQuestionText } from '../../platform/teacher/sharedQuestionText.js';
++
++// The question, under its number, on a student's page in Grades. Its mathematics needs MathText, which arrives on
++// demand: until then, and for a question dealt in versions, nothing is drawn, never the text with its $ signs.
++export default function GradesQuestionText({ question }) {
++  const text = sharedQuestionText(question);
++  const math = useOnDemandCode(promptMath, Boolean(text));
++  if (!text || !math.module) return null;
++  const MathText = math.module.default;
++  return <div data-grades-question-text="" style={{ marginTop: 8, fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.45, overflowWrap: 'anywhere' }}><MathText>{text}</MathText></div>;
++}
+diff --git a/src/components/teacher/ParentContactCenter.jsx b/src/components/teacher/ParentContactCenter.jsx
+index 643254023..dd1aeb3a6 100644
+--- a/src/components/teacher/ParentContactCenter.jsx
++++ b/src/components/teacher/ParentContactCenter.jsx
+@@ -24,6 +24,9 @@ const labels = { failingGrade: 'Failing grade', missingWork: 'Missing work', aca
+ const label = (value) => labels[value] || value.charAt(0).toUpperCase() + value.slice(1);
+ const localNow = () => { const d = new Date(Date.now() - new Date().getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
+ const button = { padding: '9px 12px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)', fontWeight: 800, cursor: 'pointer' };
++// The form: each name over its box, and each box as wide as its card and no wider.
++const field = { display: 'block', marginBottom: 12, fontWeight: 700, fontSize: 'calc(13 * var(--mm-px))' };
++const box = { display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 4, padding: 8, border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-input-bg)', color: 'var(--mm-input-text)', fontFamily: 'inherit', fontSize: 'calc(14 * var(--mm-px))', fontWeight: 400 };
+ 
+ export default function ParentContactCenter({ students = [], classes = [], assignments = [], contacts = [], supportEvents = [], sessionSummaries = [], masteryProfilesByStudentId = {}, classSchedule = null, nonInstructionalKeys = null, nowValue = Date.now(), sourceAction = null, teamsNoticeApi = null, familyOutreachApi = null, onRecordContact, onCompleteFollowUp, onExportContacts }) {
+   const [view, setView] = useState('contacts');
+@@ -136,7 +139,7 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+     {VIEWS.map(([value, text]) => <button key={value} type="button" aria-pressed={view === value} onClick={() => setView(value)} style={{ ...button, ...(view === value ? { background: 'var(--mm-primary)', borderColor: 'var(--mm-primary)', color: 'var(--mm-on-primary)' } : {}) }}>{text}</button>)}
+   </div>;
+   if (view === 'message') {
+-    return <section aria-labelledby="contact-center-heading" style={{ padding: 22 }}>
++    return <section aria-labelledby="contact-center-heading" style={{ padding: 22, textAlign: 'left' }}>
+       <h2 id="contact-center-heading" style={{ margin: '0 0 12px' }}>Parent Contact Center</h2>
+       {viewTabs}
+       {/* Keyed by the student it was opened for, so a new "Message this family" starts fresh. */}
+@@ -144,26 +147,26 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+     </section>;
+   }
+   if (view === 'failureNotices' && districtScreenOn('teacher.parentContacts.failureNotices')) {
+-    return <section aria-labelledby="contact-center-heading" style={{ padding: 22 }}>
++    return <section aria-labelledby="contact-center-heading" style={{ padding: 22, textAlign: 'left' }}>
+       <h2 id="contact-center-heading" style={{ margin: '0 0 12px' }}>Parent Contact Center</h2>
+       {viewTabs}
+       <Suspense fallback={<p>Loading…</p>}><TeamsFailureNotices classes={classes} contacts={contacts} nowValue={nowValue} api={teamsNoticeApi} /></Suspense>
+     </section>;
+   }
+ 
+-  return <section aria-labelledby="contact-center-heading" style={{ padding: 22 }}>
++  return <section aria-labelledby="contact-center-heading" style={{ padding: 22, textAlign: 'left' }}>
+     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}><div><h2 id="contact-center-heading" style={{ margin: 0 }}>Parent Contact Center</h2><p style={{ color: 'var(--mm-text-muted)' }}>All classes · records stay connected by canonical student ID.</p></div><button type="button" style={button} onClick={exportAll}>Export all contact history (CSV)</button></div>
+     {viewTabs}
+     {returnCheckIns.length > 0 && <aside style={{ padding: 12, marginBottom: 16, borderRadius: 9, background: 'var(--mm-warning-bg)' }}><strong>Return-from-absence follow-up</strong><div>{returnCheckIns.map((item) => `${nameLabel(item.studentId, item.studentName)} (${item.classPeriod})`).join(', ')}</div></aside>}
+     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: 18 }}>
+       <form onSubmit={save} style={{ padding: 16, border: '1px solid var(--mm-border)', borderRadius: 12 }}><h3 style={{ marginTop: 0 }}>Record contact</h3>
+-        <label>Student<select required value={studentId} onChange={(e) => setStudentId(e.target.value)} style={{ display: 'block', width: '100%', padding: 8 }}><option value="">Choose student</option>{pickerStudents.map((entry) => <option key={entry.id} value={entry.id}>{formatStudentLabel(entry)} — {entry.classPeriod || entry.classId}</option>)}</select></label>
+-        <label>Date and time<input required type="datetime-local" value={draft.occurredAt} onChange={(e) => setDraft({ ...draft, occurredAt: e.target.value })} style={{ display: 'block', width: '100%', padding: 8 }} /></label>
+-        <label>Method<select value={draft.method} onChange={(e) => setDraft({ ...draft, method: e.target.value })} style={{ display: 'block', width: '100%', padding: 8 }}>{CONTACT_METHODS.map((item) => <option key={item} value={item}>{label(item)}</option>)}</select></label>
+-        <label>Reason<select value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })} style={{ display: 'block', width: '100%', padding: 8 }}>{CONTACT_CATEGORIES.map((item) => <option key={item} value={item}>{label(item)}</option>)}</select></label>
+-        <label>Notes (do not include student answer content)<textarea value={draft.notes} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} maxLength={2000} style={{ display: 'block', width: '100%', minHeight: 70 }} /></label>
+-        <label>Outcome<textarea required value={draft.outcome} onChange={(e) => setDraft({ ...draft, outcome: e.target.value })} maxLength={1000} style={{ display: 'block', width: '100%', minHeight: 55 }} /></label>
+-        <label>Optional follow-up date<input type="date" value={draft.followUpDate} onChange={(e) => setDraft({ ...draft, followUpDate: e.target.value })} style={{ display: 'block', width: '100%', padding: 8 }} /></label>
++        <label style={field}>Student<select required value={studentId} onChange={(e) => setStudentId(e.target.value)} style={box}><option value="">Choose student</option>{pickerStudents.map((entry) => <option key={entry.id} value={entry.id}>{formatStudentLabel(entry)} — {entry.classPeriod || entry.classId}</option>)}</select></label>
++        <label style={field}>Date and time<input required type="datetime-local" value={draft.occurredAt} onChange={(e) => setDraft({ ...draft, occurredAt: e.target.value })} style={box} /></label>
++        <label style={field}>Method<select value={draft.method} onChange={(e) => setDraft({ ...draft, method: e.target.value })} style={box}>{CONTACT_METHODS.map((item) => <option key={item} value={item}>{label(item)}</option>)}</select></label>
++        <label style={field}>Reason<select value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })} style={box}>{CONTACT_CATEGORIES.map((item) => <option key={item} value={item}>{label(item)}</option>)}</select></label>
++        <label style={field}>Notes (do not include student answer content)<textarea value={draft.notes} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} maxLength={2000} style={{ ...box, minHeight: 70 }} /></label>
++        <label style={field}>Outcome<textarea required value={draft.outcome} onChange={(e) => setDraft({ ...draft, outcome: e.target.value })} maxLength={1000} style={{ ...box, minHeight: 55 }} /></label>
++        <label style={field}>Optional follow-up date<input type="date" value={draft.followUpDate} onChange={(e) => setDraft({ ...draft, followUpDate: e.target.value })} style={box} /></label>
+         {error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}
+         {owed && !asking && <p data-contact-hand-off style={{ margin: '10px 0 0' }}>For the follow-up due {owed.followUpDate}. <button type="button" style={button} onClick={() => sourceAction.done?.()}>Not for this follow-up</button></p>}
+         {asking && <div role="group" aria-label="Complete the follow-up?" data-contact-completes style={{ marginTop: 12, padding: 10, borderRadius: 9, background: 'var(--mm-warning-bg)' }}>
+@@ -175,7 +178,7 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+           </div>
+         </div>}
+         <div style={{ display: 'flex', gap: 8, marginTop: 12 }}><button disabled={Boolean(asking)} style={{ ...button, background: '#1a73e8', color: '#fff' }}>Save contact</button><button type="button" style={button} onClick={buildBrief}>Generate progress brief</button></div>
+-        <p style={{ color: 'var(--mm-text-muted)', marginBottom: 0 }}>To text or email a family now, with the student's plan, use <button type="button" style={{ ...button, padding: '4px 8px' }} onClick={() => setView('message')}>Message a family</button>. It records the contact for you.</p>
++        <p style={{ color: 'var(--mm-text-muted)', marginBottom: 0 }}>To text or email a family now, with the student's plan, use <button type="button" className="tw-link" onClick={() => setView('message')}>Message a family</button>. It records the contact for you.</p>
+       </form>
+       <div><h3 style={{ marginTop: 0 }}>History by student</h3>{!groups.length && <p>No contacts recorded yet.</p>}{groups.map((group) => <details key={group.studentId} open={group.studentId === studentId} style={{ borderBottom: '1px solid var(--mm-border-soft)', padding: 10 }}><summary><strong>{group.nameMissing ? formatStudentLabel(group.studentId) : group.studentName}</strong> · {group.contacts.length} contact{group.contacts.length === 1 ? '' : 's'}</summary>{group.contacts.map((entry) => <article key={entry.id || `${entry.occurredAt}:${entry.method}`} style={{ margin: '10px 0', paddingLeft: 12, borderLeft: '3px solid var(--mm-tint-border)' }}><strong>{new Date(entry.occurredAt).toLocaleString()} · {label(entry.method)} · {label(entry.category)}</strong><div>{entry.outcome}</div>{entry.notes && <div>{entry.notes}</div>}{entry.followUpDate && <div>Follow up: {entry.followUpDate} {entry.followUpCompleted ? '· Completed' : <button type="button" style={button} onClick={() => onCompleteFollowUp(entry)}>Mark complete</button>}</div>}</article>)}</details>)}</div>
+     </div>
+diff --git a/src/components/teacher/StudentsRoster.jsx b/src/components/teacher/StudentsRoster.jsx
+index 9f4acda10..dac50ca71 100644
+--- a/src/components/teacher/StudentsRoster.jsx
++++ b/src/components/teacher/StudentsRoster.jsx
+@@ -256,10 +256,11 @@ export default function StudentsRoster({
+   // badge derived from another. When they disagreed, nothing on the screen said
+   // which one to believe. The posture now reads the same Student Learning
+   // Profile the badge does; only the class level is still a class fact.
+-  const pathLabel = (student) => resolveAdaptiveRigorFromProfile({
++  const pathPosture = (student) => resolveAdaptiveRigorFromProfile({
+     courseLevel: courseContextFor(student).courseLevel,
+     profile: learningProfiles[student.id],
+-  }).label;
++  });
++  const pathLabel = (student) => pathPosture(student).label;
+ 
+   if (selected) {
+     const mastery = masterySummary(selected);
+@@ -375,7 +376,7 @@ export default function StudentsRoster({
+           </select>
+         </label>
+       </div></div>
+-      <div role="region" aria-label="Students" tabIndex={0} style={{ overflowX: 'auto', border: '1px solid var(--mm-border)', borderRadius: 10 }}><table style={{ width: '100%', borderCollapse: 'collapse' }}><thead><tr style={{ background: 'var(--mm-surface-sunken)' }}><th style={{ textAlign: 'left', padding: 11 }}>Student</th><th style={{ textAlign: 'left' }}>Class</th><th>Mastery</th><th>Supports</th><th style={{ textAlign: 'left' }}>Math Path</th><th style={{ position: 'relative' }}><span className="mm-visually-hidden">Actions</span></th></tr></thead><tbody>{filtered.map((student) => { const rowContext = courseContextFor(student); return <tr key={student.id} style={{ borderTop: '1px solid var(--mm-border-soft)' }}><td style={{ padding: 11 }}><StudentNameLink studentId={student.id} studentName={formatStudentName(student)} showMissingId={false} profile={learningProfiles[student.id]} onOpen={onOpenProfileDrawer || ((id) => { setSelectedId(id); setDetailTab('profile'); })} /><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>ID {student.id}</div></td><td><div>{classesById[student.classId]?.name || student.classPeriod || 'Unassigned'}</div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>{courseLabel(rowContext.courseId)}{rowContext.courseLevel === 'honors' ? ' · Honors' : ''}</div></td><td style={{ textAlign: 'center' }}><StudentPerformanceBadge profile={learningProfiles[student.id]} size="small" studentName={formatStudentName(student)} onClick={() => { setSelectedId(student.id); setDetailTab('profile'); }} /></td><td style={{ textAlign: 'center' }}>{hasActiveSupports(student.profile) ? <span style={pill('var(--mm-accent-soft)', 'var(--mm-accent-text)')}>{supportStatusLabel(student.profile)}</span> : '—'}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))' }}>{pathLabel(student)}</td><td style={{ textAlign: 'right', paddingRight: 10 }}><button type="button" onClick={() => { setSelectedId(student.id); setDetailTab('overview'); }} style={{ padding: '8px 11px', border: '1px solid #1a73e8', borderRadius: 7, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 900 }}>Open</button></td></tr>; })}</tbody></table></div>
++      <div role="region" aria-label="Students" tabIndex={0} style={{ overflowX: 'auto', border: '1px solid var(--mm-border)', borderRadius: 10 }}><table style={{ width: '100%', borderCollapse: 'collapse' }}><thead><tr style={{ background: 'var(--mm-surface-sunken)' }}><th style={{ textAlign: 'left', padding: 11 }}>Student</th><th style={{ textAlign: 'left' }}>Class</th><th style={{ padding: '0 8px' }}>Mastery</th><th style={{ padding: '0 8px' }}>Supports</th><th style={{ textAlign: 'left', padding: '0 8px', whiteSpace: 'nowrap' }}>Math Path</th><th style={{ position: 'relative' }}><span className="mm-visually-hidden">Actions</span></th></tr></thead><tbody>{filtered.map((student) => { const rowContext = courseContextFor(student); return <tr key={student.id} style={{ borderTop: '1px solid var(--mm-border-soft)' }}><td style={{ padding: 11 }}><StudentNameLink studentId={student.id} studentName={formatStudentName(student)} showMissingId={false} profile={learningProfiles[student.id]} onOpen={onOpenProfileDrawer || ((id) => { setSelectedId(id); setDetailTab('profile'); })} /><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>ID {student.id}</div></td><td><div>{classesById[student.classId]?.name || student.classPeriod || 'Unassigned'}</div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>{courseLabel(rowContext.courseId)}{rowContext.courseLevel === 'honors' ? ' · Honors' : ''}</div></td><td style={{ textAlign: 'center' }}><StudentPerformanceBadge profile={learningProfiles[student.id]} size="small" studentName={formatStudentName(student)} onClick={() => { setSelectedId(student.id); setDetailTab('profile'); }} /></td><td style={{ textAlign: 'center' }}>{hasActiveSupports(student.profile) ? <span style={pill('var(--mm-accent-soft)', 'var(--mm-accent-text)')}>{supportStatusLabel(student.profile)}</span> : '—'}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', padding: '0 8px' }}>{/* No posture yet: Mastery, two columns back, says so already. */ pathPosture(student).established ? pathLabel(student) : '—'}</td><td style={{ textAlign: 'right', paddingRight: 10 }}><button type="button" onClick={() => { setSelectedId(student.id); setDetailTab('overview'); }} style={{ padding: '8px 11px', border: '1px solid #1a73e8', borderRadius: 7, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 900 }}>Open</button></td></tr>; })}</tbody></table></div>
+       {!filtered.length && <p style={{ color: 'var(--mm-text-muted)' }}>No students match that search.</p>}
+     </div>
+   );
+diff --git a/src/components/teacher/TeacherActionCenter.jsx b/src/components/teacher/TeacherActionCenter.jsx
+index c165d29e5..58562108b 100644
+--- a/src/components/teacher/TeacherActionCenter.jsx
++++ b/src/components/teacher/TeacherActionCenter.jsx
+@@ -1,4 +1,4 @@
+-import { useEffect, useMemo, useState } from 'react';
++import { useEffect, useMemo, useReducer, useState } from 'react';
+ import { buildTeacherActionItems, openTeacherActionCount, resolveTeacherActionState, TEACHER_ACTION_KIND } from '../../platform/teacher/teacherActionCenter.js';
+ import { resolveReturnCheckIns } from '../../platform/attendance/returnCheckIn.js';
+ import { localDateKeyOf } from '../../platform/attendance/classMeetings.js';
+@@ -22,6 +22,7 @@ const workflowLabel = (item) => {
+   if (item.kind === TEACHER_ACTION_KIND.RETEST_RECOVERY) return 'Open retest workflow';
+   return 'Open Parent Contacts';
+ };
++const cell = { padding: '10px 11px', verticalAlign: 'top' };
+ const button = { padding: '7px 10px', border: '1px solid var(--mm-border)', borderRadius: 7, background: 'var(--mm-surface)', fontWeight: 800, cursor: 'pointer' };
+ const displayActionDate = (value) => {
+   if (!value) return '—';
+@@ -48,10 +49,28 @@ export default function TeacherActionCenter({ students = [], classes = [], assig
+   const items = projectedItems || derivedItems;
+   useEffect(() => { onOpenCountChange?.(openTeacherActionCount(items)); }, [items, onOpenCountChange]);
+   const visible = resolveTeacherActionState(items, { classId, kind, status });
++  // Everything but grade exports, which say it themselves: late or failed, its
++  // rows are missing, and the page must not look finished. Until the signals
++  // themselves are here, they are still out.
++  const [signals, setSignals] = useState(null);
++  const [, heard] = useReducer((count) => count + 1, 0);
++  useEffect(() => {
++    let left = false;
++    let stop = null;
++    import('../../platform/teacher/actionCenterReads.js').then((loaded) => {
++      if (left) return;
++      stop = loaded.subscribeActionCenterReads(heard);
++      setSignals(loaded);
++    }).catch((error) => console.error('Action Center signals failed to load:', error));
++    return () => { left = true; stop?.(); };
++  }, []);
++  const missing = signals ? signals.missingActionRows({ parentContacts, supportEvents, assignments, classes }) : 'loading';
+   // A row is about a student (studentId) or about a class. A student row is
+   // named from the roster by id — projected items may carry no name — and a
+   // student with no name on file reads "Name unavailable" with the id beneath.
+   const identityIndex = useMemo(() => studentIdentityIndexFor(students), [students]);
++  // Which lesson a row is about: without it, every grade export of a class read the same.
++  const lessonTitles = useMemo(() => new Map(assignments.map((assignment) => [String(assignment.id), assignment.title])), [assignments]);
+   const studentCell = (item) => {
+     if (!item.studentId) return <strong>{item.studentName || 'Class-wide'}</strong>;
+     const name = resolveRosterStudentName({ studentId: item.studentId, index: identityIndex, historicalName: item.studentName });
+@@ -61,26 +80,27 @@ export default function TeacherActionCenter({ students = [], classes = [], assig
+     </>;
+   };
+ 
+-  return <section aria-labelledby="teacher-action-heading" style={{ padding: 22 }}>
++  return <section aria-labelledby="teacher-action-heading" style={{ padding: 22, textAlign: 'left' }}>
+     <h2 id="teacher-action-heading" style={{ margin: 0 }}>Action Center</h2>
+     <p style={{ color: 'var(--mm-text-muted)' }}>What needs attention across your classes. Each row links back to its authoritative workflow.</p>
+     {/* The other rows are here at once; grade exports follow when every
+         student's records and the export history have loaded. Reopened, the
+         grade exports from last time show until then (gradeExportsStale). */}
+     {gradeExportsLoading && <p role="status" data-action-grade-exports-loading style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', marginTop: 0 }}>{gradeExportsStale ? 'Updating grade exports…' : 'Checking grade exports…'}</p>}
++    {missing && <p role="status" data-action-rows-missing={missing} style={{ color: missing === 'failed' ? 'var(--mm-warning-text)' : 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', marginTop: 0 }}>{missing === 'failed' ? 'Some actions could not be loaded. Reload the page to try again.' : missing === 'shared' ? 'Retests are not shown here for a Test that another teacher’s class has, or has already worked on.' : 'Still checking for more actions…'}</p>}
+     <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
+-      <label style={{ maxWidth: '100%' }}>Class <select style={{ maxWidth: '100%' }} value={classId} onChange={(event) => setClassId(event.target.value)}><option value="">All classes</option>{classes.map((record) => <option key={record.classId || record.id} value={record.classId || record.id}>{record.name || record.period || record.classId}</option>)}</select></label>
+-      <label style={{ maxWidth: '100%' }}>Action type <select style={{ maxWidth: '100%' }} value={kind} onChange={(event) => setKind(event.target.value)}><option value="">All action types</option>{Object.entries(kindLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+-      <label style={{ maxWidth: '100%' }}>Status <select style={{ maxWidth: '100%' }} value={status} onChange={(event) => setStatus(event.target.value)}><option value="open">Open</option><option value="completed">Completed</option></select></label>
++      <label style={{ maxWidth: '100%' }}>Class <select className="tw-select" style={{ maxWidth: '100%' }} value={classId} onChange={(event) => setClassId(event.target.value)}><option value="">All classes</option>{classes.map((record) => <option key={record.classId || record.id} value={record.classId || record.id}>{record.name || record.period || record.classId}</option>)}</select></label>
++      <label style={{ maxWidth: '100%' }}>Action type <select className="tw-select" style={{ maxWidth: '100%' }} value={kind} onChange={(event) => setKind(event.target.value)}><option value="">All action types</option>{Object.entries(kindLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
++      <label style={{ maxWidth: '100%' }}>Status <select className="tw-select" style={{ maxWidth: '100%' }} value={status} onChange={(event) => setStatus(event.target.value)}><option value="open">Open</option><option value="completed">Completed</option></select></label>
+     </div>
+     {/* Not "none" while grade exports may still add rows to these filters. */}
+-    {!visible.length ? (gradeExportsLoading && status === 'open' && (!kind || kind === TEACHER_ACTION_KIND.GRADE_UPLOAD) ? null : <p>No {status} actions match these filters.</p>) : <div role="region" aria-label="Teacher actions" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', borderCollapse: 'collapse' }}>
+-      <thead><tr><th>Student</th><th>Class / period</th><th>Reason</th><th>Date / due</th><th>Status</th><th>Authoritative workflow</th></tr></thead>
++    {!visible.length ? (gradeExportsLoading && status === 'open' && (!kind || kind === TEACHER_ACTION_KIND.GRADE_UPLOAD) ? null : !classId && !kind && status === 'open' ? <p>No open actions to show right now.</p> : <p>No {status} actions match these filters.</p>) : <div role="region" aria-label="Teacher actions" tabIndex={0} style={{ overflowX: 'auto', border: '1px solid var(--mm-border)', borderRadius: 10 }}><table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(14 * var(--mm-px))' }}>
++      <thead><tr style={{ background: 'var(--mm-surface-sunken)' }}>{['Student', 'Class / period', 'Reason', 'Date / due', 'Status', 'Authoritative workflow'].map((label) => <th key={label} style={{ ...cell, textAlign: 'left', fontSize: 'calc(13 * var(--mm-px))' }}>{label}</th>)}</tr></thead>
+       <tbody>{visible.map((item) => <tr key={item.id} style={{ borderTop: '1px solid var(--mm-border)' }}>
+-        <td style={{ padding: 10 }}>{studentCell(item)}</td><td>{item.classLabel || '—'}</td>
+-        <td><strong>{item.title}</strong><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{item.summary}</div>{item.context?.map((entry) => <div key={entry} style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-warning-text)' }}>{entry}</div>)}</td>
+-        <td>{displayActionDate(item.dueAt || item.createdAt)}</td><td>{item.status}</td>
+-        <td style={{ padding: 8 }}><button type="button" style={button} onClick={() => onOpenWorkflow?.(item)}>{workflowLabel(item)}</button>{item.availableActions.includes('resolveReturnCheckIn') && <button type="button" style={{ ...button, marginLeft: 6, background: 'var(--mm-success-bg)' }} onClick={() => onResolveReturnCheckIn?.(returnCheckIns.find((candidate) => candidate.key === item.sourceId))}>Resolve check-in</button>}</td>
++        <td style={cell}>{studentCell(item)}</td><td style={cell}>{item.classLabel || '—'}</td>
++        <td style={cell}><strong>{item.title}</strong>{item.assignmentId && lessonTitles.get(String(item.assignmentId)) ? <div data-action-lesson>{lessonTitles.get(String(item.assignmentId))}</div> : null}<div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{item.summary}</div>{item.context?.map((entry) => <div key={entry} style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-warning-text)' }}>{entry}</div>)}</td>
++        <td style={cell}>{displayActionDate(item.dueAt || item.createdAt)}</td><td style={cell}>{item.status}</td>
++        <td style={cell}><button type="button" style={button} onClick={() => onOpenWorkflow?.(item)}>{workflowLabel(item)}</button>{item.availableActions.includes('resolveReturnCheckIn') && <button type="button" style={{ ...button, marginLeft: 6, background: 'var(--mm-success-bg)' }} onClick={() => onResolveReturnCheckIn?.(returnCheckIns.find((candidate) => candidate.key === item.sourceId))}>Resolve check-in</button>}</td>
+       </tr>)}</tbody>
+     </table></div>}
+   </section>;
+diff --git a/src/components/teacher/TestCycleControls.jsx b/src/components/teacher/TestCycleControls.jsx
+index 26e49ff96..c2df548b5 100644
+--- a/src/components/teacher/TestCycleControls.jsx
++++ b/src/components/teacher/TestCycleControls.jsx
+@@ -534,9 +534,11 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+               cannot issue equivalent secure coverage must not reach a classroom. */}
+           {preflight && (
+             <div style={{ margin: '12px 0', padding: '11px 13px', borderRadius: 9, textAlign: 'left', background: blocked ? 'var(--mm-error-bg)' : 'var(--mm-success-bg)', border: `1px solid ${blocked ? 'var(--mm-error-border-soft)' : 'var(--mm-success-border)'}` }}>
+-              <strong style={{ fontSize: 'calc(13 * var(--mm-px))', color: blocked ? 'var(--mm-error-text)' : 'var(--mm-success-text)' }}>
++              {/* Every check passed: one line, and the list opens from it, so the students come first. Any ✗: the list is open. */}
++              <details open={blocked || (preflight.checks || []).some((check) => !check.passed)}>
++              <summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: 'calc(13 * var(--mm-px))', color: blocked ? 'var(--mm-error-text)' : 'var(--mm-success-text)' }}>
+                 {blocked ? 'Cannot be assigned securely yet' : 'Secure preflight passed'}
+-              </strong>
++              </summary>
+               {/* The ✓ / ✗ is the bullet: list markers beside centred text read as a stray column. */}
+               <ul style={{ margin: '7px 0 0', padding: 0, listStyle: 'none', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.5 }}>
+                 {(preflight.checks || []).map((check) => (
+@@ -545,6 +547,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+                   </li>
+                 ))}
+               </ul>
++              </details>
+               {(preflight.errors || []).map((error) => (
+                 <p key={error} style={{ margin: '6px 0 0', fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-error-text)' }}>{error}</p>
+               ))}
+diff --git a/src/platform/mastery/teksScreenCourse.js b/src/platform/mastery/teksScreenCourse.js
+new file mode 100644
+index 000000000..95f79ddef
+--- /dev/null
++++ b/src/platform/mastery/teksScreenCourse.js
+@@ -0,0 +1,26 @@
++/*
++ * WHICH COURSE THE TEKS & MASTERY SCREEN OPENS ON.
++ *
++ * It opened on Algebra I whatever class was chosen, so an Algebra II teacher
++ * met another course's standards. It opens on the course of the class (or
++ * classes) it is showing. Several classes: Algebra I if any
++ * of them teaches it, as before, otherwise the first one's course. A class
++ * with no course on file, or one with no standards loaded, says nothing, and
++ * the screen opens on Algebra I as it did.
++ */
++import { TEXAS_MATH_ACTIVE_COURSES, getTexasStandardsForCourse } from '../../texasStandards.js';
++
++const DEFAULT_COURSE = 'algebra1';
++
++export const teksCourseForClasses = (classes) => {
++  const taught = (Array.isArray(classes) ? classes : [])
++    .map((entry) => entry?.course)
++    .filter((course) => TEXAS_MATH_ACTIVE_COURSES.some((active) => active.id === course));
++  return !taught.length || taught.includes(DEFAULT_COURSE) ? DEFAULT_COURSE : taught[0];
++};
++
++// The standard the TEKS Pathway traces before the teacher picks one: of the course on the screen.
++export const teksPathwayStart = (courseId) => {
++  const standards = getTexasStandardsForCourse(courseId);
++  return (standards.find((standard) => standard.code === 'A2.4F') || standards[0])?.code || '';
++};
+diff --git a/src/platform/teacher/actionCenterReads.js b/src/platform/teacher/actionCenterReads.js
+new file mode 100644
+index 000000000..1503bc794
+--- /dev/null
++++ b/src/platform/teacher/actionCenterReads.js
+@@ -0,0 +1,107 @@
++/*
++ * HAVE THE ACTION CENTER'S OTHER ROWS ARRIVED?
++ *
++ * Grade exports say when they are being checked. Family follow-ups, support
++ * events (and returns from absence, worked out from them), the Discipline
++ * Tracker's rows and the Test Cycles' retests did not: late or failed, their
++ * rows were missing and the page looked finished.
++ *
++ * The first two keep their own signal (parentContactsStatus.js,
++ * supportEventsStatus.js). The other two reads are noted here by whoever makes
++ * them; the answer, and the error, go to the caller unchanged.
++ *
++ * IN NO FIRST LOAD, NOT EVEN BY NAME. The Action Center, the tracker's rows
++ * and the teacher kit all fetch this when they need it: imported by any of
++ * them, its file name would be listed in every student's first load. The two
++ * stores are imported whole for the same reason: the build then leaves each
++ * signal in its store's file.
++ */
++import './parentContactStore.js';
++import { parentContactsStatus, subscribeParentContactsFailure } from './parentContactsStatus.js';
++import './studentSupportStore.js';
++import { subscribeSupportEventsFailure, supportEventsStatus } from './supportEventsStatus.js';
++import { isTestCycleAssignment } from '../assessment/testCycle.js';
++import { districtScreenOn } from '../district/districtProfile.js';
++
++const reads = new Map(); // what was read -> 'loading' | 'ready' | 'failed' | 'refused' (a Test's records)
++const newest = new Map(); // what was read -> its latest read: an older one, still on its way, no longer counts
++const listeners = new Set();
++const note = (key, status) => {
++  reads.set(key, status);
++  listeners.forEach((listener) => listener());
++};
++
++export const DISCIPLINE_READ = 'discipline';
++const testRead = (assignmentId) => `test:${assignmentId}`;
++
++export const noteActionCenterRead = async (key, read, statusOf = () => 'ready') => {
++  const ticket = {};
++  newest.set(key, ticket);
++  note(key, 'loading');
++  const settle = (status) => { if (newest.get(key) === ticket) note(key, status); };
++  try {
++    const answer = await read();
++    settle(statusOf());
++    return answer;
++  } catch (error) {
++    settle('failed');
++    throw error;
++  }
++};
++
++/*
++ * The teacher's records of one Test, for its retest rows. The page asks about
++ * every Test in the school's shared list, and the server refuses one that is
++ * another teacher's, or that no class has yet. A refusal is an answer, no rows
++ * from that Test: thrown, it took the teacher's own Tests' rows with it.
++ */
++const REFUSALS = new Set(['functions/permission-denied', 'functions/failed-precondition']);
++export const readTestRecords = ({ assignmentId }, list = null) => {
++  let refused = false;
++  return noteActionCenterRead(testRead(assignmentId), async () => {
++    const ask = list || (await import('../../services/testCycleService.js')).listTeacherTestCycleRecords;
++    try {
++      return await ask({ assignmentId });
++    } catch (error) {
++      if (!REFUSALS.has(error?.code)) throw error;
++      refused = true;
++      return { rows: [] };
++    }
++  }, () => (refused ? 'refused' : 'ready'));
++};
++
++/** Told whenever one of the four may have changed. Returns how to stop. */
++export const subscribeActionCenterReads = (listener) => {
++  listeners.add(listener);
++  const stopContacts = subscribeParentContactsFailure(listener);
++  const stopSupport = subscribeSupportEventsFailure(listener);
++  return () => { listeners.delete(listener); stopContacts(); stopSupport(); };
++};
++
++/**
++ * 'failed' if any of the four could not be read, 'loading' if any is still
++ * out (or not asked for yet), '' only when every one has arrived. A refused
++ * Test is missing only to a teacher with a class in it. The server refuses it
++ * every time while another teacher's class has the Test, and also when one has
++ * already worked on it, whatever classes it has now
++ * (tests/integration/testCycleOtherTeacher.test.mjs). That is 'shared', said
++ * last and in its own words, because reloading never helps. Where the district
++ * has no Discipline Tracker its read is always refused, and no row is missing.
++ */
++export const missingActionRows = ({ parentContacts, supportEvents, assignments = [], classes = [], disciplineOn = districtScreenOn('teacher.discipline') }) => {
++  const mine = new Set(classes.map((entry) => entry.classId || entry.id));
++  const testStatus = (assignment) => {
++    const status = reads.get(testRead(assignment.id));
++    if (status !== 'refused') return status;
++    return (assignment.assignedClassIds || []).some((classId) => mine.has(classId)) ? 'shared' : 'ready';
++  };
++  const statuses = [
++    parentContactsStatus(parentContacts),
++    supportEventsStatus(supportEvents),
++    ...(disciplineOn ? [reads.get(DISCIPLINE_READ)] : []),
++    ...assignments.filter(isTestCycleAssignment).map(testStatus),
++  ];
++  if (statuses.includes('failed')) return 'failed';
++  if (statuses.some((status) => status !== 'ready' && status !== 'shared')) return 'loading';
++  return statuses.includes('shared') ? 'shared' : '';
++};
+diff --git a/src/platform/teacher/disciplineActionItems.js b/src/platform/teacher/disciplineActionItems.js
+index 6d5105dfa..3f3d7433a 100644
+--- a/src/platform/teacher/disciplineActionItems.js
++++ b/src/platform/teacher/disciplineActionItems.js
+@@ -184,8 +184,7 @@ export const buildDisciplineActionItems = ({
+   return rows;
+ };
+ 
+-/** Read the tracker's records for the window and build its rows. */
+-export const loadDisciplineActionItems = async ({ nowMs = Date.now(), store = null } = {}) => {
++const readDisciplineActionItems = async ({ nowMs = Date.now(), store = null } = {}) => {
+   const api = store || await import('./disciplineStore.js');
+   const todayDateKey = disciplineDateKey(nowMs);
+   const [listed, settings] = await Promise.all([
+@@ -202,3 +201,9 @@ export const loadDisciplineActionItems = async ({ nowMs = Date.now(), store = nu
+     nowMs,
+   });
+ };
++
++/** Read the tracker's records for the window and build its rows. The Action Center is told how the read goes (actionCenterReads.js). */
++export const loadDisciplineActionItems = async (options) => {
++  const { DISCIPLINE_READ, noteActionCenterRead } = await import('./actionCenterReads.js');
++  return noteActionCenterRead(DISCIPLINE_READ, () => readDisciplineActionItems(options));
++};
+diff --git a/src/platform/teacher/sharedQuestionText.js b/src/platform/teacher/sharedQuestionText.js
+new file mode 100644
+index 000000000..b5353808a
+--- /dev/null
++++ b/src/platform/teacher/sharedQuestionText.js
+@@ -0,0 +1,15 @@
++/*
++ * A QUESTION'S TEXT, WHERE EVERY STUDENT WAS SHOWN THE SAME ONE.
++ *
++ * The teacher's copy of a question can be a pattern: a Question Family deals
++ * each student a version, a question can carry variants for the next try, and
++ * a prompt can hold blanks ("{{a}}x + {{b}}") the version fills. For those the
++ * stored text is not what this student read, so there is none to show here.
++ */
++import { isFamilyBackedQuestion } from '../../../functions/shared/questionFamilySlot.mjs';
++
++export const sharedQuestionText = (question) => {
++  const prompt = typeof question?.prompt === 'string' ? question.prompt.trim() : '';
++  if (!prompt || prompt.includes('{{') || isFamilyBackedQuestion(question)) return '';
++  return Array.isArray(question.variants) && question.variants.length ? '' : prompt;
++};
+diff --git a/tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs b/tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs
+index 46c47c2a0..87c5fa59b 100644
+--- a/tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs
++++ b/tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs
+@@ -17,7 +17,7 @@
+ //
+ //   R1  First open, from Home: whenever it shows no rows yet it says grade
+ //       exports are being checked, and it never says "No open actions…"
+-//       before its grade-export rows come.
++//       (either sentence) before its grade-export rows come.
+ //   R2  Back to Home and in again: the same rows are on the screen the moment
+ //       it opens, under "Updating grade exports…"; then the same rows, checked.
+ //   R3  Grade Export -> Grades -> Action Center -> Students: the one listener
+@@ -88,13 +88,13 @@ const watchOpening = (page) => page.evaluate(() => {
+     if (!heading) return null;
+     const section = heading.closest('section');
+     const status = section.querySelector('[data-action-grade-exports-loading]');
+-    const none = [...section.querySelectorAll('p')].some((p) => /No open actions match these filters/.test(p.textContent));
++    const none = [...section.querySelectorAll('p')].some((p) => /No open actions match these filters|No open actions to show right now/.test(p.textContent));
+     const rows = [...section.querySelectorAll('[aria-label="Teacher actions"] tbody tr')]
+       .map((row) => [...row.children].slice(1, 3).map((cell) => cell.textContent.replace(/\s+/g, ' ').trim()).join(' | '));
+     return { checking: status ? status.textContent.trim() : '', none, rows };
+   };
+   // first: the screen when its heading first appeared. none: it said "No open
+-  // actions…" at some point. unexplained: no rows and no word of checking.
++  // actions…", either sentence, at some point. unexplained: no rows and no word of checking.
+   const seen = { first: null, none: false, unexplained: false };
+   window.__mmActionCenterOpening = seen;
+   const observer = new MutationObserver(() => {
+@@ -137,7 +137,7 @@ const run = async (page) => {
+   const checked = gradeRows(first.rows);
+   expect('R1', checked.length >= 5, `grade-export rows once checked (${checked.length})`);
+   expect('R1', !first.unexplained, 'whenever it shows no rows yet, it says grade exports are being checked');
+-  expect('R1', !first.none, 'it never says "No open actions match these filters." before its grade-export rows come');
++  expect('R1', !first.none, 'it never says "No open actions to show right now." or "No open actions match these filters." before its grade-export rows come');
+ 
+   // R2: back to Home, and in again.
+   await sidebar(page, 'Home');
+diff --git a/tests/platform/accessibilityNamedControls.test.mjs b/tests/platform/accessibilityNamedControls.test.mjs
+index cc155b111..a20b64ebf 100644
+--- a/tests/platform/accessibilityNamedControls.test.mjs
++++ b/tests/platform/accessibilityNamedControls.test.mjs
+@@ -423,8 +423,28 @@ test('the small controls the target-size run found are at least 24px tall', () =
+   assert.match(library, /flex: 1,\s*minHeight: 24,\s*textAlign: 'left',/, 'the folder tree\'s folder button');
+   assert.match(read('src/components/teacher/AttendanceHistoryPanel.jsx'), /onClick=\{\(\) => setExpandedStudentId\(expanded \? null : id\)\} style=\{\{ \.\.\.smallButtonStyle, minHeight: 24,/, 'Attendance\'s "Show history"');
+   const teks = read('src/TexasStandardsDashboard.jsx');
+-  assert.match(teks, /onClick=\{\(\) => setView\(key\)\} style=\{\{ minHeight: 24,/, 'the TEKS views\' buttons');
+-  assert.match(teks, /aria-label="Class" style=\{\{ marginLeft: 'auto', minHeight: 24 \}\}/, 'the class selector');
++  // These two were pinned to an inline minHeight of 24. They wear the teacher screens' shared classes now, so the
++  // height is the class's, and it is read from the sheet: still at least 24px, and 34px as it stands.
++  const shared = parseCss(read('src/components/teacher/teacherWorkspace.css'));
++  const everySheet = readdirSync(path.join(repo, 'src'), { recursive: true }).filter((name) => name.endsWith('.css')).flatMap((name) => parseCss(read(path.join('src', name))));
++  for (const [pattern, selector, what] of [
++    [/className="tw-chip" aria-pressed=\{view === key\} onClick=\{\(\) => setView\(key\)\} style=\{\{ (?!.*[hH]eight)/, '.tw-chip', 'the TEKS views\' buttons'],
++    [/aria-label="Class" className="tw-select" style=\{\{ marginLeft: 'auto' \}\}>/, '.tw-select', 'the class selector'],
++  ]) {
++    assert.match(teks, pattern, what);
++    const height = Number.parseFloat(declared(shared, selector, 'min-height')?.value);
++    assert.ok(height >= 24, `${what}: ${selector} is ${height}px tall at least`);
++    // And in every state (pressed, hovered, focused, off), at every width and in every sheet: the inline 24 these
++    // replace beat them all, so no rule for the class may set a smaller height.
++    const wears = new RegExp(`\\${selector}(?![\\w-])[^\\s>+~]*$`);
++    for (const rule of everySheet.filter(({ selectors }) => selectors.some((one) => wears.test(one)))) {
++      for (const [property, { value }] of Object.entries(rule.declarations)) {
++        if (!/^(min-|max-)?(height|block-size)$/.test(property)) continue;
++        if (!property.startsWith('min-') && /^(auto|none)$/.test(value)) continue;
++        assert.ok(/^[\d.]+px$/.test(value) && Number.parseFloat(value) >= 24, `${what}: ${rule.selectors.join(', ')} sets ${property}: ${value}`);
++      }
++    }
++  }
+   assert.match(teks, /style=\{\{ minHeight: 24, padding: 0, border: 0, background: 'transparent', color: 'inherit', font: 'inherit',/, 'a student\'s name in the matrix');
+   const notices = parseCss(read('src/components/teacher/teamsFailureNotices.css'));
+   assert.equal(declared(notices, '.mm-notices__message input', 'min-height')?.value, '24px', 'the notice\'s subject box');
+diff --git a/tests/platform/actionCenterEmptyWords.test.mjs b/tests/platform/actionCenterEmptyWords.test.mjs
+new file mode 100644
+index 000000000..6990e0483
+--- /dev/null
++++ b/tests/platform/actionCenterEmptyWords.test.mjs
+@@ -0,0 +1,66 @@
++// "THESE FILTERS" IS FOR A TEACHER WHO SET ONE.
++//
++// Opened with nothing in it, it said "No open actions match these filters." to someone who had chosen no filter.
++// The new sentence says only what is on the screen: it cannot promise that nothing is waiting, because the screen is
++// not told when family follow-ups, support events, discipline rows or retests are late or could not be read.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { RERENDERING_SHIM, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++// Every element `match` accepts, in the order drawn; and the words an element draws itself.
++const all = (node, match, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, match, found));
++  else if (node && typeof node === 'object' && 'props' in node) {
++    if (match(node)) found.push(node);
++    all(node.props?.children, match, found);
++  }
++  return found;
++};
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++
++const NOTHING = 'No open actions to show right now.';
++const open = async (props = {}) => {
++  const ActionCenter = (await loader.ssrLoadModule('/src/components/teacher/TeacherActionCenter.jsx')).default;
++  const screen = mount(ActionCenter, { nowValue: Date.parse('2026-12-22T15:00:00Z'), classes: [{ classId: 'c1', name: 'Class A' }], projectedItems: [], ...props });
++  // The line about sources still on their way is a sentence of its own (actionCenterStillChecking.test.mjs).
++  const said = () => all(screen.output, (element) => element.type === 'p' && !element.props['data-action-rows-missing']).slice(1).map(words);
++  const choose = (list, value) => { all(screen.output, (element) => element.type === 'select')[list].props.onChange({ target: { value } }); screen.rerender?.(); };
++  return { said, choose };
++};
++
++test('with no filter chosen, it does not speak of filters', async () => {
++  assert.deepEqual((await open()).said(), [NOTHING]);
++});
++
++test('with any one filter chosen it says none match; taken off again, it does not', async () => {
++  for (const [list, value, off, sentence] of [
++    [0, 'c1', '', 'No open actions match these filters.'],
++    [1, 'gradeUpload', '', 'No open actions match these filters.'],
++    [2, 'completed', 'open', 'No completed actions match these filters.'],
++  ]) {
++    const { said, choose } = await open();
++    choose(list, value);
++    assert.deepEqual(said(), [sentence]);
++    choose(list, off);
++    assert.deepEqual(said(), [NOTHING]);
++  }
++});
++
++test('while grade exports are still being checked it says neither', async () => {
++  assert.deepEqual((await open({ gradeExportsLoading: true })).said(), ['Checking grade exports…']);
++});
++
++test('the browser journey that watches for an empty screen knows both sentences', () => {
++  const journey = readFileSync(new URL('../browser/teacherWorkflow/actionCenterReopenJourneys.mjs', import.meta.url), 'utf8');
++  const looksFor = new RegExp(journey.match(/const none = .*\/(.+)\/\.test\(p\.textContent\)/)[1]);
++  for (const sentence of [NOTHING, 'No open actions match these filters.']) assert.match(sentence, looksFor);
++});
+diff --git a/tests/platform/actionCenterNamesTheLesson.test.mjs b/tests/platform/actionCenterNamesTheLesson.test.mjs
+new file mode 100644
+index 000000000..f10574fd0
+--- /dev/null
++++ b/tests/platform/actionCenterNamesTheLesson.test.mjs
+@@ -0,0 +1,41 @@
++// EACH ROW OF THE ACTION CENTER NAMES ITS LESSON.
++//
++// "Prepare grade export" for one class read the same on every row, eighteen of them on one school: which lesson was
++// known and not shown.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++// Every element `match` accepts, in the order drawn; and the words an element draws itself.
++const all = (node, match, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, match, found));
++  else if (node && typeof node === 'object' && 'props' in node) {
++    if (match(node)) found.push(node);
++    all(node.props?.children, match, found);
++  }
++  return found;
++};
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++
++const item = (id, assignmentId) => ({ id, kind: 'gradeUpload', status: 'open', title: 'Prepare grade export', summary: 'Ready.', classLabel: 'Class A', assignmentId, createdAt: '2026-12-18', availableActions: [] });
++
++test('two exports for one class can be told apart, and a row about no lesson, or one that is gone, names none', async () => {
++  const ActionCenter = (await loader.ssrLoadModule('/src/components/teacher/TeacherActionCenter.jsx')).default;
++  const { output } = mount(ActionCenter, {
++    nowValue: Date.parse('2026-12-22T15:00:00Z'),
++    assignments: [{ id: 'a1', title: 'Slope Foundations' }, { id: 'a2', title: 'Linear Functions' }],
++    projectedItems: [item('i1', 'a1'), item('i2', 'a2'), item('i3', null), item('i4', 'gone')],
++  });
++  const rows = all(output, (element) => element.type === 'tr').slice(1);
++  const lessons = rows.map((row) => all(row, (element) => 'data-action-lesson' in element.props).map(words));
++  assert.deepEqual(lessons.flat().sort(), ['Linear Functions', 'Slope Foundations']);
++  assert.equal(lessons.filter((names) => names.length === 0).length, 2);
++});
+diff --git a/tests/platform/actionCenterSpeed.test.mjs b/tests/platform/actionCenterSpeed.test.mjs
+index ee431e020..ea1fb59b5 100644
+--- a/tests/platform/actionCenterSpeed.test.mjs
++++ b/tests/platform/actionCenterSpeed.test.mjs
+@@ -141,7 +141,10 @@ test('while grade exports are checked, the screen says so and the badge keeps it
+   assert.match(executableSource(read('src/app/teacher/TeacherWorkspace.jsx')), /gradeExportsStale=\{actionGradeScope\.stale === true\}/);
+   // It does not say there is nothing while grade exports may still add rows
+   // to what is filtered (open rows, of every kind or grade exports).
+-  assert.match(screen, /\{!visible\.length \? \(gradeExportsLoading && status === 'open' && \(!kind \|\| kind === TEACHER_ACTION_KIND\.GRADE_UPLOAD\) \? null : <p>No \{status\} actions match these filters\.<\/p>\) : <div/);
++  // Words changed (action-center-empty-words): with no filter chosen the empty
++  // screen says "No open actions to show right now."; the wait before either
++  // sentence is the same, and first.
++  assert.match(screen, /\{!visible\.length \? \(gradeExportsLoading && status === 'open' && \(!kind \|\| kind === TEACHER_ACTION_KIND\.GRADE_UPLOAD\) \? null : !classId && !kind && status === 'open' \? <p>No open actions to show right now\.<\/p> : <p>No \{status\} actions match these filters\.<\/p>\) : <div/);
+ });
+ 
+ // Reopened (2026-11-29, live): leaving the Action Center lets its export
+diff --git a/tests/platform/actionCenterStillChecking.test.mjs b/tests/platform/actionCenterStillChecking.test.mjs
+new file mode 100644
+index 000000000..f6e358814
+--- /dev/null
++++ b/tests/platform/actionCenterStillChecking.test.mjs
+@@ -0,0 +1,216 @@
++// THE ACTION CENTER SAYS WHEN ROWS MAY BE MISSING: ONE LINE WHILE ANY SOURCE IS LATE OR COULD NOT BE READ.
++//
++// Family follow-ups, support events, the Discipline Tracker's rows and retests load on their own. Late or failed, their
++// rows were missing and the page looked finished. Each test here takes one of the four through its own read.
++import test, { after, before, beforeEach } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync } from 'node:fs';
++import { RERENDERING_SHIM, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++let loader;
++let mount;
++let ActionCenter;
++let contacts;
++let support;
++let reads;
++let discipline;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  ActionCenter = (await loader.ssrLoadModule('/src/components/teacher/TeacherActionCenter.jsx')).default;
++  contacts = await loader.ssrLoadModule('/src/platform/teacher/parentContactsStatus.js');
++  support = await loader.ssrLoadModule('/src/platform/teacher/supportEventsStatus.js');
++  reads = await loader.ssrLoadModule('/src/platform/teacher/actionCenterReads.js');
++  discipline = await loader.ssrLoadModule('/src/platform/teacher/disciplineActionItems.js');
++});
++after(async () => { await loader?.close(); });
++
++const LATE = 'Still checking for more actions…';
++const FAILED = 'Some actions could not be loaded. Reload the page to try again.';
++const SHARED = 'Retests are not shown here for a Test that another teacher’s class has, or has already worked on.';
++const EMPTY = 'No open actions to show right now.';
++const cycle = (id) => ({ id, title: 'Unit test', assessmentPolicy: { mode: 'testCycle' } });
++const ROW = { id: 'i1', kind: 'gradeUpload', status: 'open', title: 'Prepare grade export', summary: 'Ready.', createdAt: '2026-12-18', availableActions: [] };
++
++const all = (node, match, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, match, found));
++  else if (node && typeof node === 'object' && 'props' in node) {
++    if (match(node)) found.push(node);
++    all(node.props?.children, match, found);
++  }
++  return found;
++};
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++const turns = async () => { for (let turn = 0; turn < 20; turn += 1) await new Promise((done) => { setImmediate(done); }); };
++
++// The four sources. `arrive` and `fail` go through what the app itself runs, with a made-up answer.
++const refuse = async () => { throw new Error('made-up failure'); };
++const SOURCES = {
++  'family follow-ups': {
++    arrive: (props) => { props.parentContacts = contacts.markParentContactsRead([]); },
++    fail: () => contacts.noteParentContactsReadFailed(),
++  },
++  'support events': {
++    arrive: (props) => { props.supportEvents = support.markSupportEventsRead([]); },
++    fail: () => support.noteSupportEventsReadFailed(),
++  },
++  'discipline rows': {
++    arrive: () => discipline.loadDisciplineActionItems({ store: { listDisciplineIncidents: async () => ({ incidents: [] }), getDisciplineSettings: async () => ({}) } }),
++    fail: () => discipline.loadDisciplineActionItems({ store: { listDisciplineIncidents: refuse, getDisciplineSettings: async () => ({}) } }).catch(() => {}),
++  },
++  retests: {
++    arrive: () => reads.readTestRecords({ assignmentId: 't1' }, async () => ({ rows: [] })),
++    fail: () => reads.readTestRecords({ assignmentId: 't1' }, refuse).catch(() => {}),
++  },
++};
++const NAMES = Object.keys(SOURCES);
++const never = () => new Promise(() => {});
++
++// As the app opens the page: every read started, none back.
++beforeEach(() => {
++  contacts.noteParentContactsReadStarted();
++  support.noteSupportEventsReadStarted();
++  discipline.loadDisciplineActionItems({ store: { listDisciplineIncidents: never, getDisciplineSettings: never } });
++  reads.readTestRecords({ assignmentId: 't1' }, never);
++});
++const open = async ({ arrived = [], failed = [], items = [], assignments = [cycle('t1')] }) => {
++  const props = { nowValue: Date.parse('2026-12-22T15:00:00Z'), classes: [{ classId: 'mine', name: 'Class A' }], projectedItems: items, assignments, parentContacts: [], supportEvents: [] };
++  await turns();
++  for (const name of arrived) await SOURCES[name].arrive(props);
++  for (const name of failed) await SOURCES[name].fail(props);
++  const view = mount(ActionCenter, props);
++  await turns();
++  // Every sentence on the page but its introduction.
++  return { view, said: () => all(view.output, (element) => element.type === 'p').slice(1).map(words) };
++};
++const others = (name) => NAMES.filter((entry) => entry !== name);
++
++test('all four arrived: no line, with rows or without', async () => {
++  assert.deepEqual((await open({ arrived: NAMES })).said(), [EMPTY]);
++  assert.deepEqual((await open({ arrived: NAMES, items: [ROW] })).said(), []);
++});
++
++for (const name of ['family follow-ups', 'support events', 'discipline rows', 'retests']) {
++  test(`${name} late, the rest here: still checking, with rows or without`, async () => {
++    assert.deepEqual((await open({ arrived: others(name) })).said(), [LATE, EMPTY]);
++    assert.deepEqual((await open({ arrived: others(name), items: [ROW] })).said(), [LATE]);
++  });
++
++  test(`${name} failed, the rest here: it says so, and nothing on the page says all was checked`, async () => {
++    assert.deepEqual((await open({ arrived: others(name), failed: [name] })).said(), [FAILED, EMPTY]);
++    assert.deepEqual((await open({ arrived: others(name), failed: [name], items: [ROW] })).said(), [FAILED]);
++  });
++
++  test(`${name} failed, the rest still on their way: it says so already`, async () => {
++    assert.deepEqual((await open({ failed: [name] })).said(), [FAILED, EMPTY]);
++  });
++}
++
++test('the page hears a read fail, and one that is asked again and arrives, while it is open', async () => {
++  const { said } = await open({ arrived: others('discipline rows') });
++  assert.deepEqual(said(), [LATE, EMPTY]);
++  await SOURCES['discipline rows'].fail();
++  assert.deepEqual(said(), [FAILED, EMPTY]);
++  await SOURCES['discipline rows'].arrive();
++  assert.deepEqual(said(), [EMPTY]);
++  contacts.noteParentContactsReadFailed();
++  assert.deepEqual(said(), [EMPTY], 'a list that is here stays here');
++});
++
++for (const name of ['family follow-ups', 'support events', 'discipline rows', 'retests']) {
++  test(`${name}: the open page hears them fail, and a page that was left does not listen`, async () => {
++    const { view, said } = await open({ arrived: others(name) });
++    assert.deepEqual(said(), [LATE, EMPTY]);
++    await SOURCES[name].fail();
++    assert.deepEqual(said(), [FAILED, EMPTY]);
++    view.unmount();
++    const { renders } = view;
++    contacts.noteParentContactsReadStarted();
++    support.noteSupportEventsReadStarted();
++    await SOURCES[name].fail();
++    assert.equal(view.renders, renders);
++  });
++}
++
++test('before the page has the signals themselves, it is still checking', () => {
++  const { output } = mount(ActionCenter, { projectedItems: [] });
++  assert.deepEqual(all(output, (element) => element.type === 'p').slice(1).map(words), [LATE, EMPTY]);
++});
++
++test('retests wait for every Test, and for none where there is no Test', async () => {
++  const rest = others('retests');
++  assert.deepEqual((await open({ arrived: rest, assignments: [{ id: 'l1', title: 'A lesson' }] })).said(), [EMPTY]);
++  const two = [cycle('t1'), cycle('t2')];
++  assert.deepEqual((await open({ arrived: NAMES, assignments: two })).said(), [LATE, EMPTY], 'one Test back, one not');
++  await reads.readTestRecords({ assignmentId: 't2' }, refuse).catch(() => {});
++  assert.deepEqual((await open({ arrived: NAMES, assignments: two })).said(), [FAILED, EMPTY], 'one Test back, one failed');
++});
++
++// The page asks about every Test in the school's shared list; the server refuses one that is not the caller's.
++const refusal = (code) => async () => { throw Object.assign(new Error('refused'), { code }); };
++test('a Test the server refuses gives no rows, and never takes another Test\'s rows with it', async () => {
++  for (const code of ['functions/permission-denied', 'functions/failed-precondition']) {
++    const answers = await Promise.all([
++      reads.readTestRecords({ assignmentId: 't1' }, async () => ({ rows: ['mine'] })),
++      reads.readTestRecords({ assignmentId: 't2' }, refusal(code)),
++    ]);
++    assert.deepEqual(answers.flatMap((answer) => answer.rows), ['mine'], code);
++    const theirs = [cycle('t1'), { ...cycle('t2'), assignedClassIds: ['theirs'] }];
++    assert.deepEqual((await open({ arrived: NAMES, assignments: theirs })).said(), [EMPTY], 'another teacher\'s Test is not a missing row');
++    assert.deepEqual((await open({ arrived: NAMES, assignments: [cycle('t1'), cycle('t2')] })).said(), [EMPTY], 'nor is a Test with no class');
++    const shared = [cycle('t1'), { ...cycle('t2'), assignedClassIds: ['theirs', 'mine'] }];
++    assert.deepEqual((await open({ arrived: NAMES, assignments: shared })).said(), [SHARED, EMPTY], 'one two teachers\' classes share is, and reloading does not help');
++    assert.deepEqual((await open({ arrived: NAMES, assignments: shared, items: [ROW] })).said(), [SHARED]);
++    const own = [cycle('t1'), { ...cycle('t2'), assignedClassIds: ['mine'] }];
++    assert.deepEqual((await open({ arrived: NAMES, assignments: own })).said(), [SHARED, EMPTY], 'so is one whose classes are all this teacher\'s: another teacher\'s class has already worked on it, and it is refused every time');
++  }
++  await assert.rejects(reads.readTestRecords({ assignmentId: 't2' }, refusal('functions/unavailable')), /refused/, 'any other error is a failure');
++});
++
++test('a shared Test is said last: a source that failed, or is still out, comes first', async () => {
++  const shared = [{ ...cycle('t2'), assignedClassIds: ['mine', 'theirs'] }];
++  await reads.readTestRecords({ assignmentId: 't2' }, refusal('functions/permission-denied'));
++  const rest = others('retests');
++  const last = rest.at(-1);
++  assert.deepEqual((await open({ arrived: rest, assignments: shared })).said(), [SHARED, EMPTY]);
++  assert.deepEqual((await open({ arrived: rest.slice(0, -1), failed: [last], assignments: shared })).said(), [FAILED, EMPTY]);
++  contacts.noteParentContactsReadStarted();
++  support.noteSupportEventsReadStarted();
++  discipline.loadDisciplineActionItems({ store: { listDisciplineIncidents: never, getDisciplineSettings: never } });
++  assert.deepEqual((await open({ arrived: rest.slice(0, -1), assignments: shared })).said(), [LATE, EMPTY]);
++});
++
++test('where the district has no Discipline Tracker, its refused read is not a missing row', async () => {
++  const props = { assignments: [cycle('t1')], parentContacts: contacts.markParentContactsRead([]), supportEvents: support.markSupportEventsRead([]) };
++  await SOURCES.retests.arrive();
++  await SOURCES['discipline rows'].fail();
++  assert.equal(reads.missingActionRows({ ...props, disciplineOn: false }), '');
++  assert.equal(reads.missingActionRows({ ...props, disciplineOn: true }), 'failed');
++  assert.equal(reads.missingActionRows(props), 'failed', 'on for the current district');
++});
++
++test('an older read that ends late does not speak for the newer one; answers and errors reach the caller unchanged', async () => {
++  let endOld;
++  const old = reads.readTestRecords({ assignmentId: 't1' }, () => new Promise((_, reject) => { endOld = () => reject(new Error('old')); }));
++  const answer = { rows: [1] };
++  assert.equal(await reads.readTestRecords({ assignmentId: 't1' }, async ({ assignmentId }) => { assert.equal(assignmentId, 't1'); return answer; }), answer);
++  await turns();
++  endOld();
++  await assert.rejects(old, /old/);
++  assert.deepEqual((await open({ arrived: others('retests') })).said(), [EMPTY]);
++});
++
++const read = (file) => executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
++test('the Action Center asks for its retests through the read that is noted', () => {
++  assert.match(read('src/app/teacher/teacherKit.js'), /export const listTeacherTestCycleRecords = async \(request\) => \(await import\('\.\.\/\.\.\/platform\/teacher\/actionCenterReads\.js'\)\)\.readTestRecords\(request\);/);
++  assert.match(read('src/app/teacher/useTeacherActionCenterData.js'), /await teacherKit\.listTeacherTestCycleRecords\(\{ assignmentId: assignment\.id \}\)/);
++});
++
++// Imported by name, the signals' file is listed in every student's first load (61 compressed bytes, measured 2026-12-23).
++test('no file imports the signals ahead of time', () => {
++  const root = new URL('../../src/', import.meta.url);
++  const importers = readdirSync(root, { recursive: true }).filter((file) => /\.jsx?$/.test(file))
++    .filter((file) => /(?:from|import) '[^']*actionCenterReads\.js'/.test(readFileSync(new URL(file, root), 'utf8')));
++  assert.deepEqual(importers, []);
++});
+diff --git a/tests/platform/actionCenterTable.test.mjs b/tests/platform/actionCenterTable.test.mjs
+new file mode 100644
+index 000000000..7c199db74
+--- /dev/null
++++ b/tests/platform/actionCenterTable.test.mjs
+@@ -0,0 +1,45 @@
++// THE ACTION CENTER'S TABLE READS AS A TABLE: ITS HEADINGS STAND OVER THEIR COLUMNS.
++//
++// Everything was centred with no space between columns. Headings and cells share one left edge and one padding.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++// Every element `match` accepts, in the order drawn; and the words an element draws itself.
++const all = (node, match, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, match, found));
++  else if (node && typeof node === 'object' && 'props' in node) {
++    if (match(node)) found.push(node);
++    all(node.props?.children, match, found);
++  }
++  return found;
++};
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++
++test('every heading and every cell has the same space round it, the headings start where the cells do, and the lists are styled', async () => {
++  const ActionCenter = (await loader.ssrLoadModule('/src/components/teacher/TeacherActionCenter.jsx')).default;
++  const { output } = mount(ActionCenter, {
++    nowValue: Date.parse('2026-12-22T15:00:00Z'),
++    projectedItems: [{ id: 'i1', kind: 'gradeUpload', status: 'open', title: 'Prepare grade export', summary: 'Ready.', classLabel: 'Class A', createdAt: '2026-12-18', availableActions: [] }],
++  });
++  assert.equal(output.props.style.textAlign, 'left', 'the app\'s root centres text');
++  const heads = all(output, (element) => element.type === 'th');
++  const cells = all(output, (element) => element.type === 'td');
++  assert.equal(heads.length, 6);
++  assert.equal(cells.length, 6);
++  for (const head of heads) assert.equal(head.props.style.textAlign, 'left', words(head));
++  const [padding] = new Set([...heads, ...cells].map((element) => element.props.style?.padding));
++  assert.match(padding, /^\d+px \d+px$/);
++  for (const element of [...heads, ...cells]) assert.equal(element.props.style?.padding, padding, words(element));
++  const lists = all(output, (element) => element.type === 'select');
++  assert.equal(lists.length, 3);
++  for (const list of lists) assert.equal(list.props.className, 'tw-select');
++});
+diff --git a/tests/platform/analyticsFitsTheClass.test.mjs b/tests/platform/analyticsFitsTheClass.test.mjs
+new file mode 100644
+index 000000000..c6f17992c
+--- /dev/null
++++ b/tests/platform/analyticsFitsTheClass.test.mjs
+@@ -0,0 +1,58 @@
++// ANALYTICS SHOWS ALGEBRA I'S STRANDS ONLY WHERE SOMEONE IS IN ALGEBRA I OR HAS DONE ITS WORK, AND STARTS EVERYTHING AT THE LEFT.
++//
++// A class in Algebra II was shown a table of Algebra I strands, all "Not enough evidence". Its row names were centred
++// under headings at the left.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++// Every element `match` accepts, in the order drawn; and the words an element draws itself.
++const all = (node, match, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, match, found));
++  else if (node && typeof node === 'object' && 'props' in node) {
++    if (match(node)) found.push(node);
++    all(node.props?.children, match, found);
++  }
++  return found;
++};
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++
++const open = async (courses, masteryProfilesByStudentId = {}) => {
++  const Dashboard = (await loader.ssrLoadModule('/src/components/analytics/TeacherAnalyticsDashboard.jsx')).default;
++  const { DistrictAnalyticsView } = await loader.ssrLoadModule('/src/components/analytics/DistrictAnalyticsView.jsx');
++  const students = courses.map((_, index) => ({ id: `s${index}` }));
++  const { output } = mount(Dashboard, { students, masteryProfilesByStudentId, learningProfilesByStudentId: Object.fromEntries(courses.map((courseId, index) => [`s${index}`, courseId ? { courseId } : undefined])) });
++  const view = findElement(output, (element) => element.type === DistrictAnalyticsView);
++  return { output, drawn: DistrictAnalyticsView(view.props) };
++};
++const strands = (drawn) => findElement(drawn, (element) => element.props['aria-label'] === 'Estimated mastery by Algebra I strand');
++
++test('the Algebra I table is there for Algebra I, for a mix with it, and while no course is known', async () => {
++  for (const courses of [['algebra1'], ['algebra2', 'algebra1'], [], [null]]) assert.ok(strands((await open(courses)).drawn), JSON.stringify(courses));
++});
++
++test('and not for a class in another course, whose other numbers stay', async () => {
++  const { drawn } = await open(['algebra2', 'algebra2']);
++  assert.equal(strands(drawn), null);
++  assert.ok(all(drawn, (element) => element.props?.label === 'SAT Math on track').length === 1);
++});
++
++test('a class in another course that has done Algebra I work keeps the table, with its numbers', async () => {
++  const { drawn } = await open(['algebra2', 'algebra2'], { s0: { teks: { 'A.5A': { mastery: { estimate: 62 } } } } });
++  assert.ok(strands(drawn), 'the table is there');
++  assert.match(words(strands(drawn)), /62%/);
++});
++
++test('both halves of the page start at the left', async () => {
++  const { output, drawn } = await open(['algebra1']);
++  assert.equal(output.props.style?.textAlign, 'left');
++  assert.equal(drawn.props.style?.textAlign, 'left');
++});
+diff --git a/tests/platform/gradesDetailsQuestionText.test.mjs b/tests/platform/gradesDetailsQuestionText.test.mjs
+new file mode 100644
+index 000000000..a0699f5e9
+--- /dev/null
++++ b/tests/platform/gradesDetailsQuestionText.test.mjs
+@@ -0,0 +1,69 @@
++// A STUDENT'S PAGE IN GRADES SHOWS EACH QUESTION'S TEXT, WHERE EVERY STUDENT HAD THE SAME ONE.
++//
++// "Question 1 · freeResponse" said nothing of what was asked. A question dealt in versions shows none: the stored text
++// is not what this student read.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { sharedQuestionText } from '../../src/platform/teacher/sharedQuestionText.js';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++// Every element `match` accepts, in the order drawn; and the words an element draws itself.
++const all = (node, match, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, match, found));
++  else if (node && typeof node === 'object' && 'props' in node) {
++    if (match(node)) found.push(node);
++    all(node.props?.children, match, found);
++  }
++  return found;
++};
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++
++// The student's page, drawn by the gradebook's own render function (src/app/teacher/gradebookTabView.jsx) with one
++// made-up lesson. What it does not need here is left undefined.
++const cards = async (questions, records) => {
++  const { renderGradebookTab } = await loader.ssrLoadModule('/src/app/teacher/gradebookTabView.jsx');
++  const lesson = { id: 'l1', title: 'Lesson', schemaVersion: 5, sections: [{ id: 'cw', role: 'classwork', title: 'Classwork', questions }] };
++  const student = { id: 's1', firstName: 'Made', lastName: 'Up', gradesByAssignment: { l1: records } };
++  const none = () => null;
++  const tree = renderGradebookTab({
++    AssignmentGradeOverrideControls: none, GradebookAssignmentBar: none, GradebookClassChooser: none, MarkingPeriodSettings: none,
++    SectionRecoveryAuditTrail: none, StudentDolRecoveryRow: none, WeeklyPathGradePanel: none, activeClass: {}, allStudents: [student],
++    assignmentsForSelectedClass: [lesson], calculateGrade: () => 0, classes: [], classesById: {}, formatTime: () => '0s',
++    gradebookFilter: { student, assignmentId: 'l1' }, gradebookVisibleStudents: [], gradebookRigor: {}, gradingPeriodSettings: {},
++    selectedAssignment: lesson, selectedClassStudents: [student], teacherLearningProfiles: {}, user: {}, now: 0, classEvidenceByStudentId: {}, teacherWeeklyGoalsByStudent: {}, weeklyPathCompletionsByStudent: {}, teacherWeeklyRoster: [],
++  });
++  return all(tree, (element) => element.type === 'article');
++};
++
++test('text is shown only where every student was shown the same', () => {
++  assert.equal(sharedQuestionText({ prompt: ' Solve $x + 1 = 3$. ' }), 'Solve $x + 1 = 3$.');
++  assert.equal(sharedQuestionText({ prompt: 'Solve {{a}}x = {{b}}.' }), '', 'blanks a version fills');
++  assert.equal(sharedQuestionText({ prompt: 'Solve.', questionFamily: { familyId: 'f' } }), '', 'dealt by a family');
++  assert.equal(sharedQuestionText({ prompt: 'Solve.', variants: [{ prompt: 'Another.' }] }), '', 'another version for the next try');
++  for (const nothing of [null, {}, { prompt: '' }, { prompt: 7 }]) assert.equal(sharedQuestionText(nothing), '');
++});
++
++test('every card carries its own question', async () => {
++  const drawn = await cards([{ type: 'freeResponse', prompt: 'First.' }, { type: 'freeResponse', prompt: 'Second.' }], {});
++  const { default: GradesQuestionText } = await loader.ssrLoadModule('/src/components/teacher/GradesQuestionText.jsx');
++  assert.deepEqual(drawn.map((card) => findElement(card, (element) => element.type === GradesQuestionText)?.props.question.prompt), ['First.', 'Second.']);
++});
++
++test('the text waits for the code that draws its mathematics, and never shows its $ signs meanwhile', async () => {
++  const { default: GradesQuestionText } = await loader.ssrLoadModule('/src/components/teacher/GradesQuestionText.jsx');
++  const { promptMath } = await loader.ssrLoadModule('/src/app/teacher/teacherPanels.js');
++  const question = { prompt: 'Solve $x + 1 = 3$.' };
++  assert.equal(mount(GradesQuestionText, { question }).output, null);
++  const { default: MathText } = await promptMath.load();
++  const { output } = mount(GradesQuestionText, { question });
++  assert.equal(findElement(output, (element) => element.type === MathText).props.children, 'Solve $x + 1 = 3$.');
++  assert.equal(mount(GradesQuestionText, { question: { prompt: '{{a}}' } }).output, null);
++});
+diff --git a/tests/platform/parentContactsForm.test.mjs b/tests/platform/parentContactsForm.test.mjs
+new file mode 100644
+index 000000000..e17af2dbd
+--- /dev/null
++++ b/tests/platform/parentContactsForm.test.mjs
+@@ -0,0 +1,54 @@
++// PARENT CONTACTS: EACH NAME OVER ITS BOX, EACH BOX INSIDE ITS CARD, EVERYTHING FROM ONE LEFT EDGE.
++//
++// The labels were centred against their boxes, the date boxes stuck out of the card, and a full-size button stood in
++// the middle of a sentence.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++// Every element `match` accepts, in the order drawn; and the words an element draws itself.
++const all = (node, match, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, match, found));
++  else if (node && typeof node === 'object' && 'props' in node) {
++    if (match(node)) found.push(node);
++    all(node.props?.children, match, found);
++  }
++  return found;
++};
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++
++const open = async () => {
++  const Contacts = (await loader.ssrLoadModule('/src/components/teacher/ParentContactCenter.jsx')).default;
++  return mount(Contacts, {});
++};
++
++test('every box of the form is as wide as its card and no wider, under a name of its own', async () => {
++  const { output } = await open();
++  assert.equal(output.props.style.textAlign, 'left');
++  const labels = all(findElement(output, (element) => element.type === 'form'), (element) => element.type === 'label');
++  assert.equal(labels.length, 7);
++  for (const label of labels) {
++    assert.equal(label.props.style?.display, 'block', words(label));
++    const [box] = all(label, (element) => ['input', 'select', 'textarea'].includes(element.type));
++    assert.equal(box.props.style.display, 'block', words(label));
++    assert.equal(box.props.style.width, '100%', words(label));
++    assert.equal(box.props.style.boxSizing, 'border-box', `${words(label)}: its padding is inside its width`);
++  }
++});
++
++test('"Message a family" inside its sentence reads as a link, and still opens the message', async () => {
++  const screen = await open();
++  const form = findElement(screen.output, (element) => element.type === 'form');
++  const link = all(form, (element) => element.type === 'button' && words(element) === 'Message a family')[0];
++  assert.equal(link.props.className, 'tw-link');
++  link.props.onClick();
++  assert.equal(findElement(screen.output, (element) => element.type === 'form'), null, 'the message view has replaced the form');
++});
+diff --git a/tests/platform/secureExamsButtons.test.mjs b/tests/platform/secureExamsButtons.test.mjs
+new file mode 100644
+index 000000000..06266cfc0
+--- /dev/null
++++ b/tests/platform/secureExamsButtons.test.mjs
+@@ -0,0 +1,67 @@
++// SECURE EXAMS' BOXES AND BUTTONS ARE THE PRODUCT'S OWN, AND SUBMIT STANDS APART.
++//
++// "Question count" was a bare browser box, and the monitor's Pause, +5 min and Submit were small grey browser buttons
++// side by side. Submit ends the student's test: it is in the danger colour, with a wider gap before it.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++// Every element `match` accepts, in the order drawn; and the words an element draws itself.
++const all = (node, match, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, match, found));
++  else if (node && typeof node === 'object' && 'props' in node) {
++    if (match(node)) found.push(node);
++    all(node.props?.children, match, found);
++  }
++  return found;
++};
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++
++const screens = async () => ({
++  Dashboard: (await loader.ssrLoadModule('/src/components/assessment/TeacherSecureExamDashboard.jsx')).default,
++  Monitor: (await loader.ssrLoadModule('/src/components/assessment/ProctorLiveMonitor.jsx')).default,
++  service: await loader.ssrLoadModule('/src/services/secureExamService.js'),
++});
++
++test('the practice test\'s three boxes look alike', async () => {
++  const { Dashboard } = await screens();
++  const form = findElement(mount(Dashboard, { students: [] }).output, (element) => element.type === 'form');
++  const boxes = all(form, (element) => ['select', 'input'].includes(element.type));
++  assert.equal(boxes.length, 3);
++  for (const box of boxes) {
++    assert.match(box.props.style.border || '', /^1px solid var\(--mm-/);
++    assert.deepEqual(box.props.style, boxes[0].props.style);
++  }
++});
++
++test('in the monitor every button is styled, and Submit is the dangerous one, apart from the rest', async (t) => {
++  const { Monitor, service } = await screens();
++  // The sandbox's own session (secureExamService.js, mockLocal), listed by the monitor as the server's would be.
++  const { session } = await service.createSecureExamSession({ studentId: 's1', examType: 'digitalSAT', questionCount: 2 });
++  assert.ok(session.examSessionId);
++  globalThis.window ??= globalThis;
++  const { output, unmount } = await (async () => {
++    const screen = mount(Monitor, { students: [] });
++    for (let turn = 0; turn < 50 && !findElement(screen.output, (element) => element.type === 'button' && words(element) === 'Submit'); turn += 1) await new Promise((done) => { setTimeout(done, 5); });
++    return { output: screen.output, unmount: screen.unmount };
++  })();
++  t.after(unmount);
++  const buttons = all(output, (element) => element.type === 'button');
++  assert.deepEqual(buttons.map(words), ['Refresh', 'Pause', '+5 min', 'Submit']);
++  for (const button of buttons) {
++    assert.match(button.props.className || '', /\btw-btn\b/, words(button));
++    assert.equal(button.props.type, 'button', words(button));
++  }
++  assert.deepEqual(buttons.filter((button) => /tw-btn--danger/.test(button.props.className)).map(words), ['Submit']);
++  assert.ok(buttons[3].props.style?.marginLeft >= 12, 'a gap wider than the row\'s own');
++  const row = findElement(output, (element) => element.type === 'div' && [].concat(element.props.children).includes(buttons[3]));
++  assert.deepEqual([row.props.style.flexWrap, row.props.style.whiteSpace], ['nowrap', 'nowrap'], 'the three stay side by side: Submit does not drop to a line of its own');
++});
+diff --git a/tests/platform/studentsListReadsClear.test.mjs b/tests/platform/studentsListReadsClear.test.mjs
+new file mode 100644
+index 000000000..1b9428a96
+--- /dev/null
++++ b/tests/platform/studentsListReadsClear.test.mjs
+@@ -0,0 +1,63 @@
++// THE STUDENTS LIST: HEADINGS THAT DO NOT TOUCH, AND "ESTABLISHING BASELINE" SAID ONCE A ROW.
++//
++// "Supports" and "Math Path" ran together, and a student with too little work yet was told so in both the Mastery and
++// the Math Path columns. Math Path shows a dash until there is a posture to show.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++// Every element `match` accepts, in the order drawn; and the words an element draws itself.
++const all = (node, match, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, match, found));
++  else if (node && typeof node === 'object' && 'props' in node) {
++    if (match(node)) found.push(node);
++    all(node.props?.children, match, found);
++  }
++  return found;
++};
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++
++const TEKS = ['A.5A', 'A.3B', 'A.2C', 'A.7A'];
++const lesson = (id, activityRole) => ({
++  id, title: id, assignmentType: activityRole === 'dol' ? 'dol' : 'practice', evidencePolicy: { masteryEligible: true },
++  questions: TEKS.flatMap((code) => [1, 2].map((dok) => ({
++    questionId: `${id}-${code}-${dok}`, type: 'stepAlgebra', activityRole, prompt: 'Solve.', dok, difficultyBand: 3,
++    alignments: [{ framework: 'teks', code, role: 'primary', evidenceLevel: 'assessed' }],
++  }))),
++});
++const assignments = [lesson('one', 'practice'), lesson('two', 'dol')];
++const right = { status: 'correct', attemptCount: 1, totalAttempts: 1, lastAttemptAt: '2026-12-01T15:00:00.000Z' };
++const worked = Object.fromEntries(assignments.map((entry) => [entry.id, Object.fromEntries(entry.questions.map((_, index) => [index, right]))]));
++
++const open = async () => {
++  const Roster = (await loader.ssrLoadModule('/src/components/teacher/StudentsRoster.jsx')).default;
++  const { output } = mount(Roster, {
++    classes: [{ classId: 'a', name: 'Class A', course: 'algebra1' }], assignments,
++    students: [{ id: 's1', firstName: 'New', lastName: 'Aa', classId: 'a' }, { id: 's2', firstName: 'Busy', lastName: 'Bb', classId: 'a', gradesByAssignment: worked }],
++  });
++  return findElement(output, (element) => element.props['aria-label'] === 'Students');
++};
++
++test('Mastery, Supports and Math Path each have space on both sides', async () => {
++  const heads = all(await open(), (element) => element.type === 'th');
++  for (const label of ['Mastery', 'Supports', 'Math Path']) {
++    assert.match(heads.find((head) => words(head) === label).props.style?.padding || '', /^0 [1-9]\d*px$/, label);
++  }
++  assert.equal(heads.find((head) => words(head) === 'Math Path').props.style.whiteSpace, 'nowrap', 'over short cells it would break in two');
++});
++
++test('Math Path is a dash until there is enough work to say, and then it says it', async () => {
++  const [, fresh, busy] = all(await open(), (element) => element.type === 'tr');
++  const mathPath = (row) => words(all(row, (element) => element.type === 'td')[4]);
++  assert.equal(mathPath(fresh), '—');
++  assert.notEqual(mathPath(busy), '—');
++  assert.doesNotMatch(mathPath(busy), /baseline/i);
++});
+diff --git a/tests/platform/teksItemAnalysisNoFalseZero.test.mjs b/tests/platform/teksItemAnalysisNoFalseZero.test.mjs
+new file mode 100644
+index 000000000..30b41ccf5
+--- /dev/null
++++ b/tests/platform/teksItemAnalysisNoFalseZero.test.mjs
+@@ -0,0 +1,49 @@
++// ITEM ANALYSIS SHOWS A DASH, NOT 0%, WHERE NOBODY HAS ANSWERED (TEKS & Mastery).
++//
++// "0%" on the first attempt read as everyone wrong. A question everyone did miss still says 0%.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++// Every element `match` accepts, in the order drawn; and the words an element draws itself.
++const all = (node, match, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, match, found));
++  else if (node && typeof node === 'object' && 'props' in node) {
++    if (match(node)) found.push(node);
++    all(node.props?.children, match, found);
++  }
++  return found;
++};
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++
++const question = (questionId) => ({
++  questionId, type: 'stepAlgebra', activityRole: 'practice', prompt: 'Solve.', dok: 2,
++  alignments: [{ framework: 'teks', code: 'A.5A', role: 'primary', evidenceLevel: 'assessed' }],
++});
++
++test('a question nobody answered has no rate and no average; one that was missed has its real 0%', async () => {
++  const Dashboard = (await loader.ssrLoadModule('/src/TexasStandardsDashboard.jsx')).default;
++  const missed = { status: 'incorrect', attemptCount: 2, totalAttempts: 2, lastAttemptAt: '2026-12-01T15:00:00.000Z' };
++  const screen = mount(Dashboard, {
++    classes: [], loadServerMastery: async () => [],
++    assignments: [{ id: 'one', title: 'One', evidencePolicy: { masteryEligible: true }, questions: [question('q1'), question('q2')] }],
++    allStudents: [{ id: 's1', classId: 'a', gradesByAssignment: { one: { 0: missed } } }],
++  });
++  findElement(screen.output, (element) => element.type === 'button' && element.props.children === 'Item Analysis').props.onClick();
++  const region = findElement(screen.output, (element) => element.props['aria-label'] === 'Question item analysis');
++  const [heads, first, second] = all(region, (element) => element.type === 'tr');
++  const labels = all(heads, (element) => element.type === 'th').map(words);
++  const cells = (row) => Object.fromEntries(all(row, (element) => element.type === 'td').map((cell, index) => [labels[index], words(cell)]));
++  const { Responses, '1st attempt': firstTry, Eventual, 'Avg attempts': average } = cells(first);
++  assert.deepEqual([Responses, firstTry, Eventual, average], ['1', '0%', '0%', '2']);
++  const empty = cells(second);
++  assert.deepEqual([empty.Responses, empty['1st attempt'], empty.Eventual, empty['Avg attempts']], ['0', '—', '—', '—']);
++});
+diff --git a/tests/platform/teksScreenControls.test.mjs b/tests/platform/teksScreenControls.test.mjs
+new file mode 100644
+index 000000000..baaf04870
+--- /dev/null
++++ b/tests/platform/teksScreenControls.test.mjs
+@@ -0,0 +1,62 @@
++// TEKS & MASTERY'S BUTTONS ARE THE PRODUCT'S OWN, AND ITS CLASS LIST DOES NOT CONTRADICT THE CLASS BAR.
++//
++// The four exports and the six views were the browser's grey boxes, and a list reading "All classes" stood under a
++// class already chosen. The screen is kept from render to render here (helpers/rerenderingComponent.mjs) with made-up
++// classes: another class chosen in the class bar arrives as new props.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let Dashboard;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  Dashboard = (await loader.ssrLoadModule('/src/TexasStandardsDashboard.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++const loadServerMastery = async () => [];
++const propsFor = (...classIds) => ({
++  loadServerMastery,
++  classes: classIds.map((classId) => ({ classId, course: 'algebra1', name: `Class ${classId}`, period: 'Period 1' })),
++  allStudents: classIds.map((classId) => ({ id: `s-${classId}`, classId })),
++});
++const open = (props) => {
++  const mounted = mount(Dashboard, props);
++  const find = (match) => findElement(mounted.output, match)?.props;
++  return {
++    update: mounted.update,
++    button: (label) => find((element) => element.type === 'button' && element.props.children === label),
++    classList: () => find((element) => element.type === 'select' && element.props['aria-label'] === 'Class'),
++    shown: () => find((element) => Array.isArray(element.props?.students) && 'profilesByStudentId' in element.props).students.map((student) => student.id),
++  };
++};
++const VIEWS = ['Student Matrix', 'Demand & Complexity', 'CCMR Readiness', 'Item Analysis', 'TEKS Registry', 'TEKS Pathway'];
++
++test('every export and every view is a styled button, and the view on the screen is the pressed one', () => {
++  const screen = open(propsFor('a', 'b'));
++  for (const label of ['Export TEKS CSV', 'Export Matrix', 'Export Items', 'Full JSON']) {
++    assert.match(screen.button(label)?.className || '', /\btw-btn\b/, label);
++  }
++  const pressed = () => VIEWS.filter((label) => screen.button(label)['aria-pressed'] === true);
++  for (const label of VIEWS) assert.match(screen.button(label)?.className || '', /\btw-chip\b/, label);
++  assert.deepEqual(pressed(), ['Student Matrix']);
++  screen.button('Item Analysis').onClick();
++  assert.deepEqual(pressed(), ['Item Analysis']);
++});
++
++test('the class list is there to choose among classes, and not when one class is already chosen', () => {
++  assert.equal(open(propsFor('a', 'b')).classList()?.value, 'All');
++  assert.equal(open(propsFor('a')).classList(), undefined);
++});
++
++test('a class picked in the screen\'s own list does not empty the screen after the class bar moves on', () => {
++  const screen = open(propsFor('a', 'b'));
++  screen.button('Demand & Complexity').onClick();
++  screen.classList().onChange({ target: { value: 'b' } });
++  assert.deepEqual(screen.shown(), ['s-b']);
++  screen.update(propsFor('a'));
++  assert.deepEqual(screen.shown(), ['s-a'], 'class b was picked here, and the class bar has since chosen class a');
++});
+diff --git a/tests/platform/teksScreenOpensOnCourse.test.mjs b/tests/platform/teksScreenOpensOnCourse.test.mjs
+new file mode 100644
+index 000000000..271d50e2a
+--- /dev/null
++++ b/tests/platform/teksScreenOpensOnCourse.test.mjs
+@@ -0,0 +1,85 @@
++// TEKS & MASTERY OPENS ON THE COURSE OF THE CLASS IT IS SHOWING.
++//
++// It opened on Algebra I whatever class was chosen: an Algebra II teacher met another course's standards. The screen
++// is kept from render to render here (helpers/rerenderingComponent.mjs) with made-up classes: another class chosen in
++// the class bar arrives as new props. The rule behind it is held on its own.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++import { getTexasStandard } from '../../src/texasStandards.js';
++import { teksCourseForClasses, teksPathwayStart } from '../../src/platform/mastery/teksScreenCourse.js';
++
++let loader;
++let Dashboard;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  Dashboard = (await loader.ssrLoadModule('/src/TexasStandardsDashboard.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++const classOf = (classId, course) => ({ classId, course, name: classId, period: 'Period 1' });
++const loadServerMastery = async () => [];
++const propsFor = (...classes) => ({ classes, loadServerMastery, allStudents: classes.map((entry) => ({ id: `s-${entry.classId}`, classId: entry.classId })) });
++const open = (props) => {
++  const mounted = mount(Dashboard, props);
++  const find = (match) => findElement(mounted.output, match)?.props;
++  const courses = () => find((element) => typeof element.props.selectedCourseId === 'string');
++  return { update: mounted.update, find, course: () => courses().selectedCourseId, pick: (courseId) => courses().onSelect(courseId) };
++};
++
++test('the screen opens on the chosen class\'s own course', () => {
++  for (const course of ['algebra2', 'grade7', 'algebra1']) assert.equal(open(propsFor(classOf('a', course))).course(), course);
++});
++
++test('another class chosen brings that class\'s course; the teacher\'s own pick stays until then', () => {
++  const algebra2 = propsFor(classOf('a', 'algebra2'));
++  const screen = open(algebra2);
++  screen.pick('algebra1');
++  assert.equal(screen.course(), 'algebra1');
++  screen.update({ ...algebra2, allStudents: [...algebra2.allStudents] });
++  assert.equal(screen.course(), 'algebra1', 'new work arriving for the same class does not undo the pick');
++  screen.update(propsFor(classOf('b', 'grade6')));
++  assert.equal(screen.course(), 'grade6');
++  screen.update(algebra2);
++  assert.equal(screen.course(), 'algebra2', 'back at the first class, its own course: the old pick ended when the class did');
++});
++
++test('a class picked in the screen\'s own list brings its course too', () => {
++  const screen = open(propsFor(classOf('a', 'algebra1'), classOf('b', 'algebra2')));
++  assert.equal(screen.course(), 'algebra1');
++  screen.find((element) => element.type === 'select' && element.props['aria-label'] === 'Class').onChange({ target: { value: 'b' } });
++  assert.equal(screen.course(), 'algebra2');
++});
++
++test('several classes: Algebra I if one of them teaches it, otherwise the first one\'s course', () => {
++  assert.equal(teksCourseForClasses([classOf('a', 'algebra2'), classOf('b', 'algebra1')]), 'algebra1');
++  assert.equal(teksCourseForClasses([classOf('a', 'algebra2'), classOf('b', 'grade8')]), 'algebra2');
++});
++
++test('no class, no course on file, or a course with no standards loaded: Algebra I, as before', () => {
++  for (const classes of [undefined, [], [classOf('a', undefined)], [classOf('a', 'geometry')]]) {
++    assert.equal(teksCourseForClasses(classes), 'algebra1');
++  }
++  assert.equal(teksCourseForClasses([classOf('a', 'geometry'), classOf('b', 'algebra2')]), 'algebra2', 'a class that says nothing is passed over');
++});
++
++test('the pathway starts at a standard of the same course', () => {
++  for (const course of ['grade6', 'grade7', 'grade8', 'algebra1', 'algebra2']) {
++    assert.equal(getTexasStandard(teksPathwayStart(course))?.courseId, course);
++  }
++});
++
++test('TEKS Pathway opens tracing the very standard its box shows', () => {
++  for (const course of ['algebra1', 'algebra2', 'grade7']) {
++    const screen = open(propsFor(classOf('a', course)));
++    screen.find((element) => element.type === 'button' && element.props.children === 'TEKS Pathway').onClick();
++    const box = screen.find((element) => element.type === 'select' && element.props['aria-label'] === 'TEKS to trace');
++    const target = screen.find((element) => element.props.emphasis === true && 'standard' in element.props).standard;
++    assert.equal(target.code, box.value, course);
++    assert.equal(target.courseId, course);
++    // The box can show it: a value that is not among its options is drawn as the first one.
++    assert.ok(findElement(box.children, (element) => element.type === 'option' && element.props.value === box.value), `${course}: ${box.value} is in the box`);
++  }
++});
+diff --git a/tests/platform/testChecksFold.test.mjs b/tests/platform/testChecksFold.test.mjs
+new file mode 100644
+index 000000000..d2a81e765
+--- /dev/null
++++ b/tests/platform/testChecksFold.test.mjs
+@@ -0,0 +1,53 @@
++// A TEST'S PASSED CHECKS ARE ONE LINE, SO ITS STUDENTS COME FIRST (Secure Exams).
++//
++// Ten ticks stood above the students. Passed, the heading opens them; with any of them failed, they are open, as before.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { preflightTestCycle } from '../../functions/shared/testCyclePreflight.mjs';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++const panel = region(executableSource(readFileSync(new URL('../../src/components/teacher/TestCycleControls.jsx', import.meta.url), 'utf8')), '{preflight && (', '{Array.isArray(preflight.secureRendering)', 'the checks panel');
++const fold = region(panel, '<details', '</details>', 'the fold');
++
++test('the list of checks opens from its heading, closed when all passed and open when one has not', () => {
++  assert.match(fold, /^<details open=\{[^}]+\}>\s*<summary /);
++  assert.match(fold, /<summary [^>]*>\s*\{blocked \? '[^']+' : '[^']+'\}\s*<\/summary>\s*(?:\{ \}\s*)?<ul /, 'the heading is what opens it');
++  assert.match(fold, /\{\(preflight\.checks \|\| \[\]\)\.map\(/, 'and the checks are inside');
++});
++
++// The screen's own rule, on what the real checks say about three Tests.
++const drawnOpen = new Function('blocked', 'preflight', `return ${fold.match(/^<details open=\{([^}]+)\}>/)[1]};`);
++const checked = ({ review = {}, sections = ['review'], perTarget = 2 } = {}) => {
++  const ids = ['f1', 'f2', 'f3'];
++  const testBlueprint = { blueprintId: 'b', targets: [{ targetId: 't1', alignmentKey: 'texas:A.5A', questionCount: perTarget, familyIds: ids }] };
++  return preflightTestCycle({
++    assignment: { schemaVersion: 5, assessmentPolicy: { mode: 'testCycle', review }, testBlueprint, sections: sections.map((role) => ({ role, questions: [{ questionId: role }] })) },
++    blueprint: testBlueprint,
++    families: ids.map((id) => ({ id, generator: { parameters: { a: { min: 1, max: 9 } } } })),
++    familyIssuability: Object.fromEntries(ids.map((id) => [id, { issuable: true, reason: null }])),
++  });
++};
++
++test('a check that failed is never folded away, even when the Test can still be assigned', () => {
++  const optional = checked({ review: { required: false }, sections: ['corrections'] });
++  assert.equal(optional.blocked, false, 'a Review that is optional and missing does not stop the Test');
++  assert.deepEqual(optional.checks.filter((check) => !check.passed).map((check) => check.id), ['reviewConfigured']);
++  assert.equal(drawnOpen(optional.blocked, optional), true);
++
++  const passed = checked();
++  assert.ok(!passed.blocked && passed.checks.every((check) => check.passed));
++  assert.equal(drawnOpen(passed.blocked, passed), false);
++
++  const short = checked({ perTarget: 9 });
++  assert.equal(short.blocked, true);
++  assert.equal(drawnOpen(short.blocked, short), true);
++  assert.equal(drawnOpen(true, passed), true, 'blocked for a reason no check names');
++});
++
++test('what a teacher must fix is never folded away', () => {
++  const after = panel.slice(panel.indexOf('</details>'));
++  assert.match(after, /\(preflight\.errors \|\| \[\]\)\.map\(/);
++  assert.match(after, /\(preflight\.warnings \|\| \[\]\)\.map\(/);
++  assert.doesNotMatch(fold, /preflight\.(errors|warnings)/);
++});
+-- 
+2.43.0
+
