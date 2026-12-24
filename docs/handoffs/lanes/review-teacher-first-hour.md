@@ -883,7 +883,7 @@ Written 24 December, 08:01 UTC. HELD, neither has the owner's yes. Cut on main `
 
 **The full suite on both together,** tree `a500ad0e7537`, 08:02 to 09:05 UTC, 24 December: **22,910 unit tests: 22,908 pass, 0 fail, 2 skipped** (the two that need the emulators). Lint, build, the 22 plain checks and `tests/tools` exit 0.
 
-**Browser jobs on it,** rig `c37cab0f2`: `browser-accessibility-ratchet`, `pass3-student-screens-2`, `teacher` pass; `district-id`, `student-grade-journeys`, `teacher-new-view` still to come.
+**Browser jobs on it,** rig `c37cab0f2`: **6 of 6 pass**, no alarm (`browser-accessibility-ratchet`, `pass3-student-screens-2`, `teacher`, `district-id`, `student-grade-journeys`, `teacher-new-view`). The other browser jobs and the 38 emulator suites were not run on it.
 
 **For the owner, in plain words**
 
