@@ -34,7 +34,8 @@ In the workflow file, one step of another pull request ("A question opens on its
 | Lint, build, each tree | No errors; builds |
 | First load, compressed bytes: main, 1, 2, 3 | Student Home 707,027, 706,900, 706,860, 706,831; teacher Home 821,721, 822,174, 822,172, 822,130 |
 | File 3: 1,179 related tests; its browser check | Pass; 8 findings on the old code |
-| Full platform run on 1 and on 2 | Running |
+| Full platform run on 1, tree `c8decc857e47` | Clean: 22,958 run, 22,956 pass, 0 fail, 2 skipped; tool tests 2,035 of 2,035 |
+| Full platform run on 2 | Running |
 | The 66 journey checks the two sets add or change, on tree 2 | 64 pass. `assignmentChromeJourneys.mjs` had no second server; with one it passes on the later cut. `publishedComesFirstJourneys.mjs` looks for words that are not on main yet: mended in `after-928/`, **not here** |
 
 **First load, as downloaded, against main:** the twelve add 453 bytes to teacher Home (Q358 allows 469). The later set takes off 2 more than it adds there; file 18 is 124 of it (Q430 allows 244). Both sets together: teacher Home 451 more, student Home 167 fewer, sign-in 10 more. The 10 at sign-in have no yes by number that this lane knows of.

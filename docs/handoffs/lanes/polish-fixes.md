@@ -280,3 +280,16 @@ Row 241's next part, `REFUSED-CONTROLS-IN-WORDS` (batch nineteen), is published:
 Row 577, "Teacher review" over Submit, is cut as `if-196-stays-out/20`: with audit nine, and it waits for the owner. Row 578, the "recent work" sentence, is not built: the facts and two wordings are with the lead for the owner. The sentence is given to every skill that is not current, blocking, due, or mastered, with no look at whether there is any work in it.
 
 The owner chose row 578's words (Q442). Its label is a second patch (Q451): "Extra practice" in place of "Review" for a skill the class has not reached. Both are in `slice-patches/after-928/`, files 3 and 4, and each merge waits for the owner. That folder is the one to land after #928.
+
+## Rows 586, 590, 592 and 594, reproduced on the made-up school, 24 December
+
+Main `df50a21a8` with the made-up school's files from the preview branch (`9e240cb46598`), school clock 16 December, 1366 wide. The browser could reach this machine only: it refused two real Firebase and Google hosts first, and the school then asked for none. **Nothing is built.** All four are real, and each needs the owner's word.
+
+| Row | What the screen shows | Cause | What a cure changes |
+| --- | --- | --- | --- |
+| 586 | Uri Flores, A2.7D: 77%, "Meets", Medium confidence, 7 questions. The course reads "Meets", High confidence, 81%. The Gradebook has 26% on that lesson, and under it "9/29 answered, 83% on those" | Neither number is wrong. Mastery leaves out every unanswered question, even after the lesson closes (`masteryEngine.js:173`). The Gradebook says so; this screen does not | A new sentence. No number |
+| 590 | Timeline on 16 December: "Dec 18, Solving Inequalities assigned. Released to the student's class", marked "Direct platform record" | `caseTimeline.js:116` never compares the opening day with today | Leaving the line out until the lesson opens needs no new words, but "Timeline (N events)" goes down |
+| 592 | Castillo, Yael: "assigned 9 MathMaster activities... and completed 0". Two are past their last day. Six are open and one has not opened | `narrativeFacts.js` counts every status in "assigned" | Either the count of 9 or the sentence |
+| 594 | "FOUNDATION GAPS 0, none blocking current work" beside "no evidence yet" | **Larger than the row says.** No code works this number out: `foundationGapDepth` is 0 unless a caller passes it, and none does. So it reads 0 for every student, with or without evidence | Taking the tile away, or working the number out |
+
+**The same number, elsewhere.** The Path Simulator shows "Foundation gaps 0" too. The Action Center's "Prerequisite gaps are blocking grade-level work" and the small group for it can never appear. A student is never placed below the course because of a gap.
