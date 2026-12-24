@@ -1,0 +1,519 @@
+diff --git a/docs/plans/switch-ledger/notes/late-answers-keyboard-and-names.md b/docs/plans/switch-ledger/notes/late-answers-keyboard-and-names.md
+new file mode 100644
+index 0000000000..ada65781fa
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/late-answers-keyboard-and-names.md
+@@ -0,0 +1,13 @@
++# The late answers list keeps the keyboard, and its buttons name the student (lane: accessibility review, P62 and P63)
++
++Box **d (a fix)**. HELD. It goes on top of `late-answers-double-press.md`. No word on the screen changes.
++
++**What was wrong:** the button pressed was disabled while its decision was saved, and then its row went, so the keyboard fell off the page after every decision. Every row's buttons had the same two names, and "This cannot be undone here." was drawn and never read out.
++
++**What changes:** the button pressed keeps the keyboard while it says "Saving…", looking as it did. Then the keyboard is on the row that took the place of the one decided, or on the title when none is left. It is on the row and not on its "Count them": one more Enter there would decide for the next student. When nothing was saved it stays on the same row. Each button is named with the student and the lesson after its own words, and "Cancel" and "Yes, do not count" are read with "This cannot be undone here."
++
++**What a teacher sees:** with the keyboard, a ring round the next row after a decision, where there was no ring at all. With a mouse, nothing new.
++
++**What does not:** what is counted, what is sent, and the words.
++
++Held by `tests/platform/lateAnswersKeyboard.test.mjs` and, with real keys in both teacher views, `tests/browser/teacherWorkflow/lateAnswersKeyboard.mjs` (both red without the change). No workflow runs the second one yet.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LateAnswersPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LateAnswersPanel.jsx.json
+index 736cd7eaf4..b392578f25 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LateAnswersPanel.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LateAnswersPanel.jsx.json
+@@ -1,11 +1,25 @@
+ [
++{"key":"08c2f92498235207","at":"+15","box":"d","what":"The late answers list keeps the keyboard after a decision, and its buttons name the student (accessibility review, P62 and P63); notes/late-answers-keyboard-and-names.md"},
+ {"key":"0afe9b80bd9e8e34","at":"+6","box":"d","what":"\"Do not count\" asks first and a double press never answers (accessibility review, P61); notes/late-answers-double-press.md"},
++{"key":"0f742ca3e0875827","at":"+156,2","box":"d","what":"The late answers list keeps the keyboard after a decision, and its buttons name the student (accessibility review, P62 and P63); notes/late-answers-keyboard-and-names.md"},
++{"key":"1193532d8ca70bb7","at":"+92,12","box":"d","what":"The late answers list keeps the keyboard after a decision, and its buttons name the student (accessibility review, P62 and P63); notes/late-answers-keyboard-and-names.md"},
+ {"key":"15baf18046322b4d","at":"+13,9","box":"d","what":"\"Do not count\" asks first and a double press never answers (accessibility review, P61); notes/late-answers-double-press.md"},
+ {"key":"165bdc8b688b634f","at":"+120,2","box":"d","what":"\"Do not count\" asks first and a double press never answers (accessibility review, P61); notes/late-answers-double-press.md"},
++{"key":"3050294309ed032b","at":"+39,3","box":"d","what":"The late answers list keeps the keyboard after a decision, and its buttons name the student (accessibility review, P62 and P63); notes/late-answers-keyboard-and-names.md"},
+ {"key":"3ba8c022cb37a8a4","at":"+127,4","box":"d","what":"\"Do not count\" asks first and a double press never answers (accessibility review, P61); notes/late-answers-double-press.md"},
++{"key":"4349c3a0a40c7a8e","at":"+168,2","box":"d","what":"The late answers list keeps the keyboard after a decision, and its buttons name the student (accessibility review, P62 and P63); notes/late-answers-keyboard-and-names.md"},
+ {"key":"6a5e5ba1337dabac","at":"+1,114 (added)","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"79fe0e8b0cdbb510","at":"+118","box":"d","what":"\"Do not count\" asks first and a double press never answers (accessibility review, P61); notes/late-answers-double-press.md"},
+ {"key":"83c724537442524f","at":"+35","box":"d","what":"\"Do not count\" asks first and a double press never answers (accessibility review, P61); notes/late-answers-double-press.md"},
++{"key":"85745737c15fc0c8","at":"+83,4","box":"d","what":"The late answers list keeps the keyboard after a decision, and its buttons name the student (accessibility review, P62 and P63); notes/late-answers-keyboard-and-names.md"},
++{"key":"9f2dbedc8b5dfe5b","at":"+17,3","box":"d","what":"The late answers list keeps the keyboard after a decision, and its buttons name the student (accessibility review, P62 and P63); notes/late-answers-keyboard-and-names.md"},
++{"key":"a3733d14e0e92f0c","at":"+89","box":"d","what":"The late answers list keeps the keyboard after a decision, and its buttons name the student (accessibility review, P62 and P63); notes/late-answers-keyboard-and-names.md"},
++{"key":"bd8f4f7fdd4d7656","at":"+126","box":"d","what":"The late answers list keeps the keyboard after a decision, and its buttons name the student (accessibility review, P62 and P63); notes/late-answers-keyboard-and-names.md"},
+ {"key":"c6f467f3912c1c18","at":"+132,8","box":"d","what":"\"Do not count\" asks first and a double press never answers (accessibility review, P61); notes/late-answers-double-press.md"},
+-{"key":"ed1c75d6fdb55f8d","at":"+81,19","box":"d","what":"\"Do not count\" asks first and a double press never answers (accessibility review, P61); notes/late-answers-double-press.md"}
++{"key":"d227d151c359efa4","at":"+162,3","box":"d","what":"The late answers list keeps the keyboard after a decision, and its buttons name the student (accessibility review, P62 and P63); notes/late-answers-keyboard-and-names.md"},
++{"key":"d5ea22da68c47136","at":"+21,3","box":"d","what":"The late answers list keeps the keyboard after a decision, and its buttons name the student (accessibility review, P62 and P63); notes/late-answers-keyboard-and-names.md"},
++{"key":"d9c3793cf49cbc44","at":"+149","box":"d","what":"The late answers list keeps the keyboard after a decision, and its buttons name the student (accessibility review, P62 and P63); notes/late-answers-keyboard-and-names.md"},
++{"key":"ea3d1e6e01b6b3d7","at":"+141,7","box":"d","what":"The late answers list keeps the keyboard after a decision, and its buttons name the student (accessibility review, P62 and P63); notes/late-answers-keyboard-and-names.md"},
++{"key":"ed1c75d6fdb55f8d","at":"+81,19","box":"d","what":"\"Do not count\" asks first and a double press never answers (accessibility review, P61); notes/late-answers-double-press.md"},
++{"key":"f0b68f8d1ea7eaa5","at":"+69","box":"d","what":"The late answers list keeps the keyboard after a decision, and its buttons name the student (accessibility review, P62 and P63); notes/late-answers-keyboard-and-names.md"}
+ ]
+diff --git a/src/components/teacher/LateAnswersPanel.jsx b/src/components/teacher/LateAnswersPanel.jsx
+index 2886c73b87..dea5cfd99e 100644
+--- a/src/components/teacher/LateAnswersPanel.jsx
++++ b/src/components/teacher/LateAnswersPanel.jsx
+@@ -12,12 +12,15 @@ import { LATE_ANSWERS_PER_REQUEST, decisionText, groupLateAnswers, questionsText
+ 
+ // How soon a second press is the first one's double.
+ const SAME_PRESS_MS = 600;
+-// The keyboard to a button, and no more of the page moved than it takes to show it: a plain focus() scrolls it to the
++// The keyboard to a button or a row, and no more of the page moved than it takes to show it: a plain focus() scrolls it to the
+ // middle of the window, with another student's row under a pointer still clicking.
+-const takeKeyboard = (button) => {
+-  button?.focus({ preventScroll: true });
+-  button?.scrollIntoView({ block: 'nearest' });
++const takeKeyboard = (place) => {
++  place?.focus({ preventScroll: true });
++  place?.scrollIntoView({ block: 'nearest' });
+ };
++// The button that was pressed, while it saves: it looks as `disabled` does (teacherWorkspace.css), and keeps the
++// keyboard, which a disabled button loses.
++const savingStyle = (edge) => ({ opacity: 0.55, cursor: 'not-allowed', borderColor: edge });
+ 
+ const clock = (value) => (value ? new Date(value).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'an unknown time');
+ 
+@@ -33,6 +36,9 @@ export default function LateAnswersPanel({ classIds = [], identityIndex = null,
+   const [notice, setNotice] = useState('');
+   const latest = useRef(0);
+   const asked = useRef({ at: -SAME_PRESS_MS, by: null });
++  const list = useRef(null);
++  const title = useRef(null);
++  const decided = useRef(null);
+ 
+   const load = useCallback(async () => {
+     latest.current += 1;
+@@ -60,6 +66,7 @@ export default function LateAnswersPanel({ classIds = [], identityIndex = null,
+ 
+   const decide = async (row, count) => {
+     if (busy) return;
++    const at = rows.indexOf(row);
+     setBusy(row.key);
+     setNotice('');
+     try {
+@@ -73,11 +80,27 @@ export default function LateAnswersPanel({ classIds = [], identityIndex = null,
+     } catch (error) {
+       setNotice(`${nameOf(row.studentId)}: ${error?.code === 'functions/permission-denied' ? 'this student is no longer in this class.' : 'this could not be saved. Try again.'}`);
+     }
++    // Only now: noted before the save, an effect still waiting from the drawing before the press would use it up.
++    decided.current = { key: row.key, at };
++    // The list is being read again before the buttons are free, so the keyboard waits for the new one.
++    const listed = load();
+     setAsking('');
+     setBusy('');
+-    await load();
++    await listed;
+   };
+ 
++  // After a decision the keyboard stays in the list: on the row while it is there, then on the row that took its place,
++  // or on the title when none is left. On the row and not on its "Count them", which would decide for the next student
++  // at one more press. A teacher who has gone elsewhere meanwhile is left there.
++  useEffect(() => {
++    const last = decided.current;
++    if (!last || busy) return;
++    if (state.status !== 'loading') decided.current = null;
++    if (document.activeElement && document.activeElement !== document.body) return;
++    const lines = [...(list.current?.querySelectorAll('[data-late-row]') || [])];
++    takeKeyboard(lines.find((line) => line.dataset.lateRow === last.key) || lines[Math.min(last.at, lines.length - 1)] || title.current);
++  });
++
+   // "Do not count" is final, so the press that asks never answers. The question is a line of its own under the row,
+   // which stays as it was, and for a moment the whole list hears no press: a question open above closes as this one
+   // opens, so other buttons can come under the pointer. The keyboard goes to Cancel, and comes back from it.
+@@ -100,7 +123,7 @@ export default function LateAnswersPanel({ classIds = [], identityIndex = null,
+   if (quiet && !notice && rows.length === 0 && state.status !== 'failed') return null;
+   return (
+     <section aria-labelledby="late-answers-title" className="tn-needs">
+-      <h3 id="late-answers-title" className="tn-needs__title">
++      <h3 id="late-answers-title" className="tn-needs__title" ref={title} tabIndex={-1}>
+         Answers that arrived after the close {state.status === 'ready' && <span className="tw-muted">({rows.length}{state.truncated ? '+' : ''})</span>}
+       </h3>
+       <details className="tn-help">
+@@ -115,29 +138,35 @@ export default function LateAnswersPanel({ classIds = [], identityIndex = null,
+       {state.status === 'failed' && <p role="alert" className="tn-empty">Late answers could not be read. <button type="button" className="tw-link" onClick={load}>Try again</button></p>}
+       {state.status === 'ready' && rows.length === 0 && <p className="tn-empty">No answer is waiting.</p>}
+       <p role="status" className="tw-small">{notice}</p>
+-      <ul className="tn-needs__list" onClickCapture={ignoreDouble} onKeyDown={ignoreHeldKey}>
+-        {rows.map((row) => (
++      <ul ref={list} className="tn-needs__list" onClickCapture={ignoreDouble} onKeyDown={ignoreHeldKey}>
++        {rows.map((row) => {
++          // Each button says whose answers it is about: heard one after another, they are otherwise the same two.
++          const whose = `${nameOf(row.studentId)}, ${titleOf(row.assignmentId)}`;
++          const saving = busy === row.key;
++          const counting = saving && asking !== row.key;
++          return (
+           <Fragment key={row.key}>
+-          <li className="tn-needs__row" style={asking === row.key ? { borderBottom: 0 } : undefined}>
++          <li className="tn-needs__row" data-late-row={row.key} tabIndex={-1} style={{ scrollMarginBlock: 8, ...(asking === row.key ? { borderBottom: 0 } : {}) }}>
+             <span className="tn-needs__what">
+               <strong>{nameOf(row.studentId)}</strong>
+               <span> · {titleOf(row.assignmentId)} · {questionsText(row.questions)}</span>
+               <span className="tw-muted"> · closed {clock(row.closedAt)} · the device says finished {clock(row.deviceSaysAt)} · arrived {clock(row.arrivedAt)}</span>
+             </span>
+             <span className="tw-row">
+-              <button type="button" className="tw-btn tw-btn--sm tw-btn--primary" disabled={Boolean(busy)} onClick={() => { setAsking(''); decide(row, true); }}>{busy === row.key && asking !== row.key ? 'Saving…' : 'Count them'}</button>
+-              <button type="button" className="tw-btn tw-btn--sm" aria-expanded={asking === row.key} disabled={Boolean(busy)} onClick={(event) => ask(event, row.key)}>Do not count</button>
++              <button type="button" className="tw-btn tw-btn--sm tw-btn--primary" aria-label={`${counting ? 'Saving…' : 'Count them'}, ${whose}`} aria-disabled={counting || undefined} style={counting ? savingStyle('var(--mm-primary)') : undefined} disabled={Boolean(busy) && !counting} onClick={() => { if (busy) return; setAsking(''); decide(row, true); }}>{counting ? 'Saving…' : 'Count them'}</button>
++              <button type="button" className="tw-btn tw-btn--sm" aria-label={`Do not count, ${whose}`} aria-expanded={asking === row.key} disabled={Boolean(busy)} onClick={(event) => ask(event, row.key)}>Do not count</button>
+             </span>
+           </li>
+           {asking === row.key && (
+             <li className="tn-needs__row" style={{ justifyContent: 'flex-end' }}>
+-              <span className="tw-small">This cannot be undone here.</span>
+-              <button type="button" className="tw-btn tw-btn--sm" ref={takeKeyboard} disabled={Boolean(busy)} onClick={cancel}>Cancel</button>
+-              <button type="button" className="tw-btn tw-btn--sm" disabled={Boolean(busy)} onClick={() => decide(row, false)}>{busy === row.key ? 'Saving…' : 'Yes, do not count'}</button>
++              <span id="late-answers-final" className="tw-small">This cannot be undone here.</span>
++              <button type="button" className="tw-btn tw-btn--sm" aria-describedby="late-answers-final" ref={takeKeyboard} disabled={Boolean(busy)} onClick={cancel}>Cancel</button>
++              <button type="button" className="tw-btn tw-btn--sm" aria-label={`${saving ? 'Saving…' : 'Yes, do not count'}, ${whose}`} aria-describedby="late-answers-final" aria-disabled={saving || undefined} style={saving ? savingStyle('var(--mm-border)') : undefined} disabled={Boolean(busy) && !saving} onClick={() => decide(row, false)}>{saving ? 'Saving…' : 'Yes, do not count'}</button>
+             </li>
+           )}
+           </Fragment>
+-        ))}
++          );
++        })}
+       </ul>
+     </section>
+   );
+diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
+index 619c6166f4..43e76dd546 100644
+--- a/tests/browser/teacherWorkflow/fakeFunctions.js
++++ b/tests/browser/teacherWorkflow/fakeFunctions.js
+@@ -1341,11 +1341,17 @@ const handlers = {
+   },
+   // Answers that arrived after the close, read from the receipts as gradingFunctions.js reviewLateAnswers lists them.
+   // One class the caller does not teach refuses the whole request; the root administrator may ask for any. Deciding
+-  // records what the teacher chose, once, as the server does; it grades nothing here.
+-  reviewLateAnswers: ({ action = 'list', classIds = [], receiptIds = [], count } = {}) => {
++  // records what the teacher chose, once, as the server does; it grades nothing here. A test may make it slow
++  // (harness.lateDecisionMs) or fail it once (harness.failNextLateDecision).
++  reviewLateAnswers: async ({ action = 'list', classIds = [], receiptIds = [], count } = {}) => {
+     const wanted = classIds.map((classId) => (harness.rootAdmin === true ? String(classId || '').trim() : requireClassTeacher(classId)));
+     if (!wanted.length) throw rejection('invalid-argument', 'Choose a class.');
+     if (action === 'decide') {
++      if (harness.lateDecisionMs) await new Promise((done) => { setTimeout(done, harness.lateDecisionMs); });
++      if (harness.failNextLateDecision) {
++        harness.failNextLateDecision = false;
++        throw rejection('unavailable', 'The connection was lost.');
++      }
+       return {
+         results: receiptIds.map((receiptId) => {
+           const path = `studentSubmissionReceipts/${receiptId}`;
+diff --git a/tests/browser/teacherWorkflow/lateAnswersDoublePress.mjs b/tests/browser/teacherWorkflow/lateAnswersDoublePress.mjs
+index c6b62f10a3..3dea65d6ae 100644
+--- a/tests/browser/teacherWorkflow/lateAnswersDoublePress.mjs
++++ b/tests/browser/teacherWorkflow/lateAnswersDoublePress.mjs
+@@ -57,7 +57,7 @@ const open = async (view, viewport, colorScheme) => {
+       await page.getByRole('main').getByRole('heading', { name: 'Classes', exact: true }).waitFor({ timeout: 60_000 });
+       await nav.locator('button[title="Home"]').evaluate((button) => button.click());
+     }
+-    const button = page.locator('section[aria-labelledby="late-answers-title"] li').getByRole('button', { name: 'Do not count', exact: true });
++    const button = page.locator('section[aria-labelledby="late-answers-title"] li').getByRole('button', { name: /^Do not count/ });
+     await button.nth(receipts.length - 1).waitFor({ timeout: 30_000 });
+     // Nothing is moving under the pointer.
+     await page.waitForTimeout(700);
+@@ -132,7 +132,7 @@ for (const view of ['classic', 'new']) {
+     const box = await button.boundingBox();
+     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+     await page.waitForTimeout(200);
+-    const yes = await page.getByRole('button', { name: 'Yes, do not count' }).boundingBox();
++    const yes = await page.getByRole('button', { name: /^Yes, do not count/ }).boundingBox();
+     const over = yes.x < box.x + box.width && box.x < yes.x + yes.width && yes.y < box.y + box.height && box.y < yes.y + yes.height;
+     // Gone is moved too: the question once took its place.
+     const after = await button.count() ? await button.boundingBox() : { x: -1, y: -1 };
+diff --git a/tests/browser/teacherWorkflow/lateAnswersKeyboard.mjs b/tests/browser/teacherWorkflow/lateAnswersKeyboard.mjs
+new file mode 100644
+index 0000000000..c01ca4bc09
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/lateAnswersKeyboard.mjs
+@@ -0,0 +1,144 @@
++// THE LATE ANSWERS LIST BY KEYBOARD AND BY EAR (WCAG 2.4.3, 2.4.6, 4.1.2), in the real app, with real keys.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/lateAnswersKeyboard.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN and PLAYWRIGHT_MODULE as in privateControlsJourneys.mjs; SHOTS=<folder> keeps a picture.)
++//
++// A teacher decides one row after another without a mouse. The keyboard was thrown off the page as each decision was
++// saved, and every row's buttons had the same names. Here: the pressed button keeps the keyboard while it saves; then it
++// is on the row that took the place of the one decided, never on a button that would decide; on the title when none is
++// left; on the same row when nothing was saved. Every button says whose answers it is about, its own words first, and
++// the question says that it cannot be undone. The classic Home and the new view's To review, 1366 and 390 wide.
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const launchOptions = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launchOptions);
++const findings = [];
++let passed = 0;
++const expect = (label, condition, detail) => { if (condition) passed += 1; else findings.push(`${label}: ${detail}`); };
++const NEW_VIEW = 'mathmaster:newTeacherView:harness-teacher-uid';
++
++for (const view of ['classic', 'new']) {
++  for (const viewport of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
++    const where = `${view} ${viewport.width}`;
++    const context = await newSchoolContext(browser, { viewport, ...(viewport.width < 1024 ? { hasTouch: true, isMobile: true } : {}) });
++    if (view === 'new') await context.addInitScript((key) => localStorage.setItem(key, 'on'), NEW_VIEW);
++    const page = await context.newPage();
++    await page.goto(`${PAGE}?reset=1&p3Over=1`, { timeout: 180_000 });
++    await page.getByRole('heading', view === 'new' ? { name: /^Good (morning|afternoon|evening)$/ } : { name: 'Live Class', exact: true }).waitFor({ timeout: 120_000 });
++    // Five rows: three students, two of them on two assignments.
++    await page.evaluate(() => {
++      const store = window.__mmHarnessStore;
++      const students = [...new Set(store.paths('grades/').filter((entry) => store.get(entry).classId === 'c-alg2-p3').map((entry) => entry.split('/')[1]))];
++      const closedAt = Date.now() - 2 * 3_600_000;
++      for (let at = 0; at < 5; at += 1) store.set(`studentSubmissionReceipts/late-keys-${at}`, { disposition: 'held-for-teacher', classId: 'c-alg2-p3', studentId: students[at % 3], assignmentId: at < 3 ? 'a-yesterday' : 'a-today', questionIndex: 1, closedAt, capturedAt: closedAt - 60_000, issuedAt: closedAt + 3_600_000 + at * 1000 });
++      window.__mmHarness.lateDecisionMs = 700;
++    });
++    const nav = page.locator(view === 'new' ? 'nav[aria-label="Teacher places"]' : 'nav[aria-label="Teacher dashboard navigation"]');
++    if (view === 'new') {
++      await nav.locator('button[data-place="grading"]').first().evaluate((button) => button.click());
++      await page.locator('.tn-tabs').getByRole('button', { name: 'To review', exact: true }).click();
++    } else {
++      await nav.locator('button[title="Classes"]').evaluate((button) => button.click());
++      await page.getByRole('main').getByRole('heading', { name: 'Classes', exact: true }).waitFor({ timeout: 60_000 });
++      await nav.locator('button[title="Home"]').evaluate((button) => button.click());
++    }
++    const section = page.locator('section[aria-labelledby="late-answers-title"]');
++    const buttons = (words) => section.locator('li button').filter({ hasText: words });
++    await buttons(/^Count them$/).nth(4).waitFor({ timeout: 30_000 });
++    const rows = () => section.locator('li', { has: page.locator('strong') }).evaluateAll((all) => all.map((row) => row.querySelector('strong').parentElement.innerText.replace(/\s+/g, ' ').split(' · closed')[0]));
++    const keyboard = () => page.evaluate(() => {
++      const at = document.activeElement;
++      const box = at.getBoundingClientRect();
++      const ring = getComputedStyle(at);
++      return {
++        on: at === document.body ? 'nowhere' : at.localName,
++        words: at === document.body ? '' : at.innerText.replace(/\s+/g, ' ').trim(),
++        name: at.getAttribute('aria-label') || '',
++        seen: box.top >= 0 && box.bottom <= window.innerHeight && ring.outlineStyle !== 'none' && parseFloat(ring.outlineWidth) >= 1,
++      };
++    });
++    const brief = (now) => `${now.on} "${now.words.slice(0, 60)}"`;
++
++    // NAMES. Each its own, its own words first (2.5.3), with the student's name in it.
++    const names = await section.locator('li button').evaluateAll((all) => all.map((button) => [button.getAttribute('aria-label') || button.innerText, button.innerText, button.closest('li').querySelector('strong')?.innerText || '']));
++    expect(`${where}, names`, new Set(names.map(([name]) => name)).size === names.length, `buttons with the same name: ${names.map(([name]) => name).join(' | ').slice(0, 160)}`);
++    expect(`${where}, names`, names.every(([name, words, student]) => name.startsWith(words) && name.includes(student)), 'a button does not start with its own words, or does not name its student');
++
++    // COUNT THEM, on the second row.
++    const before = await rows();
++    await buttons(/^Count them$/).nth(1).focus();
++    await page.keyboard.press('Enter');
++    await page.waitForTimeout(250);
++    let now = await keyboard();
++    expect(`${where}, while it saves`, now.words === 'Saving…', `the keyboard is not on the button pressed (${brief(now)})`);
++    // A second press while it saves asks for nothing more.
++    await page.keyboard.press('Enter');
++    await page.waitForFunction((n) => document.querySelectorAll('section[aria-labelledby="late-answers-title"] li strong').length === n, 4, { timeout: 15_000 });
++    await page.waitForTimeout(400);
++    now = await keyboard();
++    expect(`${where}, counted`, now.on === 'li' && now.words.startsWith(before[2]), `the keyboard is not on the row that took its place (${brief(now)}; it was "${before[2]}")`);
++    expect(`${where}, counted`, now.seen, 'the place of the keyboard cannot be seen');
++    if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `late-keys-${view}-${viewport.width}.png`) });
++    // One more Enter there decides nothing.
++    await page.keyboard.press('Enter');
++    await page.waitForTimeout(1200);
++    expect(`${where}, counted`, (await rows()).length === 4, 'one more Enter decided the next row');
++    await page.keyboard.press('Tab');
++    now = await keyboard();
++    expect(`${where}, the next Tab`, now.words === 'Count them' && now.name.includes(before[2].split(' · ')[0]), `it is not that row's own button (${brief(now)}, ${now.name})`);
++
++    // NOTHING SAVED: the same row, and the keyboard still on its button.
++    await page.evaluate(() => { window.__mmHarness.failNextLateDecision = true; });
++    await page.keyboard.press('Enter');
++    await section.getByRole('status').filter({ hasText: 'could not be saved' }).waitFor({ timeout: 15_000 });
++    await page.waitForTimeout(400);
++    now = await keyboard();
++    expect(`${where}, nothing saved`, now.words === 'Count them' && now.name.includes(before[2].split(' · ')[0]), `the keyboard left the button (${brief(now)})`);
++
++    // DO NOT COUNT, on the last row: then the row before it has the keyboard.
++    const four = await rows();
++    await buttons(/^Do not count$/).nth(3).focus();
++    await page.keyboard.press('Enter');
++    await page.waitForTimeout(800);
++    const said = await page.evaluate(() => document.getElementById(document.activeElement.getAttribute('aria-describedby') || '-')?.innerText || '');
++    expect(`${where}, the question`, said === 'This cannot be undone here.', `Cancel does not say it cannot be undone ("${said}")`);
++    await page.keyboard.press('Tab');
++    await page.keyboard.press('Enter');
++    await page.waitForTimeout(250);
++    now = await keyboard();
++    expect(`${where}, not counted, while it saves`, now.words === 'Saving…', `the keyboard is not on the button pressed (${brief(now)})`);
++    await page.waitForFunction((n) => document.querySelectorAll('section[aria-labelledby="late-answers-title"] li strong').length === n, 3, { timeout: 15_000 });
++    await page.waitForTimeout(400);
++    now = await keyboard();
++    expect(`${where}, not counted`, now.on === 'li' && now.words.startsWith(four[2]), `the keyboard is not on the last row left (${brief(now)})`);
++
++    // WITH A MOUSE nothing new is drawn: no ring round the row.
++    await buttons(/^Count them$/).first().click();
++    await page.waitForFunction((n) => document.querySelectorAll('section[aria-labelledby="late-answers-title"] li strong').length === n, 2, { timeout: 15_000 });
++    await page.waitForTimeout(400);
++    expect(`${where}, by mouse`, await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle) === 'none', 'a ring is drawn after a click');
++
++    // THE REST, then the title.
++    for (let left = 2; left > 0; left -= 1) {
++      await buttons(/^Count them$/).first().focus();
++      await page.keyboard.press('Enter');
++      await page.waitForFunction((n) => document.querySelectorAll('section[aria-labelledby="late-answers-title"] li strong').length === n, left - 1, { timeout: 15_000 });
++      await page.waitForTimeout(300);
++    }
++    now = await keyboard();
++    expect(`${where}, none left`, now.on === 'h3' && now.words.startsWith('Answers that arrived after the close'), `the keyboard is not on the title (${brief(now)})`);
++
++    await context.close();
++  }
++}
++await browser.close();
++console.log(`${passed} checks passed, ${findings.length} findings.`);
++findings.forEach((finding) => console.log(`  ✗ ${finding}`));
++process.exit(findings.length ? 1 : 0);
+diff --git a/tests/platform/lateAnswersDoublePress.test.mjs b/tests/platform/lateAnswersDoublePress.test.mjs
+index 264269ef70..ffdf12969e 100644
+--- a/tests/platform/lateAnswersDoublePress.test.mjs
++++ b/tests/platform/lateAnswersDoublePress.test.mjs
+@@ -13,6 +13,7 @@ let Panel;
+ let mount;
+ before(async () => {
+   globalThis.__late = { decided: [] };
++  globalThis.document = { activeElement: null, body: null }; // no page here: no keyboard to keep (lateAnswersKeyboard.test.mjs)
+   loader = await createServer({
+     configFile: false, root: path.resolve(import.meta.dirname, '../..'), appType: 'custom', logLevel: 'silent',
+     server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] }, esbuild: { jsx: 'automatic' },
+@@ -29,7 +30,7 @@ before(async () => {
+   Panel = (await loader.ssrLoadModule('/src/components/teacher/LateAnswersPanel.jsx')).default;
+   ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
+ });
+-after(async () => { await loader?.close(); delete globalThis.__late; });
++after(async () => { await loader?.close(); delete globalThis.__late; delete globalThis.document; });
+ 
+ const every = (node, match, out = []) => {
+   if (Array.isArray(node)) node.forEach((child) => every(child, match, out));
+diff --git a/tests/platform/lateAnswersKeyboard.test.mjs b/tests/platform/lateAnswersKeyboard.test.mjs
+new file mode 100644
+index 0000000000..e6dafbcf00
+--- /dev/null
++++ b/tests/platform/lateAnswersKeyboard.test.mjs
+@@ -0,0 +1,121 @@
++// THE LATE ANSWERS LIST KEEPS THE KEYBOARD, AND ITS BUTTONS SAY WHOSE ANSWERS (accessibility review, P62 and P63; WCAG
++// 2.4.3, 2.4.6). In a real browser, with real keys: tests/browser/teacherWorkflow/lateAnswersKeyboard.mjs.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { createServer } from 'vite';
++import { RERENDERING_SHIM } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let Panel;
++let mount;
++const server = { answers: [], fail: false, hold: null };
++before(async () => {
++  globalThis.__lateServer = server;
++  loader = await createServer({
++    configFile: false, root: path.resolve(import.meta.dirname, '../..'), appType: 'custom', logLevel: 'silent',
++    server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] }, esbuild: { jsx: 'automatic' },
++    resolve: { alias: [{ find: /^react(?:\/jsx-(?:dev-)?runtime)?$/, replacement: RERENDERING_SHIM }] },
++    // The server is stood in for: it lists what waits, and a decision takes one row away or fails.
++    plugins: [{
++      name: 'no-server',
++      enforce: 'pre',
++      load: (id) => (id.endsWith('/services/persistenceRecoveryService.js') ? `
++        const server = globalThis.__lateServer;
++        export const listLateAnswers = async () => ({ truncated: false, answers: [...server.answers] });
++        export const decideLateAnswers = async ({ receiptIds }) => {
++          await server.hold;
++          if (server.fail) throw new Error('no connection');
++          server.answers = server.answers.filter((answer) => !receiptIds.includes(answer.receiptId));
++          return { results: [] };
++        };` : null),
++    }],
++  });
++  Panel = (await loader.ssrLoadModule('/src/components/teacher/LateAnswersPanel.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); delete globalThis.__lateServer; delete globalThis.document; });
++
++const every = (node, match, out = []) => {
++  if (Array.isArray(node)) node.forEach((child) => every(child, match, out));
++  else if (node && typeof node === 'object') { if (match(node)) out.push(node); every(node.props?.children, match, out); }
++  return out;
++};
++const turns = async (n = 20) => { for (let turn = 0; turn < n; turn += 1) await new Promise((done) => { setImmediate(done); }); };
++const lines = (view) => every(view.output, (node) => node.type === 'li' && node.props['data-late-row']);
++const buttons = (view) => every(view.output, (node) => node.type === 'button' && node.props.className?.includes('tw-btn'));
++const button = (view, words, at = 0) => buttons(view).filter((node) => node.props.children === words)[at];
++
++// Three rows, and a page that knows only where the keyboard is.
++const open = async () => {
++  server.answers = ['s1', 's2', 's3'].map((studentId, at) => ({ receiptId: `r${at}`, classId: 'c1', studentId, assignmentId: 'a1', questionNumber: 1, arrivedAt: at + 1, deviceSaysAt: 1, closedAt: 1 }));
++  server.fail = false;
++  server.hold = null;
++  const page = { body: { localName: 'body' }, placed: [] };
++  page.activeElement = page.body;
++  globalThis.document = page;
++  const place = (name) => ({ focus: () => page.placed.push(name), scrollIntoView() {} });
++  const view = mount(Panel, { classIds: ['c1'], assignments: [{ id: 'a1', title: 'Lesson 2' }] });
++  await turns();
++  every(view.output, (node) => node.type === 'h3')[0].props.ref.current = place('title');
++  every(view.output, (node) => node.type === 'ul')[0].props.ref.current = {
++    querySelectorAll: () => lines(view).map((line) => ({ dataset: { lateRow: line.props['data-late-row'] }, ...place(line.props['data-late-row'].split('::')[1]) })),
++  };
++  return { view, page };
++};
++
++test('after a decision the keyboard is on the row that took its place, then on the title', async () => {
++  const { view, page } = await open();
++  for (const [at, on] of [[1, 's3'], [1, 's1'], [0, 'title']]) {
++    button(view, 'Count them', at).props.onClick();
++    await turns();
++    assert.equal(page.placed.at(-1), on);
++  }
++});
++
++test('a teacher who has gone elsewhere meanwhile is left there', async () => {
++  const { view, page } = await open();
++  page.activeElement = { localName: 'input' };
++  button(view, 'Count them').props.onClick();
++  await turns();
++  assert.equal(lines(view).length, 2);
++  assert.deepEqual(page.placed, []);
++});
++
++test('the button pressed is not disabled while it saves, and hears no second press; the others are', async () => {
++  const { view } = await open();
++  let go;
++  server.hold = new Promise((done) => { go = done; });
++  button(view, 'Count them', 1).props.onClick();
++  await turns(3);
++  const saving = button(view, 'Saving…');
++  assert.deepEqual([saving.props.disabled, saving.props['aria-disabled'], saving.props.style.opacity], [false, true, 0.55]);
++  assert.ok(buttons(view).filter((node) => node !== saving).every((node) => node.props.disabled));
++  saving.props.onClick();
++  go();
++  await turns();
++  assert.equal(lines(view).length, 2);
++});
++
++test('when nothing was saved the keyboard goes back to the same row', async () => {
++  const { view, page } = await open();
++  server.fail = true;
++  button(view, 'Count them', 1).props.onClick();
++  await turns();
++  assert.deepEqual([lines(view).length, page.placed.at(-1)], [3, 's2']);
++});
++
++test('every button starts with its own words and names its student and lesson; the question says it is final', async () => {
++  const { view } = await open();
++  const ask = button(view, 'Do not count', 1);
++  ask.props.onClick({ currentTarget: null });
++  const names = buttons(view).filter((node) => node.props.children !== 'Cancel').map((node) => node.props['aria-label']);
++  assert.equal(new Set(names).size, names.length);
++  buttons(view).filter((node) => node.props.children !== 'Cancel').forEach((node) => {
++    assert.ok(node.props['aria-label'].startsWith(`${node.props.children}, `), node.props['aria-label']);
++    assert.match(node.props['aria-label'], /s[123].*, Lesson 2$/);
++  });
++  const said = every(view.output, (node) => node.props?.id === 'late-answers-final')[0];
++  assert.equal(said.props.children, 'This cannot be undone here.');
++  ['Cancel', 'Yes, do not count'].forEach((words) => assert.equal(button(view, words).props['aria-describedby'], 'late-answers-final'));
++});

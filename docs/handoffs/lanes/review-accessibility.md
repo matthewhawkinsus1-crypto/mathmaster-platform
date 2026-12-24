@@ -1992,6 +1992,14 @@ Asked for by the lanes lead, 06:22 UTC. Findings only, no patch. Main `df50a21a8
 - **The four, tree `23368a2ec8a9`:** `private-controls` and `teacher-new-view` pass; both teacher views give the same results as on `498674247c56`; first load by content 0, 0 and 10 bytes less.
 - **The late answers draft, tree `ee1fb3e7ea63`:** `callable-boundaries` 132 of 132; the real app with the server's own decision as before; first load 0, 0, 0 bytes.
 
+# Part 40: P62 and P63, a held patch on top of the late answers fix (24 December, 12:44 UTC)
+
+Asked for by the lanes lead, 12:28 UTC. **UNDER TEST, not ready.** `slice-patches/LATE-ANSWERS-KEYBOARD-AND-NAMES-AFTER-DOUBLE-PRESS.patch`, sha256 `9b470953bfe5`, on `LATE-ANSWERS-DOUBLE-PRESS` (tree `546d0e542c8b`) on main `45f9341d7e24`: tree `401f45469eed`. Its ledger is right when the double press fix is already on main; to land both as one, the records must be cut again. Server functions touched: none.
+
+- **By keyboard:** the button pressed keeps the keyboard while it says "Saving…". Then the keyboard is on the row that took the place of the one decided, or on the title when none is left. It is on the row and not on its "Count them", where one more Enter would decide for the next student.
+- **By ear:** each button is named with the student and the lesson after its own words, and "Cancel" and "Yes, do not count" are read with "This cannot be undone here."
+- **What is drawn:** no word changes. With the keyboard, a ring round the next row after a decision, the browser's own; today there is no ring at all then. With a mouse, nothing new.
+
 # Comparison, all parts
 
 ## Against the conformance report draft
