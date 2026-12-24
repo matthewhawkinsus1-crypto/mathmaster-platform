@@ -2,6 +2,166 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 06:27 UTC: main `df50a21a8c9c`: what I took still applies, with new trees; one solver slice is red; four new cuts
+
+**Covers:** main `df50a21a8c9c`, tree `1219022437d2`, after #958, #959, #963, #945, #967, #969, #956, #957 and #968. Every patch file at the tip of a lane's branch whose hash is on this page was tried on it, alone, then on top of others I had taken.
+
+**How:** each applied from scratch, the ledger against main, `switchLedger.test.mjs`, and the unit tests the patch itself adds or changes. **Not run on this main:** browser checks, the full suite, first load, integration tests except the two files named below.
+
+**1. One red: solver slice 1, `7f24314db795`. My TAKE does not stand on this main: NOT YET.**
+
+- `solverSupportPolicy.test.mjs`, "reach on the banks": grade 7 reaches 5 families, the test wants 4. Every tree after it is red too.
+- #959 moved the question family `7.10A:gen-reverse-total` to standard 7.11A, where the solver is offered. The question asks the student to write the equation after one move. The solver would show it.
+- **The fix is not a new number.** The family goes on the list of families never offered, with its reason. I tried it: the reach test passes, and the lane's own test that counts that list needs its seventh.
+- The other banks reach the same families as before. The switch is off for every district, so nobody meets this today.
+
+**2. New cuts read**
+
+| Cut | sha256 | Tree | Verdict |
+| --- | --- | --- | --- |
+| Solver 3B, after 0, 1, 2, 3A | `b83b483a3edc` | `b1d2b487aed9` | **TAKE.** #958 added a way for an answer to be marked, by the teacher's count; the switch is now passed there too. Emulator file 10 of 10. Not passed on: case 6 red. Always on: case 7 red. No other way round the switch found |
+| Late Test answers, slice 1 | `23ed250f2609` | `1432ee1282d7` | **CONFIRMED.** One line differs from `1ccae5cb8ff9`: the count of callables, 254, because #958 added one. Its emulator file with slices 1 to 3 in: 5 of 5 |
+| The answer box, empty under its example | `5fcf3a5b0d97` | `91a08cc06d48` | **CONFIRMED**, still waits for the owner. Records only |
+| One Submit in Work View | `b281bc2fe977` | `412865fd9325` | Records only differ from `f74d7552c546`. I never read that one as new, so this is not a TAKE |
+
+Late Test answers 2, 3 and 4 keep their files on top of slice 1: `5a46b8676d25`, `34e0626dba6a`, `711292d81ff7`. CONFIRMED; ledger 0.
+
+Solver 3A, 4, 1B, 5A to 5F keep their files. Trees as the lane lists them, `3ffc058843e4` to `e6b5b62fc43b`. They wait for slice 1. Apart from that one red, their own tests pass on the full stack.
+
+**3. Withdrawn by its lane:** `BELL-OFFLINE-ANSWER-WORDS` `1da081bd106a`. It still applies, but since #958 its sentence is not always true. **My TAKE is void.**
+
+**4. No longer applies, no new cut seen yet:** `LC-LANDING-4-DEMO-2-TO-9` `633208420369`, in the records of `LiveChallengeStudent.jsx` only; and `projector-whole-letters.AFTER-LC-LANDING-4` `9ffdae141c8f`, which stands on it. `CONTENT-FIXES-2-EXAM` `55da3012f078` does not apply because #959 carries that work.
+
+**5. CONFIRMED on this main, the tree, the ledger and the unit tests only.** An older cut or an alternative form may be among them; which one lands is its lane's to say. The verdict I gave each one stands as it was, with its conditions and the owner's yes where it waits for one. Four of them share a file with the nine merges, and in none is it app code: rows marked *.
+
+| sha256 | Tree | Patch |
+| --- | --- | --- |
+| `2fa89781c472` | `2f21e062b53d` | 01-SCREEN-LOOKS |
+| `6e6012fd32a1` | `1c89f2b4378e` | ACTION-CENTER-GRADE-EXPORT-NAME |
+| `56d91d4abcc1` | `388195436f1b` | ACTION-CENTER-NAMES-THE-LESSON |
+| `5cc2b7d3df14` | `bdb2982d21eb` | ACTION-CENTER-TABLE |
+| `2aa3e0ded34d` | `d59da7d69a77` | ADD-A-REWARD-NOT-IN-ERROR |
+| `3cf5c144dbdb` | `4d266309caa7` | ai-check-plain-words |
+| `2153a90419a6` | `37155fb77f89` | ANALYTICS-WORDS |
+| `46646fc0082f` | `7fa671e07d4a` | assign-to-class-focus-over-926 |
+| `8303e9a1fd55` | `8525c5f152ff` | ASSIGNMENT-MENU-FITS |
+| `27b5f382d742` | `407a6e20d3b3` | assignment-panel-presence |
+| `fae199d92c6a` | `f428cd6b6e5d` | ATTENDANCE-FIRST-MARK-WORDS |
+| `958c4ae38679` | `451c6efa5948` | ATTENDANCE-HISTORY-KEEPS-PLACE |
+| `908cc0bfa406` | `7e35ce5f42c3` | bell-schedule-save-words |
+| `e0e46bc785b5` | `f8518cc597ae` | CASE-REVIEW-NOT-OPEN-YET |
+| `f07ff2f95263` | `ceb0dfcfb991` | CASE-REVIEW-WORDS |
+| `f260c7b2afe4` | `4bc73aa51d3a` | CLASS-PAGE-COUNTS-ALL-SUPPORTS |
+| `55db92441fe7` | `4bd98b30968a` | classes-before-repairs |
+| `63685c42bde3` | `99b39e1bc7ae` | COMBINED-APPROVED-NINE |
+| `77bd7081931b` | `6684224b7e8e` | COMBINED-SEVEN |
+| `016993dfe091` | `ab5f3b1e0604` | COMPLEX-PLANE-NOTATION |
+| `08c86981a186` | `72896530c43d` | course-table-says-what-it-does |
+| `e8536a47ae07` | `8c6c64aecdcd` | CR-1-VITE |
+| `fc6886e5d53a` | `f126d911090a` | CR-1 |
+| `f189fbb909dc` | `ffd13140d597` | demo-plain-words |
+| `2b702b345527` | `411e14291a46` | device-too-old-notice |
+| `696b12980532` | `9b61688cba63` | DISCIPLINE-PRESS-SAID |
+| `c5e46b44e995` | `09626f2ba897` | EDITOR-THREE-TOGETHER |
+| `fe997039248a` | `6154fdcb9e76` | EV-1-VITE |
+| `06b166a78146` | `45bcdf62d763` | EXIT-TICKET-TIMING-ENDS |
+| `092fae713174` | `3ab5bfc26194` | FAILURE-NOTICES-NOT-READ |
+| `7276988ab5af` | `dd83a35d55cc` | FUNCTION-OPERATIONS-BOXES |
+| `d6c686aa4be0` | `1ac5410dfe24` | GRADE-EXPORT-ALREADY-EXPORTED |
+| `04d7f9cd05b4` | `2223106ff151` | GRADE-EXPORT-NEEDS-REVIEW-WORDS |
+| `5d2b48a6a66c` | `35729714f47a` | GRADE-EXPORT-OPEN-GRADES-NAMES |
+| `d1e626d9b1e3` | `2041b5940554` | GRADE-EXPORT-REASON-WORDS |
+| `5652f4fce5b7` | `015bc2940030` | graded-means-finished |
+| `6882617213ae` | `0d88e586c12c` | grades-caught-up |
+| `4271f8502313` | `519826e0e6ab` | GRADES-DETAILS-QUESTION-TEXT |
+| `0d3945d75cd4` | `189c42e45890` | GRADES-DETAILS-WORDS-NO-BUILD-SETTING |
+| `83d96966317b` | `39c4343e8e82` | GRADES-DETAILS-WORDS |
+| `31c06bd9c4ce` | `efc5af9ab686` | HELD-CLIPBOARD-REFUSED-IN-WORDS |
+| `68511efb5e64` | `3ac2a91fb5c3` | HELD-EDITOR-COUNTS-QUESTIONS |
+| `bdd4f1023a2b` | `461a416ee22c` | HELD-EDITOR-NAMES-GRADE-EXPORT |
+| `8a0f0d0d5e36` | `17eef95b8012` | HELD-EDITOR-SHOWS-THE-QUESTION |
+| `270aa3cd0a9d` | `ca3aae127ac5` | HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE |
+| `b33371b554ee` | `6eb164e4b7f9` | HELD-LIBRARY-OPENS-ITS-LESSON |
+| `29e0e064f972` | `6a58a5aad1fc` | HELD-OWN-NUMBERS-KEEP-THE-ANSWER |
+| `e1e9714dcac3` | `c0a9682286df` | HELD-REPAIR-CENTER-PLAIN-WORDS |
+| `93ea12a25912` | `d45cd353f159` | HELD-REPAIR-SAYS-WHAT-CHANGED |
+| `19031e4bf3ac` | `9b32697fce28` | integrity-box-aligned |
+| `e5b743a749f5` | `c3d013cc0ce2` | LATE-TEST-ANSWERS-ON-HOLD-TEST |
+| `33f5b29051bc` | `1b29f8ea21df` | LESSON-FILES-NO-DISTRICT-NAME * |
+| `e361a3d1669f` | `ff359389aacc` | LIBRARY-FILTERS-SAID |
+| `8feb607943de` | `84ee894a1f1a` | LIVE-ATTENDANCE-KEEPS-PLACE |
+| `04a732819a55` | `5ec6cef6b227` | MASTERY-MATRIX-SAYS-WEIGHTED |
+| `e5ecbe14ac0e` | `10beda8c6973` | math-tools-opens-on-its-list * |
+| `1489c5f26dbb` | `0e5944863b44` | MODELING-LAB-NO-TEKS-LINE |
+| `4542473dfec0` | `dc68d208efd5` | MODELING-LAB-SUBMIT-IN-WORK-VIEW |
+| `300ac8f14405` | `b97383715075` | new-view-no-class-says-why-BAR-over-926 |
+| `75d9b64776e8` | `558c039440b2` | NO-EMPTY-FORMULA-BOX |
+| `4c8cc7176ca5` | `6f19091bb0d0` | no-skip-link-on-paper |
+| `0cfa2335fc70` | `dbe3178afa68` | NOT-ENOUGH-WORK-YET-WORDS |
+| `6c08c163a3b5` | `c6985d5c50bc` | NUMBER-BOX-KEEPS-TYPED-WORDS |
+| `984893a4865c` | `b099ba68bc96` | open-administration-form-f-over-926 |
+| `ee7f4fb78406` | `9860c80c5386` | open-on-older-safari |
+| `cb89ecb98c02` | `939ee90e8b6f` | PARENT-CONTACTS-FORM |
+| `3ae5370f92a2` | `5c79e8e2be93` | PARENT-CONTACTS-WORDS |
+| `768b568bc2a4` | `6a8cd3411100` | password-reset-no-connection |
+| `cc5b33397b99` | `bb3ea04684bc` | PASTED-QUESTION-KEEPS-ITS-SECTION |
+| `8be2387f0bda` | `7dcfb4156b1c` | path-coverage-words |
+| `5e68de11cd2f` | `8e7d57e5ece6` | PROCTOR-MONITOR-WORDS |
+| `985dda6bace6` | `0dbe01eb608a` | projector-whole-letters |
+| `513a362ce19e` | `78ebe8591a4b` | QUESTION-GRAPH-SEEN-WHOLE |
+| `6b7eff81b5ac` | `25c7b4849175` | QUESTION-TAKES-NO-EARLY-PRESS |
+| `4b275051ff92` | `df6d55516b11` | reset-pin-looks-off |
+| `b64f3f00d937` | `d2bc81ef98b0` | section-shares-add-up |
+| `1be9df0239c5` | `33e41722ab1e` | secure-step-check-waits-for-the-cursor * |
+| `94915780c15e` | `fc849f958ca4` | SEQUENCE-COMPARISON-IN-VIEW |
+| `21b79b2b11f3` | `5e899a2ba7a5` | sign-in-no-firebase-text |
+| `be522d925339` | `9b370d8ba5a3` | sign-in-storage-refused |
+| `81031426f5a4` | `56ebe833aeda` | slow-sign-in-way-on-over-925 |
+| `4dcb61e2d01b` | `2b82f4972269` | STAAR-ANSWER-BOX-COLOURS-ON-THE-NINE |
+| `ffab5fb68a09` | `2b82f4972269` | STAAR-ANSWER-BOX-COLOURS |
+| `25fb05b67975` | `108f6bb752a6` | step-keeps-the-cursor-over-926 * |
+| `eb84fdc7f1a2` | `e9ca5e188e7a` | STEP-SOLVER-KEEPS-THE-KEYBOARD |
+| `7812a5ab86c8` | `3d71c2e5296d` | STUDENT-ASSIGNMENTS-OPENS |
+| `968f4b89dca5` | `f62275c5aa3d` | SYSTEMS-3X3-LESSON |
+| `7e5fa3c950f3` | `55dda0ef95ca` | teacher-form-after-failed-sign-in-over-966 |
+| `5516218384f9` | `dcacec749460` | TEKS-COUNTS-SUBMITTED-WORK |
+| `d041a1a50094` | `0a5264d7a2d9` | TEKS-COURSE-CHOSEN-SAID |
+| `79ef6395d0bf` | `48c532932c82` | TEKS-PATHWAY-KEEPS-PLACE |
+| `cb6d758ed898` | `962dffd38687` | TEKS-PATHWAY-WORDS |
+| `a0b95c2dde23` | `1fe10fee36be` | TEST-CHECKS-FOLD |
+| `b89200a11094` | `a75ba3f58771` | TEST-CHECKS-WORDS-BOTH-SCREENS |
+| `e139bd15dec2` | `3257be228d95` | TEST-CHECKS-WORDS |
+| `5ab63357e475` | `b8ba8ce4963c` | TEST-TIME-WARNING-WORDS |
+| `b5e6b8a6ec24` | `9b1e069f3988` | TEST-TOOLS-ROOM-REMEASURED |
+| `b8caddb46522` | `ebb8c56d543a` | this-week-for-a-teacher |
+| `c691bf14dc09` | `9162e2e01e24` | tied-medal |
+| `359df050a499` | `279ca8f4447f` | WARMUP-CLOSED-WORDS |
+
+On top of another I took:
+
+| sha256 | Tree | Patch, and what it stands on |
+| --- | --- | --- |
+| `e7651b238a60` | `367865e60128` | ATTENDANCE-MARKS-ONE-MESSAGE-AFTER-FIRST-MARK on ATTENDANCE-FIRST-MARK-WORDS |
+| `629657519a40` | `79e27ccc2143` | FIRST-MARK+ONE-MESSAGE on ATTENDANCE-MARKS-ONE-MESSAGE-AFTER-FIRST-MARK on ATTENDANCE-FIRST-MARK-WORDS |
+| `838560a0e620` | `f1aaea1a0984` | DISCIPLINE-HELD-KEY-ONCE-AFTER-PRESS-SAID on DISCIPLINE-PRESS-SAID |
+| `b59197a10948` | `72199d67e6d8` | DISCIPLINE-UNDO-KEEPS-PLACE-AFTER-PRESS-SAID on DISCIPLINE-PRESS-SAID |
+| `10ca4d23c6c6` | `0b989d7c1af8` | PRESS-SAID+UNDO on DISCIPLINE-UNDO-KEEPS-PLACE-AFTER-PRESS-SAID on DISCIPLINE-PRESS-SAID |
+| `4f27de66ba39` | `4d97394dc941` | sign-in-numeric-error-code on sign-in-no-firebase-text |
+| `b341b76b5989` | `972057abe0ff` | EXIT-TICKET-BACK-UNTIMED on EXIT-TICKET-TIMING-ENDS |
+| `cca1ca3b8d01` | `569461e5a1fc` | LEDGER-EXIT-TICKET-PAIR-TOGETHER on EXIT-TICKET-BACK-UNTIMED on EXIT-TICKET-TIMING-ENDS |
+| `42be09241860` | `a8567c0d3c59` | ACTION-CENTER-WORDS-AFTER-TABLE on ACTION-CENTER-TABLE |
+| `024987bce24c` | `b6befbcb32df` | TEST-QUESTION-TAKES-NO-EARLY-PRESS-AFTER-QUESTION on QUESTION-TAKES-NO-EARLY-PRESS |
+| `980fc0664d75` | `5bc2b6412083` | REPEATED-MESSAGE-REPLACES-THE-LAST-AFTER-QUESTIONS on TEST-QUESTION-TAKES-NO-EARLY-PRESS-AFTER-QUESTION on QUESTION-TAKES-NO-EARLY-PRESS |
+| `f1b4933aff41` | `33b75fa6649d` | REWARD-SUGGESTION-KEEPS-PLACE-AFTER-ADD-A-REWARD on ADD-A-REWARD-NOT-IN-ERROR |
+| `d1f79850bc56` | `5f99ecc8fb62` | REPAIR-IMPORT-KEEPS-SECTION on PASTED-QUESTION-KEEPS-ITS-SECTION |
+| `b3d016ffc498` | `e55a970cd649` | COMPLEX-PLANE-POWERS-NOTATION on COMBINED-APPROVED-NINE |
+| `c1906d45a819` | `4a1a04178274` | MODELING-LAB-TEACHER-LINE-CHECK on COMBINED-APPROVED-NINE |
+| `4dcb61e2d01b` | `7615c8a36765` | STAAR-ANSWER-BOX-COLOURS-ON-THE-NINE on COMBINED-APPROVED-NINE |
+
+Three more apply on top of one I took, but I did not run their tests: `a393a3daf399` on `2fa89781c472` (tree `ed0c285f8706`), `2e02a29506c3` on `5cc2b7d3df14` (`63abac4011c1`), and `4a9b612bf4de` on those two (`de1c67e9e830`).
+
+The remaining patch files with a hash on this page did not fit main `60a4f37aa616` either, alone or on one of mine. They are older cuts, work already merged, or cuts that stand on more than I tried. I say nothing new about them.
+
 ## 24 December 2026, 05:55 UTC: row 147's second screen, now opened in a browser: my TAKE stands; the editor's three together: tree CONFIRMED
 
 **Covers:** `TEST-CHECKS-WORDS-BOTH-SCREENS.patch` `b89200a11094`, on main `60a4f37aa616`, tree `fedc128aac0f`. On main `d8eef90ed5ac` it applies too: tree `08909b5dd3b3`. This fills the gap I named under 05:24.
