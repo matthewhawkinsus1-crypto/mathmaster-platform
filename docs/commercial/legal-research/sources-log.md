@@ -981,4 +981,13 @@ S07 (Business and Commerce Code chapter 521) was opened again on 2026-12-23 for 
 | S123 | 12 CFR §1022.73 | <https://www.law.cornell.edu/cfr/text/12/1022.73> |
 | S124 | 15 U.S.C. §1681b | <https://www.law.cornell.edu/uscode/text/15/1681b> |
 
+### S125. 37 CFR §202.1
+
+- Opened: 2026-12-24, <https://www.govinfo.gov/content/pkg/CFR-2024-title37-vol1/xml/CFR-2024-title37-vol1-sec202-1.xml>
+- Version: the government's own copy, edition of July 1, 2024.
+- Words relied on:
+  - "Words and short phrases such as names, titles, and slogans"
+
+Page 27 also uses more words from S105 and S107, read again the same day.
+
 **Looked for and could not open, page 22:** `bluebonnet.tea.texas.gov` and `accessbluebonnet.tea.texas.gov` (the lessons and their notices), `creativecommons.org` (the licence text), and a district's posted copy of the Algebra I year plan. The state's Bluebonnet FAQ (<https://tea.texas.gov/curriculum-and-instruction/instructional-materials/house-bill-1605/oer-imra-faqs-6.pdf>) was read and does not mention a licence.

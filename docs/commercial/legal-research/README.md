@@ -43,6 +43,7 @@
 | [24](24-removing-two-lessons.md) | What would removing two Algebra II lessons touch? (added 24 December) | 31 test files, 6 browser test files and three lists. The website does not load them. | High on the tests run; browser tests were not run |
 | [25](25-writing-our-own-lessons.md) | How do we write a lesson of our own? (added 24 December) | One paragraph for every lane: start from the state standard and a blank page. | High on the law quoted; medium on the rest |
 | [26](26-money-facts-check.md) | Are the money facts in the grades 6 to 8 questions true? (added 24 December) | None is plainly false. Five wordings need a fix first, and some facts have no source. | High where the law was read; low where only a search result was seen |
+| [27](27-old-records-that-name-a-lesson.md) | May old records keep naming a lesson we no longer ship? (added 24 December) | Yes. Reword only copied sentences and lists of exercise numbers. | High on names and titles; medium on long answer lists |
 
 **Drafts made from these pages** (exhibits, security self-assessment, incident plan, and the owner's eight things) are in the [signing pack](../signing-pack/README.md).
 

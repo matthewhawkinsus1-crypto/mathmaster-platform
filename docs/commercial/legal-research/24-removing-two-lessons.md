@@ -83,7 +83,8 @@ A script listed every file that names the two lessons, their folder or their que
 
 - `scripts/lib/ciAreas.mjs:57-58`: remove both names.
 - `scripts/grading-parity-real-items-review.json:8`: remove the entry for Lesson 1.
-- `docs/platform/writing-standard/first-list.txt` and `long-explanations.txt`: rebuild with their own script.
+- `docs/platform/writing-standard/long-explanations.txt`: rebuild with its own script.
+- **Do not edit** `docs/platform/writing-standard/first-list.txt`. A test pins it, and it holds ids and codes, not lesson text. *(Corrected 24 December: this page first said to rebuild it.)*
 
 ## Copies of the text
 
