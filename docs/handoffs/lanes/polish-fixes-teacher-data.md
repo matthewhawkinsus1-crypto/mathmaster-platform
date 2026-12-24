@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-24, 03:40 UTC: row 147 waits for one more answer of the owner's, on its headings
+
+**Ruling, lanes lead, 03:27 UTC, in full from its second sentence:** "THREE LOOSE ENDS it found, and my ruling: row 147 is NOT ready until they are closed. (1) The patch also changes the first screen's headings. "Ready to assign" was on the page the owner saw; "Not ready to assign yet" (for "Cannot be assigned securely yet"), and the message that quotes it, were not. I am asking him for it with O28's four headings and the one word, as one question. (2) If 147 lands before that answer, "the secure preflight above" beside the class-wide buttons names a heading that is no longer there: so 147 does not land before it. (3) Teachers see the new LINES only after a server release, but the new HEADING ships with the site: until the release the new heading would stand over the old lines. Tell me which is true and cheapest: (a) the heading can come from the server with the lines, so both change together; (b) the note must say "site and functions release together" and the integrator is told; do not cut until I answer, but say which you recommend and what each costs. Keep running the suites on e139bd15dec2 meanwhile; a later cut that changes only heading words will need only the tests that name them."
+
+- **It replaces this lane's reading in the next entry,** that Q356 already covers the heading.
+- **Answered: (b).** A line in the note, "Release the functions and the site together, functions first, then the site", and no code. In the minutes between, one screen shows a heading and lines of different ages; neither is false, since both headings follow the same list of errors. (a) would change three more places, need a new audit and new runs, and still not reach a page that is already open.
+
 ## 2026-12-24, 03:35 UTC: row 147, audit three: TAKE
 
 **Verdict, audit three, 03:25 UTC, in full:** "row 147, TEST-CHECKS-WORDS e139bd15dec2: TAKE. Tree 48274643bc43, the same as yours. Every line says no more than its check tests; your new test is a real one (ten breaks of mine, each red). I saw it on Secure Exams' Test in both views, with a good and a faulty plan made up in scratch. The second screen I read but did not open, so please open it in your both-views run. I asked the lead whether the heading "Not ready to assign yet" is covered by the owner's yes. Still yours: full suite, emulators, first load, both views. Page: docs/handoffs/lanes/audit-three.md on claude/lane-audit-three, 07d4cc440."
